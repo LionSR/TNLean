@@ -9,7 +9,6 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -77,19 +76,10 @@ theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     (∃ V : Submodule ℂ U, finrank ℂ V = finrank ℂ U - 1 ∧
       ∀ f ∈ S, ∀ v ∈ V, f v = 0) := by
   by_cases hBot : S = ⊥
-  · right
-    by_cases hU0 : finrank ℂ U = 0
-    · exact ⟨⊥, by simp [hU0], fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-    · let b := Module.finBasisOfFinrankEq ℂ U rfl
-      let i0 : Fin (finrank ℂ U) := ⟨0, Nat.pos_of_ne_zero hU0⟩
-      let φ : U →ₗ[ℂ] ℂ := b.coord i0
-      refine ⟨ker φ, ?_, fun f hf _ _ => by
-        rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf)]; simp⟩
-      have hr := LinearMap.finrank_range_add_finrank_ker φ
-      have htop : range φ = ⊤ := eq_top_iff.mpr fun c _ =>
-        ⟨c • b i0, by simp [φ, map_smul, b.coord_apply, b.repr_self]⟩
-      rw [htop, finrank_top, Module.finrank_self] at hr; omega
+  · obtain ⟨V, -, -, hV⟩ := Submodule.exists_le_le_finrank_eq (V := U) (k := finrank ℂ U - 1)
+      (bot_le (a := ⊤)) (by simp) (by simp)
+    exact Or.inr ⟨V, hV, fun f hf _ _ => by
+      rw [show f = 0 from (Submodule.mem_bot (R := ℂ)).mp (hBot ▸ hf), LinearMap.zero_apply]⟩
   have hSp {f : U →ₗ[ℂ] W} (hf : f ∈ S) {u : U} (hu : f u ≠ 0) : (ℂ ∙ f u) = range f :=
     Submodule.eq_of_le_of_finrank_eq
       (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ⟨u, rfl⟩))

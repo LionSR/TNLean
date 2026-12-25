@@ -349,115 +349,40 @@ noncomputable def twoEdgeInversePrintedFMatrix (a b c d e : Λ) :
   Fus.pairToLeftAssocInversePrintedFMatrix a b c d e *
     Fus.rightAssocToPairInversePrintedFMatrix a b c d e
 
-private theorem rightAssocToMiddleInverse_mul_middleToRightAssoc
-    (a b c d e : Λ) :
+private theorem rightAssocToMiddleInverse_mul_middleToRightAssoc (a b c d e : Λ) :
     Fus.rightAssocToMiddleInversePrintedFMatrix a b c d e *
-      Fus.middleToRightAssocPrintedFMatrix a b c d e = 1 := by
-  unfold rightAssocToMiddleInversePrintedFMatrix
-    middleToRightAssocPrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.leftPathThirdTargetEquiv a b c d e) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul,
-    Fus.inversePrintedFMatrix_mul_printedFMatrix, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (i : Λ) → Matrix
-      (Fus.LeftTripleMultiplicity b c d i ×
-        Fin (Fus.fusionMultiplicity a i e))
-      (Fus.LeftTripleMultiplicity b c d i ×
-        Fin (Fus.fusionMultiplicity a i e)) ℂ)).submatrix
-          (Fus.leftPathThirdSourceEquiv a b c d e)
-          (Fus.leftPathThirdSourceEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.middleToRightAssocPrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.inversePrintedFMatrix_mul_printedFMatrix, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
-private theorem middleToLeftInnerInverse_mul_leftInnerToMiddle
-    (a b c d e : Λ) :
+private theorem middleToLeftInnerInverse_mul_leftInnerToMiddle (a b c d e : Λ) :
     Fus.middleToLeftInnerInversePrintedFMatrix a b c d e *
-      Fus.leftInnerToMiddlePrintedFMatrix a b c d e = 1 := by
-  unfold middleToLeftInnerInversePrintedFMatrix
-    leftInnerToMiddlePrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.leftPathSecondTargetEquiv a b c d e) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-    Fus.inversePrintedFMatrix_mul_printedFMatrix,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (h : Λ) → Matrix
-      (Fin (Fus.fusionMultiplicity b c h) ×
-        Fus.LeftTripleMultiplicity a h d e)
-      (Fin (Fus.fusionMultiplicity b c h) ×
-        Fus.LeftTripleMultiplicity a h d e) ℂ)).submatrix
-          (Fus.leftPathSecondSourceEquiv a b c d e)
-          (Fus.leftPathSecondSourceEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.leftInnerToMiddlePrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, Fus.inversePrintedFMatrix_mul_printedFMatrix,
+      Matrix.one_kronecker_one]
 
-private theorem leftInnerToLeftAssocInverse_mul_leftAssocToLeftInner
-    (a b c d e : Λ) :
+private theorem leftInnerToLeftAssocInverse_mul_leftAssocToLeftInner (a b c d e : Λ) :
     Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e *
-      Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e = 1 := by
-  unfold leftInnerToLeftAssocInversePrintedFMatrix
-    leftAssocToLeftInnerPrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.leftPathFirstTargetEquiv a b c d e) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul,
-    Fus.inversePrintedFMatrix_mul_printedFMatrix, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (g : Λ) → Matrix
-      (Fus.LeftTripleMultiplicity a b c g ×
-        Fin (Fus.fusionMultiplicity g d e))
-      (Fus.LeftTripleMultiplicity a b c g ×
-        Fin (Fus.fusionMultiplicity g d e)) ℂ)).submatrix
-          (Fus.leftPathFirstSourceEquiv a b c d e)
-          (Fus.leftPathFirstSourceEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.inversePrintedFMatrix_mul_printedFMatrix, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
-private theorem leftAssocToPair_mul_pairToLeftAssocInverse
-    (a b c d e : Λ) :
+private theorem leftAssocToPair_mul_pairToLeftAssocInverse (a b c d e : Λ) :
     Fus.leftAssocToPairPrintedFMatrix a b c d e *
-      Fus.pairToLeftAssocInversePrintedFMatrix a b c d e = 1 := by
-  unfold leftAssocToPairPrintedFMatrix
-    pairToLeftAssocInversePrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.rightPathFirstSourceEquiv a b c d e) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-    Fus.printedFMatrix_mul_inversePrintedFMatrix,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (f : Λ) → Matrix
-      (Fin (Fus.fusionMultiplicity a b f) ×
-        Fus.RightTripleMultiplicity f c d e)
-      (Fin (Fus.fusionMultiplicity a b f) ×
-        Fus.RightTripleMultiplicity f c d e) ℂ)).submatrix
-          (Fus.rightPathFirstTargetEquiv a b c d e)
-          (Fus.rightPathFirstTargetEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.pairToLeftAssocInversePrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, Fus.printedFMatrix_mul_inversePrintedFMatrix,
+      Matrix.one_kronecker_one]
 
-private theorem pairToRightAssoc_mul_rightAssocToPairInverse
-    (a b c d e : Λ) :
+private theorem pairToRightAssoc_mul_rightAssocToPairInverse (a b c d e : Λ) :
     Fus.pairToRightAssocPrintedFMatrix a b c d e *
-      Fus.rightAssocToPairInversePrintedFMatrix a b c d e = 1 := by
-  unfold pairToRightAssocPrintedFMatrix
-    rightAssocToPairInversePrintedFMatrix
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.rightPathSecondSourceEquiv a b c d e) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul,
-    Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (j : Λ) → Matrix
-      (Fus.RightTripleMultiplicity a b j e ×
-        Fin (Fus.fusionMultiplicity c d j))
-      (Fus.RightTripleMultiplicity a b j e ×
-        Fin (Fus.fusionMultiplicity c d j)) ℂ)).submatrix
-          (Fus.rightPathSecondTargetEquiv a b c d e)
-          (Fus.rightPathSecondTargetEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.rightAssocToPairInversePrintedFMatrix a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.printedFMatrix_mul_inversePrintedFMatrix, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 /-! ### Fourfold F-move identities -/
 
@@ -746,35 +671,12 @@ theorem threeEdgePrintedFMatrix_eq_twoEdgePrintedFMatrix
     (a b c d e : Λ) :
     Fus.threeEdgePrintedFMatrix a b c d e =
       Fus.twoEdgePrintedFMatrix a b c d e := by
-  let I : Matrix (Fin (Fus.bondDim e)) (Fin (Fus.bondDim e)) ℂ := 1
-  have hLift :
-      Fus.threeEdgePrintedFMatrix a b c d e ⊗ₖ I =
-        Fus.twoEdgePrintedFMatrix a b c d e ⊗ₖ I := by
-    calc
-      Fus.threeEdgePrintedFMatrix a b c d e ⊗ₖ I =
-          (Fus.rightAssocFourfoldAnalysis a b c d e *
-              Fus.rightAssocFourfoldSynthesis a b c d e) *
-            (Fus.threeEdgePrintedFMatrix a b c d e ⊗ₖ I) := by
-              rw [Fus.rightAssocFourfoldAnalysis_mul_synthesis, Matrix.one_mul]
-      _ = Fus.rightAssocFourfoldAnalysis a b c d e *
-            (Fus.rightAssocFourfoldSynthesis a b c d e *
-              (Fus.threeEdgePrintedFMatrix a b c d e ⊗ₖ I)) := by
-                rw [Matrix.mul_assoc]
-      _ = Fus.rightAssocFourfoldAnalysis a b c d e *
-            Fus.leftAssocFourfoldSynthesis a b c d e := by
-              rw [Fus.rightAssocFourfoldSynthesis_mul_threeEdgePrintedFMatrix]
-      _ = Fus.rightAssocFourfoldAnalysis a b c d e *
-            (Fus.rightAssocFourfoldSynthesis a b c d e *
-              (Fus.twoEdgePrintedFMatrix a b c d e ⊗ₖ I)) := by
-                rw [Fus.rightAssocFourfoldSynthesis_mul_twoEdgePrintedFMatrix]
-      _ = (Fus.rightAssocFourfoldAnalysis a b c d e *
-              Fus.rightAssocFourfoldSynthesis a b c d e) *
-            (Fus.twoEdgePrintedFMatrix a b c d e ⊗ₖ I) := by
-              rw [Matrix.mul_assoc]
-      _ = Fus.twoEdgePrintedFMatrix a b c d e ⊗ₖ I := by
-            rw [Fus.rightAssocFourfoldAnalysis_mul_synthesis, Matrix.one_mul]
-  apply Matrix.kronecker_one_injective (Fus.bondDim_pos e)
-  simpa only [I] using hLift
+  refine Matrix.kronecker_one_injective (Fus.bondDim_pos e) ?_
+  have h := congrArg (Fus.rightAssocFourfoldAnalysis a b c d e * ·)
+    ((Fus.rightAssocFourfoldSynthesis_mul_threeEdgePrintedFMatrix a b c d e).trans
+      (Fus.rightAssocFourfoldSynthesis_mul_twoEdgePrintedFMatrix a b c d e).symm)
+  simpa only [← Matrix.mul_assoc, Fus.rightAssocFourfoldAnalysis_mul_synthesis,
+    Matrix.one_mul] using h
 
 /-- The inverse-orientation composites around the fourfold associahedron
 are equal.  This is the matrix orientation printed in equation
@@ -785,57 +687,19 @@ theorem threeEdgeInversePrintedFMatrix_eq_twoEdgeInversePrintedFMatrix
     (a b c d e : Λ) :
     Fus.threeEdgeInversePrintedFMatrix a b c d e =
       Fus.twoEdgeInversePrintedFMatrix a b c d e := by
-  have hThreeLeft :
-      Fus.threeEdgeInversePrintedFMatrix a b c d e *
-        Fus.threeEdgePrintedFMatrix a b c d e = 1 := by
-    calc
-      Fus.threeEdgeInversePrintedFMatrix a b c d e *
-          Fus.threeEdgePrintedFMatrix a b c d e =
-        Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e *
-          (Fus.middleToLeftInnerInversePrintedFMatrix a b c d e *
-            ((Fus.rightAssocToMiddleInversePrintedFMatrix a b c d e *
-                Fus.middleToRightAssocPrintedFMatrix a b c d e) *
-              Fus.leftInnerToMiddlePrintedFMatrix a b c d e) *
-            Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e) := by
-              simp only [threeEdgeInversePrintedFMatrix,
-                threeEdgePrintedFMatrix, Matrix.mul_assoc]
-      _ = Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e *
-          (Fus.middleToLeftInnerInversePrintedFMatrix a b c d e *
-            Fus.leftInnerToMiddlePrintedFMatrix a b c d e) *
-          Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e := by
-            rw [Fus.rightAssocToMiddleInverse_mul_middleToRightAssoc,
-              Matrix.one_mul]
-            simp only [Matrix.mul_assoc]
-      _ = Fus.leftInnerToLeftAssocInversePrintedFMatrix a b c d e *
-          Fus.leftAssocToLeftInnerPrintedFMatrix a b c d e := by
-            rw [Fus.middleToLeftInnerInverse_mul_leftInnerToMiddle,
-              Matrix.mul_one]
-      _ = 1 := Fus.leftInnerToLeftAssocInverse_mul_leftAssocToLeftInner
-        a b c d e
-  have hTwoRight :
-      Fus.twoEdgePrintedFMatrix a b c d e *
-        Fus.twoEdgeInversePrintedFMatrix a b c d e = 1 := by
-    calc
-      Fus.twoEdgePrintedFMatrix a b c d e *
-          Fus.twoEdgeInversePrintedFMatrix a b c d e =
-        Fus.pairToRightAssocPrintedFMatrix a b c d e *
-          ((Fus.leftAssocToPairPrintedFMatrix a b c d e *
-              Fus.pairToLeftAssocInversePrintedFMatrix a b c d e) *
-            Fus.rightAssocToPairInversePrintedFMatrix a b c d e) := by
-              simp only [twoEdgePrintedFMatrix,
-                twoEdgeInversePrintedFMatrix, Matrix.mul_assoc]
-      _ = Fus.pairToRightAssocPrintedFMatrix a b c d e *
-          Fus.rightAssocToPairInversePrintedFMatrix a b c d e := by
-            rw [Fus.leftAssocToPair_mul_pairToLeftAssocInverse,
-              Matrix.one_mul]
-      _ = 1 := Fus.pairToRightAssoc_mul_rightAssocToPairInverse
-        a b c d e
-  have hThreeRight :
-      Fus.threeEdgePrintedFMatrix a b c d e *
-        Fus.twoEdgeInversePrintedFMatrix a b c d e = 1 := by
-    rw [Fus.threeEdgePrintedFMatrix_eq_twoEdgePrintedFMatrix]
-    exact hTwoRight
-  exact (Matrix.right_inv_eq_left_inv hThreeRight hThreeLeft).symm
+  refine (Matrix.right_inv_eq_left_inv (A := Fus.threeEdgePrintedFMatrix a b c d e) ?_ ?_).symm
+  · rw [Fus.threeEdgePrintedFMatrix_eq_twoEdgePrintedFMatrix, twoEdgePrintedFMatrix,
+      twoEdgeInversePrintedFMatrix, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (Fus.leftAssocToPairPrintedFMatrix a b c d e),
+      Fus.leftAssocToPair_mul_pairToLeftAssocInverse, Matrix.one_mul,
+      Fus.pairToRightAssoc_mul_rightAssocToPairInverse]
+  · rw [threeEdgeInversePrintedFMatrix, threeEdgePrintedFMatrix, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      Matrix.mul_assoc _ _ (Fus.middleToRightAssocPrintedFMatrix a b c d e),
+      Fus.rightAssocToMiddleInverse_mul_middleToRightAssoc, Matrix.mul_one,
+      Matrix.mul_assoc _ _ (Fus.leftInnerToMiddlePrintedFMatrix a b c d e),
+      Fus.middleToLeftInnerInverse_mul_leftInnerToMiddle, Matrix.mul_one,
+      Fus.leftInnerToLeftAssocInverse_mul_leftAssocToLeftInner]
 
 /-- An entry of a product of two reindexed block-diagonal matrices.  The blocks of the first factor
 act on the second of its two multiplicity labels, those of the second factor on the first one.  If

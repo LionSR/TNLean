@@ -691,7 +691,7 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
     of an individual entry.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:matrix_kronecker_identity_cancellation}
+    \uses{lem:matrix_kronecker_identity_cancellation,lem:matrix_block_diagonal_inverse}
     Applying the elementary three-block $F$-move along each of the five edges,
     both paths give the same expansion in the right-associated fourfold
     fusion map. Because its analysis map is a left inverse by three successive
@@ -699,7 +699,8 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
     (\ref{eq:rfp_fusion_biorthogonality}), the two paths agree after
     tensoring with the identity on the nonzero final bond space, and
     Lemma~\ref{lem:matrix_kronecker_identity_cancellation} gives equality of
-    the forward composites. The reverse composites are two-sided inverses of
-    this common matrix, hence they coincide; taking a matrix entry gives
+    the forward composites. By Lemma~\ref{lem:matrix_block_diagonal_inverse},
+    each reversed edge is inverse to its forward edge. The reverse composites
+    are therefore inverses of this common matrix, hence they coincide; taking a matrix entry gives
     (\ref{eq:rfp_fusion_pentagon}).
 \end{proof}
