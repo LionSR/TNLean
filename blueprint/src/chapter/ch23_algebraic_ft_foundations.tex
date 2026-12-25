@@ -845,14 +845,29 @@ up to an $N$th root of unity
     sites, and the left cut vectors of $B$ of length $k$ are independent.
 \end{proof}
 
+\begin{lemma}[Condition C1 at longer lengths]
+    \label{lem:pgvwc07_c1_longer_lengths}
+    \lean{MPSTensor.isNBlkInjective_of_le_of_apply_ne_zero}
+    \leanok
+    \uses{def:l_blk_injective}
+    If some $A_i$ is nonzero and the words of length $L$ in $A$ span $\MN{D}$, then the words of
+    every length $m\ge L$ span $\MN{D}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let $L\ge1$. A word of length $L+1$ is a word of length $L$ followed by a letter, and
+    $\MN{D}\,A_i$ summed over $i$ is $\MN{D}$ because every matrix is a combination of products
+    whose last factor is a letter. For $L=0$ every matrix is scalar, so a nonzero letter is
+    invertible.
+\end{proof}
+
 \begin{lemma}[Fixed-length intertwiner]
     \label{thm:pgvwc07_fixed_length_intertwiner}
     \lean{MPSTensor.exists_intertwiner_of_fixedLength_mpv_eq,
         MPSTensor.exists_pgvwc07_chain_root}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
-    Let $B$ be a tensor of bond dimension $D\ge1$ with
-    $\sum_iB_iB_i^\dagger=\Id$ that is $L_0$-block injective, let
+    Let $B$ be an $L_0$-block injective tensor of bond dimension $D\ge1$ with a nonzero letter, let
     $N\ge2L_0+D^4$, and let $C$ be a tensor of bond dimension $D$ with the
     same length-$N$ coefficients as $B$. Then there are a nonzero matrix
     $R\in\MN{D}$ and a scalar $x\neq0$ such that
@@ -869,9 +884,10 @@ up to an $N$th root of unity
 
 \begin{proof}
     \leanok
-    \uses{lem:pgvwc07_cut_vectors_linearIndependent,lem:pgvwc07_cut_intertwiner,lem:pgvwc07_complete_chain_intertwiner}
+    \uses{lem:pgvwc07_c1_longer_lengths,lem:pgvwc07_cut_vectors_linearIndependent,lem:pgvwc07_cut_intertwiner,lem:pgvwc07_complete_chain_intertwiner}
     The cuts after $L_0,\ldots,L_0+D^4$ sites leave
-    at least $L_0$ sites on both sides. By
+    at least $L_0$ sites on both sides, and $B$ is block injective at all these lengths by
+    Lemma~\ref{lem:pgvwc07_c1_longer_lengths}. By
     Lemma~\ref{lem:pgvwc07_cut_vectors_linearIndependent} the cut vectors of
     $B$ are linearly independent there, and
     Lemma~\ref{lem:pgvwc07_cut_intertwiner} gives invertible matrices
@@ -887,14 +903,14 @@ up to an $N$th root of unity
         MPSTensor.mpv_eq_pow_mul_mpv_of_unitaryConj}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
-    Let $B$ and $C$ satisfy $\sum_iB_iB_i^\dagger=\Id$ and
-    $\sum_iC_iC_i^\dagger=\Id$, let $B$ be $L_0$-block injective, and let
+    Let $B$ and $C$ satisfy $\sum_iB_iB_i^\dagger=b\,\Id$ and
+    $\sum_iC_iC_i^\dagger=c\,\Id$ with $b,c>0$, let $B$ be $L_0$-block injective, and let
     $R\neq0$ and $x\neq0$ satisfy (\ref{eq:pgvwc07_fixed_length_intertwiner}).
-    Then $R$ is invertible, $|x|=1$, and there is a unitary $U$ with
+    Then $R$ is invertible, $|x|^2c=b$, and there is a unitary $U$ with
     \begin{tnmath}
         \[ \tn{ B } = x\;\tn{ U & C & U^\dagger }. \]
     \end{tnmath}
-    Consequently $V^{(N)}(B)=x^NV^{(N)}(C)$ for every $N$.
+    Consequently $V^{(N)}(B)=x^NV^{(N)}(C)$ for every $N$, and $|x|=1$ when $b=c=1$.
 \end{lemma}
 
 \begin{proof}
@@ -903,9 +919,9 @@ up to an $N$th root of unity
     The range of $R$ is invariant under every $B_i$. Block injectivity leaves no
     nontrivial invariant subspace, so $R$ is invertible, and the transfer map of $B$ is
     irreducible. Since
-    $B_i=x\,RC_iR^{-1}$ and both families are unital,
+    $B_i=x\,RC_iR^{-1}$,
     Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary
-    and gives $|x|=1$. In \cite[Theorem~7]{PerezGarcia2007Matrix}
+    and gives $|x|^2c=b$. In \cite[Theorem~7]{PerezGarcia2007Matrix}
     $|x|=1$ comes from the dual fixed point of $B$ and $RR^\dagger=\Id$
     from the single-block property. Conjugation by $U$ does not change traces.
 \end{proof}
@@ -990,8 +1006,7 @@ up to an $N$th root of unity
     \label{lem:pgvwc07_ti_uniqueness_single_block}
     \lean{MPSTensor.pgvwc07_uniqueness_of_unital,
         MPSTensor.pgvwc07_uniqueness_of_weighted,
-        MPSTensor.sum_smul_mul_conjTranspose_smul,
-        MPSTensor.sum_inv_smul_mul_conjTranspose_eq_one}
+        MPSTensor.sum_smul_mul_conjTranspose_smul}
     \leanok
     \uses{def:l_blk_injective,def:mpv}
     Let $B$ and $C$ be tensors of bond dimension $D$ with
@@ -1011,26 +1026,18 @@ up to an $N$th root of unity
 \begin{proof}
     \leanok
     \uses{thm:pgvwc07_fixed_length_intertwiner,lem:pgvwc07_intertwiner_unitary}
-    For $\lambda_B=\lambda_C=1$,
     Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives $R\neq0$ and
     $x\neq0$ with $RC_i=\tfrac1xB_iR$, and
     Lemma~\ref{lem:pgvwc07_intertwiner_unitary} turns $R$ into a unitary $U$
-    with $|x|=1$ and $B_i=xUC_iU^\dagger$. Then
+    with $|x|^2\lambda_C^2=\lambda_B^2$ and $B_i=xUC_iU^\dagger$. Then
     $V^{(N)}(B)=x^NV^{(N)}(C)=x^NV^{(N)}(B)$, and since the state is nonzero,
-    $x^N=1$; take $\xi=x$. For general weights, $\lambda_B^{-1}B$ and
-    $\lambda_B^{-1}C$ represent the same state and the first is unital, so
-    Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives $R$ and $x$ for
-    this pair. The same $R$ satisfies
-    $R\,(\lambda_C^{-1}C_i)=y^{-1}(\lambda_B^{-1}B_i)R$ with
-    $y=x\lambda_C/\lambda_B$, and
-    Lemma~\ref{lem:pgvwc07_intertwiner_unitary} applied to the two unital
-    families gives $|y|=1$ and $B_i=xUC_iU^\dagger$. As before $x^N=1$, so
-    $|x|=1$, and $|y|=1$ forces $\lambda_B=\lambda_C$.
+    $x^N=1$. Hence $|x|=1$ and $\lambda_B=\lambda_C$; take $\xi=x$.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the canonical form, corrected]
     \label{thm:pgvwc07_ti_uniqueness}
     \lean{MPSTensor.pgvwc07_uniqueness_of_canonical_form,
+        MPSTensor.isNBlkInjective_of_fixedLength_mpv_eq,
         MPSTensor.pgvwc07_uniqueness_of_canonical_form_rephased,
         MPSTensor.pgvwc07_uniqueness_of_canonical_form_unitGaugePhaseEquiv}
     \leanok
@@ -1062,10 +1069,8 @@ up to an $N$th root of unity
     The state is nonzero, so $D\ge1$, and
     Lemma~\ref{lem:pgvwc07_ti_canonical_representation_single_block} leaves
     $B$ with a single block: $\sum_iB_iB_i^\dagger=\lambda_B^2\,\Id$ with
-    $0<\lambda_B\le1$. The tensors $\lambda_B^{-1}B$ and $\lambda_B^{-1}C$
-    represent the same state and the first is unital and $L_0$-block
-    injective, so Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} gives
-    $R\neq0$ and $x\neq0$ with $R\,(\lambda_B^{-1}C_i)=\tfrac1x(\lambda_B^{-1}B_i)R$,
+    $0<\lambda_B\le1$. By Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} there are
+    $R\neq0$ and $x\neq0$ with $RC_i=\tfrac1xB_iR$,
     and $R$ is invertible by Lemma~\ref{lem:pgvwc07_intertwiner_unitary}.
     Hence $C_i=\tfrac1xR^{-1}B_iR$ is conjugate to a nonzero multiple of
     $B_i$, so $C$ is $L_0$-block injective, and

@@ -112,14 +112,15 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:posDef_eigenvectors_gauge}
     For~(1), let $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho$ with $\rho>0$. Then
     $\rho^{-1/4}B^i\rho^{1/4}$ is balanced with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to
     $B$. The matrices $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are positive eigenvectors of
-    the transfer map of $A$ and of its adjoint, with eigenvalue $|c|^{-2}$. Pairing the first with
-    $\sigma$ gives $|c|=1$, and irreducibility makes both multiples of $\sigma$. Therefore
-    $P=XX^\dagger$ satisfies $P\sigma P=s^2\sigma$ with $s>0$. With $\Delta=P-s\Id$ and $Q=P+s\Id$
-    this reads $\Delta\sigma Q=-Q\sigma\Delta$, hence $\operatorname{tr}(\Delta\sigma\Delta)=0$ and
-    $P=s\Id$. For~(3), transposition exchanges the two equations and replaces $\sigma$ by
+    the transfer map of $A$ and of its adjoint, with eigenvalue $|c|^{-2}$. By
+    Lemma~\ref{lem:posDef_eigenvectors_gauge}, $|c|=1$ and both are positive multiples of $\sigma$.
+    Therefore $P=XX^\dagger$ satisfies $P\sigma P=s^2\sigma$ with $s>0$. The positive matrices
+    $\sigma^{1/2}P\sigma^{1/2}$ and $s\sigma$ have the same square $s^2\sigma^2$, so they are equal
+    and $P=s\Id$. For~(3), transposition exchanges the two equations and replaces $\sigma$ by
     $\sigma^{\mathsf T}$, complex conjugation replaces $\sigma$ by $\overline\sigma$, and a unitary on
     the physical index changes neither sum.
 \end{proof}

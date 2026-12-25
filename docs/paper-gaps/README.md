@@ -97,6 +97,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
 - [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
+- [`cpgsv21_commuting_parent_local_order`](cpgsv21_commuting_parent_local_order.tex) (false source, resolved): Commuting Parent Hamiltonians and Local Topological Order
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
@@ -175,6 +176,7 @@ notes, are in the QICLean repository and are published at
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
+- [`spc11_critical_isometric_peps`](spc11_critical_isometric_peps.tex) (false source, open): Critical Integer Multiplicities in the Bare Isometric PEPS
 - [`spc11_unequal_multiplicity_parent_commutation`](spc11_unequal_multiplicity_parent_commutation.tex) (false source, resolved): Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch–Pérez-García–Cirac
 - [`spc11_uniform_gap_injective_scope`](spc11_uniform_gap_injective_scope.tex) (scope restriction, resolved): Uniform Parent-Hamiltonian Gaps for Compact Normal Families
 

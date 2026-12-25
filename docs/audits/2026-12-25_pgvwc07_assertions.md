@@ -57,9 +57,9 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 | 715–730 | for `N = 2` diagonal matrices give the same state | missing (s) | |
 | 742–763 | Theorem 4: canonical form of a translation-invariant tensor | proved | `exists_pgvwc07_normalized_exact_form_after_rescaling_allow_empty`; `pgvwc07_ti_canonical_form_scope.tex` |
 | 849–880 | Theorem 5: decomposition into `p` periodic states | proved | `pgvwc07_unital_stateVector_decomposition`; `pgvwc07_periodic_decomposition_scope.tex` |
-| 896–898 | injectivity persists for larger lengths | proved | `isNBlkInjective_of_le_of_canonical` |
+| 896–898 | injectivity persists for larger lengths | proved | `isNBlkInjective_of_le_of_apply_ne_zero` |
 | 898–903 | generic tensors are injective from `L ≥ 2 ln D / ln d`; rigorous for `d = D = 2` | narrower | `exists_mvPolynomial_isNBlkInjective_of_le_pow`: length `2k` if `D ≤ q ^ k` and `2q ≤ d`, so `2 ⌈log₂ D⌉` for `d ≥ 4`; `exists_mvPolynomial_isNBlkInjective_log`: length `5 ⌊log₂ D⌋ + 2` for every `d ≥ 2`; `spc11_generic_injectivity_length.tex`. (n) The printed length is right for random tensors with `d = 2, 3` and `D ≤ 7`; the case `d = D = 2` is (s) |
-| 907–949 | condition C1 excludes several blocks; the cut ranks are `D²` | proved | `not_isNBlkInjective_of_ne`, `cutRank_mpv_eq_of_canonical` |
+| 907–949 | condition C1 excludes several blocks; the cut ranks are `D²` | proved | `not_isNBlkInjective_of_ne`, `cutRank_mpv_eq_of_isNBlkInjective_of_le` |
 | 987–993 | Theorem 6: limit of the spectrum of half a chain | proved | `tendsto_halfChainEigenvalues_of_pgvwc07_canonical_c2`, `exists_halfChainSpectrumLimit_of_c2` |
 | 987–993 | the correction is of order `|ν₂|^L` | wrong or imprecise | `pgvwc07_half_chain_spectrum_conventions.tex` |
 | 1002–1015 | Theorem 7: the canonical form is unique up to a unitary | wrong or imprecise | corrected by a phase `ξ`, `ξ^N = 1`: `pgvwc07_uniqueness_of_canonical_form` |

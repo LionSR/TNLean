@@ -63,8 +63,7 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum
     hCF.basis_isNormal
   have hOne : WordTupleSpanTop P.basis 1 :=
     wordTupleSpanTop_one_of_isTransferIdempotent_directSum P.basis
-      hnormal hCF.basis_irreducible hCF.basis_left_canonical
-        hCF.basis_distinct hRFP
+      hnormal hCF.basis_left_canonical hCF.basis_distinct hRFP
   rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
   exact
     hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop
