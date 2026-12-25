@@ -117,7 +117,7 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \end{align}
 \end{proof}
 
-\begin{lemma}[Classical estimate for a positive diagonal finite-chain operator]
+\begin{lemma}[Classical estimate for the diagonal of a positive finite-chain operator]
     \label{thm:mpo_diagonal_finite_chain_classical_mutual_information}
     \lean{MPOTensor.diagonalCutMatrix_apply_eq_mpo,
         MPOTensor.diagonalCutRealMatrix_map_ofReal_of_posSemidef,
@@ -126,8 +126,8 @@ the logarithm of the ordinary rank of its matrix of probabilities
         MPOTensor.diagonalFiniteChain_classicalMutualInformation_le_two_log}
     \leanok
     \uses{def:mpo_normalized_diagonal_cut_distribution,thm:mpo_diagonal_cut_rank}
-    Suppose that $\rho^{(L+R)}(M)$ is diagonal and positive
-    semidefinite, and that $Z>0$. Then $W_{x,y}\geq0$, the scalar extension of
+    Suppose that $\rho^{(L+R)}(M)$ is positive semidefinite and
+    that $Z>0$. Then $W_{x,y}\geq0$, the scalar extension of
     $W$ to $\C$ is the diagonal cut matrix of
     Lemma~\ref{thm:mpo_diagonal_cut_rank}, and $\widehat P$ is a joint
     probability distribution. Its classical mutual information satisfies
@@ -140,26 +140,26 @@ the logarithm of the ordinary rank of its matrix of probabilities
     cut matrix. Since $Z$ is the sum of the entries of $W$,
     $\sum_{x,y}\widehat P_{x,y}
         =Z^{-1}\sum_{x,y}W_{x,y}=1$.
-    Thus $\widehat P$ is a joint probability distribution. Diagonality says
-    that these coefficients constitute the full classical finite-chain state,
-    and Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information} gives
-    the bound.
+    Thus $\widehat P$ is a joint probability distribution, and
+    Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information} gives the
+    bound.
 \end{proof}
 
-\begin{corollary}[Classical estimate for a diagonal matrix product density operator]
+\begin{corollary}[Classical estimate for the diagonal of a matrix product density operator]
     \label{cor:mpo_diagonal_classical_mutual_information}
     \lean{MPOTensor.diagonalMPDO_classicalMutualInformation_le_two_log}
     \leanok
-    Let $M$ generate diagonal positive semidefinite operators
-    at every positive chain length. If $L+R>0$ and the trace at length $L+R$
-    is positive, then the classical mutual information of its normalized
-    diagonal coefficients satisfies $I(X:Y)\leq2\log D$.
+    Let $M$ generate positive semidefinite operators at every
+    positive chain length. If $L+R>0$ and the trace at length $L+R$ is
+    positive, then the classical mutual information of its normalized diagonal
+    coefficients satisfies $I(X:Y)\leq2\log D$. If $M$ is globally diagonal,
+    these coefficients are the whole chain state.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:mpo_diagonal_finite_chain_classical_mutual_information,lem:mpo_diagonal_cut_mass_trace}
-    Global diagonality and positivity give the fixed-length hypotheses of
-    Lemma~\ref{thm:mpo_diagonal_finite_chain_classical_mutual_information}.
-    Since the chain operator is diagonal,
+    Global positivity gives the fixed-length positivity hypothesis of
+    Lemma~\ref{thm:mpo_diagonal_finite_chain_classical_mutual_information}. By
+    Lemma~\ref{lem:mpo_diagonal_cut_mass_trace},
     \begin{align}
         Z
          & =\sum_{x,y}W_{x,y}

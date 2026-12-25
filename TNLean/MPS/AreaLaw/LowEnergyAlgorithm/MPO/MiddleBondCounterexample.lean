@@ -420,7 +420,7 @@ theorem not_alvv_prop57_middle_bond_pow_for_bond_ge_two
     (pingPongCoreMPO hq B k).submatrix
       (fun σ i ↦ σ (Fin.cast hlen.symm i)) (fun σ i ↦ σ (Fin.cast hlen.symm i))
   have hvalid := alvvCounterexample_valid hq B k ell hell
-  refine ⟨k, ell, a, b, L, alvvCounterexampleWL hq B k ell, alvvCounterexampleWR hq B k ell,
+  refine ⟨k, ell, a, b, L, alvvCounterexampleWL q B k ell, alvvCounterexampleWR q B k ell,
     Mcore, hk1, rfl, hvalid.1.1, hvalid.1.2, hvalid.2.1, hvalid.2.2.1,
     hvalid.2.2.2.1, hvalid.2.2.2.2.1, (pingPongCoreMPO_posSemidef hq B k).submatrix _,
     isOpenMPS_cast_len hlen _ (pingPongCoreMPO_isOpenMPS hq hB k), ?_⟩

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import Mathlib.Basic.Complex.Basic
@@ -66,6 +67,60 @@ abbrev IncidentEdge (G : SimpleGraph V) (v : V) : Type _ :=
 instance instFintypeIncidentEdge (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     Fintype (IncidentEdge G v) :=
   inferInstance
+
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+omit [Fintype V] in
+/-- An edge incident to `v` determines the other endpoint. -/
+def IncidentEdge.other {v : V} (ie : IncidentEdge G v) : V :=
+  if ie.val.val.1 = v then ie.val.val.2 else ie.val.val.1
+
+omit [Fintype V] [DecidableRel G.Adj] in
+theorem IncidentEdge.adj_other {v : V} (ie : IncidentEdge G v) : G.Adj v ie.other := by
+  rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
+  unfold IncidentEdge.other
+  dsimp only
+  split_ifs with h
+  · subst h
+    exact hadj
+  · rcases hv with h' | h'
+    · exact absurd h' h
+    · subst h'
+      exact hadj.symm
+
+/-- Edges incident to `v` correspond to the neighbours of `v`. -/
+def incidentEdgeEquivNeighborFinset (v : V) :
+    IncidentEdge G v ≃ {w // w ∈ G.neighborFinset v} where
+  toFun ie := ⟨ie.other, (G.mem_neighborFinset v _).mpr ie.adj_other⟩
+  invFun w := ⟨ManyBody.Edge.ofAdj ((G.mem_neighborFinset v w).mp w.property), by
+    rcases ManyBody.Edge.ofAdj_endpoints ((G.mem_neighborFinset v w).mp w.property) with h | h
+    · exact Or.inl h.1
+    · exact Or.inr h.2⟩
+  left_inv ie := by
+    apply Subtype.ext
+    refine ManyBody.Edge.ofAdj_eq_of_endpoints (IncidentEdge.adj_other G ie) ie.val ?_
+    rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
+    unfold IncidentEdge.other
+    dsimp only
+    split_ifs with h
+    · exact Or.inl ⟨h.symm, rfl⟩
+    · rcases hv with h' | h'
+      · exact absurd h' h
+      · exact Or.inr ⟨h'.symm, rfl⟩
+  right_inv w := by
+    apply Subtype.ext
+    have hadj := (G.mem_neighborFinset v w).mp w.property
+    change IncidentEdge.other G ⟨ManyBody.Edge.ofAdj hadj, _⟩ = w
+    unfold IncidentEdge.other
+    rcases ManyBody.Edge.ofAdj_endpoints hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · simp [h1, h2]
+    · have hne : (w : V) ≠ v := (G.ne_of_adj hadj).symm
+      simp [h1, hne]
+
+/-- The degree of a vertex counts its incident edges. -/
+theorem card_incidentEdge (v : V) : Fintype.card (IncidentEdge G v) = G.degree v := by
+  rw [Fintype.card_congr (incidentEdgeEquivNeighborFinset G v), Fintype.card_coe]
+  rfl
 
 end IncidentEdges
 

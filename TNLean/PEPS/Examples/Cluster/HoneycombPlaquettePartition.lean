@@ -583,7 +583,7 @@ private lemma zmod_add_even_val_mod_two {N : ℕ} [NeZero N] [Fact (Even N)]
   omega
 
 private lemma honeycombUp_add_even_shift {width height : ℕ}
-    [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)]
+    [NeZero width] [NeZero height]
     [Fact (Even width)] [Fact (Even height)]
     (s : TorusVertex width height) (hs : honeycombUp width height s) (i j : ℕ) :
     honeycombUp width height (s.1 + ((2 * i : ℕ) : ZMod width),
@@ -597,7 +597,7 @@ private lemma honeycombUp_add_even_shift {width height : ℕ}
 /-- Every parity-aligned `(2 * a + 3) × (2 * b + 2)` brick anchored at `s` is the union of
 `(a + 1) * (b + 1)` overlapping hexagonal faces. -/
 theorem torusArcRectangle_eq_biUnion_honeycombFace {width height : ℕ}
-    [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)]
+    [NeZero width] [NeZero height]
     (s : TorusVertex width height) (a b : ℕ)
     (ha : 2 * a + 3 ≤ width) (hb : 2 * b + 2 ≤ height) :
     torusArcRectangle s (2 * a + 3) (2 * b + 2) =

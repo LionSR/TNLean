@@ -318,7 +318,7 @@ Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutLeftSupports_localized
     (h : ChainInteraction L q R)
     (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutLeftSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutLeftSupports L R j m)) -
         h.partialHamiltonian (cutLeftSupports L R j m))).IsHermitian :=
@@ -329,7 +329,7 @@ theorem isHermitian_partialHamiltonian_cutLeftSupports_localized
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutRightSupports_localized
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutRightSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutRightSupports L R j m)) -
         h.partialHamiltonian (cutRightSupports L R j m))).IsHermitian :=
@@ -340,7 +340,7 @@ theorem isHermitian_partialHamiltonian_cutRightSupports_localized
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 theorem isHermitian_partialHamiltonian_cutBufferSupports_localized
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-    [NeZero q] (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
+    (j m : ℕ) (q' ΔE : ℝ) (K : Finset (Fin L)) :
     (h.partialHamiltonian (cutBufferSupports L R j m) + regionExpectation K
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutBufferSupports L R j m)) -
         h.partialHamiltonian (cutBufferSupports L R j m))).IsHermitian :=

@@ -1,7 +1,7 @@
 # Repeated statements in the one-dimensional area law
 
 The area-law development stated the data and the conclusions of several constructions of
-arXiv:1602.08828v2 once per use, with near-copies of the same proof. Each now has one statement.
+arXiv:1602.08828v2 and arXiv:1307.5143v1 once per use, with near-copies of the same proof. Each now has one statement.
 This note lists the public declarations that were removed and what replaces them. Except for
 the proof steps listed in the last section, the removed conclusion is an instance of, or a part of,
 the replacement; no hypothesis was added.
@@ -84,6 +84,12 @@ interval operation with independent coordinates, so the general statements apply
 | `measurableSet_isViable_canonicalIntervalSamplingTree`, `measurableSet_guardedIntervalFailure_canonicalSamplingTree` | `measurableSet_isViable_independentIntervalTree`, `measurableSet_guardedIntervalFailure_independentIntervalTree` |
 | `rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le` | `measure_guarded_independentIntervalTree_update_le` for `canonicalIntervalSamplingParent` |
 | `ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le` | the statements with suffix `_of_bound`, at `B = D ^ 2` |
+
+## Leading eigenvectors of a glued density matrix (#11552)
+
+| Removed | Replacement |
+|---------|-------------|
+| `leading_eigenvector_bounds_chain` | `leading_eigenvector_bounds_chain_with_objective_slack` at `ξ = 0` |
 
 ## The Ping-Pong counterexample
 

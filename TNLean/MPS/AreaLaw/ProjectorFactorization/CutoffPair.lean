@@ -285,31 +285,24 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
     rw [two_mul, add_div]
     gcongr
   · rw [hrem]
+    -- each window lies in the widened buffer
+    have hwin {S : Finset (Fin L)} {O : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} {a b : ℕ}
+        (hO : O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) (hS : S ⊆ interval L a b)
+        (ha : c - m - 2 * R - k ≤ a) (hb : b ≤ c + m + 2 * R + k) :
+        O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+          (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) :=
+      ManyBody.supportedOperators_mono (Finset.coe_subset.mpr
+        (hS.trans (ManyBody.interval_mono ha hb))) hO
     change _ ∈ ManyBody.supportedOperators _ _
     refine sub_mem (sub_mem ?_ ?_) ?_
-    · have hB : ManyBody.centeredObservable Ω (h.partialHamiltonian (cutBufferSupports L R c m)) ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L (c - m - R) (c + m + R)) :=
-        ManyBody.centeredObservable_mem Ω (S := Subalgebra.toSubmodule
-            (ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (interval L (c - m - R) (c + m + R))).toSubalgebra)
-          (one_mem (ManyBody.supportedOperators (fun _ ↦ Fin q) _))
-          (h.isSupportedOn_partialHamiltonian_cutBufferSupports c m)
-      refine ManyBody.supportedOperators_mono ?_ hB
-      intro x hx
-      simp only [mem_interval] at hx ⊢
-      omega
-    · refine ManyBody.supportedOperators_mono ?_
-        (ManyBody.regionExpectation_mem_supportedOperators KL DL)
-      intro x hx
-      have := graphNeighborhood_pathGraph_interval_subset (L := L) _ _ k hx
-      simp only [mem_interval] at this ⊢
-      omega
-    · refine ManyBody.supportedOperators_mono ?_
-        (ManyBody.regionExpectation_mem_supportedOperators KR DR)
-      intro x hx
-      have := graphNeighborhood_pathGraph_interval_subset (L := L) _ _ k hx
-      simp only [mem_interval] at this ⊢
-      omega
+    · refine hwin (a := c - m - R) (b := c + m + R) ?_ subset_rfl (by omega) (by omega)
+      exact ManyBody.centeredObservable_mem Ω (S := Subalgebra.toSubmodule
+          (ManyBody.supportedOperators (fun _ ↦ Fin q) _).toSubalgebra)
+        (one_mem (ManyBody.supportedOperators (fun _ ↦ Fin q) _))
+        (h.isSupportedOn_partialHamiltonian_cutBufferSupports c m)
+    all_goals
+      exact hwin (ManyBody.regionExpectation_mem_supportedOperators _ _)
+        (graphNeighborhood_pathGraph_interval_subset _ _ k) (by omega) (by omega)
   · have hD (P : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hP : P.IsHermitian)
         (hc : ‖h.hamiltonian * P - P * h.hamiltonian‖ ≤ cutCommutatorConst R * J ^ 2)
         (K : Finset (Fin L)) :

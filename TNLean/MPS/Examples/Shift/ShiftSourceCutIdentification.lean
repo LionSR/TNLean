@@ -77,26 +77,21 @@ theorem sourceCutM₂_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : Matrix �
       simp [Matrix.kroneckerMap_apply, Ne.symm hx]
   · simp
 
-private theorem rank_mul_of_unitary_left {m n : Type*} [Fintype m] [Finite n] [DecidableEq m]
-    (P : Matrix m m ℂ) (hP : P ∈ Matrix.unitaryGroup m ℂ) (M : Matrix m n ℂ) :
-    (P * M).rank = M.rank := by
-  have hP' : Pᴴ * P = 1 := Matrix.mem_unitaryGroup_iff'.mp hP
-  refine le_antisymm (Matrix.rank_mul_le_right P M) ?_
-  simpa only [← Matrix.mul_assoc, hP', Matrix.one_mul] using Matrix.rank_mul_le_right Pᴴ (P * M)
-
 /-- Left multiplication on the physical output leg by a unitary preserves the right source rank.
 Source: arXiv:1703.09188, `defnrl` (lines 450--477). -/
 theorem rightRank_ketLeftMul [DecidableEq α] (U : MPTensor (α × α) (Fin D))
     {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) : r[ketLeftMul U Q] = r[U] := by
   rw [rightRank_eq, rightRank_eq, sourceCutM₁_ketLeftMul]
-  exact rank_mul_of_unitary_left _ (Matrix.kronecker_mem_unitary hQ (one_mem _)) _
+  exact Matrix.rank_mul_eq_right_of_isUnit_det _ _
+    (Matrix.UnitaryGroup.det_isUnit ⟨_, Matrix.kronecker_mem_unitary hQ (one_mem _)⟩)
 
 /-- Left multiplication on the physical output leg by a unitary preserves the left source rank.
 Source: arXiv:1703.09188, `defnrl` (lines 450--477). -/
 theorem leftRank_ketLeftMul [DecidableEq α] (U : MPTensor (α × α) (Fin D))
     {Q : Matrix α α ℂ} (hQ : Q ∈ Matrix.unitaryGroup α ℂ) : ℓ[ketLeftMul U Q] = ℓ[U] := by
   rw [leftRank_eq, leftRank_eq, sourceCutM₂_ketLeftMul]
-  exact rank_mul_of_unitary_left _ (Matrix.kronecker_mem_unitary (one_mem _) hQ) _
+  exact Matrix.rank_mul_eq_right_of_isUnit_det _ _
+    (Matrix.UnitaryGroup.det_isUnit ⟨_, Matrix.kronecker_mem_unitary (one_mem _) hQ⟩)
 
 /-- Transport an explicit source-cut factorization through physical-output left multiplication by
 a unitary `Q`: `X₁ ↦ (Q ⊗ I) X₁`, `X₂ ↦ (I ⊗ Q) X₂`, with `Y₁, Y₂, Z₁, Z₂` and `ρ` unchanged.

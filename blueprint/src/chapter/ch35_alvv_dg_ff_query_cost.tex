@@ -26,6 +26,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \label{thm:alvv_dg_affine_filter_refinement}
     \lean{TNLean.MPS.AreaLaw.ALVV.dgReferenceLogBound,
         TNLean.MPS.AreaLaw.ALVV.dgReferenceBond,
+        TNLean.MPS.AreaLaw.ALVV.dgReferenceLogBound_mono,
+        TNLean.MPS.AreaLaw.ALVV.dgReferenceBond_mono_dim,
         TNLean.MPS.AreaLaw.ALVV.dgStep3TargetCloseness,
         TNLean.MPS.AreaLaw.ALVV.dgAffineRefinementRefBond,
         TNLean.MPS.AreaLaw.ALVV.dgAffineRefinementTrimRadius,
@@ -57,15 +59,16 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $D_{\rm dg}\ge 1$ and there exists an open-boundary matrix
               product reference subspace $U_{\rm ref}$ of dimension $r_G$ and
               bond dimension at most $D_{\rm dg}$ that is mutually
-              $\varepsilon$-close to $G$.
+              $\varepsilon$-close to $G$. Moreover $E_{\rm dg}$ and $D_{\rm dg}$ do not
+              decrease when $r_G\ge1$ is replaced by a larger integer.
         \item For every root dimension budget $M_0\ge 1$, target precision
-              $0<\delta<1$, and subspace $S_0$ on the full chain that is
+              $\delta>0$, integer $r\ge r_G$, and subspace $S_0$ on the full chain that is
               $3/200$-close to $G$ with $\dim S_0\le M_0$, setting
               $\delta'=\min\{1/2,\min\{\delta\gamma/4,\delta/4\}/(L+1)\}$,
               $c_0=0$, $c_1=\gamma/2$, $A=2(L+\gamma+1)$,
               $\tau=\max\{1,\lceil(A/\gamma)\log(4/\delta')\rceil\}$,
               $\zeta=\delta'/(256\tau)$ (amplification factor $M_{\rm amp}=1$),
-              $D_{\rm ref,1}=D_{\rm dg}(K',L,q,r_G,\gamma,\zeta^2)$,
+              $D_{\rm ref,1}=D_{\rm dg}(K',L,q,r,\gamma,\zeta^2)$,
               $\xi_R=\zeta/(D_{\rm ref,1}\sqrt{L+1})$, and
               $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$, the $\tau$-step
               iterated affine filter-and-trim subspace $R=S_\tau$ satisfies
@@ -102,7 +105,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $B\le\lfloor\exp E_{\rm dg}(K',L,q,r_G,\gamma,\varepsilon)\rfloor$, giving
     $1\le r_G^2 B\le D_{\rm dg}$ and bond at most $D_{\rm dg}$ on $U_{\rm ref}$.
     For~(2), because $c_0=0$ gives $M_{\rm amp}=1$ and $G(\gamma/2)=G$ by the
-    spectral gap, applying~(1) at accuracy $\zeta^2$ satisfies the trimming
+    spectral gap, applying~(1) at accuracy $\zeta^2$, with
+    $D_{\rm dg}(K',L,q,r_G,\gamma,\zeta^2)\le D_{\rm ref,1}$, satisfies the trimming
     budget of Lemma~\ref{lem:alvv_affine_filter_convergence} and produces
     $\delta'$-closeness of $R=S_\tau$ to $G$. Since $\tau\ge 1$,
     Lemmas~\ref{lem:full_interval_filter_trim_iterates}
@@ -295,18 +299,18 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     There exists a universal constant $K>0$ such that for every $K'\ge K$,
     $L\ge 2$, $q\ge 2$, nearest-neighbour interaction $0\le h_i\le I$ with
     ground space $G=\ker(H-E_0 I)$ of dimension $r_G\ge 1$ and spectral gap
-    $\gamma>0$, $0<\beta<1$ with $\log(1/\beta)\le 2(L+2)$, and $0<\delta<1$,
-    setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
-    $\beta'=\beta/(L+r_G+10)$,
-    $s=\lceil 4096r_G(1+\log r_G+\log D+\log(1/\beta'))\rceil$,
+    $\gamma>0$, integer $r\ge r_G$, $0<\beta<1$ with $\log(1/\beta)\le 2(L+2)$, and
+    $\delta>0$, setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
+    $\beta'=\beta/(L+r+10)$,
+    $s=\lceil 4096r(1+\log r+\log D+\log(1/\beta'))\rceil$,
     $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
     Lemma~\ref{lem:alvv_dg_tree_program} (with single sites as leaves,
     $w_{\rm leaf}=1$, $k_{\rm out}=r_G$,
     $D=D_{\rm soft}$, $B_{\rm op}=B_{\rm soft}$,
     $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$ with
-    $D_{\rm ref}=D_{\rm dg}(K',L,q,r_G,\gamma,1/10000)$, and $\tau$, $\xi_R$,
+    $D_{\rm ref}=D_{\rm dg}(K',L,q,r,\gamma,1/10000)$, and $\tau$, $\xi_R$,
     $B_{\rm out}$ from Theorem~\ref{thm:alvv_dg_affine_filter_refinement} at
-    root dimension budget $Ds$) satisfies,
+    root dimension budget $Ds$ and the same $r$) satisfies,
     for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued along every run is bond-bounded, and the query
@@ -370,7 +374,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{align}
     and there exist constants $C_{\rm out},C_{\rm cost}>0$ independent of
     $(L,r_G,\delta)$ such that whenever $L\ge 2$, $1\le r_G\le C_r(L+1)^{p_r}$,
-    $0<\delta<1$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
+    $\delta>0$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
     one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
     $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$, where $C_E$ is the
     cost~(\ref{eq:alvv_energy_estimate_cost}) of an energy estimate at $d=Ds$
@@ -408,13 +412,14 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \leanok
     \uses{thm:alvv_dg_tree_program_spec}
     The algorithm $\mathcal A_{\rm dg}$ has as inputs the interaction $\Phi$, the
-    gap $\gamma$, the accuracy $\delta$, the dimension $r$ of the ground space and
-    a multi-round Haar coordinate $U$. It is the program of
-    Theorem~\ref{thm:alvv_dg_tree_program_spec} at $\beta=1/L^2$, with $r_G$
-    replaced by the input $r$ and with $K'$ equal to one universal constant $K$
-    fixed once and for all. Thus $w$, $D$, $B_{\rm op}$, $c$, $s$, $\xi$, $\tau$,
-    $\xi_R$ and $B_{\rm out}$ are explicit functions of $(q,\gamma,L,r,\delta)$,
-    and $\Phi$ enters only through the queries.
+    gap $\gamma$, the accuracy $\delta$, an upper bound $r$ of the dimension of the
+    ground space, the number $k$ of states to return and a multi-round Haar
+    coordinate $U$. It is the program of
+    Theorem~\ref{thm:alvv_dg_tree_program_spec} at $\beta=1/L^2$, with
+    $k_{\rm out}=k$ and with $K'$ equal to one universal constant $K$ fixed once
+    and for all. Thus $w$, $D$, $B_{\rm op}$, $c$, $s$, $\xi$, $\tau$, $\xi_R$ and
+    $B_{\rm out}$ are explicit functions of $(q,\gamma,L,r,\delta)$, $k$ enters
+    only in the last extraction, and $\Phi$ enters only through the queries.
 \end{definition}
 
 \begin{theorem}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity for gapped degenerate ground spaces]
@@ -430,13 +435,13 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     obeying~(\ref{eq:alvv_dg_cost_degree}) and constants
     $C_{\rm out},C_{\rm cost}>0$, all independent of $(L,\Phi,\delta,o)$, such
     that for every $L\ge 2$, every nearest-neighbour interaction
-    $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension
-    $r_G\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$ with
+    $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension $r_G$,
+    every integer $r$ with $r_G\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output bond
     of the algorithm $\mathcal A_{\rm dg}$ of
-    Definition~\ref{def:alvv_dg_algorithm} with input $r=r_G$ obeys
+    Definition~\ref{def:alvv_dg_algorithm} with inputs $r$ and $k=r_G$ obeys
     $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$, it uses at most
-    $L+r_G+10$ rounds of random choices at a merge, and for every valid
+    $L+r+10$ rounds of random choices at a merge, and for every valid
     oracle $o$ its computation $\mathcal P(U)$ satisfies:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded

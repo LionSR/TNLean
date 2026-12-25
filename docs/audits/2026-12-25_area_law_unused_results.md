@@ -12,6 +12,8 @@ Removed from this repository:
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le` | the selection theorem applies `eventually_actualScan_suppliedPrevector_endpoint_budget` directly |
 | `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow` | restates `exists_boxEntropy_le_rpow` (Proposition 3.3) through `regionEntropy_le_boxEntropy`; the form for real clearance is `exists_regionEntropy_safe_rect_le_boxError` |
 | `TNLean.Network.card_distributedLinkParties` | restates `card_gateLinkParties` |
+| `TNLean.Network.DistributedOperatorContraction.card_alphabet_le`, `QuantumCircuit.Party.SourceCircuit.card_alphabet_source_density_le` | the density alphabets are bounded by `card_alphabet_source_density_le_of_power_bounds`, from the exact dimensions |
+| `QuantumCircuit.Party.GateMapConstruction.exists_uniform_exact_message_sampled_network` | the case of exact expansions of `exists_uniform_message_sampled_network` |
 | `TNLean.PEPS.AreaLaw.Scan.continuityCost_le_of_continuityCostThreshold_le` | the case of coefficient one; its proof is now part of `continuityCost_le_of_fixed_coefficient_of_threshold_le`, its only use |
 
 Blueprint entries removed for declarations of QICLean: the weight-four rough remainder limit, the

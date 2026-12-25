@@ -438,7 +438,7 @@ end MatrixLimits
 section SequenceStability
 
 private theorem exists_limit_fixed_and_conv
-    {G : Type} [Group G] {d D k : ℕ} [NeZero k]
+    {G : Type} {d D k : ℕ} [NeZero k]
     {F : GroupFamily G (Fin d)} (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hinvb : ∀ g, FixesMPV (F.tensor g) b)
     (hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1)

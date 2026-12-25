@@ -1386,7 +1386,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Common logarithmic step coefficients]
     \label{thm:al_scan_transport_coefficients_log}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_transport_coefficients_log_bound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.transport_coefficients_log_bound}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$, $C_r\ge0$, and
@@ -1411,8 +1411,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{lemma}[Radius smallness and physical dimension]
     \label{thm:al_scan_radius_dimension_smallness}
     \lean{TNLean.PEPS.AreaLaw.Scan.transportLogDimBound_le_radius_sq,
-        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small,
-        TNLean.PEPS.AreaLaw.Scan.exists_pos_radius_smallness_threshold}
+        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$ and $r\ge1$, $\ell_q(r)\le(1+9\log q)r^2$; thus for $a\ge0$,
@@ -1552,8 +1551,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.replicaEnergy_actualEnergyTerms}
     \leanok
     \uses{def:al_scan_actual_energy_terms}
-    If $q\ge1$ and each anchor lies in its interaction support, the augmented
-    terms $E_i=\widetilde h_i\otimes I_C\otimes I_R$ satisfy $0\le E_i\le I$,
+    If each anchor lies in its interaction support, the augmented terms
+    $E_i=\widetilde h_i\otimes I_C\otimes I_R$ satisfy $0\le E_i\le I$,
     $\operatorname{supp}(E_i)\subseteq\widetilde X_i$,
     $\sum_i E_i=(\sum_i\widetilde h_i)\otimes I_C\otimes I_R$, and their
     replica energy is the copy mean of $\sum_i E_i$.
@@ -1572,8 +1571,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.surprisalTail_truncated_regionState_le}
     \leanok
     \uses{def:al_scan_actual_energy_terms,def:area_law_ground_entropy,thm:al_exact_cut_budget}
-    For $q\ge1$, a local Hamiltonian $H=\sum_i h_i$ of range $R$ and norm bound
-    $J$, $\|\Omega\|=1$, $\Delta>0$, and the truncated terms $\widetilde h_i$ of
+    For a local Hamiltonian $H=\sum_i h_i$ of range $R$ and norm bound $J$,
+    $\|\Omega\|=1$, $\Delta>0$, and the truncated terms $\widetilde h_i$ of
     Definition~\ref{def:al_scan_actual_energy_terms} at depth $L$, set
     \begin{align}
         \widetilde H & =\sum_i\widetilde h_i, &
@@ -2274,7 +2273,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[Old-prefix probability and the counting margin]
     \label{thm:al_scan_uniform_bad_old}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_le_bad_through,
-        TNLean.PEPS.AreaLaw.Scan.eventually_split_counting_scale_separation,
+        TNLean.PEPS.AreaLaw.Scan.split_counting_scale_separation_of_threshold_le,
         TNLean.PEPS.AreaLaw.Scan.ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le}
     \leanok
     For $s\le H$ and $M>0$, the bad old-history weight $b_s$ after $s$ pairs is

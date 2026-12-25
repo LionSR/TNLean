@@ -6,8 +6,6 @@ $c\in\mathbb R^2$. The square patches in the proof of
 \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS} are samples of closed ambient
 squares; intersecting with $\Lambda$ clips at the physical boundary without
 adding edges to the induced graph.
-% This section covers the geometric part of 03-patches.tex only. It does not
-% mark Proposition 4.1, its energy estimate, or its rank conclusion as proved.
 
 \begin{definition}[Closed square sample]
     \label{def:peps_closed_square_sample}
@@ -171,7 +169,6 @@ the edge $e=\{(7,1),(8,1)\}\in\partial_\Lambda K_1$ satisfies $e\cap K_0=\varnot
 and $e\subseteq K_2$ (the rounded outlines enclose the clipped sets of physical sites).
 \input{figures/peps_nested_patch_crossing}
 
-
 \begin{lemma}[Uniform quadratic boundary sum]
     \label{thm:peps_nested_patch_quadratic_sum}
     \lean{
@@ -192,8 +189,6 @@ and $e\subseteq K_2$ (the rounded outlines enclose the clipped sets of physical 
     \uses{thm:peps_nested_patch_sizes}
     By Lemma~\ref{thm:peps_nested_patch_sizes}, $m>u/2$ and $u\ge4$ give $16u+4\le 18u\le 36m$, so $(16u+4)\sum_{j=0}^{m-1}t_j^2=(16u+4)\kappa^2/m\le 36\kappa^2$, and $|\partial_\Lambda K_j|\le 16u+4$ yields (\ref{eq:peps_nested_patch_quadratic_sum}) from (\ref{eq:peps_nested_patch_uniform_budget}).
 \end{proof}
-% The uniform quadratic sum establishes a geometric coefficient only. It
-% does not identify this sum with a Hamiltonian energy increment.
 
 \subsection{Patches for interactions of range \texorpdfstring{$R$}{R}}
 \label{sec:peps_range_nested_patches}

@@ -17,10 +17,12 @@ public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -1934,7 +1936,6 @@ public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
@@ -2499,6 +2500,7 @@ public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 public import TNLean.PEPS.AreaLaw.AmplificationProof
 public import TNLean.PEPS.AreaLaw.AreaLawElementaryConstant
 public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
@@ -2789,6 +2791,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry

@@ -513,10 +513,13 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
         (isIrreducibleFamily_of_isNormal _ hN))
       zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
-  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ B₁ hB₁eq hB₁U hσ₁Fix
-    hσ₁Tr hq0 hq1 (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En hEnRange
-  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ B₂ hB₂eq hB₂U hσ₂Fix
-    hσ₂Tr hq0 hq1 (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En hEnRange
+  subst hk₁ hk₂
+  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy B₁ hB₁U hσ₁Fix hσ₁Tr hq0 hq1
+    (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₁eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₁ N
+  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy B₂ hB₂U hσ₂Fix hσ₂Tr hq0 hq1
+    (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₂eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₂ N
   refine ⟨hEnRange, hEnGap, hDens₁, sub_eq_zero.mp (eq_zero_of_tendsto_two_mul_natCast ?_)⟩
   simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
 
@@ -739,12 +742,11 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     {C₁ C₂ : MPSTensor d E} (hC₁ : ∀ i, C₁ i = K₁ᴴ * b₁ i * K₁)
     (hC₂ : ∀ i, C₂ i = K₂ᴴ * b₂ i * K₂)
     (hC₁Norm : Kraus.IsNormal C₁) (hC₁U : Kraus.IsUnital C₁)
-    (hC₂Norm : Kraus.IsNormal C₂) (hC₂U : Kraus.IsUnital C₂)
-    (hGP : GaugePhaseEquiv C₁ C₂) : False := by
+    (hC₂U : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) : False := by
   classical
   -- Unitary gauge and unit-modulus phase between `C₁` and `C₂`, preserving compressed densities.
   obtain ⟨ω, U, hω, hRel, hUτ⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-    hC₁Norm hC₁U hC₂Norm hC₂U hGP
+    hC₁Norm hC₁U hC₂U hGP
   let P₁ : Matrix (Fin k₁) (Fin k₁) ℂ := K₁ * K₁ᴴ
   let P₂ : Matrix (Fin k₂) (Fin k₂) ℂ := K₂ * K₂ᴴ
   obtain ⟨hP₁, hUp₁, hτ₁L, hτ₁R⟩ := supportProj_invariant_of_adjointMap_fixed hτ₁PSD hτ₁Fix hSupp₁
@@ -975,7 +977,7 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hbLim x₁) (hbLim x₂) (hτLim x₁) (hτLim x₂) hb₁U hb₂U (hτPSD x₁) (hτPSD x₂)
       hτ₁Fix hτ₁Tr hτ₂Fix hτ₂Tr hb₁Dim hb₂Dim hq0 hq1 (fun n ↦ hSpecB n x₁)
       (fun n ↦ hSpecB n x₂) hb₁Spec hb₂Spec hK₁' hK₂' hS₁' hS₂' hC₁'eq hC₂'eq hC₁'N hC₁'U
-      hC₂'N hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
+      hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
         (gaugePhaseEquiv_of_unitary (hω x₁) (U x₁) (hU x₁))
         (gaugePhaseEquiv_of_unitary (hω x₂) (U x₂) (hU x₂)))
   exact ⟨Equiv.ofBijective σ₀ (Finite.injective_iff_bijective.mp hInj), hdim, ω, U, hω, hU⟩
