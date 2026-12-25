@@ -9,6 +9,7 @@ public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.Spectral.Projection.KernelProjection
 import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
@@ -112,56 +113,19 @@ theorem norm_compression_sub_trace_div_smul_le_two_mul_norm {P : Matrix n n ℂ}
 
 /-! ### Kernel projections -/
 
-/-- The kernel projection vanishes on the right under a Hermitian matrix. -/
-theorem mul_kernelProjection_eq_zero {H : Matrix n n ℂ} (hH : H.IsHermitian) :
-    H * kernelProjection H = 0 := by
-  have h := congrArg conjTranspose (kernelProjection_mul_self hH)
-  rwa [conjTranspose_mul, hH.eq, (kernelProjection_isHermitian H).eq, conjTranspose_zero] at h
-
-/-- The complement of the kernel projection factors through the matrix. -/
-theorem exists_one_sub_kernelProjection_eq_mul {H : Matrix n n ℂ} (hH : H.IsHermitian) :
-    ∃ G : Matrix n n ℂ, 1 - kernelProjection H = G * H := by
-  have hfin : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ H) := fun f ↦
-    (finite_real_spectrum (A := H)).continuousOn f
-  refine ⟨cfc (fun t : ℝ ↦ t⁻¹) H, ?_⟩
-  conv_rhs => arg 2; rw [← cfc_id' ℝ H (ha := hH.isSelfAdjoint)]
-  rw [← cfc_mul (fun t : ℝ ↦ t⁻¹) (fun t : ℝ ↦ t) H (hfin _) (hfin _), kernelProjection,
-    ← cfc_one ℝ H (ha := hH.isSelfAdjoint), ← cfc_sub _ _ H (hfin _) (hfin _)]
-  refine cfc_congr fun t _ ↦ ?_
-  by_cases ht : t = 0 <;> simp [ht]
-
 /-- A Hermitian matrix \(K\) with \(HK=0\) and \(1-K=GH\) for some \(G\) is the kernel projection
 of the Hermitian matrix \(H\). -/
 theorem eq_kernelProjection_of_mul_eq_zero {H K : Matrix n n ℂ} (hH : H.IsHermitian)
     (hK : K.IsHermitian) (hHK : H * K = 0) {G : Matrix n n ℂ} (hG : 1 - K = G * H) :
     K = kernelProjection H := by
-  obtain ⟨G', hG'⟩ := exists_one_sub_kernelProjection_eq_mul hH
   have h1 : K * kernelProjection H = kernelProjection H := by
     have h : (1 - K) * kernelProjection H = 0 := by
-      rw [hG, Matrix.mul_assoc, mul_kernelProjection_eq_zero hH, Matrix.mul_zero]
+      rw [hG, Matrix.mul_assoc, mul_kernelProjection_self hH, Matrix.mul_zero]
     rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h
     exact h.symm
-  have h2 : kernelProjection H * K = K := by
-    have h : (1 - kernelProjection H) * K = 0 := by
-      rw [hG', Matrix.mul_assoc, hHK, Matrix.mul_zero]
-    rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h
-    exact h.symm
-  have h3 := congrArg conjTranspose h2
+  have h3 := congrArg conjTranspose ((kernelProjection_mul_eq_self_iff hH).mpr hHK)
   rw [conjTranspose_mul, hK.eq, (kernelProjection_isHermitian H).eq] at h3
   exact h3.symm.trans h1
-
-/-- The kernel projection is an orthogonal projection. -/
-theorem isStarProjection_kernelProjection_self (H : Matrix n n ℂ) :
-    IsStarProjection (kernelProjection H) :=
-  ⟨kernelProjection_mul_kernelProjection H, (kernelProjection_isHermitian H).isSelfAdjoint⟩
-
-/-- The kernel projection fixes every vector of the kernel. -/
-theorem kernelProjection_mulVec_eq_self_of_mulVec_eq_zero {H : Matrix n n ℂ}
-    (hH : H.IsHermitian) {v : n → ℂ} (hv : H *ᵥ v = 0) : kernelProjection H *ᵥ v = v := by
-  obtain ⟨G, hG⟩ := exists_one_sub_kernelProjection_eq_mul hH
-  have h := congrArg (· *ᵥ v) hG
-  simp only [sub_mulVec, one_mulVec, ← mulVec_mulVec, hv, mulVec_zero, sub_eq_zero] at h
-  exact h.symm
 
 /-- **The kernel projection as an orthogonal projection of vectors.** For a Hermitian matrix it is
 the matrix of the orthogonal projection onto the kernel. -/
@@ -173,11 +137,11 @@ theorem kernelProjection_eq_starProjectionMatrix_ker {H : Matrix n n ℂ} (hH : 
   refine (Submodule.eq_starProjection_of_mem_of_inner_eq_zero (K := LinearMap.ker
     (toEuclideanLin H)) ?_ fun w hw ↦ ?_).symm
   · rw [LinearMap.mem_ker, toLpLin_apply, toLpLin_apply, WithLp.ofLp_toLp, mulVec_mulVec,
-      mul_kernelProjection_eq_zero hH, zero_mulVec, WithLp.toLp_zero]
+      mul_kernelProjection_self hH, zero_mulVec, WithLp.toLp_zero]
   · have hw' : H *ᵥ WithLp.ofLp w = 0 := by
       rwa [LinearMap.mem_ker, toLpLin_apply, WithLp.toLp_eq_zero] at hw
     have hfix : toEuclideanLin (kernelProjection H) w = w := by
-      rw [toLpLin_apply, kernelProjection_mulVec_eq_self_of_mulVec_eq_zero hH hw']
+      rw [toLpLin_apply, (kernelProjection_mulVec_eq_self_iff hH).mpr hw']
     have hsymm := (isSymmetric_toEuclideanLin_iff.mpr (kernelProjection_isHermitian H)) v w
     rw [inner_sub_left, hsymm, hfix, sub_self]
 
@@ -241,11 +205,11 @@ on a set of sites is the placement of its kernel projection. arXiv:1109.1588, De
 theorem kernelProjection_placeAlong (w : W ↪ V)
     {H : Matrix (Config fun u ↦ X (w u)) (Config fun u ↦ X (w u)) ℂ} (hH : H.IsHermitian) :
     kernelProjection (placeAlong w H) = placeAlong w (kernelProjection H) := by
-  obtain ⟨G, hG⟩ := exists_one_sub_kernelProjection_eq_mul hH
   refine (eq_kernelProjection_of_mul_eq_zero (isHermitian_placeAlong w hH)
-    (isHermitian_placeAlong w (kernelProjection_isHermitian H)) ?_ (G := placeAlong w G) ?_).symm
-  · rw [← placeAlong_mul, mul_kernelProjection_eq_zero hH, placeAlong_zero]
-  · rw [← placeAlong_mul, ← hG, placeAlong_sub, placeAlong_one]
+    (isHermitian_placeAlong w (kernelProjection_isHermitian H)) ?_
+      (G := placeAlong w (cfc (fun t : ℝ ↦ t⁻¹) H)) ?_).symm
+  · rw [← placeAlong_mul, mul_kernelProjection_self hH, placeAlong_zero]
+  · rw [← placeAlong_mul, ← one_sub_kernelProjection_eq hH, placeAlong_sub, placeAlong_one]
 
 /-- **Compressions of placed matrices.** The defect of the compression of an operator from its
 normalized trace part does not change when the projection and the operator are placed on a set of

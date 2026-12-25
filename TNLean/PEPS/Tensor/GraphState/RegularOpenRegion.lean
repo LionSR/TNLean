@@ -211,7 +211,7 @@ noncomputable def regularPhysicalCutMatrix
       (RegionPhysicalConfig (d := d) (Finset.univ \ R)) ℂ :=
   fun σ τ => stateCoeff (groupBondTensor a) (assembleRegionσ R σ τ)
 
-omit [DecidableEq G] in
+omit [Group G] [DecidableEq G] in
 /-- The exact physical cut is the contraction of the two actual open-region maps.
 This uses unnormalized regular bonds. Source: SCP10, lines 1935–1980. -/
 theorem regularPhysicalCutMatrix_eq_mul_transpose
@@ -221,8 +221,7 @@ theorem regularPhysicalCutMatrix_eq_mul_transpose
       regularOpenRegionMatrix a R e * (regularOpenComplementMatrix a R e).transpose := by
   ext σ τ
   rw [regularPhysicalCutMatrix,
-    stateCoeff_eq_openRegionComplement_of_regularBonds (H := G)
-      (groupBondTensor a) R (fun _ => rfl)]
+    stateCoeff_eq_openRegionComplement (groupBondTensor a) R]
   rw [← Equiv.sum_comp (regularRegionBoundaryConfigEquiv a R e)]
   rfl
 
@@ -267,7 +266,7 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
-variable {G : Type*} [Group G] [Fintype G]
+variable {G : Type*} [Fintype G]
 
 /-- A uniform eigenidentity on actual open columns passes to the actual physical
 cut matrix. Source: SCP10, lines 1935–1957 and Theorem 6.15, lines 2217–2267. -/

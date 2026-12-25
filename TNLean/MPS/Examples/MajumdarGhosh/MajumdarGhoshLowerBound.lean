@@ -111,7 +111,7 @@ private lemma majumdarGhoshTerm_shift_idem (v : NSiteSpace (Fin 2) 3) :
   ext σ
   rw [Matrix.eq_vecCons_fin_three σ]
   generalize σ 0 = a, σ 1 = b, σ 2 = c
-  simp only [majumdarGhoshTerm_shift_apply, Matrix.vec3_comp_swap_zero_one,
+  simp only [majumdarGhoshTerm_shift_apply, Matrix.cons_cons_comp_swap_zero_one,
     Matrix.vec3_comp_swap_one_two, Matrix.vec3_comp_swap_zero_two]
   fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one] <;> ring
 

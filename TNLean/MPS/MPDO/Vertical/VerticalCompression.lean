@@ -197,7 +197,7 @@ private theorem exists_unitary_aux (hC : M.IsCanonicalForm) {n : ℕ}
   have hXX : (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) * (X : Matrix (Fin n) (Fin n) ℂ) = 1 := X.inv_mul
   have hXne : (X : Matrix (Fin n) (Fin n) ℂ) ≠ 0 := fun h0 ↦ by simp [h0] at hXX
   have htrace : ∀ T, ((X : Matrix (Fin n) (Fin n) ℂ) * T * (↑X⁻¹ : Matrix _ _ ℂ)).trace =
-    T.trace := Kraus.trace_conj_eq X
+    T.trace := Matrix.trace_units_conj X
   generalize (X : Matrix (Fin n) (Fin n) ℂ) = Y at hX hXX hXne htrace
   generalize (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) = Z at hX hXX htrace
   have hsliceA : ∀ {N : ℕ} (σ τ : Fin N → α), Λ (firstSiteSlice M σ τ) = letterSlice M A σ τ :=

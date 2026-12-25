@@ -238,8 +238,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
     obtain ⟨Delta, hDelta, htrade, himprove⟩ := hfam J
     rw [hG0] at himprove
     let RC := Entropy.regionTensorCoordinates q (interval L J.val.1 J.val.2)
-    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base hpj hjr hD2 hs1
-      hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
+    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base hpj hjr
+      hD2 hs1 hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       hDelta.le htrade (F J) himprove S1 S2 hS1 hS2 hd1 hd2

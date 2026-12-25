@@ -247,7 +247,7 @@ theorem stateCoeff_czxPlaquetteComplement
   classical
   let ν : RegionBoundaryConfig (czxPEPS width height) R :=
     fun e ↦ czxPlaquetteBondConfig q e.val
-  rw [stateCoeff_eq_openRegionComplement_unconditional, Finset.sum_eq_single ν]
+  rw [stateCoeff_eq_openRegionComplement, Finset.sum_eq_single ν]
   · have h := openRegionWeight_czxPlaquetteComplement R q ν
     have he : ν = (fun e ↦ czxPlaquetteBondConfig q e.val) := rfl
     rw [ite_eq_left he] at h

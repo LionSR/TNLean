@@ -120,12 +120,6 @@ theorem bondConjugate_partialIsometry_props {α β γ : Type*} [Fintype α] [Fin
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc Vᴴ V, hViso, Matrix.one_mul, ← Matrix.mul_assoc P P, hP]⟩
 
-private theorem reindex_mul {α β γ α' β' γ' : Type*} [Fintype β] [Fintype β']
-    (e₁ : α ≃ α') (e₂ : β ≃ β') (e₃ : γ ≃ γ')
-    (A : Matrix α β ℂ) (B : Matrix β γ ℂ) :
-    Matrix.reindex e₁ e₃ (A * B) = Matrix.reindex e₁ e₂ A * Matrix.reindex e₂ e₃ B := by
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-
 private theorem piKronecker_gram {E α β γ : Type*} [Fintype E] [DecidableEq E] [Fintype β]
     [Fintype γ] {F : Matrix β α ℂ} {J : Matrix α γ ℂ} (h : Fᴴ * F = J * Jᴴ) :
     (Matrix.piKronecker (fun _ : E => F))ᴴ * Matrix.piKronecker (fun _ : E => F) =
@@ -170,7 +164,8 @@ theorem bondConjugate_piKronecker_place_mulVec_of_mem_range {Site : Type*} [Fint
     rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
     congr 1; funext ⟨w, hw⟩; rw [hgram w hw, Matrix.mul_assoc, hJ w hw, Matrix.mul_one]
   simp only [bondConjugate]
-  rw [reindex_mul _ eX _, reindex_mul _ eX _, reindex_mul _ eY _, reindex_mul _ eY _,
+  rw [← Matrix.reindex_mul_reindex _ eX _, ← Matrix.reindex_mul_reindex _ eX _,
+    ← Matrix.reindex_mul_reindex _ eY _, ← Matrix.reindex_mul_reindex _ eY _,
     ← Matrix.conjTranspose_reindex, ManyBody.reindex_cutEquiv_piKronecker,
     ManyBody.reindex_cutEquiv_piKronecker,
     show Matrix.reindex eY eY (ManyBody.place S B) = _ from ManyBody.cutOperator_place B,
@@ -697,8 +692,8 @@ theorem stage_mem_supportedOperators {v : TV} (P : Prot v) :
   have hU2 := Finset.subset_union_left.trans hU1; have hU3 := Finset.subset_union_left.trans hU2
   have hU4 := Finset.subset_union_left.trans hU3
   have hfwd : P.fwdOp ∈ S₀ := by
-    rw [fwdOp, TorusChargeFluxBraidProtocol.fwdOp, reindex_mul _ eB, reindex_mul _ eB,
-      reindex_mul _ eB]
+    rw [fwdOp, TorusChargeFluxBraidProtocol.fwdOp, ← Matrix.reindex_mul_reindex _ eB,
+      ← Matrix.reindex_mul_reindex _ eB, ← Matrix.reindex_mul_reindex _ eB]
     exact mul_mem (mul_mem (mul_mem (hpl (Finset.subset_union_right.trans hU1) P.reg.h2)
       (hpl (Finset.subset_union_right.trans hU2) P.reg.v2))
       (hpl (Finset.subset_union_right.trans hU3) P.reg.v1))
@@ -802,7 +797,9 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   have hbraid_re : P.braidOp = Matrix.reindex eB eB P_reg.braidOp := by
     rw [braidOp, TorusChargeFluxBraidProtocol.braidOp, fwdOp, crossOp, prepOp,
       Matrix.conjTranspose_reindex]
-    dsimp only [P]; rw [← reindex_mul _ eB, ← reindex_mul _ eB, ← reindex_mul _ eB]
+    dsimp only [P]
+    rw [Matrix.reindex_mul_reindex _ eB, Matrix.reindex_mul_reindex _ eB,
+      Matrix.reindex_mul_reindex _ eB]
   have hU_braid : P.braidOp ∈ Matrix.unitaryGroup _ ℂ :=
     hbraid_re ▸ Matrix.reindex_mem_unitaryGroup eB _ hU_b
   have hMhp (b : Bool) : (P.measOp b).IsHermitian ∧ (P.measOp b).PosSemidef :=
@@ -810,7 +807,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       simpa only [measOp, Matrix.reindex_apply] using (hM_hp b).2.submatrix eB.symm
     ⟨hP.isHermitian, hP⟩
   have hMmul (b r : Bool) : P.measOp b * P.measOp r = if b = r then P.measOp b else 0 := by
-    rw [measOp, measOp, ← reindex_mul _ eB, hM_mul b r]; split_ifs <;> rfl
+    rw [measOp, measOp, Matrix.reindex_mul_reindex _ eB, hM_mul b r]; split_ifs <;> rfl
   have hMsum : P.measOp true + P.measOp false = 1 := by
     ext i j; simpa only [P, measOp, Matrix.reindex_apply, Matrix.add_apply, Matrix.submatrix_apply,
       Matrix.one_apply, eB.symm.injective.eq_iff] using

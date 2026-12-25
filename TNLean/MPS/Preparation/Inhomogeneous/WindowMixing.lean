@@ -15,6 +15,7 @@ import QICLean.Channel.KrausMap.ChoiResidual
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import QICLean.Kraus.Transfer
@@ -75,7 +76,7 @@ theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
     (D := fun _ => D) (fun i => if hi : i < N then Kraus.mapLM (A ⟨i, hi⟩) else LinearMap.id)
     N (Nat.pos_of_ne_zero (NeZero.ne D)) rfl
     (fun i hi => by simpa only [dite_eq_left hi] using
-      (⟨isCPMap_of_krausMapLM _, htp _⟩ : IsChannel (Kraus.mapLM (A ⟨i, hi⟩))))
+      (⟨Kraus.isCPMap_mapLM _, htp _⟩ : IsChannel (Kraus.mapLM (A ⟨i, hi⟩))))
   refine ⟨fun a => if h : a ≤ N then σ a h else σ 0 (Nat.zero_le N),
     fun a => by dsimp only; split_ifs <;> exact hσ _ _, ?_, fun a n h => ?_⟩
   · simp only [le_rfl, Nat.zero_le, dite_true, hcyc]
@@ -103,7 +104,7 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
         (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * (1 - δ) ^ (N / s) := by
   classical
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · simpa using norm_gram_sub_transport_le_of_residual A _ 1 (isCPMap_of_krausMapLM _)
+  · simpa using norm_gram_sub_transport_le_of_residual A _ 1 (Kraus.isCPMap_mapLM _)
       (fun X => by rw [MPSChainTensor.trace_transferMap_eval A htp X, Complex.ofReal_one,
         one_mul]) (fun _ _ => rfl) ρ hρ hρtr
   have := Matrix.neZero_of_trace_eq_one hρtr
@@ -114,7 +115,7 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
     (D := fun _ => D) (fun i => if hi : i < N then Kraus.mapLM (A ⟨i, hi⟩) else LinearMap.id)
     N s hs δ (fun _ _ => Nat.pos_of_ne_zero (NeZero.ne D))
     (fun i hi => by simpa only [dite_eq_left hi] using
-      (⟨isCPMap_of_krausMapLM _, htp _⟩ : IsChannel (Kraus.mapLM (A ⟨i, hi⟩))))
+      (⟨Kraus.isCPMap_mapLM _, htp _⟩ : IsChannel (Kraus.mapLM (A ⟨i, hi⟩))))
     (fun a ha => by
       rw [← MPSChainTensor.transferMap_interval_eq_channelInterval A a s ha]
       exact hwindow a ha) 0 (0 + N) (Nat.le_add_right 0 N) (by omega)
@@ -209,7 +210,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
     exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_domination d D hd
       (fun N => VaryingBondChain.ofChain (A N)) s hs hη
       (fun _ _ _ => Nat.pos_of_ne_zero (NeZero.ne D))
-      (fun N _ i => ⟨isCPMap_of_krausMapLM _, htp N i⟩) fun N _ a ha => by
+      (fun N _ i => ⟨Kraus.isCPMap_mapLM _, htp N i⟩) fun N _ a ha => by
         rw [VaryingBondChain.channelInterval_siteTransferAt_ofChain (A N) a s ha]
         exact hwindow N a ha
   refine ⟨N₀, hN₀, C, fun ε hε hε1 N _ hN => ?_⟩

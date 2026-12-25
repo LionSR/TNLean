@@ -286,7 +286,9 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ Δ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 variable {G : Type*} [Group G] [Fintype G]
 
-private theorem actual_cut_ne_zero
+/-- For regular G-isometric sites the physical cut matrix of a twisted PEPS is nonzero, whatever the
+region. -/
+theorem regularPhysicalCutMatrix_regularTwistedSite_ne_zero
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v)) (regularSiteMap (a v)))
     (u : Edge Γ → G) (R : Finset V) :
@@ -326,9 +328,10 @@ theorem regularPhysicalCutMatrix_normalized_reduced_eq_of_untwisted_boundary_com
       (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) =
         (M₀ * M₀.conjTranspose).trace⁻¹ • (M₀ * M₀.conjTranspose) := by
   classical
-  have hne := actual_cut_ne_zero a ha u R
+  have hne := regularPhysicalCutMatrix_regularTwistedSite_ne_zero a ha u R
   have hne₀ : regularPhysicalCutMatrix a R ≠ 0 := by
-    simpa only [regularTwistedSite_one] using actual_cut_ne_zero a ha (fun _ => 1) R
+    simpa only [regularTwistedSite_one] using
+      regularPhysicalCutMatrix_regularTwistedSite_ne_zero a ha (fun _ => 1) R
   refine ⟨hne, hne₀, ?_⟩
   have hinv : ∀ g v η s, a v (fun f => g * η f) s = a v η s := by
     intro g v η s

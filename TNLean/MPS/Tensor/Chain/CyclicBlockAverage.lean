@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Chain.Defs
 public import TNLean.MPS.Tensor.Defs
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Cyclic block averaging for a fixed MPS chain
@@ -181,14 +182,6 @@ private theorem cyclicBlockPermMatrix_pow_length [NeZero N] :
     rfl
   rw [cyclicBlockPermMatrix, hmatrix, hperm, Matrix.permMatrix_one]
 
-private theorem trace_reindex_cyclicBlockFinEquiv
-    (M : Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) :
-    Matrix.trace
-      (Matrix.reindex (cyclicBlockFinEquiv (D := D) (N := N))
-        (cyclicBlockFinEquiv (D := D) (N := N)) M) = Matrix.trace M := by
-  simpa [Matrix.trace, Matrix.diag, Matrix.reindex_apply] using
-    Equiv.sum_comp (cyclicBlockFinEquiv (D := D) (N := N)).symm (fun i => M i i)
-
 private theorem evalWord_reindex_cyclicBlockFinEquiv
     (A : α → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) (w : List α) :
     Kraus.evalWord
@@ -231,7 +224,7 @@ theorem mpv_cyclicBlockTensor_eq_average [NeZero N]
   simp only [smul_eq_mul]
   rw [evalWord_reindex_cyclicBlockFinEquiv, blockEvalWord_cyclicBlockMatrix,
     List.length_ofFn, cyclicBlockPermMatrix_pow_length, Matrix.mul_one,
-    trace_reindex_cyclicBlockFinEquiv, Matrix.trace_blockDiagonal]
+    Matrix.trace_reindex, Matrix.trace_blockDiagonal]
   simp_rw [pathEval_ofFn, coeff]
   rw [show cyclicBlockNormalization N ^ N = (N : ℂ)⁻¹ by
     exact Complex.cpow_nat_inv_pow ((N : ℂ)⁻¹) (NeZero.ne N)]

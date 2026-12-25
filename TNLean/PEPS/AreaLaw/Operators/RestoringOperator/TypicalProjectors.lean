@@ -114,7 +114,8 @@ theorem typicalProjection_failure_le_surprisalTail (Ω : EuclideanSpace ℂ (↥
     (ManyBody.regionState_isHermitian Y Ω).commute_spectralSelection _,
     fun i hi ↦ ⟨(Entropy.mem_typicalSet.mp hi).1, Entropy.exp_le_of_mem_typicalSet hi⟩, ?_⟩
   have hm := Entropy.one_sub_surprisalTail_le_typicalMass hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ (ManyBody.trace_regionState_eq_one hΩ (D := Y)))
+    ((ManyBody.regionState_isHermitian Y Ω).sum_eigenvalues_eq_one
+      (ManyBody.trace_regionState_eq_one hΩ))
     (ManyBody.regionEntropy Ω Y) w
   rw [typicalProjection, trace_mul_spectralSelection, Complex.ofReal_re]
   change 1 - Entropy.typicalMass _ _ _ ≤ _

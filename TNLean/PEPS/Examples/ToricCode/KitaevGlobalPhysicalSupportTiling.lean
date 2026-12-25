@@ -10,10 +10,10 @@ public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Channel.Entanglement.ReverseBlockCriterion
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Global twisted-sector checkerboard blocking and depth-1 parity-disentangler tiling

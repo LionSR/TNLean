@@ -275,6 +275,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ClusterApproximationCoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExteriorFactorMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
@@ -826,6 +827,8 @@ public import TNLean.MPS.Examples.SU24.SU24TYPentagon
 public import TNLean.MPS.Examples.SU24.SU24TYPentagonIntegerSpin
 public import TNLean.MPS.Examples.Shift
 public import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
+public import TNLean.MPS.Examples.Shift.RingShiftCircuit
+public import TNLean.MPS.Examples.Shift.RingShiftLift
 public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex

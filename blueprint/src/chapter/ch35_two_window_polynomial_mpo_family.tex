@@ -141,6 +141,35 @@ the coefficient operators; see
     algebra because the complex scalar coefficients act centrally.
 \end{proof}
 
+\begin{theorem}[Bond dimension of the exterior factors]
+    \label{thm:physical_aeval_exterior_factors}
+    \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_exterior}
+    \leanok
+    \uses{thm:physical_aeval_fin_middle_family}
+    Under the same hypotheses let $B'\ge0$. The matrices $W_0,\ldots,W_{N-1}$ of
+    Lemma~\ref{thm:physical_aeval_fin_middle_family} can be chosen with the following additional
+    property. If $P_L$ and $P_R$ have open-boundary matrix product representations with bond
+    dimensions at most $B'$, then for every polynomial $P$ of degree at most $k$ the exterior
+    matrices $M_r$ in (\ref{eq:physical_aeval_fin_decomposition}), read on the sites of
+    $J^c$ in increasing order, have open-boundary matrix product representations with bond
+    dimensions at most $q^{2\ell}(B'+2)^{k+1}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:physical_aeval_fin_middle_family}
+    A maximal linearly independent subfamily of the $W_r$ has the same properties. For such a
+    family let $\varphi_r$ be linear functionals with $\varphi_r(W_s)=\delta_{rs}$. Then
+    $M_r$ is the image of $P(H)$ under $\varphi_r$ acting on the factor $J$. Applying a linear
+    functional to the operators on $J$ does not increase the operator Schmidt rank at a cut of the
+    chain outside $J$. The rank of $P(H)$ at a cut crossed by no window term, outside the core,
+    is at most $(B'+2)^{k+1}$, because $H$ is there the sum of an operator of rank at most $B'$
+    and of one operator on each side. Every other cut outside $J$ is at distance at most $\ell$
+    from such a cut, or from an end of the chain, and moving a cut by $\ell$ sites multiplies the
+    rank by at most $q^{2\ell}$.
+\end{proof}
+
+This is the last assertion of \cite[Proposition~5.7]{Arad2016RigorousRG}, without a bound on the
+time needed to compute the $M_r$.
+
 \subsection{The sharp bond dichotomy: bond one versus bond at least two}
 
 When the core operator has open-boundary bond dimension one, its action on

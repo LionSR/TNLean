@@ -476,7 +476,7 @@ theorem local_stage_circuits_of_primitive_information
       (stageBoundaryFrames L w k (j.val + 2 + 1))
       (OneBand.participants (Sum.inl k.castSucc) (Sum.inr k)
         (Sum.inr ⟨k.val - 1, by omega⟩) j) 1 1 1 (4 * (L : ℝ) ^ (-12 : ℤ)) := by
-    obtain ⟨hC, hA, -⟩ := left_band_owners hw k hk
+    obtain ⟨hC, hA, -⟩ := left_band_owners k hk
     have hb := band_changes (afterBlockBirth L w k).owner
       (Sum.inl k.castSucc) (Sum.inr k) (Sum.inr ⟨k.val - 1, by omega⟩)
       (k.val * (20 * w)) hw (stage_left_margin w k.val (by omega)) hC hA hΩ
@@ -614,7 +614,7 @@ theorem local_stage_circuits_of_logarithmic_separation
     (Nat.le_div_iff_mul_le (by omega : 0 < 20 * w)).1 hdiv
   obtain ⟨hRem, hBlock, hBoundary⟩ :=
     hstage L hLs h hh hhJ Ω E₀ hΩ hgap hspan w hw hwidthStage k
-  have hleftOwners := left_band_owners hw k
+  have hleftOwners := left_band_owners k
   have hleft (hk : 0 < k.val) :=
     hband L hLb h hh hhJ Ω E₀ hΩ hgap hspan (Party L w)
       (afterBlockBirth L w k).owner

@@ -183,7 +183,7 @@ theorem norm_pairSwapOp_conj_doubledHamiltonian_sub_le
     (Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q)
     (ManyBody.pairSwapOp (X := fun _ : ι ↦ Fin q) R)
   have hF : ‖F‖ ≤ 1 :=
-    (Matrix.l2_opNorm_reindex_equiv _ _).trans_le (ManyBody.norm_pairSwapOp_le_one R)
+    (Matrix.l2_opNorm_reindex _ _ _).trans_le (ManyBody.norm_pairSwapOp_le_one R)
   have hdouble : ‖doubledHamiltonian A‖ ≤ ‖A‖ + ‖A‖ := by
     unfold doubledHamiltonian
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
@@ -267,7 +267,7 @@ theorem norm_pairSwapOp_conj_pairedDoubled_sub_le
   intro pr p F
   simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
     ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
-    (Matrix.l2_opNorm_reindex_equiv p
+    (Matrix.l2_opNorm_reindex p p
       (Matrix.reindex pr pr (ManyBody.pairSwapOp R) * doubledHamiltonian A *
         (Matrix.reindex pr pr (ManyBody.pairSwapOp R))ᴴ - doubledHamiltonian A)).trans_le
       (EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le R A)

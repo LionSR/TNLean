@@ -431,7 +431,7 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
       clusterTensor 3 i).isIdempotentElem.eq
   have hcomm : ∀ i j, Commute (P i) (P j) := fun i j => by
     rw [Commute, SemiconjBy, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
+      ← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
     exact congrArg Matrix.toEuclideanLin (commute_parentRingInteraction_term_cluster hN i j)
   have hsum : (∑ i : Fin N, P i) =
       Matrix.toEuclideanLin (parentRingInteraction clusterTensor 3 N).hamiltonian := by

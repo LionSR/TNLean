@@ -109,7 +109,7 @@ open scoped Matrix BigOperators Fin.NatCast
 namespace KWExample
 
 open MPSTensor
-open Complex (invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrtTwo)
+open Complex (invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrt)
 
 variable {N : ℕ}
 
@@ -720,7 +720,7 @@ arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` line 2475, wi
 `(translate N)ᵀ`. -/
 theorem kwTranslation_conjTranspose [NeZero N] :
     (kwTranslation N)ᴴ = kwTranslation N * ((translate N)ᵀ)⁻¹ := by
-  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo,
+  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrt,
     kwTensor_mpo_transpose_conjTranspose, transpose_translate_inv, Matrix.smul_mul,
     ← kwTensor_mpo_eq_transpose_mul]
 
@@ -728,7 +728,7 @@ theorem kwTranslation_conjTranspose [NeZero N] :
 `References/2307.02534/source/Majoranadraft.tex` line 2475. -/
 theorem kwTranslation_mul_conjTranspose [NeZero N] :
     kwTranslation N * (kwTranslation N)ᴴ = (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
-  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo,
+  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrt,
     kwTensor_mpo_transpose_conjTranspose, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_transpose_mul, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
 
@@ -736,7 +736,7 @@ theorem kwTranslation_mul_conjTranspose [NeZero N] :
 `References/2307.02534/source/Majoranadraft.tex` line 2475. -/
 theorem kwTranslation_conjTranspose_mul [NeZero N] :
     (kwTranslation N)ᴴ * kwTranslation N = (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
-  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo,
+  rw [kwTranslation, Matrix.conjTranspose_smul, star_pow, star_invSqrt,
     kwTensor_mpo_transpose_conjTranspose, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_mul_transpose, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
 

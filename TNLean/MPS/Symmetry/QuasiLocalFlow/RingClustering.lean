@@ -107,13 +107,6 @@ theorem mpvExpectation_sitePermOp_conj (A : MPSTensor d D) {N : ℕ} (s : ℕ)
     Matrix.toEuclideanLin_mul_apply, hT', ← LinearMap.adjoint_inner_left,
     ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hT']
 
-/-- Expectations are linear in the operator. -/
-theorem mpvExpectation_smul (A : MPSTensor d D) {N : ℕ} (c : ℂ)
-    (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
-    mpvExpectation A N (c • O) = c * mpvExpectation A N O := by
-  simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
-  ring
-
 /-- **Clustering between two balls of the ring.** For a normal tensor there are constants
 `C` and `r < 1` such that the correlation of two operators supported on the balls of radius `k`
 about `a` and `b` is at most `C r ^ ℓ` times their norms, whenever at least `ℓ ≥ 1` sites separate

@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import TNLean.Algebra.PowerConvergence
 
 /-!
@@ -259,7 +260,7 @@ theorem exists_geometric_bound_halfChainGram_sub_fixedPointProj
     (mul_fixedPointProj htr hΛ) (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) hgap
   refine ⟨C, r, hC, hr0, hr1, fun L _ p q => ?_⟩
   rw [halfChainGram_apply_eq_transferMap_pow, ← Matrix.sub_apply, ← LinearMap.sub_apply]
-  refine (Matrix.l2_opNorm_entry_le _ _ _).trans ((ContinuousLinearMap.le_of_opNorm_le _
+  refine (Matrix.norm_apply_le_l2_opNorm _ _ _).trans ((ContinuousLinearMap.le_of_opNorm_le _
     (hbound L) (Matrix.single q.2 p.2 1)).trans_eq ?_)
   rw [Matrix.l2_opNorm_single_one, mul_one]
 

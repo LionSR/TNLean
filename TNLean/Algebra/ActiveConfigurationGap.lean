@@ -114,18 +114,13 @@ private theorem isSymmetricProjection_of_matrix {n : Type*} [Fintype n] [Decidab
     (toEuclideanLin M).IsSymmetricProjection :=
   ⟨by
     change toEuclideanLin M ∘ₗ toEuclideanLin M = _
-    rw [← toEuclideanLin_mul, hi], isSymmetric_toEuclideanLin_iff.mpr h⟩
+    rw [← Matrix.toLpLin_mul_same, hi], isSymmetric_toEuclideanLin_iff.mpr h⟩
 
 private theorem re_inner_isSymmetricProjection {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] {P : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) (v : E) :
     (⟪v, P v⟫_ℂ).re = ‖P v‖ ^ 2 :=
   (inner_re_symm (𝕜 := ℂ) v (P v)).trans <|
     (hP.re_inner_apply_apply_self v).symm.trans (inner_self_eq_norm_sq (𝕜 := ℂ) _)
-
-private theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
-    toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
 
 section Main
 
@@ -202,8 +197,8 @@ theorem forall_hasEigenvalue_sum_placeAlong_of_active
     · simpa [Finset.prod_ite_mem] using pow_le_pow_right₀ (le_max_left 1 ‖R‖) hS
   let e : EuclideanSpace ℂ (V → α) ≃ₗ[ℂ] EuclideanSpace ℂ (V → α) :=
     LinearEquiv.ofLinearMap (toEuclideanLin (K R)) (toEuclideanLin (K R'))
-      (by rw [← toEuclideanLin_mul, hKK hRR', toEuclideanLin_one])
-      (by rw [← toEuclideanLin_mul, hKK (mul_eq_one_comm.mp hRR'), toEuclideanLin_one])
+      (by rw [← Matrix.toLpLin_mul_same, hKK hRR', Matrix.toLpLin_one])
+      (by rw [← Matrix.toLpLin_mul_same, hKK (mul_eq_one_comm.mp hRR'), Matrix.toLpLin_one])
   have hproj {h : Matrix (W → α) (W → α) ℂ} (hh : h.IsHermitian) (hi : h * h = h) (i : ι) :
       (toEuclideanLin (placeAlong (X := fun _ ↦ α) (w i) h)).IsSymmetricProjection :=
     isSymmetricProjection_of_matrix (isHermitian_placeAlong _ hh) (by rw [← placeAlong_mul, hi])
@@ -211,10 +206,10 @@ theorem forall_hasEigenvalue_sum_placeAlong_of_active
       Commute (toEuclideanLin M) (toEuclideanLin N) := by
     rw [Commute, SemiconjBy]
     change toEuclideanLin M ∘ₗ toEuclideanLin N = toEuclideanLin N ∘ₗ toEuclideanLin M
-    rw [← toEuclideanLin_mul, ← toEuclideanLin_mul, h.eq]
+    rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same, h.eq]
   have happ (M N : Matrix (V → α) (V → α) ℂ) (v : EuclideanSpace ℂ (V → α)) :
       toEuclideanLin (M * N) v = toEuclideanLin M (toEuclideanLin N v) := by
-    rw [toEuclideanLin_mul]; rfl
+    rw [Matrix.toLpLin_mul_same]; rfl
   have hmain := LinearMap.IsSymmetricProjection.forall_hasEigenvalue_sum_of_reducing
     (P := fun i ↦ toEuclideanLin (placeAlong (X := fun _ ↦ α) (w i) h))
     (P' := fun i ↦ toEuclideanLin (placeAlong (X := fun _ ↦ α) (w i) h'))
@@ -302,7 +297,7 @@ private theorem complementMatrix_spec (U : Submodule ℂ (EuclideanSpace ℂ (W 
     rw [toEuclideanLin_complementMatrix, toEuclideanLin_complementMatrix, inner_sub_left,
       inner_sub_right, Submodule.inner_starProjection_left_eq_right]
   · apply toEuclideanLin.injective
-    rw [toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     refine LinearMap.ext fun v ↦ ?_
     change toEuclideanLin (complementMatrix U) (toEuclideanLin (complementMatrix U) v) = _
     rw [toEuclideanLin_complementMatrix U v, toEuclideanLin_complementMatrix, map_sub,
@@ -313,7 +308,7 @@ private theorem complementMatrix_mul_eq_zero {U : Submodule ℂ (EuclideanSpace 
     {M : Matrix (W → α) (W → α) ℂ}
     (h : ∀ v, toEuclideanLin M v ∈ U) : complementMatrix U * M = 0 := by
   apply toEuclideanLin.injective
-  rw [toEuclideanLin_mul, map_zero]
+  rw [Matrix.toLpLin_mul_same, map_zero]
   refine LinearMap.ext fun v ↦ ?_
   change toEuclideanLin (complementMatrix U) (toEuclideanLin M v) = 0
   rw [toEuclideanLin_complementMatrix, Submodule.starProjection_eq_self_iff.mpr (h v), sub_self]
@@ -323,9 +318,9 @@ private theorem complementMatrix_carry {U U' : Submodule ℂ (EuclideanSpace ℂ
     complementMatrix U' * M = complementMatrix U' * M * complementMatrix U := by
   have h0 : complementMatrix U' * (M * (1 - complementMatrix U)) = 0 := by
     refine complementMatrix_mul_eq_zero fun v ↦ ?_
-    rw [toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     refine h _ ?_
-    rw [map_sub, toEuclideanLin_one, LinearMap.sub_apply, toEuclideanLin_complementMatrix]
+    rw [map_sub, Matrix.toLpLin_one, LinearMap.sub_apply, toEuclideanLin_complementMatrix]
     simp
   rw [mul_sub, mul_sub, mul_one, sub_eq_zero, ← mul_assoc] at h0
   exact h0
@@ -377,7 +372,7 @@ theorem toEuclideanLin_piKronecker_mem_ker_sum_placeAlong_complementMatrix
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   obtain ⟨Y, hY⟩ := placeAlong_mul_piKronecker (w i) (complementMatrix_carry hk)
   have happ (M N : Matrix (V → α) (V → α) ℂ) : toEuclideanLin (M * N) v =
-      toEuclideanLin M (toEuclideanLin N v) := by rw [toEuclideanLin_mul]; rfl
+      toEuclideanLin M (toEuclideanLin N v) := by rw [Matrix.toLpLin_mul_same]; rfl
   rw [← happ, hY, happ, hterm, map_zero]
 
 /-- **Uniform gap transport between two complementary projections**, stated for the subspaces of

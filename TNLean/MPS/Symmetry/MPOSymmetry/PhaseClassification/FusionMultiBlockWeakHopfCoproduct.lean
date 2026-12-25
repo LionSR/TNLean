@@ -159,24 +159,6 @@ section CoprodFactorization
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private theorem mul_sigmaBlockDiag_apply {κ ι : Type*} [Fintype ι] [DecidableEq ι]
-    {α β : ι → Type*} [∀ i, Fintype (α i)] (X : Matrix κ ((i : ι) × α i) ℂ)
-    (A : ∀ i, Matrix (α i) (β i) ℂ) (p : κ) (i : ι) (b : β i) :
-    (X *ₘ sigmaBlockDiag A) p ⟨i, b⟩ = ∑ a, X p ⟨i, a⟩ * A i a b := by
-  rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single i fun i' hi ↦
-    Finset.sum_eq_zero fun a _ ↦ by
-      rw [show sigmaBlockDiag A ⟨i', a⟩ ⟨i, b⟩ = 0 from dite_eq_right hi, mul_zero]]
-  exact Finset.sum_congr rfl fun a _ ↦ congrArg (_ * ·) (dite_eq_left rfl)
-
-private theorem sigmaBlockDiag_mul_apply {κ ι : Type*} [Fintype ι] [DecidableEq ι]
-    {α β : ι → Type*} [∀ i, Fintype (β i)] (A : ∀ i, Matrix (α i) (β i) ℂ)
-    (X : Matrix ((i : ι) × β i) κ ℂ) (i : ι) (a : α i) (q : κ) :
-    (sigmaBlockDiag A *ₘ X) ⟨i, a⟩ q = ∑ b, A i a b * X ⟨i, b⟩ q := by
-  rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single i fun i' hi ↦
-    Finset.sum_eq_zero fun b _ ↦ by
-      rw [show sigmaBlockDiag A ⟨i, a⟩ ⟨i', b⟩ = 0 from dite_eq_right hi.symm, zero_mul]]
-  exact Finset.sum_congr rfl fun b _ ↦ congrArg (· * _) (dite_eq_left rfl)
-
 /-- A sum over the triples `(c, a, b)` weighted by a column of `fiberDiagMat`. -/
 private theorem sum_mul_fiberDiagMat {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*} [∀ z c, Fintype (α z c)] [∀ c, Fintype (β c)]
