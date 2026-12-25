@@ -242,24 +242,6 @@ private def rightEvalOfPair (h : PreBialgebraDual σ) (t : B ⊗[ℂ] B) :
     have hsm : (c • v).toConv.ofConv = c • v.toConv.ofConv := rfl
     rw [hsm, TensorProduct.map_smul_left, LinearMap.smul_apply, map_smul]; rfl
 
-private theorem leftEvalOfPair_add (f : PreBialgebraDual σ) (s t : B ⊗[ℂ] B) :
-    leftEvalOfPair σ f (s + t) = leftEvalOfPair σ f s + leftEvalOfPair σ f t :=
-  LinearMap.ext fun u ↦ by simp [leftEvalOfPair]
-
-private theorem rightEvalOfPair_add (h : PreBialgebraDual σ) (s t : B ⊗[ℂ] B) :
-    rightEvalOfPair σ h (s + t) = rightEvalOfPair σ h s + rightEvalOfPair σ h t :=
-  LinearMap.ext fun v ↦ by simp [rightEvalOfPair]
-
-private theorem leftEvalOfPair_comul_one (f : PreBialgebraDual σ) :
-    leftEvalOfPair σ f (Coalgebra.comul (R := ℂ) (1 : B)) =
-      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ f :=
-  LinearMap.ext fun u ↦ by change (f * u).toConv 1 = _; rfl
-
-private theorem rightEvalOfPair_comul_one (h : PreBialgebraDual σ) :
-    rightEvalOfPair σ h (Coalgebra.comul (R := ℂ) (1 : B)) =
-      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ h :=
-  LinearMap.ext fun v ↦ by change (v * h).toConv 1 = _; rfl
-
 /-- Weak multiplicativity of the counit on `PreBialgebraDual σ` (first form,
 Böhm--Nill--Szlachányi Def. 2.1): follows from weak comultiplicativity of `1_B` in `B`. -/
 theorem weakCounit_mul_left_of_weakUnit_comul
@@ -280,12 +262,17 @@ theorem weakCounit_mul_left_of_weakUnit_comul
     intro t₁ t₂
     induction t₁ using TensorProduct.inductionOn with
     | add s₁ s₂ hs₁ hs₂ =>
-      rw [leftEvalOfPair_add, TensorProduct.map_add_left, LinearMap.add_apply, map_add, hs₁, hs₂,
+      have hL : leftEvalOfPair σ f (s₁ + s₂) = leftEvalOfPair σ f s₁ + leftEvalOfPair σ f s₂ :=
+        LinearMap.ext fun u ↦ by simp [leftEvalOfPair]
+      rw [hL, TensorProduct.map_add_left, LinearMap.add_apply, map_add, hs₁, hs₂,
         TensorProduct.add_tmul, add_mul, map_add]
     | tmul a b =>
       induction t₂ using TensorProduct.inductionOn with
       | add s₁ s₂ hs₁ hs₂ =>
-        rw [rightEvalOfPair_add, TensorProduct.map_add_right, LinearMap.add_apply, map_add, hs₁, hs₂,
+        have hR : rightEvalOfPair σ h (s₁ + s₂) =
+            rightEvalOfPair σ h s₁ + rightEvalOfPair σ h s₂ :=
+          LinearMap.ext fun v ↦ by simp [rightEvalOfPair]
+        rw [hR, TensorProduct.map_add_right, LinearMap.add_apply, map_add, hs₁, hs₂,
           TensorProduct.tmul_add, map_add, mul_add, map_add]
       | tmul c d =>
         have hp : ∀ p : PreBialgebraDual σ ⊗[ℂ] PreBialgebraDual σ,
@@ -298,7 +285,13 @@ theorem weakCounit_mul_left_of_weakUnit_comul
         rw [hp, pairTensorEquiv_comul, TensorProduct.assoc_symm_tmul,
           Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul,
           mul_one, one_mul, tripleTensorEquiv_tmul]
-  rw [← leftEvalOfPair_comul_one, ← rightEvalOfPair_comul_one, haux, h1]
+  have hL₁ : leftEvalOfPair σ f (Coalgebra.comul (R := ℂ) (1 : B)) =
+      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ f :=
+    LinearMap.ext fun u ↦ by change (f * u).toConv 1 = _; rfl
+  have hR₂ : rightEvalOfPair σ h (Coalgebra.comul (R := ℂ) (1 : B)) =
+      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ h :=
+    LinearMap.ext fun v ↦ by change (v * h).toConv 1 = _; rfl
+  rw [← hL₁, ← hR₂, haux, h1]
   exact (toConv_mul_mul σ f g h 1).symm
 
 /-- Weak multiplicativity of the counit on `PreBialgebraDual σ` (second form,
@@ -321,12 +314,17 @@ theorem weakCounit_mul_right_of_weakUnit_comul
     intro t₁ t₂
     induction t₁ using TensorProduct.inductionOn with
     | add s₁ s₂ hs₁ hs₂ =>
-      rw [leftEvalOfPair_add, TensorProduct.map_add_right, LinearMap.add_apply, map_add, hs₁, hs₂,
+      have hL : leftEvalOfPair σ f (s₁ + s₂) = leftEvalOfPair σ f s₁ + leftEvalOfPair σ f s₂ :=
+        LinearMap.ext fun u ↦ by simp [leftEvalOfPair]
+      rw [hL, TensorProduct.map_add_right, LinearMap.add_apply, map_add, hs₁, hs₂,
         TensorProduct.add_tmul, mul_add, map_add]
     | tmul a b =>
       induction t₂ using TensorProduct.inductionOn with
       | add s₁ s₂ hs₁ hs₂ =>
-        rw [rightEvalOfPair_add, TensorProduct.map_add_left, LinearMap.add_apply, map_add, hs₁, hs₂,
+        have hR : rightEvalOfPair σ h (s₁ + s₂) =
+            rightEvalOfPair σ h s₁ + rightEvalOfPair σ h s₂ :=
+          LinearMap.ext fun v ↦ by simp [rightEvalOfPair]
+        rw [hR, TensorProduct.map_add_left, LinearMap.add_apply, map_add, hs₁, hs₂,
           TensorProduct.tmul_add, map_add, add_mul, map_add]
       | tmul c d =>
         have hp : ∀ p : PreBialgebraDual σ ⊗[ℂ] PreBialgebraDual σ,
@@ -339,7 +337,13 @@ theorem weakCounit_mul_right_of_weakUnit_comul
         rw [hp, pairTensorEquiv_comul, TensorProduct.assoc_symm_tmul,
           Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul,
           mul_one, one_mul, tripleTensorEquiv_tmul]
-  rw [← leftEvalOfPair_comul_one, ← rightEvalOfPair_comul_one, haux, h1]
+  have hL₁ : leftEvalOfPair σ f (Coalgebra.comul (R := ℂ) (1 : B)) =
+      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ f :=
+    LinearMap.ext fun u ↦ by change (f * u).toConv 1 = _; rfl
+  have hR₂ : rightEvalOfPair σ h (Coalgebra.comul (R := ℂ) (1 : B)) =
+      Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ h :=
+    LinearMap.ext fun v ↦ by change (v * h).toConv 1 = _; rfl
+  rw [← hL₁, ← hR₂, haux, h1]
   exact (toConv_mul_mul σ f g h 1).symm
 
 /-- Duality for the third weak-Hopf antipode axiom `m^{(3)}((T ⊗ id ⊗ T) Δ^{(2)}(f)) = T(f)`
@@ -515,19 +519,19 @@ theorem weakUnit_comul_left_of_letter
     have hL : Coalgebra.counit (R := ℂ) ∘ₗ
         LinearMap.mulLeft ℂ (0 : Fus.BoundaryPreBialgebra ε hε) = 0 :=
       LinearMap.ext fun _ ↦ by simp
-    rw [leftEvalOfPair_add, TensorProduct.map_zero_left]; simp
+    rw [hL, TensorProduct.map_zero_left]; simp
   | add x₁ x₂ _ _ ih₁ ih₂ =>
     have hL : Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ (x₁ + x₂) =
         Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x₁ +
         Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x₂ :=
       LinearMap.ext fun _ ↦ by simp [add_mul]
-    rw [leftEvalOfPair_add, TensorProduct.map_add_left, LinearMap.add_apply, map_add, ih₁, ih₂, add_mul, add_mul,
+    rw [hL, TensorProduct.map_add_left, LinearMap.add_apply, map_add, ih₁, ih₂, add_mul, add_mul,
       map_add]
   | smul c x₁ _ ih =>
     have hL : Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ (c • x₁) =
         c • (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x₁) :=
       LinearMap.ext fun _ ↦ by simp
-    rw [leftEvalOfPair_add, TensorProduct.map_smul_left, LinearMap.smul_apply, map_smul, ih, smul_mul_assoc,
+    rw [hL, TensorProduct.map_smul_left, LinearMap.smul_apply, map_smul, ih, smul_mul_assoc,
       smul_mul_assoc, map_smul]
   | mem _ hmemx =>
     rcases hmemx with ⟨⟨i₁, k₁⟩, rfl⟩
@@ -537,18 +541,18 @@ theorem weakUnit_comul_left_of_letter
       have hR : Coalgebra.counit (R := ℂ) ∘ₗ
           LinearMap.mulRight ℂ (0 : Fus.BoundaryPreBialgebra ε hε) = 0 :=
         LinearMap.ext fun _ ↦ by simp
-      rw [rightEvalOfPair_add, TensorProduct.map_zero_right]; simp
+      rw [hR, TensorProduct.map_zero_right]; simp
     | add z₁ z₂ _ _ ih₁ ih₂ =>
       have hR : Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ (z₁ + z₂) =
           Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z₁ +
           Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z₂ :=
         LinearMap.ext fun _ ↦ by simp [mul_add]
-      rw [rightEvalOfPair_add, TensorProduct.map_add_right, LinearMap.add_apply, map_add, ih₁, ih₂, mul_add, map_add]
+      rw [hR, TensorProduct.map_add_right, LinearMap.add_apply, map_add, ih₁, ih₂, mul_add, map_add]
     | smul c z₁ _ ih =>
       have hR : Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ (c • z₁) =
           c • (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z₁) :=
         LinearMap.ext fun _ ↦ by simp
-      rw [rightEvalOfPair_add, TensorProduct.map_smul_right, LinearMap.smul_apply, map_smul, ih, mul_smul_comm,
+      rw [hR, TensorProduct.map_smul_right, LinearMap.smul_apply, map_smul, ih, mul_smul_comm,
         map_smul]
 
 /-- When `B` is cocommutative on letter generators, the first weak-unit law on `PreBialgebraDual σ`
