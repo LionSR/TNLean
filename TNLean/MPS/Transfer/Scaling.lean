@@ -48,15 +48,11 @@ theorem transferMap_smul_eq_of_norm_eq_one
   rw [hphase, one_smul]
 
 /-- The transfer spectral radius scales by the squared modulus of the tensor scalar. -/
-theorem spectralRadius_transferMap_smul [Nonempty (Fin D)]
+theorem spectralRadius_transferMap_smul
     (c : ℂ) (A : MPTensor α (Fin D)) :
-    spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (fun i => c • A i))) =
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (fun i => c • A i))) =
       (ENNReal.ofNNReal ‖c‖₊) ^ 2 *
-        spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM A)) := by
+        spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) := by
   let E := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
     (Kraus.mapLM A)
   have hmap :

@@ -157,8 +157,8 @@
 \begin{lemma}[Periodic overlap dichotomy]\label{thm:periodic_overlap_dichotomy}
     \lean{MPSTensor.periodicOverlapDichotomy}
     \leanok
-    \uses{def:periodic_tensor,def:mpv_overlap}
-    Let $A$ and $B$ be periodic tensors. Then at least one of the following
+    \uses{def:spectral_periodic_tensor,def:mpv_overlap}
+    Let $A$ and $B$ be spectrally periodic tensors. Then at least one of the following
     alternatives holds:
     \begin{enumerate}
         \item $\braket{V^{(N)}(A)}{V^{(N)}(B)} \to 0$ as $N\to\infty$;
@@ -167,8 +167,10 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp,lem:left_canonical_irreducible_phase_norm}
-    Periodic tensors are irreducible and left-canonical. If $D_A\ne D_B$, the
+    \uses{thm:spectral_periodic_normalization,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp,lem:left_canonical_irreducible_phase_norm}
+    The similarity of Lemma~\ref{thm:spectral_periodic_normalization} changes
+    neither the vectors nor the alternatives, so assume that both tensors are
+    left-canonical. If $D_A\ne D_B$, the
     overlap tends to zero by Lemma~\ref{thm:overlap_decay_rect_irr_tp}. Assume
     $D_A=D_B$. If $A$ and $B$ are not gauge-phase equivalent, the overlap tends
     to zero by Lemma~\ref{thm:overlap_decay_irr_tp}. Otherwise
@@ -188,8 +190,8 @@
     \lean{MPSTensor.%
         periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero}
     \leanok
-    \uses{def:periodic_tensor}
-    Let $\{A_j\}_{j\in J}$ be a finite family of periodic tensors whose
+    \uses{def:spectral_periodic_tensor}
+    Let $\{A_j\}_{j\in J}$ be a finite family of spectrally periodic tensors whose
     periods divide a common positive integer $p$. If
     \begin{align}
         \braket{V^{(N)}(A_i)}{V^{(N)}(A_j)}\longrightarrow0
@@ -200,7 +202,7 @@
     independent for every sufficiently large $N$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_self_overlap_tendsto}
+    \uses{thm:periodic_self_overlap_tendsto}
     The Gram matrix converges to the diagonal matrix whose $j$-th diagonal
     entry is the positive period of $A_j$. Its determinant therefore has a
     nonzero limit, so the Gram matrix is invertible for every sufficiently
@@ -229,11 +231,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy,thm:spectral_periodic_normalization,lem:pure_gauge_het_repeated_blocks}
-    Lemma~\ref{thm:spectral_periodic_normalization} makes every tensor
-    left-canonical by a similarity, which changes neither the vectors nor the
-    non-repetition, so assume that the $A_j$ are left-canonical. For distinct
-    $i,j$ the repeated-block alternative in
+    \uses{thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy}
+    For distinct $i,j$ the repeated-block alternative in
     Lemma~\ref{thm:periodic_overlap_dichotomy} contradicts non-repetition, so the
     cross overlap of $A_i$ and $A_j$ tends to zero.
     There are finitely many subfamilies. For each subfamily $S\subseteq J$
@@ -643,65 +642,68 @@
     This is the multiplicity form of \cite[Section~2.1]{DeLasCuevas2017Irreducible}.
 \end{definition}
 
-\begin{lemma}[Unitary grouping of periodic blocks]
+\begin{lemma}[Grouping of periodic blocks]
     \label{thm:periodic_grouped_unitary}
-    \lean{MPSTensor.MPVPhaseClassData.exists_unitary_sectorDecomposition}
+    \lean{MPSTensor.MPVPhaseClassData.exists_sectorDecomposition}
     \leanok
-    \uses{thm:periodic_phase_class_unitary_match,def:periodic_grouped_multiplicities,def:periodic_tensor,def:same_mpv2_pos,def:block_diagonal_tensor}
-    Let $A_k$ be left-canonical periodic blocks and let every $\mu_k$ be
+    \uses{thm:periodic_phase_class_unitary_match,def:periodic_grouped_multiplicities,def:spectral_periodic_tensor,def:same_mpv2_pos,def:block_diagonal_tensor}
+    Let $A_k$ be spectrally periodic blocks and let every $\mu_k$ be
     nonzero. Set $T^i=\bigoplus_k\mu_k A_k^i$.
     There are phases $\xi_{j,q}$ in
     Definition~\ref{def:periodic_grouped_multiplicities} such that $P$
     has the same total bond dimension as $T$, its representative blocks
     are periodic and pairwise non-repeated, and
     $|\mu'_{j,q}|=|\mu_{e(j,q)}|$ for every original copy.
-    There is a matrix $Y$ from the grouped bond space to the original bond
-    space with $YY^\dagger=I$ and $Y^\dagger Y=I$, satisfying
-    $T^i=YP^iY^\dagger$ for every physical index $i$.
+    There is an invertible matrix $Y$ from the grouped bond space to the
+    original bond space with $T^i=YP^iY^{-1}$ for every physical index $i$. If
+    all $A_k$ are left-canonical, then $Y$ is unitary.
     In particular, $V^{(N)}(T)_\sigma=V^{(N)}(P)_\sigma$ at every positive length.
     The same $Y$ conjugates multiplicity scalars: for all scalars $c_{j,q}$,
     with $Z_c=\bigoplus_j\operatorname{diag}(c_{j,0},\ldots,c_{j,n_j-1})\otimes\Id$,
     \begin{align}
-        \bigoplus_kc_{e^{-1}(k)}\mu_kA_k^i & =Y\,Z_cP^i\,Y^\dagger. \notag
+        \bigoplus_kc_{e^{-1}(k)}\mu_kA_k^i & =Y\,Z_cP^i\,Y^{-1}. \notag
     \end{align}
-    This gives the grouping of \cite[Section~2.1 and the paragraph after
-        Theorem~3.4]{DeLasCuevas2017Irreducible} in a unitary gauge.
+    This is the grouping of
+    \cite[lines~286--305]{DeLasCuevas2017Irreducible}, with the unitary
+    similarity of the paragraph after Theorem~3.4 there.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:periodic_phase_class_unitary_match,thm:coisometry_reconstruction_same_mpv_pos,thm:periodic_matched_blocks_global_similarity}
-    Choose the phases and unitaries of
+    \uses{thm:periodic_phase_class_unitary_match,thm:periodic_proportional_single_block,thm:coisometry_reconstruction_same_mpv_pos,thm:periodic_matched_blocks_global_similarity}
+    Two blocks of one class have proportional vectors, so by
+    Lemma~\ref{thm:periodic_proportional_single_block} they are repeated: there are
+    invertible $U_{j,q}$ and phases $\xi_{j,q}$ with
+    $A_{e(j,q)}^i=\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}$. For left-canonical
+    blocks take the unitaries of
     Lemma~\ref{thm:periodic_phase_class_unitary_match}. Multiplying
-    (\ref{eq:periodic_phase_class_unitary}) by $\mu_{e(j,q)}$ and using
+    by $\mu_{e(j,q)}$ and using
     Definition~\ref{def:periodic_grouped_multiplicities} gives
     \begin{align}
         \mu_{e(j,q)}A_{e(j,q)}^i
-         & =\mu_{e(j,q)}\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^\dagger
-        =\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^\dagger. \notag
+         & =\mu_{e(j,q)}\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}
+        =\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}. \notag
     \end{align}
     The enumeration is a bijection between grouped copies and original
     blocks. Let $\Pi$ be the permutation matrix sending the copy $(j,q)$ to the
     block $e(j,q)$, and set $Y=\Pi\bigl(\bigoplus_{j,q}U_{j,q}\bigr)$. Then
     \begin{align}
-        YY^\dagger    & =\Pi\Bigl(\bigoplus_{j,q}U_{j,q}U_{j,q}^\dagger\Bigr)\Pi^\dagger=\Id,
-        \notag                                                                                                 \\
-        YP^iY^\dagger & =\Pi\Bigl(\bigoplus_{j,q}\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^\dagger\Bigr)\Pi^\dagger
+        YP^iY^{-1} & =\Pi\Bigl(\bigoplus_{j,q}\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}\Bigr)\Pi^{-1}
         =\bigoplus_k\mu_kA_k^i=T^i, \notag
     \end{align}
-    and likewise $Y^\dagger Y=\Id$. Replacing $\mu_{e(j,q)}$ by
+    and $Y$ is unitary when all $U_{j,q}$ are. Replacing $\mu_{e(j,q)}$ by
     $c_{j,q}\mu_{e(j,q)}$ and $\mu'_{j,q}$ by $c_{j,q}\mu'_{j,q}$ leaves the
     blockwise relations and $Y$ unchanged; since $Z_cP^i$ is the block sum with
     weights $c_{j,q}\mu'_{j,q}$, this gives the relation for $Z_c$.
     The same bijection and the equality of matched
     block dimensions give equality of total dimensions.
     The phases have modulus one, so the individual weight moduli are
-    unchanged. For $N>0$, the factors $Y^\dagger Y=I$ between adjacent
+    unchanged. For $N>0$, the factors $Y^{-1}Y=I$ between adjacent
     letters cancel, and cyclicity of the trace removes the outer $Y$ and
-    $Y^\dagger$:
+    $Y^{-1}$:
     \begin{align}
         V^{(N)}(T)_\sigma
-         & =\tr\bigl(YP^{\sigma_0}Y^\dagger\cdots YP^{\sigma_{N-1}}Y^\dagger\bigr)
+         & =\tr\bigl(YP^{\sigma_0}Y^{-1}\cdots YP^{\sigma_{N-1}}Y^{-1}\bigr)
         =\tr\bigl(P^{\sigma_0}\cdots P^{\sigma_{N-1}}\bigr)
         =V^{(N)}(P)_\sigma. \notag
     \end{align}

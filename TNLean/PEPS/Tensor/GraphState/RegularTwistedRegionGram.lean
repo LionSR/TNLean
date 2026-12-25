@@ -91,66 +91,19 @@ theorem regularTwistedOpenRegionMatrix_crossGram_of_connected
           if ∀ f : Edge Γ, f.val.1 ∈ R → f.val.2 ∈ R → u f * x = x * w f then 1 else 0) := by
   classical
   ext x y
-  let p : G → Prop := fun g =>
-    ∀ f : Edge Γ, f.val.1 ∈ R → f.val.2 ∈ R → u f * g = g * w f
-  let z : ℂ := (∏ v : {v : V // v ∈ R}, c v.val) / (Fintype.card G : ℂ) ^ R.card
-  have hterm (η θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) :
-      (if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-              η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => x (e f)) ∧
-            (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-              θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                (fun f => y (e f)) then
-          z * ∑ g : G, if η = (fun f => g * θ f) ∧ p g then (1 : ℂ) else 0
-        else 0) =
-        z * ∑ g : G,
-          if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => x (e f)) ∧
-              (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => y (e f)) ∧
-              η = (fun f => g * θ f) ∧ p g then (1 : ℂ) else 0 := by
-    by_cases hη : (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-      η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => x (e f)) <;>
-      by_cases hθ : (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-        θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => y (e f)) <;>
-      simp only [hη, hθ, true_and, false_and, ite_true, ite_false,
-        Finset.sum_const_zero, mul_zero]
-  calc
-    _ = ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
-        ∑ θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
-          if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => x (e f)) ∧
-              (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => y (e f)) then
-            z * ∑ g : G, if η = (fun f => g * θ f) ∧ p g then (1 : ℂ) else 0
-          else 0 := by
-      rw [regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible a c R u w e hlocal]
-      simp only [sum_twistedRegionLabelCompatible_eq_sum_translation
-        R u w _ _ hΔ hR hUntwisted hBoundary, z, p]
-    _ = z * ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
-        ∑ θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G, ∑ g : G,
-          if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => x (e f)) ∧
-              (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
-                  (fun f => y (e f)) ∧
-              η = (fun f => g * θ f) ∧ p g then (1 : ℂ) else 0 := by
-      simp only [hterm, ← Finset.mul_sum]
-    _ = z * ((Fintype.card G : ℂ) ^
-        Fintype.card {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} *
-        regularBoundaryWeightedTranslation b (fun g => if p g then 1 else 0) x y) := by
-      rw [sum_regionBoundary_filtered_translations_eq_card,
-        sum_regularBoundary_filtered_translation_eq_weightedTranslation R e]
-    _ = _ := by
-      have hcard : (Fintype.card G : ℂ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-      simp only [z, p, regularRegionGramScalar, pow_succ, Matrix.smul_apply,
-        smul_eq_mul, div_eq_mul_inv, mul_assoc]
-      field_simp
+  have hterm (z : ℂ) (P Q : Prop) [Decidable P] [Decidable Q] (q : G → Prop) [DecidablePred q] :
+      (if P ∧ Q then z * ∑ g, if q g then (1 : ℂ) else 0 else 0) =
+        z * ∑ g, if P ∧ Q ∧ q g then (1 : ℂ) else 0 := by
+    by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
+  rw [regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible a c R u w e hlocal]
+  simp only [sum_twistedRegionLabelCompatible_eq_sum_translation
+    R u w _ _ hΔ hR hUntwisted hBoundary, hterm, ← Finset.mul_sum]
+  rw [sum_regionBoundary_filtered_translations_eq_card,
+    sum_regularBoundary_filtered_translation_eq_weightedTranslation R e]
+  have hcard : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp only [regularRegionGramScalar, pow_succ, Matrix.smul_apply, smul_eq_mul, div_eq_mul_inv,
+    mul_assoc]
+  field_simp
 
 /-- Source: SCP10, connected regular-bond contraction, lines 1935–1957 and
 2062–2072. The Gram operator of the actual untwisted open-region contraction is

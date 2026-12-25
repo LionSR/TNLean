@@ -60,14 +60,6 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
 
-/-! ## Precision monotonicity -/
-
-/-- A viable family is viable at every larger precision. -/
-theorem IsViable.mono {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ δ' : ℝ} {i : ℕ}
-    {S : Set (LeftBlockVector L q i)} (h : IsViable Γ δ S) (hδ : δ ≤ δ') : IsViable Γ δ' S := by
-  obtain ⟨φ, hφ, hover, hsupp⟩ := h
-  exact ⟨φ, hφ, by linarith, hsupp⟩
-
 /-! ## The sampling parameters -/
 
 /-- The power `m = ⌈((n - ε₀)/Δ) log(8/δ)⌉` of the approximate projector at precision
@@ -467,41 +459,20 @@ theorem exists_sampledBond_polynomial (hq : 2 ≤ q) {Δ B η : ℝ} (hΔ : 0 < 
         max 1 (sampledRankBound q L E₀ Δ (sampledPrecisionConstant Δ η / L) *
           max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) ≤ C * L ^ p := by
   obtain ⟨C₁, p₁, hC₁, hbud⟩ := exists_sampled_budgets_polynomial (B := B) hq hΔ hη
-  obtain ⟨M, u, -, hradius⟩ := exists_bondTrimmingRadius_lvvReferenceBond_polynomial q Δ
-  set C₂ := lvvSizeTrimmingCoefficient q Δ with hC₂
-  set p₂ := lvvSizeTrimmingDegree q Δ with hp₂
-  set C := max 1 (C₁ * C₂ * (C₁ * max 1 ⌈M⌉₊)) with hC
-  set p := p₁ + p₂ + (p₁ + u) with hp
-  refine ⟨C, p, le_max_left _ _, fun L E₀ hL hE₀ hE₀L hEB ↦ ?_⟩
-  set δ := sampledPrecisionConstant Δ η / L with hδ
+  obtain ⟨M, u, hM, hradius⟩ := exists_max_one_bondTrimmingRadius_lvvReferenceBond_le q Δ
+  refine ⟨max 1 (C₁ * lvvSizeTrimmingCoefficient q Δ * (C₁ * M)),
+    p₁ + lvvSizeTrimmingDegree q Δ + (p₁ + u), le_max_left _ _, fun L E₀ hL hE₀ hE₀L hEB ↦ ?_⟩
   obtain ⟨hℓD, hD⟩ := hbud L E₀ hL hE₀ hE₀L hEB
-  have hradiusNat : max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤
-      max 1 ⌈M⌉₊ * L ^ u := by
-    have hreal := (hradius L hL).trans
-      (mul_le_mul_of_nonneg_right (Nat.le_ceil M) (pow_nonneg (Nat.cast_nonneg L) u))
-    have hnat : bondTrimmingRadius L (lvvReferenceBond q Δ L) ≤ ⌈M⌉₊ * L ^ u := by
-      exact_mod_cast hreal
-    exact max_le
-      (by simpa only [one_mul] using Nat.mul_le_mul (le_max_left 1 ⌈M⌉₊) (one_le_pow₀ hL))
-      (hnat.trans (Nat.mul_le_mul_right _ (le_max_right 1 ⌈M⌉₊)))
-  have h1 : sampledWordCount q L E₀ Δ δ * sampledRankBound q L E₀ Δ δ * (C₂ * L ^ p₂) ≤
-      C₁ * L ^ p₁ * (C₂ * L ^ p₂) := Nat.mul_le_mul_right _ hℓD
-  have h2 : max 1 (sampledRankBound q L E₀ Δ δ *
-      max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) ≤
-      C₁ * max 1 ⌈M⌉₊ * L ^ (p₁ + u) := by
-    refine max_le ?_ ?_
-    · calc
-        1 = 1 * 1 * 1 := by ring
-        _ ≤ C₁ * max 1 ⌈M⌉₊ * L ^ (p₁ + u) :=
-          Nat.mul_le_mul (Nat.mul_le_mul hC₁ (le_max_left _ _)) (one_le_pow₀ hL)
-    · calc
-        _ ≤ C₁ * L ^ p₁ * (max 1 ⌈M⌉₊ * L ^ u) := Nat.mul_le_mul hD hradiusNat
-        _ = C₁ * max 1 ⌈M⌉₊ * L ^ (p₁ + u) := by rw [pow_add]; ring
+  have hbond : max 1 (sampledRankBound q L E₀ Δ (sampledPrecisionConstant Δ η / L) *
+      max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) ≤ C₁ * L ^ p₁ * (M * L ^ u) :=
+    max_le (Nat.mul_pos (Nat.mul_pos hC₁ (one_le_pow₀ hL)) (Nat.mul_pos hM (one_le_pow₀ hL)))
+      (Nat.mul_le_mul hD (hradius L hL))
   calc
-    _ ≤ C₁ * L ^ p₁ * (C₂ * L ^ p₂) * (C₁ * max 1 ⌈M⌉₊ * L ^ (p₁ + u)) :=
-        Nat.mul_le_mul h1 h2
-    _ = C₁ * C₂ * (C₁ * max 1 ⌈M⌉₊) * L ^ p := by rw [hp, pow_add, pow_add]; ring
-    _ ≤ C * L ^ p := Nat.mul_le_mul_right _ (le_max_right _ _)
+    _ ≤ C₁ * L ^ p₁ * (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ) *
+        (C₁ * L ^ p₁ * (M * L ^ u)) := Nat.mul_le_mul (Nat.mul_le_mul_right _ hℓD) hbond
+    _ = C₁ * lvvSizeTrimmingCoefficient q Δ * (C₁ * M) *
+        L ^ (p₁ + lvvSizeTrimmingDegree q Δ + (p₁ + u)) := by ring
+    _ ≤ _ := Nat.mul_le_mul_right _ (le_max_right _ _)
 
 /-! ## Certification of declared bond budgets -/
 

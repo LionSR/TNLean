@@ -907,6 +907,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \begin{theorem}[Exact $2^n$-dimensional open-chain ground space]
     \label{thm:pvbs_multi_open_ground_space}
     \lean{MPSTensor.pvbsMultiOpenGroundState_mem_ker,
+        MPSTensor.exists_cfg_of_speciesSet,
         MPSTensor.inner_pvbsMultiOpenGroundState_eq_zero,
         MPSTensor.pvbsMultiOpenGroundState_ne_zero,
         MPSTensor.ker_pvbsMultiOpenInteraction_eq_span,
@@ -2365,6 +2366,36 @@ approaches~$1$.
     \end{align}
 \end{definition}
 
+\begin{lemma}[Spin-wave configurations]
+    \label{lem:pvbs_multi_spin_wave_configurations}
+    \lean{MPSTensor.exists_isSpinWaveCfg,
+        MPSTensor.isSpinWaveCfg_ne_zero_of_lt,
+        MPSTensor.isSpinWaveCfg_swap_iff,
+        MPSTensor.IsSpinWaveCfg.eq_first_of_eq}
+    \leanok
+    \uses{def:pvbs_multi_edge_spin_wave}
+    Let $n\ge2$ and $N\ge n+1$.
+    \begin{enumerate}
+        \item Some $\sigma\in\mathcal S_{n,N}$ has species~$1$ exactly at the
+              sites $0$ and $n$.
+        \item If $\sigma\in\mathcal S_{n,N}$, then $\sigma_s\ne0$ for every
+              $s\le n$.
+        \item For $s,t\le n$, a configuration belongs to $\mathcal S_{n,N}$ if
+              and only if it does after the exchange of the sites $s$ and $t$.
+        \item If $\sigma\in\mathcal S_{n,N}$, $s\ne t$ and
+              $\sigma_s=\sigma_t\ne0$, then $\sigma_s=1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    For~(1) place species~$1$ at the sites $0$ and $n$ and species
+    $k\in\{2,\ldots,n\}$ at the site $k-1$. For~(2), the species occupy
+    $2+(n-1)=n+1$ sites, all of them among the first $n+1$. An exchange of two
+    of these sites preserves the number of occurrences of each species and the
+    empty sites $s\ge n+1$, which gives~(3). Every species other than~$1$ occurs
+    once, which gives~(4).
+\end{proof}
+
 \begin{theorem}[Exact Neumann spin-wave edge energy and asymptotic open-chain gap collapse]
     \label{thm:pvbs_multi_open_spin_wave_collapse}
     \lean{MPSTensor.pvbsMultiLeftEdgeSpinWave_ne_zero,
@@ -2412,7 +2443,7 @@ approaches~$1$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
+    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation,lem:pvbs_multi_spin_wave_configurations}
     Fill the first $n+1$ sites with the $n$ species, one of them twice. Because
     every site is occupied, the bonds act as exchanges, and the positions of the
     repeated species obey a free hopping equation with reflecting ends. The state
@@ -2597,15 +2628,18 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     vacant sites instead contains, in every block of $n+1$ sites, a repeated
     species, and so pays the open-chain gap on each block.
 
-    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$. When $\lambda=0$,
-    $z=0$ and both sides equal $|x|^2$. When $\lambda>0$, put
-    $A=(1-\lambda)/(1+\lambda^2)$, $B=\lambda A$,
-    $c_1=1-(1+r^2)A$, and $c_2=r^2+(1+r^2)B$. Then
-    $(1+\lambda^2)c_1=\lambda(1+r^2)+(\lambda^2-r^2)>0$ and
-    $(1+\lambda^2)^2(c_1c_2-r^2)=(1-\lambda^2)(\lambda^2-r^2)(1+r^2)\ge0$, so
-    $c_1(c_1|x|^2-2\operatorname{Re}(\bar xzy)+c_2|y|^2)
-        =|c_1x-zy|^2+(c_1c_2-r^2)|y|^2\ge0$, which rearranges to
-    (\ref{eq:pvbs_multi_pair_cs}).
+    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$, $X=|x|$ and
+    $Y=|y|$. Since $|x-zy|\ge|X-rY|$, it suffices that
+    \[
+        D=(1+\lambda^2)(X-rY)^2-(1-\lambda)(1+r^2)(X^2-\lambda Y^2)\ge0 .
+    \]
+    When $\lambda=0$, also $r=0$ and $D=0$. When $\lambda>0$, the coefficient
+    $a=\lambda(1+r^2)+(\lambda^2-r^2)$ of $X^2$ in $D$ is positive, and
+    completing the square gives
+    \[
+        aD=\bigl(aX-(1+\lambda^2)rY\bigr)^2
+        +(1-\lambda^2)(\lambda^2-r^2)(1+r^2)Y^2\ge0 .
+    \]
 
     For part~(2), telescoping
     $\sum_{k}(f(k+1)-f(k))=0$ on $\mathbb Z/N\mathbb Z$ equates the $0\to1$ and
@@ -2623,7 +2657,8 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     $|\tilde q_a|>0$ and $|\tilde q_b|\le\lambda|\tilde q_a|$ whenever
     $p(a)=0$ and $p(b)=1$, keeping only transitions between $p=0$ and $p=1$,
     applying (\ref{eq:pvbs_multi_pair_cs}) with
-    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields
+    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields, with
+    $A=(1-\lambda)/(1+\lambda^2)$ and $B=\lambda A$,
     $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
         \ge(A-B)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2
         =\Delta_{\mathrm{conj}}(\vec q)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2$
@@ -2786,6 +2821,10 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{theorem}
 \begin{proof}
     \leanok
+    \uses{lem:pvbs_multi_spin_wave_configurations}
+    For $N=n+1$ the configurations in $\mathcal R_n$ are those in
+    $\mathcal S_{n,n+1}$, and
+    Lemma~\ref{lem:pvbs_multi_spin_wave_configurations} applies to them.
     Placing species~$1$ at sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$
     at site $k-1$ gives a configuration in $\mathcal R_n$ with amplitude
     $g_{n+1}(0,n)=\sin(\pi n/(n+1))>0$, so $\Psi^{\mathrm{ring}}_n\ne0$. On

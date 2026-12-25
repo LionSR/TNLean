@@ -227,19 +227,14 @@ theorem CellFanRun.exists_template (Ctpl C_B : ℝ)
       Nat.le_ceil (C_B * (2 : ℝ) ^ ℓ)]
   have hnpos : 0 < ⌈C_B * (2 : ℝ) ^ ℓ⌉₊ := by
     exact_mod_cast (lt_of_lt_of_le zero_lt_one (hu.trans hn))
-  have hmR : (Fintype.card ι : ℝ) ≤ 8 := by exact_mod_cast hm
-  have hfactor : Ctpl * (Fintype.card ι : ℝ) ≤ Ctpl * 8 :=
-    mul_le_mul_of_nonneg_left hmR (le_trans zero_le_one hCtpl)
-  have hplus : (2 : ℝ) ^ ℓ + 1 ≤ 2 * (2 : ℝ) ^ ℓ := by linarith only [hu]
-  have hscale0 : Ctpl * (Fintype.card ι : ℝ) * ((2 : ℝ) ^ ℓ + 1) ≤
-      16 * Ctpl * (2 : ℝ) ^ ℓ := by
-    nlinarith only [mul_le_mul hfactor hplus (by positivity)
-      (mul_nonneg (le_trans zero_le_one hCtpl) (by norm_num))]
+  have hCtpl0 : 0 ≤ Ctpl := zero_le_one.trans hCtpl
   have hscale : Ctpl * (Fintype.card ι : ℝ) * ((2 : ℝ) ^ ℓ + 1) ≤
       (⌈C_B * (2 : ℝ) ^ ℓ⌉₊ : ℝ) :=
-    hscale0.trans
-      ((mul_le_mul_of_nonneg_right hCB (le_trans zero_le_one hu)).trans
-        (Nat.le_ceil (C_B * (2 : ℝ) ^ ℓ)))
+    calc
+      _ ≤ Ctpl * 8 * ((2 : ℝ) ^ ℓ + 2 ^ ℓ) := by gcongr; exact_mod_cast hm
+      _ = 16 * Ctpl * (2 : ℝ) ^ ℓ := by ring
+      _ ≤ C_B * (2 : ℝ) ^ ℓ := by gcongr
+      _ ≤ _ := Nat.le_ceil _
   refine ⟨{
     n_pos := hnpos
     s₀_pos := by positivity

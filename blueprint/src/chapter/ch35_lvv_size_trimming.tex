@@ -2139,7 +2139,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.coordinateViableMPSData,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.mono_error,
         TNLean.MPS.AreaLaw.isViable_of_close_supported_vector,
-        TNLean.MPS.AreaLaw.IsViable.mono_error,
         TNLean.MPS.AreaLaw.assembleLeftColumns,
         TNLean.MPS.AreaLaw.norm_sub_assembleLeftColumns_le,
         Matrix.norm_rightApply_eq_of_isometry,
@@ -2797,7 +2796,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \label{thm:lvv_leading_objective_slack}
     \lean{Matrix.exists_leading_eigenvector_of_gluing_with_objective_slack,
         TNLean.MPS.AreaLaw.exists_leading_eigenvector_chain_with_objective_slack,
-        TNLean.MPS.AreaLaw.leading_eigenvector_bounds_chain_with_objective_slack,
         Matrix.nearby_unit_vector_energy_and_overlap_bounds,
         ManyBody.ChainInteraction.nearby_unit_vector_energy_and_overlap_bounds,
         TNLean.MPS.AreaLaw.norm_glued_vectors_sub_eq,
@@ -2853,6 +2851,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         ManyBody.ChainInteraction.exists_viable_vector_of_approximate_density_and_eigenresidual,
         ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approximate_density}
     \leanok
+    \uses{thm:chain_leading_eigenvector_uniform_bounds}
     In the leading-vector lemma, suppose that the left-energy objective of
     the density matrix exceeds that of the comparison state by at most
     $\xi$.  Then the energy and overlap conclusions remain valid after

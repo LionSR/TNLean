@@ -402,17 +402,16 @@ depth $O(q)$.
     \leanok
     Let $K_1$ and $K_2$ be the universal nearest-neighbour chain compilation
     depths for $g$-site and $2g$-site unitaries of local dimension $d$, and
-    set $K=K_2+K_1$. For $M=1$, the operator acts on $g$ sites and compiles
+    set $K=K_2+2K_1$. For $M=1$, the operator acts on $g$ sites and compiles
     in depth $K_1\le K(T+1)$. For $M\ge2$, proceed by induction on the layers
     of a depth-$T$ circuit carrying a pending product of $g$-site on-site
     unitaries. A depth-$0$ layer consists solely of on-site grouped gates and
-    fuses into the pending product with zero added depth. A depth-$1$ layer
-    factors into a product of pairwise-disjoint $2g$-site arc unitaries
-    followed by a product of $g$-site unitaries on the uncovered sites; the
-    latter fuses with the pending product, while the disjoint $2g$-site arcs
-    compile in parallel in depth $K_2$ and the fused $g$-site layer compiles
-    in depth $K_1$. Each depth-$1$ layer therefore contributes at most
-    $K_2+K_1=K$, plus one terminal $g$-site layer of depth $K_1\le K$.
+    fuses into the pending product with zero added depth. The gates and the
+    on-site unitaries of a depth-$1$ layer act on pairwise disjoint arcs of
+    $2g$ and of $g$ consecutive sites, and these arcs cover the ring. They
+    therefore compile in parallel in depth $K_2+K_1$, and the pending $g$-site
+    layer compiles in depth $K_1$. Each depth-$1$ layer contributes at most
+    $K_2+2K_1=K$, plus one terminal $g$-site layer of depth $K_1\le K$.
 \end{proof}
 
 \begin{lemma}[One-round original-site preparation for grouped tensors]

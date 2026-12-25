@@ -152,12 +152,10 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
     {c : ℕ} (C : MPTensor α (Fin c))
     (hC : ∀ v ∈ ((groundSpace C 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
         Matrix.toEuclideanLin (uncleInteraction A B R L) v = 0)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace C 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 := by
-  have : NeZero N := ⟨by omega⟩
   have hNpos : 0 < N := by omega
   rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
@@ -179,9 +177,8 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_left
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace A 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 :=
   hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows A B R L A
@@ -194,9 +191,8 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_right
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N)
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace B 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 :=
   hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows A B R L B
@@ -210,8 +206,7 @@ theorem span_mpv_le_ker_hamiltonian_uncleInteraction
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Submodule.span ℂ
       {(WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv B)} ≤

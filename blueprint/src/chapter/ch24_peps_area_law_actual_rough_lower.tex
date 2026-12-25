@@ -10,7 +10,6 @@ horizon together with the pre-charge histories before that horizon;
 writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
 $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 
-% The following three entries concern the arbitrary-weight auxiliary estimates.
 \begin{lemma}[Scanner-root rough lower estimate at arbitrary weight]
     \label{thm:actual_scan_rough_lower_weight}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm_of_weight}
@@ -123,13 +122,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 The weight-four statements below specialize $a=4/K$ and $W=4$ (with
 $0<a\leq1/2$ for $K\geq8$).
 
-\begin{definition}[The same-label rough lower remainder]
+\begin{definition}[The label defect]
     \label{def:actual_rough_lower_remainder}
     \lean{TensorPower.labelDimensionDefect,TensorPower.roughLowerRemainder}
     \leanok
     For a label sequence $\ell_k$ and $S'\in\mathbb R$, set
-    $\varepsilon_k=2|\log\dim\ell_k-kS'|$ in
-    (\ref{eq:actual_rough_weight_remainder}).
+    $\varepsilon_k=2|\log\dim\ell_k-kS'|$. The remainder at weight four is
+    $R_k^{(4/K)}$ of~(\ref{eq:actual_rough_weight_label_remainder}).
 \end{definition}
 
 \begin{lemma}[Label-defect entropy inequality]

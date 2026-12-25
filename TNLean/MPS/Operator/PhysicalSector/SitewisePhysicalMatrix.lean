@@ -42,26 +42,10 @@ private theorem trace_mul_evalWord_ketLeftMul_ofFn {α : Type*} [Fintype α]
     Matrix.trace (X * evalWord (ketLeftMul M P) (List.ofFn σ) (List.ofFn τ)) =
       ∑ ρ : Fin N → α, (∏ n : Fin N, P (σ n) (ρ n)) *
         Matrix.trace (X * evalWord M (List.ofFn ρ) (List.ofFn τ)) := by
-  induction N generalizing X with
-  | zero => simp
-  | succ n ih =>
-      simp only [List.ofFn_succ, evalWord_cons, ketLeftMul]
-      rw [← Matrix.mul_assoc, Matrix.mul_sum, Finset.sum_mul, Matrix.trace_sum]
-      simp_rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      have reindex : ∀ F : (Fin (n + 1) → α) → ℂ,
-          ∑ ρ, F ρ = ∑ k : α, ∑ ρ' : Fin n → α, F (Fin.cons k ρ') :=
-        fun F => by
-          rw [← Fintype.sum_prod_type']
-          exact ((Fin.consEquiv fun _ : Fin (n + 1) ↦ α).sum_comp F).symm
-      rw [reindex]
-      simp only [Fin.cons_zero, Fin.cons_succ, Fin.prod_univ_succ]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [ih, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro ρ _
-      rw [Matrix.mul_assoc]
-      ring
+  simp only [evalWord_ofFn, ketLeftMul]
+  rw [List.prod_ofFn_sum]
+  simp only [List.prod_ofFn_smul, Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum,
+    Matrix.trace_smul, smul_eq_mul]
 
 /-- Applying a matrix to the ket leg at every site left-multiplies the closed
 MPO by its sitewise tensor power. -/
@@ -110,63 +94,14 @@ theorem singleKrausMap_piKronecker_physCloseN {α β : Type*} [Fintype α] [Fint
   ext s t
   simp only [singleKrausMap_apply, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Matrix.piKronecker_apply, physCloseN_apply,
-    evalWord_changePhysicalBasis_ofFn, Matrix.sum_mul, Matrix.smul_mul,
-    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod]
-  have hexpand :
-      (∑ q : Fin N → α,
-        (∑ p : Fin N → α,
-          (∏ i : Fin N, V (s i) (p i)) *
-            Matrix.trace
-              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
-          (∏ i : Fin N, star (V (t i) (q i)))) =
-        ∑ q : Fin N → α, ∑ p : Fin N → α,
-          ((∏ i : Fin N, V (s i) (p i)) *
-            Matrix.trace
-              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
-          (∏ i : Fin N, star (V (t i) (q i))) := by
-    apply Finset.sum_congr rfl
-    intro q _
-    simpa only using Finset.sum_mul Finset.univ
-      (fun p : Fin N → α ↦
-        (∏ i : Fin N, V (s i) (p i)) *
-          Matrix.trace
-            (evalWord M (List.ofFn p) (List.ofFn q) * X))
-      (∏ i : Fin N, star (V (t i) (q i)))
-  rw [hexpand]
-  have h := Fintype.sum_equiv
-    (braKetFunctionsEquiv (i := Fin N) (a := α) (b := α))
-    (fun p : (Fin N → α) × (Fin N → α) ↦
-      (∏ i : Fin N, V (s i) (p.2 i)) *
-        Matrix.trace
-          (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
-        (∏ i : Fin N, star (V (t i) (p.1 i))))
-    (fun x : Fin N → α × α ↦
-      (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) *
-        Matrix.trace
-          (evalWord M
-            (List.ofFn fun i : Fin N ↦ (x i).1)
-            (List.ofFn fun i : Fin N ↦ (x i).2) * X))
-    (fun p ↦ by
-      dsimp
-      change
-        (∏ i : Fin N, V (s i) (p.2 i)) *
-              Matrix.trace
-                (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
-            (∏ i : Fin N, star (V (t i) (p.1 i))) =
-          (∏ i : Fin N,
-            V (s i) (p.2 i) * star (V (t i) (p.1 i))) *
-            Matrix.trace
-              (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X)
-      have hprod :
-          (∏ i : Fin N,
-            V (s i) (p.2 i) * star (V (t i) (p.1 i))) =
-            (∏ i : Fin N, V (s i) (p.2 i)) *
-              (∏ i : Fin N, star (V (t i) (p.1 i))) := by
-        exact Finset.prod_mul_distrib
-      rw [hprod]
-      ring)
-  rw [Fintype.sum_prod_type] at h
-  exact h
+    evalWord_changePhysicalBasis_ofFn, Matrix.smul_mul,
+    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod, Finset.sum_mul]
+  rw [← (braKetFunctionsEquiv (i := Fin N) (a := α) (b := α)).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+  change _ = (∏ i, V (s i) (p i) * star (V (t i) (q i))) *
+    Matrix.trace (evalWord M (List.ofFn p) (List.ofFn q) * X)
+  rw [Finset.prod_mul_distrib]
+  ring
 
 /-- Acting on every site by `V` sends the MPO of `M` to the MPO obtained by
 changing every local physical matrix by `V`.

@@ -19,11 +19,10 @@ continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`
 
 ## Main results
 
-* `TNLean.PEPS.AreaLaw.Scan.eventually_scaleFacts`, with the explicit threshold
+* `TNLean.PEPS.AreaLaw.Scan.scaleFacts_of_scaleFactsThreshold_le`: the scale facts, beyond
   `TNLean.PEPS.AreaLaw.Scan.ScannerExponents.scaleFactsThreshold`
-* `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`,
-  `TNLean.PEPS.AreaLaw.Scan.eventually_abs_regionEntropy_sub_le_of_truncation`: the transfer of
-  regional entropies across the truncation, beyond `truncationEntropyThreshold`
+* `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`: the
+  transfer of regional entropies across the truncation, beyond `truncationEntropyThreshold`
 
 ## References
 
@@ -36,8 +35,6 @@ continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`
 @[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
-
-open Filter
 
 /-- `⌊x⌋₊ ≥ x / 2` once `x ≥ 2`. -/
 lemma half_le_floor {x : ℝ} (hx : 2 ≤ x) : x / 2 ≤ ⌊x⌋₊ := by
@@ -133,49 +130,11 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
           gcongr
       _ = _ := by ring
 
-/-- The elementary scale facts hold for all sufficiently large `n` (`08-scanner.tex`,
-lines 32–42, 469, 480, 519–520), with `C₁ = 32`. -/
-theorem eventually_scaleFacts (X : ScannerExponents) :
-    ∃ C₁ : ℝ, ∀ᶠ n in atTop, ScaleFacts X n C₁ :=
-  ⟨32, eventually_atTop.2 ⟨_, fun _ => scaleFacts_of_scaleFactsThreshold_le X⟩⟩
-
 /-- The explicit threshold `max 1 ⌈C (1 + C lq)⌉₊` beyond which the continuity cost of
 Lemma 2.1 at trace distance `n^{-500}` is at most `n^{-247}` (`08-scanner.tex`,
 lines 400–403). -/
 noncomputable def continuityCostThreshold (C lq : ℝ) : ℕ :=
   max 1 ⌈C * (1 + C * lq)⌉₊
-
-/-- The continuity cost `C √t (1 + C n² log q)` of Lemma 2.1 at trace distance
-`t ≤ n^{-500}` is at most `n^{-247}` for every `n ≥ continuityCostThreshold C lq`
-(`08-scanner.tex`, lines 400–403). -/
-lemma continuityCost_le_of_continuityCostThreshold_le (C lq : ℝ) (hC : 0 ≤ C) (hlq : 0 ≤ lq)
-    {n : ℕ} (hthr : continuityCostThreshold C lq ≤ n) :
-    ∀ t : ℝ, t ≤ (n : ℝ) ^ (-500 : ℝ) →
-      C * √t * (1 + C * (n : ℝ) ^ 2 * lq) ≤ (n : ℝ) ^ (-247 : ℝ) := by
-  intro t ht
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (le_max_left _ _).trans hthr
-  have hnC : C * (1 + C * lq) ≤ n := Nat.ceil_le.mp ((le_max_right _ _).trans hthr)
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hs : √t ≤ (n : ℝ) ^ (-250 : ℝ) := by
-    rw [Real.sqrt_le_iff]
-    refine ⟨by positivity, ?_⟩
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
-    rw [show (-250 : ℝ) * ((2 : ℕ) : ℝ) = -500 by norm_num]
-    exact ht
-  have hsplit :
-      (n : ℝ) ^ (-247 : ℝ) = (n : ℝ) ^ (-250 : ℝ) * ((n : ℝ) * (n : ℝ) ^ 2) := by
-    rw [← pow_succ', ← Real.rpow_natCast, ← Real.rpow_add hn0]; norm_num
-  have hn2 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ hn1
-  have h1 : 1 + C * (n : ℝ) ^ 2 * lq ≤ (1 + C * lq) * (n : ℝ) ^ 2 := by
-    linarith only [mul_nonneg hC hlq, hn2]
-  have hp : (0 : ℝ) ≤ (n : ℝ) ^ (-250 : ℝ) := by positivity
-  calc C * √t * (1 + C * (n : ℝ) ^ 2 * lq)
-      ≤ C * (n : ℝ) ^ (-250 : ℝ) * ((1 + C * lq) * (n : ℝ) ^ 2) := by
-        have : 0 ≤ 1 + C * (n : ℝ) ^ 2 * lq := by positivity
-        gcongr
-    _ = (n : ℝ) ^ (-250 : ℝ) * ((C * (1 + C * lq)) * (n : ℝ) ^ 2) := by ring
-    _ ≤ (n : ℝ) ^ (-250 : ℝ) * ((n : ℝ) * (n : ℝ) ^ 2) := by gcongr
-    _ = _ := hsplit.symm
 
 /-- The continuity cost of Lemma 2.1 remains at most `n^{-247}` when the trace-distance
 bound has a fixed nonnegative coefficient `A`, for every
@@ -187,22 +146,31 @@ lemma continuityCost_le_of_fixed_coefficient_of_threshold_le (A C lq : ℝ)
     ∀ t : ℝ, t ≤ A * (n : ℝ) ^ (-500 : ℝ) →
       C * √t * (1 + C * (n : ℝ) ^ 2 * lq) ≤ (n : ℝ) ^ (-247 : ℝ) := by
   intro t ht
-  have hn := continuityCost_le_of_continuityCostThreshold_le (C * √(1 + A)) lq
-    (mul_nonneg hC (Real.sqrt_nonneg _)) hlq hthr
-  have hB : 0 < 1 + A := by positivity
-  have hsB : 1 ≤ √(1 + A) := Real.one_le_sqrt.mpr (le_add_of_nonneg_right hA)
-  have ht' : t / (1 + A) ≤ (n : ℝ) ^ (-500 : ℝ) :=
-    (div_le_iff₀ hB).2 (by linarith only [Real.rpow_nonneg (Nat.cast_nonneg n) (-500 : ℝ), ht])
-  have hsqrt : √t = √(1 + A) * √(t / (1 + A)) := by
-    rw [← Real.sqrt_mul hB.le, mul_div_cancel₀ t hB.ne']
-  have hC' : C ≤ C * √(1 + A) := le_mul_of_one_le_right hC hsB
-  calc
-    C * √t * (1 + C * (n : ℝ) ^ 2 * lq)
-        = C * √(1 + A) * √(t / (1 + A)) * (1 + C * (n : ℝ) ^ 2 * lq) := by
-          rw [hsqrt, ← mul_assoc]
-    _ ≤ C * √(1 + A) * √(t / (1 + A)) *
-        (1 + C * √(1 + A) * (n : ℝ) ^ 2 * lq) := by gcongr
-    _ ≤ (n : ℝ) ^ (-247 : ℝ) := hn _ ht'
+  set C' := C * √(1 + A) with hC'
+  have hC'0 : 0 ≤ C' := mul_nonneg hC (Real.sqrt_nonneg _)
+  have hCC' : C ≤ C' :=
+    le_mul_of_one_le_right hC (Real.one_le_sqrt.mpr (le_add_of_nonneg_right hA))
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (le_max_left _ _).trans hthr
+  have hnC : C' * (1 + C' * lq) ≤ n := Nat.ceil_le.mp ((le_max_right _ _).trans hthr)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hp : (0 : ℝ) ≤ (n : ℝ) ^ (-250 : ℝ) := by positivity
+  have hs : √t ≤ √(1 + A) * (n : ℝ) ^ (-250 : ℝ) := by
+    rw [Real.sqrt_le_iff]
+    refine ⟨by positivity, ?_⟩
+    rw [mul_pow, Real.sq_sqrt (by positivity), ← Real.rpow_natCast ((n : ℝ) ^ (-250 : ℝ)),
+      ← Real.rpow_mul hn0.le, show (-250 : ℝ) * ((2 : ℕ) : ℝ) = -500 by norm_num]
+    linarith only [Real.rpow_nonneg hn0.le (-500 : ℝ), ht]
+  have hsplit :
+      (n : ℝ) ^ (-247 : ℝ) = (n : ℝ) ^ (-250 : ℝ) * ((n : ℝ) * (n : ℝ) ^ 2) := by
+    rw [← pow_succ', ← Real.rpow_natCast, ← Real.rpow_add hn0]; norm_num
+  have h1 : 1 + C * (n : ℝ) ^ 2 * lq ≤ (1 + C' * lq) * (n : ℝ) ^ 2 := by
+    have := mul_le_mul_of_nonneg_right hCC' (mul_nonneg (sq_nonneg (n : ℝ)) hlq)
+    linarith only [this, one_le_pow₀ hn1 (n := 2)]
+  calc C * √t * (1 + C * (n : ℝ) ^ 2 * lq)
+      ≤ C * (√(1 + A) * (n : ℝ) ^ (-250 : ℝ)) * ((1 + C' * lq) * (n : ℝ) ^ 2) := by gcongr
+    _ = (n : ℝ) ^ (-250 : ℝ) * ((C' * (1 + C' * lq)) * (n : ℝ) ^ 2) := by rw [hC']; ring
+    _ ≤ (n : ℝ) ^ (-250 : ℝ) * ((n : ℝ) * (n : ℝ) ^ 2) := by gcongr
+    _ = _ := hsplit.symm
 
 /-- The explicit threshold `continuityCostThreshold (max 4 C_vol √(1 + √(2 / g))) (log q)`
 beyond which the quantitative truncation `t ≤ √(2 min(n^{-1000}, g/4) / g)` costs at most
@@ -216,8 +184,6 @@ end TNLean.PEPS.AreaLaw.Scan
 open ManyBody (abs_regionEntropy_sub_le_sqrt_traceDistance_card)
 
 section TargetEntropyTransfer
-
-open Filter
 
 noncomputable section
 
@@ -275,23 +241,6 @@ theorem abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le
       gcongr
       exact le_max_left 4 Cvol
     _ ≤ (n : ℝ) ^ (-247 : ℝ) := hcost t htbound
-
-/-- The same actual trace-distance estimate controls the target entropy,
-uniformly over all regions of the supplied quadratic volume bound.
-Source: `08-scanner.tex`, lines 399–404. -/
-theorem eventually_abs_regionEntropy_sub_le_of_truncation
-    (q : ℕ) (hq : 1 ≤ q) (g Cvol : ℝ) (hg : 0 < g) :
-    ∀ᶠ n : ℕ in atTop,
-      ∀ (Λ : Finset (ℤ × ℤ)) (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-      ‖Ω‖ = 1 → ‖Ωt‖ = 1 → ∀ X : Finset ↥Λ,
-      (X.card : ℝ) ≤ Cvol * (n : ℝ) ^ 2 →
-      Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
-          (Matrix.vecMulVec Ω (star Ω)) ≤
-        Real.sqrt (2 * min ((n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g) →
-      |ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X| ≤
-        (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2
-    ⟨_, fun _ => abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g Cvol hg⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

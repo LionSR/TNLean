@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import QICLean.Analysis.Real.LogPowerAbsorption
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 
@@ -58,11 +59,7 @@ private lemma log_uniform_filter_base_le {A eta g v : ℝ} {m ell : ℕ}
       0 < (ell : ℝ) ∧
       log ((m : ℝ) * (ell : ℝ) ^ 2) ≤ (6 + 2 * log (A + 2)) * v := by
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hmpos : (0 : ℝ) < (m : ℝ) := by linarith only [hmR]
-  have hlogm : 0 ≤ log (m : ℝ) := log_nonneg (by linarith only [hmR])
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
-  have hlogeta : 0 ≤ log (1 + eta) := log_nonneg (by linarith only [heta])
-  have hv1 : 1 ≤ v := by rw [hv]; linarith only [hlogm, hlogg, hlogeta]
+  have hv1 : 1 ≤ v := hv ▸ one_le_log_scale (by linarith only [hmR]) hg hg1 heta.le
   have hvpos : 0 < v := zero_lt_one.trans_le hv1
   have hv2 : 1 ≤ v ^ 2 := one_le_pow₀ hv1
   have hv2g : 1 ≤ v ^ 2 / g := (le_div_iff₀ hg).mpr (by linarith only [hv2, hg1])
@@ -90,25 +87,10 @@ private lemma log_uniform_filter_base_le {A eta g v : ℝ} {m ell : ℕ}
       _ ≤ (A + 1) * v ^ 2 / g + eta / g := by linarith only [hetag]
       _ = ((A + 1) * v ^ 2 + eta) / g := by ring
       _ ≤ (A + 2) * v ^ 2 * (1 + eta) / g := div_le_div_of_nonneg_right hnum hg.le
-  have hA2pos : 0 < A + 2 := by linarith only [hA]
-  have hlogA2 : 0 ≤ log (A + 2) := log_nonneg (by linarith only [hA])
-  have hlogell : log (ell : ℝ) ≤ log (A + 2) + 2 * log v + log (1 + eta) + log (1 / g) := by
-    calc
-      log (ell : ℝ) ≤ log ((A + 2) * v ^ 2 * (1 + eta) / g) := log_le_log hellpos hellprod
-      _ = log (A + 2) + 2 * log v + log (1 + eta) + log (1 / g) := by
-        rw [log_div (mul_ne_zero (mul_ne_zero hA2pos.ne' (pow_ne_zero 2 hvpos.ne'))
-          (by linarith only [heta])) hg.ne',
-          log_mul (mul_ne_zero hA2pos.ne' (pow_ne_zero 2 hvpos.ne')) (by linarith only [heta]),
-          log_mul hA2pos.ne' (pow_ne_zero 2 hvpos.ne'), log_pow, one_div, log_inv]
-        ring
-  have hlogv : log v ≤ v := log_le_self hvpos.le
-  have hlogA2v : log (A + 2) ≤ log (A + 2) * v := by
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hv1 hlogA2
   refine ⟨hlow, hup, hAeta, hellpos, ?_⟩
-  rw [log_mul hmpos.ne' (pow_ne_zero 2 hellpos.ne'), log_pow]
-  norm_num only [Nat.cast_ofNat]
-  rw [hv] at *
-  linarith only [hlogell, hlogv, hlogm, hlogg, hlogeta, hlogA2v]
+  convert log_mul_sq_le_of_le_log_scale (K := A + 2) 2 (by linarith only [hA])
+    (by linarith only [hmR]) hg hg1 heta.le hv hellpos (hellprod.trans_eq (by ring)) using 2
+  push_cast; ring
 
 /-- One universal constant, quantified before the low-density bandwidth `etaLD > 0`, controls
 the additive-bandwidth window scale `ell = ⌈A * v^2 / g + etaLD⌉₊`, the polynomial count
@@ -165,9 +147,8 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
   have hgw : g ≤ w := min_le_left _ _
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hlogm : 0 ≤ log (m : ℝ) := log_nonneg (by linarith only [hmR])
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogeta : 0 ≤ log (1 + etaLD) := log_nonneg (by linarith only [hLD])
-  have hv1 : 1 ≤ v := by dsimp only [v]; linarith only [hlogm, hlogg, hlogeta]
+  have hv1 : 1 ≤ v := one_le_log_scale (by linarith only [hmR]) hg hg1 (by linarith only [hLD])
   have hv0 : 0 ≤ v := zero_le_one.trans hv1
   obtain ⟨hlow, hup, hAeta, hellpos, hlogbase⟩ :
       A * v ^ 2 / g + etaLD ≤ (ell : ℝ) ∧ (ell : ℝ) ≤ (A + 1) * v ^ 2 / g + etaLD ∧
@@ -668,11 +649,8 @@ lemma sharp_uniform_bandwidth_log_count
       linarith only [h1']
     linarith only [hwindow, h1, h2, h3]
   have hlogK : 0 ≤ log (12 + b) := log_nonneg (by linarith only [hb])
-  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg hinv
-  have hlogeta : 0 ≤ log (1 + etaLD) := log_nonneg h1eta
   have hloga : 0 ≤ log a := log_nonneg ha
-  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
+  have hu1 : 1 ≤ u := one_le_log_scale (by exact_mod_cast hq) hg hg1 hLD.le
   have hu0 : 0 ≤ u := zero_le_one.trans hu1
   have hcount := log_polynomial_family_count_le_of_window hq hell
     (by linarith only [hb] : 1 ≤ 12 + b) (one_le_mul_of_one_le_of_one_le hinv h1eta) ha

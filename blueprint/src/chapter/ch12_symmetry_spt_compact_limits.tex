@@ -589,51 +589,6 @@ arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
     verbatim and hence preserves the positive-length periodic ray family.
 \end{definition}
 
-\begin{lemma}[Variational closedness and eigenvalue constancy of continuous Hermitian ground lines]
-    \label{lem:hermitian_ground_line_limit}
-    \lean{TNLean.MPS.HermitianGroundLineLimit.mul_norm_sq_le_re_inner_of_isHermitian,
-        TNLean.MPS.HermitianGroundLineLimit.mem_ker_of_re_inner_le_groundEnergy,
-        TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian,
-        TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace,
-        TNLean.MPS.HermitianGroundLineLimit.eigenvalue_constant_of_continuous_unique_groundLine,
-        TNLean.MPS.HermitianGroundLineLimit.exists_constant_character_of_continuous_unique_groundLine}
-    \leanok
-    Let $H_n\to H$ be Hermitian matrices on a finite-dimensional inner-product
-    space with least spectral values $E_n$ and $E$ respectively.
-    \begin{enumerate}
-        \item Every vector $x$ obeys $E\|x\|^2\le\operatorname{Re}\langle x,Hx\rangle$,
-              with equality (and hence $x\in\ker(H-E\Id)$) whenever
-              $\operatorname{Re}\langle x,Hx\rangle\le E\|x\|^2$.
-        \item If $u_n\in\ker(H_n-E_n\Id)$ converges to $u$, then
-              $u\in\ker(H-E\Id)$. When $u\neq 0$ and $\ker(H-E\Id)=\C v$, the
-              lines $\C v$ and $\C u$ coincide.
-        \item Along a continuous family $t\mapsto H(t)$ ($t\in[0,1]$) of
-              Hermitian matrices whose least-energy eigenspace at each $t$ is a
-              unique line $\C v(t)$, any fixed operator $W$ commuting with
-              every $H(t)$ acts on every $v(t)$ by a single scalar $\lambda\in\C$
-              independent of $t$ (without assuming continuity of $v(t)$). In
-              particular, any unitary group representation $g\mapsto V_g$
-              commuting with every $H(t)$ acts on every $v(t)$ by a single
-              unit-modulus character $c:G\to\C$ independent of $t$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    Expanding in an orthonormal eigenbasis of $H$ proves the Rayleigh-quotient
-    lower bound and the equality characterization of $\ker(H-E\Id)$. For item~2,
-    picking a unit vector $w\in\ker(H-E\Id)$ gives
-    $E_n\le\operatorname{Re}\langle w,H_n w\rangle\to E$, and passing to the
-    limit in $\operatorname{Re}\langle u_n,H_n u_n\rangle=E_n\|u_n\|^2$ gives
-    $\operatorname{Re}\langle u,Hu\rangle\le E\|u\|^2$, hence
-    $u\in\ker(H-E\Id)$. For item~3, commutation makes each line $\C v(t)$
-    $W$-invariant with eigenvalue $\lambda(t)$. If $t_n\to t$, normalizing
-    $u_n=v(t_n)/\|v(t_n)\|$ and extracting a convergent subsequence on the
-    compact unit sphere sends $u_{n_k}\to u\in\ker(H(t)-E(t)\Id)\setminus\{0\}$
-    by item~2, so $\lambda(t_{n_k})=\langle u_{n_k},Wu_{n_k}\rangle\to\langle u,Wu\rangle=\lambda(t)$.
-    Thus $\lambda$ is continuous on $[0,1]$ while taking values in the finite
-    spectrum of $W$, hence constant on $[0,1]$. Applying this to each $V_g$
-    yields a unit-modulus multiplicative character.
-\end{proof}
-
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
     \lean{MPSTensor.GappedMPSGroundLinePath,
@@ -827,10 +782,11 @@ gives ordinary exponential clustering.
     transfer eigenvalue different from one by $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Block injectivity gives pointwise primitivity. The complementary
-    transfer operator has spectral radius less than one, so its powers
-    tend to zero. Substitute this in the exact finite-ring contraction
-    formula; its denominator tends to one. Pass the finite bound through
+    Block injectivity gives pointwise primitivity, so some $s<1$ bounds
+    the transfer eigenvalues different from one. For $s<r<1$, the powers of
+    the complementary transfer operator decay at the rate $r$, and the exact
+    finite-ring contraction formula shows that the correlator differs from
+    the limiting contraction by at most $Cr^n$. Pass the finite bound through
     the norm limit and use the transfer eigenvalue observables.
     The auxiliary decay rate may depend on the tensor; no common transfer
     bound is used to prove convergence.

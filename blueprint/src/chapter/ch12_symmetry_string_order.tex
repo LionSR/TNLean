@@ -365,13 +365,13 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    \uses{lem:canonical_fixed_space_irreducible,thm:irreducible_twisted_spectral_radius,lem:irreducible_twisted_transfer_reduction,thm:stationary_density_purity,thm:stationary_density_overlap,thm:stationary_density_covariance}
+    \uses{lem:canonical_fixed_space_irreducible,thm:irreducible_twisted_spectral_radius,thm:boundary_state_invariant_of_virtual_unitary,thm:stationary_density_purity,thm:stationary_density_overlap,thm:stationary_density_covariance}
     By Lemma~\ref{lem:canonical_fixed_space_irreducible}, the source purity
     hypothesis makes $\E_A$ irreducible.
     If $\rho(\E_u)=1$, Lemma~\ref{thm:irreducible_twisted_spectral_radius}
     gives a unitary $V$ and a phase $\mu$ satisfying
     $B_i=\sum_j u_{ij}A_j=\mu VA_iV^\dagger$.
-    Lemma~\ref{lem:irreducible_twisted_transfer_reduction} then gives
+    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} then gives
     $V^\dagger\Lambda V=\Lambda$ for the faithful normalized stationary
     dual density.
     Lemma~\ref{thm:stationary_density_covariance} now proves physical
@@ -670,11 +670,11 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{lemma}[Modulus-one twisted eigenvalue implies gauge-phase equivalence]%
     \label{thm:twisted_transfer_modulus_one_gauge_phase}
-    \lean{MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase}
+    \lean{MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible}
     \leanok
-    \uses{def:twisted_transfer_map,def:twisted_mixed_companion,def:gauge_phase_equiv,def:injective}
-    Let $A$ be an injective MPS tensor with $\E_A(\Id)=\Id$, and let $u$
-    satisfy $u u^\dagger = \Id$.
+    \uses{def:twisted_transfer_map,def:twisted_mixed_companion,def:gauge_phase_equiv}
+    Let $\E_A$ be irreducible, as it is for every normal tensor, with
+    $\E_A(\Id)=\Id$, and let $u$ satisfy $u u^\dagger = \Id$.
     If
     \begin{align}
         \E_u(X) & = \lambda X
@@ -691,48 +691,23 @@ virtual-boundary nondecay and virtual local covariance.
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, the twisted transfer
     map is the mixed transfer operator $F_{A,B_u}$.
     Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so the two adjoint channels
-    share a common positive definite fixed point.
-    Gauging both families by that fixed point puts them in a common
-    trace-preserving gauge.
-    In that gauge, (\ref{eq:symmetry_twisted_eigen_mod_one}) becomes a
-    modulus-one peripheral eigenvalue for an irreducible mixed transfer
-    operator, so Lemma~\ref{thm:modulus_one_gauge_irr_tp} yields
-    gauge-phase equivalence.
-    Undoing the common trace-preserving gauge gives the claim for $A$ and $B_u$.
-\end{proof}
-
-\begin{lemma}[Virtual-boundary nondecay gives companion gauge-phase equivalence]%
-    \label{thm:string_order_implies_twisted_gauge_phase}
-    \lean{MPSTensor.gaugePhaseEquiv_twisted_of_hasStringOrder}
-    \leanok
-    \uses{def:has_string_order,def:twisted_mixed_companion,def:gauge_phase_equiv,def:injective}
-    Let $A$ be injective, let $\Lambda \in \MN{D}$, and assume
-    $u u^\dagger = \Id$ and $\E_A(\Id)=\Id$.
-    If virtual-boundary nondecay holds for $u$ with boundary parameter
-    $\Lambda$, then $A$ is gauge-phase equivalent to the companion tensor
-    $B_u$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:boundary_string_order_tendsto_zero,thm:twisted_transfer_spectral_radius_le_one,thm:twisted_transfer_modulus_one_gauge_phase}
-    If $\rho(\E_u) < 1$, Lemma~\ref{lem:boundary_string_order_tendsto_zero}
-    contradicts Definition~\ref{def:has_string_order} by forcing every
-    virtual-boundary sequence to decay to zero, so $\rho(\E_u) \ge 1$.
-    Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} shows that every
-    eigenvalue has modulus at most $1$, so some peripheral eigenvalue has
-    modulus exactly $1$.
-    Applying Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} then
-    gives the gauge-phase equivalence.
+    the transfer maps of $A$ and $B_u$ coincide, so the adjoint families
+    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and
+    trace-preserving.
+    Their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$ is the transpose
+    of $\E_u$ for the pairing $\operatorname{tr}(YX)$, so $\lambda$ is also an
+    eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} yields
+    gauge-phase equivalence of the adjoint families, and taking adjoints gives
+    the claim for $A$ and $B_u$.
 \end{proof}
 
 \begin{lemma}[Gauge-phase equivalence with the companion tensor yields a virtual unitary]%
     \label{thm:virtual_unitary_of_twisted_gauge_phase}
-    \lean{MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted}
+    \lean{MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible}
     \leanok
-    \uses{def:gauge_phase_equiv,def:twisted_mixed_companion,def:injective}
-    Let $A$ be injective, assume $u u^\dagger = \Id$ and $\E_A(\Id)=\Id$.
+    \uses{def:gauge_phase_equiv,def:twisted_mixed_companion}
+    Let $\E_A$ be irreducible with $\E_A(\Id)=\Id$, and assume
+    $u u^\dagger = \Id$.
     If $A$ is gauge-phase equivalent to the companion tensor $B_u$, then there
     exist a unitary $V$ and a phase $\mu$ with $|\mu|=1$ such that, for every
     physical index~$i$,
@@ -746,8 +721,8 @@ virtual-boundary nondecay and virtual local covariance.
 \begin{proof}
     \leanok
     \uses{lem:unital_irreducible_unitary_gauge}
-    Since $u$ is unitary, $\E_{B_u}=\E_A$, which is unital, and irreducible
-    because $A$ is injective. Lemma~\ref{lem:unital_irreducible_unitary_gauge}
+    Since $u$ is unitary, $\E_{B_u}=\E_A$, which is unital and irreducible.
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge}
     therefore gives a unitary $U$ and a scalar $\zeta$ of modulus one with
     $B_u^i=\zeta UA^iU^\dagger$ for every $i$. As $A^i=\sum_ju_{ij}B_u^j$, this
     reads $A^i=\zeta U\bigl(\sum_ju_{ij}A^j\bigr)U^\dagger$, which is
@@ -781,10 +756,9 @@ virtual-boundary nondecay and virtual local covariance.
     \label{thm:boundary_state_invariant_of_virtual_unitary}
     \lean{MPSTensor.boundaryState_invariant_of_virtualUnitary}
     \leanok
-    \uses{def:injective}
-    Let $A$ be injective, assume $u u^\dagger = \Id$, and let $\Lambda$ be a
-    positive definite boundary state with $\tr(\Lambda)=1$ and
-    $\E_A^\dagger(\Lambda)=\Lambda$.
+    \uses{def:mps_tensor}
+    Let $\E_A$ be irreducible, assume $u u^\dagger = \Id$, and let $\Lambda$
+    be positive definite with $\E_A^\dagger(\Lambda)=\Lambda$.
     If $V$ is a unitary and $\mu$ a phase satisfying, for every physical
     index~$i$,
     \begin{align}
@@ -804,7 +778,7 @@ virtual-boundary nondecay and virtual local covariance.
     Relation (\ref{eq:symmetry_boundary_covariance}) first shows that
     $V\Lambda V^\dagger$ is another positive fixed point of the adjoint
     transfer map.  It has the same trace as $\Lambda$, so uniqueness of the
-    normalized positive fixed point gives
+    positive fixed point up to scaling gives
     $V\Lambda V^\dagger=\Lambda$.  Multiplying by $V^\dagger$ on the left
     and by $V$ on the right yields
     (\ref{eq:symmetry_boundary_invariance}).
@@ -837,41 +811,65 @@ virtual-boundary nondecay and virtual local covariance.
     whose norm is constantly $1$.
 \end{proof}
 
-\begin{lemma}[Virtual local covariance iff a unitary peripheral eigenmatrix exists]%
-    \label{thm:local_symmetry_iff_spectral_radius}
-    \lean{MPSTensor.localSymmetry_iff_spectralRadius_one}
+\begin{lemma}[Twisted spectral radius and covariance]
+    \label{thm:irreducible_twisted_spectral_radius}
+    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one,
+        MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_intertwiner,
+        MPSTensor.pureCanonical_spectralRadius_eq_one_iff_localSymmetry}
     \leanok
-    \uses{def:local_symmetry,def:twisted_transfer_map,def:injective,thm:twisted_transfer_spectral_radius_le_one}
-    Let $A$ be injective, and assume $u u^\dagger = \Id$, $\E_A(\Id)=\Id$,
-    $\Lambda$ is positive definite, $\tr(\Lambda)=1$, and
-    $\E_A^\dagger(\Lambda)=\Lambda$.
-    Then virtual local covariance holds if and only if there exist a unitary
-    $V \in \MN{D}$ and a phase $\mu$ with $|\mu|=1$ such that
-    $\E_u(V) = \mu V$.
-    By Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one}, this
-    eigenmatrix condition is equivalent to the peripheral-spectrum condition $\rho(\E_u)=1$.
+    \uses{def:twisted_transfer_map,def:local_symmetry}
+    For a unital tensor $A$ and a physical unitary $u$, the spectral radius
+    satisfies $\rho(\E_u)\leq1$. If $A$ is moreover irreducible, equality
+    holds if and only if there exist a unitary $V$ and a phase
+    $\mu$ with $|\mu|=1$ such that
+    \begin{align}
+        \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
+        \notag
+    \end{align}
+    which for the canonical dual density coincides with virtual local
+    covariance including boundary invariance.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:twisted_transfer_spectral_radius_le_one,thm:twisted_transfer_modulus_one_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary,thm:twisted_transfer_eigen_of_virtual_unitary}
+    In finite dimensions the spectral radius is attained at an eigenvalue,
+    and Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} bounds it.
+    If its modulus is one,
+    Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} gives a
+    gauge-phase equivalence with the companion tensor, from which
+    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} extracts $V$ and
+    $\mu$, and Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary}
+    gives boundary invariance. Conversely, covariance gives
+    $\E_u(V)=\mu V$ by
+    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary}.
+\end{proof}
+
+\begin{lemma}[Virtual-boundary nondecay forces twisted spectral radius one]%
+    \label{thm:string_order_twisted_spectral_radius}
+    \lean{MPSTensor.HasStringOrder.twistedTransfer_spectralRadius_eq_one}
+    \leanok
+    \uses{def:has_string_order,def:twisted_transfer_map}
+    Let $\E_A(\Id)=\Id$ and let $u$ be a physical unitary. If virtual-boundary
+    nondecay holds for $u$ with some boundary parameter $\Lambda\in\MN{D}$,
+    then $\rho(\E_u)=1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:twisted_transfer_eigen_of_virtual_unitary,thm:twisted_transfer_modulus_one_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary}
-    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} gives the
-    forward direction.
-    Conversely, for a unitary peripheral eigenmatrix,
-    Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} gives
-    gauge-phase equivalence with the companion tensor; then
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} yields a virtual
-    unitary and phase satisfying the local covariance relation, and
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives the
-    boundary-state invariance needed for virtual local covariance.
+    \uses{lem:boundary_string_order_tendsto_zero,thm:irreducible_twisted_spectral_radius}
+    Lemma~\ref{thm:irreducible_twisted_spectral_radius} gives
+    $\rho(\E_u)\le1$. If the inequality were strict, every virtual-boundary
+    sequence would tend to zero by
+    Lemma~\ref{lem:boundary_string_order_tendsto_zero}, contradicting
+    Definition~\ref{def:has_string_order}.
 \end{proof}
 
 \begin{lemma}[Virtual-boundary nondecay $\Leftrightarrow$ virtual local covariance]%
     \label{thm:string_order_iff_local_symmetry}
     \lean{MPSTensor.stringOrder_iff_localSymmetry}
     \leanok
-    \uses{def:has_string_order,def:local_symmetry,def:injective}
-    For an injective MPS, assume $u u^\dagger = \Id$,
+    \uses{def:has_string_order,def:local_symmetry}
+    Let $\E_A$ be irreducible, and assume $u u^\dagger = \Id$,
     $\E_A(\Id)=\Id$, $\Lambda$ is positive definite,
     $\tr(\Lambda)=1$, and $\E_A^\dagger(\Lambda)=\Lambda$. Then
     virtual-boundary nondecay for $u$ holds if and only if $A,u,\Lambda$
@@ -880,25 +878,20 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    \uses{thm:string_order_implies_twisted_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary,lem:has_string_order_of_local_symmetry}
-    If virtual-boundary nondecay holds,
-    Lemma~\ref{thm:string_order_implies_twisted_gauge_phase} gives a
-    gauge-phase equivalence with the companion tensor.
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} extracts a virtual
-    unitary and phase from that equivalence, and
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} shows that the
-    same unitary preserves the boundary state, so one obtains virtual local
-    covariance. Conversely, Lemma~\ref{lem:has_string_order_of_local_symmetry}
-    turns virtual local covariance into a nondecaying virtual-boundary sequence.
+    \uses{thm:string_order_twisted_spectral_radius,thm:irreducible_twisted_spectral_radius,lem:has_string_order_of_local_symmetry}
+    If virtual-boundary nondecay holds, then $\rho(\E_u)=1$ by
+    Lemma~\ref{thm:string_order_twisted_spectral_radius}, which is virtual
+    local covariance by Lemma~\ref{thm:irreducible_twisted_spectral_radius}.
+    The converse is Lemma~\ref{lem:has_string_order_of_local_symmetry}.
 \end{proof}
 
 \begin{lemma}[Virtual unitary from virtual-boundary nondecay]%
     \label{thm:virtual_unitary_of_string_order}
     \lean{MPSTensor.virtualUnitary_of_stringOrder}
     \leanok
-    \uses{def:has_string_order,def:injective}
-    For an injective MPS, let $\Lambda \in \MN{D}$, and assume
-    $u u^\dagger = \Id$ and $\E_A(\Id)=\Id$.
+    \uses{def:has_string_order}
+    Let $\E_A$ be irreducible with $\E_A(\Id)=\Id$, let
+    $\Lambda \in \MN{D}$, and assume $u u^\dagger = \Id$.
     If virtual-boundary nondecay holds for $u$ with boundary parameter
     $\Lambda$, then there exists a virtual unitary $V$ and a unit-modulus
     scalar $\mu$ such that
@@ -931,12 +924,10 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    \uses{thm:string_order_implies_twisted_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase}
-    By Lemma~\ref{thm:string_order_implies_twisted_gauge_phase},
-    virtual-boundary nondecay first gives gauge-phase equivalence with the
-    companion tensor.
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} then normalizes the
-    resulting intertwiner to a unitary and produces the phase $\mu$.
+    \uses{thm:string_order_twisted_spectral_radius,thm:irreducible_twisted_spectral_radius}
+    Lemma~\ref{thm:string_order_twisted_spectral_radius} gives
+    $\rho(\E_u)=1$, and Lemma~\ref{thm:irreducible_twisted_spectral_radius}
+    turns this into the stated covariance.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -1272,9 +1263,7 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     \label{lem:pure_canonical_symmetric_string_order}
     \lean{MPSTensor.IsPureCanonical.spectralRadius_eq_one_of_eventually_mpv_rotatePhysical_eq_smul,
         MPSTensor.hasStringOrder_of_symmetric_pureCanonical,
-        MPSTensor.hasStringOrder_iff_of_symmetric_pureCanonical,
-        MPSTensor.hasStringOrder_of_symmetric_normal,
-        MPSTensor.hasStringOrder_iff_of_symmetric_normal}
+        MPSTensor.hasStringOrder_of_symmetric_normal}
     \leanok
     \uses{def:pure_canonical_fcs,def:on_site_symmetric,def:has_string_order,def:normal}
     Let $(A,\Lambda)$ be pure canonical and let $u$ be unitary. If for all
@@ -1284,10 +1273,9 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     representation of a monoid $G$ leaving the periodic matrix product
     vectors of $A$ invariant, then virtual-boundary nondecay (and hence
     every clause of Theorem~\ref{thm:pure_canonical_string_order_tfae}) holds
-    for $U(g)$ at every $g\in G$. Consequently, any two pure canonical
-    (or normal canonical) tensors invariant under the same unitary on-site
-    representation satisfy the same string-order existence biconditional at
-    every $g\in G$, without one-site injectivity or equal bond dimensions.
+    for $U(g)$ at every $g\in G$. The same holds for a normal tensor $A$ with
+    $\E_A(\Id)=\Id$ and a positive definite $\Lambda$ satisfying $\tr\Lambda=1$
+    and $\E_A^\dagger(\Lambda)=\Lambda$.
 \end{lemma}
 \begin{proof}
     \leanok

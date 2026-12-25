@@ -137,16 +137,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Open MPS spaces from an isometric sector resolution]
     \label{thm:isometric_sector_ground_space_resolution}
-    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution,
-        MPSTensor.map_groundSpace_eq_iSup_of_isometric_sector_resolution}
+    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution}
     \leanok
     Let $C$ be an MPS tensor of bond dimension $D$, and let
     $(B_j)_{j\in J}$ be a finite family of tensors with the same physical
     dimension and bond dimensions $D_j$. Suppose that
     $V_j:\C^{D_j}\to\C^D$ satisfy $V_j^\dagger V_j=\Id_{D_j}$,
     $\sum_jV_jV_j^\dagger=\Id_D$, and $C^iV_j=V_jB_j^i$.
-    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$, both in
-    computational coordinates and in the physical Hilbert space.
+    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$.
 \end{lemma}
 \begin{proof}\leanok
     The letterwise intertwining implies $C^wV_j=V_jB_j^w$ for every word,
@@ -515,7 +513,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Blocking distributes over the joint boundary space]
     \label{thm:blocking_joint_boundary_space}
-    \lean{MPSTensor.map_groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
+    \lean{MPSTensor.groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
     \leanok
     Let $A_j$ be a finite family of tensors and let $\mu_j\neq0$.
     For all integers $L,N\geq0$, the open-boundary space of the blocked
@@ -1061,8 +1059,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Infinite-volume gap transfer under site grouping]
     \label{thm:blocked_quasi_local_gap_transport}
-    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking,
-        MPSTensor.quasiLocalCommutator_limit_gap_of_blocking}
+    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking}
     \leanok
     Under the preceding hypotheses, suppose that a real constant $\gamma$ satisfies
     $\gamma\psi(Y^*Y)\leq\psi\bigl(Y^*[H_B,Y]\bigr)$
@@ -1073,19 +1070,33 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \leq\varphi\bigl(X^*[H,X]\bigr).
         \notag
     \end{align}
-    The finite-volume commutator energies also converge as both boundary
-    distances tend to infinity, along any filter, and their limit satisfies
-    the same bound. In particular, a positive grouped gap yields a positive original gap.
+    In particular, a positive grouped gap yields a positive original gap.
     This is a conditional transfer statement; it does not assert the existence
     of a gap for an arbitrary interaction. The argument is the site-grouping
     reduction used in \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation,thm:quasi_local_zero_energy_commutator_nonnegative}
+    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation}
     Every original interval observable has a grouped interval representation.
     Apply the grouped gap and the energy comparison to this representation.
     The variance is preserved by the star-algebra isomorphism, and the local
     energy is independent of its interval representation. Divide by $M>0$.
+\end{proof}
+
+\begin{lemma}[Limit of the commutator energies]
+    \label{thm:commutator_energy_limit_lower_bound}
+    \lean{MPSTensor.exists_tendsto_quasiLocalCommutator_ge}
+    \leanok
+    Let $\varphi$ be a continuous complex-linear functional that is nonnegative on
+    squares and vanishes on every translate of an interaction $h\geq0$ of range $R>0$.
+    Let $X$ be an observable on a finite interval and $c\in\mathbb R$ with
+    $c\,\varphi(X^*X)\leq\varphi\bigl(X^*[H,X]\bigr)$ for the stabilized
+    commutator energy. Then the finite-volume commutator energies of $X$ converge as
+    both boundary distances tend to infinity, along any filter, and their limit is at
+    least $c\,\varphi(X^*X)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:quasi_local_commutator_energy_limit,thm:quasi_local_zero_energy_commutator_nonnegative}
     Locality makes the finite-volume energy eventually equal to the fixed
     representative; positivity makes both sides of the inequality real.
 \end{proof}
@@ -1137,7 +1148,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     blocking reduction in \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport}
+    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport,thm:commutator_energy_limit_lower_bound}
     Take $K=R+L$ and group the original Hamiltonian on $KL$ sites.
     Coverage gives $R+L\leq KL+1$, so its eventual kernel is the given
     joint primitive space. Obtain one positive coarse gap for all sectors.
@@ -2263,8 +2274,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Canonical interactions depend only on local support]
     \label{lem:canonical_interaction_support_transport}
-    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_map_groundSpace_eq,
-        MPSTensor.hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq}
+    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_groundSpace_eq,
+        MPSTensor.hamiltonian_parentChainInteraction_eq_of_groundSpace_eq}
     \leanok
     If two tensors have the same $R$-site boundary space, their canonical
     interaction matrices agree. For $R>0$, their canonical open Hamiltonians
@@ -2280,7 +2291,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Boundary-space inclusion under an isometric intertwiner]
     \label{thm:isometric_cointertwiner_ground_space_inclusion}
-    \lean{MPSTensor.map_groundSpace_le_of_isometric_cointertwiner}
+    \lean{MPSTensor.groundSpace_le_of_isometric_cointertwiner}
     \leanok
     Suppose that $V^*V=I$ and $V^*A_i=B_iV^*$ for every physical letter.
     Then $\mathcal G_N(B)\subseteq\mathcal G_N(A)$ for every $N\geq0$.

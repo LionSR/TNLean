@@ -62,6 +62,19 @@ it.\footnote{Formal declarations:
     \leanid{MPSTensor.isingHamiltonian_isGapped_iff} in
     \path{TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean}.}
 
+The review adds that this ground space is susceptible to small perturbations,
+without naming one \cite[line~2205]{Cirac2021Matrix}. A uniform field shows it.
+For $\varepsilon>0$ and $N\ge2$ the Hamiltonian
+$H_{\mathrm{Ising},N}+\varepsilon\sum_iZ_i$ has the unique ground state
+$\ket1^{\otimes N}$, ground energy $-N(1+\varepsilon)$, and gap exactly
+$\min\{2\varepsilon N,4+2\varepsilon\}$. For no $\varepsilon>0$ do these
+Hamiltonians have a rank-two low-energy spectral patch whose width tends to zero
+with $N$ and which is separated from the rest of the spectrum by a gap
+independent of $N$.\footnote{Formal declarations:
+    \leanid{MPSTensor.isingHamiltonian_add_field_unstable} and
+    \leanid{MPSTensor.eventually_not_exists_isingHamiltonian_add_field_patch} in
+    \path{TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean}.}
+
 \section{Cluster state}
 
 The review gives the matrices $A^0=\ketbra{0}{+}$ and $A^1=\ketbra{1}{-}$ and

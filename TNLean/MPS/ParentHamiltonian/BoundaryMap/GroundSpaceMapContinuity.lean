@@ -149,13 +149,11 @@ theorem continuous_toMatrix'_parentInteraction_family_of_groundProjection
 its fixed-range ground-space projection is continuous. -/
 theorem continuous_parentRingInteraction_term_family_of_groundProjection
     {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N)
+    (A : X → MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N)
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection)
     (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Continuous fun x => (parentRingInteraction (A x) L N).term i := by
-  have : NeZero N := NeZero.of_pos i.pos
   simp only [ManyBody.Interaction.translationInvariant_term_of_le _ hLN]
   exact (continuous_placeAlong _).comp
     (continuous_toMatrix'_parentInteraction_family_of_groundProjection A L hProj)

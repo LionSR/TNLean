@@ -69,13 +69,13 @@ theorem HasBNTSectorData.eventually_parentHamiltonian_groundSpace_finrank_eq
     {d : ℕ} {P : SectorDecomposition (Fin d)}
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis) :
-    ∃ N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    ∃ N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (LinearMap.ker (Matrix.toLin'
         (parentRingInteraction P.toTensor 2 N).hamiltonian)) =
         P.basisCount := by
   rcases hBNT with ⟨N₁, hLI⟩
   refine ⟨max N₁ 2, ?_⟩
-  intro N hN
+  intro N _ hN
   have hN₁ : N₁ < N := lt_of_le_of_lt (Nat.le_max_left _ _) hN
   have hTwo : 2 < N := lt_of_le_of_lt (Nat.le_max_right _ _) hN
   have hImage : LinearIndependent ℂ
@@ -127,10 +127,8 @@ theorem isEdge_iff_edgeWeight_ne_zero (F : BeigiSectorGraphData A)
   · intro hweight hbot
     exact hweight (Submodule.finrank_eq_zero.mpr hbot)
 
-private theorem next_eq_add_one {N : ℕ} (hN : 0 < N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+private theorem next_eq_add_one {N : ℕ} [NeZero N] (hN : 0 < N) (i : Fin N) :
     FiniteWeightedDigraph.next hN i = i + 1 := by
-  have : NeZero N := ⟨by omega⟩
   apply Fin.ext
   simp [FiniteWeightedDigraph.next, Fin.add_def]
 
@@ -139,13 +137,11 @@ sector cycles.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, equation (4) and Section IV. -/
 theorem cycleWeightSum_edgeWeight_eq (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 0 < N) :
-    letI : NeZero N := ⟨Nat.ne_of_gt hN⟩
+    {N : ℕ} [NeZero N] (hN : 0 < N) :
     cycleWeightSum F.edgeWeight hN =
       ∑ c : F.OrderedCycle N,
         ∏ n : Fin N, F.edgeWeight (c.val n) (c.val (n + 1)) := by
   classical
-  let : NeZero N := ⟨Nat.ne_of_gt hN⟩
   let weight : (Fin N → Fin F.sectorCount) → ℕ := fun k ↦
     ∏ n : Fin N, F.edgeWeight (k n) (k (n + 1))
   let cycle : (Fin N → Fin F.sectorCount) → Prop := fun k ↦
@@ -175,12 +171,13 @@ eventual constancy of the numerical weighted-cycle sum.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 theorem hasEventuallyConstantCycleWeightSum_of_parentGroundSpace
     (F : BeigiSectorGraphData A)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) = c) :
     HasEventuallyConstantCycleWeightSum F.edgeWeight := by
   rcases hparent with ⟨c, N₀, hparent⟩
   refine ⟨c, max N₀ 2, ?_⟩
   intro N hN hNpos
+  have : NeZero N := ⟨hNpos.ne'⟩
   have hN₀ : N₀ < N := (Nat.le_max_left N₀ 2).trans_lt hN
   have htwo : 2 < N := (Nat.le_max_right N₀ 2).trans_lt hN
   rw [F.cycleWeightSum_edgeWeight_eq hNpos]
@@ -194,14 +191,12 @@ every length greater than two it equals the number of positive sector loops.
 Source: Beigi, J. Phys. A 45 (2012) 025306, equation (13). -/
 theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop
     (F : BeigiSectorGraphData A)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) = c)
-    {N : ℕ} (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
       Fintype.card (Loop F.edgeWeight) := by
   have hNpos : 0 < N := by omega
-  have : NeZero N := ⟨by omega⟩
   have hconst := F.hasEventuallyConstantCycleWeightSum_of_parentGroundSpace hparent
   calc
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
@@ -223,20 +218,17 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop_of_ha
     {P : SectorDecomposition (Fin d)} (F : BeigiSectorGraphData P.toTensor)
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis)
-    {N : ℕ} (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Module.finrank ℂ
         (ManyBody.groundSpace (parentRingInteraction P.toTensor 2 N).hamiltonian 0) =
       Fintype.card (Loop F.edgeWeight) := by
   rcases hBNT.eventually_parentHamiltonian_groundSpace_finrank_eq hNNCPH with
     ⟨N₀, hraw⟩
-  have hparent : ∃ c N₁ : ℕ, ∀ M : ℕ, ∀ hM : N₁ < M,
-      haveI : NeZero M := ⟨Nat.ne_zero_of_lt hM⟩;
+  have hparent : ∃ c N₁ : ℕ, ∀ (M : ℕ) [NeZero M], N₁ < M →
       Module.finrank ℂ
         (ManyBody.groundSpace (parentRingInteraction P.toTensor 2 M).hamiltonian 0) = c := by
     refine ⟨P.basisCount, N₀, ?_⟩
-    intro M hM
-    have : NeZero M := ⟨Nat.ne_zero_of_lt hM⟩
+    intro M _ hM
     rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker]
     exact (LinearEquiv.finrank_map_eq (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) M)).symm _).trans
       (hraw M hM)

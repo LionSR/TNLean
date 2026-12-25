@@ -129,11 +129,9 @@ This is the local constraint direction in the parent-Hamiltonian construction:
 membership in every cyclic \(L\)-site ground-space window implies the
 frustration-free equations for the translated parent interactions. -/
 theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MPTensor α (Fin D))
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
+    {L N : ℕ} [NeZero N] (hLN : L ≤ N)
     {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
-    haveI : NeZero N := ⟨by omega⟩;
     WithLp.toLp 2 ψ ∈ (parentRingInteraction A L N).zeroSpace := by
-  have : NeZero N := ⟨by omega⟩
   rw [chainGroundSpace, ite_eq_left hLN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   rw [ManyBody.Interaction.mem_zeroSpace_iff]

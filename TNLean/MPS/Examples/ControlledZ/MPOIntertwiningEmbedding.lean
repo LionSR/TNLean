@@ -15,8 +15,9 @@ by letter, with the same bond dimensions and fusion tensors (`IsMPOIntertwiningE
 transports normality of the operators (`isMPOIntertwiningEmbedding_isNormal`).
 
 ## References
-* Stephen, arXiv:2404.15883, §6.3.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §5.
+
+The embedding is not in Stephen, arXiv:2404.15883; it is this library's own construction.
 -/
 
 @[expose] public section
@@ -31,7 +32,7 @@ namespace ControlledZGauging
 /-- Isometric physical embedding `E : Fin d₀ → Fin d` intertwining `(F₀, fd₀)` and `(F, fd)`
 letterwise on `im E` with shared virtual bond dimensions and fusion caps, transporting
 `FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion or closed-action premises
-(`arXiv:2203.12563v3`, §5; `arXiv:2404.15883`, §6.3). -/
+(`arXiv:2203.12563v3`, §5). -/
 def IsMPOIntertwiningEmbedding {G : Type} [Group G] {d₀ d : ℕ}
     (F₀ : GroupFamily G (Fin d₀)) (fd₀ : F₀.FusionData)
     (F : GroupFamily G (Fin d)) (fd : F.FusionData) (E : Matrix (Fin d) (Fin d₀) ℂ) : Prop :=

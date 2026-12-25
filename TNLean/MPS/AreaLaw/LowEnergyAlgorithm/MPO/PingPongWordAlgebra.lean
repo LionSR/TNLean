@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.Complex.Order
+public import QICLean.Algebra.Matrix.MatrixReindex
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Tactic.NormNum.BigOperators
@@ -28,7 +29,7 @@ the printed `B ^ k` middle-bond bound of ALVV, arXiv:1602.08828v2, Proposition 5
 3. **Subset-overlap Gram matrix:** `overlapGramMatrix n r` has entries `2 ^ |A ∩ B|` on
    `r`-element subsets of `Fin n` and satisfies `M - I ≥ 0`, hence is positive definite and
    invertible.
-4. **Endpoint projections:** `pinProj hq a` is the projection `|a⟩⟨a|` and `pinWindowOp hq` the
+4. **Endpoint projections:** `pinProj hq a` is the projection `|a⟩⟨a|` and `pinWindowOp q` the
    projection `|+⟩⟨+|` on `{0, 1} ⊆ Fin q`.
 -/
 
@@ -168,49 +169,23 @@ private theorem sum_fin_ge_two {q : ℕ} (hq : 2 ≤ q) (f : Fin q → ℂ)
   have h1 : k.val ≠ 1 := fun h ↦ hk1 (Fin.ext h)
   omega
 
-/-- A `2 × 2` matrix placed in the upper left corner of a `q × q` matrix. -/
-def padMat2 {q : ℕ} (_hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix (Fin q) (Fin q) ℂ :=
-  fun i j ↦
-    if hi : i.val < 2 then if hj : j.val < 2 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0 else 0
-
 /-- A vector of length two extended by zero to length `q`. -/
-def padVec2 {q : ℕ} (_hq : 2 ≤ q) (v : Fin 2 → ℂ) : Fin q → ℂ :=
+def padVec2 (q : ℕ) (v : Fin 2 → ℂ) : Fin q → ℂ :=
   fun i ↦ if hi : i.val < 2 then v ⟨i.val, hi⟩ else 0
 
-private theorem padMat2_mul {q : ℕ} (hq : 2 ≤ q) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
-    padMat2 hq A * padMat2 hq B = padMat2 hq (A * B) := by
+private theorem conjTranspose_zeroPad {q : ℕ} (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    (Matrix.zeroPad q A)ᴴ = Matrix.zeroPad q Aᴴ := by
   ext i j
-  simp only [Matrix.mul_apply, padMat2]
-  by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
-  · simp only [dite_eq_left hi, dite_eq_left hj, Fin.sum_univ_two]
-    rw [sum_fin_ge_two hq]
-    · simp
-    · intro k hk; simp [hk]
-  · simp [hi, hj]
-  · simp [hi, hj]
-  · simp [hi, hj]
-
-private theorem padMat2_conjTranspose {q : ℕ} (hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    (padMat2 hq A)ᴴ = padMat2 hq Aᴴ := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, padMat2]
+  simp only [Matrix.conjTranspose_apply, Matrix.zeroPad]
   by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2 <;> simp [hi, hj]
 
-private theorem padMat2_mulVec_padVec2 {q : ℕ} (hq : 2 ≤ q)
+private theorem zeroPad_mulVec_padVec2 {q : ℕ} (hq : 2 ≤ q)
     (A : Matrix (Fin 2) (Fin 2) ℂ) (v : Fin 2 → ℂ) :
-    padMat2 hq A *ᵥ padVec2 hq v = padVec2 hq (A *ᵥ v) := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, padMat2, padVec2]
-  by_cases hi : i.val < 2
-  · simp only [dite_eq_left hi, Fin.sum_univ_two]
-    rw [sum_fin_ge_two hq]
-    · simp
-    · intro k hk; simp [hk]
-  · simp [hi]
+    Matrix.zeroPad q A *ᵥ padVec2 q v = padVec2 q (A *ᵥ v) :=
+  Matrix.zeroPad_mulVec A v hq
 
 private theorem dotProduct_padVec2 {q : ℕ} (hq : 2 ≤ q) (u v : Fin 2 → ℂ) :
-    padVec2 hq u ⬝ᵥ padVec2 hq v = u ⬝ᵥ v := by
+    padVec2 q u ⬝ᵥ padVec2 q v = u ⬝ᵥ v := by
   simp only [dotProduct, padVec2, Fin.sum_univ_two]
   rw [sum_fin_ge_two hq]
   · simp
@@ -218,17 +193,17 @@ private theorem dotProduct_padVec2 {q : ℕ} (hq : 2 ≤ q) (u v : Fin 2 → ℂ
 
 /-- The `q × q` positive semidefinite embedding of `coneMatrixReal b` in the top-left `2 × 2`
 block. -/
-def coneMat {q : ℕ} (hq : 2 ≤ q) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq ((coneMatrixReal b).map Complex.ofReal)
+def coneMat (q : ℕ) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q ((coneMatrixReal b).map Complex.ofReal)
 
-/-- The `q × q` Cholesky-like factor `C_b` with `coneMat hq b = C_b * C_bᴴ`. -/
-def coneFactorC {q : ℕ} (hq : 2 ≤ q) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq ((coneFactorReal b).map Complex.ofReal)
+/-- The `q × q` Cholesky-like factor `C_b` with `coneMat q b = C_b * C_bᴴ`. -/
+def coneFactorC (q : ℕ) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q ((coneFactorReal b).map Complex.ofReal)
 
-/-- Factorization `coneMat hq b = coneFactorC hq b * (coneFactorC hq b)ᴴ`. -/
+/-- Factorization `coneMat q b = coneFactorC q b * (coneFactorC q b)ᴴ`. -/
 theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    coneMat hq b = coneFactorC hq b * (coneFactorC hq b)ᴴ := by
-  rw [coneFactorC, padMat2_conjTranspose, padMat2_mul, coneMat]
+    coneMat q b = coneFactorC q b * (coneFactorC q b)ᴴ := by
+  rw [coneFactorC, conjTranspose_zeroPad, ← Matrix.zeroPad_mul _ _ hq, coneMat]
   congr 1
   ext i j
   have h := congrFun (congrFun (coneMatrixReal_eq_mul_transpose b) i) j
@@ -236,21 +211,16 @@ theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
     Matrix.transpose_apply, Fin.sum_univ_two, Complex.star_def, Complex.conj_ofReal] at h ⊢
   exact_mod_cast h
 
-/-- The `(0, 0)` entry of `coneMat hq b` is `(4 * b + 2) ^ 2 + 1`. -/
-theorem coneMat_apply_zero_zero {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    coneMat hq b ⟨0, by omega⟩ ⟨0, by omega⟩ = ((4 * b + 2 : ℂ) ^ 2 + 1) := by
-  simp [coneMat, padMat2, coneMatrixReal]
-
 /-- Initial positive vector `|0⟩ + |1⟩` in `ℂ ^ q`. -/
-def coneInitVec {q : ℕ} (hq : 2 ≤ q) : Fin q → ℂ :=
-  padVec2 hq ![1, 1]
+def coneInitVec (q : ℕ) : Fin q → ℂ :=
+  padVec2 q ![1, 1]
 
 /-- Ordered matrix product of embedded cone matrices along a word `w : List ℕ`. -/
-def wordProdMat {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  (w.map (coneMat hq)).prod
+def wordProdMat (q : ℕ) (w : List ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  (w.map (coneMat q)).prod
 
 private theorem wordProdMat_mulVec_init {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) :
-    wordProdMat hq w *ᵥ coneInitVec hq = padVec2 hq (fun i ↦ (coneWordVec w i : ℂ)) := by
+    wordProdMat q w *ᵥ coneInitVec q = padVec2 q (fun i ↦ (coneWordVec w i : ℂ)) := by
   induction w with
   | nil =>
     simp only [wordProdMat, List.map_nil, List.prod_nil, Matrix.one_mulVec, coneInitVec]
@@ -258,8 +228,8 @@ private theorem wordProdMat_mulVec_init {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) 
     ext i; fin_cases i <;> simp [coneWordVec]
   | cons b r ih =>
     rw [wordProdMat, List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec]
-    change coneMat hq b *ᵥ (wordProdMat hq r *ᵥ coneInitVec hq) = _
-    rw [ih, coneMat, padMat2_mulVec_padVec2]
+    change coneMat q b *ᵥ (wordProdMat q r *ᵥ coneInitVec q) = _
+    rw [ih, coneMat, zeroPad_mulVec_padVec2 hq]
     congr 1
     ext i
     simp only [coneWordVec, Matrix.mulVec, dotProduct, Matrix.map_apply, Fin.sum_univ_two]
@@ -303,25 +273,25 @@ def wordSiteEquiv (B k : ℕ) : Fin (wordSiteCount B k) ≃ BoundedWord B k :=
   (Fintype.equivFin (BoundedWord B k)).symm
 
 /-- Lagrange dual bra vector at bulk site `site` isolating the word `target`. -/
-def wordIsolatorBra {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (target : BoundedWord B k)
+def wordIsolatorBra (q : ℕ) (B k : ℕ) (target : BoundedWord B k)
     (site : Fin (wordSiteCount B k)) : Fin q → ℂ :=
   let other := wordSiteEquiv B k site
-  if other = target then coneInitVec hq
+  if other = target then coneInitVec q
   else
     let v := coneWordVec (boundedWordList other)
-    padVec2 hq ![(v 1 : ℂ), -(v 0 : ℂ)]
+    padVec2 q ![(v 1 : ℂ), -(v 0 : ℂ)]
 
 /-- The Lagrange dual product functional annihilates every word `w ≠ target` of length `≤ k`. -/
 theorem wordIsolator_prod_eq_zero_of_ne {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
     {target w : BoundedWord B k} (hne : w ≠ target) :
     ∏ site : Fin (wordSiteCount B k),
-      (wordIsolatorBra hq B k target site ⬝ᵥ
-        (wordProdMat hq (boundedWordList w) *ᵥ coneInitVec hq)) = 0 := by
+      (wordIsolatorBra q B k target site ⬝ᵥ
+        (wordProdMat q (boundedWordList w) *ᵥ coneInitVec q)) = 0 := by
   let site₀ : Fin (wordSiteCount B k) := (wordSiteEquiv B k).symm w
   refine Finset.prod_eq_zero (Finset.mem_univ site₀) ?_
   have hother : wordSiteEquiv B k site₀ = w := (wordSiteEquiv B k).apply_symm_apply w
-  simp only [wordIsolatorBra, hother, ite_eq_right hne, wordProdMat_mulVec_init]
-  rw [dotProduct_padVec2]
+  simp only [wordIsolatorBra, hother, ite_eq_right hne, wordProdMat_mulVec_init hq]
+  rw [dotProduct_padVec2 hq]
   simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
@@ -329,21 +299,21 @@ theorem wordIsolator_prod_eq_zero_of_ne {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
 theorem wordIsolator_prod_ne_zero_self {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
     (target : BoundedWord B k) :
     ∏ site : Fin (wordSiteCount B k),
-      (wordIsolatorBra hq B k target site ⬝ᵥ
-        (wordProdMat hq (boundedWordList target) *ᵥ coneInitVec hq)) ≠ 0 := by
+      (wordIsolatorBra q B k target site ⬝ᵥ
+        (wordProdMat q (boundedWordList target) *ᵥ coneInitVec q)) ≠ 0 := by
   rw [Finset.prod_ne_zero_iff]
   intro site _
-  rw [wordProdMat_mulVec_init]
+  rw [wordProdMat_mulVec_init hq]
   by_cases heq : wordSiteEquiv B k site = target
   · simp only [wordIsolatorBra, ite_eq_left heq, coneInitVec]
-    rw [dotProduct_padVec2]
+    rw [dotProduct_padVec2 hq]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
     have hpos := coneWordVec_pos (boundedWordList target)
     have hsum : (0 : ℝ) < coneWordVec (boundedWordList target) 0 +
         coneWordVec (boundedWordList target) 1 := by linarith
     exact_mod_cast hsum.ne'
   · simp only [wordIsolatorBra, ite_eq_right heq]
-    rw [dotProduct_padVec2]
+    rw [dotProduct_padVec2 hq]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     intro hz
     have hreal : coneWordVec (boundedWordList (wordSiteEquiv B k site)) 1 *
@@ -452,35 +422,35 @@ theorem pinProj_eq_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (a : Fin 2) :
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- The rank-one orthogonal projection `|+⟩⟨+|` on the top-left `2 × 2` block of `Fin q`. -/
-def pinWindowOp {q : ℕ} (hq : 2 ≤ q) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq (Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]])
+def pinWindowOp (q : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q (Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]])
 
-/-- `pinWindowOp hq` is a Hermitian orthogonal projection satisfying
-`0 ≤ pinWindowOp hq ≤ 1`. -/
+/-- `pinWindowOp q` is a Hermitian orthogonal projection satisfying
+`0 ≤ pinWindowOp q ≤ 1`. -/
 theorem pinWindowOp_properties {q : ℕ} (hq : 2 ≤ q) :
-    (pinWindowOp hq).IsHermitian ∧
-      pinWindowOp hq * pinWindowOp hq = pinWindowOp hq ∧
-      (pinWindowOp hq).PosSemidef ∧
-      (1 - pinWindowOp hq).PosSemidef := by
-  have hherm : (pinWindowOp hq).IsHermitian := by
-    change (pinWindowOp hq)ᴴ = pinWindowOp hq
-    rw [pinWindowOp, padMat2_conjTranspose]
+    (pinWindowOp q).IsHermitian ∧
+      pinWindowOp q * pinWindowOp q = pinWindowOp q ∧
+      (pinWindowOp q).PosSemidef ∧
+      (1 - pinWindowOp q).PosSemidef := by
+  have hherm : (pinWindowOp q).IsHermitian := by
+    change (pinWindowOp q)ᴴ = pinWindowOp q
+    rw [pinWindowOp, conjTranspose_zeroPad]
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-  have hidem : pinWindowOp hq * pinWindowOp hq = pinWindowOp hq := by
-    rw [pinWindowOp, padMat2_mul]
+  have hidem : pinWindowOp q * pinWindowOp q = pinWindowOp q := by
+    rw [pinWindowOp, ← Matrix.zeroPad_mul _ _ hq]
     congr 1
     ext i j
     rw [Matrix.mul_apply]
     fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two] <;> ring
-  have hpsd : (pinWindowOp hq).PosSemidef := by
-    have h : pinWindowOp hq = pinWindowOp hq * (pinWindowOp hq)ᴴ := by
+  have hpsd : (pinWindowOp q).PosSemidef := by
+    have h : pinWindowOp q = pinWindowOp q * (pinWindowOp q)ᴴ := by
       rw [hherm.eq, hidem]
     rw [h]
     exact Matrix.posSemidef_self_mul_conjTranspose _
-  have hle1 : (1 - pinWindowOp hq).PosSemidef := by
-    have h : 1 - pinWindowOp hq = (1 - pinWindowOp hq) * (1 - pinWindowOp hq)ᴴ := by
+  have hle1 : (1 - pinWindowOp q).PosSemidef := by
+    have h : 1 - pinWindowOp q = (1 - pinWindowOp q) * (1 - pinWindowOp q)ᴴ := by
       rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hherm.eq,
         Matrix.mul_sub, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_one,
         Matrix.sub_mul, Matrix.one_mul, hidem]

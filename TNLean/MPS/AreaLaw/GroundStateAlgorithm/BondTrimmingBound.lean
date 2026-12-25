@@ -175,6 +175,19 @@ theorem exists_bondTrimmingRadius_lvvReferenceBond_polynomial (q : ℕ) (Δ : �
       rw [Real.rpow_natCast, mul_pow]
       ring
 
+/-- The corrected radius, or one if it is smaller, is at most `M L ^ u` with natural numbers
+`M ≥ 1` and `u` fixed before the chain length.
+Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559, with the documented radius. -/
+theorem exists_max_one_bondTrimmingRadius_lvvReferenceBond_le (q : ℕ) (Δ : ℝ) :
+    ∃ M u : ℕ, 1 ≤ M ∧ ∀ L : ℕ, 1 ≤ L →
+      max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤ M * L ^ u := by
+  obtain ⟨C, u, -, hC⟩ := exists_bondTrimmingRadius_lvvReferenceBond_polynomial q Δ
+  refine ⟨max 1 ⌈C⌉₊, u, le_max_left _ _, fun L hL ↦ max_le ?_ ?_⟩
+  · exact Nat.mul_le_mul (le_max_left 1 ⌈C⌉₊) (one_le_pow₀ hL)
+  · have h := (hC L hL).trans (mul_le_mul_of_nonneg_right (Nat.le_ceil C) (by positivity))
+    exact (by exact_mod_cast h : _ ≤ ⌈C⌉₊ * L ^ u).trans
+      (Nat.mul_le_mul_right _ (le_max_right _ _))
+
 end TNLean.MPS.AreaLaw
 
 end BondTrimmingBound

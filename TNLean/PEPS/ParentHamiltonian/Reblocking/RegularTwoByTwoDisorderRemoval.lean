@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import QICLean.Analysis.Support.ProjectiveUpperScale
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
@@ -89,21 +90,6 @@ theorem ker_toEuclideanLin_conjTranspose_mul_mul {α β : Type*} [Fintype α] [D
   rw [Matrix.mul_assoc, Matrix.toLpLin_mul_same, LinearMap.ker_comp_of_ker_eq_bot _ hinj,
     Matrix.toLpLin_mul_same, LinearMap.ker_comp]
 
-private theorem spectrum_diagonal_eq_range {α : Type*} [Fintype α] [DecidableEq α]
-    (f : α → ℂ) : spectrum ℂ (Matrix.diagonal f) = Set.range f := by
-  ext z; simp only [spectrum.mem_iff, Set.mem_range, Algebra.algebraMap_eq_smul_one]
-  rw [← Matrix.diagonal_one, ← Matrix.diagonal_smul, Matrix.diagonal_sub,
-    Matrix.isUnit_iff_isUnit_det, Matrix.det_diagonal, isUnit_iff_ne_zero,
-    Finset.prod_ne_zero_iff]
-  simp [sub_eq_zero, eq_comm]
-
-private theorem isUnitaryBetween_of_mem_unitaryGroup {α : Type*} [Fintype α] [DecidableEq α]
-    {U : Matrix α α ℂ} (hU : U ∈ Matrix.unitaryGroup α ℂ) : U.IsUnitaryBetween :=
-  ⟨by change Uᴴ * U = 1
-      simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hU,
-   by change U * Uᴴ = 1
-      simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU⟩
-
 /-- For Hermitian matrices `A, B`, the complex spectrum of `A ⊗ 1 + 1 ⊗ B` is the exact
 Minkowski sum `{λ + μ | λ ∈ spectrum ℂ A, μ ∈ spectrum ℂ B}`. -/
 theorem spectrum_kronecker_tensorSum_of_isHermitian {α β : Type*} [Fintype α] [DecidableEq α]
@@ -116,9 +102,9 @@ theorem spectrum_kronecker_tensorSum_of_isHermitian {α β : Type*} [Fintype α]
   let UB : Matrix β β ℂ := hB.eigenvectorUnitary
   let U : Matrix (α × β) (α × β) ℂ := Matrix.kroneckerMap (· * ·) UA UB
   have hUA : UA.IsUnitaryBetween :=
-    isUnitaryBetween_of_mem_unitaryGroup hA.eigenvectorUnitary.property
+    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr hA.eigenvectorUnitary.property
   have hUB : UB.IsUnitaryBetween :=
-    isUnitaryBetween_of_mem_unitaryGroup hB.eigenvectorUnitary.property
+    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr hB.eigenvectorUnitary.property
   have hU : U.IsUnitaryBetween :=
     ⟨by change (Matrix.kroneckerMap (· * ·) UA UB)ᴴ * Matrix.kroneckerMap (· * ·) UA UB = 1
         rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUA.1, hUB.1,
@@ -159,7 +145,7 @@ theorem spectrum_kronecker_tensorSum_of_isHermitian {α β : Type*} [Fintype α]
     simp only [Matrix.add_apply, Matrix.kroneckerMap_apply, Matrix.diagonal_apply,
       Matrix.one_apply, Prod.mk.injEq]
     by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
-  rw [hconj, spectrum_conj_of_isUnitaryBetween hU, spectrum_diagonal_eq_range]
+  rw [hconj, spectrum_conj_of_isUnitaryBetween hU, spectrum_diagonal]
   ext z; simp only [Set.mem_range, Set.mem_ofPred_eq, hA.spectrum_eq_image_range,
     hB.spectrum_eq_image_range, Set.mem_image, RCLike.ofReal_eq_complex_ofReal]
   constructor
@@ -321,14 +307,9 @@ def torusLabelledPlaquetteHamiltonianHet (a : TV → (Fin 4 → G) → Fin d →
 omit [Group G] [DecidableEq G] in
 private theorem torusLabelledPlaquetteProjectorHet_posSemidef
     (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
-    (torusLabelledPlaquetteProjectorHet a q).PosSemidef := by
-  have hp := (plaquetteGroundSpaceHetES a q)ᗮ.isStarProjection_starProjectionMatrix
-  have hmul : torusLabelledPlaquetteProjectorHet a q =
-      (torusLabelledPlaquetteProjectorHet a q)ᴴ * torusLabelledPlaquetteProjectorHet a q := by
-    rw [show (torusLabelledPlaquetteProjectorHet a q)ᴴ =
-        torusLabelledPlaquetteProjectorHet a q from hp.isSelfAdjoint]
-    exact hp.isIdempotentElem.symm
-  rw [hmul]; exact Matrix.posSemidef_conjTranspose_mul_self _
+    (torusLabelledPlaquetteProjectorHet a q).PosSemidef :=
+  Matrix.nonneg_iff_posSemidef.mp
+    (plaquetteGroundSpaceHetES a q)ᗮ.isStarProjection_starProjectionMatrix.nonneg
 
 omit [Group G] [DecidableEq G] in
 private theorem torusLabelledPlaquetteInteractionHet_term
@@ -402,29 +383,13 @@ private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTrans
           WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet t q θ)) := by
       rw [plaquetteGroundSpaceHetES, torusLabelledPlaquetteGroundSpaceHet, Submodule.map_span,
         ← Set.range_comp]; rfl
-    have hU : Uq.toLinearMap ∘ (fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-        (fun x ↦ (r : ℂ) • x) ∘
-          fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-      funext fun θ ↦ WithLp.ofLp_injective 2 (hweight θ)
-    rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp, hU, Set.range_comp,
-      Set.image_smul, Submodule.span_smul_eq_of_isUnit _ _
-        (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hr_pos.ne'))]
+    rw [hspan a, hspan (fun _ ↦ a₀)]
+    exact map_span_range_eq_of_smul Uq.toLinearMap (Complex.ofReal_ne_zero.mpr hr_pos.ne')
+      fun θ ↦ WithLp.ofLp_injective 2 (hweight θ)
   have hsub_orth : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ =
       (plaquetteGroundSpaceHetES (fun _ ↦ a₀) q)ᗮ := by
     rw [← hsub]; exact Submodule.map_orthogonal_equiv _ Uq
-  apply Matrix.toEuclideanLin.injective
-  change Matrix.toEuclideanLin (Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ) =
-    Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
-  ext1 y
-  simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, torusLabelledPlaquetteProjectorHet,
-    Submodule.toEuclideanLin_starProjectionMatrix]
-  have hmapP :=
-    Uq.toLinearIsometry.map_starProjection (plaquetteGroundSpaceHetES a q)ᗮ (Uq.symm y)
-  refine hmapP.trans ?_
-  change (Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ).starProjection
-    (Uq (Uq.symm y)) = _
-  rw [Uq.apply_symm_apply]
-  exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hsub_orth
+  exact unitary_conjugate_starProjectionMatrix Uq Wq (LinearMap.ext fun _ ↦ rfl) _ _ hsub_orth
 
 /-- **Exact depth-0 disorder removal on literal `2 × 2` plaquette parents (`width, height ≥ 2`):**
 there is a product of on-site unitaries `W_f = ⨂_v W_a(v)` conjugating the heterogeneous canonical
@@ -463,7 +428,7 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
     Matrix.piKronecker fun v : TV ↦ (Wa v : Matrix (Fin d) (Fin d) ℂ)
   have hWf_mem : Wf ∈ Matrix.unitaryGroup (TV → Fin d) ℂ :=
     Matrix.piKronecker_mem_unitaryGroup fun v ↦ (Wa v).property
-  have hWf_ub : Wf.IsUnitaryBetween := isUnitaryBetween_of_mem_unitaryGroup hWf_mem
+  have hWf_ub : Wf.IsUnitaryBetween := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr hWf_mem
   have hloc := piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTranspose
     (a := a) (a₀ := a₀) hc hc₀ Wa hWa
   have hterm (q : TV) :
@@ -472,7 +437,7 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
     let Wq : Matrix (RP (PR q)) (RP (PR q)) ℂ :=
       Matrix.piKronecker fun v : PR q ↦ (Wa v.val : Matrix (Fin d) (Fin d) ℂ)
     have hWq_ub : Wq.IsUnitaryBetween :=
-      isUnitaryBetween_of_mem_unitaryGroup
+      (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr
         (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.val).property)
     have hint : Wq * torusLabelledPlaquetteProjectorHet a q =
         torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q * Wq := by
@@ -530,16 +495,8 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
         torusCommutingClosureSubspaceHet (fun _ ↦ a₀) := by
       let R : ℝ := ∏ v : TV, Real.sqrt (c v / c₀)
       have hR : 0 < R := Finset.prod_pos fun v _ ↦ Real.sqrt_pos.mpr (div_pos (hc v) hc₀)
-      have hU : Uf.toLinearMap ∘ (fun p : {p : G × G // Commute p.1 p.2} ↦
-            torusGClosureHet a p.val.1 p.val.2) =
-          (fun x ↦ (R : ℂ) • x) ∘ fun p : {p : G × G // Commute p.1 p.2} ↦
-            torusGClosureHet (fun _ : TV ↦ a₀) p.val.1 p.val.2 :=
-        funext fun p ↦ onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa
-          p.val.1 p.val.2
-      unfold torusCommutingClosureSubspaceHet
-      rw [Submodule.map_span, ← Set.range_comp, hU, Set.range_comp, Set.image_smul,
-        Submodule.span_smul_eq_of_isUnit _ _
-          (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hR.ne'))]
+      exact map_span_range_eq_of_smul Uf.toLinearMap (Complex.ofReal_ne_zero.mpr hR.ne') fun p ↦
+        onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa p.val.1 p.val.2
     rw [hker_comap, hker0, ← hmap_cl, Submodule.comap_map_eq_of_injective Uf.injective]
   have hff : (torusLabelledPlaquetteInteractionHet a).IsFrustrationFree := by
     refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot (hterm_psd a) ?_

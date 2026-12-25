@@ -86,20 +86,8 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
         6 * Real.binEntropy τ / a + cont := by
   classical
   intro Sent z hselected
-  let P := fun (k : ℕ) (v δ : ℝ) ↦
-    δ ≤ Edef + rE k ∧
-    v ≤ 2 * Real.log (E.card : ℝ) - Real.log z + 4 * Bsh / z + 4 * Bexc + rU k ∧
-    4 * Sent - 6 * (τ * Real.log (E.card : ℝ) + Real.binEntropy τ / a) -
-      3 * (δ / τ) * max 0 (2 * Sent) - rL k ≤ v
-  have hchoice : ∀ k : ℕ, ∃ v δ : ℝ, (∃ v δ : ℝ, P k v δ) → P k v δ := by
-    intro k
-    by_cases hk : ∃ v δ : ℝ, P k v δ
-    · obtain ⟨v, δ, hv⟩ := hk
-      exact ⟨v, δ, fun _ ↦ hv⟩
-    · exact ⟨0, 0, fun h ↦ False.elim (hk h)⟩
-  choose values defects hchoice using hchoice
-  have hpicked : ∀ᶠ k : ℕ in atTop, P k (values k) (defects k) :=
-    hselected.mono fun k hk ↦ hchoice k hk
+  obtain ⟨values, hvalues⟩ := Filter.skolem.mp hselected
+  obtain ⟨defects, hpicked⟩ := Filter.skolem.mp hvalues
   have htyp := regionEntropy_le_of_rough_typical_comparisons
     Ωt hΩt X E w hz hE (C := 3) (τ := τ) (a := a) (Edef := Edef)
     (Bsh := Bsh) (Bexc := Bexc) (F := values) (d := defects)
@@ -210,13 +198,14 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     have hclosure := F.rough_selectedDensity_principal_of_threshold_le hq Ce C₁ Ct Clt hCe hC₁
       hCt hnD
     simp only [← hmScale, ← hDScale, ← hKScale] at hclosure
-    apply hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
+    have hbudget := hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
       hzPos hzLower hSt hlogd le_rfl hG rR hrR
-    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2] with k hk
+    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2, hbudget]
+      with k hk hbudgetK
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
-    refine ⟨s, p, hp, ?_, hkeep⟩
-    simpa only [epsilon, Brough, a, show 2 * epsilon - epsilon = epsilon by ring,
-      _root_.mul_assoc] using hQ
+    refine ⟨s, p, hp, hQ.trans ?_, hkeep⟩
+    simpa only [epsilon, Brough, a, delta, show 2 * epsilon - epsilon = epsilon by ring,
+      _root_.mul_assoc] using hbudgetK
   have hDExplicit : D = Nat.ceil ((n : ℝ) ^ BootstrapParameters.kappa e₀) := hDScale
   have hKExplicit : K =
       Nat.floor ((n : ℝ) ^ (1 - BootstrapParameters.ell e₀)) /

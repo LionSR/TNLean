@@ -6,26 +6,22 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ExpGrowth
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
-import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
-# Constant word-length power and uniform basis log-bound envelopes for the ALVV merge tree
+# The reference bond dimension and the word length of the ALVV merge tree
 
-This module proves three foundational scalar envelopes for the quasipolynomial query-cost analysis
-of the ALVV low-density algorithm (`LL = log(L + 2)`):
+Two estimates for the cost of the low-density algorithm, uniform in all data of the instance:
 
-- `clog_softLDGenerateCount_s_le`: proves that under polynomial low density
-  `rG ≤ C_r (L + 1)^{p_r}` and shrinking buffer `w ≤ μ / (3 log L)`, the word-length power
-  `Nat.clog D s` is bounded by an explicit constant `P` independent of `L` because
-  `D = softLDGenerateCount q w etaLD ≥ 2^(72 ℓ)` grows faster than any fixed polynomial in `L`.
-- `uniformLDBasisLogBound_le_quasipoly`: proves the uniform `O(Λ² * (log(Λ + 2))⁴)` bound on
-  `uniformLDBasisLogBound` for every `Λ ≥ LL` with `1 / v = O(Λ)`, covering both the
-  merge-tree reference bond `Dref` and the Step 3
-  reference bond `Dref1`.
-- `fourthOrderLogScale_le_mul_log_log`: bounds the fourth-order soft-`Generate` logarithmic scale
-  `fourthOrderLogScale q (min w 1) etaLD` by `cS * log(Λ + 2)` whenever `1 / (12 Λ) ≤ w`.
+- `uniformLDBasisLogBound_isBigO`: the logarithm of the reference bond dimension is
+  `O(Λ² (log (Λ + 2))⁴)` if `log L`, `log r` and `1 / v` are `O(Λ)` and `log (1 / ε) = O(Λ²)`. This
+  covers the merge tree and the refinement of Step 3.
+- `clog_softLDGenerateCount_s_le`: the word length `Nat.clog D s` is bounded, because the number `D`
+  of operators grows faster than every fixed power of `L`.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisgaplessefficient` (lines 1424–1437) and
 Theorem 6.3 (`t:alg2`, lines 1869–1878).
@@ -35,9 +31,9 @@ Theorem 6.3 (`t:alg2`, lines 1869–1878).
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
-open TNLean.MPS.AreaLaw
+open Asymptotics TNLean.MPS.AreaLaw
 
-section ElementaryLogExpBounds
+section ElementaryBounds
 
 /-- For `L ≥ 2`, `1 ≤ log (L + 2)`. -/
 theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) :
@@ -51,22 +47,6 @@ theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) :
 theorem one_le_log_add_two_of_one_le {x : ℝ} (hx : 1 ≤ x) : 1 ≤ Real.log (x + 2) :=
   (Real.le_log_iff_exp_le (by linarith only [hx])).mpr
     (by linarith only [Real.exp_one_lt_d9, hx])
-
-/-- Adding two exponential envelopes adds at most `1` to the larger exponent coefficient when
-`1 ≤ Q`. -/
-theorem add_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hQ : 1 ≤ Q)
-    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
-    a + b ≤ Real.exp ((1 + max c1 c2) * Q) := by
-  have h1 : a ≤ Real.exp (max c1 c2 * Q) :=
-    ha.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)))
-  have h2 : b ≤ Real.exp (max c1 c2 * Q) :=
-    hb.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)))
-  have h2e : (2 : ℝ) ≤ Real.exp Q :=
-    (by linarith only [Real.exp_one_gt_d9] : (2 : ℝ) ≤ Real.exp 1).trans (Real.exp_le_exp.mpr hQ)
-  calc a + b ≤ 2 * Real.exp (max c1 c2 * Q) := by linarith only [h1, h2]
-    _ ≤ Real.exp Q * Real.exp (max c1 c2 * Q) :=
-        mul_le_mul_of_nonneg_right h2e (Real.exp_pos _).le
-    _ = Real.exp ((1 + max c1 c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
 
 /-- An upper bound on a natural number, together with its nonnegativity. -/
 theorem natCast_nonneg_le {n : ℕ} {b : ℝ} (h : (n : ℝ) ≤ b) : 0 ≤ (n : ℝ) ∧ (n : ℝ) ≤ b :=
@@ -82,38 +62,6 @@ theorem mul_nonneg_le {a b c d : ℝ} (h : 0 ≤ a ∧ a ≤ b) (k : 0 ≤ c ∧
 theorem pow_nonneg_le {a b : ℝ} (h : 0 ≤ a ∧ a ≤ b) (n : ℕ) : 0 ≤ a ^ n ∧ a ^ n ≤ b ^ n :=
   ⟨pow_nonneg h.1 n, pow_le_pow_left₀ h.1 h.2 n⟩
 
-/-- Multiplying two exponential envelopes adds their exponent coefficients. -/
-theorem mul_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
-    (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :
-    a * b ≤ Real.exp ((c1 + c2) * Q) := by
-  calc a * b ≤ Real.exp (c1 * Q) * Real.exp (c2 * Q) :=
-        mul_le_mul ha hb hb0 (Real.exp_pos _).le
-    _ = Real.exp ((c1 + c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
-
-/-- Raising an exponential envelope to a natural power multiplies its exponent coefficient. -/
-theorem pow_le_exp_of_le_exp {a c Q : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ Real.exp (c * Q)) (k : ℕ) :
-    a ^ k ≤ Real.exp (((k : ℝ) * c) * Q) := by
-  calc a ^ k ≤ (Real.exp (c * Q)) ^ k := pow_le_pow_left₀ ha0 ha k
-    _ = Real.exp (((k : ℝ) * c) * Q) := by rw [← Real.exp_natCast_mul]; congr 1; ring
-
-/-- Taking `Nat.ceil` of a nonnegative exponential envelope increases the exponent coefficient by at
-most `1` when `0 ≤ c` and `1 ≤ Q`. -/
-theorem ceil_le_exp_of_le_exp {x c Q : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hQ : 1 ≤ Q)
-    (h : x ≤ Real.exp (c * Q)) :
-    ((Nat.ceil x : ℕ) : ℝ) ≤ Real.exp ((1 + c) * Q) := by
-  have h1 : ((Nat.ceil x : ℕ) : ℝ) ≤ x + 1 := (Nat.ceil_lt_add_one hx).le
-  have h2 : (1 : ℝ) ≤ Real.exp (0 * Q) := by simp
-  have h3 := add_le_exp_of_le_exp hQ h h2
-  rw [max_eq_left hc] at h3
-  exact h1.trans h3
-
-private lemma half_log_add_two_le_log {L : ℕ} (hL : 2 ≤ L) :
-    Real.log ((L : ℝ) + 2) / 2 ≤ Real.log (L : ℝ) := by
-  have hsq : (L : ℝ) + 2 ≤ (L : ℝ) ^ 2 := by
-    exact_mod_cast (show L + 2 ≤ L ^ 2 by nlinarith only [hL])
-  have hlog := Real.log_le_log (by positivity) hsq
-  rw [Real.log_pow] at hlog; push_cast at hlog; linarith only [hlog]
-
 private lemma rpow_quarter_three_quarters_le_add {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     x ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) ≤ x + y := by
   have hm : 0 ≤ max x y := le_trans hx (le_max_left x y)
@@ -128,360 +76,214 @@ private lemma rpow_quarter_three_quarters_le_add {x y : ℝ} (hx : 0 ≤ x) (hy 
         · rw [← Real.rpow_add (lt_of_le_of_ne hm (Ne.symm h0))]; norm_num
     _ ≤ x + y := max_le (by linarith only [hy]) (by linarith only [hx])
 
-end ElementaryLogExpBounds
+end ElementaryBounds
 
-section BasisEnvelopes
+section Scales
 
-/-- **Constant word-length power `Nat.clog D s ≤ P` independent of `L`.** Because the fourth-order
-soft-`Generate` cardinality satisfies `D ≥ 2^(72 ℓ)` with
-`ℓ ≥ 1 / w ≥ 3 log L / μ ≥ (3 / (2 μ)) LL`,
-`log D ≥ (54 / μ) LL` grows at least linearly in `LL = log(L + 2)`, whereas `log s` grows linearly
-in `LL` plus `log(log D)` under polynomial low density `rG ≤ C_r (L + 1)^{p_r}` and `β = 1 / L²`.
-Hence `Nat.clog D s` is bounded by an explicit constant independent of `L`. Supporting ALVV,
-arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
-theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r : ℕ}
-    (hL : 2 ≤ L) (hq : 2 ≤ q) (hLD : 0 < etaLD) (hμ : 0 < μ) (hw : 0 < w)
-    (hw_hi : w ≤ μ / (3 * Real.log (L : ℝ))) (hCr : 1 ≤ C_r) (hrG1 : 1 ≤ rG)
-    (hrG : (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r) :
-    let D := softLDGenerateCount q w etaLD
-    let s := Nat.ceil (4096 * (rG : ℝ) *
-      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-    Nat.clog D s ≤
-      Nat.ceil ((12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 2) := by
-  intro D s
-  let LL := Real.log ((L : ℝ) + 2)
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hlogL_pos : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hlogL_lo : LL / 2 ≤ Real.log (L : ℝ) := half_log_add_two_le_log hL
-  let ell := softLDTreeEll q w etaLD
-  obtain ⟨_, _, _, hS20, hell100, _, _, _, _, _, _, _, _, _, _, _, _⟩ :=
-    softLDTree_scalar_calibration hq hw hLD.le
-  have hg_pos : 0 < min w 1 := lt_min hw zero_lt_one
-  have hell_lo : 1 / w ≤ (ell : ℝ) := by
-    have h1 : (1 : ℝ) / w ≤ 1 / min w 1 := one_div_le_one_div_of_le hg_pos (min_le_left w 1)
-    have h2 : 1 / min w 1 ≤ (1000000000000 : ℝ) * (etaLD + 3) ^ 2 *
-        (fourthOrderLogScale q (min w 1) etaLD) ^ 2 / min w 1 := by
-      rw [div_le_div_iff_of_pos_right hg_pos]
-      have hSsq : (1 : ℝ) ≤ (fourthOrderLogScale q (min w 1) etaLD) ^ 2 :=
-        one_le_pow₀ (by linarith only [hS20])
-      have hesq : (1 : ℝ) ≤ (etaLD + 3) ^ 2 := one_le_pow₀ (by linarith only [hLD])
-      nlinarith only [hSsq, hesq]
-    exact h1.trans (h2.trans (Nat.le_ceil _))
-  have hD_pow : 2 ^ (72 * ell) ≤ D := by
-    have hk1 : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
-    have hDc : 2 ^ (36 * ell) ≤
-        (4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) := by
-      have hbase : 2 ≤ q * ell ^ 2 := by nlinarith only [hq, hk1]
-      calc 2 ^ (36 * ell) ≤ (q * ell ^ 2) ^ (36 * ell) := Nat.pow_le_pow_left hbase _
-        _ ≤ (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) :=
-            Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)
-        _ ≤ (4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) :=
-            Nat.le_mul_of_pos_left _ (by omega)
-    calc 2 ^ (72 * ell) = (2 ^ (36 * ell)) ^ 2 := by rw [← pow_mul]; ring_nf
-      _ ≤ D := Nat.pow_le_pow_left hDc 2
-  have hD2 : 2 ≤ D := (Nat.le_self_pow (by omega) 2).trans hD_pow
-  have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
-  have hbeta1 : 1 / (L : ℝ) ^ 2 ≤ 1 := by
-    rw [div_le_one (by positivity)]; exact_mod_cast Nat.one_le_pow 2 L (by omega)
-  have hs_le : (s : ℝ) ≤ 4097 * (rG : ℝ) *
-      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) :=
-    (Real.viable_node_uniform_sampling_size hD2 hrG1 hbeta0 hbeta1).2.1
-  have hs_ge : 4096 * (rG : ℝ) *
-      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤ (s : ℝ) :=
-    Nat.le_ceil _
-  clear_value s D ell
-  have hlogD_lo : 54 * LL / μ ≤ Real.log (D : ℝ) := by
-    have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
-    have hlogD1 : (72 * (ell : ℝ)) * Real.log 2 ≤ Real.log (D : ℝ) := by
-      have hcast : ((2 : ℝ) ^ (72 * ell)) ≤ (D : ℝ) := by exact_mod_cast hD_pow
-      have h := Real.log_le_log (by positivity) hcast
-      rwa [Real.log_pow, Nat.cast_mul, Nat.cast_ofNat] at h
-    have h36 : 36 * (ell : ℝ) ≤ Real.log (D : ℝ) := by
-      nlinarith only [hlogD1, hlog2, Nat.cast_nonneg (α := ℝ) ell]
-    have hinvw : 3 * (LL / 2) / μ ≤ 1 / w := by
-      calc 3 * (LL / 2) / μ ≤ 3 * Real.log (L : ℝ) / μ := by gcongr
-        _ = 1 / (μ / (3 * Real.log (L : ℝ))) := by field_simp [hμ.ne', hlogL_pos.ne']
-        _ ≤ 1 / w := one_div_le_one_div_of_le hw hw_hi
-    have h54 : 54 * LL / μ = 36 * (3 * (LL / 2) / μ) := by ring
-    rw [h54]
-    exact (mul_le_mul_of_nonneg_left (hinvw.trans hell_lo) (by norm_num)).trans h36
-  have hlogD_pos : 0 < Real.log (D : ℝ) := lt_of_lt_of_le (by positivity) hlogD_lo
-  have hlogrG : Real.log (rG : ℝ) ≤ Real.log C_r + (p_r : ℝ) * LL := by
-    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith only []
-    have hrG' : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hL12 p_r)
-        (by linarith only [hCr]))
-    have h := Real.log_le_log (by exact_mod_cast (by omega : 0 < rG)) hrG'
-    rwa [Real.log_mul (by linarith only [hCr]) (by positivity), Real.log_pow] at h
-  have hlogB : Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * LL := by
-    rw [one_div_one_div, Real.log_pow]
-    have : Real.log (L : ℝ) ≤ LL := Real.log_le_log (by positivity) (by linarith only [])
-    push_cast; linarith only [this]
-  have hlog4097 : Real.log (4097 : ℝ) ≤ 9 := by
-    have h := log_le_three_mul_of_le_pow_twenty 4097 3 (by norm_num) (by norm_num)
-    norm_num at h; exact h
-  have hApos : 0 < 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) +
-      Real.log (1 / (1 / (L : ℝ) ^ 2)) := by
-    have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
-    have h2 : 0 ≤ Real.log (1 / (1 / (L : ℝ) ^ 2)) := Real.log_nonneg (by
-      rw [one_div_one_div]; exact_mod_cast Nat.one_le_pow 2 L (by omega))
-    linarith only [h1, h2, hlogD_pos]
-  have hs_pos : (0 : ℝ) < s := by
-    have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
-    nlinarith only [hrGR, hApos, hs_ge]
-  have hlogs : Real.log (s : ℝ) ≤
-      (12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * LL + Real.log (D : ℝ) := by
-    have h1 := Real.log_le_log hs_pos hs_le
-    rw [Real.log_mul (by positivity) hApos.ne',
-      Real.log_mul (by norm_num) (by positivity)] at h1
-    have h2 := Real.log_le_self hApos.le
-    have hCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-    have h3 : (10 + 2 * Real.log C_r) * 1 ≤ (10 + 2 * Real.log C_r) * LL :=
-      mul_le_mul_of_nonneg_left hLL1 (by linarith only [hCr_nn])
-    linarith only [h1, h2, hlog4097, hlogrG, hlogB, h3]
-  let P := Nat.ceil ((12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 2)
-  have hLL_D : LL ≤ (μ / 54) * Real.log (D : ℝ) := by
-    have h := mul_le_mul_of_nonneg_left hlogD_lo (div_nonneg hμ.le (by norm_num : (0 : ℝ) ≤ 54))
-    have hsimp : μ / 54 * (54 * LL / μ) = LL := by field_simp [hμ.ne']
-    linarith only [h, hsimp]
-  have hCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-  have hcoeff_nn : 0 ≤ 12 + 2 * Real.log C_r + 2 * (p_r : ℝ) := by positivity
-  have hP_ge : (12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 1 ≤ (P : ℝ) := by
-    have hceil : (12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 2 ≤ (P : ℝ) := Nat.le_ceil _
-    linarith only [hceil]
-  have hlog_pow : Real.log (s : ℝ) ≤ Real.log (((D ^ P : ℕ) : ℝ)) := by
-    rw [Nat.cast_pow, Real.log_pow]
-    have hmul := mul_le_mul_of_nonneg_left hLL_D hcoeff_nn
-    have hmul2 := mul_le_mul_of_nonneg_right hP_ge hlogD_pos.le
-    nlinarith only [hlogs, hmul, hmul2]
-  have hs_powR : (s : ℝ) ≤ ((D ^ P : ℕ) : ℝ) :=
-    (Real.log_le_log_iff hs_pos (by exact_mod_cast pow_pos (by omega : 0 < D) P)).mp hlog_pow
-  have hs_pow : s ≤ D ^ P := by exact_mod_cast hs_powR
-  exact (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_pow
+variable {ι : Type*} {Λ : ι → ℝ}
 
-/-- Uniform quasipolynomial bound on `uniformLDBasisLogBound K' L q rInner etaLD v eps` whenever
-`log (L + 2) ≤ Λ`, `1 / v ≤ A_v * Λ`, `rInner ≤ C_r * (L + 1)^{p_r}`, and
-`log (1 / eps) ≤ A_e * Λ²`. Covers both the merge-tree reference bond `Dref` (`v = 3 w`,
-`eps = 1 / 10000`) and the Step 3 reference bond `Dref1` (`v = etaLD - c₁ ≥ μ / 2`, `eps = ζ²`). -/
-theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r : ℕ}
-    (hK' : 0 < K') (hLD : 0 < etaLD) (hq : 2 ≤ q) (hCr : 1 ≤ C_r) (hAv : 1 ≤ A_v) (hAe : 1 ≤ A_e) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (L rInner : ℕ) (v eps : ℝ), 2 ≤ L → 0 < v → 0 < eps → eps ≤ 1 →
-        (rInner : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        ∀ Λ : ℝ, Real.log ((L : ℝ) + 2) ≤ Λ → 1 / v ≤ A_v * Λ →
-        Real.log (1 / eps) ≤ A_e * Λ ^ 2 →
-        uniformLDBasisLogBound K' L q rInner etaLD v eps ≤
-          C * Λ ^ 2 * (Real.log (Λ + 2)) ^ 4 := by
-  let C_g : ℝ := 1 + 6 * A_v + 12 / etaLD
-  let C_u : ℝ := 2 + Real.log (q : ℝ) + Real.log C_g + Real.log (1 + etaLD)
-  let C_a : ℝ := 16 + Real.log C_g + Real.log 2048 + Real.log C_r + (p_r : ℝ) + 3 + A_e +
-    Real.log (1 + etaLD)
-  let C_la : ℝ := 3 + Real.log C_a
-  have hCg1 : 1 ≤ C_g := by
-    dsimp only [C_g]; linarith only [hAv, show (0 : ℝ) ≤ 12 / etaLD by positivity]
-  have hlogq_nn : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogLD_nn : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hCu1 : 1 ≤ C_u := by
-    have : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
-    dsimp only [C_u]; linarith only [hlogq_nn, this, hlogLD_nn]
-  have hCa1 : 1 ≤ C_a := by
-    have h1 : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
-    have h2 : 0 ≤ Real.log (2048 : ℝ) := Real.log_nonneg (by norm_num)
-    have h3 : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-    dsimp only [C_a]; linarith only [h1, h2, h3, hAe, hlogLD_nn, Nat.cast_nonneg (α := ℝ) p_r]
-  have hCla1 : 1 ≤ C_la := by
-    have : 0 ≤ Real.log C_a := Real.log_nonneg hCa1
-    dsimp only [C_la]; linarith only [this]
-  let C : ℝ := K' * (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * C_la
-  refine ⟨C, by positivity, ?_⟩
-  intro L rInner v eps hL hv heps heps1 hrInner Λ hΛ hv_lo heps_lo
-  have hΛ1 : 1 ≤ Λ := (one_le_log_add_two hL).trans hΛ
-  have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
-  have hLL_le_sq : Λ ≤ Λ ^ 2 := by nlinarith only [hΛ1]
-  have hlogLL_le : Real.log Λ ≤ Real.log (Λ + 2) :=
-    Real.log_le_log (by linarith only [hΛ1]) (by linarith only [])
-  dsimp only [uniformLDBasisLogBound]
-  set g := min (min v (etaLD / 2) / 6) 1
-  have hg_pos : 0 < g := lt_min (div_pos (lt_min hv (half_pos hLD)) (by norm_num)) zero_lt_one
-  have hg1 : g ≤ 1 := min_le_right _ _
-  have hinvg_ge1 : 1 ≤ 1 / g := (one_le_div hg_pos).mpr hg1
-  have hinvg_le : 1 / g ≤ C_g * Λ := by
-    have hsplit : 1 / g ≤ 1 + 6 / v + 12 / etaLD := by
-      rcases min_cases (min v (etaLD / 2) / 6) 1 with ⟨hge, _⟩ | ⟨hge, _⟩
-      · rw [show g = min v (etaLD / 2) / 6 from hge]
-        rcases min_cases v (etaLD / 2) with ⟨hm, _⟩ | ⟨hm, _⟩
-        · rw [hm, one_div_div]; linarith only [show (0 : ℝ) ≤ 12 / etaLD by positivity]
-        · rw [hm, show 1 / (etaLD / 2 / 6) = 12 / etaLD by ring]
-          linarith only [show (0 : ℝ) ≤ 6 / v by positivity]
-      · rw [show g = 1 from hge, div_one]
-        linarith only [show (0 : ℝ) ≤ 6 / v by positivity, show (0 : ℝ) ≤ 12 / etaLD by positivity]
-    have h6v : 6 / v ≤ 6 * A_v * Λ := by
-      have := mul_le_mul_of_nonneg_left hv_lo (by norm_num : (0 : ℝ) ≤ 6)
-      linarith only [this, show 6 * (1 / v) = 6 / v by ring]
-    dsimp only [C_g]
-    nlinarith only [hsplit, h6v, hΛ1, show (0 : ℝ) ≤ 12 / etaLD by positivity]
-  have hlog_invg : Real.log (1 / g) ≤ Real.log C_g + Real.log (Λ + 2) := by
-    have h := Real.log_le_log (by positivity) hinvg_le
-    rw [Real.log_mul (by linarith only [hCg1]) (by linarith only [hΛ1])] at h
-    linarith only [h, hlogLL_le]
-  set u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
-  have hu_nn : 0 ≤ u := by
-    have : 0 ≤ Real.log (1 / g) := Real.log_nonneg hinvg_ge1
-    dsimp only [u]; linarith only [hlogq_nn, this, hlogLD_nn]
-  have hu_le : u ≤ C_u * Real.log (Λ + 2) := by
-    have hCg_nn : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
-    have hbase : 0 ≤ 1 + Real.log (q : ℝ) + Real.log C_g + Real.log (1 + etaLD) := by
-      linarith only [hlogq_nn, hCg_nn, hlogLD_nn]
-    have hmul := mul_le_mul_of_nonneg_left hLLL1 hbase
-    dsimp only [u, C_u]; linarith only [hlog_invg, hmul]
-  set a := 16 + Real.log (1 / g) +
-    Real.log (1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps) + Real.log (1 + etaLD)
-  have ha_ge1 : 1 ≤ a := by
-    have h1 : 0 ≤ Real.log (1 / g) := Real.log_nonneg hinvg_ge1
-    have h2 : 0 ≤ Real.log (1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps) := by
-      apply Real.log_nonneg
-      rw [one_le_div heps]
-      have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith only [Nat.cast_nonneg (α := ℝ) L]
-      have hr1 : (1 : ℝ) ≤ (rInner : ℝ) + 1 := by linarith only [Nat.cast_nonneg (α := ℝ) rInner]
-      nlinarith only [hL1, hr1, heps1]
-    dsimp only [a]; linarith only [h1, h2, hlogLD_nn]
-  have ha_le : a ≤ C_a * Λ ^ 2 := by
-    have hr1 : (rInner : ℝ) + 1 ≤ 2 * C_r * ((L : ℝ) + 2) ^ p_r := by
-      have h1 : (1 : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r := by
-        have hp : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ p_r :=
-          one_le_pow₀ (by linarith only [Nat.cast_nonneg (α := ℝ) L])
-        nlinarith only [hCr, hp]
-      have h2 : (rInner : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-        hrInner.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-          (by linarith only []) p_r) (by linarith only [hCr]))
-      linarith only [h1, h2]
-    have hprod : 1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps ≤
-        (2048 * C_r * ((L : ℝ) + 2) ^ (p_r + 1)) * (1 / eps) := by
-      rw [div_eq_mul_one_div]
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith only []
-      calc 1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1)
-          ≤ 1024 * ((L : ℝ) + 2) * (2 * C_r * ((L : ℝ) + 2) ^ p_r) :=
-            mul_le_mul (mul_le_mul_of_nonneg_left hL12 (by norm_num)) hr1 (by positivity)
-              (by positivity)
-        _ = 2048 * C_r * ((L : ℝ) + 2) ^ (p_r + 1) := by rw [pow_succ]; ring
-    have hlog_prod : Real.log (1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps) ≤
-        Real.log 2048 + Real.log C_r + ((p_r : ℝ) + 1) * Λ + A_e * Λ ^ 2 := by
-      have h := Real.log_le_log (by positivity) hprod
-      rw [Real.log_mul (by positivity) (by positivity),
-        Real.log_mul (by positivity) (by positivity),
-        Real.log_mul (by norm_num) (by linarith only [hCr]), Real.log_pow] at h
-      push_cast at h
-      have hp : ((p_r : ℝ) + 1) * Real.log ((L : ℝ) + 2) ≤ ((p_r : ℝ) + 1) * Λ :=
-        mul_le_mul_of_nonneg_left hΛ (by positivity)
-      linarith only [h, hp, heps_lo]
-    have hlogLL2_le : Real.log (Λ + 2) ≤ 2 * Λ := by
-      have := Real.log_le_sub_one_of_pos (show 0 < Λ + 2 by linarith only [hΛ1])
-      linarith only [this, hΛ1]
-    have hlogCg_nn : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
-    have hlog2048_nn : 0 ≤ Real.log (2048 : ℝ) := Real.log_nonneg (by norm_num)
-    have hlogCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-    have h1_le_LL2 : 1 ≤ Λ ^ 2 := one_le_pow₀ hΛ1
-    have hbase : 0 ≤ 16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD) := by
-      linarith only [hlogCg_nn, hlog2048_nn, hlogCr_nn, hlogLD_nn]
-    have hlin : 0 ≤ (p_r : ℝ) + 3 := by positivity
-    have h1 : (16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD)) * 1 ≤
-        (16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD)) * Λ ^ 2 :=
-      mul_le_mul_of_nonneg_left h1_le_LL2 hbase
-    have h2 : ((p_r : ℝ) + 3) * Λ ≤ ((p_r : ℝ) + 3) * Λ ^ 2 :=
-      mul_le_mul_of_nonneg_left hLL_le_sq hlin
-    dsimp only [a, C_a]
-    linarith only [hlog_invg, hlog_prod, hlogLL2_le, h1, h2]
-  have h1loga : 1 + Real.log a ≤ C_la * Real.log (Λ + 2) := by
-    have h := Real.log_le_log (by linarith only [ha_ge1]) ha_le
-    rw [Real.log_mul (by linarith only [hCa1]) (by positivity), Real.log_pow] at h
-    push_cast at h
-    have hCa_nn : 0 ≤ Real.log C_a := Real.log_nonneg hCa1
-    dsimp only [C_la]; nlinarith only [h, hlogLL_le, hLLL1, hCa_nn]
-  clear_value g u a C_g C_u C_a C_la
-  have hpow : Real.log (Λ + 2) ≤ (Real.log (Λ + 2)) ^ 3 := le_self_pow₀ hLLL1 (by decide)
-  have hterm1 : u ^ 3 / g ≤ C_u ^ 3 * C_g * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
-    rw [div_eq_mul_one_div]
-    have hu3 : u ^ 3 ≤ (C_u * Real.log (Λ + 2)) ^ 3 := pow_le_pow_left₀ hu_nn hu_le 3
-    calc u ^ 3 * (1 / g) ≤ (C_u * Real.log (Λ + 2)) ^ 3 * (C_g * Λ) :=
-          mul_le_mul hu3 hinvg_le (by positivity) (by positivity)
-      _ = C_u ^ 3 * C_g * Λ * (Real.log (Λ + 2)) ^ 3 := by ring
-      _ ≤ C_u ^ 3 * C_g * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by gcongr
-  have hterm2 : etaLD * u ≤ etaLD * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
-    have hsq1 : (1 : ℝ) ≤ Λ ^ 2 := one_le_pow₀ hΛ1
-    have hmul : Real.log (Λ + 2) ≤ Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
-      nlinarith only [hpow, hsq1, hLLL1]
-    calc etaLD * u ≤ etaLD * (C_u * Real.log (Λ + 2)) :=
-          mul_le_mul_of_nonneg_left hu_le hLD.le
-      _ = (etaLD * C_u) * Real.log (Λ + 2) := by ring
-      _ ≤ (etaLD * C_u) * (Λ ^ 2 * (Real.log (Λ + 2)) ^ 3) :=
-          mul_le_mul_of_nonneg_left hmul (by positivity)
-      _ = etaLD * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by ring
-  have hterm3 : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u ≤
-      (C_g + C_a) * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
-    have hmix : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (C_g + C_a) * Λ ^ 2 := by
-      calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)
-          ≤ 1 / g + a :=
-            rpow_quarter_three_quarters_le_add (by positivity) (by linarith only [ha_ge1])
-        _ ≤ C_g * Λ + C_a * Λ ^ 2 := add_le_add hinvg_le ha_le
-        _ ≤ C_g * Λ ^ 2 + C_a * Λ ^ 2 := by nlinarith only [hLL_le_sq, hCg1]
-        _ = (C_g + C_a) * Λ ^ 2 := by ring
-    calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u
-        ≤ ((C_g + C_a) * Λ ^ 2) * (C_u * Real.log (Λ + 2)) :=
-          mul_le_mul hmix hu_le hu_nn (by positivity)
-      _ = (C_g + C_a) * C_u * Λ ^ 2 * Real.log (Λ + 2) := by ring
-      _ ≤ (C_g + C_a) * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 :=
-          mul_le_mul_of_nonneg_left hpow (by positivity)
-  have hsum : u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u ≤
-      (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
-    linarith only [hterm1, hterm2, hterm3]
-  have h1loga_nn : 0 ≤ 1 + Real.log a := by
-    have := Real.log_nonneg ha_ge1; linarith only [this]
-  calc K' * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
-        (1 + Real.log a)
-      ≤ K' * ((C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * Λ ^ 2 *
-          (Real.log (Λ + 2)) ^ 3) * (C_la * Real.log (Λ + 2)) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hsum hK'.le) h1loga h1loga_nn (by positivity)
-    _ = C * Λ ^ 2 * (Real.log (Λ + 2)) ^ 4 := by dsimp only [C]; ring
+/-- Monomials in `Λ ≥ 1` and `log (Λ + 2)` are ordered by their exponents. -/
+theorem isBigO_top_monomial (hΛ : ∀ i, 1 ≤ Λ i) {a b c d : ℕ} (hac : a ≤ c) (hbd : b ≤ d) :
+    (fun i ↦ Λ i ^ a * Real.log (Λ i + 2) ^ b) =O[⊤]
+      fun i ↦ Λ i ^ c * Real.log (Λ i + 2) ^ d :=
+  isBigO_top_of_abs_le 1 fun i ↦ by
+    have h1 := one_le_log_add_two_of_one_le (hΛ i)
+    have h2 := hΛ i
+    rw [one_mul, abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+    gcongr
 
-/-- **Log-log bound on the fourth-order soft-`Generate` scale `S`.** Whenever `q ≥ 2`,
-`1 ≤ Λ`, and `1 / (12 Λ) ≤ w`, `fourthOrderLogScale q (min w 1) etaLD` is bounded by
-`cS * Real.log (Λ + 2)` with `cS` independent of `(Λ, w)`. -/
-theorem fourthOrderLogScale_le_mul_log_log {q : ℕ} {etaLD w Λ : ℝ}
-    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hw : 0 < w) (hΛ1 : 1 ≤ Λ)
-    (hw_lo : 1 / (12 * Λ) ≤ w) :
-    let cS : ℝ := Real.log (q : ℝ) + Real.log 13 + Real.log (etaLD + 3) + 21
-    fourthOrderLogScale q (min w 1) etaLD ≤ cS * Real.log (Λ + 2) := by
-  intro cS
-  have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
-  have hlogq_nn : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  set g := min w 1
-  have hg_pos : 0 < g := lt_min hw zero_lt_one
-  have hinvg : 1 / g ≤ 13 * Λ := by
-    rcases min_cases w 1 with ⟨hgw, _⟩ | ⟨hg1, _⟩
-    · rw [show g = w from hgw]
-      have h1 : 1 / w ≤ 12 * Λ := (one_div_le (by positivity) hw).mp hw_lo
-      linarith only [h1, hΛ1]
-    · rw [show g = 1 from hg1, div_one]
-      linarith only [hΛ1]
-  have hlog_qg : Real.log ((q : ℝ) / g) ≤
-      Real.log (q : ℝ) + Real.log 13 + Real.log (Λ + 2) := by
-    have h1 : (q : ℝ) / g ≤ (q : ℝ) * (13 * Λ) := by
-      rw [div_eq_mul_one_div]
-      exact mul_le_mul_of_nonneg_left hinvg (Nat.cast_nonneg q)
+/-- An `O(Λ ^ n)` family is at most `exp (O(log (Λ + 2)))`. -/
+theorem isExpBigO_log_of_isBigO_pow (hΛ : ∀ i, 1 ≤ Λ i) {f : ι → ℝ} {n : ℕ}
+    (hf : f =O[⊤] fun i ↦ Λ i ^ n) : IsExpBigO (fun i ↦ Real.log (Λ i + 2)) f := by
+  obtain ⟨c, hc⟩ := isBigO_top.mp hf
+  have hlog i := one_le_log_add_two_of_one_le (hΛ i)
+  have hself : IsExpBigO (fun i ↦ Real.log (Λ i + 2)) Λ := ⟨1, zero_le_one, fun i ↦ by
+    have := hΛ i
+    rw [one_mul, Real.exp_log (by linarith only [this]), abs_of_nonneg (by linarith only [this])]
+    linarith only⟩
+  exact ((IsExpBigO.const hlog c).mul (hself.pow n)).of_abs_le fun i ↦
+    (hc i).trans (by rw [Real.norm_eq_abs, abs_mul]; gcongr; exact le_abs_self c)
+
+/-- **Uniform bound on the basis exponent.** If `L` and `r` are at most `exp (O(Λ))`,
+`1 / v = O(Λ)` and `log (1 / ε) = O(Λ²)`, then
+`uniformLDBasisLogBound K L q r etaLD v ε = O(Λ² (log (Λ + 2))⁴)`. This covers the reference bonds
+of the merge tree (`v = 3 w`, `ε = 1 / 10000`) and of Step 3 (`v = etaLD - c₁`, `ε = ζ²`).
+Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878). -/
+theorem uniformLDBasisLogBound_isBigO (K : ℝ) {etaLD : ℝ} (q : ℕ) (hLD : 0 < etaLD)
+    {L r : ι → ℕ} {v eps : ι → ℝ} (hΛ : ∀ i, 1 ≤ Λ i)
+    (hL : IsExpBigO Λ fun i ↦ (L i : ℝ)) (hr : IsExpBigO Λ fun i ↦ (r i : ℝ))
+    (hv0 : ∀ i, 0 < v i) (hv : (fun i ↦ 1 / v i) =O[⊤] Λ)
+    (heps0 : ∀ i, 0 < eps i) (heps1 : ∀ i, eps i ≤ 1)
+    (heps : IsExpBigO (fun i ↦ Λ i ^ 2) fun i ↦ 1 / eps i) :
+    (fun i ↦ uniformLDBasisLogBound K (L i) q (r i) etaLD (v i) (eps i)) =O[⊤]
+      fun i ↦ Λ i ^ 2 * Real.log (Λ i + 2) ^ 4 := by
+  have hlog i := one_le_log_add_two_of_one_le (hΛ i)
+  have hsq i : 1 ≤ Λ i ^ 2 := one_le_pow₀ (hΛ i)
+  have hΛsq : Λ =O[⊤] fun i ↦ Λ i ^ 2 := by
+    simpa using isBigO_top_monomial hΛ (one_le_two : 1 ≤ 2) (le_refl 0)
+  let g i := min (min (v i) (etaLD / 2) / 6) 1
+  have hg0 i : 0 < g i := lt_min (div_pos (lt_min (hv0 i) (half_pos hLD)) (by norm_num)) one_pos
+  have hg1 i : 1 ≤ 1 / g i := (one_le_div (hg0 i)).mpr (min_le_right _ _)
+  have hg : (fun i ↦ 1 / g i) =O[⊤] Λ := by
+    refine (isBigO_top_of_abs_le 1 fun i ↦ ?_).trans
+      ((hv.const_mul_left 6).add (isBigO_top_const hΛ (1 + 12 / etaLD)))
+    have hvi := hv0 i
+    have h6 : 0 ≤ 6 * (1 / v i) := by positivity
+    have h12 : 0 ≤ 12 / etaLD := by positivity
+    rw [one_mul, abs_of_nonneg (one_div_nonneg.mpr (hg0 i).le),
+      abs_of_nonneg (by positivity)]
+    dsimp only [g]
+    rcases min_choice (min (v i) (etaLD / 2) / 6) 1 with h | h <;> rw [h]
+    · rcases min_choice (v i) (etaLD / 2) with h' | h' <;> rw [h']
+      · rw [one_div_div, div_eq_mul_one_div]; linarith only [h12]
+      · rw [show 1 / (etaLD / 2 / 6) = 12 / etaLD by ring]; linarith only [h6]
+    · rw [div_one]; linarith only [h6, h12]
+  have hloglog : (fun i ↦ Real.log (1 / g i)) =O[⊤] fun i ↦ Real.log (Λ i + 2) :=
+    (isExpBigO_log_of_isBigO_pow hΛ (n := 1) (by simpa using hg)).log hg1
+  let u i := 1 + Real.log (q : ℝ) + Real.log (1 / g i) + Real.log (1 + etaLD)
+  have hu : u =O[⊤] fun i ↦ Real.log (Λ i + 2) :=
+    ((isBigO_top_const hlog _).add hloglog).add (isBigO_top_const hlog _)
+  let a i := 16 + Real.log (1 / g i) +
+    Real.log (1024 * ((L i : ℝ) + 1) * ((r i : ℝ) + 1) / eps i) + Real.log (1 + etaLD)
+  have harg i : 1 ≤ 1024 * ((L i : ℝ) + 1) * ((r i : ℝ) + 1) * (1 / eps i) := by
+    have h1 : (1 : ℝ) ≤ 1024 * ((L i : ℝ) + 1) := by linarith only [(L i).cast_nonneg (α := ℝ)]
+    have h2 : (1 : ℝ) ≤ (r i : ℝ) + 1 := by linarith only [(r i).cast_nonneg (α := ℝ)]
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h1 h2)
+      ((one_le_div (heps0 i)).mpr (heps1 i))
+  have ha1 i : 1 ≤ a i := by
+    have h1 := Real.log_nonneg (hg1 i)
+    have h2 := Real.log_nonneg (harg i)
+    have h3 : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+    rw [← div_eq_mul_one_div] at h2
+    dsimp only [a]; linarith only [h1, h2, h3]
+  have ha : a =O[⊤] fun i ↦ Λ i ^ 2 := by
+    have hL' := hL.trans_isBigO hsq hΛsq
+    have hr' := hr.trans_isBigO hsq hΛsq
+    have h1 := (IsExpBigO.of_isBigO hsq (hg.trans hΛsq)).log hg1
+    have h2 : IsExpBigO (fun i ↦ Λ i ^ 2)
+        fun i ↦ 1024 * ((L i : ℝ) + 1) * ((r i : ℝ) + 1) * (1 / eps i) := by exp_growth
+    have h3 := h2.log harg
+    simp only [← div_eq_mul_one_div] at h3
+    exact (((isBigO_top_const hsq _).add h1).add h3).add (isBigO_top_const hsq _)
+  have hloga : (fun i ↦ 1 + Real.log (a i)) =O[⊤] fun i ↦ Real.log (Λ i + 2) :=
+    (isBigO_top_const hlog _).add ((isExpBigO_log_of_isBigO_pow hΛ ha).log ha1)
+  have hmix : (fun i ↦ (1 / g i) ^ (1 / 4 : ℝ) * a i ^ (3 / 4 : ℝ)) =O[⊤] fun i ↦ Λ i ^ 2 := by
+    refine (isBigO_top_of_abs_le 1 fun i ↦ ?_).trans ((hg.trans hΛsq).add ha)
+    have h1 := zero_le_one.trans (hg1 i)
+    have h2 := zero_le_one.trans (ha1 i)
+    rw [one_mul, abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+    exact rpow_quarter_three_quarters_le_add h1 h2
+  have hsum : (fun i ↦ u i ^ 3 / g i + etaLD * u i +
+      (1 / g i) ^ (1 / 4 : ℝ) * a i ^ (3 / 4 : ℝ) * u i) =O[⊤]
+        fun i ↦ Λ i ^ 2 * Real.log (Λ i + 2) ^ 3 := by
+    refine (IsBigO.add ?_ ?_).add ?_
+    · simp only [div_eq_mul_one_div (_ ^ 3)]
+      exact (((hu.pow 3).mul hg).congr_right fun i ↦ by ring).trans
+        (isBigO_top_monomial hΛ (a := 1) (b := 3) one_le_two le_rfl)
+    · exact ((hu.const_mul_left etaLD).congr_right fun i ↦ by ring).trans
+        (isBigO_top_monomial hΛ (a := 0) (b := 1) (Nat.zero_le 2) (by decide))
+    · exact ((hmix.mul hu).congr_right fun i ↦ by ring).trans
+        (isBigO_top_monomial hΛ (a := 2) (b := 1) le_rfl (by decide))
+  exact ((hsum.const_mul_left K).mul hloga).congr_right fun i ↦ by ring
+
+end Scales
+
+section WordLength
+
+variable {ι : Type*} {X : ι → ℝ} {etaLD : ℝ} {q : ℕ}
+
+/-- The sample size of a node is at most `exp (O(X))` if the length of the chain, the number of low
+energy states and the number of operators are. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3
+(`t:alg2`). -/
+theorem isExpBigO_sampleSize {L r D : ι → ℕ} (hX : ∀ i, 1 ≤ X i) (hL1 : ∀ i, 1 ≤ L i)
+    (hr1 : ∀ i, 1 ≤ r i) (hD1 : ∀ i, 1 ≤ D i) (hL : IsExpBigO X fun i ↦ (L i : ℝ))
+    (hr : IsExpBigO X fun i ↦ (r i : ℝ)) (hD : IsExpBigO X fun i ↦ (D i : ℝ)) :
+    IsExpBigO X fun i ↦ (⌈4096 * (r i : ℝ) * (1 + Real.log (r i : ℝ) + Real.log (D i : ℝ) +
+      Real.log (1 / (1 / (L i : ℝ) ^ 2)))⌉₊ : ℝ) := by
+  have h1 := IsExpBigO.of_isBigO hX (hr.log fun i ↦ by exact_mod_cast hr1 i)
+  have h2 := IsExpBigO.of_isBigO hX (hD.log fun i ↦ by exact_mod_cast hD1 i)
+  have h3 := IsExpBigO.of_isBigO hX
+    ((hL.pow 2).log fun i ↦ by exact_mod_cast Nat.one_le_pow 2 _ (hL1 i))
+  simp only [one_div_one_div]
+  exp_growth
+
+/-- The short-leaf Hilbert space dimension `q ^ (4 * ell)` is bounded by the soft-`Generate`
+family cardinality `softLDGenerateCount q w etaLD`. -/
+theorem softLDGenerate_leaf_width_le_count {q : ℕ} {w etaLD : ℝ}
+    (hq : 2 ≤ q) (hw : 0 < w) (hLD : 0 ≤ etaLD) :
+    q ^ (4 * softLDTreeEll q w etaLD) ≤ softLDGenerateCount q w etaLD := by
+  have hell100 := (softLDTree_parameter_summary (L := 2) hq hw hLD).1
+  set ell := softLDTreeEll q w etaLD
+  exact ((Nat.pow_le_pow_right (by omega) (show 4 * ell ≤ 8 * ell by omega)).trans
+    (precenter_count_ge_collar_factor q 4 (ell ^ 2) ell (by omega)
+      (Nat.one_le_pow 2 ell (by omega)))).trans (Nat.le_self_pow two_ne_zero _)
+
+/-- **Constant word length.** For `r ≤ C_r (L + 1)^{p_r}` and `w ≤ etaLD / (3 log L)`, the word
+length `Nat.clog D s` is bounded by a constant independent of `L`: since
+`log D ≥ 2 ℓ ≥ 2 / w ≥ 6 log L / etaLD`, all of `L`, `r`, `s` are at most `exp (O(log D))`, that is,
+at most a fixed power of `D`. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
+theorem clog_softLDGenerateCount_s_le {C_r : ℝ} {p_r : ℕ} {L r : ι → ℕ} {w : ι → ℝ}
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hL : ∀ i, 2 ≤ L i) (hw : ∀ i, 0 < w i)
+    (hw_hi : ∀ i, w i ≤ etaLD / (3 * Real.log (L i : ℝ))) (hr1 : ∀ i, 1 ≤ r i)
+    (hr : ∀ i, (r i : ℝ) ≤ C_r * ((L i : ℝ) + 1) ^ p_r) :
+    ∃ P : ℕ, ∀ i, Nat.clog (softLDGenerateCount q (w i) etaLD)
+      ⌈4096 * (r i : ℝ) * (1 + Real.log (r i : ℝ) +
+        Real.log (softLDGenerateCount q (w i) etaLD : ℝ) +
+        Real.log (1 / (1 / (L i : ℝ) ^ 2)))⌉₊ ≤ P := by
+  have hell i : 100 ≤ softLDTreeEll q (w i) etaLD :=
+    (softLDTree_parameter_summary (L := 2) hq (hw i) hLD.le).1
+  have hDell i : 2 * (softLDTreeEll q (w i) etaLD : ℝ) ≤
+      Real.log (softLDGenerateCount q (w i) etaLD : ℝ) := by
+    have h1 : ((2 : ℝ) ^ (4 * softLDTreeEll q (w i) etaLD)) ≤ softLDGenerateCount q (w i) etaLD :=
+      mod_cast (Nat.pow_le_pow_left hq _).trans
+        (softLDGenerate_leaf_width_le_count hq (hw i) hLD.le)
     have h2 := Real.log_le_log (by positivity) h1
-    rw [Real.log_mul (by exact_mod_cast (by omega : q ≠ 0)) (by positivity),
-      Real.log_mul (by positivity) (by linarith only [hΛ1])] at h2
-    have h3 : Real.log Λ ≤ Real.log (Λ + 2) :=
-      Real.log_le_log (by linarith only [hΛ1]) (by linarith only [])
-    linarith only [h2, h3]
-  have hlog12 : 0 ≤ Real.log (13 : ℝ) := Real.log_nonneg (by norm_num)
-  have hlogLD3 : 0 ≤ Real.log (etaLD + 3) := Real.log_nonneg (by linarith only [hLD])
-  have hconst : 0 ≤ Real.log (q : ℝ) + Real.log 13 + Real.log (etaLD + 3) + 20 := by
-    linarith only [hlogq_nn, hlog12, hlogLD3]
-  have hmul := mul_le_mul_of_nonneg_left hLLL1 hconst
-  dsimp only [fourthOrderLogScale, cS]; linarith only [hlog_qg, hmul]
+    rw [Real.log_pow] at h2
+    push_cast at h2
+    nlinarith only [h2, Real.log_two_gt_d9, (softLDTreeEll q (w i) etaLD).cast_nonneg (α := ℝ)]
+  have hLX i : Real.log (L i : ℝ) ≤
+      etaLD * Real.log (softLDGenerateCount q (w i) etaLD : ℝ) := by
+    obtain ⟨hg0, _, _, hS20, _, hell_lo, _⟩ := softLDTree_scalar_calibration hq (hw i) hLD.le
+    have h1 : 1 / w i ≤ softLDTreeEll q (w i) etaLD := by
+      refine (one_div_le_one_div_of_le hg0 (min_le_left _ _)).trans (le_trans ?_ hell_lo)
+      rw [div_le_div_iff_of_pos_right hg0]
+      have h2 : (1 : ℝ) ≤ fourthOrderLogScale q (min (w i) 1) etaLD ^ 2 :=
+        one_le_pow₀ (by linarith only [hS20])
+      have h3 : (1 : ℝ) ≤ (etaLD + 3) ^ 2 := one_le_pow₀ (by linarith only [hLD])
+      nlinarith only [h2, h3]
+    have hlogL : 0 < Real.log (L i : ℝ) := Real.log_pos (by exact_mod_cast hL i)
+    have h2 : 3 * Real.log (L i : ℝ) ≤ etaLD * (1 / w i) := by
+      rw [mul_one_div, le_div_iff₀ (hw i)]
+      linarith only [(le_div_iff₀ (by positivity)).mp (hw_hi i)]
+    nlinarith only [h1, h2, hDell i, hLD, hlogL]
+  generalize hD : (fun i ↦ softLDGenerateCount q (w i) etaLD) = D at *
+  simp only [funext_iff] at hD
+  simp only [hD] at hDell hLX ⊢
+  have hX i : 1 ≤ Real.log (D i : ℝ) :=
+    (by linarith only [show (100 : ℝ) ≤ softLDTreeEll q (w i) etaLD by exact_mod_cast hell i] :
+      _ ≤ 2 * (softLDTreeEll q (w i) etaLD : ℝ)).trans (hDell i)
+  have hD0 i : 0 < (D i : ℝ) := by
+    by_contra h
+    have h0 : (D i : ℝ) = 0 := le_antisymm (not_lt.mp h) (Nat.cast_nonneg _)
+    linarith only [hX i, congrArg Real.log h0, Real.log_zero]
+  have hL0 i : (0 : ℝ) < L i := by exact_mod_cast zero_lt_two.trans_le (hL i)
+  have hLexp : IsExpBigO (fun i ↦ Real.log (D i : ℝ)) fun i ↦ (L i : ℝ) :=
+    ⟨etaLD, hLD.le, fun i ↦ by
+      rw [Nat.abs_cast]; exact (Real.log_le_iff_le_exp (hL0 i)).mp (hLX i)⟩
+  have hDexp : IsExpBigO (fun i ↦ Real.log (D i : ℝ)) fun i ↦ (D i : ℝ) :=
+    ⟨1, zero_le_one, fun i ↦ by rw [Nat.abs_cast, one_mul, Real.exp_log (hD0 i)]⟩
+  have hrexp := IsExpBigO.of_le_polynomial hX hLexp (fun i ↦ (r i).cast_nonneg) hr
+  obtain ⟨C, hC, hs⟩ := isExpBigO_sampleSize hX (fun i ↦ one_le_two.trans (hL i)) hr1
+    (fun i ↦ by exact_mod_cast hD0 i) hLexp hrexp hDexp
+  refine ⟨⌈C⌉₊, fun i ↦ Nat.clog_le_of_le_pow ?_⟩
+  have h1 := hs i
+  rw [Nat.abs_cast] at h1
+  rw [← Nat.cast_le (α := ℝ)]
+  refine h1.trans ?_
+  rw [Nat.cast_pow, ← Real.exp_log (pow_pos (hD0 i) _), Real.log_pow]
+  exact Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right (Nat.le_ceil C) (zero_le_one.trans (hX i)))
 
-end BasisEnvelopes
+end WordLength
 
 end TNLean.MPS.AreaLaw.ALVV

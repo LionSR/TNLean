@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomi
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The size-trimming selection, chosen before the ground state
@@ -267,10 +268,7 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
   classical
   intro c D
   let : NeZero q := ⟨by omega⟩
-  let P := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection (S : Set (LeftBlockVector L q k)))
+  let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
   have hc : 0 < c := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
@@ -295,12 +293,8 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
       (h.norm_partialHamiltonian_not_subset_le hhJ k) hΩ hgap hspan hviable
   let ρx := vecMulVec x (star x)
   have hρxp : ρx.PosSemidef := posSemidef_vecMulVec_self_star x
-  have hρxt : ρx.trace = 1 := by
-    change (vecMulVec (WithLp.ofLp (WithLp.toLp 2 x))
-      (star (WithLp.ofLp (WithLp.toLp 2 x)))).trace = 1
-    rw [trace_vecMulVec, ← EuclideanSpace.inner_eq_star_dotProduct,
-      inner_self_eq_norm_sq_to_K, hxnorm]
-    norm_num
+  have hρxt : ρx.trace = 1 :=
+    (trace_vecMulVec_self_star (WithLp.toLp 2 x)).trans (by rw [hxnorm]; simp)
   have hρxP : (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρx = ρx := by
     dsimp only [ρx]
     rw [mul_vecMulVec, hxP]

@@ -168,8 +168,7 @@ irreducibility follows from normality, and so does the peripheral condition afte
 trace-preserving gauge. -/
 theorem isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (A : MPSTensor d D) :
     IsNormalTensor A ↔ Kraus.IsNormal A ∧
-      spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM (ι := Fin d) (n := Fin D) A)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1 := by
   refine ⟨fun h => ⟨h.isNormal, h.spectral_radius_one⟩, fun ⟨hN, hr⟩ => ?_⟩
   have : NeZero D := ⟨matrix_dim_ne_zero_of_spectralRadius_eq_one _ hr⟩
   obtain ⟨σ, _, _, hLeft, hGauge, _⟩ :=

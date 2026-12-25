@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
@@ -260,7 +261,7 @@ private theorem gaugePhaseEquiv_blockTensor
 
 /-- A periodic tensor has nonzero blocked self-overlap limit after blocking by
 its period; the limit is the period itself. This restates
-`periodicSelfOverlap_tendsto` for the blocked tensor. -/
+`IsSpectrallyPeriodic.tendsto_mpvOverlap_self` for the blocked tensor. -/
 private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
     (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
     (hP : IsPeriodic m A) :
@@ -271,7 +272,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
       atTop (nhds (m : ℂ)) := by
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   have hSelf : Tendsto (fun N => mpvOverlap A A (m * N)) atTop (nhds (m : ℂ)) :=
-    periodicSelfOverlap_tendsto A hP
+    hP.isSpectrallyPeriodic.tendsto_mpvOverlap_self
   refine hSelf.congr' ?_
   filter_upwards with N
   rw [mpvOverlap_block_self_eq]
@@ -339,16 +340,11 @@ If two periodic tensors have the same period `m` but no compressed sector
 pair matches (up to dimension cast and gauge-phase equivalence), their
 overlap decays to zero.
 
-The no-match condition quantifies over nondegenerate dimension equalities:
-for each sector pair `(u, v)` with `dimA u ≠ 0` and any proof that
-`dimA u = dimB v`, the compressed blocks are not gauge-phase equivalent.
-The nondegeneracy guard `dimA u ≠ 0` is essential: when `dimA u = 0`,
-gauge-phase equivalence may hold vacuously for `MPSTensor _ 0`, and without
-this guard the no-match condition would be unsatisfiable whenever a
-zero-dimensional sector pair exists. Every sector of a cyclic sector
-decomposition has nonzero dimension (`IsCyclicSectorDecomp.dim_ne_zero`), so
-the guard always holds and the no-match and sector-match conditions are complementary for
-the dichotomy proof.
+The no-match condition quantifies over dimension equalities: for each sector
+pair `(u, v)` and any proof that `dimA u = dimB v`, the compressed blocks are
+not gauge-phase equivalent. Every sector of a cyclic sector decomposition has
+nonzero dimension (`IsCyclicSectorDecomp.dim_ne_zero`), so no vacuous
+zero-dimensional equivalence can make this condition unsatisfiable.
 
 This is the "first case" of the same-period argument in Appendix A:
 block by `m`, decompose into normal sectors, and observe that all
@@ -365,7 +361,6 @@ theorem periodicOverlap_tendsto_zero_of_no_sector_match
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     (hNoMatch : ∀ u v (hdim : dimA u = dimB v),
-      dimA u ≠ 0 →
       ¬ GaugePhaseEquiv
         (cast (congr_arg
           (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
@@ -392,7 +387,7 @@ theorem periodicOverlap_tendsto_zero_of_no_sector_match
     by_cases hdim : dimA u = dimB v
     · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
         hdim (blocksA u) (blocksB v) hA_irr hB_irr (hA_blocks_lc u) (hB_blocks_lc v)
-        (hNoMatch u v hdim (hNondegA u))
+        (hNoMatch u v hdim)
     · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
         (blocksA u) (blocksB v) hA_irr hB_irr (hA_blocks_lc u) (hB_blocks_lc v) hdim
   -- Hence so does the blocked overlap, which a gauge-phase equivalence would forbid.

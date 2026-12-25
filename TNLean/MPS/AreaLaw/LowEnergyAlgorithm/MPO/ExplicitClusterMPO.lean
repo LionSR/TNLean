@@ -271,7 +271,7 @@ theorem explicitClusterMPOTensorOnStates_interior {N q r : ℕ} (hq : 1 ≤ q)
 /-- The explicit `eq:Atensor` MPO reindexed and zero-padded into `MPOTensor q (r ^ 2 * q ^ r)`.
 ALVV, arXiv:1602.08828v2, Theorem `thm:cluster` and `eq:Atensor`, lines 1298–1302 and
 2078–2118. -/
-noncomputable def explicitClusterMPOTensor {N q r : ℕ} (hq : 1 ≤ q) (_hr : 0 < r)
+noncomputable def explicitClusterMPOTensor {N q r : ℕ} (hq : 1 ≤ q)
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
     (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
     (β : ℝ) (a : Fin (N + 1)) : MPOTensor q (r ^ 2 * q ^ r) :=
@@ -578,34 +578,12 @@ private theorem trace_leftBoundaryProj_mul_rightBoundaryCollapse (hq : 1 ≤ q)
     (P : Matrix (ClusterSignalState r q) (ClusterSignalState r q) ℂ) :
     Matrix.trace (leftBoundaryProj (r := r) hq * P * rightBoundaryCollapse (r := r) hq) =
       ∑ t : ClusterSignalState r q, P (ClusterSignalState.idle hq) t := by
-  have hentry : ∀ s₁ s₂,
-      (leftBoundaryProj (r := r) hq * P * rightBoundaryCollapse (r := r) hq) s₁ s₂ =
-        if s₁ = ClusterSignalState.idle hq ∧ s₂ = ClusterSignalState.idle hq then
-          ∑ t : ClusterSignalState r q, P (ClusterSignalState.idle hq) t
-        else 0 := fun s₁ s₂ ↦ by
-    rw [Matrix.mul_apply]
-    by_cases hs₂ : s₂ = ClusterSignalState.idle hq
-    · by_cases hs₁ : s₁ = ClusterSignalState.idle hq
-      · rw [ite_eq_left ⟨hs₁, hs₂⟩]
-        refine Finset.sum_congr rfl fun t _ ↦ ?_
-        rw [rightBoundaryCollapse, ite_eq_left hs₂, mul_one, Matrix.mul_apply,
-          Finset.sum_eq_single (ClusterSignalState.idle hq)]
-        · rw [leftBoundaryProj, ite_eq_left ⟨hs₁, rfl⟩, one_mul]
-        · exact fun u _ hu ↦ by rw [leftBoundaryProj, ite_eq_right (fun h ↦ hu h.2), zero_mul]
-        · exact fun h ↦ absurd (Finset.mem_univ _) h
-      · rw [ite_eq_right fun h ↦ hs₁ h.1]
-        refine Finset.sum_eq_zero fun t _ ↦ ?_
-        have h0 : (leftBoundaryProj (r := r) hq * P) s₁ t = 0 := by
-          rw [Matrix.mul_apply]
-          exact Finset.sum_eq_zero fun u _ ↦ by
-            rw [leftBoundaryProj, ite_eq_right (fun h ↦ hs₁ h.1), zero_mul]
-        rw [h0, zero_mul]
-    · rw [ite_eq_right fun h ↦ hs₂ h.2]
-      exact Finset.sum_eq_zero fun t _ ↦ by rw [rightBoundaryCollapse, ite_eq_right hs₂, mul_zero]
-  rw [Matrix.trace, Finset.sum_eq_single (ClusterSignalState.idle hq)]
-  · exact (hentry _ _).trans (ite_eq_left ⟨rfl, rfl⟩)
-  · exact fun s _ hs ↦ (hentry s s).trans (ite_eq_right fun h ↦ hs h.1)
-  · exact fun h ↦ absurd (Finset.mem_univ _) h
+  have hL : leftBoundaryProj (r := r) hq =
+      Matrix.single (ClusterSignalState.idle hq) (ClusterSignalState.idle hq) 1 := by
+    ext s₁ s₂
+    simp [leftBoundaryProj, Matrix.single_apply, eq_comm]
+  rw [hL, Matrix.mul_assoc, Matrix.trace_single_mul]
+  simp [rightBoundaryCollapse, Matrix.mul_apply]
 
 /-- **Exact trace contraction of `explicitClusterMPOTensorOnStates` (`eq:Atensor`).**
 On a chain of `N + 1` sites of local dimension `q ≥ 1`, the trace contraction of the explicit
@@ -702,16 +680,16 @@ theorem traceChainOperator_explicitClusterMPOTensor_eq (hq : 1 ≤ q) (hr : 0 < 
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
     (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
     (β : ℝ) :
-    MPOTensor.traceChainOperator (explicitClusterMPOTensor hq hr h hs β) 1 =
+    MPOTensor.traceChainOperator (explicitClusterMPOTensor (r := r) hq h hs β) 1 =
       truncatedExp (pathGraph N) (fun C ↦ r ≤ C.card) h β := by
   ext σ τ
   change Matrix.trace ((1 : Matrix (Fin (r ^ 2 * q ^ r)) (Fin (r ^ 2 * q ^ r)) ℂ) *
     (List.ofFn (fun a : Fin (N + 1) ↦
-      explicitClusterMPOTensor hq hr h hs β a (σ a, τ a))).prod) = _
+      explicitClusterMPOTensor (r := r) hq h hs β a (σ a, τ a))).prod) = _
   rw [Matrix.one_mul]
   let e := Fintype.equivFin (ClusterSignalState r q)
   have hmap : List.ofFn (fun a : Fin (N + 1) ↦
-      explicitClusterMPOTensor hq hr h hs β a (σ a, τ a)) =
+      explicitClusterMPOTensor (r := r) hq h hs β a (σ a, τ a)) =
       (List.ofFn (fun a : Fin (N + 1) ↦
         (explicitClusterMPOTensorOnStates (r := r) hq h hs β a (σ a, τ a)).reindex e e)).map
         (Matrix.zeroPad (r ^ 2 * q ^ r)) := by

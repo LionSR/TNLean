@@ -53,8 +53,10 @@ subsequent gap assertion does not qualify this first displayed estimate;
 the counterexample also applies to arbitrarily large fixed parameters.
 
 The counterexample is a calculation in this note and is not proved in \Lean.
-It concerns this first estimate only, not the later spectral, low-energy or
-efficient-approximation conclusions.
+It concerns this first estimate only. The lemma goes on to a statement on the
+spectral gap, which is true and is proved below by another argument, and to a
+statement on the low-energy spaces, whose printed rate fails for a different
+reason, also given below.
 
 \section{A nondegenerate three-qubit family}
 
@@ -204,10 +206,95 @@ The residuals are
 comparison of spectral subspaces is
 \leanid{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness},
 and the matrix product operator for the same soft Hamiltonian is
-\leanid{TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo}.
-The version for several regions, and the paper's own choice of gap and
-truncation parameters, which is not proved, are the subject of
+\leanid{TNLean.MPS.AreaLaw.exists_softTruncatedHamiltonian_mpo_of_accuracy}.
+The version for several regions, with its truncation parameters, is the subject of
 \path{alvv16_soft_regional_residuals.tex}.
+
+\section{The spectral gap}
+
+The lemma continues: if $H$ has spectral gap $\gamma$ and $t=\Omega(1/\gamma)$,
+then $\widetilde H$ has a spectral gap between $\gamma/2$ and $2\gamma$. The
+source derives this from (\ref{eq:alvv_soft_printed}). It holds nevertheless,
+with a constant independent of $m\ge2$, of the chain and of the local dimension.
+
+Let $s$ be the sum of $\varepsilon'_J$ and of the ground energies of the internal
+sums on the two sides of $J$. Then
+\begin{align}
+    H-s=X+R+Y,\qquad \widetilde H-s=h_{m,t}(X)+R+Y,\qquad X=H_J-\varepsilon'_J I,
+    \label{eq:alvv_soft_gap_split}
+\end{align}
+where $X,R\ge0$ commute and $0\le Y\le2$ is the sum of the terms across the ends of
+$J$. The ground energy of $H-s$ lies in $[0,12]$. Let $\varphi$ be a unit vector in
+the spectral space of $\widetilde H-s$ below $c\le w$. Then
+$\|(h_{m,t}(X)+R)\varphi\|\le w+2$. Let $P$ be the spectral projection of $X$ on
+$[0,t)$. Above $t$ one has $h_{m,t}\ge t/2$, so
+$\|(1-P)\varphi\|\le2(w+2)/t$. Below $t$ one has
+$x-h_{m,t}(x)\le2h_{m,t}(x)^2/t$. Hence, for $t\ge4(w+2)$,
+\begin{align}
+    \langle P\varphi,(H-s)P\varphi\rangle
+    \le\left(c+\frac{32+4(w+2)^2}{t}\right)\|P\varphi\|^2 .
+    \label{eq:alvv_soft_gap_transfer}
+\end{align}
+The projection $P$ is injective on that spectral space. Counting dimensions, and
+using $\widetilde H\le H$ for the other direction, no eigenvalue of $H$ within
+$\gamma$ of the ground energy moves up, and none moves down by more than
+$(32+4(\gamma+14)^2)/t$. This is at most $\gamma/4$ when $t\ge C(\gamma+1/\gamma)$.
+
+A chain with a unique ground state has $\gamma\le1$, and the condition is
+$t\ge C/\gamma$, as printed. With a ground energy of multiplicity $r$, the $r$ lowest
+eigenvalues of $\widetilde H$ may differ, by at most $\gamma/4$, and the gap is the
+distance from these to the rest. A gap above one requires $r\ge q$; for such
+gaps the theorem also asks for $t\ge C\gamma$.
+
+The statements are
+\leanid{TNLean.MPS.AreaLaw.exists_softHamiltonian_spectral_gap} for a unique ground
+state, \leanid{TNLean.MPS.AreaLaw.exists_softHamiltonian_cluster_gap} for any
+multiplicity, and, for operators on a Hilbert space,
+\leanid{Submodule.finrank_spectralSpanLE_le_of_truncation}.
+
+\section{The printed enlargement of the low-energy space}
+
+The last assertion of the lemma is that, for all $\eta,\delta>0$, the space of
+$\widetilde H$ below its ground energy plus $\eta'$ is $\delta$-close to the space of
+$H$ below its ground energy plus $\eta$, where
+\begin{align}
+    \eta'=\eta+O\!\left(\left(\frac{\eta+10}{t}\right)^{m-1}
+    \frac1{m\sqrt\delta}\right).
+    \label{eq:alvv_soft_printed_window}
+\end{align}
+The implied constant cannot be independent of $m$ and $t$. This too is a
+calculation in this note and is not proved in \Lean.
+
+Take three qubits, and let $s\in\{0,1\}$ be the value of the middle one. Put
+\begin{align}
+    h_{12}=\tfrac12\,|0\rangle\langle0|_2,\qquad
+    h_{23}=\tfrac34\,|1\rangle\langle1|_2,\qquad J=\{1,2\},\qquad
+    \varepsilon'_J=-10 .
+    \label{eq:alvv_soft_window_example}
+\end{align}
+Here $\varepsilon_J=0$, so $\varepsilon'_J$ is admissible. The eigenvalues of $H$ are
+$1/2$ for $s=0$ and $3/4$ for $s=1$. With $\sigma(x)=x-h_{m,t}(x)$, those of
+$\widetilde H$ are $1/2-\sigma(21/2)$ and $3/4-\sigma(10)$. For $\eta=1/4$ the space of
+$H$ is the whole Hilbert space, and for $\delta<1$ only the whole space is
+$\delta$-close to it. Therefore
+\begin{align}
+    \eta'-\eta\ge\sigma(21/2)-\sigma(10).
+    \label{eq:alvv_soft_window_lower}
+\end{align}
+Let $t=m\ge11$. By (\ref{eq:alvv_soft_defect_integral}) and
+$1-e^{-u}\ge u(1-u/2)$, which increases for $u\le1$, the right side is at least
+\begin{align}
+    m\int_{10.4/m}^{10.5/m}(1-e^{-u})^m\,du
+    \ge\frac1{10}\left(\frac{10.4}m\right)^m\left(1-\frac{5.2}m\right)^m ,
+    \label{eq:alvv_soft_window_growth}
+\end{align}
+while the printed scale is $(10.25/m)^{m-1}/(m\sqrt\delta)$. For fixed $\delta$ the
+quotient is at least a constant times $(10.4/10.25)^m$, which is unbounded.
+
+A constant that depends on $m$, for example a factor $K^m$, is not excluded by this
+example, and that form of (\ref{eq:alvv_soft_printed_window}) is neither proved nor
+refuted here. The corrected statement is the comparison of spectral subspaces with
+the parameters (\ref{eq:alvv_soft_independent_scale_parameters}).
 
 \bibliographystyle{unsrt}
 \bibliography{references}

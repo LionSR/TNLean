@@ -511,16 +511,16 @@ truncation instead.
     The first lie in $Y$; the latter two sets avoid $Y$. This gives $T$ and $E$.
 \end{proof}
 
-\begin{lemma}[One-band changes under primitive information bounds]
-    \label{thm:chain_one_band_conditional_changes}
-    \lean{TNLean.MPS.AreaLaw.OneBand.circuits_of_primitive_information,
-        TNLean.MPS.AreaLaw.OneBand.boundary_change_of_primitive_information}
+\begin{definition}[Primitive information bounds]
+    \label{def:chain_one_band_information}
+    \lean{TNLean.MPS.AreaLaw.OneBand.primitiveTarget,
+        TNLean.MPS.AreaLaw.OneBand.primitiveEnv,
+        TNLean.MPS.AreaLaw.OneBand.PrimitiveInformationBounds}
     \leanok
-    \uses{def:chain_one_band_assignments,def:lattice_bounded_change,def:peps_circuit_source_bound,def:lattice_sheet_stack}
-    Assume $o(x)=C$ on $\lbrack a-8w,a)_L$ and $o(x)=A$ on $[a,a+w)_L$; the
-    parties $A,B,C$ need not be distinct. Let $q\ge1$ and let $\Omega$ be a unit vector on the
-    original chain. Put $\delta=L^{-12}$.
-    Assume $I_\Omega(T_j:E_j)\le L^{-24}$ for each row of the following table:
+    \uses{def:chain_one_band_assignments}
+    For the assignments of Definition~\ref{def:chain_one_band_assignments}
+    and $0\le j<8$, let $T_j$ and $E_j$ be the sets in the following table;
+    the last column lists the parties of the $j$th change.
     \begin{align}
         \begin{array}{cccc}
             j & T_j           & E_j      & \text{nonprivate participants} \\
@@ -534,11 +534,27 @@ truncation instead.
             7 & [a-6w,a-3w)_L & E(M_8,C) & \{B,C\}
         \end{array}\notag
     \end{align}
-    Here $T,E$ are the exact exchange regions above. In particular
-    $E(U_0,C)=\varnothing$. All information quantities concern $\Omega$,
-    not an evolving approximate vector. The environments in rows $4,5,7$
+    Here $T,E$ are the exact exchange regions of
+    Definition~\ref{def:chain_one_band_assignments}. In particular
+    $E(U_0,C)=\varnothing$. The environments in rows $4,5,7$
     are evaluated after the corresponding death; row $6$ uses the sheet
     before the birth.
+    The \emph{primitive information bounds} for a vector $\Omega$ on the
+    chain are $I_\Omega(T_j:E_j)\le L^{-24}$ for all $j$. They all concern the same
+    $\Omega$, not an evolving approximate vector.
+\end{definition}
+
+\begin{lemma}[One-band changes under primitive information bounds]
+    \label{thm:chain_one_band_conditional_changes}
+    \lean{TNLean.MPS.AreaLaw.OneBand.circuits_of_primitive_information,
+        TNLean.MPS.AreaLaw.OneBand.boundary_change_of_primitive_information}
+    \leanok
+    \uses{def:chain_one_band_information,def:lattice_bounded_change,def:peps_circuit_source_bound,def:lattice_sheet_stack}
+    Assume $o(x)=C$ on $\lbrack a-8w,a)_L$ and $o(x)=A$ on $[a,a+w)_L$; the
+    parties $A,B,C$ need not be distinct. Let $q\ge1$ and let $\Omega$ be a unit vector on the
+    original chain. Put $\delta=L^{-12}$.
+    Assume the primitive information bounds of
+    Definition~\ref{def:chain_one_band_information}.
 
     Place the chosen adjacent main and auxiliary occurrences between any two
     fixed lists of spectator sheets. Append any further registers with vector
@@ -548,7 +564,7 @@ truncation instead.
     reference is formed from the same original $\Omega$.
     There are eight circuits $c_j$ between these register lists with
     at most one nonprivate gate each, its participants contained in the set
-    in row $j$. Each gate expansion has at most one monomial, coefficient
+    in row $j$ of the table. Each gate expansion has at most one monomial, coefficient
     sum at most one, at most one normalized pair effect and at most one
     normalized pair source per monomial. Their reference errors satisfy
     \begin{align}
@@ -1035,7 +1051,7 @@ with the retained-copy correction of
     \label{thm:chain_conditional_local_circuits}
     \lean{TNLean.MPS.AreaLaw.ChainSweep.local_stage_circuits_of_primitive_information}
     \leanok
-    \uses{def:chain_stage_participants,def:chain_sweep_frame_path,def:lattice_bounded_change,def:peps_circuit_source_bound,def:lattice_sheet_stack}
+    \uses{def:chain_one_band_information,def:chain_stage_participants,def:chain_sweep_frame_path,def:lattice_bounded_change,def:peps_circuit_source_bound,def:lattice_sheet_stack}
     Suppose $q\ge1$, $w\ge1$ and $0\le k<m$.
     Let $\Omega$ be a unit vector on the original chain and put
     $\delta=L^{-12}$. Assume the two before-birth bounds
@@ -1050,13 +1066,13 @@ with the retained-copy correction of
         I_\Omega([0,w)_L:E(M_0^{(L)},P_1)) & \le L^{-24}.
         \label{eq:chain_stage_boundary_information}
     \end{align}
-    For $k>0$, assume each of the eight information inequalities in the
-    table of Lemma~\ref{thm:chain_one_band_conditional_changes}, with
+    For $k>0$, assume the eight primitive information bounds of
+    Definition~\ref{def:chain_one_band_information}, with
     \begin{align}
         (M_0,a,A,B,C) & =(M_k^{(2)},kt,R_k,P_{k+1},P_k).
         \label{eq:chain_stage_left_information}
     \end{align}
-    For every $k$, assume the eight inequalities in that table with
+    For every $k$, assume also those eight bounds with
     \begin{align}
         (M_0,a,A,B,C) & =(\widehat M_k^{(L)},(k+1)t,R_k,R_{k+1},P_{k+1}).
         \label{eq:chain_stage_right_information}
@@ -1661,7 +1677,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
 
 \begin{lemma}[Information regions of an interior band]
     \label{thm:chain_band_physical_information}
-    \lean{TNLean.MPS.AreaLaw.OneBand.primitive_separation,
+    \lean{TNLean.MPS.AreaLaw.OneBand.main₅_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.main₆_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.primitive_separation,
         TNLean.MPS.AreaLaw.OneBand.primitive_information_of_logarithmic_separation}
     \leanok
     \uses{def:chain_one_band_assignments,def:chain_model}
@@ -1671,11 +1689,13 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     $[a+w,a+2w)_L$, with $A\ne C$ and $B\ne C$.
     No owner is prescribed outside these intervals, and $A=B$ is allowed.
     For all eight pairs $(T_j,E_j)$ in the table of
-    Lemma~\ref{thm:chain_one_band_conditional_changes},
+    Definition~\ref{def:chain_one_band_information},
     \begin{align}
         x\in T_j,\ y\in E_j & \quad\Longrightarrow\quad |x-y|\ge w.
         \label{eq:chain_band_separation}
     \end{align}
+    After the first main death the owner is $A$ on $[a-5w,a+w)_L$, and after
+    the second it is $B$ on $[a-6w,a+2w)_L$.
     In particular the exchange uses $E=Z\setminus Y$ and not the
     complement of $Y$; the death rows use their after-death sheets.
 

@@ -354,12 +354,12 @@ it generates a positive semidefinite operator on every nonempty chain:
 `ρ^{(N)}(M) ≥ 0` for all `N > 0`.
 
 Source: arXiv:1606.00608, Section 4, equation `eq:III_MPDOform`, lines 623--630. -/
-def IsMPDO [Fintype α] (M : MPTensor (α × α) (Fin D)) : Prop :=
+def IsMPDO (M : MPTensor (α × α) (Fin D)) : Prop :=
   ∀ N : ℕ, 0 < N → (mpo M N).PosSemidef
 
 /-- For an MPDO, Hermiticity of the density operators removes the conjugation:
 the adjoint tensor generates the spatially reflected density operators. -/
-theorem IsMPDO.mpo_adjointTensor_eq [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+theorem IsMPDO.mpo_adjointTensor_eq {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
     {N : ℕ} (hN : 0 < N) (σ τ : Fin N → α) :
     mpo (adjointTensor M) N σ τ =
       mpo M N (fun k => σ (Fin.rev k)) (fun k => τ (Fin.rev k)) := by
@@ -368,7 +368,7 @@ theorem IsMPDO.mpo_adjointTensor_eq [Fintype α] {M : MPTensor (α × α) (Fin D
 
 /-- The adjoint tensor of an MPDO is again an MPDO: its density operators are
 spatial reflections of positive semidefinite operators. -/
-theorem IsMPDO.adjointTensor [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M) :
+theorem IsMPDO.adjointTensor {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M) :
     IsMPDO (MPOTensor.adjointTensor M) := by
   intro N hN
   have href : mpo (MPOTensor.adjointTensor M) N =

@@ -43,17 +43,7 @@ theorem twoSiteParentInteractionMatrix_isStarProjection (A : MPSTensor d D) :
   constructor
   · have h := congrArg LinearMap.toMatrix' (parentInteraction_idempotent A 2)
     simp only [LinearMap.toMatrix'_mul] at h
-    rw [twoSiteParentInteractionMatrix]
-    change (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2)) *
-        (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2)) =
-      (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-        (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2))
-    rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))]
-    exact congrArg (Matrix.reindex (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))) h
+    rw [twoSiteParentInteractionMatrix, ← Matrix.reindex_mul, h]
   · simpa [Matrix.star_eq_conjTranspose] using
       (twoSiteParentInteractionMatrix_isHermitian A).eq
 

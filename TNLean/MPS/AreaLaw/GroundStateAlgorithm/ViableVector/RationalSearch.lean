@@ -198,12 +198,7 @@ theorem exists_viable_vector_of_rational_search_result
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (gridη gridκ gridε gridεb gridω : ℚ)
     (QZ : RationalRectMatrixCode
       ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n))
@@ -283,12 +278,7 @@ theorem exists_rationalSpanColumnFamily_of_rational_search_result
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (gridη gridκ gridε gridεb gridω : ℚ)
     (QZ : RationalRectMatrixCode
@@ -448,12 +438,7 @@ theorem exists_viable_vector_of_canonical_rational_search
       (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
     {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
@@ -633,12 +618,7 @@ theorem exists_rationalSpanColumnFamily_of_canonical_rational_search
       (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
     {A : Matrix (Fin n) (Fin n) ℂ}
@@ -732,12 +712,7 @@ theorem exists_rationalCoordinateData_of_canonical_rational_search
       (partialTraceFirst (vecMulVec x (star x)) - X) ≤ ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {η E κ ε εb δ ρ : ℚ} {RK RX θZ θK θX : ℝ}
     {A : Matrix (Fin n) (Fin n) ℂ}

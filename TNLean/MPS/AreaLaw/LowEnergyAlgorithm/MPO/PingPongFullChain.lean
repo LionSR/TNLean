@@ -12,8 +12,7 @@ import QICLean.Algebra.OperatorSchmidt.Bounds
 # Full-chain ALVV16 embedding of the Ping-Pong MPO
 
 This module provides:
-* `operatorSchmidtRank_le_of_submatrix_prod` and `operatorSchmidtRank_sum_smul_le`:
-  product-submatrix monotonicity and linear-combination subadditivity of operator Schmidt rank.
+* `operatorSchmidtRank_sum_smul_le`: the operator Schmidt rank of a linear combination.
 * `alvvCounterexampleLen`, `alvvCounterexampleWL`, `alvvCounterexampleWR`,
   `alvvCounterexamplePmid`, `alvvCounterexampleHam`: embedding of the Ping-Pong core into the
   full-chain two-window geometry of ALVV Proposition 5.7.
@@ -40,21 +39,7 @@ noncomputable section
 
 namespace TNLean.MPS.AreaLaw
 
-/-! ## Submatrix and linear-combination operator Schmidt rank bounds -/
-
-/-- Restricting a bipartite matrix along product maps `(fL, fR)` on the two subsystems does not
-increase operator Schmidt rank. -/
-theorem operatorSchmidtRank_le_of_submatrix_prod
-    {α β α' β' : Type*} [Fintype α] [Finite β] [Fintype α'] [Finite β']
-    (M : Matrix (α × β) (α × β) ℂ) (M' : Matrix (α' × β') (α' × β') ℂ)
-    (fL : α' → α) (fR : β' → β)
-    (h : ∀ a₁ a₂ b₁ b₂,
-      M' (a₁, b₁) (a₂, b₂) = M (fL a₁, fR b₁) (fL a₂, fR b₂)) :
-    Matrix.operatorSchmidtRank M' ≤ Matrix.operatorSchmidtRank M := by
-  have hM' : M' = M.submatrix (Prod.map fL fR) (Prod.map fL fR) := by
-    ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    exact h a₁ a₂ b₁ b₂
-  exact hM' ▸ Matrix.operatorSchmidtRank_submatrix_prod_le M fL fL fR fR
+/-! ## The operator Schmidt rank of a linear combination -/
 
 /-- Any `N`-term complex linear combination of bipartite matrices of operator Schmidt rank at
 most `D` has operator Schmidt rank at most `N * D`. -/
@@ -77,7 +62,7 @@ def alvvCounterexampleLen (B k ell : ℕ) : ℕ :=
 /-- Left-window two-local orthogonal projections: `WL (2 * ell - 1)` is `pinWindowOp` at the
 left core endpoint `2 * ell` (supported on `[2 * ell - 1, 2 * ell + 1)`), and all other left
 window terms are `0`. -/
-def alvvCounterexampleWL {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) :
+def alvvCounterexampleWL (q : ℕ) (B k ell : ℕ) :
     Fin (2 * ell) →
       Matrix (Fin (alvvCounterexampleLen B k ell) → Fin q)
         (Fin (alvvCounterexampleLen B k ell) → Fin q) ℂ :=
@@ -85,13 +70,13 @@ def alvvCounterexampleWL {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) :
     if r.val = 2 * ell - 1 then
       ManyBody.placeAt (X := fun _ : Fin (alvvCounterexampleLen B k ell) ↦ Fin q)
         ⟨2 * ell, by dsimp [alvvCounterexampleLen, pingPongCoreLen]; omega⟩
-        (pinWindowOp hq)
+        (pinWindowOp q)
     else 0
 
 /-- Right-window two-local orthogonal projections: `WR 0` is `pinWindowOp` at the right core
 endpoint `b = 2 * ell + pingPongCoreLen B k - 1` (supported on `[b, b + 2)`), and all other
 right window terms are `0`. -/
-def alvvCounterexampleWR {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) :
+def alvvCounterexampleWR (q : ℕ) (B k ell : ℕ) :
     Fin (2 * ell) →
       Matrix (Fin (alvvCounterexampleLen B k ell) → Fin q)
         (Fin (alvvCounterexampleLen B k ell) → Fin q) ℂ :=
@@ -100,7 +85,7 @@ def alvvCounterexampleWR {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) :
       ManyBody.placeAt (X := fun _ : Fin (alvvCounterexampleLen B k ell) ↦ Fin q)
         ⟨2 * ell + pingPongCoreLen B k - 1, by
           dsimp [alvvCounterexampleLen, pingPongCoreLen]; omega⟩
-        (pinWindowOp hq)
+        (pinWindowOp q)
     else 0
 
 /-- Placed middle core operator `Pmid` on `K = [2 * ell, 2 * ell + pingPongCoreLen B k)`. -/
@@ -126,7 +111,7 @@ def alvvCounterexampleHam {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) :
     Matrix (Fin (alvvCounterexampleLen B k ell) → Fin q)
       (Fin (alvvCounterexampleLen B k ell) → Fin q) ℂ :=
   ∑ a : (Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3,
-    Sum.elim (Sum.elim (alvvCounterexampleWL hq B k ell) (alvvCounterexampleWR hq B k ell))
+    Sum.elim (Sum.elim (alvvCounterexampleWL q B k ell) (alvvCounterexampleWR q B k ell))
       ![0, alvvCounterexamplePmid hq B k ell, 0] a
 
 /-- Polynomial evaluation commutes with placing an operator on a chain interval `Ksites`. -/
@@ -197,8 +182,8 @@ theorem alvvCounterexampleHam_eq_place {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ)
   have hlen : 2 ≤ pingPongCoreLen B k := by simp only [pingPongCoreLen]; omega
   have hsum : alvvCounterexampleHam hq B k ell =
       alvvCounterexamplePmid hq B k ell +
-        (∑ r : Fin (2 * ell), alvvCounterexampleWL hq B k ell r) +
-        (∑ r : Fin (2 * ell), alvvCounterexampleWR hq B k ell r) := by
+        (∑ r : Fin (2 * ell), alvvCounterexampleWL q B k ell r) +
+        (∑ r : Fin (2 * ell), alvvCounterexampleWR q B k ell r) := by
     simp only [alvvCounterexampleHam, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
       Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, zero_add, add_zero]
@@ -209,9 +194,9 @@ theorem alvvCounterexampleHam_eq_place {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ)
   congr 1
   · congr 1
     · exact place_placeAlong_interval_congr (by omega) (by omega) (by omega) _ _ _
-    · exact (place_placeAlong_singleSite eK' ⟨0, by omega⟩ (pinWindowOp hq)).symm
+    · exact (place_placeAlong_singleSite eK' ⟨0, by omega⟩ (pinWindowOp q)).symm
   · refine Eq.trans ?_ (place_placeAlong_singleSite eK' ⟨pingPongCoreLen B k - 1, by omega⟩
-      (pinWindowOp hq)).symm
+      (pinWindowOp q)).symm
     congr 1
 
 /-- A window term, either `0` or a copy of the projection `pinWindowOp` at a site of `S`, is an
@@ -219,7 +204,7 @@ orthogonal projection supported on `S`. -/
 private theorem windowTerm_properties {L q : ℕ} (hq : 2 ≤ q) {p : Prop} [Decidable p]
     {v : Fin L} {S : Finset (Fin L)} (hv : p → v ∈ S)
     {W : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    (hW : W = if p then ManyBody.placeAt (X := fun _ : Fin L ↦ Fin q) v (pinWindowOp hq) else 0) :
+    (hW : W = if p then ManyBody.placeAt (X := fun _ : Fin L ↦ Fin q) v (pinWindowOp q) else 0) :
     ManyBody.IsSupportedOn W S ∧ W.IsHermitian ∧ W * W = W ∧ W.PosSemidef ∧
       (1 - W).PosSemidef := by
   subst hW
@@ -243,31 +228,31 @@ theorem alvvCounterexample_valid {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) (hell 
     let b := 2 * ell + pingPongCoreLen B k - 1
     (0 + 2 * ell ≤ b ∧ b + 2 * ell ≤ L - 1) ∧
       (∀ r : Fin (2 * ell),
-        ManyBody.IsSupportedOn (alvvCounterexampleWL hq B k ell r)
+        ManyBody.IsSupportedOn (alvvCounterexampleWL q B k ell r)
           (interval L (0 + r.val) (0 + r.val + 2))) ∧
       (∀ r : Fin (2 * ell),
-        ManyBody.IsSupportedOn (alvvCounterexampleWR hq B k ell r)
+        ManyBody.IsSupportedOn (alvvCounterexampleWR q B k ell r)
           (interval L (b + r.val) (b + r.val + 2))) ∧
       (∀ r : Fin (2 * ell),
-        (alvvCounterexampleWL hq B k ell r).IsHermitian ∧
-        alvvCounterexampleWL hq B k ell r * alvvCounterexampleWL hq B k ell r =
-          alvvCounterexampleWL hq B k ell r ∧
-        (alvvCounterexampleWL hq B k ell r).PosSemidef ∧
-        (1 - alvvCounterexampleWL hq B k ell r).PosSemidef) ∧
+        (alvvCounterexampleWL q B k ell r).IsHermitian ∧
+        alvvCounterexampleWL q B k ell r * alvvCounterexampleWL q B k ell r =
+          alvvCounterexampleWL q B k ell r ∧
+        (alvvCounterexampleWL q B k ell r).PosSemidef ∧
+        (1 - alvvCounterexampleWL q B k ell r).PosSemidef) ∧
       (∀ r : Fin (2 * ell),
-        (alvvCounterexampleWR hq B k ell r).IsHermitian ∧
-        alvvCounterexampleWR hq B k ell r * alvvCounterexampleWR hq B k ell r =
-          alvvCounterexampleWR hq B k ell r ∧
-        (alvvCounterexampleWR hq B k ell r).PosSemidef ∧
-        (1 - alvvCounterexampleWR hq B k ell r).PosSemidef) ∧
+        (alvvCounterexampleWR q B k ell r).IsHermitian ∧
+        alvvCounterexampleWR q B k ell r * alvvCounterexampleWR q B k ell r =
+          alvvCounterexampleWR q B k ell r ∧
+        (alvvCounterexampleWR q B k ell r).PosSemidef ∧
+        (1 - alvvCounterexampleWR q B k ell r).PosSemidef) ∧
       (alvvCounterexamplePmid hq B k ell).PosSemidef := by
   intro L b
   have hWL (r : Fin (2 * ell)) := windowTerm_properties hq (p := r.val = 2 * ell - 1)
     (S := interval L (0 + r.val) (0 + r.val + 2))
-    (fun _ ↦ mem_interval.mpr (by dsimp; omega)) (W := alvvCounterexampleWL hq B k ell r) rfl
+    (fun _ ↦ mem_interval.mpr (by dsimp; omega)) (W := alvvCounterexampleWL q B k ell r) rfl
   have hWR (r : Fin (2 * ell)) := windowTerm_properties hq (p := r.val = 0)
     (S := interval L (b + r.val) (b + r.val + 2))
-    (fun _ ↦ mem_interval.mpr (by dsimp [b]; omega)) (W := alvvCounterexampleWR hq B k ell r) rfl
+    (fun _ ↦ mem_interval.mpr (by dsimp [b]; omega)) (W := alvvCounterexampleWR q B k ell r) rfl
   refine ⟨⟨by dsimp [b, pingPongCoreLen]; omega,
       by dsimp [L, b, alvvCounterexampleLen, pingPongCoreLen]; omega⟩,
     fun r ↦ (hWL r).1, fun r ↦ (hWR r).1, fun r ↦ (hWL r).2, fun r ↦ (hWR r).2, ?_⟩

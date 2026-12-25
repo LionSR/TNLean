@@ -474,7 +474,7 @@ private lemma mixedMapLM_eq_zero_of_isIdempotentElem
 left-canonical blocks of equal bond dimension that are not gauge-phase
 equivalent, the rectangular mixed transfer spectral radius is `< 1`. -/
 private lemma mixedTransferSpectralRadius₂_lt_one_of_dim_eq
-    [NeZero D₁] [NeZero D₂]
+    [NeZero D₂]
     (A : MPSTensor d D₁) (B : MPSTensor d D₂)
     (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
     (hA_left : ∑ i : Fin d, (A i)ᴴ * A i = 1)

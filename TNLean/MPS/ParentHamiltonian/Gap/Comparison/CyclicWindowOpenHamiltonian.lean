@@ -194,13 +194,12 @@ variable {R N : ℕ}
 /-- A term of the translates of `h` on the ring acts at a configuration \(σ\) as `h` on the
 cyclic restriction to its window, read at the window of \(σ\). -/
 theorem toEuclideanLin_translationInvariant_term_apply (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α))
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
+    (v : EuclideanSpace ℂ (Fin N → α))
     (σ : (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) v σ =
       Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i σ)
           v) (extractWindow R i σ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hRN i, Matrix.toLpLin_apply,
     Matrix.toLpLin_apply]
   change Matrix.mulVec (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.ringWindow hRN i) h)
@@ -213,14 +212,12 @@ theorem toEuclideanLin_translationInvariant_term_apply (hRN : R ≤ N)
 /-- A term of the translates of `h` on the ring is the cyclic average of the conjugates of `h`
 by the restrictions to its window. -/
 theorem toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (hRN : R ≤ N)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) :
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) =
       (((Fintype.card α ^ R : ℕ) : ℂ)⁻¹) • ∑ τ : (Fin N → α),
         (LinearMap.withLpMap 2 (cyclicRestrictₗ R i
             τ)).adjoint ∘ₗ Matrix.toEuclideanLin h ∘ₗ
           LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   ext v σ
   rw [toEuclideanLin_translationInvariant_term_apply hRN,
     inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply hRN]
@@ -230,10 +227,8 @@ of `W` sites becomes, in the coordinates of that block, the corresponding term o
 translates of `h` on the ring of `W` sites, acting independently on every spectator
 configuration. -/
 theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
-    {W : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
+    [NeZero N] {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
     (q : Fin W) (hqR : q.val + R ≤ W) :
-    haveI : NeZero N := NeZero.of_pos s.pos;
-    haveI : NeZero W := NeZero.of_pos q.pos;
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).toLinearEquiv.toLinearMap.comp
         ((Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))).comp
@@ -242,8 +237,6 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant W h).term q)))).toLinearMap := by
-  have : NeZero N := NeZero.of_pos s.pos
-  have : NeZero W := NeZero.of_pos q.pos
   apply LinearMap.ext
   intro x
   apply PiLp.ext
@@ -280,15 +273,13 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
 ring is `h` on the active block, acting independently on every spectator configuration. Source:
 PGVWC07, arXiv:quant-ph/0608197, Theorem 11 proof, lines 1418–1422. -/
 theorem cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply
-    (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
+    [NeZero N] (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
     (ψ : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
         (Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) ψ) =
       ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - R) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin h))
         (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i ψ) := by
-  have : NeZero N := NeZero.of_pos i.pos
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   let e := cyclicActiveBlockConfigEquiv (α := α) R hRN i
   apply U.symm.injective

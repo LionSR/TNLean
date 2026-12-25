@@ -324,6 +324,7 @@ configurations of the $n$ sites.
         MPSPreparation.blockInputCfg_eq_placeCfg,
         MPSPreparation.mul_self_le_pow_of_isInjective_block,
         MPSPreparation.le_pow_sub_one_of_mul_self_le,
+        MPSPreparation.exists_injective_cfg_last_eq_zero,
         MPSPreparation.exists_isMeasurementConversion_blockIsometryState}
     \leanok
     \uses{thm:ldp_unequal_tree_isometry, thm:ldp_unequal_tree_rounds, lem:ldp_balanced_widths,
@@ -353,7 +354,8 @@ configurations of the $n$ sites.
     bounded depth, by Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint} for
     the boundedly many lengths of the leaves, applies the leaves in one round.
     The output is the state of the blocks as in
-    Lemma~\ref{thm:ldp_approximating_state_depth}.
+    Lemma~\ref{thm:ldp_approximating_state_depth}. The same construction for
+    superpositions of several pairs is Lemma~\ref{thm:ldp_coherent_supported_blocks}.
 \end{proof}
 
 \begin{lemma}[Preparation with measurements in depth $O(\log\log(N/\varepsilon))$, every chain length]

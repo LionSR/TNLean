@@ -121,12 +121,17 @@
     Induct on the bond dimension $k$, splitting along a nontrivial invariant
     orthogonal projection whenever the family is reducible. Passing to the
     nonzero diagonal blocks and rescaling each into left-canonical periodic
-    form yields $D_{\mathrm{diag}}$. For any $q$ consecutive blocks of length
-    $R$, expanding a word of $T$ along the upper-triangular block chain can
-    change diagonal block index at most $m-1$ times; hence at least one block
-    stays inside a single diagonal block and is annihilated by
-    $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$. The commuting projections
-    $P_i=\tau_{iR}(h)$ therefore satisfy
+    form yields $D_{\mathrm{diag}}$. Let
+    $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$ and consider $q$ consecutive intervals
+    of length $R$. The words $T^w$ with $|w|=R$ are block upper triangular with
+    diagonal blocks $B_j^w$, and $h$ annihilates $G_{B_j}(R)$ for every $j$, so
+    each matrix $\sum_{w'}h_{w,w'}T^{w'}$ is strictly block upper triangular.
+    Applying $h$ on $m$ distinct intervals to a vector of $G_T(qR)$ replaces the
+    words on these intervals by such matrices. Since there are $m$ blocks, a
+    product of block-upper-triangular matrices with $m$ strictly
+    block-upper-triangular factors is zero. Every product of $m$ distinct
+    projections among $P_i=\tau_{iR}(h)$ thus annihilates $G_T(qR)$, and these
+    commuting projections satisfy
     $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$ by
     Lemma~\ref{lem:commuting_projections_counting_bound}. Evaluating
     $\omega$ and using translation invariance yields

@@ -27,34 +27,86 @@
     $2(\eta+2)\rho\leq\delta w^2$ and $\rho\leq w/2$.
 \end{proof}
 
-\begin{theorem}[The same physical soft Hamiltonian has windows and tensors]
-    \label{thm:physical_soft_windows_and_mpo}
-    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo}
-    \leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    For the preceding uniformly chosen $m$ and $t=3m$, the same
-    actual physical $\widetilde H$ has both directed window
-    comparisons and, for every $\xi>0$, actual operator tensors
-    of the dimension $D$ specified in
-    Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy}, with error
-    $\|\widetilde H-T\|\leq\xi$.
-    The regional minima and original ground data are constructed
-    before $\epsilon$, and the soft ground energy is its actual
-    minimum. The cluster order depends only on $N,m,\xi$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    Use the constructed window theorem and retain its literal
-    soft Hamiltonian. Its regional lower bound and
-    $\epsilon\leq\epsilon_J$ supply the lower energy for the heat
-    construction. Mask the actual internal bonds of the interval,
-    derive the original support and norm bounds, and apply the
-    full soft-Hamiltonian tensor construction.
-\end{proof}
-
+At this scale Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy} applies to the
+same soft Hamiltonian and gives, for every $\xi>0$, operator tensors of the
+dimension stated there within norm $\xi$; the cluster order depends only on
+$N,m,\xi$.
 These are corrected one-interval results, using scale three times order,
 the proved exponential-moment residual and the interaction-label cluster
 estimate. The false printed uniform energy and physical-support cluster
 claims remain unmarked and their counterexamples remain in
 \cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approximation}.
 
+
+\section{The spectral gap after soft truncation}
+
+\begin{lemma}[Eigenvalue count under a truncation]
+    \label{lem:truncation_eigenvalue_count}
+    \lean{Submodule.finrank_spectralSpanLE_le_of_truncation,
+        Submodule.finrank_le_finrank_spectralSpanLE,
+        TNLean.MPS.AreaLaw.finrank_spectralSpanLE_softTruncation_le}
+    \leanok
+    Let $K$, $K'\ge0$ and $0\le B\le\beta$ be operators on a finite-dimensional Hilbert
+    space, and let $U$ be a subspace whose orthogonal projection commutes with $K'$.
+    Suppose that $\langle v,K'v\rangle\ge\tau\|v\|^2$ for $v\in U^\perp$ and
+    $\langle u,(K-K')u\rangle\le\kappa\|K'u\|^2$ for $u\in U$, with $\kappa\ge0$. If
+    $0\le w$, $c\le w$ and $\tau\ge2(w+\beta)$, $\tau>0$, then the number of eigenvalues
+    of $K'+B$ up to $c$ is at most the number of eigenvalues of $K+B$ up to
+    \begin{align*}
+        c+2\left(\frac{2\beta^2}\tau+\kappa(w+\beta)^2\right).
+    \end{align*}
+    In particular, let $X,R\ge0$ commute, let $m\ge2$ and $t\ge4(w+\beta)$, $t>0$. The
+    number of eigenvalues of $h_{t,m}(X)+R+B$ up to $c$ is at most the number of
+    eigenvalues of $X+R+B$ up to $c+(8\beta^2+4(w+\beta)^2)/t$.
+\end{lemma}
+\begin{proof}\leanok
+    Let $\varphi$ be a unit vector in the spectral space of $K'+B$ up to $c$. Then
+    $\|K'\varphi\|\le w+\beta$, so the component $v$ of $\varphi$ in $U^\perp$ satisfies
+    $\|v\|\le(w+\beta)/\tau\le1/2$. Replacing $\varphi$ by its component $u$ in $U$ changes
+    the energy of $B$ by at most $2\beta\|v\|$, does not increase the energy of $K'$, and
+    changes $K'$ to $K$ at the cost of $\kappa(w+\beta)^2$. Since $\|u\|^2\ge3/4$, the
+    energy of $K+B$ in $u/\|u\|$ is at most the stated bound. The projection on $U$ is
+    injective on the spectral space, and a space on which the energy of $K+B$ is at most
+    $c'$ has dimension at most the number of eigenvalues up to $c'$.
+
+    For the soft truncation take for $U$ the spectral space of $X$ below $t$. Above $t$
+    one has $h_{t,m}\ge t/2$, and below $t$ one has $x-h_{t,m}(x)\le2h_{t,m}(x)^2/t$.
+\end{proof}
+
+\begin{theorem}[Spectral gap after soft truncation]
+    \label{thm:soft_hamiltonian_spectral_gap}
+    \lean{TNLean.MPS.AreaLaw.exists_softHamiltonian_spectral_gap,
+        TNLean.MPS.AreaLaw.exists_softHamiltonian_cluster_gap,
+        TNLean.MPS.AreaLaw.finrank_spectralSpanLE_softHamiltonian}
+    \leanok
+    \uses{lem:truncation_eigenvalue_count}
+    There is a constant $C$ with the following property. Let $H=\sum_ih_i$ be a finite open
+    chain with $0\le h_i\le1$, with a unique ground state of energy $\mu$ and spectral gap
+    $\gamma>0$. Let $A_J$ be the sum of the terms inside an interval $J$, with ground energy
+    $e_J$, let $e_J-10\le\varepsilon'_J\le e_J$ and $m\ge2$, and put
+    \begin{align*}
+        \widetilde H=H-A_J+\varepsilon'_J\Id+h_{t,m}(A_J-\varepsilon'_J\Id).
+    \end{align*}
+    If $t\ge C/\gamma$, then $\widetilde H$ has a unique ground state and a spectral gap
+    between $\gamma/2$ and $2\gamma$.
+
+    If the ground energy $\mu$ has multiplicity $r$ and $t\ge C(\gamma+1/\gamma)$, then
+    $\widetilde H$ has $r$ eigenvalues in $[\mu-\gamma/4,\mu]$, its other eigenvalues are at
+    least $\mu+3\gamma/4$, and one of them is at most $\mu+\gamma$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:truncation_eigenvalue_count}
+    Subtract $\varepsilon'_J$ and the ground energies of the sums on the two sides of $J$.
+    Then $H$ becomes $X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, a positive operator $R$ that
+    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$, and
+    its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
+    with $\beta=2$ and $w=\gamma+12$, the number of eigenvalues of $\widetilde H$ up to
+    $c\le\mu+\gamma$ is at most the number of eigenvalues of $H$ up to $c+\gamma/4$. It is
+    at least the number of eigenvalues of $H$ up to $c$, because $\widetilde H\le H$. The
+    statement for multiplicity $r$ follows by comparing these numbers. For $r=1$ the
+    gap is at most one, so that $\gamma+1/\gamma\le2/\gamma$.
+\end{proof}
+
+This is the assertion on the gap in~\cite[lines 1195--1201]{Arad2016RigorousRG}. The
+energy estimate from which it is derived there is false
+\cite{gap:alvv16_soft_truncation_energy_estimate} and is not used.

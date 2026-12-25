@@ -125,9 +125,9 @@ polynomial MPS Ritz conclusion.
 
 \begin{lemma}[Independent window, count, and Chebyshev tradeoff bounds]
     \label{lem:interleaved_filter_scale_count}
-    \lean{Real.one_le_interleaved_log_scale,
+    \lean{Real.one_le_log_scale,
         Real.exists_interleaved_log_absorption_constant,
-        Real.interleaved_log_polynomial_base_le,
+        Real.log_mul_sq_le_of_le_log_scale,
         Real.interleaved_filter_scale_count_bounds,
         Real.interleaved_filter_scale_dominates_width,
         Real.log_filter_margin_le,
@@ -1205,8 +1205,7 @@ refinement.
 
 \begin{theorem}[Unified sample-once $D s^2$ output with polynomial bond and energy]
     \label{thm:alvv_sample_once_unified_output}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy,
-        TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
     \leanok
     \uses{def:alvv_sample_once_tree_objects,def:soft_word_energy_update,def:balanced_regional_energy_assignment}
     There exist universal constants $C_{\mathrm{tail}}, C_{\mathrm{scale}} \ge 21$ and
@@ -1237,7 +1236,9 @@ refinement.
     the unconditional $M \le D s^2$ node profile and both Borel bounds
     $\mathbb{P}(\mathcal{G}^c) \le (L - 1)\beta$ and
     $\mathbb{P}(\mathcal{G}) \ge 1 - (L - 1)\beta$ of~(\ref{eq:ch35_so_tree_failure}) hold at
-    $\xi$, and every product-Haar choice in $\mathcal{G}$ simultaneously carries:
+    $\xi$, with $\mathbb{P}(\mathcal{G}^c) < 1/L$ and $\mathbb{P}(\mathcal{G}) > 1 - 1/L$ when
+    $L \ge 2$ and $\beta = 1/L^2$ (a case in which $(L + 1)^{-2} \le \beta$), and every
+    product-Haar choice in $\mathcal{G}$ simultaneously carries:
     \begin{enumerate}
         \item a recursive same-family regional energy assignment $e$ satisfying all
               conclusions of Lemma~\ref{lem:alvv_sample_once_root_energy};
@@ -1250,7 +1251,7 @@ refinement.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,lem:physical_dg_automatic_refinement,lem:alvv_sample_once_scalar_polynomial_bound,lem:alvv_sample_once_root_energy,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
+    \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,lem:physical_dg_automatic_refinement,lem:alvv_sample_once_scalar_polynomial_bound,lem:alvv_sample_once_root_energy,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps,thm:physical_ld_canonical_tree_output}
     Combine Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} (retaining the calibrated
     targets $T_J$ and ordered-word viability certificates),
     Lemma~\ref{lem:physical_dg_automatic_refinement}, and
@@ -1262,7 +1263,9 @@ refinement.
     (\ref{eq:ch35_so_radius_dom_scalar}) of Lemma~\ref{lem:alvv_sample_once_scalar_bounds},
     the common radius satisfies $0 < \xi \le \xi_{\max}$, so
     Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure} supplies both the unconditional
-    $M$-profile and the Borel event $\mathcal{G}$ at $\xi$. On each choice in $\mathcal{G}$,
+    $M$-profile and the Borel event $\mathcal{G}$ at $\xi$. For $L \ge 2$ and
+    $\beta = 1/L^2$, the strict bounds follow from $(L - 1)/L^2 < 1/L$, as in
+    Theorem~\ref{thm:physical_ld_canonical_tree_output}. On each choice in $\mathcal{G}$,
     Lemma~\ref{lem:alvv_sample_once_root_energy} builds the recursive energy assignment from
     the same families $F_J$, Lemma~\ref{lem:full_interval_viability} converts root viability
     into $3/200$-closeness of $W_0$ to $G$, Lemma~\ref{lem:physical_dg_native_root_filter_trim}
@@ -1273,34 +1276,6 @@ refinement.
     produces the refined iterate $S$, its $\rho$-close native image $W$, and the mutually
     $\eta/2$-close $r$-dimensional Ritz subspace $R \le W$ of open-MPS bond at most
     $B_{\mathrm{out}}$.
-\end{proof}
-
-\begin{corollary}[Flagship high-probability sample-once $D s^2$ output at $\beta = 1/L^2$]
-    \label{cor:alvv_sample_once_unified_high_prob}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}
-    \leanok
-    \uses{def:alvv_sample_once_tree_objects,def:soft_word_energy_update,def:balanced_regional_energy_assignment}
-    In Theorem~\ref{thm:alvv_sample_once_unified_output}, if $L \ge 2$ and $\beta = 1/L^2$,
-    then $(L + 1)^{-2} \le \beta$, so the exact polynomial bounds
-    \begin{align}
-        \max\{D, s, M\}  & \le C\bigl((L + 1)(r + 1)\bigr)^{k_{\mathrm{poly}}},               &
-        B_{\mathrm{out}} & \le C\bigl((L + 1)(r + 1)(1 + \eta^{-1})\bigr)^{k_{\mathrm{poly}}}
-        \label{eq:ch35_so_high_prob_poly}
-    \end{align}
-    hold with universal constants obeying~(\ref{eq:ch35_so_univ_deg_prefactor}), the Borel
-    joint success event $\mathcal{G}$ obeys $\mathbb{P}(\mathcal{G}^c) < 1/L$ and
-    $\mathbb{P}(\mathcal{G}) > 1 - 1/L$, and every choice in $\mathcal{G}$ simultaneously
-    carries the recursive same-family energy assignment, the $3/200$-close native root, and
-    the mutually $\eta/2$-close $r$-dimensional Ritz subspace of open-MPS bond at most
-    $B_{\mathrm{out}}$.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:alvv_sample_once_unified_output,thm:physical_ld_canonical_tree_output}
-    Since $L \ge 2$, we have $0 < 1/L^2 < 1$ and $(L + 1)^{-2} \le 1/L^2$. Instantiating
-    Theorem~\ref{thm:alvv_sample_once_unified_output} at $\beta = 1/L^2$ immediately gives
-    (\ref{eq:ch35_so_high_prob_poly}), and
-    Theorem~\ref{thm:physical_ld_canonical_tree_output} upgrades
-    $\mathbb{P}(\mathcal{G}^c) \le (L - 1)/L^2$ to strict $> 1 - 1/L$ success probability.
 \end{proof}
 
 \begin{theorem}[Printed final-refinement iteration count on the sample-once $D s^2$ tree]

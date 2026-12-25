@@ -14,40 +14,18 @@
     and a closing matrix whose trace contraction equals $W$.
     The tensors and closing matrix are chosen for the whole operator,
     before its variable row and column configurations. The dimension
-    $\chi$ and the overlap length may vanish.
+    $\chi$ and the overlap length may vanish. In particular every member of
+    the family (\ref{eq:interval_mpo_transfer_factor}) keeps the virtual
+    dimension of the matrix from which it is formed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_transfer_entry_coordinates,thm:trace_interval_slice_configuration_extend}
-    Write $W$ in the natural conditional form
-    (\ref{eq:interval_transfer_entry_coordinates}). Substitute the trace
-    presentation of $V$ and apply
-    Lemma~\ref{thm:trace_interval_slice_configuration_extend}.
-\end{proof}
-
-\begin{lemma}[A common transferred family at the same trace dimensions]
-    \label{thm:interval_trace_common_family_transfer}
-    \lean{TNLean.MPS.AreaLaw.changingRegionalMiddleFamily_trace_and_global_decomposition}
-    \leanok
-    \uses{thm:interval_trace_factor_transfer,thm:regional_middle_exterior_transfer}
-    Under (\ref{eq:interval_mpo_transfer_endpoints}), let $q\ge1$ and let
-    $V_t$, $t\in\iota$, be a finite family on $\mathcal C(E)$, each with
-    a trace presentation of virtual dimension $\chi_t$. Define the same
-    prescribed carrier $I$ and matrices $W_r$ by
-    (\ref{eq:interval_mpo_transfer_index}) and
-    (\ref{eq:interval_mpo_transfer_factor}). Then
-    $|I|=|\iota|q^{2|E\setminus J|+2|J\setminus E|}$, and the member
-    indexed by $(t,\alpha_r,\alpha_c,\eta_r,\eta_c)$ has a trace
-    presentation of dimension exactly $\chi_t$ on $J$.
-    The family is chosen before every exterior family. For every later
-    exterior family $M_t$, there is an exterior family $M'_r$ giving the
-    same whole-chain operator as in
-    (\ref{eq:interval_mpo_transfer_decomposition}). Empty carriers and
-    empty overlaps are allowed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:interval_trace_factor_transfer,thm:regional_middle_exterior_transfer}
-    Apply Lemma~\ref{thm:interval_trace_factor_transfer} to each prescribed
-    member. The two configuration pairs give the stated cardinality.
-    The regional exterior-transfer identity gives the decomposition for
-    every later exterior family, without changing the middle matrices.
+    By (\ref{eq:interval_transfer_entry_coordinates}), an entry of $W$ vanishes
+    unless its row and column agree with the prescribed configurations on
+    $J\setminus E$, and is then the entry of $V$ whose configurations are the
+    prescribed ones on $E\setminus J$ and the given ones on $E\cap J$. This is
+    the right-hand side of (\ref{eq:trace_interval_slice_configuration_extend})
+    for the trace presentation of $V$, so
+    Lemma~\ref{thm:trace_interval_slice_configuration_extend} gives the tensors
+    on $J$ and the closing matrix.
 \end{proof}

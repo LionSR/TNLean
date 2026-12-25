@@ -122,7 +122,7 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
 
 \begin{remark}[On-site symmetries]%
     \label{rem:mposym_onsite}
-    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,cor:virtual_rep_cocycle,def:mpo_family}
+    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,thm:virtual_rep_injective,lem:cocycle_of_assoc,def:mpo_family}
     A representation $u\colon G\to\GL_d(\C)$ acts on a chain of $N$ sites by
     $u_g^{\otimes N}$, the periodic operator of the bond-dimension-one tensor
     $T_g^{ij}=u(g)_{ij}$; as in \cite[Section~4]{GarreRubio2023MPOSym},
@@ -132,7 +132,7 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
     Lemma~\ref{thm:virtual_symmetry_eq} carries the physical symmetry to
     the virtual bond space, where the bond operators form a projective
     representation classified by its second-cohomology class in
-    $H^2(G,\C^\times)$ (Corollary~\ref{cor:virtual_rep_cocycle}).
+    $H^2(G,\C^\times)$ (Theorem~\ref{thm:virtual_rep_injective}).
     % Source anchor: arXiv:2203.12563, Papers/2203.12563/REsubmission.tex,
     %   lines 658 (on-site operators as bond-dimension-one blocks) and
     %   840--856 (reduction to the second-cohomology classification).
@@ -1184,7 +1184,8 @@ $N$-th power of one phase.
     \uses{thm:mposym_su24_reps3_nimreps,def:mposym_dual_nimrep}
     Let $M$ be a dual action satisfying (\ref{eq:mpo_nimrep}) on a finite
     set of blocks, with the unit acting as the identity. Every label of
-    either ring is self-dual, so every $M_a$ is symmetric.
+    either ring is self-dual, so every $M_a$ is symmetric. In the statements
+    about indecomposable matrices the set of blocks is nonempty.
     \begin{enumerate}
         \item For $\mathrm{Rep}(S_3)$, every block lies in a direct summand
               isomorphic to the $\Z_1$, $\Z_2$, $\Z_3$ or $S_3$ phase of

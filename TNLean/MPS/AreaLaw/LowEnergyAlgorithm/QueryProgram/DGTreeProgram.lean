@@ -33,6 +33,14 @@ dimension at most `D s` and avoiding any `Bop ^ c` MPO bond blowup):
   and `cost_dgAlgorithmProgram_le`: evaluation, unconditional MPS/MPO bond certification under
   every valid oracle, and unconditional declared cost bound under every oracle.
 
+This program is not the low-density program `ldAlgorithmProgram` at special parameters. That one
+applies all words of length `c ≈ log_D s` in a single round, so that the operators have bond
+dimension `Bop ^ c`; here `Bop` is polynomial in `L` and `c` may grow like `log L`, which would give
+`L ^ O(log L)` instead of a polynomial. Conversely the low-density program cannot trim after each
+letter, because every round lowers the energy cutoff by `3 w`; only a spectral gap makes the spaces
+at the two cutoffs equal. The two programs share one round, `sampleWordTrimProgram`, and the
+refinement `treeFilterRitzProgram`.
+
 **Scope restriction (cost model):** the cost bounds (`dgMacroStepCost`, `dgMergeNodeCost`,
 `dgAlgorithmCostBound`, `cost_dgMergeTreeProgram_le`, and `cost_dgAlgorithmProgram_le`) charge
 declared textbook polynomial query costs in exact arithmetic rather than a bit-level running time;
@@ -127,16 +135,12 @@ noncomputable def dgMacroLoopProgram {L q : ℕ} (p r : ℕ) (hpr : p ≤ r) (hr
       ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
   | 0, _ => pure W₀
   | m + 1, hm =>
-      let Bloop := dgTreeLoopBond q width D c s xi
-      let Bword := dgTreeWordImageBond q width D Bop c s xi
       let sm := dgMacroSampleSize D c s m
       do
         let Wm ← dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u m (Nat.le_of_succ_le hm)
-        let Samp ← FreeM.lift (ALVVQuery.sampleSubspace p r hpr hrL
-          (dgMacroInputDim D c s m) Bloop sm Wm (u ⟨m, hm⟩))
-        let V ← FreeM.lift (ALVVQuery.applyWordFamily p r hpr hrL D Bop 1 sm Bloop
-          fam.fst fam.snd Samp)
-        FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL (D * sm) Bword xi V)
+        sampleWordTrimProgram p r hpr hrL (dgMacroInputDim D c s m)
+          (dgTreeLoopBond q width D c s xi) sm D Bop 1 (D * sm)
+          (dgTreeWordImageBond q width D Bop c s xi) xi fam Wm (u ⟨m, hm⟩)
 
 /-- The part of a merge for degenerate ground spaces that turns the tensor product of the spaces of
 the two halves into the new space: the `c + 1` rounds of sampling, improving and trimming, with the
@@ -206,8 +210,9 @@ private theorem eval_dgMacroLoopProgram_of_valid {L q : ℕ}
   induction m with
   | zero => rfl
   | succ m ih =>
-    simp only [dgMacroLoopProgram, dgFactorDMacroLoop, FreeM.eval_bind, FreeM.eval_lift,
-      ih (Nat.le_of_succ_le hm), ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]
+    simp only [dgMacroLoopProgram, dgFactorDMacroLoop, sampleWordTrimProgram, FreeM.eval_bind,
+      FreeM.eval_lift, ih (Nat.le_of_succ_le hm), ho.sampleSubspace, ho.applyWordFamily,
+      ho.collectiveTrim]
     rfl
 
 /-- Under any valid oracle `o`, evaluating `dgMergeTreeProgram` yields the merge tree with energy
@@ -249,61 +254,36 @@ private theorem forallQueries_isBondBounded_dgMacroLoopProgram_of_valid {L q : �
   | succ m ih =>
     obtain ⟨hQm, hprev, _⟩ := ih (Nat.le_of_succ_le hm)
     obtain ⟨hdimm, hBm⟩ := hprev (by omega)
-    set Wm := FreeM.eval o
-      (dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u m (Nat.le_of_succ_le hm))
     set sm := dgMacroSampleSize D c s m
     set s0 := dgMacroSampleSize D c s 0
     have hsm_le_s0 : sm ≤ s0 := Nat.mul_le_mul_right s (Nat.pow_le_pow_right hD (by omega))
-    set Samp := canonicalIntervalRangeSample L q p r sm Wm (u ⟨m, hm⟩)
-    have hdimS : Module.finrank ℂ Samp ≤ sm := finrank_canonicalIntervalRangeSample L q p r sm Wm _
-    have hBS : ∀ v ∈ Samp, IsIntervalOpenMPS hpr hrL (dgTreeLoopBond q width D c s xi) v :=
-      fun v hv ↦ hBm v (canonicalIntervalRangeSample_le Wm _ hv)
-    set V := ⨆ i, Samp.map
-      (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) 1 i).toLinearMap
-    have hdimV : Module.finrank ℂ V ≤ D * sm := by
-      have h1V := Submodule.finrank_iSup_map_le_card_mul Samp
-        (fun i ↦ (wordFamily (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (fam.snd j)) 1 i).toLinearMap)
-      simp only [Fintype.card_fin, pow_one] at h1V
-      exact h1V.trans (Nat.mul_le_mul hfamN hdimS)
-    have hBV : ∀ v ∈ V, IsIntervalOpenMPS hpr hrL (dgTreeWordImageBond q width D Bop c s xi) v := by
-      intro v hv
-      have hraw := isIntervalOpenMPS_iSup_wordFamily hpr hrL fam.snd hfamB hdimS hBS hv
-      rw [pow_one, pow_one] at hraw
-      exact IsOpenMPS.mono hraw (Nat.mul_le_mul_right _ (Nat.mul_le_mul hfamN hsm_le_s0))
-    have hspan : IsIntervalSpanWithRankBound L q p r (D * sm) xi
-        (intervalTrimSubspace L q p r xi (fun i ↦
-          ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q)))) :=
-      isIntervalSpanWithRankBound_intervalTrimSubspace hxi (stdOrthonormalBasis ℂ V) hdimV
+    obtain ⟨hQ, hdim, hB⟩ := forallQueries_isBondBounded_sampleWordTrimProgram_of_valid ho hpr hrL
+      (s := sm) (Dmax := D) (Bop := Bop) (power := 1) (dOut := D * sm)
+      (Bword := dgTreeWordImageBond q width D Bop c s xi) hxi (by rw [pow_one])
+      (by rw [pow_one, pow_one]
+          exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left D hsm_le_s0))
+      fam hfamN hfamB _ hdimm hBm (u ⟨m, hm⟩)
     have heval : FreeM.eval o (dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u
-        (m + 1) hm) = intervalTrimSubspace L q p r xi (fun i ↦
-        ((stdOrthonormalBasis ℂ V) i : EuclideanSpace ℂ (interval L p r → Fin q))) := by
-      simp only [dgMacroLoopProgram, FreeM.eval_bind, FreeM.eval_lift, ho.sampleSubspace,
-        ho.applyWordFamily, ho.collectiveTrim]; rfl
-    have htrim_dim : Module.finrank ℂ (↥(FreeM.eval o
-        (dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u (m + 1) hm))) ≤ D * sm :=
-      heval ▸ (finrank_intervalTrimSubspace_le L q p r xi _).trans hdimV
-    have htrim_B : ∀ v ∈ FreeM.eval o
-        (dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u (m + 1) hm),
-        IsIntervalOpenMPS hpr hrL ((D * sm) * ⌈((D * sm : ℕ) : ℝ) / xi ^ 2⌉₊) v :=
-      fun _ hv ↦ isIntervalOpenMPS_of_isIntervalSpanWithRankBound hxi hpr hrL hspan (heval ▸ hv)
-    refine ⟨?_, ?_, ?_⟩
-    · simp only [dgMacroLoopProgram, forallQueries_bind, forallQueries_lift,
-        FreeM.eval_lift, ho.sampleSubspace, ho.applyWordFamily]
-      exact ⟨hQm, ⟨hdimm, hBm⟩, ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
-    · intro hsucc
-      have hdim_next : D * sm = dgMacroInputDim D c s (m + 1) := by
+        (m + 1) hm) = FreeM.eval o (sampleWordTrimProgram p r hpr hrL (dgMacroInputDim D c s m)
+          (dgTreeLoopBond q width D c s xi) sm D Bop 1 (D * sm)
+          (dgTreeWordImageBond q width D Bop c s xi) xi fam
+          (FreeM.eval o (dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u m
+            (Nat.le_of_succ_le hm))) (u ⟨m, hm⟩)) := FreeM.eval_bind _ _ _
+    refine ⟨?_, fun hsucc ↦ ?_, fun hlast ↦ ?_⟩
+    · simp only [dgMacroLoopProgram, forallQueries_bind]
+      exact ⟨hQm, hQ⟩
+    · have hdim_next : D * sm = dgMacroInputDim D c s (m + 1) := by
         dsimp only [sm, dgMacroInputDim, dgMacroSampleSize]
         rw [show c - m = (c - (m + 1)) + 1 by omega, pow_succ]; ring
       have hceil_mono : ⌈((D * sm : ℕ) : ℝ) / xi ^ 2⌉₊ ≤ ⌈((D * s0 : ℕ) : ℝ) / xi ^ 2⌉₊ := by
         apply Nat.ceil_mono; gcongr
-      exact ⟨hdim_next ▸ htrim_dim, fun v hv ↦ IsOpenMPS.mono (htrim_B v hv)
+      exact ⟨hdim_next ▸ heval ▸ hdim, fun v hv ↦ IsOpenMPS.mono (hB v (heval ▸ hv))
         ((Nat.mul_le_mul (Nat.mul_le_mul_left D hsm_le_s0) hceil_mono).trans (le_max_right _ _))⟩
-    · intro hlast
-      have hsm_eq : sm = s := by
+    · have hsm_eq : sm = s := by
         have hmc : m = c := by omega
         subst hmc; simp [sm, dgMacroSampleSize]
-      exact ⟨hsm_eq ▸ htrim_dim, fun v hv ↦ IsOpenMPS.mono (hsm_eq ▸ htrim_B v hv)
-        (le_max_right _ _)⟩
+      rw [hsm_eq] at hdim hB heval
+      exact ⟨heval ▸ hdim, fun v hv ↦ IsOpenMPS.mono (hB v (heval ▸ hv)) (le_max_right _ _)⟩
 
 /-- **Unconditional MPS and MPO bond certification of `dgMergeTreeProgram`.** -/
 theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
@@ -312,7 +292,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
@@ -321,6 +301,9 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ D * s ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dgTreeNodeBond q width D s xi) v := by
+  have hD1 : 1 ≤ D := Nat.one_le_iff_ne_zero.mpr fun h ↦ by
+    simp only [h, zero_mul, Nat.le_zero, pow_eq_zero_iff'] at hleaf
+    omega
   refine forallQueries_isBondBounded_energyMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth
     hD hB hleaf (le_max_left _ _) _ (fun p r hpr hrL _ fam W₀ hfamN hfamB hdimW hBW ↦ ?_) p r hpr
     hrL
@@ -342,7 +325,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
@@ -351,7 +334,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded
       (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) := by
   have h := forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
-    hwidth hD hD1 hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl
+    hwidth hD hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl
   refine forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
     ⟨?_, ?_⟩
   · rw [forallQueries_bind]
@@ -371,7 +354,8 @@ private theorem cost_dgMacroLoopProgram_le {L q : ℕ} (o : {ι : Type} → ALVV
   induction m with
   | zero => simp [dgMacroLoopProgram]
   | succ m ih =>
-    simp only [dgMacroLoopProgram, FreeM.cost_bind, FreeM.cost_lift, ALVVQuery.queryCost]
+    simp only [dgMacroLoopProgram, sampleWordTrimProgram, FreeM.cost_bind, FreeM.cost_lift,
+      ALVVQuery.queryCost]
     have hsm_le : dgMacroSampleSize D c s m ≤ dgMacroSampleSize D c s 0 :=
       Nat.mul_le_mul_right s (Nat.pow_le_pow_right hD1 (by omega))
     have hQ_le : dgMacroInputDim D c s m ≤ D ^ 2 * dgMacroSampleSize D c s 0 :=

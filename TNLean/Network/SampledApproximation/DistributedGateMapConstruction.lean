@@ -563,41 +563,6 @@ theorem exists_uniform_message_sampled_network
   exact exists_uniform_approximate_sampled_network size hsize P X physicalDim V C₀ b b n d le_rfl
     C_N C_D    hN₀ hphysical₀ harity₀ hlifetime₀ hExpandedAvailability p hp
 
-/-- Exact original message-containing expansions yield uniform literal operator
-networks for the original physical density. The resource constants and the
-original exact expansions are fixed independently of the requested accuracy.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 32–43,
-137–175 and 565–588. -/
-theorem exists_uniform_exact_message_sampled_network
-    (r₀ m₀ : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ)
-    (hExactMessageExpansion : ∀ L,
-      ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
-        (C₀ L).circuit.IsMessageResourceBounded r₀ m₀ K
-          (C_M * (size L) ^ z) (C_C * (size L) ^ v) lists ∧
-        (K : ℝ) ≤ C_K * (size L) ^ u ∧
-        (C₀ L).circuit.IsMessageGateApproximation 0 lists (C₀ L).gateMaps)
-    (p : ℝ) (hp : 0 < p) :
-    ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b b n d C_N C_D (hN₀ L) r p C_p α := by
-  classical
-  have hAvailability : ∀ q : ℕ,
-      ∃ (r m : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ), ∀ L,
-          ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
-            (C₀ L).circuit.IsMessageResourceBounded r m K
-              (C_M * (size L) ^ z) (C_C * (size L) ^ v) lists ∧
-            (K : ℝ) ≤ C_K * (size L) ^ u ∧
-            (C₀ L).circuit.IsMessageGateApproximation ((size L) ^ q)⁻¹
-              lists (C₀ L).gateMaps := by
-    intro q
-    refine ⟨r₀, m₀, C_K, C_C, C_M, u, v, z, ?_⟩
-    intro L
-    obtain ⟨lists, K, hresources, hK, hExact⟩ := hExactMessageExpansion L
-    have hL0 : 0 ≤ (size L) := (by norm_num : (0 : ℝ) ≤ 2).trans (hsize L)
-    exact ⟨lists, K, hresources, hK,
-      hExact.mono (inv_nonneg.mpr (pow_nonneg hL0 q))⟩
-  exact exists_uniform_message_sampled_network size hsize P X physicalDim V C₀ b n d C_N C_D
-    hN₀ hphysical₀ harity₀ hlifetime₀ hAvailability p hp
-
 end QuantumCircuit.Party.GateMapConstruction
 
 end UniformMessageGateCompression

@@ -244,8 +244,8 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
     refine ⟨fun j ↦ (μ j) ^ N • Matrix.finSigmaDiagonalBlock X j, ?_⟩
     rw [← hX]
     exact BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock μ A N X
-  · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
-    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ (by omega) hLN
+  · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN]
+    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ hLN
 
 end MPSTensor
 
@@ -264,15 +264,14 @@ MPS span as its kernel, including at the minimal ring length \(S+1\).
 Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
       bntMPSVectorSpan A N := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN]
   exact chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ hS hSpan hSL hLN
 
 /-- The ground-space spanning clause of arXiv:1606.00608, Definition 3.9, for a
@@ -283,8 +282,8 @@ theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleS
     (hμ : ∀ j, μ j ≠ 0) {S L : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hSL : S + 1 ≤ L) :
     HasParentHamiltonianGroundSpaceSpanning (toTensorFromBlocks (μ := μ) A) L A :=
-  fun _ hN ↦ ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
-    μ A hμ hS hSpan hSL hN.le
+  fun _ _ hN ↦
+    ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ hS hSpan hSL hN.le
 
 open scoped Matrix ComplexOrder in
 /-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks, each injective at
@@ -299,10 +298,9 @@ Source: arXiv:quant-ph/0608197, lines 1424--1456. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0)
-    {L₀ L N : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
+    {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     (hRange : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
@@ -317,16 +315,15 @@ Source: CPGSV21, arXiv:2011.12127, the parent-Hamiltonian definition at
 lines 1995--2007 and the block-injective conclusion at lines 2126--2129. -/
 theorem ker_sum_eq_bntMPSVectorSpan_of_wordTupleSpanTop
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N)
     (H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α))
     (hH : ∀ i, (H i).IsPositive)
-    (hker : haveI : NeZero N := ⟨by omega⟩; ∀ i, LinearMap.ker (H i) = LinearMap.ker
+    (hker : ∀ i, LinearMap.ker (H i) = LinearMap.ker
       (Matrix.toEuclideanLin ((parentRingInteraction (toTensorFromBlocks μ A) L N).term i))) :
     LinearMap.ker (∑ i, H i) = (bntMPSVectorSpan A N).map
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   have hEq : LinearMap.ker (∑ i, H i) = LinearMap.ker
       (Matrix.toEuclideanLin (parentRingInteraction (toTensorFromBlocks μ A) L N).hamiltonian) := by
     rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,

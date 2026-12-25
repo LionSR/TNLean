@@ -3,8 +3,6 @@
 The finite counting statements below are those used in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{04-compression.tex}, lines 342--381 and 565--588.
-% These entries formalize finite prerequisites only. Full circuit expansion,
-% tensor evaluation, virtual dimensions and quantum/sampling composition remain open.
 
 \begin{definition}[Lifetime gate incidence]
     \label{def:compression_lifetime_gates}
@@ -140,7 +138,7 @@ The finite counting statements below are those used in the proof of
 
 \begin{proof}\leanok
     \uses{def:compression_gate_labels,def:compression_gate_link_parties}
-    Immediate from Definitions~\ref{def:compression_gate_labels} and \ref{def:compression_gate_link_parties}.
+    A star label $q\in P\setminus\{r\}$ has endpoints $r,q\in P$, and a sample label is a pair of elements of $P$.
 \end{proof}
 
 \begin{lemma}[Distinct link endpoints]
@@ -178,7 +176,7 @@ The finite counting statements below are those used in the proof of
 
 \begin{proof}\leanok
     \uses{thm:compression_gate_locality,def:compression_distributed_links}
-    Combine Definition~\ref{def:compression_distributed_links} with Lemma~\ref{thm:compression_gate_locality}.
+    Here $t\in T(P_g,r_g)$ and $V(\ell)=F(r_g,t)$, which lies in $P_g$ by Lemma~\ref{thm:compression_gate_locality} since $r_g\in P_g$.
 \end{proof}
 
 \begin{lemma}[Lifetime containment of incident links]

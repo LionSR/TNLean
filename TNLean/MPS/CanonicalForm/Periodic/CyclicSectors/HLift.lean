@@ -9,16 +9,14 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.Growth.KernelDescent
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Irreducibility of the period power on cyclic sectors
@@ -73,96 +71,30 @@ theorem hFixUpgrade_of_peripheral
     (hQinv : PreservesCorner Q
       ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period)) :
     ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period) Q = Q := by
-  classical
-  let E : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) A
-  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
-  let F : MatrixEnd D := T ^ period
-  have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
-  obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    IsPositiveMap.exists_posSemidef_fixedPoint (E := E)
-      (Kraus.isPositiveMap_mapLM A)
-      (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) hDpos
-  have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_eigenvector_irreducible E
-      (Kraus.isPositiveMap_mapLM A) hIrr ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
-  have hT_cp : IsCPMap T := by
-    simpa [T, Kraus.transferMap_apply, Kraus.map] using
-      Kraus.isCPMap_mapLM (K := fun i => (A i)ᴴ)
-  have hF_cp : IsCPMap F := by
-    simpa [F] using (IsCPMap.pow (E := T) hT_cp period)
-  have hpow_one : ∀ n : ℕ, (T ^ n) (1 : MatrixAlg D) = 1 := by
-    intro n
-    induction n with
-    | zero =>
-        simp
-    | succ n ih =>
-        rw [pow_succ', mul_apply_eq_comp, ih]
-        simpa [T, Kraus.transferMap_apply] using hTP
-  have hF_one : F (1 : MatrixAlg D) = 1 := by
-    simpa [F] using hpow_one period
-  have htrace_step :
-      ∀ X : MatrixAlg D, Matrix.trace (ρ * T X) = Matrix.trace (ρ * X) := by
-    intro X
-    calc
-      Matrix.trace (ρ * T X)
-          = Matrix.trace (Kraus.adjointMap (fun i => (A i)ᴴ) ρ * X) := by
-              simpa [T, Kraus.transferMap_apply, Kraus.map, Kraus.adjointMap] using
-                (Kraus.trace_mul_map_eq_trace_adjointMap_mul (K := fun i => (A i)ᴴ) ρ X)
-      _ = Matrix.trace (E ρ * X) := by
-            simp [E, Kraus.adjointMap]
-      _ = Matrix.trace (ρ * X) := by rw [hρ_fix]
-  have htrace_pow :
-      ∀ n : ℕ, ∀ X : MatrixAlg D,
-        Matrix.trace (ρ * ((T ^ n) X)) = Matrix.trace (ρ * X) := by
-    intro n
-    induction n with
-    | zero =>
-        intro X
-        simp
-    | succ n ih =>
-        intro X
-        rw [pow_succ', mul_apply_eq_comp]
-        calc
-          Matrix.trace (ρ * T ((T ^ n) X)) = Matrix.trace (ρ * ((T ^ n) X)) :=
-            htrace_step ((T ^ n) X)
-          _ = Matrix.trace (ρ * X) := ih X
-  have hFQ_corner : Q * F Q * Q = F Q := by
-    have h := hQinv (1 : MatrixAlg D)
-    simpa [F, Matrix.mul_assoc, hQproj.2] using h
-  have hOneSubQ_proj : IsOrthogonalProjection (1 - Q) :=
-    hQproj.one_sub
-  have hOneSubQ_psd : (1 - Q).PosSemidef := by
-    have hpsd : ((1 - Q) * (1 - Q)ᴴ).PosSemidef :=
-      Matrix.posSemidef_self_mul_conjTranspose (1 - Q)
-    have hEq : (1 - Q) * (1 - Q)ᴴ = 1 - Q := by
-      rw [hOneSubQ_proj.1.eq, hOneSubQ_proj.2]
-    rwa [hEq] at hpsd
-  have hFOneSubQ_psd : (F (1 - Q)).PosSemidef :=
-    hF_cp.isPositiveMap (1 - Q) hOneSubQ_psd
-  have hgap_eq : Q * F (1 - Q) * Q = Q - F Q := by
-    rw [map_sub, hF_one]
-    calc
-      Q * (1 - F Q) * Q = Q * Q - Q * F Q * Q := by
-        simp [Matrix.mul_assoc, mul_sub, sub_mul]
-      _ = Q - F Q := by
-        rw [hQproj.2, hFQ_corner]
-  have hGap_psd : (Q - F Q).PosSemidef := by
-    rw [← hgap_eq]
-    simpa [hQproj.1.eq, Matrix.mul_assoc] using
-      hFOneSubQ_psd.mul_mul_conjTranspose_same (B := Q)
-  have htr_FQ : Matrix.trace (ρ * F Q) = Matrix.trace (ρ * Q) := by
-    simpa [F] using htrace_pow period Q
-  have htr_gap : Matrix.trace (ρ * (Q - F Q)) = 0 := by
-    calc
-      Matrix.trace (ρ * (Q - F Q))
-          = Matrix.trace (ρ * Q) - Matrix.trace (ρ * F Q) := by
-              rw [Matrix.mul_sub, Matrix.trace_sub]
-      _ = 0 := by
-            rw [htr_FQ]
-            simp
-  have hGap_zero : Q - F Q = 0 :=
-    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hGap_psd hρ_pd htr_gap
-  exact (sub_eq_zero.mp hGap_zero).symm
+  obtain ⟨ρ, -, hρ_pd, hρ_fix, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible _ (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) hIrr
+  have hF_pos := ((Kraus.isCPMap_mapLM fun i => (A i)ᴴ).pow period).isPositiveMap
+  have hF_one : ((Kraus.mapLM fun i => (A i)ᴴ) ^ period) (1 : MatrixAlg D) = 1 := by
+    rw [pow_apply_eq_iterate]
+    exact Function.iterate_fixed (by simpa using hTP) period
+  have hρ_pow : (Kraus.mapLM A ^ period) ρ = ρ := by
+    rw [pow_apply_eq_iterate]
+    exact Function.iterate_fixed hρ_fix period
+  have htrace (X : MatrixAlg D) :
+      Matrix.trace (ρ * ((Kraus.mapLM fun i => (A i)ᴴ) ^ period) X) = Matrix.trace (ρ * X) := by
+    rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose, ← Matrix.traceAdjointMap_pow,
+      Matrix.trace_mul_comm, Matrix.trace_traceAdjointMap_mul, hρ_pow, Matrix.trace_mul_comm]
+  set F := (Kraus.mapLM fun i => (A i)ᴴ) ^ period
+  have hcorner : Q * F Q * Q = F Q := by simpa [hQproj.2] using hQinv 1
+  have hgap : Q * F (1 - Q) * Q = Q - F Q := by
+    rw [map_sub, hF_one, Matrix.mul_sub, Matrix.sub_mul, hcorner, Matrix.mul_one, hQproj.2]
+  have hpsd : (Q - F Q).PosSemidef := by
+    rw [← hgap]
+    simpa [hQproj.1.eq] using
+      (hF_pos _ (isOrthogonalProjection_posSemidef hQproj.one_sub)).mul_mul_conjTranspose_same Q
+  refine (sub_eq_zero.mp (Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ_pd ?_)).symm
+  rw [Matrix.mul_sub, Matrix.trace_sub, htrace, sub_self]
 
 /-- Recover a sector-supported operator from its orbit sum by compressing the orbit sum back to
 its original sector. -/
@@ -211,7 +143,7 @@ theorem recover_supported_from_orbitSumProjection
 /-- Each cyclic projection lies in the multiplicative domain of the one-step
 adjoint transfer map. -/
 theorem cyclic_projection_mem_multiplicativeDomain
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
@@ -242,7 +174,7 @@ theorem cyclic_projection_mem_multiplicativeDomain
 /-- The adjoint transfer map is multiplicative on the left of a cyclic
 projection. -/
 theorem cyclic_projection_mul_left
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
@@ -260,7 +192,7 @@ theorem cyclic_projection_mul_left
 /-- The adjoint transfer map is multiplicative on the right of a cyclic
 projection. -/
 theorem cyclic_projection_mul_right
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
