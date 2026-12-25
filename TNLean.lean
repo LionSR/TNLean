@@ -12,6 +12,7 @@ public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.FaithfulTensorPower
 public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
@@ -3207,6 +3208,8 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltoni
 public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProjector
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
+public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
+public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveNearestNeighborParent

@@ -160,6 +160,8 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
+- [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
