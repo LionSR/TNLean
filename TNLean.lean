@@ -20,6 +20,7 @@ public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.PolyGrowth
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
@@ -299,7 +300,6 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.PolyGrowth
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
