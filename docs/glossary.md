@@ -3008,7 +3008,7 @@ unless it is said to be a hypothesis.
 | `TNLean.MPS.AreaLaw.HasBufferedLowEnergyTargets a b ell t etaLD w delta M Φ` | The low-energy spaces of the clipped five-region Hamiltonian bracket those of the original, up to `delta` and buffers of width `w`, at all cutoffs from `3w` to `etaLD` | arXiv:1602.08828v2, `t:aisgapless`, lines 1027–1041 | `TNLean.MPS.AreaLaw.exists_five_region_independent_low_energy_targets_of_residual_budget_at_error`. The hard-truncation counterpart of `HasSoftWindows`; neither implies the other. |
 | `TNLean.MPS.AreaLaw.HasMeasurableParent parent` | The parent map of an interval tree gives a retained space whose projection is jointly measurable in a measurable candidate space and in the coordinate of the interval | arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817 | A hypothesis of the failure bounds for independent interval trees; `TNLean.MPS.AreaLaw.IntervalParent` is the type of the parent map. |
 | `TNLean.MPS.AreaLaw.FixedChildFailureLE` | If the two midpoint children determined by the other coordinates have the required property, the parent fails to have it on a set of its own coordinate of measure at most `β` | arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817 | The hypothesis of `TNLean.MPS.AreaLaw.measure_guarded_independentIntervalTree_update_le`. It is conditional on the children and does not bound the failure of the whole tree. |
-| `TNLean.MPS.AreaLaw.CanonicalNodeFailureLE` | For all `δ`-viable children of dimension at most `count`, the canonical parent of `[p, r)` with cut `j` fails to be `δ`-viable on a set of coordinates of measure at most `β` | arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878 | The node hypothesis of the canonical word-trimming tree. The factorization of the improving operators and the viability of the children remain separate obligations. |
+| `TNLean.MPS.AreaLaw.ALVV.CanonicalNodeFailureLE` | For all `δ`-viable children of dimension at most `count`, the canonical parent of `[p, r)` with cut `j` fails to be `δ`-viable on a set of coordinates of measure at most `β` | arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878 | The node hypothesis of the canonical word-trimming tree. The factorization of the improving operators and the viability of the children remain separate obligations. |
 
 ## Ground-state algorithm oracles
 
@@ -5143,5 +5143,25 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 - **Caveat:** the bound holds at every index, not only eventually along a
   filter. Constants, sums, maxima and rounding up need $Q\ge1$; products,
   fixed powers and rounding down do not. The constant is not computed, so the
-  predicate cannot prove a statement that displays a numerical constant, such
-  as the cost bound for Theorem `t:alg1`.
+  predicate cannot prove a statement that displays the constant in the exponent,
+  such as the cost bound for Theorem `t:alg1`; use
+  `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO` there.
+
+### `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO`
+
+- **Declaration:** `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO X a f`, for families
+  `X f : ι → ℝ` over any index type and a natural number `a`.
+- **Defined in:**
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/PolyGrowth.lean`.
+- **Meaning:** there is one constant $C\ge0$ with $|f_i|\le C X_i^a$ for every
+  index $i$; in short, $f=O(X^a)$ uniformly in the index.
+- **Source:** the polynomial running time of arXiv:1602.08828v2, Theorem
+  `t:alg1`. The source does not name the predicate.
+- **Sanctioned bridge:**
+  `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO.of_le` introduces the predicate from an
+  explicit bound and `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO.exists_le` returns a
+  constant $C\ge1$. The tactic `poly_growth` computes a degree by the closure
+  rules and compares it with `a`.
+- **Caveat:** the bound holds at every index, not only eventually along a
+  filter. Sums, maxima, rounding up and logarithms need $X\ge1$. The exponent is
+  explicit, the constant is not computed.
