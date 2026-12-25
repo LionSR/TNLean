@@ -411,38 +411,24 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
     rw [Finset.insert_erase hbA] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (geom_sum_le_of_one_lt (by nlinarith only [hqb]) K)
       (pvbsPartitionFn_nonneg q K _))
-  have hB1 : (‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B ≤
-      pvbsPartitionFn q l (insert b B) := pvbsPartitionFn_insert_ge_right hbB hqb hl
-  have hB2 : pvbsPartitionFn q l B ≤
-      ‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B) := by
-    have hpow : (‖q b‖ ^ 2) ^ (l - n) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) = 1 := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm 2 (l - n), mul_comm 2 l,
-        show l * 2 = (l - n) * 2 + 2 * n by omega, pow_add]; field_simp [hqb0.ne']
-    calc pvbsPartitionFn q l B
-        = ((‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B) *
-            (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q l (insert b B) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) :=
-          mul_le_mul_of_nonneg_right hB1 (by positivity)
-      _ = _ := by ring
+  have hB2 := pvbsPartitionFn_le_mul_insert_right hbB hqb hl
   have hDq0 := pvbsGapDenomSum_nonneg q
   have hCgt0 : 0 ≤ pvbsGapDenomSum q * pvbsBoundaryScale q :=
     mul_nonneg hDq0 (pvbsBoundaryScale_pos q).le
-  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) ≤
+  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l)) ≤
       pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) := by
     rw [← mul_assoc]
     refine mul_le_mul (mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqb)
         (norm_pow_le_pvbsBoundaryScale q b) (by positivity) hDq0) ?_ (by positivity) hCgt0
-    rw [← pow_mul]
     exact pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqb) _
   have hsub_pos : 0 < ‖q b‖ ^ 2 - 1 := by nlinarith only [hqb]
   have hZK := pvbsPartitionFn_nonneg q K (A.erase b)
   have hZl := pvbsPartitionFn_nonneg q l (insert b B)
   calc pvbsPartitionFn q K A * pvbsPartitionFn q l B
       ≤ ((‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b)) *
-          (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B)) :=
+          (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l) * pvbsPartitionFn q l (insert b B)) :=
         mul_le_mul hA1 hB2 (pvbsPartitionFn_nonneg q l B) (by positivity)
-    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l)) *
+    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l))) *
           ((‖q b‖ ^ 2) ^ K * pvbsPartitionFn q K (A.erase b) *
             pvbsPartitionFn q l (insert b B)) := by rw [div_eq_mul_inv]; ring
     _ ≤ pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
@@ -457,19 +443,8 @@ theorem pvbsMulti_stepLt_bound {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {l :
     (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B ≤
       pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
         pvbsPartitionFn q (l + 1) (insert a B) := by
-  have hqa0 : 0 < ‖q a‖ := norm_pos_iff.mpr (hq0 a)
-  have h1 := pvbsPartitionFn_insert_ge_left (L := l + 1) haB hqa (by omega)
-  have h2 : pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := pvbsPartitionFn_le_succ q l B
-  have h3 : pvbsPartitionFn q l B ≤
-      ‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B) := by
-    have hpow : (‖q a‖ ^ 2) ^ n * ‖q a‖⁻¹ ^ (2 * n) = 1 := by
-      rw [← pow_mul, inv_pow]; field_simp [hqa0.ne']
-    calc pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := h2
-      _ = ((‖q a‖ ^ 2) ^ n * pvbsPartitionFn q (l + 1) B) * ‖q a‖⁻¹ ^ (2 * n) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q (l + 1) (insert a B) * ‖q a‖⁻¹ ^ (2 * n) :=
-          mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ = _ := by ring
+  have h3 := (pvbsPartitionFn_le_succ q l B).trans
+    (pvbsPartitionFn_le_mul_insert_left (L := l + 1) haB (hq0 a) hqa (by omega))
   calc (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B
       ≤ (‖q a‖ ^ 2) ^ l * (‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B)) :=
         mul_le_mul_of_nonneg_left h3 (by positivity)

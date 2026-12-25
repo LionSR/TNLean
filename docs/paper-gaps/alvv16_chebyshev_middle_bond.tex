@@ -156,10 +156,14 @@ $\ket{+}=(\ket{0}+\ket{1})/\sqrt{2}$, and let all other window terms vanish.
 Let $P$ have degree $k=j+4s$ with nonzero leading coefficient. Pair $P(H)$ with
 left and right product functionals indexed by $(w,A)$, where
 $w\in\{0,\ldots,\tilde B-1\}^j$ and $A\subseteq\{0,\ldots,j\}$ has $2s$ elements.
-Monomials of degree less than $k$ contribute nothing. In degree $k$ only the
-interleavings of $j$ copies of $H_M$ with $2s$ copies of each projection remain.
-They form a block-diagonal matrix with $\tilde B^j$ blocks, each a nonzero
-multiple of
+Applied to a product vector that records the two end states and a word, $H_M$
+writes one letter, whose clock labels are the end states, and each projection
+resets one end state. The functionals detect a word with $j$ letters and $2s$
+changes of each clock label. Fewer than $k$ steps do not reach it, so monomials of
+degree less than $k$ contribute nothing. In degree $k$ each change of a label gives
+a factor $\frac12$, and a position where both labels change gives a further factor
+$2$, for the two orders of the resets. The pairing matrix is block diagonal with
+$\tilde B^j$ blocks. Up to nonzero row and column factors, each block is
 \begin{align}
  M_{A,A'}=2^{|A\cap A'|}=\sum_{S\subseteq\{0,\ldots,j\}}
  \mathbf{1}_{S\subseteq A}\,\mathbf{1}_{S\subseteq A'},
