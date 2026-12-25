@@ -232,13 +232,14 @@ theorem exists_common_physical_aeval_mpo_family_exterior {ell a b B B' k : ℕ}
   obtain ⟨φ, hφ⟩ : ∃ φ : Matrix (interval L (a + ell) (b + ell + 1) → Fin q)
       (interval L (a + ell) (b + ell + 1) → Fin q) ℂ →ₗ[ℂ] ℂ,
       ∀ s, φ ((W₀ ∘ e₀) s) = if s = r then 1 else 0 := by
-    obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (FunLike.evalLinearMap ℂ _ r ∘ₗ hli.repr)
+    obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (FunLike.evalLinearMap ℂ (Fin N →₀ ℂ) r ∘ₗ hli.repr)
     refine ⟨φ, fun s ↦ ?_⟩
     have h := LinearMap.congr_fun hφ ⟨_, Submodule.subset_span ⟨s, rfl⟩⟩
     rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
     refine h.trans ?_
     change hli.repr _ r = _
     rw [hli.repr_eq_single s _ rfl, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hMr : M r = exteriorContraction _ φ (Polynomial.aeval (∑ t, S.family PL PR t) P) := by
     ext x y
     have hblock : (of fun σ τ ↦ Polynomial.aeval (∑ t, S.family PL PR t) P
