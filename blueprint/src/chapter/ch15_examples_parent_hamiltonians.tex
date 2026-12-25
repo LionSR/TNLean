@@ -319,6 +319,32 @@ eigenspace.
     $\Delta > 4$ holds.
 \end{proof}
 
+\begin{lemma}[Instability of the GHZ parent Hamiltonian]
+    \label{lem:ghz_ising_unstable_field}
+    \lean{MPSTensor.isingHamiltonian_add_field_unstable}
+    \leanok
+    \uses{def:ghz_ising_hamiltonian,def:constant_ket,def:area_law_ground_entropy}
+    Let $N \ge 2$ and $\varepsilon > 0$, and let
+    $H_\varepsilon = H_{\mathrm{Ising}, N} + \varepsilon \sum_{i} Z_i$. The lowest
+    energy of $H_\varepsilon$ is $E_0 = -N(1 + \varepsilon)$, its ground space is
+    $\C\ket{1}^{\otimes N}$, and it is gapped at $E_0$ with gap
+    $\min(4, 2\varepsilon N)$. The vector $\ket{0}^{\otimes N}$ has energy
+    $E_0 + 2\varepsilon N$. Thus an arbitrarily weak field splits the two ground
+    states of $H_{\mathrm{Ising}, N}$ by an energy that is unbounded in $N$
+    \cite[line~2205]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:ghz_ising_ground_space_and_gap}
+    $H_\varepsilon$ is diagonal with entry
+    $E_0 + 2|W(\sigma)| + 2\varepsilon\, n_0(\sigma)$ at $\sigma$, where
+    $W(\sigma)$ is the set of domain walls and $n_0(\sigma)$ the number of zeros.
+    If $W(\sigma) \ne \emptyset$, then $|W(\sigma)| \ge 2$, and the excess is
+    at least $4$. Otherwise $\sigma$ is constant, and the excess is $0$ for
+    $1 \cdots 1$ and $2\varepsilon N$ for $0 \cdots 0$.
+\end{proof}
+
 \begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
     Lemmas~\ref{lem:ghz_ising_parent_interaction}
     and~\ref{lem:ghz_ising_ground_space_and_gap} formalize the operator

@@ -12,6 +12,7 @@ public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
@@ -228,7 +229,7 @@ theorem twistedTransfer_peripheral_unique
   rw [hXV, hYV, smul_smul, div_mul_cancel₀ _ he]
 
 /-- Canonical-density form of the equality clause of PGWSVC08 Lemma 1.
-It includes invariance of the faithful normalized dual density, hence supplies
+It includes invariance of the faithful dual density, hence supplies
 the existing virtual local-covariance predicate with its original meaning.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
@@ -236,7 +237,7 @@ theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
     (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
+    (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hNorm : Kraus.mapLM A 1 = 1) :
     spectralRadius ℂ
@@ -247,8 +248,7 @@ theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
   · rintro ⟨V, μ, hV, hμ, hInter⟩
     have hV' : Vᴴ * V = 1 := mul_eq_one_comm.mp hV
     exact ⟨V, μ, hV, hV', hμ,
-      boundaryState_invariant_of_virtualUnitary_of_irreducible
-        A hIrr u hu Λ hΛpos hΛtr hΛfix V μ hV hV' hμ hInter,
+      boundaryState_invariant_of_virtualUnitary hIrr hu hΛpos hΛfix hV hμ hInter,
       hInter⟩
   · rintro ⟨V, μ, hV, _, hμ, _, hInter⟩
     exact ⟨V, μ, hV, hμ, hInter⟩
@@ -288,7 +288,7 @@ Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem pureCanonical_twistedTransfer_spectral_lemma
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
+    (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
@@ -308,7 +308,7 @@ theorem pureCanonical_twistedTransfer_spectral_lemma
     pureCanonical_isIrreducibleMap_and_isPrimitive A Λ hΛpos hΛfix hNorm hPure
   exact ⟨twistedTransfer_spectralRadius_le_one A u hu hNorm,
     pureCanonical_spectralRadius_eq_one_iff_localSymmetry
-      A hIrr u hu Λ hΛpos hΛtr hΛfix hNorm,
+      A hIrr u hu Λ hΛpos hΛfix hNorm,
     twistedTransfer_peripheral_unique A hIrr hPrim hNorm u hu⟩
 
 private theorem rotatePhysical_virtual_conjugation
@@ -516,8 +516,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
   · intro hrad
     obtain ⟨V, μ, hV, hμ, hInter⟩ :=
       (twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm).mp hrad
-    have hΛ := boundaryState_invariant_of_virtualUnitary_of_irreducible A hIrr u hu
-      Λ hΛpos hΛtr hΛfix V μ hV (mul_eq_one_comm.mp hV) hμ hInter
+    have hΛ := boundaryState_invariant_of_virtualUnitary hIrr hu hΛpos hΛfix hV hμ hInter
     intro N
     rw [← stationaryBlockDensity_rotatePhysical]
     exact stationaryBlockDensity_eq_of_unitary_gaugePhase A (rotatePhysical u A)
