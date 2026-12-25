@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
