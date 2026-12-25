@@ -76,12 +76,11 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
     (hUnique : ∀ M [NeZero M], L ≤ M →
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
-    {D N : ℕ} (A : MPSTensor d D) (hPrime : N.Prime)
+    {D N : ℕ} [NeZero N] (A : MPSTensor d D) (hPrime : N.Prime)
     (hBound : L + max ((D ^ 2 + 1) ^ 2)
       (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) ≤ N)
     (hA : mpvState A N ≠ 0)
-    (hzero : haveI : NeZero N := ⟨hPrime.ne_zero⟩;
-      Matrix.toEuclideanLin
+    (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
     ∃ D₀ : ℕ, 0 < D₀ ∧ D₀ ≤ D ∧ ∃ B : MPSTensor d D₀,
       Kraus.IsNormal B ∧ ((groundSpace B L).map (WithLp.linearEquiv 2 ℂ
@@ -90,7 +89,6 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
         LinearMap.ker (Matrix.toEuclideanLin
           (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by
   classical
-  have : NeZero N := ⟨hPrime.ne_zero⟩
   let q : ℕ := (D ^ 2 + 1) ^ 2
   change L + max q (3 * (D - 1) * (q + 1)) ≤ N at hBound
   have hq : 0 < q := by dsimp [q]; positivity
@@ -150,11 +148,10 @@ theorem eventually_fixed_mps_or_prime_length_bound
       ∀ M [NeZero M], M₀ ≤ M → mpvState B M ≠ 0 ∧
         LinearMap.ker (Matrix.toEuclideanLin
           (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M) ∨
-    (∀ (N : ℕ) (hPrime : N.Prime) (D : ℕ) (A : MPSTensor d D),
+    (∀ (N : ℕ) [NeZero N], N.Prime → ∀ (D : ℕ) (A : MPSTensor d D),
       mpvState A N ≠ 0 →
-      (haveI : NeZero N := ⟨hPrime.ne_zero⟩;
-        Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
-          (mpvState A N) = 0) →
+      Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
+          (mpvState A N) = 0 →
         N < L + max ((D ^ 2 + 1) ^ 2)
           (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
   classical
@@ -164,7 +161,7 @@ theorem eventually_fixed_mps_or_prime_length_bound
           (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M
   · exact Or.inl hFixed
   · right
-    intro N hPrime D A hA hzero
+    intro N _ hPrime D A hA hzero
     by_contra hBound
     obtain ⟨D₀, _, _, B, _, _, M₀, hB⟩ :=
       exists_normal_eventual_ground_data_of_prime_length_bound h hh hUnique A hPrime

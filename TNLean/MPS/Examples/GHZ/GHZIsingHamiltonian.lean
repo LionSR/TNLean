@@ -300,8 +300,8 @@ theorem isingHamiltonian_groundSpace_eq {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
           Set (EuclideanSpace ℂ (Fin N → Fin 2))) := by
   have hgs := groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian (c := N) (s := 2) two_ne_zero
     (by simpa using isingHamiltonian_add_eq_parentHamiltonian hN)
-  rw [hgs, groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace ghzTensor
-    (by omega) hN, ghz_chainGroundSpace_two_eq_constant_span hN, Submodule.map_span]
+  rw [hgs, groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace ghzTensor hN,
+    ghz_chainGroundSpace_two_eq_constant_span hN, Submodule.map_span]
   rw [Set.image_insert_eq, Set.image_singleton]
   rfl
 
@@ -314,7 +314,7 @@ theorem isingHamiltonian_ker_add_eq_span {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
         ({constantKet 0 N, constantKet 1 N} : Set (NSiteSpace (Fin 2) N)) := by
   rw [isingHamiltonian_add_eq_parentHamiltonian hN, map_smul,
     LinearMap.ker_smul _ _ (by norm_num : (2 : ℂ) ≠ 0),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace ghzTensor (by omega) hN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace ghzTensor hN,
     ghz_chainGroundSpace_two_eq_constant_span hN]
 
 /-- The ground space of the periodic ferromagnetic Ising Hamiltonian on

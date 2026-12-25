@@ -230,23 +230,18 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
   let c₁ := regularDirectedTransport (regularTreeCycleAssignment R T ω) h₁₄
   have hl := regularDirectedTransport_treeGauge_cycleResidual R T hT htree o u v₀ v₅ h₀₅
   have hm := regularDirectedTransport_treeGauge_cycleResidual R T hT htree o u v₁ v₄ h₁₄
-  have hb := regularRegionTreeGauge_directedTransport R T hT htree o u h₀₁
-    (SimpleGraph.induce_adj.mp (hT h₀₁))
-  have ht := regularRegionTreeGauge_directedTransport R T hT htree o u h₄₅
-    (SimpleGraph.induce_adj.mp (hT h₄₅))
+  have htree' {v w : {v : V // v ∈ R}} (h : T.Adj v w) :
+      regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h)) = k w * (k v)⁻¹ :=
+    regularRegionTreeGauge_directedTransport R T hT htree o u h _
   change regularDirectedTransport u h₀₅ = k v₅ * c₀ * (k v₀)⁻¹ at hl
   change regularDirectedTransport u h₁₄ = k v₄ * c₁ * (k v₁)⁻¹ at hm
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₀₁)) =
-    k v₁ * (k v₀)⁻¹ at hb
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₄₅)) =
-    k v₅ * (k v₄)⁻¹ at ht
   simp only [regularWalkHolonomy_cons, regularWalkHolonomy_nil, one_mul,
     regularDirectedTransport_symm u h₀₅] at hv
   have hword : (regularDirectedTransport u h₀₅)⁻¹ *
       regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₄₅)) *
       regularDirectedTransport u h₁₄ *
       regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₀₁)) =
-      k v₀ * (c₀⁻¹ * c₁) * (k v₀)⁻¹ := by rw [hl, hm, hb, ht]; group
+      k v₀ * (c₀⁻¹ * c₁) * (k v₀)⁻¹ := by rw [hl, hm, htree' h₀₁, htree' h₄₅]; group
   rw [hword] at hv
   have hs : c₀⁻¹ * c₁ = 1 := by
     calc
@@ -273,19 +268,7 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
   change regularDirectedTransport _ h₁₄ =
     k v₄ * regularDirectedTransport (regularTreeCycleAssignment R T
       ((regularTwoCycleMove e₀ e₁ hne).symm ω)) h₁₄ * (k v₁)⁻¹ at hn
-  have h₁ := regularRegionTreeGauge_directedTransport R T hT htree o u h₁₂
-    (SimpleGraph.induce_adj.mp (hT h₁₂))
-  have h₂ := regularRegionTreeGauge_directedTransport R T hT htree o u h₂₃
-    (SimpleGraph.induce_adj.mp (hT h₂₃))
-  have h₃ := regularRegionTreeGauge_directedTransport R T hT htree o u h₃₄
-    (SimpleGraph.induce_adj.mp (hT h₃₄))
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₁₂)) =
-    k v₂ * (k v₁)⁻¹ at h₁
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₂₃)) =
-    k v₃ * (k v₂)⁻¹ at h₂
-  change regularDirectedTransport u (SimpleGraph.induce_adj.mp (hT h₃₄)) =
-    k v₄ * (k v₃)⁻¹ at h₃
-  rw [hn, hcanon, h₁, h₂, h₃]
+  rw [hn, hcanon, htree' h₁₂, htree' h₂₃, htree' h₃₄]
   group
 
 end TNLean.PEPS

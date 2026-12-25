@@ -632,25 +632,12 @@ theorem squareDualPath_openCoefficient_eq
               (squareOpenBondMatrices U (squareDualFluxLabels g p)) e *
             U (kOpt (squareOpenTail e))⁻¹ := by
       funext e
-      cases e with
-      | horiz e =>
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
-          squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul]
-      | vert e =>
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
-          squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul]
-      | leftBdy y =>
-        have hk0 : k (0, y) = 1 := hk (0, y) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hk0]
-      | rightBdy y =>
-        have hkW : k (Fin.last W, y) = 1 := hk (Fin.last W, y) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hkW]
-      | topBdy x =>
-        have hkH : k (x, Fin.last H) = 1 := hk (x, Fin.last H) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hkH]
-      | bottomBdy x =>
-        have hk0 : k (x, 0) = 1 := hk (x, 0) (by simp [squareInteriorVertices])
-        simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet, kOpt, hk0]
+      have hl (y) : k (0, y) = 1 := hk _ (by simp [squareInteriorVertices])
+      have hr (y) : k (Fin.last W, y) = 1 := hk _ (by simp [squareInteriorVertices])
+      have ht (x) : k (x, Fin.last H) = 1 := hk _ (by simp [squareInteriorVertices])
+      have hb (x) : k (x, 0) = 1 := hk _ (by simp [squareInteriorVertices])
+      cases e <;> simp [internalBondMatrices, squareOpenTail, squareOpenHead, squareOpenSiteSet,
+        squareOpenBondMatrices, heq, squareBondGauge, kOpt, map_mul, hl, hr, ht, hb]
     rw [hbond]
     apply network_gauge_eq squareOpenTail squareOpenHead
       (fun v η => deltaCompletedTensor squareOpenTail squareOpenHead (squareOpenSiteSet W H)
