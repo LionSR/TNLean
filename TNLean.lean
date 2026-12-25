@@ -29,6 +29,7 @@ public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.TracePowers
+public import TNLean.Algebra.UniqueGroundState
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -2320,6 +2321,7 @@ public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 public import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.Network.DependentBond.CommutingHamiltonianNetwork
 public import TNLean.Network.DependentBond.DependentBondCut
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
@@ -3273,6 +3275,7 @@ public import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxVacuumDensity
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeGInjectiveSupport
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentBlockSize
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport

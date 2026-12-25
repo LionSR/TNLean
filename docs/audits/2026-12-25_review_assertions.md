@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 41 | 18 | 41 | 14 | 18 |
+| 90–643 | networks, area laws, approximation | 44 | 18 | 38 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 52 | 14 | 20 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 247 | 77 | 135 | 62 | 86 |
+| | total | 250 | 77 | 132 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -196,16 +196,15 @@ taken as its definition; deriving it by contraction needs the theory of Gaussian
 
 ## Missing
 
-**90–643.** [191] invariance of a unique ground state (s); [194] convexity of the marginals and the
-tangent Hamiltonian (s); [194, 336, 559] complexity; [199] frustration of the Heisenberg chain (s), de
-Finetti; [218, 230, 232] free fields, long range, volume law, integrable spectra; [290] entanglement
-swapping (s; teleportation circuits are in QICLean); [336] contraction cost (s); [375] two
-counterexamples on purifications; [401] zero index of circuits (s); [434] generic uniqueness (s); [443]
-squared Schmidt coefficients (s); [451, 571] critical models; [480] the classification by 8; [482]
-fermionic unitaries; [489, 494] continuous matrix product states; [500, 504] vertex-operator states;
-[523] entropy of trees (s) and their contraction (s); [532] Kähler structure; [539] a block with
-\(D^{|\partial|}<d^{V}\) (s); [556, 602, 605, 607, 609] cited approximation theorems; [561, 597]
-commuting terms give exact PEPS (s); [623, 624, 626] the translation-invariant operator (first part s).
+**90–643.** [194] convexity of the marginals and the tangent Hamiltonian (s); [194, 336, 559]
+complexity; [199] frustration of the Heisenberg chain (s), de Finetti; [218, 230, 232] free fields,
+long range, volume law, integrable spectra; [290] entanglement swapping (s; teleportation circuits
+are in QICLean); [336] contraction cost (s); [375] two counterexamples on purifications; [401] zero
+index of circuits (s); [434] generic uniqueness (s); [443] squared Schmidt coefficients (s); [451,
+571] critical models; [480] the classification by 8; [482] fermionic unitaries; [489, 494]
+continuous matrix product states; [500, 504] vertex-operator states; [523] entropy of trees (s) and
+their contraction (s); [532] Kähler structure; [556, 602, 605, 607, 609] cited approximation
+theorems; [623, 624, 626] the translation-invariant operator (first part s).
 
 **644–1069.** [649] bundle and Kähler structure; [651] corrected tangent dimension (s); [657, 658]
 canonical gauges and the tangent projector; [677] conservation laws (s) and symplectic form; [686]
