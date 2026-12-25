@@ -23,7 +23,7 @@ Appendix C, lines 1333--1341.
 
 The argument uses the data-processing inequality for local channels of
 `QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing` and is completed by
-`MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero`. See
+`MPOTensor.isSAL_of_isRFPViaTS`. See
 `docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`.
 
 ## Main definitions
