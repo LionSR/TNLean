@@ -269,6 +269,26 @@
     are exactly the two square roots of unity.
 \end{remark}
 
+\begin{lemma}[The period need not divide the bond dimension]
+    \label{lem:period_not_dvd_bond_dimension}
+    \lean{MPSTensor.alternatingThreeTensor_isPeriodic}
+    \leanok
+    \uses{def:periodic_tensor}
+    The tensor of bond dimension three with letters $\ketbra{0}{1}$,
+    $\ketbra{0}{2}$, $\ketbra{1}{0}/\sqrt2$ and $\ketbra{2}{0}/\sqrt2$ is periodic of
+    period~$2$. Hence the period of an irreducible transfer map need not divide
+    the bond dimension, contrary
+    to~\cite[line~1817]{Cirac2021Matrix}~\cite{gap:cpgsv21_period_divides_bond_dimension}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The letters are left-canonical and
+    $\E(X)=\operatorname{diag}(X_{11}+X_{22},X_{00}/2,X_{00}/2)$. The fixed points
+    are the multiples of $\operatorname{diag}(2,1,1)$, so $\E$ is irreducible.
+    Since $\E^3=\E$ and $\E(\operatorname{diag}(2,-1,-1))=-\operatorname{diag}(2,-1,-1)$,
+    the eigenvalues of modulus one are $1$ and $-1$.
+\end{proof}
+
 Physical-index rotations act on periodic tensors and their transfer maps as
 follows.
 

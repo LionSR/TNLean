@@ -321,17 +321,30 @@ eigenspace.
 
 \begin{lemma}[Instability of the GHZ parent Hamiltonian]
     \label{lem:ghz_ising_unstable_field}
-    \lean{MPSTensor.isingHamiltonian_add_field_unstable}
+    \lean{MPSTensor.isingHamiltonian_add_field_unstable,
+        MPSTensor.eventually_not_exists_isingHamiltonian_add_field_patch}
     \leanok
     \uses{def:ghz_ising_hamiltonian,def:constant_ket,def:area_law_ground_entropy}
     Let $N \ge 2$ and $\varepsilon > 0$, and let
     $H_\varepsilon = H_{\mathrm{Ising}, N} + \varepsilon \sum_{i} Z_i$. The lowest
     energy of $H_\varepsilon$ is $E_0 = -N(1 + \varepsilon)$, its ground space is
-    $\C\ket{1}^{\otimes N}$, and it is gapped at $E_0$ with gap
-    $\min(4, 2\varepsilon N)$. The vector $\ket{0}^{\otimes N}$ has energy
+    $\C\ket{1}^{\otimes N}$, and its spectral gap is exactly
+    $\min(2\varepsilon N, 4 + 2\varepsilon)$. The vector $\ket{0}^{\otimes N}$ has energy
     $E_0 + 2\varepsilon N$. Thus an arbitrarily weak field splits the two ground
     states of $H_{\mathrm{Ising}, N}$ by an energy that is unbounded in $N$
     \cite[line~2205]{Cirac2021Matrix}.
+
+    Moreover, let $\gamma > 0$ and $w_N \to 0$. For all sufficiently large $N$ there
+    are no real number $e$ and orthogonal projection $P$ of rank two that commutes
+    with $H_\varepsilon$ and satisfies
+    \begin{align}
+        \|(H_\varepsilon - e)P\| \le w_N, \qquad
+        (e + \gamma)(\Id - P) \le H_\varepsilon(\Id - P).
+        \notag
+    \end{align}
+    Hence, for every $\varepsilon > 0$, the conclusion of the stability theorem
+    of~\cite{Michalakis2013Stability} fails: there is no low-energy patch of the
+    original dimension whose width tends to zero, below a gap independent of $N$.
 \end{lemma}
 
 \begin{proof}
@@ -340,9 +353,22 @@ eigenspace.
     $H_\varepsilon$ is diagonal with entry
     $E_0 + 2|W(\sigma)| + 2\varepsilon\, n_0(\sigma)$ at $\sigma$, where
     $W(\sigma)$ is the set of domain walls and $n_0(\sigma)$ the number of zeros.
-    If $W(\sigma) \ne \emptyset$, then $|W(\sigma)| \ge 2$, and the excess is
-    at least $4$. Otherwise $\sigma$ is constant, and the excess is $0$ for
+    If $W(\sigma) \ne \emptyset$, then $|W(\sigma)| \ge 2$ and
+    $n_0(\sigma) \ge 1$, and the excess is at least $4 + 2\varepsilon$, with equality
+    for $0 1 \cdots 1$. Otherwise $\sigma$ is constant, and the excess is $0$ for
     $1 \cdots 1$ and $2\varepsilon N$ for $0 \cdots 0$.
+
+    Let $e$ and $P$ be as in the last statement, with $w_N < \gamma$, and let
+    $E(\sigma)$ be the entry of $H_\varepsilon$ at $\sigma$. As $P$ commutes with
+    $H_\varepsilon$, every nonzero column $P\ket\sigma$ is an eigenvector for
+    $E(\sigma)$. So $\bra\sigma P\ket\sigma \ne 0$ implies
+    $|E(\sigma) - e| \le w_N$, while $\bra\sigma P\ket\sigma = 0$ implies
+    $E(\sigma) \ge e + \gamma$. The diagonal entries of $P$ are at most $1$ and sum to
+    $2$, so $\bra\sigma P\ket\sigma \ne 0$ for some $\sigma \ne 1 \cdots 1$. Then
+    $E(\sigma) \le e + w_N < e + \gamma$, and the energy of $1 \cdots 1$ is smaller,
+    so the diagonal entry of $P$ at $1 \cdots 1$ is nonzero too. The two energies
+    differ by at most $2 w_N$, that is,
+    $\min(2\varepsilon N, 4 + 2\varepsilon) \le 2 w_N$. This fails for large $N$.
 \end{proof}
 
 \begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
