@@ -17,10 +17,14 @@ public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.Algebra.SpectralGapWindow
+public import TNLean.Algebra.TracePowers
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -286,6 +290,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSp
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ExpGrowth
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
@@ -295,10 +300,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeParameterEnvelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Envelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
@@ -623,7 +626,6 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 public import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
-public import TNLean.MPS.Examples.EvenParity
 public import TNLean.MPS.Examples.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
@@ -2789,6 +2791,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry

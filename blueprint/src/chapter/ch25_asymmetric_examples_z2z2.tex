@@ -618,6 +618,8 @@ bond directions.
         Z2Z2Condensation.xX_left_eq, Z2Z2Condensation.xX_right_eq,
         Z2Z2Condensation.xX_isReduction,
         Z2Z2Condensation.xX_evalWord_remainder_eq_zero,
+        Z2Z2Condensation.xXy_isReduction,
+        Z2Z2Condensation.xyX_isReduction,
         Z2Z2Condensation.xXy_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyX_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyXy_evalWord_remainder_eq_zero}
@@ -647,7 +649,9 @@ bond directions.
         \[ \tn{ R : up=i_1, down=j_1 & R : up=i_2, down=j_2 & R : up=i_3, down=j_3 & R : up=i_4, down=j_4 } = 0. \]
     \end{tnmath}
     The other three blocks admit the same construction, each with its
-    own gauge.
+    own gauge. The compression pairs are $W=(0,0,1,0)$,
+    $V=(-1,-1,1,1)^{\mathsf T}$ for $(x,xy)$ and $W=(-1,0,0,0)$,
+    $V=(-1,-1,-1,-1)^{\mathsf T}$ for $(xy,x)$.
 \end{lemma}
 
 \begin{proof}

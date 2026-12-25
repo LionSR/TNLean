@@ -79,114 +79,69 @@ theorem exists_ff_half_scale_scalar_parameters :
     Real.exists_dg_scalar_parameters 720 0 (by norm_num)
   refine ⟨2 * A₀ + 2, by linarith only [hA₀1], ?_⟩
   intro d g hd hg hg1 u ℓ D
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast one_le_two.trans hd
   have hlogd : 0 ≤ Real.log (d : ℝ) := Real.log_nonneg hd1
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
-  have hu : u = 1 + Real.log (d : ℝ) + Real.log (1 / g) := rfl
-  have hu1 : 1 ≤ u := by linarith only [hu, hlogd, hlogg]
+  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogd, hlogg]
   obtain ⟨hlower', hupper', hscale', -, -, htrade', -⟩ := hall d g hd hg hg1
   let ℓ' : ℕ := ⌈A₀ * u ^ 2 / g⌉₊
   let D' : ℕ := (d * ℓ' ^ 2) ^ (22 * ℓ')
   let Δ' : ℝ := 4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ'))))
-  refine ⟨ℓ', ?_⟩
-  have hℓ'21 : 21 ≤ ℓ' := by
-    exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ (ℓ' : ℝ))
   have hA1 : 1 ≤ 2 * A₀ + 2 := by linarith only [hA₀1]
   obtain ⟨hℓLower, hℓUpper, hAℓ, -, -, hlogD⟩ :=
     Real.polynomial_filter_count_bounds (2 * A₀ + 2) d g hA1 hd hg hg1
   have hlogBond : Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤
       4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 :=
     log_bond_le (2 * A₀ + 2) hA1 d hd g hg hg1 ℓ (by exact_mod_cast hA1.trans hAℓ) hℓUpper
-  change (2 * A₀ + 2) * u ^ 2 / g ≤ (ℓ : ℝ) at hℓLower
-  change (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g at hℓUpper
-  change Real.log (D : ℝ) ≤
-    22 * ((2 * A₀ + 2) + 1) * (6 + 2 * Real.log ((2 * A₀ + 2) + 1)) / g * u ^ 3 at hlogD
-  have hD : D = (d * ℓ ^ 2) ^ (22 * ℓ) := rfl
-  have hD' : D' = (d * ℓ' ^ 2) ^ (22 * ℓ') := rfl
-  change A₀ * u ^ 2 / g ≤ (ℓ' : ℝ) at hlower'
-  change (ℓ' : ℝ) ≤ (A₀ + 1) * u ^ 2 / g at hupper'
-  replace htrade' : ∀ m : ℝ, 0 < m → m ≤ 2 * 720 * (ℓ' : ℝ) → (D' : ℝ) ^ 12 *
-      (4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt (4 * g / 5 / m)))) ≤ 1 / 100000 := htrade'
-  clear_value D D' ℓ ℓ' u
-  have h2ℓ'R : (2 * ℓ' : ℝ) ≤ (ℓ : ℝ) := by
-    calc (2 * ℓ' : ℝ) ≤ 2 * ((A₀ + 1) * u ^ 2 / g) := by linarith only [hupper']
-      _ = (2 * A₀ + 2) * u ^ 2 / g := by ring
-      _ ≤ (ℓ : ℝ) := hℓLower
-  have h2ℓ' : 2 * ℓ' ≤ ℓ := by exact_mod_cast h2ℓ'R
-  have hℓ21 : 21 ≤ ℓ := by omega
-  have hℓ3R : (ℓ : ℝ) ≤ 3 * (ℓ' : ℝ) := by
-    calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
-      _ ≤ (3 * A₀) * u ^ 2 / g := by
-            apply div_le_div_of_nonneg_right _ hg.le
-            nlinarith only [hA₀21, hu1]
-      _ = 3 * (A₀ * u ^ 2 / g) := by ring
-      _ ≤ 3 * (ℓ' : ℝ) := by linarith only [hlower']
-  have hℓ3 : ℓ ≤ 3 * ℓ' := by exact_mod_cast hℓ3R
-  have hbase' : 2 ≤ d * ℓ' ^ 2 := by
-    have : 1 ≤ ℓ' ^ 2 := Nat.one_le_pow 2 ℓ' (by omega)
-    nlinarith only [hd, this]
-  have hbase : 2 ≤ d * ℓ ^ 2 := by
-    have : 1 ≤ ℓ ^ 2 := Nat.one_le_pow 2 ℓ (by omega)
-    nlinarith only [hd, this]
-  have hD2 : 2 ≤ D := hD ▸ Nat.one_lt_pow (by omega : 22 * ℓ ≠ 0) hbase
+  have hℓ'21 : 21 ≤ ℓ' := by exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ ℓ')
+  have h2ℓ' : 2 * ℓ' ≤ ℓ := by
+    have h : (2 * ℓ' : ℝ) ≤ ℓ := by
+      calc (2 * ℓ' : ℝ) ≤ 2 * ((A₀ + 1) * u ^ 2 / g) := by gcongr
+        _ = (2 * A₀ + 2) * u ^ 2 / g := by ring
+        _ ≤ ℓ := hℓLower
+    exact_mod_cast h
+  have hℓ3 : ℓ ≤ 3 * ℓ' := by
+    have h : (ℓ : ℝ) ≤ 3 * ℓ' := by
+      calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
+        _ ≤ (3 * A₀) * u ^ 2 / g := by gcongr; linarith only [hA₀21]
+        _ = 3 * (A₀ * u ^ 2 / g) := by ring
+        _ ≤ 3 * ℓ' := by gcongr
+    exact_mod_cast h
+  have hbase' : 9 ≤ d * ℓ' ^ 2 := by nlinarith only [hd, hℓ'21]
   have hD'sq : D' ^ 2 ≤ D := by
-    calc D' ^ 2 = (d * ℓ' ^ 2) ^ (22 * ℓ' * 2) := by
-            rw [hD', ← pow_mul]
-      _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ' * 2) :=
-            Nat.pow_le_pow_left (Nat.mul_le_mul_left d (Nat.pow_le_pow_left (by omega) 2)) _
-      _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ) :=
-            Nat.pow_le_pow_right (by omega) (by omega)
-      _ = D := hD.symm
-  have hD6 : D ^ 6 ≤ D' ^ 36 := by
-    have h9 : d * ℓ ^ 2 ≤ (d * ℓ' ^ 2) ^ 2 := by
-      have hℓsq : ℓ ^ 2 ≤ 9 * ℓ' ^ 2 := by nlinarith only [hℓ3]
-      have hdℓ : 9 ≤ d * ℓ' ^ 2 := by nlinarith only [hd, hℓ'21]
-      calc d * ℓ ^ 2 ≤ d * (9 * ℓ' ^ 2) := Nat.mul_le_mul_left d hℓsq
-        _ = 9 * (d * ℓ' ^ 2) := by ring
-        _ ≤ (d * ℓ' ^ 2) * (d * ℓ' ^ 2) := Nat.mul_le_mul_right _ hdℓ
-        _ = (d * ℓ' ^ 2) ^ 2 := by ring
-    calc D ^ 6 = (d * ℓ ^ 2) ^ (22 * ℓ * 6) := by
-            rw [hD, ← pow_mul]
-      _ ≤ ((d * ℓ' ^ 2) ^ 2) ^ (22 * ℓ * 6) := Nat.pow_le_pow_left h9 _
-      _ = (d * ℓ' ^ 2) ^ (2 * (22 * ℓ * 6)) := by rw [← pow_mul]
-      _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ' * 36) :=
-            Nat.pow_le_pow_right (by omega) (by omega)
-      _ = D' ^ 36 := by rw [hD', pow_mul]
-  -- Single-base Chebyshev budget `D⁶ · Δ' ≤ 10⁻⁵` from `htrade'` at `1440 ℓ' = 2 · 720 ℓ'`.
+    calc D' ^ 2 = (d * ℓ' ^ 2) ^ (22 * (2 * ℓ')) := by dsimp only [D']; ring
+      _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ D := by dsimp only [D]; gcongr; omega
+  have hD6 : D ≤ D' ^ 6 := by
+    calc D ≤ (d * (3 * ℓ') ^ 2) ^ (22 * ℓ) := by dsimp only [D]; gcongr
+      _ = (9 * (d * ℓ' ^ 2)) ^ (22 * ℓ) := by ring
+      _ ≤ ((d * ℓ' ^ 2) * (d * ℓ' ^ 2)) ^ (22 * ℓ) := by gcongr
+      _ ≤ ((d * ℓ' ^ 2) * (d * ℓ' ^ 2)) ^ (22 * (3 * ℓ')) :=
+          Nat.pow_le_pow_right (by positivity) (by omega)
+      _ = D' ^ 6 := by dsimp only [D']; ring
+  have hD2 : 2 ≤ D := by
+    have h : 9 ≤ D' := hbase'.trans (Nat.le_self_pow (by omega) _)
+    nlinarith only [h, hD'sq]
+  -- The budget `D⁶ Δ' ≤ 10⁻⁵` is the cube of the one at `1440 ℓ' = 9 · 160 ℓ'`.
   have hbudget : (D : ℝ) ^ 6 * Δ' ≤ 1 / 100000 := by
-    have hℓ'pos : (0 : ℝ) < ℓ' := by exact_mod_cast (show 0 < ℓ' by omega)
-    with_reducible_and_instances
-      have htr := htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
+    let E : ℝ := 4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (1440 * ℓ'))
+    have htr : (D' : ℝ) ^ 12 * (4 * Real.exp (-E)) ≤ 1 / 100000 :=
+      htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
     have hsqrt : Real.sqrt ((4 * g / 5) / (160 * (ℓ' : ℝ))) =
         3 * Real.sqrt ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
-      have hdiv : (4 * g / 5) / (160 * (ℓ' : ℝ)) = 9 * ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
-        field_simp [hℓ'pos.ne']
-        ring
-      rw [hdiv, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 9),
-        show Real.sqrt 9 = 3 by
-          rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    set E' : ℝ := 4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (1440 * (ℓ' : ℝ)))
-    have hexp : Δ' ≤ (4 * Real.exp (-E')) ^ 3 := by
-      have harg : -(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * (ℓ' : ℝ)))) =
-          3 * (-E') := by
-        rw [hsqrt]; dsimp only [E']; ring
-      dsimp only [Δ']
-      rw [harg, mul_pow, ← Real.exp_natCast_mul]
-      push_cast
-      have : (0 : ℝ) < Real.exp (3 * -E') := Real.exp_pos _
-      linarith only [this]
-    have hD6R : (D : ℝ) ^ 6 ≤ ((D' : ℝ) ^ 12) ^ 3 := by
-      have hcast : ((D ^ 6 : ℕ) : ℝ) ≤ ((D' ^ 36 : ℕ) : ℝ) := by exact_mod_cast hD6
-      push_cast at hcast
-      calc (D : ℝ) ^ 6 ≤ (D' : ℝ) ^ 36 := hcast
-        _ = ((D' : ℝ) ^ 12) ^ 3 := by rw [← pow_mul]
-    calc (D : ℝ) ^ 6 * Δ'
-        ≤ ((D' : ℝ) ^ 12) ^ 3 * (4 * Real.exp (-E')) ^ 3 :=
-            mul_le_mul hD6R hexp (by positivity) (by positivity)
-      _ = ((D' : ℝ) ^ 12 * (4 * Real.exp (-E'))) ^ 3 := (mul_pow _ _ 3).symm
-      _ ≤ (1 / 100000 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) htr 3
+      rw [show (4 * g / 5) / (160 * (ℓ' : ℝ)) = 3 ^ 2 * ((4 * g / 5) / (1440 * ℓ')) by ring,
+        Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+    have hΔ : Δ' = 4 * Real.exp (-E) ^ 3 := by
+      dsimp only [Δ', E]
+      rw [hsqrt, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
+    calc (D : ℝ) ^ 6 * Δ' ≤ ((D' : ℝ) ^ 6) ^ 6 * (4 ^ 3 * Real.exp (-E) ^ 3) := by
+          rw [hΔ]; gcongr
+          · exact_mod_cast hD6
+          · norm_num
+      _ = ((D' : ℝ) ^ 12 * (4 * Real.exp (-E))) ^ 3 := by ring
+      _ ≤ (1 / 100000 : ℝ) ^ 3 := by gcongr
       _ ≤ 1 / 100000 := by norm_num
-  exact ⟨hℓ'21, hℓ21, h2ℓ', hℓ3, hD2, hD' ▸ hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
+  exact ⟨ℓ', hℓ'21, by omega, h2ℓ', hℓ3, hD2, hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
 
 /-- Single-base printed-node round and leaf-dimension arithmetic for the frustration-free tree with
 `c = ⌈log_D s⌉` and `count = D^c * s ≤ D * s²`. Auxiliary to ALVV, arXiv:1602.08828v2,

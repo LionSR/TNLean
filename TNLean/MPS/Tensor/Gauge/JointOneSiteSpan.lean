@@ -45,18 +45,6 @@ theorem wordTupleSpanTop_one_iff
       simp [wordTuple, List.ofFn_succ, Kraus.evalWord]
   simp only [WordTupleSpanTop, h]
 
-/-- A family spanning simultaneously at one site has a letter as soon as one of its bond
-dimensions is positive. -/
-theorem pos_of_wordTupleSpanTop_one {A : ∀ x, MPSTensor d (dim x)}
-    (hSpan : WordTupleSpanTop A 1) (x : Fin r) (hDx : 0 < dim x) : 0 < d := by
-  by_contra hd
-  obtain rfl : d = 0 := Nat.eq_zero_of_not_pos hd
-  have htop := (wordTupleSpanTop_one_iff A).mp hSpan
-  rw [Set.range_eq_empty _, Submodule.span_empty] at htop
-  have hmem : Pi.single x (1 : Matrix (Fin (dim x)) (Fin (dim x)) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (htop.symm ▸ Submodule.mem_top)
-  simpa using congrFun (congrFun (congrFun hmem x) ⟨0, hDx⟩) ⟨0, hDx⟩
-
 /-- If the letters of a family `A` span the product of the block matrix algebras, then so do the
 letters `L_x A_x^i R_x`, when every `L_x` has a right inverse and every `R_x` a left inverse. The
 matrices may be rectangular: this covers compression by an inverse pair, invertible insertions on

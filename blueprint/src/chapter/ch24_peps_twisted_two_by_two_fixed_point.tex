@@ -182,10 +182,15 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
         TNLean.PEPS.starProjection_map_physicalStateProductRight,
         TNLean.PEPS.toMatrix_starProjection_map_physicalStateProductRight,
         TNLean.PEPS.submoduleIsometryEquiv,
+        TNLean.PEPS.physicalStateProductRightEquiv,
+        TNLean.PEPS.unitary_conjugate_starProjectionMatrix,
+        TNLean.PEPS.exists_isometryEquiv_physicalStateProduct,
         TNLean.PEPS.unitary_conjugate_kernel_and_projector,
         TNLean.PEPS.physicalSubspaceProduct,
         TNLean.PEPS.physicalSubspaceProduct_span_range,
-        TNLean.PEPS.finrank_physicalSubspaceProduct}
+        TNLean.PEPS.finrank_physicalSubspaceProduct,
+        TNLean.PEPS.map_span_range_eq_of_smul,
+        TNLean.PEPS.physicalStateProduct_factorization_of_step}
     \leanok
     For any unitary equivalence $U:\C^I\xrightarrow{\sim}\C^J$ represented by a
     matrix $M$, the conjugate transpose $M^\dagger$ represents $U^{-1}$, and
@@ -219,7 +224,17 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
                   \ket{\psi}\in K,\ket{\eta}\in L\}$ satisfies
               $\operatorname{span}(f)\otimes\operatorname{span}(g)
                   =\operatorname{span}\{f(a)\otimes g(b)\}$ and
-              $\dim(K\otimes L)=(\dim K)(\dim L)$.
+              $\dim(K\otimes L)=(\dim K)(\dim L)$;
+        \item let $R>0$, let $f$ be a family of vectors, and let $g$ and
+              $\omega$ be families of vectors and of unit vectors with
+              $U f(s_i)=R\,g(j_i)\otimes\omega(k_i)$ for every $i$ in a finite
+              set, where $s_i$ runs through all labels of $f$ and $(j_i,k_i)$
+              through all pairs of labels of $g$ and $\omega$. Then the
+              normalized vectors and all linear combinations factorize in the
+              same way, $U$ maps $\operatorname{span}(f)$ unitarily onto
+              $\operatorname{span}(g)\otimes\operatorname{span}(\omega)$, and
+              $\dim\operatorname{span}(f)
+                  =\dim\operatorname{span}(g)\,\dim\operatorname{span}(\omega)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -232,6 +247,10 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
     orthogonal projections yields (2). Bilinearity of $\otimes$ gives generator
     spanning, and products of orthonormal bases of $K$ and $L$ form an
     orthonormal basis of $K\otimes L$, giving $\dim(K\otimes L)=(\dim K)(\dim L)$.
+    In (4), a linear map carrying one family to nonzero multiples of another
+    carries span onto span, and the products $g(j)\otimes\omega(k)$ over all
+    pairs of labels span the tensor product; the rest is linearity and
+    $\|f(s_i)\|=R\,\|g(j_i)\|$.
 \end{proof}
 
 \begin{definition}[Four-valent tiling geometries and unified depth-1 ambient unitaries]%

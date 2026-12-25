@@ -38,8 +38,8 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
         MPSTensor.MPOSymmetry.ActsWithAdjoint.commute_parentInteraction}
     \leanok
     \uses{def:mpo_acts_with_adjoint,def:parent_interaction}
-    If $T$ acts with adjoints on the blocks $A_x$, then on every number of
-    sites the canonical parent interaction of $\bigoplus_xA_x$ commutes with
+    If $T$ acts with adjoints on the blocks $A_x$, then on every positive
+    number of sites the canonical parent interaction of $\bigoplus_xA_x$ commutes with
     $T_a$ closed by any boundary matrix.
 \end{lemma}
 \begin{proof}
@@ -61,6 +61,7 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     \leanok
     \uses{def:mpo_acts_with_adjoint,def:mposym_fusion_ring}
     There are $r_x>0$ and positive definite $\rho_x,\Lambda_x$ with
+    $\tr(\Lambda_x\rho_x)=1$ and
     \begin{tnmath}
         \begin{equation}
             \tn{ A_x & \rho_x) \\ \bar A_x & } = r_x\, \tn{ - & \rho_x) \\ - & }, \qquad
@@ -69,10 +70,10 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
         \end{equation}
     \end{tnmath}
     If $T$ acts with adjoints, then $r_x=r_y$ whenever $M_{a,x}^y>0$ for
-    some $a$. For normal operators
-    over a fusion ring whose unit fixes every block, $r_x=r_y$ whenever
-    $M_{a,x}^y>0$ for some $a$, provided that the periodic adjoint of each
-    operator is the operator of the dual label.
+    some $a$. The same holds if the $T_a$ are normal tensors of positive bond
+    dimension that act exactly, the $M_a$ represent a fusion ring whose unit
+    fixes every block, and the periodic adjoint of each operator is the
+    operator of the dual label.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -99,7 +100,10 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
         \widehat V_{yx\mu} & =\Lambda_x^{-1}V_{xy\mu}^\dagger\Lambda_y
         \label{eq:mpo_metric_adjoint_maps}
     \end{align}
-    are exact action maps of $T_a^\ast$.
+    are exact action maps of $T_a^\ast$. The normalization
+    $\tr(\Lambda_x\rho_x)=1$ is used here: rescaling $\rho_x$ or $\Lambda_x$
+    for a single block $x$ would destroy
+    $\widehat V_{yx\mu}\widehat W_{yx\mu}=\Id$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -182,6 +186,7 @@ $\mathbb C^{d_1}$.
 \begin{theorem}[Gap of the rotated path]
     \label{thm:mpo_rotated_path_gap}
     \lean{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_rotatedJointMixedInteraction,
+        MPSTensor.MPOSymmetry.linearIndependent_mpv_rotatedJointMixedInterpolation,
         MPSTensor.MPOSymmetry.continuous_rotatedJointMixedInteraction,
         MPSTensor.MPOSymmetry.exists_uniform_rotatedJointMixedInteraction_gap}
     \leanok
@@ -214,8 +219,8 @@ $\mathbb C^{d_1}$.
     \uses{def:mpo_mb_fixed_f_phase_equiv,def:mposym_fusion_ring,def:mpo_mb_block_permutation,def:glm_periodic_adjoint_family}
     Let $A_0$ and $A_1$ be block-injective tensors with $s\geq1$ blocks of
     positive bond dimension. Let $O_0$ and $O_1$ be families of normal
-    matrix product operators over one fusion ring, with exact fusion tensors
-    satisfying the $F$-move for the same $F$-symbols, and suppose that
+    matrix product operator tensors of positive bond dimension over one
+    fusion ring, with exact fusion tensors satisfying the $F$-move for the same $F$-symbols, and suppose that
     \begin{enumerate}
         \item $O_p$ acts exactly on $A_p$ and its unit label fixes every block;
         \item the adjoint of each periodic operator is the operator of the

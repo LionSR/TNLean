@@ -894,27 +894,23 @@ the same size, $q_N$, except for the last one, which may be larger''.
     \cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_unequal_absolute_trace_second_order,thm:ldp_positive_part_overlap_second_order,thm:ldp_approximation_error_normal,lem:ldp_block_isometry_state_overlap}
+    \uses{thm:ldp_unequal_absolute_trace_second_order,thm:ldp_positive_part_overlap_second_order,thm:ldp_approximation_error_normal,lem:ldp_block_isometry_state_overlap,thm:ldp_normalization_triangle}
     Put $v=\phi_N(A)$, $c_N=\lVert v\rVert$ and
     $a=\langle\psi_{\ell,\omega},v\rangle$.
     The block isometries give $\lVert\psi_{\ell,\omega}\rVert=1$ and
     $a=\Tr(\tau_{\ell_0}\cdots\tau_{\ell_{M-1}})$.
-    As in Lemma~\ref{thm:ldp_approximation_error_normal}, once
-    $c_N^2\ge1/2$, normalization gives
-    $\varepsilon\le2(c_N^2-|a|^2)$.
-    Write $u=Me^{-2\gamma q/\xi}$.
+    Write $u=Me^{-2\gamma q/\xi}$. Since $\varepsilon\le1$, it suffices to
+    treat the case in which a fixed large multiple of $u$ is below one.
     If $M\ge2$, Lemma~\ref{thm:ldp_unequal_absolute_trace_second_order}
-    bounds $1-|a|$ by $Cu e^{Cu}$ in the small-error regime. The transfer
+    bounds $|1-|a||$ by $C_1u e^{C_1u}\le C_1e\,u$. The transfer
     gap gives $|c_N^2-1|\le K e^{-\gamma N/\xi}$; since
-    $N\ge Mq\ge2q$, this is at most $K e^{-2\gamma q/\xi}$.
-    If $M=1$, Lemma~\ref{thm:ldp_positive_part_overlap_second_order}
-    bounds $c_N^2-|a|^2$ directly by $K e^{-2\gamma N/\xi}$, hence by
-    $K e^{-2\gamma q/\xi}$.
-    The first-order normalization estimate also yields $c_N^2\ge1/2$
-    when a sufficiently large fixed multiple of $u$ is below one.
-    The remaining regime is covered by $\varepsilon\le1$.
-    Finally $Cu e^{Cu}\le Ce^C u$ for $u\le1$, giving the assertion
-    after increasing the constant.
+    $N\ge Mq\ge2q$, this is at most $Ku$. Hence
+    $\varepsilon\le(C_1e+K)u$ by Lemma~\ref{thm:ldp_normalization_triangle}.
+    If $M=1$, the transfer gap gives $c_N^2\ge1/2$ for small $u$, and then
+    $\varepsilon\le2(c_N^2-|a|^2)$ as in
+    Lemma~\ref{thm:ldp_approximation_error_normal};
+    Lemma~\ref{thm:ldp_positive_part_overlap_second_order}
+    bounds $c_N^2-|a|^2$ by $K' e^{-2\gamma N/\xi}\le K'u$.
 \end{proof}
 
 \begin{lemma}[A positive rate for unequal-block preparations]
@@ -949,7 +945,6 @@ Chapter~\ref{ch:local_quantum_circuits}.
     \uses{def:qc_local_circuit,def:ldp_approximating_state,def:ldp_block_isometry_state}
     \lean{MPSPreparation.exists_isPreparedInDepth_blockIsometryState,
         MPSPreparation.exists_isPreparedInDepth_approximatingMPVState,
-        MPSPreparation.blockIsometryState_eq_mulVec,
         MPSPreparation.approximatingMPVState_eq_blockIsometryState,
         MPSPreparation.exists_blockUnitary,
         MPSPreparation.siteCfg, MPSPreparation.siteCfg_blockSite,
@@ -1956,14 +1951,16 @@ For an operator $X$ on $(\C^d)^{\otimes L}$, let $\E_X$ be the linear map on $\M
 
     \emph{Conclusions.} Squaring (\ref{eq:ldp_depth_contradiction}) gives
     $N\le C_1\Delta\,e^{2(s'-1)/\xi}$, and
-    $e^{2(s'-1)/\xi}\le e^{2(s_0+L+1)/\xi}e^{4T/\xi}$, which is (1). For (2),
-    with $b=4/\xi$, the bound $T_N\le\log N/(2(b+1))$ for large $N$ gives
-    $C(T_N+1)e^{b(T_N+1)}\le Ce^{b+1}\sqrt N<N$ and $B(T_N+1)\le N$, so
-    $\lvert\braket{\phi_N}{\psi_N}\rvert<1/2$ by (1). For (3), taking
+    $e^{2(s'-1)/\xi}\le e^{2(s_0+L+1)/\xi}e^{4T/\xi}$, which is (1). For (3), taking
     logarithms in (1) when $N\ge B(T+1)$ and using
     $\ln N\le\ln(B+1)+\ln(T+1)$ otherwise gives
     $\ln N\le\lvert\ln C\rvert+\ln(B+1)+\ln(T+1)+4T/\xi$ in both cases;
-    multiplying by $\xi/4$ yields (3).
+    multiplying by $\xi/4$ yields (3). For (2), let $x=\xi/4$. Since
+    $\ln(T_N+1)\le T_N$ and $T_N=o(\ln N)$, for all large $N$
+    \begin{align}
+        T_N+x\ln(T_N+1)+C'\le(1+x)T_N+C'<x\ln N,
+    \end{align}
+    so $\varepsilon(\phi_N,\psi_N)>1/2$ by (3).
 
     The same argument with the overlap bound $1/2$ replaced by $\eta\in(0,1]$
     multiplies $C_2$ and $C_3$ by at most a constant times $\eta^{-1}$, and shows

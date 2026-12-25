@@ -621,13 +621,14 @@ After reordering, the inner idempotents select different outer target sectors:
     the eight values of $(p,p',k)$.
 \end{proof}
 
-\begin{lemma}[Normality of the sectors]
+\begin{lemma}[Normality and inequivalence of the sectors]
     \label{thm:asymex_dimer_normal}
-    \lean{P6Compression.dimerM_isNormal}
+    \lean{P6Compression.dimerM_isNormal, P6Compression.dimerM_not_gaugeEquiv}
     \leanok
     \uses{def:asymex_dimer,def:normal}
     Each sector $M_f$ is normal in the sense of
-    Definition~\ref{def:normal}.
+    Definition~\ref{def:normal}, and no invertible matrix conjugates $M_0$
+    into $M_1$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -636,7 +637,9 @@ After reordering, the inner idempotents select different outer target sectors:
     Lemma~\ref{thm:mpdo_twisted_dimer_vertical_cf} shows that the rescaled
     flag sector $\widehat M_f$ is normal, and
     Lemma~\ref{thm:normality_rescaling_invariance} shows that normality is
-    invariant under the nonzero rescaling by $\frac58$.
+    invariant under the nonzero rescaling by $\frac58$. Conjugation preserves
+    traces, and at a letter whose bond indices carry the label $1$ the sign
+    $\tau_1(f)$ gives $M_0$ and $M_1$ different traces.
 \end{proof}
 
 \begin{lemma}[Sign rule of the stacked product]

@@ -99,7 +99,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_output :
       let eta := etaLD - 3 * w * Nat.clog 2 L
       HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq
         (fun _ _ _ _ M0 Good S0 ↦
-          ∀ δ : ℝ, 0 < δ → δ < 1 →
+          ∀ δ : ℝ, 0 < δ →
           let rInner := Module.finrank ℂ (G c₀)
           let delta' := ldOutputAccuracy c₀ ‖Matrix.toEuclideanCLM (𝕜 := ℂ)
             (n := Fin L → Fin q) (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1)‖ δ
@@ -123,9 +123,9 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_output :
   have hetaLe : eta ≤ etaLD := by
     dsimp only [eta]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)]
   exact (htree K (le_max_left _ _) etaLD hLD L q w hq hw hdepth Φ h0 h1).mono hLD
-    fun _ _ _ _ M0 Good S0 hM0 hfin _ _ hclose _ δ hδ hδ1 ↦
+    fun _ _ _ _ M0 Good S0 hM0 hfin _ _ hclose _ δ hδ ↦
       let ⟨hBounds, hritz⟩ := href K (le_max_right _ _) etaLD hLD L q (by omega) Φ h0 h1
-        c₀ eta hc₀ hc₀lt hetaLe M0 hM0 δ hδ hδ1
+        c₀ eta hc₀ hc₀lt hetaLe M0 hM0 δ hδ
       ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2,
         fun U hU ↦ ⟨hclose U hU, hritz _ (hclose U hU) (hfin U)⟩⟩
 
@@ -175,7 +175,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob :
               intervalSamplingMeasure L q Good ∧
             1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
             1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
+            ∀ δ : ℝ, 0 < δ →
               ∀ U ∈ Good,
                 HasRawChebyshevRefinedRitzOutput K M0 etaLD (etaLD - μ) eta μ (etaLD - μ) δ
                   h0 (by omega) (S0 U)) := by
@@ -202,8 +202,8 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob :
       subst hbeq
       obtain ⟨h1, h2, h3, h4⟩ :=
         one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-      refine ⟨h1, h2, h3, h4, fun δ hδ hδ1 U hU ↦ ?_⟩
-      have h := ((hOut δ hδ hδ1).2.2 U hU).2
+      refine ⟨h1, h2, h3, h4, fun δ hδ U hU ↦ ?_⟩
+      have h := ((hOut δ hδ).2.2 U hU).2
       rwa [hv_eq] at h
 
 /-- **High-probability (`> 1 - 1 / L`) soft-`Generate` `D s²`-bounded tree with raw Chebyshev root
@@ -255,7 +255,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
               intervalSamplingMeasure L q Good ∧
             1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
             1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
+            ∀ δ : ℝ, 0 < δ →
               ∀ U ∈ Good,
                 HasRawChebyshevRefinedRitzOutput K M0 etaLD x eta (etaLD - x) (etaLD - μ) δ
                   h0 (by omega) (S0 U)) := by
@@ -291,8 +291,8 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
       subst hbeq
       obtain ⟨h1, h2, h3, h4⟩ :=
         one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-      exact ⟨h1, h2, h3, h4, fun δ hδ hδ1 U hU ↦
-        hasRawChebyshevRefinedRitzOutput_mono_energy ((hOut δ hδ hδ1).2.2 U hU).2 (by
+      exact ⟨h1, h2, h3, h4, fun δ hδ U hU ↦
+        hasRawChebyshevRefinedRitzOutput_mono_energy ((hOut δ hδ).2.2 U hU).2 (by
           have hbuf := source_buffer_le_window_shortening hL hμ.le
           dsimp only [x, eta, w]; linarith only [hbuf])⟩
 

@@ -355,6 +355,41 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     and its quotient.
 \end{proof}
 
+\begin{lemma}[Word traces along an invariant flag]
+    \label{lem:asym_flag_traces}
+    \lean{MPSTensor.trace_evalWord_eq_sum_traceWord_subquot}
+    \leanok
+    \uses{def:asym_word_traces,def:asym_word_module}
+    Let $0=M_0\subseteq M_1\subseteq\cdots\subseteq M_r=\C^D$ be subspaces invariant under every
+    letter of a tensor $B$. For every word $w$, the empty word included, $\tr(B^w)$ is the sum over
+    $k$ of the word traces of $w$ on the steps $M_k/M_{k-1}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_trace_additivity,lem:asym_word_traces_tensor}
+    Apply Lemma~\ref{lem:asym_trace_additivity} to each inclusion $M_{k-1}\subseteq M_k$ and add.
+    By Lemma~\ref{lem:asym_word_traces_tensor} the word trace on $M_r=\C^D$ is $\tr(B^w)$.
+\end{proof}
+
+\begin{lemma}[A finite test for equal states]
+    \label{lem:asym_finite_trace_test}
+    \lean{MPSTensor.sameMPV₂Pos_of_forall_trace_evalWord_eq}
+    \leanok
+    \uses{def:same_mpv2_pos,def:eval_word}
+    Let $B$ and $B'$ have bond dimensions $D_1$ and $D_2$. If $\tr(B^w)=\tr(B'^w)$ for every word
+    $w$ with $1\leq|w|\leq D_1^2+D_2^2$, then $B$ and $B'$ have the same periodic vectors at every
+    positive length.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The pairs $(B^w,B'^w)$ lie in $\MN{D_1}\oplus\MN{D_2}$, of dimension $D_1^2+D_2^2$. The spans of
+    these pairs over the words with $1\leq|w|\leq n$ increase with $n$, and once two consecutive
+    ones agree they stay constant. So the words of length at most $D_1^2+D_2^2$ already span all of
+    them, and the functional $(Y,Y')\mapsto\tr Y-\tr Y'$ vanishes on this span.
+\end{proof}
+
 \begin{lemma}[Word traces count simple modules]
     \label{thm:asym_trace_counts}
     \lean{WordAlgebra.card_nonempty_linearEquiv_eq,

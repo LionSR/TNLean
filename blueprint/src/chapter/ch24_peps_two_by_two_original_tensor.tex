@@ -744,7 +744,10 @@ conjugate to those on coarse plaquettes plus an ancilla Hamiltonian
     For part~(2) ($w,h\ge2$, $d\ge2$), the product structure of the depth-1
     matrix $M$ together with $M\ket{0}_f=\ket{0}_c\otimes\ket{\Omega}$ forces
     $U_{\mathrm{loc}}(v)\ket{0000}=\ket{0}\otimes\ket{\omega_v}$ with
-    $\|\ket{\omega_v}\|=1$ at every coarse site $v$. Setting
+    $\|\ket{\omega_v}\|=1$ at every coarse site $v$: choose labels at which
+    $\ket{\Omega}$ does not vanish and change them, together with the coarse
+    label, in the block $v$ only; the product of matrix elements is then zero,
+    and the factors at the other blocks are not. Setting
     $\ket{\phi_v}=U_{\mathrm{loc}}(v)^\dagger(\ket{1}\otimes\ket{\omega_v})$,
     evaluating (\ref{eq:peps_plaquette_nogo_eq}) on the single-site coarse
     excitation $\ket{e_v}\otimes\ket{\Omega}$ (which has $E_c(e_v)=4$) forces

@@ -317,19 +317,6 @@ theorem evalWord_remainder_eq_zero (w : List α) (hw : S.card + P.z ≤ w.length
   refine conjMatrix_injective P.gauge ?_
   rw [hzero, conjMatrix_zero]
 
-/-- A compression datum of the relabelled tensors `i ↦ B (e.symm i)`, `i ↦ C s (e.symm i)` is a
-compression datum of `B` onto `C`, with the same ordering and change of coordinates. -/
-def ofReindexPhysical {β : Type*} (e : α ≃ β)
-    (Q : MultiBlockCompression (Kraus.reindexPhysical e.symm B) S
-      fun s => Kraus.reindexPhysical e.symm (C s)) :
-    MultiBlockCompression B S C where
-  z := Q.z
-  ord := Q.ord
-  gauge := Q.gauge
-  triangular i := by simpa [Kraus.reindexPhysical] using Q.triangular (e i)
-  matched i s := by simpa [Kraus.reindexPhysical] using Q.matched (e i) s
-  unmatched i t := by simpa [Kraus.reindexPhysical] using Q.unmatched (e i) t
-
 end MultiBlockCompression
 
 

@@ -89,6 +89,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:ldp_common_lower_bound}
     (1) The positive part satisfies $P^2=\mathcal B^\dagger\mathcal B
         =C\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}C\geq(\lambda/2)C^2$, because
     $\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}\geq\sum_jL_jg_jL_j^\dagger
@@ -103,8 +104,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     and Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with unit coefficients gives
     $\lVert\Delta\rVert\leq Ke^{-\gamma q/\xi}$ for
     $g_j=\rho_j^{\mathsf T}\otimes\Id$ and $h_j=\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id$, which
-    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ bounds every
-    $\rho_j^{\mathsf T}\otimes\Id$ from below. Part~(1) gives the first bound, and the
+    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ is a common lower bound of
+    the $\rho_j^{\mathsf T}\otimes\Id$ from Lemma~\ref{lem:ldp_common_lower_bound}. Part~(1) gives the first bound, and the
     blocks follow from part~(2) since the $L_j$ have norm one.
 \end{proof}
 

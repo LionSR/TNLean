@@ -103,7 +103,7 @@ and in general every vertex has an index of its multiplicity space.
         MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock.gaugeEquiv}
     \leanok
     \uses{def:mpo_cap_multi_block_coupled_pentagon}
-    Let the unit and a label $g$ with $g\times g=1$ fix the block $x_0$ with
+    Let the unit and a label $g\neq1$ with $g\times g=1$ fix the block $x_0$ with
     multiplicity one, and let $\tau$ be the involution $b\mapsto b\times g$
     of the labels. Suppose that every block is reached from $x_0$ by exactly
     one orbit of $\tau$, with multiplicity one, that $\tau$ fixes exactly one
@@ -147,7 +147,12 @@ and in general every vertex has an index of its multiplicity space.
 \end{lemma}
 \begin{proof}
     \leanok
-    Relabelling the blocks carries both solutions to $\mathcal P(F,M)$.
+    Relabelling the blocks by $\sigma_p^{-1}$ permutes the entries of a
+    solution in $\mathcal P(F,M_p)$. The coupled pentagon equation sums over
+    all intermediate blocks and invertibility is a condition on each matrix
+    separately, so the result lies in $\mathcal P(F,M)$. The two solutions
+    obtained in this way are $\GL$-gauge equivalent by hypothesis, and
+    composing with the two relabellings gives the claim.
 \end{proof}
 
 \begin{lemma}[Unit normalization of a multiplicity-free solution]
@@ -323,8 +328,8 @@ and in general every vertex has an index of its multiplicity space.
               $L^{(\Z_3)}(1,2;x,y|x,1)=L^{(\Z_3)}(2,1;x,y|y,1)=\varepsilon(x,y)$,
               $L^{(\Z_3)}(1,1;x,x|z,0)=1$,
               $L^{(\Z_3)}(1,1;x,x|z,2)=-\varepsilon(x,z)$, and
-              $L^{(\Z_3)}(1,1;x,y|z,1)=1$ for distinct $x,y,z$; the
-              forward edges are
+              $L^{(\Z_3)}(1,1;x,y|z,1)=1$ for distinct $x,y,z$; every other
+              active entry is $1$. The forward edges are
               \begin{tnmath}
                   \[ \varepsilon=+1:\ \graph{ 0 : label=above \at (0,1.2) \\ 1 : label=below left \at (1,-.5) \\ 2 : label=below \at (-1,-.5) \\ \wire 0, 1 : > \\ \wire 1, 2 : > \\ \wire 2, 0 : > }. \]
               \end{tnmath}
@@ -574,7 +579,8 @@ and in general every vertex has an index of its multiplicity space.
               equivalent to exactly one of $L^{\mathrm{reg}}$ and $L^{TY}$.
         \item Two block-injective tensors with exact actions of normal
               $su(2)_4$ operators that are self-adjoint on every periodic chain,
-              the same $F$-symbols and the same number of blocks are in the same
+              positive bond dimensions, the same $F$-symbols and the same number
+              of blocks are in the same
               phase.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 1890--1931.

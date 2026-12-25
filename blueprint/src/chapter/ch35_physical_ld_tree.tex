@@ -409,7 +409,7 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
               $\eta_{\rm LD}>0$, every $L\ge 0$ and $q\ge 1$, every
               nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ with
               $0\le h_i\le\Id$, every $0\le c_0<c_1\le\eta_{\rm LD}$, every
-              integer $M_0\ge 1$, and every $0<\delta<1$, putting
+              integer $M_0\ge 1$, and every $\delta>0$, putting
               $r=\dim G(\eta_{\rm LD})$, $r_{\rm in}=\dim G(c_0)$,
               $\rho=3c_0/\delta+1$,
               $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+c_0+\delta+1))\}$,
@@ -526,6 +526,7 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
     such cutoff.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:matrix_unit_spanning_family}
     For the first statement take the admissible estimates $p_j=e_j$. For the
     second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$ matrix units of
     $\mathcal H_J$, together with zeros, carry every nonzero subspace onto
@@ -636,7 +637,7 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
         \item \emph{Single-operator raw Chebyshev root refinement.} Putting
               $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and using
               $D_{\rm ref}(K)$, for every target cutoff $0\le c_0<\eta$, every
-              $0<\beta<1$, and every $0<\delta<1$, the sample-independent bond
+              $0<\beta<1$, and every $\delta>0$, the sample-independent bond
               bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
               hold at generator count $M_0=Ds^2$, and for every sample
               $\omega\in\mathcal{G}$ the root $S_0(\omega)$ is $3/200$-close to
@@ -655,7 +656,7 @@ $Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, s
               event $\mathcal{G}$ obeying
               $\mathbb P(\mathcal{G}^{\mathrm c})<1/L$ and
               $\mathbb P(\mathcal{G})\ge 1-(L-1)/L^2>1-1/L$ on which every
-              sample $\omega\in\mathcal{G}$ yields, for every $0<\delta<1$:
+              sample $\omega\in\mathcal{G}$ yields, for every $\delta>0$:
               \begin{enumerate}
                   \item for every $0<\mu\le\eta_{\rm LD}$ at exact-margin
                         buffer $w=\mu/(3(\lceil\log_2 L\rceil+1))$, an
