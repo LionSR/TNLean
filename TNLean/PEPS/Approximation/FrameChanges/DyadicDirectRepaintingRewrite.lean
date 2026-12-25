@@ -135,16 +135,6 @@ theorem mem_closedBlock_of_reading_ne {lab lab' : ℤ × ℤ → κ}
   by_contra hx'
   exact hx (blockGuide_eq_of_notMem_closedBlock hn hlab hx')
 
-/-- Readings of two block guides that differ only on the block `S` agree near every point at
-distance more than zero from the closed block. -/
-theorem reading_eventuallyEq {lab lab' : ℤ × ℤ → κ} (hlab : ∀ Q, Q ≠ S → lab' Q = lab Q)
-    {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ} (hg : IsDisplacedReading g (blockGuide n lab) v)
-    (hg' : IsDisplacedReading g' (blockGuide n lab') v) {c : ℝ × ℝ}
-    (hc : c ∉ closedBlock n S) : g =ᶠ[𝓝 c] g' := by
-  filter_upwards [(isClosed_closedBlock n S).isOpen_compl.mem_nhds hc] with p hp
-  by_contra hne
-  exact hp (mem_closedBlock_of_reading_ne hn hlab hg hg' hne)
-
 /-- The label of a reading at a point within `n` of the closed block `S` is a label of one of the
 nine blocks around `S`. -/
 theorem reading_mem_blockWindow {lab : ℤ × ℤ → κ} {v : ℝ × ℝ} {g : ℝ × ℝ → κ}
