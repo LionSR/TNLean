@@ -7,12 +7,11 @@ module
 
 public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelAmbientCounterexample
 public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
+public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelObstruction
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
-public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
-public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
 
 /-!
 # Non-Cartesian active sectors and the printed CPSV16 Theorem 4.9

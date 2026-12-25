@@ -123,6 +123,13 @@ noncomputable def nodeCfg (ι₀ : Fin χ → Cfg d (s + s)) (enc : Fin χ → C
 def segCfg (j p : ℕ) (τ : Cfg d n) : Cfg d (nodeLen h n w j p) :=
   fun i => τ ⟨(nodeStart h w j p + i.val) % n, Nat.mod_lt _ hT.pos⟩
 
+omit [NeZero d] in
+/-- The part of a configuration on a node of depth `h + 1` is its part on the leaf. -/
+theorem segCfg_leaf (p : ℕ) (τ : Cfg d n) : segCfg hT (h + 1) p τ = τ ∘ leafWindow hT p := by
+  funext i
+  simp only [segCfg, nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
+  rfl
+
 /-- The two registers of the leaf `p`, as sites of the leaf. -/
 def leafRegWindow (p : Fin (2 ^ (h + 1))) (t : Fin (s + s)) : Fin (leafLen h n w p) :=
   ⟨(if t.val < s then t.val else w p - (s + s) + t.val) % leafLen h n w p,
@@ -504,17 +511,6 @@ theorem intervalTreeLeafOp_apply_nodeCfg
     extUnitary_apply (hV p) (leafInput_injective hT hι₀ henc p) Function.injective_id]
   exact Function.injective_id.extend_apply _ _ _
 
-/-- The leaves applied to the inputs of depth `h + 1` give the product of the isometries of the
-leaves. -/
-theorem treeLeafOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
-    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc)
-    (x : Fin (2 ^ (h + 1)) → Fin χ) (τ : Cfg d n) :
-    treeLeafOp hT (treeLeafGate hT V ι₀ enc) τ (nodeCfg hT ι₀ enc (h + 1) x) =
-      ∏ p : Fin (2 ^ (h + 1)), V (leafLen h n w p) (τ ∘ leafWindow hT p) (x p) :=
-  intervalTreeLeafOp_apply_nodeCfg hT (fun p => V (leafLen h n w p))
-    (fun p => hV _ (by have := two_mul_le_leafLen hT p.isLt; omega))
-    hι₀ henc x τ
-
 /-- A vertex-dependent tree contracts to its recursively specified amplitudes. The
 amplitudes are read on the entire output configuration, so interval lengths and embeddings
 do not need to be homogeneous. The hypotheses give only the local leaf and binary
@@ -616,65 +612,61 @@ private theorem treeMap_congr {L L' : ℕ} (hL : L = L') (τ : Cfg d L) (τ' : C
   funext i
   exact hτ i
 
-/-- **The tree from the leaves.** After the leaves and the depths `h, …, j`, the amplitude of
-the configuration `τ` on the inputs `x p` of the nodes of depth `j` is the product of the
-isometries `V_{ℓ_{j,p}}` of the nodes.
+/-- **The tree of a block implements its isometry.** Let `P` hold for the lengths of all nodes of
+the layout. If the leaf maps and merge maps are isometries for lengths at least `s` satisfying
+`P` and obey `V_{l+r} = (V_l ⊗ V_r) W_{l,r}` there, then the tree of register unitaries
+implements the isometry of the block on every encoded root input. All output sites are specified
+in the equality.
 
-arXiv:2307.01696, eq. (16), with `V_{ℓ₁+ℓ₂} = (V_{ℓ₁} ⊗ V_{ℓ₂}) W` at every node. -/
-theorem treeLevelsOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
-    (hW : ∀ m₁ m₂, s ≤ m₁ → s ≤ m₂ → (W m₁ m₂).IsIsometry)
-    (hsplit : ∀ {m₁ m₂ m : ℕ}, s ≤ m₁ → s ≤ m₂ → (hm : m₁ + m₂ = m) →
+Source: arXiv:2307.01696, eqs. (11) and (16). -/
+theorem treeBlockOp_apply_of_forall_nodeLen {P : ℕ → Prop}
+    (hP : ∀ j ≤ h + 1, ∀ p < 2 ^ j, P (nodeLen h n w j p))
+    (hV : ∀ m, s ≤ m → P m → (V m).IsIsometry)
+    (hW : ∀ m₁ m₂, s ≤ m₁ → s ≤ m₂ → P m₁ → P m₂ → (W m₁ m₂).IsIsometry)
+    (hsplit : ∀ {m₁ m₂ m : ℕ}, s ≤ m₁ → s ≤ m₂ → P m₁ → P m₂ → (hm : m₁ + m₂ = m) →
       ∀ (τ : Cfg d m) (x : Fin χ), V m τ x =
         ∑ e, V m₁ (fun i => τ ⟨i.val, by omega⟩) (e 0) *
           V m₂ (fun i => τ ⟨m₁ + i.val, by omega⟩) (e 1) * W m₁ m₂ e x)
-    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc) :
-    ∀ k j, j + k = h + 1 → ∀ (x : Fin (2 ^ j) → Fin χ) (τ : Cfg d n),
-      (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-          treeLevelsOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) j k) τ
-        (nodeCfg hT ι₀ enc j x) =
-      ∏ p : Fin (2 ^ j), V (nodeLen h n w j p) (segCfg hT j p τ) (x p) := by
-  refine intervalTreeLevelsOp_apply_nodeCfg hT (fun p => V (leafLen h n w p))
+    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc) (x : Fin χ)
+    (τ : Cfg d n) :
+    treeBlockOp hT V W ι₀ enc τ
+      (placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x) =
+      V n τ x := by
+  have hchild : ∀ {j : ℕ}, j ≤ h → ∀ p < 2 ^ (j + 1),
+      s ≤ nodeLen h n w (j + 1) p ∧ P (nodeLen h n w (j + 1) p) := fun hj p hp =>
+    ⟨by have := two_mul_le_nodeLen hT (Nat.add_le_add_right hj 1) hp; omega,
+      hP _ (Nat.add_le_add_right hj 1) p hp⟩
+  have hl : ∀ {j : ℕ} (p : Fin (2 ^ j)), 2 * p.val < 2 ^ (j + 1) := fun p => by
+    have := p.isLt; rw [pow_succ]; omega
+  have hr : ∀ {j : ℕ} (p : Fin (2 ^ j)), 2 * p.val + 1 < 2 ^ (j + 1) := fun p => by
+    have := p.isLt; rw [pow_succ]; omega
+  refine (intervalTreeOp_apply hT (fun p => V (leafLen h n w p))
     (fun j p => W (nodeLen h n w (j + 1) (2 * p)) (nodeLen h n w (j + 1) (2 * p + 1)))
     (fun j p τ x => V (nodeLen h n w j p) (segCfg hT j p τ) x)
-    (fun p => hV _ (by have := two_mul_le_leafLen hT p.isLt; omega))
-    (fun j hjh p => hW _ _
-      (by
-        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-          (show 2 * p.val < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-        omega)
-      (by
-        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-          (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-        omega))
-    (fun p τ x => by
-      refine treeMap_congr rfl _ _ (fun i => ?_) _
-      simp only [segCfg, Fin.cast_eq_self]
-      congr 1
-      refine Fin.ext ?_
-      simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-      rfl)
-    (fun j hjh p τ x => by
-      have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      have hleft : s ≤ nodeLen h n w (j + 1) (2 * p) := by
-        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp1; omega
-      have hright : s ≤ nodeLen h n w (j + 1) (2 * p + 1) := by
-        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-          (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-        omega
-      rw [hsplit hleft hright (nodeLen_two_mul_add hT hjh p.isLt)]
-      refine Finset.sum_congr rfl fun e _ => ?_
-      have e1 := nodeStart_two_mul (w := w) hjh p.val
-      have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
-      have c1 := nodeStart_add_le hT (by omega : j + 1 ≤ h + 1) hp1
-      have hn1 : nodeLen h n w (j + 1) (2 * p) =
-          nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
-        simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by rw [pow_succ]; omega,
-          ↓reduceIte, e1, e3]
-      refine congrArg₂ _ (congrArg₂ _ (congrArg (fun z => V _ z _) (funext fun i => ?_))
-        (congrArg (fun z => V _ z _) (funext fun i => ?_))) rfl
-      · simp only [segCfg]; congr 1; exact Fin.ext (by simp only [e1])
-      · simp only [segCfg]; congr 1; refine Fin.ext ?_; simp only; rw [hn1]; congr 1; omega)
-    hι₀ henc
+    (fun p => hV _ (hchild le_rfl p p.isLt).1 (hchild le_rfl p p.isLt).2)
+    (fun j hj p => hW _ _ (hchild hj _ (hl p)).1 (hchild hj _ (hr p)).1
+      (hchild hj _ (hl p)).2 (hchild hj _ (hr p)).2)
+    (fun p τ x => by rw [segCfg_leaf]; rfl)
+    (fun j hj p τ x => ?_) hι₀ henc x τ).trans
+      (treeMap_congr (by simp [nodeLen, nodeStart, leafOffset]) _ _ (fun i => congrArg τ
+        (Fin.ext (by
+          have hi : i.val < n := by
+            have := i.isLt; simp [nodeLen, nodeStart, leafOffset] at this; omega
+          simp [nodeStart, leafOffset, Nat.mod_eq_of_lt hi]))) x)
+  rw [hsplit (hchild hj _ (hl p)).1 (hchild hj _ (hr p)).1 (hchild hj _ (hl p)).2
+    (hchild hj _ (hr p)).2 (nodeLen_two_mul_add hT hj p.isLt)]
+  have e1 := nodeStart_two_mul (w := w) hj p.val
+  have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
+  have c1 := nodeStart_add_le hT (Nat.add_le_add_right hj 1) (hl p)
+  have hn1 : nodeLen h n w (j + 1) (2 * p) =
+      nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
+    simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by have := hr p; omega,
+      ↓reduceIte, e1, e3]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  refine congrArg₂ _ (congrArg₂ _ (congrArg (fun z => V _ z _) (funext fun i => ?_))
+    (congrArg (fun z => V _ z _) (funext fun i => ?_))) rfl
+  · simp only [segCfg]; congr 1; exact Fin.ext (by simp only [e1])
+  · simp only [segCfg]; congr 1; refine Fin.ext ?_; simp only; rw [hn1]; congr 1; omega
 
 /-- The tree of register unitaries implements the isometry of the block on every encoded
 root input. The leaf maps and merge maps are isometries for lengths at least `s` and obey
@@ -691,23 +683,10 @@ theorem treeBlockOp_apply (hV : ∀ m, s ≤ m → (V m).IsIsometry)
     (τ : Cfg d n) :
     treeBlockOp hT V W ι₀ enc τ
       (placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x) =
-      V n τ x := by
-  have h0 := treeLevelsOp_apply_nodeCfg hT hV hW hsplit hι₀ henc
-    (h + 1) 0 (by omega) (fun _ => x) τ
-  have hcfg : nodeCfg hT ι₀ enc 0 (fun _ => x) =
-      placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x := by
-    simp only [nodeCfg, treeInput, ↓reduceIte]
-  rw [treeBlockOp, ← hcfg, h0, Finset.prod_eq_single (0 : Fin (2 ^ 0))
-    (fun b _ hb => absurd (Fin.ext (by have := b.isLt; simp at this; omega)) hb) (by simp)]
-  have hlen : nodeLen h n w 0 (0 : Fin (2 ^ 0)) = n := by
-    simp [nodeLen, nodeStart, leafOffset]
-  refine treeMap_congr hlen _ _ (fun i => ?_) x
-  simp only [segCfg]
-  congr 1
-  refine Fin.ext ?_
-  simp only [Fin.val_cast]
-  have hi : i.val < n := by have := i.isLt; omega
-  simp [nodeStart, leafOffset, Nat.mod_eq_of_lt hi]
+      V n τ x :=
+  treeBlockOp_apply_of_forall_nodeLen hT (P := fun _ => True) (fun _ _ _ _ => trivial)
+    (fun m hm _ => hV m hm) (fun m₁ m₂ h₁ h₂ _ _ => hW m₁ m₂ h₁ h₂)
+    (fun h₁ h₂ _ _ hm => hsplit h₁ h₂ hm) hι₀ henc x τ
 
 end State
 

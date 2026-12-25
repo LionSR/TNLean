@@ -117,14 +117,9 @@
 \begin{proof}
     \leanok
     \uses{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal}
-    Theorem~\ref{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal}
-    gives the physical isometry, the
-    direct-sum physical-slice formula, and positive neighboring operators, while
-    Theorem~\ref{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal}
-    also yields the real-part identity
-    $\operatorname{Re}\tr(\eta_{k,h})=a_kb_h$. Positivity makes each
-    neighboring operator Hermitian, so its trace is real and the displayed
-    complex trace identity follows.
+    Take the factorization and the sector $k_0$ of
+    Theorem~\ref{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal} and
+    put $a_k=b_k=\delta_{k,k_0}$.
 \end{proof}
 
 \begin{lemma}[Positive neighboring sectors generate positive periodic operators]
@@ -260,8 +255,7 @@
         MPOTensor.PhysicalSectorFactorization.leftFactorSupportProj,
         MPOTensor.PhysicalSectorFactorization.rightFactorSupportProj,
         MPOTensor.PhysicalSectorFactorization.activeSector_factorSupport_twoSided,
-        MPOTensor.PhysicalSectorFactorization.sectorProductFamily_supportProj,
-        MPOTensor.PhysicalSectorFactorization.exists_activeSector_factorSupportIsometries}
+        MPOTensor.PhysicalSectorFactorization.sectorProductFamily_supportProj}
     \leanok
     \uses{thm:mpdo_injective_mpdo_adjoint_closure}
     Let $K$ be injective and let
@@ -290,14 +284,7 @@
          & =P_k^L\otimes P_k^R.
         \notag
     \end{align}
-    In addition, there are positive integers $p_k,q_k$ and isometries
-    \begin{align}
-        V_k^L:\C^{p_k}\longrightarrow\C^{d_k^L},
-        \qquad &
-        V_k^R:\C^{q_k}\longrightarrow\C^{d_k^R}
-        \notag
-    \end{align}
-    whose range projections are $P_k^L$ and $P_k^R$. If $k$ is inactive,
+    If $k$ is inactive,
     every product $l_{k,\beta}\otimes r_{k,\alpha}$ vanishes; in particular,
     there is no active sector when the virtual dimension is zero.
 \end{lemma}
@@ -333,233 +320,8 @@
     Interchanging the two factors gives the corresponding identity for
     $r_{k,\alpha}^*$. Thus both factor spans are closed under conjugate
     transpose. The joint column-support projections then absorb the factors
-    on both sides. Their tensor product is the support projection of the
-    product family, and finite-dimensional range decompositions give the two
-    isometries.
-\end{proof}
-
-\begin{lemma}[Canonical restriction constructed from the active sector factors]
-    \label{thm:mpdo_active_physical_sector_restriction}
-    \lean{MPOTensor.PhysicalSectorFactorization.ActiveFactorSupportData,
-        MPOTensor.PhysicalSectorFactorization.physicalSupportInclusion,
-        MPOTensor.PhysicalSectorFactorization.physicalSupportInclusion_isometry,
-        MPOTensor.PhysicalSectorFactorization.%
-        physicalSupportInclusion_range_eq_physicalSupportProj,
-        MPOTensor.PhysicalSectorFactorization.%
-        reindex_physicalSlice_activePhysicalSupportRestriction,
-        MPOTensor.PhysicalSectorFactorization.%
-        changePhysicalBasis_physicalSupportInclusion_activePhysicalSupportRestriction,
-        MPOTensor.PhysicalSectorFactorization.%
-        activePhysicalSupportRestrictionData}
-    \leanok
-    \uses{def:mpdo_physical_support_restriction,thm:mpdo_active_physical_sector_factor_supports}
-    Let $K$ be injective and let
-    \begin{align}
-        UK[\beta,\alpha]U^*
-        =\bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}
-        \notag
-    \end{align}
-    be a physical-sector factorization whose neighboring operators are
-    positive semidefinite.  Choosing isometries onto the
-    joint column supports of the left and right factor families in every active sector and retaining
-    no coordinates in an inactive sector, their direct sum mapped
-    back by $U^*$ forms an isometry
-    \begin{align}
-        V:\C^e\longrightarrow\C^d
-        \notag
-    \end{align}
-    whose range projection is the canonical joint column support
-    $P_K$ of the physical slices of $K$.  The restricted tensor
-    $K_{\mathrm{act}}=V^*KV$ is injective, satisfies
-    \begin{align}
-        VK_{\mathrm{act}}V^* & =K,
-        \notag
-    \end{align}
-    and, in the dependent sector coordinates, has physical slices
-    \begin{align}
-        K_{\mathrm{act}}[\beta,\alpha]
-        =\bigoplus_k
-        \bigl((V_k^L)^*l_{k,\beta}V_k^L\bigr)
-        \otimes
-        \bigl((V_k^R)^*r_{k,\alpha}V_k^R\bigr).
-        \notag
-    \end{align}
-    This construction also applies when every sector is inactive: then
-    $e=0$, with no complementary summand added.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Taking the tensor product of the two support isometries in each active
-    sector and their dependent direct sum over all sectors (with an empty
-    coordinate space in every inactive sector), block multiplication gives
-    orthonormal columns and the displayed compressed factorization.  The
-    range projection absorbs every physical slice.  Conversely, every
-    projection that absorbs all physical slices also absorbs the direct sum
-    of their joint column supports.  Hence this range projection is $P_K$.
-    Two-sided absorption then gives exact re-embedding, and injectivity
-    descends through the physical isometry.
-\end{proof}
-
-\begin{lemma}[Neighboring positivity and trace factorization on the canonical
-        active restriction]
-    \label{thm:mpdo_active_physical_sector_neighboring_positivity}
-    \lean{MPOTensor.PhysicalSectorFactorization.FactorActiveSector,
-        MPOTensor.PhysicalSectorFactorization.%
-        activeRestrictedPhysicalSectorFactorization,
-        MPOTensor.PhysicalSectorFactorization.%
-        activeRestrictedPhysicalSectorFactorization_neighboringOperator_eq_congruence,
-        MPOTensor.PhysicalSectorFactorization.%
-        activeRestrictedPhysicalSectorFactorization_neighboringOperator_posSemidef,
-        MPOTensor.PhysicalSectorFactorization.%
-        activeRestrictedPhysicalSectorFactorization_neighboringOperator_trace,
-        MPOTensor.PhysicalSectorFactorization.%
-        activeRestrictedPhysicalSectorFactorization_neighboringTraceFactorization}
-    \leanok
-    \uses{thm:mpdo_active_physical_sector_restriction,def:mpdo_neighboring_trace_factorization}
-    In the setting of
-    Lemma~\ref{thm:mpdo_active_physical_sector_restriction}, the restricted
-    tensor $K_{\mathrm{act}}$ has a physical-sector factorization indexed
-    precisely by the active ambient sectors.  For active sectors $k,h$, put
-    \begin{align}
-        W_{k,h}=V_k^R\otimes V_h^L.
-        \notag
-    \end{align}
-    Its neighboring operator is
-    \begin{align}
-        \eta^{\mathrm{act}}_{k,h}
-        =W_{k,h}^*\eta_{k,h}W_{k,h}.
-        \notag
-    \end{align}
-    In particular, every $\eta^{\mathrm{act}}_{k,h}$ is positive
-    semidefinite.  If the active family is empty, the restricted
-    factorization has no sectors and the assertion is vacuous.
-
-    Suppose also that the ambient neighboring operators admit real
-    coefficients $a_k,b_h$ such that
-    \begin{align}
-        \tr(\eta_{k,h}) & =a_kb_h,
-        \notag                     \\
-        \sum_k a_kb_k   & =1.
-        \notag
-    \end{align}
-    For the active-sector correspondence $j\mapsto k(j)$, set
-    $\widetilde a_j=a_{k(j)}$ and $\widetilde b_j=b_{k(j)}$.  Then
-    \begin{align}
-        \tr(\eta^{\mathrm{act}}_{j,l})
-         & =\widetilde a_j\widetilde b_l,
-        \notag                            \\
-        \sum_j\widetilde a_j\widetilde b_j
-         & =1.
-        \notag
-    \end{align}
-    \textbf{Scope restriction (active physical support compression):}
-    The identities being preserved correspond to
-    \cite[Theorem~4.9(iv), lines~864--889]{Cirac2016MPDO_arXiv}. Their
-    preservation under active physical support compression is an auxiliary
-    construction rather than an assertion of that source theorem; documented in
-    \cite{gap:cpsv16_active_physical_support_compression}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Removing the empty inactive fibers from the dependent direct sum and
-    enumerating the remaining sector subtype by a finite ordinal, the
-    compressed right factor of $k$ and compressed left factor of $h$ give
-    \begin{align}
-        \sum_\alpha
-        \bigl((V_k^R)^*r_{k,\alpha}V_k^R\bigr)
-        \otimes
-        \bigl((V_h^L)^*l_{h,\alpha}V_h^L\bigr)
-        =W_{k,h}^*\eta_{k,h}W_{k,h}.
-        \notag
-    \end{align}
-    Positive semidefiniteness is preserved by this matrix congruence.
-    The range projections of $V_k^R$ and $V_h^L$ satisfy the two-sided
-    absorption identity
-    \begin{align}
-        (P_k^R\otimes P_h^L)\eta_{k,h}
-        =\eta_{k,h}
-        =\eta_{k,h}(P_k^R\otimes P_h^L).
-        \notag
-    \end{align}
-    Cyclicity of trace therefore gives
-    $\tr(\eta^{\mathrm{act}}_{k,h})=\tr(\eta_{k,h})$.  For an inactive
-    sector, $\eta_{k,k}=0$, hence $a_kb_k=0$.  Consequently, splitting the
-    normalized sum and reindexing its active part by $j\mapsto k(j)$ gives
-    \begin{align}
-        1 & = \sum_k a_kb_k
-        \notag                                    \\
-          & =\sum_{\substack{k                    \\ k\ \mathrm{active}}}a_kb_k
-        +\sum_{\substack{k                        \\ k\ \mathrm{inactive}}}a_kb_k
-        \notag                                    \\
-          & =\sum_j\widetilde a_j\widetilde b_j+0
-        \notag                                    \\
-          & =\sum_j\widetilde a_j\widetilde b_j.
-        \notag
-    \end{align}
-\end{proof}
-
-% This descent statement is project-derived. It combines the canonical active
-% restriction with the coordinate comparison for a fixed physical support; it
-% is not asserted in CPSV16.
-\begin{lemma}[Neighboring-trace factorization descends through a full-support
-        physical embedding]
-    \label{thm:mpdo_neighboring_trace_factorization_isometric_embedding_descent}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_neighboringTraceFactorization_of_changePhysicalBasis_of_isometry}
-    \leanok
-    \uses{def:injective,def:mpdo_physical_sector_factorization,def:mpdo_neighboring_trace_factorization}
-    Let $\mathcal K$ be injective, and suppose that the joint column support
-    of its physical slices is the whole one-site space,
-    $\Pi_{\mathcal K}=\Id_d$. Let $V:\C^d\to\C^e$ be an isometry and put
-    \begin{align}
-        \mathcal K_V^{ij}
-         & =\sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}.
-        \notag
-    \end{align}
-    If $\mathcal K_V$ admits a physical-sector factorization for which there
-    exist families $(a_k)_k$ and $(b_h)_h$ of real numbers such that the
-    neighboring operators satisfy
-    \begin{align}
-        \eta_{k,h}      & \geq 0,
-        \notag                     \\
-        \tr(\eta_{k,h}) & =a_kb_h,
-        \notag                     \\
-        \sum_k a_kb_k   & =1,
-        \notag
-    \end{align}
-    then $\mathcal K$ admits such a factorization as well.
-
-    This implication is project-derived and is not stated in
-    \cite{Cirac2016MPDO_arXiv}. It carries the neighboring data of
-    Theorem~4.9(iv), lines~864--889, through the physical-support restriction
-    used in Appendix~C.2, lines~1680--1691 and 1733--1770.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_isometric_physical_embedding,thm:mpdo_active_physical_sector_restriction,thm:mpdo_active_physical_sector_neighboring_positivity,thm:mpdo_neighboring_trace_factorization_presentation_invariant}
-    The isometric embedding theorem gives
-    \begin{align}
-        \Pi_{\mathcal K_V}
-         & =V\Pi_{\mathcal K}V^*=VV^*,
-        \notag
-    \end{align}
-    and preserves injectivity. Restricting the assumed factorization to its
-    canonical active physical support, the preceding theorem preserves
-    positivity, the identities $\tr(\eta_{k,h})=a_kb_h$, and the normalized
-    sum $\sum_k a_kb_k=1$ on that restriction. Its isometric inclusion $W$
-    satisfies $WW^*=\Pi_{\mathcal K_V}=VV^*$.
-
-    The support-coordinate comparison therefore carries the factorization
-    from $W^*\mathcal K_VW$ to $V^*\mathcal K_VV$. Finally,
-    \begin{align}
-        V^*\mathcal K_VV
-         & =(V^*V)\mathcal K(V^*V)=\mathcal K,
-        \notag
-    \end{align}
-    which proves the assertion.
+    on both sides, and their tensor product is the support projection of the
+    product family.
 \end{proof}
 
 % This theorem supplies the orthogonal-support step used in the completed
@@ -1312,6 +1074,8 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     (iv)$\Rightarrow$(v) between the fixed-point condition, SAL with zero
     correlation length, the commuting Gibbs form with zero correlation length,
     the blockwise local structure, and the fixed-point condition for $M$.
+    The implication (iii)$\Rightarrow$(ii) is
+    Theorem~\ref{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}.
     Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure} refutes the
     representativewise assertion used in (ii)$\Rightarrow$(iv). Its ambient
     tensor has a two-representative BNT presentation in biCF. Independently,
@@ -1412,6 +1176,47 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         \end{pmatrix}. \notag
     \end{align}
     Since $P^2=P$, the tensor has source zero correlation length.
+\end{proof}
+
+% Counterexample to the sentence of CPSV16, lines 740--742. See
+% docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex.
+\begin{lemma}[Correlations of the ring of Bell pairs depend on its length]
+    \label{thm:cpsv_example410_correlation_length_dependence}
+    \lean{MPOTensor.CPSVExample410Operator.leftPauliZ,
+        MPOTensor.CPSVExample410Operator.rightPauliZ,
+        MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_zero,
+        MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_pos,
+        MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne}
+    \leanok
+    \uses{def:cpsv_example410_corrected_tensor,def:mpo_physical_trace_idempotence,def:mpdo_periodic_two_point_correlation}
+    Let $M$ be the tensor of Example~4.10 at $p=0$, and let $Z_l$ and $Z_r$ be the
+    Pauli operators $\sigma_z$ of the left and the right qubit of a spin. For every
+    middle gap $g_{\mathrm{mid}}\geq0$,
+    \begin{align}
+        C_M(Z_l,Z_r;g_{\mathrm{mid}},0)
+         & =1,
+         &
+        C_M(Z_l,Z_r;g_{\mathrm{mid}},g_{\mathrm{wrap}})
+         & =0
+        \quad(g_{\mathrm{wrap}}>0).
+        \notag
+    \end{align}
+    Thus zero correlation length does not make the correlation functions
+    independent of the length on all rings, contrary to
+    \cite[lines~740--742]{Cirac2016MPDO_arXiv}; see
+    \cite{gap:cpsv16_mpdo_zcl_correlation_length_boundary}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:cpsv_example410_source_zcl}
+    Put $v=(1,0,0,1)/\sqrt2$ and $z=(1,0,0,-1)/\sqrt2$. The transfer is
+    $\mathcal T_M=vv^{\mathsf T}$, and the insertions are
+    $\mathbb E_{Z_l}=zv^{\mathsf T}$ and $\mathbb E_{Z_r}=vz^{\mathsf T}$. Since
+    $v^{\mathsf T}v=1$ and $z^{\mathsf T}v=0$, one has
+    $\mathbb E_{Z_l}\mathcal T_M=\mathbb E_{Z_l}$ and
+    $\mathbb E_{Z_r}\mathcal T_M=0$. The trace of
+    $\mathbb E_{Z_l}\mathbb E_{Z_r}=zz^{\mathsf T}$ is one.
 \end{proof}
 
 % Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
@@ -2066,6 +1871,30 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     Saturation would instead require $I_1=I_2$ on the four-site ring.
 \end{proof}
 
+% Source: arXiv:1606.00608, Example 4.11, lines 907--924, against Proposition
+% `prop4to2`, lines 1801--1808.
+\begin{lemma}[The GSNNCH form alone does not give SAL]
+    \label{thm:cpsv_example411_gsnnch_not_sal}
+    \lean{MPOTensor.CPSVExample411Entropy.hasGSNNCHForm_M,
+        MPOTensor.CPSVExample411Entropy.not_hasGSNNCHForm_imp_isSAL}
+    \leanok
+    \uses{def:mpdo_source_gsnnch,def:is_sal,def:mpdo}
+    The effective binary tensor of Example~4.11 generates matrix product density
+    operators, has the form of Definition~\ref{def:mpdo_source_gsnnch} at every
+    length, and does not satisfy SAL. Hence
+    \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} fails without the hypothesis of
+    zero correlation length.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:cpsv_example411_length_four_mutual_information_obstruction}
+    The operator on $N$ sites is diagonal with entries
+    $\prod_nW_{k_n,k_{n+1}}$, where $W\geq0$ entrywise. It is the product of the
+    translates of the positive diagonal two-site bond with entries $W_{k,h}$, and
+    diagonal bonds commute. SAL fails by
+    Lemma~\ref{thm:cpsv_example411_length_four_mutual_information_obstruction}.
+\end{proof}
+
 \begin{lemma}[Ambient length-four saturation obstruction]
     \label{thm:cpsv_example411_ambient_not_sal}
     \lean{MPOTensor.CPSVExample411Entropy.ambientM_not_isSAL}
@@ -2264,19 +2093,12 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_source_gsnnch}
-    Writing $B_j^{(x)}$ for the four translated bonds in sector $x$, $n_x$
-    for its multiplicity, and $c>0$ for the common normalization, set
-    \begin{align}
-        L & =c\sum_x n_x B_3^{(x)}B_0^{(x)},
-          & R                                & =\sum_x B_1^{(x)}B_2^{(x)}.
-        \notag
-    \end{align}
-    Orthogonality of the one-site sector projections makes each cross-sector
-    term in $LR$ vanish. Within one sector the translated bonds
-    commute, so $(B_3^{(x)}B_0^{(x)})(B_1^{(x)}B_2^{(x)})$ is the sector
-    product in Definition~4.8. Hence $LR=\rho$. Both $L$ and $R$ are positive
-    semidefinite; since $LR=\rho$ is Hermitian, also $RL=LR$.
+    \uses{def:mpdo_source_gsnnch,lem:mpdo_gsnnch_four_site_single_bond}
+    By Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond},
+    $\rho=B_0B_1B_2B_3$ for the four commuting translates $B_j$ of one positive
+    semidefinite bond, where $B_j$ acts on the sites $j$ and $j+1$. Put
+    $L=B_3B_0$ and $R=B_1B_2$. As products of commuting positive semidefinite
+    operators, $L$ and $R$ are positive semidefinite, and $\rho=LR=RL$.
 
     In the displayed tripartition, $L=X_{AB}\otimes I_C$ and
     $R=I_A\otimes Y_{BC}$ for positive semidefinite $X_{AB}$ and $Y_{BC}$.
@@ -2555,6 +2377,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}
     Setting
     \begin{align}
         L & =\begin{pmatrix}1&1&1&1\\1&2&-7&4\end{pmatrix}, &
@@ -2564,11 +2387,20 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \end{align}
     and letting the four diagonal physical slices be the outer products of the
     corresponding columns of $L$ and rows of $R$ gives
-    $LR=\operatorname{diag}(1,0)$, whereas $RL$ has rank two. The scalar
-    slice and two simple-spectrum slices force every summand in any
-    physical-sector factorization to have one-dimensional left and right
-    factors. The resulting neighboring trace matrix has a nonzero
-    two-by-two minor, so it cannot equal $(a_kb_h)_{k,h}$. The four slices
+    $LR=\operatorname{diag}(1,0)$, whereas $RL$ has rank two. A
+    physical-sector factorization with the stated traces would, by
+    Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}, make the two-site
+    blocking $K^{[2]}$ a renormalization fixed point, and its refinement map
+    would send every two-site closure of $K$ to the four-site closure with the
+    same boundary. No channel does this: for the virtual boundary $X$ of
+    \cite{gap:cpsv16_prop_c15_blocking_channel_false} the closures are
+    Hermitian with
+    \begin{align}
+        \lVert\mathcal K_2(X)\rVert_1 & =\frac{337}{250}
+        <\frac{27}{20}=\lVert\mathcal K_4(X)\rVert_1,
+        \notag
+    \end{align}
+    whereas channels contract the trace norm. The four slices
     span the full two-by-two matrix algebra, and their displayed scalar
     neighboring operators are positive. For the positive test matrix
     $H=\operatorname{diag}(20,1)$, direct calculation gives
@@ -2719,7 +2551,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \lean{MPOTensor.NeighboringTraceObstructionAmbientCounterexample.%
         firstCommonWeightAbsorbed_not_exists_neighboringTraceFactorization}
     \leanok
-    \uses{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample,thm:mpdo_neighboring_trace_factorization_presentation_invariant,thm:mpdo_neighboring_trace_factorization_isometric_embedding_descent}
+    \uses{def:gauge_equiv,def:mpdo_neighboring_trace_factorization}
     Let $\mu\neq0$ and let $B$ be a five-letter tensor such that $\mu B$ is
     virtually gauge equivalent to the embedded four-letter obstruction. Then
     the absorbed tensor $\mu B$ admits no physical-sector factorization with
@@ -2734,13 +2566,14 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample,thm:mpdo_neighboring_trace_factorization_presentation_invariant,thm:mpdo_neighboring_trace_factorization_isometric_embedding_descent}
+    \uses{thm:mpdo_neighboring_trace_factorization_presentation_invariant,thm:mpdo_blocked_original_tensor_is_rfp_via_ts,lem:mpdo_sitewise_physical_recovery,thm:mpdo_sal_zcl_bnt_sector_structure_counterexample}
     Suppose such a factorization exists. Virtual gauge invariance gives the
     same neighboring-trace factorization for the embedded four-letter
-    obstruction. The embedding is an isometry, and the original obstruction
-    is injective with full one-site physical support. Isometric physical
-    descent therefore gives a normalized rank-one neighboring-trace
-    factorization of the original four-letter tensor. This contradicts
+    obstruction, so there is a channel from its two-site to its four-site
+    closures. Composing it with the physical embedding at length two and with
+    the recovery map of Lemma~\ref{lem:mpdo_sitewise_physical_recovery} at
+    length four gives such a channel for the four-letter tensor, which does
+    not exist by the trace norms computed in the proof of
     Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample}.
 \end{proof}
 

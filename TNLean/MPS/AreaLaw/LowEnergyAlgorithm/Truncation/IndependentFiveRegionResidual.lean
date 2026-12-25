@@ -7,8 +7,8 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.ConsecutiveRegionalTruncation
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import QICLean.Spectral.LowEnergy.Cluster
 import QICLean.Analysis.Real.ExplicitThresholds
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
@@ -57,35 +57,6 @@ section
 open ManyBody (interval)
 
 namespace Real
-
-/-- The fixed physical parameters yield a uniform single-region tail
-constant when the connecting set has at most six bonds. The relative
-low-energy cutoff is bounded using all five original regional minima.
-Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024.
-The three-region sum consequently has prefactor `288 * exp (11/8)`. -/
-private theorem regional_tail_independent_physical_constants
-    (ell eta e c : ℝ) (hell : 19 + eta ≤ ell)
-    (he : e ≤ 6 + eta) (hc6 : c ≤ 6) :
-    19 + eta ≤ ell ∧ 2 * c < (19 + eta) - e ∧
-      (exp (-(1 / 8) * (ell - (19 + eta)) - 1) / (1 / 8)) *
-        ((2 * c) / ((19 + eta) - e - 2 * c)) ≤
-          96 * exp (11 / 8) * exp (-(ell - eta) / 8) := by
-  have hden : 1 ≤ (19 + eta) - e - 2 * c := by linarith
-  have hden0 : 0 < (19 + eta) - e - 2 * c := lt_of_lt_of_le zero_lt_one hden
-  have hquot : (2 * c) / ((19 + eta) - e - 2 * c) ≤ 12 := by
-    apply (div_le_iff₀ hden0).mpr
-    linarith
-  have hcoef : 0 ≤ exp (-(1 / 8) * (ell - (19 + eta)) - 1) / (1 / 8) :=
-    div_nonneg (exp_nonneg _) (by norm_num)
-  have hexp : -(1 / 8 : ℝ) * (ell - (19 + eta)) - 1 =
-      11 / 8 + (-(ell - eta) / 8) := by ring
-  refine ⟨hell, by linarith only [he, hc6], ?_⟩
-  calc
-    _ ≤ (exp (-(1 / 8) * (ell - (19 + eta)) - 1) / (1 / 8)) * 12 :=
-      mul_le_mul_of_nonneg_left hquot hcoef
-    _ = 96 * exp (11 / 8) * exp (-(ell - eta) / 8) := by
-      rw [hexp, exp_add]
-      ring
 
 /-- Clipping three bulks at an independent real threshold `t` and retaining
 two windows with at most `2*ell-2` original internal bonds gives a total
@@ -160,79 +131,27 @@ theorem exists_five_region_independent_truncation_residual
             (Submodule.spectralSpanLE v lam (E0 + eta))‖ ≤
           (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8) := by
   intro k I A J Y
-  have h12 : a + 1 ≤ a + 2 * ell := by omega
-  have h34 : b + 1 ≤ b + 2 * ell := by omega
-  obtain ⟨hk, hR, hAs, hAcap, hY, hYC, hJ, hH⟩ :=
+  obtain ⟨hk, -, -, -, -, -, hJ, hH⟩ :=
     ManyBody.BondInteraction.five_region_original_bond_data L q (a + 1) (a + 2 * ell) (b + 1)
-      (b + 2 * ell) h12 hab h34 hbL Φ h0 h1
-  let R : Fin 5 → Finset (Fin L) := fun j ↦ interval L (k j.castSucc) (k j.succ)
-  have : NeZero q := ⟨hq.ne'⟩
-  obtain ⟨e, x, hxunit, hx, hlo, hclip⟩ :=
-    ManyBody.exists_disjoint_regional_clipping_structure (X := fun _ ↦ Fin q) R A
-      (fun j ↦ (I j).card) hR hAs (fun j ↦ (hAcap j).1)
-      (fun j ↦ (hAcap j).2) Y J.card hY hYC
-  let S : ℝ := ∑ j, e j
-  let B : Finset (Fin 5) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun T ↦
-    (∑ j, ((if j ∈ T then cfc (fun r : ℝ ↦ min r (e j + t))
-      (A j) else A j) - (e j : ℂ) • 1)) + Y
-  let K : Finset (Fin 5) := {0, 2, 4}
-  let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-  have hsumc : (∑ j, (e j : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) = (S : ℂ) • 1 := by
-    simp only [Complex.coe_smul, ← Finset.sum_smul, S]
-  have hcenter : B ∅ = Φ.hamiltonian - (S : ℂ) • 1 := by
-    simp only [B, Finset.notMem_empty, ite_false, Finset.sum_sub_distrib, hsumc]
-    rw [hH]
-    abel
-  obtain ⟨_, _, _, _, _, _, E0, z, hzunit, hz, hE0low, hE0ge, hE0le⟩ :=
-    hclip t ht0 ∅
-  have hE0le4 : E0 ≤ 4 := hE0le.trans (by exact_mod_cast hJ)
-  have hc1 : (I 1).card ≤ 2 * ell - 2 := by
-    have hc : (I 1).card ≤ (a + 2 * ell) - (a + 1) - 1 := by
-      simpa [I, k] using ManyBody.card_internal_bonds_le L (a + 1) (a + 2 * ell)
-    omega
-  have hc3 : (I 3).card ≤ 2 * ell - 2 := by
-    have hc : (I 3).card ≤ (b + 2 * ell) - (b + 1) - 1 := by
-      simpa [I, k] using ManyBody.card_internal_bonds_le L (b + 1) (b + 2 * ell)
-    omega
-  have hFinalNorm : ‖B K‖ ≤ 3 * t + 4 * (ell : ℝ) := by
-    obtain ⟨_, _, _, _, _, hnorm, _⟩ := hclip t ht0 K
-    exact hnorm.trans (Real.five_region_final_clipping_budget_le
-      ell J.card (fun j ↦ (I j).card) t hell hc1 hc3 hJ)
-  refine ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0ge, hE0le4, hFinalNorm, ?_⟩
-  intro T eta heta0 hcut v lam hEigen
-  let G := Submodule.spectralSpanLE v lam (E0 + eta)
-  have hc6 : (J.card : ℝ) ≤ 6 := by exact_mod_cast (hJ.trans (by decide : 4 ≤ 6))
-  obtain ⟨hcut, hgap, hcoef⟩ := Real.regional_tail_independent_physical_constants
-    t eta (E0 + eta) (J.card : ℝ) hcut (by linarith only [hE0le4]) hc6
-  have hu : 0 ≤ 19 + eta := by linarith only [heta0]
-  have he (j : Fin 5) : (e j : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j :=
-    Matrix.le_iff.mpr (hlo j)
-  have hsingle (j : Fin 5) :
-      ‖(ι (A j - cfc (fun r : ℝ ↦ min r (e j + t))
-        (A j))).domRestrict G‖ ≤
-          96 * Real.exp (11 / 8) * Real.exp (-(t - eta) / 8) := by
-    have htail := ManyBody.BondInteraction.norm_consecutive_regional_truncation_low_le k hk Φ h0 h1
-      e T j J (19 + eta) (E0 + eta) (1 / 8) t
-      (by norm_num) (by norm_num) hu hcut v lam he hEigen hgap
-    exact htail.trans hcoef
-  have hsum := Matrix.norm_centered_clipping_discrepancy_domRestrict_le_sum
-    A (fun j ↦ cfc (fun r : ℝ ↦ min r (e j + t)) (A j))
-    (fun j ↦ (e j : ℂ)) K G
-  have hsumB : ‖(ι (B ∅ - B K)).domRestrict G‖ ≤
-      ∑ j ∈ K, ‖(ι (A j - cfc (fun r : ℝ ↦ min r (e j + t))
-        (A j))).domRestrict G‖ := by
-    simpa only [B, Finset.notMem_empty, ite_false, add_sub_add_right_eq_sub]
-      using hsum
-  refine hsumB.trans ?_
-  calc
-    _ ≤ ∑ _j ∈ K,
-        (96 * Real.exp (11 / 8) * Real.exp (-(t - eta) / 8)) :=
-      Finset.sum_le_sum fun j _ ↦ hsingle j
-    _ = (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8) := by
-      (norm_num [K, Finset.sum_const, nsmul_eq_mul]; ring)
+      (b + 2 * ell) (by omega) hab (by omega) hbL Φ h0 h1
+  obtain ⟨e, x, hxunit, hx, hlo, hcenter, hground, hres⟩ :=
+    exists_consecutive_regional_truncation_residual hq k hk J 4 hJ Φ h0 h1
+  obtain ⟨-, -, E0, z, hzunit, hz, hE0low, hE0ge, hE0le⟩ := hground t ht0 ∅
+  have hc1 : (I 1).card ≤ (a + 2 * ell) - (a + 1) - 1 := by
+    simpa [I, k] using ManyBody.card_internal_bonds_le L (a + 1) (a + 2 * ell)
+  have hc3 : (I 3).card ≤ (b + 2 * ell) - (b + 1) - 1 := by
+    simpa [I, k] using ManyBody.card_internal_bonds_le L (b + 1) (b + 2 * ell)
+  refine ⟨e, E0, x, z, hxunit, hx, hlo, hH ▸ hcenter t, hzunit, hz, hE0low, hE0ge, hE0le,
+    (hground t ht0 {0, 2, 4}).2.1.trans (Real.five_region_final_clipping_budget_le
+      ell J.card (fun j ↦ (I j).card) t hell (by omega) (by omega) hJ), ?_⟩
+  · intro T eta heta0 hcut v lam hEigen
+    refine (hres {0, 2, 4} T E0 eta t hE0le heta0 (by push_cast; linarith) v lam hEigen).trans ?_
+    have hexp : Real.exp ((3 * (4 : ℕ) - 7) / 8) ≤ Real.exp (11 / 8) :=
+      Real.exp_le_exp.mpr (by norm_num)
+    rw [show ({0, 2, 4} : Finset (Fin 5)).card = 3 from rfl]
+    push_cast at hexp ⊢
+    nlinarith only [mul_le_mul_of_nonneg_right hexp (Real.exp_nonneg (-(t - eta) / 8)),
+      mul_pos (Real.exp_pos (11 / 8)) (Real.exp_pos (-(t - eta) / 8))]
 
 end TNLean.MPS.AreaLaw
 

@@ -49,40 +49,30 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
     \input{figures/area_law_initial_active_radial}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:area_law_actual_sector_assignment,thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_sector_no_active,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
+    \uses{thm:area_law_actual_sector_assignment,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
     Near $v$, each birth region is a union of triangles of the fan around $v$.
     Two adjacent triangles meet in a radial segment, and such a segment lies on a
     region boundary exactly when the two triangles belong to different regions.
 
-    With $K=\sigma(\mathcal J)$ and
-    $E_i=\bigcup_{\sigma(s)=i}P_s$ for each $i\in K$, the sets $E_i$ form
-    a finite closed family covering
-    $\overline B_\infty(v,r)$.
-    By~(\ref{eq:active_radial_decomposition}), $X_i^0$ and $E_i$
-    agree on a neighborhood of every point of $B_\infty(v,r)$, so
-    their interior membership agrees there, while an index
-    outside $K$ has no birth-region point in this neighborhood.
-
-    Suppose that $x\in\partial X_i^0$ and $x\ne v$.
-    The finite-cover frontier bound gives a distinct index
-    $j\in K$ with $x\in E_i\cap E_j$, since its outer-boundary alternative
-    is excluded by $x\in B_\infty(v,r)$.
-    Hence there are $s,t\in\mathcal J$ with $\sigma(s)=i$, $\sigma(t)=j$
+    Let $x\in\partial X_i^0$. Since $X_i^0$ is closed,
+    (\ref{eq:active_radial_decomposition}) gives $s\in\mathcal J$ with
+    $\sigma(s)=i$ and $x\in P_s$. If every triangle containing $x$ had
+    index $i$, then a neighborhood of $x$ in $B_\infty(v,r)$ would avoid the
+    finitely many closed triangles that do not contain $x$, so it would be
+    covered by triangles of index $i$ and lie in $X_i^0$, although $x$ is a
+    boundary point. Hence there is $t\in\mathcal J$ with $\sigma(t)=j\ne i$
     and $x\in P_s\cap P_t$.
+
+    Suppose that $x\ne v$.
     Both triangles also contain $v$, so their intersection is
     nontrivial, and the fan-triangle contact classification gives, after
     interchanging $s$ and $t$ if necessary,
     $b_s^+=b_t^-$ and $P_s\cap P_t=[v,b_s^+]$.
     Since $i\ne j$, this pair is active.
 
-    If $x=v$ and no pair is active, every adjacent pair has the same
-    assigned index, which places the smaller
-    closed square in a single open region $U_j$.
-    A point of $U_j$ lies on no birth-region boundary: it is interior to $X_j^0$,
-    and disjointness of the open regions, together with
-    $X_i^0=\overline{U_i}$, excludes membership in $X_i^0$ for $i\ne j$.
-    Thus a boundary point at $v$ forces an active pair, whose radial
-    segment contains $v$.
+    If $x=v$, then $\sigma$ is not constant, so it changes between two
+    consecutive triangles of the cycle around $v$. This gives an active
+    pair, whose radial segment contains $v$.
 
     Conversely, let $(s,t)\in\mathcal A$ and $x\in[v,b_s^+]$.
     The exact fan-intersection formula includes this segment in

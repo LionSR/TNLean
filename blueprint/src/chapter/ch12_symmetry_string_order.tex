@@ -259,30 +259,21 @@ virtual-boundary nondecay and virtual local covariance.
     by Lemma~\ref{thm:twisted_peripheral_eigendirection_unique}.
 \end{proof}
 
-\begin{theorem}[Printed physical endpoint criterion for string order]
-    \label{thm:pgwsvc08_physical_string_order}
-    % False as printed: this is a source quotation, not a future proof target.
-    \notready
-    \uses{def:has_physical_string_order,lem:pgwsvc08_twisted_spectral_radius}
-    Theorem~1 of~\cite{PerezGarcia2008StringOrder} states the following with
-    the printed source condition $u\ne\Id$ on the string-order side.
-    A pure finitely correlated state has such string order if and only if
-    there exist a unitary $\widetilde u\ne\Id$, a virtual matrix $V$,
-    and physical indices $n,m$ such that
+\begin{remark}[The failure of phase removal]
+    \label{rem:pgwsvc08_physical_string_order}
+    Theorem~1 of~\cite{PerezGarcia2008StringOrder} asserts, with the source
+    condition $u\ne\Id$ on the string-order side, that a pure finitely correlated
+    state has string order if and only if there exist a unitary
+    $\widetilde u\ne\Id$, a virtual matrix $V$, and physical indices $n,m$ such
+    that
     \begin{align}
         \E_{\widetilde u}(V) & =V,
                              & \tr(V\Lambda A_nA_m^\dagger) & \ne0.
         \label{eq:pgwsvc08_theorem1}
     \end{align}
-    This printed assertion is distinct from the explicitly projective
-    convention in Definition~\ref{def:has_physical_string_order}.
-    As recorded in~\cite{gap:pgwsvc08_string_order_scalar_phase},
-    Example~\ref{ex:string_order_scalar_phase_tensor} refutes this unmodified
-    assertion by satisfying its string-order condition while admitting no
-    nonidentity fixed twist.
-\end{theorem}
-
-\begin{remark}[The failure of phase removal]
+    Example~\ref{ex:string_order_scalar_phase_tensor} has string order in this
+    sense and admits no nonidentity fixed twist, so the assertion is false; see
+    \cite{gap:pgwsvc08_string_order_scalar_phase}. Its proof fails as follows.
     Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} shows that a nonzero
     limit requires a unique peripheral eigenvalue $e^{i\theta}$.  If $V$ and
     $Y$ are the corresponding right and left eigenmatrices, then
@@ -333,8 +324,8 @@ virtual-boundary nondecay and virtual local covariance.
                     & \tr(V\Lambda A_nA_m^\dagger) & \ne0.
         \label{eq:projective_physical_string_order}
     \end{align}
-    This is the explicitly corrected criterion, rather than the
-    unchanged printed assertion above.
+    This corrects \cite[Theorem~1]{PerezGarcia2008StringOrder}, which has
+    nonidentity in place of nonscalar unitaries.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_string_peripheral_letter_criterion,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
@@ -653,10 +644,10 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{lemma}[Twisted-transfer eigenvalues have modulus at most one]%
     \label{thm:twisted_transfer_spectral_radius_le_one}
-    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one}
+    \lean{MPSTensor.twistedTransfer_eigenvalue_norm_le_one}
     \leanok
-    \uses{def:twisted_transfer_map,def:injective}
-    Let $A$ be an injective MPS tensor with $\E_A(\Id)=\Id$, and let $u$
+    \uses{def:twisted_transfer_map}
+    Let $A$ be an MPS tensor with $\E_A(\Id)=\Id$, and let $u$
     satisfy $u u^\dagger = \Id$.
     If $\E_u(X) = \lambda X$ for some nonzero $X \in \MN{D}$, then
     $|\lambda| \le 1$.
@@ -664,17 +655,17 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer, thm:eigenvalue_bound}
+    \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer}
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer} and
     (\ref{eq:symmetry_twisted_mixed_transfer}), the twisted transfer
     map is the mixed transfer operator $F_{A,B_u}$.
     Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so the two adjoint channels
-    share a common positive definite fixed point.
-    Gauging both families by that fixed point puts them in a common
-    trace-preserving gauge.
-    Lemma~\ref{thm:eigenvalue_bound} then applies to the mixed transfer
-    operator in that gauge, and similarity preserves the eigenvalue $\lambda$.
+    the transfer maps of $A$ and $B_u$ coincide, so both are unital.
+    Hence the completely positive map with Kraus operators $A^i\oplus B_u^i$
+    is unital, and by the Russo--Dye theorem it is a contraction for the
+    operator norm. It sends the block matrix with the single block $X$ in the
+    upper right corner to the one with the block $\E_u(X)=\lambda X$ there.
+    Since $X\neq0$, $|\lambda|\le1$.
 \end{proof}
 
 \begin{lemma}[Modulus-one twisted eigenvalue implies gauge-phase equivalence]%
@@ -754,16 +745,14 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    For an invertible intertwiner $X$ and a nonzero gauge scalar
-    $\zeta$ between $A$ and $B_u$, the positive matrix
-    $Q:=XX^\dagger$ satisfies $\E_A(Q)=|\zeta|^2Q$. Since
-    $\E_A(\Id)=\Id$, irreducibility forces the two positive eigenvalues to
-    agree, so $|\zeta|=1$ and $Q$ is a positive fixed point of $\E_A$.
-    Uniqueness of positive fixed points for an injective normalized tensor then
-    makes $Q$ a positive scalar multiple of the identity. Rescaling $X$ by the
-    square root of that scalar produces a unitary $V$, and the original
-    intertwining relation becomes (\ref{eq:symmetry_phased_covariance}), with
-    $|\mu|=1$.
+    \uses{lem:unital_irreducible_unitary_gauge}
+    Since $u$ is unitary, $\E_{B_u}=\E_A$, which is unital, and irreducible
+    because $A$ is injective. Lemma~\ref{lem:unital_irreducible_unitary_gauge}
+    therefore gives a unitary $U$ and a scalar $\zeta$ of modulus one with
+    $B_u^i=\zeta UA^iU^\dagger$ for every $i$. As $A^i=\sum_ju_{ij}B_u^j$, this
+    reads $A^i=\zeta U\bigl(\sum_ju_{ij}A^j\bigr)U^\dagger$, which is
+    (\ref{eq:symmetry_phased_covariance}) with $V=U^\dagger$ and
+    $\mu=\zeta^{-1}$.
 \end{proof}
 
 \begin{lemma}[Virtual unitary gives a twisted-transfer eigenmatrix]%

@@ -77,7 +77,7 @@ truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, wh
 on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 32--58 and 808--941. -/
 theorem sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
@@ -122,7 +122,7 @@ theorem sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
               sourceFinalInformationConstant q (Δ / positiveNormalization 1 (Δ / 2) J) C_T Ce *
                 (S.n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
   classical
-  have hsource := sourceTarget_finalScale_mutualInformation_explicit hq R hJ hΔ hC_T hC₁
+  have hsource := sourceTarget_finalScale_mutualInformation_explicit hq R hΔ hC_T hC₁
     multiplicity hmultiplicity P hP hCtrEq
   have hCtr : 0 < Ctr := by
     rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
@@ -292,7 +292,7 @@ Source:
 `08-scanner.tex`, lines 808--944. -/
 theorem template_final_mutualInformation_of_boxEntropy_explicit
     (q R D₀ : ℕ) (hq : 1 ≤ q) (hD₀ : 1 ≤ D₀)
-    {J Δ Ctpl Cbox : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ Ctpl Cbox : ℝ} (hΔ : 0 < Δ)
     (hCtpl : 24 ≤ Ctpl) (hCbox : 0 ≤ Cbox)
     (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
       Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
@@ -322,8 +322,8 @@ theorem template_final_mutualInformation_of_boxEntropy_explicit
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by norm_num)
   have hsource :=
     CollarScan.sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
-      hq R hJ hΔ (by norm_num : (0 : ℝ) ≤ 9) hC₁ μ le_rfl 1
-      (by norm_num [Exponents.scannerNu]) (Ctr := Ctr)
+      hq R hΔ (by norm_num : (0 : ℝ) ≤ 9) hC₁ μ le_rfl 1
+      (by norm_num [Exponents.scannerNu]) (J := J) (Ctr := Ctr)
       (by norm_num [hCtrDef])
   have hentropy := template_final_source_entropy_bounds_of_boxEntropy q R D₀ hq hD₀ hCbox hbox
   have hbound := hsource _ (templateSourceEntropyConstant_nonneg q (Exponents.boxError : ℝ) Cbox)

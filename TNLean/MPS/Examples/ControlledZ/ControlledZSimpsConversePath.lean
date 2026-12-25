@@ -803,36 +803,8 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
       physicalMatrix P₂ * sptKron (sptGauge σ₂' g) :=
     MPSTensor.physicalMatrix_mul_eq_sptKron_of_unitary_covariance P₂ (U₀ g) (sptGauge σ₂' g)
       (hσ₂'_unit g⁻¹) (hCovP₂' g)
-  let Lpath := MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  let Mpath := MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath
-    σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀
-  let Rpath := MPSTensor.commonPhysicalRightPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
-  have hLM : HEq (Lpath.tensor 0) (Mpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁).trans
-      (MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).symm)
-  have hMR : HEq (Mpath.tensor 1) (Rpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_one
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).trans
-      (MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂').symm)
-  have hQ₀_P : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ P₁) := by
-    have h0 : Q.tensor 0 = Lpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_zero Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h0]
-    exact MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  have hQ₁_P : SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₂ P₂) := by
-    have h1 : Q.tensor 1 = Rpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_one Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h1]
-    exact MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
+  obtain ⟨hQ₀_P, hQ₁_P⟩ := MPSTensor.commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
+    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj P₂ hP₂_inj hCovP₁ hCovP₂'
   have hRay₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ (tensorBlockFin B₁ L₀)) :=
     hQ₀_P.trans (MPSTensor.samePositiveMpvRay_of_smul_gaugeEquiv c₁ hc₁
       (by simpa only [MPSTensor.rotatePhysical_smul] using hG₁.rotatePhysical E₁)).symm

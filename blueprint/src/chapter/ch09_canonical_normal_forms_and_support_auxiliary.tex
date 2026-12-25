@@ -98,7 +98,7 @@
     \leanok
     \uses{def:cpsv_canonical_form,def:cpsv_cfii}
     Let $A$ be a tensor in CPSV canonical form, with ambient bond dimension
-    $D$. Then there is a tensor $B$ of the same bond dimension and an
+    $D$. Then there is a tensor $B$ of the same bond dimension and a matrix
     $G\in\GL(D,\C)$ such that, for every physical index~$i$,
     \begin{align}
         B^i
@@ -161,9 +161,8 @@
     $U_AU_A^\dagger=U_BU_B^\dagger=\Id_n$ and, for every physical index~$i$,
     \begin{align}
         A^i
-         & =U_A^\dagger C^iU_A.
-    \end{align}
-    \begin{align}
+         & =U_A^\dagger C^iU_A,
+        &
         B^i
          & =U_B^\dagger E^iU_B.
     \end{align}
@@ -435,10 +434,10 @@ canonical form.
     \label{thm:cyclic_sector_decomp_after_blocking_isometry}
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry}
     \leanok
-    \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
-    Let $A$ be a left-canonical irreducible tensor, and suppose the adjoint
-    transfer map $\E_{A^\dagger}$ has a positive-definite fixed point, is
-    irreducible as a positive map, and has peripheral spectrum
+    \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor}
+    Let $A$ be a left-canonical tensor of positive bond dimension, and suppose
+    the adjoint transfer map $\E_{A^\dagger}$ is irreducible as a positive map
+    and has peripheral spectrum
     \begin{align}
         \sigma_\partial(\E_{A^\dagger})
          & =
@@ -552,7 +551,7 @@ refines them into primitive irreducible blocks.
     (\ref{eq:canonical_primitive_block_decomp}).
 \end{proof}
 
-\begin{lemma}[Unconditional common primitive block decompositions]%
+\begin{lemma}[Common primitive block decompositions]%
     \label{thm:unconditional_common_primitive_irreducible_blocks}
     \lean{MPSTensor.unconditional_commonPrimitiveIrreducibleBlocks}
     \leanok

@@ -622,7 +622,7 @@ finite product of samples; the same estimate applies.
     vectors produces a spanning family of at most $M$ vectors satisfying
     $\xi^2\operatorname{SR}(u_i)\le M$ at every internal interval cut.
     The full local space also admits this bound whenever its dimension
-    is at most $M$ and $0<\xi\le1$.
+    is at most $M$ and $0\le\xi\le1$.
     These rank bounds concern the recorded vectors; the same bound is
     not asserted for every vector in their span.
 \end{lemma}
@@ -1123,8 +1123,9 @@ samples through the coordinate of the rank of its merged space.
         TNLean.MPS.AreaLaw.ALVV.treeTrimRadius_le_one}
     \leanok
     \uses{lem:canonical_sampled_parent}
+    Let $q\ge1$, $w\ge1$, $0\le\xi\le1$ and $\delta\ge0$.
     Run the balanced tree on the chain of $L$ sites with full leaves of at
-    most $w$ sites and the canonical sampled parent of
+    most $w$ sites, trimming threshold $\xi$, and the canonical sampled parent of
     Lemma~\ref{lem:canonical_sampled_parent} at every longer interval, with
     one independent coordinate per interval. Suppose every family has at most
     $B$ operators, $q^w\le M$ and $B^ks\le M$. Then
@@ -1185,16 +1186,19 @@ samples through the coordinate of the rank of its merged space.
     Let $D\ge 2$ and $s\ge 2$, and set $c=\lceil\log_D s\rceil$. Then $c\ge 1$,
     $s\le D^c\le Ds$, and hence $D^cs\le Ds^2$ for every $c\ge 1$ (both even
     and odd, including $c=1$). Moreover, for any integers $B\ge 2$, $s\ge 1$,
-    and $k\ge 1$ with $s\le B^k$, and any reals $\Delta\ge 0$ and $\alpha>0$
-    satisfying $B^6\Delta\le 10^{-5}$ and $\alpha\ge 3/(32 B^{2k} s)$, one has
+    and $k\ge 1$ with $s\le B^k$, any integer $0<Q\le(B^ks)^2$, and any real
+    $\Delta\ge 0$ with $B^6\Delta\le 10^{-5}$, the sample overlap
+    $\alpha=3\min(s,Q)/(32Q)$ satisfies
     \[
+        \alpha>0,\qquad
         \frac{\Delta^k}{\alpha^2}\le \frac{1024}{9}\cdot 10^{-5}.
     \]
 \end{lemma}
 \begin{proof}\leanok
     Since $s\ge 2>1$ and $D\ge 2$, the integer ceiling logarithm $c=\lceil\log_D s\rceil$
     obeys $c\ge 1$ and $D^{c-1}<s\le D^c$, whence $D^c=D\cdot D^{c-1}\le Ds$ and
-    $D^cs\le Ds^2$. For the error estimate, $s\le B^k$ implies
-    $\alpha\ge 3/(32 B^{3k})$, so
+    $D^cs\le Ds^2$. For the error estimate, $Q\le(B^{2k}s)s$ gives
+    $\min(s,Q)/Q\ge1/(B^{2k}s)$, and $s\le B^k$ then implies
+    $\alpha\ge 3/(32 B^{2k}s)\ge 3/(32 B^{3k})$, so
     $\Delta^k/\alpha^2\le (1024/9)\Delta^k B^{6k}=(1024/9)(B^6\Delta)^k\le(1024/9)\cdot 10^{-5}$.
 \end{proof}

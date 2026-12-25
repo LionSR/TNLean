@@ -748,7 +748,7 @@ out.
   Fundamental Theorem: shared edge blockings and one-site comparison regions,
   each region injective for both tensors, and every virtual bond space of both
   tensors nonzero.
-- **Source:** arXiv:1804.04964 §3, theorem labelled `normal`,
+- **Source:** arXiv:1804.04964 §4, theorem labelled `normal`,
   `Papers/1804.04964/paper_normal.tex:1576-1583`, with normality as defined at
   line 1318; the nonzero bond spaces are recorded as a Local fix in
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
@@ -797,7 +797,7 @@ out.
   `IsNormalTorusRectanglePEPS`) and
   `torusGauge_unique_scalar_of_normalArcWindows` (the second tensor through
   `IsNormalTorusArcWindowPEPS`). Internal steps that see a tensor only through
-  region data, such as `torusAbsorbedGauge_unique_scalar_of_region`, keep
+  region data, such as `absorbedGauge_unique_scalar_of_region`, keep
   explicit positivity, because injectivity of regions does not force nonzero
   bonds; the source-facing theorems supply it.
 
@@ -1270,13 +1270,95 @@ out.
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_isSimplyConnected` (a lift
   exists when the closed-cell realization of `R` is simply connected),
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_continuousLift`,
-  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge and
-  coordinate theorems `TNLean.PEPS.torusRegionLiftGauge_gradient` and
-  `TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift`.
+  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge theorem
+  `TNLean.PEPS.torusRegionLiftGauge_gradient`.
 - **Caveat:** the predicate does not assert that `R` is a disk or simply
   connected; it is weaker, and only the first bridge derives it from simple
   connectedness. The lift statements are stated on tori with both periods at
   least three.
+
+#### `TNLean.PEPS.IsSingleBondPair`
+
+- **Declaration:** `TNLean.PEPS.IsSingleBondPair (R T S : Finset V) (e : Edge G) : Prop`.
+- **Defined in:** `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SingleBondPair.lean`.
+- **Meaning:** the regions `R` and `T` are disjoint with union `S`, and `e` is
+  the only edge between them.
+- **Source:** no source predicate. It states the position of the red and blue
+  regions around an edge in arXiv:1804.04964, Section 4, Theorem `thm:normal`.
+- **Sanctioned bridges:** `TNLean.PEPS.NormalEdgeBlockingData.isSingleBondPair`
+  (from one-edge blocking data whose only crossing edge is `e`),
+  `TNLean.PEPS.isSingleBondPair_horizontalStaircaseEndWindows` (the end windows
+  of a staircase on the torus), and the main consequence
+  `TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation`.
+- **Caveat:** the predicate concerns the graph only. Injectivity of the regions
+  and nonzero bonds are separate hypotheses of its consequences. The source does
+  not state that `e` is the only edge between the regions; without it the
+  theorem fails, by
+  `TNLean.PEPS.ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv`.
+
+#### `TNLean.PEPS.IsTwistedBondConfig`
+
+- **Declaration:** `TNLean.PEPS.IsTwistedBondConfig (u : E → G) (β : Endpoint E → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** on every labelled bond `e`, the label at the head is `u e` times
+  the label at the tail.
+- **Source:** no source predicate. It writes out the closures by group elements
+  in the proof of arXiv:1001.3807, Theorem 6.9,
+  `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** `TNLean.PEPS.twistedCutMatrix` sums over these
+  configurations; its reduced density is given by
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** bonds are labelled, so parallel bonds and loops are allowed and
+  each carries its own twist.
+
+#### `TNLean.PEPS.IsCrossingBond`
+
+- **Declaration:** `TNLean.PEPS.IsCrossingBond (tail head : E → V) (D : Finset V) (e : E) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** exactly one end of the labelled bond `e` lies in `D`.
+- **Source:** the bonds cut by the boundary of a region in arXiv:1001.3807,
+  Section 6, `Papers/1001.3807/paper_v3.tex:1931-2076`.
+- **Sanctioned bridges:** `TNLean.PEPS.card_torusCrossingBond` (for periods at
+  least three their number is that of the boundary edges of the simple torus
+  graph).
+- **Caveat:** parallel bonds are counted separately. The predicate differs from
+  `TNLean.PEPS.IsCrossingEdge`, which concerns an edge of a simple graph between
+  two given regions.
+
+#### `TNLean.PEPS.IsOuterIntertwiner`
+
+- **Declaration:**
+  `TNLean.PEPS.IsOuterIntertwiner (tail head : E → V) (D : Finset V) (u u' : E → G) (k : V → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** `u e * k (tail e) = k (head e) * u' e` for every labelled bond
+  `e` with both ends outside `D`.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** it enters the hypotheses of
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** crossing bonds impose no condition, and the values of `k` inside
+  `D` are unrestricted. The predicate does not say that `k` extends to an
+  intertwiner on all bonds.
+
+#### `TNLean.PEPS.ClosureIntertwinersExtend`
+
+- **Declaration:**
+  `TNLean.PEPS.ClosureIntertwinersExtend (G : Type*) [Group G] (R : Finset (ZMod width × ZMod height)) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/TorusStripDensity.lean`.
+- **Meaning:** for any two pairs of commuting group elements, an intertwiner of
+  the two torus closures on the bonds outside `R` agrees outside `R` with an
+  intertwiner on all bonds.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:**
+  `TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected` (regions with
+  simply connected realization), `TNLean.PEPS.closureIntertwinersExtend_of_column`
+  and `TNLean.PEPS.closureIntertwinersExtend_of_row` (sets of sites in one column
+  or one row which miss a site of it), and the consequence
+  `TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend`.
+- **Caveat:** the predicate quantifies over commuting closures only. It says
+  nothing about closures by noncommuting elements, and no converse to the
+  bridges is stated.
 
 #### `TNLean.PEPS.IsIntegerCellNear`
 
@@ -1379,10 +1461,8 @@ out.
   ground space is independent of the chosen terms, but spectral gaps and other
   spectral data are not.
 
-`TNLean.PEPS.VertexComplementTensorInjective`,
-`TNLean.PEPS.RegionBlockedTensorInjective`, and the edge-middle predicates are
-geometry-specific formulations used by the PEPS proof. They are not aliases for
-`IsVertexInjective`. New carrier-specific injectivity predicates should normally
+`TNLean.PEPS.RegionBlockedTensorInjective` is a statement about one region and not
+an alias for `IsVertexInjective`. New carrier-specific injectivity predicates should normally
 be namespace-overloaded rather than adding another carrier name to the middle of
 the identifier.
 
@@ -1675,9 +1755,10 @@ The following notions use different transfer objects and are not interchangeable
   `MPOTensor.periodicTwoPointCorrelation_positiveGaps_independent` compares
   any two pairs positive on both complementary arcs; equal gap sums give
   fixed-ring distance independence for nonadjacent observables.
-- **Caveat:** these are scope-restricted results. No theorem compares a zero
-  varied gap with a positive one because idempotence does not identify
-  $\mathcal T_M^0=1$ with $\mathcal T_M$.
+- **Caveat:** the positivity of the varied gaps is necessary. On the ring of
+  Bell pairs the correlation changes between wrapping gap zero and one, by
+  `MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`,
+  so the source sentence is false without it.
   The contraction is not normalized; the source introduces normalization
   later for entropic quantities. See
   `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`.
@@ -1726,10 +1807,10 @@ The following notions use different transfer objects and are not interchangeable
   `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 - **Sanctioned results:** `MPOTensor.nonempty_commutingForm_of_isSAL`
   (Proposition C.8: injectivity and SAL),
-  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`: MPDO,
+  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`:
   injectivity and source ZCL), and their combination
   `MPOTensor.isSAL_iff_nonempty_commutingForm` (the equivalence announced at
-  line 1567, under MPDO, injectivity and source ZCL).
+  line 1567, under injectivity and source ZCL).
   `MPOTensor.CommutingForm.hasGSNNCHForm` gives the one-sector GSNNCH form.
 - **Caveat:** a bond chosen separately at each length is not a commuting form;
   at one length such a presentation is the one-sector case of Definition 4.8
@@ -1750,7 +1831,12 @@ The following notions use different transfer objects and are not interchangeable
 - **Sanctioned results:** `MPOTensor.exists_oneSector_gsnnchData_iff`
   characterizes the one-sector presentations at one length;
   `MPOTensor.isGSNNCH_of_hasGSNNCHForm` adds the density normalization from
-  nonvanishing traces.
+  nonvanishing traces;
+  `MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily` gives, from the
+  form at length four, one commuting bond for each canonical block, valid at
+  every length;
+  `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is Theorem 4.9,
+  (iii) ⇒ (ii).
 - **Caveat:** the sector bonds may depend on the chain length; this is a
   different notion from the commuting form.
 
@@ -2662,14 +2748,15 @@ operators on the configurations. The scope of the local channel model relative t
   `QuantumCircuit.spectatorSiteExpectation` is the region expectation of the
   system with one extra site carrying the spectator, by definition.
 
-#### Positive quasi-local constraints (`exists_positiveQuasilocalConstraints`)
+#### Positive quasi-local constraints (`ManyBody.Interaction.positiveTerm`)
 
-- **Declaration:** `ManyBody.exists_positiveQuasilocalConstraints`, with the
-  constraints `SpectralFilter.positiveConstraint c_* (SpectralFilter.centeredFilter p (Δ / 2) H Ω hᵢ)`
-  from QICLean and their ball expectations
+- **Declaration:** `ManyBody.Interaction.positiveTerm Φ p J Δ Ω i`, the constraint
+  `SpectralFilter.positiveConstraint c_* (SpectralFilter.centeredFilter p (Δ / 2) H Ω hᵢ)`,
+  with its ball expectations
   `ManyBody.regionExpectation (ManyBody.graphBall G aᵢ l) kᵢ`.
-- **Defined in:** `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`; the root channels of
-  Lemma 4.4 in `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`.
+- **Defined in:** `QICLean/ManyBody/Hamiltonian/PositiveTerm.lean`; the ball tails, the
+  component support and the root channels of Lemma 4.4 in
+  `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`.
 - **Meaning:** `kᵢ = |Mᵢ| / c_*`, where `Mᵢ` is the term `hᵢ` filtered below the gap and
   centered at the ground vector; the positive contractions annihilate `Ω`, their sum
   dominates `c_*⁻¹ (H - E₀ I) ≥ (Δ / c_*) (I - |Ω⟩⟨Ω|)`, and the ball tails decay like
@@ -2677,14 +2764,16 @@ operators on the configurations. The scope of the local channel model relative t
 - **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
   Proposition 4.3 (`prop:positive`) and Lemma 4.4 (`lem:quasilocal-roots`),
   `03-quasilocal.tex`, lines 220–389.
-- **Sanctioned bridges:** `SpectralFilter.positive_replacement`,
-  `SpectralFilter.exists_norm_positiveConstraint_sub_map_le` (QICLean),
-  `positiveConstraint_mem_supportedOperators_component`, `quasilocalRoots`.
+- **Sanctioned bridges:** `ManyBody.Interaction.positiveTerm_mulVec_eq_zero`,
+  `ManyBody.Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm`,
+  `ManyBody.IsUniformlyLocal.norm_positiveTerm_sub_regionExpectation_graphBall_le`,
+  `ManyBody.Interaction.positiveTerm_mem_supportedOperators_component`,
+  `ManyBody.quasilocalRoots`.
 - **Caveat:** stated for a general finite graph with the support, multiplicity and
   sphere-growth hypotheses of the propagation estimate. On finite induced square-lattice
   domains these hypotheses are discharged in `QICLean/ManyBody/Hamiltonian/Constraint/LatticeConstraints.lean`:
-  `ManyBody.exists_latticePositiveConstraints` and
-  `ManyBody.exists_latticeQuasilocalRoots` are Proposition 4.3 and Lemma 4.4
+  `ManyBody.latticePositiveConstraints` and
+  `ManyBody.latticeQuasilocalRoots` are Proposition 4.3 and Lemma 4.4
   there, with constants depending only on `p`, `R`, `J` and `Δ`.
 
 ## Inhomogeneous short-range correlated chains
@@ -3531,14 +3620,10 @@ involve no boundary.
 - **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453.
 - **Sanctioned constructions:** `MPSTensor.SymmetricGappedInteractionPath.reverse`,
   `MPSTensor.SymmetricGappedInteractionPath.trans`,
-  `normalizedBondFixedPointGappedPath` (the path between the direct-sum
-  fixed points built from the normalized interpolating bond),
-  `MPSTensor.canonicalInjectiveGappedPath`, and
-  `MPSTensor.polarGappedInteractionPath`.
-  `exists_symmetricGappedInteractionPath_of_cohomologous_fixedPoint`
-  supplies a path on a common physical space after rephasing unitary
-  virtual actions with cohomologous factor systems. The first fixed-point
-  physical action is preserved. The canonical construction uses a
+  `MPSTensor.canonicalInjectiveGappedPath`,
+  `MPSTensor.polarGappedInteractionPath`, and
+  `MPSTensor.commonPhysicalInjectiveGappedPath` (the path between two injective
+  tensors with the same virtual factor system). The canonical construction uses a
   continuous one-site injective tensor path with fixed unitary symmetry up to
   virtual gauge. The polar construction starts from an injective tensor whose
   covariance is expressed by unitary bond conjugation; it joins its canonical
@@ -3562,17 +3647,6 @@ involve no boundary.
   the smaller interaction has a uniform gap and the periodic zero modes
   are common. Endpoint commutation with the fixed on-site representation
   suffices for symmetry of the entire path.
-
-- **Weighted canonical endpoints:** `weightedMatrixUnitParentComparisonPath`
-  compares each fixed normalized-bond interaction with the canonical parent
-  of its weighted matrix-unit tensor. The local operator inequality and the
-  shared nonzero periodic ground line hold even when coefficients vanish.
-  `weightedCanonicalFixedPointGappedPath` concatenates the two endpoint
-  comparisons with the continuous bond path. It concerns unitary virtual
-  summands with a common factor system on the common direct-sum physical
-  space; arbitrary isometric tensors still require a separate endpoint
-  identification. Neither construction assumes continuity of the canonical
-  projections as the interpolation parameter varies.
 
 ### `MPSTensor.IsSameSymmetricGappedPhase`
 
@@ -3603,95 +3677,40 @@ involve no boundary.
   (`TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateCohomology.lean`). This class
   is defined along a sequence of rings and an ultrafilter; its independence of
   them is proved only for normal tensors.
+- **Common physical space:** `MPSTensor.RelatedInCommonPhysicalSpace R`
+  (`TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`) blocks a common
+  number of sites, includes the two physical representations, up to characters
+  of modulus one, as orthogonal subrepresentations of one representation, and
+  asks for the relation `R` between the two included tensors.
 
-### Independent symmetric phases within exact MPS families
+### `MPSTensor.IsSamePointwiseExactMPSGappedPhase`
 
-- **Declarations:** `MPSTensor.ExactMPSGroundPath`,
-  `MPSTensor.IsSameExactMPSGappedPhase`, and `MPSTensor.SamePositiveMpvRay`.
-- **Defined in:** `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
-- **Meaning:** the endpoint tensors are blocked by one common positive length
-  and included isometrically, with their whole physical spaces as orthogonal
-  summands, into a common unitary representation. Each blocked endpoint
-  action may be multiplied by a
-  unit-modulus character. An independent symmetric gapped interaction path
-  joins their canonical two-site parents. A continuous finite-dimensional
-  tensor family represents the unique periodic ground lines for every
-  $N\ge2$, and has a positive-dimensional one-site injective representative
-  of its positive-length vector rays at every parameter. The representative's
-  bond dimension may vary; the ambient tensor dimension stays fixed.
-- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453, and
-  Section II.F.2, lines 930–954. This is the continuous exact MPS regime;
-  it does not describe every symmetric gapped Hamiltonian path.
-- **Sanctioned bridges:** parameter reversal proves symmetry of the phase
-  condition. `MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous`
-  constructs the phase condition for one-site injective tensors with exact
-  physical symmetries and cohomologous actual invertible virtual factors.
-  It derives orthogonal physical inclusions and an exact MPS ground
-  realization of the full polar and fixed-point path. Unitary virtual
-  actions are obtained by preparation rather than assumed.
-  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
-  condition under nonzero scalar rescaling and invertible bond conjugation.
-  `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
-  derives endpoint cohomology for a continuous one-site injective tensor path
-  of fixed positive bond dimension and exact symmetry, without a supplied
-  virtual path or a finiteness assumption on the group.
-  `ProjectiveRepresentation.exists_unitary_compression`
-  preserves the factor system on a supplied invariant nonzero bond subspace.
-  `MPSTensor.IsSameExactMPSGappedPhase.toPointwise` forgets the continuous
-  ambient tensor realization into `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
-  and `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo` delegates directly
-  to `MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo` without
-  passing through fixed-bond or continuous-realization stepping stones.
-  `MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family`
-  proves local cohomology invariance for a supplied continuous unital ambient
-  tensor family with one-dimensional adjoint fixed space at the base parameter.
-  Its pointwise normalized stationary densities need no continuity assumption:
-  `MPSTensor.exists_open_continuousOn_stationaryDensity_of_unital` derives local
-  continuity and uniqueness. Actual virtual actions commute with the compressed
-  stationary density by uniqueness. Minimal support dimensions may vary;
-  support frames and virtual actions need no continuity, and no projective
-  action on the complementary bond space is required. Injectivity is required
-  only at the base parameter. The more general
-  `MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density`
-  uses supplied continuous locally unique stationary data without unitality.
-- **Caveat:** the relation contains no virtual representation, factor system,
-  or continuous canonical bond data. Its converse, the cohomology obstruction
-  `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through
-  changes of minimal bond dimension. The continuous-ambient-tensor hypothesis of
-  `MPSTensor.ExactMPSGroundPath` is now removed by the source-faithful pointwise
-  predicates `MPSTensor.PointwiseExactMPSGroundPath` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` in
-  `TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase.lean`, with full
-  classification `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous`
-  and `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character`
-  (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
-  the obstruction to using raw tensor continuity alone is documented in
-  `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
-
-### Symmetric gapped phases
-
-- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
-  `MPSTensor.SymmetricGappedInteractionPath` and
-  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Declarations:** `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
+  `MPSTensor.PointwiseExactMPSGroundPath`, `MPSTensor.ExactMPSGroundPath` and
+  `MPSTensor.SamePositiveMpvRay`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
-  `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean` and
-  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
-- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
-  includes the two physical representations, up to characters of modulus one,
-  as orthogonal subrepresentations of one representation, and asks for the
-  relation `R` between the two included tensors. For the symmetric gapped
-  phase, `R` says that the two-site parent interactions are joined by a
-  continuous path of symmetric interactions with a gap on the
-  rings of `N ≥ 2` sites bounded below uniformly.
-- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
+- **Meaning:** the relation of a common physical space in which the canonical
+  two-site parents are joined by a symmetric gapped path whose unique ground
+  lines, at every parameter and on every ring of at least two sites, are spanned
+  by the periodic vectors of one-site injective tensors of bounded bond
+  dimension (`PointwiseExactMPSGroundPath`). The tensors need not depend
+  continuously on the parameter. `ExactMPSGroundPath` is the stronger statement
+  that a continuous tensor family of fixed bond dimension represents the ground
+  lines; the constructed paths have it.
+- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 404–466, and
+  Section II.F.2, lines 923–991. The comparison clause by clause is in
+  `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`.
 - **Sanctioned bridges:**
-  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
-  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
-  `MPSTensor.IsSameExactMPSGappedPhase` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
-  other relations `R`.
-- **Caveat:** nothing is asked of the ground states inside the path.
+  `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous` is the
+  classification by the class in $H^2(G,\mathbb C^\times)$, for injective tensors
+  and characters of modulus one.
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase.isSameSymmetricGappedPhase`
+  forgets the ground states.
+- **Caveat:** the relation contains no virtual representation, factor system, or
+  continuous canonical bond data. For ground states that need not be matrix
+  product states use `MPSTensor.IsSameSymmetricGappedPhase`.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
@@ -4169,12 +4188,11 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.IsAdmissibleSupport` | A nonempty support whose pairs are joined by induced-domain walks of length at most the interaction range | Area-law `eq:hamiltonian`; definition, with the extended-distance equivalence proved. |
 | `ManyBody.PlaneInteraction` (QICLean) | One supported term per admissible support; Hermiticity and the bound `‖h_X‖ ≤ J` are the hypotheses `∀ X, (h.term X).IsHermitian` and `∀ X, ‖h.term X‖ ≤ J` of the statements that use it | Area-law `eq:hamiltonian`; no unrestricted multiplicity of terms. |
 | `ManyBody.exists_quasilocal_lieb_robinson` | Positive constants `C, v, c`, chosen before the domain and the Hamiltonian, giving exponential decay in induced-graph distance of commutators of evolved supported operators with on-site operators (exact zero between components), and of their distance from graph-ball partial-trace expectations | Area-law Lemma 4.1 (`lem:quasilocal-lr`); proved with the source's hypotheses, the constants depending only on `R` and `J`. |
-| `ManyBody.exists_latticePositiveConstraints` | Positive contractions `kᵢ` annihilating the gapped ground vector, whose sum dominates the gap and whose graph-ball expectations converge stretched-exponentially, with constants chosen before the domain and the Hamiltonian | Area-law Proposition 4.3 (`prop:positive`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
-| `ManyBody.exists_latticeQuasilocalRoots` | Square roots `(I - kᵢ)^{1/2}`, `kᵢ^{1/2}` and their graph-ball truncations, with stretched-exponential tails and the induced unital local channels | Area-law Lemma 4.4 (`lem:quasilocal-roots`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
-| `ManyBody.exists_latticeFiniteSetTruncation` | Constraints truncated near a finite set `S₀` of at most `C₀ n²` sites at radius `⌈C₁ (log n)²⌉`, within `ε_n` of the positive Hamiltonian, with a unit ground vector and gap at least half | Area-law Proposition 4.5 (`prop:truncation`), first part, on induced lattice domains, with `p = 1`; `C₁` depends only on `R, J, Δ, C₀`. |
-| `ManyBody.exists_latticeFiniteSetTruncation_eigenspace_eq_span` | The truncated sum of `exists_latticeFiniteSetTruncation` has a gapped ground vector whose eigenspace at the ground energy is the line it spans | Area-law Proposition 4.5 (`prop:truncation`), uniqueness of the truncated ground vector, on induced lattice domains, with `p = 1`. |
-| `ManyBody.exists_latticeCrossingBudget` | Crossing constraints of a cut are balls about their anchors, number at most `C b_X (r₀ + 1)²`, have log-dimension at most `C (r₀ + 1)²`, and the cut budget is at most `C (1 + b_X) (r₀ + 1)⁶` | Area-law `eq:quasilocal-crossing-count` and `eq:quasilocal-cut-budget`; `C` depends only on `q` and `R`. |
-| `ManyBody.exists_latticeCutBudget_le_log` | The cut budget at radius `⌈C₁ (log n)²⌉` is at most `C n D (log n)¹²` when `b_X ≤ C₂ n D` | Area-law Proposition 4.5, last sentence; `C` depends only on `q, R, C₁, C₂`. |
+| `ManyBody.latticePositiveConstraints` | Positive contractions `kᵢ` annihilating the gapped ground vector, whose sum dominates the gap and whose graph-ball expectations converge stretched-exponentially, with constants chosen before the domain and the Hamiltonian | Area-law Proposition 4.3 (`prop:positive`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
+| `ManyBody.latticeQuasilocalRoots` | Square roots `(I - kᵢ)^{1/2}`, `kᵢ^{1/2}` and their graph-ball truncations, with stretched-exponential tails and the induced unital local channels | Area-law Lemma 4.4 (`lem:quasilocal-roots`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
+| `ManyBody.latticeFiniteSetTruncation` | Constraints truncated near a finite set `S₀` of at most `C₀ n²` sites at radius `⌈C₁ (log n)²⌉`, within `ε_n` of the positive Hamiltonian, with a ground vector, unique up to a scalar, and gap at least half | Area-law Proposition 4.5 (`prop:truncation`), first part, on induced lattice domains, with `p = 1`; `C₁` depends only on `R, J, Δ, C₀`. |
+| `ManyBody.latticeCrossingCount`, `ManyBody.cutLogBudget_le_latticeCutCoefficient` | Crossing constraints of a cut are balls about their anchors, number at most `C b_X (r₀ + 1)²` and have log-dimension at most `C (r₀ + 1)²`; the cut budget is at most `C (1 + b_X) (r₀ + 1)⁶` | Area-law `eq:quasilocal-crossing-count` and `eq:quasilocal-cut-budget`; `C` depends only on `q` and `R`. |
+| `ManyBody.latticeCutBudget_le_log` | The cut budget at radius `⌈C₁ (log n)²⌉` is at most `C n D (log n)¹²` when `b_X ≤ C₂ n D` | Area-law Proposition 4.5, last sentence; `C` depends only on `q, R, C₁, C₂`. |
 | `ManyBody.IsGapped`, `ManyBody.groundSpace` (QICLean) | `H` is gapped at `E₀` with gap `Δ`: its ground space at `E₀` is nonzero and every other eigenvalue is at least `E₀ + Δ`. A unique gapped ground vector is stated by the hypotheses `‖Ω‖ = 1`, `IsGapped H E₀ Δ` and `groundSpace H E₀ = span {Ω}`, with `H.IsHermitian` only for a bare matrix; `isGapped_and_groundSpace_eq_span_iff` identifies them, for `0 < Δ`, with the projector-gap inequality `H − E₀ ≥ Δ (1 − \|Ω⟩⟨Ω\|)` | Area-law Theorem 1.1, polynomial-PEPS `eq:global-gap`, the one-dimensional note `eq:gap`. |
 | `ManyBody.IsSiteInvariant` | An operator `H` on the configurations of the sites `V` commuting with every site-permutation unitary `P_g` of a group `G` acting on `V`; for the translations of a lattice, a translation-invariant Hamiltonian. `isSiteInvariant_of_conj` gives it from the conjugation form `P_g H P_g† = H`. `isSiteInvariant_sum_of_covariant` gives it for a sum `∑_k h_k` of covariant terms `h_{g•k} = P_g h_k P_g†`, and `isSiteInvariant_sum_conj` for the sum of the translates of one term over a finite group | Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 862–863 and 1603–1613 ("the Hamiltonian is invariant under translation"); definition in `QICLean/ManyBody/Sites/SupportedUnitary.lean` (QICLean dependency). The converse of `isSiteInvariant_of_conj` (invariance implies `P_g H P_g† = H`) holds since `P_g` is unitary, but it is not stated as a separate lemma; it is the hypothesis under which `gaussianFilteredTerm_sitePermOp_conj` moves a site permutation through the filter. Invariance of `H` alone does not make its terms covariant, so the supercell results in `QICLean/ManyBody/Hamiltonian/TranslationCommutator.lean` take covariance as a separate hypothesis. |
 | `ManyBody.norm_groundCompression_truncated_commutator_le_finite_translation_exp` | The low-energy commutator of the actual truncated Gaussian terms is bounded by `(2^m−1)(4vObs+4)J² exp(γ(2ρ+2)) exp(−γN/[4(m+1)])`, with `m=max(1,n₀²)` for ground-space dimension at most `n₀`. | Hastings, arXiv:cond-mat/0508554v3, lines 1603–1654. Only the original Hamiltonian is invariant; graph translations preserve the geometry. There is no assumption on momentum denominators, covariance of the local decomposition or retained sets, polynomial growth, or the gap of an approximating Hamiltonian. The proof uses Cayley–Hamilton on the actual ground-space operator algebra; see <https://sirui-lu.com/QICLean/paper-gaps/hastings05_translation_supercell.pdf>. |
@@ -4557,7 +4575,6 @@ source's Proposition 4.1.
 | Declaration | Mathematical content | Source and scope |
 |---|---|---|
 | `ManyBody.exists_global_schmidtBellPrevector` | An actual positive-mass spectral restriction chooses one label sequence; the initial vector built from the original exact eigenvector has nonzero norm at most one, exact mean energy, simultaneous copy symmetry and both literal auxiliary projection equations. The same labels have polynomial selected-vector mass and the auxiliary entropy asymptotic. | Area-law `comparator:prevector` and `comparator:high-label`, lines 130–147 and 240–281. Identification of the transported auxiliary operators with singleton site-label projectors is separate. |
-| `ManyBody.exists_finiteSetTruncation_schmidtBellPrevector_of_gap` | The same finite-set truncation constant, Hamiltonian and ground vector retain their support, gap and distance estimates and supply the common-label initial vector for every positive-mass spectral selection. | Area-law `prop:truncation` composed with the preceding result. The exact energy equation belongs to the truncated Hamiltonian. |
 
 ## Weighted rectangle-shell covering
 
@@ -5046,13 +5063,11 @@ controlled-$Z$ and on-site $Z$-parity symmetry (`arXiv:2404.15883`, §§3.4, 6.3
 
 Predicates and constructions classifying kernel-free all-singular subspaces of
 $M_4(\mathbb{C})$ and rank-$\le 3$ subspaces of $M_{4 \times n}(\mathbb{C})$,
-codimension-two compressed normal forms in $M_{m+2}(\mathbb{C})$
-and $M_5(\mathbb{C})$, and lifting word-span rank inequalities across multi-block
+and lifting word-span rank inequalities across multi-block
 channel roots (`arXiv:1708.00029`, Theorem 4.1, lines 715--818), defined in
 `TNLean/MPS/FundamentalTheorem/Refinement/QuarticAllSingularSmallU.lean`,
 `TNLean/MPS/FundamentalTheorem/Refinement/QuarticWordExpansion.lean`,
-`TNLean/MPS/FundamentalTheorem/Refinement/CodimTwoCompressedNormForm.lean`,
-`TNLean/MPS/FundamentalTheorem/Refinement/QuinticDimTwoStepThree.lean`, and
+and
 `TNLean/MPS/FundamentalTheorem/Refinement/RowBorderedSkewRect.lean`.
 
 | Declaration | Mathematical meaning | Source and status |
@@ -5060,15 +5075,13 @@ channel roots (`arXiv:1708.00029`, Theorem 4.1, lines 715--818), defined in
 | `Matrix.IsRowBorderedSkewThree S` | A subspace `S ≤ M_4(ℂ)` is left-right equivalent (`P * M * Q`) to row-bordered `3 × 3` skew-symmetric matrices (last column zero in the top three rows, top-left `3 × 3` block skew-symmetric and surjective onto `Skew_3(ℂ)`, and nonzero `(3, 3)` entry realized in `S`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. One of the two non-compressed irreducible singular classes in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_fin_four`), whose proof does not use the classification. |
 | `Matrix.IsRowBorderedSkewThreeRect L` | A rectangular subspace `L ≤ M_{4 × n}(ℂ)` has `n ≥ 3` and is left-right equivalent (`N = P * M * Q`) to row-bordered `3 × 3` skew-symmetric matrices padded by zero columns (`N i j = 0` for `i ≥ 1, j ≥ 3`, `N 1 0 = N 3 2`, `N 2 0 = -N 3 1`, `N 1 1 = N 2 2`, `N 1 2 = N 2 1 = N 3 0 = 0`, and `(N 3 1, N 3 2, N 1 1) : L → ℂ³` surjective) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Defined in `RowBorderedSkewRect.lean`. Non-compressed branch of `Matrix.rank_le_three_four_by_ge_five_classification` (`RectRankThreeFourByGeFive.lean`); left-right invariant (`Matrix.IsRowBorderedSkewThreeRect.of_mul_left_right`), and eliminated across paired `(S, Sᵀ)` actions via `Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two` to yield `Matrix.five_le_finrank_pow_of_irreducible` and unconditional ququart (`d ≤ 4`) Theorem 4.1 across every bond dimension `D ∈ ℕ` (`QuquartRootRank.lean`). |
 | `Matrix.IsKoszulSubspace S` | A subspace `S ≤ M_4(ℂ)` admits a linear isomorphism `φ : (Fin 4 → ℂ) ≃ₗ[ℂ] S` satisfying `(φ x).1 *ᵥ x = 0` for every `x : Fin 4 → ℂ` (equivalently `(φ x) y = -(φ y) x`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Second non-compressed irreducible singular class in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_fin_four`), whose proof does not use the classification. |
-| `Matrix.CodimTwoStd S` | Standard `(m, 1)`-compressed normal-form predicate on `S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)`: the top-left `m × m` and bottom-left `1 × m` blocks vanish on `S` (so every `M ∈ S` maps `span(e_0, …, e_{m-1})` into `ℂ e_m`), row-`m` left vector `c2vLM m` is surjective onto `ℂᵐ`, bottom-middle entry `c2fLM m` is not identically zero (`∃ M ∈ S, f(M) = 1`), and `S` has trivial common right and left kernels | `arXiv:1708.00029`, Thm. 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Defined in `CodimTwoCompressedNormForm.lean`. Sanctioned bridge: `Matrix.exists_conj_codimTwoStd_of_compressed` conjugates any irreducible `(m, 1)`-compressed subspace (`m ≥ 1`) to an irreducible subspace satisfying `CodimTwoStd`. **Caveat:** `CodimTwoStd S` encodes only the block normal form and kernel-freeness, **not** irreducibility of `S`; downstream word-expansion and square-invertibility theorems (`Matrix.exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge`, `Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_ge`, `Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_one`) assume irreducibility separately. |
-| `Matrix.QuinticDimTwoStd S` | Normalized `(3, 1)`-compressed normal-form predicate on `S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)` for the quintic `dim â(S) = 2` branch: combines `CodimTwoStd (m := 3) S`, `M 1 3 = 0` and `M 2 3 = 0` for all `M ∈ S` (`a_1 ≡ a_2 ≡ 0`), canonical witnesses `Mf ∈ S` (`(a_0, c, f) = (0, 0, 1)`) and `Ma ∈ S` (`(a_0, f) = (1, 0)`), and surjectivity of `(b_1, b_2) = (M 1 4, M 2 4)` onto `ℂ²` | `arXiv:1708.00029`, Thm. 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Defined in `QuinticDimTwoStepThree.lean`. Sanctioned bridge: `Matrix.exists_conj_quintic_dim_ahat_two_std` conjugates any `CodimTwoStd (m := 3)` subspace `S ≤ M_5(ℂ)` with `dim â(S) = 2` into `QuinticDimTwoStd`. **Caveat:** `QuinticDimTwoStd S` encodes only the normal form and coordinate surjectivity, **not** irreducibility of `S` (and `Matrix.exists_isUnit_mem_cube_of_quinticDimTwoStd` requires `5 ≤ finrank ℂ S` separately); downstream word-expansion theorems (`Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_two_fin_five`, `Matrix.hasWordExpansion_of_compressed_three_one`, `Matrix.hasWordExpansion_of_compressed_four_two`) assume irreducibility separately (discharging `finrank ℂ S ≤ 4` via `Matrix.hasWordExpansion_of_irreducible_finrank_le_four`). |
 | `Matrix.wordExpand S K p` | For `S, K ≤ R` in a `ℂ`-algebra `R` and `p : ℕ`, the length-`p` word-insertion subspace `⨆ a : Fin p, S ^ a.1 * K * S ^ (p - 1 - a.1)` (equal to `S ^ p` when `K = S` and `0 < p`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Inductive multi-block lifting operator (`Matrix.finrank_le_wordExpand_pi`). |
-| `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible `(m, 1)`-compressed `CodimTwoStd` subspaces (`m ≥ 3`) with `dim â(S₀) ∈ {1, m, m + 1}` (`CodimTwoCompressedHighAhat.lean`, `CodimTwoDimOneExpansion.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
+| `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible subspaces sending a subspace `U` with `2 ≤ dim U < d ≤ dim U + 2` into a line (`Matrix.hasWordExpansion_of_compressed_line`, `LineCompression.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
 
 ## Settings of the two-dimensional area law and PEPS approximation
 
 These structures and predicates name hypothesis lists and conclusions used by several statements.
-None of them is asserted to hold unconditionally. The first six rows are in
+None of them is asserted to hold unconditionally. The first five rows are in
 `TNLean/PEPS/AreaLaw/`, the last four in `TNLean/PEPS/Approximation/FrameChanges/`. The files
 `08-scanner.tex`, `07-comparators.tex` and `09-amplification.tex` belong to the area-law manuscript,
 and `06-geometry.tex` to the polynomial-PEPS manuscript.
@@ -5080,7 +5093,8 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceScales S hT ell kappa mu Cr C1 Ct b n` | The scales of the scanner are the rounded powers of the source at size `n`, the target has at most `Ct n²` sites, and the layer, clearance and multiplicity conditions hold | `08-scanner.tex`, lines 32–58, 212–219 and 309–329. The inequalities of `SamplingGeometry` follow only for large `n`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
-| `TNLean.PEPS.AreaLaw.AmplificationTail R J Δ C₃ c₃` | The filter-locality tail of the positive constraints at the amplification power | `09-amplification.tex`, lines 42–72. Hypothesis of `amplificationBound_of_locality`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `CollarScan.isBandStatus_state` and `CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
+| `TNLean.PEPS.Approximation.HasTwoOwnersNearSet g B s u V hole` | Among any three points of a footprint of radius `2u`, each within `s` of a point of `B` and outside the inner holes at `V`, two have the same label; the hypothesis of `exists_local_planeConditions` | `06-geometry.tex`, lines 447–505. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNear g c₀ N u hole` | Among any three points of a footprint of radius `2u` in the ball of radius `N` about `c₀`, outside the inner holes, two have the same label | `06-geometry.tex`, lines 447–479. |
 | `TNLean.PEPS.Approximation.ResizeSetting` | The labels, true vertices, holes and patches at the resize of the holes at one grid corner | `06-geometry.tex`, lines 529–541. |
 | `TNLean.PEPS.Approximation.DirectRepaintingSetting` | The same data for the direct repainting of one block | `06-geometry.tex`, lines 507–527. |

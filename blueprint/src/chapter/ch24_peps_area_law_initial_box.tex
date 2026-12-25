@@ -89,8 +89,7 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \lean{ManyBody.sum_sub_filter_key_eq,
-        Entropy.regionEntropy_cond_anti}
+    \lean{Entropy.regionEntropy_cond_anti}
     Ordering the regions by each of the $N$ cyclic color rotations and applying
     the chain rule bounds each term by $S(X_i)$, and by
     $S(X_i\mid T_i)\le S(X_i)/2+\beta$ for $i\in G$ in the rotation placing the

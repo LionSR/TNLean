@@ -594,7 +594,7 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
     \lean{MPSTensor.QuadraticReconstructionSolution.exists_unitary_phase,
         MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge}
     \leanok
-    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
+    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective,lem:quadratic_original_canonical_obc_window}
     Consider a nonzero translation-invariant state on a ring of $N$ sites
     with unique open-boundary canonical form such that the rank of each
     reduced density operator of successive spins is bounded by $D^2$.
@@ -793,12 +793,11 @@ on a finite ring by an $N$th-root phase
     \lean{MPSTensor.linearIndependent_leftCutVector,
         MPSTensor.linearIndependent_rightCutVector}
     \leanok
-    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective}
+    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective,thm:wordspan_blk_inj_succ}
     If $A$ is $L$-block injective, then the $D^2$ left cut vectors of length
     $L$ are linearly independent, and so are the $D^2$ right cut vectors of
-    length $L$. If $\sum_iA_iA_i^\dagger=\Id$ as well, then $A$ is
-    $L'$-block injective for every $L'\ge L$, so both statements hold at
-    every length at least $L$.
+    length $L$. If $L\ge1$, then $A$ is $L'$-block injective for every
+    $L'\ge L$, so both statements hold at every length at least $L$.
 \end{lemma}
 
 \begin{proof}
@@ -809,10 +808,10 @@ on a finite ring by an $N$th-root phase
     every product of $L$ matrices of $A$. These products span $M_D(\C)$, so
     the functional vanishes on the matrix units and $c=0$. The right cut
     vectors are treated in the same way with the transposed functional.
-    For the propagation, every matrix $M$ equals
-    $\sum_iA_i(A_i^\dagger M)$, and each $A_i^\dagger M$ is a combination of
-    products of $L'$ matrices, so $M$ is a combination of products of $L'+1$
-    matrices.
+    For the propagation, let $S^n$ be the span of the products of $n$
+    matrices of $A$, so that $S^{n+1}=S^nS^1$. If $S^n=\MD$ with $n\ge1$,
+    then $\MD=S^{n-1}S^1\subseteq\MD S^1$, hence
+    $S^{n+1}=\MD S^1=\MD$.
 \end{proof}
 
 \begin{lemma}[Intertwiners at the cuts]
@@ -916,18 +915,15 @@ on a finite ring by an $N$th-root phase
 
 \begin{proof}
     \leanok
-    \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    \uses{lem:unital_irreducible_unitary_gauge}
     The range of $R$ is invariant under every $B_i$, hence under every
     product of $L_0$ matrices of $B$; block injectivity leaves no nontrivial
     invariant subspace, so the range is everything and $R$ is invertible.
-    Block injectivity also makes the transfer maps of $B$ and of $C$
-    irreducible, the latter because $C_i=\tfrac1xR^{-1}B_iR$. The
-    conjugate-transposed families are therefore left-canonical irreducible
-    tensors related by the gauge $(R^\dagger)^{-1}$ and the scalar
-    $\overline{x}$, and
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    replaces the gauge by a unitary and gives $|x|=1$. Taking adjoints
-    returns (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy}). This is the
+    Block injectivity also makes the transfer map of $B$ irreducible. Since
+    $B_i=x\,RC_iR^{-1}$ and both families are unital,
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary
+    and gives $|x|=1$, which is
+    (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy}). This is the
     fixed-point argument of \cite[Theorem~7]{PerezGarcia2007Matrix}, which
     derives $|x|=1$ from the dual fixed point of $B$ and $RR^\dagger=\Id$
     from the single-block property; both follow from condition C1 through
@@ -1055,25 +1051,6 @@ on a finite ring by an $N$th-root phase
     $|x|=1$, and $|y|=1$ forces $\lambda_B=\lambda_C$.
 \end{proof}
 
-\begin{theorem}[Uniqueness of the canonical form, as printed]
-    \label{thm:pgvwc07_ti_uniqueness_printed}
-    \notready
-    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
-    Let $\lvert\psi\rangle=\sum\operatorname{tr}(B_{i_1}\cdots B_{i_N})
-        \lvert i_1\cdots i_N\rangle$ be a translation-invariant canonical
-    $D$-MPS such that condition C1 holds at some length $L_0$, the
-    open-boundary canonical representation of $\lvert\psi\rangle$ is unique,
-    and $N>2L_0+D^4$. Then, if $\lvert\psi\rangle$ admits another
-    translation-invariant canonical $D$-MPS representation with matrices
-    $C_i$, there is a unitary $U$ with $B_i=UC_iU^\dagger$ for every $i$.
-    This is \cite[Theorem~7]{PerezGarcia2007Matrix} as printed. Its
-    conclusion is false: for $d=D=1$, $B_0=1$ and $C_0=\eta$ with $\eta\neq1$
-    an $N$th root of unity are two canonical representations of the same
-    nonzero state on $N>3$ sites, and unitary conjugation acts trivially in
-    bond dimension one \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
-    The corrected statement is Lemma~\ref{thm:pgvwc07_ti_uniqueness}.
-\end{theorem}
-
 \begin{lemma}[Uniqueness of the canonical form, corrected]
     \label{thm:pgvwc07_ti_uniqueness}
     \lean{MPSTensor.pgvwc07_uniqueness_of_canonical_form,
@@ -1097,6 +1074,13 @@ on a finite ring by an $N$th-root phase
     Lemma~\ref{thm:pgvwc07_fixed_length_intertwiner} obtains the intertwiners
     directly from injectivity, yielding the conclusion recorded in
     \cite{gap:pgvwc07_ti_uniqueness_scope}.
+
+    The conclusion $B_i=UC_iU^\dagger$ printed in
+    \cite[Theorem~7]{PerezGarcia2007Matrix} omits the phase $\xi$ and is false:
+    for $d=D=1$, $B_0=1$ and $C_0=\eta$ with $\eta\neq1$ an $N$th root of unity
+    represent the same nonzero state on $N>3$ sites, and unitary conjugation acts
+    trivially in bond dimension one
+    \cite{gap:pgvwc07_quadratic_reconstruction_phase}.
 \end{lemma}
 
 \begin{proof}

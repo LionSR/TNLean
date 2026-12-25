@@ -111,7 +111,7 @@ conditions at every scale from `targetSharpMomentThreshold` on, with the named t
 Source: `07-comparators.tex`, lines 70–85, 383–418 and 550–651; `08-scanner.tex`, lines 32–58,
 400–474 and 859–865. -/
 theorem truncated_target_sharp_moments_explicit {q : ℕ} [NeZero q]
-    (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ (F : ScannerExponents) (ω : ℝ),
       ω + (1 + F.kappa) / 2 < 1 - F.ell - F.mu →
@@ -119,7 +119,7 @@ theorem truncated_target_sharp_moments_explicit {q : ℕ} [NeZero q]
         (statusMarginalBudgetConstant q R Ctr) F ω
         (targetSharpMomentThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) F ω) := by
   classical
-  have hwindow := truncated_target_typical_window_explicit R hJ hΔ hC_T hCtrEq
+  have hwindow := truncated_target_typical_window_explicit R hΔ hC_T hCtrEq
   have hCtr : 0 < Ctr := by
     rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   have htarget := hwindow q hq

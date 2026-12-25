@@ -171,7 +171,7 @@ blocks.
     As in the gauge recovery used in \cite[Appendix~A]{Cirac2016MPDO_arXiv},
     let $A$ and $B$ be normal tensors of positive, possibly different, bond
     dimensions. Suppose that, for some nonzero $\zeta\in\C$,
-    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for $N\geq 0$.
+    $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for every $N\geq1$.
     Then the bond dimensions are equal and there is an invertible matrix $X$
     and a scalar $\eta$ of unit modulus such that
     $B^i=\eta X A^iX^{-1}$ for every physical letter $i$.
@@ -256,10 +256,11 @@ blocks.
     \leanok
     \uses{def:normal,def:mpv_state,def:blocks_not_gauge_phase_equiv}
     As in \cite[Appendix~A, lines~1121--1132]{Cirac2016MPDO_arXiv}, let
-    $A_1,\ldots,A_g$ be normal tensors of positive bond dimensions, no two of them
-    related by a gauge and a scalar; no normalization is assumed. For every
-    sufficiently large $N$ the vectors
-    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)}$ are linearly independent.
+    $A_1,\ldots,A_g$ be tensors of positive bond dimensions, normal in the
+    sense of Definition~\ref{def:normal}, no two of them related by a gauge and
+    a scalar; no normalization is assumed. For every sufficiently large $N$ the
+    vectors $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)}$ are linearly
+    independent.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -279,10 +280,11 @@ blocks.
     \leanok
     \uses{def:normal,def:mpv,def:gauge_phase_equiv}
     As in \cite[Lemma~A.2 and Corollary~A.3]{Cirac2016MPDO_arXiv}, let $A$ and $B$
-    be normal tensors of positive, possibly different, bond dimensions; no
-    normalization is assumed. If for infinitely many $N$ the vector $V^{(N)}(B)$
-    is a multiple of $V^{(N)}(A)$, with an arbitrary factor, then $A$ and $B$ have
-    the same bond dimension and are related by a gauge and a nonzero scalar. If
+    be tensors of positive, possibly different, bond dimensions,
+    normal in the sense of Definition~\ref{def:normal}; no normalization is
+    assumed. If for infinitely many $N$ the vector $V^{(N)}(B)$ is a multiple
+    of $V^{(N)}(A)$, with an arbitrary factor, then $A$ and $B$ have the same
+    bond dimension and are related by a gauge and a nonzero scalar. If
     $V^{(N)}(B)=\zeta^NV^{(N)}(A)$ for every sufficiently large $N$, then
     $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and every physical letter $i$,
     with the same $\zeta$.

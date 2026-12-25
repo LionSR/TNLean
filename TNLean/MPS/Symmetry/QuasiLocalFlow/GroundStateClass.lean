@@ -56,7 +56,7 @@ structure IsArcSequence (l : Filter ι) (a b : ∀ n, Fin (N n)) (r : ι → ℕ
   le_left : ∀ n, (a n).val + 1 + 2 * r n ≤ (b n).val
   le_right : ∀ n, (b n).val + 1 + 2 * r n ≤ (a n).val + N n
   wide : ∀ K : ℕ, ∀ᶠ n in l, (a n).val + K * (r n + 1) ≤ (b n).val ∧
-    (b n).val + K * (r n + 1) ≤ (a n).val + N n ∧ (b n).val + r n < N n
+    (b n).val + K * (r n + 1) ≤ (a n).val + N n
   growth : ∀ (m : ℕ) (c α : ℝ), 0 < c → 0 < α →
     Tendsto (fun n ↦ ((N n : ℝ) + 1) ^ m * Real.exp (-(c * (r n : ℝ) ^ α))) l (𝓝 0)
 
@@ -176,7 +176,7 @@ theorem isClusteringFamily {l : Filter ι} (h : IsArcSequence l a b r) (hδ : 0 
   set good : ι → Prop := fun n ↦ IsGappedRingState J δ k (ψ n) ∧
     (a n).val + 8 * (r n + 1) ≤ (b n).val ∧ (b n).val + 8 * (r n + 1) ≤ (a n).val + N n
   have hgood : ∀ᶠ n in l, good n := by
-    filter_upwards [hψ, h.wide 8] with n h1 h2 using ⟨h1, h2.1, h2.2.1⟩
+    filter_upwards [hψ, h.wide 8] with n h1 h2 using ⟨h1, h2⟩
   refine ⟨hψ1, fun n P hP Q hQ ↦ commute_of_mem_ballAlgebra (h.le_left n) (h.le_right n) hP hQ,
     fun n ↦ if good n then C * ((N n : ℝ) + 1) * Real.exp (-(c * r n)) else 2, ?_, fun n ↦ ?_,
     fun n P hP Q hQ ↦ ?_⟩
@@ -214,18 +214,18 @@ private theorem exists_isEdgeFactor_sequence [NeZero d] {l : Filter ι} (h : IsA
   obtain ⟨C, c, K, hC, hc, -, hedge⟩ := exists_isEdgeFactor d hJ hδ
   have key : ∀ n, ∃ w : G → G → ℂ, IsGappedRingState J δ k (ψ n) →
       (a n).val + K * (r n + 1) ≤ (b n).val → (b n).val + K * (r n + 1) ≤ (a n).val + N n →
-      (b n).val + r n < N n → IsEdgeFactor u (ψ n) (a n) (b n) (r n)
+      IsEdgeFactor u (ψ n) (a n) (b n) (r n)
         (C * ((N n : ℝ) + 1) * Real.exp (-(c * r n))) w := by
     intro n
     by_cases hn : IsGappedRingState J δ k (ψ n) ∧ (a n).val + K * (r n + 1) ≤ (b n).val ∧
-      (b n).val + K * (r n + 1) ≤ (a n).val + N n ∧ (b n).val + r n < N n
+      (b n).val + K * (r n + 1) ≤ (a n).val + N n
     · have hN2 : 2 ≤ N n := by have := h.le_left n; have := (b n).isLt; omega
-      obtain ⟨w, hw⟩ := hedge (h.even n) hN2 hn.1 hu _ _ _ hn.2.1 hn.2.2.1 hn.2.2.2
-      exact ⟨w, fun _ _ _ _ ↦ hw⟩
-    · exact ⟨1, fun h1 h2 h3 h4 ↦ absurd ⟨h1, h2, h3, h4⟩ hn⟩
+      obtain ⟨w, hw⟩ := hedge (h.even n) hN2 hn.1 hu _ _ _ hn.2.1 hn.2.2
+      exact ⟨w, fun _ _ _ ↦ hw⟩
+    · exact ⟨1, fun h1 h2 h3 ↦ absurd ⟨h1, h2, h3⟩ hn⟩
   choose w hw using key
   refine ⟨C, c, w, hC, hc, ?_⟩
-  filter_upwards [hψ, h.wide K] with n h1 h2 using hw n h1 h2.1 h2.2.1 h2.2.2
+  filter_upwards [hψ, h.wide K] with n h1 h2 using hw n h1 h2.1 h2.2
 
 /-- **The edge operators of gapped symmetric ground states on long rings.** Along an ultrafilter
 the products of the symmetry over the arcs act on the ground states of a gapped symmetric
@@ -282,8 +282,7 @@ theorem exists_factor_eq_of_continuousOn [NeZero d] {𝒰 : Ultrafilter ι}
   have hclose : ∀ᶠ n in (𝒰 : Filter ι), FactorClose (B n) (w n) (w' n) := by
     filter_upwards [hw, hw', hgap, hψ, hψ', h.wide K] with n h2 h3 h4 h5 h6 h7
     have hN2 : 2 ≤ N n := by have := h.le_left n; have := (b n).isLt; omega
-    refine (hpath (h.even n) hN2 hk hherm hJ h4 h5).2 h6 hu (a n) (b n) (r n) h7.1 h7.2.1 h7.2.2
-      ?_ ?_
+    refine (hpath (h.even n) hN2 hk hherm hJ h4 h5).2 h6 hu (a n) (b n) (r n) h7.1 h7.2 ?_ ?_
     · exact h2.mono le_rfl (le_add_of_nonneg_right (by positivity))
     · exact h3.mono le_rfl (le_add_of_nonneg_left (by positivity))
   have hBt : Tendsto B 𝒰 (𝓝 0) := by

@@ -228,7 +228,7 @@ arbitrary MPDOs, whereas this theorem treats the classical diagonal subcase at
 one chain length.  The distinction and the unrestricted quantum question are
 documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
-theorem diagonalFiniteChain_classicalMutualInformation_le_two_log [NeZero D]
+theorem diagonalFiniteChain_classicalMutualInformation_le_two_log
     (M : MPOTensor d D) (L R : ℕ) (_hdiag : M.IsDiagonalAt (L + R))
     (hpos : (mpo M (L + R)).PosSemidef) (hmass : 0 < diagonalCutMass M L R) :
     Entropy.classicalMutualInformation (normalizedDiagonalCutDistribution M L R) ≤
@@ -237,7 +237,6 @@ theorem diagonalFiniteChain_classicalMutualInformation_le_two_log [NeZero D]
       (diagonalCutRealMatrix M L R) (normalizedDiagonalCutDistribution M L R)
       (diagonalCutMass M L R)
   · exact normalizedDiagonalCutDistribution_isJointDistribution M L R hpos hmass
-  · exact hmass
   · rfl
   · exact diagonalCutRealMatrix_map_ofReal_of_posSemidef M L R hpos
 
@@ -257,7 +256,7 @@ Theorem 4.1 (arXiv:1704.06507).
 arbitrary MPDOs, whereas this theorem treats globally diagonal tensors.  The
 unrestricted quantum question is documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
-theorem diagonalMPDO_classicalMutualInformation_le_two_log [NeZero D]
+theorem diagonalMPDO_classicalMutualInformation_le_two_log
     (M : MPOTensor d D) (hdiag : M.IsDiagonal) (hmpdo : IsMPDO M)
     (L R : ℕ) (hN : 0 < L + R) (htrace : 0 < (mpo M (L + R)).trace.re) :
     Entropy.classicalMutualInformation (normalizedDiagonalCutDistribution M L R) ≤

@@ -10,7 +10,7 @@ public import TNLean.MPS.Transfer.Correlation.Correlations
 public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.Polar.PolarCompression
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate

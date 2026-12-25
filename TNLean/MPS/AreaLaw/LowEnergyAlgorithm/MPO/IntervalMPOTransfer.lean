@@ -124,56 +124,18 @@ private theorem isOpenMPS_matrix_intervalSlice_extend_by_configuration
             (e.symm (x v.val)).1) = ηr ∧
           (fun v : {v : Fin N // ¬(b ≤ v.val ∧ v.val < b + L)} ↦
             (e.symm (x v.val)).2) = ηc := by
-      constructor
-      · intro hx
-        constructor
-        · funext v
-          have hv := congrArg (fun z ↦ (e.symm z).1) (congrFun hx v)
-          simpa only [η, Equiv.symm_apply_apply] using hv
-        · funext v
-          have hv := congrArg (fun z ↦ (e.symm z).2) (congrFun hx v)
-          simpa only [η, Equiv.symm_apply_apply] using hv
-      · rintro ⟨hr, hc⟩
-        funext v
-        apply e.symm.injective
-        apply Prod.ext
-        · simpa only [η, Equiv.symm_apply_apply] using congrFun hr v
-        · simpa only [η, Equiv.symm_apply_apply] using congrFun hc v
-    have hrow :
-        (fun j : Fin T ↦
-          (e.symm (insertInterval a ξ
-            (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).1) =
-          insertInterval a σr₀
-            (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).1) := by
-      funext j
-      by_cases hj : a ≤ j.val ∧ j.val < a + L
-      · simp only [insertInterval, dite_eq_left hj]
-      · simp only [insertInterval, dite_eq_right hj, ξ, Equiv.symm_apply_apply]
-    have hcol :
-        (fun j : Fin T ↦
-          (e.symm (insertInterval a ξ
-            (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).2) =
-          insertInterval a σc₀
-            (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).2) := by
-      funext j
-      by_cases hj : a ≤ j.val ∧ j.val < a + L
-      · simp only [insertInterval, dite_eq_left hj]
-      · simp only [insertInterval, dite_eq_right hj, ξ, Equiv.symm_apply_apply]
-    change (if
-      (fun v : {v : Fin N // ¬(b ≤ v.val ∧ v.val < b + L)} ↦
-        (e.symm (x v.val)).1) = ηr ∧
-      (fun v : {v : Fin N // ¬(b ≤ v.val ∧ v.val < b + L)} ↦
-        (e.symm (x v.val)).2) = ηc
-      then V (insertInterval a σr₀
-        (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).1))
-        (insertInterval a σc₀
-          (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).2)) else 0) =
-      (if (fun v : {v : Fin N // ¬(b ≤ v.val ∧ v.val < b + L)} ↦ x v.val) = η
-      then V (fun j ↦ (e.symm (insertInterval a ξ
-        (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).1)
-        (fun j ↦ (e.symm (insertInterval a ξ
-          (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).2) else 0)
-    simp only [hmatch, hrow, hcol]
+      simp only [funext_iff, ← forall_and, η, ← e.symm_apply_eq, Prod.ext_iff]
+    have hfst (j : Fin T) : (e.symm (insertInterval a ξ
+          (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).1 =
+        insertInterval a σr₀ (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).1) j := by
+      unfold insertInterval
+      split_ifs <;> simp only [ξ, Equiv.symm_apply_apply]
+    have hsnd (j : Fin T) : (e.symm (insertInterval a ξ
+          (fun r : Fin L ↦ x ⟨b + r.val, by omega⟩) j)).2 =
+        insertInterval a σc₀ (fun r : Fin L ↦ (e.symm (x ⟨b + r.val, by omega⟩)).2) j := by
+      unfold insertInterval
+      split_ifs <;> simp only [ξ, Equiv.symm_apply_apply]
+    simp only [W, hmatch, TNLean.MPS.AreaLaw.intervalSlice, ψ, hfst, hsnd]
   rw [hfun]
   exact h
 
@@ -273,35 +235,11 @@ private def intervalDifferenceNaturalEquiv {T c d u v : ℕ}
     (hcd : c ≤ d) (hd : d ≤ T) :
     {i : Fin (d - c) // ¬(max c u - c ≤ i.val ∧
       i.val < (max c u - c) + (min d v - max c u))} ≃
-      ↥(interval T c d \ interval T u v) := by
-  let e := intervalShiftOrderIso hcd hd
-  have hmem (i : Fin (d - c)) :
-      (e i).val ∈ interval T u v ↔
-        max c u - c ≤ i.val ∧
-          i.val < (max c u - c) + (min d v - max c u) :=
-    intervalShiftOrderIso_mem_overlap hcd hd i
-  refine {
-    toFun := fun i ↦ ⟨(e i.val).val, Finset.mem_sdiff.mpr
-      ⟨(e i.val).property, fun hJ ↦ i.property ((hmem i.val).mp hJ)⟩⟩
-    invFun := fun x ↦ ⟨e.symm ⟨x.val, (Finset.mem_sdiff.mp x.property).1⟩, ?_⟩
-    left_inv := ?_
-    right_inv := ?_
-  }
-  · intro hi
-    have hJ := (hmem (e.symm
-      ⟨x.val, (Finset.mem_sdiff.mp x.property).1⟩)).mpr hi
-    rw [e.apply_symm_apply] at hJ
-    exact (Finset.mem_sdiff.mp x.property).2 hJ
-  · intro i
-    apply Subtype.ext
-    change e.symm (e i.val) = i.val
-    exact e.symm_apply_apply i.val
-  · intro x
-    apply Subtype.ext
-    change (e (e.symm
-      ⟨x.val, (Finset.mem_sdiff.mp x.property).1⟩)).val = x.val
-    exact congrArg Subtype.val
-      (e.apply_symm_apply ⟨x.val, (Finset.mem_sdiff.mp x.property).1⟩)
+      ↥(interval T c d \ interval T u v) :=
+  (((intervalShiftOrderIso hcd hd).toEquiv.subtypeEquiv fun i ↦
+      not_congr (intervalShiftOrderIso_mem_overlap hcd hd i).symm).trans
+    (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ interval T c d) (· ∉ interval T u v))).trans
+    (Equiv.subtypeEquivRight fun _ ↦ Finset.mem_sdiff.symm)
 
 /-- The interval-difference equivalence retains the original physical site.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -387,23 +325,10 @@ theorem exists_intervalSlice_changingRegionalMiddleFactor
       (σ : Fin (v - u) → Fin q) :
       (fun j : {j : Fin (v - u) // ¬(b ≤ j.val ∧ j.val < b + len)} ↦ σ j.val) =
           (fun j ↦ η (eB j)) ↔ (new (toJ σ)).1 = η := by
-    constructor
-    · intro h
-      funext z
-      obtain ⟨j, rfl⟩ := eB.surjective z
-      rw [changingNewMiddleConfigEquiv_apply_fst]
-      change σ (eJ.symm
-        ⟨(eB j).val, (Finset.mem_sdiff.mp (eB j).property).1⟩) = η (eB j)
-      rw [hBsite j, eJ.symm_apply_apply]
-      exact congrFun h j
-    · intro h
-      funext j
-      have hj := congrFun h (eB j)
-      rw [changingNewMiddleConfigEquiv_apply_fst] at hj
-      change σ (eJ.symm
-        ⟨(eB j).val, (Finset.mem_sdiff.mp (eB j).property).1⟩) = η (eB j) at hj
-      rw [hBsite j, eJ.symm_apply_apply] at hj
-      exact hj
+    rw [funext_iff, funext_iff, ← eB.forall_congr_right]
+    refine forall_congr' fun j ↦ ?_
+    rw [changingNewMiddleConfigEquiv_apply_fst, hBsite j]
+    simp only [toJ, eJ.symm_apply_apply]
   let z0 : Fin q := ⟨0, hq⟩
   let core0 : ManyBody.RegionConfig β (E ∩ J) := fun _ ↦ z0
   let fixed (α : ManyBody.RegionConfig β (E \ J)) : Fin (d - c) → Fin q :=
@@ -459,18 +384,8 @@ theorem exists_intervalSlice_changingRegionalMiddleFactor
         (toE (insertInterval a (fixed αc) (fun r : Fin len ↦ τ ⟨b + r.val, by omega⟩))) else 0)
     rw [hfill αr σ, hfill αc τ]
     simp only [Matrix.single_apply, ite_mul, one_mul, zero_mul]
-    by_cases h : ηr = (new (toJ σ)).1 ∧ ηc = (new (toJ τ)).1
-    · have hn :
-          (fun j : {j : Fin (v - u) // ¬(b ≤ j.val ∧ j.val < b + len)} ↦ σ j.val) = ηrN ∧
-          (fun j : {j : Fin (v - u) // ¬(b ≤ j.val ∧ j.val < b + len)} ↦ τ j.val) = ηcN :=
-        ⟨(hmatch ηr σ).mpr h.1.symm, (hmatch ηc τ).mpr h.2.symm⟩
-      rw [ite_eq_left h, ite_eq_left hn]
-    · have hn : ¬(
-          (fun j : {j : Fin (v - u) // ¬(b ≤ j.val ∧ j.val < b + len)} ↦ σ j.val) = ηrN ∧
-          (fun j : {j : Fin (v - u) // ¬(b ≤ j.val ∧ j.val < b + len)} ↦ τ j.val) = ηcN) := by
-        intro hn
-        exact h ⟨((hmatch ηr σ).mp hn.1).symm, ((hmatch ηc τ).mp hn.2).symm⟩
-      rw [ite_eq_right h, ite_eq_right hn]
+    exact if_congr (and_congr (eq_comm.trans (hmatch ηr σ).symm)
+      (eq_comm.trans (hmatch ηc τ).symm)) rfl rfl
   exact ⟨a, b, len, ha, hb, fixed αr, fixed αc, ηrN, ηcN, hW⟩
 
 /-- One actual transferred regional factor has natural interval MPO bound

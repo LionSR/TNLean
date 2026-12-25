@@ -263,7 +263,7 @@ selected charge and interpolation parameter for every admissible total weight.
 Source: Proposition 9.2, `scanner:entropy-input`, `scanner:density-output`, and
 `scanner:selected-density` in `08-scanner.tex`, lines 349–397 and 475–490. -/
 theorem exists_sourceTarget_selected_actualCharge_source_density
-    (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
+    (R : ℕ) {J Δ C_T : ℝ} (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
     ∃ Ctr : ℝ, 0 < Ctr ∧
       ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
         (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ),
@@ -295,7 +295,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density
   refine ⟨actualChargeEnergyCoefficient q Ctr multiplicity,
     actualChargeEnergyExponent,
     one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, fun Ce hCe ↦ ?_⟩
-  have hsource := sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
+  have hsource := sourceTarget_selected_actualCharge_density_energy_explicit hq R hΔ hC_T hC₁
     multiplicity hmultiplicity P (rfl : Ctr = _) F
   let Nb := max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
     C₁ C_T multiplicity P) 2
@@ -388,7 +388,7 @@ constants may depend on that dimension.
 Source: Proposition 9.2, `scanner:density-output` and `scanner:energy-output` in
 `08-scanner.tex`, lines 349–397 and 492–533. -/
 theorem exists_sourceTarget_selected_actualCharge_source_density_energy
-    (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
+    (R : ℕ) {J Δ C_T : ℝ} (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
     ∃ Ctr : ℝ, 0 < Ctr ∧
       ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
         (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁),
@@ -414,7 +414,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
                     (F.delta W Cδ Clδ S.n ^ (1 / 8 : ℝ) + F.eps S.n + (S.n : ℝ) ^ (-100 : ℝ)) +
                   Cδ * (S.n : ℝ) ^ (-1000 : ℝ) + ρE k ∧ rest := by
   obtain ⟨Ctr, hCtr, hdensity⟩ :=
-    exists_sourceTarget_selected_actualCharge_source_density R hJ hΔ hC_T
+    exists_sourceTarget_selected_actualCharge_source_density R hΔ hC_T
   refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity ↦ ?_⟩
   obtain ⟨Ctarget, c, hCtarget, hc, hchalf, hdensity⟩ :=
     hdensity q hq C₁ hC₁ multiplicity hmultiplicity (100 : ℝ)

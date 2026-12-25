@@ -121,16 +121,6 @@ private theorem layoutSubChain_append [NeZero s] (hT : IsTreeLayout h s n w)
     exact Fin.ext (by
       simp only [← Nat.add_assoc, nodeStart_add_nodeLen_left hT hj hp])
 
-private theorem segCfg_leaf [NeZero s] (hT : IsTreeLayout h s n w)
-    (p : Fin (2 ^ (h + 1))) (τ : Cfg d n) :
-    segCfg hT (h + 1) p τ = τ ∘ leafWindow hT p := by
-  funext i
-  simp only [segCfg]
-  congr 1
-  refine Fin.ext ?_
-  simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-  rfl
-
 private theorem segCfg_cast_castAdd [NeZero s] (hT : IsTreeLayout h s n w) {j p : ℕ}
     (hj : j ≤ h) (hp : p < 2 ^ j) (τ : Cfg d n) :
     (fun i => segCfg hT j p τ (Fin.cast (nodeLen_two_mul_add hT hj hp) (Fin.castAdd _ i))) =
@@ -147,119 +137,95 @@ private theorem segCfg_cast_natAdd [NeZero s] (hT : IsTreeLayout h s n w) {j p :
   congr 1
   exact Fin.ext (by simp only [← Nat.add_assoc, nodeStart_add_nodeLen_left hT hj hp])
 
+/-- Dependent choice from level `m` down to level `0`. -/
+private theorem exists_seq_of_descending {α : ℕ → Type*} [∀ j, Nonempty (α j)]
+    {P : ∀ j, α j → Prop} {R : ∀ j, α (j + 1) → α j → Prop} (m : ℕ) (h0 : ∃ x, P m x)
+    (hstep : ∀ j < m, ∀ y, P (j + 1) y → ∃ x, P j x ∧ R j y x) :
+    ∃ f : ∀ j, α j, (∀ j ≤ m, P j (f j)) ∧ ∀ j < m, R j (f (j + 1)) (f j) := by
+  induction m generalizing α with
+  | zero =>
+    obtain ⟨x, hx⟩ := h0
+    exact ⟨fun j => j.casesOn x fun _ => Classical.arbitrary _,
+      fun j hj => by obtain rfl := Nat.le_zero.1 hj; exact hx, fun _ hj => absurd hj (by simp)⟩
+  | succ m ih =>
+    obtain ⟨f, hP, hR⟩ := ih (α := fun j => α (j + 1)) (P := fun j => P (j + 1))
+      (R := fun j => R (j + 1)) h0 fun j hj => hstep (j + 1) (by omega)
+    obtain ⟨x, hx, hxR⟩ := hstep 0 m.succ_pos (f 0) (hP 0 m.zero_le)
+    refine ⟨fun j => j.casesOn x f, fun j hj => ?_, fun j hj => ?_⟩
+    · cases j with
+      | zero => exact hx
+      | succ j => exact hP j (by omega)
+    · cases j with
+      | zero => exact hxR
+      | succ j => exact hR j (by omega)
+
 private theorem exists_layout_polar_layers [NeZero d] [NeZero s]
     (hT : IsTreeLayout h s n w) (hD : 0 < D) (hdim : D * D ≤ d ^ s)
     (A : MPSChainTensor (Fin d) (Fin D) n) :
-    ∀ k j, j + k = h + 1 →
-      ∃ (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin (D * D)) ℂ)
-        (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ)
-        (X : ∀ j' p, Matrix (Cfg d (nodeLen h n w j' p)) (Fin (D * D)) ℂ),
-        (∀ p, (Vleaf p).IsIsometry) ∧
-        (∀ j', j ≤ j' → j' ≤ h → ∀ p : Fin (2 ^ j'), (Wnode j' p).IsIsometry) ∧
-        (∀ j', j ≤ j' → j' ≤ h + 1 → ∀ p : Fin (2 ^ j'), (X j' p).IsIsometry ∧
-          X j' p * polarPos (chainPairMatrix (layoutSubChain hT A j' p)) =
-            chainPairMatrix (layoutSubChain hT A j' p)) ∧
-        (∀ (p : Fin (2 ^ (h + 1))) τ x,
-          X (h + 1) p (segCfg hT (h + 1) p τ) x = Vleaf p (τ ∘ leafWindow hT p) x) ∧
-        (∀ j', j ≤ j' → j' ≤ h → ∀ (p : Fin (2 ^ j')) τ x,
-          X j' p (segCfg hT j' p τ) x = ∑ e : Fin 2 → Fin (D * D),
-            X (j' + 1) (2 * p) (segCfg hT (j' + 1) (2 * p) τ) (e 0) *
-            X (j' + 1) (2 * p + 1) (segCfg hT (j' + 1) (2 * p + 1) τ) (e 1) *
-            Wnode j' p e x)
-  | 0, j, hj => by
-    classical
-    obtain rfl : j = h + 1 := by omega
-    have hcard : ∀ p : Fin (2 ^ (h + 1)),
-        Fintype.card (Fin (D * D)) ≤ Fintype.card (Cfg d (leafLen h n w p)) := fun p => by
-      simp only [Fintype.card_fun, Fintype.card_fin]
-      have hle : s ≤ leafLen h n w p := by have := two_mul_le_leafLen hT p.isLt; omega
-      exact hdim.trans (Nat.pow_le_pow_right (NeZero.pos d) hle)
-    choose Vleaf hVleaf hVP using fun p : Fin (2 ^ (h + 1)) =>
-      Matrix.exists_isometry_mul_polarPos_eq
-        (chainPairMatrix (layoutSubChain hT A (h + 1) p)) (hcard p)
-    let X : ∀ j' p, Matrix (Cfg d (nodeLen h n w j' p)) (Fin (D * D)) ℂ := fun j' p =>
-      if hj' : j' = h + 1 then
-        if hp : p < 2 ^ (h + 1) then hj' ▸ Vleaf ⟨p, hp⟩ else 0
-      else 0
-    refine ⟨Vleaf, fun _ _ => 0, X, hVleaf, fun j' h1 h2 => by omega, ?_, ?_,
-      fun j' h1 h2 => by omega⟩
-    · intro j' h1 h2 p
-      obtain rfl : j' = h + 1 := by omega
-      simp only [X, ↓reduceDIte, p.isLt]
-      exact ⟨hVleaf p, hVP p⟩
-    · intro p τ x
-      simp only [X, ↓reduceDIte, p.isLt, segCfg_leaf]
-  | k + 1, j, hj => by
-    classical
-    have hjh : j ≤ h := by omega
-    obtain ⟨Vleaf, Wnode₀, X₀, hVleaf, hW₀, hX₀, hleaf₀, hsplit₀⟩ :=
-      exists_layout_polar_layers hT hD hdim A k (j + 1) (by omega)
-    have hmerge : ∀ p : Fin (2 ^ j),
-        ∃ W : Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ,
-          W.IsIsometry ∧
-          (IsometryTree.joinMatrix (X₀ (j + 1) (2 * p)) (X₀ (j + 1) (2 * p + 1)) * W) *
-            polarPos (chainPairMatrix (Fin.append (layoutSubChain hT A (j + 1) (2 * p))
-              (layoutSubChain hT A (j + 1) (2 * p + 1)))) =
-            chainPairMatrix (Fin.append (layoutSubChain hT A (j + 1) (2 * p))
-              (layoutSubChain hT A (j + 1) (2 * p + 1))) := by
-      intro p
-      have hpL : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      have hpR : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      obtain ⟨hXL, hXLP⟩ := hX₀ (j + 1) le_rfl (by omega) ⟨2 * p.val, hpL⟩
-      obtain ⟨hXR, hXRP⟩ := hX₀ (j + 1) le_rfl (by omega) ⟨2 * p.val + 1, hpR⟩
-      exact exists_isometry_chainPairMatrix_append hD
-        (layoutSubChain hT A (j + 1) (2 * p)) (layoutSubChain hT A (j + 1) (2 * p + 1))
-        (X₀ (j + 1) (2 * p)) (X₀ (j + 1) (2 * p + 1)) hXL hXR hXLP hXRP
-    choose Wcur hWcur hWcurP using hmerge
-    let Xcur : ∀ p : Fin (2 ^ j), Matrix (Cfg d (nodeLen h n w j p)) (Fin (D * D)) ℂ := fun p =>
-      reindexCfg (nodeLen_two_mul_add hT hjh p.isLt)
-        (IsometryTree.joinMatrix (X₀ (j + 1) (2 * p)) (X₀ (j + 1) (2 * p + 1)) * Wcur p)
-    let Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ := fun j' q =>
-      if j' = j then if hq : q < 2 ^ j then Wcur ⟨q, hq⟩ else 0 else Wnode₀ j' q
-    let X : ∀ j' q, Matrix (Cfg d (nodeLen h n w j' q)) (Fin (D * D)) ℂ := fun j' q =>
-      if hj' : j' = j then
-        if hq : q < 2 ^ j then hj' ▸ Xcur ⟨q, hq⟩ else 0
-      else X₀ j' q
-    have hX_gt : ∀ j', j < j' → ∀ q, X j' q = X₀ j' q := fun j' hgt q => by
-      simp only [X, show j' ≠ j by omega, ↓reduceDIte]
-    have hW_gt : ∀ j', j < j' → ∀ q, Wnode j' q = Wnode₀ j' q := fun j' hgt q => by
-      simp only [Wnode, show j' ≠ j by omega, ↓reduceIte]
-    refine ⟨Vleaf, Wnode, X, hVleaf, ?_, ?_, ?_, ?_⟩
-    · intro j' h1 h2 p
-      rcases eq_or_lt_of_le h1 with rfl | hlt
-      · simp only [Wnode, ↓reduceIte, p.isLt]
-        exact hWcur p
-      · rw [hW_gt j' hlt p]
-        exact hW₀ j' hlt h2 p
-    · intro j' h1 h2 p
-      rcases eq_or_lt_of_le h1 with rfl | hlt
-      · simp only [X, ↓reduceDIte, p.isLt]
-        have hpL : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-        have hpR : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-        have hXL := (hX₀ (j + 1) le_rfl (by omega) ⟨2 * p.val, hpL⟩).1
-        have hXR := (hX₀ (j + 1) le_rfl (by omega) ⟨2 * p.val + 1, hpR⟩).1
-        refine ⟨reindexCfg_isIsometry _ (Matrix.IsIsometry.mul _ _
-          (IsometryTree.isIsometry_joinMatrix hXL hXR) (hWcur p)), ?_⟩
-        rw [chainPairMatrix_cast (nodeLen_two_mul_add hT hjh p.isLt) _ _
-          (layoutSubChain_append hT A hjh p.isLt), polarPos_reindexCfg]
-        dsimp only [Xcur]
-        rw [reindexCfg_mul, hWcurP p]
-      · rw [hX_gt j' hlt p]
-        exact hX₀ j' hlt h2 p
-    · intro p τ x
-      rw [hX_gt (h + 1) (by omega) p]
-      exact hleaf₀ p τ x
-    · intro j' h1 h2 p τ x
-      rcases eq_or_lt_of_le h1 with rfl | hlt
-      · simp only [X, Wnode, ↓reduceDIte, ↓reduceIte, p.isLt,
-          show j + 1 ≠ j by omega]
-        dsimp only [Xcur, reindexCfg]
-        simp only [Matrix.submatrix_apply, id_eq, Matrix.mul_apply,
-          IsometryTree.joinMatrix_apply, segCfg_cast_castAdd hT hjh p.isLt τ,
-          segCfg_cast_natAdd hT hjh p.isLt τ]
-      · rw [hX_gt j' hlt p, hX_gt (j' + 1) (by omega) (2 * p),
-          hX_gt (j' + 1) (by omega) (2 * p + 1), hW_gt j' hlt p]
-        exact hsplit₀ j' hlt h2 p τ x
+    ∃ (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ)
+      (X : ∀ j p, Matrix (Cfg d (nodeLen h n w j p)) (Fin (D * D)) ℂ),
+      (∀ j ≤ h + 1, ∀ p < 2 ^ j, (X j p).IsIsometry ∧
+        X j p * polarPos (chainPairMatrix (layoutSubChain hT A j p)) =
+          chainPairMatrix (layoutSubChain hT A j p)) ∧
+      ∀ j < h + 1, ∀ p < 2 ^ j, (Wnode j p).IsIsometry ∧ ∀ τ x,
+        X j p (segCfg hT j p τ) x = ∑ e : Fin 2 → Fin (D * D),
+          X (j + 1) (2 * p) (segCfg hT (j + 1) (2 * p) τ) (e 0) *
+          X (j + 1) (2 * p + 1) (segCfg hT (j + 1) (2 * p + 1) τ) (e 1) * Wnode j p e x := by
+  refine (exists_seq_of_descending
+    (α := fun j => ∀ p, Matrix (Cfg d (nodeLen h n w j p)) (Fin (D * D)) ℂ)
+    (P := fun j X => ∀ p < 2 ^ j, (X p).IsIsometry ∧
+      X p * polarPos (chainPairMatrix (layoutSubChain hT A j p)) =
+        chainPairMatrix (layoutSubChain hT A j p))
+    (R := fun j Y X => ∃ W : ℕ → Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ,
+      ∀ p < 2 ^ j, (W p).IsIsometry ∧ ∀ τ x,
+        X p (segCfg hT j p τ) x = ∑ e : Fin 2 → Fin (D * D),
+          Y (2 * p) (segCfg hT (j + 1) (2 * p) τ) (e 0) *
+          Y (2 * p + 1) (segCfg hT (j + 1) (2 * p + 1) τ) (e 1) * W p e x)
+    (h + 1) ?_ ?_).elim fun X ⟨hX, hW⟩ => ?_
+  · have hleaf : ∀ p, ∃ V : Matrix (Cfg d (nodeLen h n w (h + 1) p)) (Fin (D * D)) ℂ,
+        p < 2 ^ (h + 1) → V.IsIsometry ∧
+          V * polarPos (chainPairMatrix (layoutSubChain hT A (h + 1) p)) =
+            chainPairMatrix (layoutSubChain hT A (h + 1) p) := fun p => by
+      by_cases hp : p < 2 ^ (h + 1)
+      · obtain ⟨V, hV⟩ := Matrix.exists_isometry_mul_polarPos_eq
+          (chainPairMatrix (layoutSubChain hT A (h + 1) p)) (by
+            have hle : s + s ≤ nodeLen h n w (h + 1) p := by
+              have := two_mul_le_leafLen hT hp
+              rw [leafLen] at this
+              omega
+            simp only [Fintype.card_fun, Fintype.card_fin]
+            exact hdim.trans (Nat.pow_le_pow_right (NeZero.pos d) (by omega)))
+        exact ⟨V, fun _ => hV⟩
+      · exact ⟨0, fun h => absurd h hp⟩
+    choose V hV using hleaf
+    exact ⟨V, hV⟩
+  · intro j hj Y hY
+    have hjh : j ≤ h := Nat.lt_succ_iff.1 hj
+    have hnode : ∀ p, ∃ (W : Matrix (Fin 2 → Fin (D * D)) (Fin (D * D)) ℂ)
+        (X : Matrix (Cfg d (nodeLen h n w j p)) (Fin (D * D)) ℂ), p < 2 ^ j →
+        (X.IsIsometry ∧ X * polarPos (chainPairMatrix (layoutSubChain hT A j p)) =
+          chainPairMatrix (layoutSubChain hT A j p)) ∧ W.IsIsometry ∧ ∀ τ x,
+        X (segCfg hT j p τ) x = ∑ e : Fin 2 → Fin (D * D),
+          Y (2 * p) (segCfg hT (j + 1) (2 * p) τ) (e 0) *
+          Y (2 * p + 1) (segCfg hT (j + 1) (2 * p + 1) τ) (e 1) * W e x := fun p => by
+      by_cases hp : p < 2 ^ j
+      · obtain ⟨hL, hLP⟩ := hY (2 * p) (by rw [pow_succ]; omega)
+        obtain ⟨hR, hRP⟩ := hY (2 * p + 1) (by rw [pow_succ]; omega)
+        obtain ⟨W, hW, hWP⟩ := exists_isometry_chainPairMatrix_append hD _ _ _ _ hL hR hLP hRP
+        refine ⟨W, reindexCfg (nodeLen_two_mul_add hT hjh hp)
+          (IsometryTree.joinMatrix (Y (2 * p)) (Y (2 * p + 1)) * W),
+          fun _ => ⟨⟨reindexCfg_isIsometry _ (Matrix.IsIsometry.mul _ _
+            (IsometryTree.isIsometry_joinMatrix hL hR) hW), ?_⟩, hW, fun τ x => ?_⟩⟩
+        · rw [chainPairMatrix_cast (nodeLen_two_mul_add hT hjh hp) _ _
+            (layoutSubChain_append hT A hjh hp), polarPos_reindexCfg, reindexCfg_mul, hWP]
+        · simp only [reindexCfg, Matrix.submatrix_apply, id_eq, Matrix.mul_apply,
+            IsometryTree.joinMatrix_apply, segCfg_cast_castAdd hT hjh hp τ,
+            segCfg_cast_natAdd hT hjh hp τ]
+      · exact ⟨0, 0, fun h => absurd h hp⟩
+    choose W X hWX using hnode
+    exact ⟨X, fun p hp => (hWX p hp).1, W, fun p hp => (hWX p hp).2⟩
+  · choose! W hW using hW
+    exact ⟨W, X, hX, hW⟩
 
 /-- **Geometric polar tree identification on an arbitrary binary register layout.**
 Given any binary tree layout `hT : IsTreeLayout h s n w` with `d^s ≥ D²` and any
@@ -290,11 +256,12 @@ theorem exists_intervalTree_polarExtension [NeZero d] [NeZero s]
             treeLevelsOp hT (intervalTreeNodeGate Wnode ι₀ enc) 0 (h + 1)) τ
               (placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x) =
             Xroot τ x := by
-  obtain ⟨Vleaf, Wnode, X, hVleaf, hWnode, hX, hleaf, hsplit⟩ :=
-    exists_layout_polar_layers hT hD hdim A (h + 1) 0 (by omega)
+  obtain ⟨Wnode, X, hX, hW⟩ := exists_layout_polar_layers hT hD hdim A
+  have hVleaf (p : Fin (2 ^ (h + 1))) := (hX (h + 1) le_rfl p p.isLt).1
+  have hWnode : ∀ j, j ≤ h → ∀ p : Fin (2 ^ j), (Wnode j p).IsIsometry :=
+    fun j hj p => (hW j (Nat.lt_succ_of_le hj) p p.isLt).1
   have hlen : nodeLen h n w 0 0 = n := nodeLen_zero_zero
-  obtain ⟨hX0, hX0P⟩ := hX 0 le_rfl (Nat.zero_le _) (0 : Fin (2 ^ 0))
-  simp only [Fin.val_zero] at hX0 hX0P
+  obtain ⟨hX0, hX0P⟩ := hX 0 (Nat.zero_le _) 0 (by simp)
   let Xroot : Matrix (Cfg d n) (Fin (D * D)) ℂ := reindexCfg hlen (X 0 0)
   have hsub0 : ∀ i, layoutSubChain hT A 0 0 i = A (Fin.cast hlen i) := fun i => by
     simp only [layoutSubChain, nodeStart, leafOffset]
@@ -310,13 +277,13 @@ theorem exists_intervalTree_polarExtension [NeZero d] [NeZero s]
       polarIsoMatrix (MPSChainTensor.eval A) := by
     rw [← polarSupport_chainPairMatrix, ← polarIso_chainPairMatrix]
     exact Matrix.mul_polarSupport_eq_polarIso_of_mul_polarPos_eq hXrootP
-  refine ⟨Vleaf, Wnode, Xroot, hVleaf, fun j hj p => hWnode j (Nat.zero_le _) hj p,
+  refine ⟨fun p => X (h + 1) p, Wnode, Xroot, hVleaf, hWnode,
     reindexCfg_isIsometry hlen hX0, hXrootP, hXrootE,
     fun ι₀ enc hι₀ henc x τ => ?_⟩
-  have happ := intervalTreeOp_apply hT Vleaf Wnode
-    (fun j p σ y => X j p (segCfg hT j p σ) y) hVleaf
-    (fun j hj p => hWnode j (Nat.zero_le _) hj p) hleaf
-    (fun j hj p σ y => hsplit j (Nat.zero_le _) hj p σ y) hι₀ henc x τ
+  have happ := intervalTreeOp_apply hT (fun p => X (h + 1) p) Wnode
+    (fun j p σ y => X j p (segCfg hT j p σ) y) hVleaf hWnode
+    (fun p σ y => by rw [segCfg_leaf])
+    (fun j hj p σ y => (hW j (Nat.lt_succ_of_le hj) p p.isLt).2 σ y) hι₀ henc x τ
   rw [happ]
   dsimp only [Xroot, reindexCfg]
   simp only [Matrix.submatrix_apply, id_eq]
@@ -337,7 +304,7 @@ section TreePreparation
 /-- Site-dependent pair-window unitaries on an encoded GHZ seed leave the interiors of all
 physical blocks at zero. -/
 private theorem isZeroOn_pairLayerOp_windowGHZState_site {d D b M N s : ℕ}
-    [NeZero d] [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
+    [NeZero d] [NeZero M] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
     (hr : ∀ k, s + s ≤ ℓ k) {dig : Fin D → Cfg d s} (hdig : Function.Injective dig)
     {dig₀ : Fin b → Cfg d s} (hdig₀ : Function.Injective dig₀)
     (ω : Fin b → Fin M → Fin D × Fin D → ℂ)

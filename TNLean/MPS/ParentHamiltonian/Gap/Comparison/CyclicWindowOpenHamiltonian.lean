@@ -123,111 +123,32 @@ theorem replaceWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (replaceWindow R q σ ω, τ) := by
   classical
-  have : Fintype α := Fintype.ofFinite α
+  have := Fintype.ofFinite α
+  have hq (r : Fin R) : q.val + r.val < W := by omega
+  -- On the window both sides are `ω`; off the window both are the joined configuration.
   funext k
-  let x := (cyclicWindowIndexEquiv W N hWN s).symm k
-  have hkx : cyclicWindowIndexEquiv W N hWN s x = k := by simp [x]
-  rcases x with r | r
-  · rw [← hkx, cyclicWindowIndexEquiv_inl]
-    change replaceWindow R (cyclicForwardSite s q.val)
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
-          (cyclicForwardSite s r.val) =
-      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (replaceWindow R q σ ω, τ) (cyclicForwardSite s r.val)
-    rw [cyclicActiveBlockConfigEquiv_symm_apply_window]
-    simp only [replaceWindow]
-    have hglobalOffset (hqr : q.val ≤ r.val) :
-        ((cyclicForwardSite s r.val).val + N -
-          (cyclicForwardSite s q.val).val) % N = r.val - q.val := by
-      rw [show cyclicForwardSite s r.val =
-          cyclicForwardSite (cyclicForwardSite s q.val) (r.val - q.val) by
-        rw [cyclicForwardSite_forwardSite]
-        congr 1
-        omega]
-      simpa [cyclicForwardSite] using
-        offset_mod_eq (cyclicForwardSite s q.val).isLt (by omega : r.val - q.val < N)
-    by_cases hr : q.val ≤ r.val ∧ r.val < q.val + R
-    · have hactiveOffset : (r.val + W - q.val) % W = r.val - q.val := by
-        have hsum : r.val + W - q.val = r.val - q.val + W := by omega
-        rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : r.val - q.val < W)]
-      rw [dite_eq_left (by rw [hglobalOffset hr.1]; omega),
-        dite_eq_left (by rw [hactiveOffset]; omega)]
-      congr 1
-      apply Fin.ext
-      exact (hglobalOffset hr.1).trans hactiveOffset.symm
-    · have hglobalNot : ¬((cyclicForwardSite s r.val).val + N -
-          (cyclicForwardSite s q.val).val) % N < R := by
-        intro hoff
-        by_cases hqr : q.val ≤ r.val
-        · rw [hglobalOffset hqr] at hoff
-          exact hr ⟨hqr, by omega⟩
-        · have hback : N - (q.val - r.val) < R := by
-            have hEq : cyclicForwardSite s r.val =
-                cyclicForwardSite (cyclicForwardSite s q.val)
-                  (N - (q.val - r.val)) := by
-              rw [cyclicForwardSite_forwardSite]
-              apply Fin.ext
-              simp only [cyclicForwardSite, Fin.val_mk]
-              have hsum : q.val + (N - (q.val - r.val)) = r.val + N := by omega
-              rw [hsum]
-              simpa [Nat.add_assoc] using
-                (Nat.add_mod_right (s.val + r.val) N).symm
-            have hOffset :
-                ((cyclicForwardSite s r.val).val + N -
-                  (cyclicForwardSite s q.val).val) % N = N - (q.val - r.val) := by
-              rw [hEq]
-              simpa [cyclicForwardSite] using
-                offset_mod_eq (cyclicForwardSite s q.val).isLt
-                  (by omega : N - (q.val - r.val) < N)
-            rwa [hOffset] at hoff
-          omega
-      have hactiveNot : ¬(r.val + W - q.val) % W < R := by
-        intro hoff
-        by_cases hqr : q.val ≤ r.val
-        · have hsum : r.val + W - q.val = r.val - q.val + W := by omega
-          rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : r.val - q.val < W)] at hoff
-          exact hr ⟨hqr, by omega⟩
-        · have hlt : r.val + W - q.val < W := by omega
-          rw [Nat.mod_eq_of_lt hlt] at hoff
-          omega
-      rw [dite_eq_right hglobalNot, dite_eq_right hactiveNot]
-      exact cyclicActiveBlockConfigEquiv_symm_apply_window hWN s σ τ r
-  · rw [← hkx, cyclicWindowIndexEquiv_inr]
-    have hsite :
-        (⟨(s.val + W + r.val) % N, Nat.mod_lt _ (Fin.pos s)⟩ : Fin N) =
-          cyclicForwardSite s (W + r.val) := by
-      apply Fin.ext
-      simp only [cyclicForwardSite, Fin.val_mk]
-      congr 1
-      omega
-    rw [hsite]
-    change replaceWindow R (cyclicForwardSite s q.val)
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
-          (cyclicForwardSite s (W + r.val)) =
-      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (replaceWindow R q σ ω, τ)
-          (cyclicForwardSite s (W + r.val))
-    rw [cyclicActiveBlockConfigEquiv_symm_apply_spectator]
-    simp only [replaceWindow]
-    have hnot : ¬((cyclicForwardSite s (W + r.val)).val + N -
-        (cyclicForwardSite s q.val).val) % N < R := by
-      intro hoff
-      have hdist : W + r.val - q.val < N := by omega
-      have hEq : cyclicForwardSite s (W + r.val) =
-          cyclicForwardSite (cyclicForwardSite s q.val) (W + r.val - q.val) := by
-        rw [cyclicForwardSite_forwardSite]
-        congr 1
-        omega
-      have hOffset :
-          ((cyclicForwardSite s (W + r.val)).val + N -
-            (cyclicForwardSite s q.val).val) % N = W + r.val - q.val := by
-        rw [hEq]
-        simpa only [cyclicForwardSite, Nat.mod_add_mod] using
-          offset_mod_eq (cyclicForwardSite s q.val).isLt hdist
-      rw [hOffset] at hoff
-      omega
-    rw [dite_eq_right hnot]
-    exact cyclicActiveBlockConfigEquiv_symm_apply_spectator hWN s σ τ r
+  by_cases hk : k ∈ cyclicWindowSupport N R (cyclicForwardSite s q.val)
+  · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hk
+    lift t to Fin R using Finset.mem_range.mp ht with r
+    have hr : cyclicForwardSite q r.val = ⟨q.val + r.val, hq r⟩ :=
+      Fin.ext (Nat.mod_eq_of_lt (hq r))
+    rw [replaceWindow_cyclicForwardSite (by omega), cyclicForwardSite_forwardSite,
+      cyclicActiveBlockConfigEquiv_symm_apply_window hWN s _ τ ⟨_, hq r⟩, ← hr,
+      replaceWindow_cyclicForwardSite (by omega)]
+  · rw [replaceWindow_apply_of_notMem (by omega) _ _ _ hk]
+    obtain ⟨r | r, rfl⟩ := (cyclicWindowIndexEquiv W N hWN s).surjective k
+    · rw [show cyclicWindowIndexEquiv W N hWN s (Sum.inl r) = cyclicForwardSite s r.val from rfl,
+        cyclicActiveBlockConfigEquiv_symm_apply_window,
+        cyclicActiveBlockConfigEquiv_symm_apply_window,
+        replaceWindow_apply_of_notMem (by omega) _ _ _ fun h ↦ hk ?_]
+      obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp h
+      refine Finset.mem_image.mpr ⟨t, ht, ?_⟩
+      rw [cyclicForwardSite_forwardSite]
+      exact congrArg _ (Nat.mod_eq_of_lt (hq ⟨t, Finset.mem_range.mp ht⟩)).symm
+    · have h : cyclicWindowIndexEquiv W N hWN s (Sum.inr r) = cyclicForwardSite s (W + r.val) :=
+        Fin.ext (by simp [cyclicForwardSite, Nat.add_assoc])
+      rw [h, cyclicActiveBlockConfigEquiv_symm_apply_spectator,
+        cyclicActiveBlockConfigEquiv_symm_apply_spectator]
 
 omit [DecidableEq α] [Fintype α] in
 /-- Restricting a joined active-block configuration to a subwindow agrees with
