@@ -192,7 +192,7 @@ $H\sigma_z=\sigma_xH$.
 
 \begin{proof}
     \leanok
-    \uses{lem:cluster_review_gauge,thm:cluster_not_injective,thm:cluster_normal,thm:cluster_z2z2_symmetric,thm:cluster_gauge_anticomm,thm:has_string_order_of_symmetric_injective,thm:cluster_string_order,thm:cluster_zcl}
+    \uses{lem:cluster_review_gauge,thm:cluster_not_injective,thm:cluster_normal,thm:cluster_z2z2_symmetric,thm:cluster_gauge_anticomm,lem:pure_canonical_symmetric_string_order,thm:cluster_string_order,thm:cluster_zcl}
     Each property is invariant under the gauge equivalence of
     Lemma~\ref{lem:cluster_review_gauge} and holds for the transposed
     representative by Lemmas~\ref{thm:cluster_not_injective},
@@ -473,7 +473,7 @@ $H\sigma_z=\sigma_xH$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:has_string_order_of_symmetric_injective,thm:cluster_z2z2_symmetric,thm:cluster_normal}
+    \uses{lem:pure_canonical_symmetric_string_order,thm:cluster_z2z2_symmetric,thm:cluster_normal}
     The blocked tensor is injective (Lemma~\ref{thm:cluster_normal})
     and on-site symmetric under $\Z_2 \times \Z_2$
     (Lemma~\ref{thm:cluster_z2z2_symmetric}), and each group element acts by a
@@ -484,7 +484,7 @@ $H\sigma_z=\sigma_xH$.
     $\sum_i A^i (A^i)^\dagger = \Id$ and
     $\sum_i (A^i)^\dagger A^i = \Id$, so the transfer map is unital and
     $\Lambda$ is a fixed point of the adjoint transfer map. Applying
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective} yields virtual-boundary
+    Lemma~\ref{lem:pure_canonical_symmetric_string_order} yields virtual-boundary
     nondecay for every $g$.
 \end{proof}
 

@@ -263,6 +263,7 @@ the number $Np$ of original sites.
 \begin{lemma}[Local ground-space transfer under blocking]
     \label{thm:blocked_local_ground_space_transport}
     \lean{MPSTensor.map_groundSpace_blockTensor_map}
+    \lean{MPSTensor.groundSpace_block_congr}
     \lean{MPSTensor.starProjection_map_groundSpace_blockTensor_map_apply}
     \lean{MPSTensor.starProjection_map_groundSpace_blockTensor_conj}
     \lean{MPSTensor.starProjection_map_groundSpace_three_blockTensor_conj}
@@ -274,7 +275,8 @@ the number $Np$ of original sites.
          & =G_{Np}^{\mathrm{ES}}(A).
         \label{eq:blocked_local_ground_space_transport}
     \end{align}
-    Hence their orthogonal projectors satisfy
+    In particular, if $G_{Np}(A)=G_{Np}(B)$, then $G_N(A^{[p]})=G_N(B^{[p]})$.
+    Moreover, the orthogonal projectors satisfy
     \begin{align}
         P_{G_{Np}^{\mathrm{ES}}(A)}
          & =W_{N,p}P_{G_N^{\mathrm{ES}}(A^{[p]})}W_{N,p}^{*}.

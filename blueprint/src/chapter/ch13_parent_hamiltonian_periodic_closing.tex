@@ -280,7 +280,7 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
 \begin{definition}[Matrix product states with site-dependent tensors]
     \label{def:site_dependent_ring}
     \lean{MPSTensor.ringWord, MPSTensor.ringState,
-        MPSTensor.ringWindowGroundSpace}
+        MPSTensor.ringWindowGroundSpace, MPSTensor.ringState_const}
     \leanok
     On a ring of $N$ sites let the site $k\in\Z/N\Z$ carry a finite alphabet
     $X_k$, a bond dimension $D_k$ and matrices
@@ -293,6 +293,7 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
         \[ \Psi = \tn[trace]{ A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} } \qquad\text{and}\qquad
             \tn[trace]{ Y : matrix & A^{[c]} & \cdots & A^{[c+n-1]} }. \]
     \end{tnmath}
+    If every site carries the same tensor $A$, then $\Psi=V^{(N)}(A)$.
 \end{definition}
 
 \begin{theorem}[Unique ground state for site-dependent tensors]

@@ -173,10 +173,10 @@ common trace-preserving gauge.
 
 \begin{definition}[Construction of the common trace-preserving gauge]
     \label{def:twisted_tp_gauge_setup_construction}
-    \lean{MPSTensor.twistedTPGaugeSetup}
+    \lean{MPSTensor.twistedTPGaugeSetup_of_irreducible}
     \leanok
     \uses{def:twisted_tp_gauge_setup, lem:transfer_map_twisted_companion}
-    Let $D>0$. When $A$ is injective, $uu^\dagger=\Id_d$, and
+    Let $D>0$. When $\E_A$ is irreducible, $uu^\dagger=\Id_d$, and
     $\E_A(\Id)=\Id$, the unique positive definite stationary state of the
     adjoint channel provides the data of
     Definition~\ref{def:twisted_tp_gauge_setup}, defining the common
@@ -184,7 +184,7 @@ common trace-preserving gauge.
 \end{definition}
 
 \begin{proof}\leanok
-    Injectivity makes $\E_A$ irreducible, so the adjoint channel has a positive
+    Since $\E_A$ is irreducible, the adjoint channel has a positive
     definite stationary state $\sigma$. By
     Lemma~\ref{lem:transfer_map_twisted_companion}, $A$ and $B_u$ have the same
     transfer map and hence the same adjoint fixed point. For $S=\sigma^{1/2}$,
@@ -245,42 +245,4 @@ common trace-preserving gauge.
             \qquad\Longrightarrow\qquad
             \tn{ (\Lambda : tall=3 & X & A & \cdots & A & Y) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & } \longrightarrow 0 \]
     \end{tnmath}
-\end{proof}
-
-\section{Universality of virtual-boundary nondecay}
-\label{sec:app_symmetry_universality}
-
-For injective on-site symmetric tensors with canonical normalizations,
-virtual-boundary nondecay is invariant under symmetry-preserving equivalences.
-
-\begin{lemma}[Virtual-boundary nondecay agrees for two injective MPV-symmetric tensors]%
-    \label{thm:has_string_order_iff_of_symmetric_injective}
-    \lean{MPSTensor.hasStringOrder_iff_of_symmetric_injective}
-    \leanok
-    \uses{def:has_string_order,def:on_site_symmetric,def:injective}
-    If $A$ and $B$ are injective, both on-site symmetric under a
-    unitary representation $U$, and if $\E_A(\Id)=\Id$,
-    $\E_B(\Id)=\Id$, $\Lambda_A$ and $\Lambda_B$ are positive
-    definite, $\tr(\Lambda_A)=1$, $\tr(\Lambda_B)=1$,
-    $\E_A^\dagger(\Lambda_A)=\Lambda_A$, and
-    $\E_B^\dagger(\Lambda_B)=\Lambda_B$, then for every $g \in G$,
-    virtual-boundary nondecay holds for $A$ with twist $U(g)$ if and only if it
-    holds for~$B$. The normalizations are
-    \begin{tnmath}
-        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad \tn{ (\Lambda_A & A \\ & \bar A } = \tn{ (\Lambda_A } \qquad\qquad
-            \tn{ B & ) \\ \bar B & } = \tn{ ) } \qquad \tn{ (\Lambda_B & B \\ & \bar B } = \tn{ (\Lambda_B } \]
-    \end{tnmath}
-    In particular, since
-    Definition~\ref{def:is_same_spt_phase} implies on-site symmetry
-    for both tensors, this theorem applies to tensors in the same SPT
-    phase; it applies equally to symmetric tensors in different SPT
-    phases.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:has_string_order_of_symmetric_injective}
-    Both directions follow from
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective}, which
-    shows that virtual-boundary nondecay holds universally for injective
-    symmetric tensors with canonical normalisations.
 \end{proof}

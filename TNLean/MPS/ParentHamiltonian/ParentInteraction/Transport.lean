@@ -493,18 +493,25 @@ theorem parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ
   ⟨fun h ↦ mem_map_groundSpace_succ_of_parentRingInteraction_term_zero_one_eq_zero hA hL h.1 h.2,
     parentRingInteraction_term_zero_one_eq_zero_of_mem_map_groundSpace_succ A (by omega)⟩
 
-/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
-theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
-    (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    IsStarProjection ((parentRingInteraction A L N).term i) := by
-  have : NeZero N := NeZero.of_pos i.pos
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- The terms of the translates of an orthogonal projection on the ring are orthogonal
+projections. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_translationInvariant_term
+    {R N : ℕ} [NeZero N] {P : Matrix (Fin R → α) (Fin R → α) ℂ} (hP : IsStarProjection P)
+    (i : Fin N) : IsStarProjection ((ManyBody.Interaction.translationInvariant N P).term i) := by
   refine ManyBody.Interaction.forall_translationInvariant_term (P := IsStarProjection)
     ⟨IsIdempotentElem.zero, IsSelfAdjoint.zero _⟩ (fun hLN i ↦ ⟨?_, ?_⟩) i
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
+
+/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
+theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
+    (i : Fin N) :
+    haveI : NeZero N := NeZero.of_pos i.pos;
+    IsStarProjection ((parentRingInteraction A L N).term i) :=
+  haveI : NeZero N := NeZero.of_pos i.pos
+  ManyBody.Interaction.isStarProjection_translationInvariant_term
+    (isStarProjection_toMatrix'_parentInteraction A L) i
 
 /-- The operator of every term of the parent interaction on the ring is a symmetric
 projection. -/

@@ -1344,7 +1344,7 @@
     a state in $\mathcal F_h$.
 \end{lemma}
 \begin{proof}
-    \uses{thm:mps_state_local_support,thm:mps_quasi_local_expectation_state,thm:block_sum_local_ground_space,def:quasi_local_parent_ground_state_face,thm:block_ground_space_le_joint}
+    \uses{thm:mps_state_local_support,thm:mps_quasi_local_expectation_state,thm:block_sum_local_ground_space,def:quasi_local_parent_ground_state_face,lem:local_ground_space_block_le_assembled}
     \leanok
     Exact local support gives $\omega_A(j_{a,R}(h))=0$ at every position,
     while normalization and positivity make $\omega_A$ a state.
@@ -1404,22 +1404,6 @@
     convex combination. Every finite region lies in such an interval,
     and local observables are dense. Continuity proves the state identity
     on the completed algebra.
-\end{proof}
-
-\begin{lemma}[Block spaces inside the joint space]
-    \label{thm:block_ground_space_le_joint}
-    \lean{MPSTensor.map_groundSpace_block_le_toTensorFromBlocks}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$. For every block
-    $\alpha$ and every length $L$, the boundary space $G_L(A_\alpha)$ is
-    contained in $G_L(T)$. In \cite[Section~4]{Nachtergaele1996Spectral} the
-    space of a convex combination is defined as the sum of the spaces of its
-    pure components.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_sum_local_ground_space}
-    With nonzero weights, the joint boundary space is the sum of the block
-    boundary spaces.
 \end{proof}
 
 \begin{lemma}[Subwindows in active-block coordinates]

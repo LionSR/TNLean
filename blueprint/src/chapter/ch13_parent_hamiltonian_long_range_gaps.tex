@@ -280,21 +280,22 @@ tensors.
 
 \begin{lemma}[Extension of an eventual uniform gap]
     \label{thm:parent_hamiltonian_eventual_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_eventual_gap}
+    \lean{ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_eventual}
     \leanok
-    \uses{def:parent_hamiltonian}
-    Fix $A$ and $L$. Suppose $\delta>0$ and $M\in\mathbb N$ are such that,
-    for every $N\geq\max\{M,1\}$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\delta$.
-    Then there is $\gamma>0$ such that, for every $N\geq1$, every nonzero
-    eigenvalue of $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\gamma$.
+    Let $h$ be a positive semidefinite operator on $R$ consecutive sites, and let
+    $H_N$ be the sum of its translates on the ring of $N$ sites. Suppose that
+    $\delta>0$ and $M\in\mathbb N$ are such that, for every $N\geq\max\{M,1\}$,
+    every nonzero eigenvalue of $H_N$ is at least $\delta$. Then there is
+    $\gamma>0$ such that, for every $N\geq1$, every nonzero eigenvalue of $H_N$ is
+    at least $\gamma$. In particular this holds for the parent Hamiltonians
+    $H_{N,L}^{\mathrm{ES}}(A)$ of a tensor $A$ at a fixed range $L$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:parent_hamiltonian_fixed_length_gap}
-    Take the minimum of $\delta$ and the finitely many constants $\delta_N$ of
-    Lemma~\ref{thm:parent_hamiltonian_fixed_length_gap} for $N<M$.
+    Each $H_N$ is positive semidefinite on a finite-dimensional space, so its
+    nonzero eigenvalues are bounded below by some $\delta_N>0$. The minimum of
+    $\delta$ and the finitely many $\delta_N$ with $1\leq N<M$ is a common bound.
 \end{proof}
 
 \begin{definition}[Grouped prefix and interval projections]

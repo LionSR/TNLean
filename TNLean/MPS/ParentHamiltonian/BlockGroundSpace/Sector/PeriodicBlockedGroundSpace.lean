@@ -9,7 +9,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Open MPS spaces under periodic blocking
@@ -87,23 +87,6 @@ theorem groundSpace_eq_iSup_of_isometric_sector_resolution
     rintro _ ⟨Y, rfl⟩
     exact ⟨V j * Y * (V j)ᴴ, hEmbed j Y⟩
 
-omit [DecidableEq α] [Fintype α] in
-/-- The isometric sector resolution gives the same exact decomposition in the
-physical Euclidean Hilbert space. Source context: Nachtergaele,
-arXiv:cond-mat/9410110, Section 3, lines 1504--1538. -/
-theorem map_groundSpace_eq_iSup_of_isometric_sector_resolution [Finite α]
-    (C : MPTensor α (Fin D)) (B : (j : ι) → MPTensor α (Fin (dim j)))
-    (V : (j : ι) → Matrix (Fin D) (Fin (dim j)) ℂ)
-    (hV : ∀ j, (V j)ᴴ * V j = 1)
-    (hSum : ∑ j, V j * (V j)ᴴ = 1)
-    (hInt : ∀ j i, C i * V j = V j * B j i) (N : ℕ) :
-    ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⨆ j, ((groundSpace (B j)
-        N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  simp only [groundSpace_eq_iSup_of_isometric_sector_resolution C B V hV hSum hInt N,
-    Submodule.map_iSup]
-
 omit [DecidableEq α] in
 /-- Prescribed positive blocking of a periodic tensor retains its support
 isometries and identifies all open MPS spaces with those of the compressed
@@ -128,9 +111,8 @@ theorem IsPeriodic.exists_stepOrbit_groundSpaceDecomposition {m : ℕ}
       (∀ a, V a * (V a)ᴴ = stepOrbitProjection P p a) ∧
       (∀ a i, blocks a i = (V a)ᴴ * Kraus.block A p i * V a) ∧
       (∀ a i, Kraus.block A p i * V a = V a * blocks a i) ∧
-      (∀ N, ((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) blocks) N).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) ∧
+      (∀ N, groundSpace (Kraus.block A p) N =
+        groundSpace (toTensorFromBlocks (μ := fun _ => 1) blocks) N) ∧
       (∀ a, IsPeriodic (m / m.gcd p) (blocks a)) := by
   classical
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
@@ -144,8 +126,8 @@ theorem IsPeriodic.exists_stepOrbit_groundSpaceDecomposition {m : ℕ}
   refine ⟨P, dim, blocks, V, hproj, hsum, hne, hshift, hdim, htotal, hcan,
     hiso, hV, hC, hInt, ?_, hperiod hp⟩
   intro N
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ blocks (fun _ => one_ne_zero)]
-  refine map_groundSpace_eq_iSup_of_isometric_sector_resolution
+  rw [groundSpace_toTensorFromBlocks_eq_iSup _ blocks (fun _ => one_ne_zero)]
+  refine groundSpace_eq_iSup_of_isometric_sector_resolution
     (Kraus.block A p) blocks V hiso ?_ hInt N
   simp only [hV, sum_stepOrbitProjection, hsum]
 

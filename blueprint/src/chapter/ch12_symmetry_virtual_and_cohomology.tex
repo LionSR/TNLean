@@ -187,35 +187,29 @@
 
 \begin{lemma}[Symmetric twists are gauge equivalent]%
     \label{lem:gauge_equiv_twisted}
-    \lean{MPSTensor.gaugeEquiv_twistedTensor_of_injective}
+    \lean{MPSTensor.gaugeEquiv_twistedTensor_of_isNormal}
     \leanok
-    \uses{def:injective,def:on_site_symmetric}
-    If $A$ is injective and on-site symmetric under $U$, then
+    \uses{def:normal,def:on_site_symmetric}
+    If $A$ is normal and on-site symmetric under $U$, then
     for every $g \in G$ the twisted tensor $\widetilde{A}_g$ is
     gauge equivalent to~$A$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{def:on_site_symmetric,thm:ft_single}
-    The single-block Fundamental Theorem~\ref{thm:ft_single} for $\mc{V}(A)=\mc{V}(\widetilde{A}_g)$.
+\begin{proof}\leanok\uses{def:on_site_symmetric,thm:ft_single_phase}
+    Theorem~\ref{thm:ft_single_phase} for $\mc{V}(A)=\mc{V}(\widetilde{A}_g)$.
 \end{proof}
 
-\begin{remark}[Virtual representation via the Fundamental Theorem]%
-    \label{rem:injective_symmetry_ft_route}
-    \uses{thm:ft_single,lem:gauge_equiv_twisted,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul,thm:virtual_rep_injective}
-    So the gauge matrices come from the single-block Fundamental Theorem; their uniqueness and the functoriality of the
-    twist give the projective representation of
-    Theorem~\ref{thm:virtual_rep_injective}.
-\end{remark}
-
 \begin{lemma}[Virtual symmetry equation]\label{thm:virtual_symmetry_eq}
-    \lean{MPSTensor.virtual_symmetry_eq}
+    \lean{MPSTensor.IsOnSiteSymmetricUpToPhase.exists_isOnSiteSymmetricUpToCharacter, MPSTensor.mpv_twistedTensor}
     \leanok
-    \uses{def:injective,def:on_site_symmetric,lem:gauge_equiv_twisted}
-    If $A$ is injective and on-site symmetric under $U$, then
-    for every $g \in G$ there exist an invertible matrix
-    $X(g) \in \GL_{D}(\C)$ and a nonzero scalar
-    $\varphi(g) \in \C^{\times}$ (in fact $\varphi=1$
-    in the single-block case) such that
+    \uses{def:normal,def:twisted_tensor}
+    As in \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with
+    $D\ge1$ such that for every $g\in G$ and every length $N$, with some $c_N(g)\in\C$,
+    \begin{tnmath}
+        \[ \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A } = c_N(g)\,\tn[trace]{ A & A & \cdots & A } \]
+    \end{tnmath}
+    Then there are a character $\varphi:G\to\C^{\times}$ and invertible matrices
+    $X(g) \in \GL_{D}(\C)$ such that, for every $g\in G$,
     \begin{tnmath}
         \begin{equation}
             \tn{ U(g) \\ A } = \varphi(g)\,\tn{ X(g) & A & X(g)^{-1} } \label{eq:symmetry_virtual_equation}
@@ -223,27 +217,17 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}\leanok\uses{lem:gauge_equiv_twisted}
-    Lemma~\ref{lem:gauge_equiv_twisted} provides $X(g)$, with $\varphi(g)=1$.
-\end{proof}
-
-\begin{lemma}[Gauge uniqueness up to scalar]\label{lem:gauge_unique_up_to_scalar}
-    \lean{MPSTensor.gauge_unique_up_to_scalar}
-    \leanok
-    \uses{def:injective,def:gauge_equiv,lem:center_scalar}
-    Let $A$ be an injective tensor.
-    If $X,Y \in \GL_{D}(\C)$ satisfy \tninline{ \tn{ X & A & X^{-1} } = \tn{ Y & A & Y^{-1} } }, then
-    $Y=u\cdot X$ for a nonzero scalar
-    $u \in \C^{\times}$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:injective,lem:center_scalar}
-    The matrix $Z=Y^{-1}X$ commutes with every $A^i$:
+\begin{proof}\leanok\uses{thm:ft_single_phase,lem:gauge_phase_unique_normal,lem:twisted_tensor_mul,lem:twisted_tensor_gauge_conjugation}
+    The operators $U(g)^{\otimes N}$ are invertible, so the vectors of $\widetilde A_g$ do not all vanish, and
+    Theorem~\ref{thm:ft_single_phase} gives (\ref{eq:symmetry_virtual_equation})
+    for some $X(g)$ and $\varphi(g)\neq0$. Twisting by $h$ and then by $g$,
     \begin{tnmath}
-        \[ \tn{ X & A & X^{-1} } = \tn{ Y & A & Y^{-1} }
-            \quad\Longrightarrow\quad \tn{ Y^{-1} & X & A } = \tn{ A & Y^{-1} & X } \]
+        \begin{align*}
+            \varphi(gh)\,\tn{ X(gh) & A & X(gh)^{-1} } & = \tn{ U(g) \\ U(h) \\ A } \\
+             & = \varphi(g)\varphi(h)\,\tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} }
+        \end{align*}
     \end{tnmath}
-    The $A^i$ span $\MN{D}$, so $Z$ is a scalar by Lemma~\ref{lem:center_scalar}, and nonzero since it is invertible.
+    and Lemma~\ref{lem:gauge_phase_unique_normal} gives $\varphi(gh)=\varphi(g)\varphi(h)$.
 \end{proof}
 
 \begin{lemma}[Gauge-phase uniqueness]\label{lem:gauge_phase_unique}
@@ -311,6 +295,21 @@
     $(1-c)\,Y^{-1}A^iY=0$ for every $i$, and some $A^i$ is nonzero, so $c=1$.
 \end{proof}
 
+\begin{lemma}[Gauge uniqueness up to scalar]\label{lem:gauge_unique_up_to_scalar}
+    \lean{MPSTensor.gauge_unique_up_to_scalar}
+    \leanok
+    \uses{def:normal,def:gauge_equiv}
+    Let $A$ be a normal tensor.
+    If $X,Y \in \GL_{D}(\C)$ satisfy \tninline{ \tn{ X & A & X^{-1} } = \tn{ Y & A & Y^{-1} } }, then
+    $Y=u\cdot X$ for a nonzero scalar
+    $u \in \C^{\times}$.
+\end{lemma}
+
+\begin{proof}\leanok\uses{lem:gauge_phase_unique_normal}
+    This is Lemma~\ref{lem:gauge_phase_unique_normal} with $c=1$, applied to
+    $X^{-1}$ and $Y^{-1}$.
+\end{proof}
+
 \begin{definition}[Scalar 2-cochain]\label{def:scalar_cocycle}
     \lean{ScalarCocycle}
     \leanok
@@ -360,8 +359,8 @@
     \label{lem:projective_rep_from_virtual_covariance}
     \lean{MPSTensor.exists_projectiveRepresentation_of_virtual_covariance}
     \leanok
-    \uses{def:injective,def:projective_rep,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    As in \cite[Section~II.F.2]{Schuch2011Phases}, let $A$ be injective and
+    \uses{def:normal,def:projective_rep,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
+    As in \cite[Section~II.F.2]{Schuch2011Phases}, let $A$ be normal and
     let invertible matrices $X_g$ implement the physical twists,
     \begin{tnmath}
         \[ \tn{ U_g \\ A } = \tn{ X_g & A & X_g^{-1} }. \]
@@ -372,65 +371,43 @@
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
     By Lemma~\ref{lem:twisted_tensor_mul}, $X_hX_g$ and $X_{gh}$ implement the same
     twist, so they differ by a nonzero scalar (Lemma~\ref{lem:gauge_unique_up_to_scalar}). Replace $g,h$ by their
     inverses.
 \end{proof}
 
-\begin{theorem}[Virtual representation theorem for injective MPS]%
+\begin{theorem}[Virtual representation theorem]%
     \label{thm:virtual_rep_injective}
-    \lean{MPSTensor.virtual_rep_of_symmetric_injective}
+    \lean{MPSTensor.exists_projectiveRepresentation_of_isOnSiteSymmetricUpToPhase, MPSTensor.exists_projectiveRepresentation_of_isOnSiteSymmetric}
     \leanok
-    \uses{def:injective,def:on_site_symmetric,def:projective_rep,def:scalar_cocycle,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    Let $A$ be an injective MPS tensor that is on-site symmetric
-    under a group representation $U : G \to \GL_{d}(\C)$.
-    Then there are a scalar 2-cochain $\omega : G \times G \to \C^{\times}$ and a projective representation
+    \uses{def:normal,def:on_site_symmetric,def:projective_rep,def:scalar_cocycle}
+    As in \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with $D\ge1$ and
+    $U : G \to \GL_{d}(\C)$ a representation such that
+    $U(g)^{\otimes N}\ket{V^{(N)}(A)}$ is a multiple of $\ket{V^{(N)}(A)}$ for every $g$ and $N$.
+    Then there are a character $\varphi:G\to\C^{\times}$, a scalar 2-cochain
+    $\omega : G \times G \to \C^{\times}$ and a projective representation
     $\rho : G \to \GL_{D}(\C)$ on the bond space,
     $\rho(g) \rho(h)=\omega(g,h) \rho(gh)$, such that with $X(g):=\rho(g^{-1})$, for every $g \in G$,
     \begin{tnmath}
         \begin{equation}
-            \tn{ U(g) \\ A } = \tn{ X(g) & A & X(g)^{-1} } \label{eq:symmetry_virtual_gauge}
+            \tn{ U(g) \\ A } = \varphi(g)\,\tn{ X(g) & A & X(g)^{-1} } \label{eq:symmetry_virtual_gauge}
         \end{equation}
     \end{tnmath}
+    If $A$ is on-site symmetric, so that the vectors are preserved exactly, one
+    can take $\varphi=1$, also for $D=0$.
+    For $D\ge1$ the factor system $\omega$ satisfies the 2-cocycle identity
+    (Lemma~\ref{lem:cocycle_of_assoc}).
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{def:on_site_symmetric,lem:gauge_equiv_twisted,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    Lemma~\ref{lem:gauge_equiv_twisted} gives invertible
-    matrices $X(g)$ with
-    (\ref{eq:symmetry_virtual_gauge}).
-    By functoriality (Lemma~\ref{lem:twisted_tensor_mul})
-    \begin{tnmath}
-        \[ \tn{ X(gh) & A & X(gh)^{-1} } = \tn{ U(g) \\ U(h) \\ A } = \tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} } \]
-    \end{tnmath}
-    and gauge uniqueness
-    (Lemma~\ref{lem:gauge_unique_up_to_scalar}) gives nonzero scalars with
-    \begin{align}
-        X(h)\,X(g)
-         & =\omega'(h,g)\,X(gh).
-        \label{eq:symmetry_gauge_factor}
-    \end{align}
-    For $\rho(g):=X(g^{-1})$ this is
-    (\ref{eq:symmetry_projective_law}) with
-    $\omega(g,h):=\omega'(g^{-1},h^{-1})$.
-\end{proof}
-
-\begin{corollary}[2-cocycle identity for the factor system]%
-    \label{cor:virtual_rep_cocycle}
-    \lean{MPSTensor.virtual_rep_of_symmetric_injective_cocycle}
-    \leanok
-    \uses{thm:virtual_rep_injective,lem:cocycle_of_assoc}
-    If $D > 0$, the factor system $\omega$ from
-    Theorem~\ref{thm:virtual_rep_injective} satisfies the
-    2-cocycle identity (\ref{eq:symmetry_cocycle_identity}) for all $g,h,k \in G$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:virtual_rep_injective,lem:cocycle_of_assoc}
-    Lemma~\ref{lem:cocycle_of_assoc} for the $\rho$ and $\omega$ of
-    Theorem~\ref{thm:virtual_rep_injective}.
+    \uses{thm:virtual_symmetry_eq,lem:gauge_equiv_twisted,lem:projective_rep_from_virtual_covariance}
+    Lemma~\ref{thm:virtual_symmetry_eq} gives the character $\varphi$ and invertible
+    matrices $X(g)$ that satisfy (\ref{eq:symmetry_virtual_gauge}). Replacing $U$ by
+    $\varphi^{-1}U$, one can assume $\varphi=1$; for an on-site symmetric tensor this
+    case is Lemma~\ref{lem:gauge_equiv_twisted}. Then
+    Lemma~\ref{lem:projective_rep_from_virtual_covariance} gives $\rho$ and $\omega$.
 \end{proof}
 
 \section{Cohomology Classes of Virtual Symmetry Cocycles}
@@ -464,13 +441,13 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
 
 \begin{lemma}[Gauge independence of the cocycle class]%
     \label{thm:cocycle_gauge_independence}
-    \lean{MPSTensor.cohomologousTo_of_isInjective}
+    \lean{MPSTensor.cohomologousTo_of_isNormal}
     \leanok
     \uses{thm:virtual_rep_injective,lem:gauge_unique_up_to_scalar,def:cohomologous_to}
     If the bond dimension satisfies $D \ge 1$ and two projective
     representations $\rho_1,\rho_2$ (with cocycles
     $\omega_1,\omega_2$) both arise as virtual representations of the
-    same injective MPS tensor $A$ under an on-site symmetry~$U$, then
+    same normal MPS tensor $A$ under an on-site symmetry~$U$, then
     $\omega_2\sim\omega_1$, and hence also $\omega_1\sim\omega_2$ by symmetry.
 \end{lemma}
 

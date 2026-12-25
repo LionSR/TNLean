@@ -76,7 +76,7 @@ Chain lengths are positive, $N\geq1$.
 
 \begin{remark}[On-site symmetries]%
     \label{rem:mposym_onsite}
-    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,cor:virtual_rep_cocycle,def:mpo_family}
+    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,thm:virtual_rep_injective,lem:cocycle_of_assoc,def:mpo_family}
     A representation $u\colon G\to\GL_d(\C)$ acts on a chain of $N$ sites by
     $u_g^{\otimes N}$, the periodic operator of the bond-dimension-one tensor
     $T_g^{ij}=u(g)_{ij}$; as in \cite[Section~4]{GarreRubio2023MPOSym},
@@ -86,7 +86,7 @@ Chain lengths are positive, $N\geq1$.
     Lemma~\ref{thm:virtual_symmetry_eq} carries the physical symmetry to
     the virtual bond space, where the bond operators form a projective
     representation classified by its second-cohomology class in
-    $H^2(G,\C^\times)$ (Corollary~\ref{cor:virtual_rep_cocycle}).
+    $H^2(G,\C^\times)$ (Theorem~\ref{thm:virtual_rep_injective}).
     % Source anchor: arXiv:2203.12563, Papers/2203.12563/REsubmission.tex,
     %   lines 658 (on-site operators as bond-dimension-one blocks) and
     %   840--856 (reduction to the second-cohomology classification).

@@ -58,31 +58,6 @@
     Definition~\ref{def:cyclic_sector_decomp}.
 \end{proof}
 
-\begin{lemma}[Cyclic-sector decomposition with compressed corner letters]
-    \label{thm:cyclic_sector_compression_letter}
-    \lean{MPSTensor.exists_cyclic_sector_decomp_with_letter_after_blocking_of_isPeriodic}
-    \leanok
-    \uses{thm:cyclic_sector_decomp_after_blocking_periodic,def:blocked_tensor}
-    Under the hypotheses of the cyclic-sector construction for the blocked
-    tensor $A^{(m)}$, there are sector tensors $C_k$, projections $P_k$, and
-    linear corner isomorphisms
-    $\varphi_k\colon \MN{\dim C_k}\longrightarrow P_k\MN{D}P_k$
-    whose sector tensors are left-canonical, reproduce the blocked
-    matrix-product vectors, have nonzero bond dimensions, and carry the cyclic
-    adjoint-transfer decomposition of
-    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_periodic}. In addition,
-    for every blocked physical letter $i$, the corner isomorphism realizes the
-    corner-letter identity of
-    \cite[Lemma~\emph{bdcf}, eq.~\emph{Cu}]{DeLasCuevas2017Irreducible}:
-    \[ \varphi_k(C_k^i)=P_k(A^{(m)})^iP_k. \]
-\end{lemma}
-
-\begin{proof}\leanok
-    Let $W_k:\C^{\dim C_k}\to\C^D$ be an isometry with $W_kW_k^\dagger=P_k$, set
-    $C_k^i=W_k^\dagger(A^{(m)})^iW_k$ and $\varphi_k(X)=W_kXW_k^\dagger$. Then
-    \[ \varphi_k(C_k^i)=W_kW_k^\dagger(A^{(m)})^iW_kW_k^\dagger=P_k(A^{(m)})^iP_k. \]
-\end{proof}
-
 \begin{lemma}[Periodic cyclic sectors with support isometries]
     \label{thm:cyclic_sector_compression_letter_isometry_periodic}
     \lean{MPSTensor.exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic}
@@ -96,8 +71,9 @@
             \tn{ V_k & C_k & V_k^\dagger } = \tn{ P_k & A^{(m)} : up[heavy] & P_k },
         \end{gather*}
     \end{tnmath}
-    that is, $\varphi_k(X)=V_kXV_k^\dagger$ and
-    $\varphi_k(C_k^i)=P_k(A^{(m)})^iP_k$.
+    that is, $\varphi_k(X)=V_kXV_k^\dagger$, and the corner isomorphisms realize the corner-letter identity
+    $\varphi_k(C_k^i)=P_k(A^{(m)})^iP_k$ of
+    \cite[Lemma~\emph{bdcf}, eq.~\emph{Cu}]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}

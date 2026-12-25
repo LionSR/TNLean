@@ -40,7 +40,7 @@ A reduction `V C^w W = B^w`, conjugated by the two actions of `g`, is again a re
 uniqueness of reductions (arXiv:1706.07329v2, Theorem 22) `V X_g C^w = c_g • X'_g V C^w` for all
 long words `w`, and comparing the products `X_g X_h` and `X'_g X'_h` gives
 `ω (g, h) c_{gh} = c_g c_h ω' (g, h)`. For `C = B` injective this is
-`MPSTensor.cohomologousTo_of_isInjective`. -/
+`MPSTensor.cohomologousTo_of_isNormal`. -/
 theorem H2π_eq_of_sameMPV₂Pos {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
     {D E : ℕ} (hD : 0 < D) (hE : 0 < E) {C : MPTensor α (Fin E)} {B : MPTensor α (Fin D)}
     (hB : Kraus.IsNormal B) (hSame : SameMPV₂Pos C B) (U : G →* Matrix α α ℂ)

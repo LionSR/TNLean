@@ -138,8 +138,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Open MPS spaces from an isometric sector resolution]
     \label{thm:isometric_sector_ground_space_resolution}
-    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution,
-        MPSTensor.map_groundSpace_eq_iSup_of_isometric_sector_resolution}
+    \lean{MPSTensor.groundSpace_eq_iSup_of_isometric_sector_resolution}
     \leanok
     Let $C$ be an MPS tensor of bond dimension $D$, and let
     $(B_j)_{j\in J}$ be a finite family of tensors with the same physical
@@ -149,8 +148,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \begin{tnmath}
         \[ \tn{ C & V_j } = \tn{ V_j & B_j }. \]
     \end{tnmath}
-    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$, both in
-    computational coordinates and in the physical Hilbert space.
+    Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$.
 \end{lemma}
 \begin{proof}\leanok
     The letterwise intertwining implies $C^wV_j=V_jB_j^w$ for every word,
@@ -515,7 +513,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Blocking distributes over the joint boundary space]
     \label{thm:blocking_joint_boundary_space}
-    \lean{MPSTensor.map_groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
+    \lean{MPSTensor.groundSpace_blockTensor_toTensorFromBlocks_eq_iSup}
     \leanok
     Let $A_j$ be a finite family of tensors and let $\mu_j\neq0$.
     For all integers $L,N\geq0$, the open-boundary space of the blocked
@@ -2231,8 +2229,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Canonical interactions depend only on local support]
     \label{lem:canonical_interaction_support_transport}
-    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_map_groundSpace_eq,
-        MPSTensor.hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq}
+    \lean{MPSTensor.toMatrix'_parentInteraction_eq_of_groundSpace_eq,
+        MPSTensor.hamiltonian_parentChainInteraction_eq_of_groundSpace_eq}
     \leanok
     If two tensors have the same $R$-site boundary space, their canonical
     interaction matrices agree. For $R>0$, their canonical open Hamiltonians
@@ -2248,7 +2246,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Boundary-space inclusion under an isometric intertwiner]
     \label{thm:isometric_cointertwiner_ground_space_inclusion}
-    \lean{MPSTensor.map_groundSpace_le_of_isometric_cointertwiner}
+    \lean{MPSTensor.groundSpace_le_of_isometric_cointertwiner}
     \leanok
     Suppose that $V^*V=I$ and $V^*A_i=B_iV^*$ for every physical letter.
     Then $\mathcal G_N(B)\subseteq\mathcal G_N(A)$ for every $N\geq0$.
