@@ -17,11 +17,10 @@
         TNLean.PEPS.torusLabelledBondHead}
     \leanok
     Let $w,\ell\ge0$ and $\Lambda=\mathbb Z_w\times\mathbb Z_\ell$. A bond is a pair $e=(v,d)\in\Lambda\times\{\mathrm H,\mathrm V\}$ with tail $s(e)$ and head $t(e)$ given by
-    \begin{align}
-        s((x,y),\mathrm H) & =(x,y),   & t((x,y),\mathrm H) & =(x+1,y),\nonumber \\
+    \begin{align*}
+        s((x,y),\mathrm H) & =(x,y),   & t((x,y),\mathrm H) & =(x+1,y), \\
         s((x,y),\mathrm V) & =(x,y+1), & t((x,y),\mathrm V) & =(x,y).
-        \label{eq:peps_labelled_endpoints}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Cuts along two seams]%
@@ -63,13 +62,12 @@
     \leanok
     \uses{def:peps_labelled_bonds}
     For $w,\ell>0$, the incidences at $v=(x,y)\in\Lambda$ are in bijection with $\{\mathrm H,\mathrm V\}\times\{-,+\}$ via the inverse map
-    \begin{align}
+    \begin{align*}
         (\mathrm H,-) & \longmapsto(((x,y),\mathrm H),-),            &
-        (\mathrm H,+) & \longmapsto(((x-1,y),\mathrm H),+),\nonumber   \\
+        (\mathrm H,+) & \longmapsto(((x-1,y),\mathrm H),+),   \\
         (\mathrm V,-) & \longmapsto(((x,y-1),\mathrm V),-),          &
         (\mathrm V,+) & \longmapsto(((x,y),\mathrm V),+).
-        \label{eq:peps_labelled_incidence}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \subsection{Flat group labels on the bonds}
@@ -325,14 +323,13 @@
 \end{lemma}
 \begin{proof}\leanok
     All four bonds in the plaquette at $(c,r)$ lie outside $E_{c,r}$, so
-    \begin{align}
+    \begin{align*}
         b_{c+1,r}a_{c,r+1}
          & =q_{c+1,r}q_{c+1,r+1}^{-1}
         q_{c+1,r+1}q_{c,r+1}^{-1}
-        =q_{c+1,r}q_{c,r+1}^{-1},\nonumber             \\
+        =q_{c+1,r}q_{c,r+1}^{-1},             \\
         a_{c,r}b_{c,r}
          & =q_{c+1,r}q_{c,r}^{-1}q_{c,r}q_{c,r+1}^{-1}
         =q_{c+1,r}q_{c,r+1}^{-1}.
-        \label{eq:peps_labelled_uncut_flat}
-    \end{align}
+    \end{align*}
 \end{proof}

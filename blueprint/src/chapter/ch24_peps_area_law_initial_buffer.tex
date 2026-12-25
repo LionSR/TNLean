@@ -96,9 +96,9 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
     let $r\ge1$ be an integer, and let $Q_0$ be a rectangle of size at most $r$
     with $Q_0^{+C_{\mathrm{pad}}r}\subseteq Q$. For $X=A\cap Q_0$ and
     $T=(A\cap Q_0^{+C_{\mathrm{pad}}r})\setminus X$,
-    \begin{align}
+    \begin{align*}
         S_\Omega(X\mid T)\le\frac12S_\Omega(X)+C_{\mathrm{buf}}r.
-    \end{align}
+    \end{align*}
     This is~\cite[Lemma~3.2]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
@@ -116,10 +116,10 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
         Entropy.harmonic_weight_ratio_le,
         Entropy.le_tailRadius_of_le}
     Set $D=R+1$. Since $D<D_0$ and $\operatorname{size}(Q)\ge1$,
-    \begin{align}
+    \begin{align*}
         D\operatorname{size}(Q)<D_0\operatorname{size}(Q)
         <\operatorname{dist}_\infty(Q,Z).
-    \end{align}
+    \end{align*}
     Thus $Q$ is safe with integer parameter $D$, and
     Lemma~\ref{thm:area_law_buffer_contours} applies.
     Put $m=\lfloor(C_{\mathrm{pad}}-1)r/D\rfloor$ and

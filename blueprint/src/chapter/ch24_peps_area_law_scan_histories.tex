@@ -38,11 +38,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     A physical partition $(P_0,Y,V)$ of $\Lambda$ into near, middle, and far
     sides starts at cutoffs $u<v$ with
-    \begin{align}
+    \begin{align*}
         P_0 & =\{x\in A:d(x)\le u\},                      &
         V   & =(\Lambda\setminus A)\cup\{x\in A:d(x)>v\}, &
-        Y   & =\Lambda\setminus(P_0\cup V). \notag
-    \end{align}
+        Y   & =\Lambda\setminus(P_0\cup V).
+    \end{align*}
     Order each positive-depth row once and pad it to $n$ slots (entries outside
     $A$ or absent are blank); the far side visits rows in decreasing depth.
     Fills alternate near and far starting near: after $k$ fills,
@@ -430,11 +430,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     and clearance bounds of Lemma~\ref{thm:al_scan_ambient_rows} hold. For
     every label $i$ and mixture parameter $p\in[0,1]$, the total weight of
     receiving--middle incidences of $D_i$ across all bands and sides satisfies
-    \begin{align}
+    \begin{align*}
         \Pr(\exists(g,s),\; D_i\text{ incident at }(g,s))
          & \le \frac{2(D+3r_0+1)}{m}\le\frac{10D}{m}.
-        \label{eq:al_scan_designated_dilution}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:al_scan_designated_sampling}, an incident $D_i$ equals
@@ -511,12 +510,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{thm:al_scan_unconditional_split_interval,thm:al_scan_terminal_split,def:al_scan_designated_incidence}
     Under the hypotheses of Lemma~\ref{thm:al_scan_terminal_split} with
     $n,m\ge2$, $4(D+2r_0)\le m$, and at most $\mu$ labels per anchor,
-    \begin{align}
+    \begin{align*}
         \sum_g\sum_{s\in\{P,V\}}
         \#\{i:D_i\text{ incident at }(g,s)\}
          & \le 10KnD\mu.
-        \label{eq:al_scan_split_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Each interval~(\ref{eq:al_scan_unconditional_split_interval}) lies in
@@ -537,9 +535,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories}
     Adjoining auxiliary factors $C$ and $R$ to $(P_0,Y_0,V_0)$ (with
     $X\subseteq P_0$) defines the augmented partition
-    \begin{align}
-        P & =C\sqcup P_0, & Y & =Y_0, & F & =R\sqcup V_0, \notag
-    \end{align}
+    \begin{align*}
+        P & =C\sqcup P_0, & Y & =Y_0, & F & =R\sqcup V_0,
+    \end{align*}
     where an enabled charge with ball $B$ moves $B\cap Y_0$ to the selected
     side and a disabled or blank slot moves $\varnothing$.
 \end{definition}
@@ -573,10 +571,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{thm:al_scan_augmented_transitions,thm:al_scan_band_nesting}
     For positive factor dimensions, $t\ge0$, and partitions $(P,Y,F)$ and
     $(P',Y',F')$ with $P\cup Y\subseteq P'$, the band metrics
-    \begin{align}
+    \begin{align*}
         A  & =(W_P^{-1}W_F^{-1}W_Y)^2,                &
-        A' & =(W_{P'}^{-1}W_{F'}^{-1}W_{Y'})^2 \notag
-    \end{align}
+        A' & =(W_{P'}^{-1}W_{F'}^{-1}W_{Y'})^2
+    \end{align*}
     commute on the symmetric replica space (and globally when extended by $I$
     on its orthogonal complement); hence scanner band metrics commute across
     bands at all histories and statuses.
@@ -772,10 +770,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories}
     If $n>0$, $8Km\le L$, $0\le g<K$, $0\le r<m$, and $0\le k\le nm$, then the
     nominal fronts $j_N,j_F$ and $v=8gm+5m+r$ satisfy
-    \begin{align}
+    \begin{align*}
         v\le L,\qquad j_N-1\le L,\qquad -j_F\le L.
-        \label{eq:al_scan_front_thresholds}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     In~(\ref{eq:al_scan_nominal_fronts}), $j_N-1\le u+m\le v\le 8(g+1)m\le 8Km\le L$
@@ -928,12 +925,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     For a partition $(P,Y,F)$, $x\subseteq Y$, and a pure state $\theta$, moving
     $x$ to $P$ has entropy
-    \begin{align}
+    \begin{align*}
         \eta_P(x;\theta)
          & = I_\theta(x:F\mid P)
         = S_\theta(x\cup P)-S_\theta(P)+S_\theta(Y)-S_\theta(Y\setminus x)\ge0,
-        \label{eq:al_scan_regional_move_entropy}
-    \end{align}
+    \end{align*}
     and moving $x$ to $F$ exchanges $P$ and $F$.
 \end{lemma}
 \begin{proof}\leanok
@@ -949,14 +945,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_augmented_partitions}
     For a pre-charge history $h$, pure state $\theta$, trial set $B\subseteq\Lambda$,
     band $g$, and side $s$, set $x=B\cap Y_{h,g}$ and
-    \begin{align}
+    \begin{align*}
         F_{h,g,s}(B;\theta)
          & = \begin{cases}
                  I_\theta(x:F_{h,g}\mid P_{h,g}), & s=\mathrm{near}, \\
                  I_\theta(x:P_{h,g}\mid F_{h,g}), & s=\mathrm{far}.
              \end{cases}
-        \label{eq:al_scan_charge_entropy_cost}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Nonnegative trial costs and charge entropy]
@@ -1138,10 +1133,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     and commuting band metrics, $J_h$ is linear and monotone ($f\le g\implies
         J_h(f)\le J_h(g)$) on continuous symbols, $G_h\ge0$ is continuous, the
     entropy gain is
-    \begin{align}
+    \begin{align*}
         \mathcal G(p) & = \sum_h w_hJ_h(G_h),
-        \label{eq:al_scan_entropy_gain_sum}
-    \end{align}
+    \end{align*}
     and $J_h(1)=1/2$ for any nonzero symmetric prevector and $0<p<1$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1185,10 +1179,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_charge_data}
     For $n,m,M>0$, $a\ge0$, $0\le p_0<p_1\le1$, and $\rho>0$, if the good-history
     charge defects $\mathcal Q_s(p)$ ($0\le s<nm$) satisfy
-    \begin{align}
+    \begin{align*}
         \rho\sum_{s=0}^{nm-1}\int_{p_0}^{p_1}\mathcal Q_s(p)\,dp & \le B,
-        \label{eq:al_scan_charge_selection_hyp}
-    \end{align}
+    \end{align*}
     then some $0\le s<nm$ and $p\in[p_0,p_1]$ satisfy
     $\mathcal Q_s(p)\le B/(\rho nm(p_1-p_0))$ (\cite{OpenAI2026AreaLaw}).
 \end{lemma}
@@ -1208,12 +1201,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_old_entropy_integral,def:al_scan_actual_charge_data}
     Under the hypotheses of Lemma~\ref{thm:al_scan_charge_entropy_sampling}
     with $m,M>0$, positive factor dimensions, and $t\ge0$, set
-    \begin{align}
+    \begin{align*}
         \alpha        & = \frac{1}{2(C_1+1)nD}, &
         \mathcal Q(p) & =
         \sum_{h\ \mathrm{good}} w_hJ_h\!\left(\sum_i\eta_i(h;\cdot)\right).
-        \label{eq:al_scan_actual_old_entropy_sampling_defs}
-    \end{align}
+    \end{align*}
     Then every good old history $h$, coherent vector $\theta$, prevector, and
     $p$ satisfy
     \begin{align}
@@ -1413,11 +1405,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $c_{\mathrm{ent}},e_{\mathrm{ent}},c_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$,
     there exist $C\ge1$ and $C_\ell\ge0$ such that for all $\log n\ge1$ and
     $1\le\ell\le\ell_q(\lceil C_r\log^2 n\rceil)$,
-    \begin{align}
+    \begin{align*}
         c_{\mathrm{ent}}\ell^{e_{\mathrm{ent}}} & \le C(\log n)^{C_\ell}, &
         c_{\mathrm{en}}\ell^{e_{\mathrm{en}}}   & \le C(\log n)^{C_\ell}.
-        \label{eq:al_scan_transport_coefficients_log}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_dimension_cap_log_four}
@@ -1549,11 +1540,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     \uses{thm:al_scan_global_replica_energy}
     For every scanner vector $w$ and $w_O=w\circ e_k$,
-    \begin{align}
+    \begin{align*}
         \langle w,\overline{\widetilde H}_k w\rangle
          & =\langle w_O,\mathsf H_k w_O\rangle.
-        \label{eq:al_scan_global_replica_expectation}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_global_replica_energy}
@@ -1641,12 +1631,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For fixed $R\in\mathbb N$, $J\ge0$, $\Delta>0$, and $C_0\ge0$, there exists
     $C_{\mathrm{tr}}>0$ such that for any $q\ge1$, $H=\sum_i h_i$ with unit
     ground state $\Omega$ of gap $\Delta$, $n\ge2$, and $L\in\mathbb N$ satisfying
-    \begin{align}
+    \begin{align*}
         S_0   & =\{x\in A:d(x)\le L\},                   &
         |S_0| & \le C_0n^2,                              &
         r_0   & =\lceil C_{\mathrm{tr}}(\log n)^2\rceil,
-        \label{eq:al_scan_truncation_collar_scales}
-    \end{align}
+    \end{align*}
     the operator $\widetilde H$ of~(\ref{eq:al_scan_truncated_ham_defs}) with
     $\epsilon_n=\min\{n^{-1000},g/4\}$ admits $0\le e\le\epsilon_n$, a unit
     vector $\widetilde\Omega$ satisfying~(\ref{eq:al_scan_truncated_gap}), and
@@ -1692,11 +1681,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), and
     $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, setting $X=A\cap T$ and
     $S_0=A\cap T_L$ gives
-    \begin{align}
+    \begin{align*}
         1 & \le L\le n,    & |S_0|                & \le(C_T+1)n^2, &
         X & \subseteq S_0, & |\partial_\Lambda X| & \le4n,
-        \label{eq:al_scan_target_geometry}
-    \end{align}
+    \end{align*}
     together with $(e,\widetilde\Omega)$ as in
     Lemma~\ref{thm:al_scan_exists_marginal_tails} whose target marginal
     eigenvalues $p_i$, entropy $s_X=S_{\widetilde\Omega}(X)$, width $w=n^{3/5}$,
@@ -1853,13 +1841,12 @@ The finite-leaf estimates below follow the charge-energy argument in
     For probability weights $w_h,q_{c\mid h}\ge0$, leaf measures of mass $1/2$,
     split entropies $0\le\eta_{i,j}\le B$, at most $N$ splitting labels per
     leaf, terminal split weights $W_i\le d$, $0\le p\le1$, and
-    \begin{align}
+    \begin{align*}
         \mathcal Q                          & =\sum_{h\text{ good}}w_h
         \sum_{i\text{ split in }h}\int_\Theta
         \eta_{i,h}(\theta)\,d\mu_h(\theta), &
         b                                   & =\sum_{h\text{ not good}}w_h,
-        \label{eq:al_scan_finite_charge_defect}
-    \end{align}
+    \end{align*}
     the energy sum~(\ref{eq:al_scan_literal_energy}) satisfies
     \begin{align}
         \mathcal E\le d\left((1-p)N^{7/8}\mathcal Q^{1/8}
@@ -1881,20 +1868,18 @@ The finite-leaf estimates below follow the charge-energy argument in
     \leanok
     \uses{def:al_scan_actual_charge_data,def:al_scan_literal_measures,def:al_scan_physical_dimension_cap}
     Suppose
-    \begin{align}
+    \begin{align*}
         n         & \ge2,  & s+1 & \le nm, & r_0 & \le D, & D & \ge1, &
         4(D+2r_0) & \le m, & 8Km & \le L,  & C_1 & >0,
-        \label{eq:al_scan_charge_energy_scales}
-    \end{align}
+    \end{align*}
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), at most $\mathfrak m$ labels
     share any anchor, and $\operatorname{dist}_\infty(T,Z)>2L+10r_0$. For
     $a\ge0$, nonzero symmetric $\psi_k$, $0<p<1$, and
-    \begin{align}
+    \begin{align*}
         A    & =10KnD\mathfrak m,            &
         \ell & =1+(2r_0+1)^2\log q,          &
         b    & =\sum_{h\text{ not good}}w_h,
-        \label{eq:al_scan_charge_energy_capacity}
-    \end{align}
+    \end{align*}
     the charge round at stage $s$ satisfies
     \begin{align}
         \mathcal E\le\frac{10D}{m}
@@ -2028,15 +2013,14 @@ The finite-leaf estimates below follow the charge-energy argument in
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
     For $m,M>0$, $0\le j<2nm$, $s_j=\lfloor j/2\rfloor$, and
     $\mathcal Q=(\{0,1\}\times\{0,\ldots,M-1\})^K$, set
-    \begin{align}
+    \begin{align*}
         \mathcal H_j     & =\{0,\ldots,m-1\}^K\times\mathcal Q^{s_j}, &
         \mathcal C_{j,h} & =
         \begin{cases}
             \{\ast\},   & j\text{ even}, \\
             \mathcal Q, & j\text{ odd},
         \end{cases}
-        \label{eq:al_scan_actual_round_family}
-    \end{align}
+    \end{align*}
     with transition data $\mathscr D_j$ given by the fill data at stage $s_j$
     (Definition~\ref{def:al_scan_actual_fill_transport}) for $j$ even and the
     charge data at stage $s_j$ (Definition~\ref{def:al_scan_actual_charge_data})
@@ -2052,17 +2036,15 @@ The finite-leaf estimates below follow the charge-energy argument in
     For any fill or charge round with $q,d,m,M>0$, $H=\sum_i\widetilde H_i$,
     replica vector $\xi_k$, and matrix mean $\mathcal M$ at $p$ clamped to
     $[0,1]$, setting
-    \begin{align}
+    \begin{align*}
         v   & =\frac{\mathcal M^{-1/4}\xi_k}{\|\mathcal M^{-1/4}\xi_k\|}, &
         v_O & =v\circ e_k
-        \label{eq:al_scan_round_filtered_vector}
-    \end{align}
+    \end{align*}
     (or $v=0$ if $\mathcal M^{-1/4}\xi_k=0$), the round's mean energy satisfies
-    \begin{align}
+    \begin{align*}
         \mathcal E_k(p)
          & =\operatorname{Re}\langle v_O,\mathsf H_k v_O\rangle,
-        \label{eq:al_scan_actual_round_global_energy}
-    \end{align}
+    \end{align*}
     matching \cite[Section~9, scanner energy output]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
@@ -2146,13 +2128,12 @@ The finite-leaf estimates below follow the charge-energy argument in
          & \le\mathcal L_{j,k,\mathrm{pre}}(p), \notag
     \end{align}
     and, when $\overline H_k\mathrm{pre}=E_0\mathrm{pre}$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\langle v_{j,k,\mathrm{pre}}(p),
         \overline H_k v_{j,k,\mathrm{pre}}(p)\rangle
          & \le2E_0+C_{\mathrm{en}}a^2\ell^{e_{\mathrm{en}}}
         \mathcal E_{j,k,\mathrm{pre}}(p)+\varepsilon_k;
-        \label{eq:al_scan_transport_energy_bound}
-    \end{align}
+    \end{align*}
     and for every $0\le p_0\le p_1\le1$,
     \begin{align}
         \int_{p_0}^{p_1}\Bigl(ka\mathcal G_{j,k,\mathrm{pre}}(p)
@@ -2185,24 +2166,22 @@ The finite-leaf estimates below follow the charge-energy argument in
     nearest-neighbor graph on $\Lambda$, depth
     $d(x)=\min_{t\in T}\|x-t\|_\infty$, and anchors $x_i\in i$.
     For a truncation depth $L\in\mathbb N$, assume
-    \begin{align}
+    \begin{align*}
         0<n,\qquad r_0\le D,\qquad 1\le D,
         \qquad 4D\le m,\qquad 8Km\le L,\qquad 0<C_1.
-        \label{eq:al_scan_family_scales}
-    \end{align}
+    \end{align*}
     Set $T_d=T+[-d,d]^2_{\mathbb Z}$ and let $Z$ contain both endpoints
     of every edge crossing $A$ in $\Lambda$. Assume
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$),
     $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, auxiliary dimensions
     $d_C,d_R\ge1$, and $a>0$ with $a\ell\le c_0$
     for $\ell=\ell_q(r_0)$, and define $E_i$ and $\overline H_k$ by
-    \begin{align}
+    \begin{align*}
         E_i           & =\widetilde h_i\otimes I_C\otimes I_R, &
         \overline H_k & =\frac1k\sum_{b=0}^{k-1}
         \left(\left(\sum_i\widetilde h_i\right)\otimes I_C\otimes I_R\right)_b
         \quad(\overline H_0=0).
-        \label{eq:al_scan_family_energy}
-    \end{align}
+    \end{align*}
     Then there exist $C_\beta\ge0$ and sequences $0\le\beta_k\le C_\beta\log(k+2)$
     and $0\le\varepsilon_k\to0$ (independent of $j,k,\xi,p,p_0,p_1,E_0$) such
     that for every round $\mathscr D_j$ ($0\le j<2nm$) of
@@ -2376,11 +2355,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     \uses{thm:al_scan_regional_move_entropy,thm:al_scan_old_entropy_integral}
     By Lemmas~\ref{thm:al_scan_regional_move_entropy}
     and~\ref{thm:al_scan_old_entropy_integral}, $\eta_{h,c,g}\ge0$ implies
-    \begin{align}
+    \begin{align*}
         \mathcal G_{\mathscr D,k,\xi}(p)
          & =\sum_h w_h J_h\!\left(\sum_g\sum_c q_{c\mid h}\eta_{h,c,g}\right)\ge0.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Charge sampling summed over complete rounds]
@@ -2452,11 +2430,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     $Q_j=A\cap(T_j\setminus T)$. Let $E$ be a set of Schmidt indices at
     $X=A\cap T$ of mass $z>0$ and size $d$, with normalized Schmidt truncation
     $\psi$ and Young labels $\lambda_k$ satisfying
-    \begin{align}
+    \begin{align*}
         \|\pi_R^{\lambda_k}\psi^{\otimes k}\|^2
          & \ge\frac{1}{2(k+1)^{d^2}}
-        \label{eq:al_scan_rough_upper_isotypic_floor}
-    \end{align}
+    \end{align*}
     for large $k$, and set
     $\xi_k=\pi_R^{\lambda_k}(\widetilde\Omega\otimes\mathrm{Bell}_{CR})^{\otimes k}$
     with band exponent $a/2$. Then there exists $c\ge0$ such that for all
@@ -2492,13 +2469,12 @@ The finite-leaf estimates below follow the charge-energy argument in
     Under the hypotheses of Lemma~\ref{thm:al_scan_actual_charge_sum_bound},
     for every $k\ge1$, nonzero $\xi\in\operatorname{Sym}^k(\mathcal V)$,
     $0\le p_0<p_1\le1$, and
-    \begin{align}
+    \begin{align*}
         \rho & = \frac{ka}{2(C_1+1)nD},               &
         B    & = \log (N^{\mathrm{fill}}_{0,k,\xi})^2
         -\log (N^{\mathrm{fill}}_{nm,k,\xi})^2
         +2nm\bigl(C_{\mathrm{ent}}kaKa^{1/4}\ell^{e_{\mathrm{ent}}}+\beta_k\bigr),
-        \label{eq:al_scan_actual_charge_sum_selection_defs}
-    \end{align}
+    \end{align*}
     there exist $0\le s<nm$ and $p\in[p_0,p_1]$ such that
     $\mathcal Q_{s,k,\xi}(p)\le B/(\rho nm(p_1-p_0))$
     (\cite[Section~9]{OpenAI2026AreaLaw}).

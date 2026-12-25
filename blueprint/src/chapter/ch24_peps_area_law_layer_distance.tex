@@ -16,13 +16,13 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     Let $u,v\in\mathbb Z^2$, $x\in\overline{C_{k,u}}$, and
     $y\in\overline{C_{k,v}}$. If $|u_i-v_i|\le C_0$ for both coordinates
     $i\in\{1,2\}$, then
-    \begin{align}
+    \begin{align*}
         d_\infty(x,y) & \le (C_0+1)2^k.
-    \end{align}
+    \end{align*}
     If $|u_i-v_i|>C_0$ in at least one coordinate, then
-    \begin{align}
+    \begin{align*}
         C_0 2^k & \le d_\infty(x,y).
-    \end{align}
+    \end{align*}
     For $C_0=2$, first $v=u+(2,1)$ with the largest distance $3\cdot2^k$, then $v=u+(3,1)$ with the smallest distance $2\cdot2^k$:
     \begin{tnmath}
         \[ \graph[gap=1.8]{ \wire (x,0), (x,2) : gray \for x=0..3 \\ \wire (0,y), (3,y) : gray \for y=0..2 \\ : face, blue \face (0,0)..(1,1) \\ : face, orange \face (2,1)..(3,2) \\ \wire (0,.5), (3,1.7) : red \\ : point, red, size=.3 \at p \for p={(0,.5),(3,1.7)} \\ x : note, left \on (0,.5) \\ y : note, right \on (3,1.7) \\ 3\cdot2^k : span, below, pad=0 \on (0,0)..(3,0) } \qquad\qquad
@@ -48,17 +48,17 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \leanok
     \uses{def:area_law_dyadic_layers}
     For every $x\in\overline{D_k}$ and every $z\in Z$,
-    \begin{align}
+    \begin{align*}
         C_0 2^k & \le d_\infty(x,z).
-    \end{align}
+    \end{align*}
     For every $x\in\overline{D_k}$ there is a point $z_*\in Z$ such that
-    \begin{align}
+    \begin{align*}
         d_\infty(x,z_*) & \le 2(C_0+1)2^k.
-    \end{align}
+    \end{align*}
     Writing $d_\infty(x,Z)=\inf_{z\in Z}d_\infty(x,z)$, one obtains
-    \begin{align}
+    \begin{align*}
         C_0 2^k & \le d_\infty(x,Z) \le 2(C_0+1)2^k.
-    \end{align}
+    \end{align*}
     This is the layer-distance estimate in
     \cite[Section~11]{OpenAI2026AreaLaw}.
     For $Z=\{z\}$ and $C_0=2$, with $z$ in the lower left quarter of its cell of side $2^{k+1}$, $N_k$ (red) has side $5\cdot2^k$ and $D_k$
@@ -91,13 +91,13 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \uses{def:area_law_dyadic_layers}
     For every pair of scales $k,h$, every $x\in\overline{D_k}$, and every
     $y\in\overline{D_h}$,
-    \begin{align}
+    \begin{align*}
         C_0 2^h-2(C_0+1)2^k & \le d_\infty(x,y).
-    \end{align}
+    \end{align*}
     If $h\ge k+2$, then
-    \begin{align}
+    \begin{align*}
         \frac{C_0-1}{2}2^h & \le d_\infty(x,y).
-    \end{align}
+    \end{align*}
     This is the nonadjacent-layer estimate in
     \cite[Section~11]{OpenAI2026AreaLaw}.
     In the same example $D_{k+1}$ (violet) separates $D_k$ (blue) from $D_{k+2}$ (gray). The least distance is
@@ -111,7 +111,7 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     Choose $z\in Z$ with $d_\infty(x,z)\le2(C_0+1)2^k$. Since
     $d_\infty(y,z)\ge C_0 2^h$, the triangle inequality gives the first bound.
     When $h\ge k+2$, $4\cdot2^k\le2^h$, so
-    \begin{align}
+    \begin{align*}
         C_0 2^h-2(C_0+1)2^k & \ge \frac{C_0-1}{2}2^h.
-    \end{align}
+    \end{align*}
 \end{proof}

@@ -21,9 +21,9 @@ fine cell only along its elementary base.
     a cell index $z\in\mathbb Z^2$, and a side-midpoint subdivision.
     For any triangle $P_i$ of the resulting fan with elementary base
     $e_i=[a_i,b_i]$ and any full side $E$ of the square,
-    \begin{align}
+    \begin{align*}
         P_i\cap E=e_i\cap E.
-    \end{align}
+    \end{align*}
     In red, $P_i\cap E$ for the side $E$ that contains $e_i$, for a neighboring side and for the opposite one, where it is empty:
     \begin{tnmath}
         \[ \graph[gap=.8]{ \cell \\ \wire (4,0), (4,4) \\ \wire (0,4), (4,4) : red, heavy \\ {E\supseteq e_i} : text \at (2,4.8) } \qquad\qquad
@@ -51,10 +51,10 @@ fine cell only along its elementary base.
     $w\in F_{h,\ell_h}$ be fine-cell indices with
     $(k,z)\ne(h,w)$. Choose any midpoint subdivision for $Q_{\ell_k}(z)$,
     and let $P_i$ be one of its fan triangles with base $e_i$. Then
-    \begin{align}
+    \begin{align*}
         P_i\cap\overline{Q_{\ell_h}(w)}
         =e_i\cap\overline{Q_{\ell_h}(w)}.
-    \end{align}
+    \end{align*}
     When the upper side is kept whole and $w$ is one of two cells of half the side above it, this is half of $e_i$ (red):
     \begin{tnmath}
         \[ \graph[gap=.9]{ \cell \\ : face, orange \face (2,4)..(4,6) \\ \wire (0,4), (2,4) \\ \wire (4,0), (4,4) \\ \wire (2,4), (2,6), (4,6), (4,4) \\ \wire (2,4), (0,4), (0,6), (2,6) \\ \wire (2,4), (4,4) : red, heavy \\ w : text \at (3,5) } \]

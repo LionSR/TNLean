@@ -28,11 +28,11 @@ cells, midpoint subdivisions, and triangle colours of
     belt-cell indices at layer $k$. For $z\in B_k$, let $\mathcal R_{k,z}$
     be the runs of its coloured fan. The index set of initial regions is
     the disjoint union
-    \begin{align}
+    \begin{align*}
         \mathcal I
          & =\{*\}\sqcup\coprod_{k\ge k_0}G_k
         \sqcup\coprod_{k\ge k_0}\coprod_{z\in B_k}\mathcal R_{k,z},
-    \end{align}
+    \end{align*}
     where $*$ indexes the dummy region.
 \end{definition}
 
@@ -45,14 +45,14 @@ cells, midpoint subdivisions, and triangle colours of
     $R_{k,J}$ for the primary birth region of index $J\in G_k$ at layer $k$,
     and $T_{k,z,R}$ for the belt-run region of $R\in\mathcal R_{k,z}$.
     For $i\in\mathcal I$, define the closed birth region
-    \begin{align}
+    \begin{align*}
         X_i^0 & =
         \begin{cases}
             \overline{N_0}, & i=*,                                         \\
             R_{k,J},        & i=(k,J),\ J\in G_k,                          \\
             T_{k,z,R},      & i=(k,z,R),\ z\in B_k,\ R\in\mathcal R_{k,z}.
         \end{cases}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Initial open interiors]
@@ -70,14 +70,14 @@ cells, midpoint subdivisions, and triangle colours of
     \leanok
     \uses{def:area_law_initial_region_indices,def:area_law_belt_fan_color,thm:area_law_fan_run_color}
     Define the family label $\lambda(i)\in\mathbb Z/2\mathbb Z$ by
-    \begin{align}
+    \begin{align*}
         \lambda(i) & =
         \begin{cases}
             k_0-1,                                 & i=*,       \\
             k,                                     & i=(k,J),   \\
             \text{the common triangle color in }R, & i=(k,z,R),
         \end{cases}
-    \end{align}
+    \end{align*}
     which is well defined by constancy of the triangle colour on each run.
     In the picture $k_0$ is even, label $0$ is blue and label $1$ orange, the belts are the fine cells $z$ of the layer
     $k_0$ with $z_1\equiv2$ or $z_2\equiv1$ modulo $4$, all sides are undivided, and the dummy region lies on the left:
@@ -110,9 +110,9 @@ cells, midpoint subdivisions, and triangle colours of
     \leanok
     \uses{def:area_law_initial_birth_regions}
     If $Z\ne\varnothing$, then the closed birth regions cover the plane:
-    \begin{align}
+    \begin{align*}
         \bigcup_{i\in\mathcal I}X_i^0 & =\mathbb R^2.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unique_fine_cell,thm:area_law_nonbelt_unique_primary,thm:area_law_fan_run_cover,def:area_law_initial_birth_regions}

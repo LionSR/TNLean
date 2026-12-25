@@ -24,12 +24,12 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     in layers $k,h$, respectively. Suppose $v\in M_{k,z}$ and the closed
     cell indexed by $w$ meets the closed square of sup radius $10t$
     about $v$, where $t=2^{\ell_k}$. Then
-    \begin{align}
+    \begin{align*}
         h                   & \le k+1,                                  & k & \le h+1, \\
         \ell_h              & =\ell_k\quad\text{or}\quad\ell_h+1=\ell_k
         \quad\text{or}\quad\ell_h=\ell_k+1,                                            \\
         M_{k,z}\cup M_{h,w} & \subseteq o+(t/4)\mathbb Z^2.
-    \end{align}
+    \end{align*}
     The marks of $z$ (blue) and of $w$ (orange) in the mesh of width $t/4$, for $\ell_h+1=\ell_k$ and for $\ell_h=\ell_k+1$:
     \begin{tnmath}
         \[ \graph[gap=1]{ \wire (x,-1), (x,5) : gray \for x=-1..7 \\ \wire (-1,y), (7,y) : gray \for y=-1..5 \\ \cell{blue}{0}{0} \\ : face, orange \face (4,2)..(6,4) \\ \wire (4,2), (6,2), (6,4), (4,4) \\ \marks{0}{0}{2} \\ \marks{4}{2}{1} \\ v : text, red \at (3.5,3.5) \\ : point, red, size=.45 \at (4,4) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \qquad\qquad
@@ -56,9 +56,9 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     \uses{def:area_law_dyadic_layers}
     Suppose $k\ge 50{,}000{,}000$ and $k_0+1\le k$. If
     $x\in\overline{N_{k_0}}$ and $y\in\overline{D_k}$, then
-    \begin{align}
+    \begin{align*}
         \|x-y\|_\infty & \ge 16\,2^{\ell_k}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_neighborhood_endpoint_distance,thm:area_law_dyadic_layer_distance,thm:area_law_scale_side_ratios}
@@ -66,9 +66,9 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     $\|x-u\|_\infty\le(C+1)2^{k_0}$, while
     $\|y-u\|_\infty\ge C2^k$. The triangle inequality and
     $2\,2^{k_0}\le2^k$ give
-    \begin{align}
+    \begin{align*}
         2\|x-y\|_\infty & \ge(C-1)2^k\ge2^k.
-    \end{align}
+    \end{align*}
     The scale-ratio inequality gives
     $32\,2^{\ell_k}\le2^k$, proving the result.
 \end{proof}

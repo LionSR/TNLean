@@ -1,9 +1,6 @@
 \subsection{Sharp lower bounds for the scanner roots}
 
-The sharp lower comparison evaluates the physical spectral gap in the
-normalized inverse-root vector of each fill or charge while preserving
-the history tree and its conditional choices.
-Its terminal partitions consist of the completed histories through a
+The terminal partitions of the sharp lower comparison consist of the completed histories through a
 fixed horizon together with the pre-charge histories before that horizon;
 writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
 $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
@@ -22,14 +19,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     with offset scale $m>0$ and charge capacity $M>0$. Let $\widetilde H$
     be the sum of the truncated energy terms formed from a reference
     state, and suppose a unit vector $\widetilde\Omega$ satisfies
-    \begin{align}
+    \begin{align*}
         \widetilde H-e_0 I
         \succeq \gamma
         \bigl(I-|\widetilde\Omega\rangle
         \langle\widetilde\Omega|\bigr),
         \qquad \gamma>0,
-        \label{eq:actual_scan_sharp_lower_gap}
-    \end{align}
+    \end{align*}
     and the marginal moment bound for $\widetilde\Omega$ and its spectral
     surprisal $Z_U$ (with zero weights contributing zero),
     \begin{align}
@@ -49,25 +45,23 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
         \label{eq:actual_scan_sharp_lower_label}
     \end{align}
     Define
-    \begin{align}
+    \begin{align*}
         g_{jg}
             & =S(Q_{jg})+S((Q_{jg}\cup Y_{jg})^c)-S(Y_{jg}),
             & g_{\max}                                       & =\max\bigl(\{0\}\cup\{g_{jg}\}_{j,g}\bigr),
-        \label{eq:actual_scan_sharp_lower_g}                                                               \\
+                                                               \\
         r_k & =\log(k+1)+c\log(k+2)+a\varepsilon,
             & b_k                                            & =\tfrac12(k+2)^{-C_f}.
-        \label{eq:actual_scan_sharp_lower_rb}
-    \end{align}
+    \end{align*}
     At every fill or charge interpolation before the horizon (including a
     zero-band scanner), let $N_k>0$ be its squared filtered norm, $v_k$
     its unit filtered vector, $\mu_k$ its mean energy with
     $\delta_k=(\mu_k-e_0)/\gamma\geq0$, and $w_j$ its terminal weights in
     the common terminal family. For every $0<\tau\leq\tfrac12$, with
-    \begin{align}
+    \begin{align*}
         L_g=2S'+(1-\tau)\sum_jw_jg_{jg}
         -2\tau\log d-(3+a^{-1})h(\tau)-25K_{\rm mom}a,
-        \label{eq:actual_scan_sharp_lower_Lg}
-    \end{align}
+    \end{align*}
     one has
     \begin{align}
         \frac12\sum_g\left[
@@ -91,12 +85,11 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     simultaneous symmetric subspace and the ordered product $M_k$ of
     compressed band means, Lemma~\ref{thm:al_augmented_root_compression}
     gives
-    \begin{align}
+    \begin{align*}
         w_k & =M_k^{-1/4}Z^*u_k,
             & N_k                & =\|w_k\|^2,
             & v_k                & =Z\frac{w_k}{\|w_k\|}.
-        \label{eq:actual_scan_root_compression}
-    \end{align}
+    \end{align*}
     Lemmas~\ref{thm:al_scan_actual_round_global_energy},
     \ref{thm:al_scan_actual_fill_admission},
     and~\ref{thm:al_scan_actual_charge_admissible} identify the regional

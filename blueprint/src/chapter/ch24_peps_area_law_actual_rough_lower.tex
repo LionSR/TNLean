@@ -2,9 +2,7 @@
 \label{sec:actual_scan_rough_lower}
 
 The rough comparison of \cite{OpenAI2026AreaLaw} uses a fixed per-band
-weight $0<a\leq1/2$, total weight $W=aK$, and inverse exponent $s=1/4$,
-retaining the same physical vector, auxiliary labels and energy across
-every fill and charge interpolation.
+weight $0<a\leq1/2$, total weight $W=aK$, and inverse exponent $s=1/4$.
 Its terminal family consists of the completed histories through a fixed
 horizon together with the pre-charge histories before that horizon;
 writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
@@ -55,12 +53,11 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     for $g<h$. Compressing via the symmetry isometry $Z$ and forming the
     ordered band product $M_k$ at $t=a/2$ (Lemma~\ref{thm:al_augmented_root_compression})
     gives
-    \begin{align}
+    \begin{align*}
         w_k & =M_k^{-1/4}Z^*\mathrm{pre}_k,
             & \mathcal N_k                  & =\|w_k\|^2,
             & v_k                           & =Z\frac{w_k}{\|w_k\|},
-        \label{eq:actual_rough_lower_coordinates}
-    \end{align}
+    \end{align*}
     with $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$
     (Lemma~\ref{thm:al_scan_actual_round_global_energy}). Since $4t=2a\leq1$,
     the Section~8 rough lower comparison divided by $k$ yields $\mathcal N_k>0$,

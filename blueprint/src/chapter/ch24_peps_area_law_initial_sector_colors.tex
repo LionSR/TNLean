@@ -39,10 +39,10 @@ in \cite[Section~11]{OpenAI2026AreaLaw}.
     \uses{thm:area_law_actual_sector_assignment,def:area_law_initial_region_indices,def:area_law_initial_birth_regions,def:area_law_initial_region_colors,def:area_law_cell_fan}
     Let $s,t\in\mathcal J$ satisfy $b_s^+=b_t^-$ or
     $b_t^+=b_s^-$. Then
-    \begin{align}
+    \begin{align*}
         \chi(\sigma(s))=\chi(\sigma(t))
          & \quad\Longleftrightarrow\quad \sigma(s)=\sigma(t).
-    \end{align}
+    \end{align*}
     For $b_s^+=b_t^-=e$, two neighboring triangles belong to one region or have different colors:
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, blue \face (0,0), 2*u(0), 2*u(1) \\ : face, blue \face (0,0), 2*u(1), 2*u(2) \\ \wire (0,0), (2,0), (2,2), (0,2), (0,0) \\ \wire (0,0), (2,2) : dashes \\ : point, red, size=.4 \at (0,0) \\ v : text \at (-.35,-.1) \\ e : text \at (2.3,2.2) \\ \sigma(s) : text \at (1.4,.55) \\ \sigma(s) : text \at (.6,1.45) } \qquad\text{or}\qquad
@@ -60,10 +60,10 @@ in \cite[Section~11]{OpenAI2026AreaLaw}.
     The base-radius identity gives $\|e-v\|_\infty=r>0$, so $e\ne v$.
     Each triangle is the convex hull of its center and two base
     endpoints. Consequently,
-    \begin{align}
+    \begin{align*}
         [v,e] & \subseteq P_s^{\rm S}\cap P_t^{\rm S}
         \subseteq X_{\sigma(s)}^0\cap X_{\sigma(t)}^0.
-    \end{align}
+    \end{align*}
     When $b_t^+=b_s^-$, interchange $s$ and $t$ to obtain the same
     nondegenerate shared radial segment. If $\sigma(s)\ne\sigma(t)$,
     the theorem on shared boundary segments of initial regions gives

@@ -34,15 +34,14 @@ original floor, ceiling and integer-division operations.
 \end{proof}
 
 For any scanner exponent tuple, write
-\begin{align}
+\begin{align*}
     L_n & =\lfloor n^{1-\ell}\rfloor,
         & m_n                                         & =\lfloor n^\mu\rfloor,
-        & D_n                                         & =\lceil n^\kappa\rceil,\nonumber \\
+        & D_n                                         & =\lceil n^\kappa\rceil, \\
     K_n & =\left\lfloor\frac{L_n}{8m_n}\right\rfloor,
         & a_n                                         & =\frac4{K_n},
         & r_n                                         & =\lceil C_r\log^2 n\rceil.
-    \label{eq:bootstrap_scanner_rounded_scales}
-\end{align}
+\end{align*}
 The integer quotient defining $K_n$ is used even at small sizes;
 the conclusions below only concern the sufficiently large regime where
 its denominator is positive.
@@ -56,10 +55,9 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     $C_r\geq0$ and a threshold $c_t>0$.
     There is $N\geq2$, depending only on these data, such that every $n\geq N$ satisfies
     $K_n\geq8$, $a_n>0$ and
-    \begin{align}
+    \begin{align*}
         a_n\ell_q(r_n) & \leq c_t.
-        \label{eq:fixed_weight_four_transport_smallness}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -70,12 +68,11 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     $n^\alpha\leq C_KK_n$ and
     $\ell_q(r_n)\leq C_d\log^4n$ for large $n$.
     Therefore
-    \begin{align}
+    \begin{align*}
         a_n\ell_q(r_n)
          & \leq4C_KC_d\frac{\log^4n}{n^\alpha}
         \longrightarrow0.
-        \label{eq:fixed_weight_four_transport_decay}
-    \end{align}
+    \end{align*}
     The band count tends beyond every fixed integer, so one common
     threshold also ensures $K_n\geq8$, and convergence at the given
     positive $c_t$ completes the proof.
@@ -88,14 +85,13 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     Fix any scanner exponent tuple and $C_r\geq0$.
     There is $N\geq2$ such that every
     $n\geq N$ satisfies
-    \begin{align}
+    \begin{align*}
         2r_n & \leq D_n,
              & 1         & \leq D_n,
-             & 4D_n      & \leq m_n,\nonumber \\
+             & 4D_n      & \leq m_n, \\
         8    & \leq K_n,
              & 8K_nm_n   & \leq L_n.
-        \label{eq:scanner_rounded_admissibility}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok

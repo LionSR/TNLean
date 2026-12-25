@@ -39,11 +39,10 @@
     In the setting of Lemma~\ref{thm:peps_labelled_conditional_entropy}, if
     the local dimension is $q$, the partition has $N$ pieces, and
     $\varepsilon_i=C_2$ for all $i$, then
-    \begin{align}
+    \begin{align*}
         S_\Omega(G\cup B)+S_\Omega(C\cup B)-S_\Omega(B)-S_\Omega(G\cup C\cup B)
         \le 2\lvert D\rvert\log q+NC_2.
-        \label{eq:peps_cell_information_counting_form}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Substitute $\sum_{i=1}^N\varepsilon_i=NC_2$ and $S_\Omega(D)\le\lvert D\rvert\log q$
@@ -187,10 +186,9 @@
     tile-count constant be as in Lemma~\ref{thm:peps_cell_generation_count}.
     The intermediate exponent is $\gamma'=(\max\{\gamma,0\}+1)/2$. The stopping
     scale is
-    \begin{align}
+    \begin{align*}
         u_*(\gamma,u_0) & =\max\{U(1000,\gamma,1),U(8,\gamma,\gamma'),u_0,2\}.
-        \notag
-    \end{align}
+    \end{align*}
     The partition exponent $K(\gamma,u_0)$ is the tile-count constant for the
     exponent $\gamma'$, the stopping threshold $u_*(\gamma,u_0)$ and branching
     bound $25$, and the partition prefactor is

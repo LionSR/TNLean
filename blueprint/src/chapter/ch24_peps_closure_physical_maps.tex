@@ -27,10 +27,10 @@ and semi-regular $G$-injective tensors.
     \leanok
     Let $F$ be a rectangular physical matrix. Its product over a finite
     site set $\Lambda$ has coefficients
-    \begin{align}
+    \begin{align*}
         (F^{\otimes\Lambda})_{\tau,\sigma}
         =\prod_{v\in\Lambda}F_{\tau(v),\sigma(v)}.
-    \end{align}
+    \end{align*}
     The transformed site tensor is
     $(FA)^q_{t,r,b,l}=\sum_s F_{q,s}A^s_{t,r,b,l}$.
     Input and output physical dimensions may differ.
@@ -48,10 +48,10 @@ and semi-regular $G$-injective tensors.
     \uses{def:peps_physical_product_map,def:peps_torus_g_closure}
     Applying $F$ at every physical site composes the local site map
     with $F$ and preserves every virtual bond operator. In particular,
-    \begin{align}
+    \begin{align*}
         F^{\otimes\Lambda}\ket{\mathcal M(A\mid g,h)}
         =\ket{\mathcal M(FA\mid g,h)}.
-    \end{align}
+    \end{align*}
     As the physical inverse
     operation used in \cite[Theorem~5.9]{Schuch2010PEPS}, the identity holds for arbitrary torus bond operators, with no
     invariance or injectivity hypothesis.
@@ -77,10 +77,10 @@ and semi-regular $G$-injective tensors.
     For a partition $\Lambda=R\sqcup R^c$, let $C_R(\psi)$ be the
     coefficient matrix of a physical vector in the two sets of
     configuration coordinates. Then
-    \begin{align}
+    \begin{align*}
         C_R(F^{\otimes\Lambda}\psi)
         =F^{\otimes R}C_R(\psi)(F^{\otimes R^c})^{\mathsf T}.
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ \tn{ F^{\otimes R} : up[heavy], down[heavy] & F^{\otimes R^c} : up[heavy], down[heavy] \\ \psi : wide=2, up[heavy] } \]
     \end{tnmath}
@@ -145,12 +145,11 @@ and semi-regular $G$-injective tensors.
     Let $U$ be any representation of a finite group $G$ on a virtual
     space with finite basis $V$, and write $R_q$ for its four-leg
     representation. Take the physical basis to be $V^4$ and define $A_0$ by
-    \begin{align}
+    \begin{align*}
         (A_0)^s_{t,r,b,l}
                         & =\frac1{|G|}\sum_{q\in G}(R_q)_{s,(t,r,b,l)}, \\
         \mathcal P(A_0) & =\Pi=\frac1{|G|}\sum_{q\in G}R_q.
-        \label{eq:peps_averaging_site}
-    \end{align}
+    \end{align*}
     Then $\Pi R_q=\Pi$ and $\Pi$ is the identity on invariant vectors,
     so $A_0$ is $G$-injective. Unitarity is not required for these
     statements \cite[Definition~5.1]{Schuch2010PEPS}.
@@ -195,11 +194,11 @@ and semi-regular $G$-injective tensors.
         \[ H_v(q) = \tn{ U_{q_{e(v)}} & O^H_v & U_{q_v^{-1}} }\,, \qquad V_v(q) = \tn{ U_{q_v} & O^V_v & U_{q_{n(v)}^{-1}} }\,. \]
     \end{tnmath}
     The torus contraction of the projector sites has coefficient
-    \begin{align}
+    \begin{align*}
         \Psi_\Pi(s)=|G|^{-N}\sum_{q:\mathbb Z_w\times\mathbb Z_h\to G}
         \prod_v H_v(q)_{l_{e(v)},r_v}\,V_v(q)_{t_v,b_{n(v)}},
         \qquad N=wh.
-    \end{align}
+    \end{align*}
     As in the expansion of the projector contraction in
     \cite[Theorem~5.9]{Schuch2010PEPS}, no semi-regularity or unitarity assumption is required for this identity.
 \end{lemma}
@@ -270,12 +269,12 @@ and semi-regular $G$-injective tensors.
     $\kappa^h_v$ and $\kappa^v_v$, respectively. If $E_{a,b}$ is a
     matrix unit and $\beta$ assigns four end labels to each pair of bonds,
     define
-    \begin{align}
+    \begin{align*}
         (Ef)_{(i,k),(j,l)}
         =\sum_\beta f(\mathcal A(\beta))\prod_{v\in\Lambda}
         \kappa^h_v(E_{\beta_v^{hH},\beta_v^{hT}})
         \kappa^v_v(E_{\beta_v^{vH},\beta_v^{vT}}),
-    \end{align}
+    \end{align*}
     where $\mathcal A(\beta)$ is the four-leg configuration read from
     the bond ends, in top, right, bottom, left order. Finite distributivity
     evaluates this contraction separately on each bond.
@@ -300,14 +299,13 @@ and semi-regular $G$-injective tensors.
     Let $A$ be $G$-injective for any finite virtual representation $U$
     and write $T=\mathcal P(A)$. There is a local rectangular matrix
     $L$ such that, for every closure pair,
-    \begin{align}
+    \begin{align*}
         L^{\otimes\Lambda}\ket{\mathcal M(A\mid g,h)}
          & =\ket{\mathcal M(A_0\mid g,h)},
-        \label{eq:peps_projector_closure_forward} \\
+ \\
         T^{\otimes\Lambda}\ket{\mathcal M(A_0\mid g,h)}
          & =\ket{\mathcal M(A\mid g,h)}.
-        \label{eq:peps_projector_closure_reverse}
-    \end{align}
+    \end{align*}
     The reverse identity requires only virtual invariance of $A$.
     These are contraction identities for the inverse argument
     of \cite[Theorem~5.9]{Schuch2010PEPS}; no unitarity or local
@@ -350,11 +348,10 @@ and semi-regular $G$-injective tensors.
 \begin{proof}\leanok
     \uses{thm:peps_regular_g_injective_closure_inverse,thm:peps_torus_projector_extraction,thm:peps_pair_conjugacy_operator_independence}
     Choosing the same local inverse $L$ for every closure vector and denoting by $N$ the number of vertices, the explicit map $E$ gives
-    \begin{align}
+    \begin{align*}
         E L^{\otimes\Lambda}\ket{\mathcal M(A\mid C)}
          & =|G|^{-N}\Omega_C.
-        \label{eq:peps_semiregular_closure_extraction}
-    \end{align}
+    \end{align*}
     Thus $|G|^N E L^{\otimes\Lambda}$ sends any proposed linear
     relation among the physical vectors to a relation among the
     independent operators $\Omega_C$, whose coefficients vanish by
@@ -378,9 +375,9 @@ and semi-regular $G$-injective tensors.
     to each pair-conjugacy class is nonzero, and distinct class vectors
     are orthogonal. Their family is therefore linearly independent.
     More precisely,
-    \begin{align}
+    \begin{align*}
         \|\psi_{g,h}\|^2=c^N|G|^N|Z_G(g)\cap Z_G(h)|>0.
-    \end{align}
+    \end{align*}
     Restricting to commuting classes proves the independence assertion
     underlying \cite[Theorem~5.9]{Schuch2010PEPS} in the regular
     $G$-isometric case. The all-class assertion is an auxiliary extension:

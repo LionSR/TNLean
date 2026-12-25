@@ -135,12 +135,11 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
     \uses{thm:peps_endpoint_operator_coordinates}
     For endpoint matrices $L_{i,s},H_{i,s}$ ($0\le i<n$, $0\le s<k$), entrywise
     in the joint source basis,
-    \begin{align}
+    \begin{align*}
         \bigotimes_{i=0}^{n-1}
         \left(k^{-1}\sum_{s=0}^{k-1} L_{i,s}\otimes H_{i,s}\right)
          & =k^{-n}\sum_{j:\{0,\ldots,n-1\}\to\{0,\ldots,k-1\}} Z_j,
-        \label{eq:peps_endpoint_average}
-    \end{align}
+    \end{align*}
     where $Z_j$ is the endpoint word whose endpoint maps have matrices
     $L_{i,j(i)}$ and $H_{i,j(i)}$ in the bases $b_i$ and $c_i$ (with $0^{-1}=0$
     for $k=0$).
@@ -163,10 +162,9 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
     Let $p$ be a party, and let $A_i,B_i$ and $A'_i,B'_i$ be endpoint maps as in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}. If $A_i=A'_i$ whenever
     $p_i=p$ and $B_i=B'_i$ whenever $q_i=p$, then
-    \begin{align}
+    \begin{align*}
         Z_R(A,B)|_p & =Z_R(A',B')|_p.
-        \label{eq:peps_source_register_operator_local_congruence}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -231,11 +229,10 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
     (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}). For the framed word
     $F_t(W)$ and the local part $L(W):sa\to b$
     (Lemma~\ref{thm:peps_source_preparation}),
-    \begin{align}
+    \begin{align*}
         (L(F_t(W)))|_p
          & =\Id_{\mathcal H_{t|_p}}\otimes(L(W))|_p,
-        \label{eq:peps_local_part_framing}
-    \end{align}
+    \end{align*}
     where the source registers $s|_p$ on the left are moved past $t|_p$.
 \end{lemma}
 
@@ -309,11 +306,10 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
     lists $s_W$ and $s_V$, and let $p$ be a party
     (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}). Under the
     associative identification of the input registers $s_Vs_Wa$,
-    \begin{align}
+    \begin{align*}
         (L(V\circ W))|_p
          & =(L(V))|_p\bigl(\Id_{\mathcal H_{s_V|_p}}\otimes(L(W))|_p\bigr).
-        \label{eq:peps_local_part_composition}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

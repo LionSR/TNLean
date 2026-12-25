@@ -34,13 +34,13 @@ These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2
     \uses{thm:peps_party_restriction}
     Since $B\subseteq A$, $(\tau|_A)|_B=\tau|_B$ for every list $\tau$.
     By structural induction on $W$ (using Lemma~\ref{thm:peps_party_restriction}), identities and compositions preserve (\ref{eq:peps_nested_party_restrictions}), while for a local map $\Lambda_p(M;\tau)$, exchange $S_{r,s}(\tau)$ with owners $o(r),o(s)$, and framed word $F_r(w)$ satisfying $(w|_A)|_B=w|_B$:
-    \begin{align}
+    \begin{align*}
         (\Lambda_p(M;\tau)|_A)|_B
          & =\begin{cases}
                 \Lambda_p(M;\tau|_B),        & p\in B,    \\
                 \operatorname{id}_{\tau|_B}, & p\notin B,
             \end{cases}
-        =\Lambda_p(M;\tau)|_B, \notag                                   \\
+        =\Lambda_p(M;\tau)|_B,                                   \\
         (S_{r,s}(\tau)|_A)|_B
          & =\begin{cases}
                 S_{r,s}(\tau|_B),               & o(r),o(s)\in B,           \\
@@ -48,7 +48,7 @@ These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2
                 \operatorname{id}_{s\,\tau|_B}, & o(r)\notin B,\ o(s)\in B, \\
                 \operatorname{id}_{\tau|_B},    & o(r),o(s)\notin B,
             \end{cases}
-        =S_{r,s}(\tau)|_B, \notag                                       \\
+        =S_{r,s}(\tau)|_B,                                       \\
         (F_r(w)|_A)|_B
          & =\begin{cases}
                 F_r((w|_A)|_B), & o(r)\in B,    \\
@@ -58,8 +58,8 @@ These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2
              F_r(w|_B), & o(r)\in B,    \\
              w|_B,      & o(r)\notin B,
          \end{cases}
-        =F_r(w)|_B. \notag
-    \end{align}
+        =F_r(w)|_B.
+    \end{align*}
 \end{proof}
 
 

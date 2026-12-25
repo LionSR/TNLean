@@ -19,13 +19,12 @@ is $A\cap Q$; it may be empty even though the ambient rectangle is not.
     Anchor each interaction support at one chosen member of that same
     nonempty support.
     Take the rounded scales
-    \begin{align}
+    \begin{align*}
         m & =\lfloor n^\mu\rfloor,
           & K                      & =\left\lfloor\frac{\lfloor n^{1-\ell}\rfloor}{8m}\right\rfloor,
           & D                      & =\lceil n^\kappa\rceil,
           & r_0                    & =\lceil C_r\log^2n\rceil_+.
-        \label{eq:rectangle_bootstrap_scales}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Weak-rectangle scanner geometry]
@@ -40,15 +39,14 @@ is $A\cap Q$; it may be empty even though the ambient rectangle is not.
     strict clearance greater than $D_0s$ from every endpoint of an
     edge crossing $A$.
     For the scanner above and $L=\lfloor n^{1-\ell}\rfloor$,
-    \begin{align}
+    \begin{align*}
         |T|                    & \leq n^2,
                                & 1         & \leq L\leq s,
-                               & D_0L+L    & \leq D_0s,\nonumber               \\
+                               & D_0L+L    & \leq D_0s,               \\
         |T_r\setminus T_{r-1}| & \leq n
                                &           & (1\leq r\leq L),
                                & 2L+10r_0  & <\operatorname{dist}_\infty(t,z).
-        \label{eq:rectangle_bootstrap_geometry}
-    \end{align}
+    \end{align*}
     The last inequality holds for every $t\in T$ and every cut
     endpoint $z$.
     Every chosen anchor lies in its original support, and at most

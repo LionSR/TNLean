@@ -28,10 +28,10 @@ For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local 
     \lean{Matrix.piKronecker_apply}
     \leanok
     For finite $P$, finite sets $I_p,J_p$, and matrices $A_p\in\C^{J_p\times I_p}$, the Kronecker product $A_P:=\bigotimes_{p\in P}A_p\in\C^{\prod_pJ_p\times\prod_pI_p}$ has matrix entries
-    \begin{align}
+    \begin{align*}
         (A_P)_{x,y}
          & =\prod_{p\in P}(A_p)_{x_p,y_p}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}

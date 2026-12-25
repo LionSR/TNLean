@@ -2,10 +2,7 @@
 \label{sec:area_law_actual_side_matching}
 
 When two fine cells share a side segment, their midpoint subdivisions
-agree on that segment. The theorem below establishes this matching for
-every elementary segment under the subdivision determined by all cell
-corners at or above a fixed layer index $k_0$; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+agree on it (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--306 and 352--356,
 % prop:two-families and geometry:initial-stars,
@@ -29,10 +26,10 @@ corners at or above a fixed layer index $k_0$; see
     Then there is an elementary segment $[a_j,b_j]$ of $Q_{h,w}$
     under its midpoint subdivision relative to $k_0$
     such that
-    \begin{align}
+    \begin{align*}
         s(j) & =s(i)+2\pmod4,       \\
         a_i  & =b_j,\qquad b_i=a_j,
-    \end{align}
+    \end{align*}
     where $s(i)$ and $s(j)$ are their counterclockwise side indices.
     For $s(i)=0$, with $Q_{k,z}$ on the left and the fan triangles over the two segments shaded, the cells have
     equal sides, or one side is divided:
@@ -73,9 +70,3 @@ corners at or above a fixed layer index $k_0$; see
     sides reverses the endpoints, giving $a_i=b_j$ and $b_i=a_j$.
 \end{proof}
 
-Lemma~\ref{thm:area_law_elementary_side_opponent} gives an opposing
-closed region for every elementary segment, and
-Lemma~\ref{thm:area_law_unique_elementary_side_opponent} proves that its
-fine-cell or exterior identifier is unique. Consistent region labels
-and the isolated-star construction are established separately in the
-two-family argument.

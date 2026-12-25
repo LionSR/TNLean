@@ -179,11 +179,10 @@
     halfspaces in the reference pair order, normalized vectors
     $\widehat\eta_{\xi,e}$, and allowed source-free compositions $D_\xi$ such
     that for every spectator memory $\mathcal H$,
-    \begin{align}
+    \begin{align*}
         D_\xi Q_{\widehat\eta_\xi,\mathcal H}
          & =P_{S_\xi,\mathcal H}.
-        \label{eq:peps_common_list_recovery}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -237,16 +236,15 @@
     there exist common dimensions $a_e,b_e\in\N$ for every unordered pair in
     $P$, normalized vectors $\eta^0_{\xi,e}\in\C^{a_e}\otimes\C^{b_e}$, and
     local contractions $B_{\xi,p}$ such that
-    \begin{align}
+    \begin{align*}
         U_{\rm out}F_\xi
          & =\left(\bigotimes_{p\in P}B_{\xi,p}\right)
-        U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}, \notag \\
+        U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}, \\
         U_{\rm out}F
          & =\sum_{\xi\in\Xi}c_\xi
         \left(\bigotimes_{p\in P}B_{\xi,p}\right)
         U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}.
-        \label{eq:peps_finite_source_gate}
-    \end{align}
+    \end{align*}
     For two parties $p,q$, with one source between them,
     \begin{tnmath}
         \[ U_{\rm out}F=\sum_{\xi\in\Xi} c_\xi\; \tn[down={\mathcal H_{{\rm in},p},\mathcal H_{{\rm in},q}}]{ B_{\xi,p} & & B_{\xi,q} & \\ | & \eta^0_\xi & & | }\,. \]

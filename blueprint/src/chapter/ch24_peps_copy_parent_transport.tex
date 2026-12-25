@@ -48,12 +48,11 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
         TNLean.PEPS.regionOperatorBlock_fullMultiplicityBondMap_eq_smul}
     \leanok
     Let $F_m:\C^{X\times X}\to\C^{X_m\times X_m}$ be the supported normalized copy map. For $y=(i,a,c)\in X_m$, write $\pi y=(i,a)\in X$, set $\alpha_m(y,z)=m_i^{-1/2}$ if $y,z$ share sector $i$ and copy label $c$ (and $0$ otherwise), and define the one-ended map $B_z(y,x)=\alpha_m(y,z)\delta_{\pi y,x}$ for $z\in X_m$. For a region $R$ with internal edges $E_R$, crossing edges $\partial E_R$, and $\gamma:\partial E_R\to X_m$, define
-    \begin{align}
+    \begin{align*}
         M_{R,\gamma}
         =\bigotimes_{f\in\partial E_R}B_{\gamma_f}
         \otimes\bigotimes_{f\in E_R}F_m,
-        \label{eq:peps_copy_regional_matrix}
-    \end{align}
+    \end{align*}
     and obtain the numbered regional matrix by regrouping site labels into $\partial E_R$ and $E_R$ (specializing at $m=d$ to dimension multiplicity).
     With the retained end on the left, the one-ended map fixes the labels of $F_m$ at the other end:
     \begin{tnmath}

@@ -17,18 +17,18 @@ $o'=o+t(a,b)$. The count below is the primary count in
     For every $z\in I_k$, let $L_z$ and $H_z$ be the lower and upper
     corners of the closed cell of side $r$. For each coordinate $i$,
     define
-    \begin{align}
+    \begin{align*}
         q_{z,i}^- & =\left\lfloor\frac{L_{z,i}-o'_i}{s}\right\rfloor, \\
         q_{z,i}^+ & =\left\lfloor\frac{H_{z,i}-o'_i}{s}\right\rfloor.
-    \end{align}
+    \end{align*}
     Let $B_z$ be the integer rectangle
     $[q_{z,1}^-,q_{z,1}^+]\times[q_{z,2}^-,q_{z,2}^+]$.
     The finite set of primary pitch indices is
-    \begin{align}
+    \begin{align*}
         \mathcal P_k
          & =\left\{j\in\bigcup_{z\in I_k}B_z:
         D_k\cap U_j\ne\varnothing\right\}.
-    \end{align}
+    \end{align*}
     Let $r=4t$, $s=8t$, and let $z\in I_k$ be the blue cell. With the origin $o'$ at the crossing of the two strips of width $t$
     (gray), $q_{z,i}^-=-1$ and $q_{z,i}^+=0$ for both $i$, and all four indices $j$ in $B_z$ are in $\mathcal P_k$:
     \begin{tnmath}
@@ -45,10 +45,10 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \uses{def:area_law_primary_pitch_indices}
     For every choice of the nonnegative scale indices and every
     $j\in\mathbb Z^2$,
-    \begin{align}
+    \begin{align*}
         j\in\mathcal P_k & \quad\Longleftrightarrow\quad
         D_k\cap U_j\ne\varnothing.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_nesting}
@@ -66,17 +66,17 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \leanok
     \uses{def:area_law_primary_pitch_indices}
     If $k\le p$, then
-    \begin{align}
+    \begin{align*}
         |\mathcal P_k| & \le4|I_k|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_dyadic_cells}
     Since $k\le p$, we have $r\le s$. In each coordinate,
     $H_{z,i}=L_{z,i}+r\le L_{z,i}+s$, so
-    \begin{align}
+    \begin{align*}
         q_{z,i}^- & \le q_{z,i}^+\le q_{z,i}^-+1.
-    \end{align}
+    \end{align*}
     Hence $|B_z|\le4$ for every $z\in I_k$, and summing over $z\in I_k$ gives
     $|\mathcal P_k|\le4|I_k|$.
 \end{proof}
@@ -88,9 +88,9 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \uses{def:area_law_primary_pitch_indices,def:area_law_hamiltonian}
     Take $Z$ to be the endpoint set of the crossing edges of a cut $A$
     in a finite domain $\Lambda$. If $k\le p$, then
-    \begin{align}
+    \begin{align*}
         |\mathcal P_k| & \le32(2C_0+1)^2|\partial_\Lambda A|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_pitch_count,thm:area_law_dyadic_layer_count}
@@ -115,10 +115,10 @@ $o'=o+t(a,b)$. The count below is the primary count in
     boundary endpoint set of $A$, and shifts $a_k,b_k$. Set
     $n_k=\lceil C_P(2^k)^{1+2\delta_0}\rceil\in\mathbb N$.
     Then
-    \begin{align}
+    \begin{align*}
         \sum_{k\in F}|\mathcal P_k|\bigl(n_k^{100}\bigr)^{-1}
-         & \le M(2C_0+1)^2|\partial_\Lambda A|.\notag
-    \end{align}
+         & \le M(2C_0+1)^2|\partial_\Lambda A|.
+    \end{align*}
     The coefficient $M$ is chosen before all geometric data, the
     integer sequences, and $F$.
 \end{lemma}
@@ -131,11 +131,11 @@ $o'=o+t(a,b)$. The count below is the primary count in
     Since $2^k\ge1$ and $1+2\delta_0\ge1$, the ceiling satisfies
     $n_k\ge C_P(2^k)^{1+2\delta_0}\ge C_P2^k>0$.
     The inequality $100\ge\delta_0/2$ and $k\ge0$ give
-    \begin{align}
+    \begin{align*}
         \bigl(n_k^{100}\bigr)^{-1}
          & \le\bigl(C_P^{100}\bigr)^{-1}2^{-100k}
-        \le\bigl(C_P^{100}\bigr)^{-1}2^{-\delta_0 k/2}.\notag
-    \end{align}
+        \le\bigl(C_P^{100}\bigr)^{-1}2^{-\delta_0 k/2}.
+    \end{align*}
     Apply the uniform finite-sum estimate at exponent zero, obtaining
     $B_0>0$ before $F$. Multiplication by the nonnegative count bound
     and summation give the conclusion with

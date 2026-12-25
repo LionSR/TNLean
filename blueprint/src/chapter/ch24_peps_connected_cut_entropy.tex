@@ -22,9 +22,9 @@ is fixed by the number of bonds that cross the cut.
     boundary with a physical PEPS region in
     \cite[Theorem~6.9]{Schuch2010PEPS}, the normalized virtual reduced
     density operator for $b=n+1$ regular boundary legs has von Neumann entropy
-    \begin{align}
+    \begin{align*}
         S(\rho)=\log(|G|^n)=n\log|G|=b\log|G|-\log|G|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_boundary_density}
@@ -147,9 +147,9 @@ is fixed by the number of bonds that cross the cut.
     the physical PEPS vector to a unit vector. Its reduced state
     on $R$ has rank $r=|G|^{b-1}$ and a flat spectrum:
     $\rho_R^2=r^{-1}\rho_R$. Its von Neumann entropy is
-    \begin{align}
+    \begin{align*}
         S(\rho_R)=(b-1)\log|G|.
-    \end{align}
+    \end{align*}
     This finite untwisted statement is a restricted consequence of the
     calculation in \cite[Theorem~6.9]{Schuch2010PEPS}; it does not assert
     the theorem for arbitrary torus closures. That is
@@ -178,10 +178,10 @@ is fixed by the number of bonds that cross the cut.
         TNLean.PEPS.regularTweezerState_mulVec}
     \leanok
     The permutation
-    \begin{align}
+    \begin{align*}
         F(a,b,c)=(cb^{-1}a,b,c),\qquad
         F^{-1}(a,b,c)=(bc^{-1}a,b,c)
-    \end{align}
+    \end{align*}
     acts unitarily in the group basis. If $c=tb$, then
     $F^{-1}(ta,b,tb)=(a,b,tb)$. In particular this removes the
     conjugated twist $t=x^{-1}gx$ from the first label using the

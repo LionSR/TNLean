@@ -31,12 +31,11 @@ ends of that bond and the dual action at its tail.
     \leanok
     \uses{def:peps_dependent_incidence}
     The representation $\rho_v$ acts by the matrix
-    \begin{align}
+    \begin{align*}
         W_v(g)_{\sigma,\eta}
         =\prod_{(e,+)\in I_v}U_e(g)_{\sigma_{e,+},\eta_{e,+}}
         \prod_{(e,-)\in I_v}U_e(g^{-1})_{\eta_{e,-},\sigma_{e,-}}.
-        \label{eq:peps_dependent_incident_action}
-    \end{align}
+    \end{align*}
     It satisfies $W_v(1)=I$ and $W_v(gh)=W_v(g)W_v(h)$, so
     $\rho_v(g)x=W_v(g)x$. The local coefficient map is
     $T_vx(s)=\sum_{\eta\in\mathcal X_v}A_v(\eta,s)x(\eta)$.
@@ -185,11 +184,10 @@ ends of that bond and the dual action at its tail.
         \mathcal T\mathcal C_{A^0,C}(M) & =\mathcal C_{A,C}(M).\nonumber
     \end{align}
     Therefore, for any nonempty family $(C_i)_{i\in J}$ of cuts,
-    \begin{align}
+    \begin{align*}
         \bigcap_{i\in J}\mathcal S_{A,C_i}
         =\mathcal T\left(\bigcap_{i\in J}\mathcal S_{A^0,C_i}\right).
-        \label{eq:peps_dependent_cut_transport}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_left_inverse,thm:peps_dependent_physical_contraction}

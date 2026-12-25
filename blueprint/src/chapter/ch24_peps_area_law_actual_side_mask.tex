@@ -23,7 +23,7 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
     and index its elementary segments by $h=0$ when $\varepsilon_s=0$
     and by $h\in\{0,1\}$ when $\varepsilon_s=1$.
     The initial and final endpoints of segment $(s,h)$ are
-    \begin{align}
+    \begin{align*}
         a_{s,h}      & =L_s(\alpha_{s,h}), &
         b_{s,h}      & =L_s(\beta_{s,h}),      \\
         \alpha_{s,h} & =
@@ -36,16 +36,12 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
             1,       & \varepsilon_s=0, \\
             (h+1)/2, & \varepsilon_s=1.
         \end{cases}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan}
-    Parametrize side $s$ by a signed coordinate $u\in[-1,1]$, with affine
-    parameter $(u+1)/2\in[0,1]$.
-    An undivided side has initial and final signed coordinates $-1$ and $1$,
-    giving affine parameters $0$ and $1$.
-    Half $h\in\{0,1\}$ of a subdivided side has signed coordinates $h-1$
-    and $h$, giving affine parameters $h/2$ and $(h+1)/2$.
+    In the signed coordinate $u=2t-1$ of the point with affine parameter $t$, an undivided side runs from $-1$ to $1$ and
+    half $h$ of a subdivided side from $h-1$ to $h$.
 \end{proof}
 
 \begin{lemma}[Geometry of an elementary side]
@@ -124,6 +120,4 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
     remaining two points as its endpoints.
 \end{proof}
 
-The paper takes the initial layer index $k_0$ sufficiently large without
-fixing a numerical value \cite[Section~11]{OpenAI2026AreaLaw}; the threshold
-$k\ge50\,000\,000$ is an explicit choice.
+The threshold $k\ge50\,000\,000$ makes ``sufficiently large'' in \cite[Section~11]{OpenAI2026AreaLaw} explicit.

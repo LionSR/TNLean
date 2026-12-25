@@ -139,12 +139,11 @@ at most $\mu$ labels share any anchor.
     At distance $d<\infty$ from $S_0$ there are at most $\mu|S_0|K_b(d+1)^2$
     labels, while $d_i^0=\infty$ gives $\widetilde h_i-k_i=0$. Using
     $\max\{r_0,u\}^\alpha\ge(r_0^\alpha+u^\alpha)/2$,
-    \begin{align}
+    \begin{align*}
         \sum_{d\ge0}(d+1)^2e^{-c\max\{r_0,\lfloor d/2\rfloor\}^\alpha}
         \le e^{-(c/2)r_0^\alpha}\sum_{d\ge0}(d+1)^2e^{-(c/2)\lfloor d/2\rfloor^\alpha}
         <\infty.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Truncation near a finite set]
@@ -184,11 +183,10 @@ at most $\mu$ labels share any anchor.
     By Lemma~\ref{thm:area_law_ground_eigenspace}, any $\psi$ with
     $\widetilde H\psi=e_0\psi$ satisfies, for
     $\varphi=\psi-\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$,
-    \begin{align}
+    \begin{align*}
         0=\langle\varphi,(\widetilde H-e_0I)\varphi\rangle
         \ge\frac g2\|\varphi\|^2,
-        \notag
-    \end{align}
+    \end{align*}
     so $\psi=\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$.
 \end{proof}
 
@@ -206,14 +204,13 @@ at most $\mu$ labels share any anchor.
     $(\mathbb C^d)^{\otimes k}$ \cite[Section~6]{OpenAI2026AreaLaw}. Following
     \cite[Section~8 and Section~9, lines~50--59]{OpenAI2026AreaLaw}, there is a
     sequence $\lambda_k$ such that, setting
-    \begin{align}
+    \begin{align*}
         \omega_d                                         & =d^{-1/2}\sum_{a=0}^{d-1}|a,a\rangle,        &
-        L_k                                              & =P_{\lambda_k},                       \notag   \\
+        L_k                                              & =P_{\lambda_k},   \\
         \xi_k                                            & =(I\otimes I\otimes L_k)
         (\Omega^{\otimes k}\otimes\omega_d^{\otimes k}), &
         \overline H_k                                    & =k^{-1}\sum_{j=1}^k H_j,
-        \label{eq:al_schmidt_bell_defs}
-    \end{align}
+    \end{align*}
     identified on $V$ and two auxiliary sites, with copy-symmetrizer
     $P_{\mathrm{sym}}$, every $k>0$ satisfies
     \begin{align}
@@ -246,10 +243,9 @@ at most $\mu$ labels share any anchor.
     \end{tnmath}
     where $j$ marks the two registers of the pair of copy $j$. If $U$ is the configuration isometry
     with $\xi_k=Uu_k$, then
-    \begin{align}
+    \begin{align*}
         Ku_k=cu_k\ \Longrightarrow\ (UKU^{-1})\xi_k=c\,\xi_k,
-        \label{eq:al_schmidt_bell_transport}
-    \end{align}
+    \end{align*}
     which transports these four identities to~(\ref{eq:al_schmidt_bell_energy})--(\ref{eq:al_schmidt_bell_invariance}).
 \end{proof}
 
@@ -309,13 +305,12 @@ $\mathcal B_X=1+\sum_{i\in\mathcal C_X}\log^2(ed_i)$.
     $\widetilde X_i$ of Lemma~\ref{thm:al_crossing_budget}, every cut
     $X\subseteq V$ (not necessarily contained in $S_0$, retaining repeated
     supports and zero terms) satisfies \cite[Lemma~3.1]{OpenAI2026AreaLaw}:
-    \begin{align}
+    \begin{align*}
         \mathcal B_X
         =1+\sum_{i\in\mathcal C_X}
         \log^2\Bigl(\mathrm e\prod_{v\in\widetilde X_i}q\Bigr)
         =1+\sum_{i\in\mathcal C_X}\log^2(\mathrm e\,q^{|\widetilde X_i|}),
-        \label{eq:al_exact_cut_budget}
-    \end{align}
+    \end{align*}
     with $\log0=0$ for $q=0$, as well as
     $\mathcal C_{V\setminus X}=\mathcal C_X$,
     $\mathcal B_{V\setminus X}=\mathcal B_X\ge1$, and
@@ -375,7 +370,7 @@ only on the parameters named below.
     \begin{align}
         0\le k_i\le I,\qquad k_i\Omega=0,\qquad
         H_F=\sum_ik_i\ge c_*^{-1}(H-E_0I)\ge g(I-P_\Omega)\quad(g=\Delta/c_*),
-        \label{eq:al_lattice_positive_replacement_gap} \\
+ \notag \\
         0\le k_{i,l}=E_{i,l}(k_i)\le I,\qquad
         \|k_i-k_{i,l}\|\le Ce^{-cl^\alpha}\quad(l\in\mathbb N),
         \label{eq:al_lattice_positive_replacement_tail}
@@ -399,11 +394,10 @@ only on the parameters named below.
     of Lemma~\ref{lem:al_quasilocal_roots}, built from the constraints of
     Theorem~\ref{thm:al_lattice_positive_replacement}, satisfy all conclusions
     of Lemma~\ref{lem:al_quasilocal_roots} with
-    \begin{align}
+    \begin{align*}
         \|G_i-G_{i,l}\|+\|K_i-K_{i,l}\|\le Ce^{-cl^\alpha},\qquad
         \|(\mathcal E_i-\mathcal E_{i,l})\otimes\mathrm{id}\|\le Ce^{-cl^\alpha}
-        \notag
-    \end{align}
+    \end{align*}
     for every auxiliary system \cite[Lemma~4.4]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok

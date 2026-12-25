@@ -33,12 +33,11 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     and let $\mathcal R(\xi,\sigma)$ be the connected components (runs, Definition~\ref{def:area_law_fan_runs})
     of the graph joining consecutive $s\in J$ with equal $\lambda_\sigma(s)$. For each
     $H\in\mathcal R(\xi,\sigma)$ and any $s\in H$ (by Lemma~\ref{thm:area_law_fan_run_color}), define
-    \begin{align}
+    \begin{align*}
         T_H & =\bigcup_{s\in H}T_s,
             & \lambda_\sigma(H)                & =\lambda_\sigma(s),
             & \lambda_\sigma^{\mathrm{new}}(H) & =1-\lambda_\sigma(H).
-        \label{eq:area_law_repair_run}
-    \end{align}
+    \end{align*}
     In the example below the exterior color of each segment is written outside
     the square, and there are four runs. Color $0$ is drawn blue and color $1$
     orange; inside the square the regions $T_{H_1},\dots,T_{H_4}$, with heavy boundaries, have
@@ -62,12 +61,11 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \leanok
     \uses{def:area_law_repair_fan,def:area_law_repair_square}
     For a center $v\in\mathbb R^2$, scale $S\in\mathbb R$, and run $H\in\mathcal R(\xi,\sigma)$, define
-    \begin{align}
+    \begin{align*}
         F_{v,S}(x) & =v+d(S)x,
                    & B(v,S,H)  & =F_{v,S}(T_H),
                    & U(v,S,H)  & =\operatorname{int}B(v,S,H).
-        \label{eq:area_law_repair_birth}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 % Source: 10-geometry.tex, lines 404--417 and 486--514;
@@ -147,13 +145,12 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \uses{def:area_law_repair_birth,def:area_law_simultaneous_remnants}
     At generation $j\ge0$, given $(B_i,R_i,\xi_i)_{i\in I}$, parent marks $K$ with $(v_p,S_p,\sigma_p)$,
     and stopping scale $S_*\in\mathbb R$, set
-    \begin{align}
+    \begin{align*}
         K_+ & =\{p\in K:S_*\le d(S_p)\},
             & I_{\mathrm{new}}           & =\{j+1\}\times\coprod_{p\in K_+}\mathcal R(\xi,\sigma_p), \\
         I'  & =I\sqcup I_{\mathrm{new}},
             & Q_K                        & =\bigcup_{p\in K}Q(v_p,S_p),
-        \label{eq:area_law_repair_indices}
-    \end{align}
+    \end{align*}
     and for $i\in I$ and $q=(j+1,p,H)\in I_{\mathrm{new}}$, define
     \begin{align}
         B'_i & =B_i,
@@ -225,11 +222,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     In Definitions~\ref{def:area_law_repair_successor_regions} and
     \ref{def:area_law_repair_terminal_children} with $o=(\sqrt2,\sqrt3)$, if $v_p\in\mathcal M(o,1)$
     and $S_p\ge1$ for all $p\in K$, then
-    \begin{align}
+    \begin{align*}
         \Bigl(\bigcup_{i\in I}R_i\Bigr)\cap\mathbb Z^2
          & \subseteq\Bigl(\bigcup_{x\in I'}R'_x\Bigr)\cup E_{\mathrm{term}}.
-        \label{eq:area_law_repair_next_lattice_cover}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -274,11 +270,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \end{align}
     For $S_*\in\mathbb R$, let $\Phi_{j,S_*}(\mathcal D)$ apply (\ref{eq:area_law_repair_assignment}),
     (\ref{eq:area_law_repair_successor}), and (\ref{eq:area_law_repair_next_marks}), and define
-    \begin{align}
+    \begin{align*}
         \mathcal D_0 & =\mathcal D_{\mathrm{init}},
                      & \mathcal D_{j+1}             & =\Phi_{j,S_*}(\mathcal D_j).
-        \label{eq:area_law_repair_iteration}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 % Source: 10-geometry.tex, geometry:belt-count and geometry:initial-stars,
@@ -322,11 +317,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     $A\subseteq\Lambda$ with $b=|\partial_\Lambda A|$, $C_0\ge2$, $k_0\ge50{,}000{,}000$, and
     $w:K_0\to\mathbb R$ satisfying $w(p)\le\lambda(k+1)^P$ whenever $p\in K_0$, $k\ge k_0$, and
     $S_p^{(0)}\le2^k$,
-    \begin{align}
+    \begin{align*}
         \sum_{p\in K_0}w(p)
          & \le576\lambda B(2C_0+1)^2b.
-        \label{eq:area_law_initial_repair_weighted_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -338,14 +332,14 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     $S_p^{(0)}=2^{\ell_{\kappa(p)}}\le2^{\kappa(p)}$. Partitioning $K_0$ into
     $K_k=\{p\in K_0:\kappa(p)=k\}$ over the finite set $J$ of chosen layers,
     Lemma~\ref{thm:area_law_belt_mark_count} gives $|K_k|\le9|F_k|$ and hence
-    \begin{align}
+    \begin{align*}
         \sum_{p\in K_0}w(p)
          & =\sum_{k\in J}\sum_{p\in K_k}w(p)
         \le\sum_{k\in J}9\lambda(k+1)^P|F_k|
-        \notag \\
+ \\
          & \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
-        \le576\lambda B(2C_0+1)^2b.\notag
-    \end{align}
+        \le576\lambda B(2C_0+1)^2b.
+    \end{align*}
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:belt-count, lines 220--233;
@@ -360,11 +354,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     cut $A\subseteq\Lambda$, $C_0\ge2$, and $k_0\ge50{,}000{,}000$, the initial belt summand
     $\mathcal I_{\mathrm{belt}}=\coprod_{k\ge k_0}\coprod_{z\in F_k}\mathcal R_{k,z}$
     (Definition~\ref{def:area_law_initial_region_indices}) is finite and satisfies
-    \begin{align}
+    \begin{align*}
         |\mathcal I_{\mathrm{belt}}|
          & \le B(2C_0+1)^2|\partial_\Lambda A|.
-        \label{eq:area_law_initial_belt_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -374,11 +367,11 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     Since $J=\{k\ge k_0:F_k\ne\varnothing\}$ is finite
     (Lemma~\ref{thm:area_law_initial_repair_mark_facts}) and $|\mathcal R_{k,z}|\le8$
     (Lemma~\ref{thm:area_law_cell_fan_run_count}),
-    \begin{align}
+    \begin{align*}
         |\mathcal I_{\mathrm{belt}}|
          & =\sum_{k\in J}\sum_{z\in F_k}|\mathcal R_{k,z}|
         \le8\sum_{k\in J}|F_k|
         \le512(2C_0+1)^2|\partial_\Lambda A|\sum_{k\in J}2^{-\delta_0 k/2}
-        \le B(2C_0+1)^2|\partial_\Lambda A|.\notag
-    \end{align}
+        \le B(2C_0+1)^2|\partial_\Lambda A|.
+    \end{align*}
 \end{proof}

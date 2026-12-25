@@ -20,9 +20,9 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.Link}
     \leanok
     The tagged link family is the disjoint union
-    \begin{align}
-        \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr). \notag
-    \end{align}
+    \begin{align*}
+        \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr).
+    \end{align*}
     A gate with participants $P_g=\{r_g,q,q'\}$ has the two star links drawn
     heavy, from the root to the other two participants, and three sample links
     drawn thin, one for each pair:
@@ -44,10 +44,10 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.SampleAt}
     \leanok
     The pair-sample position set and its party restrictions are
-    \begin{align}
+    \begin{align*}
         S   & := \bigsqcup_{g\in G}\{\{p,q\}\subseteq P_g:p\ne q\}, &
-        S_p & := \{s=(g,\{q,q'\})\in S:p\in\{q,q'\}\}. \notag
-    \end{align}
+        S_p & := \{s=(g,\{q,q'\})\in S:p\in\{q,q'\}\}.
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Star and sample edges]
@@ -117,10 +117,10 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.sharedLinkLabels}
     \leanok
     For $\kappa\in\prod_{g\in G}\Lambda_g$ and $j\in J_k^S$, define $\eta(\kappa,j)\in\prod_{\ell\in\mathcal L}D_\ell$ by
-    \begin{align}
+    \begin{align*}
         \eta(\kappa,j)_{(g,\mathrm{star},q)}   & := \kappa_g,   &
-        \eta(\kappa,j)_{(g,\mathrm{sample},s)} & := j_s. \notag
-    \end{align}
+        \eta(\kappa,j)_{(g,\mathrm{sample},s)} & := j_s.
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Local star consistency]
@@ -395,13 +395,12 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.contractedOperator_densityPair_eq}
     \leanok
     With $\Lambda_g=K_g\times B_g$ and $c_g$ from Definition~\ref{def:compression_operator_density_coefficient},
-    \begin{align}
+    \begin{align*}
         \sigma
          & =\sum_{(\xi,\zeta)\in\prod_g(K_g\times B_g)}
         \left(\prod_g w_g a_g(\xi_g)\overline{b_g(\zeta_g)}\right)
         \sum_{j\in J_k^S}\bigotimes_p T_p((\xi,\zeta)_p,j_p).
-        \label{eq:compression_operator_density_pair}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

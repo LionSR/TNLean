@@ -18,19 +18,19 @@ The scanner estimate of \cite[Proposition~9.2]{OpenAI2026AreaLaw} selects a char
     \uses{thm:al_scan_target_typical_window,thm:al_scan_common_status_budget,thm:arealaw-supplied-target-norm-bounds}
     Fix exponents $0<\ell<1$, $0<\kappa<\mu<1-\ell$, $\kappa\le e<1$, $\nu>0$, interaction range $R$, term bound $J$, gap $\Delta$, target-size coefficient $C_T$, and $g=\Delta/\max\{1,J(\|f_{1,\Delta/2}\|_1+1)\}$.
     At scale $n$, set
-    \begin{align}
+    \begin{align*}
         L =\lfloor n^{1-\ell}\rfloor,\quad
         m =\lfloor n^\mu\rfloor,\quad
         K =\lfloor L/(8m)\rfloor,\quad
         D =\lceil n^\kappa\rceil,\quad
         \epsilon =n^{-\nu},\quad
-        a =W/K.\notag
-    \end{align}
+        a =W/K.
+    \end{align*}
     The scale-$n$ source hypotheses specify a range-$R$, bound-$J$, gap-$\Delta$ Hamiltonian on $\Lambda$ with unit ground vector $\Omega$; a collar scan (measuring depth by $\operatorname{dist}_\infty(\cdot,T)$ with anchor-containing supports, $n$ slots per depth row, truncation radius $r_0=\lceil C_{\rm tr}(\log n)^2\rceil$, and charge-list constant $C_1$); a finite target $T$ with $|T|\le C_Tn^2$, $|T_j\setminus T_{j-1}|\le n$ ($1\le j\le L$), and $\operatorname{dist}_\infty(Z_A,T)>2L+10r_0$; and nonempty $X=A\cap T$ and shells $Q_j=A\cap(T_j\setminus T)$ ($0\le j\le L$) satisfying
-    \begin{align}
+    \begin{align*}
         S_\Omega(X)   \le C_en^{1+e},\qquad
-        S_\Omega(Q_j) \le C_e(nL^e+n).\notag
-    \end{align}
+        S_\Omega(Q_j) \le C_e(nL^e+n).
+    \end{align*}
 
     The scanner statement asserts that there exists $C_{\rm tr}>0$ such that for all integers $q\ge2$ and reals $C_e$, there exist constants $C_1,c_a,C,C_\delta>0$, $C_b,C_{l,b},C_l,C_{l,\delta}$, and $N_0$ such that for every $n\ge N_0$ and finite system obeying the source hypotheses:
     \begin{enumerate}
@@ -42,17 +42,17 @@ The scanner estimate of \cite[Proposition~9.2]{OpenAI2026AreaLaw} selects a char
               \end{align}
               its width-$n^{3/5}$ target typical set $E$ is nonempty of size $d_*=|E|$ and mass $0<1-n^{-100}\le z\le1$; and a single label sequence $\lambda_k$ defines replica vectors $\mathrm{pre}_k=\pi_R^{\lambda_k}(\widetilde\Omega\otimes\mathrm{Bell}_{CR})^{\otimes k}$ with $0<\|\mathrm{pre}_k\|\le1$ ($\forall k>0$, prior to choosing $W$).
         \item For every $W\ge1$ with $ar_0^2\le c_a$, comparator parameters
-              \begin{align}
+              \begin{align*}
                   B_{\rm sh}\le C_b(nL^e+n),\qquad
                   B_{\rm exc}\le C_bnD,\qquad
-                  1\le\mathcal B\le C_bnD(\log n)^{C_{l,b}} \notag
-              \end{align}
+                  1\le\mathcal B\le C_bnD(\log n)^{C_{l,b}}
+              \end{align*}
               bound the labelled cut parameters of all completed and pre-charge status cuts by $\mathcal B$ (with marginal moment bounds for $\widetilde\Omega$ using each region's labelled cut bound), and for $k\gg1$ the terminal charge at parameter $1$ satisfies (with $\rho_{\rm end,k}\to0$)
-              \begin{align}
+              \begin{align*}
                   -\frac{\log N_{\rm end,k}^2}{k}
                    & \le2\log d_*-\log z
-                  +W(B_{\rm sh}/z+B_{\rm exc})+\rho_{\rm end,k}.\notag
-              \end{align}
+                  +W(B_{\rm sh}/z+B_{\rm exc})+\rho_{\rm end,k}.
+              \end{align*}
         \item With $\delta_n=C_\delta\epsilon^{-1}(n^{e-\mu}+a^{1/4}(\log n)^{C_{l,\delta}})$, there exists $\rho_k\to0$ such that for $k\gg1$, a selected charge round and $p_k\in[\epsilon/2,\epsilon]$ with filtered norm $N_k>0$, normalized vector $v_k$, and $E_{{\rm def},k}=(\langle v_k,\overline{\widetilde H}_k v_k\rangle-e_t)/(g/2)\ge0$ satisfy
               \begin{align}
                   \frac{\mathcal Q_k(p_k)}{KnD} & \le\delta_n+\rho_k,\notag        \\
@@ -80,10 +80,10 @@ The scanner estimate of \cite[Proposition~9.2]{OpenAI2026AreaLaw} selects a char
     By Lemma~\ref{thm:al_lattice_counts}, range-$R$ anchor multiplicity is at most $\mu_*=2^{2R(R+1)}$; setting $C_1=3\mu_*+1$ and applying Lemma~\ref{thm:arealaw-source-selected-energy} with entropy coefficient $\max\{C_e,1\}$ yields $\widetilde\Omega$, $E$, $\lambda_k$, and a selected point satisfying (\ref{eq:al_scanner_source_trace_distance}), $1-n^{-100}\le z\le1$, $\|\mathrm{pre}_k\|\le1$ (Lemma~\ref{thm:al_augmented_prevector_norm}), and (\ref{eq:al_scanner_source_energy}).
 
     Applying Lemma~\ref{thm:arealaw-supplied-target-norm-bounds} and Lemma~\ref{thm:al_scan_common_status_budget} with cut and norm coefficients $C_{B,\rm cut},C_{B,\rm norm}$, set
-    \begin{align}
+    \begin{align*}
         C_b        =\max\{C_{B,\rm cut},C_{B,\rm norm},
         \max\{C_e,1\}+1,1+3\log q\},\qquad
-        \mathcal B =C_bnD(\log n)^{12}. \notag
-    \end{align}
+        \mathcal B =C_bnD(\log n)^{12}.
+    \end{align*}
     Lemma~\ref{thm:al_positive_prefix_entropy_transfer} gives $B_{\rm sh}=\max\{C_e,1\}(nL^e+n)+n^{-247}$ and $B_{\rm exc}=1+3nD\log q\le C_bnD$, while Lemma~\ref{thm:al_scan_actual_rough_upper} gives the terminal-round bound at parameter $1$ and the rough upper bound at the selected point.
 \end{proof}

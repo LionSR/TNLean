@@ -15,10 +15,9 @@ The proof of \cite[Theorem~1.1]{OpenAI2026AreaLaw} produces the area-law constan
     \leanok
     For $q\ge1$ and $C_2,C_3\in\mathbb R$, set $c_D=\max\{C_3,0\}$,
     $c_M=\max\{C_2,0\}$, and
-    \begin{align}
+    \begin{align*}
         C(q,C_2,C_3) & =c_D\log q+\frac{c_Mc_D}{2}.
-        \label{eq:area_law_proof_constant}
-    \end{align}
+    \end{align*}
     For $N_1,N_2\in\mathbb Z$ and $C_2\in\mathbb R$, let $N_3$ be the collar
     radius threshold at $(C_2,1)$ (Lemma~\ref{thm:area_law_uniform_collar_threshold}), and set
     $n_*(N_1,N_2,C_2)=\max\{N_1,N_2,N_3\}$.
@@ -389,11 +388,10 @@ The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{d
     patch exponent of Definition~\ref{def:peps_range_adaptive_patch_constants}
     at $(20D,60,C_A)$. Using $L_0$, $C_{\rm large}$, and $c_{\rm PEPS}(c)$ of
     Definition~\ref{def:polynomial_peps_explicit_constants} at $(q,D,L_{\rm ang})$, define
-    \begin{align}
+    \begin{align*}
         c_{{\rm PEPS},R} & =c_{\rm PEPS}(c_R),                           &
         C_{{\rm PEPS},R} & =\max\bigl\{C_{\rm large},\,q^{L_0^2}\bigr\}.
-        \label{eq:polynomial_peps_range_constants}
-    \end{align}
+    \end{align*}
     Then $D\ge1$, $c_{{\rm PEPS},R}>0$, and $C_{{\rm PEPS},R}>0$.
 \end{definition}
 
@@ -413,11 +411,10 @@ The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{d
     every range-$R$ ground state $\Omega$ on $\Lambda_L$ admits a
     nonzero PEPS $\Phi$ on $\Lambda_L$ with
     $D_e\le C_{{\rm PEPS},R}L^{c_{{\rm PEPS},R}}$ for all $e$ and
-    \begin{align}
+    \begin{align*}
         \min_{\theta\in\mathbb R}
         \left\|\frac{\Phi}{\|\Phi\|}-e^{i\theta}\Omega\right\| & \le L^{-1}.
-        \label{eq:polynomial_peps_range_error}
-    \end{align}
+    \end{align*}
     In particular, Definition~\ref{def:polynomial_peps_range} holds.
 \end{corollary}
 \begin{proof}

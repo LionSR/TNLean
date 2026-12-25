@@ -7,10 +7,9 @@
     \leanok
     Let $F\subset\mathbb Z^2$ be finite and let $m\ge1$ be an integer.
     For every pair of residues $a,b\in\{0,\ldots,m-1\}$, define
-    \begin{align}
+    \begin{align*}
         B(F;m,a,b) & =\{u\in F:u_1\equiv a\pmod m\ \text{or}\ u_2\equiv b\pmod m\}.
-        \label{eq:area_law_residue_strips}
-    \end{align}
+    \end{align*}
     For $m=4$, $a=1$, $b=2$ and a set $F$ of $57$ cells, $B(F;m,a,b)$ consists of the $26$ gray cells:
     \begin{tnmath}
         \[ \graph[gap=1.3]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and mod(x,4)!=1 and mod(y,4)!=2 \\ : face, gray \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and (mod(x,4)=1 or mod(y,4)=2) \\
@@ -59,17 +58,15 @@
     \uses{def:area_law_hamiltonian}
     For a finite induced domain $\Lambda$ and a cut $A\subseteq\Lambda$, the
     boundary endpoints are the integer endpoints of the crossing edges,
-    \begin{align}
+    \begin{align*}
         Z & =\bigcup_{\{x,y\}\in\partial_\Lambda A}\{x,y\}\subset\mathbb Z^2.
-        \label{eq:area_law_boundary_endpoints}
-    \end{align}
+    \end{align*}
     For a finite set $P\subset\mathbb Z^2$ of parent indices, its dyadic child
     indices are
-    \begin{align}
+    \begin{align*}
         \operatorname{Ch}(P) & =
         \{2z+\varepsilon:z\in P,\ \varepsilon\in\{0,1\}^2\}.
-        \label{eq:area_law_dyadic_children}
-    \end{align}
+    \end{align*}
     These are the four children of each parent in a translated dyadic mesh.
     For $P=\{(0,0),(1,0),(1,1)\}$ the picture has $u\in P$ on the left and the $12$ indices of $\operatorname{Ch}(P)$ on the right:
     \begin{tnmath}
@@ -89,14 +86,13 @@
     \uses{def:area_law_cell_counts,def:area_law_template,def:area_law_hamiltonian}
     For every finite $T\subset\mathbb Z^2$, integer $r\ge0$, finite parent
     set $P$, and finite induced domain with cut $A$, one has
-    \begin{align}
+    \begin{align*}
         |(T+[-r,r]^2)\cap\mathbb Z^2| & \le(2r+1)^2|T|,
-        \label{eq:area_law_dilation_count}                        \\
+                        \\
         |Z|                           & \le2|\partial_\Lambda A|,
-        \label{eq:area_law_endpoint_count}                        \\
+                        \\
         |\operatorname{Ch}(P)|        & =4|P|.
-        \label{eq:area_law_children_count}
-    \end{align}
+    \end{align*}
     These cardinality estimates are ingredients in the layer count of
     \cite[Section~11]{OpenAI2026AreaLaw}; no connectedness assumption is needed.
 \end{lemma}

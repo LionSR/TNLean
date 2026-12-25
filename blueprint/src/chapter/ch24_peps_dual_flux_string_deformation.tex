@@ -253,11 +253,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{thm:peps_dual_flux_potential,thm:peps_dual_flux_gauge_absorption}
     With $f$ from Lemma~\ref{thm:peps_dual_flux_potential} and $k(v)=g^{f(v)}$,
     single-generator exponentiation gives
-    \begin{align}
+    \begin{align*}
         u_h^q(v) & =k(v+(1,0))u_h^p(v)k(v)^{-1}, &
         u_v^q(v) & =k(v)u_v^p(v)k(v+(0,1))^{-1},
-        \label{eq:peps_dual_label_gauge}
-    \end{align}
+    \end{align*}
     with $k=1$ on $R^c$, so Lemma~\ref{thm:peps_dual_flux_gauge_absorption}
     gives $\Psi_p^E(\sigma)=\Psi_q^E(\sigma)$.
 \end{proof}
@@ -436,11 +435,10 @@ of bonds incident to $s=(x+1,y+1)$.
     and $\delta=[y+1=c_y]$. On an allowed square with support
     $(x+1,y+1)\in R$, we have $(x+1,y+1)\ne c$, so at least one indicator
     vanishes and
-    \begin{align}
+    \begin{align*}
         W_c(\mathrm{EN}_{x,y})=u^\epsilon v^\delta
         =v^\delta u^\epsilon=W_c(\mathrm{NE}_{x,y}).
-        \label{eq:peps_restricted_seam_square}
-    \end{align}
+    \end{align*}
     The origin statement is the case $c=(0,0)$.
 \end{proof}
 
@@ -519,10 +517,9 @@ of bonds incident to $s=(x+1,y+1)$.
     squares preserve transport by local flatness. Composition respects
     equality, and for reversal each $F_p$ is bijective with inverse
     $F_{p^{-1}}$, giving
-    \begin{align}
+    \begin{align*}
         F_q(F_{p^{-1}}z)=F_p(F_{p^{-1}}z)=z=F_q(F_{q^{-1}}z),
-        \label{eq:peps_flat_transport_reverse}
-    \end{align}
+    \end{align*}
     from which injectivity of $F_q$ yields $F_{p^{-1}}z=F_{q^{-1}}z$.
 \end{proof}
 
@@ -540,12 +537,11 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{lem:peps_dual_flat_transport_invariance}
     Necessity is Lemma~\ref{lem:peps_dual_flat_transport_invariance}. For
     sufficiency, define the path-class fibres and step actions based at $a$ by
-    \begin{align}
+    \begin{align*}
         Y_b=\{\text{paths }a\to b\}/{\sim_R},\qquad
         F_e([r])=[re],\qquad
         F_p([1_a])=[p].
-        \label{eq:peps_flat_transport_path_classes}
-    \end{align}
+    \end{align*}
     Backtracks verify reversibility and allowed squares verify local flatness.
     Evaluating the hypothesis at $[1_a]$ gives $[p]=[q]$, hence $p\sim_R q$.
 \end{proof}
@@ -600,11 +596,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_finite_presentation,def:peps_dual_flux_homotopy}
     For $w,h>0$, any finite support $R\subseteq X$, and parallel dual paths
     $p,q:a\to b$,
-    \begin{align}
+    \begin{align*}
         p\sim_R q\quad\Longleftrightarrow\quad
         \pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q)).
-        \label{eq:peps_dual_finite_presentation_classification}
-    \end{align}
+    \end{align*}
     Separate native step labels are retained at periods one and two.
 \end{lemma}
 \begin{proof}\leanok
@@ -667,14 +662,13 @@ of bonds incident to $s=(x+1,y+1)$.
     \leanok
     \uses{def:peps_dual_reduced_edge_word,def:peps_dual_flux_homotopy}
     For $w,h>0$ and parallel dual paths $p,q:a\to b$,
-    \begin{align}
+    \begin{align*}
         p\sim_\varnothing q
         \quad\Longleftrightarrow\quad
         \operatorname{red}(p)=\operatorname{red}(q)
         \quad\Longleftrightarrow\quad
         D_\varnothing(p,q)=\mathrm{true}.
-        \label{eq:peps_dual_empty_support_classification}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dual_path_word,lem:peps_dual_flat_transport_invariance,
@@ -701,11 +695,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \end{tnmath}
     Define free-group endomorphisms $\sigma_v^{\rm W}$ and $\sigma_v^{\rm S}$
     fixing all other generators by
-    \begin{align}
+    \begin{align*}
         \sigma_v^{\rm W}(C) & =D^{-1}BA, &
         \sigma_v^{\rm S}(A) & =B^{-1}DC.
-        \label{eq:peps_dual_face_generator_substitution}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Removal and locality of a native face relation]%
@@ -726,11 +719,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_face_generator_elimination}
     The transverse period bound makes the opposite parallel side generators
     distinct, giving
-    \begin{align}
+    \begin{align*}
         BA(D^{-1}BA)^{-1}D^{-1}=1,\qquad
         B(B^{-1}DC)C^{-1}D^{-1}=1.
-        \label{eq:peps_dual_face_elimination_cancellation}
-    \end{align}
+    \end{align*}
     Only the two faces sharing the eliminated generator contain it, so the
     stated base inequalities leave all four letters of $r_u^{\rm face}$ fixed.
 \end{proof}
@@ -750,11 +742,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_face_generator_elimination}
     The flatness condition $\varphi(r_v^{\rm face})=1$ rearranges to
     $\varphi(B)\varphi(A)=\varphi(D)\varphi(C)$, which yields
-    \begin{align}
+    \begin{align*}
         \varphi(C) & =\varphi(D)^{-1}\varphi(B)\varphi(A), &
         \varphi(A) & =\varphi(B)^{-1}\varphi(D)\varphi(C).
-        \label{eq:peps_dual_face_elimination_flat_equation}
-    \end{align}
+    \end{align*}
     Both substitutions therefore preserve $\varphi$ on every generator.
 \end{proof}
 
@@ -817,11 +808,10 @@ of bonds incident to $s=(x+1,y+1)$.
     Let $w,h>0$ and $R\subseteq X$. If a tagged list $l$ uses only faces with
     $v+(1,1)\in R$ and satisfies $\Sigma_l(r_v^{\rm face})=1$ for all $v$ with
     $v+(1,1)\in R$, then every pair of parallel paths $p,q:a\to b$ satisfies
-    \begin{align}
+    \begin{align*}
         p\sim_R q\quad\Longleftrightarrow\quad
         \Sigma_l(W^{\rm FG}(p))=\Sigma_l(W^{\rm FG}(q)).
-        \label{eq:peps_dual_face_certificate_classification}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_dual_flat_transport_invariance,
@@ -848,13 +838,12 @@ of bonds incident to $s=(x+1,y+1)$.
     Let $w,h>0$ and $R\subsetneq X$. There exists a tagged list $l$ of length
     at most $|X|$, using only allowed faces, such that for all parallel dual
     paths $p,q:a\to b$,
-    \begin{align}
+    \begin{align*}
         p\sim_R q
         \quad\Longleftrightarrow\quad
         \operatorname{red}(\Sigma_l(W^{\rm FG}(p)))
         =\operatorname{red}(\Sigma_l(W^{\rm FG}(q))).
-        \label{eq:peps_dual_proper_support_normal_form}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_dual_finite_face_elimination,
@@ -919,15 +908,14 @@ of bonds incident to $s=(x+1,y+1)$.
         def:peps_dual_flux_displacement}
     For $w,h>0$, $R\subseteq X$, and finite parallel labelled dual paths
     $p,q:a\to b$, define the computable Boolean decision
-    \begin{align}
+    \begin{align*}
         D_R(p,q)=
         \begin{cases}
             [\,d(p)=d(q)\,],                                     & R=X,    \\
             [\,\operatorname{red}(\Sigma_{l_R}(W^{\rm FG}(p)))
             =\operatorname{red}(\Sigma_{l_R}(W^{\rm FG}(q)))\,], & R\ne X,
         \end{cases}
-        \label{eq:peps_dual_homotopy_decision}
-    \end{align}
+    \end{align*}
     reading $W^{\rm FG}(p)$ and $W^{\rm FG}(q)$ from their finite signed native
     letter lists.
 \end{definition}
@@ -970,9 +958,9 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_flux_curl}
     For any native vertex gauge $k:X\to G$, bond labels $u$, and plaquette
     $z\in X$, the clockwise plaquette holonomy transforms by conjugation,
-    \begin{align}
-        H_{k\cdot u}(z) & =k(z)H_u(z)k(z)^{-1}, \notag
-    \end{align}
+    \begin{align*}
+        H_{k\cdot u}(z) & =k(z)H_u(z)k(z)^{-1},
+    \end{align*}
     so native vertex gauges preserve every plaquette's holonomy conjugacy class
     and triviality \cite[Lemma~6.14]{Schuch2010PEPS}. For the resulting
     four-spin reduced-density separation and endpoint immobility across all
@@ -1370,10 +1358,9 @@ primal corners.
     $\Psi_t(B)$ contracted against an arbitrary (possibly correlated) perimeter
     boundary tensor $B:G^{\mathcal L_{W,H}}\to\mathbb C$, and its simultaneous
     left group average
-    \begin{align}
+    \begin{align*}
         (\Pi_G B)(\theta) = \frac{1}{|G|}\sum_{g\in G}B(g\cdot\theta).
-        \label{eq:peps_square_perimeter_average}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Open-boundary vacuum nonvanishing, arbitrary-boundary reduced density, and unconditional avoiding detours]%
@@ -1462,11 +1449,10 @@ primal corners.
     matrix of $\Psi^{\tilde u_q}_S$ as $\gamma_S T_{H_q}$, where $H_q\le G$ is
     the centralizer of all edge labels inside $S$. Contracting with $B$ and
     using the left $G$-invariance of $M_R$ yields
-    \begin{align}
+    \begin{align*}
         M_q(B)M_q(B)^\dagger & = \bigl(\gamma_S\,c_{H_q}(B)\bigr)M_R M_R^\dagger,                 \\
         c_{H_q}(B)           & = \sum_{x\in H_q}\sum_\theta\overline{B(x\cdot\theta)}\,B(\theta).
-        \label{eq:peps_square_open_boundary_gram}
-    \end{align}
+    \end{align*}
     Because $|H_q|\,c_{H_q}(B)=\sum_\theta\bigl|\sum_{x\in H_q}B(x\cdot\theta)\bigr|^2$
     and $|H_q|\sum_{g\in G}B(g\cdot\theta)=\sum_{g\in G}\sum_{x\in H_q}B(x\cdot(g\cdot\theta))$,
     the hypothesis $\Pi_G B\ne0$ forces $c_{H_q}(B)\ne0$ and hence
@@ -1522,11 +1508,10 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     site tensor $A$ produces the labelled-bond torus state $\Psi^{\rm lab}_u$.
 
     For $w,h\ge2$ and each plaquette $q=(x,y)\in X$, let
-    \begin{align}
+    \begin{align*}
         S_q^{\rm lab}
         = \{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}
-        \notag
-    \end{align}
+    \end{align*}
     be its four-corner plaquette region, with internal labelled bonds connecting
     adjacent corners around $q$. Contracting the four copies of $A$ along these
     internal bonds with identity bond weights over every open perimeter boundary
@@ -1564,13 +1549,12 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
               defines a local plaquette parent interaction.
         \item For any local plaquette parent interaction $P_q$ and any global
               state $\Psi\in(\C^d)^X$,
-              \begin{align}
+              \begin{align*}
                   \bigl(P_q\otimes I_{(S_q^{\rm lab})^c}\bigr)\Psi = 0
                   \iff
                   \forall\tau\in(\mathrm{Fin}\,d)^{(S_q^{\rm lab})^c},\;
                   \Psi(\cdot,\tau)\in\mathcal G_q^{\rm lab}.
-                  \notag
-              \end{align}
+              \end{align*}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -1744,14 +1728,13 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     orthogonal projective measurement $(\{Q_C\}_C,Q_\perp)$ on
     $(\C^d)^{S_q^{\rm lab}}$ such that $Q_{[1]}v=v$ for all
     $v\in\mathcal G_q^{\rm lab}$ and, for every bond labelling $u$,
-    \begin{align}
+    \begin{align*}
         Q_C M^{\rm lab}_{u,S_q^{\rm lab}}
          & = \mathbf1_{\{C=[H_u(q)]\}} M^{\rm lab}_{u,S_q^{\rm lab}},
-        \notag                                                        \\
+                                                        \\
         Q_\perp M^{\rm lab}_{u,S_q^{\rm lab}}
          & = 0.
-        \notag
-    \end{align}
+    \end{align*}
     In particular, for every $g\in G$ and finite dual path $p:a\to b$, $Q$
     directly measures $[g^{\delta_a(q)-\delta_b(q)}]$ on all tori $w,h\ge2$
     \cite[Definition~6.13 and Theorem~6.15]{Schuch2010PEPS}.
@@ -1809,12 +1792,11 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
               total Hamiltonian $H_{\rm tot}=\sum_{q\in X}(P_q\otimes I)$ and
               every pair $g,h\in G$, the nonzero torus closure $\Psi_{g,h}$
               satisfies
-              \begin{align}
+              \begin{align*}
                   H_{\rm tot}\Psi_{g,h}=0
                   \quad\Longleftrightarrow\quad
                   gh=hg
-                  \notag
-              \end{align}
+              \end{align*}
               \cite[Theorem~5.5 and Definition~5.6]{Schuch2010PEPS}.
     \end{enumerate}
 \end{theorem}

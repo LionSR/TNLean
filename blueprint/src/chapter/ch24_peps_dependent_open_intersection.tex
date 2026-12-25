@@ -371,11 +371,10 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     $\psi=\sum_a c(a)b_{Q^{C_0}(a)}$. Since $I\ne\varnothing$ and
     $(P_v^f)^2=P_v^f$, $\mathcal P^f\psi=\psi$, and
     Lemma~\ref{thm:peps_open_product_in_cut} gives
-    \begin{align}
+    \begin{align*}
         \psi=\sum_a c(a)\mathcal P^f b_{Q^{C_0}(a)}
         \in\mathcal S_{A^f,C_0}.
-        \label{eq:peps_partial_projected_sum}
-    \end{align}
+    \end{align*}
     Conversely, $C_0\subseteq C_i$ implies
     $\mathcal S_{A^f,C_0}\subseteq\mathcal S_{A^f,C_i}$ by
     Lemma~\ref{thm:peps_cut_space_mono}.
@@ -389,10 +388,9 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     Suppose every $Y_v$ is finite and $T_v$ is $G$-injective for $\rho_v^f$.
     Under the hypotheses of Lemma~\ref{thm:peps_partial_open_cut_intersection}
     on $(C_i)_{i\in I}$ and $C_0$,
-    \begin{align}
+    \begin{align*}
         \bigcap_{i\in I}\mathcal S_{A,C_i}=\mathcal S_{A,C_0}.
-        \label{eq:peps_open_cut_intersection}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_left_inverse,thm:peps_partial_open_cut_intersection,thm:peps_cut_space_physical_image}
@@ -404,13 +402,12 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     $\mathcal T(\mathcal S_{A^f,C})=\mathcal S_{A,C}$, and
     $\mathcal T\mathcal L|_{\mathcal S_{A,C}}=\Id$. Applying
     (\ref{eq:peps_partial_open_intersection}) gives
-    \begin{align}
+    \begin{align*}
         \bigcap_i\mathcal S_{A,C_i}
         =\mathcal T\left(\bigcap_i\mathcal S_{A^f,C_i}\right)
         =\mathcal T(\mathcal S_{A^f,C_0})
         =\mathcal S_{A,C_0}.
-        \label{eq:peps_open_inverse_transport}
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \subsection{Lifted regional contractions and physical support}
@@ -475,16 +472,15 @@ outside $\Omega$ as part of one joint boundary.
     Since $(\sigma[v\leftarrow s])_{\Omega^c}=\sigma_{\Omega^c}$ by
     Definition~\ref{def:peps_outside_physical_config}, separating the factor at
     $v\in\Omega$ in (\ref{eq:peps_lifted_cut}) gives
-    \begin{align}
+    \begin{align*}
         \psi(\sigma[v\leftarrow s])
          & =\sum_\beta a_\beta A_v((R\beta)_v,s)\in\operatorname{im}T_v,
-        \label{eq:peps_lifted_local_slice}                               \\
+                               \\
         a_\beta
          & =M(r_C\beta,\sigma_{\Omega^c})w_C(\beta)
         \prod_{w\in\Omega\setminus\{v\}}
         A_w((R\beta)_w,\sigma_w).
-        \nonumber
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Covering regions force product physical support]%
@@ -614,11 +610,10 @@ outside $\Omega$ as part of one joint boundary.
     $\Omega$, so $w_C(\beta)$ is invariant and
     $(r_C\beta)[\Omega^c\leftarrow\xi]$ becomes $r_C\beta$. Summing the new
     outside virtual indices yields
-    \begin{align}
+    \begin{align*}
         (T_vL_v)_{\sigma_v,\tau_v}
         =\sum_{\eta\in\mathcal X_v}A_v(\eta,\sigma_v)L_v(\eta,\tau_v),
-        \label{eq:peps_outside_local_composition}
-    \end{align}
+    \end{align*}
     and interchanging the remaining sums gives (\ref{eq:peps_reconstructed_contraction}).
 \end{proof}
 
@@ -670,12 +665,11 @@ outside $\Omega$ as part of one joint boundary.
     In particular, $\widehat{\mathcal S}_{A,\Omega,C}=\mathcal S_{A,C}$ if
     $T_v$ is surjective for all $v\notin\Omega$, and for two pairs
     $(\Omega,C),(\Xi,E)$ with $v\in\Omega\cup\Xi$ or $T_v$ surjective for all $v$,
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal S}_{A,\Omega,C}
         \cap\widehat{\mathcal S}_{A,\Xi,E}
         =\mathcal S_{A,C}\cap\mathcal S_{A,E}.
-        \label{eq:peps_two_lifted_intersection}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_lifted_cover_support,thm:peps_lifted_cut_reconstruction,thm:peps_full_cut_in_lifted_support}

@@ -16,9 +16,9 @@ closures, with distances measured in the sup metric.
     For any origin, finite endpoint set $Z$, integer width $C_0\ge 0$,
     and layer index $k$, every $x\in\overline{N_k}$ admits
     an endpoint $z\in Z$ with
-    \begin{align}
+    \begin{align*}
         d_\infty(x,z)\le(C_0+1)2^k.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures,thm:area_law_dyadic_indices,thm:area_law_dyadic_cell_distance}
@@ -34,9 +34,9 @@ closures, with distances measured in the sup metric.
     \uses{def:area_law_dyadic_layers}
     For any origin, finite endpoint set $Z$ and integer width $C_0\ge0$, let $k\ge k_0+1$,
     $x\in\overline{N_{k_0}}$, and $y\in\overline{D_k}$. Then
-    \begin{align}
+    \begin{align*}
         (C_0-1)2^{k_0}\le d_\infty(x,y).
-    \end{align}
+    \end{align*}
     In particular, this is a positive separation when $C_0\ge2$.
     For one endpoint $z$ in the cell with index $(0,0)$ and $C_0=2$, the distance is $2\cdot2^{k_0}$, on the left and
     below $N_{k_0}$:
@@ -53,10 +53,10 @@ closures, with distances measured in the sup metric.
     $d_\infty(x,z)\le(C_0+1)2^{k_0}$. The layer bound gives
     $C_0 2^k\le d_\infty(y,z)$, while $2^k\ge2\cdot2^{k_0}$.
     The triangle inequality now yields
-    \begin{align}
+    \begin{align*}
         d_\infty(x,y) & \ge C_0 2^k-(C_0+1)2^{k_0}
         \ge(C_0-1)2^{k_0}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Only the initial layer can meet the dummy]

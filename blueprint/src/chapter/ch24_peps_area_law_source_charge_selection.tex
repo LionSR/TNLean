@@ -12,12 +12,11 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     \leanok
     \uses{def:al_scan_auxiliary_coordinates}
     For finite $V$, $q,d,k\in\mathbb N$, $\Omega\in\mathcal H_V$, and a symmetric-group label $\lambda$ on $k$ copies, let $v$ be the physical Schmidt--Bell prevector in global coordinates and $\mathrm{pre}=Uv$ its image under the augmented-site coordinate isometry $U$ (Definition~\ref{def:al_scan_auxiliary_coordinates}). For a physical operator $H$ with replica means $H_{\rm glob}$ and $H_{\rm aug}=UH_{\rm glob}U^{-1}$ (extended by $I$ on the two auxiliary registers), if $v\ne0$ and $H_{\rm glob}v=e v$ ($e\in\mathbb R$), then
-    \begin{align}
+    \begin{align*}
         \mathrm{pre}            & \ne0,                    &
         \mathrm{pre}            & \in\mathcal H_{\rm sym}, &
         H_{\rm aug}\mathrm{pre} & =e\,\mathrm{pre},
-        \label{eq:arealaw-augmented-prevector-properties}
-    \end{align}
+    \end{align*}
     where $\mathcal H_{\rm sym}$ is the replica-symmetric subspace (\cite[Section~8, lines~130--153 and~421--438]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}
@@ -33,11 +32,11 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     \uses{def:arealaw-rough-endpoint-remainder}
     Let $k,n,m,D,K\in\mathbb Z_{>0}$, $d\in\mathbb N$, $a,C_1,w>0$, $W=aK$, and $\rho=ka/(2(C_1+1)nD)$.
     If $A,B,T,b,c,C_i,C_b,\mathcal Q\in\mathbb R$ satisfy
-    \begin{align}
+    \begin{align*}
         \frac A k  & \leq B+R_k^{\rm end}(d,c,K,C_i),        &
         b          & \leq C_b\log(k+2),                      &
-        \mathcal Q & \leq\frac{A+2nm(kT+b)}{\rho nmw},\notag
-    \end{align}
+        \mathcal Q & \leq\frac{A+2nm(kT+b)}{\rho nmw},
+    \end{align*}
     then (\cite[Section~9, lines~457--490]{OpenAI2026AreaLaw})
     \begin{align}
         \frac{\mathcal Q}{KnD}
@@ -91,52 +90,51 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     Then $m,M>0$, $8Km\leq L$, $|S_0|\leq(C_T+1)n^2$,
     $X\subseteq S_0$, and the truncated Hamiltonian $\widetilde H$ has a unit ground vector
     $\widetilde\Omega$ with energy $e_t$ and projector gap $g/2$ satisfying
-    \begin{align}
+    \begin{align*}
         0\leq e_t    & \leq\varepsilon_t,                       &
         \operatorname{dist}_{\rm tr}
         (|\widetilde\Omega\rangle\langle\widetilde\Omega|,
         |\Omega\rangle\langle\Omega|)
                      & \leq\sqrt{2\varepsilon_t/g},             &
-        \mathcal B_X & \leq C_{\rm target}n(\log n)^{12}.\notag
-    \end{align}
+        \mathcal B_X & \leq C_{\rm target}n(\log n)^{12}.
+    \end{align*}
     With target-marginal eigenvalues $p_i$ and $S_X=S_{\widetilde\Omega}(X)$, the typical set
     $E=\{i:p_i>0,\ |{-\log p_i}-S_X|\leq w\}$ has cardinality $d=|E|>0$, mass $z=\sum_{i\in E}p_i\in[1-\delta_t,1]$, and $e^{-S_X-w}\leq p_i\leq e^{-S_X+w}$ for $i\in E$.
 
     Let $\psi$ be the normalized Schmidt vector restricted to $E$ with auxiliary entropy $S'$. There exist labels $\lambda_k$ and physical Schmidt--Bell prevectors $\mathrm{pre}_k$ (fixed before $W$) satisfying
     $0<\|\mathrm{pre}_k\|\leq1$ ($k>0$), $\log\dim\lambda_k-kS'=o(k)$, and eventually
-    \begin{align}
+    \begin{align*}
         \|(I\otimes P_{\lambda_k})\psi^{\otimes k}\|^2
-         & \geq\frac1{2(k+1)^{d^2}}.\notag
-    \end{align}
+         & \geq\frac1{2(k+1)^{d^2}}.
+    \end{align*}
     For any $W>0$, set $a=W/K$ and $\ell_{\dim}=1+(2r_0+1)^2\log q$, suppose $a\ell_{\dim}\leq c_t$, and define
-    \begin{align}
-        B_{\rm sh}  & =C_e(nL^\eta+n)+n^{-247},\notag                   \\
+    \begin{align*}
+        B_{\rm sh}  & =C_e(nL^\eta+n)+n^{-247},                   \\
         B_{\rm rough}
                     & =2\log d-\log z+
-        W\left(\frac{B_{\rm sh}}z+1+3nD\log q\right),\notag             \\
+        W\left(\frac{B_{\rm sh}}z+1+3nD\log q\right),             \\
         T_{\rm ent} & =C_{\rm ent}aK\,a^{1/4}\ell_{\dim}^{e_{\rm ent}}.
-        \label{eq:arealaw-charge-budgets}
-    \end{align}
+    \end{align*}
     Then there exist $C_b,c_U,c_R,C_i\ge0$, $0\leq b_k\leq C_b\log(k+2)$, and $r_k\geq0$ with $r_k\to0$ (chosen before $[p_0,p_1]$) such that
-    \begin{align}
+    \begin{align*}
         R_k^{\rm Bell}(d,c,K)
-         & =\frac{\log4+(d^2+cK)\log(k+2)}k,\notag \\
+         & =\frac{\log4+(d^2+cK)\log(k+2)}k, \\
         R_k^{\rm end}
          & =R_k^{\rm Bell}(d,c_R,K)
-        +(C_i+2nmC_b)\frac{\log(k+2)}k\to 0,\notag
-    \end{align}
+        +(C_i+2nmC_b)\frac{\log(k+2)}k\to 0,
+    \end{align*}
     and for every $0<p_0<p_1<1$ and all sufficiently large $k$, some charge
     round $s_k<nm$ and $p_k\in[p_0,p_1]$ with entropy defect $\mathcal Q_k$ and root metric $\mathcal M_k$, setting
-    \begin{align}
+    \begin{align*}
         N_k^2 & =\|\mathcal M_k^{-1/4}\mathrm{pre}_k\|^2,
-        \qquad v_k=\mathcal M_k^{-1/4}\mathrm{pre}_k/N_k,\notag \\
+        \qquad v_k=\mathcal M_k^{-1/4}\mathrm{pre}_k/N_k, \\
         \mu_k & =\operatorname{Re}\langle v_k,
-        \overline{\widetilde H}_k v_k\rangle,\notag             \\
+        \overline{\widetilde H}_k v_k\rangle,             \\
         \operatorname{cap}_k
               & =CW^2n^\ell D^2(\log n)^{C_l}
         \left[(1-p_k)\left(\frac{\mathcal Q_k}{KnD}\right)^{1/8}
-            +(1-p_k)n^{-P}+p_k\right],\notag
-    \end{align}
+            +(1-p_k)n^{-P}+p_k\right],
+    \end{align*}
     satisfy
     \begin{align}
         \frac{\mathcal Q_k}{KnD}
@@ -178,19 +176,18 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     Fix $R\in\mathbb N$, $J\geq0$, $\Delta>0$, and $C_T\geq0$, with $C_{\rm tr}>0$ as in Lemma~\ref{thm:arealaw-source-charge-selection}. For every $q\geq1$, $C_1>0$, and $m_*\in\mathbb N$ with $3m_*\leq C_1$, there exist $C_{\rm target}>0$ and $0<c\leq1/2$; for every admissible $(\ell,\mu,\kappa,\nu,e_{\rm in})$ and $C_e\geq0$ there exist $C_\delta>0$, $C_{l,\delta}\geq0$, and $N\geq2$ (preceding the physical instance and $W$).
 
     Under the geometric hypotheses and scales (\ref{eq:arealaw-scanner-scales}) of Lemma~\ref{thm:arealaw-source-charge-selection} for $n\ge N$ and $X=A\cap T$, assume that for $0\leq j\leq L$,
-    \begin{align}
+    \begin{align*}
         S_\Omega(X) & \leq C_en^{1+e_{\rm in}},          &
         S_\Omega(\{x\in A:0<d(x)\leq j\})
-                    & \leq C_e(nL^{e_{\rm in}}+n).\notag
-    \end{align}
+                    & \leq C_e(nL^{e_{\rm in}}+n).
+    \end{align*}
     Then $1\le 2r_0\le D\le m/4$ and $K\ge8$, which are not assumed here, and $(\widetilde\Omega,E,z,\lambda_k,\mathrm{pre}_k)$ from Lemma~\ref{thm:arealaw-source-charge-selection} is fixed before $W$.
     For any $W\geq1$ with $a=W/K$, $\varepsilon=n^{-\nu}$, and $ar_0^2\leq c$, set
-    \begin{align}
+    \begin{align*}
         \delta_n
          & =C_\delta\varepsilon^{-1}
         \left(n^{e_{\rm in}-\mu}+a^{1/4}(\log n)^{C_{l,\delta}}\right).
-        \label{eq:arealaw-source-density}
-    \end{align}
+    \end{align*}
     There exist $\rho_k,\rho_{E,k}\ge0$ tending to $0$ such that for all sufficiently large $k$, some $(s_k,p_k)\in\{0,\ldots,nm-1\}\times[\varepsilon/2,\varepsilon]$ satisfies $N_k^2>0$, the last bound of (\ref{eq:arealaw-charge-selection}) at $\eta=e_{\rm in}$, $\mathcal Q_k/(KnD)\leq\delta_n+\rho_k$, and
     \begin{align}
         \frac{\mu_k-e_t}{g/2}
@@ -227,12 +224,12 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 
     Fix $W\geq1$, $a=W/K$, and assume $ar_0^2\leq1/2$.
     At each $(s,p)$ ($s<nm$, $p\in\mathbb R$ projected to $[0,1]$), let $\mathcal M_k$ be the root metric with band exponent $a/2$, and set
-    \begin{align}
+    \begin{align*}
         N_k^2 & =\|\mathcal M_k^{-1/4}\mathrm{pre}_k\|^2, &
         v_k   & =\mathcal M_k^{-1/4}\mathrm{pre}_k/N_k,   &
         D_k   & =\frac{\operatorname{Re}\langle v_k,
-            \overline{\widetilde H}_k v_k\rangle-e_t}{g/2}.\notag
-    \end{align}
+            \overline{\widetilde H}_k v_k\rangle-e_t}{g/2}.
+    \end{align*}
     Then there exist $c_R,C_{f,R}\geq0$ (fixed before $k,s,p$) such that $R_k^{(a)}\to0$ in
     (\ref{eq:actual_rough_weight_label_remainder}), and for every $k>0$ and $0<\tau\leq1/2$, $N_k^2>0$, $\|v_k\|=1$, $D_k\geq0$, and
     \begin{align}
@@ -244,17 +241,17 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     \end{align}
 
     If moreover $a\sqrt{\mathcal B}\leq\min\{c_0,1\}/10$, then for each terminal $j$, band $b$, and regions $Q_{jb},Y_{jb},U_{jb}$, setting
-    \begin{align}
+    \begin{align*}
         G^-_{jb}                       & =S_{\widetilde\Omega}(Q_{jb})
         +S_{\widetilde\Omega}((Q_{jb}\cup Y_{jb})^c)
-        -S_{\widetilde\Omega}(Y_{jb}),\notag                                               \\
+        -S_{\widetilde\Omega}(Y_{jb}),                                               \\
         G^+_{jb}                       & =S_{\widetilde\Omega}(U_{jb})
         +S_{\widetilde\Omega}(U_{jb}\cup Y_{jb})
-        -S_{\widetilde\Omega}(Y_{jb}),\notag                                               \\
-        G_*                            & =\max\bigl(\{0\}\cup\{G^-_{jb}:j,b\}\bigr),\notag \\
+        -S_{\widetilde\Omega}(Y_{jb}),                                               \\
+        G_*                            & =\max\bigl(\{0\}\cup\{G^-_{jb}:j,b\}\bigr), \\
         L_b                            & =2S'+(1-\tau)\sum_jw_jG^-_{jb}
-        -2\tau\log d-(3+1/a)h(\tau)-25C_0\mathcal B a,\notag
-    \end{align}
+        -2\tau\log d-(3+1/a)h(\tau)-25C_0\mathcal B a,
+    \end{align*}
     with tree weights $w_j$ at $(s,p)$, there exist $c_U,c_L,C_{f,L}\geq0$ (fixed before $k,s,p,\tau$) such that $R_k^+=[\log4+(d^2+c_UK)\log(k+2)]/k\to0$, $R_k^-\to0$ (Definition~\ref{def:actual_sharp_lower_remainder}), and for all sufficiently large $k$, $s<nm$, $p\in\mathbb R$, and $0<\tau\leq1/2$,
     \begin{align}
         -\frac{\log N_k^2}{k}
