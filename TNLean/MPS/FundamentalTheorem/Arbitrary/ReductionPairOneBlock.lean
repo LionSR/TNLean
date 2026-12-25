@@ -124,15 +124,11 @@ private theorem exists_add_eq_and_nilpotent (h : IsReduction B C P E) (hBC : Sam
   have hKtr : ∀ w : List α, w ≠ [] → traceWord K' w = 0 := fun w hw =>
     traceWord_eq_zero_of_forall_ofWord_smul_eq_zero
       (n := Module.finrank ℂ (K' × (B.WordModule ⧸ U'))) (fun u hu k => by
-        have h0 := hprod hu.ge (k, 0)
-        rw [Prod.smul_mk, Prod.mk_eq_zero] at h0
-        exact h0.1) hw
+        simpa using congrArg Prod.fst (hprod hu.ge (k, 0))) hw
   have hQtr : ∀ w : List α, w ≠ [] → traceWord (B.WordModule ⧸ U') w = 0 := fun w hw =>
     traceWord_eq_zero_of_forall_ofWord_smul_eq_zero
       (n := Module.finrank ℂ (K' × (B.WordModule ⧸ U'))) (fun u hu k => by
-        have h0 := hprod hu.ge (0, k)
-        rw [Prod.smul_mk, Prod.mk_eq_zero] at h0
-        exact h0.2) hw
+        simpa using congrArg Prod.snd (hprod hu.ge (0, k))) hw
   refine ⟨Module.finrank ℂ K', Module.finrank ℂ (B.WordModule ⧸ U'), ?_, fun w hw x hx => ?_,
     fun w hw y => ?_⟩
   · have hE : Function.Injective (Matrix.toLin' E) := fun v v' hvv' => by
@@ -158,17 +154,8 @@ private theorem exists_add_eq_and_nilpotent (h : IsReduction B C P E) (hBC : Sam
       (Submodule.Quotient.restrictScalarsEquiv ℂ U').finrank_eq
     have hQ := Submodule.finrank_quotient_add_finrank (U'.restrictScalars ℂ)
     rw [hQ2, B.wordRep.asModuleEquiv.finrank_eq, Module.finrank_fin_fun] at hQ
-    have h7 : Module.finrank ℂ (U'.restrictScalars ℂ) =
-        Module.finrank ℂ (K'.restrictScalars ℂ) + c := by
-      have := hsup
-      rw [hUd, hKd] at this
-      exact this
-    calc Module.finrank ℂ K' + Module.finrank ℂ (B.WordModule ⧸ U') + c
-        = Module.finrank ℂ (B.WordModule ⧸ U') + (Module.finrank ℂ (K'.restrictScalars ℂ) + c) := by
-          rw [hK2]; ring
-      _ = Module.finrank ℂ (B.WordModule ⧸ U') + Module.finrank ℂ (U'.restrictScalars ℂ) := by
-          rw [h7]
-      _ = D := hQ
+    rw [hUd, hKd] at hsup
+    linarith
   · have hk : (B.wordRep.asModuleEquiv).symm x ∈ K' := by
       rw [mem_iff_of_map_eq hK, LinearEquiv.apply_symm_apply]
       exact hx

@@ -361,7 +361,8 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     ordered spectator list $t$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, under the
     concatenation identifications $(at)^g=a^g t^g$ and $(bt)^g=b^g t^g$,
-    $(W_t)^g=(W^g)_{t^g}$.
+    the compositions $(W_t)^g$ and $(W^g)_{t^g}$ have the same operator:
+    $\operatorname{eval}((W_t)^g)=\operatorname{eval}((W^g)_{t^g})$.
     % Source: 04-compression.tex, lines 233--267 and 409--434.
 \end{lemma}
 
@@ -370,7 +371,7 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     By Definition~\ref{def:peps_owner_composition},
     Definition~\ref{def:peps_owner_layout}, and
     Lemma~\ref{thm:peps_register_exchange}, for any register $r$ and block
-    $A$,
+    $A$, as operators,
     \begin{align}
         (\mathrm{frame}_r\,w)^g
          & =\mathrm{frame}_{r^g}(w^g),
@@ -398,7 +399,7 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     For an owner map $f:P\to Q$, a subset $B\subseteq Q$, and a source-free
     chronological word $W:a\to b$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, under
-    $(a^f)_B=(a_{f^{-1}(B)})^f$ and $(b^f)_B=(b_{f^{-1}(B)})^f$,
+    $(a^f)_B=(a_{f^{-1}(B)})^f$ and $(b^f)_B=(b_{f^{-1}(B)})^f$, as operators,
     \begin{align}
         (W^f)_B & =(W_{f^{-1}(B)})^f.
         \label{eq:peps_owner_selection_commutation}

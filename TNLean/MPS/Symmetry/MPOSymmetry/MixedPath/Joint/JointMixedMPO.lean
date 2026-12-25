@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPOFusion
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction

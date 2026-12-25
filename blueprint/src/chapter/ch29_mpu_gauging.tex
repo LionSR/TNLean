@@ -976,6 +976,10 @@ decomposition is asserted here.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_inverse_cut_adjoint_comparison,thm:mpug_inverse_cut_comparison,def:mpug_inverse_cut_factors,def:mpug_inverse_cut_gauges,def:mpu_source_uv}
+    Express the factors in $u$ through those in $v^\dagger$. The two gauge
+    matrices $\overline T$ and $T$ then meet on the contracted bond and give the
+    scalar $\sigma$.
+
     Conjugating the phase relation by $T$ gives
     $\overline T T=T^\dagger(T\overline T)T=\sigma I_D$.
     Lemma~\ref{thm:mpug_inverse_cut_adjoint_comparison} and
@@ -2328,17 +2332,10 @@ equations are
         \prod_{i=0}^{n-1}\beta_i & =1.
         \label{eq:mpug_alternating_network_scalar_product}
     \end{align}
-
-    In Lemma~\texttt{lemma:1} of
-    \cite[lines~2296--2395]{FrancoRubio2025MPUGauging}, whose omitted
-    nonvanishing hypothesis is recorded in
-    \cite{gap:fbc25_alternating_network_nondegeneracy}, the truncated symmetry
-    $U^L_g$ is unitary at line~2099, lines~2444--2466 identify the network side
-    at line~2567 with $(U^L_{g^{-1}})^\dagger$, and lines~3033--3053 identify
-    the network side at line~3157 with $\sigma_g(U^L_{g^{-1}})^\dagger$ for
-    $\sigma_g\in\{1,-1\}$; because both networks are nonzero and any vanishing
-    intervening factor would annihilate the entire network, the factors on
-    these sides satisfy $B_i\ne 0$ at both applications.
+    This is Lemma~\texttt{lemma:1} of
+    \cite[lines~2296--2395]{FrancoRubio2025MPUGauging} with the omitted
+    nonvanishing hypothesis recorded in
+    \cite{gap:fbc25_alternating_network_nondegeneracy}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2361,6 +2358,16 @@ equations are
     resulting nonzero scalars gives the orientation
     (\ref{eq:mpug_alternating_network_proportionality}).
 \end{proof}
+
+The nonvanishing hypothesis of
+Lemma~\ref{thm:mpug_alternating_network_nondegenerate} holds at both
+applications in \cite{FrancoRubio2025MPUGauging}: the truncated symmetry
+$U^L_g$ is unitary at line~2099, lines~2444--2466 identify the network side
+at line~2567 with $(U^L_{g^{-1}})^\dagger$, and lines~3033--3053 identify
+the network side at line~3157 with $\sigma_g(U^L_{g^{-1}})^\dagger$ for
+$\sigma_g\in\{1,-1\}$; because both networks are nonzero and any vanishing
+intervening factor would annihilate the entire network, the factors on
+these sides satisfy $B_i\ne 0$ at both applications.
 
 \section{Staircase gates and the first source network}
 \label{sec:mpug_staircase_gates}
@@ -3600,8 +3607,9 @@ the disjoint complement of the first.
     equality $d_r=d_l$, and whose truncated symmetries satisfy the relation of
     Lemma~\ref{thm:mpug_inverse_complementary_truncation}. In particular this
     holds at every element $g=g^{-1}$
-    of a group represented by simple tensors in canonical form, with the
-    dagger-inverse gauge $T_g$ and sign $\sigma_g$.
+    of a representation by simple injective MPU tensors whose normalized
+    flattenings are left-canonical, when $\mathcal U_g$ is in canonical
+    form II, with the dagger-inverse gauge $T_g$ and sign $\sigma_g$.
 
     This is the decomposition statement of the second proposition of the
     appendix on $\mathbb Z_2$ in \cite[lines~5342--5350]{FrancoRubio2025MPUGauging},
@@ -3720,9 +3728,10 @@ physical-space complementary finite-chain relation, resolving
     \uses{def:mpug_truncated_symmetry,def:mpu_weighted_source_factors}
     Let $S=(X_1,Y_1,Z_1,X_2,Y_2,Z_2)$ be source factors of an MPO tensor
     $\mathcal U$ of physical dimension $d$, and let
-    $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
-    and
-    $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
+    \begin{align*}
+        e_l & \colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}, \\
+        e_r & \colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}
+    \end{align*}
     be endpoint coordinate bijections. For every bulk length $N\geq0$, the
     split physical-space truncated symmetry
     $U^{N+2}_{\mathrm{split}}(e_l,e_r)$ on

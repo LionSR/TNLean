@@ -119,31 +119,32 @@
     In \cite[Section~3]{Molnar2018NormalPEPS}, this follows because the
     insertion correspondence $X\mapsto Y$ on the blocked three-site chain is an
     algebra isomorphism $\MN{D_A(e)}\cong\MN{D_B(e)}$.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
-        Fix $e\in E$. Blocking $A$ and $B$ into $(R_e,B_e,C_e)$ yields two
-        three-site chains on $K_3$ with injective super-sites
-        (Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}): with the blocked tensors on $R_e$, $B_e$ and~$C_e$,
-        \begin{tnmath}
-            \[ \tn[trace]{ A_{R_e} : up[heavy], left[heavy] & X & A_{B_e} : up[heavy], right[heavy] & A_{C_e} : up[heavy], left[heavy], right[heavy] }
-                = \tn[trace]{ B_{R_e} : up[heavy], left[heavy] & Y & B_{B_e} : up[heavy], right[heavy] & B_{C_e} : up[heavy], left[heavy], right[heavy] } \]
-        \end{tnmath}
-        for matched insertions $X\mapsto Y$ on the bond between $R_e$ and~$B_e$, once the states agree. The coarse state
-        coefficients satisfy
-        $\Coeff_{\mathrm{coarse}}(A)=c_A\Coeff_A$ and
-        $\Coeff_{\mathrm{coarse}}(B)=c_B\Coeff_B$ with positive merge-collapse
-        constants $c_A,c_B>0$ (products of bond dimensions on edges non-incident
-        to the blocks). Rescaling one super-site of $A$ by $c_B$ and of $B$ by
-        $c_A$ equates the coarse states while preserving bond dimensions and
-        super-site injectivity. By
-        Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}, matched
-        insertions on the coarse bond between $R_e$ and $B_e$ define an algebra
-        isomorphism between the full coarse bond matrix algebras, forcing equal
-        coarse bond dimensions. Under $\{g\in E:g\text{ joins }R_e\text{ and }B_e\}=\{e\}$, the coarse bond dimension is $D_A(e)$ (respectively
-        $D_B(e)$), so $D_A(e)=D_B(e)$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
+    Fix $e\in E$. Blocking $A$ and $B$ into $(R_e,B_e,C_e)$ yields two
+    three-site chains on $K_3$ with injective super-sites
+    (Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}): with the blocked tensors on $R_e$, $B_e$ and~$C_e$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{R_e} : up[heavy], left[heavy] & X & A_{B_e} : up[heavy], right[heavy] & A_{C_e} : up[heavy], left[heavy], right[heavy] }
+            = \tn[trace]{ B_{R_e} : up[heavy], left[heavy] & Y & B_{B_e} : up[heavy], right[heavy] & B_{C_e} : up[heavy], left[heavy], right[heavy] } \]
+    \end{tnmath}
+    for matched insertions $X\mapsto Y$ on the bond between $R_e$ and~$B_e$, once the states agree. The coarse state
+    coefficients satisfy
+    $\Coeff_{\mathrm{coarse}}(A)=c_A\Coeff_A$ and
+    $\Coeff_{\mathrm{coarse}}(B)=c_B\Coeff_B$ with positive merge-collapse
+    constants $c_A,c_B>0$ (products of bond dimensions on edges non-incident
+    to the blocks). Rescaling one super-site of $A$ by $c_B$ and of $B$ by
+    $c_A$ equates the coarse states while preserving bond dimensions and
+    super-site injectivity. By
+    Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}, matched
+    insertions on the coarse bond between $R_e$ and $B_e$ define an algebra
+    isomorphism between the full coarse bond matrix algebras, forcing equal
+    coarse bond dimensions. Under $\{g\in E:g\text{ joins }R_e\text{ and }B_e\}=\{e\}$, the coarse bond dimension is $D_A(e)$ (respectively
+    $D_B(e)$), so $D_A(e)=D_B(e)$.
+\end{proof}
 
 \begin{corollary}[Fundamental Theorem for normal square-lattice PEPS,
         interior-window form]%
@@ -184,17 +185,18 @@
     (since without translation invariance, rescaling $A$ at two interior sites
     by $\mu$ and $\mu^{-1}$ preserves the state and rectangular injectivity
     while separating the scalars).
-    \begin{proof}
-        \leanok
-        \uses{lem:peps_injectiveRegion_union_pos}
-        By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
-        union closure of injective regions. The translated blocking frames at
-        interior-margin edges yield per-edge gauges $X_e$ whose absorption
-        $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
-        Since gauge absorption preserves region injectivity, comparing the
-        punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
-        $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
-        yields proportionality scalars $c_R,c_S\in\C^\times$ and
-        $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
-    \end{proof}
 \end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_injectiveRegion_union_pos}
+    By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
+    union closure of injective regions. The translated blocking frames at
+    interior-margin edges yield per-edge gauges $X_e$ whose absorption
+    $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
+    Since gauge absorption preserves region injectivity, comparing the
+    punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
+    $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
+    yields proportionality scalars $c_R,c_S\in\C^\times$ and
+    $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
+\end{proof}

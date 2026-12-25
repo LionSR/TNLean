@@ -30,38 +30,33 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     \begin{tnmath}
         \[ \tn{ P^\perp & A & P } = 0 \]
     \end{tnmath}
-    Then there exist $n,m$ with $n+m=D$ and MPS tensors $A_1,A_2$ of bond dimensions $n$ and $m$ such that $A$ and
-    $A_1\oplus A_2$ generate the same MPV family.
+    Then there exist $n,m$ with $n+m=D$ and MPS tensors $A_1,A_2$ of bond dimensions $n$ and $m$ such that, in the sense
+    of Definition~\ref{def:same_mpv}, $A$ and $A_1\oplus A_2$ generate the same MPV family.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:samempv_unitary}
-    The two blocks are the restrictions of $A$ to the two ranges:
+    Taking the traces of $\iota_1\iota_1^\dagger=P$ and $\iota_2\iota_2^\dagger=P^\perp$ gives $n+m=D$ for the dimensions
+    $n$ and $m$ of the two ranges. The two blocks are the restrictions of $A$ to the ranges:
     \begin{tnmath}
         \[ \tn[bond[blue]]{ A_1 } = \tn{ \iota_1^\dagger & A & \iota_1 } \qquad\qquad
             \tn[bond[red]]{ A_2 } = \tn{ \iota_2^\dagger & A & \iota_2 } \]
     \end{tnmath}
-    In a basis that diagonalizes $P$ the $A^i$ are upper block triangular, and so are their products:
-    \begin{align}
-        U^\dagger A^iU
-         & =
-        \begin{pmatrix}
-            A_1^i & *     \\
-            0     & A_2^i
-        \end{pmatrix},
-        \notag                                    \\
-        \tr(A^{i_1}\cdots A^{i_N})
-         & =
-        \tr(A_1^{i_1}\cdots A_1^{i_N})
-        +\tr(A_2^{i_1}\cdots A_2^{i_N}).
-        \label{eq:canonical_two_block_trace}
-    \end{align}
+    Since $P^\perp A^iP=0$,
     \begin{tnmath}
-        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace, bond[blue]]{ A_1 & A_1 & \cdots & A_1 }
-            + \tn[trace, bond[red]]{ A_2 & A_2 & \cdots & A_2 } \]
+        \[ \tn{ A & \iota_1 } = \tn{ \iota_1 & A_1 : bond[blue] } \qquad\qquad
+            \tn{ \iota_2^\dagger & A } = \tn{ A_2 : bond[red] & \iota_2^\dagger } \]
     \end{tnmath}
-    The unitary $U$ does not change the MPV family (Lemma~\ref{thm:samempv_unitary}).
+    and both relations pass to products. Hence
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A & \cdots & A }
+             & = \tn[trace]{ \iota_1^\dagger & A & \cdots & A & \iota_1 }
+            + \tn[trace]{ \iota_2^\dagger & A & \cdots & A & \iota_2 } \\
+             & = \tn[trace, bond[blue]]{ A_1 & \cdots & A_1 } + \tn[trace, bond[red]]{ A_2 & \cdots & A_2 }
+        \end{align*}
+    \end{tnmath}
+    which is the MPV of $A_1\oplus A_2$.
 \end{proof}
 
 \begin{definition}[Invariant projection condition]\label{def:has_inv_proj}
@@ -73,15 +68,14 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
     \begin{tnmath}
         \[ \tn{ P^\perp & A & P } = 0. \]
     \end{tnmath}
+    A tensor is \emph{irreducible} if it has no nontrivial invariant projection
+    (Definition~\ref{def:irreducible_tensor}).
 \end{definition}
 
 \begin{lemma}[PSD fixed point gives invariant projection]\label{thm:fp_inv_proj}
     \lean{Kraus.lowerZero_of_posSemidef_fixedPoint}
     \leanok
     \uses{def:transfer_map}
-    % Source: the support-projection step in the proof of Theorem 4
-    % (PerezGarcia2007Matrix): the support of a singular positive fixed point is
-    % invariant, A_i P_R = P_R A_i P_R, by positivity.
     % Source: the support-projection step in the proof of Theorem 4
     % (PerezGarcia2007Matrix): the support of a singular positive fixed point is
     % invariant, A_i P_R = P_R A_i P_R, by positivity.
@@ -116,10 +110,9 @@ $\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
 
 \begin{proof}
     \leanok
-    \uses{thm:fp_inv_proj,thm:samempv_unitary}
+    \uses{thm:fp_inv_proj,thm:lowerzero_two_block_strict}
     The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since $\rho\neq0$ and $\rho$ is not positive definite. Its
-    range is invariant by Lemma~\ref{thm:fp_inv_proj}, and Lemma~\ref{thm:lowerzero_two_block} splits $A$ into the two
-    blocks, whose dimensions are the ranks of $P$ and $\Id-P$.
+    range is invariant by Lemma~\ref{thm:fp_inv_proj}, and Lemma~\ref{thm:lowerzero_two_block_strict} applies to $P$.
 \end{proof}
 
 \subsection{Iterated reduction to irreducible blocks}
@@ -148,9 +141,10 @@ of strictly smaller bond dimensions.
 
 \begin{proof}
     \leanok
-    \uses{thm:two_block_decomp}
-    By strong induction on $D$. If $A$ is irreducible, $r=1$ suffices. Otherwise Lemma~\ref{thm:lowerzero_two_block} gives
-    two blocks of strictly smaller bond dimension, to which the induction hypothesis applies. This is the splitting
+    \uses{thm:lowerzero_two_block_strict}
+    By strong induction on $D$. If $A$ is irreducible, $r=1$ suffices. Otherwise a nontrivial invariant projection $P$ gives,
+    by Lemma~\ref{thm:lowerzero_two_block_strict}, two tensors of strictly smaller bond dimension whose direct sum has the
+    same MPV family as $A$. The induction hypothesis applies to both. This is the splitting
     of~\cite[Theorem~4]{PerezGarcia2007Matrix} and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
 \end{proof}
 

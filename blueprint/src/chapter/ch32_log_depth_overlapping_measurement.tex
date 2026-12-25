@@ -450,6 +450,10 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{lemma}
 \begin{proof}
     \leanok
+    Cut the ring into blocks of length of order $\log(N/\varepsilon)$. On such
+    blocks the target is $\varepsilon$-close to a product of block isometries
+    applied to a superposition over sectors, which hypothesis (1) prepares.
+
     For $q\leq N$ cut the ring into $\lfloor N/q\rfloor\leq N$ blocks, all of
     $q$ sites except the last one of $q+(N\bmod q)<2q$ sites.
     Lemma~\ref{lem:ldp_supported_block_approximation} gives the error

@@ -11,7 +11,7 @@ public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
 import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 
 /-!
@@ -231,8 +231,8 @@ open EncodedFrame Matrix QuantumCircuit.Party
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ}
 
-/-- **The point treatment of a mark as one gate.** In the setting of
-`exists_pointTreatment_planeConditions`, let the mark `Q₀` be a corner of the closed block `S`,
+/-- **The point treatment of a mark as one gate.** In the setting
+`PointTreatmentSetting`, let the mark `Q₀` be a corner of the closed block `S`,
 and the homogenizing label `L₀` be `B` or the label of one of the nine blocks around `S`. Suppose
 moreover that every hole and every patch has at most `C L^c` cylinder terms and error at most
 `L^{-60}` on `Ω`, with `‖Ω‖ ≤ 1`, and that `b` is at least `53` and the
@@ -248,37 +248,25 @@ lines 143–147).
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
 theorem pointTreatment_step [NeZero q] [Fintype Party] [DecidableEq Party]
-    {n t r u : ℝ} (hn : 0 < n) (ht : 0 < t)
-    (hr : 0 < r) (hu : 0 < u) (hsep : 2 * t + 6 * r + 3 * u < n) {lab : ℤ × ℤ → κ} {S : ℤ × ℤ}
-    {B : κ}
-    {g : ℝ × ℝ → κ} (hg : (blockBaseline hn lab S B).IsUnmodifiedGuide g)
-    {M₁ M₂ : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ) (hQ₀ : blockCorner n Q₀ ∈ closedBlock n S)
-    (hM : ∀ Q, Q ≠ Q₀ → (Q ∈ M₁ ↔ Q ∈ M₂)) (L₀ : κ)
-    (hL₀ : L₀ = B ∨ ∃ R ∈ blockWindow 1, L₀ = lab (R + S)) {v : ℝ × ℝ} {g₁ g₂ : ℝ × ℝ → κ}
-    (hg₁ : IsDisplacedReading g₁ (homogenize (⋃ Q ∈ M₁, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v)
-    (hg₂ : IsDisplacedReading g₂ (homogenize (⋃ Q ∈ M₂, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v) (own : κ → Party) (ph : κ) (rank : κ → ℕ)
-    {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g₁ c) (hV' : ∀ c ∈ V', IsTrueVertex g₂ c)
-    (hVV' : ∀ c, n - t ≤ dist c (blockCorner n Q₀) → (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    {W H H' : Set (ℝ × ℝ)} (hW : closedBall (blockCorner n Q₀) (t + 2 * r + 3 * u) ⊆ W)
-    (hH : ∀ c ∈ H, c ∈ V) (hH' : ∀ c ∈ H', c ∈ V')
-    (htwo : HasTwoOwnerFootprints g₁ W H r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g₂ W H' r (2 * u))
+    {n t r u : ℝ} {hn : 0 < n} {lab : ℤ × ℤ → κ} {S : ℤ × ℤ} {B : κ} {g : ℝ × ℝ → κ}
+    {M₁ M₂ : Finset (ℤ × ℤ)} {Q₀ : ℤ × ℤ} {L₀ : κ} {v : ℝ × ℝ} {g₁ g₂ : ℝ × ℝ → κ}
+    {V V' : Finset (ℝ × ℝ)} {hole patch : ℝ × ℝ → SquarePatch pos q} {W H H' : Set (ℝ × ℝ)}
+    (hT : PointTreatmentSetting hn t r u lab S B g M₁ M₂ Q₀ L₀ v g₁ g₂ V V' hole patch W H H')
+    (hQ₀ : blockCorner n Q₀ ∈ closedBlock n S)
+    (hL₀ : L₀ = B ∨ ∃ R ∈ blockWindow 1, L₀ = lab (R + S)) (own : κ → Party) (ph : κ)
+    (rank : κ → ℕ)
     {C c b L : ℕ} (hL : 1 ≤ L) (hcardHole : ∀ z, Fintype.card (hole z).Tag ≤ C * L ^ c)
     (hcardPatch : ∀ z, Fintype.card (patch z).Tag ≤ C * L ^ c)
     (hb : (2 * (t + 2 * r + u) / u + 1) ^ 2 ≤ b) (hb53 : 53 ≤ b)
     {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
     (hεpatch : ∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
     (hεhole : ∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    HasFrameChange Ω (guideFrame pos q g₁ own ph rank V hole hpV)
-      (guideFrame pos q g₂ own ph rank V' hole hpV') ↑(blockParties own lab S B) (2 * b)
+    HasFrameChange Ω (guideFrame pos q g₁ own ph rank V hole hT.pairwise₁)
+      (guideFrame pos q g₂ own ph rank V' hole hT.pairwise₂) ↑(blockParties own lab S B) (2 * b)
       (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
+  have hC := hT
+  obtain ⟨ht, hr, hu, hsep, hg, hM, hg₁, hg₂, hV, hV', hVV', hhole, hpatch, hpV, hpV', hW, hH, hH',
+    htwo, htwo'⟩ := hT
   have htn : 2 * t < n := by linarith
   have hP : ∀ p, dist p (blockCorner n Q₀) ≤ t + 2 * r + 3 * u →
       own (g₁ p) ∈ blockParties own lab S B ∧ own (g₂ p) ∈ blockParties own lab S B :=
@@ -286,8 +274,7 @@ theorem pointTreatment_step [NeZero q] [Fintype Party] [DecidableEq Party]
       (by linarith)), own_mem_blockParties (reading_mem_blockLabels hn hg _ hL₀ hg₂ hQ₀
       (by linarith))⟩
   obtain ⟨G, hG, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄⟩ :=
-    exists_pointTreatment_planeConditions hn ht hr hu hsep hg Q₀ hM L₀ hg₁ hg₂ own ph rank hV hV'
-      hVV' hole patch hhole hpatch hpV hpV' hW hH hH' htwo htwo' _ hP
+    exists_pointTreatment_planeConditions hC own ph rank _ hP
       (fun a ha hd => own_mem_blockParties (tagHolder_mem_blockLabels hn hg _ hL₀ hg₁ rank ph
         (hV a ha) hQ₀ (by linarith)))
       (fun a ha hd => own_mem_blockParties (tagHolder_mem_blockLabels hn hg _ hL₀ hg₂ rank ph

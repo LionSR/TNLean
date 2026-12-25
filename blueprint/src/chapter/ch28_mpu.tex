@@ -1027,8 +1027,7 @@ bond, and a bare bend is the identity.
     \uses{thm:mpu_double_layer_trace_character,thm:mpu_nil_matrices,thm:mpu_ordered_second_block_expansion,thm:mpu_three_form_contractions,thm:mpu_all_later_simple_blockings}
     Every MPU of positive physical and bond dimensions becomes simple after
     blocking exactly $D^2$ sites, and hence after blocking any $k\geq D^2$
-    sites.  The boundary vectors at length $D^2$ are the normalized fixed vectors
-    $\Phi$ and $\rho$ of the transfer matrix.  Simplicity is preserved under
+    sites.  Simplicity is preserved under
     every further iterated blocking by a positive factor and under a
     bijective relabeling of the physical basis.
 
@@ -2542,9 +2541,7 @@ two old indices.
     \leanok
     \uses{def:mpu_simple,def:mpu_independent_tensor_product}
     If $\mathcal U$ and $\mathcal V$ are simple, then
-    $\mathcal U\boxtimes\mathcal V$ is simple. If $a,b$ are boundary vectors for
-    $\mathcal U$ and $a',b'$ are boundary vectors for $\mathcal V$, then
-    $a\otimes a'$ and $b\otimes b'$ are boundary vectors for the product. In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is
+    $\mathcal U\boxtimes\mathcal V$ is simple. In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is
     the step behind the sentence ``The case of tensoring is
     trivial''.
     % Source lines: paper_v2.tex 363--374 and 837.
@@ -2552,6 +2549,9 @@ two old indices.
 
 \begin{proof}\leanok
     \uses{lem:mpu_double_layer_tensor_product,def:mpu_simple}
+    Let $a,b$ be boundary vectors for $\mathcal U$ and $a',b'$ boundary vectors
+    for $\mathcal V$. We show that $a\otimes a'$ and $b\otimes b'$ are boundary
+    vectors for the product.
     By Lemma~\ref{lem:mpu_double_layer_tensor_product}, and since
     $|b\otimes b')(a\otimes a'|=|b)(a|\otimes|b')(a'|$,
     \begin{tnmath}
@@ -3553,6 +3553,11 @@ inclusion of its bond space is a trapezium with the small side at the block.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:nonzero_irreducible_block_decomposition,lem:overlap_eq_of_pos_mpv,thm:mpu_transfer_matrix_overlap,thm:mpu_normalized_transfer_trace,thm:mpu_transfer_matrix_eigenvalues,thm:mpu_dependent_block_inclusion_identities,lem:transfer_map_corner_intertwine,lem:irreducible_transfer_perron_pair,lem:irreducible_block_spectral_normalization,thm:mpu_shifted_trace_power_spectrum,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_shifted_transfer_trace_primitive,thm:mpu_unique_full_support_normal,thm:cpsv_cf_to_cfii_gauge,thm:gauge_invariance,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry,thm:coisometry_reconstruction_same_mpv_pos}
+    Unitarity on every ring makes all traces $\tr(E^{\,N})$, $N>1$, of the
+    transfer matrix equal to one. A direct sum of irreducible blocks with this
+    property has a single block, and that block is normal. So we discard the zero
+    blocks, normalize the remaining sum, and read off the only block that is left.
+
     Remove the zero irreducible blocks of $\widetilde U$ and write
     \begin{align}
         A_0^i & =\bigoplus_{k=1}^{r}B_k^i,
@@ -3605,56 +3610,28 @@ inclusion of its bond space is a trapezium with the small side at the block.
                         & A_1^iJ_1       & =J_1\mu_1B_1^i.
     \end{align}
 
-    The retained block carries a diagonal positive definite fixed matrix
-    $\Lambda_0$ of its own transfer map; rescale it to
-    $\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$, so that
+    Put $A_{\mathrm{red}}^i=J_1^\dagger A_1^iJ_1=\mu_1B_1^i$. Since $J_1$ is
+    unitary, this is a change of coordinates in the bond space. It therefore
+    preserves the matrix product vectors at every positive length and the
+    canonical-form-II data: if $\Phi$ is the coisometry reconstructing $A_1$ from
+    the blocks $B_k$ and the weights $\mu_k$, then $\Phi J_1$ is a coisometry and
     \begin{align}
-        \Lambda                & >0,
-                               & \tr(\Lambda)                           & =1, \\
-        \E_{\mu_1B_1}(\Lambda) & =\left|\mu_1\right|^2\E_{B_1}(\Lambda)
-        =\Lambda,
-    \end{align}
-    the last equality because $\left|\mu_1\right|=1$. Now conjugate the
-    ambient tensor by $J_1$ and read the block matrix in the resulting
-    coordinates:
-    \begin{align}
-        A_{\mathrm{red}}^i & =J_1^\dagger A_1^iJ_1=\mu_1B_1^i,
-                           & \rho                              & =\Lambda.
-    \end{align}
-    Since $J_1$ is unitary this is a change of ambient coordinates:
-    $A_1^i=J_1A_{\mathrm{red}}^iJ_1^\dagger$, so $A_1$ and $A_{\mathrm{red}}$
-    have the same matrix product vectors at every positive length. The
-    canonical-form-II data travel along the same factor: if $\Phi$ is the
-    ambient coisometry reconstructing $A_1$ from the blocks $B_k$ and the
-    weights $\mu_k$, then $\Phi J_1$ is again a coisometry and reconstructs
-    $A_{\mathrm{red}}$ from those same blocks and weights,
-    \begin{align}
-        (\Phi J_1)(\Phi J_1)^\dagger
-         & =\Phi J_1J_1^\dagger\Phi^\dagger=\Phi\Phi^\dagger=\Id, \\
         (\Phi J_1)^\dagger\left(\bigoplus_{k=1}^{r}\mu_kB_k^i\right)(\Phi J_1)
          & =J_1^\dagger A_1^iJ_1=A_{\mathrm{red}}^i.
     \end{align}
-    The fixed matrix transforms along the same conjugation:
+    Let $\Lambda_0$ be the diagonal positive definite fixed matrix of
+    $\E_{B_1}$ in canonical form~II, and put $\rho=\tr(\Lambda_0)^{-1}\Lambda_0$.
+    Then $\rho$ is diagonal and positive definite with $\tr(\rho)=1$, and
     \begin{align}
-        \E_{A_1}(J_1\rho J_1^\dagger)
-         & =J_1\E_{\mu_1B_1}(\Lambda)J_1^\dagger=J_1\rho J_1^\dagger, \\
         \E_{A_{\mathrm{red}}}(\rho)
-         & =J_1^\dagger\E_{A_1}(J_1\rho J_1^\dagger)J_1=\rho,
+         & =\left|\mu_1\right|^2\E_{B_1}(\rho)=\rho,
     \end{align}
-    and $\rho$ is positive definite, diagonal, and of trace one because
-    $\Lambda$ is. This is (\ref{eq:mpu_reduced_ambient_rho}).
+    because $\left|\mu_1\right|=1$. This is (\ref{eq:mpu_reduced_ambient_rho}).
 
-    It remains to see that the conjugated tensor is normal. Carrying the
-    trace identity across the conjugation gives, for every integer $N>1$,
-    \begin{align}
-        \tr(E_{A_{\mathrm{red}}}^{\,N})
-         & =\sum_\sigma\left|V^{(N)}(A_{\mathrm{red}})_\sigma\right|^2
-        =\sum_\sigma\left|V^{(N)}(\widetilde U)_\sigma\right|^2=1.
-    \end{align}
-    These shifted traces force the spectral radius of $E_{A_{\mathrm{red}}}$
-    to be one and $E_{A_{\mathrm{red}}}$ to be primitive. Together with $r=1$
-    and full support, both preserved by the conjugation, they make
-    $A_{\mathrm{red}}$ normal.
+    Finally, $\tr(E_{A_{\mathrm{red}}}^{\,N})=\tr(E_{A_1}^{\,N})=1$ for every
+    integer $N>1$. These traces force the spectral radius of
+    $E_{A_{\mathrm{red}}}$ to be one and $E_{A_{\mathrm{red}}}$ to be primitive.
+    Together with $r=1$ and full support, this makes $A_{\mathrm{red}}$ normal.
 \end{proof}
 
 \begin{lemma}[Reduced canonical representative of an MPU]
@@ -3717,19 +3694,15 @@ inclusion of its bond space is a trapezium with the small side at the block.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:irreducible_tensor_smul_conj}
-    If $k$ is the block with $D_k=D$, the total-dimension bound gives
+    Let $V_k:\C^{D_k}\to\C^D$ be the isometric inclusion of the block $k$ with
+    $D_k=D$, so that $A^iV_k=V_k(\mu_kB_k^i)$ with $\mu_k\ne0$. Since
+    $D_k=D$, $V_k$ is unitary, and
     \begin{align}
-        D = D_k \leq \sum_{j=1}^r D_j \leq D.
+        V_k^\dagger A^i=\mu_kB_k^iV_k^\dagger.
+        \notag
     \end{align}
-    Since every retained block dimension is positive, these equalities force
-    $k$ to be the only retained block.  After reindexing its bond coordinates,
-    the ambient coisometry $U$ is square, hence unitary, and reconstruction reads
-    \begin{align}
-        A^i = U^*\bigl(\mu_k B^i\bigr)U,
-    \end{align}
-    where $B$ is the reindexed normal block and $\mu_k\ne0$.  Thus
-    Lemma~\ref{thm:irreducible_tensor_smul_conj} carries irreducibility of
-    $B$ through the nonzero rescaling and unitary conjugation.
+    The normal block $B_k$ is irreducible, so $A$ is irreducible by
+    Lemma~\ref{thm:irreducible_tensor_smul_conj} with $T=V_k^\dagger$.
 \end{proof}
 
 \begin{lemma}[Unique block with full support]
@@ -4684,13 +4657,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry,thm:matrix_posdef_coisometric_transport,lem:transfer_map_corner_intertwine,thm:mpu_normalized_transfer_stabilization,thm:mpu_stabilized_fixed_pair_uniqueness}
-    The shifted trace identities satisfy $\tr(E^N)=1$ for every integer
-    $N>1$ and give
-    \begin{align}
-        \tr(E^N)=1
-        \quad\Longrightarrow\quad
-        r=1.
-    \end{align}
+    The traces of the transfer matrix leave only one block, which fills the bond
+    space. Its canonical-form-II fixed points therefore become fixed points of
+    $E$, and the stabilized power of $E$ is the rank-one map they define.
+
+    Since $\tr(E^N)=1$ for every integer $N>1$, there is a single block, $r=1$.
     Let $k$ be this block. Canonical form II gives a diagonal
     $\Lambda_0>0$ fixed by the unweighted block transfer map, with trace normalization
     \begin{align}
@@ -4718,15 +4689,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
         =V\Lambda V^\dagger
         =\rho.
     \end{align}
-    The blockwise left-canonical identity transfers similarly:
-    \begin{align}
-        \sum_i \widetilde B_k(i)^\dagger\widetilde B_k(i)=I
-        \quad\Longrightarrow\quad
-        \sum_i A_i^\dagger A_i=I
-        \quad\Longrightarrow\quad
-        (\Phi\rvert E=(\Phi\rvert.
-    \end{align}
-    Finally,
+    In the same way $\sum_i \widetilde B_k(i)^\dagger\widetilde B_k(i)=I$ gives
+    $\sum_i A_i^\dagger A_i=I$, that is, $(\Phi\rvert E=(\Phi\rvert$. Finally,
     \begin{align}
         (\Phi\mid\rho) & =\tr(\rho)=1,
                        & E^{D^2-1}     & =\lvert\rho)(\Phi\rvert,

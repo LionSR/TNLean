@@ -961,18 +961,37 @@ nilpotency length of the resulting residual algebra.
     buffered $\mathbf p$, while reversing the two reductions gives a scalar
     $\mu$ for the opposite mixed boundary.
 
-    Splitting a longer nonzero target word $\mathbf a$ into two buffered
-    exterior words and a nonempty injective central word, the exterior-buffer
-    identity and the two mixed-boundary formulas give
-    $(\lambda\mu)A^{\mathbf a}=A^{\mathbf a}$; nonvanishing of $A^{\mathbf a}$
-    forces $\lambda\mu=1$, so in particular $\lambda\ne0$.
+    Let $|\mathbf a|>2N_0$, and write $\mathbf a=\mathbf p\mathbf c\mathbf q$
+    with $|\mathbf p|=|\mathbf q|=N_0$ and $\mathbf c$ nonempty. The
+    exterior-buffer identity for the second reduction reads
+    \begin{tnmath}
+        \[ \tn{ B : up[heavy]=\mathbf a }
+            = \tn{ B : up[heavy]=\mathbf p & \widetilde W & A : up[heavy]=\mathbf c & \widetilde V & B : up[heavy]=\mathbf q } \]
+    \end{tnmath}
+    Multiply by $V$ on the left. Since
+    $VB^{\mathbf p}\widetilde W=\lambda A^{\mathbf p}
+        =\lambda\widetilde VB^{\mathbf p}\widetilde W$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V & B : up[heavy]=\mathbf a }
+             & = \tn{ V & B : up[heavy]=\mathbf p & \widetilde W & A : up[heavy]=\mathbf c & \widetilde V & B : up[heavy]=\mathbf q } \\
+             & = \lambda\,\tn{ \widetilde V & B : up[heavy]=\mathbf p & \widetilde W & A : up[heavy]=\mathbf c & \widetilde V & B : up[heavy]=\mathbf q }
+            = \lambda\,\tn{ \widetilde V & B : up[heavy]=\mathbf a }
+        \end{align*}
+    \end{tnmath}
+    which is (\ref{eq:mps_reduction_boundary_dressed_left}). In the same way
+    $\widetilde VB^{\mathbf q}W=\mu A^{\mathbf q}
+        =\mu\widetilde VB^{\mathbf q}\widetilde W$, multiplied by $W$ on the right, gives
+    $B^{\mathbf a}W=\mu B^{\mathbf a}\widetilde W$.
 
-    Finally, when $|\mathbf a|>2N_0$, splitting $\mathbf a$ into exterior words
-    of length $N_0$ and a nonempty center and substituting the two
-    mixed-boundary formulas into the exterior-buffer identities gives
-    (\ref{eq:mps_reduction_boundary_dressed_left}) on the left and
-    $B^{\mathbf a}\widetilde W=\lambda B^{\mathbf a}W$ on the right, which
-    multiplies by $\lambda^{-1}$ to
+    Choose such an $\mathbf a$ with $A^{\mathbf a}\ne0$. The two identities
+    give
+    \begin{tnmath}
+        \[ \tn{ A : up[heavy]=\mathbf a } = \tn{ V & B : up[heavy]=\mathbf a & W }
+            = \lambda\mu\,\tn{ \widetilde V & B : up[heavy]=\mathbf a & \widetilde W }
+            = \lambda\mu\,\tn{ A : up[heavy]=\mathbf a } \]
+    \end{tnmath}
+    so $\lambda\mu=1$. Hence $\lambda\ne0$ and $\mu=\lambda^{-1}$, which is
     (\ref{eq:mps_reduction_boundary_dressed_right}).
 
     For the least-length corollary, positive-length closed-chain equality makes

@@ -234,8 +234,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     rank-indexed Haar unitaries under the product probability measure on
     multi-round interval choices. For each internal merge node $[p,r)$, define
     the query computation that merges the two child subspaces (dimensions at
-    most $Ds$), invokes the fourth-order soft-truncated \textsc{Generate}
-    operation once, and executes $R=c+1$ sequential macro-rounds (each issuing
+    most $Ds$), invokes the \textsc{Generate} operation once, and executes $R=c+1$ sequential macro-rounds (each issuing
     one sampling query, one length-$1$ word-family query, and one collective
     trimming query), followed on $[0,L)$ by the $\tau$-step Step~3 affine
     filter-and-trim computation of Lemma~\ref{lem:alvv_ld_tree_program} and
@@ -255,12 +254,10 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \begin{enumerate}
         \item Under every valid oracle $o$, evaluating the merge-tree
               computation yields the balanced multi-round factor-$D$ tree
-              operation driven by $o$'s fourth-order soft \textsc{Generate}
-              families, and every query issued along the full computation is
+              operation driven by $o$'s \textsc{Generate} families, and every query issued along the full computation is
               bond-bounded (certifying both MPS vector bonds and MPO operator
               bonds) whenever $h_i\le I$, $w>0$, $\eta_{\rm LD}\ge 0$,
-              $w_{\rm leaf}=4\ell$ (with $\ell$ the tightened soft scale of
-              Definition~\ref{def:soft_ld_tree_scale}), $D$ and $B_{\rm op}$
+              $w_{\rm leaf}\ge 1$, $D$ and $B_{\rm op}$
               dominate the canonical soft-\textsc{Generate} cardinality and
               open-MPO bond bounds ($D\ge D_{\rm soft}$,
               $B_{\rm op}\ge B_{\rm soft}$), $D\ge 1$,
@@ -298,7 +295,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $\beta'=\beta/(L+r_G+10)$,
     $s=\lceil 4096r_G(1+\log r_G+\log D+\log(1/\beta'))\rceil$,
     $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
-    Lemma~\ref{lem:alvv_dg_tree_program} (with $k_{\rm out}=r_G$) satisfies,
+    Lemma~\ref{lem:alvv_dg_tree_program} (with single sites as leaves,
+    $w_{\rm leaf}=1$, and $k_{\rm out}=r_G$) satisfies,
     for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued along every run is bond-bounded, and the query
@@ -350,7 +348,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     Fix $K'>0$, $q\ge 2$, $\gamma>0$, $C_r,C_\delta\ge 1$, and
     $p_r,p_\delta\in\mathbb N$. Set $w=\min\{1,\gamma/4\}$,
     $\eta_{\rm LD}=3w$, $S$ the fourth-order logarithmic scale at
-    $(q,w,\eta_{\rm LD})$, $\ell$ the tightened soft scale,
+    $(q,w,\eta_{\rm LD})$, $\ell$ the tightened soft scale, $w_{\rm leaf}=1$,
     $P_B=\lceil 110\ell^2\log q\rceil$, and
     $P_{\rm cost}=3P_B+40p_r+6p_\delta+46$. Then
     \begin{align}

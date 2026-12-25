@@ -64,9 +64,9 @@
     move \cite[proof of Lemma~6.14]{Schuch2010PEPS}
     \begin{align}
         (x,y)\to(x+1,y)\to(x+1,y+1)
-        \quad\longleftrightarrow\quad
-        &(x,y)\to(x,y+1)\to(x+1,y+1) \notag \\
-        &\bigl((x+1,y+1)\in R\bigr).
+         & \longleftrightarrow
+        (x,y)\to(x,y+1)\to(x+1,y+1)
+        \quad\bigl((x+1,y+1)\in R\bigr).
         \label{eq:peps_dual_square_move}
     \end{align}
     For $f:X\to\mathbb Z$, define $\nabla f=((\nabla f)_h,(\nabla f)_v)$ by
@@ -1432,6 +1432,11 @@ primal corners.
         thm:peps_square_open_detection_density,thm:peps_connected_regular_region_gram,
         thm:peps_graph_open_region_gluing,thm:peps_regular_twisted_region_cross_gram,
         lem:peps_cut_density_subregion}
+    The string can be deformed away from $R$ without changing the state. The
+    contraction over the complement of $R$ then contributes only a nonzero scalar
+    to the reduced density on $R$, so this density depends neither on the string
+    nor on the boundary tensor.
+
     Fibering open-boundary site leg assignments over the edge assignments
     induced by the bond bijection turns the product of left-regular bond
     factors into the indicator that each physical site configuration matches

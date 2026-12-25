@@ -440,6 +440,9 @@ vector of \cite{Wahl2014Symmetries}
 
 \begin{proof}\leanok
     \uses{thm:gfp_schur_purity,lem:gfp_chiral_fiducial_pure,lem:gfp_chiral_bond_pure,lem:gfp_virtual_det,def:gfp_physical_bloch}
+    Multiply the Schur complement by the denominator $\Delta(\lambda,k)$ and
+    compare entries; purity is inherited from the general contraction theorem.
+
     Write $Y(\lambda) = \sqrt{\lambda - \lambda^2}\, Y_0$ with
     $Y_0 = \begin{pmatrix} 1 & -1 & 0 & -\sqrt{2} \\ -1 & -1 & -\sqrt{2} & 0 \end{pmatrix}$
     and $z_\alpha = e^{i k_\alpha}$. Direct Laurent-polynomial matrix
@@ -887,7 +890,8 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
          & = \frac{1}{2\pi}\int_0^{2\pi}\!\int_0^{2\pi}
         \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
         = \frac{1}{2\pi}\int_{-\pi}^{\pi}\!\int_{-\pi}^{\pi}
-        \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x \notag \\
+        \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
+        \notag \\
          & = \frac{1}{2\pi}\int_{(0, 2\pi)^2}
         \Omega_\lambda(k_x, k_y)\,d(k_x, k_y)
         = -1.

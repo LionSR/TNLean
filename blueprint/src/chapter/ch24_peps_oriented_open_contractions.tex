@@ -265,51 +265,12 @@ of a torus.
 \begin{definition}[Products of edge-dependent physical maps]%
     \label{def:peps_oriented_bond_family}
     \lean{TNLean.PEPS.graphNumberedBondFamilyMatrix,
-        TNLean.PEPS.graphBoundaryBondFamilyMatrix,
-        TNLean.PEPS.graphExteriorBondFamilyCoefficient,
         TNLean.PEPS.graphNumberedBondFamilyMatrix_eq_submatrix}
     \leanok
     For $F_e:\C^{X\times X}\to\C^{Y\times Y}$, define
     $M(F)=\bigotimes_{e\in E}F_e$, expressed in numbered site coordinates via
     $M(F)_{\tau,\sigma}=\prod_{e\in E}F_e((\tau_h,\tau_t),(\sigma_h,\sigma_t))$.
-    For fixed exterior endpoint labels $\gamma_Y,\gamma_X$ and $e\in\partial E_R$, put
-    \begin{align}
-        F_{e,R}^{\gamma_Y,\gamma_X}(y,x)
-        =\begin{cases}
-             F_e((\gamma_{Y,e},y),(\gamma_{X,e},x)), & t\in R, \\
-             F_e((y,\gamma_{Y,e}),(x,\gamma_{X,e})), & h\in R,
-         \end{cases}
-        \label{eq:peps_oriented_crossing_block}
-    \end{align}
-    and for exterior configurations $\tau,\sigma$ set
-    $c_R(F;\tau,\sigma)=\prod_{e\in E_{R^c}}F_e((\tau_h,\tau_t),(\sigma_h,\sigma_t))$.
 \end{definition}
-
-\begin{lemma}[Regional blocks of an edge-family product]%
-    \label{thm:peps_oriented_bond_family_blocks}
-    \lean{TNLean.PEPS.regionOperatorBlock_graphNumberedBondFamilyMatrix}
-    \leanok
-    \uses{def:peps_oriented_bond_family}
-    The block obtained by fixing exterior output $\tau$ and input
-    $\sigma$ satisfies
-    \begin{align}
-        M(F)_{R;\tau,\sigma}
-        =c_R(F;\tau,\sigma)\,
-        J_{Y,R}^{-1}\left(
-        \bigotimes_{e\in\partial E_R}F_{e,R}^{\gamma_Y,\gamma_X}
-        \otimes\bigotimes_{e\in E_R}F_e\right)J_{X,R},
-        \label{eq:peps_oriented_family_block}
-    \end{align}
-    where $\gamma_Y,\gamma_X$ are the crossing endpoint labels determined
-    by $\tau,\sigma$, and $J_{X,R},J_{Y,R}$ regroup regional coordinates.
-\end{lemma}
-\begin{proof}\leanok
-    Partitioning $\prod_{e\in E}$ across $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$
-    in Definition~\ref{def:peps_oriented_bond_family} yields $c_R(F;\tau,\sigma)$
-    on $E_{R^c}$,~(\ref{eq:peps_oriented_crossing_block}) on $\partial E_R$,
-    and $F_e$ on $E_R$, giving~(\ref{eq:peps_oriented_family_block}) under
-    $J_{X,R}$ and $J_{Y,R}$.
-\end{proof}
 
 \begin{lemma}[Composition and adjoints of edge-family products]%
     \label{thm:peps_oriented_bond_family_algebra}

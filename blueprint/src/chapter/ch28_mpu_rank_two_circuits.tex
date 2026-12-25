@@ -4609,7 +4609,14 @@ remain separate assertions.
         thm:mpu_explicit_exact_bounded_cut_circuit, thm:mpu_actual_root_columns,
         thm:mpu_single_site_complete, thm:mpu_complete_register,
         thm:mpu_periodic_operator_cut_rank}
-    In a minimal open-boundary MPO representation with cut dimensions
+    The circuit is assembled along a balanced binary tree of intervals. For each
+    interval we choose metrics on its two bond spaces that turn its tensor into an
+    isometry. Joining two intervals then succeeds with an amplitude bounded below
+    in terms of $D$ alone, and exact amplification makes it succeed with
+    certainty. The depth of the tree is $O(\log N)$ and each level multiplies the
+    cost by a factor depending only on $D$, which gives the polynomial bound.
+
+    \emph{Metrics at the cuts.} In a minimal open-boundary MPO representation with cut dimensions
     $r_j\leq D$ and $r_0=r_N=1$, let $f_{\mathbf a,\mathbf b}$ be
     its prefix rows at cut $j$. For each prefix density matrix $\rho$,
     define
@@ -4627,7 +4634,7 @@ remain separate assertions.
     $\mathcal C_j$. At the endpoint cuts the affine space is $\{1\}$,
     so both metrics are one.
 
-    For an interval from cut $j$ to cut $k$, write its tensor product
+    \emph{Intervals are isometries.} For an interval from cut $j$ to cut $k$, write its tensor product
     as $T_{\mathbf a,\mathbf b}$. Any interval density matrix $\sigma$
     defines the positive transfer
     \begin{tnmath}
@@ -4645,12 +4652,13 @@ remain separate assertions.
     off-diagonal input entries. With $L_j=(P_j^*)^{1/2}$ and
     $R_j=(Q_j^*)^{1/2}$, its amplitudes are $L_jTR_k$.
 
-    At a joining cut the contraction is
+    \emph{Joining two intervals.} At a joining cut the contraction is
     $R_j^{-1}L_j^{-1}=\sqrt{r_j}\,I$, of norm $r_j\leq D$.
     The normalized contraction is a Bell bra and has constant
     success amplitude $1/r_j$ on the child images. Exact subspace
     amplification uses $O(D)$ child invocations per merge.
-    One-site isometry extensions and Bell transformations have
+
+    \emph{Cost.} One-site isometry extensions and Bell transformations have
     polynomial gate cost in $D$. Image reflections conjugate the initialized-auxiliary reflection
     by the full preparation, including both children, joining dilation,
     and attenuation. Their reversible conjunctions reuse one common

@@ -211,7 +211,7 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
               compatible with $B=\bigoplus_x A_x$ (both unweighted sums of
               injective, positive-dimensional, gauge-phase-inequivalent blocks
               obeying the periodic group product and permutation laws), then
-              exact closed fusion and action data exist with
+              exact closed fusion data and action reductions exist with
               $d_{23}L=\operatorname{const}(\omega)$, and $\omega$ restricts to
               a $3$-coboundary on every subgroup fixing a block.
         \item When the action of $G$ on $X$ is transitive with basepoint
@@ -718,6 +718,12 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix,thm:glm_boundary_action_l_exists,thm:glm_boundary_action_l_factor,thm:mpdo_complete_zipper_printed_fmove,thm:glm_source_fusion_comparison}
+    Part~(1) inverts the $L$-symbol by contracting the fusion and action tensors
+    in the opposite order, and part~(2) identifies the $F$-matrix that relates the
+    two ways of fusing three blocks. For~(3), one scalar contraction of three
+    successive actions is evaluated in the two orders of fusion; the coupled
+    pentagon is the equality of the two results.
+
     For~(1), normality of $A$ supplies a length $L_0\ge 1$ at which the
     length-$L_0$ word evaluations of $A$ span $M_D(\C)$, so the single-block
     family $(A)$ has full simultaneous word span at length $L_0$.

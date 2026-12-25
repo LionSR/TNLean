@@ -159,7 +159,11 @@ The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{d
 \begin{proof}
     \leanok
     Since $C_{\rm out}$ and $C_\delta$ are affine with nonnegative coefficients, $C_{\rm out}(C)\le C_{\rm out}(1)(1+C)$ and $\max\{128,2C_\delta(C)\}\le\alpha(1+C)$. The only $C$-dependent entry in $N(C)$ is $\bigl\lceil\max\bigl\{1,\max\{128,2C_\delta(C)\}^{1/\nu}\bigr\}\bigr\rceil$, so
-    $N(C)\le N(0)+\bigl(\alpha(1+C)\bigr)^k+1\le(N(0)+2)\bigl(\alpha(1+C)\bigr)^k$,
+    \begin{align*}
+        N(C)
+         & \le N(0)+\bigl(\alpha(1+C)\bigr)^k+1
+        \le(N(0)+2)\bigl(\alpha(1+C)\bigr)^k,
+    \end{align*}
     giving (\ref{eq:area_law_bootstrap_step_bound}) via $1\le1+C\le(1+C)^{2k}$.
 \end{proof}
 

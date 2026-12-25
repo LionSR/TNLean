@@ -57,11 +57,7 @@ theorem sitewisePhysicalRecovery_isChannel
   have hW : Wᴴ * W = 1 := Matrix.piKronecker_const_isometry V hV N
   have hPherm : P.IsHermitian := Matrix.isHermitian_mul_conjTranspose_self W
   have hPidem : P * P = P := by
-    change (W * Wᴴ) * (W * Wᴴ) = W * Wᴴ
-    calc
-      (W * Wᴴ) * (W * Wᴴ) = W * (Wᴴ * W) * Wᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = W * Wᴴ := by rw [hW, Matrix.mul_one]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
   have hEtrace : ∀ X, Matrix.trace (singleKrausMap Wᴴ X) =
       Matrix.trace (P * X) := by
     intro X
@@ -88,11 +84,7 @@ theorem sitewisePhysicalRecovery_apply_singleKrausMap
   have hW : Wᴴ * W = 1 := Matrix.piKronecker_const_isometry V hV N
   have hPherm : P.IsHermitian := Matrix.isHermitian_mul_conjTranspose_self W
   have hPidem : P * P = P := by
-    change (W * Wᴴ) * (W * Wᴴ) = W * Wᴴ
-    calc
-      (W * Wᴴ) * (W * Wᴴ) = W * (Wᴴ * W) * Wᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = W * Wᴴ := by rw [hW, Matrix.mul_one]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
   have hsupported : P * singleKrausMap W X * P = singleKrausMap W X := by
     simp only [singleKrausMap_apply, P]
     calc

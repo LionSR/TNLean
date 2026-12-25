@@ -850,7 +850,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     \tndeclare{C,C^\dagger}{gate, gray, wide=8}
     \tndeclare{M_L,M_R,E_L,E_R}{gate, orange, wide=2}
     \tndeclare{O_L,O_R}{gate, green, wide=2}
-    \tndeclare{\psi_{\mathrm{SI}}(S,N),\psi_{\mathrm{SI}}(S_1,N)}{state, violet, wide=8}
+    \tndeclare{\psi_{\mathrm{SI}}(S,N),\varphi}{state, violet, wide=8}
     \tndeclare{S}{mps, violet, bond[blue]}
     \tndeclare{\rho(g_1),\rho(g_1)^{-1},\rho(g_2),\rho(g_2)^{-1}}{matrix, red}
 \end{tntensors}
@@ -878,7 +878,9 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.mpo_combinedFamily_conjTranspose,
         ControlledZGauging.commute_conjTranspose_of_selfAdj,
         ControlledZGauging.ringArc,
-        ControlledZGauging.graphNeighborhood_singleton_subset_ringArc}
+        ControlledZGauging.graphNeighborhood_singleton_subset_ringArc,
+        ControlledZGauging.ringArc_subset_graphNeighborhood_singleton,
+        ControlledZGauging.IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators}
     \leanok
     \uses{lem:mpug_controlled_z_combined_representation}
     Write $g_1=(1,0)$ and $g_2=(0,1)$ for the generators of
@@ -895,7 +897,12 @@ boundary-spanning split-index state at sufficiently large ring size.
     the truncated $Z$-string is the involutive self-adjoint operator
     $Z_I=\prod_{k\in I}Z_k$ supported on $I$; it commutes with every
     $O_g^{(N)}$ and satisfies $Z_{\Z_N}=U_1$. For $0\leq L\leq R<N$, write
-    $[L,R]=\{k\in\Z_N\mid L\leq k\leq R\}$ for the corresponding arc.
+    $[L,R]=\{k\in\Z_N\mid L\leq k\leq R\}$ for the corresponding arc, and
+    $B(x,w)$ for the ball of radius $w$ about $x$ in the cycle graph. If
+    $w\leq x$ and $x+w<N$, then $B(x,w)\subseteq[x-w,x+w]$, and
+    $[L,R]\subseteq B(x,w)$ whenever $x-w\leq L$ and $R\leq x+w$. If $C$ has
+    depth at most $T$ in a geometry of range $r$ and $A$ is supported on
+    $B(x,m)$, then $CAC^\dagger$ is supported on $B(x,m+Tr)$.
 \end{definition}
 
 \begin{lemma}[Boundary factorization of truncated $Z$-strings across locally symmetric circuits]
@@ -919,16 +926,27 @@ boundary-spanning split-index state at sufficiently large ring size.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the list of layers of $C$, decomposing a layer into cell gates
-    entirely inside $I$, cell gates disjoint from $I$, and cell gates straddling
-    the left or right edge of $I$. Because every cell has diameter at most $r$,
-    each straddling gate lies inside $B(L,r)$ or $B(R,r)$, and every interior
-    or exterior gate commutes with $Z_I$: for an interior gate $V$, conjugating
-    by $Z_I$ matches conjugating by $U_1=\prod_j Z_j$ since $V$ acts trivially
-    outside $I$. Conjugating the straddling-gate commutators through the
-    preceding layers by the circuit light cone expands their supports by at
-    most $2Tr$ and preserves commutation with every $O_g^{(N)}$, yielding
-    (\ref{eq:mpug_trunc_z_factorization}).
+    First let $C$ be a single layer, and write $C=V_LV_RV_0$, where $V_L$ and
+    $V_R$ collect the gates straddling the left and the right end of $I$ and
+    $V_0$ the others. A cell has diameter at most $r$, so $V_L$ and $V_R$ are
+    supported on $B(L,2r)$ and $B(R,2r)$. A gate disjoint from $I$ commutes
+    with $Z_I$, and so does a gate inside $I$, since it commutes with
+    $U_1=Z_IZ_{I^c}$ and with $Z_{I^c}$. Hence $V_0$ commutes with $Z_I$, and
+    (\ref{eq:mpug_trunc_z_factorization}) holds with the commutators
+    $M_L=Z_IV_LZ_IV_L^\dagger$ and $M_R=Z_IV_RZ_IV_R^\dagger$, because $V_L$
+    commutes with $M_R$.
+
+    In general, let $C=C_2C_1$ with $C_1$ the first layer, and let $M_L,M_R$
+    and $K_L,K_R$ be the operators obtained for $C_2$ and $C_1$. Then
+    \begin{align}
+        Z_IC_2C_1 & =M_LM_RC_2K_LK_RC_1Z_I
+        =\bigl(M_L\,C_2K_LC_2^\dagger\bigr)
+        \bigl(M_R\,C_2K_RC_2^\dagger\bigr)C_2C_1Z_I,
+        \notag
+    \end{align}
+    since $M_R$ and $C_2K_LC_2^\dagger$ have disjoint supports. Conjugation by
+    $C_2$ enlarges the balls $B(L,2r)$ and $B(R,2r)$ by at most $Tr$ and
+    preserves commutation with every $O_g^{(N)}$.
 \end{proof}
 
 \begin{definition}[Split-index matrix product states and boundary spanning]
@@ -948,7 +966,6 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.simpsWordProd_conj_X,
         ControlledZGauging.simpsWordProd_conj_Z,
         ControlledZGauging.projRep_conj_Z_by_X,
-        ControlledZGauging.list_ofFn_split,
         ControlledZGauging.fin_add_one_val_of_lt,
         ControlledZGauging.fin_last_add_one}
     \leanok
@@ -985,6 +1002,65 @@ boundary-spanning split-index state at sufficiently large ring size.
     $a,b\in\{0,1\}$.
 \end{definition}
 
+\begin{lemma}[Replacing the labels of a window]
+    \label{lem:mpug_simps_window}
+    \lean{ControlledZGauging.winUpd,
+        ControlledZGauging.winUpd_of_mem,
+        ControlledZGauging.winUpd_of_notMem,
+        ControlledZGauging.winUpd_eq_of_forall,
+        ControlledZGauging.mulVec_eq_sum_winUpd,
+        ControlledZGauging.mulVec_eq_sum_of_mem_supportedOperators,
+        ControlledZGauging.siteProd,
+        ControlledZGauging.siteProd_mul,
+        ControlledZGauging.simpsState_eq_trace_siteProd,
+        ControlledZGauging.siteProd_winUpd,
+        ControlledZGauging.siteProd_winUpd_self,
+        ControlledZGauging.siteProd_conj_Z,
+        ControlledZGauging.czPhase_winUpd_mul}
+    \leanok
+    \uses{def:mpug_simps_symmetry_spanning}
+    Let $\sigma$ be a configuration on a ring of $N$ sites, and let
+    $u\in\{0,1\}^\ell$ with $s+\ell<N$. Let $\sigma[u]$ be obtained from
+    $\sigma$ by replacing the labels of the window $s+1,\ldots,s+\ell$ by $u$.
+    For $i\leq j$ write
+    \begin{align}
+        S_\sigma[i,j) & =S^{\sigma_i\sigma_{i+1}}S^{\sigma_{i+1}\sigma_{i+2}}
+        \cdots S^{\sigma_{j-1}\sigma_j}.
+        \notag
+    \end{align}
+    \begin{enumerate}
+        \item $S_\sigma[i,j)\,S_\sigma[j,k)=S_\sigma[i,k)$ and
+              $\ket{\psi_{\mathrm{SI}}(S,N)}_\sigma=\tr S_\sigma[0,N)$.
+        \item $S_{\sigma[u]}[i,j)=S_\sigma[i,j)$ if $j\leq s$ or
+              $s+\ell+1\leq i\leq j\leq N$, and
+              $S_{\sigma[u]}[s,s+\ell+1)=S(\sigma_s,u,\sigma_{s+\ell+1})$.
+        \item If $S$ is split-index symmetric under $\rho$, then
+              $\rho(g_1)\,S_\sigma[i,j+1)
+              =\prod_{k=i}^{j}(-1)^{\sigma_k}\,S_\sigma[i,j+1)\,\rho(g_1)$
+              for $j<N$.
+        \item If an operator $M$ is supported on the window and $\sigma$
+              vanishes there, then
+              $(M\psi)_\sigma=\sum_u M_{0,0[u]}\,\psi_{\sigma[u]}$ for every
+              vector $\psi$.
+        \item The product of the controlled-$Z$ phases of $\sigma[u]$ and
+              $\sigma[u']$ is the product of the controlled-$Z$ signs of the
+              words $(\sigma_s,u,\sigma_{s+\ell+1})$ and
+              $(\sigma_s,u',\sigma_{s+\ell+1})$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The first two items compare the factors site by site; the last factor of a
+    product ending at $N$ involves the label at site $0$, which lies outside
+    the window. The third follows by moving $\rho(g_1)$ through one factor at a
+    time with (\ref{eq:mpug_simps_sym}). In the fourth, the entries of $M$
+    between $\sigma$ and configurations that differ from it outside the window
+    vanish, and the remaining entries do not depend on the labels outside the
+    window. For the last, the controlled-$Z$ phase is the split-index state of
+    the $1\times1$ matrices $(-1)^{ab}$. By the first two items the phase of
+    $\sigma[u]$ is the sign of the word $(\sigma_s,u,\sigma_{s+\ell+1})$ times
+    a factor that does not depend on $u$, and this factor squares to one.
+\end{proof}
+
 \begin{lemma}[Charge rigidity of truncated $Z$-string edge operators]
     \label{lem:mpug_simps_charge_rigidity}
     \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
@@ -1005,6 +1081,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     $\omega(g_1,g_2)/\omega(g_2,g_1)$ of $\omega$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:mpug_simps_window}
     Pin all qubits outside the two disjoint interior spanning windows
     $[2W+3,2W+2+\ell]$ and $[4W+6+\ell,4W+5+2\ell]$ and the two support arcs
     $C_L,C_R$ to $0$. Evaluating the state identity at words $u_1,u_2\in\{0,1\}^\ell$
@@ -1034,6 +1111,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     and $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:mpug_simps_window}
     By Lemma~\ref{lem:mpo_sec6_klein_h2}, the commutator phase satisfies
     $\chi(\omega)^2=1$. For each pair of boundary bits $(a,b)$ expand
     $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
@@ -1041,7 +1119,12 @@ boundary-spanning split-index state at sufficiently large ring size.
     the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
     matching $\chi(\omega)$; the resulting
     window-conditional operators $O_L$ and $O_R$ have the required supports,
-    charge $\chi(\omega)$, and action on $\ket{\psi_{\mathrm{SI}}(S,N)}$.
+    and $O_L$ has charge $\chi(\omega)$. By Lemma~\ref{lem:mpug_simps_window}, acting on
+    $\ket{\psi_{\mathrm{SI}}(S,N)}$, the operator $O_R$ inserts
+    $\rho(g_1)^{-1}$ on the bond before site $R+1$ and $O_L$ inserts
+    $\rho(g_1)$ on the bond before site $L$. Moving $\rho(g_1)$ through the
+    matrices of the sites $L,\ldots,R$ gives the factor
+    $\prod_{k=L}^R(-1)^{\sigma_k}$, and the two inserted matrices cancel.
 \end{proof}
 
 \begin{theorem}[Locally symmetric circuit invariance of split-index cohomology]
@@ -1077,30 +1160,36 @@ boundary-spanning split-index state at sufficiently large ring size.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    In the first assertion, combine the edge operators $O_L,O_R$ for $S_1$ from
-    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} with the circuit boundary operators
-    $M_L,M_R$ from Lemma~\ref{lem:mpug_trunc_z_boundary_factorization} to form
-    $E_L=M_L(C O_L C^\dagger)$ and $E_R=M_R(C O_R C^\dagger)$,
+    Both assertions rest on one observation. Suppose
+    $C\ket{\varphi}=\alpha\ket{\psi_{\mathrm{SI}}(S,N)}$ with $\alpha\neq0$ and
+    $S$ pinned-zero spanning with factor system $\omega$, and suppose
+    $O_LO_R\ket{\varphi}=Z_{[L,R]}\ket{\varphi}$ for operators $O_L$ and $O_R$
+    supported near $L$ and $R$ with $U_2O_L=\beta O_LU_2$. With $M_L,M_R$ from
+    Lemma~\ref{lem:mpug_trunc_z_boundary_factorization}, put
+    $E_L=M_L(C O_L C^\dagger)$ and $E_R=M_R(C O_R C^\dagger)$. Then
+    $E_LE_RC=M_LM_RC\,O_LO_R$, and $M_LM_RC\,Z_{[L,R]}=Z_{[L,R]}C$:
     \begin{tnmath}
         \begin{align*}
-            & \tn{ | & E_L & & | & | & E_R & & | \\ C & & & & & & & \\ \psi_{\mathrm{SI}}(S_1,N) & & & & & & & }
-            = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & O_L & & | & | & | & O_R & \\ \psi_{\mathrm{SI}}(S_1,N) & & & & & & & }
-            \\ & \quad = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & | & Z & Z & Z & Z & | & | \\ \psi_{\mathrm{SI}}(S_1,N) & & & & & & & }
-            = \tn{ | & | & Z & Z & Z & Z & | & | \\ C & & & & & & & \\ \psi_{\mathrm{SI}}(S_1,N) & & & & & & & }.
+            & \tn{ | & E_L & & | & | & E_R & & | \\ C & & & & & & & \\ \varphi & & & & & & & }
+            = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & O_L & & | & | & | & O_R & \\ \varphi & & & & & & & }
+            \\ & \quad = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & | & Z & Z & Z & Z & | & | \\ \varphi & & & & & & & }
+            = \tn{ | & | & Z & Z & Z & Z & | & | \\ C & & & & & & & \\ \varphi & & & & & & & }
         \end{align*}
     \end{tnmath}
-    By the circuit
-    light cone and commutation of $C$ and $M_L$ with $U_2$, $E_L$ and $E_R$ act
-    as $Z_{[L,R]}$ on $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ with charge
-    $\chi(\omega_1)$ on $E_L$; Lemma~\ref{lem:mpug_simps_charge_rigidity} and
-    Lemma~\ref{lem:mpo_sec6_klein_h2} yield
-    $[\omega_1]=[\omega_2]$. In the second assertion, $U_1$-invariance forces
+    So $E_LE_R$ acts as $Z_{[L,R]}$ on
+    $\ket{\psi_{\mathrm{SI}}(S,N)}$, and $U_2E_L=\beta E_LU_2$ because $C$ and
+    $M_L$ commute with $U_2$. Lemma~\ref{lem:mpug_simps_charge_rigidity} gives
+    $\beta=\chi(\omega)$.
+
+    In the first assertion, take $\ket{\varphi}=\ket{\psi_{\mathrm{SI}}(S_1,N)}$
+    and the edge operators of Lemma~\ref{lem:mpug_z2z2_h2_comm_phase}, for which
+    $\beta=\chi(\omega_1)$; then $\chi(\omega_1)=\chi(\omega_2)$, and
+    $[\omega_1]=[\omega_2]$ by Lemma~\ref{lem:mpo_sec6_klein_h2}. In the second
+    assertion, $U_1$-invariance forces
     any nonzero product state $\ket{\varphi}$ to be a computational basis
     vector $\ket{\sigma_0}$ up to a scalar, so $Z_{[L,R]}\ket{\varphi}=c_I\ket{\varphi}$
-    with $c_I=\pm1$. Applying Lemma~\ref{lem:mpug_trunc_z_boundary_factorization}
-    gives uncharged edge operators $c_I M_L$ and $M_R$ acting as $Z_{[L,R]}$ on
-    $\ket{\psi_{\mathrm{SI}}(S,N)}$, forcing $\chi(\omega)=1$ and $[\omega]=0$
-    by Lemma~\ref{lem:mpug_simps_charge_rigidity} and
+    with $c_I=\pm1$. Taking $O_L=c_I\Id$ and $O_R=\Id$, for which $\beta=1$,
+    gives $\chi(\omega)=1$, hence $[\omega]=0$ by
     Lemma~\ref{lem:mpo_sec6_klein_h2}, contradicting $[\omega]\ne0$. The
     reverse direction follows by replacing $C$ with its locally symmetric
     adjoint $C^\dagger$.

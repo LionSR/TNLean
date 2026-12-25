@@ -645,6 +645,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
         thm:peps_frame_sheet_swap_norm, thm:peps_sheet_swap_doubled_cancellation,
         lem:chain_boundary_crossing_count}
+    The swap on $D$ exchanges the two copies of every interaction term inside $D$
+    and fixes the terms outside $D$. In the difference of the two Hamiltonians only
+    the terms crossing the boundary survive, and their number is bounded by the
+    size of the boundary.
+
     The support reduction for a conjugated tensor product in paired
     coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
     The same is true of $T_{X,b}$, so subtraction preserves its support.
@@ -670,11 +675,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     \begin{align}
         F(T_{X,0}+T_{X,1})F^\dagger=T_{X,0}+T_{X,1}.
     \end{align}
-    By definition, each doubled interaction is $T_{X,0}+T_{X,1}$.
-    Summing these identities expresses $\widehat H$ as the sum of these
-    pairs. Distributing conjugation and subtraction over the finite sum
-    cancels each pair outside $\mathcal C$, leaving exactly the sum over
-    the crossing supports. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
+    Since $\widehat H=\sum_X(T_{X,0}+T_{X,1})$, only the crossing supports
+    contribute to $F\widehat HF^\dagger-\widehat H$. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
     gives $|\mathcal C|\le2^{2R}|\partial D|$; counting the two replica
     labels for each support gives the stated bound.
 
@@ -996,6 +998,13 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{proof}
     \leanok
     \uses{lem:information_reset_of_supported_localization, thm:chain_supported_gaussian_integral}
+    Write the replicated state as $\Psi=\Omega\otimes\Omega$ and let $\Phi$ be the
+    state in which the two copies of $D$ are exchanged. The gap provides a
+    filtered operator taking $\Psi$ to $\Phi$ approximately. Truncating it in space
+    and correcting it to a unitary gives a unitary supported away from the two
+    cores, which therefore cannot change their joint marginal. Hence the cores of
+    $\Omega\otimes\Omega$ are nearly independent.
+
     Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
     Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
     constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
@@ -1419,9 +1428,12 @@ Theorem~B a second way, by a sequential preparation protocol.
         \le C_0(q,R)\,(1+J/\Delta),
     \end{align}
     with
-    $C_0(q,R)=\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
-        +1024\,e\,B_R$, where
-    $E_R=\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\}$, and every subset $A$ of the chain satisfies
+    \begin{align}
+        C_0(q,R) & =\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
+        +1024\,e\,B_R,\notag                                          \\
+        E_R      & =\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\},\notag
+    \end{align}
+    and every subset $A$ of the chain satisfies
     $S(A)\le C_{\mathrm{int}}\,|\partial A|$. Hence the constant
     $C_0(q,R)(1+J/\Delta)$, chosen before $L$, the Hamiltonian, the ground
     vector and the region, bounds $S(A)/|\partial A|$ for every gapped chain.
@@ -1937,6 +1949,14 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:information_reset_of_supported_localization, thm:domain_supported_gaussian_integral}
+    A Gaussian filter of the Hamiltonian maps the doubled ground vector to its
+    copy with the two replicas exchanged on $D$, up to a scalar and a small error.
+    The filter can be localized near the region between $D$ and $C$ and near the
+    boundary of $D$, and replaced there by a unitary. This unitary does not touch
+    the cores, so on the cores the ground state nearly agrees with the exchanged
+    state. There the two cores belong to different replicas and are uncorrelated,
+    which bounds their mutual information.
+
     Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
     locality constants $C,v>0$, and put
     \begin{align}
@@ -2464,6 +2484,11 @@ allowed. These are the two-replica operators in
 \begin{proof}
     \leanok
     \uses{thm:chain_information_reset,thm:chain_area_law,thm:chain_interval_neighborhood_entropy}
+    Surround $T$ by a neighbourhood $D$ of width proportional to $\log L$, and let
+    $C$ be the complement of a larger one. The area law bounds
+    $I_\Omega(D:C)$ by a constant, and the information reset reduces this constant
+    to $L^{-p}$ on the cores $T\subseteq D$ and $E\subseteq C$.
+
     Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and
     $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
     Lemma~\ref{thm:chain_information_reset}, and set
@@ -2472,9 +2497,7 @@ allowed. These are the two-replica operators in
     \end{align}
     Enlarge the threshold so that $\log L\ge1$.
     These choices use only the fixed parameters.
-    In any such chain there is a site, and its singleton term
-    has $0\le\|h_{\{x\}}\|\le J$. Thus $J\ge0$ is derived from the
-    model, rather than imposed as a further hypothesis, and
+    A singleton term gives $0\le\|h_{\{x\}}\|\le J$, so
     Theorem~\ref{thm:chain_area_law} applies.
     Put $s=\log L$ and $w=C_p(1+b+s)>0$. Then
     \begin{align}
@@ -2510,15 +2533,12 @@ allowed. These are the two-replica operators in
     The interval area law bounds every interval entropy by
     $\overline C$. Lemma~\ref{thm:chain_interval_neighborhood_entropy},
     applied at radius $w+1$, therefore gives $S(D)\le k_0\overline C$.
-    Its empty-component alternative retains empty interval labels,
-    and its union estimate requires no disjointness of the enlarged intervals.
     The Araki--Lieb inequality now gives
     \begin{align}
         I_\Omega(D:C)\le2S(D)\le2k_0\overline C\le b.
     \end{align}
     Applying Lemma~\ref{thm:chain_information_reset} to these regions
-    and cores proves the assertion. All pairwise conditions involving
-    an empty set are vacuous, so no nonemptiness condition is needed.
+    and cores proves the assertion.
 \end{proof}
 
 \section{Matrix product state approximation}

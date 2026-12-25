@@ -1545,6 +1545,11 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
 \begin{proof}
     \leanok
     \uses{lem:seqanc_obc_canonical_factors,lem:obc_original_boundary_factors,lem:quadratic_canonical_obc_physical_ranks,lem:seqanc_obc_canonical_spectrum}
+    At each cut, both canonical forms factor the same matrix $M_k$ into a prefix
+    factor and a suffix factor with orthonormal rows. Comparing the two suffix
+    factors gives the unitary $U_k$; it carries one prefix factor to the other,
+    and all assertions follow from this.
+
     Lemma~\ref{lem:seqanc_obc_canonical_factors} gives
     $D_k^A=\operatorname{rank}_k c_A=\operatorname{rank}_k c_B=D_k^B$, and
     Lemma~\ref{lem:seqanc_obc_canonical_spectrum} identifies both weight

@@ -135,93 +135,40 @@ theorem repS3Z1LSymbol_mem_coupledPentagonLocus :
 
 end RepS3Z1
 
-/-! ### Shared integer checker for multiplicity-free `Rep(S₃)` modules (`ℤ₂`, `ℤ₃`, `S₃`) -/
+/-! ### Integer identities for multiplicity-free `Rep(S₃)` modules (`ℤ₂`, `ℤ₃`, `S₃`) -/
 
-section RepS3IntCheck
-
-private def repS3FusB (a b c : Fin 3) : Bool :=
-  match a.val, b.val, c.val with
-  | 0, b, c => b == c
-  | 1, 0, c => c == 1
-  | 1, 1, _ => true
-  | 1, 2, c => c == 1
-  | 2, 0, c => c == 2
-  | 2, 1, c => c == 1
-  | 2, 2, c => c == 0
-  | _, _, _ => false
-
-private theorem repS3FusB_eq_true_iff (a b c : Fin 3) :
-    repS3FusB a b c = true ↔ 0 < repS3Fusion a b c := by
-  suffices ∀ a b c, repS3FusB a b c = true ↔
-      0 < (id repS3Fusion : Fin 3 → Fin 3 → Fin 3 → ℕ) a b c from this a b c
-  decide +kernel
-
-private def repS3LKOk {s : ℕ} (MB : Fin 3 → Fin s → Fin s → Bool)
-    (LInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin s → Fin 3 → ℤ)
-    (KInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin 3 → Fin s → ℤ) (prodDen : ℤ) : Bool :=
-  (List.finRange 3).all fun a ↦ (List.finRange 3).all fun b ↦
-  (List.finRange s).all fun x ↦ (List.finRange s).all fun y ↦
-  (List.finRange s).all fun z₁ ↦
-    !(MB a z₁ y && MB b x z₁) ||
-    (List.finRange s).all fun z₂ ↦
-      !(MB a z₂ y && MB b x z₂) ||
-      decide (
-        ((List.finRange 3).map fun c ↦
-            if MB c x y && repS3FusB a b c then LInt a b x y z₁ c * KInt a b x y c z₂
-            else 0).sum = if z₁ = z₂ then prodDen else 0)
-
-private def repS3KLOk {s : ℕ} (MB : Fin 3 → Fin s → Fin s → Bool)
-    (LInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin s → Fin 3 → ℤ)
-    (KInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin 3 → Fin s → ℤ) (prodDen : ℤ) : Bool :=
-  (List.finRange 3).all fun a ↦ (List.finRange 3).all fun b ↦
-  (List.finRange s).all fun x ↦ (List.finRange s).all fun y ↦
-  (List.finRange 3).all fun c₁ ↦
-    !(MB c₁ x y && repS3FusB a b c₁) ||
-    (List.finRange 3).all fun c₂ ↦
-      !(MB c₂ x y && repS3FusB a b c₂) ||
-      decide (
-        ((List.finRange s).map fun z ↦
-            if MB a z y && MB b x z then KInt a b x y c₁ z * LInt a b x y z c₂
-            else 0).sum = if c₁ = c₂ then prodDen else 0)
-
-private def repS3PentOk {s : ℕ} (MB : Fin 3 → Fin s → Fin s → Bool)
-    (LInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin s → Fin 3 → ℤ) : Bool :=
-  (List.finRange 3).all fun b ↦ (List.finRange 3).all fun c ↦ (List.finRange 3).all fun f ↦
-    !repS3FusB b c f ||
-    (List.finRange 3).all fun a ↦ (List.finRange 3).all fun e ↦
-      !repS3FusB a f e ||
-      (List.finRange s).all fun x ↦ (List.finRange s).all fun y ↦
-        !MB e x y ||
-        (List.finRange s).all fun w ↦
-          !MB c x w ||
-          (List.finRange s).all fun z ↦
-            !(MB a z y && MB b w z) ||
-            decide (
-              ((List.finRange 3).map fun v ↦
-                  if MB v w y && repS3FusB a b v && repS3FusB v c e then
-                    LInt a b w y z v * LInt v c x y w e * repS3FInt a b c e v f else 0).sum =
-              if MB f x z then 2 * (LInt b c x z w f * LInt a f x y z e) else 0)
-
-private theorem sum_fin_eq_list_finRange {n : ℕ} (g : Fin n → ℤ) :
-    (∑ i : Fin n, g i) = ((List.finRange n).map g).sum := by
-  have huniv : (Finset.univ : Finset (Fin n)) = (List.finRange n).toFinset := by
-    ext i; simp
-  rw [huniv, List.sum_toFinset g (List.nodup_finRange n)]
+section RepS3IntIdentities
 
 private theorem sum_fin_const {n : ℕ} (hn : n ≤ 1) (c : ℂ) :
     ∑ _ : Fin n, c = if 0 < n then c else 0 := by
   interval_cases n <;> simp
 
-private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
+/-- For a multiplicity-free module, rational `L`-symbols `LInt / Lden` with inverse `KInt / Kden`
+solve the coupled pentagon equations if the corresponding integer identities hold on the labels
+with nonzero multiplicities. The fusion multiplicities are passed as a function `N`, since instance
+search does not decide quantifiers over the entries of a matrix. -/
+private theorem mem_coupledPentagonLocus_repS3_of_int {s : ℕ}
+    (N : Fin 3 → Fin 3 → Fin 3 → ℕ) (hN : N = repS3Fusion)
     (M : Fin 3 → Fin s → Fin s → ℕ) (hM1 : ∀ a x y, M a x y ≤ 1)
-    (MB : Fin 3 → Fin s → Fin s → Bool) (hMB : ∀ a x y, MB a x y = true ↔ 0 < M a x y)
     (LInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin s → Fin 3 → ℤ) (Lden : ℕ) (hLd : Lden ≠ 0)
     (KInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin 3 → Fin s → ℤ) (Kden : ℕ) (hKd : Kden ≠ 0)
-    (hLK_ok : repS3LKOk MB LInt KInt (Lden * Kden : ℤ) = true)
-    (hKL_ok : repS3KLOk MB LInt KInt (Lden * Kden : ℤ) = true)
-    (hPent_ok : repS3PentOk MB LInt = true) :
+    (hLK : ∀ a b x y z₁, 0 < M a z₁ y → 0 < M b x z₁ → ∀ z₂, 0 < M a z₂ y → 0 < M b x z₂ →
+      (∑ c, if 0 < M c x y ∧ 0 < N a b c then
+          LInt a b x y z₁ c * KInt a b x y c z₂ else 0) =
+        if z₁ = z₂ then (Lden * Kden : ℤ) else 0)
+    (hKL : ∀ a b x y c₁, 0 < M c₁ x y → 0 < N a b c₁ →
+      ∀ c₂, 0 < M c₂ x y → 0 < N a b c₂ →
+      (∑ z, if 0 < M a z y ∧ 0 < M b x z then
+          KInt a b x y c₁ z * LInt a b x y z c₂ else 0) =
+        if c₁ = c₂ then (Lden * Kden : ℤ) else 0)
+    (hPent : ∀ b c f, 0 < N b c f → ∀ a e, 0 < N a f e →
+      ∀ x y, 0 < M e x y → ∀ w, 0 < M c x w → ∀ z, 0 < M a z y → 0 < M b w z →
+      (∑ v, if 0 < M v w y ∧ 0 < N a b v ∧ 0 < N v c e then
+          LInt a b w y z v * LInt v c x y w e * repS3FInt a b c e v f else 0) =
+        if 0 < M f x z then 2 * (LInt b c x z w f * LInt a f x y z e) else 0) :
     (fun a b x y p q ↦ (LInt a b x y p.1 q.1 : ℂ) / (Lden : ℂ) :
       MultiBlockLSymbols repS3Fusion M) ∈ MultiBlockCoupledPentagonLocus repS3FSymbols := by
+  subst hN
   have hsubM : ∀ {u : Fin 3} {v w : Fin s} (i₁ i₂ : Fin (M u v w)), i₁ = i₂ :=
     fun {u v w} i₁ i₂ ↦ Fin.ext (by have := hM1 u v w; omega)
   have hsubN : ∀ {u v w : Fin 3} (μ₁ μ₂ : Fin (repS3Fusion u v w)), μ₁ = μ₂ :=
@@ -234,47 +181,6 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
   have hLdC : (Lden : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hLd
   have hKdC : (Kden : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hKd
   have hLKdC : (Lden : ℂ) * (Kden : ℂ) ≠ 0 := mul_ne_zero hLdC hKdC
-  have hLK_int : ∀ (a b : Fin 3) (x y z₁ z₂ : Fin s),
-      0 < M a z₁ y → 0 < M b x z₁ → 0 < M a z₂ y → 0 < M b x z₂ →
-      (∑ c : Fin 3, if 0 < M c x y ∧ 0 < repS3Fusion a b c then
-          LInt a b x y z₁ c * KInt a b x y c z₂ else 0) =
-        if z₁ = z₂ then (Lden * Kden : ℤ) else 0 := by
-    intro a b x y z₁ z₂ h1 h2 h3 h4
-    rw [sum_fin_eq_list_finRange]
-    simp only [repS3LKOk, List.all_eq_true, List.mem_finRange, forall_true_left,
-      Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hLK_ok
-    have h := ((hLK_ok a b x y z₁).resolve_left (by simp [(hMB _ _ _).mpr h1, (hMB _ _ _).mpr h2])
-      z₂).resolve_left (by simp [(hMB _ _ _).mpr h3, (hMB _ _ _).mpr h4])
-    simpa only [Bool.and_eq_true, hMB, repS3FusB_eq_true_iff] using h
-  have hKL_int : ∀ (a b c₁ c₂ : Fin 3) (x y : Fin s),
-      0 < M c₁ x y → 0 < repS3Fusion a b c₁ → 0 < M c₂ x y → 0 < repS3Fusion a b c₂ →
-      (∑ z : Fin s, if 0 < M a z y ∧ 0 < M b x z then
-          KInt a b x y c₁ z * LInt a b x y z c₂ else 0) =
-        if c₁ = c₂ then (Lden * Kden : ℤ) else 0 := by
-    intro a b c₁ c₂ x y h1 h2 h3 h4
-    rw [sum_fin_eq_list_finRange]
-    simp only [repS3KLOk, List.all_eq_true, List.mem_finRange, forall_true_left,
-      Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hKL_ok
-    have h := ((hKL_ok a b x y c₁).resolve_left
-        (by simp [(hMB _ _ _).mpr h1, (repS3FusB_eq_true_iff _ _ _).mpr h2]) c₂).resolve_left
-      (by simp [(hMB _ _ _).mpr h3, (repS3FusB_eq_true_iff _ _ _).mpr h4])
-    simpa only [Bool.and_eq_true, hMB] using h
-  have hPent_int : ∀ (a b c e f : Fin 3) (x y z w : Fin s),
-      0 < M a z y → 0 < M b w z → 0 < M c x w → 0 < M e x y →
-      0 < repS3Fusion b c f → 0 < repS3Fusion a f e →
-      (∑ v : Fin 3, if 0 < M v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e then
-          LInt a b w y z v * LInt v c x y w e * repS3FInt a b c e v f else 0) =
-        if 0 < M f x z then 2 * (LInt b c x z w f * LInt a f x y z e) else 0 := by
-    intro a b c e f x y z w hi hj hk hl' hμ hν
-    rw [sum_fin_eq_list_finRange]
-    simp only [repS3PentOk, List.all_eq_true, List.mem_finRange, forall_true_left,
-      Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hPent_ok
-    have h1 := (hPent_ok b c f).resolve_left (by simp [(repS3FusB_eq_true_iff _ _ _).mpr hμ]) a e
-    have h2 := h1.resolve_left (by simp [(repS3FusB_eq_true_iff _ _ _).mpr hν]) x y
-    have h3 := h2.resolve_left (by simp [(hMB _ _ _).mpr hl']) w
-    have h4 := h3.resolve_left (by simp [(hMB _ _ _).mpr hk]) z
-    have h5 := h4.resolve_left (by simp [(hMB _ _ _).mpr hi, (hMB _ _ _).mpr hj])
-    simpa only [Bool.and_eq_true, hMB, repS3FusB_eq_true_iff, and_assoc] using h5
   constructor
   · intro a b x y
     refine ⟨Matrix.of fun q p ↦ (KInt a b x y q.1 p.1 : ℂ) / (Kden : ℂ), ?_, ?_⟩
@@ -291,7 +197,7 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
           ((LInt a b x y z₁ q.1 : ℂ) / (Lden : ℂ)) * ((KInt a b x y q.1 z₂ : ℂ) / (Kden : ℂ))) =
         (1 : Matrix (SequentialActionMultiplicity M a b x y)
           (SequentialActionMultiplicity M a b x y) ℂ) ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-      rw [hLHS, hLK_int a b x y z₁ z₂ i₁.pos j₁.pos i₂.pos j₂.pos, Matrix.one_apply]
+      rw [hLHS, hLK a b x y z₁ i₁.pos j₁.pos z₂ i₂.pos j₂.pos, Matrix.one_apply]
       by_cases hz : z₁ = z₂
       · subst hz; rw [hsubM i₁ i₂, hsubM j₁ j₂]; simp [div_self hLKdC]
       · have hne : (⟨z₁, i₁, j₁⟩ : SequentialActionMultiplicity M a b x y) ≠ ⟨z₂, i₂, j₂⟩ :=
@@ -310,7 +216,7 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
           ((KInt a b x y c₁ p.1 : ℂ) / (Kden : ℂ)) * ((LInt a b x y p.1 c₂ : ℂ) / (Lden : ℂ))) =
         (1 : Matrix (FusionActionMultiplicity repS3Fusion M a b x y)
           (FusionActionMultiplicity repS3Fusion M a b x y) ℂ) ⟨c₁, k₁, μ₁⟩ ⟨c₂, k₂, μ₂⟩
-      rw [hLHS, hKL_int a b c₁ c₂ x y k₁.pos μ₁.pos k₂.pos μ₂.pos, Matrix.one_apply]
+      rw [hLHS, hKL a b x y c₁ k₁.pos μ₁.pos c₂ k₂.pos μ₂.pos, Matrix.one_apply]
       by_cases hc : c₁ = c₂
       · subst hc; rw [hsubM k₁ k₂, hsubN μ₁ μ₂]; simp [div_self hLKdC]
       · have hne : (⟨c₁, k₁, μ₁⟩ : FusionActionMultiplicity repS3Fusion M a b x y) ≠
@@ -334,10 +240,9 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
       split_ifs
       · push_cast; field_simp
       · simp
-    rw [hLHS, hRHS, hPent_int a b c e f x y z w i.pos j.pos k.pos l'.pos
-      μ.pos ν.pos]
+    rw [hLHS, hRHS, hPent b c f μ.pos a e ν.pos x y l'.pos w k.pos z i.pos j.pos]
 
-end RepS3IntCheck
+end RepS3IntIdentities
 
 /-! ### Canonical solutions for `H = ℤ₂`, `H = ℤ₃`, and `H = S₃` -/
 
@@ -367,12 +272,6 @@ Source: GLM23, `arXiv:2203.12563v3`, §6.1 (`Rep(S₃)`, lines 1943–1957). -/
 def repS3Z2LSymbol : MultiBlockLSymbols repS3Fusion repS3Z2 :=
   fun a b x y p q ↦ (repS3Z2Int a b x y p.1 q.1 : ℂ)
 
-private def repS3Z2B (a : Fin 3) (x y : Fin 2) : Bool :=
-  match a.val with
-  | 0 => x == y
-  | 1 => true
-  | _ => x != y
-
 /-- `repS3Z2LSymbol` belongs to `MultiBlockCoupledPentagonLocus repS3FSymbols`. -/
 theorem repS3Z2LSymbol_mem_coupledPentagonLocus :
     repS3Z2LSymbol ∈ MultiBlockCoupledPentagonLocus repS3FSymbols := by
@@ -380,10 +279,8 @@ theorem repS3Z2LSymbol_mem_coupledPentagonLocus :
       fun a b x y p q ↦ (repS3Z2Int a b x y p.1 q.1 : ℂ) / ((1 : ℕ) : ℂ) := by
     funext a b x y p q; simp [repS3Z2LSymbol]
   rw [hEq]
-  exact mem_coupledPentagonLocus_repS3_of_bool repS3Z2 repS3Z2_le_one repS3Z2B
-    (show ∀ a x y, repS3Z2B a x y = true ↔
-      0 < (id repS3Z2 : Fin 3 → Fin 2 → Fin 2 → ℕ) a x y by decide +kernel)
-    repS3Z2Int 1 one_ne_zero repS3Z2Inv4Int 4 (by decide)
+  exact mem_coupledPentagonLocus_repS3_of_int (id repS3Fusion) rfl (id repS3Z2)
+    repS3Z2_le_one repS3Z2Int 1 one_ne_zero repS3Z2Inv4Int 4 (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- Every multiplicity in `repS3Z3` is at most `1`. -/
@@ -414,11 +311,6 @@ row of `docs/paper-gaps/glm23_reps3_z3_table.tex`). -/
 def repS3Z3LSymbol : MultiBlockLSymbols repS3Fusion repS3Z3 :=
   fun a b x y p q ↦ (repS3Z3Int a b x y p.1 q.1 : ℂ)
 
-private def repS3Z3B (a x y : Fin 3) : Bool :=
-  match a.val with
-  | 1 => x != y
-  | _ => x == y
-
 /-- `repS3Z3LSymbol` belongs to `MultiBlockCoupledPentagonLocus repS3FSymbols`. -/
 theorem repS3Z3LSymbol_mem_coupledPentagonLocus :
     repS3Z3LSymbol ∈ MultiBlockCoupledPentagonLocus repS3FSymbols := by
@@ -426,10 +318,8 @@ theorem repS3Z3LSymbol_mem_coupledPentagonLocus :
       fun a b x y p q ↦ (repS3Z3Int a b x y p.1 q.1 : ℂ) / ((1 : ℕ) : ℂ) := by
     funext a b x y p q; simp [repS3Z3LSymbol]
   rw [hEq]
-  exact mem_coupledPentagonLocus_repS3_of_bool repS3Z3 repS3Z3_le_one repS3Z3B
-    (show ∀ a x y, repS3Z3B a x y = true ↔
-      0 < (id repS3Z3 : Fin 3 → Fin 3 → Fin 3 → ℕ) a x y by decide +kernel)
-    repS3Z3Int 1 one_ne_zero repS3Z3Inv2Int 2 (by decide)
+  exact mem_coupledPentagonLocus_repS3_of_int (id repS3Fusion) rfl (id repS3Z3)
+    repS3Z3_le_one repS3Z3Int 1 one_ne_zero repS3Z3Inv2Int 2 (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- Integer numerator table (`2 · L`, equal to `2 · F⁻¹`) for the canonical `H = S₃` regular
@@ -457,8 +347,8 @@ theorem repS3RegularLSymbol_mem_coupledPentagonLocus :
       fun a b x y p q ↦ (repS3Reg2Int a b x y p.1 q.1 : ℂ) / ((2 : ℕ) : ℂ) := by
     funext a b x y p q; simp [repS3RegularLSymbol]
   rw [hEq]
-  exact mem_coupledPentagonLocus_repS3_of_bool repS3Fusion repS3Fusion_le_one repS3FusB
-    repS3FusB_eq_true_iff repS3Reg2Int 2 (by decide) (fun a b x y c z ↦ repS3FInt a b x y c z) 2
+  exact mem_coupledPentagonLocus_repS3_of_int (id repS3Fusion) rfl (id repS3Fusion)
+    repS3Fusion_le_one repS3Reg2Int 2 (by decide) (fun a b x y c z ↦ repS3FInt a b x y c z) 2
     (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 end RepS3Subgroups

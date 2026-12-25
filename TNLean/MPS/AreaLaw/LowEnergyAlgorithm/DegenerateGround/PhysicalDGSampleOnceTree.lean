@@ -774,9 +774,10 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le :
   intro L q Φ h0 h1 mu nu gamma hgamma _ _ hmu hnu hmunu hgap beta hbeta hbeta1
   obtain ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, hwidths⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
-  with_reducible exact
-    ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, fun width hwidth hwidth4 ↦
-      (hwidths width hwidth hwidth4).elim fun _ ⟨N, F, hN, _, hxiAll⟩ ↦ ⟨N, F, hN, hxiAll⟩⟩
+  with_reducible refine ⟨hSc, Bref, hBref, hlogBref, Uref, hdimUref, hUMPS, hxiMax, ?_⟩
+  intro width hwidth hwidth4
+  obtain ⟨_, N, F, hN, _, hxiAll⟩ := hwidths width hwidth hwidth4
+  with_reducible exact ⟨N, F, hN, hxiAll⟩
 
 /-- **High-probability corollary at `beta = 1 / L ^ 2` (`L ≥ 2`).** Specializes
 `exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le` to `beta = 1 / L ^ 2`,

@@ -168,6 +168,37 @@ fails: the periodic operator of a single block may be singular.
     \end{tnmath}
 \end{proof}
 
+\begin{theorem}[Invertible operators preserve normality]
+    \label{thm:asym_mpo_invertible_normal}
+    \lean{MPOTensor.exists_isNormal_sameMPV₂Pos_actTensor}
+    \leanok
+    \uses{def:normal,cor:asym_action_tensors}
+    Let $O_N(S)\,O_N(T)=\Id$ for every $N\geq1$, let $T$ have bond dimension
+    $\chi$, and let $A$ be a normal tensor of bond dimension $D>0$. Then there
+    is a normal tensor $B$ of bond dimension $0<D'\leq\chi D$ with
+    $\ket{V^{(N)}(B)}=O_N(T)\ket{V^{(N)}(A)}$ for every $N\geq1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_mpo_invertible_permutes,thm:asym_arbitrary_reduction_exists,lem:periodic_scale_of_irreducible,
+        thm:pgvwc07_normalized_periodic_state_vector_decomposition,thm:mpv_ne_zero_blk_injective,
+        thm:normal_tp_primitive_irred}
+    A normal tensor is a single admissible block. By
+    Theorem~\ref{thm:asym_mpo_invertible_permutes} the action tensor $T\cdot A$
+    therefore has a reduction onto one admissible block $B$, and
+    $\ket{V^{(N)}(B)}=O_N(T)\ket{V^{(N)}(A)}$ for every $N\geq1$. By
+    Lemma~\ref{lem:periodic_scale_of_irreducible}, $B$ is periodic of some
+    period $m$ after rescaling and gauging. If $m>1$, the vector of $B$
+    vanishes at every length not divisible by $m$
+    (Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}),
+    and hence so does that of $A$, since $O_N(T)$ is invertible. But the vectors
+    of a normal tensor are nonzero at all large lengths
+    (Lemma~\ref{thm:mpv_ne_zero_blk_injective}). So $m=1$, the transfer map of
+    $B$ is primitive, and $B$ is normal
+    (Lemma~\ref{thm:normal_tp_primitive_irred}).
+\end{proof}
+
 \begin{lemma}[Coefficients are nonnegative integers]%
     \label{thm:mpoalg_multiblock_trace_integral}
     \lean{MPSTensor.exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul,

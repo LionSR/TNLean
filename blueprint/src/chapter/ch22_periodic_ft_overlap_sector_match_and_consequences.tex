@@ -26,53 +26,96 @@
 
 \begin{proof}
     \leanok
-    Let $Q_v$ be the cyclic sector projections of $B$, and absorb the sector gauges into the sectors of~$B$,
-    $\tilde B_v^i=U_vQ_vB^iQ_{v+1}U_{v+1}^\dagger$. The matched sectors then differ by phases only: for every~$u$,
+    \uses{lem:periodic_cornerprod_blockdiag,lem:periodic_corner_product_blockmatch_pow,lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction,lem:periodic_corner_product_append,thm:periodic_product_one_phase_extraction,thm:left_canonical_sector_scalar_normalization,lem:periodic_global_gauge_assembly}
+    The hypothesis compares only products of $m$ consecutive letters. To
+    compare single letters, insert after each letter a word long enough to
+    span its corner. On the one hand such a word can be contracted to an
+    arbitrary matrix; on the other hand the interleaved word again consists of
+    blocks of $m$ letters, to which the hypothesis applies. This is the
+    argument of \cite[Appendix~A]{DeLasCuevas2017Irreducible}.
+
+    \emph{Notation.} Reverse the cyclic order of the sectors, so that
+    $P_uA^i=A^iP_{u+1}$ and $Q_vB^i=B^iQ_{v+1}$, and keep the letter $q$ for the
+    displacement in the new order. Since both sectors are left-canonical, the
+    matched gauges can be taken to be partial isometries $U_u$ with
+    $U_uU_u^\dagger=P_u$ and $U_u^\dagger U_u=Q_{u+q}$, and the scalars to be
+    phases $c_u$. The one-site letters are
+    \begin{tnmath}
+        \[ \tn{ A_u } = \tn{ P_u & A & P_{u+1} } \qquad\qquad
+            \tn{ \tilde B_u } = \tn{ U_u & Q_{u+q} & B & Q_{u+q+1} & U_{u+1}^\dagger } \]
+    \end{tnmath}
+    Write $F_u^{\mathbf i}=A_u^{i_1}A_{u+1}^{i_2}\cdots$ and
+    $\tilde F_u^{\mathbf i}=\tilde B_u^{i_1}\tilde B_{u+1}^{i_2}\cdots$ for their products. By
+    Lemma~\ref{lem:periodic_cornerprod_blockdiag} the hypothesis reads
+    $F_u^{\mathbf i}=c_u\tilde F_u^{\mathbf i}$ for $|\mathbf i|=m$,
     \begin{tnmath}
         \[ \tn{ A_u & A_{u+1} & \cdots & A_{u+m-1} }
-            = e^{i\lambda_{u+q}}\,\tn{ \tilde B_{u+q} & \tilde B_{u+q+1} & \cdots & \tilde B_{u+q+m-1} } \]
+            = c_u\,\tn{ \tilde B_u & \tilde B_{u+1} & \cdots & \tilde B_{u+m-1} } \]
     \end{tnmath}
-    Choose $N_0$ so that the $N_0$-fold repetition of each cyclic $m$-site sector product is injective. Let $F_u$ be the
-    product of $mN_0$ letters that begins at the sector~$u$, and $\tilde F_v$ the same product for~$\tilde B$. The block
-    identity, used $N_0$ times, relates them, and $F_u$ has a right inverse $\Omega_u$:
+    and Lemma~\ref{lem:periodic_corner_product_blockmatch_pow} gives, for
+    every $k\ge1$ and every word with $|\mathbf i|=km$,
+    \begin{align}
+        F_u^{\mathbf i}
+         & =c_u^{\,k}\,\tilde F_u^{\mathbf i}.
+        \label{eq:pft_repeated_block_phase}
+    \end{align}
+
+    % arXiv:1708.00029 Appendix A: eq:Fu, eq:Omegauprop, eq:resultprop.
+    % Local fix (docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex):
+    % arXiv:1708.00029, lines 1041--1060, displays $m-1$ inverses although the
+    % repetition count and phase formula require one inverse for each inserted product.
+    \emph{Contraction.} The sectors are normal, so there is one $L\ge1$ for
+    which the blocked words of length $L$ span every sector algebra. By
+    Lemma~\ref{lem:periodic_ambient_corner_inverse}, every matrix
+    $X=P_uXP_u$ is then a combination
+    $X=\sum_{\mathbf j}\Omega_u(X)_{\mathbf j}F_u^{\mathbf j}$ over words of length
+    $mL$, and (\ref{eq:pft_repeated_block_phase}) gives the sum with the same
+    coefficients for $\tilde F_u$:
     \begin{tnmath}
-        \[ \tn{ F_u } = e^{iN_0\lambda_{u+q}}\,\tn{ \tilde F_{u+q} } \qquad\qquad \tn{ \Omega_u \\ F_u } = \tn{ ) & ( } \]
+        \[ \tn{ \Omega_u(X) : state, yellow, down[heavy] \\ F_u } = \tn{ X } \qquad\qquad
+            \tn{ \Omega_u(X) : state, yellow, down[heavy] \\ \tilde F_u } = c_u^{-L}\,\tn{ X } \]
     \end{tnmath}
-    Put such a product behind every letter of $A_uA_{u+1}\cdots A_{u+m-1}$. As $mN_0\equiv0\pmod m$, the sectors of the longer
-    word are still consecutive, so it consists of $mN_0+1$ blocks of $m$ letters that all begin at the sector~$u$, and the
-    block identity applies to each of them:
+    Insert a product of $mL$ letters after each letter of $A_0A_1\cdots A_{m-1}$. This does not change the sector reached, so
+    the longer word is the product, starting at sector $0$, of $mL+1$ blocks of $m$ letters.
+    Hence (\ref{eq:pft_repeated_block_phase}) gives
     \begin{tnmath}
         \begin{align*}
-             & \tn{ A_u & F_{u+1} & A_{u+1} & F_{u+2} & \cdots & A_{u+m-1} & F_u } \\
-             & \qquad = e^{i\lambda_{u+q}(mN_0+1)}\,
-                \tn{ \tilde B_{u+q} & \tilde F_{u+q+1} & \tilde B_{u+q+1} & \cdots & \tilde B_{u+q+m-1} & \tilde F_{u+q} }
+             & \tn{ A_0 & F_1 & A_1 & F_2 & \cdots & A_{m-1} & F_0 } \\
+             & \qquad = c_0^{\,mL+1}\,
+                \tn{ \tilde B_0 & \tilde F_1 & \tilde B_1 & \tilde F_2 & \cdots & \tilde B_{m-1} & \tilde F_0 }
         \end{align*}
     \end{tnmath}
-    Contract $\Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}\otimes\Omega_u$ with the inserted products. On the left the letters are then
-no longer contracted with each other,
+    Let $X_u=P_{u+1}X_uP_{u+1}$ be arbitrary, and contract the leg of the product inserted after the letter $u$ on both sides
+    with $\Omega_{u+1}(X_u)$, as in
+    Lemma~\ref{lem:periodic_corner_contraction}. Each inserted product becomes
+    $X_u$ on the left and $c_{u+1}^{-L}X_u$ on the right. With
+    $z=c_0^{\,mL+1}\prod_{u\in\Z_m}c_u^{-L}$ this reads
     \begin{tnmath}
-        \[ \tn{ & \Omega_{u+1} & & & & \Omega_u \\ A_u & F_{u+1} & A_{u+1} & \cdots & A_{u+m-1} & F_u }
-        = \tn{ A_u } \ \tn{ A_{u+1} } \ \cdots \ \tn{ A_{u+m-1} } \]
+        \begin{align*}
+             & \tn{ A_0 & X_0 & A_1 & X_1 & \cdots & A_{m-1} & X_{m-1} } \\
+             & \qquad = z\,\tn{ \tilde B_0 & X_0 & \tilde B_1 & X_1 & \cdots & \tilde B_{m-1} & X_{m-1} }
+        \end{align*}
     \end{tnmath}
-    and on the right too, with a factor $e^{-iN_0\lambda_{u+q+r}}$ for $\tilde F_{u+q+r}$. As $r\mapsto u+q+r$ is a
-    permutation of $\mathbb Z_m$, these factors multiply to $e^{-iN_0\sum_r\lambda_r}$. Hence
-    \begin{align}
-        A_u^{i_1}\otimes A_{u+1}^{i_2}\otimes\cdots\otimes A_{u+m-1}^{i_m}
-         & =
-        e^{i\eta_{u+q}}
-        \tilde B_{u+q}^{i_1}\otimes\tilde B_{u+q+1}^{i_2}
-        \otimes\cdots\otimes\tilde B_{u+q+m-1}^{i_m},
-        \notag                                                       \\
-        \eta_{u+q}
-         & =\lambda_{u+q}(mN_0+1)
-        -N_0\sum_{r\in\mathbb Z_m}\lambda_r.
-        \notag
-    \end{align}
-    Equality of these nonzero tensor products gives proportionality of
-    each of their factors. Left-canonical normalization makes the individual
-    multipliers unit phases. Dividing them by an $m$-th root of their product
-    gives a product-one family. The finite-cycle coboundary lemma absorbs
-    that family into the sector gauges, leaving one common phase~$\xi$.
+    Since the matrices $X_u$ are arbitrary, the letters need not be contracted with each other,
+    \begin{tnmath}
+        \[ \tn{ A_0 } \ \tn{ A_1 } \ \cdots \ \tn{ A_{m-1} }
+            = z\ \tn{ \tilde B_0 } \ \tn{ \tilde B_1 } \ \cdots \ \tn{ \tilde B_{m-1} } \]
+    \end{tnmath}
+    which is an identity of tensor products, with $|z|=1$.
+
+    \emph{Phases.} Choose $\xi$ with $\xi^m=z$.
+    Lemma~\ref{thm:periodic_product_one_phase_extraction} gives scalars
+    $\kappa_u$ with $\prod_u\kappa_u=1$ and
+    $A_u^i=\kappa_u\xi\tilde B_u^i$. Both families satisfy
+    $\sum_i(A_u^i)^\dagger A_u^i
+        =\sum_i(\tilde B_u^i)^\dagger\tilde B_u^i=P_{u+1}\ne0$, so
+    $|\kappa_u|=1$ as in
+    Lemma~\ref{thm:left_canonical_sector_scalar_normalization}. Because the
+    product of the $\kappa_u$ around the cycle is one, there are phases
+    $\theta_u$ with $\kappa_u=\theta_u\theta_{u+1}^{-1}$. Replacing $U_u$ by
+    $\theta_uU_u$ removes $\kappa_u$, and
+    $U=\sum_u\theta_uU_u$ is the required unitary by
+    Lemma~\ref{lem:periodic_global_gauge_assembly}.
 \end{proof}
 
 \begin{lemma}[Sector match yields repeated-block equivalence]%
@@ -585,44 +628,6 @@ no longer contracted with each other,
     Lemma~\ref{thm:periodic_phase_class_unitary_match} every block is conjugate,
     up to a phase, to the representative of its class; the phase is absorbed into
     the weight as well.
-\end{proof}
-
-\begin{lemma}[Global similarity between matched block sums]
-    \label{thm:periodic_matched_blocks_global_similarity}
-    \lean{MPSTensor.exists_conj_toTensorFromBlocks_of_matched}
-    \leanok
-    \uses{def:block_diagonal_tensor}
-    Let $e$ be a bijection between the blocks of $\bigoplus_k\mu_kA_k$ and of
-    $\bigoplus_t\mu'_tB_t$ with $D_k=D'_{e(k)}$, and suppose
-    $\mu_kA_k^i=\mu'_{e(k)}X_{e(k)}B_{e(k)}^iX_{e(k)}^{-1}$ for invertible
-    $X_t$. Then there are matrices $Y$ and $Y'$ with $YY'=\Id$, $Y'Y=\Id$, and
-    \begin{align}
-        \bigoplus_k\mu_kA_k^i & =Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
-    If every $X_t$ is unitary, then $Y'=Y^\dagger$. This is the matrix
-    $Y=\bigoplus_jT_j\otimes Y_j$ of
-    \cite[line~690]{DeLasCuevas2017Irreducible}. The matrices $Y$ and $Y'$
-    do not depend on the weights: for all scalars $c_k$,
-    \begin{align}
-        \bigoplus_kc_k\mu_kA_k^i & =Y\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Let $\Pi$ be the permutation matrix carrying the summand $t=e(k)$ of
-    $\bigoplus_t$ to the summand $k$ of $\bigoplus_k$, and set
-    $Y=\Pi\bigl(\bigoplus_tX_t\bigr)$ and
-    $Y'=\bigl(\bigoplus_tX_t^{-1}\bigr)\Pi^\dagger$. Then $YY'=Y'Y=\Id$, and
-    \begin{align}
-        Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'
-         & =\Pi\Bigl(\bigoplus_t\mu'_tX_tB_t^iX_t^{-1}\Bigr)\Pi^\dagger
-        =\bigoplus_k\mu_kA_k^i. \notag
-    \end{align}
-    For unitary $X_t$, $X_t^{-1}=X_t^\dagger$, so $Y'=Y^\dagger$.
-    Multiplying the blockwise relation for $k$ by $c_k$ gives the same
-    relation for the weights $c_k\mu_k$ and $c_{e^{-1}(t)}\mu'_t$, with the
-    same $X_t$, hence the same $Y$ and $Y'$.
 \end{proof}
 
 \begin{definition}[Multiplicities grouped by phase class]

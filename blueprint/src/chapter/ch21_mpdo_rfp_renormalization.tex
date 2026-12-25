@@ -216,7 +216,7 @@ leaving the remaining sites unchanged.
     \label{thm:pure_doubled_tensor_rfp_via_ts}
     \lean{MPSTensor.doubledTensor_isRFPViaTS_iff_isTransferIdempotent}
     \leanok
-    \uses{def:is_rfp_via_ts,def:mps_transfer_idempotence}
+    \uses{def:is_rfp_via_ts,def:mps_transfer_idempotence,thm:kraus_isometry_iff_transfer_idempotence}
     In the pure-state specialization of
     \cite[lines~668, 675--687]{Cirac2016MPDO_arXiv}, let
     $A=(A^i)_{i=0}^{d-1}$ be an MPS tensor, and let
@@ -229,7 +229,11 @@ leaving the remaining sites unchanged.
         A\text{ has a physical blocking isometry}.
         \notag
     \end{align}
-    More explicitly, if $V\colon\C^d\to\C^{d^2}$ is the blocking isometry,
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:kraus_isometry_iff_transfer_idempotence,thm:rfp_via_ts_physical_trace_idempotent,thm:matrix_support_completion_cptp}
+    The channels are explicit. If $V\colon\C^d\to\C^{d^2}$ is the blocking isometry,
     the refinement channel is given by
     \begin{tnmath}
         \[ \mathcal T(X) = VXV^\dagger = \tn{ V & \\ X : gate, gray, coarse=2 & \\ V^\dagger & } \]
@@ -245,10 +249,7 @@ leaving the remaining sites unchanged.
     $\mathcal S(Y)=\tr_2(U^\dagger YU)$ after extending $V$ to a unitary with
     a fixed pure ancilla. If $d=0$, both matrix spaces are trivial and the
     unique zero maps give $\mathcal S$ and $\mathcal T$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:kraus_isometry_iff_transfer_idempotence,thm:rfp_via_ts_physical_trace_idempotent,thm:matrix_support_completion_cptp}
+
     The blocking relation
     $A^{i_1}A^{i_2}=\sum_jV_{(i_1,i_2),j}A^j$ implies
     \begin{tnmath}

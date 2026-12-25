@@ -177,7 +177,9 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
     This is the gap assertion of
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}, at the interaction
     ranges of the intersection argument; shorter ranges are discussed in
-    \cite{gap:cpgsv21_short_range_parent_gap}.
+    \cite{gap:cpgsv21_short_range_parent_gap}. For every other positive
+    interaction with the same kernel the uniform gap follows by
+    Lemma~\ref{thm:positive-parent-interaction-uniform-gap}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,lem:pgvwc07_block_tuple_span,thm:normal_blocks_simultaneous_span}
@@ -241,29 +243,33 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
     blocks.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:pgvwc07_trace_decompositions_from_block_restrictions,lem:blockwise_boundary_compatibility_from_traces,lem:left_boundary_summands_mem_block_ground_spaces,thm:block_injective_of_word_tuple_span}
-    A vector $\psi$ in the intersection has, for matrices $C^j_a$ and $D^j_b$, the two forms
+    \uses{thm:joint_ground_space_intersection_middle_independence,lem:product_span_block_image_direct_sum,thm:block_injective_of_word_tuple_span}
+    The spaces $G_n(A^j)$ are independent by
+    Lemma~\ref{lem:product_span_block_image_direct_sum}. By
+    Lemma~\ref{thm:joint_ground_space_intersection_middle_independence} it suffices to
+    treat one block $A=A^j$, whose words of length $n$ span the full matrix algebra. A
+    vector $\psi$ in the intersection for this block has, for matrices $C_a$ and $D_b$, the two forms
     \begin{tnmath}
-        \[ \psi(a\,w\,b) = \sum_j\;\tn[trace]{ C^j : up=a & A^j : up[heavy]=w & A^j : up=b }
-            = \sum_j\;\tn[trace]{ A^j : up=a & A^j : up[heavy]=w & D^j : up=b } \]
+        \[ \psi(a\,w\,b) = \tn[trace]{ C : up=a & A : up[heavy]=w & A : up=b }
+            = \tn[trace]{ A : up=a & A : up[heavy]=w & D : up=b } \]
     \end{tnmath}
-    for letters $a,b$ and words $w$ of length $n$. The word
-    tuples of length $n$ separate the blocks, so $A^{j,b}C^j_a=D^j_bA^{j,a}$. The
-    words of length $n$ in $A^j$ span the full matrix algebra, so there are $R^j_b$
-    with $\sum_bR^j_bA^{j,b}=\Id$:
+    for letters $a,b$ and words $w$ of length $n$, so $A^bC_a=D_bA^a$. There are matrices $R_b$ with
+    $\sum_bR_bA^b=\Id$:
     \begin{tnmath}
-        \[ \tn{ A^j & C^j } = \tn{ D^j & A^j } \qquad\qquad \tn{ \cap & \\ R^j & A^j } = \tn[bond[blue]]{ \\ - } \]
+        \[ \tn{ A & C } = \tn{ D & A } \qquad\qquad \tn{ \cap & \\ R & A } = \tn[bond[blue]]{ \\ - } \]
     \end{tnmath}
-    With $X^j=\sum_bR^j_bD^j_b$,
+    With $X=\sum_bR_bD_b$,
     \begin{tnmath}
-        \[ \tn{ C^j } = \tn{ \cap & & \\ R^j & A^j & C^j } = \tn{ \cap & & \\ R^j & D^j & A^j } = \tn{ X^j & A^j } \]
+        \[ \tn{ C } = \tn{ \cap & & \\ R & A & C } = \tn{ \cap & & \\ R & D & A } = \tn{ X & A } \]
     \end{tnmath}
     and
     \begin{tnmath}
-        \[ \psi = \sum_j\;\tn[trace]{ C^j & A^j & \cdots & A^j } = \sum_j\;\tn[trace]{ A^j & A^j & \cdots & A^j & X^j } \]
+        \[ \psi = \tn[trace]{ C & A & \cdots & A } = \tn[trace]{ A & A & \cdots & A & X } \]
     \end{tnmath}
-    lies in $\mathcal S_{n+2}$.
-    The other inclusion is immediate.
+    lies in $G_{n+2}(A)$. The other inclusion is immediate.
+
+    The proof of \cite[Theorem~12]{PerezGarcia2007Matrix} compares the boundary matrices of
+    all blocks at once; here the blocks are separated first.
 \end{proof}
 
 \begin{lemma}[Periodic ground space at simultaneous block injectivity]

@@ -131,10 +131,17 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     Multiplying $A$ by a scalar and an invertible gauge transformation change
     neither side, so $A$ may be taken in the trace-preserving gauge. The state
     is invariant under rotations of the ring. Rotate the ring so that the two
-    balls lie in windows of $2k+1$ sites that do not wrap around it. For
-    operators of norm at most one the bound is
-    Lemma~\ref{lem:ldp_window_averages}(3), and the general case follows by
-    linearity.
+    balls lie in windows of $2k+1$ sites that do not wrap around it. The
+    expectations are then traces of products of the transfer maps with $P$ and
+    $Q$ inserted and of powers of $\E_A$, and these powers converge exponentially
+    to the projection onto the fixed point.
+    \ifftmpsvolume
+        This gives the bound for operators of norm at most one,
+    \else
+        For operators of norm at most one the bound is
+        Lemma~\ref{lem:ldp_window_averages}(3),
+    \fi
+    and the general case follows by linearity.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the factors of an approximate product]

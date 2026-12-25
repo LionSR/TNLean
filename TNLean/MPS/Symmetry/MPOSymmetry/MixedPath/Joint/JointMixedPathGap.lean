@@ -201,7 +201,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
       rw [hbot, Submodule.starProjection_bot, sub_zero]; rfl
     have hH : (translationInvariant N (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian =
         (N : ℂ) • (1 : Matrix _ _ ℂ) := by
-      rw [hlocal, ManyBody.Interaction.hamiltonian]
+      rw [hlocal, ManyBody.LocalInteraction.hamiltonian]
       simp only [translationInvariant_term_of_le _ hN, placeAlong_one, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin]
       exact (Nat.cast_smul_eq_nsmul ℂ N (1 : Matrix _ _ ℂ)).symm

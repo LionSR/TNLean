@@ -2144,16 +2144,19 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chain_uniform_physical_family,thm:chain_uniform_compressed_block_column,thm:chain_protocol_mps_of_prefix_ranks,thm:chain_mps_of_cut_rank}
-    Take the entire admissible physical family from
-    Lemma~\ref{thm:chain_uniform_physical_family}, with its derived
-    arity-three bound. Apply Lemma~\ref{thm:chain_uniform_compressed_block_column}
-    to this whole family with $a=3$, $b=40$, $\chi=1600$ and
-    accuracy exponent $5$. The numerical conditions follow from
-    $3\le40$ and $8(2\cdot40(3-1))=1280\le1600$.
-    Its uniform $C_p\ge0$ and natural $\alpha>0$ precede every
-    member. Its own sampled network has degree at most $160$,
-    common-original-gate witnesses, at most $1280$ crossings, and
-    the resulting upper bound $1600$ used for its column ranks.
+    The physical protocol yields an operator network close to
+    $|\Omega\rangle\langle\Omega|$ with links of polynomial dimension, of which
+    only boundedly many cross any cut of the chain. One product-basis column of
+    this network, normalized, is a vector close to $\Omega$ whose Schmidt ranks are
+    polynomial at every cut, and hence an MPS of polynomial bond dimension.
+
+    Take the family of Lemma~\ref{thm:chain_uniform_physical_family}, whose gates
+    act on at most three parties, and apply
+    Lemma~\ref{thm:chain_uniform_compressed_block_column} to it with $a=3$,
+    $b=40$, $\chi=1600$ and accuracy exponent $5$. The numerical conditions follow
+    from $3\le40$ and $8(2\cdot40(3-1))=1280\le1600$. The lemma provides
+    $C_p\ge0$ and a natural number $\alpha>0$, uniform over the family; the
+    networks have degree at most $160$ and at most $1280$ links across a cut.
     Fix
     \begin{align}
         n             & =\max\{1,\lceil40D\log q\rceil_++1600\alpha\},\notag   \\
@@ -2161,23 +2164,21 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         C             & =\max\{C_{\rm large},q^{L_0}\}.
         \label{eq:chain_protocol_uniform_constants}
     \end{align}
-    These constants precede all $L,H,\Omega,E_0$.
+    These constants depend only on the fixed parameters.
 
     For $L\ge L_0$, select the member of the family given by the chain,
     Hamiltonian, ground vector and energy. Put
     $\epsilon=L^{-5}+52L^{-11}$. For every $L\ge2$,
     $52L^{-11}\le L^{-5}$, $\epsilon<1$ and
     $2\epsilon\le4L^{-5}\le L^{-1}$.
-    The operator network therefore has one nonzero
-    product-basis column $v$, chosen before all cuts, whose
-    normalization $u=v/\|v\|$ has unit norm and phase error at most
-    $2\epsilon$ from $U_{\chi_{\rm cfg}}\Omega$, where
-    $\chi_{\rm cfg}$ is the main-configuration equivalence.
-    Fixing the physical input changes only the local tensors; the
-    same graph and its tagged alphabets remain. Every alphabet has
-    dimension at most $A_L=\max\{1,\lceil C_pL^\alpha\rceil_+\}$,
-    so this same $u$ has all prefix ranks at most $A_L^{1600}$.
-    Normalization does not change those ranks.
+    The operator network therefore has a nonzero product-basis column $v$, the
+    same for all cuts, whose normalization $u=v/\|v\|$ satisfies
+    $\|u-e^{i\theta}U_{\chi_{\rm cfg}}\Omega\|\le2\epsilon$ for some
+    $\theta\in\R$, where $\chi_{\rm cfg}$ is the main-configuration equivalence.
+    Fixing the physical input changes only the local tensors and not the links.
+    Every link has dimension at most
+    $A_L=\max\{1,\lceil C_pL^\alpha\rceil_+\}$, so all prefix ranks of $u$ are at
+    most $A_L^{1600}$.
     Apply Lemma~\ref{thm:chain_protocol_mps_of_prefix_ranks} to
     $u$. It gives the original-site vector
     $\Phi(x)=u(\chi_{\rm cfg}(x))$ with bond $B=q^{40w}A_L^{1600}$ and

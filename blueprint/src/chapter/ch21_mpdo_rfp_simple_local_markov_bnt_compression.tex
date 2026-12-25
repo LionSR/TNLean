@@ -565,7 +565,10 @@ strong subadditivity for a normalized three-site reduced state.
     \lean{MPOTensor.exists_bntSectorProjectors_four_of_sameMPV₂Pos_isSAL}
     \leanok
     \uses{thm:mpdo_normalized_three_site_bnt_family_closure,thm:mpdo_bnt_sector_projection_resolution,thm:mpdo_four_site_sal_eta_structure}
-    Suppose that the common blocking has been performed, so that the BNT
+    Let the tensor saturate the area law and have a horizontal BNT
+    representation whose copy weights over each representative agree and whose
+    representatives have non-nilpotent physical-trace transfers. Suppose that
+    the common blocking has been performed, so that the BNT
     representatives have a simultaneous one-letter span. Specializing
     equations~\textup{QkKjs} and \textup{Pis} of
     \cite[Appendix~C.2, lines~1714--1737]{Cirac2016MPDO_arXiv} to four sites,
@@ -573,8 +576,7 @@ strong subadditivity for a normalized three-site reduced state.
     inverse $C$ and a Hayashi decomposition (via the forward equality
     characterization of strong subadditivity in the companion quantum-channel
     volume~\cite[``Hayashi SSA-equality characterization'']{QICLean2026Blueprint},
-    with no additional analytic assumption or independent
-    nonzero-closing-matrix hypothesis) such that every Markov sector $k$ with
+    with no independent nonzero-closing-matrix hypothesis) such that every Markov sector $k$ with
     $p_k\ne0$ has a unique BNT label $j_k$. Consequently, the orthogonal
     projections
     \begin{align}
@@ -779,7 +781,9 @@ strong subadditivity for a normalized three-site reduced state.
         exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL}
     \leanok
     \uses{def:mpdo_sitewise_physical_matrix,thm:mpdo_bnt_projector_local_selection}
-    As in equation~\textup{sigmaNKj} of
+    Under the hypotheses of
+    Lemma~\ref{thm:mpdo_four_site_sal_bnt_sector_projectors}, let $n_s$ be the
+    copy number of the label $s$. As in equation~\textup{sigmaNKj} of
     \cite[Appendix~C.2, lines~1756--1759]{Cirac2016MPDO_arXiv}, for every
     nonempty periodic chain (here and throughout the MPDO discussion, periodic
     chains have positive length) and every normal-sector label $s$,
@@ -962,7 +966,7 @@ strong subadditivity for a normalized three-site reduced state.
     Let $M$ generate matrix product density operators and have source zero
     correlation length. Then, for every $N\geq1$,
     $\tr(\sigma^{(N)}(M))>0$.
-    In particular, under the biCF hypothesis imposed at the start of Case II in
+    In particular, if $M$ also saturates the area law, then under the biCF hypothesis imposed at the start of Case II in
     the source (whose relation with finite physical blocking is recorded in
     \cite{gap:cpgsv17_bicf_block_separation}), once a common blocking has made
     the simultaneous BNT word span full at one letter, the absorbed BNT

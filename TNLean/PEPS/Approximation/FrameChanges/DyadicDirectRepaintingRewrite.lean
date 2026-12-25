@@ -192,14 +192,39 @@ theorem dist_center_le_of_mem_closedBlock {n : ℝ} {S : ℤ × ℤ} {y : ℝ ×
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
 
-/-- **The direct repainting satisfies the plane conditions of Lemma 6.3.** Let `g` and `g'` be
-the readings along `v` of two guides uniform on the `n`-blocks with labels `lab` and `lab'` that
-differ only on the block `S`, and let `V`, `V'` be finite sets of true vertices of `g`, `g'`
-containing every true vertex within `3 n` of the corner of `S` and agreeing away from the corners
-of `S`. Let the holes have radius `r` and the patches radius `u`, with `3 u + 4 r < n`, and
-suppose that both readings satisfy the two-owner condition for footprints of radius `2 u` in the
-ball of radius `2 n` about the corner of `S`, outside the open inner holes of radius `r` at their
-true vertices within `3 n`. Then there is a rewrite between the frames of `g` with holes at `V`
+/-- **The setting of the direct repainting of a block.** The functions `g` and `g'` are the
+readings along `v` of two guides uniform on the `n`-blocks with labels `lab` and `lab'` that differ
+only on the block `S`, and `V`, `V'` are finite sets of true vertices of `g`, `g'` that contain
+every true vertex within `3 n` of the corner of `S` and agree away from the corners of `S`. The
+holes have radius `r` and the patches radius `u`, with `3 u + 4 r < n`, and both readings satisfy
+the two-owner condition for footprints of radius `2 u` in the ball of radius `2 n` about the corner
+of `S`, outside the open inner holes of radius `r` at their true vertices within `3 n`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527. -/
+structure DirectRepaintingSetting (n r u : ℝ) (lab lab' : ℤ × ℤ → κ) (S : ℤ × ℤ) (v : ℝ × ℝ)
+    (g g' : ℝ × ℝ → κ) (V V' : Finset (ℝ × ℝ)) (hole patch : ℝ × ℝ → SquarePatch pos q) :
+    Prop where
+  side_pos : 0 < n
+  hole_pos : 0 < r
+  radius_pos : 0 < u
+  separation : 3 * u + 4 * r < n
+  label_eq : ∀ Q, Q ≠ S → lab' Q = lab Q
+  reading : IsDisplacedReading g (blockGuide n lab) v
+  reading' : IsDisplacedReading g' (blockGuide n lab') v
+  isTrueVertex : ∀ c ∈ V, IsTrueVertex g c
+  isTrueVertex' : ∀ c ∈ V', IsTrueVertex g' c
+  mem_of_near : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g c → c ∈ V
+  mem_of_near' : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g' c → c ∈ V'
+  mem_iff : ∀ c ∉ squareCorners n S, (c ∈ V ↔ c ∈ V')
+  hole_eq : ∀ z, (hole z).center = z ∧ (hole z).scale = r
+  patch_eq : ∀ z, (patch z).center = z ∧ (patch z).scale = u
+  twoOwners : HasTwoOwnerFootprints g (closedBall (blockCorner n S) (2 * n))
+    {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g c} r (2 * u)
+  twoOwners' : HasTwoOwnerFootprints g' (closedBall (blockCorner n S) (2 * n))
+    {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g' c} r (2 * u)
+
+/-- **The direct repainting satisfies the plane conditions of Lemma 6.3.** In the setting
+`DirectRepaintingSetting` there is a rewrite between the frames of `g` with holes at `V`
 and of `g'` with holes at `V'`, with patches on a net over the block and the affected outer holes,
 satisfying the plane conditions of Lemma 6.3. It has at most four affected holes in each frame,
 at most `(2 (n / 2 + 2 r + u) / u + 1)²` patches, and a nonempty list of at most `18` specified
@@ -207,23 +232,11 @@ parties, each the party of the old or the new label of one of the nine blocks ar
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527; Lemma 6.3 `lem:small-rewrite`,
 `05-frames.tex`, lines 188–207. -/
-theorem exists_directRepainting_planeConditions {n r u : ℝ} (hn : 0 < n) (hr : 0 < r)
-    (hu : 0 < u) (hsep : 3 * u + 4 * r < n) {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ}
-    (hlab : ∀ Q, Q ≠ S → lab' Q = lab Q) {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ}
-    (hg : IsDisplacedReading g (blockGuide n lab) v)
-    (hg' : IsDisplacedReading g' (blockGuide n lab') v) (own : κ → Party) (ph : κ)
-    (rank : κ → ℕ) {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hV' : ∀ c ∈ V', IsTrueVertex g' c)
-    (hVc : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g c → c ∈ V)
-    (hVc' : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g' c → c ∈ V')
-    (hVV' : ∀ c ∉ squareCorners n S, (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (htwo : HasTwoOwnerFootprints g (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g c} r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g' (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g' c} r (2 * u)) :
+theorem exists_directRepainting_planeConditions {n r u : ℝ} {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ}
+    {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ} {V V' : Finset (ℝ × ℝ)}
+    {hole patch : ℝ × ℝ → SquarePatch pos q}
+    (hS : DirectRepaintingSetting n r u lab lab' S v g g' V V' hole patch) (own : κ → Party)
+    (ph : κ) (rank : κ → ℕ) :
     ∃ G : GuideFrameRewrite pos q κ Party, G.PlaneConditions ∧ G.old = g ∧ G.new = g' ∧
       G.own = own ∧ G.ph = ph ∧ G.rank = rank ∧ G.holeOld = hole ∧ G.holeNew = hole ∧
       G.patch = patch ∧ G.untouched ∪ G.oldAffected = V ∧ G.untouched ∪ G.newAffected = V' ∧
@@ -232,6 +245,8 @@ theorem exists_directRepainting_planeConditions {n r u : ℝ} (hn : 0 < n) (hr :
       G.parties.Nonempty ∧
       ∀ x ∈ G.parties, ∃ R ∈ blockWindow 1, x = own (lab (R + S)) ∨ x = own (lab' (R + S)) := by
   classical
+  obtain ⟨hn, hr, hu, hsep, hlab, hg, hg', hV, hV', hVc, hVc', hVV', hhole, hpatch, htwo, htwo'⟩ :=
+    hS
   set B := closedBlock n S
   set K : Set (ℝ × ℝ) := {p | ∃ y ∈ B, dist p y ≤ 2 * r}
   have hK : K ⊆ closedBall (blockCorner n S + (n / 2, n / 2)) (n / 2 + 2 * r) := by

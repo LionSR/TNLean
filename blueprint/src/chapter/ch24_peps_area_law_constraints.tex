@@ -271,15 +271,18 @@ at most $\mu$ labels share any anchor.
     $F_{jg}=(V\setminus(Q_{jg}\cup Y_{jg}))\cup\{R\}$, replica metric $W$ at
     parameter $t$, and any iterated weighted geometric mean $T$, setting
     \begin{align}
-        A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2, &
-        B_{jg}    & =Z^*A_{jg}Z,                                  \notag \\
-        M_k       & =\prod_{g=0}^{K-1}T(B_{\cdot g}),              &
-        w_k       & =M_k^{-1/4}Z^*\xi_k,
-        \label{eq:al_rough_lower_ops}                                    \\
-        \varphi_k & =\frac{w_k}{\|w_k\|},                          &
-        v_k       & =Z\varphi_k,                                  \notag \\
-        \delta_k  & =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma}, &
-        r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,         \notag \\
+        A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2,
+        \qquad B_{jg}=Z^*A_{jg}Z,
+        \notag                                                              \\
+        M_k       & =\prod_{g=0}^{K-1}T(B_{\cdot g}),
+        \qquad w_k=M_k^{-1/4}Z^*\xi_k,
+        \label{eq:al_rough_lower_ops}                                       \\
+        \varphi_k & =\frac{w_k}{\|w_k\|},\qquad v_k=Z\varphi_k,
+        \qquad\delta_k
+        =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma},
+        \notag                                                              \\
+        r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,
+        \notag                                                              \\
         R_k       & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
         \label{eq:al_rough_lower_remainder}
     \end{align}

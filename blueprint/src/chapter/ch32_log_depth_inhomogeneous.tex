@@ -206,18 +206,11 @@ genuinely required.
     By Lemma~\ref{thm:ldpolar_tensor_injective_on},
     $\sum_{s_k}\overline{(V_k)_{s_ka}}(V_k)_{s_kb}$ is $1$ if $a=b\in S_k$ and
     $0$ otherwise, for the configurations $s_k$ of block $k$; for injective
-    $B_k$ the set $S_k$ contains all pairs. Expanding the inner product over
-    the configurations $s=(s_k)_k$ and applying this identity factor by factor
-    gives
-    \begin{align}
-        \sum_s\overline{\Bigl(\Bigl(\bigotimes_kV_k\Bigr)x\Bigr)(s)}
-        \Bigl(\Bigl(\bigotimes_kV_k\Bigr)y\Bigr)(s)
-         & =\sum_{a,b}\overline{x(a)}\,y(b)
-        \prod_k\sum_{s_k}\overline{(V_k)_{s_ka_k}}(V_k)_{s_kb_k}
-        =\sum_{a\in\prod_kS_k}\overline{x(a)}\,y(a),
-        \notag
-    \end{align}
-    which is $\langle x,y\rangle$ under the hypothesis on $x$ and $y$. The
+    $B_k$ the set $S_k$ contains all pairs. The product in
+    (\ref{eq:ldp_chain_block_gram}) with $W_k=V_k$ is therefore $1$ if $a=b$ and
+    $a_k\in S_k$ for all $k$, and $0$ otherwise. The inner product is
+    $\sum_{a\in\prod_kS_k}\overline{x(a)}\,y(a)$, which equals
+    $\langle x,y\rangle$ under the hypothesis on $x$ and $y$. The
     positive part $P_k$ vanishes outside $S_k$ by
     Lemma~\ref{thm:ldpolar_tensor_injective_on}, so
     $\ket{\phi_{\mathrm{pos}}}$ vanishes at every $a$ with some $a_k\notin S_k$,

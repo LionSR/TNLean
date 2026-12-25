@@ -96,11 +96,17 @@ blocks.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:normalized_primitive_gauge}
-    Lemma~\ref{thm:normalized_primitive_gauge} gives $\zeta$ and a
-    left-canonical $B$ whose transfer map is primitive with a positive definite
-    fixed point. Such a tensor is irreducible, and its transfer map has spectral
-    radius one with $1$ as its only eigenvalue of modulus one.
+    \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:normality_rescaling_invariance,thm:gauge_invariance_normal,thm:gauge_invariance,lem:eval_word_smul,thm:is_normal_tensor_of_is_normal_left_canonical}
+    The tensor $A$ is irreducible by Lemma~\ref{thm:normal_irreducible_tensor}
+    and has a nonzero matrix by Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
+    Lemma~\ref{thm:tp_data_irreducible} gives $r>0$ and a left-canonical tensor
+    $B$ gauge equivalent to $\zeta A$, where $\zeta=r^{-1/2}$. A gauge leaves the
+    matrix product vectors unchanged and the factor $\zeta$ multiplies the vector
+    of length $N$ by $\zeta^N$. Both operations preserve normality
+    (Lemmas~\ref{thm:normality_rescaling_invariance}
+    and~\ref{thm:gauge_invariance_normal}), so $B$ is normal, and
+    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} makes the
+    left-canonical tensor $B$ normal in the spectral sense.
 \end{proof}
 
 \begin{lemma}[Non-decaying rectangular overlap determines the bond dimension]

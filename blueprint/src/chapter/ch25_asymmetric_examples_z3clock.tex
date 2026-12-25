@@ -135,9 +135,12 @@ follows on a ring of $N$ sites.
 \begin{proof}
     \leanok
     The product of $O_N(T_{g,f})$ and $O_N(T_{h,f'})$ is the shift by
-    $g+h$ with phase
-    $\omega^{\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))}$. If
-    $f(a+h,b+h)+f'(a,b)=f''(a,b)+c+\kappa(a)-\kappa(b)$ for all $a,b$, the
+    $g+h$ with phase $\omega^s$, where
+    $s=\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))$. If
+    \begin{align*}
+        f(a+h,b+h)+f'(a,b) & =f''(a,b)+c+\kappa(a)-\kappa(b)
+    \end{align*}
+    for all $a,b$, the
     terms $\kappa(t_k)-\kappa(t_{k+1})$ cancel around the chain and the
     product is $\omega^{cN}O_N(T_{g+h,f''})$. For $U\cdot U$ one has
     $(a+1)(b+1)+ab=(2ab+2b)+1+(a-b)$; for $U\cdot V$ and $V\cdot U$ the

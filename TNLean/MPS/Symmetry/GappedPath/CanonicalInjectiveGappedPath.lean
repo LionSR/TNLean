@@ -126,12 +126,8 @@ theorem hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv
     LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N
       (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian) =
       Submodule.span ℂ
-        {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)} := by
-  refine (ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap A hA hN).trans ?_
-  simpa only [periodicMpvLineMap] using
-    ContinuousLinearMap.range_smulRight_apply
-      (by norm_num : (1 : ℂ →L[ℂ] ℂ) ≠ 0)
-      ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A))
+        {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)} :=
+  ker_hamiltonian_parentRingInteraction_two_eq_span_mpv A hA hN
 
 /-- A continuous one-site injective tensor family certifies the exact MPS
 ground lines of any physical path with its canonical parent interactions.

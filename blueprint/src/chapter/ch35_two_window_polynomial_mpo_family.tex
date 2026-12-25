@@ -61,7 +61,7 @@ the coefficient operators; see
 
 \begin{lemma}[The canonical common middle family]
     \label{thm:physical_polynomial_canonical_middle_family}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family}
+    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family,TNLean.MPS.AreaLaw.TwoWindowCore.IsPolynomialFamily.sum_smul_pow}
     \leanok
     \uses{def:crossing_frequency_index, thm:common_middle_grid_mpo_family,
         thm:common_middle_low_frequency_cardinality, def:regional_middle_transferred_family,
@@ -131,40 +131,15 @@ the coefficient operators; see
     (\ref{eq:physical_polynomial_canonical_decomposition}).
 \end{proof}
 
-\begin{lemma}[A finite enumeration of the common middle family]
-    \label{thm:physical_polynomial_fin_middle_family}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family_fin}
-    \leanok
-    \uses{thm:physical_polynomial_canonical_middle_family}
-    Under the same hypotheses and with the same supplied windows and core
-    operator, there are a nonnegative integer $N\le D^2$ and matrices
-    $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, each with natural open-boundary
-    bond bound $\mathcal B$. For every supported $P_L,P_R$ and every
-    complex family $c_0,\ldots,c_k$ there are exterior matrices $M_r$ with
-    \begin{align}
-        \sum_{h=0}^{k}c_hH^h
-        =\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}}.
-        \label{eq:physical_polynomial_fin_decomposition}
-    \end{align}
-    The number and middle matrices are chosen before both the exterior pair
-    and all polynomial coefficients.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:physical_polynomial_canonical_middle_family}
-    Enumerate the finite canonical carrier $I$ by
-    $\{0,\ldots,|I|-1\}$. Pull both the middle matrices and the later exterior
-    matrices back along this bijection. The cardinality, open-boundary bond
-    bound and finite sum identity are unchanged.
-\end{proof}
-
 \begin{lemma}[A common middle family for polynomial evaluation]
     \label{thm:physical_aeval_fin_middle_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin}
     \leanok
-    \uses{thm:physical_polynomial_fin_middle_family}
-    Under the same hypotheses and fixed data, one may choose $N\le D^2$ and
-    middle matrices $W_0,\ldots,W_{N-1}$ with the same natural bond bound
-    $\mathcal B$ before every supported exterior pair and every polynomial
+    \uses{thm:physical_polynomial_canonical_middle_family}
+    Under the same hypotheses and with the same supplied windows and core
+    operator, one may choose a nonnegative integer $N\le D^2$ and matrices
+    $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, each with natural open-boundary
+    bond bound $\mathcal B$, before every supported exterior pair and every polynomial
     $P\in\C[X]$ of natural degree at most $k$, so that suitable exterior
     matrices satisfy
     \begin{align}
@@ -174,9 +149,13 @@ the coefficient operators; see
     The zero polynomial is included, with no normalization condition on $P$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:physical_polynomial_fin_middle_family}
-    Apply the preceding theorem with $c_h$ equal to the coefficient of $X^h$
-    in $P$. The finite polynomial-evaluation identity gives
+    \uses{thm:physical_polynomial_canonical_middle_family}
+    Enumerate the finite canonical carrier $I$ by $\{0,\ldots,|I|-1\}$, and
+    pull the middle matrices and the later exterior matrices back along this
+    bijection. The cardinality and the open-boundary bond bound are unchanged.
+    Apply
+    Lemma~\ref{thm:physical_polynomial_canonical_middle_family} with $c_h$
+    equal to the coefficient of $X^h$ in $P$. The finite polynomial-evaluation identity gives
     $P(H)=\sum_{h=0}^{k}c_hH^h$. It remains valid in the noncommutative matrix
     algebra because the complex scalar coefficients act centrally.
 \end{proof}
@@ -235,25 +214,6 @@ This eliminates the additive $+2$ completely at $B=1$.
     open-boundary bond dimension one.
 \end{proof}
 
-\begin{corollary}[Identity-cap trace presentation at bond one]
-    \label{thm:physical_aeval_periodic_middle_family_bond_one}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one}
-    \leanok
-    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
-    Under the hypotheses of
-    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one}, the same
-    common family $W_0,\ldots,W_{N-1}$ of size $N\le D^2$ and open-boundary
-    bond at most $1$ admits site-dependent identity-cap trace presentations
-    of virtual dimension $1$ on $J$.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
-    Apply Lemma~\ref{lem:operator_mpo_open_bond_and_operations} to each
-    member of the family from
-    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one} with
-    $|J|\ge1$ and virtual dimension $1$.
-\end{proof}
-
 By contrast, for every $B\ge2$ the printed middle bond $B^k$ of
 \cite[Proposition~5.7]{Arad2016RigorousRG} fails by an exponential factor.
 The counterexample builds a positive semidefinite Ping-Pong core operator
@@ -292,11 +252,10 @@ the interleaving positions of two single-site window projections.
     $(4b+2,\,4b+3)$ while preserving area ($\det A_b=1$), so distinct words
     produce pairwise non-collinear vectors in the first two coordinates;
     choosing one dual vector orthogonal to each competing word yields a
-    product functional isolating any target word. For the Gram matrix, the
-    summand $S=A$ contributes the identity matrix $I$ while the remaining
-    terms $\sum_{|S|\neq r} \ket{\chi_S}\!\bra{\chi_S}$ form a positive
-    semidefinite matrix, so $M - I \succeq 0$ and $M$ is strictly positive
-    definite.
+    product functional isolating any target word. For the Gram matrix, let
+    $C_{A,S}=1$ if $S\subsetneq A$ and $C_{A,S}=0$ otherwise. A common subset
+    of $A$ and $B'$ with $r$ elements exists only for $A=B'$, so
+    $M-I=CC^{\mathsf T}\succeq0$ and $M$ is strictly positive definite.
 \end{proof}
 
 \begin{lemma}[The positive semidefinite Ping-Pong core operator]
@@ -333,15 +292,17 @@ the interleaving positions of two single-site window projections.
     \begin{tnmath}
         \[ H_M = \tn[left=none, right=none]{ \Pi & C & C : right=none & G : left=none & G & G & G : right=none & C : left=none & C & \Pi \\ : cut \on (5.5,.4)..(5.5,1.6) } , \]
     \end{tnmath}
-    where the cut is the midpoint $c_{\mathrm{core}}$. Every
-    internal cut separates at most two clock labels or $B$ bulk labels,
-    giving operator Schmidt rank at most $\max(2,B)=B$. Conversely, for
-    $k\ge1$, fixing all sites outside $M\cup M'$ to the $\ket{0}\!\bra{0}$
-    entry selects $\alpha=\beta=0$ with nonzero factor $5^{2N_L}$ and
-    restricts to $\sum_{b=0}^{B-1}A_b^{\otimes N_M}\otimes A_b^{\otimes N_M}$;
-    pairing with the length-one bulk word isolators of
-    Lemma~\ref{lem:ping_pong_word_algebra} gives an invertible $B\times B$
-    diagonal matrix, forcing midpoint rank at least $B$.
+    where the cut is the midpoint $c_{\mathrm{core}}$. At every
+    internal cut the factors on the two sides share a single label, $\alpha$,
+    $b$ or $\beta$, giving operator Schmidt rank at most $\max(2,B)=B$.
+    Conversely, let $k\ge1$ and apply $H_M$ to the product vector
+    $\ket{0}\otimes(\ket{0}+\ket{1})^{\otimes(2N_L+2N_M)}\otimes\ket{0}$.
+    The result is the sum over $b$ of the product vectors with
+    $A_0(\ket{0}+\ket{1})$ on $L$ and $R$ and $A_b(\ket{0}+\ket{1})$ on $M$ and
+    $M'$. Pairing it with the products of the length-one word isolators of
+    Lemma~\ref{lem:ping_pong_word_algebra}, for a bulk letter $b$ on $M$ and a
+    bulk letter $b'$ on $M'$, gives a diagonal $B\times B$ matrix with nonzero
+    diagonal entries, forcing midpoint rank at least $B$.
 \end{proof}
 
 \begin{lemma}[Core Ping-Pong midpoint cut-rank lower bound]
@@ -369,14 +330,35 @@ the interleaving positions of two single-site window projections.
     $2s$. On the clock registers $L$ and $R$, isolate the parity words
     encoding $A$ and $B'$; on $M$ and $M'$, isolate the bulk words $w$ and
     $w'$; on $p_L$ and $p_R$, evaluate the $\bra{0}\cdot\ket{0}$ matrix
-    element. Every monomial of degree less than $k$ vanishes because $2s$
-    transitions on each side require at least $4s$ pin insertions in
-    addition to the $j$ applications of $H_M$. At degree $k$, the surviving
-    interleavings of $j$ copies of $H_M$, $2s$ copies of $h_L$, and $2s$
-    copies of $h_R$ with gap indicators matching $A$ and $B'$ number exactly
-    $2^{|A\cap B'|}$, yielding a block-diagonal pairing matrix whose $B^j$
-    diagonal blocks are nonzero scalar multiples of the invertible Gram
-    matrix~(\ref{eq:ping_pong_overlap_gram}). By
+    element.
+
+    For $p,p'\in\{0,1\}$ and a word $l$ in letters $(\alpha,b,\beta)$, let
+    $\psi(p,l,p')$ be the product vector with $\ket{p}$ and $\ket{p'}$ at the
+    ends and the three component words of $l$, applied to $\ket{0}+\ket{1}$ at
+    each site, on $L$, on $M\cup M'$, and on $R$. Then
+    \begin{align}
+        H_{\mathrm{core}}\,\psi(p,l,p')
+        =\sum_{b=0}^{B-1}\psi\bigl(p,(p,b,p')l,p'\bigr)
+        +\frac12\sum_{r=0}^{1}\psi(r,l,p')+\frac12\sum_{r=0}^{1}\psi(p,l,r):
+        \notag
+    \end{align}
+    each step writes one letter, whose clock labels are the end states, or
+    resets one end state. On the vectors $\psi(p,l,p')$ with $|l|\le k$ a test
+    functional vanishes unless $p=p'=0$ and $l$ is its target word, which
+    requires $w=w'$. To write the $j$ letters of the target, starting and
+    ending with both end states $0$, takes $j$ writing steps and one reset for
+    each change of a clock label, hence at least $j+2s+2s=k$ steps. By
+    induction on the number of steps, the pairing with
+    $H_{\mathrm{core}}^d\,\psi(0,\varnothing,0)$ vanishes for $d<k$, and for
+    $d=k$ it is the value on the target times one factor for each
+    $u\in\{0,\ldots,j\}$: the factor $1$ if no label changes at $u$, the factor
+    $\frac12$ if one label changes, and
+    $\frac14+\frac14=\frac12$ if both change, in either order. The product of
+    these factors is $2^{-4s}\,2^{|A\cap B'|}$. Only the leading coefficient
+    of $P$ contributes, and the pairing matrix is block diagonal with $B^j$
+    diagonal blocks, each the invertible Gram
+    matrix~(\ref{eq:ping_pong_overlap_gram}) multiplied by $2^{-4s}P_k$ and by
+    nonzero row and column factors. By
     Lemma~\ref{lem:ping_pong_word_algebra}, the pairing matrix is injective,
     bounding the operator Schmidt rank below by $B^j\binom{j+1}{2s}$.
 \end{proof}

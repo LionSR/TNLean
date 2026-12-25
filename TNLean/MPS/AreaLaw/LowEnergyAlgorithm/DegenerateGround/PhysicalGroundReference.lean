@@ -45,8 +45,8 @@ selected viable family. See
 `exists_physical_dg_interval_collective_trimming_bound`.
 
 **Local fix (trimming constant):** The collective trimming estimates use the
-proved trimming loss `2 * xi * sqrt (m * b)` (and the corrected weighted
-reference loss) rather than the printed constant in Lemma `lem:trimming`. See
+proved trimming loss `xi * sqrt (m * b)` (and `2 * xi * sqrt (m * b)` in the weighted
+reference bound) rather than the printed constant in Lemma `lem:trimming`. See
 <https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
 Applies to `isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference`,
 `exists_physical_dg_collective_trimming_bound`,
@@ -389,7 +389,7 @@ namespace TNLean.MPS.AreaLaw
 
 /-- Transfer a viable space to one nearby matrix product reference, apply
 collective trimming to its actual orthonormal basis, and transfer back.
-The resulting loss is `4*delta + 6*epsilon + 4*xi*sqrt((i-1)*D)`.
+The resulting loss is `4*delta + 6*epsilon + 2*xi*sqrt((i-1)*D)`.
 This is the reference-space use of collective trimming in ALVV,
 arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805, with the corrected
 constant of Lemma `lem:trimming`, lines 660–697. -/
@@ -404,15 +404,14 @@ theorem isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference
     (hS : Submodule.IsCloseTo delta
       (leftSupportSubmodule (S : Set (LeftBlockVector L q i))) G) :
     Submodule.IsCloseTo
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((i - 1 : ℕ) : ℝ) * D))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((i - 1 : ℕ) : ℝ) * D))
       (leftSupportSubmodule
         (chainTrimSubspace xi (fun k ↦ (u k : LeftBlockVector L q i)) :
           Set (LeftBlockVector L q i))) G := by
   have hSU := hS.trans hGU hdelta
   have htrim := isCloseTo_leftSupportSubmodule_chainTrimSubspace hxi u hSU
     (fun v hv j hj0 hji ↦ (hU v hv).rank_cutMatrix_le hj0 (lt_of_lt_of_le hji hi))
-  convert htrim.trans hUG (by positivity) using 1
-  ring
+  exact (htrim.trans hUG (by positivity)).of_le (le_of_eq (by ring))
 
 /-- Actual collective trimming of any viable block space preserves viability
 for the original physical ground space, with the explicit loss obtained
@@ -451,7 +450,7 @@ theorem exists_physical_dg_collective_trimming_bound :
       let basis := stdOrthonormalBasis ℂ S
       Submodule.IsCloseTo
         (4 * delta + 6 * epsilon +
-          4 * xi * Real.sqrt (((i - 1 : ℕ) : ℝ) * (r ^ 2 * B)))
+          2 * xi * Real.sqrt (((i - 1 : ℕ) : ℝ) * (r ^ 2 * B)))
         (leftSupportSubmodule
           (chainTrimSubspace xi (fun k ↦ (basis k : LeftBlockVector L q i)) :
             Set (LeftBlockVector L q i))) G := by
@@ -756,7 +755,7 @@ theorem exists_physical_dg_interval_collective_trimming_bound :
       let basis := stdOrthonormalBasis ℂ S
       Submodule.IsViable
         (4 * delta + 6 * epsilon +
-          4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (rG ^ 2 * B) ^ 2))
+          2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (rG ^ 2 * B) ^ 2))
         (intervalTrimSubspace L q p r xi
           (fun k ↦ (basis k : EuclideanSpace ℂ (interval L p r → Fin q))))
         (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by

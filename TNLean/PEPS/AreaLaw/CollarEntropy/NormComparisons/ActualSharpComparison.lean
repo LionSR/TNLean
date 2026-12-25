@@ -331,18 +331,7 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
       (S.A.filter fun x ↦ x.val ∈ T)))
     [NeZero E.card]
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ rMom →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ rMom →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
+    (hmom : S.HasStatusMoments Ωt Kmom rMom) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E

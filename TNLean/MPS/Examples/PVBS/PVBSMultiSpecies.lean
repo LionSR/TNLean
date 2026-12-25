@@ -366,14 +366,16 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_speciesEmbed (hη : IsPVBSExchan
     (hN : 2 ≤ N) (i : Fin n) (v : EuclideanSpace ℂ (Cfg 2 N)) : haveI : NeZero N := ⟨by omega⟩;
     toEuclideanLin (Hring q η N).hamiltonian (pvbsSpeciesEmbed i N v) = pvbsSpeciesEmbed i N
       (toEuclideanLin (parentRingInteraction (pvbsTensor (q i)) 2 N).hamiltonian v) := by
-  let : NeZero N := ⟨by omega⟩; simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  let : NeZero N := ⟨by omega⟩; simp only [LocalInteraction.hamiltonian, map_sum,
+    LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun k _ => pvbsMultiRingTerm_speciesEmbed q hη hN k i v
 /-- Intertwining of `H^{open}_{q, η, N}` with the one-species open parent at `q i`. -/
 theorem toEuclideanLin_pvbsMultiOpenInteraction_speciesEmbed (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 2 ≤ N) (i : Fin n) (v : EuclideanSpace ℂ (Cfg 2 N)) :
     toEuclideanLin (Hopen q η N).hamiltonian (pvbsSpeciesEmbed i N v) = pvbsSpeciesEmbed i N
       (toEuclideanLin (parentChainInteraction (pvbsTensor (q i)) 2 N).hamiltonian v) := by
-  let : NeZero N := ⟨by omega⟩; simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  let : NeZero N := ⟨by omega⟩; simp only [LocalInteraction.hamiltonian, map_sum,
+    LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2),
     Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2)]
@@ -886,7 +888,7 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
       have h1 (p r : Fin n) : s ∘ swap x y ≠ pvbsBoundPairCfg p r := fun h =>
         hx (by simpa [pvbsBoundPairCfg_of_two_le hy] using congrFun h y)
       simp [u, s01, s10, h1]
-    rw [Interaction.hamiltonian, Matrix.sum_mulVec, Finset.sum_apply,
+    rw [LocalInteraction.hamiltonian, Matrix.sum_mulVec, Finset.sum_apply,
       Finset.sum_eq_add e1 eL (Fin.ne_of_val_ne (by dsimp [e1, eL]; omega)) (fun k _ h12 => by
         rw [hf]; by_cases hk0 : k = e0
         · subst hk0; have hsw : s ∘ swap e0 e1 = pvbsBoundPairCfg b a := funext fun x => by
@@ -973,5 +975,21 @@ theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n
   Matrix.nonneg_iff_posSemidef.mp <|
     Interaction.ofPlaceAlong_term_nonneg _
       (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
+
+/-- Each nearest-neighbour bond term of the periodic `n`-species PVBS interaction (`N ≥ 2`) is an
+orthogonal projection. -/
+theorem isStarProjection_pvbsMultiRingInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
+    haveI : NeZero N := ⟨by omega⟩; IsStarProjection ((Hring q η N).term k) := by
+  let : NeZero N := ⟨by omega⟩
+  have hloc := isStarProjection_pvbsMultiLocalMatrix q η
+  rw [Interaction.translationInvariant_term_of_le _ hN k]
+  refine ⟨by
+      change placeAlong _ _ * placeAlong _ _ = _
+      rw [← placeAlong_mul, hloc.isIdempotentElem.eq],
+    by
+      change star (placeAlong _ _) = _
+      rw [Matrix.star_eq_conjTranspose, ← placeAlong_conjTranspose,
+        ← Matrix.star_eq_conjTranspose, hloc.isSelfAdjoint.star_eq]⟩
 
 end MPSTensor
