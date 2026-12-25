@@ -476,6 +476,7 @@ the tensors over every window of `L₀ > 0` consecutive sites span the full spac
 matrices. For every range `L₀ < L ≤ N`, let each term of the Hamiltonian be a positive operator on
 `L` consecutive sites whose kernel is the ground space of that window. Then the kernel of the
 Hamiltonian is the line spanned by the matrix product vector, which is nonzero.
+The bond dimensions are positive by convention: if one of them is zero, the vector is zero.
 
 Source: arXiv:2011.12127, theorem `thm:4:unique-gs-L0_plus_1`, lines 2087--2095, for matrix
 product states without translational invariance; the source range is `L = L₀ + 1`. -/
