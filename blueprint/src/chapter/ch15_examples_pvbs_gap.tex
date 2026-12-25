@@ -3,7 +3,8 @@
 
 For one species with parameter $q=\mu e^{\mathrm{i}\theta}$, the periodic
 model of \cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}
-has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$. Its minimum over $k$ bounds the gap of every finite
+has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$. Its minimum over $k$ bounds the
+gap of every finite
 ring from below; it is attained on finite rings at phase
 resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
 
@@ -156,7 +157,8 @@ resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
         \cos\!\left(\frac{2\pi m}{N}+\theta\right),
         \notag
     \end{align}
-    \begin{tnmath}    \[ \psi_{N,m} = \sum_{j=0}^{N-1} e^{-\mathrm{i}(2\pi m/N)j}\;
+    \begin{tnmath}
+    \[ \psi_{N,m} = \sum_{j=0}^{N-1} e^{-\mathrm{i}(2\pi m/N)j}\;
                 \tn{ |0\rangle : up & \cdots & |0\rangle : up & |1\rangle : up & |0\rangle : up & \cdots & |0\rangle : up \\
                     j : brace, below \on (1,1)..(3,1) \\ N-1-j : brace, below \on (5,1)..(7,1) }, \]
     \end{tnmath}
@@ -275,7 +277,8 @@ resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
     Let $|q|=1$. For every $N\ge2$ some mode has
     $0<\varepsilon_N(1,\arg q;m)\le1-\cos(2\pi/N)$. Hence there are no
     $\delta>0$ and $N_0$ such that, on every ring of length
-    $N\ge\max\{N_0,1\}$, every nonzero eigenvalue of $H_q$ is at least    $\delta$.
+    $N\ge\max\{N_0,1\}$, every nonzero eigenvalue of $H_q$ is at least
+    $\delta$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -460,7 +463,8 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
 \subsection{Uniform Multi-Particle Open-Chain Spectral Gap}
 \label{sec:pvbs_open_chain_gap}
 
-With any number of particles, the open chain of one species~\cite[Section~II]{BachmannNachtergaele2012PVBS} has a
+With any number of particles, the open chain of one
+species~\cite[Section~II]{BachmannNachtergaele2012PVBS} has a
 uniform gap if and only if $|q|\ne1$~\cite{gap:bn12_pvbs_periodic_gap}. This is the case $n=1$ of
 Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
 
@@ -558,7 +562,8 @@ Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
     For every complex parameter $q\in\mathbb C$, there exists $\gamma>0$ such
     that the canonical nearest-neighbour open-chain one-species PVBS parent
     Hamiltonian $H^{\mathrm{open}}_{q,N}$ has spectral gap at least $\gamma$
-    above~$0$ across the full multi-particle Hilbert space for every $N\ge2$    if and only if $|q|\ne1$.
+    above~$0$ across the full multi-particle Hilbert space for every $N\ge2$
+    if and only if $|q|\ne1$.
 \end{theorem}
 
 \begin{proof}
@@ -576,7 +581,8 @@ The $n$-species PVBS model of
 space $\mathbb C^{n+1}$ spanned by the vacuum $\ket{0}$ and particle species
 $\ket{1},\ldots,\ket{n}$, with complex hopping parameters
 $\vec q=(q_1,\ldots,q_n)\in\mathbb C^n$ and unitary exchange phases
-$\eta=(\eta_{ij})_{1\le i,j\le n}$. It differs from one species in two ways: small rings can have further ground
+$\eta=(\eta_{ij})_{1\le i,j\le n}$. It differs from one species in two ways: small rings can have
+further ground
 states, and two neighbouring particles can cost less energy than two separate
 ones~\cite{gap:bn12_pvbs_periodic_gap}.
 
@@ -723,9 +729,11 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     $v-w$ decomposes as a linear combination of $\ket{0,0}$ and those pair
     generators, so $v-w\in\mathcal G_{\vec q,\eta}^{(2)}$. Uniqueness of
     orthogonal projection gives $h_{\vec q,\eta}v=w$, proving
-    (\ref{eq:pvbs_multi_local_step}).    Placing $h_{\vec q,\eta}$ along cyclic and open nearest-neighbour windows
+    (\ref{eq:pvbs_multi_local_step}).
+    Placing $h_{\vec q,\eta}$ along cyclic and open nearest-neighbour windows
     via Lemma~\ref{lem:pvbs_cyclic_geometry} gives the bond-term formulas.
-    A transposition of two sites keeps the number of particles of species~$i$. With $n_i=\ketbra ii$ at one site,
+    A transposition of two sites keeps the number of particles of species~$i$. With $n_i=\ketbra ii$
+    at one site,
     \begin{tnmath}
         \[ \tn{ h_{\vec q,\eta} & \\ n_i & | } + \tn{ h_{\vec q,\eta} & \\ | & n_i }
             = \tn{ n_i & | \\ h_{\vec q,\eta} & } + \tn{ | & n_i \\ h_{\vec q,\eta} & }, \]
@@ -749,7 +757,8 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     For each species $i\in\{1,\ldots,n\}$ and system size $N\in\mathbb N$, the
     single-species embedding
     $J_i:\ell^2(\{0,1\}^N)\to\ell^2(\{0,\ldots,n\}^N)$ maps a one-species state
-    $v$ to the multi-species state supported on $\{0,i\}^N$ with amplitude    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. With the isometry
+    $v$ to the multi-species state supported on $\{0,i\}^N$ with amplitude
+    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. With the isometry
     $\iota_i\colon\C^2\to\C^{n+1}$, $\iota_i\ket0=\ket0$ and $\iota_i\ket1=\ket i$, it is
     \begin{tnmath}
         \[ J_i(v) = \tn{ \iota_i & \iota_i & \iota_i & \cdots & \iota_i \\ v : state, gray, wide=5 & & & & }. \]
@@ -1039,7 +1048,8 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     \leanok
     \uses{def:pvbs_multi_model}
     Let $n\ge2$, $N\ge3$, $q_i=c\ne0$ for all $i\in\{1,\ldots,n\}$, and
-    $\eta_{ij}=1$ for all $i,j$. Define the bosonic adjacent two-species bound    pair, with $s=(\ket{1,2}+\ket{2,1})/\sqrt2$ on the sites $0,1$, by
+    $\eta_{ij}=1$ for all $i,j$. Define the bosonic adjacent two-species bound
+    pair, with $s=(\ket{1,2}+\ket{2,1})/\sqrt2$ on the sites $0,1$, by
     \begin{tnmath}
         \[ \varphi_{n,N} = \tn{ s : wide=2 & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }. \]
     \end{tnmath}
@@ -1081,7 +1091,9 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     outer bonds, which cost $1$ in total. This is less than twice the bound for
     one particle when $|c|$ is far from $1$.
 
-    Write $s_{12}=\ket{1,2,0,\ldots,0}$, $s_{21}=\ket{2,1,0,\ldots,0}$, and    $u=s_{12}+s_{21}$, so $\varphi_{n,N}=u/\sqrt2$. The two are different basis vectors with two particles, which gives
+    Write $s_{12}=\ket{1,2,0,\ldots,0}$, $s_{21}=\ket{2,1,0,\ldots,0}$, and
+    $u=s_{12}+s_{21}$, so $\varphi_{n,N}=u/\sqrt2$. The two are different basis vectors with two
+    particles, which gives
     (\ref{eq:pvbs_multi_bound_pair_norm}) and
     (\ref{eq:pvbs_multi_bound_pair_num}).
 
@@ -1126,8 +1138,10 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
 \label{sec:pvbs_multi_open_gap}
 
 The open chain of $n$ species has a uniform gap if and only if no $|q_i|$ is $1$. The ground states
-$\Psi_N(S)$ factorize along a cut of the chain. Species with $|q_i|>1$ stay at the right end and those with $|q_i|<1$
-at the left end, so they decouple exponentially, and the martingale condition~\cite{Nachtergaele1996Spectral} holds in
+$\Psi_N(S)$ factorize along a cut of the chain. Species with $|q_i|>1$ stay at the right end and
+those with $|q_i|<1$
+at the left end, so they decouple exponentially, and the martingale
+condition~\cite{Nachtergaele1996Spectral} holds in
 each sector.
 
 \begin{definition}[Multi-species split phases, partition function, and concatenation]
@@ -1193,7 +1207,8 @@ each sector.
                           \tn{ \Psi_K(A) : wide=3 & & & \Psi_L(S\setminus A) : wide=3 & & \\
                               K : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) }, \label{eq:pvbs_multi_append_decomp} \\
                       \tn{ \Psi_{L+1}(S) : wide=4 & & & } & = \tn{ \Psi_L(S) : wide=3 & & & |0\rangle : up }
-                          + \sum_{a\in S}c_L(S\setminus\{a\},\{a\})\; \tn{ \Psi_L(S\setminus\{a\}) : wide=3 & & & |a\rangle : up }. \label{eq:pvbs_multi_snoc_decomp}
+                          + \sum_{a\in S}c_L(S\setminus\{a\},\{a\})\; \tn{ \Psi_L(S\setminus\{a\}) : wide=3 & & & |a\rangle : up }.
+                              \label{eq:pvbs_multi_snoc_decomp}
                   \end{align}
               \end{tnmath}
         \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
@@ -1654,7 +1669,8 @@ each sector.
          & \ge\sum_\sigma|\{k:\sigma\in S_k\}|\,|v(\sigma)|^2.
         \label{eq:pvbs_projection_support_energy}
     \end{align}
-    In particular the left side is at least $\|v\|^2$ if $v$ vanishes    outside $\bigcup_kS_k$. An eigenvalue $\mu$ of a positive semidefinite matrix $H$
+    In particular the left side is at least $\|v\|^2$ if $v$ vanishes
+    outside $\bigcup_kS_k$. An eigenvalue $\mu$ of a positive semidefinite matrix $H$
     with eigenvector $v\ne0$ satisfies $\mu\ge1$ whenever
     $\operatorname{Re}\braket{v}{Hv}\ge\|v\|^2$.
 \end{lemma}
@@ -1774,8 +1790,10 @@ each sector.
 \subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
 \label{sec:pvbs_multi_periodic_gap}
 
-The ring~\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} is the open chain with one more bond.
-No bound by the particle number holds (Theorem~\ref{thm:pvbs_multi_ring_bound_pair_obstruction}), but every ground
+The ring~\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} is the open chain with
+one more bond.
+No bound by the particle number holds (Theorem~\ref{thm:pvbs_multi_ring_bound_pair_obstruction}),
+but every ground
 state $\Psi_N(S)$ of the open chain with particles pays a fixed energy on the closing bond $(N-1,0)$. So the
 vacuum is the only ground state for $N>n$, and the gap is uniform if and only if no $|q_i|$ is
 $1$~\cite{gap:bn12_pvbs_periodic_gap}.
@@ -2093,8 +2111,10 @@ $1$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 Bachmann and Nachtergaele~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
 conjectured that the thermodynamic gap of the $n$-species PVBS
-model is the one-particle minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$. On the open chain this fails for $n\ge2$: bound
-states at the edge with one species twice are orthogonal to the ground space and can have less energy. As $n\to\infty$ the gap
+model is the one-particle minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$. On the open chain this fails for
+$n\ge2$: bound
+states at the edge with one species twice are orthogonal to the ground space and can have less
+energy. As $n\to\infty$ the gap
 can come arbitrarily close to~$0$ while the conjectured one approaches~$1$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{lemma}[Duplicate-species orthogonality and multi-species site-reversal duality]
@@ -2190,7 +2210,8 @@ can come arbitrarily close to~$0$ while the conjectured one approaches~$1$~\cite
     \begin{tnmath}
         \begin{gather}
             \Psi^{\mathrm{L}}_{a,b} = \tn{ t : wide=3 & & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }, \notag \\
-            t=2\ket{a,b,a}+u_{a,b}\ket{b,a,a}+\overline{u_{a,b}}\ket{a,a,b}, \label{eq:pvbs_multi_edge_triplet_left}
+            t=2\ket{a,b,a}+u_{a,b}\ket{b,a,a}+\overline{u_{a,b}}\ket{a,a,b},
+                \label{eq:pvbs_multi_edge_triplet_left}
         \end{gather}
     \end{tnmath}
     and define the right-edge triplet state
@@ -2440,10 +2461,14 @@ can come arbitrarily close to~$0$ while the conjectured one approaches~$1$~\cite
 \subsection{Exact Multi-Species Periodic-Ring Thermodynamic Spectral Gap and Sharp \texorpdfstring{$N=n+1$}{N = n + 1} Obstruction}
 \label{sec:pvbs_multi_periodic_exact_gap}
 
-On long rings the conjecture~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS} is true: the
-thermodynamic gap is $\min_i(1-|q_i|)^2/(1+|q_i|^2)$ whenever no $|q_i|$ is $1$. A configuration with a vacant and an
-occupied site pays at least this on every ring. Without a vacant site, every block of $n+1$ sites contains a species twice
-and pays the gap of its open chain, so a long ring pays more than $1$. A ring of $n+1$ sites is too short: there a spin wave has
+On long rings the conjecture~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
+is true: the
+thermodynamic gap is $\min_i(1-|q_i|)^2/(1+|q_i|^2)$ whenever no $|q_i|$ is $1$. A configuration
+with a vacant and an
+occupied site pays at least this on every ring. Without a vacant site, every block of $n+1$ sites
+contains a species twice
+and pays the gap of its open chain, so a long ring pays more than $1$. A ring of $n+1$ sites is too
+short: there a spin wave has
 the energy $2(1-\cos(\pi/(n+1)))$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Conjectured multi-species gap and maximum contraction modulus]

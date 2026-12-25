@@ -80,9 +80,11 @@
     For one-site observables $O_1,O_2\in\MN{d}$ and complementary gap
     lengths $g_{\mathrm{mid}},g_{\mathrm{wrap}}\geq0$, set
     \begin{tnmath}
-        \begin{equation} C_M(O_1,O_2;g_{\mathrm{mid}},g_{\mathrm{wrap}})
+        \begin{equation}
+            C_M(O_1,O_2;g_{\mathrm{mid}},g_{\mathrm{wrap}})
             = \tn[trace=xy]{ O_1 & & O_2 & \\ M & \mathcal T_M^{g_{\mathrm{mid}}} & M & \mathcal T_M^{g_{\mathrm{wrap}}} }.
-            \label{eq:mpdo_periodic_correlation} \end{equation}
+            \label{eq:mpdo_periodic_correlation}
+            \end{equation}
     \end{tnmath}
     In the notation of the two-observable formula in
     \cite[lines~490--496]{Cirac2016MPDO_arXiv},
@@ -107,7 +109,8 @@
         \label{eq:mpdo_zcl_correlation_positive_wrap_gap_independence}
     \end{align}
     At a fixed separation of the observables, which may be adjacent, the correlation of
-    \cite[Definition~4.2, lines~735--742]{Cirac2016MPDO_arXiv} does not depend on the length of the ring. The restriction
+    \cite[Definition~4.2, lines~735--742]{Cirac2016MPDO_arXiv} does not depend on the length of the
+    ring. The restriction
     to positive wrapping gaps is necessary
     (Lemma~\ref{thm:cpsv_example410_correlation_length_dependence}); see
     \cite{gap:cpsv16_mpdo_zcl_correlation_length_boundary}.
@@ -468,7 +471,8 @@
     \leanok
     \uses{def:mpdo_purification_tensor,def:mpv}
     The reduced spin
-    density matrix~\cite[eq.~\textup{(4.7)}, line~751]{Cirac2016MPDO_arXiv} of a purifying spin--ancilla tensor $A$ is
+    density matrix~\cite[eq.~\textup{(4.7)}, line~751]{Cirac2016MPDO_arXiv} of a purifying
+    spin--ancilla tensor $A$ is
     \begin{tnmath}
         \[ [\rho^{(N)}_p(A)]_{\sigma,\tau} = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} \\
                     \bar A : down=\tau_0 & \bar A : down=\tau_1 & \cdots & \bar A : down=\tau_{N-1} }
@@ -513,7 +517,8 @@
     \uses{def:mpo_family,def:mpdo_purification_density}
     An MPO tensor $M$ satisfies the global purification equation with a
     purifying tensor $A$ if
-    $\rho^{(N)}(M)=\rho^{(N)}_p(A)=\tr_a\bigl(\ketbra{\Psi^{(N)}(A)}{\Psi^{(N)}(A)}\bigr)$ for every positive length
+    $\rho^{(N)}(M)=\rho^{(N)}_p(A)=\tr_a\bigl(\ketbra{\Psi^{(N)}(A)}{\Psi^{(N)}(A)}\bigr)$ for every
+    positive length
     $N$~\cite[line~751]{Cirac2016MPDO_arXiv}.
 \end{definition}
 

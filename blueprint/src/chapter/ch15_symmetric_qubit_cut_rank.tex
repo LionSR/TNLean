@@ -16,8 +16,11 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
         TNLean.SymmetricQubit.symmetricCutMatrix,
         TNLean.SymmetricQubit.pairContraction}
     \leanok
-    For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for    $0\le i\le a$ and $0\le j\le b$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
-    $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the    shifted window. With $|x|$ the number of ones in a binary word $x$, the entries of the physical coefficient
+    For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for
+    $0\le i\le a$ and $0\le j\le b$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
+    $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the
+    shifted window. With $|x|$ the number of ones in a binary word $x$, the entries of the physical
+    coefficient
     matrix on words $x,y$ and the contraction with a two-site bra $f$ at a spectator word $x$ are,
     here for $a=2$ and $b=1$,
     \begin{tnmath}
@@ -58,7 +61,8 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
     \[
         (CM)_{ij}=\sum_{d=0}^k p_d s_{i+j+d}=0,\qquad
         \operatorname{rank}C+\operatorname{rank}M\le a+1 .
-    \]    Since $\operatorname{rank}C=a-k+1$, it follows that
+    \]
+    Since $\operatorname{rank}C=a-k+1$, it follows that
     $\operatorname{rank}M\le k$.
     Pulling back the row and column indices along the Hamming weights
     preserves the upper bound. Every admissible spectator weight occurs

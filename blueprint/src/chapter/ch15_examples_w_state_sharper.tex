@@ -10,7 +10,8 @@
     \leanok
     \uses{def:l_blk_injective}
     Let $B^1,\ldots,B^b$ have bond dimensions $D_1,\ldots,D_b$ and suppose
-    their word tuples of length $R'$ span $\bigoplus_j\MN{D_j}$. Let every    $c_j\ne0$. For a subspace $V$ of functions on words of length $R$,
+    their word tuples of length $R'$ span $\bigoplus_j\MN{D_j}$. Let every
+    $c_j\ne0$. For a subspace $V$ of functions on words of length $R$,
     \begin{tnmath}
         \[ \sum_jc_j\,\tn[trace]{ B^j : up[heavy] & B^j : up[heavy]=\tau } \in V \quad\text{for all } \tau
             \qquad\Longrightarrow\qquad \sum_j\tn[trace]{ X_j & B^j : up[heavy] } \in V \quad\text{for all } X_1,\ldots,X_b. \]
@@ -23,9 +24,12 @@
     For an arbitrary tuple $(X_j)_j$, simultaneous spanning gives coefficients
     $a_\tau$ such that
     \begin{tnmath}
-        \begin{equation} \label{eq:w_state_trace_range} c_j\,\tn{ a : up=none, down[heavy] \\ B^j : up[heavy] } = \tn{ X_j } \quad\text{for all } j
+        \begin{equation}
+            \label{eq:w_state_trace_range} c_j\,\tn{ a : up=none, down[heavy] \\ B^j : up[heavy] } = \tn{ X_j } \quad\text{for all } j
             \qquad\Longrightarrow\qquad
-            \sum_jc_j\,\tn[trace]{ & a : up=none, down[heavy] \\ B^j : up[heavy]=\sigma & B^j : up[heavy] }            = \sum_j\tn[trace]{ X_j & B^j : up[heavy]=\sigma }. \end{equation}
+            \sum_jc_j\,\tn[trace]{ & a : up=none, down[heavy] \\ B^j : up[heavy]=\sigma & B^j : up[heavy] }
+            = \sum_j\tn[trace]{ X_j & B^j : up[heavy]=\sigma }.
+            \end{equation}
     \end{tnmath}
     Setting $X_k=0$ for $k\ne j$ yields the linear map
     $X_j\mapsto(\tr(X_jB^j_\sigma))_\sigma$, which is injective because

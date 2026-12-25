@@ -21,7 +21,8 @@ system it is represented with bond dimension $d$.
     \leanok
     \uses{def:mps_tensor}
     Following~\cite[Appendix~A, ``The GHZ
-        state'']{Cirac2021Matrix}, set $D = d$. The GHZ tensor on a $d$-level    system is a copy dot, which is $1$ if all its legs have the same index and $0$
+        state'']{Cirac2021Matrix}, set $D = d$. The GHZ tensor on a $d$-level
+    system is a copy dot, which is $1$ if all its legs have the same index and $0$
     otherwise:
     \begin{tnmath}
         \[ \tn{ A : up=i } = \tn{ - & \bullet : up=i, down=none & - } = \ketbra{i}{i}. \]
@@ -41,7 +42,8 @@ system it is represented with bond dimension $d$.
     \leanok
     \uses{def:ghz_tensor_d,def:ghz_state_d,def:mpv}
     As in~\cite[Appendix~A, ``The GHZ
-        state'']{Cirac2021Matrix}, for every $N$ the matrix product vector of    the tensor of Definition~\ref{def:ghz_tensor_d} on $N$ sites is the GHZ
+        state'']{Cirac2021Matrix}, for every $N$ the matrix product vector of
+    the tensor of Definition~\ref{def:ghz_tensor_d} on $N$ sites is the GHZ
     state; for $N=0$ both are $d$.
 \end{lemma}
 
@@ -210,13 +212,15 @@ The rest of this section is about two levels.
     \leanok
     \uses{def:ghz_tensor,def:on_site_symmetric}
     Let $\Z_2 = \{1, \sigma_x\}$ act on $\C^2$ by the Pauli-$X$
-    matrix~$\sigma_x$. The GHZ tensor is on-site symmetric under this    action: $\mc V(A)=\mc V(\widetilde A_g)$ for the twisted tensor
+    matrix~$\sigma_x$. The GHZ tensor is on-site symmetric under this
+    action: $\mc V(A)=\mc V(\widetilde A_g)$ for the twisted tensor
     $\widetilde A_g$ of each $g \in \Z_2$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For $g = \sigma_x$ the two matrices are exchanged, $\widetilde A_g^i = A^{1-i}$, which is a gauge transformation:
+    For $g = \sigma_x$ the two matrices are exchanged, $\widetilde A_g^i = A^{1-i}$, which is a
+    gauge transformation:
     \begin{tnmath}
         \[ \tn{ & \sigma_x : gate, yellow, up & \\ - & \bullet : up, down=none & - } = \tn{ \sigma_x & \bullet : up, down=none & \sigma_x }. \]
     \end{tnmath}
@@ -264,15 +268,19 @@ The rest of this section is about two levels.
     $\E_A$ extracts the diagonal, and $\sigma_z$ is diagonal.
 \end{proof}
 
-\begin{remark}    The transfer map of a primitive (injective) tensor has a one-dimensional space of fixed points. The second fixed
-    point $\sigma_z$ of the GHZ tensor is the mode of its long-range ferromagnetic correlations, which does not decay.
+\begin{remark}
+    The transfer map of a primitive (injective) tensor has a one-dimensional space of fixed points.
+    The second fixed
+    point $\sigma_z$ of the GHZ tensor is the mode of its long-range ferromagnetic correlations,
+    which does not decay.
 \end{remark}
 
 \begin{lemma}[GHZ virtual-insertion distance independence]\label{thm:ghz_zcl}
     \lean{MPSTensor.ghz_isVirtualCID}
     \leanok
     \uses{def:is_cid,thm:ghz_is_rfp,thm:isTransferIdempotent_isVirtualCID}
-    The GHZ tensor satisfies virtual-insertion correlator independence of    distance. The AKLT state has the correlation length $1/\log 3$ (Lemma~\ref{thm:aklt_correlation_length}).
+    The GHZ tensor satisfies virtual-insertion correlator independence of
+    distance. The AKLT state has the correlation length $1/\log 3$ (Lemma~\ref{thm:aklt_correlation_length}).
 \end{lemma}
 
 \begin{proof}
@@ -297,7 +305,8 @@ GHZ state to arbitrary groups.
     As in \cite[Section~III.A, ``Virtual symmetries'']{Cirac2021Matrix}, the
     tensor with physical index $(i,j)\in G\times G$ and bond dimension $|G|$
     is
-    \begin{tnmath}        \[ A^{ij} = \frac{1}{|G|}\sum_{g\in G}\; \tn[up={i,j}]{ L_g & \lrcorner & \llcorner & L_g^\dagger }. \]
+    \begin{tnmath}
+        \[ A^{ij} = \frac{1}{|G|}\sum_{g\in G}\; \tn[up={i,j}]{ L_g & \lrcorner & \llcorner & L_g^\dagger }. \]
     \end{tnmath}
     Only $g=\alpha i^{-1}$ contributes, so $A^{ij}_{\alpha\beta}=|G|^{-1}$ if
     $\beta=\alpha i^{-1}j$ and $0$ otherwise.

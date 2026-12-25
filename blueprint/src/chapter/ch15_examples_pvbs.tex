@@ -170,7 +170,8 @@ algebraic extension of the original positive-hopping family).
     \lean{MPSTensor.eq_zero_of_overlapping_one_dimensional_sections}
     \leanok
     Let $W_{ab}$ and $V_{bc}$ be two coefficient arrays. Suppose some
-    two-by-two minor of $W$ is nonzero.    If a three-part coefficient
+    two-by-two minor of $W$ is nonzero.
+    If a three-part coefficient
     array satisfies
     \begin{tnmath}
         \[ \tn[up={a,b,c}]{ \psi : wide=3 & & } = \tn[up={a,b,c}]{ W : wide=2 & & f } = \tn[up={a,b,c}]{ g & V : wide=2 & }, \]
@@ -198,7 +199,8 @@ algebraic extension of the original positive-hopping family).
     \uses{def:pvbs_tensor,lem:pvbs_amplitudes,lem:overlapping_one_dimensional_windows_zero}
     The geometric one-particle vector on $n\ge2$ sites has a first-cut
     minor equal to $q$. Consequently, for $q\ne0$, no nonzero vector on
-    $n+1$ sites can have all its first-window sections proportional to    this vector and all its last-window sections proportional to the
+    $n+1$ sites can have all its first-window sections proportional to
+    this vector and all its last-window sections proportional to the
     same vector.
 \end{lemma}
 \begin{proof}
@@ -311,7 +313,8 @@ algebraic extension of the original positive-hopping family).
     \lean{MPSTensor.cyclicTranslateState_pvbsEdge_mem_span}
     \leanok
     \uses{lem:pvbs_geometric_cyclic_phase,thm:parent_cyclic_translate_add}
-    Let $R\ge1$ and $q^R=1$. Every cyclic translate of $\Psi_R(q)$ belongs    to $\mathbb C\Psi_R(q)$.
+    Let $R\ge1$ and $q^R=1$. Every cyclic translate of $\Psi_R(q)$ belongs
+    to $\mathbb C\Psi_R(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -338,7 +341,8 @@ algebraic extension of the original positive-hopping family).
     pure particle projection $p_R(q)$. Then
     \begin{align*}
         H_R(q)\Psi_R(q) & =0,   & \ker H_R(q) & =\mathbb C\Psi_R(q), &
-        \Psi_R(q)       & \ne0.    \end{align*}
+        \Psi_R(q)       & \ne0.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok

@@ -79,7 +79,8 @@ $\ket{10}-\ket{01}$.
         P^{\mathrm{even}}_f(\sigma) & = \prod_{k=0}^{\lfloor N/2\rfloor-1}
         f(\sigma_{2k},\sigma_{2k+1}),
                                     &
-        P^{\mathrm{odd}}_f(\sigma)  & = \prod_{k=0}^{\lfloor N/2\rfloor-1}        f(\sigma_{2k+1},\sigma_{(2k+2)\bmod N}).
+        P^{\mathrm{odd}}_f(\sigma)  & = \prod_{k=0}^{\lfloor N/2\rfloor-1}
+        f(\sigma_{2k+1},\sigma_{(2k+2)\bmod N}).
         \notag
     \end{align}
     For even $N$, with $f^{T}(a,b)=f(b,a)$, these are the coverings
@@ -121,7 +122,8 @@ $\ket{10}-\ket{01}$.
     The row $z$ of $K^aK^b$ is $f(a,b)$ times the $z$-th unit row, since a path
     leaving $z$ must enter a level $x\neq z$ and then return to $z$. Induction
     on the word in steps of two letters gives the entry $(K^w)_{zz}$, and a word
-    of length one has $(K^a)_{zz}=0$. For a word $a\,w$,    \begin{align*}
+    of length one has $(K^a)_{zz}=0$. For a word $a\,w$,
+    \begin{align*}
         \tr(K^aM) & = (K^aM)_{zz}+(MK^a)_{zz},
         \qquad M=K^{w},
     \end{align*}
@@ -245,7 +247,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \begin{proof}
     \leanok
     The level $z=2$ satisfies the hypotheses of
-    Lemma~\ref{thm:mps_pair_covering_form} for $\{B^0,B^1\}$,    with
+    Lemma~\ref{thm:mps_pair_covering_form} for $\{B^0,B^1\}$,
+    with
     $(B^aB^b)_{22}=\delta_{ab}$, so
     $\tr(B^{\sigma})=P^{\mathrm{even}}_\delta(\sigma)+P^{\mathrm{odd}}_\delta(\sigma)$.
     Since $Y^2=-I_2$, $\tr(Y^{2m})=2(-1)^m$, and
@@ -305,16 +308,19 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     \lean{MPSTensor.majumdarGhosh_not_isNormal}
     \leanok
     \uses{def:majumdar_ghosh_tensor,def:normal}
-    The Majumdar--Ghosh tensor is not normal: no blocking length makes the    products of that length span the full matrix algebra~$\MN{3}$.
+    The Majumdar--Ghosh tensor is not normal: no blocking length makes the
+    products of that length span the full matrix algebra~$\MN{3}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd length thus has
+    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd
+    length thus has
     $(A^w)_{22}=0$, and one of even length has $(A^w)_{10}=0$. So $E_{22}$ or $E_{10}$ is not in the span.
 \end{proof}
 
-\begin{remark}\label{rem:majumdar_ghosh_bond_dimension}    The formula printed in \cite{Cirac2021Matrix} thus gives coverings by
+\begin{remark}\label{rem:majumdar_ghosh_bond_dimension}
+    The formula printed in \cite{Cirac2021Matrix} thus gives coverings by
     $\ket{00}+\ket{11}$ and not by singlets. The singlet belongs on the spin
     levels of the three-level bond, as in
     Definition~\ref{def:majumdar_ghosh_bond_singlet_tensor}
@@ -345,7 +351,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     \lean{MPSTensor.spinExchange_spinHalfOperator_apply, MPSTensor.spinHalfOperator_sum}
     \leanok
     \uses{def:majumdar_ghosh_hamiltonian}
-    For distinct sites $j\neq k$,    \begin{tnmath}
+    For distinct sites $j\neq k$,
+    \begin{tnmath}
         \[ \mathbf S_j\cdot\mathbf S_k = \tfrac12\;\tn{ \times : down={j,k} & } - \tfrac14\;\tn{ | & | } = \tfrac12P_{jk}-\tfrac14. \]
     \end{tnmath}
 \end{lemma}
@@ -401,7 +408,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 
 \begin{proof}
     \leanok
-    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn the ring and
+    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn
+    the ring and
     move $G$ through $u$:
     \begin{tnmath}
         \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=v & G } = \tn[trace]{ A : up[heavy]=v & G & A : up[heavy]=u } = c^{i}\;\tn[trace]{ A : up[heavy]=v & A : up[heavy]=u & G }. \]
@@ -732,7 +740,8 @@ normality in the following two lemmas.
     $\ker H_{N,\mathrm{MG}}^{(3)}=\mathcal G_{N,3}(A)=0$.
 \end{proof}
 
-\begin{remark}\label{rem:majumdar_ghosh_review_hamiltonian}    The one-site translation exchanges the two singlet coverings: the twofold ground space on an even ring
+\begin{remark}\label{rem:majumdar_ghosh_review_hamiltonian}
+    The one-site translation exchanges the two singlet coverings: the twofold ground space on an even ring
     (Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}) is the spontaneous breaking of this symmetry.
 \end{remark}
 
@@ -774,7 +783,8 @@ then cover an odd open chain or an even ring.
         \begin{tnmath}
             \[ \ket{\psi} = c\;\tn{ s & & s & & \cdots & s & } + \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }. \]
               \end{tnmath}
-        \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector              on $M+1$ sites
+        \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector
+              on $M+1$ sites
         \begin{tnmath}
             \[ \tn{ l : state, orange & s & & \cdots & s & } + \tn{ s & & \cdots & s & & r : state, orange } \]
         \end{tnmath}
@@ -1003,7 +1013,8 @@ then cover an odd open chain or an even ring.
     On four sites, direct evaluation of the projection onto
     $\mathcal G_4(A_{\mathrm{MG}})$ on any vector of the form
     $Y_{\omega_0\omega_1}t(\omega_2,\omega_3)$ with $t$ symmetric shows
-    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$    ($t$ is a triplet, so the covering $(0,1)(2,3)$ does not contribute, and the component with a singlet
+    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$
+    ($t$ is a triplet, so the covering $(0,1)(2,3)$ does not contribute, and the component with a singlet
     on $(1,2)$ has a quarter of the squared norm). Summing over prefixes
     $\tau\in\{0,1\}^K$ proves~(\ref{eq:mg_tail_four_bound}).
 
@@ -1011,7 +1022,8 @@ then cover an odd open chain or an even ring.
     projector, so its nonzero eigenvalues equal $1\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
     For even $N\ge 4$, Proposition~\ref{prop:majumdar_ghosh_even_open_gap} gives
     gap at least
-    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.    For odd $N=2r+5\ge 5$, cover the chain by an even open chain of $2r+4$ sites and the last four sites:
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+    For odd $N=2r+5\ge 5$, cover the chain by an even open chain of $2r+4$ sites and the last four sites:
     \begin{tnmath}
         \[ \tn{ | & | & \cdots & | & | & | & | \\ "$H_1$" : brace, above \on (1,1)..(6,1) \\ "$H_2$" : brace, below \on (4,1)..(7,1) } \]
     \end{tnmath}
@@ -1054,13 +1066,17 @@ then cover an odd open chain or an even ring.
 \begin{proof}
     \leanok
     Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, which
-    is spanned by $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ (Lemma~\ref{thm:majumdar_ghosh_ground_space}).
-    By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, a vector of $U$ is a multiple of $P_s^{\mathrm{even}}$ plus
+    is spanned by $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$
+    (Lemma~\ref{thm:majumdar_ghosh_ground_space}).
+    By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, a vector of $U$ is a multiple of
+    $P_s^{\mathrm{even}}$ plus
     \begin{tnmath}
         \[ \ket{u} = \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }. \]
     \end{tnmath}
-    The antisymmetric (singlet) part of $t$ gives a multiple of $P_s^{\mathrm{odd}}$. So $U=W+S_0$, where $S_0$ is the
-    set of the vectors $\ket{u}$ with symmetric $t$ (a triplet).    Reversing the order of the sites changes the sign of every singlet. Hence $\ket{u}\in S_0$, with $r+1$
+    The antisymmetric (singlet) part of $t$ gives a multiple of $P_s^{\mathrm{odd}}$. So $U=W+S_0$,
+    where $S_0$ is the
+    set of the vectors $\ket{u}$ with symmetric $t$ (a triplet).
+    Reversing the order of the sites changes the sign of every singlet. Hence $\ket{u}\in S_0$, with $r+1$
     singlets and the invariant $t$, has the parity $(-1)^{r+1}$, and $W$, with $r+2$ singlets in both
     coverings, has the parity $(-1)^{r+2}$: $S_0\perp W$. For $\ket{u},\ket{u'}\in S_0$, the
     sites $1,2$ carry a singlet in $\ket{u}$ and the symmetric $t'$ in $T^2\ket{u'}$. The exchange of these

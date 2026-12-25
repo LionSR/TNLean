@@ -13,7 +13,8 @@ Chapter~\ref{ch:parent_hamiltonian}
     \tndeclare{\sigma^x,\sigma^z,S^\alpha}{gate, yellow}
 \end{tntensors}
 
-\begin{tnmath}    \[ \mathcal G_L(A) = \left\{\tn[trace]{ A & A & \cdots & A & X } : X\in \MN{D}\right\}. \]
+\begin{tnmath}
+    \[ \mathcal G_L(A) = \left\{\tn[trace]{ A & A & \cdots & A & X } : X\in \MN{D}\right\}. \]
 \end{tnmath}
 Then $\ker h_L = \mathcal G_L(A)$, the range-$L$ parent Hamiltonian is
 $H_N^{(L)} = \sum_i (h_L)_i$, and $\GS(H)=\ker(H-E_0(H)\Id)$ denotes the ground
@@ -44,7 +45,8 @@ eigenspace.
 \begin{proof}
     \leanok
     For (1), $\tfrac12(\Id-K)$ is the orthogonal projector with kernel $\{v:Kv=v\}=\mathcal G_L(A)$.
-    For (2), sum $h+\Id=s\,h_L(A)$ over the $N$ cyclic windows. For (3), a nonzero multiple has the same kernel.
+    For (2), sum $h+\Id=s\,h_L(A)$ over the $N$ cyclic windows. For (3), a nonzero multiple has the
+    same kernel.
 \end{proof}
 
 \begin{lemma}[GHZ two-site parent space]\label{thm:ghz_ground_space_two}
@@ -80,7 +82,8 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:ghz_ground_space_two}
-    Two different neighbours do not occur in a constant configuration. So for every nearest-neighbour window and
+    Two different neighbours do not occur in a constant configuration. So for every
+    nearest-neighbour window and
     every assignment of the other sites, $\ket{a}^{\otimes N}$ restricts to a vector of
     $\spn_{\C}\{\ket{00},\ket{11}\}=\mathcal G_2(A_{\mathrm{GHZ}})$.
 \end{proof}
@@ -130,7 +133,8 @@ eigenspace.
     \end{align}
     and define the two-site ferromagnetic Ising interaction
     $h_{\mathrm{Ising}} = -(Z \otimes Z)$. Following
-    \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix}, on a periodic ring    of $N \ge 2$ qubits the ferromagnetic Ising Hamiltonian is
+    \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix}, on a periodic ring
+    of $N \ge 2$ qubits the ferromagnetic Ising Hamiltonian is
     \begin{align}
         H_{\mathrm{Ising}, N}
          & = -\sum_{i=0}^{N-1} Z_i Z_{i+1}.
@@ -264,7 +268,8 @@ eigenspace.
     $\Delta > 4$ holds.
 \end{proof}
 
-\begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}    Up to a shift and a factor, the two-site GHZ parent Hamiltonian is the
+\begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
+    Up to a shift and a factor, the two-site GHZ parent Hamiltonian is the
     ferromagnetic Ising model of
     \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix} and
     \cite[Section~3]{FernandezGonzalez2015Uncle}
@@ -275,7 +280,8 @@ eigenspace.
 \begin{definition}[Cluster-state stabilizer]\label{def:cluster_stabilizer}
     \lean{MPSTensor.clusterStabilizer}
     \leanok
-    The three-site stabilizer of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}    is
+    The three-site stabilizer of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}
+    is
     \begin{tnmath}
         \[ K = \tn{ \sigma^z & \sigma^x & \sigma^z }, \qquad \sigma^z\ket{s} = (-1)^s\ket{s},\quad \sigma^x\ket{s} = \ket{s+1}. \]
     \end{tnmath}
@@ -492,7 +498,8 @@ eigenspace.
          & =(\sqrt2)^N U\ket{V^{(N)}(A_{\mathrm{cl}})}\ne0.
         \label{eq:cluster_source_vector}
     \end{align}
-    The common $-1$ eigenspace of the $K_i$ and the ground eigenspace of $H$    are both $\C\ket{V^{(N)}(A_{\mathrm{src}})}$: with the
+    The common $-1$ eigenspace of the $K_i$ and the ground eigenspace of $H$
+    are both $\C\ket{V^{(N)}(A_{\mathrm{src}})}$: with the
     usual inner product $\langle v,w\rangle=\sum_s\overline{v_s}w_s$, for every vector $v$,
     \begin{align}
         \operatorname{Re}\langle v,Hv\rangle & \ge-N\|v\|^2,\notag                       \\
@@ -651,7 +658,8 @@ eigenspace.
     Up to a shift and a factor $2$, the Hamiltonian is a sum of commuting
     projections, so its spectrum lies in $-N+2\{0,\ldots,N\}$. The ground space is
     known from the parent Hamiltonian, and a single $\sigma^z$ applied to the
-    cluster state violates exactly one stabilizer.    Summing
+    cluster state violates exactly one stabilizer.
+    Summing
     (\ref{eq:cluster_parent_interaction_projector}) and
     (\ref{eq:cluster_source_parent_interaction_projector}) over the $N$ cyclic
     windows yields (\ref{eq:cluster_hamiltonian_parent_sum}) and
@@ -662,7 +670,9 @@ eigenspace.
     and $2 < 3 \le N$, Theorem~\ref{thm:parent_hamiltonian_unique_gs} shows
     that $\ket{V^{(N)}(A_{\mathrm{cl}})} \neq 0$ and that the ground space at
     $-N$ equals $\ker H^{(3)}_{N, \mathrm{cl}} = \C\ket{V^{(N)}(A_{\mathrm{cl}})}$,
-    which has dimension $1$ and witnesses that $-N$ is attained.    The stabilizers commute, because $\sigma^x_{j+1}$ meets a $\sigma^z$ of $K_i$ exactly when $\sigma^x_{i+1}$ meets
+    which has dimension $1$ and witnesses that $-N$ is attained.
+    The stabilizers commute, because $\sigma^x_{j+1}$ meets a $\sigma^z$ of $K_i$ exactly when
+    $\sigma^x_{i+1}$ meets
     one of $K_j$, and the two signs cancel; for neighbouring stabilizers on $N\ge4$ sites,
     \begin{tnmath}
         \[ K_iK_{i+1} = \tn{ \sigma^z & \sigma^x & \sigma^z & | \\ | & \sigma^z & \sigma^x & \sigma^z }
@@ -689,15 +699,18 @@ eigenspace.
     site of $K_0$) and commutes with $\sigma^x_{i+1}$ for all $i \neq 0$,
     $K_0 w = -w$ and $K_i w = w$ for all $i \neq 0$. Summing gives
     $H_{\mathrm{cluster}, N} w = (-N + 2)w$, proving that $-N + 2$ is an
-    eigenvalue and that gap $\Delta$ holds if and only if $\Delta \le 2$.    Finally, $U = (\sigma^z)^{\otimes N}$ satisfies
-    $U K_i U^\dagger = -K_i$ for every $i$, so $H_{ZXZ, N}=U H_{\mathrm{cluster}, N} U^\dagger$ has the same gap.
+    eigenvalue and that gap $\Delta$ holds if and only if $\Delta \le 2$.
+    Finally, $U = (\sigma^z)^{\otimes N}$ satisfies
+    $U K_i U^\dagger = -K_i$ for every $i$, so $H_{ZXZ, N}=U H_{\mathrm{cluster}, N} U^\dagger$ has
+    the same gap.
 \end{proof}
 
 \begin{remark}[Cluster-state stabilizer convention]\label{rem:cluster_stabilizer_convention}
     The cluster tensor of Definition~\ref{def:cluster_tensor} is the reflected
     convention of the tensor displayed in
     \cite[lines~2364--2369]{Cirac2021Matrix}. By (\ref{eq:cluster_gamma_three})
-    and its reflected counterpart, the three-site parent space of either    convention is the $+1$ eigenspace of $\sigma^z_1\sigma^x_2\sigma^z_3$.
+    and its reflected counterpart, the three-site parent space of either
+    convention is the $+1$ eigenspace of $\sigma^z_1\sigma^x_2\sigma^z_3$.
 
     In \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}, the older
     review states instead that cluster states are unique ground states of
@@ -708,7 +721,8 @@ eigenspace.
     $A_{\mathrm{cl}}$ it has eigenvalue $+1$. The two tensors are related by
     $A_{\mathrm{src}}^t = \sqrt2\,\sigma^x A^t$ for the tensor $A$ of
     \cite[lines~2364--2369]{Cirac2021Matrix}, and since
-    $\bra{\pm}\sigma^x = \pm\bra{\pm}$ the states differ by $\sigma^z$ on    every site, which exchanges the two
+    $\bra{\pm}\sigma^x = \pm\bra{\pm}$ the states differ by $\sigma^z$ on
+    every site, which exchanges the two
     Hamiltonians $\sum_i K_i$ and $-\sum_i K_i$
     (Lemmas~\ref{thm:cluster_source_periodic_ground_state}
     and~\ref{lem:cluster_hamiltonian_ground_space_and_gap},
@@ -844,7 +858,8 @@ eigenspace.
         \notag
     \end{align}
     As noted in \cite[line~2095]{Cirac2021Matrix}, the two-site parent
-    Hamiltonian therefore has a unique ground state, the AKLT state, which is nonzero, at energy $0$, even though the AKLT
+    Hamiltonian therefore has a unique ground state, the AKLT state, which is nonzero, at energy
+    $0$, even though the AKLT
     tensor becomes injective only after blocking $L_0 = 2$ sites.
 \end{lemma}
 
@@ -889,7 +904,8 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
         ((l|,|r))\in\C^{2}\times\C^{2}\bigr\},
         \notag
     \end{align}
-    and it is four-dimensional. The count is for this open-chain projector    parent Hamiltonian. The fourfold degeneracy of
+    and it is four-dimensional. The count is for this open-chain projector
+    parent Hamiltonian. The fourfold degeneracy of
     \cite[lines~1171--1174]{Cirac2021Matrix} is that of the polynomial spin interaction, for which
     $H_{\mathrm{proj}}=\frac12\bigl(H_{\mathrm{poly}}+\frac{2(N-1)}{3}I\bigr)$
     (Lemma~\ref{thm:aklt_open_polynomial_ground_space}). The three-site open-chain parent
@@ -1144,7 +1160,8 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     In the chosen bond basis let
     $J^x=\sigma^x/2$, $J^y=-\sigma^y/2$ and $J^z=-\sigma^z/2$.
     The local identity
-    \begin{tnmath}        \[ \tn{ S^\alpha \\ A } = \tn{ A & J^\alpha } - \tn{ J^\alpha & A } \]
+    \begin{tnmath}
+        \[ \tn{ S^\alpha \\ A } = \tn{ A & J^\alpha } - \tn{ J^\alpha & A } \]
     \end{tnmath}
     telescopes along the open chain. Cyclicity of the trace then gives
     $S^\alpha_{\mathrm{tot}}\Gamma_N(X)=\Gamma_N([J^\alpha,X])$.
