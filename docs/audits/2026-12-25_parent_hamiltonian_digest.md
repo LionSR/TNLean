@@ -57,3 +57,22 @@ This gives the action of the interaction at all four endpoint bonds.
 | `grouped_hamiltonian_restrict_parentChainInteraction_C2` | `parentChainInteraction_C2_full_range_norm_sq`, of which it was a case |
 | `eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap` | obsolete: the uniform ring gap follows from the uniform gap on open chains and `hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap` |
 | `groundSpace_eq_of_gaugeEquiv_smul` | `groundSpace_smul_eq` with `GaugeEquiv.groundSpace_eq` |
+
+## One-step spectator transport
+
+The one-step estimate of Nachtergaele's condition C3 at a fixed volume is the estimate for whole
+increments with increment one. Its statement is unchanged. The separate transport of each
+projection through the splitting of the right spectators is obsolete:
+
+- `openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv`,
+  `openPrefixWholeGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv`,
+  `openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv`,
+  `fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometryEquiv`,
+  `openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator`: replaced by
+  `norm_suffixGroundProjection_comp_prefixDifference_le_active`, which compares only the norms;
+- `rightFiber_rightSpectatorConfigLinearIsometryEquiv_one`: `range_leftBoundaryMapES_one`.
+
+`mem_range_leftBoundaryMapES_iff_rightFiber`,
+`ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES` and
+`norm_suffixGroundProjection_comp_prefixDifference_le_active` moved from
+`WholeIncrementSpectatorTransport` to `SpectatorTransport`.
