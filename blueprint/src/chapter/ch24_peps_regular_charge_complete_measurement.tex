@@ -20,15 +20,10 @@
 \begin{lemma}[Complete shared-register charge measurement]
     \label{thm:peps_regular_charge_complete_measurement}
     For the charge matrices $A_\chi(p;x,y)$ and their orthogonal projections
-    $D_\chi$, one has
-    \[
-        \sum_{\chi\in\mathcal C}\chi(1)A_\chi(r^{-1};1,sr^{-1})
-        =|G|\,|r\rangle\langle s|.
-    \]
-    With $U_z$ the left-regular matrices and $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$, so that
-    $A_\chi(p;x,y)=U_xD_{\chi,p}U_{y^{-1}}$, this is
+    $D_\chi$, with $U_z$ the left-regular matrices and $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$, so that
+    $A_\chi(p;x,y)=U_xD_{\chi,p}U_{y^{-1}}$, one has
     \begin{tnmath}
-        \[ \sum_{\chi\in\mathcal C}\chi(1)\ \tn{ D_{\chi,r^{-1}} & U_{rs^{-1}} } \;=\; |G|\,|r\rangle\langle s|. \]
+        \[ \sum_{\chi\in\mathcal C}\chi(1)A_\chi(r^{-1};1,sr^{-1}) \;=\; \sum_{\chi\in\mathcal C}\chi(1)\ \tn{ D_{\chi,r^{-1}} & U_{rs^{-1}} } \;=\; |G|\,|r\rangle\langle s|. \]
     \end{tnmath}
     Consequently these projections form a complete measurement:
     \[
@@ -58,24 +53,18 @@
         Q_rQ_s=\delta_{r,s}Q_r,\quad \sum_rQ_r=I,
     \]
     chosen before every internal parameter $p$ and remaining boundary configuration
-    $\theta$, such that
-    \[
-        Q_\chi C_\psi(p;\theta)=\delta_{\chi,\psi}C_\psi(p;\theta),
-        \qquad Q_\varnothing C_\psi(p;\theta)=0.
-    \]
-    With $T_1,T_2$ the two site maps and $\theta=(\theta_1,\theta_2)$,
+    $\theta$, such that, with $T_1,T_2$ the two site maps, $\theta=(\theta_1,\theta_2)$ and
+    $r\in\mathcal C\cup\{\varnothing\}$,
     \begin{tnmath}
         \[ \tn{ Q_r : up_{1,3}, up_2=none, down_2=none & & \\ T_1 : up, left[heavy]=\theta_1 & D_{\psi,p} & T_2 : up, right[heavy]=\theta_2 }
-            = \delta_{r,\psi}\ \tn{ T_1 : up, left[heavy]=\theta_1 & D_{\psi,p} & T_2 : up, right[heavy]=\theta_2 }\,. \]
+            = \delta_{r,\psi}\ \tn{ T_1 : up, left[heavy]=\theta_1 & D_{\psi,p} & T_2 : up, right[heavy]=\theta_2 }=\delta_{r,\psi}\,C_\psi(p;\theta)\,. \]
     \end{tnmath}
     Writing $T$ for the product of the two site maps and $D_\chi$ for the
     shared-leg projection, the same family satisfies
     \[ Q_\chi T=T D_\chi,\qquad Q_\varnothing T=0. \]
-    The additional outcome is the complement of the physical image. No independent
-    unitary irreducible representative or global Gram identity is assumed.
-    This is an auxiliary finite-leg specialization of the charge-detection argument
-    in SCP10, lines 2464--2486; it makes no prescribed lattice, six-spin creation,
-    or parent-Hamiltonian assertion.
+    The additional outcome is the complement of the physical image.
+    This is a finite-leg case of the charge-detection argument
+    in SCP10, lines 2464--2486.
     \lean{TNLean.PEPS.regularTwoSiteChargeDetector_complete,TNLean.PEPS.exists_regularTwoSitePhysicalAllChargeIntertwiner,TNLean.PEPS.exists_regularTwoSitePhysicalAllChargeMeasurement}
     \uses{thm:peps_regular_charge_complete_measurement,thm:peps_regular_two_site_physical_charge_measurement}
     \leanok

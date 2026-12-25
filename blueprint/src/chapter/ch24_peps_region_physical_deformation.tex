@@ -1,10 +1,9 @@
 \section{Physical changes of coordinates and regional ground spaces}%
 \label{sec:peps_region_physical_deformation}
 
-
 \begin{tntensors}
-    \tndeclare{F_1,F_2}{gate, yellow}
-    \tndeclare{A_1,A_2}{block, gray}
+    \tndeclare{F_1,F_2,F_v}{gate, yellow}
+    \tndeclare{A_1,A_2,A_v,(A^F)_v}{block, gray}
 \end{tntensors}
 
 \begin{definition}[Physical deformation]%
@@ -15,10 +14,10 @@
     Let $A$ be a tensor family on a finite graph and let
     $F_v:\C^d\to\C^e$ be a linear map at every vertex.
     Its physical deformation $A^F$ keeps the virtual bond dimensions
-    and has components
-    \begin{align*}
-        (A^F)_v(\eta,t)=\sum_{s=0}^{d-1}(F_v)_{ts}A_v(\eta,s).
-    \end{align*}
+    and has the site tensors
+    \begin{tnmath}
+        \[ \tn{ (A^F)_v : up, down[heavy] } = \tn{ F_v \\ A_v : up, down[heavy] }\,. \]
+    \end{tnmath}
     For a region $R$, write $F_R=\bigotimes_{v\in R}F_v$.
     When every $F_v$ is invertible, $F_R$ is invertible with inverse
     $\bigotimes_{v\in R}F_v^{-1}$.
@@ -43,27 +42,18 @@
     If every $F_v$ is invertible, restriction of $F_R$ gives an
     isomorphism $\mathcal G_R(A)\cong\mathcal G_R(A^F)$,
     and $\ker\Gamma_R^{A^F}=\ker\Gamma_R^A$.
-    In particular the regional ground spaces have equal dimensions.
-    No injectivity assumption on $A$ is required.
-    The physical changes of coordinates in
-    \cite[\S6.1, accessible virtual coordinates]{Schuch2010PEPS}
-    satisfy these identities.
+    In particular the regional ground spaces have equal dimensions. See
+    \cite[\S6.1, accessible virtual coordinates]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_region_physical_maps}
-    Each physical map acts independently of every internal virtual summation; for a region of two sites, with the
-    crossing bonds drawn at the sides,
+    The physical maps do not touch the virtual bonds; for a region of two sites,
     \begin{tnmath}
-        \[ \tn{ F_1 & & F_2 \\ A_1 : up, left[heavy] & - & A_2 : up, right[heavy] }\,. \]
+        \[ \Gamma_R^{A^F}=\tn{ F_1 & F_2 \\ A_1 : up, left[heavy] & A_2 : up, right[heavy] }=F_R\Gamma_R^A\,. \]
     \end{tnmath}
-    Distributing the products over the finite physical sums
-    gives $\Gamma_R^{A^F}=F_R\Gamma_R^A$ on each boundary basis vector,
-    hence on every boundary vector by linearity. Taking images gives
-    the regional-space identity. The composition rule for product maps
-    gives $F_RF_R^{-1}=F_R^{-1}F_R=\Id$.
-    The restriction is therefore a linear isomorphism. Injectivity of
-    $F_R$ gives equality of the virtual kernels.
+    Take images. If the $F_v$ are invertible, $F_R$ is injective, which gives
+    the isomorphism and the equality of the virtual kernels.
 \end{proof}
 
 \begin{definition}[Deformed regional interaction]%
@@ -84,8 +74,6 @@
     \uses{def:peps_deformed_region_interaction}
     If $h_R\geq0$ and $\ker h_R=\mathcal G_R(A)$, then
     $h_R^F\geq0$ and $\ker h_R^F=\mathcal G_R(A^F)$.
-    The original interaction may be any positive semidefinite operator
-    with the prescribed kernel.
 \end{lemma}
 
 \begin{proof}\leanok

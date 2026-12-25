@@ -26,15 +26,12 @@
         A_{\chi_e}(p_e;q_{\mathrm{head}(e)},q_{\mathrm{tail}(e)})
         _{\beta_{e,\mathrm{head}},\beta_{e,\mathrm{tail}}}.
     \]
-    This is an auxiliary finite-graph coefficient identity for
-    \cite[charge definition and detection]{Schuch2010PEPS}, lines 2449--2486.
-    It makes no original-spin measurement or general semiregular
-    isometry claim for the character insertions.
+    See \cite[charge definition and detection]{Schuch2010PEPS}, lines 2449--2486.
 \end{lemma}
 \begin{proof}\leanok
-    The regular permutation matrices leave one surviving intermediate label,
-    giving the displayed matrix entry. Substitute this identity into the
-    proved closed contraction with arbitrary bond insertions.
+    The regular permutation matrices leave one intermediate label.
+    Substitute this identity into the closed contraction with arbitrary
+    bond insertions.
 \end{proof}
 
 \begin{lemma}[Conjugation of a character insertion by a flux]
@@ -46,13 +43,12 @@
     \begin{tnmath}
         \[ \tn{ U_k & D_{\chi,p} & U_{k^{-1}} } = \tn{ D_{\chi,pk^{-1}} }\,. \]
     \end{tnmath}
-    This is the virtual coefficient identity in
+    This is the identity in
     \cite[braiding of charges with fluxes]{Schuch2010PEPS}, lines 2569--2581.
     The charge--flux braid on the torus is
     Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment}.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the translated charge matrix with both endpoint translations
-    equal to $k$. Its entries vanish off the diagonal; the diagonal entry
-    at $g$ is $\chi(pk^{-1}g)$.
+    Both endpoint translations are $k$, so the matrix is diagonal, with
+    entry $\chi(pk^{-1}g)$ at $g$.
 \end{proof}

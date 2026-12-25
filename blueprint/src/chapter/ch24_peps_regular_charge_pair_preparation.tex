@@ -1,5 +1,5 @@
 \begin{tntensors}
-    \tndeclare{\chi}{block, yellow}
+    \tndeclare{\chi(pb^{-1}a)}{block, yellow}
 \end{tntensors}
 
 \begin{definition}[Four-register charge-pair vector]
@@ -9,15 +9,10 @@
     \uses{def:peps_regular_charge_pair}
     Let $G$ be a finite group and $\chi:G\to\mathbb C$.
     The normalized vectorization of the diagonal charge-pair operator is
-    \[
-        \Phi_{\chi,p}(a,b,c,d)
-        =|G|^{-1}\mathbf1_{a=c}\mathbf1_{b=d}\chi(pb^{-1}a).
-    \]
-    The initial vector in the accessible creation diagram is
-    $\Omega=\Phi_{1,1}$: the two uniform diagonal pairs $a=c$ and $b=d$. With $\chi$ the function $\chi(pb^{-1}a)$ of
-    the two labels,
+    $\Phi_{\chi,p}$, and the initial vector in the accessible creation diagram is
+    $\Omega=\Phi_{1,1}$, the two uniform diagonal pairs $a=c$ and $b=d$:
     \begin{tnmath}
-        \[ \Phi_{\chi,p}=|G|^{-1}\ \tn{ \llcorner : up=a & \bullet & \lrcorner : up=c & \llcorner : up=b & \bullet & \lrcorner : up=d \\ & \chi : wide=4, up_{1,4}, up_{2,3}=none & & & & }\,,\qquad
+        \[ \Phi_{\chi,p}(a,b,c,d)=|G|^{-1}\ \tn{ \llcorner : up=a & \bullet & \lrcorner : up=c & \llcorner : up=b & \bullet & \lrcorner : up=d \\ & \chi(pb^{-1}a) : wide=4, up_{1,4}, up_{2,3}=none & & & & }\,,\qquad
             \Omega=|G|^{-1}\ \tn{ \llcorner : up=a & \lrcorner : up=c & \llcorner : up=b & \lrcorner : up=d }\,. \]
     \end{tnmath}
     These are the four registers of
@@ -55,8 +50,7 @@
     There is a unitary $Q$ on the four group registers such that
     $Q\Omega=\Phi_{\chi,p}$.
     This is an auxiliary accessible-register preparation for
-    \cite[charge-pair creation]{Schuch2010PEPS}, lines 2534--2558;
-    it does not assert an original six-spin creation operation.
+    \cite[charge-pair creation]{Schuch2010PEPS}, lines 2534--2558.
 \end{lemma}
 \begin{proof}\leanok
     For the trivial character, the target is $\Omega$ and $Q=I$ suffices.

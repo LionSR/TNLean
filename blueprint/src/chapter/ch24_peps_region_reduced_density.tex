@@ -25,11 +25,11 @@
     \uses{def:peps_open_region_contraction}
     For every finite PEPS graph, region $R$, and pair of physical
     configurations $\sigma,\tau$ on $R,R^c$, respectively,
-    $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)$. Hence
     \begin{tnmath}
-        \[ \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
+        \[ \psi(\sigma,\tau)=\tn{ T_R : up[heavy]=\sigma, right[heavy] & T_{R^c} : up[heavy]=\tau, left[heavy] \\ \mu : above \wire T_R, T_{R^c} : heavy }\,,\qquad
+            \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
     \end{tnmath}
-    This identity includes zero-dimensional virtual spaces.
+    Zero-dimensional virtual spaces are included.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -54,7 +54,6 @@
     The operator $\rho_R$ is positive semidefinite, and
     $\operatorname{ran}\rho_R=\operatorname{ran}M_R
         \subseteq\mathcal G_R$.
-    No injectivity of the regional tensor is assumed.
 \end{lemma}
 
 \begin{proof}\leanok
