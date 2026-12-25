@@ -2511,13 +2511,13 @@ parameter and the input set, and not on the ground state.
         \item \emph{The margin.} If the boundary tolerance is enlarged by $\delta$, these
               two bounds hold whenever
               \[
-                  2\bigl(\xi+\lVert B\rVert\delta\bigr)
+                  2\bigl(\xi+\lVert K\rVert\delta\bigr)
                   \le \frac{\Delta}{2028};
               \]
               before this rounding, the total error is
               \[
                   2\left(6\frac{\Delta}{169}+\xi+
-                  \lVert B\rVert\left(2\frac{(\Delta/169)^2}{2L}+\delta\right)\right).
+                  \lVert K\rVert\left(2\frac{(\Delta/169)^2}{2L}+\delta\right)\right).
               \]
         \item \emph{Compressed density matrices.} Let $Z$ be the isometric coordinates of
               the support and $H_L$ the physical objective. A positive compressed matrix
@@ -2598,15 +2598,15 @@ parameter and the input set, and not on the ground state.
     The unused margin is $\Delta/12-14\Delta/169=\Delta/2028$. Normalizing the trace of
     the compressed approximation costs at most $2\epsilon$, so its expansion has
     objective error $2\lVert Z^*H_LZ\rVert\epsilon$ and boundary error $2\epsilon$. Here
-    $\lVert Z^*H_LZ\rVert\le\lVert H_L\rVert\le4L$, since $H_L=H-B$ and
-    $\lVert H\rVert,\lVert B\rVert\le2L$, and restriction to the cut and tensoring with
+    $\lVert Z^*H_LZ\rVert\le\lVert H_L\rVert\le4L$, since $H_L=H-K$ and
+    $\lVert H\rVert,\lVert K\rVert\le2L$, and restriction to the cut and tensoring with
     an identity do not increase the norm. The sum is at most $24L\epsilon$.
 
     For the rational output, the pullback of the eigenvector preserves its norm, and the
     approximation of its columns enlarges the viability error by at most
     $2\xi_{\mathrm{rat}}$. An approximate certificate is first repaired to a positive
     matrix of trace one, with the losses in the stated budgets, and the search supplies
-    such a certificate; $\lVert Z^*H_LZ\rVert\le4L$ and $\lVert B\rVert\le2L$ convert its
+    such a certificate; $\lVert Z^*H_LZ\rVert\le4L$ and $\lVert K\rVert\le2L$ convert its
     budgets. The canonical thresholds use only $\Delta/2704$ of the overlap numerator,
     and
     \[

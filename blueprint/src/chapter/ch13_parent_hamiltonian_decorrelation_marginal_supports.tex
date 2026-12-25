@@ -218,7 +218,9 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    These are the two support-absorption identities for the bipartition $A|XB$.
+    Let $\widehat P_{XB}=\Id\otimes P_{XB}$. Then
+    $\tr((\Id-\widehat P_{XB})P)=\tr((\Id-P_{XB})\rho_{XB})=0$, and $P\geq0$ gives
+    $(\Id-\widehat P_{XB})P=0$. The adjoint is the second equation.
 \end{proof}
 
 \begin{lemma}[Absorption by the lifted $AX$ support projector]
@@ -238,7 +240,9 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    These are the two support-absorption identities for the bipartition $AX|B$.
+    Let $\widehat P_{AX}=P_{AX}\otimes\Id$. Then
+    $\tr((\Id-\widehat P_{AX})P)=\tr((\Id-P_{AX})\rho_{AX})=0$, and $P\geq0$ gives
+    $(\Id-\widehat P_{AX})P=0$. The adjoint is the second equation.
 \end{proof}
 
 \begin{lemma}[Product of the two marginal support projectors]

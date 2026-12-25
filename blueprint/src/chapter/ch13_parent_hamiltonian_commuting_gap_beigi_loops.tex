@@ -274,15 +274,17 @@
 
 \begin{proof}\leanok
     In sector coordinates the product $\widetilde Q_N$ of the complementary two-site interactions is block
-    diagonal over cyclic sector sequences, and the loop state $\Phi_a$ lies in the block $(a,\ldots,a)$. There
+    diagonal over cyclic sector sequences, and the cyclic product $\Phi_a^{(N)}$ of the $\varphi_a$ lies in the
+    block $(a,\ldots,a)$. There
     each edge projector meets the vector $\varphi_a\in\ran P_{a,a}$ of its own bond:
     \begin{tnmath}
         \[ \tn{ P_{a,a} & & P_{a,a} & & \cdots & P_{a,a} & \\ \varphi_a & & \varphi_a & & \cdots & \varphi_a & }
             = \tn{ \varphi_a & & \varphi_a & & \cdots & \varphi_a & } \]
     \end{tnmath}
-    Thus $\widetilde Q_N\Phi_a=\Phi_a$. With the one-site spatial unitary $U$, the physical loop state
-    $\Psi_a=U^{\otimes N}\Phi_a$ satisfies $Q_N\Psi_a=U^{\otimes N}\widetilde Q_N\Phi_a=\Psi_a$, and
-    Lemma~\ref{thm:beigi_complement_product_fixed_vector} gives $\Psi_a\in\ker H_N$.
+    Thus $\widetilde Q_N\Phi_a^{(N)}=\Phi_a^{(N)}$. With the one-site spatial unitary $U$, the physical loop state
+    $\Psi_a^{(N)}=U^{\otimes N}\Phi_a^{(N)}$ satisfies
+    $Q_N\Psi_a^{(N)}=U^{\otimes N}\widetilde Q_N\Phi_a^{(N)}=\Psi_a^{(N)}$, and
+    Lemma~\ref{thm:beigi_complement_product_fixed_vector} gives $\Psi_a^{(N)}\in\ker H_N$.
 \end{proof}
 
 \begin{lemma}[Positive Beigi loops span the parent ground space]
@@ -393,8 +395,8 @@
         \[ \tn{ A } = \zeta_A\;\tn{ X_A & U & X_A^{-1} } \qquad\text{and}\qquad
             \tn{ B } = \zeta_B\;\tn{ X_B & V & X_B^{-1} }. \]
     \end{tnmath}
-    Then $\mathcal E_{A,B}=0$ implies $\mathcal E_{U,V}=0$. The same holds in both directions if equal bond
-    dimensions on either tensor leg are identified.
+    Then $\mathcal E_{A,B}=0$ implies $\mathcal E_{U,V}=0$. Identifying equal bond dimensions on either
+    tensor leg preserves this vanishing condition in both directions.
 \end{lemma}
 
 \begin{proof}
