@@ -520,7 +520,9 @@ height at least three whose `2 × 2` parent interactions are commuting projectio
 physical matrix with `0.967 ≤ Q ≤ 1`, and let `γ ∈ [0, 1]`. The interactions deformed by the
 inverse of `Q_γ = (1 - γ) + γ Q` are parent interactions of the PEPS with `Q_γ` applied to every
 site, and every nonzero eigenvalue of their sum is at least
-`1 + 4 μ² (1 + μ - 2 μ²) > 0` with `μ = 0.967⁻²`, independently of the size of the torus.
+`1 + 4 μ² (1 + μ - 2 μ²) > 0` with `μ = 0.967⁻²`, independently of the size of the torus. For
+terms on pairs of neighbours `TNLean.PEPS.isGapped_edgeParent_of_gram_near_one` has the weaker
+condition `0.890`.
 Source: arXiv:1010.3732, lines 1439–1449 and 3024–3033. -/
 theorem torusParent_deform_gap (hw : 2 < width) (hh : 2 < height)
     (A : Tensor (torusGraph width height) d) {K : PlaquetteTerms width height (Fin d)}

@@ -29,17 +29,20 @@
         TNLean.PEPS.mem_edgePairRegion_of_adj,
         TNLean.PEPS.edgePairRegion_covers_vertices,
         TNLean.PEPS.edgeAndIsolatedRegion_covers_vertices,
-        TNLean.PEPS.edgeAndIsolatedRegion_covers_edges}
+        TNLean.PEPS.edgeAndIsolatedRegion_covers_edges,
+        TNLean.PEPS.card_filter_mem_edgePairRegion}
     \leanok
     \uses{def:peps_injective_nearest_neighbor_regions}
     Every $e=\{u,v\}\in E$ satisfies $\{u,v\}\subseteq R_e$. If every $v\in V$
     has a neighbor, $\mathcal R_{\mathrm{edge}}$ covers both $V$ and $E$; on an
     arbitrary finite graph, $\mathcal R_{\mathrm{aug}}$ covers both $V$ and $E$.
+    The number of edges $e$ with $v\in R_e$ is the degree of $v$.
 \end{lemma}
 
 \begin{proof}\leanok
     If $v$ has a neighbor $u$, then $v\in R_{\{u,v\}}\in\mathcal R_{\mathrm{edge}}$;
     if $v$ is isolated, then $v\in\{v\}\in\mathcal R_{\mathrm{aug}}$.
+    By definition $v\in R_e$ exactly if $e$ is incident to $v$.
 \end{proof}
 
 \begin{lemma}[The nearest-neighbor parent space]%

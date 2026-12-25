@@ -21,15 +21,16 @@ Let every vertex of a finite graph without isolated vertices have at most `Δ` n
 injective PEPS `A` let `h_e` be the projection whose kernel is the ground space of the two endpoints
 of the edge `e`. If the Gram matrix of the vectors of every site tensor lies between `q > 0` and
 `1`, the Hamiltonian `∑ₑ h_e` has a unique ground state and a gap of at least
-`q² - (Δ - 1) (1 - q)`. This is positive for `q` close to one, uniformly in the size of the graph;
-the growth of the graph and the bond dimensions do not matter. For `Δ = 4` it is positive for
-`q ≥ 0.8`.
+`q² - (Δ - 1) (1 - q)`. This is positive if `q² > (Δ - 1) (1 - q)`, uniformly in the size of the
+graph; the growth of the graph and the bond dimensions do not matter. For `Δ = 4`, the square
+lattice, the condition is `q > (√21 - 3) / 2 ≈ 0.791`, that is, all singular values of the site
+tensors are above `0.890`.
 
 This is the statement of arXiv:2011.12127, line 2192, that a PEPS close to one with a commuting
 parent Hamiltonian has a gap, for nearest-neighbour terms on an arbitrary graph. For `2 × 2` blocks
 on the torus it is `TNLean.PEPS.torusParent_deform_gap`. A constant factor at a site does not change
-the ground spaces, so the condition is one on the ratio of the extreme singular values of the site
-tensors.
+the ground spaces, so the condition on the Gram matrices says that the square of the condition
+number of every site tensor is at most `1 / q`.
 
 The method is that of arXiv:1010.3732, Appendix "Robustness of the 2D gap" (lines 2920–3033). The
 site tensors are `A_v = R_v W_v` with isometries `W_v` and `√q ≤ R_v ≤ 1`. The projections `k_e` of
@@ -92,23 +93,21 @@ private lemma card_edgePairRegion_sdiff_le {e f : Edge Γ}
 private lemma card_meeting_edges_le {Δ : ℕ} (hdeg : ∀ v, Γ.degree v ≤ Δ) (e : Edge Γ) :
     ((Finset.univ.filter fun f : Edge Γ ↦ f ≠ e ∧
       ¬ Disjoint (edgePairRegion e) (edgePairRegion f)).card : ℝ) ≤ 2 * ((Δ : ℝ) - 1) := by
-  let S (v : V) := Finset.univ.filter fun f : Edge Γ ↦ f.val.1 = v ∨ f.val.2 = v
-  have hS (v : V) : (S v).card ≤ Δ := by
-    refine le_trans (le_of_eq ?_) (hdeg v)
-    rw [← card_incidentEdge Γ v, Fintype.card_subtype]
+  let S (v : V) := Finset.univ.filter fun f : Edge Γ ↦ v ∈ edgePairRegion f
+  have hS (v : V) : (S v).card ≤ Δ := (card_filter_mem_edgePairRegion v).trans_le (hdeg v)
   have hsub : (Finset.univ.filter fun f : Edge Γ ↦ f ≠ e ∧
       ¬ Disjoint (edgePairRegion e) (edgePairRegion f)) ⊆
       (S e.val.1).erase e ∪ (S e.val.2).erase e := by
     intro f hf
     obtain ⟨hne, hd⟩ := (Finset.mem_filter.mp hf).2
     obtain ⟨v, hv, hv'⟩ := Finset.not_disjoint_iff.mp hd
-    simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at hv hv'
+    rw [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at hv
     simp only [S, Finset.mem_union, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
     rcases hv with rfl | rfl
-    · exact Or.inl ⟨hne, hv'.imp Eq.symm Eq.symm⟩
-    · exact Or.inr ⟨hne, hv'.imp Eq.symm Eq.symm⟩
-  have h1 : e ∈ S e.val.1 := by simp [S]
-  have h2 : e ∈ S e.val.2 := by simp [S]
+    · exact Or.inl ⟨hne, hv'⟩
+    · exact Or.inr ⟨hne, hv'⟩
+  have h1 : e ∈ S e.val.1 := by simp [S, edgePairRegion]
+  have h2 : e ∈ S e.val.2 := by simp [S, edgePairRegion]
   have h3 := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   have h4 := Finset.card_erase_add_one h1
   have h5 := Finset.card_erase_add_one h2
@@ -254,8 +253,9 @@ without isolated vertices have at most `Δ` neighbours, and let `A` be a PEPS wi
 spaces such that the Gram matrix of the vectors of every site tensor lies between `q > 0` and `1`.
 Let `h_e` be the projections whose kernels are the ground spaces of the pairs of neighbours. Then
 the kernel of `∑ₑ h_e` is spanned by the state of `A`, which is not zero, and all other eigenvalues
-are at least `q² - (Δ - 1) (1 - q)`. Source: arXiv:2011.12127, line 2192, for nearest-neighbour
-terms; the method is that of arXiv:1010.3732, lines 2920–3033. -/
+are at least `q² - (Δ - 1) (1 - q)`, which is positive if `q² > (Δ - 1) (1 - q)`.
+Source: arXiv:2011.12127, line 2192, for nearest-neighbour terms; the method is that of
+arXiv:1010.3732, lines 2920–3033. -/
 theorem isGapped_edgeParent_of_gram_near_one {d Δ : ℕ} (hdeg : ∀ v, Γ.degree v ≤ Δ)
     (hΓ : ∀ v, ∃ w, Γ.Adj v w) (A : Tensor Γ d) (hA : ∀ e, 0 < A.bondDim e) {q : ℝ}
     (hq : 0 < q) (hq1 : q ≤ 1)
