@@ -49,10 +49,8 @@ second tensor's region and complement blocked-tensor injectivity, and two coeffi
 identities, one realized by the per-edge gauge and one by a reference gauge
 (`EdgeCoeffIdentityWitness`).
 
-The witness is the per-edge interface of the torus assembly: the witness transport produces it
-at every translate of a reference edge (`edgeCoeffIdentityWitness_translate`), and its
-conjugation-form identity is converted to the bare-edge absorbed equality used by the
-translation-covariant absorbed family (`edgeAbsorbed_of_edgeCoeffIdentityWitness`).
+The witnesses at one horizontal and one vertical reference edge are the input of the torus assembly
+(`exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses`).
 
 ### References
 
