@@ -381,6 +381,25 @@ theorem samplingFailureBound_mono_dim {Q s a b : ℕ} (hab : a ≤ b) :
       (le_add_of_nonneg_right (by positivity)) (by omega)) (Nat.cast_nonneg _))
       (Real.exp_pos _).le
 
+/-- Elementary lower bound `2 ≤ ⌈4096 r (1 + log r + log D + log (1 / β))⌉₊` for `1 ≤ D`,
+`1 ≤ r`, and `0 < β ≤ 1`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1` and
+Theorem `t:unique`. -/
+theorem two_le_uniform_sample_size {D r : ℕ} {beta : ℝ}
+    (hD : 1 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1) :
+    2 ≤ Nat.ceil (4096 * (r : ℝ) *
+      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
+  set s := Nat.ceil (4096 * (r : ℝ) *
+    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
+  have h1r : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
+  have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD)
+  have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1)
+  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
+  have hA : 1 ≤ 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
+    linarith only [h1r, h2r, h3r]
+  have hceil : 4096 * (r : ℝ) *
+      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
+  exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrR, hA, hceil])
+
 /-- The canonical merge-tree trimming radius `1 / (1000 D_ref √(L + 1))` is at most `1` whenever
 `1 ≤ D_ref`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
 theorem treeTrimRadius_le_one {L Dref : ℕ} (hDref : 1 ≤ Dref) :
