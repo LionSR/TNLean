@@ -261,7 +261,7 @@ lemma parentRingInteraction_term_mulVec_mpv (A : MPTensor α (Fin D)) (L N : ℕ
 \(H_N V^{(N)}(A) = 0\). -/
 lemma hamiltonian_parentRingInteraction_mulVec_mpv (A : MPTensor α (Fin D)) (L N : ℕ) [NeZero N] :
     (parentRingInteraction A L N).hamiltonian *ᵥ mpv A = 0 := by
-  rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
   exact Finset.sum_eq_zero fun i _ => parentRingInteraction_term_mulVec_mpv A L N i
 
 /-- **The periodic MPS vector lies in the zero space of its parent interaction**: every term

@@ -475,7 +475,7 @@ private theorem exists_labelledPlaquetteParent_hamiltonian_eq {V : Type*} [Finty
       (mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace a q)
       (P q) (hP q).1 (hP q).2
   refine ⟨fun q ↦ (hterm q).choose, fun q ↦ (hterm q).choose_spec.1, ?_⟩
-  simp only [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.ofPlace]
+  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.ofPlace]
   exact Finset.sum_congr rfl fun q _ ↦ (hterm q).choose_spec.2
 
 /-- **Simple-graph torus parent kernel (`width, height ≥ 3`, arbitrary semi-regular `U`):**

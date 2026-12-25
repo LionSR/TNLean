@@ -166,7 +166,7 @@ theorem hamiltonian_regionalTruncationInteraction
     (Φ : ManyBody.BondInteraction L q) (a b : ℕ) :
     (regionalTruncationInteraction Φ a b).hamiltonian =
       physicalFrustrationFreeTruncation Φ a b := by
-  simp only [ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type, Fin.sum_univ_two,
+  simp only [ManyBody.LocalInteraction.hamiltonian, Fintype.sum_sum_type, Fin.sum_univ_two,
     regionalTruncationInteraction, Sum.elim_inl, Sum.elim_inr, physicalFrustrationFreeTruncation,
     Fin.val_zero, Fin.val_one]
   exact (add_assoc _ _ _).symm
@@ -220,7 +220,7 @@ theorem zeroSpace_regionalTruncationInteraction
       rwa [ite_eq_right hi] at hi'
   · intro hzero
     have hmask : T (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b).hamiltonian x = 0 := by
-      simp only [ManyBody.Interaction.hamiltonian, map_sum, _root_.sum_apply,
+      simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, _root_.sum_apply,
         ManyBody.Interaction.restrict_term, apply_ite,
         map_zero, DFunLike.ite_apply, _root_.zero_apply, hzero, ite_self, Finset.sum_const_zero]
     have hfix (p : Fin 2) :

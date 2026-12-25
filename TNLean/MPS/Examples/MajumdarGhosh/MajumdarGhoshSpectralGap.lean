@@ -281,7 +281,7 @@ private lemma cyclicShiftTwoEquiv_conj_ring {N : ℕ} (hN : 3 ≤ N) [NeZero N] 
       · simp [Equiv.swap_apply_of_ne_of_ne h1 h2,
           Equiv.swap_apply_of_ne_of_ne (fun h => h1 (eq_add_of_sub_eq h))
             (fun h => h2 (eq_add_of_sub_eq h))]
-  simp only [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (Equiv.addRight (2 : Fin N)) _ _ fun i =>
     LinearMap.ext fun v => PiLp.ext fun σ => ?_
   change Matrix.toEuclideanLin ((parentRingInteraction majumdarGhoshTensor 3 N).term i)

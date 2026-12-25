@@ -397,7 +397,7 @@ private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMini
     rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker, Submodule.mem_map]
     refine ⟨(mpv B : NSiteSpace (Fin d) N), ?_, rfl⟩
     rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
-      ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+      ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     apply Finset.sum_eq_zero
     intro i _hi
     exact parentRingInteraction_term_mulVec_mpv B 2 N i
