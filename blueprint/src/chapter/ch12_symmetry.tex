@@ -9,23 +9,21 @@
 
 \chapter{Symmetries and string order}\label{ch:symmetry}
 
-Through the Fundamental Theorem of MPS
-\cite{PerezGarcia2007Matrix,PerezGarcia2008StringOrder}, on-site symmetries of
-matrix product states induce projective representations on the virtual bond space. For injective tensors,
-invariance under a physical group action determines virtual gauge transformations
-and the cohomology classes of their 2-cocycles. The chapter then distinguishes
-physical endpoint string order parameters from virtual-boundary nondecay. The
-next chapter uses these cohomology classes to classify symmetry-protected
-topological phases.
-
 \begin{tntensors}
     \tndeclare{A,A^{[L]}}{mps, gray}
     \tndeclare{B}{mps, blue}
     \tndeclare{u,U(g),U(h),U(gh),U(g^{-1}),U_g,U^{[L]}(g)}{gate, yellow}
 \end{tntensors}
+By the Fundamental Theorem of MPS
+\cite{PerezGarcia2007Matrix,PerezGarcia2008StringOrder}, an on-site symmetry of an injective tensor acts on the bond by a
+gauge transformation,
 \begin{tnmath}
     \[ \tn{ U(g) \\ A } = \tn{ X(g) & A & X(g)^{-1} } \]
 \end{tnmath}
+which is unique up to a scalar and so gives a projective representation and the cohomology class of its 2-cocycle.
+String order distinguishes physical endpoint operators from operators on the virtual boundary. The
+next chapter uses the cohomology classes to classify symmetry-protected
+topological phases.
 
 \input{chapter/ch12_symmetry_virtual_and_cohomology}
 \input{chapter/ch12_symmetry_string_order}

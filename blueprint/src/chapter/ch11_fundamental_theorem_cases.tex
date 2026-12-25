@@ -18,12 +18,11 @@
     $V^{(N)}(A)=c_NV^{(N)}(B)$), then $g_a=g_b$. After relabelling the basis of
     normal tensors of $P$ by a bijection $\beta:J(Q)\simeq J(P)$, there are
     scalars $\zeta_k\in\C$ with $|\zeta_k|=1$ and invertible matrices $Y_k$
-    such that, for every $k$ and every physical index~$i$,
+    such that, for every $k$,
     \begin{tnmath}
         \[ \tn{ Q_k } = \zeta_k\,\tn{ Y_k & P_{\beta(k)} & Y_k^{-1} } \]
     \end{tnmath}
-    Thus the paired normal tensors have the same bond dimension
-    ($\dim P_{\beta(k)}=\dim Q_k$) and the same gauge-phase class.
+    In particular $\dim P_{\beta(k)}=\dim Q_k$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -47,25 +46,22 @@
     \uses{def:irreducible_tensor}
     Let $A$ and $B$ be tensors of common positive bond dimension with
     $\E_A(\Id)=\E_B(\Id)=\Id$ and $\E_B$ irreducible. If $X$ is invertible,
-    $\zeta\ne0$, and $B^i=\zeta XA^iX^{-1}$ for every $i$, then $|\zeta|=1$ and
-    $X=cU$ with $c\ne0$ and $U$ unitary. Hence $B^i=\zeta UA^iU^\dagger$ for
-    every $i$.
+    $\zeta\ne0$, and \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } }, then $|\zeta|=1$ and
+    $X=cU$ with $c\ne0$ and $U$ unitary. Hence \tninline{ \tn{ B } = \zeta\,\tn{ U & A & U^\dagger } }.
 \end{lemma}
 
 \begin{proof}\leanok
 
-    From $B^iX=\zeta XA^i$ and $\E_A(\Id)=\Id$,
-    \begin{align}
-        \E_B(XX^\dagger)
-         & =\sum_iB^iX(B^iX)^\dagger
-        =|\zeta|^2X\E_A(\Id)X^\dagger
-        =|\zeta|^2XX^\dagger. \notag
-    \end{align}
+    From the gauge relation and $\E_A(\Id)=\Id$,
+    \begin{tnmath}
+        \[ \E_B(XX^\dagger) = \tn{ B & X & ) \\ \bar B & \bar X & }
+            = |\zeta|^2\,\tn{ X & A & ) \\ \bar X & \bar A & } = |\zeta|^2\,\tn{ X & ) \\ \bar X & }
+            = |\zeta|^2XX^\dagger. \]
+    \end{tnmath}
     An irreducible positive map has only one eigenvalue with a nonzero positive
     semidefinite eigenvector, and that eigenvector is unique up to a scalar.
     Since $\E_B(\Id)=\Id$, this gives $|\zeta|=1$ and $XX^\dagger=q\Id$ with
-    $q>0$. Take $c=q^{1/2}$ and $U=c^{-1}X$; then
-    $UA^iU^\dagger=XA^iX^{-1}$.
+    $q>0$. Take $c=q^{1/2}$ and $U=c^{-1}X$.
 \end{proof}
 
 \begin{lemma}[Phase normalization for an irreducible gauge]
@@ -75,7 +71,7 @@
     \uses{def:left_canonical_tensor,def:irreducible_tensor}
     Let $A$ and $B$ be left-canonical tensors of common positive bond
     dimension, with $B$ irreducible. If $X$ is invertible, $\zeta\ne0$, and
-    $B^i=\zeta XA^iX^{-1}$ for every $i$, then $|\zeta|=1$.
+    \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } }, then $|\zeta|=1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -94,10 +90,10 @@
     \leanok
     \uses{def:left_canonical_tensor, def:irreducible_tensor}
     Let $A$ and $B$ be left-canonical tensors of common positive bond
-    dimension, with $B$ irreducible, satisfying $B^i=\zeta XA^iX^{-1}$ for an
+    dimension, with $B$ irreducible, satisfying \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } } for an
     invertible $X$ and a nonzero scalar $\zeta$. Then $|\zeta|=1$ and $X=cU$
-    with $c\neq0$ and $U$ unitary. Hence $B^i=\zeta UA^iU^\dagger$ for every
-    $i$, with the same scalar $\zeta$.
+    with $c\neq0$ and $U$ unitary. Hence \tninline{ \tn{ B } = \zeta\,\tn{ U & A & U^\dagger } }, with the same
+    scalar $\zeta$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -127,11 +123,7 @@
 
 \begin{proof}\leanok
     \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    Writing the gauge-phase equivalence as $B^i=\zeta XA^iX^{-1}$ with $X$
-    invertible and $\zeta\ne0$,
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    replaces $X$ by a unitary $U$ while retaining the same phase and proves
-    $|\zeta|=1$.
+    Apply Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} to the gauge-phase equivalence.
 \end{proof}
 
 % CPSV16 Corollary A.6 (`thm:Fundamental-CFII`), lines 1197--1199: the
@@ -259,9 +251,9 @@
 \begin{proof}\leanok
     The linear functional
     $(M_k)_{k=1}^r\mapsto\sum_{k=1}^r\operatorname{Tr}(\Delta_k M_k)$ vanishes
-    on the spanning word-tuple evaluations $(A_k^w)_{k=1}^r$ and therefore on
-    all of $\bigoplus_{k=1}^r M_{D_k}(\C)$. Nondegeneracy of the product trace
-    pairing forces $\Delta_k=0$ for every $k$.
+    on the tuples $(A_k^w)_{k=1}^r$, hence on
+    all of $\bigoplus_{k=1}^r M_{D_k}(\C)$, and the trace
+    pairing is nondegenerate.
 \end{proof}
 
 \begin{lemma}[Block-injective presentation of an arbitrary tensor]%
