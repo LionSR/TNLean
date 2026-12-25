@@ -28,8 +28,8 @@ proportionality constants give the tensor scalar `c₃ / c₂`. Zero-dimensional
 matrix spaces are permitted; no scalar consistency identity is asserted in
 that degenerate case.
 
-It follows that the class in `H²(G, ℂˣ)` of the virtual action of an injective tensor depends only on
-its periodic states (`MPSTensor.cohomologousTo_of_samePositiveMpvRay`).
+It follows that the class in `H²(G, ℂˣ)` of the virtual action of an injective tensor depends only
+on its periodic states (`MPSTensor.cohomologousTo_of_samePositiveMpvRay`).
 
 These are finite-data consequences relevant to the extraction of tensor data in arXiv:1010.3732,
 Section II.F.2, lines 953–993. The classification along paths does not use continuity of a
