@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Seam-wrapping window complements on the torus
@@ -40,6 +43,8 @@ the tensor and the form the seam-wrapping complement bands consume.
   the filled-in derivation in
   `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Exchange of domain walls: the phase of a symmetry string over a pair of walls
@@ -58,6 +62,8 @@ The truncated string operators `O^{[i,j]}` of `eq:DWophys`, with the endpoint te
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

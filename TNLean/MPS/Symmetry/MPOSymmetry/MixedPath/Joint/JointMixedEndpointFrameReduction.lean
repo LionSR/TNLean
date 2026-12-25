@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameSupport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameSupport
+public import QICLean.Spectral.Gap.IsometricCompressionGap
 import QICLean.Spectral.Gap.SupportedParentProjection
 
 /-!
@@ -23,6 +26,8 @@ act on this single two-site term, which is counted only once.
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
 
+@[expose] public section
+
 open scoped Matrix InnerProductSpace ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
@@ -31,7 +36,8 @@ noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
 
-private def matrixLinearIsometry {ι κ : Type*} [Fintype ι] [Fintype κ]
+/-- The linear isometry given by a matrix with orthonormal columns. -/
+def matrixLinearIsometry {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (M : Matrix ι κ ℂ) (hM : M.IsIsometry) :
     EuclideanSpace ℂ κ →ₗᵢ[ℂ] EuclideanSpace ℂ ι :=
   (Matrix.toEuclideanLin M).isometryOfInner fun v w => by

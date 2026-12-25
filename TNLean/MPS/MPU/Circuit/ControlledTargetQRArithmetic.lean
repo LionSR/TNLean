@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
-import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
+public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
 
 /-!
 # Fixed-point division and length for QR elimination
@@ -17,6 +19,8 @@ square root of the four squared components of the pivot pair.
 This is the row arithmetic in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

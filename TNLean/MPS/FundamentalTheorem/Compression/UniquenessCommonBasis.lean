@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 
 /-!
 # A basis adapted to two flags
@@ -62,6 +65,10 @@ flags* (blueprint `thm:asym_uniq_common_basis`; for two families, Theorem 6.5 of
 Blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*; *The asymmetric
 fundamental theorem of matrix product states*, Theorem 6.5.
 -/
+
+@[expose] public section
+
+open MPTensor
 
 open scoped Matrix
 
@@ -243,7 +250,7 @@ end SlotDecomposition
 
 namespace MultiBlockCompression
 
-variable {d DB : ℕ} {B : MPSTensor d DB} {C : ∀ s, MPSTensor d (D s)}
+variable {α : Type*} {DB : ℕ} {B : MPTensor α (Fin DB)} {C : ∀ s, MPTensor α (Fin (D s))}
 
 /-! ### The reading map on a complement -/
 
@@ -252,7 +259,7 @@ variable {d DB : ℕ} {B : MPSTensor d DB} {C : ∀ s, MPSTensor d (D s)}
 (proof of blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*: `W_b` restricted
 to `U` has kernel `K` and is onto). -/
 theorem bijective_leftRow_domRestrict (R : MultiBlockCompression B S C) {b : BlockIndex S R.z}
-    {U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+    {U : Submodule (WordAlgebra α) B.WordModule}
     (hU : R.flag (R.ord b).castSucc ⊔ U = R.flag (R.ord b).succ)
     {K L : Submodule ℂ B.WordModule} (hK : ∀ x, x ∈ K ↔ x ∈ U ⊓ R.flag (R.ord b).castSucc)
     (hdisj : Disjoint K L) (hsup : K ⊔ L = U.restrictScalars ℂ) :
@@ -285,45 +292,45 @@ theorem bijective_leftRow_domRestrict (R : MultiBlockCompression B S C) {b : Blo
 section Matched
 
 variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ}
-  {C' : ∀ t, MPSTensor d (D' t)}
+  {C' : ∀ t, MPTensor α (Fin (D' t))}
   (P : MultiBlockCompression B S C) (Q : MultiBlockCompression B S' C')
-  (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-  (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
+  (hadm : ∀ s ∈ S, IsAdmissible (C s))
+  (hadm' : ∀ t ∈ S', IsAdmissible (C' t))
 
 /-- The subspace `U_k = M_k ∩ M'_{π(k)}` of the matched positions `k ↦ π(k)` (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
-noncomputable def matchedInter (k : Fin (S.card + P.z)) : Submodule (WordAlgebra (Fin d))
+noncomputable def matchedInter (k : Fin (S.card + P.z)) : Submodule (WordAlgebra α)
     B.WordModule :=
-  P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ
+  P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ
 
 /-- The subspace `K_k = M_{k-1} ∩ M'_{π(k)}` of the matched positions `k ↦ π(k)` (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
-noncomputable def matchedKer (k : Fin (S.card + P.z)) : Submodule (WordAlgebra (Fin d))
+noncomputable def matchedKer (k : Fin (S.card + P.z)) : Submodule (WordAlgebra α)
     B.WordModule :=
-  P.flag k.castSucc ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ
+  P.flag k.castSucc ⊓ Q.flag (P.matching Q hadm hadm' k).succ
 
 theorem matchedKer_le_matchedInter (k : Fin (S.card + P.z)) :
-    P.matchedKer Q hirr hlet hirr' hlet' k ≤ P.matchedInter Q hirr hlet hirr' hlet' k :=
+    P.matchedKer Q hadm hadm' k ≤ P.matchedInter Q hadm hadm' k :=
   inf_le_inf_right _ (P.flag_mono (Fin.castSucc_le_succ k))
 
 /-- **The chosen complement `L_k`** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted to
 both flags*): a complex-linear complement of `K_k` in `U_k`. -/
 noncomputable def matchedCompl (k : Fin (S.card + P.z)) : Submodule ℂ B.WordModule :=
   Classical.choose (IsModularLattice.exists_disjoint_and_sup_eq
-    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hirr hlet hirr' hlet' k)))
+    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hadm hadm' k)))
 
 theorem disjoint_matchedCompl (k : Fin (S.card + P.z)) :
-    Disjoint ((P.matchedKer Q hirr hlet hirr' hlet' k).restrictScalars ℂ)
-      (P.matchedCompl Q hirr hlet hirr' hlet' k) :=
+    Disjoint ((P.matchedKer Q hadm hadm' k).restrictScalars ℂ)
+      (P.matchedCompl Q hadm hadm' k) :=
   (Classical.choose_spec (IsModularLattice.exists_disjoint_and_sup_eq
-    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hirr hlet hirr' hlet' k)))).1
+    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hadm hadm' k)))).1
 
 theorem sup_matchedCompl (k : Fin (S.card + P.z)) :
-    (P.matchedKer Q hirr hlet hirr' hlet' k).restrictScalars ℂ ⊔
-        P.matchedCompl Q hirr hlet hirr' hlet' k =
-      (P.matchedInter Q hirr hlet hirr' hlet' k).restrictScalars ℂ :=
+    (P.matchedKer Q hadm hadm' k).restrictScalars ℂ ⊔
+        P.matchedCompl Q hadm hadm' k =
+      (P.matchedInter Q hadm hadm' k).restrictScalars ℂ :=
   (Classical.choose_spec (IsModularLattice.exists_disjoint_and_sup_eq
-    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hirr hlet hirr' hlet' k)))).2
+    (Submodule.restrictScalars_mono ℂ (P.matchedKer_le_matchedInter Q hadm hadm' k)))).2
 
 /-- **Equal subspaces give equal complements** (*The asymmetric fundamental theorem of matrix
 product states*, Theorem 6.5, last sentence): the complement `L_k` is a choice depending only on the
@@ -332,10 +339,10 @@ or different positions, with the same `K` and the same `U` have the same complem
 theorem matchedCompl_congr {P₁ : MultiBlockCompression B S C} {Q₁ : MultiBlockCompression B S' C'}
     {P₂ : MultiBlockCompression B S C} {Q₂ : MultiBlockCompression B S' C'}
     {k₁ : Fin (S.card + P₁.z)} {k₂ : Fin (S.card + P₂.z)}
-    (hK : P₁.matchedKer Q₁ hirr hlet hirr' hlet' k₁ = P₂.matchedKer Q₂ hirr hlet hirr' hlet' k₂)
-    (hU : P₁.matchedInter Q₁ hirr hlet hirr' hlet' k₁ =
-      P₂.matchedInter Q₂ hirr hlet hirr' hlet' k₂) :
-    P₁.matchedCompl Q₁ hirr hlet hirr' hlet' k₁ = P₂.matchedCompl Q₂ hirr hlet hirr' hlet' k₂ := by
+    (hK : P₁.matchedKer Q₁ hadm hadm' k₁ = P₂.matchedKer Q₂ hadm hadm' k₂)
+    (hU : P₁.matchedInter Q₁ hadm hadm' k₁ =
+      P₂.matchedInter Q₂ hadm hadm' k₂) :
+    P₁.matchedCompl Q₁ hadm hadm' k₁ = P₂.matchedCompl Q₂ hadm hadm' k₂ := by
   have key : ∀ {K₁ U₁ K₂ U₂ : Submodule ℂ B.WordModule}, K₁ = K₂ → U₁ = U₂ →
       ∀ (h₁ : ∃ L, Disjoint K₁ L ∧ K₁ ⊔ L = U₁) (h₂ : ∃ L, Disjoint K₂ L ∧ K₂ ⊔ L = U₂),
         Classical.choose h₁ = Classical.choose h₂ := by
@@ -351,23 +358,23 @@ structure MatchedComplements where
   /-- The complement at each matched position. -/
   space : Fin (S.card + P.z) → Submodule ℂ B.WordModule
   /-- Each complement meets the matched kernel trivially. -/
-  disjoint : ∀ k, Disjoint ((P.matchedKer Q hirr hlet hirr' hlet' k).restrictScalars ℂ) (space k)
+  disjoint : ∀ k, Disjoint ((P.matchedKer Q hadm hadm' k).restrictScalars ℂ) (space k)
   /-- Each complement and kernel span the matched intersection. -/
-  sup_eq : ∀ k, (P.matchedKer Q hirr hlet hirr' hlet' k).restrictScalars ℂ ⊔ space k =
-    (P.matchedInter Q hirr hlet hirr' hlet' k).restrictScalars ℂ
+  sup_eq : ∀ k, (P.matchedKer Q hadm hadm' k).restrictScalars ℂ ⊔ space k =
+    (P.matchedInter Q hadm hadm' k).restrictScalars ℂ
 
 /-- The original chosen complements provide a default family; every subsequent
 construction also accepts any supplied family of complements. -/
-noncomputable instance : Inhabited (P.MatchedComplements Q hirr hlet hirr' hlet') where
-  default := ⟨P.matchedCompl Q hirr hlet hirr' hlet',
-    P.disjoint_matchedCompl Q hirr hlet hirr' hlet',
-    P.sup_matchedCompl Q hirr hlet hirr' hlet'⟩
+noncomputable instance : Inhabited (P.MatchedComplements Q hadm hadm') where
+  default := ⟨P.matchedCompl Q hadm hadm',
+    P.disjoint_matchedCompl Q hadm hadm',
+    P.sup_matchedCompl Q hadm hadm'⟩
 
-variable (L : P.MatchedComplements Q hirr hlet hirr' hlet' := default)
+variable (L : P.MatchedComplements Q hadm hadm' := default)
 
 /-- Every supplied complement lies in its matched intersection. -/
 theorem matchedComplements_le (k : Fin (S.card + P.z)) :
-    L.space k ≤ (P.matchedInter Q hirr hlet hirr' hlet' k).restrictScalars ℂ :=
+    L.space k ≤ (P.matchedInter Q hadm hadm' k).restrictScalars ℂ :=
   L.sup_eq k ▸ le_sup_right
 
 /-- The reading map of the slot at position `k` of `P` identifies `L_k` with the coordinates of that
@@ -375,26 +382,26 @@ slot (proof of blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both 
 theorem bijective_leftRow_matchedCompl (b : BlockIndex S P.z) :
     Function.Bijective (((P.leftRow b).mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap).domRestrict
       (L.space (P.ord b))) :=
-  P.bijective_leftRow_domRestrict (U := P.matchedInter Q hirr hlet hirr' hlet' (P.ord b))
-    (P.flag_sup_inf_eq Q hirr hlet hirr' hlet' (P.ord b))
+  P.bijective_leftRow_domRestrict (U := P.matchedInter Q hadm hadm' (P.ord b))
+    (P.flag_sup_inf_eq Q hadm hadm' (P.ord b))
     (fun x => by
       rw [Submodule.restrictScalars_mem, matchedInter, matchedKer,
-        P.flag_inf_inf_eq Q hirr hlet hirr' hlet' (P.ord b)])
+        P.flag_inf_inf_eq Q hadm hadm' (P.ord b)])
     (L.disjoint _) (L.sup_eq _)
 
 /-- The reading map of the slot at position `π(j)` of `Q` identifies `L_j` with the coordinates of
 that slot (proof of blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
 theorem bijective_leftRow_matchedCompl' {j : Fin (S.card + P.z)} {b' : BlockIndex S' Q.z}
-    (hj : P.matching Q hirr hlet hirr' hlet' j = Q.ord b') :
+    (hj : P.matching Q hadm hadm' j = Q.ord b') :
     Function.Bijective (((Q.leftRow b').mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap).domRestrict
       (L.space j)) := by
-  refine Q.bijective_leftRow_domRestrict (U := P.matchedInter Q hirr hlet hirr' hlet' j) ?_
+  refine Q.bijective_leftRow_domRestrict (U := P.matchedInter Q hadm hadm' j) ?_
     (fun x => ?_)
     (L.disjoint j) (L.sup_eq j)
   · rw [← hj]
-    exact P.flag_sup_inf_eq' Q hirr hlet hirr' hlet' j
+    exact P.flag_sup_inf_eq' Q hadm hadm' j
   · rw [Submodule.restrictScalars_mem, ← hj, matchedInter, matchedKer,
-      P.flag_inf_inf_eq' Q hirr hlet hirr' hlet' j]
+      P.flag_inf_inf_eq' Q hadm hadm' j]
 
 /-- **The dimension of `L_k`** (proof of blueprint `thm:asym_uniq_common_basis`, *A basis adapted to
 both flags*: `U_k / K_k ≅ M_k / M_{k-1}`, so `dim L_k = n_k`). -/
@@ -404,7 +411,7 @@ theorem finrank_matchedCompl (k : Fin (S.card + P.z)) :
   rw [P.ord.symm_apply_apply]
   simpa using
     (LinearEquiv.ofBijective _
-      (P.bijective_leftRow_matchedCompl Q hirr hlet hirr' hlet' (L := L) b)).finrank_eq
+      (P.bijective_leftRow_matchedCompl Q hadm hadm' (L := L) b)).finrank_eq
 
 /-! ### The two decompositions -/
 
@@ -415,11 +422,11 @@ theorem flag_succ_eq_sup_matchedCompl (k : Fin (S.card + P.z)) :
       (P.flag k.castSucc).restrictScalars ℂ ⊔ L.space k := by
   refine le_antisymm (fun x hx => ?_) (sup_le
     (Submodule.restrictScalars_mono ℂ (P.flag_mono (Fin.castSucc_le_succ k)))
-    ((P.matchedComplements_le Q hirr hlet hirr' hlet' (L := L) k).trans
+    ((P.matchedComplements_le Q hadm hadm' (L := L) k).trans
       (Submodule.restrictScalars_mono ℂ inf_le_left)))
-  rw [Submodule.restrictScalars_mem, ← P.flag_sup_inf_eq Q hirr hlet hirr' hlet' k] at hx
+  rw [Submodule.restrictScalars_mem, ← P.flag_sup_inf_eq Q hadm hadm' k] at hx
   obtain ⟨a, ha, u, hu, rfl⟩ := Submodule.mem_sup.1 hx
-  have hu' : u ∈ (P.matchedKer Q hirr hlet hirr' hlet' k).restrictScalars ℂ ⊔
+  have hu' : u ∈ (P.matchedKer Q hadm hadm' k).restrictScalars ℂ ⊔
       L.space k := by
     rw [L.sup_eq k]
     exact hu
@@ -431,22 +438,22 @@ theorem flag_succ_eq_sup_matchedCompl (k : Fin (S.card + P.z)) :
 /-- `M'_{π(j)} = M'_{π(j)-1} + L_j` (proof of blueprint `thm:asym_uniq_common_basis`, *A basis
 adapted to both flags*). -/
 theorem flag_matching_succ_eq_sup_matchedCompl (j : Fin (S.card + P.z)) :
-    (Q.flag (P.matching Q hirr hlet hirr' hlet' j).succ).restrictScalars ℂ =
-      (Q.flag (P.matching Q hirr hlet hirr' hlet' j).castSucc).restrictScalars ℂ ⊔
+    (Q.flag (P.matching Q hadm hadm' j).succ).restrictScalars ℂ =
+      (Q.flag (P.matching Q hadm hadm' j).castSucc).restrictScalars ℂ ⊔
         L.space j := by
   refine le_antisymm (fun x hx => ?_) (sup_le
     (Submodule.restrictScalars_mono ℂ (Q.flag_mono (Fin.castSucc_le_succ _)))
-    ((P.matchedComplements_le Q hirr hlet hirr' hlet' (L := L) j).trans
+    ((P.matchedComplements_le Q hadm hadm' (L := L) j).trans
       (Submodule.restrictScalars_mono ℂ inf_le_right)))
-  rw [Submodule.restrictScalars_mem, ← P.flag_sup_inf_eq' Q hirr hlet hirr' hlet' j] at hx
+  rw [Submodule.restrictScalars_mem, ← P.flag_sup_inf_eq' Q hadm hadm' j] at hx
   obtain ⟨a, ha, u, hu, rfl⟩ := Submodule.mem_sup.1 hx
-  have hu' : u ∈ (P.matchedKer Q hirr hlet hirr' hlet' j).restrictScalars ℂ ⊔
+  have hu' : u ∈ (P.matchedKer Q hadm hadm' j).restrictScalars ℂ ⊔
       L.space j := by
     rw [L.sup_eq j]
     exact hu
   obtain ⟨c, hc, l, hl, rfl⟩ := Submodule.mem_sup.1 hu'
-  have hc'' : c ∈ P.flag j.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' j).castSucc := by
-    rw [← P.flag_inf_eq Q hirr hlet hirr' hlet' j]
+  have hc'' : c ∈ P.flag j.succ ⊓ Q.flag (P.matching Q hadm hadm' j).castSucc := by
+    rw [← P.flag_inf_eq Q hadm hadm' j]
     exact hc
   rw [← add_assoc]
   exact Submodule.add_mem_sup ((Q.flag _).add_mem ha (Submodule.mem_inf.1 hc'').2) hl
@@ -455,9 +462,9 @@ theorem flag_matching_succ_eq_sup_matchedCompl (j : Fin (S.card + P.z)) :
 adapted to both flags*). -/
 theorem flag_succ_eq_sup_matchedCompl' (m : Fin (S'.card + Q.z)) :
     (Q.flag m.succ).restrictScalars ℂ = (Q.flag m.castSucc).restrictScalars ℂ ⊔
-      L.space ((P.matching Q hirr hlet hirr' hlet').symm m) := by
-  have := P.flag_matching_succ_eq_sup_matchedCompl Q hirr hlet hirr' hlet' (L := L)
-    ((P.matching Q hirr hlet hirr' hlet').symm m)
+      L.space ((P.matching Q hadm hadm').symm m) := by
+  have := P.flag_matching_succ_eq_sup_matchedCompl Q hadm hadm' (L := L)
+    ((P.matching Q hadm hadm').symm m)
   rwa [Equiv.apply_symm_apply] at this
 
 /-- **The first flag is a sum of complements** (blueprint `thm:asym_uniq_common_basis`, *A basis
@@ -466,30 +473,30 @@ theorem flag_eq_iSup_matchedCompl (k : Fin (S.card + P.z + 1)) :
     (P.flag k).restrictScalars ℂ =
       ⨆ (j : Fin (S.card + P.z)) (_ : j.castSucc < k), L.space j :=
   eq_iSup_castSucc_lt_of_eq_sup (F := fun k => (P.flag k).restrictScalars ℂ)
-    (by simp [P.flag_zero]) (P.flag_succ_eq_sup_matchedCompl Q hirr hlet hirr' hlet' (L := L)) k
+    (by simp [P.flag_zero]) (P.flag_succ_eq_sup_matchedCompl Q hadm hadm' (L := L)) k
 
 /-- **The second flag is a sum of complements** (blueprint `thm:asym_uniq_common_basis`, *A basis
 adapted to both flags*): `M'_{k'} = ⨁_{π(j) < k'} L_j`, positions counted from `0`. -/
 theorem flag_eq_iSup_matchedCompl' (k' : Fin (S'.card + Q.z + 1)) :
     (Q.flag k').restrictScalars ℂ =
-      ⨆ (j : Fin (S.card + P.z)) (_ : (P.matching Q hirr hlet hirr' hlet' j).castSucc < k'),
+      ⨆ (j : Fin (S.card + P.z)) (_ : (P.matching Q hadm hadm' j).castSucc < k'),
         L.space j := by
   have h : (Q.flag k').restrictScalars ℂ = ⨆ (m : Fin (S'.card + Q.z)) (_ : m.castSucc < k'),
-      L.space ((P.matching Q hirr hlet hirr' hlet').symm m) :=
+      L.space ((P.matching Q hadm hadm').symm m) :=
     eq_iSup_castSucc_lt_of_eq_sup (F := fun k => (Q.flag k).restrictScalars ℂ)
-      (by simp [Q.flag_zero]) (P.flag_succ_eq_sup_matchedCompl' Q hirr hlet hirr' hlet' (L := L)) k'
+      (by simp [Q.flag_zero]) (P.flag_succ_eq_sup_matchedCompl' Q hadm hadm' (L := L)) k'
   rw [h]
   apply le_antisymm
   · refine iSup₂_le fun m hm => le_iSup₂_of_le
-      ((P.matching Q hirr hlet hirr' hlet').symm m) ?_ le_rfl
+      ((P.matching Q hadm hadm').symm m) ?_ le_rfl
     rwa [Equiv.apply_symm_apply]
-  · refine iSup₂_le fun j hj => le_iSup₂_of_le (P.matching Q hirr hlet hirr' hlet' j) hj ?_
+  · refine iSup₂_le fun j hj => le_iSup₂_of_le (P.matching Q hadm hadm' j) hj ?_
     rw [Equiv.symm_apply_apply]
 
 /-- **The complements span the bond space** (blueprint `thm:asym_uniq_common_basis`, *A basis
 adapted to both flags*). -/
 theorem iSup_matchedCompl : ⨆ j, L.space j = ⊤ := by
-  have h := P.flag_eq_iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L) (Fin.last _)
+  have h := P.flag_eq_iSup_matchedCompl Q hadm hadm' (L := L) (Fin.last _)
   rw [P.flag_last, Submodule.restrictScalars_top] at h
   rw [h]
   exact iSup_congr fun j =>
@@ -503,8 +510,8 @@ position `j` is `W_b x_j`. -/
 noncomputable def commonCoord : B.WordModule ≃ₗ[ℂ] (BlockSpace D S P.z → ℂ) :=
   (slotAssembleEquiv (L.space) P.ord
     (fun b => (P.leftRow b).mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap)
-    (P.bijective_leftRow_matchedCompl Q hirr hlet hirr' hlet' (L := L))
-    (P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L))
+    (P.bijective_leftRow_matchedCompl Q hadm hadm' (L := L))
+    (P.iSup_matchedCompl Q hadm hadm' (L := L))
     P.coord.finrank_eq.symm).symm
 
 /-- **The change of basis `P_X Γ`** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted to
@@ -512,34 +519,34 @@ both flags*): the vector `x = ∑_j x_j`, `x_j ∈ L_j`, goes to the vector whos
 of position `π(j)` of `Q` is `W'_{b'} x_j`. -/
 noncomputable def commonCoord' : B.WordModule ≃ₗ[ℂ] (BlockSpace D' S' Q.z → ℂ) :=
   (slotAssembleEquiv (L.space)
-    (Q.ord.trans (P.matching Q hirr hlet hirr' hlet').symm)
+    (Q.ord.trans (P.matching Q hadm hadm').symm)
     (fun b' => (Q.leftRow b').mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap)
-    (fun _ => P.bijective_leftRow_matchedCompl' Q hirr hlet hirr' hlet' (L := L)
+    (fun _ => P.bijective_leftRow_matchedCompl' Q hadm hadm' (L := L)
       (Equiv.apply_symm_apply _ _))
-    (P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L)) Q.coord.finrank_eq.symm).symm
+    (P.iSup_matchedCompl Q hadm hadm' (L := L)) Q.coord.finrank_eq.symm).symm
 
 theorem commonCoord_of_mem {b : BlockIndex S P.z} {x : B.WordModule}
     (hx : x ∈ L.space (P.ord b)) :
-    P.commonCoord Q hirr hlet hirr' hlet' (L := L) x =
+    P.commonCoord Q hadm hadm' (L := L) x =
       Matrix.blockEmbed (slotSize D) b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) :=
   slotAssembleEquiv_symm_apply_of_mem _ _ _ _ _ _ hx
 
 theorem commonCoord'_of_mem {b' : BlockIndex S' Q.z} {x : B.WordModule}
-    (hx : x ∈ L.space ((P.matching Q hirr hlet hirr' hlet').symm (Q.ord b'))) :
-    P.commonCoord' Q hirr hlet hirr' hlet' (L := L) x =
+    (hx : x ∈ L.space ((P.matching Q hadm hadm').symm (Q.ord b'))) :
+    P.commonCoord' Q hadm hadm' (L := L) x =
       Matrix.blockEmbed (slotSize D') b' *ᵥ (Q.leftRow b' *ᵥ WordModule.toVec B x) :=
   slotAssembleEquiv_symm_apply_of_mem _ _ _ _ _ _ hx
 
 /-- **`Γ` is adapted to the first flag** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted
 to both flags*): `Γ` maps `M_k` onto the leading coordinate subspace `E_k`. -/
 theorem mem_flag_iff_commonCoord (k : Fin (S.card + P.z + 1)) (x : B.WordModule) :
-    x ∈ P.flag k ↔ P.commonCoord Q hirr hlet hirr' hlet' (L := L) x ∈ P.leadingSpace k := by
+    x ∈ P.flag k ↔ P.commonCoord Q hadm hadm' (L := L) x ∈ P.leadingSpace k := by
   change x ∈ (P.flag k).restrictScalars ℂ ↔ _
   rw [mem_iff_slotAssembleEquiv_symm_apply (L.space) P.ord
     (fun b => (P.leftRow b).mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap)
-    (P.bijective_leftRow_matchedCompl Q hirr hlet hirr' hlet' (L := L))
-    (P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L))
-    P.coord.finrank_eq.symm (P.flag_eq_iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L) k) x,
+    (P.bijective_leftRow_matchedCompl Q hadm hadm' (L := L))
+    (P.iSup_matchedCompl Q hadm hadm' (L := L))
+    P.coord.finrank_eq.symm (P.flag_eq_iSup_matchedCompl Q hadm hadm' (L := L) k) x,
     P.mem_leadingSpace]
   simp only [not_lt]
   rfl
@@ -547,15 +554,15 @@ theorem mem_flag_iff_commonCoord (k : Fin (S.card + P.z + 1)) (x : B.WordModule)
 /-- **`P_X Γ` is adapted to the second flag** (blueprint `thm:asym_uniq_common_basis`, *A basis
 adapted to both flags*): `P_X Γ` maps `M'_{k'}` onto the leading coordinate subspace `E'_{k'}`. -/
 theorem mem_flag_iff_commonCoord' (k' : Fin (S'.card + Q.z + 1)) (x : B.WordModule) :
-    x ∈ Q.flag k' ↔ P.commonCoord' Q hirr hlet hirr' hlet' (L := L) x ∈ Q.leadingSpace k' := by
+    x ∈ Q.flag k' ↔ P.commonCoord' Q hadm hadm' (L := L) x ∈ Q.leadingSpace k' := by
   change x ∈ (Q.flag k').restrictScalars ℂ ↔ _
   rw [mem_iff_slotAssembleEquiv_symm_apply (L.space)
-    (Q.ord.trans (P.matching Q hirr hlet hirr' hlet').symm)
+    (Q.ord.trans (P.matching Q hadm hadm').symm)
     (fun b' => (Q.leftRow b').mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap)
-    (fun _ => P.bijective_leftRow_matchedCompl' Q hirr hlet hirr' hlet' (L := L)
+    (fun _ => P.bijective_leftRow_matchedCompl' Q hadm hadm' (L := L)
       (Equiv.apply_symm_apply _ _))
-    (P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L)) Q.coord.finrank_eq.symm
-    (P.flag_eq_iSup_matchedCompl' Q hirr hlet hirr' hlet' (L := L) k') x, Q.mem_leadingSpace]
+    (P.iSup_matchedCompl Q hadm hadm' (L := L)) Q.coord.finrank_eq.symm
+    (P.flag_eq_iSup_matchedCompl' Q hadm hadm' (L := L) k') x, Q.mem_leadingSpace]
   simp only [Equiv.trans_apply, Equiv.apply_symm_apply, not_lt]
   rfl
 
@@ -564,38 +571,38 @@ both flags*, `𝓑 = L_1 ⊕ ⋯ ⊕ L_r`). -/
 theorem iSupIndep_matchedCompl : iSupIndep (L.space) :=
   iSupIndep_of_slotAssemble (L.space) P.ord
     (fun b => (P.leftRow b).mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap)
-    (P.bijective_leftRow_matchedCompl Q hirr hlet hirr' hlet' (L := L))
-    (P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L))
+    (P.bijective_leftRow_matchedCompl Q hadm hadm' (L := L))
+    (P.iSup_matchedCompl Q hadm hadm' (L := L))
     P.coord.finrank_eq.symm
 
 /-! ### The factorization -/
 
 /-- `Γ` as a change of coordinates of the bond space. -/
 noncomputable def commonGauge : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S P.z → ℂ) :=
-  (WordModule.toVec B).symm.trans (P.commonCoord Q hirr hlet hirr' hlet' (L := L))
+  (WordModule.toVec B).symm.trans (P.commonCoord Q hadm hadm' (L := L))
 
 /-- `P_X Γ` as a change of coordinates of the bond space. -/
 noncomputable def commonGauge' : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D' S' Q.z → ℂ) :=
-  (WordModule.toVec B).symm.trans (P.commonCoord' Q hirr hlet hirr' hlet' (L := L))
+  (WordModule.toVec B).symm.trans (P.commonCoord' Q hadm hadm' (L := L))
 
 /-- **The unipotent factor `𝔄 = g Γ⁻¹`** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted
 to both flags*). -/
 noncomputable def unipotentFactor : Matrix (BlockSpace D S P.z) (BlockSpace D S P.z) ℂ :=
-  coordChange (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) P.gauge
+  coordChange (P.commonGauge Q hadm hadm' (L := L)) P.gauge
 
 /-- **The unipotent factor `𝔄_tilde = g_tilde (P_X Γ)⁻¹`** (blueprint `thm:asym_uniq_common_basis`,
 *A basis adapted to both flags*). -/
 noncomputable def unipotentFactor' : Matrix (BlockSpace D' S' Q.z) (BlockSpace D' S' Q.z) ℂ :=
-  coordChange (P.commonGauge' Q hirr hlet hirr' hlet' (L := L)) Q.gauge
+  coordChange (P.commonGauge' Q hadm hadm' (L := L)) Q.gauge
 
 /-- **`𝔄` is block upper triangular** in the order of `P` (blueprint `thm:asym_uniq_common_basis`,
 *A basis adapted to both flags*): `g` and `Γ` both map `M_k` onto `E_k`. -/
 theorem blockTriangular_unipotentFactor :
-    (P.unipotentFactor Q hirr hlet hirr' hlet' (L := L)).BlockTriangular fun x => P.ord x.1 := by
+    (P.unipotentFactor Q hadm hadm' (L := L)).BlockTriangular fun x => P.ord x.1 := by
   refine P.blockTriangular_coordChange fun k => ?_
   ext v
   simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap]
-  have h1 := P.mem_flag_iff_commonCoord Q hirr hlet hirr' hlet' (L := L) k
+  have h1 := P.mem_flag_iff_commonCoord Q hadm hadm' (L := L) k
     ((WordModule.toVec B).symm v)
   have h2 : (WordModule.toVec B).symm v ∈ P.flag k ↔ P.gauge v ∈ P.leadingSpace k := by
     rw [P.mem_flag_iff_toVec_mem_comap, LinearEquiv.apply_symm_apply]
@@ -605,18 +612,18 @@ theorem blockTriangular_unipotentFactor :
 /-- **The diagonal blocks of `𝔄` are identities** (blueprint `thm:asym_uniq_common_basis`, *A basis
 adapted to both flags*): on `L_k` both `g` and `Γ` read the block of position `k` by `W_{σ(k)}`. -/
 theorem blockDiag'_unipotentFactor (b : BlockIndex S P.z) :
-    (P.unipotentFactor Q hirr hlet hirr' hlet' (L := L)).blockDiag' b = 1 := by
+    (P.unipotentFactor Q hadm hadm' (L := L)).blockDiag' b = 1 := by
   rw [← Matrix.blockProj_mul_mul_blockEmbed]
   refine Matrix.ext_iff_mulVec.2 fun v => ?_
-  obtain ⟨⟨x, hx⟩, hxv⟩ := (P.bijective_leftRow_matchedCompl Q hirr hlet hirr' hlet' (L := L) b).2 v
+  obtain ⟨⟨x, hx⟩, hxv⟩ := (P.bijective_leftRow_matchedCompl Q hadm hadm' (L := L) b).2 v
   have hxv' : P.leftRow b *ᵥ WordModule.toVec B x = v := hxv
-  have hΓ : (P.commonGauge Q hirr hlet hirr' hlet' (L := L)).symm (Matrix.blockEmbed
+  have hΓ : (P.commonGauge Q hadm hadm' (L := L)).symm (Matrix.blockEmbed
     (slotSize D) b *ᵥ v) =
       WordModule.toVec B x := by
     rw [LinearEquiv.symm_apply_eq]
-    change _ = P.commonCoord Q hirr hlet hirr' hlet' (L := L)
+    change _ = P.commonCoord Q hadm hadm' (L := L)
       ((WordModule.toVec B).symm (WordModule.toVec B x))
-    rw [LinearEquiv.symm_apply_apply, P.commonCoord_of_mem Q hirr hlet hirr' hlet' (L := L) hx,
+    rw [LinearEquiv.symm_apply_apply, P.commonCoord_of_mem Q hadm hadm' (L := L) hx,
     hxv']
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, unipotentFactor, coordChange_mulVec, hΓ,
     Matrix.one_mulVec, blockProj_mulVec, ← hxv', P.leftRow_mulVec]
@@ -625,11 +632,11 @@ theorem blockDiag'_unipotentFactor (b : BlockIndex S P.z) :
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*): `g_tilde` and `P_X Γ` both map
 `M'_{k'}` onto `E'_{k'}`. -/
 theorem blockTriangular_unipotentFactor' :
-    (P.unipotentFactor' Q hirr hlet hirr' hlet' (L := L)).BlockTriangular fun x => Q.ord x.1 := by
+    (P.unipotentFactor' Q hadm hadm' (L := L)).BlockTriangular fun x => Q.ord x.1 := by
   refine Q.blockTriangular_coordChange fun k => ?_
   ext v
   simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap]
-  have h1 := P.mem_flag_iff_commonCoord' Q hirr hlet hirr' hlet' (L := L) k
+  have h1 := P.mem_flag_iff_commonCoord' Q hadm hadm' (L := L) k
     ((WordModule.toVec B).symm v)
   have h2 : (WordModule.toVec B).symm v ∈ Q.flag k ↔ Q.gauge v ∈ Q.leadingSpace k := by
     rw [Q.mem_flag_iff_toVec_mem_comap, LinearEquiv.apply_symm_apply]
@@ -639,28 +646,28 @@ theorem blockTriangular_unipotentFactor' :
 /-- **The diagonal blocks of `𝔄_tilde` are identities** (blueprint `thm:asym_uniq_common_basis`, *A
 basis adapted to both flags*). -/
 theorem blockDiag'_unipotentFactor' (b' : BlockIndex S' Q.z) :
-    (P.unipotentFactor' Q hirr hlet hirr' hlet' (L := L)).blockDiag' b' = 1 := by
+    (P.unipotentFactor' Q hadm hadm' (L := L)).blockDiag' b' = 1 := by
   rw [← Matrix.blockProj_mul_mul_blockEmbed]
   refine Matrix.ext_iff_mulVec.2 fun v => ?_
   obtain ⟨⟨x, hx⟩, hxv⟩ :=
-    (P.bijective_leftRow_matchedCompl' Q hirr hlet hirr' hlet' (L := L)
+    (P.bijective_leftRow_matchedCompl' Q hadm hadm' (L := L)
       (Equiv.apply_symm_apply _ (Q.ord b'))).2 v
   have hxv' : Q.leftRow b' *ᵥ WordModule.toVec B x = v := hxv
-  have hΓ : (P.commonGauge' Q hirr hlet hirr' hlet' (L := L)).symm
+  have hΓ : (P.commonGauge' Q hadm hadm' (L := L)).symm
       (Matrix.blockEmbed (slotSize D') b' *ᵥ v) =
       WordModule.toVec B x := by
     rw [LinearEquiv.symm_apply_eq]
     change _ =
-      P.commonCoord' Q hirr hlet hirr' hlet' (L := L) ((WordModule.toVec B).symm
+      P.commonCoord' Q hadm hadm' (L := L) ((WordModule.toVec B).symm
       (WordModule.toVec B x))
-    rw [LinearEquiv.symm_apply_apply, P.commonCoord'_of_mem Q hirr hlet hirr' hlet' (L := L) hx,
+    rw [LinearEquiv.symm_apply_apply, P.commonCoord'_of_mem Q hadm hadm' (L := L) hx,
     hxv']
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, unipotentFactor', coordChange_mulVec, hΓ,
     Matrix.one_mulVec, blockProj_mulVec, ← hxv', Q.leftRow_mulVec]
 
 /-- The slot matched with `b` sits at the matched position. -/
 theorem ord_slotMatching (b : BlockIndex S P.z) :
-    Q.ord (P.slotMatching Q hirr hlet hirr' hlet' b) = P.matching Q hirr hlet hirr' hlet'
+    Q.ord (P.slotMatching Q hadm hadm' b) = P.matching Q hadm hadm'
     (P.ord b) := by
   rw [slotMatching_apply, Equiv.apply_symm_apply]
 
@@ -668,32 +675,32 @@ theorem ord_slotMatching (b : BlockIndex S P.z) :
 `thm:asym_uniq_different_flags`) for the slot `b` of position `j` and the matched slot of `Q`
 (blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
 noncomputable def matchedIntertwiner (b : BlockIndex S P.z) :
-    Matrix (Fin (slotSize D' (P.slotMatching Q hirr hlet hirr' hlet' b))) (Fin (slotSize D b)) ℂ :=
-  Classical.choose (P.exists_intertwiner_of_matching Q hirr hlet hirr' hlet' (P.ord b) rfl
-    (P.ord_slotMatching Q hirr hlet hirr' hlet' b))
+    Matrix (Fin (slotSize D' (P.slotMatching Q hadm hadm' b))) (Fin (slotSize D b)) ℂ :=
+  Classical.choose (P.exists_intertwiner_of_matching Q hadm hadm' (P.ord b) rfl
+    (P.ord_slotMatching Q hadm hadm' b))
 
 /-- On `U_j` the reading map of the matched slot of `Q` is `X_j` times the reading map of the slot
 of `P` (blueprint `thm:asym_uniq_different_flags`, *Two compressions with different flags*). -/
 theorem leftRow_slotMatching_mulVec (b : BlockIndex S P.z) {x : B.WordModule}
-    (hx : x ∈ P.matchedInter Q hirr hlet hirr' hlet' (P.ord b)) :
-    Q.leftRow (P.slotMatching Q hirr hlet hirr' hlet' b) *ᵥ WordModule.toVec B x =
-      P.matchedIntertwiner Q hirr hlet hirr' hlet' b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
+    (hx : x ∈ P.matchedInter Q hadm hadm' (P.ord b)) :
+    Q.leftRow (P.slotMatching Q hadm hadm' b) *ᵥ WordModule.toVec B x =
+      P.matchedIntertwiner Q hadm hadm' b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
   obtain ⟨-, -, -, -, h, -⟩ := Classical.choose_spec
-    (P.exists_intertwiner_of_matching Q hirr hlet hirr' hlet' (P.ord b) rfl
-      (P.ord_slotMatching Q hirr hlet hirr' hlet' b))
+    (P.exists_intertwiner_of_matching Q hadm hadm' (P.ord b) rfl
+      (P.ord_slotMatching Q hadm hadm' b))
   exact h x hx
 
 /-- **The block permutation matrix `P_X`** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted
 to both flags*): it sends the block of the slot `b` to the block of the matched slot of `Q`,
 applying `X_b`. -/
 noncomputable def matchingPermMatrix : Matrix (BlockSpace D' S' Q.z) (BlockSpace D S P.z) ℂ :=
-  ∑ b, Matrix.blockEmbed (slotSize D') (P.slotMatching Q hirr hlet hirr' hlet' b) *
-    P.matchedIntertwiner Q hirr hlet hirr' hlet' b * Matrix.blockProj (slotSize D) b
+  ∑ b, Matrix.blockEmbed (slotSize D') (P.slotMatching Q hadm hadm' b) *
+    P.matchedIntertwiner Q hadm hadm' b * Matrix.blockProj (slotSize D) b
 
 theorem matchingPermMatrix_mul_blockEmbed (b : BlockIndex S P.z) :
-    P.matchingPermMatrix Q hirr hlet hirr' hlet' * Matrix.blockEmbed (slotSize D) b =
-      Matrix.blockEmbed (slotSize D') (P.slotMatching Q hirr hlet hirr' hlet' b) *
-        P.matchedIntertwiner Q hirr hlet hirr' hlet' b := by
+    P.matchingPermMatrix Q hadm hadm' * Matrix.blockEmbed (slotSize D) b =
+      Matrix.blockEmbed (slotSize D') (P.slotMatching Q hadm hadm' b) *
+        P.matchedIntertwiner Q hadm hadm' b := by
   rw [matchingPermMatrix, Matrix.sum_mul, Finset.sum_eq_single b]
   · rw [Matrix.mul_assoc, Matrix.blockProj_mul_blockEmbed_self, Matrix.mul_one]
   · intro c _ hc
@@ -705,59 +712,58 @@ theorem matchingPermMatrix_mul_blockEmbed (b : BlockIndex S P.z) :
 adapted to both flags*: on `L_j ⊆ U_j` the reading of the matched slot is `X_j W_{σ(j)}` by *Two
 compressions with different flags* (blueprint `thm:asym_uniq_different_flags`)). -/
 theorem commonCoord'_eq_mulVec (x : B.WordModule) :
-    P.commonCoord' Q hirr hlet hirr' hlet' (L := L) x =
-      P.matchingPermMatrix Q hirr hlet hirr' hlet' *ᵥ P.commonCoord Q hirr hlet hirr' hlet' (L
+    P.commonCoord' Q hadm hadm' (L := L) x =
+      P.matchingPermMatrix Q hadm hadm' *ᵥ P.commonCoord Q hadm hadm' (L
       := L) x := by
   have h : ⨆ j, L.space j ≤
-      LinearMap.eqLocus (P.commonCoord' Q hirr hlet hirr' hlet' (L := L)).toLinearMap
-        ((P.matchingPermMatrix Q hirr hlet hirr' hlet').mulVecLin ∘ₗ
-          (P.commonCoord Q hirr hlet hirr' hlet' (L := L)).toLinearMap) := by
+      LinearMap.eqLocus (P.commonCoord' Q hadm hadm' (L := L)).toLinearMap
+        ((P.matchingPermMatrix Q hadm hadm').mulVecLin ∘ₗ
+          (P.commonCoord Q hadm hadm' (L := L)).toLinearMap) := by
     refine iSup_le fun j y hy => ?_
     obtain ⟨b, rfl⟩ := P.ord.surjective j
     have hy' : y ∈ L.space
-        ((P.matching Q hirr hlet hirr' hlet').symm (Q.ord
-        (P.slotMatching Q hirr hlet hirr' hlet' b))) := by
-      rw [P.ord_slotMatching Q hirr hlet hirr' hlet', Equiv.symm_apply_apply]
+        ((P.matching Q hadm hadm').symm (Q.ord
+        (P.slotMatching Q hadm hadm' b))) := by
+      rw [P.ord_slotMatching Q hadm hadm', Equiv.symm_apply_apply]
       exact hy
     rw [LinearMap.mem_eqLocus]
     simp only [LinearEquiv.coe_toLinearMap, LinearMap.comp_apply, Matrix.mulVecLin_apply]
-    rw [P.commonCoord'_of_mem Q hirr hlet hirr' hlet' (L := L) hy',
-      P.commonCoord_of_mem Q hirr hlet hirr' hlet' (L := L) hy,
-      P.leftRow_slotMatching_mulVec Q hirr hlet hirr' hlet' b
-        (P.matchedComplements_le Q hirr hlet hirr' hlet' (L := L) _ hy),
-      Matrix.mulVec_mulVec _ (P.matchingPermMatrix Q hirr hlet hirr' hlet'),
+    rw [P.commonCoord'_of_mem Q hadm hadm' (L := L) hy',
+      P.commonCoord_of_mem Q hadm hadm' (L := L) hy,
+      P.leftRow_slotMatching_mulVec Q hadm hadm' b
+        (P.matchedComplements_le Q hadm hadm' (L := L) _ hy),
+      Matrix.mulVec_mulVec _ (P.matchingPermMatrix Q hadm hadm'),
       P.matchingPermMatrix_mul_blockEmbed, ← Matrix.mulVec_mulVec]
   exact h (show x ∈ ⨆ j, L.space j by
-    rw [P.iSup_matchedCompl Q hirr hlet hirr' hlet' (L := L)]
+    rw [P.iSup_matchedCompl Q hadm hadm' (L := L)]
     exact Submodule.mem_top)
 
 /-- `P_X Γ = P_X · Γ` as matrices (blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both
 flags*). -/
 theorem gaugeMatrix_commonGauge' :
-    gaugeMatrix (P.commonGauge' Q hirr hlet hirr' hlet' (L := L)) =
-      P.matchingPermMatrix Q hirr hlet hirr' hlet' *
-        gaugeMatrix (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) := by
+    gaugeMatrix (P.commonGauge' Q hadm hadm' (L := L)) =
+      P.matchingPermMatrix Q hadm hadm' *
+        gaugeMatrix (P.commonGauge Q hadm hadm' (L := L)) := by
   refine Matrix.ext_iff_mulVec.2 fun v => ?_
-  rw [← Matrix.mulVec_mulVec, gaugeMatrix, gaugeMatrix, LinearMap.toMatrix'_mulVec,
-    LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
-  exact P.commonCoord'_eq_mulVec Q hirr hlet hirr' hlet' (L := L) _
+  rw [← Matrix.mulVec_mulVec, gaugeMatrix_mulVec, gaugeMatrix_mulVec]
+  exact P.commonCoord'_eq_mulVec Q hadm hadm' (L := L) _
 
 /-- **A basis adapted to both flags, the first factorization** (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*, `g = 𝔄 Γ`). -/
 theorem gaugeMatrix_eq_unipotentFactor_mul :
     gaugeMatrix P.gauge =
-      P.unipotentFactor Q hirr hlet hirr' hlet' (L := L) *
-        gaugeMatrix (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) :=
+      P.unipotentFactor Q hadm hadm' (L := L) *
+        gaugeMatrix (P.commonGauge Q hadm hadm' (L := L)) :=
   gaugeMatrix_eq_coordChange_mul _ _
 
 /-- **A basis adapted to both flags, the second factorization** (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*, `g_tilde = 𝔄_tilde P_X Γ`). -/
 theorem gaugeMatrix_eq_unipotentFactor'_mul :
     gaugeMatrix Q.gauge =
-      P.unipotentFactor' Q hirr hlet hirr' hlet' (L
-      := L) * P.matchingPermMatrix Q hirr hlet hirr' hlet' *
-        gaugeMatrix (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) := by
-  rw [Matrix.mul_assoc, ← P.gaugeMatrix_commonGauge' Q hirr hlet hirr' hlet' (L := L)]
+      P.unipotentFactor' Q hadm hadm' (L
+      := L) * P.matchingPermMatrix Q hadm hadm' *
+        gaugeMatrix (P.commonGauge Q hadm hadm' (L := L)) := by
+  rw [Matrix.mul_assoc, ← P.gaugeMatrix_commonGauge' Q hadm hadm' (L := L)]
   exact gaugeMatrix_eq_coordChange_mul _ _
 
 /-- **A basis adapted to both flags** (blueprint `thm:asym_uniq_common_basis`, *A basis adapted to
@@ -771,23 +777,23 @@ then going from the blocks of the first family to the matched blocks of the seco
 fundamental theorem of matrix product states*, Theorem 6.5). -/
 theorem gaugeMatrix_mul_gaugeMatrixInv_eq :
     gaugeMatrix Q.gauge * gaugeMatrixInv P.gauge =
-      P.unipotentFactor' Q hirr hlet hirr' hlet' (L
-      := L) * P.matchingPermMatrix Q hirr hlet hirr' hlet' *
-        (P.unipotentFactor Q hirr hlet hirr' hlet' (L := L))⁻¹ := by
+      P.unipotentFactor' Q hadm hadm' (L
+      := L) * P.matchingPermMatrix Q hadm hadm' *
+        (P.unipotentFactor Q hadm hadm' (L := L))⁻¹ := by
   rw [unipotentFactor, coordChange_inv, unipotentFactor', coordChange, coordChange,
     Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc
-    (P.matchingPermMatrix Q hirr hlet hirr' hlet'),
-    ← P.gaugeMatrix_commonGauge' Q hirr hlet hirr' hlet' (L := L), ← Matrix.mul_assoc
+    (P.matchingPermMatrix Q hadm hadm'),
+    ← P.gaugeMatrix_commonGauge' Q hadm hadm' (L := L), ← Matrix.mul_assoc
     (gaugeMatrixInv _),
     gaugeMatrixInv_mul_gaugeMatrix, Matrix.one_mul]
 
 /-- `P_X = (P_X Γ) Γ⁻¹`: the block permutation matrix is determined by the two changes of basis
 (*The asymmetric fundamental theorem of matrix product states*, Theorem 6.5). -/
 theorem matchingPermMatrix_eq_mul :
-    P.matchingPermMatrix Q hirr hlet hirr' hlet' =
-      gaugeMatrix (P.commonGauge' Q hirr hlet hirr' hlet' (L := L)) *
-        gaugeMatrixInv (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) := by
-  rw [P.gaugeMatrix_commonGauge' Q hirr hlet hirr' hlet' (L := L), Matrix.mul_assoc,
+    P.matchingPermMatrix Q hadm hadm' =
+      gaugeMatrix (P.commonGauge' Q hadm hadm' (L := L)) *
+        gaugeMatrixInv (P.commonGauge Q hadm hadm' (L := L)) := by
+  rw [P.gaugeMatrix_commonGauge' Q hadm hadm' (L := L), Matrix.mul_assoc,
     gaugeMatrix_mul_gaugeMatrixInv, Matrix.mul_one]
 
 end Matched

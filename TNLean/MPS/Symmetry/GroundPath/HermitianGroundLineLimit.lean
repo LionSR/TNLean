@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import Mathlib.Topology.Connected.TotallyDisconnected
-import Mathlib.Topology.MetricSpace.ProperSpace.Real
-import Mathlib.Topology.UnitInterval
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import QICLean.Analysis.Topology.ContinuousEigenline
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Ground-line limits and symmetry eigenvalues of continuous Hermitian paths
@@ -42,6 +44,8 @@ continuous Hermitian path with unique ground lines:
   continuity of `H_γ`).
 * Fechisin–Bultinck–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.PosSemidefCommute
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Positivity and translation invariance of the GSNNCH sector sum
@@ -57,6 +62,8 @@ For several outer sectors with natural multiplicities the form is
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.8 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix ManyBody

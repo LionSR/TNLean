@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Words.TracePairing
 import TNLean.MPS.Tensor.Words.OneSidedInverse
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
@@ -30,6 +32,8 @@ hypothesis from all-length to finite-length agreement.
 
 * Pérez-García, Verstraete, Wolf, Cirac, quant-ph/0608197
 -/
+
+@[expose] public section
 
 open MPTensor
 

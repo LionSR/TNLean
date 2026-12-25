@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 
 /-!
 # Repeated bond copies of a product tensor
@@ -22,6 +22,8 @@ periodic ground vector and a uniform positive gap; no Hamiltonian assertion is
 formalized here. Source context: arXiv:1010.3732, Section II.F.2, the paragraph
 following `eq:inj-sym:gs-smooth`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

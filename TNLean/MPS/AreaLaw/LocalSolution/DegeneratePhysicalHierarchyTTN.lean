@@ -3,18 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
+public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
-import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 import QICLean.ManyBody.Sites.Lattice.Ring
 import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.Algebra.Combinatorics.GraphDistanceTransport
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 
 /-!
 # Degenerate periodic pair operators and isometric binary-tree tensor networks
@@ -43,6 +53,8 @@ window (and the Gaussian filter variance follows the corrected normalization). S
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`, and
 `https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder MatrixOrder Kronecker
@@ -238,6 +250,17 @@ end ProjectionIsometry
 section DegeneratePeriodicPairs
 private abbrev RingSite (N ℓ : ℕ) := Fin N × Fin (2 * ℓ)
 
+/-- The component of `(∑ i ∈ s, a i) x` outside a subspace is bounded termwise. -/
+private lemma norm_sum_apply_sub_starProjection_le {κ β : Type*} [Fintype β] [DecidableEq β]
+    {s : Finset κ} {m : ℕ} (hs : s.card = m) (a : κ → Matrix β β ℂ)
+    (K : Submodule ℂ (EuclideanSpace ℂ β)) (x : EuclideanSpace ℂ β) {c : ℝ}
+    (h : ∀ i, ‖toEuclideanLin (a i) x - K.starProjection (toEuclideanLin (a i) x)‖ ≤ c) :
+    ‖toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x -
+        K.starProjection (toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x)‖ ≤ m * c := by
+  rw [map_sum, FunLike.coe_sum, Finset.sum_apply, map_sum, ← Finset.sum_sub_distrib]
+  exact (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ h i).trans_eq
+    (by rw [Finset.sum_const, hs, nsmul_eq_mul]))
+
 /-- **Degenerate periodic pair-operator family** for an `n`-dimensional gapped ground space
 (including scalar terminal classes): orthonormal basis, summed off-diagonal bounds, and rank-`n`
 gap transfer. Hastings, arXiv:cond-mat/0508554v3, lines 285–387, 609–639 and 1678–1708. -/
@@ -383,12 +406,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
       (groundSpace H E₀) hv (fun c' ↦ (b c').property) hspan
       (toEuclideanCLM (n := RingSite N ℓ → Fin d) (𝕜 := ℂ) (M j)) c).trans
       (add_le_add ?_ le_rfl)
-    change ‖toEuclideanLin (periodicCoarseOperator a j) (v c) - (groundSpace H E₀).starProjection
-        (toEuclideanLin (periodicCoarseOperator a j) (v c))‖ ≤ _
-    simp only [periodicCoarseOperator, edgePartition, map_sum, LinearMap.sum_apply,
-      ← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ ?_).trans_eq (by
-      rw [Finset.sum_const, card_periodicCoarseEdge_fibre j, nsmul_eq_mul]))
+    refine norm_sum_apply_sub_starProjection_le (card_periodicCoarseEdge_fibre j) a _ _ fun i ↦ ?_
     have hsub := ManyBody.norm_sub_starProjection_apply_le_of_gaussianFilteredTerm
       hθ hΔ hH ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 (h i) (a i) (b c).property
     rw [hv.1 c, mul_one] at hsub
@@ -430,7 +448,9 @@ structure DyadicProjectionHierarchy (ι : Type*) [Fintype ι] [DecidableEq ι] (
   nest : ∀ m k, proj m (2 * k) * proj m (2 * k + 1) * proj (m + 1) k = proj (m + 1) k
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
-private abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
+
+/-- Configurations of the sites in the `k`-th dyadic block of level `m`. -/
+abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
   ManyBody.RegionConfig (fun _ : ι ↦ Fin d) (Finset.dyadicBlock blk m k)
 
 /-- Bijection splitting parent dyadic-block configurations into disjoint child pairs. -/
@@ -676,7 +696,9 @@ end HierarchyTTN
 
 /-! ## Physical periodic hierarchy as a quantitative isometric TTN -/
 section PhysicalHierarchyTTN
-private abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
+
+/-- Operators on a ring of `M` sites of local dimension `d`. -/
+abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
 
 /-- Bundle `hierarchyProjection M c x` as a `DyadicProjectionHierarchy`. -/
 noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
@@ -695,7 +717,9 @@ noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [Decidab
       rw [hs, Matrix.compressedWindowProjection, ← Matrix.mul_assoc,
         ((hproj m (2 * k)).mul (hproj m (2 * k + 1)) (hcomm m k)).isIdempotentElem.eq] }
 
-private noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
+/-- The hierarchical projection of the rounded periodic edge operators, centred at their expectation
+values in `ψ`. -/
+noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
     (ψ : EuclideanSpace ℂ (Fin M → Fin d)) (Jb r : ℝ) :=
   hierarchyProjection (hierarchyEdge (extendFiniteEdges (roundedPeriodicOperator ℓ a)))
     (fun m k ↦ (⟪ψ, toEuclideanLin

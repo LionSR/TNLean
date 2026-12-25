@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+module
+
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Trees of register gates on blocks of any length
@@ -61,6 +64,8 @@ and the leaves of all the blocks by one unitary circuit
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16), the paragraph "Tree-RG circuit with
   measurements", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

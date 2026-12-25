@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # Common one-site image conditions and the product vertex image
@@ -25,6 +27,8 @@ constraints, and is not a ground-state uniqueness assertion.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

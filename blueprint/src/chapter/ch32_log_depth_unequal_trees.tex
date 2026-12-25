@@ -11,7 +11,7 @@
 
 In the tree circuit (\ref{eq:ldp_tree_factorization}), every register above the
 lowest level carries $\C^{D^2}$, which is a block of $s$ consecutive sites once
-$D^2>d$; Lemma~\ref{thm:qc_register_layer} teleports distant registers in
+$D^2>d$; Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} teleports distant registers in
 constant depth. The Supplemental Material of~\cite{Malz2024Preparation}, proof
 of Theorem~1, cuts a chain of any length into blocks ``all of the same size,
 $q_N$, except for the last one, which may be larger''. This section places trees
@@ -83,7 +83,6 @@ configurations of the $n$ sites.
     \lean{MPSPreparation.registerLayersOp,
         MPSPreparation.exists_rounds_registerLayersOp}
     \leanok
-    \uses{thm:qc_register_layer,lem:qc_round_implementation_compose}
     Let $G_0,\dots,G_{m-1}$ be lists of register gates, the gates of each list
     with pairwise disjoint stretches, such that no register of a gate of $G_{j'}$
     lies in the interior of a gate of $G_j$ for $j'<j$, and every matrix of a
@@ -94,11 +93,11 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    By Lemma~\ref{thm:qc_register_layer} each list is applied in depth at most
+    By Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} each list is applied in depth at most
     $4s+K$ on the vectors with $\ket0$ at the interiors of its gates. The
     gates of $G_{j'}$ act on their registers only, which lie outside the
     interiors of the later lists, so they keep $\ket0$ there. Induction on the
-    number of lists and Lemma~\ref{lem:qc_round_implementation_compose} then
+    number of lists and Lemma~\cite[``Implementations compose'']{QICLean2026Blueprint} then
     complete the proof.
 \end{proof}
 
@@ -162,7 +161,7 @@ configurations of the $n$ sites.
         MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp,
         MPSPreparation.isUnitaryCircuitOn_blockLayerOp_treeLeafOp}
     \leanok
-    \uses{def:ldp_tree_layout,thm:ldp_register_layers,lem:qc_placed_operators,def:qc_local_circuit,lem:qc_parallel_circuits}
+    \uses{def:ldp_tree_layout, thm:ldp_register_layers, def:qc_local_circuit}
     Cut a ring into blocks, each with a tree layout with $h+1$ coarse depths, and
     let a unitary $X_{j,p}$ on $2s$ sites act on the two registers of the node
     $p$ of depth $j\le h$ of every block. If every $X_{j,p}$ is a product of at
@@ -231,7 +230,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry,lem:qc_placed_configurations}
+    \uses{thm:ldp_unitary_implementing_isometry}
     By induction from the leaves: after the leaves and the depths $h,\dots,j$,
     the amplitude of $\tau$ on the inputs $x_p$ of the nodes of depth $j$ is
     $\prod_p\bra{\tau_{j,p}}V_{\ell_{j,p}}\ket{x_p}$, with $\tau_{j,p}$ the part
@@ -276,7 +275,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unequal_tree_rounds,thm:qc_bounded_unitary_two_site_gates}
+    \uses{thm:ldp_unequal_tree_rounds}
     Each node unitary acts on $2s$ sites, so a fixed number $K$ of
     nearest-neighbour gates suffices. Register teleportation applies every
     coarse depth in depth at most $4s+K$, independently of register separation.
@@ -325,7 +324,8 @@ configurations of the $n$ sites.
         MPSPreparation.le_pow_sub_one_of_mul_self_le,
         MPSPreparation.exists_isMeasurementConversion_blockIsometryState}
     \leanok
-    \uses{thm:ldp_unequal_tree_isometry,thm:ldp_unequal_tree_rounds,lem:ldp_balanced_widths,def:ldp_block_isometry_state,thm:ldp_approximating_state_depth,thm:qc_bounded_unitary_two_site_gates,def:qc_measurement_rounds,lem:qc_round_implementation_compose}
+    \uses{thm:ldp_unequal_tree_isometry, thm:ldp_unequal_tree_rounds, lem:ldp_balanced_widths,
+        def:ldp_block_isometry_state, thm:ldp_approximating_state_depth, def:qc_measurement_rounds}
     For every $s\ge2$ and $c$ there is $C$, depending only on $d$, $s$ and $c$,
     with the following property. Let $A$ be a tensor whose blocked tensors over
     $m\ge s$ sites are injective, and $\omega$ a unit vector on the pair space.
@@ -348,7 +348,7 @@ configurations of the $n$ sites.
     state; Lemma~\ref{thm:ldp_unequal_tree_rounds} applies the depths
     $0,\dots,h$ of the trees with the unitaries of
     Lemma~\ref{thm:ldp_unequal_tree_isometry}; and a local circuit of
-    bounded depth, by Theorem~\ref{thm:qc_bounded_unitary_two_site_gates} for
+    bounded depth, by Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint} for
     the boundedly many lengths of the leaves, applies the leaves in one round.
     The output is the state of the blocks as in
     Lemma~\ref{thm:ldp_approximating_state_depth}.
@@ -356,8 +356,7 @@ configurations of the $n$ sites.
 
 \begin{lemma}[Preparation with measurements in depth $O(\log\log(N/\varepsilon))$, every chain length]
     \label{thm:ldp_loglog_depth_every_length}
-    \lean{MPSPreparation.natCast_le_add_div_mul_log_of_le_or_le,
-        MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero,
+    \lean{MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero,
         MPSPreparation.exists_isMeasurementConversion_le_log_log}
     \leanok
     \uses{def:qc_measurement_rounds}
@@ -375,24 +374,12 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unequal_blocks_measurements,thm:ldp_block_approximation_error,thm:ldp_short_chain_preparation,thm:normalized_primitive_gauge,lem:ldp_normalized_state_rescaling,lem:ldp_periodic_state_nonzero,lem:ldp_approximating_state_unit_norm,lem:qc_measurement_rounds_outputs,lem:qc_measurement_unitary_case}
-    Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) multiplies
-    $\ket{\phi_N}$ by a nonzero scalar, with a bound $t<1$ on the moduli of the
-    subleading eigenvalues, $r=-\log t$, and an injectivity length $L$;
-    let $s=L+2$, $a=1/r$, $b=\max(\log K,0)/r+4s+1$ with $K$ the constant of
-    Lemma~\ref{thm:ldp_block_approximation_error} at $\gamma=1/2$, and
-    $q=\lceil a\log(N/\varepsilon)+b\rceil\ge4s$. If $q\le N$, writing
-    $N=(M-1)q+q'$ with $q\le q'<2q$ ensures that the state of these blocks with the pair of
-    the fixed point has error at most $KMe^{-rq}\le\varepsilon$ by
-    Lemma~\ref{thm:ldp_block_approximation_error}, and with
-    $2^{h+2}s\le q<2^{h+3}s$ it is prepared in depth $C(h+1)$ by
-    Lemma~\ref{thm:ldp_unequal_blocks_measurements} with $c=8s$. If
-    $4s\le N<q$, the chain is one block, and by
-    Lemma~\ref{thm:ldp_short_chain_preparation} $\ket{\phi_N}$ is the state of
-    this block with the pair $\omega\propto P\ket{\mathbb 1}$, prepared in depth
-    $C(h+1)$ with $2^{h+2}s\le N<2^{h+3}s$. If $N<4s$, $\ket{\phi_N}$ is prepared
-    by a local circuit of bounded depth. In each case $2^h\le
-        a\log(N/\varepsilon)+b+1\le(a+b+1)(\log(N/\varepsilon)+1)$, and
-    $\log(\log(N/\varepsilon)+1)\ge\log(1+\log2)>0$, so the depth is at most a
-    constant times $\log(\log(N/\varepsilon)+1)$.
+    \uses{lem:ldp_normal_tensor_accuracy, lem:ldp_normal_sectors_preparation,
+        thm:ldp_short_chain_preparation, lem:ldp_periodic_state_nonzero}
+    For $d\geq2$ this is Lemma~\ref{lem:ldp_normal_tensor_accuracy} for
+    measurement rounds and $f(x)=\log(x+1)$, whose hypotheses are supplied by
+    Lemmas~\ref{lem:ldp_normal_sectors_preparation}
+    and~\ref{thm:ldp_short_chain_preparation}. For $d\leq1$ the state
+    $\ket{\phi_N}$ is prepared in depth $0$. The last statement is
+    Lemma~\ref{lem:ldp_periodic_state_nonzero}.
 \end{proof}

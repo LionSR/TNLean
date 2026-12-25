@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 
 /-!
 # Two-site closures in fixed physical sectors
@@ -27,6 +29,8 @@ is made.
   Appendix C.2, equations `AppUkU=rl` and `etarl`, lines 1381--1388 and
   1441--1450
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

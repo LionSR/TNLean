@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
 import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
 import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
 
@@ -28,6 +32,8 @@ when the protocol is assembled in `DyadicProtocolConsequences`.
 * Polynomial-PEPS manuscript (September 24, 2026), §7, `06-geometry.tex`: the auxiliary sheets
   (lines 183–187), frozen auxiliary frames (lines 620–624) and the counts (lines 649–667).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

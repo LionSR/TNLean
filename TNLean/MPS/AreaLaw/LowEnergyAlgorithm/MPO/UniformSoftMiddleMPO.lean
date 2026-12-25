@@ -3,25 +3,31 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import QICLean.ManyBody.Sites.Twirl
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import Mathlib.Tactic.Module
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # A common middle approximation before the estimated energy
@@ -40,6 +46,8 @@ corrected interaction-label cluster estimate and its lower-energy
 normalization. See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 The physical lower-estimate convention remains that of `def:soft-trunc`.
 -/
+
+@[expose] public section
 
 section UniformSoftMiddleMPO
 
@@ -522,13 +530,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
     let D := (q * k) ^ (18 * ell + 2 * (k / ell))
     let beta := fun _ : Fin L ↦ Fin q
     let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let T := U.trans Phi.symm
-    let Tm := T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N ≤ (m * k + 1) * D ^ 2 ∧
       (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
@@ -539,18 +541,18 @@ theorem exists_common_physical_polynomial_closing_family_fin
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
         let H := ∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid z, PR] i
         ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-        ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
-            (ManyBody.ComplConfig beta J) ℂ,
+        ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q)
+            ({v // v ∉ J} → Fin q) ℂ,
           Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau ∧
           Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
               Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Polynomial.aeval H Q) ∘L
               Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
             ∑ i, TensorProduct.mapL
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W i))
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i))
               (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                (n := ManyBody.ComplConfig beta J) (M i)) := by
+                (n := {v // v ∉ J} → Fin q) (M i)) := by
   classical
-  intro Ksites eK Cpoly Pmid J eJ D beta tau U Phi T Tm
+  intro Ksites eK Cpoly Pmid J eJ D beta tau Tm
   have hnodes := exists_common_physical_closing_nodes_family_fin
     (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
     WL WR hleft hright hab hb hell hq hk Acore
@@ -594,8 +596,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
       (fun s : Fin (m * k + 1) ↦ (s.val : ℂ)) r))
   have hmatrix : Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau :=
     hinterp'.trans hnode
-  exact ⟨M, hmatrix, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    tau M W (Polynomial.aeval H Q) hmatrix⟩
+  exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hmatrix⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -716,17 +717,7 @@ theorem changingRegionalMiddleFamily_trace_and_global_decomposition
     (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
   let W := changingRegionalMiddleFamily β E J V
   let eJ := intervalShiftOrderIso huv hv
-  have hcard : Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-    calc
-      Fintype.card I = Fintype.card ι *
-          Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
-          Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
-        Matrix.card_exchangedMiddleFamily_index
-      _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-        simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
-          Fintype.card_coe, ← pow_mul]
-        rw [Nat.mul_assoc, ← pow_add]
-        rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
   have hW : ∀ r : I, ∃ Cnew : Matrix (Fin (D r.1)) (Fin (D r.1)) ℂ,
       ∃ Anew : Fin (v - u) → MPOTensor q (D r.1),
         (W r).submatrix (fun σ z ↦ σ (eJ.symm z))

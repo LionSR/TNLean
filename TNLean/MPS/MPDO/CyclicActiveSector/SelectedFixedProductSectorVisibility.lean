@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
-import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Visibility of selected fixed-product sectors
@@ -41,6 +43,8 @@ unconditionally for any physical-sector factorization. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1597--1619.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

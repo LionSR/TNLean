@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
 import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Bounded blocking to a simple matrix product unitary
@@ -19,6 +26,8 @@ that kernel shows that blocking `D²` sites already makes every MPU simple
 (`IsMPU.blockOp_sq_isMPUSimple`).  This is the bound stated in
 arXiv:1704.01943, Theorem 2; arXiv:1703.09188 gives a bound below `D⁴`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

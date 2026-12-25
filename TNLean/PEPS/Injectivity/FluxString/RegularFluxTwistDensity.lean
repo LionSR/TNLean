@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import QICLean.ManyBody.Sites.RegionMatrix
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Reduced densities for central and anchored complementary twists
@@ -46,6 +48,8 @@ identity, and the untwisted boundary component are explicit graph hypotheses
 here; constructing them from native dual-path geometry on the torus is carried
 out separately. See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge)
 

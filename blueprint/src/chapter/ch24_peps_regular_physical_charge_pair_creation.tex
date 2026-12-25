@@ -50,7 +50,8 @@
         TNLean.PEPS.regularRegionChargeReferenceMatrix_mulVec,
         TNLean.PEPS.exists_unitary_regularPhysicalChargePairCreation}
     \leanok
-    \uses{def:peps_regular_charge_reference_matrix,thm:peps_regular_charge_pair_normalization,thm:peps_regular_charge_labels,lem:peps_unitary_vector_swap,lem:peps_permutation_matrix_commutation}
+    \uses{def:peps_regular_charge_reference_matrix, thm:peps_regular_charge_pair_normalization,
+        thm:peps_regular_charge_labels}
     For any unitary irreducible character $\chi$ and $p\in G$, there exists a unitary $Q$ commuting with simultaneous left translation such that
     \begin{align}
         Q\bigl(|G|^{-1}\mathbf1\bigr)(a,b)
@@ -64,8 +65,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_regular_charge_pair_normalization},Lemma~\ref{thm:peps_regular_charge_labels}, and Lemma~\ref{lem:peps_unitary_vector_swap}, equal norms and orthogonality (for $\chi\neq 1$) yield a simultaneous-translation-invariant unitary $Q$ satisfying (\ref{eq:charge_ref_prep_Q}).
-    By Lemma~\ref{lem:peps_permutation_matrix_commutation} and (\ref{eq:correlated_charge_tree_coords}), $U_R(Q)$ commutes with vertex translations and $P_R$ and maps $B_{1,1}\mapsto B_{\chi,p}$.
+    By Lemma~\ref{thm:peps_regular_charge_pair_normalization},Lemma~\ref{thm:peps_regular_charge_labels}, and Lemma~\cite[``Exchanging two invariant orthogonal unit vectors'']{QICLean2026Blueprint}, equal norms and orthogonality (for $\chi\neq 1$) yield a simultaneous-translation-invariant unitary $Q$ satisfying (\ref{eq:charge_ref_prep_Q}).
+    By Lemma~\cite[``Commutation from simultaneous permutation invariance'']{QICLean2026Blueprint} and (\ref{eq:correlated_charge_tree_coords}), $U_R(Q)$ commutes with vertex translations and $P_R$ and maps $B_{1,1}\mapsto B_{\chi,p}$.
     Since $T_R^*T_R=c_RP_R$ ($c_R>0$), $U_R(Q)$ lifts to a regional unitary $W$ satisfying $WT_R=T_RU_R(Q)$, giving (\ref{eq:physical_charge_pair_creation}).
 \end{proof}
 

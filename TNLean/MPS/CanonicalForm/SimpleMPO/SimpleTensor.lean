@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import Mathlib.RingTheory.Nilpotent.Basic
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Simple MPO tensors and copy-independent sector weights
@@ -43,6 +45,8 @@ independent of the copy index $q$ (Appendix C.2, lines 1646--1661).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.3 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -152,9 +156,9 @@ This predicate records the simple horizontal-canonical-form data of the
 already-blocked tensor $K$ in Appendix C.2, line 1628. It does not include
 the separate biCF hypothesis imposed there, since the copy-independence
 argument at lines 1646--1658 does not use the inverse tensor. It retains the
-assumption that `M` generates MPDOs; its canonical-form witness has the shape
-of `MPOTensor.IsHorizontalCF`, with the additional requirement that no basis
-element have nilpotent physical-trace transfer.
+assumption that `M` generates MPDOs. Its canonical-form witness is a left-canonical
+presentation by a basis of normal tensors, up to a block-diagonal gauge, none of whose
+basis elements has nilpotent physical-trace transfer.
 
 The BNT witness imposes no normalization of the copy weights (in particular not
 the global unit-weight convention of line 246), so it does not conflict with the
@@ -178,15 +182,6 @@ def IsSimpleCanonicalForm [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : P
                   (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
                       GL (Fin S.totalDim) ℂ) :
                     Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
-
-/-- A simple canonical-form tensor is in horizontal canonical form:
-simplicity is the horizontal canonical form of arXiv:1606.00608, lines
-815--818, together with the nilpotency exclusion of lines 819--822. -/
-theorem IsSimpleCanonicalForm.isHorizontalCF [DecidableEq α]
-    {M : MPTensor (α × α) (Fin D)} (hM : IsSimpleCanonicalForm M) :
-    IsHorizontalCF M := by
-  obtain ⟨-, S, hCF, -, hTotal, X, hEq⟩ := hM
-  exact ⟨S, hCF, hTotal, X, hEq⟩
 
 /-- The zero-correlation-length equation restricts to every copy of every
 normal representative in the horizontal canonical form:

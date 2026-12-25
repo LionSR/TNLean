@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
 import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # The finite sector graph of a commuting parent Hamiltonian
@@ -41,6 +48,8 @@ Hamiltonian, its trace gives Beigi's ordered-cycle formula.
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section III, equations (2)--(4), pages
   3--4.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 

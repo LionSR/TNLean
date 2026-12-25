@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 
 /-!
@@ -18,6 +24,8 @@ of the blocks does not replace its hypothesis.
 
 Source: arXiv:1010.3732, the isometric deformation and Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -90,11 +98,9 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physical
     (hUnit : ∀ x, IsUnit (M x)) (μ : X → Fin r → ℂ) (hμ : ∀ x j, μ x j ≠ 0)
     {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction (toTensorFromBlocks (μ := μ x)
-            (fun j => rotatePhysical (M x) (A j))) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (fun j => rotatePhysical (M x) (A j)))
+          R N).hamiltonian δ := by
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ (fun x j => rotatePhysical (M x) (A j)) hμ
     (fun j => continuous_rotatePhysical_family M (fun _ => A j) hM continuous_const)

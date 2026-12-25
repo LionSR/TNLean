@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Algebra.Field
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Cohomology along a continuous virtual projective path
@@ -48,6 +49,8 @@ matrix product ground states, whose bond dimension may change, is treated in
 distinction between this MPS argument and arbitrary Hamiltonian paths is
 recorded in `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 section
 
@@ -199,13 +202,11 @@ theorem continuous_projectiveFactor_of_invertibleMatrixPath
         (hV (g * h)).matrix_det (fun t => hdet t (g * h))
   exact hc.congr (fun t => (hformula t).symm)
 
-/-- A continuous family of invertible projective matrices of fixed positive
-dimension has cohomologous endpoint factor systems. Unitarity is not
-required, and continuity is required only in the path parameter, separately
-for each group element. Source: arXiv:1010.3732, Section II.F.2,
-lines 1000–1063. The virtual family is obtained from fixed-dimension
-injective tensor paths in `GlobalVirtualGauge.lean`; the passage from an
-independent exact MPS ground-state path remains a separate question. -/
+/-- A continuous family of invertible projective matrices of fixed positive dimension has
+cohomologous endpoint factor systems. Unitarity is not required, and continuity is required only
+in the path parameter, separately for each group element. Source: arXiv:1010.3732, Section
+II.F.2, lines 1000–1063. The virtual family is obtained from fixed-dimension injective tensor
+paths in `GlobalVirtualGauge.lean`. -/
 theorem invertible_projectivePath_factor_endpoints_cohomologous
     {G : Type} [Group G] {D : ℕ} (hD : 0 < D)
     (V : unitInterval → G → Matrix (Fin D) (Fin D) ℂ)

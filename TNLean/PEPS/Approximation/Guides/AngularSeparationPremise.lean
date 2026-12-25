@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
 import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Checking the angular separation premise
@@ -34,6 +40,8 @@ into the premise.
 * Polynomial-PEPS manuscript (September 24, 2026), Proposition 3.4 `prop:angular`,
   `02-information.tex`, lines 635–658; `06-geometry.tex`, lines 357–430.
 -/
+
+@[expose] public section
 
 noncomputable section
 

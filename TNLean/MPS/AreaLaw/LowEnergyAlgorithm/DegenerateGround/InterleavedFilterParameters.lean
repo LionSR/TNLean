@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Analysis.Real.LogPowerAbsorption
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Independent scales for interleaved physical filters
@@ -16,6 +19,8 @@ Figure `fig:merge-prime`, lines 1668–1670, and the parameter selection,
 lines 1797–1805. No physical operator or successful sample is assumed to
 have been constructed by a scalar statement.
 -/
+
+@[expose] public section
 
 namespace Real
 

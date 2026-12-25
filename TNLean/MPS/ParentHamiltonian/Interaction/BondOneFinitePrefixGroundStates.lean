@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
 
 /-!
 # The finite-prefix ground-state construction for the product branch
@@ -28,6 +35,8 @@ line or supplied as an all-volume nonvanishing condition.
 
 Source: SPWC10, arXiv:0909.5347, Theorem 5 and proof, main.tex lines 850--880.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

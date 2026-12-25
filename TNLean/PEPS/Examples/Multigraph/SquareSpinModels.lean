@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.AKLT
-import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
-import TNLean.PEPS.Examples.RVB
+module
+
+public import TNLean.PEPS.Examples.AKLT
+public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.RVB
 
 /-!
 # Small-torus multigraph PEPS: AKLT, RVB, and dual quantum-double models
@@ -61,6 +63,8 @@ is `Y ⊕ 1` rather than `Y ⊕ 0`. Documented in `docs/paper-gaps/rmp_peps_rvb_
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 open Matrix
 
@@ -104,32 +108,7 @@ theorem labelledTorusStateCoeff_aklt (σ : TorusVertex width height → Fin 16) 
       torusLabelledBondHead, ↓reduceIte, Bool.false_eq_true]
     ring
   simp_rw [hbond]
-  rw [labelledTorusStateCoeff_eq_sum]
-  simp only [akltSiteTensor, akltSiteTensorFun, Matrix.mul_apply, Fintype.prod_sum]
-  calc _ = ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
-        ∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
-          ∏ v, symProjector (finFunctionFinEquiv.symm (σ v)) (τ v) *
-            akltLegs (τ v) ![vb v, hb v, vb (v.1, v.2 - 1), hb (v.1 - 1, v.2)] := by
-        exact (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans Finset.sum_comm
-    _ = _ := by
-        refine Finset.sum_congr rfl fun τ _ => ?_
-        simp only [Finset.prod_mul_distrib, ← Finset.mul_sum]
-        congr 1
-        simp only [akltLegs_vec]
-        rw [Fintype.sum_eq_single (fun v => τ v 1), Fintype.sum_eq_single (fun v => τ v 0)]
-        · simp only [one_apply_eq, one_mul, Finset.prod_mul_distrib]
-          rw [mul_comm]
-          congr 1
-          · exact prod_torus_sub_fst fun a b => singletY (τ a 3) (τ b 1)
-          · exact prod_torus_sub_snd fun a b => singletY (τ a 2) (τ b 0)
-        · intro vb hvb
-          obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
-          exact Finset.prod_eq_zero (Finset.mem_univ v)
-            (by rw [one_apply_ne (Ne.symm hv)]; ring)
-        · intro hb hhb
-          obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
-          exact Finset.sum_eq_zero fun vb _ => Finset.prod_eq_zero (Finset.mem_univ v)
-            (by rw [one_apply_ne (Ne.symm hv)]; ring)
+  rw [labelledTorusStateCoeff_eq_sum, sum_prod_akltSiteTensor]
 
 /-- For `width, height ≥ 3`, the labelled-multigraph AKLT state agrees with `akltPEPS`. -/
 theorem labelledTorusStateCoeff_aklt_eq_stateCoeff
@@ -269,98 +248,19 @@ theorem labelledTorusOrientedRVBCoeff_eq_sum_dimer
   rw [labelledTorusOrientedRVBCoeff, labelledTorusBondStateCoeff_eq_torusBondNetwork]
   change torusBondNetwork _ (fun v => Matrix.diagonal _) (fun v => Matrix.diagonal _) = _
   rw [torusBondNetwork_diagonal, ← Fintype.sum_prod_type']
-  let enc : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c} →
-      (TorusVertex width height → Fin 3) × (TorusVertex width height → Fin 3) :=
-    fun c => rvbCoveringBonds σ (fun v => c.val (v, false), fun v => c.val (v, true))
-  have hval : ∀ c : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c},
-      (∏ v, (if (enc c).1 v = 2 then (1 : ℂ) else (sign (v, false) : ℂ)) *
-          (if (enc c).2 v = 2 then (1 : ℂ) else (sign (v, true) : ℂ))) *
-        (∏ v, rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
-          ((enc c).1 (v.1 - 1, v.2)) (σ v)) =
-      ∏ e : TorusLabelledBond width height,
-        if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1 := by
-    intro c
-    have hsite : ∀ v : TorusVertex width height,
-        rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
-          ((enc c).1 (v.1 - 1, v.2)) (σ v) =
-        (if c.val ((v.1, v.2 - 1), true) then
-            (rvbSingletY (σ v).castSucc (σ (v.1, v.2 - 1)).castSucc : ℂ) else 1) *
-          (if c.val ((v.1 - 1, v.2), false) then
-            (rvbSingletY (σ v).castSucc (σ (v.1 - 1, v.2)).castSucc : ℂ) else 1) := by
-      intro v
-      rw [rvbSiteTensor]
-      dsimp only [enc, rvbCoveringBonds]
-      rw [rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.property v)]
-      split_ifs <;> simp
-    have hprodSite :
-        (∏ v, rvbSiteTensor ((enc c).2 v) ((enc c).1 v) ((enc c).2 (v.1, v.2 - 1))
-          ((enc c).1 (v.1 - 1, v.2)) (σ v)) =
-        ∏ v, ((if c.val (v, false) then
-            (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
-          (if c.val (v, true) then
-            (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) := by
-      simp only [hsite, Finset.prod_mul_distrib]
-      rw [mul_comm]
-      congr 1
-      · exact prod_torus_sub_fst fun a b =>
-          if c.val (b, false) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
-      · exact prod_torus_sub_snd fun a b =>
-          if c.val (b, true) then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
-    rw [hprodSite, ← Finset.prod_mul_distrib,
-      Fintype.prod_prod_type (f := fun e : TorusLabelledBond width height =>
-        if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1)]
-    refine Finset.prod_congr rfl fun v _ => ?_
-    simp only [Fintype.prod_bool, rvbLabelledBondSinglet, torusLabelledBondTail,
-      torusLabelledBondHead, ↓reduceIte, Bool.false_eq_true, enc, rvbCoveringBonds]
-    have hf : (rvbBondLabel (c.val (v, false)) (σ v) = 2) ↔ c.val (v, false) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.val (v, false)) (σ v)
-      cases h : c.val (v, false) <;> simp_all
-    have ht : (rvbBondLabel (c.val (v, true)) (σ v) = 2) ↔ c.val (v, true) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.val (v, true)) (σ v)
-      cases h : c.val (v, true) <;> simp_all
-    simp only [hf, ht]
-    cases c.val (v, false) <;> cases c.val (v, true) <;> simp
-    ring
-  symm
-  refine Finset.sum_bij_ne_zero (fun c _ _ => enc c) (fun _ _ _ => Finset.mem_univ _) ?_ ?_ ?_
-  · intro c₁ _ _ c₂ _ _ h
-    apply Subtype.ext
-    have h1 := congrArg Prod.fst h
-    have h2 := congrArg Prod.snd h
-    funext ⟨v, b⟩
-    cases b
-    · have hv := congrFun h1 v
-      simp only [enc, rvbCoveringBonds] at hv
-      have e1 := rvbBondLabel_ne_two_iff (c₁.val (v, false)) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.val (v, false)) (σ v)
-      rw [hv] at e1
-      exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
-    · have hv := congrFun h2 v
-      simp only [enc, rvbCoveringBonds] at hv
-      have e1 := rvbBondLabel_ne_two_iff (c₁.val (v, true)) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.val (v, true)) (σ v)
-      rw [hv] at e1
-      exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
-  · intro x _ hx
-    have hsite : ∀ v, rvbSiteTensorInt (σ v) (x.2 v) (x.1 v) (x.2 (v.1, v.2 - 1))
-        (x.1 (v.1 - 1, v.2)) ≠ 0 := by
-      intro v hv
-      apply hx
-      have hzero : (∏ u, rvbSiteTensor (x.2 u) (x.1 u) (x.2 (u.1, u.2 - 1))
-          (x.1 (u.1 - 1, u.2)) (σ u)) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ v) (by simp [rvbSiteTensor, hv])
-      exact mul_eq_zero_of_right _ hzero
-    let c : {c : TorusLabelledBond width height → Bool // IsLabelledTorusDimerCovering c} :=
-      ⟨fun e => if e.2 then decide (x.2 e.1 ≠ 2) else decide (x.1 e.1 ≠ 2), fun v =>
-        (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).1⟩
-    have hbond : enc c = x :=
-      Prod.ext (funext fun v => (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).2.2)
-        (funext fun v => (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).2.1)
-    refine ⟨c, Finset.mem_univ _, ?_, hbond⟩
-    rw [← hval, hbond]
-    exact hx
-  · intro c _ _
-    exact (hval c).symm
+  refine (sum_prod_rvbSiteTensor (fun v => (sign (v, false) : ℂ)) (fun v => (sign (v, true) : ℂ))
+    σ).trans ?_
+  let e : (TorusLabelledBond width height → Bool) ≃
+      (TorusVertex width height → Bool) × (TorusVertex width height → Bool) :=
+    { toFun := fun c => (fun v => c (v, false), fun v => c (v, true))
+      invFun := fun p e => if e.2 then p.2 e.1 else p.1 e.1
+      left_inv := fun c => by ext ⟨v, b⟩; cases b <;> rfl
+      right_inv := fun _ => rfl }
+  refine (Fintype.sum_equiv (e.subtypeEquiv fun _ => Iff.rfl) _ _ fun c => ?_).symm
+  rw [Fintype.prod_prod_type (f := fun e : TorusLabelledBond width height =>
+    if c.val e then (sign e : ℂ) * rvbLabelledBondSinglet σ e else 1)]
+  refine Finset.prod_congr rfl fun v _ => ?_
+  simp [e, rvbLabelledBondSinglet, torusLabelledBondTail, torusLabelledBondHead, mul_comm]
 
 /-- Source: arXiv:2011.12127, Appendix A, `Papers/2011.12127/TN-Review-main.tex` lines 2440–2448.
 For all positive `width` and `height`, the translation-invariant RVB tensor `rvbSiteTensor`
@@ -784,47 +684,7 @@ theorem labelledTorusStateCoeff_quantumDoubleDual {G : Type*} [Group G] [Decidab
     labelledTorusStateCoeff (quantumDoubleDualTensor G) s =
       if IsQuantumDoubleGaussLaw s ∧ IsQuantumDoubleTrivialHolonomy s then
         (Fintype.card G : ℂ) else 0 := by
-  classical
-  set P : (TorusVertex width height → G) → (TorusVertex width height → G) → Prop :=
-    fun f U => ∀ v, s v = quantumDoubleDualSpins (U v, f (v.1 + 1, v.2), U (v.1, v.2 - 1), f v)
-  have hsum : labelledTorusStateCoeff (quantumDoubleDualTensor G) s =
-      ∑ f : TorusVertex width height → G, ∑ U : TorusVertex width height → G,
-        if P f U then (1 : ℂ) else 0 := by
-    rw [labelledTorusStateCoeff_eq_sum]
-    let eR : (TorusVertex width height → G) ≃ (TorusVertex width height → G) :=
-      Equiv.arrowCongr (Equiv.addRight ((1, 0) : TorusVertex width height)).symm (Equiv.refl G)
-    rw [← Equiv.sum_comp eR]
-    refine Fintype.sum_congr _ _ fun f => ?_
-    refine Fintype.sum_congr _ _ fun U => ?_
-    simp only [eR, P, quantumDoubleDualTensor, Equiv.arrowCongr_apply, Equiv.refl_apply,
-      Equiv.symm_symm, Function.comp_apply, Equiv.coe_addRight, Fintype.prod_boole]
-    have hx : ∀ i : TorusVertex width height, i + (1, 0) = (i.1 + 1, i.2) :=
-      fun i => Prod.ext rfl (add_zero _)
-    simp only [hx, sub_add_cancel]
-  rw [hsum]
-  simp only [P, forall_eq_quantumDoubleDualSpins_iff, ite_and, Fintype.sum_ite_eq']
-  have hiff : ((∀ v, (s v).2.1 * (s v).1 = (s v).2.2.1 * (s v).2.2.2) ∧
-      ∃ f, IsTorusParallelSection (quantumDoubleDualRowTransport s)
-        (quantumDoubleDualColumnTransport s) f) ↔
-      IsQuantumDoubleGaussLaw s ∧ IsQuantumDoubleTrivialHolonomy s := by
-    constructor
-    · rintro ⟨hV, hE⟩
-      obtain ⟨hflat, hrow, hcol⟩ := exists_isTorusParallelSection_iff.mp hE
-      exact ⟨⟨hV, (isTorusFlat_quantumDoubleDualTransport_iff hV).mp hflat⟩, hrow, hcol⟩
-    · rintro ⟨⟨hV, hP⟩, hrow, hcol⟩
-      exact ⟨hV, exists_isTorusParallelSection_iff.mpr
-        ⟨(isTorusFlat_quantumDoubleDualTransport_iff hV).mpr hP, hrow, hcol⟩⟩
-  by_cases hV : ∀ v, (s v).2.1 * (s v).1 = (s v).2.2.1 * (s v).2.2.2
-  · rw [Finset.sum_congr rfl fun f _ => ite_eq_left hV, Finset.sum_boole,
-      ← Fintype.card_subtype, card_isTorusParallelSection]
-    split_ifs with hE hGL hTH hGL hTH <;> push_cast
-    all_goals first
-      | rfl
-      | exact absurd (hiff.mp ⟨hV, hE⟩) (by tauto)
-      | exact absurd (hiff.mpr ⟨hGL, hTH⟩).2 hE
-  · simp only [hV, ite_false, Finset.sum_const_zero]
-    have : ¬IsQuantumDoubleGaussLaw s := fun h => hV h.vertex
-    simp [this]
+  rw [labelledTorusStateCoeff_eq_sum, sum_prod_quantumDoubleDualTensor]
 
 /-- For `width, height ≥ 3`, the labelled-multigraph dual quantum-double contraction agrees with
 `quantumDoubleDualPEPS`. -/

@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Analysis.InnerProductSpace.Positive
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
@@ -34,6 +40,8 @@ MPS-kernel condition. The blocking and comparison results assume positive
 physical dimension; the definition and local positivity certificate do not.
 No normality, primitivity, or translation-invariance hypothesis is imposed.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody (placeAlong chainWindow)
@@ -218,6 +226,27 @@ theorem hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
   exact ⟨hamiltonian_chainTranslates_le_sum_aligned_windows h hh hKN hcover,
     sum_aligned_windows_le h hh⟩
 
+/-- The two-sided comparison of the coarse and original open Hamiltonians, as operators on
+Euclidean space. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
+equations (3.12)--(3.14). -/
+theorem toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
+    (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1) :
+    Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
+        Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
+          (Kraus.blockConfigEquiv α N L)
+          ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ∧
+      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
+          (Kraus.blockConfigEquiv α N L)
+          ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
+        ((K * L + 1 - R : ℕ) : ℂ) •
+          Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
+  obtain ⟨hLower, hUpper⟩ :=
+    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
+  rw [← map_smul]
+  simp only [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
+  exact ⟨Matrix.le_iff.mp hLower, Matrix.le_iff.mp hUpper⟩
+
 /-- The coarse and original open Hamiltonians have the same kernel after
 configuration decoding. Source: the positive comparison mechanism of
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.13)--(3.14). -/
@@ -229,30 +258,17 @@ theorem ker_toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_
         ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian))) =
       LinearMap.ker (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) := by
   obtain ⟨hLower, hUpper⟩ :=
-    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
-  have hLower' : Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
-      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-        (Kraus.blockConfigEquiv α N L)
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) := by
-    rw [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hLower
-  have hUpper' : Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-      (Kraus.blockConfigEquiv α N L)
-      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
-      ((K * L + 1 - R : ℕ) : ℂ) •
-        Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
-    rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hUpper
+    toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
   have hP := Matrix.isPositive_toEuclideanLin_iff.mpr
     (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hQ := LinearMap.nonneg_iff_isPositive.mp
-    ((LinearMap.nonneg_iff_isPositive.mpr hP).trans hLower')
+    ((LinearMap.nonneg_iff_isPositive.mpr hP).trans hLower)
   have hC : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
     have hL := NeZero.pos L
     exact_mod_cast (show 0 < K * L + 1 - R by omega)
   exact (hP.ker_eq_of_smul_le_of_le_smul hQ zero_lt_one zero_lt_one hC
-    (by simpa only [Complex.ofReal_one, one_smul] using hLower')
-    (by simpa using hUpper')).symm
+    (by simpa only [Complex.ofReal_one, one_smul] using hLower)
+    (by simpa using hUpper)).symm
 
 /-- Eventual exact original MPS kernels persist for the decoded coarse
 Hamiltonian, with the blocked ground space transported by the canonical

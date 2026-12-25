@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 
 /-!
 # Canonical parent interactions along an injective path
@@ -31,6 +37,8 @@ interaction path but imposes no additional symmetry or virtual data.
 Source: Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.C,
 Appendix A, and Section II.F.2, lines 930–954.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -167,6 +175,21 @@ noncomputable def exactMPSGroundPath_of_canonicalInjective
       · simpa using (Complex.le_def.mp h).1
     simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using
       hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv (A γ) (hInj γ hγ) hN
+
+/-- For any one-site injective tensor `B`, the canonical two-site parent interaction has unique
+periodic ground line spanned by `mpv B` for all `N ≥ 2`.
+Source: SPC11, `arXiv:1010.3732`, §II.F.2; GLM23, `arXiv:2203.12563v3`, §5. -/
+theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
+    {B : MPSTensor d D} (hB : Kraus.IsInjective B) :
+    IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
+  IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
+    (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
+    (fun N hN ↦ by
+      have : NeZero N := ⟨by omega⟩
+      rw [hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN]
+      refine finrank_span_singleton fun hz ↦ ?_
+      obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
+      exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
 
 end MPSTensor
 

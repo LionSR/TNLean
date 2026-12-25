@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Analysis.CStarAlgebra.Hom
+import QICLean.Analysis.Order.PosSemidefCommute
+
 /-!
 # Finite-interval projection estimates for quasi-local states
 
@@ -14,6 +20,8 @@ the projection. The operator norm bounds the resulting evaluation error.
 These are general state estimates; no tensor, invariance, or asymptotic
 hypothesis is involved.
 -/
+
+@[expose] public section
 
 open Filter SpinChain
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology

@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # Complete zipper families from arbitrary-boundary closedness
@@ -30,6 +30,8 @@ decomposition. See `docs/paper-gaps/bmwshv17_joint_block_left_inverse.tex`.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 181--200, 269--277,
   and the common blocking at lines 427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

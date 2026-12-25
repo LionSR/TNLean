@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 
 /-!
 # The per-edge gauge of two one-edge blocking data
@@ -30,6 +37,8 @@ separately by the lattice geometry; here it is a plain hypothesis.
   Theorem 3, lines 1449--1500 of `Papers/1804.04964/paper_normal.tex` (the three
   injective regions around an edge partition the lattice)](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

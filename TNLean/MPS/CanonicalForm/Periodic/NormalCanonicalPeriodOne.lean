@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.BNT.Construction
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Normal canonical forms as period-one irreducible forms
@@ -13,6 +15,8 @@ import TNLean.MPS.CanonicalForm.BNT.Construction
 This file records the implication from normal canonical block hypotheses to
 irreducible form in the period-one case.
 -/
+
+@[expose] public section
 
 open MPTensor
 

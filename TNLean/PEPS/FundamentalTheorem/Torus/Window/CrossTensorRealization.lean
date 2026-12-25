@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!
@@ -21,6 +23,8 @@ The derivation is recorded in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 Source: arXiv:1804.04964, the algebra assignment at lines 563--582 and the two-dimensional
 end-window comparison at lines 2368--2444 of `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

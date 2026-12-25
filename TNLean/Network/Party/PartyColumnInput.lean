@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+module
+
+public import TNLean.Network.Party.PartyNetwork
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.ColumnSelection
-import TNLean.Network.Party.PartyNetwork
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A product-basis input column of a party network
@@ -33,6 +36,8 @@ the square is in `TNLean.PEPS.Approximation.Routing.PartyColumnRouting`.
   `07-assembly.tex:21–99`, immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 noncomputable section
 

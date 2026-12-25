@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.JordanChevalley
+module
+
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.Tensor.Reduction.Reduction
 import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
+import Mathlib.LinearAlgebra.JordanChevalley
 
 /-!
 # Equality-case and corrected proportional rectangular reductions
@@ -37,6 +40,8 @@ factor `λ ^ |w|` by reducing to that core after rescaling the arbitrary source.
 The unscaled conclusion printed in Proposition 20 is false for unrestricted
 `λ ≠ 1`; see `docs/paper-gaps/mgsc18_reduction_proportionality_scalar.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

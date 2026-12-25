@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The boundary Gram operator on the invariant support
@@ -30,6 +34,8 @@ Conjecture `gap2Dboundary1dlocal`, lines 980–1024.
 - [arXiv:1903.09439](https://arxiv.org/abs/1903.09439) -- *Mathematical open problems
   in Projected Entangled Pair States*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

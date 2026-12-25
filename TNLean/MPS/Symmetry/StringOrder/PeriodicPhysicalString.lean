@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Fixed-support thermodynamic limits of periodic MPS expectations
@@ -25,6 +29,8 @@ growing support and is a separate problem.
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447,
   the thermodynamic-limit paragraph after `MPS` and display `SOPMP`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace InnerProductSpace
 open Filter

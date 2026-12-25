@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Normalization and rank-2 `(f, g)` square invertibility for `dim â(S) = m`
@@ -23,6 +31,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 `dim â(S) = m` normalization and `dim range(f, g) = 2` invertible-square theorem; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)

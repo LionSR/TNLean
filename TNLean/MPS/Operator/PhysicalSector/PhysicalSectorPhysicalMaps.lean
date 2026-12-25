@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGraining
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinement
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGrainingAction
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementAction
 
@@ -27,6 +33,8 @@ preparation branch of the sector-coordinate refinement channel. Documented in
 `NeighboringTraceFactorization.physicalTMap_twoSiteClosure_eq_threeSiteClosure`,
 `NeighboringTraceFactorization.localizedPhysicalTMap_threeSiteClosure_eq_fourSiteClosure`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

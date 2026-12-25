@@ -230,52 +230,40 @@
     \end{align*}
 \end{proof}
 
-\begin{lemma}[Approximation error, general case]
-    \label{thm:ldp_approximation_error_general}
-    \uses{def:ldp_non_normal_fixed_point,def:correlation_length}
-    \notready
-    With the notation of Definition~\ref{def:ldp_non_normal_fixed_point},
-    including the approximating state $\widetilde\phi_N$ defined there,
-    $\xi_{\mathrm{diag}}=\max_j\xi_j$ the largest correlation length of the
-    blocks $A_j$, $0<\gamma<1/2$, and $q=o(N)$,
-    \begin{align}
-        \varepsilon(\widetilde\phi_N,\phi_N)
-         & =O\!\left(\frac Nq\,e^{-\gamma q/\xi_{\mathrm{diag}}}\right).
-        \label{eq:ldp_approximation_error_general}
-    \end{align}
-    As printed in \cite[Lemma~1$'$(ii)]{Malz2024Preparation} and analyzed in
-    \cite{gap:mswc24_multiplicity_fixed_point,gap:mswc24_block_form_mixed_overlap},
-    this bound is false: it fails both for a block of multiplicity two
-    (Lemma~\ref{thm:ldp_approximation_error_repeated_block}, with the pair of
-    that block on one of its copies; the source does not say where the pair
-    sits, and the same computation, recorded in the gap note but not
-    formalized, gives the failure for every placement) and for two
-    blocks of multiplicity one whose states on $q$ sites are not orthogonal
-    (Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}).
-    For blocks of arbitrary multiplicity and nonzero complex weights (with phases
-    absorbed into the blocks or using the corrected coefficients $\beta'_j$), the
-    corrected approximating state and the one-copy approximating state converge
-    without the condition $q=o(N)$ once $\xi_{\mathrm{diag}}$ is replaced by
-    $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, the larger of the
-    correlation lengths of the blocks and of their mixed transfer maps
-    (Lemmas~\ref{thm:ldp_approximation_error_repeated_overlapping},
-    \ref{lem:ldp_repeated_approximation_second_order},
-    and~\ref{thm:ldp_approximation_error_one_copy}). When the $q$-site states of
-    distinct blocks are orthogonal, every mixed transfer map is nilpotent and
-    $\xi_{\mathrm{off\text{-}diag}}$ drops out.
-\end{lemma}
-%% The direct sum A is not normal, so Lemma lem:ldp_positive_part_overlap
-%% does not apply to it. The source's proof rests on the block form (S5) of
-%% the positive part, which holds only when the q-site states of distinct
-%% blocks are orthogonal and every multiplicity is one; the two theorems
-%% below refute the statement outside that case, and the corrected bounds
-%% are proved in Lemmas thm:ldp_approximation_error_repeated_overlapping,
-%% lem:ldp_repeated_approximation_second_order, and
-%% thm:ldp_approximation_error_one_copy. The source writes the
-%% diagonal correlation lengths with a double index, referring to the
-%% diagonal blocks E_{A_j} of the transfer map of A as opposed to the mixed
-%% blocks; here xi_j denotes the correlation length of A_j. This entry carries
-%% no formalization tag: the statement is false as printed.
+\paragraph{The approximation error of the source.}
+In the notation of Definition~\ref{def:ldp_non_normal_fixed_point}, let
+$\xi_{\mathrm{diag}}=\max_j\xi_j$ be the largest correlation length of the
+blocks $A_j$. For $0<\gamma<1/2$ and $q=o(N)$,
+\cite[Lemma~1$'$(ii)]{Malz2024Preparation} asserts
+\begin{align}
+    \varepsilon(\widetilde\phi_N,\phi_N)
+     & =O\!\left(\frac Nq\,e^{-\gamma q/\xi_{\mathrm{diag}}}\right).
+    \label{eq:ldp_approximation_error_general}
+\end{align}
+This is not a theorem. Its proof uses a block form of the positive part that
+requires every multiplicity to be one and the $q$-site states of distinct
+blocks to be orthogonal, and the bound fails when either condition is dropped:
+\begin{itemize}
+    \item for a block of multiplicity two, by
+          Lemma~\ref{thm:ldp_approximation_error_repeated_block}, where the pair
+          of that block sits on one of its copies. The source does not say where
+          the pair sits; the same computation, recorded
+          in~\cite{gap:mswc24_multiplicity_fixed_point} but not formalized,
+          gives the failure for every placement;
+    \item for two blocks of multiplicity one whose $q$-site states overlap, by
+          Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks};
+          see~\cite{gap:mswc24_block_form_mixed_overlap}.
+\end{itemize}
+The first failure is repaired by correcting the approximating state, the second
+by replacing $\xi_{\mathrm{diag}}$ by
+$\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, the larger of the
+correlation lengths of the blocks and of their mixed transfer maps. The bound
+then holds for arbitrary multiplicities and nonzero complex weights, without the
+condition $q=o(N)$
+(Lemmas~\ref{thm:ldp_approximation_error_repeated_overlapping}
+and~\ref{thm:ldp_approximation_error_one_copy}). When the $q$-site states of
+distinct blocks are orthogonal, every mixed transfer map is nilpotent and
+$\xi_{\mathrm{off\text{-}diag}}$ drops out.
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for a
 % block of multiplicity two; docs/paper-gaps/mswc24_multiplicity_fixed_point.tex.
@@ -462,7 +450,7 @@
     For every $C\ge0$ and every threshold $q_0$, there is $q\ge\max(1,q_0)$
     such that $\lVert P_q-JJ^\dagger\rVert>Cs^2$. Thus this matrix difference
     is not $O((3/5)^{2q})$. The quadratic normalized-state error of
-    Lemma~\ref{lem:ldp_repeated_approximation_second_order}
+    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}
     concerns a different quantity.
 \end{lemma}
 \begin{proof}\leanok

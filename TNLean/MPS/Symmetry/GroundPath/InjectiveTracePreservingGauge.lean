@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Trace-preserving gauges of unital injective tensors
@@ -22,6 +29,8 @@ Source: arXiv:quant-ph/0608197, Theorem Th:TIcanonical, proof lines 827–832;
 arXiv:2307.01696, the canonical gauge preceding equation (5);
 SPC11, arXiv:1010.3732, Section II.F, lines 929–953.
 -/
+
+@[expose] public section
 
 open MPTensor
 

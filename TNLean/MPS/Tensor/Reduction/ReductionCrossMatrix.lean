@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Words.TracePairing
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -34,6 +36,8 @@ specialization of the proportional premise printed in Proposition 20.  The
 unscaled conclusion is false for unrestricted `λ ≠ 1`; see
 `docs/paper-gaps/mgsc18_reduction_proportionality_scalar.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -164,7 +168,8 @@ theorem reductionCrossMatrix_pow_apply (B : MPTensor α (Fin D_B))
   simpa only [Matrix.sum_apply, Matrix.kroneckerMap_apply,
     Matrix.transpose_apply] using h
 
-private def diagonalBondVector (D : ℕ) : Fin D × Fin D → ℂ :=
+/-- The diagonal vector `∑ i, |i, i⟩` on two copies of the bond space. -/
+def diagonalBondVector (D : ℕ) : Fin D × Fin D → ℂ :=
   fun p => if p.1 = p.2 then 1 else 0
 
 private theorem diagonalBondVector_dotProduct (D : ℕ) :

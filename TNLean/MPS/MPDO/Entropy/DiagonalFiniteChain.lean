@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Periodic.DiagonalCutRank
+module
+
+public import TNLean.MPS.Operator.Periodic.DiagonalCutRank
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # Diagonal finite-chain matrix product operators
@@ -47,6 +49,8 @@ and positive semidefiniteness at every positive chain length.
 * <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>, section
   "Diagonal matrix product operators".
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # The variance of a weighted sum of symmetric operators
@@ -19,6 +21,8 @@ variance at most `C₁/n`" of the chapter's proof of `thm:ldp_depth_lower_bound`
 version of arXiv:2307.01696, Theorem 1), and the variance bound `4/n` in the circuit state
 used there.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace BigOperators
 

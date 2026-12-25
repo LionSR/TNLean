@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-import QICLean.Analysis.Topology.OrthogonalGroupJoined
+module
+
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
-import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Strict equivalence under conjugation
@@ -51,6 +55,8 @@ See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 The standard forms need not come from canonical form II: the statements only use the
 standard-form data and the canonical form of the endpoints, which strict equivalence requires.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

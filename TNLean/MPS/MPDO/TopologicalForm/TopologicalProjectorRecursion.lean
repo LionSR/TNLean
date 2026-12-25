@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectors
+module
+
+public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import Mathlib.Algebra.Star.StarProjection
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Recursive fusion histories for the topological projector
@@ -35,6 +41,8 @@ See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. Applies to
 `fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul`,
 `physTraceTransfer_fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -235,7 +243,7 @@ theorem recursiveProjectorQ_isStarProjection
 
 /-- The unique history at the empty fusion list identifies its terminal bond space with the
 bond space of the initial label. -/
-private noncomputable def emptyFusionHistoryIndexEquiv
+noncomputable def emptyFusionHistoryIndexEquiv
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) :
     FusionHistoryIndex Fam α [] ≃ Fin (Fam.bondDim α) where
   toFun x := Fin.cast
@@ -259,13 +267,13 @@ private noncomputable def emptyFusionHistoryIndexEquiv
 
 /-- With an empty appended-label list, the recursive bond dimension of the one-site
 base tensor is the bond dimension of the initial label. -/
-private def emptyFusionBondEquiv
+def emptyFusionBondEquiv
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) :
     Fin (fusionChainBondDim Fam α []) ≃ Fin (Fam.bondDim α) :=
   Equiv.refl _
 
 /-- Reindexing which appends the new bond coordinate to each preceding fusion history. -/
-private def appendHistoryBondEquiv
+def appendHistoryBondEquiv
     (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ) :
     FusionHistoryIndex Fam α previous × Fin (Fam.bondDim β) ≃
       (h : FusionHistory Fam α previous) ×
@@ -301,7 +309,7 @@ private theorem appendHistoryBond_sum_blockDiagonal
 
 /-- Reindexing which adjoins one fusion label and one multiplicity coordinate to a preceding
 history. -/
-private def appendFusionOutputEquiv
+def appendFusionOutputEquiv
     (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ) :
     ((h : FusionHistory Fam α previous) ×
         ((γ : Λ) × Fin (Fam.chi.dim
@@ -318,7 +326,7 @@ private def appendFusionOutputEquiv
     rintro ⟨⟨γ, ⟨δ, h, k⟩⟩, b⟩
     rfl
 
-@[simp] private theorem appendFusionOutputEquiv_apply
+@[simp] theorem appendFusionOutputEquiv_apply
     (Fam : BNTFusionCoisometryFamily Λ p) (α β γ : Λ) (previous : List Λ)
     (h : FusionHistory Fam α previous)
     (m : Fin (Fam.chi.dim (fusionHistoryFinalLabel Fam α previous h) β γ))
@@ -327,7 +335,7 @@ private def appendFusionOutputEquiv
       ⟨⟨γ, ⟨h.1, h.2, m⟩⟩, b⟩ :=
   rfl
 
-@[simp] private theorem appendFusionOutputEquiv_symm_apply
+@[simp] theorem appendFusionOutputEquiv_symm_apply
     (Fam : BNTFusionCoisometryFamily Λ p) (α β δ γ : Λ) (previous : List Λ)
     (h : FusionHistoryData Fam α previous δ) (m : Fin (Fam.chi.dim δ β γ))
     (b : Fin (Fam.bondDim γ)) :
@@ -405,7 +413,7 @@ private theorem appendFusionOutput_blockDiagonal
 
 /-- The first circuit stage when a label is appended: the preceding sequential coisometry
 tensored with the identity on the new bond space. -/
-private noncomputable def appendFusionFirstStage
+noncomputable def appendFusionFirstStage
     (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
     (W : Matrix (FusionHistoryIndex Fam α previous)
       (Fin (fusionChainBondDim Fam α previous)) ℂ) :
@@ -515,7 +523,7 @@ private theorem appendFusionFirstStage_reconstruction
 
 /-- The second circuit stage when a label is appended: the direct sum of the active fusion
 coisometries over all preceding histories. -/
-private noncomputable def appendFusionSecondStage
+noncomputable def appendFusionSecondStage
     (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ) :
     Matrix (FusionHistoryIndex Fam α (β :: previous))
       ((h : FusionHistory Fam α previous) ×

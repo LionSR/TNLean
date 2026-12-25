@@ -3,12 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Algebra.Combinatorics.TwoWindowSum
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
-import QICLean.Spectral.LowEnergy.ChebyshevViability
 import QICLean.Analysis.Parameter.SoftFamilyCalibration
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.LowEnergy.Cluster
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # An actual soft improving family before all estimated centers
@@ -40,6 +52,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_uniform_physical_soft_filter_family`: a physical soft filter
   family without native tensor witnesses.
 -/
+
+@[expose] public section
 
 section UniformPhysicalSoftImprovingFamilySection
 
@@ -155,51 +169,36 @@ private theorem shift_cfc_mem_supportedOperators {L q : ℕ} {S : Finset (Fin L)
 /-- A reindexed Kronecker-sum polynomial decomposition supplies a Chebyshev family with
 uniform contraction on a closed cluster of bounded lower endpoint. -/
 private theorem exists_uniformly_contracting_tensor_word_family
-    {sigma mu nu : Type*} [Fintype sigma] [DecidableEq sigma]
-    [Fintype mu] [Fintype nu] [DecidableEq nu] {n k : ℕ}
-    (split : sigma ≃ mu × nu) (B : Matrix sigma sigma ℂ) (hB : B.IsHermitian)
-    (W : Fin n → Matrix nu nu ℂ)
+    {L q n k : ℕ} (J : Finset (Fin L)) (B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+    (hB : B.IsHermitian) (W : Fin n → Matrix (J → Fin q) (J → Fin q) ℂ)
     (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-      ∃ M : Fin n → Matrix mu mu ℂ,
-        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix split split)
+      ∃ M : Fin n → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)))
     (D : ℕ) (hn : n ≤ D) (E g M : ℝ) (hg : 0 < g)
     (hE0 : 0 ≤ E) (hE4 : E ≤ 4) (hNorm : ‖B‖ ≤ M)
     (hclosed : Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues (E + g / 4) =
       Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues (E + 3 * g / 4)) :
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-    let Phi := ((EuclideanSpace.basisFun mu ℂ).tensorProduct
-      (EuclideanSpace.basisFun nu ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ mu) (EuclideanSpace ℂ nu))
-    let A := fun i : Fin n ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := nu) (W i)
+    let HM := EuclideanSpace ℂ (J → Fin q)
+    let HE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+    let Tm := Entropy.regionTensorCoordinates q J
+    let A : Fin n → HM →L[ℂ] HM := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i)
     let target := Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues (E + g / 4)
     let Tc := target.map Tm.toLinearEquiv.toLinearMap
     let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (M + 4 + g)))) ^ (2 : ℕ)
-    ∃ (K : (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu) →L[ℂ]
-        (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu))
-      (Rop : Fin n → EuclideanSpace ℂ mu →L[ℂ] EuclideanSpace ℂ mu),
+    ∃ (K : (HM ⊗[ℂ] HE) →L[ℂ] (HM ⊗[ℂ] HE)) (Rop : Fin n → HE →L[ℂ] HE),
       K = ∑ i, TensorProduct.mapL (A i) (Rop i) ∧
       (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
       (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
       (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
-      ∀ (r : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ nu)) (delta : ℝ),
+      ∀ (r : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
         Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
         let grow := ⨆ w : Fin r → Fin n,
           S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
         Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
           Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
-  intro U Phi Tm A target Tc Delta
-  let : DecidableEq mu := Classical.decEq mu
-  have hTensorDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
-      ∃ M : Fin n → Matrix mu mu ℂ,
-        Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := sigma) (Polynomial.aeval B Q) ∘L
-          Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
-            ∑ i, TensorProduct.mapL (A i)
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mu) (M i)) :=
-    (hpoly Q hQ).imp fun M hM ↦
-      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        split M W (Polynomial.aeval B Q) hM
+  intro HM HE Tm A target Tc Delta
   have hsep : E + g / 4 < E + 3 * g / 4 := by linarith only [hg]
   have hupper : E + 3 * g / 4 ≤ M + 4 + g := by
     have hnonneg := (norm_nonneg B).trans hNorm
@@ -216,7 +215,10 @@ private theorem exists_uniformly_contracting_tensor_word_family
   have hMupper : ‖B‖ ≤ M + 4 + g := hNorm.trans (by linarith only [hg])
   exact (Matrix.exists_chebyshev_tensor_family_of_actual_cluster B hB
       hB.eigenvectorBasis hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis
-      W Tm hTensorDecomp D hn (E + g / 4) (E + 3 * g / 4) (M + 4 + g)
+      W Tm
+      (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
+        Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
+      D hn (E + g / 4) (E + 3 * g / 4) (M + 4 + g)
       hsep hupper hclosed hMupper).elim fun K h1 ↦
     ⟨K, h1.elim fun Rop h2 ↦
       ⟨Rop, h2.1, h2.2.1, h2.2.2.1, h2.2.2.2.1,
@@ -272,18 +274,12 @@ theorem exists_uniform_physical_soft_improving_family
           (Nat.le_succ (b + ell)))
         (Nat.succ_le_succ ((Nat.add_le_add_left
           (Nat.le_mul_of_pos_left ell (by decide : 0 < 2)) b).trans hb))
-      let beta := fun _ : Fin (N + 1) ↦ Fin q
-      let midConfig := ManyBody.RegionConfig beta J
-      let extConfig := ManyBody.ComplConfig beta J
+      let midConfig := J → Fin q
+      let extConfig := {v // v ∉ J} → Fin q
       let HM := EuclideanSpace ℂ midConfig
       let HE := EuclideanSpace ℂ extConfig
       let HT := HM ⊗[ℂ] HE
-      let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-      let Phi := ((EuclideanSpace.basisFun (extConfig) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (midConfig) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ (HE) (HM))
+      let Tm := Entropy.regionTensorCoordinates q J
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
       let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
@@ -298,7 +294,7 @@ theorem exists_uniform_physical_soft_improving_family
             (∑ j : Fin (m + 1), z ^ j.val • C j)
           let Zphys := fun z : ℂ ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
             (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding (Z z))
-          ∃ (n : ℕ) (W : Fin n → Matrix (midConfig) (midConfig) ℂ),
+          ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
             let Fops : Fin n → HM →L[ℂ] HM := fun i ↦
               Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
             n ≤ D ∧
@@ -359,7 +355,7 @@ theorem exists_uniform_physical_soft_improving_family
     (by omega) (by omega) (by omega) (by omega) (by omega)
     (by omega) (by omega) Φ h0 h1
   intro Msoft xi upper D Delta Sbulk cuts A crossings Y Ksites eK J eJ
-    beta midConfig extConfig HM HE HT split U Phi Tcoord Tm heatWeight clusterBase order bond
+    midConfig extConfig HM HE HT Tm heatWeight clusterBase order bond
   have hxi : 0 < xi := soft_residual_budget_pos ht hm htau hg
   refine hClusters.2.elim fun e he1 ↦ ⟨e, he1.elim fun x hx1 ↦ ⟨x, hx1.elim fun E hE1 ↦ ?_⟩⟩
   have hE4 : E ≤ 4 := hE1.2.2.2.2.1.trans (Nat.cast_le.mpr hClusters.1)
@@ -413,7 +409,9 @@ theorem exists_uniform_physical_soft_improving_family
       Fraw (fun j ↦ (e j : ℂ) • 1) (Zphys (z : ℂ)) ((p 2 : ℂ) • 1)
   have hpolyDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
       ∃ M : Fin n → Matrix extConfig extConfig ℂ,
-        Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix split split :=
+        Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)) :=
     (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM.1
   refine ⟨hGhat, hPlacedError, hError, hNorm, ?_⟩
   intro Hraw hRaw mu0 hmu0 hgap original target Tc
@@ -425,9 +423,8 @@ theorem exists_uniform_physical_soft_improving_family
     convert hcomp.2.2.2 Ghat hGhat hError using 0
   with_reducible_and_instances
     exact ⟨hcomp.2.2.1, happrox.1, happrox.2.1, happrox.2.2.1, happrox.2.2.2,
-      exists_uniformly_contracting_tensor_word_family
-        (sigma := Fin (N + 1) → Fin q) (mu := extConfig) (nu := midConfig)
-        split Ghat hGhat W hpolyDecomp D hnD E g (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1⟩
+      (exists_uniformly_contracting_tensor_word_family J Ghat hGhat W hpolyDecomp D hnD E g
+        (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1 :)⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -482,17 +479,11 @@ theorem exists_uniform_physical_soft_filter_family
         (Nat.le_succ (b + ell)))
       (Nat.succ_le_succ ((Nat.add_le_add_left
         (Nat.le_mul_of_pos_left ell (by decide : 0 < 2)) b).trans hb))
-    let beta := fun _ : Fin (N + 1) ↦ Fin q
-    let midConfig := ManyBody.RegionConfig beta J
-    let extConfig := ManyBody.ComplConfig beta J
+    let midConfig := J → Fin q
+    let extConfig := {v // v ∉ J} → Fin q
     let HM := EuclideanSpace ℂ midConfig
     let HE := EuclideanSpace ℂ extConfig
-    let split := (ManyBody.cutEquiv beta J).trans
-      (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-    let Phi := ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-      (EuclideanSpace.basisFun midConfig ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ HE HM)
+    let Tm := Entropy.regionTensorCoordinates q J
     let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
       Real.log (Real.log ((1 : ℝ) + xi / (t * (2 : ℝ) ^ (m + 1))))) /
         (-Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)))⌉₊
@@ -688,7 +679,7 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
   have hbase := softHeat_base_bounds
   obtain ⟨Cpoly, ppoly, hCpoly, hGeom⟩ := Real.exists_geometric_order_polynomial_bound
     (2 * (Real.exp (1 / 3 : ℝ) - 1)) (t * 2 ^ (m + 1)) xi hbase.1 hbase.2
-    (by positivity) hxi q (by omega) (m + 1) k
+    q (by omega) (m + 1) k
   refine ⟨Cpoly, ppoly, hCpoly, hell, hm, hk, htfloor, hTfloor, hT0,
     hD2, hM34, htau, htau1, hxi, hxi1, hO, hR, hDelta,
     hSampling.1, hSampling.2.1, hSampling.2.2, ?_⟩
@@ -754,20 +745,12 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
           (Nat.le_succ (b + ell)))
         (Nat.succ_le_succ ((Nat.add_le_add_left
           (Nat.le_mul_of_pos_left ell (by decide : 0 < 2)) b).trans hb))
-      let beta := fun _ : Fin (N + 1) ↦ Fin q
-      let midConfig := ManyBody.RegionConfig beta J
-      let extConfig := ManyBody.ComplConfig beta J
+      let midConfig := J → Fin q
+      let extConfig := {v // v ∉ J} → Fin q
       let HM := EuclideanSpace ℂ midConfig
       let HE := EuclideanSpace ℂ extConfig
       let HT := HM ⊗[ℂ] HE
-      let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-      let Phi := ((EuclideanSpace.basisFun (extConfig) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (midConfig) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (HE)
-        (HM))
+      let Tm := Entropy.regionTensorCoordinates q J
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
       let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ (2 : ℕ))) -

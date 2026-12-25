@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
 
 /-!
 # The universal neighboring-trace obstruction
@@ -15,6 +19,8 @@ sectors, and its neighboring trace matrix has a nonzero minor.
 This construction concerns arXiv:1606.00608, Appendix C.2,
 Proposition `prop2to3`, lines 1740--1782.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 

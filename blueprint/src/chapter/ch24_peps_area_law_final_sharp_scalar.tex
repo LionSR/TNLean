@@ -17,7 +17,11 @@ construct the preceding safe-box estimate.
 
 \begin{lemma}[Rounded scales and scalar losses]
     \label{thm:arealaw-final-sharp-scales}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.eventually_bandCount_le_rpow,TNLean.PEPS.AreaLaw.Scan.exists_finalSharp_scale_bounds,TNLean.PEPS.AreaLaw.Scan.finalSharp_neg_log_mass_le,TNLean.PEPS.AreaLaw.Scan.finalSharp_binEntropy_le,TNLean.PEPS.AreaLaw.Scan.finalSharp_binary_cost_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.finalSharp_neg_log_mass_le,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_binEntropy_le,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_binary_cost_le,
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.bandCount_le_rpow_of_scaleFactsThreshold_le,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_scale_bounds_of_finalSharpScaleThreshold_le}
     \leanok
     Retain the scales
     \begin{align}
@@ -131,7 +135,10 @@ construct the preceding safe-box estimate.
 
 \begin{lemma}[Uniform final power absorption]
     \label{thm:arealaw-final-sharp-power}
-    \lean{TNLean.PEPS.AreaLaw.Scan.finalSharp_error_exponents,TNLean.PEPS.AreaLaw.Scan.eventually_finalSharp_log_cost_le,TNLean.PEPS.AreaLaw.Scan.eventually_finalSharp_powerEnvelope_le,TNLean.PEPS.AreaLaw.Scan.exists_finalSharp_error_le,TNLean.PEPS.AreaLaw.Scan.finalSharpErrorThreshold,TNLean.PEPS.AreaLaw.Scan.finalSharpErrorConstant,TNLean.PEPS.AreaLaw.Scan.finalSharp_error_le_of_finalSharpErrorThreshold_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.finalSharpErrorThreshold,
+        TNLean.PEPS.AreaLaw.Scan.finalSharpErrorConstant,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_error_le_of_finalSharpErrorThreshold_le,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_powerEnvelope_le_of_finalSharpEnvelopeThreshold_le}
     \leanok
     For the fixed coefficients in (\ref{eq:final_scalar_inputs}),
     one threshold works for every remaining scalar datum at the
@@ -147,8 +154,7 @@ construct the preceding safe-box estimate.
         \leq Cn^{1-1/100000}.
         \label{eq:final_scalar_output}
     \end{align}
-    The exact maximal power is $62497/62500=0.999952$.
-    Its margin to $1-1/100000$ is $19/500000>0$.
+
 \end{lemma}
 
 \begin{proof}
@@ -163,7 +169,9 @@ construct the preceding safe-box estimate.
 
 \begin{lemma}[Trace bound and smallness of the step weight]
     \label{thm:arealaw-final-sharp-source}
-    \lean{TNLean.PEPS.AreaLaw.Scan.finalSharp_traceDistance_power,TNLean.PEPS.AreaLaw.Scan.exists_finalSharp_source_error_le,TNLean.PEPS.AreaLaw.Scan.finalSharp_source_error_le_of_finalSharpErrorThreshold_le,TNLean.PEPS.AreaLaw.Scan.exists_finalSharp_transport_smallness}
+    \lean{TNLean.PEPS.AreaLaw.Scan.finalSharp_traceDistance_power,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_source_error_le_of_finalSharpErrorThreshold_le,
+        TNLean.PEPS.AreaLaw.Scan.finalSharp_transport_smallness_of_threshold_le}
     \leanok
     For fixed $q\geq1$, $g>0$ and $C_{\rm vol}\geq0$, the source estimate
     \begin{align}
@@ -197,5 +205,4 @@ requires its same-point finite-copy inequalities and the entropy-to-information
 bridge. All replica remainders must first tend to zero with $n,W,a,\tau$
 and the physical instance fixed. The chosen round and interpolation parameter
 may vary with the replica count. No uniform replica rate in the system size
-is asserted. The earlier bootstrap recurrence and the safe-box source
-entropy antecedent remain separate obligations.
+is asserted.

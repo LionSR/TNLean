@@ -1,53 +1,8 @@
-\begin{lemma}[Sector scalars from a product tensor identity]
-    \label{thm:periodic_product_tensor_phase_extraction}
-    \lean{PiTensorProduct.exists_kappa_of_tprod_eq_smul}
-    \leanok
-    Let $z\in\C$ be nonzero. For each sector $v=0,\ldots,m-1$, let
-    $\{A_v^i\}_i$ and $\{B_v^i\}_i$ be families of complex matrices with the
-    same rectangular size. Suppose that for every choice of letters
-    $\sigma=(\sigma_v)_v$,
-    \begin{align}
-        \bigotimes_{v=0}^{m-1} A_v^{\sigma_v}
-         & =
-        z\,\bigotimes_{v=0}^{m-1} B_v^{\sigma_v}.
-        \notag
-    \end{align}
-    Suppose also that for each $v$ there is a reference letter $i_v$ and a
-    matrix entry $(r_v,c_v)$ with
-    $(B_v^{i_v})_{r_v,c_v}\ne 0$. Then there are scalars
-    $\kappa_v\in\C$ such that
-    \begin{align}
-        \prod_{v=0}^{m-1}\kappa_v & =z,
-        \notag                                      \\
-        A_v^i                     & =\kappa_v B_v^i
-        \notag
-    \end{align}
-    for every sector $v$ and every letter $i$.
-
-    In \cite[Appendix~A, lines~1072--1080]{DeLasCuevas2017Irreducible}, once the
-    contraction with the maps $F_u$ and $\Omega_u$ produces the displayed
-    product-tensor identity, this extraction isolates the sector scalars
-    $\kappa_v$.
-\end{lemma}
-
-\begin{proof}\leanok
-    For each sector choose the coordinate functional at the nonzero reference
-    entry and normalize it so that it takes the value $1$ on
-    $B_v^{i_v}$. Applying the tensor product of these functionals to the
-    reference tensor identity gives $\prod_v\kappa_v=z$. To prove the
-    proportionality in sector $v$, replace only the $v$-th functional by the
-    coordinate functional at an arbitrary entry $(r,c)$ and apply the tensor
-    identity with $\sigma_v=i$ and all other letters fixed at their references.
-    The product over the other sectors is nonzero because its product with
-    $\kappa_v$ is $z$, so cancellation gives
-    $(A_v^i)_{r,c}=(\kappa_v B_v^i)_{r,c}$ for every entry.
-\end{proof}
 
 \begin{lemma}[Product-one sector scalars after choosing a root]
     \label{thm:periodic_product_one_phase_extraction}
     \lean{PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul}
     \leanok
-    \uses{thm:periodic_product_tensor_phase_extraction}
     Let $m>0$, let $z\in\C$ be nonzero, and choose $\xi\in\C$ with
     $\xi^m=z$. For each sector $v=0,\ldots,m-1$, let $\{A_v^i\}_i$ and
     $\{B_v^i\}_i$ be families of complex matrices with the same rectangular
@@ -70,13 +25,13 @@
     for every sector $v$ and every letter $i$.
 
     As in \cite[Appendix~A, lines~1072--1080]{DeLasCuevas2017Irreducible}, after
-    Lemma~\ref{thm:periodic_product_tensor_phase_extraction} extracts
+    Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} extracts
     scalars independent of the sector coordinates, choosing a common $m$-th
     root of their product leaves a product-one family of sector scalars.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:periodic_product_tensor_phase_extraction} yields
+    Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} yields
     scalars $\mu_v$ with $\prod_v\mu_v=z$ and $A_v^i=\mu_vB_v^i$. Since
     $m>0$, the identities $\xi^m=z$ and $z\ne0$ imply $\xi\ne0$, so the
     ratios $\kappa_v=\mu_v/\xi$ satisfy

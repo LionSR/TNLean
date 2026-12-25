@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolConsequences
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
 import TNLean.PEPS.Approximation.PolynomialPEPSClosedConstant
 
@@ -38,6 +41,8 @@ manuscript) is the square-grid specialization of the two-dimensional area law.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

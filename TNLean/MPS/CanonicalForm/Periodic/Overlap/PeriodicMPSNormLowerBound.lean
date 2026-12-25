@@ -3,28 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Eigenspace.Zero
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Module.Subquotient
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.Order.BigOperators.Group.Multiset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import QICLean.Channel.KrausMap.KrausMap
-import Mathlib.Analysis.SpecificLimits.Basic
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.Topology.Instances.Matrix
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Schwarz.RussoDye
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Uniform lower bounds for periodic MPS norms
@@ -44,6 +36,8 @@ squared norm at least one half. A single physical blocking therefore makes every
 positive ring nonzero. These are auxiliary transfer-spectrum statements; no
 implication from a physical Hamiltonian gap to their hypotheses is asserted.
 -/
+
+@[expose] public section
 
 open MPTensor
 

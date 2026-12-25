@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Quasipolynomial soft-`Generate` and sampling parameter envelopes
@@ -21,6 +27,8 @@ dimension `q ^ width`, soft-`Generate` family size `D`, MPO bond `Bop`, word-ima
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisgaplessefficient` (lines 1424–1437) and
 Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -167,7 +175,13 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
       simpa only [Nat.cast_pow] using
         (Nat.cast_le (α := ℝ)).mpr (Nat.pow_le_pow_right hBop1 hpower_le)
     exact h1.trans (pow_le_exp_of_le_exp (Nat.cast_nonneg Bop) hBop_exp P)
-  clear hBop_as
+  have hqw_exp : ((q ^ width : ℕ) : ℝ) ≤ Real.exp (cD * Q) :=
+    ((Nat.cast_le (α := ℝ)).mpr (softLDGenerate_leaf_width_le_count hq hw hLD.le)).trans hD_exp
+  have hs : s = Nat.ceil (4096 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2)))) := rfl
+  have hcount : count = D ^ Nat.clog D s * s := rfl
+  clear hBop_as hBop1 hpower_le hlogD_as hS_le hS_nn
+  clear_value S count power s Bop D width Q cBop cD P
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
@@ -183,7 +197,7 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     rw [div_le_one (by positivity)]; exact_mod_cast Nat.one_le_pow 2 L (by omega)
   have hs_le_real : (s : ℝ) ≤ 4097 * (rG : ℝ) *
       (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) :=
-    (Real.viable_node_uniform_sampling_size hD2 hrG1 hbeta0 hbeta1).2.1
+    hs ▸ (Real.viable_node_uniform_sampling_size hD2 hrG1 hbeta0 hbeta1).2.1
   have hlogrG_nn : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
   have hlogD_nn : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ D by omega))
   have hlogB_nn : 0 ≤ Real.log (1 / (1 / (L : ℝ) ^ 2)) := Real.log_nonneg (by
@@ -215,11 +229,11 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
     have hceil : 4096 * (rG : ℝ) *
         (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤ (s : ℝ) :=
-      Nat.le_ceil _
+      hs ▸ Nat.le_ceil _
     exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrGR, hlogrG_nn, hlogD_nn, hlogB_nn, hceil])
   have hcount_exp : (count : ℝ) ≤ Real.exp (cCnt * Q) := by
     have hcast : (count : ℝ) ≤ (D : ℝ) * (s : ℝ) ^ 2 := by
-      dsimp only [count, power]
+      rw [hcount]
       simpa only [Nat.cast_mul, Nat.cast_pow] using
         (Nat.cast_le (α := ℝ)).mpr (softLDGenerate_count_pow_s_le hD2 hs2)
     have hmul := mul_le_exp_of_le_exp (sq_nonneg _) hD_exp
@@ -236,8 +250,6 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)).trans (le_max_left _ _)
   have hcPBop_le : (P : ℝ) * cBop ≤ C :=
     ((le_max_right _ _).trans (le_add_of_nonneg_left zero_le_one)).trans (le_max_left _ _)
-  have hqw_exp : ((q ^ width : ℕ) : ℝ) ≤ Real.exp (cD * Q) :=
-    ((Nat.cast_le (α := ℝ)).mpr (softLDGenerate_leaf_width_le_count hq hw hLD.le)).trans hD_exp
   exact ⟨hmono hqw_exp hcD_le, hmono hD_exp hcD_le, hmono hBop_exp hcBop_le,
     hmono hBopPow_exp hcPBop_le, hmono hs_exp hcSs_le, hmono hcount_exp hcCnt_le⟩
 

@@ -3,8 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 import TNLean.MPS.MPU.Index.RawBlockedSourceRanks
-import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Reduced canonical-form-II extraction and compressed Gram positivity for raw blocked MPUs
@@ -52,6 +65,8 @@ module establishes two foundational ingredients for raw two-sided source-factor 
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Section III--IV.
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

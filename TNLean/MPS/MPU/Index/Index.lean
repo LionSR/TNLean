@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+module
+
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+public import TNLean.MPS.MPU.Index.SourceIndexValue
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
-import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-import TNLean.MPS.MPU.Index.SourceIndexValue
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # The index of a canonical-form-II matrix product unitary
@@ -48,6 +51,8 @@ the product is $d^{2k}$. See
 Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188,
 Definition `def:index` and Proposition `index-well-defined`, lines 681--704.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

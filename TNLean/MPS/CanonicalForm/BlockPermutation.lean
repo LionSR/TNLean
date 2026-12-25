@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+module
 
-import Mathlib.RingTheory.SimpleRing.Matrix
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import Mathlib.RingTheory.SimpleRing.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Decomposition of algebra automorphisms of products of matrix algebras
@@ -34,6 +35,8 @@ Technical note on the two-level algebraic structure:
 * `componentMap` — the per-block map extracted from T
 * `algEquiv_pi_matrix_decomposition` — the main decomposition theorem
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open TwoSidedIdeal (blockIdeal blockComponentMap blockComponentMap_bijective

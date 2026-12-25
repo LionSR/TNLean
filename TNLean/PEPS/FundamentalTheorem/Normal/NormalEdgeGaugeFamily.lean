@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
-import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
+import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # The per-edge gauge family at the interior edges of the square lattice
@@ -50,6 +53,8 @@ It also contains the following results.
   states generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3,
   lines 1449--1500 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section NormalEdgeSingleCrossing
 

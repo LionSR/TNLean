@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Regular isometric sites in torus coordinates
@@ -44,6 +48,8 @@ specialization of Theorem 5.9, lines 1582–1621.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section
 
@@ -232,46 +238,6 @@ theorem IsGIsometric.exists_torusRegularSiteGram
     (c : ℂ) * LinearMap.toMatrix' (torusLegRep (leftRegularMatrix G)).averageMap η θ at hij
   rw [toMatrix_averageMap_torusLegRep_leftRegularMatrix] at hij
   simpa only [div_eq_mul_inv, mul_assoc] using hij
-
-/-- Dividing the physical-to-virtual adjoint by the square root of the isometry factor
-identifies the physical range isometrically with the invariant virtual space. Its
-composition with the site map is the invariant projector times the square root of that
-factor. Source: SCP10, Observation `obs:iso:accessible-virt`, lines 1770–1788. -/
-theorem IsGIsometric.exists_accessibleVirtualSite
-    {a : G → G → G → G → Phys → ℂ}
-    (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
-    ∃ c : ℝ, 0 < c ∧
-      let J := (Real.sqrt c : ℂ)⁻¹ • coordinateAdjoint (siteMap a)
-      J ∘ₗ siteMap a = (Real.sqrt c : ℂ) • (torusLegRep (leftRegularMatrix G)).averageMap ∧
-        ∀ x ∈ (siteMap a).range, ∀ y ∈ (siteMap a).range,
-          star (J x) ⬝ᵥ J y = star x ⬝ᵥ y := by
-  classical
-  let ρ := torusLegRep (leftRegularMatrix G)
-  let T := siteMap a
-  have hAvg := averageMap_dotProduct_of_unitary ρ torusLegRep_leftRegularMatrix_unitary
-  obtain ⟨c, hc, h⟩ := ha.exists_coordinateAdjoint_comp hAvg
-  have hs : (Real.sqrt c : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
-  have hscalar : (Real.sqrt c : ℂ)⁻¹ * (c : ℂ) = (Real.sqrt c : ℂ) := by
-    rw [← Complex.ofReal_sqrt_sq c hc.le, pow_two, ← mul_assoc, inv_mul_cancel₀ hs, one_mul]
-  let J := (Real.sqrt c : ℂ)⁻¹ • coordinateAdjoint T
-  have hJT : J ∘ₗ T = (Real.sqrt c : ℂ) • ρ.averageMap := by
-    rw [LinearMap.smul_comp, h, smul_smul, hscalar]
-  refine ⟨c, hc, hJT, ?_⟩
-  intro x hx y hy
-  obtain ⟨u, rfl⟩ := hx
-  obtain ⟨v, rfl⟩ := hy
-  have hJu := LinearMap.congr_fun hJT u
-  have hJv := LinearMap.congr_fun hJT v
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply] at hJu hJv
-  rw [hJu, hJv]
-  simp only [star_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-    Complex.star_def, Complex.conj_ofReal]
-  rw [← mul_assoc, ← pow_two, Complex.ofReal_sqrt_sq c hc.le,
-    hAvg, ρ.averageMap_id _ (ρ.averageMap_invariant v)]
-  have hv := LinearMap.congr_fun h v
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply] at hv
-  rw [← coordinateAdjoint_dotProduct T u (T v), hv, dotProduct_smul, smul_eq_mul]
 
 end TNLean.PEPS
 

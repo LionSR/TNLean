@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # The `s_q = 1` normal form for `D = 4` `(2, 1)`-compressed subspaces
@@ -26,6 +34,8 @@ Theorem 4.1, lines 715--818:
 for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
@@ -49,6 +59,31 @@ private def leftGauge (c0_23 c1_23 c0_33 c1_33 : ℂ) : Mat4 :=
   Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0],
     ![-c0_23, -c1_23, 1, 0], ![-c0_33, -c1_33, 0, 1]]
 
+private theorem leftGauge_mul_apply (c0_23 c1_23 c0_33 c1_33 : ℂ) (X : Mat4) (j : Fin 4) :
+    (leftGauge c0_23 c1_23 c0_33 c1_33 * X) 0 j = X 0 j ∧
+    (leftGauge c0_23 c1_23 c0_33 c1_33 * X) 1 j = X 1 j ∧
+    (leftGauge c0_23 c1_23 c0_33 c1_33 * X) 2 j = X 2 j - (c0_23 * X 0 j + c1_23 * X 1 j) ∧
+    (leftGauge c0_23 c1_23 c0_33 c1_33 * X) 3 j = X 3 j - (c0_33 * X 0 j + c1_33 * X 1 j) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [Matrix.mul_apply, Fin.sum_univ_four]
+  · change 1 * _ + 0 * _ + 0 * _ + 0 * _ = _; ring
+  · change 0 * _ + 1 * _ + 0 * _ + 0 * _ = _; ring
+  · change -c0_23 * _ + -c1_23 * _ + 1 * _ + 0 * _ = _; ring
+  · change -c0_33 * _ + -c1_33 * _ + 0 * _ + 1 * _ = _; ring
+
+private theorem mul_sq_one_apply {M : Mat4}
+    (h : M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧
+      M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
+    (∀ (X : Mat4) (i : Fin 4), (X * M) i 0 = X i 2 * M 2 0) ∧
+    (∀ (X : Mat4) (i : Fin 4), (X * M) i 1 = X i 2 * M 2 1) ∧
+    (∀ (X : Mat4) (i : Fin 4), (X * M) i 2 = X i 3 * M 3 2) ∧
+    (∀ (X : Mat4) (i : Fin 4), (X * M) i 3 =
+      X i 0 * M 0 3 + X i 1 * M 1 3 + X i 2 * M 2 3 + X i 3 * M 3 3) := by
+  obtain ⟨h00, h01, h02, h10, h11, h12, h22, h30, h31⟩ := h
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro X i <;> rw [Matrix.mul_apply, Fin.sum_univ_four]
+  · rw [h00, h10, h30]; ring
+  · rw [h01, h11, h31]; ring
+  · rw [h02, h12, h22]; ring
+
 private theorem triple_prod_sq_one (c0_23 c1_23 c0_33 c1_33 : ℂ) (M1 M2 M3 : Mat4)
     (h1 : M1 0 0 = 0 ∧ M1 0 1 = 0 ∧ M1 0 2 = 0 ∧ M1 1 0 = 0 ∧ M1 1 1 = 0 ∧
       M1 1 2 = 0 ∧ M1 2 2 = 0 ∧ M1 3 0 = 0 ∧ M1 3 1 = 0)
@@ -67,41 +102,26 @@ private theorem triple_prod_sq_one (c0_23 c1_23 c0_33 c1_33 : ℂ) (M1 M2 M3 : M
     Z 3 2 = M1 3 2 * M2 2 3 * M3 3 2 ∧
     Z 3 3 = M1 3 2 * (M2 2 0 * M3 0 3 + M2 2 1 * M3 1 3 + M2 2 3 * M3 3 3) := by
   intro Z
-  have h12 (i j : Fin 4) : (M1 * M2) i j =
-      match i with
-      | 0 => if j = 2 then M1 0 3 * M2 3 2 else if j = 3 then M1 0 3 * M2 3 3 else 0
-      | 1 => if j = 2 then M1 1 3 * M2 3 2 else if j = 3 then M1 1 3 * M2 3 3 else 0
-      | 2 => if j = 2 then M1 2 3 * M2 3 2 else if j = 3 then
-          M1 2 0 * M2 0 3 + M1 2 1 * M2 1 3 + M1 2 3 * M2 3 3 else 0
-      | 3 => if j = 0 then M1 3 2 * M2 2 0 else if j = 1 then M1 3 2 * M2 2 1 else
-          if j = 2 then M1 3 3 * M2 3 2 else M1 3 2 * M2 2 3 + M1 3 3 * M2 3 3 := by
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;>
-      simp [h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2.1, h1.2.2.2.2.2.1, h1.2.2.2.2.2.2.1,
-        h1.2.2.2.2.2.2.2.1, h1.2.2.2.2.2.2.2.2, h2.1, h2.2.1, h2.2.2.1, h2.2.2.2.1, h2.2.2.2.2.1,
-        h2.2.2.2.2.2.1, h2.2.2.2.2.2.2.1, h2.2.2.2.2.2.2.2.1, h2.2.2.2.2.2.2.2.2]
-  have hL12 (i j : Fin 4) : (leftGauge c0_23 c1_23 c0_33 c1_33 * (M1 * M2)) i j =
-      match i with
-      | 0 => if j = 2 then M1 0 3 * M2 3 2 else if j = 3 then M1 0 3 * M2 3 3 else 0
-      | 1 => if j = 2 then M1 1 3 * M2 3 2 else if j = 3 then M1 1 3 * M2 3 3 else 0
-      | 2 => if j = 3 then M1 2 0 * M2 0 3 + M1 2 1 * M2 1 3 else 0
-      | 3 => if j = 0 then M1 3 2 * M2 2 0 else if j = 1 then M1 3 2 * M2 2 1 else
-          if j = 2 then 0 else M1 3 2 * M2 2 3 := by
-    simp only [Matrix.mul_apply, Fin.sum_univ_four, h12]
-    fin_cases i <;> fin_cases j <;>
-      (simp only [leftGauge, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, ↓reduceIte, Fin.reduceEq];
-       first | linear_combination | linear_combination -hCancel2 * M2 3 2
-             | linear_combination -hCancel2 * M2 3 3
-             | linear_combination -hCancel3 * M2 3 2
-             | linear_combination -hCancel3 * M2 3 3)
-  have hZ (i j : Fin 4) : Z i j = ((leftGauge c0_23 c1_23 c0_33 c1_33 * (M1 * M2)) * M3) i j := by
+  have hZ : Z = leftGauge c0_23 c1_23 c0_33 c1_33 * M1 * M2 * M3 := by
     simp only [Z, Matrix.mul_assoc]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    (rw [hZ]; simp only [Matrix.mul_apply, Fin.sum_univ_four, hL12, Fin.reduceEq, ↓reduceIte,
-      h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1, h3.2.2.2.2.1, h3.2.2.2.2.2.1, h3.2.2.2.2.2.2.1,
-      h3.2.2.2.2.2.2.2.1, h3.2.2.2.2.2.2.2.2]; ring)
+  obtain ⟨h00, h01, h02, h10, h11, h12, h22, h30, h31⟩ := h1
+  have hL := leftGauge_mul_apply c0_23 c1_23 c0_33 c1_33 M1
+  generalize leftGauge c0_23 c1_23 c0_33 c1_33 * M1 = N at hZ hL
+  have n0 (j : Fin 4) : N 0 j = M1 0 j := (hL j).1
+  have n1 (j : Fin 4) : N 1 j = M1 1 j := (hL j).2.1
+  have n20 : N 2 0 = M1 2 0 := by rw [(hL 0).2.2.1, h00, h10]; ring
+  have n21 : N 2 1 = M1 2 1 := by rw [(hL 1).2.2.1, h01, h11]; ring
+  have n22 : N 2 2 = 0 := by rw [(hL 2).2.2.1, h02, h12, h22]; ring
+  have n23 : N 2 3 = 0 := by rw [(hL 3).2.2.1, hCancel2, sub_self]
+  have n30 : N 3 0 = 0 := by rw [(hL 0).2.2.2, h00, h10, h30]; ring
+  have n31 : N 3 1 = 0 := by rw [(hL 1).2.2.2, h01, h11, h31]; ring
+  have n32 : N 3 2 = M1 3 2 := by rw [(hL 2).2.2.2, h02, h12]; ring
+  have n33 : N 3 3 = 0 := by rw [(hL 3).2.2.2, hCancel3, sub_self]
+  obtain ⟨p0, p1, p2, p3⟩ := mul_sq_one_apply h2
+  obtain ⟨q0, q1, q2, q3⟩ := mul_sq_one_apply h3
+  simp only [hZ, q0, q1, q2, q3, p0, p1, p2, p3, n0, n1, n20, n21, n22, n23, n30, n31, n32, n33,
+    zero_mul, zero_add, add_zero, true_and]
+  ring
 
 private lemma exists_basis_pair_of_sq_one (S : Submodule ℂ Mat4)
     (hb : ∀ w : Vec2, ∃ M ∈ S, M 0 3 = w 0 ∧ M 1 3 = w 1)
@@ -325,6 +345,79 @@ private lemma exists_isUnit_mem_cube_of_sq_one_basis (S' : Submodule ℂ Mat4)
     (fun h => ht 0 (Finset.mem_univ 0) (by simpa using h))
     (fun h => ht 1 (Finset.mem_univ 1) (by simpa using h))
 
+/-- The block matrix `diag(T, 1)`. -/
+private def blockGauge (T : Mat2) : Mat4 :=
+  Matrix.of ![![T 0 0, T 0 1, 0, 0], ![T 1 0, T 1 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]]
+
+private theorem blockGauge_mul_apply (T : Mat2) (X : Mat4) (j : Fin 4) :
+    (blockGauge T * X) 0 j = T 0 0 * X 0 j + T 0 1 * X 1 j ∧
+    (blockGauge T * X) 1 j = T 1 0 * X 0 j + T 1 1 * X 1 j ∧
+    (blockGauge T * X) 2 j = X 2 j ∧ (blockGauge T * X) 3 j = X 3 j := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [Matrix.mul_apply, Fin.sum_univ_four]
+  · change T 0 0 * _ + T 0 1 * _ + 0 * _ + 0 * _ = _; ring
+  · change T 1 0 * _ + T 1 1 * _ + 0 * _ + 0 * _ = _; ring
+  · change 0 * _ + 0 * _ + 1 * _ + 0 * _ = _; ring
+  · change 0 * _ + 0 * _ + 0 * _ + 1 * _ = _; ring
+
+private theorem mul_blockGauge_apply (T : Mat2) (X : Mat4) (i : Fin 4) :
+    (X * blockGauge T) i 0 = X i 0 * T 0 0 + X i 1 * T 1 0 ∧
+    (X * blockGauge T) i 1 = X i 0 * T 0 1 + X i 1 * T 1 1 ∧
+    (X * blockGauge T) i 2 = X i 2 ∧ (X * blockGauge T) i 3 = X i 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [Matrix.mul_apply, Fin.sum_univ_four]
+  · change _ * T 0 0 + _ * T 1 0 + _ * 0 + _ * 0 = _; ring
+  · change _ * T 0 1 + _ * T 1 1 + _ * 0 + _ * 0 = _; ring
+  · change _ * 0 + _ * 0 + _ * 1 + _ * 0 = _; ring
+  · change _ * 0 + _ * 0 + _ * 0 + _ * 1 = _; ring
+
+private theorem blockGauge_mul_eq_one {A B : Mat2} (h : A * B = 1) :
+    blockGauge A * blockGauge B = 1 := by
+  have hAB (a b : Fin 2) : A a 0 * B 0 b + A a 1 * B 1 b = (1 : Mat2) a b := by
+    rw [← h, Matrix.mul_apply, Fin.sum_univ_two]
+  have hr := blockGauge_mul_apply A (blockGauge B)
+  have h0 (x y : ℂ) : x * 0 + y * 0 = 0 := by ring
+  refine Matrix.ext fun i j => ?_
+  match i, j with
+  | 0, 0 => exact (hr 0).1.trans (hAB 0 0)
+  | 0, 1 => exact (hr 1).1.trans (hAB 0 1)
+  | 1, 0 => exact (hr 0).2.1.trans (hAB 1 0)
+  | 1, 1 => exact (hr 1).2.1.trans (hAB 1 1)
+  | 0, 2 | 0, 3 => exact (hr _).1.trans (h0 _ _)
+  | 1, 2 | 1, 3 => exact (hr _).2.1.trans (h0 _ _)
+  | 2, 0 | 2, 1 | 2, 2 | 2, 3 => exact (hr _).2.2.1
+  | 3, 0 | 3, 1 | 3, 2 | 3, 3 => exact (hr _).2.2.2
+
+private theorem blockGauge_conj_apply (A B : Mat2) (M : Mat4) :
+    (blockGauge A * M * blockGauge B) 0 3 = A 0 0 * M 0 3 + A 0 1 * M 1 3 ∧
+    (blockGauge A * M * blockGauge B) 1 3 = A 1 0 * M 0 3 + A 1 1 * M 1 3 ∧
+    (blockGauge A * M * blockGauge B) 2 0 = M 2 0 * B 0 0 + M 2 1 * B 1 0 ∧
+    (blockGauge A * M * blockGauge B) 2 1 = M 2 0 * B 0 1 + M 2 1 * B 1 1 ∧
+    (blockGauge A * M * blockGauge B) 3 2 = M 3 2 := by
+  have hr := blockGauge_mul_apply A M; have hc := mul_blockGauge_apply B (blockGauge A * M)
+  refine ⟨(hc 0).2.2.2.trans (hr 3).1, (hc 1).2.2.2.trans (hr 3).2.1, ?_, ?_,
+    (hc 3).2.2.1.trans (hr 2).2.2.2⟩
+  · rw [(hc 2).1, (hr 0).2.2.1, (hr 1).2.2.1]
+  · rw [(hc 2).2.1, (hr 0).2.2.1, (hr 1).2.2.1]
+
+private theorem blockGauge_conj_form (A B : Mat2) {M : Mat4}
+    (h : M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧
+      M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
+    let Z := blockGauge A * M * blockGauge B
+    Z 0 0 = 0 ∧ Z 0 1 = 0 ∧ Z 0 2 = 0 ∧ Z 1 0 = 0 ∧ Z 1 1 = 0 ∧
+      Z 1 2 = 0 ∧ Z 2 2 = 0 ∧ Z 3 0 = 0 ∧ Z 3 1 = 0 := by
+  have hr := blockGauge_mul_apply A M; have hc := mul_blockGauge_apply B (blockGauge A * M)
+  obtain ⟨h00, h01, h02, h10, h11, h12, h22, h30, h31⟩ := h
+  simp only [(hc _).1, (hc _).2.1, (hc _).2.2.1, (hr _).1, (hr _).2.1, (hr _).2.2.1,
+    (hr _).2.2.2, h00, h01, h02, h10, h11, h12, h22, h30, h31, mul_zero, zero_mul, add_zero,
+    and_self]
+
+private theorem mulVec_two (A : Mat2) (w : Vec2) (i : Fin 2) :
+    (A *ᵥ w) i = A i 0 * w 0 + A i 1 * w 1 := by
+  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+private theorem vecMul_two (A : Mat2) (w : Vec2) (j : Fin 2) :
+    (w ᵥ* A) j = w 0 * A 0 j + w 1 * A 1 j := by
+  simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+
 /-- **`S ^ 3` invertibility for the `s_q = 1` normal form**:
 every subspace `S ≤ M_4(ℂ)` in the `s_q = 1` normal form (`a ≡ 0`, `c ≡ 0`, `b(S) = v(S) = ℂ²`,
 `f(S) = ℂ`) contains an invertible matrix in `S ^ 3`. -/
@@ -346,22 +439,9 @@ theorem exists_isUnit_mem_cube_of_compressed_sq_one_std
   obtain ⟨⟨T', Tinv, hTTi, hTiT⟩, hTeq⟩ :=
     (Matrix.isUnit_iff_isUnit_det T).mpr (isUnit_iff_ne_zero.mpr hTdet)
   have hT' : T' = T := hTeq; subst hT'
-  let P : Mat4 := Matrix.of ![![T 0 0, T 0 1, 0, 0], ![T 1 0, T 1 1, 0, 0],
-    ![0, 0, 1, 0], ![0, 0, 0, 1]]
-  let Pinv : Mat4 := Matrix.of ![![Tinv 0 0, Tinv 0 1, 0, 0], ![Tinv 1 0, Tinv 1 1, 0, 0],
-    ![0, 0, 1, 0], ![0, 0, 0, 1]]
-  have hPPi : P * Pinv = 1 := Matrix.ext fun i j => by
-    have hE (a b : Fin 2) : T a 0 * Tinv 0 b + T a 1 * Tinv 1 b = if a = b then 1 else 0 := by
-      simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two] using
-        congrFun (congrFun hTTi a) b
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P, Pinv, hE]
-  have hPiP : Pinv * P = 1 := Matrix.ext fun i j => by
-    have hE (a b : Fin 2) : Tinv a 0 * T 0 b + Tinv a 1 * T 1 b = if a = b then 1 else 0 := by
-      simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two] using
-        congrFun (congrFun hTiT a) b
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P, Pinv, hE]
+  let P : Mat4 := blockGauge T; let Pinv : Mat4 := blockGauge Tinv
+  have hPPi : P * Pinv = 1 := blockGauge_mul_eq_one hTTi
+  have hPiP : Pinv * P = 1 := blockGauge_mul_eq_one hTiT
   let conj : Mat4 ≃ₐ[ℂ] Mat4 := conjByMat P Pinv hPPi hPiP
   let S' : Submodule ℂ Mat4 := S.map conj.toAlgHom.toLinearMap
   suffices hCube' : ∃ G ∈ S' ^ 3, IsUnit G by
@@ -376,110 +456,37 @@ theorem exists_isUnit_mem_cube_of_compressed_sq_one_std
     change (Pinv * G * P).det = 0; simp [Matrix.det_mul, h0]
   have hForm' : ∀ M ∈ S', M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
       M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 2 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 := by
-    rintro _ ⟨M, hM, rfl⟩
-    have h := hForm M hM
-    change (Pinv * M * P) 0 0 = 0 ∧ (Pinv * M * P) 0 1 = 0 ∧ (Pinv * M * P) 0 2 = 0 ∧
-      (Pinv * M * P) 1 0 = 0 ∧ (Pinv * M * P) 1 1 = 0 ∧ (Pinv * M * P) 1 2 = 0 ∧
-      (Pinv * M * P) 2 2 = 0 ∧ (Pinv * M * P) 3 0 = 0 ∧ (Pinv * M * P) 3 1 = 0
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      (simp only [Matrix.mul_apply, Fin.sum_univ_four];
-       simp [P, Pinv, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
-         h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2])
+    rintro _ ⟨M, hM, rfl⟩; exact blockGauge_conj_form Tinv T (hForm M hM)
+  have hE (M : Mat4) := blockGauge_conj_apply Tinv T M
   have hb' : ∀ w : Vec2, ∃ M ∈ S', M 0 3 = w 0 ∧ M 1 3 = w 1 := fun w => by
     obtain ⟨M, hMS, hM0, hM1⟩ := hb (T *ᵥ w)
-    refine ⟨conj M, mem_map_of_mem hMS, ?_, ?_⟩
-    · have hE := congrFun (by rw [Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec] :
-        Tinv *ᵥ (T *ᵥ w) = w) 0
-      change (Pinv * M * P) 0 3 = w 0
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one, hM0, hM1]
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using hE
-    · have hE := congrFun (by rw [Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec] :
-        Tinv *ᵥ (T *ᵥ w) = w) 1
-      change (Pinv * M * P) 1 3 = w 1
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one, hM0, hM1]
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using hE
+    have hw : Tinv *ᵥ (T *ᵥ w) = w := by rw [Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec]
+    refine ⟨conj M, mem_map_of_mem hMS, (hE M).1.trans ?_, (hE M).2.1.trans ?_⟩
+    · rw [hM0, hM1, ← mulVec_two, hw]
+    · rw [hM0, hM1, ← mulVec_two, hw]
   have hv' : ∀ w : Vec2, ∃ M ∈ S', M 2 0 = w 0 ∧ M 2 1 = w 1 := fun w => by
-    obtain ⟨M, hMS, hM0, hM1⟩ := hv (Tinvᵀ *ᵥ w)
-    refine ⟨conj M, mem_map_of_mem hMS, ?_, ?_⟩
-    · have hE := congrFun (by
-        rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hTiT, Matrix.transpose_one,
-          Matrix.one_mulVec] : Tᵀ *ᵥ (Tinvᵀ *ᵥ w) = w) 0
-      change (Pinv * M * P) 2 0 = w 0
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, one_mul, hM0, hM1]
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm] using hE
-    · have hE := congrFun (by
-        rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hTiT, Matrix.transpose_one,
-          Matrix.one_mulVec] : Tᵀ *ᵥ (Tinvᵀ *ᵥ w) = w) 1
-      change (Pinv * M * P) 2 1 = w 1
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, one_mul, hM0, hM1]
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm] using hE
+    obtain ⟨M, hMS, hM0, hM1⟩ := hv (w ᵥ* Tinv)
+    have hw : (w ᵥ* Tinv) ᵥ* T = w := by rw [Matrix.vecMul_vecMul, hTiT, Matrix.vecMul_one]
+    refine ⟨conj M, mem_map_of_mem hMS, (hE M).2.2.1.trans ?_, (hE M).2.2.2.1.trans ?_⟩
+    · rw [hM0, hM1, ← vecMul_two, hw]
+    · rw [hM0, hM1, ← vecMul_two, hw]
   let C0 : Mat4 := conj A0; let C1 : Mat4 := conj A1
   have hC0S : C0 ∈ S' := mem_map_of_mem hA0S; have hC1S : C1 ∈ S' := mem_map_of_mem hA1S
-  have hC0b : C0 0 3 = 1 ∧ C0 1 3 = 0 := by
-    have hE0 := congrFun (congrFun hTiT 0) 0; have hE1 := congrFun (congrFun hTiT 1) 0
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, ↓reduceIte,
-      Fin.reduceEq] at hE0 hE1
-    constructor
-    · change (Pinv * A0 * P) 0 3 = 1
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one]
-      simpa [T] using hE0
-    · change (Pinv * A0 * P) 1 3 = 0
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one]
-      simpa [T] using hE1
-  have hC1b : C1 0 3 = 0 ∧ C1 1 3 = 1 := by
-    have hE0 := congrFun (congrFun hTiT 0) 1; have hE1 := congrFun (congrFun hTiT 1) 1
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, ↓reduceIte,
-      Fin.reduceEq] at hE0 hE1
-    constructor
-    · change (Pinv * A1 * P) 0 3 = 0
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one]
-      simpa [T] using hE0
-    · change (Pinv * A1 * P) 1 3 = 1
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P, Pinv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one]
-      simpa [T] using hE1
-  have hC0f : C0 3 2 = 1 := by
-    change (Pinv * A0 * P) 3 2 = 1
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P, Pinv, hA0f]
-  have hC1f : C1 3 2 = 0 := by
-    change (Pinv * A1 * P) 3 2 = 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P, Pinv, hA1f]
+  have hTi (a b : Fin 2) : Tinv a 0 * T 0 b + Tinv a 1 * T 1 b = (1 : Mat2) a b := by
+    rw [← hTiT, Matrix.mul_apply, Fin.sum_univ_two]
+  have hC0b : C0 0 3 = 1 ∧ C0 1 3 = 0 :=
+    ⟨(hE A0).1.trans (hTi 0 0), (hE A0).2.1.trans (hTi 1 0)⟩
+  have hC1b : C1 0 3 = 0 ∧ C1 1 3 = 1 :=
+    ⟨(hE A1).1.trans (hTi 0 1), (hE A1).2.1.trans (hTi 1 1)⟩
+  have hC0f : C0 3 2 = 1 := (hE A0).2.2.2.2.trans hA0f
+  have hC1f : C1 3 2 = 0 := (hE A1).2.2.2.2.trans hA1f
   have hC1v : C1 2 0 ≠ 0 ∨ C1 2 1 ≠ 0 := by
     by_contra h0; push Not at h0
-    have h1 : Tᵀ *ᵥ ![A1 2 0, A1 2 1] = 0 := funext fun j => by
-      have hj : C1 2 j.castSucc.castSucc = 0 := by fin_cases j <;> [exact h0.1; exact h0.2]
-      change (Pinv * A1 * P) 2 j.castSucc.castSucc = 0 at hj
-      simp only [Matrix.mul_apply, Fin.sum_univ_four] at hj
-      fin_cases j <;>
-        (simp [P, Pinv] at hj;
-         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two];
-         linear_combination hj)
-    have h2 := congrArg (Tinvᵀ *ᵥ ·) h1
-    rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hTTi, Matrix.transpose_one,
-      Matrix.one_mulVec, Matrix.mulVec_zero] at h2
+    have h1 : ![A1 2 0, A1 2 1] ᵥ* T = 0 := funext <| Fin.forall_fin_two.mpr
+      ⟨(vecMul_two _ _ _).trans ((hE A1).2.2.1.symm.trans h0.1),
+        (vecMul_two _ _ _).trans ((hE A1).2.2.2.1.symm.trans h0.2)⟩
+    have h2 := congrArg (· ᵥ* Tinv) h1
+    simp only [Matrix.vecMul_vecMul, hTTi, Matrix.vecMul_one, Matrix.zero_vecMul] at h2
     exact hA1v.elim (· (congrFun h2 0)) (· (congrFun h2 1))
   exact exists_isUnit_mem_cube_of_sq_one_basis S' hForm' hb' hv' hC0S hC1S hC0b hC1b hC0f hC1f hC1v
 

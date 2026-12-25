@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Kraus.WordSpan
+public import TNLean.MPS.Tensor
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Low-rank arbitrary-dimension channel root-rank bounds
@@ -33,6 +43,8 @@ nonunital roots with target physical dimension `d ≥ 5` and bond dimension `D �
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
 open MPTensor
@@ -45,8 +57,7 @@ namespace Channel
 /-- **Arbitrary-`D` faithful-power channel root-rank bound for `choiRank F ≤ 4`.**
 Every channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank F ≤ 4` whose `p`-th power (`p > 0`) fixes a
 positive-definite matrix satisfies `choiRank F ≤ choiRank (F ^ p)`. Source context:
-arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
@@ -69,7 +80,7 @@ theorem choiRank_le_pow_of_faithful_pow_choiRank_le_four {D p : ℕ}
 /-- **Arbitrary-`D` faithful channel root-rank bound for `choiRank F ≤ 4`.**
 Every faithful channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank F ≤ 4` satisfies
 `choiRank F ≤ choiRank (F ^ p)` for all `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : F ρ = ρ)
@@ -127,8 +138,7 @@ theorem finrank_block_wordSpan_pow_le {ι : Type*} {D d : ℕ}
 /-- **Arbitrary-`D` irreducible matrix-rank-`≤ 2` operator-span root-rank bound.**
 Every irreducible finite Kraus family `K` on `M_D(ℂ)` (`D ∈ ℕ`) whose operator span consists of
 matrices of rank at most `2` satisfies `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)`
-for all `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+for all `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_irreducible_wordSpan_rank_le_two
     {ι : Type*} [Fintype ι] {D p : ℕ} (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hIrr : Kraus.IsIrreducibleFamily K)

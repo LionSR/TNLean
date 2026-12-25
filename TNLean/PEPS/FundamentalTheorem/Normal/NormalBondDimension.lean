@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
-import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 
 /-!
 # Equal bond dimensions for normal PEPS generating the same state
@@ -61,6 +66,8 @@ on cycle, square and torus lattices.
   `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

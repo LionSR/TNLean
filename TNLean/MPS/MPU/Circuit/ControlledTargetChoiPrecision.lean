@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiCoefficients
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
 import Mathlib.Analysis.Complex.ExponentialBounds
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiCoefficients
 
 /-!
 # Precision for the Choi contraction
@@ -17,6 +20,8 @@ contractive representation gives the estimate for all selected blocks.
 This is the precision selection in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

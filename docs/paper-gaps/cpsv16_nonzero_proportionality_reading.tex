@@ -59,67 +59,23 @@ Theorem~\texttt{thm1} of Ref.~\cite{Cirac2016MPDO_arXiv}. The predicate
 excludes the empty word because it is not a physical chain and its coefficient
 records only the bond-space dimension.
 
-The block-selection argument assumes that the overlaps of one fixed block with
-all blocks on the other side tend to zero. It expands both BNT decompositions
-and invokes Corollary~\texttt{Lem1} of
-Ref.~\cite{Cirac2016MPDO_arXiv} to contradict proportionality. To display the
-nonzero scalar used in that contradiction, set
-$a_j(N)=V^{(N)}(A_j)$ and $b_\ell(N)=V^{(N)}(B_\ell)$. Let $g_A$ and $g_B$ be
-the numbers of sectors, and let $\mu_j,\nu_\ell\in\mathbb C$ be their weights
-in the one-representative form used by the argument. The proportionality
-relation is
-\begin{align}
-    \sum_{j=1}^{g_A}\mu_j^N a_j(N)
-        &=c_N\sum_{\ell=1}^{g_B}\nu_\ell^N b_\ell(N).
-    \label{eq:cpsv16_nonzero_proportionality_reading_bnt_expansion}
-\end{align}
-Projecting
-(\ref{eq:cpsv16_nonzero_proportionality_reading_bnt_expansion}) onto a selected
-$B$-sector $k$ gives
-\begin{align}
-    c_N\nu_k^N\braket{b_k(N)}{b_k(N)}
-        &=0.
-    \label{eq:cpsv16_nonzero_proportionality_reading_projected_sector}
-\end{align}
-This contradicts
-\begin{align}
-    c_N&\neq 0,
-    \label{eq:cpsv16_nonzero_proportionality_reading_nonzero_scalar}\\
-    \nu_k&\neq 0,
-    \label{eq:cpsv16_nonzero_proportionality_reading_nonzero_weight}\\
-    \braket{b_k(N)}{b_k(N)}&\neq 0.
-    \label{eq:cpsv16_nonzero_proportionality_reading_nonzero_norm}
-\end{align}
-Under the canonical-form hypotheses used in the source argument, the selected
-BNT block states have nonzero norm on the tail of lengths used for the
-contradiction. On that tail, even the weak scalar-multiple relation forces
-$c_N\neq 0$. The formal predicate therefore records the projective relation
-needed at the use site; it does not add an independent asymptotic assumption.
+The proof uses the reading in the following way. If one fixed tensor $B_k$ of
+the second basis had overlaps tending to zero with every tensor of the first,
+the expansions in the two bases would give, for large $N$, a relation in a
+linearly independent family in which $V^{(N)}(B_k)$ has the coefficient
+$c_Nb_k(N)$, where $b_k(N)=\sum_q\nu_{k,q}^N$. Hence $c_Nb_k(N)=0$. The
+contradiction needs $c_N\neq0$, together with the fact that $b_k(N)$ does not
+vanish for all large $N$. The argument, including a correction to the printed
+choice of independent family, is in
+\path{docs/paper-gaps/cpsv16_fixed_block_cancellation.tex}.
 
-\section{Effect on the theorem}
+\section{Conclusion}
 
-The nonzero requirement does not change the intended conclusion of the source
-theorem. It records the conventional meaning of proportional nonzero vectors.
-No named predicate retains the weaker relation that permits $c_N=0$, because
-(\ref{eq:cpsv16_nonzero_proportionality_reading_zero_scalar}) is not a
-projective statement.
-
-One eventual-proportionality hypothesis remains outside the named predicate.
-The overlap-convergence theorem
-\leanid{MPSTensor.mpvOverlap_norm_tendsto_one_of_eventually_proportionalMPV₂} in
-\path{TNLean/MPS/Transfer/Spectrum/GaugePhase.lean} assumes only that,
-eventually in $N$, some scalar $c_N$ satisfies
-(\ref{eq:cpsv16_nonzero_proportionality_reading_formal_relation}); it does not
-assume $c_N\neq 0$. Its self-overlap convergence hypotheses imply the eventual
-nonvanishing of $c_N$.
-
-\section{Elimination plan}
-
-No additional theorem is needed for the projective reading of
-CPSV16 Theorem~\texttt{thm1}
-\cite[lines~1167--1170]{Cirac2016MPDO_arXiv}. The vanishing-scalar case is a
-degenerate reading outside the source convention and receives no separate
-predicate.
+The nonzero requirement records the usual meaning of proportional vectors. Under
+the weak reading (\ref{eq:cpsv16_nonzero_proportionality_reading_weak_proportionality}),
+a tensor whose vectors vanish at some length would be proportional there to
+every other tensor, which is not a statement about projective points. The
+nonzero reading adds no hypothesis to the theorem as the source uses it.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -1,24 +1,11 @@
 \section{The corrected rank of the regional frustration-free truncation}
 
-\begin{lemma}[Support of complementary products]
-    \label{thm:physical_complementary_product_support}
-    \lean{QuantumCircuit.mem_supportedOperators_complementProd}
-    \leanok
-    Let $A_0,\ldots,A_{n-1}$ be operators supported on a common set
-    of sites $S$. Then $(I-A_{n-1})\cdots(I-A_0)$ is supported on $S$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The identity belongs to the supported-operator algebra, which is
-    closed under subtraction and multiplication. Induct on $n$.
-\end{proof}
-
 \begin{lemma}[Support of the actual interval parity products]
     \label{thm:physical_regional_parity_support}
     \lean{TNLean.MPS.AreaLaw.isSupportedOn_physicalParityProduct,
         TNLean.MPS.AreaLaw.isSupportedOn_regionalParityProduct}
     \leanok
-    \uses{def:physical_ff_regional_truncation,thm:physical_complementary_product_support}
+    \uses{def:physical_ff_regional_truncation}
     Restriction to the bonds internal to $J=[a,b)$ preserves each
     designated bond support. The corresponding actual parity products
     $Q_0,Q_1$ are supported on $J$. More generally, a parity product is
@@ -27,7 +14,8 @@
 \begin{proof}
     \leanok
     Every retained bond $\{i,i+1\}$ is contained in $J$; omitted terms
-    vanish. Apply the preceding product-support theorem. No projection,
+    vanish. Apply the product-support
+    lemma~\cite[``Support of complementary products'']{QICLean2026Blueprint}. No projection,
     commutation or positivity assumption is needed.
 \end{proof}
 
@@ -171,25 +159,6 @@
     valid spectral gap $\Delta$ to satisfy $\Delta\le 1$.
 \end{proof}
 
-\begin{lemma}[Lower bound from linearly independent product factors]
-    \label{lem:physical_ff_rank_linear_independent_lower}
-    \lean{Matrix.card_le_operatorSchmidtRank_of_linearIndependent}
-    \leanok
-    Over any field $K$, if a finite bipartite matrix
-    $M = \sum_{t\in\iota} A_t \otimes B_t$ admits a product decomposition whose
-    left factors $(A_t)_{t\in\iota}$ and right factors $(B_t)_{t\in\iota}$ are
-    both linearly independent over $K$, then $|\iota|\le \operatorname{OSR}(M)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    For each $t_0\in\iota$, extending the $t_0$-th coordinate functional on
-    $\operatorname{span}_{K}\{A_t : t\in\iota\}$ to a linear functional $g$
-    on left matrices and setting $X_{ij}=g(E_{ij})$ gives
-    $\mathcal R_M(X)=\sum_t g(A_t)B_t=B_{t_0}$, so every $B_t$ lies in the
-    range of the operator-Schmidt map $\mathcal R_M$; linear independence of
-    $(B_t)_{t\in\iota}$ over $K$ yields $|\iota|\le\operatorname{OSR}(M)$.
-\end{proof}
-
 \begin{theorem}[Sharpness of the corrected cut-rank bound]
     \label{thm:physical_ff_rank_counterexample_exact}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_ffRankCounterexample,
@@ -216,7 +185,7 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:physical_ff_rank_counterexample_spectrum,thm:physical_ff_regional_corrected_rank,lem:physical_ff_rank_linear_independent_lower}
+    \uses{lem:physical_ff_rank_counterexample_spectrum, thm:physical_ff_regional_corrected_rank}
     The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
     Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
     bound, split the eight-qubit configuration space across the cut

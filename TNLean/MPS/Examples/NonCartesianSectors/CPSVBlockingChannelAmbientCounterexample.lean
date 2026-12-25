@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
 import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
 import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
 
 /-!
 # A simple-biCF counterexample to the CPSV16 blocking channels
@@ -22,6 +24,8 @@ It follows that the two-to-three-site channel asserted by CPSV16 Proposition
 the two-site blocking is not a renormalization fixed point in the sense of
 CPSV16 Definition 4.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

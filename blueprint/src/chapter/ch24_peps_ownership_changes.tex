@@ -45,11 +45,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \cite[Section~4.1]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_frame_split_forms,thm:area_law_supported_identity}
+    \uses{lem:peps_frame_split_forms}
     If there is no global configuration, then $A=0$, and take $B=0$.
     Otherwise choose a global configuration and let $u_0$ be its restriction
     to $U$. Take $B$ from Lemma~\ref{lem:peps_frame_split_forms}.
-    The support criterion of Lemma~\ref{thm:area_law_supported_identity}
+    The support criterion of Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}
     and the matrix-unit decomposition across a cut~\cite[``Matrix-unit
         decomposition across a cut'']{QICLean2026Blueprint} give
     \begin{align}
@@ -93,11 +93,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     the bound $q^2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_frame_split_forms,thm:area_law_supported_identity}
+    \uses{lem:peps_frame_split_forms}
     If there is no global configuration, then $A=0$, and take $V=0$.
     Otherwise choose a global configuration and let $t_0$ be its restriction
     to $T$. The support criterion of
-    Lemma~\ref{thm:area_law_supported_identity} and the matrix-unit
+    Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint} and the matrix-unit
     decomposition across a cut~\cite[``Matrix-unit decomposition across a
         cut'']{QICLean2026Blueprint} give, in the coordinates
     $\mathcal H_E\otimes\mathcal H_{\Lambda\setminus E}$,
@@ -1138,7 +1138,7 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.Sheet.exchangeEnv,
         QuantumCircuit.Party.Sheet.exchangeOp}
     \leanok
-    \uses{def:lattice_site_registers,def:peps_frame_sheet_swap,def:peps_frame_buffer_correction,def:qc_blocked_local_channel_conversion}
+    \uses{def:lattice_site_registers,def:peps_frame_sheet_swap,def:peps_frame_buffer_correction}
     A sheet on $\Lambda$ is an owner for each site; its registers are one
     register $\C^q$ per site, held by its owner, identified with
     $\mathcal H_\Lambda$ in product coordinates, and its reference vector is

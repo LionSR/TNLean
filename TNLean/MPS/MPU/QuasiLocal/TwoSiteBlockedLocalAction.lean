@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
+public import TNLean.QCA.Automorphism.BlockingQCA
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import TNLean.QCA.Automorphism.BlockingQCA
-import TNLean.QCA.QuasiLocal.QuasiLocalCommutant
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
 
 /-!
 # Exact local action after the supplied physical blocking
@@ -22,9 +27,13 @@ Source: arXiv:1703.09188, StandardForm and Appendix,
 lines 603–622 and 2300–2334.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)

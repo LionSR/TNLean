@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalParityProductRank
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Rank-seven counterexample for the ALVV frustration-free truncation
@@ -23,6 +25,8 @@ Schmidt rank `7 > 2² + 2`, saturating the corrected `q² + 3` bound of
 See `docs/paper-gaps/alvv16_frustration_free_truncation_rank.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval mem_interval)
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder
@@ -33,15 +37,15 @@ namespace TNLean.MPS.AreaLaw
 section LocalTerms
 
 /-- Two-qubit projection `I - |00⟩⟨00|` on bonds `i ≠ 3` (`eq:ff_rank_bond_terms`). -/
-private def twoQubitZeroComplement : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+def twoQubitZeroComplement : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
   Matrix.diagonal fun x ↦ if x 0 = 0 ∧ x 1 = 0 then (0 : ℂ) else 1
 
 /-- Unnormalized two-qubit singlet amplitude `|01⟩ - |10⟩`. -/
-private def singletAmp (x : Fin 2 → Fin 2) : ℂ :=
+def singletAmp (x : Fin 2 → Fin 2) : ℂ :=
   if x 0 = 0 ∧ x 1 = 1 then 1 else if x 0 = 1 ∧ x 1 = 0 then -1 else 0
 
 /-- Two-qubit singlet projection `|ψ⁻⟩⟨ψ⁻|` on bond `3` (`eq:ff_rank_bond_terms`). -/
-private noncomputable def twoQubitSingletProj : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+noncomputable def twoQubitSingletProj : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
   fun x y ↦ (2 : ℂ)⁻¹ * (singletAmp x * singletAmp y)
 
 /-- `I - |00⟩⟨00|` is an orthogonal projection. -/
@@ -231,7 +235,7 @@ private theorem posSemidef_of_isStarProjection {n : Type*} [Fintype n]
   rwa [← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq, hP.isIdempotentElem.eq] at h
 
 /-- The all-zero configuration `0⁸` on eight qubits. -/
-private def zeroConfig : Fin 8 → Fin 2 := fun _ ↦ 0
+def zeroConfig : Fin 8 → Fin 2 := fun _ ↦ 0
 
 /-- The configuration `10⁷` with a single excitation on site `0`. -/
 private def firstSiteFlippedConfig : Fin 8 → Fin 2 := fun v ↦ if v = 0 then 1 else 0

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import QICLean.ManyBody.Replica.BandMetric.Transport
 
 /-!
 # Uniform physical transport coefficients and radius smallness
@@ -25,7 +28,9 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 at `openai/math@adc7f124`.
 -/
 
-open Filter
+@[expose] public section
+
+open Filter TensorPower.ReplicaTransport
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -52,28 +57,6 @@ theorem transportLogDimBound_roundedLogRadius_le {q n : ℕ} {Cr : ℝ}
   push_cast
   linarith [mul_le_mul_of_nonneg_right hsquare hqlog]
 
-/-- The eventual cap is selected before any finite physical system. Its
-coefficient depends only on `q` and `Cr`; no eventual estimate is an input. -/
-theorem eventually_transportLogDimBound_roundedLogRadius_le {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∀ᶠ n : ℕ in atTop, transportLogDimBound q (roundedLogRadius Cr n) ≤
-      (1 + (2 * Cr + 3) ^ 2 * Real.log q) * (Real.log n) ^ 4 := by
-  have hlog : ∀ᶠ n : ℕ in atTop, (1 : ℝ) ≤ Real.log n :=
-    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1
-  filter_upwards [hlog] with n hn
-  exact transportLogDimBound_roundedLogRadius_le hq hCr hn
-
-/-- There is a positive fixed coefficient for the source-scale physical cap.
-The quantifiers choose it and its threshold before every actual scanner. -/
-theorem exists_transportLogDimBound_log_four {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-      transportLogDimBound q (roundedLogRadius Cr n) ≤ C * (Real.log n) ^ 4 := by
-  refine ⟨1 + (2 * Cr + 3) ^ 2 * Real.log q, ?_,
-    eventually_transportLogDimBound_roundedLogRadius_le hq hCr⟩
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  positivity
-
 /-- The explicit coefficient `1 + (|C_ent| + |C_en|) A ^ E` of the common logarithmic-power
 bound of two transport coefficients, where `A = 1 + (2 C_r + 3)² log q` bounds the physical
 transport cap by `A log⁴ n` and `E = max 0 (max e_ent e_en)` (`08-scanner.tex`, lines 49 and
@@ -86,6 +69,16 @@ logarithmic-power bound of two transport coefficients (`08-scanner.tex`, lines 4
 358–359). -/
 noncomputable def transportLogExponent (eent een : ℝ) : ℝ :=
   4 * max 0 (max eent een)
+
+/-- The logarithmic coefficient of the entropy and energy errors of the finite-family transport
+theorem, at its universal constants (`08-scanner.tex`, lines 49 and 358–359). -/
+noncomputable abbrev transportCapCoefficient (q : ℕ) (Cr : ℝ) : ℝ :=
+  transportLogCoefficient q Cr transportEntropyConst transportEntropyExponent
+    transportEnergyConst transportEnergyExponent
+
+/-- The logarithmic exponent that goes with `transportCapCoefficient`. -/
+noncomputable abbrev transportCapExponent : ℝ :=
+  transportLogExponent transportEntropyExponent transportEnergyExponent
 
 /-- Two fixed transport coefficients admit the logarithmic-power bound with the explicit
 coefficient `transportLogCoefficient q Cr Cent eent Cen een` and exponent

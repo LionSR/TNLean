@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
 import QICLean.Algebra.PerronFrobenius.Idempotent
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
 import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Coefficients of adjacent cyclic-active suffix marginals
@@ -40,6 +47,8 @@ cyclic-active coefficient. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
@@ -768,8 +777,8 @@ theorem selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
     F.sectorCoordinateTensor.reducedBlockState N L hL =
-      (PhysicalSectorFactorization.changePhysicalBasis
-        F.physicalCoordinateMatrix K).reducedBlockState N L hL := by
+      MPOTensor.reducedBlockState (PhysicalSectorFactorization.changePhysicalBasis
+        F.physicalCoordinateMatrix K) N L hL := by
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let M :=
@@ -795,7 +804,7 @@ private theorem selectedFixedProduct_reducedBlockState_eq_of_source_eq
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
+  let M : MPOTensor _ D := PhysicalSectorFactorization.changePhysicalBasis U K
   calc
     F.sectorCoordinateTensor.reducedBlockState N₁ L hL₁ =
         M.reducedBlockState N₁ L hL₁ :=
@@ -863,7 +872,7 @@ theorem exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
+  let M : MPOTensor _ D := PhysicalSectorFactorization.changePhysicalBasis U K
   let : NeZero N := ⟨by omega⟩
   have hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef :=
     data.fixedProductTensorDataPhysicalSectorFactorization_neighboring_pos

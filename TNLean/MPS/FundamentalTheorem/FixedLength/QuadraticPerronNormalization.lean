@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
@@ -27,6 +29,8 @@ silently adding a positive-length hypothesis.
 Source: PGVWC07, arXiv:quant-ph/0608197, the normalization in the proof of
 Theorem 4, lines 765--770, and first clause of Theorem 8, lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

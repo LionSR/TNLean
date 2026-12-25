@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovSectorProjectors
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovSectorProjectors
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # BNT sector projectors for the four-site SAL marginal
@@ -26,6 +29,8 @@ Appendix C.2, equations `QkKjs` and `Pis`.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1666--1676 and 1714--1737.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

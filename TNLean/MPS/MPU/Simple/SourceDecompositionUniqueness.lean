@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.Operator.Unitary.SourceCuts
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniqueness of the raw source decompositions
@@ -32,6 +35,8 @@ replacement for the unrestricted decomposition lemma.
 
 * FBC25, arXiv:2502.20257, Lemma `lem:deco` (lines 1052–1066).
 -/
+
+@[expose] public section
 
 section
 

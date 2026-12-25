@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-import QICLean.Spectral.Gap.CodimensionOneGap
-import QICLean.Spectral.Filter.DensityPowerIteration
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Spectral.LowEnergy.DominantEigenvector
 
 /-!
 # Residual certification for the LVV leading vector
@@ -24,6 +25,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.lvvPower_totalIterationCount_lt`: iteration counts at the LVV residual
   tolerance.
 -/
+
+@[expose] public section
 
 section LeadingResidual
 

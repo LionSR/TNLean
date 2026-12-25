@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Entropy.Renyi.SchmidtRankMixture
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+module
+
+public import QICLean.Entropy.Renyi.SchmidtRankMixture
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Hastings' bootstrap lemma on the chain, stage form
@@ -51,6 +56,8 @@ at one common length, is proved in
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical rescaling and the
 reciprocal-length convention of the printed bound.
 -/
+
+@[expose] public section
 
 section
 

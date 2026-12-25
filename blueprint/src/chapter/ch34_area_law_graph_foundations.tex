@@ -117,23 +117,6 @@ Lemma~\ref{thm:area_diamond_count}.
     $B\setminus\{a\}$, since inserting $a$ recovers the original support.
 \end{proof}
 
-\begin{lemma}[Per-site interaction weight]
-    \label{thm:area_site_weight}
-    \uses{thm:area_support_count}
-    \lean{ManyBody.sum_supportWeights_containing_le}
-    \leanok
-    Let $\mathcal F$ be a finite family of distinct supports, with weights
-    $w_X\le J$ and $J\ge0$. Suppose each support containing $a$ is contained
-    in $B$, where $a\in B$. Then
-    $\sum_{X\in\mathcal F:\,a\in X}w_X\le2^{|B|-1}J$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_support_count}
-    Bounding each summand by $J\ge0$ and applying the support-cardinality
-    bound to the subfamily of supports containing $a$ yields the estimate.
-\end{proof}
-
 \begin{lemma}[Weights meeting a region]
     \label{thm:area_region_weight}
     \lean{ManyBody.sum_supportWeights_meeting_le_sum_siteWeights,

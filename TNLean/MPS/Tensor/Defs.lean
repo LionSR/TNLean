@@ -3,15 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Order.Filter.AtTopBot.Basic
-import QICLean.Algebra.Matrix.MatrixKernelRigidity
-import QICLean.Kraus.Word
-import QICLean.Kraus.Injectivity
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Basic definitions for matrix product state tensors
@@ -43,6 +41,8 @@ On a nonzero bond space, trace-preserving normalization excludes an empty
 physical alphabet. Source: DCCSP17, arXiv:1708.00029, Section 2.1,
 left-canonical normalization.
 -/
+
+@[expose] public section
 
 universe u u' v v₁ v₂ v₃
 
@@ -258,10 +258,6 @@ theorem GaugeEquiv.toUnitGaugePhaseEquiv {A B : MPTensor α β} (h : GaugeEquiv 
   rcases h with ⟨X, hX⟩
   exact ⟨X, 1, by simp, fun i => by simpa using hX i⟩
 
-/-- `UnitGaugePhaseEquiv` is reflexive. -/
-theorem UnitGaugePhaseEquiv.refl (A : MPTensor α β) : UnitGaugePhaseEquiv A A :=
-  ⟨1, 1, by simp, fun i => by simp⟩
-
 /-- `UnitGaugePhaseEquiv` is symmetric. -/
 theorem UnitGaugePhaseEquiv.symm {A B : MPTensor α β} (h : UnitGaugePhaseEquiv A B) :
     UnitGaugePhaseEquiv B A := by
@@ -306,6 +302,16 @@ lemma evalWord_gauge (X : GL β ℂ)
         (X : Matrix β β ℂ) * Kraus.evalWord A w * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ)
   | [] => by simp [Kraus.evalWord]
   | i :: w => by simp [Kraus.evalWord, hX, evalWord_gauge X hX w, Matrix.mul_assoc]
+
+/-- Words of a gauge-phase transform: if `B i = ζ • (X * A i * X⁻¹)`, then every word of `B` is
+the conjugated word of `A` times `ζ` raised to the length of the word. -/
+lemma evalWord_gaugePhase (X : GL β ℂ) (ζ : ℂ)
+    (hX : ∀ i : α, B i = ζ • ((X : Matrix β β ℂ) * A i * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ)))
+    (w : List α) :
+    Kraus.evalWord B w = ζ ^ w.length •
+      ((X : Matrix β β ℂ) * Kraus.evalWord A w * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ)) := by
+  rw [show B = fun i => ζ • ((X : Matrix β β ℂ) * A i * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ)) from
+    funext hX, Kraus.evalWord_smul, evalWord_gauge X (fun _ => rfl)]
 
 /-- Gauge equivalent tensors generate the same MPV family. -/
 theorem GaugeEquiv.sameMPV {A B : MPTensor α β} : GaugeEquiv A B → SameMPV A B := by
@@ -380,52 +386,36 @@ theorem isNormal_of_gaugeEquiv {A B : MPTensor α β}
   obtain ⟨N, hNpos, hN⟩ := hA
   exact ⟨N, hNpos, isNBlkInjective_of_gaugeEquiv hN hGauge⟩
 
-/-- Gauge equivalence on the left and right transports a gauge-phase
-equivalence back to the original tensors. -/
-lemma gaugePhaseEquiv_of_gaugeEquiv_left_right
-    {A A' B B' : MPTensor α β}
-    (hAA' : GaugeEquiv A A')
-    (hA'B' : GaugePhaseEquiv A' B')
-    (hBB' : GaugeEquiv B B') :
-    GaugePhaseEquiv A B := by
-  obtain ⟨X, hX⟩ := hAA'
-  obtain ⟨Y, ζ, hζ, hY⟩ := hA'B'
-  obtain ⟨Z, hZ⟩ := hBB'
-  refine ⟨Z⁻¹ * Y * X, ζ, hζ, ?_⟩
-  intro i
-  have hB' : B' i = Z * B i * Z⁻¹ := hZ i
-  calc
-    B i = Z⁻¹ * B' i * Z := by
-      rw [hB']
-      simp [Matrix.mul_assoc]
-    _ = Z⁻¹ * (ζ • (Y * A' i * Y⁻¹)) * Z := by rw [hY i]
-    _ = ζ • (Z⁻¹ * (Y * A' i * Y⁻¹) * Z) := by
-          simp [Matrix.mul_assoc]
-    _ = ζ • (Z⁻¹ * (Y * (X * A i * X⁻¹) * Y⁻¹) * Z) := by rw [hX i]
-    _ = ζ • (((Z⁻¹ * Y * X : GL β ℂ) : Matrix β β ℂ) * A i *
-          (((Z⁻¹ * Y * X : GL β ℂ)⁻¹ : GL β ℂ) : Matrix β β ℂ)) := by
-      simp [Matrix.mul_assoc, mul_inv_rev]
+/-- If a nonzero multiple of `A` is gauge equivalent to `B`, then `A` and `B` are gauge-phase
+equivalent. -/
+theorem GaugeEquiv.gaugePhaseEquiv_of_smul {A B : MPTensor α β} {ζ : ℂ} (hζ : ζ ≠ 0)
+    (h : GaugeEquiv (ζ • A) B) : GaugePhaseEquiv A B := by
+  obtain ⟨X, hX⟩ := h
+  exact ⟨X, ζ, hζ, fun i => by simp [hX i]⟩
+
+/-- Gauge-phase equivalence across an equality of bond dimensions depends only on the gauge-phase
+classes of the two tensors, which may themselves be compared across equalities of bond
+dimensions. -/
+theorem gaugePhaseEquiv_cast_congr {D₁ D₂ E₁ E₂ : ℕ} (h₁ : D₁ = E₁) (h₂ : D₂ = E₂)
+    (hdim : D₁ = D₂) {A₁ : MPTensor α (Fin D₁)} {A₂ : MPTensor α (Fin D₂)}
+    {B₁ : MPTensor α (Fin E₁)} {B₂ : MPTensor α (Fin E₂)}
+    (hA : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h₁) A₁) B₁)
+    (hB : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h₂) A₂) B₂) :
+    GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A₁) A₂ ↔
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n))
+        (h₁.symm.trans (hdim.trans h₂))) B₁) B₂ := by
+  subst h₁ h₂ hdim
+  exact ⟨fun h => hA.symm.trans (h.trans hB), fun h => hA.trans (h.trans hB.symm)⟩
+
+/-- A tensor obtained from `A` by a unitary change of the bond basis and a phase is gauge-phase
+equivalent to `A`. -/
+theorem gaugePhaseEquiv_of_unitary {A B : MPTensor α β} {ω : ℂ} (hω : ‖ω‖ = 1)
+    (U : Matrix.unitaryGroup β ℂ)
+    (h : ∀ i, B i = ω • (U : Matrix β β ℂ) * A i * (U : Matrix β β ℂ)ᴴ) : GaugePhaseEquiv A B :=
+  ⟨Unitary.toUnits U, ω, norm_ne_zero_iff.1 (by rw [hω]; exact one_ne_zero), fun i => by
+    rw [h i, Matrix.smul_mul, Matrix.smul_mul]; rfl⟩
 
 end MPTensor
-
-namespace MPSTensor
-
-open MPTensor
-
-/-- Gauge equivalence on both sides transports a casted gauge-phase
-equivalence back to the original tensors. -/
-lemma gaugePhaseEquiv_of_gaugeEquiv_left_right_cast {α : Type*}
-    {D₁ D₂ : ℕ} (hdim : D₁ = D₂)
-    {A A' : MPTensor α (Fin D₁)} {B B' : MPTensor α (Fin D₂)}
-    (hAA' : GaugeEquiv A A')
-    (hA'B' : GaugePhaseEquiv
-      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A') B')
-    (hBB' : GaugeEquiv B B') :
-    GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
-  subst hdim
-  simpa using gaugePhaseEquiv_of_gaugeEquiv_left_right hAA' hA'B' hBB'
-
-end MPSTensor
 
 end
 

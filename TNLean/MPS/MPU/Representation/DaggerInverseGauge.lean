@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import QICLean.Kraus.Transfer
 
 /-!
 # Virtual gauges relating physical adjoints and group inverses
@@ -36,6 +42,8 @@ It also contains the following results.
   `MPOTensor.GroupFamily.IsRepresentation.sameMPV₂Pos_physicalAdjointTensor_inv`: physical adjoints
   and inverses in MPU representations.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -171,7 +179,8 @@ private theorem reindex_dependent_eq {ι : Type*} (D : ι → ℕ)
   subst hh
   rfl
 
-private noncomputable def unitaryReindex {D₁ D₂ : ℕ} (h : D₁ = D₂)
+/-- A unitary matrix transported along an equality of dimensions. -/
+noncomputable def unitaryReindex {D₁ D₂ : ℕ} (h : D₁ = D₂)
     (U : Matrix.unitaryGroup (Fin D₁) ℂ) :
     Matrix.unitaryGroup (Fin D₂) ℂ :=
   ⟨Matrix.reindex (finCongr h) (finCongr h) U,
@@ -186,7 +195,7 @@ private theorem unitaryReindex_dependent_eq {ι : Type*} (D : ι → ℕ)
   subst hh
   rfl
 
-@[simp] private theorem unitaryReindex_self {D : ℕ} (h : D = D)
+@[simp] theorem unitaryReindex_self {D : ℕ} (h : D = D)
     (U : Matrix.unitaryGroup (Fin D) ℂ) :
     unitaryReindex h U = U := by
   have hh : h = rfl := Subsingleton.elim _ _

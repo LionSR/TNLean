@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Square
-import Mathlib.Data.ZMod.Basic
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Shifted rectangular tiles in an open square
@@ -16,6 +18,8 @@ block supplies physical sites for purification.
 
 Local PEPS approximations on an open square, Sections II–III and Appendix A.
 -/
+
+@[expose] public section
 
 open ManyBody
 

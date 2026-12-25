@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.ObservableTransfer
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Ingredients of the decaying-correlation estimate
@@ -59,6 +63,8 @@ trace-preserving gauge. No such physical implication is claimed here.
   is required.
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix BigOperators InnerProductSpace
@@ -105,9 +111,9 @@ lemma exists_physicalObservableTransfer_eq {A : MPSTensor d D} {L : ℕ}
   ext i j
   simp only [Matrix.sum_apply, Matrix.smul_apply, map_sum, Matrix.conjTranspose_single,
     star_one, Matrix.single_mul_mul_single, smul_eq_mul]
-  rw [Finset.sum_eq_single i (fun x _ hx ↦ by simp [hx]) (by simp),
+  rw [Fintype.sum_eq_single i (fun x hx ↦ by simp [hx]),
     Finset.sum_comm,
-    Finset.sum_eq_single j (fun x _ hx ↦ by simp [hx]) (by simp)]
+    Fintype.sum_eq_single j (fun x hx ↦ by simp [hx])]
   refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
   rw [show Matrix.single b e (X b e) = X b e • Matrix.single b e (1 : ℂ) by
     rw [Matrix.smul_single, smul_eq_mul, mul_one], map_smul]

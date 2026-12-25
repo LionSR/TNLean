@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 
 /-!
 # Translation covariance of the orientation-adapted absorbing gauge
@@ -34,6 +36,8 @@ the class with the orientation of the edge convention accounted for.
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1544
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

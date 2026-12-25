@@ -19,29 +19,9 @@
     displayed values.
 \end{proof}
 
-\begin{lemma}[Principal density at the stronger rate]
-    \label{thm:arealaw-principal-density-eight-nu}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_final_principalDensity_le_eightNu}
-    \leanok
-    For every fixed $C\geq0$ and real $C_l$, there is a threshold before
-    $n$ and $W$ such that the floor and natural-division scales
-    obey $K\geq1$ and, uniformly over $1\leq W\leq n^\omega$,
-    \begin{align}
-        C\frac{n^e/m+(W/K)^{1/4}(\log n)^{C_l}}{n^{-\nu}}
-         & \leq n^{-8\nu}.
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:arealaw-source-density-scale}
-    With no scanner, entropy, or selection input needed for this numerical
-    statement, the arbitrary-rate rounded-scale theorem at rate $8\nu$ and
-    the two strict margins above yield the displayed bound.
-\end{proof}
-
 \begin{lemma}[Unchanged interval and stronger selected density]
     \label{thm:arealaw-selected-density-eight-nu}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_final_selectedDensity_le_eightNu}
+    \lean{TNLean.PEPS.AreaLaw.Scan.final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le}
     \leanok
     Under the same explicit target-mass, target-entropy, selected-dimension,
     shell-entropy and logarithmic-cap hypotheses as the modular selected
@@ -53,7 +33,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:arealaw-principal-density-eight-nu,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal}
+    \uses{thm:arealaw-source-density-final,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal}
     Evaluating the preceding numerical bound at twice the required coefficient
     bounds the principal term by $\eta/2$, while for each fixed physical
     system and weight the scaled replica remainder is eventually at most
@@ -64,7 +44,11 @@
 
 \begin{lemma}[Paper-rate charge energy and sharp comparison]
     \label{thm:arealaw-source-selected-sharp-energy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan,TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit,TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_energy,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceSelectedSharpEnergyThreshold,TNLean.PEPS.AreaLaw.Scan.CollarScan.two_le_sourceSelectedSharpEnergyThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceSelectedSharpEnergyThreshold,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.two_le_sourceSelectedSharpEnergyThreshold}
     \leanok
     Use the same original gapped-ground-state, graph, anchor, depth,
     whole-row geometry, target-volume, clearance and scale premises

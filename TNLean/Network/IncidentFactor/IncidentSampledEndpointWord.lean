@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
-import QICLean.Circuit.Party.Compression.SourceSampling.Samples
-import TNLean.Network.DistributedContraction.IncidentGateLabels
+module
+
+public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+public import TNLean.Network.DistributedContraction.IncidentGateLabels
 
 /-!
 # Sampled endpoint operations determined by incident labels
@@ -28,6 +30,8 @@ It also contains the following results.
 * `QuantumCircuit.Party.SourceCircuit.partyOp_sampledEndpointWord_eq_incidentSampledEndpointOp`:
   comparing the sampled endpoint operation with its incident construction.
 -/
+
+@[expose] public section
 
 section IncidentSampledEndpointWord
 

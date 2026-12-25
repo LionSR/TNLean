@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+import Mathlib.Tactic.Abel
 
 /-!
 # Winding obstruction to global dual-string deformation
@@ -13,6 +16,8 @@ specified elementary moves. Paths with the same torus endpoints can therefore
 belong to distinct generated homotopy classes. This keeps the finite version
 of SCP10, Lemma 6.14, separate from any claim about changing topological sectors.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

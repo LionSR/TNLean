@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Spectator transport for whole interval increments
@@ -22,6 +27,8 @@ It also contains the following results.
 * `MPSTensor.norm_suffixGroundProjection_comp_prefixDifference_le_active`: spectator extension of a
   grouped martingale error.
 -/
+
+@[expose] public section
 
 section WholeIncrementSpectatorTransport
 
@@ -320,29 +327,15 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
         exact hKernel (p * (n - 1) + p + p)
           (by rw [hK]; linarith only [Nat.mul_le_mul_left p hn2]))).trans_le
         (hDefect (p * (n - 1)))
-  rw [← two_mul] at hactive
-  let F (N a b : ℕ) : ℝ :=
-    ‖LinearMap.toContinuousLinearMap
-      ((LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A (2 * p) N).restrict fun i ↦ b - 2 * p ≤ i.val ∧ i.val + 2 *
-                p ≤ b).hamiltonian)).starProjection.toLinearMap.comp
-        (openPrefixGroundProjectionES A (2 * p) N a - openPrefixGroundProjectionES A (2 * p) N b))‖
-  change F (p * (n - 1) + p + p) (p * (n - 1) + p) (p * (n - 1) + p + p) ≤ ε at hactive
-  rw [hK] at hactive
-  have hspectator :
-      F (p * n + p + (p * M - (p * n + p))) (p * n) (p * n + p) ≤
-        F (p * n + p) (p * n) (p * n + p) :=
-    norm_suffixGroundProjection_comp_prefixDifference_le_active A
-      (R := 2 * p) (l := 2 * p) (n := p * n + p)
-      (r := p * M - (p * n + p)) (p := p * n) (by omega)
-  have hbound : F (p * M) (p * n) (p * n + p) ≤ ε := by
-    simpa only [Nat.add_sub_of_le (show p * n + p ≤ p * M by
-      simpa only [Nat.mul_succ] using Nat.mul_le_mul_left p hnM)] using
-        hspectator.trans hactive
-  simpa only [F, groupedIntervalGroundProjectionES,
+  rw [← two_mul, hK] at hactive
+  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show p * n + p ≤ p * M by
+    simpa only [Nat.mul_succ] using Nat.mul_le_mul_left p hnM)
+  rw [hr]
+  simp only [groupedIntervalGroundProjectionES,
     FrustrationFree.NestedGroundProjections.martingaleDifference,
-    groupedNestedGroundProjectionsES, Nat.mul_succ] using hbound
+    groupedNestedGroundProjectionsES, Nat.mul_succ]
+  exact (norm_suffixGroundProjection_comp_prefixDifference_le_active A
+    (Nat.le_add_right (p * n) p)).trans hactive
 
 end MPSTensor
 

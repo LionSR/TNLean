@@ -3,16 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Kraus.BlockedConfiguration
-import QICLean.Kraus.BlockingTransfer
+module
 
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Algebra.BigOperators.Fin
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Physical blocking of matrix product tensors
@@ -23,6 +20,8 @@ word and configuration identities of a blocked family are `Kraus.evalWord_block`
 Kronecker lifts of physical operators, canonical normalization, and matrix-product-vector
 statements.
 -/
+
+@[expose] public section
 
 open MPTensor
 

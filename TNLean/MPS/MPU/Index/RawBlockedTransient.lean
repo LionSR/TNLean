@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite-blocking transient obstructions for nonminimal MPUs
@@ -36,6 +39,8 @@ past the nilpotent virtual transient is strictly necessary:
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Section III--IV.
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

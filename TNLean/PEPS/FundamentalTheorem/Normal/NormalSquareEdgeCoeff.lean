@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The per-edge coefficient identity and absorbing gauge at interior square-lattice edges
@@ -43,6 +50,8 @@ It also contains the following results.
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1544
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section NormalSquareEdgeCoeff
 

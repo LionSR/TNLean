@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
+module
+
+public import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
+public import TNLean.QCA.Automorphism.InversePropagation
+public import Mathlib.Algebra.Order.Positive.Field
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Group homomorphism laws of the GNVW index
@@ -12,6 +17,8 @@ Defines the canonical positive-rational GNVW index for finite-propagation star-a
 homogeneous spin chain and proves the identity, composition, inverse, and bundled group homomorphism
 laws (GNVW `arXiv:0910.3675v2`, Thm 6, §7.2; CPSV `arXiv:1703.09188`, Appendix, lines 2292--2334).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 open StarSubalgebra (map_map map_mono map_id mem_map mem_comap)
@@ -146,7 +153,7 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
         ((complEquivMap ω₂ R0).symm.trans
           ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₁ 0)).symm.trans
             eR0))
-        ((complEquivMap Φ₁ _).symm.trans
+        ((complEquivMap Φ₁ (embeddedEvenSupportAlgebra hω₂' 0)).symm.trans
           ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₂' 0)).symm.trans
             eS0)))
   apply Subtype.ext; change (gnvwIndex h12 : ℚ) = (gnvwIndex hω₁ : ℚ) * (gnvwIndex hω₂ : ℚ)
@@ -172,6 +179,34 @@ open SiteDependentChain (complHom complHom_eq mem_starRange_iff starRange_comp s
   homogQuasiLocalEquiv_range regroupQuasiLocalEquiv regroupQuasiLocalEquiv_map regroupAut
   propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq gnvwIndex_eq_of_regionPreservingEquiv
   doubleSite strictMono_doubleSite)
+
+private lemma map_symm_map {A B : Type*} [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B] (e : A ≃⋆ₐ[ℂ] B)
+    (S : StarSubalgebra ℂ A) : (S.map e.toStarAlgHom).map e.symm.toStarAlgHom = S := by
+  rw [StarSubalgebra.map_map, show e.symm.toStarAlgHom.comp e.toStarAlgHom = StarAlgHom.id ℂ A
+    from StarAlgHom.ext e.symm_apply_apply, StarSubalgebra.map_id]
+
+/-- The image of a star-subalgebra along a zigzag of five isomorphisms. -/
+private lemma range_comp_zigzag {R A B C D E F : Type*} [Semiring R] [Algebra ℂ R] [StarRing R]
+    [StarModule ℂ R] [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]
+    [Semiring C] [Algebra ℂ C] [StarRing C] [StarModule ℂ C]
+    [Semiring D] [Algebra ℂ D] [StarRing D] [StarModule ℂ D]
+    [Semiring E] [Algebra ℂ E] [StarRing E] [StarModule ℂ E]
+    [Semiring F] [Algebra ℂ F] [StarRing F] [StarModule ℂ F]
+    (f : R →⋆ₐ[ℂ] A) (e₁ : A ≃⋆ₐ[ℂ] B) (e₂ : C ≃⋆ₐ[ℂ] B) (e₃ : C ≃⋆ₐ[ℂ] D) (e₄ : E ≃⋆ₐ[ℂ] D)
+    (e₅ : E ≃⋆ₐ[ℂ] F) {SB : StarSubalgebra ℂ B} {SC : StarSubalgebra ℂ C}
+    {SD : StarSubalgebra ℂ D} {SE : StarSubalgebra ℂ E} {SF : StarSubalgebra ℂ F}
+    (h₁ : f.range.map e₁.toStarAlgHom = SB) (h₂ : SC.map e₂.toStarAlgHom = SB)
+    (h₃ : SC.map e₃.toStarAlgHom = SD) (h₄ : SE.map e₄.toStarAlgHom = SD)
+    (h₅ : SE.map e₅.toStarAlgHom = SF) :
+    (((((e₁.trans e₂.symm).trans e₃).trans e₄.symm).trans e₅).toStarAlgHom.comp f).range = SF := by
+  have hchain : ((((f.range.map e₁.toStarAlgHom).map e₂.symm.toStarAlgHom).map
+      e₃.toStarAlgHom).map e₄.symm.toStarAlgHom).map e₅.toStarAlgHom = SF := by
+    rw [h₁, ← h₂, map_symm_map, h₃, ← h₄, map_symm_map, h₅]
+  rw [← hchain, StarSubalgebra.map_map, StarSubalgebra.map_map, StarSubalgebra.map_map,
+    StarSubalgebra.map_map, starRange_comp]
+  rfl
 
 lemma homogQuasiLocalEquiv_symm_map (γ : Type*) [Fintype γ] [DecidableEq γ] [Nonempty γ]
     (Δ : Finset ℤ) :
@@ -242,28 +277,24 @@ theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω�
   let Φ := regroupQuasiLocalEquiv (fun _ ↦ Fintype.card (Fin B → α)) strictMono_doubleSite
   have hexp Λ : expandedRegion B (SiteDependentChain.regroupExpand doubleSite Λ) =
       expandedRegion (2 * B) Λ := by
-    have hB : (0 : ℤ) < B := by exact_mod_cast NeZero.pos B
-    have h2B' : (0 : ℤ) < 2 * B := by omega
     ext z; simp only [mem_expandedRegion, Int.divModEquiv_apply, SiteDependentChain.regroupExpand,
       Finset.mem_biUnion, SiteDependentChain.regroupCell, doubleSite, Finset.mem_Ico]
-    have := Int.emod_add_mul_ediv z (B : ℤ); have := Int.emod_nonneg z hB.ne'
-    have := Int.emod_lt_of_pos z hB; have := Int.emod_add_mul_ediv z (2 * (B : ℤ))
-    have := Int.emod_nonneg z h2B'.ne'; have := Int.emod_lt_of_pos z h2B'; push_cast
-    exact ⟨fun ⟨n, hn, _, _⟩ ↦ by rwa [show z / (2 * (B : ℤ)) = n by nlinarith],
-      fun hz ↦ ⟨z / (2 * (B : ℤ)), hz, by nlinarith, by nlinarith⟩⟩
+    have hdiv : z / (2 * (B : ℤ)) = z / B / 2 := by
+      rw [mul_comm, Int.ediv_ediv_of_nonneg (Int.natCast_nonneg B)]
+    push_cast; rw [hdiv]
+    exact ⟨fun ⟨n, hn, _, _⟩ ↦ by rwa [show z / (B : ℤ) / 2 = n by omega],
+      fun hz ↦ ⟨z / B / 2, hz, by omega, by omega⟩⟩
   have hEq := gnvwIndex_eq_of_regionPreservingEquiv (hS₁.trans_regroupDouble hS₂)
     (propagatesWithin_homogConjugate hb₁₂) ((((Φ.trans HB.symm).trans KB).trans K2B.symm).trans H2B)
     (by rw [SiteDependentChain.regroupDim,
           show SiteDependentChain.regroupCell doubleSite 0 = {0, 1} by
             ext y; simp [SiteDependentChain.regroupCell, doubleSite]; omega,
           Finset.prod_pair (by omega)]; simp [← pow_add, two_mul])
-    (fun Λ ↦ by rw [starRange_trans _ H2B, starRange_trans _ K2B.symm, starRange_trans _ KB,
-      starRange_trans Φ HB.symm, starRange_comp (complHom Φ),
-      regroupQuasiLocalEquiv_map _ strictMono_doubleSite Λ,
-      homogQuasiLocalEquiv_symm_map (Fin B → α) _, complHom_eq KB,
-      quasiLocalBlocking_range α B _, hexp Λ, ← quasiLocalBlocking_range α (2 * B) Λ,
-      ← complHom_eq K2B, map_complHom_symm_map K2B, complHom_eq H2B,
-      homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ])
+    (fun Λ ↦ range_comp_zigzag _ Φ HB KB K2B H2B
+      (regroupQuasiLocalEquiv_map _ strictMono_doubleSite Λ)
+      (homogQuasiLocalEquiv_range (Fin B → α) _)
+      ((quasiLocalBlocking_range α B _).trans (by rw [hexp Λ]))
+      (quasiLocalBlocking_range α (2 * B) Λ) (homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ))
     fun x ↦ by simp only [Φ, HB, H2B, KB, K2B, regroupAut, blockedAutomorphism, trans_apply,
       apply_symm_apply, symm_apply_apply]
   rw [HasFinitePropagation.gnvwIndex_eq_blocked (hω₁.trans hω₂) (2 * B) hb₁₂,

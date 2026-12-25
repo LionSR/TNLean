@@ -66,7 +66,8 @@
         \label{eq:route_flux_updates}
     \end{align}
     while all other ordered coefficients (including exterior and crossing bonds) are unchanged, and ordered coefficients at periodic seams invert exactly when the positive step reverses the sorted edge.
-    This is a finite-torus specialization of the elementary movement in SCP10, Theorem~6.16, lines 2271--2305, not the complete four-endpoint braid \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    This is a finite-torus specialization of the elementary movement in SCP10,
+    Theorem~6.16, lines 2271--2305.
 \end{lemma}
 \begin{proof}\leanok
     Mapping $v_0,\ldots,v_5$ to the six-site tile in either axis gives two parallel chords with identical seam-sorting comparison.
@@ -81,7 +82,9 @@
     \leanok
     \uses{thm:peps_actual_route_flux_operation}
     On a finite torus with $L_x\ge 8$ and $L_y\ge 7$, indexing right, up, left, and down by $d\in\{0,1,2,3\}$, at every source position $v$ and direction $d$ there is a six-spin unitary $W_{v,d}$ (with global identity extension $\widehat W_{v,d}=W_{v,d}\otimes I$, chosen before $u$, $\theta$, and the vacancy proof) that implements the update (\ref{eq:route_flux_updates}) whenever the clockwise target holonomy satisfies $H_{\mathrm{target}}(u)=1$.
-    This is the elementary-operation consequence used in SCP10, Section~6.6, lines 2340--2423; no complete braid is asserted here \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    This is the elementary-operation consequence used in SCP10, Section~6.6, lines
+    2340--2423. The braid of two fluxes on the torus is
+    Lemma~\ref{thm:peps_torus_swept_physical_route_measurement}.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:peps_actual_route_flux_operation}, shifting the tile left ($d=2$) or down ($d=3$) and taking $W^*$ reverses the vacancy loop and substitutes the corresponding update from (\ref{eq:route_flux_updates}); adjoints and identity extensions preserve unitarity.

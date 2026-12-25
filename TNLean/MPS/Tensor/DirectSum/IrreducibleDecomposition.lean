@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Irreducible.InvariantProjection
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Iterated invariant-projection splitting: irreducible block decomposition
@@ -56,6 +61,8 @@ These are separate steps in the canonical-form construction.
 * Pérez-García, Verstraete, Wolf, and Cirac, Theorem Th:TIcanonical,
   proof lines 765–833.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix ComplexOrder MatrixOrder BigOperators

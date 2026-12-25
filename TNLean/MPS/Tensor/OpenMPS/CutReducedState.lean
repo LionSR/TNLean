@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.ManyBody.Entropy.Cut.RegionRank
-import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 
 /-!
@@ -15,6 +18,8 @@ The reduced density matrix at an internal cut has rank at most the bond dimensio
 No normalization is required. This is the rank estimate in the proof of
 Schuch–Wolf–Verstraete–Cirac, arXiv:0705.0292v2, Eq. (eps-lower), lines 247–264.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 open ManyBody (cutMatrix interval mem_interval)

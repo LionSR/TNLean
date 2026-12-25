@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
-import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.Submodule.Ker
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Inverting an injective blocked region
@@ -24,6 +28,8 @@ reading each crossing edge from the other side.
   `inj_isomorph`, lines 254--582 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

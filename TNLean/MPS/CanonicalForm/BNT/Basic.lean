@@ -3,21 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Analysis.Topology.MatrixRankClosed
-
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Topology.Algebra.Star
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import QICLean.Analysis.Subspace.FamilyImage
+import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Basis of normal tensors (BNT) and matching theory
@@ -79,6 +76,8 @@ Accordingly, `eventually_exists_invertible_changeBasis`,
 rather than equality at every length; see
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -457,20 +456,14 @@ private theorem injective_of_gaugePhaseEquiv_ortho
         atTop (nhds 1) := by
     simpa only [norm_one] using (hB_self j2).norm
   have hζ1_norm : ‖ζ1‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale hAA_norm_tendsto hBB1_norm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul
-        (A := A (f j1)) (B := B j1) (ζ := ζ1) hmpv1)
+    norm_eq_one_of_mpv_eq_pow_mul one_ne_zero hAA_norm_tendsto hBB1_norm fun N _ => hmpv1 N
   have hζ2_norm : ‖ζ2‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale hAA_norm_tendsto hBB2_norm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul
-        (A := A (f j1)) (B := B j2) (ζ := ζ2) hmpv2)
+    norm_eq_one_of_mpv_eq_pow_mul one_ne_zero hAA_norm_tendsto hBB2_norm fun N _ => hmpv2 N
   have hCross_eq : ∀ N : ℕ,
       mpvOverlap (α := Fin d) (B j1) (B j2) N =
       (ζ1 * star ζ2) ^ N *
         mpvOverlap (α := Fin d) (A (f j1)) (A (f j1)) N :=
-    mpvOverlap_cross_scale_of_mpv_eq_pow_mul
-      (A := A (f j1)) (B1 := B j1) (B2 := B j2) (ζ1 := ζ1) (ζ2 := ζ2)
-      hmpv1 hmpv2
+    fun N => mpvOverlap_cross_scale_of_mpv_eq_pow_mul (hmpv1 N) (hmpv2 N)
   have hNormζ : ‖ζ1 * star ζ2‖ = 1 := by
     have hζ2_star : ‖star ζ2‖ = ‖ζ2‖ := by simp
     rw [norm_mul, hζ2_star, hζ1_norm, hζ2_norm, mul_one]

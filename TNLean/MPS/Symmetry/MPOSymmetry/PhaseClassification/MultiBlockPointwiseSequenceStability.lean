@@ -3,9 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallMatching
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Multi-block pointwise sequence stability of regauged action `L`-matrices
@@ -30,6 +49,8 @@ normal MPS ground spaces with arbitrary fusion multiplicities `Nf a b c` and act
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650);
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -104,7 +125,8 @@ private theorem evalWord_mul_fusionThenActionSynthesis {r s d : ℕ} {χ : Fin r
     sequentialActionSynthesis WA a₀ b₀ x₀ ⟨⟨q'.1, q'.2.2⟩, ⟨y₀, q'.2.1⟩⟩
   let Sfus := fusionThenActionSynthesis WF WA a₀ b₀ x₀ ⟨⟨q.1, q.2.2⟩, ⟨y₀, q.2.1⟩⟩
   have hbi := sequentialAction_isBiorthogonal VA WA hAct a₀ b₀ x₀
-  obtain ⟨_, _, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA hD hSep
+  obtain ⟨_, _, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hA x).isNormal) hD hSep
   change W * Sfus = ∑ q', actionLMatrix WF VA WA a₀ b₀ x₀ y₀ q' q • (W * Sseq q')
   conv_lhs => rw [show W = _ from hbi.evalWord w hw]
   rw [Matrix.sum_mul, ← (sequentialActionPathEquiv a₀ b₀ x₀).sum_comp, Fintype.sum_sigma,
@@ -165,7 +187,8 @@ private theorem sequentialActionAnalysis_mul_evalWord {r s d : ℕ} {χ : Fin r 
   let Fanal := fusionThenActionAnalysis VF VA a₀ b₀ x₀
   let Fsynth := fusionThenActionSynthesis WF WA a₀ b₀ x₀
   have hbi := fusionThenAction_isBiorthogonal VF WF VA WA hF hAct a₀ b₀ x₀
-  obtain ⟨_, _, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA hD hSep
+  obtain ⟨_, _, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hA x).isNormal) hD hSep
   change S * W = ∑ q : FusionActionMultiplicity Nf M a₀ b₀ x₀ y₀,
     actionLMatrix WF VA WA a₀ b₀ x₀ y₀ p q • (Fanal ⟨⟨q.1, q.2.2⟩, ⟨y₀, q.2.1⟩⟩ * W)
   conv_lhs => rw [show W = _ from hbi.evalWord w hw]

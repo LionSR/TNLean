@@ -777,6 +777,25 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     $D_{c_0}^{-1}\tr(\delta_{ik}\Id)=\delta_{ik}$.
 \end{proof}
 
+\begin{lemma}[Trace duality for a finite family of matrices]
+    \label{thm:matrix_family_trace_duality}
+    \lean{LinearMap.BilinForm.toDual, Matrix.piTraceForm,
+        Matrix.piTraceForm_nondegenerate, Matrix.eq_top_of_pi_trace_separating}
+    \leanok
+    Every complex linear functional on $\prod_j\operatorname{Mat}_{D_j}(\mathbb C)$
+    has the form $M\mapsto\sum_j\tr(\Delta_jM_j)$ for some family
+    $\Delta$. Consequently, a linear subspace $W$ is the whole
+    product algebra if the only family satisfying
+    $\sum_j\tr(\Delta_jM_j)=0$ for every $M\in W$ is the zero family.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Because the matrix trace pairing is nondegenerate, its isomorphism with
+    the dual space applies to the restriction of the functional to each
+    summand. A proper subspace has a nonzero linear functional vanishing on
+    it, so the asserted separation condition excludes every proper subspace.
+\end{proof}
+
 \begin{lemma}[Existence of the counit]%
     \label{lem:mpoalg_fusion_counit_existence}
     \lean{MPOTensor.CompleteZipperFusionFamily.tracePairing,

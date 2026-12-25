@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
-import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
 import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Hastings' area law on the chain from Lemma 1
@@ -61,6 +62,8 @@ printed `2^{ξ' ln q}` of eq. `smd`. Documented in
   P08024, arXiv:0705.2024v4, `References/0705.2024/law16.tex`, lines 124–232, 234–242 and
   478–503.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open ManyBody (interval ChainInteraction)

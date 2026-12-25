@@ -3,11 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
 import QICLean.Algebra.Matrix.RankOneSandwich
-import TNLean.MPS.Operator.Unitary.Basic
 
 /-!
 # Simple matrix product unitary tensors
@@ -39,6 +38,8 @@ not reflected.  Accordingly the double layer uses `physicalAdjointTensor`, not
   Structure, Symmetries, and Topological Invariants", arXiv:1703.09188,
   Section III.A, lines 359--388 and Figures `II_Simple1.png`, `II_Simple2.png`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

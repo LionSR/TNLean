@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Bond-dimension reindexing of matrix product tensors
@@ -16,10 +17,9 @@ equality of bond dimensions.  The transport is expressed as an equivalence and
 implemented by reindexing both matrix coordinates along the induced equivalence
 of finite bond-index types.
 
-The accompanying lemmas identify this transport with the former raw type
-cast, describe its values at physical and bond coordinates, and record the
-transport of word evaluation together with the invariance of matrix product
-vectors, `SameMPV`, and `GaugePhaseEquiv`.
+The accompanying lemmas identify this transport with the type cast, describe its values at
+physical and bond coordinates, and record the transport of word evaluation together with the
+invariance of matrix product vectors, `SameMPV`, and `GaugePhaseEquiv`.
 
 ## Cast lemmas for MPSTensor dimension changes
 
@@ -28,10 +28,9 @@ the cast `cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A` preserves all re
 matrix product vectors, overlaps, injectivity, irreducibility, the left-canonical /
 trace-preserving condition `∑ Aᵢ† Aᵢ = I`, and gauge-phase equivalence.
 
-These lemmas were previously duplicated as private auxiliary results in
-`BNT/PermutationRigidityPrimitive`, `BNT/Construction`, and
-`CanonicalForm/Reduction`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -50,27 +49,6 @@ def reindex (h : D₁ = D₂) : MPTensor α (Fin D₁) ≃ MPTensor α (Fin D₂
 @[simp] theorem reindex_rfl (A : MPTensor α (Fin D)) :
     reindex (rfl : D = D) A = A := by
   ext i j k
-  rfl
-
-/-- The former type-cast transport agrees with bond-coordinate reindexing. -/
-@[simp] theorem cast_eq_reindex (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) :
-    cast (congrArg (fun n ↦ MPTensor α (Fin n)) h) A = reindex h A := by
-  subst h
-  simp
-
-/-- Reindexing a tensor at one physical index reindexes both matrix
-coordinates. -/
-theorem reindex_apply (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) (i : α) :
-    reindex h A i =
-      Matrix.reindex (finCongr h) (finCongr h) (A i) := by
-  rfl
-
-/-- At one physical index, bond reindexing agrees with dependent transport of
-the corresponding matrix value. -/
-theorem reindex_apply_eq_cast (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) (i : α) :
-    reindex h A i =
-      cast (congrArg (fun n => Matrix (Fin n) (Fin n) ℂ) h) (A i) := by
-  subst h
   rfl
 
 /-- Reindexing at physical and bond coordinates evaluates the original tensor
@@ -153,14 +131,6 @@ lemma isInjective_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂) (A :
     Kraus.IsInjective (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) ↔
       Kraus.IsInjective A := by
   subst h; simp
-
-/-- Casting the bond dimension preserves fixed-length block injectivity. -/
-lemma isNBlkInjective_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂)
-    (A : MPTensor α (Fin D₁)) (N : ℕ) :
-    Kraus.IsNBlkInjective (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) N ↔
-      Kraus.IsNBlkInjective A N := by
-  subst h
-  simp
 
 /-- Casting the bond dimension preserves irreducibility. -/
 lemma isIrreducibleFamily_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) :

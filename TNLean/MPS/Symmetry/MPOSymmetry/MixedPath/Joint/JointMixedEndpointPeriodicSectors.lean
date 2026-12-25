@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
 
 /-!
 # Periodic phase penalties of the joint mixed endpoint
@@ -21,6 +31,8 @@ of length two, where both directed translates remain in the sum.
 
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace Matrix MatrixOrder
 open ManyBody.Interaction (translationInvariant)
@@ -118,7 +130,7 @@ def JointMixedPeriodicActive
     (σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N) : Prop :=
   ∀ i : Fin N, jointMixedRowWeight (σ i) = 1 ∧ jointMixedColumnWeight (σ i) = 1
 
-private noncomputable local instance
+noncomputable local instance
     (σ : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N) :
     Decidable (JointMixedPeriodicActive σ) := Classical.propDecidable _
 

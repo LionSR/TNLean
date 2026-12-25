@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Controlled-Z / SIMPS circuit obstructions and phase separation
@@ -42,6 +46,8 @@ matrix product states; the unrestricted case remains open as documented in
   of range `3`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix BigOperators ScalarCohomology
@@ -73,19 +79,14 @@ theorem simpsTensor_isPinnedZeroSpanning : IsPinnedZeroSpanning simpsTensor 4 :=
   let u2 : Fin 4 → Fin 2 := ![1, 1, 0, 0]
   let u3 : Fin 4 → Fin 2 := ![1, 1, 0, 1]
   have h0 : simpsWordProd simpsTensor 0 u0 0 = !![(1 : ℂ), 0; 0, 1] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u0, simpsTensor_00]
+    simp [simpsWordProd, List.ofFn_succ, u0, simpsTensor_00, Matrix.one_fin_two]
   have h1 : simpsWordProd simpsTensor 0 u1 0 = !![(0 : ℂ), 1; 1, 0] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u1, simpsTensor_00, simpsTensor_01, simpsTensor_10]
+    simp [simpsWordProd, List.ofFn_succ, u1, simpsTensor_00, simpsTensor_01, simpsTensor_10]
   have h2 : simpsWordProd simpsTensor 0 u2 0 = !![(-1 : ℂ), 0; 0, 1] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u2, simpsTensor_00, simpsTensor_01, simpsTensor_10,
-        simpsTensor_11, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [simpsWordProd, List.ofFn_succ, u2, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+      simpsTensor_11]
   have h3 : simpsWordProd simpsTensor 0 u3 0 = !![(0 : ℂ), -1; 1, 0] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u3, simpsTensor_01, simpsTensor_10, simpsTensor_11,
-        Matrix.mul_apply, Fin.sum_univ_two]
+    simp [simpsWordProd, List.ofFn_succ, u3, simpsTensor_01, simpsTensor_10, simpsTensor_11]
   have hM : M = ((M 0 0 + M 1 1) / 2) • simpsWordProd simpsTensor 0 u0 0 +
       ((M 0 1 + M 1 0) / 2) • simpsWordProd simpsTensor 0 u1 0 +
       ((M 1 1 - M 0 0) / 2) • simpsWordProd simpsTensor 0 u2 0 +
@@ -103,8 +104,7 @@ theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsT
   have hinv_a : simpsTensor a 0 * simpsTensor a 0 = 1 := by
     fin_cases a
     · simp [simpsTensor_00]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [simpsTensor_10, Matrix.mul_apply, Fin.sum_univ_two]
+    · simp [simpsTensor_10, Matrix.one_fin_two]
   have h0b : simpsTensor 0 b = 1 := by
     fin_cases b
     · exact simpsTensor_00

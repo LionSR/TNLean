@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Same-label regions near a replacement, from an isolated star
@@ -29,6 +32,8 @@ lines 486–494; and `geometry:birth-separation`, lines 584–615.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

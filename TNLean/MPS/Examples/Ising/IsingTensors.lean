@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Rings.Zsqrt2Ring
+module
+
+public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
 
 /-!
 # The three topological-symmetry tensors of the Ising anyon chain
@@ -15,8 +17,7 @@ the same `ρ` (`Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, "Convent
 dictionary" and §1.1, verified by `checks/asym_ising_action_verify.py`). This file records the
 three tensors over `ℤ[√2]`, the `σ` strand scaled by `√2` so that every entry lies in the ring,
 the vanishing of the letters across sectors, and the normality of each tensor at blocking length
-one. The weighted bond object built from them and its compression are in `IsingGauge` and
-`IsingWeightedTwist`.
+one. The weighted bond object built from them and its compression are in `IsingWeightedTwist`.
 
 ## Main definitions
 
@@ -31,6 +32,8 @@ one. The weighted bond object built from them and its compression are in `IsingG
 * `IsingTwist.isingSigma_isNormal`, `IsingTwist.isingOne_isNormal`,
   `IsingTwist.isingPsi_isNormal`: the three tensors are normal at blocking length one.
 -/
+
+@[expose] public section
 
 namespace IsingTwist
 

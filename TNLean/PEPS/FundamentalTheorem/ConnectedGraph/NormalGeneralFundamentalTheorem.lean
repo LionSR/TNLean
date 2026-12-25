@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
-import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The Fundamental Theorem for normal PEPS
@@ -97,6 +105,8 @@ edge gauges.
   Section 3, theorem labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -462,7 +472,8 @@ open scoped BigOperators
 
 namespace TNLean.PEPS
 
-private abbrev isolatedGraph : SimpleGraph (Fin 3) := ⊥
+/-- The graph on three vertices without edges. -/
+abbrev isolatedGraph : SimpleGraph (Fin 3) := ⊥
 
 private instance : DecidableRel isolatedGraph.Adj :=
   inferInstanceAs (DecidableRel (⊥ : SimpleGraph (Fin 3)).Adj)

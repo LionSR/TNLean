@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
 
 /-!
 # Explicit thresholds for the two-family decomposition
@@ -28,9 +30,7 @@ above it.
 
 The primary thresholds `primaryScaleLimitThreshold` and
 `primaryScannerScaleThreshold` live with the primary scanner scale in
-`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`. The eventual statements
-`eventually_fine_clearance` and `eventually_beltReplacementScaleLimit` are
-derived from the explicit ones here.
+`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`.
 
 These are auxiliary to the explicit value of the constant in Theorem 1.1. The
 source asserts only the existence of that constant (`00-introduction.tex`,
@@ -46,6 +46,8 @@ lines 39–53), so none of these definitions formalizes a source label.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
-import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # Additivity of the corner extension and the kernel reduction of the cancellation
@@ -48,6 +52,8 @@ is determined by its `Q` and `univ \ R` residuals).  The result is the kernel tr
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

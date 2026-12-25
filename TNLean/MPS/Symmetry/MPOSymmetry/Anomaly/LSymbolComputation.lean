@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # Computing action L-symbols
@@ -16,6 +18,8 @@ from the actual action reduction. In addition, a possibly non-normal invariant l
 all positive-length periodic vectors with a normal tensor transports its dressed tree scalars
 to the normal tensor's selected L-symbol up to a scalar two-coboundary.
 -/
+
+@[expose] public section
 
 namespace MPOTensor.GroupFamily.ActionData
 

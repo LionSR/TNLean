@@ -3,14 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.Tensor
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import QICLean.Kraus.Transfer
 import QICLean.Channel.KrausMap.KrausFreedom
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Kraus.MixedMap.Basic
 import QICLean.Spectral.Radius.PowerDecay
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # String order: definitions and condition equivalences
@@ -32,6 +36,8 @@ The main equivalence theorems live in `TNLean.MPS.Symmetry.StringOrder`.
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008)
 * Wolf, *Quantum Channels & Operations*, Chapter 2
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder Kraus TNOperatorSpace
 

@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
 
 /-!
 # Fixed-length open-boundary chains with varying bond dimensions
@@ -43,6 +41,8 @@ These are the coordinate identities used in the minimal representation
 step of Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 section VaryingBondOBC
 

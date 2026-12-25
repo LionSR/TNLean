@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.TileWindows
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
-import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.ManyBody.Sites.RegisterPurification
-import TNLean.PEPS.Approximation.Local.TileWindows
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Pure tile states with prescribed window marginals
@@ -15,6 +18,8 @@ Start from the target's data marginal and impose the actual translated-window re
 rank reduction (`Matrix.exists_rank_sq_le_same_measurements`). Its low-rank representative fits in
 the physical purification sites of the same tile (`Matrix.exists_unit_purification_on_register`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix ComplexOrder

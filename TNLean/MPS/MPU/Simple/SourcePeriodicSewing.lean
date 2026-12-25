@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.SourceCuts
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 
 /-!
 # Raw periodic sewing of two source-cut arcs
@@ -27,6 +29,8 @@ $n=m=0$. The arcs have lengths $n+2$ and $m+2$ and overlap at both marked
 sites. In particular, this is not a claim that the second arc has length
 $(n+m+2)-(n+2)$, nor a proof of the phase-bearing operator identity `eq:UUU`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

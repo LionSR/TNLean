@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Defs
 import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 
 /-!
@@ -21,6 +25,8 @@ only on the exponents and that integer, before any physical system or scan is ch
   The argument is independently written from the manuscript; no upstream Lean
   proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan.ScannerExponents
 
@@ -62,12 +68,5 @@ theorem le_K_of_bandCountThreshold_le (X : ScannerExponents) (B : ℕ) {n : ℕ}
   unfold ScannerExponents.K
   rw [Nat.le_div_iff_mul_le (by omega)]
   exact_mod_cast hreal
-
-/-- Every fixed lower bound on the band count holds at all sufficiently large
-scales. The band count retains both floors and the integer division of
-`08-scanner.tex`, `scanner:scales`, lines 32–41. -/
-theorem eventually_le_K (X : ScannerExponents) (B : ℕ) :
-    ∀ᶠ n : ℕ in atTop, B ≤ X.K n :=
-  eventually_atTop.2 ⟨_, fun _ => le_K_of_bandCountThreshold_le X B⟩
 
 end TNLean.PEPS.AreaLaw.Scan.ScannerExponents

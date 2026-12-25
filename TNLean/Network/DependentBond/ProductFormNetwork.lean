@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Product.ProductForm
+public import TNLean.Network.DependentBond.DependentDiagonalContraction
+public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
-import QICLean.ManyBody.Sites.Product.ProductForm
-import TNLean.Network.DependentBond.DependentDiagonalContraction
-import TNLean.Network.DependentBond.DependentNetworkColumn
 
 /-!
 # Native edge-dependent operator network from a matrix product form
@@ -46,6 +50,8 @@ the native operator-network conversion here goes beyond the printed statement.
   `TNLean.Network.exists_operatorNetworkMatrix_truncatedExp_pow_of_polynomial_growth` —
   packaged network conversion and specializations to the truncated thermal operator.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -89,7 +95,7 @@ variable {near : V → V → Prop} {ρ : Matrix (ManyBody.Config X) (ManyBody.Co
 head legs of the local virtual configuration `η` at every distinct site `j` with `near v j`.
 Sites outside `{v} ∪ {j | near v j}` are filled arbitrarily via `hne`, and do not affect
 `P.coeff v` by `P.coeff_local v`. -/
-private def localIndexAssign (P : ManyBody.ProductForm X near ρ)
+def localIndexAssign (P : ManyBody.ProductForm X near ρ)
     (hne : ∀ j, Nonempty (P.Index j)) (v : V)
     (η : LocalConfig nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e)) v)
     (a : P.Index v) (j : V) : P.Index j :=

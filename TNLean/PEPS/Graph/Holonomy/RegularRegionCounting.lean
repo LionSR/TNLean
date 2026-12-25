@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
-import Mathlib.Basic.Complex.BigOperators
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Basic.Complex.Basic
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.ManyBody.Sites.Config
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Counting regular-bond assignments with a fixed boundary
@@ -28,6 +30,8 @@ It also contains the following results.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators

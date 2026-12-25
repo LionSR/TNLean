@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Sector irreducibility: orbit-sum lemmas
 
 This file contains the orbit-sum calculations used in the
 sector-irreducibility argument. Starting from cyclic sector projections, it
-shows that orbit iterates stay in the expected sector, remain orthogonal
-projections under the abstract one-step hypothesis `hProjStep`, and that the
-full orbit sum of a cyclic sector projection is `1`.
+shows that orbit iterates stay in the expected sector and that the full orbit
+sum of a cyclic sector projection is `1`.
 
 ## Main statements
 
@@ -20,8 +22,6 @@ full orbit sum of a cyclic sector projection is `1`.
   `Q` is fixed by `T^[m]`.
 * `orbit_iterate_supported_on_shifted_sector` — the `l`-th iterate stays in the
   shifted sector.
-* `orbit_iterate_isOrthogonalProjection` — orthogonal-projection structure is
-  preserved along the orbit under `hProjStep`.
 * `orbitSumProjection_eq_one_of_full_sector` — the orbit sum of a full sector
   projection is the identity.
 
@@ -29,6 +29,8 @@ full orbit sum of a cyclic sector projection is `1`.
 
 matrix product states, cyclic sectors, orbit sums
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset Complex
@@ -155,48 +157,6 @@ theorem orbit_iterate_supported_on_shifted_sector
           _ = k - ((⟨n, hn⟩ : Fin m) + 1) := by abel
           _ = k - ⟨n + 1, hn1⟩ := by rw [hsucc_fin]
       simpa [hshift] using And.intro hright hleft
-
-/-- Iterating a one-step projection-preservation statement along the cyclic sectors.
-
-For a general linear map, corner preservation alone does not imply that the image of an
-orthogonal projection is again an orthogonal projection. The hypothesis `hProjStep` isolates the
-one-step input actually needed for the orbit induction. -/
-theorem orbit_iterate_isOrthogonalProjection
-    [NeZero m]
-    {T : MatrixEnd D}
-    (P : Fin m → MatrixAlg D)
-    (hcyclic : ∀ k : Fin m, T (P (k + 1)) = P k)
-    (hMulLeft : ∀ k : Fin m, ∀ X : MatrixAlg D, T (P k * X) = T (P k) * T X)
-    (hMulRight : ∀ k : Fin m, ∀ X : MatrixAlg D, T (X * P k) = T X * T (P k))
-    (hProjStep :
-      ∀ k : Fin m, ∀ X : MatrixAlg D,
-        IsOrthogonalProjection X →
-        X * P k = X →
-        P k * X = X →
-        IsOrthogonalProjection (T X))
-    {k : Fin m} {Q : MatrixAlg D}
-    (hQproj : IsOrthogonalProjection Q)
-    (hQP : Q * P k = Q)
-    (hPQ : P k * Q = Q) :
-    ∀ l : Fin m, IsOrthogonalProjection ((T ^ (l : ℕ)) Q) := by
-  have hsupp :=
-    orbit_iterate_supported_on_shifted_sector
-      (P := P) hcyclic hMulLeft hMulRight (k := k) (Q := Q) hQP hPQ
-  suffices hmain : ∀ n : ℕ, ∀ hn : n < m, IsOrthogonalProjection ((T ^ n) Q) by
-    intro l
-    simpa using hmain (l : ℕ) l.is_lt
-  intro n
-  induction n with
-  | zero =>
-      intro _hn
-      simpa using hQproj
-  | succ n ih =>
-      intro hn1
-      have hn : n < m := Nat.lt_of_succ_lt hn1
-      have hproj_n : IsOrthogonalProjection ((T ^ n) Q) := ih hn
-      have hsupp_n := hsupp ⟨n, hn⟩
-      simpa [pow_succ'] using
-        hProjStep (k - ⟨n, hn⟩) ((T ^ n) Q) hproj_n hsupp_n.1 hsupp_n.2
 
 /-- The orbit sum of a full cyclic sector projection is the identity. -/
 theorem orbitSumProjection_eq_one_of_full_sector

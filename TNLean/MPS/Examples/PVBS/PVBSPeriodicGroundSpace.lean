@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Periodic vacuum uniqueness for the PVBS parent Hamiltonian
@@ -20,6 +24,8 @@ periodic ground space is precisely the vacuum span when `qᴺ ≠ 1`.
 equations (4), (6)–(8); the periodic closure is an elementary consequence
 of the printed local constraints.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

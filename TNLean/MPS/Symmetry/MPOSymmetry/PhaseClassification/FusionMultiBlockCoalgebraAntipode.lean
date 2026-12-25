@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
+import Mathlib.RingTheory.PiTensorProduct
 
 /-!
 # Coalgebra Anti-Homomorphism of the Multi-Block Weak-Hopf Antipode
@@ -19,6 +23,8 @@ Thm. 2.3):
 * `MultiBlockWeakHopfData.antipodeSwapCoprod` and `MultiBlockWeakHopfData.coprod_antipode`:
   `Δ_H(S(X)) = ∑ c^X_{p,q} kron(S(E_q), S(E_p))`, established via convolution associativity.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -58,14 +64,14 @@ private theorem mul_srcProj_apply (X : MultiBlockWeakHopfAlg M) (x : Fin s) (a :
     (p₁ p₂ : MultiBlockWeakHopfIdx M a) :
     (mbWeakHopfSrcProj M x * X) a p₁ p₂ = if p₁.1 = x then X a p₁ p₂ else 0 := by
   simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfSrcProj]
-  rw [Finset.sum_eq_single p₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+  rw [Fintype.sum_eq_single p₁ (fun _ h ↦ by simp [Ne.symm h])]
   by_cases h : p₁.1 = x <;> simp [h]
 
 private theorem mul_tgtProj_apply (X : MultiBlockWeakHopfAlg M) (y : Fin s) (a : Fin r)
     (p₁ p₂ : MultiBlockWeakHopfIdx M a) :
     (X * mbWeakHopfTgtProj M y) a p₁ p₂ = if p₂.2.1 = y then X a p₁ p₂ else 0 := by
   simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfTgtProj]
-  rw [Finset.sum_eq_single p₂ (fun _ _ h ↦ by simp [h]) (by simp)]
+  rw [Fintype.sum_eq_single p₂ (fun _ h ↦ by simp [h])]
   by_cases h : p₂.2.1 = y <;> simp [h]
 
 theorem coprod_srcProj (hd : MultiBlockWeakHopfData Nf M e dual F L K)
@@ -97,10 +103,10 @@ theorem coprod_srcProj (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       if x₂ = x then hd.coprod 1 a b (⟨z₁, y₁, i₁⟩, ⟨x₁, z₁', j₁⟩)
         (⟨z₂, y₂, i₂⟩, ⟨x₂, z₂', j₂⟩) else 0 := by
     rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single (⟨z₂, y₂, i₂⟩ : MultiBlockWeakHopfIdx M a)
-      (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [mbWeakHopfKron, hp]) (by simp)]
-    rw [Finset.sum_eq_single (⟨x₂, z₂', j₂⟩ : MultiBlockWeakHopfIdx M b)
-      (fun q _ hq ↦ by simp [mbWeakHopfKron, mbWeakHopfSrcProj, hq]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨z₂, y₂, i₂⟩ : MultiBlockWeakHopfIdx M a)
+      (fun p hp ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [mbWeakHopfKron, hp])]
+    rw [Fintype.sum_eq_single (⟨x₂, z₂', j₂⟩ : MultiBlockWeakHopfIdx M b)
+      (fun q hq ↦ by simp [mbWeakHopfKron, mbWeakHopfSrcProj, hq])]
     by_cases hx : x₂ = x <;> simp [mbWeakHopfKron, mbWeakHopfSrcProj, hx]
   rw [hLHS, hRHS]
   by_cases hx12 : x₁ = x₂
@@ -142,11 +148,11 @@ theorem coprod_tgtProj (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       if y₂ = y then hd.coprod 1 a b (⟨z₁, y₁, i₁⟩, ⟨x₁, z₁', j₁⟩)
         (⟨z₂, y₂, i₂⟩, ⟨x₂, z₂', j₂⟩) else 0 := by
     rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single (⟨z₂, y₂, i₂⟩ : MultiBlockWeakHopfIdx M a)
-      (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [mbWeakHopfKron, mbWeakHopfTgtProj, hp]) (by simp)]
-    rw [Finset.sum_eq_single (⟨x₂, z₂', j₂⟩ : MultiBlockWeakHopfIdx M b)
-      (fun q _ hq ↦ by simp [mbWeakHopfKron, hq]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨z₂, y₂, i₂⟩ : MultiBlockWeakHopfIdx M a)
+      (fun p hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [mbWeakHopfKron, mbWeakHopfTgtProj, hp])]
+    rw [Fintype.sum_eq_single (⟨x₂, z₂', j₂⟩ : MultiBlockWeakHopfIdx M b)
+      (fun q hq ↦ by simp [mbWeakHopfKron, hq])]
     by_cases hy : y₂ = y <;> simp [mbWeakHopfKron, mbWeakHopfTgtProj, hy]
   rw [hLHS, hRHS]
   by_cases hy12 : y₁ = y₂
@@ -203,12 +209,12 @@ private theorem sum_coprodCoeff_counitRightCoeff (hd : MultiBlockWeakHopfData Nf
       hd.lam x * (hd.lam u)⁻¹ * hd.coprod X e b
         (⟨u, u, ⟨0, by rw [hd.hMe]; simp⟩⟩, q₁) (⟨x, x, ⟨0, by rw [hd.hMe]; simp⟩⟩, q₂) := by
     intro u
-    rw [Finset.sum_eq_single (⟨e, ⟨u, u, ⟨0, by rw [hd.hMe]; simp⟩⟩,
+    rw [Fintype.sum_eq_single (⟨e, ⟨u, u, ⟨0, by rw [hd.hMe]; simp⟩⟩,
         ⟨x, x, ⟨0, by rw [hd.hMe]; simp⟩⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun p _ hp ↦ by simp [mbWeakHopfUnit_apply, hp]) (by simp)]
+      (fun p hp ↦ by simp [mbWeakHopfUnit_apply, hp])]
     simp only [mbWeakHopfUnit_apply, ↓reduceIte, coprodCoeff]; ring
   simp_rw [hinner, hd.coprod_counit_left]
-  rw [Finset.sum_eq_single q₁.2.1 (fun u _ hu ↦ by simp [hu]) (by simp)]
+  rw [Fintype.sum_eq_single q₁.2.1 (fun u hu ↦ by simp [hu])]
   simp only [mbWeakHopfDual, mul_tgtProj_apply]
   by_cases hq : q₂.2.1 = x
   · subst hq; simp only [and_self, ↓reduceIte]; field_simp [hd.hlam q₁.2.1, hd.hlam q₂.2.1]
@@ -228,12 +234,12 @@ private theorem sum_coprodCoeff_counitLeftCoeff (hd : MultiBlockWeakHopfData Nf 
       hd.lam v * (hd.lam y)⁻¹ * hd.coprod X a e
         (p₁, ⟨y, y, ⟨0, by rw [hd.hMe]; simp⟩⟩) (p₂, ⟨v, v, ⟨0, by rw [hd.hMe]; simp⟩⟩) := by
     intro v
-    rw [Finset.sum_eq_single (⟨e, ⟨y, y, ⟨0, by rw [hd.hMe]; simp⟩⟩,
+    rw [Fintype.sum_eq_single (⟨e, ⟨y, y, ⟨0, by rw [hd.hMe]; simp⟩⟩,
         ⟨v, v, ⟨0, by rw [hd.hMe]; simp⟩⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun q _ hq ↦ by simp [mbWeakHopfUnit_apply, hq]) (by simp)]
+      (fun q hq ↦ by simp [mbWeakHopfUnit_apply, hq])]
     simp only [mbWeakHopfUnit_apply, ↓reduceIte, coprodCoeff]; ring
   simp_rw [hinner, hd.coprod_counit_right]
-  rw [Finset.sum_eq_single p₂.1 (fun v _ hv ↦ by simp [Ne.symm hv]) (by simp)]
+  rw [Fintype.sum_eq_single p₂.1 (fun v hv ↦ by simp [Ne.symm hv])]
   simp only [mbWeakHopfDual, mul_srcProj_apply]
   by_cases hp : p₁.1 = y
   · subst hp; simp only [and_self, ↓reduceIte]; field_simp [hd.hlam p₂.1, hd.hlam p₁.1]
@@ -305,10 +311,10 @@ private theorem antipodeSwapCoprod_mul_coprod_one (hd : MultiBlockWeakHopfData N
     have hS : ∀ z : Fin s, (hd.antipode (mbWeakHopfUnit q) * mbWeakHopfSrcProj M z) a r₁ r₂ =
         if r₂.1 = z then hd.antipode (mbWeakHopfUnit q) a r₁ r₂ else 0 := fun z ↦ by
       simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfSrcProj]
-      rw [Finset.sum_eq_single r₂ (fun _ _ h ↦ by simp [h]) (by simp)]
+      rw [Fintype.sum_eq_single r₂ (fun _ h ↦ by simp [h])]
       by_cases hz : r₂.1 = z <;> simp [hz]
     simp_rw [hS]
-    rw [Finset.sum_eq_single r₂.1 (fun z _ hz ↦ by simp [Ne.symm hz]) (by simp)]
+    rw [Fintype.sum_eq_single r₂.1 (fun z hz ↦ by simp [Ne.symm hz])]
     simp only [↓reduceIte]
     by_cases hrs : s₂.2.1 = r₂.1
     · simp [hrs]
@@ -479,7 +485,7 @@ private theorem pairConv_antipodeSwap_coprod (hd : MultiBlockWeakHopfData Nf M e
     refine Finset.sum_congr rfl fun u _ ↦ congrArg _ ?_
     rw [mul_tgtProj_apply]
     simp only [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfTgtProj, mbWeakHopfSrcProj]
-    rw [Finset.sum_eq_single p₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+    rw [Fintype.sum_eq_single p₁ (fun _ h ↦ by simp [Ne.symm h])]
     by_cases hp : p₁ = p₂
     · subst hp; by_cases h1 : p₁.1 = u <;> by_cases h2 : p₁.2.1 = x <;> simp [h1, h2]
     · simp [hp]

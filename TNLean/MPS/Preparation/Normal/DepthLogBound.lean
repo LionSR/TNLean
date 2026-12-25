@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Preparation.Normal.BlockApproximationError
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Preparation in depth `O(log(N/ε))` with blocks of equal length
@@ -69,6 +77,8 @@ overlap estimate, not a claim that the optimal physical circuit depth has been h
 * [arXiv:2307.01696](https://arxiv.org/abs/2307.01696), Supplemental Material, proof of Theorem 1.
   The prescribed slope is a refinement using the quadratic overlap estimate.
 -/
+
+@[expose] public section
 
 open MPTensor
 

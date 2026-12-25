@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Algebra.Order.Interval.Set.Instances
-import Mathlib.Topology.Path
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Symmetric gapped interaction paths on a common physical space
@@ -26,6 +25,8 @@ assert the classification theorem. Nearest-neighbor rings have at least
 two sites; no convention for embedding two distinct sites into a one-site
 ring is needed.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

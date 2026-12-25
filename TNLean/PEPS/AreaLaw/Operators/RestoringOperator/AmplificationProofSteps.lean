@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
 import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
-import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Steps of the proof of Proposition 10.2 on the enlarged sites
@@ -41,6 +45,8 @@ It also records the supports of the restoring and column operators on these site
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Kronecker Matrix.Norms.L2Operator

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
 import QICLean.Algebra.Combinatorics.ZModIntCast
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coordinate values of the endpoints of a torus edge
@@ -21,6 +24,8 @@ and of an up edge that do not wrap, and the criterion for the storage order of e
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

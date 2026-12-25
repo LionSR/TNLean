@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import Mathlib.Data.ZMod.Basic
+module
+
+public import QICLean.Kraus.WordSpan
+public import TNLean.MPS.Tensor
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Word spans in cyclic matrix degrees
@@ -30,6 +34,8 @@ arXiv:quant-ph/0608197, canonical-form normalization, for the adjoint-word
 resolution; Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11)
 and Lemma existenceinteraction, for the intersection argument.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace MPSTensor

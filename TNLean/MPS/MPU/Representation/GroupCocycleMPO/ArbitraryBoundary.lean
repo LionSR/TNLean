@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Group matrix product operators from a three-cocycle: the arbitrary-boundary operators
@@ -50,6 +53,8 @@ particular on the range of `O_e`), `O_g† = O_{g⁻¹}` for unit-modulus `ω`, 
   *Classifying phases protected by matrix product operator symmetries using matrix product
   states*
 -/
+
+@[expose] public section
 
 noncomputable section
 

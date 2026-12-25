@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Designated supports cannot meet both receiving sides
@@ -42,6 +44,8 @@ at `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The proof is written independently from the manuscript; no upstream Lean
 proof is copied or adapted.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport truncationRadius_eq_of_mem_crossingTerms)
 

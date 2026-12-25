@@ -3,8 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+module
+
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Ising anyon chain: the sigma operator on the constant closed path
@@ -40,6 +45,8 @@ these `v`-free tensors. Documented in
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,16 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.BeltFanColors
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.BeltFanColors
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-import Mathlib.Topology.GDelta.Basic
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Initial region identifiers and their closed cover
@@ -47,6 +48,8 @@ It also contains the following results.
   initial birth regions.
 -/
 
+@[expose] public section
+
 open ManyBody (dyadicCell dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices dyadicLayer
   dyadicNeighborhood dyadicNeighborhood_contact_layer_eq dyadicNeighborhood_disjoint_later_layer
   fineLayerIndices occupiedCellIndices)
@@ -59,7 +62,8 @@ open scoped Fin.NatCast
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-private def runColor (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
+/-- The common colour of the slots in a run of adjacent fans. -/
+def runColor (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (family : CellFanSlot split → Fin 2) :
     CellFanRun o ℓ z split family → Fin 2 :=
   SimpleGraph.ConnectedComponent.lift family fun i j p _ ↦

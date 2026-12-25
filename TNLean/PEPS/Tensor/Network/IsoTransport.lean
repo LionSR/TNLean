@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
 
-import TNLean.PEPS.Tensor.Network.Defs
+public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Transport of PEPS tensors along a graph isomorphism
@@ -33,6 +35,8 @@ specialized to the torus translations.
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -101,7 +105,7 @@ theorem Tensor.transport_trans {Z : Type*} [LinearOrder Z] {G'' : SimpleGraph Z}
     all_goals subst_vars
     · rename_i z
       exact congrArg (fun F : IncidentEdge G'' z → Type => ∀ ie, F ie) (hFamily z)
-    · rename_i z η₂ p η₁ hη
+    · rename_i z η₁ p η₂ hη
       have hApp {F H : IncidentEdge G'' z → Type} (hFH : F = H)
           {f : ∀ i, F i} {g : ∀ i, H i} (hfg : HEq f g) (i : IncidentEdge G'' z) :
           HEq (f i) (g i) := by

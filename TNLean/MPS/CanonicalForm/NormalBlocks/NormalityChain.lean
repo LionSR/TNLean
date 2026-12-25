@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Construction
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
 import TNLean.MPS.Transfer.Primitivity.Bounds
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Normality consequences of TP-primitive irreducible blocks
@@ -43,6 +50,8 @@ shows that blocking keeps normality.
 
 matrix product states, canonical form, normality, blocking
 -/
+
+@[expose] public section
 
 open MPTensor
 

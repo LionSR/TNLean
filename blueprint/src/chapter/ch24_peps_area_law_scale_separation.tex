@@ -45,25 +45,3 @@ The following statements give the uniform scale separation used in
     $2^{a+b}=2^a2^b$ yields both bounds.
 \end{proof}
 
-\begin{lemma}[Uniform multiplicative separation]
-    \label{thm:area_law_uniform_scale_separation}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_dyadicScale_side_ratios}
-    \leanok
-    \uses{def:area_law_fine_belt_scales}
-    For every real number $M$, there is a nonnegative integer $K$, depending
-    only on $M$ and the fixed exponents independently of the origin, domain,
-    cut, and neighborhood radius, such
-    that for every nonnegative integer $k\ge K$,
-    \begin{align}
-        M t_k & \le r_k, \\
-        M r_k & \le s_k.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_scale_side_ratios}
-    By the unboundedness of powers of two, there is a nonnegative integer $d$
-    with $M<2^d$; for $K=10^7d$ and every $k\ge K$,
-    the preceding theorem gives $2^dt_k\le r_k$ and
-    $2^dr_k\le s_k$. Since the cell sides are positive, replacing $2^d$ by $M$
-    proves both inequalities.
-\end{proof}

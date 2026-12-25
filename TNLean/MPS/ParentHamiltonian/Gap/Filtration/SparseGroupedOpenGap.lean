@@ -3,8 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import Mathlib.Analysis.InnerProductSpace.Positive
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Sparse grouped open-chain energy bounds
@@ -19,6 +31,8 @@ These are quantitative consequences of Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(ii), lines 1131--1136, and the
 three-interval projector estimate of Section 6, Lemma `commutation` (ii).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace MatrixOrder
 

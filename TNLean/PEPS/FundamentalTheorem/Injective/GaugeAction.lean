@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Blocking
-import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
-import TNLean.PEPS.Tensor.Network.VirtualInsertion
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # Gauge action for the injective PEPS Fundamental Theorem
@@ -25,6 +25,8 @@ coefficients.
 * [Molnár, Schuch, Verstraete, Cirac, *Fundamental Theorem for injective PEPS*,
   arXiv:1804.04964, Section 3](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.Examples.Shift.ShiftStandardForms
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Conjugation phases of `U₁` and `U₂`
@@ -50,6 +57,8 @@ under conjugation for every $d > 0$,
   nontriviality of $\widetilde U_1$ and $\widetilde U_2$ for $d \equiv 2, 3 \pmod 4$.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 open Matrix
 
@@ -57,153 +66,15 @@ open Matrix
 
 section SwapDeterminant
 
-private def swapLastTranspositions (d : ℕ) :
-    ∀ n : ℕ, n ≤ d → Equiv.Perm (Fin (d + 1) × Fin (d + 1))
-  | 0, _ => 1
-  | k + 1, hk =>
-      Equiv.swap ((⟨k, by omega⟩ : Fin d).castSucc, Fin.last d)
-        (Fin.last d, (⟨k, by omega⟩ : Fin d).castSucc) *
-        swapLastTranspositions d k (by omega)
-
-private theorem sign_swapLastTranspositions (d : ℕ) :
-    ∀ (n : ℕ) (hn : n ≤ d),
-      Equiv.Perm.sign (swapLastTranspositions d n hn) = (-1 : ℤˣ) ^ n
-  | 0, _ => by simp [swapLastTranspositions]
-  | k + 1, hk => by
-      have hne : ((⟨k, by omega⟩ : Fin d).castSucc, Fin.last d) ≠
-          (Fin.last d, (⟨k, by omega⟩ : Fin d).castSucc) := fun h ↦
-        Fin.castSucc_ne_last _ (congrArg Prod.fst h)
-      rw [swapLastTranspositions, map_mul, Equiv.Perm.sign_swap hne,
-        sign_swapLastTranspositions d k (by omega), pow_succ']
-
-private theorem swapLastTranspositions_apply (d : ℕ) :
-    ∀ (n : ℕ) (hn : n ≤ d) (a b : Fin (d + 1)),
-      swapLastTranspositions d n hn (a, b) =
-        if a = Fin.last d ∧ (b : ℕ) < n then (b, Fin.last d)
-        else if b = Fin.last d ∧ (a : ℕ) < n then (Fin.last d, a)
-        else (a, b)
-  | 0, _, a, b => by simp [swapLastTranspositions]
-  | k + 1, hk, a, b => by
-      rw [swapLastTranspositions, Equiv.Perm.mul_apply,
-        swapLastTranspositions_apply d k (by omega) a b]
-      set c : Fin (d + 1) := (⟨k, by omega⟩ : Fin d).castSucc
-      have hc_val : (c : ℕ) = k := rfl
-      have hc_ne : c ≠ Fin.last d := Fin.castSucc_ne_last _
-      by_cases ha : a = Fin.last d
-      · subst ha
-        by_cases hbk : (b : ℕ) < k
-        · have hbc : b ≠ c := fun h ↦ by omega
-          have h1 : (b, Fin.last d) ≠ (c, Fin.last d) := fun h ↦ hbc (congrArg Prod.fst h)
-          have h2 : (b, Fin.last d) ≠ (Fin.last d, c) := fun h ↦ hc_ne (congrArg Prod.snd h).symm
-          have hbk' : (b : ℕ) < k + 1 := by omega
-          simp [hbk, hbk', Equiv.swap_apply_of_ne_of_ne h1 h2]
-        · by_cases hbe : (b : ℕ) = k
-          · have hbc : b = c := Fin.ext hbe
-            subst hbc
-            have hlt : (c : ℕ) < k + 1 := by omega
-            have hdk : ¬d < k := by omega
-            simp [hbk, hlt, hdk]
-          · have hgt : ¬(b : ℕ) < k + 1 := by omega
-            have hbc : b ≠ c := fun h ↦ hbe (by simpa [hc_val] using congrArg Fin.val h)
-            have h1 : (Fin.last d, b) ≠ (c, Fin.last d) := fun h ↦ hc_ne (congrArg Prod.fst h).symm
-            have h2 : (Fin.last d, b) ≠ (Fin.last d, c) := fun h ↦ hbc (congrArg Prod.snd h)
-            have hdk : ¬d < k := by omega
-            have hdk' : ¬d ≤ k := by omega
-            simp [hbk, hgt, hdk, hdk', Equiv.swap_apply_of_ne_of_ne h1 h2]
-      · by_cases hb : b = Fin.last d
-        · subst hb
-          by_cases hak : (a : ℕ) < k
-          · have hac : a ≠ c := fun h ↦ by omega
-            have h1 : (Fin.last d, a) ≠ (c, Fin.last d) := fun h ↦ hc_ne (congrArg Prod.fst h).symm
-            have h2 : (Fin.last d, a) ≠ (Fin.last d, c) := fun h ↦ hac (congrArg Prod.snd h)
-            have hak' : (a : ℕ) < k + 1 := by omega
-            simp [ha, hak, hak', Equiv.swap_apply_of_ne_of_ne h1 h2]
-          · by_cases hae : (a : ℕ) = k
-            · have hac : a = c := Fin.ext hae
-              subst hac
-              have hlt : (c : ℕ) < k + 1 := by omega
-              simp [ha, hak, hlt]
-            · have hgt : ¬(a : ℕ) < k + 1 := by omega
-              have hac : a ≠ c := fun h ↦ hae (by simpa [hc_val] using congrArg Fin.val h)
-              have h1 : (a, Fin.last d) ≠ (c, Fin.last d) := fun h ↦ hac (congrArg Prod.fst h)
-              have h2 : (a, Fin.last d) ≠ (Fin.last d, c) := fun h ↦ ha (congrArg Prod.fst h)
-              simp [ha, hak, hgt, Equiv.swap_apply_of_ne_of_ne h1 h2]
-        · have h1 : (a, b) ≠ (c, Fin.last d) := fun h ↦ hb (congrArg Prod.snd h)
-          have h2 : (a, b) ≠ (Fin.last d, c) := fun h ↦ ha (congrArg Prod.fst h)
-          simp [ha, hb, Equiv.swap_apply_of_ne_of_ne h1 h2]
-
 private theorem sign_prodComm (d : ℕ) :
     Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d)) = (-1 : ℤˣ) ^ (d * (d - 1) / 2) := by
-  induction d with
-  | zero =>
-      have h1 : Equiv.prodComm (Fin 0) (Fin 0) = 1 := Subsingleton.elim _ _
-      simp [h1]
-  | succ d ih =>
-      let p : Fin (d + 1) × Fin (d + 1) → Prop := fun x ↦ x.1 ≠ Fin.last d ∧ x.2 ≠ Fin.last d
-      let f : Fin d × Fin d ≃ Subtype p :=
-        { toFun := fun x ↦
-            ⟨(x.1.castSucc, x.2.castSucc), ⟨Fin.castSucc_ne_last _, Fin.castSucc_ne_last _⟩⟩
-          invFun := fun y ↦ (y.val.1.castPred y.property.1, y.val.2.castPred y.property.2)
-          left_inv := fun ⟨a, b⟩ ↦ by simp
-          right_inv := fun ⟨⟨a, b⟩, ha, hb⟩ ↦ by ext <;> simp }
-      have hfact : Equiv.prodComm (Fin (d + 1)) (Fin (d + 1)) =
-          swapLastTranspositions d d le_rfl *
-            Equiv.Perm.extendDomain (Equiv.prodComm (Fin d) (Fin d)) f := by
-        ext ⟨a, b⟩ <;> simp only [Equiv.prodComm_apply, Prod.swap, Equiv.Perm.mul_apply]
-        · by_cases ha : a = Fin.last d
-          · subst ha
-            have hnp : ¬p (Fin.last d, b) := fun h ↦ h.1 rfl
-            rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hnp,
-              swapLastTranspositions_apply d d le_rfl]
-            by_cases hb : b = Fin.last d
-            · subst hb; simp
-            · have hblt : (b : ℕ) < d := Fin.val_lt_last hb
-              simp [hblt]
-          · by_cases hb : b = Fin.last d
-            · subst hb
-              have hnp : ¬p (a, Fin.last d) := fun h ↦ h.2 rfl
-              rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hnp,
-                swapLastTranspositions_apply d d le_rfl]
-              have halt : (a : ℕ) < d := Fin.val_lt_last ha
-              simp [ha, halt]
-            · have hext :
-                  Equiv.Perm.extendDomain (Equiv.prodComm (Fin d) (Fin d)) f (a, b) = (b, a) := by
-                have := Equiv.Perm.extendDomain_apply_image
-                  (Equiv.prodComm (Fin d) (Fin d)) f (a.castPred ha, b.castPred hb)
-                simpa [f] using this
-              rw [hext, swapLastTranspositions_apply d d le_rfl]
-              simp [ha, hb]
-        · by_cases ha : a = Fin.last d
-          · subst ha
-            have hnp : ¬p (Fin.last d, b) := fun h ↦ h.1 rfl
-            rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hnp,
-              swapLastTranspositions_apply d d le_rfl]
-            by_cases hb : b = Fin.last d
-            · subst hb; simp
-            · have hblt : (b : ℕ) < d := Fin.val_lt_last hb
-              simp [hblt]
-          · by_cases hb : b = Fin.last d
-            · subst hb
-              have hnp : ¬p (a, Fin.last d) := fun h ↦ h.2 rfl
-              rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hnp,
-                swapLastTranspositions_apply d d le_rfl]
-              have halt : (a : ℕ) < d := Fin.val_lt_last ha
-              simp [ha, halt]
-            · have hext :
-                  Equiv.Perm.extendDomain (Equiv.prodComm (Fin d) (Fin d)) f (a, b) = (b, a) := by
-                have := Equiv.Perm.extendDomain_apply_image
-                  (Equiv.prodComm (Fin d) (Fin d)) f (a.castPred ha, b.castPred hb)
-                simpa [f] using this
-              rw [hext, swapLastTranspositions_apply d d le_rfl]
-              simp [ha, hb]
-      rw [hfact, map_mul, sign_swapLastTranspositions, Equiv.Perm.sign_extendDomain, ih, ← pow_add]
-      congr 1
-      cases d with
-      | zero => rfl
-      | succ m =>
-          have hmul : (m + 1 + 1) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by ring
-          change m + 1 + (m + 1) * m / 2 = (m + 1 + 1) * (m + 1) / 2
-          rw [hmul, Nat.add_mul_div_left _ _ two_pos, Nat.add_comm]
+  let e : Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d)) ≃ Fin d :=
+    { toFun := fun x ↦ x.val.1
+      invFun := fun a ↦ ⟨(a, a), rfl⟩
+      left_inv := fun ⟨⟨a, b⟩, h⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst h).symm)
+      right_inv := fun _ ↦ rfl }
+  rw [Equiv.Perm.sign_of_pow_two_eq_one (by ext x <;> rfl), Fintype.card_congr e,
+    Fintype.card_prod, Fintype.card_fin, Nat.mul_sub_one]
 
 /-- **Determinant of the two-spin swap operator.** On $\mathbb C^d \otimes \mathbb C^d$, the swap
 exchanges the $d(d-1)/2$ unordered pairs of distinct basis states, so
@@ -228,29 +99,9 @@ theorem Matrix.det_swapMatrix_eq_one_of_mod_four {d : ℕ} (hd : d % 4 = 0 ∨ d
     (Matrix.swapMatrix d).det = 1 := by
   rw [Matrix.det_swapMatrix]
   refine Even.neg_one_pow ?_
-  have hq := Nat.div_add_mod d 4
-  rcases hd with h | h <;> rw [h] at hq
-  · cases h4 : d / 4 with
-    | zero =>
-        have : d = 0 := by omega
-        subst this; simp
-    | succ k =>
-        have hd_eq : d = 4 * (k + 1) := by omega
-        rw [hd_eq]
-        refine ⟨(k + 1) * (4 * (k + 1) - 1), ?_⟩
-        have hcalc : 4 * (k + 1) * (4 * (k + 1) - 1) = 2 * (2 * ((k + 1) * (4 * (k + 1) - 1))) := by
-          ring
-        rw [hcalc, Nat.mul_div_cancel_left _ two_pos]
-        ring
-  · have hd_eq : d = 4 * (d / 4) + 1 := by omega
-    rw [hd_eq]
-    refine ⟨(4 * (d / 4) + 1) * (d / 4), ?_⟩
-    have hcalc : (4 * (d / 4) + 1) * (4 * (d / 4) + 1 - 1) =
-        2 * (2 * ((4 * (d / 4) + 1) * (d / 4))) := by
-      have : 4 * (d / 4) + 1 - 1 = 4 * (d / 4) := by omega
-      rw [this]; ring
-    rw [hcalc, Nat.mul_div_cancel_left _ two_pos]
-    ring
+  obtain ⟨q, rfl | rfl⟩ : ∃ q, d = 4 * q ∨ d = 4 * q + 1 := ⟨d / 4, by omega⟩
+  · exact ⟨q * (4 * q - 1), by rw [mul_assoc]; omega⟩
+  · exact ⟨q * (4 * q + 1), by rw [Nat.add_sub_cancel]; ring_nf; omega⟩
 
 /-- The swap determinant equals $-1$ whenever $d \equiv 2$ or $3 \pmod 4$.
 
@@ -259,24 +110,11 @@ theorem Matrix.det_swapMatrix_eq_neg_one_of_mod_four {d : ℕ} (hd : d % 4 = 2 �
     (Matrix.swapMatrix d).det = -1 := by
   rw [Matrix.det_swapMatrix]
   refine Odd.neg_one_pow ?_
-  have hq := Nat.div_add_mod d 4
-  rcases hd with h | h <;> rw [h] at hq
-  · have hd_eq : d = 4 * (d / 4) + 2 := by omega
-    rw [hd_eq]
-    refine ⟨4 * (d / 4) * (d / 4) + 3 * (d / 4), ?_⟩
-    have hcalc : (4 * (d / 4) + 2) * (4 * (d / 4) + 2 - 1) =
-        2 * (2 * (4 * (d / 4) * (d / 4) + 3 * (d / 4)) + 1) := by
-      have : 4 * (d / 4) + 2 - 1 = 4 * (d / 4) + 1 := by omega
-      rw [this]; ring
-    rw [hcalc, Nat.mul_div_cancel_left _ two_pos]
-  · have hd_eq : d = 4 * (d / 4) + 3 := by omega
-    rw [hd_eq]
-    refine ⟨4 * (d / 4) * (d / 4) + 5 * (d / 4) + 1, ?_⟩
-    have hcalc : (4 * (d / 4) + 3) * (4 * (d / 4) + 3 - 1) =
-        2 * (2 * (4 * (d / 4) * (d / 4) + 5 * (d / 4) + 1) + 1) := by
-      have : 4 * (d / 4) + 3 - 1 = 4 * (d / 4) + 2 := by omega
-      rw [this]; ring
-    rw [hcalc, Nat.mul_div_cancel_left _ two_pos]
+  obtain ⟨q, rfl | rfl⟩ : ∃ q, d = 4 * q + 2 ∨ d = 4 * q + 3 := ⟨d / 4, by omega⟩
+  · exact ⟨4 * q ^ 2 + 3 * q, by
+      rw [show 4 * q + 2 - 1 = 4 * q + 1 by omega]; ring_nf; omega⟩
+  · exact ⟨4 * q ^ 2 + 5 * q + 1, by
+      rw [show 4 * q + 3 - 1 = 4 * q + 2 by omega]; ring_nf; omega⟩
 
 end SwapDeterminant
 

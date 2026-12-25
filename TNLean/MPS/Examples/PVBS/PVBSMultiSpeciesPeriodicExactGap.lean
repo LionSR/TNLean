@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Exact Multi-Species Periodic PVBS Thermodynamic Spectral Gap
@@ -43,6 +52,8 @@ exchange phase matrix `η`, and every noncritical parameter vector `q : Fin n �
   Gapped Phases", Comm. Math. Phys. 329, 509–544 (2014), arXiv:1212.3718, Sections 2–3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -54,19 +65,9 @@ open LinearMap (ker)
 open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
+
 variable {n : ℕ}
 
 /-! ### Section 1: Conjectured gap and maximum contraction modulus -/

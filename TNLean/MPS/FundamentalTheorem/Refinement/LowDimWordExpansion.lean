@@ -3,7 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Low-dimensional word expansion and arbitrary-dimension skew-symmetric expansion
@@ -35,6 +45,8 @@ subspaces (`d ≥ 3`) for arXiv:1708.00029, Theorem 4.1; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mem_map mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
@@ -50,8 +62,7 @@ namespace Matrix
 /-! ## Section 1: Recursive `wordExpand` and irreducibility non-annihilation -/
 
 /-- Recursive decomposition `wordExpand S K (p + 1) = S * wordExpand S K p + wordExpand S K p * S`
-for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem wordExpand_succ {R : Type*} [Ring R] [Algebra ℂ R]
     (S K : Submodule ℂ R) {p : ℕ} (hp : 0 < p) :
     wordExpand S K (p + 1) = S * wordExpand S K p + wordExpand S K p * S := by
@@ -88,8 +99,7 @@ theorem wordExpand_succ {R : Type*} [Ring R] [Algebra ℂ R]
         wordExpand S K p ≤ (wordExpand S K (p + 1)).comap (LinearMap.mulRight ℂ x)) hy
 
 /-- Left non-annihilation by powers of an irreducible subspace `S ≤ M_d(ℂ)` (`d ≥ 2`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem pow_mul_ne_zero_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -110,8 +120,7 @@ theorem pow_mul_ne_zero_of_irreducible {d : ℕ} (hd : 2 ≤ d)
       rw [pow_succ']; exact mul_mem_mul hXS hY
 
 /-- Right non-annihilation by powers of an irreducible subspace `S ≤ M_d(ℂ)` (`d ≥ 2`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem mul_pow_ne_zero_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -136,8 +145,7 @@ theorem mul_pow_ne_zero_of_irreducible {d : ℕ} (hd : 2 ≤ d)
 /-! ## Section 2: Universal dimension lower bounds `≥ 2` and `≥ 3` -/
 
 /-- For any irreducible subspace `S ≤ M_d(ℂ)` (`d ≥ 2`) and any subspace `M ≤ M_d(ℂ)` with
-`dim M ≥ 2`, `dim (S * M + M * S) ≥ 2`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim M ≥ 2`, `dim (S * M + M * S) ≥ 2`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem two_le_finrank_mul_add_mul_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S M : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -174,8 +182,7 @@ theorem two_le_finrank_mul_add_mul_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     rw [← Matrix.smul_mul, hc, Matrix.mul_assoc, hY₀X₂, Matrix.mul_zero])).resolve_left hc0)
 
 /-- For any irreducible `S ≤ M_d(ℂ)` (`d ≥ 2`), `dim K ≥ 2` implies `dim (wordExpand S K p) ≥ 2`
-for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem two_le_finrank_wordExpand_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -189,8 +196,7 @@ theorem two_le_finrank_wordExpand_of_irreducible {d : ℕ} (hd : 2 ≤ d)
         (two_le_finrank_wordExpand_of_irreducible hd hIrr hK (Nat.succ_pos p))
 
 /-- For any irreducible subspace `S ≤ M_d(ℂ)` (`d ≥ 2`) and any subspace `M ≤ M_d(ℂ)` with
-`dim M ≥ 3`, `dim (S * M + M * S) ≥ 3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim M ≥ 3`, `dim (S * M + M * S) ≥ 3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem three_le_finrank_mul_add_mul_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S M : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -285,8 +291,7 @@ theorem three_le_finrank_mul_add_mul_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     rw [← Matrix.smul_mul, hc, Matrix.mul_assoc, hC₀X₂, Matrix.mul_zero])).resolve_left hc0)
 
 /-- For any irreducible `S ≤ M_d(ℂ)` (`d ≥ 2`), `dim K ≥ 3` implies `dim (wordExpand S K p) ≥ 3`
-for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+for every `p > 0`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem three_le_finrank_wordExpand_of_irreducible {d : ℕ} (hd : 2 ≤ d)
     {S K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -346,8 +351,7 @@ private theorem leftMulCoordMatrix_mulVec {d n r : ℕ}
 subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) with `dim S ≥ 4` satisfies `dim (S ^ p) ≥ 4` for every `p > 0`.
 Proved by applying rectangular rank-`≤ 2` `(n - 1, 1)`-compression at `m = 3`, `n ≥ 4` to the
 left-multiplication action of `S` from `S ^ q` to `S ^ (q + 1)` at the minimal counterexample.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem four_le_finrank_pow_of_irreducible {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -398,8 +402,10 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
       LinearEquiv.map_zero]
   have hNoL : ∀ y : Fin 3 → ℂ, (∀ A ∈ range Φ, Aᵀ *ᵥ y = 0) → y = 0 := fun y hy => by
     let φ : T →ₗ[ℂ] ℂ :=
-      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by simp [dotProduct_add]⟩,
-        fun _ _ => by simp [dotProduct_smul]⟩
+      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by rw [LinearEquiv.map_add, dotProduct_add]⟩,
+        fun c t => by
+          change y ⬝ᵥ bT.equivFun (c • t) = c • (y ⬝ᵥ bT.equivFun t)
+          rw [LinearEquiv.map_smul, dotProduct_smul]⟩
     have hLe : S * M ≤ (ker φ).map T.subtype := Submodule.mul_le.mpr fun X hX Y hY =>
       ⟨⟨X * Y, hSM ▸ mul_mem_mul hX hY⟩, mem_ker.mpr <| by
         have hdot : y ⬝ᵥ (Φ ⟨X, hX⟩ *ᵥ bM.equivFun ⟨Y, hY⟩) = 0 := by
@@ -469,7 +475,9 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hW'eq.symm ▸ hComp' _ ⟨⟨X, hX⟩, rfl⟩ v hvV')
     rw [hΦmulVec] at hc
     exact Submodule.mem_span_singleton.mpr ⟨c, by
-      simpa [C] using congrArg (fun u => (bT.equivFun.symm u).val) hc⟩
+      change c • (bT.equivFun.symm w₀).val = _
+      rw [← SetLike.val_smul, ← LinearEquiv.map_smul, hc, LinearEquiv.symm_apply_apply]
+      rfl⟩
   obtain ⟨i₀, j₀, hCij⟩ : ∃ i₀ j₀ : Fin d, C i₀ j₀ ≠ 0 := by_contra fun h => hCne (Matrix.ext (by
     push Not at h; exact h))
   let η : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ :=
@@ -547,8 +555,7 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
 
 /-- **Arbitrary-dimension word expansion for irreducible subspaces of dimension at most `4`.**
 Every irreducible complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) with `dim S ≤ 4` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_irreducible_finrank_le_four {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -593,8 +600,7 @@ theorem hasWordExpansion_of_irreducible_finrank_le_four {d : ℕ}
 
 /-- **Arbitrary-dimension skew-symmetric square surjectivity (`d ≥ 3`).**
 If `S ≤ M_d(ℂ)` (`d ≥ 3`) is left-right equivalent to `Skew_d(ℂ)`, then `S * S = ⊤`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
@@ -694,7 +700,7 @@ theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
 /-- **Rank-`(d - 1)` left-multiplication expansion for skew-equivalent subspaces.**
 If `S ≤ P⁻¹ * Skew_d(ℂ) * Q⁻¹` contains a matrix `A` of rank `d - 1`, then `dim K ≤ dim (S * K)`
 for every `K ≤ S` (via left-multiplication injectivity of `A` on `K`). Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_mul_of_le_equiv_skew_of_rank_pred {d : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
@@ -807,8 +813,7 @@ private theorem skewPairMat_mulVec_eq_zero_coord {d : ℕ} {v : Fin d → ℂ}
 
 /-- **Arbitrary-dimension word expansion for left-right skew-symmetric subspaces (`d ≥ 3`).**
 For any invertible `P, Q ∈ M_d(ℂ)` (`d ≥ 3`), the subspace `S = P⁻¹ * Skew_d(ℂ) * Q⁻¹` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)

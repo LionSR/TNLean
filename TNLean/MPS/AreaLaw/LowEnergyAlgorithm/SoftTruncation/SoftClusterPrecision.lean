@@ -3,22 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Module
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-import QICLean.Analysis.Subspace.ViableSubspace
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Twirl
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # Scalar budgets for physical soft clusters
@@ -38,6 +39,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_uniform_clusters`: physical soft clusters with
   uniform numerical precision.
 -/
+
+@[expose] public section
 
 section SoftClusterPrecisionSection
 

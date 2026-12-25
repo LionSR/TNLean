@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
-import TNLean.PEPS.AreaLaw.Collar.Scales.SourceSelectedEnergyPower
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SourceSelectedEnergyPower
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Paper-rate energy at the same source-selected charge point
@@ -29,6 +29,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 457–533 and 839–911, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (abs_log_card_and_selectedSchmidtEntropy_sub_le designatedSupport
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)
@@ -51,25 +53,24 @@ open SpectralFilter ActualTerminals
 
 /-- The explicit threshold of the paper-rate selected energy: the selected sharp-comparison
 threshold, the `n^(-8ν)` selected-density threshold with the transport coefficient
-`transportLogCoefficient q Ctr Cent eent Cen een` and exponent `transportLogExponent eent een`,
+`transportCapCoefficient q Ctr` and exponent `transportCapExponent`,
 the selected-energy threshold with the actual charge-energy coefficient, the target-entropy
 continuity threshold, the threshold for `4 ≤ n^ν`, and `n ≥ 3` (`08-scanner.tex`,
 lines 457–533 and 839–911). -/
 noncomputable def sourceSelectedSharpEnergyThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr Cent eent Cen een : ℝ) : ℕ :=
+    (multiplicity : ℕ) (P Ce Ctr : ℝ) : ℕ :=
   max (sourceSelectedSharpThreshold q R Ctr g C₁ C_T multiplicity P)
-    (max (finalSelectedDensityThreshold q Ce C₁ (transportLogCoefficient q Ctr Cent eent Cen een)
-        (transportLogExponent eent een))
-      (max (finalSelectedEnergyThreshold (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
-          (transportLogExponent een (een + 1 / 8)) g)
+    (max (finalSelectedDensityThreshold q Ce C₁ (transportCapCoefficient q Ctr)
+        transportCapExponent)
+      (max (finalSelectedEnergyThreshold (actualChargeEnergyCoefficient q Ctr multiplicity)
+          actualChargeEnergyExponent g)
         (max (truncationEntropyThreshold q g (C_T + 1))
           (max (Real.natRpowThreshold (Exponents.scannerNu : ℝ) 4) 3))))
 
 /-- The paper-rate selected energy threshold is at least two. -/
 theorem two_le_sourceSelectedSharpEnergyThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr Cent eent Cen een : ℝ) :
-    2 ≤ sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity P Ce Ctr Cent eent Cen
-      een :=
+    (multiplicity : ℕ) (P Ce Ctr : ℝ) :
+    2 ≤ sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity P Ce Ctr :=
   (by norm_num : 2 ≤ 3).trans <| (le_max_right _ _).trans <| (le_max_right _ _).trans <|
     (le_max_right _ _).trans <| (le_max_right _ _).trans (le_max_right _ _)
 
@@ -96,11 +97,11 @@ abbrev ForallFinalSharpEntropyScan (q R : ℕ) (J Δ C_T C₁ Ctr Ce : ℝ) (mul
 open Classical in
 /-- Paper-rate selected density (`n^(-8*nu)`), normalized energy defect (`n^(-1/2000)` plus
 replica remainder), and strengthened sharp comparison at the literal final scales, size
-threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, cap constants `C, Cl`,
+threshold `N`, budget constants `Ctarget, CB`, cap constants `C, Cl`,
 and source entropy coefficient `Ce`.
 Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
 abbrev SourceSelectedSharpEnergyAt (q R : ℕ) [NeZero q]
-    (J Δ C_T C₁ P Ctr Ctarget CB ct C Cl Ce : ℝ) (multiplicity N : ℕ) : Prop :=
+    (J Δ C_T C₁ P Ctr Ctarget CB C Cl Ce : ℝ) (multiplicity N : ℕ) : Prop :=
   ForallFinalSharpEntropyScan q R J Δ C_T C₁ Ctr Ce multiplicity N fun Λ T _ h S Ω ↦
     let L := finalSharpScannerExponents.L S.n
     let g := Δ / positiveNormalization 1 (Δ / 2) J
@@ -114,7 +115,7 @@ abbrev SourceSelectedSharpEnergyAt (q R : ℕ) [NeZero q]
       let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
         replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
       ∀ W : ℝ, 1 ≤ W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-        let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ ct →
+        let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ transportThreshold →
         HasSharpReplicaRemainders S.n S.m S.K d a Sent ell fun _ rem _ cU cL Cf _ _ ↦
           let εp := (S.n : ℝ) ^ (-(Exponents.scannerNu : ℝ))
           ∀ᶠ k : ℕ in atTop,
@@ -135,10 +136,10 @@ abbrev SourceSelectedSharpEnergyAt (q R : ℕ) [NeZero q]
                   ((S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2)) τ
 
 open Classical in
-/-- The selected sharp density and energy bounds of
-`exists_sourceTarget_selected_actualCharge_sharp_energy` at the named truncation
-constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
-`R, J, Δ, C_T`, and at any transport constants satisfying the finite-family transport bound.
+/-- **Sharp selection at the final scales.** The selected charge has density at most `n^(-8 ν)`
+and normalized energy defect at most `n^(-1/2000)` plus its fixed-instance remainder, at the named
+truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
+`R, J, Δ, C_T`.
 Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
 theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
@@ -146,25 +147,27 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
-    {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ Ce : ℝ, 0 ≤ Ce →
       SourceSelectedSharpEnergyAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr)
-        (statusMarginalBudgetConstant q R Ctr) ct
-        (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
-        (transportLogExponent een (een + 1 / 8)) Ce multiplicity
+        (statusMarginalBudgetConstant q R Ctr)
+        (actualChargeEnergyCoefficient q Ctr multiplicity)
+        actualChargeEnergyExponent Ce multiplicity
         (sourceSelectedSharpEnergyThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
-          multiplicity P Ce Ctr Cent eent Cen een) := by
+          multiplicity P Ce Ctr) := by
   classical
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  let Ct := transportLogCoefficient q Ctr Cent eent Cen een
-  let Clt := transportLogExponent eent een
-  obtain ⟨hCt, _, hcap⟩ := transport_coefficients_log_bound hq hCtr.le Cent eent Cen een
-  let C := actualChargeEnergyCoefficient q Ctr multiplicity Cen een
+  let Ct := transportCapCoefficient q Ctr
+  let Clt := transportCapExponent
+  obtain ⟨hCt, _, hcap⟩ := transport_coefficients_log_bound hq hCtr.le
+    transportEntropyConst transportEntropyExponent transportEnergyConst transportEnergyExponent
+  let C := actualChargeEnergyCoefficient q Ctr multiplicity
   have hC : 1 ≤ C := one_le_mul_of_one_le_of_one_le (by norm_num)
     (transport_coefficients_log_bound hq hCtr.le
-      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-      (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)).1
+      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst|)
+      transportEnergyExponent
+      (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
+      (transportEnergyExponent + 1 / 8)).1
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro Ce hCe Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale
@@ -175,7 +178,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
       hwindow, hd, ell, hpre, hdim, hweights⟩ :=
       sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T hC₁
-        multiplicity hmultiplicity P htransport hCtrEq Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan
+        multiplicity hmultiplicity P hCtrEq Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan
         hgraph hanchor hnB hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
         Ce (Exponents.boxError : ℝ) hprefix hrD hDpos hDm
   refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
@@ -221,7 +224,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   have hℓ1 : 1 ≤ ℓ := by
     have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [ℓ, transportLogDimBound]; exact le_add_of_nonneg_right (by positivity)
-  have hG : Cent * ℓ ^ eent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
+  have hG : transportEntropyConst * ℓ ^ transportEntropyExponent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
     (hcap S.n (Real.one_le_log_natCast_of_three_le hnLog) ℓ hℓ1
       (by dsimp only [ℓ, roundedLogRadius]; rw [hr])).1
   have hstrong : ∀ᶠ k : ℕ in atTop,
@@ -230,7 +233,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
         let defect := ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy
           k p - e) / (g / 2)
         let cap := C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
-          (Real.log S.n) ^ transportLogExponent een (een + 1 / 8) *
+          (Real.log S.n) ^ actualChargeEnergyExponent *
             ((1 - p) * (Q / (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
               (1 - p) * (S.n : ℝ) ^ (-P) + p)
         Q / (S.K * S.n * S.D : ℝ) ≤ (S.n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ))) ∧
@@ -245,15 +248,17 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
       hq Ce C₁ Ct Clt hCe hC₁ (zero_le_one.trans hCt) hnD
     simp only [← hmScale, ← hDScale, ← hKScale] at hclosure
     apply hclosure W hW hWupper (ManyBody.regionEntropy Ωt X) (Real.log (d : ℝ)) z Bsh
-      (Cent * ℓ ^ eent) hwindow.2.2.1 hwindow.2.1 hSt hlogd le_rfl hG
+      (transportEntropyConst * ℓ ^ transportEntropyExponent) hwindow.2.2.1 hwindow.2.1 hSt hlogd
+          le_rfl hG
       (roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb)) hlimR
     filter_upwards [hpoints εp (2 * εp) hεp (by linarith only [hεp]) hεp2] with k hk
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
     refine ⟨s, p, hp, ?_, hkeep⟩
     have hKr : (0 : ℝ) < S.K := by exact_mod_cast (show 0 < S.K by omega)
-    have hrate : Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent =
-        (Cent * ℓ ^ eent) * W * a ^ (1 / 4 : ℝ) := by
-      calc _ = (Cent * ℓ ^ eent) * (a * S.K) * a ^ (1 / 4 : ℝ) := by ring
+    have hrate : transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent =
+        (transportEntropyConst * ℓ ^ transportEntropyExponent) * W * a ^ (1 / 4 : ℝ) := by
+      calc _ = (transportEntropyConst * ℓ ^ transportEntropyExponent) * (a * S.K) * a ^ (1 / 4 : ℝ)
+          := by ring
         _ = _ := by rw [div_mul_cancel₀ W hKr.ne']
     rw [hrate] at hQ
     simpa only [hCeq, εp, a, show 2 * εp - εp = εp by ring, _root_.mul_assoc] using hQ
@@ -268,7 +273,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   dsimp only [finalSharpScannerExponents, ScannerExponents.D] at hDScale
   simp only [finalSelectedEnergyCap, ← hDScale] at henergyN
   have hcaprem : (e + C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
-      (Real.log S.n) ^ transportLogExponent een (een + 1 / 8) *
+      (Real.log S.n) ^ actualChargeEnergyExponent *
         ((1 - p) * (S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
           (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-P) + p) + rem k) /
       (g / 2) ≤ (S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2) := by
@@ -276,39 +281,5 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   with_reducible_and_instances
     exact ⟨s, p, hp, hQ0, hQ, hδ0, hδcap, hδcap.trans hcaprem,
       fun τ hτ hτhalf ↦ (hsharp τ hτ hτhalf).trans (by gcongr)⟩
-
-
-open Classical in
-/-- The concrete source scanner has density at most `n^(-8*nu)` and
-normalized energy defect at most `n^(-1/2000)` plus its fixed-instance
-replica remainder, at its unchanged selected charge point. Fixed physical and
-transport constants precede
-the entropy coefficient; that coefficient precedes the size threshold.
-The label sequence precedes every admissible weight `1 ≤ W ≤ n^omega`.
-Replica thresholds may depend on the fixed physical instance and weight.
-Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
-theorem exists_sourceTarget_selected_actualCharge_sharp_energy
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P) :
-    ∃ Ctr Ctarget CB ct _Cent _eent _Cen _een C Cl : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
-      ∀ Ce : ℝ, 0 ≤ Ce → ∃ N : ℕ, 2 ≤ N ∧
-        SourceSelectedSharpEnergyAt q R J Δ C_T C₁ P Ctr Ctarget CB ct C Cl Ce multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P hP htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, _, ct, Cent, eent, Cen, een, _, _, hCtr, one_pos.trans_le (le_max_left _ _),
-    statusMarginalBudgetConstant_pos q R hCtr.le, hct,
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1,
-    fun Ce hCe => ⟨_, two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _,
-      hall Ce hCe⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

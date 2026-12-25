@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
-import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
 
 /-!
 # Gapped paths between weighted canonical parents
@@ -25,6 +30,8 @@ not identify arbitrary isometric tensors with the weighted endpoints.
 on-site action with trivial scalar character; see
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

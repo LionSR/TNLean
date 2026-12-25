@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Choi.RectangularChoi
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Kraus.Transfer
 
 /-!
 # Ordered overlap with corner-supported density references
@@ -34,6 +37,8 @@ The padded reference is the corner reset, not the full-space trace reset.
 * arXiv:2307.01696v2, paragraph "Inhomogeneous short-range correlated MPS", eq. (8), and
   Supplemental Material, eq. (S39).
 -/
+
+@[expose] public section
 
 section
 
@@ -107,6 +112,19 @@ theorem exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap (D : ℕ) :
       CFC.sqrt_mul_sqrt_self σ hσ.nonneg]
     simp [Matrix.kroneckerMap_apply, Matrix.transpose_apply, Matrix.trace_mul_single,
       mul_comm]
+
+/-- The positive-polar error has a uniform square-root bound over all positive semidefinite
+references, including singular ones. The constant depends only on the bond dimension. -/
+theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix (D : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {α : Type} [Fintype α] (A : MPTensor α (Fin D))
+      (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
+      ‖Matrix.polarPos (physicalMatrix A) -
+          (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
+        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
+  obtain ⟨K, hK, h⟩ := exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap D
+  refine ⟨K, hK, fun A σ hσ => ?_⟩
+  simpa only [cornerReferenceMap_full hσ, cornerProjection_full] using h A σ D hσ
 
 /-- The positive reference, reshaped as a tensor, is the usual fixed-point tensor followed
 by the outgoing corner projection. -/
@@ -227,7 +245,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap D
   obtain ⟨c, hc, hb⟩ := exists_uniform_reference_bounds D
   have hc0 : 0 ≤ c := by linarith
-  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_one_le_of_reference_bounds D c
+  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D c
     (c * Kp) hc (mul_nonneg hc0 hKp)
   refine ⟨C, hC, fun {M} _ d _ A σ b hσ htr hsupp δ hδ hA => ?_⟩
   have := Matrix.neZero_of_trace_eq_one (htr 0)
@@ -305,7 +323,23 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
     dsimp [X]
     rw [dite_eq_left hjM]
   rw [hprod]
-  exact hbound X Y hδ hY hXY M htrace
+  simpa only [htrace] using hbound X Y hδ hY hXY M
+
+/-- Uniform overlap control for singular, site-dependent density references. The square-root
+loss comes from the global Hölder estimate; no minimum eigenvalue is assumed. -/
+theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
+      (A : ∀ j, MPTensor (α j) (Fin D)) (σ : Fin M → Matrix (Fin D) (Fin D) ℂ),
+      (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) → ∀ {δ : ℝ}, 0 ≤ δ →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ) →
+      ‖Matrix.trace (List.ofFn fun j => transferMatrix
+          (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
+        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_trace_prod_polarPos_sub_one_le_corner_reference D
+  refine ⟨C, hC, fun α _ A σ hσ htr δ hδ hA => ?_⟩
+  exact h α A σ (fun _ => D) hσ htr (fun j => by simp) hδ
+    fun j => by simpa only [cornerReferenceMap_full (hσ j)] using hA j
 
 end MPSPreparation
 

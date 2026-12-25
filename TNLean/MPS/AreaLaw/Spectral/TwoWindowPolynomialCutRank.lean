@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Rank of a polynomial of the two-window family at one cut
@@ -27,6 +25,8 @@ zero-interaction spectators gives the single-window bound at one cut used for AK
 ALVV, arXiv:1602.08828v2, `thm:Cheby-AGSP`, item 4, lines 825–826 and 848, and
 `eq:H-mid-cut`, lines 813–821.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono mem_interval)
 
@@ -120,16 +120,6 @@ theorem coe_interval_subset_compl {L c x y : ℕ} (hcx : c ≤ x) :
 theorem coe_interval_subset_left {L c x y : ℕ} (hyc : y ≤ c) :
     (interval L x y : Set (Fin L)) ⊆ (interval L 0 c : Finset (Fin L)) :=
   Finset.coe_subset.mpr (interval_mono (Nat.zero_le x) hyc)
-
-/-- Equality of configurations in the coordinate calculation for ALVV,
-arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821. -/
-private local instance configurationDecidableEq {ι : Type*} (q : ℕ) :
-    DecidableEq (ι → Fin q) := Classical.decEq _
-
-/-- Equality of the original window and bulk labels in ALVV,
-arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821. -/
-private local instance alphabetDecidableEq (ℓ : ℕ) :
-    DecidableEq ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) := Classical.decEq _
 
 open Classical in
 /-- **Theorem 4.2, item 4, at a cut inside `J_M`** (ALVV, arXiv:1602.08828v2,
@@ -272,9 +262,6 @@ noncomputable section
 
 namespace TNLean.MPS.AreaLaw.AKLV
 
-private local instance configurationDecidableEq {V : Type*} (q : ℕ) :
-    DecidableEq (V → Fin q) := Classical.decEq _
-
 /-- Restricting spectator sites to fixed configurations recovers the
 original cut operator without increasing its operator Schmidt rank. -/
 theorem operatorSchmidtRank_le_placeAlong
@@ -358,7 +345,7 @@ theorem operatorSchmidtRank_aeval_single_window_le_pow
     operatorSchmidtRank ((Polynomial.aeval ((∑ r, W r) + PL + PR) P).reindex
       (ManyBody.cutEquiv (fun _ ↦ Fin q) A) (ManyBody.cutEquiv (fun _ ↦ Fin q) A)) ≤ (q * k) ^
           (17 * (w + k / (2 * w))) := by
-  have hd : instConfig = Classical.decEq (Fin L → Fin q) := Subsingleton.elim _ _
+  have hd : instConfig = fun x y ↦ Fintype.decidablePiFintype x y := Subsingleton.elim _ _
   cases hd
   intro A
   classical

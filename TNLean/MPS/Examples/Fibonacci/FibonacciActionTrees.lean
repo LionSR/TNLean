@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Exact fusion and action trees of the two-block Fibonacci realization
@@ -43,6 +47,8 @@ the source does not print; documented in
 * `FibonacciCompression.isBiorthogonalDecomposition_fibFusion`: the exact fusion trees.
 * `FibonacciCompression.isBiorthogonalDecomposition_fibAct`: the exact action trees.
 -/
+
+@[expose] public section
 
 noncomputable section
 

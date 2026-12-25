@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
+module
+
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Channel.TraceNormContractivity
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
-import TNLean.MPS.Operator.Product.BlockOp
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The CPSV16 blocking-channel obstruction after physical embedding
@@ -26,6 +31,8 @@ It also contains the following results.
   `MPOTensor.CPSVBlockingChannelCounterexample.not_exists_two_to_four_site_map`: a blocking-channel
   counterexample for CPSV16 Proposition C.15.
 -/
+
+@[expose] public section
 
 section
 

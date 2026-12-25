@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-import QICLean.ManyBody.Hamiltonian.Translation
-import QICLean.Algebra.Combinatorics.ZModDisplacement
-import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Spectral.Perturbation.GapPerturbation
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters
@@ -20,6 +22,8 @@ is applied to the actual truncated Gaussian filters of lines 285–320.
 The local terms, rather than approximating operators or residual estimates,
 are the input.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder MatrixOrder

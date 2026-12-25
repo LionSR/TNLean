@@ -1121,6 +1121,48 @@ on a finite ring by an $N$th-root phase
     unit-modulus gauge-phase equivalence.
 \end{proof}
 
+\begin{lemma}[Uniqueness for nondegenerate fixed points]
+    \label{thm:pgvwc07_ti_uniqueness_nondegenerate}
+    \lean{Matrix.exists_eq_monomial_of_diagonal_mul_eq,
+        MPSTensor.pgvwc07_uniqueness_of_nondegenerate}
+    \leanok
+    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective,def:mpv}
+    Let $B$, $C$, $L_0$ and $N$ be as in
+    Lemma~\ref{thm:pgvwc07_ti_uniqueness}, and let the diagonal positive
+    matrix $\Lambda$ of the canonical representation $B$ have distinct
+    diagonal entries. Then there are a permutation $\sigma$ of the bond
+    indices, phases $\varphi_a$, and a phase $\xi$ with $\xi^N=1$ such that
+    \begin{align}
+        (B_i)_{\sigma(a)\sigma(b)}
+         & =\xi\,\varphi_a\,(C_i)_{ab}\,\overline{\varphi_b}
+        \qquad\text{for all }i,a,b. \notag
+    \end{align}
+    This is the last clause of \cite[Theorem~7]{PerezGarcia2007Matrix}, with
+    the factor $\xi$ of Lemma~\ref{thm:pgvwc07_ti_uniqueness}
+    \cite{gap:pgvwc07_ti_uniqueness_scope}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:pgvwc07_ti_uniqueness,lem:pgvwc07_ti_canonical_representation_single_block}
+    By Lemma~\ref{thm:pgvwc07_ti_uniqueness}, $B_i=\xi UC_iU^\dagger$ with $U$
+    unitary, and
+    $\sum_iB_iB_i^\dagger=\sum_iC_iC_i^\dagger=\lambda^2\,\Id$. Hence the
+    weights of all blocks are equal to $\lambda$, and the diagonal matrices
+    $\Lambda_B$ and $\Lambda_C$ of the two representations satisfy
+    $\sum_iB_i^\dagger\Lambda_BB_i=\lambda^2\Lambda_B$ and
+    $\sum_iC_i^\dagger\Lambda_CC_i=\lambda^2\Lambda_C$. The first equation also
+    holds for the positive definite matrix $U\Lambda_CU^\dagger$. The map
+    $X\mapsto\sum_iB_i^\dagger XB_i$ is irreducible, since $B$ is block
+    injective, so its positive eigenmatrix is unique up to a factor:
+    $\Lambda_B=c\,U\Lambda_CU^\dagger$. Therefore
+    $\Lambda_BU=U(c\Lambda_C)$, that is,
+    $\bigl((\Lambda_B)_{aa}-c(\Lambda_C)_{bb}\bigr)U_{ab}=0$. Because $B$ has one
+    block, the entries $(\Lambda_B)_{aa}$ are distinct, and each column of $U$
+    has one nonzero entry. So $U$ is a permutation matrix times a diagonal
+    unitary matrix.
+\end{proof}
+
 %% ---------------------------------------------------------
 \section{The one-sided inverse of an injective tensor}%
 \label{sec:decomposition_map}

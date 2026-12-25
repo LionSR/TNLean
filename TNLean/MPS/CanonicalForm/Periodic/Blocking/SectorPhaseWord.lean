@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 import Mathlib.Analysis.Complex.Circle
-import QICLean.Algebra.Combinatorics.FinStepOrbit
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Products of cyclically rephased tensor letters
@@ -34,6 +33,8 @@ Theorem 4.1.
   `MPSTensor.exists_isLeftCanonical_blockTensor_eq_of_unitary_conj`: absorbing an orbitwise phase
   into a blocked tensor root.
 -/
+
+@[expose] public section
 
 open MPTensor
 

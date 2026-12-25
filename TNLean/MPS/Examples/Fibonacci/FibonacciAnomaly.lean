@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.Examples.Fibonacci.FibonacciAction
 import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
@@ -78,6 +81,8 @@ in `Notes/OpenProblemsTN/checks/asym_fibonacci_categorical_data.md`, §0, §5 an
 verification record, not the source.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 noncomputable section
@@ -96,8 +101,8 @@ def fibFusionMatrix : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
 
 /-- The structure constants `N_{ab}^c` of the Fibonacci fusion ring, as the two matrices of its
 regular representation: `N_1 = 1` and `N_τ = fibFusionMatrix` (data file §5). -/
-def fibNim : Fin 2 → Matrix (Fin 2) (Fin 2) ℕ
-  | 0 => 1
+def fibNim : Fin 2 → Fin 2 → Fin 2 → ℕ
+  | 0 => (1 : Matrix (Fin 2) (Fin 2) ℕ)
   | 1 => fibFusionMatrix
 
 /-- The fusion matrix satisfies the Fibonacci relation `N_τ² = N_τ + 1` (data file §5). -/

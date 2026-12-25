@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
+public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
-import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
 import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-import Mathlib.Data.Nat.Dist
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The main sheets of successive chain stages
@@ -51,6 +50,8 @@ and `prop:sweep`, proof, lines 365–374; Part II, `lem:logsep`, lines
 472–488. The information exponent is 24, as in the source's logarithmic
 width choice.
 -/
+
+@[expose] public section
 
 section
 

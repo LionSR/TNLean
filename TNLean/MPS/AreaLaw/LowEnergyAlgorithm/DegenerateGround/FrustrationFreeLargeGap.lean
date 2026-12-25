@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 
 /-!
 # Sharp frustration-free gap bound and rank-independent uncapped area law
@@ -33,6 +41,8 @@ von Neumann entropy conclusions of Theorem 4.9 (`thm:al-dg`, source lines
 1048–1099) for every frustration-free chain. Documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (cutMatrix interval)
 
@@ -666,15 +676,7 @@ theorem exists_physical_dg_interval_normalized_approximation_of_isFrustrationFre
       let g := min gamma 1
       let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let e := Tm.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
       let a := 16 + Real.log (1 / g) + Real.log (1 / delta)
       ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
@@ -687,7 +689,7 @@ theorem exists_physical_dg_interval_normalized_approximation_of_isFrustrationFre
   obtain ⟨K, hK, hunc⟩ := exists_physical_dg_interval_normalized_approximation_uncapped
   refine ⟨2 * K, by positivity, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 hff mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u J beta tau U Phi Tm e delta hdelta hdelta1 a ψ hψG hψ
+    G g u J e delta hdelta hdelta1 a ψ hψG hψ
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   obtain ⟨_hmax, hvec⟩ := hunc L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec delta hdelta hdelta1 ψ (by convert hψG using 0) hψ

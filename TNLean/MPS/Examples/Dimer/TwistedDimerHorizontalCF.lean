@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.CanonicalForm.Definitions
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+public import Mathlib.Data.Matrix.PEquiv
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The horizontal canonical form of the twisted quantum dimer
@@ -49,6 +48,8 @@ presentation, and non-simplicity of the tensor are treated in
   tensor stated in the source)
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -83,22 +84,11 @@ matrix unit at the bond pair $((p,p'),(q,q'))$ is a nonzero multiple of the
 letter at the physical pair $((p,q,0),(p',q',0))$. -/
 theorem block_isInjective (k : Fin 2) :
     Kraus.IsInjective (block k) := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun a b => ?_
-  obtain ⟨p, p', rfl⟩ : ∃ p p', a = finProdFinEquiv (p, p') :=
-    ⟨((finProdFinEquiv (m := 2) (n := 2)).symm a).1,
-      ((finProdFinEquiv (m := 2) (n := 2)).symm a).2, by simp⟩
-  obtain ⟨q, q', rfl⟩ : ∃ q q', b = finProdFinEquiv (q, q') :=
-    ⟨((finProdFinEquiv (m := 2) (n := 2)).symm b).1,
-      ((finProdFinEquiv (m := 2) (n := 2)).symm b).2, by simp⟩
-  have hmem : block k (physIdx p q 0, physIdx p' q' 0) ∈
-      Submodule.span ℂ (Set.range (block k)) :=
-    Submodule.subset_span ⟨_, rfl⟩
-  have hblock : block k (physIdx p q 0, physIdx p' q' 0) =
-      coef k (physIdx p q 0) (physIdx p' q' 0) •
-        Matrix.single (finProdFinEquiv (p, p')) (finProdFinEquiv (q, q')) (1 : ℂ) := by
-    simp [block]
-  rw [hblock] at hmem
-  exact (Submodule.smul_mem_iff _ (coef_flag_zero_ne_zero k p q p' q')).mp hmem
+  refine MPSTensor.isInjective_of_letter_eq_smul_single fun a b => ?_
+  obtain ⟨⟨p, p'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective a
+  obtain ⟨⟨q, q'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective b
+  exact ⟨(physIdx p q 0, physIdx p' q' 0), _, coef_flag_zero_ne_zero k p q p' q', by
+    simp [block]⟩
 
 /-- The letters of a rescaled block span the bond matrix algebra. -/
 theorem normalizedBlock_isInjective (k : Fin 2) :
@@ -215,14 +205,7 @@ theorem physTraceTransfer_normalizedBlock_one : physTraceTransfer (normalizedBlo
 
 /-! ### The ambient coisometry -/
 
-/-- The bond index `(p, p', k)` of the tensor read as the block label `k`
-together with the block bond index `(p, p')`. -/
-def blockBondEquiv : (Σ _k : Fin 2, Fin 4) ≃ Fin 8 where
-  toFun x := physIdx ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).1
-    ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).2 x.1
-  invFun b := ⟨bitF b, finProdFinEquiv (bitL b, bitR b)⟩
-  left_inv := by rintro ⟨k, a⟩; simp
-  right_inv b := by simp [physIdx_bits]
+
 
 /-- The flattened retained bond index against the ambient bond index. -/
 def retainedBondEquiv : Fin (∑ _k : Fin 2, 4) ≃ Fin 8 :=

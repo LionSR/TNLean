@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SampledSuccessiveConstruction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SampledSuccessiveConstruction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # The sampled ground-state program and its success probability
@@ -15,10 +19,9 @@ approximate ground-state projector `K = C^m ℓ⁻¹ ∑_t P_{I_t}` of Definitio
 words `I_1, …, I_ℓ` are drawn uniformly at random, with the ground energy `ε₀` as an input.
 This module writes that route as a program over the linear-algebra queries, with one family
 of sampled words per cut as an input of the program, and proves the success probability and
-bond-boundedness of Theorem 1 for every valid oracle (`IsValidOracle`), specializing to the
-honest oracle via `isValidOracle_honestOracle`: with probability at least `1 - 1/(2 n²)`
-over the words, the output is a unit matrix product state with overlap at least
-`1 - 8 n δ / Δ` with the ground state, where `δ` is the viability precision of the sweep.
+bond-boundedness of Theorem 1 for every valid oracle (`IsValidOracle`): with probability at
+least `1 - 1/(2 n²)` over the words, the output is a unit matrix product state with overlap at
+least `1 - 8 n δ / Δ` with the ground state, where `δ` is the viability precision of the sweep.
 
 The randomness is handled by conditioning: the program is deterministic in the words, the
 event that every family of words is good has the stated probability (a union bound over the
@@ -31,7 +34,7 @@ sampled route hold for `ε₀ / Δ ≤ B`, as recorded in
 `docs/paper-gaps/lvv13_runtime_ground_energy.tex`; the cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 
-**Local fix (trimming and normalization):** `sampledSweepStep` trims bonds with the quadratic
+**Local fix (trimming and normalization):** `stepProgram` trims bonds with the quadratic
 radius `bondTrimmingRadius` documented at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>, and the sampled
 error-reduction step uses the corrected direct estimate against the ground projection
@@ -45,6 +48,8 @@ printed quantitative bounds.
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--216 (Theorem 1), 611
 (`d:sagsp`), 626--649 (`c:agsp`), 652--678 (the induction and the success probability).
 -/
+
+@[expose] public section
 
 open ManyBody (ChainSupport interval IsGapped groundSpace)
 
@@ -113,98 +118,25 @@ theorem measureReal_goodWords_ge [NeZero L]
 
 /-! ## The sampled step and sweep -/
 
-/-- **One step of the sampled sweep.** Extend, size-trim, bond-trim at the corrected radius,
-and apply the sampled factors of the words `I` at the cut after `i + 1` sites. LVV13,
-`algo53.tex`, algorithm steps 1--4, lines 379--592. -/
-noncomputable def sampledSweepStep (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin ℓ → Fin m → Fin L) {i : ℕ} (hi : i + 1 ≤ L) (S : Finset (LeftBlockVector L q i)) :
-    Finset (LeftBlockVector L q (i + 1)) :=
-  successiveStep hi (bondTrimmingRadius L (lvvReferenceBond q Δ L))
-    (sampledFactors Φ E₀ I (i + 1)) id
-    ((ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelection hq Δ
-      (AreaLaw.extend (i + 1) S))
-
-/-- **The sampled sweep** with the words `I i` at the step from cut `i` to cut `i + 1`.
-LVV13, `algo53.tex`, lines 652--668. -/
-noncomputable def sampledSweep (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) : (i : ℕ) → Finset (LeftBlockVector L q i)
-  | 0 => {emptyLeftVector L q}
-  | i + 1 =>
-    if hi : i + 1 ≤ L then
-      sampledSweepStep hq Φ E₀ Δ (I ⟨i, by omega⟩) hi (sampledSweep hq Φ h0 h1 E₀ Δ I i)
-    else ∅
-
-theorem sampledSweep_succ (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) {i : ℕ} (hi : i + 1 ≤ L) :
-    sampledSweep hq Φ h0 h1 E₀ Δ I (i + 1) =
-      sampledSweepStep hq Φ E₀ Δ (I ⟨i, by omega⟩) hi
-        (sampledSweep hq Φ h0 h1 E₀ Δ I i) := by
-  simp only [sampledSweep, hi, ↓reduceDIte]
-
 /-! ## The programs -/
 
 open LinearAlgebraQuery
 
 variable {o : {ι : Type} → LinearAlgebraQuery q ι → ι}
 
-/-- **One step of the sampled sweep as a program**, with the sampled factors of the words
-`I` obtained by one query, the bond budget `b` and rank budget `D` declared for incoming
-vectors and factors, and the span bond budget `|S₁| max(1, b)` declared for bond trimming
-after size trimming. -/
+/-- **One step of the sampled sweep as a program**: the step with the sampled factors of the
+words `I` at the cut after `i + 1` sites, obtained by one query, and the bond budget `b` and rank
+budget `D` declared for incoming vectors and factors. LVV13, `algo53.tex`, algorithm steps 1--4,
+lines 379--592. -/
 noncomputable def sampledSweepStepProgram (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q)
     (E₀ Δ : ℝ) {ℓ m : ℕ}
     (I : Fin ℓ → Fin m → Fin L) (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L)
     (S : Finset (LeftBlockVector L q i)) : LVVProgram q (Finset (LeftBlockVector L q (i + 1))) :=
-  let r := bondTrimmingRadius L (lvvReferenceBond q Δ L)
-  do
-    let S₁ ← extensionProgram L (i + 1) b S
-    let S₂ ← sizeTrimmingProgram L (i + 1) b
-      (ManyBody.BondInteraction.toChainInteraction Φ) hq Δ S₁
-    let S₃ ← bondTrimmingProgram L (i + 1) hi (S₁.card * max 1 b) r S₂
-    let F ← FreeM.lift (LinearAlgebraQuery.sampledFactors L (i + 1) Φ E₀ ℓ m D I)
-    errorReductionProgram L (i + 1) D (max 1 r) F S₃
+  stepProgram hq Φ Δ b D (LinearAlgebraQuery.sampledFactors L (i + 1) Φ E₀ ℓ m D I) hi S
 
-/-- Under a valid oracle, one sampled step is the step with the oracle's sampled factors
-applied to the selection of the oracle's nets and solver. -/
-theorem eval_sampledSweepStepProgram_of_valid (hv : IsValidOracle o) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin ℓ → Fin m → Fin L) (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L)
-    (S : Finset (LeftBlockVector L q i)) :
-    FreeM.eval o (sampledSweepStepProgram hq Φ E₀ Δ I b D hi S) =
-      haveI : NeZero q := ⟨by omega⟩
-      successiveStep hi (bondTrimmingRadius L (lvvReferenceBond q Δ L))
-        (o (LinearAlgebraQuery.sampledFactors L (i + 1) Φ E₀ ℓ m D I)) id
-        ((ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelectionWith hq Δ
-          (AreaLaw.extend (i + 1) S) (oracleNets o L (i + 1) ((Δ / 169) ^ 2 / (2 * L)))
-          (oracleSolver o L (i + 1) b (AreaLaw.extend (i + 1) S)
-            (leftCutOperator (i + 1)
-              ((ManyBody.BondInteraction.toChainInteraction Φ).partialHamiltonian
-                (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 (i + 1))))
-            ((Δ / 169) ^ 2 / (2 * L)))) := by
-  simp only [sampledSweepStepProgram, FreeM.eval_bind, FreeM.eval_lift,
-    eval_extensionProgram_of_valid hv, eval_sizeTrimmingProgram_of_valid hv,
-    eval_bondTrimmingProgram_of_valid hv, eval_errorReductionProgram_of_valid hv, successiveStep]
-
-/-- With the honest oracle, one step of the program computes one step of the sampled
-sweep. -/
-theorem eval_sampledSweepStepProgram (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin ℓ → Fin m → Fin L) (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L)
-    (S : Finset (LeftBlockVector L q i)) :
-    FreeM.eval honestOracle (sampledSweepStepProgram hq Φ E₀ Δ I b D hi S) =
-      sampledSweepStep hq Φ E₀ Δ I hi S :=
-  eval_sampledSweepStepProgram_of_valid isValidOracle_honestOracle hq Φ E₀ Δ I b D hi S
-
-/-- **The sampled sweep as a program.** -/
+/-- **The sampled sweep as a program**, with the words `I i` at the step from cut `i` to cut
+`i + 1`. LVV13, `algo53.tex`, lines 652--668. -/
 noncomputable def sampledSweepProgram (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
@@ -216,21 +148,6 @@ noncomputable def sampledSweepProgram (hq : 2 ≤ q)
       let S ← sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D i
       sampledSweepStepProgram hq Φ E₀ Δ (I ⟨i, by omega⟩) b D hi S
     else pure ∅
-
-/-- With the honest oracle, the program computes the sampled sweep at every cut. -/
-theorem eval_sampledSweepProgram (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (b D : ℕ) (i : ℕ) :
-    FreeM.eval honestOracle (sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D i) =
-      sampledSweep hq Φ h0 h1 E₀ Δ I i := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    by_cases hi : i + 1 ≤ L
-    · simp only [sampledSweepProgram, hi, ↓reduceDIte, FreeM.eval_bind, ih,
-        eval_sampledSweepStepProgram, sampledSweep_succ hq Φ h0 h1 E₀ Δ I hi]
-    · simp only [sampledSweepProgram, hi, ↓reduceDIte, FreeM.eval_pure, sampledSweep]
 
 /-- **The sampled ground-state program**: sweep the chain with the words `I` and return the
 solution of the final convex program over the final family. LVV13, `algo53.tex`, lines
@@ -244,17 +161,6 @@ noncomputable def sampledGroundStateProgram (hq : 2 ≤ q)
     let S ← sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D L
     FreeM.lift (LinearAlgebraQuery.energyMinimizer L b Φ.hamiltonian
       (S.image fun w ↦ (fullLeftEquiv L q).symm w))
-
-theorem eval_sampledGroundStateProgram (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (b D : ℕ) :
-    FreeM.eval honestOracle (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I b D) =
-      open Classical in
-      energyMinimizer Φ.hamiltonian
-        ((sampledSweep hq Φ h0 h1 E₀ Δ I L).image fun w ↦ (fullLeftEquiv L q).symm w) := by
-  simp only [sampledGroundStateProgram, FreeM.eval_bind, FreeM.eval_lift,
-    eval_sampledSweepProgram, honestOracle_energyMinimizer]
 
 /-! ## Correctness on good words under every valid oracle -/
 
@@ -298,7 +204,10 @@ theorem isViableMPS_errorReductionSet_of_admissible_sampled {i : ℕ} (hi : i �
     exact Submodule.span_mono hsubset (hvS z)
 
 /-- **One sampled step preserves viability on good words under every valid oracle**, with
-the explicit size and bond bounds of the honest step. -/
+explicit size and bond bounds: for words good at precision `δ / 8` with letter bound `κ`, a
+`δ`-viable family is taken to a `δ`-viable family of at most `ℓ q^{2κ} C L^p` members of bond
+dimension at most `q^{2κ} max(1, m_L)`. LVV13, `algo53.tex`, Claims `c:ext`, `c:2`, `c:trim` and
+`c:errorreduction`, lines 379--592. -/
 theorem sampledSweepStepProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
@@ -314,7 +223,7 @@ theorem sampledSweepStepProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L
       (FreeM.eval o (sampledSweepStepProgram hq Φ E₀ Δ I b (q ^ (2 * κ)) hi S)) := by
   classical
   let : NeZero q := ⟨by omega⟩
-  rw [eval_sampledSweepStepProgram_of_valid hv hq Φ E₀ Δ I b (q ^ (2 * κ)) hi S]
+  rw [sampledSweepStepProgram, eval_stepProgram_of_valid hv]
   have hT := isViableMPS_bondTrimSet_sizeTrimmingProgram_of_valid hv hL hq Φ
     (fun j ↦ (h0 j).nonneg) h1 hΔ hΩ hgap hspan hi b S (hS.mono hδc)
   have hrank : ∀ t k, operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q)
@@ -337,28 +246,6 @@ theorem sampledSweepStepProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L
   have hδeq : 4 * (δ / 4) = δ := by ring
   rw [hδeq] at hout
   exact hout
-
-/-- **One sampled step preserves viability on good words**, with explicit size and bond
-bounds: for words good at precision `δ / 8` with letter bound `κ`, a `δ`-viable family is
-taken to a `δ`-viable family of at most `ℓ q^{2κ} C L^p` members of bond dimension at most
-`q^{2κ} max(1, m_L)`. LVV13, `algo53.tex`, Claims `c:ext`, `c:2`, `c:trim` and
-`c:errorreduction`, lines 379--592. -/
-theorem isViableMPS_sampledSweepStep (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
-    (I : Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
-    (hgood : GoodWords Φ E₀ m (δ / 8) κ I) {i : ℕ} (hi : i + 1 ≤ L)
-    (S : Finset (LeftBlockVector L q i)) (hS : IsViable Γ δ (S : Set (LeftBlockVector L q i))) :
-    IsViableMPS Γ (ℓ * q ^ (2 * κ) *
-        (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ))
-      (q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) δ
-      (sampledSweepStep hq Φ E₀ Δ I hi S) := by
-  rw [← eval_sampledSweepStepProgram hq Φ E₀ Δ I 0 (q ^ (2 * κ)) hi S]
-  exact sampledSweepStepProgram_spec_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hΔ hΩ hgap
-    hspan hδ0 hδ1 hδc I hm hgood 0 hi S hS
 
 /-- **The sampled sweep program on good words under every valid oracle** is viable at every
 cut, with the uniform size and bond bounds at every positive cut. -/
@@ -389,27 +276,6 @@ theorem sampledSweepProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L) (h
       ↓reduceIte]
     exact sampledSweepStepProgram_spec_of_valid hv hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc _
       hm (hgood ⟨i, by omega⟩) b hi _ hviable
-
-/-- **The sampled sweep on good words** is viable at every cut, with the uniform size and
-bond bounds at every positive cut. LVV13, `algo53.tex`, lines 652--668. -/
-theorem sampledSweep_spec (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
-    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (i : ℕ) (hi : i ≤ L) :
-    (sampledSweep hq Φ h0 h1 E₀ Δ I i).card ≤
-        (if i = 0 then 1 else ℓ * q ^ (2 * κ) *
-          (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ)) ∧
-      (∀ v ∈ sampledSweep hq Φ h0 h1 E₀ Δ I i, IsLeftOpenMPS
-        (if i = 0 then 1 else q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)))
-        v) ∧
-      IsViable Γ δ (sampledSweep hq Φ h0 h1 E₀ Δ I i : Set (LeftBlockVector L q i)) := by
-  simpa only [eval_sampledSweepProgram] using
-    sampledSweepProgram_spec_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hΔ hΩ hgap hspan
-      hδ0 hδ1 hδc I hm hgood 0 i hi
 
 /-- **On good words the sampled program finds the ground state under every valid oracle.** -/
 theorem sampledGroundStateProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L)
@@ -447,31 +313,6 @@ theorem sampledGroundStateProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 <
   rw [hψ]
   exact energyMinimizer_spec_of_valid hv le_rfl Φ (fun j ↦ (h0 j).nonneg) h1 hΔ E₀ Γ hΩ hgap hspan
     S hcard hmps hv' hvnorm hover' b
-
-/-- **On good words the sampled program finds the ground state.** For every ground pair with
-energy `E₀` and gap `Δ`, if every family of words is good at precision `δ / 8`, the output of
-the program with the honest oracle is a unit vector with overlap at least `1 - 8 L δ / Δ`
-with the ground state, and an open-boundary matrix product state of bond dimension at most
-the size budget times the bond budget of the sampled sweep. LVV13, `algo53.tex`, lines
-652--678. -/
-theorem sampledGroundStateProgram_spec (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
-    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (b D : ℕ) :
-    let ψ := FreeM.eval honestOracle (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I b D)
-    ‖ψ‖ = 1 ∧ 1 - 8 * L * δ / Δ ≤ ‖⟪Γ, ψ⟫_ℂ‖ ∧
-      IsOpenMPS L q ((ℓ * q ^ (2 * κ) *
-          (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ)) *
-        max 1 (q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))))
-        (fun x ↦ ψ x) := by
-  dsimp only
-  rw [eval_sampledGroundStateProgram, ← eval_sampledGroundStateProgram (D := q ^ (2 * κ))]
-  exact sampledGroundStateProgram_spec_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hΔ hΩ hgap
-    hspan hδ0 hδ1 hδc I hm hgood b
 
 /-! ## The union bound over the cuts -/
 
@@ -557,29 +398,6 @@ theorem measureReal_sampledGroundStateProgram_success_of_valid [NeZero L]
   intro I hI
   exact sampledGroundStateProgram_spec_of_valid hv (Nat.pos_of_neZero L) hq Φ h0 h1 hΔ hΩ hgap
     hspan hδ0 hδ1 hδc I (Nat.le_ceil _) hI b
-
-/-- **The sampled program succeeds with probability at least `1 - 1/(2 n²)`** over the
-words: on the event that every family of words is good, which has at least that probability,
-the output is a unit matrix product state with overlap at least `1 - 8 L δ / Δ` with the
-ground state. LVV13, `algo53.tex`, lines 213--216 and 652--678. -/
-theorem measureReal_sampledGroundStateProgram_success [NeZero L] (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) (b D : ℕ) :
-    1 - 1 / (2 * (L : ℝ) ^ 2) ≤
-      (stepWordsMeasure L (sampledWordCount q L E₀ Δ δ) (sampledPower L E₀ Δ δ)).real
-        {I | let ψ := FreeM.eval honestOracle (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I b D)
-          ‖ψ‖ = 1 ∧ 1 - 8 * L * δ / Δ ≤ ‖⟪Γ, ψ⟫_ℂ‖ ∧
-            IsOpenMPS L q ((sampledWordCount q L E₀ Δ δ * sampledRankBound q L E₀ Δ δ *
-                (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ)) *
-              max 1 (sampledRankBound q L E₀ Δ δ *
-                max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))))
-              (fun x ↦ ψ x)} := by
-  simpa only [eval_sampledGroundStateProgram] using
-    measureReal_sampledGroundStateProgram_success_of_valid isValidOracle_honestOracle hq Φ h0 h1
-      hΔ hΩ hgap hspan hδ0 hδ1 hδc b
 
 /-- The viability precision constant giving overlap `1 - η`: the smaller of the precision
 constant of the sampled route and `η Δ / 8`. -/
@@ -685,81 +503,7 @@ theorem exists_sampledBond_polynomial (hq : 2 ≤ q) {Δ B η : ℝ} (hΔ : 0 < 
     _ = C₁ * C₂ * (C₁ * max 1 ⌈M⌉₊) * L ^ p := by rw [hp, pow_add, pow_add]; ring
     _ ≤ C * L ^ p := Nat.mul_le_mul_right _ (le_max_right _ _)
 
-/-- **Theorem 1 on the sampled route, with its success probability.** Fix `q ≥ 2`, `Δ > 0`, a bound
-`B` on the ratio of ground energy to gap, and an accuracy `η > 0`. There are `C ≥ 1` and `p`,
-chosen before the chain, such that for every chain of `L ≥ 1` sites with a ground pair `(E₀, Γ)`
-of gap `Δ` and `E₀ / Δ ≤ B`, with probability at least `1 - 1/(2 L²)` over the sampled words, the
-sampled ground-state program run with the honest oracle, with the bond budget `C L^p` and the
-rank budget of the words declared, outputs a unit open-boundary matrix product state of bond
-dimension at most `C L^p` with overlap at least `1 - η` with `Γ`. LVV13, `algo53.tex`, lines
-213--216, in the documented scope of the ground-energy ratio. -/
-theorem exists_sampledGroundStateProgram_success_polynomial (hq : 2 ≤ q) {Δ B η : ℝ}
-    (hΔ : 0 < Δ) (hη : 0 < η) :
-    ∃ C p : ℕ, 1 ≤ C ∧ ∀ (L : ℕ) [NeZero L]
-      (Φ : ManyBody.BondInteraction L q)
-      (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1) (E₀ : ℝ)
-      (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖Γ‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
-      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ} → E₀ / Δ ≤ B →
-      let δ := sampledPrecisionConstant Δ η / L
-      1 - 1 / (2 * (L : ℝ) ^ 2) ≤
-        (stepWordsMeasure L (sampledWordCount q L E₀ Δ δ) (sampledPower L E₀ Δ δ)).real
-          {I | let ψ := FreeM.eval honestOracle
-                (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I (C * L ^ p)
-                  (sampledRankBound q L E₀ Δ δ))
-            ‖ψ‖ = 1 ∧ 1 - η ≤ ‖⟪Γ, ψ⟫_ℂ‖ ∧ IsOpenMPS L q (C * L ^ p) (fun x ↦ ψ x)} := by
-  obtain ⟨C, p, hC, hbond⟩ := exists_sampledBond_polynomial (B := B) hq hΔ hη
-  refine ⟨C, p, hC, ?_⟩
-  intro L _ Φ h0 h1 E₀ Γ hΩ hgap hspan hEB δ
-  have hL : 1 ≤ L := Nat.pos_of_neZero L
-  obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΩ hspan
-  obtain ⟨hδ0, hδ1, hδc, hover⟩ := sampledPrecision_spec hΔ hη hL
-  refine (measureReal_sampledGroundStateProgram_success hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc
-    (C * L ^ p) (sampledRankBound q L E₀ Δ δ)).trans (measureReal_mono fun I hI ↦ ?_)
-  obtain ⟨hψ1, hψover, hψmps⟩ := hI
-  exact ⟨hψ1, le_trans (by linarith) hψover, hψmps.mono (hbond L E₀ hL hE₀ hE₀L hEB)⟩
-
 /-! ## Certification of declared bond budgets -/
-
-/-- Under every valid oracle, one sampled step issues only bond-bounded queries whenever every
-incoming vector is `b`-bounded; in particular, every Schmidt-trimming query carries the
-certified span bond budget `|S₁| max(1, b)`. -/
-theorem forallQueries_isBondBounded_sampledSweepStepProgram_of_valid (hv : IsValidOracle o)
-    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin ℓ → Fin m → Fin L) (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L)
-    {S : Finset (LeftBlockVector L q i)} (hS : ∀ v ∈ S, IsLeftOpenMPS b v) :
-    ForallQueries o IsBondBounded (sampledSweepStepProgram hq Φ E₀ Δ I b D hi S) :=
-  forallQueries_isBondBounded_sweepStep_of_valid hv hq Φ Δ hi b _ D
-    (LinearAlgebraQuery.sampledFactors L (i + 1) Φ E₀ ℓ m D I) trivial hS
-
-/-- With the honest oracle, one sampled step issues only bond-bounded queries whenever every
-incoming vector is `b`-bounded; in particular, every Schmidt-trimming query carries the
-certified span bond budget `|S₁| max(1, b)`. -/
-theorem forallQueries_isBondBounded_sampledSweepStepProgram (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (E₀ Δ : ℝ) {ℓ m : ℕ} (I : Fin ℓ → Fin m → Fin L)
-    (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L) {S : Finset (LeftBlockVector L q i)}
-    (hS : ∀ v ∈ S, IsLeftOpenMPS b v) :
-    ForallQueries honestOracle IsBondBounded (sampledSweepStepProgram hq Φ E₀ Δ I b D hi S) :=
-  forallQueries_isBondBounded_sampledSweepStepProgram_of_valid isValidOracle_honestOracle hq Φ E₀
-    Δ I b D hi hS
-
-/-- With the honest oracle, bond-boundedness of the sampled sweep does not depend on the
-declared factor-rank budget `D`. -/
-private theorem forallQueries_isBondBounded_sampledSweepProgram_iff_D (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, (Φ.term j).PosSemidef)
-    (h1 : ∀ j, Φ.term j ≤ 1) (E₀ Δ : ℝ) {ℓ m : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (b D₁ D₂ i : ℕ) :
-    ForallQueries honestOracle IsBondBounded (sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D₁ i) ↔
-      ForallQueries honestOracle IsBondBounded (sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D₂ i) := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    by_cases hi : i + 1 ≤ L
-    · simp only [sampledSweepProgram, hi, ↓reduceDIte, forallQueries_bind,
-        eval_sampledSweepProgram, ih, sampledSweepStepProgram, forallQueries_lift,
-        FreeM.eval_lift, honestOracle_sampledFactors, errorReductionProgram,
-        forallQueries_unionOver, forallQueries_pure, IsBondBounded]
-    · simp only [sampledSweepProgram, hi, ↓reduceDIte]
 
 /-- Under every valid oracle, on good words the sampled sweep up to cut `i ≤ L` issues only
 bond-bounded queries whenever the declared bond budget `b` bounds `q^{2κ} max(1, m_L)`. -/
@@ -780,32 +524,13 @@ theorem forallQueries_isBondBounded_sampledSweepProgram_of_valid (hv : IsValidOr
   | succ i ih =>
     simp only [sampledSweepProgram, hi, ↓reduceDIte, forallQueries_bind]
     refine ⟨ih (by omega),
-      forallQueries_isBondBounded_sampledSweepStepProgram_of_valid hv hq Φ E₀ Δ _ b _ hi ?_⟩
+      forallQueries_isBondBounded_stepProgram_of_valid hv hq Φ Δ b _ _ (by trivial) hi ?_⟩
     intro v hv'
     have hmps := (sampledSweepProgram_spec_of_valid hv hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1
       hδc I hm hgood b i (by omega)).2.1 v hv'
     split_ifs at hmps
     · exact hmps.mono (by simp)
     · exact hmps.mono (max_le_max le_rfl hb)
-
-/-- With the honest oracle, on good words the sampled sweep up to cut `i ≤ L` issues only
-bond-bounded queries whenever the declared bond budget `b` bounds the step's output bond
-dimension `q^{2κ} max(1, m_L)`. -/
-theorem forallQueries_isBondBounded_sampledSweepProgram (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1)
-    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
-    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (b D : ℕ)
-    (hb : q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤ b)
-    (i : ℕ) (hi : i ≤ L) :
-    ForallQueries honestOracle IsBondBounded
-      (sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D i) :=
-  (forallQueries_isBondBounded_sampledSweepProgram_iff_D hq Φ h0 h1 E₀ Δ I b D (q ^ (2 * κ)) i).mpr
-    (forallQueries_isBondBounded_sampledSweepProgram_of_valid isValidOracle_honestOracle hL hq Φ
-      h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc I hm hgood b hb i hi)
 
 /-- Under every valid oracle, on good words the sampled ground-state program issues only
 bond-bounded queries whenever the declared bond budget `b` bounds `q^{2κ} max(1, m_L)`. -/
@@ -830,25 +555,5 @@ theorem forallQueries_isBondBounded_sampledGroundStateProgram_of_valid (hv : IsV
     I hm hgood b L le_rfl).2.1 v hv'
   simp only [show L ≠ 0 by omega, ↓reduceIte] at hmps
   exact hmps.mono (max_le_max le_rfl hb)
-
-/-- With the honest oracle, on good words the sampled ground-state program issues only
-bond-bounded queries whenever the declared bond budget `b` bounds `q^{2κ} max(1, m_L)`. -/
-theorem forallQueries_isBondBounded_sampledGroundStateProgram (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1)
-    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
-    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
-    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (b D : ℕ)
-    (hb : q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤ b) :
-    ForallQueries honestOracle IsBondBounded
-      (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I b D) := by
-  have h := forallQueries_isBondBounded_sampledGroundStateProgram_of_valid
-    isValidOracle_honestOracle hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc I hm hgood b hb
-  simp only [sampledGroundStateProgram, forallQueries_bind, forallQueries_lift,
-    eval_sampledSweepProgram] at h ⊢
-  exact ⟨(forallQueries_isBondBounded_sampledSweepProgram_iff_D hq Φ h0 h1 E₀ Δ I b D
-    (q ^ (2 * κ)) L).mpr h.1, h.2⟩
 
 end TNLean.MPS.AreaLaw

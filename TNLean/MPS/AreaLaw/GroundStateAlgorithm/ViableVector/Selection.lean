@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The size-trimming selection, chosen before the ground state
@@ -30,6 +34,8 @@ avoids extending a bond isometry beyond the dimension of the right physical spac
 The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator

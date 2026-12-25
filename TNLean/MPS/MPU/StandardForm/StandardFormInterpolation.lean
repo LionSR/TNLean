@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.CanonicalForm.BondPadding
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.Index.Index
+import QICLean.Analysis.Topology.MatrixGroupJoined
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 
 /-!
 # Interpolating two standard-form presentations with the same gates
@@ -37,6 +43,8 @@ lines 857--865, which passes from the gates to the tensors without comment.
   presentations with the same gates are joined through MPU tensors after
   adjoining unused bond directions.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

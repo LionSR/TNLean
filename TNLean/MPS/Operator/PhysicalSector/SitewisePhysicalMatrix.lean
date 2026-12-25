@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
+module
+
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
-import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Sitewise physical matrices on periodic MPOs
@@ -25,6 +25,8 @@ This is finite-dimensional tensor-product algebra.  The construction is used
 below with the BNT physical-sector projections of arXiv:1606.00608,
 Appendix C.2, equations `generateMPDO` and `sigmaNKj`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -79,11 +81,10 @@ def braKetFunctionsEquiv {i a b : Type*} :
 
 /-- Word evaluation after a physical basis change, expanded over the original
 ket and bra configurations. -/
-theorem evalWord_changePhysicalBasis_ofFn
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) {N : ℕ}
-    (s t : Fin N → Fin e) :
+theorem evalWord_changePhysicalBasis_ofFn {α β : Type*} [Fintype α]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) {N : ℕ} (s t : Fin N → β) :
     evalWord (changePhysicalBasis V M) (List.ofFn s) (List.ofFn t) =
-      ∑ x : Fin N → Fin d × Fin d,
+      ∑ x : Fin N → α × α,
         (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) •
           evalWord M
             (List.ofFn fun i : Fin N ↦ (x i).1)
@@ -101,8 +102,8 @@ of `M` to the corresponding closure after changing the physical basis.
 This is the configuration-index form of
 \((V^{\otimes N})\rho_X^{(N)}(M)(V^{\otimes N})^\dagger\), with the same
 virtual boundary matrix \(X\) on both sides. -/
-theorem singleKrausMap_piKronecker_physCloseN
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ)
+theorem singleKrausMap_piKronecker_physCloseN {α β : Type*} [Fintype α] [Fintype β]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (physCloseN M N X) =
       physCloseN (changePhysicalBasis V M) N X := by
@@ -112,13 +113,13 @@ theorem singleKrausMap_piKronecker_physCloseN
     evalWord_changePhysicalBasis_ofFn, Matrix.sum_mul, Matrix.smul_mul,
     Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod]
   have hexpand :
-      (∑ q : Fin N → Fin d,
-        (∑ p : Fin N → Fin d,
+      (∑ q : Fin N → α,
+        (∑ p : Fin N → α,
           (∏ i : Fin N, V (s i) (p i)) *
             Matrix.trace
               (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
           (∏ i : Fin N, star (V (t i) (q i)))) =
-        ∑ q : Fin N → Fin d, ∑ p : Fin N → Fin d,
+        ∑ q : Fin N → α, ∑ p : Fin N → α,
           ((∏ i : Fin N, V (s i) (p i)) *
             Matrix.trace
               (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
@@ -126,20 +127,20 @@ theorem singleKrausMap_piKronecker_physCloseN
     apply Finset.sum_congr rfl
     intro q _
     simpa only using Finset.sum_mul Finset.univ
-      (fun p : Fin N → Fin d ↦
+      (fun p : Fin N → α ↦
         (∏ i : Fin N, V (s i) (p i)) *
           Matrix.trace
             (evalWord M (List.ofFn p) (List.ofFn q) * X))
       (∏ i : Fin N, star (V (t i) (q i)))
   rw [hexpand]
   have h := Fintype.sum_equiv
-    (braKetFunctionsEquiv (i := Fin N) (a := Fin d) (b := Fin d))
-    (fun p : (Fin N → Fin d) × (Fin N → Fin d) ↦
+    (braKetFunctionsEquiv (i := Fin N) (a := α) (b := α))
+    (fun p : (Fin N → α) × (Fin N → α) ↦
       (∏ i : Fin N, V (s i) (p.2 i)) *
         Matrix.trace
           (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
         (∏ i : Fin N, star (V (t i) (p.1 i))))
-    (fun x : Fin N → Fin d × Fin d ↦
+    (fun x : Fin N → α × α ↦
       (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) *
         Matrix.trace
           (evalWord M
@@ -173,8 +174,8 @@ changing every local physical matrix by `V`.
 This is the configuration-index form of
 \((V^{\otimes N})\rho^{(N)}(M)(V^{\otimes N})^\dagger\).
 -/
-theorem singleKrausMap_piKronecker_mpo
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ) :
+theorem singleKrausMap_piKronecker_mpo {α β : Type*} [Fintype α] [Fintype β]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (mpo M N) =
       mpo (changePhysicalBasis V M) N := by
   simpa only [physCloseN_identity_eq_mpo] using

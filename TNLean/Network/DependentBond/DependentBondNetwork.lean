@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Pi
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Prod
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pi
-import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-!
 # Edge-dependent contractions on directed multigraphs
@@ -23,6 +26,8 @@ This is a coordinate foundation for the dimension-independent form of SCP10,
 arXiv:1001.3807, Theorem 5.5 and equation `eq:2d:closure-intersection`.
 No injectivity, representation, or graph simplicity assumption is made here.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

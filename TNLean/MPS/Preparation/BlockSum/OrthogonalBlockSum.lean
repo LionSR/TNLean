@@ -3,16 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Polar.BondEmbedding
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Direct sums of blocks with orthogonal states
@@ -69,6 +68,8 @@ the source does not assume and without which eq. (S5) fails. Documented in
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

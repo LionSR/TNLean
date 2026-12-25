@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
@@ -31,6 +32,8 @@ every finite region is injective.)
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, lines 205--250, 1205--1210, and 1322--1404](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

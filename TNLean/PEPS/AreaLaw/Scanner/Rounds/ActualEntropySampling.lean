@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.ChargeEntropyCost
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
 import QICLean.ManyBody.Replica.BandMetric.Energy
 
@@ -28,6 +31,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 424–451, and `06-transport.tex`, lines 390–412,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

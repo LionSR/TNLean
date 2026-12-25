@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 
 /-!
 # Coherent local operations and actual global contractions
@@ -21,6 +22,8 @@ and the coherent flux-pair creation in Theorem 6.17, lines 2304–2339.
 These are auxiliary contraction identities; no energy or parent-Hamiltonian
 membership statement is asserted.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

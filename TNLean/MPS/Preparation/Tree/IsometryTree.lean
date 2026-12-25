@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.Tensor
 
 /-!
 # Binary trees of isometries with unequal physical leaves
@@ -21,7 +23,9 @@ eq. (16) and the paragraph "Connection to MERA". There is one finest layer in ad
 to the coarse depth; a top disentangler contributes one further layer.
 -/
 
-open Matrix MPSTensor
+@[expose] public section
+
+open Matrix
 open scoped BigOperators Kronecker
 
 namespace MPSPreparation

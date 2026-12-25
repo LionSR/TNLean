@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+module
+
+public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
 
 /-!
 # Native four-site checkerboard coefficients
@@ -25,6 +26,8 @@ a globally tiled blocking, or a physical renormalization operation. See
 is made.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -32,35 +35,30 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance kitaevNativeWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance kitaevNativeHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-private abbrev RI (v : TV) :=
-  {e : Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion v ∧ e.val.2 ∈ torusPlaquetteRegion v}
-private abbrev RB (v : TV) := {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge
-  (torusPlaquetteRegion v) e}
+local notation "RI" v:max => RegionInternalEdge Γₜ (torusPlaquetteRegion v)
+local notation "RB" v:max => RegionBoundaryEdge Γₜ (torusPlaquetteRegion v)
 
-private def point (v : TV) : Fin 4 → TV :=
+/-- The four sites of the plaquette at `v`, clockwise from the upper right. -/
+def kitaevBlockSite (v : TV) : Fin 4 → TV :=
   ![(v.1 + 1, v.2 + 1), (v.1 + 1, v.2), v, (v.1, v.2 + 1)]
 
-private theorem point_mem (v : TV) (i : Fin 4) : point v i ∈ torusPlaquetteRegion v := by
-  fin_cases i <;> simp [point, torusPlaquetteRegion, torusPlaquetteWalk,
+private theorem point_mem (v : TV) (i : Fin 4) : kitaevBlockSite v i ∈ torusPlaquetteRegion v := by
+  fin_cases i <;> simp [kitaevBlockSite, torusPlaquetteRegion, torusPlaquetteWalk,
     SimpleGraph.Walk.support]
 
 omit [NeZero width] [NeZero height] in
-private theorem point_injective (v : TV) : Function.Injective (point v) := by
+private theorem point_injective (v : TV) : Function.Injective (kitaevBlockSite v) := by
   rcases v with ⟨x,y⟩
   intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [point, Prod.mk.injEq]
+  fin_cases i <;> fin_cases j <;> simp_all [kitaevBlockSite, Prod.mk.injEq]
 
 /-- The actual plaquette sites, clockwise from the upper right. Source: SCP10,
 `eq:ex:kitaev-tens`, lines 2718–2794; local corner orientations only. -/
 def kitaevNativeBlockVertexEquiv (v : TV) :
     Fin 4 ≃ {w : TV // w ∈ torusPlaquetteRegion v} :=
-  Equiv.ofBijective (fun i => ⟨point v i, point_mem v i⟩) <| by
+  Equiv.ofBijective (fun i => ⟨kitaevBlockSite v i, by exact point_mem v i⟩) <| by
     refine ⟨fun i j h => point_injective v (congrArg Subtype.val h), ?_⟩
     intro w
     have hm := w.property
@@ -68,10 +66,10 @@ def kitaevNativeBlockVertexEquiv (v : TV) :
         w.val = (v.1,v.2 + 1) ∨ w.val = v := by
       simpa [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support] using hm
     rcases hm' with h | h | h | h
-    · exact ⟨1, Subtype.ext (by simpa [point] using h.symm)⟩
-    · exact ⟨0, Subtype.ext (by simpa [point] using h.symm)⟩
-    · exact ⟨3, Subtype.ext (by simpa [point] using h.symm)⟩
-    · exact ⟨2, Subtype.ext (by simpa [point] using h.symm)⟩
+    · exact ⟨1, Subtype.ext (by simpa [kitaevBlockSite] using h.symm)⟩
+    · exact ⟨0, Subtype.ext (by simpa [kitaevBlockSite] using h.symm)⟩
+    · exact ⟨3, Subtype.ext (by simpa [kitaevBlockSite] using h.symm)⟩
+    · exact ⟨2, Subtype.ext (by simpa [kitaevBlockSite] using h.symm)⟩
 
 private def bond (v : TV) : Fin 4 → Edge Γₜ :=
   ![torusRightEdge (v.1,v.2 + 1), torusUpEdge (v.1 + 1,v.2),
@@ -105,13 +103,13 @@ private theorem bond_surjective (v : TV) :
   intro e
   obtain ⟨i,hi⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.val.val.1,e.property.1⟩
   obtain ⟨j,hj⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.val.val.2,e.property.2⟩
-  have hi' : point v i = e.val.val.1 := congrArg Subtype.val hi
-  have hj' : point v j = e.val.val.2 := congrArg Subtype.val hj
-  have hadj : (Γₜ).Adj (point v i) (point v j) := by
+  have hi' : kitaevBlockSite v i = e.val.val.1 := congrArg Subtype.val hi
+  have hj' : kitaevBlockSite v j = e.val.val.2 := congrArg Subtype.val hj
+  have hadj : (Γₜ).Adj (kitaevBlockSite v i) (kitaevBlockSite v j) := by
     simpa only [hi',hj'] using e.val.property.2
   rcases v with ⟨x,y⟩
   fin_cases i <;> fin_cases j <;>
-    simp [point, torusGraph, torusHorizontalNeighbor, torusVerticalNeighbor] at hadj
+    simp [kitaevBlockSite, torusGraph, torusHorizontalNeighbor, torusVerticalNeighbor] at hadj
   · refine ⟨1, Subtype.ext ?_⟩
     exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up (x + 1) y) e.val (Or.inr ⟨hj',hi'⟩)
   · refine ⟨0, Subtype.ext ?_⟩
@@ -135,7 +133,8 @@ private def bonds (v : TV) : Fin 4 ≃ RI v :=
   Equiv.ofBijective (fun i => ⟨bond v i,bond_internal v i⟩)
     ⟨fun _i _j h => bond_injective v (congrArg Subtype.val h), bond_surjective v⟩
 
-private def crossing (v : TV) (i : Fin 4) (second : Bool) : Edge Γₜ :=
+/-- The two bonds that leave the plaquette at `v` near its corner `i`. -/
+def kitaevBlockCrossing (v : TV) (i : Fin 4) (second : Bool) : Edge Γₜ :=
   ![torusUpEdge (v.1 + (if second then 1 else 0),v.2 + 1),
     torusRightEdge (v.1 + 1,v.2 + (if second then 0 else 1)),
     torusUpEdge (v.1 + (if second then 0 else 1),v.2 - 1),
@@ -171,7 +170,7 @@ private theorem outside_horizontal (v : TV) (y : ZMod height) (right : Bool) :
       Prod.mk.injEq, h₂, hm, add_assoc]
 
 private theorem crossing_boundary (v : TV) (i : Fin 4) (second : Bool) :
-    ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) (crossing v i second) := by
+    ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) (kitaevBlockCrossing v i second) := by
   have hr (x y : TV) (hadj : (Γₜ).Adj x y)
       (hx : (x ∈ torusPlaquetteRegion v ∧ y ∉ torusPlaquetteRegion v) ∨
         (x ∉ torusPlaquetteRegion v ∧ y ∈ torusPlaquetteRegion v)) :
@@ -180,47 +179,56 @@ private theorem crossing_boundary (v : TV) (i : Fin 4) (second : Bool) :
     · simpa only [ManyBody.IsRegionBoundaryEdge,h₀,h₁] using hx
     · simpa only [ManyBody.IsRegionBoundaryEdge,h₀,h₁,or_comm,and_comm] using hx
   fin_cases i <;> cases second
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_up v.1 (v.2 + 1))
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_up v.1 (v.2 + 1))
       (Or.inl ⟨point_mem v 3, outside_vertical v v.1 true⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_up (v.1 + 1) (v.2 + 1))
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_up (v.1 + 1) (v.2 + 1))
       (Or.inl ⟨point_mem v 0, outside_vertical v (v.1 + 1) true⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using
       hr _ _ (torusGraph_adj_right (v.1 + 1) (v.2 + 1))
       (Or.inl ⟨point_mem v 0, outside_horizontal v (v.2 + 1) true⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_right (v.1 + 1) v.2)
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_right (v.1 + 1) v.2)
       (Or.inl ⟨point_mem v 1, outside_horizontal v v.2 true⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_up (v.1 + 1) (v.2 - 1))
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_up (v.1 + 1) (v.2 - 1))
       (Or.inr ⟨outside_vertical v (v.1 + 1) false,
-        by simpa [point] using point_mem v 1⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_up v.1 (v.2 - 1))
-      (Or.inr ⟨outside_vertical v v.1 false, by simpa [point] using point_mem v 2⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using hr _ _ (torusGraph_adj_right (v.1 - 1) v.2)
-      (Or.inr ⟨outside_horizontal v v.2 false, by simpa [point] using point_mem v 2⟩)
-  · simpa [crossing,torusUpEdge,torusRightEdge] using
+        by simpa [kitaevBlockSite] using point_mem v 1⟩)
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_up v.1 (v.2 - 1))
+      (Or.inr ⟨outside_vertical v v.1 false, by simpa [kitaevBlockSite] using point_mem v 2⟩)
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using hr _ _
+      (torusGraph_adj_right (v.1 - 1) v.2)
+      (Or.inr ⟨outside_horizontal v v.2 false, by simpa [kitaevBlockSite] using point_mem v 2⟩)
+  · simpa [kitaevBlockCrossing,torusUpEdge,torusRightEdge] using
       hr _ _ (torusGraph_adj_right (v.1 - 1) (v.2 + 1))
       (Or.inr ⟨outside_horizontal v (v.2 + 1) false,
-        by simpa [point] using point_mem v 3⟩)
+        by simpa [kitaevBlockSite] using point_mem v 3⟩)
 
-private def boundary (v : TV) (i : Fin 4) (second : Bool) : RB v :=
-  ⟨crossing v i second, crossing_boundary v i second⟩
+/-- The bonds that leave the plaquette at `v`, as boundary bonds of the plaquette region. -/
+def kitaevBlockBoundary (v : TV) (i : Fin 4) (second : Bool) : RB v :=
+  ⟨kitaevBlockCrossing v i second, by exact crossing_boundary v i second⟩
 
-private def legs (w : TV) : Fin 4 → IncidentEdge Γₜ w :=
+/-- The four legs of a site: up, right, down and left. -/
+def torusSiteLegs (w : TV) : Fin 4 → IncidentEdge Γₜ w :=
   ![torusTopLeg w, torusRightLeg w, torusDownLeg w, torusLeftLeg w]
 
 private def port (v : TV) : Fin 4 → Fin 4 → RI v ⊕ RB v :=
-  ![![.inr (boundary v 0 true), .inr (boundary v 1 false),
+  ![![.inr (kitaevBlockBoundary v 0 true), .inr (kitaevBlockBoundary v 1 false),
       .inl (bonds v 1), .inl (bonds v 0)],
-    ![.inl (bonds v 1), .inr (boundary v 1 true),
-      .inr (boundary v 2 false), .inl (bonds v 2)],
+    ![.inl (bonds v 1), .inr (kitaevBlockBoundary v 1 true),
+      .inr (kitaevBlockBoundary v 2 false), .inl (bonds v 2)],
     ![.inl (bonds v 3), .inl (bonds v 2),
-      .inr (boundary v 2 true), .inr (boundary v 3 false)],
-    ![.inr (boundary v 0 false), .inl (bonds v 0),
-      .inl (bonds v 3), .inr (boundary v 3 true)]]
+      .inr (kitaevBlockBoundary v 2 true), .inr (kitaevBlockBoundary v 3 false)],
+    ![.inr (kitaevBlockBoundary v 0 false), .inl (bonds v 0),
+      .inl (bonds v 3), .inr (kitaevBlockBoundary v 3 true)]]
 
 private theorem port_edge (v : TV) (i j : Fin 4) :
-    (legs (point v i) j).val = (port v i j).elim Subtype.val Subtype.val := by
+    (torusSiteLegs (kitaevBlockSite v i) j).val = (port v i j).elim Subtype.val Subtype.val := by
   fin_cases i <;> fin_cases j <;>
-    simp [legs, point, port, boundary, crossing, bonds, bond,
+    simp [torusSiteLegs, kitaevBlockSite, port, kitaevBlockBoundary, kitaevBlockCrossing, bonds,
+      bond,
       torusTopLeg, torusRightLeg, torusDownLeg, torusLeftLeg,
       torusDownEdge, torusLeftEdge]
 
@@ -245,24 +253,24 @@ private theorem assembled_boundary (v : TV) (ξ : RI v → KitaevBit)
 
 private theorem assembled_leg (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (i j : Fin 4) :
-    assembled v ξ θ ⟨(legs (point v i) j).val,
+    assembled v ξ θ ⟨(torusSiteLegs (kitaevBlockSite v i) j).val,
       isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
-        ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ =
+        ⟨kitaevBlockSite v i,point_mem v i⟩ (torusSiteLegs (kitaevBlockSite v i) j)⟩ =
       (port v i j).elim ξ θ := by
   have he := port_edge v i j
   rcases hp : port v i j with e | e
   · rw [hp] at he
-    have hh : (⟨(legs (point v i) j).val,
+    have hh : (⟨(torusSiteLegs (kitaevBlockSite v i) j).val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
-          ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ :
+          ⟨kitaevBlockSite v i,point_mem v i⟩ (torusSiteLegs (kitaevBlockSite v i) j)⟩ :
         {e : Edge Γₜ // ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion v) e}) =
         ⟨e.val,Or.inl e.property.1⟩ := Subtype.ext he
     rw [hh]
     exact assembled_internal v ξ θ e
   · rw [hp] at he
-    have hh : (⟨(legs (point v i) j).val,
+    have hh : (⟨(torusSiteLegs (kitaevBlockSite v i) j).val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
-          ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ :
+          ⟨kitaevBlockSite v i,point_mem v i⟩ (torusSiteLegs (kitaevBlockSite v i) j)⟩ :
         {e : Edge Γₜ // ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion v) e}) =
         ⟨e.val,ManyBody.isRegionBoundaryEdge_touches _ e.property⟩ := Subtype.ext he
     rw [hh]
@@ -274,42 +282,40 @@ family does not assert a global checkerboard field on an odd torus. -/
 def kitaevNativeCheckerboardSite (v w : TV) (η : IncidentEdge Γₜ w → KitaevBit)
     (s : KitaevBit) : ℂ :=
   kitaevElementaryTensor (decide (w = (v.1 + 1,v.2 + 1) ∨ w = v))
-    (fun j => η (legs w j)) s
+    (fun j => η (torusSiteLegs w j)) s
 
 /-- Read the eight actual crossing labels in clockwise boundary-pair order.
 Source: SCP10, the four-site blocking diagram, lines 2755–2794. -/
 def kitaevNativeBlockBoundary (v : TV)
     (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) e} → KitaevBit) :
     KitaevBlockBoundary :=
-  fun i => (θ (boundary v i false),θ (boundary v i true))
+  fun i => (θ (kitaevBlockBoundary v i false),θ (kitaevBlockBoundary v i true))
 
 omit [NeZero width] [NeZero height] in
 private theorem corner_orientation (v : TV) (i : Fin 4) :
-    decide (point v i = (v.1 + 1,v.2 + 1) ∨ point v i = v) =
+    decide (kitaevBlockSite v i = (v.1 + 1,v.2 + 1) ∨ kitaevBlockSite v i = v) =
       decide (i = 0 ∨ i = 2) := by
   rcases v with ⟨x,y⟩
-  fin_cases i <;> simp [point]
+  fin_cases i <;> simp [kitaevBlockSite]
 
 private theorem site_assembled (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (i : Fin 4) (s : KitaevBit) :
-    kitaevNativeCheckerboardSite v (point v i)
+    kitaevNativeCheckerboardSite v (kitaevBlockSite v i)
       (fun e => assembled v ξ θ ⟨e.val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
-          ⟨point v i,point_mem v i⟩ e⟩) s =
+          ⟨kitaevBlockSite v i,point_mem v i⟩ e⟩) s =
       kitaevElementaryTensor (decide (i = 0 ∨ i = 2))
         (fun j => (port v i j).elim ξ θ) s := by
   unfold kitaevNativeCheckerboardSite
   rw [corner_orientation]
-  congr 1
-  funext j
-  exact assembled_leg v ξ θ i j
+  exact congrArg (kitaevElementaryTensor _ · s) (funext (assembled_leg v ξ θ i))
 
 private def cornerLabels (v : TV) (x : Fin 4 → KitaevBit)
     (θ : RB v → KitaevBit) : Fin 4 → Fin 4 → KitaevBit :=
-  ![![θ (boundary v 0 true),θ (boundary v 1 false),x 1,x 0],
-    ![x 1,θ (boundary v 1 true),θ (boundary v 2 false),x 2],
-    ![x 3,x 2,θ (boundary v 2 true),θ (boundary v 3 false)],
-    ![θ (boundary v 0 false),x 0,x 3,θ (boundary v 3 true)]]
+  ![![θ (kitaevBlockBoundary v 0 true),θ (kitaevBlockBoundary v 1 false),x 1,x 0],
+    ![x 1,θ (kitaevBlockBoundary v 1 true),θ (kitaevBlockBoundary v 2 false),x 2],
+    ![x 3,x 2,θ (kitaevBlockBoundary v 2 true),θ (kitaevBlockBoundary v 3 false)],
+    ![θ (kitaevBlockBoundary v 0 false),x 0,x 3,θ (kitaevBlockBoundary v 3 true)]]
 
 private theorem port_labels (v : TV) (x : Fin 4 → KitaevBit)
     (θ : RB v → KitaevBit) (i : Fin 4) :
@@ -338,24 +344,24 @@ theorem graphOpenRegionNetwork_kitaevNativeCheckerboardSite (v : TV)
   apply Finset.sum_congr rfl
   intro x _
   rw [← (kitaevNativeBlockVertexEquiv v).prod_comp]
-  change (∏ i : Fin 4, kitaevNativeCheckerboardSite v (point v i)
+  change (∏ i : Fin 4, kitaevNativeCheckerboardSite v (kitaevBlockSite v i)
     (fun e => assembled v (E x) θ ⟨e.val,
       isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
-        ⟨point v i,point_mem v i⟩ e⟩)
+        ⟨kitaevBlockSite v i,point_mem v i⟩ e⟩)
       (σ (kitaevNativeBlockVertexEquiv v i))) = _
   simp_rw [site_assembled]
   change _ =
     kitaevElementaryTensor false
-      ![θ (boundary v 0 false),x 0,x 3,θ (boundary v 3 true)]
+      ![θ (kitaevBlockBoundary v 0 false),x 0,x 3,θ (kitaevBlockBoundary v 3 true)]
       (σ (kitaevNativeBlockVertexEquiv v 3)) *
     kitaevElementaryTensor true
-      ![θ (boundary v 0 true),θ (boundary v 1 false),x 1,x 0]
+      ![θ (kitaevBlockBoundary v 0 true),θ (kitaevBlockBoundary v 1 false),x 1,x 0]
       (σ (kitaevNativeBlockVertexEquiv v 0)) *
     kitaevElementaryTensor false
-      ![x 1,θ (boundary v 1 true),θ (boundary v 2 false),x 2]
+      ![x 1,θ (kitaevBlockBoundary v 1 true),θ (kitaevBlockBoundary v 2 false),x 2]
       (σ (kitaevNativeBlockVertexEquiv v 1)) *
     kitaevElementaryTensor true
-      ![x 3,x 2,θ (boundary v 2 true),θ (boundary v 3 false)]
+      ![x 3,x 2,θ (kitaevBlockBoundary v 2 true),θ (kitaevBlockBoundary v 3 false)]
       (σ (kitaevNativeBlockVertexEquiv v 2))
   simp_rw [show E = (bonds v).arrowCongr (Equiv.refl KitaevBit) from rfl,port_labels]
   rw [Fin.prod_univ_four]

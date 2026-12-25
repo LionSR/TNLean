@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Spectral.Radius.SpectralRadius
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
 
 /-!
 # Shared scaling lemmas for MPS tensors
@@ -15,6 +16,8 @@ import QICLean.Spectral.Radius.SpectralRadius
 This module collects the tensor-scaling identities that are used both by the
 canonical-form construction and by transfer-normalization arguments.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -168,5 +171,39 @@ theorem mpv_toTensorFromBlocks_weight_mul_left {α : Type*} [Finite α] {r : ℕ
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp [mul_pow, smul_eq_mul, mul_assoc]
+
+/-- **The weight normalization at line 246 of the source.**
+
+Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, line 246: since the states
+are not normalized, one can always choose $|\mu_k| \le 1$ with at least one weight of unit
+modulus.  For a nonempty family of nonzero weights $\mu_1, \dots, \mu_r$, dividing by the
+largest modulus $m = \max_k |\mu_k| > 0$ produces weights $\mu_k / m$ that are still nonzero,
+have modulus at most one, and include one of modulus exactly one. -/
+theorem exists_weight_normalization {r : ℕ} (hr : 0 < r)
+    (μ : Fin r → ℂ) (hμ : ∀ k, μ k ≠ 0) :
+    ∃ m : ℝ, 0 < m ∧
+      (∀ k, ‖μ k / (m : ℂ)‖ ≤ 1) ∧ (∃ k, ‖μ k / (m : ℂ)‖ = 1) ∧
+      ∀ k, μ k / (m : ℂ) ≠ 0 := by
+  classical
+  have hne : (Finset.univ : Finset (Fin r)).Nonempty := ⟨⟨0, hr⟩, Finset.mem_univ _⟩
+  obtain ⟨k₀, -, hk₀⟩ := Finset.exists_mem_eq_sup' hne fun k => ‖μ k‖
+  have hle : ∀ k, ‖μ k‖ ≤ Finset.univ.sup' hne fun k => ‖μ k‖ := fun k =>
+    Finset.le_sup' (fun k => ‖μ k‖) (Finset.mem_univ k)
+  have hm_pos : 0 < Finset.univ.sup' hne fun k => ‖μ k‖ := by
+    rw [hk₀]
+    exact norm_pos_iff.mpr (hμ k₀)
+  have hm_norm : ‖((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ)‖ =
+      Finset.univ.sup' hne fun k => ‖μ k‖ := by
+    rw [Complex.norm_real]
+    exact Real.norm_of_nonneg hm_pos.le
+  have hm_ne : ((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr hm_pos.ne'
+  refine ⟨Finset.univ.sup' hne fun k => ‖μ k‖, hm_pos, ?_, ⟨k₀, ?_⟩,
+    fun k => div_ne_zero (hμ k) hm_ne⟩
+  · intro k
+    rw [norm_div, hm_norm]
+    exact (div_le_one hm_pos).mpr (hle k)
+  · rw [norm_div, hm_norm, ← hk₀]
+    exact div_self hm_pos.ne'
 
 end MPSTensor

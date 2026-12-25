@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
-import QICLean.Channel.TransferMatrix.Basic
+module
+
+public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
 import TNLean.MPS.Transfer.Scaling
 import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.TracePowerCharPoly
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Canonical Blocks and Transfer Multiplicity
@@ -34,6 +36,8 @@ hypothesis is imposed on the ambient tensor.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2016] arXiv:1606.00608,
   Section 2.3, lines 214--263
 -/
+
+@[expose] public section
 
 open MPTensor
 

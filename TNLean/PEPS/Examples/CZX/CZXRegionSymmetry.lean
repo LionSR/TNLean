@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOpenRegion
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 
 /-!
@@ -24,6 +27,8 @@ see `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), boundary symmetry, lines 330–345.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
@@ -32,8 +37,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem czxLegPhase_mul_self (x : Fin 4) : czxLegPhase x * czxLegPhase x = 1 := by
   rw [czxLegPhase, ← pow_add, ← two_mul, pow_mul]

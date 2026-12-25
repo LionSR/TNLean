@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import QICLean.Kraus.Transfer
 
 /-!
 # Raw BNT weights obstruct the unrestricted pure ZCL equivalence
@@ -24,6 +28,8 @@ assembled transfer is nevertheless not idempotent.
 
 See `docs/paper-gaps/cpsv16_pure_zcl_raw_weight_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

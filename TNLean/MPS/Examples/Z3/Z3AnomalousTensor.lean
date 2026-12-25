@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.Rings.EisensteinRing
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 import TNLean.MPS.Examples.Rings.EisensteinCertificates
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The anomalous `ℤ/3` matrix product operator symmetry
@@ -78,6 +80,8 @@ The tensors and the exact-arithmetic certificates were first recorded in
 `Notes/OpenProblemsTN/checks/asym_z3_anomalous_data.md`, §1–§2; they are verification records,
 not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

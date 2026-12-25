@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineFactorizationIsometry
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineFactorizationIsometry
 
 /-!
 # Balanced interval isometries from minimal physical cuts
@@ -20,6 +21,8 @@ does not assume interval isometries or boundary Gram witnesses, and does not
 assert a compression theorem for a nonminimal representation. Source: Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

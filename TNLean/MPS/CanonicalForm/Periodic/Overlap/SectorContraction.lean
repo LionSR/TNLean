@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Lifting the sector right inverse to an ambient corner right inverse
@@ -55,6 +59,8 @@ right inverse.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A (eq:Auprop, eq:Fu, eq:Omegauprop).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

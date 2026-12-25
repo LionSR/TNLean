@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Frames.FrameChange
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
+import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 
 /-!
 # The point treatment of a mark as one gate
@@ -33,8 +41,7 @@ among them (`pointTreatment_step`).
 
 * `Approximation.RepaintingBaseline.IsUnmodifiedGuide.apply_mem`.
 * `Approximation.reading_mem_blockLabels`, `Approximation.tagHolder_mem_blockLabels`.
-* `Approximation.pointTreatment_step_isSourceBounded`, `Approximation.pointTreatment_step`: with
-  and without the bound of `2b` pair sources in every monomial.
+* `Approximation.pointTreatment_step`.
 
 ## References
 
@@ -43,6 +50,8 @@ among them (`pointTreatment_step`).
   the gates of a repainting (lines 574–583) and their parties (lines 585–596); Lemma 6.3
   `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 
@@ -222,13 +231,23 @@ open EncodedFrame Matrix QuantumCircuit.Party
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ}
 
-/-- **The point treatment of a mark as one gate, with its pair sources.** The conclusion of
-`pointTreatment_step`, together with the bound of `2b` pair sources in every monomial of the gate.
+/-- **The point treatment of a mark as one gate.** In the setting of
+`exists_pointTreatment_planeConditions`, let the mark `Q₀` be a corner of the closed block `S`,
+and the homogenizing label `L₀` be `B` or the label of one of the nine blocks around `S`. Suppose
+moreover that every hole and every patch has at most `C L^c` cylinder terms and error at most
+`L^{-60}` on `Ω`, with `‖Ω‖ ≤ 1`, and that `b` is at least `53` and the
+number `(2 (t + 2 r + u) / u + 1)²` of net patches. Then there is an original circuit from the
+registers of the frame of `g₁` with holes at `V` to those of the frame of `g₂` with holes at
+`V'`, with at most one nonprivate gate, all participants among the parties of `B` and of the
+nine blocks around `S`, expansion bounds as in
+`GuideFrameRewrite.PlaneConditions.hasFrameChange`, and
+reference-vector error at most `(2b + 1) L^{-20}`. Every monomial
+of the gate has at most `2b` pair sources (Theorem 5.2, item 3, `04-compression.tex`,
+lines 143–147).
 
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 481–505 and 574–583; Lemma 6.3
-`lem:small-rewrite`, `05-frames.tex`, lines 188–218; Theorem 5.2, item 3, `04-compression.tex`,
-lines 143–147. -/
-theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [DecidableEq Party]
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505 and 574–583; Lemma 6.3
+`lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
+theorem pointTreatment_step [NeZero q] [Fintype Party] [DecidableEq Party]
     {n t r u : ℝ} (hn : 0 < n) (ht : 0 < t)
     (hr : 0 < r) (hu : 0 < u) (hsep : 2 * t + 6 * r + 3 * u < n) {lab : ℤ × ℤ → κ} {S : ℤ × ℤ}
     {B : κ}
@@ -257,18 +276,9 @@ theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [Decidabl
     {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
     (hεpatch : ∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
     (hεhole : ∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    ∃ w : OriginalCircuit (guideFrame pos q g₁ own ph rank V hole hpV).system
-        (guideFrame pos q g₂ own ph rank V' hole hpV').system,
-      w.nonprivateCount ≤ 1 ∧
-      (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑(blockParties own lab S B)) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-      ‖toEuclideanLin w.op ((guideFrame pos q g₁ own ph rank V hole hpV).regRef Ω) -
-        (guideFrame pos q g₂ own ph rank V' hole hpV').regRef Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-      w.IsSourceBounded (2 * b) := by
+    HasFrameChange Ω (guideFrame pos q g₁ own ph rank V hole hpV)
+      (guideFrame pos q g₂ own ph rank V' hole hpV') ↑(blockParties own lab S B) (2 * b)
+      (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   have htn : 2 * t < n := by linarith
   have hP : ∀ p, dist p (blockCorner n Q₀) ≤ t + 2 * r + 3 * u →
       own (g₁ p) ∈ blockParties own lab S B ∧ own (g₂ p) ∈ blockParties own lab S B :=
@@ -295,72 +305,14 @@ theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [Decidabl
   subst h₁ h₂ h₃ h₄ h₅ h₆ h₈
   have hparties : G.parties.card ≤ b :=
     h₉ ▸ (card_blockParties_le _ _ _ _).trans (by omega)
-  obtain ⟨w, w₁, w₂, w₃, w₄, w₅, w₆⟩ := hG.exists_originalCircuit_isSourceBounded (C := C)
+  have H := hG.hasFrameChange (C := C)
     (c := c) (b := b) hL
     (fun a _ => h₇ ▸ hcardHole a) (fun z _ => hcardPatch z) (fun a _ => hcardHole a)
     (by exact_mod_cast h₁₄.trans hb) hold hnew hparties hΩ (fun z _ => hεpatch z)
     (fun a _ => hεhole a)
   have e₂ : G.newFrame = guideFrame pos q G.new G.own G.ph G.rank V' G.holeOld hpV' :=
     guideFrame_congr h₁₁ h₇ _ _
-  rw [← G.oldFrame_eq h₁₀ hpV, ← e₂]
-  exact ⟨w, w₁, h₉ ▸ w₂, w₃, w₄, w₅, w₆⟩
-
-/-- **The point treatment of a mark as one gate.** In the setting of
-`exists_pointTreatment_planeConditions`, let the mark `Q₀` be a corner of the closed block `S`,
-and the homogenizing label `L₀` be `B` or the label of one of the nine blocks around `S`. Suppose
-moreover that every hole and every patch has at most `C L^c` cylinder terms and error at most
-`L^{-60}` on `Ω`, with `‖Ω‖ ≤ 1`, and that `b` is at least `53` and the
-number `(2 (t + 2 r + u) / u + 1)²` of net patches. Then there is an original circuit from the
-registers of the frame of `g₁` with holes at `V` to those of the frame of `g₂` with holes at
-`V'`, with at most one nonprivate gate, all participants among the parties of `B` and of the
-nine blocks around `S`, expansion bounds as in
-`GuideFrameRewrite.PlaneConditions.exists_originalCircuit`, and reference-vector error at most
-`(2b + 1) L^{-20}`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505 and 574–583; Lemma 6.3
-`lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
-theorem pointTreatment_step [NeZero q] [Fintype Party] [DecidableEq Party]
-    {n t r u : ℝ} (hn : 0 < n) (ht : 0 < t) (hr : 0 < r)
-    (hu : 0 < u) (hsep : 2 * t + 6 * r + 3 * u < n) {lab : ℤ × ℤ → κ} {S : ℤ × ℤ} {B : κ}
-    {g : ℝ × ℝ → κ} (hg : (blockBaseline hn lab S B).IsUnmodifiedGuide g)
-    {M₁ M₂ : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ) (hQ₀ : blockCorner n Q₀ ∈ closedBlock n S)
-    (hM : ∀ Q, Q ≠ Q₀ → (Q ∈ M₁ ↔ Q ∈ M₂)) (L₀ : κ)
-    (hL₀ : L₀ = B ∨ ∃ R ∈ blockWindow 1, L₀ = lab (R + S)) {v : ℝ × ℝ} {g₁ g₂ : ℝ × ℝ → κ}
-    (hg₁ : IsDisplacedReading g₁ (homogenize (⋃ Q ∈ M₁, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v)
-    (hg₂ : IsDisplacedReading g₂ (homogenize (⋃ Q ∈ M₂, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v) (own : κ → Party) (ph : κ) (rank : κ → ℕ)
-    {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g₁ c) (hV' : ∀ c ∈ V', IsTrueVertex g₂ c)
-    (hVV' : ∀ c, n - t ≤ dist c (blockCorner n Q₀) → (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    {W H H' : Set (ℝ × ℝ)} (hW : closedBall (blockCorner n Q₀) (t + 2 * r + 3 * u) ⊆ W)
-    (hH : ∀ c ∈ H, c ∈ V) (hH' : ∀ c ∈ H', c ∈ V')
-    (htwo : HasTwoOwnerFootprints g₁ W H r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g₂ W H' r (2 * u))
-    {C c b L : ℕ} (hL : 1 ≤ L) (hcardHole : ∀ z, Fintype.card (hole z).Tag ≤ C * L ^ c)
-    (hcardPatch : ∀ z, Fintype.card (patch z).Tag ≤ C * L ^ c)
-    (hb : (2 * (t + 2 * r + u) / u + 1) ^ 2 ≤ b) (hb53 : 53 ≤ b)
-    {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
-    (hεpatch : ∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
-    (hεhole : ∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    ∃ w : OriginalCircuit (guideFrame pos q g₁ own ph rank V hole hpV).system
-        (guideFrame pos q g₂ own ph rank V' hole hpV').system,
-      w.nonprivateCount ≤ 1 ∧
-      (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑(blockParties own lab S B)) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-      ‖toEuclideanLin w.op ((guideFrame pos q g₁ own ph rank V hole hpV).regRef Ω) -
-        (guideFrame pos q g₂ own ph rank V' hole hpV').regRef Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ := by
-  obtain ⟨w, h₁, h₂, h₃, h₄, h₅, -⟩ := pointTreatment_step_isSourceBounded hn ht hr hu hsep hg Q₀
-    hQ₀ hM L₀ hL₀ hg₁ hg₂ own ph rank hV hV' hVV' hole patch hhole hpatch hpV hpV' hW hH hH' htwo
-    htwo' hL hcardHole hcardPatch hb hb53 hΩ hεpatch hεhole
-  exact ⟨w, h₁, h₂, h₃, h₄, h₅⟩
+  rw [← G.oldFrame_eq h₁₀ hpV, ← e₂, ← h₉]
+  exact H
 
 end TNLean.PEPS.Approximation

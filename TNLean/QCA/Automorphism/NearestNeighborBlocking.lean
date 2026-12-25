@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.BlockingQCA
+module
+
+public import TNLean.QCA.Automorphism.BlockingQCA
 
 /-!
 # Nearest-neighbor propagation after site blocking
@@ -32,6 +34,8 @@ theorem.  It does not construct support algebras, finite-depth circuits, or an M
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2308.
 * Schumacher--Werner, quant-ph/0405174, Theorem 6.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

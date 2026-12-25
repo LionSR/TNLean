@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
 
 /-!
@@ -14,6 +17,8 @@ projection. The tensor product action therefore preserves every parent
 term separately. This is the independent-bond symmetry argument in
 Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.F.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

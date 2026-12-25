@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.NearestNeighborBlocking
-import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index
@@ -20,6 +24,8 @@ across all nearest-neighbour blocking lengths.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Section 7.2, lines 1317--1346.
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308--2334.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
@@ -107,7 +113,7 @@ lemma strictMono_int_add_le {f : ℤ → ℤ} (hf : StrictMono f) (m : ℤ) (k :
     have := hf (lt_add_one (m + k)); push_cast at this ⊢
     rw [show m + (k + 1 : ℤ) = m + k + 1 by ring]; omega
 
-private lemma existsUnique_mem_regroupCell {f : ℤ → ℤ} (hf : StrictMono f) (y : ℤ) :
+lemma existsUnique_mem_regroupCell {f : ℤ → ℤ} (hf : StrictMono f) (y : ℤ) :
     ∃! n : ℤ, y ∈ regroupCell f n := by
   let k : ℕ := (y - f 0).natAbs + 1
   have hL := strictMono_int_add_le hf (-(k : ℤ)) k; rw [neg_add_cancel] at hL
@@ -169,11 +175,13 @@ private lemma regionSumset_regroupExpand_subset {f : ℤ → ℤ} (hf : StrictMo
   · have := hf (show regroupCellOf hf y + 1 < regroupCellOf hf y + 2 by omega)
     have := hf.monotone (show regroupCellOf hf y + 2 ≤ regroupCellOf hf (y + a) by omega); omega
 
-private noncomputable def cellConfigEquiv (d : ℤ → ℕ) (f : ℤ → ℤ) (n : ℤ) :
+/-- The labels of a regrouped cell are the configurations of its sites. -/
+noncomputable def cellConfigEquiv (d : ℤ → ℕ) (f : ℤ → ℤ) (n : ℤ) :
     Fin (regroupDim d f n) ≃ Config d (regroupCell f n) :=
   ((Fintype.equivFin _).trans (finCongr (card_config d (regroupCell f n)))).symm
 
-private noncomputable def regroupConfigEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
+/-- The configurations of regrouped cells are the configurations of all their sites. -/
+noncomputable def regroupConfigEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
     (Λ : Finset ℤ) : Config (regroupDim d f) Λ ≃ Config d (regroupExpand f Λ) where
   toFun cfg y := cellConfigEquiv d f (regroupCellOf hf y.val)
     (cfg ⟨regroupCellOf hf y.val, (mem_regroupExpand_iff hf).mp y.property⟩)
@@ -187,7 +195,8 @@ private noncomputable def regroupConfigEquiv (d : ℤ → ℕ) {f : ℤ → ℤ}
       from by rintro m _ _ rfl; rfl) _ _ _ ((regroupCellOf_eq_iff hf).mpr y.property)
   right_inv cfg := by funext y; simp only [Equiv.apply_symm_apply]
 
-private noncomputable def regroupLocalEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
+/-- The observables of a region of regrouped cells are the observables of all their sites. -/
+noncomputable def regroupLocalEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
     (Λ : Finset ℤ) :
     LocalAlgebra (regroupDim d f) Λ ≃⋆ₐ[ℂ] LocalAlgebra d (regroupExpand f Λ) :=
   CStarMatrix.reindexₐ ℂ ℂ (regroupConfigEquiv d hf Λ)
@@ -215,7 +224,8 @@ private lemma regroupLocalEquiv_localInclusion (d : ℤ → ℕ) {f : ℤ → �
     exact hxy ⟨w.val, Finset.mem_biUnion.mpr ⟨n.val, n.property, w.property⟩⟩ fun hm ↦
       hn (((regroupCellOf_eq_iff hf).mpr w.property) ▸ (mem_regroupExpand_iff hf).mp hm)
 
-private noncomputable def regroupAlgebraicEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)]
+/-- Regrouping sites into cells gives an isomorphism of the algebras of local observables. -/
+noncomputable def regroupAlgebraicEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)]
     {f : ℤ → ℤ} (hf : StrictMono f) :
     AlgebraicLocalAlgebra (regroupDim d f) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
   let fwd := algebraicLocalAlgebraLift (X := fun y : ℤ ↦ Fin (regroupDim d f y))

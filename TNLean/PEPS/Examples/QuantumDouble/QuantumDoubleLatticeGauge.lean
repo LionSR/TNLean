@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Pi.Lemmas
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coherent color changes on the full periodic quantum-double lattice
@@ -20,14 +22,14 @@ The native simple torus has both periods at least three.
 See `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "E" => Edge (torusGraph width height)
 variable {G : Type*} [Group G]

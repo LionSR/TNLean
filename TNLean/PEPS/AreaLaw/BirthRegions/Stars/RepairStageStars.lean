@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars and contacts of the actual repair stages
@@ -26,6 +31,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

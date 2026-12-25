@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondCut
+module
+
+public import TNLean.Network.DependentBond.DependentBondCut
 
 /-!
 # Diagonal endpoint contractions
@@ -13,6 +15,8 @@ The resulting sum is exactly the ordinary single-label bond contraction, with
 no dimension factor. This coordinate identity also allows a regional boundary
 to close any extra cut incidences without changing the internal contraction.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

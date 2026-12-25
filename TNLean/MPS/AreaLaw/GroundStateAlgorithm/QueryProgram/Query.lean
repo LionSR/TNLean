@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Cslib.Algorithms.Lean.Query.Bounds
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
-import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+module
+
+public import Cslib.Algorithms.Lean.Query.Bounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
+public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
+public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # The linear-algebra queries of the ground-state algorithm
@@ -42,6 +46,8 @@ Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--219 (Theorem 1), 379-
 (extension), 456--487 (the size-trimming convex program and its cost), 549--559 (bond
 trimming), 572--592 (error reduction) and 652--678 (the final convex program).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder

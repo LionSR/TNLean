@@ -400,9 +400,8 @@ canonical realization is inferred from a physical spectral gap here.
 The following auxiliary results apply when a uniform bound below one on
 nonunit transfer eigenvalues is given. They permit a limiting stationary
 density to lose rank, and control the periodic contribution of the
-complementary corner. The derivation of this transfer bound from a physical
-Hamiltonian gap remains separate
-\cite{gap:spc11_spt_interpolation_upper_range}.
+complementary corner. A physical Hamiltonian gap gives this transfer bound by
+Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 
 \begin{lemma}[Compactness of unital tensors]
     \label{thm:spc_aux_compact_unital_tensors}
@@ -996,168 +995,8 @@ are counted separately, even when their supports agree. All operator norms
 below are Hilbert-space operator norms. For an operator $H$, put
 $\tau_t(A)=e^{itH}Ae^{-itH}$. The restricted commutator norm $C_B(X,t)$, its
 local recursion, and the weighted integral comparison are stated for an
-arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
-
-\begin{definition}[Ring support distance]
-    \label{aux:ring-support-distance}
-    \lean{ManyBody.ringSupportDistance}\leanok
-    For nonempty $X,Y\subseteq\Lambda$, let $d(X,Y)$ be the least integer $r\geq0$
-    for which there exist $x\in X$, $y\in Y$, and $m\in\mathbb Z$ such that
-    $|m|\leq r$ and $y=x+m\pmod N$.
-    This is~\cite[``Distance on the ring'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Displacement characterization]
-    \label{aux:ring-support-distance-separation}
-    \lean{ManyBody.isGraphSeparated_iff_lt_ringSupportDistance}\leanok
-    \uses{aux:ring-support-distance,aux:ring-support-distance-cycle}
-    For nonempty supports and $r\in\mathbb N$, every site of $X$ is at distance
-    larger than $r$ from every site of $Y$ in the cycle graph on $\Lambda$ if and
-    only if $r<d(X,Y)$.
-\end{lemma}
-\begin{proof}\leanok
-    A minimizing displacement joins a site of $X$ to a site of $Y$ by a walk of
-    length $d(X,Y)$ in the cycle graph; conversely $d(X,Y)$ is at most the
-    cycle-graph distance of any two such sites.
-\end{proof}
-
-\begin{lemma}[Ring distance and cycle-graph distance]
-    \label{aux:ring-support-distance-cycle}
-    \lean{ManyBody.ringSupportDistance_le_edist}\leanok
-    \uses{aux:ring-support-distance}
-    For nonempty supports, $x\in X$ and $y\in Y$, the ring distance $d(X,Y)$ is at most
-    the distance from $x$ to $y$ in the cycle graph on $\Lambda$.
-\end{lemma}
-\begin{proof}\leanok
-    Each edge of the cycle graph changes a site by $\pm1$ modulo $N$, so a walk of length
-    $\ell$ from $x$ to $y$ gives a displacement $m$ with $|m|\le\ell$ and $y=x+m$.
-\end{proof}
-
-\begin{lemma}[Finite-ring Lieb--Robinson estimate]
-    \label{aux:finite-ring-lieb-robinson}
-    \lean{ManyBody.norm_heisenberg_commutator_le_ringSupportDistance}\leanok
-    \uses{aux:ring-support-distance}
-    Let $H=\sum_j h_j$, with Hermitian $h_j\in\mathcal A_{e_j}$ and
-    $\|h_j\|\leq1$. Suppose $A\in\mathcal A_X$ and $B\in\mathcal A_Y$,
-    where $X,Y$ are nonempty and disjoint. For every $a\geq0$ and $t\in\mathbb R$,
-    \[
-        \|[\tau_t(A),B]\|
-        \leq2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^a|t|}-1\bigr).
-    \]
-    The constants are independent of $N$ and $d$. This is a nearest-neighbor
-    finite-periodic specialization of Hastings--Koma, Appendix A, Theorem A.2;
-    it is not the unrestricted interaction theorem.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:qc_lr_disjoint,aux:ring-support-distance-cycle}
-    Apply Lemma~\ref{thm:qc_lr_disjoint} on the cycle graph with $\mu=a$ and
-    $n=d(X,Y)$, which is at most the cycle-graph distance between the supports by
-    Lemma~\ref{aux:ring-support-distance-cycle}. Each bond $e_j$ has at most two sites
-    and diameter at most one, and at most two bonds meet a site, so the site budget is at
-    most $s=4e^a$ and $2s=8e^a$.
-\end{proof}
-
-\begin{lemma}[Contractivity of cyclic local embedding]
-    \label{aux:cyclic-local-embedding-norm}
-    \lean{ManyBody.Interaction.norm_translationInvariant_term_le}
-    \leanok
-    \uses{lem:qc_placement_norm}
-    Embedding an operator on $L$ consecutive sites into an $N$-site ring,
-    where $L\leq N$, does not increase its Hilbert-space operator norm.
-\end{lemma}
-\begin{proof}\leanok
-    The embedding is a star algebra homomorphism and is therefore contractive.
-\end{proof}
-
-\begin{lemma}[Support under a site permutation]
-    \label{aux:permuted-operator-support}
-    \lean{ManyBody.submatrix_comp_perm_mem_supportedOperators}\leanok
-    A permutation $p$ of the sites sends an operator supported on $X$ to an
-    operator supported on $p(X)$.
-\end{lemma}
-\begin{proof}\leanok
-    Check the assertion for elementary tensor-product operators, then extend by
-    linearity to their span.
-\end{proof}
-
-\begin{lemma}[Support of a cyclic two-site embedding]
-    \label{aux:cyclic-two-site-embedding-support}
-    \lean{ManyBody.placeAlong_mem_supportedOperators, ManyBody.map_ringWindow_two}\leanok
-    \uses{aux:permuted-operator-support}
-    For $N\geq2$, the cyclic embedding of a two-site operator at $j$ belongs to
-    $\mathcal A_{e_j}$, including the bond crossing from the last site to the first.
-\end{lemma}
-\begin{proof}\leanok
-    The initial two-site window has the stated support. Translate it around the
-    ring and use covariance of support under a permutation of sites.
-\end{proof}
-
-\begin{lemma}[Translation-invariant finite-ring propagation bound]
-    \label{aux:interaction-hamiltonian-lieb-robinson}
-    \lean{ManyBody.Interaction.norm_hamiltonian_translationInvariant_commutator_le_exp_abs_of_disjoint}\leanok
-    \uses{aux:finite-ring-lieb-robinson,aux:cyclic-local-embedding-norm,aux:cyclic-two-site-embedding-support}
-    Let $h$ be a Hermitian two-site interaction with $\|h\|\leq1$, and let
-    $H_N=\sum_j h_{j,j+1}$ on the periodic chain of length $N\geq2$.
-    For nonempty disjoint supports $X,Y$ and $A\in\mathcal A_X$, $B\in\mathcal A_Y$,
-    the estimate
-    \[
-        \|[e^{itH_N}Ae^{-itH_N},B]\|
-        \leq2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^a|t|}-1\bigr)
-    \]
-    holds for every $a\geq0$ and $t\in\mathbb R$.
-\end{lemma}
-\begin{proof}\leanok
-    Cyclic embedding preserves Hermiticity, has the indicated bond support,
-    and is contractive. Apply the preceding finite-ring estimate.
-\end{proof}
-
-\begin{lemma}[Gaussian-filtered finite-ring commutators]
-    \label{lem:spt_finite_ring_gaussian_commutator}
-    \lean{ManyBody.Interaction.isHermitian_translationInvariant_term,
-        ManyBody.Interaction.norm_gaussianFilteredTerm_hamiltonian_translationInvariant_commutator_le,
-        ManyBody.Interaction.norm_gaussianFilteredTerm_hamiltonian_translationInvariant_commutator_le_exp}
-    \leanok
-    \discussion{9879}
-    \uses{aux:interaction-hamiltonian-lieb-robinson}
-    Let $H_N$ be the periodic Hamiltonian of a Hermitian two-site interaction
-    of norm at most one. Let $A\in\mathcal A_X$ and $B\in\mathcal A_Y$ for
-    nonempty disjoint $X,Y$. For $q,T,a\geq0$ and $\Delta\in\mathbb R$, let
-    $\widetilde A$ be the Gaussian average of $e^{itH_N}Ae^{-itH_N}$ with
-    variance $\max(q/\Delta^2,0)$. Then
-    \begin{align}
-        \|[\widetilde A,B]\|
-         & \leq 2\|A\|\|B\|\,|X|e^{-a d(X,Y)}
-        \bigl(e^{8e^aT}-1\bigr)
-        +2\|A\|\|B\|e^{-(T\Delta)^2/(2q)}.
-        \label{eq:spt_gaussian_commutator}
-    \end{align}
-    The constants are independent of the ring length and physical dimension.
-    At $q=0$, the final exponential is read as $1$.
-    This is the periodic specialization of the Gaussian locality estimate
-    of \cite[equation \texttt{lbnd}]{Hastings2006Solving}.
-    For $0<\ell\leq d(X,Y)$ and $\Delta>0$, the choice
-    $T=\ell/(16e)$ and $q=T\Delta$ gives
-    \begin{align}
-        \|[\widetilde A,B]\|
-         & \leq 2\|A\|\|B\|\,|X|e^{-\ell/2}
-        +2\|A\|\|B\|e^{-\ell\Delta/(32e)}.
-        \label{eq:spt_gaussian_commutator_exp}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    On $|t|\leq T$, monotonicity replaces the time factor in the periodic
-    propagation estimate by $e^{8e^aT}-1$. On the remaining times use
-    $\|[e^{itH_N}Ae^{-itH_N},B]\|\leq2\|A\|\|B\|$.
-    The Gaussian mass outside $[-T,T]$ is at most
-    $e^{-(T\Delta)^2/(2q)}$. Splitting the integral gives
-    (\ref{eq:spt_gaussian_commutator}).
-    For the stated parameter choice, $8eT=\ell/2$ and
-    $(T\Delta)^2/(2q)=\ell\Delta/(32e)$. Also
-    $e^{-d(X,Y)}(e^{\ell/2}-1)\leq e^{-\ell/2}$, which yields
-    (\ref{eq:spt_gaussian_commutator_exp}).
-\end{proof}
+arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
+    ``Weighted Volterra comparison'']{QICLean2026Blueprint}.
 
 \begin{definition}[Zero-padded matrix product tensor]
     \label{def:spt_pad_zero_tensor}
@@ -1272,51 +1111,22 @@ arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
     \uses{lem:spt_exact_ground_gaussian_bounds}
     At each parameter and every ring length $N\ge2$ of an exact MPS
     ground path, the ordinary connected correlation of its actual
-    periodic vector equals the actual negative-frequency commutator
-    above. No transfer, correlation-decay or continuous-gauge input is
+    periodic vector equals the negative-frequency commutator of
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint}. No transfer, correlation-decay or continuous-gauge input is
     required.
 \end{lemma}
 \begin{proof}\leanok
     The physical path supplies the least ground energy and the actual
-    full ground line. Apply the preceding lemma to its Hamiltonian
+    full ground line. Apply
+    Lemma~\cite[``Exact separation of the connected correlation'']{QICLean2026Blueprint} to its Hamiltonian
     and periodic MPS vector.
 \end{proof}
 
-The sharp energy-lowering part need not be local. The following lemmas
-replace it by a Gaussian regularization, control that regularization by a
-time integral of local commutators, and derive ordinary exponential
-clustering.
-
-The following regularized time-integral argument identifies this actual
-Gaussian selector. The operator locality estimates are proved after it.
-
-The bound retains its dependence on $\varepsilon$. It is not a uniform
-regularizer-limit estimate. The next lemma interchanges the two integrals,
-identifies the Gaussian selector, and passes to the regularizer limit.
-
-The scalar frequency selector and its integral representation supply
-the regularized observable, ground-vector comparison, and locality
-argument below.
-
-\begin{lemma}[Actual finite-ring regularized-frequency locality]
-    \label{cor:spt_finite_ring_regularized_frequency_locality}
-    \lean{ManyBody.Interaction.norm_negativeFrequency_hamiltonian_translationInvariant_commutator_le}
-    \leanok
-    \discussion{9879}
-    \uses{aux:interaction-hamiltonian-lieb-robinson}
-    For an actual periodic nearest-neighbour Hamiltonian with Hermitian
-    interaction of norm at most one and disjoint nonempty supports $X,Y$,
-    the preceding bound holds with
-    \[
-        C=2\|A\|\|B\|\,|X|e^{-a d(X,Y)},
-        \qquad v=8e^a,\qquad a\ge0.
-    \]
-    There is no supplied propagation or correlation estimate.
-\end{lemma}
-\begin{proof}\leanok
-    The actual finite-ring Lieb--Robinson bound supplies exactly the
-    required short-time increment. Apply the preceding lemma.
-\end{proof}
+The sharp energy-lowering part need not be local. Replacing it by a Gaussian
+regularization, which is controlled by a time integral of local commutators
+(Lemmas~\cite[``The Gaussian negative-frequency selector'']{QICLean2026Blueprint}
+and~\cite[``Uniform locality after cancelling the Cauchy singularity'']{QICLean2026Blueprint}),
+gives ordinary exponential clustering.
 
 \begin{lemma}[Ordinary connected Gaussian bound for the physical path]
     \label{cor:spt_exact_ground_connected_gaussian_bound}
@@ -1326,7 +1136,7 @@ argument below.
         MPSTensor.ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound}
     \leanok
     \discussion{9879}
-    \uses{lem:spt_exact_ground_gaussian_bounds,aux:interaction-hamiltonian-lieb-robinson}
+    \uses{lem:spt_exact_ground_gaussian_bounds}
     Along an exact MPS ground-state path there is one $\Delta>0$ such that,
     at every parameter and ring length $N\ge2$, arbitrary observables
     supported on disjoint nonempty sets $X,Y$ satisfy
@@ -1602,28 +1412,11 @@ argument below.
     Lemma~\ref{cor:spt_exact_phase_cohomology_obstruction}.
 \end{proof}
 
-\begin{lemma}[Endpoint character changes preserve the exact MPS gapped phase]
-    \label{lem:spt_exact_phase_endpoint_character_change}
-    \lean{MPSTensor.IsSameExactMPSGappedPhase.of_smul_left}
-    \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    Let $\chi$ be a unit-modulus character of $G$. If $A_0,A_1$ satisfy the
-    independent exact MPS gapped phase condition for the physical actions
-    $U^0,U^1$, they satisfy it for $\chi(g)U^0_g$ and $U^1_g$.
-\end{lemma}
-\begin{proof}\leanok
-    The phase condition allows a unit-modulus character at each endpoint
-    inclusion. After blocking $k$ sites, the $k$-fold tensor power of
-    $\chi(g)U^0_g$ is $\chi(g)^kU^{0\otimes k}_g$. Multiplying the first
-    endpoint character by $\chi^{-k}$ therefore keeps the same blocking,
-    inclusions, interaction path and exact MPS realization.
-\end{proof}
-
 \begin{corollary}[Classification for injective endpoints with a symmetry character]
     \label{cor:spt_exact_phase_injective_character_classification}
     \lean{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous_of_character}
     \leanok
-    \uses{thm:spt_exact_phase_injective_classification,lem:spt_exact_phase_endpoint_character_change}
+    \uses{thm:spt_exact_phase_injective_classification,lem:spt_common_physical_relation}
     Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions,
     let $\chi_0,\chi_1$ be unit-modulus characters of $G$, and let
     $V^0,V^1$ be virtual projective representations with
@@ -1642,9 +1435,8 @@ argument below.
     Following \cite[Section~II.C.2 and Appendix~B]{Schuch2011Phases},
     replace $U^p_g$ by the phase gauge $\chi_p(g)^{-1}U^p_g$. The virtual
     covariance then holds without a character, and
-    Lemma~\ref{lem:spt_exact_phase_endpoint_character_change}, applied at
-    both endpoints, shows that the phase condition is the same for the two
-    gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
+    Lemma~\ref{lem:spt_common_physical_relation} shows that the phase
+    condition is the same for the two gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
     concludes.
 \end{proof}
 
@@ -1655,10 +1447,9 @@ argument below.
         MPSTensor.ExactMPSGroundPath.toPointwise,
         MPSTensor.IsSamePointwiseExactMPSGappedPhase,
         MPSTensor.IsSameExactMPSGappedPhase.toPointwise,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.of_smul_left}
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm}
     \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
+    \uses{def:spt_exact_mps_gapped_phase,lem:spt_common_physical_relation}
     A \emph{pointwise exact MPS ground path} for a symmetric uniformly gapped
     nearest-neighbour interaction path $P$ on $[0,1]$ consists of a positive
     bond-dimension bound $M>0$ such that, for every parameter
@@ -2015,7 +1806,11 @@ argument below.
     \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:spt_unitary_virtual_covariance_unital,thm:spc_aux_periodic_norm_one,thm:spc_aux_periodic_line_unit_overlap,thm:spc_aux_stationary_support_identification,thm:spc_aux_normalized_stationary_unique,thm:spc_aux_stationary_support_preparation,thm:spc_aux_unitary_gauge_virtual_transport,thm:spc_aux_adjoint_fixed_dimension,thm:spc_aux_topological_stationary_support_class}
+    \uses{thm:spt_unitary_virtual_covariance_unital, thm:spc_aux_periodic_norm_one,
+        thm:spc_aux_periodic_line_unit_overlap, thm:spc_aux_stationary_support_identification,
+        thm:spc_aux_normalized_stationary_unique, thm:spc_aux_stationary_support_preparation,
+        thm:spc_aux_unitary_gauge_virtual_transport, thm:spc_aux_adjoint_fixed_dimension,
+        thm:spc_aux_topological_stationary_support_class}
     Injectivity makes $\E_A$ irreducible. Since $\E_A(I)=I$,
     Perron--Frobenius theory makes its fixed space one-dimensional,
     and unital normalization gives a positive definite matrix

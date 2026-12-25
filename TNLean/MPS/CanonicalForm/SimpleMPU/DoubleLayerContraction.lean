@@ -3,17 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Double-layer blocking and mixed physical contractions
@@ -36,6 +35,8 @@ order; see `docs/paper-gaps/mpu_one_letter_mixed_residual_trace.tex`. Applies to
 `IsMPU.trace_residualSlice_doubleLayerTensor_eq_zero`,
 `IsMPU.trace_prod_mixedResidualFactor_doubleLayerTensor_eq_zero_of_pos`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

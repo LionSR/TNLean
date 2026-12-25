@@ -3,30 +3,30 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # Cyclic window restrictions for periodic MPS chains
 
 Restriction of an N-site quantum state on a periodic chain to a cyclic window of
-L consecutive sites, with the cyclic-window support and overlap relation and the
-bound that each length-L cyclic window overlaps at most \(2(L-1)\) others when
-\(2L \le N\).
+L consecutive sites, with the cyclic-window support and overlap relation.
 
 ## Main results
 
 * `MPSTensor.contiguousRestrictₗ_groundSpaceMap_mem_groundSpace` — contiguous
   restrictions preserve open-boundary MPS vectors.
-* `MPSTensor.contiguous_mem_groundSpace` — iterated intersection:
-  non-wrapping window conditions imply membership in the open-chain ground space.
+* `MPSTensor.contiguous_mem_of_restriction_intersection_submodules` — iterated intersection:
+  non-wrapping window conditions propagate to the whole open chain.
 * `MPSTensor.cyclicWindowSupport` and `MPSTensor.cyclicWindowsOverlap` — the
   support and overlap predicate for translated cyclic windows.
 * `MPSTensor.cyclicWindowsOverlap_twoSite_cases` — two length-two windows
   overlap only when their starting sites agree or are cyclic neighbors.
-* `MPSTensor.cyclicWindowsOverlap_card_le` — each cyclic window overlaps at most
-  \(2 * (L - 1)\) other cyclic windows when \(2 * L ≤ N\).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -174,56 +174,6 @@ theorem contiguousRestrictₗ_restrictFirst {N : ℕ} (s M : ℕ) (hsM1 : s + (M
 /-! ### Iterated intersection: non-wrapping windows → open-chain membership -/
 
 omit [DecidableEq α] [Fintype α] in
-/-- If an \(N\)-site state \(ψ\) satisfies the \(L\)-site ground condition at all
-non-wrapping contiguous positions \(s\) (meaning \(s + L ≤ N\)), then
-\(ψ \in G_N(A)\) (the open-chain ground space).
-
-The proof works by induction on \(k\) from \(0\) to \(N - L\): at each step, two
-adjacent windows of size \(L + k\) at positions \(s\) and \(s + 1\) are combined
-via the intersection property to form a window of size \(L + k + 1\).
-
-**Hypotheses:** \(L ≥ 2\) (from the intersection property) and \(L ≤ N\). -/
-theorem contiguous_mem_groundSpace [Finite α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
-    {L N : ℕ} (hL : 1 < L) (hLN : L ≤ N) [Nonempty α]
-    {ψ : NSiteSpace α N}
-    (hwindow : ∀ s : ℕ, s + L ≤ N → ∀ τ : Fin N → α,
-        contiguousRestrictₗ s L τ ψ ∈ groundSpace A L) :
-    ψ ∈ groundSpace A N := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  -- Prove the stronger claim parametrized by M: for L ≤ M ≤ N, every
-  -- contiguous restriction of size M lies in groundSpace A M.
-  suffices claim : ∀ (M : ℕ) (hLM : L ≤ M) (hMN : M ≤ N)
-      (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
-        contiguousRestrictₗ s M τ ψ ∈ groundSpace A M by
-    -- Apply at M = N, s = 0 to get ψ ∈ G_N
-    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => Classical.arbitrary α)
-    rwa [show (contiguousRestrictₗ 0 N (fun _ => Classical.arbitrary α) ψ) = ψ from by
-      ext σ; simp [contiguousRestrictₗ_apply, contiguousCfg_zero_full]] at h0
-  -- By strong induction on M
-  intro M
-  induction M with
-  | zero => intro hLM; omega
-  | succ M ih =>
-    intro hLM hMN s hs τ
-    by_cases hbase : M + 1 ≤ L
-    · -- M + 1 = L (base case)
-      have : M + 1 = L := by omega
-      subst this
-      exact hwindow s hs τ
-    · -- M ≥ L, so intersection property applies
-      push Not at hbase
-      apply groundSpace_intersection hA (show 1 < M from by omega)
-      · -- InLeftGround: restrict the last site
-        intro j
-        rw [contiguousRestrictₗ_restrictLast _ _ hs]
-        exact ih (by omega) (by omega) s (by omega) _
-      · -- InRightGround: restrict the first site
-        intro i
-        rw [contiguousRestrictₗ_restrictFirst _ _ hs]
-        exact ih (by omega) (by omega) (s + 1) (by omega) _
-
-omit [DecidableEq α] [Fintype α] in
 /-- Open-chain iteration for a family of subspaces.
 
 If every length-\(L\) contiguous interval of an \(N\)-site state lies in \(S_L\), and
@@ -297,10 +247,6 @@ theorem cyclicForwardSite_one_eq_finRotate {N : ℕ} (i : Fin N) :
   apply Fin.ext
   simp [cyclicForwardSite, finRotate_apply, Fin.add_def]
 
-/-- The site obtained by moving \(r\) steps counterclockwise from \(i\) on the cyclic chain. -/
-def cyclicBackwardSite {N : ℕ} (i : Fin N) (r : ℕ) : Fin N :=
-  ⟨(i.val + N - r % N) % N, Nat.mod_lt _ (Fin.pos i)⟩
-
 /-- The support of the length-\(L\) cyclic window starting at \(i\), represented as the
 finite set of sites reached from \(i\) by offsets below \(L\), modulo the chain
 length.  If \(L\) is larger than the chain length, repeated visits to a site are
@@ -315,15 +261,6 @@ the locality relation for translated local terms at the two starting sites.  In
 row-cardinality estimates, the diagonal term j = i is excluded. -/
 def cyclicWindowsOverlap (N L : ℕ) (i j : Fin N) : Prop :=
   ∃ k : Fin N, k ∈ cyclicWindowSupport N L i ∧ k ∈ cyclicWindowSupport N L j
-
-/-- Cyclic-window overlap is symmetric. -/
-theorem cyclicWindowsOverlap_comm (N L : ℕ) (i j : Fin N) :
-    cyclicWindowsOverlap N L i j ↔ cyclicWindowsOverlap N L j i := by
-  constructor
-  · rintro ⟨k, hki, hkj⟩
-    exact ⟨k, hkj, hki⟩
-  · rintro ⟨k, hkj, hki⟩
-    exact ⟨k, hki, hkj⟩
 
 /-- Two length-two cyclic windows can overlap only when their starting sites
 coincide or are cyclic nearest neighbors.
@@ -396,16 +333,6 @@ instance cyclicWindowsOverlap_decidableRel (N L : ℕ) :
   intro i j
   unfold cyclicWindowsOverlap
   exact Fintype.decidableExistsFintype
-
-/-- Clockwise neighbours of the cyclic window starting at \(i\) that can overlap it
-properly. -/
-private def cyclicWindowClockwiseNeighbours (N L : ℕ) (i : Fin N) : Finset (Fin N) :=
-  (Finset.univ : Finset (Fin (L - 1))).image fun r => cyclicForwardSite i (r.val + 1)
-
-/-- Counterclockwise neighbours of the cyclic window starting at \(i\) that can
-overlap it properly. -/
-private def cyclicWindowCounterclockwiseNeighbours (N L : ℕ) (i : Fin N) : Finset (Fin N) :=
-  (Finset.univ : Finset (Fin (L - 1))).image fun r => cyclicBackwardSite i (r.val + 1)
 
 /-- If a site has cyclic offset \(r\) from \(i\), then it is the site \(i + r\)
 modulo \(N\). -/
@@ -492,120 +419,6 @@ theorem cyclicForwardSite_one_offset {N : ℕ} (i : Fin N) :
     have hsub : i.val + N - 0 = (N - 1) + N := by omega
     rw [hsub, Nat.add_mod_right]
     exact Nat.mod_eq_of_lt (by omega)
-
-private theorem cyclicForwardSite_eq_mod_eq {N : ℕ} (i : Fin N) {a b : ℕ}
-    (h : cyclicForwardSite i a = cyclicForwardSite i b) : a % N = b % N := by
-  have hval := congrArg Fin.val h
-  change (i.val + a) % N = (i.val + b) % N at hval
-  have hmodEq : (i.val + a) ≡ (i.val + b) [MOD N] := by
-    simpa [Nat.ModEq] using hval
-  have hcancel : a ≡ b [MOD N] :=
-    Nat.ModEq.add_left_cancel (Nat.ModEq.refl i.val) hmodEq
-  simpa [Nat.ModEq] using hcancel
-
-/-- Row-cardinality estimate for cyclic support overlap in the finite-overlap
-regime used by the martingale proof.
-
-If \(2L ≤ N\), then every length-\(L\) cyclic window can meet only the \(L - 1\)
-clockwise starts and the \(L - 1\) counterclockwise starts.  Thus, after erasing
-the window itself, at most \(2(L - 1)\) translated local terms overlap it. -/
-theorem cyclicWindowsOverlap_card_le {N L : ℕ} (hLN : 2 * L ≤ N) (hL : 1 < L)
-    (i : Fin N) :
-    ((Finset.univ.erase i).filter (fun j => cyclicWindowsOverlap N L i j)).card ≤
-      2 * (L - 1) := by
-  classical
-  let cw := cyclicWindowClockwiseNeighbours N L i
-  let ccw := cyclicWindowCounterclockwiseNeighbours N L i
-  have hLNle : L ≤ N := by omega
-  have hsubset :
-      (Finset.univ.erase i).filter (fun j => cyclicWindowsOverlap N L i j) ⊆
-        cw ∪ ccw := by
-    intro j hj
-    rw [Finset.mem_filter] at hj
-    rcases hj with ⟨hjerase, hoverlap⟩
-    have hji : j ≠ i := Finset.ne_of_mem_erase hjerase
-    rcases hoverlap with ⟨k, hki, hkj⟩
-    rw [cyclicWindowSupport, Finset.mem_image] at hki hkj
-    rcases hki with ⟨a, haRange, hka⟩
-    rcases hkj with ⟨b, hbRange, hkb⟩
-    have haL : a < L := Finset.mem_range.mp haRange
-    have hbL : b < L := Finset.mem_range.mp hbRange
-    have haN : a < N := lt_of_lt_of_le haL hLNle
-    have hbN : b < N := lt_of_lt_of_le hbL hLNle
-    have hEq : cyclicForwardSite i a = cyclicForwardSite j b := hka.trans hkb.symm
-    let x := (j.val + N - i.val) % N
-    have hxN : x < N := by
-      dsimp [x]
-      exact Nat.mod_lt _ (Fin.pos i)
-    have hjx : j = cyclicForwardSite i x := by
-      simpa [x, cyclicForwardSite] using
-        (eq_cyclic_site_of_offset_eq (Fin.pos i) (i := i) (k := j) (r := x) rfl)
-    have hEq' : cyclicForwardSite i a = cyclicForwardSite i (x + b) := by
-      simpa [hjx, cyclicForwardSite_forwardSite] using hEq
-    have hmod := cyclicForwardSite_eq_mod_eq i hEq'
-    have hxb_mod : (x + b) % N = a := by
-      rw [Nat.mod_eq_of_lt haN] at hmod
-      exact hmod.symm
-    by_cases hxb_lt : x + b < N
-    · -- No wraparound: the clockwise offset \(x\) is a positive distance below \(L\).
-      have hsum : x + b = a := by
-        rw [Nat.mod_eq_of_lt hxb_lt] at hxb_mod
-        exact hxb_mod
-      have hxpos : 0 < x := by
-        by_contra hxzero
-        push Not at hxzero
-        have hx0 : x = 0 := by omega
-        apply hji
-        rw [hjx, hx0]
-        simp
-      have hrlt : x - 1 < L - 1 := by omega
-      apply Finset.mem_union_left
-      dsimp [cw, cyclicWindowClockwiseNeighbours]
-      refine Finset.mem_image.mpr ⟨⟨x - 1, hrlt⟩, Finset.mem_univ _, ?_⟩
-      have hstep : (⟨x - 1, hrlt⟩ : Fin (L - 1)).val + 1 = x := by
-        simp
-        omega
-      simpa [hstep] using hjx.symm
-    · -- Wraparound: the equivalent counterclockwise distance is \(b-a\), below \(L\).
-      have hxb_ge : N ≤ x + b := Nat.le_of_not_gt hxb_lt
-      have hmod_sub : (x + b) % N = x + b - N := by
-        rw [Nat.mod_eq_sub_mod hxb_ge]
-        exact Nat.mod_eq_of_lt (by omega)
-      have hsum : x + b - N = a := by
-        rw [hmod_sub] at hxb_mod
-        exact hxb_mod
-      have hdist_lt : b - a < L := by omega
-      have hdistN : b - a < N := lt_of_lt_of_le hdist_lt hLNle
-      have hx_eq : x = N + a - b := by omega
-      have hjback : j = cyclicBackwardSite i (b - a) := by
-        rw [hjx]
-        ext
-        simp only [cyclicForwardSite, cyclicBackwardSite, Fin.val_mk]
-        rw [Nat.mod_eq_of_lt hdistN, hx_eq]
-        congr 1
-        omega
-      have hrlt : b - a - 1 < L - 1 := by omega
-      apply Finset.mem_union_right
-      dsimp [ccw, cyclicWindowCounterclockwiseNeighbours]
-      refine Finset.mem_image.mpr ⟨⟨b - a - 1, hrlt⟩, Finset.mem_univ _, ?_⟩
-      have hstep : (⟨b - a - 1, hrlt⟩ : Fin (L - 1)).val + 1 = b - a := by
-        simp
-        omega
-      simpa [hstep] using hjback.symm
-  have hcw_card : cw.card ≤ L - 1 := by
-    dsimp [cw, cyclicWindowClockwiseNeighbours]
-    simpa using (Finset.card_image_le (s := (Finset.univ : Finset (Fin (L - 1))))
-      (f := fun r : Fin (L - 1) => cyclicForwardSite i (r.val + 1)))
-  have hccw_card : ccw.card ≤ L - 1 := by
-    dsimp [ccw, cyclicWindowCounterclockwiseNeighbours]
-    simpa using (Finset.card_image_le (s := (Finset.univ : Finset (Fin (L - 1))))
-      (f := fun r : Fin (L - 1) => cyclicBackwardSite i (r.val + 1)))
-  calc
-    ((Finset.univ.erase i).filter (fun j => cyclicWindowsOverlap N L i j)).card ≤
-        (cw ∪ ccw).card := Finset.card_le_card hsubset
-    _ ≤ cw.card + ccw.card := Finset.card_union_le cw ccw
-    _ ≤ (L - 1) + (L - 1) := Nat.add_le_add hcw_card hccw_card
-    _ = 2 * (L - 1) := by omega
 
 /-- Linear restriction to a cyclic window at position \(i\). -/
 def cyclicRestrictₗ {α : Type*} {N : ℕ} (L : ℕ)
@@ -828,5 +641,49 @@ theorem cyclicRestrictₗ_eq_contiguousRestrictₗ [Finite α] {N L : ℕ} {i : 
   have : Fintype α := Fintype.ofFinite α
   ext σ
   simp [replaceWindow_eq_contiguousCfg hi]
+
+/-! ### The window beginning at the last site -/
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the last-site boundary-crossing position \(N-1\), the cyclic config's last site is
+\(\sigma_w(0)\). -/
+theorem replaceWindow_last_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨N - 1, by omega⟩ =
+      σ_w ⟨0, by omega⟩ := by
+  simp only [replaceWindow]
+  have hval : (N - 1 : ℕ) + N - (N - 1 : ℕ) = N := by omega
+  have hoffset : ((N - 1) + N - (N - 1)) % N = 0 := by
+    rw [hval]; exact Nat.mod_self N
+  rw [dite_eq_left (show ((N - 1) + N - (N - 1)) % N < L by rw [hoffset]; omega)]
+  congr 1; ext; simp
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the wrapping position \(N-1\), sites \(0,\ldots,L-2\) get
+\(\sigma_w(1),\ldots,\sigma_w(L-1)\). -/
+theorem replaceWindow_window_site {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α)
+    {k : ℕ} (hk : k < L - 1) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨k, by omega⟩ =
+      σ_w ⟨k + 1, by omega⟩ := by
+  simp only [replaceWindow]
+  have hoffset : (k + N - (N - 1)) % N = k + 1 := by
+    have : k + N - (N - 1) = k + 1 := by omega
+    rw [this, Nat.mod_eq_of_lt (by omega)]
+  rw [dite_eq_left (show (k + N - (N - 1)) % N < L by rw [hoffset]; omega)]
+  congr 1; ext; simp [hoffset]
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the wrapping position \(N-1\), complement sites get \(\tau\) values. -/
+theorem replaceWindow_complement_site {N L : ℕ} (hN : 2 ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α)
+    {k : ℕ} (hk1 : L - 1 ≤ k) (hk2 : k < N - 1) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨k, by omega⟩ =
+      τ ⟨k, by omega⟩ := by
+  simp only [replaceWindow]
+  have hoffset : (k + N - (N - 1)) % N = k + 1 := by
+    have : k + N - (N - 1) = k + 1 := by omega
+    rw [this, Nat.mod_eq_of_lt (by omega)]
+  rw [dite_eq_right (show ¬((k + N - (N - 1)) % N < L) by rw [hoffset]; omega)]
 
 end MPSTensor

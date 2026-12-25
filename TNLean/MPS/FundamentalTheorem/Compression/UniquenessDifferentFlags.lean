@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Two reductions with different flags
@@ -48,6 +52,10 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 fundamental theorem of matrix product states*, Theorem 2.2(c).
 -/
 
+@[expose] public section
+
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
@@ -56,9 +64,9 @@ open WordAlgebra
 
 namespace MultiBlockCompression
 
-variable {d DB : ℕ} {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ}
-  {B : MPSTensor d DB} {S : Finset ι} {S' : Finset κ} {C : ∀ s, MPSTensor d (D s)}
-  {C' : ∀ t, MPSTensor d (D' t)}
+variable {α : Type*} {DB : ℕ} {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ}
+  {B : MPTensor α (Fin DB)} {S : Finset ι} {S' : Finset κ} {C : ∀ s, MPTensor α (Fin (D s))}
+  {C' : ∀ t, MPTensor α (Fin (D' t))}
 
 section OneCompression
 
@@ -68,7 +76,7 @@ variable (P : MultiBlockCompression B S C)
 coordinates of the slot (proof of blueprint `thm:asym_uniq_different_flags`, *Two compressions with
 different flags*: `W_b(U) = W_b(M_{k-1} + U) = W_b(M_k)`). -/
 theorem leftRow_surjOn_of_sup_eq {b : BlockIndex S P.z}
-    {U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+    {U : Submodule (WordAlgebra α) B.WordModule}
     (hU : P.flag (P.ord b).castSucc ⊔ U = P.flag (P.ord b).succ) :
     Set.SurjOn (fun x : B.WordModule => P.leftRow b *ᵥ WordModule.toVec B x) U Set.univ := by
   intro v _
@@ -93,9 +101,9 @@ theorem mem_flag_of_leftRow_mulVec_eq_zero {b : BlockIndex S P.z} {x : B.WordMod
 /-- The reading map of a slot at position `k` intertwines the action of a letter on `M_k` with the
 diagonal block of the slot (blueprint `lem:asym_uniq_maps`, *The compression maps in terms of the
 flag*, the assertions on `W_b`), written with the action of the word algebra. -/
-theorem leftRow_mulVec_ofWord_smul {b : BlockIndex S P.z} (i : Fin d) {x : B.WordModule}
+theorem leftRow_mulVec_ofWord_smul {b : BlockIndex S P.z} (i : α) {x : B.WordModule}
     (hx : x ∈ P.flag (P.ord b).succ) :
-    P.leftRow b *ᵥ WordModule.toVec B ((ofWord [i] : WordAlgebra (Fin d)) • x) =
+    P.leftRow b *ᵥ WordModule.toVec B ((ofWord [i] : WordAlgebra α) • x) =
       slotTensor C b i *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
   rw [asModuleEquiv_letter_smul]
   exact P.leftRow_mulVec_mulVec_of_mem i hx
@@ -105,8 +113,8 @@ end OneCompression
 section TwoCompressions
 
 variable (P : MultiBlockCompression B S C) (Q : MultiBlockCompression B S' C')
-  (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-  (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
+  (hadm : ∀ s ∈ S, IsAdmissible (C s))
+  (hadm' : ∀ t ∈ S', IsAdmissible (C' t))
 
 /-- **Two compressions with different flags** (blueprint `thm:asym_uniq_different_flags`, *Two
 compressions with different flags*). Let the position `k` of `P` carry the slot `b`, and the matched
@@ -116,19 +124,19 @@ mutually inverse matrices `X`, `Y` such that `X` intertwines the diagonal blocks
 injections satisfy `V'_{b'} v - V_b Y v ∈ N` for every `v`. -/
 theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex S P.z}
     (hb : P.ord b = k) {b' : BlockIndex S' Q.z}
-    (hb' : Q.ord b' = P.matching Q hirr hlet hirr' hlet' k) :
+    (hb' : Q.ord b' = P.matching Q hadm hadm' k) :
     ∃ (X : Matrix (Fin (slotSize D' b')) (Fin (slotSize D b)) ℂ)
       (Y : Matrix (Fin (slotSize D b)) (Fin (slotSize D' b')) ℂ),
       X * Y = 1 ∧ Y * X = 1 ∧ (∀ i, X * slotTensor C b i = slotTensor C' b' i * X) ∧
-      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ,
+      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ,
         Q.leftRow b' *ᵥ WordModule.toVec B x = X *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x)) ∧
       ∀ v, (WordModule.toVec B).symm (Q.rightCol b' *ᵥ v - P.rightCol b *ᵥ (Y *ᵥ v)) ∈
-        P.flag k.castSucc ⊔ Q.flag (P.matching Q hirr hlet hirr' hlet' k).castSucc := by
+        P.flag k.castSucc ⊔ Q.flag (P.matching Q hadm hadm' k).castSucc := by
   subst hb
-  have hPU := P.flag_sup_inf_eq Q hirr hlet hirr' hlet' (P.ord b)
-  have hQU := P.flag_sup_inf_eq' Q hirr hlet hirr' hlet' (P.ord b)
-  have hK := (P.flag_inf_inf_eq Q hirr hlet hirr' hlet' (P.ord b)).trans
-    (P.flag_inf_inf_eq' Q hirr hlet hirr' hlet' (P.ord b)).symm
+  have hPU := P.flag_sup_inf_eq Q hadm hadm' (P.ord b)
+  have hQU := P.flag_sup_inf_eq' Q hadm hadm' (P.ord b)
+  have hK := (P.flag_inf_inf_eq Q hadm hadm' (P.ord b)).trans
+    (P.flag_inf_inf_eq' Q hadm hadm' (P.ord b)).symm
   rw [← hb'] at hPU hQU hK ⊢
   set U := P.flag (P.ord b).succ ⊓ Q.flag (Q.ord b').succ with hU
   have hUP : U ≤ P.flag (P.ord b).succ := inf_le_left
@@ -162,7 +170,7 @@ theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex 
   · -- Intertwining: `X C_b^i W_b u = X W_b (B^i u) = W'_{b'} (B^i u) = C'_{b'}^i X W_b u`.
     refine Matrix.ext_iff_mulVec.2 fun v => ?_
     obtain ⟨x, hx, rfl⟩ := hsP (Set.mem_univ v)
-    have hix : (ofWord [i] : WordAlgebra (Fin d)) • x ∈ U := U.smul_mem _ hx
+    have hix : (ofWord [i] : WordAlgebra α) • x ∈ U := U.smul_mem _ hx
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← P.leftRow_mulVec_ofWord_smul i (hUP hx),
       hX _ hix, hX x hx, Q.leftRow_mulVec_ofWord_smul i (hUQ hx)]
   · -- Injections: decompose `V'_{b'} v = y + u` and `V_b Y v = y' + u'` along `N`.
@@ -197,16 +205,16 @@ theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex 
 coordinates of `b`. -/
 theorem existsUnique_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex S P.z}
     (hb : P.ord b = k) {b' : BlockIndex S' Q.z}
-    (hb' : Q.ord b' = P.matching Q hirr hlet hirr' hlet' k) :
+    (hb' : Q.ord b' = P.matching Q hadm hadm' k) :
     ∃! X : Matrix (Fin (slotSize D' b')) (Fin (slotSize D b)) ℂ,
       (∀ i, X * slotTensor C b i = slotTensor C' b' i * X) ∧
-      ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ,
+      ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ,
         Q.leftRow b' *ᵥ WordModule.toVec B x = X *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
   obtain ⟨X, -, -, -, hint, hX, -⟩
-    := P.exists_intertwiner_of_matching Q hirr hlet hirr' hlet' k hb hb'
+    := P.exists_intertwiner_of_matching Q hadm hadm' k hb hb'
   refine ⟨X, ⟨hint, hX⟩, fun X' hX' => ?_⟩
   subst hb
-  have hs := P.leftRow_surjOn_of_sup_eq (P.flag_sup_inf_eq Q hirr hlet hirr' hlet' (P.ord b))
+  have hs := P.leftRow_surjOn_of_sup_eq (P.flag_sup_inf_eq Q hadm hadm' (P.ord b))
   refine Matrix.ext_iff_mulVec.2 fun v => ?_
   obtain ⟨x, hx, rfl⟩ := hs (Set.mem_univ v)
   rw [← hX'.2 x hx, hX x hx]
@@ -218,16 +226,16 @@ theorem existsUnique_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : Block
 -/
 theorem exists_smul_of_matching_inr (k : Fin (S.card + P.z)) {t : Fin P.z}
     (hk : P.ord (Sum.inr t) = k) {t' : Fin Q.z}
-    (hk' : Q.ord (Sum.inr t') = P.matching Q hirr hlet hirr' hlet' k) :
+    (hk' : Q.ord (Sum.inr t') = P.matching Q hadm hadm' k) :
     ∃ c : ℂ, c ≠ 0 ∧
-      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ,
+      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ,
         Q.leftRow (Sum.inr t') *ᵥ WordModule.toVec B x =
           c • (P.leftRow (Sum.inr t) *ᵥ WordModule.toVec B x)) ∧
       ∀ v, (WordModule.toVec B).symm
           (Q.rightCol (Sum.inr t') *ᵥ v - c⁻¹ • (P.rightCol (Sum.inr t) *ᵥ v)) ∈
-        P.flag k.castSucc ⊔ Q.flag (P.matching Q hirr hlet hirr' hlet' k).castSucc := by
+        P.flag k.castSucc ⊔ Q.flag (P.matching Q hadm hadm' k).castSucc := by
   obtain ⟨X, Y, hXY, -, -, hX, hV⟩ :=
-    P.exists_intertwiner_of_matching Q hirr hlet hirr' hlet' k hk hk'
+    P.exists_intertwiner_of_matching Q hadm hadm' k hk hk'
   obtain ⟨c, rfl⟩ := Matrix.exists_eq_smul_one_of_subsingleton (n := Fin 1) X
   obtain ⟨hc, rfl⟩ := Matrix.ne_zero_and_eq_inv_smul_one_of_smul_one_mul_eq_one (n := Fin 1) hXY
   refine ⟨c, hc, fun x hx => ?_, fun v => ?_⟩
@@ -241,14 +249,14 @@ the same two members `M'_{j-1} = M_{k-1}`, `M'_j = M_k` as the position `k` of `
 matched with `k`. -/
 theorem matching_eq_of_flag_eq (k : Fin (S.card + P.z)) {j : Fin (S'.card + Q.z)}
     (h0 : Q.flag j.castSucc = P.flag k.castSucc) (h1 : Q.flag j.succ = P.flag k.succ) :
-    P.matching Q hirr hlet hirr' hlet' k = j := by
+    P.matching Q hadm hadm' k = j := by
   rw [matching_apply]
   refine (CoveringMatching.CoveringChain.jump_unique _ _ k ?_).symm
   change P.flag k.castSucc ⊔ (P.flag k.succ ⊓ Q.flag j.castSucc) <
     P.flag k.castSucc ⊔ (P.flag k.succ ⊓ Q.flag j.succ)
   rw [h0, h1, inf_idem, sup_eq_left.2 inf_le_right,
     sup_eq_right.2 (P.flag_mono (Fin.castSucc_le_succ k))]
-  exact (P.flag_covBy hirr hlet k).lt
+  exact (P.flag_covBy hadm k).lt
 
 /-- **Two compressions with different flags, for coinciding flags** (blueprint
 `thm:asym_uniq_different_flags`, *Two compressions with different flags*): when the position `j` of
@@ -256,18 +264,17 @@ theorem matching_eq_of_flag_eq (k : Fin (S.card + P.z)) {j : Fin (S'.card + Q.z)
 subspaces of *Two compressions with different flags* are `U = M_k` and `N = M_{k-1}`. -/
 theorem inf_eq_and_sup_eq_of_flag_eq (k : Fin (S.card + P.z)) {j : Fin (S'.card + Q.z)}
     (h0 : Q.flag j.castSucc = P.flag k.castSucc) (h1 : Q.flag j.succ = P.flag k.succ) :
-    P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ = P.flag k.succ ∧
-      P.flag k.castSucc ⊔ Q.flag (P.matching Q hirr hlet hirr' hlet' k).castSucc =
+    P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ = P.flag k.succ ∧
+      P.flag k.castSucc ⊔ Q.flag (P.matching Q hadm hadm' k).castSucc =
         P.flag k.castSucc := by
-  rw [P.matching_eq_of_flag_eq Q hirr hlet hirr' hlet' k h0 h1, h0, h1]
+  rw [P.matching_eq_of_flag_eq Q hadm hadm' k h0 h1, h0, h1]
   exact ⟨inf_idem _, sup_idem _⟩
 
 end TwoCompressions
 
 section SameFamily
 
-variable (P Q : MultiBlockCompression B S C) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-  (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+variable (P Q : MultiBlockCompression B S C) (hadm : ∀ s ∈ S, IsAdmissible (C s))
 
 /-- **Two compressions with different flags, on a pair of block slots with the same label**
 (blueprint `thm:asym_uniq_different_flags`, *Two compressions with different flags*): for two
@@ -276,18 +283,18 @@ both carry the block `C_s`, the intertwiner of *Two compressions with different 
 `C_s` and is a nonzero scalar `λ` by Schur's lemma; so `W'_s = λ W_s` on `U = M_k ∩ M'_{k'}` and
 `V'_s ≡ λ⁻¹ V_s` modulo `N = M_{k-1} + M'_{k'-1}`. -/
 theorem exists_smul_of_matching_inl (k : Fin (S.card + P.z)) (s : {s // s ∈ S})
-    (hk : P.ord (Sum.inl s) = k) (hk' : Q.ord (Sum.inl s) = P.matching Q hirr hlet hirr hlet k) :
+    (hk : P.ord (Sum.inl s) = k) (hk' : Q.ord (Sum.inl s) = P.matching Q hadm hadm k) :
     ∃ c : ℂ, c ≠ 0 ∧
-      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr hlet k).succ,
+      (∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm k).succ,
         Q.leftRow (Sum.inl s) *ᵥ WordModule.toVec B x =
           c • (P.leftRow (Sum.inl s) *ᵥ WordModule.toVec B x)) ∧
       ∀ v, (WordModule.toVec B).symm
           (Q.rightCol (Sum.inl s) *ᵥ v - c⁻¹ • (P.rightCol (Sum.inl s) *ᵥ v)) ∈
-        P.flag k.castSucc ⊔ Q.flag (P.matching Q hirr hlet hirr hlet k).castSucc := by
+        P.flag k.castSucc ⊔ Q.flag (P.matching Q hadm hadm k).castSucc := by
   obtain ⟨X, Y, hXY, -, hint, hX, hV⟩ :=
-    P.exists_intertwiner_of_matching Q hirr hlet hirr hlet k hk hk'
-  have : Nonempty (Fin (D s.val)) := ⟨⟨0, dim_pos_of_exists_ne_zero (hlet s.val s.property)⟩⟩
-  obtain ⟨c, rfl⟩ := exists_eq_smul_one_of_intertwines (hirr s.val s.property) (X := X) hint
+    P.exists_intertwiner_of_matching Q hadm hadm k hk hk'
+  have : Nonempty (Fin (D s.val)) := ⟨⟨0, dim_pos_of_exists_ne_zero (hadm s.val s.property).2⟩⟩
+  obtain ⟨c, rfl⟩ := exists_eq_smul_one_of_intertwines (hadm s.val s.property).1 (X := X) hint
   obtain ⟨hc, rfl⟩ :=
     Matrix.ne_zero_and_eq_inv_smul_one_of_smul_one_mul_eq_one (n := Fin (D s.val)) hXY
   refine ⟨c, hc, fun x hx => ?_, fun v => ?_⟩
@@ -308,8 +315,8 @@ count as equal), then every invertible intertwiner `X` from the first to the sec
 the intertwiner of *Two compressions with different flags* for matched slots, is a nonzero multiple
 of the identification. This covers equal blocks at different labels of one family and blocks of two
 families. The statement holds for any two slots, matched or not, and uses only `X Y = 1`. -/
-theorem exists_ne_zero_eq_smul_of_slotTensor_eq (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) {b : BlockIndex S P.z} {b' : BlockIndex S' Q.z}
+theorem exists_ne_zero_eq_smul_of_slotTensor_eq (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    {b : BlockIndex S P.z} {b' : BlockIndex S' Q.z}
     (hdim : slotSize D b = slotSize D' b')
     (heq : ∀ i, Matrix.reindex (finCongr hdim) (finCongr hdim) (slotTensor C b i) =
       slotTensor C' b' i)
@@ -319,7 +326,7 @@ theorem exists_ne_zero_eq_smul_of_slotTensor_eq (hirr : ∀ s ∈ S, Matrix.IsIr
     ∃ c : ℂ, c ≠ 0 ∧
       X = c • Matrix.reindex (finCongr hdim) (Equiv.refl _)
         (1 : Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) ℂ) :=
-  have := isSimpleModule_slotTensor hirr hlet b
+  have := isSimpleModule_slotTensor hadm b
   exists_ne_zero_eq_smul_reindex_one_of_intertwines hdim
     ((isIrreducibleAction_and_pos_iff_isSimpleModule _).2 this).1 heq hXY hint
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Circle
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+module
+
+public import Mathlib.Analysis.Complex.Circle
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Rephasing a physical-sector factorization
@@ -24,6 +26,8 @@ neighboring operators in Appendix C.2 of arXiv:1606.00608.
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1441--1450
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

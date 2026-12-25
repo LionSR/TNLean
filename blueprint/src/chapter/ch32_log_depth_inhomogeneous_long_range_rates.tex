@@ -10,9 +10,9 @@
     there are pairs and amplitudes as in
     (\ref{eq:ldp_inhomogeneous_long_range_pairs}) such that
     $1-|\langle\Omega',\phi_{\rm pos}/\|\phi_{\rm pos}\|\rangle|\le\delta$.
-    This specifies a class of approximation hypotheses for the remark
-    after (19) in~\cite{Malz2024Preparation}; that remark does not give a
-    separate definition of the inhomogeneous long-range class.
+    This is the approximation by which~\cite{Malz2024Preparation} defines the
+    inhomogeneous short-range class, with the single pair product replaced by
+    the coherent sum (19).
 \end{definition}
 
 \begin{lemma}[Physical preparation under coherent pair approximation]
@@ -21,9 +21,9 @@
     \leanok
     \uses{def:ldp_coherent_pair_approximable,
         lem:ldp_inhomogeneous_long_range_preparation}
-    Fix $d\ge2$, $D\ge1$ and $b$. There are $C,L_0$ such that a coherent
+    Fix $d\ge2$, $D\ge1$ and $b$. There is $C$ such that a coherent
     pair approximation with error $\delta$ on blocks of lengths
-    $L_0\le\ell_k\le L$ gives a unit physical state prepared by one measurement
+    $2\lceil\log_dD\rceil\le\ell_k\le L$ gives a unit physical state prepared by one measurement
     round followed by a local unitary circuit of total depth at most $CL$ and
     error at most $\delta$ against the normalized chain state.
 \end{lemma}
@@ -52,11 +52,9 @@
     \lean{MPSPreparation.exists_coherentPairPreparation_uniform_labels,
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels}
     \leanok
-    \uses{lem:ldp_coherent_pair_label_bound,
-        lem:ldp_coherent_pair_approximation_preparation,
-        thm:ldp_inhomogeneous_exact,thm:ldp_polynomial_exponential_scale,
-        lem:qc_measurement_unitary_case}
-    For fixed $d\ge2$ and $D\ge1$, the constants $C,L_0$ for coherent
+    \uses{lem:ldp_coherent_pair_label_bound, lem:ldp_coherent_pair_approximation_preparation,
+        thm:ldp_inhomogeneous_exact, lem:ldp_block_length_choice}
+    For fixed $d\ge2$ and $D\ge1$, the constant $C$ for coherent
     pair preparation can be chosen independently of the number of
     labels. In the uniform exponential-rate hypothesis, the number
     of labels may depend on the length and the chosen partition.
@@ -70,40 +68,48 @@
 \end{lemma}
 \begin{proof}\leanok
     Choose preparation constants for each of the finitely many label
-    counts from $0$ through $D^2$. Their sums give uniform constants
-    $C_b,L_0$. Set $a=\max(k,1)/r$,
-    $B=\max(\log K,0)/r+L_0+1$ and
-    $q=\lceil a\log(N/\varepsilon)+B\rceil$.
-    Lemma~\ref{thm:ldp_polynomial_exponential_scale} gives
-    $KN^ke^{-rq}\le\varepsilon$, and
-    $q\le(a+B+1)(1+\log(N/\varepsilon))$.
-    For $q\le N$, apply uniform coherent pair preparation on the supplied
-    partition. For $q>N$, use exact whole-chain preparation
-    (Lemma~\ref{thm:ldp_inhomogeneous_exact}) of depth at most $C_eN\le C_eq$,
-    viewed as a one-round conversion without measurements. Thus
-    $C'=(2C_b+C_e)(a+B+1)$ suffices.
+    counts from $0$ through $D^2$. Their sum gives a uniform constant
+    $C_b$. Lemma~\ref{lem:ldp_block_length_choice} applies with $f(x)=x$ and
+    threshold $2\lceil\log_dD\rceil$: for larger $q\le N$, use uniform
+    coherent pair preparation on the supplied partition, in depth $2C_bq$, and
+    prepare the whole chain exactly in depth at most $C_eN$ by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}, viewed as a one-round conversion
+    without measurements.
 \end{proof}
 
-\begin{lemma}[Uniform exponential coherent-pair rate gives a logarithmic scale]
-    \label{lem:ldp_coherent_pair_uniform_rate}
-    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate}
+\begin{theorem}[Inhomogeneous long-range preparation]
+    \label{thm:ldp_inhomogeneous_long_range_sequence}
+    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_sequence}
     \leanok
-    \uses{lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_exact}
-    Fix $d\ge2$, $D\ge1$, $b$, $K,r>0$ and an integer $k\ge0$. Let $A_N$
-    be a family of inhomogeneous chains with bond dimension $D$. Suppose
-    that for every $N\ge1$ and $1\le q\le N$ there is a partition into blocks
-    with $q\le\ell_j\le2q$ on which the chain has a coherent pair
-    approximation with $b$ labels and error at most $KN^k e^{-rq}$.
-    There is $C\ge0$, independent of $N$ and $\varepsilon$, such that for
-    every $N\ge1$ and $0<\varepsilon\le1$ a unit state of error at most
-    $\varepsilon$ is prepared by one measurement round followed by a local
-    unitary circuit of total depth at most $C(1+\log(N/\varepsilon))$.
-\end{lemma}
+    \uses{def:ldp_coherent_pair_approximable,lem:ldp_coherent_pair_varying_labels,
+        thm:ldp_inhomogeneous_exact}
+    Fix $d$ and $D$. Let
+    $(\phi_N)$ be a sequence of inhomogeneous chain states of bond dimension
+    $D$, each cut into blocks of lengths at most $q_N=O(\log N)$, all at least
+    $2\lceil\log_dD\rceil$ for large $N$, and suppose that on these partitions $\phi_N$ is
+    approximable by coherent pair products with error $\delta_N\to0$. Then
+    there are unit states $\psi_N$, each prepared by one measurement round
+    in total depth $O(\log N)$, with error at most $\delta_N$ against
+    $\phi_N/\|\phi_N\|$; in particular this error tends to zero.
+\end{theorem}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:ldp_coherent_pair_varying_labels} with the same
-    label count $b$ on every partition (relying on
-    Lemma~\ref{thm:ldp_inhomogeneous_exact} in the short-chain branch $q>N$).
+    When all blocks have at least $2\lceil\log_dD\rceil$ sites, use the preparation of
+    Lemma~\ref{lem:ldp_coherent_pair_varying_labels}: its depth is at most
+    $Cq_N$, with $C$ independent of the number of labels, and it transfers the
+    error $\delta_N$ unchanged. The finitely many remaining chains are prepared
+    exactly by Lemma~\ref{thm:ldp_inhomogeneous_exact}. Physical dimension
+    one and bond dimension zero are trivial.
 \end{proof}
+
+This is the inhomogeneous long-range statement announced
+in~\cite{Malz2024Preparation}, with the class defined as in the short-range
+case: blocks of logarithmic length and an approximation error tending to zero,
+with no assumed rate. The lower bound on the lengths is that of the source's
+circuit, in which a block holds two registers of dimension at least $D$; it
+implies the condition $d^q\ge D^2$ under which the source takes polar
+decompositions, and exceeds the least such $q$ by at most one site. To reach an
+accuracy
+$\varepsilon$ chosen independently of $N$, a rate is needed.
 
 As proved by Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}, qualitative
 convergence $\delta_N\to0$ of block-approximation errors does not by itself

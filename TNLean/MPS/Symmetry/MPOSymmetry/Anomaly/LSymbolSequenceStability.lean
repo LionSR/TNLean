@@ -3,7 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Sequence stability of relative MPO L-symbols across varying bond dimensions
@@ -21,6 +40,8 @@ extraction (`evalWord_mul_actW_eq_inv_lSymbol_smul`).
 
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,17 +204,6 @@ private theorem assocInvMatrix_mul_evalWord_actTensor_mulTensor
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc,
       assocInvMatrix_mul_actTensor_mulTensor M N A i]
-    rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
-
-private theorem evalWord_intertwine_of_letter {α : Type*} {k E : ℕ}
-    (b : MPTensor α (Fin k)) (C : MPTensor α (Fin E)) (K : Matrix (Fin k) (Fin E) ℂ)
-    (hinter : ∀ i, Kᴴ * b i = C i * Kᴴ) :
-    ∀ w : List α, Kᴴ * Kraus.evalWord b w = Kraus.evalWord C w * Kᴴ := by
-  intro w
-  induction w with
-  | nil => simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | cons i w ih =>
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, hinter i]
     rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
 
 private theorem isNormal_of_gaugePhaseEquiv {α : Type*} {D : ℕ}
@@ -879,7 +889,8 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
         _ = (τC⁻¹ * τC) * (Kᴴ * Kraus.evalWord b u) := by
             rw [hKτ]; simp only [τC, Matrix.mul_assoc]
         _ = Kraus.evalWord C u * Kᴴ := by
-            rw [hτC_inv, Matrix.one_mul, evalWord_intertwine_of_letter b C K hinter u]
+            rw [hτC_inv, Matrix.one_mul,
+              Kraus.evalWord_intertwine C b Kᴴ (fun i ↦ (hinter i).symm) u]
     rw [← hLHS, ← hRHS]
     exact h2
   let _ : Fintype G := Fintype.ofFinite G

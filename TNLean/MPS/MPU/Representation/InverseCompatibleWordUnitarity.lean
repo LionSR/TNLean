@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
+public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
 import TNLean.MPS.MPU.Representation.InverseCompatibleTruncation
-import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 
 /-!
@@ -24,6 +28,8 @@ is $N+2\geq2$. No spatial reversal or additional permutation is introduced.
 This is local endpoint unitarity and cancellation, not periodic sewing or the
 final `eq:UUU` identity.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker
 

@@ -3,14 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.MeasureTheory.Group.Measure
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramGeneric
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleVariationalEigenvalue
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleEndpointEnergyBound
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 
 /-!
 # Generic quadratic norm growth of the two-wall trial
@@ -44,6 +53,8 @@ It also contains the following results.
 * `MPSTensor.hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt`: generic
   finite-volume gaplessness of the actual uncle Hamiltonian.
 -/
+
+@[expose] public section
 
 open MPTensor
 

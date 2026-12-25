@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
 import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationStar
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 
 /-!
 # Birth separation of the actual replacements
@@ -35,7 +37,7 @@ the uniform repair induction enter as the explicit premise
 The theorems here treat the births of replacements only; they are a step of
 `geometry:birth-separation`, not the full statement. The births of initial belt
 tiles are treated in `TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial`, and
-`exists_birthSeparation` there combines both into `geometry:birth-separation`
+`exists_threshold_birthSeparation` there combines both into `geometry:birth-separation`
 (`docs/paper-gaps/arealaw2d_birth_separation_scope.tex`, resolved).
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
@@ -45,6 +47,8 @@ births, lines 558–561.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -226,23 +230,6 @@ theorem isRepairBirthSeparated_of_isUniformRepairInduction {c₁ a₀ : ℝ}
 
 end Core
 
-/-- **Birth separation of the actual replacements, from the repair induction.**
-There is one fixed `c₁ > 0`, chosen before any repair data, such that the
-conclusion of `isRepairBirthSeparated_of_isUniformRepairInduction` holds for
-all repair data satisfying its hypotheses.
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
-theorem exists_isRepairBirthSeparated_of_isUniformRepairInduction :
-    ∃ c₁ > 0, ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (C k₀ : ℕ)
-      (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (Sstar a₀ : ℝ), 0 < a₀ → 1 ≤ Sstar →
-      (∀ j p, Sstar ≤ (repairStage o Λ A C k₀ hC h₀ Sstar j).scale p) →
-      (∀ S, Sstar ≤ S → repairHalfSide S ≤ a₀ / 1000 * S) →
-      IsUniformRepairInduction o Λ A C k₀ hC h₀ Sstar a₀ →
-      IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar c₁ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos, fun _ _ _ _ _ _ _ _ _ ha₀ hS1 hscale
-    hmargin hI ↦
-    isRepairBirthSeparated_of_isUniformRepairInduction repairBirth_separation ha₀ hS1 hscale
-      hmargin hI⟩
-
 /-- **Birth-template separation of replacements, from Lemma 11.4, with the
 explicit constant.** If the uniform repair induction holds, there is a
 threshold `T` such that, for every stopping scale `S_* ≥ T` and every layer
@@ -275,23 +262,5 @@ theorem exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStateme
   have hSpos : 0 ≤ S := by linarith
   calc repairHalfSide S ≤ min a₀ (1 / 4) / 1000 * S := this
     _ ≤ a₀ / 1000 * S := by gcongr; exact min_le_left _ _
-
-/-- **Birth-template separation of replacements, from Lemma 11.4.** If the
-uniform repair induction holds, there are one fixed `c₁ > 0` and a threshold
-`T` such that, for every stopping scale `S_* ≥ T` and every layer width, every
-sufficiently large lower layer index gives repair stages in which every
-replacement born at a parent of scale `S` has distance at least `c₁ d(S)^ρ₀`
-from the final actual region of every earlier or peer identifier of its label.
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659, from
-`geometry:repair-induction`, lines 471–485. One may take `c₁ = 1/28`
-(`exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement`). -/
-theorem exists_isRepairBirthSeparated_of_uniformRepairInductionStatement
-    (h : UniformRepairInductionStatement) :
-    ∃ c₁ > 0, ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar c₁ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos,
-    exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement h⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

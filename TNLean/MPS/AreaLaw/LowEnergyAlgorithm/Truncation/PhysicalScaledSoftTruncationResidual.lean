@@ -3,11 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import QICLean.Spectral.Filter.SoftTruncationRemainder
-import QICLean.Spectral.Filter.SoftTruncationCoercivity
 import QICLean.Spectral.Perturbation.ResidualComparison
 import QICLean.Spectral.Filter.SoftTruncationAccuracy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import QICLean.Spectral.Filter.SoftTruncationCoercivity
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 
 /-!
 # The physical residual at independent soft-truncation scale and order
@@ -68,6 +79,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_interval_physical_soft_low_energy_closeness`: directed physical soft
   spectral comparisons at prescribed accuracy.
 -/
+
+@[expose] public section
 
 section PhysicalScaledSoftTruncationResidualSection
 

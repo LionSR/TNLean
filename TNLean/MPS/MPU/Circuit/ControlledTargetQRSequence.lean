@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRColumn
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRColumn
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive pivoted QR sweep
@@ -16,6 +19,8 @@ The Boolean graph retains each exchange flag and pre-update pair.
 Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -350,7 +355,7 @@ noncomputable def roundedQRPrefixCircuit {aig : AIG α} (f : ℕ) (hw : 0 < w)
               ((vals.pairs j i).1.cast h, (vals.pairs j i).2.cast h))⟩)
     apply out.enlarge
     rw [show (n + 1) * qrColumnNodeBound q f w = _ from Nat.succ_mul n _]
-    exact Nat.add_le_add_left (qrColumn_cost_le f w k) _
+    exact Nat.add_le_add_left (by exact qrColumn_cost_le f w k) _
 
 /-- The circuit returns the entire rounded sweep and its recorded
 intermediate controls, with at most one column budget per column. -/

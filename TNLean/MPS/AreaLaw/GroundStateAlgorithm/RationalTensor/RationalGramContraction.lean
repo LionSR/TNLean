@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
-import TNLean.MPS.Tensor.Chain.WeightedOverlap
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
+public import TNLean.MPS.Tensor.Chain.WeightedOverlap
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Rational contraction of weighted overlaps
@@ -17,6 +18,8 @@ matrix element, with an arbitrary one-site physical operator at every
 site. Identity physical weights give the Gram inner product. The scalar
 caps and the zero-length case are included.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped BigOperators Kronecker InnerProductSpace Matrix

@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
 import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
 
 /-!
 # The physical transformation from weighted blocks to the regular torus state
@@ -37,6 +37,8 @@ and Fourier coordinates. The final existence theorem derives these data from
 the finite group and constructs a semi-regular representation whose irreducible
 sectors each have multiplicity one. No universal dimension-minimum claim is made.
 -/
+
+@[expose] public section
 
 section
 

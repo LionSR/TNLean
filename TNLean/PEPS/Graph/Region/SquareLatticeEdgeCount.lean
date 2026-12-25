@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Finset.Prod
-import QICLean.ManyBody.Sites.Lattice.Square
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Number of edges in an open square lattice
@@ -24,6 +23,8 @@ The coordinate rectangles of the open square lattice (`squareLatticeRectangle`,
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`: the finite edge count
   used in the bound for the doubled Hamiltonian boundary perturbation.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsHorizontalSquareLatticeEdge IsVerticalSquareLatticeEdge SquareLatticeVertex
   horizontalSquareLatticeEdge_coords squareLatticeEdge_horizontal_or_vertical squareLatticeGraph

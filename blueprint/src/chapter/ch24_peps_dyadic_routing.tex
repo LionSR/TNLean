@@ -225,7 +225,8 @@ in~\cite{gap:polypeps_product_reference_column}.
 
 \begin{lemma}[A column, routed onto the square]
     \label{thm:peps_party_column_routing}
-    \lean{TNLean.PEPS.Tensor.bondDim_pos_of_pepsVector_ne_zero, TNLean.PEPS.Approximation.exists_squarePEPS_of_fixInput_dyadicRouting, TNLean.PEPS.Approximation.exists_squarePEPS_of_product_reference_dyadicRouting}
+    \lean{TNLean.PEPS.Tensor.bondDim_pos_of_pepsVector_ne_zero,
+        TNLean.PEPS.Approximation.exists_squarePEPS_of_fixInput_dyadicRouting}
     \leanok
     \uses{thm:peps_dyadic_routing_peps,thm:peps_party_column}
     Let $L\ge1$ and let an operator party network on dyadic anchors of $[0,N]^2$
@@ -234,17 +235,14 @@ in~\cite{gap:polypeps_product_reference_column}.
     $\lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1\le\eta<1$ for a unit vector
     $\Omega$. Then there exist a nonzero PEPS $\Phi$ on $\{0,\ldots,L-1\}^2$
     with bond dimensions in $\{1,\ldots,{\max(D,1)}^\chi\}$ and $\theta\in\R$ such that $\lVert\Phi/\lVert\Phi\rVert-e^{i\theta}\Omega\rVert\le2\eta$.
-    The same holds with $\eta=\kappa+2\varepsilon+2\delta$ under the
-    hypotheses of Lemma~\ref{thm:peps_product_reference_column}.
+
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_product_reference_column}
+    \uses{thm:peps_party_column,thm:peps_dyadic_routing_peps}
     Selecting $z$ by Lemma~\ref{thm:peps_party_column}
     and routing the input-fixed network by
-    Lemma~\ref{thm:peps_dyadic_routing_peps} gives a PEPS $\Phi=\sigma|z\rangle\ne0$; since $\Phi\ne0$, every bond dimension is at least $1$. Under the hypotheses of
-    Lemma~\ref{thm:peps_product_reference_column},
-    $\lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1\le\kappa+2\varepsilon+2\delta$.
+    Lemma~\ref{thm:peps_dyadic_routing_peps} gives a PEPS $\Phi=\sigma|z\rangle\ne0$; since $\Phi\ne0$, every bond dimension is at least $1$.
 \end{proof}
 
 \begin{lemma}[A column with polynomial links, routed onto the square]

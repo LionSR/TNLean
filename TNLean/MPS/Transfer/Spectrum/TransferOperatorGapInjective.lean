@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Kraus.Transfer
 
 /-!
@@ -38,6 +42,8 @@ cross-correlations between distinct blocks decay exponentially.
   Phys. Rev. Lett. 100, 167202 (2008), arXiv:0802.0447.
   Source: `Papers/0802.0447/`
 -/
+
+@[expose] public section
 
 open MPTensor
 

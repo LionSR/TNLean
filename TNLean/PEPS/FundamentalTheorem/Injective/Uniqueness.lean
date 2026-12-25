@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
 
 /-!
 # Uniqueness modulo balanced edge scalars
@@ -14,6 +20,8 @@ injective PEPS tensor to the same target differ by a vertex-balanced edge-scalar
 family. The existence clause and the gauge action are in
 `TNLean.PEPS.FundamentalTheorem`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

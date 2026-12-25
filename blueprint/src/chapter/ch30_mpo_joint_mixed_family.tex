@@ -90,39 +90,23 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     \end{tenkz}
 \end{tenkzequation}
 
-\begin{lemma}[Preservation of simultaneous one-site spans]
+\begin{lemma}[Compression of a simultaneous one-site span]
     \label{thm:mpo_joint_one_site_span}
     \lean{MPSTensor.wordTupleSpanTop_one_iff,
-        MPSTensor.wordTupleSpanTop_one_of_rectangular_compression,
-        MPSTensor.wordTupleSpanTop_one_of_right_inverse}
+        MPSTensor.wordTupleSpanTop_one_of_mul_mul}
     \leanok
     \uses{def:blockwise_product_word_span}
     Let $(B_x)_x$ have simultaneous one-site span
-    $\spn_{\C}\{(B_x^i)_x:i\in\Fin{d}\}=\prod_x\MN{n_x}$.
-    If $U_x:\C^{n_x}\to\C^{m_x}$ and
-    $V_x:\C^{m_x}\to\C^{n_x}$ satisfy $U_xV_x=I_{m_x}$,
-    then $(U_xB_x^iV_x)_x$ has simultaneous one-site span
-    $\prod_x\MN{m_x}$. If instead $R_x,W_x\in\MN{n_x}$ satisfy
-    $R_xW_x=I_{n_x}$, then $(B_x^iW_x)_x$ has simultaneous one-site
-    span $\prod_x\MN{n_x}$.
+    $\spn_{\C}\{(B_x^i)_x:i\in\Fin{d}\}=\prod_x\MN{n_x}$. If
+    $U_x:\C^{n_x}\to\C^{m_x}$ has a right inverse and
+    $V_x:\C^{m_x}\to\C^{n_x}$ has a left inverse for every $x$, then
+    $(U_xB_x^iV_x)_x$ has simultaneous one-site span $\prod_x\MN{m_x}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:blockwise_product_word_span}
-    For a target tuple $(X_x)_x$, expanding $(V_xX_xU_x)_x$ using the
-    common coefficients of the original family and compressing gives
-    \begin{align}
-        V_xX_xU_x & =\sum_i c_iB_x^i,
-                  & X_x               & =\sum_i c_iU_xB_x^iV_x.
-    \end{align}
-    For the second assertion, expanding $(X_xR_x)_x$ and multiplying on the
-    right by $W_x$ gives
-    \begin{align}
-        X_xR_x & =\sum_i c_iB_x^i,
-               & X_x               & =\sum_i c_iB_x^iW_x.
-    \end{align}
-    At one site each word is a single letter, so these are precisely
-    the asserted one-site spans.
+    Let $U_xU_x'=\Id$ and $V_x'V_x=\Id$. For a target tuple $(X_x)_x$, expand
+    $U_x'X_xV_x'=\sum_ic_iB_x^i$ with coefficients common to all $x$. Then
+    $X_x=\sum_ic_iU_xB_x^iV_x$.
 \end{proof}
 
 \begin{lemma}[Simultaneous spanning of the mixed family]

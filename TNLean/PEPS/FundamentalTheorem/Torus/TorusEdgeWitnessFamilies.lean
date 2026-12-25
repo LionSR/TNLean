@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 
 /-!
@@ -33,6 +36,8 @@ order. This gives a translation-covariant gauge family which absorbs every edge
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section
 
@@ -148,6 +153,7 @@ private noncomputable def transportedEdgeCoeffIdentityWitness
       exact regionInsertedCoeff_translate_coeffIdentity_conj hA hB a b R f hE Z hid hEX
         (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z) rfl M σ τ)
 
+attribute [local irreducible] ManyBody.Edge.map in
 private theorem exists_torusCovariantAbsorbedGaugeFamily_of_referenceWitnesses
     {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)

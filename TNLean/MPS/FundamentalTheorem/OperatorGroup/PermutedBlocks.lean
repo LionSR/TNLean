@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import QICLean.Algebra.Cohomology.PermutationCochains
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
@@ -46,6 +48,8 @@ The bond dimensions of the blocks may depend on the block. The hypotheses are we
 sources': operator and state tensors are normal rather than injective, and neither unitarity,
 simplicity, transitivity, nor finiteness is used.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -107,7 +111,7 @@ theorem actTensor_idTensor_apply {d D₀ : ℕ} (B : MPSTensor d D₀) (i : Fin 
   have h1 : ∀ z : Fin (1 * D₀), (finProdFinEquiv.symm z).1 = 0 := fun _ ↦ Subsingleton.elim _ _
   simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, MPOTensor.idTensor, hx, h1]
-  rw [Finset.sum_eq_single i (fun b _ hb ↦ by simp [Ne.symm hb]) (by simp)]
+  rw [Fintype.sum_eq_single i (fun b hb ↦ by simp [Ne.symm hb])]
   simp
 
 omit [Group G] [MulAction G X] in

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.Operator.Unitary.SourceCuts
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Independent tensor products of matrix product unitaries
@@ -41,6 +42,8 @@ Theorem in arXiv:1703.09188, lines 824--847.
   `MPOTensor.rightRank_blockOp_tensorProduct`, `MPOTensor.leftRank_blockOp_tensorProduct`:
   multiplicativity of the two source ranks.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

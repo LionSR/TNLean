@@ -3,20 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.ProjectionTriangularTrace
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.DirectSum.BlockGauge
-import Mathlib.Algebra.GroupWithZero.Idempotent
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Matrix.Block
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Tactic.NoncommRing
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+module
+
+public import QICLean.Kraus.ProjectionTriangularTrace
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Algebra.Hermitian.CornerCompression
+import TNLean.MPS.Tensor.Words.Basic
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Projection-triangular trace bridge
@@ -75,6 +69,8 @@ The formal statements:
   (both block dimensions strictly smaller than `D`), which is the key ingredient for
   proving termination of the canonical-form recursion
 -/
+
+@[expose] public section
 
 open MPTensor
 

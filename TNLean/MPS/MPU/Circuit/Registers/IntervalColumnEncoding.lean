@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.EndpointBondEncoding
-import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
-import QICLean.Circuit.Model.CleanWorkspace
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
 
 /-!
 # Physical inputs and bond-label outputs of an interval
@@ -24,7 +24,9 @@ separate boundary bond registers.
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
 
-open Matrix MPSTensor MPSPreparation
+@[expose] public section
+
+open Matrix MPSTensor
 
 namespace MPUCircuit
 

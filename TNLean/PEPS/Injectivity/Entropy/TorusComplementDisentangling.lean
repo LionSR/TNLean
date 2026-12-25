@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+module
+
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
 
 /-!
@@ -21,16 +24,17 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, proof of Theorem 6.9
 local source lines 1935–1990. No group-valued relative transport identity or
 factorization of a contracted tensor is assumed.
 
-**Scope restriction (geometric winding data):** Width and height are at least
-three, and the actual complementary loops with the specified winding are
-supplied. Their existence for the paper's disk geometry remains separate,
-as recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (geometric winding data):** Width and height are at least three, and the
+actual complementary loops with the specified winding are supplied. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -41,9 +45,6 @@ namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

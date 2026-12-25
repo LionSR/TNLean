@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 
 /-!
 # Trace signs of the example time-reversal gates
@@ -38,6 +40,8 @@ The traces are evaluated exactly over `ℤ` and transported to `ℂ` along the i
 * `MPOTensor.TimeReversalExamples.timeReversalSign_czx`, `timeReversalSign_one`,
   `timeReversalSign_I_smul_one`, `timeReversalSign_I_smul_czx`: the four signs.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

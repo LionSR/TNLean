@@ -61,9 +61,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_bnt_presentation_uniqueness,thm:mpdo_phys_trace_nilpotent_gauge_phase}
+    \uses{thm:cpgsv_multiblock_ft_source,thm:mpdo_phys_trace_nilpotent_gauge_phase}
     Matching the representatives by
-    Lemma~\ref{thm:cpsv_bnt_presentation_uniqueness} and applying
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} and applying
     Lemma~\ref{thm:mpdo_phys_trace_nilpotent_gauge_phase} to each
     matched pair proves the equivalence.
 \end{proof}
@@ -151,33 +151,6 @@
     The new copy weights remain nonzero. Normality and eventual linear
     independence of the representatives are unchanged, and both total matrix
     product vectors acquire the common factor $c^N$ at length $N$.
-\end{proof}
-
-\begin{lemma}[Invariance of a normal basis across equal MPV families]
-    \label{thm:mpdo_cpsv_bnt_of_same_mpv}
-    \lean{MPSTensor.IsBasisOfNormalTensors.of_sameMPV₂Pos}
-    \leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    If $A$ and $A'$ generate the same positive-length MPV family, then every
-    basis of normal tensors for $A$ is also a basis of normal tensors for
-    $A'$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    The basis tensors, their normality, and their eventual linear independence
-    are unchanged. For every $N>0$,
-    \begin{align}
-        \ket{V^{(N)}(A')}
-         & =\ket{V^{(N)}(A)}
-        \label{eq:bnt_same_mpv_eval}                    \\
-         & =\sum_{j=1}^{g} c_j^{(N)}\ket{V^{(N)}(B_j)},
-        \label{eq:bnt_same_mpv_expansion}
-    \end{align}
-    where (\ref{eq:bnt_same_mpv_eval}) is Definition~\ref{def:same_mpv2_pos} and
-    (\ref{eq:bnt_same_mpv_expansion}) is the spanning identity in
-    Definition~\ref{def:bnt_cpsv}. Thus the unchanged
-    coefficients $c_j^{(N)}$ give the required expansion for $A'$.
 \end{proof}
 
 \begin{lemma}[Scaling law for closed matrix-product operators]
@@ -308,7 +281,7 @@
     \label{def:mpdo_simple_cf_tensor}
     \lean{MPOTensor.IsSimpleCanonicalForm}
     \leanok
-    \uses{def:mpdo,def:horizontal_cf_mpdo,def:mpo_physical_trace_transfer}
+    \uses{def:mpdo,def:mpo_physical_trace_transfer}
     A tensor generating MPDOs satisfies this predicate if it has a
     horizontal basis-of-normal-tensors decomposition whose basis elements all
     have non-nilpotent physical-trace transfer. This records the
@@ -324,20 +297,6 @@
 % (bidirectional canonical form) hypothesis imposed on K at line 1628.  That
 % condition is not used by the copy-independence argument and is introduced
 % separately when the inverse tensor is needed.
-
-\begin{lemma}[Normalized simple canonical forms are horizontal canonical]
-    \label{lem:mpdo_simple_tensor_horizontal_cf}
-    \lean{MPOTensor.IsSimpleCanonicalForm.isHorizontalCF}
-    \leanok
-    \uses{def:mpdo_simple_cf_tensor,def:horizontal_cf_mpdo}
-    A tensor in normalized simple canonical form is in horizontal canonical form.
-\end{lemma}
-
-\begin{proof}\leanok
-    The sector decomposition, its basis-of-normal-tensors property, and the
-    block-diagonal gauge directly satisfy the requirements of a horizontal
-    canonical form.
-\end{proof}
 
 \begin{lemma}[Normalized simple canonical forms are simple]
     \label{thm:mpdo_simple_cf_is_simple}

@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
 import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import Mathlib.Order.Interval.Finset.Nat
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # The three regional minima in AKLV normalization
@@ -33,6 +33,8 @@ It also contains the following results.
 
 * `TNLean.MPS.AreaLaw.AKLV.original_chain_robustness`: AKLV robustness from the unshifted chain.
 -/
+
+@[expose] public section
 
 section RegionalNormalization
 

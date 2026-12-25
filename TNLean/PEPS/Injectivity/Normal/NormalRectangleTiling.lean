@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+import Mathlib.Tactic.FinCases
 
 /-!
 # Tiling injectivity for the normal PEPS edge-complement block
@@ -26,6 +29,8 @@ injectivity.
   Section 3, Lemma `injective_union` and Theorem 3, lines 1322--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex)
 

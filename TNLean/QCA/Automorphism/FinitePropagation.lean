@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Int.Interval
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import TNLean.QCA.LocalAlgebra.RegionSumset
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.LocalAlgebra.RegionSumset
 
 /-!
 # Finite propagation on the quasi-local algebra
@@ -32,6 +32,8 @@ in \(\Lambda\) to one supported in \(\Lambda + \mathcal N\), uniformly over fini
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, lines 589--600 and 1251--1258.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

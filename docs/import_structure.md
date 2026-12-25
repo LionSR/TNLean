@@ -10,6 +10,26 @@ How the layers were chosen, and the division of each into subdirectories, is rec
 [`library_layers.md`](library_layers.md); the boundary to the circuit theory of QICLean is
 described in [`circuit_channel_architecture.md`](circuit_channel_architecture.md).
 
+## The module system
+
+Every file of the library begins, after the copyright comment, with `module`, then the import
+lines, the module docstring, and `@[expose] public section`. Three rules follow from this:
+
+* Statements, and the bodies of definitions, may not mention a `private` declaration. Proofs may.
+  When only a proof inside the body of a definition uses a private lemma, write it `by exact …`.
+* `@[no_expose]` on a definition hides its body from the importing modules. An edit of such a body
+  does not rebuild them.
+* An edit of a proof or of a docstring rebuilds only the module itself. An edit of a statement or
+  of the body of an exposed definition rebuilds every module that imports it.
+
+Hence an import is `public` only when a statement, or the body of an exposed definition, needs it:
+that is, when the importing modules need it too. An import that only proofs need is a plain
+`import`, after the public ones. The importing modules then neither load it nor are rebuilt when it
+changes, and a module that uses a lemma imports the module that states it. When a statement needs
+a declaration that is imported privately, Lean names the import to make public. `lake shake
+--keep-prefix TNLean` lists the imports that a module does not need; its proposals to import a
+module only for the notation or the tactic extensions declared in it can be ignored.
+
 ## Layers
 
 TNLean depends on QICLean, which owns general matrix analysis and topology; quantum channels,
@@ -54,21 +74,19 @@ The finite-dimensional algebra behind the preparation circuits does not depend o
 convergence that the circuits approximate:
 
 - `MPS/Tensor/Physical/PhysicalMatrix` holds the tensor-to-physical-matrix reshape, its inverse, and
-  the Gram and transfer entry identities
-  ([audit](audits/2026-10-04_physical_matrix_core.md)); `BlockedPolar` beside it adds polar factors.
+  the Gram and transfer entry identities; `BlockedPolar` beside it adds polar factors.
 - `MPS/Transfer/RenormalizationFixedPoint` holds the fixed-point pair states
   (`FixedPointPairState`) and the block-state maps (`BlockIsometryState`).
 - `MPS/CanonicalForm/FixedPointApproximation` adds the convergence of the approximating state.
 - `MPS/Preparation/Circuit/BlockStatePreparation` assembles the pair and block-unitary layers. The
   inhomogeneous and short-chain preparations import it directly and avoid the normal-gauge
-  construction ([first audit](audits/2026-10-04_preparation_algebra_dependency_extraction.md),
-  [second audit](audits/2026-10-05_inhomogeneous_preparation_imports.md)).
+  construction.
 
 ## Archive exclusion
 
 `TNLean/Archive/` is outside the production manifest and is not imported by `TNLean.lean`. It
-contains retired, documentary, or alternate routes retained for reference. See
-`TNLean/Archive/README.md` for the policy and the replacement paths.
+contains checked counterexamples that no production module uses; see
+`TNLean/Archive/README.md`.
 
 ## Size policy
 

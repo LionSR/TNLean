@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Injectivity of the mixed endpoint MPO
@@ -36,6 +41,8 @@ The general one-site claim fails for `m ≥ 2`; three-site injectivity holds
 for arbitrary positive multiplicity, and one-site injectivity survives at
 `m = 1`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -520,8 +527,8 @@ is already one-site injective without blocking. Each crossed corner is spanned b
 products `w_{k,r} v_{s,l}ᵀ` of synthesis and analysis slices, and endpoint injectivity forces
 each vector family to span its bond space.
 
-Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
-"Multiplicity one", analyzing Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, analyzing
+Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 lines 1687–1689. -/
 theorem isInjective_mixedEndpointMPO_of_multiplicity_one
     (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
@@ -655,8 +662,7 @@ theorem isInjective_mixedEndpointMPO_of_multiplicity_one
 /-- Equivalent `IsNBlkInjective … 1` phrasing of one-site injectivity of the mixed endpoint
 MPO at action multiplicity one.
 
-Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
-"Multiplicity one". -/
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`. -/
 theorem isNBlkInjective_mixedEndpointMPO_one_of_exact_action
     (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
     (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
@@ -678,8 +684,7 @@ families (`MPOTensor.GroupFamily`) of one-site injective operator tensors acting
 injective square-physical endpoint states with single-copy (`Fin 1`) exact actions, the mixed
 endpoint operator at every index `g` is one-site injective.
 
-Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
-"Multiplicity one". -/
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`. -/
 theorem isInjective_mixedEndpointMPO_groupFamily {G : Type*}
     (F₀ : MPOTensor.GroupFamily G (Fin (D₀ * D₀)))
     (F₁ : MPOTensor.GroupFamily G (Fin (D₁ * D₁)))

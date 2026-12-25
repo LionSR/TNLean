@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 
 /-!
 # The constants of the dyadic distribution protocol
@@ -24,8 +26,8 @@ footprint-ratio theorems. The scale `s` is `n` for a direct repainting at level 
 (lines 529–541), and `t` for a point treatment (lines 481–505).
 
 The order is `IsProtocolConstants`. Each later constant is constrained only by smallness or
-largeness conditions relative to the earlier ones, and `exists_isProtocolConstants` shows that any
-family of such conditions can be met in the source's order. With `0 < t`, the inequalities are:
+largeness conditions relative to the earlier ones, so any family of such conditions can be met in
+the source's order. With `0 < t`, the inequalities are:
 
 * direct repainting at level `n`: `3 u + 4 r < n` and `(2 (n / 2 + 2 r + u) / u + 1)² ≤ b`, the
   premises of `directRepainting_step`;
@@ -39,16 +41,14 @@ family of such conditions can be met in the source's order. With `0 < t`, the in
 * every hole radius and every patch radius of scale at most `K₀ t`, outer radii included, is at
   most `B₀ log L` (lines 564–567).
 
-These are collected in `ProtocolSeparations`, which holds for all sufficiently large `L`
-(`IsProtocolConstants.eventually_protocolSeparations`).
+These are collected in `ProtocolSeparations`, which holds at `t = D log L` for every `L ≥ 2`
+(`IsProtocolConstants.protocolSeparations`).
 
 ## Main results
 
 * `TNLean.PEPS.Approximation.IsProtocolConstants`
-* `TNLean.PEPS.Approximation.exists_isProtocolConstants`
 * `TNLean.PEPS.Approximation.ProtocolSeparations`
 * `TNLean.PEPS.Approximation.IsProtocolConstants.protocolSeparations`
-* `TNLean.PEPS.Approximation.IsProtocolConstants.eventually_protocolSeparations`
 
 ## References
 
@@ -57,6 +57,8 @@ These are collected in `ProtocolSeparations`, which holds for all sufficiently l
   `a` and `D` (lines 440–445), the small-patch covers (lines 447–541), and the order of the
   constants (lines 559–570).
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -89,7 +91,7 @@ noncomputable def protocolPatchBound (ε₀ ν : ℝ) : ℕ :=
 
 The conditions coming from the compactness observation (the footprint ratios, the rim
 separations) and from Proposition 3.4 are further smallness or largeness conditions on the same
-constants, met in the same order by `exists_isProtocolConstants`.
+constants, met in the same order.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 559–570. -/
 structure IsProtocolConstants (K₀ ε₀ ν a D B₀ : ℝ) : Prop where
@@ -102,45 +104,6 @@ structure IsProtocolConstants (K₀ ε₀ ν a D B₀ : ℝ) : Prop where
   a_le : a ≤ angularConstant / 2
   D_pos : 0 < D
   B₀_ge : K₀ * D ≤ B₀
-
-/-- **There is no circular choice of constants.** Let `PK`, `Pε`, `Pν`, `Pa`, `PD`, `PB` be
-conditions on `K₀`, then `ε₀`, then `ν`, then `a`, then `D`, then `B₀`, each depending only on
-the earlier constants: `K₀` and `B₀` large enough, `ε₀`, `ν` and `a` small enough, and some
-positive `D` for each positive `a` (as Proposition 3.4 supplies). Then constants satisfying all
-of them and `IsProtocolConstants` exist.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 559–570. -/
-theorem exists_isProtocolConstants (PK : ℝ → Prop) (Pε : ℝ → ℝ → Prop)
-    (Pν : ℝ → ℝ → ℝ → Prop) (Pa : ℝ → ℝ → ℝ → ℝ → Prop) (PD : ℝ → ℝ → ℝ → ℝ → ℝ → Prop)
-    (PB : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop) (hK : ∃ K, ∀ K₀, K ≤ K₀ → PK K₀)
-    (hε : ∀ K₀, ∃ ε > 0, ∀ ε₀, 0 < ε₀ → ε₀ ≤ ε → Pε K₀ ε₀)
-    (hν : ∀ K₀ ε₀, 0 < ε₀ → ∃ ν' > 0, ∀ ν, 0 < ν → ν ≤ ν' → Pν K₀ ε₀ ν)
-    (ha : ∀ K₀ ε₀ ν, 0 < ε₀ → 0 < ν → ∃ a' > 0, ∀ a, 0 < a → a ≤ a' → Pa K₀ ε₀ ν a)
-    (hD : ∀ K₀ ε₀ ν a, 0 < a → ∃ D > 0, PD K₀ ε₀ ν a D)
-    (hB : ∀ K₀ ε₀ ν a D, ∃ B, ∀ B₀, B ≤ B₀ → PB K₀ ε₀ ν a D B₀) :
-    ∃ K₀ ε₀ ν a D B₀, IsProtocolConstants K₀ ε₀ ν a D B₀ ∧ PK K₀ ∧ Pε K₀ ε₀ ∧ Pν K₀ ε₀ ν ∧
-      Pa K₀ ε₀ ν a ∧ PD K₀ ε₀ ν a D ∧ PB K₀ ε₀ ν a D B₀ := by
-  have ha₀ : angularConstant = 1 / 5000 := rfl
-  obtain ⟨K, hK⟩ := hK
-  set K₀ := max K 20
-  obtain ⟨ε, hε0, hε⟩ := hε K₀
-  set ε₀ := min ε (1 / 30000)
-  have hε₀ : 0 < ε₀ := lt_min hε0 (by norm_num)
-  have hε₀' : ε₀ ≤ 1 / 30000 := min_le_right _ _
-  obtain ⟨ν', hν0, hν⟩ := hν K₀ ε₀ hε₀
-  set ν := min ν' (1 / 6)
-  have hν₀ : 0 < ν := lt_min hν0 (by norm_num)
-  have hν₀' : ν ≤ 1 / 6 := min_le_right _ _
-  obtain ⟨a', ha0, ha⟩ := ha K₀ ε₀ ν hε₀ hν₀
-  set a := min a' (angularConstant / 2)
-  have ha₁ : 0 < a := lt_min ha0 (by rw [ha₀]; norm_num)
-  obtain ⟨D, hD0, hD⟩ := hD K₀ ε₀ ν a ha₁
-  obtain ⟨B, hB⟩ := hB K₀ ε₀ ν a D
-  refine ⟨K₀, ε₀, ν, a, D, max B (K₀ * D), ⟨le_max_right _ _, hε₀, ?_, hν₀, ?_, ha₁,
-    min_le_right _ _, hD0, le_max_right _ _⟩, hK _ (le_max_left _ _), hε _ hε₀ (min_le_left _ _),
-    hν _ hν₀ (min_le_left _ _), ha _ ha₁ (min_le_left _ _), hD, hB _ (le_max_left _ _)⟩
-  · rw [ha₀]; linarith
-  · linarith
 
 namespace IsProtocolConstants
 
@@ -276,18 +239,6 @@ theorem protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) {�
     rcases le_total 0 s with hs0 | hs0
     · nlinarith only [hε, hνs, hKt, hs, hs0]
     · nlinarith
-
-/-- **The separations hold for all sufficiently large `L`.** For constants chosen in the source's
-order, for all sufficiently large `L`, with `t = D log L`, every separation inequality of the step
-lemmas holds at once, at every scale.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 481–570. -/
-theorem eventually_protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) :
-    ∀ᶠ L : ℕ in atTop,
-      ProtocolSeparations K₀ ε₀ ν B₀ (D * Real.log L) (Real.log L) := by
-  filter_upwards [eventually_ge_atTop 2] with L hL
-  refine h.protocolSeparations (Real.log_pos ?_)
-  exact_mod_cast hL
 
 end IsProtocolConstants
 

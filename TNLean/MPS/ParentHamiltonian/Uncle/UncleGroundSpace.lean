@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryIntersection
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-import Mathlib.Algebra.Group.Fin.Basic
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
 /-!
 # The actual periodic uncle Hamiltonian ground space
@@ -21,6 +24,8 @@ The finite periodic length is at least two. Only the source's full
 injective-perturbation condition is assumed; no intersection, closure or
 kernel equality is supplied as an extra hypothesis.
 -/
+
+@[expose] public section
 
 open MPTensor
 

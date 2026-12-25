@@ -3,11 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import QICLean.Algebra.Combinatorics.IndexInduction
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Periodic sector-match propagation
@@ -29,6 +36,8 @@ whole periodic orbit.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -260,13 +269,13 @@ private lemma overlap_norm_tendsto_one_of_gaugePhase_cast
   have hmpv : ∀ (N : ℕ) (σ : Fin N → α), mpv CB σ = ζ ^ N * mpv CA σ :=
     mpv_eq_pow_mul_of_gaugePhase CA CB X ζ hX
   have hζnorm : ‖ζ‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale (A := CA) (B := CB) (ζ := ζ)
+    norm_eq_one_of_mpv_eq_pow_mul (A := CA) (B := CB) one_ne_zero
       (by simpa using hCA_self.norm) (by simpa using hCB_self.norm)
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul (A := CA) (B := CB) (ζ := ζ) hmpv)
+      fun N _ => hmpv N
   have hCrossNormEq : ∀ N,
       ‖mpvOverlap (α := α) CA CB N‖ = ‖mpvOverlap (α := α) CA CA N‖ := by
     intro N
-    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (A := CA) (B := CB) (ζ := ζ) hmpv N]
+    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (hmpv N)]
     simp [norm_pow, hζnorm]
   have hCA_self_norm : Tendsto (fun N => ‖mpvOverlap CA CA N‖) atTop (nhds (1 : ℝ)) := by
     simpa using hCA_self.norm

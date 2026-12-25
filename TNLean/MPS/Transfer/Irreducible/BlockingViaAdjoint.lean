@@ -3,15 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
-import QICLean.Kraus.Transfer
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodicity removal by blocking
@@ -22,6 +27,9 @@ The general adjoint-eigenvalue and primitivity lemmas live in
 (induced by the identity matrix) and to MPS transfer maps, and records the
 word-level cyclic projection shift (`evalWord_mul_cyclicProj`).
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
 namespace MPSTensor

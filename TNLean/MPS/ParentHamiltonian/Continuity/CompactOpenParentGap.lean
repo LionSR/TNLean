@@ -3,12 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Compact uniform gaps for open multiblock parent Hamiltonians
@@ -23,8 +30,7 @@ gap holds on a parameter neighborhood for all chain lengths. A finite
 subcover makes the constant uniform on a compact parameter set.
 
 Nonzero block weights do not alter the local spaces, and no continuity of
-the weights is needed. The normal-block consequence derives a common
-simultaneous injectivity length from the bond dimensions.
+the weights is needed.
 
 Source: arXiv:1010.3732, Appendix A, lines 2475--2580, for the finite-window
 compactness argument; Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and
@@ -33,17 +39,17 @@ is a derivation recorded in
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`.
 
 **Scope restriction (sufficient interaction range):** The supplied-span
-theorems assume \(R\geq S+1\), and the normal-block consequences use a
-sufficient dimension bound; none restricts the source definition of a parent
-interaction. The unrestricted shorter-range assertion and its counterexample
+theorems assume \(R\geq S+1\); this does not restrict the source definition of
+a parent interaction. The unrestricted shorter-range assertion and its counterexample
 are recorded in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 
 It also contains the following results.
 
-* `MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact`,
-  `MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact_isNormalTensor`: compact
+* `MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact`: compact
   open-chain gaps for positive parent interactions.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -68,16 +74,10 @@ theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {x₀ : X} {γ : ℝ} (hγ : 0 < γ)
-    (hgap : ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    (hgap : ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   obtain ⟨n, hn⟩ := exists_lt_nsmul (half_pos hγ) (((R : ℝ) - 1) ^ 2)
   let m := n + R
   have hnm : (n : ℝ) ≤ (m : ℝ) := by exact_mod_cast (Nat.le_add_right n R)
@@ -110,17 +110,11 @@ theorem
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   have hlocal : ∀ x ∈ K, ∃ δ : ℝ, 0 < δ ∧ ∃ n : ℕ,
-      ∀ᶠ y in 𝓝 x, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-            (parentChainInteraction (toTensorFromBlocks (μ := μ y) (A y)) R
-                N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      ∀ᶠ y in 𝓝 x, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ y) (A y)) R N).hamiltonian δ := by
     intro x _
     obtain ⟨γ, hγ, hgap⟩ :=
       exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
@@ -128,54 +122,12 @@ theorem
     exact (eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_uniform_gap
       μ A hμ hA hS hSpan hR hγ hgap).imp fun δ h ↦ ⟨h.1, 0, h.2⟩
   obtain ⟨δ, hδ, _, hgap⟩ := hK.exists_uniform_pos_nat_bounds
-    (fun δ _ x ↦ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z)
+    (fun δ _ x ↦ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun {_δ _δ' _n _x} hle hgap N hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun {_δ _n _n' _x} _hle hgap ↦ hgap) hlocal
   exact ⟨δ, hδ, hgap⟩
 variable {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
-
-/-- A compact continuous family of pairwise inequivalent normal blocks has a
-positive open-chain gap uniform in the parameter and every chain containing
-an interaction of range at least \(3\max(\sum_jD_j,1)^5\).
-A common simultaneous injectivity length is derived from the dimensions.
-Source: arXiv:1010.3732, Appendix A, and arXiv:1606.00608, lines 317--345. -/
-theorem exists_uniform_block_hamiltonian_parentChainInteraction_gap_of_compact_isNormalTensor
-    {X : Type*} [TopologicalSpace X]
-    (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
-    (hNormal : ∀ x j, IsNormalTensor (A x j))
-    (hDistinct : ∀ x, BlocksNotGaugePhaseEquiv (A x)) {R : ℕ}
-    (hR : 3 * (max (∑ j, dim j) 1) ^ 5 ≤ R) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-            (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-                N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
-  classical
-  rcases isEmpty_or_nonempty X with hX | hX
-  · let := hX
-    exact ⟨1, one_pos, fun x => isEmptyElim x⟩
-  let : ∀ j, NeZero (dim j) :=
-    fun j => ⟨(hNormal (Classical.choice hX) j).bondDim_ne_zero⟩
-  let cap := max (∑ j, dim j) 1
-  have hCap : 0 < cap := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  let S := 3 * cap ^ 5 - 1
-  have hPow : 0 < cap ^ 5 := Nat.pow_pos hCap
-  have hS : 0 < S := by dsimp only [S]; omega
-  have hRcap : 3 * cap ^ 5 ≤ R := hR
-  have hSpan (x : X) : WordTupleSpanTop (A x) S := by
-    obtain ⟨L, hL, hBound, hSpanL⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
-    exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
-  exact
-    exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths
-      μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
 
 end CompactOpenParentGap
 
@@ -219,59 +171,13 @@ theorem exists_uniform_block_openParentInteraction_gap_of_compact
     (hParent : ∀ x, IsParentInteraction
       (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (ManyBody.Interaction.chainTranslates R N (H x)).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (ManyBody.Interaction.chainTranslates R N (H x)).hamiltonian δ := by
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega)
   obtain ⟨γ, hγ, hGap⟩ :=
     exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths
       μ A hμ hA hS hSpan hR hK
-  exact exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
-    (fun x => toTensorFromBlocks (μ := μ x) (A x))
-    (continuous_map_groundSpace_toTensorFromBlocks_starProjection_family μ A hμ hA R hSpanR)
-    H hH hParent hK hγ hGap
-
-/-- A compact continuous family of pairwise inequivalent normalized normal
-blocks has one positive open-chain gap (every eigenvalue of the Hamiltonian of the open-chain
-translates is `0` or at least the gap) for continuous positive interactions at
-every range at least \(3\max(\sum_jD_j,1)^5\). The simultaneous injectivity
-length is derived from the dimensions. Source: arXiv:1606.00608, lines
-317--345; arXiv:1010.3732, Appendix A; Nachtergaele,
-arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
-theorem exists_uniform_block_openParentInteraction_gap_of_compact_isNormalTensor
-    {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α]
-    (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
-    (hNormal : ∀ x j, IsNormalTensor (A x j))
-    (hDistinct : ∀ x, BlocksNotGaugePhaseEquiv (A x)) {R : ℕ}
-    (hR : 3 * (max (∑ j, dim j) 1) ^ 5 ≤ R)
-    (H : X → Matrix (Fin R → α) (Fin R → α) ℂ) (hH : Continuous H)
-    (hParent : ∀ x, IsParentInteraction
-      (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
-    {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (ManyBody.Interaction.chainTranslates R N (H x)).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
-  classical
-  rcases isEmpty_or_nonempty X with hX | hX
-  · let := hX
-    exact ⟨1, zero_lt_one, fun x => isEmptyElim x⟩
-  let : ∀ j, NeZero (dim j) :=
-    fun j => ⟨(hNormal (Classical.choice hX) j).bondDim_ne_zero⟩
-  have hCap : 0 < max (∑ j, dim j) 1 :=
-    lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  have hSpanR (x : X) : WordTupleSpanTop (A x) R := by
-    obtain ⟨S, hS, hBound, hSpan⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
-    exact wordTupleSpanTop_of_ge (A x) hS hSpan (by omega)
-  obtain ⟨γ, hγ, hGap⟩ :=
-    exists_uniform_block_hamiltonian_parentChainInteraction_gap_of_compact_isNormalTensor
-      μ A hμ hA hNormal hDistinct hR hK
   exact exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
     (fun x => toTensorFromBlocks (μ := μ x) (A x))
     (continuous_map_groundSpace_toTensorFromBlocks_starProjection_family μ A hμ hA R hSpanR)

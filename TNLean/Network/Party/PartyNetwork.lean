@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Matrix.Diagonal
 
 /-!
 # Party networks
@@ -36,6 +35,8 @@ through a graph is in `TNLean.PEPS.Approximation.Routing.RoutedContraction`.
 * Polynomial-PEPS manuscript (Sept 24 2026), §8.1–8.2, the party operator network and the
   ket network on the party graph, `07-assembly.tex:53–99`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

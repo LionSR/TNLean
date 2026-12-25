@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
 import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
 
 /-!
 # Fixed-point paths for cohomologous virtual factor systems
@@ -28,6 +28,8 @@ limit `D₁`. See `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
   Pérez-García, Cirac, *Classifying quantum phases using matrix product
   states and projected entangled pair states*, Section II.F.2
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ScalarCohomology
 

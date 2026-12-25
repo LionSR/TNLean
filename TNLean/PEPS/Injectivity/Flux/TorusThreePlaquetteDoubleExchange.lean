@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TorusThreePlaquetteFluxGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularThreePlaquetteDoubleExchange
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TorusThreePlaquetteFluxGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularThreePlaquetteDoubleExchange
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
@@ -18,14 +21,13 @@ operators. The surrounding flux product is unchanged.
 
 Source: SCP10, arXiv:1001.3807, braiding passage, lines 2360–2415.
 
-**Scope restriction (auxiliary double exchange):** Horizontal period at least
-five and vertical period at least three, with regular four-leg G-isometry.
-All starting positions and both seams are included. This constructed operation
-realizes the double Hurwitz exchange of the three plaquette coordinates;
-identification with prescribed physical string braiding and any
-parent-Hamiltonian interpretation remain separate. See
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (auxiliary double exchange):** Horizontal period at least five and vertical
+period at least three, with regular four-leg G-isometry. All starting positions and both seams
+are included. This constructed operation realizes the double Hurwitz exchange of the three
+plaquette coordinates. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -78,14 +80,6 @@ private theorem exchange_sparse {J : Type*} [DecidableEq J] (reversed : Bool)
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (2 < height)]
-local instance threeExchangeWidthThree : Fact (3 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeExchangeWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeExchangeWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeExchangeHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 /-- The literal output has the double-exchanged plaquette holonomies and the

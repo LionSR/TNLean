@@ -3,17 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import TNLean.MPS.Tensor.Physical.Blocking
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import Mathlib.LinearAlgebra.Multilinear.Basic
+module
+
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import TNLean.MPS.Transfer.ObservableTransfer
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import TNLean.MPS.Transfer.ObservableTransfer
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Kraus.Transfer
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Both physical endpoints on dimension-bounded blocks
@@ -40,6 +39,8 @@ It also contains the following results.
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String Order and Symmetries in
   Quantum Spin Lattices*, arXiv:0802.0447, lines 112–122 and 278–291.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

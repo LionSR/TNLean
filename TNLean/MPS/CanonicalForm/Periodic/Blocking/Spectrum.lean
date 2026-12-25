@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Peripheral spectrum after prescribed blocking
@@ -38,6 +41,8 @@ The correct peripheral roots satisfy z^(m/gcd(m,p)) = 1; see
 * De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of Matrix Product
   States: Theory and Applications*, arXiv:1708.00029, Lemma 6.
 -/
+
+@[expose] public section
 
 open MPTensor
 

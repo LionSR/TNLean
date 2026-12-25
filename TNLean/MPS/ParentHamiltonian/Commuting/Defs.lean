@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.Transfer.Irreducible.Periodic
 
 /-!
 # Commuting parent Hamiltonians
@@ -49,6 +51,8 @@ clause from Definition 3.9.
   ground-space characterization for commuting nearest-neighbor
   Hamiltonians in 1D (consumed only in the NNCPH \(\Longrightarrow\) RFP direction)
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -140,12 +144,6 @@ equation for any tensor. -/
 def HasNNCPHGroundSpaces (B : MPTensor α (Fin D))
     {r : ℕ} {dim : Fin r → ℕ} (A : (j : Fin r) → MPTensor α (Fin (dim j))) : Prop :=
   ∀ N : ℕ, (hN : 2 < N) → haveI : NeZero N := ⟨by omega⟩; HasNNCPHGroundSpace B A N
-
-/-- The nearest-neighbor commuting condition is a special case of the commuting
-parent Hamiltonian (length two). -/
-theorem IsNNCPH.isCommutingParentHam {A : MPTensor α (Fin D)} {N : ℕ} (h : IsNNCPH A N) :
-    IsCommutingParentHam A 2 N :=
-  h
 
 /-- The full fixed-chain NNCPH ground-space condition includes length-two
 local-term commutation. -/

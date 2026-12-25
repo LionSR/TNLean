@@ -3,16 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Words.OneSidedInverse
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
-import QICLean.Algebra.Kronecker.PiTensorProductPhase
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic sector-match contraction foundations
@@ -25,6 +30,8 @@ It also contains the following results.
 * `MPSTensor.piTensorProduct_eq_smul_of_corner_cyclic_products`: cyclic trace separation for
   periodic sector matches.
 -/
+
+@[expose] public section
 
 open MPTensor
 

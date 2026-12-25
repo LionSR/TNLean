@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
-import TNLean.MPS.Operator.ReductionComposition
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.ReductionComposition
 
 /-!
 # Exact fusion and action trees over an exact ring
@@ -36,6 +37,8 @@ a trace computed over `R`.
   `MPSTensor.complexOfRing_mulTensorAssocInvMatrixR`, `MPSTensor.trace_complexOfRing`:
   the embedding commutes with these operations and with the trace.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

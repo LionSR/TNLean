@@ -3,15 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.Basic
 import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Support of three-region operator factors
@@ -37,6 +34,8 @@ the stated data exist. No commutativity of the operators is assumed.
 Supporting locality algebra for ALVV, arXiv:1602.08828v2,
 equation H-mid-cut, lines 810–821, and Proposition 5.7, lines 1324–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (disjoint_interval_interval interval interval_mono mem_interval)
 

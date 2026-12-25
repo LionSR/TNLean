@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Action.End
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+module
+
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # The group action determined by a nonnegative integer representation
@@ -35,6 +40,8 @@ nonnegative integer representation has no boundary restriction.
 * `MPOTensor.exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily`: one coherent group action
   permutes the periodic vectors at every positive length.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -195,7 +202,9 @@ theorem exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily
       ∀ g x, ∀ L : ℕ, 0 < L →
         mpo (O g) L *ᵥ (fun τ : Fin L → Fin d ↦ mpv (A x) τ) =
           fun σ : Fin L → Fin d ↦ mpv (A (g • x)) σ := by
-  obtain ⟨M, hCM, hM⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hD hL₀ hli
+  obtain ⟨M, hCM, hM⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have he : ∀ x y, M 1 x y = if y = x then 1 else 0 := by
     intro x y
     have hcoeff := Fintype.linearIndependent_iffₛ.1 hli (C 1 x)

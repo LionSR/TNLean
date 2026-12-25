@@ -3,7 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopSchmidtSupport
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopInjectivity
+import TNLean.MPS.Tensor.Tactic
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Transfer
 
 /-!
 # Transfer fixed point of a normalized Beigi loop tensor
@@ -41,6 +52,8 @@ Applies to `normalizedMinimalLoopCoordinateTensor`, `normalizedMinimalLoopTensor
 `normalizedMinimalLoopTensor_isTransferIdempotent`, `normalizedMinimalLoopTensor_isInjective`,
 `normalizedMinimalLoopTensor_isNormal`, `mpv_normalizedMinimalLoopTensor`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

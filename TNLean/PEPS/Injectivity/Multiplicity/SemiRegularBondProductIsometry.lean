@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 
 /-!
 # Overlaps preserved by the physical product of supported bond maps
@@ -19,6 +20,8 @@ product matching-sector support. No isometry on unmatched sectors is asserted.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 7,
 local source lines 2992–3019.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace TNLean.PEPS

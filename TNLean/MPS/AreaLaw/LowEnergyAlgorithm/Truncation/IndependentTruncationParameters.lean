@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 
 /-!
 # Independent truncation and polynomial scales
@@ -34,6 +30,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_independent_physical_dg_cluster_parameters`: physical low clusters with
   independent approximation scales.
 -/
+
+@[expose] public section
 
 section IndependentTruncationParameters
 

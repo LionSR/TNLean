@@ -54,7 +54,7 @@ Definition~\ref{def:physical_string_order_param}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom in Kraus operators'']{QICLean2026Blueprint} applies to the
+    The corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint} applies to the
     unitary combination defining $B_u$. Equivalently, expanding
     $B_u^n=\sum_{n'}\overline{u_{n'n}}A^{n'}$ shows that the coefficient of
     $A^jX(A^k)^\dagger$ in $\E_{B_u}(X)$ is
@@ -132,7 +132,7 @@ common trace-preserving gauge.
 
 \begin{proof}
     \leanok
-    By the corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom in Kraus operators'']{QICLean2026Blueprint}, a Kraus
+    By the corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}, a Kraus
     decomposition is invariant under any unitary change of Kraus operators.
 \end{proof}
 
@@ -175,7 +175,7 @@ common trace-preserving gauge.
     \label{def:twisted_tp_gauge_setup_construction}
     \lean{MPSTensor.twistedTPGaugeSetup}
     \leanok
-    \uses{def:twisted_tp_gauge_setup,lem:transfer_map_twisted_companion,thm:injective_irreducible,thm:psd_fp_unique_irred}
+    \uses{def:twisted_tp_gauge_setup, lem:transfer_map_twisted_companion}
     Let $D>0$. When $A$ is injective, $uu^\dagger=\Id_d$, and
     $\E_A(\Id)=\Id$, the unique positive definite stationary state of the
     adjoint channel provides the data of

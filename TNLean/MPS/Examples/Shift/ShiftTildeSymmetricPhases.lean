@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
-import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Time-reversal and transposition phases of the swap-transformed shifts
@@ -36,6 +41,8 @@ source keeps the swap-combined invariance because the swap commutes with `𝕊(x
 * `MPOTensor.shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_dagger`,
   `MPOTensor.shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_transpose`: the proposition.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

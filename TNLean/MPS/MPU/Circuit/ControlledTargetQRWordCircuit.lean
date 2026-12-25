@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetDotCircuit
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRRow
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetDotCircuit
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRRow
 
 /-!
 # Boolean arithmetic for Givens row updates
@@ -18,6 +20,8 @@ This realizes the rounded row arithmetic in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Std.Sat
 open scoped Std.Sat.AIG
@@ -33,7 +37,8 @@ def Word.signBit {v : (α → Bool) → BitVec w} (r : Word aig v) (hw : 0 < w) 
     rw [BitVec.msb_eq_getLsbD_last]
     exact r.correct a _ _⟩
 
-private def wordNeg {v : (α → Bool) → BitVec w} (r : Word aig v) :
+/-- The negative of a word as a circuit. -/
+def wordNeg {v : (α → Bool) → BitVec w} (r : Word aig v) :
     Built aig (24 * w) (fun g ↦ Word g (fun a ↦ -(v a))) :=
   sub (constant aig (0 : BitVec w)) r
 
@@ -72,17 +77,20 @@ def pairLength (f : ℕ) {u v : (α → Bool) → ComplexWord w}
             simpa only [ComplexWord.pairLengthWord, ComplexWord.pairLengthSqWord,
               ComplexWord.modulusSqWord, BitVec.add_assoc] using out).enlarge (by ring_nf; omega)
 
-private def conjugate {u : (α → Bool) → ComplexWord w} (x : ComplexWordRef aig u) :
+/-- The conjugate of a complex word as a circuit. -/
+def conjugate {u : (α → Bool) → ComplexWord w} (x : ComplexWordRef aig u) :
     Built aig (24 * w) (fun g ↦ ComplexWordRef g (fun a ↦ (u a).conj)) :=
   (wordNeg x.imag).map fun h im ↦ ⟨x.real.cast h, im⟩
 
-private def negateComplex {u : (α → Bool) → ComplexWord w} (x : ComplexWordRef aig u) :
+/-- The negative of a complex word as a circuit. -/
+def negateComplex {u : (α → Bool) → ComplexWord w} (x : ComplexWordRef aig u) :
     Built aig (48 * w) (fun g ↦ ComplexWordRef g (fun a ↦ (u a).neg)) :=
   ((wordNeg x.real).bind fun h re ↦
     (wordNeg (x.imag.cast h)).map fun h' im ↦
       (⟨re.cast h', im⟩ : ComplexWordRef _ (fun a ↦ (u a).neg))).enlarge (by omega)
 
-private def rawDotTwo {u v x y : (α → Bool) → ComplexWord w}
+/-- The sum of two products of complex words, before division, as a circuit. -/
+def rawDotTwo {u v x y : (α → Bool) → ComplexWord w}
     (a₀ : ComplexWordRef aig u) (b₀ : ComplexWordRef aig v)
     (x₀ : ComplexWordRef aig x) (y₀ : ComplexWordRef aig y) :
     Built aig (120 * w ^ 2 + 144 * w) (fun g ↦ ComplexWordRef g
@@ -96,7 +104,8 @@ private def rawDotTwo {u v x y : (α → Bool) → ComplexWord w}
   exact t.map fun _ z ↦ by simpa only [List.ofFn_succ, List.ofFn_zero, Fin.cases_zero,
     Fin.cases_succ] using z
 
-private def divideComplex {v : (α → Bool) → ComplexWord w} {d : (α → Bool) → BitVec w}
+/-- The division of a complex word by an unsigned word as a circuit. -/
+def divideComplex {v : (α → Bool) → ComplexWord w} {d : (α → Bool) → BitVec w}
     (a : ComplexWordRef aig v) (q : Word aig d) (hw : 0 < w) :
     Built aig (72 * w ^ 2 + 122 * w) (fun g ↦ ComplexWordRef g
       (fun x ↦ (signedDivUnsigned (v x).1 (d x), signedDivUnsigned (v x).2 (d x)))) := by
@@ -106,7 +115,8 @@ private def divideComplex {v : (α → Bool) → ComplexWord w} {d : (α → Boo
         (signedDivUnsigned (v x).1 (d x), signedDivUnsigned (v x).2 (d x))))
   exact out.enlarge (by ring_nf; omega)
 
-private def divideRawDotTwo {u v x y : (α → Bool) → ComplexWord w} {d : (α → Bool) → BitVec w}
+/-- The sum of two products of complex words divided by an unsigned word, as a circuit. -/
+def divideRawDotTwo {u v x y : (α → Bool) → ComplexWord w} {d : (α → Bool) → BitVec w}
     (a₀ : ComplexWordRef aig u) (b₀ : ComplexWordRef aig v)
     (x₀ : ComplexWordRef aig x) (y₀ : ComplexWordRef aig y) (q : Word aig d) (hw : 0 < w) :
     Built aig (192 * w ^ 2 + 266 * w) (fun g ↦ ComplexWordRef g
@@ -114,7 +124,9 @@ private def divideRawDotTwo {u v x y : (α → Bool) → ComplexWord w} {d : (α
   ((rawDotTwo a₀ b₀ x₀ y₀).bind fun h z ↦
     divideComplex z (q.cast h) hw).enlarge (by ring_nf; omega)
 
-private def givensCommonData (f : ℕ) {u v : (α → Bool) → ComplexWord w}
+/-- The data shared by all columns of a Givens step: the length of the pair, both conjugates and one
+negative. -/
+def givensCommonData (f : ℕ) {u v : (α → Bool) → ComplexWord w}
     (a : ComplexWordRef aig u) (b : ComplexWordRef aig v) :
     Built aig ((60 * w ^ 2 + 48 * w + (f + 2) * (51 * w ^ 2 + 58 * w)) + 96 * w)
       (fun g ↦ Word g (fun x ↦ ComplexWord.pairLengthWord f (u x) (v x)) ×
@@ -129,7 +141,8 @@ private def givensCommonData (f : ℕ) {u v : (α → Bool) → ComplexWord w}
           let h' := prefix_trans hb hn
           (d.cast (prefix_trans ha h'), ac.cast h', bc.cast hn, bn)).enlarge (by omega)
 
-private noncomputable def divideRawDotRow {ι : Type} [Fintype ι] {aig : AIG α}
+/-- One row of a Givens step, column by column, as a circuit. -/
+noncomputable def divideRawDotRow {ι : Type} [Fintype ι] {aig : AIG α}
     {u v : (α → Bool) → ComplexWord w} {x y : ι → (α → Bool) → ComplexWord w}
     {d : (α → Bool) → BitVec w} (a : ComplexWordRef aig u) (b : ComplexWordRef aig v)
     (r : ∀ j, ComplexWordRef aig (x j)) (s : ∀ j, ComplexWordRef aig (y j))

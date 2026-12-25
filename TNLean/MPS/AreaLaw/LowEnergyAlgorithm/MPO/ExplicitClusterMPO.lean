@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 
 /-!
 # Explicit piecewise signaling MPO tensor for the cluster expansion (`eq:Atensor`)
@@ -43,6 +45,8 @@ See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 * `TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq`: exact contraction of
   `explicitClusterMPOTensor` via `MPOTensor.traceChainOperator · 1`.
 -/
+
+@[expose] public section
 
 open Finset Matrix SimpleGraph ClusterExpansion
 

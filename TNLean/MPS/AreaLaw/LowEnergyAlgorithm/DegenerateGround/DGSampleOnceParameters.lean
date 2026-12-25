@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
-import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
+import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Single-base scalar parameters for sample-once interleaved trimming
@@ -26,6 +33,8 @@ D_inner ^ 12 * Delta = 1 / 200000 ≤ 1 / 100000`, and `M = D ^ k * s ≤ D * s 
 for every `k = Nat.clog D s ≥ 1` and every `beta ∈ (0, 1]`. See
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -78,6 +87,7 @@ theorem interleaved_single_base_sample_and_accuracy_bounds
   change s ≤ D ^ k at hBk
   change D ^ k ≤ D * s at hDkUpper
   change M ≤ D * s ^ 2 at hMUpper
+  clear_value M k s A w
   have hD2k : D ^ (2 * k) * s ≤ D ^ 2 * s ^ 3 := by
     calc
       D ^ (2 * k) * s = (D ^ k) ^ 2 * s := by rw [Nat.mul_comm 2 k, pow_mul]
@@ -182,9 +192,11 @@ theorem interleaved_single_base_threshold_width_bounds
   have hD : 4 ≤ D := by dsimp only [D]; nlinarith only [hDinner]
   obtain ⟨_, hs2, _, hsLog, _, _, _, _, _, _, _, _, _, _, _, htauLo, htauHi⟩ :=
     interleaved_single_base_sample_and_accuracy_bounds r D beta hr hD hbeta hbeta1
+  change 2 ≤ s at hs2
   change log (s : ℝ) ≤ 13 * (log (D : ℝ) + w) at hsLog
   change 4 * log (D : ℝ) ≤ log (1 / tau) at htauLo
   change log (1 / tau) ≤ 28 + 4 * log (D : ℝ) + 6 * log (s : ℝ) at htauHi
+  clear_value tau a s
   have hlogm : 0 ≤ log (m : ℝ) := log_nonneg (by linarith only [hmR])
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogw : 0 ≤ log (1 + w) := log_nonneg (by linarith only [hw])
@@ -325,6 +337,25 @@ theorem interleaved_single_base_filter_tradeoff
   have harg := (mul_assoc (-2 : ℝ) ((ell : ℝ) ^ 2) (sqrt ((4 * g / 5) / R))).symm
   simpa only [harg] using hproduct
 
+/-- Leaf domination of the single-base counts: `q ^ (4 * ell) ≤ D ≤ D ^ k * s` for
+`D = ((m * ell ^ 2) ^ (22 * ell)) ^ 2` and `q ≤ m`. Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1817. -/
+private theorem pow_leaf_width_le_single_base {q m ell s k D : ℕ} (hqm : q ≤ m) (hm : 1 ≤ m)
+    (hell : 1 ≤ ell) (hs : 1 ≤ s) (hk : 1 ≤ k)
+    (hDeq : D = ((m * ell ^ 2) ^ (22 * ell)) ^ 2) :
+    q ^ (4 * ell) ≤ D ∧ D ≤ D ^ k * s := by
+  have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell hell
+  constructor
+  · calc
+      q ^ (4 * ell) ≤ m ^ (4 * ell) := Nat.pow_le_pow_left hqm (4 * ell)
+      _ ≤ (m * ell ^ 2) ^ (4 * ell) :=
+        Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m hsq) (4 * ell)
+      _ ≤ (m * ell ^ 2) ^ (22 * ell) :=
+        Nat.pow_le_pow_right (Nat.mul_pos hm hsq) (Nat.mul_le_mul_right ell (by decide))
+      _ ≤ ((m * ell ^ 2) ^ (22 * ell)) ^ 2 := Nat.le_pow two_pos
+      _ = D := hDeq.symm
+  · exact (Nat.le_self_pow (Nat.one_le_iff_ne_zero.mp hk) D).trans (Nat.le_mul_of_pos_right _ hs)
+
 /-- Universal constants construct the single-base interleaved physical parameters
 for every local scale `m ≥ 50`, multiplicity `r ≥ 1`, capped gap `g ∈ (0, 1]`,
 and arbitrary per-merge failure rate `beta ∈ (0, 1]`. Taking `D = D_inner ^ 2 =
@@ -396,27 +427,9 @@ theorem exists_interleaved_single_base_physical_scalar_parameters :
     rw [hcast, log_pow]
     norm_num only [Nat.cast_ofNat]
     linarith only [hlogDinner]
-  have hleaf : ∀ q : ℕ, q ≤ m → q ^ (4 * ell) ≤ D ∧ D ≤ M := by
-    intro q hqm
-    have hm1 : 1 ≤ m := le_trans (by decide) hm
-    have hbase : 1 ≤ m * ell ^ 2 := by
-      exact Nat.mul_pos hm1
-        (Nat.one_le_pow 2 ell (Nat.zero_lt_of_lt hell))
-    have hqDinner : q ^ (4 * ell) ≤ Dinner := by
-      calc
-        q ^ (4 * ell) ≤ m ^ (4 * ell) := Nat.pow_le_pow_left hqm (4 * ell)
-        _ ≤ (m * ell ^ 2) ^ (4 * ell) :=
-          Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m
-            (pow_pos (Nat.zero_lt_of_lt hell) 2)) (4 * ell)
-        _ ≤ (m * ell ^ 2) ^ (22 * ell) :=
-          Nat.pow_le_pow_right hbase (Nat.mul_le_mul_right ell (by decide))
-    have hDinnerD : Dinner ≤ D := Nat.le_pow two_pos
-    have hDM : D ≤ M := by
-      calc
-        D = D ^ 1 * 1 := by rw [pow_one, mul_one]
-        _ ≤ D ^ k * s := Nat.mul_le_mul
-          (Nat.pow_le_pow_right (Nat.zero_lt_of_lt hD) hk1) (one_le_two.trans hs2)
-    exact ⟨hqDinner.trans hDinnerD, hDM⟩
+  have hleaf : ∀ q : ℕ, q ≤ m → q ^ (4 * ell) ≤ D ∧ D ≤ M := fun _ hqm ↦
+    pow_leaf_width_le_single_base hqm (Nat.zero_lt_of_lt hm) (Nat.zero_lt_of_lt hell)
+      (Nat.zero_lt_of_lt hs2) hk1 rfl
   exact ⟨hell, hDinner, hD, hs2, hsUpper, hk1, hBk, hDkUpper, hMUpper,
     ha, ha1, haLe, htau, htauSmall, htauRef,
     mul_pos (by norm_num : (0 : ℝ) < 200) htau, heps1, ht21, htailEpsilon,

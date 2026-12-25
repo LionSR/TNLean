@@ -3,15 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 
 /-!
 # Finite-chain products on an isometric physical support
@@ -33,6 +36,8 @@ incorrectly treated as unital.
 This file combines the dependency-neutral cyclic transport with the physical-support
 product transport to obtain the finite-chain decomposition of a commuting form.
 -/
+
+@[expose] public section
 
 section
 

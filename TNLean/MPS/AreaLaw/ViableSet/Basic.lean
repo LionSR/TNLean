@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Channel.Schmidt.Trimming
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Channel.Schmidt.Trimming
 
 /-!
 # Viable sets on a chain
@@ -69,6 +70,8 @@ initialization `i = 0` (line 372); later bond dimensions are positive polynomial
   Definition `def:viable`, lines 240–244; algorithm step 1 (extension), lines 379–389;
   Claim `c:ext` and its proof, lines 395–400.
 -/
+
+@[expose] public section
 
 section Basic
 

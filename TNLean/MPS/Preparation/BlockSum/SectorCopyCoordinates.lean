@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+module
+
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 
 /-!
 # Copy coordinates of a sector decomposition
@@ -23,6 +25,8 @@ matrix and polar factors can be studied using the repeated-block formulas.
   copies of the same block, occupy disjoint bond coordinates.
 * `MPSTensor.SectorDecomposition.toTensor_eq_repeatedBlockSum` is the exact tensor identity.
 -/
+
+@[expose] public section
 
 open MPTensor
 

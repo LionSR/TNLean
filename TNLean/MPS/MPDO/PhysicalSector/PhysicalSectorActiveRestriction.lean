@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveCoordinates
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveCoordinates
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
 
 /-!
 # Canonical physical restriction from active sector factors
@@ -42,6 +43,8 @@ Proposition `3to4`, later used in the argument for Proposition `prop3to4`.
 The compression is mathematically verified and is recorded in
 `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

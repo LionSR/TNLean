@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXComparisonNormalization
-import TNLean.MPS.Examples.CZX.Gauging.CZXCompletion
-import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
-import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionActionCoordinates
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaugedMPS
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
-import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
-import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
-import TNLean.MPS.Examples.CZX.Gauging.CZXSourceFactors
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXComparisonNormalization
+public import TNLean.MPS.Examples.CZX.Gauging.CZXCompletion
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionActionCoordinates
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaugedMPS
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+public import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
+public import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
+public import TNLean.MPS.Examples.CZX.Gauging.CZXSourceFactors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 
 /-!
 # Gauging the blocked CZX matrix product unitary

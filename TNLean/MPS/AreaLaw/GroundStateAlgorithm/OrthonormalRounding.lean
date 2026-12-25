@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
 import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Rounding an orthonormal retained family
@@ -36,6 +40,8 @@ uses the correction documented in
 `docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`. The rational-output
 statement is an auxiliary finite-precision consequence at positive cuts.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

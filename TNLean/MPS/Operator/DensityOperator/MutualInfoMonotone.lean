@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import QICLean.Entropy.StrongSubadditivity.Basic
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 
 /-!
 # Strong subadditivity for contiguous blocks of an MPDO
@@ -35,6 +36,8 @@ information, equals the source formula `I_L = S_L + S_{N-L} - S_N`.
   (`PropILILp1`, line 801), Appendix proof (line 1319), and the mutual
   information of lines 792--797.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanUnit
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanUnit
 
 /-!
 # Reciprocal reduction for fixed-width arctangent
@@ -20,6 +23,8 @@ This is the reciprocal reduction used in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

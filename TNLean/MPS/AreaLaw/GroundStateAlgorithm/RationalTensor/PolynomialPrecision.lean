@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Nat.Log
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.DyadicPrecision
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 
 /-!
 # Uniform polynomial precision for rounding retained families
@@ -13,6 +18,8 @@ together with inverse-polynomial accuracy, give one quadratic bound for the
 dyadic precision exponent at every cut. The constant is chosen before the
 chain length, cut, and retained family.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

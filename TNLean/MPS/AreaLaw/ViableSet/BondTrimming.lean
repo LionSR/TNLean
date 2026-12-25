@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
-import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
+public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -25,6 +24,8 @@ The operation is the bond-trimming step of Landau, Vazirani and Vidick, arXiv:13
 `(48 L)² r`, using the corrected single-cut estimate. The correction is recorded at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace Kronecker

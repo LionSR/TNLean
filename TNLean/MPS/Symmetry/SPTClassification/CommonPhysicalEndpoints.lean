@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
 import TNLean.MPS.Symmetry.GappedPath.PolarFixedPointEmbedding
-import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Two polar embeddings in one physical space
@@ -26,6 +29,8 @@ It also contains the following results.
 * `MPSTensor.commonPhysicalEmbeddingLeft_conjTranspose_mul_right_eq_zero`: orthogonal original
   physical spaces in the common representation.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -235,7 +240,8 @@ theorem commonPhysicalEmbeddingRight_intertwiner
     convert congrArg
       (fun M : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁))) (Fin (D₁ * D₁)) ℂ =>
         physicalSumInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ * M)
-      (sptPhysicalEmbedding_right_intertwiner ρ₀ ρ₁ g) using 1 <;> rfl
+      (sptPhysicalEmbedding_right_intertwiner ρ₀ ρ₁ g) using 1
+    rfl
   exact polarFrameEmbedding_intertwiner hA _ (U₁ g)
     (Matrix.unitaryDirectSum (V g) (U₀ g)) K hCov hW
 

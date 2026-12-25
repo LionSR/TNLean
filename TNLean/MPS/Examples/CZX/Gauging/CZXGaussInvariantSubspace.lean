@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MonomialFixedSubspace
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+module
+
+public import QICLean.Algebra.Matrix.MonomialFixedSubspace
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-import TNLean.MPS.MPDO.GaugeInvariantSubspace
-import TNLean.MPS.MPDO.GaussProjectorPlacement
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # The gauge-invariant subspace of the displayed CZX circuit tuple
@@ -52,6 +56,8 @@ Gauss operator. They do not identify this tuple with a member of the full
 physical completion class of the CZX defect data, which would require the
 three defect domains and maps not supplied by the displayed matrices.
 -/
+
+@[expose] public section
 
 noncomputable section
 

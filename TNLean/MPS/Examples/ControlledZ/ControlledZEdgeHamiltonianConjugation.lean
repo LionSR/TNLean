@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Hamiltonian conjugation by bond-2 commuting-gate matrix product unitaries
@@ -24,6 +30,8 @@ blocked into one supersite:
 * Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open ManyBody MPOTensor MPSTensor MPTensor TNLean.MPS.LSymbolBlocking
@@ -31,7 +39,8 @@ open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator
 
 namespace ControlledZGauging
 
-private def win4in6 (s : Fin 3) : Fin 4 ↪ Fin 6 :=
+/-- The window of four consecutive sites starting at site `s` of six. -/
+def win4in6 (s : Fin 3) : Fin 4 ↪ Fin 6 :=
   ⟨fun i ↦ ⟨s.val + i.val, by omega⟩,
     fun _ _ h ↦ Fin.ext (by simp [Fin.ext_iff] at h; omega)⟩
 

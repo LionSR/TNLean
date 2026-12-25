@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.WState
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # One-species product vacua with boundary states
@@ -22,6 +23,8 @@ equations (1)–(8), with one particle species and the physical sites in
 left-to-right order. The review arXiv:2011.12127 uses the parameter `q = 1 + λ`.
 The critical value is `q = 1`, where the boundary excitation is the W state.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

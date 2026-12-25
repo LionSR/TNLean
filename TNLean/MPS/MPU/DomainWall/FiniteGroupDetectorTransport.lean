@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # Transport through the intermediate detector states
@@ -21,6 +21,8 @@ and `MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_mulVec_eq_inv_cy
 The dependence of the printed detector on its endpoints is discussed in
 `docs/paper-gaps/gs24_truncation_detector_endpoint_dependence.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix

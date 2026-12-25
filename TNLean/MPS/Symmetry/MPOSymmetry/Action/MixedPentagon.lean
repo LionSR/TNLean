@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusion
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import TNLean.MPS.Operator.Fusion.CompleteZipperFusionMixedOrientation
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryBlocked
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # The auxiliary fusion comparison is the actual action L matrix
@@ -65,6 +68,8 @@ is the actual sequential-analysis/fusion-synthesis contraction.
 Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `algcond`,
 `eq:compatible`, `Fsymbolsdef`, `eq:F_symbol2`, `coupledpent`, and Appendix A.
 -/
+
+@[expose] public section
 
 section
 

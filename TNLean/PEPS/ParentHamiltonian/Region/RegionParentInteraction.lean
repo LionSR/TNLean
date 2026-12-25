@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-import TNLean.PEPS.Tensor.Region.RegionGroundSpace
-import QICLean.Analysis.Projection.MatrixStarProjection
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.Matrix.Hermitian
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Regional parent interactions of finite PEPS
@@ -32,6 +28,8 @@ Section IV.C.1, local source lines 2003–2011.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker ComplexOrder Matrix MatrixOrder
 

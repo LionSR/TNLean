@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 import TNLean.PEPS.Injectivity.Region.OverlapUnion
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # Square-lattice region injectivity from the overlapping union lemma
@@ -47,6 +48,8 @@ can make every relevant local domain empty, so injectivity holds vacuously.  The
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge SquareLatticeVertex)
@@ -67,9 +70,7 @@ family of regions whose blocked tensors are each injective, and with every virtu
 bond dimension positive, the blocked tensor of their union is injective.
 
 This is the finite iteration of the overlapping union lemma
-`regionBlockedTensorInjective_union_overlap`.  Unlike the disjoint iteration
-`regionBlockedTensorInjective_biUnion_disjoint`, it needs no disjointness on the
-family: the binary overlapping lemma carries through directly.  It is the
+`regionBlockedTensorInjective_union_overlap`; no disjointness is needed.  It is the
 "repeatedly applying the union lemma" step used in the source proof, where the
 displayed regions are presented as unions of overlapping injective rectangles.
 

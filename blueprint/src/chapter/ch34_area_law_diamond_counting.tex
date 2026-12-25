@@ -232,18 +232,3 @@ on $V$, and let $w_X\in\R$.
     and summing~(\ref{eq:area_series_comparison}) over $n\ge0$ yields
     summability and~(\ref{eq:area_chain_series_bound}).
 \end{proof}
-
-\begin{lemma}[Series vanishing between components]
-    \label{thm:area_chain_series_zero}
-    \uses{def:area_chain_series}
-    \lean{ManyBody.interactionChainPropagationSeries_eq_zero_of_edist_eq_top}
-    \leanok
-    Under the range hypothesis of Lemma~\ref{thm:area_target_zero}, if
-    $d_G(a,y)=\infty$, then $S_t^y(X)=0$ for all $t\in\R$ and $w_Y\in\R$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_target_zero,def:area_chain_series}
-    By Lemma~\ref{thm:area_target_zero}, $T_n^y(X)=0$ for all $n\ge0$ in
-    (\ref{eq:area_chain_series}).
-\end{proof}

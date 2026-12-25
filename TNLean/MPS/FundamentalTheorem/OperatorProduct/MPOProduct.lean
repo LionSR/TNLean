@@ -3,11 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Compression of matrix product operator products, fusion tensors and action tensors
@@ -47,6 +47,8 @@ non-invertible case in which the acted state decomposes over several blocks.
 * `MPOTensor.exists_multiBlockCompression_actTensor_of_isNormal`: the action tensors of a
   weighted family of target blocks.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

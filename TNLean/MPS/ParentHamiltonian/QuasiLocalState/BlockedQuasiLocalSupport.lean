@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # MPS support on aligned blocked intervals
@@ -21,6 +27,8 @@ These are support-space consequences of the blocking convention in
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, and the local ground-space
 restriction property used in equation (3.12).
 -/
+
+@[expose] public section
 
 open SpinChain
 open scoped Matrix MatrixOrder ComplexOrder

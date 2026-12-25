@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionTrace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionTrace
 
 /-!
 # Arithmetic counts for sequential rational tensor contraction
@@ -13,6 +15,8 @@ The counted evaluator is obtained directly by erasing the operation trace of
 addition uses two rational operations, complex multiplication uses six, and each
 intermediate row is evaluated in full before the next matrix is applied.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

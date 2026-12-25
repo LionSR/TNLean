@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.RussoDye
-import QICLean.Kraus.MixedMap.SpectralRadius
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import QICLean.Channel.OperatorMean.BlockDiagonal
 import QICLean.Spectral.Radius.PowerDecay
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # The four finite-chain uncle boundary sectors
@@ -35,6 +37,8 @@ It also contains the following results.
 * `MPSTensor.uncleBoundaryMap_scalar_blocks`, `MPSTensor.uncleBoundarySpace_inf_cyclicTranslate`:
   periodic closure of the actual single-domain-wall boundary space.
 -/
+
+@[expose] public section
 
 open MPTensor
 

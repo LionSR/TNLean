@@ -3,13 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+module
+
+public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import TNLean.MPS.AreaLaw.ViableSet.Endpoints
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Rational coordinates for the retained support
@@ -17,6 +15,8 @@ import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator

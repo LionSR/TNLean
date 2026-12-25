@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 
 /-!
 # Interval ground spaces of a block-diagonal tensor
@@ -14,6 +17,8 @@ is the sum of the block ground spaces. The same identity holds after adding
 free sites on either side. These are the interval spaces in Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2444--2463.
 -/
+
+@[expose] public section
 
 open MPTensor
 

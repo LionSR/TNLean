@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
@@ -36,6 +39,8 @@ It also contains the following results.
   `MPOTensor.IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq`: the fundamental
   theorem of matrix product unitaries: gates, necessity.
 -/
+
+@[expose] public section
 
 section FundamentalTheoremGatesNecessity
 

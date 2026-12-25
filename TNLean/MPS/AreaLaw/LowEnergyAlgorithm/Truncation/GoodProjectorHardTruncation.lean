@@ -3,15 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Filter.EnergyTruncation
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # A good spectral projector after hard truncation of three regions
@@ -67,6 +75,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector`: Corollary 4.6 as one
   statement.
 -/
+
+@[expose] public section
 
 noncomputable section SpectralProjector
 

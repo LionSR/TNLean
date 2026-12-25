@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The sine matrix of a positive defect
@@ -20,6 +22,8 @@ The resulting sine coefficient matrix has full rank.
 Source: "Positive defects and signed completions" in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 

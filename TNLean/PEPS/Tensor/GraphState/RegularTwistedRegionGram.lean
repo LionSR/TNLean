@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryTransporter
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Graph.Holonomy.RegularRegionCounting
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryTransporter
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Cross-Gram operators of twisted regular-bond regions
@@ -21,17 +23,17 @@ the invariant subspace turns this sum into its total weight times the projector.
 This is an auxiliary twisted-region calculation for Schuch, Cirac, and
 Pérez-García, arXiv:1001.3807, proof of Theorem 6.9, lines 1935–1990 and 2062–2072.
 
-**Scope restriction (twisted regions):** The bond operators are trivial on
-crossing edges, and the two internal assignments share a connected common
-untwisted subgraph. The source's general torus cut and disentangling argument
-remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No entropy assertion is made here.
+**Scope restriction (twisted regions):** The bond operators are trivial on crossing edges, and
+the two internal assignments share a connected common untwisted subgraph. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No entropy assertion is made here.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

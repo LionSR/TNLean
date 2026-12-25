@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
 import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Piecewise
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Continuous virtual gauges on the parameter interval
@@ -26,6 +35,8 @@ parts of the separation argument of arXiv:1010.3732, Section II.F.2 and
 Appendix C, are recorded in
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

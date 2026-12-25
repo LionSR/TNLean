@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
-import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
 import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
 
 /-!
@@ -29,6 +33,8 @@ sampled guides of the protocol:
   changed true vertices (lines 375–387).
 -/
 
+@[expose] public section
+
 open ManyBody (SquareLatticeVertex)
 
 noncomputable section
@@ -37,7 +43,7 @@ open Set Metric Filter Topology
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-- The sites of the square sit at the lattice positions translated by `(-1/2, -1/2)`. -/
 theorem cellCenterPos_eq_sitePosition_add {L : ℕ} (v : SquareLatticeVertex L L) :

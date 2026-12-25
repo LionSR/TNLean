@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.Renyi.SchmidtRankMixture
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
-import QICLean.Entropy.Renyi.SchmidtRankMixture
-import QICLean.Entropy.Renyi.VonNeumannBound
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Entropy.Classical.TailEntropy
 
 /-!
 # The Rényi form of Hastings' bootstrap lemma
@@ -27,6 +30,8 @@ source-parameter conclusions in `TNLean/MPS/AreaLaw/ProjectorFactorization/Sourc
 The distinction and the reciprocal-length convention are recorded in
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval ChainInteraction)
 open ManyBody (cutMatrix)

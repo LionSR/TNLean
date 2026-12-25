@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.SequentialBlockingUnwinding
+public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.MPU.Symmetry.TimeReversal.SequentialBlockingUnwinding
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
 
 /-!
 # Rectangular printed blocking and unconditional time-reversal rank reduction
@@ -33,6 +39,8 @@ canonical-form-II representative with the same gates derives `ℓ = |α| ∧ r =
 unconditionally, yielding both square printed blocking and sequential unwinding without
 square-gate or canonical-ambient hypotheses.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix
@@ -61,7 +69,8 @@ private theorem rectangularHalfWord_right {α : Type*} {k : ℕ} (a b : Fin k �
     rectangularHalfWordEquiv α k (a, b) ⟨k + p.val, by have := p.isLt; omega⟩ = b p := by
   change Fin.append a b (Fin.natAdd k p) = _; exact Fin.addCases_right p
 
-private noncomputable abbrev pairChainEquiv (α : Type*) (k : ℕ) :
+/-- A chain of `k` pairs of labels as a chain of `2k` labels. -/
+noncomputable abbrev pairChainEquiv (α : Type*) (k : ℕ) :
     (Fin k → α × α) ≃ (Fin (2 * k) → α) :=
   (twoSiteChainConfigEquiv α k).trans
     (Equiv.arrowCongr (finCongr (Nat.mul_comm k 2)) (Equiv.refl α))
@@ -93,17 +102,21 @@ noncomputable def rectangularPrintedBlockedPhysicalEquiv (α : Type*) (k : ℕ) 
   (finTwoArrowEquiv (Fin k → α)).trans (rectangularHalfWordEquiv α k) |>.trans
     (pairChainEquiv α k).symm |>.trans (twoSitePairConfigEquiv α k)
 
-private def headTailEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
+/-- A nonempty word as its first letter and the remaining ones. -/
+def headTailEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
     (Fin k → α) ≃ α × (Fin (k - 1) → α) :=
   (Equiv.arrowCongr (finCongr (Nat.succ_pred_eq_of_pos hk).symm) (Equiv.refl α)).trans
     (Fin.consEquiv (fun _ : Fin (k - 1 + 1) ↦ α)).symm
 
-private def initLastEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
+/-- A nonempty word as its initial letters and the last one. -/
+def initLastEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
     (Fin k → α) ≃ (Fin (k - 1) → α) × α :=
   (Equiv.arrowCongr (finCongr (Nat.succ_pred_eq_of_pos hk).symm) (Equiv.refl α)).trans
     (Fin.succFunEquiv α (k - 1))
 
-private def rectangularMidEquiv (ℓ r k : ℕ) (hk : 0 < k) :
+/-- The bond labels of `k` gates as the outer left label, the inner bonds, and the outer right
+label. -/
+def rectangularMidEquiv (ℓ r k : ℕ) (hk : 0 < k) :
     (Fin k → Fin ℓ × Fin r) ≃ Fin ℓ × ((Fin (k - 1) → Fin r × Fin ℓ) × Fin r) where
   toFun h :=
     ((h ⟨0, hk⟩).1,
@@ -125,12 +138,14 @@ private def rectangularMidEquiv (ℓ r k : ℕ) (hk : 0 < k) :
       (by dsimp only; rw [dite_eq_right (by omega)]; rfl))
     (by dsimp only; rw [dite_eq_left (by omega)]))
 
-private noncomputable def leftRankEquiv (α : Type*) [Fintype α] (ℓ m : ℕ) :
+/-- A bond label and a physical word enumerated together, with the bond on the left. -/
+noncomputable def leftRankEquiv (α : Type*) [Fintype α] (ℓ m : ℕ) :
     Fin ℓ × (Fin m → α) ≃ Fin (ℓ * Fintype.card α ^ m) :=
   (Equiv.prodCongr (Equiv.refl (Fin ℓ))
     ((Fintype.equivFin (Fin m → α)).trans (finCongr (by simp)))).trans finProdFinEquiv
 
-private noncomputable def rightRankEquiv (α : Type*) [Fintype α] (r m : ℕ) :
+/-- A physical word and a bond label enumerated together, with the bond on the right. -/
+noncomputable def rightRankEquiv (α : Type*) [Fintype α] (r m : ℕ) :
     (Fin m → α) × Fin r ≃ Fin (r * Fintype.card α ^ m) :=
   (Equiv.prodComm (Fin m → α) (Fin r)).trans (leftRankEquiv α r m)
 
@@ -144,7 +159,8 @@ private theorem rightRankEquiv_symm_succ {α : Type*} [Fintype α] {r m : ℕ}
     (rightRankEquiv α r (m + 1 - 1)).symm (rightRankEquiv α r m rs) = rs :=
   Equiv.symm_apply_apply _ _
 
-private noncomputable def interiorPairEquiv (α : Type*) (m : ℕ) :
+/-- Two words of length `m` as a word of `m` pairs, in chain order. -/
+noncomputable def interiorPairEquiv (α : Type*) (m : ℕ) :
     ((Fin m → α) × (Fin m → α)) ≃ (Fin m → α × α) :=
   (rectangularHalfWordEquiv α m).trans (pairChainEquiv α m).symm
 
@@ -200,7 +216,8 @@ section RectangularPrintedBlock
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
 
-private noncomputable def rectangularOutEquiv (α : Type*) [Fintype α] (ℓ r m : ℕ) :
+/-- The outer bonds and the interior pairs, split into the left and the right cut index. -/
+noncomputable def rectangularOutEquiv (α : Type*) [Fintype α] (ℓ r m : ℕ) :
     Fin ℓ × ((Fin m → α × α) × Fin r) ≃
       Fin (ℓ * Fintype.card α ^ m) × Fin (r * Fintype.card α ^ m) where
   toFun x := (leftRankEquiv α ℓ m (x.1, ((interiorPairEquiv α m).symm x.2.1).1),
@@ -211,11 +228,13 @@ private noncomputable def rectangularOutEquiv (α : Type*) [Fintype α] (ℓ r m
   left_inv x := by simp
   right_inv y := Prod.ext (by simp) (by simp)
 
-private noncomputable def rectangularInEquiv (α : Type*) (k : ℕ) :
+/-- A word of `k` pairs as the words on the left and right halves of the chain. -/
+noncomputable def rectangularInEquiv (α : Type*) (k : ℕ) :
     (Fin k → α × α) ≃ (Fin k → α) × (Fin k → α) :=
   (pairChainEquiv α k).trans (rectangularHalfWordEquiv α k).symm
 
-private def rectangularShiftOutEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
+/-- The two halves of an output word, split into the central pair and the remaining letters. -/
+def rectangularShiftOutEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
     (Fin (k - 1) → α) × ((α × α) × (Fin (k - 1) → α)) ≃ (Fin k → α) × (Fin k → α) where
   toFun x :=
     ((initLastEquiv α k hk).symm (x.1, x.2.1.1), (headTailEquiv α k hk).symm (x.2.1.2, x.2.2))
@@ -225,7 +244,8 @@ private def rectangularShiftOutEquiv (α : Type*) (k : ℕ) (hk : 0 < k) :
   left_inv x := by simp
   right_inv y := Prod.ext (by simp) (by simp)
 
-private noncomputable def rectangularShiftInEquiv (α : Type*) [Fintype α] (ℓ r m : ℕ) :
+/-- The two shifted cut indices, split into the central bond pair and the remaining letters. -/
+noncomputable def rectangularShiftInEquiv (α : Type*) [Fintype α] (ℓ r m : ℕ) :
     (Fin m → α) × ((Fin r × Fin ℓ) × (Fin m → α)) ≃
       Fin (r * Fintype.card α ^ m) × Fin (ℓ * Fintype.card α ^ m) where
   toFun x := (rightRankEquiv α r m (x.1, x.2.1.1), leftRankEquiv α ℓ m (x.2.1.2, x.2.2))
@@ -561,11 +581,13 @@ theorem TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity
   exact ⟨fun hodd ↦ (ho hodd).trans S.timeReversalSign_eq_intrinsic.symm,
     fun heven ↦ (he heven).trans S.doubled.timeReversalSign_eq_intrinsic.symm⟩
 
-private noncomputable def squareLeftWordEquiv (d k : ℕ) (hk : 0 < k) :
+/-- The left cut index of a square gate as a word of length `k`. -/
+noncomputable def squareLeftWordEquiv (d k : ℕ) (hk : 0 < k) :
     Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ (Fin k → Fin d) :=
   (leftRankEquiv (Fin d) d (k - 1)).symm.trans (headTailEquiv (Fin d) k hk).symm
 
-private noncomputable def squareRightWordEquiv (d k : ℕ) (hk : 0 < k) :
+/-- The right cut index of a square gate as a word of length `k`. -/
+noncomputable def squareRightWordEquiv (d k : ℕ) (hk : 0 < k) :
     Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ (Fin k → Fin d) :=
   (rightRankEquiv (Fin d) d (k - 1)).symm.trans (initLastEquiv (Fin d) k hk).symm
 

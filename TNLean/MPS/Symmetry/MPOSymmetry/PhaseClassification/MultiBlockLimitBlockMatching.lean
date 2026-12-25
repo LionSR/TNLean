@@ -3,9 +3,33 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+module
+
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
 import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Analysis.Isometry.SupportedIsometricCompression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
 
 /-!
 # Unitary gauge upgrade and limit-block matching for multi-block ground spaces
@@ -25,6 +49,8 @@ unital normal multi-block MPS ground-space tensors:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Cirac–Pérez-García–Schuch–Verstraete, `arXiv:1606.00608`, Theorem `Th:FT`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

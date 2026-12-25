@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # The printed gates for arbitrary physical blocking
@@ -22,12 +23,15 @@ Reduction from a general rectangular standard form is separate; see
 `docs/paper-gaps/mpu_printed_blocking_square_scope.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 open Matrix QuantumCircuit
 
 namespace MPOTensor
 
-private def spinWindow (n p m : ℕ) (h : p + m ≤ n) : Fin m ↪ Fin n :=
+/-- The window of `m` consecutive sites starting at site `p`. -/
+def spinWindow (n p m : ℕ) (h : p + m ≤ n) : Fin m ↪ Fin n :=
   (Fin.natAddEmb p).trans (Fin.castLEEmb h)
 
 /-- Place a two-spin matrix on consecutive original spins `p,p+1`.

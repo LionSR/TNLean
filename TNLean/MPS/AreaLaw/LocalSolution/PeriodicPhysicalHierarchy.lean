@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicApproximation
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicApproximation
 import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # The physical periodic hierarchy at quadratic logarithmic range
@@ -43,6 +47,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_of_isGapped`: the periodic
   hierarchy from a unique gapped ground state.
 -/
+
+@[expose] public section
 
 section PeriodicPhysicalHierarchy
 

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
 import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
@@ -25,6 +26,8 @@ Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.F.2, equation
 `D₀+1,\ldots,D₀+D₁`; see
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 
 /-!
 # Virtual symmetry equation for symmetric MPS
@@ -23,6 +25,8 @@ On-site symmetry is also transported along a rescaling of the tensor
 * arXiv:2011.12127 (CPSV review), Equation 48
 * arXiv:0802.0447 (PGWSVC 2008), Condition C1
 -/
+
+@[expose] public section
 
 open MPTensor
 

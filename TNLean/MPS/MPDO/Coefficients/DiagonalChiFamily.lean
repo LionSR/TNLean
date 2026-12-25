@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Order
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Diagonal matrices whose trace powers are structure coefficients
@@ -17,6 +19,8 @@ proves the trace-power identity. The coefficients, the product law and the
 idempotent condition of the theorem are in
 `TNLean.MPS.MPDO.Coefficients.BNTCoefficients`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

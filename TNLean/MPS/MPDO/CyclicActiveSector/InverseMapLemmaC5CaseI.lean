@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
 import TNLean.MPS.MPDO.CyclicActiveSector.LemmaC5CaseI
-import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The literal normal Case-I coefficient theorem from saturation of the area law
@@ -39,6 +45,8 @@ inactive-sector convention. See
 Source: arXiv:1606.00608, Appendix C.2, Case I, Lemmas C.4--C.5 and the
 corollary, lines 1374--1505.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

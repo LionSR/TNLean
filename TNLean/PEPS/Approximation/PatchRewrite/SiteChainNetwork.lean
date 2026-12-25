@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.EncodedFrame
+public import TNLean.Network.DependentBond.WholeGroupContraction
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.PEPS.Approximation.EncodedFrame
-import TNLean.Network.DependentBond.WholeGroupContraction
 
 /-!
 # Chains of rank-one site operators as tensor networks
@@ -50,6 +52,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators

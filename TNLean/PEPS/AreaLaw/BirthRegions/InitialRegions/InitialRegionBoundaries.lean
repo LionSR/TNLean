@@ -3,15 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-import Mathlib.Analysis.Convex.Topology
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Initial region boundaries avoid the integer lattice
@@ -50,6 +48,8 @@ September 24, 2026, Section 11, `prop:two-families`, lines 154–177,
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope dyadicCell dyadicNeighborhood dyadicOrigin
   dyadicOrigin_supporting_lines_avoid_lattice fineLayerIndices integerPoint occupiedCellIndices)
@@ -232,19 +232,6 @@ theorem initialBirthRegion_frontier_avoid_lattice (k₀ : ℕ)
   · exact havoid.2.1 hm
   · exact havoid.2.2.1 hm
   · exact havoid.2.2.2 hm
-
-/-- Initial open-region boundaries also contain no integer lattice point.
-Source: area-law Section 11, `prop:two-families`, lines 545–559,
-for the initial construction. -/
-theorem initialOpenRegion_frontier_avoid_lattice (k₀ : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (i : InitialRegionIndex dyadicOrigin k₀ Z C a b hC h₀) (v : ℤ × ℤ) :
-    integerPoint v ∉ frontier (initialOpenRegion dyadicOrigin k₀ Z C a b hC h₀ i) := by
-  intro hx
-  exact initialBirthRegion_frontier_avoid_lattice k₀ Z C a b hC h₀ i v
-    (frontier_interior_subset hx)
 
 /-- A lattice point belongs to an actual initial birth region exactly when it
 belongs to its initial open interior. Source: area-law Section 11,

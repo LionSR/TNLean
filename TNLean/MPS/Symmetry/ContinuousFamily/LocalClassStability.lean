@@ -3,46 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-import QICLean.Channel.KrausMap.KrausMap
-import TNLean.MPS.Tensor.Defs
-import QICLean.Analysis.Isometry.SupportedIsometricCompression
-import QICLean.Analysis.Projection.PosSemidefSupport
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.LocallyConstant.Basic
-import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.Normed.Operator.LinearIsometry
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Mathlib.Tactic.Linarith
-import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
 import TNLean.MPS.Symmetry.ContinuousFamily.NearbyInjectiveAdjointActions
-import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import Mathlib.Algebra.Star.Module
-import Mathlib.LinearAlgebra.Matrix.Vec
 import QICLean.Analysis.Cohomology.ProjectiveRigidity
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.ContinuousFamily.GlobalVirtualGauge
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Local constancy of the virtual class and continuous stationary densities
@@ -59,7 +34,8 @@ continuous tensor family is supplied. See
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
-open MPTensor
+@[expose] public section
+
 
 section LocalProjectiveClassStability
 
@@ -90,14 +66,14 @@ Appendix C, lines 2653–2717, and does not construct tensors or virtual actions
 from a gapped Hamiltonian path. -/
 theorem eventually_cohomologousTo_of_continuousAt_exact_unitary_covariance
     {T : Type*} [TopologicalSpace T] {G : Type} [Group G]
-    {d D : ℕ} [NeZero D] (C : T → MPSTensor d D) (t₀ : T)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D] (C : T → MPTensor α (Fin D)) (t₀ : T)
     (hC : ContinuousAt C t₀) (hInject : Kraus.IsInjective (C t₀))
-    (U : G → Matrix.unitaryGroup (Fin d) ℂ)
+    (U : G → Matrix.unitaryGroup α ℂ)
     (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
     (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) ∈
       Matrix.unitaryGroup _ ℂ)
-    (hCov : ∀ t g i, ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C t j =
+    (hCov : ∀ t g i, ∑ j, (U g : Matrix α α ℂ) i j • C t j =
       ((ρ t).X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * C t i *
         ((ρ t).X g⁻¹ : Matrix (Fin D) (Fin D) ℂ)ᴴ) :
     ∀ᶠ t in 𝓝 t₀,
@@ -273,8 +249,8 @@ adjoint stationary density near a point with one-dimensional adjoint fixed space
 Positivity is obtained from Wolf, Theorem 6.11, using uniqueness of the normalized
 fixed matrix. The resulting density is permitted to change rank. -/
 theorem exists_local_continuous_adjointStationaryDensity_of_unital
-    {T : Type*} [TopologicalSpace T] {d D : ℕ} [NeZero D]
-    (B : T → MPSTensor d D) (hB : Continuous B)
+    {T : Type*} [TopologicalSpace T] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    (B : T → MPTensor α (Fin D)) (hB : Continuous B)
     (hUnital : ∀ t, Kraus.IsUnital (B t)) (t₀ : T)
     (hdim : Module.finrank ℂ
       (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM (B t₀))) = 1) :
@@ -288,7 +264,7 @@ theorem exists_local_continuous_adjointStationaryDensity_of_unital
     fun t ↦ (Kraus.adjointMapLM (B t)).toContinuousLinearMap
   have hE : Continuous E := by
     refine continuous_clm_apply.mpr (fun X ↦ ?_)
-    change Continuous (fun t ↦ ∑ i : Fin d, (B t i)ᴴ * X * B t i)
+    change Continuous (fun t ↦ ∑ i : α, (B t i)ᴴ * X * B t i)
     exact continuous_finsetSum _ (fun i _ ↦
       ((((continuous_apply i).comp hB).matrix_conjTranspose).matrix_mul continuous_const).matrix_mul
         ((continuous_apply i).comp hB))
@@ -308,8 +284,8 @@ follow from the normalized stationary branch constructed above (Wolf, Theorem 6.
 This supplies the local density-continuity step discussed in SPC11, Appendix C,
 under the explicit one-dimensional adjoint fixed-space hypothesis. -/
 theorem exists_open_continuousOn_stationaryDensity_of_unital
-    {T : Type*} [TopologicalSpace T] {d D : ℕ} [NeZero D]
-    (B : T → MPSTensor d D) (hB : Continuous B)
+    {T : Type*} [TopologicalSpace T] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    (B : T → MPTensor α (Fin D)) (hB : Continuous B)
     (hUnital : ∀ t, Kraus.IsUnital (B t))
     (σ : T → Matrix (Fin D) (Fin D) ℂ)
     (hTrace : ∀ t, Matrix.trace (σ t) = 1)

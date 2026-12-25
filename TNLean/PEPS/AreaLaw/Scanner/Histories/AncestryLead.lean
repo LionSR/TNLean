@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Lead and deterministic time windows of charge ancestries
@@ -16,6 +19,8 @@ count. Time here counts fill/charge pairs, not individual rounds.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 294–306, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

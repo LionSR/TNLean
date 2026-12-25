@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Passing actual finite-ring correlations to limiting contractions
@@ -22,6 +29,8 @@ limiting-correlation estimate supplied as a premise.
 Source: arXiv:2307.01696, Supplemental Material, proof of Lemma 2;
 SPC11, arXiv:1010.3732, Section II.F, lines 929–953.
 -/
+
+@[expose] public section
 
 noncomputable section
 

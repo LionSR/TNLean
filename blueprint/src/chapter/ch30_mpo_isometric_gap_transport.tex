@@ -126,89 +126,6 @@ $E^\dagger$, so their coefficients are complex conjugated as in
     penalties $B_i$ have been required to commute.
 \end{proof}
 
-\subsection{Orthogonal decomposition along an isometry}
-
-Let $U:\mathcal E\to\mathcal F$ be an isometry between finite-dimensional
-complex inner-product spaces. Suppose $K$ and $L$ are linear operators
-on $\mathcal E$ and $\mathcal F$, respectively, with $LU=UK$.
-Write $q_L(v)=\operatorname{Re}\langle Lv,v\rangle$ and
-$q_K(x)=\operatorname{Re}\langle Kx,x\rangle$.
-Every $v\in\mathcal F$ has the orthogonal decomposition
-\begin{align}
-    x       & =U^\dagger v,     & y & =v-Ux, & U^\dagger y & =0,
-    \label{eq:mpo_isometry_decomposition}                        \\
-    \|v\|^2 & =\|x\|^2+\|y\|^2.
-    \label{eq:mpo_isometry_norm_split}
-\end{align}
-
-\begin{lemma}[Kernel preservation from a strict complementary bound]
-    \label{thm:mpo_isometry_abstract_kernel}
-    \lean{LinearIsometry.ker_eq_map_of_intertwines_of_inactive_bound}
-    \leanok
-    If $c>0$ and $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$,
-    then $\ker L=U(\ker K)$. No symmetry or positivity assumption on
-    $L$ or $K$ is needed.
-\end{lemma}
-\begin{proof}\leanok
-    If $Lv=0$, the decomposition (\ref{eq:mpo_isometry_decomposition}) gives
-    $Ly=-UKx$, so orthogonality gives $q_L(y)=0$. The strict lower
-    bound forces $y=0$. Thus $v=Ux$, and $UKx=Lv=0$ implies $Kx=0$
-    by injectivity of $U$. Conversely, $Kx=0$ gives $LUx=UKx=0$.
-\end{proof}
-
-\begin{lemma}[Combining quadratic-form bounds]
-    \label{thm:mpo_isometry_abstract_quadratic}
-    \lean{LinearIsometry.re_inner_ge_of_intertwines}
-    \leanok
-    Suppose $L$ is self-adjoint, $\delta,c\in\R$, and
-    \begin{align}
-        \delta\|x\|^2 & \leq q_K(x)
-                      &             & (x\perp\ker K),\notag  \\
-        c\|y\|^2      & \leq q_L(y)
-                      &             & (U^\dagger y=0).\notag
-    \end{align}
-    Then $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for
-    $v\perp\ker L$. Neither constant is required to be nonnegative.
-\end{lemma}
-\begin{proof}\leanok
-    For $v\perp\ker L$, the vector $x=U^\dagger v$ lies in
-    $(\ker K)^\perp$, because $U(\ker K)\subseteq\ker L$.
-    Intertwining gives $\langle LUx,y\rangle=0$ in
-    (\ref{eq:mpo_isometry_decomposition}). Self-adjointness gives
-    $\langle Ly,Ux\rangle=0$ as well. Therefore
-    \begin{align}
-        q_L(v) & =q_K(x)+q_L(y)
-        \geq\delta\|x\|^2+c\|y\|^2\notag                         \\
-               & \geq\min\{\delta,c\}\bigl(\|x\|^2+\|y\|^2\bigr)
-        =\min\{\delta,c\}\|v\|^2.\notag
-    \end{align}
-    The last equality is (\ref{eq:mpo_isometry_norm_split}).
-\end{proof}
-
-\begin{lemma}[Combining an eigenvalue gap with a complementary energy bound]
-    \label{thm:mpo_isometry_abstract_norm}
-    \lean{LinearIsometry.forall_hasEigenvalue_of_intertwines}
-    \leanok
-    Suppose $L$ is self-adjoint, $\delta,c\in\R$, and every eigenvalue
-    of $K$ other than $0$ is at least $\delta$.
-    If $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$, then every
-    eigenvalue of $L$ other than $0$ is at least $\min\{\delta,c\}$.
-    No positivity of $K$ or $L$ and no sign assumption on $\delta$ or $c$
-    is required.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpo_isometry_abstract_quadratic}
-    Since $U$ is an isometry and $LU=UK$,
-    $\langle Kx,x'\rangle=\langle LUx,Ux'\rangle$ for all $x,x'$, so $K$
-    is self-adjoint because $L$ is. For a self-adjoint operator, the
-    eigenvalue bound gives $q_K(x)\geq\delta\|x\|^2$ on the kernel
-    complement. Lemma~\ref{thm:mpo_isometry_abstract_quadratic} then yields
-    $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for $v\perp\ker L$.
-    An eigenvector $v$ of $L$ with eigenvalue $\mu\neq0$ is orthogonal to
-    $\ker L$ and satisfies $q_L(v)=\mu\|v\|^2$, hence
-    $\mu\geq\min\{\delta,c\}$.
-\end{proof}
-
 \subsection{Periodic ground spaces and gap bounds}
 
 \begin{lemma}[Exact ground-space image for positive interactions]
@@ -227,12 +144,12 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     $\psi=0$; a nonzero ground vector is not a hypothesis.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_kernel}
+    \uses{thm:spt_isometric_interaction_zero_modes, thm:mpo_isometry_inactive_bound}
     The tensor power $W_N$ is an isometry, and the periodic
     intertwining identity is $H'_NW_N=W_NH_N$.
     Lemma~\ref{thm:mpo_isometry_inactive_bound} gives the strict
     complementary bound with $c=1$, so
-    Lemma~\ref{thm:mpo_isometry_abstract_kernel} yields the kernel
+    Lemma~\cite[``The kernel under an isometric inclusion'']{QICLean2026Blueprint} yields the kernel
     equality. The image of a
     span is the span of the image, giving the final assertion.
 \end{proof}
@@ -249,15 +166,17 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     eigenvalue.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,thm:spt_periodic_hamiltonian_order,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_quadratic}
+    \uses{thm:spt_isometric_interaction_zero_modes, thm:spt_periodic_hamiltonian_order,
+        thm:mpo_isometry_inactive_bound}
     Positivity of $h$ and $h'$ makes both periodic sums positive. For a
     positive matrix, the eigenvalue condition with constant $\delta$ is
     equivalent to the quadratic-form bound
     $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on
     $(\ker H_N)^\perp$, by expanding $x$ in an eigenbasis. Combining
     $H'_NW_N=W_NH_N$ with (\ref{eq:mpo_isometry_inactive_energy}) and
-    applying the abstract quadratic-form theorem with $U=W_N$ and $c=1$
-    gives
+    applying
+    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint}
+    with $U=W_N$ and $c=1$ gives
     $\min\{\delta,1\}\|v\|^2\leq\operatorname{Re}\langle H'_Nv,v\rangle$
     for $v\perp\ker H'_N$, which is the eigenvalue condition for $H'_N$
     with constant $\min\{\delta,1\}$.
@@ -269,11 +188,7 @@ For canonical two-site parent interactions,
 Lemma~\ref{thm:spt_isometric_parent_interaction} identifies $h'$ with
 the parent interaction of the physically included tensor. Thus the gap
 estimate applies when restoring a larger physical alphabet after a
-support reduction. The endpoint support coordinates and a common
-operator symmetry along the interpolation are constructed in
-Sections~\ref{sec:mpo_arbitrary_physical_path}
-and~\ref{sec:mpo_arbitrary_physical_symmetry}; classifying phases with
-degenerate ground spaces remains a separate mathematical assertion.
+support reduction.
 
 % Source context: arXiv:2203.12563v3, REsubmission.tex, lines 1584--1601
 % and 1687--1692.
@@ -476,78 +391,7 @@ original bond-$D_p$ tensors.
     gives the equality.
 \end{proof}
 
-\subsection{Ground lines and a volume-uniform gap}
-
-\begin{lemma}[The exact nonzero periodic ground line]
-    \label{thm:mpo_arbitrary_periodic_ground_line}
-    \lean{MPSTensor.MPOSymmetry.mpv_arbitraryPhysicalMixedInterpolation_ne_zero,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_groundSpace_eq_span_mpv,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_groundSpace_finrank}
-    \leanok
-    \uses{def:mpo_arbitrary_physical_interaction,def:injective,def:mpv}
-    Suppose $D_0,D_1>0$ and $A_0,A_1$ are one-site injective.
-    For every $\gamma\in[0,1]$ and $N\geq2$, the vector
-    $\ket{V^{(N)}(\widetilde A(\gamma))}$ is nonzero, and
-    \begin{align}
-        \ker\widetilde H_{\gamma,N}
-         & =\spn_{\C}\{\ket{V^{(N)}(\widetilde A(\gamma))}\},
-         & \dim\ker\widetilde H_{\gamma,N}                    & =1.
-        \label{eq:mpo_arbitrary_ground_line}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_periodic_line_continuity,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_kernel}
-    The support-coordinate theorem gives the nonzero periodic vector
-    of $\mathcal B(\gamma)$ and its exact ground line.
-    The coordinate identity identifies its Euclidean Hamiltonian with
-    $H_{\gamma,N}$. The isometric kernel relation gives
-    $\ker\widetilde H_{\gamma,N}=J^{\otimes N}(\ker H_{\gamma,N})$.
-    Physical mixing takes the support-coordinate vector to
-    $\ket{V^{(N)}(\widetilde A(\gamma))}$. Since $J^{\otimes N}$ is
-    an isometry, this vector remains nonzero. Its span has dimension one.
-\end{proof}
-
-\begin{lemma}[Uniform gap for arbitrary original physical alphabets]
-    \label{thm:mpo_arbitrary_uniform_path_gap}
-    \lean{MPSTensor.MPOSymmetry.exists_uniform_arbitraryPhysicalMixed_periodic_path_gap}
-    \leanok
-    \uses{def:mpo_arbitrary_physical_interaction,def:injective}
-    If $D_0,D_1>0$ and $A_0,A_1$ are one-site injective, there is a
-    constant $0<\varepsilon\leq1$, depending only on these tensors,
-    such that for every $\gamma\in[0,1]$ and every $N\geq2$, zero is an
-    eigenvalue of $\widetilde H_{\gamma,N}$ and
-    \begin{align}
-        \text{every other eigenvalue of }\widetilde H_{\gamma,N}
-        \text{ is at least }\varepsilon.
-        \label{eq:mpo_arbitrary_uniform_gap}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_uniform_periodic_path_gap,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_gap,thm:mpo_arbitrary_periodic_ground_line}
-    For the derived injective tensors $B_0,B_1$, which have square physical
-    alphabets, the uniform mixed-path gap theorem gives $\delta>0$,
-    independent of $\gamma\in[0,1]$ and $N\geq2$, with
-    $\delta\|x\|\leq\|H_{\gamma,N}x\|$ on the
-    kernel complement. The coordinate identity transfers precisely
-    this bound to the matrix Hamiltonian. Each $h_\gamma$ is positive,
-    so this norm bound says that every eigenvalue of $H_{\gamma,N}$ is $0$
-    or at least $\delta$, and Lemma~\ref{thm:mpo_isometry_positive_gap}
-    applies to the fixed inclusion $J$. It gives
-    (\ref{eq:mpo_arbitrary_uniform_gap}) with
-    $\varepsilon=\min\{\delta,1\}>0$, and zero is an eigenvalue because
-    the kernel of $\widetilde H_{\gamma,N}$ is a line. Both constants are obtained
-    from the endpoint tensors; a support-path gap is not an assumption.
-\end{proof}
-
-The resulting continuous positive interactions connect the exact periodic
-endpoint vectors in the orthogonal full embeddings
-(\ref{eq:mpo_arbitrary_full_embeddings}), with a uniform gap including
-$N=2$. The endpoint interactions use the extended limiting supports;
-canonical-parent equality has been asserted only in the open interval.
-Section~\ref{sec:mpo_endpoint_parent_attachment} attaches the canonical
-endpoint interactions, and Section~\ref{sec:mpo_arbitrary_physical_symmetry}
-constructs a common operator symmetry of the path and identifies the
-limiting ground projections with the canonical ones. As recorded in
-\cite{gap:glm23_mpo_symmetric_mps_scope} relative to the symmetric path of
-\cite[Section~5]{GarreRubio2023MPOSym}, classifying phases with degenerate
-ground spaces remains a separate assertion.
+Ground spaces, uniform gaps, and commutation with the common operators are
+proved for block families in Sections~\ref{sec:mpo_block_mixed_path}
+and~\ref{sec:mpo_crossing_metric}; one-site injective endpoints are the case
+of a single block.

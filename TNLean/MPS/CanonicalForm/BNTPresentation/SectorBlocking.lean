@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import QICLean.Kraus.Blocking
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking of sector decompositions
@@ -33,6 +39,8 @@ Positive blocking preserves the presentation in left-canonical gauge
   tensor.
 * Positive physical blocking preserves BNT canonical form.
 -/
+
+@[expose] public section
 
 open MPTensor
 

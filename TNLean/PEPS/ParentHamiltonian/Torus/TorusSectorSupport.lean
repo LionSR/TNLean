@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
 import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces
@@ -35,6 +41,8 @@ and Corollary 6.10, local source lines 1440–1545 and 2074–2090.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix ComplexOrder
@@ -43,9 +51,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height

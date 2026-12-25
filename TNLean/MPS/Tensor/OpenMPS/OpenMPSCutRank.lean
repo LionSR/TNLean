@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.Channel.Schmidt.Rank
-import Mathlib.LinearAlgebra.Dimension.LinearMap
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Cut ranks of open-boundary matrix product states
@@ -61,6 +60,8 @@ This is the finite-span estimate used in Landau, Vazirani and Vidick,
 arXiv:1307.5143v1, `algo53.tex`, Claim `c:2`, lines 520–527. It is independent of the
 Hamiltonian and of any choice of a viable witness.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -282,8 +283,8 @@ theorem IsOpenMPS.snoc {n q b : ℕ} (hb : 0 < b) {w : (Fin n → Fin q) → ℂ
     Matrix.of fun c b ↦ if c = rb b then f (b ⟨Fin.last n, hlast⟩) else 0
   have hcut : cutMatrix (interval (n + 1) 0 j) W' = Lm * cutMatrix (interval n 0 j) W * R := by
     ext a b
-    rw [Matrix.mul_apply, Finset.sum_eq_single (rb b) (fun c _ hc ↦ by simp [R, hc]) (by simp),
-      Matrix.mul_apply, Finset.sum_eq_single (ra a) (fun a' _ ha ↦ by simp [Lm, ha]) (by simp)]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single (rb b) (fun c hc ↦ by simp [R, hc]),
+      Matrix.mul_apply, Fintype.sum_eq_single (ra a) (fun a' ha ↦ by simp [Lm, ha])]
     simp only [Lm, R, Matrix.of_apply, ite_true, one_mul, ManyBody.cutMatrix_apply]
     change w _ * f _ = w _ * f _
     congr 1

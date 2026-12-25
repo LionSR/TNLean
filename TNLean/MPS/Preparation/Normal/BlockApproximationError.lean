@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Preparation.Polar.PolarCompression
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Second-order mixed-transfer overlap for unequal block lengths
@@ -41,6 +49,8 @@ valid for all positive numbers of blocks at its first-order rate.
 * `MPSTensor.exists_blockApproximationError_le_mul` — the approximation error.
 * `MPSTensor.exists_blockApproximationError_le_exp` — a common positive exponential rate.
 -/
+
+@[expose] public section
 
 open MPTensor
 

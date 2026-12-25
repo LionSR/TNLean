@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
 
 /-!
 # Unitarity of the shift-example swap matrices
@@ -13,6 +13,8 @@ import TNLean.MPS.Examples.Shift.ShiftSourceFactors
 This module proves unitarity of the four-spin matrices displayed in
 arXiv:1703.09188, equations `eq:uv2_U2` and `eq:uv2_U3` (lines 2018--2034).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

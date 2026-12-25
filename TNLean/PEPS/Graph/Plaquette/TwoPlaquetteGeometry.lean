@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The six-site geometry of two adjacent plaquettes
@@ -37,6 +37,8 @@ The positively oriented boundary walk of a native torus plaquette
 (`torusPlaquetteWalk`), its four sites (`torusPlaquetteRegion`), and its holonomy
 (`regularWalkHolonomy_torusPlaquetteWalk`) are recorded at the end of the file.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -109,24 +111,18 @@ theorem twoPlaquetteCycleBond_surjective_non_tree (e : Edge twoPlaquetteGraph)
   (by decide : ∀ e : Edge twoPlaquetteGraph,
     ¬ twoPlaquetteTree.Adj e.val.1 e.val.2 → ∃ i, twoPlaquetteCycleBond i = e) e he
 
-private def twoPlaquetteX : Fin 6 → ℕ := ![0, 1, 2, 2, 1, 0]
-private def twoPlaquetteY : Fin 6 → ℕ := ![0, 0, 0, 1, 1, 1]
+/-- The first coordinates of the six vertices of two neighbouring plaquettes. -/
+def twoPlaquetteX : Fin 6 → ℕ := ![0, 1, 2, 2, 1, 0]
+
+/-- The second coordinates of the six vertices of two neighbouring plaquettes. -/
+def twoPlaquetteY : Fin 6 → ℕ := ![0, 0, 0, 1, 1, 1]
 
 /-- The six numbered sites as actual native torus vertices. -/
 def twoPlaquetteTorusVertex {width height : ℕ} (i : Fin 6) : TorusVertex width height :=
   (twoPlaquetteX i, twoPlaquetteY i)
 
-/-- Natural numbers below the modulus agree modulo \(n\) exactly when they are equal. -/
-theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance twoPlaquetteWidthFact : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance twoPlaquetteHeightFact : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 omit [NeZero width] in
 private theorem twoPlaquetteX_lt (i : Fin 6) : twoPlaquetteX i + 1 < width := by
@@ -365,8 +361,6 @@ section NativePlaquette
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

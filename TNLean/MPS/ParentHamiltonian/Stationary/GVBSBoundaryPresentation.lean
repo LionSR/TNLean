@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Raw GVBS boundary-limit presentations and normalized coordinate forms
@@ -39,17 +39,14 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 1, lines 789--840, and
 Section 3, equations (3.1)--(3.5) and (defEA), lines 1387--1451.
 -/
 
+@[expose] public section
+
 open MPTensor SpinChain Filter
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder Topology
 
 namespace MPSTensor
 
 variable {d k D : ℕ}
-
-private theorem conjTranspose_transpose_eq {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
-    (Mᵀ)ᴴ = (Mᴴ)ᵀ := by
-  ext i j
-  rfl
 
 private theorem trace_mul_adjointMap_eq_trace_map_mul {α : Type*} [Fintype α]
     (K : MPTensor α (Fin k)) (U V : Matrix (Fin k) (Fin k) ℂ) :
@@ -299,29 +296,8 @@ theorem map_bondStateDensity_eq_leftBondDensity_dualNormalization (G : GVBSData 
   refine Finset.sum_congr rfl fun s _ => ?_
   simp only [heisenbergTensor, bondStateDensity, leftBondDensity, Matrix.mul_one,
     Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.transpose_mul,
-    Matrix.transpose_transpose, conjTranspose_transpose_eq, Matrix.mul_assoc]
-
-/-- Trace duality between the one-site GVBS transfer map and
-`dualNormalizationMatrix`: for every matrix $B$,
-$\operatorname{Tr}(\rho_\phi \mathbb{E}_{I_d}(B)) =
-\Phi((\Phi \otimes \mathrm{id})(I \otimes W W^*) \otimes B)$. -/
-theorem trace_bondStateDensity_heisenbergSiteMap_one (G : GVBSData d k)
-    (B : Matrix (Fin k) (Fin k) ℂ) :
-    Matrix.trace (bondStateDensity G.bondVec * G.heisenbergSiteMap 1 B) =
-      bondFunctional G.bondVec (G.dualNormalizationMatrix ⊗ₖ B) := by
-  rw [bondFunctional_kronecker, heisenbergSiteMap_one_eq_adjointMap,
-    trace_mul_adjointMap_eq_trace_map_mul,
-    map_bondStateDensity_eq_leftBondDensity_dualNormalization]
-
-/-- Nachtergaele's second normalization condition (3.2b) implies stationarity of
-the bond state density $\rho_\phi$ under the extracted Heisenberg tensor.
-Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, equation (3.2b),
-lines 1419--1425. -/
-theorem map_bondStateDensity_eq_of_dualNormalization_eq_one (G : GVBSData d k)
-    (hDual : G.dualNormalizationMatrix = 1) :
-    Kraus.map G.heisenbergTensor (bondStateDensity G.bondVec) =
-      bondStateDensity G.bondVec := by
-  rw [map_bondStateDensity_eq_leftBondDensity_dualNormalization, hDual, bondStateDensity]
+    Matrix.transpose_transpose, Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
+    Matrix.mul_assoc]
 
 /-- Multi-site Heisenberg observable insertion for raw GVBS data: for a product
 observable $A_1 \otimes \cdots \otimes A_n$ this equals
@@ -335,35 +311,6 @@ noncomputable def heisenbergMultiSiteMap (G : GVBSData d k) {n : ℕ}
     X τ σ •
       ((Kraus.evalWord G.heisenbergTensor (List.ofFn τ).reverse)ᴴ * B *
         Kraus.evalWord G.heisenbergTensor (List.ofFn σ).reverse)
-
-/-- Multi-site insertion of the identity observable is the $n$-th power of the
-one-site Heisenberg transfer map. -/
-theorem heisenbergMultiSiteMap_one (G : GVBSData d k) (n : ℕ)
-    (B : Matrix (Fin k) (Fin k) ℂ) :
-    G.heisenbergMultiSiteMap (1 : Matrix (Cfg d n) (Cfg d n) ℂ) B =
-      (Kraus.adjointMapLM G.heisenbergTensor ^ n) B := by
-  induction n generalizing B with
-  | zero =>
-    simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, pow_zero, one_apply_eq_self]
-    rw [Fintype.sum_unique]
-    simp
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ← ih]
-    simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, Kraus.adjointMapLM_apply,
-      Kraus.adjointMap_apply]
-    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => Fin d))]
-    simp only [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    rw [Matrix.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    have hlist : (List.ofFn (Fin.consEquiv (fun _ => Fin d) (s, σ))).reverse =
-        (List.ofFn σ).reverse ++ [s] := by
-      simp [Fin.consEquiv_apply, List.ofFn_succ]
-    rw [hlist, Kraus.evalWord_append]
-    simp only [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one,
-      Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- The raw finite-chain GVBS numerator for an $n$-site observable $X$ padded
 by $\ell$ identity sites on the left and $r$ identity sites on the right, with
@@ -432,7 +379,8 @@ theorem finiteChainNumerator_eq_trace_forward (G : GVBSData d k)
   rw [← evalWord_forwardTensor_eq_transpose_reverse,
     show ((Kraus.evalWord G.heisenbergTensor (List.ofFn τ).reverse)ᴴ)ᵀ =
         (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ by
-      rw [evalWord_forwardTensor_eq_transpose_reverse, ← conjTranspose_transpose_eq]]
+      rw [evalWord_forwardTensor_eq_transpose_reverse,
+        ← Matrix.conjTranspose_transpose_eq_transpose_conjTranspose]]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_cycle]
   simp only [Matrix.mul_assoc]
   rfl
@@ -566,7 +514,7 @@ def IsGVBSBoundaryLimit [NeZero d] (G : GVBSData d k)
     (ω : SpinChain.QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) : Prop :=
   ω ∈ SpinChain.quasiLocalStateSpace (Fin d) ∧
   (∀ (b : ℤ) (X : SpinChain.QuasiLocalAlgebra (Fin d)),
-    ω (SpinChain.quasiLocalTranslation (Fin d) b X) = ω X) ∧
+    ω (SpinSystem.quasiLocalTranslation ℤ (Fin d) b X) = ω X) ∧
   ∃ (ι : Type) (f : Filter ι) (_ : f.NeBot) (M N : ι → ℤ)
     (P Q : ι → Matrix (Fin k) (Fin k) ℂ),
     Tendsto M f atBot ∧ Tendsto N f atTop ∧
@@ -638,7 +586,7 @@ theorem isLeftCanonical_heisenbergDualTensor [NeZero D] (A : MPSTensor d D)
       (heisenbergDualTensor A ρ s)ᴴ * heisenbergDualTensor A ρ s =
         (S⁻¹ * (A s * ρ * (A s)ᴴ) * S⁻¹)ᵀ := by
     change ((S⁻¹ * A s * S)ᵀ)ᴴ * (S⁻¹ * A s * S)ᵀ = _
-    rw [conjTranspose_transpose_eq, ← Matrix.transpose_mul]
+    rw [Matrix.conjTranspose_transpose_eq_transpose_conjTranspose, ← Matrix.transpose_mul]
     congr 1
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hHerm, hInvHerm]
     calc
@@ -663,7 +611,8 @@ theorem map_heisenbergDualTensor_transpose [NeZero D] (A : MPSTensor d D)
       heisenbergDualTensor A ρ s * ρᵀ * (heisenbergDualTensor A ρ s)ᴴ =
         (S * ((A s)ᴴ * A s) * S)ᵀ := by
     change (S⁻¹ * A s * S)ᵀ * ρᵀ * ((S⁻¹ * A s * S)ᵀ)ᴴ = _
-    rw [conjTranspose_transpose_eq, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
+    rw [Matrix.conjTranspose_transpose_eq_transpose_conjTranspose, ← Matrix.transpose_mul,
+      ← Matrix.transpose_mul]
     congr 1
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hHerm, hInvHerm]
     calc
@@ -692,7 +641,8 @@ theorem bondStateDensity_gvbsDataOfFaithfulStationary [NeZero D] (A : MPSTensor 
   set S := CFC.sqrt ρᵀ
   have hBM : GVBSData.bondMatrix (gvbsDataOfFaithfulStationary A ρ).bondVec = Sᵀ := rfl
   rw [GVBSData.bondStateDensity, GVBSData.leftBondDensity, hBM, Matrix.mul_one,
-    conjTranspose_transpose_eq, hHerm, ← Matrix.transpose_mul, Matrix.transpose_transpose, hSq]
+    Matrix.conjTranspose_transpose_eq_transpose_conjTranspose, hHerm, ← Matrix.transpose_mul,
+    Matrix.transpose_transpose, hSq]
 
 /-- The extracted Heisenberg tensor of `gvbsDataOfFaithfulStationary A ρ` is
 exactly `heisenbergDualTensor A ρ`. -/
@@ -721,14 +671,16 @@ private theorem dualNormalizationMatrix_gvbsDataOfFaithfulStationary [NeZero D]
   rw [GVBSData.dualNormalizationMatrix_eq_sum]
   have hBM : GVBSData.bondMatrix G.bondVec = STᵀ := rfl
   have hM2 : (GVBSData.bondMatrix G.bondVec)ᴴ * GVBSData.bondMatrix G.bondVec = (ρᵀ)ᵀ := by
-    rw [hBM, conjTranspose_transpose_eq, hHermT, ← Matrix.transpose_mul, hSqT]
+    rw [hBM, Matrix.conjTranspose_transpose_eq_transpose_conjTranspose, hHermT,
+      ← Matrix.transpose_mul, hSqT]
   have hterm (s : Fin d) :
       (G.siteSlice s)ᵀ * ((GVBSData.bondMatrix G.bondVec)ᴴ * GVBSData.bondMatrix G.bondVec) *
         ((G.siteSlice s)ᵀ)ᴴ =
         (ST⁻¹ * (heisenbergDualTensor A ρ s * ρᵀ * (heisenbergDualTensor A ρ s)ᴴ) * ST⁻¹)ᵀ := by
     have hSl : G.siteSlice s = (heisenbergDualTensor A ρ s)ᴴ * ST⁻¹ := rfl
     rw [hM2, hSl, Matrix.transpose_mul, Matrix.conjTranspose_mul,
-      conjTranspose_transpose_eq, conjTranspose_transpose_eq,
+      Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
+      Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
       Matrix.conjTranspose_conjTranspose, hInvHermT]
     simp only [Matrix.transpose_mul, Matrix.mul_assoc]
   change (∑ s : Fin d,

@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.UnitaryRing
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Locally symmetric bounded-range circuits on the ring
@@ -44,6 +50,8 @@ Source context: Stephen (`arXiv:2404.15883`, Section 3.4) and Franco-Rubio
   `truncZOp N I * c.op = M_L * M_R * c.op * truncZOp N I` with disjointly supported unitary
   boundary operators commuting with `combinedFamily`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

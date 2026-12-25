@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Tensor.CutGram.AffineGramHull
 import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Analysis.Matrix.PosDef
-import TNLean.MPS.Tensor.CutGram.AffineGramHull
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -28,6 +28,8 @@ prefix Gram is explicitly connected to `MPUCircuit.prefixInputGram`.
 The affine determinant argument and circuit-complexity theorem are separate
 results and are not asserted in this module.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

@@ -3,13 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
-import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
-import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Saturated area law for the BNT sectors
@@ -26,6 +34,8 @@ sector.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1760--1780.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

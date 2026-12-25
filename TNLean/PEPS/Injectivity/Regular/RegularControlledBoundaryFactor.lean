@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # A common relative-boundary factor of actual controlled blocks
@@ -38,6 +41,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -107,14 +112,13 @@ private theorem sum_boundary_pair_cycle {C : Type*} [Fintype C] (n : ℕ)
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 
-private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 variable (R : Finset V)
 variable (T : SimpleGraph {v : V // v ∈ Finset.univ \ R}) [DecidableRel T.Adj]
 variable (hT : T ≤ Γ.induce ((Finset.univ \ R : Finset V) : Set V)) (htree : T.IsTree)
 variable (o : {v : V // v ∈ Finset.univ \ R})
-variable (v w : Boundary (Γ := Γ) R → {v : V // v ∈ Finset.univ \ R})
-variable (p : (f : Boundary (Γ := Γ) R) →
+variable (v w : RegionBoundaryEdge Γ R → {v : V // v ∈ Finset.univ \ R})
+variable (p : (f : RegionBoundaryEdge Γ R) →
   (Γ.induce ((Finset.univ \ R : Finset V) : Set V)).Walk (v f) (w f))
 
 /-- The actual complementary canonical matrix after the fixed cycle-controlled
@@ -123,7 +127,7 @@ and region crossing labels refer to the same native edges.
 Source: SCP10, lines 1935–1990. -/
 noncomputable def regularControlledComplementMatrix
     (kR : {v : V // v ∈ R} → G) (u : Edge Γ → G) :
-    Matrix (RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R)) (Boundary (Γ := Γ) R → G) ℂ :=
+    Matrix (RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R)) (RegionBoundaryEdge Γ R → G) ℂ :=
   fun α θ =>
     (regularComplementWalkControlMatrix (G := G) R T hT htree o v w p *
       regularProjectorTwistedRegionMatrix (Finset.univ \ R) u) α
@@ -136,7 +140,7 @@ coefficient depends only on the two reference labels and the cycle residuals.
 Source: SCP10, the common boundary factor, lines 1935–1990 and 2043–2072. -/
 theorem regularControlledComplementMatrix_factorization
     (kR : {v : V // v ∈ R} → G) (u : Edge Γ → G) {n : ℕ}
-    (e : Boundary (Γ := Γ) R ≃ Fin (n + 1))
+    (e : RegionBoundaryEdge Γ R ≃ Fin (n + 1))
     (hrelative : ∀ f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u)
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
@@ -145,7 +149,7 @@ theorem regularControlledComplementMatrix_factorization
         (regularCombinedBoundaryTransport R kR
           (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 (e.symm 0))⁻¹)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o)
-    (θ : Boundary (Γ := Γ) R → G) :
+    (θ : RegionBoundaryEdge Γ R → G) :
     let A := fun i => c.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm i))
     let B := fun i => θ (e.symm i)
     let m := regularCombinedBoundaryTransport R kR
@@ -207,7 +211,7 @@ Source: SCP10, coherent ground-state boundary factor, lines 1935–1990 and 2043
 theorem regularControlledComplementMatrix_sum_factorization
     {I : Type*} [Fintype I] (kR : I → {v : V // v ∈ R} → G)
     (u : I → Edge Γ → G) (μ : I → ℂ) {n : ℕ}
-    (e : Boundary (Γ := Γ) R ≃ Fin (n + 1))
+    (e : RegionBoundaryEdge Γ R ≃ Fin (n + 1))
     (hrelative : ∀ i f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o (u i))
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
@@ -216,7 +220,7 @@ theorem regularControlledComplementMatrix_sum_factorization
         (regularCombinedBoundaryTransport R (kR i)
           (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 (e.symm 0))⁻¹)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o)
-    (θ : Boundary (Γ := Γ) R → G) :
+    (θ : RegionBoundaryEdge Γ R → G) :
     let A := fun j => c.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm j))
     let B := fun j => θ (e.symm j)
     (∑ i, μ i * regularControlledComplementMatrix R T hT htree o v w p (kR i) (u i)
@@ -247,7 +251,7 @@ noncomputable def regularControlledProjectorCutMatrix
     (kR : {v : V // v ∈ R} → G) (u : Edge Γ → G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R)
       (RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R)) ℂ :=
-  fun α β => ∑ θ : Boundary (Γ := Γ) R → G,
+  fun α β => ∑ θ : RegionBoundaryEdge Γ R → G,
     regularProjectorTwistedRegionMatrix R u α ((regularRegionBoundaryTransport R kR u).symm θ) *
       regularControlledComplementMatrix R T hT htree o v w p kR u β θ
 
@@ -260,12 +264,12 @@ theorem regularControlledProjectorCutMatrix_eq_native_contraction
     (α : RegionHalfEdgeConfig (Γ := Γ) G R)
     (β : RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R)) :
     regularControlledProjectorCutMatrix R T hT htree o v w p kR u α β =
-      ∑ θ : Boundary (Γ := Γ) R → G, regularProjectorTwistedRegionMatrix R u α θ *
+      ∑ θ : RegionBoundaryEdge Γ R → G, regularProjectorTwistedRegionMatrix R u α θ *
         (regularComplementWalkControlMatrix (G := G) R T hT htree o v w p *
           regularProjectorTwistedRegionMatrix (Finset.univ \ R) u) β
             (fun f => θ ((regionBoundaryEdgeComplEquiv (G := Γ) R).symm f)) := by
   classical
-  let f : (Boundary (Γ := Γ) R → G) → ℂ := fun θ =>
+  let f : (RegionBoundaryEdge Γ R → G) → ℂ := fun θ =>
     regularProjectorTwistedRegionMatrix R u α θ *
       (regularComplementWalkControlMatrix (G := G) R T hT htree o v w p *
         regularProjectorTwistedRegionMatrix (Finset.univ \ R) u) β
@@ -280,7 +284,7 @@ Source: SCP10, lines 1935–1990 and 2043–2072. -/
 theorem regularControlledProjectorCutMatrix_coordinates
     (TR : SimpleGraph {v : V // v ∈ R}) [DecidableRel TR.Adj]
     (hTR : TR ≤ Γ.induce (R : Set V)) (htreeR : TR.IsTree) (oR : {v : V // v ∈ R})
-    (u : Edge Γ → G) {n : ℕ} (e : Boundary (Γ := Γ) R ≃ Fin (n + 1))
+    (u : Edge Γ → G) {n : ℕ} (e : RegionBoundaryEdge Γ R ≃ Fin (n + 1))
     (hflat : ∀ f, regularRegionTreeCycleResidual R TR hTR htreeR oR u f = 1)
     (hrelative : ∀ f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u)
@@ -310,7 +314,7 @@ theorem regularControlledProjectorCutMatrix_coordinates
   let kS := (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val
   let E := regionBoundaryEdgeComplEquiv (G := Γ) R
   let m := regularCombinedBoundaryTransport R kR kS u 1 (e.symm 0)
-  have hregion (θ : Boundary (Γ := Γ) R → G) :
+  have hregion (θ : RegionBoundaryEdge Γ R → G) :
       regularProjectorTwistedRegionMatrix R u
         ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
           ((regularRegionBoundaryTransport R kR u).symm θ) =
@@ -320,7 +324,7 @@ theorem regularControlledProjectorCutMatrix_coordinates
     simp only [kR, Equiv.apply_symm_apply]
     simp_rw [hflat, mul_one, mul_inv_cancel]
     rfl
-  have hcomplement (θ : Boundary (Γ := Γ) R → G) :
+  have hcomplement (θ : RegionBoundaryEdge Γ R → G) :
       regularControlledComplementMatrix R T hT htree o v w p kR u
         ((regularRegionCoordinatesEquiv (Finset.univ \ R) T hT htree o).symm cS) θ =
         (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card *
@@ -330,7 +334,7 @@ theorem regularControlledProjectorCutMatrix_coordinates
             then (1 : ℂ) else 0 :=
     regularCycleControlledBoundaryMatrix_mul_coordinates_of_combined_relative_walk_words
       R kR T hT htree o v w p u (e.symm 0) hrelative cS θ
-  change (∑ θ : Boundary (Γ := Γ) R → G,
+  change (∑ θ : RegionBoundaryEdge Γ R → G,
     regularProjectorTwistedRegionMatrix R u
       ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
         ((regularRegionBoundaryTransport R kR u).symm θ) *
@@ -339,7 +343,7 @@ theorem regularControlledProjectorCutMatrix_coordinates
   simp_rw [hregion, hcomplement]
   by_cases hz : cR.2.2.2 = 1
   · simp only [hz, and_true, ↓reduceIte, mul_one]
-    change (∑ θ : Boundary (Γ := Γ) R → G,
+    change (∑ θ : RegionBoundaryEdge Γ R → G,
       ((Fintype.card G : ℂ)⁻¹ ^ R.card *
         ∑ t : G, if cR.1 = t • θ then (1 : ℂ) else 0) *
       ((Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card *
@@ -434,7 +438,7 @@ theorem regularControlledProjectorCutMatrix_sum_factorization
     (TR : SimpleGraph {v : V // v ∈ R}) [DecidableRel TR.Adj]
     (hTR : TR ≤ Γ.induce (R : Set V)) (htreeR : TR.IsTree) (oR : {v : V // v ∈ R})
     {I : Type*} [Fintype I] (u : I → Edge Γ → G) (μ : I → ℂ) {n : ℕ}
-    (e : Boundary (Γ := Γ) R ≃ Fin (n + 1))
+    (e : RegionBoundaryEdge Γ R ≃ Fin (n + 1))
     (hflat : ∀ i f, regularRegionTreeCycleResidual R TR hTR htreeR oR (u i) f = 1)
     (hrelative : ∀ i f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o (u i))

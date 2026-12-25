@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Block-level image coincidence for the normal PEPS Fundamental Theorem
@@ -57,6 +62,8 @@ which is that existence lemma fed into the scalar-product argument stated once a
   `inj_isomorph`, lines 254--582 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

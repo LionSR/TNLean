@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
 
 /-!
@@ -12,6 +15,8 @@ Specializes `TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate`
 to `isConj = false` (`ᵀ`, `‖c‖ = 1`), covering arXiv:1703.09188,
 `prop:local-char-transposition` and `UUtransposetrick`, lines 1258--1288.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

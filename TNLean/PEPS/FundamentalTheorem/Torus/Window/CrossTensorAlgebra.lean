@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
@@ -38,6 +41,8 @@ Source: arXiv:1804.04964, the dimension and Skolem--Noether argument at lines 58
 and the two-dimensional reduction at lines 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 section
 

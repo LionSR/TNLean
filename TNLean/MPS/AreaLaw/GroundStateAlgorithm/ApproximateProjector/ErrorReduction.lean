@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-import Mathlib.Analysis.Matrix.Hermitian
-import QICLean.Channel.Schmidt.Rank
 import QICLean.Analysis.Norm.ExpectationOverlap
-import QICLean.Analysis.Norm.MatrixToEuclidean
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The error-reduction step for viable sets
@@ -81,6 +82,8 @@ overlap loss `4 η / c`. The theorem
   step 4, lines 568–575; Claim `c:errorreduction`, lines 580–581, and its proof, lines 583–592;
   the properties of `A` and the bound `e:cutdown`, lines 602–604.
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval)
@@ -325,74 +328,6 @@ theorem IsViableMPS.errorReduction {J : Finset ι} {A : ι → LeftBlockMatrix L
   obtain ⟨j, hj, t, ht, rfl⟩ := Finset.mem_image₂.mp hw
   exact hmps j hj t ht
 
-/-- A sampled operator close to the ground projection improves a half-viable set.
-LVV, arXiv:1307.5143v1, Claim `c:errorreduction`, lines 580–592. The operator-norm
-estimate supplies the overlap bound; no separate condition on its output witness is needed. -/
-theorem IsViable.errorReduction_of_norm_sub_groundProjection_le
-    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
-    {B : ι → RightBlockMatrix L q i}
-    {K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {S : Finset (LeftBlockVector L q i)}
-    (hS : IsViable Γ (1 / 2) (S : Set (LeftBlockVector L q i))) (hΓ : ‖Γ‖ = 1)
-    (hK : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 i) K =
-      ∑ j ∈ J, A j ⊗ₖ B j)
-    {η : ℝ} (hKP : ‖K - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ ≤ η)
-    (hη : η < 1 / 2) :
-    IsViable Γ (4 * η) (errorReductionSet J A S : Set (LeftBlockVector L q i)) := by
-  obtain ⟨v, hv1, hvΓ, hvS⟩ := hS
-  have hcv : (1 / 2 : ℝ) ≤
-      ‖toEuclideanLin (vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))) v‖ := by
-    rw [toEuclideanLin_vecMulVec_star_self_apply, norm_smul, hΓ, mul_one, norm_inner_symm]
-    linarith
-  have hPv : (1 - (0 : ℝ)) *
-      ‖toEuclideanLin (vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))) v‖ ≤
-      ‖⟪Γ, toEuclideanLin (vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))) v⟫_ℂ‖ := by
-    simp [toEuclideanLin_vecMulVec_star_self_apply, inner_smul_right,
-      inner_self_eq_norm_sq_to_K, hΓ, norm_smul]
-  have h := isViable_errorReductionSet_of_witness hΓ hK hv1 hvS (by norm_num)
-    (by norm_num) hcv hPv hKP hη
-  convert h using 1
-  ring
-
-private theorem isViableMPS_errorReductionSet_of_isViable
-    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b D : ℕ} {δ : ℝ}
-    {S : Finset (LeftBlockVector L q i)} (hi : i ≤ L)
-    (hcard : S.card ≤ s) (hSmps : ∀ v ∈ S, IsLeftOpenMPS b v)
-    (hA : ∀ j ∈ J, ∀ k : ℕ, 0 < k → k < i →
-      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval i 0 k)
-        ((A j).submatrix leftConfigOfFin leftConfigOfFin)) ≤ D)
-    (hviable : IsViable Γ δ (errorReductionSet J A S : Set (LeftBlockVector L q i))) :
-    IsViableMPS Γ (J.card * s) (D * max 1 b) δ (errorReductionSet J A S) := by
-  refine ⟨(card_errorReductionSet_le J A S).trans (Nat.mul_le_mul_left _ hcard), ?_, hviable⟩
-  intro w hw
-  unfold errorReductionSet at hw
-  obtain ⟨j, hj, t, ht, rfl⟩ := Finset.mem_image₂.mp hw
-  exact IsLeftOpenMPS.toEuclideanLin hi (hSmps t ht) (A j) (hA j hj)
-
-/-- The deterministic LVV error-reduction step with derived MPS bond bounds.
-LVV, arXiv:1307.5143v1, `algo53.tex`, Claim `c:errorreduction`, lines 580–592.
-The hypotheses are the product decomposition, operator-Schmidt-rank bounds and approximation
-estimate that the sampling construction must supply; the witness and output MPS bounds
-are conclusions. This does not assert existence of a sampled operator. -/
-theorem IsViableMPS.errorReduction_of_norm_sub_groundProjection_le
-    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
-    {B : ι → RightBlockMatrix L q i}
-    {K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b D : ℕ}
-    {S : Finset (LeftBlockVector L q i)} (hi : i ≤ L)
-    (hS : IsViableMPS Γ s b (1 / 2) S) (hΓ : ‖Γ‖ = 1)
-    (hK : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 i) K =
-      ∑ j ∈ J, A j ⊗ₖ B j)
-    (hA : ∀ j ∈ J, ∀ k : ℕ, 0 < k → k < i →
-      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval i 0 k)
-        ((A j).submatrix leftConfigOfFin leftConfigOfFin)) ≤ D)
-    {η : ℝ} (hKP : ‖K - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ ≤ η)
-    (hη : η < 1 / 2) :
-    IsViableMPS Γ (J.card * s) (D * max 1 b) (4 * η) (errorReductionSet J A S) := by
-  exact isViableMPS_errorReductionSet_of_isViable hi hS.1 hS.2.1 hA
-    (hS.2.2.errorReduction_of_norm_sub_groundProjection_le hΓ hK hKP hη)
-
 /-- Error reduction when an approximate projection has a positive ground amplitude.
 This is the normalization estimate for Huang, arXiv:1406.6355v6, Section 5.4,
 equation (19) and Lemma 18, applied to the actual half-viable witness. -/
@@ -436,6 +371,39 @@ theorem IsViable.errorReduction_of_norm_sub_smul_groundProjection_le
     ring
   simpa only [heq] using h
 
+/-- A sampled operator close to the ground projection improves a half-viable set.
+LVV, arXiv:1307.5143v1, Claim `c:errorreduction`, lines 580–592. The operator-norm
+estimate supplies the overlap bound; no separate condition on its output witness is needed. -/
+theorem IsViable.errorReduction_of_norm_sub_groundProjection_le
+    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
+    {B : ι → RightBlockMatrix L q i}
+    {K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {S : Finset (LeftBlockVector L q i)}
+    (hS : IsViable Γ (1 / 2) (S : Set (LeftBlockVector L q i))) (hΓ : ‖Γ‖ = 1)
+    (hK : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 i) K =
+      ∑ j ∈ J, A j ⊗ₖ B j)
+    {η : ℝ} (hKP : ‖K - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ ≤ η)
+    (hη : η < 1 / 2) :
+    IsViable Γ (4 * η) (errorReductionSet J A S : Set (LeftBlockVector L q i)) := by
+  simpa using hS.errorReduction_of_norm_sub_smul_groundProjection_le hΓ hK one_pos
+    (by simpa using hKP) hη
+
+private theorem isViableMPS_errorReductionSet_of_isViable
+    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b D : ℕ} {δ : ℝ}
+    {S : Finset (LeftBlockVector L q i)} (hi : i ≤ L)
+    (hcard : S.card ≤ s) (hSmps : ∀ v ∈ S, IsLeftOpenMPS b v)
+    (hA : ∀ j ∈ J, ∀ k : ℕ, 0 < k → k < i →
+      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval i 0 k)
+        ((A j).submatrix leftConfigOfFin leftConfigOfFin)) ≤ D)
+    (hviable : IsViable Γ δ (errorReductionSet J A S : Set (LeftBlockVector L q i))) :
+    IsViableMPS Γ (J.card * s) (D * max 1 b) δ (errorReductionSet J A S) := by
+  refine ⟨(card_errorReductionSet_le J A S).trans (Nat.mul_le_mul_left _ hcard), ?_, hviable⟩
+  intro w hw
+  unfold errorReductionSet at hw
+  obtain ⟨j, hj, t, ht, rfl⟩ := Finset.mem_image₂.mp hw
+  exact IsLeftOpenMPS.toEuclideanLin hi (hSmps t ht) (A j) (hA j hj)
+
 /-- The MPS bounds and actual witness after error reduction with positive ground amplitude.
 Huang, arXiv:1406.6355v6, Section 5.4, equation (19) and Lemma 18. -/
 theorem IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le
@@ -456,6 +424,29 @@ theorem IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le
     IsViableMPS Γ (J.card * s) (D * max 1 b) (4 * η / c) (errorReductionSet J A S) := by
   exact isViableMPS_errorReductionSet_of_isViable hi hS.1 hS.2.1 hA
     (hS.2.2.errorReduction_of_norm_sub_smul_groundProjection_le hΓ hK hc hKP hη)
+
+/-- The deterministic LVV error-reduction step with derived MPS bond bounds.
+LVV, arXiv:1307.5143v1, `algo53.tex`, Claim `c:errorreduction`, lines 580–592.
+The hypotheses are the product decomposition, operator-Schmidt-rank bounds and approximation
+estimate that the sampling construction must supply; the witness and output MPS bounds
+are conclusions. This does not assert existence of a sampled operator. -/
+theorem IsViableMPS.errorReduction_of_norm_sub_groundProjection_le
+    {J : Finset ι} {A : ι → LeftBlockMatrix L q i}
+    {B : ι → RightBlockMatrix L q i}
+    {K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b D : ℕ}
+    {S : Finset (LeftBlockVector L q i)} (hi : i ≤ L)
+    (hS : IsViableMPS Γ s b (1 / 2) S) (hΓ : ‖Γ‖ = 1)
+    (hK : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 i) K =
+      ∑ j ∈ J, A j ⊗ₖ B j)
+    (hA : ∀ j ∈ J, ∀ k : ℕ, 0 < k → k < i →
+      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval i 0 k)
+        ((A j).submatrix leftConfigOfFin leftConfigOfFin)) ≤ D)
+    {η : ℝ} (hKP : ‖K - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ ≤ η)
+    (hη : η < 1 / 2) :
+    IsViableMPS Γ (J.card * s) (D * max 1 b) (4 * η) (errorReductionSet J A S) := by
+  simpa using IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le hi hS hΓ hK hA
+    one_pos (by simpa using hKP) hη
 
 end TNLean.MPS.AreaLaw
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.Words.CyclicTrace
 import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
@@ -26,6 +28,8 @@ Source context: arXiv:1703.09188, equations `uuvv`, `uu`, `vdagger`, and
 `StandardForm`, and Definition `SF`, lines 532--543 and 603--622. The closed
 positive-length identity is derived here from the supplied open contraction.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

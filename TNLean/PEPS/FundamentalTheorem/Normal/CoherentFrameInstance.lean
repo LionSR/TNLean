@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.FiberCollapse
 
 /-!
 # The coherent coarse blocking frame of a one-edge blocking datum
@@ -37,6 +40,8 @@ plain hypothesis.
   Theorem 3, lines 1449--1500 of `Papers/1804.04964/paper_normal.tex` (the three
   injective regions around an edge partition the lattice)](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -159,19 +164,6 @@ noncomputable def legPair2 {cbd : Edge coarseGraph → ℕ} :
     · change (if h : incidentBC2 = incidentRC2 then h ▸ a' else
           ((incident2_cases incidentBC2).resolve_left h) ▸ b') = b'
       rw [dite_eq_right (show incidentBC2 ≠ incidentRC2 by decide)]
-
-/-! ### Crossing exclusivity at a super-site
-
-Under the partition the two crossing classes at a super-site are exclusive: a
-boundary edge crossing to one partner region does not cross to the other, because
-the two partner regions are disjoint. These lemmas make the boundary-edge
-partition of a region a genuine dichotomy. -/
-
-namespace CoarseBlockingFrame
-
-variable (F : CoarseBlockingFrame (G := G) (d := d) A)
-
-end CoarseBlockingFrame
 
 /-! ### Region-level crossing classification
 

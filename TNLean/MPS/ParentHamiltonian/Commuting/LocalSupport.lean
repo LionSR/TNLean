@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Local support maps for overlapping nearest-neighbor parent terms
@@ -18,6 +20,8 @@ three-site coefficient space used by the parent-Hamiltonian development.
 These declarations are only the support layer.  They do not prove the
 product-of-entangled-pairs commutation relation for any tensor.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

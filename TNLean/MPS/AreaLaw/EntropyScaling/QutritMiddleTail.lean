@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
-import QICLean.Spectral.Eigenvalue.KyFanNorm
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Middle-cut tail of the qutrit family
@@ -13,6 +17,8 @@ The explicit marginal of the qutrit state bounds the mass captured by a
 finite-rank projection. Source: Schuch, Wolf, Verstraete and Cirac,
 arXiv:0705.0292v2, `paper_v2.tex`, lines 475–479.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators MatrixOrder ComplexOrder

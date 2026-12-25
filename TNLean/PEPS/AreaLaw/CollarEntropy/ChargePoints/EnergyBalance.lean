@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Defs
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundSplits
 import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
 
 /-!
 # Leaf Hölder accounting and actual charge energy from the literal entropy defect
@@ -39,6 +44,8 @@ accounting to the actual charge trees and their Fourier--coherent leaf measures 
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

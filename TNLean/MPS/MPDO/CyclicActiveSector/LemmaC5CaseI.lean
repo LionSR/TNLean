@@ -3,25 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.PerronFrobenius.Idempotent
 import QICLean.Algebra.PerronFrobenius.PerronVector
-import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Algebra.PerronFrobenius.Substochastic
-import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.CanonicalForm.VerticalForm.Purity
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
 # Lemma C.5 Case I: active-sector trace matrix components
@@ -106,6 +106,8 @@ print the rectangular identity as a separate displayed theorem.
 * Lemma C.5 (`SALZCL`): lines 1473–1499
 * Cyclic direct-sum form: lines 1580–1593
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

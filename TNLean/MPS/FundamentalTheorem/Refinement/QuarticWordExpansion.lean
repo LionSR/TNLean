@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.WordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.PiTensorProduct
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Symmetric word expansion for matrix subspaces
@@ -27,6 +34,8 @@ Supplies the general `HasWordExpansion` framework plus the `(d - 1, 1)` branch
 feeding the unconditional `D ≤ 4` and multi-4-block Theorem 4.1 proofs; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map_of_mem mul_mem_mul)
@@ -455,8 +464,7 @@ end Matrix
 namespace Kraus
 
 /-- The length-`n` word span of a Kraus family `K` equals the `n`-th submodule power of its
-one-step Kraus span `Kraus.wordSpan K 1`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+one-step Kraus span `Kraus.wordSpan K 1`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem wordSpan_eq_pow_one {ι : Type*} {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     ∀ n : ℕ, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n

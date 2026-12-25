@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Complete classification of kernel-free all-singular subspaces of `M_4(ℂ)`
@@ -25,6 +32,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 classification on `M_4(ℂ)` feeding the `HasWordExpansion` analysis for `D = 4` and multi-4-block
 roots; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix

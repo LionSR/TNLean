@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking invariance of MPO action L-symbols
@@ -23,6 +25,8 @@ by any positive block length `L` preserves:
 
 Source context: arXiv:2203.12563, Section 4; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

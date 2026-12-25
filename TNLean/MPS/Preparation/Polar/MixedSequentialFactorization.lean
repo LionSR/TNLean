@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Two-sided sequential factorization with a central input
@@ -31,6 +35,8 @@ isometry. The corrected support-input theorem is proved in
 
 * Malz, Styliaris, Wei and Cirac, arXiv:2307.01696, equations (13)–(15), footnotes 3 and 4.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 

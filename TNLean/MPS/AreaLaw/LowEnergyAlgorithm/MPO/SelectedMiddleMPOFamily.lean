@@ -3,19 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
 import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.ManyBody.Entropy.Filter.OutputCovariance
 
 /-!
 # Common matrix product families for selected two-marker coefficients
@@ -48,6 +44,8 @@ configuration data exist.
 Supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1311–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (disjoint_interval_interval interval mem_interval)
 

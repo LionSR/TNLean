@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Support.MatrixFamilySupport
+module
+
+public import QICLean.Analysis.Support.MatrixFamilySupport
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Supports of active physical-sector factors
@@ -38,6 +41,8 @@ finite-dimensional constructions in this development.  See
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `AppUkU=rl` and `Appetakhetc`, lines 1381--1450.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

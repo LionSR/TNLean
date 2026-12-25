@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Quintic dimension-2 `â` left-kernel and `(2, 1)`-compression elimination
@@ -20,6 +27,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 of the `d = 5`, `dim â(S) = 2` cubic invertibility proof; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)

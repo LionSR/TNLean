@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+module
+
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Native periodic checkerboard blocking
@@ -19,6 +23,8 @@ The physical map below regroups spins; it is not a physical CNOT disentangler.
 No statement about twisted sectors or the general-group Bell-pair fixed-point
 claim is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Full-`â` (`dim â(S) = m + 1`) invertible-square theorem for `(m, 1)`-compressed subspaces
@@ -22,6 +32,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 `dim â(S) = m + 1` invertible-square theorem (`m ≥ 3`, `d ≥ 5`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
@@ -183,7 +195,7 @@ private lemma exists_isUnit_mem_sq_of_minor_ne_zero {m : ℕ}
   · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
         s • (Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove +
         Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
-      ext i j; simp [Z, add_comm]
+      rw [show Z = s • (Af * Mb) + Z₁ from add_comm _ _]; rfl
     rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
 
 /-- Branch C2 (`g ≡ 0, d ≡ 0`, `∃ Mb ∈ ker f, b Mb ≠ 0`, `v(ker f) ⊥ b(S)`). -/
@@ -530,7 +542,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
     · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
           s • (M₂ * Af).submatrix (idxW m).succAbove (idxE m).succAbove +
           Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
-        ext i j; simp [Z, add_comm]
+        rw [show Z = s • (M₂ * Af) + Z₁ from add_comm _ _]; rfl
       rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
   · push Not at hM2Ex
     have hKappa : c2vLM m Af ⬝ᵥ c2bLM m Af ≠ 0 := by
@@ -583,8 +595,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
 
 /-- **`S^2` invertibility for full `â` (`dim â(S) = m + 1`, `m ≥ 3`)**: every irreducible
 `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `dim â(S) = m + 1` has an invertible
-element in `S^2`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+element in `S^2`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_full {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

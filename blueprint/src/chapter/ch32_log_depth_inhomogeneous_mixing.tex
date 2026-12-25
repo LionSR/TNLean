@@ -96,7 +96,7 @@ panels; the internal index $u$ has dimension $D^2$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_uniform_gram_transfer,thm:ldp_sqrt_lipschitz_constant,thm:ldp_ordered_telescoping_bound}
+    \uses{thm:ldp_uniform_gram_transfer}
     The entries of $B_j^\dagger B_j$ are a fixed reshuffling of $T_{B_j}$.
     That linear reshuffling has bounded norm on the fixed $D^2$-dimensional
     matrix space. Since $\sigma^\mathsf T\otimes I$ is positive definite,
@@ -176,7 +176,7 @@ $(\hbox{lower bond},\hbox{upper bond})$.
     for $M\delta>1$, the universal upper bound $1$ on the error suffices.
 \end{proof}
 
-For the circuit blocks of length at least $3D$ and $d\ge2$, the next
+For blocks of at least $2\lceil\log_dD\rceil$ sites and $d\ge2$, the next
 network is the prepared unit vector
 $\psi=(\bigotimes_j W_j)\Omega$ for three blocks. Here $W_j$ is an
 isometric extension of the polar factor, with $W_jP_j=B_j$;
@@ -185,7 +185,7 @@ $(\omega_\sigma)_{r,l}=(\sqrt\sigma)_{r,l}$.
 The open index $I_j$ is the physical word of block $j$.
 Replacing each $P_\infty$ by $P_j$ gives the unnormalized target, so
 normalization divides that target by $c_N$, not the pair product.
-The condition $D^2\le d^{3D}$ provides space for the isometric extensions
+This block length provides space for the isometric extensions
 even when the Gram matrices are rank deficient. Smaller rings use exact
 preparation, and $d\le1$ is prepared directly in depth zero.
 % TENKZ-ORDERED-MIXING-PREPARATION-BEGIN
@@ -272,14 +272,14 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     to error $0<\varepsilon\le1$ in depth $C\log(N/\varepsilon)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_inhomogeneous,thm:ldp_inhomogeneous_exact,lem:ldp_log_threshold_error}
-    For $N\ge2$, setting $q=\lceil a\log(N/\varepsilon)+b\rceil$ with
-    $a=\max(k,1)/r$ and $b=\max(\log K,0)/r+3D+1$ ensures $q\ge3D$ and
-    $KN^ke^{-rq}\le\varepsilon$. When $q\le N$, the given partition
-    gives depth $O(q)$; when $q>N$, exact preparation gives depth $O(N)$.
-    Both are $O(\log(N/\varepsilon))$, and the one-site case has depth zero.
-    The argument invokes the rate hypothesis only at the current ring
-    length, so restricting it to $N\ge N_0$ changes no physical state.
+    \uses{thm:ldp_inhomogeneous,thm:ldp_inhomogeneous_exact,lem:ldp_block_length_choice}
+    Apply Lemma~\ref{lem:ldp_block_length_choice} with $f(x)=x$, threshold
+    $L=2\lceil\log_dD\rceil$ and $\kappa(q)=Cq$. For $L\le q\le N$ the given
+    partition yields a state of error $KN^ke^{-rq}$ in depth $O(q)$ by
+    Lemma~\ref{thm:ldp_inhomogeneous}, and the target itself is prepared in
+    depth $O(N)$ by Lemma~\ref{thm:ldp_inhomogeneous_exact}. One site needs
+    depth zero. The rate is used only at the current ring length, so restricting
+    it to $N\ge N_0$ changes no physical state.
 \end{proof}
 
 \begin{lemma}[Eventual preparation from ordered mixing]
@@ -294,13 +294,11 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     against a unit vector prepared in depth at most $C\log(N/\varepsilon)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_inhomogeneous_normalized_pairs,thm:ldp_inhomogeneous_uniform_rate_from,thm:ldp_chain_transfer_product,lem:ldp_log_threshold_error}
-    The whole-ring estimate gives
-    $|\|\phi_N\|^2-1|\le K_DK e^{-rN}$.
-    For $N_0$ large enough that this bound is at most $1/2$ for $N\ge N_0$,
-    one has $\|\phi_N\|^2\ge1/2$, uniformly before $N$ and $\varepsilon$
-    are chosen, so the cutoff version of the rate-to-preparation
-    theorem applies. No member of the physical family is replaced on short rings.
+    \uses{thm:ldp_varying_reference_preparation}
+    This is Lemma~\ref{thm:ldp_varying_reference_preparation} with
+    $\sigma_{N,i}=\sigma$ at every site. The cutoff and the constant are chosen
+    before $N$ and $\varepsilon$, and no member of the physical family is
+    replaced on short rings.
 \end{proof}
 
 \begin{lemma}[Physical preparation from uniform Choi domination]

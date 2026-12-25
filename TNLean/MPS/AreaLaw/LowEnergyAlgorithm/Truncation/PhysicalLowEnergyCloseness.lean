@@ -3,22 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.LowEnergy.Cluster
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 
 /-!
 # Closeness at shifted physical low-energy cutoffs
@@ -37,6 +29,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.exists_five_region_physical_scaled_low_cluster`: the low spectral cluster
   after three-bulk truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Logic.Equiv.Fin.Rotate
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+module
+
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # Regrouping physical registers into neighboring bonds
@@ -36,6 +35,8 @@ It also contains the following results.
   `MPSTensor.incomingBondPerm_conj_sptFixedPointAction`: physical symmetry in incoming-bond
   coordinates.
 -/
+
+@[expose] public section
 
 section BondRegrouping
 

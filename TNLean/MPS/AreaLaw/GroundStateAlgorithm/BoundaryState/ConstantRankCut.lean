@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Trimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Trimming
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import QICLean.Channel.Schmidt.TrimmingEnergy
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Analysis.Projection.PhaseError
 import QICLean.ManyBody.Entropy.Filter.Prefix
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Constant rank across one cut
@@ -82,6 +85,8 @@ constants and the printed bound `ε₀ + 6 √δ` does not follow from it. The b
 * I. Arad, A. Kitaev, Z. Landau, U. Vazirani, *An area law and sub-exponential algorithm for 1D
   systems*, arXiv:1301.1162.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

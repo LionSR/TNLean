@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.GateIncidence
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.Algebra.Combinatorics.GateIncidence
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.Network.DependentBond.DependentDiagonalContraction
 import Mathlib.Data.Sym.Card
-import TNLean.Network.DependentBond.DependentDiagonalContraction
 
 /-!
 # Exact operator contraction on distributed star and sample links
@@ -57,6 +59,8 @@ construction in `04-compression.tex:565–588`, immutable revision
 [Pinned source](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/04-compression.tex#L565).
 These proofs are independently written; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

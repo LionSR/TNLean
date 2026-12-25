@@ -245,8 +245,7 @@ of the duality defect in~\cite{Aasen2016Topological}.
 \begin{corollary}[Coupling exchange]
     \label{cor:asymex_kw_exchange}
     \lean{KWExample.isingHamiltonian,
-        KWExample.kwTensor_mpo_mul_isingHamiltonian,
-        KWExample.kwTensor_mpo_mul_isingHamiltonian_self}
+        KWExample.kwTensor_mpo_mul_isingHamiltonian}
     \leanok
     \uses{lem:asymex_kw_local}
     The Hamiltonians with exchanged couplings satisfy
@@ -808,12 +807,10 @@ normalization on the spectral radius of a transfer map.
 
 \begin{lemma}[The sitewise intertwiners of the split case]
     \label{thm:asymex_kw_intertwiners}
-    % Principal declaration: KWExample.kwSquare_mul_right0_eq.
-    \lean{KWExample.kwSquareLeft0, KWExample.kwSquareLeft1,
-        KWExample.kwSquareRight0, KWExample.kwSquareRight1,
-        KWExample.kwSquare_mul_right0_eq, KWExample.kwSquare_mul_right1_eq,
-        KWExample.left0_mul_kwSquare_eq, KWExample.left1_mul_kwSquare_eq,
-        KWExample.kwSquareLeft0_mul_right0, KWExample.kwSquareLeft1_mul_right1}
+    % Principal declaration: KWExample.kwSquare_mul_right.
+    \lean{KWExample.kwSquareLeft, KWExample.kwSquareRight,
+        KWExample.kwSquare_mul_right, KWExample.left_mul_kwSquare,
+        KWExample.kwSquareLeft_mul_right}
     \leanok
     \uses{def:asymex_kw,thm:asymex_kw_compression}
     Write

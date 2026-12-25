@@ -3,45 +3,40 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionCompression
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Open-chain ground-projector geometry
 
 This file defines the two open-chain ground spaces in Nachtergaele's
-martingale condition C3 and proves that the corresponding projector defect
-implies the generic Friedrichs-angle anticommutator estimate.
-
-**Scope restriction (Nachtergaele C3):** This file formalizes only the open-chain
-projector geometry and the implication from its defect to the Friedrichs and
-anticommutator bounds. The geometric defect estimate and the choice of an overlap
-length, measured in sites of the input tensor, satisfying the C3 threshold are proved
-separately. Transport from this
-open-chain statement to cyclic parent-Hamiltonian windows remains outside this
-file; see `docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
+martingale condition C3 and the martingale difference. The defect estimate is proved in
+`ProjectorDefect`, and the passage from open chains to rings in `Gap/Comparison`; see
+`docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
 
 For the increasing intervals \(\Lambda_n = [1, n]\) in arXiv:cond-mat/9410110,
 eq. (2.4), the two spaces are the ground conditions on \(\Lambda_n\) and on the tail
 \(\Lambda_{n+1} \setminus \Lambda_{n-l}\) inside the common ambient chain
-\(\Lambda_{n+1}\). Their
-intersection is the ground space on \(\Lambda_{n+1}\).
+\(\Lambda_{n+1}\).
 
 ## Main results
 
 * `MPSTensor.openChainLeftGroundSpaceES` — the left-window ground space.
 * `MPSTensor.openChainTailGroundSpaceES` — the tail-window ground space.
-* `MPSTensor.openChainLeft_inf_tailGroundSpaceES` — their intersection is the
-  longer open-chain ground space at the block-injectivity length.
-* `MPSTensor.re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect` —
-  the anticommutator consequence of the C3 projector defect.
+* `MPSTensor.openChainMartingaleDifferenceES` — Nachtergaele's martingale difference.
+* `MPSTensor.openChainTailGroundProjection_comp_martingaleDifference` — composed with the tail
+  projection, the martingale difference is the projector defect.
 
 ## References
 
 * B. Nachtergaele, arXiv:cond-mat/9410110, eqs. (2.4)--(2.5), Theorem 3,
   and Section 6.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -119,33 +114,6 @@ after transport by the canonical `WithLp` equivalence. -/
   simp [InTailGround]
 
 omit [DecidableEq α] [Fintype α] in
-/-- The left-window and tail-window ground spaces intersect in the longer
-open-chain ground space.
-
-With \(n = K + L₀\) and \(l = L₀\), this identifies the common range of
-\(G_{\Lambda_n}\) and \(G_{\Lambda_{n+1} \setminus \Lambda_{n-l}}\) with
-\(G_{\Lambda_{n+1}}\), as used in
-Nachtergaele, arXiv:cond-mat/9410110, eq. (2.4). The proof is the existing
-open-chain grow-back theorem at the block-injectivity length. -/
-theorem openChainLeft_inf_tailGroundSpaceES [Finite α] [NeZero D]
-    {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
-    (hL₀ : 0 < L₀) :
-    openChainLeftGroundSpaceES A (K + L₀) ⊓
-      openChainTailGroundSpaceES A K (L₀ + 1) =
-        ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  ext v
-  rw [Submodule.mem_inf, mem_openChainLeftGroundSpaceES_iff,
-    mem_openChainTailGroundSpaceES_iff, mem_map_groundSpace_iff]
-  constructor
-  · rintro ⟨hLeft, hTail⟩
-    exact groundSpace_extend_right_of_isNBlkInjective hInj hL₀ hLeft hTail
-  · intro hv
-    exact ⟨groundSpace_inLeftGround A (K + L₀) hv,
-      groundSpace_inTailGround A K (L₀ + 1) hv⟩
-
-omit [DecidableEq α] [Fintype α] in
 /-- The whole ground space on \(\Lambda_{n+1}\) lies in the tail ground space
 \(G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}\), where \(n=K+l\). -/
 theorem map_groundSpace_le_openChainTailGroundSpaceES [Finite α]
@@ -205,53 +173,5 @@ theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
   classical
   rw [openChainMartingaleDifferenceES, ContinuousLinearMap.comp_sub,
     openChainTailGroundProjection_comp_groundSpaceProjection]
-
-omit [DecidableEq α] in
-/-- Nachtergaele's open-chain ground-projector defect implies the
-anticommutator lower bound for the complementary excitation projections.
-
-Here the tail projector is \(G_{\Lambda_{n+1} \setminus \Lambda_{n-l}}\), the left
-projector is \(G_{\Lambda_n}\), and the subtracted projector is
-\(G_{\Lambda_{n+1}}\). Thus the hypothesis is the defect appearing in condition C3,
-arXiv:cond-mat/9410110, eq. (2.4),
-after identifying its common ground-space range. The later FNW transfer-mixing
-estimate supplies the numerical bound on this defect; it is not asserted here. -/
-theorem re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect
-    [NeZero D] {A : MPTensor α (Fin D)} {K L₀ : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) {η : ℝ}
-    (hDefect :
-      ‖openChainTailGroundProjectionES A K (L₀ + 1) ∘L
-          openChainLeftGroundProjectionES A (K + L₀) -
-        ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection‖ ≤ η)
-    (v : EuclideanSpace ℂ (Fin (K + L₀ + 1) → α)) :
-    -η *
-        (RCLike.re
-            (⟪(openChainTailGroundSpaceES A K (L₀ + 1))ᗮ.starProjection v, v⟫_ℂ) +
-          RCLike.re
-            (⟪(openChainLeftGroundSpaceES A (K + L₀))ᗮ.starProjection v, v⟫_ℂ)) ≤
-      RCLike.re
-          (⟪(openChainTailGroundSpaceES A K (L₀ + 1))ᗮ.starProjection v,
-            (openChainLeftGroundSpaceES A (K + L₀))ᗮ.starProjection v⟫_ℂ) +
-        RCLike.re
-          (⟪(openChainLeftGroundSpaceES A (K + L₀))ᗮ.starProjection v,
-            (openChainTailGroundSpaceES A K (L₀ + 1))ᗮ.starProjection v⟫_ℂ) := by
-  classical
-  let U := openChainTailGroundSpaceES A K (L₀ + 1)
-  let V := openChainLeftGroundSpaceES A (K + L₀)
-  have hInter : U ⊓ V = ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap) := by
-    rw [inf_comm]
-    exact openChainLeft_inf_tailGroundSpaceES hInj hL₀
-  change ‖U.starProjection ∘L V.starProjection -
-    ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection‖ ≤ η at hDefect
-  have hη : 0 ≤ η := (norm_nonneg _).trans hDefect
-  have hAngle : Submodule.IsFriedrichsBound U V η := by
-    apply Submodule.isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le
-    simpa only [hInter] using hDefect
-  exact
-    Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
-      U V hη hAngle v
 
 end MPSTensor

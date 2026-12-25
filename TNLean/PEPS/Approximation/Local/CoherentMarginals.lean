@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.CoherentSum
+module
+
+public import TNLean.PEPS.Tensor.Network.CoherentSum
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.CutMatrix
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Marginals of a coherent sum with physical records
@@ -28,6 +34,8 @@ other branch this way, the bad branches still contribute their *coherent* sum.
   `Tensor.coherentSum` on a single square. `exists_peps_marginals_le_badFraction` specializes to
   equally weighted branches with exact good marginals.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators Matrix ComplexConjugate InnerProductSpace

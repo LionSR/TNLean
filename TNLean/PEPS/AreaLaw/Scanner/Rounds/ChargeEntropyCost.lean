@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
 import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
 
 /-!
 # Conditional mutual information sampled by the actual charge
@@ -31,6 +33,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidenceCost_eq_sum_splitEta`: designated
   incidence costs and old-leaf split entropy.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 
@@ -78,25 +82,6 @@ theorem chargeEntropyCost_nonneg {k : ℕ} (h : History S.K S.m S.M k)
     (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (g : Fin S.K) (side : Bool) (B : Finset V) :
     0 ≤ S.chargeEntropyCost n h θ g side B :=
   augmentedMove_eta_nonneg n _ side B θ
-
-/-- Only a proved inclusion in the old middle permits removal of the
-intersection from the entropy cost. The conditioning side is retained. -/
-theorem chargeEntropyCost_eq_cmi_of_subset {k : ℕ} (h : History S.K S.m S.M k)
-    (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (g : Fin S.K) (side : Bool) (B : Finset V)
-    (hB : B ⊆ middle (S.oldChargeState h g)) :
-    S.chargeEntropyCost n h θ g side B =
-      if side then
-        ManyBody.conditionalMutualInformation (fun v => Fin (n v)) θ
-          (B.map ⟨Sum.inl, Sum.inl_injective⟩)
-          (augmentedPartition (S.oldChargeState h g)).P
-          (augmentedPartition (S.oldChargeState h g)).F
-      else
-        ManyBody.conditionalMutualInformation (fun v => Fin (n v)) θ
-          (B.map ⟨Sum.inl, Sum.inl_injective⟩)
-          (augmentedPartition (S.oldChargeState h g)).F
-          (augmentedPartition (S.oldChargeState h g)).P := by
-  cases side <;> simp [chargeEntropyCost, augmentedMove, moveEta,
-    Finset.inter_eq_left.mpr hB]
 
 /-- The actual charge entropy is the entropy of its removed old-middle set.
 Disabled choices stay put and have the same zero entropy as an empty move. -/

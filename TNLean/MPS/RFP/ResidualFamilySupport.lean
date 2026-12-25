@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
 import TNLean.MPS.RFP.ResidualWordSpan
 
 /-!
@@ -20,6 +24,8 @@ source isometry equation.
 Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
 543--555, and equations (3.16)--(3.18), lines 549--578.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -38,37 +44,6 @@ noncomputable def residualFamilyPhysicalIsometryMatrix
     Matrix (Fin d) (BlockEntryIndex dim) ℂ :=
   fun i x ↦ U x.1 i x.2.1 x.2.2
 
-/-- The one-letter Gram identity, written in the orientation used by the
-matrix of the common physical isometry. -/
-private theorem IsResidualIsometryFamily.residual_entry_gram
-    {U : (j : Fin r) → MPSTensor d (dim j)}
-    (hU : IsResidualIsometryFamily U)
-    (j k : Fin r) (a b : Fin (dim j)) (c e : Fin (dim k)) :
-    ∑ i : Fin d, star (U j i a b) * U k i c e =
-      if (⟨j, (a, b)⟩ : BlockEntryIndex dim) = ⟨k, (c, e)⟩ then 1 else 0 := by
-  have hGram := hU.wordEntryFamily_one_gram
-    (⟨k, (c, e)⟩ : BlockEntryIndex dim) ⟨j, (a, b)⟩
-  rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin d)).symm
-    (fun w : Fin 1 → Fin d ↦
-      wordEntryFamily U 1 ⟨k, (c, e)⟩ w *
-        star (wordEntryFamily U 1 ⟨j, (a, b)⟩ w))] at hGram
-  simp only [wordEntryFamily, blockEntryValue, wordTuple,
-    Equiv.funUnique_symm_apply, List.ofFn_succ, List.ofFn_zero,
-    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, uniqueElim_const] at hGram
-  calc
-    ∑ i : Fin d, star (U j i a b) * U k i c e =
-        ∑ i : Fin d, U k i c e * star (U j i a b) := by
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [mul_comm]
-    _ = if (⟨k, (c, e)⟩ : BlockEntryIndex dim) = ⟨j, (a, b)⟩ then 1 else 0 := hGram
-    _ = if (⟨j, (a, b)⟩ : BlockEntryIndex dim) = ⟨k, (c, e)⟩ then 1 else 0 := by
-      by_cases h : (⟨j, (a, b)⟩ : BlockEntryIndex dim) = ⟨k, (c, e)⟩
-      · rw [ite_eq_left h, ite_eq_left h.symm]
-      · have hk : (⟨k, (c, e)⟩ : BlockEntryIndex dim) ≠ ⟨j, (a, b)⟩ :=
-          fun hk ↦ h hk.symm
-        rw [ite_eq_right h, ite_eq_right hk]
-
 /-- The cross-sector residual-isometry equations say that the common physical
 matrix is an isometry on `BlockEntryIndex dim`.
 
@@ -78,13 +53,9 @@ theorem IsResidualIsometryFamily.residualFamilyPhysicalIsometryMatrix_isometry
     (hU : IsResidualIsometryFamily U) :
     (residualFamilyPhysicalIsometryMatrix U)ᴴ *
         residualFamilyPhysicalIsometryMatrix U = 1 := by
-  classical
   ext x y
-  rcases x with ⟨j, a, b⟩
-  rcases y with ⟨k, c, e⟩
   simpa [residualFamilyPhysicalIsometryMatrix, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, Matrix.one_apply] using
-      hU.residual_entry_gram j k a b c e
+    Matrix.conjTranspose_apply, Matrix.one_apply] using hU.sum_star_mul_eq x y
 
 /-- Simultaneous Appendix B data for a finite family of sectors.  The fields
 are precisely the sectorwise product-pair form and the common cross-sector
@@ -161,8 +132,8 @@ theorem twoSiteBondEmbedding_range
         ((Pi.single j v : TwoSiteBoundary dim) k)
     change (∑ k : Fin r, f k) = (h.sector j).twoSiteBasicEmbedding v
     calc
-      _ = f j := Finset.sum_eq_single j (fun k _ hkj ↦ by
-        simp [f, Pi.single_eq_of_ne hkj]) (by simp)
+      _ = f j := Fintype.sum_eq_single j (fun k hkj ↦ by
+        simp [f, Pi.single_eq_of_ne hkj])
       _ = _ := by simp [f]
 
 /-- The equal-sector bond-insertion range is exactly the two-site local ground
@@ -257,7 +228,7 @@ theorem exists_residualFamilyAppendixBData
       hX_det := hX j
       hΛ_pos := fun k ↦ Real.sqrt_pos.2 (hΛ j k)
       hU_pair := fun p q ↦ by
-        simpa using hU.residual_entry_gram j j p.1 p.2 q.1 q.2
+        simpa [Prod.ext_iff] using hU.sum_star_mul_eq ⟨j, p⟩ ⟨j, q⟩
       hA_eq := hBasis j }
   exact ⟨{ sector := sector, residual := hU }⟩
 

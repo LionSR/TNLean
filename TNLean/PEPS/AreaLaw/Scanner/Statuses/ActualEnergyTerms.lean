@@ -3,13 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
-import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-import QICLean.ManyBody.Replica.BandMetric.Setup
-import QICLean.ManyBody.Hamiltonian.PositiveTerm
 
 /-!
 # Actual truncated Hamiltonian terms for replica transport
@@ -28,6 +28,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `03-quasilocal.tex`, lines 417–426, and `06-transport.tex`, lines 335–358,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport positiveConstraint_mem_supportedOperators_component
   truncatedConstraint truncatedConstraint_mem_Icc truncatedConstraint_mem_supportedOperators)

@@ -3,16 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
-import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
+import TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates
 
 /-!
 # Footprint ratios of the sampled guides
 
-The small-patch covers of the source are applied to its sampled guides. The footprint ratios of
-`TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates` and
-`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints` are proved for the formal labellings, with
-holes at their true vertices. This file proves them for the readings of these labellings after a
+The small-patch covers of the source are applied to its sampled guides. This file proves the
+two-owner condition for the readings of the schedule's labellings after a
 generic displacement `v`, with holes at the true vertices of the readings, and with one ratio `ν`
 for all generic `v`. For generic `v` these readings are the source's sampled guides, by
 `isChamberSampling_schedule` for the block guides and the homogenized guides and by
@@ -56,6 +61,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   481–505), the direct repainting (lines 507–527), the resizing (lines 529–541) and the order of
   the constants (lines 559–563).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -149,109 +156,6 @@ theorem isRayConstant_footprintTemplate (i : TemplateIndex) :
     i.1.property.isRayConstant _ ((isRayConstant_blockGuide 1 (blockSlot 1)).comp_add _)
   exact ((h0.comp_affine _ _).pointTreated 0 1 i.2.2.1).comp i.2.2.2
 
-/-! ### Readings after generic displacements -/
-
-/-- **Displacements on the same side of every wall give the same labels.** Let `f` be constant
-off walls on lines with normals in `𝒩`, and let `v` and `w` lie strictly on the same side of each
-line through the origin with normal in `𝒩`. Then at every point `p` the labels at `p + ε v` and
-`p + ε w` agree for all small `ε > 0`: the segment between these points crosses no wall, since the
-walls through `p` separate neither `v` from `w` and the others stay away from `p`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–77`. -/
-theorem HasLineWalls.eventually_eq_of_sameSide {𝒩 : Set (ℝ × ℝ)} {ι : Type*} {f : ℝ × ℝ → ι}
-    (hf : HasLineWalls 𝒩 f) {v w : ℝ × ℝ}
-    (hvw : ∀ N ∈ 𝒩, 0 < (N.1 * v.1 + N.2 * v.2) * (N.1 * w.1 + N.2 * w.2)) (p : ℝ × ℝ) :
-    ∀ᶠ ε in 𝓝[>] (0 : ℝ), f (p + ε • v) = f (p + ε • w) := by
-  obtain ⟨Z, hZ, hloc⟩ := hf
-  obtain ⟨U, hU, F, hF, h𝒩, hs⟩ := hZ p
-  set Φ : ℝ × ℝ → ℝ × ℝ := fun z => p + z.1 • ((1 - z.2) • v + z.2 • w) with hΦ
-  have hΦc : Continuous Φ := by fun_prop
-  have hnear : ∀ᶠ y in 𝓝 p, y ∈ U ∧ ∀ L ∈ F,
-      L.1.1 * p.1 + L.1.2 * p.2 ≠ L.2 → L.1.1 * y.1 + L.1.2 * y.2 ≠ L.2 := by
-    refine (show ∀ᶠ y in 𝓝 p, y ∈ U from hU).and ((hF.eventually_all).2 fun L _ => ?_)
-    by_cases h : L.1.1 * p.1 + L.1.2 * p.2 = L.2
-    · exact Eventually.of_forall fun _ h' => absurd h h'
-    · filter_upwards [(by fun_prop : Continuous fun y : ℝ × ℝ =>
-        L.1.1 * y.1 + L.1.2 * y.2).continuousAt.eventually_ne h] with y hy _ using hy
-  have hseg : ∀ᶠ ε in 𝓝 (0 : ℝ), ∀ a ∈ Icc (0 : ℝ) 1, Φ (ε, a) ∈ U ∧ ∀ L ∈ F,
-      L.1.1 * p.1 + L.1.2 * p.2 ≠ L.2 → L.1.1 * (Φ (ε, a)).1 + L.1.2 * (Φ (ε, a)).2 ≠ L.2 := by
-    refine isCompact_Icc.eventually_forall_of_forall_eventually fun a _ => ?_
-    have h0 : Φ (0, a) = p := by simp [hΦ]
-    have : Tendsto Φ (𝓝 (0, a)) (𝓝 p) := h0 ▸ hΦc.tendsto (0, a)
-    exact this.eventually hnear
-  filter_upwards [nhdsWithin_le_nhds hseg, self_mem_nhdsWithin] with ε hε (hε0 : 0 < ε)
-  have hoff (a : ℝ) (ha : a ∈ Icc (0 : ℝ) 1) : Φ (ε, a) ∉ Z := by
-    intro hZa
-    obtain ⟨L, hL, hm⟩ := mem_iUnion₂.1 (hs ⟨hZa, (hε a ha).1⟩)
-    simp only [normalLine, mem_ofPred_eq] at hm
-    by_cases hp : L.1.1 * p.1 + L.1.2 * p.2 = L.2
-    · have hαβ := hvw L.1 (h𝒩 L hL)
-      set α := L.1.1 * v.1 + L.1.2 * v.2
-      set β := L.1.1 * w.1 + L.1.2 * w.2
-      have key : ε * ((1 - a) * α + a * β) = 0 := by
-        simp only [hΦ, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-          smul_eq_mul] at hm
-        linear_combination hm - hp
-      obtain ⟨h0, h1⟩ := ha
-      have hX : (1 - a) * α + a * β = 0 := (mul_eq_zero.1 key).resolve_left hε0.ne'
-      have hsq : (1 - a) * α ^ 2 + a * (α * β) = 0 := by linear_combination α * hX
-      have hα : 0 < α ^ 2 := by
-        have : α ≠ 0 := by rintro h; rw [h, zero_mul] at hαβ; exact lt_irrefl _ hαβ
-        positivity
-      rcases le_total (α * β) (α ^ 2) with h | h
-      · linarith only [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h), hαβ, h1, hsq, h]
-      · linarith only [mul_nonneg h0 (sub_nonneg.2 h), h0, hsq, hα, h]
-    · exact (hε a ha).2 L hL hp hm
-  let _ : TopologicalSpace ι := ⊥
-  have _ : DiscreteTopology ι := ⟨rfl⟩
-  have hcont : ContinuousOn (fun a => f (Φ (ε, a))) (Icc 0 1) := fun a ha => by
-    refine ContinuousAt.continuousWithinAt ?_
-    rw [ContinuousAt, nhds_discrete ι, tendsto_pure]
-    exact ((by fun_prop : Continuous fun b : ℝ => Φ (ε, b)).tendsto a).eventually
-      (hloc _ (hoff a ha))
-  have := isPreconnected_Icc.constant hcont (left_mem_Icc.2 zero_le_one)
-    (right_mem_Icc.2 zero_le_one)
-  simpa [hΦ] using this
-
-/-- A reading after `v` of a labelling with walls on lines is also its reading after every `w` on
-the same side of each wall direction as `v`. -/
-theorem IsDisplacedReading.of_sameSide {𝒩 : Set (ℝ × ℝ)} {ι : Type*} {f g : ℝ × ℝ → ι}
-    (hf : HasLineWalls 𝒩 f) {v w : ℝ × ℝ}
-    (hvw : ∀ N ∈ 𝒩, 0 < (N.1 * v.1 + N.2 * v.2) * (N.1 * w.1 + N.2 * w.2))
-    (hg : IsDisplacedReading g f v) : IsDisplacedReading g f w :=
-  fun p => ((hg p).and (hf.eventually_eq_of_sameSide hvw p)).mono fun _ h => h.1.trans h.2
-
-/-- **Finitely many generic readings.** A labelling with walls on lines with normals in
-`wallNormals` has only finitely many readings after generic displacements: the reading after a
-generic `v` depends only on the side of each of the finitely many wall directions on which `v`
-lies.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–77`. -/
-theorem HasLineWalls.finite_genericReadings {ι : Type*} {f : ℝ × ℝ → ι}
-    (hf : HasLineWalls wallNormals f) :
-    {g | ∃ v, IsGenericDisplacement v ∧ IsDisplacedReading g f v}.Finite := by
-  have : Finite wallNormals := finite_wallNormals.to_subtype
-  let side (v : ℝ × ℝ) : wallNormals → Prop := fun N => 0 < N.val.1 * v.1 + N.val.2 * v.2
-  refine (finite_iUnion fun s : wallNormals → Prop => Set.Subsingleton.finite
-    (s := {g | ∃ v, IsGenericDisplacement v ∧ side v = s ∧ IsDisplacedReading g f v}) ?_).subset ?_
-  · rintro g₁ ⟨v₁, hv₁, rfl, h₁⟩ g₂ ⟨v₂, hv₂, hs, h₂⟩
-    refine h₁.unique (h₂.of_sameSide hf fun N hN => ?_)
-    have e : 0 < N.1 * v₂.1 + N.2 * v₂.2 ↔ 0 < N.1 * v₁.1 + N.2 * v₁.2 :=
-      Iff.of_eq (congrFun hs ⟨N, hN⟩)
-    rcases lt_or_gt_of_ne (hv₂ N hN) with h | h
-    · exact mul_pos_of_neg_of_neg h ((hv₁ N hN).lt_of_le (not_lt.1 (mt e.2 (not_lt.2 h.le))))
-    · exact mul_pos h (e.1 h)
-  · rintro g ⟨v, hv, hg⟩
-    exact mem_iUnion.2 ⟨side v, v, hv, rfl, hg⟩
-
-/-- The templates of the point treatment have their walls on lines with normals in
-`wallNormals`. -/
-theorem hasLineWalls_footprintTemplate (i : TemplateIndex) :
-    HasLineWalls wallNormals (footprintTemplate i) := by
-  have h0 : HasLineWalls wallNormals i.1.val :=
-    i.1.property.hasLineWalls _ ((hasLineWalls_blockGuide 1 (blockSlot 1)).comp_add _)
-  exact ((h0.comp_affine _ (by norm_num)).pointTreated 0 1 i.2.2.1).comp i.2.2.2
-
 /-! ### The point treatment -/
 
 /-- **The footprint ratio of the readings of the templates.** Fix `ε₀ > 0` and
@@ -280,76 +184,6 @@ theorem template_footprintRatio_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀) {�
     (((hasTwoOwnerFootprints_reading_footprintTemplate i hv hT hε hν).image_similarity c
       ht).relabel σ)
   rwa [mul_comm t 2, mul_comm t 3, mul_comm t ε₀, mul_comm t ν] at key
-
-/-- **One footprint ratio for the readings of the templates.** Fix `ε₀ > 0`. There is a ratio
-`ν > 0` such that, for every generic displacement `v`, whenever a guide `f` agrees on the open
-square of radius `4 t` about `c` with the image of a template of the point treatment, relabelled
-by a map injective on its values and read through `u ↦ c + t u`, every reading of `f` after `v`
-has the two-owner condition with working set the closed square of radius `2 t` about `c`, holes at
-its own true vertices within `3 t` of `c`, inner radius `ε₀ t` and footprint radius `ν t`. The
-ratio is chosen before `v`; the ratio `pointTreatmentRatio ε₀` serves
-(`template_footprintRatio_reading_of_le`).
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 464–479, 481–505,
-559–563`. -/
-theorem exists_template_footprintRatio_reading {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {t : ℝ}, 0 < t → ∀ (i : TemplateIndex) (σ : BlockSlot 1 → ι),
-      InjOn σ (range (footprintTemplate i)) → ∀ (c : ℝ × ℝ) (f g' : ℝ × ℝ → ι),
-      (∀ q ∈ ball c (4 * t), f q = σ (footprintTemplate i (t⁻¹ • (q - c)))) →
-      IsDisplacedReading g' f v →
-      HasTwoOwnerFootprints g' (closedBall c (2 * t))
-        {x | x ∈ closedBall c (3 * t) ∧ IsTrueVertex g' x} (ε₀ * t) (ν * t) :=
-  ⟨pointTreatmentRatio ε₀, pointTreatmentRatio_pos hε,
-    template_footprintRatio_reading_of_le hε le_rfl⟩
-
-/-- **One footprint ratio for the readings of the point treatment.** Fix `ε₀ > 0`. There is a
-ratio `ν > 0` such that, for every generic displacement `v`, the conclusion of
-`exists_pointTreatment_footprintRatio` holds for every reading after `v` of every point-treated
-unmodified guide, with holes at the true vertices of the reading.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 464–479, 481–505,
-559–563`. -/
-theorem exists_pointTreatment_footprintRatio_reading {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {n t : ℝ} (hn : 0 < n), 0 < t → 8 * t < n →
-      ∀ {lab : ℤ × ℤ → ι} {S : ℤ × ℤ} {B : ι} {g : ℝ × ℝ → ι},
-      (blockBaseline hn lab S B).IsUnmodifiedGuide g → ∀ {Q : ℤ × ℤ}, IsBlockCornerOf S Q →
-      ∀ P : Option ι, (∀ x ∈ P, x = B ∨ ∃ R ∈ blockWindow 1, x = lab (R + S)) →
-      ∀ g' : ℝ × ℝ → ι, IsDisplacedReading g'
-        (pointTreated (blockCorner n Q) t P (shiftGuide (blockCorner n S) g)) v →
-      HasTwoOwnerFootprints g' (closedBall (blockCorner n Q) (2 * t))
-        {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex g' c} (ε₀ * t) (ν * t) := by
-  obtain ⟨ν, hν, H⟩ := exists_template_footprintRatio_reading.{u} hε
-  refine ⟨ν, hν, fun {v} hv {ι n t} hn ht htn {lab S B g} hg {Q} hQ P hP g' hg' => ?_⟩
-  obtain ⟨i, hinj, heq⟩ := exists_template_injOn hn hg hQ ht htn P hP
-  exact H hv ht i _ hinj _ _ g' heq hg'
-
-/-- **One footprint ratio for the readings of the simultaneous point treatment.** With one ratio
-`ν > 0` for all generic displacements `v`, the conclusion of
-`exists_pointTreatment_footprintRatio_iUnion` holds for every reading after `v` of every
-unmodified guide homogenized about the corners of a finite set `M`, with holes at the true
-vertices of the reading.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 330–333, 464–479,
-481–505, 559–563`. -/
-theorem exists_pointTreatment_footprintRatio_iUnion_reading {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {n t : ℝ} (hn : 0 < n), 0 < t → 8 * t < n →
-      ∀ {lab : ℤ × ℤ → ι} {S : ℤ × ℤ} {B : ι} {g : ℝ × ℝ → ι},
-      (blockBaseline hn lab S B).IsUnmodifiedGuide g → ∀ (M : Finset (ℤ × ℤ)) {Q : ℤ × ℤ},
-      Q ∈ M → IsBlockCornerOf S Q → ∀ P : ι, (P = B ∨ ∃ R ∈ blockWindow 1, P = lab (R + S)) →
-      ∀ g' : ℝ × ℝ → ι, IsDisplacedReading g'
-        (homogenize (⋃ Q' ∈ M, ball (blockCorner n Q') t) P (shiftGuide (blockCorner n S) g)) v →
-      HasTwoOwnerFootprints g' (closedBall (blockCorner n Q) (2 * t))
-        {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex g' c} (ε₀ * t) (ν * t) := by
-  obtain ⟨ν, hν, H⟩ := exists_template_footprintRatio_reading.{u} hε
-  refine ⟨ν, hν, fun {v} hv {ι n t} hn ht htn {lab S B g} hg M {Q} hQM hQ P hP g' hg' => ?_⟩
-  obtain ⟨i, hinj, heq⟩ :=
-    exists_template_injOn hn hg hQ ht htn (some P) fun x hx => Option.mem_some_iff.1 hx ▸ hP
-  refine H hv ht i _ hinj _ _ g' (fun q hq => ?_) hg'
-  rw [homogenize_iUnion_eq_of_mem_ball hn htn M hQM P _ hq]
-  exact heq q hq
 
 /-! ### Block guides -/
 
@@ -384,10 +218,12 @@ theorem abs_sub_max_floor_mul_le {s x y : ℝ} (hs : 0 < s) (hne : ⌊x / s⌋ �
   rcases (by omega : ⌊x / s⌋ = ⌊y / s⌋ + 1 ∨ ⌊y / s⌋ = ⌊x / s⌋ + 1) with e | e
   · rw [max_eq_left (by omega), abs_le]
     have e' : (⌊x / s⌋ : ℝ) = ⌊y / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith only [hx, hxy, hyx, hs, hy', e']
+    have hs' := congrArg (· * s) e'
+    constructor <;> linarith only [hx, hxy, hyx, hy', hs']
   · rw [max_eq_right (by omega), abs_le]
     have e' : (⌊y / s⌋ : ℝ) = ⌊x / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith only [hy, hyx, hs, hx', hxy, e']
+    have hs' := congrArg (· * s) e'
+    constructor <;> linarith only [hy, hyx, hx', hxy, hs']
 
 /-- A reading of a block guide carries the label of a block on its open interior.
 
@@ -421,18 +257,16 @@ theorem IsDisplacedReading.blockCorner_mem_closure {ι : Type*} {s : ℝ} (hs : 
   have hτ0 : 0 < τ := by positivity
   have hτε : τ < ε := by have := min_le_left ε s; linarith only [hτ, hτ0, this]
   have hτs : τ < s := by have := min_le_right ε s; linarith only [hτ, hτ0, this]
-  have ha : a = A - 1 ∨ a = A := by omega
-  have hb : b = B - 1 ∨ b = B := by omega
-  set y : ℝ × ℝ := (s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ)
-  refine ⟨y, hg'.blockGuide_eq_of_mem hs ?_, ?_⟩
-  · rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [y] <;> push_cast <;>
-      linarith only [hτ0, hτs]
-  · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    simp only [blockCorner, y]
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> push_cast <;>
-      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> linarith only [hτ0, hτε]
-
+  have coord {C c : ℤ} (h₁ : C - 1 ≤ c) (h₂ : c ≤ C) :
+      s * C + ((c - C : ℤ) + 1 / 2) * τ ∈ Ioo (s * c) (s * (c + 1)) ∧
+        dist (s * C + ((c - C : ℤ) + 1 / 2) * τ) (s * C) < ε := by
+    rw [Real.dist_eq, add_sub_cancel_left, abs_lt, mem_Ioo]
+    rcases (by omega : c = C - 1 ∨ c = C) with rfl | rfl <;> push_cast <;>
+      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith only [hτ0, hτs, hτε]
+  refine ⟨(s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ),
+    hg'.blockGuide_eq_of_mem hs ⟨(coord ha₁ ha₂).1, (coord hb₁ hb₂).1⟩, ?_⟩
+  rw [dist_comm, Prod.dist_eq]
+  exact max_lt (coord ha₁ ha₂).2 (coord hb₁ hb₂).2
 
 /-- The block indices of two points closer than the side differ by at most one in each
 coordinate.
@@ -559,112 +393,6 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
     exact blockReading_diagonal_false hs hg' (hW h₂) h₂.2 s23 s12 s13 h.1 h.2 n23 (Ne.symm n12)
       (Ne.symm n13) (by linarith only [hη0, hηr, d23, q₂]) (by linarith only [hη0, hηs, d23, q₂])
 
-/-- **One footprint ratio for the readings of block guides.** Fix `ρ` and `0 < r₀`. There is a
-ratio `ν > 0` such that, for every generic displacement `v`, the conclusion of
-`exists_blockGuide_footprintRatio` holds for every reading after `v` of every guide uniform on the
-blocks of side `s > 0`, with holes at the true vertices of the reading.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 464–479, 515–520,
-534–538, 559–563`. -/
-theorem exists_blockGuide_footprintRatio_reading {ρ r₀ r₁ : ℝ} (hr₀ : 0 < r₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {s : ℝ}, 0 < s → ∀ (lab : ℤ × ℤ → ι) (Q : ℤ × ℤ),
-      ∀ r ∈ Icc (r₀ * s) (r₁ * s), ∀ g' : ℝ × ℝ → ι, IsDisplacedReading g' (blockGuide s lab) v →
-      HasTwoOwnerFootprints g' (closedBall (blockCorner s Q) (s * ρ))
-        {c | c ∈ closedBall (blockCorner s Q) (s * (ρ + 1)) ∧ IsTrueVertex g' c} r (ν * s) := by
-  set M : ℕ := ⌈ρ⌉₊ + 2
-  have hM : ρ + 2 ≤ M := by push_cast [M]; linarith [Nat.le_ceil ρ]
-  let T : (BlockSlot M → BlockSlot M) → ℝ × ℝ → BlockSlot M := fun π u =>
-    π (blockGuide 1 (blockSlot M) u)
-  let R (π : BlockSlot M → BlockSlot M) : Set (ℝ × ℝ → BlockSlot M) :=
-    {T' | ∃ v, IsGenericDisplacement v ∧ IsDisplacedReading T' (T π) v}
-  have (π : BlockSlot M → BlockSlot M) : Finite (R π) :=
-    ((hasLineWalls_blockGuide 1 (blockSlot M)).comp π).finite_genericReadings.to_subtype
-  obtain ⟨ν, hν, H⟩ := exists_footprintRatio.{0, 0, u} (I := Σ π, R π) (g := fun j => j.2.val)
-    (fun _ => Set.toFinite _) (W := fun _ => closedBall 0 ρ) (fun _ => isCompact_closedBall 0 ρ)
-    (H := fun j => {w | w ∈ closedBall (0 : ℝ × ℝ) (ρ + 1) ∧ IsTrueVertex j.2.val w})
-    (r₀ := r₀) (r₁ := r₁) (fun _ c hc htv =>
-      ⟨c, ⟨closedBall_subset_closedBall (by linarith) hc, htv⟩, mem_ball_self hr₀⟩)
-  refine ⟨ν, hν, fun {v} hv {ι s} hs lab Q r hr g' hg' => ?_⟩
-  set σ : BlockSlot M → ι := blockSlotLabel (fun R => lab (Q + R)) (lab Q)
-  with_reducible_and_instances
-    obtain ⟨T', hT'⟩ :=
-      ((isRayConstant_blockGuide 1 (blockSlot M)).comp (classRep σ)).exists_isDisplacedReading v
-  have hinj : InjOn σ (range T') :=
-    (injOn_range_classRep σ).mono (hT'.range_subset.trans
-      (by rintro _ ⟨w, rfl⟩; exact mem_range_self _))
-  have hf (q : ℝ × ℝ) (hq : q ∈ ball (blockCorner s Q) (s * (ρ + 2))) :
-      blockGuide s lab q = σ (T (classRep σ) (s⁻¹ • (q - blockCorner s Q))) :=
-    blockGuide_eq_classRep hs lab Q M (ball_subset_ball (mul_le_mul_of_nonneg_left hM hs.le) hq)
-  have hrs : r / s ∈ Icc r₀ r₁ := ⟨(le_div_iff₀ hs).2 hr.1, (div_le_iff₀ hs).2 hr.2⟩
-  have key := HasTwoOwnerFootprints.of_template (ρ₁ := ρ) (ρ₂ := ρ + 1) (ρ₃ := ρ + 2) hinj hs
-    (by linarith only) (by linarith only) (hT'.eq_on_ball hs hf hg')
-    (H ⟨classRep σ, T', v, hv, hT'⟩ σ (blockCorner s Q) hs (r / s) hrs)
-  rwa [mul_div_cancel₀ r hs.ne'] at key
-
-/-- **One footprint ratio for the readings of the direct repaintings.** Fix `ε₀ > 0` and `K₀`.
-There is a ratio `ν > 0` such that, for every generic displacement `v`, the conclusion of
-`exists_directRepainting_footprintRatio` holds for every reading after `v` of every guide uniform
-on the `n`-blocks, with holes at the true vertices of the reading.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 507–527, 559–563`. -/
-theorem exists_directRepainting_footprintRatio_reading {ε₀ K₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {n t : ℝ}, 0 < n → 0 < t → n ≤ K₀ * t →
-      ∀ (lab : ℤ × ℤ → ι) (Q : ℤ × ℤ) (g' : ℝ × ℝ → ι),
-      IsDisplacedReading g' (blockGuide n lab) v →
-      HasTwoOwnerFootprints g' (closedBall (blockCorner n Q) (n * 2))
-        {c | c ∈ closedBall (blockCorner n Q) (n * (2 + 1)) ∧ IsTrueVertex g' c}
-        (holeRadius ε₀ n t) (ν * n) := by
-  obtain ⟨ν, hν, H⟩ := exists_blockGuide_footprintRatio_reading.{u} (ρ := 2)
-    (r₀ := ε₀ / max K₀ 1) (r₁ := ε₀) (div_pos hε (lt_of_lt_of_le one_pos (le_max_right _ _)))
-  refine ⟨ν, hν, fun {v} hv {ι n t} hn ht hK lab Q g' hg' => H hv hn lab Q _ ?_ g' hg'⟩
-  have h := holeRadius_div_mem_Icc hε.le hn ht hK
-  exact ⟨(le_div_iff₀ hn).1 h.1, (div_le_iff₀ hn).1 h.2⟩
-
-/-- **One footprint ratio for the readings of the resizings.** Fix `ε₀ > 0`. There is a ratio
-`ν > 0` such that, for every generic displacement `v`, the conclusion of
-`exists_resizing_footprintRatio` holds for every reading after `v` of every guide uniform on the
-`2n`-blocks, with holes at the true vertices of the reading.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 529–541, 559–563`. -/
-theorem exists_resizing_footprintRatio_reading {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {n t : ℝ}, 0 < n → n < t → ∀ (lab : ℤ × ℤ → ι) (Q : ℤ × ℤ),
-      ∀ r ∈ ({holeRadius ε₀ n t, holeRadius ε₀ (2 * n) t} : Set ℝ), ∀ g' : ℝ × ℝ → ι,
-      IsDisplacedReading g' (blockGuide (2 * n) lab) v →
-      HasTwoOwnerFootprints g' (closedBall (blockCorner (2 * n) Q) (2 * n * 1))
-        {c | c ∈ closedBall (blockCorner (2 * n) Q) (2 * n * (1 + 1)) ∧ IsTrueVertex g' c} r
-        (ν * (2 * n)) := by
-  obtain ⟨ν, hν, H⟩ := exists_blockGuide_footprintRatio_reading.{u} (ρ := 1) (r₀ := ε₀ / 2)
-    (r₁ := ε₀) (by positivity)
-  exact ⟨ν, hν, fun {v} hv {ι n t} hn hnt lab Q r hr g' hg' =>
-    H hv (by positivity) lab Q r (mem_Icc_of_mem_holeRadius_pair hε hn hnt hr) g' hg'⟩
-
-/-- **Intermediate configurations of a resizing, for the readings.** With one ratio `ν > 0` for
-all generic displacements `v`, the conclusion of `exists_resizing_footprintRatio_mixed` holds for
-every reading after `v` of every guide uniform on the `2n`-blocks, with holes at the true vertices
-of the reading, each of its own radius `h_n` or `h_{2n}`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80, 529–541, 559–563`. -/
-theorem exists_resizing_footprintRatio_mixed_reading {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν > 0, ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type u} {n t : ℝ}, 0 < n → n < t → ∀ (lab : ℤ × ℤ → ι) (Q : ℤ × ℤ)
-      (g' : ℝ × ℝ → ι), IsDisplacedReading g' (blockGuide (2 * n) lab) v →
-      ∀ ρ : ℝ × ℝ → ℝ, (∀ c, ρ c = holeRadius ε₀ n t ∨ ρ c = holeRadius ε₀ (2 * n) t) →
-      ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        p ∈ (closedBall x (ν * (2 * n)) ∩ closedBall (blockCorner (2 * n) Q) (2 * n * 1)) \
-          ⋃ c ∈ {c | c ∈ closedBall (blockCorner (2 * n) Q) (2 * n * (1 + 1)) ∧
-            IsTrueVertex g' c}, ball c (ρ c)) →
-      g' p₁ = g' p₂ ∨ g' p₁ = g' p₃ ∨ g' p₂ = g' p₃ := by
-  obtain ⟨ν, hν, H⟩ := exists_resizing_footprintRatio_reading.{u} hε
-  refine ⟨ν, hν, fun {v} hv {ι n t} hn hnt lab Q g' hg' ρ hρ x p₁ p₂ p₃ hp => ?_⟩
-  have hle : holeRadius ε₀ n t ≤ holeRadius ε₀ (2 * n) t :=
-    mul_le_mul_of_nonneg_left (min_le_min (by linarith only [hn]) le_rfl) hε.le
-  exact (H hv hn hnt lab Q _ (Or.inl rfl) g' hg').of_le_radii
-    (fun c _ => (hρ c).elim (fun h => h.ge) fun h => h ▸ hle) x p₁ p₂ p₃
-    (hp p₁ (by simp)) (hp p₂ (by simp)) (hp p₃ (by simp))
-
 /-! ### An explicit ratio for the resizings -/
 
 /-- **The mesh ratio of the resizings**, `ν₁ = min(ε₀, 1) / 8`. A footprint of radius
@@ -676,10 +404,6 @@ labels meet at grid corners.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:447–479, 529–541`. -/
 noncomputable def resizeRatio (ε₀ : ℝ) : ℝ := min ε₀ 1 / 8
-
-/-- The mesh ratio of the resizings is positive (`06-geometry.tex:559–563`). -/
-theorem resizeRatio_pos {ε₀ : ℝ} (hε : 0 < ε₀) : 0 < resizeRatio ε₀ := by
-  unfold resizeRatio; have := lt_min hε one_pos; positivity
 
 /-- The mesh ratio of the resizings is at most `1 / 8` (`06-geometry.tex:559–563`). -/
 theorem resizeRatio_le (ε₀ : ℝ) : resizeRatio ε₀ ≤ 1 / 8 := by

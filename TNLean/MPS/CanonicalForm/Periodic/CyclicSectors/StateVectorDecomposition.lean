@@ -3,12 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Chain.Defs
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
-import TNLean.MPS.Tensor.Chain.Defs
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Fixed-length state-vector decomposition of a periodic MPS
@@ -34,6 +41,8 @@ It also contains the following results.
 * `MPSTensor.pgvwc07_unital_stateVector_decomposition`: PGVWC07 periodic decomposition from the
   printed canonical hypotheses.
 -/
+
+@[expose] public section
 
 open MPTensor
 

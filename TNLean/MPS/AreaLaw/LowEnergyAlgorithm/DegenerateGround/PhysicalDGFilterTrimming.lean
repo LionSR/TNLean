@@ -3,19 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.Filter.GroundSpaceAffineFilter
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
 import QICLean.Analysis.Parameter.QuantitativeFilterIteration
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
-import QICLean.Analysis.Parameter.ViableRefinementParameters
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Spectral.Eigenvalue.RitzCompression
-import QICLean.Analysis.Subspace.ViableSubspace
+import QICLean.Spectral.LowEnergy.Coordinates
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # The physical full-ground filter at the same root
@@ -91,6 +95,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.flat_ground_same_root_ritz_exact`: exact Ritz extraction from the same root in
   the flat case.
 -/
+
+@[expose] public section
 
 section PhysicalFlatGroundRitz
 

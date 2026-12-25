@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # A common positive blocking for triangular fusion and action families
@@ -26,6 +29,8 @@ Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `rawrels`,
 `eq:F_symbol2`, `coupledpent`, and Appendix A; arXiv:1511.08090,
 simultaneous block inverse at lines 269--277 and blocking at lines 427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

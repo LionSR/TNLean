@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import TNLean.MPS.Transfer.Irreducible.Periodic
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # The period-two Néel tensor
@@ -14,6 +18,8 @@ The transfer map therefore interchanges the diagonal entries and kills the
 off-diagonal entries. This realizes the antiferromagnetic example of
 arXiv:1708.00029, Section 1, lines 174–177.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix
 

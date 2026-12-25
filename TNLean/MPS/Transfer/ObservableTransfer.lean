@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor
-import TNLean.MPS.Tensor.Defs
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Channel.TransferMatrix.Basic
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Word
 
 /-!
 # Transfer insertions of physical block observables
@@ -26,6 +26,8 @@ arXiv:2307.01696, Supplemental Material, proof of Lemma 2.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, lines 490–496.
 * Malz, Styliaris, Wei, Cirac, arXiv:2307.01696, Supplemental Material, Lemma 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

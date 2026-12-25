@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Kraus.Word
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Independent tensor products of matrix product tensors
@@ -40,6 +39,8 @@ normality assertion is made here.
 * `MPSTensor.leftCanonical_tensorProduct` proves left-canonicality directly
   from the two constituent normalization identities.
 -/
+
+@[expose] public section
 
 open MPTensor
 

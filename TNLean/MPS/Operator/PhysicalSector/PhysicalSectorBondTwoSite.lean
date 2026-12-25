@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
 
@@ -34,6 +38,8 @@ is a commuting bond (`PhysicalSectorFactorization.commutingBond`).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1571--1593
 -/
+
+@[expose] public section
 
 section
 
@@ -91,7 +97,7 @@ theorem swapPairMatrix_singleKraus_kronecker_self
 
 /-- Swapping the two sector sites exchanges their sector labels and exchanges
 the outer and neighboring pairs in the regrouped coordinates. -/
-@[simp] private theorem twoSiteGlobalRegroupEquiv_swap_symm
+@[simp] theorem twoSiteGlobalRegroupEquiv_swap_symm
     (F : PhysicalSectorFactorization K)
     (k h : Fin F.sectorCount)
     (x : BoundaryIndex F k h × NeighborIndex F k h) :

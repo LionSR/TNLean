@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.ReductionComposition
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.Operator.BoundaryDecompositionOperations
 import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # The two exact double-action decompositions
@@ -20,6 +26,8 @@ idempotents. No L-matrix or mixed pentagon is assumed.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `rawrels`,
   `eq:F_symbol2`, and `1Fsymbol`, lines 491--552.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

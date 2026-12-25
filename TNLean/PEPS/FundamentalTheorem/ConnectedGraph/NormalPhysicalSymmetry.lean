@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 import QICLean.Algebra.Kronecker.PiKroneckerRange
@@ -19,6 +24,8 @@ The normal Fundamental Theorem then gives the virtual edge gauges.
 Source: arXiv:1804.04964, Applications, lines 1696–1713 of paper_normal.tex.
 The connectedness correction is recorded on the concluding theorem.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

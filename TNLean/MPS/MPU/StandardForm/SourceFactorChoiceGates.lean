@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.Simple.SourceFactorChoice
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.MPU.Simple.SourceFactorChoice
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 
 /-!
 # The gate statements for every choice of compact decompositions
@@ -41,6 +47,8 @@ proposal, `ME.tex`, Corollary 1.4).
   545--622, and Theorem `FundamentalMPU` (lines 624--648).
 * Milestone M-E proposal `ME.tex` (mpu-notes, programme `mpu-close`), Section 2.4.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix

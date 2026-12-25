@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-import TNLean.MPS.Tensor.Overlap
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
@@ -39,6 +41,8 @@ estimates remain explicit inputs here.
 
 Source: arXiv:1210.6613, proof of Theorem thm:gapless, lines 1302–1314.
 -/
+
+@[expose] public section
 
 section
 

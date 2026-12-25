@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 
 /-!
 # Unitary equivalence on two width-one torus stripes
@@ -26,6 +29,8 @@ see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder
 
 namespace TNLean.PEPS
@@ -34,8 +39,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 
 /-- The complement of the nonwrapping rectangle consists of one horizontal

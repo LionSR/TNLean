@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.MPS.Preparation.Sequential.Sequential
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.MPS.Preparation.Sequential.Sequential
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Sequential generation without an ancilla
@@ -87,6 +88,8 @@ first operation.
 * Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled
   multiqubit states*, arXiv:quant-ph/0501096, eq. `induction`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

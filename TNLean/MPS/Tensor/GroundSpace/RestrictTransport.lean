@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Arithmetic transport for open-chain restriction maps
@@ -40,6 +41,8 @@ equal cannot be compared directly. The canonical solution is to reindex via
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 2049--2094
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

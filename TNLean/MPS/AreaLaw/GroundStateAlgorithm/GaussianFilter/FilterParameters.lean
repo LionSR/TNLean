@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
-import QICLean.Spectral.Filter.Gaussian.Quadrature
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
+public import QICLean.Spectral.Filter.Gaussian.Quadrature
 
 /-!
 # Explicit scalar parameters for approximate-energy Gaussian filtering
@@ -17,6 +19,8 @@ These are conservative supporting choices for Huang, arXiv:1406.6355v6, Section 
 equations (19)--(22) and Lemmas 18--19. No assertion of the source's sharper gap dependence
 or printed constants is made.
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

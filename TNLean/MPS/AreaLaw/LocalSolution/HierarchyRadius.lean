@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Quantitative radii in the hierarchical construction
@@ -19,6 +22,8 @@ in `docs/paper-gaps/hastings05_hierarchical_projection.tex`.
 
 Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 676–720.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Module.CommonFixedSubmodule
-import QICLean.Representation.UnitaryCompletionClass
-import TNLean.MPS.MPDO.GaussProjectorPlacement
+module
+
+public import QICLean.Algebra.Module.CommonFixedSubmodule
+public import QICLean.Representation.UnitaryCompletionClass
+public import TNLean.MPS.MPDO.GaussProjectorPlacement
 
 /-!
 # The gauge-invariant subspace of a completion and its universal vector
@@ -44,6 +46,8 @@ Commutativity of the placed projectors on neighbouring windows, a spectral
 gap, and any bound on the subspace beyond dimension at least one are not
 treated here.
 -/
+
+@[expose] public section
 
 noncomputable section
 

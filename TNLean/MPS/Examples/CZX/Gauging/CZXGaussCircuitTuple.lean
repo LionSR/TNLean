@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
+module
+
+public import QICLean.Representation.GaussOperator
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
-import QICLean.Representation.GaussOperator
 import QICLean.Representation.ZMod2Representation
 
 /-!
@@ -45,6 +45,8 @@ belongs to the full physical completion class of the CZX defect data is not
 addressed here; that identification requires the three defect domains and maps
 not supplied by the displayed matrices.
 -/
+
+@[expose] public section
 
 noncomputable section
 

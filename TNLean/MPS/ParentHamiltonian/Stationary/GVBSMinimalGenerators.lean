@@ -3,12 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.Algebra.OrthogonalSectors
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
+import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -44,6 +62,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5, Proposition 3.7, and
 Proposition 5.9; Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations
 (3.1)--(3.5), lines 1387--1484, and Section 4, lines 1703--1738.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain Filter
 open ManyBody.Interaction (chainTranslates)
@@ -159,6 +179,16 @@ private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}
 
 /-! ## Exact purity characterization under minimal auxiliary dimension -/
 
+private lemma toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff {α : Type*}
+    [Fintype α] [DecidableEq α] {D₀ : ℕ} (B : MPTensor α (Fin D₀)) (N : ℕ)
+    (v : EuclideanSpace ℂ (Fin N → α)) :
+    Matrix.toEuclideanLin (1 - groundSpaceProjectionMatrix B N) v = 0 ↔
+      v ∈ (groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap := by
+  change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
+    (1 - groundSpaceProjectionMatrix B N) v = 0 ↔ _
+  rw [map_sub, map_one, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, sub_apply,
+    one_apply_eq_self, sub_eq_zero, eq_comm, Submodule.starProjection_eq_self_iff]
+
 private theorem card_eq_one_of_pure_blocked_primitive_family
     [NeZero d] [NeZero D] {L sCard : ℕ} [NeZero L]
     (A : MPSTensor d D) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
@@ -168,8 +198,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     (ρflat : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ)
     (hPflat : ∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i))
     (hρflat : ∀ i, (ρflat i).PosDef)
-    (hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁))
+    (hBsep : BlocksNotGaugePhaseEquiv Bflat)
     (hJointA : ∀ N : ℕ,
       ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
         ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
@@ -187,8 +216,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     have hLeGS (N : ℕ) :
         ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
         ((groundSpace (Bflat i₀) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      let P₀ := groundSpaceProjectionMatrix (Bflat i₀) N
-      let X := 1 - P₀
+      let X := 1 - groundSpaceProjectionMatrix (Bflat i₀) N
       have hXproj : IsStarProjection X :=
         (isStarProjection_groundSpaceProjectionMatrix (Bflat i₀) N).one_sub
       have hXsq : Xᴴ * X = X := by
@@ -213,12 +241,8 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
       have hExp0 : observableInsertionExpectation (Bflat i₀) (ρflat i₀) X = 0 := by
         rw [← hXsq, observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff
           (Bflat i₀) (hρflat i₀) X]
-        intro v hv
-        change Matrix.toEuclideanCLM (n := Fin N → Fin L → Fin d) (𝕜 := ℂ) X v = 0
-        dsimp only [X, P₀]
-        rw [map_sub, map_one]
-        simp only [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, sub_apply,
-          one_apply_eq_self, Submodule.starProjection_eq_self_iff.mpr hv, sub_self]
+        exact fun v hv =>
+          (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff (Bflat i₀) N v).mpr hv
       have hBlkLeKer :
           ((groundSpace (Kraus.block A L) N).map
               (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
@@ -232,17 +256,12 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         rw [hJointA N, map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
         exact le_iSup (fun j => (groundSpace (Bflat j) N).map
           (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) i₁
-      intro v hv
-      have hvKer : Matrix.toEuclideanLin X v = 0 := hBlkLeKer (hI1LeBlk hv)
-      have hvP : Matrix.toEuclideanCLM (n := Fin N → Fin L → Fin d) (𝕜 := ℂ) P₀ v = v := by
-        have h0 : Matrix.toEuclideanCLM (n := Fin N → Fin L → Fin d) (𝕜 := ℂ) (1 - P₀) v = 0 :=
-          hvKer
-        rw [map_sub, map_one, sub_apply, one_apply_eq_self] at h0
-        exact (sub_eq_zero.mp h0).symm
-      exact Submodule.starProjection_eq_self_iff.mp (by
-        simpa [P₀, groundSpaceProjectionMatrix] using hvP)
+      exact fun v hv =>
+        (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff (Bflat i₀) N v).mp
+          (hBlkLeKer (hI1LeBlk hv))
     have hEv := (hPflat i₁).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-      (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep i₁ i₀ hne) (by norm_num : (0 : ℝ) < 1 / 2)
+      (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
+      (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
     obtain ⟨σ, _hσpsd, hσtr, _hσrep, hσrange⟩ :=
       exists_local_density_range_eq_map_groundSpace (Bflat i₁) (hPflat i₁).norm (hρflat i₁) N
@@ -281,7 +300,7 @@ private theorem single_block_proj_eq_one_of_common_isometries
     V s₀ * (V s₀)ᴴ = 1 := by
   have hWsum : (∑ j : Fin r, W j * (W j)ᴴ) = 1 := by simp_rw [hWproj]; exact hSum
   have hWorth (i j : Fin r) (hij : i ≠ j) : (W i)ᴴ * W j = 0 :=
-    isometry_orth_of_sum_eq_one W hWiso hWsum hij
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hWiso hWsum hij
   let Φ : Matrix (Fin D₀) (Fin D₀) ℂ →⋆ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     { toFun := fun X => ∑ j : Fin r, W j * X * (W j)ᴴ
       map_one' := by simp [hWsum]
@@ -435,7 +454,8 @@ private theorem single_block_proj_eq_one_of_common_isometries
       rw [Matrix.trace_mul_comm, hWiso j, Matrix.trace_one, Fintype.card_fin]
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at htr
     exact Nat.cast_injective (R := ℂ) (by simpa [Nat.cast_mul] using htr)
-  have hr1 : r = 1 := by nlinarith only [hr, hD₀pos, hDleD₀, hDeq]
+  have hr1 : r = 1 :=
+    le_antisymm (Nat.le_of_mul_le_mul_right (by rw [hDeq, one_mul]; exact hDleD₀) hD₀pos) hr
   have huniq : ∀ j : Fin r, j = s₀ := fun j => Fin.ext (by omega)
   simpa [Finset.sum_eq_single s₀ (fun j _ hj => absurd (huniq j) hj)
     (fun h => absurd (Finset.mem_univ s₀) h)] using hSum
@@ -462,8 +482,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       hGS_AB⟩ := exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
         A hTP hρ hFix
     let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-    obtain ⟨g₀, sel, _hselInj, hdim₀, hPer₀, hSep₀, hCover, hGS_BE⟩ :=
-      exists_periodic_sector_representatives (fun _ => 1) B (fun _ => one_ne_zero) hPerB
+    obtain ⟨g₀, sel, _, hSep₀, hCover, hGS_BE⟩ :=
+      exists_gaugePhase_representatives (fun _ => 1) B (fun _ => one_ne_zero)
+    have hPer₀ := fun j => hPerB (sel j)
     let dim₀ : Fin g₀ → ℕ := fun j => dim (sel j)
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
@@ -475,7 +496,7 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     obtain ⟨hLpos, sCard, sdim, hsdim, hCardEq, _hDimSum, Bflat, ρflat, _Vflat, hPflat, hρflat,
       hBsep, _hVflatIso, _hVflatSum, _hVflatOrth, _hVflatInt, hJoint₀⟩ :=
       exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
-        hdim₀ E₀ per₀ hPer₀ hSep₀
+        E₀ per₀ hPer₀ hSep₀
     let L : ℕ := ∏ j : Fin g₀, per₀ j
     let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
     let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
@@ -498,11 +519,8 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       have hZero : ω (quasiLocalIntervalObservable (Fin d) a N
           (1 - groundSpaceProjectionMatrix A N)) = 0 := by
         apply quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-        intro v hv
-        change Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
-          (1 - groundSpaceProjectionMatrix A N) v = 0
-        rw [map_sub, map_one]
-        simp [groundSpaceProjectionMatrix, Submodule.starProjection_eq_self_iff.mpr hv]
+        exact fun v hv =>
+          (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff A N v).mpr hv
       rw [map_sub, map_one, map_sub, hState.2.1] at hZero
       exact (sub_eq_zero.mp hZero).symm
     obtain ⟨i₀, hi₀⟩ :=
@@ -596,7 +614,7 @@ theorem exists_minimal_faithful_generators_of_isGVBSBoundaryLimit [NeZero d]
   let : NeZero (∑ j, edim j) := ⟨Nat.ne_of_gt hD'pos⟩
   let A' : MPSTensor d (∑ j, edim j) := toTensorFromBlocks (μ := fun _ => 1) E
   have hMin : IsMinimalAuxiliaryDim A' :=
-    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum hedimPos E per hPer hSep
+    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum E per hPer hSep
   obtain ⟨h32a, h32b, hUnit, hExp⟩ :=
     gvbsDataOfFaithfulStationary_normalized_and_expectations A' hTP' hρ' hTr' hFix'
   refine ⟨∑ j, edim j, hD'pos, hedimSum, A', ρ', hTP', hρ', hTr', hFix', hMin, hState,
@@ -695,26 +713,8 @@ theorem exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit [NeZero d]
             ((groundSpace A' N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
         ω ∈ parentGroundStateFace h ∧
         ∃ δ : ℝ, 0 < δ ∧
-        (∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-            μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-        ∃ γ : ℝ, 0 < γ ∧
-        ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-          φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-          ∀ (a : ℤ) {m : ℕ} (X : Matrix (Cfg d m) (Cfg d m) ℂ),
-            0 < m → φ (quasiLocalIntervalObservable (Fin d) a m X) = 0 →
-            ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-              Tendsto ℓ f atTop → Tendsto r f atTop →
-            ∃ e : ℂ, Tendsto (fun n => φ
-              (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                    ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian) *
-                  quasiLocalIntervalObservable (Fin d) a m X -
-                  quasiLocalIntervalObservable (Fin d) a m X *
-                    quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                      ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-              (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                quasiLocalIntervalObservable (Fin d) a m X) ≤ e := by
+        (∀ N, HasGapAboveKernel (chainTranslates R N h).hamiltonian δ) ∧
+        ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   obtain ⟨D', hD'pos, hD'le, A', ρ', hTP', hρ', hTr', hFix', hMin, hState, _⟩ :=
     exists_minimal_faithful_generators_of_isGVBSBoundaryLimit hLim
   let : NeZero D' := ⟨Nat.ne_of_gt hD'pos⟩

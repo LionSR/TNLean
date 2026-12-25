@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 
 /-!
 # Saturated area law for orthogonal commuting sectors
@@ -22,6 +28,8 @@ commuting bond products to the entropy decomposition for a finite direct sum.
   Definition 4.8, lines 838--850, and Appendix C.2, Proposition `prop4to2`,
   lines 1801--1808.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open ManyBody

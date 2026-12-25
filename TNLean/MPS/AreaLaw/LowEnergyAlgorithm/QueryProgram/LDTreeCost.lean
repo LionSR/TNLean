@@ -3,9 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
+public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Quasipolynomial query-complexity and accuracy theorem for the ALVV low-density algorithm
@@ -25,14 +35,17 @@ statements of ALVV in the CSLib `FreeM` query-program framework:
   (`w = μ / (3 * log L)`, `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, `β = 1 / L²`, `L ≥ 2`), with the
   same simultaneous `> 1 - 1 / L` orthonormal open-MPS Ritz accuracy, MPS/MPO bond certification,
   and quasipolynomial declared query cost for every valid oracle `o`.
-- `exists_ldAlgorithmProgram_honest_success_quasipoly_cost`: direct specialization of the
-  exact-margin headline theorem to the concrete `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model):** the bounds are on the declared oracle cost
 `FreeM.cost o ALVVQuery.queryCost`, not on a proved bit-level running time of an implementation:
 each query is charged an explicit textbook polynomial cost in its declared dimensions and MPS/MPO
 bond budgets, arithmetic is exact, and the implementation behind each oracle answer is left
 abstract; see `docs/paper-gaps/alvv16_cost_model.tex`.
+
+**Scope restriction (fixed margin):** the constant `C` is chosen after `μ` and before `L`, whereas
+Theorem `t:alg2` (line 1869) allows `μ = Ω(1 / log n)` to decrease with the length. The accuracy and
+probability statements of `SoftLDPrintedNodeTreeOutput` hold for every `μ`; the cost bound for `μ`
+depending on `L` is not proved. See `docs/paper-gaps/alvv16_cost_model.tex`.
 
 **Local fix (state count, sampling, and lower-estimate convention):** exact-margin Ritz extraction
 yields `dim G(etaLD - μ)` states rather than the false-source full-window count `dim G(etaLD)`;
@@ -44,6 +57,8 @@ truncation centers follow the one-sided lower-estimate convention. See
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`
 (lines 1424–1437), and Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 open Cslib Matrix
 open scoped MatrixOrder
@@ -174,12 +189,11 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     rw [h1, div_le_div_iff₀ (by norm_num) (by positivity)]
     nlinarith only [hμ, hclogR]
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
-  obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
+  obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
     hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) w c₀ c₁ δ hL hrG1 hrG
     hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ1 hδ_hi
   let rG := Module.finrank ℂ (G etaLD)
-  let width := 4 * softLDTreeEll q w etaLD
   let D := softLDGenerateCount q w etaLD
   let Bop := softLDGenerateMPOBond L q w etaLD
   let Dref := rG ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q rG etaLD (3 * w) (1 / 10000))⌋₊
@@ -193,15 +207,20 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
   let xiR := ldAffineRefinementTrimRadius K L q rG etaLD c₀ c₁ delta'
   let Bout := ldAffineRefinementOutputBond K L q count rG etaLD c₀ c₁ delta'
   let prog := fun U : IntervalSamplingChoices L q ↦
-    ldAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop power s count xi
+    ldAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop power s count xi
       (affineFilterScale L etaLD) τ Bout (Module.finrank ℂ (G c₀)) xiR U
   refine ⟨Bout, prog, hBout_le, ?_⟩
+  have hmono := ldAlgorithmCostBound_mono_width (by omega : 1 ≤ q)
+    (show 1 ≤ 4 * softLDTreeEll q w etaLD by
+      have := (softLDTree_parameter_summary (L := L) hq hw hLD.le).1
+      omega)
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
   with_reducible refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  have h := ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans (by with_reducible exact hCost_le)
+  have h := ((Nat.cast_le (α := ℝ)).mpr ((hCost U).trans (hmono _ _ _ _ _ _ _ _ _))).trans
+    (by with_reducible exact hCost_le)
   with_reducible exact h
 
 /-- **Headline Theorem 6.3 (`t:alg2`) in the CSLib `FreeM` query model (source-buffer schedule).**
@@ -298,12 +317,11 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     nlinarith only [hμ, hlog_clog, hlogL]
   have hwin := shortened_window_le_source_window hL hμ.le etaLD (minEigenvalue hRaw) δ
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
-  obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
+  obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
     hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) w x c₁ δ hL hrG1 hrG
     hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ1 hδ_hi
   let rG := Module.finrank ℂ (G etaLD)
-  let width := 4 * softLDTreeEll q w etaLD
   let D := softLDGenerateCount q w etaLD
   let Bop := softLDGenerateMPOBond L q w etaLD
   let Dref := rG ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q rG etaLD (3 * w) (1 / 10000))⌋₊
@@ -317,15 +335,20 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   let xiR := ldAffineRefinementTrimRadius K L q rG etaLD x c₁ delta'
   let Bout := ldAffineRefinementOutputBond K L q count rG etaLD x c₁ delta'
   let prog := fun U : IntervalSamplingChoices L q ↦
-    ldAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop power s count xi
+    ldAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop power s count xi
       (affineFilterScale L etaLD) τ Bout (Module.finrank ℂ (G x)) xiR U
   refine ⟨Bout, prog, hBout_le, ?_⟩
+  have hmono := ldAlgorithmCostBound_mono_width (by omega : 1 ≤ q)
+    (show 1 ≤ 4 * softLDTreeEll q w etaLD by
+      have := (softLDTree_parameter_summary (L := L) hq hw hLD.le).1
+      omega)
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
   have hCostU := fun U ↦
-    ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans (by with_reducible exact hCost_le)
+    ((Nat.cast_le (α := ℝ)).mpr ((hCost U).trans (hmono _ _ _ _ _ _ _ _ _))).trans
+      (by with_reducible exact hCost_le)
   with_reducible
     refine ⟨hBond, hCount, hCostU, Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
   obtain ⟨horth, hmps, henergy⟩ := hGood U hU
@@ -335,50 +358,6 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
         minEigenvalue hRaw + ((etaLD - 3 * w * (Nat.clog 2 L : ℝ)) - 3 * w) + δ := by
       dsimp only [x, w]; ring
     linarith only [hwin, hxeq]
-
-/-- **Honest-oracle specialization of `exists_ldAlgorithmProgram_success_quasipoly_cost`.** -/
-theorem exists_ldAlgorithmProgram_honest_success_quasipoly_cost
-    (q p_r p_δ : ℕ) (etaLD μ C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-        (δ : ℝ), 0 < δ → δ < 1 →
-        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-        let hRaw : Φ.hamiltonian.IsHermitian :=
-          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-        let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
-          hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-        (Module.finrank ℂ (G etaLD) : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
-        ∃ (Bout : ℕ)
-          (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin (Module.finrank ℂ (G (etaLD - μ))) →
-              EuclideanSpace ℂ (Fin L → Fin q))),
-          let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-          (Bout : ℝ) ≤ Real.exp (C * Q) ∧
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤ Real.exp (C * Q)) ∧
-          ∃ Good : Set (IntervalSamplingChoices L q),
-            MeasurableSet Good ∧
-            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ U ∈ Good,
-              let ψ := FreeM.eval o (prog U)
-              Orthonormal ℂ ψ ∧
-              (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-              ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-                minEigenvalue hRaw + (etaLD - μ) + δ := by
-  obtain ⟨C, hC, hmain⟩ :=
-    exists_ldAlgorithmProgram_success_quasipoly_cost q p_r p_δ etaLD μ C_r C_δ hq hμ hμLD hCr hCδ
-  refine ⟨C, hC, fun L hL Φ h0 h1 δ hδ hδ1 hrG hδ_hi ↦ ?_⟩
-  obtain ⟨Bout, prog, hBout, hall⟩ := hmain L hL Φ h0 h1 δ hδ hδ1 hrG hδ_hi
-  obtain ⟨hBond, hCount, hCost, hGood⟩ := hall _ (ALVVQuery.isValidOracle_honestOracle L q)
-  exact ⟨Bout, prog, hBout, hBond, hCount, hCost, hGood⟩
 
 end HeadlineTheorems
 

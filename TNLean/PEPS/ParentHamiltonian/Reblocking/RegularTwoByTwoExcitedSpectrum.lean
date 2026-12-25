@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
 
 /-!
 # Excited-spectrum operator analysis for `2 × 2` regular PEPS renormalization
@@ -46,6 +47,8 @@ Source: SCP10, arXiv:1001.3807, Section 5 and Observations 6.5–6.6
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder MatrixOrder
@@ -165,12 +168,11 @@ private theorem twoByTwoDepthOneRenormMatrix_conj_place_apply {V FV P : Type*} [
           fun h v hv ↦ by rw [h, ManyBody.cutEquiv_symm_apply_not_mem _ _ hv,
             ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩⟩
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun σ₂D _ ↦ ?_
-      rw [Finset.sum_eq_single σC (fun σ₂C _ hne ↦ Finset.sum_eq_zero fun r₂D _ ↦
-        Finset.sum_eq_zero fun r₂C _ ↦ by simp [(hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne])
-        (by simp)]
+      rw [Fintype.sum_eq_single σC (fun σ₂C hne ↦ Finset.sum_eq_zero fun r₂D _ ↦
+        Finset.sum_eq_zero fun r₂C _ ↦ by simp [(hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne])]
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r₂D _ ↦ ?_
-      rw [Finset.sum_eq_single rC (fun r₂C _ hne ↦ by
-        simp [(hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne]) (by simp)]
+      rw [Fintype.sum_eq_single rC (fun r₂C hne ↦ by
+        simp [(hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne])]
       have hS_true : ∀ v ∉ D, eS.symm (σD, σC) v = eS.symm (σ₂D, σC) v :=
         (hsum_eq σ₂D σC r₂D rC).1.mpr rfl
       have hR_true : ∀ v ∉ D, eR.symm (rD, rC) v = eR.symm (r₂D, rC) v :=
@@ -498,7 +500,7 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
       simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
         Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, hφ, Finset.sum_mul]
       refine Finset.sum_congr rfl fun c' _ ↦ ?_
-      rw [Finset.sum_eq_single r₀ (fun r _ hr ↦ by simp [Ne.symm hr]) (by simp)]
+      rw [Fintype.sum_eq_single r₀ (fun r hr ↦ by simp [Ne.symm hr])]
       simp only [↓reduceIte]; ring
     rw [hmul] at hcr; exact (mul_eq_zero.mp hcr).resolve_right hr₀
   · rintro ⟨φ, hφ, rfl⟩; apply WithLp.ofLp_injective 2
@@ -513,7 +515,7 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
           Matrix.one_apply, physicalStateProduct, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
           Finset.sum_mul]
         refine Finset.sum_congr rfl fun c' _ ↦ ?_
-        rw [Finset.sum_eq_single r (fun r' _ hr' ↦ by simp [Ne.symm hr']) (by simp)]
+        rw [Fintype.sum_eq_single r (fun r' hr' ↦ by simp [Ne.symm hr'])]
         simp only [↓reduceIte]; ring
       have hφ' : Hc *ᵥ φ.ofLp = 0 := congrArg WithLp.ofLp hφ
       rw [hsum, hφ']; simp
@@ -523,7 +525,7 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
           (physicalStateProduct φ Ω).ofLp) (c, r) = φ.ofLp c * (Hanc *ᵥ Ω.ofLp) r := by
         simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
           Matrix.one_apply, physicalStateProduct, ite_mul, one_mul, zero_mul]
-        rw [Finset.sum_eq_single c (fun c' _ hc' ↦ by simp [Ne.symm hc']) (by simp)]
+        rw [Fintype.sum_eq_single c (fun c' hc' ↦ by simp [Ne.symm hc'])]
         simp only [↓reduceIte, Finset.mul_sum]
         exact Finset.sum_congr rfl fun _ _ ↦ by ring
       rw [hsum, hHancΩ]; simp

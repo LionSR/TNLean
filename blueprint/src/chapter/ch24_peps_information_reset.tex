@@ -1,6 +1,6 @@
 \section{The information reset}
 
-The unitary of Lemma~\ref{thm:peps_reset_unitary} acts away from two regional cores; since the exchanged state carries zero mutual information between those cores, continuity of mutual information yields the $L^{-p}$ reset of \cite[Lemma~3.3]{OpenAI2026PolynomialPEPS}.
+The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two regional cores; since the exchanged state carries zero mutual information between those cores, continuity of mutual information yields the $L^{-p}$ reset of \cite[Lemma~3.3]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[The reset support avoids the cores]
     \label{thm:peps_reset_support_cores}
@@ -12,8 +12,6 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary} acts away from two regional co
     \leanok
     A graph walk of length $\le\ell$ changes $\ell_\infty$-distance by $\le\ell$. Every site in $(R\cup C)^c$ is at $\ell_\infty$-distance $>w$ from $R_0\cup C_0$, and every endpoint of an edge crossing $R$ is within $\ell_\infty$-distance $1$ of both $R^c$ and $R\subseteq C^c$, hence at $\ell_\infty$-distance $>w-1\ge\ell$ from $R_0\cup C_0$.
 \end{proof}
-
-
 
 \begin{lemma}[The entropy comparison of the reset on any finite set of sites]
     \label{thm:peps_reset_cores_entropy_sites}
@@ -84,21 +82,9 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary} acts away from two regional co
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_unitary_explicit,thm:peps_reset_support_cores,thm:peps_reset_cores_entropy,thm:peps_reset_entropy_scalar,def:peps_reset_constants}
-    At $r=2p+10$, $K=K(J,\Delta,r)$, and $C=C_U(J,\Delta,r)$, the radius $\ell=\lceil K(1+b+\log L)\rceil$ satisfies $\ell+1\le(K+2)(1+b+\log L)=w$. Lemma~\ref{thm:peps_reset_unitary_explicit} and Lemma~\ref{thm:peps_reset_support_cores} provide $U$ supported outside $R_0\cup C_0$ with $\|U\Psi-\Phi\|\le CL^{-r}$, and Lemmas~\ref{thm:peps_reset_cores_entropy} and~\ref{thm:peps_reset_entropy_scalar} (with $|R_0|\le L^2$ and $\lambda=\log q$) yield $I_\Omega(R_0:C_0)\le L^{-p}$.
-\end{proof}
-
-\begin{lemma}[Information reset]
-    \label{thm:peps_information_reset}
-    \lean{ManyBody.SquareInteraction.information_reset}
-    \leanok
-    \uses{def:polynomial_peps_model}
-    Fix $q\ge1$, $J\ge0$, $\Delta>0$, and $p>0$. There exist $C_p>0$ and $L_0$ such that for every $L\ge L_0$, any unit ground vector $\Omega$ of an open $L\times L$ square Hamiltonian with interaction bound $J$ and full-system gap $\Delta$, and any disjoint $R,C$ with $I_\Omega(R:C)\le b$ ($b\ge0$) and cores $R_0\subseteq R$, $C_0\subseteq C$ satisfying (\ref{eq:peps_reset_core_distance}), one has $I_\Omega(R_0:C_0)\le L^{-p}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_information_reset_explicit,def:peps_reset_width}
-    Take $(C_p,L_0)=(C_p(J,\Delta,p),L_0(q,J,\Delta,p))$ in Lemma~\ref{thm:peps_information_reset_explicit}.
+    \uses{thm:peps_reset_unitary_explicit, thm:peps_reset_support_cores,
+        thm:peps_reset_cores_entropy, def:peps_reset_constants}
+    At $r=2p+10$, $K=K(J,\Delta,r)$, and $C=C_U(J,\Delta,r)$, the radius $\ell=\lceil K(1+b+\log L)\rceil$ satisfies $\ell+1\le(K+2)(1+b+\log L)=w$. Lemma~\ref{thm:peps_reset_unitary_explicit} and Lemma~\ref{thm:peps_reset_support_cores} provide $U$ supported outside $R_0\cup C_0$ with $\|U\Psi-\Phi\|\le CL^{-r}$, and Lemmas~\ref{thm:peps_reset_cores_entropy} and~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint} (with $|R_0|\le L^2$ and $\lambda=\log q$) yield $I_\Omega(R_0:C_0)\le L^{-p}$.
 \end{proof}
 
 \subsection{The information reset at interaction range $R$}
@@ -159,19 +145,8 @@ This subsection extends Lemma~\ref{thm:peps_information_reset_explicit} from $R=
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_unitary_range,thm:peps_reset_support_cores_range,thm:peps_reset_cores_entropy_sites,thm:peps_reset_entropy_scalar,thm:peps_square_site_count}
-    With $r=2p+10$ and $B=1+b+\log L\ge1$, the support radius $\ell=\lceil K_RB\rceil$ of the unitary $U$ from Lemma~\ref{thm:peps_reset_unitary_range} satisfies $\ell+R\le C_pB$. Combining Lemma~\ref{thm:peps_reset_support_cores_range}, Lemma~\ref{thm:peps_reset_cores_entropy_sites}, Lemma~\ref{thm:peps_square_site_count}, and Lemma~\ref{thm:peps_reset_entropy_scalar} yields (\ref{eq:peps_information_reset_range}).
+    \uses{thm:peps_reset_unitary_range, thm:peps_reset_support_cores_range,
+        thm:peps_reset_cores_entropy_sites, thm:peps_square_site_count}
+    With $r=2p+10$ and $B=1+b+\log L\ge1$, the support radius $\ell=\lceil K_RB\rceil$ of the unitary $U$ from Lemma~\ref{thm:peps_reset_unitary_range} satisfies $\ell+R\le C_pB$. Combining Lemma~\ref{thm:peps_reset_support_cores_range}, Lemma~\ref{thm:peps_reset_cores_entropy_sites}, Lemma~\ref{thm:peps_square_site_count}, and Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint} yields (\ref{eq:peps_information_reset_range}).
 \end{proof}
 
-\begin{lemma}[Information reset at range $R$, existence of the constants]
-    \label{thm:peps_information_reset_range_exists}
-    \lean{ManyBody.PlaneInteraction.information_reset}
-    \leanok
-    \uses{def:area_law_hamiltonian}
-    Fix integers $q\ge1$, $R\ge0$ and real $J\ge0$, $\Delta>0$, $p>0$. There exist $C_p>0$ and $L_0$ such that for every $L\ge L_0$, the conclusion of Lemma~\ref{thm:peps_information_reset_range} holds on the $L\times L$ square.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_information_reset_range,def:peps_reset_width_range}
-    Take $(C_p,L_0)=(C_{p,R}(J,\Delta,p),L_{0,R}(q,J,\Delta,p))$ in Lemma~\ref{thm:peps_information_reset_range}.
-\end{proof}

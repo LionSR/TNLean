@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Common blocked cyclic-sector families
@@ -25,6 +28,8 @@ The structure and its derived theorems are intermediate constructions — they
 record reindexing, flattening, and common-alphabet transport.  They are
 not independent results of 1606.00608 or 2011.12127.
 -/
+
+@[expose] public section
 
 open MPTensor
 

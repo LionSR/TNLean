@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.Algebra.Module.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Associativity constraints on BNT-label structure coefficients
@@ -40,6 +42,8 @@ not formalized here.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 271--275, 976--999, and Appendix C.4, lines 2046--2065
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

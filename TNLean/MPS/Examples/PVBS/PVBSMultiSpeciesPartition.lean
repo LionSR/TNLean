@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 
 /-!
 # Multi-species PVBS partition functions and boundary-insertion bounds
@@ -26,6 +28,8 @@ the open-chain `n`-species PVBS boundary states (`pvbsMultiOpenGroundState q η 
 * Bachmann and Nachtergaele, arXiv:1212.3718 (CMP 2014), Theorem 3.1.
 -/
 
+@[expose] public section
+
 open scoped BigOperators InnerProductSpace ComplexOrder
 open ManyBody
 open Finset (univ)
@@ -34,11 +38,7 @@ namespace MPSTensor
 
 variable {n : ℕ}
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 /-! ### Section 1: Cross phases, append/snoc vector identities, and block-splitting identities -/
 
@@ -93,6 +93,14 @@ theorem inner_pvbsMultiAppendVec {K L : ℕ} (f₁ f₂ : MSpace n K) (g₁ g₂
       (starRingEnd ℂ) (pvbsMultiAppendVec f₁ g₁ (Fin.append u τ)) = _
   rw [pvbsMultiAppendVec_append, pvbsMultiAppendVec_append, map_mul]; ring
 
+/-- The norm is multiplicative under juxtaposition of two blocks. -/
+theorem norm_pvbsMultiAppendVec {K L : ℕ} (f : MSpace n K) (g : MSpace n L) :
+    ‖pvbsMultiAppendVec f g‖ = ‖f‖ * ‖g‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), mul_pow]
+  apply RCLike.ofReal_injective (K := ℂ)
+  push_cast
+  simpa only [inner_self_eq_norm_sq_to_K] using inner_pvbsMultiAppendVec f f g g
+
 theorem inner_pvbsMultiSnocVec {M : ℕ} (u₁ u₂ : MSpace n M) (c₁ c₂ : Fin (n + 1)) :
     ⟪pvbsMultiSnocVec u₁ c₁, pvbsMultiSnocVec u₂ c₂⟫_ℂ = if c₁ = c₂ then ⟪u₁, u₂⟫_ℂ else 0 := by
   simp only [PiLp.inner_apply, RCLike.inner_apply]
@@ -105,6 +113,14 @@ theorem inner_pvbsMultiSnocVec {M : ℕ} (u₁ u₂ : MSpace n M) (c₁ c₂ : F
     intro d _; by_cases hd : d = c₁
     · subst hd; simp [h]
     · simp [hd]
+
+/-- Appending a site in a basis state preserves the norm. -/
+theorem norm_pvbsMultiSnocVec {M : ℕ} (u : MSpace n M) (c : Fin (n + 1)) :
+    ‖pvbsMultiSnocVec u c‖ = ‖u‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
+  apply RCLike.ofReal_injective (K := ℂ)
+  push_cast
+  simpa only [inner_self_eq_norm_sq_to_K, ite_eq_left] using inner_pvbsMultiSnocVec u u c c
 
 theorem pvbsMultiSnocVec_append_eq {K L : ℕ} (f : MSpace n K) (g : MSpace n L) (c : Fin (n + 1)) :
     pvbsMultiSnocVec (pvbsMultiAppendVec f g) c =
@@ -229,32 +245,24 @@ private theorem pvbsSpeciesSet_append {K L : ℕ} (u : Cfg (n + 1) K) (τ : Cfg 
     · exact ⟨Fin.castAdd L x', by simpa using hx'⟩
     · exact ⟨Fin.natAdd K y', by simpa using hy'⟩
 
-private theorem prod_extP_of_noDup {L : ℕ} {f : ℂ → ℂ} (hf0 : f 1 = 1) (q : Fin n → ℂ)
-    {τ : Cfg (n + 1) L} (hτ : NoDuplicateSpecies τ) :
-    ∏ y : Fin L, f (extP q (τ y)) = ∏ j ∈ pvbsSpeciesSet τ, f (q j) := by
+/-- A product over the sites of a configuration without duplicate species, with trivial factor at
+the empty sites, is the product over its species. -/
+private theorem prod_site_eq_prod_species {L : ℕ} {τ : Cfg (n + 1) L} (hτ : NoDuplicateSpecies τ)
+    (F : Fin (n + 1) → ℂ) (hF : F 0 = 1) :
+    ∏ y : Fin L, F (τ y) = ∏ j ∈ pvbsSpeciesSet τ, F j.succ := by
   classical
-  rw [← Finset.prod_filter_mul_prod_filter_not univ (fun y : Fin L => τ y ≠ 0)]
-  have hzero : ∏ y ∈ univ.filter (fun y : Fin L => ¬ τ y ≠ 0), f (extP q (τ y)) = 1 :=
-    Finset.prod_eq_one fun y hy => by
-      have h0 : τ y = 0 := not_not.mp (Finset.mem_filter.mp hy).2
-      simp [h0, pvbsMultiExtParam, hf0]
-  rw [hzero, mul_one]
-  refine Finset.prod_bij (fun y hy => (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose)
-    (fun y hy => Finset.mem_filter.mpr ⟨Finset.mem_univ _, y,
-      (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose_spec.symm⟩)
-    (fun y₁ hy₁ y₂ hy₂ heq => hτ y₁ y₂ (Finset.mem_filter.mp hy₁).2
-      ((Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy₁).2).choose_spec.symm.trans
-        (congrArg Fin.succ heq |>.trans
-          (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy₂).2).choose_spec)))
-    (fun j hj => by
-      obtain ⟨y, hy⟩ := (Finset.mem_filter.mp hj).2
-      exact ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy ▸ Fin.succ_ne_zero j⟩,
-        Fin.succ_injective n
-          ((Fin.exists_succ_eq.mpr (hy ▸ Fin.succ_ne_zero j)).choose_spec.trans hy)⟩)
-    (fun y hy => by
-      set j := (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose
-      have hj : j.succ = τ y := (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose_spec
-      rw [← hj]; rfl)
+  symm
+  refine Finset.prod_bij_ne_one (fun j hj _ => (Finset.mem_filter.mp hj).2.choose)
+    (fun _ _ _ => Finset.mem_univ _) (fun i hi _ j hj _ h => ?_) (fun y _ hy => ?_)
+    (fun j hj _ => by rw [(Finset.mem_filter.mp hj).2.choose_spec])
+  · have hi' := (Finset.mem_filter.mp hi).2.choose_spec
+    have hj' := (Finset.mem_filter.mp hj).2.choose_spec
+    exact Fin.succ_injective n (hi'.symm.trans ((congrArg τ h).trans hj'))
+  · obtain ⟨j, hj⟩ := Fin.exists_succ_eq.mpr fun h : τ y = 0 => hy (by rw [h, hF])
+    have hmem : j ∈ pvbsSpeciesSet τ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, y, hj.symm⟩
+    have hspec := (Finset.mem_filter.mp hmem).2.choose_spec
+    exact ⟨j, hmem, by rwa [hj], hτ _ _ (by rw [hspec]; exact Fin.succ_ne_zero j)
+      (hspec.trans hj)⟩
 
 private theorem wt_append_of_noDup {K L : ℕ} (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
     {u : Cfg (n + 1) K} {τ : Cfg (n + 1) L} (hu : NoDuplicateSpecies u)
@@ -269,7 +277,7 @@ private theorem wt_append_of_noDup {K L : ℕ} (q : Fin n → ℂ) (η : Fin n �
     simp only [Fin.append_left, Fin.append_right, Fin.val_castAdd, Fin.val_natAdd, pow_add,
       Finset.prod_mul_distrib]
     have hpow : (∏ y : Fin L, extP q (τ y) ^ K) = (∏ j ∈ pvbsSpeciesSet τ, q j) ^ K := by
-      rw [← Finset.prod_pow]; exact prod_extP_of_noDup (f := fun z => z ^ K) (one_pow K) q hτ
+      rw [← Finset.prod_pow]; exact prod_site_eq_prod_species hτ (fun s => extP q s ^ K) (one_pow K)
     rw [hpow]; ring
   let invF {N : ℕ} (ρ : Cfg (n + 1) N) (p : Fin N × Fin N) : ℂ :=
     if p.1 < p.2 ∧ ρ p.2 < ρ p.1 then extE η (ρ p.2) (ρ p.1) else 1
@@ -305,66 +313,14 @@ private theorem wt_append_of_noDup {K L : ℕ} (q : Fin n → ℂ) (η : Fin n �
           change x.val < K + y.val; omega
         simp only [invF, Fin.append_left, Fin.append_right, hlt, true_and]
       simp_rw [hsimpl]
-      have hinner (x : Fin K) :
-          (∏ y : Fin L, if τ y < u x then extE η (τ y) (u x) else 1) =
-            if hx : u x ≠ 0 then
-              ∏ j ∈ pvbsSpeciesSet τ,
-                if j < (Fin.exists_succ_eq.mpr hx).choose then
-                  η j (Fin.exists_succ_eq.mpr hx).choose else 1
-            else 1 := by
-        split_ifs with hx
-        · set i := (Fin.exists_succ_eq.mpr hx).choose
-          have hi : i.succ = u x := (Fin.exists_succ_eq.mpr hx).choose_spec
-          rw [← Finset.prod_filter_mul_prod_filter_not univ (fun y : Fin L => τ y ≠ 0)]
-          have h0 : (∏ y ∈ univ.filter (fun y : Fin L => ¬ τ y ≠ 0),
-              if τ y < u x then extE η (τ y) (u x) else 1) = 1 :=
-            Finset.prod_eq_one fun y hy => by
-              have hty : τ y = 0 := not_not.mp (Finset.mem_filter.mp hy).2
-              simp [hty, pvbsMultiExtPhase]
-          rw [h0, mul_one]
-          refine Finset.prod_bij
-            (fun y hy => (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose)
-            (fun y hy => Finset.mem_filter.mpr ⟨Finset.mem_univ _, y,
-              (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose_spec.symm⟩)
-            (fun y₁ hy₁ y₂ hy₂ heq => hτ y₁ y₂ (Finset.mem_filter.mp hy₁).2
-              ((Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy₁).2).choose_spec.symm.trans
-                (congrArg Fin.succ heq |>.trans
-                  (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy₂).2).choose_spec)))
-            (fun j hj => by
-              obtain ⟨y, hy⟩ := (Finset.mem_filter.mp hj).2
-              exact ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy ▸ Fin.succ_ne_zero j⟩,
-                Fin.succ_injective n
-                  ((Fin.exists_succ_eq.mpr (hy ▸ Fin.succ_ne_zero j)).choose_spec.trans hy)⟩)
-            (fun y hy => by
-              set j := (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose
-              have hj : j.succ = τ y :=
-                (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hy).2).choose_spec
-              rw [← hj, ← hi]; simp [pvbsMultiExtPhase, Fin.succ_lt_succ_iff])
-        · push Not at hx; exact Finset.prod_eq_one fun y _ => by simp [hx]
-      simp_rw [hinner]
-      rw [← Finset.prod_filter_mul_prod_filter_not univ (fun x : Fin K => u x ≠ 0)]
-      have h0 : (∏ x ∈ univ.filter (fun x : Fin K => ¬ u x ≠ 0),
-          if hx : u x ≠ 0 then
-            ∏ j ∈ pvbsSpeciesSet τ,
-              if j < (Fin.exists_succ_eq.mpr hx).choose then
-                η j (Fin.exists_succ_eq.mpr hx).choose else 1
-          else 1) = 1 :=
-        Finset.prod_eq_one fun x hx => by simp [(Finset.mem_filter.mp hx).2]
-      rw [h0, mul_one]; unfold pvbsCrossPhase
-      refine Finset.prod_bij
-        (fun x hx => (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hx).2).choose)
-        (fun x hx => Finset.mem_filter.mpr ⟨Finset.mem_univ _, x,
-          (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hx).2).choose_spec.symm⟩)
-        (fun x₁ hx₁ x₂ hx₂ heq => hu x₁ x₂ (Finset.mem_filter.mp hx₁).2
-          ((Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hx₁).2).choose_spec.symm.trans
-            (congrArg Fin.succ heq |>.trans
-              (Fin.exists_succ_eq.mpr (Finset.mem_filter.mp hx₂).2).choose_spec)))
-        (fun i hi => by
-          obtain ⟨x, hx⟩ := (Finset.mem_filter.mp hi).2
-          exact ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx ▸ Fin.succ_ne_zero i⟩,
-            Fin.succ_injective n
-              ((Fin.exists_succ_eq.mpr (hx ▸ Fin.succ_ne_zero i)).choose_spec.trans hx)⟩)
-        (fun x hx => by simp [(Finset.mem_filter.mp hx).2])
+      have h0 (s : Fin (n + 1)) :
+          (if (0 : Fin (n + 1)) < s then extE η 0 s else 1) = 1 := by
+        simp [pvbsMultiExtPhase]
+      simp_rw [fun x : Fin K => prod_site_eq_prod_species hτ
+        (fun s => if s < u x then extE η s (u x) else 1) (h0 (u x))]
+      rw [prod_site_eq_prod_species hu
+        (fun s => ∏ j ∈ pvbsSpeciesSet τ, if j.succ < s then extE η j.succ s else 1) (by simp)]
+      simp [pvbsCrossPhase, pvbsMultiExtPhase, Fin.succ_lt_succ_iff]
     rw [hLL, hLR, hRL, hRR]; ring
   change (∏ x : Fin (K + L), extP q (Fin.append u τ x) ^ x.val) *
       (∏ p : Fin (K + L) × Fin (K + L), invF (Fin.append u τ) p) = _
@@ -560,16 +516,8 @@ theorem pvbsPartitionFn_add (q : Fin n → ℂ) (K L : ℕ) (S : Finset (Fin n))
       rw [inner_smul_left, inner_smul_right, inner_pvbsMultiAppendVec,
         inner_pvbsMultiOpenGroundState_eq_zero q _ L hne, mul_zero, mul_zero, mul_zero]]
   refine Finset.sum_congr rfl fun B _ => ?_
-  have hsq : ‖pvbsMultiAppendVec (ψOpen q (fun _ _ => 1) K (S \ B))
-        (ψOpen q (fun _ _ => 1) L B)‖ ^ 2 =
-      pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q L B := Complex.ofReal_injective <| by
-    rw [Complex.ofReal_pow]
-    refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-      (pvbsMultiAppendVec (ψOpen q (fun _ _ => 1) K (S \ B))
-        (ψOpen q (fun _ _ => 1) L B))).symm.trans ?_
-    rw [inner_pvbsMultiAppendVec, inner_pvbsMultiOpenGroundState_self q hη,
-      inner_pvbsMultiOpenGroundState_self q hη]; push_cast; rfl
-  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, hsq, mul_assoc]
+  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, norm_pvbsMultiAppendVec, mul_pow,
+    norm_sq_pvbsMultiOpenGroundState q hη, norm_sq_pvbsMultiOpenGroundState q hη, mul_assoc]
 
 /-- Exact one-site recursion `Z_{M+1}(S) = Z_M(S) + ∑_{a ∈ S} ‖q a‖^{2M} Z_M(S \ {a})`. -/
 theorem pvbsPartitionFn_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) :
@@ -586,24 +534,13 @@ theorem pvbsPartitionFn_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) 
         mul_zero]
   have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
   rw [← sq, ← sq, ← sq] at hpy; rw [← h, hpy]
-  have hn0 : ‖pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M S) 0‖ ^ 2 = pvbsPartitionFn q M S :=
-    Complex.ofReal_injective <| by
-      rw [Complex.ofReal_pow]
-      refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M S) 0)).symm.trans ?_
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη]
-  rw [hn0]; congr 1
+  rw [norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]; congr 1
   rw [norm_sq_sum_of_inner_eq_zero fun a _ b _ hab => by
       rw [inner_smul_left, inner_smul_right, inner_pvbsMultiSnocVec,
         ite_eq_right (fun h => hab (Fin.succ_injective n h)), mul_zero, mul_zero]]
   refine Finset.sum_congr rfl fun a _ => ?_
-  have hna : ‖pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M (S.erase a)) a.succ‖ ^ 2 =
-      pvbsPartitionFn q M (S.erase a) := Complex.ofReal_injective <| by
-    rw [Complex.ofReal_pow]
-    refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-      (pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M (S.erase a)) a.succ)).symm.trans ?_
-    rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη]
-  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, Finset.prod_singleton, hna]
+  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, Finset.prod_singleton, norm_pvbsMultiSnocVec,
+    norm_sq_pvbsMultiOpenGroundState q hη]
 
 theorem pvbsPartitionFn_le_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) :
     pvbsPartitionFn q M S ≤ pvbsPartitionFn q (M + 1) S := by

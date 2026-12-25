@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.KitaevChain.Bosonic
-import TNLean.MPS.Examples.KitaevChain.GradedMPS
-import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
+module
+
+public import TNLean.MPS.Examples.KitaevChain.Bosonic
+public import TNLean.MPS.Examples.KitaevChain.GradedMPS
+public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
 
 /-!
 # Kitaev chain
@@ -20,13 +22,11 @@ settings:
   closed-form twisted and untwisted periodic amplitudes, open-boundary closures, bosonic
   reducibility and non-normality, decomposition into two injective bond-dimension-one MPS,
   and the gauge bridge to `evenParityTensor`.
-* `TNLean.MPS.Examples.KitaevChain.GradedMPS` : the `ℤ₂`-graded MPS layer (parity operators,
-  Koszul signs, even tensors, odd twists, even- and odd-parity periodic contractions with
-  exact parity eigenvalues and fermionic translation sign rules, graded irreducibility, and
-  even- and odd-type graded injectivity), odd-type graded injectivity and graded
+* `TNLean.MPS.Examples.KitaevChain.GradedMPS` : odd-type graded injectivity and graded
   irreducibility of `kitaevTensor`, vanishing of its even-parity periodic contraction,
   parity mixing of its bosonic summands `a_±`, and the `ℤ₂`-graded tensor product of two
-  Kitaev chains reduced to the even-type graded-injective tensor `{1, -iσz, -iσx, Y}`.
+  Kitaev chains reduced to the even-type graded-injective tensor `{1, -iσz, -iσx, Y}`. The
+  general theory of `ℤ₂`-graded tensors is in `TNLean.MPS.Tensor.Graded`.
 * `TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana` : the open-chain Kitaev Majorana
   Hamiltonian on `N ≥ 2` sites, including Jordan--Wigner Majorana operators and Clifford
   algebra, global fermion parity, commuting bond stabilizers `K_j = X_j X_{j+1}`, unpaired

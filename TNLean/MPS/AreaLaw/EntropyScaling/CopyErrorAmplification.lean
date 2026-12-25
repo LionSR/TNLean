@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
-import QICLean.Analysis.Real.OptimizedPureTraceError
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
+public import QICLean.Analysis.Real.OptimizedPureTraceError
 
 /-!
 # Scalar error amplification for products of block vectors
@@ -18,6 +20,8 @@ Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–479. These estimates concern the scalar function of
 squared fidelity; they do not assume a matrix optimization formula.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

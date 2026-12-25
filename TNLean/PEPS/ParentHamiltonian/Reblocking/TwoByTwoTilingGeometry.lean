@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
+public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
 import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
-import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
 
 /-!
 # Shared Hilbert-space, depth-1 unitary, and tiling geometry for `2 × 2` PEPS RG
@@ -41,6 +42,8 @@ excited-spectrum / semi-regular reblocking modules):
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Observations 6.5–6.6,
 Theorems 5.7, 5.9, and 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915, 2027–2076).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder
@@ -335,7 +338,8 @@ theorem twoByTwoDepthOneAmbientMatrix_mem_unitaryGroup [Fintype P] [DecidableEq 
     Matrix.conjTranspose_reindex, ← Matrix.reindex_mul, hP]
   ext σ τ; simp [Matrix.reindex_apply, Matrix.one_apply]
 
-private def unitaryEquivOfMem {α : Type*} [Fintype α] [DecidableEq α]
+/-- A unitary matrix as an isometric automorphism of the Euclidean space. -/
+def unitaryEquivOfMem {α : Type*} [Fintype α] [DecidableEq α]
     (M : Matrix α α ℂ) (hU : M ∈ Matrix.unitaryGroup α ℂ) :
     EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ α := by
   have hmul (A B : Matrix α α ℂ) (h : A * B = 1) (ψ) :

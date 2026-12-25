@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 
 /-!
@@ -61,6 +65,8 @@ translation-invariant corollary (lines 1624--1661) is
   Section 3, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,14 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
+import QICLean.Kraus.MixedMap.Gap
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Twisted transfer spectrum of pure canonical finitely correlated states
@@ -26,6 +37,8 @@ It also contains the following results.
 * `MPSTensor.stationaryBlockDensity_invariant_iff_spectralRadius_eq_one`: local symmetry of the
   stationary physical density family.
 -/
+
+@[expose] public section
 
 section PureTwistedSpectrum
 

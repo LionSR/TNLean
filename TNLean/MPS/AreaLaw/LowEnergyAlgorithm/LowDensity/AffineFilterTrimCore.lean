@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Core spectral and trimming estimates for the 2-local affine filter
@@ -23,6 +31,8 @@ refinement of ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640):
 4. `affineFilter_spectral_properties`: spectral invariance, projection commutation, norm bounds,
    and normalized reverse trajectory `h_0, …, h_τ ∈ G(c₀)` for `K = 1 - A⁻¹ • H`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open scoped BigOperators ComplexOrder MatrixOrder
@@ -181,6 +191,53 @@ theorem bond_hamiltonian_eigenvalues_bounds {L q : ℕ} (hq : 0 < q)
   refine ⟨hj0 ▸ hpsd.eigenvalues_nonneg j0, hj0 ▸ heigLe j0,
     fun j ↦ ⟨hpsd.eigenvalues_nonneg j, heigLe j⟩⟩
 
+section DiagonalOperators
+
+variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- Coordinates of `K x` for an operator that is diagonal in an orthonormal basis. -/
+private theorem inner_apply_of_diagonal (b : OrthonormalBasis ι ℂ E) {K : E →L[ℂ] E} {ev : ι → ℝ}
+    (hK : ∀ j, K (b j) = ((ev j : ℝ) : ℂ) • b j) (j : ι) (x : E) :
+    inner ℂ (b j) (K x) = ((ev j : ℝ) : ℂ) * inner ℂ (b j) x := by
+  classical
+  conv_lhs => rw [← b.sum_repr' x, map_sum, inner_sum]
+  rw [Finset.sum_eq_single j]
+  · rw [map_smul, hK, inner_smul_right, inner_smul_right, b.inner_eq_one, mul_one, mul_comm]
+  · intro i _ hij
+    rw [map_smul, hK, inner_smul_right, inner_smul_right, b.inner_eq_zero hij.symm, mul_zero,
+      mul_zero]
+  · intro hj
+    exact absurd (Finset.mem_univ j) hj
+
+/-- An operator that is diagonal in an orthonormal basis scales `x` by at most `c` when its
+entries are at most `c` in absolute value on the support of `x`. -/
+private theorem norm_apply_le_of_diagonal (b : OrthonormalBasis ι ℂ E) {K : E →L[ℂ] E}
+    {ev : ι → ℝ} (hK : ∀ j, K (b j) = ((ev j : ℝ) : ℂ) • b j) {c : ℝ} (hc : 0 ≤ c) (x : E)
+    (h : ∀ j, inner ℂ (b j) x = 0 ∨ |ev j| ≤ c) : ‖K x‖ ≤ c * ‖x‖ := by
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hc (norm_nonneg _)) two_ne_zero).mp ?_
+  rw [← b.sum_sq_norm_inner_right (K x), mul_pow, ← b.sum_sq_norm_inner_right x, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  rw [inner_apply_of_diagonal b hK, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
+  rcases h j with h0 | hj
+  · rw [h0, norm_zero, zero_pow two_ne_zero, mul_zero, mul_zero]
+  · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hj 2) (sq_nonneg _)
+
+/-- An operator that is diagonal in an orthonormal basis scales `x` by at least `c` when its
+entries are at least `c` on the support of `x`. -/
+private theorem le_norm_apply_of_diagonal (b : OrthonormalBasis ι ℂ E) {K : E →L[ℂ] E}
+    {ev : ι → ℝ} (hK : ∀ j, K (b j) = ((ev j : ℝ) : ℂ) • b j) {c : ℝ} (hc : 0 ≤ c) (x : E)
+    (h : ∀ j, inner ℂ (b j) x = 0 ∨ c ≤ ev j) : c * ‖x‖ ≤ ‖K x‖ := by
+  refine (pow_le_pow_iff_left₀ (mul_nonneg hc (norm_nonneg _)) (norm_nonneg _) two_ne_zero).mp ?_
+  rw [← b.sum_sq_norm_inner_right (K x), mul_pow, ← b.sum_sq_norm_inner_right x, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  rw [inner_apply_of_diagonal b hK, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
+  rcases h j with h0 | hj
+  · rw [h0, norm_zero, zero_pow two_ne_zero, mul_zero, mul_zero]
+  · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hc (hj.trans (le_abs_self _)) 2)
+      (sq_nonneg _)
+
+end DiagonalOperators
+
 /-- For a nonnegative bond interaction with `0 ≤ h_i ≤ 1`, `‖H - E₀ I‖ ≤ L`. Supporting ALVV,
 arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`), lines 1869–1878. -/
 theorem norm_hamiltonian_sub_minEigenvalue_le_length {L q : ℕ} (hq : 0 < q)
@@ -200,33 +257,15 @@ theorem norm_hamiltonian_sub_minEigenvalue_le_length {L q : ℕ} (hq : 0 < q)
     ext x; simp [Matrix.toEuclideanCLM]
   apply ContinuousLinearMap.opNorm_le_bound _ (Nat.cast_nonneg L)
   intro x
-  have hsq : ‖H0 x‖ ^ 2 ≤ ((L : ℝ) * ‖x‖) ^ 2 := by
-    rw [← hRaw.eigenvectorBasis.sum_sq_norm_inner_right (H0 x), mul_pow,
-      ← hRaw.eigenvectorBasis.sum_sq_norm_inner_right x, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    have hHerm : (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1).IsHermitian :=
-      hRaw.sub (isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
-    have hsymm := Matrix.isSymmetric_toEuclideanLin_iff.mpr hHerm
-    have heigj : H0 (hRaw.eigenvectorBasis j) =
-        ((hRaw.eigenvalues j - minEigenvalue hRaw : ℝ) : ℂ) • hRaw.eigenvectorBasis j := by
-      dsimp only [H0]
-      rw [map_sub, map_smul, _root_.sub_apply, _root_.smul_apply, h1id,
-        hRaw.toEuclideanCLM_eigenvectorBasis, Complex.ofReal_sub, sub_smul]
-      rfl
-    have hinner : inner ℂ (hRaw.eigenvectorBasis j) (H0 x) =
-        ((hRaw.eigenvalues j - minEigenvalue hRaw : ℝ) : ℂ) *
-          inner ℂ (hRaw.eigenvectorBasis j) x := by
-      rw [show inner ℂ (hRaw.eigenvectorBasis j) (H0 x) =
-          inner ℂ (H0 (hRaw.eigenvectorBasis j)) x from (hsymm _ _).symm,
-        heigj, inner_smul_left, Complex.conj_ofReal]
-    rw [hinner, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
-    have hlo : 0 ≤ hRaw.eigenvalues j - minEigenvalue hRaw :=
-      sub_nonneg.mpr (minEigenvalue_le hRaw j)
-    have hhi : hRaw.eigenvalues j - minEigenvalue hRaw ≤ (L : ℝ) := by
-      linarith only [(heig j).2, hE0]
-    rw [abs_of_nonneg hlo]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hlo hhi 2) (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+  refine norm_apply_le_of_diagonal (K := H0) hRaw.eigenvectorBasis
+    (ev := fun j ↦ hRaw.eigenvalues j - minEigenvalue hRaw) (fun j ↦ ?_) (Nat.cast_nonneg L) x
+    fun j ↦ Or.inr ?_
+  · dsimp only [H0]
+    rw [map_sub, map_smul, _root_.sub_apply, _root_.smul_apply, h1id,
+      hRaw.toEuclideanCLM_eigenvectorBasis, Complex.ofReal_sub, sub_smul]
+    rfl
+  · rw [abs_of_nonneg (sub_nonneg.mpr (minEigenvalue_le hRaw j))]
+    linarith only [(heig j).2, hE0]
 
 end SpectralBounds
 
@@ -398,7 +437,8 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
           have hsq : (∑ j ∈ Finset.range (L - 0 - 1),
               ‖Matrix.leftApply (Entropy.trimDiff (intervalTrimCut L 0 L) xi u_vec j) (F r)‖) ^ 2 ≤
               (Real.sqrt ((L - 0 - 1 : ℕ) : ℝ) * ‖F r‖) ^ 2 := by
-            rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; nlinarith
+            rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+            exact hcs.trans (mul_le_mul_of_nonneg_left horth (Nat.cast_nonneg _))
           exact (pow_le_pow_iff_left₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
             (by positivity) two_ne_zero).mp hsq
       _ ≤ xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref ^ 2 : ℕ)) * ‖v‖ := by
@@ -440,6 +480,136 @@ private theorem mem_orthogonal_spectralSpanLE_iff {ι E : Type*} [Fintype ι]
     · rw [hx j hj, mul_zero]
     · rw [← b.repr_apply_apply y j,
         (Submodule.mem_spectralSpanLE_iff b a c y).mp hy j (lt_of_not_ge hj), map_zero, zero_mul]
+
+/-- **Spectral properties and normalized reverse trajectory of `1 - A⁻¹ • H`** for an operator
+`H` with eigenvalues `a j ≥ E₀` in an orthonormal basis: the statement of
+`affineFilter_spectral_properties` in a general inner product space. Supporting ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640. -/
+private theorem affine_diagonal_spectral_properties {ι E : Type*} [Fintype ι]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    (b : OrthonormalBasis ι ℂ E) (a : ι → ℝ) {K : E →L[ℂ] E} {A E0 c₀ c₁ : ℝ}
+    (hKeig : ∀ j, K (b j) = ((1 - a j / A : ℝ) : ℂ) • b j) (hApos : 0 < A)
+    (hmin : ∀ j, E0 ≤ a j) (hev_nn : ∀ j, 0 ≤ 1 - a j / A)
+    (hlam0_pos : 0 < 1 - (E0 + c₀) / A) (hlam1_nn : 0 ≤ 1 - (E0 + c₁) / A)
+    (hlamMax_nn : 0 ≤ 1 - E0 / A) :
+    let G0 := Submodule.spectralSpanLE b a (E0 + c₀)
+    let G1 := Submodule.spectralSpanLE b a (E0 + c₁)
+    let lam0 := 1 - (E0 + c₀) / A
+    let lam1 := 1 - (E0 + c₁) / A
+    let lamMax := 1 - E0 / A
+    (∀ x, G1.starProjection (K x) = K (G1.starProjection x)) ∧
+    (∀ x, G1ᗮ.starProjection (K x) = K (G1ᗮ.starProjection x)) ∧
+    (∀ x, ‖K x‖ ≤ lamMax * ‖x‖) ∧
+    (∀ x ∈ G1ᗮ, ‖K x‖ ≤ lam1 * ‖x‖) ∧
+    ∀ (τ : ℕ) (g : E), g ∈ G0 → ‖g‖ = 1 →
+      ∃ (htraj : ℕ → E) (ct : ℕ → ℝ),
+        (∀ n ≤ τ, htraj n ∈ G0 ∧ ‖htraj n‖ = 1) ∧ htraj τ = g ∧
+        ∀ n < τ, lam0 ≤ ct n ∧ ((ct n)⁻¹ : ℝ) • K (htraj n) = htraj (n + 1) := by
+  intro G0 G1 lam0 lam1 lamMax
+  have hKinner (j : ι) (x : E) :
+      inner ℂ (b j) (K x) = ((1 - a j / A : ℝ) : ℂ) * inner ℂ (b j) x :=
+    inner_apply_of_diagonal b hKeig j x
+  have hmem_coord (c : ℝ) (x : E) :
+      x ∈ Submodule.spectralSpanLE b a c ↔
+        ∀ j, c < a j → inner ℂ (b j) x = 0 := by
+    simp only [Submodule.mem_spectralSpanLE_iff, OrthonormalBasis.repr_apply_apply]
+  have horth_coord (c : ℝ) (x : E) :
+      x ∈ (Submodule.spectralSpanLE b a c)ᗮ ↔
+        ∀ j, a j ≤ c → inner ℂ (b j) x = 0 :=
+    mem_orthogonal_spectralSpanLE_iff _ _ c x
+  have hKG1 : ∀ x ∈ G1, K x ∈ G1 := fun x hx ↦ (hmem_coord _ _).mpr fun j hj ↦ by
+    rw [hKinner, (hmem_coord _ _).mp hx j hj, mul_zero]
+  have hKG1o : ∀ x ∈ G1ᗮ, K x ∈ G1ᗮ := fun x hx ↦ (horth_coord _ _).mpr fun j hj ↦ by
+    rw [hKinner, (horth_coord _ _).mp hx j hj, mul_zero]
+  have hcomm1 (x : E) :
+      G1.starProjection (K x) = K (G1.starProjection x) := by
+    have hdecomp : x = G1.starProjection x + G1ᗮ.starProjection x :=
+      (G1.starProjection_add_starProjection_orthogonal x).symm
+    conv_lhs => rw [hdecomp, map_add, map_add]
+    rw [G1.starProjection_eq_self_iff.mpr (hKG1 _ (G1.starProjection_apply_mem x)),
+      G1.starProjection_apply_eq_zero_iff.mpr (hKG1o _ (G1ᗮ.starProjection_apply_mem x)), add_zero]
+  have hcomm2 (x : E) :
+      G1ᗮ.starProjection (K x) = K (G1ᗮ.starProjection x) := by
+    have h1 := G1.starProjection_add_starProjection_orthogonal (K x)
+    have h2 := G1.starProjection_add_starProjection_orthogonal x
+    have h3 : K (G1.starProjection x) + K (G1ᗮ.starProjection x) = K x := by rw [← map_add, h2]
+    rw [hcomm1] at h1; exact add_left_cancel (h1.trans h3.symm)
+  refine ⟨hcomm1, hcomm2, ?_, ?_, ?_⟩
+  · refine fun x ↦ norm_apply_le_of_diagonal b hKeig hlamMax_nn x fun j ↦ Or.inr ?_
+    rw [abs_of_nonneg (hev_nn j)]
+    exact sub_le_sub_left (div_le_div_of_nonneg_right (hmin j) hApos.le) 1
+  · refine fun x hx ↦ norm_apply_le_of_diagonal b hKeig hlam1_nn x fun j ↦ ?_
+    rcases le_or_gt (a j) (E0 + c₁) with hj | hj
+    · exact Or.inl ((horth_coord _ _).mp hx j hj)
+    · rw [abs_of_nonneg (hev_nn j)]
+      exact Or.inr (sub_le_sub_left (div_le_div_of_nonneg_right hj.le hApos.le) 1)
+  · intro τ g hgG0 hgnorm
+    let ev (j : ι) : ℝ := 1 - a j / A
+    have hev_lo (j : ι) (hj : a j ≤ E0 + c₀) :
+        lam0 ≤ ev j := by
+      dsimp only [ev, lam0]; have := div_le_div_of_nonneg_right hj hApos.le; linarith
+    let gtraj (n : ℕ) : E :=
+      ∑ j, (((ev j)⁻¹ ^ (τ - n) : ℝ) : ℂ) • (inner ℂ (b j) g •
+        b j)
+    have hgtraj_G0 (n : ℕ) : gtraj n ∈ G0 := by
+      refine Submodule.sum_mem _ fun j _ ↦ ?_
+      by_cases hj : a j ≤ E0 + c₀
+      · exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩))
+      · rw [(hmem_coord _ _).mp hgG0 j (lt_of_not_ge hj), zero_smul, smul_zero]; exact zero_mem _
+    have hgtraj_tau : gtraj τ = g := by
+      simp only [gtraj, Nat.sub_self, pow_zero, Complex.ofReal_one, one_smul]
+      exact b.sum_repr' g
+    have hgtraj_step (n : ℕ) (hn : n < τ) : K (gtraj n) = gtraj (n + 1) := by
+      simp only [gtraj, map_sum, map_smul, hKeig]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      by_cases hj : a j ≤ E0 + c₀
+      · have hev0 : ev j ≠ 0 := (lt_of_lt_of_le hlam0_pos (hev_lo j hj)).ne'
+        have hexp : τ - n = (τ - (n + 1)) + 1 := by omega
+        rw [smul_smul, smul_smul, smul_smul, hexp, pow_succ]
+        congr 1
+        have hreal : (ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ * ev j = (ev j)⁻¹ ^ (τ - (n + 1)) := by
+          rw [mul_assoc, inv_mul_cancel₀ hev0, mul_one]
+        have hcast : (((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) * ((ev j : ℝ) : ℂ) =
+            (((ev j)⁻¹ ^ (τ - (n + 1)) : ℝ) : ℂ) := by exact_mod_cast hreal
+        have hmul_eq : (((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) *
+            (inner ℂ (b j) g * ((1 - a j / A : ℝ) : ℂ)) =
+            ((((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) * ((ev j : ℝ) : ℂ)) *
+              inner ℂ (b j) g := by dsimp only [ev]; ring
+        rw [mul_assoc, hmul_eq, hcast]
+      · simp only [(hmem_coord _ _).mp hgG0 j (lt_of_not_ge hj), zero_smul, smul_zero]
+    have hKlow_G0 {x : E} (hx : x ∈ G0) : lam0 * ‖x‖ ≤ ‖K x‖ := by
+      refine le_norm_apply_of_diagonal b hKeig hlam0_pos.le x fun j ↦ ?_
+      rcases le_or_gt (a j) (E0 + c₀) with hj | hj
+      · exact Or.inr (hev_lo j hj)
+      · exact Or.inl ((hmem_coord _ _).mp hx j hj)
+    have hgtraj_ne (n : ℕ) (hn : n ≤ τ) : gtraj n ≠ 0 := by
+      intro hzero
+      have hgrow : ∀ m, n + m ≤ τ → gtraj (n + m) = 0 := by
+        intro m; induction m with
+        | zero => intro _; simpa using hzero
+        | succ m ih =>
+          intro hm
+          rw [show n + (m + 1) = (n + m) + 1 by omega, ← hgtraj_step (n + m) (by omega),
+            ih (by omega), map_zero]
+      have htau0 := hgrow (τ - n) (by omega)
+      rw [Nat.add_sub_of_le hn, hgtraj_tau] at htau0
+      rw [htau0, norm_zero] at hgnorm; norm_num at hgnorm
+    refine ⟨fun n ↦ ((‖gtraj n‖⁻¹ : ℝ) : ℂ) • gtraj n, fun n ↦ ‖gtraj (n + 1)‖ / ‖gtraj n‖,
+      fun n hn ↦ ⟨Submodule.smul_mem G0 _ (hgtraj_G0 n), ?_⟩, ?_, fun n hn ↦ ⟨?_, ?_⟩⟩
+    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n hn)
+      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le),
+        inv_mul_cancel₀ hpos.ne']
+    · dsimp only; rw [hgtraj_tau, hgnorm, inv_one, Complex.ofReal_one, one_smul]
+    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n (by omega))
+      rw [le_div_iff₀ hpos, ← hgtraj_step n hn]; exact hKlow_G0 (hgtraj_G0 n)
+    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n (by omega))
+      have hpos1 : 0 < ‖gtraj (n + 1)‖ := norm_pos_iff.mpr (hgtraj_ne (n + 1) (by omega))
+      dsimp only
+      rw [map_smul, hgtraj_step n hn, ← Complex.coe_smul, smul_smul]
+      congr 1
+      have : (‖gtraj (n + 1)‖ / ‖gtraj n‖)⁻¹ * ‖gtraj n‖⁻¹ = ‖gtraj (n + 1)‖⁻¹ := by
+        field_simp [hpos.ne', hpos1.ne']
+      exact_mod_cast this
 
 /-- **Spectral properties and normalized reverse trajectory of `K = 1 - A⁻¹ • H`.** For
 `0 ≤ c₀ < c₁ < etaLD` and `A = affineFilterScale L etaLD`, `K` commutes with `G(c₁).starProjection`,
@@ -498,146 +668,11 @@ theorem affineFilter_spectral_properties {L q : ℕ} (hq : 0 < q)
       hRaw.toEuclideanCLM_eigenvectorBasis, smul_smul, Complex.ofReal_sub, Complex.ofReal_one,
       sub_smul, one_smul]
     congr 2; rw [Complex.ofReal_div, div_eq_inv_mul, Complex.ofReal_inv]; rfl
-  have hKsymm : (K : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] _).IsSymmetric :=
-    Matrix.isSymmetric_toEuclideanLin_iff.mpr
-      (isHermitian_one.sub (hRaw.smul (by simp [isSelfAdjoint_iff])))
-  have hKinner (j : Fin L → Fin q) (x : EuclideanSpace ℂ (Fin L → Fin q)) :
-      inner ℂ (hRaw.eigenvectorBasis j) (K x) =
-        ((1 - hRaw.eigenvalues j / A : ℝ) : ℂ) * inner ℂ (hRaw.eigenvectorBasis j) x := by
-    rw [show inner ℂ (hRaw.eigenvectorBasis j) (K x) = inner ℂ (K (hRaw.eigenvectorBasis j)) x
-      from (hKsymm _ _).symm, hKeig j, inner_smul_left, Complex.conj_ofReal]
-  have hmem_coord (c : ℝ) (x : EuclideanSpace ℂ (Fin L → Fin q)) :
-      x ∈ Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c ↔
-        ∀ j, c < hRaw.eigenvalues j → inner ℂ (hRaw.eigenvectorBasis j) x = 0 := by
-    simp only [Submodule.mem_spectralSpanLE_iff, OrthonormalBasis.repr_apply_apply]
-  have horth_coord (c : ℝ) (x : EuclideanSpace ℂ (Fin L → Fin q)) :
-      x ∈ (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c)ᗮ ↔
-        ∀ j, hRaw.eigenvalues j ≤ c → inner ℂ (hRaw.eigenvectorBasis j) x = 0 :=
-    mem_orthogonal_spectralSpanLE_iff _ _ c x
-  have hKG1 : ∀ x ∈ G1, K x ∈ G1 := fun x hx ↦ (hmem_coord _ _).mpr fun j hj ↦ by
-    rw [hKinner, (hmem_coord _ _).mp hx j hj, mul_zero]
-  have hKG1o : ∀ x ∈ G1ᗮ, K x ∈ G1ᗮ := fun x hx ↦ (horth_coord _ _).mpr fun j hj ↦ by
-    rw [hKinner, (horth_coord _ _).mp hx j hj, mul_zero]
-  have hcomm1 (x : EuclideanSpace ℂ (Fin L → Fin q)) :
-      G1.starProjection (K x) = K (G1.starProjection x) := by
-    have hdecomp : x = G1.starProjection x + G1ᗮ.starProjection x :=
-      (G1.starProjection_add_starProjection_orthogonal x).symm
-    conv_lhs => rw [hdecomp, map_add, map_add]
-    rw [G1.starProjection_eq_self_iff.mpr (hKG1 _ (G1.starProjection_apply_mem x)),
-      G1.starProjection_apply_eq_zero_iff.mpr (hKG1o _ (G1ᗮ.starProjection_apply_mem x)), add_zero]
-  have hcomm2 (x : EuclideanSpace ℂ (Fin L → Fin q)) :
-      G1ᗮ.starProjection (K x) = K (G1ᗮ.starProjection x) := by
-    have h1 := G1.starProjection_add_starProjection_orthogonal (K x)
-    have h2 := G1.starProjection_add_starProjection_orthogonal x
-    have h3 : K (G1.starProjection x) + K (G1ᗮ.starProjection x) = K x := by rw [← map_add, h2]
-    rw [hcomm1] at h1; exact add_left_cancel (h1.trans h3.symm)
   have hev_nn (j : Fin L → Fin q) : 0 ≤ 1 - hRaw.eigenvalues j / A := by
     rw [sub_nonneg, div_le_one hApos]; dsimp only [A, affineFilterScale]
     linarith only [(heig j).2, hc₀, hsep, hc₁]
-  refine ⟨hcomm1, hcomm2, ?_, ?_, ?_⟩
-  · intro x
-    have hsq : ‖K x‖ ^ 2 ≤ (lamMax * ‖x‖) ^ 2 := by
-      rw [← hRaw.eigenvectorBasis.sum_sq_norm_inner_right (K x), mul_pow,
-        ← hRaw.eigenvectorBasis.sum_sq_norm_inner_right x, Finset.mul_sum]
-      refine Finset.sum_le_sum fun j _ ↦ ?_
-      rw [hKinner, norm_mul, mul_pow, Complex.norm_real, Real.norm_of_nonneg (hev_nn j)]
-      have hhi : 1 - hRaw.eigenvalues j / A ≤ lamMax := by
-        dsimp only [lamMax]
-        have := div_le_div_of_nonneg_right (minEigenvalue_le hRaw j) hApos.le; linarith
-      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (hev_nn j) hhi 2) (sq_nonneg _)
-    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hlamMax_nn (norm_nonneg _))
-      two_ne_zero).mp hsq
-  · intro x hx
-    have hsq : ‖K x‖ ^ 2 ≤ (lam1 * ‖x‖) ^ 2 := by
-      rw [← hRaw.eigenvectorBasis.sum_sq_norm_inner_right (K x), mul_pow,
-        ← hRaw.eigenvectorBasis.sum_sq_norm_inner_right x, Finset.mul_sum]
-      refine Finset.sum_le_sum fun j _ ↦ ?_
-      by_cases hj : hRaw.eigenvalues j ≤ minEigenvalue hRaw + c₁
-      · rw [hKinner, (horth_coord _ _).mp hx j hj, mul_zero, norm_zero, zero_pow two_ne_zero,
-          mul_zero]
-      · rw [hKinner, norm_mul, mul_pow, Complex.norm_real, Real.norm_of_nonneg (hev_nn j)]
-        have hhi : 1 - hRaw.eigenvalues j / A ≤ lam1 := by
-          dsimp only [lam1]
-          have := div_le_div_of_nonneg_right (le_of_not_ge hj) hApos.le; linarith
-        exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (hev_nn j) hhi 2) (sq_nonneg _)
-    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hlam1_nn (norm_nonneg _))
-      two_ne_zero).mp hsq
-  · intro τ g hgG0 hgnorm
-    let ev (j : Fin L → Fin q) : ℝ := 1 - hRaw.eigenvalues j / A
-    have hev_lo (j : Fin L → Fin q) (hj : hRaw.eigenvalues j ≤ minEigenvalue hRaw + c₀) :
-        lam0 ≤ ev j := by
-      dsimp only [ev, lam0]; have := div_le_div_of_nonneg_right hj hApos.le; linarith
-    let gtraj (n : ℕ) : EuclideanSpace ℂ (Fin L → Fin q) :=
-      ∑ j, (((ev j)⁻¹ ^ (τ - n) : ℝ) : ℂ) • (inner ℂ (hRaw.eigenvectorBasis j) g •
-        hRaw.eigenvectorBasis j)
-    have hgtraj_G0 (n : ℕ) : gtraj n ∈ G0 := by
-      refine Submodule.sum_mem _ fun j _ ↦ ?_
-      by_cases hj : hRaw.eigenvalues j ≤ minEigenvalue hRaw + c₀
-      · exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩))
-      · rw [(hmem_coord _ _).mp hgG0 j (lt_of_not_ge hj), zero_smul, smul_zero]; exact zero_mem _
-    have hgtraj_tau : gtraj τ = g := by
-      simp only [gtraj, Nat.sub_self, pow_zero, Complex.ofReal_one, one_smul]
-      exact hRaw.eigenvectorBasis.sum_repr' g
-    have hgtraj_step (n : ℕ) (hn : n < τ) : K (gtraj n) = gtraj (n + 1) := by
-      simp only [gtraj, map_sum, map_smul, hKeig]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      by_cases hj : hRaw.eigenvalues j ≤ minEigenvalue hRaw + c₀
-      · have hev0 : ev j ≠ 0 := (lt_of_lt_of_le hlam0_pos (hev_lo j hj)).ne'
-        have hexp : τ - n = (τ - (n + 1)) + 1 := by omega
-        rw [smul_smul, smul_smul, smul_smul, hexp, pow_succ]
-        congr 1
-        have hreal : (ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ * ev j = (ev j)⁻¹ ^ (τ - (n + 1)) := by
-          rw [mul_assoc, inv_mul_cancel₀ hev0, mul_one]
-        have hcast : (((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) * ((ev j : ℝ) : ℂ) =
-            (((ev j)⁻¹ ^ (τ - (n + 1)) : ℝ) : ℂ) := by exact_mod_cast hreal
-        have hmul_eq : (((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) *
-            (inner ℂ (hRaw.eigenvectorBasis j) g * ((1 - hRaw.eigenvalues j / A : ℝ) : ℂ)) =
-            ((((ev j)⁻¹ ^ (τ - (n + 1)) * (ev j)⁻¹ : ℝ) : ℂ) * ((ev j : ℝ) : ℂ)) *
-              inner ℂ (hRaw.eigenvectorBasis j) g := by dsimp only [ev]; ring
-        rw [mul_assoc, hmul_eq, hcast]
-      · simp only [(hmem_coord _ _).mp hgG0 j (lt_of_not_ge hj), zero_smul, smul_zero]
-    have hKlow_G0 {x : EuclideanSpace ℂ (Fin L → Fin q)} (hx : x ∈ G0) : lam0 * ‖x‖ ≤ ‖K x‖ := by
-      have hsq : (lam0 * ‖x‖) ^ 2 ≤ ‖K x‖ ^ 2 := by
-        rw [← hRaw.eigenvectorBasis.sum_sq_norm_inner_right (K x), mul_pow,
-          ← hRaw.eigenvectorBasis.sum_sq_norm_inner_right x, Finset.mul_sum]
-        refine Finset.sum_le_sum fun j _ ↦ ?_
-        by_cases hj : hRaw.eigenvalues j ≤ minEigenvalue hRaw + c₀
-        · rw [hKinner, norm_mul, mul_pow, Complex.norm_real,
-            Real.norm_of_nonneg (hlam0_pos.le.trans (hev_lo j hj))]
-          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hlam0_pos.le (hev_lo j hj) 2)
-            (sq_nonneg _)
-        · rw [hKinner, (hmem_coord _ _).mp hx j (lt_of_not_ge hj), mul_zero, norm_zero,
-            zero_pow two_ne_zero, mul_zero]
-      exact (pow_le_pow_iff_left₀ (mul_nonneg hlam0_pos.le (norm_nonneg _)) (norm_nonneg _)
-        two_ne_zero).mp hsq
-    have hgtraj_ne (n : ℕ) (hn : n ≤ τ) : gtraj n ≠ 0 := by
-      intro hzero
-      have hgrow : ∀ m, n + m ≤ τ → gtraj (n + m) = 0 := by
-        intro m; induction m with
-        | zero => intro _; simpa using hzero
-        | succ m ih =>
-          intro hm
-          rw [show n + (m + 1) = (n + m) + 1 by omega, ← hgtraj_step (n + m) (by omega),
-            ih (by omega), map_zero]
-      have htau0 := hgrow (τ - n) (by omega)
-      rw [Nat.add_sub_of_le hn, hgtraj_tau] at htau0
-      rw [htau0, norm_zero] at hgnorm; norm_num at hgnorm
-    refine ⟨fun n ↦ ((‖gtraj n‖⁻¹ : ℝ) : ℂ) • gtraj n, fun n ↦ ‖gtraj (n + 1)‖ / ‖gtraj n‖,
-      fun n hn ↦ ⟨Submodule.smul_mem G0 _ (hgtraj_G0 n), ?_⟩, ?_, fun n hn ↦ ⟨?_, ?_⟩⟩
-    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n hn)
-      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le),
-        inv_mul_cancel₀ hpos.ne']
-    · dsimp only; rw [hgtraj_tau, hgnorm, inv_one, Complex.ofReal_one, one_smul]
-    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n (by omega))
-      rw [le_div_iff₀ hpos, ← hgtraj_step n hn]; exact hKlow_G0 (hgtraj_G0 n)
-    · have hpos : 0 < ‖gtraj n‖ := norm_pos_iff.mpr (hgtraj_ne n (by omega))
-      have hpos1 : 0 < ‖gtraj (n + 1)‖ := norm_pos_iff.mpr (hgtraj_ne (n + 1) (by omega))
-      dsimp only
-      rw [map_smul, hgtraj_step n hn, ← Complex.coe_smul, smul_smul]
-      congr 1
-      have : (‖gtraj (n + 1)‖ / ‖gtraj n‖)⁻¹ * ‖gtraj n‖⁻¹ = ‖gtraj (n + 1)‖⁻¹ := by
-        field_simp [hpos.ne', hpos1.ne']
-      exact_mod_cast this
+  exact affine_diagonal_spectral_properties hRaw.eigenvectorBasis hRaw.eigenvalues hKeig hApos
+    (minEigenvalue_le hRaw) hev_nn hlam0_pos hlam1_nn hlamMax_nn
 
 end TrimLeakageAndTrajectory
 

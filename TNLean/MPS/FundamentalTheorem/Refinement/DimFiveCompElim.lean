@@ -3,7 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Transpose Power Compatibility and Compression Elimination at Dimension Five
@@ -27,6 +37,8 @@ elimination of the `(n - 1, 1)`, `(n - 2, 1)`, and `(n - 1, 2)` compression bran
 - `arXiv:1708.00029`, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
 
@@ -35,8 +47,7 @@ namespace Matrix
 /-! ## Section 1: Transpose compatibility of subspace powers and rank-`≤ 3` multiplication bounds -/
 
 /-- Powers of a matrix subspace `S ≤ M_d(ℂ)` commute with matrix transpose:
-`(Sᵀ) ^ k = (S ^ k)ᵀ`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`(Sᵀ) ^ k = (S ^ k)ᵀ`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem pow_map_transpose {d : ℕ} (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
     ∀ k : ℕ, (S.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) ^ k =
       (S ^ k).map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap
@@ -58,8 +69,7 @@ theorem pow_map_transpose {d : ℕ} (S : Submodule ℂ (Matrix (Fin d) (Fin d) �
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`), left
 multiplication `S ^ q → S ^ (q + 1)` by any element `X ∈ S` has rank at most `3`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_mulLeft_le_three_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -102,8 +112,7 @@ theorem finrank_mulLeft_le_three_of_pow_four {d q : ℕ}
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`), right
 multiplication `S ^ q → S ^ (q + 1)` by any element `X ∈ S` has rank at most `3`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_mulRight_le_three_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -136,8 +145,7 @@ theorem finrank_mulRight_le_three_of_pow_four {d q : ℕ}
 /-- Elimination of rank-one target compression at a minimal dimension-five counterexample: no
 subspace `V ≤ S ^ q` of dimension at least `3` can be mapped by `S` into a `1`-dimensional line
 `ℂ ∙ C`. In particular, neither `(n - 1, 1)`- nor `(n - 2, 1)`-compression can occur.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem elim_comp_one_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hd : 2 ≤ d)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -244,8 +252,7 @@ theorem elim_comp_one_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (Fin d)
 
 /-- Elimination of `(n - 1, 2)`-compression at a minimal dimension-five counterexample: no
 codimension-`1` subspace `V ≤ S ^ q` can be mapped by `S` into a `2`-dimensional subspace
-`W ≤ S ^ (q + 1)`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`W ≤ S ^ (q + 1)`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem elim_comp_pred_two_of_pow_four {d q : ℕ} {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),

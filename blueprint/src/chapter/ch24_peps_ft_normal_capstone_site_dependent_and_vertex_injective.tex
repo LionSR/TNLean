@@ -744,51 +744,6 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     (Lemma~\ref{thm:peps_torusUniformBondDim_of_translationInvariant}).
 \end{proof}
 
-\begin{lemma}[Uniqueness of finite product factors]%
-    \label{thm:peps_product_factor_uniqueness}
-    \lean{Fintype.exists_scalars_of_prod_eq}
-    \leanok
-    Let $I$ be finite, let $\mathbb K$ be a field, and let
-    $f_i,g_i:X_i\to\mathbb K$. Suppose there is $a^0\in\prod_iX_i$
-    with $\prod_i f_i(a_i^0)\ne0$, and
-    $\prod_i f_i(a_i)=\prod_i g_i(a_i)$ for every $a\in\prod_iX_i$.
-    Then there are $c_i\ne0$ with $\prod_i c_i=1$ and
-    $g_i(x)=c_i f_i(x)$ for every $i$ and $x\in X_i$.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Uniqueness of finite product
-        factors'']{QICLean2026Blueprint}.
-    All $f_i(a_i^0)$ and $g_i(a_i^0)$ are nonzero. Put
-    $c_i=g_i(a_i^0)/f_i(a_i^0)$; equality at $a^0$ gives
-    $\prod_i c_i=1$. Varying only coordinate $i$ and cancelling the
-    other nonzero factors gives $g_i(x)=c_i f_i(x)$.
-\end{proof}
-
-\begin{lemma}[Proportionality of directional matrix factors]%
-    \label{thm:peps_directional_product_factors}
-    \lean{Matrix.GeneralLinearGroup.exists_directional_scalars_of_prod_translate_eq}
-    \leanok
-    Let $I$ be finite and $P$ a finite additive monoid. Let
-    $D_r>0$ and $E_{r,p}\in\GL(D_r,\C)$ for $r\in I$ and $p\in P$.
-    Suppose that for every $t\in P$ and every independent family of pairs
-    $(a_{r,p},b_{r,p})$,
-    \begin{align}
-        \prod_{r,p} E_{r,p}(a_{r,p},b_{r,p})
-         & =\prod_{r,p} E_{r,p+t}(a_{r,p},b_{r,p}).\notag
-    \end{align}
-    Then $E_{r,p}=\alpha_{r,p}E_{r,0}$ for nonzero scalars $\alpha_{r,p}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_product_factor_uniqueness}
-    This is~\cite[``Proportionality of directional matrix
-        factors'']{QICLean2026Blueprint}.
-    Each invertible matrix on a nonzero space has a nonzero entry.
-    Choosing one such entry for each factor gives a nonzero reference product.
-    Lemma~\ref{thm:peps_product_factor_uniqueness}, applied to the
-    translation by $t$, gives proportionality of its factors. Take $t=p$
-    and inspect the factor at position zero.
-\end{proof}
-
 \begin{lemma}[Reindexing physical product maps]%
     \label{thm:peps_physical_product_reindex}
     \lean{Matrix.piKronecker_mulVec_reindex_columns}
@@ -1189,7 +1144,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $Q_r$ on every edge of direction $r$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_common_local_translation_orbit,thm:peps_independent_leg_physical_image,thm:peps_common_map_reflects_invariance,thm:peps_independent_port_coefficient,thm:peps_independent_port_translation,thm:peps_directional_product_factors}
+    \uses{thm:peps_common_local_translation_orbit, thm:peps_independent_leg_physical_image,
+        thm:peps_common_map_reflects_invariance, thm:peps_independent_port_coefficient,
+        thm:peps_independent_port_translation}
     The local translation orbit and independent-leg contraction give
     $\Coeff_A=F^{\otimes V}R_E$. Since $F$ is injective, reflection through
     this common product map makes $R_E$ translation invariant. Reindexing

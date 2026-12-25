@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.Unitary
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import QICLean.Circuit.Model.Unitary
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A fixed depth-two circuit with dressed interval truncations
@@ -25,6 +26,8 @@ left cut, its retained circuit is dressed by `w` on the leftmost even site.
 These are project counterexample constructions, not a definition of a canonical
 MPU truncation or a proof of the source's anomaly detection assertion.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 
@@ -231,10 +234,12 @@ theorem pairCircuitLayer_second_retained (τ : Equiv.Perm κ)
   cases b <;> simp [pairCircuitLayer, Layer.ofCells, pairCircuitBond, pairedBond_subset_cells,
     dressedCircuitMatchings, and_comm, Finset.mem_image, Prod.mk.injEq]
 
-private def firstPairFactors (u w : unitary (Matrix (Fin d) (Fin d) ℂ))
+/-- The first factor of the pair of on-site unitaries selected by the bit `b`. -/
+def firstPairFactors (u w : unitary (Matrix (Fin d) (Fin d) ℂ))
     (b : Bool) : Matrix (Fin d) (Fin d) ℂ := if b then u else w * u
 
-private def secondPairFactors (w : unitary (Matrix (Fin d) (Fin d) ℂ))
+/-- The second factor of the pair of on-site unitaries selected by the bit `b`. -/
+def secondPairFactors (w : unitary (Matrix (Fin d) (Fin d) ℂ))
     (b : Bool) : Matrix (Fin d) (Fin d) ℂ := if b then 1 else star (w : Matrix _ _ ℂ)
 
 private theorem firstPairFactors_unitary (u w : unitary (Matrix (Fin d) (Fin d) ℂ))
@@ -258,10 +263,10 @@ noncomputable def dressedPairCircuit (τ : Equiv.Perm κ)
     UnitaryCircuit (pairCircuitGeometry (dressedCircuitMatchings τ)) (fun _ ↦ Fin d) :=
   (UnitaryCircuit.ofLayer (pairCircuitLayer (dressedCircuitMatchings τ) false
       (firstPairFactors u w) S)
-    (forall_isUnitary_pairCircuitLayer _ _ _ (firstPairFactors_unitary u w) S)).comp
+    (forall_isUnitary_pairCircuitLayer _ _ _ (by exact firstPairFactors_unitary u w) S)).comp
   (UnitaryCircuit.ofLayer (pairCircuitLayer (dressedCircuitMatchings τ) true
       (secondPairFactors w) (S.filter fun k ↦ τ k ∈ S))
-    (forall_isUnitary_pairCircuitLayer _ _ _ (secondPairFactors_unitary w) _))
+    (forall_isUnitary_pairCircuitLayer _ _ _ (by exact secondPairFactors_unitary w) _))
 
 omit [Fintype κ] in
 /-- The retained circuit has two layers. Source context: arXiv:2405.00439,

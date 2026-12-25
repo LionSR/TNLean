@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 
 /-!
 # The direct repainting of a square as a small-patch rewrite
@@ -19,7 +22,7 @@ readings of two guides uniform on the `n`-blocks that differ only on the block `
 radius `r` at given finite sets of true vertices, given patches of radius `u` on the net, and the
 two-owner condition of the readings near the block as a hypothesis
 (`exists_directRepainting_planeConditions`). The two-owner condition is
-`exists_directRepainting_footprintRatio_reading` for `2 u = ν n`.
+proved in `DyadicDirectRepaintingStep` for `2 u = ν n`.
 
 The untouched holes are the holes at the true vertices other than the corners of `S`; the
 affected holes are those at its corners. The specified parties are the parties of the labels of
@@ -40,6 +43,8 @@ the nine blocks around `S`, in the two guides.
   repainting by one small-patch rewrite (lines 507–527); Lemma 6.3 `lem:small-rewrite`,
   `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 

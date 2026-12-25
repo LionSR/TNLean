@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import QICLean.Representation.ZMod2Representation
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Real.Sqrt
 import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.Transfer
 
 /-!
 # AKLT state as a Matrix Product State
@@ -38,6 +41,8 @@ and proves its key properties.
 * Affleck, Kennedy, Lieb, Tasaki (1987) — original AKLT construction
 * RMP review (arXiv:2011.12127) Section III.A
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -92,32 +97,28 @@ lemma akltTensor_conjTranspose (k : Fin 3) :
     | 0 => (↑(1 / Real.sqrt 3) : ℂ) • !![1, 0; 0, -1]
     | 1 => (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) • !![0, 0; 1, 0]
     | 2 => -(↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) • !![0, 1; 0, 0] := by
-  fin_cases k <;> simp only [akltTensor] <;>
-    rw [show ∀ (c : ℂ) (M : Matrix (Fin 2) (Fin 2) ℂ), (c • M)ᴴ = star c • Mᴴ from
-      fun c M => conjTranspose_smul c M] <;>
-    simp only [Complex.star_def, Complex.conj_ofReal, map_neg] <;>
-    congr 1 <;>
-    ext a b <;> fin_cases a <;> fin_cases b <;>
-    simp [Matrix.conjTranspose_apply, star_one, star_zero, star_neg]
+  rw [Matrix.eta_fin_two (akltTensor k)ᴴ]
+  fin_cases k <;> simp [akltTensor]
+
+/-- The AKLT transfer map in matrix entries: off-diagonal entries are multiplied by `-1/3`, and the
+diagonal entries are mixed. -/
+theorem aklt_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    Kraus.mapLM akltTensor X =
+      !![(X 0 0 + 2 * X 1 1) / 3, -X 0 1 / 3; -X 1 0 / 3, (2 * X 0 0 + X 1 1) / 3] := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
 
 /-- The identity is a fixed point of the AKLT transfer map: `E(I) = I`. -/
 theorem aklt_transferMap_one :
     Kraus.mapLM akltTensor 1 = 1 := by
+  rw [aklt_transferMap_apply]
   ext i j
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
-    akltTensor_conjTranspose]
-  fin_cases i <;> fin_cases j <;>
-    simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
-      smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
-      cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
-      zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
-      neg_cons, neg_zero, Matrix.neg_empty, ne_eq, zero_ne_one, one_ne_zero,
-      not_false_eq_true, one_apply_eq, one_apply_ne, neg_mul, neg_neg] <;> (
-      rw [div_mul_div_comm, ← _root_.mul_inv_rev, ← sq, ← sq,
-        Complex.ofReal_sqrt_sq 3 (by positivity),
-        Complex.ofReal_sqrt_sq 2 (by positivity)]
-      norm_num)
+  fin_cases i <;> fin_cases j <;> norm_num
 
 /-! ### Normality (2-block injectivity) -/
 
@@ -131,63 +132,43 @@ private lemma aklt_coeff_ne_zero :
   mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
     (Complex.ofReal_ne_zero.mpr (by positivity))
 
+private lemma aklt_coeff_mul_self_ne_zero :
+    -((↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3)) ≠ 0 :=
+  neg_ne_zero.mpr (mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
+    (Complex.ofReal_ne_zero.mpr (by positivity)))
+
+private lemma single_in_wordSpan {i j : Fin 3} {a b : Fin 2} {c : ℂ} (hc : c ≠ 0)
+    (h : akltTensor i * akltTensor j = c • Matrix.single a b 1) :
+    Matrix.single a b (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 :=
+  (Submodule.smul_mem_iff _ hc).mp (h ▸ product_in_wordSpan i j)
+
 private lemma single_00_in_wordSpan :
     Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
   -- A¹ * A² = -(c₁²) e₀₀ for c₁ = √2/√3
-  have hne : (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-      (Complex.ofReal_ne_zero.mpr (by positivity))
-  have h : akltTensor 1 * akltTensor 2 =
-      -(↑(Real.sqrt 2 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) •
-        Matrix.single 0 0 1 := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [akltTensor, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul, Matrix.single]
-  have hmem := product_in_wordSpan 1 2
-  rw [h] at hmem
-  exact (Submodule.smul_mem_iff _ (neg_ne_zero.mpr hne)).mp hmem
+  refine single_in_wordSpan (i := 1) (j := 2) aklt_coeff_mul_self_ne_zero ?_
+  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
+  simp [akltTensor, Matrix.single, funext_iff]
 
 private lemma single_11_in_wordSpan :
     Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
   -- A² * A¹ = -(c₁²) e₁₁
-  have hne : (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-      (Complex.ofReal_ne_zero.mpr (by positivity))
-  have h : akltTensor 2 * akltTensor 1 =
-      -(↑(Real.sqrt 2 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) •
-        Matrix.single 1 1 1 := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [akltTensor, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul, Matrix.single]
-  have hmem := product_in_wordSpan 2 1
-  rw [h] at hmem
-  exact (Submodule.smul_mem_iff _ (neg_ne_zero.mpr hne)).mp hmem
+  refine single_in_wordSpan (i := 2) (j := 1) aklt_coeff_mul_self_ne_zero ?_
+  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
+  simp [akltTensor, Matrix.single, funext_iff]
 
 private lemma single_01_in_wordSpan :
     Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
   -- A⁰ * A¹ = (c₀ c₁) e₀₁
-  suffices h : akltTensor 0 * akltTensor 1 =
-      (↑(1 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) •
-        Matrix.single 0 1 1 by
-    rw [show Matrix.single (0 : Fin 2) 1 (1 : ℂ) =
-        (↑(1 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ)⁻¹ •
-          (akltTensor 0 * akltTensor 1) from by
-      rw [h, smul_smul, inv_mul_cancel₀ aklt_coeff_ne_zero, one_smul]]
-    exact Submodule.smul_mem _ _ (product_in_wordSpan 0 1)
-  ext a b; fin_cases a <;> fin_cases b <;>
-    simp [akltTensor, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul, Matrix.single]
+  refine single_in_wordSpan (i := 0) (j := 1) aklt_coeff_ne_zero ?_
+  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
+  simp [akltTensor, Matrix.single]
 
 private lemma single_10_in_wordSpan :
     Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan akltTensor 2 := by
   -- A⁰ * A² = (c₀ c₁) e₁₀ (the double negation gives positive)
-  suffices h : akltTensor 0 * akltTensor 2 =
-      (↑(1 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) •
-        Matrix.single 1 0 1 by
-    rw [show Matrix.single (1 : Fin 2) 0 (1 : ℂ) =
-        (↑(1 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) : ℂ)⁻¹ •
-          (akltTensor 0 * akltTensor 2) from by
-      rw [h, smul_smul, inv_mul_cancel₀ aklt_coeff_ne_zero, one_smul]]
-    exact Submodule.smul_mem _ _ (product_in_wordSpan 0 2)
-  ext a b; fin_cases a <;> fin_cases b <;>
-    simp [akltTensor, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul, Matrix.single]
+  refine single_in_wordSpan (i := 0) (j := 2) aklt_coeff_ne_zero ?_
+  rw [Matrix.eta_fin_two (Matrix.single _ _ _)]
+  simp [akltTensor, Matrix.single]
 
 /-- The AKLT tensor is 2-block injective: products of length 2 span M₂(ℂ). -/
 theorem aklt_isNBlkInjective_two : Kraus.IsNBlkInjective akltTensor 2 := by
@@ -225,31 +206,29 @@ def akltZ2Action :
       simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The real antisymmetric matrix `[[0, 1], [-1, 0]]` of the AKLT gauge. -/
+def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, 1; -1, 0]
 
 private lemma akltGaugeMat_det_ne_zero :
     akltGaugeMat.det ≠ 0 := by
   simp [akltGaugeMat, Matrix.det_fin_two]
 
-private def akltGaugeGL : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero akltGaugeMat akltGaugeMat_det_ne_zero
+/-- The AKLT gauge matrix as an invertible matrix. -/
+def akltGaugeGL : GL (Fin 2) ℂ :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero akltGaugeMat (by exact akltGaugeMat_det_ne_zero)
 
-@[simp] private lemma akltGaugeGL_val :
+@[simp] lemma akltGaugeGL_val :
     (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) = akltGaugeMat :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
 private lemma akltGaugeMat_sq : akltGaugeMat * akltGaugeMat = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [akltGaugeMat, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [akltGaugeMat, Matrix.one_fin_two]
 
 private lemma akltGaugeGL_inv_val :
     ((akltGaugeGL⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![0, -1; 1, 0] := by
   rw [Matrix.GeneralLinearGroup.coe_inv, akltGaugeGL_val]
-  refine Matrix.inv_eq_right_inv ?_
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltGaugeMat, Matrix.mul_apply, Fin.sum_univ_two]
+  exact Matrix.inv_eq_right_inv (by simp [akltGaugeMat, Matrix.one_fin_two])
 
 private lemma aklt_twisted_generator_eq (i : Fin 3) :
     twistedTensor akltTensor akltZ2Action (Multiplicative.ofAdd 1) i =
@@ -292,54 +271,49 @@ is recorded in `docs/paper-gaps/rmp_aklt_continuous_rotation_gap.tex`. -/
 
 /-- The first physical generator, a spin-1 `π`-rotation
 $\begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$. -/
-private def akltPhysP1 : Matrix (Fin 3) (Fin 3) ℂ :=
+def akltPhysP1 : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0]
 
 /-- The second physical generator, a commuting spin-1 `π`-rotation
 `diag(1, -1, -1)` about an orthogonal axis. -/
-private def akltPhysP2 : Matrix (Fin 3) (Fin 3) ℂ :=
+def akltPhysP2 : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1]
 
 private lemma akltPhysP1_sq : akltPhysP1 * akltPhysP1 = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltPhysP1, Matrix.mul_apply, Fin.sum_univ_three]
+  simp [akltPhysP1, Matrix.one_fin_three]
 
 private lemma akltPhysP2_sq : akltPhysP2 * akltPhysP2 = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltPhysP2, Matrix.mul_apply, Fin.sum_univ_three]
+  simp [akltPhysP2, Matrix.one_fin_three]
 
 private lemma akltPhysP1P2_comm : akltPhysP1 * akltPhysP2 = akltPhysP2 * akltPhysP1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltPhysP1, akltPhysP2, Matrix.mul_apply, Fin.sum_univ_three]
+  simp [akltPhysP1, akltPhysP2]
 
 private lemma akltPhysP1_conjTranspose : akltPhysP1ᴴ = akltPhysP1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [akltPhysP1, Matrix.conjTranspose_apply]
+  rw [Matrix.eta_fin_three akltPhysP1ᴴ]
+  simp [akltPhysP1]
 
 private lemma akltPhysP2_conjTranspose : akltPhysP2ᴴ = akltPhysP2 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [akltPhysP2, Matrix.conjTranspose_apply]
+  rw [Matrix.eta_fin_three akltPhysP2ᴴ]
+  simp [akltPhysP2]
 
 /-- The `Z₂ × Z₂` on-site representation on the spin-1 physical space.  The two
 generators act by two commuting spin-1 `π`-rotations about orthogonal axes. -/
 def akltZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.ofCommutingInvolutions akltPhysP1 akltPhysP2
-    akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
+    (by exact akltPhysP1_sq) (by exact akltPhysP2_sq) (by exact akltPhysP1P2_comm)
 
-@[simp] private lemma akltZ2Z2Action_10 :
+@[simp] lemma akltZ2Z2Action_10 :
     akltZ2Z2Action (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) = akltPhysP1 :=
   Matrix.ofCommutingInvolutions_ofAdd_10 akltPhysP1 akltPhysP2
     akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
 
-@[simp] private lemma akltZ2Z2Action_01 :
+@[simp] lemma akltZ2Z2Action_01 :
     akltZ2Z2Action (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) = akltPhysP2 :=
   Matrix.ofCommutingInvolutions_ofAdd_01 akltPhysP1 akltPhysP2
     akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
 
-@[simp] private lemma akltZ2Z2Action_11 :
+@[simp] lemma akltZ2Z2Action_11 :
     akltZ2Z2Action (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) =
       akltPhysP1 * akltPhysP2 :=
   Matrix.ofCommutingInvolutions_ofAdd_11 akltPhysP1 akltPhysP2
@@ -348,19 +322,17 @@ def akltZ2Z2Action :
 /-! #### Virtual gauges `σz` and `iσy σz` -/
 
 /-- The virtual gauge `σz = diag(1, -1)` for the second generator. -/
-private def akltGaugeZ : GL (Fin 2) ℂ :=
+def akltGaugeZ : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 0; 0, -1] (by norm_num [Matrix.det_fin_two])
 
-@[simp] private lemma akltGaugeZ_val :
+@[simp] lemma akltGaugeZ_val :
     (akltGaugeZ : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
 private lemma akltGaugeZ_sq :
     (!![(1 : ℂ), 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) *
         !![(1 : ℂ), 0; 0, -1] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
+  simp [Matrix.one_fin_two]
 
 private lemma akltGaugeZ_inv_val :
     ((akltGaugeZ⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] := by
@@ -378,9 +350,7 @@ private def akltGaugeYZ : GL (Fin 2) ℂ :=
 private lemma akltGaugeYZ_inv_val :
     ((akltGaugeYZ⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![0, -1; -1, 0] := by
   rw [Matrix.GeneralLinearGroup.coe_inv, akltGaugeYZ_val]
-  refine Matrix.inv_eq_right_inv ?_
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
+  exact Matrix.inv_eq_right_inv (by simp [Matrix.one_fin_two])
 
 /-- The two virtual gauges `iσy = [[0, 1], [-1, 0]]` and `σz = diag(1, -1)`
 implementing the `Z₂ × Z₂` symmetry anticommute: the physical generators commute,
@@ -389,8 +359,7 @@ obstruction distinguishing the AKLT phase. -/
 lemma aklt_gauge_anticomm :
     (!![(0 : ℂ), 1; -1, 0]) * !![(1 : ℂ), 0; 0, -1] =
       -(!![(1 : ℂ), 0; 0, -1] * !![(0 : ℂ), 1; -1, 0]) := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply]
+  simp
 
 private lemma aklt_gauge_anticomm' :
     (!![(1 : ℂ), 0; 0, -1]) * akltGaugeMat =
@@ -538,9 +507,8 @@ theorem akltTensor_twist_intertwine (g : Multiplicative (ZMod 2 × ZMod 2)) (i :
       T * R = R * A := by
     rw [h, mul_assoc, Units.inv_mul, mul_one]
   have hYZ : akltGaugeGL * akltGaugeZ = akltGaugeYZ := by
-    ext a b
-    simp only [Units.val_mul, akltGaugeGL_val, akltGaugeZ_val, akltGaugeYZ_val, akltGaugeMat]
-    fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    apply Units.ext
+    simp [akltGaugeMat]
   rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
   · simp [akltProjRep, akltRepX, twistedTensor_one]
   · simpa [akltProjRep, akltRepX] using key _ (aklt_twist_P1 i)

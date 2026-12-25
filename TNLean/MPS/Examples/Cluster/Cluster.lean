@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.Symmetry.StringOrder.StringOrder
-import TNLean.MPS.Examples.GHZ.GHZ
-import QICLean.Representation.ZMod2Representation
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Cohomology.CocycleCohomology
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state as a Matrix Product State
@@ -59,6 +61,8 @@ is injective and which lies in a non-trivial symmetry-protected topological
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008) —
   string order and local symmetry for finitely correlated states
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -144,62 +148,23 @@ private lemma cluster_prod_11 :
 
 /-! ### Normality (length-2 blocked injectivity) -/
 
-private lemma cluster_product_in_wordSpan (i j : Fin 2) :
-    clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
-  simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
-
-private lemma cluster_single_00_in_wordSpan :
-    Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 + clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_10_in_wordSpan :
-    Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 - clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_01_in_wordSpan :
-    Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 - clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
-private lemma cluster_single_11_in_wordSpan :
-    Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 + clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
 /-- The cluster tensor is `2`-block injective: products of length `2` span `M₂(ℂ)`. -/
 theorem cluster_isNBlkInjective_two : Kraus.IsNBlkInjective clusterTensor 2 := by
-  rw [Kraus.IsNBlkInjective]
-  apply (Submodule.eq_top_iff_forall_basis_mem
-    (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2
-  rintro ⟨i, j⟩
-  rw [Matrix.stdBasis_eq_single]
-  fin_cases i <;> fin_cases j
-  · exact cluster_single_00_in_wordSpan
-  · exact cluster_single_01_in_wordSpan
-  · exact cluster_single_10_in_wordSpan
-  · exact cluster_single_11_in_wordSpan
+  have hw (i j : Fin 2) : clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
+    simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
+  rw [Kraus.IsNBlkInjective, eq_top_iff]
+  intro M _
+  have hM : M = (M 0 0 + M 1 0) • (clusterTensor 0 * clusterTensor 0) +
+      (M 0 0 - M 1 0) • (clusterTensor 1 * clusterTensor 0) +
+      (M 0 1 + M 1 1) • (clusterTensor 0 * clusterTensor 1) +
+      (M 1 1 - M 0 1) • (clusterTensor 1 * clusterTensor 1) := by
+    rw [cluster_prod_00, cluster_prod_10, cluster_prod_01, cluster_prod_11]
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp <;> ring
+  rw [hM]
+  exact add_mem (add_mem (add_mem (Submodule.smul_mem _ _ (hw 0 0))
+    (Submodule.smul_mem _ _ (hw 1 0))) (Submodule.smul_mem _ _ (hw 0 1)))
+    (Submodule.smul_mem _ _ (hw 1 1))
 
 /-- The cluster tensor is normal: it is `2`-block-injective. -/
 theorem cluster_isNormal : Kraus.IsNormal clusterTensor :=
@@ -274,10 +239,6 @@ private lemma clusterBlocked_eq_complexOfInt (i : Fin 4) :
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [clusterBlockedInt]
 
-private lemma conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
-    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
-  ext i j; simp
-
 /-- The length-`2` blocked cluster tensor is injective: its four matrices span
 `M₂(ℂ)`.  This is the blocked-tensor form of `cluster_isNBlkInjective_two`. -/
 theorem clusterBlocked_isInjective : Kraus.IsInjective clusterBlocked := by
@@ -344,7 +305,7 @@ generators act by `σx ⊗ I` and `I ⊗ σx`. -/
 def clusterZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.ofCommutingInvolutions clusterPhysX1 clusterPhysX2
-    clusterPhysX1_sq clusterPhysX2_sq clusterPhysX1X2_comm
+    (by exact clusterPhysX1_sq) (by exact clusterPhysX2_sq) (by exact clusterPhysX1X2_comm)
 
 /-- The first generator acts by `σx ⊗ I`. -/
 @[simp] lemma clusterZ2Z2Action_10 :

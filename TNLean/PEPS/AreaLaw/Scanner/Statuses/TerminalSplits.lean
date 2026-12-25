@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
-import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 
 /-!
 # Terminal splitting of actual designated supports
@@ -19,6 +23,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, Lemma 9.1(1), and `06-transport.tex`, lines 336–352,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.Transfer
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.Tensor.Gauge.TPGauge
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Perron–Frobenius gauges for irreducible MPS tensors
@@ -54,6 +57,8 @@ translation-invariant canonical-form proof.
   proof lines 816--826.
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6.
 -/
+
+@[expose] public section
 
 open MPTensor
 

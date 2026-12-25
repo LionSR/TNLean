@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 
 /-!
 # Depth-0 disorder removal and spectral helpers for `2 × 2` regular PEPS parents
@@ -25,6 +27,8 @@ Source: SCP10, arXiv:1001.3807, Section 5 and Observation 6.6
 (`Papers/1001.3807/paper_v3.tex`, lines 1440–1525, 1888–1915); see
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder MatrixOrder
@@ -393,7 +397,9 @@ def torusLabelledPlaquetteGroundSpaceHet (a : TV → (Fin 4 → G) → Fin d →
     Submodule ℂ (RP (PR q) → ℂ) :=
   Submodule.span ℂ (Set.range (torusLabelledPlaquetteOpenWeightHet a q))
 
-private def plaquetteGroundSpaceHetES (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
+/-- The ground space of a plaquette for inhomogeneous tensors, in the Euclidean space of
+configurations. -/
+def plaquetteGroundSpaceHetES (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ (RP (PR q))) :=
   (torusLabelledPlaquetteGroundSpaceHet a q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
 

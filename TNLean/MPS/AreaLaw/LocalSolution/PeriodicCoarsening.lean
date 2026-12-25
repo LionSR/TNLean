@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Data.Nat.Dist
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
-import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Sharp coarsening of a periodic one-dimensional chain
@@ -21,6 +25,8 @@ chain with an open interval, and use the actual cyclic physical distance.
 
 Source: Hastings, arXiv:cond-mat/0508554v3, lines 609–639 and 676–695.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

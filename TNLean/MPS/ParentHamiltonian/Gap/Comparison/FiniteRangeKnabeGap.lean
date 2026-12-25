@@ -3,11 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Finite-range Knabe gap for MPS parent Hamiltonians
@@ -18,11 +26,9 @@ finite-range Knabe inequality.  The resulting periodic gap is
 
 \(\delta = (m\gamma - (R - 1)^2)/(m - R + 1)\).
 
-For a primitive MPS, the open-chain martingale estimate provides
-\(\gamma = (1 - \varepsilon_l\sqrt{l + 1})^2\) at range \(R = l + 1\).  Choosing \(m\) so that
-\(l^2 < m\gamma\) gives a positive periodic gap uniformly for \(N \geq 2m\).
-Taking a minimum with the positive bounds at the finitely many shorter lengths
-extends any such estimate to all lengths.
+If the open-chain Hamiltonians have a common gap \(\gamma>0\), choosing \(m\) with
+\((R-1)^2<m\gamma\) gives a positive periodic gap for all \(N\ge2m\), and the minimum with
+the positive gaps at the finitely many shorter lengths gives one for all rings.
 
 ## References
 
@@ -33,20 +39,9 @@ extends any such estimate to all lengths.
 
 The arbitrary finite-range coefficient is the TNLean derivation recorded in
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`.
-
-## Periodic gaps from open intervals of divisible length
-
-A uniform positive open-chain gap along the lengths \(pM\), for fixed
-\(p > 0\), implies a uniform positive periodic gap at every sufficiently large
-length. Choose a divisible open interval containing \(m\) local terms with
-\(m\gamma > (R-1)^2\), then apply the finite-range Knabe comparison.
-
-This is the transfer needed after Nachtergaele's open-chain estimate,
-arXiv:cond-mat/9410110, Theorem 2.1(ii). The finite-range coefficient is the
-TNLean derivation in `docs/paper-gaps/knabe88_finite_range_coefficient.tex`.
 -/
 
-section
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 
@@ -59,15 +54,12 @@ to all rings by taking the minimum with finitely many positive bounds. The gap i
 the kernel: every eigenvalue is `0` or at least the gap. -/
 theorem hamiltonian_parentRingInteraction_gap_of_eventual_gap (A : MPTensor α (Fin D)) (R M : ℕ)
     {δ : ℝ} (hδ : 0 < δ)
-    (hGap : ∀ (N : ℕ) [NeZero N], M ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ :=
+    (hGap : ∀ (N : ℕ) [NeZero N], M ≤ N → HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian δ) :
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian γ :=
   Nat.exists_pos_forall_of_eventually
-    (P := fun N γ ↦ ∀ [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ → μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (P := fun N γ ↦ ∀ [NeZero N], HasGapAboveKernel (parentRingInteraction A R N).hamiltonian γ)
     (fun _ _ _ hγδ h _ ↦ ManyBody.forall_hasEigenvalue_mono hγδ h)
     (fun N ↦ by
       by_cases hN : N = 0
@@ -88,15 +80,11 @@ The coefficient is the finite-range cyclic Knabe coefficient derived in
 theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
     (A : MPTensor α (Fin D)) {R m : ℕ} (hR : 1 ≤ R) (hmR : R ≤ m)
     {γ : ℝ} (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
-    (hOpenGap : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (m + R - 1)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
+    (hOpenGap : HasGapAboveKernel (parentChainInteraction A R (m + R - 1)).hamiltonian γ) :
     let δ : ℝ := ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) /
       ((m : ℝ) - (R : ℝ) + 1)
     0 < δ ∧ ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (parentRingInteraction A R N).hamiltonian δ := by
   classical
   dsimp only
   have hm : 0 < m := by omega
@@ -151,109 +139,36 @@ theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteract
     (γ := γ) rfl hnum hWindowGap x
   rwa [ManyBody.Interaction.sum_toEuclideanLin_translationInvariant_term_finEquiv_symm] at hx
 
-end MPSTensor
-
-namespace Kraus.HasComplementaryFixedPointGap
-
-open MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- A primitive MPS has a positive finite-range Knabe gap for its canonical
-range-\(l + 1\) parent Hamiltonian on every periodic chain with \(N \geq 2m\).
-
-The open coefficient is
-\(\gamma = (1 - \varepsilon\sqrt{l + 1})^2\), the active Knabe volume is \(m + l\), and
-\(m\) is chosen so that \(l^2 < m\gamma\). -/
-theorem exists_hamiltonian_parentRingInteraction_gap_of_finiteRangeKnabe
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : Matrix.PosDef ρ) :
-    ∃ l : ℕ, ∃ ε : ℝ, ∃ m : ℕ, ∃ δ : ℝ,
-      1 < l ∧ Kraus.IsNBlkInjective A l ∧
-      0 ≤ ε ∧ ε < 1 / Real.sqrt ((l + 1 : ℕ) : ℝ) ∧
-      l + 1 ≤ m ∧
-      δ = ((m : ℝ) * (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 -
-          (l : ℝ) ^ 2) / ((m : ℝ) - (l : ℝ)) ∧
-      0 < δ ∧
-      ∀ (N : ℕ) [NeZero N], 2 * m ≤ N →
-        ∀ μ : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (parentRingInteraction A (l + 1) N).hamiltonian) μ →
-            μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨l, ε, hl, hInj, hε, hεlt, hOpenGap⟩ :=
-    hP.exists_hamiltonian_parentChainInteraction_gap hρ
-  let γ := (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2
-  have hs : 0 < Real.sqrt ((l + 1 : ℕ) : ℝ) :=
-    Real.sqrt_pos.2 (by positivity)
-  have hεs : ε * Real.sqrt ((l + 1 : ℕ) : ℝ) < 1 :=
-    (lt_div_iff₀ hs).mp hεlt
-  have hγ : 0 < γ := by
-    dsimp only [γ]
-    positivity
-  obtain ⟨n, hn⟩ := exists_lt_nsmul hγ ((l : ℝ) ^ 2)
-  let m := n + l + 1
-  have hm : l + 1 ≤ m := by omega
-  have hnm : (n : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by omega : n ≤ m)
-  have hnum : (l : ℝ) ^ 2 < (m : ℝ) * γ := by
-    calc
-      (l : ℝ) ^ 2 < n • γ := hn
-      _ = (n : ℝ) * γ := by simp [nsmul_eq_mul]
-      _ ≤ (m : ℝ) * γ := mul_le_mul_of_nonneg_right hnm hγ.le
-  let δ := ((m : ℝ) * γ - (l : ℝ) ^ 2) /
-    ((m : ℝ) - ((l + 1 : ℕ) : ℝ) + 1)
-  have hOpenGap' : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (l + 1) (m + l)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ := hOpenGap (m + l) (by omega)
-  have hPeriodic := hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
-    A (R := l + 1) (m := m) (by omega) hm (γ := γ) (by simpa using hnum) hOpenGap'
-  refine ⟨l, ε, m, δ, hl, hInj, hε, hεlt, hm, ?_, ?_⟩
-  · dsimp only [δ, γ]
-    congr 1
-    push_cast
-    ring
-  · exact ⟨by simpa [δ, γ] using hPeriodic.1,
-      fun N _ hN ↦ by simpa [δ, γ] using hPeriodic.2 N hN⟩
-
-end Kraus.HasComplementaryFixedPointGap
-
-end
-
-section
-
-open Filter
-open scoped Topology ComplexOrder
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- A positive gap of the open-chain parent Hamiltonians on all sufficiently large multiples of
-a fixed positive integer implies a positive gap of the Hamiltonians of the parent interaction on
-every sufficiently large ring. Each gap is stated above the kernel: every eigenvalue is `0` or at
-least the gap. This applies to the divisible open lengths in Nachtergaele,
-arXiv:cond-mat/9410110, Theorem 2.1(ii), using the finite-range comparison in
-`docs/paper-gaps/knabe88_finite_range_coefficient.tex`. -/
-theorem exists_hamiltonian_parentRingInteraction_gap_of_eventually_divisible_gap
-    (A : MPTensor α (Fin D)) {p R : ℕ} (hp : 1 ≤ p) (hR : 1 ≤ R)
-    {γ : ℝ} (hγ : 0 < γ)
-    (hOpen : ∀ᶠ M : ℕ in atTop, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (p * M)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ N : ℕ in atTop, ∀ [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+/-- **A comparison window.** If the open-chain parent Hamiltonians of range \(R\) have a common
+gap \(\gamma>0\), some window of \(m\ge R\) interactions satisfies the strict inequality
+\((R-1)^2<m\gamma\) of the finite-range Knabe comparison. -/
+theorem exists_strict_window_of_parentChainInteraction_gap (A : MPTensor α (Fin D)) {R : ℕ}
+    (hR : 1 ≤ R)
+    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian γ) :
+    ∃ m : ℕ, R ≤ m ∧ ∃ γ : ℝ, 0 < γ ∧ ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ ∧
+      HasGapAboveKernel (parentChainInteraction A R (m + R - 1)).hamiltonian γ := by
+  obtain ⟨γ, hγ, hGap⟩ := hOpen
   obtain ⟨n, hn⟩ := exists_lt_nsmul hγ (((R : ℝ) - 1) ^ 2)
-  obtain ⟨M, hM, hGap⟩ := ((eventually_ge_atTop (n + 2 * R)).and hOpen).exists
-  have hMp : M ≤ p * M := by nlinarith
-  let m := p * M - R + 1
-  have hm : R ≤ m ∧ n ≤ m ∧ m + R - 1 = p * M := by omega
-  have hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ := by
-    exact hn.trans_le (by simpa only [nsmul_eq_mul] using
-      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm.2.1) hγ.le)
-  obtain ⟨hδ, hPeriodic⟩ :=
-    hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
-      A hR hm.1 hnum (hm.2.2.symm ▸ hGap)
-  exact ⟨_, hδ, (eventually_ge_atTop (2 * m)).mono fun N hN _ ↦ hPeriodic N hN⟩
+  refine ⟨max n R, le_max_right _ _, γ, hγ, hn.trans_le ?_, hGap _ (by omega)⟩
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (le_max_left _ _)) hγ.le
+
+/-- **Periodic gaps from open gaps.** If the open-chain parent Hamiltonians of range \(R\) have a
+gap bounded below by a positive constant, so do the parent Hamiltonians of range \(R\) on all
+rings. The gaps are stated above the kernels: every eigenvalue is `0` or at least the gap.
+The comparison is the finite-range Knabe inequality of
+`docs/paper-gaps/knabe88_finite_range_coefficient.tex`. -/
+theorem exists_parentRingInteraction_gap_of_parentChainInteraction_gap (A : MPTensor α (Fin D))
+    {R : ℕ} (hR : 1 ≤ R)
+    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian δ := by
+  obtain ⟨m, hm, γ, -, hnum, hGap⟩ := exists_strict_window_of_parentChainInteraction_gap A hR hOpen
+  obtain ⟨hδ, hRing⟩ :=
+    hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap A hR hm hnum
+      hGap
+  exact hamiltonian_parentRingInteraction_gap_of_eventual_gap A R (2 * m) hδ fun N _ hN ↦ hRing N hN
 
 end MPSTensor
-
-end

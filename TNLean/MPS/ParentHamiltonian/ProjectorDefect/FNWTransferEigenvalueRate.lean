@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-import Mathlib.Analysis.SpecificLimits.Normed
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Transfer-eigenvalue rates for the FNW estimate
@@ -38,13 +43,11 @@ threshold alone. The distinction is recorded in
 `docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open scoped ComplexOrder ENNReal NNReal
-
-namespace MPSTensor
-
-end MPSTensor
 
 namespace Kraus.HasComplementaryFixedPointGap
 
@@ -189,7 +192,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
     hdecay.eventually (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num))]
     with m hmix hLm hsmall
   exact ⟨hsmall, fun r ℓ hℓ ↦
-    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A hP.norm
+    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A
       hP.fixedPoint_is_fixed hInj hLm hmix hsmall r ℓ⟩
 
 end MPSTensor

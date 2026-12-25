@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Blocking
 import QICLean.Kraus.Wielandt.Inequality.Shitov
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Shitov's quadratic quantum Wielandt bounds for MPS tensors
@@ -31,9 +36,8 @@ positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D -
   `L ≥ K ^ 2 + 2 * K - 3`.
 * `MPSTensor.isNBlkInjective_of_isNormal_shitov`: any normal tensor is `k`-block injective for
   every `k ≥ max 1 (D ^ 2 + 2 * D - 3)`.
-* `MPSTensor.isNBlkInjective_shitov_of_isNormal` and
-  `MPSTensor.isNBlkInjective_shitov_of_isNormal_of_two_le`: exact block injectivity at
-  `max 1 (D ^ 2 + 2 * D - 3)` (and `D ^ 2 + 2 * D - 3` for `2 ≤ D`).
+* `MPSTensor.isNBlkInjective_shitov_of_isNormal`: exact block injectivity at
+  `max 1 (D ^ 2 + 2 * D - 3)`, which is `D ^ 2 + 2 * D - 3` for `2 ≤ D`.
 * `MPSTensor.isInjective_block_of_isNormal_shitov`: one-site injectivity of the blocked tensor
   `Kraus.block A k` for every `k ≥ D ^ 2 + 2 * D - 3`.
 * `MPSTensor.exists_pos_isNBlkInjective_le_shitov_of_isNormal`: existence of a positive
@@ -45,17 +49,14 @@ positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D -
 * `MPSTensor.iIndex_eq_max_one_wielandtIndex` and `MPSTensor.iIndex_eq_wielandtIndex_of_two_le`:
   exact comparison between TNLean's positive-length index `MPSTensor.iIndex` and QICLean's
   `Kraus.wielandtIndex`.
-* `MPSTensor.iIndex_le_shitov_of_isNormal` and `MPSTensor.iIndex_le_shitov_of_isNormal_of_two_le`:
-  `iIndex A ≤ max 1 (D ^ 2 + 2 * D - 3)` (and `≤ D ^ 2 + 2 * D - 3` for `2 ≤ D`).
-* `MPSTensor.qIndex_le_shitov_of_isNormal`, `MPSTensor.qIndex_le_shitov_of_isNormal_of_two_le`,
-  `MPSTensor.qIndex_le_shitov_of_isPrimitive`, and
-  `MPSTensor.qIndex_le_shitov_of_isPrimitive_of_two_le`: quadratic upper bounds on the
-  primitivity index `qIndex A`.
+* `MPSTensor.iIndex_le_shitov_of_isNormal`: `iIndex A ≤ max 1 (D ^ 2 + 2 * D - 3)`.
+* `MPSTensor.qIndex_le_shitov_of_isNormal` and `MPSTensor.qIndex_le_shitov_of_isPrimitive`:
+  quadratic upper bounds on the primitivity index `qIndex A`.
 
 ### Normality characterization and simultaneous blocking
 
-* `MPSTensor.normality_tfae_shitov` and `MPSTensor.normality_tfae_shitov_of_two_le`:
-  four-way equivalence of normality using Shitov's quadratic length in place of `D ^ 4`,
+* `MPSTensor.normality_tfae_shitov`: four-way equivalence of normality
+  using Shitov's quadratic length in place of `D ^ 4`,
   without finiteness of the physical alphabet or positive bond dimension.
 * `MPSTensor.forall_isNBlkInjective_shitov_of_isNormal` and
   `MPSTensor.exists_common_isNBlkInjective_of_isNormal_shitov`: a single quadratic length
@@ -72,6 +73,8 @@ positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D -
   fixed points and boundary theories*, arXiv:1606.00608, Section II.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 open Filter
 
@@ -83,11 +86,6 @@ private lemma shitovBound_mono {D K : ℕ} (hDK : D ≤ K) :
     D ^ 2 + 2 * D - 3 ≤ K ^ 2 + 2 * K - 3 :=
   Nat.sub_le_sub_right
     (Nat.add_le_add (Nat.pow_le_pow_left hDK 2) (Nat.mul_le_mul_left 2 hDK)) 3
-
-private lemma max_one_shitov_eq_of_two_le {D : ℕ} (hD : 2 ≤ D) :
-    max 1 (D ^ 2 + 2 * D - 3) = D ^ 2 + 2 * D - 3 := by
-  have hsq : 4 ≤ D ^ 2 := by nlinarith
-  omega
 
 /-! ## Block injectivity and blocked-tensor injectivity -/
 
@@ -123,16 +121,6 @@ theorem isNBlkInjective_shitov_of_isNormal
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     Kraus.IsNBlkInjective A (max 1 (D ^ 2 + 2 * D - 3)) :=
   isNBlkInjective_of_isNormal_shitov A hA le_rfl
-
-/-- For bond dimension `D ≥ 2`, a normal MPS tensor is block injective at the exact positive
-Shitov length `D ^ 2 + 2 * D - 3`.
-
-Source: Shitov, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6. -/
-theorem isNBlkInjective_shitov_of_isNormal_of_two_le
-    (A : MPTensor α (Fin D)) (hD : 2 ≤ D) (hA : Kraus.IsNormal A) :
-    Kraus.IsNBlkInjective A (D ^ 2 + 2 * D - 3) := by
-  simpa only [max_one_shitov_eq_of_two_le hD] using
-    isNBlkInjective_shitov_of_isNormal A hA
 
 /-- Blocking a normal MPS tensor of bond dimension `D` over any `k ≥ D ^ 2 + 2 * D - 3` sites
 produces a one-site injective tensor.
@@ -201,16 +189,6 @@ theorem iIndex_le_shitov_of_isNormal
   rw [iIndex_eq_max_one_wielandtIndex A hA]
   exact max_le_max_left 1 (Kraus.wielandtIndex_le_shitov A hA)
 
-/-- Shitov's quadratic bound on the full-Kraus-rank index `i(A)` for a normal MPS tensor
-with bond dimension `D ≥ 2`: `iIndex A ≤ D ^ 2 + 2 * D - 3`.
-
-Source: Shitov, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6. -/
-theorem iIndex_le_shitov_of_isNormal_of_two_le
-    (A : MPTensor α (Fin D)) (hD : 2 ≤ D) (hA : Kraus.IsNormal A) :
-    iIndex A ≤ D ^ 2 + 2 * D - 3 := by
-  rw [← max_one_shitov_eq_of_two_le hD]
-  exact iIndex_le_shitov_of_isNormal A hA
-
 /-- Shitov's quadratic bound on the primitivity index `q(E_A)` for any normal MPS tensor:
 `qIndex A ≤ max 1 (D ^ 2 + 2 * D - 3)`. No trace-preserving normalization is required
 because `qIndex A ≤ iIndex A` holds for every normal tensor (`MPSTensor.qIndex_le_iIndex`).
@@ -221,17 +199,6 @@ theorem qIndex_le_shitov_of_isNormal
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     qIndex A ≤ max 1 (D ^ 2 + 2 * D - 3) :=
   (qIndex_le_iIndex A hA).trans (iIndex_le_shitov_of_isNormal A hA)
-
-/-- Shitov's quadratic bound on the primitivity index `q(E_A)` for a normal MPS tensor
-with bond dimension `D ≥ 2`: `qIndex A ≤ D ^ 2 + 2 * D - 3`.
-
-Source: Shitov, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6;
-arXiv:0909.5347, Proposition 1. -/
-theorem qIndex_le_shitov_of_isNormal_of_two_le
-    (A : MPTensor α (Fin D)) (hD : 2 ≤ D) (hA : Kraus.IsNormal A) :
-    qIndex A ≤ D ^ 2 + 2 * D - 3 := by
-  rw [← max_one_shitov_eq_of_two_le hD]
-  exact qIndex_le_shitov_of_isNormal A hA
 
 /-- Shitov's quadratic bound on the primitivity index `q(E_A)` for a left-canonical MPS tensor
 whose transfer map is irreducible and peripherally primitive:
@@ -247,22 +214,6 @@ theorem qIndex_le_shitov_of_isPrimitive [Fintype α] [NeZero D]
     qIndex A ≤ max 1 (D ^ 2 + 2 * D - 3) :=
   qIndex_le_shitov_of_isNormal A
     (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hNorm hIrr hPrim)
-
-/-- Shitov's quadratic bound on the primitivity index `q(E_A)` for a left-canonical MPS tensor
-of bond dimension `D ≥ 2` whose transfer map is irreducible and peripherally primitive:
-`qIndex A ≤ D ^ 2 + 2 * D - 3`.
-
-Source: Shitov, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6;
-arXiv:0909.5347, Propositions 1 and 3. -/
-theorem qIndex_le_shitov_of_isPrimitive_of_two_le [Fintype α]
-    (A : MPTensor α (Fin D)) (hD : 2 ≤ D)
-    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
-    (hPrim : IsPrimitive (Kraus.mapLM A)) :
-    qIndex A ≤ D ^ 2 + 2 * D - 3 := by
-  have : NeZero D := ⟨by omega⟩
-  rw [← max_one_shitov_eq_of_two_le hD]
-  exact qIndex_le_shitov_of_isPrimitive A hNorm hIrr hPrim
 
 /-! ## Equivalent forms of normality at Shitov's quadratic length -/
 
@@ -294,18 +245,6 @@ theorem normality_tfae_shitov (A : MPTensor α (Fin D)) :
   tfae_have 4 → 1 := fun ⟨N, hN, h⟩ =>
     ⟨N, hN, (Kraus.isNBlkInjective_iff_isInjective_block A N).2 h⟩
   tfae_finish
-
-/-- **Normality, four equivalent forms for `D ≥ 2` at the exact Shitov length
-`D ^ 2 + 2 * D - 3`.**
-
-Source: Shitov, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6. -/
-theorem normality_tfae_shitov_of_two_le (A : MPTensor α (Fin D)) (hD : 2 ≤ D) :
-    List.TFAE
-      [Kraus.IsNormal A,
-       ∀ᶠ N in Filter.atTop, Kraus.wordSpan A N = ⊤,
-       Kraus.IsNBlkInjective A (D ^ 2 + 2 * D - 3),
-       ∃ L, 0 < L ∧ Kraus.IsInjective (Kraus.block A L)] := by
-  simpa only [max_one_shitov_eq_of_two_le hD] using normality_tfae_shitov A
 
 /-! ## Simultaneous quadratic blocking for families of normal tensors -/
 

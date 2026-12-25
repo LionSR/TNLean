@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.List.Rotate
+module
+
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Tensor.Defs
 
 /-!
 # Cyclic invariance of matrix product vectors
@@ -13,6 +14,8 @@ import TNLean.MPS.Tensor.Defs
 The trace of a word product does not change when the word is rotated. Hence the matrix product
 vector of a tensor on a closed chain is invariant under every cyclic shift of the configuration.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

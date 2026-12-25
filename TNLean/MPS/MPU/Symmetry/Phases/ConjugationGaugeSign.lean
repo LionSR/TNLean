@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
 import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 
 /-!
 # The conjugation gauge of a conjugation-invariant MPU and its sign
@@ -26,6 +31,8 @@ blocking does not change the case of Proposition `corconj`.
 * `MPOTensor.evalWord_map_star_of_conjugation_gauge`: the gauge on words, hence on blocks.
 * `MPOTensor.TwoSiteStandardFormData.isConjugationCase_iff_sign`: the case is the sign.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

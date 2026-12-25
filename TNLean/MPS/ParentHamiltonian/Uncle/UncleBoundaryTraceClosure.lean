@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Boundary trace coefficients in the uncle closure argument
@@ -20,6 +21,8 @@ This is the coefficient-uniqueness step in arXiv:1210.6613, Appendix
 Applying this classification to the actual shifted open-chain boundary
 spaces gives the source's periodic closure.
 -/
+
+@[expose] public section
 
 noncomputable section
 

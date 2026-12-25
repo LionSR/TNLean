@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import TNLean.Network.DependentBond.WholeGroupContraction
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Fintype.BigOperators
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 import TNLean.Network.DistributedContraction.IdentityBondCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Physical matrix product state approximation by the chain-sweep protocol
@@ -44,6 +45,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.ChainSweep.exists_uniform_sampled_block_column`: useful columns and block cut
   ranks after uniform compression.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -514,9 +517,9 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
     have herrors := protocol_error_bounds hL
     with_reducible_and_instances
       obtain ⟨Gate, hGateFinite, hGateDecidable, participants, root, hroot,
-          Label, hLabelFinite, k, c, T, _hσ, _hσρ, _hρlow, _hρhigh,
-          _halphabetReal, _hdegree, _hcommonGate, _hcongestion, _halphabetNat,
-          hcolumn⟩ := hnetwork i
+          Label, hLabelFinite, k, c, T, hT⟩ := hnetwork i
+    have hcolumn := hT.2.2.2.2.2.2.2.2.2
+    clear hT
     let := hGateFinite
     let := hGateDecidable
     let := hLabelFinite

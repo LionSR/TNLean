@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Preparation.Tree.TreeFactorization
-import TNLean.MPS.Preparation.Tree.IsometryTree
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Preparation.Tree.TreeFactorization
+public import TNLean.MPS.Preparation.Tree.IsometryTree
 
 /-!
 # The partial isometry of a block of unequal halves
@@ -67,6 +68,8 @@ isometry of the original block. Vertex tensors may differ even at the same depth
 This extends the tree in arXiv:2307.01696, eq. (16), to unequal block lengths;
 the physical leaf bound is independent of the total length and the requested accuracy.
 -/
+
+@[expose] public section
 
 section
 

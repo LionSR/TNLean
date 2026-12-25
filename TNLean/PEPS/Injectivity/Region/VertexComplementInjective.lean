@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.VertexComplement
 import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
@@ -24,6 +28,8 @@ theorem, with no second kernel-descent argument.
   Section 3](https://arxiv.org/abs/1804.04964)
 - `Papers/1804.04964/paper_normal.tex`, lines 979--981 and 1207--1210.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

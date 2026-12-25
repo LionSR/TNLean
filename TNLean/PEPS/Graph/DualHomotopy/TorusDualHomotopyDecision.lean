@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.ZMod.Basic
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Sort
-import Mathlib.GroupTheory.FreeGroup.Reduce
 
 /-!
 # Face-generator elimination, proper-support normal forms, and homotopy decision
@@ -46,6 +48,8 @@ excluded, and no complexity bound is asserted for the fallback search. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 section FaceGeneratorElimination
@@ -54,13 +58,18 @@ variable {width height : ℕ}
 local notation "X" => TorusVertex width height
 local notation "FG" => FreeGroup (X ⊕ X)
 
-private def eastLetter (v : X) : FG := FreeGroup.of (Sum.inl v)
-private def northLetter (v : X) : FG := FreeGroup.of (Sum.inr v)
+/-- The free generator of the step to the east from `v`. -/
+def eastLetter (v : X) : FG := FreeGroup.of (Sum.inl v)
 
-private def westReplacement (v : X) : FG :=
+/-- The free generator of the step to the north from `v`. -/
+def northLetter (v : X) : FG := FreeGroup.of (Sum.inr v)
+
+/-- The generator of the west side of the face at `v`, expressed by the other three sides. -/
+def westReplacement (v : X) : FG :=
   (eastLetter (v.1, v.2 + 1))⁻¹ * northLetter (v.1 + 1, v.2) * eastLetter v
 
-private def southReplacement (v : X) : FG :=
+/-- The generator of the south side of the face at `v`, expressed by the other three sides. -/
+def southReplacement (v : X) : FG :=
   (northLetter (v.1 + 1, v.2))⁻¹ * eastLetter (v.1, v.2 + 1) * northLetter v
 
 /-- Replace the west edge generator of the actual dual face based at `v`
@@ -471,7 +480,8 @@ local notation "X" => TorusVertex width height
 local notation "A" => X × Bool
 local notation "FG" => FreeGroup (X ⊕ X)
 
-private def computedFaceWord (v : X) : FG :=
+/-- The boundary word of the face at `v` in the free group of the steps. -/
+def computedFaceWord (v : X) : FG :=
   FreeGroup.of (Sum.inr (v.1 + 1, v.2)) * FreeGroup.of (Sum.inl v) *
     (FreeGroup.of (Sum.inr v))⁻¹ * (FreeGroup.of (Sum.inl (v.1, v.2 + 1)))⁻¹
 
@@ -482,10 +492,12 @@ private theorem computedFaceWord_eq [NeZero width] [NeZero height] (v : X) :
 
 variable [NeZero width] [NeZero height]
 
-private def nativeVertices : List X :=
+/-- The vertices of the torus in increasing order. -/
+def nativeVertices : List X :=
   Finset.univ.sort (fun v w => v ≤ w)
 
-private def nativeAtoms : List A :=
+/-- The two elementary face moves at each vertex of the torus. -/
+def nativeAtoms : List A :=
   nativeVertices.flatMap fun v => [(v, false), (v, true)]
 
 private theorem mem_nativeAtoms (d : A) : d ∈ (nativeAtoms : List A) := by
@@ -516,7 +528,8 @@ theorem torusDualFacePlanCheck_eq_true (R : Finset X) (l : List A) :
   simp only [torusDualFacePlanCheck, decide_eq_true_eq, computedFaceWord_eq,
     FreeGroup.toWord_eq_nil_iff]
 
-private def facePlanSearch (R : Finset X) : ℕ → List A → Option (List A)
+/-- An exhaustive search for a sequence of at most `n` further face moves that passes the check. -/
+def facePlanSearch (R : Finset X) : ℕ → List A → Option (List A)
   | 0, acc => if torusDualFacePlanCheck R acc = true then some acc else none
   | n + 1, acc =>
     if torusDualFacePlanCheck R acc = true then some acc
@@ -573,7 +586,8 @@ private theorem search_none (R : Finset X) (fuel : ℕ) (acc : List A)
         apply ih (acc ++ [d]) hrec tail hlen'
         simpa only [List.append_assoc, List.singleton_append] using hgood
 
-private def greedyFacePlan (R : Finset X) : List A :=
+/-- A sequence of face moves ordered by the distance from a face outside the region. -/
+def greedyFacePlan (R : Finset X) : List A :=
   let vertices := (nativeVertices : List X)
   let root := (vertices.find? fun v => decide ((v.1 + 1, v.2 + 1) ∉ R)).getD (0, 0)
   let allowed := vertices.filter fun v => decide ((v.1 + 1, v.2 + 1) ∈ R)

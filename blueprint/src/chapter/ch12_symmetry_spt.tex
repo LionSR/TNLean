@@ -29,11 +29,11 @@ of the virtual projective representation.
 
 \begin{remark}[Cohomology with $\C^\times$ and $\mathrm{U}(1)$ coefficients]
     \label{rem:spt_scalar_character_conventions}
-    \uses{def:is_same_spt_phase,def:h2_cx,thm:mpug_circle_complex_units_h2}
+    \uses{def:is_same_spt_phase, def:h2_cx}
     While factor systems here take values in $\C^\times$, for finite groups $G$
     every class admits a unit-modulus representative, identifying
     $H^2(G,\C^\times)$ with $H^2(G,\mathrm U(1))$%
-    \ifftmpsvolume.\else\ (Lemma~\ref{thm:mpug_circle_complex_units_h2}).\fi
+    \ifftmpsvolume.\else\ (Lemma~\cite[``Circle and nonzero-complex coefficients in degree two'']{QICLean2026Blueprint}).\fi
 \end{remark}
 
 \begin{definition}[Polar deformation in the original physical space]
@@ -780,7 +780,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,lem:trace_mul_transfer_map_adjoint,thm:virtual_gauge_fixes_boundary_state,lem:gauge_equiv_twisted}
+    \uses{lem:trace_mul_transfer_map_adjoint, thm:virtual_gauge_fixes_boundary_state,
+        lem:gauge_equiv_twisted}
     Perron--Frobenius theory gives $\Lambda>0$ and $r>0$ with
     $\E_A^\dagger(\Lambda)=r\Lambda$. Trace duality and unitality give
     \begin{align}
@@ -816,7 +817,9 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:unital_data_irreducible,thm:local_ground_space_rescaling,thm:local_ground_space_gauge_invariance,lem:on_site_symmetric_smul_gauge,thm:spt_unitary_virtual_covariance_unital,def:spt_polar_gapped_interaction_path}
+    \uses{thm:unital_data_irreducible, thm:local_ground_space_rescaling,
+        thm:local_ground_space_gauge_invariance, lem:on_site_symmetric_smul_gauge,
+        thm:spt_unitary_virtual_covariance_unital, def:spt_polar_gapped_interaction_path}
     Perron normalization gives $B$ by nonzero rescaling and virtual gauge.
     Both operations preserve the local MPS spaces, hence all canonical
     parent interactions; they also preserve on-site symmetry and
@@ -1111,7 +1114,7 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
         ScalarCocycle.regularProjectiveForClass_mem_unitaryGroup,
         MPSTensor.exists_unitary_sptFixedPoint_of_isCocycle}
     \leanok
-    \uses{thm:spt_fixed_point_class,thm:mpug_twisted_regular_multiplication,thm:mpug_twisted_regular_unitary,thm:mpug_circle_complex_units_h2}
+    \uses{thm:spt_fixed_point_class}
     Let $G$ be a finite group, $\phi:G\to\C^\times$ a character,
     and $\omega$ a 2-cocycle. There is a unitary
     projective representation $\rho$ of $G$ on $\C^G$ whose factor system is
@@ -1124,7 +1127,7 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_fixed_point_class,thm:mpug_twisted_regular_multiplication,thm:mpug_twisted_regular_unitary,thm:mpug_circle_complex_units_h2}
+    \uses{thm:spt_fixed_point_class}
     Let $\bar\omega=\omega/|\omega|$ be the pointwise phase of $\omega$, which is
     cohomologous to $\omega$ because $G$ is finite.
     The twisted left regular matrices $L_g$ of the inverse cocycle
@@ -1173,13 +1176,64 @@ and the regrouping of physical registers into bonds.
     this definition.  No condition on virtual cocycles enters it.
 \end{definition}
 
+\begin{definition}[Relations in a common physical space]
+    \label{def:spt_common_physical_relation}
+    \lean{MPSTensor.RelatedInCommonPhysicalSpace}
+    \leanok
+    Let $R$ be a relation between two tensors on the same physical space,
+    which may depend on a unitary representation of $G$ on that space. Two
+    tensors $A_0,A_1$ with on-site representations $U^0,U^1$ are \emph{related
+    by $R$ in a common physical space} if there are a blocking length $k\geq1$,
+    a unitary representation $U$, characters $\chi_0,\chi_1$ of modulus one,
+    and isometries $E_0,E_1$ with $E_0^\dagger E_1=0$ and
+    \begin{align}
+        U_gE_p & =\chi_p(g)\,E_p\bigl(U^p_g\bigr)^{\otimes k},
+        \qquad p=0,1,
+        \notag
+    \end{align}
+    such that $R$ holds, for $U$, between the tensors obtained by blocking
+    $k$ sites of $A_0$ and $A_1$ and applying $E_0$ and $E_1$ to the physical
+    indices. This is the comparison of two systems with symmetry
+    in~\cite[Section~II.C.2]{Schuch2011Phases}.
+\end{definition}
+
+\begin{lemma}[Properties of relations in a common physical space]
+    \label{lem:spt_common_physical_relation}
+    \lean{MPSTensor.RelatedInCommonPhysicalSpace.mono,
+        MPSTensor.RelatedInCommonPhysicalSpace.flip,
+        MPSTensor.RelatedInCommonPhysicalSpace.of_smul_left,
+        MPSTensor.RelatedInCommonPhysicalSpace.physicalCharacterUntwist_iff,
+        MPSTensor.twistedTensor_rotatePhysical_block}
+    \leanok
+    \uses{def:spt_common_physical_relation}
+    \begin{enumerate}
+        \item If $R$ implies $R'$, then tensors related by $R$ in a common
+              physical space are related by $R'$ in a common physical space.
+        \item Exchanging the two tensors gives a relation in a common physical
+              space by the opposite relation.
+        \item For characters $\chi_0,\chi_1$ of modulus one, $A_0$ and $A_1$
+              are related by $R$ for the representations
+              $\chi_0U^0,\chi_1U^1$ if and only if they are so for $U^0,U^1$.
+        \item If $U^p$ acts on $A_p$ as conjugation by $X_g$, then $U$ acts on
+              the blocked tensor with $E_p$ applied as $\chi_p(g)$ times
+              conjugation by $X_g$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    The first two statements keep the data, up to exchange. In the third, the
+    character $\chi_p$ contributes $\chi_p^k$ to the representation on $k$
+    sites, which is absorbed in the character of the definition. In the last,
+    the action on $k$ sites conjugates a product of $k$ matrices by $X_g$.
+\end{proof}
+
 \begin{definition}[Independent phase condition for exact MPS ground states]
     \label{def:spt_exact_mps_gapped_phase}
     \lean{MPSTensor.SamePositiveMpvRay,
         MPSTensor.ExactMPSGroundPath,
         MPSTensor.IsSameExactMPSGappedPhase}
     \leanok
-    \uses{def:spt_common_space_gapped_path}
+    \uses{def:spt_common_space_gapped_path,def:spt_common_physical_relation}
     Two tensors satisfy the continuous exact MPS phase condition if,
     after a common positive blocking length, their whole physical spaces
     admit isometric inclusions as orthogonal summands of one common physical
@@ -1226,22 +1280,25 @@ and the regrouping of physical registers into bonds.
     compose both families with $\gamma\mapsto1-\gamma$.
 \end{proof}
 
-\begin{lemma}[Gauge preparation preserves the exact MPS phase condition]
+\begin{lemma}[Gauge invariance of relations in a common physical space]
     \label{thm:spt_exact_phase_gauge_invariance}
     \lean{MPSTensor.block_smul,
         MPTensor.GaugeEquiv.rotatePhysical,
         MPSTensor.rotatePhysical_smul,
         MPSTensor.samePositiveMpvRay_of_smul_gaugeEquiv,
-        MPSTensor.parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv,
-        MPSTensor.IsSameExactMPSGappedPhase.of_smul_gaugeEquiv}
+        MPSTensor.parentInteraction_matrix_eq_of_smul_gaugeEquiv,
+        MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
-    Suppose that $B_j$ is related to $c_j A_j$ by an invertible bond
-    change of basis, where $c_j\ne0$, for $j=0,1$. If $B_0$ and $B_1$
-    satisfy the exact MPS phase condition for the endpoint physical
-    representations, then so do $A_0$ and $A_1$. The same blocking,
-    characters, orthogonal physical inclusions, interaction path, and
-    continuous ground-state family give the conclusion.
+    Let $R$ be a relation between two tensors on the same physical space that
+    does not change when each tensor is replaced by a nonzero multiple in
+    another bond basis. Suppose that $B_j$ is related to $c_j A_j$ by an
+    invertible bond change of basis, where $c_j\ne0$, for $j=0,1$. If $B_0$
+    and $B_1$ are related by $R$ in a common physical space, then so are
+    $A_0$ and $A_1$, with the same blocking, characters, and inclusions.
+    The relation that defines the exact MPS phase condition has this
+    property: the parent interactions and the lines of the periodic vectors
+    do not change.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1250,8 +1307,7 @@ and the regrouping of physical registers into bonds.
     Invertible bond conjugation preserves the periodic vector, while
     nonzero scalar rescaling preserves its line and every local
     ground space. Thus the included canonical parents agree and the
-    endpoint vector lines agree. These are the only endpoint data
-    needed by the phase condition.
+    endpoint vector lines agree.
 \end{proof}
 
 \begin{lemma}[Reversal of a symmetric gapped path]
@@ -1934,30 +1990,13 @@ and the regrouping of physical registers into bonds.
     their continuity as the bond coefficients vanish is unnecessary.
 \end{proof}
 
-\begin{lemma}[Projection onto an isometric image]
-    \label{thm:spt_isometric_image_projection}
-    \lean{LinearIsometry.starProjection_map_eq_comp_adjoint}
-    \leanok
-    Let $T:H\to K$ be an isometry between finite-dimensional Hilbert
-    spaces, let $G\subseteq H$ be a subspace, and denote its orthogonal
-    projection by $P_G$. Then $P_{TG}=TP_GT^\dagger$.
-\end{lemma}
-
-\begin{proof}\leanok
-    For $y\in K$, the vector $TP_GT^\dagger y$ lies in $TG$.
-    For every $x\in G$, the adjoint identity and isometry give
-    $\langle y-TP_GT^\dagger y,Tx\rangle
-        =\langle T^\dagger y-P_GT^\dagger y,x\rangle=0$.
-    These two properties characterize the orthogonal projection.
-\end{proof}
-
 \begin{lemma}[Canonical parents under physical isometries]
     \label{thm:spt_physical_embedding_parent}
     \lean{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry,
         MPSTensor.parentInteraction_matrix_rotatePhysical_isometry,
         MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply_of_adjoint_eq_zero}
     \leanok
-    \uses{thm:spt_physical_embedding_boundary,thm:spt_isometric_image_projection,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     Suppose $E^\dagger E=I$ and set $T_L=E^{\otimes L}$.
     The canonical parent projection satisfies
     \begin{align}
@@ -1972,7 +2011,7 @@ and the regrouping of physical registers into bonds.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_physical_embedding_boundary,thm:spt_isometric_image_projection,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     The embedded boundary space is $T_LG_L(A)$, whose projection is
     $T_LP_{G_L(A)}T_L^\dagger$. Taking the complementary projection
     and substituting $h_L(A)=I-P_{G_L(A)}$ proves
@@ -2169,24 +2208,6 @@ canonical form is $\E_A(\Id)=\Id$ and the fixed point is that of the adjoint
 map $\E_A^\dagger$; the reflected normalization, in which the fixed point of
 $\E_A$ itself is used, describes the same spectrum.
 
-\begin{lemma}[Anticommuting invertible operators force even dimension]
-    \label{lem:even_finrank_of_anticommute}
-    \lean{Module.End.even_finrank_of_anticommute, Matrix.even_finrank_eigenspace_of_anticommute}
-    \leanok
-    Let $f,g$ be invertible operators on a finite-dimensional complex vector
-    space $V$ with $fg=-gf$.  Then $\dim V$ is even.  Consequently, if a matrix
-    $\Lambda$ commutes with two anticommuting invertible matrices $X$ and $Y$,
-    every eigenspace of $\Lambda$ has even dimension.
-\end{lemma}
-
-\begin{proof}\leanok
-    Taking determinants in $fg=-gf$ gives
-    $\det f\det g=(-1)^{\dim V}\det g\det f$ with $\det f\det g\neq0$, so
-    $(-1)^{\dim V}=1$.  For the second statement, $X$ and $Y$ map each eigenspace
-    of $\Lambda$ into itself, and their restrictions are invertible and
-    anticommute.
-\end{proof}
-
 \begin{lemma}[Virtual gauges fix the boundary state]
     \label{thm:virtual_gauge_fixes_boundary_state}
     \lean{MPSTensor.exists_unitary_gauge_of_symmetry, MPSTensor.commute_boundaryState_of_symmetry}
@@ -2201,32 +2222,30 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:gauge_phase_unique,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary}
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase}, applied to the
-    physical unitary $u^\dagger$, gives a unitary $V$ and a phase $\mu$ with
-    $\sum_j (u^\dagger)_{ij}A^j=\mu\,VA^iV^\dagger$, and
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives
-    $V^\dagger\Lambda V=\Lambda$ after normalizing the trace of $\Lambda$.
-    Undoing the physical mixing yields $A^i=\mu\zeta\,(VX)A^i(VX)^{-1}$, so
-    Lemma~\ref{lem:gauge_phase_unique} makes $VX$ a nonzero scalar.  Hence $X$
-    is a multiple of $W=V^\dagger$.
-\end{proof}
-
-\begin{lemma}[No one-dimensional eigenspace for a commutant of a non-trivial projective representation]
-    \label{lem:projective_commutant_eigenspace}
-    \lean{ProjectiveRepresentation.finrank_eigenspace_ne_one_of_commute}
-    \leanok
-    \uses{def:projective_rep,def:scalar_cocycle,def:nontrivial_class}
-    Let $\rho$ be a projective representation of $G$ on $\C^D$ whose factor system
-    $\omega$ is not cohomologous to the trivial one, and let $\Lambda$ commute with
-    every $\rho(g)$.  Then no eigenspace of $\Lambda$ is one-dimensional.
-\end{lemma}
-
-\begin{proof}\leanok
-    Each $\rho(g)$ maps every eigenspace of $\Lambda$ into itself.  If an
-    eigenspace were spanned by one vector $v$, then $\rho(g)v=c_gv$ with
-    $c_g\neq0$, and $\rho(g)\rho(h)=\omega(g,h)\rho(gh)$ applied to $v$ gives
-    $\omega(g,h)=c_gc_hc_{gh}^{-1}$, a coboundary.
+    \uses{def:injective}
+    Put $B^i=\sum_ju_{ij}A^j$, so that $B^iX=\zeta\,XA^i$. Since $u$ is
+    unitary, $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$. Hence
+    \begin{align}
+        \E_A(XX^\dagger)
+         & =\sum_iB^iX(B^iX)^\dagger
+        =|\zeta|^2X\E_A(\Id)X^\dagger
+        =|\zeta|^2XX^\dagger,
+        \notag \\
+        |\zeta|^2\E_A^\dagger(X^\dagger\Lambda X)
+         & =\sum_i(B^iX)^\dagger\Lambda B^iX
+        =X^\dagger\E_A^\dagger(\Lambda)X
+        =X^\dagger\Lambda X.
+        \notag
+    \end{align}
+    The transfer map of an injective tensor is irreducible, and so is its
+    adjoint. An irreducible positive map has only one eigenvalue with a nonzero
+    positive semidefinite eigenvector, and this eigenvector is unique up to a
+    scalar. Therefore $|\zeta|=1$, $XX^\dagger=q\Id$ and
+    $X^\dagger\Lambda X=a\Lambda$. Here $q>0$ because $X$ is invertible, and
+    $a\tr\Lambda=\tr(\Lambda XX^\dagger)=q\tr\Lambda$ gives $a=q$. The matrix
+    $W=q^{-1/2}X$ is unitary with $W^\dagger\Lambda W=\Lambda$, which is
+    $W\Lambda W^\dagger=\Lambda$. Thus $W$, and with it $X$, commutes with
+    $\Lambda$.
 \end{proof}
 
 \begin{lemma}[Degeneracy of the entanglement spectrum]
@@ -2245,10 +2264,10 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:virtual_gauge_fixes_boundary_state,lem:projective_commutant_eigenspace}
+    \uses{thm:virtual_gauge_fixes_boundary_state}
     Every $\rho(g)$ is the virtual gauge of $U(g^{-1})$ and commutes with $\Lambda$
     by Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}, so
-    Lemma~\ref{lem:projective_commutant_eigenspace} excludes one-dimensional
+    Lemma~\cite[``No one-dimensional eigenspace for a commutant of a non-trivial projective representation'']{QICLean2026Blueprint} excludes one-dimensional
     eigenspaces.
 \end{proof}
 
@@ -2266,10 +2285,10 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:virtual_gauge_fixes_boundary_state,lem:even_finrank_of_anticommute}
+    \uses{thm:virtual_gauge_fixes_boundary_state}
     Both gauges commute with $\Lambda$ by
     Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}, so
-    Lemma~\ref{lem:even_finrank_of_anticommute} gives even dimension on every
+    Lemma~\cite[``Anticommuting invertible operators force even dimension'']{QICLean2026Blueprint} gives even dimension on every
     eigenspace.
 \end{proof}
 

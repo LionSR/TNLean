@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Removal squares and repair children
@@ -42,6 +42,8 @@ It also contains the following results.
   lines 506–524 and 538–541, and `geometry:birth-separation`, lines 584–591.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SimultaneousRepair
 
@@ -95,7 +97,7 @@ theorem repairHalfSide_lt_self {S : ℝ} (hS : 1 < S) : repairHalfSide S < S := 
 /-- The stopping-scale threshold `max 1 ((1000 / a₀) ^ (1 / (1 - ρ₀)))`, the
 power-ratio threshold from which on `d(S) ≤ (a₀ / 1000) S`. Since
 `1 - ρ₀ = 10⁻⁶`, it is of order `(1000 / a₀) ^ 1000000`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
 def repairMarginThreshold (a₀ : ℝ) : ℝ :=
   Real.powerRatioThreshold 1 (a₀ / 1000) (1 - (Exponents.rho : ℝ))
@@ -114,24 +116,6 @@ theorem repairHalfSide_le_of_repairMarginThreshold_le {a₀ S : ℝ} (ha₀ : 0 
     zero_le_one (by positivity) rho_pos_lt_one.2 hS
   rw [one_mul, Real.rpow_one] at h
   exact (repairHalfSide_le_rpow hS0).trans h
-
-/-- For every positive constant `a₀`, the removal half-side is eventually at
-most `(a₀ / 1000) S`; the threshold is `repairMarginThreshold a₀`.
-Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
-theorem eventually_repairHalfSide_le {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, repairHalfSide S ≤ a₀ / 1000 * S :=
-  Filter.eventually_atTop.2 ⟨repairMarginThreshold a₀,
-    fun _ hS ↦ repairHalfSide_le_of_repairMarginThreshold_le ha₀ hS⟩
-
-/-- For every positive constant `a₀`, all sufficiently large scales satisfy the
-three removal margins `S ^ ρ₀ / 2 ≤ d(S) ≤ S ^ ρ₀` and `d(S) ≤ (a₀ / 1000) S`;
-a stopping scale `S_*` may be taken as large as required.
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–391. -/
-theorem eventually_repairHalfSide_margins {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, 1 / 2 * S ^ (Exponents.rho : ℝ) ≤ repairHalfSide S ∧
-      repairHalfSide S ≤ S ^ (Exponents.rho : ℝ) ∧ repairHalfSide S ≤ a₀ / 1000 * S := by
-  filter_upwards [eventually_repairHalfSide_le ha₀, Filter.eventually_gt_atTop 0] with S h hS
-  exact ⟨half_rpow_le_repairHalfSide hS, repairHalfSide_le_rpow hS, h⟩
 
 /-- The closed removal square about a mark at its assigned parent scale.
 The product metric is the maximum of the two coordinate distances.

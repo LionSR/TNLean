@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Support.ReducedProjection
+module
+
+public import QICLean.Analysis.Support.ReducedProjection
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import QICLean.Analysis.Support.Compression
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Reduced representatives of matrix product unitaries
@@ -42,6 +46,8 @@ The fixed pair in `transferMap_normalizedFlattening_reducedProjection` is a hypo
   equation `eq:transfer-op`, lines 336--340, and Proposition IV.5,
   lines 747--783.
 -/
+
+@[expose] public section
 
 section
 

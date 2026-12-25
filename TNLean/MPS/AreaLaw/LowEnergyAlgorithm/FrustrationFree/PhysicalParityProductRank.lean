@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
 import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # Cut ranks of the actual physical parity products
@@ -23,6 +25,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_le`: corrected cut rank
   of the actual regional truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval mem_interval)
 open Matrix
@@ -45,14 +49,24 @@ private noncomputable def parityFactor
     (Φ : ManyBody.BondInteraction L q) (p n : ℕ) :=
   if hn : n < L - 1 then if n % 2 = p then 1 - Φ.term ⟨n, hn⟩ else 1 else 1
 
+private theorem toEuclideanCLM_symm_one :
+    (T).symm 1 = (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) := map_one (T).symm
+
+private theorem parityPrefix_zero (Φ : ManyBody.BondInteraction L q) (p : ℕ) :
+    (T).symm (parityPrefix Φ p 0) = 1 :=
+  (congrArg (T).symm (ContinuousLinearMap.complementProd_zero _)).trans toEuclideanCLM_symm_one
+
 private theorem parityPrefix_succ
     (Φ : ManyBody.BondInteraction L q) (p n : ℕ) :
     (T).symm (parityPrefix Φ p (n + 1)) =
       parityFactor Φ p n * (T).symm (parityPrefix Φ p n) := by
-  simp only [parityPrefix, ContinuousLinearMap.complementProd_succ, map_mul, map_sub, map_one]
+  rw [parityPrefix, ContinuousLinearMap.complementProd_succ, map_mul]
   congr 1
   unfold parityFactor
-  split_ifs <;> simp
+  split_ifs
+  · rw [map_sub, toEuclideanCLM_symm_one, StarAlgEquiv.symm_apply_apply]
+  · rw [sub_zero, toEuclideanCLM_symm_one]
+  · rw [sub_zero, toEuclideanCLM_symm_one]
 
 private theorem operatorSchmidtRank_cut_one_le (k : ℕ) :
     operatorSchmidtRank (C k (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) ≤ 1 := by
@@ -120,8 +134,8 @@ private theorem parityPrefix_rank_le_one
   classical
   induction n with
   | zero =>
-    simpa only [parityPrefix, ContinuousLinearMap.complementProd_zero, map_one] using
-      operatorSchmidtRank_cut_one_le k
+    rw [parityPrefix_zero]
+    exact operatorSchmidtRank_cut_one_le k
   | succ n ih =>
     rw [parityPrefix_succ]
     dsimp only
@@ -137,8 +151,8 @@ private theorem parityPrefix_rank_le_sq (hq : 1 ≤ q)
   classical
   induction n with
   | zero =>
-    simpa only [parityPrefix, ContinuousLinearMap.complementProd_zero, map_one] using
-      (operatorSchmidtRank_cut_one_le k).trans (one_le_pow₀ hq)
+    rw [parityPrefix_zero]
+    exact (operatorSchmidtRank_cut_one_le k).trans (one_le_pow₀ hq)
   | succ n ih =>
     rw [parityPrefix_succ]
     dsimp only
@@ -245,7 +259,7 @@ private theorem outside_sum_split
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  split_ifs <;> simp_all <;> omega
+  split_ifs <;> first | (simp only [add_zero, zero_add]; done) | (exfalso; omega)
 
 private theorem outside_crossing_eq_zero
     (Φ : ManyBody.BondInteraction L q) (a b k : ℕ)
@@ -317,7 +331,8 @@ private theorem physicalFrustrationFreeTruncation_rank_le_of_pos (hq : 1 ≤ q)
     Finset.disjoint_left.mpr (fun _ hv hw ↦ (Finset.mem_compl.mp hv) hw)
   have heq : physicalFrustrationFreeTruncation Φ a b =
       HL + HR + HC + 1 + 1 - Q 0 - Q 1 := by
-    simp only [physicalFrustrationFreeTruncation, outside_sum_split Φ a b k, map_sub, map_one]
+    rw [physicalFrustrationFreeTruncation, outside_sum_split Φ a b k, map_sub, map_sub,
+      toEuclideanCLM_symm_one]
     change HL + HR + HC + (1 - Q 0) + (1 - Q 1) = _
     abel
   change operatorSchmidtRank (cut (physicalFrustrationFreeTruncation Φ a b)) ≤ q ^ 2 + 3
@@ -384,9 +399,7 @@ private theorem physicalFrustrationFreeTruncation_rank_le_of_pos (hq : 1 ≤ q)
     have hdecomp : cut (physicalFrustrationFreeTruncation Φ a b) =
         cut X + cut HR + (-1 : ℂ) • cut (Q 0) + (-1 : ℂ) • cut (Q 1) := by
       rw [heq, show HC = 0 from outside_crossing_eq_zero Φ a b k hcross]
-      simp only [map_add, map_sub, map_zero, map_one, neg_one_smul]
-      dsimp only [X]
-      rw [map_add, map_add, map_one]
+      simp only [X, map_add, map_sub, map_zero, neg_one_smul]
       abel
     rw [hdecomp]
     have hneg0 := operatorSchmidtRank_smul_le (-1 : ℂ) (cut (Q 0))
@@ -414,8 +427,10 @@ theorem operatorSchmidtRank_physicalFrustrationFreeTruncation_le
   have hzero : physicalFrustrationFreeTruncation Φ a b = 0 := by
     by_cases hL : L = 0
     · subst L
-      simp [physicalFrustrationFreeTruncation, physicalParityProduct,
-        ContinuousLinearMap.complementProd_zero]
+      have hP (Ψ : ManyBody.BondInteraction 0 0) (p : ℕ) : physicalParityProduct Ψ p = 1 :=
+        ContinuousLinearMap.complementProd_zero _
+      rw [physicalFrustrationFreeTruncation, hP, hP, sub_self, map_zero, add_zero, add_zero]
+      exact Fin.sum_univ_zero _
     · have hLpos : 0 < L := by omega
       let : IsEmpty (Fin L → Fin 0) := ⟨fun σ ↦ Fin.elim0 (σ ⟨0, hLpos⟩)⟩
       exact Subsingleton.elim _ _

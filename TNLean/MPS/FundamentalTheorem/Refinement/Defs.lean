@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Channel.KrausMap.KrausUnitaryFreedom
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Basic
 
 /-!
 # Theorem 4.1 definitions
@@ -19,6 +15,8 @@ import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 This module contains the \(p\)-divisibility and \(p\)-refinement definitions used in
 arXiv:1708.00029, Theorem 4.1, lines 717--731.
 -/
+
+@[expose] public section
 
 open MPTensor
 

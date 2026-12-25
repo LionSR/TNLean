@@ -3,13 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact uniform gaps for several simultaneously injective blocks
@@ -21,7 +35,8 @@ of a compact parameter set gives a common positive gap for sufficiently
 long rings. Continuity of the periodic block span treats the finitely many
 remaining lengths, giving a gap for every ring containing the interaction.
 A dimension bound supplies a common simultaneous injectivity length for
-pairwise inequivalent normal blocks. The nonzero block weights do not enter
+pairwise inequivalent normal blocks, and one block gives the two-site
+interaction of a family of one-site injective tensors. The nonzero block weights do not enter
 the local ground spaces and need not vary continuously.
 
 This gives the compactness step of arXiv:1010.3732, Appendix A, through
@@ -40,6 +55,8 @@ hypothesis with \(S=1\) after its initial blocking, which is proved in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Topology ComplexOrder
@@ -49,6 +66,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
     [∀ j, NeZero (dim j)]
 
+omit [∀ j, NeZero (dim j)] in
 /-- A strict finite-range open Knabe window for a block tensor persists on a
 parameter neighborhood, giving one periodic gap at all sufficiently large
 lengths. Source: arXiv:1010.3732, Appendix A, lines 2475--2580. -/
@@ -59,18 +77,13 @@ theorem eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_s
     {S R m : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) (hm : R ≤ m) {x₀ : X} {γ : ℝ}
     (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
-    (hgap : ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R
-          (m + R - 1)).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z) :
+    (hgap : HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R (m + R - 1)).hamiltonian
+      γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ (N : ℕ) (hN : 2 * m ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   have hmpos : 0 < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   have hthreshold : ((R : ℝ) - 1) ^ 2 / (m : ℝ) < γ :=
     (div_lt_iff₀ hmpos).2 (by simpa only [mul_comm] using hnum)
@@ -115,22 +128,17 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ N₀ : ℕ, ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   refine hK.exists_uniform_pos_nat_bounds (fun δ N₀ x ↦ ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z)
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun hle hgap N _ hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun hle hgap N _ hN ↦ hgap N (hle.trans hN)) fun x _ ↦ ?_
   obtain ⟨m, hm, γ, _hγ, hnum, hgap⟩ :=
-    exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-      (μ x) (A x) (hμ x) hS (hSpan x) hR
+    exists_strict_window_of_parentChainInteraction_gap _ (by omega)
+      (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+        (μ x) (A x) (hμ x) hS (hSpan x) hR)
   obtain ⟨δ, hδ, hnear⟩ :=
     eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap
       μ A hμ hA hS hSpan hR hm hnum hgap
@@ -147,21 +155,15 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   obtain ⟨δ₀, hδ₀, N₀, hlong⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact
       μ A hμ hA hS hSpan hR hK
   obtain ⟨δ, hδ, hgap⟩ := Nat.exists_pos_forall_of_eventually
     (P := fun N δ => ∀ hN : R ≤ N, ∀ x ∈ K, haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z)
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun N γ δ hle h hN x hx => ManyBody.forall_hasEigenvalue_mono hle (h hN x hx))
     (fun N => by
       by_cases hN : R ≤ N
@@ -190,11 +192,8 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N),
       haveI : NeZero N := NeZero.of_gt (lt_of_lt_of_le
         (by positivity : 0 < 3 * (max (∑ j, dim j) 1) ^ 5) (hR.trans hN));
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   classical
   rcases isEmpty_or_nonempty X with hX | hX
   · let := hX
@@ -208,11 +207,38 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
   have hS : 0 < S := by dsimp only [S]; omega
   have hRcap : 3 * cap ^ 5 ≤ R := hR
   have hSpan (x : X) : WordTupleSpanTop (A x) S := by
-    obtain ⟨L, hL, hBound, hSpanL⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
+    obtain ⟨L, hL, hBound, hSpanL⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x)
+      (fun j ↦ (hNormal x j).isNormal) (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
     exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
+
+omit [Nonempty α] in
+/-- A compact continuous family of one-site injective tensors has one positive gap valid on every
+ring of at least two sites: the Hamiltonian of the two-site parent interaction is gapped above its
+zero ground energy. Source: arXiv:1010.3732, Appendix A. -/
+theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
+    {X : Type*} [TopologicalSpace X] {D : ℕ} [NeZero D]
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
+    (hInj : ∀ x, Kraus.IsInjective (A x)) {K : Set X} (hK : IsCompact K) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.IsGapped (parentRingInteraction (A x) 2 N).hamiltonian 0 δ := by
+  rcases isEmpty_or_nonempty α with hα | hα
+  · refine ⟨1, one_pos, fun x _ ↦ absurd (hInj x).span_eq_top ?_⟩
+    rw [Set.range_eq_empty, Submodule.span_empty]
+    exact bot_ne_top
+  obtain ⟨δ, hδ, hGap⟩ :=
+    exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
+      (fun _ _ ↦ 1) (fun x (_ : Fin 1) ↦ A x) (fun _ _ ↦ one_ne_zero) (fun _ ↦ hA) one_pos
+      (fun x ↦ wordTupleSpanTop_const_of_isNBlkInjective
+        (Kraus.isNBlkInjective_one_of_isInjective (hInj x))) le_rfl hK
+  refine ⟨δ, hδ, fun x hx N hN ↦ ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  have hGS : groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A x) 2 =
+      groundSpace (A x) 2 := by
+    rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]
+  exact ManyBody.isGapped_zero_iff.mpr
+    ⟨groundSpace_hamiltonian_parentRingInteraction_two_ne_bot (A x) (hInj x) hN, by
+      simpa only [parentRingInteraction, parentInteraction, hGS] using hGap x hx N hN⟩
 
 end MPSTensor

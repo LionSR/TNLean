@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Contracting a two-site bond operator
@@ -14,6 +16,8 @@ leaving arbitrary coefficients on the two exterior registers unchanged.
 This contracts the two-site fixed-point parent interaction of
 arXiv:1010.3732, Section II.D.2, `eq:phase-nosym:iso-hamiltonian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

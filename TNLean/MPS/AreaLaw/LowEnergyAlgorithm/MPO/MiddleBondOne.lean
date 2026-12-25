@@ -3,12 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Sharp bond-one middle family for ALVV Proposition 5.7
@@ -45,6 +43,8 @@ dimension `1 = 1 ^ k` without the `+ 2` additive term.
 * `TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one`: identity-cap
   trace-chain presentation of the same bond-one common middle family at virtual dimension `1`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open Matrix

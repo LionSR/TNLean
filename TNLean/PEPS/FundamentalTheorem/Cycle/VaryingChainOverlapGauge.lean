@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
-import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 
 /-!
 # Varying-dimension window transport, bond-dimension equality, and gauge equivalence at `n ≥ 2L + 1`
@@ -29,6 +31,8 @@ Section `normal_alt` (Lemma 5 and Theorem `thm:1d_normal_alt`, lines 1915--2295 
 * `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap`: recovery of
   `MPSChainTensor.GaugeEquiv` for uniform-dimension site-dependent chains.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Fin.NatCast
 

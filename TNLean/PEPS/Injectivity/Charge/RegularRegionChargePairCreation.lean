@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargePair
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargePair
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Charge-pair preparation in the actual internal references of a regular block
@@ -29,6 +31,8 @@ It also contains the following results.
   `TNLean.PEPS.regularProjectorChargePairOpenRegionMatrix_coordinates`: a correlated charge-pair
   insertion in an actual regular block.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -173,24 +177,30 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev Vertex (R : Finset V) := {v : V // v ∈ R}
-variable (R : Finset V) (T : SimpleGraph (Vertex R)) [DecidableRel T.Adj]
-private abbrev OtherReferences (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) :=
-  {f : {e : Internal (Γ := Γ) R // e ≠ e₀} // f ≠ ⟨e₁, hne.symm⟩} → G
-private def referencePairSplit (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) :
-    (Internal (Γ := Γ) R → G) ≃ (G × G) × OtherReferences (G := G) R e₀ e₁ hne :=
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+
+/-- The labels of the internal bonds other than `e₀` and `e₁`. -/
+abbrev OtherReferences (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) :=
+  {f : {e : RegionInternalEdge Γ R // e ≠ e₀} // f ≠ ⟨e₁, hne.symm⟩} → G
+
+/-- The labels of the internal bonds, split into those of `e₀` and `e₁` and the remaining ones. -/
+def referencePairSplit (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) :
+    (RegionInternalEdge Γ R → G) ≃ (G × G) × OtherReferences (G := G) R e₀ e₁ hne :=
   (Equiv.funSplitAt e₀ G).trans
     (((Equiv.refl G).prodCongr (Equiv.funSplitAt ⟨e₁, hne.symm⟩ G)).trans
       (Equiv.prodAssoc G G _).symm)
-private abbrev Rest (o : Vertex R) (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) :=
+abbrev RemainingChargeLabels (o : RegionVertex R) (e₀ e₁ : RegionInternalEdge Γ R)
+    (hne : e₀ ≠ e₁) :=
   ({f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) ×
     OtherReferences (G := G) R e₀ e₁ hne ×
-    RootedGroupLabels (G := G) o × (RegionCycleEdge (Γ := Γ) R T → G)
-private def referenceSplit (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) :
+    RootedGroupLabels (G := G) o × (RegionCycleEdge Γ R T → G)
+
+/-- The coordinates of a regular region, split into the labels of `e₀` and `e₁` and the remaining
+ones. -/
+def referenceSplit (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) :
     RegularRegionCoordinates (Γ := Γ) (G := G) R T o ≃
-      (G × G) × Rest (G := G) R T o e₀ e₁ hne where
+      (G × G) × RemainingChargeLabels (G := G) R T o e₀ e₁ hne where
   toFun c := ((referencePairSplit R e₀ e₁ hne c.2.1).1,
     c.1, (referencePairSplit R e₀ e₁ hne c.2.1).2, c.2.2.1, c.2.2.2)
   invFun c := (c.2.1, (referencePairSplit R e₀ e₁ hne).symm (c.1,c.2.2.1),
@@ -209,8 +219,8 @@ private def referenceSplit (o : Vertex R)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G]
   [DecidableRel T.Adj] in
-private theorem referenceSplit_translation_rest (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) (ℓ : Vertex R → G)
+private theorem referenceSplit_translation_rest (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) (ℓ : RegionVertex R → G)
     (c d : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     (referenceSplit R T o e₀ e₁ hne (regularRegionCoordinateTranslation R T o ℓ c)).2 =
       (referenceSplit R T o e₀ e₁ hne (regularRegionCoordinateTranslation R T o ℓ d)).2 ↔
@@ -229,21 +239,23 @@ private theorem matrix_pair_entries_of_commute (Q : Matrix (G × G) (G × G) ℂ
     one_mul, zero_mul, mul_one, mul_zero] at h
   simpa using h
 
-private def coordinatePreparation (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+/-- The matrix `Q` acting on the labels of `e₀` and `e₁`, with the identity on the remaining
+coordinates. -/
+def coordinatePreparation (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) :
     Matrix (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
       (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) ℂ := by
   classical
-  exact (Q.kronecker (1 : Matrix (Rest (G := G) R T o e₀ e₁ hne) _ ℂ)).submatrix
+  exact (Q.kronecker (1 : Matrix (RemainingChargeLabels (G := G) R T o e₀ e₁ hne) _ ℂ)).submatrix
     (referenceSplit R T o e₀ e₁ hne) (referenceSplit R T o e₀ e₁ hne)
 
 omit [DecidableRel T.Adj] in
-private theorem coordinatePreparation_translation (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+private theorem coordinatePreparation_translation (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ)
     (hQ : ∀ x, Commute Q (leftRegularMatrix G x ⊗ₖ leftRegularMatrix G x))
-    (ℓ : Vertex R → G) (c d : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+    (ℓ : RegionVertex R → G) (c d : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     coordinatePreparation R T o e₀ e₁ hne Q (regularRegionCoordinateTranslation R T o ℓ c)
         (regularRegionCoordinateTranslation R T o ℓ d) =
       coordinatePreparation R T o e₀ e₁ hne Q c d := by
@@ -259,8 +271,8 @@ private theorem coordinatePreparation_translation (o : Vertex R)
 /-- Act on two actual internal reference labels and retain every other physical
 coordinate. Source: SCP10, charge-pair accessible operation, lines 2534–2558. -/
 def regularRegionChargeReferenceMatrix
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   (coordinatePreparation R T o e₀ e₁ hne Q).submatrix
@@ -270,16 +282,16 @@ def regularRegionChargeReferenceMatrix
 /-- The actual reference-coordinate extension preserves unitarity.
 Source: SCP10, charge-pair accessible operation, lines 2534–2558. -/
 theorem regularRegionChargeReferenceMatrix_mem_unitaryGroup
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) (hQ : Q ∈ Matrix.unitaryGroup _ ℂ) :
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q ∈
       Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ := by
   classical
   let := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-  let := Fintype.ofFinite (Rest (G := G) R T o e₀ e₁ hne)
+  let := Fintype.ofFinite (RemainingChargeLabels (G := G) R T o e₀ e₁ hne)
   let C := RegularRegionCoordinates (Γ := Γ) (G := G) R T o
-  let B := Rest (G := G) R T o e₀ e₁ hne
+  let B := RemainingChargeLabels (G := G) R T o e₀ e₁ hne
   let S := referenceSplit (G := G) R T o e₀ e₁ hne
   have hprod : Q.kronecker (1 : Matrix B B ℂ) ∈
       Matrix.unitaryGroup ((G × G) × B) ℂ :=
@@ -296,11 +308,11 @@ theorem regularRegionChargeReferenceMatrix_mem_unitaryGroup
 /-- Simultaneous-left symmetry of the reference operation implies commutation
 with every actual independent vertex translation. Source: SCP10, lines 2520–2558. -/
 theorem regularRegionChargeReferenceMatrix_commute_vertexTranslation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ)
     (hQ : ∀ x, Commute Q (leftRegularMatrix G x ⊗ₖ leftRegularMatrix G x))
-    (ℓ : Vertex R → G) :
+    (ℓ : RegionVertex R → G) :
     Commute (regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q)
       (regularRegionVertexTranslationMatrix (Γ := Γ) R ℓ) := by
   classical
@@ -327,8 +339,8 @@ theorem regularRegionChargeReferenceMatrix_commute_vertexTranslation
 /-- The actual reference preparation commutes with the product local regular
 averaging projector. Source: SCP10, charge-pair creation, lines 2534–2558. -/
 theorem regularRegionChargeReferenceMatrix_commute_localProjector
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ)
     (hQ : ∀ x, Commute Q (leftRegularMatrix G x ⊗ₖ leftRegularMatrix G x)) :
     Commute (regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q)
@@ -342,8 +354,8 @@ theorem regularRegionChargeReferenceMatrix_commute_localProjector
 precisely the correlated two-bond charge insertion. No column or Gram identity is
 assumed. Source: SCP10, charge-pair creation, lines 2534–2558. -/
 theorem regularRegionChargeReferenceMatrix_mulVec
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) (χ : G → ℂ) (p : G)
     (hact : Q *ᵥ (fun _ : G × G => (1 : ℂ)) = regularChargePairCoefficient χ p)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
@@ -352,14 +364,14 @@ theorem regularRegionChargeReferenceMatrix_mulVec
       fun α => regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p α θ := by
   classical
   let := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-  let := Fintype.ofFinite (Rest (G := G) R T o e₀ e₁ hne)
+  let := Fintype.ofFinite (RemainingChargeLabels (G := G) R T o e₀ e₁ hne)
   let E := regularRegionCoordinatesEquiv (G := G) R T hT htree o
   let S := referenceSplit (G := G) R T o e₀ e₁ hne
-  let F (b : Rest (G := G) R T o e₀ e₁ hne) : ℂ :=
+  let F (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) : ℂ :=
     (Fintype.card G : ℂ) * (Fintype.card G : ℂ)⁻¹ ^ R.card *
       regularLegProjector {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} b.1 θ *
       (if b.2.2.2 = 1 then 1 else 0)
-  have hcol (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
+  have hcol (s : G × G) (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) :
       regularProjectorTwistedRegionMatrix R (fun _ => 1) (E.symm (S.symm (s,b))) θ = F b := by
     rw [regularProjectorOpenRegionMatrix_coordinates R T hT htree o]
     rfl
@@ -374,7 +386,7 @@ theorem regularRegionChargeReferenceMatrix_mulVec
       simpa only [S.symm_apply_apply, E.symm_apply_apply] using
         hcol (S (E α)).1 (S (E α)).2]
     rfl
-  have hentry (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
+  have hentry (s : G × G) (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) :
       regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q α
           (E.symm (S.symm (s,b))) =
         Q (S (E α)).1 s * (if (S (E α)).2 = b then 1 else 0) := by
@@ -394,8 +406,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec
 /-- Extending a reference operation respects the adjoint.
 Source: SCP10, accessible-register return measurement, lines 2582–2615. -/
 theorem regularRegionChargeReferenceMatrix_conjTranspose
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) :
     (regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q).conjTranspose =
       regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q.conjTranspose := by
@@ -407,15 +419,15 @@ theorem regularRegionChargeReferenceMatrix_conjTranspose
 /-- Extending a reference operation respects composition.
 Source: SCP10, accessible-register return measurement, lines 2582–2615. -/
 theorem regularRegionChargeReferenceMatrix_mul
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q U : Matrix (G × G) (G × G) ℂ) :
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne (Q * U) =
       regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q *
         regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne U := by
   classical
   let := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-  let := Fintype.ofFinite (Rest (G := G) R T o e₀ e₁ hne)
+  let := Fintype.ofFinite (RemainingChargeLabels (G := G) R T o e₀ e₁ hne)
   unfold regularRegionChargeReferenceMatrix coordinatePreparation
   simp only [Matrix.kronecker]
   rw [Matrix.submatrix_mul_equiv _ _ _
@@ -426,8 +438,8 @@ theorem regularRegionChargeReferenceMatrix_mul
 /-- A Hermitian reference operation remains Hermitian on the actual block.
 Source: SCP10, accessible-register return measurement, lines 2582–2615. -/
 theorem regularRegionChargeReferenceMatrix_isHermitian
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) (hQ : Q.IsHermitian) :
     (regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q).IsHermitian := by
   change _ = _
@@ -436,8 +448,8 @@ theorem regularRegionChargeReferenceMatrix_isHermitian
 /-- An idempotent reference operation remains idempotent on the actual block.
 Source: SCP10, accessible-register return measurement, lines 2582–2615. -/
 theorem regularRegionChargeReferenceMatrix_mul_self
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (Q : Matrix (G × G) (G × G) ℂ) (hQ : Q * Q = Q) :
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q *
         regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q =
@@ -445,8 +457,8 @@ theorem regularRegionChargeReferenceMatrix_mul_self
   rw [← regularRegionChargeReferenceMatrix_mul, hQ]
 
 private theorem braided_column_coordinates
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (χ : G → ℂ) (p k : G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (χ : G → ℂ) (p k : G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
@@ -474,7 +486,7 @@ private theorem braided_column_coordinates
       mul_assoc]
   · rfl
 
-private theorem initial_weighted_column (e₀ e₁ : Internal (Γ := Γ) R)
+private theorem initial_weighted_column (e₀ e₁ : RegionInternalEdge Γ R)
     (χ : G → ℂ) (p : G) (α : RegionHalfEdgeConfig (Γ := Γ) G R)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
@@ -487,7 +499,7 @@ private theorem initial_weighted_column (e₀ e₁ : Internal (Γ := Γ) R)
   apply Finset.sum_congr rfl
   intro η _
   split_ifs
-  · have hlabels (w : Vertex R) :
+  · have hlabels (w : RegionVertex R) :
         regularTwistedLabels (fun _ : Edge Γ => (1 : G)) w.val
           (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) =
         (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) := by
@@ -504,8 +516,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] (σ : Representation ℂ G H) [σ.IsIrreducible]
     (hσ : ∀ g, LinearMap.adjoint (σ g) = σ g⁻¹)
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : Vertex R)
-    (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) (p k : G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) (p k : G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne
         (regularChargePairReturnProjection σ.character p) *ᵥ
@@ -517,18 +529,18 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
           σ.character p α θ) := by
   classical
   let := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-  let := Fintype.ofFinite (Rest (G := G) R T o e₀ e₁ hne)
+  let := Fintype.ofFinite (RemainingChargeLabels (G := G) R T o e₀ e₁ hne)
   let E := regularRegionCoordinatesEquiv (G := G) R T hT htree o
   let S := referenceSplit (G := G) R T o e₀ e₁ hne
   let D := regularChargePairReturnProjection σ.character p
   let n : ℂ := (Fintype.card G : ℂ)⁻¹ ^ R.card
-  let B (b : Rest (G := G) R T o e₀ e₁ hne) (x : G) : Prop :=
+  let B (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) (x : G) : Prop :=
     b.1 = x • θ ∧ b.2.2.2 = 1
   let col (l : G) (α : RegionHalfEdgeConfig (Γ := Γ) G R) : ℂ :=
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
       (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * l⁻¹ *
         η ⟨e₀.val,Or.inl e₀.property.1⟩)) α θ
-  have hcol (l : G) (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
+  have hcol (l : G) (s : G × G) (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) :
       col l (E.symm (S.symm (s,b))) = n * ∑ x : G,
         if B b x then regularBraidedChargePairCoefficient σ.character p l x s else 0 := by
     have hp : ((S.symm (s,b)).2.1 e₀,(S.symm (s,b)).2.1 e₁) = s :=
@@ -541,7 +553,7 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
         σ.character p α θ :=
     initial_weighted_column R e₀ e₁ σ.character p α θ
   funext α
-  have hentry (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
+  have hentry (s : G × G) (b : RemainingChargeLabels (G := G) R T o e₀ e₁ hne) :
       regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne D α
         (E.symm (S.symm (s,b))) =
       D (S (E α)).1 s * (if (S (E α)).2 = b then 1 else 0) := by

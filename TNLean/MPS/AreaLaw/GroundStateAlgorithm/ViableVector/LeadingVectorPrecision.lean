@@ -3,28 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.ApproximateCertificates
-import QICLean.Channel.BoundarySDP.Basic
-import QICLean.Channel.BoundarySDP.CanonicalSearch
-import QICLean.Channel.BoundarySDP.CertificateRounding
-import QICLean.Channel.BoundarySDP.CertificateSearch
-import QICLean.Channel.BoundarySDP.ErrorBudgets
-import QICLean.Channel.BoundarySDP.GramMeshes
-import QICLean.Channel.BoundarySDP.InputEncoding
-import QICLean.Channel.BoundarySDP.RationalCertificateTests
-import QICLean.Channel.BoundarySDP.RationalCoordinates
-import QICLean.Channel.BoundarySDP.RationalMatrixCodes
-import QICLean.Channel.BoundarySDP.RationalMatrixHeights
-import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
-import QICLean.Channel.BoundarySDP.SearchCompleteness
-import QICLean.Channel.BoundarySDP.SearchCost
-import QICLean.Channel.BoundarySDP.SearchSoundness
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Filter.DensityPowerIteration
+import QICLean.Spectral.LowEnergy.DominantEigenvector
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 
 /-!
 # Precision bounds and coordinate-start power iteration for compressed leading vectors
@@ -47,6 +39,8 @@ avoids extending a bond isometry beyond the dimension of the right physical spac
 The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped InnerProductSpace ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator

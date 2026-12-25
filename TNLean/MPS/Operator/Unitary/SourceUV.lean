@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.SourceFactors
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceFactors
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -18,6 +20,8 @@ Both gates contract two factors taken from the same side of the source cuts,
 as the source prints them; no other pairing of the four source factors is
 defined here.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix

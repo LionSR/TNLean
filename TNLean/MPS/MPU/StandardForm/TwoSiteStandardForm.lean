@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
-import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-import TNLean.MPS.Operator.Unitary.StandardForm
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Simple.SimpleReduction
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Two-site standard form with supplied gates
@@ -40,6 +45,8 @@ arXiv:1703.09188, Definition `SF`, lines 619--622. See
   equations `uuvv` and `StandardForm`, and Definition `SF`, lines 257--374 and
   532--622.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

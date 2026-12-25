@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Algebra.Kronecker.TensorMap
+public import TNLean.MPS.CanonicalForm.Definitions
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import TNLean.MPS.MPDO.Vertical.VerticalBNT
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
 
 /-!
 # Global action of the MPDO renormalization maps
@@ -40,9 +42,8 @@ The argument uses the data-processing inequality for local channels of
   the localized maps respectively insert and remove one tensor in every periodic MPO.
 * `MPOTensor.exists_global_renormalization_maps`: a renormalization fixed point
   supplies localized channels with the global physical-closure identities.
-* `MPOTensor.trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS`: an MPDO
-  in BNT-refined horizontal form satisfying Definition 4.1 has
-  nonzero trace at every positive chain length.
+* `MPOTensor.IsRFPViaTS.trace_mpo_ne_zero`: a nonzero MPDO tensor in canonical form satisfying
+  Definition 4.1 has nonzero trace at every positive chain length.
 
 ## References
 
@@ -57,6 +58,8 @@ positive length. Thus the global MPDO positivity condition reduces to one
 matrix inequality in this class. The refinement channel supplies the proof;
 this reduction does not apply to tensors without the channel identities.
 -/
+
+@[expose] public section
 
 section RFPViaTSGlobal
 
@@ -256,43 +259,45 @@ theorem exists_global_renormalization_maps (M : MPOTensor d D)
   exact ⟨S, T, hS, hT, coarsenFirstTwoSites_physCloseN M S hSclose,
     refineFirstSite_physCloseN M T hTclose⟩
 
-/-- An MPDO in BNT-refined horizontal form satisfying Definition
-4.1 has nonzero trace at every positive chain length.
+/-- The trace of the periodic operator of a renormalization fixed point is the same at every
+positive length: the refinement channel preserves the trace.
 
-The BNT representation supplies one sufficiently long nonzero density
-operator. Positivity makes its trace nonzero. Definition 4.1 makes the
-physical-trace transfer idempotent, so the trace is the same at every positive
-length.
+Source: arXiv:1606.00608, Definition 4.1, lines 657--660, and Proposition `propsimple`,
+lines 1333--1340. -/
+theorem IsRFPViaTS.trace_mpo_eq {M : MPOTensor d D} (hRFP : IsRFPViaTS M) {N : ℕ} (hN : 0 < N) :
+    Matrix.trace (mpo M N) = Matrix.trace (mpo M 1) := by
+  rw [trace_mpo_eq_trace_physTraceTransfer_pow, trace_mpo_eq_trace_physTraceTransfer_pow, pow_one,
+    IsIdempotentElem.pow_eq (isIdempotentElem_iff.mpr (physTraceTransfer_sq_of_isRFPViaTS M hRFP))
+      hN.ne']
+
+/-- A nonzero MPDO tensor in canonical form satisfying Definition 4.1 has nonzero trace at every
+positive chain length.
+
+By Lemma L of the source the generated density operators do not all vanish, so by positivity one of
+them has nonzero trace. Definition 4.1 makes the physical-trace transfer idempotent, so the trace
+is the same at every positive length. The zero tensor generates no density operator; it is excluded
+by the density-operator language of the source.
 
 Source: arXiv:1606.00608, canonical-form standing assumptions at lines
 623--628 and 849--850, Definition 4.1 at lines 657--660, and Proposition
 `propsimple` at lines 1333--1340. -/
-theorem trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hMPDO : IsMPDO M)
-    (hRFP : IsRFPViaTS M) :
+theorem IsRFPViaTS.trace_mpo_ne_zero {M : MPOTensor d D} (hRFP : IsRFPViaTS M)
+    (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) (hne : M ≠ 0) :
     ∀ N, 0 < N → Matrix.trace (mpo M N) ≠ 0 := by
-  have hCorner : ∃ v, (1 : Matrix (Fin d) (Fin d) ℂ) * verticalTensor M v * 1 ≠ 0 := by
-    by_contra h
-    push Not at h
-    apply hHorizontal.verticalTensor_ne_zero M
-    funext v
-    simpa using h v
-  obtain ⟨L, hCompression⟩ :=
-    hHorizontal.exists_sectorCompression_ne_zero_of_corner M 1 hCorner
-  have hMpo : mpo M (L + 1) ≠ 0 := by
-    simpa [sectorCompression_def] using hCompression
+  have hV : ∃ v, (1 : Matrix (Fin d) (Fin d) ℂ)ᴴ * verticalTensor M v * 1 ≠ 0 := by
+    by_contra! h
+    refine hne (funext fun ij ↦ Matrix.ext fun a b ↦ ?_)
+    simpa using congrFun₂ (h (a, b)) ij.1 ij.2
+  obtain ⟨L, hpos⟩ := hC.exists_sum_trace_compress_pos hM 1 hV
   have hSeedTrace : Matrix.trace (mpo M (L + 1)) ≠ 0 := by
-    intro hTrace
-    exact hMpo
-      ((Matrix.PosSemidef.trace_eq_zero_iff (hMPDO (L + 1) (by omega))).mp hTrace)
-  have hLoopIdempotent : IsIdempotentElem (physTraceTransfer M) := by
-    rw [isIdempotentElem_iff]
-    exact physTraceTransfer_sq_of_isRFPViaTS M hRFP
+    convert hpos.ne' using 1
+    simp only [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one, Matrix.trace, Matrix.diag,
+      firstSiteSlice]
+    rw [Finset.sum_comm, ← (Fin.consEquiv fun _ : Fin (L + 1) ↦ Fin d).sum_comp,
+      Fintype.sum_prod_type]
+    rfl
   intro N hN
-  rw [trace_mpo_eq_trace_physTraceTransfer_pow, hLoopIdempotent.pow_eq hN.ne']
-  rw [trace_mpo_eq_trace_physTraceTransfer_pow,
-    hLoopIdempotent.pow_eq (Nat.succ_ne_zero L)] at hSeedTrace
-  exact hSeedTrace
+  rwa [hRFP.trace_mpo_eq hN, ← hRFP.trace_mpo_eq L.succ_pos]
 
 end MPOTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
 import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Site-image conditions supplied by regional parent constraints
@@ -24,6 +26,8 @@ site maps in Section IV.C.1, lines 2003–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

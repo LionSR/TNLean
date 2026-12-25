@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalStrictEquivalence
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 
 /-!
 # The second time-reversal sign is an invariant of equivalence
@@ -36,6 +41,8 @@ the second sign of the `k`-site blocking is that of the original MPU.
   equivalence, with the ancilla dimensions of the source definition, not necessarily coprime.
 * `MPOTensor.EquivalentUnderSymmetry.timeReversalSign_eq`: the coprime special case.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

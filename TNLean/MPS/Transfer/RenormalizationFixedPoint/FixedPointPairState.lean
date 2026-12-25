@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import QICLean.Kraus.Transfer
 
 /-!
 # Fixed-point tensors and cyclic pair states
@@ -89,6 +91,8 @@ before eq. `eq:B_TM`, is the positive semidefinite matrix `√σᵀ ⊗ 1`
   arXiv:2307.01696: eq. `eq:transfer_matrix`, eq. `eq:Ek_decomp`, eq. `eq:B_TM`,
   eq. `eq:key_approximation`, eq. `eq:phi_tilde`, eq. `eq:normal_fp_local`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

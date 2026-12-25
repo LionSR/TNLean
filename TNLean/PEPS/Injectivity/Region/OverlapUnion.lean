@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.OverlapUnionBridgeRow
+module
+
+public import TNLean.PEPS.Injectivity.Region.OverlapUnionBridgeRow
 
 /-!
 # The overlapping union lemma: the bridge row, the overlap re-insertion, and the closure
@@ -68,6 +70,8 @@ injective and all bond dimensions positive, the union `R₁ ∪ R₂` is blocked
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

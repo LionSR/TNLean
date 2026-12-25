@@ -3,21 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Twirl
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
+public import QICLean.ManyBody.Hamiltonian.InteractionPicture
 import QICLean.Analysis.Real.ExplicitThresholds
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.ManyBody.Hamiltonian.InteractionPicture
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # The localized filtered parts of a chain Hamiltonian
@@ -102,6 +99,8 @@ for the
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, lines 246–267 (Lemma 1) and 881–901.
 -/
+
+@[expose] public section
 
 section
 

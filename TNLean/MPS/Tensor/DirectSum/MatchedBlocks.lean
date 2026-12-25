@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Similarity of direct sums with matched blocks
@@ -30,6 +32,8 @@ The similarities are pairs of mutually inverse rectangular matrices, `Matrix m n
 * arXiv:1606.00608, Appendix MPV, lines 1189--1192.
 * arXiv:1708.00029, line 653 and line 690.
 -/
+
+@[expose] public section
 
 open MPTensor
 

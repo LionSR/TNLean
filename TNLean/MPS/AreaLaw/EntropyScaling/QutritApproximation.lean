@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
+public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
-import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
-import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Asymptotics.Ring
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Bond dimension bounds for the repeated qutrit family
@@ -33,6 +36,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.EntropyScaling.eventually_no_polynomial_mps_approximation_qutritCopies`: a
   bounded-entropy family with no polynomial MPS approximation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

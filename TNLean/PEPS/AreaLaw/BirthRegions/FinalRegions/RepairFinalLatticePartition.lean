@@ -3,17 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairReplacementLatticeCoverage
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
-import QICLean.ManyBody.Sites.Template.Defs
 import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.SetTheory.Cardinal.NatCard
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
 
 /-!
 # Exclusive final lattice coverage at an empty generation
@@ -61,6 +60,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.RepairMetricHypotheses.current_disjoint_earlierTerminalSquares`:
   current regions avoid earlier terminal squares.
 -/
+
+@[expose] public section
 
 open ManyBody (OrderedTwoFamilyPartition Template boundaryEndpoints dyadicOrigin integerPoint)
 

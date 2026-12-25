@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
@@ -42,6 +45,8 @@ graph `honeycombPlaquetteGraph m n` with vertex set `TorusVertex (2 * m) n`, phy
   same state*, Section 3, Theorem 2
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge isRegionBoundaryEdge_touches)
 open scoped BigOperators
@@ -324,7 +329,8 @@ noncomputable def plaquetteIncidentDirEquiv (hm : 2 ≤ m) (hn : 3 ≤ n)
     IncidentEdge (honeycombPlaquetteGraph m n hm hn) c ≃ Fin 6 where
   toFun := plaquetteIncidentDir hm hn
   invFun i :=
-    ⟨ManyBody.Edge.ofAdj (G := honeycombPlaquetteGraph m n hm hn) ⟨i, rfl⟩, by
+    ⟨ManyBody.Edge.ofAdj (⟨i, rfl⟩ :
+        (honeycombPlaquetteGraph m n hm hn).Adj c (honeycombPlaquetteNeighbor m n c i)), by
       rcases ManyBody.Edge.ofAdj_endpoints (G := honeycombPlaquetteGraph m n hm hn)
         (⟨i, rfl⟩ : (honeycombPlaquetteGraph m n hm hn).Adj c
           (honeycombPlaquetteNeighbor m n c i)) with ⟨h1, _⟩ | ⟨_, h2⟩

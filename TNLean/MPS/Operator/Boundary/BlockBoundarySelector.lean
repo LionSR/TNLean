@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.Boundary
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Boundary selectors for finite direct sums of MPO tensors
@@ -14,6 +17,8 @@ projection that commutes with every tensor letter. Closing the assembled tensor
 with that projection gives precisely the periodic operator of the selected
 summand, at every chain length.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

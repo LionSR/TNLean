@@ -3,7 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the tensors `U` and `V` and their operator laws
@@ -72,6 +77,8 @@ anomaly class were first recorded in `Notes/OpenProblemsTN/checks/asym_z3_anomal
 the source. The letters listed there are the letters `clockTensor g f i j` below, with the
 output label `i` first.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+public import Mathlib.RingTheory.FiniteType
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Dimension-1 `â` normalization, step-3 expansion, and triple-product block algebra
@@ -29,6 +39,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 expansion, and triple-product block identities for `dim â(S) = 1` (`m ≥ 3`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
@@ -427,8 +439,8 @@ private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm :
     omega
 
 /-- Step-3 expansion for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`):
-`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

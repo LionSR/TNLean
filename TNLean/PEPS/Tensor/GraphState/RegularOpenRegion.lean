@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Regular-group boundary symmetry of an actual region contraction
@@ -43,6 +44,8 @@ hypothesis on the global contraction is used.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section
 

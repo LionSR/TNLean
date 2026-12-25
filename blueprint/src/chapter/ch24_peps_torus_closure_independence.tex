@@ -105,11 +105,11 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
         TNLean.PEPS.toMatrix_siteMap_regular,
         TNLean.PEPS.siteMap_fourCoordinates}
     \leanok
-    \uses{def:peps_torus_bond_network,def:peps_semiregular,thm:peps_semiregular_equivalence}
+    \uses{def:peps_torus_bond_network, def:peps_semiregular}
     In the group basis, $L_x\ket{k}=\ket{xk}$. The coordinate map
     $\sum_k c_k[k]\mapsto(c_k)_k$ intertwines the group-algebra regular
     representation with these permutation matrices. They are therefore
-    semi-regular by Lemma~\ref{thm:peps_semiregular_equivalence}.
+    semi-regular by Lemma~\cite[``Semi-regularity under representation equivalence'']{QICLean2026Blueprint}.
     The oriented four-leg
     action sends $(t,r,b,l)$ to $(xt,xr,xb,xl)$; its invariant projector
     has entries
@@ -141,30 +141,12 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     the matrix entries of the invariant projector yields the formula.
 \end{proof}
 
-\begin{lemma}[Access to the virtual invariant space]%
-    \label{thm:peps_torus_accessible_virtual_site}
-    \lean{TNLean.PEPS.IsGIsometric.exists_accessibleVirtualSite}
-    \leanok
-    If $A^\dagger A=c\Pi$ with $c>0$, then $J=c^{-1/2}A^\dagger$
-    satisfies $JA=\sqrt{c}\Pi$ and preserves inner products on
-    $\operatorname{ran}A$. It identifies the physical support with
-    the invariant virtual space, as in Observation~6.4 of
-    \cite{Schuch2010PEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_torus_regular_site_gram}
-    For $u,v$ in the virtual space, $JA u=\sqrt{c}\Pi u$ and
-    $\langle Au,Av\rangle=c\langle\Pi u,\Pi v\rangle$.
-\end{proof}
-
 \begin{lemma}[Expansion of a torus overlap]%
     \label{thm:peps_torus_overlap_expansion}
     \lean{TNLean.PEPS.sum_star_weightedSiteProduct_mul,
         TNLean.PEPS.torusBondSiteLabels,
         TNLean.PEPS.torusBondWeight,
         TNLean.PEPS.sum_star_torusSiteProduct_mul,
-        TNLean.PEPS.sum_star_torusBondNetwork_mul,
         TNLean.PEPS.permMatrixHom_apply_eq_ite,
         TNLean.PEPS.torusPermutationSiteLabels,
         TNLean.PEPS.torusBondNetwork_perm,
@@ -268,7 +250,7 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_torus_regular_site_gram,thm:peps_finite_indicator_sum}
+    \uses{thm:peps_torus_regular_site_gram}
     Expanding the overlap into local Gram kernels expresses their product as the
     sum over vertex translations with prefactor
     $(\prod_v c_v)|G|^{-N}$. For a compatible translation, the two bond
@@ -327,10 +309,10 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:peps_pair_conjugacy,thm:peps_semiregular_trace}
+    \uses{def:peps_pair_conjugacy}
     Replacing $(g,h)$ by $(ygy^{-1},yhy^{-1})$ in
     (\ref{eq:peps_pair_operator_sum}) and substituting $x\mapsto xy$
-    leaves the sum unchanged. By Lemma~\ref{thm:peps_semiregular_trace},
+    leaves the sum unchanged. By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint},
     each factor of (\ref{eq:peps_pair_operator_dual}) evaluates to a
     Kronecker delta on a representation operator, giving
     (\ref{eq:peps_pair_operator_count}). Its value is zero on distinct

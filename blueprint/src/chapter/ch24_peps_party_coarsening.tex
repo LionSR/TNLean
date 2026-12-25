@@ -45,24 +45,6 @@ owner identification for the affected and exterior systems in
     original order, preserving the empty list and concatenation.
 \end{definition}
 
-\begin{lemma}[Surviving pair labels after grouping]
-    \label{thm:peps_owner_source_pairs}
-    \lean{QuantumCircuit.Party.SourceInventory.mem_mapOwner}
-    \lean{QuantumCircuit.Party.SourceInventory.map_partyPair_mapOwner}
-    \lean{QuantumCircuit.Party.SourceInventory.mem_partyPair_mapOwner}
-    \leanok
-    \uses{def:peps_owner_sources}
-    The unordered pair labels of $S_f$ are obtained (with multiplicity) by
-    applying $f$ to both endpoints of each pair in $S$ and discarding diagonal
-    images $f(p)=f(q)$; in particular, a pair $k$ occurs in $S_f$ iff $k$ is
-    non-diagonal and $k=\{f(p),f(q)\}$ for some $\{p,q\}$ occurring in $S$.
-\end{lemma}
-
-\begin{proof}\leanok
-    By induction on $S$ using Definition~\ref{def:peps_owner_sources}, a
-    source with endpoints $p,q$ contributes $\{f(p),f(q)\}$ iff $f(p)\ne f(q)$.
-\end{proof}
-
 \begin{lemma}[Normalization and the absence of crossing sources]
     \label{thm:peps_owner_sources_internal}
     \lean{QuantumCircuit.Party.SourceInventory.IsNormalized.mapOwner}

@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.Algebra.CyclicSuccessor
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Bond-2 commuting-gate matrix product unitaries
@@ -32,6 +39,8 @@ The three-site-blocked conjugation of 2-local translation-invariant Hamiltonians
 * Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -76,7 +85,9 @@ structure EdgeMPUData (d : ℕ) where
   /-- Commutation `Φ * Q₁ = Q₁ * Φ`. -/
   hC1 : Φ * Q₁ = Q₁ * Φ
 
-private def edgeMat {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (l r : Fin 2) :
+/-- The edge matrix with virtual labels `l` and `r`: `Φ` is inserted when `l = 1`, followed by the
+projection selected by `r`. -/
+def edgeMat {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (l r : Fin 2) :
     Matrix (Fin d) (Fin d) ℂ :=
   (if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else Φ) * (if r = 0 then Q₀ else Q₁)
 

@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
-import TNLean.PEPS.Graph.Region.InjectiveRegion
+module
+
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!
 # One-edge blocking data for the normal PEPS proof
@@ -18,6 +19,8 @@ normal square-lattice construction is translated around every edge.
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Theorem 3]
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -128,51 +131,6 @@ def blue (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) : Finset V :=
 /-- The complementary injective block around each edge. -/
 def complement (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) : Finset V :=
   (h.blockingData e).complement
-
-/-- The left endpoint of the edge lies in the red block. -/
-theorem left_mem_red (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    e.val.1 ∈ h.red e :=
-  (h.blockingData e).left_mem_red
-
-/-- The right endpoint of the edge lies in the blue block. -/
-theorem right_mem_blue (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    e.val.2 ∈ h.blue e :=
-  (h.blockingData e).right_mem_blue
-
-/-- The red block is injective. -/
-theorem red_injective (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    ι.IsInjective (h.red e) :=
-  (h.blockingData e).red_injective
-
-/-- The blue block is injective. -/
-theorem blue_injective (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    ι.IsInjective (h.blue e) :=
-  (h.blockingData e).blue_injective
-
-/-- The complementary block is injective. -/
-theorem complement_injective (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    ι.IsInjective (h.complement e) :=
-  (h.blockingData e).complement_injective
-
-/-- The red and blue blocks are disjoint. -/
-theorem red_disjoint_blue (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    Disjoint (h.red e) (h.blue e) :=
-  (h.blockingData e).red_disjoint_blue
-
-/-- The red and complementary blocks are disjoint. -/
-theorem red_disjoint_complement (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    Disjoint (h.red e) (h.complement e) :=
-  (h.blockingData e).red_disjoint_complement
-
-/-- The blue and complementary blocks are disjoint. -/
-theorem blue_disjoint_complement (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    Disjoint (h.blue e) (h.complement e) :=
-  (h.blockingData e).blue_disjoint_complement
-
-/-- The three edge-centred blocks cover the vertex set. -/
-theorem cover_univ (h : NormalEdgeBlockingHypotheses ι G) (e : Edge G) :
-    h.red e ∪ h.blue e ∪ h.complement e = Finset.univ :=
-  (h.blockingData e).cover_univ
 
 /-- Assemble edge-centred blocking hypotheses from one-edge blocking data
 available for every edge.

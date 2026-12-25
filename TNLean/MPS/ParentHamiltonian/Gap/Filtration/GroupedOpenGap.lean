@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Open-chain coercivity from grouped martingale differences
@@ -30,6 +36,8 @@ It also contains the following results.
 * Nachtergaele, arXiv:cond-mat/9410110, conditions C1-prime and C3-prime,
   lines 1095--1120, and Theorem 2.1(ii), lines 1131--1136.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 
@@ -189,9 +197,8 @@ theorem hamiltonian_parentChainInteraction_gap_of_grouped_c3
       ‖LinearMap.toContinuousLinearMap
         ((groupedIntervalGroundProjectionES A p (p * M) n).comp
           ((groupedNestedGroundProjectionsES A p (p * M)).martingaleDifference n))‖ ≤ ε) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) (p * M)).hamiltonian) μ →
-        μ = 0 ∨ (((1 - ε * Real.sqrt 2) ^ 2 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel
+      (parentChainInteraction A (2 * p) (p * M)).hamiltonian ((1 - ε * Real.sqrt 2) ^ 2) := by
   have hgap :=
     FrustrationFree.NestedGroundProjections.forall_hasEigenvalue_of_nachtergaele_c1_c3_full_range
       (groupedNestedGroundProjectionsES A p (p * M))

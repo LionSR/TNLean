@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.GaussProjectorCommutation
 import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
 
 /-!
@@ -34,6 +37,8 @@ by exhibiting four explicit counterexamples on the wrapped periodic chain of len
 
 See `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -460,6 +465,8 @@ theorem exists_anomalous_phaseRegauge_commute_placedGaussProjector_two :
   let s : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
   have hs_sq : s * s = 1 := by apply Multiplicative.toAdd.injective; decide
   have htoB_s : lgToBool s = true := by decide
+  have h1s : (1 : Multiplicative (ZMod 2)) ≠ s := by decide
+  have hs1 : s ≠ 1 := h1s.symm
   have hnocob : ¬ groupCohomology.IsMulCoboundary₃ (hF.toUnits (by omega)) :=
     lgAssocVal_not_isMulCoboundary₃
   have hnoncomm_norm : ∀ β : Multiplicative (ZMod 2) × Multiplicative (ZMod 2) → Circle,
@@ -511,8 +518,7 @@ theorem exists_anomalous_phaseRegauge_commute_placedGaussProjector_two :
         simp only [β, F, lgAssocVal, F', hs_sq, one_mul, mul_one, lgToBool_one, htoB_s,
           Bool.false_and, Bool.and_false, Bool.true_and, Bool.false_eq_true, ite_true, ite_false,
           Circle.coe_mul, Circle.coe_div, Circle.coe_one, Prod.mk.injEq, and_true,
-          and_false, show (1 : Multiplicative (ZMod 2)) ≠ s from by decide,
-          show s ≠ (1 : Multiplicative (ZMod 2)) from by decide]
+          and_false, h1s, hs1]
         first
         | (norm_num; done)
         | (field_simp [Circle.coe_ne_zero]; simp [hw2])
@@ -523,9 +529,7 @@ theorem exists_anomalous_phaseRegauge_commute_placedGaussProjector_two :
       rcases hcases g₀ with rfl | rfl <;> rcases hcases g₁ with rfl | rfl <;>
       rcases hcases k₀ with rfl | rfl
     all_goals
-      simp only [F', hs_sq, hsinv, inv_one, one_mul, mul_one,
-        show (1 : Multiplicative (ZMod 2)) ≠ s from by decide,
-        show s ≠ (1 : Multiplicative (ZMod 2)) from by decide,
+      simp only [F', hs_sq, hsinv, inv_one, one_mul, mul_one, h1s, hs1,
         and_self, and_false, false_and, ite_true, ite_false] at hk ⊢
     all_goals ring_nf; simp [Complex.I_sq]
   exact ⟨R, F, hF, hR1, hnorm, hcoc, hnocob, hnoncomm_norm, hnoncomm_raw, β, hreg_comm⟩

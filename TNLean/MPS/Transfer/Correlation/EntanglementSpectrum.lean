@@ -3,15 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.Tactic.Attr
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase
@@ -60,6 +70,8 @@ every eigenspace is the degeneracy the source asserts.
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder ScalarCohomology
@@ -71,89 +83,8 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff I
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {D : ℕ}
 
-/-- The companion family attached to `uᴴ` is the physical twist by `u`. -/
-private lemma twistedMixedCompanion_conjTranspose (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) :
-    twistedMixedCompanion A uᴴ i = ∑ j : Fin d, u i j • A j := by
-  simp [twistedMixedCompanion, Matrix.conjTranspose_apply]
-
-/-- The numbered-alphabet case of the theorem below. -/
-private theorem exists_unitary_gauge_of_symmetry_fin
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.mapLM A 1 = 1)
-    {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1)
-    {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
-    (hX : ∀ i, ∑ j : Fin d, u i j • A j =
-      ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
-    ∃ W : Matrix (Fin D) (Fin D) ℂ, W * Wᴴ = 1 ∧ Wᴴ * W = 1 ∧ W * Λ * Wᴴ = Λ ∧
-      ∃ c : ℂ, c ≠ 0 ∧ (X : Matrix (Fin D) (Fin D) ℂ) = c • W := by
-  classical
-  rcases eq_or_ne D 0 with hD | hD
-  · subst hD
-    exact ⟨1, by simp, by simp, Subsingleton.elim _ _, 1, one_ne_zero,
-      Subsingleton.elim _ _⟩
-  have : NeZero D := ⟨hD⟩
-  -- Normalize the boundary state to trace one.
-  have htr_pos : 0 < Λ.trace := hΛpos.trace_pos
-  have htr_ne : Λ.trace ≠ 0 := htr_pos.ne'
-  set Λ' : Matrix (Fin D) (Fin D) ℂ := (Λ.trace)⁻¹ • Λ with hΛ'
-  have hΛ'pos : Λ'.PosDef := hΛpos.smul (inv_pos.mpr htr_pos)
-  have hΛ'tr : Λ'.trace = 1 := by
-    rw [hΛ', Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr_ne]
-  have hΛ'fix : Kraus.mapLM (fun i => (A i)ᴴ) Λ' = Λ' := by
-    rw [hΛ', map_smul, hΛfix]
-  have hu' : uᴴ * uᴴᴴ = 1 := by
-    rw [Matrix.conjTranspose_conjTranspose]; exact mul_eq_one_comm.mp hu
-  have hGauge : GaugePhaseEquiv A (twistedMixedCompanion A uᴴ) :=
-    ⟨X, ζ, hζ, fun i => by rw [twistedMixedCompanion_conjTranspose, hX i]⟩
-  obtain ⟨V, μ, hVV, hVV', hμ, hrel⟩ :=
-    virtualUnitary_of_gaugePhaseEquiv_twisted A hA uᴴ hu' hNorm hGauge
-  have hinv : Vᴴ * Λ' * V = Λ' :=
-    boundaryState_invariant_of_virtualUnitary A hA uᴴ hu' Λ' hΛ'pos hΛ'tr hΛ'fix
-      V μ hVV hVV' hμ hrel
-  -- Undo the physical twist: `A = μ ζ (V X) A (V X)⁻¹`.
-  let Vgl : GL (Fin D) ℂ := ⟨V, Vᴴ, hVV, hVV'⟩
-  have hback : ∀ k, A k = (μ * ζ) •
-      (((Vgl * X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A k *
-        (((Vgl * X)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro k
-    have hmix := unitary_mix_inverse A uᴴ
-      (by rw [Matrix.conjTranspose_conjTranspose]; exact hu) k
-    calc A k = ∑ i : Fin d, (starRingEnd ℂ) (uᴴ i k) • (∑ j : Fin d, uᴴ i j • A j) :=
-          hmix.symm
-      _ = ∑ i : Fin d, u k i • (μ • (V * A i * Vᴴ)) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [hrel i, Matrix.conjTranspose_apply]
-          simp
-      _ = μ • (V * (∑ i : Fin d, u k i • A i) * Vᴴ) := by
-          simp only [Finset.mul_sum, Finset.sum_mul, Finset.smul_sum, Matrix.mul_smul,
-            Matrix.smul_mul, smul_comm μ]
-      _ = _ := by
-          rw [hX k]
-          simp only [Vgl, Units.val_mul, mul_inv_rev, Matrix.mul_smul, Matrix.smul_mul,
-            smul_smul, Matrix.mul_assoc]
-          congr 3
-  obtain ⟨-, a, ha⟩ := gauge_phase_unique hA (X := 1) (Y := (Vgl * X)⁻¹) (c := μ * ζ)
-    (fun i => by simpa [Matrix.mul_assoc] using hback i)
-  -- `1 = a (V X)⁻¹`, so `X = a V⁻¹ = a V†`.
-  have hVX : ((Vgl * X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-      (a : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    have := congrArg (· * ((Vgl * X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) ha
-    simp only [Units.val_one, Matrix.one_mul, Matrix.smul_mul, Units.inv_mul] at this
-    exact this
-  refine ⟨Vᴴ, by simpa using hVV', by simpa using hVV, ?_, a, a.ne_zero, ?_⟩
-  · have h := congrArg (fun M => (Λ.trace) • M) hinv
-    simp only [hΛ', Matrix.mul_smul, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ htr_ne,
-      one_smul] at h
-    simpa [Matrix.conjTranspose_conjTranspose] using h
-  · have := congrArg (fun M => Vᴴ * M) hVX
-    simp only [Units.val_mul, ← Matrix.mul_assoc] at this
-    simpa [Vgl, hVV', Matrix.mul_smul] using this
 /-- **Virtual gauges can be chosen unitary and fix the boundary state.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
 lines 1084 and 1171): for an injective tensor in canonical form the gauge of an
@@ -176,22 +107,78 @@ theorem exists_unitary_gauge_of_symmetry
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
     ∃ W : Matrix (Fin D) (Fin D) ℂ, W * Wᴴ = 1 ∧ Wᴴ * W = 1 ∧ W * Λ * Wᴴ = Λ ∧
       ∃ c : ℂ, c ≠ 0 ∧ (X : Matrix (Fin D) (Fin D) ℂ) = c • W := by
-  let e := Fintype.equivFin α
-  have hT : ∀ B : MPTensor α (Fin D),
-      Kraus.mapLM (fun i => B (e.symm i)) = Kraus.mapLM B := fun B =>
-    LinearMap.ext fun Y => by
-      simp only [Kraus.transferMap_apply]
-      exact e.symm.sum_comp fun j => B j * Y * (B j)ᴴ
-  refine exists_unitary_gauge_of_symmetry_fin (A := fun i => A (e.symm i))
-    (u := u.submatrix e.symm e.symm) ?_ ((congrArg (· 1) (hT A)).trans hNorm) hΛpos
-    ((congrArg (· Λ) (hT fun i => (A i)ᴴ)).trans hΛfix) ?_ hζ ?_
-  · unfold Kraus.IsInjective
-    rw [show Set.range (fun i => A (e.symm i)) = Set.range A from e.symm.surjective.range_comp _]
-    exact hA
-  · rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, hu, Matrix.submatrix_one_equiv]
-  · intro i
-    rw [← hX (e.symm i)]
-    exact e.symm.sum_comp fun j => u (e.symm i) j • A j
+  obtain rfl | hD := eq_or_ne D 0
+  · exact ⟨1, by simp, by simp, Subsingleton.elim _ _, 1, one_ne_zero, Subsingleton.elim _ _⟩
+  have : NeZero D := ⟨hD⟩
+  have hIrr := Kraus.injective_implies_irreducibleCP A hA
+  set S : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
+  -- The rotated tensor `B` has the transfer map of `A` and satisfies `B i * S = ζ • (S * A i)`.
+  let B : MPTensor α (Fin D) := fun i ↦ ∑ j, u i j • A j
+  have hBS i : B i * S = ζ • (S * A i) := by
+    simp [B, hX, S, Matrix.mul_assoc]
+  have hBA : Kraus.mapLM B = Kraus.mapLM A := LinearMap.ext fun Y ↦ by
+    simpa using kraus_same_map_of_isometry_combination B A u (mul_eq_one_comm.mp hu)
+      (fun _ ↦ rfl) Y
+  have hBA' : Kraus.mapLM (fun i ↦ (B i)ᴴ) = Kraus.mapLM fun i ↦ (A i)ᴴ := by
+    rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose, hBA,
+      Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
+  have hSpos : (S * Sᴴ).PosDef := Matrix.PosDef.mul_conjTranspose_self S
+    (Matrix.vecMul_injective_of_isUnit X.isUnit)
+  -- `S * Sᴴ` is an eigenvector of the transfer map, hence a multiple of the identity.
+  have hQ : Kraus.mapLM A (S * Sᴴ) = ((Complex.normSq ζ : ℝ) : ℂ) • (S * Sᴴ) := by
+    have h i : B i * (S * Sᴴ) * (B i)ᴴ =
+        ((Complex.normSq ζ : ℝ) : ℂ) • (S * (A i * 1 * (A i)ᴴ) * Sᴴ) := by
+      rw [show B i * (S * Sᴴ) * (B i)ᴴ = B i * S * (B i * S)ᴴ by
+        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc], hBS]
+      simp [Matrix.mul_assoc, smul_smul, Complex.normSq_eq_conj_mul_self]
+    rw [← hBA, Kraus.transferMap_apply]
+    simp only [h, ← Finset.smul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
+    rw [← Kraus.transferMap_apply, hNorm, Matrix.mul_one]
+  have hζ1 : Complex.normSq ζ = 1 := positive_eigenvalue_eq_perron_of_irreducible_positive
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hIrr one_pos Matrix.PosDef.one
+    (by simpa using hNorm) (Complex.normSq_pos.2 hζ) hSpos.posSemidef hSpos.isUnit.ne_zero hQ
+  obtain ⟨q, hq⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM A)
+    (Kraus.isPositiveMap_mapLM A) hIrr (r := 1) zero_le_one Matrix.PosDef.one
+    (by simpa using hNorm) (by simpa [hζ1] using hQ)
+  -- `Sᴴ * Λ * S` is a fixed point of the adjoint transfer map, hence a multiple of `Λ`.
+  have hR : Kraus.mapLM (fun i ↦ (A i)ᴴ) (Sᴴ * Λ * S) = Sᴴ * Λ * S := by
+    have h i : (A i)ᴴ * (Sᴴ * Λ * S) * (A i)ᴴᴴ = Sᴴ * ((B i)ᴴ * Λ * (B i)ᴴᴴ) * S := by
+      rw [show Sᴴ * ((B i)ᴴ * Λ * (B i)ᴴᴴ) * S = (B i * S)ᴴ * Λ * (B i * S) by
+        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+          Matrix.mul_assoc], hBS]
+      have : ζ * (starRingEnd ℂ) ζ = 1 := by simpa [hζ1] using Complex.mul_conj ζ
+      simp [Matrix.mul_assoc, smul_smul, this]
+    rw [Kraus.transferMap_apply]
+    simp only [h, ← Finset.sum_mul, ← Finset.mul_sum]
+    rw [← Kraus.transferMap_apply (fun i ↦ (B i)ᴴ), hBA', hΛfix]
+  obtain ⟨a, ha⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM fun i ↦ (A i)ᴴ)
+    (Kraus.isPositiveMap_mapLM _) (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr) (r := 1)
+    zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hR)
+  -- Comparing traces identifies the two multiples.
+  have haq : a = q := by
+    have h : a * Λ.trace = q * Λ.trace := by
+      rw [← smul_eq_mul, ← Matrix.trace_smul, ← ha, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hq]
+      simp
+    exact mul_right_cancel₀ hΛpos.trace_pos.ne' h
+  have hqpos : 0 < q := by simpa [hq] using hSpos.diag_pos (i := 0)
+  obtain ⟨s, hs, rfl⟩ : ∃ s : ℝ, 0 < s ∧ q = (s : ℂ) ^ 2 := by
+    obtain ⟨hre, him⟩ := Complex.pos_iff.mp hqpos
+    refine ⟨√q.re, Real.sqrt_pos.2 hre, ?_⟩
+    rw [← Complex.ofReal_pow, Real.sq_sqrt hre.le]
+    exact Complex.ext rfl him.symm
+  have hs0 : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
+  have hsq : (s : ℂ)⁻¹ * ((s : ℂ)⁻¹ * (s : ℂ) ^ 2) = 1 := by field_simp
+  have hWW : ((s : ℂ)⁻¹ • S) * ((s : ℂ)⁻¹ • S)ᴴ = 1 := by
+    simp [hq, smul_smul, hsq]
+  have hW'W := mul_eq_one_comm.mp hWW
+  refine ⟨(s : ℂ)⁻¹ • S, hWW, hW'W, ?_, s, hs0, by simp [smul_smul, hs0]⟩
+  have hfix : ((s : ℂ)⁻¹ • S)ᴴ * Λ * ((s : ℂ)⁻¹ • S) = Λ := by
+    simp [ha, haq, smul_smul, hsq]
+  set W := (s : ℂ)⁻¹ • S
+  calc W * Λ * Wᴴ = (W * Wᴴ) * Λ * (W * Wᴴ) := by
+        conv_lhs => rw [← hfix]
+        simp only [Matrix.mul_assoc]
+    _ = Λ := by rw [hWW, Matrix.one_mul, Matrix.mul_one]
 
 /-- **The virtual gauges commute with the boundary state.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
@@ -199,13 +186,13 @@ line 1171): "Because of the uniqueness of the corresponding eigenvalue, `ρ` has
 to inherit all symmetries of the MPS and will hence be invariant under the
 transformation `X_g ρ X_g† = ρ`." -/
 theorem commute_boundaryState_of_symmetry
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+    {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1)
+    {u : Matrix α α ℂ} (hu : u * uᴴ = 1)
     {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
-    (hX : ∀ i, ∑ j : Fin d, u i j • A j =
+    (hX : ∀ i, ∑ j : α, u i j • A j =
       ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
     Commute Λ (X : Matrix (Fin D) (Fin D) ℂ) := by
@@ -231,11 +218,11 @@ projective representation of the symmetry up to nonzero phases,
 relation produced by `virtual_rep_of_symmetric_injective`).  If the factor system of
 `ρ` has a non-trivial class, no eigenspace of `Λ` is one-dimensional. -/
 theorem finrank_eigenspace_ne_one_of_isNontrivialClass {G : Type} [Group G]
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+    {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    {U : G →* Matrix (Fin d) (Fin d) ℂ} (hU : ∀ g, U g * (U g)ᴴ = 1)
+    {U : G →* Matrix α α ℂ} (hU : ∀ g, U g * (U g)ᴴ = 1)
     {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     {ζ : G → ℂ} (hζ : ∀ g, ζ g ≠ 0)
@@ -261,16 +248,16 @@ For an injective tensor with `E(1) = 1` and positive definite adjoint fixed poin
 `Λ`, if two unitary on-site symmetries have virtual gauges `X` and `Y` that
 anticommute, `X Y = -Y X`, then every eigenspace of `Λ` has even dimension. -/
 theorem even_finrank_eigenspace_of_anticommuting_gauges
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+    {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     (hNorm : Kraus.mapLM A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    {u v : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1) (hv : v * vᴴ = 1)
+    {u v : Matrix α α ℂ} (hu : u * uᴴ = 1) (hv : v * vᴴ = 1)
     {X Y : GL (Fin D) ℂ} {ζ η : ℂ} (hζ : ζ ≠ 0) (hη : η ≠ 0)
-    (hX : ∀ i, ∑ j : Fin d, u i j • A j =
+    (hX : ∀ i, ∑ j : α, u i j • A j =
       ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
-    (hY : ∀ i, ∑ j : Fin d, v i j • A j =
+    (hY : ∀ i, ∑ j : α, v i j • A j =
       η • ((Y : Matrix (Fin D) (Fin D) ℂ) * A i *
         ((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
     (hXY : (X : Matrix (Fin D) (Fin D) ℂ) * Y = -((Y : Matrix (Fin D) (Fin D) ℂ) * X))

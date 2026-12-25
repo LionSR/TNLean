@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
-import QICLean.ManyBody.Sites.Template.Defs
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Birth templates and scanner scales of primary tiles
@@ -23,13 +22,8 @@ fragment has sup diameter at most `r`, so `s₀ = r`. The scanner scale is
 * `primaryBirthTemplate`: the template of Definition 9.3 whose pieces are the
   nonempty fragments and whose points are the lattice points of the birth region.
 * `card_primaryBirthTemplate_pieces_le`: at most `9 r ^ (2 δ₀)` pieces.
-* `exists_primaryScannerConstant`: one constant `C_P`, depending only on `C_tpl`,
-  gives `n ≥ C_tpl N₀ (s₀ + 1)` and `diam_∞ T ≤ s_k ≤ n` for every primary.
 * `primaryBirthTemplate_isSeparated`: endpoint distance at least `C₀ r` gives the
   cut clearance of Definition 9.3 once `4 D₀ < C₀`.
-* `eventually_primaryScaleLimits`: `⌊n ^ (1 - ℓ)⌋ = o(r)`, `n ^ β = o(t_k)` and
-  `n ^ β = o(r)`, as explicit thresholds in `k`, uniformly over primaries.
-* `le_primaryScannerScale`: all primary scales exceed a fixed `n_*` for large `k`.
 * `primaryScaleLimitThreshold` and `primaryScannerScaleThreshold`: the explicit
   layers beyond which the two previous statements hold
   (`primaryScaleLimits_of_primaryScaleLimitThreshold_le`,
@@ -46,6 +40,8 @@ fragment has sup diameter at most `r`, so `s₀ = r`. The scanner scale is
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template TemplatePolygon dyadicCell dyadicLayer_dist_lower integerPoint)
 
@@ -111,11 +107,11 @@ theorem card_primaryFragmentIndices_le_rpow (o : ℝ × ℝ) (k ℓ : ℕ)
 /-! ### Fragments as template rectangles -/
 
 /-- The lower integer offset of a clipped fragment in one coordinate. -/
-private def fragmentLo (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
+def fragmentLo (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
   max (2 ^ k * z) (2 ^ ℓ * a + 2 ^ p * j + 2 ^ ℓ)
 
 /-- The upper integer offset of a clipped fragment in one coordinate. -/
-private def fragmentHi (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
+def fragmentHi (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
   min (2 ^ k * (z + 1)) (2 ^ ℓ * a + 2 ^ p * j + 2 ^ p)
 
 private theorem primaryFragment_eq_Icc (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
@@ -160,7 +156,7 @@ private theorem fragmentLo_lt_fragmentHi (o : ℝ × ℝ) (k ℓ p : ℕ) (a b :
 
 /-- The closed axis-parallel rectangle `[x₀, x₁] × [y₀, y₁]` with `x₀ < x₁` and
 `y₀ < y₁`, as a template polygon. -/
-private def boxPolygon (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) :
+def boxPolygon (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) :
     TemplatePolygon :=
   .rectangle (x₀, y₀) (x₁ - x₀, 0) (0, y₁ - y₀)
     (by simp [Prod.ext_iff, (sub_pos.mpr hx).ne'])
@@ -180,7 +176,7 @@ private theorem boxPolygon_region (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁)
     segment_eq_Icc hy.le]
 
 /-- The lattice points of the closed rectangle of a fragment. -/
-private def fragmentSample (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ) :
+def fragmentSample (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ) :
     Finset (ℤ × ℤ) :=
   Finset.Icc ⌈o.1 + fragmentLo k ℓ p a j.1 z.1⌉ ⌊o.1 + fragmentHi k ℓ p a j.1 z.1⌋ ×ˢ
     Finset.Icc ⌈o.2 + fragmentLo k ℓ p b j.2 z.2⌉ ⌊o.2 + fragmentHi k ℓ p b j.2 z.2⌋
@@ -205,12 +201,12 @@ private theorem fragmentSample_nonempty (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : 
     ⟨Finset.left_mem_Icc.mpr (step _ _ _ h₁), Finset.left_mem_Icc.mpr (step _ _ _ h₂)⟩⟩
 
 /-- The rectangle of a nonempty fragment as a template polygon. -/
-private def fragmentPolygon (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
+def fragmentPolygon (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
     (h : (dyadicCell o k z ∩ pitchInterior o ℓ p a b j).Nonempty) : TemplatePolygon :=
   boxPolygon (o.1 + fragmentLo k ℓ p a j.1 z.1) (o.1 + fragmentHi k ℓ p a j.1 z.1)
     (o.2 + fragmentLo k ℓ p b j.2 z.2) (o.2 + fragmentHi k ℓ p b j.2 z.2)
-    (add_lt_add_right (Int.cast_lt.mpr (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).1) _)
-    (add_lt_add_right (Int.cast_lt.mpr (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).2) _)
+    (add_lt_add_right (Int.cast_lt.mpr (by exact (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).1)) _)
+    (add_lt_add_right (Int.cast_lt.mpr (by exact (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).2)) _)
 
 private theorem fragmentPolygon_region (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
     (h : (dyadicCell o k z ∩ pitchInterior o ℓ p a b j).Nonempty) :
@@ -247,7 +243,7 @@ def primaryBirthTemplate (o : ℝ × ℝ) (k ℓ p : ℕ) (Z : Finset (ℤ × �
   pieceCount_pos := Finset.card_pos.mpr hne
   polygon i :=
     let z := (primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i
-    fragmentPolygon o k ℓ p a b j z.val (nonempty_of_mem_primaryFragmentIndices z.property)
+    fragmentPolygon o k ℓ p a b j z.val (by exact nonempty_of_mem_primaryFragmentIndices z.property)
   sample i := fragmentSample o k ℓ p a b j
     ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).val
   mem_sample i x := by
@@ -380,7 +376,7 @@ theorem two_pow_pitchScaleIndex_le_primaryScannerScale {CP : ℝ} (hCP : 1 ≤ C
     _ ≤ primaryScannerScale CP k := Nat.le_ceil _
 
 /-- The primary scanner coefficient `C_P = max (18 C_tpl) 1`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, lines 716–720 and 756–757. -/
 def primaryScannerConstant (Ctpl : ℝ) : ℝ :=
   max (18 * Ctpl) 1
@@ -400,20 +396,6 @@ theorem primaryScannerConstant_spec (Ctpl : ℝ) (o : ℝ × ℝ) (k ℓ : ℕ)
       (2 : ℝ) ^ pitchScaleIndex k ≤ primaryScannerScale (primaryScannerConstant Ctpl) k :=
   ⟨primaryBirthTemplate_scale (le_max_left _ _) o k ℓ Z C a b j,
     two_pow_pitchScaleIndex_le_primaryScannerScale (le_max_right _ _) k⟩
-
-/-- **Choice of `C_P`.** For every template constant `C_tpl` there is `C_P ≥ 1` such
-that every primary of every layer, with the scanner scale `n = ⌈C_P r ^ (1 + 2 δ₀)⌉`,
-satisfies `n ≥ C_tpl N₀ (s₀ + 1)` and `s_k ≤ n`; its sup diameter is at most `s_k`.
-Thus `primaryBirthTemplate` is a template of Definition 9.3 at this scale. The
-constant is `primaryScannerConstant C_tpl = max (18 C_tpl) 1`.
-Source: area-law Section 11, lines 716–720 and 756–757. -/
-theorem exists_primaryScannerConstant (Ctpl : ℝ) :
-    ∃ CP : ℝ, 1 ≤ CP ∧ ∀ (o : ℝ × ℝ) (k ℓ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ) (a b : ℤ)
-      (j : ℤ × ℤ),
-      Ctpl * ((primaryFragmentIndices o k ℓ (pitchScaleIndex k) Z C a b j).card : ℝ) *
-          ((2 : ℝ) ^ k + 1) ≤ primaryScannerScale CP k ∧
-        (2 : ℝ) ^ pitchScaleIndex k ≤ primaryScannerScale CP k :=
-  ⟨_, one_le_primaryScannerConstant Ctpl, primaryScannerConstant_spec Ctpl⟩
 
 /-! ### Cut clearance -/
 
@@ -559,29 +541,5 @@ theorem le_primaryScannerScale_of_primaryScannerScaleThreshold_le {CP : ℝ} (hC
     rw [mul_comm]
     exact (mul_le_mul_of_nonneg_left hR hCP.le).trans (Nat.le_ceil _)
   exact_mod_cast this
-
-/-- **Primary scale limits** (`geometry:primary-limits`). For every `ε > 0`, every
-sufficiently large layer index `k` has, with `n = ⌈C_P r ^ (1 + 2 δ₀)⌉`, `r = 2 ^ k`
-and `t_k = 2 ^ ⌊ζ k⌋`, the bounds `⌊n ^ (1 - ℓ)⌋ ≤ ε r`, `n ^ β ≤ ε t_k` and
-`n ^ β ≤ ε r`. The scale depends only on the layer, so the threshold is uniform
-over primaries; it is `primaryScaleLimitThreshold C_P ε`.
-Source: area-law Section 11, lines 722–729 and 768–772. -/
-theorem eventually_primaryScaleLimits (CP : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ k : ℕ in atTop,
-      (⌊(primaryScannerScale CP k : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤
-          ε * 2 ^ k ∧
-        (primaryScannerScale CP k : ℝ) ^ (Exponents.beta : ℝ) ≤ ε * 2 ^ fineScaleIndex k ∧
-        (primaryScannerScale CP k : ℝ) ^ (Exponents.beta : ℝ) ≤ ε * 2 ^ k :=
-  eventually_atTop.2 ⟨primaryScaleLimitThreshold CP ε,
-    fun _ hk ↦ primaryScaleLimits_of_primaryScaleLimitThreshold_le CP hε hk⟩
-
-/-- **Lower scale threshold.** For `C_P > 0` and every `n_*`, all primary scanner
-scales are at least `n_*` in all sufficiently large layers; the threshold is
-`primaryScannerScaleThreshold C_P n_*`.
-Source: area-law Section 11, lines 768–770. -/
-theorem le_primaryScannerScale {CP : ℝ} (hCP : 0 < CP) (nstar : ℕ) :
-    ∀ᶠ k : ℕ in atTop, nstar ≤ primaryScannerScale CP k :=
-  eventually_atTop.2 ⟨primaryScannerScaleThreshold CP nstar,
-    fun _ hk ↦ le_primaryScannerScale_of_primaryScannerScaleThreshold_le hCP hk⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

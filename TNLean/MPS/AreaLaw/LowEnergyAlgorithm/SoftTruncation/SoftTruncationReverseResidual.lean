@@ -3,11 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 import QICLean.Spectral.Filter.SoftTruncationHardResidual
-import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Actual low-soft-energy regional residuals
@@ -38,6 +48,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_single_region_original_soft_truncation_residual`: actual
   original-to-soft regional residual.
 -/
+
+@[expose] public section
 
 section SoftTruncationReverseResidualSection
 

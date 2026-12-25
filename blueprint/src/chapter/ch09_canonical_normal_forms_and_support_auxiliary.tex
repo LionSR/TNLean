@@ -51,7 +51,6 @@
     of all MPV coefficients.
 \end{proof}
 
-
 \begin{definition}[CPSV canonical form II]\label{def:cpsv_cfii}
     \lean{MPSTensor.CanonicalFormIIData}
     \lean{MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical}
@@ -234,14 +233,12 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:transfer_psd_fp_pd_irred}
     The TP hypothesis makes $\E_A$ a channel with a nonzero PSD fixed point.
     Irreducibility makes $\E_A$ an irreducible CP map, and
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} upgrades the fixed point to positive
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades the fixed point to positive
     definite. The spectral theorem diagonalizes it by a unitary conjugation,
     which preserves the TP normalization.
 \end{proof}
-
 
 \section{Normal canonical form}\label{sec:normal_canonical_form}
 
@@ -262,11 +259,10 @@ Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
 This notation enters the overlap-decay and basis-of-normal-tensors criteria
 below.
 
-
 \begin{remark}[Normalization convention]\label{rem:tp_vs_unital}
     \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge
     $\sum_iA_k^i(A_k^i)^\dagger=\Id$; here the blocks are in the dual TP gauge
-    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\ref{thm:left_canonical_gauge},
+    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
     a positive-definite fixed point of the adjoint transfer map provides the
     change of gauge between the two.
 \end{remark}
@@ -306,23 +302,21 @@ records repeated representatives and their power-sum coefficients.
     equivalent by Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}.
     Conversely, the block-diagonal decomposition theorem gives
     $\ket{V^{(N)}(\bigoplus_k\mu_kA_k)}=\sum_k\mu_k^N\ket{V^{(N)}(A_k)}$ at every
-    length, and Lemma~\ref{thm:cpsv_normal_separated_eventually_li} gives the
+    length, and Theorem~\ref{thm:cpsv_normal_separated_eventually_li} gives the
     eventual linear independence of the block MPVs of a separated family of
     normal tensors.
 \end{proof}
 
 % The weight moduli are non-increasing, not strictly decreasing; equal-modulus
 % and repeated-copy sectors are compared by the sector-coefficient construction
-% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data}, supplier
-% Lemma~\ref{thm:paperbnt_supplier_prepared}), where a repeated sector
+% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data},
+% Lemma~\ref{thm:paperbnt_collapsed_prepared}), where a repeated sector
 % contributes the power sum $c_N^{(j)} = \sum_q \mu_{j,q}^N$.
-
 
 \begin{remark}
     See Lemma~\ref{thm:modulus_one_gauge_irr_tp} for the modulus-one
     eigenvalue rigidity statement for irreducible trace-preserving blocks.
 \end{remark}
-
 
 \subsection{Canonical form from primitivity}\label{sec:canonical_from_primitivity}
 
@@ -354,7 +348,7 @@ then inferring primitivity of the sector maps.
     The conjugate-transposed Kraus family $K_i:=(A^i)^\dagger$
     is unital with irreducible Kraus map. The TP fixed-point theorem for
     $\E_A$ provides a positive definite fixed point for the adjoint of $K$, so
-    the corresponding theorem in the companion quantum-channel volume~\cite[``Roots of unity via adjoint fixed point'']{QICLean2026Blueprint} shows that every peripheral
+    the corresponding theorem in the companion quantum-channel volume~\cite[``Peripheral spectrum of irreducible Schwarz maps'']{QICLean2026Blueprint} shows that every peripheral
     eigenvalue is a root of unity. Since $\sigma_\partial(\E_A)$ is finite
     (the corresponding theorem in the companion quantum-channel volume~\cite[``Finiteness of peripheral eigenvalues'']{QICLean2026Blueprint}),
     the corresponding lemma in the companion quantum-channel volume~\cite[``Common exponent for a finite set of roots of unity'']{QICLean2026Blueprint} gives a common exponent $p$ with
@@ -435,9 +429,7 @@ canonical form.
     (\ref{eq:canon_dual_diag_unital_pair}).
 \end{proof}
 
-
 \section{Cyclic-sector isometries and primitive reduction}
-
 
 \begin{lemma}[Spectral cyclic sectors with support isometries]%
     \label{thm:cyclic_sector_decomp_after_blocking_isometry}
@@ -471,7 +463,7 @@ canonical form.
     $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
     \begin{proof}\leanok
         \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-        Theorem~\cite[``Cyclic decomposition for irreducible finite Kraus maps'']{QICLean2026Blueprint}, applied to
+        Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
         $\E_{A^\dagger}$, provides projections $P_k$ satisfying
         $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
         $(\E_{A^\dagger})^m(P_k)=P_k$, and
@@ -609,41 +601,31 @@ refines them into primitive irreducible blocks.
 
 \section{Translation-invariant canonical form}
 
-\begin{definition}[Unnormalized PGVWC07 canonical decomposition at positive lengths]%
-    \label{def:pgvwc07_positive_length_witness}
-    \lean{MPSTensor.PGVWC07PositiveLengthWitness}
-    \leanok
-    Consider a decomposition of a tensor~$A$ into finitely many blocks
-    $(A_k)_{k=1}^r$ of positive bond dimensions and positive real weights
-    $(a_k)_{k=1}^r$. Each block is unital, has only scalar
-    transfer-map fixed points, and has a diagonal positive-definite fixed point
-    $\Lambda_k$ for the adjoint transfer map. In addition,
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_{k=1}^r a_kA_k\right)_\sigma
-        \qquad(N>0),
-        \notag
-    \end{align}
-    and the retained bond dimensions satisfy $\sum_k\dim(A_k)\le D$.
-\end{definition}
-
 \begin{lemma}[Existence of the PGVWC07 canonical decomposition]%
     \label{thm:pgvwc07_positive_length_witness}
     \lean{MPSTensor.isIrreducibleFamily_smul}
     \lean{MPSTensor.exists_pgvwc07_unital_dualDiag_data_of_irreducible}
     \lean{MPSTensor.exists_pgvwc07_unital_dualDiag_blockwise}
     \lean{MPSTensor.exists_pgvwc07_unital_dualDiag_from_arbitrary}
-    \lean{MPSTensor.exists_pgvwc07_positiveLengthWitness}
     \leanok
-    \uses{def:pgvwc07_positive_length_witness,thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
-    In the sense of Definition~\ref{def:pgvwc07_positive_length_witness},
-    every MPS tensor admits an unnormalized positive-length canonical
-    decomposition.
+    \uses{thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
+    For every MPS tensor~$A$ of bond dimension~$D$ there are finitely many
+    blocks $(A_k)_{k=1}^r$ of positive bond dimensions and positive real
+    weights $(a_k)_{k=1}^r$ such that
+    \begin{align}
+        V^{(N)}(A)_\sigma
+         & =
+        V^{(N)}\!\left(\bigoplus_{k=1}^r a_kA_k\right)_\sigma
+        \qquad(N>0)
+        \notag
+    \end{align}
+    and $\sum_k\dim(A_k)\le D$. Each block is unital, has only scalar
+    transfer-map fixed points, and has a diagonal positive-definite fixed point
+    $\Lambda_k$ for the adjoint transfer map.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:pgvwc07_positive_length_witness,thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
+    \uses{thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
     As in \cite[Theorem~4]{PerezGarcia2007Matrix}, strict dimension induction
     produces the nonzero irreducible decomposition. On a nonzero
     current block, Perron--Frobenius gives a positive semidefinite eigenvector
@@ -687,116 +669,11 @@ refines them into primitive irreducible blocks.
     its bound $\sum_k\dim(A_k)\le D$.
 \end{proof}
 
-\begin{lemma}[Normalization of a nonempty PGVWC07 decomposition]%
-    \label{thm:pgvwc07_positive_length_weight_normalization}
-    \lean{MPSTensor.PGVWC07PositiveLengthWitness.block_count_pos_of_exists_ne_zero_mpv}
-    \lean{MPSTensor.PGVWC07PositiveLengthWitness.exists_weight_normalization}
-    \leanok
-    \uses{def:pgvwc07_positive_length_witness}
-    For $A_k,a_k$ satisfying Definition~\ref{def:pgvwc07_positive_length_witness},
-    if some positive-length MPV coefficient of the original tensor is
-    nonzero, then the decomposition has at least one block. For a nonempty
-    block family, define
-    \begin{align}
-        s
-         & :=\max_{1\le k\le r}a_k,
-        \notag                      \\
-        \nu_k
-         & :=\frac{a_k}{s}.
-        \notag
-    \end{align}
-    Then $s>0$, every $\nu_k$ is positive, $|\nu_k|\le1$, and
-    $|\nu_k|=1$ for at least one~$k$. For every $N>0$,
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & =s^N
-        V^{(N)}\!\left(\bigoplus_k\nu_kA_k\right)_\sigma.
-        \label{eq:canonical_pgvwc_weight_normalization}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:pgvwc07_positive_length_witness}
-    If the decomposition had no blocks, its weighted block tensor would have
-    zero MPV coefficients at every positive length, contrary to the assumed nonzero
-    coefficient. Thus $r>0$. Since the finite family $(a_k)$ is nonempty and
-    every $a_k>0$, its maximum $s$ is positive. The definition
-    $\nu_k=a_k/s$ gives $0<\nu_k\le1$, and any maximizing index has
-    $\nu_k=1$. Finally, $a_k=s\nu_k$ for every~$k$, so homogeneity of a
-    length-$N$ matrix product vector gives
-    (\ref{eq:canonical_pgvwc_weight_normalization}).
-\end{proof}
-
-\begin{lemma}[Normalized exact form for a nonzero MPV family]%
-    \label{thm:pgvwc07_ti_canonical_form_nonzero}
-    \lean{MPSTensor.exists_pgvwc07_normalized_exact_form_after_rescaling_of_exists_ne_zero_mpv}
-    \leanok
-    \uses{thm:pgvwc07_positive_length_witness,thm:pgvwc07_positive_length_weight_normalization}
-    Suppose that $V^{(N)}(A)_\sigma\neq0$ for some $N>0$ and some
-    word~$\sigma$. Then there are a scalar $s>0$ and a nonempty finite family
-    of positive-bond-dimension blocks $(A_k)_{k=1}^r$ with positive weights
-    $(\mu_k)_{k=1}^r$ such that $s^{-1}A$ and
-    $\bigoplus_k\mu_kA_k$ have identical MPV coefficients at every positive
-    length. The weights satisfy $|\mu_k|\le1$, with equality for at least one
-    block, and
-    \begin{align}
-        \sum_i A_k^i(A_k^i)^\dagger
-         & =\Id,
-        \notag        \\
-        \sum_i(A_k^i)^\dagger\Lambda_kA_k^i
-         & =\Lambda_k
-        \label{eq:canonical_pgvwc_nonzero_block_conditions}
-    \end{align}
-    for a diagonal positive-definite matrix $\Lambda_k$. Every fixed point of
-    $\E_{A_k}$ is a scalar multiple of $\Id$, and
-    $\sum_k\dim(A_k)\le D$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:pgvwc07_positive_length_witness,thm:pgvwc07_positive_length_weight_normalization}
-    For the blocks and weights from
-    Lemma~\ref{thm:pgvwc07_positive_length_witness}, the assumed nonzero
-    coefficient makes the block family nonempty, so
-    Lemma~\ref{thm:pgvwc07_positive_length_weight_normalization} gives
-    $s>0$ and the normalized positive weights. Equation
-    (\ref{eq:canonical_pgvwc_weight_normalization}) and homogeneity give
-    \begin{align}
-        V^{(N)}(s^{-1}A)_\sigma
-         & =s^{-N}V^{(N)}(A)_\sigma
-        =V^{(N)}\!\left(\bigoplus_k\mu_kA_k\right)_\sigma.
-        \notag
-    \end{align}
-    The decomposition satisfies all required block conditions and the
-    bond-dimension bound.
-\end{proof}
-
-\begin{lemma}[Zero/nonzero alternative for the normalized exact form]%
-    \label{thm:pgvwc07_ti_canonical_form_dichotomy}
-    \lean{MPSTensor.exists_pgvwc07_normalized_exact_form_after_rescaling_or_forall_pos_mpv_eq_zero}
-    \leanok
-    \uses{thm:pgvwc07_ti_canonical_form_nonzero}
-    For every MPS tensor~$A$, one of the following alternatives holds:
-    \begin{enumerate}
-        \item $V^{(N)}(A)_\sigma=0$ for every $N>0$ and every
-              word~$\sigma$;
-        \item there are a scalar $s>0$ and a nonempty normalized block family
-              satisfying all conclusions of
-              Lemma~\ref{thm:pgvwc07_ti_canonical_form_nonzero}.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:pgvwc07_ti_canonical_form_nonzero}
-    If there exist $N>0$ and $\sigma$ with $V^{(N)}(A)_\sigma\neq0$,
-    Lemma~\ref{thm:pgvwc07_ti_canonical_form_nonzero} gives the second
-    alternative; otherwise, every positive-length coefficient vanishes.
-\end{proof}
-
 \begin{theorem}[Translation-invariant canonical form]%
     \label{thm:pgvwc07_ti_canonical_form}
     \lean{MPSTensor.exists_pgvwc07_normalized_exact_form_after_rescaling_allow_empty}
     \leanok
-    \uses{thm:pgvwc07_ti_canonical_form_dichotomy}
+    \uses{thm:pgvwc07_positive_length_witness}
     % Source: PerezGarcia2007Matrix, Theorem 4.
     % Block decomposition, three block conditions, and bond-dimension bound.
     % Proof order to preserve: spectral-radius normalization and full-rank
@@ -833,12 +710,21 @@ refines them into primitive irreducible blocks.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:pgvwc07_ti_canonical_form_dichotomy}
-    By Lemma~\ref{thm:pgvwc07_ti_canonical_form_dichotomy}, if every
-    positive-length coefficient vanishes, $s=1$ and the empty retained
-    family satisfy the vacuous block conditions, bond-dimension bound, and
-    zero MPV identity; in the nonzero branch, the second alternative provides
-    the nonempty normalized family.
+    \uses{thm:pgvwc07_positive_length_witness,thm:paperbnt_weight_normalization,lem:mpv_to_tensor_from_blocks_weight_mul_left}
+    Take the blocks $A_k$ and the weights $a_k>0$ of
+    Lemma~\ref{thm:pgvwc07_positive_length_witness}. If there is no block, all
+    coefficients at positive lengths vanish, and $s=1$ has the required
+    properties. Otherwise let $s=\max_ka_k>0$ and $\mu_k=a_k/s$. Then
+    $0<\mu_k\le1$, with equality at every maximizing index. Since a
+    coefficient at length $N$ is homogeneous of degree $N$ in the tensor,
+    \begin{align}
+        V^{(N)}(s^{-1}A)_\sigma
+         & =s^{-N}V^{(N)}\!\left(\bigoplus_ks\mu_kA_k\right)_\sigma
+        =V^{(N)}\!\left(\bigoplus_k\mu_kA_k\right)_\sigma
+        \notag
+    \end{align}
+    for every $N>0$. The conditions on the blocks and the bound on the bond
+    dimensions do not involve the weights.
 \end{proof}
 
 \begin{remark}[CPSV blocked canonical form (source statement)]%

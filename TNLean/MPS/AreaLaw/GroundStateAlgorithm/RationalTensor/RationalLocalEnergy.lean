@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.LocalOperatorExpansion
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.LocalOperatorExpansion
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -16,6 +18,8 @@ is evaluated by sequential weighted mixed-transfer contraction. Only the
 rational local operator entries and the two rational MPS representations
 are used in this calculation.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped BigOperators Kronecker InnerProductSpace Matrix

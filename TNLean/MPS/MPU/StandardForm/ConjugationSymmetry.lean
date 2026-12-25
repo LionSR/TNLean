@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 
 /-!
@@ -24,6 +27,8 @@ supplied blocked tensor; for a standard form of `U.blockOp 2`, it therefore
 concerns even lengths of the original tensor `U`. See
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex` for the unblocked reading.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

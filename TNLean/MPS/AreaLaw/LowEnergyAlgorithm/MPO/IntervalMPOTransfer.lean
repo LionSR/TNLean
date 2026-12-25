@@ -3,13 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-import Mathlib.Data.Matrix.Basis
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Matrix product bounds under a change of interval
@@ -39,6 +39,8 @@ This is supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1332–1333. It asserts no runtime or printed sharp
 bond estimate.
 -/
+
+@[expose] public section
 
 section
 
@@ -538,6 +540,28 @@ private theorem isOpenMPS_changingRegionalMiddleFactor
   rw [← hW] at hslice
   exact hslice
 
+/-- The number of operators in a family transferred from the region `E` to the region `J`. -/
+theorem card_changingRegionalMiddleFamily_index {ι : Type*} [Fintype ι] {T q : ℕ}
+    (E J : Finset (Fin T)) :
+    let β := fun _ : Fin T ↦ Fin q
+    Fintype.card (ι × (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
+      (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))) =
+        Fintype.card ι * q ^ (2 * (E \ J).card + 2 * (J \ E).card) := by
+  intro β
+  let A := E \ J
+  let B := J \ E
+  calc
+    Fintype.card (ι × (ManyBody.RegionConfig β A × ManyBody.RegionConfig β A) ×
+        (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)) = Fintype.card ι *
+        Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
+        Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
+      Matrix.card_exchangedMiddleFamily_index
+    _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
+      simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
+        Fintype.card_coe, ← pow_mul]
+      rw [Nat.mul_assoc, ← pow_add]
+      rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+
 /-- The actual regional change of interval has one prescribed family with
 natural MPO bounds and an exact cardinality. Exterior coefficients are
 supplied only afterwards. Positivity and the interval containments are
@@ -587,17 +611,7 @@ theorem changingRegionalMiddleFamily_mpo_and_global_decomposition
     (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
   let W := changingRegionalMiddleFamily β E J V
   let eJ := intervalShiftOrderIso huv hv
-  have hcard : Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-    calc
-      Fintype.card I = Fintype.card ι *
-          Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
-          Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
-        Matrix.card_exchangedMiddleFamily_index
-      _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-        simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
-          Fintype.card_coe, ← pow_mul]
-        rw [Nat.mul_assoc, ← pow_add]
-        rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
   have hW : ∀ r : I, IsOpenMPS (v - u) (q * q) (max 1 (D r.1)) (fun x ↦
       W r (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).1)
         (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).2)) := by
@@ -647,11 +661,7 @@ theorem exists_common_collar_mpo_tensor_family
     let J := interval L p r
     let ep := intervalShiftOrderIso (hpc.trans (hcd.trans hdr)) hrL
     let tau := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N = n * q ^ (2 * (J \ E).card) ∧
       (∀ j, IsOpenMPS (r - p) (q * q) (max 1 B) (fun x ↦ W j
@@ -671,7 +681,7 @@ theorem exists_common_collar_mpo_tensor_family
               (Matrix.toEuclideanCLM (n := J → Fin q) (𝕜 := ℂ) (W j))
               (Matrix.toEuclideanCLM (n := {v // v ∉ J} → Fin q) (𝕜 := ℂ) (M j)) := by
   classical
-  intro E J ep tau U Phi Tm
+  intro E J ep tau Tm
   let beta := fun _ : Fin L ↦ Fin q
   let I := Fin n × (ManyBody.RegionConfig beta (E \ J) ×
     ManyBody.RegionConfig beta (E \ J)) ×
@@ -699,9 +709,7 @@ theorem exists_common_collar_mpo_tensor_family
     have hmatrix : Z = (∑ j, M j ⊗ₖ Wall (number.symm j)).submatrix tau tau := by
       exact hM0.trans (hMall.trans (congrArg (fun P ↦ P.submatrix tau tau)
         (number.symm.sum_comp (fun j ↦ Mall j ⊗ₖ Wall j)).symm))
-    refine ⟨M, hmatrix, ?_⟩
-    convert Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      tau M (fun j ↦ Wall (number.symm j)) Z hmatrix
+    exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M _ hmatrix⟩
 
 end TNLean.MPS.AreaLaw
 end

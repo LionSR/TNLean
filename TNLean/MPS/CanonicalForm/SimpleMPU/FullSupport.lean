@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.Transfer
 
 /-!
 # Full-support CPSV canonical forms
@@ -27,6 +30,8 @@ assumes full support for that named tensor and does not claim bare `IsMPU`
 implies its ambient normality. See
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

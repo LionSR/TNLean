@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
 
@@ -51,16 +55,9 @@ is vacuous for a single block.
   `coupledpent`, lines 491--562.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
-
-namespace MPSTensor.IsBiorthogonalDecomposition
-
-variable {ι : Type*} [Fintype ι] {α : Type*} {D : ℕ} {δ : ι → ℕ}
-  {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
-  {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
-  {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
-
-end MPSTensor.IsBiorthogonalDecomposition
 
 namespace MPOTensor
 

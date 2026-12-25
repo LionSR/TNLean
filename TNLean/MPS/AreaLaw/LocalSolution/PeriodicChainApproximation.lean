@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
 import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The quadratic logarithmic hierarchy on a periodic chain
@@ -27,6 +33,8 @@ and one extra spectral window treats the closing edge. These are documented in
 The physical sites in this module form regular blocks `Fin N × Fin (2*ℓ)`.
 Source: Hastings, arXiv:cond-mat/0508554v3, lines 609–730.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

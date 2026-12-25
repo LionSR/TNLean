@@ -3,11 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.CanonicalForm.SimpleMPO.FourSiteSectorProjectors
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.FourSiteSectorProjectors
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Local selection by the BNT sector projectors
@@ -26,6 +36,8 @@ positive-length density-operator compression formula `sigmaNKj`.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, equations `PjKiPj` and `generateMPDO`, lines 1680--1759.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

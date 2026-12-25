@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import Mathlib.Basic.Complex.BigOperators
+module
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Basic.Complex.Basic
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Edge-scalar solve on a connected graph
@@ -33,6 +35,8 @@ The proof is by induction on `Fintype.card V`, removing one vertex whose
 deletion keeps the graph connected
 (`SimpleGraph.Connected.exists_connected_induce_compl_singleton_of_finite_nontrivial`).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,15 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.CoreWordCoefficients
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+module
+
+public import QICLean.Algebra.Word.CoreWordCoefficients
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Algebra.BigOperators.Ring.List
-import Mathlib.Logic.Function.Basic
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Retained matrices and finite families of ordered cores
@@ -43,6 +42,8 @@ one closing matrix at the same virtual dimension. This closing matrix is
 chosen for the whole operator before the physical configurations.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 
 section
@@ -60,7 +61,7 @@ open TNLean.MPS.AreaLaw
 /-- One scalar retained-matrix entry supplies the closing matrix at a fixed
 core count. This matrix is defined before the interior chain is supplied.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private def retainedStackClosingMatrix {m : Type*} [Fintype m] [DecidableEq m] {B : ℕ}
+def retainedStackClosingMatrix {m : Type*} [Fintype m] [DecidableEq m] {B : ℕ}
     (R : Fin B × Fin B → Matrix m m ℂ)
     (steps : List (Matrix m m ℂ × ℂ)) (t : ℕ) (i j : m) :
     Matrix (Fin (B ^ t)) (Fin (B ^ t)) ℂ :=
@@ -231,7 +232,7 @@ def retainedIntervalEquiv {T L : ℕ} {X : Type*}
 
 /-- The prefix in its original site order, using retained coordinates only.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1332–1333. -/
-private def retainedIntervalPrefix {T L B : ℕ} {X : Type*}
+def retainedIntervalPrefix {T L B : ℕ} {X : Type*}
     (G : Fin T → X → Matrix (Fin B) (Fin B) ℂ)
     (a : ℕ) (ha : a + L ≤ T)
     (η : {v : Fin T // ¬(a ≤ v.val ∧ v.val < a + L)} → X) :=
@@ -240,7 +241,7 @@ private def retainedIntervalPrefix {T L B : ℕ} {X : Type*}
 
 /-- The suffix in its original site order, using the same retained complement.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1332–1333. -/
-private def retainedIntervalSuffix {T L B : ℕ} {X : Type*}
+def retainedIntervalSuffix {T L B : ℕ} {X : Type*}
     (G : Fin T → X → Matrix (Fin B) (Fin B) ℂ)
     (a : ℕ) (ha : a + L ≤ T)
     (η : {v : Fin T // ¬(a ≤ v.val ∧ v.val < a + L)} → X) :=

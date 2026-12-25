@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # Heterogeneous split-register QCA realizing arbitrary rational GNVW index
@@ -28,6 +31,8 @@ non-homogeneous chain with \(d(2x) = 6\), \(d(2x+1) = 12\) and non-integer GNVW 
   lines 1317--1329.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
   localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
@@ -48,7 +53,8 @@ instance instNeZeroSplitDim (p q : ℕ) [NeZero p] [NeZero q] (c : ℤ → ℕ) 
     (y : ℤ) : NeZero (splitDim p q c y) := by
   unfold splitDim; infer_instance
 
-private def subDim (p q : ℕ) (c : ℤ → ℕ) : ℤ × Fin 3 → ℕ
+/-- The dimensions of the three registers `p`, `c y` and `q` of cell `y`. -/
+def subDim (p q : ℕ) (c : ℤ → ℕ) : ℤ × Fin 3 → ℕ
   | (_, ⟨0, _⟩) => p
   | (y, ⟨1, _⟩) => c y
   | (_, ⟨2, _⟩) => q
@@ -61,13 +67,17 @@ private instance instNeZeroSubDim (p q : ℕ) [NeZero p] [NeZero q] (c : ℤ →
   | 1 => exact ‹∀ y, NeZero (c y)› y
   | 2 => exact ‹NeZero q›
 
-private abbrev SubConfig (p q : ℕ) (c : ℤ → ℕ) (S : Finset (ℤ × Fin 3)) :=
+/-- The configurations of a finite set of registers. -/
+abbrev SubConfig (p q : ℕ) (c : ℤ → ℕ) (S : Finset (ℤ × Fin 3)) :=
   ManyBody.RegionConfig (fun s : ℤ × Fin 3 ↦ Fin (subDim p q c s)) S
 
-private abbrev SubLocalAlg (p q : ℕ) (c : ℤ → ℕ) (S : Finset (ℤ × Fin 3)) :=
+/-- The observables of a finite set of registers. -/
+abbrev SubLocalAlg (p q : ℕ) (c : ℤ → ℕ) (S : Finset (ℤ × Fin 3)) :=
   SpinSystem.LocalAlgebra (fun s : ℤ × Fin 3 ↦ Fin (subDim p q c s)) S
 
-private def shiftSubcell : ℤ × Fin 3 ≃ ℤ × Fin 3 where
+/-- The first registers move one cell to the left, the last ones move one cell to the right, and the
+middle ones stay. -/
+def shiftSubcell : ℤ × Fin 3 ≃ ℤ × Fin 3 where
   toFun
     | (y, ⟨0, _⟩) => (y - 1, ⟨0, by omega⟩)
     | (y, ⟨1, _⟩) => (y, ⟨1, by omega⟩)
@@ -103,7 +113,8 @@ private lemma shiftSubcell_symm_nn (s : ℤ × Fin 3) :
   | 1 => simp [shiftSubcell]
   | 2 => simp [shiftSubcell]
 
-private def siteTupleEquiv (p q : ℕ) (c : ℤ → ℕ) (y : ℤ) :
+/-- A label of cell `y` as the labels of its three registers. -/
+def siteTupleEquiv (p q : ℕ) (c : ℤ → ℕ) (y : ℤ) :
     Fin (splitDim p q c y) ≃ ((k : Fin 3) → Fin (subDim p q c (y, k))) :=
   (finProdFinEquiv.symm.trans (finProdFinEquiv.symm.prodCongr (Equiv.refl _))).trans
     { toFun := fun t ⟨i, hi⟩ ↦ match i, hi with
@@ -115,7 +126,8 @@ private def siteTupleEquiv (p q : ℕ) (c : ℤ → ℕ) (y : ℤ) :
       right_inv := fun f ↦ by
         funext ⟨i, hi⟩; match i, hi with | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl }
 
-private def regionSubcellEquiv (p q : ℕ) (c : ℤ → ℕ) (Λ : Finset ℤ) :
+/-- A configuration of a region as a configuration of all registers in it. -/
+def regionSubcellEquiv (p q : ℕ) (c : ℤ → ℕ) (Λ : Finset ℤ) :
     Config (splitDim p q c) Λ ≃ SubConfig p q c (Λ ×ˢ (Finset.univ : Finset (Fin 3))) where
   toFun cfg s :=
     siteTupleEquiv p q c s.val.1 (cfg ⟨s.val.1, (Finset.mem_product.mp s.property).1⟩) s.val.2
@@ -124,7 +136,8 @@ private def regionSubcellEquiv (p q : ℕ) (c : ℤ → ℕ) (Λ : Finset ℤ) :
   left_inv cfg := by funext y; exact (siteTupleEquiv p q c y.val).symm_apply_apply (cfg y)
   right_inv scfg := by funext ⟨⟨y, k⟩, hyk⟩; simp only [Equiv.apply_symm_apply]
 
-private noncomputable def regionSubcellAlgEquiv (p q : ℕ) (c : ℤ → ℕ) (Λ : Finset ℤ) :
+/-- The observables of a region are the observables of all registers in it. -/
+noncomputable def regionSubcellAlgEquiv (p q : ℕ) (c : ℤ → ℕ) (Λ : Finset ℤ) :
     LocalAlgebra (splitDim p q c) Λ ≃⋆ₐ[ℂ]
       SubLocalAlg p q c (Λ ×ˢ (Finset.univ : Finset (Fin 3))) :=
   CStarMatrix.reindexₐ ℂ ℂ (regionSubcellEquiv p q c Λ)
@@ -153,13 +166,15 @@ private lemma regionSubcellAlgEquiv_localInclusion {p q : ℕ} {c : ℤ → ℕ}
     simpa [regionSubcellEquiv] using
       hxy ⟨(w.val, k), Finset.mem_product.mpr ⟨w.property, Finset.mem_univ k⟩⟩ hk
 
-private def subcellDimEquiv {p q : ℕ} {c : ℤ → ℕ}
+/-- The labels of a register and of its image have the same number. -/
+def subcellDimEquiv {p q : ℕ} {c : ℤ → ℕ}
     (σ : ℤ × Fin 3 ≃ ℤ × Fin 3) (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (s : ℤ × Fin 3) :
     Fin (subDim p q c s) ≃ Fin (subDim p q c (σ s)) :=
   finCongr (hdim s).symm
 
-private noncomputable def subcellPermAlgEquiv {p q : ℕ} {c : ℤ → ℕ}
+/-- The relabelling of observables by a permutation of the registers that preserves dimensions. -/
+noncomputable def subcellPermAlgEquiv {p q : ℕ} {c : ℤ → ℕ}
     (σ : ℤ × Fin 3 ≃ ℤ × Fin 3) (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (S : Finset (ℤ × Fin 3)) :
     SubLocalAlg p q c S ≃⋆ₐ[ℂ] SubLocalAlg p q c (S.map σ.toEmbedding) :=
@@ -176,14 +191,16 @@ private lemma map_subcell_subset_regionSumset (σ : ℤ × Fin 3 ≃ ℤ × Fin 
   exact ⟨s.1, (Finset.mem_product.mp hs).1, (σ s).1 - s.1, hnn s, by
     simp only [Equiv.coe_toEmbedding]; ring⟩
 
-private noncomputable def subcellShiftLocalHom {p q : ℕ} {c : ℤ → ℕ}
+/-- The permutation of registers on the observables of a region, with values in its neighbourhood of
+range one. -/
+noncomputable def subcellShiftLocalHom {p q : ℕ} {c : ℤ → ℕ}
     (σ : ℤ × Fin 3 ≃ ℤ × Fin 3) (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (hnn : ∀ s : ℤ × Fin 3, (σ s).1 - s.1 ∈ Finset.Icc (-1 : ℤ) 1) (Λ : Finset ℤ) :
     LocalAlgebra (splitDim p q c) Λ →⋆ₐ[ℂ]
       LocalAlgebra (splitDim p q c) (SpinChain.regionSumset Λ (Finset.Icc (-1) 1)) :=
   (regionSubcellAlgEquiv p q c _).symm.toStarAlgHom.comp <|
     (localInclusion (X := fun s ↦ Fin (subDim p q c s))
-      (map_subcell_subset_regionSumset σ hnn Λ)).comp <|
+      (by exact map_subcell_subset_regionSumset σ hnn Λ)).comp <|
       (subcellPermAlgEquiv σ hdim _).toStarAlgHom.comp
         (regionSubcellAlgEquiv p q c Λ).toStarAlgHom
 
@@ -202,7 +219,8 @@ private lemma subcellShiftLocalHom_localInclusion {p q : ℕ} {c : ℤ → ℕ}
   exact (ManyBody.subregionPlace_subregionPlace (X := fun s ↦ Fin (subDim p q c s)) _ _ _).trans
     (ManyBody.subregionPlace_subregionPlace (X := fun s ↦ Fin (subDim p q c s)) _ _ _).symm
 
-private noncomputable def subcellShiftAlgHom {p q : ℕ} {c : ℤ → ℕ}
+/-- The permutation of registers as a homomorphism of the algebra of local observables. -/
+noncomputable def subcellShiftAlgHom {p q : ℕ} {c : ℤ → ℕ}
     (σ : ℤ × Fin 3 ≃ ℤ × Fin 3) (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (hnn : ∀ s : ℤ × Fin 3, (σ s).1 - s.1 ∈ Finset.Icc (-1 : ℤ) 1) :
     AlgebraicLocalAlgebra (splitDim p q c) →⋆ₐ[ℂ] AlgebraicLocalAlgebra (splitDim p q c) :=
@@ -213,7 +231,7 @@ private noncomputable def subcellShiftAlgHom {p q : ℕ} {c : ℤ → ℕ}
       simp only [StarAlgHom.comp_apply]
       rw [subcellShiftLocalHom_localInclusion σ hdim hnn hΛΓ A, localObservable_localInclusion])
 
-private lemma subcellShiftAlgHom_cancel {p q : ℕ} {c : ℤ → ℕ}
+lemma subcellShiftAlgHom_cancel {p q : ℕ} {c : ℤ → ℕ}
     (σ : ℤ × Fin 3 ≃ ℤ × Fin 3)
     (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (hdim' : ∀ s, subDim p q c (σ.symm s) = subDim p q c s)
@@ -295,22 +313,26 @@ private lemma subcellShiftAlgHom_cancel {p q : ℕ} {c : ℤ → ℕ}
       Subtype.ext (σ.symm_apply_apply s.val)
     exact congrArg (fun u ↦ (y u).val) hs
 
-private noncomputable def splitRegisterAlgEquiv (p q : ℕ) (c : ℤ → ℕ) :
+/-- The shift of the outer registers in opposite directions as an automorphism of the algebra of
+local observables. -/
+noncomputable def splitRegisterAlgEquiv (p q : ℕ) (c : ℤ → ℕ) :
     AlgebraicLocalAlgebra (splitDim p q c) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra (splitDim p q c) where
   __ := subcellShiftAlgHom (p := p) (q := q) (c := c) shiftSubcell
-    (subDim_shiftSubcell p q c) shiftSubcell_nn
+    (by exact subDim_shiftSubcell p q c) (by exact shiftSubcell_nn)
   invFun := subcellShiftAlgHom (p := p) (q := q) (c := c) shiftSubcell.symm
-    (subDim_shiftSubcell_symm p q c) shiftSubcell_symm_nn
+    (by exact subDim_shiftSubcell_symm p q c) (by exact shiftSubcell_symm_nn)
   left_inv x := DFunLike.congr_fun
-    (subcellShiftAlgHom_cancel shiftSubcell (subDim_shiftSubcell p q c)
-      (subDim_shiftSubcell_symm p q c) shiftSubcell_nn shiftSubcell_symm_nn) x
+    (subcellShiftAlgHom_cancel shiftSubcell (by exact subDim_shiftSubcell p q c)
+      (by exact subDim_shiftSubcell_symm p q c) (by exact shiftSubcell_nn)
+        (by exact shiftSubcell_symm_nn)) x
   right_inv x := DFunLike.congr_fun
-    (subcellShiftAlgHom_cancel shiftSubcell.symm (subDim_shiftSubcell_symm p q c)
-      (subDim_shiftSubcell p q c) shiftSubcell_symm_nn shiftSubcell_nn) x
+    (subcellShiftAlgHom_cancel shiftSubcell.symm (by exact subDim_shiftSubcell_symm p q c)
+      (by exact subDim_shiftSubcell p q c) (by exact shiftSubcell_symm_nn)
+        (by exact shiftSubcell_nn)) x
   map_smul' := map_smul (subcellShiftAlgHom (p := p) (q := q) (c := c) shiftSubcell
-    (subDim_shiftSubcell p q c) shiftSubcell_nn)
+    (by exact subDim_shiftSubcell p q c) (by exact shiftSubcell_nn))
 
-private lemma subcellShiftAlgHom_norm (p q : ℕ) [NeZero p] [NeZero q]
+lemma subcellShiftAlgHom_norm (p q : ℕ) [NeZero p] [NeZero q]
     (c : ℤ → ℕ) [∀ y, NeZero (c y)] (σ : ℤ × Fin 3 ≃ ℤ × Fin 3)
     (hdim : ∀ s, subDim p q c (σ s) = subDim p q c s)
     (hnn : ∀ s : ℤ × Fin 3, (σ s).1 - s.1 ∈ Finset.Icc (-1 : ℤ) 1)
@@ -329,7 +351,7 @@ noncomputable def splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
     QuasiLocalAlgebra (splitDim p q c) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (splitDim p q c) :=
   SpinSystem.completionEquivOfNormPreserving (splitRegisterAlgEquiv p q c)
     (fun x ↦ subcellShiftAlgHom_norm p q c shiftSubcell
-      (subDim_shiftSubcell p q c) shiftSubcell_nn x)
+      (by exact subDim_shiftSubcell p q c) (by exact shiftSubcell_nn) x)
 
 /-- The split-register QCA propagates within \(\{-1, 0, 1\}\). -/
 theorem splitRegisterQCA_propagatesWithin (p q : ℕ) [NeZero p] [NeZero q]

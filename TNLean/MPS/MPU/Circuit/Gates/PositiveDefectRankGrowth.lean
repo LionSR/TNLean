@@ -3,14 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Algebra.SpinCover.Basic
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.ProductFormula
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Model.Unitary
-import QICLean.Circuit.ProductFormula
 import QICLean.ManyBody.Sites.Product.ProductVector
 import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
 import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled rotations and positive-defect rank growth
@@ -25,6 +29,8 @@ completion with the original bond bound.
 Source: "Positive defects and signed completions" in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open ManyBody (cutMatrix cutRank RegionConfig ComplConfig)
@@ -110,7 +116,8 @@ private theorem targetRotation_conjTranspose (V : Matrix (Fin 2) (Fin 2) ℂ) (a
     Matrix.mul_assoc, show star (rotationPhase a) = rotationPhase (-a) from
       funext (rotationPhase_star a)]
 
-private def targetSplit (n : ℕ) : (Fin (n + 1) → Fin 2) ≃ Fin 2 × (Fin n → Fin 2) :=
+/-- A configuration of `n + 1` two-level sites as its last label and the remaining ones. -/
+def targetSplit (n : ℕ) : (Fin (n + 1) → Fin 2) ≃ Fin 2 × (Fin n → Fin 2) :=
   (Fin.snocEquiv (fun _ ↦ Fin 2)).symm
 
 private noncomputable def controlledRotation {n : ℕ} (V : Matrix (Fin 2) (Fin 2) ℂ)
@@ -146,7 +153,8 @@ private theorem controlledRotation_mem_unitary {n : ℕ} {V : Matrix (Fin 2) (Fi
   rw [mem_unitaryGroup_iff, star_eq_conjTranspose, controlledRotation_conjTranspose,
     controlledRotation_mul hV, add_neg_cancel, controlledRotation_zero hV]
 
-private def controlTargetPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) where
+/-- The pair of the control wire `k` and the last wire, the target. -/
+def controlTargetPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) where
   toFun := ![k.castSucc, Fin.last n]
   inj' := by
     intro i j h
@@ -156,10 +164,10 @@ private def controlTargetPair {n : ℕ} (k : Fin n) : Fin 2 ↪ Fin (n + 1) wher
     · exact False.elim (Fin.castSucc_ne_last k h.symm)
     · rfl
 
-@[simp] private theorem controlTargetPair_zero {n : ℕ} (k : Fin n) :
+@[simp] theorem controlTargetPair_zero {n : ℕ} (k : Fin n) :
     controlTargetPair k 0 = k.castSucc := rfl
 
-@[simp] private theorem controlTargetPair_one {n : ℕ} (k : Fin n) :
+@[simp] theorem controlTargetPair_one {n : ℕ} (k : Fin n) :
     controlTargetPair k 1 = Fin.last n := rfl
 
 /-- The two-qubit gates between each control and the last site, each of cost one. -/
@@ -297,7 +305,8 @@ private theorem controlledRotation_eq_sum_piKronecker {n : ℕ} (V : Matrix (Fin
         (Matrix.diagonal_apply_ne _ (show x k.castSucc ≠ y k.castSucc from hk))
     rw [hzero, zero_mul]
 
-private def controlLabels (m : ℕ) : (Fin (m + m) → Fin 2) ≃ Fin (2 ^ m) × Fin (2 ^ m) :=
+/-- A configuration of `2m` two-level sites as two binary numbers of `m` digits. -/
+def controlLabels (m : ℕ) : (Fin (m + m) → Fin 2) ≃ Fin (2 ^ m) × Fin (2 ^ m) :=
   ((Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl (Fin 2))).trans
     (Equiv.sumArrowEquivProdArrow (Fin m) (Fin m) (Fin 2))).trans
       (finFunctionFinEquiv.prodCongr finFunctionFinEquiv)
@@ -357,7 +366,8 @@ private theorem targetRotation_signed (θ : ℝ) :
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-private def gridAngle {q : ℕ} (h : ℝ) (p : Fin q × Fin q) : ℝ :=
+/-- The angle of the grid point with coordinates `p`: the step `h` times their difference. -/
+def gridAngle {q : ℕ} (h : ℝ) (p : Fin q × Fin q) : ℝ :=
   h * ((p.1.val : ℝ) - p.2.val)
 
 /-- The diagonal cosine of the difference of the two register labels. -/

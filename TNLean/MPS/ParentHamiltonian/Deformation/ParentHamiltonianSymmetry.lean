@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Symmetry of canonical MPS parent Hamiltonians
@@ -24,6 +26,8 @@ The commutation is stated for the matrix of the canonical parent projection
 (`parentInteraction_matrix_commute_blockKron`) and, in the last section, for the terms and
 the Hamiltonian of the parent interaction on the ring (`parentRingInteraction`).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -88,17 +92,22 @@ theorem hamiltonian_translationInvariant_commute_blockKron {d R N : ℕ} [NeZero
       (P := fun M ↦ Commute M (Matrix.piKronecker fun _ : Fin N ↦ U)) (Commute.zero_left _)
       (fun hk i ↦ placeAlong_ringWindow_commute_blockKron U R hk i A hA) i
 
-/-- The canonical parent matrix commutes with the finite-window physical
-symmetry. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
+/-- A unitary on-site action preserving the supplied local ground space commutes with the matrix
+of its canonical parent projection.
+Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
+supplied explicitly where required. -/
+theorem toMatrix'_parentInteraction_commute_blockKron_of_invariant {d D : ℕ}
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
-    (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
-    (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
+    (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ)
+    (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
+        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
+      ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     Commute (LinearMap.toMatrix' (parentInteraction A L))
       (Matrix.piKronecker fun _ : Fin L ↦ U) := by
-  refine (commute_iff_eq _ _).2 (Matrix.toEuclideanLin.injective ?_)
-  rw [Matrix.toEuclideanLin_mul, Matrix.toEuclideanLin_mul,
-    toEuclideanLin_toMatrix'_parentInteraction]
+  refine Commute.of_map (Matrix.toLpLinAlgEquiv 2).injective ?_
+  change Commute (Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L)))
+    (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U))
+  rw [toEuclideanLin_toMatrix'_parentInteraction]
   let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)
   let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
   have hadj : T.adjoint ∘ₗ T = 1 := by
@@ -106,25 +115,15 @@ theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
     intro v
     change T.adjoint (T v) = v
     dsimp only [T]
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    rw [Matrix.conjTranspose_piKronecker,
-      toEuclideanLin_blockKron_mul_apply]
     have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [hU', Matrix.piKronecker_one]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.conjTranspose_piKronecker,
+      toEuclideanLin_blockKron_mul_apply, hU', Matrix.piKronecker_one]
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
-  have hinner (x y : EuclideanSpace ℂ (Cfg d L)) :
-      inner ℂ (T x) (T y) = inner ℂ x y := by
-    have hy : T.adjoint (T y) = y := by
-      simpa only [LinearMap.comp_apply, one_apply_eq_self] using
-        congrArg (fun f ↦ f y) hadj
-    calc
-      inner ℂ (T x) (T y) = inner ℂ x (T.adjoint (T y)) :=
-        (LinearMap.adjoint_inner_right T x (T y)).symm
-      _ = inner ℂ x y := by rw [hy]
+  have hinner (x y : EuclideanSpace ℂ (Cfg d L)) : inner ℂ (T x) (T y) = inner ℂ x y := by
+    rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hadj, one_apply_eq_self]
   let I := T.isometryOfInner hinner
   have hG : G.map I.toLinearMap = G := by
-    simpa only [I, LinearMap.isometryOfInner_toLinearMap] using
-      map_groundSpace_invariant_of_gauge_covariance A U hCov L
+    simpa only [I, LinearMap.isometryOfInner_toLinearMap] using hInv
   let : G.HasOrthogonalProjection := inferInstance
   let : (G.map I.toLinearMap).HasOrthogonalProjection := by rw [hG]; infer_instance
   have hproj (v : EuclideanSpace ℂ (Cfg d L)) :
@@ -139,6 +138,17 @@ theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
   rw [Submodule.starProjection_orthogonal]
   simp only [sub_apply, ContinuousLinearMap.id_apply]
   rw [map_sub, hproj]
+
+/-- The canonical parent matrix commutes with the finite-window physical
+symmetry. Source: arXiv:1010.3732, Section II.F.2. -/
+theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
+    (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
+    (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
+    (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
+    Commute (LinearMap.toMatrix' (parentInteraction A L))
+      (Matrix.piKronecker fun _ : Fin L ↦ U) :=
+  toMatrix'_parentInteraction_commute_blockKron_of_invariant A U hU L
+    (map_groundSpace_invariant_of_gauge_covariance A U hCov L)
 
 /-! ### The parent interaction on the ring -/
 

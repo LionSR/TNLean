@@ -3,13 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.KrausMap.SingleKrausPositivity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.FieldTheory.Separable
-import Mathlib.Dynamics.PeriodicPts.Defs
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Periods of fixed points after blocking
@@ -30,6 +40,8 @@ conclusion of arXiv:1708.00029, Lemma `lem:blocking-arbitrary`.
 * `IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection`: supported fixed-point rigidity.
 * `IsPeriodic.isIrreducibleFamily_compressed_stepOrbit`: the compressed blocks are irreducible.
 -/
+
+@[expose] public section
 
 open MPTensor
 

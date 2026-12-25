@@ -38,8 +38,9 @@
     recursion, the density decomposition, and the physical commuting Gibbs
     decomposition for $N\geq2$ are given in
     Lemmas~\ref{thm:mpdo_topological_projector_recursion},
-    \ref{thm:mpdo_topological_density_decomposition}, and
-    \ref{thm:mpdo_physical_coordinate_gibbs_at_least_two}, respectively.
+    \ref{thm:mpdo_fusion_clause_topological_density_decomposition}, and
+    \ref{thm:mpdo_fusion_clause_physical_coordinate_gibbs_at_least_two},
+    respectively.
     The source boundary at $N=1$ is recorded in
     Remark~\ref{rem:mpdo_topological_gibbs_length_one_boundary}.
 \end{definition}
@@ -256,8 +257,8 @@
     \cite{gap:cpsv16_figure11_fusion_coisometry}.
 
     This theorem fixes the initial label and the list of appended labels.
-    In Lemma~\ref{thm:mpdo_topological_density_decomposition}, the direct
-    sum is taken over all labels and multiplicity coordinates. The commutator
+    In Lemma~\ref{thm:mpdo_fusion_clause_topological_density_decomposition}, the
+    direct sum is taken over all labels and multiplicity coordinates. The commutator
     is a separate assertion; see
     \cite{gap:cpsv16_topological_projector_recursion}.
 \end{lemma}
@@ -332,31 +333,6 @@ right-hand side is the corresponding block of $Q_3$.
         \tn[skin=mpo, ports={90:physical:$i$, 270:physical:$j$}]{Q_3}
     \end{tenkz}
 \end{tenkzequation}
-
-\begin{lemma}[Positivity of the terminal transfer matrices]%
-    \label{thm:mpdo_terminal_transfer_positivity}
-    \lean{MPOTensor.BNTFusionTensorClause.%
-        physTraceTransfer_tensor_posSemidef}
-    \leanok
-    \uses{def:mpdo,def:mpdo_bnt_fusion_tensor_clause,def:mpo_physical_trace_transfer,thm:mpdo_algebra_clause_terminal_transfer_positivity}
-    Let $M$ generate MPDOs, and choose a vertical canonical decomposition
-    with BNT $\{M_\gamma\}_\gamma$ and positive diagonal multiplicity
-    matrices $\mu_\gamma$. Giving the positivity needed for the spectral
-    decomposition invoked in \cite[lines~1010--1016]{Cirac2016MPDO_arXiv},
-    every terminal transfer matrix $T_\gamma=\tr(M_\gamma)$ is positive
-    semidefinite.
-
-    The trace closes the horizontal operator leg and leaves the two bond
-    indices of the vertically read tensor $M_\gamma$ open. See
-    \cite{gap:cpsv16_topological_projector_recursion}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpdo_algebra_clause_terminal_transfer_positivity}
-    Because the fusion identities imply the algebra identities for the same
-    vertical decomposition,
-    Lemma~\ref{thm:mpdo_algebra_clause_terminal_transfer_positivity} applies
-    directly.
-\end{proof}
 
 \begin{definition}[Recursive density operator summed over all labels]%
     \label{def:mpdo_topological_density_operator}
@@ -466,50 +442,6 @@ right-hand side is the corresponding block of $Q_3$.
     the reverse equality.
 \end{proof}
 
-\begin{lemma}[Density decomposition of an RFP MPDO]%
-    \label{thm:mpdo_topological_density_decomposition}
-    \lean{MPOTensor.exists_topologicalDensityDecomposition_of_isRFPViaTS}
-    \leanok
-    \uses{def:horizontal_cf_mpdo,def:mpdo,def:is_rfp_via_ts,def:mpdo_bnt_fusion_tensor_clause,def:mpdo_topological_density_operator,def:mpdo_sitewise_physical_matrix,thm:mpdo_fusion_clause_topological_density_decomposition}
-    Let $M$ generate MPDOs and be in BNT-refined horizontal
-    form. Suppose that $M$ is an RFP.
-    There is one vertical canonical decomposition and one compatible family of
-    fusion coisometries such that, for every $N>0$, the rectangular vertical
-    coisometry $V$ satisfies
-    \begin{align}
-        V^{\otimes N}\rho^{(N)}(M)(V^{\otimes N})^\dagger
-         & =R_N,
-        \label{eq:rfp_density_forward} \\
-        ((V^\dagger)^{\otimes N})R_NV^{\otimes N}
-         & =\rho^{(N)}(M).
-        \label{eq:rfp_density_reverse}
-    \end{align}
-    The statement applies to positive lengths under the BNT-refined
-    horizontal hypothesis.
-    % See docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex.
-
-    For a rectangular vertical map, (\ref{eq:rfp_density_reverse}) uses
-    exact reconstruction from the retained nonzero sectors rather than a
-    square-unitary identity. See
-    \cite{gap:cpgsv17_vertical_isometry_zero_sector}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpdo_horizontal_rfp_to_bnt_fusion_tensor,thm:mpdo_topological_projector_recursion,lem:mpdo_sitewise_physical_coordinate_congruence}
-    Under the BNT-refined horizontal hypothesis, the vertical
-    canonical-form theorem gives a rectangular coisometry onto the retained
-    nonzero vertical sectors, together with exact reconstruction from those
-    sectors.
-    In the retained coordinates, one-site matrix entries are block diagonal in
-    the label and multiplicity coordinates, so a closed chain vanishes
-    between different sitewise configurations. Within one configuration, the
-    scalar entries multiply to
-    $m(\boldsymbol\alpha,\boldsymbol q)$, while the remaining horizontal
-    matrices form the fixed-label product tensor. Applying
-    (\ref{eq:rfp_recursive_fusion}) and (\ref{eq:rfp_reverse_fusion}) and
-    summing over all configurations, while applying local reconstruction at
-    every site, gives (\ref{eq:rfp_density_reverse}).
-\end{proof}
-
 \begin{lemma}[Commuting density factors from fusion on the nonzero sectors]%
     \label{cor:mpdo_fusion_clause_topological_density_factor_commutator}
     \lean{MPOTensor.BNTFusionTensorClause.%
@@ -539,39 +471,4 @@ right-hand side is the corresponding block of $Q_3$.
     multiple of the identity on the corresponding product bond space, so it
     commutes with the reconstructed recursive factor. Taking the direct sum
     gives both identities.
-\end{proof}
-
-\begin{corollary}[Commuting density factors of an RFP MPDO]%
-    \label{cor:mpdo_topological_density_factor_commutator}
-    \lean{MPOTensor.exists_topologicalDensityDecomposition_and_factorCommutator_of_isRFPViaTS}
-    \leanok
-    \uses{def:horizontal_cf_mpdo,def:mpdo,def:is_rfp_via_ts,def:mpdo_topological_density_operator,thm:mpdo_horizontal_rfp_to_bnt_fusion_tensor,cor:mpdo_fusion_clause_topological_density_factor_commutator}
-    Let $M$ generate MPDOs and be in BNT-refined horizontal
-    form. Suppose that $M$ is an RFP.
-    One choice of the vertical canonical decomposition and fusion
-    coisometries gives the density decomposition and, for every $N>0$,
-    satisfies
-    \begin{align}
-        R_N
-         & =A_NT_N,
-        \label{eq:rfp_factorization} \\
-        A_NT_N
-         & =T_NA_N.
-        \label{eq:rfp_factor_commutation}
-    \end{align}
-    Equivalently, $[A_N,T_N]=0$, as stated in
-    \cite[lines~1000--1002]{Cirac2016MPDO_arXiv}.
-    % Scope tracking: docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:mpdo_horizontal_rfp_to_bnt_fusion_tensor}
-    In every sitewise label and multiplicity configuration, the factor $A_N$
-    is the scalar $m(c)$ times the identity on the corresponding product
-    bond space.
-    It therefore commutes with
-    $W_{N,c}^{\dagger}Q_{N,c}W_{N,c}$. Multiplication of the two direct sums
-    proves (\ref{eq:rfp_factorization}) and
-    (\ref{eq:rfp_factor_commutation}). The renormalization fixed-point
-    condition gives the same fusion family used in the density
-    decomposition.
 \end{proof}

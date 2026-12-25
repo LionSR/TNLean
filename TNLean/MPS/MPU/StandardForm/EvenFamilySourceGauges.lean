@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
 import TNLean.MPS.MPU.Simple.SourceFactorsScalar
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 
 /-!
 # Supplied source gates from equality on even periodic chains
@@ -21,6 +27,8 @@ MPU tensors carry reduced full-support canonical presentations; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`. These are relations
 between the actual supplied normalized factors, not assumed local witnesses.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

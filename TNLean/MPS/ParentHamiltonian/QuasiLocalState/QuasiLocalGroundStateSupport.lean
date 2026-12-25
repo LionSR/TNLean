@@ -3,14 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.MPS.ParentHamiltonian.BulkObservable.PrimitiveLocalParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Local zero energy implies finite-interval ground-space support
@@ -40,6 +45,8 @@ It also contains the following results.
   `MPSTensor.mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel`: zero local
   energy and support in every finite MPS interval.
 -/
+
+@[expose] public section
 
 open MPTensor
 

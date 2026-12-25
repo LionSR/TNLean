@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 
 /-!
 # Actual charge supports satisfy finite-tree transport compatibility
@@ -29,6 +31,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 336–352, and `08-scanner.tex`, Lemma 9.1(1),
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

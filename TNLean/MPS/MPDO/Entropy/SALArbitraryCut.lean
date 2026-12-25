@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+module
+
+public import QICLean.Entropy.Recovery.HayashiMarkovStructure
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # SAL and arbitrary-cut strong-subadditivity equality
@@ -31,6 +35,8 @@ documented in `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Ap
 `isSSAEquality_tripartite_m_of_isSAL`, `mutualInfoChain_one_eq_of_isSSAEquality_tripartite_m`,
 `isSAL_of_isSSAEquality_tripartite_m`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

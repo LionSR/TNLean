@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Choosing the scales and a good clock realization
@@ -34,9 +35,6 @@ the local-products lemma, are inputs here.
 
 * `exists_le_of_integral_sq_le_of_integral_le`: Markov's inequality and the
   union bound for the three failure events.
-* `amplification_scale_bounds`: the choice of the time and radius makes the three
-  averaged bounds at most `n^{-6K}`, `n^{-3K}` and `n^{-3K}`.
-* `exists_good_realization`: `eq:amplification-good-trajectory`.
 
 ## References
 
@@ -47,6 +45,8 @@ the local-products lemma, are inputs here.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 
@@ -155,13 +155,6 @@ theorem one_add_sq_mul_exp_neg_rpow_le_polyStretchedExpBound {c α : ℝ} (hc : 
       _ = 4 * ((r ^ α) ^ m * exp (-(c * r ^ α))) := by ring
       _ ≤ 4 * ((m.factorial : ℝ) / c ^ m) := by linarith only [hkey]
       _ ≤ _ := by linarith only
-
-/-- A polynomial weight is dominated by a stretched exponential: some `B ≥ 1`
-bounds `(1 + r)² e^{-c r^α}` for every `r ≥ 0`. -/
-theorem exists_one_add_sq_mul_exp_neg_rpow_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
-    ∃ B : ℝ, 1 ≤ B ∧ ∀ r : ℝ, 0 ≤ r → (1 + r) ^ 2 * exp (-(c * r ^ α)) ≤ B :=
-  ⟨_, one_le_polyStretchedExpBound hc α,
-    fun _ => one_add_sq_mul_exp_neg_rpow_le_polyStretchedExpBound hc hα⟩
 
 /-- `n^{-jK}` written as an exponential. -/
 private theorem inv_pow_pow_eq_exp {n : ℕ} (hn : 0 < n) (K j : ℕ) :
@@ -312,40 +305,12 @@ theorem amplification_scale_bounds_of_threshold_le {g v c C C₀ α : ℝ} (hg :
           (by rw [← mul_assoc, mul_comm C₀ C]; exact hCB) (by
           nlinarith only [hM, hcr, hgt0, hvt, hgKL, hvKL, ht, hKL])
 
-/-- **The choice of the time and radius** (`eq:amplification-time-choice`). Let
-`g, c > 0` and `v, C, C₀ ≥ 0`, and let `α > 0` and `K ≥ 1`. There are `C' > 0`
-and a threshold `N ≥ 2` such that for every `n ≥ N`, every `𝓘, w ≥ 0` and every
-`|S₀| ≤ C₀ n²`, the time `t_* = (6 / g)(𝓘 + w + K log n)` and the radius
-`r = ⌈(C' (t_* + K log n))^(1/α)⌉` give, with `M₀ = exp ((𝓘 + 3w)/2)`,
-`M₀² e^{-g t_*} ≤ n^{-6K}`, `C t_* |S₀| M₀ e^{v t_* - c r^α} ≤ n^{-3K}` and
-`C t_* |S₀| (1 + r)² M₀ e^{-c r^α} ≤ n^{-3K}`. All parameters are fixed before `C'`
-and `N`; the proof takes `C' = (g / 2 + 2 v + 12) / c`, which involves only `g`, `v`
-and `c`.
-Source: `09-amplification.tex`, lines 455–461 and 480–489. -/
-theorem amplification_scale_bounds {g v c C C₀ α : ℝ} (hg : 0 < g) (hv : 0 ≤ v)
-    (hc : 0 < c) (hC : 0 ≤ C) (hC₀ : 0 ≤ C₀) (hα : 0 < α) {K : ℕ} (hK : 1 ≤ K) :
-    ∃ C' : ℝ, 0 < C' ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n → ∀ I w : ℝ, 0 ≤ I → 0 ≤ w →
-      ∀ S : ℕ, (S : ℝ) ≤ C₀ * (n : ℝ) ^ 2 →
-      exp ((I + 3 * w) / 2) ^ 2 * exp (-(g * amplificationTime g I w K n)) ≤
-          ((n : ℝ) ^ K)⁻¹ ^ 6 ∧
-        C * amplificationTime g I w K n * S * exp ((I + 3 * w) / 2) *
-            exp (v * amplificationTime g I w K n - c *
-              (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ) ^ α) ≤
-          ((n : ℝ) ^ K)⁻¹ ^ 3 ∧
-        C * amplificationTime g I w K n * S *
-            (1 + (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ)) ^ 2 *
-            exp ((I + 3 * w) / 2) *
-            exp (-(c * (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ) ^ α)) ≤
-          ((n : ℝ) ^ K)⁻¹ ^ 3 :=
-  ⟨_, by unfold amplificationRadiusConstant; positivity, _, le_max_left _ _,
-    amplification_scale_bounds_of_threshold_le hg hv hc hC hC₀ hα hK⟩
-
 /-- **`eq:amplification-good-trajectory` with explicit constants.** Let `g, c > 0`,
 `v, C, C₀ ≥ 0`, `α > 0` and `K ≥ 1`. For every `n ≥ goodRealizationThreshold C C₀ c α`, every
 `𝓘, w ≥ 0` and every `|S₀| ≤ C₀ n²`, run the clocks for the time
 `t_* = (6 / g)(𝓘 + w + K log n)` and truncate at the radius `r = ⌈(C' (t_* + K log n))^(1/α)⌉`
 with `C' = amplificationRadiusConstant g v c`. If three real random variables satisfy the
-averaged estimates of `exists_good_realization`, then one realization has `X, Y, Z ≤ n^{-K}`.
+averaged estimates `hX`, `hY`, `hZ` below, then one realization has `X, Y, Z ≤ n^{-K}`.
 Source: `09-amplification.tex`, lines 453–499. -/
 theorem good_realization_of_threshold_le {g v c C C₀ α : ℝ} (hg : 0 < g) (hv : 0 ≤ v)
     (hc : 0 < c) (hC : 0 ≤ C) (hC₀ : 0 ≤ C₀) (hα : 0 < α) {K : ℕ} (hK : 1 ≤ K) :
@@ -393,40 +358,5 @@ theorem good_realization_of_threshold_le {g v c C C₀ α : ℝ} (hg : 0 < g) (h
   have hfour : ε ^ 4 ≤ 1 / 16 := by nlinarith only [hsq, sq_nonneg ε]
   rw [e1, e2]
   linarith only [hsq, hfour]
-
-/-- **`eq:amplification-good-trajectory`: a good clock realization.** Let `g, c > 0`,
-`v, C, C₀ ≥ 0`, `α > 0` and `K ≥ 1`. There are `C' > 0` and a threshold `N ≥ 2`
-such that the following holds for every `n ≥ N`, every `𝓘, w ≥ 0` and every
-`|S₀| ≤ C₀ n²`. Run the clocks for the time `t_* = (6 / g)(𝓘 + w + K log n)` and
-truncate at the radius `r = ⌈(C' (t_* + K log n))^(1/α)⌉`, and put
-`M₀ = exp ((𝓘 + 3w)/2)`. Let `X`, `Y` and `Z` be real random variables on one
-probability space, with `Y, Z ≥ 0`, satisfying the averaged estimates
-`𝔼 X² ≤ M₀² e^{-g t_*}`, `𝔼 Y ≤ C t_* |S₀| M₀ e^{v t_* - c r^α}` and
-`𝔼 Z ≤ C t_* |S₀| (1 + r)² M₀ e^{-c r^α}`. Then one realization has
-`X, Y, Z ≤ n^{-K}`.
-
-In the application `X = ‖D (I - P_Ω) ζ‖`, `Y = ‖(D - D_ret) ζ‖` and
-`Z = M₀ ‖D_ret - L'‖`. Source: `09-amplification.tex`, lines 453–499. -/
-theorem exists_good_realization {g v c C C₀ α : ℝ} (hg : 0 < g) (hv : 0 ≤ v)
-    (hc : 0 < c) (hC : 0 ≤ C) (hC₀ : 0 ≤ C₀) (hα : 0 < α) {K : ℕ} (hK : 1 ≤ K) :
-    ∃ C' : ℝ, 0 < C' ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n → ∀ I w : ℝ, 0 ≤ I → 0 ≤ w →
-      ∀ S : ℕ, (S : ℝ) ≤ C₀ * (n : ℝ) ^ 2 →
-      ∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-        (X Y Z : Ω → ℝ), Integrable (fun ω ↦ X ω ^ 2) μ →
-        0 ≤ᵐ[μ] Y → Integrable Y μ → 0 ≤ᵐ[μ] Z → Integrable Z μ →
-        ∫ ω, X ω ^ 2 ∂μ ≤
-          exp ((I + 3 * w) / 2) ^ 2 * exp (-(g * amplificationTime g I w K n)) →
-        ∫ ω, Y ω ∂μ ≤
-          C * amplificationTime g I w K n * S * exp ((I + 3 * w) / 2) *
-            exp (v * amplificationTime g I w K n - c *
-              (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ) ^ α) →
-        ∫ ω, Z ω ∂μ ≤
-          C * amplificationTime g I w K n * S *
-            (1 + (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ)) ^ 2 *
-            exp ((I + 3 * w) / 2) *
-            exp (-(c * (amplificationRadius C' α (amplificationTime g I w K n) K n : ℝ) ^ α)) →
-        ∃ ω, X ω ≤ ((n : ℝ) ^ K)⁻¹ ∧ Y ω ≤ ((n : ℝ) ^ K)⁻¹ ∧ Z ω ≤ ((n : ℝ) ^ K)⁻¹ :=
-  ⟨_, by unfold amplificationRadiusConstant; positivity, _, le_max_left _ _,
-    good_realization_of_threshold_le hg hv hc hC hC₀ hα hK⟩
 
 end TNLean.PEPS.AreaLaw

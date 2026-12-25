@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Good-history sampling by the actual scanner
@@ -33,6 +34,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.depthRow_length_le_of_ambientRows`: localization of scan balls inside
   the fixed cut.
 -/
+
+@[expose] public section
 
 section SupportLocalization
 

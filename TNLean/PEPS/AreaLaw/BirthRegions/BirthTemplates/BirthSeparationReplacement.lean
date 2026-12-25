@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 
 /-!
 # Birth separation of a replacement from its local comparison regions
@@ -20,12 +22,6 @@ points not lying together in an open quarter-square about one mark therefore
 stay at distance at least a positive `η`. The manuscript takes `η` as a minimum
 over the finitely many pairs; since all these sets are cut out by belt facets,
 `η = birthSeparationConstant = 1/28` works for every pair.
-
-The first section below proves the existence of `η` by the manuscript's
-compactness argument (`exists_pos_le_norm_sub_away_from_intPoints`,
-`exists_pos_contact_dichotomy`, `exists_pos_forall_of_finite`). The explicit
-separation constant `1/28` gives a quantitative version of the same statement,
-and that version is the one used below and for the explicit area-law constant.
 
 *Angular estimate at marks.* Inside a quarter-square about a mark `q` the two
 sets are quarter-sectorial and meet only at `q`, so their points satisfy
@@ -47,103 +43,11 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace TNLean.PEPS.AreaLaw.Geometry
-
-/-! ### Compactness away from integer marks -/
-
-/-- **Separation of two compact contact patterns away from marks.** Let two
-compact sets meet only in integer points. Then pairs of their points not lying
-together in one open quarter-square about an integer point are at distance at
-least some `η > 0`.
-Source: area-law Section 11, `geometry:birth-separation`, lines 616–625. -/
-theorem exists_pos_le_norm_sub_away_from_intPoints {X Y : Set (ℝ × ℝ)}
-    (hX : IsCompact X) (hY : IsCompact Y)
-    (hXY : ∀ z ∈ X, z ∈ Y → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) :
-    ∃ η > 0, ∀ x ∈ X, ∀ y ∈ Y, (∀ i j : ℤ, ¬ (‖x - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧
-      ‖y - ((i : ℝ), (j : ℝ))‖ < 1 / 4)) → η ≤ ‖x - y‖ := by
-  set K : Set ((ℝ × ℝ) × (ℝ × ℝ)) := (X ×ˢ Y) ∩ ⋂ i : ℤ, ⋂ j : ℤ,
-    {p | ¬ (‖p.1 - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖p.2 - ((i : ℝ), (j : ℝ))‖ < 1 / 4)}
-  have hKc : IsCompact K := by
-    refine (hX.prod hY).inter_right (isClosed_iInter fun i ↦ isClosed_iInter fun j ↦ ?_)
-    have hO : IsOpen {p : (ℝ × ℝ) × (ℝ × ℝ) |
-        ‖p.1 - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖p.2 - ((i : ℝ), (j : ℝ))‖ < 1 / 4} := by
-      rw [Set.ofPred_and]
-      exact (isOpen_lt (continuous_norm.comp (continuous_fst.sub continuous_const))
-        continuous_const).inter
-        (isOpen_lt (continuous_norm.comp (continuous_snd.sub continuous_const)) continuous_const)
-    exact hO.isClosed_compl
-  rcases K.eq_empty_or_nonempty with hK | hK
-  · refine ⟨1, one_pos, fun x hx y hy h ↦ ?_⟩
-    have : (x, y) ∈ K :=
-      ⟨⟨hx, hy⟩, Set.mem_iInter.mpr fun i ↦ Set.mem_iInter.mpr fun j ↦ (h i j : _)⟩
-    rw [hK] at this; exact this.elim
-  obtain ⟨p, hp, hmin⟩ := hKc.exists_isMinOn hK
-    (continuous_norm.comp (continuous_fst.sub continuous_snd)).continuousOn
-  refine ⟨‖p.1 - p.2‖, ?_, fun x hx y hy h ↦ ?_⟩
-  · refine norm_pos_iff.mpr fun h0 ↦ ?_
-    have he : p.1 = p.2 := sub_eq_zero.mp h0
-    obtain ⟨i, j, hij⟩ := hXY p.1 hp.1.1 (he ▸ hp.1.2)
-    have := Set.mem_iInter.mp (Set.mem_iInter.mp hp.2 i) j
-    apply this
-    rw [← he, hij]; simp
-  · have hxy : (x, y) ∈ K := ⟨⟨hx, hy⟩, Set.mem_iInter.mpr fun i ↦ Set.mem_iInter.mpr
-      fun j ↦ (h i j : _)⟩
-    exact hmin hxy
-
-/-- **Local dichotomy for one contact pattern.** Two compact sets, quarter-sectorial
-at every integer point and meeting only in integer points, have a constant
-`η > 0` such that each pair of their points is at distance at least `η` or lies
-in an open quarter-square about an integer point `q`, where the angular estimate
-`‖x - y‖ ≥ ‖y - q‖ / 2` holds.
-Source: area-law Section 11, `geometry:birth-separation`, lines 616–645. -/
-theorem exists_pos_contact_dichotomy {X Y : Set (ℝ × ℝ)}
-    (hX : IsCompact X) (hY : IsCompact Y)
-    (hXs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) X)
-    (hYs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) Y)
-    (hXY : ∀ z ∈ X, z ∈ Y → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) :
-    ∃ η > 0, ∀ x ∈ X, ∀ y ∈ Y, η ≤ ‖x - y‖ ∨ ∃ i j : ℤ,
-      ‖x - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖y - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧
-        ‖y - ((i : ℝ), (j : ℝ))‖ / 2 ≤ ‖x - y‖ := by
-  obtain ⟨η, hη, h⟩ := exists_pos_le_norm_sub_away_from_intPoints hX hY hXY
-  refine ⟨η, hη, fun x hx y hy ↦ ?_⟩
-  by_cases hnear : ∀ i j : ℤ, ¬ (‖x - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧
-      ‖y - ((i : ℝ), (j : ℝ))‖ < 1 / 4)
-  · exact Or.inl (h x hx y hy hnear)
-  push Not at hnear
-  obtain ⟨i, j, hxq, hyq⟩ := hnear
-  refine Or.inr ⟨i, j, hxq, hyq, ?_⟩
-  have hcontact : ∀ z ∈ X, z ∈ Y → ‖z - ((i : ℝ), (j : ℝ))‖ ≤ 1 / 4 →
-      z = ((i : ℝ), (j : ℝ)) := by
-    intro z hzX hzY hz
-    obtain ⟨i', j', rfl⟩ := hXY z hzX hzY
-    obtain ⟨rfl, rfl⟩ := eq_of_norm_sub_intPoint_le_quarter hz
-    rfl
-  have := half_max_le_norm_sub_of_isQuarterSectorial (hXs i j) (hYs i j) hcontact hx hy
-    hxq.le hyq.le
-  linarith [le_max_right ‖x - ((i : ℝ), (j : ℝ))‖ ‖y - ((i : ℝ), (j : ℝ))‖]
-
-/-- A positive constant for each member of a finite family, valid also for every
-smaller positive constant, gives one common positive constant. -/
-theorem exists_pos_forall_of_finite {ι : Type*} [Finite ι] {P : ι → ℝ → Prop}
-    (hP : ∀ i, ∃ η > 0, ∀ η' > 0, η' ≤ η → P i η') :
-    ∃ η > 0, η ≤ 1 ∧ ∀ i, P i η := by
-  choose f hf hP using hP
-  have := Fintype.ofFinite ι
-  set η := (insert 1 (Finset.univ.image f)).min' (Finset.insert_nonempty _ _)
-  have hle : ∀ i, η ≤ f i := fun i ↦
-    Finset.min'_le _ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem f (Finset.mem_univ i)))
-  have hpos : 0 < η := by
-    obtain ⟨a, ha, hmin⟩ := Finset.exists_min_image _ id (Finset.insert_nonempty 1
-      (Finset.univ.image f))
-    rw [show η = a from le_antisymm (Finset.min'_le _ _ ha)
-      (Finset.le_min' _ _ _ fun b hb ↦ hmin b hb)]
-    rcases Finset.mem_insert.mp ha with rfl | ha
-    · exact one_pos
-    · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ha; exact hf i
-  exact ⟨η, hpos, Finset.min'_le _ _ (Finset.mem_insert_self _ _),
-    fun i ↦ hP i η hpos (hle i)⟩
 
 /-! ### The normalized replacement comparison -/
 
@@ -268,22 +172,6 @@ theorem repairSameLabel_dichotomy {ι : Type*} (ξ : ι → Fin 2) (σ : RepairF
     refine h s _ (fun _ ↦ isBeltFacet_of_mem_repairTriangleFacets) (fun z hz hz' ↦ ?_) x hxs y hyt'
     rw [← repairNormTriangle_eq_facetPolygon] at hz'
     exact ⟨0, 0, by rw [repairNormTriangle_inter_eq_zero hst hcons hz hz']; ext <;> simp⟩
-
-/-- **Normalized replacement dichotomy.** There is a fixed `η ∈ (0, 1]` such
-that for every exterior labelling, every run `C` and every point `y` of the
-same-label bound, each point `x` of the normalized birth of `C` is at distance
-at least `η` from `y`, or both lie in an open quarter-square about an integer
-point `q` with `‖x - y‖ ≥ ‖y - q‖ / 2`. One may take `η = 1/28`
-(`repairSameLabel_dichotomy`).
-Source: area-law Section 11, `geometry:birth-separation`, lines 606–645. -/
-theorem exists_repairSameLabel_dichotomy :
-    ∃ η > 0, η ≤ 1 ∧ ∀ {ι : Type*} (ξ : ι → Fin 2) (σ : RepairFanSlot → ι)
-      (C : RepairFanRun ξ σ), ∀ x ∈ repairNormRunRegion ξ σ C,
-      ∀ y ∈ repairSameLabelBound ξ σ C, η ≤ ‖x - y‖ ∨ ∃ i j : ℤ,
-        ‖x - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧ ‖y - ((i : ℝ), (j : ℝ))‖ < 1 / 4 ∧
-          ‖y - ((i : ℝ), (j : ℝ))‖ / 2 ≤ ‖x - y‖ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos, birthSeparationConstant_le_one,
-    repairSameLabel_dichotomy⟩
 
 /-! ### Separation after the following trim -/
 

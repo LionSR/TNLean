@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
+module
 
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Parent interaction and parent Hamiltonian (definitions)
@@ -44,6 +40,8 @@ The vectors annihilated by every local term, the frustration-free ground vectors
 model, are the zero space `ManyBody.Interaction.zeroSpace` of the parent interaction on the
 ring.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

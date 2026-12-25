@@ -3,13 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`
@@ -34,6 +43,8 @@ singular nonunital subspaces at `d ≥ 5` remain open. See
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
@@ -48,10 +59,41 @@ private abbrev Vec2 := Fin 2 → ℂ
 private def shearCol3 (a0 a1 a2 : ℂ) : Mat4 :=
   Matrix.of ![![1, 0, 0, a0], ![0, 1, 0, a1], ![0, 0, 1, a2], ![0, 0, 0, 1]]
 
+private lemma shearCol3_mul_apply (a0 a1 a2 : ℂ) (N : Mat4) (i j : Fin 4) :
+    (shearCol3 a0 a1 a2 * N) i j = N i j + (![a0, a1, a2, 0] : Vec4) i * N 3 j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  match i with
+  | 0 => change 1 * _ + 0 * _ + 0 * _ + a0 * _ = N 0 j + a0 * N 3 j; ring
+  | 1 => change 0 * _ + 1 * _ + 0 * _ + a1 * _ = N 1 j + a1 * N 3 j; ring
+  | 2 => change 0 * _ + 0 * _ + 1 * _ + a2 * _ = N 2 j + a2 * N 3 j; ring
+  | 3 => change 0 * _ + 0 * _ + 0 * _ + 1 * _ = N 3 j + 0 * N 3 j; ring
+
+private lemma mul_shearCol3_apply (a0 a1 a2 : ℂ) (N : Mat4) (i j : Fin 4) :
+    (N * shearCol3 a0 a1 a2) i j =
+      N i j + if j = 3 then a0 * N i 0 + a1 * N i 1 + a2 * N i 2 else 0 := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  match j with
+  | 0 => change _ * 1 + _ * 0 + _ * 0 + _ * 0 = N i 0 + 0; ring
+  | 1 => change _ * 0 + _ * 1 + _ * 0 + _ * 0 = N i 1 + 0; ring
+  | 2 => change _ * 0 + _ * 0 + _ * 1 + _ * 0 = N i 2 + 0; ring
+  | 3 =>
+    change _ * a0 + _ * a1 + _ * a2 + _ * 1 = N i 3 + (a0 * N i 0 + a1 * N i 1 + a2 * N i 2)
+    ring
+
 private lemma shearCol3_mul_inv (a0 a1 a2 : ℂ) :
     shearCol3 a0 a1 a2 * shearCol3 (-a0) (-a1) (-a2) = 1 := Matrix.ext fun i j => by
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [shearCol3]
+  rw [shearCol3_mul_apply]
+  match j with
+  | 0 | 1 | 2 =>
+    refine (congrArg _ (mul_zero _)).trans ((add_zero _).trans ?_)
+    match i with
+    | 0 | 1 | 2 | 3 => rfl
+  | 3 =>
+    match i with
+    | 0 => change -a0 + a0 * 1 = 0; ring
+    | 1 => change -a1 + a1 * 1 = 0; ring
+    | 2 => change -a2 + a2 * 1 = 0; ring
+    | 3 => change (1 : ℂ) + 0 * 1 = 1; ring
 
 private lemma shearCol3_inv_mul (a0 a1 a2 : ℂ) :
     shearCol3 (-a0) (-a1) (-a2) * shearCol3 a0 a1 a2 = 1 := by
@@ -63,9 +105,40 @@ private lemma shearCol3_conj_apply (a0 a1 a2 : ℂ) (M : Mat4) (i j : Fin 4) :
       (M i j - a i * M 3 j) +
         if j = 3 then a0 * (M i 0 - a i * M 3 0) + a1 * (M i 1 - a i * M 3 1) +
           a2 * (M i 2 - a i * M 3 2) else 0 := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [shearCol3]
-  all_goals ring
+  have hneg : ∀ i, (![-a0, -a1, -a2, 0] : Vec4) i = -(![a0, a1, a2, 0] : Vec4) i := fun
+    | 0 | 1 | 2 => rfl
+    | 3 => neg_zero.symm
+  simp only [mul_shearCol3_apply, shearCol3_mul_apply, hneg]
+  split_ifs <;> ring
+
+/-- The permutation matrix exchanging the last two basis vectors. -/
+private def swapLast : Mat4 :=
+  Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
+
+private lemma swapLast_mul_apply (N : Mat4) (i j : Fin 4) :
+    (swapLast * N) i j = N ((![0, 1, 3, 2] : Fin 4 → Fin 4) i) j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  match i with
+  | 0 => change 1 * _ + 0 * _ + 0 * _ + 0 * _ = N 0 j; ring
+  | 1 => change 0 * _ + 1 * _ + 0 * _ + 0 * _ = N 1 j; ring
+  | 2 => change 0 * _ + 0 * _ + 0 * _ + 1 * _ = N 3 j; ring
+  | 3 => change 0 * _ + 0 * _ + 1 * _ + 0 * _ = N 2 j; ring
+
+private lemma mul_swapLast_apply (N : Mat4) (i j : Fin 4) :
+    (N * swapLast) i j = N i ((![0, 1, 3, 2] : Fin 4 → Fin 4) j) := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  match j with
+  | 0 => change _ * 1 + _ * 0 + _ * 0 + _ * 0 = N i 0; ring
+  | 1 => change _ * 0 + _ * 1 + _ * 0 + _ * 0 = N i 1; ring
+  | 2 => change _ * 0 + _ * 0 + _ * 0 + _ * 1 = N i 3; ring
+  | 3 => change _ * 0 + _ * 0 + _ * 1 + _ * 0 = N i 2; ring
+
+private lemma swapLast_mul_self : swapLast * swapLast = 1 := Matrix.ext fun i j => by
+  rw [swapLast_mul_apply]
+  match i, j with
+  | 0, 0 | 0, 1 | 0, 2 | 0, 3 | 1, 0 | 1, 1 | 1, 2 | 1, 3 => rfl
+  | 2, 0 | 2, 1 | 2, 2 | 2, 3 | 3, 0 | 3, 1 | 3, 2 | 3, 3 => rfl
+
 /-- Step 2 of the `(2, 1)`-compressed branch: in the standard form, the absence of a common
 right kernel forces `v(S0) = ℂ²`. -/
 private lemma exists_mem_row_two_of_std (S0 : Submodule ℂ Mat4)
@@ -180,10 +253,8 @@ private lemma hasWordExpansion_of_std_of_g_dep (S1 : Submodule ℂ Mat4)
   refine hasWordExpansion_of_algEquiv c3 ?_
   let S3 : Submodule ℂ Mat4 := S1.map c3.toAlgHom.toLinearMap
   change HasWordExpansion S3
-  let P23 : Mat4 := Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
-  have hP23sq : P23 * P23 = 1 := Matrix.ext fun i j => by
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P23]
+  let P23 : Mat4 := swapLast
+  have hP23sq : P23 * P23 = 1 := swapLast_mul_self
   let cSwap := conjByMat P23 P23 hP23sq hP23sq
   rw [hasWordExpansion_iff_transpose]
   refine hasWordExpansion_of_algEquiv cSwap ?_
@@ -196,9 +267,8 @@ private lemma hasWordExpansion_of_std_of_g_dep (S1 : Submodule ℂ Mat4)
       (shearCol3_mul_inv 0 0 (-g0)) (shearCol3_inv_mul 0 0 (-g0)))
   let sw : Fin 4 → Fin 4 := ![0, 1, 3, 2]
   have hP23_apply (N : Mat4) (i j : Fin 4) :
-      (P23 * N * P23) i j = N (sw i) (sw j) := by
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P23, sw]
+      (P23 * N * P23) i j = N (sw i) (sw j) :=
+    (mul_swapLast_apply _ i j).trans (swapLast_mul_apply N i _)
   have hForm3 : ∀ M ∈ S3, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 0 2 = 0 ∧
       M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 1 2 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 ∧ M 3 3 = 0 := by
     rintro _ ⟨M, hM, rfl⟩
@@ -421,7 +491,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     have hWmem : c 2 • (bW 0 : Vec4) ∈ V ⊓ W :=
       ⟨by
         have h0 : c 0 • (bV 0 : Vec4) + c 1 • (bV 1 : Vec4) + c 2 • (bW 0 : Vec4) = 0 := by
-          simpa [hc3] using hLin
+          rwa [hc3, zero_smul, add_zero] at hLin
         rw [eq_neg_of_add_eq_zero_right h0]
         exact Submodule.neg_mem _
           (V.add_mem (V.smul_mem _ (bV 0).property) (V.smul_mem _ (bV 1).property)),
@@ -429,7 +499,8 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     have hc2 : c 2 = 0 := (smul_eq_zero.mp ((Submodule.mem_bot (R := ℂ)).mp
       (hDisjVW ▸ hWmem))).resolve_right fun h => bW.ne_zero 0 (Subtype.ext h)
     have hV0 : ∑ i : Fin 2, c i.castSucc.castSucc • (bV i : Vec4) = 0 := by
-      simpa [Fin.sum_univ_two, hc2, hc3] using hLin
+      rw [hc3, hc2, zero_smul, zero_smul, add_zero, add_zero] at hLin
+      exact (Fin.sum_univ_two _).trans hLin
     have hc01 := Fintype.linearIndependent_iff.mp
       (bV.linearIndependent.map' V.subtype (Submodule.ker_subtype V))
       (fun i => c i.castSucc.castSucc) hV0
@@ -537,8 +608,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     exact hasWordExpansion_of_std S1 hIrr1 hForm1 hv1 hf1
 
 /-- **Unconditional `D = 4` `HasWordExpansion`**: every irreducible subspace `S ≤ M_4(ℂ)`
-satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_fin_four
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin 4 → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
@@ -612,8 +682,7 @@ theorem hasWordExpansion_of_irreducible_fin_four
       (hasWordExpansion_of_isKoszulSubspace ST hIrrT h31T h)
 
 /-- **Unified `HasWordExpansion` for all irreducible matrix subspaces of dimension `d ≤ 4`.**
-Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_le_four {d : ℕ} (hd : d ≤ 4)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :

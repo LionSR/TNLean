@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
@@ -64,6 +69,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_physical_dg_interval_collective_trimming_bound`: collective trimming
   on any prescribed interval using the original full degenerate ground-space reference.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

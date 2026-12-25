@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicRouting
-import TNLean.PEPS.Approximation.Routing.RoutedContraction
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+module
+
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicRouting
+public import TNLean.PEPS.Approximation.Routing.RoutedContraction
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Folding the dyadic routing into the genuine square
@@ -51,6 +52,8 @@ an arbitrary party network; they are verified for the compressed protocol networ
 * Polynomial-PEPS manuscript (Sept 24 2026), Lemma 8.2 `lem:routing`, its proof, and equation
   `eq:final-bond`, `07-assembly.tex:102–177`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex horizontalSquareLatticeEdge_coords
   squareLatticeEdge_horizontal_or_vertical squareLatticeGraph squareLatticeGraph_adj

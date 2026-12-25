@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import TNLean.PEPS.Tensor.Network.Defs
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # Edge gauge extraction from insertion algebra isomorphisms
@@ -38,6 +40,8 @@ cross-edge passage to the per-vertex gauge formula is recorded in
 the fundamental-theorem module and in
 `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 -/
+
+@[expose] public section
 
 section
 

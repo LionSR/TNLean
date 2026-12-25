@@ -28,31 +28,6 @@
     hypothesis.
 \end{proof}
 
-\begin{definition}[Faithful uniform density matrix]
-    \label{def:mpdo_faithful_uniform_density}
-    \lean{Matrix.faithfulDensity}
-    \leanok
-    On a nonzero finite-dimensional space $H$, define
-    \begin{align}
-        \tau_H & =\frac{1}{\dim H}I_H. \notag
-    \end{align}
-\end{definition}
-
-\begin{lemma}[The uniform density matrix is faithful and normalized]
-    \label{thm:mpdo_faithful_uniform_density}
-    \lean{Matrix.faithfulDensity_posDef}
-    \lean{Matrix.faithfulDensity_trace}
-    \leanok
-    \uses{def:mpdo_faithful_uniform_density}
-    The matrix $\tau_H$ is positive definite and has trace one.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since $\dim H>0$, the scalar $(\dim H)^{-1}$ is positive. Thus
-    $\tau_H$ is positive definite, and
-    $\tr(\tau_H)=(\dim H)^{-1}\dim H=1$.
-\end{proof}
-
 The generic controlled dependent partial trace, its diagonal blocks, and its
 trace-preserving completely positive property are developed in the companion
 volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the controlled dependent partial trace'', ``The controlled dependent partial trace is trace-preserving completely positive'']{QICLean2026Blueprint}.

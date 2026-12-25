@@ -17,6 +17,28 @@
     % Gap documented in docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex.
 \end{definition}
 
+\begin{lemma}[The trace of the density operator]
+    \label{lem:mpdo_trace_loop_chain}
+    \lean{MPOTensor.sum_evalWord_diag_eq_physTraceTransfer_pow}
+    \lean{MPOTensor.trace_mpo_eq_trace_physTraceTransfer_pow}
+    \leanok
+    \uses{def:mpo_family,def:mpo_physical_trace_transfer}
+    For every length $N$,
+    \begin{align}
+        \sum_{\sigma}
+        M^{\sigma_1\sigma_1}\cdots M^{\sigma_N\sigma_N}
+         & =\mathcal T_M^N,
+        \notag
+    \end{align}
+    and hence $\tr H^{(N)}=\tr(\mathcal T_M^N)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    By induction on $N$, splitting off the first site. Taking the trace on the
+    bond space and summing the diagonal entries of $H^{(N)}$ gives the second
+    identity.
+\end{proof}
+
 \begin{definition}[Physical-trace idempotence]
     \label{def:mpo_physical_trace_idempotence}
     \lean{MPOTensor.IsPhysicalTraceIdempotent}
@@ -48,9 +70,10 @@
 
 \begin{definition}[Periodic two-point MPDO correlation]
     \label{def:mpdo_periodic_two_point_correlation}
+    \lean{MPOTensor.verticalLoopWith}
     \lean{MPOTensor.periodicTwoPointCorrelation}
     \leanok
-    \uses{def:mpdo_vertical_loops,def:mpo_physical_trace_transfer}
+    \uses{def:mpo_physical_trace_transfer}
     For one-site observables $O_1,O_2\in\MN{d}$ and complementary gap
     lengths $g_{\mathrm{mid}},g_{\mathrm{wrap}}\geq0$, set
     \begin{align}
@@ -359,6 +382,31 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     $\mathcal S[K_2(X_*)]=K_1(X_*)$. This is a contradiction.
 \end{proof}
 
+\begin{lemma}[Marginals of combinations of the identity and the Pauli $Z$ string]
+    \label{lem:identity_plus_z_string_marginals}
+    \lean{MPOTensor.reducedBlockState_eq_smul_one_of_mpo_eq_diagonal,
+        MPOTensor.isSAL_of_mpo_eq_diagonal}
+    \leanok
+    \uses{def:mpdo,def:is_sal}
+    Let $K$ be an MPO tensor with two physical levels, let $N\geq1$, and
+    suppose that
+    \begin{align}
+        \rho^{(N)}(K) & =a_N\,I^{\otimes N}+b_N\,\sigma_z^{\otimes N},
+        \qquad a_N,b_N\in\C,\ a_N\neq0.
+        \notag
+    \end{align}
+    Then for every $L<N$ the normalized reduced state of $L$ consecutive
+    sites is $2^{-L}I^{\otimes L}$. If $K$ generates an MPDO and its operators
+    have this form at every length $N\geq0$, then $K$ saturates the area law.
+\end{lemma}
+\begin{proof}\leanok
+    Since $\tr\sigma_z=0$, the trace of $\rho^{(N)}(K)$ is $2^Na_N$, and tracing
+    out the $N-L\geq1$ remaining sites leaves $2^{N-L}a_N\,I^{\otimes L}$. Their
+    quotient is $2^{-L}I^{\otimes L}$, of entropy $L\log2$. For $1\leq L<N$ the
+    entropies of the blocks of lengths $L$ and $N-L$ therefore add to $N\log2$,
+    so the mutual information does not depend on $L$.
+\end{proof}
+
 \begin{lemma}[A canonical-form, area-law-saturating MPDO without
         fixed-tensor renormalization maps]
     \label{thm:kato_deformed_mpdo_cf_sal_capstone}
@@ -408,7 +456,7 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{proof}
     \leanok
-    \uses{thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:cpsv_canonical_form,def:is_sal,lem:bond_dimension_one_identity_transfer_normal}
+    \uses{lem:identity_plus_z_string_marginals,thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:cpsv_canonical_form,def:is_sal,lem:bond_dimension_one_identity_transfer_normal}
     Every letter of $A_K$ is diagonal and the block letters are scalars, so
     the weighted direct sum is the entrywise check
     \begin{align}
@@ -424,17 +472,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     weighted direct sum of positive-dimensional normal blocks is in
     CPSV canonical form by Definition~\ref{def:cpsv_canonical_form}.
 
-    Since $\tr\rho_N(K)=1$, the normalized state is $\rho_N(K)$ itself.
-    For $1\leq L<N$, the partial trace over the complementary $N-L$ sites
-    annihilates the summand $4^{-N}Z^{\otimes N}$ of
-    $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$, since $\tr Z=0$, and
-    contracts the remaining summand to $2^{-L}I$. Hence
-    $\rho_L^{(N)}(K)=2^{-L}I$ and $S_L^{(N)}(K)=L\log2$. Substitution in
-    $I_L^{(N)}=S_L^{(N)}(K)+S_{N-L}^{(N)}(K)-S_N^{(N)}(K)$ gives
-    $I_L^{(N)}=N\log2-S_N^{(N)}(K)$, which is independent of
-    $L$; in particular $I_L=I_{L+1}$ whenever
-    $1\leq L<\lfloor N/2\rfloor$, so $K$ saturates the area law by
-    Definition~\ref{def:is_sal}.
+    Since $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$,
+    Lemma~\ref{lem:identity_plus_z_string_marginals} gives
+    $\rho_L^{(N)}(K)=2^{-L}I$ and $S_L^{(N)}(K)=L\log2$ for $1\leq L<N$, and
+    saturation of the area law.
 
     Lemma~\ref{thm:kato_deformed_mpdo_fixed_tensor_obstruction} establishes
     the remaining three properties: $K$ generates an MPDO, its

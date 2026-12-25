@@ -3,17 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import QICLean.Entropy.Renyi.SchmidtRankMixture
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.AreaLaw.ProjectorFactorization.IntervalMutualInformation
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
-import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The entropy gain across a cut: from eq. `LU` to eq. `relent`
@@ -116,6 +121,8 @@ version is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequenc
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for this distinction
 and the reciprocal-length convention.
 -/
+
+@[expose] public section
 
 section
 

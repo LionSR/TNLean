@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The density factors of the twisted dimer
@@ -27,6 +30,8 @@ flag tensor claimed to have literally length-independent coefficients in a
 spectrally normalized vertical basis; see
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.pdf>.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 

@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import QICLean.Spectral.Gap.IsometricConjugationGap
-import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
-import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The common ordered-pair core of the normalized joint constraint sum
@@ -32,6 +33,8 @@ It also contains the following results.
 * `MPSTensor.MPOSymmetry.jointMixedEndpoint_spectatorGap_iff`: dependent spectators for the joint
   mixed endpoint boundary coordinates.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -191,7 +194,8 @@ def jointEndpointCoreBulkEquiv (d n : ℕ) (D₀ : Fin r → ℕ) (q : Fin r × 
   left_inv := fun _ ↦ rfl
   right_inv := fun _ ↦ rfl
 
-private def place {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
+/-- An operator on the first factor of a product decomposition `e` of the index set. -/
+def onFirstFactor {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
     (e : J ≃ I × S) (T : EuclideanSpace ℂ I →ₗ[ℂ] EuclideanSpace ℂ I) :
     EuclideanSpace ℂ J →ₗ[ℂ] EuclideanSpace ℂ J :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearEquiv.conj
@@ -200,13 +204,13 @@ private def place {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
 private theorem place_apply {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
     (e : J ≃ I × S) (T : EuclideanSpace ℂ I →ₗ[ℂ] EuclideanSpace ℂ I)
     (v : EuclideanSpace ℂ J) (j : J) :
-    place e T v j = T (WithLp.toLp 2 fun i ↦ v (e.symm (i, (e j).2))) (e j).1 := by
+    onFirstFactor e T v j = T (WithLp.toLp 2 fun i ↦ v (e.symm (i, (e j).2))) (e j).1 := by
   have hRF (x : EuclideanSpace ℂ (I × S)) (z : I × S) :
       rightFiberwiseMap (S := S) T.toContinuousLinearMap x z =
         T (rightFiber x z.2) z.1 := by
     rcases z with ⟨i, s⟩
     exact rightFiberwiseMap_apply_apply _ x i s
-  simp [place, LinearEquiv.conj_apply, LinearIsometryEquiv.piLpCongrLeft_symm,
+  simp [onFirstFactor, LinearEquiv.conj_apply, LinearIsometryEquiv.piLpCongrLeft_symm,
     LinearIsometryEquiv.piLpCongrLeft_apply, hRF, rightFiber]
 
 /-- The placed first normalized constraint is the actual Φ_L range-complement
@@ -215,7 +219,7 @@ def jointEndpointNormalizedFirstTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) :=
-  place (jointEndpointChainFirstEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainFirstEquiv d n D₀ E F)
     (jointEndpointFirstEdgeCoreSupportES A E)ᗮ.starProjection.toLinearMap
 
 /-- The placed last normalized constraint uses the actual Φ_R support. -/
@@ -223,7 +227,7 @@ def jointEndpointNormalizedLastTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) :=
-  place (jointEndpointChainLastEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainLastEquiv d n D₀ E F)
     (jointEndpointLastEdgeCoreSupportES A F)ᗮ.starProjection.toLinearMap
 
 /-- The whole original joint canonical middle-chain interaction sum. In
@@ -232,7 +236,7 @@ def jointEndpointNormalizedBulkTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d n D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d n D₀ E F) :=
-  place (jointEndpointChainBulkEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainBulkEquiv d n D₀ E F)
     (Matrix.toEuclideanLin
         (parentChainInteraction (toTensorFromBlocks (fun _ ↦ 1) A) 2 n).hamiltonian)
 
@@ -252,14 +256,14 @@ def jointEndpointCoreFirstTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) :=
-  place (jointEndpointCoreFirstEquiv d n D₀ q) (endpointLeftCoreConstraintES (A q.1))
+  onFirstFactor (jointEndpointCoreFirstEquiv d n D₀ q) (endpointLeftCoreConstraintES (A q.1))
 
 /-- The last operator on an ordered-pair core uses the original right block. -/
 def jointEndpointCoreLastTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) :=
-  place (jointEndpointCoreLastEquiv d n D₀ q) (endpointRightCoreConstraintES (A q.2))
+  onFirstFactor (jointEndpointCoreLastEquiv d n D₀ q) (endpointRightCoreConstraintES (A q.2))
 
 /-- Every core has the same original joint bulk interaction, retaining all
 physical directions and all original block overlaps. -/
@@ -267,7 +271,7 @@ def jointEndpointCoreBulkTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d n D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d n D₀ q) :=
-  place (jointEndpointCoreBulkEquiv d n D₀ q)
+  onFirstFactor (jointEndpointCoreBulkEquiv d n D₀ q)
     (Matrix.toEuclideanLin
         (parentChainInteraction (toTensorFromBlocks (fun _ ↦ 1) A) 2 n).hamiltonian)
 
@@ -366,12 +370,8 @@ theorem jointEndpointNormalizedSum_intertwines_coreSpectators
         (jointEndpointChainSpectatorIsometry d (n + 1) D₀ E F v) := by
   apply PiLp.ext
   rintro ⟨q, κ, s⟩
-  change jointEndpointNormalizedSum A E F n v
-      (⟨q.1, s.1, κ.1⟩, κ.2.1, ⟨q.2, κ.2.2, s.2⟩) =
-    jointEndpointCoreHamiltonian A n q
-      (dependentRightFiber (jointEndpointChainSpectatorIsometry d (n + 1) D₀ E F v) q s) κ
-  rw [jointEndpointNormalizedSum_apply_fiber]
-  rfl
+  rw [dependentRightFiberwiseMap_apply_apply]
+  exact jointEndpointNormalizedSum_apply_fiber A E F n v q s κ
 
 /-- The normalized sum built from Φ_L, Φ_R and the original joint bulk is
 unitarily equal to the dependent spectator extension of the common concrete
@@ -382,17 +382,21 @@ theorem jointEndpointNormalizedSum_conj_coreSpectators
         (jointEndpointNormalizedSum A E F n) =
       (dependentRightFiberwiseMap (S := fun q : Fin r × Fin r ↦ Fin (E q.1) × Fin (F q.2))
         (fun q ↦ (jointEndpointCoreHamiltonian A n q).toContinuousLinearMap)).toLinearMap := by
-  let U := jointEndpointChainSpectatorIsometry d (n + 1) D₀ E F
-  apply LinearMap.ext
-  intro v
-  have h := jointEndpointNormalizedSum_intertwines_coreSpectators A E F n (U.symm v)
-  change U (jointEndpointNormalizedSum A E F n (U.symm v)) =
-    dependentRightFiberwiseMap (S := fun q : Fin r × Fin r ↦ Fin (E q.1) × Fin (F q.2))
-      (fun q ↦ (jointEndpointCoreHamiltonian A n q).toContinuousLinearMap) v
-  change U (jointEndpointNormalizedSum A E F n (U.symm v)) =
-    dependentRightFiberwiseMap (S := fun q : Fin r × Fin r ↦ Fin (E q.1) × Fin (F q.2))
-      (fun q ↦ (jointEndpointCoreHamiltonian A n q).toContinuousLinearMap) (U (U.symm v)) at h
-  simpa only [U.apply_symm_apply] using h
+  refine LinearMap.ext fun v ↦ ?_
+  have h := jointEndpointNormalizedSum_intertwines_coreSpectators A E F n
+    ((jointEndpointChainSpectatorIsometry d (n + 1) D₀ E F).symm v)
+  rw [LinearIsometryEquiv.apply_symm_apply] at h
+  exact h
+
+/-- A unitary equivalence of Euclidean spaces preserves the norm gap above the kernel. -/
+private theorem norm_gap_iff_of_conj_euclidean {ι κ : Type} [Fintype ι] [Fintype κ]
+    (U : EuclideanSpace ℂ κ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι)
+    (T : EuclideanSpace ℂ κ →ₗ[ℂ] EuclideanSpace ℂ κ)
+    (S : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)
+    (h : U.toLinearEquiv.conj T = S.toLinearMap) (δ : ℝ) :
+    (∀ v ∈ (LinearMap.ker T)ᗮ, δ * ‖v‖ ≤ ‖T v‖) ↔
+      ∀ v ∈ (LinearMap.ker S.toLinearMap)ᗮ, δ * ‖v‖ ≤ ‖S v‖ :=
+  LinearIsometryEquiv.norm_gap_iff_of_conj U T S.toLinearMap h δ
 
 /-- Canonical and enlarged exterior multiplicities give exactly the same
 nonnegative norm gap for the explicitly constructed normalized constraint
@@ -408,24 +412,18 @@ theorem jointEndpointNormalizedSum_norm_gap_iff_enlarged
           (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n))ᗮ,
         δ * ‖v‖ ≤ ‖jointEndpointNormalizedSum A
           (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n v‖ := by
-  let G := fun q : Fin r × Fin r ↦ (jointEndpointCoreHamiltonian A n q).toContinuousLinearMap
-  have hcanonical := LinearIsometryEquiv.norm_gap_iff_of_conj
-    (jointEndpointChainSpectatorIsometry d (n + 1) D₀ D₀ D₀)
-    (jointEndpointNormalizedSum A D₀ D₀ n)
-    (dependentRightFiberwiseMap
-      (S := fun q : Fin r × Fin r ↦ Fin (D₀ q.1) × Fin (D₀ q.2)) G).toLinearMap
+  let : ∀ q : Fin r × Fin r, Nonempty (Fin (D₀ q.1) × Fin (D₀ q.2)) :=
+    fun q ↦ ⟨⟨⟨0, hD₀ q.1⟩, ⟨0, hD₀ q.2⟩⟩⟩
+  let : ∀ q : Fin r × Fin r, Nonempty (Fin (D₀ q.1 + D₁ q.1) × Fin (D₀ q.2 + D₁ q.2)) :=
+    fun q ↦ ⟨⟨⟨0, Nat.add_pos_left (hD₀ q.1) _⟩, ⟨0, Nat.add_pos_left (hD₀ q.2) _⟩⟩⟩
+  have hcanonical := norm_gap_iff_of_conj_euclidean _ _ _
     (jointEndpointNormalizedSum_conj_coreSpectators A D₀ D₀ n) δ
-  have henlarged := LinearIsometryEquiv.norm_gap_iff_of_conj
-    (jointEndpointChainSpectatorIsometry d (n + 1) D₀
-      (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x))
-    (jointEndpointNormalizedSum A (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n)
-    (dependentRightFiberwiseMap (S := fun q : Fin r × Fin r ↦
-      Fin (D₀ q.1 + D₁ q.1) × Fin (D₀ q.2 + D₁ q.2)) G).toLinearMap
+  have henlarged := norm_gap_iff_of_conj_euclidean _ _ _
     (jointEndpointNormalizedSum_conj_coreSpectators A
       (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n) δ
-  simp only [ContinuousLinearMap.coe_coe] at hcanonical henlarged
-  exact hcanonical.trans ((jointMixedEndpoint_spectatorGap_iff D₀ D₁ hD₀ G hδ).trans
-    henlarged.symm)
+  refine hcanonical.trans (Iff.trans ?_ henlarged.symm)
+  exact ContinuousLinearMap.norm_gap_dependentRightFiberwiseMap_iff_dependentRightFiberwiseMap
+    _ hδ
 
 end
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Spin.SpinOperator
+module
+
+public import TNLean.MPS.Examples.Spin.SpinOperator
 
 /-!
 # Spin-\(\tfrac12\) chains: the spin operators and the exchange interaction
@@ -25,6 +27,8 @@ Majumdar-Ghosh Hamiltonian.
 * `MPSTensor.spinExchange_spinHalfOperator_apply` :
   \(\mathbf S_j\cdot\mathbf S_k=\tfrac12P_{jk}-\tfrac14\) for \(j\ne k\)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

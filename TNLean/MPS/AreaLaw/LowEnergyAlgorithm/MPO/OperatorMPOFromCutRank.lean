@@ -3,22 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.ClusterExpansion.Truncation
+public import QICLean.Analysis.Real.SoftTruncation
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Analysis.ClusterExpansion.Path
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Entropy.Filter.Stationarity
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Analysis.ClusterExpansion.Path
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # An actual site-dependent operator chain from the operator cut ranks
@@ -68,6 +71,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le`: all chain cuts of the
   actual label truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

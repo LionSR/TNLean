@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.ConjugationCoefficient
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorAlgebra
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The unscaled staircase coefficient transfer
@@ -49,6 +55,8 @@ It also contains the following results.
 * `TNLean.PEPS.bondDim_eq_of_normalArcWindows_sameState`: equality of all torus bond dimensions from
   normal arc windows.
 -/
+
+@[expose] public section
 
 section CrossTensorDimensions
 

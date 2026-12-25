@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
 import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeFourByGeFive
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Row-Bordered `Skew_3(ℂ)` Reduction at Dimension Five
@@ -29,6 +35,8 @@ projection) needed to complete `Matrix.five_le_finrank_pow_of_irreducible`.
 
 - `arXiv:1708.00029`, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
@@ -91,8 +99,7 @@ private lemma leftMultOfBasis_mulVec {d q n : ℕ}
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) = n ≥ 5`, `dim(S ^ (q + 1)) = 4`),
 any matrix representation `Φ : S → M_{4 × n}(ℂ)` of left multiplication `S × S ^ q → S ^ (q + 1)`
 in bases `bM` of `S ^ q` and `bT` of `S ^ (q + 1)` satisfies `IsRowBorderedSkewThreeRect`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem isRowBorderedSkewThreeRect_leftMult_of_pow_four {d q n : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -129,8 +136,10 @@ theorem isRowBorderedSkewThreeRect_leftMult_of_pow_four {d q n : ℕ}
       LinearEquiv.map_zero]
   have hNoL : ∀ y, (∀ A ∈ LinearMap.range Φ, Aᵀ *ᵥ y = 0) → y = 0 := fun y hy => by
     let φ : (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) →ₗ[ℂ] ℂ :=
-      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by simp [dotProduct_add]⟩,
-        fun _ _ => by simp [dotProduct_smul]⟩
+      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by rw [LinearEquiv.map_add, dotProduct_add]⟩,
+        fun c t => by
+          change y ⬝ᵥ bT.equivFun (c • t) = c • (y ⬝ᵥ bT.equivFun t)
+          rw [LinearEquiv.map_smul, dotProduct_smul]⟩
     have hLe : S * S ^ q ≤ (LinearMap.ker φ).map (S ^ (q + 1)).subtype :=
       Submodule.mul_le.mpr fun X hX Y hY =>
         ⟨⟨X * Y, (pow_succ' S q).symm ▸ mul_mem_mul hX hY⟩, LinearMap.mem_ker.mpr <| by
@@ -212,20 +221,25 @@ private def borderProj {V : Type*} [AddCommGroup V] [Module ℂ V] {n : ℕ} (hn
     (Ψ : V →ₗ[ℂ] Matrix (Fin 4) (Fin n) ℂ) : V →ₗ[ℂ] (Fin 3 → ℂ) :=
   ⟨⟨fun X => ![(P * Ψ X * Q) 3 ⟨1, by omega⟩, (P * Ψ X * Q) 3 ⟨2, by omega⟩,
       (P * Ψ X * Q) 1 ⟨1, by omega⟩],
-    fun _ _ => funext fun
-      | 0 => by simp [Matrix.mul_add, Matrix.add_mul]
-      | 1 => by simp [Matrix.mul_add, Matrix.add_mul]
-      | 2 => by simp [Matrix.mul_add, Matrix.add_mul]⟩,
-    fun _ _ => funext fun
-      | 0 => by simp [Matrix.mul_smul, Matrix.smul_mul]
-      | 1 => by simp [Matrix.mul_smul, Matrix.smul_mul]
-      | 2 => by simp [Matrix.mul_smul, Matrix.smul_mul]⟩
+    fun X Y => by
+      have h : P * Ψ (X + Y) * Q = P * Ψ X * Q + P * Ψ Y * Q := by
+        rw [LinearMap.map_add, Matrix.mul_add, Matrix.add_mul]
+      exact funext fun
+        | 0 => congrFun (congrFun h 3) ⟨1, by omega⟩
+        | 1 => congrFun (congrFun h 3) ⟨2, by omega⟩
+        | 2 => congrFun (congrFun h 1) ⟨1, by omega⟩⟩,
+    fun c X => by
+      have h : P * Ψ (c • X) * Q = c • (P * Ψ X * Q) := by
+        rw [LinearMap.map_smul, Matrix.mul_smul, Matrix.smul_mul]
+      exact funext fun
+        | 0 => congrFun (congrFun h 3) ⟨1, by omega⟩
+        | 1 => congrFun (congrFun h 3) ⟨2, by omega⟩
+        | 2 => congrFun (congrFun h 1) ⟨1, by omega⟩⟩
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`), the
 left-multiplication reduction to `IsRowBorderedSkewThreeRect` yields a subspace `S₁ ≤ S` of
 dimension at least `2` and a nonzero matrix `C₀` such that `X * Y ∈ ℂ ∙ C₀` for all `X ∈ S₁`
-and `Y ∈ S ^ q`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+and `Y ∈ S ^ q`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_rank_one_left_subspace_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -299,7 +313,7 @@ theorem exists_rank_one_left_subspace_of_pow_four {d q : ℕ}
         Matrix.mulVec_smul] using h1
     rw [leftMultOfBasis_mulVec bM bT X (bM.equivFun ⟨Y, hYM⟩), bM.equivFun.symm_apply_apply] at hΦY
     have hEqC := congrArg (fun v => (bT.equivFun.symm v).val) hΦY
-    rw [bT.equivFun.symm_apply_apply, map_smul] at hEqC
+    rw [bT.equivFun.symm_apply_apply, LinearEquiv.map_smul] at hEqC
     exact Submodule.mem_span_singleton.mpr ⟨c, hEqC.symm⟩
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`),
@@ -307,7 +321,7 @@ applying the `IsRowBorderedSkewThreeRect` reduction to `Sᵀ` yields a surjectiv
 `projR : S → ℂ³` and a projection `π : S ^ (q + 1) → ℂ³` such that for every `Z ∈ S`, all three
 columns `![projR Z 1, -projR Z 0, 0]`, `![projR Z 2, 0, projR Z 0]`, `![0, projR Z 2, projR Z 1]`
 are realized as `π (Y * Z)` for elements `Y ∈ S ^ q`. Source context: arXiv:1708.00029,
-Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1. -/
 theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -378,9 +392,9 @@ theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
     have hZtEq : Zt = liftT ⟨Z, hZS⟩ := Subtype.ext hZeq.symm
     rw [hZtEq] at h1 h2 h3
     refine ⟨⟨Z, hZS⟩, funext fun
-      | 0 => by simpa [projR, borderProj, ΦR] using h1
-      | 1 => by simpa [projR, borderProj, ΦR] using h2
-      | 2 => by simpa [projR, borderProj, ΦR] using h3⟩
+      | 0 => h1
+      | 1 => h2
+      | 2 => h3⟩
   · obtain ⟨_, h10, h20, h22, h12, h21, h30⟩ := hFormR (ΦR Z) ⟨liftT Z, rfl⟩
     have hCol (c : Fin (finrank ℂ (St ^ q : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)))) :
         ∃ (Y : Matrix (Fin d) (Fin d) ℂ) (hY : Y ∈ S ^ q),
@@ -405,19 +419,10 @@ theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
       rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
     refine ⟨?_, ?_, ?_⟩
     · obtain ⟨Y, hY, hEq⟩ := hCol ⟨0, by omega⟩
-      exact ⟨Y, hY, hEq.trans (funext fun
-        | 0 => by simp [projR, borderProj, h10]
-        | 1 => by simp [projR, borderProj, h20]
-        | 2 => by simp [projR, borderProj, h30])⟩
+      exact ⟨Y, hY, hEq.trans (funext fun | 0 => h10 | 1 => h20 | 2 => h30)⟩
     · obtain ⟨Y, hY, hEq⟩ := hCol ⟨1, by omega⟩
-      exact ⟨Y, hY, hEq.trans (funext fun
-        | 0 => by simp [projR, borderProj]
-        | 1 => by simp [projR, borderProj, h21]
-        | 2 => by simp [projR, borderProj])⟩
+      exact ⟨Y, hY, hEq.trans (funext fun | 0 => rfl | 1 => h21 | 2 => rfl)⟩
     · obtain ⟨Y, hY, hEq⟩ := hCol ⟨2, by omega⟩
-      exact ⟨Y, hY, hEq.trans (funext fun
-        | 0 => by simp [projR, borderProj, h12]
-        | 1 => by simp [projR, borderProj, ← h22]
-        | 2 => by simp [projR, borderProj])⟩
+      exact ⟨Y, hY, hEq.trans (funext fun | 0 => h12 | 1 => h22.symm | 2 => rfl)⟩
 
 end Matrix

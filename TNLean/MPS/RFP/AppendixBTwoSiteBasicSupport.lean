@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import TNLean.MPS.RFP.AppendixBVirtualBondSupport
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.RFP.AppendixBVirtualBondSupport
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Appendix B two-site physical and basic support
@@ -14,6 +19,8 @@ This file constructs tensor powers of the physical isometry, transports the
 virtual bond projector to two physical sites, and identifies its image with
 the Appendix B basic support from arXiv:1606.00608, equations (3.16)--(3.18).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

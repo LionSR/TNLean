@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
 import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 
 /-!
 # Full labelled-bond torus plaquette parent ground space and dimension (`width, height ≥ 2`)
@@ -26,6 +32,8 @@ projector Hamiltonian `torusLabelledPlaquetteProjector` are provided directly.
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9,
 `Papers/1001.3807/paper_v3.tex`, lines 1421–1621.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -426,8 +434,6 @@ section SimpleGraphSpecialization
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "PR" => torusLabelledPlaquetteRegion (width := width) (height := height)
 

@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Spectator transport for the open-chain C3 estimate
@@ -27,6 +32,8 @@ The single-term conjugacy is stated for the terms of the parent interaction on t
 (`parentChainInteraction`), and the prefix and interval Hamiltonians are the Hamiltonians of its
 restrictions to the windows inside a prefix or an interval.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 

@@ -3,7 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # General Multi-Species PVBS Periodic Uniform Spectral Gap and Phase-Diagram Dichotomy
@@ -40,6 +50,8 @@ The exact periodic-ring thermodynamic gap value `min_i (1 - ‖q i‖)² / (1 + 
   Gapped Phases", Comm. Math. Phys. 329, 509–544 (2014), arXiv:1212.3718, Sections 2–3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -51,13 +63,7 @@ open LinearMap (ker)
 open Finset (univ)
 open EuclideanSpace (single)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 
@@ -215,6 +221,23 @@ private theorem sum_wtSq_zero_le_of_swap {q : Fin n → ℂ} {N : ℕ} (S : Fins
   · rw [ite_eq_right h]; split_ifs
     · exact mul_nonneg (hcoeff x) (Finset.prod_nonneg fun _ _ => by positivity)
     · rw [mul_zero]
+
+/-- If every index satisfying `P` satisfies `Q` or `R`, then the sum of a nonnegative family over
+the indices satisfying `P` is at most the sum over those satisfying `Q` plus that over those
+satisfying `R`. -/
+private theorem sum_ite_le_add {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
+    {P Q R : ι → Prop} {_ : DecidablePred P} {_ : DecidablePred Q} {_ : DecidablePred R}
+    (h : ∀ i, P i → Q i ∨ R i) :
+    (∑ i, if P i then w i else 0) ≤
+      (∑ i, if Q i then w i else 0) + ∑ i, if R i then w i else 0 := by
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => ?_
+  have := h i
+  split_ifs <;> first | linarith only [hw i] | tauto
+
+private theorem ite_le_ite_of_imp {P Q : Prop} {_ : Decidable P} {_ : Decidable Q} {a : ℝ}
+    (ha : 0 ≤ a) (h : P → Q) : (if P then a else 0) ≤ if Q then a else 0 := by
+  split_ifs <;> first | exact le_rfl | exact ha | tauto
 
 open Classical in
 private theorem sum_exists_at_site_le {N : ℕ} (S F : Finset (Fin n)) (x : Fin N)
@@ -399,36 +422,24 @@ private theorem exists_goodCfg_of_subcritical {q : Fin n → ℂ} (hq1 : ∀ i, 
   let badLt := ∑ σ : Cfg (n + 1) N,
     if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ eL = b.succ then wtSq σ
     else 0
-  have hpart : pvbsPartitionFn q N S ≤ Mlt + M0 + badGt := by
-    dsimp only [pvbsPartitionFn, Mlt, M0, badGt]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun σ _ => ?_
-    change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
-    by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
-    · rw [ite_eq_left h]; cases h0 : σ e0 using Fin.cases with
-      | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+  have hpart : pvbsPartitionFn q N S ≤ Mlt + (M0 + badGt) :=
+    (sum_ite_le_add hwt_nn (R := fun σ => (NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S) ∧
+      ¬∃ b ∈ Slt, σ e0 = b.succ) fun σ h => (Classical.em _).imp (⟨h.1, h.2, ·⟩) (⟨h, ·⟩)).trans
+    (add_le_add le_rfl (sum_ite_le_add hwt_nn fun σ ⟨h, hlt⟩ => by
+      cases h0 : σ e0 using Fin.cases with
+      | zero => exact Or.inl ⟨h.1, h.2, rfl⟩
       | succ b =>
         have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, h0⟩
-        rcases lt_or_gt_of_ne (hq1 b) with hlt | hgt
-        · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-              ∃ b' ∈ Slt, b.succ = b'.succ :=
-            ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hlt⟩, rfl⟩
-          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-        · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-              ∃ b' ∈ Sgt, b.succ = b'.succ :=
-            ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hgt⟩, rfl⟩
-          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-    · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
+        exact Or.inr ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, (hq1 b).lt_or_gt.resolve_left
+          fun hb => hlt ⟨b, Finset.mem_filter.mpr ⟨hbS, hb⟩, h0⟩⟩, rfl⟩))
   have hM0_le : M0 ≤ D * Mlt :=
     (sum_wtSq_zero_le_of_swap S haS e0 (fun x => (‖q a‖ ^ 2) ^ x.val) (fun _ => by positivity)
       fun σ x h0 hx => by simpa [he0] using wtSq_comp_swap_zero h0 hx).trans
     (mul_le_mul ((geom_sum_le_of_lt_one (sq_nonneg _)
         (pow_lt_one₀ (norm_nonneg _) hqa1 two_ne_zero) N).trans
           (inv_one_sub_le_pvbsGapDenomSum q hqa1))
-      (Finset.sum_le_sum fun σ _ => by
-        by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = a.succ
-        · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, ha_mem, h.2.2⟩]
-        · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
+      (Finset.sum_le_sum fun σ _ => ite_le_ite_of_imp (hwt_nn σ) fun h =>
+        ⟨h.1, h.2.1, a, ha_mem, h.2.2⟩)
       (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) hD0)
   let good (σ : Cfg (n + 1) N) : Prop := NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
     (∃ b ∈ Slt, σ e0 = b.succ) ∧ ∀ c ∈ Slt, σ eL ≠ c.succ
@@ -446,19 +457,11 @@ private theorem exists_goodCfg_of_subcritical {q : Fin n → ℂ} (hq1 : ∀ i, 
         = (3 / (4 * C₀)) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
             field_simp [hC₀_pos.ne']; ring
       _ ≤ Mlt - badLt := sub_le_sub hMlt_ge hbadLt_le
-      _ ≤ _ := sub_le_iff_le_add.mpr (by
-            dsimp only [Mlt, badLt]
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_le_sum fun σ _ => ?_
-            by_cases h1 :
-                NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ
-            · rw [ite_eq_left h1]; by_cases h2 : ∀ c ∈ Slt, σ eL ≠ c.succ
-              · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h2⟩]
-                split_ifs <;> linarith only [hwt_nn σ]
-              · have h2' : ∃ c ∈ Slt, σ eL = c.succ := by push Not at h2; exact h2
-                rw [ite_eq_right (fun hg => h2 hg.2.2.2), zero_add,
-                  ite_eq_left ⟨h1.1, h1.2.1, h2'⟩]
-            · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
+      _ ≤ _ := sub_le_iff_le_add.mpr (sum_ite_le_add hwt_nn fun σ h => by
+            by_cases h2 : ∃ c ∈ Slt, σ eL = c.succ
+            · exact Or.inr ⟨h.1, h.2.1, h2⟩
+            · push Not at h2
+              exact Or.inl ⟨h.1, h.2.1, h.2.2, h2⟩)
   · rintro σ ⟨hnd, hset, ⟨b, hb_mem, h0⟩, hnot⟩
     have hx1 : 1 ≤ ‖extP q (σ eL)‖ := by
       cases hL : σ eL using Fin.cases with
@@ -506,26 +509,16 @@ private theorem exists_goodCfg_of_supercritical {q : Fin n → ℂ} {N : ℕ}
     if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ then wtSq σ else 0
   let M0 := ∑ σ : Cfg (n + 1) N,
     if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = 0 then wtSq σ else 0
-  have hpart : pvbsPartitionFn q N S ≤ MR + M0 := by
-    dsimp only [pvbsPartitionFn, MR, M0]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun σ _ => ?_
-    change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
-    by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
-    · rw [ite_eq_left h]; cases hL : σ eL using Fin.cases with
-      | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-      | succ b =>
-        have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
-        have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-            ∃ b' ∈ S, b.succ = b'.succ := ⟨h.1, h.2, b, hbS, rfl⟩
-        simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-    · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
+  have hpart : pvbsPartitionFn q N S ≤ MR + M0 := sum_ite_le_add hwt_nn fun σ h => by
+    cases hL : σ eL using Fin.cases with
+    | zero => exact Or.inr ⟨h.1, h.2, rfl⟩
+    | succ b =>
+      have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
+      exact Or.inl ⟨h.1, h.2, b, hbS, rfl⟩
   have hM0_le : M0 ≤ (1 + D) * MR :=
     (sum_wtSq_last_site_zero_le haS hqa1 heL).trans (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum fun σ _ => by
-        by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = a.succ
-        · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, haS, h.2.2⟩]
-        · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]) (by positivity))
+      (Finset.sum_le_sum fun σ _ => ite_le_ite_of_imp (hwt_nn σ) fun h =>
+        ⟨h.1, h.2.1, a, haS, h.2.2⟩) (by positivity))
   let good (σ : Cfg (n + 1) N) : Prop :=
     NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ (∃ b ∈ S, σ eL = b.succ) ∧ σ e0 = 0
   refine ⟨good, ?_, ?_⟩
@@ -540,22 +533,12 @@ private theorem exists_goodCfg_of_supercritical {q : Fin n → ℂ} {N : ℕ}
             mul_le_mul_of_nonneg_right hcoef hZnn
       _ = (1 / C₀) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by ring
       _ ≤ MR - badGt := sub_le_sub hMR_ge hbadGt_le
-      _ ≤ _ := sub_le_iff_le_add.mpr (by
-            dsimp only [MR, badGt]
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_le_sum fun σ _ => ?_
-            by_cases h1 :
-                NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ
-            · rw [ite_eq_left h1]; by_cases h0 : σ e0 = 0
-              · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h0⟩]
-                split_ifs <;> linarith only [hwt_nn σ]
-              · obtain ⟨b₀, hb₀⟩ := Fin.exists_succ_eq.mpr h0
-                have hb₀S : b₀ ∈ S :=
-                  h1.2.1 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, hb₀.symm⟩
-                rw [ite_eq_right (fun hg => h0 hg.2.2.2), zero_add,
-                  ite_eq_left ⟨h1.1, h1.2.1, b₀,
-                    Finset.mem_filter.mpr ⟨hb₀S, hSgt_mem b₀ hb₀S⟩, hb₀.symm⟩]
-            · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
+      _ ≤ _ := sub_le_iff_le_add.mpr (sum_ite_le_add hwt_nn fun σ h => by
+            cases h0 : σ e0 using Fin.cases with
+            | zero => exact Or.inl ⟨h.1, h.2.1, h.2.2, h0⟩
+            | succ b =>
+              have hbS : b ∈ S := h.2.1 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, h0⟩
+              exact Or.inr ⟨h.1, h.2.1, b, Finset.mem_filter.mpr ⟨hbS, hSgt_mem b hbS⟩, rfl⟩)
   · rintro σ ⟨hnd, hset, ⟨b, hbS, hL⟩, h0⟩
     have hqb1 := hSgt_mem b hbS
     have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1

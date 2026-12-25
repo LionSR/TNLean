@@ -94,7 +94,6 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     semi-regular whenever $r\ge1$.
 \end{definition}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_group_algebra}
     Unitarity follows directly from
     $(L_G(g)\otimes I_r)^\dagger(L_G(g)\otimes I_r)
         =(L_G(g)^\dagger L_G(g))\otimes I_r=I_{|G|}\otimes I_r=I$,
@@ -103,7 +102,7 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     $\sum_{x\in G}c_x(L_G(x)\otimes I_r)=0$, evaluating the $((g,0),(1,0))$
     matrix entry gives $c_g=0$ for every $g\in G$; hence the matrices
     $\{L_G(x)\otimes I_r\}_{x\in G}$ are linearly independent, so
-    Lemma~\ref{thm:peps_semiregular_group_algebra} implies that
+    Lemma~\cite[``Semi-regularity and the group algebra'']{QICLean2026Blueprint} implies that
     $L_G^{\oplus r}$ is semi-regular.
 \end{proof}
 

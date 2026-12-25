@@ -3,16 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Kraus.PrimitiveFixedPoint
-import TNLean.MPS.Tensor
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive overlap limit (complementary transfer-map gap formulation)
@@ -58,6 +57,8 @@ self-overlap `mpvOverlap A A N` converges to `1` as `N → ∞`.
   the corollary obtained from the complementary transfer-map gap established in
   `QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

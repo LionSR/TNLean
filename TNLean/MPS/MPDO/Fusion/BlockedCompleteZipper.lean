@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
 
 /-!
 # Complete zipper data from blocked BNT fusion isometries
@@ -28,6 +31,8 @@ The common block length is strictly positive.
   simultaneous inverse at lines 269--277, and common blocking at lines
   427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -275,14 +280,6 @@ theorem exists_blocked_completeZipperFusionFamily
       fusionAnalysis := Fam.blockedFusionAnalysis
       analysis_mul_synthesis :=
         Fam.blockedFusionAnalysis_mul_blockedFusionSynthesis hCoisometry
-      pairLetter_mul_synthesis := fun α β I J ↦ by
-        obtain ⟨_, _, hRight, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.pairLetter_mul_blockedFusionSynthesis α β I J hRight
-      analysis_mul_pairLetter := fun α β I J ↦ by
-        obtain ⟨_, hLeft, _, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.blockedFusionAnalysis_mul_pairLetter α β I J hLeft
       pairLetter_eq_synthesis_mul_directSum_mul_analysis :=
         fun α β I J ↦ by
           obtain ⟨_, _, _, hRecon⟩ := hFusion α β I J

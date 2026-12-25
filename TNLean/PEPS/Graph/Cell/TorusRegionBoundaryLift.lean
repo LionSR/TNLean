@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
 import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
 
 /-!
 # Integer endpoints at the boundary of a torus region
@@ -31,6 +34,8 @@ positive periods. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set
@@ -131,9 +136,6 @@ private theorem projection_mem_of_mem_planarRealization
 
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem exists_integerUnitStep (a : ℤ × ℤ) (w : TorusVertex width height)
     (h : (torusGraph width height).Adj
       ((a.1 : ZMod width), (a.2 : ZMod height)) w) :
@@ -175,7 +177,6 @@ private theorem unitStep_mem_collar
     (by dsimp only [integerCellCenter]; exact_mod_cast hb')
   obtain ⟨x, hx, y, hy, hxy⟩ := Set.mem_add.mp hc
   exact Set.mem_add.mpr ⟨x, Set.mem_iUnion.mpr ⟨v, hx⟩, y, hy, hxy⟩
-
 
 /-- A crossing step from a lifted interior site has an integer exterior
 endpoint in the radius-three-quarters collar, with the actual native crossing

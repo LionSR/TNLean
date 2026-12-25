@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.LowEnergy.WindowExtraction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction
@@ -23,6 +30,8 @@ requires `c₁ < η_LD` (automatically satisfied by every root of the balanced m
 and uses explicit formalization constants for `τ`, `ξ_R`, and `Dref1`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped MatrixOrder

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
-import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+import Mathlib.Tactic.Group
 
 /-!
 # Removing regular bond operators on a spanning tree
@@ -30,6 +33,8 @@ outside a spanning tree and the identity on every other bond.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
@@ -37,7 +42,8 @@ namespace TNLean.PEPS
 variable {V : Type*} [LinearOrder V] {Γ : SimpleGraph V}
 variable {G : Type*} [Group G] [Fintype G]
 
-private def ambientTreeEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
+/-- A bond of a tree in a region as a bond of the whole graph. -/
+def ambientTreeEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (e : Edge T) : Edge Γ :=
   ⟨(e.val.1.val, e.val.2.val), e.property.1, hT e.property.2⟩
 
@@ -203,17 +209,13 @@ section TreeCycleAssignment
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- Assign prescribed operators to the internal bonds outside the tree and the
 identity to every other native bond. Source: SCP10, flux-moving construction,
 Theorem 6.16, lines 2270–2301. -/
-def regularTreeCycleAssignment (ω : RC (Γ := Γ) R T → G) : Edge Γ → G := fun e =>
+def regularTreeCycleAssignment (ω : RegionCycleEdge Γ R T → G) : Edge Γ → G := fun e =>
   if ht : e.val.1 ∈ R then
     if hh : e.val.2 ∈ R then
       if hnt : ¬ T.Adj ⟨e.val.1, ht⟩ ⟨e.val.2, hh⟩ then ω ⟨⟨e, ht, hh⟩, hnt⟩ else 1

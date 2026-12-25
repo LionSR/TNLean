@@ -3,17 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+public import TNLean.MPS.MPU.Representation.GroupIndex
+public import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
-import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.MPU.Representation.GroupIndex
 import TNLean.MPS.MPU.Representation.DaggerInverseGauge
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Physical-space truncated symmetries, interior action, and complementary relation
@@ -24,6 +32,8 @@ zero-index/finite-order rank identification $r[\mathcal U]=\ell[\mathcal U]=d$, 
 unitarity, the shared-endpoint complementary relation
 (`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`), and interior action.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix
@@ -42,11 +52,13 @@ private lemma reindex_mul {l m n l' m' n' : Type*} [Fintype m] [Fintype m']
     Matrix.reindex e₁ e₂ A * Matrix.reindex e₂ e₃ B = Matrix.reindex e₁ e₃ (A * B) :=
   Matrix.reindexLinearEquiv_mul ℂ ℂ e₁ e₂ e₃ A B
 
-private def consEquiv (d n : ℕ) : (Fin d × (Fin n → Fin d)) ≃ (Fin (n + 1) → Fin d) :=
+/-- A configuration of `n + 1` sites as its first label and the remaining ones. -/
+def consEquiv (d n : ℕ) : (Fin d × (Fin n → Fin d)) ≃ (Fin (n + 1) → Fin d) :=
   ⟨fun x ↦ Fin.cons x.1 x.2, fun f ↦ (f 0, Fin.tail f),
     by rintro ⟨_, _⟩; simp, Fin.cons_self_tail⟩
 
-private def snocEquiv (d n : ℕ) : ((Fin n → Fin d) × Fin d) ≃ (Fin (n + 1) → Fin d) :=
+/-- A configuration of `n + 1` sites as the first `n` labels and the last one. -/
+def snocEquiv (d n : ℕ) : ((Fin n → Fin d) × Fin d) ≃ (Fin (n + 1) → Fin d) :=
   ⟨fun x ↦ Fin.snoc x.1 x.2, fun f ↦ (Fin.init f, f (Fin.last n)),
     by rintro ⟨_, _⟩; simp, Fin.snoc_init_self⟩
 
@@ -113,7 +125,8 @@ lemma IsMPUCanonicalFormII.sourceRanks_eq_physDim_of_mpo_pow_eq_one
 
 /-! ### Physical-space truncated symmetry and unitarity -/
 
-private def truncatedChainEquiv (d N : ℕ) :
+/-- A configuration of `N + 2` sites as its two end labels and the interior. -/
+def truncatedChainEquiv (d N : ℕ) :
     (Fin d × (Fin N → Fin d) × Fin d) ≃ (Fin (N + 2) → Fin d) :=
   ((Equiv.refl (Fin d)).prodCongr (snocEquiv d N)).trans (consEquiv d (N + 1))
 
@@ -179,7 +192,8 @@ theorem GroupFamily.IsRepresentation.physicalTruncatedSymmetry_mem_unitaryGroup
 
 /-! ### Complementary finite-chain relation (`eq:complementary`) -/
 
-private def primaryArcConfigEquiv (d n m : ℕ) :
+/-- A ring cut into the primary arc with its two end sites and the complementary interior. -/
+def primaryArcConfigEquiv (d n m : ℕ) :
     ((Fin d × (Fin n → Fin d) × Fin d) × (Fin m → Fin d)) ≃
       (Fin (n + (m + 1) + 1) → Fin d) :=
   ((Equiv.prodAssoc _ _ _).trans ((Equiv.refl _).prodCongr (Equiv.prodAssoc _ _ _))).trans
@@ -187,7 +201,8 @@ private def primaryArcConfigEquiv (d n m : ℕ) :
       (((Equiv.refl _).prodCongr (consEquiv d m)).trans (Fin.appendEquiv n (m + 1)))).trans
       (consEquiv d (n + (m + 1))))
 
-private def complementaryArcConfigEquiv (d n m : ℕ) :
+/-- A ring cut into the complementary arc with its two end sites and the primary interior. -/
+def complementaryArcConfigEquiv (d n m : ℕ) :
     ((Fin d × (Fin m → Fin d) × Fin d) × (Fin n → Fin d)) ≃
       (Fin (n + (m + 1) + 1) → Fin d) :=
   (⟨fun ⟨⟨b, q, a⟩, p⟩ ↦ ((a, p, b), q), fun ⟨⟨a, p, b⟩, q⟩ ↦ ((b, q, a), p),

@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Generic physical Gibbs embedding
@@ -21,6 +27,8 @@ energies.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 999--1016
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open ManyBody

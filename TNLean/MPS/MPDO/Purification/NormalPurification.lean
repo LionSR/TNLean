@@ -3,8 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import TNLean.MPS.Operator.Periodic.LPDO
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.MPDO.Purification.Symmetry
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Matrix.MatrixCongruence
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Strong on-site symmetry of a matrix product density operator with a normal purification
@@ -63,6 +75,8 @@ See `docs/paper-gaps/sun25_mpdo_symmetry_boundary_scope.tex`.
   N. Schuch, F. Verstraete, *Matrix product density operators: Renormalization fixed points
   and boundary theories*
 -/
+
+@[expose] public section
 
 open MPTensor
 

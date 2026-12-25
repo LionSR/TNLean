@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The actual regional frustration-free truncation
@@ -32,6 +32,8 @@ projection terms its zero space is the zero space of the original interaction
 (`zeroSpace_regionalTruncationInteraction`): ALVV, arXiv:1602.08828v2, `thm:FF-tH`,
 lines 1543–1550.
 -/
+
+@[expose] public section
 
 section
 

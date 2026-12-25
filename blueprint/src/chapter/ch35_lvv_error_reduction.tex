@@ -71,12 +71,8 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:lvv_error_reduction_support,lem:lvv_projection_error_reduction,lem:lvv_operator_bond_growth}
-    Lemma~\ref{lem:lvv_error_reduction_support} gives at most $|J|s$ members.
-    Lemma~\ref{lem:lvv_operator_bond_growth} gives each member effective
-    MPS bond bound $\max(1,D\max(1,b))$.
-    Lemma~\ref{lem:lvv_projection_error_reduction} supplies a unit witness
-    with overlap at least $1-4\eta$.
+    \uses{thm:lvv_scaled_projection_error_reduction}
+    This is Lemma~\ref{thm:lvv_scaled_projection_error_reduction} with $c=1$.
 \end{proof}
 
 \begin{lemma}[Overlap under a perturbation]
@@ -137,26 +133,6 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
         \le\|A_0v\|$, so one may take $c=1/2$.
 \end{proof}
 
-\begin{lemma}[Viability from the ground projection error]
-    \label{lem:lvv_projection_error_reduction}
-    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_groundProjection_le}
-    \leanok
-    \uses{def:lvv_viable_set,def:lvv_error_reduction_family}
-    Let $\Gamma$ be a unit vector, let $S$ be $(i,1/2)$-viable, and suppose
-    $K=\sum_{j\in J}A_j\otimes B_j$. If
-    $\|K-|\Gamma\rangle\langle\Gamma|\|\le\eta<1/2$, then $S'$ is
-    $(i,4\eta)$-viable.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:lvv_filter_witness}
-    For a half-viable unit witness $v$ and
-    $P=|\Gamma\rangle\langle\Gamma|$,
-    $\|Pv\|=|\langle\Gamma,v\rangle|\ge1/2$ and
-    $|\langle\Gamma,Pv\rangle|=\|Pv\|$. Apply
-    Lemma~\ref{lem:lvv_filter_witness} with $A_0=P$ and $\varepsilon=0$.
-\end{proof}
-
 \begin{lemma}[Bond growth under a chain operator]
     \label{lem:lvv_operator_bond_growth}
     \lean{TNLean.MPS.AreaLaw.rank_cutMatrix_toEuclideanLin_le_operatorSchmidtRank_mul,
@@ -186,7 +162,8 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 
 \begin{lemma}[Error reduction with a positive ground amplitude]
     \label{thm:lvv_scaled_projection_error_reduction}
-    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_smul_groundProjection_le,
+    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_groundProjection_le,
+        TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_smul_groundProjection_le,
         TNLean.MPS.AreaLaw.IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le}
     \leanok
     \uses{lem:lvv_filter_witness,lem:lvv_operator_bond_growth}
@@ -196,15 +173,19 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
     cut of the first $i$ sites, and
     $\|K-c|\Gamma\rangle\langle\Gamma|\|\le\eta<c/2$.
     Then $\{A_jt:j\in J,\ t\in S\}$ is
-    $(i,|J|s,D\max(1,b),4\eta/c)$-viable.
+    $(i,|J|s,D\max(1,b),4\eta/c)$-viable. For $c=1$ the resulting
+    viability parameter is $4\eta$ when $\eta<1/2$.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:lvv_error_reduction_support,lem:lvv_filter_witness,lem:lvv_operator_bond_growth}
     For a half-viable unit witness $v$, put
     $A_0=c|\Gamma\rangle\langle\Gamma|$. Then
     $\|A_0v\|\ge c/2$ and
     $|\langle\Gamma,A_0v\rangle|=\|A_0v\|$.
     Apply Lemma~\ref{lem:lvv_filter_witness} with lower norm bound
-    $c/2$ and zero initial error. Cardinality and bond dimensions follow
-    as in Lemma~\ref{thm:lvv_mps_error_reduction}.
+    $c/2$ and zero initial error.
+    Lemma~\ref{lem:lvv_error_reduction_support} gives at most $|J|s$ members,
+    and Lemma~\ref{lem:lvv_operator_bond_growth} gives each member effective
+    MPS bond bound $\max(1,D\max(1,b))$.
 \end{proof}

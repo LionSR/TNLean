@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Basic.Complex.Basic
+module
+
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Dual quantum-double tensor coordinates
@@ -13,6 +14,8 @@ import Mathlib.Basic.Complex.Basic
 The dual tensor records the four adjacent color differences for an arbitrary group.
 The toric-code group is its binary instance; no torus geometry is needed here.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

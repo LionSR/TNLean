@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.Unitary.StaircaseGates
 import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Local gate certificate for time reversal and transposition, without canonical form
@@ -19,6 +22,8 @@ Parameterizes both matrix anti-involutions (`isConj = true` for `ᴴ` with `σ =
 arXiv:1703.09188, `PropChiral` (lines 1201--1252) and `prop:local-char-transposition`
 (lines 1258--1288). No canonical form or source factors are used.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

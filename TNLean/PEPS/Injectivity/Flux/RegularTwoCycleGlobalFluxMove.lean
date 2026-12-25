@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
 import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
-import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 
 /-!
 # The global contraction consequence of the two-cycle flux operation
@@ -47,6 +48,8 @@ entirely inside a region. This elementary restriction identity supports the
 closed-walk measurement of SCP10, Section 6.6, lines 2380–2415.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -57,10 +60,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 variable {G : Type*} [Group G] [Fintype G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 /-- Keep the prescribed sites in a region and arbitrary common site coefficients
 outside it. Source: SCP10, the exterior contraction in Theorem 6.16, lines 2270–2301. -/
@@ -72,8 +71,8 @@ def regularRegionSiteExtension (R : Finset V)
 /-- A regional unitary tensored with the complementary identity is globally unitary.
 Source: SCP10, the local physical operation in Theorem 6.16, lines 2270–2301. -/
 theorem place_mem_unitaryGroup (R : Finset V)
-    (W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ)
-    (hW : W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ) :
+    (W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ)
+    (hW : W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ) :
     ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ := by
   classical
   rw [place_eq_regionConfigEquiv]
@@ -81,7 +80,7 @@ theorem place_mem_unitaryGroup (R : Finset V)
     (Matrix.kronecker_mem_unitary hW (one_mem _))
   rwa [Matrix.reindex_apply, Equiv.symm_symm] at h
 
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 /-- One identity-extended unitary maps the actual one-insertion state to the
 two-insertion state for every flux element and arbitrary common exterior sites.
 Source: SCP10, Theorem 6.16, lines 2270–2301, in the chosen two-cycle block. -/
@@ -89,10 +88,10 @@ theorem exists_unitary_regularTwoCycleGlobalFluxMove
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
       ∀ (g : G) (b : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor
@@ -124,7 +123,7 @@ theorem exists_unitary_regularTwoCycleGlobalFluxMove
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 private theorem gauge_one_bondExtension
-    (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G) :
+    (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G) :
     regularRegionGaugeEdgeOperators R (fun _ => 1)
         (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u) =
       regularTreeCycleAssignment R T ω := by
@@ -173,7 +172,7 @@ Source: SCP10, lines 1765–1920 and Theorems 6.16–6.17, lines 2270–2340. -/
 theorem openRegionWeight_regularTreeCycleBondExtension
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (hinv : ∀ g v η s, a v (fun f => g * η f) s = a v η s)
-    (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G)
+    (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     openRegionWeight (groupBondTensor (regularTwistedSite a
       (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) R
@@ -193,10 +192,10 @@ theorem exists_unitary_regularTwoCycleGlobalFluxMove_bondOperators
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
       ∀ (g : G) (u : Edge Γ → G),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
@@ -232,13 +231,13 @@ theorem exists_unitary_regularCycleGlobalPermutation
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
-      (∀ (ω : RC (Γ := Γ) R T → G)
+      (∀ (ω : RegionCycleEdge Γ R T → G)
         (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T ω))) R
@@ -246,7 +245,7 @@ theorem exists_unitary_regularCycleGlobalPermutation
         openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T (φ ω)))) R
           (fun f => Fintype.equivFin G (θ f))) ∧
-      ∀ (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+      ∀ (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) =
         stateCoeff (groupBondTensor (regularTwistedSite a
@@ -275,12 +274,12 @@ theorem exists_unitary_regularTwoCycleGlobalConjugation
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
-      ∀ (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+      ∀ (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) =
         stateCoeff (groupBondTensor (regularTwistedSite a

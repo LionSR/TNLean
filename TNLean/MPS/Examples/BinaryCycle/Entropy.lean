@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.BinaryCycle.Ambient
 import TNLean.MPS.Examples.BinaryCycle.Spectrum
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
@@ -12,9 +14,9 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 This module derives the natural-logarithm block entropies of the effective binary model on a
 four-site ring from its previously established characteristic-polynomial roots. Their mutual
-information difference is the logarithm of the exact positive ratio certified separately in the
-arithmetic module. Hence the effective tensor does not satisfy saturation of the area law, and the
-same conclusion holds after its isometric inclusion into the two-qubit one-site space.
+information difference is the logarithm of an explicit rational number greater than one. Hence the
+effective tensor does not satisfy saturation of the area law, and the same conclusion holds after
+its isometric inclusion into the two-qubit one-site space.
 
 These are project-derived finite-periodic consequences of the neighboring operators printed in
 CPSV16 Example 4.11. They do not assert zero correlation length or a thermodynamic-limit claim.
@@ -25,10 +27,12 @@ See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 * `M_isMPDO`: the effective binary tensor generates positive semidefinite operators.
 * `blockEntropy_one` through `blockEntropy_four`: the four exact natural-logarithm entropies.
 * `mutualInfo_two_sub_one`: the exact logarithmic mutual-information difference.
-* `mutualInfo_two_sub_one_pos`: strict positivity from the certified integer comparison.
+* `mutualInfo_two_sub_one_pos`: strict positivity of that difference.
 * `M_not_isSAL`: the effective binary tensor does not satisfy saturation of the area law.
 * `ambientM_not_isSAL`: neither does its isometric inclusion into the two-qubit site space.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -158,12 +162,18 @@ theorem mutualInfo_two_sub_one :
   rw [h14, h82, h10, h4]
   ring
 
+/-- `41 ^ 82 * 5 ^ 50 > 2 ^ 48 * 13 ^ 52 * 7 ^ 112`, in logarithmic form. -/
+theorem log_ratio_pos :
+    0 < Real.log (((41 : ℝ) ^ 82 * 5 ^ 50) / (2 ^ 48 * 13 ^ 52 * 7 ^ 112)) := by
+  apply Real.log_pos
+  norm_num
+
 /-- The exact mutual-information difference on the four-site ring is strictly positive. -/
 theorem mutualInfo_two_sub_one_pos :
     0 < mutualInfoChain M 4 2 (by omega) (M_isMPDO 4 (by omega)) -
       mutualInfoChain M 4 1 (by omega) (M_isMPDO 4 (by omega)) := by
   rw [mutualInfo_two_sub_one]
-  positivity [CPSVExamples410411Arithmetic.example411_log_ratio_pos]
+  positivity [log_ratio_pos]
 
 /-- The effective binary finite-ring tensor does not satisfy saturation of the area law. -/
 theorem M_not_isSAL : ¬ IsSAL M := by

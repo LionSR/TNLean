@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import Mathlib.Algebra.Module.Prod
+public import Mathlib.Topology.Algebra.MulAction
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Guides read after a small displacement
@@ -45,6 +52,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

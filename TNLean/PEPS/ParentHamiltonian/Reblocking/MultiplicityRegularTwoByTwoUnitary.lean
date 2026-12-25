@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
 import QICLean.Algebra.Kronecker.PiKroneckerRange
-import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
 import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Representation.Character.TensorProduct
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Depth-1 ambient unitary two-by-two RG for multiplicity-r regular fixed points
@@ -47,6 +53,8 @@ Definition 5.6, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621,
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker InnerProductSpace
@@ -238,7 +246,7 @@ private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
       have hq (q : Fin 4 → G) :
           (if q = (fun _ ↦ q 0) ∧ α = (fun i ↦ multRegPairAct (q 0) (β i)) then (1 : ℂ) else 0) =
             ∑ g : G, if q = (fun _ ↦ g) ∧ α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0 := by
-        symm; refine Finset.sum_eq_single (q 0) (fun g _ hg ↦ ?_) (by simp)
+        symm; refine Fintype.sum_eq_single (q 0) (fun g hg ↦ ?_)
         exact ite_eq_right fun h ↦ hg (congrFun h.1 0).symm
       simp_rw [hq]; rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun g _ ↦ by

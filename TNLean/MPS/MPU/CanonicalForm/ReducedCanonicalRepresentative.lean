@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.Tensor.Tactic
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Reduced canonical representatives of matrix product unitaries
@@ -44,6 +50,8 @@ therefore agree, and the reduction matrices form an invertible bond similarity.
 References: CPSV17, arXiv:1703.09188, canonical-form discussion, lines 319–356;
 MGSC18, arXiv:1706.07329v2, Proposition 20, lines 3815–3938 of `cornerproblem.tex`.
 -/
+
+@[expose] public section
 
 section
 

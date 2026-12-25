@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Local commuting-projector ancilla Hamiltonian for `2 × 2` regular PEPS renormalization
@@ -28,6 +32,8 @@ of `width`, `height`, `G`, and `P`.
 Source: SCP10, arXiv:1001.3807, Observations 6.5–6.6 (`Papers/1001.3807/paper_v3.tex`,
 lines 1865–1915); see `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder MatrixOrder
@@ -669,7 +675,8 @@ private theorem twoByTwoEmbeddedBellState_eq_piKronecker_normalizedBell
           if (∀ e : TB, (p e).1 () = (p e).2 ()) ∧
               r = fun v ↦ ι (torusSurplusFinFourEquiv v (φ p v)) then 1 else 0 by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
-    rw [Equiv.symm_apply_apply]; split_ifs <;> simp_all]
+    rw [Equiv.symm_apply_apply]
+    simp only [ite_and, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero]]
   change ((Real.sqrt ((Fintype.card G : ℝ) * ((1 : ℕ) : ℝ)) : ℂ) ^ Fintype.card TB)⁻¹ *
       ∑ d : TB → G × Fin 1, _ = _
   rw [Nat.cast_one, mul_one, ← eB.sum_comp]; congr 1
@@ -801,7 +808,7 @@ private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)
           (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹ := by simp
       rw [hsr]
       simpa using (Complex.ofReal_sqrt_inv_mul_self (Fintype.card G : ℝ) (Nat.cast_nonneg _)).symm
-    all_goals simp_all
+    all_goals first | (exfalso; tauto) | simp only [zero_mul, mul_zero]
   rw [List.map_append, List.prod_append, hprodV, ← Matrix.mul_assoc, List.map_map]
   dsimp only [Function.comp_def]; rw [hprodE_pull, Matrix.mul_assoc, hvirt_prod]
   ext r₁ r₂

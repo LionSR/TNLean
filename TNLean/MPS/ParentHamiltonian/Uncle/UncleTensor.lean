@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
+public import QICLean.Kraus.Blocking
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # The two-block uncle tensor
@@ -14,6 +20,8 @@ virtual off-diagonal blocks of the blocked perturbed tensor by \(\varepsilon^{-1
 Its value at zero is the explicit uncle tensor in arXiv:1210.6613,
 Theorem `thm:unclehamiltonian`, equation "eq:uncletensor-2site".
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
-import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Time reversal makes the anomaly of a group of matrix product operators real
@@ -65,6 +69,8 @@ family with the same bond dimensions; it shows that the associator is unchanged.
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section `sec:TRS`,
   lines 865--891.
 -/
+
+@[expose] public section
 
 open MPTensor
 

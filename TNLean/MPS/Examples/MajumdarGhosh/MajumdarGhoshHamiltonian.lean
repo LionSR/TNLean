@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.Examples.Spin.SpinHalf
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
-import TNLean.MPS.Examples.Spin.SpinHalf
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Majumdar-Ghosh: the Hamiltonian and the dimer coverings
@@ -55,6 +57,8 @@ states, is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound`
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -279,17 +283,7 @@ private lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < 
 
 private lemma cyclicForwardSite_one_bijective {N : ℕ} :
     Function.Bijective (fun i : Fin N => cyclicForwardSite i 1) := by
-  refine Function.Injective.bijective_of_finite fun i j h => ?_
-  have key : ∀ k : Fin N, cyclicForwardSite (cyclicForwardSite k 1) (N - 1) = k := by
-    intro k
-    rw [cyclicForwardSite_forwardSite]
-    ext
-    have hk := k.isLt
-    simp only [cyclicForwardSite]
-    rw [show k.val + (1 + (N - 1)) = k.val + N by omega, Nat.add_mod_right,
-      Nat.mod_eq_of_lt hk]
-  rw [← key i, ← key j]
-  exact congrArg (fun k => cyclicForwardSite k (N - 1)) h
+  simpa only [cyclicForwardSite_one_eq_finRotate] using (finRotate N).bijective
 
 /-- Every vector of the periodic three-site chain ground space satisfies, in every
 window, the three-site condition of `majumdarGhoshTerm_eigen_iff`. -/

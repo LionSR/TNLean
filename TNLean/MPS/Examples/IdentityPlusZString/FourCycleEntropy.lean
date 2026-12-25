@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import TNLean.MPS.Examples.IdentityPlusZString.Literal
-import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
 
 /-!
 # The four-site entropy obstruction in CPSV16 Example 4.12
@@ -41,6 +43,8 @@ It also contains the following results.
   4.12.
 -/
 
+@[expose] public section
+
 section FourCycleEntropy
 
 open scoped Matrix BigOperators ComplexOrder
@@ -60,10 +64,10 @@ Source: CPSV16, arXiv:1606.00608, Example 4.12, lines 935--937. -/
 def siteSignReal (i : Fin 2) : ℝ :=
   if i = 0 then 1 else -1
 
-@[simp] private lemma siteSignReal_zero : siteSignReal 0 = 1 := by
+@[simp] lemma siteSignReal_zero : siteSignReal 0 = 1 := by
   simp [siteSignReal]
 
-@[simp] private lemma siteSignReal_one : siteSignReal 1 = -1 := by
+@[simp] lemma siteSignReal_one : siteSignReal 1 = -1 := by
   simp [siteSignReal]
 
 /-- The four-site basis regrouping for

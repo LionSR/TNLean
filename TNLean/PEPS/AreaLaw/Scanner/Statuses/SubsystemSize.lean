@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Physical sizes of actual scan moves and split supports
@@ -28,6 +32,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_old_not_constant`: size of every
   non-contained actual designated support.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport truncationRadius_eq_of_mem_crossingTerms)
 

@@ -50,7 +50,7 @@ from the marginal tail bound and bound the failure probability of each.
 
 \begin{lemma}[Failure probability of a typical projection]
     \label{thm:al_amp_typical_failure}
-    \lean{TNLean.PEPS.AreaLaw.exists_typicalProjection_failure_le_stretchedExp}
+    \lean{TNLean.PEPS.AreaLaw.typicalProjection_failure_le_stretchedExp}
     \leanok
     \uses{def:al_amp_typical_projection}
     Fix $q\ge1$, a range $R$, a strength $J\ge0$, a gap $\Delta>0$, and
@@ -80,8 +80,8 @@ from the marginal tail bound and bound the failure probability of each.
 
 \begin{lemma}[Typical projectors of the amplification]
     \label{thm:al_amp_typical_projectors}
-    \lean{TNLean.PEPS.AreaLaw.exists_typicalProjection_failure_le_inv_pow,
-        TNLean.PEPS.AreaLaw.exists_typicalProjectors_three_cuts}
+    \lean{TNLean.PEPS.AreaLaw.typicalProjection_failure_le_inv_pow_of_threshold_le,
+        TNLean.PEPS.AreaLaw.typicalProjectors_three_cuts_of_threshold_le}
     \leanok
     \uses{def:al_amp_typical_projection}
     Fix $q$, $R$, $J$, $\Delta$, and $C_0$ as in

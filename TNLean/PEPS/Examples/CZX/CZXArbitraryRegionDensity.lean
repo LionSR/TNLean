@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+module
+
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 import QICLean.Entropy.Renyi.FlatDensityEntropy
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Arbitrary-region reduced density, flat spectrum, and entanglement entropy of the CZX PEPS
@@ -23,6 +28,8 @@ partition into interior `I_R`, boundary `∂_plaq R`, and exterior `E_R`. The ma
 **Local fix (CZX bond orientation):** `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
 Source: arXiv:1106.4752, §§III–IV, lines 283–365; arXiv:2011.12127, Appendix A.
 -/
+
+@[expose] public section
 
 noncomputable section
 open ManyBody (Edge)
@@ -182,8 +189,6 @@ attribute [local irreducible] czxInteriorPlaquettes czxExteriorPlaquettes czxBou
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-! ### Boundary-edge incidence with boundary plaquettes -/
 
@@ -479,10 +484,10 @@ theorem stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul
       (funext fun v ↦ by
         simpa [assembleRegionσ, (Finset.mem_sdiff.mp v.property).2] using congrFun hq v.val).trans
         (czxRegionPlaquettePhysical_eq_of_eq _ q _ _ (fun _ ↦ rfl) (fun _ ↦ rfl))
-    rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by
+    rw [Fintype.sum_eq_single c₀ (fun c hc ↦ by
         rw [czxRegionBoundaryMatrix_apply_eq_ite]; split_ifs with h1
         · exact absurd (czxRegionPlaquettePhysical_injective R (h1.choose_spec.symm.trans hσ)).2 hc
-        · simp) (by simp),
+        · simp),
       czxRegionBoundaryMatrix_apply_eq_ite, czxRegionBoundaryMatrix_apply_eq_ite,
       ite_eq_left ⟨fun p ↦ q p.val, hσ⟩, ite_eq_left ⟨fun p ↦ q p.val, hτ⟩]; simp
   · rw [ite_eq_right hex]; symm; refine Finset.sum_eq_zero fun c _ ↦ ?_
@@ -725,9 +730,9 @@ theorem czxRegionEffectiveSymmetry_mul_conjTranspose (R : Finset (TorusVertex wi
   ext c₁ c₂
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, czxRegionEffectiveSymmetry,
     Matrix.monomial_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
-    (fun c _ hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
-      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm]) (by simp)]
+  rw [Fintype.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
+    (fun c hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
+      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm])]
   by_cases hc : c₁ = c₂
   · subst hc; simp only [Equiv.apply_symm_apply, ↓reduceIte, czxRegionEffectiveSymmetryPhase,
       czxRegionBoundaryPhase]

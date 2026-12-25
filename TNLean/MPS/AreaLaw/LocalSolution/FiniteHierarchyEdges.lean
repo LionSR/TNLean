@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
-import Mathlib.Data.Nat.Log
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
 
 /-!
 # Finite interaction families in the binary hierarchy
@@ -16,6 +17,8 @@ all natural indices. The periodic sum is exactly the original finite sum.
 This realizes the finite chain of Hastings, arXiv:cond-mat/0508554v3, Section II,
 lines 609–628 and 668–730, without assumptions on nonexistent interaction terms.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

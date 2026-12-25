@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Tree.IsometryTree
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.Tree.IsometryTree
-import TNLean.MPS.Preparation.Tree.PolarMerge
 
 /-!
 # MERA with unequal physical blocks
@@ -27,6 +28,8 @@ bond-one representation of every normalized state.
 Source: arXiv:2307.01696, eqs. (10) and (16), the paragraph "Connection to MERA",
 and the Supplemental Material, proof of Theorem 1, where the last block may be larger.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators InnerProductSpace

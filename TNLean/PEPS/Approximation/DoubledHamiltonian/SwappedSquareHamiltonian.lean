@@ -3,22 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Sites.PairSwapPermutation
-import QICLean.ManyBody.Sites.Support
-import TNLean.PEPS.Tensor.Region.RegionBlock
-import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-import QICLean.Spectral.Gap.DoubledSystemGap
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Sites.ConfigurationMap
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The crossing-edge expansion of a swapped Hamiltonian
@@ -78,6 +72,8 @@ September 24, 2026, `00-introduction.tex`, `eq:model`, and
 `02-information.tex`, lines 416–424 and 498–524, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

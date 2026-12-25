@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import TNLean.PEPS.AreaLaw.Collar.Defs
-import TNLean.PEPS.AreaLaw.Collar.Scales.SourceDensityScale
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Defs
 
 /-!
 # The actual rough budget has the source entropy power
@@ -50,6 +48,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 457–490 and 839–865, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

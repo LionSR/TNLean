@@ -1,14 +1,14 @@
-\subsection{Exact Periodic Gap in the One-Species, Zero-Phase Model}
+\subsection{Exact Periodic Gap in the One-Species Model}
 \label{sec:pvbs_periodic_gap}
 
-For positive real hopping $\mu$, the zero-phase one-particle dispersion in
-\cite[Section~II, after equation~(8)]{BachmannNachtergaele2012PVBS} is
-$1-2\mu\cos(k)/(1+\mu^2)$, whereas the general multi-species thermodynamic
-gap formula stated there is a conjecture. As recorded
-in~\cite{gap:bn12_pvbs_periodic_gap}, the finite-ring lower bound below proves
-the one-species zero-phase specialization by an explicit operator decomposition,
-and its exact finite-ring attainment follows at $\theta=0$ from the
-complex-phase resonance Theorem~\ref{thm:pvbs_complex_periodic_exactness} below.
+For one species with parameter $q=\mu e^{\mathrm{i}\theta}$, the periodic
+model of \cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}
+has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$, whereas the
+multi-species thermodynamic gap formula stated there is a conjecture. As
+recorded in~\cite{gap:bn12_pvbs_periodic_gap}, an explicit operator
+decomposition gives the finite-ring lower bound for every complex $q$, and the
+Fourier dispersion shows that it is attained on finite rings at phase
+resonance and asymptotically for every phase.
 
 \begin{lemma}[Cyclic site and window permutations]
     \label{lem:pvbs_cyclic_geometry}
@@ -33,106 +33,10 @@ complex-phase resonance Theorem~\ref{thm:pvbs_complex_periodic_exactness} below.
     gives the exchange identity.
 \end{proof}
 
-\begin{lemma}[Normalized local PVBS projector]
+\begin{lemma}[Normalized two-site PVBS projector]
     \label{lem:pvbs_local_projector}
-    \lean{MPSTensor.parentInteraction_pvbs_two_apply}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_interaction}
-    At real hopping $\mu$, the canonical two-site parent interaction is
-    \begin{align}
-        h_\mu & =|11\rangle\langle11|+
-        \frac{(|01\rangle-\mu|10\rangle)
-            (\langle01|-\mu\langle10|)}{1+\mu^2}.
-        \label{eq:pvbs_normalized_interaction}
-    \end{align}
-    Equivalently, with occupation projections $n_L,n_R$, it is
-    $(\mu^2n_L+n_R-\mu T)/(1+\mu^2)$, where $T$ exchanges $01$ and $10$
-    and annihilates $00$ and $11$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:pvbs_open_parent}
-    The image of the displayed operator is orthogonal to the two-site
-    vacuum-particle space, and subtracting its image from any vector leaves
-    a vector in that space. Uniqueness of orthogonal projection identifies
-    the displayed operator with the parent interaction.
-\end{proof}
-
-\begin{lemma}[Periodic occupation decomposition]
-    \label{thm:pvbs_periodic_occupation}
-    \lean{MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_two_apply,
-        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_decomposition,
-        MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    On every ring of $N\ge2$ sites, the PVBS parent Hamiltonian satisfies
-    \begin{align}
-        H_\mu & =\frac{2\mu}{1+\mu^2}H_1+
-        \frac{(\mu-1)^2}{1+\mu^2}\mathcal N,
-              & \mathcal N|\sigma\rangle  & =
-        \left(\sum_i\sigma_i\right)|\sigma\rangle.
-        \label{eq:pvbs_periodic_number}
-    \end{align}
-    The sum defining $H_\mu$ contains both oriented windows when $N=2$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
-    The difference between $h_\mu$ and $2\mu h_1/(1+\mu^2)$ is the
-    diagonal field $[(\mu^2-\mu)n_L+(1-\mu)n_R]/(1+\mu^2)$.
-    Summing cyclically gives the same total occupation at the left and
-    right ends of the windows, yielding (\ref{eq:pvbs_periodic_number}).
-\end{proof}
-
-\begin{lemma}[Uniform periodic PVBS lower gap bound]
-    \label{thm:pvbs_uniform_lower_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_decomposition,
-        MPSTensor.pvbs_particle_number_ge_norm_sq,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_lower_bound,
-        MPSTensor.pvbs_zero_of_mem_orthogonal_parent_kernel,
-        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For $\mu\ge0$, let $c(\mu)=(\mu-1)^2/(1+\mu^2)$.
-    If $v$ has zero vacuum amplitude, then
-    $\langle v,H_\mu v\rangle\ge c(\mu)\|v\|^2$.
-    Consequently, for every $N\ge2$, zero is an eigenvalue of $H_\mu$ and
-    \begin{align}
-        \text{every other eigenvalue of }H_\mu\text{ is at least }c(\mu).
-        \label{eq:pvbs_uniform_norm_gap}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:pvbs_periodic_occupation,thm:pvbs_periodic_parent}
-    Because the critical parent Hamiltonian $H_1$ is positive and every
-    nonvacuum configuration contains at least one particle, any vector $v$
-    with vanishing vacuum coefficient satisfies
-    $\langle v,\mathcal N v\rangle\ge\|v\|^2$, and
-    (\ref{eq:pvbs_periodic_number}) then gives
-    $\langle v,H_\mu v\rangle\ge c(\mu)\|v\|^2$. Since the vacuum lies in
-    $\ker H_\mu$, zero is an eigenvalue and every $v\perp\ker H_\mu$ has zero
-    vacuum amplitude. An eigenvector of a nonzero eigenvalue is orthogonal to
-    the kernel, so its eigenvalue is at least $c(\mu)$.
-\end{proof}
-
-\input{chapter/ch15_examples_pvbs_critical_gap}
-
-\subsection{Complex-Phase Periodic Gap and Exact One-Particle Dispersion}
-\label{sec:pvbs_complex_phase_gap}
-
-Allowing an arbitrary complex parameter $q=\mu e^{\mathrm{i}\theta}$ removes the
-zero-phase restriction in the one-species periodic model of
-\cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}. As
-recorded in~\cite{gap:bn12_pvbs_periodic_gap}, the finite-ring decomposition
-extends verbatim to all complex phases, and the one-particle Fourier dispersion
-establishes exact finite-ring attainment at phase resonance as well as
-asymptotic tightness for every phase.
-
-\begin{lemma}[Complex-phase two-site PVBS projector]
-    \label{lem:pvbs_complex_local_projector}
-    \lean{MPSTensor.parentInteraction_pvbs_complex_two_apply,
-        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}
+    \lean{MPSTensor.parentInteraction_pvbs_two_apply,
+        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_apply}
     \leanok
     \uses{def:pvbs_tensor,def:parent_interaction,def:parent_hamiltonian}
     For every complex parameter $q\in\mathbb C$, the canonical two-site PVBS
@@ -168,73 +72,62 @@ asymptotic tightness for every phase.
     and applying the window-swap identity yields (\ref{eq:pvbs_complex_ring_term}).
 \end{proof}
 
-\begin{lemma}[Complex-phase periodic occupation decomposition]
-    \label{lem:pvbs_complex_periodic_decomposition}
-    \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}
+\begin{lemma}[Periodic occupation decomposition]
+    \label{thm:pvbs_periodic_occupation}
+    \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For every nonzero complex parameter $q\in\mathbb C$ with modulus
-    $\mu=|q|>0$ and unit-modulus phase $q_0=q/|q|$, and every ring of length
-    $N\ge2$, the periodic PVBS parent Hamiltonian satisfies
+    Let $\mu\in\mathbb R$ and $|u|=1$. On every ring of $N\ge2$ sites, the
+    PVBS parent Hamiltonian satisfies
     \begin{align}
-        H_q & =\frac{2\mu}{1+\mu^2}H_{q_0}+
+        H_{\mu u} & =\frac{2\mu}{1+\mu^2}H_u+
         \frac{(\mu-1)^2}{1+\mu^2}\mathcal N,
-        \label{eq:pvbs_complex_periodic_decomp}
+                  & \mathcal N|\sigma\rangle  & =
+        \left(\sum_i\sigma_i\right)|\sigma\rangle.
+        \label{eq:pvbs_periodic_number}
     \end{align}
-    where $\mathcal N|\sigma\rangle=(\sum_{i=0}^{N-1}\sigma_i)|\sigma\rangle$
-    is the particle-number operator.
+    Every $q\in\mathbb C$ is of this form with $\mu=|q|$. The sum defining
+    $H_q$ contains both oriented windows when $N=2$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
-    At every bond $i$, (\ref{eq:pvbs_complex_ring_term}) gives identical
-    off-diagonal hopping terms in $h_{q,i}$ and
-    $\frac{2\mu}{1+\mu^2}h_{q_0,i}$ since
-    $q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{q_0}{2}$ and
-    $\bar q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{\bar q_0}{2}$. The diagonal
-    difference is
-    \begin{align}
-        (h_{q,i}-\tfrac{2\mu}{1+\mu^2}h_{q_0,i})v(\sigma)
-         & =\left(\frac{\mu^2-\mu}{1+\mu^2}\sigma_i
-        +\frac{1-\mu}{1+\mu^2}\sigma_{i+1}\right)v(\sigma).
-        \label{eq:pvbs_complex_bond_diff}
-    \end{align}
-    Summing (\ref{eq:pvbs_complex_bond_diff}) over $i\in\{0,\ldots,N-1\}$ and
-    reindexing $\sum_i\sigma_{i+1}=\sum_i\sigma_i$ by cyclic shift yields
-    (\ref{eq:pvbs_complex_periodic_decomp}).
+    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
+    By~(\ref{eq:pvbs_complex_ring_term}) the hopping terms of $h_{\mu u,i}$
+    and $\frac{2\mu}{1+\mu^2}h_{u,i}$ agree, and the diagonal terms differ by
+    $[(\mu^2-\mu)\sigma_i+(1-\mu)\sigma_{i+1}]/(1+\mu^2)$. Summing over the
+    ring, $\sum_i\sigma_{i+1}=\sum_i\sigma_i$
+    gives~(\ref{eq:pvbs_periodic_number}).
 \end{proof}
 
-\begin{theorem}[Uniform complex-phase periodic PVBS gap bound]
+\begin{theorem}[Uniform periodic PVBS gap bound]
     \label{thm:pvbs_complex_uniform_gap}
-    \lean{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex}
+    \lean{MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_decomposition,
+        MPSTensor.pvbs_particle_number_ge_norm_sq,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_lower_bound,
+        MPSTensor.pvbs_zero_of_mem_orthogonal_parent_kernel,
+        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For every complex parameter $q\in\mathbb C$ and every ring length $N\ge2$,
-    zero is an eigenvalue of $H_q$ and every nonzero eigenvalue of $H_q$ is at
-    least
+    For $q\in\mathbb C$ let $c(|q|)=(|q|-1)^2/(1+|q|^2)$. On every ring of
+    $N\ge2$ sites, a vector $v$ with zero vacuum amplitude satisfies
     \begin{align}
-        c(|q|) & =\frac{(|q|-1)^2}{1+|q|^2}.
+        \langle v,H_qv\rangle & \ge c(|q|)\,\|v\|^2.
         \label{eq:pvbs_complex_gap_bound}
     \end{align}
+    Consequently zero is an eigenvalue of $H_q$ and every nonzero eigenvalue
+    of $H_q$ is at least $c(|q|)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_periodic_decomposition,lem:pvbs_complex_local_projector,thm:pvbs_uniform_lower_gap,lem:pvbs_cyclic_geometry}
-    Because the vacuum lies in $\ker H_q$, zero is an eigenvalue and every
-    vector $v\perp\ker H_q$ has zero vacuum amplitude, so
-    $\langle v,\mathcal N v\rangle\ge\|v\|^2$. At $q=0$, summing
-    (\ref{eq:pvbs_complex_ring_term}) gives $H_0=\mathcal N$ and
-    $c(0)=1$, establishing the bound. For $q\ne0$, the unit-modulus parent
-    Hamiltonian $H_{q_0}$ is positive semidefinite and
-    (\ref{eq:pvbs_complex_periodic_decomp}) gives
-    \begin{align}
-        \langle v,H_qv\rangle
-         & =\frac{2|q|}{1+|q|^2}\langle v,H_{q_0}v\rangle
-        +c(|q|)\langle v,\mathcal Nv\rangle
-        \ge c(|q|)\|v\|^2
-        \label{eq:pvbs_complex_quadratic_lower}
-    \end{align}
-    for all $v\perp\ker H_q$, yielding (\ref{eq:pvbs_complex_gap_bound}).
+    \uses{thm:pvbs_periodic_occupation,thm:pvbs_periodic_parent}
+    The parent Hamiltonian $H_u$ is positive semidefinite and every nonvacuum
+    configuration contains at least one particle, so a vector with zero vacuum
+    amplitude satisfies $\langle v,\mathcal Nv\rangle\ge\|v\|^2$,
+    and~(\ref{eq:pvbs_periodic_number}) with $\mu=|q|$
+    gives~(\ref{eq:pvbs_complex_gap_bound}). The vacuum lies in $\ker H_q$, so
+    zero is an eigenvalue and every $v\perp\ker H_q$ has zero vacuum
+    amplitude. An eigenvector of a nonzero eigenvalue is orthogonal to the
+    kernel, so its eigenvalue is at least $c(|q|)$.
 \end{proof}
 
 \begin{definition}[Periodic one-particle dispersion and Fourier modes]
@@ -257,7 +150,7 @@ asymptotic tightness for every phase.
     for $N\ge1$ (with $\varepsilon_0^{\min}(\mu,\theta)=0$).
 \end{definition}
 
-\begin{lemma}[Exact complex-phase periodic one-particle dispersion]
+\begin{lemma}[Exact periodic one-particle dispersion]
     \label{lem:pvbs_complex_one_particle_fourier}
     \lean{MPSTensor.pvbsFourierMode_ne_zero,
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon,
@@ -281,7 +174,7 @@ asymptotic tightness for every phase.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
+    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
     On a configuration with a single particle at site $j$, only the bonds
     $(j,j+1)$ and $(j-1,j)$ are nonzero in (\ref{eq:pvbs_complex_ring_term}),
     giving $(|q|^2f_j-\bar q f_{j+1})/(1+|q|^2)+(f_j-qf_{j-1})/(1+|q|^2)$,
@@ -304,11 +197,11 @@ asymptotic tightness for every phase.
 \begin{theorem}[Phase-resonance sharpness and asymptotic tightness]
     \label{thm:pvbs_complex_periodic_exactness}
     \lean{MPSTensor.exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact_of_phase_pow_eq_one,
         MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact,
         MPSTensor.pvbsPeriodicMinDispersion_bounds,
         MPSTensor.tendsto_pvbsPeriodicMinDispersion,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_eventual_gap_le}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
     Let $\mu\ge0$ and $\theta\in\mathbb R$.
@@ -357,6 +250,28 @@ asymptotic tightness for every phase.
     bounds any eventual uniform gap constant $\gamma$ by
     $\gamma\le\varepsilon_N^{\min}(|q|,\arg q)$; taking $N\to\infty$ yields
     $\gamma\le c(|q|)$.
+\end{proof}
+
+\begin{theorem}[No uniform critical periodic gap]
+    \label{thm:pvbs_critical_gaplessness}
+    \lean{MPSTensor.exists_pvbsPeriodicDispersion_one_pos_le,
+        MPSTensor.not_exists_eventual_uniform_gap_pvbs_critical}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
+    Let $|q|=1$. For every $N\ge2$ some mode has
+    $0<\varepsilon_N(1,\arg q;m)\le1-\cos(2\pi/N)$. Hence there are no
+    $\delta>0$ and $N_0$ such that, on every ring of length
+    $N\ge\max\{N_0,1\}$, every nonzero eigenvalue of $H_q$ is at least
+    $\delta$. No zero gap above the kernel of a fixed finite ring is asserted.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_one_particle_fourier}
+    The angles $2\pi m/N+\arg q$ are spaced by $2\pi/N$, so modulo $2\pi$ one
+    of them lies in $(0,2\pi/N]\subseteq(0,\pi]$, where the cosine is
+    decreasing. This gives the mode, whose energy is an eigenvalue of $H_q$ by
+    Lemma~\ref{lem:pvbs_complex_one_particle_fourier}, and
+    $1-\cos(2\pi/N)\to0$.
 \end{proof}
 
 \subsection{Open-Chain One-Particle Exact Spectrum}
@@ -436,7 +351,7 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_local_projector}
+    \uses{lem:pvbs_local_projector}
     Unitarity of $U_\theta$ follows directly from
     $e^{-\mathrm{i}j\theta}e^{\mathrm{i}j\theta}=1$. Each nonwrapping bond
     $(i,i+1)$ of $H^{\mathrm{open}}_{q,N}$ coincides with the periodic bond
@@ -554,7 +469,7 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
 
 \begin{lemma}[Open-chain local terms and exact gap at $q=0$]
     \label{lem:pvbs_open_zero_gap}
-    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply,
+    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_apply,
         MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply,
         MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero,
         MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact}
@@ -581,7 +496,7 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
+    \uses{lem:pvbs_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
     Each nonwrapping bond term agrees with the periodic bond formula
     (\ref{eq:pvbs_complex_ring_term}) at $i<N-1$, giving
     (\ref{eq:pvbs_open_chain_term}). Setting $q=0$ reduces each bond term to
@@ -636,10 +551,7 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
 
 \begin{theorem}[Uniform multi-particle open-chain gap and phase dichotomy]
     \label{thm:pvbs_open_chain_uniform_gap}
-    \lean{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm,
-        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs,
-        MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one,
-        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
+    \lean{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
     \leanok
     \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es}
     For every complex parameter $q\in\mathbb C$, there exists $\gamma>0$ such
@@ -657,8 +569,7 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
     projector of the one-species PVBS tensor, hence
     $H^{\mathrm{open}}_{(q),1,N}=H^{\mathrm{open}}_{q,N}$ for every $N$.
     Specializing Theorem~\ref{thm:pvbs_multi_open_uniform_gap} to $n=1$
-    therefore yields the equivalence immediately, along with the $|q|>1$,
-    $|q|\ne1$, and $|q|=1$ consequences.
+    therefore yields the equivalence.
 \end{proof}
 
 \subsection{Multi-Species PVBS Model, Ground Space, and Periodic Obstructions}
@@ -808,7 +719,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_cyclic_geometry,lem:pvbs_complex_local_projector}
+    \uses{lem:pvbs_cyclic_geometry,lem:pvbs_local_projector}
     Since $h_{\vec q,\eta}$ is the matrix representation of the orthogonal
     projection onto $(\mathcal G_{\vec q,\eta}^{(2)})^\perp$, it is a positive
     semidefinite Hermitian projection. Define $w(a,b)=S_{\vec q,\eta}(a,b,v(a,b),v(b,a))$.
@@ -841,7 +752,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     (\ref{eq:pvbs_multi_ring_commute}) and (\ref{eq:pvbs_multi_open_commute}).
     When $n=1$ (or on configurations supported on $\{0,i\}$), $\tilde q_0=1$ and
     $\tilde\eta_{0,i}=\tilde\eta_{i,0}=1$ reduce (\ref{eq:pvbs_multi_local_step})
-    to the one-species formula of Lemma~\ref{lem:pvbs_complex_local_projector},
+    to the one-species formula of Lemma~\ref{lem:pvbs_local_projector},
     establishing (\ref{eq:pvbs_multi_n1_recovery}).
 \end{proof}
 
@@ -927,10 +838,10 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_complex_local_projector,lem:pvbs_complex_one_particle_fourier,lem:pvbs_open_one_particle_factorization,thm:pvbs_open_one_particle_spectrum}
+    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_local_projector,lem:pvbs_complex_one_particle_fourier,lem:pvbs_open_one_particle_factorization,thm:pvbs_open_one_particle_spectrum}
     On any configuration $\sigma\in\{0,i\}^N$, the local step
     (\ref{eq:pvbs_multi_local_step}) reduces on every nearest-neighbour bond to
-    the one-species bond formula of Lemma~\ref{lem:pvbs_complex_local_projector}
+    the one-species bond formula of Lemma~\ref{lem:pvbs_local_projector}
     at $q=q_i$, while for $\sigma\notin\{0,i\}^N$ the swapped configuration also
     lies outside $\{0,i\}^N$ and both sides vanish. Summing over cyclic or open
     bonds yields (\ref{eq:pvbs_multi_ring_intertwine}) and
@@ -1273,6 +1184,8 @@ dichotomy.
         MPSTensor.pvbsMultiOpenGroundState_snoc_decomp,
         MPSTensor.inner_pvbsMultiOpenGroundState_self,
         MPSTensor.norm_sq_pvbsMultiOpenGroundState,
+        MPSTensor.norm_pvbsMultiAppendVec,
+        MPSTensor.norm_pvbsMultiSnocVec,
         MPSTensor.pvbsPartitionFn_nonneg,
         MPSTensor.pvbsPartitionFn_pos,
         MPSTensor.pvbsPartitionFn_empty,
@@ -1302,6 +1215,9 @@ dichotomy.
               \end{align}
         \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
               $Z_N(S)>0$ whenever $|S|\le N$ and $\forall i,\,q_i\ne0$.
+              Concatenation is multiplicative on norms,
+              $\|u\otimes_{\mathrm{app}}v\|=\|u\|\,\|v\|$ and
+              $\|u\otimes\ket c\|=\|u\|$.
         \item The partition functions satisfy the exact splitting and step
               identities
               \begin{align}
@@ -1343,8 +1259,10 @@ dichotomy.
     positions in $\sigma_2$ by $K$ contributes $\prod_{j\in S\setminus A}q_j^K$,
     giving (\ref{eq:pvbs_multi_append_decomp}). Specializing to $L=1$ yields
     (\ref{eq:pvbs_multi_snoc_decomp}). Since $|\eta_{ij}|=1$, summing squared
-    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$ and
-    implies (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
+    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$. The
+    amplitudes of a concatenation are products of amplitudes, which gives the
+    norm identities, and these
+    imply (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
     by orthogonality of distinct species decompositions. For
     (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
     is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$

@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Algebra.Cohomology.CocycleCohomology
 
 /-!
 # Virtual representation theorem for injective MPS
@@ -63,6 +64,8 @@ symmetric tensor, independent of the gauge parametrisation.
   spin systems*, Phys. Rev. B 83, 035107 (2011)
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix BigOperators
@@ -71,7 +74,8 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-private abbrev invMat (Y : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
+/-- The matrix of the inverse of an invertible matrix. -/
+abbrev invMat (Y : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   ((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
 
 /-! ### Virtual representation theorem -/
@@ -192,9 +196,9 @@ gauge uniqueness gives `X₂(g⁻¹) = f(g) · X₁(g⁻¹)` for some scalar
 `f(g) ∈ ℂˣ`. Substituting into the projective multiplication law gives
 `ω₂(g,h) = f(g) * f(h) * f(g*h)⁻¹ * ω₁(g,h)`. -/
 theorem cohomologousTo_of_isInjective
-    (A : MPSTensor d D)
+    {α : Type*} [Fintype α] [DecidableEq α] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ)
+    (U : G →* Matrix α α ℂ)
     (hD : 0 < D)
     {ω₁ ω₂ : ScalarCocycle G}
     {ρ₁ : ProjectiveRepresentation (D := D) ω₁}

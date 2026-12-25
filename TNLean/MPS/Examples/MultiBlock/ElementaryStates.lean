@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.GHZSectors
-import TNLean.MPS.Examples.MultiBlock.RepeatedBlock
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Examples.MultiBlock.GHZSectors
+public import TNLean.MPS.Examples.MultiBlock.RepeatedBlock
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.GHZ
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # GHZ and product states: the upper-triangular sources generate the review's states
@@ -52,6 +56,8 @@ The tensors `ghzB` and `repB` were first recorded as Examples B and C of
 `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex` (lines 939–995,
 `ex:p5ft-ghz` and `ex:p5ft-jordan`); these are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 

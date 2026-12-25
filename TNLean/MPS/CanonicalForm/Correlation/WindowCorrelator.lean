@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Kraus.Transfer
-import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Correlators of block observables in a translation-invariant matrix product state
@@ -33,6 +32,8 @@ on virtual matrices.
   tensor product of block observables is the composition of the two maps.
 * `inner_mpvState_placeAlong_chainWindow_mul`: the two-window trace formula.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -136,8 +137,8 @@ theorem physicalObservableTransfer_one (A : MPTensor α (Fin D)) (L : ℕ) :
   intro Z
   rw [Kraus.mapLM_pow_apply, physicalObservableTransfer_apply]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul])
-    (by simp), Matrix.one_apply_eq, one_smul]
+  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul]),
+  Matrix.one_apply_eq, one_smul]
 
 end BlockObservables
 

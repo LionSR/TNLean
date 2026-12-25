@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Character.Twirl
+public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-import QICLean.Representation.Character.Twirl
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -28,6 +29,8 @@ lines 1015–1029. The contraction is the actual oriented torus bond network.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 

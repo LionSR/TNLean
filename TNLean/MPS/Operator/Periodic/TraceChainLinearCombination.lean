@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
+module
+
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
@@ -13,6 +15,8 @@ Diagonal blocks combine a finite family of site-dependent operator tensors. The 
 dimension is multiplied by the number of summands, rather than raised to that number.
 Supporting ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff`, lines 1262–1268.
 -/
+
+@[expose] public section
 
 open Matrix
 

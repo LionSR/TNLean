@@ -3,10 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+module
+
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Rate of convergence of the positive part
@@ -52,6 +63,8 @@ feeds the telescoping estimate in
 * arXiv:2307.01696, eqs. (5) and (8), and Lemma 1 and eq. (S9) for the range `0 < γ < 1/2`.
 * arXiv:2606.24475, App. B3, eqs. (S27)–(S38), for the Lipschitz step.
 -/
+
+@[expose] public section
 
 open MPTensor
 

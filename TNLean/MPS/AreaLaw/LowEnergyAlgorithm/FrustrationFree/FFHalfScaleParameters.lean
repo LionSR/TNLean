@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Half-scale frustration-free parameters and improving family for the printed `D s²` node bound
@@ -36,6 +45,8 @@ give norm up to `4 ℓ' + 6` and cutwise operator Schmidt rank at most
 `δ < 1`, where it is defined; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix
@@ -72,7 +83,8 @@ theorem exists_ff_half_scale_scalar_parameters :
   have hd1 : (1 : ℝ) ≤ d := by linarith only [hdR]
   have hlogd : 0 ≤ Real.log (d : ℝ) := Real.log_nonneg hd1
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
-  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogd, hlogg]
+  have hu : u = 1 + Real.log (d : ℝ) + Real.log (1 / g) := rfl
+  have hu1 : 1 ≤ u := by linarith only [hu, hlogd, hlogg]
   have hu2g : 1 ≤ u ^ 2 / g := by
     rw [le_div_iff₀ hg]
     nlinarith only [hu1, hg, hg1]
@@ -84,6 +96,14 @@ theorem exists_ff_half_scale_scalar_parameters :
   have hℓ'21 : 21 ≤ ℓ' := by
     exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ (ℓ' : ℝ))
   have hℓLower : (2 * A₀ + 2) * u ^ 2 / g ≤ (ℓ : ℝ) := Nat.le_ceil _
+  have hℓlt : (ℓ : ℝ) < (2 * A₀ + 2) * u ^ 2 / g + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hD : D = (d * ℓ ^ 2) ^ (22 * ℓ) := rfl
+  have hD' : D' = (d * ℓ' ^ 2) ^ (22 * ℓ') := rfl
+  change A₀ * u ^ 2 / g ≤ (ℓ' : ℝ) at hlower'
+  change (ℓ' : ℝ) ≤ (A₀ + 1) * u ^ 2 / g at hupper'
+  replace htrade' : ∀ m : ℝ, 0 < m → m ≤ 2 * 720 * (ℓ' : ℝ) → (D' : ℝ) ^ 12 *
+      (4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt (4 * g / 5 / m)))) ≤ 1 / 100000 := htrade'
+  clear_value D D' ℓ ℓ' u
   have h2ℓ'R : (2 * ℓ' : ℝ) ≤ (ℓ : ℝ) := by
     calc (2 * ℓ' : ℝ) ≤ 2 * ((A₀ + 1) * u ^ 2 / g) := by linarith only [hupper']
       _ = (2 * A₀ + 2) * u ^ 2 / g := by ring
@@ -91,11 +111,8 @@ theorem exists_ff_half_scale_scalar_parameters :
   have h2ℓ' : 2 * ℓ' ≤ ℓ := by exact_mod_cast h2ℓ'R
   have hℓ21 : 21 ≤ ℓ := by omega
   have hℓUpper : (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := by
-    have hlt : (ℓ : ℝ) < (2 * A₀ + 2) * u ^ 2 / g + 1 :=
-      Nat.ceil_lt_add_one (by positivity)
-    have hsplit : ((2 * A₀ + 2) + 1) * u ^ 2 / g = (2 * A₀ + 2) * u ^ 2 / g + u ^ 2 / g := by
-      ring
-    linarith only [hlt, hu2g, hsplit]
+    rw [show ((2 * A₀ + 2) + 1) * u ^ 2 / g = (2 * A₀ + 2) * u ^ 2 / g + u ^ 2 / g by ring]
+    linarith only [hℓlt, hu2g]
   have hℓ3R : (ℓ : ℝ) ≤ 3 * (ℓ' : ℝ) := by
     calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
       _ ≤ (3 * A₀) * u ^ 2 / g := by
@@ -110,15 +127,15 @@ theorem exists_ff_half_scale_scalar_parameters :
   have hbase : 2 ≤ d * ℓ ^ 2 := by
     have : 1 ≤ ℓ ^ 2 := Nat.one_le_pow 2 ℓ (by omega)
     nlinarith only [hd, this]
-  have hD2 : 2 ≤ D := Nat.one_lt_pow (by omega : 22 * ℓ ≠ 0) (by omega)
+  have hD2 : 2 ≤ D := hD ▸ Nat.one_lt_pow (by omega : 22 * ℓ ≠ 0) hbase
   have hD'sq : D' ^ 2 ≤ D := by
     calc D' ^ 2 = (d * ℓ' ^ 2) ^ (22 * ℓ' * 2) := by
-            dsimp only [D']
-            rw [← pow_mul]
+            rw [hD', ← pow_mul]
       _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ' * 2) :=
             Nat.pow_le_pow_left (Nat.mul_le_mul_left d (Nat.pow_le_pow_left (by omega) 2)) _
       _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ) :=
             Nat.pow_le_pow_right (by omega) (by omega)
+      _ = D := hD.symm
   have hD6 : D ^ 6 ≤ D' ^ 36 := by
     have h9 : d * ℓ ^ 2 ≤ (d * ℓ' ^ 2) ^ 2 := by
       have hℓsq : ℓ ^ 2 ≤ 9 * ℓ' ^ 2 := by nlinarith only [hℓ3]
@@ -128,13 +145,12 @@ theorem exists_ff_half_scale_scalar_parameters :
         _ ≤ (d * ℓ' ^ 2) * (d * ℓ' ^ 2) := Nat.mul_le_mul_right _ hdℓ
         _ = (d * ℓ' ^ 2) ^ 2 := by ring
     calc D ^ 6 = (d * ℓ ^ 2) ^ (22 * ℓ * 6) := by
-            dsimp only [D]
-            rw [← pow_mul]
+            rw [hD, ← pow_mul]
       _ ≤ ((d * ℓ' ^ 2) ^ 2) ^ (22 * ℓ * 6) := Nat.pow_le_pow_left h9 _
       _ = (d * ℓ' ^ 2) ^ (2 * (22 * ℓ * 6)) := by rw [← pow_mul]
       _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ' * 36) :=
             Nat.pow_le_pow_right (by omega) (by omega)
-      _ = D' ^ 36 := by dsimp only [D']; rw [pow_mul]
+      _ = D' ^ 36 := by rw [hD', pow_mul]
   -- Logarithmic upper bound on `D`.
   have hlogD : Real.log (D : ℝ) ≤
       22 * ((2 * A₀ + 2) + 1) * (6 + 2 * Real.log ((2 * A₀ + 2) + 1)) / g * u ^ 3 := by
@@ -158,11 +174,11 @@ theorem exists_ff_half_scale_scalar_parameters :
       have hsum : Real.log (d : ℝ) + 2 * Real.log (ℓ : ℝ) ≤
           2 * Real.log (C + 1) + 6 * u - 4 := by
         have h1 : Real.log (d : ℝ) + 2 * Real.log (1 / g) ≤ 2 * u := by
-          dsimp only [u]; linarith only [hlogd, hlogg]
+          linarith only [hu, hlogd, hlogg]
         linarith only [hlogℓ, hlogu, h1]
       nlinarith only [hsum, hlogC0, hu1]
     have hlogD_eq : Real.log (D : ℝ) = (22 * (ℓ : ℝ)) * Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2) := by
-      dsimp only [D]
+      rw [hD]
       push_cast
       rw [Real.log_pow]
       push_cast
@@ -193,9 +209,7 @@ theorem exists_ff_half_scale_scalar_parameters :
               push_cast
               ring
         _ ≤ 2 * u := by
-              have h2 := Real.log_two_lt_d9
-              dsimp only [u]
-              linarith only [h2, hlogg]
+              linarith only [hu, Real.log_two_lt_d9, hlogg]
     have hℓ1R : (1 : ℝ) ≤ ℓ := by exact_mod_cast (show 1 ≤ ℓ by omega)
     set X : ℝ := ((2 * A₀ + 2) + 1) * u ^ 2 / g
     have hsq : (ℓ : ℝ) ^ 2 + 1 ≤ 2 * X ^ 2 := by nlinarith only [hℓ1R, hℓUpper]
@@ -246,7 +260,7 @@ theorem exists_ff_half_scale_scalar_parameters :
       _ = ((D' : ℝ) ^ 12 * (4 * Real.exp (-E'))) ^ 3 := (mul_pow _ _ 3).symm
       _ ≤ (1 / 100000 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) htr 3
       _ ≤ 1 / 100000 := by norm_num
-  exact ⟨hℓ'21, hℓ21, h2ℓ', hℓ3, hD2, hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
+  exact ⟨hℓ'21, hℓ21, h2ℓ', hℓ3, hD2, hD' ▸ hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
 
 /-- Single-base printed-node round and leaf-dimension arithmetic for the frustration-free tree with
 `c = ⌈log_D s⌉` and `count = D^c * s ≤ D * s²`. Auxiliary to ALVV, arXiv:1602.08828v2,
@@ -357,19 +371,6 @@ private theorem exists_supportProj_interaction {L q : ℕ}
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
 
-/-- Identification of the exterior-first tensor isometry of `exists_long_frustrationFree_family`
-with `Entropy.regionTensorCoordinates`. -/
-private theorem exteriorFirst_eq_regionTensorCoordinates {L q : ℕ} (I : Finset (Fin L)) :
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) I).trans
-          (Equiv.prodComm (I → Fin q) ({v // v ∉ I} → Fin q)))).trans
-      ((EuclideanSpace.basisFun ({v // v ∉ I} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (I → Fin q) ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ ({v // v ∉ I} → Fin q))
-        (EuclideanSpace ℂ (I → Fin q))) =
-    Entropy.regionTensorCoordinates q I :=
-  (Entropy.regionTensorCoordinates_eq_exteriorFirst q I).symm
-
 /-- **The half-scale frustration-free improving family in region coordinates on long intervals.**
 Under the hypotheses of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855, with local
 dimension `q ≥ 2` and universal constant `A ≥ 1`, let `g = min γ 1`, `d = max q 2`,
@@ -448,7 +449,6 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
       have : ℓ' ^ 2 ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ'le 2
       omega
     exact (hrank' j c).trans hpow
-  · rw [exteriorFirst_eq_regionTensorCoordinates I] at himprove
-    exact himprove
+  · exact himprove
 
 end TNLean.MPS.AreaLaw.ALVV

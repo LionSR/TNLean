@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Boundary-dressed uniqueness of rectangular reductions
@@ -17,6 +25,8 @@ assert equalities between the rectangular boundary matrices themselves.
 Source: Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Theorem 22,
 `cornerproblem.tex` lines 3156--3162 and proof at lines 4007--4035.
 -/
+
+@[expose] public section
 
 open MPTensor
 

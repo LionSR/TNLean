@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.CyclicTrace
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Tensor.Gauge.FiniteLength
 import TNLean.MPS.Tensor.Physical.Blocking
 
@@ -27,6 +30,8 @@ MPV families into a virtual gauge.
   a scalar depending on the group element and the chain length
 * `MPSTensor.blockKronAction` : the on-site representation lifted to the blocked
   physical space by the Kronecker power of each group element's physical action
+* `MPSTensor.blockUnitaryPhysicalAction`, `MPSTensor.unitaryRepReindex` : the tensor power of a
+  unitary on-site representation, and a unitary representation in a relabelled basis
 
 ## Main results
 
@@ -47,6 +52,8 @@ MPV families into a virtual gauge.
 * Pérez-García et al., *String order and symmetries in quantum spin lattices*,
   arXiv:0802.0447
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -201,5 +208,40 @@ theorem isOnSiteSymmetric_block
   intro g
   rw [twistedTensor_block_comm]
   exact (hSymm g).block L
+
+/-! ### Unitary representations on blocked and relabelled physical spaces -/
+
+/-- The tensor-power on-site unitary representation in the blocked physical
+coordinates. Source context: arXiv:1606.00608, lines 318–344. -/
+noncomputable def blockUnitaryPhysicalAction
+    {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
+    (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
+    G →* Matrix.unitaryGroup (Fin L → α) ℂ where
+  toFun g := ⟨Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ),
+    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ (U g).property⟩
+  map_one' := by
+    apply Subtype.ext
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U 1 : Matrix α α ℂ)) = 1
+    rw [map_one]
+    exact Matrix.piKronecker_one
+  map_mul' g h := by
+    apply Subtype.ext
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U (g * h) : Matrix α α ℂ)) =
+      (Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ)) *
+        (Matrix.piKronecker fun _ : Fin L ↦ (U h : Matrix α α ℂ))
+    rw [map_mul]
+    exact (Matrix.piKronecker_mul _ _).symm
+
+/-- A unitary physical representation transported along an equivalence of
+alphabets, by simultaneous reindexing of rows and columns. -/
+def unitaryRepReindex {G α β : Type*} [Group G] [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] (e : α ≃ β) (U : G →* Matrix.unitaryGroup α ℂ) :
+    G →* Matrix.unitaryGroup β ℂ where
+  toFun g := ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
+    Matrix.reindex_mem_unitaryGroup e _ (U g).property⟩
+  map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
+  map_mul' g h := by
+    ext1
+    simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
 
 end MPSTensor

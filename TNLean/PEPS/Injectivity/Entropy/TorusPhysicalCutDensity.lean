@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
 import QICLean.Entropy.Renyi.FlatDensityEntropy
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 
 /-!
@@ -16,13 +23,11 @@ Their product Gram factors are derived locally and are independent of all
 closure labels and coherent coefficients. The density transfer therefore uses
 one physical embedding for the whole closure family.
 
-**Scope restriction (geometric winding data):** The common-density theorem
-assumes actual simple connectedness, rooted spanning trees, and fixed complement
-loops with matching winding, in the native simple-graph regime where both torus
-dimensions are at least three. Exterior routing from the paper's full disk
-hypotheses remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No physical range surjectivity or global Gram identity is assumed.
+**Scope restriction (geometric winding data):** The common-density theorem assumes actual simple
+connectedness, rooted spanning trees, and fixed complement loops with matching winding, in the
+native simple-graph regime where both torus dimensions are at least three. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No physical range surjectivity or
+global Gram identity is assumed.
 
 Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 
@@ -31,6 +36,8 @@ Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -42,8 +49,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -93,19 +98,7 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f)) :
+    {n : ℕ} (K : TorusCutCoordinates R n) :
     ∃ ρ : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ,
       ∀ {I : Type*} [Fintype I] (pairs : I → G × G)
         (_hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ),
@@ -128,7 +121,8 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
   let T := regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => torusIncidentSite a v α s)
   let P := regionPhysicalProductMatrix R
     (fun v => regularLegProjector (G := G) (IncidentEdge Γₜ v))
-  let ρ₀ := regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e
+  let ρ₀ := regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+    K.regionTree_isTree K.regionRoot K.boundaryEquiv
   refine ⟨normalizedPhysicalImageDensity cR T ρ₀, ?_⟩
   intro I _ pairs hcomm μ hne
   let u i := torusClosureEdgeAssignment (width := width) (height := height)
@@ -164,7 +158,7 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
     apply hMne
     rw [hImage, hz, Matrix.mul_zero, Matrix.zero_mul]
   have hn := torusControlledCut_normalized_reducedMatrix (G := G)
-    R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind pairs hcomm μ hCne
+    R hSC K pairs hcomm μ hCne
   have hnEq : (C * C.conjTranspose).trace⁻¹ • (C * C.conjTranspose) = ρ₀ := hn.2.1
   have hPC : P * C = C := by
     simp only [P, C, Matrix.mul_sum, Matrix.mul_smul,
@@ -175,7 +169,8 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
       rw [Matrix.mul_smul, ← Matrix.mul_assoc, hPC]
     rw [hnEq] at hs
     exact hs
-  have hρ := regularReferenceBoundaryDensity_properties (G := G) R TR hTR htreeR oR e
+  have hρ := regularReferenceBoundaryDensity_properties (G := G) R K.regionTree
+    K.regionTree_le K.regionTree_isTree K.regionRoot K.boundaryEquiv
   have hG : (T.conjTranspose * T) * ρ₀ = (cR : ℂ) • ρ₀ := by
     rw [hGram, Matrix.smul_mul, hPρ]
   have hflat : ρ₀ * ρ₀ = (((Fintype.card G : ℝ) ^ n : ℝ) : ℂ)⁻¹ • ρ₀ := by

@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Nonwrapping interaction windows under physical blocking
@@ -42,6 +47,8 @@ invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, site regrouping at lines
 825--836 and the local observable convention in Section 3.
 -/
+
+@[expose] public section
 
 section
 

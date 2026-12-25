@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Bell.LabelDimensionRemainder
+module
+
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
 
 /-!
@@ -31,6 +34,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_sharp_lower_norm`: sharp lower bounds for
   the actual fill and charge roots.
 -/
+
+@[expose] public section
 
 noncomputable section
 

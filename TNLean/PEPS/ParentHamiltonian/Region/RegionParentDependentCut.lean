@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+module
+
+public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 
 /-!
 # Existing regional parent constraints give genuine dependent cut witnesses
@@ -26,6 +30,8 @@ Source: SCP10, arXiv:1001.3807, the regional parent conditions in Theorem 5.4.
 This is the coordinate passage preceding rectangle growth, not the subsequent
 microscopic-parent to four-seam intersection theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -158,13 +164,11 @@ section GraphDependentRegionSupport
 open ManyBody (Edge)
 open scoped Matrix
 
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev Noninternal (R : Finset V) := {e : Edge Γ // ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)}
-private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 private def regionSplit (A : Tensor Γ d) (R : Finset V) :
     RegionIncidentConfig A R ≃
-      ((e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val)) × RegionBoundaryConfig A R where
+      ((e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val)) × RegionBoundaryConfig A R where
   toFun η := (fun e ↦ η ⟨e.val, Or.inl e.property.1⟩, regionIncidentBoundaryLabel A R η)
   invFun p e := if hi : e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R then p.1 ⟨e.val, hi⟩ else
     p.2 ⟨e.val, ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge e.property hi⟩
@@ -179,12 +183,12 @@ private def regionSplit (A : Tensor Γ d) (R : Finset V) :
 private theorem openRegionWeight_eq_sum_internal (A : Tensor Γ d) (R : Finset V)
     (μ : RegionBoundaryConfig A R) (σ : RegionPhysicalConfig (d := d) R) :
     openRegionWeight A R μ σ =
-      ∑ ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val),
+      ∑ ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val),
         regionIncidentWeight A R ((regionSplit A R).symm (ξ, μ)) σ := by
   classical
   unfold openRegionWeight
   rw [← (regionSplit A R).symm.sum_comp, Fintype.sum_prod_type]
-  have hb (ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val))
+  have hb (ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val))
       (ζ : RegionBoundaryConfig A R) :
       regionIncidentBoundaryLabel A R ((regionSplit A R).symm (ξ, ζ)) = ζ :=
     congrArg Prod.snd ((regionSplit A R).apply_symm_apply (ξ, ζ))
@@ -193,7 +197,7 @@ private theorem openRegionWeight_eq_sum_internal (A : Tensor Γ d) (R : Finset V
 
 private def insertedBoundary (A : Tensor Γ d) (R : Finset V)
     (ζ : (e : Noninternal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))
-    (e : Boundary (Γ := Γ) R) : Fin (A.bondDim e.val) :=
+    (e : RegionBoundaryEdge Γ R) : Fin (A.bondDim e.val) :=
   if e.val.val.1 ∈ R then (ζ ⟨e.val, boundary_not_internal R e⟩).2
   else (ζ ⟨e.val, boundary_not_internal R e⟩).1
 
@@ -215,7 +219,7 @@ private theorem sum_identity_pairs {I : Type*} [Fintype I] [DecidableEq I]
 
 omit [Fintype V] in
 private theorem assembled_region_labels (A : Tensor Γ d) (R : Finset V)
-    (ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val))
+    (ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val))
     (ζ : (e : Noninternal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))
     (v : {v : V // v ∈ R}) (e : IncidentEdge Γ v.val) :
     (endpointPairEquiv (graphBondAlphabet A)).symm
@@ -257,10 +261,10 @@ theorem graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one
     (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *
       ∏ v : {v : V // v ∉ R}, A.component v.val (outsideLabels A R ζ v)
         (τ ⟨v.val, by simp [v.property]⟩)
-  have hk (ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))
+  have hk (ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))
       (ζ : (e : Noninternal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val)) :
       (∏ e, K e (E.symm (ξ, ζ) e).1 (E.symm (ξ, ζ) e).2) =
-        (∏ e : Internal (Γ := Γ) R,
+        (∏ e : RegionInternalEdge Γ R,
           (1 : Matrix (Fin (A.bondDim e.val)) (Fin (A.bondDim e.val)) ℂ) (ξ e).1 (ξ e).2) *
         ∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2 := by
     rw [← Fintype.prod_subtype_mul_prod_subtype
@@ -272,7 +276,7 @@ theorem graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one
     · apply Finset.prod_congr rfl
       intro e _
       simp [E, e.property]
-  have hv (ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val))
+  have hv (ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val))
       (ζ : (e : Noninternal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))
       (σ : RegionPhysicalConfig (d := d) R) :
       (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *
@@ -333,7 +337,7 @@ theorem graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one
     simp_rw [hk, mul_assoc]
     rw [sum_identity_pairs]
     calc
-      _ = ∑ ξ : (e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val),
+      _ = ∑ ξ : (e : RegionInternalEdge Γ R) → Fin (A.bondDim e.val),
           c ζ * regionIncidentWeight A R
             ((regionSplit A R).symm (ξ, insertedBoundary A R ζ)) σ :=
         Finset.sum_congr rfl fun ξ _ ↦ hv ξ ζ σ

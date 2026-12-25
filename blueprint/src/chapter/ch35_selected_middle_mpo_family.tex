@@ -123,7 +123,7 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     \label{thm:selected_common_natural_cardinality}
     \lean{TNLean.MPS.AreaLaw.actual_common_physical_mpo_card_le}
     \leanok
-    \uses{thm:selected_middle_collar_cardinality,thm:two_marker_middle_cardinality,def:physical_interval_complement_coordinates}
+    \uses{thm:selected_middle_collar_cardinality, def:physical_interval_complement_coordinates}
     Retain the geometric data and positions above, and suppose $q\ge1$ and
     $k\ge1$. For arbitrary nonnegative $i,j,n$, the numerical implication
     \begin{align}
@@ -135,7 +135,7 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     holds. No low-frequency restriction is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:selected_middle_collar_cardinality,thm:two_marker_middle_cardinality,def:physical_interval_complement_coordinates}
+    \uses{thm:selected_middle_collar_cardinality, def:physical_interval_complement_coordinates}
     The collar bound gives $\rho\le q^{4\ell}$, and hence
     $\rho^2\le q^{8\ell}$. With $m=i+j$ and $v=k+1$, the middle index count is
     at most $2^m q^{2m}v^{m+1}$. Since $v\ge2$, it is at most

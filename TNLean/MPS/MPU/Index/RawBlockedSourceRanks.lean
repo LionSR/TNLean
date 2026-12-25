@@ -3,9 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.BlockingRanks
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import QICLean.Kraus.Transfer
 
 /-!
 # Raw blocked source-cut rank stabilization for arbitrary MPUs
@@ -66,6 +78,8 @@ and stabilizes raw source ranks across nonminimal compositions `mulTensor U₁ U
   `prop:continuity-index`, Theorem `IndexTh`).
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

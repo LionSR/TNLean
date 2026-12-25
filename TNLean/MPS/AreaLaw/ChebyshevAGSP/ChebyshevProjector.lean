@@ -3,20 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-import Mathlib.Data.Finset.NoncommProd
-import QICLean.Algebra.Combinatorics.DyadicBlock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
 import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Chebyshev filters of a truncated chain
@@ -31,6 +31,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 The favorable parameter optimization in the source is not asserted here;
 the explicit rank certificate retains its logarithmic degree dependence.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono)
 

@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Finset.SymmDiff
 
 /-!
 # A common prescribed-middle family over finite sampling nodes
@@ -42,6 +40,8 @@ of the cited proposition remain separate.
 Supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1311–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (disjoint_interval_interval interval interval_mono mem_interval)
 

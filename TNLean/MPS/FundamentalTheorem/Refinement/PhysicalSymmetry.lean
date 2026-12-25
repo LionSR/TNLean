@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 
 /-!
 # Physical symmetries of a block tensor in irreducible form
@@ -42,6 +46,8 @@ itself, not for a chosen basis of periodic tensors.
   form II, lines 313--332; `thm:bdequal`, lines 643--693; Section 4.2,
   lines 828--845.
 -/
+
+@[expose] public section
 
 open MPTensor
 

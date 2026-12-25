@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongWordAlgebra
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongWordAlgebra
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # Core Ping-Pong MPO, gap splitting, and word expansion
@@ -25,6 +25,8 @@ arXiv:1602.08828v2, Proposition 5.7 (`prop:Cheby-AGSP-eff`, lines 1311–1333); 
 `docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval mem_interval)
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker Matrix
@@ -35,7 +37,9 @@ namespace TNLean.MPS.AreaLaw
 
 /-! ## Word splitting into inter-core gaps and `2 ^ |A ∩ B|` interleaving count -/
 
-private def splitGaps : List (Fin 3) → List (List Bool)
+/-- The `Bool` words between consecutive zeros of a word over `Fin 3`, with `1` read as `false` and
+`2` as `true`. -/
+def splitGaps : List (Fin 3) → List (List Bool)
   | [] => [[]]
   | 0 :: tl => [] :: splitGaps tl
   | 1 :: tl =>
@@ -364,7 +368,9 @@ def pingPongCoreLen (B k : ℕ) : ℕ :=
 def pingPongMidCut (B k : ℕ) : ℕ :=
   1 + wordSiteCount 2 k + wordSiteCount B k
 
-private def pingPongCoreFactor {q : ℕ} (hq : 2 ≤ q) (B k : ℕ)
+/-- The factor at position `v` of the ping-pong core: end projections, and between them the
+generators of the free word algebra. -/
+def pingPongCoreFactor {q : ℕ} (hq : 2 ≤ q) (B k : ℕ)
     (α : Fin 2) (b : Fin B) (β : Fin 2) (v : Fin (pingPongCoreLen B k)) :
     Matrix (Fin q) (Fin q) ℂ :=
   let NL := wordSiteCount 2 k
@@ -456,7 +462,7 @@ theorem pingPongCoreMPO_isOpenMPS {q B : ℕ} (hq : 2 ≤ q) (hB : 2 ≤ B) (k :
     simp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.kroneckerMap_apply, singleSiteProductOp]
     rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_coe_sort S, ← Finset.prod_coe_sort Sᶜ]
-    congr 1
+    refine congrArg₂ (· * ·) ?_ ?_
     · refine Finset.prod_congr rfl fun v _ ↦ ?_
       simp [ManyBody.cutEquiv, v.property]
     · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)

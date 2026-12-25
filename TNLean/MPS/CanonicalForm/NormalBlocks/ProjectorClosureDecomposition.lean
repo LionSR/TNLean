@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Direct-sum decomposition under invariant-projector closure
@@ -33,6 +35,8 @@ carried out in `TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral`;
 positive-length treatment of zero blocks is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

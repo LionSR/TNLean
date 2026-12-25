@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.CycleArcRegion
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+module
+
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 
 /-!
 # Blocking data for normal MPS on the cycle graph
@@ -37,6 +40,8 @@ Section 3, Lemma labelled `injective_union`, lines 1322--1404).
   Section 3, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

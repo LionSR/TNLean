@@ -96,11 +96,9 @@ modules of their own arguments; the lemmas about arbitrary matrices, operators, 
 entropies used there belong to QICLean.
 
 **The archive.** `TNLean/Archive` belongs to no layer: no production module imports it, and it is
-excluded from the root import and from the checks. It holds two Perron--Frobenius counterexamples
-cited in `docs/counterexamples.md`, the separation counterexample `BlockSepCounterexample`, and the
-alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart is
-`MPS/Transfer/Irreducible/BlockingViaAdjoint`. Deleting it, or moving the cited counterexamples into
-`Examples`, is the maintainer's decision.
+excluded from the root import and from the checks. It holds three counterexamples cited in
+`docs/counterexamples.md`: two on Perron--Frobenius theory and the separation counterexample
+`BlockSepCounterexample`. Moving them into `Examples` is the maintainer's decision.
 
 ## Directories
 
@@ -160,11 +158,11 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/CanonicalForm/TraceQuotient` | trace-quotient algebras of finite-ring trace data: algebra recovery, letter coordinates, continuity, framed left ideals |
 | `MPS/CanonicalForm/VerticalForm` | vertical canonical form of an MPO tensor: inserted tensors, first-site actions and their blocking, doubled-index overlap, sector traces |
 | `MPS/FundamentalTheorem` | the theorem for injective tensors up to a phase, the algebra equivalence of block tensors, time-reversal and reflection indices |
-| `MPS/FundamentalTheorem/Arbitrary` | the fundamental theorem for arbitrary tensors and its corollaries: reduction pairs, completely reducible tensors, block-diagonal commutant, weighted sums, class form and class weights, gauge scalars, proportional and classical dependent-state theorems |
+| `MPS/FundamentalTheorem/Arbitrary` | the fundamental theorem for arbitrary tensors and its corollaries: distribution of blocks over several tensors, reduction pairs, completely reducible tensors, block-diagonal commutant, weighted sums, class form and class weights, gauge scalars, proportional and classical dependent-state theorems |
 | `MPS/FundamentalTheorem/Compression` | multi-block compressions (reductions): data, word traces, long words, weighted form, labelled flags, irreducible and admissible blocks, splitting, projector-weighted sums, explicit gauges and exact-ring certificates for examples; uniqueness of the blocks, of flags, of split compressions and the set of all compressions |
 | `MPS/FundamentalTheorem/FixedLength` | uniqueness of the translation-invariant canonical form at one ring length: cut vectors, physical cut bases, the quadratic reconstruction system |
 | `MPS/FundamentalTheorem/OperatorGroup` | groups of matrix product operators: the anomaly three-cocycle and its class, absence of invariant normal states, domain walls, their strings and exchange |
-| `MPS/FundamentalTheorem/OperatorProduct` | compressions of products of MPO tensors: periodic-operator readings, fusion and action tensors of group families, integral rank-one actions, NIM-representations, complete zipper fusion |
+| `MPS/FundamentalTheorem/OperatorProduct` | compressions of products of MPO tensors: products and actions with several blocks on every side, blocks of invertible operators, integral structure constants, the bialgebra of the letters, fusion and action tensors of group families, NIM-representations, complete zipper fusion |
 | `MPS/FundamentalTheorem/Periodic` | the fundamental theorem for periodic tensors: repeated blocks, Z-gauge, proportional and equal cases, irreducible-form statements, phase classes |
 | `MPS/FundamentalTheorem/PhysicalSupport` | bonds and finite-chain products on an isometric physical support, orthogonal sectors of a commuting nearest-neighbour form |
 | `MPS/FundamentalTheorem/Reduction` | nilpotent remainders of composite reductions |
@@ -183,7 +181,7 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/ParentHamiltonian/BlockGroundSpace/BoundaryMatrix` | boundary-matrix identities and trace decompositions of the block-diagonal intersection property (the C, D, E identities, crossing and last-cut comparisons, cut rank) |
 | `MPS/ParentHamiltonian/BlockGroundSpace/Sector` | ground spaces of periodic tensors through primitive sectors: blocked and residual boundary maps, cyclic and powered primitive resolutions, sector representatives, residual boundary Gram operators |
 | `MPS/ParentHamiltonian/Blocking` | interactions and states transported along physical blocking: blocked interaction matrices and windows, blocked faces and supports, gaps over residues of the chain length |
-| `MPS/ParentHamiltonian/BoundaryMap` | the boundary map Gamma_L in Euclidean coordinates, interval ground spaces, Gram and mixed Gram operators and their limits, spectator-indexed tail and left boundary maps, blocked configuration transport, continuity of Gamma_L in the tensor |
+| `MPS/ParentHamiltonian/BoundaryMap` | the boundary map Gamma_L in Euclidean coordinates, interval ground spaces, Gram and mixed Gram operators and their limits, the boundary map of a tensor with primitive sectors, spectator-indexed tail and left boundary maps, blocked configuration transport, continuity of Gamma_L in the tensor |
 | `MPS/ParentHamiltonian/BulkObservable` | observables far from the boundary: commutators with open Hamiltonians, compressions to ground spaces, sector decompositions, local commutator gaps |
 | `MPS/ParentHamiltonian/Commuting` | nearest-neighbour commuting parent Hamiltonians: commutation conditions, three-site supports, pair lifts, the structural data of the isometry form, frame operator |
 | `MPS/ParentHamiltonian/Commuting/SectorGraph` | the sector graph of a nearest-neighbour commuting parent interaction, its loops, loop tensors and their identification with normal tensors |
@@ -194,12 +192,11 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/ParentHamiltonian/Gap/Filtration` | the nested open-chain ground projections and martingale differences, conditions C1 to C3, grouped and sparse windows, spectator transport |
 | `MPS/ParentHamiltonian/Interaction` | arbitrary positive interactions with a prescribed kernel: periodic and open interaction sums, comparison with the canonical projector, interaction gaps, degeneracy for block tensors, prime-length dichotomy, physical-sector kernels, original-lattice intersections |
 | `MPS/ParentHamiltonian/LocalExpectation` | finite-interval expectations of a tensor: observable insertion transfer maps, local states, region and translation invariance, supports and densities, mixed insertions, supplied isometries |
-| `MPS/ParentHamiltonian/OpenBoundary` | open chains with site-dependent bond and physical dimensions: rectangular products, boundary states, pair projectors, uniqueness of the open parent ground state |
+| `MPS/ParentHamiltonian/OpenBoundary` | open chains with site-dependent bond and physical dimensions: the open parent Hamiltonian and its kernel, uniqueness of its ground state |
 | `MPS/ParentHamiltonian/ParentInteraction` | the canonical parent projector on the Euclidean space, its cyclic translates, the periodic and open parent Hamiltonians, matrix representations, the frustration-free kernel inclusion, rescaled and shifted Hamiltonians, physical embeddings and the deformed parent interaction, comparison of an open Hamiltonian with its kernel projection, the quadratic-form gap reduction; cyclic window coordinates |
 | `MPS/ParentHamiltonian/Periodic` | gaps and ground states of normalized periodic tensors and periodic families |
-| `MPS/ParentHamiltonian/ProjectorDefect` | the projector defect of two overlapping interval ground spaces and its decay: the Fannes-Nachtergaele-Werner boundary estimate (transfer convention, limit map, weighted virtual Hilbert space, lower boundary constant, overlap coordinates), interval projector sums for block families, the overlap length threshold |
+| `MPS/ParentHamiltonian/ProjectorDefect` | the projector defect of two overlapping interval ground spaces and its decay: one estimate for overlapping intervals, its form for tensors with primitive sectors (block sums, periodic tensors), the Fannes-Nachtergaele-Werner constants (transfer convention, limit map, weighted virtual Hilbert space, lower boundary constant), the overlap length threshold |
 | `MPS/ParentHamiltonian/ProjectorDefect/DimensionConstant` | the four-dimensional weighted matrix-unit tensor and its Markov matrix, used to show that the printed coefficient of the defect bound fails |
-| `MPS/ParentHamiltonian/ProjectorDefect/Residual` | residual windows of periodic tensors: window maps and coordinates, sector sums, mixed Gram decay, joint projection decay, the residual cover defect |
 | `MPS/ParentHamiltonian/QuasiLocalState` | quasi-local states: commutator locality, the zero-energy face of an interaction, purity and uniqueness for primitive tensors, classification for multiblock tensors, commutator gaps |
 | `MPS/ParentHamiltonian/Stationary` | normalized tensors with a positive (faithful or degenerate) stationary virtual matrix: support compression, periodic presentation, finite and quasi-local gaps, ground-state faces |
 | `MPS/ParentHamiltonian/Uncle` | the uncle tensor and uncle Hamiltonian: boundary words, walls, trials, Gram asymptotics, variational eigenvalues |
@@ -210,19 +207,17 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | Directory | Objects |
 |---|---|
 | `MPS/MPDO` | the placed local Gauss projectors of state-level gauging and the gauge-invariant subspace of a completion, for an arbitrary finite group; the CZX modules that sat beside them are the worked example `MPS/Examples/CZX/Gauging` |
-| `MPS/MPDO/AmbientSectorMaps` | one-site and two-site ambient sector maps, two-site multiplicity spectrum and exact sector gauges, their corners, direct-sum unitaries and reflected targets |
 | `MPS/MPDO/BNTSectors` | BNT sectors of a simple tensor: sector probabilities, SAL and ZCL of sectors, separating projectors, coefficient positivity, blocked channels across sectors, boundary decomposition, commuting products and GSNNCH form on the sectors |
-| `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), theorem data and witnesses, associativity, rescaling, length independence, multiplicity normalization, the algebra clause attached to a tensor |
+| `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), associativity, rescaling, length independence, diagonal matrices whose trace powers are the coefficients, multiplicities of the two-site vertical decomposition, the algebra clause attached to a tensor |
 | `MPS/MPDO/CommutingForm` | commuting forms of simple density operators: fixed matrix-product representations from neighbouring operators, retained positive sectors, the four-cycle Markov structure, fixed-length rescaling of commuting sectors |
 | `MPS/MPDO/CyclicActiveSector` | cyclic-active sectors: restriction, retained coordinates, fourth-region marginals, cut coordinates and states, Markov (Hayashi) decomposition, area law, coefficient extraction, Case I of Lemma C.5, visibility of fixed-product sectors |
 | `MPS/MPDO/Entropy` | block entropies, mutual information of a periodic MPDO, saturation of the area law (SAL), source zero correlation length on marginals, two-point correlations, normalized MPOs under proportionality, local orthogonal sums, positive diagonal MPOs as classical distributions |
-| `MPS/MPDO/Fusion` | fusion isometries and coisometries (Thm. 4.14(iii)), triple fusion and final sectors, blocked fusion and complete zipper data from it, fusion tensor clause, vertical product tensors and their positive fusion decomposition |
+| `MPS/MPDO/Fusion` | fusion isometries and coisometries (Thm. 4.14(iii)), blocked fusion and complete zipper data from it, fusion tensor clause, positive fusion decomposition of vertical product tensors, the characterization of renormalization fixed points |
 | `MPS/MPDO/PhysicalSector` | physical-sector factorizations of MPDOs: active factor supports and restrictions, neighbouring operators, trace matrices and their ZCL relations, virtual and gauge transport, directed cuts, sector pairing with the trace transfer, bond-one case, neighbouring-operator preparations |
 | `MPS/MPDO/Purification` | purification renormalization fixed points (Def. 4.3), local purifications, pure MPS inside the MPO formalism, strong and weak symmetries through purifications |
-| `MPS/MPDO/RFP` | the two maps of the renormalization fixed-point condition (Def. 4.1) acting globally, under blocking, positivity, SAL of fixed points, strong fixed points and rank growth, transfer retracts, algebra-structure witnesses |
-| `MPS/MPDO/SectorMaps` | finite products of matrix algebras on retained vertical sectors: normalized embeddings and partial-trace retractions, coordinates, trace loss, generation, complete positivity, identity and relabelling of transported maps, bond contractions and physical maps in vertical coordinates |
+| `MPS/MPDO/RFP` | the two maps of the renormalization fixed-point condition (Def. 4.1) acting globally, SAL of fixed points, strong fixed points and rank growth, transfer retracts and fusion coisometries |
 | `MPS/MPDO/TopologicalForm` | local projectors of the length-independent fusion form, recursive fusion histories, density decomposition, terminal spectral projections, multiplicity energy, commuting Gibbs Hamiltonian (also in physical coordinates) |
-| `MPS/MPDO/Vertical` | vertical canonical form of an MPDO (Prop. 4.13): reducing sectors, cyclic projector, spectral normalization, grouping into a basis of normal tensors, grouped corners and Gram dressing, reflected marked chains, Lemma L, literal source canonical form, two-site blocking |
+| `MPS/MPDO/Vertical` | vertical canonical form of an MPDO (Prop. 4.13): compressions of the vertically viewed tensor, the canonical form, channels between matched vertical decompositions |
 
 ### Matrix product unitaries and cellular automata
 
@@ -440,11 +435,14 @@ upward because of them; each can move when its module is next changed.
 |---|---|---|
 | `contiguousCfg`, `replaceWindow`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ` and the other statements about sites | `CyclicWindow`, `CyclicTranslation`, `RestrictTransport` (`MPS/Tensor/GroundSpace`) | QICLean, sites |
 | `unitaryGL`, `coisometryExtendGL`; `zeroPad`; `spans_eq_top_of_rank_mul_eq_card`; `rank_regroup_left`, `rank_regroup_right`; `physicalIdMatrix` | `CoisometryGauge`, `VaryingBondOBC`, `AffineFactorizationRank`, `CutMatrixGrowth`, `PhysicalAncillaLeftMul` | QICLean, matrices |
-| `hasDerivAt_idKron_entries`, `hasDerivAt_kronId_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
+| `Matrix.exists_eq_monomial_of_diagonal_mul_eq` | `NondegenerateFixedPoint` (`MPS/FundamentalTheorem/FixedLength`) | QICLean, matrices |
+| `hasDerivAt_idKron_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
 | `tripartiteSplitEquiv`, `ssa_cast_ineq` | `MutualInfoMonotone` | QICLean, entropy |
 | `ChainOperator`, a second name for the operator type of QICLean | `MPS/Operator/Simple/CommutingForm` | to be replaced |
 | `copyConfigurationEquiv`, `copyProduct` and their norms | `CopyProduct` | QICLean, sites |
-| `localTensorMap_injective`, `localLeftInverse`, `localProjector`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
+| `Entropy.classicalMutualInformation_nonneg`, `classicalMutualInformation_eq_zero_iff`, `classicalMutualInformation_pos_iff` | `ClassicalMutualInformation` (`Algebra`) | QICLean, entropy |
+| `regionExpectation_mem_supportedOperators_inter`, `exists_ne_zero_regionExpectation_conj_eq_zero`, `quarter_le_norm_sub_mul_mul` | `ShiftFactorizationBound` (`MPS/Examples/Shift`) | QICLean, sites |
+| `localTensorMap_injective`, `localLeftInverse`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
 
 The namespaces `TNLean.PEPS.AreaLaw.Geometry`, `TNLean.PEPS.AreaLaw.Scan`, `TNLean.MPS.AreaLaw.ALVV`,
 `TNLean.MPS.AreaLaw.Hastings`, `TNLean.MPS.AreaLaw.AKLV` and `MPSTensor.FNWDimensionConstant` are named
@@ -457,28 +455,31 @@ One directory per model or small family of models. No library module imports an 
 
 | Directory | Model, and the theorems it instantiates |
 |---|---|
-| `MPS/Examples` | single models: product states, even-parity tensor, Kitaev chain, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
+| `MPS/Examples` | single models: product states, even-parity tensor, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
 | `MPS/Examples/AKLT` | AKLT chain: injectivity and normality, parent Hamiltonian (two-site, polynomial form, spin-2 projector), open-boundary fourfold degeneracy and singlet/triplet sectors, correlation length, on-site `SO(3)` and `ℤ₂ × ℤ₂` symmetry with nontrivial cohomology class, string order (virtual and physical), time reversal and reflection; with the cluster state: degenerate entanglement spectrum and periodic symmetry overlaps |
+| `MPS/Examples/AbelianPhases` | second cohomology of small abelian groups and the counts of MPO-symmetric phases for `ℤ₂` and `ℤ₂ × ℤ₂` |
 | `MPS/Examples/BinaryCycle` | binary cycle MPDO (Example 4.11 of arXiv:1606.00608): ambient sectors, binary support, entropy, spectrum, zero correlation length of the source |
 | `MPS/Examples/BondTwoSingleton` | bond-two singleton model: Gram boundary, physical gauge, length-dependent renormalization fixed point |
 | `MPS/Examples/CZX` | CZX matrix product unitary (decorated and undecorated): fusion tensors, anomaly class from L-symbols, domain walls with semionic exchange, no invariant normal state, CZX plus identity; the `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians; in `Gauging` (15), the once-blocked decorated CZX unitary of arXiv:2502.20257 and its gauging: dagger gauge, source factors, GHZ action, fusion and action tensors, permuted blocks and anomaly, defect maps, Gauss circuit tuples, gauge-invariant subspace, completions, gauged MPS |
 | `MPS/Examples/CZY` | CZY operator of the Levin–Gu edge: reduced tensor, fusion maps, stacked square as non-split compression |
 | `MPS/Examples/Cluster` | Cluster state: tensor from controlled-`Z`, stabilizer parent Hamiltonian, `ℤ₂ × ℤ₂` SPT fixed point, physical string order, ground state of the source tensor; zero correlation length of GHZ and cluster states (renormalization fixed points) |
 | `MPS/Examples/ControlledZ` | Next-nearest-neighbour controlled-`Z` MPU and the gauging of its non-on-site `ℤ₂` symmetry |
-| `MPS/Examples/CorrelatedFlip` | correlated flip MPDO (Example 4.10): flip weights, entropy and its arithmetic, operator, spectrum |
+| `MPS/Examples/CorrelatedFlip` | correlated flip MPDO (Example 4.10): flip weights, operator, spectrum, entropy |
 | `MPS/Examples/Dimer` | Quantum dimer: the rescaling-stable Bell-bond tensor (strong `ZZ`, weak `XX` symmetry), the twisted and graded dimer (MPDO symmetries and renormalization fixed points, fusion rule) |
 | `MPS/Examples/Fibonacci` | Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`: MPO algebra, action on normal states, anomaly (no single normal invariant state), NIM-representations, L-symbol equals F-symbol, golden chain, string-net F- and G-symbols |
 | `MPS/Examples/GHZ` | GHZ state (qubit and `d`-level): non-injective normal form with `d` blocks, `G`-injective fixed-point tensor, parent-Hamiltonian ground space |
 | `MPS/Examples/GHZCluster` | `ℤ₄ × ℤ₂` GHZ–cluster tensor: physical action, L-symbols, failure of the blocked comparison |
 | `MPS/Examples/IdentityPlusZString` | the MPDO `I^{⊗N} + σ_z^{⊗N}` (Example 4.12): strong and weak Pauli symmetries, four-cycle entropy and obstruction, normalized renormalization fixed point |
 | `MPS/Examples/Ising` | Ising anyon chain: three topological-symmetry MPOs, fusion algebra `σ × σ = 1 + ψ`, string-net G-symbols, weighted twist, Frobenius–Perron dimensions, exact letter identities over `ℤ[√2]` |
+| `MPS/Examples/KitaevChain` | Kitaev chain: fermionic graded matrix product states, the bosonic contraction of the fixed point, edge modes, ground space and exact gap of the open Majorana Hamiltonian |
 | `MPS/Examples/KramersWannier` | Kramers–Wannier duality: fusion `D² = 2^L(1+η)T`, action on product and GHZ states, MPO bimodule, circuit, sectors |
-| `MPS/Examples/MPDOCounterexamples` | counterexamples to statements about density operators: algebra fusion, absorption, commuting bond traces, Kato deformation, positive extension and minimal realization, repeated copies, thermodynamic limit, vertical coefficients |
+| `MPS/Examples/MPDOCounterexamples` | counterexamples to statements about density operators: coefficient absorption, Kato deformation, minimal realization, repeated copies, thermodynamic limit |
 | `MPS/Examples/MPUPhases` | Example gates of the classification of symmetric MPUs: conjugation phases and time-reversal classes |
 | `MPS/Examples/MajumdarGhosh` | Majumdar–Ghosh chain: dimer coverings, Hamiltonian, ground space of the parent Hamiltonian, total spin |
-| `MPS/Examples/MultiBlock` | Worked examples and sharpness counterexamples of the fundamental theorem for multi-block and arbitrary tensors: reductions, flags, one-block thresholds, multiplicity, Jordan extensions, periodic irreducible non-normal tensor |
+| `MPS/Examples/MultiBlock` | Worked examples and sharpness counterexamples of the fundamental theorem for multi-block and arbitrary tensors: reductions, flags, one-block thresholds, multiplicity, Jordan extensions, periodic irreducible non-normal tensor; Kramers–Wannier, Fibonacci and Ising operators have no matrix product inverse |
 | `MPS/Examples/NonCartesianSectors` | active sectors that are not Cartesian products: candidates, obstructions, rigidity, blocking-channel and neighbouring-trace counterexamples |
 | `MPS/Examples/PVBS` | Product vacua with boundary states and the W state (its one-particle case): open and periodic ground spaces, parent interaction, exact and uniform gaps, critical gaplessness, localization; W state with open and periodic boundary, isometric blocking, canonical-form length bounds |
+| `MPS/Examples/RepS3` | `Rep(S₃)` symmetry: L-symbols and classification of its four phases |
 | `MPS/Examples/Rings` | Exact rings `ℤ[√2]`, golden integers, Eisenstein integers used to decide letter identities (no tensor network) |
 | `MPS/Examples/Shift` | Shift matrix product unitaries and the physical swap: index at every blocking, source factors and ranks, standard forms, strict and stabilized equivalence, symmetry transport by the swap, conjugation and time-reversal phases |
 | `MPS/Examples/Spin` | Spin operators and the exchange interaction (no tensor network) |
@@ -490,5 +491,7 @@ One directory per model or small family of models. No library module imports an 
 | `PEPS/Examples` | AKLT, GHZ, RVB, classical Gibbs weights as PEPS |
 | `PEPS/Examples/CZX` | CZX PEPS: on-site and boundary symmetry, boundary anomaly, open regions and rectangles |
 | `PEPS/Examples/Cluster` | Two-dimensional and honeycomb cluster states, stabilizers of graph-state circuits |
+| `PEPS/Examples/GaussianFermionic` | a chiral Gaussian fermionic PEPS: Berry curvature, Chern number, gaplessness |
+| `PEPS/Examples/Multigraph` | small tori and the honeycomb lattice as labelled multigraphs: AKLT, RVB, GHZ, cluster, CZX, quantum-double and classical models |
 | `PEPS/Examples/QuantumDouble` | Quantum double models: primal and dual tensors, bond averaging, local and plaquette parent terms, renormalization |
 | `PEPS/Examples/ToricCode` | Toric code: virtual parity, four torus sectors |

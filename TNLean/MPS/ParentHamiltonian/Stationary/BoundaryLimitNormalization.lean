@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Boundary-limit normalization of general GVBS presentations
@@ -40,25 +49,15 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 1, equation (1.1), and
 Section 3, equations (3.1)--(3.5), lines 1387--1451.
 -/
 
+@[expose] public section
+
 open MPTensor SpinChain
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
 variable {d k : ℕ}
-
-/-- Two different sectors of the same tensor are gauge-phase inequivalent when each tensor has
-pairwise inequivalent sectors. -/
-private theorem not_gaugePhaseEquiv_of_fst_eq {g : ℕ} {per : Fin g → ℕ}
-    {sdim : ∀ j, Fin (per j) → ℕ} {α : Type*} (B : ∀ j u, MPTensor α (Fin (sdim j u)))
-    (hB : ∀ j, BlocksNotGaugePhaseEquiv (B j)) {s₁ s₂ : (j : Fin g) × Fin (per j)} (hs : s₁ ≠ s₂)
-    (h1 : s₁.1 = s₂.1) (e : sdim s₂.1 s₂.2 = sdim s₁.1 s₁.2) :
-    ¬ GaugePhaseEquiv (e ▸ B s₂.1 s₂.2) (B s₁.1 s₁.2) := by
-  obtain ⟨j₁, u₁⟩ := s₁
-  obtain ⟨j₂, u₂⟩ := s₂
-  dsimp only at h1
-  subst h1
-  exact fun hG => hB j₁ u₂ u₁ (fun h => hs (by rw [h])) e (by simpa only [eqRec_eq_cast] using hG)
 
 private theorem sum_comp_le_of_injective {m r : ℕ} {sel : Fin m → Fin r}
     (hsel : Function.Injective sel) (f : Fin r → ℕ) : ∑ j, f (sel j) ≤ ∑ i, f i :=
@@ -89,7 +88,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     (hPerC : ∀ j, IsPeriodic (perC j) (C j))
     (ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) (hState : ω ∈ quasiLocalStateSpace (Fin d))
     (hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X)
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X)
     (hSuppC : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1) :
@@ -107,12 +106,13 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (by rw [hTr']; exact one_ne_zero) = ω := by
   classical
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hbdimPos j)⟩
-  obtain ⟨g₀, sel, hselInj, hdim₀, hPer₀, hSep₀, _hCover, hGS₀⟩ :=
-    exists_periodic_sector_representatives (fun _ => 1) C (fun _ => one_ne_zero) hPerC
+  obtain ⟨g₀, sel, hselInj, hSep₀, _, hGS₀⟩ :=
+    exists_gaugePhase_representatives (fun _ => 1) C (fun _ => one_ne_zero)
   let dim₀ : Fin g₀ → ℕ := fun j => bdim (sel j)
-  let : ∀ j, NeZero (dim₀ j) := fun j => ⟨Nat.ne_of_gt (hdim₀ j)⟩
+  let : ∀ j, NeZero (dim₀ j) := fun j => inferInstanceAs (NeZero (bdim (sel j)))
   let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => C (sel j)
   let per₀ : Fin g₀ → ℕ := fun j => perC (sel j)
+  have hPer₀ : ∀ j, IsPeriodic (per₀ j) (E₀ j) := fun j => hPerC (sel j)
   have hdim₀Sum : (∑ j, dim₀ j) ≤ ∑ i, bdim i := sum_comp_le_of_injective hselInj bdim
   have hSuppE₀ : ∀ (a : ℤ) (N : ℕ), 0 < N →
       ω (quasiLocalIntervalObservable (Fin d) a N
@@ -131,7 +131,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ j, NeZero (per₀ j) := fun j => ⟨Nat.ne_of_gt (hPer₀ j).period_pos⟩
   choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk hProjBlk hSumBlk hShiftBlk
-    hIsoBlk hVblk hIntBlk hCoIntBlk _hGram using fun j : Fin g₀ =>
+    hIsoBlk hVblk hIntBlk hCoIntBlk using fun j : Fin g₀ =>
       (hPer₀ j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
   let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
   let SIdx := (j : Fin g₀) × Fin (per₀ j)
@@ -146,21 +146,9 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   have hPflat : ∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i) :=
     fun i => hPblk (eS i).1 (eS i).2
   have hρflat : ∀ i, (ρflat i).PosDef := fun i => hρblk (eS i).1 (eS i).2
-  have hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁) := by
-    intro i₁ i₂ hne e hGauge
-    have hsne : eS i₁ ≠ eS i₂ := fun h => hne (eS.injective h)
-    rcases eq_or_ne (eS i₁).1 (eS i₂).1 with h1 | h1
-    · exact not_gaugePhaseEquiv_of_fst_eq Bblk hSepBlk hsne h1 e hGauge
-    · have hOrig : ∀ e' : dim₀ (eS i₂).1 = dim₀ (eS i₁).1,
-          ¬ GaugePhaseEquiv (e' ▸ E₀ (eS i₂).1) (E₀ (eS i₁).1) := fun e' h =>
-        hSep₀ (eS i₂).1 (eS i₁).1 (Ne.symm h1) e' (by simpa only [eqRec_eq_cast] using h)
-      exact (hPer₀ (eS i₁).1).not_gaugePhaseEquiv_of_primitive_corners (hPer₀ (eS i₂).1)
-        hOrig hLpos (Bblk (eS i₁).1 (eS i₁).2) (Bblk (eS i₂).1 (eS i₂).2)
-        (Vblk (eS i₁).1 (eS i₁).2) (Vblk (eS i₂).1 (eS i₂).2)
-        (hPblk (eS i₁).1 (eS i₁).2) (hρblk (eS i₁).1 (eS i₁).2)
-        (hIsoBlk (eS i₁).1 (eS i₁).2) (hIsoBlk (eS i₂).1 (eS i₂).2)
-        (hCoIntBlk (eS i₁).1 (eS i₁).2) (hCoIntBlk (eS i₂).1 (eS i₂).2) e hGauge
+  have hBsep : BlocksNotGaugePhaseEquiv Bflat :=
+    (blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic hPer₀ hSep₀ hLpos Bblk Vblk hPblk
+      hρblk hSepBlk hIsoBlk hCoIntBlk).comp eS.injective
   let Vflat : ∀ i : Fin sCard, Matrix (Fin (∑ j, dim₀ j)) (Fin (sdim i)) ℂ :=
     fun i => blockInclusion dim₀ (eS i).1 * Vblk (eS i).1 (eS i).2
   have hVflatIso (i : Fin sCard) : (Vflat i)ᴴ * Vflat i = 1 := by
@@ -213,7 +201,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     ext Z
     have hLne : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
     have hLHS : ω Z =
-        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) := by
+        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) := by
       simp_rw [hTrans]
       simp [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hLne]
     rw [hLHS, hωDecomp]
@@ -224,7 +212,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (wFlat i : ℂ) * quasiLocalBlockingFunctional (Fin d) L
               (quasiLocalExpectation (Bflat i) (hPflat i).norm (hPflat i).fixedPoint_psd
                 (hPflat i).fixedPoint_is_fixed (hPflat i).trace_ne_zero)
-              (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) =
+              (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) =
           (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)
             (hρE (eS i).1).posSemidef (hFixE (eS i).1)
             (by rw [hTrE (eS i).1]; exact one_ne_zero) Z := by
@@ -252,7 +240,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hcSum ▸ one_ne_zero)
     exact Fintype.card_pos_iff.mpr ⟨⟨j, (hcNonneg j).lt_of_ne' hj⟩⟩
   let edim : Fin g → ℕ := fun a => dim₀ (eA a).val
-  have hedimPos : ∀ a, 0 < edim a := fun a => hdim₀ (eA a).val
+  have hedimPos : ∀ a, 0 < edim a := fun a => NeZero.pos (dim₀ (eA a).val)
   have hedimSum : (∑ a, edim a) ≤ ∑ i, bdim i :=
     (sum_comp_le_of_injective (fun a b hab => eA.injective (Subtype.ext hab)) dim₀).trans hdim₀Sum
   let E : ∀ a : Fin g, MPSTensor d (edim a) := fun a => E₀ (eA a).val

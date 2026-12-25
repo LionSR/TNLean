@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Charged SIMPS endpoint operators for the `∏ Z` string
@@ -29,6 +32,8 @@ Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-
   of disjointly supported endpoint operators realizing `truncZOp N (ringArc N L R)` on a
   uniformly boundary-spanning SIMPS with definite `∏ CZ` charge equal to the commutator phase.
 -/
+
+@[expose] public section
 
 noncomputable section
 

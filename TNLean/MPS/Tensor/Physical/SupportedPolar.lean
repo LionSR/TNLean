@@ -3,14 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
@@ -46,6 +42,8 @@ satisfies `V†V = Π` with `Π` the projector onto the image of `P`; under inje
   decomposition `B = V P`) and Supplemental Material, "Proof of Lemma 1 and extension to
   non-normal tensors" (`V†V = Π`).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

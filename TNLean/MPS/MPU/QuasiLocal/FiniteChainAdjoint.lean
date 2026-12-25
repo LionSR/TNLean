@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
-import TNLean.MPS.MPU.Simple.SourceFactorContraction
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
 
 /-!
 # Actual finite-chain conjugation for the physical adjoint
@@ -16,6 +18,8 @@ conjugation is the inverse finite conjugation of the original MPU.
 Source: arXiv:1703.09188, finite unitary conjugation in eq:appendix-1,
 lines 2300--2306; physical adjoint in arXiv:1606.00608, Appendix C.2.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

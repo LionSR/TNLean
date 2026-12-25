@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import QICLean.Analysis.Parameter.ViableNodeParameters
-import QICLean.Probability.Haar.VariableRankSampleProjection
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # A Borel canonical sample followed by the literal interleaved iteration
@@ -34,6 +38,8 @@ Figure `fig:merge-prime`, lines 1668–1670.
 These are recorded spanning-vector bounds, not an all-span Schmidt-rank or
 runtime assertion.
 -/
+
+@[expose] public section
 
 section
 

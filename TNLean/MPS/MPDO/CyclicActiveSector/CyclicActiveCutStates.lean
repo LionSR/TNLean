@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
+module
+
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Left and right states at cyclic-active cuts
@@ -33,6 +41,8 @@ without cyclic-active restriction. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

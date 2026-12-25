@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+public import QICLean.ManyBody.Sites.Lattice.LabelPaths
+public import QICLean.Algebra.Combinatorics.TimedPaths
 import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
-import QICLean.ManyBody.Sites.Lattice.LabelPaths
-import QICLean.Algebra.Combinatorics.TimedPaths
 
 /-!
 # Finite charge-path cover of bad endpoints
@@ -19,6 +21,8 @@ spatial count retains the multiplicity of labels at a common anchor.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 286–329, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_chargeAnchorPaths_le card_timedChargePaths_le chargeAnchorPaths
   length_of_mem_timedChargePaths mem_chargeAnchorPaths_iff mem_recentChargeTimes

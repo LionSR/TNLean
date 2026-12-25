@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.Tensor.BondReindex
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import Mathlib.Topology.Path
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # MPV phase covers for canonical-form block families
@@ -21,6 +22,8 @@ canonical-form equal-norm and sector comparisons.
 * `MPVPhaseClassData.regroup_matrix`: a matrix-valued sum can be regrouped by
   phase classes and their copies.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -46,15 +49,6 @@ def MPVBlockPhaseEquiv {DA DB : ℕ} (A : MPTensor α (Fin DA))
     mpv B σ = ζ ^ N * mpv A σ
 
 namespace MPVBlockPhaseEquiv
-
-/-- A bijective relabelling of the physical alphabet preserves MPV phase equivalence. -/
-lemma reindexPhysical {α' : Type*} {DA DB : ℕ} {A : MPTensor α (Fin DA)}
-    {B : MPTensor α (Fin DB)} (h : MPVBlockPhaseEquiv A B) (e : α' ≃ α) :
-    MPVBlockPhaseEquiv (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) := by
-  obtain ⟨ζ, hζ, hmpv⟩ := h
-  refine ⟨ζ, hζ, fun N hN σ ↦ ?_⟩
-  simp only [MPTensor.mpv_reindexPhysical]
-  exact hmpv N hN _
 
 /-- Reflexivity of MPV phase equivalence for different bond dimensions. -/
 lemma refl {D : ℕ} (A : MPTensor α (Fin D)) : MPVBlockPhaseEquiv A A :=

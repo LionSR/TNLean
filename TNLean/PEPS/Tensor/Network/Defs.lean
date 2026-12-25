@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
+module
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # PEPS definitions on finite simple graphs
@@ -24,6 +25,8 @@ edge/incident-edge index types are subtypes over adjacency and are used in
 finite sums/products. Keeping adjacency decidable at module scope makes
 instance synthesis for `Fintype` predictable.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.Group.Basic
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
-import Mathlib.Tactic.Group
 
 /-!
 # Spatial factors of the chronological finite-group detector
@@ -23,6 +27,8 @@ state is a hypothesis. The local conjugation relation is explicit. Tensoring
 these factors and realizing the interval family by retained two-site gates are
 separate constructions.
 -/
+
+@[expose] public section
 
 namespace MPOTensor.FiniteGroupDetector
 

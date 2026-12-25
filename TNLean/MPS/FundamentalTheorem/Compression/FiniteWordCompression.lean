@@ -3,10 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.LinearAlgebra.Projection
-import QICLean.Kraus.Word
-import TNLean.MPS.Tensor
-import QICLean.Kraus.WordCompression
+module
+
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.WordCompression
 
 /-!
 # Finite certificates for word compression
@@ -38,6 +38,8 @@ ambient complement is asserted.
   the
   sharp finite certificate and invariant-subquotient occurrence.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

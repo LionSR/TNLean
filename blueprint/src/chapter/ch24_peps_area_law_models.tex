@@ -275,7 +275,7 @@ state the two models separately following
 \begin{proof}
     \leanok
     \uses{thm:area_law_closed_constant}
-    Corollary~\ref{thm:area_law_closed_constant} proves the bound with
+    Theorem~\ref{thm:area_law_closed_constant} proves the bound with
     $C=C_{\rm AL}(q,R,J,\Delta)$ assembled as follows. Write
     $I_\Omega(B:C)=S_\Omega(B)+S_\Omega(C)-S_\Omega(B\cup C)$ for disjoint
     $B,C\subseteq\Lambda$, and let $Z$ be the endpoints of $\partial_\Lambda A$.
@@ -490,7 +490,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:square_interaction_support_relabel,thm:rectangular_domain_hamiltonian,thm:rectangular_hermitian_terms,thm:area_law_supported_identity,thm:area_law_domain_identifications}
+    \uses{thm:square_interaction_support_relabel, thm:rectangular_domain_hamiltonian,
+        thm:rectangular_hermitian_terms, thm:area_law_domain_identifications}
     With the bijection $e:\mathcal I_L\to\mathcal I$, set
     $T_{e(i)}=U A_i^{\mathrm h}U^*$. By
     Lemma~\ref{thm:square_interaction_support_relabel}, $D_{e(i)}=X_i$; by
@@ -620,29 +621,6 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \uses{cor:rectangles,thm:rectangular_equal_side_entropy}
     Specialize Corollary~\ref{cor:rectangles} to equal side lengths via
     Lemma~\ref{thm:rectangular_equal_side_entropy}.
-\end{proof}
-
-\begin{lemma}[The square-grid area law, assuming the uniform finite-domain area law]
-    \label{thm:square_area_law_from_uniform}
-    \lean{TNLean.PEPS.AreaLaw.UniformAreaLaw.squareEntropyAreaLaw,
-        TNLean.PEPS.Approximation.finiteProductEntropy_le_of_areaLawBound}
-    \leanok
-    \uses{def:square_entropy_area_law,def:area_law_ground_entropy}
-    If the uniform finite-domain area law of
-    Definition~\ref{def:area_law_ground_entropy} holds with constant
-    $C(q,R,J,\Delta)\ge0$, then the square-grid entropy area law of
-    Definition~\ref{def:square_entropy_area_law} holds with
-    $C_A(q,J,\Delta)=C(q,1,J,\Delta)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:rectangular_domain_hamiltonian,thm:finite_product_entropy_relabel,thm:square_edge_boundary_card}
-    For $q\ge2$ and $R=1$, Lemma~\ref{thm:rectangular_domain_hamiltonian}
-    makes $U\Omega$ a unit ground
-    vector of $H_{\mathrm{int}}$ on $\Lambda=\{0,\ldots,L-1\}^2$ with gap
-    $\Delta$. By Lemma~\ref{thm:finite_product_entropy_relabel} and
-    Lemma~\ref{thm:square_edge_boundary_card},
-    $S_\Omega(A)=S_{U\Omega}(\sigma(A))\le C(q,1,J,\Delta)|\partial_\Lambda\sigma(A)|
-        =C(q,1,J,\Delta)|\partial_\Lambda A|$.
 \end{proof}
 
 \begin{theorem}[Polynomial PEPS approximation]
@@ -904,7 +882,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \label{def:area_law_collar_bound}
     \lean{TNLean.PEPS.AreaLaw.SublinearCollarBound,
         TNLean.PEPS.AreaLaw.SublinearCollarBoundAt,
-        TNLean.PEPS.AreaLaw.sublinearCollarBound_iff_exists_sublinearCollarBoundAt}
+        TNLean.PEPS.AreaLaw.IsPlaneGroundState,
+        TNLean.PEPS.AreaLaw.CollarEstimate}
     \leanok
     \uses{def:area_law_ground_entropy,def:area_law_template,thm:area_law_exponent_gaps}
     Fix $q,R,J,\Delta$ and $D_0,C_{\rm tpl}$. The sublinear collar bound
@@ -926,7 +905,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \label{def:area_law_amplification_bound}
     \lean{TNLean.PEPS.AreaLaw.AmplificationBound,
         TNLean.PEPS.AreaLaw.AmplificationBoundAt,
-        TNLean.PEPS.AreaLaw.amplificationBound_iff_forall_exists_amplificationBoundAt}
+        TNLean.PEPS.AreaLaw.AmplifiedEstimate}
     \leanok
     \uses{def:area_law_ground_entropy,def:area_law_radius_exponent}
     Fix $q,R,J,\Delta$. The amplification bound
@@ -976,7 +955,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \begin{lemma}[Retained primaries]
     \label{lem:area_law_two_family_primaries}
     \lean{TNLean.PEPS.AreaLaw.Geometry.exists_primaryLayer_of_repairStageBirthRank_eq_zero,
-        TNLean.PEPS.AreaLaw.Geometry.exists_uniform_repairStage_primary_error_sum_bound}
+        TNLean.PEPS.AreaLaw.Geometry.repairStage_primary_error_sum_le}
     \leanok
     \uses{lem:area_law_repair_rank_zero_primary_ancestor,thm:area_law_primary_same_parity_separation,thm:area_law_initial_primary_error_sum}
     At every repair generation, any non-dummy identifier of birth rank $0$ is a
@@ -1076,29 +1055,6 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     $\sum_in_i^{-100}\le Cb$.
 \end{proof}
 
-\begin{lemma}[Uniform area law from collar, amplification and two-family bounds]
-    \label{thm:area_law_conditional_assembly}
-    \lean{TNLean.PEPS.AreaLaw.uniformAreaLaw_of_collar_amplification_twoFamilies}
-    \leanok
-    \uses{def:area_law_collar_bound,def:area_law_amplification_bound,def:area_law_two_family_decomposition,def:area_law_ground_entropy}
-    If for all $q\ge1$, $R\ge0$, and $J,\Delta>0$ the amplification bound
-    (Definition~\ref{def:area_law_amplification_bound}) holds and there exist
-    $D_0,C_{\rm tpl}$ for which the sublinear collar bound
-    (Definition~\ref{def:area_law_collar_bound}) and two-family decomposition
-    (Definition~\ref{def:area_law_two_family_decomposition}) hold, then the
-    uniform area law of Theorem~\ref{thm:openai_uniform_area_law} holds.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_conditional_assembly_constants}
-    Fix $(q,R,J,\Delta)$ and choose $(C_1,N_1)$ from
-    Definition~\ref{def:area_law_collar_bound}, $(C_2,N_2)$ from
-    Definition~\ref{def:area_law_amplification_bound} at $(\max\{C_1,1\},100)$,
-    and $C_3$ from Definition~\ref{def:area_law_two_family_decomposition} at
-    $n_*(N_1,N_2,C_2)\ge2$; Lemma~\ref{thm:area_law_conditional_assembly_constants}
-    gives $S_\Omega(A)\le C(q,C_2,C_3)|\partial_\Lambda A|$.
-\end{proof}
-
 The proof of \cite[Proposition~9.6]{OpenAI2026AreaLaw} combines the physical
 scanner estimates with three scanner-independent ingredients established below:
 a leaf entropy identity, mutual-information transfer from the truncated state,
@@ -1149,8 +1105,7 @@ and template cut and cardinality bounds.
 
 \begin{lemma}[Transfer of mutual information to the original state]
     \label{thm:area_law_collar_transfer}
-    \lean{ManyBody.abs_regionMutualInformation_sub_le_of_traceDistance,
-        ManyBody.regionMutualInformation_le_add_of_traceDistance_le_rpow}
+    \lean{ManyBody.abs_regionMutualInformation_sub_le_of_traceDistance}
     \leanok
     \uses{def:area_law_ground_entropy}
     For unit vectors $\Omega,\widetilde\Omega$ with trace distance $\delta$ and
@@ -1159,16 +1114,13 @@ and template cut and cardinality bounds.
         |I_\Omega(X:J)-I_{\widetilde\Omega}(X:J)|
          & \le8\sqrt\delta\,\log(e\dim\mathcal H_X).\notag
     \end{align}
-    If $\delta\le C_1n^{-500}$ and $\log\dim\mathcal H_X\le C_2n^2$ ($n\ge1$),
-    then $I_\Omega(X:J)\le I_{\widetilde\Omega}(X:J)+8\sqrt{C_1}(1+C_2)n^{-248}$.
+
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:al_amp_pure_trace_distance}
     Apply \cite[Lemma~2.1]{OpenAI2026AreaLaw} on $X\cup J$ via
-    Lemma~\ref{lem:al_amp_pure_trace_distance}, and substitute
-    $\sqrt{C_1n^{-500}}=\sqrt{C_1}\,n^{-250}$ and
-    $\log(e\dim\mathcal H_X)\le(1+C_2)n^2$.
+    Lemma~\ref{lem:al_amp_pure_trace_distance}.
 \end{proof}
 
 \begin{lemma}[Cut and size assertions of the collar bound]
@@ -1194,7 +1146,7 @@ and template cut and cardinality bounds.
 
 \begin{lemma}[The collar bound from its information inequality]
     \label{thm:area_law_collar_bound_of_information}
-    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_of_mutualInformation_le}
+    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_of_mutualInformation_le_at}
     \leanok
     \uses{def:area_law_collar_bound}
     For $C_{\rm tpl}\ge24$ and $D_0\ge1$, if there exist $C,N$ such that
@@ -1238,10 +1190,10 @@ subregion gap assumption.
 
 \begin{remark}[The area law and its square-grid specialization]
     \label{rem:peps_companion_area_law}
-    \uses{thm:openai_uniform_area_law,cor:rectangles,thm:area_law_conditional_collar_two_families,thm:area_law_sublinear_collar,thm:area_law_amplification,thm:rectangular_hermitian_terms,thm:square_area_law_from_uniform,thm:rectangular_equal_side_entropy,thm:openai_square_area_law}
+    \uses{thm:openai_uniform_area_law,cor:rectangles,thm:area_law_conditional_assembly_constants,thm:area_law_sublinear_collar,thm:area_law_amplification,thm:rectangular_hermitian_terms,thm:rectangular_equal_side_entropy,thm:openai_square_area_law}
     Theorem~\ref{thm:openai_uniform_area_law} states
     \cite[Theorem~1.1]{OpenAI2026AreaLaw}, derived in
-    Lemma~\ref{thm:area_law_conditional_collar_two_families} from
+    Lemma~\ref{thm:area_law_conditional_assembly_constants} from
     Lemma~\ref{thm:area_law_sublinear_collar}
     (\cite[Proposition~9.6]{OpenAI2026AreaLaw}),
     Theorem~\ref{thm:area_law_amplification}
@@ -1252,9 +1204,8 @@ subregion gap assumption.
     % formalized, and so are the uniform area law and its square-grid passage.
     Replacing local terms by $A_i^{\mathrm h}$ preserves $H$
     (Lemma~\ref{thm:rectangular_hermitian_terms}), and
-    Lemma~\ref{thm:square_area_law_from_uniform} (or
     Corollary~\ref{cor:rectangles} via
-    Lemma~\ref{thm:rectangular_equal_side_entropy}) specializes
+    Lemma~\ref{thm:rectangular_equal_side_entropy} specializes
     Theorem~\ref{thm:openai_uniform_area_law} at $R=1$ to
     Theorem~\ref{thm:openai_square_area_law}
     (\cite[Proposition~2.1]{OpenAI2026PolynomialPEPS}) with
@@ -1293,14 +1244,14 @@ subregion gap assumption.
 
 \begin{remark}[Amplification]
     \label{rem:peps_companion_amplification}
-    \uses{def:area_law_amplification_bound,thm:area_law_amplification,thm:area_law_uniform_collar_threshold,thm:peps_coarse_information_of_collar,thm:peps_coarse_information}
+    \uses{def:area_law_amplification_bound,thm:area_law_amplification,thm:area_law_uniform_collar_threshold,thm:peps_coarse_information_finite_domain,thm:peps_coarse_information}
     Definition~\ref{def:area_law_amplification_bound} states
     \cite[Proposition~10.2]{OpenAI2026AreaLaw} at $\alpha=p/(p+1)$ with
     $p=10^6$ ($\alpha>1-10^{-6}$) and $\beta_0=1-2\cdot10^{-6}$, proved in
     Theorem~\ref{thm:area_law_amplification} with $\ell+2r=o(n^{\beta_0})$ from
     Lemma~\ref{thm:area_law_uniform_collar_threshold}. Its specialization at
     $A=\Gamma$ and $M=1$ \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS} is
-    Lemma~\ref{thm:peps_coarse_information_of_collar} and
+    Lemma~\ref{thm:peps_coarse_information_finite_domain} and
     Lemma~\ref{thm:peps_coarse_information}.
 \end{remark}
 
@@ -1325,10 +1276,10 @@ subregion gap assumption.
 
 \begin{remark}[The adaptation to a cell]
     \label{rem:peps_companion_cell}
-    \uses{thm:peps_labelled_conditional_entropy,thm:peps_cell_two_family_partition,thm:peps_cell_conditional_information_from_gap}
+    \uses{thm:peps_labelled_conditional_entropy,thm:peps_cell_two_family_partition_explicit,thm:peps_cell_conditional_information_from_gap}
     In \cite[Lemma~3.2]{OpenAI2026PolynomialPEPS},
     Lemma~\ref{thm:peps_labelled_conditional_entropy} and
-    Lemma~\ref{thm:peps_cell_two_family_partition} adapt the two-family
+    Lemma~\ref{thm:peps_cell_two_family_partition_explicit} adapt the two-family
     ordering of \cite[Lemma~11.1]{OpenAI2026AreaLaw} to a cell with exterior
     conditioning, yielding Lemma~\ref{thm:peps_cell_conditional_information_from_gap}.
 \end{remark}
@@ -1370,50 +1321,16 @@ subregion gap assumption.
     bounds with $C=\max(C_m/2,10)$.
 \end{proof}
 
-\begin{lemma}[Sublinear collar bound at the constants of its proof]
-    \label{thm:area_law_sublinear_collar_named}
-    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real_of_boxEntropy,
-        TNLean.PEPS.AreaLaw.sublinearCollarBound_real_of_initial}
-    \leanok
-    \uses{def:area_law_collar_bound}
-    In this auxiliary refinement of Lemma~\ref{thm:area_law_sublinear_collar}
-    (carrying hypotheses absent from \cite[Proposition~9.6]{OpenAI2026AreaLaw}),
-    fix $q,R,J,\Delta,D_0,C_{\mathrm{tpl}}$ as in
-    Lemma~\ref{thm:area_law_sublinear_collar}.
-    \begin{enumerate}
-        \item If $C_b\geq0$ satisfies
-              $F_{\mathrm{box},2R+11}(r)\leq C_br^{1+e_*}$ for all $r\geq1$,
-              then the conclusions of Lemma~\ref{thm:area_law_sublinear_collar}
-              hold with $C=\max(C_m/2,10)$ and explicit threshold $N$, where
-              $C_m$ is the collar information coefficient at input
-              $4C_b+4\log q+1$.
-        \item If $C_0\geq0$ and $0<e_0<1$ satisfy
-              $F_{\mathrm{box},D}(r)\leq C_0r^{1+e_0}$ for all integers
-              $D>2R+10$ and $r\geq1$, then the same holds with $C_b$ produced by
-              the safe-box bootstrap from $(C_0,e_0)$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:arealaw-box-clearance-comparison,thm:template-final-information,thm:area_law_collar_bound_of_information,thm:arealaw-physical-box-fixed-exponent}
-    Part~1 follows by applying
-    Lemma~\ref{thm:arealaw-box-clearance-comparison} at $d=2R+10$,
-    Theorem~\ref{thm:template-final-information}, and
-    Lemma~\ref{thm:area_law_collar_bound_of_information}; part~2 follows from
-    part~1 via Theorem~\ref{thm:arealaw-physical-box-fixed-exponent}.
-\end{proof}
-
-\begin{lemma}[Sublinear collar bound at given transport constants]
+\begin{lemma}[Sublinear collar bound at explicit constants]
     \label{thm:area_law_sublinear_collar_explicit}
     \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real_explicit}
     \leanok
     \uses{def:area_law_collar_bound}
     Fix $q,R,J,\Delta,D_0,C_{\mathrm{tpl}}$ as in
-    Lemma~\ref{thm:area_law_sublinear_collar} and transport constants
-    $c_0,C_{\rm ent},e_{\rm ent},C_{\rm en},e_{\rm en}$ ($c_0>0$) satisfying the
-    step-error bound of Lemma~\ref{thm:al_scan_actual_round_transport}. With
+    Lemma~\ref{thm:area_law_sublinear_collar}. With
     $C_{\rm box}$ the safe-box constant of
     Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at truncation factor
-    $2$, the conclusions of Lemma~\ref{thm:area_law_sublinear_collar} hold
+    $2$ and the transport constants~(\ref{eq:area_law_transport_explicit_values}), the conclusions of Lemma~\ref{thm:area_law_sublinear_collar} hold
     with the collar constant $C_1$ and threshold $N_1$ at $C_{\rm box}$ and
     truncation factor $10$.
 \end{lemma}

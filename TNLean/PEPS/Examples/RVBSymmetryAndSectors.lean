@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.SingletMatrix
+module
+
+public import TNLean.PEPS.Examples.RVB
+public import TNLean.PEPS.Graph.Region.OnSiteOperator
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
-import TNLean.PEPS.Examples.RVB
-import TNLean.PEPS.Graph.Region.OnSiteOperator
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 
 /-!
 # RVB PEPS symmetries, odd-area vanishing, and topological flux sectors
@@ -44,6 +45,8 @@ $w, h \ge 3$ (`docs/paper-gaps/rmp_peps_examples_small_torus.tex`); the flux-sec
 invariance, seam-deformation, dimer-expansion, and odd-area vanishing results hold for all
 $w, h \ge 1$.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 open Matrix
@@ -638,10 +641,10 @@ theorem rvbSeamState_swap (x₀ : ZMod width) (y₀ : ZMod height) (a b : ZMod 2
         IsTorusDimerCovering c.1 c.2} ≃
       {c : (TorusVertex height width → Bool) × (TorusVertex height width → Bool) //
         IsTorusDimerCovering c.1 c.2} :=
-    ⟨fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨y, x⟩ => by
-        simpa [Prod.swap, hcount] using c.property (x, y)⟩,
-      fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨x, y⟩ => by
-        simpa [Prod.swap, hcount] using c.property (y, x)⟩,
+    ⟨fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨y, x⟩ =>
+        (hcount _ _ _ _).trans (c.property (x, y))⟩,
+      fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨x, y⟩ =>
+        (hcount _ _ _ _).trans (c.property (y, x))⟩,
       fun _ => Subtype.ext (Prod.ext rfl rfl), fun _ => Subtype.ext (Prod.ext rfl rfl)⟩
   refine Fintype.sum_equiv eCov _ _ fun c =>
     Fintype.prod_equiv (Equiv.prodComm (ZMod width) (ZMod height)) _ _ fun ⟨_, _⟩ => by

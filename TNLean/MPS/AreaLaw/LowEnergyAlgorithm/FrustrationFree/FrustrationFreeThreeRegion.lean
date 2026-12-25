@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The frustration-free replacement on three regions at once
@@ -29,6 +29,8 @@ The replacement is written as the two-window family of `eq:H-mid-cut`, lines 813
 polynomial rank bounds for that family apply. Each regional term has operator Schmidt rank at most
 `q² + 2` at a cut inside its region.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -178,7 +180,9 @@ private theorem mem_regionBonds_iff (a b ℓ m i : ℕ) :
       i < a ∨ (a + 2 * ℓ ≤ i ∧ i < b) ∨ (b + 2 * ℓ ≤ i ∧ i < m) := by
   simp only [evenRegionBonds, oddRegionBonds, evenBonds, oddBonds, Finset.mem_union,
     Finset.mem_filter, Finset.mem_Ico]
-  omega
+  by_cases hi : i % 2 = 0 <;>
+    simp only [hi, not_true_eq_false, not_false_eq_true, and_true, and_false, or_false, false_or,
+      zero_le, true_and, or_assoc, ne_eq]
 
 /-- The bonds outside the three regions are exactly the two windows. -/
 private theorem sum_restrictedTerm_windows {E : Type*} [NormedAddCommGroup E]
@@ -309,7 +313,7 @@ theorem threeRegion_gap
   simp only [evenRegionBonds, oddRegionBonds] at hE hO ⊢
   simp only [_root_.add_apply, inner_add_right, Complex.add_re,
     RCLike.re_to_complex] at hE hO ⊢
-  linarith
+  linarith only [hE, hO]
 
 /-- Every member of the three-region family is a positive operator. -/
 theorem isPositive_toEuclideanCLM_threeRegionFamily
@@ -345,6 +349,20 @@ theorem isPositive_toEuclideanCLM_threeRegion
   rw [map_sum]
   exact isPositive_sum _ fun α _ ↦
     isPositive_toEuclideanCLM_threeRegionFamily hh hsupp a b ℓ α
+
+private theorem add_apply_eq_zero_iff_of_isStarProjection {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {A B : E →L[ℂ] E} (hA : IsStarProjection A)
+    (hB : IsStarProjection B) (v : E) : (A + B) v = 0 ↔ A v = 0 ∧ B v = 0 := by
+  constructor
+  · intro hv
+    have hre := congrArg (fun w ↦ RCLike.re ⟪v, w⟫_ℂ) hv
+    simp only [_root_.add_apply, inner_add_right, map_add, inner_zero_right, map_zero,
+      hA.re_inner_apply_self, hB.re_inner_apply_self] at hre
+    obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp hre
+    exact ⟨norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1),
+      norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)⟩
+  · rintro ⟨h1, h2⟩
+    rw [_root_.add_apply, h1, h2, add_zero]
 
 /-- **Kernel of the three-region replacement.** A vector is annihilated by the replacement
 exactly when it is annihilated by every original term. ALVV, arXiv:1602.08828v2, proof of
@@ -382,29 +400,14 @@ theorem threeRegion_apply_eq_zero_iff
   simp only [LinearMap.sum_apply, ContinuousLinearMap.coe_coe] at hsum
   have hsumx : C (∑ α, threeRegionFamily h a b ℓ α) x =
       ∑ α, C (threeRegionFamily h a b ℓ α) x := by
-    rw [map_sum, _root_.sum_apply]
+    rw [map_sum C]
+    exact _root_.sum_apply _ _ _
   rw [hsumx, hsum]
   have hpair (x' y' : ℕ) (v : EuclideanSpace ℂ (Fin L → Fin q)) :
       C (regionTermMatrix (bondTermExtension h) x' y' m) v = 0 ↔
         ∀ i < m, i ∈ Finset.Ico x' y' → chainTerm h i v = 0 := by
-    rw [hregion]
-    have hA := hlayer _ (heven x' y')
-    have hB := hlayer _ (hodd x' y')
-    have hsplit : ((1 - regionalProjection (chainTerm h) (evenBonds x' y') m) +
-        (1 - regionalProjection (chainTerm h) (oddBonds x' y') m)) v = 0 ↔
-        (1 - regionalProjection (chainTerm h) (evenBonds x' y') m) v = 0 ∧
-          (1 - regionalProjection (chainTerm h) (oddBonds x' y') m) v = 0 := by
-      constructor
-      · intro hv
-        have hre := congrArg (fun w ↦ RCLike.re ⟪v, w⟫_ℂ) hv
-        simp only [_root_.add_apply, inner_add_right, map_add, inner_zero_right, map_zero,
-          hA.re_inner_apply_self, hB.re_inner_apply_self] at hre
-        obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp hre
-        exact ⟨norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1),
-          norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)⟩
-      · rintro ⟨h1, h2⟩
-        rw [_root_.add_apply, h1, h2, add_zero]
-    rw [hsplit, sub_regionalProjection_apply_eq_zero_iff hproj _,
+    rw [hregion, add_apply_eq_zero_iff_of_isStarProjection (hlayer _ (heven x' y'))
+      (hlayer _ (hodd x' y')), sub_regionalProjection_apply_eq_zero_iff hproj _,
       sub_regionalProjection_apply_eq_zero_iff hproj _]
     constructor
     · rintro ⟨he, ho⟩ i hi hI

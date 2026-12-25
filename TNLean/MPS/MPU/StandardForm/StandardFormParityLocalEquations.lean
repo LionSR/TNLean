@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
 # Local standard-form equations for the parity witness and the chiral witness
@@ -32,6 +37,8 @@ even-length convention in the local chirality criterion
    particular `W^(1) = i ≠ -i = W^(1)†`), and verify the four-spin `PropChiral`
    relation with `σ = -1` (and impossibility of `σ = +1`).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix
@@ -210,8 +217,8 @@ noncomputable def parityIdentityStandardFormData :
   right_pos := by rw [rightRank_parityIdentityTensor]; decide
   X₁ := parityIdentitySourceFactors.X₁
   X₂ := parityIdentitySourceFactors.X₂
-  u_unitary := sourceUV_parityIdentity_isUnitaryBetween.1
-  v_unitary := sourceUV_parityIdentity_isUnitaryBetween.2
+  u_unitary := by exact sourceUV_parityIdentity_isUnitaryBetween.1
+  v_unitary := by exact sourceUV_parityIdentity_isUnitaryBetween.2
   v_apply _ _ _ _ := rfl
   W_apply i j a c := SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
     parityIdentityTensor parityIdentitySourceFactors i j a c
@@ -454,7 +461,7 @@ theorem leftRank_chiralPhaseTensor : ℓ[chiralPhaseTensor] = 1 := by
     Matrix.rank_one]; simp
 
 /-- Constant `1 × 1` matrix on subsingleton index types. -/
-private def chiralConst (α β : Type*) (c : ℂ) : Matrix α β ℂ := fun _ _ ↦ c
+def chiralConst (α β : Type*) (c : ℂ) : Matrix α β ℂ := fun _ _ ↦ c
 
 /-- Multiplication of `(1 × 1) × 1` by `1 × (1 × 1)` constant matrices. -/
 private theorem chiralConst_mul_chiralConst (c₁ c₂ : ℂ) :

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import Mathlib.Topology.Algebra.LinearMapCompletion
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Extension of compatible finite-region states
@@ -27,9 +29,13 @@ makes no assertion that a particular tensor supplies such a family.
   Math. Phys. 175 (1996), arXiv:cond-mat/9410110, lines 854--887: state conventions.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 -- The algebraic limit is equipped with its operator-norm topology.
 noncomputable local instance (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
@@ -62,7 +68,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] (f : CompatibleLocalState α
 /-- The linear functional induced on the algebraic direct limit.
 Source: arXiv:1703.09188, Appendix, lines 2292--2296. -/
 noncomputable def algebraicFunctional : AlgebraicLocalAlgebra α →ₗ[ℂ] ℂ :=
-  DirectLimit.Module.lift ℂ (Finset ℤ) (LocalAlgebra α) (localAlgebraMap α)
+  DirectLimit.Module.lift ℂ (Finset ℤ) (LocalAlgebra α) (localAlgebraMap (fun _ ↦ α))
     f.functional f.compatible
 
 /-- The algebraic extension agrees with the supplied finite-region functional.

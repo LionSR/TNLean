@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-import QICLean.Algebra.Cohomology.LSymbol
-import TNLean.MPS.Examples.CZX.CZXAnomalyClass
-import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
+public import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The anomaly of the printed Klein symmetry
@@ -43,6 +46,8 @@ through the diagonal values `ω_g = ω(g,g,g)` that the source uses to label cla
 `H = H_a` and `H = H_b`; the relation forced by the cocycle relates the two blocks exchanged
 by the generator. Documented in `docs/paper-gaps/glm23_klein_printed_anomaly_scope.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -106,7 +111,7 @@ theorem printedFamily_isNormalRepresentation : printedFamily.IsNormalRepresentat
   isNormal := by
     refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
     · exact idTensor_isNormal
-    · exact isNormal_of_bondOne tensorB 0 1 (by simp [tensorB, idTensor])
+    · exact isNormal_of_bondOne (A := tensorB) (0, 1) (by simp [tensorB, idTensor])
     · exact tensorA_isNormal
     · exact czxDecoratedMPS_isNormal
   operator_mul g h N hN := by
@@ -230,17 +235,17 @@ theorem tensorA_isReduction :
   refine MPTensor.IsReduction.of_local_compression ?_ (fun i ↦ ?_) (fun i j ↦ ?_)
   · rw [← complexOfInt_mul, ← complexOfInt_one]
     congr 1
-    decide
+    decide +kernel
   · rw [mulTensor_tensorA_tensorA, idTensor_eq_complexOfInt, ← complexOfInt_mul,
       ← complexOfInt_mul]
     congr 1
     revert i
-    decide
+    decide_sparse
   · rw [mulTensor_tensorA_tensorA, mulTensor_tensorA_tensorA, ← complexOfInt_mul,
       ← complexOfInt_mul, ← complexOfInt_mul, ← complexOfInt_mul]
     congr 1
     revert i j
-    decide
+    decide_sparse
 
 /-- The fusion tensors of the restriction to `{e, a}`. -/
 def aFusionData : (GroupFamily.orderTwoFamily (idTensor 2) tensorA).FusionData :=
@@ -252,6 +257,20 @@ def aFusionData : (GroupFamily.orderTwoFamily (idTensor 2) tensorA).FusionData :
 /-- The integer letters of the triple product of `A`. -/
 def tensorACubeInt (a : Fin 2 × Fin 2) : Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) ℤ :=
   mulTensorR (mulTensorR tensorAInt tensorAInt) tensorAInt a
+
+/-- The triple product of `A` written out: the first column at the letter `(0, 0)` and the last
+column at the letter `(1, 1)`. -/
+private def aCubeInt (a : Fin 2 × Fin 2) : Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) ℤ :=
+  Matrix.of fun x y ↦
+    if a = (0, 0) ∧ y = 0 then 1
+    else if a = (1, 1) ∧ y = 7 then ![-1, 1, 1, -1, 1, -1, -1, 1] x else 0
+
+private theorem tensorACubeInt_eq (a : Fin 2 × Fin 2) : tensorACubeInt a = aCubeInt a := by
+  rw [tensorACubeInt, show mulTensorR tensorAInt tensorAInt =
+    fun b ↦ Matrix.tabulate (mulTensorR tensorAInt tensorAInt b) from
+      funext fun b ↦ (Matrix.tabulate_eq _).symm]
+  revert a
+  decide_sparse
 
 /-- **The associator of three copies of `a` is `+1`**: with the fusion tensors of
 `aFusionData`, the two fusion trees agree against every nonempty word of the triple product.
@@ -270,17 +289,18 @@ theorem aFusionData_isAssociator :
     funext mulTensor_tensorA_tensorA
   have hT : GroupFamily.tripleTensor (GroupFamily.orderTwoFamily (idTensor 2) tensorA)
       GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen = fun a ↦ complexOfInt (tensorACubeInt a) := by
+      GroupFamily.orderTwoGen = fun a ↦ complexOfInt (aCubeInt a) := by
     funext a
     change mulTensor (mulTensor tensorA tensorA) tensorA a = _
-    rw [h2, tensorA_eq_complexOfInt]
+    rw [h2, tensorA_eq_complexOfInt, ← tensorACubeInt_eq]
     exact mulTensor_complexOfRing _ _ tensorAInt a
   rw [hT]
   refine MPSTensor.isDressedProportional_complexOfInt_of_mem (A := tensorAInt)
-    [(tensorACubeInt (0, 0), tensorAInt (0, 0)), (tensorACubeInt (1, 1), tensorAInt (1, 1)),
-      (0, 0)]
-    (by decide +kernel) ?_ ?_ ?_ <;>
-    decide +kernel
+    [(aCubeInt (0, 0), tensorAInt (0, 0)), (aCubeInt (1, 1), tensorAInt (1, 1)), (0, 0)]
+    (by decide +kernel) rfl ?_ ?_ <;>
+    · simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
+        and_true]
+      decide_sparse
 
 /-! ### The restriction to `{e, b}` -/
 

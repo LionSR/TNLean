@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import QICLean.ManyBody.Sites.Lattice.ChainCut
-import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+module
+
+public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Rank of the regional frustration-free replacement
@@ -18,6 +24,8 @@ reading of the explicit sum in ALVV, arXiv:1602.08828v2, Definition 5.10.
 interior region. A prefix or suffix retains the bound `d² + 2`.
 See `docs/paper-gaps/alvv16_ff_rank.tex` for the endpoint convention and examples.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

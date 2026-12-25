@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Comparison of regional PEPS parent interactions
@@ -24,6 +27,8 @@ Section IV.C.1, lines 2003–2011. No bound uniform in the number of sites is as
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker ComplexOrder Matrix MatrixOrder
 

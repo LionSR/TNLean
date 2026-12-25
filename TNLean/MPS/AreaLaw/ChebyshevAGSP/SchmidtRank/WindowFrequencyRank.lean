@@ -3,18 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Word.OneMarkerFullCounts
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.Algebra.Word.OneMarkerFullCounts
 import QICLean.Algebra.Word.LowFrequencyWordPartition
-import Mathlib.Algebra.BigOperators.Fin
-import QICLean.ManyBody.Entropy.RegionEntropy
-import Mathlib.Data.Nat.Sqrt
 import QICLean.Algebra.Combinatorics.TwoWindowCounts
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # The physical window family in the AKLV frequency argument
@@ -92,6 +91,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_one_marker_of_chain_supports_le`: the one-marker frequency
   rank estimate from actual chain supports.
 -/
+
+@[expose] public section
 
 section OneMarkerRank
 

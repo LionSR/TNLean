@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Commuting products on the BNT physical sectors
@@ -22,6 +24,8 @@ periodic chain of length at least two.
   Appendix C.2, equations `PjKiPj` and `generateMPDO`, and Proposition
   `prop3to4`, lines 1733--1792
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

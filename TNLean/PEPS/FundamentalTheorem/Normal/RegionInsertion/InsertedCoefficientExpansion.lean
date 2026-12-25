@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 
 /-!
@@ -86,6 +88,8 @@ the inserted matrix (transposed per the orientation convention of `edgeGaugeAt`,
   `inj_isomorph`, lines 254--586 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section
 

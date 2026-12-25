@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import TNLean.PEPS.Approximation.Local.PathProduct
-import TNLean.PEPS.Approximation.Local.WindowShifts
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import TNLean.PEPS.Approximation.Local.PathProduct
+public import TNLean.PEPS.Approximation.Local.ShiftedTiling
 
 /-!
 # Nearest-neighbor snake paths within physical rectangles
@@ -14,6 +16,8 @@ Enumerate each rectangle by alternating the direction of its columns. At a colum
 the two successive sites have the same height. The translated snakes partition exactly the
 original vertices, including the end fragments of the shifted tiling.
 -/
+
+@[expose] public section
 
 open ManyBody
 
@@ -81,7 +85,8 @@ namespace RectanglePartition
 
 variable {L : ℕ} {K : Type*} (C : RectanglePartition L K)
 
-private def siteMap (k : K) (v : Fin (C.width k) × Fin (C.height k)) : SquareLatticeVertex L L :=
+/-- The site of the square lattice with coordinates `v` in the rectangle `k`. -/
+def siteMap (k : K) (v : Fin (C.width k) × Fin (C.height k)) : SquareLatticeVertex L L :=
   (⟨C.left k + v.1.val, by have := C.right_le k; have := v.1.isLt; omega⟩,
    ⟨C.bottom k + v.2.val, by have := C.top_le k; have := v.2.isLt; omega⟩)
 
@@ -92,7 +97,8 @@ private theorem owner_siteMap (k : K) (v : Fin (C.width k) × Fin (C.height k)) 
   dsimp [siteMap]
   omega)
 
-private noncomputable def coordinateEquiv :
+/-- The rectangles of the partition with their coordinates enumerate the square lattice. -/
+noncomputable def coordinateEquiv :
     (Σ k, Fin (C.width k) × Fin (C.height k)) ≃ SquareLatticeVertex L L :=
   Equiv.ofBijective (fun a ↦ C.siteMap a.1 a.2) <| by
     constructor
@@ -109,7 +115,8 @@ private noncomputable def coordinateEquiv :
         ⟨v.2.val - C.bottom (C.owner v), by omega⟩⟩, ?_⟩
       apply Prod.ext <;> apply Fin.ext <;> dsimp [siteMap] <;> omega
 
-private noncomputable def snake (k : K) : Fin (C.width k * C.height k) ≃
+/-- The enumeration of a rectangle along the path that alternates its direction from row to row. -/
+noncomputable def snake (k : K) : Fin (C.width k * C.height k) ≃
     Fin (C.width k) × Fin (C.height k) :=
   finProdFinEquiv.symm.trans (snakeFlip _ _)
 

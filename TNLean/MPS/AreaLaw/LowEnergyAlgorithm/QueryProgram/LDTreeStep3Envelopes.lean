@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
+import QICLean.Spectral.LowEnergy.WindowExtraction
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Quasipolynomial Step 3 parameter envelopes for the ALVV low-density algorithm
@@ -24,6 +28,8 @@ precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`, and Step 3 energy margins `μ / (8 L
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` Step 3 (lines 1634–1640) and
 Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -141,6 +147,8 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
     (ldAffineRefinementSteps L etaLD c₀ c₁ delta' : ℝ) ≤ Real.exp (cTau * LL) ∧
       ldAffineAmplificationBound L etaLD c₀ c₁ delta' ≤ Real.exp (cAmp * LL ^ 2) := by
   intro LL M8 cTau cAmp
+  change μ / (8 * LL) ≤ c₁ - c₀ at hsep
+  change Real.log (4 / delta') ≤ (2 + cDelta) * LL at hlog4d
   have hLL1 : 1 ≤ LL := one_le_log_add_two hL
   have hM8_ge1 : 1 ≤ M8 := le_max_left _ _
   have hlogLD2_nn : 0 ≤ Real.log (etaLD + 2) := Real.log_nonneg (by linarith only [hLD])
@@ -150,7 +158,11 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
     dsimp only [affineFilterScale]; linarith only [hLD, Nat.cast_nonneg (α := ℝ) L]
   have harg_nn : 0 ≤ affineFilterScale L etaLD / (2 * (c₁ - c₀)) * Real.log (4 / delta') := by
     have : 0 < c₁ - c₀ := sub_pos.mpr hc₀₁; positivity
+  have hLL_le_L2 : LL ≤ (L : ℝ) + 2 := by
+    linarith only [Real.log_le_sub_one_of_pos (show (0 : ℝ) < (L : ℝ) + 2 by positivity)]
+  have hLL_exp : Real.exp LL = (L : ℝ) + 2 := Real.exp_log (by positivity)
   have htau_exp : (ldAffineRefinementSteps L etaLD c₀ c₁ delta' : ℝ) ≤ Real.exp (cTau * LL) := by
+    clear_value cAmp LL
     have hA_le : affineFilterScale L etaLD ≤ 2 * (etaLD + 2) * ((L : ℝ) + 2) := by
       dsimp only [affineFilterScale]; nlinarith only [hLD, Nat.cast_nonneg (α := ℝ) L]
     have hsep_inv : 1 / (c₁ - c₀) ≤ M8 * LL := by
@@ -159,11 +171,9 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
         rw [one_div_div] at this
         linarith only [this, show 8 * LL / μ = (8 / μ) * LL by ring]
       exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith only [hLL1]))
+    clear_value M8
     have harg_le : affineFilterScale L etaLD / (2 * (c₁ - c₀)) * Real.log (4 / delta') ≤
         (etaLD + 2) * M8 * (2 + cDelta) * ((L : ℝ) + 2) ^ 3 := by
-      have hLL_le_L2 : LL ≤ (L : ℝ) + 2 := by
-        have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < (L : ℝ) + 2 by positivity)
-        linarith only [this]
       have hLL2_le : LL ^ 2 ≤ ((L : ℝ) + 2) ^ 2 :=
         pow_le_pow_left₀ (by linarith only [hLL1]) hLL_le_L2 2
       have hdiv_le : affineFilterScale L etaLD / (2 * (c₁ - c₀)) ≤
@@ -204,8 +214,7 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
         Real.exp_log (by linarith only [hLD]), Real.exp_log (by linarith only [hM8_ge1]),
         Real.exp_log (by linarith only [hcDelta]),
         show Real.exp (3 * LL) = ((L : ℝ) + 2) ^ 3 by
-          rw [show (3 : ℝ) * LL = ((3 : ℕ) : ℝ) * LL by norm_num, Real.exp_natCast_mul,
-            Real.exp_log (by positivity)]]
+          rw [show (3 : ℝ) * LL = ((3 : ℕ) : ℝ) * LL by norm_num, Real.exp_natCast_mul, hLL_exp]]
       ring
     calc (ldAffineRefinementSteps L etaLD c₀ c₁ delta' : ℝ)
         ≤ 2 * ((etaLD + 2) * M8 * (2 + cDelta) * ((L : ℝ) + 2) ^ 3) := htau_le
@@ -237,6 +246,7 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
           Real.log (4 / delta') + 1) / affineFilterScale L etaLD =
         c₀ / (c₁ - c₀) * Real.log (4 / delta') + 2 * c₀ / affineFilterScale L etaLD := by
       field_simp [hApos.ne', (sub_pos.mpr hc₀₁).ne']
+    clear_value LL M8 cTau
     have hc0_le : c₀ ≤ etaLD := by linarith only [hc₀₁, hc₁]
     have h3 : 2 * c₀ / affineFilterScale L etaLD ≤ etaLD := by
       rw [div_le_iff₀ hApos]; nlinarith only [hc₀, hc0_le, hA2]
@@ -343,11 +353,14 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
   obtain ⟨_, hd0, hd1, _⟩ := Matrix.low_density_output_accuracy hc₀ (Nat.cast_nonneg L) hδ
   change 0 < delta' at hd0
   change delta' < 1 at hd1
-  obtain ⟨hinvDelta_exp, hlog4d_le⟩ :=
+  obtain ⟨hinvDelta_exp, hlog4d_le⟩ :
+      1 / delta' ≤ Real.exp (cDelta * LL) ∧ Real.log (4 / delta') ≤ (2 + cDelta) * LL :=
     ldOutputAccuracy_inv_le_exp hL hLD hc₀ (by linarith only [hc₀₁, hc₁]) hδ hδ1 hCδ hδ_hi
-  obtain ⟨htau_exp, hAmp_exp⟩ :=
+  obtain ⟨htau_exp, hAmp_exp⟩ : (τ : ℝ) ≤ Real.exp (cTau * LL) ∧
+      ldAffineAmplificationBound L etaLD c₀ c₁ delta' ≤ Real.exp (cAmp * LL ^ 2) :=
     ldAffineRefinementSteps_and_amp_le_exp hL hLD hμ hc₀ hc₀₁ hc₁ hsep hd0 hd1.le hcDelta_nn
       hlog4d_le
+  clear_value delta' cTau cAmp cDelta M8
   set ζ := ldAffinePerStepBudget L etaLD c₀ c₁ delta'
   have hinvZeta_exp : 1 / ζ ≤ Real.exp (cZeta * LL ^ 2) := by
     have h256 : (256 : ℝ) ≤ Real.exp 6 := by

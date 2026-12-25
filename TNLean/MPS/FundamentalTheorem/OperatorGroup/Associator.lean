@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.ReductionComposition
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import QICLean.Algebra.Cohomology.ScalarThreeCocycle
-import TNLean.MPS.Operator.ReductionComposition
 import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The anomaly three-cocycle of a group of matrix product operators
@@ -56,6 +63,8 @@ arXiv:2502.20257, `main.tex` lines 1506--1535, with `F^> = W` and `F^< = V`.
 
 The three-cochain is not normalized here.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

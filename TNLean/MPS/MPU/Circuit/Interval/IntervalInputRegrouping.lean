@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
-import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
-import QICLean.Circuit.Protocol.ZeroRegister.Projection
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
 
 /-!
 # The actual initialized input of an interval merge
@@ -36,6 +37,8 @@ invariant. All outside logical configurations remain unrestricted.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

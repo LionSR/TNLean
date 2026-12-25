@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Examples.Cluster.ClusterReview
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
-import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
 import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Exact periodic AKLT and cluster symmetry overlaps
@@ -32,6 +37,8 @@ not an additional nonvanishing hypothesis.
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447,
   display `RL` and Examples 1–2, lines 380–411.
 -/
+
+@[expose] public section
 
 open MPTensor
 

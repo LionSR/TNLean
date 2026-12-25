@@ -120,9 +120,8 @@ every Haar sample $U$, while on a Borel event of probability strictly greater
 than $1-1/L$ the program returns $\dim G(\eta_{\mathrm{LD}}-\mu)$ (and, on the
 source-buffer schedule $w=\mu/(3\log L)$, $\dim G(x)$) pairwise orthonormal
 open matrix product Ritz states of energy at most
-$E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost},
-    \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost},
-    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_success_quasipoly_cost}
+$E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
     in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
 
 Two polynomial-cost headline theorems sit in the exact same valid-oracle
@@ -143,7 +142,6 @@ bond-certified query model:
           and high-probability ($>1-1/L$) mutually $\delta/2$-close orthonormal
           open-MPS Ritz states of energy at most $E_0+\delta$ for every valid
           oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
-              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost};
               see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{the approximation-parameters note}.}
     \item \emph{Unique frustration-free ground states (Theorem~6.2, \path{t:unique}).}
@@ -160,9 +158,8 @@ bond-certified query model:
           unit open-MPS output $z$ with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
           mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
           $\delta$ for every valid
-          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
-              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
-              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow}
+              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeMergeCostBounds}
               and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost};
               see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.}
@@ -170,7 +167,7 @@ bond-certified query model:
 
 \section{The restriction}
 
-Four aspects are declared or scoped rather than derived at the bit level.
+Five aspects are declared or scoped rather than derived at the bit level.
 
 \begin{enumerate}
 \item \emph{Declared polynomial costs.} Each query is charged a declared
@@ -194,11 +191,23 @@ Four aspects are declared or scoped rather than derived at the bit level.
 \item \emph{Exact arithmetic and inherited tree scope.} Bit complexity and
     floating-point rounding error are outside the model, as they are outside
     the paper. The modified merge-tree conventions recorded in the low-energy
-    family scope and efficient low-density projector notes (full leaves of
-    length at most $4\ell$, one final collective trim per long node, one-sided
+    family scope and efficient low-density projector notes (one final collective
+    trim per node, one-sided
     lower-estimate convention $e_j-10\le p_j\le e_j$, exact-margin state count
     $\dim G(\eta_{\mathrm{LD}}-\mu)$ in place of the false-source full-window
-    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited.
+    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited. The
+    low-density program starts, as the source does, at single sites; the programs
+    for Theorems~6.1 and~6.2 keep the full space on intervals of at most $4\ell$
+    sites.
+\item \emph{Fixed margin in Theorem~6.3.} The source allows
+    $\mu=\Omega(1/\log n)$, so the margin may decrease with the length. In the
+    cost bound above the constant $C$ is chosen after $\mu$ and before $L$; the
+    bound therefore covers a margin that does not depend on $L$, and a
+    quasipolynomial bound for $\mu$ decreasing with $L$ is not proved. The
+    accuracy, the success probability, and the bounds on the size and the bond
+    dimension of the operator families hold for every $0<\mu\le\eta_{\mathrm{LD}}$
+    with constants independent of
+    $\mu$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob}.}
 \end{enumerate}
 
 \section{Elimination plan}
@@ -208,7 +217,10 @@ the source's running-time claim and mirrors the companion model
 for~\cite{Landau2015Polynomial}; it is not expected to be replaced by a bit-level
 numerical-analysis formalization. The remaining structural differences between
 the formalized merge tree and the printed description are tracked in the
-companion low-energy family scope note.
+companion low-energy family scope note. The restriction to a fixed margin is to be
+removed by making the dependence of $C$ on $1/\mu$ explicit: it enters through
+$\log D$, $\log B_{\mathrm{op}}$, the number of refinement steps and the reference
+bonds, each of which is polynomial in $1/\mu$ up to logarithms.
 
 \bibliographystyle{alpha}
 \bibliography{references}

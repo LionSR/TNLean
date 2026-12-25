@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import QICLean.Algebra.PerronFrobenius.Idempotent
-import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Cyclic-active physical sectors
@@ -53,6 +60,8 @@ semidefinite neighboring family. See
 * arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
   1434--1450.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -327,7 +336,8 @@ theorem cyclicActiveLeftRestriction_neighboringOperator
     change (∑ _ : Fin D, _ * 0) = 0
     simp
 
-private noncomputable def cyclicActiveLeftRestriction_activeSectorEquiv
+/-- The active sectors of the restriction to the cyclically active sectors are these sectors. -/
+noncomputable def cyclicActiveLeftRestriction_activeSectorEquiv
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
     (F.cyclicActiveLeftRestriction hK).ActiveSector F.cyclicActiveWeight ≃
       F.CyclicActiveSector where

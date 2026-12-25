@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+module
+
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # The cyclic-active fourth-region formula
@@ -30,6 +34,8 @@ rather than from the one-step trace matrix printed at source line 1613. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

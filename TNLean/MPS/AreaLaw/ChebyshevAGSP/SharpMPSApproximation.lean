@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Real.Sqrt
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sharp AKLV matrix product approximation by sequential truncation
@@ -37,6 +42,8 @@ local support and normalization conventions are recorded in
 `aklv_certificate_log_rank_gt`, `aklv_certificate_not_uniform_log_cube`, and
 `aklv_regionEntropy_le_short_side` do not require an actual first excitation).
 -/
+
+@[expose] public section
 
 section SharpMPSApproximation
 

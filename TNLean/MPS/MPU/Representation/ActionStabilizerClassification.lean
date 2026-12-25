@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
-import TNLean.MPS.MPU.Representation.ActionCommonBlocking
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+module
+
+public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
+public import TNLean.MPS.MPU.Representation.ActionCommonBlocking
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import QICLean.Algebra.Cohomology.CocycleRestriction
+import TNLean.MPS.Operator.ActionTensorReduction
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Simple-MPU action tensors and stabilizer classification
@@ -56,6 +62,8 @@ Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
 Closes the formal boundary audited in
 `docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -410,8 +418,8 @@ noncomputable def basepointH2Equiv (g : G) (x₀ : X) :
   let e := MulAction.stabilizerEquivStabilizer (rfl : g • x₀ = g • x₀)
   { toFun := groupCohomology.map e.symm.toMonoidHom (scalarRepresentationRes e.symm.toMonoidHom) 2
     invFun := groupCohomology.map e.toMonoidHom (scalarRepresentationRes e.toMonoidHom) 2
-    left_inv := fun a ↦ ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e) a
-    right_inv := fun a ↦ ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e.symm) a
+    left_inv := fun a ↦ by exact ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e) a
+    right_inv := fun a ↦ by exact ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e.symm) a
     map_add' := fun _ _ ↦ map_add _ _ _ }
 
 /-- Action of `basepointH2Equiv g x₀` on the cohomology class of a stabilizer two-cocycle `ψ`. -/

@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
-import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Comparison of parent interactions on open chains
@@ -20,6 +23,8 @@ longer-range open parent Hamiltonian by the shorter-range one. This is the
 open-boundary counterpart of the periodic comparison used in the finite-range
 gap argument.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -156,12 +161,8 @@ theorem toEuclideanLin_hamiltonian_chainTranslates_gap_of_long_gap_at_length
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (hLongKer : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (hLong : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-        μ = 0 ∨ ((κ * γ / (W - R + 1 : ℕ) : ℝ) : ℂ) ≤ μ := by
+    (hLong : HasGapAboveKernel (parentChainInteraction A W N).hamiltonian γ) :
+    HasGapAboveKernel (chainTranslates R N h).hamiltonian (κ * γ / (W - R + 1 : ℕ)) := by
   have hOrder := hamiltonian_chainTranslates_comparison_of_local A h hh hRW (N := N) hLocal
   rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul, map_smul] at hOrder
   exact LinearMap.IsPositive.forall_hasEigenvalue_of_scaled_comparison
@@ -178,68 +179,6 @@ theorem parentChainInteraction_eq_of_groundSpace_eq
     parentChainInteraction A L N = parentChainInteraction B L N := by
   unfold parentChainInteraction
   rw [parentInteraction_eq_of_groundSpace_eq h]
-
-/-- A one-site injective tensor has a positive open-chain gap at its canonical two-site parent
-interaction, uniformly in the interval length once that length is sufficiently large: every
-eigenvalue of the open-chain Hamiltonian is `0` or at least the gap. The interaction range is
-fixed at two sites; the constant and the starting length may depend on the tensor. -/
-theorem exists_hamiltonian_parentChainInteraction_two_uniform_gap_of_isInjective
-    [NeZero D] (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) :
-    ∃ W : ℕ, 2 ≤ W ∧ ∃ δ : ℝ, 0 < δ ∧
-      ∀ N : ℕ, W ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A 2 N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨B, ζ, ρ, _hζ, _hGauge, _hMPV, hP, hρ, hGS, _hPI, _hChain⟩ :=
-    exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA.isNormal
-  obtain ⟨l, ε, hl, _hInjB, hε, hεlt, hOpenB⟩ :=
-    hP.exists_hamiltonian_parentChainInteraction_gap hρ
-  have hInjOne : Kraus.IsNBlkInjective A 1 :=
-    Kraus.isNBlkInjective_one_of_isInjective hA
-  have hShortKer (N : ℕ) (hN : 2 ≤ N) :
-      LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A 2 N).hamiltonian) =
-        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-    ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
-      hInjOne (by norm_num : 0 < 1) hN
-  obtain ⟨κ, C, hκ, _hC, hLocal, _hUpper⟩ :=
-    exists_pos_toMatrix'_parentInteraction_hamiltonian_parentChainInteraction_comparison A
-      (hShortKer (l + 1) (by omega))
-  have hsqrt : 0 < Real.sqrt ((l + 1 : ℕ) : ℝ) :=
-    Real.sqrt_pos.2 (by positivity)
-  have hγ : 0 < (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 := by
-    have hprod : ε * Real.sqrt ((l + 1 : ℕ) : ℝ) < 1 :=
-      (lt_div_iff₀ hsqrt).mp hεlt
-    positivity
-  refine ⟨l + 1, by omega, _, div_pos (mul_pos hκ hγ)
-    (Nat.cast_pos.mpr (Nat.succ_pos (l + 1 - 2))), fun N hN ↦ ?_⟩
-  refine toEuclideanLin_hamiltonian_chainTranslates_gap_of_long_gap_at_length A
-    (LinearMap.toMatrix' (parentInteraction A 2)) (posSemidef_toMatrix'_parentInteraction A 2)
-    (by omega) hκ hLocal (hShortKer N (by omega))
-    (ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
-      (Kraus.isNBlkInjective_of_le (by norm_num : 0 < 1) hInjOne (by omega)) (by omega) hN) ?_
-  rw [parentChainInteraction_eq_of_groundSpace_eq (hGS (l + 1)) N]
-  exact hOpenB N hN
-
-/-- Every one-site injective tensor has a finite nearest-neighbor open window whose gap above
-the kernel satisfies the strict Knabe threshold. -/
-theorem exists_strict_hamiltonian_parentChainInteraction_two_window_of_isInjective
-    [NeZero D] (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) :
-    ∃ m : ℕ, 2 ≤ m ∧ ∃ γ : ℝ,
-      1 < (m : ℝ) * γ ∧
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A 2 (m + 1)).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ := by
-  obtain ⟨W, hW, δ, hδ, hGap⟩ :=
-    exists_hamiltonian_parentChainInteraction_two_uniform_gap_of_isInjective A hA
-  obtain ⟨n, hn⟩ := exists_lt_nsmul hδ (1 : ℝ)
-  let m := n + W
-  have hm : 2 ≤ m := by dsimp [m]; omega
-  have hnum : 1 < (m : ℝ) * δ := by
-    have hnm : (n : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by dsimp [m]; omega : n ≤ m)
-    calc
-      (1 : ℝ) < n • δ := hn
-      _ = (n : ℝ) * δ := by simp [nsmul_eq_mul]
-      _ ≤ (m : ℝ) * δ := mul_le_mul_of_nonneg_right hnm hδ.le
-  exact ⟨m, hm, δ, hnum, hGap (m + 1) (by dsimp [m]; omega)⟩
 
 end Interaction
 

@@ -3,6 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
@@ -34,6 +40,8 @@ kernel-descent argument.
 - `Papers/1804.04964/paper_normal.tex`, lines 981--1009.
 - `Papers/1804.04964/paper_normal.tex`, lines 1322--1404.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

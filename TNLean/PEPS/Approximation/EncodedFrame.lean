@@ -3,13 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.Basic
-import TNLean.PEPS.Approximation.HoleEncoder
+module
+
+public import TNLean.PEPS.Approximation.HoleEncoder
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Encoded frames
@@ -52,8 +50,7 @@ encoders; its reference vector is `Ω_F = K_F Ω`. Disjoint holes commute, so
 
 ## Main results
 
-* `EncodedFrame.SquarePatch.proj_of_outer_eq_empty`,
-  `EncodedFrame.SquarePatch.encoder_submatrix_of_outer_eq_empty`: the empty-outer convention.
+* `EncodedFrame.SquarePatch.proj_of_outer_eq_empty`: the empty-outer convention.
 * `EncodedFrame.SquarePatch.encoder_conjTranspose_mul_self`,
   `EncodedFrame.SquarePatch.norm_encoder_le_one`: `K_{c,h}ᴴ K_{c,h} = P_{c,h}` and
   `‖K_{c,h}‖ ≤ 1` (`eq:encoder-contraction`).
@@ -78,6 +75,8 @@ the manuscript; no upstream Lean proof text was reused.
 The pairwise disjointness of outer squares in Definition 6.1 is used only through the
 disjointness of their physical samples, which it implies; `Frame` records the latter.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -371,15 +370,14 @@ theorem norm_encoder_le_one [NeZero q] : ‖p.encoder‖ ≤ 1 :=
   l2_opNorm_le_one_of_conjTranspose_mul_self_le_one
     (by rw [encoder_conjTranspose_mul_self]; exact p.norm_proj_le_one)
 
-/-- **Empty outer sample.** The hole encoder is the identity encoding with a one-dimensional
-tag, `identityHoleEncoder`, read on the sole tag.
+/-- **Empty outer sample.** Read on its sole tag, the hole encoder is the identity.
 
 Polynomial-PEPS manuscript, `05-frames.tex`, lines 67–69. -/
 theorem encoder_submatrix_of_outer_eq_empty [NeZero q] (h : p.outer = ∅) :
     p.encoder.submatrix (fun x : PUnit.{1} × (ι → Fin q) => (Sum.inl ⟨(), h⟩, x.2)) id =
-      identityHoleEncoder := by
+      (1 : Matrix (ι → Fin q) (ι → Fin q) ℂ).submatrix Prod.snd id := by
   ext ⟨u, σ⟩ τ
-  simp [encoder, branch, identityHoleEncoder, Matrix.one_apply]
+  simp [encoder, branch, Matrix.one_apply]
 
 end SquarePatch
 

@@ -500,7 +500,7 @@ used in the convention identities below.
 
 \begin{proof}
     \leanok
-    \uses{thm:fnw_transfer_map_trace_adjoint,lem:trace_transfer_map_left_canonical}
+    \uses{thm:fnw_transfer_map_trace_adjoint}
     Left canonicity makes $\E_A$ trace-preserving. Therefore, for every $X$,
     \begin{align}
         \tr\!\left(XE_{\mathrm{FNW},A}(I_D)\right)
@@ -1693,575 +1693,72 @@ normalization used in
 These results establish the lower-boundary assertions of
 \cite[Lemma~5.3]{Fannes1992Finitely}.
 
-% FNW 1992, Lemma 6.2, especially equation (6.5).
-\subsection{The linear overlap estimate in FNW Lemma 6.2}
-\label{subsec:fnw_linear_overlap_estimate}
+% FNW 1992, Lemma 6.2.
+\subsection{The projector estimate of FNW Lemma 6.2}
+\label{subsec:fnw_projector_estimate}
 
-Fix consecutive block lengths $\ell,m,r$. Write $\mu^\ell$, $\mu^m$, and
-$\mu^r$ for configurations on these blocks. The physical configuration is
-$\mu^\ell\mu^m\mu^r$, with the first two blocks grouped before the right
-block. All virtual matrix families below use the $\rho$-weighted norm from
-(\ref{eq:fnw_weighted_norm}).
+The estimate for overlapping intervals of
+Lemma~\ref{thm:overlapping_interval_projection_defect} applies with a single
+sector. Write $P^{\mathrm{tail}}_{r;m,\ell}$ and $P^{\mathrm{left}}_{r+m;\ell}$
+for the orthogonal projectors onto the reassociated tail-boundary range and the
+left-boundary range, respectively, and write $G_{r+m+\ell}$ for the orthogonal
+projector onto the full ground space.
 
-\begin{definition}[Weighted spectator families and three-block coordinates]
-    \label{def:fnw_weighted_spectator_families}
-    \lean{MPSTensor.FNWBoundaryFamilySpace}
-    \lean{MPSTensor.fnwThreeBlockConfigEquiv}
-    \lean{MPSTensor.fnwThreeBlockConfigEquiv_apply}
-    \lean{MPSTensor.fnwThreeBlockConfigEquiv_symm_apply_apply}
+\begin{lemma}[FNW projector defect with a smaller coefficient]
+    \label{thm:fnw_projector_defect_sharp}
+    \lean{MPSTensor.wholeIncrement_groundProjection_defect_le_mixing_div_lower}
     \leanok
-    For a finite configuration space $S$, let
+    \uses{def:reassociated_tail_boundary_map,def:spectator_boundary_maps_es,def:ground_space_es,def:fnw_mixing_quantity,def:fnw_lower_boundary_constant,def:l_blk_injective}
+    Let $A$ have nonzero bond dimension, let $\rho$ be positive definite with
+    $\tr(\rho)=1$ and $\mathcal E_A(\rho)=\rho$, and suppose that $A$ is
+    injective at length $L_0$. For all $r,\ell\geq0$ and every $m\geq L_0$,
     \begin{align}
-        \mathscr H_\rho(S)
-         & :=\bigoplus_{\mu\in S}^{\ell^2}(\MN{D},\lVert\cdot\rVert_\rho).
-        \label{eq:fnw_weighted_spectator_space}
-    \end{align}
-    The canonical three-block bijection sends
-    $((\mu^\ell,\mu^m),\mu^r)$ to the concatenated configuration
-    $\mu^\ell\mu^m\mu^r$ and has the evident inverse on such concatenations.
-\end{definition}
-
-\begin{definition}[Left and right overlap families]
-    \label{def:fnw_overlap_families}
-    \lean{MPSTensor.fnwLeftOverlapMap}
-    \lean{MPSTensor.fnwRightOverlapMap}
-    \lean{MPSTensor.fnwLeftOverlapMap_apply_append}
-    \lean{MPSTensor.fnwRightOverlapMap_apply_append}
-    \leanok
-    \uses{def:fnw_weighted_spectator_families,def:fnw_boundary_map}
-    For $\Phi\in\mathscr H_\rho(\{0,\ldots,d-1\}^r)$ and
-    $\Psi\in\mathscr H_\rho(\{0,\ldots,d-1\}^\ell)$, define physical
-    vectors $L_{\ell,m,r}\Phi$ and $R_{\ell,m,r}\Psi$ by
-    \begin{align}
-        (L_{\ell,m,r}\Phi)(\mu^\ell\mu^m\mu^r)
-         & :=F_{\ell+m}(\Phi(\mu^r))(\mu^\ell\mu^m),
-        \label{eq:fnw_left_overlap_family}           \\
-        (R_{\ell,m,r}\Psi)(\mu^\ell\mu^m\mu^r)
-         & :=F_{m+r}(\Psi(\mu^\ell))(\mu^m\mu^r).
-        \label{eq:fnw_right_overlap_family}
-    \end{align}
-\end{definition}
-
-\begin{definition}[Full-ground spectator families]
-    \label{def:fnw_full_ground_spectator_families}
-    \lean{MPSTensor.fnwLeftFullGroundFamily}
-    \lean{MPSTensor.fnwRightFullGroundFamily}
-    \lean{MPSTensor.fnwLeftFullGroundFamily_apply}
-    \lean{MPSTensor.fnwRightFullGroundFamily_apply}
-    \leanok
-    \uses{def:fnw_weighted_spectator_families}
-    For $B\in\MN{D}$, define the special spectator families
-    \begin{align}
-        \Phi_B(\mu^r)
-         & :=Bv(\mu^r)^\dagger,
-        \label{eq:fnw_left_full_ground_family} \\
-        \Psi_B(\mu^\ell)
-         & :=v(\mu^\ell)^\dagger B.
-        \label{eq:fnw_right_full_ground_family}
-    \end{align}
-    These are the families obtained by splitting the length-$\ell+m+r$
-    boundary vector at the two sides of the middle block.
-\end{definition}
-
-\begin{definition}[Middle-block boundary matrices]
-    \label{def:fnw_middle_boundary_matrices}
-    \lean{MPSTensor.fnwBoundaryMapCLM_append_eq_leftWord}
-    \lean{MPSTensor.fnwBoundaryMapCLM_append_eq_rightWord}
-    \lean{MPSTensor.fnwLeftMiddleBoundary}
-    \lean{MPSTensor.fnwRightMiddleBoundary}
-    \leanok
-    \uses{def:fnw_overlap_families,def:fnw_boundary_map}
-    Let $v(\mu)$ denote the product of the FNW letters along a word $\mu$.
-    For each pair $(\mu^\ell,\mu^r)$, set
-    \begin{align}
-        X_{\mu^\ell,\mu^r}
-         & :=v(\mu^\ell)^\dagger\Phi(\mu^r),
-        \label{eq:fnw_left_middle_boundary}  \\
-        Y_{\mu^\ell,\mu^r}
-         & :=\Psi(\mu^\ell)v(\mu^r)^\dagger.
-        \label{eq:fnw_right_middle_boundary}
-    \end{align}
-    More generally, for words $u$ and $\tau$ of lengths $K$ and $L$,
-    \begin{align}
-        F_{K+L}(B)(u\tau)
-         & =F_L(v(u)^\dagger B)(\tau)
-        =F_K(Bv(\tau)^\dagger)(u).
-        \label{eq:fnw_boundary_word_splitting}
-    \end{align}
-    Thus the left word moves to the left of the boundary matrix and the right
-    word moves to its right.
-\end{definition}
-
-\begin{lemma}[Middle-block decomposition and FNW aggregates]
-    \label{thm:fnw_overlap_aggregate_decomposition}
-    \lean{MPSTensor.inner_fnwLeftOverlapMap_fnwRightOverlapMap}
-    \lean{MPSTensor.inner_conjTranspose_mul_mul_conjTranspose_eq_aggregateSummands}
-    \lean{MPSTensor.fnwLeftOverlapAggregate}
-    \lean{MPSTensor.fnwRightOverlapAggregate}
-    \lean{MPSTensor.sum_inner_overlapFibers_eq_inner_aggregates}
-    \lean{MPSTensor.inner_overlap_sub_inner_aggregates}
-    \leanok
-    \uses{def:fnw_middle_boundary_matrices,def:fnw_overlap_families}
-    The weighted matrix identity
-    \begin{align}
-        \langle U^\dagger X,YV^\dagger\rangle_\rho
-         & =\langle X\rho V\rho^{-1},UY\rangle_\rho
-        \label{eq:fnw_aggregate_summand_pairing}
-    \end{align}
-    gives the source aggregates
-    \begin{align}
-        A_\varphi
-         & :=\sum_{\mu^r}\Phi(\mu^r)\rho v(\mu^r)\rho^{-1},
-        \label{eq:fnw_left_overlap_aggregate}               \\
-        A_\psi
-         & :=\sum_{\mu^\ell}v(\mu^\ell)\Psi(\mu^\ell).
-        \label{eq:fnw_right_overlap_aggregate}
-    \end{align}
-    Then
-    \begin{align}
-        \langle L_{\ell,m,r}\Phi,R_{\ell,m,r}\Psi\rangle
-         & =\sum_{\mu^\ell,\mu^r}
-        \langle F_m(X_{\mu^\ell,\mu^r}),
-        F_m(Y_{\mu^\ell,\mu^r})\rangle,
-        \label{eq:fnw_overlap_middle_decomposition} \\
-        \langle A_\varphi,A_\psi\rangle_\rho
-         & =\sum_{\mu^\ell,\mu^r}
-        \langle X_{\mu^\ell,\mu^r},Y_{\mu^\ell,\mu^r}\rangle_\rho.
-        \label{eq:fnw_aggregate_pairing}
-    \end{align}
-    Consequently, the difference of these two pairings is the sum of the
-    length-$m$ boundary defects over all spectator pairs.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:fnw_middle_boundary_matrices,def:fnw_overlap_families}
-    Reindexing the physical inner product by the three consecutive blocks and
-    applying the two boundary-word splitting identities yields the first
-    formula. For the aggregate pairing, using $\rho\rho^{-1}=\rho^{-1}\rho=I_D$
-    and cyclicity of the trace and distributing the two finite sums yields the
-    second.
-\end{proof}
-
-\begin{lemma}[Spectator-family norm identities]
-    \label{thm:fnw_spectator_family_norm_identities}
-    \lean{MPSTensor.fnwTransferMap_pow_one}
-    \lean{MPSTensor.trace_mul_fnwTransferMap_pow}
-    \lean{MPSTensor.sum_norm_sq_conjTranspose_evalWord_mul}
-    \lean{MPSTensor.sum_norm_sq_mul_conjTranspose_evalWord}
-    \lean{MPSTensor.sum_norm_sq_fnwLeftMiddleBoundary}
-    \lean{MPSTensor.sum_norm_sq_fnwRightMiddleBoundary}
-    \leanok
-    \uses{def:fnw_middle_boundary_matrices,thm:fnw_transfer_map_one,thm:trace_mul_fnw_transfer_map}
-    Suppose that $A$ is left canonical and $\E_A(\rho)=\rho$. For every
-    $N\geq0$ and $X\in\MN{D}$,
-    \begin{align}
-        E_{\mathrm{FNW},A}^N(I_D)
-         & =I_D,
-        \label{eq:fnw_word_unitality}        \\
-        \tr\!\left(\rho E_{\mathrm{FNW},A}^N(X)\right)
-         & =\tr\!\left(\E_A^N(\rho)X\right).
-        \label{eq:fnw_power_trace_pairing}
-    \end{align}
-    Consequently,
-    \begin{align}
-        \sum_{\mu^\ell,\mu^r}
-        \lVert X_{\mu^\ell,\mu^r}\rVert_\rho^2
-         & =\lVert\Phi\rVert^2,
-        \label{eq:fnw_left_middle_family_norm} \\
-        \sum_{\mu^\ell,\mu^r}
-        \lVert Y_{\mu^\ell,\mu^r}\rVert_\rho^2
-         & =\lVert\Psi\rVert^2.
-        \label{eq:fnw_right_middle_family_norm}
+        \left\lVert
+        P^{\mathrm{tail}}_{r;m,\ell}P^{\mathrm{left}}_{r+m;\ell}
+        -G_{r+m+\ell}
+        \right\rVert
+         & \leq \frac{a(m)}{a_-(m)}.
+        \label{eq:fnw_projector_defect_sharp}
     \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:fnw_transfer_map_one,thm:trace_mul_fnw_transfer_map}
-    Unitality of $E_{\mathrm{FNW},A}^N$ gives the first word sum. The
-    trace-pairing identity and stationarity of $\rho$ give the second. Summing
-    over the remaining spectator index yields the two displayed identities.
+    \uses{thm:overlapping_interval_projection_defect,thm:fnw_boundary_near_isometry,thm:fnw_lower_boundary_optimal,thm:fnw_lower_boundary_block_injective_pos}
+    Lemma~\ref{thm:fnw_boundary_near_isometry} and the definition of $a_-(m)$
+    are the two hypotheses (\ref{eq:middle_boundary_near_isometry}) for one
+    sector, $V=\Id$, with $a=a(m)$ and $c=a_-(m)>0$. Reversing the physical
+    sites is unitary, so the order of the words in the boundary map does not
+    matter.
 \end{proof}
-
-\begin{lemma}[Full-ground spectator identities]
-    \label{thm:fnw_full_ground_spectator_identities}
-    \lean{MPSTensor.fnwLeftOverlapMap_fullGroundFamily}
-    \lean{MPSTensor.fnwRightOverlapMap_fullGroundFamily}
-    \lean{MPSTensor.fnwLeftOverlapAggregate_fullGroundFamily}
-    \lean{MPSTensor.fnwRightOverlapAggregate_fullGroundFamily}
-    \lean{MPSTensor.norm_fnwLeftFullGroundFamily}
-    \lean{MPSTensor.norm_fnwRightFullGroundFamily}
-    \leanok
-    \uses{def:fnw_full_ground_spectator_families,def:fnw_overlap_families,thm:fnw_spectator_family_norm_identities}
-    Suppose that $A$ is left canonical and $\E_A(\rho)=\rho$. Then
-    \begin{align}
-        L_{\ell,m,r}\Phi_B
-                           & =F_{\ell+m+r}(B)
-        =R_{\ell,m,r}\Psi_B,
-        \label{eq:fnw_full_ground_overlap_identities}   \\
-        A_{\varphi,B}      & =B=A_{\psi,B},
-        \label{eq:fnw_full_ground_aggregate_identities} \\
-        \lVert\Phi_B\rVert & =\lVert B\rVert_\rho
-        =\lVert\Psi_B\rVert.
-        \label{eq:fnw_full_ground_family_norms}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:fnw_full_ground_spectator_families,def:fnw_overlap_families,thm:fnw_spectator_family_norm_identities}
-    Expanding the finite words in the boundary convention of
-    \cite[Equations~(5.5) and~(5.8)]{Fannes1992Finitely} and using trace
-    cyclicity gives the right overlap identity. Stationarity of $\rho$ gives
-    the left aggregate identity, while unitality of the FNW word map gives the
-    right one and the two norm identities.
-\end{proof}
-
-\begin{lemma}[Termwise equation (5.9) estimate]
-    \label{thm:fnw_overlap_linear_family_estimate}
-    \lean{MPSTensor.norm_inner_overlap_sub_inner_aggregates_le}
-    \lean{MPSTensor.norm_inner_overlap_sub_inner_aggregates_le_familyNorms}
-    \leanok
-    \uses{thm:fnw_overlap_aggregate_decomposition,thm:fnw_spectator_family_norm_identities,thm:fnw_boundary_near_isometry}
-    If $\tr(\rho)=1$, then
-    \begin{align}
-        \bigl|\langle L_{\ell,m,r}\Phi,R_{\ell,m,r}\Psi\rangle
-        -\langle A_\varphi,A_\psi\rangle_\rho\bigr|
-         & \leq a(m)
-        \left(\sum_{\mu^\ell,\mu^r}\lVert X_{\mu^\ell,\mu^r}\rVert_\rho^2\right)^{1/2}
-        \left(\sum_{\mu^\ell,\mu^r}\lVert Y_{\mu^\ell,\mu^r}\rVert_\rho^2\right)^{1/2}.
-        \label{eq:fnw_overlap_termwise_estimate}
-    \end{align}
-    If, in addition, $A$ is left canonical and $\E_A(\rho)=\rho$, then
-    \begin{align}
-        \bigl|\langle L_{\ell,m,r}\Phi,R_{\ell,m,r}\Psi\rangle
-        -\langle A_\varphi,A_\psi\rangle_\rho\bigr|
-         & \leq a(m)\lVert\Phi\rVert\lVert\Psi\rVert.
-        \label{eq:fnw_overlap_linear_family_estimate}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_overlap_aggregate_decomposition,thm:fnw_spectator_family_norm_identities,thm:fnw_boundary_near_isometry}
-    Applying (\ref{eq:fnw_boundary_near_isometry}) to every middle-boundary
-    pair, summing the estimates, and using the finite Cauchy--Schwarz
-    inequality gives the first bound. The identities
-    (\ref{eq:fnw_left_middle_family_norm}) and
-    (\ref{eq:fnw_right_middle_family_norm}) give the stated family norms.
-\end{proof}
-
-\begin{lemma}[Overlap norms and the lower boundary constant]
-    \label{thm:fnw_overlap_lower_boundary_control}
-    \lean{MPSTensor.norm_fnwLeftOverlapMap_sq}
-    \lean{MPSTensor.norm_fnwRightOverlapMap_sq}
-    \lean{MPSTensor.fnwLowerBoundaryConstant_mul_familyNorm_sq_le_leftOverlap}
-    \lean{MPSTensor.fnwLowerBoundaryConstant_mul_familyNorm_sq_le_rightOverlap}
-    \lean{MPSTensor.sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_leftOverlap}
-    \lean{MPSTensor.sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_rightOverlap}
-    \lean{MPSTensor.fnwLowerBoundaryConstant_mul_familyNorms_le_overlapNorms}
-    \leanok
-    \uses{def:fnw_overlap_families,thm:fnw_lower_boundary_optimal,thm:fnw_lower_boundary_mono}
-    The overlap norms satisfy
-    \begin{align}
-        \lVert L_{\ell,m,r}\Phi\rVert^2
-         & =\sum_{\mu^r}\lVert F_{\ell+m}(\Phi(\mu^r))\rVert^2,
-        \label{eq:fnw_left_overlap_norm}                           \\
-        \lVert R_{\ell,m,r}\Psi\rVert^2
-         & =\sum_{\mu^\ell}\lVert F_{m+r}(\Psi(\mu^\ell))\rVert^2.
-        \label{eq:fnw_right_overlap_norm}
-    \end{align}
-    The optimal lower-boundary inequality also gives
-    \begin{align}
-        a_-(\ell+m)\lVert\Phi\rVert^2
-         & \leq\lVert L_{\ell,m,r}\Phi\rVert^2,
-        \label{eq:fnw_left_overlap_lower_boundary} \\
-        a_-(m+r)\lVert\Psi\rVert^2
-         & \leq\lVert R_{\ell,m,r}\Psi\rVert^2.
-        \label{eq:fnw_right_overlap_lower_boundary}
-    \end{align}
-    If $\E_A(\rho)=\rho$ and $a_-(m)>0$, monotonicity from $m$ to
-    $\ell+m$ and from $m$ to $m+r$ gives
-    \begin{align}
-        \sqrt{a_-(m)}\lVert\Phi\rVert
-         & \leq\lVert L_{\ell,m,r}\Phi\rVert,
-        \label{eq:fnw_left_overlap_sqrt_lower_boundary}  \\
-        \sqrt{a_-(m)}\lVert\Psi\rVert
-         & \leq\lVert R_{\ell,m,r}\Psi\rVert,
-        \label{eq:fnw_right_overlap_sqrt_lower_boundary} \\
-        a_-(m)\lVert\Phi\rVert\lVert\Psi\rVert
-         & \leq\lVert L_{\ell,m,r}\Phi\rVert
-        \lVert R_{\ell,m,r}\Psi\rVert.
-        \label{eq:fnw_overlap_lower_boundary_control}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_lower_boundary_optimal,thm:fnw_lower_boundary_mono}
-    Reindexing each physical norm by the spectator configuration and applying
-    (\ref{eq:fnw_lower_boundary_universal}) to every summand gives the first
-    two inequalities. Monotonicity gives $a_-(m)\leq a_-(\ell+m)$ and
-    $a_-(m)\leq a_-(m+r)$, and multiplying the resulting square-root estimates
-    yields the final bound.
-\end{proof}
-
-\begin{lemma}[FNW equation (6.5), linear contribution]
-    \label{thm:fnw_equation_6_5_linear}
-    \lean{MPSTensor.norm_inner_overlap_sub_inner_aggregates_le_div_lowerBoundary}
-    \leanok
-    \uses{thm:fnw_overlap_linear_family_estimate,thm:fnw_overlap_lower_boundary_control}
-    Suppose that $\tr(\rho)=1$, $A$ is left canonical,
-    $\E_A(\rho)=\rho$, and $a_-(m)>0$ is assumed directly. Then the linear
-    estimate of \cite[Equation~(6.5)]{Fannes1992Finitely} holds:
-    \begin{align}
-        \bigl|\langle L_{\ell,m,r}\Phi,R_{\ell,m,r}\Psi\rangle
-        -\langle A_\varphi,A_\psi\rangle_\rho\bigr|
-         & \leq\frac{a(m)}{a_-(m)}
-        \lVert L_{\ell,m,r}\Phi\rVert
-        \lVert R_{\ell,m,r}\Psi\rVert.
-        \label{eq:fnw_equation_6_5_linear}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_overlap_linear_family_estimate,thm:fnw_overlap_lower_boundary_control}
-    Dividing (\ref{eq:fnw_overlap_lower_boundary_control}) by $a_-(m)$ and
-    substituting the resulting family-norm bound into
-    (\ref{eq:fnw_overlap_linear_family_estimate}) yields the estimate.
-\end{proof}
-
-
-\subsection{The quadratic aggregate contribution in FNW Lemma 6.2}
-\label{subsec:fnw_quadratic_aggregate_estimate}
-
-\begin{definition}[Full boundary range]
-    \label{def:fnw_boundary_range}
-    \lean{MPSTensor.fnwBoundaryRange}
-    \leanok
-    \uses{def:fnw_boundary_clm}
-    At length $N$, the full open-chain ground-space range used in the
-    orthogonality step of \cite[Lemma~6.2]{Fannes1992Finitely} is
-    \begin{align}
-        \mathcal G_N & :=\operatorname{ran}F_N.
-        \label{eq:fnw_boundary_range}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Unconverted aggregate estimates]
-    \label{thm:fnw_aggregate_family_bounds}
-    \lean{MPSTensor.norm_inner_fnwLeftOverlapAggregate_le_familyNorm}
-    \lean{MPSTensor.norm_inner_fnwRightOverlapAggregate_le_familyNorm}
-    \lean{MPSTensor.norm_fnwLeftOverlapAggregate_le_familyNorm}
-    \lean{MPSTensor.norm_fnwRightOverlapAggregate_le_familyNorm}
-    \leanok
-    \uses{def:fnw_boundary_range,thm:fnw_full_ground_spectator_identities,thm:fnw_overlap_linear_family_estimate}
-    Suppose that $\tr(\rho)=1$, $A$ is left canonical,
-    $\E_A(\rho)=\rho$, and both $L_{\ell,m,r}\Phi$ and
-    $R_{\ell,m,r}\Psi$ are orthogonal to $\mathcal G_{\ell+m+r}$. Then, for
-    every $B\in\MN{D}$,
-    \begin{align}
-        |\langle A_\varphi,B\rangle_\rho|
-         & \leq a(m)\lVert\Phi\rVert\lVert B\rVert_\rho,
-        \label{eq:fnw_left_aggregate_dual_bound}         \\
-        |\langle B,A_\psi\rangle_\rho|
-         & \leq a(m)\lVert B\rVert_\rho\lVert\Psi\rVert.
-        \label{eq:fnw_right_aggregate_dual_bound}
-    \end{align}
-    Consequently,
-    \begin{align}
-        \lVert A_\varphi\rVert_\rho
-         & \leq a(m)\lVert\Phi\rVert,
-        \label{eq:fnw_left_aggregate_family_bound} \\
-        \lVert A_\psi\rVert_\rho
-         & \leq a(m)\lVert\Psi\rVert.
-        \label{eq:fnw_right_aggregate_family_bound}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_full_ground_spectator_identities,thm:fnw_overlap_linear_family_estimate}
-    In the estimate preceding the lower-boundary conversion in
-    \cite[Equation~(6.5)]{Fannes1992Finitely}, testing each overlap vector
-    against the matching full-ground spectator family from
-    Lemma~\ref{thm:fnw_full_ground_spectator_identities} and using
-    orthogonality gives the left identity
-    \begin{align}
-        \left\langle L_{\ell,m,r}\Phi,F_{\ell+m+r}(B)\right\rangle
-         & =0.
-        \label{eq:fnw_left_pairing_zero}
-    \end{align}
-    In the right case, it gives
-    \begin{align}
-        \left\langle F_{\ell+m+r}(B),R_{\ell,m,r}\Psi\right\rangle
-         & =0.
-        \label{eq:fnw_right_pairing_zero}
-    \end{align}
-    Applying equation~(5.9) with
-    (\ref{eq:fnw_left_pairing_zero}) and
-    (\ref{eq:fnw_right_pairing_zero}) leaves the corresponding
-    aggregate pairings with the stated bounds. Testing once more against each
-    aggregate itself gives the two norm estimates.
-\end{proof}
-
-\begin{lemma}[One-sided aggregate conversion]
-    \label{thm:fnw_aggregate_sqrt_lower_boundary}
-    \lean{MPSTensor.norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary}
-    \lean{MPSTensor.norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary}
-    \leanok
-    \uses{thm:fnw_aggregate_family_bounds,thm:fnw_overlap_lower_boundary_control}
-    Under the hypotheses of
-    Lemma~\ref{thm:fnw_aggregate_family_bounds}, if $a_-(m)>0$, then
-    \begin{align}
-        \lVert A_\varphi\rVert_\rho
-         & \leq\frac{a(m)}{\sqrt{a_-(m)}}
-        \lVert L_{\ell,m,r}\Phi\rVert,
-        \label{eq:fnw_left_aggregate_sqrt_bound} \\
-        \lVert A_\psi\rVert_\rho
-         & \leq\frac{a(m)}{\sqrt{a_-(m)}}
-        \lVert R_{\ell,m,r}\Psi\rVert.
-        \label{eq:fnw_right_aggregate_sqrt_bound}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_aggregate_family_bounds,thm:fnw_overlap_lower_boundary_control}
-    Applying the matching one-sided square-root inequality
-    (\ref{eq:fnw_left_overlap_sqrt_lower_boundary}) or
-    (\ref{eq:fnw_right_overlap_sqrt_lower_boundary}) to each family bound
-    yields the two estimates.
-\end{proof}
-
-\begin{lemma}[Quadratic aggregate contribution]
-    \label{thm:fnw_aggregate_quadratic}
-    \lean{MPSTensor.norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary}
-    \leanok
-    \uses{thm:fnw_aggregate_sqrt_lower_boundary}
-    Under the hypotheses of
-    Lemma~\ref{thm:fnw_aggregate_family_bounds}, if $a_-(m)>0$, then the
-    quadratic contribution in the proof of
-    \cite[Lemma~6.2]{Fannes1992Finitely} satisfies
-    \begin{align}
-        |\langle A_\varphi,A_\psi\rangle_\rho|
-         & \leq\frac{a(m)^2}{a_-(m)}
-        \lVert L_{\ell,m,r}\Phi\rVert
-        \lVert R_{\ell,m,r}\Psi\rVert.
-        \label{eq:fnw_aggregate_quadratic}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_aggregate_sqrt_lower_boundary}
-    Applying the Cauchy--Schwarz inequality to the aggregate pairing and
-    multiplying the two one-sided bounds yields the estimate; since
-    $\sqrt{a_-(m)}^2=a_-(m)$, the coefficient is $a(m)^2/a_-(m)$.
-\end{proof}
-
-\begin{lemma}[Linear and quadratic overlap bound]
-    \label{thm:fnw_overlap_linear_add_quadratic}
-    \lean{MPSTensor.norm_inner_fnwOverlapMaps_le_linear_add_quadratic}
-    \leanok
-    \uses{thm:fnw_equation_6_5_linear,thm:fnw_aggregate_quadratic}
-    Under the hypotheses of
-    Lemmas~\ref{thm:fnw_equation_6_5_linear} and
-    \ref{thm:fnw_aggregate_quadratic},
-    \begin{align}
-        |\langle L_{\ell,m,r}\Phi,R_{\ell,m,r}\Psi\rangle|
-         & \leq\left(\frac{a(m)}{a_-(m)}
-        +\frac{a(m)^2}{a_-(m)}\right)
-        \lVert L_{\ell,m,r}\Phi\rVert
-        \lVert R_{\ell,m,r}\Psi\rVert.
-        \label{eq:fnw_overlap_linear_add_quadratic}
-    \end{align}
-    The two source contributions are deliberately left unfactored.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_equation_6_5_linear,thm:fnw_aggregate_quadratic}
-    Inserting the aggregate pairing and applying the triangle inequality
-    separates the difference term, which is bounded by Equation~(6.5), from
-    the aggregate term, which is bounded by
-    Lemma~\ref{thm:fnw_aggregate_quadratic}.
-\end{proof}
-
-Write $P^{\mathrm{tail}}_{r;m,\ell}$ and
-$P^{\mathrm{left}}_{r+m;\ell}$ for the orthogonal projectors onto the
-reassociated tail-boundary range and the left-boundary range, respectively,
-and write $G_{r+m+\ell}$ for the orthogonal projector onto the full ground
-space.
 
 \begin{lemma}[FNW projector defect with separate contributions]
     \label{thm:fnw_projector_defect_unfactored}
-    \lean{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw}
+    \lean{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw,
+        MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_factored}
     \leanok
-    \uses{def:reassociated_tail_boundary_map,def:spectator_boundary_maps_es,def:ground_space_es,def:fnw_mixing_quantity,def:fnw_lower_boundary_constant,def:left_canonical_tensor,def:l_blk_injective}
-    Let $A$ have nonzero bond dimension, let $\rho$ be positive definite with
-    $\tr(\rho)=1$, and suppose that $A$ is left canonical and
-    $\mathcal E_A(\rho)=\rho$. Suppose that $L_0\geq1$ is an injective length.
-    For every $r\geq0$, every $\ell\geq1$ and every $m\geq L_0$,
+    \uses{def:reassociated_tail_boundary_map,def:spectator_boundary_maps_es,def:ground_space_es,def:fnw_mixing_quantity,def:fnw_lower_boundary_constant,def:l_blk_injective}
+    Under the hypotheses of Lemma~\ref{thm:fnw_projector_defect_sharp},
     \begin{align}
         \left\lVert
         P^{\mathrm{tail}}_{r;m,\ell}P^{\mathrm{left}}_{r+m;\ell}
         -G_{r+m+\ell}
         \right\rVert
-         & \leq \frac{a(m)}{a_-(m)}+\frac{a(m)^2}{a_-(m)}.
+         & \leq \frac{a(m)}{a_-(m)}+\frac{a(m)^2}{a_-(m)}
+        =\frac{a(m)(1+a(m))}{a_-(m)},
         \label{eq:fnw_projector_defect_unfactored}
     \end{align}
+    which is the bound of \cite[Lemma~6.2]{Fannes1992Finitely}. The second
+    term of the source estimates the pairing of two aggregate boundary
+    matrices, which vanishes for the exact $\rho$-orthogonal choice of the
+    boundary families.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:fnw_overlap_linear_add_quadratic,thm:fnw_lower_boundary_block_injective_pos}
-    In the source coordinates, let $U$ and $V$ be the two overlap ranges and
-    let $W$ be the full boundary range. Then $W\subseteq U\cap V$. For
-    $x\in U\cap W^\perp$ and $y\in V\cap W^\perp$,
-    Lemma~\ref{thm:fnw_overlap_linear_add_quadratic} gives
-    \begin{align}
-        |\langle x,y\rangle|
-         & \leq\left(\frac{a(m)}{a_-(m)}
-        +\frac{a(m)^2}{a_-(m)}\right)\lVert x\rVert\lVert y\rVert.
-    \end{align}
-    Projecting a vector first onto $V\cap W^\perp$ and then onto
-    $U\cap W^\perp$ converts this relative-overlap bound into the same
-    operator-norm bound for $P_UP_V-P_W$. Global reversal is unitary and sends
-    $U$, $V$, and $W$ to the three ranges in the statement, so it preserves
-    the norm.
-\end{proof}
-
-\begin{lemma}[FNW projector-defect coefficient]
-    \label{thm:fnw_projector_defect_factored}
-    \lean{MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_factored}
-    \leanok
-    \uses{thm:fnw_projector_defect_unfactored}
-    Under the hypotheses of
-    Lemma~\ref{thm:fnw_projector_defect_unfactored}, factoring the
-    coefficient as in \cite[Lemma~6.2]{Fannes1992Finitely} gives
-    \begin{align}
-        \left\lVert
-        P^{\mathrm{tail}}_{r;m,\ell}P^{\mathrm{left}}_{r+m;\ell}
-        -G_{r+m+\ell}
-        \right\rVert
-         & \leq \frac{a(m)(1+a(m))}{a_-(m)}.
-        \label{eq:fnw_projector_defect_factored}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fnw_projector_defect_unfactored}
-    Combining Lemma~\ref{thm:fnw_projector_defect_unfactored}, which retains
-    the two source contributions, with the algebraic identity
-    \begin{align}
-        \frac{a(m)}{a_-(m)}+\frac{a(m)^2}{a_-(m)}
-         & =\frac{a(m)(1+a(m))}{a_-(m)}
-    \end{align}
-    yields the factored bound.
+    \uses{thm:fnw_projector_defect_sharp,thm:fnw_mixing_quantity_nonneg}
+    Add the nonnegative term $a(m)^2/a_-(m)$ to
+    (\ref{eq:fnw_projector_defect_sharp}).
 \end{proof}
 
 \begin{lemma}[Primitive FNW projector-defect estimate]
@@ -2278,11 +1775,10 @@ space.
 \begin{proof}
     \leanok
     \uses{thm:fnw_projector_defect_unfactored,thm:normal_from_primitive_posdef}
-    Primitivity yields a positive injective length, together with left
-    canonicity and the fixed-point equation, so
-    Lemma~\ref{thm:fnw_projector_defect_unfactored} gives the bound.
+    Primitivity yields a positive injective length and the fixed-point
+    equation, so Lemma~\ref{thm:fnw_projector_defect_unfactored} gives the
+    bound.
 \end{proof}
-
 
 \section{The geometric form of the FNW projector estimate}
 
@@ -2339,7 +1835,7 @@ Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}. See
 
 \begin{proof}
     \leanok
-    \uses{thm:fnw_projector_defect_factored,thm:fnw_lower_boundary_estimate,thm:fnw_mixing_quantity_nonneg}
+    \uses{thm:fnw_projector_defect_unfactored,thm:fnw_lower_boundary_estimate,thm:fnw_mixing_quantity_nonneg}
     The FNW coefficient is $a(m)(1+a(m))/a_-(m)$.  Equation~(5.9) gives
     $1-a(m)\leq a_-(m)$, and $a(m)\leq c\lambda^m<1$ makes the left-hand side
     strictly positive, so the denominator may be replaced by $1-c\lambda^m$.
@@ -2441,29 +1937,6 @@ Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}. See
     Choosing $r$ strictly between the spectral radius and one and applying
     Lemma~\ref{thm:geometric_bound_of_spectral_radius_lt} with
     $\lambda=r$ yields the bound.
-\end{proof}
-
-\begin{lemma}[Pointwise geometric power bound below unit spectral radius]
-    \label{thm:geometric_apply_bound_of_spectral_radius_lt_one}
-    \lean{geometric_apply_bound_of_spectralRadius_lt_one}
-    \leanok
-    \uses{thm:geometric_bound_of_spectral_radius_lt_one}
-    Let $V$ be a complex Banach space and let $T\colon V\to V$ be a bounded
-    linear operator.  If $\rho_{\mathrm{spec}}(T)<1$, then there are real
-    constants $C,r$ with $C>0$ and $0<r<1$ such that
-    \begin{align}
-        \lVert T^n x\rVert & \leq C r^n\lVert x\rVert
-        \label{eq:geometric_apply_bound_of_spectral_radius_lt_one}
-    \end{align}
-    for every $n\in\N$ and $x\in V$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:geometric_bound_of_spectral_radius_lt_one}
-    Combining Lemma~\ref{thm:geometric_bound_of_spectral_radius_lt_one} with
-    the defining operator-norm inequality for $T^n x$ yields the pointwise
-    bound.
 \end{proof}
 
 \begin{lemma}[Transfer--Gram Choi reshuffling]
@@ -2836,110 +2309,6 @@ below perturb around $\mathscr R(P_\rho)$ rather than around the identity.
     $\lVert TS_T\rVert$ and $\lVert S_TT^\dagger\rVert$.
 \end{proof}
 
-For a positive-definite fixed point $\rho$,
-Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds} provides
-quantitative inverse bounds for the limiting metric $\mathscr R(P_\rho)$.
-
-\begin{lemma}[Pointwise geometric Gram inverse bounds]
-    \label{thm:primitive_ground_space_gram_geometric_inverse_bounds}
-    \lean{Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inverse_bounds}
-    \leanok
-    \uses{def:primitive_mps}
-    Let $A$ be a primitive MPS tensor of nonzero bond dimension whose
-    fixed-point matrix $\rho$ is positive definite.  Put
-    \begin{align}
-        \mathcal K_\infty & =\mathscr R(P_\rho),     &
-        \mathcal I_\infty & =\mathcal K_\infty^{-1}.
-    \end{align}
-    There are constants $g,c,r>0$ with $r<1$ and
-    $c=\lVert\mathcal I_\infty\rVert g$ such that, for every $n\geq1$,
-    \begin{align}
-        \lVert\mathcal K_n-\mathcal K_\infty\rVert
-         & \leq gr^n.
-        \label{eq:primitive_ground_space_gram_geometric_bound}
-    \end{align}
-    Whenever $cr^n<1$, the operator $\mathcal K_n$ is invertible and
-    \begin{align}
-        \lVert\mathcal K_n^{-1}\rVert
-         & \leq\frac{\lVert\mathcal I_\infty\rVert}{1-cr^n},
-        \label{eq:primitive_ground_space_gram_geometric_inverse_norm} \\
-        \lVert\mathcal K_n^{-1}-\mathcal I_\infty\rVert
-         & \leq\frac{cr^n}{1-cr^n}\,
-        \lVert\mathcal I_\infty\rVert.
-        \label{eq:primitive_ground_space_gram_geometric_inverse_displacement}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_ground_space_gram_geometric_fixed_point,thm:fixed_point_gram_metric_is_unit,thm:arbitrary_base_neumann_inverse_bound,thm:arbitrary_base_neumann_inverse_displacement}
-    Taking square roots in the squared estimate
-    $\lVert\mathcal K_n-\mathcal K_\infty\rVert^2
-        \leq D^3(Cr^n)^2$
-    gives (\ref{eq:primitive_ground_space_gram_geometric_bound}) with
-    $g=\sqrt{D^3}\,C$ and no additional dimension loss.  Positive
-    definiteness makes $\mathcal K_\infty$ invertible.  The relative error is
-    at most $\lVert\mathcal I_\infty\rVert gr^n=cr^n$, so the two
-    arbitrary-base Neumann estimates give
-    (\ref{eq:primitive_ground_space_gram_geometric_inverse_norm}) and
-    (\ref{eq:primitive_ground_space_gram_geometric_inverse_displacement}).
-\end{proof}
-
-\begin{lemma}[Pointwise geometric inverse-Gram bounds]
-    \label{thm:primitive_ground_space_map_geometric_inverse_gram_bounds}
-    \lean{Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds}
-    \leanok
-    \uses{def:ground_space_map_es,def:inverse_gram,thm:primitive_ground_space_gram_geometric_inverse_bounds,thm:inverse_gram_identities}
-    Under the hypotheses of
-    Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds},
-    there are constants $g,c,r>0$ with $r<1$ and
-    $c=\lVert\mathcal I_\infty\rVert g$ such that
-    (\ref{eq:primitive_ground_space_gram_geometric_bound}) holds for every
-    $n\geq1$.  If $cr^n<1$, then the physical boundary map
-    $\Gamma_n^{\mathrm{ES}}$ is injective, its inverse Gram operator equals
-    $\mathcal K_n^{-1}$, and
-    \begin{align}
-        \lVert S_{\Gamma_n^{\mathrm{ES}}}\rVert
-         & \leq\frac{\lVert\mathcal I_\infty\rVert}{1-cr^n}, \\
-        \lVert S_{\Gamma_n^{\mathrm{ES}}}-\mathcal I_\infty\rVert
-         & \leq\frac{cr^n}{1-cr^n}\,
-        \lVert\mathcal I_\infty\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_ground_space_gram_geometric_inverse_bounds,thm:inverse_gram_identities}
-    Invertibility of
-    $(\Gamma_n^{\mathrm{ES}})^\dagger\Gamma_n^{\mathrm{ES}}=\mathcal K_n$
-    implies injectivity of $\Gamma_n^{\mathrm{ES}}$. The inverse-Gram
-    identities of Lemma~\ref{thm:inverse_gram_identities}
-    identify $S_{\Gamma_n^{\mathrm{ES}}}$ with $\mathcal K_n^{-1}$, so the
-    pointwise bounds of
-    Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds} apply
-    unchanged.
-\end{proof}
-
-\begin{lemma}[Geometric smallness at the C3 correction lengths]
-    \label{thm:geometric_smallness_at_c3_lengths}
-    \lean{MPSTensor.geometric_smallness_at_c3_lengths}
-    \leanok
-    Let $c>0$, let $0<r<1$, and let $l,K\in\mathbb N$.  If $cr^l<1$,
-    then
-    \begin{align}
-        cr^{l+1}   & <1, \\
-        cr^{K+l}   & <1, \\
-        cr^{K+l+1} & <1.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Since $0<r<1$, the sequence $r^m$ is nonincreasing.  Each of
-    $l+1$, $K+l$, and $K+l+1$ is at least $l$, so every displayed inequality
-    follows from $cr^l<1$.
-\end{proof}
-
 \begin{lemma}[Eventual inverse-Gram control in the limiting metric]
     \label{thm:primitive_ground_space_gram_eventual_inverse_bound}
     \lean{Kraus.HasComplementaryFixedPointGap.eventually_groundSpaceGram_isUnit_and_inverse_bound}
@@ -3078,33 +2447,6 @@ quantitative inverse bounds for the limiting metric $\mathscr R(P_\rho)$.
     $Q_{\Gamma_L^{\mathrm{ES}}}$ with the orthogonal projector onto
     $\range(\Gamma_L^{\mathrm{ES}})$.  The exact-range theorem identifies
     this range with $G_L^{\mathrm{ES}}(A)$.
-\end{proof}
-
-\begin{lemma}[Physical ground-space inverse-Gram projector formula]
-    \label{thm:ground_space_es_projection_inverse_gram}
-    \lean{MPSTensor.map_groundSpace_starProjection_eq_groundSpaceMapES_comp_inverseGram_comp_adjoint}
-    \leanok
-    \uses{def:ground_space_es,def:ground_space_map_es,def:inverse_gram,thm:ground_space_map_es_injective_block_of_le}
-    Suppose that $L_0>0$, that $A$ is $L_0$-block injective, and that
-    $L\ge L_0$.  Then the physical orthogonal projector onto the local ground
-    space is
-    \begin{align}
-        P_{G_L^{\mathrm{ES}}(A)}
-         & =\Gamma_L^{\mathrm{ES}}
-        \left((\Gamma_L^{\mathrm{ES}})^\dagger
-        \Gamma_L^{\mathrm{ES}}\right)^{-1}
-        (\Gamma_L^{\mathrm{ES}})^\dagger.
-    \end{align}
-    Thus the displayed operator is the physical range projector on
-    $\ell^2(\Fin{d}^{L})$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ground_space_map_es_injective_range_projector,thm:wordspan_blk_inj_succ}
-    Positive-length propagation makes $A$ block injective at length $L$, so
-    the physical range-projector identity at that length and its inverse-Gram
-    expression give the formula.
 \end{proof}
 
 \begin{lemma}[Neumann inverse estimate]
@@ -3447,7 +2789,6 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 \end{proof}
 
 \section{Intersection property and unique ground state}\label{sec:intersection_unique}
-
 
 \subsection{Restriction maps}
 

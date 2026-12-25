@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Gauge normalization from CPSV canonical form to canonical form II
@@ -24,6 +27,8 @@ is extended across the omitted zero coordinates by
 This is the nonsingular gauge asserted in arXiv:1606.00608, Appendix A,
 lines 1058--1077 and eq. `II_XAX`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

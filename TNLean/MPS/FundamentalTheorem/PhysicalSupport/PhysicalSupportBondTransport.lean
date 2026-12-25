@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Two-site bonds on a physical support
@@ -27,6 +30,8 @@ theorem uses Proposition C.8 and the proved characterization
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `PjKiPj` and `generateMPDO`, lines 1733--1770
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

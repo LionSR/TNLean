@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # A symmetric gapped path between the direct-sum fixed points
@@ -30,6 +31,8 @@ Every two-site term of the normalized direct-sum bond interpolation is
 invariant under the physical on-site symmetry.
 Source: arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,11 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Analysis.Norm.RootChannel
 import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
 import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
 import QICLean.Kraus.Wielandt.Stochastic
 import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1
@@ -25,6 +39,8 @@ converse of arXiv:1708.00029, Theorem 4.1, lines 812--818, documented in
    Choi ranks 18 and 16, both primitive, with a sparse-coupled alternative channel root
    of Choi rank at most 14 yielding 2-refinability of the 16-letter period-one target.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -210,12 +226,10 @@ def identityTarget : MPSTensor 1 2 := ![1]
 private def unitOneBlock : MPSTensor 1 1 := ![1]
 
 private theorem unitOneBlock_periodic : IsPeriodic 1 unitOneBlock := by
-  have hMap : Kraus.mapLM unitOneBlock = LinearMap.id := by
-    ext X i j; fin_cases i; fin_cases j; simp [unitOneBlock]
-  have hN := isNormalTensor_of_bondDim_one_of_transferMap_eq_id unitOneBlock hMap
+  have h1 : ∑ i, star (unitOneBlock i 0 0) * unitOneBlock i 0 0 = 1 := by simp [unitOneBlock]
+  have hN := isNormalTensor_of_dim_one unitOneBlock h1
   exact (IsPeriodic.one_iff_primitive unitOneBlock).2
-    ⟨hN.no_invariant_proj, by unfold IsLeftCanonical Kraus.IsTP; simp [unitOneBlock],
-     hN.primitive_transfer⟩
+    ⟨hN.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hN.primitive_transfer⟩
 
 /-- The involutive Kraus matrix satisfies `K ^ 2 = I_2`. -/
 theorem rootKraus_sq : rootKraus ^ 2 = 1 := by
@@ -287,16 +301,29 @@ theorem multiBlock_root_trace_rigidity_counterexample :
 
 namespace NilpotentDeletionCounterexample
 
-private def intP : Matrix (Fin 4) (Fin 4) ℤ :=
+/-- The integer numerator of the first matrix of the counterexample, with denominator `120`. -/
+def intP : Matrix (Fin 4) (Fin 4) ℤ :=
   (2 : ℤ) • ![![21, 1, 21, 17], ![15, 29, 3, 13], ![18, 22, 6, 14], ![6, 8, 30, 16]]
-private def intQ : Matrix (Fin 4) (Fin 4) ℤ :=
+
+/-- The integer numerator of the second matrix of the counterexample, with denominator `120`. -/
+def intQ : Matrix (Fin 4) (Fin 4) ℤ :=
   (3 : ℤ) • ![![12, -4, 20, 12], ![9, 17, 5, 9], ![10, 10, 10, 10], ![9, 17, 5, 9]]
-private def intU : Fin 4 → ℤ := ![2, 1, 2, -5]
-private def intV : Fin 4 → ℤ := ![3, 7, -9, -1]
-private def intN : Matrix (Fin 4) (Fin 4) ℤ := Matrix.vecMulVec intU intV
-private noncomputable abbrev castM : Matrix (Fin 4) (Fin 4) ℤ →+* Matrix (Fin 4) (Fin 4) ℝ :=
+
+/-- The column vector of the rank-one nilpotent perturbation. -/
+def intU : Fin 4 → ℤ := ![2, 1, 2, -5]
+
+/-- The row vector of the rank-one nilpotent perturbation. -/
+def intV : Fin 4 → ℤ := ![3, 7, -9, -1]
+
+/-- The rank-one nilpotent perturbation as an integer matrix. -/
+def intN : Matrix (Fin 4) (Fin 4) ℤ := Matrix.vecMulVec intU intV
+
+/-- Integer matrices regarded as real matrices. -/
+noncomputable abbrev castM : Matrix (Fin 4) (Fin 4) ℤ →+* Matrix (Fin 4) (Fin 4) ℝ :=
   RingHom.mapMatrix (Int.castRingHom ℝ)
-private noncomputable abbrev lift120 (A : Matrix (Fin 4) (Fin 4) ℤ) :
+
+/-- An integer matrix divided by `120`. -/
+noncomputable abbrev lift120 (A : Matrix (Fin 4) (Fin 4) ℤ) :
     Matrix (Fin 4) (Fin 4) ℝ := (120 : ℝ)⁻¹ • castM A
 
 /-- Column vector `u = (2, 1, 2, -5)ᵀ` generating the nilpotent part `N`. -/
@@ -379,7 +406,7 @@ theorem matrix_identities :
       matP ^ 2 = (matQ + matN) * (matQ + matN) := by rw [hPQ, pow_two]
       _ = matQ * matQ + matQ * matN + matN * matQ + matN * matN := by noncomm_ring
       _ = matQ ^ 2 := by
-        rw [hQN, hNQ, show matN * matN = 0 by simpa [pow_two] using hN2, pow_two]; simp
+        rw [hQN, hNQ, ← pow_two, ← pow_two, hN2, add_zero, add_zero, add_zero]
   exact ⟨hPQ, hNuv, hN2, hQN, hNQ, hPoly, hP2⟩
 
 private theorem deletedMap_eq_zero_of_sq_eq_zero (X : Matrix (Fin 4) (Fin 4) ℂ)
@@ -568,9 +595,12 @@ theorem coupledRootMatrix_sq {a b : Fin 3 → ℝ} {p : ℝ} {M : Matrix (Fin 3)
     show subIdx 1 = 0 from rfl, show subIdx 2 = 1 from rfl, show subIdx 3 = 2 from rfl,
     show subIdx 4 = 0 from rfl, show subIdx 5 = 1 from rfl, show subIdx 6 = 2 from rfl]
   generalize sector9 i = si; generalize sector9 j = sj
-  fin_cases si <;> fin_cases sj <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mul_zero, zero_mul, add_zero, zero_add,
-      one_mul, mul_one, hM', hMa'] <;> ring
+  fin_cases si <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, zero_mul, add_zero, zero_add, one_mul]
+  all_goals
+    fin_cases sj <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mul_zero, add_zero,
+      zero_add, mul_one, hM', hMa']
+  all_goals ring
 
 private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hB : ∀ i j, 0 ≤ B i j) (i k j : Fin 9) :
@@ -605,11 +635,17 @@ theorem rootMatrix_pow_eight_pos {a b : Fin 3 → ℝ} {p : ℝ} (ha : ∀ u, 0 
   set R := rootMatrix a b p
   have hR : ∀ x y, 0 ≤ R x y :=
     coupledRootMatrix_nonneg (fun u => (ha u).le) hp0.le hp1.le (fun u _ => (hb u).le)
-  have hN (k : Fin 9) : 0 < R (nextStep k) k := by
-    fin_cases k <;> simp [R, rootMatrix, coupledRootMatrix, nextStep, sector9, subIdx, ha, hb, hp0]
-  have hP (k : Fin 9) : 0 < R k (prevStep k) := by
-    fin_cases k <;> simp [R, rootMatrix, coupledRootMatrix, prevStep, sector9, subIdx, ha, hb, hp0,
-      sub_pos.mpr hp1]
+  have hN (k : Fin 9) : 0 < R (nextStep k) k := match k with
+    | 0 => ha 0
+    | 1 | 2 | 3 => hb 0
+    | 4 | 5 | 6 | 7 => zero_lt_one' ℝ
+    | 8 => hp0
+  have hP (k : Fin 9) : 0 < R k (prevStep k) := match k with
+    | 0 => sub_pos.mpr hp1
+    | 1 | 2 | 3 => ha _
+    | 4 | 5 | 6 => hb _
+    | 7 => zero_lt_one' ℝ
+    | 8 => hp0
   clear_value R
   have hN4 : ∀ k : Fin 9, nextStep (nextStep (nextStep (nextStep k))) = 8 := by decide
   have hP4 : ∀ k : Fin 9, prevStep (prevStep (prevStep (prevStep k))) = 8 := by decide
@@ -689,7 +725,7 @@ private theorem exists_sparse_stochastic_coupling {a b : Fin 3 → ℝ}
       rw [Finset.sum_comm]
       have hIn (k : Fin r) : (∑ u : Fin 3, if col k = u ∧ row k = v then w k else 0) =
           if row k = v then w k else 0 := by
-        rw [Finset.sum_eq_single (col k)] <;> simp_all [Ne.symm]
+        simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       simp_rw [hIn]; exact hrow v]
     exact inv_mul_cancel₀ (ne_of_gt (ha v))
   · intro u
@@ -697,7 +733,8 @@ private theorem exists_sparse_stochastic_coupling {a b : Fin 3 → ℝ}
     simp_rw [mul_right_comm _ (S u _), inv_mul_cancel₀ (ne_of_gt (ha _)), one_mul]
     rw [Finset.sum_comm]
     have hIn (k : Fin r) : (∑ v : Fin 3, if col k = u ∧ row k = v then w k else 0) =
-        if col k = u then w k else 0 := by rw [Finset.sum_eq_single (row k)] <;> simp_all [Ne.symm]
+        if col k = u then w k else 0 := by
+      simp only [and_comm (a := col k = u), ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     simp_rw [hIn]; exact hcol u
   · refine (Finset.card_le_card (t := Finset.univ.image fun k : Fin r => (col k, row k)) ?_).trans
       (Finset.card_image_le.trans (by simpa using hr5))

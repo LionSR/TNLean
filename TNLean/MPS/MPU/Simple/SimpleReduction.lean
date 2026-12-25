@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.SimpleSupportCompression
+module
+
+public import TNLean.MPS.MPU.Simple.SimpleSupportCompression
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 
 /-!
 # Simplicity of a canonical rectangular reduction
@@ -17,6 +21,8 @@ so that identity recovers simplicity at the original physical scale.
 Source: arXiv:1703.09188, equations `simple1`, `simple2`, and `Erightleft`,
 and the canonical-form discussion, lines 269--281 and 319--374.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

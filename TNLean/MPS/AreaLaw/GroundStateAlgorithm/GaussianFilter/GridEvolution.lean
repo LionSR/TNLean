@@ -3,15 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
-import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import QICLean.ManyBody.Sites.Placement.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
 
 /-!
 # Exact evolution inside the explicit grid blocks
@@ -23,6 +17,8 @@ actual block. No block propagator is supplied as additional data.
 Source: Osborne, arXiv:quant-ph/0508031v2, Figures 1--2 and equations (2)--(3);
 Huang, arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The MPS sign of a time-reversal-invariant matrix product unitary
@@ -48,6 +54,8 @@ under time reversal is required at even lengths of the two-spin chain
   `prop:dagger-mps-class-and-mpu-class-equal`, for a gauge of the two-site block
   and of the standard-form tensor.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

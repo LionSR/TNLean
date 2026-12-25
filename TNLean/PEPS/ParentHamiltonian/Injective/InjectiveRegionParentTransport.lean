@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Positive interactions transported through injective site maps
@@ -34,6 +35,8 @@ source error, as documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

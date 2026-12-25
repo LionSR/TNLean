@@ -3,7 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.Analysis.Real.Sqrt
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Kraus.MixedMap.GaugeConstruction
+import QICLean.Kraus.Transfer
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Full structural form for RFP tensors (Lemma B.1)
@@ -39,6 +48,8 @@ forces the square-root dressing $\sqrt{\Lambda}$ in the decomposition; see
 `docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. Applies to `IsIsometryCanonicalForm`,
 `isIsometryCanonicalForm_of_rfp_nt`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

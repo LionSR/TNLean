@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+import QICLean.Representation.Character.Twirl
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Comparing complete irreducible blocks with the regular representation
@@ -19,6 +23,8 @@ and no unitary normalization are required.
 Source: SCP10, arXiv:1001.3807, Definition 4.5, lines 1010–1013, and the
 regular decomposition in Section 7, lines 2947–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix Kronecker

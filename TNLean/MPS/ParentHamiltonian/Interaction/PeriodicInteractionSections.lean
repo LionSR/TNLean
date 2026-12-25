@@ -3,12 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
@@ -24,6 +22,8 @@ lines 869--880 of `Papers/0909.5347/main.tex`.
 The facts are stated for the terms and the Hamiltonian of the translation-invariant
 interaction of a local matrix (`ManyBody.Interaction.translationInvariant`).
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

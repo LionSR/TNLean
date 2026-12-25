@@ -120,7 +120,7 @@ Requiring this identity on the one-dimensional product space would impose a
 full-support hypothesis absent from Theorem~4.14 and Appendix~C.4 of
 Ref.~\cite{Cirac2016MPDO_arXiv}.
 
-\section{Formal realignment}
+\section{Formal statement}
 
 The structure \leanid{MPOTensor.BNTFusionIsometryFamily} assumes
 $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=I$. It remains a valid conditional
@@ -128,7 +128,7 @@ full-support structure, but it is not the unrestricted conclusion of the
 source theorem. It is retained only for results that assume full support
 explicitly.
 
-The source-facing construction tracked in \ghissue{4588} uses
+The conclusion of the source theorem uses
 \leanid{MPOTensor.BNTFusionCoisometryFamily}. Its data consist of:
 \begin{enumerate}
     \item positive diagonal matrices
@@ -146,16 +146,13 @@ The nonzero reducing corners give isometric inclusions into the product bond
 space, and their adjoints form the required row coisometry. This construction
 does not require the active projection to equal the identity.
 
-The tensor-attached structure
-\leanid{MPOTensor.BNTFusionTensorClause} now implements the same active-support
-contract. It stores $UU^\dagger=I$, the forward fusion identity, and exact
-reconstruction. The implication from the renormalization fixed-point maps is
-proved by
-\leanid{MPOTensor.HasBNTFusionTensorClause.of_isRFPViaTS}, completing the
-realignment tracked in \ghissue{4225}. Conversion to the stronger structure
-\leanid{MPOTensor.BNTFusionIsometryFamily} is allowed only under the additional
-condition $U^\dagger U=I$, or an equivalent statement that the product tensor
-has no discarded zero reducing corner.
+The tensor-attached structure \leanid{MPOTensor.BNTFusionTensorClause} stores
+$UU^\dagger=I$, the forward fusion identity, and exact reconstruction. The
+implication from the renormalization fixed-point maps is proved by
+\leanid{MPOTensor.IsRFPViaTS.hasBNTFusionTensorClause}. Conversion to the
+stronger structure \leanid{MPOTensor.BNTFusionIsometryFamily} is allowed only
+under the additional condition $U^\dagger U=I$, or an equivalent statement that
+the product tensor has no discarded zero reducing corner.
 
 \section{Verdict}
 
@@ -165,7 +162,7 @@ in Proposition~4.13. Reading it as $U^\dagger U=I$ strengthens the theorem and
 excludes valid zero product sectors. The faithful Figure~11 conclusion is a
 coisometry onto the active direct sum together with exact reconstruction. The
 source-facing tensor-attached fusion clause and its renormalization-fixed-point
-construction now implement exactly this conclusion.
+construction state exactly this conclusion.
 
 \bibliographystyle{alpha}
 \bibliography{references}

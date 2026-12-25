@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Tactic
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # CPSV16 Example 3.4: correlation independence without an RFP
@@ -16,6 +21,8 @@ independence because all of its diagonal word operators induce commuting
 entrywise multipliers. Its transfer map is not idempotent, so it has no
 physical blocking isometry and is not a renormalization fixed point.
 -/
+
+@[expose] public section
 
 open MPTensor
 

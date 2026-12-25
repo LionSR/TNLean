@@ -3,13 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
+import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import QICLean.Kraus.IrreducibleAction
+import QICLean.Algebra.Word.OrderedProduct
+import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks
@@ -26,11 +31,10 @@ for a family of nonzero mutually orthogonal cyclic projections \(Q_u\)
 
 From this cyclic word-span equality and left-canonical normalization, we establish:
 * smallest-sector propagation of block injectivity across cyclic sectors;
-* the dual cyclic subspace \(\mathcal{C}^*(Q, n)\) and nondegenerate trace pairing with
-  \(\mathcal{C}(Q, n)\);
-* the one-step open-chain intersection property: for \(n \ge L_0 + 1\), if every
-  first-letter and last-letter restriction of \(\psi\) lies in \(\mathcal{G}_n(A)\), then
-  \(\psi \in \mathcal{G}_{n+1}(A)\);
+* nondegeneracy of the trace pairing between length-\(n\) words and the opposite cyclic degree;
+* the one-step open-chain intersection property for \(n \ge L_0\): a vector whose first-letter
+  and last-letter restrictions all lie in \(\mathcal{G}_{n+1}(A)\) lies in
+  \(\mathcal{G}_{n+2}(A)\);
 * inductive propagation of \(\mathcal{G}_{L_0+1}(B) \le \mathcal{G}_{L_0+1}(A)\) to all
   lengths \(N \ge L_0 + 1\).
 
@@ -42,6 +46,8 @@ From this cyclic word-span equality and left-canonical normalization, we establi
 * Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete, Wolf and
   Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -74,59 +80,13 @@ structure PeriodicCyclicSpanData {α : Type*} [Fintype α] {D : ℕ}
   /-- Exact cyclic word span at every length \(L \ge L_0\). -/
   wordSpan_eq : ∀ L, L₀ ≤ L → Kraus.wordSpan A L = cyclicMatrixSubspace Q L
 
-/-- Pairwise orthogonality of orthogonal projections summing to \(1\). -/
-theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι]
-    {D : ℕ} {P : ι → Matrix (Fin D) (Fin D) ℂ}
-    (hP : ∀ i, IsOrthogonalProjection (P i)) (hSum : ∑ i, P i = 1)
-    {i j : ι} (hij : i ≠ j) : P i * P j = 0 := by
-  classical
-  have hsq : ∑ k : ι, P i * P k * P i = P i := by
-    calc ∑ k : ι, P i * P k * P i
-        = P i * (∑ k : ι, P k) * P i := by
-          simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
-      _ = P i * P i := by rw [hSum, Matrix.mul_one]
-      _ = P i := (hP i).2
-  have hrem : ∑ k ∈ Finset.univ.erase i, P i * P k * P i = 0 := by
-    have hsplit := Finset.add_sum_erase Finset.univ (fun k ↦ P i * P k * P i) (Finset.mem_univ i)
-    rw [hsq, (hP i).2, (hP i).2] at hsplit
-    exact add_left_cancel (hsplit.trans (add_zero (P i)).symm)
-  have htr : ∑ k ∈ Finset.univ.erase i, Matrix.trace ((P k * P i)ᴴ * (P k * P i)) = 0 := by
-    have heq : ∀ k : ι, (P k * P i)ᴴ * (P k * P i) = P i * P k * P i := fun k ↦ by
-      rw [Matrix.conjTranspose_mul, (hP k).1.eq, (hP i).1.eq, Matrix.mul_assoc,
-        ← Matrix.mul_assoc (P k), (hP k).2, Matrix.mul_assoc]
-    simp_rw [heq, ← Matrix.trace_sum, hrem, Matrix.trace_zero]
-  have hre_norm : ∀ M : Matrix (Fin D) (Fin D) ℂ,
-      (Matrix.trace (Mᴴ * M)).re = ∑ r : Fin D, ∑ c : Fin D, ‖M r c‖ ^ 2 := fun M ↦ by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Complex.re_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-  have hnonneg : ∀ k ∈ Finset.univ.erase i,
-      0 ≤ (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re := fun k _ ↦ by
-    rw [hre_norm]
-    exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hre_sum : ∑ k ∈ Finset.univ.erase i,
-      (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re = 0 := by
-    have := congrArg Complex.re htr
-    simpa only [Matrix.conjTranspose_mul, Finset.mem_univ, Finset.sum_erase_eq_sub, Complex.sub_re,
-      Complex.re_sum, Complex.zero_re] using this
-  have hterm := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hre_sum j
-    (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)
-  have hzero : P j * P i = 0 := by
-    have hsum_norm : ∑ r : Fin D, ∑ c : Fin D, ‖(P j * P i) r c‖ ^ 2 = 0 := by
-      rw [← hre_norm, hterm]
-    ext r c
-    have hr := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun a _ ↦ Finset.sum_nonneg fun b _ ↦ sq_nonneg _)).mp hsum_norm r (Finset.mem_univ r)
-    have hc := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun b _ ↦ sq_nonneg _)).mp hr c (Finset.mem_univ c)
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hc)
-  have hadj := congrArg Matrix.conjTranspose hzero
-  rw [Matrix.conjTranspose_mul, (hP i).1.eq, (hP j).1.eq, Matrix.conjTranspose_zero] at hadj
-  exact hadj
-
-/-! ### Smallest-sector propagation across cyclic sectors -/
+/-- The cyclic projections multiply as \(Q_uQ_v=\delta_{uv}Q_u\). -/
+theorem PeriodicCyclicSpanData.mul_eq_ite {α : Type*} [Fintype α] {D m L₀ : ℕ} [NeZero m]
+    {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L₀) (u v : ZMod m) :
+    C.Q u * C.Q v = if u = v then C.Q u else 0 := by
+  split_ifs with h
+  · rw [← h, (C.proj u).2]
+  · exact C.ortho u v h
 
 private theorem isIrreducibleFamily_conjTranspose {α : Type*} {D : ℕ}
     {A : MPTensor α (Fin D)} (hIrr : Kraus.IsIrreducibleFamily A) :
@@ -548,7 +508,7 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
       toFin.bijective.comp neg_bijective
     exact (Fintype.sum_bijective _ hneg _ _ fun _ ↦ rfl).trans hSum
   have hQ_ortho : ∀ u v, u ≠ v → Q u * Q v = 0 := fun u v huv ↦
-    orthogonal_of_isOrthogonalProjection_sum_eq_one hQ_proj hQ_sum huv
+    Matrix.mul_eq_zero_of_isOrthogonalProjection_of_sum_eq_one hQ_proj hQ_sum huv
   have hQ_ne : ∀ u, Q u ≠ 0 := fun u hzero ↦ by
     let j := toFin (-u)
     have htr : Matrix.trace (P j) = (dim j : ℂ) := by
@@ -581,97 +541,75 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
   -- Quantitative simultaneous word-span threshold via Shitov's bound on the smallest sector `j_*`
   -- (`m * dim j_* ≤ D`) propagated across all cyclic sectors.
   have hSpanB : ∃ q : ℕ, q * m ≤ periodicWordSpanBound D ∧ WordTupleSpanTop B q := by
-    by_cases hm1 : m = 1
-    · let Ls : ℕ := max 1 (D ^ 2 + 2 * D - 3)
-      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) Ls := fun j ↦
-        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
-          (isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
-          ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans
-            (hsum_dim.le.trans hD_le)) (le_max_right 1 _)
-      refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
-      dsimp only [periodicWordSpanBound, Ls]
-      rw [hm1, mul_one]
-      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith only [hD_pos]
-      have h2 : D ^ 2 + 2 * D - 3 ≤ 6 * D ^ 2 := by
-        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith only []
-        omega
-      exact max_le h1 h2
-    · have hm2 : 2 ≤ m := by omega
-      obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
-        ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
-      let sStar : ℕ := dim jStar
-      have hsStar_pos : 1 ≤ sStar := hdim jStar
-      have hm_sStar_le : m * sStar ≤ D := by
-        calc m * sStar = ∑ _ : Fin m, sStar := by simp
-          _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
-          _ = D_j := hsum_dim
-          _ ≤ D := hD_le
-      let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
-      let L₀ : ℕ := kStar + 1
-      have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
-      have hNorm_star : Kraus.IsNormal (B jStar) :=
-        isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
-      have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
-        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
-      let PZ : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ := fun u ↦ P (toFin u)
-      have hPZ_ortho : ∀ u v, u ≠ v → PZ u * PZ v = 0 := fun u v huv ↦ by
-        have h := hQ_ortho (-u) (-v) (fun h' ↦ huv (neg_injective h'))
-        simpa only [PZ, Q, neg_neg] using h
-      have hPZ_shift : ∀ u i, PZ (u + 1) * A i = A i * PZ u := fun u i ↦ by
-        have h := hQ_shift (-(u + 1)) i
-        have h1 : -(u + 1) + 1 = -u := by ring
-        rw [h1] at h
-        simpa only [PZ, Q, neg_neg] using h
-      have hBlk_starZ : Kraus.IsNBlkInjective (B (toFin (toFin.symm jStar))) kStar := by
-        have heq := toFin.apply_symm_apply jStar
-        generalize toFin (toFin.symm jStar) = j' at heq ⊢
+    obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
+      ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
+    let sStar : ℕ := dim jStar
+    have hsStar_pos : 1 ≤ sStar := hdim jStar
+    have hm_sStar_le : m * sStar ≤ D := by
+      calc m * sStar = ∑ _ : Fin m, sStar := by simp
+        _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
+        _ = D_j := hsum_dim
+        _ ≤ D := hD_le
+    let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
+    let L₀ : ℕ := kStar + 1
+    have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
+    have hNorm_star : Kraus.IsNormal (B jStar) :=
+      isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
+    have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
+      isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
+    let PZ : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ := fun u ↦ P (toFin u)
+    have hPZ_ortho : ∀ u v, u ≠ v → PZ u * PZ v = 0 := fun u v huv ↦ by
+      have h := hQ_ortho (-u) (-v) (fun h' ↦ huv (neg_injective h'))
+      simpa only [PZ, Q, neg_neg] using h
+    have hPZ_shift : ∀ u i, PZ (u + 1) * A i = A i * PZ u := fun u i ↦ by
+      have h := hQ_shift (-(u + 1)) i
+      have h1 : -(u + 1) + 1 = -u := by ring
+      rw [h1] at h
+      simpa only [PZ, Q, neg_neg] using h
+    have hBlk_starZ : Kraus.IsNBlkInjective (B (toFin (toFin.symm jStar))) kStar := by
+      have heq := toFin.apply_symm_apply jStar
+      generalize toFin (toFin.symm jStar) = j' at heq ⊢
+      subst heq
+      exact hBlk_star
+    have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) L₀ := fun j ↦ by
+      by_cases hj : j = jStar
+      · subst hj
+        exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j) hNorm_star le_rfl
+          (Nat.le_succ kStar)
+      · have hne : toFin.symm j ≠ toFin.symm jStar := fun h ↦ hj (toFin.symm.injective h)
+        have hprop := isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
+          (dim := fun u ↦ dim (toFin u)) (fun u ↦ hdim (toFin u))
+          (fun u ↦ B (toFin u)) (P := PZ) (V := fun u ↦ V (toFin u))
+          (fun u ↦ hProj (toFin u)) hPZ_ortho hPZ_shift
+          (fun u ↦ hIso (toFin u)) (fun u ↦ hV (toFin u)) (fun u i ↦ hInt (toFin u) i)
+          hne hBlk_starZ
+        have heq := toFin.apply_symm_apply j
+        generalize toFin (toFin.symm j) = j' at heq hprop
         subst heq
-        exact hBlk_star
-      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) L₀ := fun j ↦ by
-        by_cases hj : j = jStar
-        · subst hj
-          exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j) hNorm_star le_rfl
-            (Nat.le_succ kStar)
-        · have hne : toFin.symm j ≠ toFin.symm jStar := fun h ↦ hj (toFin.symm.injective h)
-          have hprop := isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
-            (dim := fun u ↦ dim (toFin u)) (fun u ↦ hdim (toFin u))
-            (fun u ↦ B (toFin u)) (P := PZ) (V := fun u ↦ V (toFin u))
-            (fun u ↦ hProj (toFin u)) hPZ_ortho hPZ_shift
-            (fun u ↦ hIso (toFin u)) (fun u ↦ hV (toFin u)) (fun u i ↦ hInt (toFin u) i)
-            hne hBlk_starZ
-          have heq := toFin.apply_symm_apply j
-          generalize toFin (toFin.symm j) = j' at heq hprop
-          subst heq
-          exact hprop
-      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (L₀ + 1) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
-      have hBlk3 : ∀ j, Kraus.IsNBlkInjective (B j)
-          ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
-      have hIrr : ∀ j, Kraus.IsIrreducibleFamily (B j) :=
-        fun j ↦ (hP j).isIrreducibleFamily_of_posDef (hρ j)
-      have hOverlap : ∀ j, Filter.Tendsto (fun N ↦ mpvOverlap (B j) (B j) N)
-          Filter.atTop (nhds (1 : ℂ)) :=
-        fun j ↦ overlap_tendsto_one_of_peripheralPrimitive_of_irreducible (B j) (hIrr j)
-          (hP j).norm (hP j).isPrimitive
-      have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
-        dsimp only [L₀, kStar]
-        rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
-        · rw [← hs1]; decide
-        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
-          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
-          omega
-      refine ⟨(m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_,
-        wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr
-          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hL₀_pos hm2⟩
-      dsimp only [periodicWordSpanBound]
-      calc (m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) * m
-          = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
+        exact hprop
+    have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
+      dsimp only [L₀, kStar]
+      rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
+      · rw [← hs1]; decide
+      · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
+        have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
+        omega
+    refine ⟨max L₀ (3 * (m - 1) * (L₀ + 1)), ?_,
+      wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀_pos hBlk0 hSep le_rfl⟩
+    have hSq : m * m * (2 * sStar ^ 2) ≤ 2 * D ^ 2 :=
+      (by ring : m * m * (2 * sStar ^ 2) = 2 * (m * sStar) ^ 2).trans_le
+        (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hm_sStar_le 2))
+    dsimp only [periodicWordSpanBound]
+    rw [← Nat.mul_max_mul_right, max_le_iff]
+    constructor
+    · calc L₀ * m ≤ 2 * sStar ^ 2 * (m * m) :=
+            Nat.mul_le_mul (by omega) (Nat.le_mul_of_pos_left m hm_pos)
+        _ ≤ 6 * D ^ 2 := by rw [Nat.mul_comm]; omega
+    · calc 3 * (m - 1) * (L₀ + 1) * m = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
         _ ≤ 3 * (m * m * (2 * sStar ^ 2)) :=
             Nat.mul_le_mul_left 3 (Nat.mul_le_mul
               (Nat.mul_le_mul_left m (Nat.sub_le m 1)) hL₀_succ_le)
-        _ = 6 * (m * sStar) ^ 2 := by ring
-        _ ≤ 6 * D ^ 2 := Nat.mul_le_mul_left 6 (Nat.pow_le_pow_left hm_sStar_le 2)
+        _ ≤ 6 * D ^ 2 := by omega
   obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso
@@ -681,190 +619,50 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
   exact wordSpan_eq_cyclicMatrixSubspace_of_ge A Q (fun u ↦ (hQ_proj u).1) hQ_shift
     hA.leftCanonical hqm_span (hqm_le.trans hL)
 
-/-! ### Dual cyclic subspace, projection, and one-step open-chain intersection -/
+/-! ### Trace nondegeneracy and the one-step open-chain intersection -/
 
-/-- The trace-dual cyclic matrix subspace
-\(\{X : \forall u, Q_{u+n} X = X Q_u\}\), consisting of matrices whose conjugate transpose
-lies in \(\mathcal{C}(Q, n)\). -/
-def dualCyclicMatrixSubspace {D m : ℕ} (Q : ZMod m → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) where
-  carrier := {X | ∀ u : ZMod m, Q (u + (n : ZMod m)) * X = X * Q u}
-  zero_mem' := by simp
-  add_mem' := fun hX hY u ↦ by simp only [Matrix.mul_add, Matrix.add_mul, hX u, hY u]
-  smul_mem' := fun c _ hX u ↦ by simp only [Matrix.mul_smul, Matrix.smul_mul, hX u]
-
-/-- A matrix \(X\) lies in \(\mathcal{C}^*(Q, n)\) if and only if \(X^\dagger\) lies in
-\(\mathcal{C}(Q, n)\). -/
-theorem conjTranspose_mem_cyclicMatrixSubspace_iff {D m : ℕ}
-    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ} (hQ : ∀ u, (Q u).IsHermitian)
-    {n : ℕ} {X : Matrix (Fin D) (Fin D) ℂ} :
-    Xᴴ ∈ cyclicMatrixSubspace Q n ↔ X ∈ dualCyclicMatrixSubspace Q n := by
-  constructor
-  · intro hX u
-    have h := congrArg Matrix.conjTranspose (hX u)
-    simpa [Matrix.conjTranspose_mul, (hQ u).eq, (hQ (u + (n : ZMod m))).eq] using h.symm
-  · intro hX u
-    have h := congrArg Matrix.conjTranspose (hX u)
-    simpa [Matrix.conjTranspose_mul, (hQ u).eq, (hQ (u + (n : ZMod m))).eq] using h.symm
-
-/-- Projection onto \(\mathcal{C}^*(Q, n)\) sending \(Z \mapsto \sum_u Q_{u+n} Z Q_u\). -/
-def dualCyclicProject {D m : ℕ} [NeZero m] (Q : ZMod m → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
-    (Z : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
-  ∑ u : ZMod m, Q (u + (n : ZMod m)) * Z * Q u
-
-/-- The projected matrix \(\sum_u Q_{u+n} Z Q_u\) lies in \(\mathcal{C}^*(Q, n)\). -/
-theorem dualCyclicProject_mem {D m : ℕ} [NeZero m]
-    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ}
-    (hProj : ∀ u, IsOrthogonalProjection (Q u)) (hOrtho : ∀ u v, u ≠ v → Q u * Q v = 0)
-    (n : ℕ) (Z : Matrix (Fin D) (Fin D) ℂ) :
-    dualCyclicProject Q n Z ∈ dualCyclicMatrixSubspace Q n := by
-  intro v
-  simp only [dualCyclicProject, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
-  rw [Finset.sum_eq_single v, Finset.sum_eq_single v]
-  · rw [← Matrix.mul_assoc, (hProj (v + (n : ZMod m))).2, (hProj v).2]
-  · intro u _ huv
-    rw [hOrtho u v huv, Matrix.mul_zero, Matrix.mul_zero]
-  · intro h; exact absurd (Finset.mem_univ v) h
-  · intro u _ huv
-    have hne : v + (n : ZMod m) ≠ u + (n : ZMod m) := fun h ↦ huv (add_right_cancel h).symm
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hOrtho _ _ hne, Matrix.zero_mul, Matrix.zero_mul]
-  · intro h; exact absurd (Finset.mem_univ v) h
-
-/-- Projecting \(Z\) onto \(\mathcal{C}^*(Q, n)\) preserves \(\operatorname{tr}(Z Y)\) for
-every \(Y \in \mathcal{C}(Q, n)\). -/
-theorem trace_dualCyclicProject_mul {D m : ℕ} [NeZero m]
-    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ}
-    (hProj : ∀ u, IsOrthogonalProjection (Q u)) (hSum : ∑ u : ZMod m, Q u = 1)
-    {n : ℕ} (Z : Matrix (Fin D) (Fin D) ℂ) {Y : Matrix (Fin D) (Fin D) ℂ}
-    (hY : Y ∈ cyclicMatrixSubspace Q n) :
-    Matrix.trace (dualCyclicProject Q n Z * Y) = Matrix.trace (Z * Y) := by
-  calc Matrix.trace (dualCyclicProject Q n Z * Y)
-      = ∑ u : ZMod m, Matrix.trace (Q (u + (n : ZMod m)) * Z * Q u * Y) := by
-        simp only [dualCyclicProject, Matrix.sum_mul, Matrix.trace_sum]
-    _ = ∑ u : ZMod m, Matrix.trace (Z * (Q u * Y * Q (u + (n : ZMod m)))) := by
-        refine Finset.sum_congr rfl fun u _ ↦ ?_
-        rw [Matrix.mul_assoc (Q (u + (n : ZMod m))), Matrix.mul_assoc (Q (u + (n : ZMod m))),
-          Matrix.trace_mul_comm (Q (u + (n : ZMod m))), Matrix.mul_assoc, Matrix.mul_assoc,
-          ← Matrix.mul_assoc (Q u)]
-    _ = ∑ u : ZMod m, Matrix.trace (Z * (Q u * Y)) := by
-        refine Finset.sum_congr rfl fun u _ ↦ ?_
-        rw [Matrix.mul_assoc (Q u), ← hY u, ← Matrix.mul_assoc (Q u), (hProj u).2]
-    _ = Matrix.trace (Z * ((∑ u : ZMod m, Q u) * Y)) := by
-        rw [← Matrix.trace_sum, ← Matrix.mul_sum, ← Matrix.sum_mul]
-    _ = Matrix.trace (Z * Y) := by rw [hSum, Matrix.one_mul]
-
-/-- Trace nondegeneracy on \(\mathcal{C}^*(Q, n)\): a dual-cyclic matrix orthogonal in trace
-to every length-\(n\) word of \(A\) (with \(n \ge L_0\)) vanishes identically. -/
+/-- Trace nondegeneracy on the opposite cyclic degree: a matrix of boundary degree \(n\)
+orthogonal in trace to every length-\(n\) word of \(A\) (with \(n \ge L_0\)) vanishes. -/
 theorem eq_zero_of_trace_mul_evalWord_eq_zero {α : Type*} [Fintype α] {D m L₀ : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L₀)
     {n : ℕ} (hn : L₀ ≤ n) {X : Matrix (Fin D) (Fin D) ℂ}
-    (hX : X ∈ dualCyclicMatrixSubspace C.Q n)
+    (hX : X ∈ cyclicBoundarySpace C.Q n)
     (htr : ∀ σ : Fin n → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) = 0) :
     X = 0 := by
-  have hmem : Xᴴ ∈ Kraus.wordSpan A n := by
-    rw [C.wordSpan_eq n hn]
-    exact (conjTranspose_mem_cyclicMatrixSubspace_iff (fun u ↦ (C.proj u).1)).mpr hX
-  have hzero : Matrix.trace (X * Xᴴ) = 0 := by
-    let φ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
-      (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp (LinearMap.mulLeft ℂ X)
-    have hker : Kraus.wordSpan A n ≤ LinearMap.ker φ := by
-      rw [Kraus.wordSpan, Submodule.span_le]
-      rintro _ ⟨σ, rfl⟩
-      exact htr σ
-    exact hker hmem
-  have hsum : ∑ r : Fin D, ∑ c : Fin D, ‖X r c‖ ^ 2 = 0 := by
-    have hre : (Matrix.trace (X * Xᴴ)).re = ∑ r : Fin D, ∑ c : Fin D, ‖X r c‖ ^ 2 := by
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Complex.re_sum]
-      refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun c _ ↦ ?_
-      rw [Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
-    rw [← hre, hzero, Complex.zero_re]
-  ext r c
-  have hr := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun a _ ↦ Finset.sum_nonneg fun b _ ↦ sq_nonneg _)).mp hsum r (Finset.mem_univ r)
-  have hc := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ ↦ sq_nonneg _)).mp hr c (Finset.mem_univ c)
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hc)
+  refine groundSpaceMap_injOn_of_adjoint_mem_wordSpan A n (cyclicBoundarySpace C.Q n)
+    (fun Y hY ↦ ?_) hX (Submodule.zero_mem _) ?_
+  · rw [C.wordSpan_eq n hn]
+    exact (conjTranspose_mem_cyclicMatrixSubspace_iff fun u ↦ (C.proj u).1).mpr hY
+  · funext σ
+    rw [map_zero, groundSpaceMap_apply, Matrix.trace_mul_comm]
+    exact htr σ
 
-/-- **One-step open-chain intersection property for a periodic block:**
-if \(n \ge L_0 + 1\) and every first-letter and last-letter restriction of \(\psi\) lies in
-\(\mathcal{G}_n(A)\), then \(\psi \in \mathcal{G}_{n+1}(A)\).
+/-- **One-step open-chain intersection property for a periodic block:** for \(n \ge L_0\),
+the vectors all of whose first-letter and last-letter restrictions lie in
+\(\mathcal{G}_{n+1}(A)\) are exactly those of \(\mathcal{G}_{n+2}(A)\).
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.10)--(3.11). -/
-theorem groundSpace_succ_of_shift_mem {α : Type*} [Fintype α] {D m L₀ : ℕ} [NeZero m]
+theorem PeriodicCyclicSpanData.groundSpace_eq_restriction_intersection
+    {α : Type*} [Fintype α] {D m L₀ : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)} (hLeft : IsLeftCanonical A) (C : PeriodicCyclicSpanData A m L₀)
-    {n : ℕ} (hn : L₀ + 1 ≤ n) {ψ : NSiteSpace α (n + 1)}
-    (hFirst : ∀ i₀ : α, (fun τ : Fin n → α ↦ ψ (Fin.cons i₀ τ)) ∈ groundSpace A n)
-    (hLast : ∀ iₙ : α, (fun σ : Fin n → α ↦ ψ (Fin.snoc σ iₙ)) ∈ groundSpace A n) :
-    ψ ∈ groundSpace A (n + 1) := by
-  choose X₀ hX₀ using hFirst
-  choose Y₀ hY₀ using hLast
-  let X : α → Matrix (Fin D) (Fin D) ℂ := fun i₀ ↦ dualCyclicProject C.Q n (X₀ i₀)
-  let Y : α → Matrix (Fin D) (Fin D) ℂ := fun iₙ ↦ dualCyclicProject C.Q n (Y₀ iₙ)
-  have hX_mem : ∀ i₀, X i₀ ∈ dualCyclicMatrixSubspace C.Q n :=
-    fun i₀ ↦ dualCyclicProject_mem C.proj C.ortho n (X₀ i₀)
-  have hY_mem : ∀ iₙ, Y iₙ ∈ dualCyclicMatrixSubspace C.Q n :=
-    fun iₙ ↦ dualCyclicProject_mem C.proj C.ortho n (Y₀ iₙ)
-  have hX_eq : ∀ i₀ (τ : Fin n → α),
-      Matrix.trace (X i₀ * Kraus.evalWord A (List.ofFn τ)) = ψ (Fin.cons i₀ τ) := fun i₀ τ ↦ by
-    have hmem : Kraus.evalWord A (List.ofFn τ) ∈ cyclicMatrixSubspace C.Q n := by
-      simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A C.Q C.shift (List.ofFn τ)
-    rw [trace_dualCyclicProject_mul C.proj C.sum_eq_one (X₀ i₀) hmem, Matrix.trace_mul_comm,
-      ← groundSpaceMap_apply, hX₀ i₀]
-  have hY_eq : ∀ iₙ (σ : Fin n → α),
-      Matrix.trace (Y iₙ * Kraus.evalWord A (List.ofFn σ)) = ψ (Fin.snoc σ iₙ) := fun iₙ σ ↦ by
-    have hmem : Kraus.evalWord A (List.ofFn σ) ∈ cyclicMatrixSubspace C.Q n := by
-      simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A C.Q C.shift (List.ofFn σ)
-    rw [trace_dualCyclicProject_mul C.proj C.sum_eq_one (Y₀ iₙ) hmem, Matrix.trace_mul_comm,
-      ← groundSpaceMap_apply, hY₀ iₙ]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have hAX_eq_YA : ∀ i₀ iₙ : α, A iₙ * X i₀ = Y iₙ * A i₀ := fun i₀ iₙ ↦ by
-    apply sub_eq_zero.mp
-    apply eq_zero_of_trace_mul_evalWord_eq_zero C (by omega : L₀ ≤ k)
-    · intro u
-      have hAX : C.Q (u + (k : ZMod m)) * (A iₙ * X i₀) = (A iₙ * X i₀) * C.Q u := by
-        rw [← Matrix.mul_assoc, C.shift, Matrix.mul_assoc,
-          show u + (k : ZMod m) + 1 = u + ((k + 1 : ℕ) : ZMod m) by push_cast; ring,
-          hX_mem i₀ u, Matrix.mul_assoc]
-      have hYA : C.Q (u + (k : ZMod m)) * (Y iₙ * A i₀) = (Y iₙ * A i₀) * C.Q u := by
-        have hstep : u + (k : ZMod m) = (u - 1) + ((k + 1 : ℕ) : ZMod m) := by push_cast; ring
-        rw [← Matrix.mul_assoc, hstep, hY_mem iₙ (u - 1), Matrix.mul_assoc, C.shift]
-        simp [Matrix.mul_assoc]
-      rw [Matrix.mul_sub, Matrix.sub_mul, hAX, hYA]
-    · intro w
-      rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
-      have hcons_snoc :
-          Fin.cons (α := fun _ ↦ α) i₀ (Fin.snoc (α := fun _ ↦ α) w iₙ) =
-            Fin.snoc (α := fun _ ↦ α) (Fin.cons (α := fun _ ↦ α) i₀ w) iₙ := by
-        ext j
-        refine Fin.cases ?_ (fun j' ↦ ?_) j
-        · simp [Fin.snoc]
-        · refine Fin.lastCases ?_ (fun j'' ↦ ?_) j'
-          · simp [Fin.snoc]
-          · have hj : j''.castSucc.succ = j''.succ.castSucc := Fin.ext rfl
-            rw [Fin.cons_succ, Fin.snoc_castSucc, hj, Fin.snoc_castSucc, Fin.cons_succ]
-      have h1 : Matrix.trace ((A iₙ * X i₀) * Kraus.evalWord A (List.ofFn w)) =
-          ψ (Fin.cons (α := fun _ ↦ α) i₀ (Fin.snoc (α := fun _ ↦ α) w iₙ)) := by
-        rw [← hX_eq i₀ (Fin.snoc w iₙ), List.ofFn_snoc, Kraus.evalWord_append,
-          Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_assoc,
-          Matrix.trace_mul_comm, ← Matrix.mul_assoc]
-      have h2 : Matrix.trace ((Y iₙ * A i₀) * Kraus.evalWord A (List.ofFn w)) =
-          ψ (Fin.snoc (α := fun _ ↦ α) (Fin.cons (α := fun _ ↦ α) i₀ w) iₙ) := by
-        rw [← hY_eq iₙ (Fin.cons i₀ w), List.ofFn_cons, Kraus.evalWord_cons, Matrix.mul_assoc]
-      rw [h1, h2, hcons_snoc]
-  refine ⟨∑ iₙ : α, (A iₙ)ᴴ * Y iₙ, ?_⟩
-  funext σ
-  rw [groundSpaceMap_apply, Matrix.trace_mul_comm]
-  have hσ : σ = Fin.cons (σ 0) (Fin.tail σ) := (Fin.cons_self_tail σ).symm
-  conv_rhs => rw [hσ]
-  rw [← hX_eq (σ 0) (Fin.tail σ)]
-  have hX_rec : X (σ 0) = (∑ iₙ : α, (A iₙ)ᴴ * Y iₙ) * A (σ 0) := by
-    calc X (σ 0) = (∑ iₙ : α, (A iₙ)ᴴ * A iₙ) * X (σ 0) := by rw [hLeft, Matrix.one_mul]
-      _ = ∑ iₙ : α, (A iₙ)ᴴ * (A iₙ * X (σ 0)) := by simp only [Matrix.sum_mul, Matrix.mul_assoc]
-      _ = ∑ iₙ : α, (A iₙ)ᴴ * (Y iₙ * A (σ 0)) := by
-          refine Finset.sum_congr rfl fun iₙ _ ↦ by rw [hAX_eq_YA (σ 0) iₙ]
-      _ = (∑ iₙ : α, (A iₙ)ᴴ * Y iₙ) * A (σ 0) := by simp only [Matrix.sum_mul, Matrix.mul_assoc]
-  rw [hX_rec, Matrix.mul_assoc]
-  congr 1
-  conv_lhs => rw [hσ, List.ofFn_cons, Kraus.evalWord_cons]
+    {n : ℕ} (hn : L₀ ≤ n) :
+    ((⨅ b : α, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
+      ⨅ a : α, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) =
+      groundSpace A (n + 2) :=
+  groundSpace_eq_restriction_intersection_of_cyclic_wordSpan A C.Q (fun u ↦ (C.proj u).1)
+    C.mul_eq_ite C.sum_eq_one C.shift hLeft (C.wordSpan_eq n hn)
+
+/-- The original boundary spaces of a periodic tensor satisfy the one-step
+intersection at all sufficiently large lengths, without a residue restriction.
+Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
+theorem IsPeriodic.exists_eventually_groundSpace_restriction_intersection
+    {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
+    ∃ n₀, ∀ n ≥ n₀,
+      ((⨅ b : α, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
+        ⨅ a : α, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) =
+        groundSpace A (n + 2) := by
+  have : NeZero m := ⟨hA.period_pos.ne'⟩
+  obtain ⟨-, ⟨C⟩⟩ := exists_cyclic_wordSpan_eq_of_isPeriodic A hA le_rfl
+  exact ⟨_, fun n hn ↦ C.groundSpace_eq_restriction_intersection hA.leftCanonical hn⟩
 
 /-- Ground-space inclusion at length \(L_0 + 1\) propagates inductively to all lengths
 \(N \ge L_0 + 1\). -/
@@ -877,19 +675,11 @@ theorem groundSpace_le_of_groundSpace_le_succ {α : Type*} [Fintype α] {D₁ D�
   induction N, hN using Nat.le_induction with
   | base => exact hBase
   | succ n hn ih =>
-    rintro _ ⟨Z, rfl⟩
-    refine groundSpace_succ_of_shift_mem hLeft C hn ?_ ?_
-    · intro i₀
-      have hmem : groundSpaceMap B n (Z * B i₀) ∈ groundSpace A n := ih ⟨Z * B i₀, rfl⟩
-      convert hmem using 1
-      funext τ
-      simp only [groundSpaceMap_apply, List.ofFn_cons, Kraus.evalWord_cons, Matrix.mul_assoc]
-      rw [Matrix.trace_mul_comm (B i₀), Matrix.mul_assoc]
-    · intro iₙ
-      have hmem : groundSpaceMap B n (B iₙ * Z) ∈ groundSpace A n := ih ⟨B iₙ * Z, rfl⟩
-      convert hmem using 1
-      funext σ
-      simp only [groundSpaceMap_apply, List.ofFn_snoc, Kraus.evalWord_append,
-        Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_assoc]
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    rw [← C.groundSpace_eq_restriction_intersection hLeft (by omega : L₀ ≤ k)]
+    intro ψ hψ
+    simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap]
+    exact ⟨fun j ↦ ih (groundSpace_inLeftGround B (k + 1) hψ j),
+      fun i ↦ ih (groundSpace_inRightGround B (k + 1) hψ i)⟩
 
 end MPSTensor

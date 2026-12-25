@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # An anomalous group of matrix product operators has no invariant normal state
@@ -21,6 +24,8 @@ be a multiplicative three-coboundary.
 * arXiv:2502.20257, `main.tex` line 1545 and lines 1875--1925 (`eq:defL`, `eq:omega_and_Ls`).
 * arXiv:2203.12563, `REsubmission.tex` line 738 and `sec:PBC`, lines 994--1129.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
 import QICLean.Spectral.Gap.IsometricConjugationGap
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The actual joint periodic parent at the second endpoint
@@ -25,6 +30,8 @@ over the intervening path is asserted.
 
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open MPTensor
 

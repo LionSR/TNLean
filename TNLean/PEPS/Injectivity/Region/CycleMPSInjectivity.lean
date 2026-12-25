@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
-import TNLean.PEPS.Tensor.Region.RegionBlock
+module
+
+public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Arc injectivity of the cycle tensor from block injectivity of the MPS tensor
@@ -44,6 +50,8 @@ injective if and only if the matrix tensor is injective
   Section 3, corollaries after the theorem labelled `normal`, lines
   1585--1668 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

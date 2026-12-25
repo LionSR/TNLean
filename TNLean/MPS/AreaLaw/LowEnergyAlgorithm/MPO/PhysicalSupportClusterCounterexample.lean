@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.Path
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.ManyBody.Sites.Support
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import QICLean.Analysis.ClusterExpansion.Truncation
 
 /-!
 # Counterexample to the minimal physical-support selector of ALVV Theorem 5.6
@@ -50,6 +52,8 @@ See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
   dimension `D` (in particular not `r^2 q^r`) represents `physicalSupportTruncatedExp` on all
   chains.
 -/
+
+@[expose] public section
 
 open Finset Matrix SimpleGraph ClusterExpansion
 open scoped BigOperators Matrix.Norms.L2Operator

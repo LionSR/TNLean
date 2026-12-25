@@ -155,7 +155,7 @@ $\varphi^{\pm1/4}$; those identities are proved over $\C$.
     \label{thm:asymex_golden_ring}
     % Principal declaration: goldenMulRule.
     \lean{GoldenInt.sigma_quartic, goldenMulRule, goldenSigmaReal_quartic,
-        MPSTensor.complexOfGolden_mul, MPSTensor.evalWord_complexOfGolden,
+        MPSTensor.complexOfGolden_mul, MPSTensor.evalWord_complexOfRing,
         MPSTensor.mulTensor_complexOfGolden}
     \leanok
     \uses{def:asymex_golden_ring}
@@ -402,7 +402,7 @@ that tensor on both edge labels.
 
 
 
-\begin{lemma}[The source's blocks on edge label $\tau$]
+\begin{lemma}[The source's blocks are $F$-symbol tensors]
     \label{thm:asymex_fib_gsymbol_similarity}
     % Principal declaration: FibonacciCompression.fibStringNetEdgeTau_conj.
     \lean{FibonacciCompression.fibStringNetEdgeTau_conj,
@@ -411,17 +411,25 @@ that tensor on both edge labels.
         FibonacciCompression.fibBlock_apply_eq_fSymbol,
         FibonacciCompression.fibStringNetGauge,
         FibonacciCompression.fibStringNetGauge_ne_zero,
+        FibonacciCompression.fibFSymbol,
+        FibonacciCompression.fibBondEquiv, FibonacciCompression.fibSiteEquiv,
+        FibonacciCompression.fibStringNetTensor_conj,
+        FibonacciCompression.mpo_fibStringNetTensor,
         MPOTensor.mpo_eq_of_diagonal_conj,
         FibonacciCompression.mpo_fibStringNetEdgeTau,
         FibonacciCompression.mpo_fibStringNetTensor_edgeTau,
         MPOTensor.mpo_apply_comp}
     \leanok
-    \uses{def:asymex_fib_gsymbol_tensor,thm:asymex_fib_tau_fsymbol}
+    \uses{def:asymex_fib_gsymbol_tensor,thm:asymex_fib_tau_fsymbol,def:asymex_fsymbol_tensors}
     The $G$-symbols satisfy $G^{abc}_{def}=G^{fce}_{abd}$, and both blocks
     are $F$-symbol tensors:
     $(B_f^{x'x})_{p,(q',q'')}=\delta_{p,(x',x)}[F^{fx\tau}_{q'}]_{x'}^{q''}$
     for $f=1,\tau$. Let $h$ be the diagonal
-    matrix on the bond letters with $h(u,l)=(v_u/v_l)^{1/2}$. Then
+    matrix on the bond letters with $h(u,l)=(v_u/v_l)^{1/2}$, and let $T_f$ be
+    the tensors of Definition~\ref{def:asymex_fsymbol_tensors} on the pairs
+    (plaquette, edge label). Then $h\,S_f^{ij}\,h^{-1}=T_f^{ij}$ for all four
+    physical letters $i,j$, and the periodic operators of $S_f$ and $T_f$
+    agree at every length. At edge label $\tau$,
     \begin{align}
         h\,S_f^{x'x}\,h^{-1} & =B_f^{x'x}
         \label{eq:asymex_fib_gsymbol_conj}
@@ -436,11 +444,13 @@ that tensor on both edge labels.
     \uses{thm:asymex_golden_ring}
     The symmetry of the $G$-symbols and the $F$-symbol form of $B_1$ are
     finite computations in $\Z[\sigma]$. By the symmetry,
-    $G^{q'x'x}_{q''\tau f}=v_{x'}^{-1}v_{q''}^{-1}[F^{fx\tau}_{q'}]_{x'}^{q''}$,
-    so the nonzero entries of $S_f^{x'x}$ are those of $B_f^{x'x}$ multiplied
+    $G^{q'x'x}_{q''ef}=v_{x'}^{-1}v_{q''}^{-1}[F^{fxe}_{q'}]_{x'}^{q''}$ at
+    either edge label $e$,
+    so the nonzero entries of $S_f$ are those of $T_f$ multiplied
     by
     $\sqrt{v_{q'}v_{x'}v_xv_{q''}}/(v_{x'}v_{q''})=h(q',q'')/h(x',x)$, which
-    is (\ref{eq:asymex_fib_gsymbol_conj}). The similarity $h$ cancels in the
+    is the stated similarity; at $e=\tau$ the letters of $T_f$ are those of
+    $B_f$, which gives (\ref{eq:asymex_fib_gsymbol_conj}). The similarity $h$ cancels in the
     trace defining the periodic operator, so the operators agree.
 \end{proof}
 
@@ -448,51 +458,15 @@ that tensor on both edge labels.
     \label{thm:asymex_fib_stringnet_fusion}
     % Principal declaration: FibonacciCompression.isMPOFusionAlgebra_fibStringNetTensor.
     \lean{FibonacciCompression.isMPOFusionAlgebra_fibStringNetTensor,
-        FibonacciCompression.fibEdgeOneLetter,
-        FibonacciCompression.exists_fibEdgeOneLetter_or_fibEdgeTauLetter,
-        FibonacciCompression.fibEdgeGraded, FibonacciCompression.fibEdgeOneGolden,
-        FibonacciCompression.fibOneFull, FibonacciCompression.fibTauFull,
-        FibonacciCompression.fibBlockFull,
-        FibonacciCompression.fibGSymbolGolden_edgeOne,
-        FibonacciCompression.fibStringNetTensor_edgeOne_conj,
-        FibonacciCompression.fibStringNetTensor_conj,
-        FibonacciCompression.mpo_fibStringNetTensor,
-        FibonacciCompression.fibConjFull, FibonacciCompression.fibConjFull_mul_eq,
-        FibonacciCompression.fibOneOneFull_compression,
-        FibonacciCompression.fibOneTauFull_compression,
-        FibonacciCompression.fibTauOneFull_compression,
-        FibonacciCompression.fibTauTauFull_compression,
-        FibonacciCompression.isMPOFusionAlgebra_fibBlockFull,
-        FibonacciCompression.fibSiteLetter_fibEdgeOneLetter,
-        FibonacciCompression.fibEdgeGraded_edgeTau,
-        FibonacciCompression.fibEdgeGraded_edgeOne,
-        FibonacciCompression.fibEdgeGraded_edgeOne_edgeTau,
-        FibonacciCompression.fibEdgeGraded_edgeTau_edgeOne,
-        FibonacciCompression.goldenToComplex_fibEdgeOneGolden,
-        FibonacciCompression.fibBlockFull_edgeTau,
-        FibonacciCompression.fibBlockFull_edgeOne_apply,
-        FibonacciCompression.fibBlockFull_edgeOne_edgeTau,
-        FibonacciCompression.fibBlockFull_edgeTau_edgeOne,
-        FibonacciCompression.fibBlockFull_eq,
-        FibonacciCompression.fibOneOneFullStack_mul_gaugeInv,
-        FibonacciCompression.fibOneTauFullStack_mul_gaugeInv,
-        FibonacciCompression.fibTauOneFullStack_mul_gaugeInv,
-        FibonacciCompression.fibTauTauFullStack_mul_gaugeInv,
-        FibonacciCompression.fibOneOneEdgeOneStackGolden,
-        FibonacciCompression.fibOneTauEdgeOneStackGolden,
-        FibonacciCompression.fibTauOneEdgeOneStackGolden,
-        FibonacciCompression.fibTauTauEdgeOneStackGolden,
-        FibonacciCompression.fibOneOneFullStack_eq, FibonacciCompression.fibOneTauFullStack_eq,
-        FibonacciCompression.fibTauOneFullStack_eq, FibonacciCompression.fibTauTauFullStack_eq,
-        MPOTensor.IsMPOFusionAlgebra.of_mpo_eq_mul_mul}
+        FibonacciCompression.fibFSymbolGolden_pentagon,
+        FibonacciCompression.isMultiplicityFreeFSymbol_fib,
+        FibonacciCompression.fibFusionIsometries}
     \leanok
-    \uses{thm:asymex_fib_gsymbol_similarity,thm:asymex_fib_anomaly_fusion_algebra,def:mpo_fusion_algebra}
-    Extend $B_1$ and $B_\tau$ to the four physical letters (plaquette, edge
-    label) by keeping $B_f^{x'x}$ at edge label $\tau$, putting the diagonal
-    matrix unit $E_{pp}$ at the bond letter $p=(x',x)$ at edge label $1$
-    (zero when $(x',x)$ is not a bond letter of the block $f$), and zero when
-    the edge label changes. Then $h\,S_f^{ij}\,h^{-1}=B_f^{ij}$ for both
-    labels $f$ and all physical letters $i,j$, and as stated
+    \uses{def:asymex_fib_gsymbol_tensor,def:asymex_fsymbols,def:asymex_fusion_isometries,def:mpo_fusion_algebra}
+    The Fibonacci $F$-symbols are multiplicity-free $F$-symbols: they are real
+    and unitary and satisfy the pentagon equation. Hence their tensors on the
+    triples (left plaquette, edge label, right plaquette) have a fusion by
+    isometries with unit weights, and as stated
     in~\cite[Appendix~D.1]{Bultinck2017Anyons}, the periodic operators of
     the source's blocks $S_1$, $S_\tau$ on $(\C^4)^{\otimes N}$ satisfy
     the Fibonacci fusion rules $O_1^2=O_1$,
@@ -502,24 +476,13 @@ that tensor on both edge labels.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_golden_ring,thm:asymex_fib_anomaly_fusion_algebra}
-    At edge label $1$ the selection rule of $G^{abc}_{d1f}$ forces $a=b$ and
-    $c=d$, and $G^{bbc}_{c1f}v_bv_c=1$ whenever $(b,c)$ is a bond letter of
-    the block $f$. So the letter of $S_f$ at $\bigl((b,1),(c,1)\bigr)$ is the
-    diagonal matrix unit $E_{pp}$ at $p=(b,c)$, which the diagonal matrix $h$
-    leaves unchanged; together with
-    Lemma~\ref{thm:asymex_fib_gsymbol_similarity} this gives the similarity
-    on all letters, and the periodic operators of $S_f$ and of the extended
-    $B_f$ agree. For each product of two extended blocks, the gauge of the
-    corresponding compression of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} makes every one of the
-    sixteen letters of the stacked tensor block upper triangular: at edge
-    label $\tau$ the conjugated letters are the block-diagonal ones already
-    recorded, and at edge label $1$ they carry the edge-$1$ letters of the
-    target blocks on the diagonal and further entries only in the columns of
-    the zero slots. These are finite computations in $\Z[\sigma]$. The trace
-    identity of a compression holds for a nonzero nilpotent remainder, which
-    gives the four fusion rules.
+    \uses{thm:asymex_golden_ring,thm:asymex_fib_gsymbol_similarity,thm:asymex_fsymbol_fusion,thm:asymex_fsymbol_pair_fusion}
+    The orthogonality of the columns and the pentagon equation are finite
+    computations in $\Z[\sigma]$. Theorem~\ref{thm:asymex_fsymbol_fusion}
+    gives the isometries, and Theorem~\ref{thm:asymex_fsymbol_pair_fusion} the
+    fusion rules of the tensors $T_1$, $T_\tau$, whose periodic operators are
+    those of $S_1$, $S_\tau$ by
+    Lemma~\ref{thm:asymex_fib_gsymbol_similarity}.
 \end{proof}
 
 \begin{lemma}[The prefactor of the review]

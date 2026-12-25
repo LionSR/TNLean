@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.SparseBranches
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Approximation.Local.SparseAveraging
-import TNLean.PEPS.Approximation.Local.SparseBranches
+import TNLean.PEPS.Approximation.Local.WindowPEPS
+import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
 # A single open-square PEPS for arbitrary sparse marginals
@@ -13,6 +19,8 @@ Fix the interaction range, strength bound, gap and physical dimension before cho
 the approximation constant. The test sites may occupy any positions in the square.
 Small squares use the exact whole-square snake.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 open scoped Matrix.Norms.L2Operator

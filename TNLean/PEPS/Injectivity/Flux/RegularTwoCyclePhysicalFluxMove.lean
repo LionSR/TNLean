@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Transporting the two-cycle flux operation to original physical tensors
@@ -31,6 +36,8 @@ or parent-Hamiltonian excitations; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -39,19 +46,15 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
 /-- The controlled cycle multiplication commutes with independent vertex translations
 in the actual root-normalized coordinates. Source: SCP10, Theorem 6.16,
 lines 2270–2301, and accessible regular coordinates, lines 1765–1920. -/
-theorem regularRegionTwoCycleMove_coordinateTranslation (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁)
-    (ℓ : RV R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+theorem regularRegionTwoCycleMove_coordinateTranslation (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
+    (ℓ : RegionVertex R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     regularRegionTwoCycleMove R T o e₀ e₁ hne (regularRegionCoordinateTranslation R T o ℓ c) =
       regularRegionCoordinateTranslation R T o ℓ (regularRegionTwoCycleMove R T o e₀ e₁ hne c) :=
   regularRegionCyclePermutation_coordinateTranslation R T o
@@ -60,8 +63,8 @@ theorem regularRegionTwoCycleMove_coordinateTranslation (o : RV R)
 /-- The native physical two-cycle permutation commutes with every independent
 vertex translation. Source: SCP10, the local operation in Theorem 6.16. -/
 theorem regularRegionTwoCyclePhysicalMove_commute_vertexTranslation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) (ℓ : RV R → G) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) (ℓ : RegionVertex R → G) :
     Commute (Matrix.permMatrixHom (R := ℂ)
       (regularRegionTwoCyclePhysicalMove R T hT htree o e₀ e₁ hne))
       (regularRegionVertexTranslationMatrix (Γ := Γ) R ℓ) :=
@@ -72,8 +75,8 @@ theorem regularRegionTwoCyclePhysicalMove_commute_vertexTranslation
 averaging projectors. Source: SCP10, accessible physical systems, lines 1765–1820,
 and Theorem 6.16, lines 2270–2301. -/
 theorem regularRegionTwoCyclePhysicalMove_commute_localProjector
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
     Commute (Matrix.permMatrixHom (R := ℂ)
       (regularRegionTwoCyclePhysicalMove R T hT htree o e₀ e₁ hne))
       (regionPhysicalProductMatrix R
@@ -91,10 +94,10 @@ theorem exists_unitary_regularTwoCyclePhysicalFluxMove
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ∀ (g : G) (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T (fun e => if e = e₀ then g else 1)))) R

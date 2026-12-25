@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Rotation angles from signed QR words
@@ -18,6 +21,7 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
 open Std.Sat
 open scoped Std.Sat.AIG Matrix.Norms.L2Operator
@@ -211,7 +215,9 @@ def QRGivensAngleRefs.Sound {p : ℕ} (r : QRGivensAngleRefs aig p)
     ‖r.eval x - givensPair ((u x).decode (p + 6)) ((v x).decode (p + 6))‖ ≤
       4 * (1 / 2 : ℝ) ^ p + 2 * ((1 / s + 4 / s ^ 2) * (2 ^ (p + 6) : ℝ)⁻¹)
 
-private noncomputable def qrGivensAngleCore {p : ℕ} {u v : (α → Bool) → ComplexWord w}
+/-- The Givens angles of a pair of matrix entries as a circuit, with the reference data for the next
+step. -/
+noncomputable def qrGivensAngleCore {p : ℕ} {u v : (α → Bool) → ComplexWord w}
     (a : QRAngleInput aig p u) (b : QRAngleInput aig p v) :
     Built aig (qrGivensAngleNodeBound p) (fun g ↦ {r : QRGivensAngleRefs g p // r.Sound u v}) :=
   let halfPi := BitVec.ofNat (2 * p + 15) (arctanHalfPiNat (2 ^ (p + 6)))
@@ -220,8 +226,9 @@ private noncomputable def qrGivensAngleCore {p : ℕ} {u v : (α → Bool) → C
       let sa := a.negIm.cast h
       let sb := b.negIm.cast h
       exact ⟨⟨angles.1.refs, angles.2.1.refs, angles.2.2.refs, sa.ref, sb.ref⟩,
-        fun x _ hs h₁ h₂ h₃ he ↦ qrGivensAngleRefs_correct (p := p) (u := u) (v := v)
-          (aig := g) angles.1 angles.2.1 angles.2.2 sa sb x hs h₁ h₂ h₃ he⟩
+        fun x _ hs h₁ h₂ h₃ he ↦ by
+          exact qrGivensAngleRefs_correct (p := p) (u := u) (v := v)
+            (aig := g) angles.1 angles.2.1 angles.2.2 sa sb x hs h₁ h₂ h₃ he⟩
 
 /-- Compile a QR rotation directly from its two signed fixed-point words. -/
 noncomputable def qrGivensAngles (p : ℕ) {u v : (α → Bool) → ComplexWord w}
@@ -339,7 +346,8 @@ noncomputable def qrPhaseAngle (p : ℕ) {v : (α → Bool) → ComplexWord w}
   (qrAngleInput p r hw).bind fun _ z ↦
     (componentPhase z.real z.imag (p + 6) (p + 1) halfPi z.negRe).map fun {g} h m ↦ by
       let sign := z.negIm.cast h
-      exact ⟨⟨m.refs, sign.ref⟩, qrPhaseAngleRefs_correct (v := v) (aig := g) p m sign⟩
+      exact ⟨⟨m.refs, sign.ref⟩,
+        by exact qrPhaseAngleRefs_correct (v := v) (aig := g) p m sign⟩
 
 /-- For a nonzero bounded pivot, the computed elimination phase is
 within chord distance `2⁻ᵖ` of the conjugate of its exact phase. -/

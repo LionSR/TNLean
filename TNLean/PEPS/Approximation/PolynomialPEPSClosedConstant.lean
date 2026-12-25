@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.PolynomialPEPSExplicitConstant
+module
+
+public import TNLean.PEPS.Approximation.PolynomialPEPSExplicitConstant
+public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
+public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
 import TNLean.PEPS.Approximation.Exact.ExactFiniteException
 import TNLean.PEPS.AreaLaw.SquareAreaLawExplicitConstant
-import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The polynomial PEPS approximation with explicit constants
@@ -27,6 +29,8 @@ Source: OpenAI, *Polynomial PEPS approximation of gapped square-grid ground stat
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

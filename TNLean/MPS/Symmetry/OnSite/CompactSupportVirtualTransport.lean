@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Virtual symmetry transport at a compact stationary-support limit
@@ -26,6 +31,8 @@ It also contains exact virtual covariance under common physical blocking
 (`MPSTensor.blockUnitaryPhysicalAction`,
 `MPSTensor.rotatePhysical_block_of_unitary_virtual_covariance`).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -50,8 +57,8 @@ namespace MPSTensor
 with the virtual matrices conjugated by that gauge. Source:
 arXiv:1010.3732, Section II.C, standard-form preparation. -/
 theorem twistedTensor_covariance_of_smul_gauge
-    {G : Type} [Group G] {d D : ℕ} {A B : MPSTensor d D}
-    (U : G →* Matrix (Fin d) (Fin d) ℂ) {ω : ScalarCocycle G}
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A B : MPTensor α (Fin D)}
+    (U : G →* Matrix α α ℂ) {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g i, twistedTensor A U g i =
       (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
@@ -81,8 +88,9 @@ theorem twistedTensor_covariance_of_smul_gauge
 any chosen virtual representations. Source: arXiv:1010.3732, Sections II.C
 and II.F.2, gauge independence of the phase label. -/
 theorem cohomologousTo_of_smul_gaugeEquiv
-    {G : Type} [Group G] {d D : ℕ} [NeZero D] {A B : MPSTensor d D}
-    (hB : Kraus.IsInjective B) (U : G →* Matrix (Fin d) (Fin d) ℂ)
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
+    {D : ℕ} [NeZero D] {A B : MPTensor α (Fin D)}
+    (hB : Kraus.IsInjective B) (U : G →* Matrix α α ℂ)
     (c : ℂ) (hGauge : GaugeEquiv (c • A) B)
     {ω₀ ω₁ : ScalarCocycle G}
     (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
@@ -110,7 +118,8 @@ open scoped Matrix ScalarCohomology
 namespace MPSTensor
 
 private theorem exists_smul_gauge_of_gaugePhaseEquiv
-    {d D : ℕ} {A B : MPSTensor d D} (h : GaugePhaseEquiv A B) :
+    {α : Type*}
+    {D : ℕ} {A B : MPTensor α (Fin D)} (h : GaugePhaseEquiv A B) :
     ∃ c : ℂ, c ≠ 0 ∧ GaugeEquiv (c • A) B := by
   obtain ⟨X, c, hc, hX⟩ := h
   refine ⟨c, hc, X, fun i => ?_⟩
@@ -120,9 +129,9 @@ private theorem exists_smul_gauge_of_gaugePhaseEquiv
 of an injective tensor. Source context: arXiv:1010.3732, Appendix C,
 lines 2653–2717, and Section II.F.2, gauge independence of the class. -/
 theorem cohomologousTo_of_injective_gaugePhaseEquiv
-    {G : Type} [Group G] {d D : ℕ} [NeZero D]
-    {A B : MPSTensor d D} (hA : Kraus.IsInjective A) (hGauge : GaugePhaseEquiv A B)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ) {ω₀ ω₁ : ScalarCocycle G}
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
+    {A B : MPTensor α (Fin D)} (hA : Kraus.IsInjective A) (hGauge : GaugePhaseEquiv A B)
+    (U : G →* Matrix α α ℂ) {ω₀ ω₁ : ScalarCocycle G}
     (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
     (ρ₁ : ProjectiveRepresentation (D := D) ω₁)
     (h₀ : ∀ g i, twistedTensor A U g i =
@@ -145,11 +154,11 @@ no limit of supplied virtual matrices is needed. Source context:
 arXiv:1010.3732, Appendix C, lines 2653–2717, using the unital gauge
 uniqueness argument of arXiv:quant-ph/0608197, lines 1097–1108. -/
 theorem exists_unitary_virtualRep_of_unital_gaugePhaseEquiv
-    {G : Type} [Group G] {d D : ℕ} [NeZero D]
-    {A B : MPSTensor d D} (hA : Kraus.IsInjective A)
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
+    {A B : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     (hAU : Kraus.IsUnital A) (hBU : Kraus.IsUnital B)
     (hGauge : GaugePhaseEquiv A B)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {ω : ScalarCocycle G}
+    (U : G →* Matrix.unitaryGroup α ℂ) {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
     (hCov : ∀ g, rotatePhysical (U g) A = fun i =>
@@ -190,14 +199,14 @@ theorem exists_unitary_virtualRep_of_unital_gaugePhaseEquiv
   intro g
   funext i
   have h₀ : ∀ g i, twistedTensor A
-      ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
+      ((Matrix.unitaryGroup α ℂ).subtype.comp U) g i =
       (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
         (((ρ.X (g⁻¹))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
     intro g i
     rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup _ (hρ g⁻¹)]
     exact congrFun (hCov g) i
   have h := twistedTensor_covariance_of_smul_gauge
-    ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) ρ h₀ c Y hY g i
+    ((Matrix.unitaryGroup α ℂ).subtype.comp U) ρ h₀ c Y hY g i
   rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup _ (hUnitary g⁻¹)] at h
   exact h
 
@@ -212,27 +221,6 @@ only in later applications to periodic coefficients and injectivity.
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717, and
 arXiv:1606.00608, lines 318–344.
 -/
-
-/-- The tensor-power on-site unitary representation in the blocked physical
-coordinates. Source context: arXiv:1606.00608, lines 318–344. -/
-noncomputable def blockUnitaryPhysicalAction
-    {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
-    (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
-    G →* Matrix.unitaryGroup (Fin L → α) ℂ where
-  toFun g := ⟨Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ),
-    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ (U g).property⟩
-  map_one' := by
-    apply Subtype.ext
-    change (Matrix.piKronecker fun _ : Fin L ↦ (U 1 : Matrix α α ℂ)) = 1
-    rw [map_one]
-    exact Matrix.piKronecker_one
-  map_mul' g h := by
-    apply Subtype.ext
-    change (Matrix.piKronecker fun _ : Fin L ↦ (U (g * h) : Matrix α α ℂ)) =
-      (Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ)) *
-        (Matrix.piKronecker fun _ : Fin L ↦ (U h : Matrix α α ℂ))
-    rw [map_mul]
-    exact (Matrix.piKronecker_mul _ _).symm
 
 /-- A unitary projective virtual action implements the blocked on-site
 symmetry with exactly the same factor system. Source context:

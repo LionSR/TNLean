@@ -3,10 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Group fusion rings and Mathlib's `MonoidAlgebra ℤ G`
@@ -28,6 +29,8 @@ Under `groupFusionRingEquiv G`:
   transpose-dual) and to ring homomorphisms `MonoidAlgebra ℤ G →+* Matrix X X ℤ` with nonnegative
   basis entries, realized by `MonoidAlgebra.lift` of `Matrix.permMatrixHom`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

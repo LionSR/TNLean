@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveBudgets
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveBudgets
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # One complete step of the successive viable-set construction
@@ -31,6 +34,8 @@ Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, algorithm steps 1--4 and Claims
 `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379--592; Huang,
 arXiv:1406.6355v6, Section 5.4, Lemmas 18--19.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

@@ -3,8 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks
@@ -54,6 +67,8 @@ of the fundamental theorem for canonical forms.
   Schuch, Cirac, arXiv:1706.07329 (the same form for canonical forms of matrix product states).
 -/
 
+@[expose] public section
+
 open MPTensor
 
 section ClassForm
@@ -93,7 +108,7 @@ the index types preserves the classes and sends each weight to one differing fro
 scalar of its class. -/
 theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars {J : Type*}
     {DR : J → ℕ} {R : ∀ j, MPSTensor d (DR j)}
-    (hirr : ∀ j, Matrix.IsIrreducibleAction (R j)) (hlet : ∀ j, ∃ i, R j i ≠ 0)
+    (hadm : ∀ j, IsAdmissible (R j))
     (hsep : ∀ j j', j ≠ j' → ∀ c : ℂ, ¬ IsGaugeRelated (c • R j) (R j'))
     {I K : Type*} [Fintype I] [Fintype K] (cls : I → J) (cls' : K → J) {μ : I → ℂ}
     {μ' : K → ℂ} (hμ : ∀ s, μ s ≠ 0) (hμ' : ∀ t, μ' t ≠ 0) :
@@ -117,8 +132,7 @@ theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars {
       have hab : b * (a / b) = a := by field_simp
       rwa [smul_smul, hab] at h
   exact (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated (C := fun s => R (cls s))
-    (C' := fun t => R (cls' t)) (fun s => hirr _) (fun s => hlet _) (fun t => hirr _)
-    (fun t => hlet _) hμ hμ').trans
+    (C' := fun t => R (cls' t)) (fun s => hadm _) (fun t => hadm _) hμ hμ').trans
     (exists_congr fun τ => forall_congr' fun s => key _ _ (hμ' (τ s)) _ _)
 
 end MPSTensor
@@ -153,9 +167,9 @@ private theorem pow_length_eq_one_of_mem_gaugeScalars (hc : c ∈ gaugeScalars R
 
 /-- **Gauge scalars are roots of unity.** Every gauge scalar of an admissible tensor is a root of
 unity. -/
-theorem exists_pos_pow_eq_one_of_mem_gaugeScalars (hirr : Matrix.IsIrreducibleAction R)
-    (hlet : ∃ i, R i ≠ 0) (hc : c ∈ gaugeScalars R) : ∃ n : ℕ, 0 < n ∧ c ^ n = 1 := by
-  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hirr hlet
+theorem exists_pos_pow_eq_one_of_mem_gaugeScalars (hadm : IsAdmissible R) (hc : c ∈ gaugeScalars R)
+    : ∃ n : ℕ, 0 < n ∧ c ^ n = 1 := by
+  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hadm
   exact ⟨w.length, List.length_pos_of_ne_nil hw, pow_length_eq_one_of_mem_gaugeScalars hc htr⟩
 
 /-- **Normal tensors have trivial gauge scalars.** A normal tensor of positive bond dimension has
@@ -349,9 +363,9 @@ theorem gaugeScalars_eq_image_gaugeScalarsSubgroup (hlet : ∃ i, R i ≠ 0) :
 /-- **Gauge scalars are finite.** An admissible tensor has finitely
 many gauge scalars: all of them are `|w|`-th roots of unity for one nonempty word `w` with
 `tr R^w ≠ 0`. -/
-theorem finite_gaugeScalars (hirr : Matrix.IsIrreducibleAction R) (hlet : ∃ i, R i ≠ 0) :
+theorem finite_gaugeScalars (hadm : IsAdmissible R) :
     (gaugeScalars R).Finite := by
-  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hirr hlet
+  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hadm
   have hn : 0 < w.length := List.length_pos_of_ne_nil hw
   refine (Polynomial.nthRoots w.length (1 : ℂ)).toFinset.finite_toSet.subset fun c hc => ?_
   rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_nthRoots hn]
@@ -359,9 +373,8 @@ theorem finite_gaugeScalars (hirr : Matrix.IsIrreducibleAction R) (hlet : ∃ i,
 
 /-- **The group of gauge scalars is finite.** For an admissible
 tensor, the subgroup `gaugeScalarsSubgroup R` of `ℂˣ` is finite. -/
-theorem finite_gaugeScalarsSubgroup (hirr : Matrix.IsIrreducibleAction R)
-    (hlet : ∃ i, R i ≠ 0) : Finite (gaugeScalarsSubgroup R) :=
-  ((finite_gaugeScalars hirr hlet).preimage Units.val_injective.injOn).to_subtype
+theorem finite_gaugeScalarsSubgroup (hadm : IsAdmissible R) : Finite (gaugeScalarsSubgroup R) :=
+  ((finite_gaugeScalars hadm).preimage Units.val_injective.injOn).to_subtype
 
 end MPSTensor
 
@@ -386,13 +399,8 @@ theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_eq_of_isNormal {J : Ty
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         ∑ s, μ s ^ N * mpv (R (cls s)) σ = ∑ t, μ' t ^ N * mpv (R (cls' t)) σ) ↔
       ∃ τ : I ≃ K, ∀ s, cls' (τ s) = cls s ∧ μ' (τ s) = μ s := by
-  have hirr : ∀ j, Matrix.IsIrreducibleAction (R j) :=
-    fun j => isIrreducibleAction_of_isNormal _ (hR j) (hD j)
-  have hlet : ∀ j, ∃ i, R j i ≠ 0 := fun j => by
-    have : NeZero (DR j) := ⟨(hD j).ne'⟩
-    exact exists_apply_ne_zero_of_isNormal (hR j)
-  refine (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars hirr hlet hsep
-    cls cls' hμ hμ').trans
+  refine (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars
+    (fun j => .of_isNormal (hR j) (hD j)) hsep cls cls' hμ hμ').trans
       (exists_congr fun τ => forall_congr' fun s => and_congr_right fun _ => ?_)
   rw [gaugeScalars_eq_singleton_one_of_isNormal (hR _) (hD _), Set.mem_singleton_iff,
     div_eq_one_iff_eq (hμ' (τ s)), eq_comm]

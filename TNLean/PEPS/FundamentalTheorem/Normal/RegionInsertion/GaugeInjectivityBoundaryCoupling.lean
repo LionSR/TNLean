@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
+module
 
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
 
 /-!
 # A gauge preserves blocked-region linear independence
@@ -29,6 +30,8 @@ independence.
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

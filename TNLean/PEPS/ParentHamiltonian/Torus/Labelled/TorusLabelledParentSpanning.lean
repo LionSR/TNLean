@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
 
 /-!
 # Spanning of the labelled-bond torus plaquette parent kernel (`width, height ≥ 2`)
@@ -28,6 +36,8 @@ No `width, height ≥ 3` restriction, no `G`-isometry, and no unitarity hypothes
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5 and 5.7,
 `Papers/1001.3807/paper_v3.tex`, lines 1421–1560.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -91,6 +101,14 @@ private theorem outside_bond_mem_cutBonds (q v : TV) (hv : v ∉ PR q)
   rcases he with rfl | rfl | rfl | rfl <;> cases b <;>
     simp [endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
       torusLabelledPlaquetteRegion]
+
+omit [NeZero width] [NeZero height] in
+/-- A product over the vertices of a plaquette, for any enumeration of its region, is a product
+over its four corners. -/
+private theorem prod_plaquetteCorner (q : TV) {_ : Fintype {v : TV // v ∈ PR q}}
+    (f : {v : TV // v ∈ PR q} → ℂ) :
+    ∏ v, f v = ∏ i, f (torusLabelledPlaquetteCorner q i) :=
+  ((torusLabelledPlaquetteCorner q).prod_comp f).symm
 
 private def plaquetteOuterEndpointRaw (q : TV) : Fin 4 × Fin 2 → Endpoint TB
   | (0, 0) => (((q.1, q.2 - 1), true), false)
@@ -450,9 +468,7 @@ private theorem sum_cut_mul_sum_plaquette_eq (a : V → V → V → V → Fin d 
             torusLabelledPlaquetteOpenWeight a q θ σ) := by
     rw [hc τ σ, Finset.mul_sum]
     refine Finset.sum_congr rfl fun θ _ ↦ ?_
-    rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q),
-      Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
-      ← (torusLabelledPlaquetteCorner q).prod_comp]
+    rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q), prod_plaquetteCorner]
     have h1 : (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
           (β (torusLabelledPlaquetteCorner q i).val)
           (assembleRegionσ (PR q) σ τ (torusLabelledPlaquetteCorner q i).val)) =
@@ -601,8 +617,7 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
         if α = (fun (v : {v : TV // v ∉ PR q}) ↦ β v.val) then 1 else 0 := by
     rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q)]
     congr 1
-    · rw [Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
-        ← (torusLabelledPlaquetteCorner q).prod_comp]
+    · rw [prod_plaquetteCorner]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
       simp only [plaquetteHalfAvgSite, (torusLabelledPlaquetteCorner q i).property, ↓reduceIte]
       congr 1
@@ -704,41 +719,11 @@ theorem IsGInjective.exists_torusLabelledParent_exposed_cutSpace
     refine Matrix.piKronecker_mulVec_eq_self_of_slice _ Ψ fun v η ↦ ?_
     obtain ⟨x, hx⟩ := torusLabelledPlaquetteGroundSpace_singleSite_slice_mem_range a v Ψ
       (hslice v) η
-    have hAmat_eq (y : LocalConfig tTail tHead (fun _ ↦ V) v → ℂ) :
-        localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v y =
-        LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-          (torusLabelledSiteTensor a) v) *ᵥ y := by
-      change localSiteMap _ _ _ _ v y = Matrix.toLin' (LinearMap.toMatrix' _) y
-      rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
-    have hAvg_eq : LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-          (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-            (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v) *ᵥ x =
-        (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v).averageMap x := by
-      change Matrix.toLin' (LinearMap.toMatrix' _) x = _
-      rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
-        localSiteMap_representationAveragingSite]
-    rw [← hx]
-    calc (LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-            (torusLabelledSiteTensor a) v) * F v) *ᵥ
-            localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v x
-        = (LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-            (torusLabelledSiteTensor a) v) * F v) *ᵥ
-            (LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-              (torusLabelledSiteTensor a) v) *ᵥ x) := by rw [hAmat_eq x]
-      _ = LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-            (torusLabelledSiteTensor a) v) *ᵥ
-            ((F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-              (torusLabelledSiteTensor a) v)) *ᵥ x) := by
-          rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-      _ = LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-            (torusLabelledSiteTensor a) v) *ᵥ
-            ((incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v).averageMap x) := by
-          rw [hFA v, hAvg_eq]
-      _ = localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v
-            ((incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v).averageMap x) :=
-          (hAmat_eq _).symm
-      _ = localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v x :=
-          apply_averageMap_of_forall_comp_eq (hA v).invariant x
+    rw [← hx, ← LinearMap.toMatrix'_mulVec (localSiteMap tTail tHead (fun _ ↦ V)
+        (torusLabelledSiteTensor a) v) x, Matrix.mulVec_mulVec, Matrix.mul_assoc, hFA v,
+      ← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec,
+      LinearMap.toMatrix'_mulVec, localSiteMap_representationAveragingSite]
+    exact apply_averageMap_of_forall_comp_eq (hA v).invariant x
   have hfixed : averagingProjector tTail tHead (fun _ ↦ V)
         (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
         ((Matrix.piKronecker F).mulVecLin Ψ) =

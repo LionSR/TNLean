@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
-import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 import TNLean.PEPS.Tensor.Region.RegionTransport
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Exchange of torus coordinates
@@ -19,6 +22,8 @@ These identities implement the exchange of directions in the two-dimensional
 argument of arXiv:1804.04964, lines 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 variable {width height d : ℕ} [NeZero width] [NeZero height]

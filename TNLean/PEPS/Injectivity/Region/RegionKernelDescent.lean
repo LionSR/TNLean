@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+module
+
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 
 /-!
 # Kernel descent for the blocked-region tensor
@@ -26,6 +29,8 @@ the edges entirely outside `R` carry no tensor and are summed freely.
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, lines 205--250 and 1205--1210](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

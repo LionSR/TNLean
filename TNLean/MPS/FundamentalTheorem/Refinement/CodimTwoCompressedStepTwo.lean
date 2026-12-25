@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Step-2 word expansion for `(m, 1)`-compressed subspaces in `M_{m+2}(ℂ)`
@@ -25,6 +32,8 @@ Establishes step-2 word expansion for irreducible `(m, 1)`-compressed subspaces 
 see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
@@ -34,8 +43,7 @@ namespace Matrix
 
 /-- Dimension lower bound for sums of rank-1 outer products in `M_{p × q}(ℂ)`: if `U` contains
 `Q₁ ⊗ ℂ^q` and `Q₂ ⊗ V` with `Q₁ ≤ Q₂`, then `q dim Q₁ + (dim Q₂ - dim Q₁) dim V ≤ dim U`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_outer_add_compl_le {p q : ℕ}
     {Q₁ Q₂ : Submodule ℂ (Fin p → ℂ)} (hQ : Q₁ ≤ Q₂) (V : Submodule ℂ (Fin q → ℂ))
     {U : Submodule ℂ (Matrix (Fin p) (Fin q) ℂ)}
@@ -251,8 +259,7 @@ private theorem finrank_le_mul_add_mul_of_sq_one_codimTwo {m : ℕ}
 
 /-- **Step-2 expansion for `CodimTwoStd` (`m ≥ 2`)**: for every subspace `S ≤ M_{m+2}(ℂ)` in
 standard `(m, 1)`-compressed normal form (`m ≥ 2`) and every `K ≤ S`,
-`dim K ≤ dim (S * K + K * S)`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim K ≤ dim (S * K + K * S)`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
     {K : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hKS : K ≤ S) :
@@ -374,8 +381,7 @@ theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
 
 /-- **Step-2 expansion for irreducible `(m, 1)`-compressed subspaces (`m ≥ 2`)**: every irreducible
 `(m, 1)`-compressed subspace `S ≤ M_{m+2}(ℂ)` satisfies `dim K ≤ dim (S * K + K * S)` for all
-`K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_mul_add_mul_of_compressed_codimTwo {m : ℕ} (hm : 2 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

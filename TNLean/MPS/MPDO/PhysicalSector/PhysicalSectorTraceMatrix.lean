@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Algebra.PerronFrobenius.Idempotent
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Active-sector trace matrices
@@ -30,6 +35,8 @@ to be paired with the length-three walk from triangle closure. See
 `exists_active_two_cycle`, `activeSectorTraceMatrix_pow_two_diag_pos`,
 `activeSectorTraceMatrix_pow_three_diag_pos`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

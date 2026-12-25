@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
 
 /-!
 # Classification of actual terminal supports
@@ -18,6 +20,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, Lemma 9.1(1), and `06-transport.tex`, lines 336–352,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

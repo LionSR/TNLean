@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # AKLT chain: fourfold open-boundary degeneracy
@@ -77,6 +83,8 @@ kernel is taken for its operator `Matrix.toEuclideanLin`.
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix product state representations*
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Symmetry transport by the physical swap
@@ -34,6 +38,8 @@ the transformation in the defining equation. See
 Source: arXiv:1703.09188, equations `threeMPU2` and Lemma
 `lemma:sym-trafo-swap`, lines 2053--2085.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

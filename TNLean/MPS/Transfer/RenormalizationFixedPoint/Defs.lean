@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Pure-state renormalization fixed point (RFP) — definitions
@@ -16,6 +20,8 @@ and proves its equivalence with the physical blocking-isometry relation
 arXiv:1606.00608, Section 3.1 (Cirac–Pérez-García–Schuch–Verstraete,
 equation `AA=A` and Definition `defRFP`, lines 398–424).
 -/
+
+@[expose] public section
 
 open MPTensor
 

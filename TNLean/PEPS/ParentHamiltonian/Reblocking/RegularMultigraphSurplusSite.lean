@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Directed-multigraph surplus sites and uniform original-tensor transport
@@ -21,6 +25,8 @@ unit Bell product `Ω_K`, retaining all positive site and Bell factors.
 Source: SCP10, arXiv:1001.3807, Definition 5.6 and Observations 6.4–6.6,
 `Papers/1001.3807/paper_v3.tex`, lines 1515–1525 and 1765–1909.
 -/
+
+@[expose] public section
 
 noncomputable section
 

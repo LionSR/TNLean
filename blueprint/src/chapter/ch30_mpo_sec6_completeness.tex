@@ -7,72 +7,169 @@
 This section specializes the multi-block coupled-pentagon theory of
 Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity} to the concrete symmetry
 algebras of~\cite[Section~6.1]{GarreRubio2023MPOSym}.
-Theorem~\ref{thm:mpo_sec6_fib_yang_lee_completeness} proves unique $\GL$-orbit
-classification on the two-block regular module and complete indecomposable
-module-category classification for both the unitary Fibonacci and non-unitary
-Yang--Lee $F$-symbols.
-Theorem~\ref{thm:mpo_sec6_reps3_complete_classification} constructs canonical
-coupled-pentagon $L$-symbols for all four subgroups
-$H\in\{\Z_1,\Z_2,\Z_3,S_3\}$ of $S_3$, proves single-orbit $\GL$-uniqueness on
-each subgroup and pairwise distinctness of the four phases, and establishes the
-complete four-phase classification of indecomposable $\mathrm{Rep}(S_3)$
-solutions without assuming transpose duality.
+One mechanism gives most of the uniqueness statements: a solution of the
+coupled pentagon equation is determined by its values on the transitions that
+start at one block, so uniqueness up to gauge depends only on the labels that
+fix this block. If only the unit does, as on the regular module of any fusion
+ring, there is at most one solution
+(Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}). The same holds if one further
+label of order two fixes the block
+(Theorem~\ref{thm:mpo_sec6_order_two_stabilizer}). No condition on the
+$F$-symbols is used.
+Theorem~\ref{thm:mpo_sec6_fib_yang_lee_completeness} classifies the
+indecomposable solutions for the unitary Fibonacci and the non-unitary
+Yang--Lee $F$-symbols,
+Theorem~\ref{thm:mpo_sec6_reps3_complete_classification} those for
+$\mathrm{Rep}(S_3)$, one for each of the subgroups
+$\Z_1,\Z_2,\Z_3,S_3$ of $S_3$, and
+Theorem~\ref{thm:mpo_sec6_su24_classification} the two for $su(2)_4$.
+Three of the four $\mathrm{Rep}(S_3)$ phases are restrictions of these two
+(Theorem~\ref{thm:mpo_sec6_reps3_su24_restriction}).
+Transpose duality of the action is a consequence, not a hypothesis.
 Theorems~\ref{thm:mpo_sec6_cyclic_two_phases_and_tfim}
 and~\ref{thm:mpo_sec6_klein_phase_table} establish the exact abelian phase
 counts for $\Z_2$ (together with the transverse-field Ising model realization)
 and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 
-\subsection{Multiplicity-free coupled-pentagon elimination}
-\label{subsec:mpo_sec6_mult_free}
+\subsection{One block determines the solution}
+\label{subsec:mpo_sec6_base_block}
 
-\begin{lemma}[Scalar multi-block gauge normalization and regular-module uniqueness]
-    \label{lem:mpo_sec6_scalar_gauge_and_unit_norm}
-    \lean{MPSTensor.MPOSymmetry.scalarMultiBlockGauge,
-        MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols_scalarMultiBlockGauge,
-        MPSTensor.MPOSymmetry.entry_ne_zero_of_mul_eq_one_subsingleton,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_of_unique_orbit,
-        MPSTensor.MPOSymmetry.exists_unitNormalized_multiBlockGaugeEquiv,
-        MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_regular_of_le_one}
+\begin{lemma}[A solution is determined at one block]
+    \label{lem:mpo_sec6_one_block}
+    \lean{MPSTensor.MPOSymmetry.eq_of_agree_at_block,
+        MPSTensor.MPOSymmetry.gaugeEquiv_of_agree_at_block}
     \leanok
-    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_mb_block_permutation}
-    Let $(N,e)$ be a finite fusion ring with $F$-symbols $F$ normalized on the
-    unit channel, $F^{ebc}=F^{aec}=F^{abe}=1$, and let $M$ be a multiplicity-free
-    action table ($M_{a,x}^y\le 1$) with $M_{e,x}^y=\delta_{xy}$.
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Let $L,L'\in\mathcal P(F,M)$, and let $x_0$ be a block from which every
+    block is reached: for every $y$ there is a label $c$ with
+    $M_{c,x_0}^y>0$.
     \begin{enumerate}
-        \item Any family of nonzero scalars $g_{a,x}^y\in\C^\times$ defines a
-              diagonal multi-block gauge $G_{a,x}^y=(g_{a,x}^y)$ whose action on
-              an $L$-symbol multiplies each active entry by
-              $g_{a,z}^y g_{b,x}^z (g_{c,x}^y)^{-1}$.
-        \item Every entry of an invertible $1\times 1$ matrix is nonzero.
-        \item If $M=\sigma\cdot M_1$ for a block permutation $\sigma$ and every
-              solution on $M_1$ is $\GL$-gauge equivalent to a canonical
-              $L_{\mathrm{can}}$, then every solution on $M$ is
-              permutation-gauge equivalent to $L_{\mathrm{can}}$.
-        \item Every coupled-pentagon solution $L\in\mathcal P(F,M)$ is
-              $\GL$-gauge equivalent to a solution $L_0$ satisfying
-              $L_0(e,b;x,y)=1$ and $L_0(a,e;x,y)=1$ on all active entries.
-        \item If $N_{ab}^c\le 1$ and $L_{\mathrm{can}}\in\mathcal P(F,N)$ is
-              unit-normalized on the regular action $M=N$, then every
-              $L\in\mathcal P(F,N)$ is $\GL$-gauge equivalent to
-              $L_{\mathrm{can}}$.
+        \item If $L$ and $L'$ agree on all transitions that start at $x_0$,
+              then $L=L'$.
+        \item If invertible matrices on the multiplicity spaces, equal to the
+              identity on those that start at $x_0$, carry the values of $L'$
+              at $x_0$ to those of $L$, then $L$ and $L'$ are
+              $\GL$-gauge equivalent.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    Claims~(1)--(3) follow directly by evaluating the matrix-product gauge
-    action on $1\times 1$ blocks, applying $LK=I$ on a one-element index type,
-    and transporting the gauge equivalence along the block permutation $\sigma$.
-    For~(4), set $d_x=L(e,e;x,x)$. The active unit-channel blocks are
+    Fix $a,b,y,t$, and choose $c$ with $M_{c,x_0}^y>0$ and a basis vector of
+    this multiplicity space. In the coupled pentagon equation for the
+    transitions $x_0\to y\to z\to t$ under $c,b,a$, the matrix
+    $L(a,b;y,t)$ appears once and every other $L$-symbol starts at $x_0$. The
+    right-hand side is a product of two invertible matrices, so moving them to
+    the left exhibits a right inverse of $L(a,b;y,t)$ in terms of values at
+    $x_0$ and $F$. Solutions that agree at $x_0$ therefore have a common right
+    inverse, which gives~(1). Claim~(2) applies~(1) to $L$ and the transformed
+    $L'$.
+\end{proof}
+
+\begin{theorem}[Uniqueness for a trivial stabilizer]
+    \label{thm:mpo_sec6_trivial_stabilizer}
+    \lean{MPSTensor.MPOSymmetry.gaugeEquiv_of_trivialStabilizer,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_regular}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Suppose that the unit fixes the block $x_0$, that every block is reached
+    from $x_0$ by exactly one label, with multiplicity one, and that no label
+    reaches two blocks. Then any two solutions in $\mathcal P(F,M)$ are
+    $\GL$-gauge equivalent. In particular, for every fusion ring $N$ and all
+    $F$-symbols, any two solutions on the regular module $M=N$ are
+    $\GL$-gauge equivalent.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_sec6_one_block}
+    At $x_0$ the only transitions $x_0\to x_0\to y$ are those under the unit
+    and the label of $y$, and a scalar gauge at $x_0$ matches these entries
+    of $L$ and $L'$. For $x_0\to y\to t$ under $b,a$, the two matrices
+    $L(a,b;x_0,t)$ and $L'(a,b;x_0,t)$ differ by an invertible matrix on the
+    multiplicity space of $a$ from $y$ to $t$, because $b$ is determined by
+    $y$. Lemma~\ref{lem:mpo_sec6_one_block}(2) applies. On the regular
+    module take $x_0$ to be the unit.
+\end{proof}
+
+\begin{theorem}[Uniqueness for a stabilizer of order two]
+    \label{thm:mpo_sec6_order_two_stabilizer}
+    \lean{MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock,
+        MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock.permutingEntry_fixed_eq_neg,
+        MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock.gaugeEquiv}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Let the unit and a label $g$ with $g\times g=1$ fix the block $x_0$ with
+    multiplicity one, and let $\tau$ be the involution $b\mapsto b\times g$
+    of the labels. Suppose that every block is reached from $x_0$ by exactly
+    one orbit of $\tau$, with multiplicity one, that $\tau$ fixes exactly one
+    label $b_0$, which reaches the blocks $y_1\neq y_2$, and that every other
+    label reaches one block. Then any two solutions in $\mathcal P(F,M)$ are
+    $\GL$-gauge equivalent, for all $F$-symbols $F$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_sec6_one_block}
+    Let $V(b,y)$ be the entry of $L$ for $x_0\to x_0\to y$ under $g,b$. The
+    coupled pentagon equation for $g,g,b$ makes $V(b_0,y)^2$ the same number
+    for $y=y_1$ and $y=y_2$. If $V(b_0,y_1)=V(b_0,y_2)$ also held, then for
+    the dual $d$ of $b_0$ the invertible matrix $L(d,b_0;x_0,x_0)$ would have
+    two proportional columns, those of the channels $1$ and $g$. Hence
+    $V(b_0,y_2)=-V(b_0,y_1)$ in every solution, and the ratio
+    $V(b_0,y)/V'(b_0,y)$ of two solutions does not depend on $y$. For the
+    other labels a scalar gauge at $x_0$ removes the ratio, and an overall
+    scalar removes the common one. After this normalization the entries of $L$
+    and $L'$ for $x_0\to x_0\to y$ agree, so the matrix that carries
+    $L'(a,b;x_0,t)$ to $L(a,b;x_0,t)$ commutes with the action of $g$ and does
+    not mix the intermediate blocks. Its restriction to one intermediate block
+    $y$ is the same for the labels $b$ and $\tau b$ that reach $y$, and
+    Lemma~\ref{lem:mpo_sec6_one_block}(2) applies.
+\end{proof}
+
+\begin{lemma}[Relabelling the blocks]
+    \label{lem:mpo_sec6_unique_transport}
+    \lean{MPSTensor.MPOSymmetry.exists_mem_locus_permGaugeEquiv,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_of_unique}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mpo_mb_block_permutation}
+    Let $M_0=\sigma_0\cdot M$ and $M_1=\sigma_1\cdot M$ for permutations
+    $\sigma_0,\sigma_1$ of the blocks. If any two solutions in
+    $\mathcal P(F,M)$ are $\GL$-gauge equivalent, then every solution in
+    $\mathcal P(F,M_0)$ is permutation-gauge equivalent to every solution in
+    $\mathcal P(F,M_1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Relabelling the blocks carries both solutions to $\mathcal P(F,M)$.
+\end{proof}
+
+\begin{lemma}[Unit normalization of a multiplicity-free solution]
+    \label{lem:mpo_sec6_scalar_gauge_and_unit_norm}
+    \lean{MPSTensor.MPOSymmetry.scalarMultiBlockGauge,
+        MPSTensor.MPOSymmetry.regaugeMultiBlockLSymbols_scalarMultiBlockGauge,
+        MPSTensor.MPOSymmetry.entry_ne_zero_of_mul_eq_one_subsingleton,
+        MPSTensor.MPOSymmetry.exists_unitNormalized_multiBlockGaugeEquiv}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Let $(N,e)$ be a finite fusion ring whose $F$-symbols satisfy
+    $F^{eec}=F^{aee}=1$, and let $M$ be a multiplicity-free
+    action table ($M_{a,x}^y\le 1$) with $M_{e,x}^y=\delta_{xy}$.
+    \begin{enumerate}
+        \item Any family of nonzero scalars $g_{a,x}^y\in\C^\times$ defines a
+              multi-block gauge whose action on an $L$-symbol multiplies each
+              active entry by $g_{a,z}^y g_{b,x}^z (g_{c,x}^y)^{-1}$.
+        \item Every coupled-pentagon solution $L\in\mathcal P(F,M)$ is
+              $\GL$-gauge equivalent to a solution $L_0$ satisfying
+              $L_0(e,b;x,y)=1$ and $L_0(a,e;x,y)=1$ on all active entries.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Claim~(1) is the gauge action on $1\times 1$ blocks.
+    For~(2), set $d_x=L(e,e;x,x)$. The active unit-channel blocks are
     invertible $1\times 1$ matrices, so each active unit-channel entry,
     including $d_x$, is nonzero. The $(e,e,b)$ and $(a,e,e)$ coupled pentagons
     then identify $L(e,b;x,y)=d_y$ and $L(a,e;x,y)=d_x$ by cancellation.
     Applying the scalar gauge from~(1) with $g_{e,x}^x=d_x^{-1}$ and
     $g_{a,x}^y=1$ for $a\neq e$ gives $L_0(e,b;x,y)=L_0(a,e;x,y)=1$.
-    For~(5), after passing to a unit-normalized representative
-    $L_0$, setting $g_{a,x}^y=L_{\mathrm{can}}(a,x;e,y)\,L_0(a,x;e,y)^{-1}$ on
-    the active transitions $N_{ax}^y=1$ gauges $L_0$ directly to
-    $L_{\mathrm{can}}$ by the $(a,b,x)$ coupled pentagon evaluated at initial
-    block $e$.
 \end{proof}
 
 \subsection{Fibonacci and Yang--Lee module-category completeness}
@@ -120,15 +217,14 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm}
+    \uses{thm:mpo_sec6_trivial_stabilizer}
     Entrywise agreement with Definition~\ref{def:asymex_fib_fsymbols} is a case
     split over $\{1,\tau\}^6$. Unitarity of $L^{\mathrm{Fib}}$ reduces on the
     only $2\times 2$ block $(\tau,\tau;\tau,\tau)$ to
     $\phi^{-2}+\phi^{-1}=1$. Coupled-pentagon membership follows from the
     Fibonacci pentagon identity on all valid channel-block tuples.
-    By Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(5), any two
-    solutions in the locus are gauge equivalent: both are equivalent to
-    the canonical regular solution $L^{\mathrm{Fib}}$. Thus the entire
+    By Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}, any two
+    solutions in the locus are gauge equivalent. Thus the entire
     ambient space can serve as the open neighbourhood at each solution.
 \end{proof}
 
@@ -154,9 +250,9 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm,lem:mpo_sec6_unitary_fib_properties,thm:mpo_symmetry_fibonacci_indecomposable}
-    Claim~(1) applies Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(5) to
-    the multiplicity-free Fibonacci fusion ring using
+    \uses{thm:mpo_sec6_trivial_stabilizer,lem:mpo_sec6_unique_transport,lem:mpo_sec6_unitary_fib_properties,thm:mpo_symmetry_fibonacci_indecomposable}
+    Claim~(1) applies Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} to
+    the Fibonacci fusion ring, using
     Lemma~\ref{lem:mpo_sec6_unitary_fib_properties}(2) for $F^{\mathrm{Fib}}$
     and the Yang--Lee coupled-pentagon membership of
     Definition~\ref{def:mpo_mb_yang_lee_data} for $F^{\mathrm{YL}}$. For~(2),
@@ -164,7 +260,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     representation of the Fibonacci fusion ring;
     Lemma~\ref{thm:mpo_symmetry_fibonacci_indecomposable} forces $s=2$ and
     $M=\sigma\cdot N^{\mathrm{Fib}}$ for a permutation $\sigma$, after which
-    Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(3) and~(1) yield
+    Lemma~\ref{lem:mpo_sec6_unique_transport} and~(1) yield
     permutation-gauge equivalence to $L_{\mathrm{can}}$.
 \end{proof}
 
@@ -175,7 +271,6 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     \label{def:mpo_sec6_reps3_canonical_lsymbols}
     \lean{MPSTensor.MPOSymmetry.repS3FInt,
         MPSTensor.MPOSymmetry.repS3SingleToMulti,
-        MPSTensor.MPOSymmetry.repS3MultiToSingle,
         MPSTensor.MPOSymmetry.repS3Z1LSymbol,
         MPSTensor.MPOSymmetry.repS3Z2Int,
         MPSTensor.MPOSymmetry.repS3Z2LSymbol,
@@ -183,8 +278,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         MPSTensor.MPOSymmetry.repS3Z3Int,
         MPSTensor.MPOSymmetry.repS3Z3LSymbol,
         MPSTensor.MPOSymmetry.repS3Reg2Int,
-        MPSTensor.MPOSymmetry.repS3RegularLSymbol,
-        MPSTensor.MPOSymmetry.repS3Z3Entry}
+        MPSTensor.MPOSymmetry.repS3RegularLSymbol}
     \leanok
     \uses{def:mpo_cap_reps3_symbols,thm:mposym_su24_reps3_nimreps,def:mpo_cap_multi_block_coupled_pentagon}
     On the fusion ring $\mathrm{Rep}(S_3)=\{\mathbf 1,\pi,\psi\}$ with
@@ -197,8 +291,8 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         \item For $H=\Z_1$ ($s=1$, multiplicities $(1,2,1)$),
               $L^{(\Z_1)}$ is the transport of the canonical single-block
               solution of Definition~\ref{def:mpo_cap_reps3_symbols} along the
-              mutually inverse reindexing maps between single-block and
-              one-block multi-block $L$-symbols.
+              reindexing map from single-block to one-block multi-block
+              $L$-symbols.
         \item For $H=\Z_2$ ($s=2$), the active multiplicity-one entries of
               $L^{(\Z_2)}(a,b;x,y\mid z,c)$ are integers. The entry is $1$
               unless $a=b=\pi$. For $a=b=\pi$, using
@@ -298,7 +392,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     reduces to a scalar sum against $\tfrac12 F_{\Z}$. Invertibility makes
     every active $1\times 1$ block nonzero, and scalar gauges with $g_{0,x}^x=1$
     preserve unit normalization. Start with the unit-normalized representative
-    $L_0$ from Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(4).
+    $L_0$ from Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(2).
     A specialized pentagon makes $L_0(2,2;0,0\mid 1,0)$ and
     $L_0(2,2;1,1\mid 0,0)$ equal. Inverting their common nonzero value in
     the gauge component $g_{2,1}^0$ makes both entries $1$ in $L_1$.
@@ -324,12 +418,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 
 \begin{lemma}[Unique $\GL$-orbit for the $\Z_3$ phase of $\mathrm{Rep}(S_3)$]
     \label{lem:mpo_sec6_reps3_z3_uniqueness}
-    \lean{MPSTensor.MPOSymmetry.repS3Z3_L22_eq_one_of_L12_eq_one,
-        MPSTensor.MPOSymmetry.repS3Z3_L12_eq_neg_one,
-        MPSTensor.MPOSymmetry.repS3Z3_L21_eq_L12,
-        MPSTensor.MPOSymmetry.exists_repS3Z3_signNormalized_gaugeEquiv,
-        MPSTensor.MPOSymmetry.exists_repS3Z3_diagNormalized_gaugeEquiv,
-        MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized,
+    \lean{MPSTensor.MPOSymmetry.isOrderTwoBaseBlock_repS3Z3,
         MPSTensor.MPOSymmetry.exists_multiBlockLSymbolGaugeEquiv_repS3Z3}
     \leanok
     \uses{def:mpo_sec6_reps3_canonical_lsymbols}
@@ -339,24 +428,12 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm,lem:mpo_sec6_reps3_z2_uniqueness}
-    Starting from a unit-normalized representative $L_0$ via
-    Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(4), scaling the three
-    diagonal $\psi$-gauges $g_{2,x}^x$ normalizes the three forward cyclic
-    entries $L_1(1,2;x,y|x,1)=1$. On each block, the $(1,2,2)$, $(1,1,2)$, and
-    $(1,2,1)$ coupled pentagons force $L_1(2,2;x,x|x,0)=1$, backward cyclic
-    entries $L_1(1,2;x,z|x,1)=-1$, and
-    $L_1(2,1;x,z|z,1)=L_1(1,2;z,y|z,1)=\varepsilon(x,z)$. Next, the $(1,1,2)$
-    and $(1,1,1)$ pentagons establish
-    $L_1(1,1;x,x|z,2)=-\varepsilon(x,z)L_1(1,1;x,x|z,0)$ and symmetry in
-    $(x,z)$, so an edge-symmetric square-root gauge on the $a=1$ edges sets
-    $L_2(1,1;x,x|z,0)=1$ and $L_2(1,1;x,x|z,2)=-\varepsilon(x,z)$ while leaving
-    the $(1,2),(2,1),(2,2)$ entries unchanged. Finally, the off-diagonal
-    $(1,1,1)$ coupled pentagons force the six cyclic triangles
-    $L_2(1,1;x,y|z,1)$ to equal $\lambda\in\C^\times$ on forward edges and
-    $\lambda^{-1}$ on backward edges; choosing $\mu=\exp(\log\lambda/3)$ with
-    $\mu^3=\lambda$ and setting $g_{1,x}^y=\mu^{\varepsilon(x,y)}$ gauges $L_2$
-    to $L^{(\Z_3)}$.
+    \uses{thm:mpo_sec6_order_two_stabilizer,lem:mpo_sec6_reps3_subgroup_locus}
+    The labels $\mathbf 1$ and $\psi$ fix the block $0$, right multiplication
+    by $\psi$ exchanges $\mathbf 1$ with $\psi$ and fixes $\pi$, and $\pi$
+    carries the block $0$ to the blocks $1$ and $2$.
+    Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} applies with $g=\psi$ and
+    $b_0=\pi$.
 \end{proof}
 
 \begin{theorem}[Complete four-phase coupled-pentagon classification for $\mathrm{Rep}(S_3)$]
@@ -389,12 +466,12 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm,lem:mpo_sec6_reps3_subgroup_locus,lem:mpo_sec6_reps3_z2_uniqueness,lem:mpo_sec6_reps3_z3_uniqueness,thm:mpo_cap_reps3_single_orbit_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mposym_su24_reps3_dual_classification}
+    \uses{thm:mpo_sec6_trivial_stabilizer,lem:mpo_sec6_unique_transport,lem:mpo_sec6_reps3_subgroup_locus,lem:mpo_sec6_reps3_z2_uniqueness,lem:mpo_sec6_reps3_z3_uniqueness,thm:mpo_cap_reps3_single_orbit_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mposym_su24_reps3_dual_classification}
     For~(1), transporting a solution on $M^{(\Z_1)}$ to a single-block
     $L$-symbol and applying
     Theorem~\ref{thm:mpo_cap_reps3_single_orbit_rigidity} yields a gauge
     equivalence to $L^{(\Z_1)}$, while
-    Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(5) with
+    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} with
     Lemma~\ref{lem:mpo_sec6_reps3_subgroup_locus} gives uniqueness on the
     regular module $M^{(S_3)}$. For~(2), any block permutation
     $\sigma\in S_3$ with $M^{(\Z_3)}=\sigma\cdot M^{(S_3)}$ would satisfy
@@ -406,9 +483,180 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$. Applying
     Lemma~\ref{lem:mposym_su24_reps3_dual_classification} identifies $M$ up to
     block permutation with one of the four subgroup tables $M^{(H)}$, and
-    Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(3) combined with~(1)
+    Lemma~\ref{lem:mpo_sec6_unique_transport} combined with~(1)
     and Lemmas~\ref{lem:mpo_sec6_reps3_z2_uniqueness}--\ref{lem:mpo_sec6_reps3_z3_uniqueness}
     concludes the proof.
+\end{proof}
+
+\subsection{The two phases with \texorpdfstring{$su(2)_4$}{su(2)4} symmetry}
+\label{subsec:mpo_sec6_su24}
+
+\begin{definition}[$F$- and $L$-symbols of $su(2)_4$]
+    \label{def:mpo_sec6_su24_symbols}
+    \lean{MPSTensor.MPOSymmetry.su24FSymbols,
+        MPSTensor.MPOSymmetry.su24RegularLSymbols,
+        MPSTensor.MPOSymmetry.su24TYLSymbols}
+    \leanok
+    \uses{thm:mposym_su24_reps3_nimreps,def:mpo_cap_multi_block_coupled_pentagon}
+    Consider planar diagrams of strands modulo the Temperley--Lieb relations,
+    a closed loop having the value $\sqrt3$. Let $p_a$ be the Jones--Wenzl
+    projection on $a$ strands, for $a=0,\dots,4$; the label of $su(2)_4$ with
+    spin $a/2$ is $p_a$. The $F$-symbols $F^{su(2)_4}$ are the recoupling
+    coefficients of the trivalent vertices between the $p_a$, in a scale in
+    which they lie in $\tfrac1{12}\Z[\sqrt3]$. Since the loop has a positive
+    value, this is the solution with positive Frobenius--Schur indicators
+    used in \cite[Section~6.1]{GarreRubio2023MPOSym}.
+
+    The $L$-symbols $L^{\mathrm{reg}}$ of the regular module are the inverses
+    of the $F$-symbols. The diagrams also act on paths in a graph with
+    Perron--Frobenius eigenvalue $\sqrt3$. The Dynkin diagram $D_4$ is such a
+    graph; its three outer vertices are the blocks $x,y,z$ of
+    $\mathcal M_{TY}$ and its centre is $s$. The multiplicity space of the
+    label $a$ between two blocks is the image of $p_a$ on the paths of length
+    $a$ between them, and expanding the concatenation of two such paths in the
+    images of the trivalent vertices gives the $L$-symbols $L^{TY}$, which lie
+    in $\tfrac16\Z[\sqrt3]$.
+\end{definition}
+
+\begin{lemma}[Both modules of $su(2)_4$ carry a solution]
+    \label{lem:mpo_sec6_su24_locus}
+    \lean{MPSTensor.MPOSymmetry.mem_multiBlockCoupledPentagonLocus_of_table,
+        MPSTensor.MPOSymmetry.su24RegularLSymbols_mem_coupledPentagonLocus,
+        MPSTensor.MPOSymmetry.su24TYLSymbols_mem_coupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_sec6_su24_symbols}
+    $L^{\mathrm{reg}}\in\mathcal P(F^{su(2)_4},N^{su(2)_4})$ and
+    $L^{TY}\in\mathcal P(F^{su(2)_4},M^{TY})$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    After clearing denominators, the coupled pentagon equation and the
+    invertibility of each block are finitely many identities in
+    $\Z[\sqrt3]$, which are checked by evaluation.
+\end{proof}
+
+\begin{theorem}[The two phases with $su(2)_4$ symmetry]
+    \label{thm:mpo_sec6_su24_classification}
+    \lean{MPOTensor.isFusionRing_su24Fusion,
+        MPSTensor.MPOSymmetry.isOrderTwoBaseBlock_su24TY,
+        MPSTensor.MPOSymmetry.exists_equiv_of_mem_locus_su24,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_su24,
+        MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable,
+        MPSTensor.MPOSymmetry.isSamePhase_su24}
+    \leanok
+    \uses{def:mpo_sec6_su24_symbols,def:mpo_mb_block_permutation,def:mpo_cap_multi_block_coupled_pentagon}
+    Consider actions of $su(2)_4$ on $s\ge1$ blocks in which the unit fixes
+    every block and the label $\tfrac12$ is indecomposable
+    \cite[Section~6.1]{GarreRubio2023MPOSym}.
+    \begin{enumerate}
+        \item For all $F$-symbols $F$, a solution of the coupled pentagon
+              equation exists only for $s=5$ and $s=4$. Up to a permutation of
+              the blocks, the action is then the regular one or
+              $\mathcal M_{TY}$, and any two solutions with the same number of
+              blocks are permutation-gauge equivalent.
+        \item For $F=F^{su(2)_4}$ every solution is permutation-gauge
+              equivalent to exactly one of $L^{\mathrm{reg}}$ and $L^{TY}$.
+        \item Two block-injective tensors with $su(2)_4$ symmetry, the same
+              $F$-symbols and the same number of blocks are in the same phase.
+    \end{enumerate}
+    % Source anchor: arXiv:2203.12563, lines 1890--1931.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_sec6_su24_locus,thm:mpo_sec6_trivial_stabilizer,thm:mpo_sec6_order_two_stabilizer,lem:mpo_sec6_unique_transport,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mposym_su24_reps3_dual_classification,thm:mpo_phase_classification_fusion_ring}
+    A solution forces $M_a^{\mathsf T}=M_a$ by
+    Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}, and
+    Lemma~\ref{lem:mposym_su24_reps3_dual_classification} leaves the two
+    actions. On the regular one
+    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} gives uniqueness. In
+    $\mathcal M_{TY}$ the block $x$ is fixed by the labels $0$ and $2$ only.
+    The label $2$ exchanges $0$ with $2$ and $\tfrac12$ with $\tfrac32$ and
+    fixes $1$, which carries $x$ to $y$ and $z$, while $\tfrac12$ and
+    $\tfrac32$ carry $x$ to $s$. So
+    Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} applies with $g=2$ and
+    $b_0=1$. Lemma~\ref{lem:mpo_sec6_unique_transport} transports both
+    statements to a relabelled action, and with
+    Lemma~\ref{lem:mpo_sec6_su24_locus} this gives~(2). Claim~(3) combines~(1)
+    with the classification of phases by $L$-symbols,
+    Theorem~\ref{thm:mpo_phase_classification_fusion_ring}.
+\end{proof}
+
+\begin{lemma}[Restriction and change of fusion bases]
+    \label{lem:mpo_sec6_restriction}
+    \lean{MPSTensor.MPOSymmetry.restrictFSymbols,
+        MPSTensor.MPOSymmetry.restrictLSymbols,
+        MPSTensor.MPOSymmetry.restrict_mem_multiBlockCoupledPentagonLocus,
+        MPSTensor.MPOSymmetry.changeFusionBasisF,
+        MPSTensor.MPOSymmetry.changeFusionBasisL,
+        MPSTensor.MPOSymmetry.changeFusionBasis_mem_multiBlockCoupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon}
+    Let $L\in\mathcal P(F,M)$ for fusion multiplicities $N$.
+    \begin{enumerate}
+        \item Let $A$ be a set of labels closed under fusion and let $X$ be a
+              set of blocks invariant under the action of $A$: if $a,b\in A$,
+              $x\in X$ and $N_{ab}^c\ne0$, $M_{a,x}^y\ne0$, then $c\in A$,
+              $y\in X$. The entries of $L$ with labels in $A$ and blocks in $X$
+              solve the coupled pentagon equation for the entries of $F$ with
+              labels in $A$.
+        \item Let $H_{ab}^c\in GL(N_{ab}^c,\C)$. In the bases of the fusion
+              multiplicity spaces changed by $H$, the symbols
+              \begin{align}
+                  (L')^{ab}_{xy} & =L^{ab}_{xy}\Bigl(\bigoplus_c
+                      1\otimes H_{ab}^c\Bigr), \notag \\
+                  (F')^{abc}_e   & =\Bigl(\bigoplus_v H_{ab}^v\otimes
+                      H_{vc}^e\Bigr)^{-1}F^{abc}_e\Bigl(\bigoplus_f
+                      H_{bc}^f\otimes H_{af}^e\Bigr)
+                  \label{eq:mpo_sec6_fusion_basis}
+              \end{align}
+              satisfy $L'\in\mathcal P(F',M)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    In~(1), a label $v\notin A$ contributes nothing to the sum in the coupled
+    pentagon equation, as $N_{ab}^v=0$. The rows and the columns of a block of
+    $L$ with indices in $A$ and $X$ are all of its rows and columns, since
+    the intermediate blocks and labels lie in $X$ and $A$, so the block stays
+    invertible. In~(2), the factors $H_{ab}^v\otimes H_{vc}^e$ from the two
+    $L$-symbols on the left cancel the inverse in $F'$, which leaves the
+    equation for $L$ and $F$ multiplied by $H_{bc}^f\otimes H_{af}^e$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{Rep}(S_3)$ phases as restrictions of $su(2)_4$ phases]
+    \label{thm:mpo_sec6_reps3_su24_restriction}
+    \lean{MPSTensor.MPOSymmetry.repS3VertexInt,
+        MPSTensor.MPOSymmetry.repS3VertexBasis,
+        MPSTensor.MPOSymmetry.changeFusionBasisF_restrict_su24FSymbols,
+        MPSTensor.MPOSymmetry.restrict_su24_mem_multiBlockCoupledPentagonLocus,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z1_restrict_su24TY,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z2_restrict_su24Regular,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z3_restrict_su24TY}
+    \leanok
+    \uses{def:mpo_sec6_reps3_canonical_lsymbols,def:mpo_sec6_su24_symbols,lem:mpo_sec6_restriction}
+    Identify $\mathbf 1,\pi,\psi$ with the labels $0,1,2$ of $su(2)_4$
+    \cite[Section~6.1]{GarreRubio2023MPOSym}. Rescale the fusion vertices
+    $\pi\times\pi\to\mathbf 1$, $\psi\times\pi\to\pi$ and
+    $\psi\times\psi\to\mathbf 1$ by $2$ and $\pi\times\psi\to\pi$ by $-2$. Then
+    $F^{su(2)_4}$ restricted to the labels $0,1,2$ becomes
+    $F^{\mathrm{Rep}(S_3)}$, and up to gauge
+    \begin{enumerate}
+        \item $L^{TY}$ restricted to the block $s$ becomes $L^{(\Z_1)}$;
+        \item $L^{\mathrm{reg}}$ restricted to the blocks $\tfrac12,\tfrac32$
+              becomes $L^{(\Z_2)}$;
+        \item $L^{TY}$ restricted to the blocks $x,y,z$ becomes $L^{(\Z_3)}$.
+    \end{enumerate}
+    % Source anchor: arXiv:2203.12563, lines 1927, 1934, 1940, 1957, 1972.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_sec6_restriction,lem:mpo_sec6_su24_locus,thm:mposym_su24_reps3_nimreps,thm:mpo_sec6_reps3_complete_classification,lem:mpo_sec6_reps3_z2_uniqueness,lem:mpo_sec6_reps3_z3_uniqueness}
+    The identity of the $F$-symbols is a finite table. The labels $0,1,2$ are
+    closed under fusion and leave each of the three sets of blocks invariant,
+    so by Lemma~\ref{lem:mpo_sec6_restriction} the restrictions solve the
+    coupled pentagon equation for $F^{\mathrm{Rep}(S_3)}$, with the
+    multiplicities of the respective subgroup phase. On each of these the
+    solution is unique up to gauge.
 \end{proof}
 
 \subsection{Second cohomology and exact abelian phase counts for \texorpdfstring{$\Z_2$ and $\Z_2\times\Z_2$}{Z2 and Z2 x Z2}}
@@ -506,7 +754,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         MPSTensor.MPOSymmetry.h2EquivOfMulEquiv,
         MPSTensor.MPOSymmetry.abelianMPOPhase_fiber_equiv_solutionClasses}
     \leanok
-    \uses{def:mpo_sec6_abelian_mpo_phase,thm:mpug_stabilizer_torsor}
+    \uses{def:mpo_sec6_abelian_mpo_phase}
     Let $G$ be a commutative group and $\omega:G^3\to\C^\times$ a $3$-cocycle.
     \begin{enumerate}
         \item If $\omega_1,\omega_2$ represent the same class in
@@ -530,7 +778,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     to $H$; choosing coset representatives via
     Lemma~\ref{thm:mpug_stabilizer_transition} and a $2$-cochain trivializing
     $\omega|_H$ yields a basepoint solution $F_0$ on $G/H$, and composing~(2)
-    with the torsor bijection of Lemma~\ref{thm:mpug_stabilizer_torsor} gives
+    with the torsor bijection of Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} gives
     the fiber bijection.
 \end{proof}
 
@@ -568,13 +816,13 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_h2_order_le_two,lem:mpo_sec6_abelian_phase_torsor,thm:asymex_group_cocycle_cyclic_classes}
+    \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_abelian_phase_torsor}
     Claim~(1) checks whether $g\in H$. By Lemma~\ref{lem:mpo_sec6_h2_order_le_two},
     both subgroups have trivial $H^2$, while $\omega_0|_{\Z_2}$ is trivial and
     $\omega_1|_{\Z_2}$ has invariant $\sigma(\omega_1)=-1\neq 1$; this gives
     the counts for $\omega_p$, and Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1)
     together with the normalized-representative classification of
-    Lemma~\ref{thm:asymex_group_cocycle_cyclic_classes} extends the count to
+    Lemma~\cite[``The classes of the cyclic cocycles'']{QICLean2026Blueprint} extends the count to
     every $3$-cocycle $\omega$. Claim~(3) evaluates the cyclic $2$-cochain
     invariant identity at $g=g^{-1}$. Claim~(4) verifies commutation of
     $X^{\otimes N}$ with each $X_j$ and $Z_j Z_{j+1}$ entrywise in the
@@ -618,9 +866,9 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_h2_order_le_two,lem:mpo_sec6_klein_h2,lem:mpo_sec6_abelian_phase_torsor,thm:asymex_klein_cocycle_restrictions,thm:asymex_klein_complete_classification}
+    \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_klein_h2, lem:mpo_sec6_abelian_phase_torsor}
     Case-splitting on membership of $a,b,c$ yields the five distinct subgroups
-    of $K_4$. By Lemma~\ref{thm:asymex_klein_cocycle_restrictions}, a subgroup
+    of $K_4$. By Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, a subgroup
     $H\le K_4$ trivializes $\omega_{p,q,r}|_H$ if and only if
     $(a\in H\Rightarrow p=0)$, $(b\in H\Rightarrow q=0)$, and
     $(c\in H\Rightarrow p+q+r=0)$. Summing $|H^2(H,\C^\times)|$ over the
@@ -630,6 +878,6 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(2) on $H=K_4$ (contribution
     $2$) establishes~(\ref{eq:mpo_sec6_klein_phase_formula}). Specializing
     $(p,q,r)$ gives the four row families, and combining
-    Lemma~\ref{thm:asymex_klein_complete_classification} with
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} with
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1) yields~(3).
 \end{proof}

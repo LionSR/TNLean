@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The MPS sign of a conjugation-invariant matrix product unitary
@@ -49,6 +55,8 @@ proposition combines that corollary with these statements.
   of Proposition `prop:mps-class-eq-mpu-class-for-conjugation`, for a gauge of the standard-form
   tensor and of the MPU tensor.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

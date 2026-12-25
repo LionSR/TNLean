@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
+module
+
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Stabilized equivalence retaining the labelled physical symmetry
@@ -28,6 +34,8 @@ source-defined `threeMPU2`, rather than the two-sided expression in the
 printed proof. See `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

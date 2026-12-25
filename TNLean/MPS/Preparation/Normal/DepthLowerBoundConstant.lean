@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.Correlation.Correlations
 import TNLean.MPS.Preparation.Normal.DepthLowerBound
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 
 /-!
 # The depth lower bound with the constant `ξ/4`, and depth `Θ(log N)`
@@ -35,6 +42,8 @@ appears in `N/(5q) > Nγ/(10 ξ log N)`. The bound proved here is derived from t
 argument (`MPSTensor.exists_depth_lower_bound`), not from the source's chain, and carries the
 source's rate. Documented in `docs/paper-gaps/mswc24_depth_lower_bound_constant.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder
 open QuantumCircuit

@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.RectangularPrintedBlocking
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.RectangularPrintedBlocking
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.Symmetry.TimeReversal.BlockingUnwinding
+import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
 
 /-!
 # Unconditional time-reversal criteria, unwinding, and bare simple-MPU printed blocking
@@ -35,6 +43,8 @@ This yields without any ambient canonicality or square-rank hypothesis:
   ranks, local time-reversal certificates, printed `k`-blocked standard forms, odd/even
   trace parity, four-spin unwinding, and all-length sequential unwinding.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

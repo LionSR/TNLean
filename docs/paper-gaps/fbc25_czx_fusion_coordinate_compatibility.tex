@@ -22,7 +22,7 @@ Ref.~\cite[lines~1875--1913]{FrancoRubio2025MPUGauging} compares a right fusion 
 \cite[line~1937]{FrancoRubio2025MPUGauging}. Write $q_x$ for the printed right action column on the GHZ block $x$, a vector in $\mathbb C^2$, and $p_x$ for the printed right action row. For the CZX generator $g$, which exchanges the two GHZ blocks, the right boundary on the successive-action side is therefore $q_{1-x}\otimes q_x$, where $x\in\{0,1\}$ is the initial block. The source later gives the scalars $L^0_{g,g}=-1$ and $L^1_{g,g}=1$, as well as physical fusion identities with these signs
 \cite[lines~4695--4699 and 4989--5067]{FrancoRubio2025MPUGauging}.
 
-The maintained cap/action coordinates specified here give successive-action proportionality coefficients $c_0=1$ and $c_1=-1$, where $c_x$ is the scalar by which the fusion cap and the successive action columns differ after one supported product letter on block $x$. This is a nonzero, positive-length obstruction to identifying the two calculations in those coordinates. It is not yet a proof that the source assertion is false: that conclusion requires a common interpretation of every oriented leg, density insertion, and fusion gauge. In particular, a finite contraction with well-defined indices need not be the contraction intended by an incompletely typed diagram.
+The cap and action coordinates specified here give successive-action proportionality coefficients $c_0=1$ and $c_1=-1$, where $c_x$ is the scalar by which the fusion cap and the successive action columns differ after one supported product letter on block $x$. The two sets of values differ by the overall sign of the fusion cap, that is, by a choice of orientation which the source diagram does not fix; the gauge-invariant statements agree.
 
 \section{Fixed coordinates and oriented boundaries}
 
@@ -76,7 +76,6 @@ Direct substitution of
         & Q_1                                                                & =\tfrac14(-i,-i,i,i)^{\mathsf T}.
     \label{eq:fbc25_czx_compat_product_columns}
 \end{align}
-These are ordinary finite matrices; their definition does not presume an identification with the source's $L$-symbols.
 
 \section{The positive-length obstruction}
 
@@ -113,8 +112,7 @@ By (\ref{eq:fbc25_czx_compat_positive_powers}) the discrepancy therefore persist
     \leanid{MPOTensor.CZX.fusionActionCoefficient_coordinates},
     \leanid{MPOTensor.CZX.fusionAction_finite_identities}, and
     \leanid{MPOTensor.CZX.fusionAction_positive_power}, in
-    \doclink{TNLean/MPS/Examples/CZX/Gauging/CZXFusionActionCoordinates}.
-    These names identify the explicit contractions, not a theorem equating them with the source's $L$-symbols.}
+    \doclink{TNLean/MPS/Examples/CZX/Gauging/CZXFusionActionCoordinates}.}
 
 \section{The retained physical operator}
 
@@ -145,7 +143,7 @@ Thus the physical coefficients in
 (\ref{eq:fbc25_czx_compat_physical_signs}) are $-c_x$, not $c_x$.\footnote{The two physical contractions are
     \leanid{MPOTensor.CZX.matterMatrix_lambda_mulVec_defectVector_zero} and
     \leanid{MPOTensor.CZX.matterMatrix_lambda_mulVec_defectVector_one}, in
-    \doclink{TNLean/MPS/Examples/CZX/Gauging/CZXCompletion}. They concern the unmodified physical operator and do not identify its coefficients with a virtual fusion--action scalar.} This comparison does not alter $\lambda$, the cap, the block labels, or the displayed defects. In particular, it does not replace the unmodified operator by the modified fusion operator.
+    \doclink{TNLean/MPS/Examples/CZX/Gauging/CZXCompletion}. They concern the unmodified physical operator and do not identify its coefficients with a virtual fusion--action scalar.}
 
 \section{Two orientation diagnostics}
 
@@ -171,7 +169,7 @@ With identity on the one-dimensional fused endpoint, consider the fully typed tw
     W_{2\beta+\gamma}.
     \label{eq:fbc25_czx_compat_typed_fusion}
 \end{align}
-The free output indices are $(j,r)$ and the free input indices are $(k,l)$, each in left-site, right-site order. A separate coordinate diagnostic yields
+The free output indices are $(j,r)$ and the free input indices are $(k,l)$, each in left-site, right-site order. Direct evaluation gives
 \begin{align}
     \Lambda_{(j,r),(k,l)} & =-\langle j,r|\lambda|k,l\rangle.
     \label{eq:fbc25_czx_compat_typed_fusion_sign}
@@ -179,9 +177,9 @@ The free output indices are $(j,r)$ and the free input indices are $(k,l)$, each
 This is not an identification of
 (\ref{eq:fbc25_czx_compat_typed_fusion}) with the general source definition. In
 \papereqref{fbc25}{eq:lambda_R} of
-Ref.~\cite[lines~2675--2704]{FrancoRubio2025MPUGauging}, the density insertion is labelled $\rho_g$ on the fused bond. For $g=h$ in this example that bond has dimension $D_{gh}=D_e=1$, whereas $D_g=2$. Interpreting that insertion requires an explicit domain and codomain; silently replacing it by the identity on the fused endpoint is not a source justification.
+Ref.~\cite[lines~2675--2704]{FrancoRubio2025MPUGauging}, the density insertion is labelled $\rho_g$ on the fused bond. For $g=h$ in this example that bond has dimension $D_{gh}=D_e=1$, whereas $D_g=2$. Interpreting that insertion requires an explicit domain and codomain, which the source does not give.
 
-There is a second diagnostic at one site:
+There is a second sign at one site:
 \begin{align}
     \sum_{\alpha=0}^1p_0(\alpha)(Y_1)_{0,(\alpha,0)} & =-1,
                                                      & \sum_{\alpha=0}^1p_1(\alpha)(Y_1)_{3,(\alpha,3)} & =i.
@@ -192,7 +190,7 @@ These are opposite to the displayed defect coefficients. The convention used to 
 (\ref{eq:fbc25_czx_compat_filled_left})--(\ref{eq:fbc25_czx_compat_empty_right}).\footnote{See
     \path{docs/paper-gaps/fbc25_czx_defect_domains.tex}. The calculations
     (\ref{eq:fbc25_czx_compat_typed_fusion_sign}) and
-    (\ref{eq:fbc25_czx_compat_typed_defect_signs}) remain diagnostic calculations: neither carries a formal declaration, and no identification of either with the intended source diagram is asserted here.}
+    (\ref{eq:fbc25_czx_compat_typed_defect_signs}) carry no formal declaration, and nothing below uses them.}
 
 \section{The \texorpdfstring{$L$}{L}-symbols}
 
@@ -241,5 +239,8 @@ the printed values. The gauge-invariant ratio $L^0_{g,g}/L^1_{g,g}=-1$, the
 anomaly, and the conclusion that no gauge makes every $L$-symbol one are the
 same for both readings. The density insertion and the one-site diagnostics
 above are not used by the $L$-symbol computation.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 
 \end{document}

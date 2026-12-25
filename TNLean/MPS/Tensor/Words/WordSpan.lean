@@ -3,18 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Injectivity
+module
+
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import QICLean.Kraus.Word
-import TNLean.MPS.Tensor
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-import TNLean.MPS.Tensor.Physical.Blocking
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.AlgebraSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
 # Cumulative word spans and TN injectivity
@@ -68,6 +66,8 @@ proved for finite matrix families in
 `QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
 coarse and sharp consequences for normal matrix product tensors.
 -/
+
+@[expose] public section
 
 section
 

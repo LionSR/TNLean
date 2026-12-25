@@ -3,33 +3,53 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.BNT.Basic
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
-# Normal-tensor overlap dichotomy
+# Separation of normal tensors
 
 The self-overlap of each normal tensor tends to one. Two normal tensors have rectangular matrix
 product vector overlap tending to zero, unless their bond dimensions agree and they are related by
 an invertible gauge and a unit phase. In the latter case the overlap modulus tends to one, and the
 matrix product vectors differ by the corresponding power of the phase at every length.
 
+It follows that the matrix product vectors of finitely many normal tensors, no two of them related
+by a gauge and a scalar, are linearly independent at all large lengths. This statement does not
+change when a tensor is rescaled, so it holds for every normal tensor in the algebraic sense
+(products of some length span the full matrix algebra), without a normalization of the transfer
+map. Conversely, two normal tensors whose matrix product vectors are proportional at infinitely
+many lengths are related by a gauge and a scalar.
+
 ## Main statements
 
 * `IsNormalTensor.overlap_dichotomy`: both self-overlaps tend to one, and the cross-overlap tends
   to zero or has modulus tending to one with gauge-phase equivalence by a unit phase.
-* `IsNormalTensor.mpv_phase_alternative`: the overlap tends to zero, or the matrix product vectors
-  differ by a unit phase raised to each chain length.
-* `overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv`: normal tensors that are not MPV-phase
-  equivalent have overlap tending to zero.
-* `EventuallyNonzeroProportionalMPV₂.exists_unit_phase_power_of_isNormalTensor`: eventually
-  proportional normal matrix product vectors differ by the powers of one unit phase.
+* `exists_eventually_linearIndependent_of_isNormal`: a finite family of normal tensors, pairwise
+  not gauge-phase equivalent, is linearly independent at all large lengths.
+* `exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul`: two normal tensors with proportional matrix
+  product vectors at infinitely many lengths are gauge-phase equivalent.
+* `exists_gauge_of_eventually_mpv_eq_pow_mul`: if the factor of proportionality is `ζ ^ N` at all
+  large lengths, the scalar in the gauge relation is `ζ`.
+* `isBasisOfNormalTensors_toTensorFromBlocks_iff`: normal tensors form a basis of normal tensors of
+  their weighted direct sum exactly when no two of them are gauge-phase equivalent.
 
 ## References
 
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1606.00608, Appendix A,
-  Lemma A.2 (equalMPS) and Corollary A.3 (eqV), lines 1080--1128.
+  Lemma A.2 (equalMPS) and Corollary A.3 (eqV), lines 1080--1132, and
+  Proposition `prop:char-BNT`, lines 1135--1148.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -39,6 +59,31 @@ open Filter
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
+
+/-- **Overlap decay for normal tensors.** The overlap of two normal tensors that are not related
+by a gauge and a scalar tends to zero.
+
+Source: arXiv:1606.00608, Appendix A, Lemma A.2 (equalMPS), lines 1080--1117. -/
+theorem _root_.MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsNormalTensor A) (hB : IsNormalTensor B)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
+    Tendsto (fun N ↦ mpvOverlap A B N) atTop (nhds 0) := by
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  obtain ⟨σA, _, _, hTPA, hGaugeA, _, hIrrA⟩ := hA.exists_tpGauge
+  obtain ⟨σB, _, _, hTPB, hGaugeB, _, hIrrB⟩ := hB.exists_tpGauge
+  have hOverlap : ∀ N, mpvOverlap (Kraus.tpGauge A σA) (Kraus.tpGauge B σB) N =
+      mpvOverlap A B N := fun N ↦ Finset.sum_congr rfl fun w _ ↦ by
+    rw [GaugeEquiv.sameMPV hGaugeA N w, GaugeEquiv.sameMPV hGaugeB N w]
+  refine Tendsto.congr hOverlap ?_
+  by_cases hdim : D₁ = D₂
+  · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
+      hdim _ _ hIrrA hIrrB hTPA hTPB fun h ↦ hNot hdim
+        ((gaugePhaseEquiv_cast_congr rfl rfl hdim hGaugeA.toGaugePhaseEquiv
+          hGaugeB.toGaugePhaseEquiv).2 h)
+  · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP _ _ hIrrA hIrrB hTPA hTPB hdim
 
 /-- **Normal-tensor overlap dichotomy** (arXiv:1606.00608, Appendix A,
 Lemma A.2 (equalMPS), lines 1080--1117).
@@ -58,53 +103,18 @@ theorem _root_.MPTensor.IsNormalTensor.overlap_dichotomy
                 ∀ i, B i = ζ • ((X : Matrix (Fin D₂) (Fin D₂) ℂ) *
                   (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) i *
                   (↑(X⁻¹) : Matrix (Fin D₂) (Fin D₂) ℂ)))) := by
-  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   refine ⟨⟨hA.selfOverlap_tendsto_one, hB.selfOverlap_tendsto_one⟩, ?_⟩
-  obtain ⟨σA, _hσA, _hσAfix, hTPA, hGaugeA, _hPrimA, hIrrA⟩ := hA.exists_tpGauge
-  obtain ⟨σB, _hσB, _hσBfix, hTPB, hGaugeB, _hPrimB, hIrrB⟩ := hB.exists_tpGauge
-  let A' := Kraus.tpGauge (ι := α) (D := D₁) A σA
-  let B' := Kraus.tpGauge (ι := α) (D := D₂) B σB
-  have hOverlapGauge : ∀ N,
-      mpvOverlap A B N = mpvOverlap A' B' N := by
-    intro N
-    apply Finset.sum_congr rfl
-    intro w _hw
-    rw [GaugeEquiv.sameMPV hGaugeA N w, GaugeEquiv.sameMPV hGaugeB N w]
-  by_cases hdim : D₁ = D₂
-  · by_cases hGPE : GaugePhaseEquiv
-        (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B
-    · right
-      rcases hGPE with ⟨X, ζ, _hζ, hrel⟩
-      have hζnorm : ‖ζ‖ = 1 :=
-        norm_eq_one_of_gaugePhase_cast_of_isNormalTensor hA hB hdim hrel
-      have hmpv : ∀ (N : ℕ) (w : Fin N → α),
-          mpv B w = ζ ^ N * mpv A w := fun _ => mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel
-      have hCrossEq : ∀ N,
-          mpvOverlap A B N = (star ζ) ^ N * mpvOverlap A A N :=
-        mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul hmpv
-      have hCrossNormEq : ∀ N,
-          ‖mpvOverlap A B N‖ = ‖mpvOverlap A A N‖ := by
-        intro N
-        rw [hCrossEq N, norm_mul, norm_pow, norm_star, hζnorm, one_pow, one_mul]
-      have hSelfNorm : Tendsto (fun N ↦ ‖mpvOverlap A A N‖)
-          atTop (nhds (1 : ℝ)) := by
-        simpa using hA.selfOverlap_tendsto_one.norm
-      refine ⟨hSelfNorm.congr fun N ↦ (hCrossNormEq N).symm, hdim, X, ζ, hζnorm, hrel⟩
-    · left
-      have hNotPrepared : ¬ GaugePhaseEquiv
-          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A') B' := by
-        intro hPrepared
-        exact hGPE (gaugePhaseEquiv_of_gaugeEquiv_left_right_cast
-          hdim hGaugeA hPrepared hGaugeB)
-      have hPrepared :=
-        mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-          hdim A' B' hIrrA hIrrB hTPA hTPB hNotPrepared
-      exact hPrepared.congr' (Eventually.of_forall fun N ↦ (hOverlapGauge N).symm)
-  · left
-    have hPrepared := mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
-      A' B' hIrrA hIrrB hTPA hTPB hdim
-    exact hPrepared.congr' (Eventually.of_forall fun N ↦ (hOverlapGauge N).symm)
+  by_cases h : ∃ hdim : D₁ = D₂,
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B
+  · obtain ⟨hdim, X, ζ, _, hrel⟩ := h
+    have hζ : ‖ζ‖ = 1 := norm_eq_one_of_gaugePhase_cast_of_isNormalTensor hA hB hdim hrel
+    have hCross : ∀ N, ‖mpvOverlap A A N‖ = ‖mpvOverlap A B N‖ := fun N ↦ by
+      rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul
+        (mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel), norm_mul, norm_pow, norm_star,
+        hζ, one_pow, one_mul]
+    exact Or.inr ⟨(by simpa using hA.selfOverlap_tendsto_one.norm : Tendsto
+      (fun N ↦ ‖mpvOverlap A A N‖) atTop (nhds (1 : ℝ))).congr hCross, hdim, X, ζ, hζ, hrel⟩
+  · exact Or.inl (hA.mpvOverlap_tendsto_zero hB (not_exists.1 h))
 
 /-- **Exact phase alternative for normal tensors** (arXiv:1606.00608, Appendix A,
 Corollary A.3 (eqV), lines 1121--1128).
@@ -116,12 +126,9 @@ theorem _root_.MPTensor.IsNormalTensor.mpv_phase_alternative
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : IsNormalTensor A) (hB : IsNormalTensor B) :
     Tendsto (fun N ↦ mpvOverlap A B N) atTop (nhds 0) ∨
-      ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ := by
-  rcases hA.overlap_dichotomy hB with ⟨_hself, hzero | ⟨_hone, hdim, X, ζ, hζ, hrel⟩⟩
-  · exact Or.inl hzero
-  · right
-    subst hdim
-    exact ⟨ζ, hζ, mpv_eq_pow_mul_of_gaugePhase A B X ζ (by simpa using hrel)⟩
+      ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ :=
+  (hA.overlap_dichotomy hB).2.imp_right fun ⟨_, hdim, _, ζ, hζ, hrel⟩ ↦
+    ⟨ζ, hζ, fun _ ↦ mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel⟩
 
 /-- Normal tensors which are not MPV-phase equivalent have asymptotically
 vanishing overlap.
@@ -132,10 +139,123 @@ theorem overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : IsNormalTensor A) (hB : IsNormalTensor B)
     (hNot : ¬ MPVBlockPhaseEquiv A B) :
-    Tendsto (fun N ↦ mpvOverlap A B N) atTop (nhds 0) := by
-  rcases hA.mpv_phase_alternative hB with hZero | ⟨ζ, hζ, hmpv⟩
-  · exact hZero
-  · exact absurd ⟨ζ, Complex.ne_zero_of_norm_eq_one hζ, fun N _ σ ↦ hmpv N σ⟩ hNot
+    Tendsto (fun N ↦ mpvOverlap A B N) atTop (nhds 0) :=
+  (hA.mpv_phase_alternative hB).resolve_right fun ⟨ζ, hζ, hmpv⟩ ↦
+    hNot ⟨ζ, Complex.ne_zero_of_norm_eq_one hζ, fun N _ σ ↦ hmpv N σ⟩
+
+/-! ### Linear independence -/
+
+omit [Fintype α] in
+/-- **Eventual linear independence of normal tensors.** The matrix product vectors of finitely
+many normal tensors, no two of them related by a gauge and a scalar, are linearly independent at
+all large lengths. No normalization of the transfer maps is assumed: each tensor is replaced by a
+multiple of itself in the left-canonical gauge, which multiplies its vectors by nonzero scalars.
+
+This is the corollary to Lemma `equalMPS` at arXiv:1606.00608, lines 1121--1132. -/
+theorem exists_eventually_linearIndependent_of_isNormal
+    [Finite α] {ι : Type*} [Finite ι] {dim : ι → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : ι) → MPTensor α (Fin (dim k))) (hNormal : ∀ k, Kraus.IsNormal (A k))
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k ↦ mpvState (A k) N) := by
+  have : Fintype α := Fintype.ofFinite α
+  choose B ζ hζ hGauge hMpv _ hB using
+    fun k ↦ exists_leftCanonical_normalTensor_scale_of_isNormal (hNormal k)
+  have hB' : BlocksNotGaugePhaseEquiv B :=
+    hDistinct.of_gaugePhaseEquiv fun k ↦ (hGauge k).gaugePhaseEquiv_of_smul (hζ k)
+  obtain ⟨N₀, h⟩ := eventually_atTop.1
+    (eventually_linearIndependent_of_finite_overlap_tendsto_orthonormal B
+      (fun k ↦ (hB k).selfOverlap_tendsto_one)
+      fun j k hjk ↦ (hB j).mpvOverlap_tendsto_zero (hB k) (hB' j k hjk))
+  refine ⟨N₀, fun N hN ↦ ?_⟩
+  rw [← LinearIndependent.units_smul_iff _ (fun k ↦ Units.mk0 (ζ k ^ N) (pow_ne_zero N (hζ k)))]
+  convert h N hN.le using 1
+  funext k
+  ext σ
+  exact (hMpv k N σ).symm
+
+omit [Fintype α] in
+/-- Two normal tensors whose matrix product vectors are proportional at infinitely many lengths
+have the same bond dimension and are related by a gauge and a scalar. The factors of
+proportionality are arbitrary, and the transfer maps need not be normalized.
+
+Source: arXiv:1606.00608, Lemma `equalMPS`, lines 1080--1117, and Corollary `eqV`, lines
+1121--1128. -/
+theorem exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B)
+    (h : ∃ᶠ N in atTop, ∃ c : ℂ, ∀ σ : Fin N → α, mpv B σ = c * mpv A σ) :
+    ∃ hdim : D₁ = D₂,
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
+  by_contra hNot
+  let dim : Bool → ℕ := fun b ↦ cond b D₁ D₂
+  let F : (b : Bool) → MPTensor α (Fin (dim b)) := fun b ↦ match b with
+    | true => A
+    | false => B
+  have : ∀ b, NeZero (dim b) := by rintro (_ | _) <;> assumption
+  obtain ⟨N₀, hLI⟩ := exists_eventually_linearIndependent_of_isNormal F
+    (by rintro (_ | _) <;> assumption) (by
+      rintro (_ | _) (_ | _) hjk hdim hG
+      · exact hjk rfl
+      · exact hNot ⟨hdim.symm, gaugePhaseEquiv_swap_cast hdim.symm hG⟩
+      · exact hNot ⟨hdim, hG⟩
+      · exact hjk rfl)
+  obtain ⟨N, ⟨c, hc⟩, hN⟩ := (h.and_eventually (eventually_gt_atTop N₀)).exists
+  have hstate : mpvState B N = c • mpvState A N := by ext σ; exact hc σ
+  refine one_ne_zero (Fintype.linearIndependent_iff.1 (hLI N hN) (fun b ↦ cond b (-c) 1) ?_ false)
+  rw [Fintype.sum_bool]
+  change -c • mpvState A N + (1 : ℂ) • mpvState B N = 0
+  rw [hstate, one_smul, neg_smul, neg_add_cancel]
+
+omit [Fintype α] in
+/-- Two normal tensors whose matrix product vectors satisfy
+`V^{(N)}(B) = ζ ^ N • V^{(N)}(A)` at all large lengths satisfy `B i = ζ • (X * A i * X⁻¹)`
+for an invertible `X`: the scalar in the gauge relation is `ζ`, since its powers agree with those
+of `ζ` at two consecutive lengths at which the vector of `A` is nonzero.
+
+Source: arXiv:1606.00608, Lemma `equalMPS`, lines 1080--1117, and Proposition
+`prop:char-BNT`, lines 1135--1148. -/
+theorem exists_gauge_of_eventually_mpv_eq_pow_mul [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B) {ζ : ℂ}
+    (h : ∀ᶠ N in atTop, ∀ σ : Fin N → α, mpv B σ = ζ ^ N * mpv A σ) :
+    ∃ hdim : D₁ = D₂, ∃ X : GL (Fin D₂) ℂ, ∀ i,
+      B i = ζ • ((X : Matrix (Fin D₂) (Fin D₂) ℂ) *
+        (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) i *
+        (↑(X⁻¹) : Matrix (Fin D₂) (Fin D₂) ℂ)) := by
+  obtain ⟨hdim, X, η, hη, hrel⟩ := exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul hA hB
+    (h.mono fun N hN ↦ ⟨ζ ^ N, hN⟩).frequently
+  obtain ⟨N₀, hLI⟩ := exists_eventually_linearIndependent_of_isNormal (fun _ : Unit ↦ A)
+    (fun _ ↦ hA) fun j k hjk ↦ absurd (Subsingleton.elim j k) hjk
+  have hpow : ∀ᶠ N in atTop, ζ ^ N = η ^ N := by
+    filter_upwards [h, eventually_gt_atTop N₀] with N hN hN₀
+    obtain ⟨σ, hσ⟩ : ∃ σ : Fin N → α, mpv A σ ≠ 0 := by
+      by_contra! hzero
+      exact (hLI N hN₀).ne_zero () (by ext σ; simpa using hzero σ)
+    exact mul_right_cancel₀ hσ
+      ((hN σ).symm.trans (mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel σ))
+  obtain ⟨N, hN, hN'⟩ := (hpow.and ((tendsto_add_atTop_nat 1).eventually hpow)).exists
+  have hζη : ζ = η := by
+    rw [pow_succ, pow_succ, hN] at hN'
+    exact mul_left_cancel₀ (pow_ne_zero N hη) hN'
+  exact ⟨hdim, X, hζη ▸ hrel⟩
+
+/-- MPV phase equivalence between normal tensors is realized letterwise by a
+gauge and a nonzero scalar, after identifying their bond dimensions.
+
+This is the grouping implication in arXiv:1606.00608, Lemma `equalMPS`
+(lines 1080--1117) and Proposition `prop:char-BNT` (lines 1135--1148). -/
+theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+    {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
+    (hX : IsNormalTensor X) (hY : IsNormalTensor Y)
+    (h : MPVBlockPhaseEquiv X Y) :
+    ∃ hdim : D₁ = D₂,
+      GaugePhaseEquiv
+        (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) X) Y := by
+  have : NeZero D₁ := ⟨hX.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hY.bondDim_ne_zero⟩
+  obtain ⟨ζ, _, hmpv⟩ := h
+  exact exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul hX.isNormal hY.isNormal
+    ((eventually_gt_atTop 0).mono fun N hN ↦ ⟨ζ ^ N, hmpv N hN⟩).frequently
 
 /-- **Geometric proportionality scalar for two normal blocks.**
 
@@ -161,36 +281,56 @@ theorem _root_.MPTensor.EventuallyNonzeroProportionalMPV₂.exists_unit_phase_po
       mpv A σ = a ^ N * mpv B σ := by
   have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
   have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
-  have hEvent : ∀ᶠ N in atTop, ∃ c : ℂ, ∀ σ : Fin N → α,
-      mpv A σ = c * mpv B σ := by
-    exact hProp.mono fun _ hN ↦ ⟨hN.choose, hN.choose_spec.2⟩
-  have hCrossNorm : Tendsto (fun N ↦ ‖mpvOverlap A B N‖)
-      atTop (nhds (1 : ℝ)) :=
-    mpvOverlap_norm_tendsto_one_of_eventually_proportionalMPV₂
-      A B hA.selfOverlap_tendsto_one hB.selfOverlap_tendsto_one hEvent
-  rcases hA.mpv_phase_alternative hB with hZero | ⟨ζ, hζ, hmpv⟩
-  · exfalso
-    have hZeroNorm : Tendsto (fun N ↦ ‖mpvOverlap A B N‖)
-        atTop (nhds (0 : ℝ)) := by
-      simpa using hZero.norm
-    exact one_ne_zero (tendsto_nhds_unique hCrossNorm hZeroNorm)
-  · refine ⟨ζ⁻¹, ?_, ?_⟩
-    · rw [norm_inv, hζ, inv_one]
-    · intro N _hN σ
-      have hζ0 : ζ ≠ 0 := Complex.ne_zero_of_norm_eq_one hζ
-      rw [hmpv N σ, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ hζ0, one_pow, one_mul]
+  obtain ⟨hdim, X, ζ, _, hrel⟩ := exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul
+    hB.isNormal hA.isNormal (hProp.mono fun _ ⟨c, _, hc⟩ ↦ ⟨c, hc⟩).frequently
+  exact ⟨ζ, norm_eq_one_of_gaugePhase_cast_of_isNormalTensor hB hA hdim hrel,
+    fun _ _ ↦ mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel⟩
 
-/-- Positive-length nonzero proportionality is a sufficient special case of
-the eventual geometric-phase theorem for normal tensors.
+/-! ### Bases of normal tensors -/
 
-Source: CPSV16, Corollary eqV, lines 1121--1128, combined with the one-block
-case of the proportionality hypothesis in Theorem thm1, lines 1167--1182. -/
-theorem _root_.MPTensor.NonzeroProportionalMPV₂.exists_unit_phase_power_of_isNormalTensor
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    (hProp : NonzeroProportionalMPV₂ A B)
-    (hA : IsNormalTensor A) (hB : IsNormalTensor B) :
-    ∃ a : ℂ, ‖a‖ = 1 ∧ ∀ N : ℕ, 0 < N → ∀ σ : Fin N → α,
-      mpv A σ = a ^ N * mpv B σ :=
-  hProp.eventually.exists_unit_phase_power_of_isNormalTensor hA hB
+/-- Eventual linear independence excludes gauge-phase-equivalent duplicate
+members of a basis of normal tensors.
+
+This is condition (ii) in the characterization of arXiv:1606.00608,
+Proposition 2.7 (`prop:char-BNT`, lines 278--280 and 1137--1142). -/
+theorem IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
+    {β : Type*} [Fintype β] [DecidableEq β] {g : ℕ} {dim : Fin g → ℕ}
+    {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+    BlocksNotGaugePhaseEquiv B := by
+  intro j k hjk hdim hGPE
+  obtain ⟨N₀, hLI⟩ := hBNT.eventually_li
+  have hN := hLI (N₀ + 1) (by omega)
+  obtain ⟨X, ζ, _hζ, hConj⟩ := hGPE
+  have hState : ζ ^ (N₀ + 1) • mpvState (B j) (N₀ + 1) =
+      mpvState (B k) (N₀ + 1) := by
+    apply PiLp.ext
+    intro σ
+    simp only [PiLp.smul_apply, mpvState_apply, smul_eq_mul]
+    rw [mpv_eq_pow_mul_of_cast_gaugePhase hdim hConj]
+  have hPair : LinearIndepOn ℂ
+      (fun l : Fin g => mpvState (B l) (N₀ + 1)) {j, k} :=
+    hN.linearIndepOn {j, k}
+  have hNot := (linearIndepOn_pair_iff _ hjk (hN.ne_zero j)).mp hPair
+  exact hNot (ζ ^ (N₀ + 1)) hState
+
+/-- **Bases of normal tensors of a weighted direct sum.** A finite family of normal tensors is a
+basis of normal tensors of the weighted direct sum `⊕_k μ_k A_k` exactly when distinct members
+are not gauge-phase equivalent; the weights are arbitrary.
+
+The spanning clause is the block expansion `V^{(N)}(⊕_k μ_k A_k) = ∑_k μ_k^N V^{(N)}(A_k)`;
+eventual linear independence is equivalent to gauge-phase separation by the corollary to
+Lemma `equalMPS` and by condition (ii) of Proposition 2.7 of arXiv:1606.00608
+(`prop:char-BNT`, lines 271--280 and 1121--1142). -/
+theorem isBasisOfNormalTensors_toTensorFromBlocks_iff
+    {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
+    {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hNormal : ∀ k, IsNormalTensor (A k)) :
+    IsBasisOfNormalTensors (toTensorFromBlocks μ A) (fun k => ⟨dim k, A k⟩) ↔
+      BlocksNotGaugePhaseEquiv A := by
+  refine ⟨fun h => h.blocks_not_gaugePhaseEquiv, fun hDistinct => ?_⟩
+  have : ∀ k, NeZero (dim k) := fun k => ⟨(hNormal k).bondDim_ne_zero⟩
+  refine ⟨hNormal, fun N _ => ⟨fun k => μ k ^ N, fun σ => ?_⟩,
+    exists_eventually_linearIndependent_of_isNormal A (fun k => (hNormal k).isNormal) hDistinct⟩
+  simpa [smul_eq_mul] using mpv_toTensorFromBlocks_eq_sum μ A σ
 
 end MPSTensor

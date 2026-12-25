@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Semisimple
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
@@ -33,31 +42,14 @@ a terminal interval covering an open chain.
 * Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii).
 -/
 
+@[expose] public section
+
 open scoped BigOperators InnerProductSpace ComplexOrder
 open FrustrationFree.NestedGroundProjections
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- Ordered nonwrapping windows are cyclically site-disjoint. -/
-theorem cyclicWindowsDisjoint_of_nonwrapping_ordered {N L : ℕ} {i j : Fin N}
-    (hj : j.val + L ≤ N) (hij : i.val + L ≤ j.val) :
-    CyclicWindowsDisjoint L i j := by
-  intro k hki hkj
-  let ri := (k.val + N - i.val) % N
-  let rj := (k.val + N - j.val) % N
-  have hkiEq := eq_cyclic_site_of_offset_eq (Fin.pos i)
-    (i := i) (k := k) (r := ri) rfl
-  have hkjEq := eq_cyclic_site_of_offset_eq (Fin.pos j)
-    (i := j) (k := k) (r := rj) rfl
-  have hirN : i.val + ri < N := by omega
-  have hjrN : j.val + rj < N := by omega
-  have hkri : k.val = i.val + ri := by
-    simpa only [Fin.val_mk, Nat.mod_eq_of_lt hirN] using congrArg Fin.val hkiEq
-  have hkrj : k.val = j.val + rj := by
-    simpa only [Fin.val_mk, Nat.mod_eq_of_lt hjrN] using congrArg Fin.val hkjEq
-  omega
 
 /-- The fixed-ambient ground projection of the prefix \([0,n)\). -/
 noncomputable def openPrefixGroundProjectionES (A : MPTensor α (Fin D))
@@ -189,29 +181,16 @@ theorem fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES
       openPrefixGroundProjectionES_commute_openIntervalGroundProjectionES_of_lt
         A (by omega)]
 
-/-- Physical fixed-ambient form of the closed-interval cancellation identity in
-Nachtergaele's proof of Theorem 2.1(i).
-
-Here \(G_m\) is the kernel projection of the prefix Hamiltonian on \([0,m)\),
-\(E_m=G_m-G_{m+1}\), and \(Q_n\) is the kernel projection of the local Hamiltonian
-on \([n-l,n+1)\). -/
-theorem inner_sum_fixedAmbient_martingaleDifference_openIntervalGroundProjectionES_eq_Icc
-    (A : MPTensor α (Fin D)) {L N n l : ℕ} (hn : n < N)
-    (v : EuclideanSpace ℂ (Fin N → α)) :
-    inner ℂ v (∑ m ∈ Finset.range N,
-        (fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference m
-          (openIntervalGroundProjectionES A L l N n
-            ((fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference n v))) =
-      inner ℂ (∑ m ∈ Finset.Icc (n - l) n,
-        (fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference m v)
-        (openIntervalGroundProjectionES A L l N n
-          ((fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference n v)) := by
-  apply inner_sum_martingaleDifference_localProjection_eq_inner_sum_Icc
-    (fixedAmbientNestedGroundProjectionsES A L N)
-    (openIntervalGroundProjectionES A L l N n) N n l hn
-  intro m hout
-  exact fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES
-    A hout
+private theorem half_smul_add_le {M : Type*} [AddCommGroup M] [PartialOrder M]
+    [IsOrderedAddMonoid M] [Module ℂ M] [PosSMulMono ℂ M] {κ : ℝ} {P Q S T H : M}
+    (hP : (κ : ℂ) • P ≤ S) (hQ : (κ : ℂ) • Q ≤ T) (hS : S ≤ H) (hT : T ≤ H) :
+    ((κ / 2 : ℝ) : ℂ) • (P + Q) ≤ H := by
+  have h := smul_le_smul_of_nonneg_left ((add_le_add hP hQ).trans (add_le_add hS hT))
+    (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
+  have hH : ((1 / 2 : ℝ) : ℂ) • (H + H) = H := by
+    rw [← two_smul ℂ H, smul_smul]
+    norm_num
+  rwa [hH, ← smul_add, smul_smul, ← Complex.ofReal_mul, one_div_mul_eq_div] at h
 
 /-- Gaps for a prefix and a terminal interval give a full-chain gap if the
 product of their ground projections differs from the full-chain ground
@@ -222,12 +201,11 @@ auxiliary two-interval consequence of the projector estimate in Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii). -/
 theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (A : MPTensor α (Fin D)) (R N n W : ℕ) {κ : ℝ} (hκ : 0 ≤ κ)
-    (hLeft : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      ((parentChainInteraction A R N).restrict fun i ↦ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ)
-    (hRight : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    (hLeft : HasGapAboveKernel
       ((parentChainInteraction A R N).restrict
-        fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian) μ → μ = 0 ∨ (κ : ℂ) ≤ μ)
+        fun i ↦ i.val + R ≤ n).hamiltonian κ)
+    (hRight : HasGapAboveKernel
+      ((parentChainInteraction A R N).restrict fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian κ)
     (hDefect : ‖(LinearMap.ker
         (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian)).starProjection -
       (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
@@ -235,9 +213,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian)).starProjection‖ ≤
       (1 / 2 : ℝ)) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ ((κ / 16 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A R N).hamiltonian (κ / 16) := by
   have hnn := fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
     (posSemidef_parentChainInteraction_term A R N i)
   have hPL := Matrix.isPositive_toEuclideanLin_iff.mpr
@@ -251,23 +227,16 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hWU := hPL.ker_le_of_le hLL
   have hWV := hPR.ker_le_of_le hLR
-  have hTwice := smul_le_smul_of_nonneg_left ((add_le_add
-      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hLeft)
-      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hRight)).trans
-      ((add_le_add hLL hLR).trans_eq (two_smul ℂ _).symm))
-    (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
   have hLower : ((κ / 2 : ℝ) : ℂ) •
       ((LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ i.val + R ≤ n).hamiltonian))ᗮ.starProjection.toLinearMap +
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian))ᗮ.starProjection.toLinearMap) ≤
-      Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian := by
-    convert hTwice using 1
-    · rw [smul_add, smul_add, smul_smul, smul_smul]
-      norm_num [div_eq_mul_inv, mul_comm]
-    · rw [smul_smul]
-      norm_num
-  exact ManyBody.forall_hasEigenvalue_mono (by linarith)
+      Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian :=
+    half_smul_add_le
+      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hLeft)
+      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hRight) hLL hLR
+  exact ManyBody.forall_hasEigenvalue_mono (by linarith only [hκ])
     (FrustrationFree.forall_hasEigenvalue_of_two_ground_projection_bounds _ _ _
       (by positivity) (by norm_num : (1 / 2 : ℝ) < 1) hWU hWV hLower hDefect)
 

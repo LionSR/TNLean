@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusion
+import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
 
 /-!
 # The common MPO symmetry of the arbitrary-alphabet mixed path
@@ -41,6 +50,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 `REsubmission.tex`, lines 1584–1586 (physical restriction), `defAgamma`,
 `Agammasym`, lines 1586–1665, and the fusion discussion at lines 1667–1685.
 -/
+
+@[expose] public section
 
 open MPTensor
 

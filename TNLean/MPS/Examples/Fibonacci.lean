@@ -3,29 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.Fibonacci
-import TNLean.MPS.Examples.Fibonacci.FibonacciAction
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionLMatrix
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
-import TNLean.MPS.Examples.Fibonacci.FibonacciAmplitudes
-import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
-import TNLean.MPS.Examples.Fibonacci.FibonacciBoundary
-import TNLean.MPS.Examples.Fibonacci.FibonacciBoundaryRank
-import TNLean.MPS.Examples.Fibonacci.FibonacciCoupledPentagonClassification
-import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
-import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-import TNLean.MPS.Examples.Fibonacci.FibonacciGoldenChain
-import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
-import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
-import TNLean.MPS.Examples.Fibonacci.FibonacciPeriodicRank
-import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
-import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
-import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
-import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
-import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
-import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
+module
+
+public import TNLean.MPS.Examples.Fibonacci.Fibonacci
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionLMatrix
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAmplitudes
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+public import TNLean.MPS.Examples.Fibonacci.FibonacciBoundary
+public import TNLean.MPS.Examples.Fibonacci.FibonacciBoundaryRank
+public import TNLean.MPS.Examples.Fibonacci.FibonacciCoupledPentagonClassification
+public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+public import TNLean.MPS.Examples.Fibonacci.FibonacciGoldenChain
+public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
+public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
+public import TNLean.MPS.Examples.Fibonacci.FibonacciPeriodicRank
+public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
+public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
+public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
+public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 
 /-!
 # The Fibonacci matrix product operator algebra

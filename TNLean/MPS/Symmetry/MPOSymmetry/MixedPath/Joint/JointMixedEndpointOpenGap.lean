@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointChainNormalization
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import QICLean.Spectral.Gap.IsometricGapTransfer
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # Uniform open-chain endpoint gaps for the arbitrary-alphabet joint mixed path
@@ -29,6 +38,8 @@ lifts to the full open chain with inactive energy bound `1 / 2`. Physical sector
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 

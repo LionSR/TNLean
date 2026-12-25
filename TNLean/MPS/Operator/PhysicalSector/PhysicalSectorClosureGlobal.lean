@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
 
 /-!
 # Global physical-sector closure decompositions
@@ -24,20 +26,24 @@ between distinct sector tuples vanishes.
   Appendix C.2, lines 1381--1450, and Proposition C.7, lines 1510--1563
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-private def sigmaPairEquiv {I J : Type*} {A : I → Type*} {B : J → Type*} :
+/-- A product of two disjoint unions as a disjoint union of products. -/
+def sigmaPairEquiv {I J : Type*} {A : I → Type*} {B : J → Type*} :
     (Sigma A × Sigma B) ≃ Σ ij : I × J, A ij.1 × B ij.2 where
   toFun x := ⟨(x.1.1, x.2.1), (x.1.2, x.2.2)⟩
   invFun x := (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
   left_inv := by rintro ⟨⟨i, x⟩, j, y⟩; rfl
   right_inv := by rintro ⟨⟨i, j⟩, x, y⟩; rfl
 
-private def sigmaTripleEquiv {I J L : Type*} {A : I → Type*} {B : J → Type*}
+/-- A product of three disjoint unions as a disjoint union of products. -/
+def sigmaTripleEquiv {I J L : Type*} {A : I → Type*} {B : J → Type*}
     {C : L → Type*} :
     (Sigma A × (Sigma B × Sigma C)) ≃
       Σ ijl : I × (J × L), A ijl.1 × (B ijl.2.1 × C ijl.2.2) where

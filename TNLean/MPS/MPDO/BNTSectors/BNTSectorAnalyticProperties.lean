@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Positivity and zero correlation length of the BNT sectors
@@ -48,6 +54,8 @@ copy index.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1753--1781.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
-import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
-import TNLean.MPS.Examples.IdentityPlusZString.Literal
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
+public import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
+public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
 
 /-!
 # The density operator `I^{⊗N} + σ_z^{⊗N}`
@@ -32,8 +35,10 @@ fixed point, its weights having modulus `1/√2`, as recorded in
   state fails equality in strong subadditivity, so neither `M` nor `M̂` is
   `MPOTensor.IsGSNNCH`; arXiv:1606.00608, Definition 4.8.
 * `MPOTensor.physTraceTransfer_sq_of_isRFPViaTS` (fixed points have idempotent transfer): the
-  printed tensor is not `MPOTensor.IsRFPViaTS`, while explicit parity channels make `M̂` one;
-  arXiv:1606.00608, Definition 4.1 and Appendix C, lines 1333–1340.
+  printed tensor is not `MPOTensor.IsRFPViaTS`; arXiv:1606.00608, Definition 4.1 and
+  Appendix C, lines 1333–1340.
+* `MPOTensor.isRFPViaTS_of_physClose2_eq_conj` (fixed points by insertion of a state): `M̂` is a
+  fixed point, since two sites are one site at their parity together with a uniform bit.
 * `MPOTensor.IsStrongMPOSymmetry` and `MPOTensor.IsWeakMPOSymmetry` (symmetries of density
   operators): strong `σ_z` symmetry at every length, and weak `σ_x` symmetry exactly at even
   length; arXiv:2504.16985, line 182.

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Source matrix cuts and ranks of an MPU tensor
@@ -78,6 +80,8 @@ definition `defnrl` and lines 697–704 of the paper.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1703.09188,
   Section III, definition `defnrl`, lines 450–477 and 697–704.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Graph.Torus.TorusTranslation
+module
+
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
+public import TNLean.PEPS.Graph.Torus.TorusTranslation
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Contiguous coordinate rectangles on the discrete torus
@@ -31,6 +34,8 @@ through the cyclic distance from a base vertex.
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

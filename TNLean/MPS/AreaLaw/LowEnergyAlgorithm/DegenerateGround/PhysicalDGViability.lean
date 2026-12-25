@@ -3,23 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
 import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common viable-space enlargement for a gapped chain
@@ -45,6 +40,8 @@ Applies to `exists_physical_dg_viable_family`,
 `exists_physical_dg_interval_probability_entropy_bound`, and
 `exists_physical_dg_interval_entropy_bound`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval)
 
@@ -80,14 +77,7 @@ private theorem exists_accuracy_physical_dg_viable_family :
       let D : ℕ := (m * ell ^ 2) ^ (22 * ell)
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       21 ≤ ell ∧ m ≤ D ∧ 2 ≤ D ∧
@@ -100,17 +90,15 @@ private theorem exists_accuracy_physical_dg_viable_family :
         0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
         ∀ (S : Submodule ℂ EM) (delta : ℝ),
           Submodule.IsViable (F := EE) delta S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EM ⊗[ℂ] EE))) → delta < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
           Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ (2 : ℕ))
             (⨆ j, S.map (W j : EM →ₗ[ℂ] EM))
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EM ⊗[ℂ] EE))) := by
+            (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   obtain ⟨A, hA, hA21, hall⟩ := exists_accuracy_long_middle_actual_dg_family
   refine ⟨A, hA, hA21, ?_⟩
   intro L q m p r hqm hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g u ell D cA J beta tau U Phi Tm EM EE
+    hmu hnu hmunu hgap G g u ell D cA J Tm EM EE
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hg : 0 < g := lt_min hgamma (by norm_num)
@@ -133,8 +121,7 @@ private theorem exists_accuracy_physical_dg_viable_family :
       Submodule.isCloseTo_of_le (by positivity) le_rfl
     refine ⟨W, G, Delta, hGG, hGG, rfl, hDelta, hbudget, ?_⟩
     intro S delta hS hdelta
-    exact himprove (G.map (Tm.toLinearEquiv :
-      EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] (EM ⊗[ℂ] EE))) S delta hS hdelta
+    exact himprove (G.map Tm.toLinearEquiv.toLinearMap) S delta hS hdelta
   · obtain ⟨T, Delta, W, hTG, hGT, hdim, hDelta, hbudget, himprove⟩ :=
       hlong L p r hpr hrL (Nat.lt_of_not_ge hshort) Φ h0 h1 mu hmu hgapg
     refine ⟨W, T, Delta, by convert hTG using 0, by convert hGT using 0,
@@ -170,14 +157,7 @@ theorem exists_physical_dg_viable_family :
       let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
@@ -188,17 +168,15 @@ theorem exists_physical_dg_viable_family :
         0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
         ∀ (S : Submodule ℂ EM) (delta : ℝ),
           Submodule.IsViable (F := EE) delta S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EM ⊗[ℂ] EE))) → delta < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
           Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ (2 : ℕ))
             (⨆ j, S.map (W j : EM →ₗ[ℂ] EM))
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EM ⊗[ℂ] EE))) := by
+            (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   obtain ⟨A, hA, hA21, hall⟩ := exists_accuracy_physical_dg_viable_family
   refine ⟨A, hA, hA21, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g u ell D cA J beta tau U Phi Tm EM EE
+    hmu hnu hmunu hgap G g u ell D cA J Tm EM EE
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   obtain ⟨_hell, _hqD, _hD, hlogD, W, T, Delta, hTG, hGT, _hdim, hDelta, hbudget, himprove⟩ :=
@@ -235,14 +213,7 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
       let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       2 ≤ D ∧
@@ -250,8 +221,7 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
       ∃ W0 : Submodule ℂ EM,
         Module.finrank ℂ W0 < Module.finrank ℂ G * D ^ 24 ∧
         Submodule.IsViable (F := EE) 0.015 W0
-          (G.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-            (EM ⊗[ℂ] EE))) ∧
+          (G.map Tm.toLinearEquiv.toLinearMap) ∧
         ∀ (m : ℕ), q ≤ m →
           let um : ℝ := 1 + Real.log (m : ℝ) + Real.log (1 / g)
           let ellm : ℕ := ⌈A * um ^ 2 / g⌉₊
@@ -266,17 +236,15 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
             0 < Delta ∧ (Dm : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
             ∀ (S : Submodule ℂ EM) (delta : ℝ),
               Submodule.IsViable (F := EE) delta S
-                (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                  (EM ⊗[ℂ] EE))) → delta < 1 →
+                (T.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
               Submodule.IsViable (F := EE) (Delta / (1 - delta) ^ (2 : ℕ))
                 (⨆ j, S.map (W j : EM →ₗ[ℂ] EM))
-                (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                  (EM ⊗[ℂ] EE))) := by
+                (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   obtain ⟨A, hA, hA21, hfamily⟩ := exists_accuracy_physical_dg_viable_family
   refine ⟨A, hA, hA21, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g u ell D cA J beta tau U Phi Tm EM EE
+    hmu hnu hmunu hgap G g u ell D cA J Tm EM EE
   obtain ⟨_hell, _hqD, hD, hlogD, Fops, T, Delta, hTG, hGT,
     hdimT, _hDelta0, hbudget, himprove⟩ :=
     hfamily L q q p r le_rfl hpr hrL Φ h0 h1 mu nu gamma
@@ -340,27 +308,19 @@ theorem exists_physical_interval_viable_subspace :
       let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
       ∃ W : Submodule ℂ EM,
         Module.finrank ℂ W < Module.finrank ℂ G * D ^ 24 ∧
         Submodule.IsViable (F := EE) 0.015 W
-          (G.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-            (EM ⊗[ℂ] EE))) := by
+          (G.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   obtain ⟨A, hA, hA21, hall⟩ := exists_accuracy_physical_interval_family_and_bootstrap
   refine ⟨A, hA, hA21, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g u ell D cA J beta tau U Phi Tm EM EE
+    hmu hnu hmunu hgap G g u ell D cA J Tm EM EE
   obtain ⟨_hD, hlogD, W, hdim, hviable, _⟩ :=
     hall L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   refine ⟨hlogD, W, hdim, ?_⟩
@@ -419,14 +379,7 @@ theorem exists_physical_dg_interval_probability_entropy_bound :
       let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
       let g := min gamma 1
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
       ∀ probability : Fin (Fintype.card (J → Fin q)) → ℝ,
         (∀ a, 0 ≤ probability a) → ∑ a, probability a = 1 →
@@ -453,7 +406,7 @@ theorem exists_physical_dg_interval_probability_entropy_bound :
     positivity
   refine ⟨Cbound, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g J beta tau U Phi Tm EE
+    hmu hnu hmunu hgap G g J Tm EE
     probability hp hsum htail_of_viable
   let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
   let ellq : ℕ := ⌈A * u ^ 2 / g⌉₊
@@ -561,20 +514,11 @@ theorem exists_physical_dg_interval_entropy_bound :
   refine ⟨C, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
     hmu hnu hmunu hgap G g J ψ hψG hψ
-  let beta := fun _ : Fin L ↦ Fin q
-  let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-  let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-    (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-  let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-    (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-    (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+  let Tm := Entropy.regionTensorCoordinates q J
   obtain ⟨hp, hsum, hentropy, htail_of_viable⟩ :=
     Submodule.unit_cut_spectral_probability
       (σ := J → Fin q) (β := {v // v ∉ J} → Fin q) Tm G ψ hψG hψ
-  have hactual := (Submodule.actualRegionSplit_marginal_and_entropy
-    (n := fun _ : Fin L ↦ q) J ψ).2
-  rw [← hactual, hentropy]
+  rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
   exact hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap _ hp hsum
     htail_of_viable
 

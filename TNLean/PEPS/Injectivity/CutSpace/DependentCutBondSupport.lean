@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
-import TNLean.Network.DependentBond.DependentBondCut
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
@@ -22,6 +25,8 @@ The argument allows independent edge dimensions, arbitrary joint cut boundaries,
 parallel edges, and self edges, and makes no torus-specific geometric assumptions.
 Source: SCP10, arXiv:1001.3807, Theorem 5.5 and Lemma 4.6.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

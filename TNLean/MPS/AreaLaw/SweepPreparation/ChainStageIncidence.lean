@@ -3,17 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-import QICLean.Circuit.Party.Original.Sequence
-import Mathlib.Data.Finset.Prod
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.SplitIfs
-import Aesop
-import Mathlib.Data.Finset.Card
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
+public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
+public import Aesop
 
 /-!
 # Participants in the prescribed chain stages
@@ -59,6 +53,8 @@ Source: the one-dimensional note, Part II, `con:band`, lines 263–275,
 lines 353–355 of `part2b_mps_protocol.tex`.
 -/
 
+@[expose] public section
+
 section
 
 noncomputable section
@@ -71,7 +67,7 @@ variable {L w : ℕ}
 
 /-- The predecessor completed-block party is used only at a positive stage.
 Source: Part II, `con:sweep`, lines 333–338. -/
-private def predecessorParty (k : Fin (stageCount L w)) (hk : 0 < k.val) : Party L w :=
+def predecessorParty (k : Fin (stageCount L w)) (hk : 0 < k.val) : Party L w :=
   .inr ⟨k.val - 1, by omega⟩
 
 /-- Actual participants of the two births and the two prescribed band operations.

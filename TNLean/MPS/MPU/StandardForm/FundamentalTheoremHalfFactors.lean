@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.MPU.Simple.SourceFactorChoice
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # The fundamental theorem of matrix product unitaries: half factors
@@ -37,6 +45,8 @@ half-factor relations do not determine the original operators at odd lengths. Se
 * `MPOTensor.TwoSiteStandardFormData.mpo_eq_of_half_factor_gauges`
 * `MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq`
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

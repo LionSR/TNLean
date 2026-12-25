@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiPrecision
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiPrecision
 
 /-!
 # Boolean evaluation of Choi coefficients and target blocks
@@ -18,6 +20,8 @@ This realizes the Boolean evaluation of the Choi coefficients in
 Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix Std.Sat
 open scoped Std.Sat.AIG Matrix.Norms.L2Operator
@@ -251,4 +255,3 @@ theorem controlTargetChoiBlock_error {n t D : ℕ}
     (fun x i j k ↦ selectedChoiWord_controlTarget control i j x k) p
 
 end MPUCircuit.ArctanCircuit
-

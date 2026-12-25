@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.WindowFrequencyRank
-import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Algebra.Combinatorics.TwoWindowCounts
 
 /-!
 # The AKLV polynomial rank estimate from the original physical interactions
@@ -33,6 +37,8 @@ supplied as an input.
 Source: AKLV, arXiv:1301.1162v1, Section 4, Lemmas 4.1 and 4.2, lines 530--663.
 The hard-truncation robustness theorem and subsequent entropy arguments are separate.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+import QICLean.Kraus.Transfer
 
 /-!
 # Polar decomposition of a blocked matrix product state tensor
@@ -51,6 +50,8 @@ operators of `B` and `P` coincide, and for `M` blocks of `q` sites of a tensor `
   and Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors"
   (`B = V P` with `V†V = Π`, and `|φ_N⟩ = (⊗ᵢ Vᵢ) ∑ⱼ βⱼ |v_{pos,j}⟩`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

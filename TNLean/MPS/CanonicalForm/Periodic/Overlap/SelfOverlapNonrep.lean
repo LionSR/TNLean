@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Algebra.Hermitian.CornerCompression
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap: the spectral non-repetition crux
@@ -29,6 +35,8 @@ It also contains the following results.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -75,7 +75,7 @@ this contradicts the rank-$D$ reading independently of any error constant
 or sign convention.
 
 \newpage
-\section{Corrected approximation bounds and status}
+\section{Corrected approximation bounds}
 
 For normalized target and approximant, the source's continuity argument
 with full trace-norm error at most $\delta$ gives
@@ -112,11 +112,19 @@ $C_\delta=\alpha|\log(1-\delta)|/(\alpha-1)$ is independent of $N$.
 This still excludes polynomial bond dimension. For a prefix or suffix,
 replace $2\log D$ by $\log D$ throughout.
 
-This note resolves the two-boundary correction mathematically. It does not
-claim a new Lean proof of the interior-block rank estimate or of the full
-approximation obstruction. That development remains open in
-\ghissue{9857}; a proof restricted to boundary blocks must be identified as
-such. No assertion about disconnected sets of sites is made here.
+These corrected bounds are proved for a block between two cuts: the rank
+bound (\ref{eq:swvc08_block_rank}) in
+\leanid{TNLean.MPS.AreaLaw.IsOpenMPS.rank_regionState_sdiff_interval_le_max_sq},
+the von Neumann bound (\ref{eq:swvc08_block_von_neumann_bound}) for error below
+one in
+\leanid{TNLean.MPS.AreaLaw.IsOpenMPS.regionEntropy_sdiff_interval_le_two_log_add_half_error},
+and the R\'enyi bound (\ref{eq:swvc08_block_renyi_bound}) in
+\leanid{TNLean.MPS.AreaLaw.IsOpenMPS.renyiEntropy_sdiff_interval_add_log_error_le_two_log}.
+The resulting exclusion of polynomial bond dimension is
+\leanid{TNLean.MPS.AreaLaw.not_isEfficientlyApproximableByMPS_of_linear_vonNeumann_growth}
+and
+\leanid{TNLean.MPS.AreaLaw.not_isEfficientlyApproximableByMPS_of_superlogarithmic_renyi}.
+No assertion about disconnected sets of sites is made here.
 
 \bibliographystyle{alpha}
 \bibliography{references}

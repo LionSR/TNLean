@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
@@ -13,6 +16,8 @@ A common denominator controls the physical-coordinate heights without multiplyin
 denominators over virtual paths. The contraction norm accounts for the number of
 paths; its logarithm, rather than the path count itself, enters the binary bound.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import Mathlib.Analysis.Matrix.Order
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Spectral gaps for sector-decomposed bond interactions
@@ -34,6 +40,8 @@ space. This identifies the canonical endpoint projections with the local
 extensions used in the common physical space of arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym.
 -/
+
+@[expose] public section
 
 section
 

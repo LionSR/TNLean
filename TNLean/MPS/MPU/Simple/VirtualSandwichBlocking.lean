@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.MPU.Simple.SimpleSupportCompression
-import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Bond similarities, blocking and simplicity
@@ -27,6 +29,8 @@ Each statement has a corollary for `A = X` and `B = X⁻¹` with `X : GL (Fin D)
   lines 773--804 (the treatment of similarities of the bond space).
 * MPU programme notes, milestone M-D (`MD.tex`), Lemma 1.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -114,15 +118,6 @@ theorem IsMPU.virtualSandwich [Fintype α] [DecidableEq α]
     IsMPU (virtualSandwich A U B) := fun N hN ↦ by
   rw [mpo_virtualSandwich A U B hBA N]
   exact hU N hN
-
-/-- The similarity by an invertible matrix `X` preserves the MPU property.
-
-Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPU.virtualSandwich_gl [Fintype α] [DecidableEq α]
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (X : GL (Fin D) ℂ) :
-    IsMPU (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
-  hU.virtualSandwich _ _ (Units.inv_mul X)
 
 /-- A bond similarity preserves the right source-cut rank of every blocking.
 

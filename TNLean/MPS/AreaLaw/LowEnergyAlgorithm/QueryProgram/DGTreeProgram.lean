@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)
@@ -32,6 +37,8 @@ dimension at most `D s` and avoiding any `Bop ^ c` MPO bond blowup):
 declared textbook polynomial query costs in exact arithmetic rather than a bit-level running time;
 see `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Cslib MeasureTheory
@@ -130,7 +137,9 @@ noncomputable def dgMacroLoopProgram {L q : ℕ} (p r : ℕ) (hpr : p ≤ r) (hr
           fam.fst fam.snd Samp)
         FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL (D * sm) Bword xi V)
 
-private noncomputable def dgNodeStep {L q : ℕ} (hq : 2 ≤ q)
+/-- One merging step of the tree program for degenerate ground spaces: merge the two subspaces,
+sample, and trim. -/
+noncomputable def dgNodeStep {L q : ℕ} (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (w etaLD : ℝ) (width D Bop c s : ℕ) (xi : ℝ)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) : MergeTreeNodeStep L q width :=
@@ -307,7 +316,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -336,7 +345,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     rw [max_self] at h1
     exact IsOpenMPS.mono h1 (le_max_left _ _)
   obtain ⟨hfamN, hfamB, _⟩ := ho.generateMPOFamily p r hpr' hrL hq Φ h0 w etaLD D Bop
-    hw heta (by omega) h1 hD hB
+    hw heta h1 hD hB
   obtain ⟨hQloop, _, hlast⟩ := forallQueries_isBondBounded_dgMacroLoopProgram_of_valid ho
     hpr' hrL hD1 hxi _ hfamN hfamB W₀ hdimW₀ hBW₀
     (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
@@ -356,7 +365,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -367,7 +376,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded
       (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
-    (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth_eq
+    (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
       hwidth hD hD1 hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl)
 
 private theorem cost_dgMacroLoopProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι)

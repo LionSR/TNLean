@@ -3,20 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.StarSubalgebra.CommutingProduct
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Kronecker.SupportAlgebra
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Actual finite output support factors of supplied MPU gates
@@ -37,19 +30,23 @@ the reverse order. The left intermediate factor still has size ℓ;
 see `docs/paper-gaps/mpu_qca_index_normalization.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 open Matrix
 
 namespace MPOTensor
 
-private def twoLinkMiddleIndexEquiv (ℓ r : ℕ) :
+/-- Regrouping the bonds of two neighbouring gates around the middle pair. -/
+def twoLinkMiddleIndexEquiv (ℓ r : ℕ) :
     (Fin r × ((Fin ℓ × Fin r) × Fin ℓ)) ≃ ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) where
   toFun x := ((x.1, x.2.1.1), (x.2.1.2, x.2.2))
   invFun x := (x.1.1, ((x.1.2, x.2.1), x.2.2))
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def twoLinkMiddleMap (ℓ r : ℕ) :
+/-- A middle operator acting on the two inner bonds of a pair of gates. -/
+noncomputable def twoLinkMiddleMap (ℓ r : ℕ) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ →⋆ₐ[ℂ]
       Matrix ((Fin r × Fin ℓ) × (Fin r × Fin ℓ))
         ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) ℂ :=
@@ -66,7 +63,8 @@ private theorem twoLinkMiddleMap_apply {ℓ r : ℕ}
         (1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) x.2.2 y.2.2) = _
   exact (mul_assoc _ _ _).symm
 
-private noncomputable def twoLinkShiftedMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+/-- A middle operator conjugated by the two neighbouring gates `v`. -/
+noncomputable def twoLinkShiftedMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
     (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ →⋆ₐ[ℂ]
       Matrix ((α × α) × (α × α)) ((α × α) × (α × α)) ℂ :=
@@ -238,7 +236,7 @@ noncomputable def twoLinkLeftSupportEquiv {α : Type*} [Fintype α] [DecidableEq
       Matrix (Fin ℓ) (Fin ℓ) ℂ := by
   rw [leftSupportAlgebra_twoLinkOutputMap u v hu hv hα]
   exact (StarAlgEquiv.ofInjective (twoLinkLeftOutputMap v hv)
-    (twoLinkLeftOutputMap_injective v hv hr)).symm
+    (by exact twoLinkLeftOutputMap_injective v hv hr)).symm
 
 /-- The two source ratio presentations agree for the actual supplied
 intermediate dimensions. Source: arXiv:1703.09188, Definition def:index

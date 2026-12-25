@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Topology.Algebra.Field
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Operator.Unitary.StaircaseGates
-import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal sign as an intrinsic periodic trace
@@ -40,6 +38,8 @@ It also contains the following results.
   `MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_of_local_relation`: extracting the
   time-reversal trace sign.
 -/
+
+@[expose] public section
 
 section
 

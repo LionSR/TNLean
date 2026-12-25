@@ -3,16 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+module
+
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # The approximating state of a diagonal tensor
@@ -52,6 +52,8 @@ The overlap of the approximating state with the target reduces to entries of `P`
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -381,21 +383,6 @@ theorem nonNormalApproxOverlap_diagonal (a : Fin d → Fin D → ℂ) (q M : ℕ
   rw [nonNormalApproxOverlap_eq, sum_star_nonNormalApproxVector_basisPair_mul_mpv, e₁, e₂]
 
 /-! ### One-dimensional blocks -/
-
-/-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` of arXiv:2307.01696, eq.
-`eq:Ek_decomp`, has the identity as transfer map. -/
-theorem transferMap_eq_id_of_dim_one (A : MPSTensor d 1)
-    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : Kraus.mapLM A = LinearMap.id := by
-  refine LinearMap.ext fun X => ?_
-  have hi : ∀ i, (A i * X * (A i)ᴴ) 0 0 = star (A i 0 0) * A i 0 0 * X 0 0 := fun i => by
-    simp [Matrix.mul_apply, conjTranspose_apply]; ring
-  rw [Kraus.transferMap_apply]
-  ext a c
-  obtain rfl : a = 0 := Subsingleton.elim _ _
-  obtain rfl : c = 0 := Subsingleton.elim _ _
-  rw [Matrix.sum_apply]
-  simp_rw [hi]
-  rw [← Finset.sum_mul, hA, one_mul, LinearMap.id_apply]
 
 /-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` of arXiv:2307.01696, eq. `eq:Ek_decomp`
 has the identity as transfer map, so `1` is its only eigenvalue. Its correlation length, formed

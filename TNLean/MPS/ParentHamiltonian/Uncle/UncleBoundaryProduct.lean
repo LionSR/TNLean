@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
 
 /-!
 # The coefficient product for a single uncle domain wall
@@ -20,13 +22,16 @@ single-domain-wall sums in that passage, rather than ordinary products of
 uncle matrices with alternating walls.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 variable {a b : ℕ}
 
-private noncomputable def uncleBlockEquiv :
+/-- Block matrices over a disjoint union as matrices over `Fin (a + b)`. -/
+noncomputable def uncleBlockEquiv :
     Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℂ ≃ₐ[ℂ]
       Matrix (Fin (a + b)) (Fin (a + b)) ℂ :=
   Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv

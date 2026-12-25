@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Exact physical and virtual common regional conditions
@@ -26,6 +27,8 @@ the common virtual conditions with the global paired-bond space.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig dependentRegionConfigEquiv)
 

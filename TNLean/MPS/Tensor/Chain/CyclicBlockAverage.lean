@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.Defs
+module
 
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.MPS.Tensor.Chain.Defs
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Cyclic block averaging for a fixed MPS chain
@@ -23,6 +22,8 @@ rotations of the chain.
 The tensor constructed here depends on `N`; the result concerns only its
 length-`N` coefficient.
 -/
+
+@[expose] public section
 
 namespace MPSChainTensor
 

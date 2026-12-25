@@ -3,7 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimer
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimer
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # The fusion rule of the graded quantum-dimer twist
@@ -36,11 +39,10 @@ line 995 on structure coefficients of Theorem 4.14 (lines 972--993) that depend 
   with `P6Compression.dimerFusion_remainder` its vanishing remainder.
 * `P6Compression.dimerFusion_trace_evalWord`: the word-trace identity
   `tr((M_f M_{f'})^w) = (7/16)^{|w|} tr(M_{f+f'}^w) + (1/16)^{|w|} tr(M_{f+f'+1}^w)`.
-* `P6Compression.dimerFusion_isReduction`, `P6Compression.dimerFusion_left_mul_right_of_ne`,
-  `P6Compression.dimerFusion_mul_right_eq_right_mul`,
+* `P6Compression.dimerFusion_mul_right_eq_right_mul`,
   `P6Compression.dimerFusion_left_mul_eq_mul_left`, `P6Compression.dimerFusion_z_eq`,
-  `P6Compression.dimerFusion_dim_eq`: the reduction pairs, their biorthogonality, the sitewise
-  intertwiners, the eight zero slots and the dimension count of every pair.
+  `P6Compression.dimerFusion_dim_eq`: the sitewise intertwiners, the eight zero slots and the
+  dimension count of every pair.
 * `P6Compression.dimerZeroOne_letter_int`: the graded quantum-dimer twist: the fusion of the zero
   sector with the one sector.
 
@@ -49,6 +51,8 @@ line 995 on structure coefficients of Theorem 4.14 (lines 972--993) that depend 
 The fusion rule and its exact data were first recorded in the notes cited above under
 `Notes/OpenProblemsTN/`; they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -151,19 +155,6 @@ theorem dimerFusion_trace_evalWord (f f' : Fin 2) (w : List (Fin 8 × Fin 8)) (h
       (7 / 16 : ℂ) ^ w.length * Matrix.trace (Kraus.evalWord (dimerM (f + f')) w) +
         (1 / 16 : ℂ) ^ w.length * Matrix.trace (Kraus.evalWord (dimerM (f + f' + 1)) w) :=
   dimer_trace_evalWord_of_compression f f' (dimerFusionCompression f f') w hw
-
-/-- **Biorthogonal compression onto each fusion channel of every fusion** (P5 note,
-Theorem 7.7(iv)–(v)). -/
-theorem dimerFusion_isReduction (f f' : Fin 2) (s : {s // s ∈ pairSlots}) :
-    IsReduction (dimerStacked f f') (dimerWeights s.val • dimerBlocks f f' s.val)
-      ((dimerFusionCompression f f').left s) ((dimerFusionCompression f f').right s) :=
-  (dimerFusionCompression f f').isReduction s
-
-/-- Two distinct fusion channels of every fusion are biorthogonal (P5 note, Theorem 7.7(iv)). -/
-theorem dimerFusion_left_mul_right_of_ne (f f' : Fin 2) {s t : {s // s ∈ pairSlots}}
-    (h : s ≠ t) :
-    (dimerFusionCompression f f').left s * (dimerFusionCompression f f').right t = 0 :=
-  (dimerFusionCompression f f').left_mul_right_of_ne h
 
 /-- **The sitewise right intertwiner of each channel of every fusion**:
 `B^a V_s = V_s (μ_s M_s^a)` (`p6_examples_compression_data.md`, §1.3). -/

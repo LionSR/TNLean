@@ -3,15 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalWord
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Circuit.Party.Compression.Construction
 
 /-!
 # Physical preparation by a logarithmic-width chain sweep
@@ -53,6 +53,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.ChainSweep.exists_uniform_preparation_family`: uniform physical families for
   chain compression.
 -/
+
+@[expose] public section
 
 section ProtocolPhysicalPreparationSection
 

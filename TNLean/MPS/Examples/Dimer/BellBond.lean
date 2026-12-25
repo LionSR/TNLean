@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Hermitian.StateSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The rescaling-stable example `R`: strong `ZZ` and weak `XX` symmetry
@@ -42,6 +47,8 @@ the flipped operator has entries in the ratio `9 : 16` where `ρ^{(1)}` has `16 
 - [arXiv:2504.16985](https://arxiv.org/abs/2504.16985) -- X.-Q. Sun, *Anomalous matrix
   product operator symmetries and 1D mixed-state phases*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.ZMod.Defs
+module
+
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Tactic.ToDual
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Tactic.Finiteness.Attr
+import Mathlib.Tactic.SetLike
 
 /-!
 # Neighbours on a cycle
@@ -11,6 +17,8 @@ import Mathlib.Data.ZMod.Defs
 A site of a cycle of at least two sites differs from both of its neighbours, and a site of a
 cycle of at least three sites differs from its second neighbour.
 -/
+
+@[expose] public section
 
 namespace Fin
 

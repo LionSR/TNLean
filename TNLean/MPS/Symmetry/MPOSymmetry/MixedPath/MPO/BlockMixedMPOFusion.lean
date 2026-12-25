@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusion
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Fusion of the common MPO of the block-injective mixed path
@@ -38,6 +48,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`,
 lines 1695--1726, using `fusiontensors`, `eq:orthoW`, `fusiontensors2`,
 `eq:orthoV`, and `eq:F_symbol2`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiRescaling
+public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiRescaling
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Fixed-point evaluation of Choi coefficients
@@ -20,6 +25,8 @@ This realizes the Choi coefficient step of Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -60,7 +67,8 @@ theorem norm_forwardLetter_le_one (A : OBCChainTensor d D N)
       (Fin.cast_injective _) (Fin.cast_injective _)).trans (hA ⟨k, h⟩ j)
   · simp
 
-private noncomputable def forwardPrefix (A : OBCChainTensor d D N) (σ : ℕ → Fin d) (k : ℕ) :
+/-- The transposed product of the first `k` site matrices along the word `σ`. -/
+noncomputable def forwardPrefix (A : OBCChainTensor d D N) (σ : ℕ → Fin d) (k : ℕ) :
     Matrix (Fin (A.bondDimNat 0)) (Fin (A.bondDimNat k)) ℂ :=
   Kraus.Chain.eval (fun _ ↦ Fin d) (fun i ↦ Fin (A.bondDimNat i))
     (fun i j ↦ (A.forwardLetter i.val j)ᵀ) (fun i ↦ σ i.val)

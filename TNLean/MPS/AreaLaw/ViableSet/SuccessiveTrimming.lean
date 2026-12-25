@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Trimming
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Trimming
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Successive Schmidt trimming of a chain vector
@@ -22,6 +24,8 @@ trimming radius. The companion-library note records the correction:
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Lemmas `l:trim1` and
 `l:trim2`, lines 531–553, and Claim `c:trim`, lines 549–559.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace

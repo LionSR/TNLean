@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
-import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
-import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 
 /-!
 # The main frame between repaintings
@@ -39,6 +43,8 @@ on the change being made.
   guides (lines 60–80), the repainting by levels and the placeholder (lines 82–100), the holes and
   their tags (lines 102–125), the direct repainting (lines 507–527).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

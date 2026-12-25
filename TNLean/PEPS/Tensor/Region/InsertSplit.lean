@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionBlock
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Splitting the region vertex product across an inserted site
@@ -34,6 +38,8 @@ obstruction of the per-vertex relation in
   Theorem 3, lines 1407--1544 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

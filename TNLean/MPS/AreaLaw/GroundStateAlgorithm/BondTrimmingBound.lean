@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
+public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 
 /-!
 # Polynomial growth of the bond-trimming radius
@@ -25,6 +25,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.lvvReferenceBond`, `TNLean.MPS.AreaLaw.exists_bond_trimming_reference`: a
   polynomial-rank reference for bond trimming.
 -/
+
+@[expose] public section
 
 section BondTrimmingReference
 

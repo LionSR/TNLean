@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Pure states as MPDOs and the pure-state area law
@@ -24,6 +29,8 @@ mixed-state block-entropy results apply to pure-state block entropies.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, eq:MPDO-Puri-1
   (line 752), Section 3 (pure-state area law, line 599).
 -/
+
+@[expose] public section
 
 open MPTensor
 

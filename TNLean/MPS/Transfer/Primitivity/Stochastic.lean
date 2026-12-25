@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Primitivity.Definitions
-import QICLean.Kraus.Wielandt.Stochastic
+module
+
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Wielandt.Stochastic
 
 /-!
 # Classical stochastic matrices have equal quantum Wielandt indices
@@ -27,6 +29,8 @@ this file only relates them to the tensor indices.
   positive-length power gives vector-spreading primitivity of the embedding.
 * `MPSTensor.stochasticFamily_primitive_and_indices`: the primitive stochastic case.
 -/
+
+@[expose] public section
 
 noncomputable section
 

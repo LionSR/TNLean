@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Entropy.ChainInterval
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+module
+
+public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
+public import QICLean.ManyBody.Entropy.ChainInterval
+public import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.ManyBody.Entropy.InformationReset
 import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The one-dimensional area law from a global gap
@@ -46,10 +48,12 @@ in `TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw`.
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Theorem A, Section 5 (`sec:closing`),
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Theorem A, Section 5 (`sec:closing`),
   and Section 2 (reductions).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -127,11 +131,9 @@ theorem chainDiscountConst_nonneg (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
   unfold chainDiscountConst
   have hK := one_le_chainBudgetConst q R
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have hm : (4 : ℝ) ≤ chainShellCount q R J Δ := by exact_mod_cast four_le_chainShellCount q R J Δ
-  have hlog : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hlog : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
   have h1 : 0 ≤ 4096 * Real.exp 1 * (J / Δ) * chainBudgetConst q R / chainShellCount q R J Δ := by
-    apply div_nonneg _ (by linarith)
-    have := Real.exp_pos 1
+    apply div_nonneg _ (Nat.cast_nonneg _)
     positivity
   have h2 : 0 ≤ (chainShellCount q R J Δ : ℝ) * Real.log 2 := by positivity
   linarith only [h1, h2]
@@ -144,7 +146,7 @@ theorem chainIntervalEntropyBound_nonneg (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 
   have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hm : (0 : ℝ) ≤ chainShellCount q R J Δ := Nat.cast_nonneg _
   have : 0 ≤ 8 * (chainShellCount q R J Δ : ℝ) * R * Real.log q := by positivity
-  linarith
+  exact add_nonneg this h1
 
 /-- **Theorem A for intervals.** The entropy of every interval of the chain, for a gapped
 ground vector of a finite-range Hamiltonian, is at most `C_int(q, R, J, Δ)`. The proof is
@@ -177,6 +179,50 @@ theorem regionEntropy_interval_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ)
   unfold chainIntervalEntropyBound
   linarith only [hdisc, hAL, hTbound]
 
+/-- Two energy thresholds proportional to `J / Δ` are at most linear in `1 + J / Δ`. -/
+private theorem min_mul_div_le {a b J Δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hϑ : 0 ≤ J / Δ) :
+    min (a * J / Δ) (b * J / Δ) ≤ min a b * (1 + J / Δ) := by
+  rw [min_mul_of_nonneg _ _ (add_nonneg zero_le_one hϑ), mul_div_assoc, mul_div_assoc]
+  exact min_le_min
+    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one) ha)
+    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one) hb)
+
+/-- The number of shells is at most linear in `1 + ϑ` when the energy threshold is. -/
+private theorem ceil_max_threshold_le {ϑ B E c : ℝ} (hϑ : 0 ≤ ϑ) (hB : 1 ≤ B) (hE0 : 0 ≤ E)
+    (hE : E ≤ c * (1 + ϑ)) :
+    (⌈max (max 4 E) (128 * Real.sqrt ((1 + ϑ) * B))⌉₊ : ℝ) ≤
+      (5 + c + 128 * B) * (1 + ϑ) := by
+  have h1 : 1 ≤ (1 + ϑ) * B :=
+    one_le_mul_of_one_le_of_one_le (le_add_of_nonneg_right hϑ) hB
+  have hsq : Real.sqrt ((1 + ϑ) * B) ≤ (1 + ϑ) * B :=
+    Real.sqrt_le_iff.mpr ⟨zero_le_one.trans h1, le_self_pow₀ h1 two_ne_zero⟩
+  have h0 := Real.sqrt_nonneg ((1 + ϑ) * B)
+  have hceil : (⌈max (max 4 E) (128 * Real.sqrt ((1 + ϑ) * B))⌉₊ : ℝ) ≤
+      max (max 4 E) (128 * Real.sqrt ((1 + ϑ) * B)) + 1 :=
+    (Nat.ceil_lt_add_one (le_max_of_le_left (le_max_of_le_left zero_le_four))).le
+  have hmax : max (max 4 E) (128 * Real.sqrt ((1 + ϑ) * B)) ≤
+      4 + E + 128 * Real.sqrt ((1 + ϑ) * B) :=
+    max_le (max_le (by linarith only [hE0, h0]) (by linarith only [h0]))
+      (by linarith only [hE0])
+  linarith only [hϑ, hE, hsq, hceil, hmax]
+
+/-- The buffer entropy and the discount for `m ≤ C (1 + ϑ)` shells are at most linear in
+`1 + ϑ`. -/
+private theorem buffer_add_discount_le {ϑ B C m l : ℝ} (R : ℕ) (hϑ : 0 ≤ ϑ) (hB : 0 ≤ B)
+    (hm4 : 4 ≤ m) (hm : m ≤ C * (1 + ϑ)) (hl : 0 ≤ l) :
+    8 * m * R * l + (4096 * Real.exp 1 * ϑ * B / m + m * Real.log 2) ≤
+      ((8 * R * l + Real.log 2) * C + 1024 * Real.exp 1 * B) * (1 + ϑ) := by
+  have h0 : 0 ≤ 1024 * Real.exp 1 * B := by positivity
+  have hdisc : 4096 * Real.exp 1 * ϑ * B / m ≤ 1024 * Real.exp 1 * B * (1 + ϑ) := by
+    rw [div_le_iff₀ (zero_lt_four.trans_le hm4)]
+    have h := mul_le_mul
+      (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one : ϑ ≤ 1 + ϑ) h0) hm4
+      zero_le_four (mul_nonneg h0 (add_nonneg zero_le_one hϑ))
+    linarith only [h]
+  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
+  have h1 := mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 8 * (R : ℝ) * l + Real.log 2)
+  linarith only [hdisc, h1]
+
 /-- The constant
 `C₁(q, R) = 5 + min {32 N_R q^{2(R + 1)}, 64 e N_R log² (e q^{R + 1})} + 128 B_R`
 bounding `m / (1 + J/Δ)`. -/
@@ -187,46 +233,12 @@ noncomputable def chainShellConst (q R : ℕ) : ℝ :=
 theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     (chainShellCount q R J Δ : ℝ) ≤ chainShellConst q R * (1 + J / Δ) := by
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have hK := one_le_chainBudgetConst q R
-  have hN : (0 : ℝ) ≤ chainCrossConst R := Nat.cast_nonneg _
-  have hqv : (0 : ℝ) ≤ (q : ℝ) ^ (2 * (R + 1)) := by positivity
-  set E := chainEnergyThreshold q R J Δ
-  set Tt := chainTailThreshold q R J Δ
-  have hE : E ≤ min (32 * chainCrossConst R * (q : ℝ) ^ (2 * (R + 1)))
-      (64 * Real.exp 1 * chainCrossConst R * Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2) *
-        (1 + J / Δ) := by
-    simp only [E, chainEnergyThreshold, chainQuadraticEnergyThreshold, chainLogEnergyThreshold]
-    have h1ϑ : (0 : ℝ) ≤ 1 + J / Δ := by linarith
-    rw [min_mul_of_nonneg _ _ h1ϑ]
-    refine min_le_min ?_ ?_
-    · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-  have hTt : Tt ≤ 128 * chainBudgetConst q R * (1 + J / Δ) := by
-    simp only [Tt, chainTailThreshold]
-    have h1 : 1 ≤ (1 + J / Δ) * chainBudgetConst q R := by nlinarith
-    have hsq : Real.sqrt ((1 + J / Δ) * chainBudgetConst q R) ≤
-        (1 + J / Δ) * chainBudgetConst q R := by
-      calc Real.sqrt ((1 + J / Δ) * chainBudgetConst q R)
-          ≤ Real.sqrt (((1 + J / Δ) * chainBudgetConst q R) *
-              ((1 + J / Δ) * chainBudgetConst q R)) :=
-            Real.sqrt_le_sqrt (by nlinarith only [h1])
-        _ = (1 + J / Δ) * chainBudgetConst q R := Real.sqrt_mul_self (by linarith only [h1])
-    linarith only [hsq]
-  have hceil : (chainShellCount q R J Δ : ℝ) ≤ max (max 4 E) Tt + 1 := by
-    simp only [chainShellCount]
-    exact (Nat.ceil_lt_add_one (by positivity)).le
-  have hmax : max (max 4 E) Tt ≤ 4 + E + Tt := by
-    have hE0 : 0 ≤ E := by
-      simp only [E, chainEnergyThreshold, chainQuadraticEnergyThreshold,
-        chainLogEnergyThreshold]
-      positivity
-    have hT0 : 0 ≤ Tt := by simp only [Tt, chainTailThreshold]; positivity
-    exact max_le (max_le
-        (by linarith only [hE0, hT0]) (by linarith only [hT0])) (by linarith only [hE0])
   rw [chainShellConst, cutShellConst, cutBudgetConst_chainCrossConst]
-  linarith only [hϑ, hE, hTt, hceil, hmax]
+  unfold chainShellCount chainEnergyThreshold chainQuadraticEnergyThreshold
+    chainLogEnergyThreshold chainTailThreshold
+  exact ceil_max_threshold_le hϑ (one_le_chainBudgetConst q R)
+    (le_min (by positivity) (by positivity))
+    (min_mul_div_le (by positivity) (by positivity) hϑ)
 
 /-- The constant `C₀(q, R) = (8 R log q + log 2) C₁(q, R) + 1024 e B_R` of the
 one-dimensional area law. -/
@@ -237,33 +249,12 @@ noncomputable def chainAreaLawConst (q R : ℕ) : ℝ :=
 `C₀(q, R) (1 + J/Δ)`. -/
 theorem chainIntervalEntropyBound_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     chainIntervalEntropyBound q R J Δ ≤ chainAreaLawConst q R * (1 + J / Δ) := by
-  have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have hK := one_le_chainBudgetConst q R
-  have hm4 : (4 : ℝ) ≤ chainShellCount q R J Δ := by exact_mod_cast four_le_chainShellCount q R J Δ
-  have hm := chainShellCount_le (q := q) (R := R) hJ hΔ
-  have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have he : 0 < Real.exp 1 := Real.exp_pos 1
-  have hdisc : 4096 * Real.exp 1 * (J / Δ) * chainBudgetConst q R / chainShellCount q R J Δ ≤
-      1024 * Real.exp 1 * chainBudgetConst q R * (1 + J / Δ) := by
-    rw [div_le_iff₀ (by linarith only [hm4])]
-    have h0 : 0 ≤ 1024 * Real.exp 1 * chainBudgetConst q R := by positivity
-    nlinarith only [mul_nonneg h0 hϑ, hϑ, hK, hm4, he, h0]
-  have hC1 : 0 ≤ chainShellConst q R := cutShellConst_nonneg _ q R
   unfold chainIntervalEntropyBound chainDiscountConst
   rw [chainAreaLawConst, cutAreaLawConst, ← chainShellConst, cutBudgetConst_chainCrossConst]
-  have hR : (0 : ℝ) ≤ R := Nat.cast_nonneg _
-  have h1 : 8 * (chainShellCount q R J Δ : ℝ) * R * Real.log q ≤
-      8 * R * Real.log q * (chainShellConst q R * (1 + J / Δ)) := by
-    have h0 : 0 ≤ 8 * (R : ℝ) * Real.log q := by positivity
-    calc 8 * (chainShellCount q R J Δ : ℝ) * R * Real.log q
-        = 8 * R * Real.log q * chainShellCount q R J Δ := by ring
-      _ ≤ 8 * R * Real.log q * (chainShellConst q R * (1 + J / Δ)) :=
-          mul_le_mul_of_nonneg_left hm h0
-  have h2 : (chainShellCount q R J Δ : ℝ) * Real.log 2 ≤
-      Real.log 2 * (chainShellConst q R * (1 + J / Δ)) := by
-    rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  linarith only [hdisc, h1, h2]
+  exact buffer_add_discount_le R (div_nonneg hJ hΔ.le)
+    (zero_le_one.trans (one_le_chainBudgetConst q R))
+    (Nat.ofNat_le_cast.mpr (four_le_chainShellCount q R J Δ)) (chainShellCount_le hJ hΔ)
+    (Real.log_nonneg (Nat.one_le_cast.mpr hq))
 
 /-- **Theorem A on the chain of `L` sites.** For a gapped ground vector of a finite-range
 Hamiltonian on the chain of `L` sites, the entropy of every subset `A` is at most
@@ -327,9 +318,6 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
             128 * B) +
         1024 * Real.exp 1 * B) * (1 + J / Δ) := by
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have h1ϑ : (0 : ℝ) ≤ 1 + J / Δ := by linarith only [hϑ]
-  have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg _
-  have hqv : (0 : ℝ) ≤ (q : ℝ) ^ (2 * (R + 1)) := by positivity
   set Emin : ℝ := min (32 * N * (q : ℝ) ^ (2 * (R + 1)))
     (64 * Real.exp 1 * N * Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2)
   set E : ℝ := min (32 * N * (q : ℝ) ^ (2 * (R + 1)) * J / Δ)
@@ -358,46 +346,10 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
         (4096 * Real.exp 1 * (J / Δ) * B / m + m * Real.log 2) := by
     linarith only [hdisc, hAL, hTbound]
   -- the number of shells
-  have hE : E ≤ Emin * (1 + J / Δ) := by
-    simp only [E, Emin]
-    rw [min_mul_of_nonneg _ _ h1ϑ]
-    refine min_le_min ?_ ?_
-    · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith only) (by positivity)
-    · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith only) (by positivity)
-  have hTt : Tt ≤ 128 * B * (1 + J / Δ) := by
-    simp only [Tt]
-    have h1 : 1 ≤ (1 + J / Δ) * B := by nlinarith only [hB, hϑ]
-    have hsq : Real.sqrt ((1 + J / Δ) * B) ≤ (1 + J / Δ) * B := by
-      calc Real.sqrt ((1 + J / Δ) * B)
-          ≤ Real.sqrt (((1 + J / Δ) * B) * ((1 + J / Δ) * B)) :=
-            Real.sqrt_le_sqrt (by nlinarith only [h1])
-        _ = (1 + J / Δ) * B := Real.sqrt_mul_self (by linarith only [h1])
-    linarith only [hsq]
-  have hceil : (m : ℝ) ≤ max (max 4 E) Tt + 1 := (Nat.ceil_lt_add_one (by positivity)).le
-  have hmax : max (max 4 E) Tt ≤ 4 + E + Tt := by
-    have hE0 : 0 ≤ E := by simp only [E]; positivity
-    have hT0 : 0 ≤ Tt := by simp only [Tt]; positivity
-    exact max_le (max_le
-        (by linarith only [hE0, hT0]) (by linarith only [hT0])) (by linarith only [hE0])
-  have hm : (m : ℝ) ≤ (5 + Emin + 128 * B) * (1 + J / Δ) := by
-      nlinarith only [hϑ, hE, hTt, hceil, hmax]
-  -- the discount term and the conclusion
-  have hdiscB : 4096 * Real.exp 1 * (J / Δ) * B / m ≤
-      1024 * Real.exp 1 * B * (1 + J / Δ) := by
-    rw [div_le_iff₀ (by linarith only [hm4'])]
-    have h0 : 0 ≤ 1024 * Real.exp 1 * B := by positivity
-    nlinarith only [mul_nonneg h0 hϑ, hϑ, hm4', h0]
-  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have h1 : 8 * (m : ℝ) * R * Real.log q ≤
-      8 * R * Real.log q * ((5 + Emin + 128 * B) * (1 + J / Δ)) := by
-    have h0 : 0 ≤ 8 * (R : ℝ) * Real.log q := by positivity
-    calc 8 * (m : ℝ) * R * Real.log q = 8 * R * Real.log q * m := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left hm h0
-  have h2 : (m : ℝ) * Real.log 2 ≤ Real.log 2 * ((5 + Emin + 128 * B) * (1 + J / Δ)) := by
-    rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  linarith only [hdisc, hAL, hTbound, hdiscB, h1, h2]
+  have hm : (m : ℝ) ≤ (5 + Emin + 128 * B) * (1 + J / Δ) :=
+    ceil_max_threshold_le hϑ hB (le_min (by positivity) (by positivity))
+      (min_mul_div_le (by positivity) (by positivity) hϑ)
+  exact hint.trans (buffer_add_discount_le R hϑ (zero_le_one.trans hB) hm4' hm hlog)
 
 /-- **The area law for full contained windows, with the constants of Theorem A.** Suppose
 every nonzero term of the Hamiltonian occupies a full window of `R + 1` consecutive sites

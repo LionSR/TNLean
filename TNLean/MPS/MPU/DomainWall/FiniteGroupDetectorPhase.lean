@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Lean.Elab.Tactic.Omega
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Group.Commute.Basic
-import Mathlib.Algebra.Group.Conj
-import Mathlib.Data.Nat.Choose.Basic
+module
+
+public import Lean.Elab.Tactic.Omega
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Norm
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 import TNLean.MPS.Operator.Product.ActionTensor
 
@@ -32,6 +33,8 @@ This file also records `MPOTensor.exists_eq_pow_of_mpo_mulVec_mpv_eq_smul`
 a unimodular length-dependent phase under an MPO sending `|ψ_A⟩` to `c_N |ψ_B⟩`
 with injective `B` is a power `λ^N`.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 namespace FiniteGroupDetector

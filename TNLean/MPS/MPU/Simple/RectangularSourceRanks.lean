@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.Unitary.SourceCuts
+module
+
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Source ranks under rectangular reduction
@@ -44,6 +45,8 @@ their composition bounds occur in `IndexTh` (ii), lines 837--845.
 Rectangular reduction is MGSC18, arXiv:1706.07329v2, Definition following
 Proposition 20, `cornerproblem.tex` lines 3137--3139.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

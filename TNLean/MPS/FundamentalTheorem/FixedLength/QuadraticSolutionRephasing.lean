@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Explicit phase changes within the quadratic reconstruction system
@@ -17,6 +23,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, system (S) and Theorem 8,
 lines 1139--1176. The finite-ring phase correction is documented in
 `docs/paper-gaps/pgvwc07_quadratic_reconstruction_phase.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

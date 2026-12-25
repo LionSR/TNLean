@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
 import QICLean.Kraus.Blocking
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
-import TNLean.MPS.CanonicalForm.TranslationInvariant
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.Irreducible.AdjointFamily
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Kraus.Transfer
 
 /-!
 # Uniqueness of the translation-invariant canonical form at a fixed ring length
@@ -77,6 +80,8 @@ printed proof treats only this single-block case, since it uses
   same conclusion as a unit-modulus gauge-phase equivalence.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
@@ -136,6 +141,26 @@ theorem isUnit_of_intertwines_of_isNBlkInjective [NeZero D] {α : Type*} [Finite
 
 /-! ## The unitary gauge and the unit phase -/
 
+/-- Condition C1 at a length `L`, which may be zero, leaves no proper invariant subspace. -/
+theorem isIrreducibleAction_of_isNBlkInjective [NeZero D] {α : Type*} [Finite α]
+    {B : MPTensor α (Fin D)} {L : ℕ} (hB : Kraus.IsNBlkInjective B L) :
+    Matrix.IsIrreducibleAction B := by
+  have := Fintype.ofFinite α
+  have hAct : Matrix.IsIrreducibleAction (Kraus.block B L) :=
+    Kraus.isIrreducibleAction_of_isIrreducibleFamily _
+      (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
+        (Kraus.injective_implies_irreducibleCP _
+          ((Kraus.isNBlkInjective_iff_isInjective_block B L).mp hB)))
+  intro Wr hinv
+  refine hAct Wr fun I v hv => ?_
+  change (Kraus.evalWord B (List.ofFn I)).mulVec v ∈ Wr
+  generalize List.ofFn I = w
+  induction w with
+  | nil => simpa using hv
+  | cons i w ih =>
+    rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]
+    exact hinv i _ ih
+
 /-- **The unitary gauge and the unit-modulus phase**, PGVWC07
 (arXiv:quant-ph/0608197, Theorem 7, MPSarchive.tex lines 1097-1108). Let `B`
 and `C` be unital, `∑ B_i B_i† = 1` and `∑ C_i C_i† = 1`, let `B` satisfy
@@ -183,21 +208,7 @@ theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Finty
     change ∑ i, (Ca i)ᴴ * Ca i = 1
     simpa [Ca] using hC_unital
   -- Irreducibility of `B` and `C` from condition C1.
-  have hBact : Matrix.IsIrreducibleAction B := by
-    have hAct : Matrix.IsIrreducibleAction (Kraus.block B L₀) :=
-      Kraus.isIrreducibleAction_of_isIrreducibleFamily _
-        (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-          (Kraus.injective_implies_irreducibleCP _
-            ((Kraus.isNBlkInjective_iff_isInjective_block B L₀).mp hC1)))
-    intro Wr hinv
-    refine hAct Wr fun I v hv => ?_
-    change (Kraus.evalWord B (List.ofFn I)).mulVec v ∈ Wr
-    generalize List.ofFn I = w
-    induction w with
-    | nil => simpa using hv
-    | cons i w ih =>
-      rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]
-      exact hinv i _ ih
+  have hBact := isIrreducibleAction_of_isNBlkInjective hC1
   have hCact : Matrix.IsIrreducibleAction C := by
     intro Wr hinv
     -- The image of `Wr` under `R` is `B`-invariant.

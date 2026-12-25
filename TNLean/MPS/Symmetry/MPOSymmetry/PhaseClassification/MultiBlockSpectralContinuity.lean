@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Uniform operator power bounds and stationary projections
@@ -24,9 +31,11 @@ energy analysis along multi-block gapped MPS paths:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C.
 -/
 
+@[expose] public section
+
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace NNReal ENNReal
 
 namespace MPSTensor.MPOSymmetry
@@ -116,12 +125,6 @@ theorem exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
       _ ≤ B ^ p * q' ^ r :=
           mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB1 hj_lt.le) (pow_nonneg hq'0.le r)
       _ ≤ C * q' ^ r := mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hq'0.le r)
-
-section WeylContinuity
-
-open scoped Matrix.Norms.L2Operator
-
-end WeylContinuity
 
 end PowerBoundAndWeyl
 

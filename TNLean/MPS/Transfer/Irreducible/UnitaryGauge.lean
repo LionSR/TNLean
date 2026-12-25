@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Channel.Irreducible.CollatzWielandt
-import TNLean.MPS.Tensor.Defs
 import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Unitary gauges for left-canonical irreducible tensors
@@ -56,6 +62,8 @@ This is the unitary-gauge input used both in the Fundamental Theorem refinement
 of arXiv:1606.00608, Corollary A.6, and in the periodic corner-unitary argument
 of arXiv:1708.00029, Appendix A, lines 1110--1117.
 -/
+
+@[expose] public section
 
 open MPTensor
 

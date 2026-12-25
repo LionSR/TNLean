@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
-import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
@@ -41,6 +43,8 @@ matrix on the windows of the staircase have one common deformed state.
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the filled-in derivation
   in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped Matrix

@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.GeneralizedCocycle
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+module
+
+public import QICLean.Algebra.Cohomology.GeneralizedCocycle
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Relative action two-cocycles and continuous cocycle paths
@@ -22,6 +26,8 @@ For reductions between tensors, the source bond dimension gives a common long-wo
 for comparing reductions. Two invariant normal states of the same normal group MPO family have
 a relative scalar two-cocycle: their common associator cancels.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 open ScalarCohomology

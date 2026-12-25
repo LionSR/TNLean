@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualPath
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPath
+import Mathlib.Tactic.Abel
 
 /-!
 # Elementary endpoint-preserving dual-string deformations
@@ -22,6 +25,8 @@ arbitrary same-endpoint paths in distinct torus winding classes.
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex` for the distinction
 from unrestricted source wording and arbitrary open-boundary geometries.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

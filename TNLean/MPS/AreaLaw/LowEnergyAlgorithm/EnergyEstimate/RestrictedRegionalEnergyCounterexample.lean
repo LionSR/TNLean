@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.Analysis.Real.SoftTruncation
+import Mathlib.Topology.GDelta.MetrizableSpace
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.Subspace.ViableSubspace
+import QICLean.Spectral.Filter.EnergyTruncation
 
 /-!
 # Counterexample to the literal restricted regional energy estimate of ALVV Theorem 5.9
@@ -16,11 +21,10 @@ In Arad, Landau, Vazirani, and Vidick (ALVV), arXiv:1602.08828v2, Theorem `t:ais
 `T_-`" satisfies `|ε_M - eM_tilde| < 1 / 2`, where `ε_M` is the unrestricted minimal energy of
 `H_M` on `ℋ_M`.
 
-Whereas the unrestricted minimum of the soft-truncated regional operator on `ℋ_M` lies within
-`1 / 2` of `ε_M` (proved in `FourthOrderSharpSoftCalibration.lean` from
-`exists_native_soft_parent_energy_bound`), the literal restricted-to-`T_-` (or `T`) reading is
-**false** even for a 4-qubit diagonal gapped frustration-containing nearest-neighbour Hamiltonian
-`0 ≤ h_i ≤ 1`:
+Whereas the unrestricted minimum of the soft-truncated regional operator on `ℋ_M` determines
+`ε_M` to within `1 / 2` (`exists_centered_regional_energy_mpo`), the literal
+restricted-to-`T_-` (or `T`) reading is **false** even for a gapped, diagonal, frustrated
+nearest-neighbour Hamiltonian on four qubits with `0 ≤ h_i ≤ 1`:
 
 On `Fin 4` qubits partitioned into `L = {0}`, `M = {1, 2}`, `R = {3}`, take
 * `h₀ = I - |01⟩⟨01|_{0,1}`,
@@ -64,6 +68,8 @@ See `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
   regional energy bounds `ε_M - ρ ≤ ⟨g, Htilde_M g⟩ ≤ ε_M + 2 + ρ` for unit ground vectors `g ∈ G`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval mem_interval)
 open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -86,7 +92,8 @@ private theorem restrictedEnergyDiag_bounds (i : Fin 3) (σ : Fin 4 → Fin 2) :
     0 ≤ restrictedEnergyDiag i σ ∧ restrictedEnergyDiag i σ ≤ 1 := by
   fin_cases i <;> dsimp only [restrictedEnergyDiag] <;> split_ifs <;> constructor <;> norm_num
 
-private theorem isSupportedOn_diagonal_of_depends_only {L q : ℕ} {D : Finset (Fin L)}
+/-- A diagonal matrix whose entries depend only on the sites of `D` is supported on `D`. -/
+theorem isSupportedOn_diagonal_of_depends_only {L q : ℕ} {D : Finset (Fin L)}
     {f : (Fin L → Fin q) → ℂ}
     (hdep : ∀ σ τ : Fin L → Fin q, (∀ v ∈ D, σ v = τ v) → f σ = f τ) :
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (Matrix.diagonal f) D := by

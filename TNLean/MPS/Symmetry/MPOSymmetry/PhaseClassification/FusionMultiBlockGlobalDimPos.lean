@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Multi-Block Global Dimension Positivity (ENO 2005, Theorem 2.3)
@@ -28,15 +33,14 @@ Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Garre-Rubio–Lootens–Moln
 `arXiv:2203.12563v3`, §3.
 -/
 
+@[expose] public section
+
 open MPOTensor
 open scoped BigOperators
 
 noncomputable section
 
 namespace MPSTensor.MPOSymmetry
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 section SignedFusionDimensions
 

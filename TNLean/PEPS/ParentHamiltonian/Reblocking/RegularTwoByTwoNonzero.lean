@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
 
 /-!
@@ -26,6 +29,8 @@ The four-coordinate and native tensor conventions are identified explicitly.
 Every native closure vector is nonzero, including every commuting closure.
 Source: SCP10, arXiv:1001.3807, Theorem 5.9, lines 1582–1621.
 -/
+
+@[expose] public section
 
 section
 

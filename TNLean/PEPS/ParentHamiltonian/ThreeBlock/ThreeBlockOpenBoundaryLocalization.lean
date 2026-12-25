@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
-import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
+module
+
+public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
 
 /-!
 # Three-core physical localization
@@ -16,6 +18,8 @@ The virtual boundary is arbitrary and retains all correlations.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

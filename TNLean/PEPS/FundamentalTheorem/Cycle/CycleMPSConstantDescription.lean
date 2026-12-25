@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
-
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Translation-invariant description of an injective closed MPS chain
@@ -68,6 +72,8 @@ it does not introduce a second varying-bond chain model.
   section, the corollary at line 1804, proof lines 1807--1890 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

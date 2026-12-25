@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, necessity
@@ -33,6 +37,8 @@ Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 640--652), "on
 direction read for the gates of the standard forms (equations `SFuu` and the contraction of
 `SFvv` over the bond).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix

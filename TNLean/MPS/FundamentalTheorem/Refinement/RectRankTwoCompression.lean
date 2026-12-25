@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Rectangular rank-at-most-two compression
@@ -30,6 +39,8 @@ rank-`≤ 2` compression foundation for arXiv:1708.00029, Theorem 4.1; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem)
 open LinearMap (ker range mem_ker)
@@ -46,8 +57,7 @@ namespace Matrix
 
 /-- Every complex subspace of rank-`≤ 1` linear maps `U →ₗ[ℂ] W` between finite-dimensional complex
 vector spaces has either a common 1-dimensional range `ℂ ∙ a` or a common codimension-1 kernel
-`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
     [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
@@ -114,8 +124,7 @@ theorem rank_le_one_dichotomy_linearMap {U W : Type*}
 
 /-- **Rectangular rank-`≤ 1` dichotomy.** Every complex subspace `S ≤ M_{p × q}(ℂ)` of rank-`≤ 1`
 matrices has either a common 1-dimensional column space `ℂ ∙ a` or a common codimension-1 right
-kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_rect {p q : ℕ} (S : Submodule ℂ (Matrix (Fin p) (Fin q) ℂ))
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1) :
     (∃ a : Fin p → ℂ, a ≠ 0 ∧ ∀ M ∈ S, range M.mulVecLin ≤ ℂ ∙ a) ∨
@@ -156,8 +165,7 @@ private theorem isUnit_of_isCompl_cols_gen {d r s : ℕ} (hrs : r + s = d)
 
 /-- **Rectangular left-right diagonal normal form.** Any matrix `A ∈ M_{m × n}(ℂ)` of rank `r`
 satisfies `P * A * Q = diag(1, …, 1, 0, …, 0)` (`r` ones) for invertible `P ∈ M_m(ℂ)` and
-`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range A.mulVecLin) = r) :
     ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -230,8 +238,7 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
 
 /-- Left-right normal form `diag(1, 1, 0, …)` for a rank-2 matrix in `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range A.mulVecLin) = 2) :
     ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -241,8 +248,7 @@ theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) 
   exists_units_mul_eq_diag_rect hRank
 
 /-- Every `3 × 3` minor of a rank-`≤ 2` rectangular complex matrix vanishes.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range M.mulVecLin) ≤ 2) (r : Fin 3 → Fin m) (c : Fin 3 → Fin n) :
     (M.submatrix r c).det = 0 := by
@@ -262,43 +268,42 @@ theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix 
 
 /-! ## Section 3: Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`) -/
 
-private theorem finrank_range_le_one_of_two_rows_minor_zero {k : ℕ}
-    {M : Matrix (Fin 2) (Fin k) ℂ}
-    (hMin : ∀ j₁ j₂ : Fin k, M 0 j₁ * M 1 j₂ - M 0 j₂ * M 1 j₁ = 0) :
+/-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
+theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
+    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
+      M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
     finrank ℂ (range M.mulVecLin) ≤ 1 := by
   by_cases hM0 : M = 0
   · rw [hM0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]; exact Nat.zero_le _
-  obtain ⟨j₀, hj₀⟩ : ∃ j₀ : Fin k, M *ᵥ Pi.single j₀ 1 ≠ 0 := by_contra fun h => hM0 <| by
-    push Not at h; ext i j; simpa [Matrix.mulVec_single_one] using congrFun (h j) i
-  set w : Fin 2 → ℂ := M *ᵥ Pi.single j₀ 1
-  have hCol (j : Fin k) : M *ᵥ Pi.single j 1 ∈ ℂ ∙ w := by
-    have hcr : w 0 * M 1 j - M 0 j * w 1 = 0 := by
-      simpa [w, Matrix.mulVec_single_one] using hMin j₀ j
-    by_cases hw0 : w 0 ≠ 0
-    · refine Submodule.mem_span_singleton.mpr ⟨M 0 j / w 0, funext fun i => ?_⟩
-      fin_cases i
-      · exact (div_mul_cancel₀ _ hw0).trans (by rw [Matrix.mulVec_single_one]; rfl)
-      · change M 0 j / w 0 * w 1 = (M *ᵥ Pi.single j 1) 1
-        rw [Matrix.mulVec_single_one, Matrix.col_apply]
-        exact mul_left_cancel₀ hw0 (by
-          rw [mul_comm (w 0), mul_assoc, mul_comm (w 1), ← mul_assoc, div_mul_cancel₀ _ hw0]
-          linear_combination -hcr)
-    · push Not at hw0
-      have hw1 : w 1 ≠ 0 := fun h1 => hj₀ (funext fun i => by fin_cases i <;> assumption)
-      refine Submodule.mem_span_singleton.mpr ⟨M 1 j / w 1, funext fun i => ?_⟩
-      fin_cases i
-      · change M 1 j / w 1 * w 0 = (M *ᵥ Pi.single j 1) 0
-        rw [hw0, mul_zero, Matrix.mulVec_single_one, Matrix.col_apply]
-        rw [hw0, zero_mul, zero_sub, neg_eq_zero] at hcr
-        exact ((mul_eq_zero.mp hcr).resolve_right hw1).symm
-      · exact (div_mul_cancel₀ _ hw1).trans (by rw [Matrix.mulVec_single_one]; rfl)
+  obtain ⟨i₀, j₀, hMij⟩ : ∃ i₀ : Fin p, ∃ j₀ : Fin q, M i₀ j₀ ≠ 0 := by_contra fun h => hM0 <| by
+    push Not at h; exact Matrix.ext h
+  set w : Fin p → ℂ := M *ᵥ Pi.single j₀ 1
   refine (finrank_mono (show range M.mulVecLin ≤ ℂ ∙ w by
     rintro _ ⟨v, rfl⟩
-    rw [show v = ∑ j : Fin k, v j • Pi.single j (1 : ℂ) from funext fun a => by
+    rw [show v = ∑ j : Fin q, v j • Pi.single j (1 : ℂ) from funext fun a => by
       simp [Finset.sum_apply, Pi.single_apply], map_sum]
-    exact Submodule.sum_mem _ fun j _ => by
-      rw [map_smul]; exact Submodule.smul_mem _ _ (hCol j))).trans
-    (by rw [finrank_span_singleton hj₀])
+    refine Submodule.sum_mem _ fun j _ => by
+      rw [map_smul]; refine Submodule.smul_mem _ _ (Submodule.mem_span_singleton.mpr
+        ⟨M i₀ j / M i₀ j₀, funext fun i => ?_⟩)
+      change M i₀ j / M i₀ j₀ * (M *ᵥ Pi.single j₀ 1) i = (M *ᵥ Pi.single j 1) i
+      simp only [Matrix.mulVec_single_one, Matrix.col_apply]
+      exact mul_left_cancel₀ hMij (by
+        rw [mul_comm (M i₀ j₀), mul_assoc, mul_comm (M i j₀), ← mul_assoc,
+          div_mul_cancel₀ _ hMij]; linear_combination -(hMin i₀ i j₀ j)))).trans
+    (by rw [finrank_span_singleton fun h0 => hMij (by
+      simpa [w, Matrix.mulVec_single_one] using congrFun h0 i₀)])
+
+private theorem finrank_range_le_one_of_two_rows_minor_zero {k : ℕ}
+    {M : Matrix (Fin 2) (Fin k) ℂ}
+    (hMin : ∀ j₁ j₂ : Fin k, M 0 j₁ * M 1 j₂ - M 0 j₂ * M 1 j₁ = 0) :
+    finrank ℂ (range M.mulVecLin) ≤ 1 :=
+  finrank_range_le_one_of_two_minor fun i₁ i₂ j₁ j₂ => by
+    fin_cases i₁ <;> fin_cases i₂
+    · ring
+    · exact hMin j₁ j₂
+    · exact (by linear_combination hMin j₂ j₁ : M 1 j₁ * M 0 j₂ - M 1 j₂ * M 0 j₁ = 0)
+    · ring
 
 private lemma sum_fin_two_of_eq_zero_ge {d : ℕ} (hd : 2 ≤ d) (f : Fin d → ℂ)
     (hf : ∀ l : Fin d, 2 ≤ (l : ℕ) → f l = 0) :
@@ -741,8 +746,7 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
 /-- **Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `2` is
 `(n - 1, 1)`-compressed: there exist `V ≤ ℂ^n` of dimension `n - 1` and `W ≤ ℂ^m` of dimension `1`
-with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
     (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
@@ -813,8 +817,7 @@ theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 
 
 /-- **Arbitrary-dimension square rank-`≤ 2` `(d - 1, 1)`-compression (`d ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `2` is `(d - 1, 1)`-compressed.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem allSingular_rank_le_two_compressed_pred_one {d : ℕ} (hd : 4 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hNoR : ∀ x : Fin d → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)

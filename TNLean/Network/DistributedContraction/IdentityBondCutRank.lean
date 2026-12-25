@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.WholeGroupNetwork
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import TNLean.Network.DependentBond.DependentNetworkColumn
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import TNLean.Network.DependentBond.WholeGroupNetwork
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import TNLean.Network.DependentBond.DependentNetworkColumn
 
 /-!
 # Cut ranks of heterogeneous identity-bond networks
@@ -31,6 +32,8 @@ and crossing-link contraction in `part2b_mps_protocol.tex`, lines 587–604; pol
 manuscript, Lemma 8.1 `lem:columns`, `07-assembly.tex`, lines 67–94. The finite-coordinate
 factorization is the one already proved in `WholeGroup.flattening_contraction`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

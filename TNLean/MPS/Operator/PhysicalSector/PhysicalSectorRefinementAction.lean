@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinement
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorOmegaPreparation
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinement
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
 
 /-!
 # Action of the physical-sector refinement maps
@@ -53,6 +55,8 @@ Documented in `docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.t
 `NeighboringTraceFactorization.t1Map_block_eq_kronecker`,
 `NeighboringTraceFactorization.tMap_twoSiteClosure_eq_threeSiteClosure`.
 -/
+
+@[expose] public section
 
 section PhysicalSectorClosureBlocks
 

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
-import QICLean.Analysis.Projection.Geometry
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.PEPS.ParentHamiltonian.Region.RegionParentComparison
+import QICLean.Analysis.Projection.Geometry
 
 /-!
 # Finite-overlap gap criteria for PEPS parents
@@ -25,6 +29,8 @@ hypothesis; no implication from boundary locality is assumed.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder
 

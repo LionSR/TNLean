@@ -3,15 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol
@@ -24,6 +31,9 @@ Source: SCP10, arXiv:1001.3807, §§6.6 & 7 (`paper_v3.tex`, lines 2560–2615, 
 `height ≥ 4` on `Θ`-weighted semi-regular states; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator ComplexOrder
 open ManyBody (Edge)
@@ -495,10 +505,6 @@ end SemiRegularBondTransport
 section SemiRegularBraidExperiment
 
 variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (4 < width)] [Fact (3 < height)]
-private local instance : Fact (2 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (2 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
-private local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

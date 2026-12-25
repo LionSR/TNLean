@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.StarSubalgebra.CommutingProduct
+public import QICLean.Algebra.StarSubalgebra.Equiv
+public import TNLean.QCA.SupportAlgebra.ChainPairGeometry
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import TNLean.QCA.Automorphism.FiniteLocalRestriction
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
-import QICLean.Algebra.StarSubalgebra.CommutingProduct
-import QICLean.Algebra.StarSubalgebra.Equiv
 import QICLean.Algebra.StarSubalgebra.Factor
-import TNLean.QCA.SupportAlgebra.ChainPairGeometry
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import Mathlib.Analysis.CStarAlgebra.Hom
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Site-dependent QCA support algebras, factor classification, and adjacent generation
@@ -40,6 +49,8 @@ and proves without assuming constant cell dimensions or translation covariance:
 * Schumacher--Werner, quant-ph/0405174, Section 4.3, lines 1137--1194.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2329.
 -/
+
+@[expose] public section
 
 open scoped Kronecker
 

@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Rank-3 all-singular subspaces of `M_4(ℂ)` with 1D border column or row
@@ -26,6 +32,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 classification branches on `M_4(ℂ)` feeding the unconditional `D = 4` root-rank proof; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix
@@ -209,6 +217,91 @@ private theorem exists_unit_col0_fin_three {u₀ : Vec3} (hu0 : u₀ ≠ 0) :
           rw [Matrix.det_fin_three]; simpa [h0, h1] using h2)),
         funext fun i => by fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]⟩
 
+private theorem mul_apply_four (A B : Mat4) (i j : Fin 4) :
+    (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j + A i 3 * B 3 j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- The entries of a product `A * B = 1` of `2 × 2` matrices. -/
+private theorem entries_of_mul_eq_one {A B : Matrix (Fin 2) (Fin 2) ℂ} (h : A * B = 1) :
+    A 0 0 * B 0 0 + A 0 1 * B 1 0 = 1 ∧ A 0 0 * B 0 1 + A 0 1 * B 1 1 = 0 ∧
+      A 1 0 * B 0 0 + A 1 1 * B 1 0 = 0 ∧ A 1 0 * B 0 1 + A 1 1 * B 1 1 = 1 := by
+  have e (i j : Fin 2) : A i 0 * B 0 j + A i 1 * B 1 j = (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := by
+    rw [← h, Matrix.mul_apply, Fin.sum_univ_two]
+  exact ⟨e 0 0, e 0 1, e 1 0, e 1 1⟩
+
+private theorem isUnit_midBlock {T : Matrix (Fin 2) (Fin 2) ℂ} (hT : IsUnit T) :
+    IsUnit (Matrix.of ![![1, 0, 0, 0], ![0, T 0 0, T 0 1, 0], ![0, T 1 0, T 1 1, 0],
+      ![0, 0, 0, 1]] : Mat4) := by
+  rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two] at hT
+  rw [Matrix.isUnit_iff_isUnit_det, det_fin_four_row3]
+  simpa using hT
+
+/-- The rows of `diag(1, T, 1) * B`, where `T = !![a, b; c, d]`. -/
+private theorem midBlock_mul_apply (a b c d : ℂ) (B : Mat4) (j : Fin 4) :
+    let N : Mat4 :=
+      Matrix.of ![![1, 0, 0, 0], ![0, a, b, 0], ![0, c, d, 0], ![0, 0, 0, 1]] * B
+    N 1 j = a * B 1 j + b * B 2 j ∧ N 2 j = c * B 1 j + d * B 2 j ∧ N 3 j = B 3 j := by
+  refine ⟨?_, ?_, ?_⟩ <;> rw [mul_apply_four]
+  · change 0 * _ + a * _ + b * _ + 0 * _ = _; ring
+  · change 0 * _ + c * _ + d * _ + 0 * _ = _; ring
+  · change 0 * _ + 0 * _ + 0 * _ + 1 * _ = _; ring
+
+/-- The columns of `B * diag(1, T, 1)`, where `T = !![a, b; c, d]`. -/
+private theorem mul_midBlock_apply (a b c d : ℂ) (B : Mat4) (i : Fin 4) :
+    let N : Mat4 :=
+      B * Matrix.of ![![1, 0, 0, 0], ![0, a, b, 0], ![0, c, d, 0], ![0, 0, 0, 1]]
+    N i 0 = B i 0 ∧ N i 1 = B i 1 * a + B i 2 * c ∧ N i 2 = B i 1 * b + B i 2 * d ∧
+      N i 3 = B i 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [mul_apply_four]
+  · change _ * 1 + _ * 0 + _ * 0 + _ * 0 = _; ring
+  · change _ * 0 + _ * a + _ * c + _ * 0 = _; ring
+  · change _ * 0 + _ * b + _ * d + _ * 0 = _; ring
+  · change _ * 0 + _ * 0 + _ * 0 + _ * 1 = _; ring
+
+/-- The rows of the product of the signed permutation `(0 2 3)` with `B`. -/
+private theorem signedCycle_mul_apply (B : Mat4) (j : Fin 4) :
+    let N : Mat4 :=
+      Matrix.of ![![0, 0, 1, 0], ![0, -1, 0, 0], ![0, 0, 0, -1], ![1, 0, 0, 0]] * B
+    N 0 j = B 2 j ∧ N 1 j = -B 1 j ∧ N 2 j = -B 3 j ∧ N 3 j = B 0 j := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [mul_apply_four]
+  · change 0 * _ + 0 * _ + 1 * _ + 0 * _ = _; ring
+  · change 0 * _ + -1 * _ + 0 * _ + 0 * _ = _; ring
+  · change 0 * _ + 0 * _ + 0 * _ + -1 * _ = _; ring
+  · change 1 * _ + 0 * _ + 0 * _ + 0 * _ = _; ring
+
+private theorem mul_shearedCycle_apply (p q r : ℂ) (B : Mat4) (i : Fin 4) :
+    let N : Mat4 :=
+      B * Matrix.of ![![p, q, r, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1]]
+    N i 0 = B i 0 * p + B i 1 ∧ N i 1 = B i 0 * q + B i 2 ∧ N i 2 = B i 0 * r ∧
+      N i 3 = B i 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [mul_apply_four]
+  · change _ * p + _ * 1 + _ * 0 + _ * 0 = _; ring
+  · change _ * q + _ * 0 + _ * 1 + _ * 0 = _; ring
+  · change _ * r + _ * 0 + _ * 0 + _ * 0 = _; ring
+  · change _ * 0 + _ * 0 + _ * 0 + _ * 1 = _; ring
+
+private theorem isRowBorderedSkewThree_of_forall {S : Submodule ℂ Mat4} {P Q : Mat4}
+    (hP : IsUnit P) (hQ : IsUnit Q) {a b c : Mat4 → ℂ}
+    (hForm : ∀ M ∈ S, (∀ i : Fin 3, (P * M * Q) i.castSucc 3 = 0) ∧
+      ∀ i j : Fin 3, (P * M * Q) i.castSucc j.castSucc =
+        (Matrix.of ![![0, a M, b M], ![-a M, 0, c M], ![-b M, -c M, 0]] : Mat3) i j)
+    (hSurj : ∀ x y z : ℂ, ∃ M ∈ S, a M = x ∧ b M = y ∧ c M = z)
+    (hLam : ∃ M ∈ S, (P * M * Q) 3 3 ≠ 0) : IsRowBorderedSkewThree S := by
+  refine ⟨P, Q, hP, hQ, fun M hM => ⟨(hForm M hM).1, fun i j => ?_⟩, fun K hK => ?_, hLam⟩
+  · rw [(hForm M hM).2, (hForm M hM).2]
+    exact match i, j with
+      | 0, 0 => neg_zero.symm | 0, 1 => rfl | 0, 2 => rfl
+      | 1, 0 => (neg_neg _).symm | 1, 1 => neg_zero.symm | 1, 2 => rfl
+      | 2, 0 => (neg_neg _).symm | 2, 1 => (neg_neg _).symm | 2, 2 => neg_zero.symm
+  · have hoff (i j : Fin 3) : -K i j = K j i := (congrFun (congrFun hK i) j).symm
+    have hdiag (i : Fin 3) : 0 = K i i := (self_eq_neg.mp (hoff i i).symm).symm
+    obtain ⟨M, hM, hx, hy, hz⟩ := hSurj (K 0 1) (K 0 2) (K 1 2)
+    refine ⟨M, hM, fun i j => ?_⟩
+    rw [(hForm M hM).2, hx, hy, hz]
+    exact match i, j with
+      | 0, 0 => hdiag 0 | 0, 1 => rfl | 0, 2 => rfl | 1, 0 => hoff 0 1 | 1, 1 => hdiag 1
+      | 1, 2 => rfl | 2, 0 => hoff 0 2 | 2, 1 => hoff 1 2 | 2, 2 => hdiag 2
+
 private theorem comp21_of_zero_cols03 {U : Submodule ℂ Mat4}
     (hZ : ∀ M ∈ U, M 1 0 = 0 ∧ M 2 0 = 0 ∧ M 3 0 = 0 ∧ M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0) :
     ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
@@ -252,48 +345,30 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
       ∀ M ∈ S1, ∀ v ∈ V, M *ᵥ v ∈ W) ∨
     (∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S1, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W) := by
-  let a1 : ℂ := Bv 3 1; let a2 : ℂ := Bv 3 2
-  have ha12 : a1 ≠ 0 ∨ a2 ≠ 0 := by
-    by_contra h; push Not at h
-    exact hBvne (funext fun i => by fin_cases i <;> [exact h.1; exact h.2])
-  obtain ⟨T2, hT2u, hT2r1⟩ : ∃ T2 : Matrix (Fin 2) (Fin 2) ℂ, IsUnit T2 ∧
-      T2ᵀ *ᵥ ![0, 1] = ![a1, a2] := by
-    by_cases h2 : a2 ≠ 0
-    · exact ⟨Matrix.of ![![1, 0], ![a1, a2]],
+  obtain ⟨T2, hT2u, ha1eq, ha2eq⟩ : ∃ T2 : Matrix (Fin 2) (Fin 2) ℂ, IsUnit T2 ∧
+      T2 1 0 = Bv 3 1 ∧ T2 1 1 = Bv 3 2 := by
+    by_cases h2 : Bv 3 2 ≠ 0
+    · exact ⟨Matrix.of ![![1, 0], ![Bv 3 1, Bv 3 2]],
         (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
-          rw [Matrix.det_fin_two]; simpa using h2)),
-        funext fun j => by fin_cases j <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]⟩
-    · have h1 : a1 ≠ 0 := ha12.resolve_right h2
-      exact ⟨Matrix.of ![![0, 1], ![a1, a2]],
+          rw [Matrix.det_fin_two]; simpa using h2)), rfl, rfl⟩
+    · have h1 : Bv 3 1 ≠ 0 := fun h1 => hBvne (funext fun
+        | 0 => h1
+        | 1 => not_not.mp h2)
+      exact ⟨Matrix.of ![![0, 1], ![Bv 3 1, Bv 3 2]],
         (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
-          rw [Matrix.det_fin_two]; simpa using neg_ne_zero.mpr h1)),
-        funext fun j => by fin_cases j <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]⟩
+          rw [Matrix.det_fin_two]; simpa using neg_ne_zero.mpr h1)), rfl, rfl⟩
   obtain ⟨⟨T2, T2i, hT2T2i, hT2iT2⟩, rfl⟩ := hT2u
   let P2 : Mat4 :=
     Matrix.of ![![1, 0, 0, 0], ![0, T2 0 0, T2 0 1, 0], ![0, T2 1 0, T2 1 1, 0], ![0, 0, 0, 1]]
   let Q2 : Mat4 :=
     Matrix.of ![![1, 0, 0, 0], ![0, T2i 0 0, T2i 0 1, 0], ![0, T2i 1 0, T2i 1 1, 0], ![0, 0, 0, 1]]
-  have hP2Q2 : P2 * Q2 = 1 := by
-    have e00 := congrFun (congrFun hT2T2i 0) 0; have e01 := congrFun (congrFun hT2T2i 0) 1
-    have e10 := congrFun (congrFun hT2T2i 1) 0; have e11 := congrFun (congrFun hT2T2i 1) 1
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue,
-      Fin.reduceEq, ↓reduceIte] at e00 e01 e10 e11
-    ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P2, Q2, e00, e01, e10, e11]
-  have hQ2P2 : Q2 * P2 = 1 := by
-    have e00 := congrFun (congrFun hT2iT2 0) 0; have e01 := congrFun (congrFun hT2iT2 0) 1
-    have e10 := congrFun (congrFun hT2iT2 1) 0; have e11 := congrFun (congrFun hT2iT2 1) 1
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue,
-      Fin.reduceEq, ↓reduceIte] at e00 e01 e10 e11
-    ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [P2, Q2, e00, e01, e10, e11]
-  have hP2u : IsUnit P2 := ⟨⟨P2, Q2, hP2Q2, hQ2P2⟩, rfl⟩
-  have hQ2u : IsUnit Q2 := ⟨⟨Q2, P2, hQ2P2, hP2Q2⟩, rfl⟩
+  have hP2u : IsUnit P2 := isUnit_midBlock ⟨⟨T2, T2i, hT2T2i, hT2iT2⟩, rfl⟩
+  have hQ2u : IsUnit Q2 := isUnit_midBlock ⟨⟨T2i, T2, hT2iT2, hT2T2i⟩, rfl⟩
+  have hrow (B : Mat4) (j : Fin 4) := midBlock_mul_apply (T2 0 0) (T2 0 1) (T2 1 0) (T2 1 1) B j
+  have hcol (B : Mat4) (i : Fin 4) :=
+    mul_midBlock_apply (T2i 0 0) (T2i 0 1) (T2i 1 0) (T2i 1 1) (P2 * B) i
+  obtain ⟨-, -, h10, h11⟩ := entries_of_mul_eq_one hT2T2i
   let S2 : Submodule ℂ Mat4 := S1.map ((LinearMap.mulRight ℂ Q2).comp (LinearMap.mulLeft ℂ P2))
-  have ha1eq : T2 1 0 = a1 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hT2r1 0
-  have ha2eq : T2 1 1 = a2 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hT2r1 1
   have hS2z (M : Mat4) (hM : M ∈ S2) :
       M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 ∧
       M 3 2 * M 2 0 = 0 ∧ M 3 2 * (M 2 1 * M 1 0 + M 2 2 * M 2 0) = 0 := by
@@ -301,69 +376,34 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
     simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.mulLeft_apply]
     obtain ⟨b13, b23, b33⟩ := hu12 B hBS
     have b30 := hv30 B hBS; obtain ⟨c, hb31, hb32⟩ := hVprop B hBS
-    have h10 := congrFun (congrFun hT2T2i 1) 0
-    have h11 := congrFun (congrFun hT2T2i 1) 1
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue,
-      Fin.reduceEq, ↓reduceIte] at h10 h11
-    have hM31 : (P2 * B * Q2) 3 1 = 0 := by
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P2, Q2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        zero_mul, one_mul, mul_zero, zero_add, add_zero, hb31, hb32]
-      change c * a1 * T2i 0 0 + c * a2 * T2i 1 0 = 0
-      rw [← ha1eq, ← ha2eq]; linear_combination c * h10
-    have hM32_eq : (P2 * B * Q2) 3 2 = c := by
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P2, Q2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        zero_mul, one_mul, mul_zero, zero_add, add_zero, hb31, hb32]
-      change c * a1 * T2i 0 1 + c * a2 * T2i 1 1 = c
-      rw [← ha1eq, ← ha2eq]; linear_combination c * h11
-    have hI3_2 : (P2 * B * Q2) 3 2 * (P2 * B * Q2) 2 0 = 0 := by
-      have hi3 : B 3 1 * B 1 0 + B 3 2 * B 2 0 = 0 := hI3' ⟨B, hBS⟩
-      rw [hb31, hb32] at hi3
-      change c * a1 * B 1 0 + c * a2 * B 2 0 = 0 at hi3
-      rw [← ha1eq, ← ha2eq] at hi3
-      rw [hM32_eq]; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P2, Q2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        zero_mul, mul_zero, zero_add, add_zero]
+    rw [← ha1eq] at hb31; rw [← ha2eq] at hb32
+    have hM32 : (P2 * B * Q2) 3 2 = c := by
+      rw [(hcol B 3).2.2.1, (hrow B 1).2.2, (hrow B 2).2.2, hb31, hb32]
+      linear_combination c * h11
+    have hi3 : B 3 1 * B 1 0 + B 3 2 * B 2 0 = 0 := hI3' ⟨B, hBS⟩
+    have hi4 : B 3 1 * (B 1 1 * B 1 0 + B 1 2 * B 2 0) +
+        B 3 2 * (B 2 1 * B 1 0 + B 2 2 * B 2 0) = 0 := hI4' ⟨B, hBS⟩
+    rw [hb31, hb32] at hi3 hi4
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [(hcol B 1).2.2.2, (hrow B 3).1, b13, b23, mul_zero, mul_zero, add_zero]
+    · rw [(hcol B 2).2.2.2, (hrow B 3).2.1, b13, b23, mul_zero, mul_zero, add_zero]
+    · rw [(hcol B 3).2.2.2, (hrow B 3).2.2, b33]
+    · rw [(hcol B 3).1, (hrow B 0).2.2, b30]
+    · rw [(hcol B 3).2.1, (hrow B 1).2.2, (hrow B 2).2.2, hb31, hb32]
+      linear_combination c * h10
+    · rw [hM32, (hcol B 2).1, (hrow B 0).2.1]
       linear_combination hi3
-    have hI4_2 : (P2 * B * Q2) 3 2 * ((P2 * B * Q2) 2 1 * (P2 * B * Q2) 1 0 +
-        (P2 * B * Q2) 2 2 * (P2 * B * Q2) 2 0) = 0 := by
-      have hi4 : B 3 1 * (B 1 1 * B 1 0 + B 1 2 * B 2 0) +
-          B 3 2 * (B 2 1 * B 1 0 + B 2 2 * B 2 0) = 0 := hI4' ⟨B, hBS⟩
-      rw [hb31, hb32] at hi4
-      change c * a1 * (B 1 1 * B 1 0 + B 1 2 * B 2 0) +
-        c * a2 * (B 2 1 * B 1 0 + B 2 2 * B 2 0) = 0 at hi4
-      rw [← ha1eq, ← ha2eq] at hi4
-      have e00 := congrFun (congrFun hT2iT2 0) 0; have e01 := congrFun (congrFun hT2iT2 0) 1
-      have e10 := congrFun (congrFun hT2iT2 1) 0; have e11 := congrFun (congrFun hT2iT2 1) 1
-      simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue,
-        Fin.reduceEq, ↓reduceIte] at e00 e01 e10 e11
-      rw [hM32_eq]; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P2, Q2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        zero_mul, mul_zero, zero_add, add_zero]
+    · obtain ⟨e00, e01, e10, e11⟩ := entries_of_mul_eq_one hT2iT2
+      rw [hM32, (hcol B 2).2.1, (hcol B 1).1, (hcol B 2).2.2.1, (hcol B 2).1, (hrow B 1).2.1,
+        (hrow B 2).2.1, (hrow B 0).1, (hrow B 0).2.1]
       linear_combination hi4 + c * (T2 1 0 * B 1 1 + T2 1 1 * B 2 1) * B 1 0 * e00 +
         c * (T2 1 0 * B 1 1 + T2 1 1 * B 2 1) * B 2 0 * e01 +
         c * (T2 1 0 * B 1 2 + T2 1 1 * B 2 2) * B 1 0 * e10 +
         c * (T2 1 0 * B 1 2 + T2 1 1 * B 2 2) * B 2 0 * e11
-    exact ⟨by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b13, b23],
-      by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b13, b23],
-      by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b33],
-      by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b30], hM31, hI3_2, hI4_2⟩
   have hmuNz : ∃ M : S2, M.val 3 2 ≠ 0 := by
     refine ⟨⟨P2 * Bv * Q2, ⟨Bv, hBvS, rfl⟩⟩, ?_⟩
-    have h11 := congrFun (congrFun hT2T2i 1) 1
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue, ↓reduceIte] at h11
     change (P2 * Bv * Q2) 3 2 ≠ 0
-    rw [show (P2 * Bv * Q2) 3 2 = 1 by
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp only [P2, Q2, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        zero_mul, one_mul, mul_zero, zero_add, add_zero]
-      change a1 * T2i 0 1 + a2 * T2i 1 1 = 1; rw [← ha1eq, ← ha2eq]; exact h11]
+    rw [(hcol Bv 3).2.2.1, (hrow Bv 1).2.2, (hrow Bv 2).2.2, ← ha1eq, ← ha2eq, h11]
     exact one_ne_zero
   let muLM : S2 →ₗ[ℂ] ℂ := ⟨⟨fun M => M.val 3 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
   have hM20 (M : S2) : M.val 2 0 = 0 := eq_zero_of_lin_mul_cubic_eq_zero muLM hmuNz
@@ -475,14 +515,12 @@ private theorem allSingular_dim_u_eq_one_v_eq_two
       rw [det_fin_four_row3]; simp [P₁]))
     have hQ₁ : IsUnit Q₁ := (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
       rw [det_fin_four_row3]; simp [Q₁, hκ0]))
+    let α (B : Mat4) : ℂ := (B - B 3 1 • M1 - B 3 2 • M2) 1 1
     have hForm (B : Mat4) (hB : B ∈ S1) :
-        let K := B - B 3 1 • M1 - B 3 2 • M2
         (∀ i : Fin 3, (P₁ * B * Q₁) i.castSucc 3 = 0) ∧
-        (P₁ * B * Q₁) 0 0 = 0 ∧ (P₁ * B * Q₁) 0 1 = K 1 1 ∧ (P₁ * B * Q₁) 0 2 = B 3 1 ∧
-        (P₁ * B * Q₁) 1 0 = -K 1 1 ∧ (P₁ * B * Q₁) 1 1 = 0 ∧ (P₁ * B * Q₁) 1 2 = B 3 2 ∧
-        (P₁ * B * Q₁) 2 0 = -B 3 1 ∧ (P₁ * B * Q₁) 2 1 = -B 3 2 ∧ (P₁ * B * Q₁) 2 2 = 0 ∧
-        (P₁ * B * Q₁) 3 3 = B 0 3 := by
-      intro K
+        ∀ i j : Fin 3, (P₁ * B * Q₁) i.castSucc j.castSucc =
+          (Matrix.of ![![0, α B, B 3 1], ![-α B, 0, B 3 2], ![-B 3 1, -B 3 2, 0]] : Mat3) i j := by
+      let K := B - B 3 1 • M1 - B 3 2 • M2
       have hKS : K ∈ S1 := S1.sub_mem (S1.sub_mem hB (S1.smul_mem _ hM1S)) (S1.smul_mem _ hM2S)
       obtain ⟨hK12, hK21, hK22⟩ := hKer ⟨K, hKS⟩
         (by change K 3 1 = 0; simp [K, hM1v.1, hM2v.1])
@@ -501,40 +539,62 @@ private theorem allSingular_dim_u_eq_one_v_eq_two
       have b22 : B 2 2 = K 1 1 - q * B 3 1 := by
         have h : K 2 2 = B 2 2 - B 3 1 * M1 2 2 - B 3 2 * M2 2 2 := rfl
         rw [hK22, hM1_22, hM2v.2.2] at h; linear_combination -h
-      have hcol3 : ∀ i : Fin 3, (P₁ * B * Q₁) i.castSucc 3 = 0 := fun i => by
-        simp only [Matrix.mul_apply, Fin.sum_univ_four]
-        fin_cases i <;> simp [P₁, Q₁, b13, b23, b33]
-      refine ⟨hcol3, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-        (simp only [Matrix.mul_apply, Fin.sum_univ_four];
-         simp only [P₁, Q₁, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-           b10, b20, b11, b12, b21, b22, hv30 B hB, b13, b23, b33];
-         field_simp [hκ0]; ring)
-    refine Or.inr ⟨P₁, Q₁, hP₁, hQ₁, fun B hB => ?_, fun K hK => ?_, ?_⟩
-    · obtain ⟨hc3, e00, e01, e02, e10, e11, e12, e20, e21, e22, _⟩ := hForm B hB
-      refine ⟨hc3, fun i j => ?_⟩
-      fin_cases i <;> fin_cases j <;>
-        simp [e00, e01, e02, e10, e11, e12, e20, e21, e22]
-    · have hdiag (i : Fin 3) : K i i = 0 := (mul_eq_zero.mp (show (2 : ℂ) * K i i = 0 by
-        have h := congrFun (congrFun hK i) i
-        simp only [Matrix.transpose_apply, Matrix.neg_apply] at h
-        linear_combination h)).resolve_left two_ne_zero
-      have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hK i) j
-      let B : Mat4 := K 0 1 • Matrix.diagonal ![1, 1, 1, 0] + K 0 2 • M1 + K 1 2 • M2
+      have hr (j : Fin 4) := signedCycle_mul_apply B j
+      have hc (i : Fin 4) := mul_shearedCycle_apply (p / κ) (q / κ) (1 / κ) (P₁ * B) i
+      have hp : κ * (p / κ) = p := mul_div_cancel₀ p hκ0
+      have hq : κ * (q / κ) = q := mul_div_cancel₀ q hκ0
+      have h1 : κ * (1 / κ) = 1 := mul_div_cancel₀ 1 hκ0
+      refine ⟨fun i => ((hc i.castSucc).2.2.2).trans ?_, fun i j => ?_⟩
+      · exact match i with
+          | 0 => (hr 3).1.trans b23
+          | 1 => (hr 3).2.1.trans (by rw [b13, neg_zero])
+          | 2 => (hr 3).2.2.1.trans (by rw [b33, neg_zero])
+      · match i, j with
+        | 0, 0 =>
+          refine (hc 0).1.trans ?_
+          rw [(hr 0).1, (hr 1).1, b20, b21]
+          change _ = 0; linear_combination B 3 1 * hp
+        | 0, 1 =>
+          refine (hc 0).2.1.trans ?_
+          rw [(hr 0).1, (hr 2).1, b20, b22]
+          change _ = K 1 1; linear_combination B 3 1 * hq
+        | 0, 2 =>
+          refine (hc 0).2.2.1.trans ?_
+          rw [(hr 0).1, b20]
+          change _ = B 3 1; linear_combination B 3 1 * h1
+        | 1, 0 =>
+          refine (hc 1).1.trans ?_
+          rw [(hr 0).2.1, (hr 1).2.1, b10, b11]
+          change _ = -K 1 1; linear_combination B 3 2 * hp
+        | 1, 1 =>
+          refine (hc 1).2.1.trans ?_
+          rw [(hr 0).2.1, (hr 2).2.1, b10, b12]
+          change _ = 0; linear_combination B 3 2 * hq
+        | 1, 2 =>
+          refine (hc 1).2.2.1.trans ?_
+          rw [(hr 0).2.1, b10]
+          change _ = B 3 2; linear_combination B 3 2 * h1
+        | 2, 0 =>
+          refine (hc 2).1.trans ?_
+          rw [(hr 0).2.2.1, (hr 1).2.2.1, hv30 B hB, neg_zero, zero_mul, zero_add]; rfl
+        | 2, 1 =>
+          refine (hc 2).2.1.trans ?_
+          rw [(hr 0).2.2.1, (hr 2).2.2.1, hv30 B hB, neg_zero, zero_mul, zero_add]; rfl
+        | 2, 2 =>
+          refine (hc 2).2.2.1.trans ?_
+          rw [(hr 0).2.2.1, hv30 B hB, neg_zero, zero_mul]; rfl
+    refine Or.inr (isRowBorderedSkewThree_of_forall hP₁ hQ₁ hForm (fun x y z => ?_)
+      ⟨B₀', hB₀'S, ?_⟩)
+    · let B : Mat4 := x • Matrix.diagonal ![1, 1, 1, 0] + y • M1 + z • M2
       have hBS : B ∈ S1 :=
         S1.add_mem (S1.add_mem (S1.smul_mem _ hES1) (S1.smul_mem _ hM1S)) (S1.smul_mem _ hM2S)
-      obtain ⟨_, e00, e01, e02, e10, e11, e12, e20, e21, e22, _⟩ := hForm B hBS
-      have hB31 : B 3 1 = K 0 2 := by simp [B, hM1v.1, hM2v.1]
-      have hB32 : B 3 2 = K 1 2 := by simp [B, hM1v.2.1, hM2v.2.1]
-      have hK11 : (B - B 3 1 • M1 - B 3 2 • M2) 1 1 = K 0 1 := by
-        rw [hB31, hB32]; simp [B, hM1v.2.2]
-      rw [hK11] at e01 e10
-      refine ⟨B, hBS, fun i j => ?_⟩
-      fin_cases i <;> fin_cases j <;>
-        simp [e00, e01, e02, e10, e11, e12, e20, e21, e22, hB31, hB32,
-          hdiag 0, hdiag 1, hdiag 2, hoff 0 1, hoff 0 2, hoff 1 2]
-    · refine ⟨B₀', hB₀'S, ?_⟩
-      rw [(hForm B₀' hB₀'S).2.2.2.2.2.2.2.2.2.2, hB01]; exact one_ne_zero
+      have hB31 : B 3 1 = y := by simp [B, hM1v.1, hM2v.1]
+      have hB32 : B 3 2 = z := by simp [B, hM1v.2.1, hM2v.2.1]
+      refine ⟨B, hBS, ?_, hB31, hB32⟩
+      change (B - B 3 1 • M1 - B 3 2 • M2) 1 1 = x
+      rw [hB31, hB32]; simp [B, hM1v.2.2]
+    · rw [(mul_shearedCycle_apply _ _ _ _ 3).2.2.2, (signedCycle_mul_apply B₀' 3).2.2.2, hB01]
+      exact one_ne_zero
 
 /-- For a kernel-free all-singular subspace `S ⊆ M_4(ℂ)` containing `diag(1, 1, 1, 0)` whose
 border column `M ↦ (M 0 3, M 1 3, M 2 3)` spans a 1-dimensional subspace of `ℂ³`, either `S`

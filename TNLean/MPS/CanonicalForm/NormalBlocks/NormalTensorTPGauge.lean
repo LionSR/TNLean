@@ -3,13 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.KrausGauge
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.CanonicalForm.Definitions
 import QICLean.Channel.Irreducible.SpectralRadius
-import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Trace-preserving Perron gauges of normal tensors
@@ -43,6 +50,8 @@ The physical alphabet is an arbitrary finite type.
 * Pérez-García--Verstraete--Wolf--Cirac, arXiv:1708.00029, lines 313--332.
 * Wolf, *Quantum Channels & Operations*, Theorem 6.3.
 -/
+
+@[expose] public section
 
 open MPTensor
 

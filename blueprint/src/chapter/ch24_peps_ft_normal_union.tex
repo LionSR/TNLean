@@ -232,20 +232,6 @@ every finite union of injective regions.
     $\partial(A\cup B)$ (from $D_f>0$) then gives $c_\rho=0$ for all $\rho$.
 \end{proof}
 
-\begin{lemma}[Finite disjoint union of injective regions]%
-    \label{lem:peps_injectiveRegion_biUnion_disjoint}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_biUnion_disjoint}
-    \leanok
-    \uses{lem:peps_injectiveRegion_union_disjoint}
-    If $(R_i)_{i\in s}$ is a nonempty finite family of pairwise-disjoint regions
-    with $\inj(R_i)$ for all $i\in s$ and $D_f>0$ for all $f$, then
-    $\inj\bigl(\bigcup_{i\in s} R_i\bigr)$.
-\end{lemma}
-\begin{proof}\leanok
-    Induct on $s\neq\varnothing$, using
-    Lemma~\ref{lem:peps_injectiveRegion_union_disjoint} at the induction step.
-\end{proof}
-
 \begin{lemma}[Finite union of injective regions]%
     \label{lem:peps_injectiveRegion_biUnion}
     \lean{TNLean.PEPS.regionBlockedTensorInjective_biUnion_overlap}

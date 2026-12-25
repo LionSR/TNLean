@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.ManyBody.Sites.Lattice.Ring
@@ -34,13 +38,14 @@ is supplied as a hypothesis.
 Source: arXiv:1703.09188, StandardForm/SF and Appendix eq:appendix-1,
 lines 603–622 and 2300–2306.
 
-**Scope restriction (supplied standard form):** These results consume
-actual MPU unitarity, a positive block length and supplied two-site
-standard-form data, and their neighbourhoods are measured in that block
-length. The standard-form construction from bare MPU data and the source
-bond-dimension radius remain separate. See
+**Scope restriction (supplied standard form):** These results consume actual MPU unitarity, a
+positive block length and supplied two-site standard-form data, and their neighbourhoods are
+measured in that block length. A general matrix product unitary is treated in
+`SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
+
+@[expose] public section
 
 section
 

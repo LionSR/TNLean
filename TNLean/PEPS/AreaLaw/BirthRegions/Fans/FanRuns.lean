@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 import QICLean.Algebra.Combinatorics.IndexInduction
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.SetTheory.Cardinal.Finite
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!
@@ -54,6 +53,8 @@ Auxiliary to OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `10-geometry.tex`, lines 299–318 and 732–740;
 the template fields are those of Definition 9.3 (`scanner:template`).
 -/
+
+@[expose] public section
 
 open ManyBody (Template dyadicCell dyadicCell_dist_le integerPoint)
 

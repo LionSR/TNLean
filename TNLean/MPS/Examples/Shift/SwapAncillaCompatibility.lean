@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+module
+
+public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Obstructions to dimension-only swap stabilization
@@ -26,6 +29,8 @@ of the source's symmetry-comparison lemma. Source: arXiv:1703.09188,
 `def:equivalent-symmetry`, lines 1356--1366, and `lemma:sym-trafo-swap`,
 lines 2065--2085; see `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

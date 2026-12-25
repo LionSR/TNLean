@@ -3,19 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.Channel.Gluing.BoundaryGluing
 import QICLean.Channel.Gluing.LeadingEigenvectorBounds
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.Channel.Schmidt.TrimmingEnergy
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 import QICLean.Channel.Schmidt.TrimmedWitness
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 
 /-!
 # Gluing a left state at a cut of the chain
@@ -108,6 +112,8 @@ argument. Documented in the QICLean note
   gapped local Hamiltonians*, arXiv:1307.5143v1, `References/1307.5143/algo53.tex`: Lemma
   `l:within`, lines 509–515.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono)
 

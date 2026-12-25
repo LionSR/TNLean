@@ -3,12 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Long-interval fourth-order soft-truncated `Generate` MPO word family for the low-density tree
@@ -34,12 +46,12 @@ intervals `[p, r)` (`4 ℓ < r - p`) at the tightened `1 / 10000` calibration of
 This supports ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437) and
 `t:alg2` (lines 1869–1878).
 
-**Scope restriction (long intervals, running time, and lower-estimate convention):** long intervals
-satisfy `4 ℓ < r - p`, computational running time is outside scope, and soft-truncation centers
-satisfy the one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
-`docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+The condition `4 ℓ < r - p` is removed, and the one-sided centres `e_j - 10 ≤ pc_j ≤ e_j` of
+Definition `def:soft-trunc` (lines 1178–1187) are eliminated from the statement, in
+`TNLean.MPS.AreaLaw.ALVV.exists_regional_improving_mpo_family`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix TNLean.MPS.AreaLaw
@@ -73,12 +85,7 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
   let J := interval L p0 r0
   let midConfig := J → Fin q
   let extConfig := {v // v ∉ J} → Fin q
-  let split := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-  let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-    ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-      (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-    (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-      (EuclideanSpace ℂ midConfig))
+  let Tm := Entropy.regionTensorCoordinates q J
   let _ : Nonempty (Fin L → Fin q) :=
     ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
   let hRaw : Φ.hamiltonian.IsHermitian :=
@@ -127,7 +134,8 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
 
 /-! ## Per-cutoff window bracketing and word-power viability -/
 
-private lemma spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Below the least eigenvalue the low-energy space is zero. -/
+theorem spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {c : ℝ}
     (hc : c < minEigenvalue hH) :
     Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c = ⊥ := by
@@ -252,12 +260,7 @@ theorem soft_ld_tree_window_closeness_and_viability
     let J := interval L p0 r0
     let midConfig := J → Fin q
     let extConfig := {v // v ∉ J} → Fin q
-    let split := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-    let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-      ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-        (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-        (EuclideanSpace ℂ midConfig))
+    let Tm := Entropy.regionTensorCoordinates q J
     let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
     ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
       0 ≤ Delta ∧ Tlo ≤ Thi ∧
@@ -278,7 +281,7 @@ theorem soft_ld_tree_window_closeness_and_viability
           Submodule.IsViable (F := EuclideanSpace ℂ extConfig)
             (Delta ^ pow / (1 - delta) ^ 2) grow
             (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  intro ell k Dc Dsingle J midConfig extConfig split Tm config
+  intro ell k Dc Dsingle J midConfig extConfig Tm config
   have : Nonempty (Fin L → Fin q) := config
   by_cases h3w : 3 * w ≤ eta
   · let g := min w 1
@@ -337,7 +340,7 @@ theorem soft_ld_tree_window_closeness_and_viability
         exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
           (by norm_num)),
       hstrict, ?_⟩
-    exact soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
+    exact soft_low_density_chebyshev_word_power_viability J Ghat hGhat W hpoly c0 c1
       (Msoft + xi) hsep hend hNorm
   · push Not at h3w
     exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w Tm W
@@ -428,7 +431,7 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
       simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ bond + 2))] using hWbond_max
     refine ⟨n, W, hnD, hWbond, ?_⟩
     unfold IsSoftLDLongIntervalWordFamily
-    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' midConfig' extConfig' split' Tm'
+    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' midConfig' extConfig' Tm'
       config hRaw G
     have : Nonempty (Fin (N + 1) → Fin q) := config
     refine ⟨a, b, hab, hb, ?_⟩

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.NestedPatchApproximation
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchApproximation
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 import TNLean.PEPS.Approximation.NestedPatches.NestedCylinderSquarePatch
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive square patches from the square entropy area law
@@ -26,6 +30,8 @@ states*, Proposition 4.1, `03-patches.tex`, lines 26–54 and 534–603, revisio
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dependentRegionCylinder)
 open Real (mul_rpow_le_succ_rpow_of_le_log)

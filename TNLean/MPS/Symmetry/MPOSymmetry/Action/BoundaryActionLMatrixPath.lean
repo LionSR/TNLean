@@ -3,11 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Analysis.Calculus.MatrixFrameDeriv
 import QICLean.Analysis.Calculus.MatrixLinearODE
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 import QICLean.Analysis.Exponential.UnitaryEvolution
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Complex.RealDeriv
+import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 
 /-!
 # The L-symbols along a differentiable symmetric path
@@ -83,6 +93,8 @@ line 1551: the source does not state boundedness or continuous
 differentiability of the generators.
 -/
 
+@[expose] public section
+
 section
 
 open Filter Topology
@@ -99,13 +111,6 @@ private theorem hasDerivAt_idKron_entries {m n : ℕ} (E : ℕ) {t : ℝ}
     HasDerivAt (fun s ↦ idKron E (V s) i j) (idKron E V' i j) t := by
   simp only [idKron, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
   exact (hV _ _).const_mul _
-
-private theorem hasDerivAt_kronId_entries {m n : ℕ} (E : ℕ) {t : ℝ}
-    {V : ℝ → Matrix (Fin m) (Fin n) ℂ} {V' : Matrix (Fin m) (Fin n) ℂ}
-    (hV : ∀ i j, HasDerivAt (fun s ↦ V s i j) (V' i j) t) (i : Fin (m * E)) (j : Fin (n * E)) :
-    HasDerivAt (fun s ↦ kronId (V s) E i j) (kronId V' E i j) t := by
-  simp only [kronId, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
-  exact (hV _ _).mul_const _
 
 private theorem hasDerivAt_const_entries {m n : Type*} {t : ℝ} (C : Matrix m n ℂ) (i : m)
     (j : n) : HasDerivAt (fun _ : ℝ ↦ C i j) ((0 : Matrix m n ℂ) i j) t :=
@@ -141,7 +146,7 @@ private theorem sequentialActionAnalysis_eq_sum_actionLMatrix
         (fusionThenActionAnalysis VF VA a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩ :
           Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ) := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   have h := actionLMatrix_analysis VF WF VA WA hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL
     hSpan
   refine Matrix.ext fun (u : Fin (D y)) w ↦ ?_

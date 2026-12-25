@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.OverlappingLiftAlgebra
+module
+
+public import QICLean.Entropy.Recovery.HayashiMarkovStructure
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Entropy.StrongSubadditivity.PositiveOverlappingProduct
 import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
 import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
+import QICLean.Algebra.Kronecker.OverlappingLiftAlgebra
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Four-cycle quantum Markov structure of a commuting Gibbs state
@@ -25,6 +31,8 @@ positive-overlapping-product criterion.
   lines 829--850.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open ManyBody
 
@@ -34,7 +42,7 @@ variable {d : ℕ}
 
 /-- Decode the noncontiguous middle subsystem (B=\{1,3\}) from one basis
 label. -/
-private def fourCycleMiddlePair (d : ℕ) (b : Fin (d * d)) : Fin d × Fin d :=
+def fourCycleMiddlePair (d : ℕ) (b : Fin (d * d)) : Fin d × Fin d :=
   (finProdFinEquiv (m := d) (n := d)).symm b
 
 /-- The four-site regrouping (A=\{0\}), (B=\{1,3\}), (C=\{2\}).

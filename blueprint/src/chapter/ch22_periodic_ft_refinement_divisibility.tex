@@ -112,34 +112,10 @@
     follows because the first power of a linear map is the map itself.
 \end{proof}
 
-\begin{lemma}[Coordinates for a cyclic step]
-    \label{thm:periodic_step_coordinates}
-    \lean{Fin.stepOrbit_bijective, Fin.stepOrbitEquiv, Fin.stepOrbitEquiv_add_one}
-    \leanok
-    Let $m>0$, $p\geq0$, and $r=\gcd(m,p)$. Every residue $u$ modulo $m$
-    has a unique expression $u=\alpha+pk\pmod m$, with
-    $0\leq\alpha<r$ and $0\leq k<m/r$.
-    In these coordinates from
-    \cite[proof of Theorem~4.1]{DeLasCuevas2017Irreducible}, adding $p$
-    preserves $\alpha$ and increments $k$ by one modulo $m/r$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Coordinates for a cyclic step'']{QICLean2026Blueprint}.
-    If two such expressions agree modulo $m$, reduction modulo $r$
-    identifies their representatives $\alpha$. Cancelling that common
-    representative gives $pk=pk'\pmod m$, hence $k=k'\pmod{m/r}$.
-    Their bounds imply $k=k'$. There are $r(m/r)=m$ pairs of coordinates,
-    so this injective map to the $m$ residues is also surjective.
-    Since $m$ divides $p(m/r)$, reducing $k+1$ modulo $m/r$ does not
-    change $\alpha+p(k+1)$ modulo $m$.
-\end{proof}
-
 \begin{definition}[Projections for a prescribed blocking length]
     \label{def:periodic_step_orbit_projection}
     \lean{MPSTensor.stepOrbitProjection}
     \leanok
-    \uses{thm:periodic_step_coordinates}
     Let $m>0$, $p\ge0$, $r=\gcd(m,p)$, and let $P_u$ be projections indexed
     modulo $m$. For $0\le\alpha<r$, define the grouped projections of
     \cite[Lemma~6]{DeLasCuevas2017Irreducible} by
@@ -170,7 +146,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_step_coordinates,thm:commuting_projection_block_decomp_isometry}
+    \uses{thm:commuting_projection_block_decomp_isometry}
     The step coordinates partition the original projections, so the $Q_\alpha$
     are mutually orthogonal nonzero projections summing to $\Id_D$.
     Iterating $P_uA^i=A^iP_{u+1}$ over a word of length $p$ shifts the
@@ -371,7 +347,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_adjoint_fixed_gcd,thm:periodic_step_coordinates,thm:transfer_map_irreducible_of_tensor}
+    \uses{thm:periodic_adjoint_fixed_gcd, thm:transfer_map_irreducible_of_tensor}
     The projections $R_j=F^j(Q_\alpha)$, for $0\le j<r$, are pairwise
     orthogonal and sum to $\Id_D$, since their cyclic-sector indices
     partition $\Z_m$. The letter relation gives
@@ -410,12 +386,11 @@
     \label{thm:periodic_orbit_phase_products}
     \lean{Fin.exists_stepOrbit_phases}
     \leanok
-    \uses{thm:periodic_step_coordinates}
     Let $G$ be an abelian group, $m>0$, $p\ge0$, $r=\gcd(m,p)$,
     and $q=m/r$. Suppose $c_\alpha\in G$ satisfies $c_\alpha^q=1$
     for every $0\le\alpha<r$. There are $b_u\in G$, indexed modulo
     $m$, such that, writing $u=\alpha_u+pk_u$ for the coordinates of
-    Lemma~\ref{thm:periodic_step_coordinates},
+    Lemma~\cite[``Coordinates for a cyclic step'']{QICLean2026Blueprint},
     \begin{align}
         \prod_{j=0}^{p-1}b_{u+j} & = c_{\alpha_u}.
         \label{eq:periodic_orbit_phase_product}
@@ -426,7 +401,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_step_coordinates}
     Put $f_u=c_{\alpha_u}^{k_u}$ and $b_u=f_{u+1}/f_u$.
     The coordinate shift and $c_\alpha^q=1$ give
     $f_{u+p}=c_{\alpha_u}f_u$, including when $k_u=q-1$.
@@ -493,7 +467,6 @@
     \label{thm:periodic_orbit_phase_tensor}
     \lean{MPSTensor.exists_isLeftCanonical_evalWord_eq_sum_orbit_phases}
     \leanok
-    \uses{thm:periodic_step_coordinates}
     Let $A$ be left canonical and $m>0$. Suppose the Hermitian projections
     $P_u$ satisfy $P_uP_v=\delta_{uv}P_u$, $\sum_uP_u=\Id$, and
     $P_uA^i=A^iP_{u+1}$. Let $p\ge0$, $r=\gcd(m,p)$, and
@@ -729,7 +702,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:irreducible_left_canonical_periodic,thm:periodic_choi_rank_kraus_span}
+    \uses{thm:irreducible_left_canonical_periodic}
     The Kraus matrices for $\mathcal F$ are the matrix units between
     consecutive sectors, divided by the square root of the output-sector
     dimension. They are linearly independent. The analogous two-step
@@ -775,7 +748,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_choi_rank_kraus_span,thm:periodic_refinement_from_bounded_root}
+    \uses{thm:periodic_refinement_from_bounded_root}
     Summing $K_j^*K_j$ gives $I_7$. The seven Kraus matrices are
     linearly independent, as seen from their entries at
     $(1,0),(2,0),(3,1),(5,3),(5,4),(6,5),(0,6)$.
@@ -806,62 +779,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{thm:periodic_refinement_from_blocked_transfer}.
 \end{proof}
 
-\begin{lemma}[Choi rank and the Kraus span]
-    \label{thm:periodic_choi_rank_kraus_span}
-    \lean{Channel.choiRank_mapLM_eq_finrank_span,
-        Channel.choiRank_mapLM_eq_finrank_wordSpan_one}
-    \leanok
-    Let $\mathcal F(X)=\sum_a A^aX(A^a)^*$, and let
-    $S=\spn_{\C}\{A^a\}_a$. The Choi rank of $\mathcal F$ is
-    $\dim_{\C}S$, including when the bond space is zero dimensional.
-\end{lemma}
-
-\begin{proof}\leanok
-    In positive bond dimension, let $C$ have columns equal to the
-    vectorized Kraus operators, multiplied by the common nonzero
-    normalization of the Choi matrix. That matrix is $CC^*$, whose rank
-    is the rank of $C$. Vectorization preserves the dimension of the
-    Kraus span. In dimension zero, both ranks are zero.
-\end{proof}
-
-\begin{lemma}[Rank under an injective positive map]
-    \label{thm:periodic_injective_positive_rank}
-    \lean{Matrix.rank_le_rank_map_of_injective_positive,
-        Matrix.rank_le_rank_map_of_injective_positive_fintype}
-    \leanok
-    Let $\Phi:M_D(\C)\to M_D(\C)$ be an injective positive linear map.
-    If $A\ge0$, then $\operatorname{rank}A\le\operatorname{rank}\Phi(A)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The positive matrices bounded above by a positive multiple of $A$
-    span the matrix algebra on its support. Positivity carries this span
-    into the analogous span for $\Phi(A)$. Their complex dimensions are
-    $(\operatorname{rank}A)^2$ and $(\operatorname{rank}\Phi(A))^2$,
-    respectively, so injectivity gives the inequality.
-\end{proof}
-
-\begin{lemma}[Choi rank under injective composition]
-    \label{thm:periodic_injective_composition_choi_rank}
-    \lean{Channel.choiRank_le_comp_of_injective,
-        Channel.choiRank_le_pow_of_injective}
-    \leanok
-    Let $\mathcal F$ and $\mathcal G$ be completely positive maps on
-    $M_D(\C)$, and suppose $\mathcal F$ is injective. Then
-    $\operatorname{rank}C_{\mathcal G}\le
-        \operatorname{rank}C_{\mathcal F\circ\mathcal G}$.
-    Consequently $\operatorname{rank}C_{\mathcal F}\le
-        \operatorname{rank}C_{\mathcal F^p}$ for every $p>0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:periodic_injective_positive_rank}
-    Apply Lemma~\ref{thm:periodic_injective_positive_rank} to the
-    injective positive map $\mathcal F\otimes\mathrm{id}$ and the
-    positive Choi matrix $C_{\mathcal G}$. The image is
-    $C_{\mathcal F\circ\mathcal G}$. Iteration gives the power inequality.
-\end{proof}
-
 \begin{lemma}[Refinement for an invertible transfer map]
     \label{thm:periodic_refinement_injective_transfer}
     \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_injective}
@@ -873,7 +790,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_injective_composition_choi_rank,thm:periodic_refinement_from_bounded_root}
+    \uses{thm:periodic_refinement_from_bounded_root}
     Any channel root $\mathcal F$ with $\mathcal F^p=\mathcal E_B$ is
     invertible, so the preceding theorem gives
     $\operatorname{rank}C_{\mathcal F}\le
@@ -924,7 +841,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_choi_rank_kraus_span,thm:periodic_root_word_span_dimension,thm:periodic_refinement_from_bounded_root}
+    \uses{thm:periodic_root_word_span_dimension, thm:periodic_refinement_from_bounded_root}
     If $S$ is the Kraus span of $A$, the preceding two theorems give
     \begin{align}
         \operatorname{rank}_{\mathrm{Choi}}\mathcal E_A
@@ -967,7 +884,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_qubit_singular_span_dimension,thm:periodic_root_word_span_dimension,thm:periodic_choi_rank_kraus_span,thm:periodic_injective_composition_choi_rank}
+    \uses{lem:periodic_qubit_singular_span_dimension, thm:periodic_root_word_span_dimension}
     Put $r=\operatorname{rank}_{\mathrm{Choi}}\mathcal F$ and
     $s=\operatorname{rank}_{\mathrm{Choi}}\mathcal F^p$.
     If $s\le1$, the power has one normalized Kraus matrix and is
@@ -1357,35 +1274,63 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     gives $\tr H(X)=0$ for every $X\in\MD$.
 \end{proof}
 
-\begin{lemma}[Refinement from a supported Choi-face perturbation direction]
-    \label{lem:periodic_refinement_supported_choi_direction}
-    \lean{MPSTensor.isPRefinable_of_supported_annihilating_root_direction,
-        MPSTensor.isPRefinable_of_supported_anticommuting_root_direction}
+A root of small Kraus rank can be selected whenever sufficiently many roots lie on
+a common linear family. The reason is a dimension count in the positive cone.
+
+\begin{lemma}[Low-rank points of affine sections of the positive cone]
+    \label{lem:affine_section_low_rank}
+    \lean{Matrix.PosSemidef.exists_add_mem_rank_sq_le}
     \leanok
-    \uses{def:p_refinable}
+    Let $G\in\MN{r}$ be positive semidefinite and let $\mathcal V$ be a real
+    vector space of traceless Hermitian matrices in $\MN{r}$. Some $G+H$ with
+    $H\in\mathcal V$ is positive semidefinite with
+    $(\operatorname{rank}(G+H))^2\le r^2-\dim_{\R}\mathcal V$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_local_rank_reduction}
+    The matrices with the trace of $G$ whose class modulo
+    $\mathcal V\oplus\R\,\Id_r$ is that of $G$ form $G+\mathcal V$. These are
+    $1+(r^2-\dim_{\R}\mathcal V-1)$ real linear constraints on Hermitian
+    matrices, and a positive semidefinite solution of minimal rank $m$ satisfies
+    $m^2\le r^2-\dim_{\R}\mathcal V$
+    (Lemma~\ref{lem:peps_local_rank_reduction}): otherwise a traceless Hermitian matrix supported on
+    its range lies in $\mathcal V$, and one moves along it to the boundary of the
+    cone.
+\end{proof}
+
+\begin{lemma}[Root selection in a linear family]
+    \label{lem:periodic_refinement_null_family}
+    \lean{MPSTensor.isPRefinable_of_affine_root_family,
+        MPSTensor.isPRefinable_of_null_family}
+    \leanok
+    \uses{def:p_refinable,lem:affine_section_low_rank}
     Let $B$ have physical dimension $d$ and positive bond dimension $D$, let
-    $p\ge2$, and let $\mathcal F$ be a channel on $\MD$ with $\E_B=\mathcal F^p$
-    and $\operatorname{rank}C_{\mathcal F}\le d+1$. Let $\mathcal K$ be a
-    complex-linear endomorphism of $\MD$ with $\tr\mathcal K(X)=0$ for every
-    $X$, and suppose $C_{\mathcal F}=VGV^\dagger$ and
-    $C_{\mathcal K}=VJV^\dagger$ for an isometry $V^\dagger V=\Id_r$, a
-    positive definite $G\in\MN{r}$, and a nonzero Hermitian $J\in\MN{r}$. If
-    either $\mathcal F\mathcal K=\mathcal K\mathcal F=\mathcal K^2=0$, or else
-    $\mathcal F\mathcal K+\mathcal K\mathcal F=0$, $\mathcal K^2=0$, and
-    $\mathcal F^2\mathcal K=0$, then $B$ is $p$-refinable.
+    $p>0$, and let $\mathcal F$ be a completely positive map on $\MD$ with
+    $\E_B=\mathcal F^p$. Let $V$ be an isometry from $\C^r$ with
+    $C_{\mathcal F}\in V\MN{r}V^\dagger$, and let $\mathcal V$ be a real vector
+    space of complex-linear endomorphisms $\mathcal H$ of $\MD$ with
+    $C_{\mathcal H}=VJV^\dagger$ for a traceless Hermitian $J$. If
+    \begin{align}
+        (\mathcal F+\mathcal H)^p & =\E_B\quad(\mathcal H\in\mathcal V),
+        \qquad r^2<(d+1)^2+\dim_{\R}\mathcal V,
+        \notag
+    \end{align}
+    then $B$ is $p$-refinable. For $p\ge2$ the first condition holds if every
+    $\mathcal H\in\mathcal V$ satisfies
+    $\mathcal F\mathcal H+\mathcal H\mathcal F=0$, $\mathcal H^2=0$ and
+    $\mathcal F^2\mathcal H=0$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:periodic_refinement_from_bounded_root}
-    In the annihilating case~\cite[``Channel rank reduction inside a supported Choi face'']{QICLean2026Blueprint},
-    and in the anticommuting case~\cite[``Channel rank reduction along a coupled direction'']{QICLean2026Blueprint},
-    yield a nonzero real $t$ such that $\mathcal F+t\mathcal K$ is a channel
-    with $(\mathcal F+t\mathcal K)^p=\mathcal F^p=\E_B$ and
-    $\operatorname{rank}C_{\mathcal F+t\mathcal K}<\operatorname{rank}C_{\mathcal F}\le d+1$.
-    Hence $\operatorname{rank}C_{\mathcal F+t\mathcal K}\le d$, so choosing a
-    minimal Kraus representation of $\mathcal F+t\mathcal K$ and applying
-    Lemma~\ref{thm:periodic_refinement_from_bounded_root} proves
-    $p$-refinability of $B$.
+    Apply Lemma~\ref{lem:affine_section_low_rank} to
+    $V^\dagger C_{\mathcal F}V$ and the matrices $J$. The resulting
+    $\mathcal F+\mathcal H$ is a completely positive root of $\E_B$ of Choi rank
+    at most $d$, and Lemma~\ref{thm:periodic_refinement_from_bounded_root}
+    applies. For the last assertion, expand $(\mathcal F+\mathcal H)^p$: the
+    square is $\mathcal F^2$, and $\mathcal F^2\mathcal H=0$ and
+    $\mathcal H\mathcal F^2=0$ remove $\mathcal H$ from all higher powers.
 \end{proof}
 
 \begin{definition}[Diagonal classical-channel endomorphism]
@@ -1774,48 +1719,27 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $B$ is $2$-refinable.
 \end{proof}
 
-\begin{remark}
-    Lemmas~\ref{lem:periodic_qubit_refinement},
-    \ref{lem:periodic_single_block_subspace_product_expansion},
-    \ref{lem:periodic_quartic_and_reducible_quintic_root_rank},
-    \ref{lem:periodic_refinement_unital_root},
-    \ref{lem:periodic_refinement_irreducible_unital_transfer},
-    \ref{lem:periodic_refinement_projected_semigroup}, and
-    \ref{lem:periodic_refinement_supported_choi_direction}, together with
-    Theorem~\ref{thm:periodic_quartic_refinement_equivalence} and
-    Corollary~\ref{cor:periodic_multiblock_quartic_and_reducible_quintic_refinement},
-    establish the converse (and for all single- and multi-block targets of
-    bond dimension $D\le 4$, the full unconditional equivalence) of
-    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} across all qubit targets,
-    all faithful $D\le 4$ targets, all reducible faithful quintic roots, all
-    faithful multi-block roots of arbitrary bond dimension whose irreducible
-    blocks each have dimension at most four (showing that block-mixing
-    irreducibility of the root in
-    Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} is essential), and
-    explicit structural classes in higher dimension.
-    In the opposite direction,
-    Lemmas~\ref{lem:periodic_anticommuting_second_order_perturbation},
-    \ref{lem:periodic_multiblock_trace_rigidity_counterexample},
-    \ref{lem:periodic_nilpotent_deletion_positivity_obstruction},
-    \ref{lem:periodic_primitive_self_loop_rank_reduction},
-    \ref{lem:periodic_nonfaithful_qutrit_obstruction}, and
-    \ref{lem:periodic_multiblock_dim_six_obstruction} record the quadratic
-    obstruction to tangent deformations, the failure of trace-preservation
-    rigidity for multi-block targets, the failure of positivity under nilpotent
-    zero-eigenspace deletion, the persistence of rank-reducing alternative
-    roots for primitive unequal-reset families, the necessity of faithfulness
-    for supplied-root rank bounds at $D=3$, and the minimal multi-block
-    irreducible-form-II supplied-root rank drop at $D=6$. The
-    underlying channel-root rank bounds, irreducible-power rigidity theorems,
-    sparse positive-marginal couplings, connected word-space and orthogonal
-    noise decompositions, isolated- and coupled-corner perturbations, and
-    positive-pencil boundary reductions are formalized in the companion
-    quantum-channel blueprint~\cite{QICLean2026Blueprint}. The unrestricted
-    singular nonunital root-selection problem now remains open strictly for
-    irreducible channel roots at bond dimension $D\ge 4$ outside the
-    $(d-1,1)$-compressed class and for multi-block roots containing an
-    irreducible block of dimension at least four; see
-    \cite{gap:dccsp17_root_kraus_rank_thm41}.
+\begin{remark}[Bounding a root and selecting a root]
+    The converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} needs one root
+    with at most $d$ Kraus operators. The positive results fall into two groups.
+    Either \emph{every} root is bounded, as for invertible, irreducible unital and
+    small-dimensional targets, where $\mathcal F\mapsto\mathcal F^p$ cannot lower
+    the Choi rank; or a root is \emph{selected}, as in
+    Lemmas~\ref{lem:periodic_refinement_projected_semigroup}
+    and~\ref{lem:periodic_refinement_null_family}. The first route has a definite
+    limit: Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} gives an
+    eight-letter target in irreducible form~II with a root of rank nine, so a
+    bound for every root cannot hold beyond physical dimension seven. In all the
+    examples above in which the rank drops, another root of small rank exists.
+
+    Selection cannot proceed by discarding the action on the generalized zero
+    eigenspace, which may destroy positivity
+    (Lemma~\ref{lem:periodic_nilpotent_deletion_positivity_obstruction}), nor by
+    following an arbitrary tangent direction, since a solution of the linearized
+    equation may be obstructed at second order
+    (Lemma~\ref{lem:periodic_anticommuting_second_order_perturbation}). Whether a
+    bounded root always exists is open for $d\ge5$;
+    see~\cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{remark}
 
 \begin{lemma}[Arbitrarily large divisibility orders without a positive square root]
@@ -1989,23 +1913,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \end{align}
 \end{proof}
 
-
-\begin{lemma}[Multiplication of an orthogonal resolution]
-    \label{thm:periodic_orthogonal_resolution_multiplication}
-    \lean{orthogonalProjection_mul_eq_ite_of_sum_eq_one}
-    \leanok
-    If orthogonal projections $P_u$ satisfy $\sum_u P_u=\Id$, then
-    $P_uP_v=\delta_{uv}P_u$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Multiplication of an orthogonal
-        resolution'']{QICLean2026Blueprint}.
-    Each projection is idempotent, $P_u^2=P_u$, and distinct projections in an
-    orthogonal resolution have orthogonal ranges, $P_uP_v=0$ for $u\ne v$.
-\end{proof}
-
 \begin{lemma}[Unitary direct sum from a resolution]
     \label{thm:periodic_unitary_resolution}
     \lean{MPSTensor.exists_unitary_toTensorFromBlocks_of_resolution}
@@ -2055,7 +1962,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{proof}
     \leanok
-    \uses{thm:periodic_unitary_resolution,thm:periodic_orthogonal_resolution_multiplication,thm:periodic_absorb_orbit_gauge,thm:periodic_prescribed_blocking_compression}
+    \uses{thm:periodic_unitary_resolution, thm:periodic_absorb_orbit_gauge,
+        thm:periodic_prescribed_blocking_compression}
     Apply Lemma~\ref{thm:periodic_unitary_resolution} to the orbit
     isometries and set $Z=U\bigl(\bigoplus_ac_a\Id_{D_a}\bigr)U^\dagger$.
     Since $UJ_a$ is the original orbit isometry,
@@ -2264,6 +2172,19 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         =\rho. \notag
     \end{align}
 \end{proof}
+
+The results on small dimension rest on one property of the Kraus span
+$S\subseteq\MN{D}$ of a root. The ranks of $\mathcal F$ and $\mathcal F^p$ are
+$\dim S$ and $\dim S^p$, so one wants $\dim S\le\dim S^p$. This inequality for the
+irreducible blocks of a root does not imply it for their direct sum. The remedy is
+to ask for more: every subspace $K\subseteq S$, not only $S$, should have at least
+as many dimensions after being multiplied by $p-1$ further factors of $S$ in all
+positions. This relative property passes to direct sums by induction on the number
+of blocks (Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}). For one
+irreducible block it follows once some power $S^q$ contains an invertible matrix
+and the finitely many powers $p\le q$ have been checked
+(Lemma~\ref{lem:periodic_word_expansion_criteria}). The dimension enters only
+through the lists of spaces of singular matrices for which an invertible matrix must be found in $S^2$ or $S^3$.
 
 \begin{definition}[Linearized word expansion and word-expanding subspaces]
     \label{def:periodic_word_expand_and_has_word_expansion}
@@ -2975,10 +2896,13 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance}
+    \uses{def:periodic_word_expand_and_has_word_expansion, lem:periodic_word_expansion_invariances,
+        lem:periodic_quartic_word_expansion, lem:periodic_multiblock_word_expansion_lifting,
+        lem:periodic_faithful_complete_reducibility, thm:periodic_irreducible_root_constraints,
+        lem:periodic_root_channel_invariance}
     For~(1), irreducibility of a Kraus family implies irreducibility of its linear span
     $S=\spn_{\C}\{K_i\}$, and word expansion of $S$ together with
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
+    Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) gives
     $\operatorname{rank}C_{\E_K}=\dim S\le\dim W_p(S,S)=\dim S^p=\operatorname{rank}C_{\E_K^p}$.
     For $\mathcal F=\E_K$ on $\MD$ ($D\le 4$), if $\mathcal F^p$ is irreducible then
@@ -2993,7 +2917,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     homomorphism from $\prod_k M_{d_k}(\C)$ into $\MD$ mapping $S$ onto
     $\spn_{\C}\{K_i\}$, so applying
     Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}(1) to the full subspace
-    $S$ together with Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
+    $S$ together with Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) yields
     $\operatorname{rank}C_{\E_K}=\dim S\le\dim S^p=\operatorname{rank}C_{\E_K^p}$.
     Specializing via Lemma~\ref{lem:periodic_quartic_word_expansion}(2) covers irreducible
@@ -3299,13 +3223,17 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
+    \uses{def:periodic_word_expand_and_has_word_expansion, lem:periodic_word_expansion_invariances,
+        lem:periodic_faithful_complete_reducibility, lem:periodic_root_channel_invariance,
+        lem:periodic_quartic_and_reducible_quintic_root_rank,
+        lem:periodic_low_dim_and_skew_word_expansion,
+        lem:periodic_qutrit_and_rank_two_word_expansion}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Representing $\mathcal F=\E_K$ with a minimal
     left-canonical Kraus family $K$ of cardinality $r_0=\operatorname{rank}C_{\mathcal F}\le 4$
     and applying Lemma~\ref{lem:periodic_faithful_complete_reducibility} decomposes $K$
     orthogonally into irreducible blocks $B_k$ indexed by the same cardinality $r_0$. By
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span}, each block's operator span $S_k$
+    Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint}, each block's operator span $S_k$
     satisfies $\dim S_k=\operatorname{rank}C_{\E_{B_k}}\le r_0\le 4$, hence is
     word-expanding by Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) concludes.
@@ -3620,10 +3548,13 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quintic_compressed_and_rank_three_word_expansion,lem:periodic_quartic_word_expansion,lem:periodic_quartic_and_reducible_quintic_root_rank,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_refinement_from_choi_rank_bound,thm:periodic_irreducible_root_constraints,thm:thm_4_1_p_refinement_forward_unit_weights}
+    \uses{lem:periodic_quintic_compressed_and_rank_three_word_expansion,
+        lem:periodic_quartic_word_expansion, lem:periodic_quartic_and_reducible_quintic_root_rank,
+        lem:periodic_word_expansion_invariances, lem:periodic_refinement_from_choi_rank_bound,
+        thm:periodic_irreducible_root_constraints, thm:thm_4_1_p_refinement_forward_unit_weights}
     For~(1), Lemma~\ref{lem:periodic_quintic_compressed_and_rank_three_word_expansion}(2)--(3)
     yields word expansion of the operator span $S$ of $K$, so
-    $\dim S\le\dim W_p(S,S)=\dim S^p$, and Lemma~\ref{thm:periodic_choi_rank_kraus_span}
+    $\dim S\le\dim W_p(S,S)=\dim S^p$, and Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint}
     with Lemma~\ref{lem:periodic_word_expansion_invariances}(5) gives
     $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$.
 
@@ -3930,7 +3861,12 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_dim_five_power_bound,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_low_rank_root_channel_bounds,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
+    \uses{lem:periodic_dim_five_power_bound, lem:periodic_low_dim_and_skew_word_expansion,
+        lem:periodic_low_rank_root_channel_bounds, lem:periodic_faithful_complete_reducibility,
+        lem:periodic_word_expansion_invariances, lem:periodic_root_channel_invariance,
+        lem:periodic_quartic_and_reducible_quintic_root_rank,
+        lem:periodic_refinement_from_choi_rank_bound, lem:periodic_block_sum_posdef_fixed_point,
+        thm:thm_4_1_p_refinement_forward_unit_weights, lem:irreducible_form_ii_block_properties}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical Kraus
     family $K$ for $\mathcal F$ (with operator span $S$) via
@@ -3938,7 +3874,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $V_k$ and irreducible blocks $B_k$ with operator spans $S_k$ obeying
     $\dim S_k^p\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}\le 4$ by
     Lemma~\ref{lem:periodic_low_rank_root_channel_bounds}(2),
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span}, and
+    Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint}, and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5). Contraposition of
     Lemma~\ref{lem:periodic_dim_five_power_bound}(2) forces $\dim S_k\le 4$ for every block
     $k$, whence every $S_k$ is word-expanding by

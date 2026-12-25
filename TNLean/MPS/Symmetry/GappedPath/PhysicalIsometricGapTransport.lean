@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 import QICLean.Spectral.Gap.IsometricGapTransfer
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Noncommuting Hamiltonians under physical isometries
@@ -26,6 +31,8 @@ the included subspace.
 Source context: arXiv:2203.12563, Section 5, physical-space enlargement;
 arXiv:1010.3732, Section II.F.2, isometric physical embeddings.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder InnerProductSpace
 

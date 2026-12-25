@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 
 /-!
 # Actual correlated charge coefficients across a physical cut
@@ -18,6 +19,8 @@ replacing the character pair with independent character insertions.
 Source: SCP10, arXiv:1001.3807, lines 2505–2535 and 2560–2581.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
@@ -25,14 +28,13 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- A literal diagonal insertion with its tail in the region is the actual
 weighted open contraction. Source: SCP10, lines 2449–2486 and 2560–2581. -/
 theorem openRegionWeight_regularEdgeCharacterSite_eq_weighted
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (R : Finset V) (u : Edge Γ → G) (e : Edge Γ) (he : e.val.1 ∈ R)
-    (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
+    (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G) :
     openRegionWeight (groupBondTensor
         (regularEdgeCharacterSite (regularTwistedSite a u) e χ p)) R
         (fun f => Fintype.equivFin G (θ f)) =
@@ -124,7 +126,7 @@ theorem place_mulVec_regularCorrelatedChargeState
     (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : Edge Γ)
     (h₀ : e₀.val.1 ∈ R) (h₁ : e₁.val.1 ∉ R) (k : G)
     (W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
-    (hcols : ∀ (χ : G → ℂ) (p q : G) (θ : RB (Γ := Γ) R → G),
+    (hcols : ∀ (χ : G → ℂ) (p q : G) (θ : RegionBoundaryEdge Γ R → G),
       W *ᵥ regularWeightedOpenRegionWeight a R u
           (fun η => χ (p * q⁻¹ * η ⟨e₀, Or.inl h₀⟩)) θ =
         regularWeightedOpenRegionWeight a R u
@@ -149,7 +151,7 @@ theorem place_mulVec_regularCorrelatedChargeState
     stateCoeff (groupBondTensor B)
   apply place_mulVec_stateCoeff_of_openColumns R A B W
   · intro μ
-    let θ : RB (Γ := Γ) R → G := fun f => (Fintype.equivFin G).symm (μ f)
+    let θ : RegionBoundaryEdge Γ R → G := fun f => (Fintype.equivFin G).symm (μ f)
     have hμ : (fun f => Fintype.equivFin G (θ f)) = μ := by
       funext f
       exact (Fintype.equivFin G).apply_symm_apply (μ f)

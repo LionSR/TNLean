@@ -3,14 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Operations
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Basic.Complex.Basic
+import Mathlib.Data.Nat.Totient
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -33,6 +37,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
 roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix BigOperators
@@ -512,7 +518,7 @@ theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin
 /-- **Master rank-3 invertible-square lemma on `M_4(ℂ)`.**
 If `A, X, B, Y ∈ S ⊆ M_4(ℂ)` satisfy `rank(A * X) = 3`, `(A * X)ᵀ *ᵥ y₀ = 0`, `(A * X) *ᵥ x₀ = 0`,
 and `y₀ ⬝ᵥ (B * Y *ᵥ x₀) ≠ 0`, then `S * S` contains an invertible matrix.
-Source context: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Thm. 4.1. -/
 theorem exists_isUnit_mem_sq_of_rank_three_mul
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
     {A X B Y : Matrix (Fin 4) (Fin 4) ℂ} (hA : A ∈ S) (hX : X ∈ S) (hB : B ∈ S) (hY : Y ∈ S)

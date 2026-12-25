@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
 import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison
@@ -59,6 +65,8 @@ recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
   Section 3, theorem labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

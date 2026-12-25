@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Set.Lattice.Order
-import Mathlib.Order.Monotone.Basic
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
 
 /-!
 # Final regions under retention
@@ -37,6 +37,8 @@ Auxiliary to OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `10-geometry.tex`, lines 565–591 and 784–789.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 
@@ -80,19 +82,6 @@ theorem repairFinalRegion_eq_final_oldInclusion (j n : ℕ) (i : (𝔇 j).region
               (repairRegionLift_eq_oldInclusion o Λ A C k₀ hC h₀ Sstar
                 (j + n) m
                 (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i))).symm)
-
-/-- At a later empty generation, the final region of an earlier identifier
-is its current region under the canonical old-identifier inclusion. The case
-n = 0 is included. Source: area-law Section 11, lines 398–409, 558–561 and
-584–591. -/
-theorem repairFinalRegion_eq_current_oldInclusion_of_isEmpty (j n : ℕ)
-    [IsEmpty (𝔇 (j + n)).markIndex] (i : (𝔇 j).regionIndex) :
-    repairFinalRegion o Λ A C k₀ hC h₀ Sstar j i =
-      (𝔇 (j + n)).current
-        (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i) :=
-  (repairFinalRegion_eq_final_oldInclusion o Λ A C k₀ hC h₀ Sstar j n i).trans
-    (repairFinalRegion_eq_current_of_isEmpty o Λ A C k₀ hC h₀ Sstar (j + n)
-      (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i))
 
 end TNLean.PEPS.AreaLaw.Geometry
 end

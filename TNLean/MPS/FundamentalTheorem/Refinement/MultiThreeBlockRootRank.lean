@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.LinearAlgebra.Dual.Defs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.WordSpan
-import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance
@@ -28,6 +28,8 @@ expansion (`Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one`) for i
 `(d - 1, 1)`-compressed matrix subspaces (`d ≥ 3`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
@@ -143,15 +145,38 @@ private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
   have hLX {X : Mat (m + 1)} (hX : X ∈ S₀) (r c : Fin (m + 1)) : (L * X) r c =
       Fin.lastCases (Fin.lastCases (p X) (vLin X) c)
         (fun i => Fin.lastCases (uLin X i) (fun _ => 0) c) r := by
+    have hlast (c) : (L * X) (Fin.last m) c = X (Fin.last m) c - α ⬝ᵥ fun i => X i.castSucc c := by
+      simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, L, Matrix.of_apply, ite_true,
+        Fin.snoc_castSucc, Fin.snoc_last, one_mul, Pi.neg_apply, neg_mul, dotProduct,
+        Finset.sum_neg_distrib]
+      exact neg_add_eq_sub _ _
+    have hcast (i : Fin m) (c) : (L * X) i.castSucc c = X i.castSucc c := by
+      simp only [Matrix.mul_apply, L, Matrix.of_apply, Fin.castSucc_ne_last, ite_false,
+        Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, L, Matrix.one_apply, Fin.castSucc_ne_last,
-        hBlk X hX, uLin_apply, vLin_apply, dotProduct, p, sub_eq_add_neg, add_comm]
+      simp only [hlast, hcast, Fin.lastCases_last, Fin.lastCases_castSucc]
+    · rfl
+    · simp only [hBlk X hX, dotProduct, mul_zero, Finset.sum_const_zero, sub_zero, vLin_apply]
+    · rfl
+    · exact hBlk X hX i j
   have hYR {Y : Mat (m + 1)} (hY : Y ∈ S₀) (r c : Fin (m + 1)) : (Y * R) r c =
       Fin.lastCases (Fin.lastCases (q Y) (vLin Y) c)
         (fun i => Fin.lastCases (uLin Y i) (fun _ => 0) c) r := by
+    have hlast (r) : (Y * R) r (Fin.last m) =
+        Y r (Fin.last m) - (fun j => Y r j.castSucc) ⬝ᵥ β := by
+      simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, R, Matrix.of_apply, ite_true,
+        Fin.snoc_castSucc, Fin.snoc_last, mul_one, Pi.neg_apply, mul_neg, dotProduct,
+        Finset.sum_neg_distrib]
+      exact neg_add_eq_sub _ _
+    have hcast (r) (j : Fin m) : (Y * R) r j.castSucc = Y r j.castSucc := by
+      simp only [Matrix.mul_apply, R, Matrix.of_apply, Fin.castSucc_ne_last, ite_false,
+        Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, R, Matrix.one_apply, Fin.castSucc_ne_last,
-        hBlk Y hY, uLin_apply, vLin_apply, dotProduct, q, sub_eq_add_neg, add_comm]
+      simp only [hlast, hcast, Fin.lastCases_last, Fin.lastCases_castSucc]
+    · rfl
+    · rfl
+    · simp only [hBlk Y hY, dotProduct, zero_mul, Finset.sum_const_zero, sub_zero, uLin_apply]
+    · exact hBlk Y hY i j
   have hLXYR {X Y : Mat (m + 1)} (hX : X ∈ S₀) (hY : Y ∈ S₀) :
       L * (X * Y) * R = diagonal (Fin.snoc (α := fun _ => ℂ) 0 (vLin X ⬝ᵥ uLin Y)) +
         vecMulVec (Fin.snoc (uLin X) (p X)) (Fin.snoc (vLin Y) (q Y)) := by
@@ -404,7 +429,7 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
         fun h0 => bW.ne_zero 0 (Subtype.ext h0)
     exact Fin.lastCases hlast (Fintype.linearIndependent_iff.mp
       (bV.linearIndependent.map' V.subtype (Submodule.ker_subtype V)) (fun i => c i.castSucc)
-      (by simpa [hlast] using hc))
+      (by rwa [hlast, zero_smul, add_zero] at hc))
   obtain ⟨u, hu⟩ := hRunit; let c := conjAlgEquiv u
   refine ⟨c, fun U hU => ?_, ?_⟩
   · have hinj : Function.Injective (u : Mat (m + 1)).mulVecLin := fun _ _ hEq => by
@@ -436,7 +461,7 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
       congrFun hcol i.castSucc
 
 /-- **Invertible square for irreducible `(d - 1, 1)`-compressed subspaces (`d ≥ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem exists_isUnit_mem_sq_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ),
@@ -451,7 +476,7 @@ theorem exists_isUnit_mem_sq_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
   exact ⟨G₀, hG₀, by simpa using hGu.map c.symm.toRingHom⟩
 
 /-- **Subspace-product expansion for irreducible `(d - 1, 1)`-compressed subspaces (`d ≥ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem finrank_le_finrank_mul_add_mul_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ),

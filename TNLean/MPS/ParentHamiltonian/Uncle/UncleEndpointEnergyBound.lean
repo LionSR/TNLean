@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialPinnedWalls
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialPinnedWalls
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The actual finite two-wall trial has linear energy
@@ -20,6 +23,8 @@ energy-support premise.
 
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296.
 -/
+
+@[expose] public section
 
 noncomputable section
 

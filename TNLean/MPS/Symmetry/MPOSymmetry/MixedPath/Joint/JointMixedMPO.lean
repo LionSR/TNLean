@@ -3,9 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPOFusion
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
 
 /-!
 # Common MPO action and fusion on the arbitrary-alphabet joint mixed block path
@@ -36,6 +46,8 @@ without any physical orthogonality or sector-separation hypothesis:
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, lines 1584–1586 and
 1695–1777; see `docs/paper-gaps/glm23_block_injective_mixed_path.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -511,19 +523,6 @@ variable {d₀ d₁ r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s 
   (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
   (hD₀ : ∀ y, 0 < D₀ y) (hD₁ : ∀ y, 0 < D₁ y)
 
-private theorem isInjective_of_wordTupleSpanTop_one {d : ℕ} {D : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D x)} (hSpan : WordTupleSpanTop A 1) (x : Fin s) :
-    Kraus.IsInjective (A x) := by
-  classical
-  have htop := (wordTupleSpanTop_one_iff A).mp hSpan
-  apply top_unique
-  intro M _
-  have hM : Pi.single x M ∈ Submodule.span ℂ (Set.range fun i => fun y => A y i) := by
-    rw [htop]; exact Submodule.mem_top
-  have hmap := Submodule.apply_mem_span_image_of_mem_span (LinearMap.proj x) hM
-  rw [LinearMap.proj_apply, Pi.single_eq_same, ← Set.range_comp] at hmap
-  exact hmap
-
 private theorem jointMixedMPO_fusion_00 (a b : Fin r)
     (hF₀ : ∀ a b,
       IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
@@ -603,8 +602,8 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-    hF₀ hA₀ hF₁ hA₁ (isInjective_of_wordTupleSpanTop_one hSpan₀)
-    (isInjective_of_wordTupleSpanTop_one hSpan₁) hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
+    hF₀ hA₀ hF₁ hA₁ hSpan₀.isInjective_one
+    hSpan₁.isInjective_one hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
     a b x y hL p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢
@@ -635,8 +634,8 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
-    hF₁ hA₁ hF₀ hA₀ (isInjective_of_wordTupleSpanTop_one hSpan₁)
-    (isInjective_of_wordTupleSpanTop_one hSpan₀) hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
+    hF₁ hA₁ hF₀ hA₀ hSpan₁.isInjective_one
+    hSpan₀.isInjective_one hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
     a b x y hL.symm p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢
@@ -711,89 +710,6 @@ theorem isBiorthogonalDecomposition_jointMixedMPO_fusion (a b : Fin r)
     · simp only [jointMixedMPOLetter_mul_eq_zero_of_sector_ne _ _ _ _ _ _ _ _ _ _ _ _ hsec,
         jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hsec, Matrix.mul_zero,
         Matrix.zero_mul, Matrix.zero_apply, Finset.sum_const_zero]
-
-include hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ in
-/-- **MPO fusion algebra on the arbitrary-alphabet joint mixed path.**
-With equal chosen raw L matrices, the family `jointMixedMPO` realizes `IsMPOFusionAlgebra` with
-the original multiplicities `N`, requiring no physical sector separation.
-Source: GLM23, `REsubmission.tex`, lines 1724–1726. -/
-theorem isMPOFusionAlgebra_jointMixedMPO
-    (hL : ∀ a b x y, MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x y =
-      MPOTensor.actionLMatrix WF₁ VA₁ WA₁ a b x y) :
-    MPOTensor.IsMPOFusionAlgebra
-      (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) N :=
-  MPOTensor.isMPOFusionAlgebra_of_biorthogonalDecompositions
-    (fun a b c μ ↦ mixedEndpointMPOFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ))
-    (fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ))
-    (fun a b ↦ isBiorthogonalDecomposition_jointMixedMPO_fusion O₀ O₁ A₀ A₁
-      VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ a b (hL a b))
-
-include hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ in
-/-- **Arbitrary-alphabet block-injective mixed path after joint polar compression.**
-Compressing arbitrary-alphabet endpoint families `A₀, A₁` and MPO algebras `O₀, O₁` via
-`jointPolarPosTensor` and `jointPolarSupportMPO` (eliminating redundant ambient physical directions
-without requiring orthogonal block sectors) yields a common MPO family on
-`JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁` with exact action at every
-`γ : ℝ`, exact MPO fusion algebra with multiplicities `N`, exact periodic endpoint ground spaces,
-and a uniform positive periodic spectral gap at both endpoints `γ = 0, 1`.
-Source: GLM23, `REsubmission.tex`, lines 1584–1586 and 1695–1777. -/
-theorem jointPolar_mixedPath_action_fusion_and_endpoint_gap
-    (hL : ∀ a b x y, MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x y =
-      MPOTensor.actionLMatrix WF₁ VA₁ WA₁ a b x y) :
-    let B₀ := jointPolarPosTensor A₀
-    let B₁ := jointPolarPosTensor A₁
-    let P₀ := fun a => jointPolarSupportMPO A₀ (O₀ a)
-    let P₁ := fun a => jointPolarSupportMPO A₁ (O₁ a)
-    let J := fun a => jointMixedMPO (P₀ a) (P₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
-    (∀ a x (γ : ℝ),
-      IsBiorthogonalDecomposition
-        (MPOTensor.actTensor (J a) (jointMixedEndpointInterpolation B₀ B₁ γ x))
-        (fun q : (y : Fin s) × Fin (M a x y) => jointMixedEndpointInterpolation B₀ B₁ γ q.1)
-        (fun q => blockMixedMPOAnalysis (VA₀ a x q.1 q.2) (VA₁ a x q.1 q.2))
-        (fun q => blockMixedMPOSynthesis (WA₀ a x q.1 q.2) (WA₁ a x q.1 q.2))) ∧
-    MPOTensor.IsMPOFusionAlgebra J N ∧
-    (∀ (γ : ℝ), γ = 0 ∨ γ = 1 → ∀ (K : ℕ) (hK : 2 ≤ K), haveI : NeZero K := ⟨by omega⟩;
-      LinearMap.ker (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant K
-          (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian) =
-        (blockPeriodicMpvMapES (jointMixedEndpointInterpolation B₀ B₁ γ) K).range) ∧
-    (∃ δ : ℝ, 0 < δ ∧ ∀ (γ : ℝ), γ = 0 ∨ γ = 1 → ∀ (K : ℕ) (hK : 2 ≤ K),
-      haveI : NeZero K := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant K
-          (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ) := by
-  dsimp only
-  have hSpanB₀ := wordTupleSpanTop_jointPolarPosTensor A₀ hSpan₀
-  have hSpanB₁ := wordTupleSpanTop_jointPolarPosTensor A₁ hSpan₁
-  have hAB₀ : ∀ a x, IsBiorthogonalDecomposition
-      (MPOTensor.actTensor (jointPolarSupportMPO A₀ (O₀ a)) (jointPolarPosTensor A₀ x))
-      (fun q : (y : Fin s) × Fin (M a x y) => jointPolarPosTensor A₀ q.1)
-      (fun q => VA₀ a x q.1 q.2) (fun q => WA₀ a x q.1 q.2) := fun a x =>
-    isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO hSpan₀ (hA₀ a) x
-  have hAB₁ : ∀ a x, IsBiorthogonalDecomposition
-      (MPOTensor.actTensor (jointPolarSupportMPO A₁ (O₁ a)) (jointPolarPosTensor A₁ x))
-      (fun q : (y : Fin s) × Fin (M a x y) => jointPolarPosTensor A₁ q.1)
-      (fun q => VA₁ a x q.1 q.2) (fun q => WA₁ a x q.1 q.2) := fun a x =>
-    isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO hSpan₁ (hA₁ a) x
-  have hFB₀ : ∀ a b, IsBiorthogonalDecomposition
-      (MPOTensor.mulTensor (jointPolarSupportMPO A₀ (O₀ a)) (jointPolarSupportMPO A₀ (O₀ b)))
-      (fun q : (c : Fin r) × Fin (N a b c) => jointPolarSupportMPO A₀ (O₀ q.1))
-      (fun q => VF₀ a b q.1 q.2) (fun q => WF₀ a b q.1 q.2) := fun a b =>
-    IsBiorthogonalDecomposition.mulTensor_jointPolarSupportMPO hSpan₀ (hF₀ a b) (hA₀ b)
-  have hFB₁ : ∀ a b, IsBiorthogonalDecomposition
-      (MPOTensor.mulTensor (jointPolarSupportMPO A₁ (O₁ a)) (jointPolarSupportMPO A₁ (O₁ b)))
-      (fun q : (c : Fin r) × Fin (N a b c) => jointPolarSupportMPO A₁ (O₁ q.1))
-      (fun q => VF₁ a b q.1 q.2) (fun q => WF₁ a b q.1 q.2) := fun a b =>
-    IsBiorthogonalDecomposition.mulTensor_jointPolarSupportMPO hSpan₁ (hF₁ a b) (hA₁ b)
-  refine ⟨fun a x γ =>
-      isBiorthogonalDecomposition_jointMixedMPO_action _ _ _ _ _ _ _ _ x (hAB₀ a x) (hAB₁ a x) γ,
-    isMPOFusionAlgebra_jointMixedMPO _ _ _ _ _ _ _ _ _ _ _ _
-      hFB₀ hAB₀ hFB₁ hAB₁ hSpanB₀ hSpanB₁ hD₀ hD₁ hL,
-    fun γ hγ K hK =>
-      jointMixedEndpoint_periodic_groundSpace_endpoints_eq_actual _ _
-        hSpanB₀ hSpanB₁ hD₀ hD₁ γ hγ hK,
-    exists_uniform_jointMixedEndpoint_periodic_endpoints_gap _ _ hSpanB₀ hSpanB₁ hD₀ hD₁⟩
 
 end JointMixedMPOFusion
 

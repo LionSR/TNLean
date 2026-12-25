@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.RingTheory.Nilpotent.Basic
-import TNLean.MPS.Operator.DensityOperator.ZCL
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.Transfer
 
 /-!
 # A rescaling-stable length-dependent coefficient family
@@ -76,10 +79,9 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 
 ## Completed structure and explicit vertical identification
 
-* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that the
-  refinement and coarse-graining maps are trace-preserving completely positive,
-  establishes both local renormalization equations, and packages them as
-  `isRFPViaTS_R : IsRFPViaTS R`.
+* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that
+  two sites are one site with a bond state inserted between its halves, and
+  deduces `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
   `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
   (`R_isCanonicalForm`): a single retained normal block occupying the
@@ -99,6 +101,8 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
@@ -123,6 +127,7 @@ lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : 
 
 /-! ### The MPO tensor (undone-vertical reading) -/
 
+/-- The index `(x, y) ↦ 2 x + y` of `Fin 4`. -/
 def bondEquiv : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
 
 /-- The rescaling-stable length-dependent example.
@@ -133,22 +138,6 @@ view gives the MPO tensor `R^{pq}_{ab} = (25/32)·B^{ab}_{pq}`, i.e.
 `(p₁,p₂) = bondEquiv⁻¹ p` etc.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
-@[simp] lemma bondEquiv_symm_val (k : Fin 4) : bondEquiv.symm k =
-    match k with
-    | 0 => ((0 : Fin 2), (0 : Fin 2))
-    | 1 => ((0 : Fin 2), (1 : Fin 2))
-    | 2 => ((1 : Fin 2), (0 : Fin 2))
-    | 3 => ((1 : Fin 2), (1 : Fin 2)) := by
-  fin_cases k <;> rfl
-
-lemma bondEquiv_val (x y : Fin 2) : bondEquiv (x, y) =
-    match x, y with
-    | 0, 0 => (0 : Fin 4)
-    | 0, 1 => (1 : Fin 4)
-    | 1, 0 => (2 : Fin 4)
-    | 1, 1 => (3 : Fin 4) := by
-  fin_cases x <;> fin_cases y <;> rfl
-
 def R : MPOTensor 4 4 :=
   fun (p, q) a b => (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ))
     (bondEquiv.symm p) (bondEquiv.symm q)
@@ -367,30 +356,6 @@ under `bondEquiv`. -/
     bondBit2 k = (bondEquiv.symm k).2 := by
   fin_cases k <;> rfl
 
-/-- The entrywise positive square root of `wMat` (`coeff_sq_eq_wMat`).  The
-values `4/5` and `3/5` are the scaling factors already encoded in the
-letter matrices `A`: `coeff' i j` is the unique nonzero entry of the
-letter supported on the matrix unit `E_{ij}`, namely `4/5` for the
-diagonal letters `A 0`, `A 1` and `3/5` for the off-diagonal letters
-`A 2`, `A 3`; the consistency check `A_entry_eq_coeff'` ties these values
-back to `A`.
-
-Project example; not from CPSV16. -/
-def coeff' : Fin 2 → Fin 2 → ℂ
-  | 0, 0 => 4/5
-  | 0, 1 => 3/5
-  | 1, 0 => 3/5
-  | 1, 1 => 4/5
-
-/-- Consistency of the explicit values in `coeff'` with the letter
-matrices `A`: every nonzero entry of every letter `A a` at position
-`(r, c)` equals `coeff' r c`.
-
-Project example; not from CPSV16. -/
-lemma A_entry_eq_coeff' {a : Fin 4} {r c : Fin 2} (h : A a r c ≠ 0) :
-    A a r c = coeff' r c := by
-  fin_cases a <;> fin_cases r <;> fin_cases c <;> simp_all [A, coeff']
-
 /-- The cyclic bond-matching condition on a physical-index string
 `p : Fin N → Fin 4`: the second bit of each letter equals the first bit of
 the next letter around the ring (`bondBit2 (p n) = bondBit1 (p (n + 1))`, with the
@@ -423,17 +388,10 @@ noncomputable def chainIndicator (N : ℕ) : Matrix (Fin N → Fin 4) (Fin N →
 rank-one matrix `vecMulVec c (star c)` for the `ChainOK` indicator vector
 `c`. -/
 lemma chainIndicator_posSemidef (N : ℕ) : (chainIndicator N).PosSemidef := by
-  let c : (Fin N → Fin 4) → ℂ := fun p => if ChainOK N p then (1 : ℂ) else 0
-  have h_eq : chainIndicator N = Matrix.vecMulVec c (star c) := by
-    ext p q
-    dsimp [chainIndicator, c, Matrix.vecMulVec, Matrix.mul_apply, Matrix.of_apply]
-    by_cases hp : ChainOK N p <;> by_cases hq : ChainOK N q
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-  rw [h_eq]
-  exact Matrix.posSemidef_vecMulVec_self_star c
+  convert Matrix.posSemidef_vecMulVec_self_star fun σ => if ChainOK N σ then (1 : ℂ) else 0
+  ext σ τ
+  by_cases hσ : ChainOK N σ <;> by_cases hτ : ChainOK N τ <;>
+    simp [chainIndicator, Matrix.vecMulVec_apply, hσ, hτ]
 
 /-- The local factor `wMat = !![16/25, 9/25; 9/25, 16/25]` of the
 Kronecker-power factorization of the closed operator. Its eigenvalues are `1`
@@ -519,17 +477,7 @@ theorem transferMap_A_single10 :
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
 scaled by `lambda = 7/25` (eigenvalue `lambda`), and the off-diagonal matrix
 units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambda,
-0, 0}` are the eigenvalues used in the completed canonical-form analysis.
-
-**Scope restriction (transfer-map eigenvalue groundwork):** this
-characterizes the per-site map `φ`, not `transferMap R` itself.
-The primitivity, spectral-radius-one, and irreducibility lemmas needed for
-`IsNormalTensor` and the literal CPSV canonical form
-(`MPTensor.IsCanonicalForm`) are proved directly from
-`transferMap R`'s own rank-one closed form (not from a
-Kronecker-product factorization in terms of `φ`) in
-`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
-(`R_isCanonicalForm`). -/
+0, 0}` are the eigenvalues of the per-site map `φ`, not of `transferMap R`. -/
 theorem transferMap_A_eigen :
     Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧
       Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
@@ -578,10 +526,6 @@ string: `(φ N p) n = bondBit1 (p n)`.  In the planned factorization it pulls
 
 Project example; not from CPSV16. -/
 def φ (N : ℕ) (p : Fin N → Fin 4) : Fin N → Fin 2 := fun n => bondBit1 (p n)
-
-/-- `wMat` is the entrywise square of `coeff'`. -/
-lemma coeff_sq_eq_wMat (i j : Fin 2) : (coeff' i j)^2 = wMat i j := by
-  fin_cases i <;> fin_cases j <;> norm_num [coeff', wMat]
 
 /-! ### The entrywise formula for `mpo R N` and `IsMPDO R` -/
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import Mathlib.Algebra.Group.Commute.Basic
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+import Mathlib.Tactic.Group
 
 /-!
 # Native torus closure gauges on integer-lifted regions
@@ -16,11 +18,8 @@ horizontal and vertical unit step. For commuting closure labels, its integer
 deck coordinates give an explicit vertex gauge removing every internal closure
 operator, including operators on the original seams.
 
-**Scope restriction (supplied integer lift):** This is an auxiliary algebraic
-consequence of a geometric lift, not a definition of a disk or a formalization of
-SCP10 Theorem 6.9. Establishing such lifts from the topology of arbitrary disk
-regions, and removing the sector-dependent boundary transport by operations on
-the complement, remain separate steps. See
+**Scope restriction (supplied integer lift):** This is an auxiliary algebraic consequence of a
+geometric lift, not a definition of a disk or a formalization of SCP10 Theorem 6.9. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, seam deformation
@@ -34,15 +33,14 @@ as required by the existing simple-graph realization of the native bonds.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*} [Group G]
 

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
+module
+
+public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Physical clustering for the actual two-window MPS correlator
@@ -24,6 +25,8 @@ Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3; SPC11,
 arXiv:1010.3732, Section II.F, lines 929–953; arXiv:2307.01696,
 Supplemental Material, Lemma 2, the two-window connected correlator.
 -/
+
+@[expose] public section
 
 noncomputable section
 

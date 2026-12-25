@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 
 /-!
 # Sector coordinates for a common physical space
@@ -20,9 +21,12 @@ complements in the sector decomposition used to prove commutation of
 neighboring bond penalties.
 -/
 
+@[expose] public section
+
 namespace Matrix
 
-private def sigmaFinThreeEquiv (β : Fin 3 → Type) :
+/-- A disjoint union over three indices as a sum of three types. -/
+def sigmaFinThreeEquiv (β : Fin 3 → Type) :
     (Σ q, β q) ≃ (β 0 ⊕ β 1) ⊕ β 2 where
   toFun x := Fin.cases (fun v => Sum.inl (Sum.inl v))
     (Fin.cases (fun v => Sum.inl (Sum.inr v))

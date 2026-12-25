@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
 import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
-import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Identifying polar endpoints with normalized matrix-unit tensors
@@ -26,6 +31,8 @@ and II.F.2 of arXiv:1010.3732; the several-block case is documented in
 intertwining identities use the common fixed-point action with trivial
 scalar character; see `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 namespace MPSTensor

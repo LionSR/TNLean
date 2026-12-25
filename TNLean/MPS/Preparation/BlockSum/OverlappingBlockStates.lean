@@ -3,9 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.Polar.BondEmbedding
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Overlapping blocks of unequal lengths with arbitrary weights
@@ -27,8 +41,7 @@ where `ξ` bounds the correlation lengths of the blocks and of their mixed trans
 constant `C` does not depend on the weights. For the canonical form
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` of eq. (S2), `|φ_N(A)⟩ = ∑ⱼ βⱼ |φ_N(A_j)⟩` with
 `βⱼ = ∑ₖ μ_{j,k}^N` (eqs. (S3) and (S4)), so this bounds the error for every multiplicity and
-every complex weight, without the factor `(min(1, ∑ⱼ |βⱼ|²))^{-1/2}` of
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`.
+every complex weight.
 
 The steps:
 
@@ -81,6 +94,8 @@ Documented in `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
   transformations and phases of matter*,
   arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -478,6 +493,22 @@ theorem exists_norm_trace_prod_blockPosTensor_sub_le (hι : ∀ j, Function.Inje
 
 /-! ### The error -/
 
+private lemma mul_mul_exp_add_mul_le {a c k u : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hk : 0 ≤ k)
+    (hu : 0 ≤ u) :
+    a * (c * u * Real.exp (c * u)) + k * u ≤
+      (a * c + c + k + 1) * u * Real.exp ((a * c + c + k + 1) * u) := by
+  have hac : 0 ≤ a * c := mul_nonneg ha hc
+  have hle : c ≤ a * c + c + k + 1 := by linarith only [hac, hk]
+  have h1 : a * (c * u * Real.exp (c * u)) ≤
+      a * (c * u * Real.exp ((a * c + c + k + 1) * u)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hle hu)) (mul_nonneg hc hu)) ha
+  have h2 : k * u ≤ k * u * Real.exp ((a * c + c + k + 1) * u) :=
+    le_mul_of_one_le_right (mul_nonneg hk hu)
+      (Real.one_le_exp (mul_nonneg (hc.trans hle) hu))
+  have h3 : 0 ≤ (c + 1) * u * Real.exp ((a * c + c + k + 1) * u) := by positivity
+  linarith only [h1, h2, h3]
+
 open scoped Matrix.Norms.L2Operator in
 /-- **The error for overlapping blocks of unequal lengths and arbitrary weights.** Let the blocks
 `A_j` be normal in the gauge `∑ᵢ (A_jⁱ)† A_jⁱ = 1`, `E_{A_j}(σ_j) = σ_j`, `σ_j > 0`, `Tr σ_j = 1`
@@ -636,7 +667,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
     rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
     calc |t ^ 2 - bb| ≤ bb * Kt * x ^ N := h
       _ ≤ bb * Kt * u := by
-          gcongr
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           calc x ^ N ≤ x ^ q := pow_le_pow_of_le_one hx0 hx1 hqN
             _ ≤ u := le_mul_of_one_le_left (by positivity) hM
       _ = Kt * u * bb := by ring
@@ -657,21 +688,8 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       field_simp
   rw [hkey] at hmain
   -- Combine.
-  have hcomb : 1 - ‖⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ‖ ≤ C' * u * Real.exp (C' * u) := by
-    refine hmain.trans ?_
-    have h1 : (b : ℝ) ^ 2 * (Cs * u * Real.exp (Cs * u)) ≤
-        (b : ℝ) ^ 2 * Cs * u * Real.exp (C' * u) := by
-      rw [← mul_assoc, ← mul_assoc]
-      gcongr
-      have : 0 ≤ (b : ℝ) ^ 2 * Cs := by positivity
-      simp only [C']; linarith only [hKt, this]
-    have h2 : Kt * u ≤ Kt * u * Real.exp (C' * u) :=
-      le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
-    have h3 : C' * u * Real.exp (C' * u) =
-        (b : ℝ) ^ 2 * Cs * u * Real.exp (C' * u) + Kt * u * Real.exp (C' * u) +
-          (Cs + 1) * u * Real.exp (C' * u) := by simp only [C']; ring
-    have h4 : 0 ≤ (Cs + 1) * u * Real.exp (C' * u) := by positivity
-    linarith only [h1, h2, h4]
+  have hcomb : 1 - ‖⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ‖ ≤ C' * u * Real.exp (C' * u) :=
+    hmain.trans (mul_mul_exp_add_mul_le (sq_nonneg (b : ℝ)) hCs0 hKt hu)
   exact le_mul_of_le_mul_exp_of_le (by linarith only [hC']) zero_le_one hu hcomb hle1
 
 end MPSTensor

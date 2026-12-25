@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import TNLean.PEPS.Tensor.Network.VirtualInsertion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Dimension.Finite
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb cluster state as a PEPS
@@ -57,6 +65,8 @@ width at least three. Documented in `docs/paper-gaps/rmp_peps_examples_small_tor
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

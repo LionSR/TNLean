@@ -3,16 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
 import TNLean.MPS.CanonicalForm.PhysicalReindex
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Simplicity of the exact mixed-Bell bond factor
@@ -54,29 +54,18 @@ fixed-point assertion is made for the rescaled tensor.
   `docs/audits/2026-09-05_twisted_dimer_unitary_factorization.md`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 namespace MPOTensor.TwistedDimer
 
 /-- The letters span every matrix unit of the auxiliary algebra. -/
 theorem sigmaDimer_isInjective : Kraus.IsInjective sigmaDimer := by
-  unfold Kraus.IsInjective
-  apply Submodule.eq_top_of_forall_single_mem
-  intro p q
+  refine MPSTensor.isInjective_of_letter_eq_smul_single fun p q => ?_
   obtain ⟨⟨p₁, p₂⟩, rfl⟩ := bondSiteEquiv.surjective p
   obtain ⟨⟨q₁, q₂⟩, rfl⟩ := bondSiteEquiv.surjective q
-  let v : Fin 4 × Fin 4 := (bondSiteEquiv (p₁, q₁), bondSiteEquiv (p₂, q₂))
-  have hv : sigmaDimer v =
-      (Cmat 0 p₁ p₂ : ℂ) •
-        Matrix.single (bondSiteEquiv (p₁, p₂)) (bondSiteEquiv (q₁, q₂)) 1 := by
-    simp [v, sigmaDimer, Matrix.smul_single]
-  have hc : (Cmat 0 p₁ p₂ : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.2 (Cmat_ne_zero 0 p₁ p₂)
-  have hmem : sigmaDimer v ∈ Submodule.span ℂ (Set.range sigmaDimer) :=
-    Submodule.subset_span ⟨v, rfl⟩
-  rw [hv] at hmem
-  have hscaled := (Submodule.span ℂ (Set.range sigmaDimer)).smul_mem
-    (Cmat 0 p₁ p₂ : ℂ)⁻¹ hmem
-  simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using hscaled
+  exact ⟨(bondSiteEquiv (p₁, q₁), bondSiteEquiv (p₂, q₂)), Cmat 0 p₁ p₂,
+    Complex.ofReal_ne_zero.2 (Cmat_ne_zero 0 p₁ p₂), by simp [sigmaDimer, Matrix.smul_single]⟩
 
 /-- The adjoint-square sum fixes the one-block normalization. -/
 theorem sigmaDimer_sum_conjTranspose_mul :
@@ -208,8 +197,8 @@ theorem sigmaDimer_isSimple : IsSimple sigmaDimer := by
         Kraus.evalWord_smul, Matrix.trace_smul, List.length_ofFn, smul_eq_mul,
         ← mul_assoc, ← mul_pow, inv_mul_cancel₀ sigmaDimerNormalizingScalar_ne_zero,
         one_pow, one_mul]
-    · exact MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-        P.basis (fun _ => hB) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
+    · exact MPSTensor.exists_eventually_linearIndependent_of_isNormal
+        P.basis (fun _ => hB.isNormal) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
   · intro j hNil
     have hTransfer := physTraceTransfer_reindex_singleBlock (d := 4) sigmaDimerBasis
     change IsNilpotent (physTraceTransfer B) at hNil

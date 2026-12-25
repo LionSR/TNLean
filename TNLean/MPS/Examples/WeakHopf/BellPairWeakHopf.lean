@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.LinearAlgebra.Basis.Bilinear
-import Mathlib.LinearAlgebra.Matrix.StdBasis
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The Bell-pair weak Hopf algebra
@@ -52,6 +53,8 @@ the operator tensor, its support projection is \(P_n=Q_n\), and so
   lines 2463--2466.
 * Molnár et al., arXiv:2204.05940v1, Section 4.
 -/
+
+@[expose] public section
 
 open scoped Matrix TensorProduct
 open Matrix (single)

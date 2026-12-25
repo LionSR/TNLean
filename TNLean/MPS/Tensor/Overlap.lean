@@ -3,11 +3,11 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-import TNLean.MPS.Tensor.Defs
+module
 
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.Star.BigOperators
+public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # MPV overlaps
@@ -29,6 +29,8 @@ it differs from Lean's inner product by a complex conjugation. Everything is sta
 `MPTensor α (Fin D)` over an arbitrary finite physical alphabet `α`.
 -/
 
+@[expose] public section
+
 open MPTensor
 open scoped BigOperators InnerProductSpace
 
@@ -42,19 +44,6 @@ variable {α : Type u} [Fintype α] {D₁ D₂ : ℕ}
 `∑ σ, mpv A σ * conj (mpv B σ)`. -/
 noncomputable def mpvOverlap (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) : ℂ :=
   ∑ σ : Fin N → α, mpv A σ * star (mpv B σ)
-
-/-- Proportionality of MPVs at a fixed system size upgrades to proportionality of overlaps. -/
-lemma mpvOverlap_eq_mul_of_mpv_eq_mul (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
-    {N : ℕ} (c : ℂ) (h : ∀ σ : Fin N → α, mpv A σ = c * mpv B σ)
-    {D' : ℕ} (C : MPTensor α (Fin D')) :
-    mpvOverlap A C N = c * mpvOverlap B C N := by
-  classical
-  simp only [mpvOverlap]
-  rw [Finset.mul_sum]
-  congr 1
-  ext σ
-  rw [h σ]
-  ring
 
 /-- Scaling both copies of a tensor by `c` scales its length-`N` self-overlap by
 `(c * star c) ^ N`. -/
@@ -112,6 +101,26 @@ abbrev Cfg (d N : ℕ) := Fin N → Fin d
 viewed as an `ℓ²` space over configurations. -/
 abbrev MPVSpace (α : Type*) (N : ℕ) := EuclideanSpace ℂ (Fin N → α)
 
+section Sums
+
+variable {α : Type*} [Fintype α] {M : Type*} [AddCommMonoid M]
+
+/-- A sum over two-site configurations is a double sum over the two letters. -/
+theorem sum_cfg_two (f : (Fin 2 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
+  rw [← (finTwoArrowEquiv α).symm.sum_comp, Fintype.sum_prod_type]
+  rfl
+
+/-- A sum over three-site configurations is a triple sum over the three letters. -/
+theorem sum_cfg_three (f : (Fin 3 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, ∑ c, f ![a, b, c] := by
+  classical
+  rw [← (Fin.consEquiv fun _ : Fin 3 => α).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [sum_cfg_two]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
+  congr 1
+
+end Sums
+
 variable {α : Type u} [Fintype α]
 
 /-- The MPV coefficients of `A` at system size `N`, as an element of the Hilbert space
@@ -163,15 +172,14 @@ This algebraic identity is used in the proof of arXiv:1606.00608,
 Theorem 2.10, Appendix MPV proof line 1182, to lift the BNT decomposition to a
 state-vector identity before taking inner products with individual blocks. -/
 lemma mpvState_eq_sum_of_decomp
-    {g Dtot : ℕ} {dim : Fin g → ℕ}
+    {ι : Type*} [Fintype ι] {Dtot : ℕ} {dim : ι → ℕ}
     (A_total : MPTensor α (Fin Dtot))
-    (A : (j : Fin g) → MPTensor α (Fin (dim j)))
+    (A : (j : ι) → MPTensor α (Fin (dim j)))
     {N : ℕ}
-    (c : Fin g → ℂ)
+    (c : ι → ℂ)
     (hdecomp : ∀ σ : Fin N → α,
-      mpv A_total σ = ∑ j : Fin g, c j * mpv (A j) σ) :
-    mpvState A_total N =
-      ∑ j : Fin g, c j • mpvState (A j) N := by
+      mpv A_total σ = ∑ j, c j * mpv (A j) σ) :
+    mpvState A_total N = ∑ j, c j • mpvState (A j) N := by
   apply PiLp.ext
   intro σ
   simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,

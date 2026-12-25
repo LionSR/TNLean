@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-! # Dimensions and original-gate locality of the source density network
 
@@ -21,6 +21,8 @@ original branch counts. It is an auxiliary finite-cardinality estimate.
 
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 565–588.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party.SourceCircuit
 open TNLean.Network

@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Circuit.Model.QCcc
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Circuit.Model.ProductPreparation
 import QICLean.Circuit.Model.QCccOneRound
+import QICLean.Circuit.Model.AsymptoticPreparation
 
 /-!
 # Classification of translation-invariant matrix product states under `QCcc`
@@ -81,6 +86,8 @@ definitional precondition required for `A` to define a sequence of normalized pu
 * D. Malz, G. Styliaris, Z.-Y. Wei, J. I. Cirac, *Preparation of matrix product states with
   log-depth quantum circuits*, arXiv:2307.01696, paragraph "Long-range MPS using measurements".
 -/
+
+@[expose] public section
 
 open Filter Topology Matrix ManyBody MPSTensor QuantumCircuit
 open scoped InnerProductSpace ComplexOrder

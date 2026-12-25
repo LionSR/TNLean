@@ -342,21 +342,3 @@ The following statements extend the patch geometry of \cite{OpenAI2026Polynomial
     Since $0\le u\le r_j\le2u$ by Lemma~\ref{thm:peps_nested_patch_sizes}, Lemma~\ref{lem:peps_closed_square_entropy_explicit} applies.
 \end{proof}
 
-\begin{lemma}[Entropy of the selected squares under the square area law]
-    \label{thm:peps_nested_patch_entropy}
-    \lean{TNLean.PEPS.Approximation.SquareEntropyAreaLaw.exists_nestedPatch_entropy_le}
-    \leanok
-    \uses{def:square_entropy_area_law,def:polynomial_peps_model,def:area_law_ground_entropy,thm:rectangular_domain_hamiltonian,def:peps_nested_patches}
-    Assume the square-grid entropy area law (Definition~\ref{def:square_entropy_area_law}). For every integer $q\ge2$ and $J,\Delta>0$, there exists $C_S\ge1$ such that for every $L$, square Hamiltonian $H$ with interaction bound $J$, unit ground vector $\Omega$ with $H\Omega=E_0\Omega$ and $H-E_0I\ge\Delta(I-|\Omega\rangle\langle\Omega|)$, centre $c$, $u\ge0$, and $0\le j<m$,
-    \begin{align}
-        S_{U\Omega}(K_j) & \le C_S(1+u),
-        \label{eq:peps_nested_patch_entropy}
-    \end{align}
-    as in the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L362-L374}{proof of Proposition 4.1}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:square_entropy_area_law_at,thm:peps_nested_patch_entropy_explicit}
-    Choose $C_A\ge0$ from Definition~\ref{def:square_entropy_area_law_at} at $(q,J,\Delta)$, set $C_S=\max\{1,16C_A\}$, and apply Lemma~\ref{thm:peps_nested_patch_entropy_explicit}.
-\end{proof}

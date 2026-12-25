@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Running
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+module
+
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two copies of one block
@@ -39,13 +44,15 @@ index of the second factor (the block).
 *The asymmetric fundamental theorem of matrix product states*, Example 6.13.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace MultiBlockExamples
 
 namespace Multiplicity
 
-open MPSTensor
+open MPTensor MPSTensor
 
 /-- `σ_x`. -/
 noncomputable abbrev σx : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
@@ -219,36 +226,11 @@ theorem commute_tensorB_iff_eq_kronMat (X : Matrix (Fin 4) (Fin 4) ℂ) :
     (∀ i, X * tensorB i = tensorB i * X) ↔ ∃ A : Matrix (Fin 2) (Fin 2) ℂ, X = kronMat A := by
   constructor
   · intro h
-    have e0 : ∀ a b, (X * tensorB 0) a b = (tensorB 0 * X) a b := fun a b => by rw [h 0]
-    have hB : tensorB 1 = Matrix.diagonal fun c : Fin 4 => if c.val % 2 = 0 then 1 else 0 := by
-      ext x y
-      fin_cases x <;> fin_cases y <;> rfl
-    have e1 : ∀ a b, (X * tensorB 1) a b = (tensorB 1 * X) a b := fun a b => by rw [h 1]
-    have z : ∀ a b : Fin 4, a.val % 2 ≠ b.val % 2 → X a b = 0 := by
-      intro a b hab
-      have := e1 a b
-      rw [hB, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
-      rcases Nat.mod_two_eq_zero_or_one a.val with ha | ha <;>
-        rcases Nat.mod_two_eq_zero_or_one b.val with hb | hb
-      · exact absurd (ha.trans hb.symm) hab
-      · simpa [ha, hb] using this.symm
-      · simpa [ha, hb] using this
-      · exact absurd (ha.trans hb.symm) hab
-    have s11 := e0 0 1
-    have s13 := e0 0 3
-    have s31 := e0 2 1
-    have s33 := e0 2 3
-    simp only [tensorB, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, Matrix.cons_val', Matrix.cons_val, Matrix.mul_apply,
-      Matrix.of_apply, Fin.sum_univ_four, mul_one, mul_zero, zero_mul, one_mul, add_zero,
-      zero_add] at s11 s13 s31 s33
     refine ⟨!![X 0 0, X 0 2; X 2 0, X 2 2], ?_⟩
+    simp [← Matrix.ext_iff, tensorB, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.forall_fin_succ] at h
     ext a b
-    fin_cases a <;> fin_cases b <;>
-      first
-        | rfl
-        | exact z _ _ (by decide)
-        | exact s11.symm | exact s13.symm | exact s31.symm | exact s33.symm
+    fin_cases a <;> fin_cases b <;> simp [kronMat] <;> grind
   · rintro ⟨A, rfl⟩ i
     simp only [tensorB_eq_kronecker, kronMat_eq_reindex, Matrix.reindex_apply,
       Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, one_mul, mul_one]
@@ -256,48 +238,18 @@ theorem commute_tensorB_iff_eq_kronMat (X : Matrix (Fin 4) (Fin 4) ℂ) :
 /-- A `2 × 4` matrix with `W Bⁱ = Cⁱ W` is `a ⊗ 1₂`. -/
 theorem eq_kronRow_of_intertwines (W : Matrix (Fin 2) (Fin 4) ℂ)
     (h : ∀ i, W * tensorB i = tensorC i * W) : W = kronRow ![W 0 0, W 0 2] := by
-  have e0 : ∀ a b, (W * tensorB 0) a b = (tensorC 0 * W) a b := fun a b => by rw [h 0]
-  have e1 : ∀ a b, (W * tensorB 1) a b = (tensorC 1 * W) a b := fun a b => by rw [h 1]
-  have h01 := e1 0 1
-  have h03 := e1 0 3
-  have h10 := e1 1 0
-  have h12 := e1 1 2
-  have h11 := e0 0 1
-  have h13 := e0 0 3
-  simp only [tensorB, tensorC, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-    Matrix.cons_val_zero, Matrix.cons_val', Matrix.cons_val, Matrix.mul_apply, Matrix.of_apply,
-    Fin.sum_univ_four, Fin.sum_univ_two, Matrix.single_apply_same, Matrix.single_apply_of_ne,
-    Finset.sum_const_zero, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add, zero_ne_one,
-    and_false, false_and, not_false_eq_true] at h01 h03 h10 h12 h11 h13
+  simp [← Matrix.ext_iff, tensorB, tensorC, Matrix.mul_apply, Fin.sum_univ_four,
+    Fin.forall_fin_succ] at h
   ext a b
-  fin_cases a <;> fin_cases b <;>
-    first
-      | rfl
-      | exact h01.symm | exact h03.symm | exact h10 | exact h12 | exact h11.symm
-      | exact h13.symm
+  fin_cases a <;> fin_cases b <;> simp [kronRow] <;> grind
 
 /-- A `4 × 2` matrix with `Bⁱ V = V Cⁱ` is `u ⊗ 1₂`. -/
 theorem eq_kronCol_of_intertwines (V : Matrix (Fin 4) (Fin 2) ℂ)
     (h : ∀ i, tensorB i * V = V * tensorC i) : V = kronCol ![V 0 0, V 2 0] := by
-  have e0 : ∀ a b, (tensorB 0 * V) a b = (V * tensorC 0) a b := fun a b => by rw [h 0]
-  have e1 : ∀ a b, (tensorB 1 * V) a b = (V * tensorC 1) a b := fun a b => by rw [h 1]
-  have h01 := e1 0 1
-  have h21 := e1 2 1
-  have h10 := e1 1 0
-  have h30 := e1 3 0
-  have h11 := e0 1 0
-  have h31 := e0 3 0
-  simp only [tensorB, tensorC, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-    Matrix.cons_val_zero, Matrix.cons_val', Matrix.cons_val, Matrix.mul_apply, Matrix.of_apply,
-    Fin.sum_univ_four, Fin.sum_univ_two, Matrix.single_apply_same, Matrix.single_apply_of_ne,
-    Finset.sum_const_zero, mul_zero, zero_mul, mul_one, one_mul, add_zero, zero_add, zero_ne_one,
-    and_false, and_true, not_false_eq_true] at h01 h21 h10 h30 h11 h31
+  simp [← Matrix.ext_iff, tensorB, tensorC, Matrix.mul_apply, Fin.sum_univ_four,
+    Fin.forall_fin_succ] at h
   ext a b
-  fin_cases a <;> fin_cases b <;>
-    first
-      | rfl
-      | exact h11.symm
-      | exact h31.symm | exact h01 | exact h21 | exact h10.symm | exact h30.symm
+  fin_cases a <;> fin_cases b <;> simp [kronCol] <;> grind
 
 /-- The two copies of `C` as a family. -/
 abbrev labels : Finset (Fin 2) := Finset.univ
@@ -552,20 +504,9 @@ theorem mem_flagVec_splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ain
     (h2 : Ainv * A = 1) (k : Fin (labels.card + (splitRed A Ainv h1 h2).z + 1))
     (v : Fin 4 → ℂ) :
     v ∈ flagVec (splitRed A Ainv h1 h2) k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 1] : Fin 4 → ℕ) n → (kronMat A *ᵥ v) n = 0 := by
-  have hpos : ∀ n : Fin 4, (((splitRed A Ainv h1 h2).ord (tauM.symm n).1).castSucc).val =
-      (![0, 0, 1, 1] : Fin 4 → ℕ) n := by
-    intro n; fin_cases n <;> rfl
-  rw [mem_flagVec_gaugeOfMatrix _ (gauge_splitRed A Ainv h1 h2)]
-  constructor
-  · intro h n hn
-    have := h (tauM.symm n) (Fin.le_def.2 (by rw [hpos]; exact hn))
-    erw [Equiv.apply_symm_apply] at this
-    exact this
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := tauM.symm.surjective y
-    erw [Equiv.apply_symm_apply]
-    exact h n (by rw [← hpos]; exact Fin.le_def.1 hy)
+      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 1] : Fin 4 → ℕ) n → (kronMat A *ᵥ v) n = 0 :=
+  mem_flagVec_gaugeOfMatrix _ (gauge_splitRed A Ainv h1 h2) _
+    (by intro n; fin_cases n <;> rfl) k v
 
 /-! ### Any two split reductions -/
 
@@ -606,19 +547,7 @@ theorem mem_flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A *
     v ∈ flagVec (splitRed A Ainv h1 h2) k ↔
       A 1 0 * v 0 + A 1 1 * v 2 = 0 ∧ A 1 0 * v 1 + A 1 1 * v 3 = 0 := by
   rw [mem_flagVec_splitRed, hk]
-  have c2 : (kronMat A *ᵥ v) 2 = A 1 0 * v 0 + A 1 1 * v 2 := by
-    simp [kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  have c3 : (kronMat A *ᵥ v) 3 = A 1 0 * v 1 + A 1 1 * v 3 := by
-    simp [kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  constructor
-  · intro h
-    exact ⟨c2 ▸ h 2 (by decide), c3 ▸ h 3 (by decide)⟩
-  · rintro ⟨h2, h3⟩ n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · exact c2.trans h2
-    · exact c3.trans h3
+  simp [Fin.forall_fin_succ, kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
 
 /-- The first member of the flag of `A ⊗ 1₂` is `ℂ u₁ ⊗ ℂ²`, `u₁` the first column of `A⁻¹`. -/
 theorem flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv = 1)
@@ -667,12 +596,8 @@ theorem left_splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv = 1)
   ext b c
   exact kronMat_tauM_row A _ _ _
 
-theorem isIrreducibleAction_blocks :
-    ∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs)
-
-theorem exists_ne_zero_blocks : ∀ s ∈ labels, ∃ i, blocks s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blocks s hs) (dims_pos s hs)
+theorem isAdmissible_blocks : ∀ s ∈ labels, IsAdmissible (blocks s) := fun s hs =>
+  .of_isNormal (isNormal_blocks s hs) (dims_pos s hs)
 
 /-- **Two split reductions with different flags** (*The asymmetric fundamental theorem of matrix
 product states*, Example 6.13), for any two split reductions `g = A ⊗ 1₂`, `g_tilde = Ã ⊗ 1₂` (every
@@ -686,8 +611,8 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
     (hne : Submodule.span ℂ {fun a => Ainv a 0} ≠ Submodule.span ℂ {fun a => AtInv a 0}) :
     let P := splitRed A Ainv h1 h2
     let Q := splitRed At AtInv h1' h2'
-    let π := P.matching Q isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks exists_ne_zero_blocks
+    let π := P.matching Q isAdmissible_blocks
+      isAdmissible_blocks
     let k := P.ord (Sum.inl slot0)
     let u₁ : Fin 2 → ℂ := fun a => Ainv a 0
     let u_tilde₁ : Fin 2 → ℂ := fun a => AtInv a 0
@@ -723,7 +648,7 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
   have hWt : Q.left slot1 = kronRow (At 1) := left_splitRed At AtInv h1' h2' 1
   have hW : P.left slot0 = kronRow (A 0) := left_splitRed A Ainv h1 h2 0
   have hm : π k = Q.ord (Sum.inl slot1) := by
-    refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨kron u₁ ![1, 0], ?_, ?_, ?_⟩ ?_
+    refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨kron u₁ ![1, 0], ?_, ?_, ?_⟩ ?_
     · rw [flagVec_splitRed_one A Ainv h1 h2 _ rfl]
       exact ⟨![1, 0], rfl⟩
     · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
@@ -809,8 +734,8 @@ matching pairs position `1` of `g` with position `2` of `g_tilde`; `U = ℂ u₁
 `W_tilde₂ (u₁ ⊗ v) = λ v`; and `u_tilde₂ - λ⁻¹ u₁ = (-1, 1)ᵀ ∈ ℂ u_tilde₁`. The matching, `U`, `N`
 and `W_tilde₂` are read off `matching_left_splitRed_of_span_ne`. -/
 theorem matching_left_redOne_redAt :
-    let π := redOne.matching redAt isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks exists_ne_zero_blocks
+    let π := redOne.matching redAt isAdmissible_blocks
+      isAdmissible_blocks
     let k := redOne.ord (Sum.inl slot0)
     π k = redAt.ord (Sum.inl slot1) ∧ k.val = 0 ∧ (redAt.ord (Sum.inl slot1)).val = 1 ∧
     ((redOne.flag k.succ ⊓ redAt.flag (π k).succ).restrictScalars ℂ).map

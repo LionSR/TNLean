@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
 import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.Operator.Unitary.SourceUV
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
@@ -32,6 +35,8 @@ It also contains the following results.
   source-cut rank preservation under a virtual sandwich.
 * FBC25, arXiv:2502.20257, Lemma `lem:deco` (lines 1052–1066).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix

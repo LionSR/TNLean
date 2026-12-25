@@ -455,10 +455,6 @@
     \lean{MPOTensor.BondTwoSingletonBaseModel.%
         normalizedSingletonCoeffs_coeff}
     \lean{MPOTensor.BondTwoSingletonBaseModel.%
-        normalizedSingleton_isBasisOfNormalTensors}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.%
-        normalizedSingleton_verticalAssembledTensor}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.%
         normalizedSingletonAlgebraClause}
     \leanok
     \uses{thm:mpdo_bond_two_singleton_retained_projection}
@@ -534,39 +530,12 @@
     cancels the one-site scaling in the weighted reconstruction.
 \end{proof}
 
-\begin{lemma}[Coisometry identifying the vertical sector coordinates]%
-    \label{thm:mpdo_bond_two_singleton_coisometry}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.singletonSectorCoordinateEquiv}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.singletonRetainedCoordinateEquiv}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.singletonVerticalCoisometry}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.%
-        singletonVerticalCoisometry_coisometry}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.%
-        singletonVerticalCoisometry_conj}
-    \lean{MPOTensor.BondTwoSingletonBaseModel.%
-        singletonVerticalCoisometry_reconstruction}
-    \leanok
-    \uses{thm:mpdo_bond_two_singleton_normalized_algebra}
-    The unique label and copy identify the vertical sector coordinate with
-    $I$. The corresponding permutation matrix $W$ satisfies
-    $WW^\dagger=\Id$. For every $Z\in\MN{2}$, conjugation by $W$ and
-    reconstruction by its adjoint give
-    \begin{align}
-        WZW^\dagger           & =\reindex(Z),
-        \notag                                \\
-        W^\dagger\reindex(Z)W & =Z.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Each row and column of $W$ contains one nonzero entry, equal to one.
-\end{proof}
-
 \begin{lemma}[One-element vertical BNT algebra for the physical tensor]%
     \label{thm:mpdo_bond_two_singleton_tensor_clause}
+    \lean{MPOTensor.BondTwoSingletonBaseModel.baseMPOVerticalDecomposition}
     \lean{MPOTensor.BondTwoSingletonBaseModel.baseMPOBNTAlgebraTensorClause}
     \leanok
-    \uses{thm:mpdo_bond_two_singleton_vertical_identity,thm:mpdo_bond_two_singleton_normalized_algebra,thm:mpdo_bond_two_singleton_coisometry}
+    \uses{thm:mpdo_bond_two_singleton_vertical_identity,thm:mpdo_bond_two_singleton_normalized_algebra}
     The physical tensor $M$ has a vertical basis of normal tensors with one label, one copy,
     and bond dimension two. Its normalized representative is
     $M_0=\widehat A$, its multiplicity matrix is $\mu_0=(s^{-1})$, and

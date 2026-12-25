@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
-import QICLean.Algebra.Combinatorics.IndexInduction
-import QICLean.Kraus.RectangularChain
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
 
 /-!
@@ -25,6 +24,8 @@ along a snake ordering.
 * arXiv:2307.01696v2, paragraph "Inhomogeneous short-range correlated MPS".
 * `part2a_mps_information.tex`, `sec:shortcut`, proof of `thm:Bshort`, lines 73–92.
 -/
+
+@[expose] public section
 
 section
 

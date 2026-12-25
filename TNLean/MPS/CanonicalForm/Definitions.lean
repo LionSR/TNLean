@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # CPSV canonical forms and normal tensors
@@ -81,6 +79,8 @@ coordinates.
 
 Source: arXiv:1606.00608, Appendix A, lines 1054–1077.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -359,15 +359,6 @@ theorem isCanonicalFormII {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
   ⟨data⟩
 
 end CanonicalFormIIData
-
-namespace IsCanonicalFormII
-
-/-- Choose normalized retained-block data from a canonical-form-II predicate. -/
-noncomputable def data {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
-    (h : IsCanonicalFormII A) : CanonicalFormIIData A :=
-  Classical.choice h
-
-end IsCanonicalFormII
 
 /-! ## Basis of normal tensors (BNT) -/
 

@@ -1,39 +1,3 @@
-\section{Phases of matched sectors}
-\label{sec:app_ft_matched_phases}
-
-The normalization of the basis tensors forces the scalar between two matched
-sectors to be a phase of modulus one.
-
-\begin{lemma}[Unit phase from matched normalized BNT blocks]%
-    \label{lem:sector_bnt_norm_phase_of_matched_mpv}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.norm_phase_of_matched_mpv}
-    \leanok
-    \uses{def:sector_bnt_cf}
-    Let $P$ and $Q$ be BNT canonical forms. If, for every positive length $N$
-    and word $\sigma$, a sector $P_j$ and a sector $Q_k$ have MPV families
-    related by
-    \begin{align}
-        V^{(N)}(Q_k)_\sigma
-         & = \zeta^N V^{(N)}(P_j)_\sigma,
-        \label{eq:ft_matched_mpv_phase_norm}
-    \end{align}
-    then $|\zeta|=1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The BNT normalization gives self-overlap limits of modulus $1$ for both
-    sectors. The MPV identity (\ref{eq:ft_matched_mpv_phase_norm}) gives, for
-    every positive $N$,
-    \begin{align}
-        O_{Q_kQ_k}(N)
-         & = |\zeta|^{2N}\,O_{P_jP_j}(N).
-        \notag
-    \end{align}
-    Since $O_{Q_kQ_k}(N)\to1$ and $O_{P_jP_j}(N)\to1$, taking limits forces
-    $|\zeta|^{2N}\to1$ and hence $|\zeta|=1$.
-\end{proof}
-
-
 \section{The scalar-weighted proportional identity}
 \label{sec:app_ft_proportional_scalar}
 
@@ -47,9 +11,11 @@ such implication is possible.
     \label{lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
     \lean{MPSTensor.coeff_identity_via_matched_mpv_phase_proportional}
     \leanok
-    \uses{def:sector_bnt_cf,def:eventually_nonzero_proportional_mpv}
-    Let $P$ be a BNT canonical form and $Q$ a sector decomposition whose total
-    tensors generate eventually nonzero proportional MPV families. Suppose a
+    \uses{def:sector_weight_data,def:eventually_nonzero_proportional_mpv}
+    Let $P$ and $Q$ be sector decompositions whose total tensors generate
+    eventually nonzero proportional MPV families, and let the vectors
+    $\ket{V^{(N)}(P_j)}$ be linearly independent for all sufficiently large $N$.
+    Suppose a
     bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k$ satisfy the matched
     MPV phase identities (\ref{eq:ft_phase_relation_hyp}) for every sector $k$
     at every length.
@@ -124,9 +90,9 @@ Remark~\ref{rem:proportional_length_scalar_gap}.
     \label{thm:sector_bnt_proportional_global_gauge_of_coeff_identity}
     \lean{MPSTensor.ft_sector_bnt_proportional_global_gauge_of_coeff_identity}
     \leanok
-    \uses{def:sector_bnt_cf,def:eventually_nonzero_proportional_mpv}
-    Let $P$ and $Q$ be BNT canonical forms whose total tensors generate
-    eventually nonzero proportional MPV families.
+    \uses{def:cpsv_bnt_sector_presentation,def:eventually_nonzero_proportional_mpv}
+    Let $P$ and $Q$ be BNT sector presentations of their total tensors, which
+    generate eventually nonzero proportional MPV families.
     Then there are a bijection $\beta:J(Q)\simeq J(P)$, bond-dimension
     equalities, unit-modulus phases $\zeta_k$, and block gauges $X_k$ such that
     $Q_k^i=\zeta_k X_kP_{\beta(k)}^iX_k^{-1}$ for every sector $k$ and physical
@@ -140,8 +106,8 @@ Remark~\ref{rem:proportional_length_scalar_gap}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_left_canonical,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
-    Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical} gives $\beta$, $X_k$ and
+    \uses{thm:cpgsv_multiblock_ft_source,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$, $X_k$ and
     $\zeta_k$. Under the additional hypothesis,
     Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} matches the copy
     weights, and Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives

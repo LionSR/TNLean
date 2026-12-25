@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointIntersection
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointIntersection
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 
 /-!
 # Contiguous restrictions of the extended endpoint supports
@@ -16,6 +18,8 @@ injectivity of the tensor or any hypothesis on the inserted matrix.
 
 Source: arXiv:2203.12563, Section 5, lines 1687–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

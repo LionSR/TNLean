@@ -3,9 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Uniform gap for the nonwrapping open MPS parent Hamiltonian
@@ -40,19 +48,13 @@ discharge is recorded in
   and proof lines 1195--1259.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder InnerProductSpace
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- The range-`L` open parent Hamiltonian on the last `l` sites of the
-prefix of length `n`, acting in the physical space of the `N`-site chain.
-See Nachtergaele, arXiv:cond-mat/9410110, condition C1, lines 1030–1041. -/
-noncomputable abbrev openSuffixParentHamiltonian
-    (A : MPTensor α (Fin D)) (L N l n : ℕ) :
-    Matrix (Fin N → α) (Fin N → α) ℂ :=
-  ((parentChainInteraction A L N).restrict fun i ↦ n - l ≤ i.val ∧ i.val + L ≤ n).hamiltonian
 
 /-- The Hamiltonian of an interval of exactly the interaction length vanishes before its window
 fits. This supplies the early-index part of the full-range C1 and C2 hypotheses. -/
@@ -164,9 +166,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_fixedAmbient_c3
       ‖LinearMap.toContinuousLinearMap
         ((openIntervalGroundProjectionES A (l + 1) l N n).comp
           ((fixedAmbientNestedGroundProjectionsES A (l + 1) N).martingaleDifference n))‖ ≤ ε) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (l + 1) N).hamiltonian) μ →
-        μ = 0 ∨ (((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel
+      (parentChainInteraction A (l + 1) N).hamiltonian ((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2)
+        := by
   let G := fixedAmbientNestedGroundProjectionsES A (l + 1) N
   let Q := fun n ↦ openIntervalGroundProjectionES A (l + 1) l N n
   let localHamiltonian := fun n ↦ Matrix.toEuclideanLin
@@ -216,9 +218,9 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentChai
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     ∃ l : ℕ, ∃ ε : ℝ, ∃ _hl : 1 < l, ∃ _hInj : Kraus.IsNBlkInjective A l,
       0 ≤ ε ∧ ε < 1 / Real.sqrt ((l + 1 : ℕ) : ℝ) ∧
-      ∀ N : ℕ, l + 1 ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A (l + 1) N).hamiltonian) μ →
-          μ = 0 ∨ (((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 : ℝ) : ℂ) ≤ μ := by
+      ∀ N : ℕ, l + 1 ≤ N → HasGapAboveKernel
+        (parentChainInteraction A (l + 1) N).hamiltonian ((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2)
+          := by
   obtain ⟨l, ε, hl, hInj, hε, hεlt, hC3⟩ :=
     hP.exists_fixedAmbient_martingaleDifference_norm_lt_c3_threshold hρ
   exact ⟨l, ε, hl, hInj, hε, hεlt, fun N _ ↦

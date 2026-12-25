@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Superpositions with a common regular boundary density
@@ -25,6 +28,8 @@ PEPS contraction is separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_iso
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix

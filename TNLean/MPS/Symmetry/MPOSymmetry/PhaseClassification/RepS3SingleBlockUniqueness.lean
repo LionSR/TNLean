@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The single-block `L`-symbols of `Rep(S₃)` form one gauge orbit
@@ -13,14 +16,16 @@ For the exact `F`-symbols `repS3FSymbols` and the single-block action multiplici
 `m = ![1, 2, 1]` (the `ℤ₁` phase, `π · s = 2 s`), every invertible solution of the coupled
 pentagon equation is gauge-equivalent to the canonical solution `repS3CanonicalLSymbol`
 (`exists_singleBlockLSymbolGaugeEquiv_repS3Canonical`). Local rigidity and phase invariance hold
-for every fusion ring; see `FusionHopfCointegral`.
+for every fusion ring; see `FusionMultiBlockUnconditionalRigidity`.
 
 Source: GLM23, `arXiv:2203.12563v3`, §§3, 5, `sec:examples` (`Rep(S₃)`, lines 554–605, 1933–1941).
 -/
 
+@[expose] public section
+
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
@@ -44,7 +49,9 @@ Source: GLM23, `arXiv:2203.12563v3`, §`sec:examples` (`Rep(S₃)`, lines 1933�
 def repS3FSymbols : FusionFSymbols repS3Fusion :=
   fun a b c e q t ↦ (repS3FInt a b c e q.1 t.1 : ℂ) / 2
 
-private def repS3CanInt (a b : Fin 3) (i j : ℕ) (c : Fin 3) (k : ℕ) : ℤ :=
+/-- The integer entries of the canonical fusion tensors of the representations of the symmetric
+group on three letters. -/
+def repS3CanInt (a b : Fin 3) (i j : ℕ) (c : Fin 3) (k : ℕ) : ℤ :=
   match a.val, b.val, c.val, i, j, k with
   | 0, 0, 0, 0, 0, 0 | 0, 1, 1, 0, 0, 0 | 0, 1, 1, 0, 1, 1 | 0, 2, 2, 0, 0, 0
   | 1, 0, 1, 0, 0, 0 | 1, 0, 1, 1, 0, 1 | 2, 0, 2, 0, 0, 0 | 2, 2, 0, 0, 0, 0
@@ -689,6 +696,29 @@ private theorem repS3T_eq_zero {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
       rw [hs] at e2; exact (mul_eq_zero.mp (by linear_combination e2 / 2 :
         sgn2 i * repS3T L l i j = 0)).resolve_left (sgn2_ne_zero i)
 
+private theorem repS3CanInt_unit_cast (i k : Fin 2) :
+    (repS3CanInt 0 1 0 i.val 1 k.val : ℂ) = (if i = k then 1 else 0) ∧
+      (repS3CanInt 1 0 i.val 0 1 k.val : ℂ) = if i = k then 1 else 0 := by
+  have h : ∀ i k : Fin 2, repS3CanInt 0 1 0 i.val 1 k.val = (if i = k then 1 else 0) ∧
+      repS3CanInt 1 0 i.val 0 1 k.val = if i = k then 1 else 0 := by decide
+  rw [(h i k).1, (h i k).2, Int.cast_ite, Int.cast_one, Int.cast_zero]
+  exact ⟨rfl, rfl⟩
+private theorem repS3CanInt_sign_cast (i k : Fin 2) :
+    (repS3CanInt 1 2 i.val 0 1 k.val : ℂ) = diagPM i k ∧
+      (repS3CanInt 2 1 0 i.val 1 k.val : ℂ) = diagPM i k := by
+  have h : ∀ i k : Fin 2,
+      repS3CanInt 1 2 i.val 0 1 k.val = (if i = k then (if i = 0 then 1 else -1) else 0) ∧
+        repS3CanInt 2 1 0 i.val 1 k.val = if i = k then (if i = 0 then 1 else -1) else 0 := by
+    decide
+  rw [(h i k).1, (h i k).2, Int.cast_ite, Int.cast_ite, Int.cast_neg, Int.cast_one, Int.cast_zero]
+  exact ⟨rfl, rfl⟩
+private theorem repS3CanInt_110 : ∀ i j : Fin 2,
+    repS3CanInt 1 1 i.val j.val 0 0 = if i = j then 0 else 1 := by decide
+private theorem repS3CanInt_111 : ∀ i j k : Fin 2,
+    repS3CanInt 1 1 i.val j.val 1 k.val = if i = j ∧ i ≠ k then 1 else 0 := by decide
+private theorem repS3CanInt_112 : ∀ i j : Fin 2,
+    repS3CanInt 1 1 i.val j.val 2 0 = if i = j then 0 else if i = 0 then 1 else -1 := by decide
+
 /-- **Exact single-orbit rigidity for multiplicity-`2` `Rep(S₃)`:** every invertible single-block
 `L`-symbol on `m = ![1, 2, 1]` satisfying `SingleBlockCoupledPentagon repS3FSymbols` is gauge
 equivalent to `repS3CanonicalLSymbol`.
@@ -795,7 +825,7 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
     have hd := regauge_diag2_entry (L := L₃) d₀ d₁ hd₀_ne hd₁_ne
     have hds0 : diagScale d₀ d₁ 0 i0 = 1 := rfl; have hds2 : diagScale d₀ d₁ 2 i2 = 1 := rfl
     have hds10 : diagScale d₀ d₁ 1 (0 : Fin 2) = d₀ := rfl
-    have hds11 : diagScale d₀ d₁ 1 (1 : Fin 2) = d₁ := rfl; have hv2 : (2 : Fin 3).val = 2 := rfl
+    have hds11 : diagScale d₀ d₁ 1 (1 : Fin 2) = d₁ := rfl
     funext a b; ext ⟨z, i, j⟩ ⟨c, k, μ⟩; obtain rfl : z = 0 := Fin.eq_zero z
     rcases fin3_eq a with rfl | rfl | rfl
     · have hc : c = b := repS3_fusion_eq_of_zero (repS3Fusion_zero_left_zero b) μ
@@ -803,28 +833,26 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
       rcases fin3_eq b with rfl | rfl | rfl
       · rw [eq_i0 j, eq_i0 k]; simp only [↓reduceIte]; exact Int.cast_one.symm
       · change (if j = k then (1 : ℂ) else 0) = (repS3CanInt 0 1 0 j.val 1 k.val : ℂ)
-        rcases fin2_eq j with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
-          (simp only [repS3CanInt, Fin.val_zero, Fin.val_one, Int.cast_zero, Int.cast_one];
-           split_ifs with h <;> first | rfl | exact (h rfl).elim | exact (by cases h))
+        exact (repS3CanInt_unit_cast j k).1.symm
       · rw [eq_i2 j, eq_i2 k]; simp only [↓reduceIte]; exact Int.cast_one.symm
     · rcases fin3_eq b with rfl | rfl | rfl
       · obtain rfl : c = 1 := repS3_fusion_eq_of_zero (repS3Fusion_zero_right_zero 1) μ
         rw [eq_i0 j, hNorm₄.2 1 i k μ]
         change (if i = k then (1 : ℂ) else 0) = (repS3CanInt 1 0 i.val 0 1 k.val : ℂ)
-        rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
-          (simp only [repS3CanInt, Fin.val_zero, Fin.val_one, Int.cast_zero, Int.cast_one];
-           split_ifs with h <;> first | rfl | exact (h rfl).elim | exact (by cases h))
+        exact (repS3CanInt_unit_cast i k).2.symm
       · rcases fin3_eq c with rfl | rfl | rfl
         · rw [hd 1 1 0 i j k μ, eq_i0 k, repS3_fusion_fin_eq (by decide) μ]
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 0 i0)⁻¹ *
             repS3B0 L₃ i j = (repS3CanInt 1 1 i.val j.val 0 0 : ℂ)
+          rw [repS3CanInt_110 i j]
           rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
             simp only [hds0, hds10, hds11, inv_one, mul_one, hB0_diag.1, hB0_diag.2, hb01, hb10,
-              hd01, hd10, mul_zero, repS3CanInt, Fin.val_zero, Fin.val_one, Int.cast_zero,
+              hd01, hd10, mul_zero, ↓reduceIte, zero_ne_one, one_ne_zero, Int.cast_zero,
               Int.cast_one]
         · rw [hd 1 1 1 i j k μ, repS3_fusion_fin_eq (by decide) μ]
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 1 k)⁻¹ *
             repS3T L₃ k i j = (repS3CanInt 1 1 i.val j.val 1 k.val : ℂ)
+          rw [repS3CanInt_111 i j k]
           have h000 := hT_zero 0 0 0 (by decide) (by decide)
           have h001 := hT_zero 0 0 1 (by decide) (by decide)
           have h101 := hT_zero 1 0 1 (by decide) (by decide)
@@ -835,24 +863,25 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
           rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
             rcases fin2_eq k with rfl | rfl <;>
             simp only [hds10, hds11, h000, h001, h101, h010, h110, h111, ht₁, ht₀, hd001, hd110,
-              mul_zero, repS3CanInt,
-              Fin.val_zero, Fin.val_one, Int.cast_zero, Int.cast_one]
+              mul_zero, ↓reduceIte, ne_eq, zero_ne_one, one_ne_zero, not_true_eq_false,
+              not_false_eq_true, and_self, and_false, false_and, Int.cast_zero, Int.cast_one]
         · rw [hd 1 1 2 i j k μ, eq_i2 k, repS3_fusion_fin_eq (by decide) μ]
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 2 i2)⁻¹ *
             repS3B2 L₃ i j = (repS3CanInt 1 1 i.val j.val 2 0 : ℂ)
+          rw [repS3CanInt_112 i j]
           rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
             simp only [hds2, hds10, hds11, hB2_apply, sgn2_zero, sgn2_one, inv_one, mul_one,
               one_mul, neg_one_mul, mul_neg, hB0_diag.1, hB0_diag.2, hb01, hb10, hd01, hd10,
-              mul_zero, repS3CanInt, Fin.val_zero, Fin.val_one, hv2, Int.cast_zero,
-              Int.cast_one, Int.cast_neg]
+              mul_zero, ↓reduceIte, zero_ne_one, one_ne_zero, Int.cast_zero, Int.cast_one,
+              Int.cast_neg]
       · obtain rfl : c = 1 := repS3_fusion_eq_of_zero (c₀ := 1) (by decide) μ
         rw [hd 1 2 1 i j k μ, eq_i2 j, repS3_fusion_fin_eq (by decide) μ]
         change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 2 i2 * (diagScale d₀ d₁ 1 k)⁻¹ *
           repS3Q L₃ i k = (repS3CanInt 1 2 i.val 0 1 k.val : ℂ)
-        rw [hQ_eq_P]; rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
+        rw [hQ_eq_P, (repS3CanInt_sign_cast i k).1]
+        rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
           simp only [hds2, hds10, hds11, diagPM, sgn2_zero, sgn2_one, mul_one, mul_neg, mul_zero,
-            mul_inv_cancel₀ hd₀_ne, mul_inv_cancel₀ hd₁_ne, ↓reduceIte, zero_ne_one, one_ne_zero,
-            repS3CanInt, Fin.val_zero, Fin.val_one, hv2, Int.cast_zero, Int.cast_one, Int.cast_neg]
+            mul_inv_cancel₀ hd₀_ne, mul_inv_cancel₀ hd₁_ne, ↓reduceIte, zero_ne_one, one_ne_zero]
     · rcases fin3_eq b with rfl | rfl | rfl
       · obtain rfl : c = 2 := repS3_fusion_eq_of_zero (repS3Fusion_zero_right_zero 2) μ
         rw [eq_i2 i, eq_i0 j, eq_i2 k, hNorm₄.2 2 i2 i2 μ]
@@ -861,11 +890,11 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
         rw [hd 2 1 1 i j k μ, eq_i2 i, repS3_fusion_fin_eq (by decide) μ]
         change diagScale d₀ d₁ 2 i2 * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 1 k)⁻¹ *
           repS3P L₃ j k = (repS3CanInt 2 1 0 j.val 1 k.val : ℂ)
-        rw [hP₃_diag]; rcases fin2_eq j with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
+        rw [hP₃_diag, (repS3CanInt_sign_cast j k).2]
+        rcases fin2_eq j with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
           simp only [hds2, hds10, hds11, diagPM, sgn2_zero, sgn2_one, one_mul, mul_one, mul_neg,
             mul_zero, mul_inv_cancel₀ hd₀_ne, mul_inv_cancel₀ hd₁_ne, ↓reduceIte, zero_ne_one,
-            one_ne_zero, repS3CanInt, Fin.val_zero, Fin.val_one, hv2, Int.cast_zero, Int.cast_one,
-            Int.cast_neg]
+            one_ne_zero]
       · obtain rfl : c = 0 := repS3_fusion_eq_of_zero repS3Fusion_two_two_zero μ
         rw [hd 2 2 0 i j k μ, eq_i2 i, eq_i2 j, eq_i0 k, repS3_fusion_fin_eq (by decide) μ,
           h22₃, hds0, hds2, inv_one, mul_one, mul_one, mul_one]; exact Int.cast_one.symm

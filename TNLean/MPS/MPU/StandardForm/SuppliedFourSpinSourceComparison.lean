@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
+module
+
+public import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
 import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
-import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 
 /-!
 # Supplied four-spin gates and actual normalized source gates
@@ -27,6 +32,8 @@ imply minimality or canonicality of the ambient virtual space. This is
 not the unrestricted local symmetry criterion; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 

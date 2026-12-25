@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Embedded fixed-window condition C2
@@ -23,6 +31,8 @@ The statements remain generic in \(L\). Setting \(L = l + 1\) and
 * Nachtergaele, arXiv:cond-mat/9410110, condition C2, lines 1043--1058;
   Theorem 2.1(i), lines 1119--1130; proof lines 1240--1248.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace MatrixOrder ComplexOrder
 
@@ -130,10 +140,9 @@ theorem norm_toEuclideanLin_hamiltonian_restrict_parentChainInteraction_of_mem_o
 arXiv:cond-mat/9410110, Theorem 2.1(i), lines 1119--1130. -/
 theorem unit_gap_hamiltonian_restrict_parentChainInteraction (A : MPTensor α (Fin D)) {L N n : ℕ}
     (hLn : L ≤ n) (hnN : n ≤ N) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin ((parentChainInteraction A L N).restrict
-        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian) μ →
-      μ = 0 ∨ (1 : ℂ) ≤ μ :=
+    HasGapAboveKernel
+      ((parentChainInteraction A L N).restrict
+        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian 1 :=
   ManyBody.forall_hasEigenvalue_one_of_isStarProjection
     (isStarProjection_hamiltonian_restrict_parentChainInteraction A hLn hnN)
 

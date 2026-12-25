@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import QICLean.Algebra.Cohomology.LSymbolDomainWall
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
-import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Central-window cyclic fusion for the finite-group anomaly detector
@@ -35,6 +39,8 @@ In particular:
 * arXiv:2405.00439, Section V, `Papers/2405.00439/MPU-DW.tex`, lines 2108--2118.
 * arXiv:1706.07329v2, Theorem 22 (two-sided uniqueness of reductions).
 -/
+
+@[expose] public section
 
 open Matrix PermutationCochains
 open scoped Matrix Kronecker BigOperators
@@ -386,7 +392,7 @@ theorem exists_centralAct_one_bufferedWindow
     intro x i a b
     simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
       Matrix.kroneckerMap_apply, htensor, hfst, hsnd]
-    rw [Finset.sum_eq_single i (fun b' _ hb' ↦ by simp [Ne.symm hb']) (by simp)]
+    rw [Fintype.sum_eq_single i (fun b' hb' ↦ by simp [Ne.symm hb'])]
     simp
   have hidRed : ∀ x : X, MPTensor.IsReduction (actTensor (F.tensor 1) (A x)) (A ((1 : G) • x))
       (idV x) (idW x) := fun x ↦ by

@@ -959,7 +959,12 @@ collective trimming at threshold $\xi > 0$ yields unconditional dimension at
 most $M = D^k s \le D s^2$ and at most $M$ recorded spanning vectors $\psi$
 obeying the internal-cut Schmidt-rank bound $\operatorname{SR}(\psi) \le M/\xi^2$
 (equivalently $\xi^2 \operatorname{SR}(\psi) \le M$) for every seed and every
-interval. The adaptive binary regional step is instantiated on adjacent
+interval. On an interval of at most $4\ell$ sites the matrix units, at most
+$(m\ell^2)^{8\ell}\le D$ in number, carry every nonzero subspace onto the whole
+space, and take the place of the filter family with target $G$ itself. The tree
+may therefore be begun at blocks of at most $\omega$ sites for every
+$1\le\omega\le4\ell$; $\omega=1$ is the tree of Figure \texttt{fig:algo1}, begun
+at single sites. The adaptive binary regional step is instantiated on adjacent
 intervals $[p, k')$ and $[k', r')$ under the product measure with failure
 increment at most $\beta$.\footnote{\leanid{TNLean.MPS.AreaLaw.prod_binary_failure_physical_dg_sampleOnce_step}.}
 Across the full balanced product-Haar tree for any $\beta \in (0, 1)$, the
@@ -1078,7 +1083,9 @@ in~(\ref{eq:alvv_approximation_refinement_accuracy_parameters}) (see also
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_final_filter_gain.pdf}{the final-filter note}).
 
 The remaining scope restrictions of the non-query hard-clipped tree above are
-therefore: full block leaves of length at most $4\ell$, physical families
+therefore: full block leaves of length at most $4\ell$ in the regional energy
+assignment (the viability, Ritz and printed-refinement statements hold for the tree
+begun at single sites), physical families
 generated from the hard-clipped Hamiltonian rather than the soft-truncated
 Generate procedure, the capped gap $g = \min\{\gamma, 1\}$, dependence of the
 single-base window $\ell$ on $\beta$ through $w = 1 + \log r + \log(1/\beta)$
@@ -1173,7 +1180,6 @@ while outputting $r_G$ orthonormal open-MPS Ritz vectors mutually
 $\delta/2$-close to $G$ with energy at most $E_0 + \delta$ on a Borel event of
 probability strictly greater than
 $1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
-and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
 in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
 The declared polynomial query-cost scope (exact arithmetic, valid oracles,
 multi-round Haar coordinates as input law) is recorded in

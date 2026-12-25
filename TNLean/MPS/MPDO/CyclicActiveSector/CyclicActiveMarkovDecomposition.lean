@@ -3,10 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutStates
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutRegrouping
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
 import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
-import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Hayashi decomposition in cyclic-active coordinates
@@ -41,6 +51,8 @@ It also contains the following results.
   `MPOTensor.CommutingForm.isSAL_of_isSourceZCL`: area law from the cyclic-active Markov
   decomposition.
 -/
+
+@[expose] public section
 
 /- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
 dominates the elaboration of this file. -/
@@ -534,7 +546,7 @@ theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
       PhysicalSectorFactorization.changePhysicalBasis
         F.physicalCoordinateMatrix K
     let ρ_ABC :=
-      (M.reducedBlockState
+      (MPOTensor.reducedBlockState M
         (A + C + 2) (A + 1 + C) (by omega)).submatrix
           (tripartiteSplitEquiv
             (Fintype.card F.SectorSiteIndex) A 1 C).symm
@@ -639,7 +651,7 @@ theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
     F.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
       hpos A C lam a b ha hb htC htShort hfour
   have hstate :
-      M.reducedBlockState (A + C + 2) (A + 1 + C) (by omega) =
+      MPOTensor.reducedBlockState M (A + C + 2) (A + 1 + C) (by omega) =
         F.sectorCoordinateTensor.reducedBlockState
           (A + C + 2) (A + 1 + C) (by omega) :=
     (data.selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis

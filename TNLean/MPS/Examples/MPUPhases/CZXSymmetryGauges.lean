@@ -3,18 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
-import TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives
-import TNLean.MPS.Examples.MPUPhases.TimeReversalSecondSigns
-import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+module
+
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives
+public import TNLean.MPS.Examples.MPUPhases.TimeReversalSecondSigns
+public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import TNLean.MPS.Operator.Unitary.Identity
 import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
 import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.Transfer
 
 /-!
 # Symmetry gauges and conjugation class of the CZX matrix product unitary
@@ -58,6 +62,8 @@ the unnormalized matrix `√2 H` and generates the exact CZX MPU. Documented in
   `blockOp_two_reviewCZXTensor_conjugation_gauge`: conjugation classification in Case I with
   `det u = det v = -1`, triviality after blocking, and blocked MPS conjugation gauge `G = 1`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -217,7 +223,7 @@ def reviewCZXTensorCanonicalFormII :
         simp [Complex.real_smul]
       rw [h]
       exact Matrix.PosDef.smul Matrix.PosDef.one (by positivity))
-    (Matrix.isDiag_smul_one _ _) 2 transferMatrix_normalized_reviewCZXTensor_sq
+    (Matrix.isDiag_smul_one _ _) 2 (by exact transferMatrix_normalized_reviewCZXTensor_sq)
 
 /-- The ambient right fixed matrix of `reviewCZXTensorCanonicalFormII` is `ρ = (1/2) I_2`. -/
 theorem reviewCZXTensorCanonicalFormII_ρ :

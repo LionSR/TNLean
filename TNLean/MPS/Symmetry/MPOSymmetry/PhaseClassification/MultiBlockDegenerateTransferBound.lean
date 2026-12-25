@@ -3,14 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.ManyBody.Sites.Lattice.RingDistance
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
 import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
-import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Degenerate Hastings–Koma clustering and uniform multi-block transfer spectral bound
@@ -32,6 +46,8 @@ Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3 (Lemma 3.1, eqs. (3.7)–(
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F (lines 929–953);
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -450,24 +466,10 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
     {C : ∀ x : Fin s, MPSTensor d (D x)}
     (hNorm : ∀ x, Kraus.IsNormal (C x)) (hTP : ∀ x, ∑ i, (C x i)ᴴ * C x i = 1)
     (hSep : BlocksNotGaugePhaseEquiv C) {y z : Fin s} (hyz : y ≠ z) :
-    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 := by
-  by_cases hdim : D z = D y
-  · have haux : ∀ {Dz Dy : ℕ} (Cz : MPSTensor d Dz) (Cy : MPSTensor d Dy) (h : Dz = Dy),
-        Kraus.IsNormal Cz → Kraus.IsNormal Cy →
-        (∑ i, (Cz i)ᴴ * Cz i = 1) → (∑ i, (Cy i)ᴴ * Cy i = 1) →
-        ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) Cz) Cy →
-        Kraus.mixedMapSpectralRadius Cz Cy < 1 := by
-      rintro Dz _ Cz Cy rfl hCz hCy hTPz hTPy hne
-      exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Cz Cy
-        (isIrreducibleFamily_of_isNormal Cz hCz) (isIrreducibleFamily_of_isNormal Cy hCy)
-        hTPz hTPy (by simpa only [cast_eq] using hne)
-    exact haux (C z) (C y) hdim (hNorm z) (hNorm y) (hTP z) (hTP y) (hSep z y hyz.symm hdim)
-  · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP (C z) (C y)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm z)))
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm y)))
-      (hTP z) (hTP y) hdim
+    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 :=
+  mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP (C z) (C y)
+    (isIrreducibleFamily_of_isNormal _ (hNorm z)) (isIrreducibleFamily_of_isNormal _ (hNorm y))
+    (hTP z) (hTP y) (hSep.forall_ne_transport y z hyz)
 
 private theorem tendsto_trace_mul_pow_zero_of_normedSpace {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℂ V] [FiniteDimensional ℂ V] (F T : V →ₗ[ℂ] V) (k : ℕ)
@@ -534,6 +536,11 @@ private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
   have h1 : F * fixedPointProj ρ htr = (Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight (F ρ) := by
     ext Z i j; simp [fixedPointProj, hρTr, mul_apply_eq_comp, map_smul]
   rw [h1, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
+
+private theorem toEuclideanCLM_apply {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ)
+    (v : EuclideanSpace ℂ n) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) M v = Matrix.toEuclideanLin M v :=
+  rfl
 
 /-- **Cancellation of the degenerate ground-projector commutator and thermodynamic clustering:**
 for a family `C : ∀ x : Fin s, MPSTensor d (D x)` of normal trace-preserving
@@ -652,15 +659,15 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
         (mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (C z) (C y)
           (mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP hNorm hTP hSep hyz))
   have hA_tend := hSingle Aop X (t + L) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Aop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Aop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_zero_eq_appendObservable t n X]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_zero_eq_appendObservable t n X]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one, mul_assoc, ← pow_add]
   have hB_tend := hSingle Bop Y (L + t) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Bop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Bop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_add_eq_appendObservable t n Y]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_add_eq_appendObservable t n Y]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one]
     rw [← pow_add, mul_assoc, LinearMap.trace_mul_comm, mul_assoc, ← pow_add,
@@ -726,7 +733,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     have hmul : Matrix.toEuclideanCLM (𝕜 := ℂ) (Aop n)
         (Matrix.toEuclideanCLM (𝕜 := ℂ) (Bop n) (ψ n)) =
         Matrix.toEuclideanLin (Aop n * Bop n) (ψ n) := by
-      rw [← mul_apply_eq_comp, ← map_mul]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, toEuclideanCLM_apply]
     rw [hmul, hE, zero_add, pow_eq_fixedPointProj_add_compl_pow _ htr
         (Kraus.isTracePreservingMap_mapLM_of_isTP _ (hTP x)) (hρFix x) hn,
       mul_add, map_add, hFP x, limitCorrelator_eq_compl_pow_of_pos (C x) (ρ x) htr (hTP x)
@@ -804,13 +811,8 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     exists_tpGauge_of_isNormal_unital' (hBnorm y) (hBU y)
   have hCnorm : ∀ y, Kraus.IsNormal (C y) :=
     fun y ↦ isNormal_of_gaugeEquiv (hBnorm y) (hGauge y)
-  have hCsep : BlocksNotGaugePhaseEquiv C := fun y w hyw hdim hGP ↦ by
-    apply hBsep y w hyw hdim
-    have haux : ∀ {Dy Dw : ℕ} (By Cy : MPSTensor d Dy) (h : Dy = Dw), GaugeEquiv By Cy →
-        GaugeEquiv (cast (congrArg (MPSTensor d) h) By)
-          (cast (congrArg (MPSTensor d) h) Cy) := by rintro Dy _ By Cy rfl hg; exact hg
-    exact GaugePhaseEquiv.trans (haux (B y) (C y) hdim (hGauge y)).toGaugePhaseEquiv
-      (hGP.trans (hGauge w).symm.toGaugePhaseEquiv)
+  have hCsep : BlocksNotGaugePhaseEquiv C :=
+    hBsep.of_gaugePhaseEquiv fun y ↦ (hGauge y).toGaugePhaseEquiv
   have hCgs : IsMultiBlockGroundSpace (h γ) C :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hBgs fun y N _ ↦ by
       rw [show (mpv (B y) : Cfg d N → ℂ) = mpv (C y) from funext fun σ ↦ hmpv y N σ]
@@ -872,7 +874,9 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
     have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast MPSPreparation.card_window_le N 0 (L x)
-    refine hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    refine le_trans (le_of_eq ?_) (hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le))
+    · refine congrArg norm ?_
+      dsimp only
     have h1 : K * ((F.card : ℝ) + 1) ≤ K * ((L x : ℝ) + 1) :=
       mul_le_mul_of_nonneg_left (by linarith) hK.le
     exact mul_le_mul (mul_le_mul h1 hNormX (norm_nonneg _) (by positivity)) hNormY

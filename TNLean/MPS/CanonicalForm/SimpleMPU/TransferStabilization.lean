@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixStabilization
+module
+
+public import QICLean.Algebra.Matrix.MatrixStabilization
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 
 /-!
 # Stabilization of the normalized MPU transfer matrix
@@ -44,6 +46,8 @@ right fixed witnesses.
 * Cirac--Perez-Garcia--Schuch--Verstraete, "Matrix Product Unitaries: Structure,
   Symmetries, and Topological Invariants", lines 397--409.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Polynomial

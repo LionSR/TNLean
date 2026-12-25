@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.RingTheory.SimpleRing.Congr
 
 /-!
 # Stacked-chain embeddings for spin chains
@@ -13,6 +20,8 @@ Constructs the canonical commuting isometric embeddings
 `stackRightHom : QuasiLocalAlgebra β →⋆ₐ[ℂ] QuasiLocalAlgebra (α × β)` and proves that their images
 generate the finite-region observables on the stacked chain (GNVW `arXiv:0910.3675v2`, Thm 6).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise TensorProduct
 open UniformSpace (Completion)
@@ -25,7 +34,6 @@ namespace SpinChain
 
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
   localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
-open SiteDependentChain (starRange_comp)
 
 private lemma range_comp_equiv {R S T : Type*} [Semiring R] [Semiring S] [Semiring T]
     [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ T] [StarRing R] [StarRing S] [StarRing T]
@@ -33,6 +41,19 @@ private lemma range_comp_equiv {R S T : Type*} [Semiring R] [Semiring S] [Semiri
     (f.comp e.toStarAlgHom).range = f.range :=
   le_antisymm (fun _ ⟨a, h⟩ ↦ ⟨e a, h⟩) fun _ ⟨b, h⟩ ↦
     ⟨e.symm b, by change f (e (e.symm b)) = _; rw [e.apply_symm_apply]; exact h⟩
+
+/-- If `ψ ∘ g = φ ∘ f ∘ e` with `e` an equivalence, then `ψ (range g) = φ (range f)`. -/
+private lemma map_range_eq_map_range {R S T U V : Type*} [Semiring R] [Semiring S] [Semiring T]
+    [Semiring U] [Semiring V] [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ T] [Algebra ℂ U] [Algebra ℂ V]
+    [StarRing R] [StarRing S] [StarRing T] [StarRing U] [StarRing V] [StarModule ℂ T]
+    [StarModule ℂ U] [StarModule ℂ V] {e : R ≃⋆ₐ[ℂ] S} {f : S →⋆ₐ[ℂ] T} {φ : T →⋆ₐ[ℂ] V}
+    {g : R →⋆ₐ[ℂ] U} {ψ : U →⋆ₐ[ℂ] V} (h : ∀ a, ψ (g a) = φ (f (e a))) :
+    f.range.map φ = g.range.map ψ := by
+  apply le_antisymm
+  · rintro _ ⟨_, ⟨b, rfl⟩, rfl⟩
+    exact ⟨g (e.symm b), ⟨_, rfl⟩, (h _).trans (by rw [e.apply_symm_apply]; rfl)⟩
+  · rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
+    exact ⟨f (e a), ⟨_, rfl⟩, (h a).symm⟩
 
 section TensorProduct
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
@@ -87,7 +108,10 @@ section LiftLocal
 variable {γ δ : Type*} [Fintype γ] [DecidableEq γ] [Nonempty γ] [Fintype δ] [DecidableEq δ]
   [Nonempty δ] (f : (Λ : Finset ℤ) → LocalAlgebra γ Λ →⋆ₐ[ℂ] LocalAlgebra δ Λ)
   (hf : ∀ {Λ Γ} (h : Λ ⊆ Γ) A, f Γ (localInclusion h A) = localInclusion h (f Λ A))
-private noncomputable def liftLocalAlgHom :
+
+/-- A compatible family of local homomorphisms gives a homomorphism of the algebras of local
+observables. -/
+noncomputable def liftLocalAlgHom :
     AlgebraicLocalAlgebra γ →⋆ₐ[ℂ] AlgebraicLocalAlgebra δ :=
   algebraicLocalAlgebraLift (fun Λ ↦ (localObservable δ Λ).comp (f Λ))
     fun _ _ h A ↦ by simp [hf h A]
@@ -95,9 +119,11 @@ private lemma liftLocalAlgHom_isometry : Isometry (liftLocalAlgHom f hf) :=
   AddMonoidHomClass.isometry_of_norm _ fun x ↦ x.induction _ fun Λ A ↦ by
     change ‖localObservable δ Λ (f Λ A)‖ = ‖localObservable γ Λ A‖
     rw [norm_localObservable, norm_localObservable, localAlgebra_starAlgHom_norm]
-private noncomputable def liftLocalEmbedding : QuasiLocalAlgebra γ →⋆ₐ[ℂ] QuasiLocalAlgebra δ where
+
+/-- A compatible family of local homomorphisms extends to the quasi-local algebras. -/
+noncomputable def liftLocalEmbedding : QuasiLocalAlgebra γ →⋆ₐ[ℂ] QuasiLocalAlgebra δ where
   __ := Completion.mapRingHom (liftLocalAlgHom f hf).toRingHom
-    (liftLocalAlgHom_isometry f hf).continuous
+    (by exact (liftLocalAlgHom_isometry f hf).continuous)
   commutes' c := by
     change Completion.mapRingHom _ _ ((algebraMap ℂ (AlgebraicLocalAlgebra γ) c :
       AlgebraicLocalAlgebra γ) : Completion (AlgebraicLocalAlgebra γ)) = _
@@ -125,7 +151,9 @@ private lemma liftLocalEmbedding_quasiLocalObservable (Λ : Finset ℤ) (A : Loc
 end LiftLocal
 section StackEmbeddings
 variable (α β : Type*) [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-private def stackConfigEquiv (Λ : Finset ℤ) : Config (α × β) Λ ≃ Config α Λ × Config β Λ :=
+
+/-- A configuration of a stack of two chains as a pair of configurations. -/
+def stackConfigEquiv (Λ : Finset ℤ) : Config (α × β) Λ ≃ Config α Λ × Config β Λ :=
   ⟨fun c ↦ (fun i ↦ (c i).1, fun i ↦ (c i).2), fun p i ↦ (p.1 i, p.2 i), fun _ ↦ rfl, fun _ ↦ rfl⟩
 noncomputable def stackLocalEquiv (Λ : Finset ℤ) :
     LocalAlgebra (α × β) Λ ≃⋆ₐ[ℂ] Mat (Config α Λ × Config β Λ) :=
@@ -209,8 +237,8 @@ theorem commute_stackLeftHom_stackRightHom (x : QuasiLocalAlgebra α) (y : Quasi
     obtain ⟨Λ, A, rfl⟩ := exists_supportedIn a; obtain ⟨Γ, B, rfl⟩ := exists_supportedIn b
     change Commute (stackLeftHom α β (quasiLocalObservable α Λ A))
       (stackRightHom α β (quasiLocalObservable β Γ B))
-    rw [← quasiLocalObservable_localInclusion α Finset.subset_union_left A,
-      ← quasiLocalObservable_localInclusion β (Finset.subset_union_right (s₁ := Λ)) B,
+    rw [← quasiLocalObservable_localInclusion (fun _ ↦ α) Finset.subset_union_left A,
+      ← quasiLocalObservable_localInclusion (fun _ ↦ β) (Finset.subset_union_right (s₁ := Λ)) B,
       stackLeftHom_obs, stackRightHom_obs, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg (quasiLocalObservable (α × β) (Λ ∪ Γ))
       ((EquivLike.injective (stackLocalEquiv α β (Λ ∪ Γ))) <| by
@@ -224,16 +252,12 @@ lemma range_quasiLocalObservable_prod (Λ : Finset ℤ) :
       ((quasiLocalObservable α Λ).range).map (stackLeftHom α β) ⊔
         ((quasiLocalObservable β Λ).range).map (stackRightHom α β) := by
   let φ := (quasiLocalObservable (α × β) Λ).comp (stackLocalEquiv α β Λ).symm.toStarAlgHom
-  have hL : (Matrix.leftKroneckerEmbed (n := Config β Λ)).range.map φ =
-      ((quasiLocalObservable α Λ).range).map (stackLeftHom α β) := by
-    rw [← starRange_comp, ← starRange_comp,
-      ← range_comp_equiv (φ.comp Matrix.leftKroneckerEmbed) ofMatrixStarAlgEquiv.symm]
-    congr 1; exact StarAlgHom.ext fun A ↦ (stackLeftHom_obs α β Λ A).symm
-  have hR : (Matrix.rightKroneckerEmbed (m := Config α Λ)).range.map φ =
-      ((quasiLocalObservable β Λ).range).map (stackRightHom α β) := by
-    rw [← starRange_comp, ← starRange_comp,
-      ← range_comp_equiv (φ.comp Matrix.rightKroneckerEmbed) ofMatrixStarAlgEquiv.symm]
-    congr 1; exact StarAlgHom.ext fun B ↦ (stackRightHom_obs α β Λ B).symm
+  have hL := map_range_eq_map_range (e := ofMatrixStarAlgEquiv.symm) (φ := φ)
+    (f := Matrix.leftKroneckerEmbed (n := Config β Λ)) (g := quasiLocalObservable α Λ)
+    (ψ := stackLeftHom α β) fun A ↦ by rw [stackLeftHom_obs]; rfl
+  have hR := map_range_eq_map_range (e := ofMatrixStarAlgEquiv.symm) (φ := φ)
+    (f := Matrix.rightKroneckerEmbed (m := Config α Λ)) (g := quasiLocalObservable β Λ)
+    (ψ := stackRightHom α β) fun B ↦ by rw [stackRightHom_obs]; rfl
   rw [← range_comp_equiv (quasiLocalObservable (α × β) Λ) (stackLocalEquiv α β Λ).symm,
     range_eq_map_top, ← sup_range_kroneckerEmbed_eq_top, StarSubalgebra.map_sup, hL, hR]
 end StackEmbeddings

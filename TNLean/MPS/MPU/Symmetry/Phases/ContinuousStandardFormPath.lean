@@ -3,13 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import QICLean.Analysis.Topology.KroneckerLocalSection
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # A continuous choice of standard form along a path
@@ -42,6 +49,8 @@ The proof follows the source.
   shifted layers on two and three blocks are continuous.
 * `MPOTensor.IsMPU.exists_continuous_standardForm_of_path`: Corollary `coruvSF`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 open Filter Topology

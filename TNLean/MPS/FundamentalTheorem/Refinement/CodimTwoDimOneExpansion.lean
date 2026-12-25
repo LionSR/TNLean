@@ -3,8 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Dimension-1 `â` (`dim â(S) = 1`) cubic expansion for `(m, 1)`-compressed subspaces
@@ -26,6 +38,8 @@ lines 715--818.
 `(m, 1)`-compressed subspaces with `m ≥ 3` (`d ≥ 5`) and `dim â(S) = 1`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)
@@ -469,8 +483,7 @@ private lemma c2cube_false_of_right_ker_ne_zero {m : ℕ} (hm : 3 ≤ m)
 
 
 /-- **`S^3` invertibility for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`, `dim S ≥ 5`)**:
-produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_cube_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hStd : CodimTwoStd S) (ha0 : ∀ M ∈ S, c2aLM m M = 0)
@@ -598,8 +611,7 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
         hgt_apply hFam1 hBrEntries hRk hξ1
 
 /-- **`S^3` invertibility for `dim â(S) = 1` codimension-2 subspaces (`m ≥ 3`, `dim S ≥ 5`)**:
-produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hStd : CodimTwoStd S) (hDim1 : finrank ℂ (S.map (c2ahatLM m)) = 1)
@@ -624,8 +636,7 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤
 
 /-- **Word expansion for dimension-1 `â` codimension-2 subspaces (`m ≥ 3`)**: every irreducible
 `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `dim â(S) = 1` satisfies `HasWordExpansion S`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

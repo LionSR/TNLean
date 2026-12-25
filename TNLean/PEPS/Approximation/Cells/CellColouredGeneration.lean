@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellColouredStep
-import TNLean.PEPS.Approximation.Cells.CellPartitionCount
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellColouredStep
+public import TNLean.PEPS.Approximation.Cells.CellPartitionCount
 
 /-!
 # One generation of the recursive coloured partition
@@ -31,6 +33,8 @@ forbidden colour, and each tile receives the forbidden colour of its family.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

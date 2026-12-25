@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 
 /-!
 # Universal-degree polynomial declared-cost bounds for `ffAlgorithmProgram`
@@ -26,6 +31,8 @@ and `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -293,9 +300,15 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
   refine ⟨Cout, Ctr, Ctr + Cstep3, by linarith only [hCout1], by linarith only [hCtr1],
     by linarith only [hCtr1, hCstep3_nn], ?_⟩
   intro L δ hL hδ0 hδ1 hδinv Dref xi s power count delta' τ Bout
-  obtain ⟨_, hcnt_le, _⟩ := hsub L hL
-  obtain ⟨hBn_le, htree_rpow⟩ := htree_all L hL
+  have hcnt_le : (count : ℝ) ≤ C1 * ((L : ℝ) + 2) ^ α := (hsub L hL).2.1
+  obtain ⟨hBn_le, htree_rpow⟩ :
+      (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * ((L : ℝ) + 2) ^ ((1 : ℝ) + 1) ∧
+        ((max 1 L * (leafSpaceCost q width +
+          ldMergeNodeCost L q width D Bop power s count xi) : ℕ) : ℝ) ≤
+            Ctr * ((L : ℝ) + 2) ^ ((5 : ℝ) + 1) := htree_all L hL
+  clear_value count power s xi Dref Bop D width
   obtain ⟨hinv_d, hτ_le⟩ := hstep3_dt L δ hL hδ0 hδ1 hδinv
+  change (τ : ℝ) ≤ _ at hτ_le
   set X : ℝ := (L : ℝ) + 2
   set Z : ℝ := X ^ α
   set P : ℝ := X ^ p_δ
@@ -303,6 +316,9 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
   have hXpos : 0 < X := by linarith only [hX1]
   have hZ1 : 1 ≤ Z := Real.one_le_rpow hX1 hα.le
   have hP1 : 1 ≤ P := one_le_pow₀ hX1
+  have hP : P = X ^ p_δ := rfl
+  have hL_X : (L : ℝ) + 1 ≤ X := by dsimp only [X]; linarith only
+  clear_value P
   have hZ44 : Z ^ 44 = X := by
     dsimp only [Z, α]; rw [← Real.rpow_natCast, ← Real.rpow_mul hXpos.le]; norm_num
   have hZ6 : Z ^ 6 ≤ X := (pow_le_pow_right₀ hZ1 (by decide : 6 ≤ 44)).trans_eq hZ44
@@ -320,6 +336,7 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
   have hζ_eq : ζ = delta' / (256 * (τ : ℝ)) := by
     dsimp only [ζ, ldAffinePerStepBudget]; rw [hMamp, mul_one]
   have hτ1 : 1 ≤ τ := le_max_left _ _
+  clear_value τ
   have hτpos : (0 : ℝ) < τ := by exact_mod_cast hτ1
   have hζ0 : 0 < ζ := by rw [hζ_eq]; exact div_pos hd0 (by positivity)
   have hζ1 : ζ ≤ 1 := by
@@ -339,13 +356,14 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
       _ = C_ζ ^ 2 * P ^ 2 * X ^ 4 * Z ^ 2 := by ring
       _ ≤ C_ζ ^ 2 * P ^ 2 * X ^ 4 * X := by gcongr
       _ = C_ζ ^ 2 * X ^ (2 * p_δ + 5) := by
-          dsimp only [P]; rw [← pow_mul, show 2 * p_δ + 5 = p_δ * 2 + 4 + 1 by omega,
+          rw [hP, ← pow_mul, show 2 * p_δ + 5 = p_δ * 2 + 4 + 1 by omega,
             pow_add, pow_add, pow_one]; ring
   have hDref1_le : (dgAffineRefinementRefBond K' L q 1 γ δ : ℝ) ≤ Cref1 * Z := by
     dsimp only [dgAffineRefinementRefBond]
     have hraw := (href1_poly L 1 (ζ ^ 2) hL le_rfl (by simp) (sq_pos_of_pos hζ0)
       (pow_le_one₀ hζ0.le hζ1) hinv_ζsq).2
     simpa only [one_pow, one_mul, Nat.cast_zero, mul_zero, zero_add] using hraw
+  clear_value Z X
   have hinv_xiR2 : (1 / dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2 ≤
       CxiR ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4 := by
     have heq : (1 / dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2 =
@@ -355,7 +373,7 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
     rw [heq, hCxiR_eq]
     calc (1 / ζ) ^ 2 * (dgAffineRefinementRefBond K' L q 1 γ δ : ℝ) ^ 2 * ((L : ℝ) + 1)
         ≤ (C_ζ * P * X ^ 2 * Z) ^ 2 * (Cref1 * Z) ^ 2 * X := by
-          gcongr; dsimp only [X]; linarith only [hδ0, hδ1]
+          gcongr
       _ = (C_ζ * Cref1) ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4 := by ring
   have bc := natCast_nonneg_le hcnt_le
   have bX := And.intro (sq_nonneg (1 / dgAffineRefinementTrimRadius K' L q 1 γ δ)) hinv_xiR2
@@ -386,8 +404,9 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
     calc (Bout : ℝ) ≤ Cout * P ^ 2 * X ^ 5 * Z ^ 6 := hBout_XZP
       _ ≤ Cout * P ^ 2 * X ^ 5 * X := by gcongr
       _ = Cout * X ^ (2 * p_δ + 6) := by
-          dsimp only [P]; rw [← pow_mul, show 2 * p_δ + 6 = p_δ * 2 + 5 + 1 by omega,
+          rw [hP, ← pow_mul, show 2 * p_δ + 6 = p_δ * 2 + 5 + 1 by omega,
             pow_add, pow_add, pow_one]; ring
+  clear_value Bout
   refine ⟨hBout_poly, htree_6, ?_⟩
   have hBn_2 : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * X ^ 2 := by
     have heq : X ^ ((1 : ℝ) + (1 : ℝ)) = X ^ (2 : ℕ) := by rw [← Real.rpow_natCast]; norm_num
@@ -406,11 +425,10 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
             exact (h1.trans h2).trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hZ1))
         _ = CrefIn * P ^ 2 * X ^ 5 * Z ^ 6 := by ring
     · exact hBout_XZP.trans (by gcongr)
-  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only [hδ0, hδ1]
-  have hs3 := ffStep3Cost_le_mul_pow (q := q) hX1 hZ1 hP1 hZ44 hC10 hCτ0 hCrefIn0 hL_X hcnt_le
-    hτ_le hBref_XZP hBout_XZP
+  have hs3 := ffStep3Cost_le_mul_pow (q := q) hX1 hZ1 hP1 hZ44 hC10 hCτ0 hCrefIn0
+    (by linarith only [hL_X] : (L : ℝ) ≤ X) hcnt_le hτ_le hBref_XZP hBout_XZP
   have hPX18 : P ^ 6 * X ^ 18 = X ^ (6 * p_δ + 18) := by
-    dsimp only [P]; rw [← pow_mul, show 6 * p_δ + 18 = p_δ * 6 + 18 by omega, pow_add]
+    rw [hP, ← pow_mul, show 6 * p_δ + 18 = p_δ * 6 + 18 by omega, pow_add]
   rw [hPX18, ← hCstep3_eq] at hs3
   have htree_18 : ((max 1 L * (leafSpaceCost q width +
       ldMergeNodeCost L q width D Bop power s count xi) : ℕ) : ℝ) ≤

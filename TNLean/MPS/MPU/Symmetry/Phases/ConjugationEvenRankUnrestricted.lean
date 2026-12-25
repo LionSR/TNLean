@@ -3,9 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseIISignFlip
+public import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseIISignFlip
-import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 
 /-!
 # Unrestricted even-rank strict conjugation classification
@@ -22,6 +32,8 @@ determinant obstruction, unblocked conjugation path criterion, and `d = 4k + 2` 
 fail for unrestricted paths. See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 /- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
@@ -34,43 +46,6 @@ namespace MPOTensor
 section ClassificationAndRefutations
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {d D₁ D₂ ℓ r : ℕ}
-
-private theorem map_star_mul_gen {γ β δ : Type*} [Fintype β]
-    (A : Matrix γ β ℂ) (B : Matrix β δ ℂ) (C : Matrix γ δ ℂ)
-    (hC : ∀ i j, C i j = ∑ k, A i k * B k j) :
-    C.map (starRingEnd ℂ) = A.map (starRingEnd ℂ) * B.map (starRingEnd ℂ) := by
-  ext i j; simp [Matrix.mul_apply, hC, map_sum, map_mul]
-
-private theorem det_submatrix_mul_id_right {γ β : Type*} [Fintype γ] [DecidableEq γ]
-    (A : Matrix γ γ ℂ) (B : Matrix γ β ℂ) (C : Matrix γ β ℂ) (e : γ ≃ β)
-    (hC : ∀ i j, C i j = ∑ k, A i k * B k j) :
-    (C.submatrix id e).det = A.det * (B.submatrix id e).det := by
-  rw [show C.submatrix id e = A * B.submatrix id e by ext i j; simp [Matrix.mul_apply, hC],
-    Matrix.det_mul]
-
-private theorem det_submatrix_mul_right_id {γ β : Type*} [Fintype γ] [DecidableEq γ] [Fintype β]
-    [DecidableEq β] (A : Matrix γ β ℂ) (B : Matrix β β ℂ) (C : Matrix γ β ℂ) (f : γ ≃ β)
-    (hC : ∀ i j, C i j = ∑ k, A i k * B k j) :
-    (C.submatrix id f).det = (A.submatrix id f).det * B.det := by
-  rw [show C.submatrix id f = A.submatrix id f * Matrix.reindex f.symm f.symm B by
-      ext i j; simp only [Matrix.submatrix_apply, Matrix.mul_apply, Matrix.reindex_apply, id_eq, hC]
-      exact (Equiv.sum_comp f _).symm,
-    Matrix.det_mul, Matrix.det_reindex_self]
-
-private theorem det_mul_swap_eq_det_mul {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
-    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (e : Fin ℓ × Fin r ≃ α × α) :
-    ((u * v).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
-      (u.submatrix id e).det *
-        (v.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))).det := by
-  have hmul : (u * v).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r)) =
-      u.submatrix id e * v.submatrix e (Equiv.prodComm (Fin ℓ) (Fin r)) := by
-    ext i j; simp only [Matrix.submatrix_apply, Matrix.mul_apply, id_eq]
-    exact (Equiv.sum_comp e _).symm
-  have hv : v.submatrix e (Equiv.prodComm (Fin ℓ) (Fin r)) =
-      Matrix.reindex e.symm e.symm
-        (v.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))) := by
-    ext i j; simp [Matrix.reindex_apply]
-  rw [hmul, Matrix.det_mul, hv, Matrix.det_reindex_self]
 
 private theorem det_mul_swap_eq_of_same_mpo {D : ℕ}
     {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
@@ -145,7 +120,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             ((v₁ * (star B₁ ⊗ₖ star A₁)).submatrix id f).det =
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det *
             ((v₂ * (star B₂ ⊗ₖ star A₂)).submatrix id f).det := by
-        rw [← det_mul_swap_eq_det_mul e, ← det_mul_swap_eq_det_mul e,
+        rw [← Matrix.det_mul_swap_eq _ _ e, ← Matrix.det_mul_swap_eq _ _ e,
           det_mul_swap_eq_of_same_mpo S₁' S₁, hdet, det_mul_swap_eq_of_same_mpo S₂ S₂']
       have hd1 : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = 1 ∨
           (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = -1 :=
@@ -181,20 +156,16 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             M W₂ (Equiv.refl _) := by
           have hM1r : (caseISignFlipDiagU * ((A₁ ⊗ₖ B₁) * u₁)).map (starRingEnd ℂ) =
               caseISignFlipDiagU * ((A₁ ⊗ₖ B₁) * u₁) :=
-            (map_star_mul_gen caseISignFlipDiagU ((A₁ ⊗ₖ B₁) * u₁) _ fun _ _ ↦ rfl).trans
-              (by rw [hDUr, hu₁']; rfl)
+            Matrix.map_mul.trans (by rw [hDUr, hu₁']; rfl)
           have hM2r : ((v₁ * (star B₁ ⊗ₖ star A₁)) * caseISignFlipDiagV).map (starRingEnd ℂ) =
               (v₁ * (star B₁ ⊗ₖ star A₁)) * caseISignFlipDiagV :=
-            (map_star_mul_gen (v₁ * (star B₁ ⊗ₖ star A₁)) caseISignFlipDiagV _ fun _ _ ↦ rfl).trans
-              (by rw [hv₁'', hDVr]; rfl)
+            Matrix.map_mul.trans (by rw [hv₁'', hDVr]; rfl)
           have hM1d : ((caseISignFlipDiagU * ((A₁ ⊗ₖ B₁) * u₁)).submatrix id e).det =
               (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det :=
-            (det_submatrix_mul_id_right caseISignFlipDiagU ((A₁ ⊗ₖ B₁) * u₁) _ e fun _ _ ↦
-              rfl).trans (by rw [hDUd]; linear_combination hnegU)
+            (Matrix.det_mul_submatrix _ _ e).trans (by rw [hDUd]; linear_combination hnegU)
           have hM2d : (((v₁ * (star B₁ ⊗ₖ star A₁)) * caseISignFlipDiagV).submatrix id f).det =
               ((v₂ * (star B₂ ⊗ₖ star A₂)).submatrix id f).det :=
-            (det_submatrix_mul_right_id (v₁ * (star B₁ ⊗ₖ star A₁)) caseISignFlipDiagV _ f
-              fun _ _ ↦ rfl).trans (by rw [hDVd]; linear_combination hnegV)
+            (Matrix.det_submatrix_mul _ _ f).trans (by rw [hDVd]; linear_combination hnegV)
           simpa only [reindexPhysical_refl] using
             strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of_even
               (Equiv.refl _) ((reindexPhysical_refl M).symm ▸ hMCF.isMPUCanonicalForm)
@@ -218,7 +189,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             ((v₁ * (star B₁ ⊗ₖ star A₁)).submatrix id f).det =
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det *
             ((v₂ * (star B₂ ⊗ₖ star A₂)).submatrix id f).det := by
-        rw [← det_mul_swap_eq_det_mul e, ← det_mul_swap_eq_det_mul e,
+        rw [← Matrix.det_mul_swap_eq _ _ e, ← Matrix.det_mul_swap_eq _ _ e,
           det_mul_swap_eq_of_same_mpo S₁' S₁, hdet, det_mul_swap_eq_of_same_mpo S₂ S₂']
       have hd1 : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = 1 ∨
           (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = -1 := by
@@ -258,24 +229,21 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
           have hM1s : (caseIISwapU hℓ hr * ((A₁ ⊗ₖ B₁) * u₁)).map (starRingEnd ℂ) =
               (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) *
                 (caseIISwapU hℓ hr * ((A₁ ⊗ₖ B₁) * u₁)) :=
-            (map_star_mul_gen (caseIISwapU hℓ hr) ((A₁ ⊗ₖ B₁) * u₁) _ fun _ _ ↦ rfl).trans
-              (by rw [hSUr, hu₁', ← Matrix.mul_assoc, hcommU, Matrix.mul_assoc])
+            Matrix.map_mul.trans (by rw [hSUr, hu₁', ← Matrix.mul_assoc, hcommU, Matrix.mul_assoc])
           have hM2s : ((v₁ * (star B₁ ⊗ₖ star A₁)) * caseIISwapV hℓ hr).map (starRingEnd ℂ) =
               ((v₁ * (star B₁ ⊗ₖ star A₁)) * caseIISwapV hℓ hr) *
                 (Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ) :=
-            (map_star_mul_gen (v₁ * (star B₁ ⊗ₖ star A₁)) (caseIISwapV hℓ hr) _ fun _ _ ↦
-              rfl).trans (by
+            Matrix.map_mul.trans (by
                 rw [hv₁'', show (caseIISwapV hℓ hr).map (starRingEnd ℂ) = caseIISwapV hℓ hr from
                   hSVr, Matrix.mul_assoc, ← show caseIISwapV hℓ hr * _ = _ * caseIISwapV hℓ hr from
                   hcommV]; simp only [Matrix.mul_assoc])
           have hM1d : ((caseIISwapU hℓ hr * ((A₁ ⊗ₖ B₁) * u₁)).submatrix id e).det =
               (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det :=
-            (det_submatrix_mul_id_right (caseIISwapU hℓ hr) ((A₁ ⊗ₖ B₁) * u₁) _ e fun _ _ ↦
-              rfl).trans (by rw [hSUd]; linear_combination hnegU)
+            (Matrix.det_mul_submatrix _ _ e).trans (by rw [hSUd]; linear_combination hnegU)
           have hM2d : (((v₁ * (star B₁ ⊗ₖ star A₁)) * caseIISwapV hℓ hr).submatrix id f).det =
               ((v₂ * (star B₂ ⊗ₖ star A₂)).submatrix id f).det :=
-            (det_submatrix_mul_right_id (v₁ * (star B₁ ⊗ₖ star A₁)) (caseIISwapV hℓ hr) _ f
-              fun _ _ ↦ rfl).trans (by rw [caseIISwapV, hSVd]; linear_combination hnegV)
+            (Matrix.det_submatrix_mul _ _ f).trans
+              (by rw [caseIISwapV, hSVd]; linear_combination hnegV)
           simpa only [reindexPhysical_refl] using
             strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of_even
               (Equiv.refl _) ((reindexPhysical_refl M).symm ▸ hMCF.isMPUCanonicalForm)
@@ -419,7 +387,7 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
         ?_, ?_⟩, Bool.noConfusion⟩
       · cases s
         · dsimp only [gU]
-          refine (map_star_mul_gen caseISignFlipDiagU idU _ fun _ _ ↦ rfl).trans ?_
+          refine Matrix.map_mul.trans ?_
           rw [Matrix.one_kronecker_one, hDUr, hidUr]
           ext i j; simp [Matrix.mul_apply, Matrix.one_apply]; rfl
         · simp [gU, hidUr]
@@ -431,16 +399,16 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
         · dsimp only [gU]
           have hR_id : (sympR hℓ hr * idU).map (starRingEnd ℂ) =
               (sympR hℓ hr).map (starRingEnd ℂ) * idU.map (starRingEnd ℂ) :=
-            map_star_mul_gen (sympR hℓ hr) idU _ fun _ _ ↦ rfl
-          refine (map_star_mul_gen (caseIISwapU hℓ hr) (sympR hℓ hr * idU) _ fun _ _ ↦ rfl).trans ?_
+            Matrix.map_mul
+          refine Matrix.map_mul.trans ?_
           rw [hSUr, hR_id, hR1l, hidUr, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hcommU,
             Matrix.mul_assoc, Matrix.mul_assoc]
         · dsimp only [gU]
-          refine (map_star_mul_gen (sympR hℓ hr) idU _ fun _ _ ↦ rfl).trans ?_
+          refine Matrix.map_mul.trans ?_
           rw [hR1l, hidUr, Matrix.mul_assoc]
       · dsimp only [gV]
         rw [conjTranspose_sourceSkewForm_kronecker hℓ hr]
-        refine (map_star_mul_gen idV (sympR hr hℓ) _ fun _ _ ↦ rfl).trans ?_
+        refine Matrix.map_mul.trans ?_
         rw [hidVr, hR2r, Matrix.mul_assoc]
   have hrep (k : Bool × Bool) : ∃ (Dk : ℕ)
       (Wk : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin Dk)),
@@ -478,21 +446,20 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
     have hdet_idU : (idU.submatrix id e).det = 1 := det_submatrix_reindex_one e
     have hdet_idV : (idV.submatrix id f).det = 1 := det_submatrix_reindex_one f
     cases c
-    · rw [det_mul_swap_eq_det_mul e, det_mul_swap_eq_det_mul e]
+    · rw [Matrix.det_mul_swap_eq _ _ e, Matrix.det_mul_swap_eq _ _ e]
       have h1 : ((gU false false).submatrix id e).det = -1 :=
-        (det_submatrix_mul_id_right caseISignFlipDiagU idU _ e fun _ _ ↦ rfl).trans
+        (Matrix.det_mul_submatrix _ _ e).trans
           (by rw [hDUd, hdet_idU, mul_one])
       rw [h1]; dsimp only [gU, gV]; rw [hdet_idU, hdet_idV]; simp
-    · rw [det_mul_swap_eq_det_mul e, det_mul_swap_eq_det_mul e]
+    · rw [Matrix.det_mul_swap_eq _ _ e, Matrix.det_mul_swap_eq _ _ e]
       have hfR : ((gV true).submatrix id f).det = (sympR hr hℓ).det :=
-        (det_submatrix_mul_right_id idV (sympR hr hℓ) _ f fun _ _ ↦ rfl).trans
+        (Matrix.det_submatrix_mul _ _ f).trans
           (by rw [hdet_idV, one_mul])
       have hu1 : ((gU true true).submatrix id e).det = (sympR hℓ hr).det :=
-        (det_submatrix_mul_id_right (sympR hℓ hr) idU _ e fun _ _ ↦ rfl).trans
+        (Matrix.det_mul_submatrix _ _ e).trans
           (by rw [hdet_idU, mul_one])
       have hu0 : ((gU true false).submatrix id e).det = -(sympR hℓ hr).det :=
-        (det_submatrix_mul_id_right (caseIISwapU hℓ hr) (sympR hℓ hr * idU) _ e fun _ _ ↦
-          rfl).trans (by rw [hSUd, hu1, neg_one_mul])
+        (Matrix.det_mul_submatrix _ _ e).trans (by rw [hSUd, hu1, neg_one_mul])
       rw [hu0, hu1, hfR]
       refine ⟨by ring, ?_⟩
       rcases hR1d with h1 | h1 <;> rcases hR2d with h2 | h2 <;> simp [h1, h2]

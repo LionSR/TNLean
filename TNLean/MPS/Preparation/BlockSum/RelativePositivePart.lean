@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockOverlap
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The positive part relative to the block weights
@@ -13,10 +20,8 @@ Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, eqs. (
 tensor that is not normal as `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ`. Its `q`-site blocked
 map is `B = ∑ⱼ cⱼ B_j L_jᴴ = B₀ C`, with `B₀ = ∑ⱼ B_j L_jᴴ`, `C = ∑ⱼ cⱼ L_j L_jᴴ`, the copy norms
 `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}`, and the copy isometries `L_j`
-(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). The positive part `P` of `B` is close to
-`P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` in absolute terms
-(`exists_norm_polarPos_block_repeatedBlockSum_sub_le`). This file proves that it is close
-relative to each weight:
+(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). This file proves that the positive part `P`
+of `B` is close to `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` (`copyPosLimit`) relative to each weight:
 
   `‖(P - P_∞) C⁻¹‖ ≤ K e^{-γ q/ξ}`,  `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ`,
 
@@ -29,8 +34,8 @@ The proof: `X = (P - P_∞) C⁻¹` solves the Sylvester equation `P X + X P_∞
 `‖Δ‖ ≤ λ/2`, where `λ > 0` bounds every `σ_jᵀ ⊗ 1` from below
 (`norm_polarPos_sub_mul_sum_le`); the entrywise bound for such Sylvester equations
 (`Matrix.norm_le_of_mul_add_mul_eq_mul`) and the Gram estimate `exists_norm_gram_sum_sub_le` at unit
-weights finish the proof. Unlike the absolute estimate, this one does not pass through the Hölder
-bound of the square root, because `B₀ᴴ B₀` is bounded below on the range of `C`.
+weights finish the proof. The Hölder bound of the square root, which would halve the rate, is not
+needed, because `B₀ᴴ B₀` is bounded below on the range of `C`.
 
 **Local fix (corrected block form):** the limit `P_∞` is the corrected block form of the positive
 part, of rank one in the copy index, in place of the block form of eq. (S5). Documented in
@@ -43,8 +48,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 ## Main declarations
 
 * `MPSTensor.norm_polarPos_sub_mul_sum_le` — the relative bound for `B = B₀ C`.
-* `MPSTensor.copyScaleInv`, `MPSTensor.relativeRow`, `MPSTensor.relativeRowLimit` — `C⁻¹`, the
-  blocks `L_jᴴ P C⁻¹ L_{j'}` and their limits.
+* `MPSTensor.copyPosLimit`, `MPSTensor.copyScaleInv`, `MPSTensor.relativeRow`,
+  `MPSTensor.relativeRowLimit` — `P_∞`, `C⁻¹`, the blocks `L_jᴴ P C⁻¹ L_{j'}` and their limits.
 * `MPSTensor.copyScaleInv_mul_copyIsometry`, `MPSTensor.relativeRow_eq_smul` — `C⁻¹ L_j = cⱼ⁻¹ L_j`
   and `L_jᴴ P C⁻¹ L_{j'} = c_{j'}⁻¹ L_jᴴ P L_{j'}`.
 * `MPSTensor.relativeRowLimit_self`, `MPSTensor.relativeRowLimit_of_ne` — the limits are
@@ -60,6 +65,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 * [Li97] R.-C. Li, *Relative perturbation bounds for the unitary polar factor*,
   BIT Numerical Mathematics 37 (1997), 67–75.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -246,17 +253,16 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     rw [hsplit]
     exact (hblockpsd.add (hΔpos.conjTranspose_mul_mul_same C)).add
       ((posSemidef_conjTranspose_mul_self C).smul
-        (Complex.zero_le_real.2 (by linarith)))
+        (Complex.zero_le_real.2 (sub_nonneg.mpr hΔ)))
   have hX : (P - S) * Ci = P * Ci + (-Ci) * S := by
     rw [Matrix.sub_mul, hSCi, Matrix.neg_mul, sub_eq_add_neg]
   have hPrn : ‖Pr‖ ≤ 1 := norm_le_one_of_isHermitian_of_mul_self hPr hPrPr
   rw [hX]
   refine (Matrix.norm_le_of_mul_add_mul_eq_mul (posSemidef_polarPos (Bt * C)) hSpsd
     (by positivity) hlow hsyl).trans ?_
-  gcongr
-  calc ‖Δ * Pr‖ ≤ ‖Δ‖ * ‖Pr‖ := Matrix.l2_opNorm_mul _ _
-    _ ≤ ‖Δ‖ * 1 := by gcongr
-    _ = ‖Δ‖ := mul_one _
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    ((Matrix.l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hPrn))
+    (inv_nonneg.mpr (Real.sqrt_nonneg _))) (sq_nonneg _)
 
 end Generic
 
@@ -264,6 +270,17 @@ end Generic
 
 variable {d D b : ℕ} {m : Fin b → ℕ} {Dj : Fin b → ℕ}
   {ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D}
+
+/-- The limit `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` of the positive parts of the `q`-site blocked
+direct sum with multiplicities, with `cⱼ = copyNorm μ q j` and `L_j = copyIsometry ι μ q j`: the
+corrected block form `P = ∑ⱼ cⱼ L_j P_j L_jᴴ` of arXiv:2307.01696, Supplemental Material,
+eq. (S5) (`polarPos_block_repeatedBlockSum`) with each `P_j` replaced by its limit. -/
+noncomputable def copyPosLimit (ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D)
+    (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ)
+    (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
+    Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
+  ∑ j, (copyNorm μ q j : ℂ) • (copyIsometry ι μ q j *
+    ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (copyIsometry ι μ q j)ᴴ)
 
 /-- The inverse `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ` of the weights `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` on the
 ranges of the copy isometries `L_j` (arXiv:2307.01696, Supplemental Material, eq. (S5), corrected
@@ -439,7 +456,9 @@ theorem exists_norm_relativeRow_sub_le
   obtain ⟨q₀, hq₀⟩ := exists_pow_lt_of_lt_one (show 0 < l / 2 / (Kg + 1) by positivity) hx1
   set n := Fintype.card (Fin D × Fin D)
   set K := (n : ℝ) ^ 2 * (Real.sqrt (l / 2))⁻¹ * Kg
-  refine ⟨K, by positivity, q₀, fun μ q hq hq0 => ?_⟩
+  have hK0 : 0 ≤ K := mul_nonneg
+    (mul_nonneg (sq_nonneg _) (inv_nonneg.mpr (Real.sqrt_nonneg _))) hKg
+  refine ⟨K, hK0, q₀, fun μ q hq hq0 => ?_⟩
   have hxq : x ^ q ≤ x ^ q₀ := pow_le_pow_of_le_one hx0.le hx1.le hq
   set L := copyIsometry ι μ q
   have hiso : ∀ j, (L j)ᴴ * L j = 1 := fun j =>
@@ -455,8 +474,9 @@ theorem exists_norm_relativeRow_sub_le
     (L j)ᴴ‖ ≤ Kg * x ^ q at hΔ
   have hsmall : Kg * x ^ q ≤ l / 2 := by
     have h1 : (Kg + 1) * x ^ q₀ < l / 2 := by
-      rw [lt_div_iff₀ (by positivity : (0:ℝ) < Kg + 1)] at hq₀; linarith
-    nlinarith only [hKg, hxq, h1, pow_nonneg hx0.le q]
+      rw [lt_div_iff₀ (by positivity : (0:ℝ) < Kg + 1)] at hq₀; linarith only [hq₀]
+    have h2 : Kg * x ^ q ≤ Kg * x ^ q₀ := mul_le_mul_of_nonneg_left hxq hKg
+    linarith only [h1, h2, pow_nonneg hx0.le q₀]
   have hM : physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q) =
       Bt * ∑ j, (copyNorm μ q j : ℂ) • (L j * (L j)ᴴ) := by
     rw [physicalMatrix_block_repeatedBlockSum_eq_copyIsometry hι hdisj hq0, Matrix.sum_mul]
@@ -479,7 +499,9 @@ theorem exists_norm_relativeRow_sub_le
     (fun j => copyNorm_pos (μ.weight_fun_ne_zero j) q) hh hhg hl0 hg Bt hM (hΔ.trans hsmall)
   have hX : ‖(Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q)) -
       copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ≤ K * x ^ q := by
-    calc _ ≤ (n : ℝ) ^ 2 * ((Real.sqrt (l / 2))⁻¹ * (Kg * x ^ q)) := key.trans (by gcongr)
+    calc _ ≤ (n : ℝ) ^ 2 * ((Real.sqrt (l / 2))⁻¹ * (Kg * x ^ q)) :=
+          key.trans (mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hΔ (inv_nonneg.mpr (Real.sqrt_nonneg _))) (sq_nonneg _))
       _ = K * x ^ q := by simp only [K]; ring
   refine ⟨hX, fun j j' => ?_⟩
   have hdiff : relativeRow (repeatedBlockSum Aj ι μ) ι μ q j j' - relativeRowLimit ι μ q σ j j' =
@@ -489,11 +511,12 @@ theorem exists_norm_relativeRow_sub_le
   rw [hdiff]
   calc _ ≤ ‖(L j)ᴴ‖ * ‖(Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q)) -
         copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ * ‖L j'‖ :=
-        (Matrix.l2_opNorm_mul _ _).trans (by gcongr; exact Matrix.l2_opNorm_mul _ _)
+        (Matrix.l2_opNorm_mul _ _).trans
+          (mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
     _ ≤ 1 * (K * x ^ q) * 1 := by
         rw [Matrix.l2_opNorm_conjTranspose]
-        gcongr
-        exacts [hLn j, hLn j']
+        exact mul_le_mul (mul_le_mul (hLn j) hX (norm_nonneg _) zero_le_one) (hLn j')
+          (norm_nonneg _) (mul_nonneg zero_le_one (mul_nonneg hK0 (pow_nonneg hx0.le q)))
     _ = K * x ^ q := by ring
 
 end MPSTensor

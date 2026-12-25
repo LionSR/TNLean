@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.Classical.MutualInformation
+public import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Entropy.Classical.MutualInformation
-import TNLean.MPS.Operator.Defs
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Rank of a diagonal matrix-product-operator cut
@@ -37,6 +41,8 @@ normalization is supplied by Mathlib, while scalar extension is proved in
   real diagonal coefficients define a joint distribution whose mutual
   information is at most $2\log D$.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

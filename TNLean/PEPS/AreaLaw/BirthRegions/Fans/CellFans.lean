@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Analysis.Convex.Join
-import Mathlib.Analysis.Normed.Group.Constructions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
+public import Mathlib.Analysis.Convex.Join
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 /-!
@@ -29,6 +31,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_succ_inter_closedBall`: restriction of concentric
   triangular fans.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope TemplatePolygon closure_dyadicCell dyadicCell)
 
@@ -60,13 +64,16 @@ def cellFanSideVector (side : Fin 4) (w : ℝ) : ℝ × ℝ :=
   | 2 => (-1, -w)
   | _ => (w, -1)
 
-private def sidePoint (c : ℝ × ℝ) (r : ℝ) (side : Fin 4) (w : ℝ) : ℝ × ℝ :=
+/-- The point with coordinate `w` on a side of the square of half-width `r` around `c`. -/
+def sidePoint (c : ℝ × ℝ) (r : ℝ) (side : Fin 4) (w : ℝ) : ℝ × ℝ :=
   c + r • cellFanSideVector side w
 
-private def fanLower (split : Fin 4 → Bool) (i : CellFanSlot split) : ℝ :=
+/-- The lower end of the coordinate interval of a fan slot. -/
+def fanLower (split : Fin 4 → Bool) (i : CellFanSlot split) : ℝ :=
   if split i.1 then (i.2.val : ℝ) - 1 else -1
 
-private def fanUpper (split : Fin 4 → Bool) (i : CellFanSlot split) : ℝ :=
+/-- The upper end of the coordinate interval of a fan slot. -/
+def fanUpper (split : Fin 4 → Bool) (i : CellFanSlot split) : ℝ :=
   if split i.1 then (i.2.val : ℝ) else 1
 
 /-- The first endpoint of an elementary segment, in counterclockwise order.
@@ -99,7 +106,7 @@ theorem cellFanEnd_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
       ((2 : ℝ) ^ ℓ / 2) • cellFanSideVector i.1
         (if split i.1 then (i.2.val : ℝ) else 1) := rfl
 
-private theorem fan_params_cases (split : Fin 4 → Bool) (i : CellFanSlot split) :
+theorem fan_params_cases (split : Fin 4 → Bool) (i : CellFanSlot split) :
     (fanLower split i = -1 ∧ fanUpper split i = 1) ∨
       (fanLower split i = -1 ∧ fanUpper split i = 0) ∨
       (fanLower split i = 0 ∧ fanUpper split i = 1) := by
@@ -350,10 +357,10 @@ def cellFanPolygon (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     rcases hp with h | h | h <;> simp [h.2]
   exact .triangle (cellFanCenter o ℓ z) (cellFanStart o ℓ z split i)
     (cellFanEnd o ℓ z split i)
-    (sidePoint_noncollinear _ hr _ huv)
-    (sidePoint_radial_allowed _ _ _ hl).1
-    (sidePoint_edge_allowed _ _ _ _ _)
-    (sidePoint_radial_allowed _ _ _ hu).2
+    (by exact sidePoint_noncollinear _ hr _ huv)
+    (by exact (sidePoint_radial_allowed _ _ _ hl).1)
+    (by exact sidePoint_edge_allowed _ _ _ _ _)
+    (by exact (sidePoint_radial_allowed _ _ _ hu).2)
 
 private theorem polygon_region_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :
@@ -368,10 +375,9 @@ private theorem cell_norm_ball (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
   rw [closure_dyadicCell]
   ext x
   simp only [Set.mem_ofPred_eq, Prod.norm_def, Real.norm_eq_abs, max_le_iff, abs_le,
-    Set.mem_prod, Set.mem_Icc]
-  dsimp [cellFanCenter]
-  constructor <;> intro h <;> constructor <;> constructor <;>
-    linarith [h.1.1, h.1.2, h.2.1, h.2.2]
+    Set.mem_prod, Set.mem_Icc, Prod.fst_sub, Prod.snd_sub, cellFanCenter]
+  refine and_congr (and_congr ?_ ?_) (and_congr ?_ ?_) <;> constructor <;> intro h <;>
+    linarith only [h]
 
 /-- The closed maximum-norm ball about a dyadic cell center is its closure.
 The maximum norm is the usual product norm on `ℝ × ℝ`.
@@ -444,8 +450,11 @@ private theorem sidePoint_mem_beltCellMarks (o : ℝ × ℝ) (ℓ : ℕ) (z : �
       | _ => (m, 0)
     apply Finset.mem_image.mpr
     refine ⟨p, Finset.mem_univ _, ?_⟩
-    fin_cases side <;> fin_cases m <;> apply Prod.ext <;>
-      norm_num [p, sidePoint, cellFanSideVector, cellFanCenter, smul_eq_mul] <;> ring
+    have hrev : ((2 - m : Fin 3).val : ℝ) = 2 - m.val := by fin_cases m <;> norm_num
+    fin_cases side <;> apply Prod.ext <;>
+      simp only [p, hrev, sidePoint, cellFanSideVector, cellFanCenter, Prod.fst_add, Prod.snd_add,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Fin.val_zero, Fin.val_two, Nat.cast_zero,
+        Nat.cast_ofNat] <;> ring
   rcases hw with rfl | rfl | rfl
   · simpa using hmark 0
   · simpa using hmark 1

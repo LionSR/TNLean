@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The anomaly is unchanged by an on-site change of basis and by a character
@@ -40,6 +43,8 @@ of the transported fusion tensors is literally the old one.
 * `MPOTensor.GroupFamily.IsNormalRepresentation.withTensor_smul`,
   `MPOTensor.GroupFamily.FusionData.omega_smulTensor`: invariance under a character.
 -/
+
+@[expose] public section
 
 open MPTensor
 

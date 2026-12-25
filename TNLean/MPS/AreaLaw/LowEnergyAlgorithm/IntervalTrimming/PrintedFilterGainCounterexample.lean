@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 
 /-!
 # Exact refutation of the printed ALVV final-filter gain and corrected odds contraction
@@ -49,6 +52,8 @@ the corrected normalized contraction law replaces it in `FullIntervalFilterTrimm
   proof of Theorem `t:alg1`, line 1813.
 * `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace Matrix Matrix.Norms.L2Operator MatrixOrder Topology
 

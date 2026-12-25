@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import Mathlib.Data.Fin.Basic
+module
+
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 
 /-!
 # Cyclic trace expansion for MPS tensors
@@ -15,6 +17,8 @@ is a sum over paths of virtual indices pinned at the two ends, and the trace of
 a closed word product is the corresponding sum over cyclic virtual-index
 configurations.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

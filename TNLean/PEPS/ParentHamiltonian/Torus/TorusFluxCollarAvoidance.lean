@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-import Mathlib.Tactic.Tauto
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Untwisted exterior collar and boundary component for avoiding flux paths
@@ -35,6 +39,8 @@ vacuum reduced density are proved in `TorusFluxVacuumDensity`. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge IsRegionIncidentEdge)
 
 noncomputable section
@@ -45,10 +51,6 @@ variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 local instance collarAvoidanceQuiver : Quiver X := torusDualQuiver width height
-local instance collarAvoidanceWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance collarAvoidanceHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private def intVertex (a : ℤ × ℤ) : X := ((a.1 : ZMod width), (a.2 : ZMod height))
 

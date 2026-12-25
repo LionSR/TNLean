@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.LinearAlgebra.Contraction
+module
+
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import Mathlib.RingTheory.TensorProduct.Finite
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Dual weak-Hopf representation of a fusion pre-bialgebra
@@ -39,6 +42,8 @@ constructions realizing `MPTensor.toTensorFromBlocks (fun _ ↦ 1) Fus.tensor`.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B,
   lines 2463--2466.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators TensorProduct
 open WithConv
@@ -182,10 +187,12 @@ theorem pairTensorEquiv_injective_ext {p q : PreBialgebraDual σ ⊗[ℂ] PreBia
     (h : ∀ x y : B, pairTensorEquiv σ p (x ⊗ₜ[ℂ] y) = pairTensorEquiv σ q (x ⊗ₜ[ℂ] y)) : p = q :=
   (pairTensorEquiv σ).injective (TensorProduct.ext' h)
 
-private def dualComulAux : PreBialgebraDual σ →ₗ[ℂ] PreBialgebraDual σ ⊗[ℂ] PreBialgebraDual σ :=
+/-- The comultiplication on the dual, the transpose of the multiplication. -/
+def dualComulAux : PreBialgebraDual σ →ₗ[ℂ] PreBialgebraDual σ ⊗[ℂ] PreBialgebraDual σ :=
   (pairTensorEquiv σ).symm.toLinearMap ∘ₗ (LinearMap.mul' ℂ B).dualMap ∘ₗ (dualEquiv σ).toLinearMap
 
-private def dualCounitAux : PreBialgebraDual σ →ₗ[ℂ] ℂ :=
+/-- The counit of the dual, evaluation at the unit. -/
+def dualCounitAux : PreBialgebraDual σ →ₗ[ℂ] ℂ :=
   Module.Dual.eval ℂ B 1 ∘ₗ (dualEquiv σ).toLinearMap
 
 private theorem pairTensorEquiv_dualComulAux (f : PreBialgebraDual σ) (x y : B) :
@@ -644,7 +651,9 @@ theorem ofDualRepresentation_wordDualPhysAlgHom_wordDualVirtAlgHomOfEquiv
     ((PreBialgebraDual.evalAlgEquiv σ).symm _)) = _
   rw [hdc, (PreBialgebraDual.evalAlgEquiv σ).symm_apply_apply]; rfl
 
-private def toWeakHopfRepresentationOfWordEquiv (e : ((c : Fin r) × Fin (Fus.bondDim c)) ≃ Fin D)
+/-- The weak Hopf representation obtained from an enumeration of the blocks, a transposition rule
+for the letters and a normalized integral. -/
+def toWeakHopfRepresentationOfWordEquiv (e : ((c : Fin r) × Fin (Fus.bondDim c)) ≃ Fin D)
     (hσ₁ : ∀ i k : Fin d,
       σ.equiv (WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv.symm fun c ↦ T c (i, k)) =
         WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv.symm fun c ↦ T c (k, i))
@@ -743,7 +752,7 @@ private theorem wordCounit_right_of_letter {ε : Fus.BoundarySpace →ₗ[ℂ] �
 abbrev BoundaryPreBialgebra (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
     (hε : ∀ i k : Fin d, ε (Fus.letter i k) = if i = k then 1 else 0) : Type :=
   Fus.WordBoundaryPreBialgebra ε
-    (Fus.wordCounit_left_of_letter hε) (Fus.wordCounit_right_of_letter hε)
+    (by exact Fus.wordCounit_left_of_letter hε) (by exact Fus.wordCounit_right_of_letter hε)
 
 namespace BoundaryPreBialgebra
 
@@ -779,8 +788,8 @@ def boundaryStarOfLetter (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
     (hκ_mul : ∀ X Y : Fus.BoundarySpace, κ (X * Y) = κ X * κ Y)
     (hκ_letter : ∀ i k : Fin d, κ (Fus.letter i k) = Fus.letter k i) :
     PreBialgebraBoundaryStar (Fus.BoundaryPreBialgebra ε hε) :=
-  Fus.boundaryStarOfWordLetter ε (Fus.wordCounit_left_of_letter hε)
-    (Fus.wordCounit_right_of_letter hε) κ hκ_mul hκ_letter
+  Fus.boundaryStarOfWordLetter ε (by exact Fus.wordCounit_left_of_letter hε)
+    (by exact Fus.wordCounit_right_of_letter hε) κ hκ_mul hκ_letter
 
 section BoundaryStarOfGauge
 
@@ -789,7 +798,9 @@ variable (hε : ∀ i k : Fin d, ε (Fus.letter i k) = if i = k then 1 else 0) (
 variable (G : ∀ c : Fin r, Matrix (Fin (Fus.bondDim c)) (Fin (Fus.bondDim (dual c))) ℂ)
 variable (H : ∀ c : Fin r, Matrix (Fin (Fus.bondDim (dual c))) (Fin (Fus.bondDim c)) ℂ)
 
-private def boundaryGaugeSemilinear :
+/-- The conjugate-linear map of the boundary space given by complex conjugation, the duality of
+labels and the gauges `G` and `H`. -/
+def boundaryGaugeSemilinear :
     Fus.BoundarySpace →ₛₗ[starRingEnd ℂ] Fus.BoundarySpace where
   toFun X c :=
     (G c).map (starRingEnd ℂ) * (X (dual c)).map (starRingEnd ℂ) * (H c).map (starRingEnd ℂ)
@@ -821,7 +832,7 @@ def boundaryStarOfGauge : PreBialgebraBoundaryStar (Fus.BoundaryPreBialgebra ε 
       simp only [boundaryGaugeSemilinear, LinearMap.coe_mk, AddHom.coe_mk, Pi.mul_apply,
         Matrix.map_mul, Matrix.mul_assoc]
       rw [← Matrix.mul_assoc ((H c).map (starRingEnd ℂ)), hHG', Matrix.one_mul])
-    (Fus.boundaryGaugeSemilinear_letter dual G H hAdj)
+    (by exact Fus.boundaryGaugeSemilinear_letter dual G H hAdj)
 
 /-- `boundaryStarOfGauge` swaps tagged physical letters. -/
 theorem boundaryStarOfGauge_letter (i k : Fin d) :

@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+module
+
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # String order parameters and local symmetry equivalence
@@ -50,6 +58,8 @@ string-order universality theorems that use them.
 * Schuch, Pérez-García, Cirac, Phys. Rev. B 84, 165139 (2011),
   arXiv:1010.3732, Section II.F — SPT classification (not formalized here)
 -/
+
+@[expose] public section
 
 open MPTensor
 

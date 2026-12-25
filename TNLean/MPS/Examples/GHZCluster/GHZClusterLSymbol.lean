@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.CocycleCommPhase
-import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
-import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Cohomology.CocycleRestriction
 
 /-!
 # L-symbols of the `ℤ₄ × ℤ₂` GHZ–cluster state and the failure of block independence
@@ -64,6 +69,8 @@ see `docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
   `MPSTensor.z4z2StabilizerCocycle_H2π_not_mem_range`: it does not extend to `ℤ₄ × ℤ₂`.
 * `MPSTensor.z4z2LSymbol_not_isBlockIndependent`: block independence fails.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 open Matrix

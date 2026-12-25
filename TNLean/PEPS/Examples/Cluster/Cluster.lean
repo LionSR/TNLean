@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 
 /-!
 # Cluster: the two-dimensional cluster state as a PEPS
@@ -36,6 +38,7 @@ edge of the simple lattice graph. Documented in
 
 ## Main results
 
+* `TNLean.PEPS.sum_prod_clusterSiteTensor`: the contraction at every positive lattice size.
 * `TNLean.PEPS.stateCoeff_clusterPEPS`: the coefficient of the cluster PEPS.
 
 ## References
@@ -44,6 +47,8 @@ edge of the simple lattice graph. Documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -60,28 +65,18 @@ noncomputable def clusterSiteTensor (t r b l s : Fin 2) : ℂ :=
     Complex.invSqrtTwo * (-1) ^ (s.val * b.val) * (Complex.invSqrtTwo * (-1) ^ (s.val * l.val))
   else 0
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
-  [Fact (1 < width)] [Fact (1 < height)]
-
-/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2424–2428.
-The cluster tensor at every site of the `width × height` torus. -/
-noncomputable def clusterPEPS : Tensor (torusGraph width height) 2 :=
-  torusSiteTensor clusterSiteTensor
-
-variable {width height} [Fact (2 < width)] [Fact (2 < height)]
-
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2424–2429.
-The cluster PEPS on a torus of `width · height` sites has coefficient
-$2^{-\mathrm{width}\cdot\mathrm{height}}(-1)^{\sum_v \sigma_v\sigma_{v+e_1}+\sigma_v
-\sigma_{v+e_2}}$: up to the factor `2^{-N/2}`, the coefficient of the controlled-`Z` gates on
-all nearest-neighbour bonds applied to $\lvert +\rangle^{\otimes N}$. Stated for width and
-height at least three (the module's scope restriction on the torus size). -/
-theorem stateCoeff_clusterPEPS (σ : TorusVertex width height → Fin 2) :
-    stateCoeff (clusterPEPS width height) σ =
+The four-leg contraction of the cluster tensor on every nonempty periodic lattice. Horizontal and
+vertical bonds are indexed separately, so the formula includes parallel bonds and self-loops at
+widths and heights one and two. -/
+theorem sum_prod_clusterSiteTensor {width height : ℕ} [NeZero width] [NeZero height]
+    (σ : TorusVertex width height → Fin 2) :
+    (∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
+      ∏ v, clusterSiteTensor (vb v) (hb v) (vb (v.1, v.2 - 1)) (hb (v.1 - 1, v.2)) (σ v)) =
       (2⁻¹ : ℂ) ^ (width * height) *
         ∏ v, (-1 : ℂ) ^ ((σ v).val * (σ (v.1 + 1, v.2)).val +
           (σ v).val * (σ (v.1, v.2 + 1)).val) := by
-  rw [clusterPEPS, stateCoeff_torusSiteTensor, Fintype.sum_eq_single σ, Fintype.sum_eq_single σ]
+  rw [Fintype.sum_eq_single σ, Fintype.sum_eq_single σ]
   · have hsite : ∀ v : TorusVertex width height,
         clusterSiteTensor (σ v) (σ v) (σ (v.1, v.2 - 1)) (σ (v.1 - 1, v.2)) (σ v) =
           2⁻¹ * ((-1) ^ ((σ v).val * (σ (v.1, v.2 - 1)).val) *
@@ -113,6 +108,29 @@ theorem stateCoeff_clusterPEPS (σ : TorusVertex width height → Fin 2) :
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
     exact Finset.sum_eq_zero fun vb _ =>
       Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2)
+
+variable (width height : ℕ) [NeZero width] [NeZero height]
+  [Fact (1 < width)] [Fact (1 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2424–2428.
+The cluster tensor at every site of the `width × height` torus. -/
+noncomputable def clusterPEPS : Tensor (torusGraph width height) 2 :=
+  torusSiteTensor clusterSiteTensor
+
+variable {width height} [Fact (2 < width)] [Fact (2 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2424–2429.
+The cluster PEPS on a torus of `width · height` sites has coefficient
+$2^{-\mathrm{width}\cdot\mathrm{height}}(-1)^{\sum_v \sigma_v\sigma_{v+e_1}+\sigma_v
+\sigma_{v+e_2}}$: up to the factor `2^{-N/2}`, the coefficient of the controlled-`Z` gates on
+all nearest-neighbour bonds applied to $\lvert +\rangle^{\otimes N}$. Stated for width and
+height at least three (the module's scope restriction on the torus size). -/
+theorem stateCoeff_clusterPEPS (σ : TorusVertex width height → Fin 2) :
+    stateCoeff (clusterPEPS width height) σ =
+      (2⁻¹ : ℂ) ^ (width * height) *
+        ∏ v, (-1 : ℂ) ^ ((σ v).val * (σ (v.1 + 1, v.2)).val +
+          (σ v).val * (σ (v.1, v.2 + 1)).val) := by
+  rw [clusterPEPS, stateCoeff_torusSiteTensor, sum_prod_clusterSiteTensor]
 
 end PEPS
 end TNLean

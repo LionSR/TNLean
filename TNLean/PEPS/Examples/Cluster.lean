@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.Cluster
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
-import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
-import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
-import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
-import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
+module
+
+public import TNLean.PEPS.Examples.Cluster.Cluster
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
+public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
+public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
 
 /-!
 # Cluster states

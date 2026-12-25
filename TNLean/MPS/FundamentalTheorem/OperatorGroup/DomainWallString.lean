@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Domain-wall string operators and their exchange relation
@@ -56,6 +59,8 @@ blocks sites, which here is the choice of the physical alphabet.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

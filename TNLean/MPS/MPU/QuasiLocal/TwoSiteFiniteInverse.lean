@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.QCA.QuasiLocal.SingletonGeneration
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Finite inverse locality from the supplied MPU standard form
@@ -15,23 +19,25 @@ inside the chain and is disjoint from the target commutes with this inverse
 observable. Finite tensor generation and the relative commutant recover
 its support on the retained region.
 
-The buffer and disjointness assumptions below are explicit finite geometry.
-They are not assumptions about an inverse family, inverse compatibility,
-or a quasi-local automorphism. Treating periodic boundary singletons with
-a uniform cyclic neighborhood remains a separate step.
+The buffer and disjointness assumptions below are explicit finite geometry. They are not
+assumptions about an inverse family, inverse compatibility, or a quasi-local automorphism.
+Periodic boundary singletons are treated in `TwoSiteCyclicInverse`.
 
 Source: arXiv:1703.09188, StandardForm/SF, lines 603–622, and
 Appendix eq:appendix-1, lines 2292–2306.
 
-**Scope restriction (supplied standard form):** These results consume
-actual MPU unitarity, a positive block length and supplied two-site
-standard-form data, and their neighbourhoods are measured in that block
-length. The standard-form construction from bare MPU data and the source
-bond-dimension radius remain separate. See
+**Scope restriction (supplied standard form):** These results consume actual MPU unitarity, a
+positive block length and supplied two-site standard-form data, and their neighbourhoods are
+measured in that block length. A general matrix product unitary is treated in
+`SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 /-- The inverse finite automorphism is the actual adjoint-MPU conjugation.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
@@ -60,7 +66,7 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
         Disjoint (finiteChainRegion (x - (2 * k : ℕ)) (3 * (2 * k))) J)
     (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (α := Fin d) hK) := by
+      Set.range (localInclusion (X := fun _ : ℤ ↦ Fin d) hK) := by
   classical
   have hd : d ≠ 0 := by
     obtain ⟨f⟩ := S.phys_nonempty
@@ -96,7 +102,7 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
     simpa only [hb, hlen, finiteChainLocalObservable_localInclusion] using
       hA p s (show 1 < p + (3 * (2 * k) + s) by omega)
   refine ⟨Δ, hΔ, hdisjoint, A, ?_⟩
-  apply localObservable_injective (Fin d) (finiteChainRegion a N)
+  apply localObservable_injective (fun _ ↦ Fin d) (finiteChainRegion a N)
   rw [localObservable_localInclusion]
   exact hActual.symm
 
@@ -124,7 +130,7 @@ theorem finiteChainConjugation_symm_mem_range_bufferedRegion
     (hJ : finiteChainRegion b L ⊆ finiteChainRegion a N)
     (B : LocalAlgebra (Fin d) (finiteChainRegion b L)) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (α := Fin d)
+      Set.range (localInclusion (X := fun _ : ℤ ↦ Fin d)
         (show finiteInverseBufferedRegion k N a b L ⊆ finiteChainRegion a N from
           Finset.inter_subset_left)) := by
   apply finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers

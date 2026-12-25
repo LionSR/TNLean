@@ -3,18 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+public import QICLean.Channel.Schmidt.Rank
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.ManyBody.Entropy.Filter.Prefix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The actual clipped AKLV Chebyshev filter
@@ -74,6 +74,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.exists_aklv_physical_product_initialization`: physical product-overlap
   initialization for AKLV.
 -/
+
+@[expose] public section
 
 section ClippedFilter
 

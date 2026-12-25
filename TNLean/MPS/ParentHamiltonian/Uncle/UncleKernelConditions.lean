@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Local conditions for the actual uncle Hamiltonian kernel
@@ -18,6 +22,8 @@ Source: arXiv:1210.6613, proof of Theorem thm:gs-subspace-uncle,
 lines 1050–1065. This identifies the analytic kernel conditions; their
 intersection and periodic closure still require separate algebraic proofs.
 -/
+
+@[expose] public section
 
 noncomputable section
 

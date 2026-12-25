@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import QICLean.Kraus.IrreducibleAction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A cyclic-reset channel whose square has smaller Kraus rank
@@ -36,6 +37,8 @@ It also contains the following results.
   `MPSTensor.CyclicResetCounterexample.root_isIrreducibleFamily`: irreducibility of the
   seven-dimensional cyclic-reset channel.
 -/
+
+@[expose] public section
 
 /- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
 dominates the elaboration of this file. -/
@@ -65,11 +68,11 @@ private theorem card_twoStepPair : Fintype.card TwoStepPair = 9 := by
 
 /-- The chosen order of the ten adjacent-sector matrix units. -/
 noncomputable def adjacentIndex : Fin 10 ≃ AdjacentPair :=
-  (finCongr card_adjacentPair.symm).trans (Fintype.equivFin AdjacentPair).symm
+  (finCongr (by exact card_adjacentPair.symm)).trans (Fintype.equivFin AdjacentPair).symm
 
 /-- The chosen order of the nine two-step matrix units. -/
 noncomputable def twoStepIndex : Fin 9 ≃ TwoStepPair :=
-  (finCongr card_twoStepPair.symm).trans (Fintype.equivFin TwoStepPair).symm
+  (finCongr (by exact card_twoStepPair.symm)).trans (Fintype.equivFin TwoStepPair).symm
 
 /-- The normalization of a matrix unit with the given output row. -/
 noncomputable def outputWeight (row : Fin 7) : ℂ :=
@@ -527,7 +530,7 @@ open CyclicResetCounterexample in
 square root of Kraus rank ten. That root has no nine-term Kraus
 representation. This refutes the universal supplied-root bound, not the
 existential root-selection claim in arXiv:1708.00029, Theorem 4.1,
-lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem supplied_root_rank_counterexample :
     Nonempty (IsIrreducibleForm square) ∧
       (∃ m, IsPeriodic m square) ∧

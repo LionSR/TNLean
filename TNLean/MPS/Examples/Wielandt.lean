@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Wielandt.CyclicIndex
-import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-import TNLean.MPS.Examples.Wielandt.CyclicObstruction
-import TNLean.MPS.Examples.Wielandt.CyclicSpanning
-import TNLean.MPS.Examples.Wielandt.PauliWielandt
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicIndex
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
+public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 
 /-!
 # Quantum Wielandt examples

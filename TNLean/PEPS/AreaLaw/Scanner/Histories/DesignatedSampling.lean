@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ExpectedMoveCost
-import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Actual sampling of the truncated designated supports
@@ -19,6 +22,8 @@ truncated support has the base radius.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 225–233 and 331–337, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport truncationRadius_eq_of_mem_crossingTerms)
 

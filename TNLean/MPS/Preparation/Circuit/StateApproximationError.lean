@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The normalized overlap error
@@ -11,6 +15,8 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 The error of arXiv:2307.01696, eq. (1), is not a metric. The squared
 phase-aligned distance gives the triangle bound used for circuit conversion.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace
 namespace MPSPreparation
@@ -28,6 +34,12 @@ theorem one_sub_norm_inner_le_norm_sub_smul_sq {a b : E} (ha : ‖a‖ = 1) (hb 
   have h1 := RCLike.re_le_norm (c * ⟪a, b⟫_ℂ)
   rw [norm_mul, hc, one_mul] at h1
   linarith
+
+/-- A unit vector has error at most `ε` against itself. -/
+theorem one_sub_norm_inner_self_le {v : E} {ε : ℝ} (hε : 0 ≤ ε) (hv : ‖v‖ = 1) :
+    1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
+  rw [inner_self_eq_norm_sq_to_K, hv]
+  norm_num [hε]
 
 /-- For unit vectors `a`, `b` some unit multiple of `b` is at squared distance
 `2 (1 - |⟨a|b⟩|)` from `a`. -/

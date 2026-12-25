@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Examples.Spin.SpinOne
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import QICLean.Kraus.Transfer
 
 /-!
 # The physical AKLT string-order parameter
@@ -33,6 +34,8 @@ The example's literal `Λ = I` is missing this normalization and would give
 The correction and its literal-boundary countercheck are recorded in
 `docs/paper-gaps/pgwsvc08_string_order_virtual_boundary.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
@@ -67,9 +70,11 @@ Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltPGWSVC08_rephasing_unitary :
     (Matrix.diagonal ![1, 1, -1] : Matrix (Fin 3) (Fin 3) ℂ) ∈
       Matrix.unitaryGroup (Fin 3) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_three]
+  rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+  congr 1
+  ext i
+  fin_cases i <;> simp
 
 /-- The source's virtual gauge `σ_z` implements the physical pi rotation on
 the printed tensor.
@@ -77,9 +82,8 @@ Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltPGWSVC08_sigmaZ_intertwine (i : Fin 3) :
     (∑ j : Fin 3, akltSpinRotationZ i j • akltPGWSVC08Tensor j) =
       !![(1 : ℂ), 0; 0, -1] * akltPGWSVC08Tensor i * !![1, 0; 0, -1] := by
-  fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    simp [akltSpinRotationZ, Matrix.diagonal, akltPGWSVC08Tensor_apply,
-      Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_three]
+  fin_cases i <;>
+    simp [akltSpinRotationZ, Matrix.diagonal, akltPGWSVC08Tensor_apply]
 
 private theorem spinOneOperator_z_diagonal :
     spinOneOperator 2 = Matrix.diagonal ![0, 1, -1] := by
@@ -91,21 +95,22 @@ Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltSpinRotationZ_eq_exp :
     akltSpinRotationZ =
       NormedSpace.exp ((Complex.I * (Real.pi : ℂ)) • spinOneOperator 2) := by
-  rw [spinOneOperator_z_diagonal, ← Matrix.diagonal_smul, Matrix.exp_diagonal]
+  rw [spinOneOperator_z_diagonal, ← Matrix.diagonal_smul, Matrix.exp_diagonal, akltSpinRotationZ]
   have hpi : Complex.I * (Real.pi : ℂ) = (Real.pi : ℂ) * Complex.I := mul_comm _ _
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [akltSpinRotationZ, Matrix.diagonal, Pi.coe_exp,
-      ← Complex.exp_eq_exp_ℂ, hpi]
+  congr 1
+  ext i
+  fin_cases i <;> simp [Pi.coe_exp, ← Complex.exp_eq_exp_ℂ, hpi]
 
 /-- The pi rotation is a nontrivial unitary physical operator.
 Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltSpinRotationZ_unitary_ne_one :
     akltSpinRotationZ * akltSpinRotationZᴴ = 1 ∧ akltSpinRotationZ ≠ 1 := by
   constructor
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [akltSpinRotationZ, Matrix.mul_apply, Fin.sum_univ_three]
+  · rw [akltSpinRotationZ, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal,
+      ← Matrix.diagonal_one]
+    congr 1
+    ext i
+    fin_cases i <;> simp
   · intro h
     have := congrFun (congrFun h 1) 1
     norm_num [akltSpinRotationZ] at this
@@ -128,15 +133,24 @@ theorem twistedTransferMap_aklt_diagonal (w : Fin 3 → ℂ)
     twistedTransferMap akltTensor (Matrix.diagonal w) X =
       !![(w 0 * X 0 0 + 2 * w 1 * X 1 1) / 3, -(w 0 * X 0 1) / 3;
         -(w 0 * X 1 0) / 3, (w 0 * X 1 1 + 2 * w 2 * X 0 0) / 3] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [twistedTransferMap_apply, Matrix.diagonal, Fin.sum_univ_three,
-      akltTensor, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply,
-      Complex.ofReal_div] <;>
-    field_simp <;> ring_nf <;>
-    norm_num [Complex.ofReal_sqrt_sq 3 (by norm_num),
-      Complex.ofReal_sqrt_sq 2 (by norm_num)] <;> ring
+  have h2 : (Real.sqrt 2 : ℂ) * Real.sqrt 2 = 2 := by
+    exact_mod_cast Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have h3 : (Real.sqrt 3 : ℂ) * Real.sqrt 3 = 3 := by
+    exact_mod_cast Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have h1 (x : ℂ) : (Real.sqrt 3 : ℂ)⁻¹ * x * (Real.sqrt 3 : ℂ)⁻¹ = x / 3 := by
+    rw [mul_right_comm, ← mul_inv, h3, inv_mul_eq_div]
+  have h23 (x : ℂ) : (Real.sqrt 2 / Real.sqrt 3 : ℂ) * x * (Real.sqrt 2 / Real.sqrt 3) =
+      2 * x / 3 := by
+    rw [mul_right_comm, div_mul_div_comm, h2, h3, div_mul_eq_mul_div]
+  have hconj (i : Fin 3) : (akltTensor i)ᴴ =
+      !![star (akltTensor i 0 0), star (akltTensor i 1 0);
+        star (akltTensor i 0 1), star (akltTensor i 1 1)] := Matrix.eta_fin_two _
+  rw [twistedTransferMap_apply, Matrix.eta_fin_two X]
+  simp only [hconj]
+  simp only [Fin.sum_univ_three, akltTensor, Matrix.diagonal]
+  simp [h1, h23]
+  ring_nf
+  simp only [and_self]
 
 /-- The printed tensor is unital, with positive trace-one stationary density
 `I/2`. This is the canonical normalization required by the source's display
@@ -150,15 +164,15 @@ theorem akltPGWSVC08_canonical :
       Matrix.trace ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 := by
   have hstar (i : Fin 3) : (akltPGWSVC08Tensor i)ᴴ =
       akltPGWSVC08Tensor (Equiv.swap 1 2 i) := by
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [akltPGWSVC08Tensor_apply, Matrix.conjTranspose_apply, Equiv.swap_apply_def]
+    rw [Matrix.eta_fin_two (akltPGWSVC08Tensor i)ᴴ]
+    fin_cases i <;> simp [akltPGWSVC08Tensor_apply, Equiv.swap_apply_def]
   have hone : Kraus.mapLM akltPGWSVC08Tensor 1 = 1 := by
     rw [← twistedTransferMap_one]
     rw [show (1 : Matrix (Fin 3) (Fin 3) ℂ) = Matrix.diagonal (fun _ => 1) by
       ext i j; simp [Matrix.diagonal, Matrix.one_apply]]
-    rw [twistedTransferMap_akltPGWSVC08_diagonal, twistedTransferMap_aklt_diagonal]
-    ext i j
-    fin_cases i <;> fin_cases j <;> norm_num
+    rw [twistedTransferMap_akltPGWSVC08_diagonal, twistedTransferMap_aklt_diagonal,
+      Matrix.one_fin_two]
+    norm_num
   refine ⟨hone, ?_, Matrix.PosDef.one.smul (by norm_num), ?_⟩
   · have hreindex : Kraus.mapLM (fun i => (akltPGWSVC08Tensor i)ᴴ) =
         Kraus.mapLM akltPGWSVC08Tensor := by
@@ -178,8 +192,7 @@ theorem twistedTransferMap_aklt_spinZ_one :
     twistedTransferMap akltTensor (spinOneOperator 2) 1 =
       (2 / 3 : ℂ) • !![1, 0; 0, -1] := by
   rw [spinOneOperator_z_diagonal, twistedTransferMap_aklt_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num
+  norm_num
 
 /-- The twisted transfer fixes the virtual sigma-z matrix.
 Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
@@ -187,17 +200,15 @@ theorem twistedTransferMap_aklt_rotationZ_sigmaZ :
     twistedTransferMap akltTensor akltSpinRotationZ !![1, 0; 0, -1] =
       !![1, 0; 0, -1] := by
   rw [akltSpinRotationZ, twistedTransferMap_aklt_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num
+  norm_num
 
 /-- The physical left endpoint sends sigma-z to `-(2/3) I`.
 Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem twistedTransferMap_aklt_spinZ_sigmaZ :
     twistedTransferMap akltTensor (spinOneOperator 2) !![1, 0; 0, -1] =
       (-2 / 3 : ℂ) • 1 := by
-  rw [spinOneOperator_z_diagonal, twistedTransferMap_aklt_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num
+  rw [spinOneOperator_z_diagonal, twistedTransferMap_aklt_diagonal, Matrix.one_fin_two]
+  norm_num
 
 /-- The actual physical-endpoint AKLT string correlator is `-4/9` at every
 middle-string length, with normalized stationary boundary `I/2`.

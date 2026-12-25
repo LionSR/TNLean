@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Tactic.FinCases
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit
@@ -23,6 +26,8 @@ Source: arXiv:1804.04964, Theorem 2, lines 1207–1212, and Applications,
 lines 1891–1894.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -33,8 +38,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The four reference dimensions in top, right, down, left order.
 Source: arXiv:1804.04964, orientation-wise dimensions in lines 1891–1894. -/
@@ -80,9 +83,6 @@ namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 /-- Translation preserves the number of each of the four native incident legs. -/
 private theorem translateEdge_torusIncidentLeg (a : ZMod width) (b : ZMod height)
     (p : TorusVertex width height) (i : Fin 4) :
@@ -113,8 +113,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical four-port coordinates evaluate by the corresponding finite cast.
 This is coordinate transport for arXiv:1804.04964, Applications, lines 1891–1894. -/
@@ -152,8 +150,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Pulling back the canonical four-port configuration preserves every port value.
 Source: arXiv:1804.04964, Applications, injective two-dimensional translation
@@ -216,15 +212,12 @@ private theorem localVirtualConfigPullback_torusFourLegConfigEquiv
         congrArg Fin.val
           (torusFourLegConfigEquiv_apply_leg A hU ((translate a b).symm p) x i)
 
-
 end TNLean.PEPS
 
 namespace TNLean.PEPS
 
 variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Orientation-uniform bond dimensions are invariant under translations.
 Only the horizontal and vertical edge classes are used. This is the elementary
@@ -292,8 +285,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Inverse four-port coordinates identify pullback of a translated local
 configuration with the dimension-cast configuration at the original vertex.
@@ -334,8 +325,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Repeat a single four-leg tensor in the canonical coordinates at every vertex,
 retaining the original horizontal and vertical bond dimensions. Source:
@@ -405,8 +394,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- A single four-leg tensor repeated in the canonical coordinates is fixed by
 transport under every torus translation. No invariance of the original tensor
@@ -435,7 +422,6 @@ theorem isTorusTranslationInvariant_torusFourLegTensor
 end TNLean.PEPS
 
 namespace TNLean.PEPS
-
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
@@ -524,11 +510,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The actual-incidence form of the local translation orbit: all leg kernels
 act on the original bond spaces, while the physical reference is the origin

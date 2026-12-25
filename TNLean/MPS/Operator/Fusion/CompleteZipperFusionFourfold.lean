@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Fourfold fusion trees for complete zipper data
@@ -24,6 +27,8 @@ The lifted $F$-matrices, equality of the two paths, and literal indexed pentagon
 * arXiv:1511.08090, `AnyonsPEPS.tex`, equations `Fmove` and `pentagoneq`, lines 248--299.
 * arXiv:1606.00608, Theorem 4.14 and the discussion at lines 995--999.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.ManyBody.Sites.RegionState
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import Mathlib.Data.Nat.Log
 
 /-!
 # Current-exponent source entropy on a weakly safe rectangle
@@ -19,6 +23,8 @@ unchanged.
 Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 705--729,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe rectRegion ambientDepth)
 
@@ -95,26 +101,5 @@ theorem weakRectangle_source_entropy_bounds
       _ ≤ Cbox * (Cshell + 1) * ((n : ℝ) * (L : ℝ) ^ e + n) := by
         linarith [mul_nonneg hCbox (show 0 ≤ (n : ℝ) * (L : ℝ) ^ e by positivity),
           mul_nonneg (mul_nonneg hCbox (by positivity : 0 ≤ Cshell + 1)) (Nat.cast_nonneg n)]
-
-/-- One coefficient before all current exponents and physical rectangles
-supplies the exact original-state target/prefix inputs of the rough scanner.
-Source: `08-scanner.tex`, lines 705--729. -/
-theorem exists_weakRectangle_source_entropy_bounds
-    (b Cbox : ℝ) (hb : 0 < b) (hCbox : 0 ≤ Cbox) :
-    ∃ Ce : ℝ, 0 ≤ Ce ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q D₀ : ℕ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 →
-      ∀ (A : Finset ↥Λ) (Q : IntRect) (hQ : Q.toFinset.Nonempty),
-        IsSafe Λ A D₀ Q → ∀ n L : ℕ, Q.size ≤ n → 1 ≤ L → L ≤ Q.size →
-        D₀ * L + L ≤ D₀ * Q.size →
-        ∀ e : ℝ, b ≤ e →
-        (∀ Q' : IntRect, IsSafe Λ A D₀ Q' →
-          ManyBody.regionEntropy Ω (rectRegion A Q') ≤ Cbox * (Q'.size : ℝ) ^ (1 + e)) →
-        ManyBody.regionEntropy Ω (rectRegion A Q) ≤ Ce * (n : ℝ) ^ (1 + e) ∧
-          ∀ j : ℕ, j ≤ L →
-            ManyBody.regionEntropy Ω
-              (positiveDepthPrefix A (fun x ↦ ambientDepth Q.toFinset hQ x.val) (j : ℤ)) ≤
-                Ce * ((n : ℝ) * (L : ℝ) ^ e + n) :=
-  ⟨_, weakRectangleSourceEntropyCoefficient_nonneg hb hCbox,
-    weakRectangle_source_entropy_bounds b Cbox hb hCbox⟩
 
 end TNLean.PEPS.AreaLaw.Scan

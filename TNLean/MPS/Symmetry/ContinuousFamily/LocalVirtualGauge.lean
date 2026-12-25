@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
 import TNLean.MPS.Tensor.Physical.BlockedPolar
-import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
 
 /-!
@@ -30,6 +33,8 @@ the whole interval, or handle a change of minimal bond dimension. These
 remaining parts of the separation argument are recorded in
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalSections
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailureProbability
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
 
 /-!
 # True failure sections and joint failure bounds under independent interval laws
@@ -39,6 +42,8 @@ text, §6.2, the proof of Theorem 6.1 (`t:alg1`) obtains its overall success pro
 union bound over the merges, from a per-merge failure probability at most `1/n²`. Here the
 per-parent bound `β` is arbitrary. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
+
+@[expose] public section
 
 section IndependentIntervalProbability
 

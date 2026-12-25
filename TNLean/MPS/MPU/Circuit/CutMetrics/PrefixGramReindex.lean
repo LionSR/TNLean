@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineGramHull
 import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
@@ -18,6 +20,8 @@ the chosen physical configuration indexing.
 Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder

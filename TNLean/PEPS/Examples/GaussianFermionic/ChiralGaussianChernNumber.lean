@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+
+public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
 
 /-!
 # Stereographic Berry curvature, Chern number, and gaplessness of the chiral Gaussian PEPS
@@ -34,6 +36,8 @@ For every parameter `lam ∈ (0, 1)`, this module establishes:
    Hamiltonian `H(k) = ε(k) (d_x σ_x + d_y σ_y + d_z σ_z)` (with or without a scalar shift
    `μ(k) • 1`) that is Fréchet differentiable at `k = (0, 0)` must satisfy `ε(0, 0) = 0`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Elementwise Topology
 open Filter MeasureTheory Set

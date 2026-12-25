@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Moving a literal electric charge by an original-spin unitary
@@ -25,6 +29,8 @@ the source. Native four-site geometry is separate; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -33,13 +39,11 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- Exchange the two selected reference registers, retaining every other register.
 Source: SCP10, `eq:anyons:chargeon-move-setting`, lines 2489–2507. -/
-def regularChargeMoveCoordinatePermutation (o : RV R) (e f : RI (Γ := Γ) R) :
+def regularChargeMoveCoordinatePermutation (o : RegionVertex R) (e f : RegionInternalEdge Γ R) :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) where
   toFun c := (c.1, fun i => c.2.1 (Equiv.swap e f i), c.2.2)
   invFun c := (c.1, fun i => c.2.1 (Equiv.swap e f i), c.2.2)
@@ -63,8 +67,8 @@ def regularChargeMoveCoordinatePermutation (o : RV R) (e f : RI (Γ := Γ) R) :
 /-- The actual tree transport required by a reference-register swap.
 Source: SCP10, lines 2489–2507 and accessible coordinates, lines 1765–1920. -/
 def regularChargeMoveParameter
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e f : RI (Γ := Γ) R) (u : Edge Γ → G) (p : G) : G :=
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e f : RegionInternalEdge Γ R) (u : Edge Γ → G) (p : G) : G :=
   let k := (regularRegionTreeGauge R T hT htree o u).val
   p * k ⟨e.val.val.1, e.property.1⟩ * (k ⟨f.val.val.1, f.property.1⟩)⁻¹
 
@@ -72,8 +76,8 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G]
   [DecidableRel T.Adj] in
 /-- The reference swap is equivariant under actual independent vertex translations.
 Source: SCP10, lines 1765–1920 and 2489–2507. -/
-theorem regularChargeMoveCoordinatePermutation_coordinateTranslation (o : RV R)
-    (e f : RI (Γ := Γ) R) (ℓ : RV R → G)
+theorem regularChargeMoveCoordinatePermutation_coordinateTranslation (o : RegionVertex R)
+    (e f : RegionInternalEdge Γ R) (ℓ : RegionVertex R → G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     regularChargeMoveCoordinatePermutation R T o e f
         (regularRegionCoordinateTranslation R T o ℓ c) =
@@ -87,8 +91,8 @@ private theorem move_weight (χ : G → ℂ) (p k l x a : G) :
   group
 
 private theorem weighted_coordinates
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e f : RI (Γ := Γ) R) (u : Edge Γ → G) (χ : G → ℂ) (p : G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e f : RegionInternalEdge Γ R) (u : Edge Γ → G) (χ : G → ℂ) (p : G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G) :
     regularProjectorWeightedTwistedRegionMatrix R u
@@ -109,8 +113,8 @@ private theorem weighted_coordinates
   · rfl
 
 private theorem weighted_mulVec
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e f : RI (Γ := Γ) R) (u : Edge Γ → G) (χ : G → ℂ) (p : G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e f : RegionInternalEdge Γ R) (u : Edge Γ → G) (χ : G → ℂ) (p : G)
     (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G) :
     Matrix.permMatrixHom (R := ℂ)
         (regularRegionCoordinatePhysicalPermutation R T hT htree o
@@ -136,10 +140,10 @@ theorem exists_unitary_regularPhysicalChargeMotion {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e f : RI (Γ := Γ) R) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e f : RegionInternalEdge Γ R) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ∀ (u : Edge Γ → G) (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G),
         W *ᵥ regularWeightedOpenRegionWeight a R u
@@ -173,7 +177,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 /-- Identity bond operators have the identity rooted tree gauge.
 Source: SCP10, untwisted charge-motion diagram, lines 2489–2507. -/
 theorem regularRegionTreeGauge_one
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R) :
     regularRegionTreeGauge (G := G) R T hT htree o (fun _ => 1) =
       ⟨fun _ => 1, rfl⟩ := by
   apply (rootedTreeGradientEquiv T htree o).injective
@@ -190,9 +194,9 @@ theorem exists_unitary_regularPhysicalChargeMotion_of_connected {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hR : (Γ.induce (R : Set V)).Connected) (e f : RI (Γ := Γ) R) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hR : (Γ.induce (R : Set V)).Connected) (e f : RegionInternalEdge Γ R) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ∀ (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e.val χ p)) R

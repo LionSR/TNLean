@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Composition of rectangular reductions
@@ -54,6 +61,8 @@ related in this way by a unique nonzero scalar
 `MPTensor.IsDressedProportional.eq_of_forall_exists_ne_zero`), and the relation
 is compatible with the three compositions above.
 -/
+
+@[expose] public section
 
 open MPTensor
 

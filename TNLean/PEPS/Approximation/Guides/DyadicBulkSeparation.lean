@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+import Mathlib.Topology.Algebra.Group.Basic
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # The angular premise of the bulk changes from the logarithmic floors
@@ -47,6 +55,8 @@ encoded frames is left to the assembly.
   `06-geometry.tex`, lines 357–430 (`eq:geometry-floor`, the outer-hole enlargement, and the
   exchange); Proposition 3.4 `prop:angular`, `02-information.tex`, lines 635–658.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

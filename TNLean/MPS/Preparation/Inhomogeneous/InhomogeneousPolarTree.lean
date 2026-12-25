@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+public import TNLean.MPS.Preparation.Tree.IsometryTree
 import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
-import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
-import TNLean.MPS.Tensor.Physical.BlockedPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Exact polar trees for site-dependent chains
@@ -20,6 +23,8 @@ This proves the algebraic tree step of the inhomogeneous extension of arXiv:2307
 eq. (16), and identifies the polar factors of `chainPairMatrix A` with `polarPosMatrix`,
 `polarSupportMatrix`, and `polarIsoMatrix` of the blocked tensor `MPSChainTensor.eval A`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSChainTensor
 open scoped BigOperators

@@ -263,34 +263,6 @@ trace illustrates this failure.
     $u^{(R')}_0(\tau)\,u^{(R)}_1+u^{(R')}_1(\tau)\,u^{(R)}_0$.
 \end{proof}
 
-\begin{lemma}[Simultaneous product span of distinct blocks]%
-    \label{lem:pgvwc07_block_tuple_span}
-    \lean{MPSTensor.PGVWC07CanonicalFormData.wordTupleSpanTop_of_ge,
-        MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective}
-    \leanok
-    \uses{def:pgvwc07_ti_canonical_representation,def:l_blk_injective,def:blocks_not_gauge_phase_equiv}
-    Let $A$ be in the canonical form of
-    Definition~\ref{def:pgvwc07_ti_canonical_representation} with blocks
-    $A^1,\ldots,A^b$ of sizes $D_1,\ldots,D_b$, each $L_0$-block injective for a
-    common $L_0>0$, no two related by a gauge transformation and a phase. For every
-    $n\geq\max(L_0,3(b-1)(L_0+1))$ the tuples $(A^1_{w},\ldots,A^b_{w})$ over words
-    $w$ of length $n$ span $\bigoplus_{j}\MN{D_j}$.
-    The same holds for any family of blocks $A^1,\ldots,A^b$, not assumed to come
-    from a canonical form, provided each block satisfies
-    $\sum_iA^j_i(A^j_i)^\dagger=\Id$, its dual map
-    $X\mapsto\sum_i(A^j_i)^\dagger XA^j_i$ has a positive definite fixed point, and
-    no orthogonal projection other than $0$ and $\Id$ is invariant under every
-    $A^j_i$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    For one block this is $L_0$-block injectivity, which persists at all larger
-    lengths. For several blocks it is the direct-sum lemma
-    of~\cite{PerezGarcia2007Matrix} for distinct blocks with condition C1; the
-    length $L_0$ in the threshold covers the single-block case.
-\end{proof}
-
 \begin{lemma}[Cut-rank lower bound]\label{lem:pgvwc07_cut_rank_lower_bound}
     \lean{MPSTensor.sum_sq_dim_le_finrank_of_forall_mem}
     \leanok
@@ -371,7 +343,7 @@ trace illustrates this failure.
     \end{enumerate}
     The first item holds more generally for $\sum_jc_j\ket{\phi_{A^j}}=c\ket{W_N}$
     with arbitrary nonzero coefficients $c_j$ in place of $\lambda_j^N$, for blocks
-    satisfying the three conditions of the canonical form.
+    of positive bond dimension with no normalization.
     Conditional on the canonical form with condition C1 and with the threshold
     enlarged by $L_0$ to cover a single block, the first item is the
     inequality of the proof in \cite{PerezGarcia2007Matrix}, under a
@@ -604,19 +576,13 @@ trace illustrates this failure.
     \label{lem:periodic_cyclic_word_span}
     \lean{MPSTensor.periodicWordSpanBound,
         MPSTensor.PeriodicCyclicSpanData,
-        MPSTensor.orthogonal_of_isOrthogonalProjection_sum_eq_one,
+        MPSTensor.PeriodicCyclicSpanData.mul_eq_ite,
         MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic,
-        MPSTensor.dualCyclicMatrixSubspace,
-        MPSTensor.conjTranspose_mem_cyclicMatrixSubspace_iff,
-        MPSTensor.dualCyclicProject,
-        MPSTensor.dualCyclicProject_mem,
-        MPSTensor.trace_dualCyclicProject_mul,
         MPSTensor.eq_zero_of_trace_mul_evalWord_eq_zero,
-        MPSTensor.groundSpace_succ_of_shift_mem,
         MPSTensor.groundSpace_le_of_groundSpace_le_succ}
     \leanok
     \discussion{2947}
-    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation}
+    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,def:cyclic_boundary_degree}
     Let $A$ be a left-canonical periodic tensor of period $m>0$ and bond
     dimension $d\le D$. Then $m\le d$, and $A$ admits orthogonal
     cyclic-sector projections $Q_0,\ldots,Q_{m-1}$ satisfying
@@ -628,20 +594,16 @@ trace illustrates this failure.
          & = \bigl\{X\in\MN{d} : Q_u X = X Q_{u+L}\text{ for all }u\in\Z/m\Z\bigr\}.
         \label{eq:periodic_cyclic_word_span}
     \end{align}
-    The dual subspace
-    $\mathcal C^*(Q,L)=\{Y\in\MN{d} : Y^\dagger\in\mathcal C(Q,L)\}$ pairs
-    nondegenerately with $\mathcal C(Q,L)$ via the trace pairing, and
-    orthogonal projection onto $\mathcal C^*(Q,L)$ preserves all traces
-    against length-$L$ words of $A$. In addition, if the open-chain ground
-    space satisfies the one-step intersection inclusion
-    $\mathcal G_{L+1}(A)\le\mathcal G_{L+1}(B)$ whenever all length-$L$
-    shifted ground vectors lie in $\mathcal G_L(B)$, then inclusion at
-    $L$ and $L+1$ propagates inductively to $\mathcal G_N(A)\le\mathcal G_N(B)$
-    for all $N\ge L$.
+    Write $\mathcal C^*(Q,L)$ for the matrices of the opposite cyclic degree
+    $L$ (Definition~\ref{def:cyclic_boundary_degree}). For
+    $L\ge L_{\mathrm{cyc}}(D)$, an $X\in\mathcal C^*(Q,L)$ whose trace pairing
+    with every length-$L$ word vanishes is zero. Moreover, if $B$ is any tensor with
+    $\mathcal G_{L+1}(B)\le\mathcal G_{L+1}(A)$ at $L=L_{\mathrm{cyc}}(D)$, then
+    $\mathcal G_N(B)\le\mathcal G_N(A)$ for all $N\ge L+1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation}
+    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,thm:boundary_injectivity_adjoint_span,thm:cyclic_boundary_intersection}
     Blocking $A$ by its period $m$ splits the tensor into $m$ pairwise
     inequivalent primitive left-canonical blocks supported on the orthogonal
     ranges of the constructed sector projections, with positive bond dimensions
@@ -658,11 +620,10 @@ trace illustrates this failure.
     length $q=3(m-1)(L_0+1)$, hence at site length
     $qm=3m(m-1)(L_0+1)\le 6(ms_*)^2\le 6D^2$. Left-canonicality then
     propagates saturation to all lengths $L\ge 6D^2$ while shifting the sector
-    label by $L\pmod m$. The trace pairing is nondegenerate on
-    $\mathcal C^*(Q,L)\times\mathcal C(Q,L)$ because $Y\mapsto Y^\dagger$ maps
-    $\mathcal C^*(Q,L)$ isomorphically onto $\mathcal C(Q,L)$, and open-chain
-    intersection propagates ground-space inclusions inductively across chain
-    lengths.
+    label by $L\pmod m$. For $X$ of the opposite degree, $X^\dagger$ lies in
+    the word span, so $\operatorname{tr}(XX^\dagger)=0$ and $X=0$. The one-step
+    intersection of Lemma~\ref{thm:cyclic_boundary_intersection} propagates
+    ground-space inclusions inductively in the chain length.
 \end{proof}
 
 \begin{lemma}[Direct periodic multi-block cyclic separation without lcm blocking]

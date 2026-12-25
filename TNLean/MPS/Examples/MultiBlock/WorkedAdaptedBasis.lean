@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Worked
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Worked
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 
 /-!
 # The worked example: the dimension matrix and a basis adapted to both flags
@@ -28,13 +31,15 @@ printed there; the numbers are those of `check/worked_example_normal.py` and
 flags*.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MultiBlockExamples
 
 namespace Worked
 
-open MPSTensor
+open MPTensor MPSTensor
 
 /-! ### The dimension matrix -/
 
@@ -63,30 +68,15 @@ theorem finrank_span_triple {x y w : Fin 4 → ℂ} (h : LinearIndependent ℂ !
 
 theorem finrank_span_redG_one : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redG_two : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1], ![-1, 0, 2, 0]}) = 3 := by
-  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) + g 2 * (-1) = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 + g 2 * 0 = 0 := by simpa [Fin.sum_univ_three] using congrFun hg 1
-  have c2 : g 0 * (-1) + g 1 * (-1) + g 2 * 2 = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 2
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g2 : g 2 = 0 := by linear_combination c0 + c2 + 2 * c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1 + g2
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
-  · exact g2
+  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redGt_one :
     Module.finrank ℂ (Submodule.span ℂ {(![-1, 0, 2, 0] : Fin 4 → ℂ)}) = 1 := by
@@ -96,30 +86,9 @@ theorem finrank_span_redGt_one :
 
 theorem finrank_span_redGt_two : Module.finrank ℂ (Submodule.span ℂ
     {(![-1, 0, 2, 0] : Fin 4 → ℂ), ![2, -1, -2, 0]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * (-1) + g 1 * 2 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination -c1
-  have g0 : g 0 = 0 := by linear_combination -c0 - 2 * c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
-
-theorem flagVec_redG_one_inf_flagVec_redGt_one :
-    flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0) = ⊥ := by
-  rw [eq_bot_iff]
-  intro v hv
-  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
-  rw [mem_flagVec_redG_one _ rfl] at hv1
-  rw [mem_flagVec_redGt_one _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c1, c, e⟩ := hv2
-  rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem flagVec_redG_one_inf_flagVec_redGt_two :
     flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1) = ⊥ := by
@@ -128,32 +97,8 @@ theorem flagVec_redG_one_inf_flagVec_redGt_two :
   obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
   rw [mem_flagVec_redG_one _ rfl] at hv1
   rw [mem_flagVec_redGt_two _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c, e⟩ := hv2
   rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
-
-theorem flagVec_redG_two_inf_flagVec_redGt_two :
-    flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
-    Submodule.span ℂ {![-1, 0, 2, 0]} := by
-  ext v
-  rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
-    Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨h3', h2, h3⟩
-    have e1 : v 1 = 0 := by linear_combination -h3' + h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
-    refine ⟨-v 0, ?_⟩
-    ext i
-    fin_cases i <;> simp [e1, e2, h3]
-    ring
-  · rintro ⟨a, rfl⟩
-    refine ⟨?_, ?_, ?_⟩ <;> simp
-    ring
+  ext i; fin_cases i <;> simp <;> grind
 
 /-- **The dimension matrix** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.16): `dim (M_k ∩ M_tilde_{k'})` for `k, k' = 1, 2, 3` (rows `k`, columns `k'`) is
@@ -170,7 +115,8 @@ theorem finrank_flagVec_redG_inf_flagVec_redGt :
   have eM3 : flagVec redG (posG 2) = ⊤ := flagVec_eq_top _ _ rfl
   have eMt3 : flagVec redGt (posGt 2) = ⊤ := flagVec_eq_top _ _ rfl
   have d11 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0)) = 0 := by
-    rw [flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
+    exact (congrArg (fun p : Submodule ℂ (Fin 4 → ℂ) => Module.finrank ℂ p)
+      flagVec_redG_one_inf_flagVec_redGt_one).trans (finrank_bot _ _)
   have d12 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1)) = 0 := by
     rw [flagVec_redG_one_inf_flagVec_redGt_two, finrank_bot]
   have d13 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 2)) = 2 := by
@@ -324,97 +270,38 @@ theorem disjoint_complement_and_sup_eq (j : Fin (labels.card + redG.z)) :
       (complement j) ∧
     (redG.flag j.castSucc ⊓ redGt.flag (positionMatching j).succ).restrictScalars ℂ ⊔ complement j =
       (redG.flag j.succ ⊓ redGt.flag (positionMatching j).succ).restrictScalars ℂ := by
-  obtain ⟨-, hK1, -, -, -, -, -, -, hK0, -, -⟩ := inf_sup_intertwiner_redG_redGt
+  obtain ⟨hM1, hM2, hMt1, hMt2, -⟩ := flagVec_redG_redGt_and_matching
   obtain ⟨b, rfl⟩ := redG.ord.surjective j
-  rcases slot_cases b rfl with rfl | rfl | rfl
-  · have hK : (redG.flag (redG.ord (Sum.inl slotC1)).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC1))).succ).restrictScalars ℂ = ⊥ := by
-      apply eq_of_map_toVec_eq
-      rw [Submodule.map_bot]
-      exact hK1
-    have hU : (redG.flag (redG.ord (Sum.inl slotC1)).succ ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC1))).succ).restrictScalars ℂ =
-          complement (redG.ord (Sum.inl slotC1)) := by
-      apply eq_of_map_toVec_eq
-      rw [map_complement, map_toVec_inf, positionMatching_ord_slotC1]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_eq_top redGt _ rfl, inf_top_eq, flagVec_redG_redGt_and_matching.1 _ rfl]
-      simp only [complementVec, show (redG.ord (Sum.inl slotC1)).val = 0 from rfl, ite_true]
-    exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
-  · change Disjoint ((redG.flag (redG.ord zeroSlot).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ)
-        (complement (redG.ord zeroSlot)) ∧
-      (redG.flag (redG.ord zeroSlot).castSucc ⊓
-          redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ ⊔
-          complement (redG.ord zeroSlot) =
-        (redG.flag (redG.ord zeroSlot).succ ⊓
-          redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ
-    have hK : (redG.flag (redG.ord zeroSlot).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ = ⊥ := by
-      apply eq_of_map_toVec_eq
-      rw [Submodule.map_bot]
-      exact Submodule.finrank_eq_zero.1 hK0
-    have hU : (redG.flag (redG.ord zeroSlot).succ ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ =
-        complement (redG.ord zeroSlot) := by
-      apply eq_of_map_toVec_eq
-      rw [map_complement, map_toVec_inf, positionMatching_ord_zeroSlot]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_redG_redGt_and_matching.2.1 _ rfl, flagVec_redG_redGt_and_matching.2.2.1 _ rfl]
-      simp only [complementVec, show (redG.ord zeroSlot).val = 1 from rfl, ite_true, one_ne_zero,
-        ite_false]
-      refine inf_eq_right.2 (Submodule.span_mono ?_)
-      intro w hw
-      rw [Set.mem_singleton_iff] at hw
-      subst hw
-      simp
-    exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
-  · have hKv : ((redG.flag (redG.ord (Sum.inl slotC2)).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC2))).succ).restrictScalars ℂ).map
-          (WordModule.toVec tensorB).toLinearMap = Submodule.span ℂ {![-1, 0, 2, 0]} := by
-      rw [map_toVec_inf, positionMatching_ord_slotC2]
-      exact flagVec_redG_two_inf_flagVec_redGt_two
-    have hUv : ((redG.flag (redG.ord (Sum.inl slotC2)).succ ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC2))).succ).restrictScalars ℂ).map
-          (WordModule.toVec tensorB).toLinearMap =
-            Submodule.span ℂ {![-1, 0, 2, 0], ![2, -1, -2, 0]} := by
-      rw [map_toVec_inf, positionMatching_ord_slotC2]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_eq_top redG _ rfl, top_inf_eq]
-      exact flagVec_redG_redGt_and_matching.2.2.2.1 _ rfl
-    have hLv : (complement (redG.ord (Sum.inl slotC2))).map (WordModule.toVec tensorB).toLinearMap =
-        Submodule.span ℂ {![0, -1, 2, 0]} := by
-      rw [map_complement]
-      simp only [complementVec, show (redG.ord (Sum.inl slotC2)).val = 2 from rfl]
-      rfl
+  apply disjoint_and_sup_eq_of_flagVec <;> rw [map_complement] <;>
+    rcases slot_cases b rfl with rfl | rfl | rfl
+  · rw [flagVec_eq_bot redG _ rfl, bot_inf_eq]
+    exact disjoint_bot_left
+  · erw [positionMatching_ord_zeroSlot]
+    exact flagVec_redG_one_inf_flagVec_redGt_one ▸ disjoint_bot_left
+  · rw [positionMatching_ord_slotC2]
+    erw [flagVec_redG_two_inf_flagVec_redGt_two]
+    refine (Submodule.disjoint_span_singleton' fun h => ?_).2 fun h => ?_
+    · simpa using congrFun h 1
+    · obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h
+      simpa using congrFun ha 1
+  · rw [positionMatching_ord_slotC1, flagVec_eq_bot redG _ rfl, bot_inf_eq, bot_sup_eq,
+      flagVec_eq_top redGt _ rfl, inf_top_eq, hM1 _ rfl]
+    rfl
+  · erw [positionMatching_ord_zeroSlot, flagVec_redG_one_inf_flagVec_redGt_one, bot_sup_eq,
+      hM2 _ rfl, hMt1 _ rfl, inf_eq_right.2 (Submodule.span_mono (by simp))]
+    rfl
+  · rw [positionMatching_ord_slotC2, flagVec_eq_top redG (redG.ord (Sum.inl slotC2)).succ rfl,
+      top_inf_eq]
+    erw [flagVec_redG_two_inf_flagVec_redGt_two, hMt2 _ rfl]
+    change _ ⊔ Submodule.span ℂ {![0, -1, 2, 0]} = _
+    rw [← Submodule.span_insert]
+    ext v
+    simp only [Submodule.mem_span_pair]
     constructor
-    · rw [Submodule.disjoint_def]
-      intro x hxK hxL
-      have h1 := Submodule.mem_map_of_mem (f := (WordModule.toVec tensorB).toLinearMap) hxK
-      have h2 := Submodule.mem_map_of_mem (f := (WordModule.toVec tensorB).toLinearMap) hxL
-      rw [hKv] at h1
-      rw [hLv] at h2
-      obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h1
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h2
-      have e0 := congrFun (ha.trans hc.symm) 0
-      have h0 : a = 0 := by simpa using e0
-      apply (WordModule.toVec tensorB).injective
-      simpa [h0] using ha.symm
-    · apply eq_of_map_toVec_eq
-      rw [Submodule.map_sup, hKv, hLv, hUv, ← Submodule.span_insert]
-      refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
-      · intro w hw
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-        rcases hw with rfl | rfl
-        · exact Submodule.subset_span (by simp)
-        · rw [SetLike.mem_coe, Submodule.mem_span_pair]
-          exact ⟨2, 1, by ext i; fin_cases i <;> simp; norm_num⟩
-      · intro w hw
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-        rcases hw with rfl | rfl
-        · exact Submodule.subset_span (by simp)
-        · rw [SetLike.mem_coe, Submodule.mem_span_pair]
-          exact ⟨-2, 1, by ext i; fin_cases i <;> simp; norm_num⟩
+    · rintro ⟨a, b, rfl⟩
+      exact ⟨a + 2 * b, b, by ext i; fin_cases i <;> simp <;> ring⟩
+    · rintro ⟨a, b, rfl⟩
+      exact ⟨a - 2 * b, b, by ext i; fin_cases i <;> simp <;> ring⟩
 
 /-- `Γ` reads `x ∈ L_j` by the slot of position `j`. -/
 theorem gammaGauge_apply_of_mem_complement (b : BlockIndex labels 1) (x : tensorB.WordModule)
@@ -588,8 +475,8 @@ theorem isAdaptedFactorization_redG_redGt :
       (toC atInt).submatrix tauGt tauGt
     let PX : Matrix (BlockSpace dims labels 1) (BlockSpace dims labels 1) ℂ :=
       (toC pxInt).submatrix tauGt tauG
-    IsAdaptedFactorization redG redGt isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks' exists_ne_zero_blocks'
+    IsAdaptedFactorization redG redGt isAdmissible_blocks
+      isAdmissible_blocks'
       (Equiv.refl (BlockIndex labels 1)) complement gammaGauge 𝔄 𝔄' intertwiner ∧
     (∑ b, Matrix.blockEmbed (slotSize dims) b * intertwiner b *
       Matrix.blockProj (slotSize dims) b) = PX ∧

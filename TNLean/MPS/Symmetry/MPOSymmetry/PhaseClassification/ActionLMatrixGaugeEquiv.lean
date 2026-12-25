@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Analysis.Calculus.MatrixFrameDeriv
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Action L-matrix gauge equivalence and alignment for mixed MPO paths
@@ -38,6 +44,8 @@ Main results:
   Section 5, lines 1580--1777.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix BigOperators ComplexOrder
@@ -47,6 +55,14 @@ namespace MPOTensor
 
 variable {r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+
+/-- The entries of `U⁻¹ U = 1`, as sums over the bond coordinate. -/
+theorem gl_inv_mul_apply {n : ℕ} (U : GL (Fin n) ℂ) (p q : Fin n) :
+    (∑ t : Fin n, (((U⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p t * (U : Matrix _ _ ℂ) t q)) =
+      if p = q then 1 else 0 := by
+  have h1 : (U⁻¹.val * U.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by
+    simp
+  simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 p) q
 
 /-- Action-multiplicity gauge equivalence between two action L-matrix families: there exist
 invertible matrices `G a x y ∈ GL (Fin (M a x y)) ℂ` aligning the second family to the first via
@@ -374,7 +390,8 @@ theorem exists_actionLMatrixGaugeEquiv_of_hasDerivAt
       rw [← hGG]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     rw [hsum]; split_ifs <;> simp
   obtain ⟨L, hLpos, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective (hInj γ hγ) hD (hne γ hγ)
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj γ hγ x).isNormal) hD
+      (hne γ hγ)
   have hAnal := actionLMatrix_analysis VF WF (VA γ) (WA γ)
     hF (hA γ hγ) (fun w ↦ (hInj γ hγ w).isNormal) hD a b x hLpos hSpan
   let coeff : FusionActionMultiplicity N M a b x y → ℂ :=

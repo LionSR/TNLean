@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
@@ -34,6 +38,8 @@ decomposition or uniform bulk gap is asserted.
 - [arXiv:1903.09439](https://arxiv.org/abs/1903.09439) -- *Mathematical open problems
   in Projected Entangled Pair States*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

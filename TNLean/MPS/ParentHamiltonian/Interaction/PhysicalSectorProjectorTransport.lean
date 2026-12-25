@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorKernelSupport
-import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 
 /-!
 # Actual parent projectors on disjoint physical sectors
@@ -37,6 +42,8 @@ It also contains the following results.
   `MPSTensor.physical_sum_state_decomposition_of_translationInvariant_projector_eq_zero`:
   decomposing physical-sector ground vectors.
 -/
+
+@[expose] public section
 
 section PhysicalSectorStateDecomposition
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.SourceFactors
-import TNLean.MPS.MPU.Representation.DaggerInverseGauge
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceFactors
+public import TNLean.MPS.MPU.Representation.DaggerInverseGauge
 
 /-!
 # The first algebraic inverse-compatible cut construction
@@ -30,6 +32,8 @@ $B=T^T\otimes I_d$ here. The order is inherited from the corrected first cut;
 that correction and the dressings derived from it are documented in
 `docs/paper-gaps/mpu_source_cut_orientation.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

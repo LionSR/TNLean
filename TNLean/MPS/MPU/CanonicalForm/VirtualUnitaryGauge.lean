@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Virtual unitary rigidity of canonical matrix product unitaries
@@ -48,6 +57,8 @@ presentation restriction is documented in
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`; the even-length issue is
 recorded in `docs/paper-gaps/mpu_standard_form_parity_gap.tex`.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Open-leg half-chain domain-wall operators and their exchange relation
@@ -76,6 +81,8 @@ nilpotency bound rather than one fixed-point site; documented in
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -328,15 +335,6 @@ theorem glueHalfOperators_leftHalfOperator_rightHalfOperator {k lL lR n L R Ltot
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   ring
 
-/-- A Kronecker product of matrices acts factorwise on a product vector. -/
-private theorem kronecker_mulVec_mul {α β : Type*} [Fintype α] [Fintype β]
-    (M : Matrix α α ℂ) (N : Matrix β β ℂ) (f : α → ℂ) (g : β → ℂ) (a : α) (b : β) :
-    ((M ⊗ₖ N) *ᵥ fun p : α × β ↦ f p.1 * g p.2) (a, b) = (M *ᵥ f) a * (N *ᵥ g) b := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-    Finset.sum_mul, Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun b' _ ↦ by ring
-
 /-- **Gluing transports open-leg half-chain exchanges to arbitrary right halves** (arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` line 1489): if two pairs of left half-chain operators satisfy an
 open-leg exchange relation on `openMPV B α β` for all open legs `x`, `y` and all boundaries
@@ -376,7 +374,7 @@ theorem glueHalfOperators_exchange {D L R Ltot : ℕ} (B : MPSTensor d D) (hLR :
     rw [hprod, Matrix.submatrix_mulVec_equiv, Equiv.symm_symm, Function.comp_apply,
       Equiv.symm_apply_apply, hmpv]
     simp only [Matrix.sum_mulVec]
-    simp only [Matrix.mulVec_sum, Finset.sum_apply, kronecker_mulVec_mul]
+    simp only [Matrix.mulVec_sum, Finset.sum_apply, Matrix.kronecker_mulVec_mul]
   funext τ
   obtain ⟨⟨σL, σR⟩, rfl⟩ := (cutConfig hLR).surjective τ
   rw [Pi.smul_apply, smul_eq_mul, heval O_L₁ O_L₂, heval O_L₁' O_L₂', Finset.mul_sum]

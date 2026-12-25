@@ -3,19 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BoundaryTheorem
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+public import QICLean.ManyBody.Entropy.RegionEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-import TNLean.PEPS.AreaLaw.BoundaryTheorem
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
 import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Channel.Dilation.RestoringNorm
 
 /-!
 # The frustration-free area law by the sweep
@@ -29,8 +32,7 @@ cancellation of tile entropies (Proposition 11.2, `twoFamilyDecomposition`, and 
 time-filtered amplification `amplificationBound` of the general theorem.
 
 The collar bound is still the general one: the note's further replacement of the scanner input
-by the raw terms (`eq:identity`) is not formalized here, and is not needed for `eq:goal`. See
-`docs/formalization/frustration-free-area-law-plan.md`.
+by the raw terms (`eq:identity`) is not formalized here, and is not needed for `eq:goal`.
 
 ## Main statements
 
@@ -62,6 +64,8 @@ shorter route of the note is assembled separately in this directory.
   November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   `eq:goal`: "This is the frustration-free specialization of Theorem 1.1".
 -/
+
+@[expose] public section
 
 section FrustrationFreeAmplification
 
@@ -269,40 +273,11 @@ Section "Amplification with the original frustration-free terms". -/
 theorem frustrationFreeAmplificationBound {q R : ℕ} (hq : 1 ≤ q) {J Δ C₀ : ℝ} (hJ : 0 < J)
     (hΔ : 0 < Δ) (hC₀ : 0 < C₀) (M : ℕ) :
     ∀ n : ℕ, 2 ≤ n → frustrationFreeAmplificationThreshold q R J Δ C₀ M ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
-        IsFrustrationFreeGapped h J Δ Ω →
-          ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
-            ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-              C₀ * (n : ℝ) ^ 2 →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-              C₀ * n →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
-            ∃ r : ℕ, (r : ℝ) ≤ frustrationFreeAmplificationConstant q R J Δ C₀ M *
-                (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
-                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
-                  (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
-                ManyBody.regionMutualInformation Ω X Jset ≤
-                  frustrationFreeAmplificationConstant q R J Δ C₀ M * ((n : ℝ) ^ M)⁻¹) ∧
-              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-                  (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
-                      (n : ℝ) ^ (Exponents.beta : ℝ) <
-                    ((supDist t z : ℤ) : ℝ)) →
-                graphNeighborhood (planeDomainGraph Λ)
-                    (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A) := by
-  intro n hn2 hnN Λ h Ω hff A T hcard hXcut hYcut hScut hI
+      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
+        IsFrustrationFreeGapped h J Δ Ω → ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
+          CollarEstimate Ω A T n C₀ →
+            AmplifiedEstimate Ω A T n M (frustrationFreeAmplificationConstant q R J Δ C₀ M) := by
+  intro n hn2 hnN Λ h Ω hff A T ⟨hI, hXcut, hScut, hYcut, hcard⟩
   have hh := fun X ↦ (hff.posSemidef X).1
   have hhJ := hff.norm_term_le hJ.le
   have hgap := hff.isGapped
@@ -318,9 +293,8 @@ theorem frustrationFreeAmplificationBound {q R : ℕ} (hq : 1 ≤ q) {J Δ C₀ 
   have hn1 : 1 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   -- The regions.
-  set L := ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ with hLdef
   set X := A.filter fun x ↦ x.val ∈ T with hXdef
-  set S₀ := A.filter fun x ↦ x.val ∈ ambientDilation T L with hS₀def
+  set S₀ := collarPart A T n with hS₀def
   set Y := S₀ \ X with hYdef
   have hXS : X ⊆ S₀ := by
     intro x hx
@@ -474,14 +448,12 @@ theorem frustrationFreeAreaLaw : FrustrationFreeAreaLaw := by
     (one_le_two.trans (two_le_uniformAreaLawScale N₁ N₂ C₂))
   refine ⟨uniformAreaLawConstantOf q C₂ C₃, uniformAreaLawConstantOf_nonneg hq C₂ C₃,
     fun Λ h Ω hff A ↦ ?_⟩
-  have hh := fun X ↦ (hff.posSemidef X).1
-  exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ h hh
-    hff.norm_eq_one hff.isGapped hff.groundSpace_eq A
-    (fun n s₀ hn ↦ hcol n s₀ hn Λ h hh (hff.norm_term_le hJ.le) 0 Ω
-      hff.norm_eq_one hff.isGapped hff.groundSpace_eq A)
+  have hgs : IsPlaneGroundState R J Δ Ω := ⟨h, fun X ↦ (hff.posSemidef X).1,
+    hff.norm_term_le hJ.le, 0, hff.norm_eq_one, hff.isGapped, hff.groundSpace_eq⟩
+  exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ hgs A
+    (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A)
     (fun n hn2 hn ↦ frustrationFreeAmplificationBound hq hJ hΔ (lt_max_of_lt_right one_pos) 100
-      n hn2 hn Λ h Ω hff A)
-    (hdec Λ A)
+      n hn2 hn Λ h Ω hff A) hdec
 
 end TNLean.PEPS.AreaLaw.FrustrationFree
 

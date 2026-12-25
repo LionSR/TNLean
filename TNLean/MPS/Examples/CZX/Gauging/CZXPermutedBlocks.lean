@@ -3,13 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The anomaly and the L-symbols of the blocked CZX matrix product unitary
@@ -61,6 +68,8 @@ is the same for both. Documented in
   of fusion and action tensors, and `MPOTensor.CZX.lSymbol_ratio_mul_omega_eq_neg_one`: that
   ratio times `ω(g,e,g)` is `-1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -165,7 +174,7 @@ lines 1403--1498 and 2000--2037, specialized in lines 4671--4689. -/
 def fusionData : family.FusionData :=
   GroupFamily.FusionData.orderTwo (idTensor 4) tensor fusionV fusionW
     (by rw [mulTensor_idTensor_left]; rfl) (by rw [mulTensor_idTensor_left]; rfl)
-    (by rw [mulTensor_idTensor_right]; rfl) fusion_isReduction_idTensor
+    (by rw [mulTensor_idTensor_right]; rfl) (by exact fusion_isReduction_idTensor)
 
 /-! ### The anomaly -/
 
@@ -436,15 +445,9 @@ theorem block_apply (x : Multiplicative (ZMod 2)) (i : Fin 4) :
   reindexPhysical_block_ghzSectorTensor_apply _ i
 
 /-- Both blocked GHZ sectors are normal: one letter is the identity. -/
-theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ finProdFinEquiv (Multiplicative.toAdd x,
-    Multiplicative.toAdd x), ?_⟩
-  simp [block_apply]
+theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) :=
+  isNormal_of_bondOne (finProdFinEquiv (Multiplicative.toAdd x, Multiplicative.toAdd x))
+    (by simp [block_apply])
 
 private theorem evalWord_blockedSector (x : Fin 2) (w : List (Fin 4)) :
     Kraus.evalWord (blockedSector x) w =

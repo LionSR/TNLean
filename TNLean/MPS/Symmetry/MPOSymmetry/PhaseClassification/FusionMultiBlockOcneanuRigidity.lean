@@ -3,13 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import Mathlib.Analysis.Calculus.Implicit
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.LocallyConvex.HahnBanach
-import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Topology.UnitInterval
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
 
 /-!
 # Multi-block fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus
@@ -20,28 +32,26 @@ homotopy (`ker dP = range dΦ`), local orbit openness via the inverse function t
 clopenness in `MultiBlockCoupledPentagonLocus F`.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
 
-**Scope restriction (multi-block Haar-cointegral locus):** The local rigidity and orbit
-clopenness theorems of this module that name the Haar locus require membership in
-`MultiBlockHaarCoupledPentagonLocus` (covering all unitary and unitarizable multi-block
-solutions); `FusionMultiBlockUnconditionalRigidity` removes this restriction for every fusion ring.
-Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+The theorems that name the Haar locus hold for any fusion table. Over a fusion ring
+`FusionMultiBlockUnconditionalRigidity` proves the same on the whole solution set.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Filter Topology MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
-private theorem hasStrictFDerivAt_congr_deriv_mb {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
-    {f g : E → F} {f' g' : E →L[ℂ] F} {x : E}
-    (h : HasStrictFDerivAt f f' x) (hfg : f = g) (hd : ∀ v, f' v = g' v) :
-    HasStrictFDerivAt g g' x := by
-  subst hfg; rwa [show f' = g' from ContinuousLinearMap.ext hd] at h
 section AbstractIFT
+private theorem deriv_comp_eq_zero_of_comp_eq_zero_mb {A E B : Type*}
+    [NormedAddCommGroup A] [NormedSpace ℂ A] [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup B] [NormedSpace ℂ B] {Φ : A → E} {P : E → B} {dΦ : A →L[ℂ] E}
+    {dP : E →L[ℂ] B} (hPΦ : ∀ a : A, P (Φ a) = 0) (hΦ : HasStrictFDerivAt Φ dΦ 0)
+    (hP : HasStrictFDerivAt P dP (Φ 0)) (a : A) : dP (dΦ a) = 0 := by
+  have h : HasFDerivAt (fun a ↦ P (Φ a)) (0 : A →L[ℂ] B) 0 := by
+    simpa only [hPΦ] using hasFDerivAt_const (0 : B) (0 : A)
+  exact congrArg (fun f ↦ f a) ((hP.comp 0 hΦ).hasFDerivAt.unique h)
 private theorem exists_open_nhds_subset_range_of_ker_eq_range
     {A E B : Type*} [NormedAddCommGroup A] [NormedSpace ℂ A] [CompleteSpace A]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -85,7 +95,9 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
     (inter_mem hV (ρ.continuous.continuousAt.preimage_mem_nhds himg))
   refine ⟨U, hUo, h0, fun y hy hPy ↦ ?_⟩
   obtain ⟨hyV, a, haV, ha⟩ := hU hy
-  refine ⟨a, G.toOpenPartialHomeomorph.injOn haV hyV (Prod.ext ?_ ha)⟩
+  refine ⟨a, G.toOpenPartialHomeomorph.injOn haV hyV ?_⟩
+  simp only [G.toOpenPartialHomeomorph_apply]
+  refine Prod.ext ?_ ha
   change π (P (Φ a)) = π (P y)
   rw [hPΦ, hPy]
 end AbstractIFT
@@ -111,41 +123,6 @@ theorem multiBlockOrbitMap_zero (L : MultiBlockLSymbols Nf M) : multiBlockOrbitM
     show (fun c u v ↦ ((multiBlockExpGL (0 : MultiBlockBlockAlg M) c u v)⁻¹).val) = 1 from
       funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ by simp [multiBlockExpGL],
     multiBlockSeqGauge_one, multiBlockFusDiag_one, Matrix.one_mul, Matrix.mul_one]
-private abbrev NCLM_MB (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [NormedAddCommGroup F] [NormedSpace ℂ F] := E →L[ℂ] F
-private def toCLM_MB {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-    [NormedAddCommGroup F] [NormedSpace ℂ F] (f : E →ₗ[ℂ] F) : NCLM_MB E F :=
-  f.toContinuousLinearMap
-section
-/-- The Frobenius seminorm, as the one underlying the Frobenius norm. With these two instances the
-evaluations below mention a single normed structure, instead of two whose metrics must be compared
-by unfolding. -/
-private abbrev frobSeminormed_MB {m n : Type} [Fintype m] [Fintype n] :
-    SeminormedAddCommGroup (Matrix m n ℂ) :=
-  Matrix.frobeniusNormedAddCommGroup.toSeminormedAddCommGroup
-attribute [local instance high] frobSeminormed_MB
-private abbrev frobSpace_MB {m n : Type} [Fintype m] [Fintype n] :
-    NormedSpace ℂ (Matrix m n ℂ) := Matrix.frobeniusNormedSpace
-attribute [local instance high] frobSpace_MB
-private def evalPi_MB {ι : Type} [Fintype ι] {E : ι → Type} [∀ i, NormedAddCommGroup (E i)]
-    [∀ i, NormedSpace ℂ (E i)] (i : ι) : NCLM_MB (∀ i, E i) (E i) :=
-  ContinuousLinearMap.proj i
-private def evalEntry_MB {m n : Type} [Fintype m] [Fintype n] (p : m) (q : n) :
-    NCLM_MB (Matrix m n ℂ) ℂ :=
-  toCLM_MB { toFun := fun A ↦ A p q, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-private def evalMBBlockCLM (d : Fin r) (x y : Fin s) (u v : Fin (M d x y)) :
-    NCLM_MB (MultiBlockBlockAlg M) ℂ :=
-  (((evalEntry_MB u v).comp (evalPi_MB y)).comp (evalPi_MB x)).comp (evalPi_MB d)
-private theorem evalMBBlockCLM_apply (d : Fin r) (x y : Fin s) (u v : Fin (M d x y))
-    (g : MultiBlockBlockAlg M) : evalMBBlockCLM d x y u v g = g d x y u v := rfl
-private def evalMBLSymCLM (a b : Fin r) (x y : Fin s) (p : SequentialActionMultiplicity M a b x y)
-    (q : FusionActionMultiplicity Nf M a b x y) : NCLM_MB (MultiBlockLSymbols Nf M) ℂ :=
-  ((((evalEntry_MB p q).comp (evalPi_MB y)).comp (evalPi_MB x)).comp (evalPi_MB b)).comp
-    (evalPi_MB a)
-private theorem evalMBLSymCLM_apply (a b : Fin r) (x y : Fin s)
-    (p : SequentialActionMultiplicity M a b x y) (q : FusionActionMultiplicity Nf M a b x y)
-    (δL : MultiBlockLSymbols Nf M) : evalMBLSymCLM a b x y p q δL = δL a b x y p q := rfl
-end
 /-- Infinitesimal multi-block gauge orbit derivative
 `dΦ_L(g)_{a,b,x,y} = (seqGauge g 1 + seqGauge 1 g) L - L fusDiag(g)`. -/
 def multiBlockOrbitDeriv (L : MultiBlockLSymbols Nf M) :
@@ -155,81 +132,82 @@ def multiBlockOrbitDeriv (L : MultiBlockLSymbols Nf M) :
 def multiBlockCoupledPentagonDeriv (F : FusionFSymbols Nf) (L : MultiBlockLSymbols Nf M) :
     MultiBlockLSymbols Nf M →L[ℂ] MultiBlockPentagonSpace Nf M :=
   (multiBlockPentDerivLM F L).toContinuousLinearMap
-private theorem hasStrictFDerivAt_univ_sum_mb {E ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype ι]
-    {f : ι → E → ℂ} {f' : ι → E →L[ℂ] ℂ} {x : E}
-    (hf : ∀ i : ι, HasStrictFDerivAt (f i) (f' i) x) :
-    HasStrictFDerivAt (fun y ↦ ∑ i : ι, f i y) (∑ i : ι, f' i) x := by
-  classical
-  have hgen : ∀ t : Finset ι, HasStrictFDerivAt (fun y ↦ ∑ i ∈ t, f i y) (∑ i ∈ t, f' i) x :=
-    Finset.induction (by simpa using hasStrictFDerivAt_const (0 : ℂ) x)
-      fun i t hi ih ↦ by simp only [Finset.sum_insert hi]; exact (hf i).add ih
-  exact hgen Finset.univ
-private theorem hasStrictFDerivAt_trilin_sum3_mb {E ι₁ ι₂ ι₃ : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype ι₁] [Fintype ι₂] [Fintype ι₃]
-    {f : ι₁ → E → ℂ} {f' : ι₁ → E →L[ℂ] ℂ} {g : ι₂ → E → ℂ} {g' : ι₂ → E →L[ℂ] ℂ}
-    {h : ι₃ → E → ℂ} {h' : ι₃ → E →L[ℂ] ℂ} {x : E}
-    (hf : ∀ i, HasStrictFDerivAt (f i) (f' i) x) (hg : ∀ j, HasStrictFDerivAt (g j) (g' j) x)
-    (hh : ∀ k, HasStrictFDerivAt (h k) (h' k) x) (c : ι₁ → ι₂ → ι₃ → ℂ) :
-    HasStrictFDerivAt (fun y ↦ ∑ i, ∑ j, ∑ k, f i y * g j y * h k y * c i j k)
-      (∑ i, ∑ j, ∑ k, c i j k • ((f i x * g j x) • h' k +
-        h k x • (f i x • g' j + g j x • f' i))) x :=
-  hasStrictFDerivAt_univ_sum_mb fun i ↦ hasStrictFDerivAt_univ_sum_mb fun j ↦
-    hasStrictFDerivAt_univ_sum_mb fun k ↦ (((hf i).mul (hg j)).mul (hh k)).mul_const (c i j k)
-private theorem hasStrictFDerivAt_bilin_diff4_mb {E ι₁ κ : Type*} {ι₂ ι₃ ι₄ : ι₁ → Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype ι₁] [Fintype κ]
-    [∀ a, Fintype (ι₂ a)] [∀ a, Fintype (ι₃ a)] [∀ a, Fintype (ι₄ a)]
-    (f : ∀ a, ι₂ a → ι₃ a → E →L[ℂ] ℂ) (g : ∀ a, ι₂ a → ι₄ a → E →L[ℂ] ℂ)
-    (w : ∀ a, ι₃ a → ι₄ a → ℂ) (u v : κ → E →L[ℂ] ℂ) (x : E) :
-    HasStrictFDerivAt
-      (fun y ↦ (∑ a, ∑ b, ∑ c, ∑ d, f a b c y * g a b d y * w a c d) - ∑ l, u l y * v l y)
-      ((∑ a, ∑ b, ∑ c, ∑ d, w a c d • (f a b c x • g a b d + g a b d x • f a b c)) -
-        ∑ l, (u l x • v l + v l x • u l)) x :=
-  (hasStrictFDerivAt_univ_sum_mb fun a ↦ hasStrictFDerivAt_univ_sum_mb fun b ↦
-    hasStrictFDerivAt_univ_sum_mb fun c ↦ hasStrictFDerivAt_univ_sum_mb fun d ↦
-      ((f a b c).hasStrictFDerivAt.mul (g a b d).hasStrictFDerivAt).mul_const (w a c d)).sub
-    (hasStrictFDerivAt_univ_sum_mb fun l ↦ (u l).hasStrictFDerivAt.mul (v l).hasStrictFDerivAt)
 private theorem hasStrictFDerivAt_of_equiv_fun_mb {E F ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F] [Finite ι]
-    (e : F ≃ₗ[ℂ] (ι → ℂ)) {f : E → F} {f' : E →L[ℂ] F} {x₀ : E}
+    (e : F ≃ₗ[ℂ] (ι → ℂ)) {f : E → F} {f' : E →L[ℂ] F} {x : E}
     (h : ∀ i : ι, HasStrictFDerivAt (fun y ↦ e (f y) i)
-      (toCLM_MB { toFun := fun v ↦ e (f' v) i, map_add' := fun _ _ ↦ by simp,
-                  map_smul' := fun _ _ ↦ by simp }) x₀) :
-    HasStrictFDerivAt f f' x₀ := by
-  let _ := Fintype.ofFinite ι
-  let eC : F ≃L[ℂ] (ι → ℂ) := e.toContinuousLinearEquiv
-  exact hasStrictFDerivAt_congr_deriv_mb (eC.symm.hasStrictFDerivAt.comp x₀
-    (hasStrictFDerivAt_pi' (Φ' := (eC : F →L[ℂ] (ι → ℂ)).comp f').mpr fun i ↦
-      hasStrictFDerivAt_congr_deriv_mb (h i) rfl fun _ ↦ rfl))
-    (funext fun y ↦ e.symm_apply_apply (f y)) fun v ↦ e.symm_apply_apply (f' v)
+      ((ContinuousLinearMap.proj i ∘L e.toContinuousLinearEquiv.toContinuousLinearMap) ∘L f') x) :
+    HasStrictFDerivAt f f' x := by
+  have := Fintype.ofFinite ι
+  exact e.toContinuousLinearEquiv.comp_hasStrictFDerivAt_iff.mp (hasStrictFDerivAt_pi'.mpr h)
+/-- The diagonal `P` of a symmetric bilinear map `D / 2` between finite-dimensional spaces is
+strictly differentiable at `x`, with derivative `D x`. -/
+private theorem hasStrictFDerivAt_of_polar_mb {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {P : E → F} (D : E → E →ₗ[ℂ] F)
+    (hsymm : ∀ x v, D x v = D v x) (hP : ∀ x, D x x = P x + P x) (x : E) :
+    HasStrictFDerivAt P (D x).toContinuousLinearMap x := by
+  let D₂ : E →L[ℂ] E →L[ℂ] F := LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ (D x).toContinuousLinearMap
+      map_add' := fun x y ↦ ContinuousLinearMap.ext fun v ↦ by
+        simp only [LinearMap.coe_toContinuousLinearMap', add_apply, hsymm _ v, map_add]
+      map_smul' := fun c x ↦ ContinuousLinearMap.ext fun v ↦ by
+        simp only [LinearMap.coe_toContinuousLinearMap', smul_apply, hsymm _ v, map_smul,
+          RingHom.id_apply] }
+  have h := ((D₂.hasStrictFDerivAt (x := x)).clm_apply (hasStrictFDerivAt_id x)).const_smul
+    (2⁻¹ : ℂ)
+  have hhalf (v : F) : (2⁻¹ : ℂ) • (v + v) = v := by
+    rw [← two_smul ℂ v, inv_smul_smul₀ two_ne_zero]
+  convert h using 1
+  · exact funext fun y ↦ (hhalf (P y)).symm.trans (congrArg _ (hP y).symm)
+  · refine ContinuousLinearMap.ext fun v ↦ (hhalf (D x v)).symm.trans (congrArg _ ?_)
+    exact congrArg₂ (· + ·) rfl (hsymm x v)
+/-- Entries of `exp ∘ p` for a linear map `p` into matrices, at the origin. -/
+private theorem hasStrictFDerivAt_exp_entry_mb {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] {n : ℕ} (p : E →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ)
+    (i j : Fin n) :
+    HasStrictFDerivAt (fun y ↦ NormedSpace.exp (p y) i j)
+      (Matrix.entryLinearMap ℂ ℂ i j ∘ₗ p).toContinuousLinearMap 0 := by
+  have hexp : HasStrictFDerivAt NormedSpace.exp
+      (1 : Matrix (Fin n) (Fin n) ℂ →L[ℂ] Matrix (Fin n) (Fin n) ℂ)
+      (p.toContinuousLinearMap 0) := by
+    rw [map_zero]; exact hasStrictFDerivAt_exp_zero
+  exact ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.hasStrictFDerivAt.comp 0
+    (hexp.comp 0 p.toContinuousLinearMap.hasStrictFDerivAt))
+/-- The entry `(i, j; k)` of `(exp p₁ ⊗ exp p₂) c exp (-p₃)` is strictly differentiable at the
+origin, with derivative the entry of `(p₁ ⊗ 1 + 1 ⊗ p₂) c - c p₃`. -/
+private theorem hasStrictFDerivAt_exp_sum3_mb {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] {n₁ n₂ n₃ : ℕ}
+    (p₁ : E →ₗ[ℂ] Matrix (Fin n₁) (Fin n₁) ℂ) (p₂ : E →ₗ[ℂ] Matrix (Fin n₂) (Fin n₂) ℂ)
+    (p₃ : E →ₗ[ℂ] Matrix (Fin n₃) (Fin n₃) ℂ) (i : Fin n₁) (j : Fin n₂) (k : Fin n₃)
+    (c : Fin n₁ → Fin n₂ → Fin n₃ → ℂ) {φ : E → ℂ} {φ' : E →L[ℂ] ℂ}
+    (hφ : ∀ y, φ y = ∑ i', ∑ j', ∑ k', NormedSpace.exp (p₁ y) i i' *
+      NormedSpace.exp (p₂ y) j j' * NormedSpace.exp (-p₃ y) k' k * c i' j' k')
+    (hφ' : ∀ v, φ' v = (∑ i', p₁ v i i' * c i' j k) + (∑ j', p₂ v j j' * c i j' k) -
+      ∑ k', c i j k' * p₃ v k' k) : HasStrictFDerivAt φ φ' 0 := by
+  have h := HasStrictFDerivAt.fun_sum (u := Finset.univ) fun i' _ ↦
+    HasStrictFDerivAt.fun_sum (u := Finset.univ) fun j' _ ↦
+    HasStrictFDerivAt.fun_sum (u := Finset.univ) fun k' _ ↦
+      (((hasStrictFDerivAt_exp_entry_mb p₁ i i').mul (hasStrictFDerivAt_exp_entry_mb p₂ j j')).mul
+        (hasStrictFDerivAt_exp_entry_mb (-p₃) k' k)).mul_const (c i' j' k')
+  have hφe : φ = _ := funext hφ
+  subst hφe
+  refine h.congr_fderiv (ContinuousLinearMap.ext fun v ↦ (?_ : _ = _).trans (hφ' v).symm)
+  simp only [sum_apply, add_apply, smul_apply, smul_eq_mul, map_zero, NormedSpace.exp_zero,
+    LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply, Matrix.entryLinearMap_apply,
+    Pi.mul_apply, LinearMap.neg_apply, Matrix.neg_apply, Matrix.one_apply, mul_add,
+    Finset.sum_add_distrib, ite_mul, mul_ite, one_mul, zero_mul, mul_zero, mul_neg,
+    Finset.sum_neg_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.sum_ite_irrel,
+    Finset.sum_const_zero, Finset.mem_univ, ↓reduceIte]
+  simp only [mul_comm (c _ _ _)]
+  ring
 /-- Strict Fréchet differentiability of `multiBlockOrbitMap L` at `0`. -/
 theorem hasStrictFDerivAt_multiBlockOrbitMap (L : MultiBlockLSymbols Nf M) :
     HasStrictFDerivAt (multiBlockOrbitMap L) (multiBlockOrbitDeriv L) 0 := by
-  have hExp : ∀ (d : Fin r) (u v : Fin s) (p q : Fin (M d u v)),
-      HasStrictFDerivAt (fun X : MultiBlockBlockAlg M ↦ (NormedSpace.exp (X d u v)) p q)
-        (evalMBBlockCLM d u v p q) 0 := fun d u v p q ↦ by
-    let ev : NCLM_MB (Matrix (Fin (M d u v)) (Fin (M d u v)) ℂ) ℂ :=
-      toCLM_MB { toFun := fun A ↦ A p q, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-    let pr : NCLM_MB (MultiBlockBlockAlg M) (Matrix (Fin (M d u v)) (Fin (M d u v)) ℂ) :=
-      toCLM_MB { toFun := fun X ↦ X d u v, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-    exact hasStrictFDerivAt_congr_deriv_mb ((ev.hasStrictFDerivAt.comp 0
-      (hasStrictFDerivAt_exp_zero (𝕂 := ℂ) (𝔸 := Matrix (Fin (M d u v)) (Fin (M d u v)) ℂ))).comp 0
-      pr.hasStrictFDerivAt) rfl fun _ ↦ rfl
-  have hExpNeg : ∀ (d : Fin r) (u v : Fin s) (p q : Fin (M d u v)),
-      HasStrictFDerivAt (fun X : MultiBlockBlockAlg M ↦ (NormedSpace.exp (-X d u v)) p q)
-        (-evalMBBlockCLM d u v p q) 0 := fun d u v p q ↦ by
-    let negId : NCLM_MB (MultiBlockBlockAlg M) (MultiBlockBlockAlg M) := -ContinuousLinearMap.id ℂ _
-    exact hasStrictFDerivAt_congr_deriv_mb
-      (((map_zero negId) ▸ hExp d u v p q).comp 0 negId.hasStrictFDerivAt)
-      rfl fun g ↦ map_neg (evalMBBlockCLM d u v p q) g
-  have hexp0 : ∀ d u v (p q : Fin (M d u v)),
-      (NormedSpace.exp ((0 : MultiBlockBlockAlg M) d u v)) p q = (1 : Matrix _ _ ℂ) p q :=
-    fun d u v p q ↦ congrFun (congrFun (NormedSpace.exp_zero
-      (𝔸 := Matrix (Fin (M d u v)) (Fin (M d u v)) ℂ)) p) q
-  have hexpN0 : ∀ d u v (p q : Fin (M d u v)),
-      (NormedSpace.exp (-(0 : MultiBlockBlockAlg M) d u v)) p q = (1 : Matrix _ _ ℂ) p q :=
-    fun d u v p q ↦ by simp only [Pi.zero_apply, neg_zero]; exact hexp0 d u v p q
+  let pr (d : Fin r) (u v : Fin s) :
+      MultiBlockBlockAlg M →ₗ[ℂ] Matrix (Fin (M d u v)) (Fin (M d u v)) ℂ :=
+    { toFun := fun X ↦ X d u v, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   let eL : MultiBlockLSymbols Nf M ≃ₗ[ℂ]
       ((idx : (a : Fin r) × (b : Fin r) × (x : Fin s) × (y : Fin s) ×
         SequentialActionMultiplicity M a b x y × FusionActionMultiplicity Nf M a b x y) → ℂ) :=
@@ -237,76 +215,49 @@ theorem hasStrictFDerivAt_multiBlockOrbitMap (L : MultiBlockLSymbols Nf M) :
       invFun := fun g a b x y p q ↦ g ⟨a, b, x, y, p, q⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  refine hasStrictFDerivAt_of_equiv_fun_mb eL fun ⟨a, b, x, y, ⟨z, i, j⟩, ⟨c, k, μ⟩⟩ ↦ ?_
-  have hsum := hasStrictFDerivAt_trilin_sum3_mb (hExp a z y i) (hExp b x z j)
-    (fun k' ↦ hExpNeg c x y k' k) (fun i' j' k' ↦ L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩)
-  refine hasStrictFDerivAt_congr_deriv_mb hsum rfl fun g ↦ ?_
-  simp only [sum_apply, add_apply, smul_apply, neg_apply, smul_eq_mul, hexp0, hexpN0,
-    evalMBBlockCLM_apply]
-  change _ = ((multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y) *ₘ L a b x y -
-      L a b x y *ₘ multiBlockFusDiag Nf g a b x y) ⟨z, i, j⟩ ⟨c, k, μ⟩
+  refine hasStrictFDerivAt_of_equiv_fun_mb eL fun ⟨a, b, x, y, ⟨z, i, j⟩, ⟨c, k, μ⟩⟩ ↦
+    hasStrictFDerivAt_exp_sum3_mb (pr a z y) (pr b x z) (pr c x y) i j k
+      (fun i' j' k' ↦ L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩) (fun _ ↦ rfl) fun g ↦ ?_
+  change ((multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y) *ₘ L a b x y -
+      L a b x y *ₘ multiBlockFusDiag Nf g a b x y) ⟨z, i, j⟩ ⟨c, k, μ⟩ =
+    (∑ i', g a z y i i' * L a b x y ⟨z, i', j⟩ ⟨c, k, μ⟩) +
+      (∑ j', g b x z j j' * L a b x y ⟨z, i, j'⟩ ⟨c, k, μ⟩) -
+        ∑ k', L a b x y ⟨z, i, j⟩ ⟨c, k', μ⟩ * g c x y k' k
   simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.add_apply, multiBlockSeqGauge,
     multiBlockFusDiag, Fintype.sum_sigma, Fintype.sum_prod_type]
   rw [Fintype.sum_eq_single z fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
       simp only [Ne.symm h, ↓reduceDIte, zero_add, zero_mul],
     Fintype.sum_eq_single c fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
       simp only [h, ↓reduceDIte, mul_zero]]
-  simp only [↓reduceDIte]
-  rw [show (∑ k', ∑ μ₁, L a b x y ⟨z, i, j⟩ ⟨c, k', μ₁⟩ * if μ₁ = μ then g c x y k' k else 0) =
-      ∑ k', L a b x y ⟨z, i, j⟩ ⟨c, k', μ⟩ * g c x y k' k from
-    Finset.sum_congr rfl fun _ _ ↦ by
-      rw [Fintype.sum_eq_single μ fun _ h ↦ by simp only [h, ↓reduceIte, mul_zero]]
-      simp only [↓reduceIte]]
-  simp_rw [show ∀ (i' : Fin (M a z y)) (j' : Fin (M b x z)) (k' : Fin (M c x y)),
-      L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ *
-        ((1 : Matrix _ _ ℂ) i i' * (1 : Matrix _ _ ℂ) j j' * -g c x y k' k +
-          (1 : Matrix _ _ ℂ) k' k * ((1 : Matrix _ _ ℂ) i i' * g b x z j j' +
-            (1 : Matrix _ _ ℂ) j j' * g a z y i i')) =
-      (g a z y i i' * (1 : Matrix _ _ ℂ) j j' + (1 : Matrix _ _ ℂ) i i' * g b x z j j') *
-          (1 : Matrix _ _ ℂ) k' k * L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ -
-        (1 : Matrix _ _ ℂ) i i' * (1 : Matrix _ _ ℂ) j j' *
-          (L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ * g c x y k' k) from fun _ _ _ ↦ by ring,
-    Finset.sum_sub_distrib]
-  refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦ ?_) ?_
-  · rw [Fintype.sum_eq_single k fun _ h ↦ by simp only [Matrix.one_apply_ne h, mul_zero, zero_mul]]
-    simp only [Matrix.one_apply_eq, mul_one, Pi.one_apply]
-  · rw [Fintype.sum_eq_single i fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-      by
-        simp only [Matrix.one_apply_ne (Ne.symm h), zero_mul],
-      Fintype.sum_eq_single j fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [Matrix.one_apply_ne (Ne.symm h), mul_zero, zero_mul]]
-    simp only [Matrix.one_apply_eq, one_mul]
+  simp only [↓reduceDIte, Pi.one_apply, Matrix.one_apply, add_mul, ite_mul, mul_ite, one_mul,
+    mul_one, zero_mul, mul_zero, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq',
+    Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.mem_univ, ↓reduceIte]
 /-- Strict Fréchet differentiability of `multiBlockCoupledPentagonResidual F` at `L`. -/
 theorem hasStrictFDerivAt_multiBlockCoupledPentagonResidual (F : FusionFSymbols Nf)
     (L : MultiBlockLSymbols Nf M) :
     HasStrictFDerivAt (multiBlockCoupledPentagonResidual F)
       (multiBlockCoupledPentagonDeriv F L) L := by
-  let eP : MultiBlockPentagonSpace Nf M ≃ₗ[ℂ]
-      ((idx : (t : Fin r × Fin r × Fin r × Fin s × Fin s) ×
-        MultiBlockTripleSeqIdx M t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2 ×
-        MultiBlockRightTree Nf M t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2) → ℂ) :=
-    { toFun := fun A ⟨t, p, q⟩ ↦ A t p q, invFun := fun g t p q ↦ g ⟨t, p, q⟩
-      left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  refine hasStrictFDerivAt_of_equiv_fun_mb eP fun ⟨⟨a, b, c, x, y⟩, p, q⟩ ↦ ?_
-  have hD := hasStrictFDerivAt_bilin_diff4_mb
-    (fun v n η ↦ evalMBLSymCLM a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨v, n, η⟩)
-    (fun v n χ' ↦ evalMBLSymCLM v c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, χ'⟩)
-    (fun v η χ' ↦ F a b c q.1 ⟨v, η, χ'⟩ q.2.2)
-    (fun l ↦ evalMBLSymCLM b c x p.1 ⟨p.2.1, p.2.2.2.1, p.2.2.2.2⟩ ⟨q.2.2.1, l, q.2.2.2.1⟩)
-    (fun l ↦ evalMBLSymCLM a q.2.2.1 x y ⟨p.1, p.2.2.1, l⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩) L
-  refine hasStrictFDerivAt_congr_deriv_mb hD (funext fun L' ↦ by
-    have hL := multiBlockLeftCompose_mul_fBlock_of_sum F a b c x y L' L'
-      (multiBlockLeftCompose L' a b c x y) (fun _ _ ↦ rfl) p q
-    change _ = multiBlockCoupledPentagonResidual F L' (a, b, c, x, y) p q
-    simp only [evalMBLSymCLM_apply, multiBlockCoupledPentagonResidual, Matrix.sub_apply, hL,
-      multiBlockRightCompose]) fun δL ↦ ?_
-  simp only [sub_apply, sum_apply, add_apply, smul_apply, smul_eq_mul, evalMBLSymCLM_apply]
-  change _ = multiBlockPentDerivFun F L δL (a, b, c, x, y) p q
-  rw [multiBlockPentDerivFun]
-  refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring)
-    (Finset.sum_congr rfl fun _ _ ↦ by ring)
+  refine hasStrictFDerivAt_of_polar_mb (E := MultiBlockLSymbols Nf M)
+    (F := MultiBlockPentagonSpace Nf M) (multiBlockPentDerivLM F) (fun L δL ↦ ?_) (fun L ↦ ?_) L
+  · change multiBlockPentDerivFun F L δL = multiBlockPentDerivFun F δL L
+    funext ⟨a, b, c, x, y⟩ p q
+    exact congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [add_comm])
+      (Finset.sum_congr rfl fun _ _ ↦ by rw [add_comm])
+  · change multiBlockPentDerivFun F L L = _
+    funext ⟨a, b, c, x, y⟩ p q
+    have hL := multiBlockLeftCompose_mul_fBlock_of_sum F a b c x y L L
+      (multiBlockLeftCompose L a b c x y) (fun _ _ ↦ rfl) p q
+    change _ = ((multiBlockLeftCompose L a b c x y *ₘ multiBlockFBlock F a b c x y) p q -
+      multiBlockRightCompose L a b c x y p q) + ((multiBlockLeftCompose L a b c x y *ₘ
+        multiBlockFBlock F a b c x y) p q - multiBlockRightCompose L a b c x y p q)
+    rw [hL, sub_add_sub_comm]
+    simp only [multiBlockPentDerivFun, multiBlockRightCompose, add_mul, Finset.sum_add_distrib]
+private theorem hasStrictFDerivAt_multiBlockCoupledPentagonResidual_orbit (F : FusionFSymbols Nf)
+    (L : MultiBlockLSymbols Nf M) :
+    HasStrictFDerivAt (multiBlockCoupledPentagonResidual F)
+      (multiBlockCoupledPentagonDeriv F L) (multiBlockOrbitMap L 0) :=
+  (multiBlockOrbitMap_zero L).symm ▸ hasStrictFDerivAt_multiBlockCoupledPentagonResidual F L
 /-- Entrywise action of `multiBlockOrbitDeriv L` on `g : MultiBlockBlockAlg M`. -/
 theorem multiBlockOrbitDeriv_apply (L : MultiBlockLSymbols Nf M) (g : MultiBlockBlockAlg M)
     (a b : Fin r) (x y : Fin s) :
@@ -333,20 +284,11 @@ theorem range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv {F : FusionFSymbo
       LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap := by
   rintro _ ⟨g, rfl⟩
   change multiBlockCoupledPentagonDeriv F L (multiBlockOrbitDeriv L g) = 0
-  have hcomp : ∀ X : MultiBlockBlockAlg M,
-      multiBlockCoupledPentagonResidual F (multiBlockOrbitMap L X) = 0 := fun X ↦
+  exact deriv_comp_eq_zero_of_comp_eq_zero_mb (fun X ↦
     (multiBlockCoupledPentagonResidual_eq_zero_iff F _).mpr
-      (multiBlockCoupledPentagon_regauge_invariant F (multiBlockExpGL X) L hL).2
-  have hd := (show HasStrictFDerivAt (multiBlockCoupledPentagonResidual F)
-      (multiBlockCoupledPentagonDeriv F L) (multiBlockOrbitMap L 0) by
-    rw [multiBlockOrbitMap_zero]; exact hasStrictFDerivAt_multiBlockCoupledPentagonResidual F L
-  ).comp 0 (hasStrictFDerivAt_multiBlockOrbitMap L)
-  have hd0 : HasStrictFDerivAt
-      (fun X ↦ multiBlockCoupledPentagonResidual F (multiBlockOrbitMap L X))
-      (0 : MultiBlockBlockAlg M →L[ℂ] MultiBlockPentagonSpace Nf M) 0 := by
-    simpa only [hcomp] using
-      hasStrictFDerivAt_const (0 : MultiBlockPentagonSpace Nf M) (0 : MultiBlockBlockAlg M)
-  exact congrArg (fun f ↦ f g) (hd.hasFDerivAt.unique hd0.hasFDerivAt)
+      (multiBlockCoupledPentagon_regauge_invariant F (multiBlockExpGL X) L hL).2)
+    (hasStrictFDerivAt_multiBlockOrbitMap L)
+    (hasStrictFDerivAt_multiBlockCoupledPentagonResidual_orbit F L) g
 /-- **Unified matrix-weighted contracting homotopy:** for any normalized matrix cointegral weight
 `W : MultiBlockBlockAlg M` satisfying `λ_t^W(1) = 1` and
 `P_R^W(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^W(X))`, `ker (dP_L) = range (dΦ_L)`. -/
@@ -482,11 +424,9 @@ theorem exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range {F : FusionFSymbol
       multiBlockCoupledPentagonResidual F (multiBlockOrbitMap L X) = 0 := fun X ↦
     (multiBlockCoupledPentagonResidual_eq_zero_iff F _).mpr
       (multiBlockCoupledPentagon_regauge_invariant F (multiBlockExpGL X) L hL).2
-  have hP : HasStrictFDerivAt (multiBlockCoupledPentagonResidual F)
-      (multiBlockCoupledPentagonDeriv F L) (multiBlockOrbitMap L 0) := by
-    rw [multiBlockOrbitMap_zero]; exact hasStrictFDerivAt_multiBlockCoupledPentagonResidual F L
   obtain ⟨U, hUopen, hLU, hUsub⟩ := exists_open_nhds_subset_range_of_ker_eq_range
-    hPΦ (hasStrictFDerivAt_multiBlockOrbitMap L) hP hker
+    hPΦ (hasStrictFDerivAt_multiBlockOrbitMap L)
+    (hasStrictFDerivAt_multiBlockCoupledPentagonResidual_orbit F L) hker
   exact ⟨U, hUopen, multiBlockOrbitMap_zero L ▸ hLU, fun L' hL'U hPent' ↦
     let ⟨X, hX⟩ := hUsub L' hL'U ((multiBlockCoupledPentagonResidual_eq_zero_iff F L').mpr hPent')
     ⟨multiBlockExpGL X, hX.symm⟩⟩

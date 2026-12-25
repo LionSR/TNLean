@@ -3,11 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Spectral.Radius.PowerDecay
+module
+
+public import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
-import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
+import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Correlations for a unique algebraically simple dominant transfer eigenvalue
@@ -23,6 +30,8 @@ formula omits polynomial Jordan factors and nilpotent transients; the exact bino
 polynomial-plus-transient expansions here replace it. See
 `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -472,7 +481,8 @@ end SimpleDominantCorrelationExpansion
 
 section JordanBlockCorrelatorCounterexample
 
-private abbrev pairEquiv3 : Fin 3 × Fin 3 ≃ Fin 9 := finProdFinEquiv
+/-- A pair of labels in `Fin 3` as a label in `Fin 9`. -/
+abbrev pairEquiv3 : Fin 3 × Fin 3 ≃ Fin 9 := finProdFinEquiv
 
 /-- The strictly positive 3×3 bistochastic matrix `(1/16) !![9,5,2; 3,7,6; 4,4,8]`.
 Source: `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`, Section 2. -/
@@ -485,8 +495,11 @@ noncomputable def jordanCounterexampleTensor : MPSTensor 9 3 := fun k =>
   let ab := pairEquiv3.symm k
   ((Real.sqrt (jordanCounterexampleMatrix ab.1 ab.2) : ℝ) : ℂ) • Matrix.single ab.1 ab.2 (1 : ℂ)
 
-private def jordanVecU : Fin 3 → ℂ := ![1, -1, 0]
-private def jordanVecV : Fin 3 → ℂ := ![1, 1, -2]
+/-- The left vector of the Jordan block of the example. -/
+def jordanVecU : Fin 3 → ℂ := ![1, -1, 0]
+
+/-- The right vector of the Jordan block of the example. -/
+def jordanVecV : Fin 3 → ℂ := ![1, 1, -2]
 
 /-- The Hermitian one-site observable `X_{(a,b),(a,b)} = u_b` with `u = (1, -1, 0)`.
 Source: `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`, Section 2. -/

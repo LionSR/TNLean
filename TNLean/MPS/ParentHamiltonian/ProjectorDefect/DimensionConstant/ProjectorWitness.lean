@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
 import QICLean.Analysis.Projection.ProjectionProductDefect
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Boundary vectors multiplied on spectator sites
@@ -30,6 +31,8 @@ three-site interval spaces. Their matrix coefficient bounds the overlap
 projection defect from below, as required to test the dimension-only constant
 in Nachtergaele, arXiv:cond-mat/9410110, Section 6, equation `boundAm`.
 -/
+
+@[expose] public section
 
 section
 

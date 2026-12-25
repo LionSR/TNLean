@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Periodic amplitudes along a forced bond configuration
@@ -37,6 +39,8 @@ length, including lengths preceding any injectivity threshold.
 Source: the trace-MPS definition in SPWC10, arXiv:0909.5347, and the
 finite-prefix boundary of Theorem 5, local main.tex lines 850--880.
 -/
+
+@[expose] public section
 
 open MPTensor
 

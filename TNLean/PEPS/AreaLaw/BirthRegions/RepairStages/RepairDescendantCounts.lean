@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.SetTheory.Cardinal.Finite
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Counting actual repair occurrences
@@ -26,6 +28,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.card_repairTerminalInteriorSites_prefix_le`: terminal sites in
   finitely many repair generations.
 -/
+
+@[expose] public section
 
 open ManyBody (closedSquareSample integerPoint mem_closedSquareSample)
 

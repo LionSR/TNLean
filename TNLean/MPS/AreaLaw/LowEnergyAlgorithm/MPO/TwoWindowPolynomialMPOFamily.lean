@@ -3,20 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
+public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Data.Fintype.BigOperators
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Fintype.Prod
 
 /-!
 # A common physical middle family for every polynomial
@@ -53,6 +44,8 @@ It also contains the following results.
 Supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1311–1333.
 -/
+
+@[expose] public section
 
 section TwoWindowFamilyCardinality
 

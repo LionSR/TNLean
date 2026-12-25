@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
 import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Tensor.VaryingBond.CutRank
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Exact physical cut ranks of injective periodic tensors
@@ -29,6 +36,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, the proposition on condition C1,
 MPSarchive.tex lines 911--931, the window gauges of lines 1080--1086, and Theorem 8,
 lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

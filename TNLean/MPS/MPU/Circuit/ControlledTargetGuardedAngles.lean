@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Sum
-import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 
 /-!
 # Target gates controlled by signed words and pivot tests
@@ -19,6 +21,8 @@ The full guard is used to select the row pair in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumCircuit
 

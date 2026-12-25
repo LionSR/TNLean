@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
-import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
 import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 
 /-!
@@ -29,14 +33,14 @@ See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex` and
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "E" => Edge (torusGraph width height)
 

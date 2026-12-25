@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Quotient.Basic
-import TNLean.MPS.Tensor.Reduction.Reduction
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+module
+
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 
 /-!
 # The reachable subspace of a reduction pair
@@ -32,6 +33,8 @@ letters is isomorphic, through `P`, to the word module of `C`. No hypothesis on 
 * `MPTensor.IsReduction.exists_quotient_linearEquiv_wordModule`
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open WordAlgebra
@@ -39,39 +42,39 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D c : ℕ}
+variable {α : Type*} {D c : ℕ}
 
 /-- The reachable subspace of an embedding `E`: the span of the vectors `B^w (E v)` over all words
 `w` and all `v`. -/
-noncomputable def reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ) :
+noncomputable def reachable (B : MPTensor α (Fin D)) (E : Matrix (Fin D) (Fin c) ℂ) :
     Submodule ℂ (Fin D → ℂ) :=
   Submodule.span ℂ
-    (⋃ w : List (Fin d), Set.range fun v : Fin c → ℂ => Kraus.evalWord B w *ᵥ (E *ᵥ v))
+    (⋃ w : List α, Set.range fun v : Fin c → ℂ => Kraus.evalWord B w *ᵥ (E *ᵥ v))
 
 /-- The intersection of the reachable subspace with the kernel of the projection `P`. -/
-noncomputable def reachableKer (B : MPSTensor d D) (P : Matrix (Fin c) (Fin D) ℂ)
+noncomputable def reachableKer (B : MPTensor α (Fin D)) (P : Matrix (Fin c) (Fin D) ℂ)
     (E : Matrix (Fin D) (Fin c) ℂ) : Submodule ℂ (Fin D → ℂ) :=
   reachable B E ⊓ LinearMap.ker (Matrix.toLin' P)
 
 /-- The spanning vectors `B^w (E v)` lie in the reachable subspace. -/
-theorem evalWord_mulVec_mem_reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ)
-    (w : List (Fin d)) (v : Fin c → ℂ) : Kraus.evalWord B w *ᵥ (E *ᵥ v) ∈ reachable B E :=
+theorem evalWord_mulVec_mem_reachable (B : MPTensor α (Fin D)) (E : Matrix (Fin D) (Fin c) ℂ)
+    (w : List α) (v : Fin c → ℂ) : Kraus.evalWord B w *ᵥ (E *ᵥ v) ∈ reachable B E :=
   Submodule.subset_span (Set.mem_iUnion.2 ⟨w, v, rfl⟩)
 
 /-- The vectors `E v` lie in the reachable subspace. -/
-theorem mulVec_mem_reachable_self {B : MPSTensor d D} (E : Matrix (Fin D) (Fin c) ℂ)
+theorem mulVec_mem_reachable_self {B : MPTensor α (Fin D)} (E : Matrix (Fin D) (Fin c) ℂ)
     (v : Fin c → ℂ) : E *ᵥ v ∈ reachable B E := by
   simpa using evalWord_mulVec_mem_reachable B E [] v
 
 /-- Membership in `U ∩ ker P`. -/
-theorem mem_reachableKer_iff {B : MPSTensor d D} {P : Matrix (Fin c) (Fin D) ℂ}
+theorem mem_reachableKer_iff {B : MPTensor α (Fin D)} {P : Matrix (Fin c) (Fin D) ℂ}
     {E : Matrix (Fin D) (Fin c) ℂ} {x : Fin D → ℂ} :
     x ∈ reachableKer B P E ↔ x ∈ reachable B E ∧ P *ᵥ x = 0 := by
   rw [reachableKer, Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply',
     Matrix.mulVecLin_apply]
 
 /-- The reachable subspace is invariant under every letter. -/
-theorem mulVec_mem_reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ) (i : Fin d)
+theorem mulVec_mem_reachable (B : MPTensor α (Fin D)) (E : Matrix (Fin D) (Fin c) ℂ) (i : α)
     {x : Fin D → ℂ} (hx : x ∈ reachable B E) : B i *ᵥ x ∈ reachable B E := by
   induction hx using Submodule.span_induction with
   | mem x hx =>
@@ -83,16 +86,16 @@ theorem mulVec_mem_reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ
   | smul a x _ hx => rw [Matrix.mulVec_smul]; exact Submodule.smul_mem _ a hx
 
 /-- A subspace invariant under every letter is invariant under every word. -/
-theorem evalWord_mulVec_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (w : List (Fin d)) {x : Fin D → ℂ} (hx : x ∈ V) :
+theorem evalWord_mulVec_mem {B : MPTensor α (Fin D)} {V : Submodule ℂ (Fin D → ℂ)}
+    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (w : List α) {x : Fin D → ℂ} (hx : x ∈ V) :
     Kraus.evalWord B w *ᵥ x ∈ V := by
   induction w with
   | nil => rw [Kraus.evalWord_nil, Matrix.one_mulVec]; exact hx
   | cons i w ih => rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]; exact hV i _ ih
 
 /-- A subspace invariant under every letter is invariant under the whole word algebra. -/
-private theorem asAlgebraHom_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (p : WordAlgebra (Fin d)) {x : Fin D → ℂ} (hx : x ∈ V) :
+private theorem asAlgebraHom_mem {B : MPTensor α (Fin D)} {V : Submodule ℂ (Fin D → ℂ)}
+    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (p : WordAlgebra α) {x : Fin D → ℂ} (hx : x ∈ V) :
     B.wordRep.asAlgebraHom p x ∈ V := by
   induction p using MonoidAlgebra.induction_on with
   | of g =>
@@ -104,8 +107,8 @@ private theorem asAlgebraHom_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D �
 
 /-- The word-algebra submodule of the word module whose underlying subspace is an invariant
 subspace `V`. -/
-private noncomputable def wordSubmodule (B : MPSTensor d D) (V : Submodule ℂ (Fin D → ℂ))
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) : Submodule (WordAlgebra (Fin d)) B.WordModule where
+private noncomputable def wordSubmodule (B : MPTensor α (Fin D)) (V : Submodule ℂ (Fin D → ℂ))
+    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) : Submodule (WordAlgebra α) B.WordModule where
   carrier := B.wordRep.asModuleEquiv ⁻¹' V
   add_mem' := by
     intro a b ha hb
@@ -118,11 +121,11 @@ private noncomputable def wordSubmodule (B : MPSTensor d D) (V : Submodule ℂ (
     rw [Representation.asModuleEquiv_map_smul]
     exact asAlgebraHom_mem hV p hx
 
-private theorem mem_wordSubmodule {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
+private theorem mem_wordSubmodule {B : MPTensor α (Fin D)} {V : Submodule ℂ (Fin D → ℂ)}
     {hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V} {x : B.WordModule} :
     x ∈ wordSubmodule B V hV ↔ B.wordRep.asModuleEquiv x ∈ V := Iff.rfl
 
-private theorem map_wordSubmodule (B : MPSTensor d D) (V : Submodule ℂ (Fin D → ℂ))
+private theorem map_wordSubmodule (B : MPTensor α (Fin D)) (V : Submodule ℂ (Fin D → ℂ))
     (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) :
     ((wordSubmodule B V hV).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = V := by
   ext y
@@ -139,12 +142,12 @@ section IsReduction
 
 open MPTensor.IsReduction
 
-variable {B : MPSTensor d D} {C : MPSTensor d c} {P : Matrix (Fin c) (Fin D) ℂ}
+variable {B : MPTensor α (Fin D)} {C : MPTensor α (Fin c)} {P : Matrix (Fin c) (Fin D) ℂ}
   {E : Matrix (Fin D) (Fin c) ℂ}
 
 /-- On the reachable subspace the projection intertwines the letters: `P (B^i x) = C^i (P x)`. -/
 theorem _root_.MPTensor.IsReduction.mulVec_mulVec_of_mem_reachable (h : IsReduction B C P E)
-    (i : Fin d)
+    (i : α)
     {x : Fin D → ℂ} (hx : x ∈ reachable B E) : P *ᵥ (B i *ᵥ x) = C i *ᵥ (P *ᵥ x) := by
   induction hx using Submodule.span_induction with
   | mem x hx =>
@@ -160,7 +163,7 @@ theorem _root_.MPTensor.IsReduction.mulVec_mulVec_of_mem_reachable (h : IsReduct
   | smul a x _ hx => simp only [Matrix.mulVec_smul, hx]
 
 /-- The kernel part `K = U ∩ ker P` is invariant under every letter. -/
-theorem _root_.MPTensor.IsReduction.mulVec_mem_reachableKer (h : IsReduction B C P E) (i : Fin d)
+theorem _root_.MPTensor.IsReduction.mulVec_mem_reachableKer (h : IsReduction B C P E) (i : α)
     {x : Fin D → ℂ} (hx : x ∈ reachableKer B P E) : B i *ᵥ x ∈ reachableKer B P E := by
   rw [mem_reachableKer_iff] at hx ⊢
   refine ⟨mulVec_mem_reachable B E i hx.1, ?_⟩
@@ -206,7 +209,7 @@ theorem _root_.MPTensor.IsReduction.reachableKer_sup_range (h : IsReduction B C 
 /-- On the reachable subspace the projection intertwines every word. -/
 theorem _root_.MPTensor.IsReduction.mulVec_evalWord_mulVec_of_mem_reachable
     (h : IsReduction B C P E)
-    (w : List (Fin d)) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
+    (w : List α) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
     P *ᵥ (Kraus.evalWord B w *ᵥ x) = Kraus.evalWord C w *ᵥ (P *ᵥ x) := by
   induction w with
   | nil => simp only [Kraus.evalWord_nil, Matrix.one_mulVec]
@@ -218,7 +221,7 @@ theorem _root_.MPTensor.IsReduction.mulVec_evalWord_mulVec_of_mem_reachable
 /-- On the reachable subspace the projection intertwines the whole word algebra. -/
 private theorem _root_.MPTensor.IsReduction.mulVec_asAlgebraHom_of_mem_reachable
     (h : IsReduction B C P E)
-    (p : WordAlgebra (Fin d)) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
+    (p : WordAlgebra α) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
     P *ᵥ B.wordRep.asAlgebraHom p x = C.wordRep.asAlgebraHom p (P *ᵥ x) := by
   induction p using MonoidAlgebra.induction_on with
   | of g =>
@@ -236,8 +239,8 @@ module of `B` whose underlying subspaces are `K` and `U`, and a surjective word-
 `U'` onto the word module of `C`, given by `P`, with kernel `K'`. By the first isomorphism theorem
 it induces an isomorphism `U' / K' ≃ C`. -/
 theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsReduction B C P E) :
-    ∃ (U' K' : Submodule (WordAlgebra (Fin d)) B.WordModule)
-        (f : U' →ₗ[WordAlgebra (Fin d)] C.WordModule),
+    ∃ (U' K' : Submodule (WordAlgebra α) B.WordModule)
+        (f : U' →ₗ[WordAlgebra α] C.WordModule),
       K' ≤ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
@@ -246,7 +249,7 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
         P *ᵥ B.wordRep.asModuleEquiv (x : B.WordModule) := by
   let U' := wordSubmodule B (reachable B E) (fun i _ hx => mulVec_mem_reachable B E i hx)
   let K' := wordSubmodule B (reachableKer B P E) (fun i _ hx => h.mulVec_mem_reachableKer i hx)
-  let f : U' →ₗ[WordAlgebra (Fin d)] C.WordModule :=
+  let f : U' →ₗ[WordAlgebra α] C.WordModule :=
     { toFun := fun x =>
         (C.wordRep.asModuleEquiv).symm (P *ᵥ B.wordRep.asModuleEquiv (x : B.WordModule))
       map_add' := fun x y => by simp only [Submodule.coe_add, map_add, Matrix.mulVec_add]
@@ -276,14 +279,14 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
 of word-algebra modules from `U' / K'` onto the word module of `C`. -/
 theorem _root_.MPTensor.IsReduction.exists_quotient_linearEquiv_wordModule
     (h : IsReduction B C P E) :
-    ∃ (U' K' : Submodule (WordAlgebra (Fin d)) B.WordModule), K' ≤ U' ∧
+    ∃ (U' K' : Submodule (WordAlgebra α) B.WordModule), K' ≤ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
       -- `U' ⧸ K'.comap U'.subtype`; instance search does not find the quotient structure on a
       -- submodule of `Representation.asModule`, so it is supplied explicitly
-      Nonempty (@HasQuotient.Quotient U' (Submodule (WordAlgebra (Fin d)) U')
-        (@Submodule.hasQuotient (WordAlgebra (Fin d)) U' _ _ U'.module) (K'.comap U'.subtype)
-          ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
+      Nonempty (@HasQuotient.Quotient U' (Submodule (WordAlgebra α) U')
+        (@Submodule.hasQuotient (WordAlgebra α) U' _ _ U'.module) (K'.comap U'.subtype)
+          ≃ₗ[WordAlgebra α] C.WordModule) := by
   obtain ⟨U', K', f, hKU, hU, hK, hsurj, hker, -⟩ := h.exists_surjective_wordModule_ker_eq
   exact ⟨U', K', hKU, hU, hK,
     ⟨(Submodule.quotEquivOfEq _ _ hker.symm).trans (f.quotKerEquivOfSurjective hsurj)⟩⟩

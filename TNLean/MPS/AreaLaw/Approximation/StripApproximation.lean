@@ -3,16 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
-import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
+public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Physical-site snake prefixes of a bounded-width strip
@@ -25,6 +23,8 @@ This develops a strip extension of the one-dimensional note, using its marginal
 tail bound and sequential truncation argument. It does not treat the
 strip as a chain of `q^w`-dimensional sites.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

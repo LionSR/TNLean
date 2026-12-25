@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
 import TNLean.PEPS.ParentHamiltonian.Region.RegionParentDependentCut
 import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 
 /-!
 # Coherent bond coefficients of actual graph parent ground vectors
@@ -22,6 +29,8 @@ may have an independent G-injective tensor. The finite-simple-graph parent
 framework retains its common physical alphabet.
 Source: SCP10, arXiv:1001.3807, Theorems 5.4 and 5.5.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+public import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
-import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # All-period two-by-two regular PEPS fixed-point renormalization on the labelled torus
@@ -37,6 +41,8 @@ without ambient-space unitary extension; the `w, h ≥ 3` period restriction is
 eliminated. See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

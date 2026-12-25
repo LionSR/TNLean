@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.Doubling
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Sites.Lattice.ChainCut
-import TNLean.MPS.AreaLaw.ProjectorFactorization.Doubling
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Hastings' area law on the chain: the contradiction argument
@@ -85,6 +87,8 @@ No other constant differs from the source.
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `References/0705.2024/law16.tex`, lines 124–232.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval mem_interval)
 

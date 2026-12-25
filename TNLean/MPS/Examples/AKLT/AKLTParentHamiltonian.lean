@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # AKLT two-site parent Hamiltonian
@@ -61,6 +66,8 @@ theorem identifies with the span of the AKLT state.
   tensor used here reproduces up to the overall factor \(\sqrt{2/3}\) and a
   unitary change of the physical basis).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -146,12 +153,10 @@ theorem mem_aklt_groundSpace_two_iff (v : NSiteSpace (Fin 3) 2) :
       generalize σ 1 = a'
       fin_cases a <;> fin_cases a' <;>
         simp only [X, aklt_groundSpaceMap_two_apply, akltTensor_zero', akltTensor_one',
-        akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-        Pi.smul_apply, mul_zero, zero_mul, add_zero, zero_add, mul_one,
-        neg_mul, mul_neg, neg_neg, neg_zero]
+          akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+          Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_fin_two, Matrix.trace_smul,
+          Matrix.trace_fin_two_of, smul_eq_mul, Pi.smul_apply, mul_zero, zero_mul, add_zero,
+          zero_add, one_mul, neg_mul, neg_neg]
       · linear_combination (-(c * c * (c * c))) * h00 - (v ![0, 0] * c * c) * hb
       · linear_combination
       · linear_combination
@@ -232,12 +237,10 @@ theorem aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
     generalize σ 2 = a''
     fin_cases a <;> fin_cases a' <;> fin_cases a'' <;>
       simp only [X, groundSpaceMap_three_apply, akltTensor_zero', akltTensor_one',
-      akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-      Pi.smul_apply, mul_zero, zero_mul, add_zero, zero_add, mul_one,
-      neg_mul, mul_neg, neg_neg, neg_zero]
+        akltTensor_two', Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+        Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_fin_two, Matrix.trace_smul,
+        Matrix.trace_fin_two_of, smul_eq_mul, Pi.smul_apply, mul_zero, zero_mul, add_zero,
+        zero_add, one_mul, neg_mul, neg_neg]
     · linear_combination (-(c * c * c * c)) * L5 0 + (c * c * c * c) * R4 1
         - (c * c * ψ ![0, 0, 0]) * hb
     · linear_combination
@@ -330,7 +333,7 @@ theorem aklt_chainGroundSpace_two_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
   apply le_antisymm
   · refine (aklt_chainGroundSpace_two_le_chainGroundSpace_three hN).trans ?_
     rw [chainGroundSpace_eq_mpvSubmodule_normal aklt_isNBlkInjective_two
-      (by norm_num) (by omega) (by norm_num) hN (by omega)]
+      (by norm_num) (by norm_num) hN]
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨a, rfl⟩ := hψ

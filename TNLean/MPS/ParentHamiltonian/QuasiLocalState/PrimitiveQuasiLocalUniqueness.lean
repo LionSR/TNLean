@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.QCA.State.StateSpace
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.QCA.State.StateSpace
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import Mathlib.Analysis.CStarAlgebra.Hom
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Uniqueness of the state supported in primitive MPS ground spaces
@@ -49,12 +50,15 @@ recorded in docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex
 Classification of the full multiblock ground-state face is a separate assertion.
 -/
 
+@[expose] public section
+
 section
 
 open Filter
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
 
 open SpinChain
+open SpinSystem (quasiLocalObservable_localInclusion)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 

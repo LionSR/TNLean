@@ -3,9 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators
@@ -43,7 +59,10 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5), lines
 1457--1484, and Section 4, lines 1703--1738.
 -/
 
+@[expose] public section
+
 open MPTensor SpinChain Filter
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
@@ -286,38 +305,10 @@ theorem observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap [NeZe
     {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     observableGeneratedAlgebra A = ⊤ ∧ IsMinimalAuxiliaryDim A := by
-  let B : Fin 1 → MPSTensor d D := fun _ => A
-  let σ : Fin 1 → Matrix (Fin D) (Fin D) ℂ := fun _ => ρ
-  have hDistinct : ∀ i j : Fin 1, i ≠ j → ∀ h : D = D, ¬ GaugePhaseEquiv (h ▸ B j) (B i) :=
-    fun i j hij => absurd (Subsingleton.elim i j) hij
-  obtain ⟨q, hq⟩ := exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap
-    B σ (fun _ => hP) (fun _ => hρ) hDistinct
-  have hSpan : Submodule.span ℂ
-      (Set.range (fun u : Fin q → Fin d => Kraus.evalWord A (List.ofFn u))) = ⊤ := by
-    rw [eq_top_iff]
-    intro M _
-    have hM : (fun _ : Fin 1 => M) ∈ Submodule.span ℂ (Set.range (wordTuple B q)) := by
-      rw [hq q le_rfl]; trivial
-    let ev0 : (Fin 1 → Matrix (Fin D) (Fin D) ℂ) →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-      LinearMap.proj (0 : Fin 1)
-    have hmap := Submodule.apply_mem_span_image_of_mem_span ev0 hM
-    have hImg : ev0 '' Set.range (wordTuple B q) =
-        Set.range (fun u : Fin q → Fin d => Kraus.evalWord A (List.ofFn u)) := by
-      ext X
-      simp only [Fin.isValue, LinearMap.coe_proj, Function.eval, Set.mem_image, Set.mem_range,
-        exists_exists_eq_and, wordTuple, ev0, B]
-    rw [hImg] at hmap
-    exact hmap
-  have hTop : observableGeneratedAlgebra A = ⊤ := by
-    rw [eq_top_iff]
-    intro M _
-    have h1 : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Submodule.span ℂ
-        (Set.range (fun u : Fin q → Fin d => Kraus.evalWord A (List.ofFn u))) := by
-      rw [hSpan]; trivial
-    have hM : M ∈ Submodule.span ℂ
-        (Set.range (fun u : Fin q → Fin d => Kraus.evalWord A (List.ofFn u))) := by
-      rw [hSpan]; trivial
-    simpa using conjTranspose_mul_mem_observableGeneratedAlgebra h1 hM
+  obtain ⟨q, _, hSpan⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
+  have hTop : observableGeneratedAlgebra A = ⊤ := eq_top_iff.mpr fun M _ ↦ by
+    simpa using conjTranspose_mul_mem_observableGeneratedAlgebra (A := A) (n := q) (X := 1) (Y := M)
+      (hSpan.span_eq_top ▸ Submodule.mem_top) (hSpan.span_eq_top ▸ Submodule.mem_top)
   refine ⟨hTop, ?_⟩
   refine isMinimalAuxiliaryDim_of_orthogonal_idempotents (ι := Fin D)
     (by simp) (fun i => Matrix.single i i (1 : ℂ))
@@ -327,54 +318,11 @@ theorem observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap [NeZe
       simp at this)
     single_diag_mul_single_diag
 
-/-- Complete orthogonal isometries whose range projections sum to the identity
-are automatically pairwise orthogonal: $V_i^* V_j = 0$ for $i \ne j$. -/
-theorem isometry_orth_of_sum_eq_one {n : ℕ} {ι : Type*} [Fintype ι]
-    {k : ι → ℕ} (V : ∀ i, Matrix (Fin n) (Fin (k i)) ℂ)
-    (hIso : ∀ i, (V i)ᴴ * V i = 1) (hSum : ∑ i, V i * (V i)ᴴ = 1)
-    {i j : ι} (hij : i ≠ j) : (V i)ᴴ * V j = 0 := by
-  classical
-  have h1 : (V i)ᴴ * (∑ t, V t * (V t)ᴴ) * V i = 1 := by
-    rw [hSum, Matrix.mul_one, hIso i]
-  rw [Matrix.mul_sum, Matrix.sum_mul] at h1
-  have hsplit : ∑ t : ι, (V i)ᴴ * (V t * (V t)ᴴ) * V i =
-      1 + ∑ t ∈ Finset.univ.erase i, ((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    congr 1
-    · calc
-        (V i)ᴴ * (V i * (V i)ᴴ) * V i = ((V i)ᴴ * V i) * ((V i)ᴴ * V i) := by
-          simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [hIso i, Matrix.mul_one]
-    · refine Finset.sum_congr rfl fun t _ => ?_
-      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-  rw [hsplit] at h1
-  have hsum0 : ∑ t ∈ Finset.univ.erase i, ((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ = 0 := by
-    have := congrArg (fun M => M - 1) h1
-    simpa using this
-  have htr0 : ∑ t ∈ Finset.univ.erase i,
-      Matrix.trace (((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ) = 0 := by
-    rw [← Matrix.trace_sum, hsum0, Matrix.trace_zero]
-  have hre0 : ∑ t ∈ Finset.univ.erase i,
-      (Matrix.trace (((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ)).re = 0 := by
-    have := congrArg Complex.re htr0
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Finset.mem_univ,
-      Finset.sum_erase_eq_sub, Complex.sub_re, Complex.re_sum, Complex.zero_re] using this
-  have hnn : ∀ t ∈ Finset.univ.erase i,
-      0 ≤ (Matrix.trace (((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ)).re := fun t _ =>
-    (Complex.le_def.mp (Matrix.posSemidef_self_mul_conjTranspose ((V i)ᴴ * V t)).trace_nonneg).1
-  have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
-  have hj_re : (Matrix.trace (((V i)ᴴ * V j) * ((V i)ᴴ * V j)ᴴ)).re = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hre0 j hj_mem
-  have hpsd_j := Matrix.posSemidef_self_mul_conjTranspose ((V i)ᴴ * V j)
-  have hj_im : (Matrix.trace (((V i)ᴴ * V j) * ((V i)ᴴ * V j)ᴴ)).im = 0 :=
-    (Complex.le_def.mp hpsd_j.trace_nonneg).2.symm
-  exact Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (Complex.ext hj_re hj_im)
-
 /-- Joint blocked primitive-sector resolution of a direct sum of pairwise
 gauge-phase inequivalent left-canonical periodic tensors at the product period
 $L = \prod_j \operatorname{per}_j$. -/
 theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [NeZero d]
-    {g : ℕ} {edim : Fin g → ℕ} (hedim : ∀ j, 0 < edim j)
+    {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
     let D' := ∑ j, edim j
@@ -391,8 +339,7 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [N
         (Vflat : ∀ i : Fin sCard, Matrix (Fin D') (Fin (sdim i)) ℂ),
         (∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i)) ∧
         (∀ i, (ρflat i).PosDef) ∧
-        (∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-          ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁)) ∧
+        (BlocksNotGaugePhaseEquiv Bflat) ∧
         (∀ i, (Vflat i)ᴴ * Vflat i = 1) ∧
         (∑ i, Vflat i * (Vflat i)ᴴ = 1) ∧
         (∀ i₁ i₂, i₁ ≠ i₂ → (Vflat i₁)ᴴ * Vflat i₂ = 0) ∧
@@ -404,109 +351,26 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [N
   classical
   intro D' A' L
   have hLpos : 0 < L := Finset.prod_pos fun j _ => (hPer j).period_pos
-  have hdiv : ∀ j : Fin g, per j ∣ L := fun j => Finset.dvd_prod_of_mem per (Finset.mem_univ j)
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
-  let : ∀ j, NeZero (edim j) := fun j => ⟨Nat.ne_of_gt (hedim j)⟩
-  let : ∀ j, NeZero (per j) := fun j => ⟨Nat.ne_of_gt (hPer j).period_pos⟩
-  choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk _hProjBlk hSumBlk _hShiftBlk
-    hIsoBlk hVblk hIntBlk hCoIntBlk _hGram using fun j : Fin g =>
-      (hPer j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
-  let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
-  let SIdx := (j : Fin g) × Fin (per j)
-  let sCard := Fintype.card SIdx
-  let eS : Fin sCard ≃ SIdx := (Fintype.equivFin SIdx).symm
-  let sdim : Fin sCard → ℕ := fun i => sdimB (eS i).1 (eS i).2
-  have hsdim : ∀ i, 0 < sdim i := fun i => hsdimB (eS i).1 (eS i).2
-  let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
-  let Bflat : ∀ i : Fin sCard, MPTensor (Fin L → Fin d) (Fin (sdim i)) :=
-    fun i => Bblk (eS i).1 (eS i).2
-  let ρflat : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ :=
-    fun i => ρblk (eS i).1 (eS i).2
-  let Vflat : ∀ i : Fin sCard, Matrix (Fin D') (Fin (sdim i)) ℂ :=
-    fun i => blockInclusion edim (eS i).1 * Vblk (eS i).1 (eS i).2
-  have hVflatIso (i : Fin sCard) : (Vflat i)ᴴ * Vflat i = 1 := by
-    change (blockInclusion edim (eS i).1 * Vblk (eS i).1 (eS i).2)ᴴ *
-      (blockInclusion edim (eS i).1 * Vblk (eS i).1 (eS i).2) = 1
-    calc
-      _ = (Vblk (eS i).1 (eS i).2)ᴴ *
-            ((blockInclusion edim (eS i).1)ᴴ * blockInclusion edim (eS i).1) *
-            Vblk (eS i).1 (eS i).2 := by simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [blockInclusion_conjTranspose_mul_self, Matrix.mul_one, hIsoBlk]
-  have hVflatSum : (∑ i : Fin sCard, Vflat i * (Vflat i)ᴴ) = 1 := by
-    rw [Fintype.sum_equiv eS (fun i => Vflat i * (Vflat i)ᴴ)
-      (fun s : SIdx => blockInclusion edim s.1 * Pblk s.1 s.2 * (blockInclusion edim s.1)ᴴ)
-      (fun i => by
-        dsimp only [Vflat]
-        rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (Vblk _ _), hVblk]
-        simp only [Matrix.mul_assoc])]
-    rw [Fintype.sum_sigma]
-    have hInner (j : Fin g) :
-        (∑ u : Fin (per j), blockInclusion edim j * Pblk j u * (blockInclusion edim j)ᴴ) =
-          blockInclusion edim j * (blockInclusion edim j)ᴴ := by
-      rw [← Matrix.sum_mul, ← Matrix.mul_sum, hSumBlk j, Matrix.mul_one]
-    dsimp only
-    simp_rw [hInner]
-    exact sum_blockInclusion_mul_conjTranspose edim
-  have hDimSum : (∑ i : Fin sCard, sdim i) = D' := by
-    have htr := congrArg Matrix.trace hVflatSum
-    rw [Matrix.trace_sum, Matrix.trace_one, Fintype.card_fin] at htr
-    have hterm (i : Fin sCard) : Matrix.trace (Vflat i * (Vflat i)ᴴ) = (sdim i : ℂ) := by
-      rw [Matrix.trace_mul_comm, hVflatIso i, Matrix.trace_one, Fintype.card_fin]
-    simp_rw [hterm] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa only [Nat.cast_sum] using htr)
-  have hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁) := by
-    intro i₁ i₂ hne e hGauge
-    have hsne : eS i₁ ≠ eS i₂ := fun h => hne (eS.injective h)
-    rcases eq_or_ne (eS i₁).1 (eS i₂).1 with h1 | h1
-    · have h2 : (eS i₂).2 ≠ (h1 ▸ (eS i₁).2) := by
-        intro h; apply hsne
-        generalize eS i₁ = s₁ at h1 h ⊢
-        generalize eS i₂ = s₂ at h1 h ⊢
-        cases s₁ with | mk j₁ u₁ =>
-        cases s₂ with | mk j₂ u₂ =>
-        dsimp only at h1; subst h1
-        dsimp only at h; subst h
-        rfl
-      have hcast : ∀ {j₁ j₂ : Fin g} (hj : j₁ = j₂) (u₁ : Fin (per j₁)) (u₂ : Fin (per j₂))
-          (hne' : u₂ ≠ hj ▸ u₁) (e' : sdimB j₂ u₂ = sdimB j₁ u₁),
-          ¬ GaugePhaseEquiv (e' ▸ Bblk j₂ u₂) (Bblk j₁ u₁) := by
-        intro j₁ j₂ hj; subst hj
-        intro u₁ u₂ hne' e' hG
-        exact hSepBlk j₁ u₂ u₁ hne' e' (by simpa only [eqRec_eq_cast] using hG)
-      exact hcast h1 (eS i₁).2 (eS i₂).2 h2 e hGauge
-    · have hOrig : ∀ e' : edim (eS i₂).1 = edim (eS i₁).1,
-          ¬ GaugePhaseEquiv (e' ▸ E (eS i₂).1) (E (eS i₁).1) := fun e' h =>
-        hSep (eS i₂).1 (eS i₁).1 (Ne.symm h1) e' (by simpa only [eqRec_eq_cast] using h)
-      exact (hPer (eS i₁).1).not_gaugePhaseEquiv_of_primitive_corners (hPer (eS i₂).1)
-        hOrig hLpos (Bblk (eS i₁).1 (eS i₁).2) (Bblk (eS i₂).1 (eS i₂).2)
-        (Vblk (eS i₁).1 (eS i₁).2) (Vblk (eS i₂).1 (eS i₂).2)
-        (hPblk (eS i₁).1 (eS i₁).2) (hρblk (eS i₁).1 (eS i₁).2)
-        (hIsoBlk (eS i₁).1 (eS i₁).2) (hIsoBlk (eS i₂).1 (eS i₂).2)
-        (hCoIntBlk (eS i₁).1 (eS i₁).2) (hCoIntBlk (eS i₂).1 (eS i₂).2) e hGauge
-  have hVflatInt (i : Fin sCard) (x : Fin L → Fin d) :
-      Kraus.block A' L x * Vflat i = Vflat i * Bflat i x := by
-    dsimp only [A', Vflat, Bflat]
-    rw [← Matrix.mul_assoc]
-    have hblkInt : Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E) L x *
-        blockInclusion edim (eS i).1 =
-        blockInclusion edim (eS i).1 * Kraus.block (E (eS i).1) L x := by
-      simpa only [block_toTensorFromBlocks_apply, one_pow, one_smul] using
-        toTensorFromBlocks_mul_blockInclusion (μ := fun _ => 1) (fun j => Kraus.block (E j) L)
-          (eS i).1 x
-    rw [hblkInt, Matrix.mul_assoc, hIntBlk, ← Matrix.mul_assoc]
-  have hJoint (N : ℕ) :
-      ((groundSpace (Kraus.block A' L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-    exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
-      (Kraus.block A' L) Bflat Vflat hVflatIso hVflatSum hVflatInt N
-  exact ⟨hLpos, sCard, sdim, hsdim, rfl, hDimSum, Bflat, ρflat, Vflat,
-    fun i => hPblk (eS i).1 (eS i).2, fun i => hρblk (eS i).1 (eS i).2,
-    hBsep, hVflatIso, hVflatSum,
-    fun i₁ i₂ hij => isometry_orth_of_sum_eq_one Vflat hVflatIso hVflatSum hij,
-    hVflatInt, hJoint⟩
+  obtain ⟨sdim, hsdim, B, V, ρ, hP, hρ, hBsep, hIso, hSum, hInt, _⟩ :=
+    exists_commonBlock_primitive_sector_resolution_of_isPeriodic E per hPer hSep L hLpos
+      fun j => Finset.dvd_prod_of_mem per (Finset.mem_univ j)
+  let eS := (Fintype.equivFin ((j : Fin g) × Fin (per j))).symm
+  have hVSum : ∑ i, V (eS i) * (V (eS i))ᴴ = 1 := (eS.sum_comp fun s => V s * (V s)ᴴ).trans hSum
+  have hDimSum : (∑ i, sdim (eS i)) = D' := by
+    have htr := congrArg Matrix.trace hVSum
+    simp_rw [Matrix.trace_sum, Matrix.trace_mul_comm (V _), hIso, Matrix.trace_one,
+      Fintype.card_fin] at htr
+    exact_mod_cast htr
+  refine ⟨hLpos, _, fun i => sdim (eS i), fun i => hsdim _, rfl, hDimSum, fun i => B (eS i),
+    fun i => ρ (eS i), fun i => V (eS i), fun i => hP _, fun i => hρ _, hBsep.comp eS.injective,
+    fun i => hIso _, hVSum,
+    fun i₁ i₂ hij => Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one (fun i => hIso _) hVSum hij,
+    fun i => hInt _, fun N => ?_⟩
+  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ (fun i => B (eS i)) (fun _ => one_ne_zero)]
+  exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
+    (Kraus.block A' L) (fun i => B (eS i)) (fun i => V (eS i)) (fun i => hIso _) hVSum
+    (fun i => hInt _) N
 
 /-- **Minimality of pairwise inequivalent periodic direct sums.** Every direct
 sum $A' = \bigoplus_j E_j$ of pairwise gauge-phase inequivalent left-canonical
@@ -517,7 +381,7 @@ strictly smaller size.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1457--1484, and
 Section 4, lines 1724--1738. -/
 theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZero d]
-    {g : ℕ} {edim : Fin g → ℕ} (hedim : ∀ j, 0 < edim j)
+    {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
     IsMinimalAuxiliaryDim (toTensorFromBlocks (μ := fun _ => 1) E) := by
@@ -527,11 +391,11 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
   let L : ℕ := ∏ j : Fin g, per j
   obtain ⟨hLpos, sCard, sdim, hsdim, _hCard, hDimSum, Bflat, ρflat, Vflat, hPflat, hρflat,
     hBsep, hVflatIso, hVflatSum, hVflatOrth, hVflatInt, _hJoint⟩ :=
-    exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic hedim E per hPer hSep
+    exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic E per hPer hSep
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
-  obtain ⟨q, hq⟩ := exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap
-    Bflat ρflat hPflat hρflat hBsep
+  obtain ⟨q, _, hq⟩ := exists_positive_wordTupleSpanTop_of_isNormal (fun i ↦
+    isNormal_of_hasComplementaryFixedPointGap_with_posDef (hPflat i) (hρflat i)) hsdim hBsep
   let lift : (∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ) →ₗ[ℂ]
       Matrix (Fin D') (Fin D') ℂ :=
     { toFun := fun M => ∑ i : Fin sCard, Vflat i * M i * (Vflat i)ᴴ
@@ -544,7 +408,7 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
       lift M ∈ Submodule.span ℂ
         (Set.range (fun u : Fin (q * L) → Fin d => Kraus.evalWord A' (List.ofFn u))) := by
     have hM : M ∈ Submodule.span ℂ (Set.range (wordTuple Bflat q)) := by
-      rw [hq q le_rfl]; trivial
+      rw [show Submodule.span ℂ (Set.range (wordTuple Bflat q)) = ⊤ from hq]; trivial
     have hmap := Submodule.apply_mem_span_image_of_mem_span lift hM
     refine Submodule.span_mono ?_ hmap
     rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
@@ -694,7 +558,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
   have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
     quasiLocalExpectation_isState A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
   have hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X := fun b X =>
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X := fun b X =>
     quasiLocalExpectation_quasiLocalTranslation A₁ hTP₁' hρ₁.posSemidef hFix₁
       (ne_of_gt hρ₁.trace_pos) b X
   have hSupp : ∀ (a : ℤ) (R : ℕ), 0 < R →
@@ -719,7 +583,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
     hStateEq⟩ := exists_periodic_faithful_stationary_of_periodic_groundSpace_support
       hbdimPos C perC hPerC ω hState hTrans hSupp
   have hMin : IsMinimalAuxiliaryDim (toTensorFromBlocks (μ := fun _ => 1) E) :=
-    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum hedimPos E per hPer hSep
+    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum E per hPer hSep
   refine ⟨g, hg, edim, hedimPos, le_trans hedimLe (hbdimSum.le.trans hE₁le),
     E, per, hPer, hSep, hMin, ρ', hTP', hρ', hTr', hFix', hStateEq.trans hEq₁.symm⟩
 

@@ -28,78 +28,6 @@ $d_y$ for the site oscillation at $y\in I$
 $\mathcal H\otimes\mathcal K$ are arbitrary complex matrices with the
 Euclidean operator norm.
 
-\subsection{Initial oscillation from physical support}
-
-For $S\subseteq I$, let $\mathcal A_S$ be the algebra of physical operators
-supported on $S$, and $E_S^{\mathcal K}$ the expectation of
-Definition~\ref{def:qc_spectator_expectation}. For $a,b\in J$, define the
-physical block $B_{ab}$ by $(B_{ab})_{\sigma,\tau}=B_{(\sigma,a),(\tau,b)}$.
-
-\begin{lemma}[Physical support and spectator expectation]
-    \label{thm:al_spectator_support_fixed}
-    \uses{def:qc_spectator_expectation,def:qc_local_circuit}
-    \lean{QuantumCircuit.spectatorSiteExpectation_eq_self_iff}
-    \leanok
-    For every $S\subseteq I$ and arbitrary spectator index set $J$,
-    \begin{align}
-        E_S^{\mathcal K}(B)=B
-         & \quad\Longleftrightarrow\quad
-        \forall a,b\in J,\ B_{ab}\in\mathcal A_S.
-        \label{eq:al_propagation_support_fixed}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:qc_spectator_expectation,lem:qc_site_expectation_properties}
-    This is~\cite[``Physical support and spectator
-        expectation'']{QICLean2026Blueprint}.
-    By~(\ref{eq:qc_spectator_blocks}), $E_S^{\mathcal K}(B)=B$ is equivalent
-    to $E_S(B_{ab})=B_{ab}$ for all $a,b\in J$, which holds if and only if
-    $B_{ab}\in\mathcal A_S$ by Lemma~\ref{lem:qc_site_expectation_properties}.
-\end{proof}
-
-\begin{lemma}[Vanishing oscillation outside the physical support]
-    \label{thm:al_spectator_support_oscillation_zero}
-    \uses{def:qc_site_oscillation,def:qc_local_circuit}
-    \lean{QuantumCircuit.siteOscillation_eq_zero_of_not_mem_support}
-    \leanok
-    If $B_{ab}\in\mathcal A_S$ for all $a,b\in J$ and $y\notin S$, then
-    $d_y(B)=0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_spectator_support_fixed,thm:qc_spectator_commutant,thm:qc_site_oscillation_commutant}
-    This is~\cite[``Vanishing oscillation outside the physical
-        support'']{QICLean2026Blueprint}.
-    By Lemma~\ref{thm:al_spectator_support_fixed}, $E_S^{\mathcal K}(B)=B$.
-    For $U\in\mathcal A_{\{y\}}\subseteq\mathcal A_{I\setminus S}$,
-    Lemma~\ref{thm:qc_spectator_commutant} gives
-    $[B,\widehat U]=[E_S^{\mathcal K}(B),\widehat U]=0$, so $d_y(B)=0$ by
-    Lemma~\ref{thm:qc_site_oscillation_commutant}.
-\end{proof}
-
-\begin{lemma}[Initial oscillation bounded by the support indicator]
-    \label{thm:al_spectator_support_indicator}
-    \uses{def:qc_site_oscillation,def:qc_local_circuit}
-    \lean{QuantumCircuit.siteOscillation_le_support_indicator}
-    \leanok
-    As the initial support estimate of
-    \cite[Section~10]{OpenAI2026AreaLaw}, if $B_{ab}\in\mathcal A_S$ for all
-    $a,b\in J$, then for every $y\in I$,
-    \begin{align}
-        d_y(B) & \le2\|B\|\mathbf1_S(y).
-        \label{eq:al_propagation_support_indicator}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_spectator_support_oscillation_zero,thm:qc_site_oscillation_bounds}
-    For $y\in S$, Lemma~\ref{thm:qc_site_oscillation_bounds} gives
-    $d_y(B)\le2\|B\|$; for $y\notin S$, both sides of
-    (\ref{eq:al_propagation_support_indicator}) vanish by
-    Lemma~\ref{thm:al_spectator_support_oscillation_zero}.
-\end{proof}
-
 \subsection{Coefficients from the localization errors}
 
 \begin{definition}[Shell coefficients from localization errors]
@@ -181,7 +109,8 @@ physical block $B_{ab}$ by $(B_{ab})_{\sigma,\tau}=B_{(\sigma,a),(\tau,b)}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_shell_finite_bound,thm:al_channel_shell_coefficient_nonneg,thm:al_root_channel_outside_oscillation,thm:qc_site_oscillation_seminorm,thm:qc_site_oscillation_bounds,def:al_local_channel_shell}
+    \uses{thm:al_channel_shell_finite_bound, thm:al_channel_shell_coefficient_nonneg,
+        thm:al_root_channel_outside_oscillation, def:al_local_channel_shell}
     Set $a_l=\eta_l\sum_{z\in K_l}d_z(B)\ge0$ and induct on $n$. If
     $y\notin K_n$, Lemma~\ref{thm:al_root_channel_outside_oscillation} gives
     $d_y(\mathcal E_n(B))\le d_y(B)$, which implies
@@ -265,7 +194,7 @@ physical block $B_{ab}$ by $(B_{ab})_{\sigma,\tau}=B_{(\sigma,a),(\tau,b)}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_shell_finite_bound,thm:al_channel_shell_coefficient_exp,thm:qc_site_oscillation_bounds}
+    \uses{thm:al_channel_shell_finite_bound, thm:al_channel_shell_coefficient_exp}
     Combine~(\ref{eq:al_propagation_finite_shell}) for
     $\varepsilon_j=C\exp(-cj^\alpha)$ with
     (\ref{eq:al_propagation_exp_coefficient}) and $\sum_{z\in K_l}d_z(B)\ge0$.
@@ -288,7 +217,7 @@ physical block $B_{ab}$ by $(B_{ab})_{\sigma,\tau}=B_{(\sigma,a),(\tau,b)}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_finite_increment,thm:al_channel_shell_coefficient_exp,thm:qc_site_oscillation_bounds}
+    \uses{thm:al_channel_finite_increment, thm:al_channel_shell_coefficient_exp}
     Substitute~(\ref{eq:al_propagation_exp_coefficient}) for
     $\varepsilon_l=C\exp(-cl^\alpha)$ into
     (\ref{eq:al_propagation_finite_increment}) using

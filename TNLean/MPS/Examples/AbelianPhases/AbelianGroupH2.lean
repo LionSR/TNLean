@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 import QICLean.Algebra.Cohomology.CocycleCommPhase
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!
 # Second group cohomology for groups of order at most two and the Klein four-group
@@ -31,6 +34,8 @@ the exact projective-representation counts needed for GLM23 §§6.1.1–6.1.2:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§6.1.1–6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1889).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -283,7 +288,9 @@ theorem H2π_eq_iff_commPhase_klein_eq
     have hℂ := congrArg Units.val hcomm'; push_cast at hℂ
     field_simp at hℂ ⊢; linear_combination hℂ
 
-private def kleinH2Hom :
+/-- The homomorphism from `ℤ₂` to the second cohomology of the Klein four-group that sends `1` to
+the Haldane class. -/
+def kleinH2Hom :
     ZMod 2 →+ groupCohomology.H2
       (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ) :=
   AddMonoidHom.mk'

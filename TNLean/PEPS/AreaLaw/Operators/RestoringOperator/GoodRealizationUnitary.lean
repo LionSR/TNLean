@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import QICLean.ManyBody.Sites.PlacedConfiguration
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # From a good clock realization to a local unitary
@@ -75,6 +78,8 @@ geometry of the sites and is stated in `QICLean.ManyBody.Entropy.MutualInformati
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix (exists_unitary_kronecker_sub_le)
 

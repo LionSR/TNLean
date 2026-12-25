@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import Mathlib.Data.ZMod.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 
 /-!
 # Cyclic site permutations and window exchange
@@ -17,6 +18,8 @@ Knabe, spectator-transport, and singlet-Hamiltonian developments that use them.
 
 See `TNLean.MPS.Tensor.GroundSpace.CyclicWindow` for the cyclic window convention.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

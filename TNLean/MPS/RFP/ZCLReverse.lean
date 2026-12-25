@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 import QICLean.Channel.Irreducible.Ergodicity
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 import TNLean.MPS.RFP.PhysicalObservableRealization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Converse from zero correlation length to a renormalization fixed point
@@ -19,6 +26,8 @@ nondegeneracy, so the converse proved here needs no spectral hypothesis. The
 source's printed spectral step survives as the two-point contradiction argument for
 an assumed normalized nonzero subleading eigenpair.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -275,8 +284,9 @@ theorem not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair
     IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
       hCh.pos hCh.tp hIrr
   have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
-  obtain ⟨L, hL_pos, _, hObs⟩ :=
-    hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
+  obtain ⟨L, hL_pos, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+    hCF.basis_isNormal hCF.basis_dim_pos hCF.basis_distinct
+  have hObs := hSpan.exists_physicalObservableTransfer_directSum_rankOne
   obtain ⟨O₁, hO₁⟩ := hObs j ρ l
   obtain ⟨O₂, hO₂⟩ := hObs j r 1
   have hO₁_map : physicalObservableTransfer (directSumTensor P.basis) L O₁ =
@@ -383,8 +393,9 @@ theorem exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_po
     IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
       hCh.pos hCh.tp hIrr
   have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
-  obtain ⟨L, hL_pos, _, hObs⟩ :=
-    hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
+  obtain ⟨L, hL_pos, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+    hCF.basis_isNormal hCF.basis_dim_pos hCF.basis_distinct
+  have hObs := hSpan.exists_physicalObservableTransfer_directSum_rankOne
   obtain ⟨O₁, hO₁⟩ := hObs j ρ u
   obtain ⟨O₂, hO₂⟩ := hObs j v 1
   have hO₁_map : physicalObservableTransfer (directSumTensor P.basis) L O₁ =

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Renyi.FlatDensityEntropy
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.PartialTrace
 
 /-!
 # Reduced densities of a fixed boundary factor
@@ -26,6 +27,8 @@ factorization of any contracted PEPS.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix

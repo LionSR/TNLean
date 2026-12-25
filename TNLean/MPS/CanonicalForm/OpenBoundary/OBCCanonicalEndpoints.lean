@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
 import QICLean.Spectral.Eigenvalue.CompactSVD
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Endpoint normalizations of OBC cut factors
@@ -25,6 +26,8 @@ It also contains the following results.
 * `MPSPreparation.exists_weightedSchmidtCutBasis`, `MPSPreparation.exists_canonicalCutBasisFamily`:
   weighted Schmidt bases at the physical cuts of an open chain.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

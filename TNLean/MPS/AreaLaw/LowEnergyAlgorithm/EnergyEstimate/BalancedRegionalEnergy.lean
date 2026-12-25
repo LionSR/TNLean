@@ -3,18 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Replica.RelativePin
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Recursive energy estimates on a fixed interval tree
@@ -33,6 +30,8 @@ minima. The family is not identified with literal soft Generate; no
 running-time conclusion follows. See
 `docs/paper-gaps/alvv16_soft_regional_energy_centering.tex`.
 -/
+
+@[expose] public section
 
 section BalancedRegionalEnergy
 
@@ -485,14 +484,7 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH)
     let J := interval L l r
-    let beta := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (K : Matrix (J → Fin q) (J → Fin q) ℂ) (hK : K.IsHermitian),
       ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1 =
         ManyBody.place (X := fun _ ↦ Fin q) J K ∧
@@ -507,7 +499,7 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
             (isSymmetric_toEuclideanLin_iff.mpr hK)).eigenvalues hn (Fin.last n)
           e ≤ lam ∧ lam ≤ e + 3 ∧ e - 3 ≤ lam - 3 ∧ lam - 3 ≤ e := by
   classical
-  intro config H hH G J beta tau U Phi Tm
+  intro config H hH G J Tm
   let : Nonempty (Fin L → Fin q) := config
   let : Nonempty (J → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   let σ0 : Fin L → Fin q := fun _ ↦ ⟨0, hq⟩
@@ -571,12 +563,14 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
           (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
             EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
     have hmatrix : A = (∑ _i : Unit, (1 : Matrix ({v // v ∉ J} → Fin q)
-        ({v // v ∉ J} → Fin q) ℂ) ⊗ₖ K).submatrix tau tau := by
+        ({v // v ∉ J} → Fin q) ℂ) ⊗ₖ K).submatrix
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)) := by
       rw [hAK, Fintype.sum_unique]
       ext σ ρ
       exact mul_comm (K _ _) _
-    have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      tau (fun _ : Unit ↦ 1) (fun _ : Unit ↦ K) A hmatrix
+    have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J
+      (fun _ : Unit ↦ 1) (fun _ : Unit ↦ K) hmatrix
     simp only [Fintype.sum_unique, map_one] at hconj
     exact isometry_apply_of_conj_eq Tm _ _ hconj v
   refine ⟨K, hK, hAK, ?_⟩

@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 
 /-!
 # Comparison of physical-support restriction coordinates
@@ -19,6 +20,8 @@ arXiv:1606.00608.  Their source context is the range restriction surrounding
 equations `PjKiPj` and `generateMPDO` in Appendix C.2, lines 1680--1691 and
 1733--1770.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

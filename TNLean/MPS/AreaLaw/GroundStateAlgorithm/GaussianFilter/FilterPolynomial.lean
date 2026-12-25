@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterGrowth
 
 /-!
@@ -14,6 +17,8 @@ their product at every chain length. Constants are chosen before length. These a
 conservative existence estimates for Huang, arXiv:1406.6355v6, Section 5.4, Lemmas 18--19;
 no sharper printed quantitative bound is asserted.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

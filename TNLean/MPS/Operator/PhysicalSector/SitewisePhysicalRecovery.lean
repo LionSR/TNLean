@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.SupportCompletion
+module
+
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Matrix.MatrixAux
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Recovery from a sitewise physical isometry
@@ -18,6 +24,8 @@ positive map on the entire enlarged matrix algebra.
 The construction is uniform in the chain length and applies, in particular,
 to virtual-boundary closures of periodic matrix product operators.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

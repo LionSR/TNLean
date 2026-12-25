@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 
 /-!
 # Matching blocked contractions and the input-tail isometry
@@ -25,6 +28,8 @@ inputs, not that identity itself.
 `IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power`,
 `IsMPUCanonicalFormII.forced_block_simple_contractions`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix
@@ -137,10 +142,9 @@ theorem IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power
 the forced block of length \(JD^2\), with \(J=\max(D^2-1,1)\) and the named
 witnesses \(a=\Phi\), \(b=\rho\) of the convention.
 
-Both contractions refer to the same original tensor and its direct block; no
-source-cut factorization or source-v isometry is asserted. The ambient fixed
-matrix, its positivity and normalization, and the two fixed-vector equations
-are the fields of the convention, so they are no longer restated here.
+Both contractions refer to the same original tensor and its direct block; no source-cut
+factorization or source-v isometry is asserted. The ambient fixed matrix, its positivity and
+normalization, and the two fixed-vector equations are the fields of the convention.
 
 Source: arXiv:1703.09188, Section III.A, lines 397--427. The forced simple
 block is subsequently used in Lemma III.7, lines 550--556; Theorem III.8 uses

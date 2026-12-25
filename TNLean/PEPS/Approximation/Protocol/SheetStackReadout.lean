@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The final reference vector `Ω ⊗ Ξ`
@@ -38,6 +41,8 @@ of the final memory, read on the configurations of the square, is the readout of
   `06-geometry.tex`, lines 39–51 (the final reference `Ω ⊗ Ξ` and the physical outputs) and
   653–681 (the frozen-hole count, the main reference at level one and the discarded factors).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

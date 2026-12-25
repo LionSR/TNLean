@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
 
 /-!
 # Exact fusion of the mixed endpoint MPO
@@ -24,6 +29,8 @@ Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3,
 `REsubmission.tex`, lines 1667--1685, using `fusiontensors`, `eq:orthoW`,
 `fusiontensors2`, `eq:orthoV`, and `eq:F_symbol2`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

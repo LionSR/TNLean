@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
 import TNLean.PEPS.Injectivity.GInjective.GIsometric
+import QICLean.Representation.Character.TensorProduct
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-isometry under contraction of a two-dimensional link
@@ -23,9 +27,7 @@ factors. Documented in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 **Scope restriction (one contracted bond):** The contracted-adjoint results and
 `IsGIsometric.linkContraction_basis` (including its four-leg specialization) contract one
-regular bond between two tensors. Contraction of several shared bonds and the Gram
-identity for regions containing closed virtual cycles remain separate steps.
-Documented in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+regular bond between two tensors. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, Pérez-García, arXiv:1001.3807, Lemma 6.2
 (`lemma:iso:iso-stable-under-concat`), lines 1704–1716 of
@@ -36,6 +38,8 @@ Source: Schuch, Cirac, Pérez-García, arXiv:1001.3807, Lemma 6.2
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation TensorProduct
 open scoped Matrix
@@ -128,7 +132,6 @@ theorem averageMap_dotProduct_of_unitary
   congr 1
   simpa using Equiv.sum_comp (Equiv.inv G) (fun g : G => star x ⬝ᵥ ρ g y)
 end CoordinateAverage
-
 
 section CoordinateCriterion
 

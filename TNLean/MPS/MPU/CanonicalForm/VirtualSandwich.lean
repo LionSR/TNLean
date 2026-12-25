@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import TNLean.MPS.Operator.Unitary.SourceCuts
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Defs
+import QICLean.Kraus.Transfer
 
 /-!
 # Virtual sandwiching of an MPO tensor
@@ -38,6 +41,8 @@ inverse) and the adjunction of unused bond directions (`A` an isometry, `B = Aá´
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Proposition IV.5, lines 773--804,
   and Definitions IV.3 and IV.4, lines 706--724.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Finite-size corrections to the correlator of a normal matrix product state
@@ -28,6 +31,8 @@ the large-`N` limit in arXiv:2307.01696, Supplemental Material, proof of Lemma 2
   powers of `E_A - P`.
 * `Complex.norm_div_sub_div_mul_div_sub_le`: the algebraic perturbation estimate.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace NNReal ENNReal ComplexOrder
   Matrix.Norms.Operator

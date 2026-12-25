@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+module
+
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Canonical projectors of a Hayashi--Markov decomposition
@@ -30,6 +32,8 @@ lines 1364--1368.  Their resolution of the identity is recalled at lines
 * `MPOTensor.EtaStructure.sectorProjection_mul_eq_zero`
 * `MPOTensor.EtaStructure.sum_sectorProjection`
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -87,7 +91,8 @@ private theorem sum_coordinateSectorProjection (hη : EtaStructure rho) :
   · simp [Matrix.sum_apply, coordinateSectorProjection, Matrix.blockProjection,
       Matrix.blockDiagonal'_apply_ne _ _ _ hij, hij]
 
-private noncomputable def basisSectorProjection (hη : EtaStructure rho)
+/-- The projection onto sector `k` in the original basis. -/
+noncomputable def basisSectorProjection (hη : EtaStructure rho)
     (k : Fin hη.m) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.reindex hη.decompB.symm hη.decompB.symm
     (hη.coordinateSectorProjection k)

@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
-import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
 import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Canonical parents of the weighted matrix-unit interpolation
@@ -19,6 +22,8 @@ vectors and is bounded above by the canonical parent projection.
 Source: arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 The argument includes the endpoints, where some bond coefficients vanish.
 -/
+
+@[expose] public section
 
 open MPTensor
 

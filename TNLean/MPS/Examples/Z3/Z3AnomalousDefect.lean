@@ -3,8 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/3` example: the condensation defect `1 ⊕ U ⊕ U†` and its stacked square
@@ -78,6 +82,8 @@ The defect data were first recorded in `Notes/OpenProblemsTN/checks/asym_z3_anom
 §2.5, and checked over `ℤ[ω]` by `Notes/OpenProblemsTN/checks/asym_z3_anomalous_verify.py`;
 they are verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

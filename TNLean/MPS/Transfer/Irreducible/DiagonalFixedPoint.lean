@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Kraus.Transfer
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.Irreducible.Growth.KernelDescent
-import Mathlib.LinearAlgebra.Matrix.IsDiag
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Schwarz.Basic
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible Form II: diagonal positive-definite fixed point
@@ -51,6 +52,8 @@ Kraus families. Generic irreducibility transport is supplied by QICLean.
 This file collects the common conversion from an irreducible TP MPS tensor to
 the conjugate-transposed Kraus family used in cyclic-sector decompositions.
 -/
+
+@[expose] public section
 
 open MPTensor
 

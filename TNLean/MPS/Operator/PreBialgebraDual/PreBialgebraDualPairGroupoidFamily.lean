@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+module
+
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
 
 /-!
 # The pair-groupoid fusion family
@@ -22,6 +24,8 @@ at non-unitary and non-isometric gauges are in `PreBialgebraDualPairGroupoid`.
 * Molnár et al., arXiv:2204.05940v1, Section 4 and Section 6.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B, lines 2463--2466.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -162,22 +166,8 @@ def pairGroupoidFamily (U V : Matrix (Fin 2) (Fin 2) ℂ) (hUV : U * V = 1) (hVU
   fusionMultiplicity _ _ _ := 1
   fusionSynthesis _ _ := (U ⊗ₖ U) * embed * lift V
   fusionAnalysis _ _ := lift U * embedᴴ * (V ⊗ₖ V)
-  analysis_mul_synthesis _ _ := pgConj_WV hUV hVU
-  pairLetter_eq_synthesis_mul_directSum_mul_analysis _ _ i k := pgConj_rec hVU i k
-  pairLetter_mul_synthesis _ _ i k := by
-    rw [pgConj_rec hVU i k, Matrix.mul_assoc, pgConj_WV hUV hVU, Matrix.mul_one]; rfl
-  analysis_mul_pairLetter _ _ i k := by
-    change (lift U * embedᴴ * (V ⊗ₖ V)) *
-        (∑ j : Fin 4, (U * unit (i, j) * V) ⊗ₖ (U * unit (j, k) * V)) =
-      lift (U * unit (i, k) * V) * (lift U * embedᴴ * (V ⊗ₖ V))
-    rw [pgConj_rec hVU i k]
-    calc (lift U * embedᴴ * (V ⊗ₖ V)) *
-          (((U ⊗ₖ U) * embed * lift V) * lift (U * unit (i, k) * V) *
-            (lift U * embedᴴ * (V ⊗ₖ V)))
-        = ((lift U * embedᴴ * (V ⊗ₖ V)) * ((U ⊗ₖ U) * embed * lift V)) *
-            lift (U * unit (i, k) * V) * (lift U * embedᴴ * (V ⊗ₖ V)) := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by rw [pgConj_WV hUV hVU, Matrix.one_mul]
+  analysis_mul_synthesis _ _ := by exact pgConj_WV hUV hVU
+  pairLetter_eq_synthesis_mul_directSum_mul_analysis _ _ i k := by exact pgConj_rec hVU i k
   blockLeftInverse s ik :=
     if ik.1 = ik.2 then V (pair ik.1).1 s.2.1 * U s.2.2 (pair ik.1).2 else 0
   blockLeftInverse_apply c d x y x' y' := by

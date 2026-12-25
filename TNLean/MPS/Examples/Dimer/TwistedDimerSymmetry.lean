@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Hermitian.StateSymmetry
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The twisted quantum dimer: strong and weak Pauli symmetries
@@ -44,6 +50,8 @@ multiplying by the flag sign exchanges the two flag signs `τ_0 = 1`, `τ_1 = Z`
   product operator symmetries and 1D mixed-state phases*
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 noncomputable section
@@ -64,13 +72,13 @@ def sigmaZF : Matrix (Fin 8) (Fin 8) ℂ :=
 def flipLR (i : Fin 8) : Fin 8 :=
   physIdx (bitL i).rev (bitR i).rev (bitF i)
 
-@[simp] private lemma bitL_flipLR (i : Fin 8) : bitL (flipLR i) = (bitL i).rev := by
+@[simp] lemma bitL_flipLR (i : Fin 8) : bitL (flipLR i) = (bitL i).rev := by
   simp [flipLR]
 
-@[simp] private lemma bitR_flipLR (i : Fin 8) : bitR (flipLR i) = (bitR i).rev := by
+@[simp] lemma bitR_flipLR (i : Fin 8) : bitR (flipLR i) = (bitR i).rev := by
   simp [flipLR]
 
-@[simp] private lemma bitF_flipLR (i : Fin 8) : bitF (flipLR i) = bitF i := by
+@[simp] lemma bitF_flipLR (i : Fin 8) : bitF (flipLR i) = bitF i := by
   simp [flipLR]
 
 private lemma flipLR_flipLR (i : Fin 8) : flipLR (flipLR i) = i := by

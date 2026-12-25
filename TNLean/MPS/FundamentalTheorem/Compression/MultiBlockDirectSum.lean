@@ -3,9 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
@@ -49,6 +50,8 @@ is the largest of the nilpotency orders of the blocks, instead of the generic bo
 The compression theorem is Theorem 7.7 (`thm:p5-asymmetric-compression`, §7.5) of
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, lines 495–569.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

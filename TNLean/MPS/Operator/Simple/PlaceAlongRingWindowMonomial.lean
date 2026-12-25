@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
-import TNLean.MPS.Operator.Simple.CommutingForm
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Periodic placement of monomial local operators
@@ -19,6 +22,8 @@ and its phase is the local phase evaluated on the extracted window.
 For a two-site window at `j`, the extracted window is $(s_j,s_{j+1})$ and the
 replacement changes exactly the sites $j$ and $j+1$.
 -/
+
+@[expose] public section
 
 noncomputable section
 

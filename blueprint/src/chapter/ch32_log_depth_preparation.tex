@@ -105,51 +105,6 @@ remaining eigenvalues have modulus strictly less than $1$.
     the square root is continuous on positive semidefinite matrices.
 \end{proof}
 
-\begin{lemma}[Scalar lower bound for the square root]
-    \label{thm:ldp_sqrt_scalar_lower_bound}
-    \lean{CFC.algebraMap_sqrt_le_sqrt}
-    \leanok
-    Let $b$ be an element of a C$^*$-algebra and $c\ge0$ a real number with
-    $b\ge c\,\Id$. Then $\sqrt b\ge\sqrt c\,\Id$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Scalar lower bound for the square
-        root'']{QICLean2026Blueprint}.
-    The element $\sqrt c\,\Id$ is positive and its square is $c\,\Id\le b$, so
-    operator monotonicity of the square root gives
-    $\sqrt c\,\Id=\sqrt{c\,\Id}\le\sqrt b$.
-\end{proof}
-
-\begin{lemma}[One-sided bounds for the square root above a scalar floor]
-    \label{lem:ldp_sqrt_floor_bounds}
-    \lean{CFC.sq_sqrt_add_algebraMap, CFC.sqrt_sub_sqrt_le_algebraMap_of_le,
-        CFC.sqrt_sub_sqrt_le_algebraMap_of_le'}
-    \leanok
-    Let $a,b$ be positive elements of a C$^*$-algebra, and let $c,s\ge0$ be
-    real numbers with $b\ge c\,\Id$. Write $\varepsilon=\lVert a-b\rVert$.
-    \begin{enumerate}
-        \item If $\varepsilon\le2s\sqrt c+s^2$, then $\sqrt a-\sqrt b\le s$.
-        \item If $s\le\sqrt c$ and $\varepsilon+s^2\le2s\sqrt c$, then
-              $\sqrt b-\sqrt a\le s$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ldp_sqrt_scalar_lower_bound}
-    This is~\cite[``One-sided bounds for the square root above a scalar
-        floor'']{QICLean2026Blueprint}.
-    For every real $t$,
-    $(\sqrt b+t)^2=b+2t\sqrt b+t^2$. By
-    Lemma~\ref{thm:ldp_sqrt_scalar_lower_bound}, $\sqrt b\ge\sqrt c$, and
-    $-\varepsilon\le a-b\le\varepsilon$. For the first bound,
-    $(\sqrt b+s)^2\ge b+2s\sqrt c+s^2\ge b+\varepsilon\ge a$. For the second,
-    $\sqrt b-s\ge\sqrt c-s\ge0$ and
-    $(\sqrt b-s)^2\le b-2s\sqrt c+s^2\le a+\varepsilon+s^2-2s\sqrt c\le a$.
-    Operator monotonicity of the square root gives $\sqrt a\le\sqrt b+s$ and
-    $\sqrt b-s\le\sqrt a$.
-\end{proof}
-
 \begin{lemma}[H\"older bound for the square root]
     \label{thm:ldp_sqrt_holder}
     \lean{CFC.norm_sqrt_sub_sqrt_le, CFC.sqrt_le_sqrt_add_sqrt_norm_sub}
@@ -161,59 +116,11 @@ remaining eigenvalues have modulus strictly less than $1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:ldp_sqrt_floor_bounds}
     Write $\varepsilon=\lVert a-b\rVert$ and $s=\sqrt\varepsilon$. The first
-    bound of Lemma~\ref{lem:ldp_sqrt_floor_bounds} with $c=0$ gives
+    bound of Lemma~\cite[``One-sided bounds for the square root above a scalar floor'']{QICLean2026Blueprint} with $c=0$ gives
     $\sqrt a-\sqrt b\le s$, since $\varepsilon=s^2$. Exchanging $a$ and $b$
     gives $\sqrt b-\sqrt a\le s$. Since $\sqrt a-\sqrt b$ is self-adjoint and
     lies between $-s$ and $s$, its norm is at most $s$.
-\end{proof}
-
-\begin{lemma}[Square root near a positive definite element]
-    \label{thm:ldp_sqrt_lipschitz}
-    \lean{CFC.norm_sqrt_sub_sqrt_le_div}
-    \leanok
-    Let $a,b$ be positive elements of a C$^*$-algebra with $b\ge c\,\Id$ for
-    a real number $c>0$. Then
-    $\lVert\sqrt a-\sqrt b\rVert\le\lVert a-b\rVert/\sqrt c$.
-    For matrices and the Frobenius norm, the corresponding bound with the
-    smallest eigenvalue of $\sqrt b$ in place of $\sqrt c$ is
-    \cite[App.~B3, eqs.~(S27)--(S31)]{Murota2026ExactLogDepth}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ldp_sqrt_holder,lem:ldp_sqrt_floor_bounds}
-    This is~\cite[``Square root near a positive definite
-        element'']{QICLean2026Blueprint}.
-    Write $\varepsilon=\lVert a-b\rVert$. If $\varepsilon>c$, the bound
-    $\lVert\sqrt a-\sqrt b\rVert\le\sqrt\varepsilon$ of
-    Lemma~\ref{thm:ldp_sqrt_holder} suffices, since
-    $\sqrt\varepsilon\le\varepsilon/\sqrt c$. Otherwise let
-    $s=\varepsilon/\sqrt c\le\sqrt c$, so that $2s\sqrt c=2\varepsilon$ and
-    $s^2\le\varepsilon$. Both hypotheses of
-    Lemma~\ref{lem:ldp_sqrt_floor_bounds} hold, so
-    $\sqrt b-s\le\sqrt a\le\sqrt b+s$, that is,
-    $\lVert\sqrt a-\sqrt b\rVert\le s$.
-\end{proof}
-
-\begin{lemma}[Lipschitz constant of the square root at an invertible positive element]
-    \label{thm:ldp_sqrt_lipschitz_constant}
-    \lean{IsStrictlyPositive.exists_norm_sqrt_sub_sqrt_le}
-    \leanok
-    Let $b$ be a positive invertible element of a C$^*$-algebra. There is a
-    real number $K\ge0$ such that
-    $\lVert\sqrt a-\sqrt b\rVert\le K\lVert a-b\rVert$ for every positive
-    element $a$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ldp_sqrt_lipschitz}
-    This is~\cite[``Lipschitz constant of the square root at an invertible
-        positive element'']{QICLean2026Blueprint}.
-    If the algebra is zero, take $K=0$. Otherwise the spectrum of $b$ is a
-    compact subset of $(0,\infty)$, so $b\ge c\,\Id$ for some real $c>0$, and
-    Lemma~\ref{thm:ldp_sqrt_lipschitz} gives the bound with
-    $K=1/\sqrt c$.
 \end{proof}
 
 \begin{lemma}[Rate of convergence of the positive part]
@@ -254,7 +161,6 @@ remaining eigenvalues have modulus strictly less than $1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_sqrt_lipschitz_constant}
     Let $a<1$ with $a\le\lvert\lambda_2\rvert$. If
     $0<\lvert\lambda_2\rvert<1$, then
     $r=\lvert\lambda_2\rvert^{\gamma}>\lvert\lambda_2\rvert\ge a$,
@@ -288,7 +194,7 @@ remaining eigenvalues have modulus strictly less than $1$.
         =\lVert\mathcal B_q^\dagger\mathcal B_q-\rho^{\mathsf T}\otimes\Id\rVert
         \le Kr^q$. Since
     $P_\infty^2=\rho^{\mathsf T}\otimes\Id$ is positive definite,
-    Lemma~\ref{thm:ldp_sqrt_lipschitz_constant} gives $L\ge0$ with
+    Lemma~\cite[``Lipschitz constant of the square root at an invertible positive element'']{QICLean2026Blueprint} gives $L\ge0$ with
     $\lVert P_q-P_\infty\rVert\le LKr^q$, so $K'=LK$.
 \end{proof}
 %% The source applies ||sqrt X - sqrt Y|| <= ||X - Y||^{1/2}, which halves the
@@ -810,40 +716,6 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
     Lemma~\ref{lem:ldp_log_threshold_error} with $x=q/a$ gives the bound.
 \end{proof}
 
-\begin{lemma}[Powers of a perturbed idempotent without first-order term]
-    \label{thm:ldp_idempotent_second_order}
-    \lean{IsIdempotentElem.norm_trace_add_pow_sub_le_of_le,
-        IsIdempotentElem.norm_trace_add_pow_sub_le}
-    \leanok
-    Let $e$ be an idempotent of a normed ring, $f=1-e$, and let $Z$ satisfy
-    $eZe=0$ and $\lVert fZe\rVert,\lVert eZf\rVert,\lVert fZf\rVert\le z\le1/2$.
-    Let $\Tr$ be additive with $\Tr(xy)=\Tr(yx)$ and
-    $\lvert\Tr x\rvert\le K\lVert x\rVert$. Then for $M\ge2$,
-    \begin{align}
-        \bigl\lvert\Tr(e+Z)^M-\Tr e\bigr\rvert
-         & \le K\bigl(\lVert e\rVert+3\lVert f\rVert\bigr)\,2Mz^2\,e^{2Mz^2}.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Powers of a perturbed idempotent without first-order
-        term'']{QICLean2026Blueprint}.
-    Put $T=e+Z$, $W=fZf$, $\beta=\lVert fZe\rVert$, $\beta'=\lVert eZf\rVert$,
-    $\zeta=\lVert W\rVert$, and $\rho=1+\beta\beta'/(1-\zeta)$. For $P\in\{e,f\}$
-    the blocks $x_M=PT^Me$ and $y_M=PT^Mf$ satisfy
-    $x_{M+1}=x_M+y_M\,fZe$ and $y_{M+1}=x_M\,eZf+y_MW$, because $eTe=e$.
-    Induction on $M$ gives $\lVert eT^Me-e\rVert\le\lVert e\rVert(\rho^M-1)$ and
-    $\lVert eT^Mf\rVert\le\lVert e\rVert\beta'\rho^M/(1-\zeta)$, and also
-    $\lVert fT^Me\rVert\le\lVert f\rVert\beta(\rho^M-\zeta^M)/(1-\zeta)$ and
-    $\lVert fT^Mf-fW^M\rVert\le\lVert f\rVert\beta\beta'(\rho^M-\zeta^M)/(1-\zeta)^2$.
-    Since $\Tr x=\Tr(exe)+\Tr(fxf)$, it follows that $\Tr T^M-\Tr e$ is the sum of
-    the traces of $eT^Me-e$, of $fT^Mf-fW^M$, and of $fW^M$, the last of norm at
-    most $\lVert f\rVert\zeta^M\le\lVert f\rVert z^2$. With $z\le1/2$ one has
-    $\rho\le1+2z^2$ and $\beta\beta'/(1-\zeta)^2\le4z^2$, and
-    $(1+2z^2)^M-1\le2Mz^2e^{2Mz^2}$.
-\end{proof}
-
 \begin{lemma}[Overlap of the positive part with the fixed point, to second order]
     \label{thm:ldp_positive_part_overlap_second_order}
     \lean{MPSTensor.exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq,
@@ -851,7 +723,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
         MPSTensor.transferMatrix_fixedPointTensor_mul_mul,
         MPSTensor.inner_sqrtWeightLM, MPSTensor.exists_norm_map_polarPosTensor_sub_le}
     \leanok
-    \uses{thm:ldp_idempotent_second_order,thm:ldp_positive_part_rate,def:prep_fixed_point_tensor,thm:ldpolar_blocked_transfer}
+    \uses{thm:ldp_positive_part_rate, def:prep_fixed_point_tensor, thm:ldpolar_blocked_transfer}
     Let $A$ be normal in the gauge~(\ref{eq:ldp_normal_gauge}) with correlation
     length $\xi$, and let $0<\gamma<1$. There is $C>0$ such that for all $q$ and
     all $M\ge2$ with $Cy<1$, where $y=M\,e^{-2\gamma q/\xi}$,
@@ -888,7 +760,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
     $\lvert1-\alpha\rvert\le\lVert v_q-v_\infty\rVert$. Write
     $\tau_q=\alpha(\tau_\infty+Z)$. Then $\tau_\infty Z\tau_\infty=0$ and
     $\lVert Z\rVert=O(e^{-\gamma q/\xi})$, so
-    Lemma~\ref{thm:ldp_idempotent_second_order} bounds
+    Lemma~\cite[``Powers of a perturbed idempotent without first-order term'']{QICLean2026Blueprint} bounds
     $\lvert\Tr(\tau_\infty+Z)^M-1\rvert$ by a multiple of $y\,e^{c y}$, and
     $\lvert\alpha\rvert^M\ge1-M(1-\lvert\alpha\rvert)$ is at least $1$ minus a
     multiple of $y$.
@@ -1152,7 +1024,8 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry,thm:ldp_sequential_factorization,lem:seqanc_staircase,thm:qc_bounded_unitary_two_site_gates,lem:qc_parallel_circuits,lem:qc_placed_operators}
+    \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization,
+        lem:seqanc_staircase}
     The case $D=0$ is trivial. If $d\ge2$ then $D<d^D$. If $d\le1$ and
     $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^q$, which
     forces $d=D=1$. In either case $D\le d^D$, so each bond index can be
@@ -1173,7 +1046,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
     next, sends $\ket{0\cdots0}$ to
     $\bigotimes_k\ket\omega_{R_kL_{k+1}}\ket0_{C_k}$
     \cite[eq.~(12)]{Malz2024Preparation}; by
-    Theorem~\ref{thm:qc_bounded_unitary_two_site_gates} it has constant depth.
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint} it has constant depth.
     On each block $k$, in parallel, a unitary $U_k$ with
     $U_k\ket{l,0,r}=V_{\ell_k}\ket{l,r}$ is applied, as in
     Lemma~\ref{thm:ldp_unitary_implementing_isometry}. SWAP
@@ -1186,7 +1059,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
     followed by one unitary on the first $2D$ sites
     \cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}. Each
     of them has bounded depth by
-    Theorem~\ref{thm:qc_bounded_unitary_two_site_gates}, so $U_k$ has depth
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, so $U_k$ has depth
     $O(\ell_k)\le O(L)$, and circuits on disjoint blocks run in the same layers.
     A configuration contributes to the pair layer applied to $\ket{0\cdots0}$
     only if it carries a pair on every window and $\ket0$ elsewhere, which
@@ -1245,7 +1118,8 @@ Chapter~\ref{ch:local_quantum_circuits}.
         MPSPreparation.exists_isPreparedInDepth_of_norm_eq_one,
         MPSTensor.norm_normalizedMPVState}
     \leanok
-    \uses{thm:ldp_approximating_state_depth,def:ldp_block_isometry_state,lem:ldp_block_isometry_state_overlap,thm:qc_bounded_unitary_two_site_gates,def:qc_local_circuit}
+    \uses{thm:ldp_approximating_state_depth, def:ldp_block_isometry_state,
+        lem:ldp_block_isometry_state_overlap, def:qc_local_circuit}
     There is $C$, depending only on $d$ and $D$, such that for every tensor $A$
     and every $N\ge3D$ for which the $N$-site blocked tensor is injective and
     $\ket{\phi_N(A)}\neq0$, the normalized state $\ket{\phi_N}$ is prepared
@@ -1265,7 +1139,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
     Lemma~\ref{thm:ldp_approximating_state_depth} with $M=1$ and $L=N$ gives
     the first statement. For the second, a unit vector $\ket\psi$ is the first
     column of a unitary, which by
-    Theorem~\ref{thm:qc_bounded_unitary_two_site_gates} is a product of at
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint} is a product of at
     most $K_N$ gates on neighbouring sites; take $K=\sum_{N\le n_0}K_N$.
 \end{proof}
 
@@ -1287,37 +1161,19 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge,lem:ldp_normalized_state_rescaling,thm:ldp_block_approximation_error,thm:ldp_approximating_state_depth,thm:ldp_short_chain_preparation,lem:ldp_periodic_state_nonzero,lem:ldp_block_isometry_state_overlap,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective,thm:gauge_invariance_normal,thm:normality_rescaling_invariance,thm:is_normal_tensor_of_is_normal_left_canonical,thm:eigenvalue_bound,thm:primitive_fixed_point_trace_normalization,thm:transfer_channel}
-    Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) as in the proof of
-    Lemma~\ref{thm:ldp_depth_upper_bound_divisible} gives a fixed point $\sigma$,
-    a bound $t<1$ on the moduli of the eigenvalues other than $1$, and
-    $r=-\log t$, while leaving the error unchanged by
-    Lemma~\ref{lem:ldp_normalized_state_rescaling}. Let $K$ be the constant of
-    Lemma~\ref{thm:ldp_block_approximation_error} at $\gamma=1/2$, so the error
-    is at most $KMe^{-rq}$, and let $L_0$ be a length at which the blocked
-    tensor is injective. Put $a=1/r$, $b=\max(\log K,0)/r+L_0+3D+1$,
-    $Q=a\log(N/\varepsilon)+b$ and $q=\lceil Q\rceil$, so $Q\le q<2Q$ and
-    $Q\le(a+b/\log2)\log(N/\varepsilon)$.
-
-    If $q\le N$, write $N=(M-1)q+q'$ with $M=\lfloor N/q\rfloor$ and
-    $q'=q+(N\bmod q)$, so $q\le q'<2q$, and cut the ring into $M-1$ blocks of
-    length $q$ followed by one of length $q'$, as in the Supplemental Material
-    of \cite{Malz2024Preparation}, also used in its lower-bound proof of
-    Theorem~1. All blocked tensors are
-    injective since $q\ge L_0$, and
-    Lemma~\ref{thm:ldp_block_approximation_error} gives error at most
-    $KMe^{-rq}\le KNe^{-rQ}=Ke^{-rb}\varepsilon\le\varepsilon$. By
-    Lemma~\ref{thm:ldp_approximating_state_depth} with $L=2q$ the depth is at
-    most $2Cq\le4CQ$.
-
-    If $N<q$, then $N<Q$. If $N\ge L_0+3D$, the state $\ket{\phi_N}$ is prepared
-    exactly in depth at most $C'N\le C'Q$ by
-    Lemma~\ref{thm:ldp_short_chain_preparation}; otherwise $N$ is bounded by a
-    constant depending only on $A$, and the same theorem prepares $\ket{\phi_N}$
-    exactly in depth at most $K'\le(K'/\log2)\log(N/\varepsilon)$. In every case
-    the depth is at most
-    $c\log(N/\varepsilon)$ with $c=(4C+C')(a+b/\log2)+K'/\log2$. The second
-    statement follows from Lemma~\ref{lem:ldp_periodic_state_nonzero}.
+    \uses{lem:ldp_normal_tensor_accuracy, thm:ldp_short_chain_preparation,
+        lem:ldp_periodic_state_nonzero}
+    This is Lemma~\ref{lem:ldp_normal_tensor_accuracy} for unitary circuits and
+    $f(x)=x$; unit vectors on rings of bounded length are prepared in bounded
+    depth by Lemma~\ref{thm:ldp_short_chain_preparation}. In detail, the block
+    length is $q=\lceil a\log(N/\varepsilon)+b\rceil$ with $a$ and $b$ depending
+    only on $A$. If $q\le N$, the ring is cut into $M=\lfloor N/q\rfloor$ blocks,
+    all of length $q$ except the last one, of length $q+(N\bmod q)<2q$, as in the
+    Supplemental Material of \cite{Malz2024Preparation}, also used in its
+    lower-bound proof of Theorem~1. If $N<q$, the state $\ket{\phi_N}$ is
+    prepared exactly, as a single block or in bounded depth. For $d=0$ the
+    periodic states vanish. The second statement follows from
+    Lemma~\ref{lem:ldp_periodic_state_nonzero}.
 \end{proof}
 
 \begin{lemma}[The periodic state does not vanish on long chains]
@@ -1396,16 +1252,16 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_depth_upper_bound,lem:ldp_periodic_state_nonzero,lem:qc_circuit_inverse_composition,lem:qc_preparation_from_zero,lem:ldp_error_triangle}
+    \uses{thm:ldp_depth_upper_bound, lem:ldp_periodic_state_nonzero, lem:ldp_error_triangle}
     By Theorem~\ref{thm:ldp_depth_upper_bound} with error $\varepsilon/4$ and
-    Lemma~\ref{lem:qc_preparation_from_zero}, there are local circuits $U_A$,
+    Theorem~\cite[``Preparation from a product basis vector'']{QICLean2026Blueprint}, there are local circuits $U_A$,
     $U_B$ and unit vectors $\psi_A=aU_A\ket{0\cdots0}$,
     $\psi_B=bU_B\ket{0\cdots0}$ with $\varepsilon(\psi_A,\hat\phi_N(A))$ and
     $\varepsilon(\psi_B,\hat\phi_N(B))$ at most $\varepsilon/4$, of depths
     $T_A$ and $T_B$, each at most a constant times
     $\log(4N/\varepsilon)\le3\log(N/\varepsilon)$. Put $U=U_BU_A^\dagger$, a
     local circuit of depth $T_A+T_B$ by
-    Lemma~\ref{lem:qc_circuit_inverse_composition}. Then $U\psi_A=(a/b)\psi_B$ is a unit
+    Theorem~\cite[``Identity, composition and inverse'']{QICLean2026Blueprint}. Then $U\psi_A=(a/b)\psi_B$ is a unit
     vector, and since $U$ is unitary,
     $\varepsilon(U\hat\phi_N(A),(a/b)\psi_B)=\varepsilon(\hat\phi_N(A),\psi_A)$.
     Lemma~\ref{lem:ldp_error_triangle} gives
@@ -1538,7 +1394,7 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
     \label{lem:ldp_normal_gap}
     \lean{MPSTensor.exists_eigenvalue_norm_le_of_isNormal}
     \leanok
-    \uses{thm:is_normal_tensor_of_is_normal_left_canonical,thm:transfer_channel,thm:eigenvalue_bound}
+    \uses{thm:is_normal_tensor_of_is_normal_left_canonical, thm:eigenvalue_bound}
     For a normal left-canonical tensor $A$ with $D\geq1$ there is $0<t<1$
     bounding the moduli of the eigenvalues other than $1$ of $\E_A$.
 \end{lemma}
@@ -1583,7 +1439,10 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge,thm:ldp_depth_upper_bound_slope,lem:ldp_depth_log_window,lem:ldp_normal_gap,thm:normality_rescaling_invariance,thm:gauge_invariance_normal,thm:is_normal_tensor_of_is_normal_left_canonical,thm:eigenvalue_bound,thm:primitive_fixed_point_trace_normalization,thm:transfer_channel}
+    \uses{thm:normalized_primitive_gauge, thm:ldp_depth_upper_bound_slope,
+        lem:ldp_depth_log_window, lem:ldp_normal_gap, thm:normality_rescaling_invariance,
+        thm:gauge_invariance_normal, thm:is_normal_tensor_of_is_normal_left_canonical,
+        thm:eigenvalue_bound, thm:primitive_fixed_point_trace_normalization}
     A gauge transformation and a rescaling bring $A$ into the
     gauge~(\ref{eq:ldp_normal_gauge}) by
     Lemma~\ref{thm:normalized_primitive_gauge}, and the positive definite
@@ -1596,7 +1455,7 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
     Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} its transfer
     map is primitive, so $1$ is its only eigenvalue of modulus $1$. The gauge is
     left canonical, so the transfer map is a channel by
-    Theorem~\ref{thm:transfer_channel}, and all its eigenvalues have modulus at
+    Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}, and all its eigenvalues have modulus at
     most $1$ by Lemma~\ref{thm:eigenvalue_bound},
     and finitely many of them give a bound $0<t<1$ on the
     moduli of the other eigenvalues. With $\xi=-1/\log t>0$,
@@ -1751,44 +1610,6 @@ $A$ along $w$.
     $R_{ij}\neq0$.
 \end{proof}
 
-\begin{lemma}[Exponential sums on windows]
-    \label{lem:ldp_vandermonde_window}
-    \lean{Complex.exists_window_le_norm_sum_mul_pow}
-    \leanok
-    Let $\mu_1,\dots,\mu_K$ be distinct complex numbers of modulus one and
-    $a\in\C^K$ nonzero. There is $c_0>0$ such that for every integer $t\ge0$
-    some $u\in\{0,\dots,K-1\}$ satisfies
-    $\bigl\lvert\sum_{j=1}^Ka_j\mu_j^{\,t+u}\bigr\rvert\ge c_0$. This gives
-    the lower bound of (\ref{eq:ldp_vandermonde_window}) for some positive
-    constant $c_0$, not necessarily the explicit constant displayed there.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The Vandermonde map $v\mapsto(\sum_jv_j\mu_j^{\,u})_{0\le u<K}$ is
-    injective, so it is bounded below on $\C^K$. The vector
-    $(a_j\mu_j^t)_j$ has the maximum norm of $a$.
-\end{proof}
-
-\begin{lemma}[Expectations in overlapping states]
-    \label{lem:ldp_expectation_overlap}
-    \lean{LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le}
-    \leanok
-    For a Hermitian operator $Z$ and unit vectors $\phi,\psi$, with
-    $\sigma_\chi(Z)=\lVert(Z-\langle Z\rangle_\chi)\chi\rVert$, the inequality
-    (\ref{eq:ldp_expectation_overlap}) holds:
-    $\lvert\braket{\phi}{\psi}\rvert\,
-        \lvert\langle Z\rangle_\phi-\langle Z\rangle_\psi\rvert
-        \le\sigma_\phi(Z)+\sigma_\psi(Z)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since $\langle Z\rangle_\phi$ is real,
-    $(\langle Z\rangle_\phi-\langle Z\rangle_\psi)\braket{\phi}{\psi}
-        =\bra{\phi}(Z-\langle Z\rangle_\psi)\ket{\psi}
-        -\bra{\phi}(Z-\langle Z\rangle_\phi)\ket{\psi}$, and applying the
-    Cauchy--Schwarz inequality to both terms yields the bound.
-\end{proof}
-
 \begin{lemma}[Hermitian observables for the second eigenvalue]
     \label{lem:ldp_hermitian_observables}
     \lean{MPSTensor.exists_hermitian_vector_functional_compl_pow,
@@ -1832,7 +1653,8 @@ $A$ along $w$.
         MPSTensor.mpvConnectedCorrelator_eq_of_compl,
         Complex.norm_div_sub_div_mul_div_sub_le,
         Matrix.norm_linearMap_trace_le_mul_norm,
-        MPSTensor.exp_neg_div_correlationLength_le_norm_pow}
+        MPSTensor.exp_neg_div_correlationLength_le_norm_pow,
+        MPSTensor.exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le}
     \leanok
     \uses{lem:ldp_two_window_trace,thm:wielandt_proposition_three,def:correlation_length}
     Let $A$ be in the gauge (\ref{eq:ldp_normal_gauge}), with the products of
@@ -1860,6 +1682,13 @@ $A$ along $w$.
               depending only on $D$ times its operator norm, and
               $e^{-(s-1)/\xi}\le\lvert\lambda_2\rvert^t$ whenever $t+1\le s$ and
               $0<\lvert\lambda_2\rvert<1$.
+        \item For $\lvert\lambda_2\rvert<r\le1$ and $M\ge0$ there is $C>0$ such
+              that for all operators $X,Y$ of norm at most $M$ on windows of
+              $w$ sites, separated by $t\ge1$ and $n\ge1$ sites around the
+              ring, $\lvert G_\infty\rvert\le Cr^t$, and the connected
+              correlator on the ring of $2w+t+n$ sites differs from
+              $G_\infty$ by at most $Cr^n$. The constant does not depend on
+              $w$, $t$, $n$, $X$ or $Y$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -1872,7 +1701,12 @@ $A$ along $w$.
     trace formula of Lemma~\ref{lem:ldp_two_window_trace} and into the
     one-point functions and the normalization. Part (3) is elementary
     algebra with $\lvert1/z\rvert\le2$, and part (4) expands the trace in
-    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$.
+    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$. For (5), the
+    norm of $\E_X$ is at most $D^3\lVert X\rVert$, so by (1) and (4) the
+    numbers $\alpha$, $\beta$ are bounded by a constant $K$, $G_\infty$ by
+    $Kr^t$, and each correction in (2) by $\varepsilon=Kr^n$. If
+    $\varepsilon\le\tfrac12$, apply (3); otherwise the correlator is at most
+    $2M^2$ and the difference at most $2(2M^2+K)\varepsilon$.
 \end{proof}
 
 \begin{lemma}[Exponentially decaying correlations]
@@ -1915,7 +1749,10 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:transfer_map,lem:ldp_observable_transfer_products,lem:ldp_observable_transfer_surjective,lem:ldp_two_window_trace,lem:ldp_hermitian_observables,lem:ldp_finite_size_correction,lem:ldp_vandermonde_window,thm:wielandt_proposition_three}
+    \uses{def:transfer_map, lem:ldp_observable_transfer_products,
+        lem:ldp_observable_transfer_surjective, lem:ldp_two_window_trace,
+        lem:ldp_hermitian_observables, lem:ldp_finite_size_correction,
+        thm:wielandt_proposition_three}
     With the inserted transfer maps $\E_X$ defined before
     Lemma~\ref{lem:ldp_observable_transfer_surjective}, and for operators
     $X,Y$ on consecutive blocks,
@@ -1944,7 +1781,8 @@ $A$ along $w$.
     formula gives $\lVert(\E_A-P)^n\rVert\le C_rr^n$. Replacing the last power
     $\E_A^{\,N-s-L+1}$ by $P$, and likewise in the normalization
     $\operatorname{tr}\E_A^{\,N}$ and in the one-point functions, changes
-    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$, which is at most
+    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$
+    (Lemma~\ref{lem:ldp_finite_size_correction}), which is at most
     $C_{X,Y}\,r^{2(s-L-1)}$ when $N\ge3s$. The remaining term is
     \begin{align}
         G_\infty(X,Y;s)
@@ -2063,7 +1901,8 @@ $A$ along $w$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_decaying_correlations,lem:ldp_expectation_overlap,thm:wielandt_proposition_three,lem:ldp_window_averages,thm:ldp_depth_lower_bound_gauge,lem:ldp_normal_gauge_reduction}
+    \uses{thm:ldp_decaying_correlations, thm:wielandt_proposition_three, lem:ldp_window_averages,
+        thm:ldp_depth_lower_bound_gauge, lem:ldp_normal_gauge_reduction}
     We may assume that $A$ is in the gauge (\ref{eq:ldp_normal_gauge}). Since
     $A$ is normal, $\E_A$ is strongly irreducible
     (Lemma~\ref{thm:wielandt_proposition_three}), so its spectral radius
@@ -2214,10 +2053,11 @@ $A$ along $w$.
         MPSTensor.norm_toContinuousLinearMap_physicalObservableTransfer_le,
         MPSPreparation.norm_sub_inner_smul_sq_le,
         MPSPreparation.norm_sub_inner_smul_sq_le_of_isPreparedInDepth,
+        MPSTensor.HasAverageDeviationBound,
         MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt,
         MPSPreparation.isGraphSeparated_window}
     \leanok
-    \uses{lem:ldp_two_window_trace,lem:ldp_finite_size_correction,lem:qc_light_cone_correlations}
+    \uses{lem:ldp_two_window_trace, lem:ldp_finite_size_correction}
     Let $A$ be in the gauge (\ref{eq:ldp_normal_gauge}), with the products of
     $L$ matrices spanning $\MN{D}$, and let $\lvert\lambda_2\rvert<r<1$ and
     $M\ge0$. For an operator $X$ on $(\C^d)^{\otimes w}$ let $X^{(k)}$ act on
@@ -2254,13 +2094,13 @@ $A$ along $w$.
     the offset and the trace absorbs it. For (2), the entry of $\E_X$ applied
     to a matrix unit is $\bra{p}X\ket{q}$ for vectors $p,q$ of entries of
     products of matrices of $A$, and $\sum_i(A^i)^\dagger A^i=\Id$ makes their
-    norms at most one. Part (3) substitutes $\E_A^{\,k}=P+(\E_A-P)^k$ into
-    the trace formulas, as in Lemma~\ref{lem:ldp_finite_size_correction}. For
+    norms at most one. Part (3) adds the two bounds of
+    Lemma~\ref{lem:ldp_finite_size_correction}(5). For
     (4) and (5), $\lVert(Z-\langle Z\rangle)\chi\rVert^2$ is the double sum
     of $c_kc_l$ times the connected correlations of $X^{(k)}$ and $X^{(l)}$;
     in $\ket{\phi_N}$ these are bounded by (3) with $g\ge l-k$ and
     $g'\ge n-l+k$, and in $\ket{\psi}$ they vanish for $k\ne l$ by
-    Lemma~\ref{lem:qc_light_cone_correlations}, since the windows are at
+    Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}, since the windows are at
     least $2T$ sites apart on both sides.
 \end{proof}
 
@@ -2298,7 +2138,7 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_decaying_correlations,lem:ldp_expectation_overlap,lem:ldp_window_averages,lem:qc_light_cone_correlations}
+    \uses{thm:ldp_decaying_correlations, lem:ldp_window_averages}
     Part (1) is the argument of the proof of
     Theorem~\ref{thm:ldp_depth_lower_bound} from its second paragraph on, with $s'\le s_0+2T+L+2$,
     $\Delta\le(s_0+2L+4)(T+1)$ and $n\ge N/(2\Delta)$. Squaring

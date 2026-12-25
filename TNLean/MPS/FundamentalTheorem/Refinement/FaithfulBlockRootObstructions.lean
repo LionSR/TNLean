@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Analysis.Real.ComplexSqrt
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
-import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Channel.Schwarz.Closure
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Sharp minimal supplied-root obstructions for Theorem 4.1 (`D = 3` non-faithful and `D = 6`)
@@ -34,6 +40,8 @@ Documents explicit non-faithful (`D = 3`) and faithful multi-block irreducible-f
 channel square roots whose Choi rank exceeds that of their square, clarifying the exact boundary
 of the root-rank lemma in `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators Pointwise ComplexOrder
@@ -122,7 +130,7 @@ Without faithfulness, a qutrit channel can strictly decrease Choi rank upon squa
 `rootChannel` has Choi rank `4 > 3 = choiRank (rootChannel ^ 2)`, proving faithfulness is necessary
 at `D = 3` (whereas `D ≤ 2` holds unconditionally). Because `rootChannel ^ 2` is idempotent, the
 minimal three-letter target tensor is nevertheless `2`-refinable via itself. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem nonFaithful_qutrit_supplied_root_obstruction :
     let F := NonFaithfulQutritObstruction.rootChannel
     let B := NonFaithfulQutritObstruction.targetTensor
@@ -147,14 +155,22 @@ theorem nonFaithful_qutrit_supplied_root_obstruction :
   have hRankF : Channel.choiRank rootChannel = 4 := by
     rw [rootChannel, choiRank_diagChannelMap matP hPnn,
       show (Finset.univ.filter fun q : Fin 3 × Fin 3 => matP q.1 q.2 ≠ 0) =
-        {(1, 0), (2, 0), (2, 1), (2, 2)} by ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
-          norm_num [matP]]
+        {(1, 0), (2, 0), (2, 1), (2, 2)} from
+        Finset.ext fun q => (Finset.mem_filter_univ q).trans <| match q with
+          | (0, 0) | (0, 1) | (0, 2) | (1, 1) | (1, 2) =>
+            iff_of_false (fun h => h rfl) (by decide)
+          | (1, 0) | (2, 0) => iff_of_true (inv_ne_zero two_ne_zero) (by decide)
+          | (2, 1) | (2, 2) => iff_of_true one_ne_zero (by decide)]
     decide
   have hRankSq : Channel.choiRank (Kraus.mapLM targetTensor) = 3 := by
     rw [hSqEq, rootChannel, ← diagChannelMap_pow matP (by norm_num), matP_sq,
       choiRank_diagChannelMap _ (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [matPSq]),
       show (Finset.univ.filter fun q : Fin 3 × Fin 3 => matPSq q.1 q.2 ≠ 0) =
-        {(2, 0), (2, 1), (2, 2)} by ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;> norm_num [matPSq]]
+        {(2, 0), (2, 1), (2, 2)} from
+        Finset.ext fun q => (Finset.mem_filter_univ q).trans <| match q with
+          | (0, 0) | (0, 1) | (0, 2) | (1, 0) | (1, 1) | (1, 2) =>
+            iff_of_false (fun h => h rfl) (by decide)
+          | (2, 0) | (2, 1) | (2, 2) => iff_of_true one_ne_zero (by decide)]
     decide
   have hNoFix (T : Module.End ℂ (Matrix (Fin 3) (Fin 3) ℂ)) (h0 : ∀ ρ, (T ρ) 0 0 = 0) :
       ¬ ∃ ρ : Matrix (Fin 3) (Fin 3) ℂ, ρ.PosDef ∧ T ρ = ρ := by
@@ -201,6 +217,20 @@ noncomputable def blockB : MPSTensor 8 3
   | 6 => Matrix.single 0 2 Complex.invSqrtTwo
   | 7 => Matrix.single 1 2 Complex.invSqrtTwo
   | _ => 0
+
+private theorem blockA_apply :
+    blockA 0 = Matrix.single 2 0 1 ∧ blockA 1 = Matrix.single 2 1 1 ∧
+      blockA 2 = Matrix.single 0 2 Complex.invSqrtTwo ∧
+      blockA 3 = Matrix.single 1 2 Complex.invSqrtTwo ∧
+      blockA 4 = 0 ∧ blockA 5 = 0 ∧ blockA 6 = 0 ∧ blockA 7 = 0 :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+private theorem blockB_apply :
+    blockB 0 = 0 ∧ blockB 1 = 0 ∧ blockB 2 = 0 ∧ blockB 3 = 0 ∧
+      blockB 4 = Matrix.single 2 0 1 ∧ blockB 5 = Matrix.single 2 1 1 ∧
+      blockB 6 = Matrix.single 0 2 Complex.invSqrtTwo ∧
+      blockB 7 = Matrix.single 1 2 Complex.invSqrtTwo :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Eight-letter `D = 6` target tensor equal to the direct sum `blockA ⊕ blockB`. -/
 noncomputable def targetTensor : MPSTensor 8 6 := fun i =>
@@ -264,30 +294,45 @@ private theorem transferMap_blockA (X : Matrix (Fin 3) (Fin 3) ℂ) :
     Kraus.mapLM blockA X =
       Matrix.diagonal ![(2 : ℂ)⁻¹ * X 2 2, (2 : ℂ)⁻¹ * X 2 2, X 0 0 + X 1 1] := by
   ext a b
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA,
+  simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA_apply,
     Matrix.zero_mul, Matrix.zero_apply, single_val_sandwich_apply, star_one, mul_one, one_mul,
-    invSqrtTwo_mul_star]
-  fin_cases a <;> fin_cases b <;> simp
+    invSqrtTwo_mul_star, add_zero]
+  match a, b with
+  | 0, 0 => change 0 + 0 + (2 : ℂ)⁻¹ * X 2 2 + 0 = (2 : ℂ)⁻¹ * X 2 2; ring
+  | 1, 1 => change 0 + 0 + 0 + (2 : ℂ)⁻¹ * X 2 2 = (2 : ℂ)⁻¹ * X 2 2; ring
+  | 2, 2 => change X 0 0 + X 1 1 + 0 + 0 = X 0 0 + X 1 1; ring
+  | 0, 1 | 0, 2 | 1, 0 | 1, 2 | 2, 0 | 2, 1 =>
+    change (0 : ℂ) + 0 + 0 + 0 = 0; simp only [add_zero]
 
 private theorem transferMap_blockB_eq : Kraus.mapLM blockB = Kraus.mapLM blockA := by
   ext X a b
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA, blockB,
-    Matrix.zero_mul, Matrix.zero_apply]
+  simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA_apply,
+    blockB_apply, Matrix.zero_mul, Matrix.zero_apply]
   ring
+
+private theorem sum_single_eq_one :
+    Matrix.single 0 0 1 + Matrix.single 1 1 1 + Matrix.single 2 2 (2 : ℂ)⁻¹ +
+      Matrix.single 2 2 (2 : ℂ)⁻¹ = (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  rw [add_assoc, ← Matrix.single_add, show (2 : ℂ)⁻¹ + 2⁻¹ = 1 by norm_num]
+  ext a b
+  match a, b with
+  | 0, 0 => change (1 : ℂ) + 0 + 0 = 1; simp only [add_zero]
+  | 1, 1 => change (0 : ℂ) + 1 + 0 = 1; simp only [add_zero, zero_add]
+  | 2, 2 => change (0 : ℂ) + 0 + 1 = 1; simp only [zero_add]
+  | 0, 1 | 0, 2 | 1, 0 | 1, 2 | 2, 0 | 2, 1 =>
+    change (0 : ℂ) + 0 + 0 = 0; simp only [add_zero]
 
 private theorem blockA_isLeftCanonical : IsLeftCanonical blockA := by
   unfold IsLeftCanonical Kraus.IsTP
-  simp only [Fin.sum_univ_eight, blockA, Matrix.mul_zero, single_conjTranspose_mul_single,
+  simp only [Fin.sum_univ_eight, blockA_apply, Matrix.mul_zero, single_conjTranspose_mul_single,
     star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte, add_zero]
-  ext a b
-  fin_cases a <;> fin_cases b <;> norm_num [Matrix.single_apply]
+  exact sum_single_eq_one
 
 private theorem blockB_isLeftCanonical : IsLeftCanonical blockB := by
   unfold IsLeftCanonical Kraus.IsTP
-  simp only [Fin.sum_univ_eight, blockB, Matrix.mul_zero, single_conjTranspose_mul_single,
-    star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte, add_zero]
-  ext a b
-  fin_cases a <;> fin_cases b <;> norm_num [Matrix.single_apply]
+  simp only [Fin.sum_univ_eight, blockB_apply, Matrix.mul_zero, single_conjTranspose_mul_single,
+    star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte, zero_add]
+  exact sum_single_eq_one
 
 private theorem blockA_isIrreducible : Kraus.IsIrreducibleFamily blockA := by
   apply Kraus.isIrreducibleFamily_of_isIrreducibleAction blockA
@@ -298,19 +343,22 @@ private theorem blockA_isIrreducible : Kraus.IsIrreducibleFamily blockA := by
       have h := W.smul_mem c⁻¹ hu; rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at h
     have he2 : Pi.single (2 : Fin 3) (1 : ℂ) ∈ W := by
       by_cases h0 : v 0 ≠ 0
-      · exact hMem h0 (by simpa [blockA, single_mulVec] using hW 0 v hvW)
+      · exact hMem h0 (by simpa [blockA_apply, single_mulVec] using hW 0 v hvW)
       by_cases h1 : v 1 ≠ 0
-      · exact hMem h1 (by simpa [blockA, single_mulVec] using hW 1 v hvW)
-      have h2 : v 2 ≠ 0 := fun h2 => hv0 (by ext i; fin_cases i <;> simp_all)
+      · exact hMem h1 (by simpa [blockA_apply, single_mulVec] using hW 1 v hvW)
+      have h2 : v 2 ≠ 0 := fun h2 => hv0 (funext fun
+        | 0 => not_not.mp h0
+        | 1 => not_not.mp h1
+        | 2 => h2)
       have he0 : Pi.single (0 : Fin 3) (1 : ℂ) ∈ W := hMem
         (mul_ne_zero Complex.invSqrtTwo_ne_zero h2)
-        (by simpa [blockA, single_mulVec] using hW 2 v hvW)
-      have h := hW 0 _ he0; rw [blockA, single_mulVec] at h; simpa using h
+        (by simpa [blockA_apply, single_mulVec] using hW 2 v hvW)
+      have h := hW 0 _ he0; rw [blockA_apply.1, single_mulVec] at h; simpa using h
     have he0 : Pi.single (0 : Fin 3) (1 : ℂ) ∈ W := by
-      have h := hW 2 _ he2; rw [blockA, single_mulVec] at h
+      have h := hW 2 _ he2; rw [blockA_apply.2.2.1, single_mulVec] at h
       exact hMem Complex.invSqrtTwo_ne_zero (by simpa using h)
     have he1 : Pi.single (1 : Fin 3) (1 : ℂ) ∈ W := by
-      have h := hW 3 _ he2; rw [blockA, single_mulVec] at h
+      have h := hW 3 _ he2; rw [blockA_apply.2.2.2.1, single_mulVec] at h
       exact hMem Complex.invSqrtTwo_ne_zero (by simpa using h)
     rw [eq_top_iff]; intro u _
     rw [show u = u 0 • Pi.single 0 1 + u 1 • Pi.single 1 1 + u 2 • Pi.single 2 1 by
@@ -364,6 +412,54 @@ private theorem rootMat_sq : rootMat ^ 2 = rootMatSq := by
   rw [Matrix.mul_apply, rootMatSq_apply]
   simp only [rootMat_apply, div_mul_div_comm, ← Finset.sum_div, hij]
   ring
+
+/-- The channel `rootChannel` on diagonal entries. -/
+private theorem diagChannelMap_rootMat_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a : Fin 6) :
+    diagChannelMap rootMat X a a =
+      ![(2 : ℂ)⁻¹ * X 5 5, (2 : ℂ)⁻¹ * X 5 5, X 3 3 + X 4 4, (2 : ℂ)⁻¹ * (X 0 0 + X 1 1),
+        (2 : ℂ)⁻¹ * (X 0 0 + X 1 1), X 2 2] a := by
+  have h0 : ((0 : ℝ) : ℂ) = 0 := Complex.ofReal_zero
+  have h1 : ((1 : ℝ) : ℂ) = 1 := Complex.ofReal_one
+  have h2 : (((2 : ℝ)⁻¹ : ℝ) : ℂ) = 2⁻¹ := by norm_num
+  refine (Matrix.diagonal_apply_eq _ a).trans ?_
+  rw [Fin.sum_univ_six]
+  match a with
+  | 0 | 1 =>
+    change ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ +
+      ((0 : ℝ) : ℂ) * _ + (((2 : ℝ)⁻¹ : ℝ) : ℂ) * _ = (2 : ℂ)⁻¹ * X 5 5
+    rw [h0, h2]; ring
+  | 2 =>
+    change ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((1 : ℝ) : ℂ) * _ +
+      ((1 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ = X 3 3 + X 4 4
+    rw [h0, h1]; ring
+  | 3 | 4 =>
+    change (((2 : ℝ)⁻¹ : ℝ) : ℂ) * _ + (((2 : ℝ)⁻¹ : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ +
+      ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ = (2 : ℂ)⁻¹ * (X 0 0 + X 1 1)
+    rw [h0, h2]; ring
+  | 5 =>
+    change ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ + ((1 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ +
+      ((0 : ℝ) : ℂ) * _ + ((0 : ℝ) : ℂ) * _ = X 2 2
+    rw [h0, h1]; ring
+
+/-- The square of `rootChannel` on diagonal entries. -/
+private theorem diagChannelMap_rootMatSq_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a : Fin 6) :
+    diagChannelMap rootMatSq X a a =
+      ![(2 : ℂ)⁻¹ * X 2 2, (2 : ℂ)⁻¹ * X 2 2, X 0 0 + X 1 1, (2 : ℂ)⁻¹ * X 5 5,
+        (2 : ℂ)⁻¹ * X 5 5, X 3 3 + X 4 4] a := by
+  rw [← rootMat_sq, pow_two, diagChannelMap_mul]
+  refine (diagChannelMap_rootMat_apply _ a).trans ?_
+  have h (k : Fin 6) := diagChannelMap_rootMat_apply X k
+  match a with
+  | 0 | 1 => exact congrArg ((2 : ℂ)⁻¹ * ·) (h 5)
+  | 2 =>
+    refine (congrArg₂ (· + ·) (h 3) (h 4)).trans ?_
+    change (2 : ℂ)⁻¹ * (X 0 0 + X 1 1) + (2 : ℂ)⁻¹ * (X 0 0 + X 1 1) = X 0 0 + X 1 1
+    ring
+  | 3 | 4 =>
+    refine congrArg ((2 : ℂ)⁻¹ * ·) (congrArg₂ (· + ·) (h 0) (h 1)) |>.trans ?_
+    change (2 : ℂ)⁻¹ * ((2 : ℂ)⁻¹ * X 5 5 + (2 : ℂ)⁻¹ * X 5 5) = (2 : ℂ)⁻¹ * X 5 5
+    ring
+  | 5 => exact h 2
 
 private theorem altRoot_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a b : Fin 6) :
     (Kraus.mapLM altRoot X) a b =
@@ -420,7 +516,9 @@ private theorem transferMap_targetTensor_eq :
   let Y := re.symm X
   have hXeq : X = re (Matrix.fromBlocks Y.toBlocks₁₁ Y.toBlocks₁₂ Y.toBlocks₂₁ Y.toBlocks₂₂) := by
     rw [Matrix.fromBlocks_toBlocks, re.apply_symm_apply]
-  have hDisj (i : Fin 8) : blockA i = 0 ∨ blockB i = 0 := by fin_cases i <;> simp [blockA, blockB]
+  have hDisj (i : Fin 8) : blockA i = 0 ∨ blockB i = 0 := match i with
+    | 0 | 1 | 2 | 3 => Or.inr rfl
+    | 4 | 5 | 6 | 7 => Or.inl rfl
   have hTerm (i : Fin 8) : targetTensor i * X * (targetTensor i)ᴴ = re (Matrix.fromBlocks
       (blockA i * Y.toBlocks₁₁ * (blockA i)ᴴ) 0 0 (blockB i * Y.toBlocks₂₂ * (blockB i)ᴴ)) := by
     conv_lhs => rw [hXeq]
@@ -437,24 +535,18 @@ private theorem transferMap_targetTensor_eq :
   have hInv : ∀ i : Fin 6, e.symm i =
       ![Sum.inl 0, Sum.inl 1, Sum.inl 2, Sum.inr 0, Sum.inr 1, Sum.inr 2] i := by decide
   have hBlkOff (dA dB : Fin 3 → ℂ) {u v : Fin 3 ⊕ Fin 3} (huv : u ≠ v) :
-      Matrix.fromBlocks (Matrix.diagonal dA) 0 0 (Matrix.diagonal dB) u v = 0 := by
-    cases u <;> cases v <;> simp_all
+      Matrix.fromBlocks (Matrix.diagonal dA) 0 0 (Matrix.diagonal dB) u v = 0 :=
+    match u, v with
+    | .inl _, .inl _ => Matrix.diagonal_apply_ne _ fun h => huv (congrArg Sum.inl h)
+    | .inr _, .inr _ => Matrix.diagonal_apply_ne _ fun h => huv (congrArg Sum.inr h)
+    | .inl _, .inr _ | .inr _, .inl _ => rfl
   rw [hSum, transferMap_blockB_eq, transferMap_blockA, transferMap_blockA]
   ext a b; by_cases hab : a = b
   · subst hab
-    have hY11 (i : Fin 3) : Y.toBlocks₁₁ i i = X (e (Sum.inl i)) (e (Sum.inl i)) := rfl
-    have hY22 (i : Fin 3) : Y.toBlocks₂₂ i i = X (e (Sum.inr i)) (e (Sum.inr i)) := rfl
-    simp only [re, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
-      hInv, hY11, hY22, diagChannelMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply,
-      Fin.sum_univ_six, rootMatSq, sec6]
-    have h0 : e (Sum.inl 0) = 0 := by decide
-    have h1 : e (Sum.inl 1) = 1 := by decide
-    have h2 : e (Sum.inl 2) = 2 := by decide
-    have h3 : e (Sum.inr 0) = 3 := by decide
-    have h4 : e (Sum.inr 1) = 4 := by decide
-    have h5 : e (Sum.inr 2) = 5 := by decide
-    rw [h0, h1, h2, h3, h4, h5]
-    fin_cases a <;> simp [Matrix.fromBlocks]
+    rw [diagChannelMap_rootMatSq_apply]
+    change Matrix.fromBlocks _ 0 0 _ (e.symm a) (e.symm a) = _
+    rw [hInv]
+    exact match a with | 0 | 1 | 2 | 3 | 4 | 5 => rfl
   · simp only [re, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
       diagChannelMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.diagonal_apply_ne _ hab]
     exact hBlkOff _ _ (e.symm.injective.ne hab)
@@ -478,8 +570,15 @@ private theorem transferMap_targetTensor_eq_altRoot_sq :
   change (diagChannelMap _ X) a b = (Kraus.mapLM altRoot (Kraus.mapLM altRoot X)) a b
   rw [altRoot_apply]
   by_cases hab : a = b
-  · subst hab; simp only [↓reduceIte]; simp_rw [altRoot_apply X]
-    fin_cases a <;> norm_num [diagChannelMap, rootMatSq, sec6, Fin.sum_univ_six]
+  · subst hab
+    have h (k : Fin 6) := (altRoot_apply X k k).trans (ite_eq_left rfl)
+    rw [diagChannelMap_rootMatSq_apply, ite_eq_left rfl]
+    exact match a with
+      | 0 | 1 => congrArg ((2 : ℂ)⁻¹ * ·) (h 5).symm
+      | 2 => (congrArg₂ (· + ·) (h 3) (h 4)).symm
+      | 3 => (h 0).symm
+      | 4 => (h 1).symm
+      | 5 => (h 2).symm
   · simp [hab, altRoot_apply, diagChannelMap]
 
 private theorem choiRank_altRoot : Channel.choiRank (Kraus.mapLM altRoot) = 6 := by
@@ -501,7 +600,7 @@ Choi rank `9` whose square has Choi rank `8` and splits into two period-two irre
 blocks of dimension `3`, tightening the single-block `D = 7` supplied-root obstruction to `D = 6`
 for multi-block irreducible-form-II targets. Replacing the `2 → 2` depolarizing branch by a unitary
 yields an alternative channel root of Choi rank `6 ≤ 8`, proving `2`-refinability. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem multiBlock_dim_six_supplied_root_obstruction :
     let F := MultiBlockDimSixObstruction.rootChannel
     let B := MultiBlockDimSixObstruction.targetTensor
@@ -561,9 +660,12 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
     have hρfix : rootChannel ρ = ρ := by
       ext a b; by_cases hab : a = b
       · subst hab
-        simp only [rootChannel, diagChannelMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply,
-          ρ, Matrix.diagonal_apply_eq, Fin.sum_univ_six, rootMat, sec6]
-        fin_cases a <;> norm_num
+        refine (diagChannelMap_rootMat_apply ρ a).trans ?_
+        match a with
+        | 0 | 1 => change (2 : ℂ)⁻¹ * (4 : ℂ)⁻¹ = (8 : ℂ)⁻¹; norm_num
+        | 2 => change (8 : ℂ)⁻¹ + (8 : ℂ)⁻¹ = (4 : ℂ)⁻¹; norm_num
+        | 3 | 4 => change (2 : ℂ)⁻¹ * ((8 : ℂ)⁻¹ + (8 : ℂ)⁻¹) = (8 : ℂ)⁻¹; norm_num
+        | 5 => rfl
       · simp [rootChannel, diagChannelMap, hab, ρ]
     exact ⟨ρ,
       by rw [Matrix.posDef_diagonal_iff]; intro i; fin_cases i <;> norm_num [Complex.pos_iff],

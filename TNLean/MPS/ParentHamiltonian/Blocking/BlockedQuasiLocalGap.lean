@@ -3,17 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
+module
+
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
+public import TNLean.QCA.State.BlockingStateTransport
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Order.PosSemidefCommute
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Infinite-volume commutator gaps under blocking
@@ -51,15 +57,16 @@ transported sector. Translation invariance of a competing state is unnecessary.
 The primitive family may be empty, in which case the state face is empty.
 
 **Scope restriction (exact blocked primitive presentation):** The finite-space
-representation is supplied here. Its derivation from periodic tensor data is
-separate, as is identification of a general GVBS construction with these tensor
-boundary spaces. See
+representation is supplied here. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 No finite-volume gap in unaligned residue classes is asserted.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
 the site grouping at lines 825--836, and Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -397,8 +404,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
@@ -407,23 +413,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable α a k X) *
-              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable α a k X -
-                quasiLocalIntervalObservable α a k X *
-                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
-              quasiLocalIntervalObservable α a k X) ≤ e := by
+    ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   let K := R + L
   have hK : 0 < K := by dsimp [K]; omega
   have hcover : R + L ≤ K * L + 1 :=
@@ -456,9 +446,9 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
         (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero := by
     rw [hφj]
     exact (quasiLocalBlockingFunctional α L).symm_apply_apply _
-  intro a k X hk hcenter ι f ℓ r hℓ hr
+  intro a k X hk hcenter
   apply quasiLocalCommutator_limit_gap_of_blocking φ hφ.1.2.2 h hR hh hK hcover hφ.2 γ
-    (fun a' k' Y hk' hcenter' => ?_) hℓ hr a X hk hcenter
+    (fun a' k' Y hk' hcenter' => ?_) Filter.tendsto_fst Filter.tendsto_snd a X hk hcenter
   simpa only [hInv] using hGap j a' Y hk' (by simpa only [hInv] using hcenter')
 end MPSTensor
 

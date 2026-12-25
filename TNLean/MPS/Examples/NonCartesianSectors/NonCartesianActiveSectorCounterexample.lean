@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.KrausMap.KrausGauge
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Normalization of the rank-one neighboring-trace obstruction
@@ -32,6 +38,8 @@ context.
 The filename and namespace retain the older project term "non-Cartesian";
 CPSV16 does not use that term for the neighboring-trace factorization.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 

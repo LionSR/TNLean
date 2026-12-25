@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
-import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
+public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The remote charge partner in an actual physical crossing
@@ -16,11 +19,12 @@ closed contraction. The fixed strip unitary acts through the exact native cut
 sum and gives the joint character weight in its original order.
 
 Source: SCP10, arXiv:1001.3807, lines 2505–2535 and 2560–2581.
-**Scope restriction (local crossing with remote partner):** This is an actual
-closed-state consequence of the derived eight-site crossing. The complete
-prescribed braid and reunion experiment remain separate; see
+**Scope restriction (local crossing with remote partner):** This is an actual closed-state
+consequence of the derived eight-site crossing. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section
@@ -28,14 +32,6 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance correlatedHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance correlatedWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance correlatedHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance correlatedWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

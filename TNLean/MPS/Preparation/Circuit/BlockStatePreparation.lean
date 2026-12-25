@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Circuit.PairLayer
+public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.Circuit.Geometry.Ring
 import QICLean.Algebra.Combinatorics.FinsetEnumeration
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.Circuit.PairLayer
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
 import QICLean.Circuit.Compile.ChainUniversality
 import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.Circuit.Model.UnitaryRing
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.ConfigurationMap
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Preparing arbitrary block-isometry states in depth `O(L)`
@@ -73,6 +75,8 @@ It also contains the following results.
 * arXiv:2307.01696, eqs. (1) and (10)–(12), Fig. 1, the paragraphs "The sequential-RG circuit"
   and "Inhomogeneous short-range correlated MPS", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 

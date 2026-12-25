@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Scalar ingredients for the final sharp collar comparison
@@ -18,6 +20,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 839--865 and 883--942, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -53,7 +57,7 @@ theorem finalSharp_binEntropy_le {t : ℝ} (htone : t < 1) :
   have hlog := mul_le_mul_of_nonneg_right
     (Real.one_sub_inv_le_log_of_pos hq) hq.le
   simp only [sub_mul, one_mul, inv_mul_cancel₀ hq.ne'] at hlog
-  simp only [Real.binEntropy, Real.log_inv]
+  rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def]
   linarith
 
 /-- The source binary-entropy term has exponent `0.74969`, before its
@@ -110,13 +114,6 @@ theorem ScannerExponents.bandCount_le_rpow_of_scaleFactsThreshold_le (X : Scanne
   linarith [mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg (X.K n)),
     mul_nonneg (show (0 : ℝ) ≤ X.K n from Nat.cast_nonneg _)
       (show (0 : ℝ) ≤ X.m n from Nat.cast_nonneg _)]
-
-/-- The upper power of the literal rounded band count, complementing the
-accepted lower power. No asymptotic replacement of either floor is made. -/
-theorem ScannerExponents.eventually_bandCount_le_rpow (X : ScannerExponents) :
-    ∀ᶠ n : ℕ in atTop, 2 ≤ n ∧
-      (X.K n : ℝ) ≤ (n : ℝ) ^ (1 - X.ell - X.mu) :=
-  eventually_atTop.2 ⟨_, fun _ => X.bandCount_le_rpow_of_scaleFactsThreshold_le⟩
 
 /-- The explicit threshold of the final per-band scale bounds: the scale-facts threshold of
 the final exponents and `2 ≤ n^(1/4000)` (`08-scanner.tex`, lines 32--41 and 839--865). -/
@@ -179,24 +176,6 @@ theorem finalSharp_scale_bounds_of_finalSharpScaleThreshold_le {n : ℕ}
         norm_num [Exponents.scannerOmega]
   · rw [Real.rpow_neg hnpos.le, one_div]
     simpa only [one_div] using inv_anti₀ (by norm_num) ht
-
-/-- The actual rounded source scales have the two required per-band bounds,
-and the prescribed final fraction is eventually at most one half. The fixed
-coefficient precedes the system size; no physical datum enters it. -/
-theorem exists_finalSharp_scale_bounds :
-    ∃ Ca : ℝ, 1 ≤ Ca ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      let W := (n : ℝ) ^ (Exponents.scannerOmega : ℝ)
-      let a := W / (K : ℝ)
-      1 ≤ K ∧ 0 < a ∧
-        a ≤ Ca * (n : ℝ) ^ (-37497 / 50000 : ℝ) ∧
-        1 / a ≤ (n : ℝ) ^ (37497 / 50000 : ℝ) ∧
-        0 < (n : ℝ) ^ (-(1 / 4000 : ℝ)) ∧
-        (n : ℝ) ^ (-(1 / 4000 : ℝ)) ≤ 1 / 2 :=
-  ⟨32, by norm_num, _, two_le_finalSharpScaleThreshold,
-    fun _ => finalSharp_scale_bounds_of_finalSharpScaleThreshold_le⟩
 
 /-- The quantitative source trace budget has its actual fixed coefficient.
 The first limit is unrelated to this system-size estimate. -/

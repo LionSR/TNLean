@@ -3,8 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.Approximation.EncodedFrame
+public import QICLean.ManyBody.Sites.PairSwapPermutation
+import TNLean.PEPS.Approximation.PatchRewrite
+import TNLean.PEPS.Approximation.SheetSplitting
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exchanging assignments between two sheets
@@ -69,6 +79,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open EuclideanSpace (vecKron)
@@ -489,7 +501,7 @@ theorem configBufferCorrection_mul_pairSwapOp
     submatrix_mul_equiv, bufferCorrection_mul_tSwap]
 
 /-- **The exact map (`eq:exchange-exact-map`).** `C K_in = K_out D_U F_T`, and
-`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}` (`configBufferCorrection_mul_pairSwapOp`).
+`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}`.
 
 Polynomial-PEPS manuscript, proof of Lemma 6.6, `05-frames.tex`, lines 512–532. -/
 theorem exchangeOp_mul_encoder [NeZero q]

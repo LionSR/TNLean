@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The overlapping-window patch and the staircase corner geometry
@@ -47,6 +49,8 @@ inverts.
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
   Steps 2--3.
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

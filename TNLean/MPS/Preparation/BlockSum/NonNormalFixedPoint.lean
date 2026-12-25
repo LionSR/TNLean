@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Circuit.Protocol.GHZ
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+module
+
+public import QICLean.Circuit.Protocol.GHZ
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # The fixed-point state of a basis of normal tensors
@@ -75,6 +78,8 @@ which is made in `TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm`.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, eqs. (19), (S2), (S4), (S7).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix

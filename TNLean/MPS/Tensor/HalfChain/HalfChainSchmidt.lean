@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring
@@ -70,6 +73,8 @@ positive diagonal dual fixed point `Λ` appears as the fixed point of
   diagonal matrix with entries
   \(\lambda_\alpha \lambda_\beta / \mathrm{tr}(\Lambda)^2\).
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import Mathlib.Algebra.Module.Equiv.Basic
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap dichotomy: Case 2
@@ -29,6 +34,8 @@ forces the overlap to tend to $0$.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -310,16 +317,13 @@ private theorem gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic
   have hm_norm_ne : ‖(m : ℂ)‖ ≠ 0 := by
     simpa using (Nat.cast_ne_zero.mpr (NeZero.ne m) : (m : ℂ) ≠ 0)
   have hζnorm : ‖ζ‖ = 1 := by
-    exact norm_eq_one_of_selfOverlap_scale_at_nonzero_limit
-      (A := Ablk) (B := Bblk) (ζ := ζ) hm_norm_ne
-      hA_self.norm hB_self.norm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk) (ζ := ζ) hmpv)
+    exact norm_eq_one_of_mpv_eq_pow_mul hm_norm_ne hA_self.norm hB_self.norm
+      fun N _ => hmpv N
   have hCrossNormEq : ∀ N,
       ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖ =
         ‖mpvOverlap (α := (Fin m → α)) Ablk Ablk N‖ := by
     intro N
-    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk)
-      (ζ := ζ) hmpv N]
+    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (hmpv N)]
     simp [norm_pow, hζnorm]
   have hCrossNormZero : Tendsto
       (fun N => ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖)

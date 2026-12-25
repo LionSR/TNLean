@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
@@ -64,6 +67,8 @@ with the singlet attached to its two spin levels does. Documented in
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

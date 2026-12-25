@@ -359,8 +359,9 @@ so a renamed or deleted declaration must be updated here in the same change.
   with at least one block yields a presentation through each of its BNT
   refinements,
   `MPTensor.CanonicalFormData.BNTRefinement.isBNTSectorPresentation`, and
-  presentations of the same tensor agree up to permutation, dimension
-  identification, gauge, and phase through `MPSTensor.IsBNTSectorPresentation.equiv_of_sameMPV₂Pos`.
+  presentations of tensors with the same matrix product vectors agree up to
+  permutation, dimension identification, gauge, phase and the matching weights
+  through `MPSTensor.ft_sector_data_of_isBNTSectorPresentation`.
   `MPSTensor.IsLeftCanonicalBNTPresentation` extends this predicate (a
   presentation of `P.toTensor` with left-canonical basis tensors), and
   `MPSTensor.IsBNTSectorPresentation.exists_leftCanonical_withBasis` puts every
@@ -1026,10 +1027,8 @@ out.
   without an extra scalar.
 - **Source:** Chen, Liu and Wen, arXiv:1106.4752, Section IV, boundary discussion
   lines 330–345 and 377–385; arXiv:2011.12127, Appendix A, printed CZX tensors.
-- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap` (specialized
-  to `range_openRegionMap_czxRectangle` and
-  `range_openRegionMap_czxWrappingRectangle`) identifies the exact span of the
-  effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
+- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap`
+  identifies the exact span of the effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
   (specialized to `regionPhysicalProductMatrix_czxRectangle_review` and
   `regionPhysicalProductMatrix_czxWrappingRectangle_review`) identifies the
   physical symmetry with the printed boundary operator; and
@@ -1452,16 +1451,15 @@ model different levels of data and different sources.
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block`,
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical`, and the
   supplier declarations
-  `MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks` and
+  `MPSTensor.isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp` and
   `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized`.
-- **Caveat:** the Fundamental Theorem comparisons stated on this predicate
-  (`fundamentalTheorem_proportional_canonicalForm`,
-  `fundamentalTheorem_equal_canonicalForm_unitary`) are scope-restricted variants of
-  arXiv:1606.00608, Theorem 2.10 and Corollary 2.11; the source-faithful
-  statements on presentations with no gauge condition are
-  `MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation` and
-  `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`; see
-  `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
+- **Caveat:** the Fundamental Theorem is stated on presentations with no gauge
+  condition (`MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation`,
+  `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`). On this
+  predicate the similarities can be chosen unitary
+  (`MPSTensor.fundamentalTheorem_proportional_canonicalForm_unitary`,
+  `MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary`, arXiv:1606.00608,
+  Corollary A.6); see `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block` requires a strictly positive
   blocking length `0 < p`.
   `exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` assumes a
@@ -1473,11 +1471,9 @@ model different levels of data and different sources.
 
 ### MPDO canonical-form predicates
 
-- `MPOTensor.IsHorizontalCF` in `TNLean/MPS/CanonicalForm/SimpleMPO/HorizontalBNT.lean` is the
-  representative-indexed BNT-refined horizontal decomposition. It
-  is stronger than the literal CPSV canonical form from arXiv:1606.00608,
-  lines 237--244; see
-  `docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.
+- `MPTensor.IsCanonicalForm` is also the canonical form of the horizontal direction of an
+  MPO tensor (arXiv:1606.00608, lines 237--244), read on the pair alphabet of its two
+  physical indices.
 - `MPOTensor.IsVerticalCF` in `TNLean/MPS/CanonicalForm/VerticalForm/VerticalCF.lean` is the vertical
   basis decomposition with positive multiplicities, positive diagonal weights,
   and a coisometry `U` satisfying `U * Uᴴ = 1` (equivalently, `Uᴴ` is an
@@ -1487,56 +1483,31 @@ model different levels of data and different sources.
   Reconstruction still permits an omitted all-zero complement because `Uᴴ * U`
   is the retained-support projection; see
   `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
-- `MPOTensor.HasVerticalBNTGroupingInputs` in
-  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` is the pair of
-  canonical-form-specific inputs that the grouped vertical construction of
-  arXiv:1606.00608, Proposition 4.13, lines 1863--1921 consumes: the
-  phase-class grouping of the normal vertical sectors together with their
-  physical reducing isometries (`MPOTensor.HasVerticalBNTGroupingWithIsometry`
-  in `TNLean/MPS/MPDO/Vertical/VerticalBNT.lean`), and the pairwise Figure 8 comparison
-  of the Gram dressings of two positive vertical corners of a common
-  representative (`MPOTensor.HasGroupedCornerGramDressing` in
-  `TNLean/MPS/MPDO/Vertical/GroupedSectorGram.lean`, sourced to the proof of
-  Proposition 4.13, Figures 7--8 and lines 1909--1919). Its sanctioned bridge
-  forward is `MPOTensor.HasVerticalBNTGroupingInputs.verticalCF`, which gives
-  `MPOTensor.IsVerticalCF`; there is no bridge back, and neither input is
-  recovered from vertical canonical form.
-- The bundle has two independent suppliers, each assuming the matrix product
-  density operator condition `MPOTensor.IsMPDO` alongside its own canonical
-  form: `MPOTensor.IsHorizontalCF.hasVerticalBNTGroupingInputs` from
-  BNT-refined horizontal form, and
-  `MPTensor.IsCanonicalForm.hasVerticalBNTGroupingInputs` from literal
-  CPSV canonical form. Each proves both inputs from its own grouping and
-  Figure 8 theorems. No implication between `MPOTensor.IsHorizontalCF` and
-  `MPTensor.IsCanonicalForm` is proved or used in either direction, and
-  none may be assumed: supplying the common grouping properties from one
-  canonical form says nothing about the other.
-- `MPOTensor.HasVerticalBNTProductInputs` in
-  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` records the grouping properties
-  for both the one-site tensor and its two-site block, together with three
-  properties of the blocked vertical tensor: every invariant orthogonal
-  projection reduces its letters; an irreducible isometric corner with a
-  positive definite eigenmatrix at a positive eigenvalue has no other
-  peripheral eigenvalue of that modulus; and every
-  nonzero corner is detected by a finite-chain sector compression. These are
-  the properties used in CPSV16, Proposition 4.13, lines 1873--1921, and
-  Appendix C.4, lines 2020--2029. The constructors
-  `MPOTensor.IsHorizontalCF.hasVerticalBNTProductInputs` and
-  `MPTensor.IsCanonicalForm.hasVerticalBNTProductInputs` prove them
-  independently under MPDO positivity. They imply the common retained-product
-  spectral and positive fusion constructions; together with positivity and
-  `IsRFPViaTS`, they give `HasBNTFusionTensorClause`. These are intermediate
-  consequences of each canonical form, not additional hypotheses of the
-  source-facing fixed-point theorems.
+- `MPOTensor.CPSVVerticalDecomposition` in the same file is the decomposition as data, with
+  labels, copies and weights. `MPOTensor.verticalCF_of_canonicalForm` in
+  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` is Proposition 4.13: a tensor in
+  canonical form which generates density operators is in vertical canonical form.
+- `MPOTensor.IsVerticalCompression` and `MPOTensor.IsSlicePositive` in
+  `TNLean/MPS/MPDO/Vertical/VerticalCompression.lean` are the two properties of a tensor `T`,
+  whose letters are the horizontal bond pairs, on which the proof of Proposition 4.13 rests:
+  `T` is a positive multiple of a compression `Vᴴ M̃ V` of the vertical tensor, respectively
+  every operator obtained by closing sites of `M` with `T` is positive. Vertical compressions
+  of a density operator are slice positive (`MPOTensor.IsVerticalCompression.isSlicePositive`),
+  and two slice-positive normal tensors with the same vectors up to phases are unitarily
+  equivalent (`MPOTensor.exists_unitary_of_isSlicePositive`).
+- `MPOTensor.CPSVVerticalDecomposition.Matched` in
+  `TNLean/MPS/MPDO/Vertical/MatchedSectors.lean` relates two vertical decompositions by a
+  bijection of their normal tensors, unitaries, and equal traces of the multiplicity matrices
+  (Appendix C.4, lines 1995--2010 and 2048--2064). By `MPOTensor.isRFPViaTS_iff_matched`, a
+  renormalization fixed point is a tensor whose one-site and two-site decompositions are
+  matched.
 - `MPOTensor.IsSimpleCanonicalForm` in `TNLean/MPS/CanonicalForm/SimpleMPO/SimpleTensor.lean` is
-  the normalized fixed-representative predicate of Appendix C.2: it adds the
-  MPDO and nonnilpotent-sector conditions to horizontal canonical form. Its
-  sanctioned one-way bridges are
-  `MPOTensor.IsSimpleCanonicalForm.isHorizontalCF` and
-  `MPOTensor.IsSimpleCanonicalForm.isSimple`; the latter forgets the line-246
-  normalization and supplies the one-site BNT presentation required by
-  Definition 4.7. It is not a quotient by nonzero scalar rescaling; see
-  `docs/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.tex`.
+  the predicate of Appendix C.2, which fixes the tensor and not only its vectors: `M` generates
+  density operators and is conjugate to the block sum of a left-canonical presentation whose
+  basis tensors have nonnilpotent physical-trace transfers. Its sanctioned one-way bridge is
+  `MPOTensor.IsSimpleCanonicalForm.isSimple`, which forgets the conjugation and supplies the
+  one-site BNT presentation required by Definition 4.7. The normalization of the weights is
+  discussed in `docs/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.tex`.
 - `MPOTensor.IsSimple` in `TNLean/MPS/CanonicalForm/SimpleMPO/Simple.lean` is the sole
   simplicity predicate: Definition 4.7 of arXiv:1606.00608 at lines 815--822
   read over the canonical blocks of lines 217--246. It existentially chooses a
@@ -1550,8 +1521,7 @@ model different levels of data and different sources.
   assumption. Nonnilpotency is independent of the chosen presentation by
   `MPOTensor.bnt_basis_not_isNilpotent_iff`. The line-246 unit-weight witness
   is not part of the predicate, and there is no separate all-length
-  nonvanishing variant; see
-  `docs/audits/2026-08-24_degenerate_readings_wave_2.md`.
+  nonvanishing variant: Definition 4.7 states neither clause.
 - Scalar rescaling of a closed length-$N$ MPO obeys
   $\rho_N(cM)=c^N\rho_N(M)$ by `MPOTensor.mpo_smul`, not a
   $|c|^{2N}$ law. Accordingly, `MPOTensor.isMPDO_smul_ofReal_iff` and
@@ -1581,35 +1551,23 @@ The following notions use different transfer objects and are not interchangeable
   is distinct from pure MPS RFP, doubled-index transfer idempotence, and every
   physical-trace ZCL condition below.
 
-### Twisted-dimer matching and channel-support predicates
+### Twisted-dimer matching predicates
 
 - **Declarations:** `MPOTensor.TwistedDimer.IsBondMatchedPair` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerMPDO.lean`,
   `MPOTensor.TwistedDimer.IsOpenBondMatched` and
   `MPOTensor.TwistedDimer.IsCyclicBondMatched` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`,
-  `MPOTensor.TwistedDimer.IsRefineSupported` and
-  `MPOTensor.TwistedDimer.IsCoarseSupported` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerRefine.lean` and
-  `TNLean/MPS/Examples/Dimer/TwistedDimerViaTS.lean`, and
+  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`, and
   `MPOTensor.TwistedDimer.IsSameChannel` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerCoefficients.lean`.
 - **Meaning:** the first predicate requires one ordered pair of physical letters
   to match the right bit of the first against the left bit of the second; the
-  next two quantify it over an open segment or around a ring. The two support
-  predicates specify the matrix entries carrying the refinement and
-  coarse-graining Kraus operators, including their outer bits, site flags, and
-  decoded flag. The last one selects the fusion channel $g = f + f'$ of two flag
+  next two quantify it over an open segment or around a ring. The last one selects the fusion channel $g = f + f'$ of two flag
   labels against its complement.
 - **Source:** project-specific coordinate conditions for the twisted-dimer
-  example. They support the explicit realization of CPSV16 Definition 4.1 but
-  are not predicates stated in arXiv:1606.00608.
-- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond,
-  `isCyclicBondMatched_succ` separates the wraparound bond, and
-  `isRefineSupported_iff_col` identifies the unique one-site fibre. The Kraus
-  definitions use the two support predicates directly; the resulting public
-  conclusions are `refineMap_physClose1`, `coarseMap_physClose2`, and
-  `isRFPViaTS_T`.
+  example; they are not predicates stated in arXiv:1606.00608.
+- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond
+  and `isCyclicBondMatched_succ` separates the wraparound bond.
 - **Caveat:** these are proof coordinates for this one tensor, not alternative
   definitions of `MPOTensor.IsRFPViaTS`. They imply no simplicity,
   basis-of-normal-tensors fusion law, or coefficient attachment.
@@ -1852,9 +1810,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** no current theorem derives either predicate from the paper's
-  concrete locally orthogonal MPS blocks. That missing specialization and the
-  CZX four-domain instance are recorded in
+- **Caveat:** both predicates are derived from a
+  `MPOTensor.LocallyOrthogonalDefectSystem`, which takes the unitary
+  right-fusion operators and the unit-modulus $L$-symbols as data. Their
+  construction from an MPU representation permuting locally orthogonal blocks
+  is missing; see
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra
@@ -1917,6 +1877,34 @@ The following notions use different transfer objects and are not interchangeable
   `Matrix.toLin'` of the matrices; there is no separate linear-map definition.
 - **Caveat:** for `L > N` the terms are `0` by convention and the zero space is
   the whole space.
+
+## Spectral gaps of parent Hamiltonians
+
+### `HasGapAboveKernel`
+
+- **Declaration:** `HasGapAboveKernel H γ`, for a square complex matrix `H` and
+  a real number `γ`: every eigenvalue of `H` is zero or at least `γ`.
+- **Defined in:** `TNLean/Algebra/HasGapAboveKernel.lean`.
+- **Meaning:** the finite-volume gap above the kernel. For a positive
+  semidefinite matrix and `γ > 0` it says that the first nonzero eigenvalue is
+  at least `γ`. It is an abbreviation, so statements which write the condition
+  out apply directly.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
+
+### `MPSTensor.HasPureCommutatorGap`
+
+- **Declaration:** `MPSTensor.HasPureCommutatorGap h γ`, for a finite-range
+  interaction `h` on the infinite chain and a real number `γ`.
+- **Defined in:**
+  `TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalParentGroundStateFace.lean`.
+- **Meaning:** the infinite-volume gap. For every pure state `φ` of zero energy
+  and every local observable `X` with `φ(X) = 0`, the energies
+  `φ(X* [H_Λ, X])` converge when both margins of the interval `Λ` around the
+  support of `X` diverge, and the limit is at least `γ φ(X* X)`.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2.
+- **Caveat:** the limit is taken along the product filter on `ℕ × ℕ`. Composing
+  with a pair of margins that both diverge gives the limit along any other
+  filter, so nothing is lost by fixing this one.
 
 ## Gauge relations between blocks
 
@@ -2199,8 +2187,9 @@ products of gates and light cones are QICLean's (`QICLean/Circuit/Core`,
 `QuantumCircuit.Geometry.graph G`. TNLean keeps no copy of them.
 Measurement circuits, teleportation, GHZ-type states and the zero-register reflections are also
 QICLean's (`QICLean/Circuit/Model/Measurement.lean`, `QICLean/Circuit/Protocol/`); TNLean uses
-them on the ring. The blueprint chapter is
-`ch33_local_quantum_circuits.tex`; the preparation of matrix product states
+them on the ring. The blueprint chapter
+`ch33_local_quantum_circuits.tex` keeps the definitions used here and cites QICLean's
+blueprint for the results; the preparation of matrix product states
 in `MPS/Preparation/` uses it.
 
 ### Local circuits and two-site gates
@@ -2534,8 +2523,11 @@ in `MPS/Preparation/` uses it.
   are free. Onsite channels may enlarge the dimension, and a layer on the
   enlarged sites still costs one depth unit. No uniform intermediate-dimension
   bound is imposed. There is no classical feedforward. The source's intersite
-  gates act only on fixed-dimensional physical qudits; no uniform-depth
-  simulation or inclusion in its LOCC relation is proved. See
+  gates act only on fixed-dimensional physical qudits. A uniform-depth
+  simulation there holds for protocols of uniformly bounded local dimension
+  (`QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`) and is
+  impossible without such a bound
+  (`QuantumCircuit.not_exists_uniform_portRing_depth_bound`). See
   `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 
 #### `QuantumCircuit.IsAdaptiveProtocol`
@@ -2558,8 +2550,8 @@ in `MPS/Preparation/` uses it.
   included), and `QuantumCircuit.Circuit.isAdaptiveProtocol_map` (the average map of a
   measurement circuit has the same depth bound).
 - **Caveat:** intermediate onsite dimensions are unrestricted; a two-site
-  gate on the enlarged spaces still costs one layer. No uniform-depth
-  simulation into the source physical-qudit model is established. Also,
+  gate on the enlarged spaces still costs one layer, so this depth does not
+  bound the depth in the source's physical-qudit model. Also,
   this is an upper bound on quantum depth. The source fixes the number of
   composed `QCcc` blocks independently of system size; a block can already
   contain sequential measurements/corrections at many sites. The circuit does
@@ -2659,8 +2651,7 @@ operators on the configurations. The scope of the local channel model relative t
   `ManyBody.regionExpectation (D : Finset V) (A : Matrix (Config X) (Config X) ℂ)`,
   with the linear map `ManyBody.regionExpectationLM`; QICLean,
   `QICLean/ManyBody/Sites/RegionExpectation.lean`. TNLean uses it at
-  `X := fun _ ↦ Fin q`; TNLean's former site expectation was deleted in
-  follow-up F12 of `docs/audits/2026-11-17_qiclean_pin_49b9aa93_followups.md`.
+  `X := fun _ ↦ Fin q`.
 - **Meaning:** the normalized partial trace
   `E_K(B) = |X_{V∖K}|⁻¹ Tr_{V∖K}(B) ⊗ 1`, with the factors at their
   original sites.
@@ -2762,7 +2753,7 @@ operators on the configurations. The scope of the local channel model relative t
 - **Sanctioned bridges:**
   `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` (preparation
   in depth at most `C L` with error at most `δ` against the normalized state of
-  the chain, when the block lengths lie between `3D` and `L`; the blocked
+  the chain, when the block lengths lie between `2 ⌈log_d D⌉` and `L`; the blocked
   tensors need not be injective).
 - **Caveat:** the source's condition is asymptotic, an error tending to `0` as
   `N → ∞` after blocking `q = O(log N)` sites; the predicate fixes one ring and
@@ -2790,8 +2781,8 @@ operators on the configurations. The scope of the local channel model relative t
   The sector count `b`, sector bond dimensions `Dj`, embeddings `ι`, complex
   weights `μ`, and density matrices `σ` may vary with `N` and across sites.
 - **Source:** Malz–Styliaris–Wei–Cirac, arXiv:2307.01696v2, concluding
-  inhomogeneous long-range remark after eq. (19) (intrinsic sufficient
-  specification of the unspecified inhomogeneous long-range class).
+  inhomogeneous long-range remark after eq. (19) (sufficient condition for
+  the coherent-pair approximation defining that class).
 - **Sanctioned bridges:**
   `MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing`
   (automatic nonvanishing for sufficiently large `N`),
@@ -2808,8 +2799,8 @@ operators on the configurations. The scope of the local channel model relative t
   places every member of `MPSPreparation.IsInhomogeneousLongRangeWindowClass`
   into this class.
 - **Caveat:** this predicate is a quantitative sufficient class, not an
-  equivalence with the source paper's unspecified inhomogeneous long-range
-  remark; no converse (necessity) is asserted, and the class does not cover
+  equivalence with the source paper's class, which is defined by coherent-pair
+  approximation; no converse (necessity) is asserted, and the class does not cover
   chains whose inter-sector mixed maps fail to decay exponentially. See
   `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
@@ -2846,7 +2837,7 @@ operators on the configurations. The scope of the local channel model relative t
   `MPSPreparation.IsInhomogeneousLongRangeSectorMixing` (it requires sitewise
   trace-preserving sectors and uniform fixed-window Choi minorization rather
   than asymptotic transfer convergence), and both are sufficient criteria rather
-  than characterizations of the source paper's unspecified inhomogeneous class.
+  than characterizations of the source paper's inhomogeneous class.
   See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## Efficient approximation of one-dimensional families
@@ -2908,8 +2899,7 @@ operators on the configurations. The scope of the local channel model relative t
 These predicates record what a solver of the one-dimensional ground-state
 algorithm of Landau–Vazirani–Vidick (LVV13, arXiv:1307.5143v1, `algo53.tex`) must
 return for the correctness and cost theorems to apply. Each is satisfied by the
-chosen honest construction, so the honest-oracle statements are instances. They
-lift, for correctness, the honest-oracle restriction recorded in
+chosen honest construction. The cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 
 ### `TNLean.MPS.AreaLaw.IsBoundaryProgramSolution`
@@ -3011,8 +3001,9 @@ lift, for correctness, the honest-oracle restriction recorded in
   this predicate.
 - **Caveat:** the formalized obstructions constrain one tensor across several
   lengths (`MPSTensor.not_isPeriodicWState_of_lt`,
-  `MPSTensor.exists_not_isPeriodicWState_le`). The source's single-length bound
-  $D^3\log D=\Omega(N)$ is not formalized; see
+  `MPSTensor.exists_not_isPeriodicWState_le`). At a single length,
+  `MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState` gives $N<36D^3$,
+  which for $D\ge2$ implies the source's $D^3\log D=\Omega(N)$; see
   `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Scalar L-symbols of group matrix product operators
@@ -3130,8 +3121,8 @@ involve no boundary.
 - **Sanctioned bridges:** `MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily`
   (the coefficients are nonnegative integers) and
   `MPOTensor.exists_isNIMRep_of_isMPOSymmetricFamily` (they form a
-  nonnegative integer representation), both for normal blocks with linearly
-  independent periodic vectors at one positive length.
+  nonnegative integer representation), both for admissible blocks that are
+  pairwise not gauge related.
 - **Caveat:** **Scope restriction (periodic boundary)**: the source defines
   symmetry by invariance of the arbitrary-boundary subspace under the
   arbitrary-boundary algebra (lines 431–434); only the identity-boundary
@@ -3493,9 +3484,8 @@ involve no boundary.
   `MPOTensor.isWeakOnSiteSymmetry_iff_mpvWithBoundary` and
   `MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary`
   characterize the boundary-weighted vectorized state. At identity boundary,
-  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` and
-  `MPOTensor.isStrongOnSiteSymmetry_iff_mpv` give ordinary periodic
-  vector identities; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
+  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` gives the ordinary periodic
+  vector identity; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
   characterizes normal periodic local purifications, also at identity boundary.
 - **Caveat:** the eigenvalues `c g L` are arbitrary complex numbers in the
   definition; they are phases, multiplicative in `g`, and equal to $1$ at the
@@ -3557,6 +3547,31 @@ involve no boundary.
   identification. Neither construction assumes continuity of the canonical
   projections as the interpolation parameter varies.
 
+### `MPSTensor.IsSameSymmetricGappedPhase`
+
+- **Declaration:** `IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁`.
+- **Defined in:** `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`.
+- **Meaning:** after blocking a common number of sites to injective tensors,
+  and in a common physical space containing the two on-site representations,
+  up to characters, as orthogonal subrepresentations, the two-site parent
+  interactions are joined by a continuously differentiable path of symmetric
+  interactions with a uniform gap on the rings of at least two sites. Nothing
+  is assumed of the ground states inside the path.
+- **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
+  lines 407–466.
+- **Classification:** for normal tensors,
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` identifies the
+  relation with equality of the classes in $H^2(G,\mathbb C^\times)$;
+  `MPSTensor.not_isSameSymmetricGappedPhase_productTensor` separates a
+  nontrivial class from every product state. For Hamiltonians that need not be
+  parent Hamiltonians, use the theorems on gapped paths in
+  `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
+  for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
+  long rings only.
+- **Caveat:** the source asks for a continuous path. The restriction to
+  differentiable paths is recorded in
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### Independent symmetric phases within exact MPS families
 
 - **Declarations:** `MPSTensor.ExactMPSGroundPath`,
@@ -3582,7 +3597,7 @@ involve no boundary.
   It derives orthogonal physical inclusions and an exact MPS ground
   realization of the full polar and fixed-point path. Unitary virtual
   actions are obtained by preparation rather than assumed.
-  `MPSTensor.IsSameExactMPSGappedPhase.of_smul_gaugeEquiv` preserves the
+  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
   condition under nonzero scalar rescaling and invertible bond conjugation.
   `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
   derives endpoint cohomology for a continuous one-site injective tensor path
@@ -3621,6 +3636,33 @@ involve no boundary.
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
+### Symmetric gapped phases
+
+- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
+  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
+  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
+- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
+  includes the two physical representations, up to characters of modulus one,
+  as orthogonal subrepresentations of one representation, and asks for the
+  relation `R` between the two included tensors. For the symmetric gapped
+  phase, `R` says that the two-site parent interactions are joined by a
+  continuously differentiable path of symmetric interactions with a gap on the
+  rings of `N ≥ 2` sites bounded below uniformly.
+- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+- **Sanctioned bridges:**
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
+  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
+  `MPSTensor.IsSameExactMPSGappedPhase` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
+  other relations `R`.
+- **Caveat:** nothing is asked of the ground states inside the path. The path
+  is continuously differentiable, where the source asks for continuity; see
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
 - **Declarations:**
@@ -3640,11 +3682,7 @@ involve no boundary.
   - `MPOTensor.NonunitalWeakHopfRepresentation` in
     `TNLean/MPS/Operator/Boundary/WeakHopfRepresentation.lean` (extended by
     `MPOTensor.WeakHopfRepresentation`, with isometric lifting in
-    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`),
-    `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf.lean`, and
-    `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseClassification.lean`.
+    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`).
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
@@ -3673,274 +3711,45 @@ involve no boundary.
     multiplicities.
   - `NonunitalWeakHopfRepresentation` relaxes `φ(1) = 1` so `φ(1)` is any
     orthogonal projection, and `MPOTensor.WeakHopfRepresentation.isometricLift` realizes
-    `φ(1) = J Jᴴ` for an isometry `J`, yielding an exact enlarged-space
-    weak-Hopf representation whose operator tensor equals
-    `arbitraryPhysicalMixedMPO` verbatim (`enlargedNonunitalWeakHopfRep`);
-    `MixedActiveMultiplicityFusionData` generalizes the constructive active-space
-    weak-Hopf realization to arbitrary dependent multiplicities `m : Fin r → ℕ`
-    (`∀ a, 0 < m a`, `m unit = 1`); `BlockMPOSymmetricGappedPath` packages
-    uniformly gapped MPO-commuting canonical-parent interpolation for
-    block-injective (degenerate ground-space) phases.
+    `φ(1) = J Jᴴ` for an isometry `J`.
 - **Source:** arXiv:2502.20257 (controlled-`Z` combined phase, line 3970)
-  and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases and block-injective
-  interpolation).
+  and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases).
 - **Sanctioned bridges:**
   `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
   `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
-  `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix`, and
-  `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv`.
+  `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`, and
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`.
 - **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
   normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
   the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
-### `MPSTensor.MPOSymmetry.IsJointChainCompatible` and `JointMixedFusionData`
+### `SingleBlockLSymbolGaugeEquiv`, `SingleBlockCoupledPentagon`, and `SatisfiesFusionSynthesisFMove`
 
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop` and
-  `MPSTensor.MPOSymmetry.JointMixedFusionData` (carrying positive block weights `w : Fin s → ℝ`,
-  `DualBlockEndpointGaugeData w`, `.ofUnweighted`, `.weakHopfRepresentation`, and
-  `.completedParent`).
+- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`, and
+  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf.lean`, and
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent.lean`.
-- **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
-  `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
-  Boolean sector indicators; `JointMixedFusionData` packages multi-block (`s ≥ 1`)
-  arbitrary-alphabet joint mixed-path fusion data with positive block weights `w : Fin s → ℝ`
-  (specializing to the unweighted case at `w ≡ 1` via `.ofUnweighted`), yielding an unblocked
-  unital `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
-  (with verbatim unweighted endpoint parent agreement, total and per-label periodic
-  commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap),
-  together with nonunital enlarged-space isometric, zero-padded spectator, and
-  polar-to-original ambient lifts bypassing the strict-enlargement unital obstruction.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
-  `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
-  `thm:mpo_joint_completed_parent_recovery`, `lem:mpo_joint_weighted_mixed_path_gap`,
-  `cor:mpo_joint_rep_s3_regular_completed_parent`,
-  `thm:mpo_joint_nonunital_enlarged_weak_hopf`,
-  `cor:mpo_joint_padded_nonunital_weak_hopf`,
-  `thm:mpo_joint_polar_enlarged_nonunital_weak_hopf`, and
-  `cor:mpo_joint_rep_s3_regular_enlarged_nonunital_wha`.
-- **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofUnweighted`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`,
-  `MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction`,
-  `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary`,
-  `MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction`, and
-  `MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary`.
-- **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
-  unrestricted adjoint-closure-free commutation remains open
-  (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
-  `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and `IsJointWordColIsometry`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and
-  `MPSTensor.MPOSymmetry.IsJointWordColIsometry` (`: Prop`).
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms.lean`.
-- **Meaning:** Sector-resolved row- and column-isometry conditions for a joint
-  mixed-path MPO over compatible physical words: for each bond label and
-  compatible sector endpoint, the word-summed Kraus maps `∑_u O_a(u) O_a(u)†`
-  and `∑_u O_a(u)† O_a(u)` act as the identity on the compatible virtual sector.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 and Appendix B (`#10762`);
-  blueprint `def:mpo_joint_word_isometry`,
-  `lem:mpo_joint_one_site_sector_isometry`, and
-  `thm:mpo_joint_bns_weak_hopf`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite`,
-  `MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry`,
-  and `MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry`.
-- **Caveat:** Under complete endpoint fusion, these predicates are equivalent to
-  the first and second BNS antipode axioms for the unweighted antipode
-  `S(X) = (σ X)†`; the regular `Rep(S₃)` module admits no unweighted datum and needs
-  nontrivial block weights (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram` (`: Prop`).
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram.lean`.
-- **Meaning:** Blockwise positive scalar physical Gram condition on a multi-block
-  MPS family `A : ∀ x : Fin s, MPSTensor d (D x)` with positive real constants
-  `γ : Fin s → ℝ`: `∀ x, 0 < γ x` and
-  `∑ i, star (A x i a b) * A y i u v = δ_{x,y} δ_{a,u} δ_{b,v} γ x`. This allows
-  unequal block bond dimensions `D x` and block-dependent Gram scales `γ x`
-  (such as `γ x = |G| / d_x` on `Rep(S₃)`), strictly generalizing the uniform
-  `jointPhysicalMatrix` scalar Gram hypothesis `Mᴴ M = λ 1`.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#11255`, `#11260`); blueprint
-  `def:mpo_block_scalar_physical_gram`,
-  `thm:mpo_action_gram_complete_block_scalar`,
-  `thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint`,
-  `thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv`,
-  `lem:mpo_fusion_gram_whitening`,
-  `lem:mpo_automatic_periodic_adjoint_and_noniso_l`,
-  `lem:mpo_virtual_bond_gauge_transport`,
-  `thm:mpo_weighted_bns_nonisometric_and_virtual_gauge`, and
-  `thm:mpo_endpoint_nonunitary_and_adjoint_obstructions`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.wordTupleSpanTop_one`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isInjective`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isNormal`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.alphabet_pos`,
-  `MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose`,
-  `MPSTensor.MPOSymmetry.card_action_dual_eq_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.orthonormalizeBlockAction`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric`,
-  `MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary`,
-  `MPSTensor.MPOSymmetry.projectorState_isBlockScalarPhysicalGram`,
-  `MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo`,
-  and `MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram`.
-- **Caveat:** Requires the physical Gram matrix of the endpoint MPS blocks to be
-  blockwise scalar (`γ x • 1` on each block with orthogonal distinct blocks) and
-  the endpoint MPO symmetries to be column-unitary up to virtual-bond gauge;
-  isometric fusion maps, row unitarity, and explicit periodic-adjoint duality
-  are derived automatically under fusion-ring closure, whereas non-scalar
-  endpoint physical Gram matrices and genuinely physically non-unitary endpoint
-  operators (such as `projectorMPO` and `nonunitaryZ2FamilyMPO`) are provably
-  obstructed (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `SingleBlockLSymbolGaugeEquiv` and `LocallyRigidSingleBlockLSymbols`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv` and
-  `MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean` and
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`.
 - **Meaning:**
-  - `SingleBlockLSymbolGaugeEquiv L₀ L₁` asserts that two single-block action
-    `L`-symbol tensors differ by a `∏ a, GL (Fin (m a)) ℂ` multiplicity gauge
-    transformation; it is equivalent to `MPOTensor.ActionLMatrixGaugeEquiv` on
-    single-block data.
-  - `LocallyRigidSingleBlockLSymbols S` asserts local orbit openness (local
-    Ocneanu rigidity) of a `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m`.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
-  Section `sec:mpo_cap_fusion_pointwise_invariance`.
+  - `SingleBlockLSymbolGaugeEquiv L₀ L₁`: the two families of single-block action
+    `L`-symbols differ by a change of basis in each multiplicity space.
+  - `IsInvertibleSingleBlockLSymbol L`: every matrix `L a b` has a two-sided inverse.
+  - `SingleBlockCoupledPentagon F L`: the coupled pentagon equation between `L` and
+    the fusion `F`-symbols.
+  - `SatisfiesFusionSynthesisFMove WF F`: the right-associated triple fusion maps
+    expand in the left-associated ones with coefficients `F`.
+- **Source:** arXiv:2203.12563v3, Section 3, lines 517–605.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`, and
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`.
-- **Caveat:** local rigidity is proved for the coupled-pentagon locus of a
-  fusion ring and for the Haar coupled-pentagon locus of an arbitrary fusion
-  table, not for every `GL`-invariant subset.
-
-### `IsInvertibleSingleBlockLSymbol`, `SingleBlockCoupledPentagon`, `SatisfiesFusionSynthesisFMove`, and `IsSameFusionMPOPointwiseExactMPSPhaseWithF`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
-  `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`,
-  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`, and
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
-  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification.lean`.
-- **Meaning:**
-  - `IsInvertibleSingleBlockLSymbol L` asserts that every two-operator block
-    `L a b` admits a two-sided matrix inverse between the sequential-action and
-    fusion-then-action multiplicity spaces (`L a b * M = 1 ∧ M * L a b = 1`).
-  - `SingleBlockCoupledPentagon F L` asserts the GLM23 single-block coupled
-    pentagon coherence identity linking sequential `L`-symbols to the fusion
-    `F`-symbols `F : FusionFSymbols Nf`.
-  - `SatisfiesFusionSynthesisFMove WF F` asserts that every right-associated
-    triple fusion synthesis contraction expands in the left-associated triple
-    fusion synthesis basis with coefficients `F`.
-  - `IsSameFusionMPOPointwiseExactMPSPhaseWithF` is pointwise exact-MPS phase
-    equivalence of two single-block endpoints with prescribed `F`-symbols: a
-    common fusing operator family `(O, VF, WF)` with
-    `SatisfiesFusionSynthesisFMove WF F`, single-block fusion-compatible
-    isometric `MultiBlockFusionEndpointEmbedding`s, and a
-    `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
-    parent Hamiltonians.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
-  Section `sec:mpo_cap_local_ocneanu_rigidity`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action`,
-  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix`, and
+  `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_multiBlock`,
+  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon`, and
   `MPSTensor.MPOSymmetry.exists_singleBlockLSymbolGaugeEquiv_repS3Canonical`.
-- **Caveat:** necessity holds on every fusion ring with arbitrary
-  multiplicities; non-scalar endpoint physical Gram matrices in the sufficiency
-  theorems and removing the interior exact-MPS ground-path hypothesis remain
-  open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
-
-### `IsUnitarySingleBlockLSymbol`, `IsUnitarizableSingleBlockLSymbol`, and `HasHaarCointegral`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsUnitarySingleBlockLSymbol`,
-  `MPSTensor.MPOSymmetry.IsUnitarizableSingleBlockLSymbol`, and
-  `MPSTensor.MPOSymmetry.HasHaarCointegral`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHaarCointegral.lean`.
-- **Meaning:**
-  - `IsUnitarySingleBlockLSymbol L` asserts that every two-operator block
-    `L a b` is unitary (`(L a b)ᴴ * L a b = 1 ∧ L a b * (L a b)ᴴ = 1`).
-  - `IsUnitarizableSingleBlockLSymbol L` asserts that `L` is `GL`-gauge
-    equivalent (`regaugeSingleBlockLSymbols G L₀`) to a unitary single-block
-    `L`-symbol `L₀`.
-  - `HasHaarCointegral L` asserts that `L` admits a two-sided block inverse `K`
-    whose extended block-algebra coproduct at `s = 1` satisfies the
-    right-partial-trace Haar cointegral identity
-    `P_R^{ω_m}(Δ̃_{L,K}(X)) = τ_0^{ω_m}(X) • 1` for every element `X` of the
-    extended block algebra at `s = 1` (equivalent when `∑ m_a^2 > 0` to
-    `HasWeightedMultiBlockHaarCointegral (singleBlockWeight m)`).
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
-  Section `sec:mpo_cap_general_ocneanu_rigidity`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitary`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitarizable`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing_pos_unitarizable`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv`,
-  and `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing`.
-- **Caveat:** on any fusion ring, `hasHaarCointegral_of_isFusionRing` proves
-  `HasHaarCointegral` unconditionally for every invertible single-block
-  coupled-pentagon solution (even non-unitarizable ones); non-scalar endpoint
-  physical Gram matrices in sufficiency and paths leaving the exact-MPS ground
-  class remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** rigidity is stated for any number of blocks; use the multi-block
+  predicates below with one block.
 
 ### `IsInvertibleMultiBlockLSymbol`, `MultiBlockCoupledPentagon`, `MultiBlockLSymbolGaugeEquiv`, `UnitaryMultiBlockLSymbolGaugeEquiv`, `LocallyRigidMultiBlockLSymbols`, `IsUnitaryMultiBlockLSymbol`, `IsUnitarizableMultiBlockLSymbol`, and `HasMultiBlockHaarCointegral`
 
@@ -4128,37 +3937,26 @@ involve no boundary.
     verbatim.
   - `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` is the fixed-`F`
     varying-bond multi-block pointwise exact-MPS phase equivalence relation:
-    there exist an ambient MPO fusion family with the same `F`-symbols,
+    there exist an ambient fusion family of normal MPOs with the same `F`-symbols,
     isometric multi-block endpoint embeddings into it, and a
     `MultiBlockFusionPointwiseNormalMPSGroundPath` joining the canonical
     two-site parent interactions of the embedded endpoint block families.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5 (`#11240`, `#8050`);
   blueprint Sections `sec:mpo_cap_multi_block_phase_classification` and
-  `sec:mpo_cap_unequal_bond_phase_classification`.
+  `sec:mpo_crossing_metric`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`,
   `MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixPermGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`,
-  `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_virtualGauge_unitary_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.isSamePhase_iff_isMulCoboundary₂`,
   `MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
-- **Caveat:** necessity holds over every fusion ring for endpoints with
-  identity unit channels (`M₀ e x y = if x = y then 1 else 0`), and over an
-  arbitrary fusion table from one endpoint with a Haar cointegral. Sufficiency
-  holds for arbitrary `s ≥ 1` and arbitrary unequal block bond dimensions
-  `D₀, D₁ : Fin s → ℕ` under block-scalar physical Gram matrices and
-  virtual-bond-unitarizable normal endpoint MPOs with identity unit channels and
-  coboundary-proportional gauge-transported fusion Gram matrices (automatic when
-  the gauge-transported fusion maps are isometric, as for the unequal-bond
-  `Rep(S₃)` regular module at `D = (1, 2, 1)`). Necessity without pointwise
-  bounded-bond exact-MPS ground lines remains open
-  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** the classification assumes a fusion ring whose unit acts with
+  multiplicities `M e x y = δ_{x,y}`, blocks spanning at one site, and normal
+  operators whose periodic adjoints lie in the family. The ground spaces along a
+  path are exact matrix product states, as in lines 1267–1272 of the source.
 
 ## Exact circuits with initialized auxiliaries
 
@@ -4382,7 +4180,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.regionEntropy_eq_zero_of_edgeBoundary_eq_empty` | A cut with no crossing edge has zero regional entropy in a gapped ground vector | Area-law Lemma 2.2 (`lem:zero-boundary`), `01-preliminaries.tex`, lines 123–134; proved, using only the gapped ground-vector hypothesis with `Δ > 0`. |
 | `ManyBody.graphBall` | The closed ball `N_l(a) = {x : d_G(a,x) ≤ l}` of a finite graph in the extended graph distance | Area-law `03-quasilocal.tex`, line 17; sites in other connected components are at infinite distance and never belong to a ball. Defined in `QICLean/ManyBody/Sites/GraphBall.lean`, with the neighbourhood `ManyBody.graphNeighborhood G S l` of a region. |
 | `ManyBody.cutLogBudget` | The parameter `ℬ_A = 1 + ∑ log²(e d_X)` of a cut for a family of supports `D` and local dimensions `n`, summed over the supports meeting both `A` and its complement; the lattice budget is `cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A`, the chain budget uses `ChainSupport L R`, the truncated constraints use the designated supports | Area-law Lemma 3.1 (`lem:tail`), `02-initial.tex`, lines 47–55; defined in `QICLean/ManyBody/Entropy/SupportedMarginalTails.lean` (QICLean dependency), bounded by the number of crossing supports in `cutLogBudget_le_card`. |
-| `Entropy.concentrationWidth` | The width `32 √((1 + ϑ) ℬ) (M log(n+2) + e/2 + log 2)` at which the marginal tail of Lemma 3.1 is at most `(n+2)^{-M}`; on the lattice `ϑ = J/Δ` and `ℬ = ℬ_A` | Area-law `02-initial.tex`, lines 207–212; defined in `QICLean/ManyBody/Entropy/Typical/PlaneMarginalTails.lean` (QICLean dependency), used in `ManyBody.PlaneInteraction.one_sub_rpow_le_typicalMass_regionState` at `Entropy.concentrationWidth (J / Δ) (cutLogBudget Λ q R A) n M`. |
+| `Entropy.concentrationWidth` | The width `32 √((1 + ϑ) ℬ) (M log(n+2) + e/2 + log 2)` at which the marginal tail of Lemma 3.1 is at most `(n+2)^{-M}`; on the lattice `ϑ = J/Δ` and `ℬ = ℬ_A` | Area-law `02-initial.tex`, lines 207–212; defined in `QICLean/ManyBody/Entropy/Filter/PlaneMarginalTails.lean` (QICLean dependency), used in `ManyBody.PlaneInteraction.one_sub_rpow_le_typicalMass_regionState` at `Entropy.concentrationWidth (J / Δ) (cutLogBudget Λ q R A) n M`. |
 | `TNLean.PEPS.AreaLaw.tailParameterConstant` | The constant `C = v_R μ_R log²(e q^{v_R})`, with `v_R = 1 + 2R(R+1)` and `μ_R = 2^{v_R - 1}`, in `ℬ_A ≤ C(1 + |∂_Λ A|)` | Area-law `eq:initial-local-tail-parameter`, `02-initial.tex`, lines 202–206; depends only on `q` and `R`, at least one for `q ≥ 1`; the bound is `cutLogBudget_le_edgeBoundary`. |
 | `TNLean.PEPS.AreaLaw.typicalWidthConstant` | The constant `C_M = 32 √((1 + J/Δ) C) (M + (e/2 + log 2)/log 2)` with `C = tailParameterConstant q R` | Area-law `02-initial.tex`, lines 207–212; depends only on `q, R, J, Δ, M`; bounds the concentration width by `C_M √(1 + |∂_Λ A|) log(n+2)` in `concentrationWidth_le`. |
 | `ManyBody.IntRect` | A product `[x₀,x₁] × [y₀,y₁]` of two nonempty finite integer intervals, with `size` the larger number of sites along an axis and `dilate d` the rectangle `Q^{+d}` | Area-law `02-initial.tex`, lines 222–232; an ambient rectangle, not a set of sites of the domain. |
@@ -4401,7 +4199,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.dyadicNeighborhood`, `dyadicLayer` | Actual translated half-open cell unions and their successive differences at nonnegative dyadic scales | Area-law Section 11; nesting, exact layer-cell unions, closed-cell formulas, uniform cell counts, endpoint-distance bounds, and nonadjacent-layer separation proved. Exhaustion holds for a nonempty endpoint set and radius at least two. |
 | `ManyBody.dyadicLayer_infDist_bounds`, `dyadicLayer_dist_nonadjacent` | The source's lower and upper sup-distance bounds to the endpoints, and separation of closed layers whose scales differ by at least two | Area-law `geometry:layer-distance` and `geometry:nonadjacent`; proved for arbitrary origin and nonnegative integer radius. The nonadjacent lower bound is positive when the radius is at least two; the full two-family partition is `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
 | `ManyBody.fineLayerIndices`, `fineScaleIndex`, `pitchScaleIndex`, `exists_sparse_dyadic_belt_shift` | Actual fine-cell layer indices, the fixed rounded fine and pitch scales, and selection of sparse coordinate belts | Area-law `geometry:belt-count`; exact fine-cell unions and counts, scale divisibility, and the bound `64*(2*C₀+1)^2*b*2^(-δ₀*k/2)` proved, including empty layers. The constant is uniform in domain, cut, origin, and scale. The two-family construction is `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
-| `TNLean.PEPS.AreaLaw.Geometry.exists_dyadicScale_side_ratios` | A threshold for each fixed factor separates the fine-cell side, layer-cell side, and belt pitch at every later scale | Area-law Section 11, lines 200–207; proved uniformly in all physical and geometric data. The later geometric construction is `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
+| `TNLean.PEPS.AreaLaw.Geometry.dyadicScale_side_ratios` | An explicit threshold for each fixed factor separates the fine-cell side, layer-cell side, and belt pitch at every later scale | Area-law Section 11, lines 200–207; proved uniformly in all physical and geometric data. The later geometric construction is `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
 | `TNLean.PEPS.AreaLaw.Geometry.exists_polynomial_dyadic_absorption`, `summable_polynomial_dyadic_decay`, `exists_uniform_polynomial_dyadic_sum_bound` | Absorption of every fixed real power into the exponential belt decay, convergence of the resulting series, and one positive bound on arbitrary finite scale sums | Auxiliary numerical estimates for Area-law `geometry:total-repairs`, lines 668–692, uniform in all physical and geometric data. They feed the repair counts of `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
 | `ManyBody.latticeRow` | Horizontal integer coordinates at a fixed vertical coordinate | Lemma 9.4 proof; this is a horizontal section, not a dilation depth layer. |
 | `ManyBody.template_card_le` | The template area is at most `9*n*s₀` when `Ctpl ≥ 1` | Area part of Lemma 9.4; distinct from the dilation depth-layer bound. |
@@ -4414,41 +4212,40 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `TNLean.PEPS.AreaLaw.Geometry.initialMarks_isolatedStars` | For arbitrary belt residues, the deduplicated marks of selected belt cells, each with a positive scale realized by an incident selected cell, are separated by `a₀` times the larger scale, with `a₀ = 1/128`. Each mark of scale `S` has an isolated star of half-side `a₀ S` in the actual initial regions | Area-law Lemma 11.3 (`geometry:initial-stars`, lines 325–370); proved with the source's hypotheses, for every endpoint set and every `k₀ ≥ 50000000`. |
 | `TNLean.PEPS.AreaLaw.Geometry.IsUniformRepairInduction`, `UniformRepairInductionStatement` | For the actual repair stages, one constant `a₀` giving at every generation isolated stars and separated marks, star squares avoiding earlier closed terminal squares, disjoint removal squares, same-label contacts of replacements only at next-generation marks, descendants within `2 d(S)`, and finite termination of each branch; the statement asks for this for small `a₀`, large `S_*` and large `k₀` | Area-law Lemma 11.4 (`geometry:repair-induction`), lines 471–485. The metric items are proved by `RepairMetricHypotheses`; all items follow from the conclusion of Lemma 11.3 by `uniformRepairInductionStatement_of_initialIsolatedStars`, and `uniformRepairInductionStatement_holds` proves the statement with the source's hypotheses. |
 | `TNLean.PEPS.AreaLaw.Geometry.RepairMetricHypotheses` | The scale margin `d(S) ≤ (a₀/1000) S` above `S_*`, initial scales at least `S_*`, and initial separation with constant `0 < a₀ ≤ 1` | Area-law `geometry:trim-margins` and the first item of Lemma 11.3; discharged by `exists_repairMetricHypotheses` for `a₀ ≤ 1/4`, large `S_*` and large `k₀`. |
-| `TNLean.PEPS.AreaLaw.Geometry.beltAtom`, `IsBeltArrangementPoint` | In coordinates where a belt cell is `[0, 4]²`, the elementary triangles of the squares of side two centred at points with odd coordinates, and the points of the lines `x₁ = m`, `x₂ = m`, `x₁ ± x₂ = 2m` that bound them | Area-law `geometry:birth-separation`, lines 597–604, the belt case of the finite local patterns; auxiliary. Each closed convex set bounded by these lines contains with each point an atom through it, and `exists_beltAtom_dichotomy` gives the compactness constant. |
+| `TNLean.PEPS.AreaLaw.Geometry.beltAtom`, `IsBeltArrangementPoint` | In coordinates where a belt cell is `[0, 4]²`, the elementary triangles of the squares of side two centred at points with odd coordinates, and the points of the lines `x₁ = m`, `x₂ = m`, `x₁ ± x₂ = 2m` that bound them | Area-law `geometry:birth-separation`, lines 597–604, the belt case of the finite local patterns; auxiliary. Each closed convex set bounded by these lines contains with each point an atom through it; `birthTemplateSeparationConstant` is the resulting separation constant. |
 | `TNLean.PEPS.AreaLaw.Geometry.IsInitialBirthSeparated`, `exists_isInitialBirthSeparated` | The closed birth of every initial belt tile of side `u = t_k` is at distance at least `c₁ u^ρ₀` from the final actual region of every primary and every other initial belt tile of its label, with one `c₁ > 0` chosen before all data | Area-law Lemma 11.5 (`geometry:birth-separation`), lines 573–659, initial-belt half; proved without premises. The replacement half is `IsRepairBirthSeparated`, from the conclusion of Lemma 11.4. |
-| `TNLean.PEPS.AreaLaw.Geometry.exists_birthSeparation_of_uniformRepairInductionStatement` | One `c₁ > 0` for both halves of the birth-separation lemma, given the uniform repair induction | Area-law Lemma 11.5 from Lemma 11.4; conditional on `UniformRepairInductionStatement`, so not the source lemma itself. `exists_birthSeparation_of_initialIsolatedStars` derives it from `InitialIsolatedStarsStatement`. |
-| `TNLean.PEPS.AreaLaw.Geometry.exists_birthSeparation` | One `c₁ > 0` and a threshold `T` such that, for every stopping scale `S_* ≥ T`, every width `C₀ ≥ 2` and every large lower layer index, the births of the initial belt tiles and of the replacements are at distance at least `c₁ u^ρ₀` from the final actual regions of earlier and peer identifiers of the same label | Area-law Lemma 11.5 (`geometry:birth-separation`, lines 573–582), without premise: Lemma 11.3 is supplied by `initialIsolatedStarsStatement_holds`. The thresholds are the source's standing choices of large `S_*` and `k₀` (lines 380–393). |
+| `TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation` | One `c₁ > 0` and a threshold `T` such that, for every stopping scale `S_* ≥ T`, every width `C₀ ≥ 2` and every large lower layer index, the births of the initial belt tiles and of the replacements are at distance at least `c₁ u^ρ₀` from the final actual regions of earlier and peer identifiers of the same label | Area-law Lemma 11.5 (`geometry:birth-separation`, lines 573–582), without premise: Lemma 11.3 is supplied by `initialIsolatedStarsStatement_holds`. The thresholds are the source's standing choices of large `S_*` and `k₀` (lines 380–393). |
 | `TNLean.PEPS.AreaLaw.Geometry.repairSectorSet`, `repairActiveRaySet`, `isIsolatedStar_of_model` | The closed sector of an identifier under a wedge assignment about a point and the active rays between wedges of different identifiers; a local radial model in a larger open square gives an isolated star | Area-law Lemma 11.3, lines 340–349; conversely `TNLean.PEPS.AreaLaw.Geometry.IsIsolatedStar.exists_model` reads the model off a star. |
 | `TNLean.PEPS.AreaLaw.Geometry.IsRepairChildConeCompatible` | For a child `v + d e` of a removal square, each child wedge in the open square of half-side `d/2` lies in its tabulated parent wedge and inside or outside the removal square according to its kind | Area-law Lemma 11.4 proof, lines 497–514; proved for all nine children by `isRepairChildConeCompatible_holds`. |
 | `TNLean.PEPS.AreaLaw.Geometry.uniformRepairInductionStatement_of_initialIsolatedStars` | The statement of the initial isolated-star lemma implies the statement of the uniform repair induction | Area-law Lemmas 11.3 and 11.4, lines 332–349 and 471–543; with `initialIsolatedStarsStatement_holds` it gives `uniformRepairInductionStatement_holds`. |
-| `TNLean.PEPS.AreaLaw.Geometry.descendant_birthTemplate_cutClearance` | One stopping-scale threshold such that, for every `S_*` beyond it, every width `C₀ ≥ 2` and all real `D₀`, `C_B`, every large lower layer index gives each replacement, with removal half-side `u`, an initial ancestor in a layer `k ≥ k₀` with `u ≤ t_k`, birth region at endpoint distance at least `(C₀ - 1) 2^k` (also inside the dummy region), and, for every template in that birth region with `s₀ ≤ 2u` and `n ≤ ⌈C_B u⌉`, the clearances `dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n^β` | Area-law Section 11, `10-geometry.tex` lines 742–750, with the replacement scales of lines 735–737; proved from `uniformRepairInductionStatement_holds`. The threshold on `k₀` is chosen after `C₀`, `D₀` and `C_B`, so every `D₀` is allowed. |
-| `TNLean.PEPS.AreaLaw.Geometry.initialBelt_birthTemplate_cutClearance` | For all real `D₀`, `C_B` and every large lower layer index, a belt tile of a layer `k ≥ k₀` has birth region at endpoint distance at least `C₀ 2^k`, and every template in it with `s₀ ≤ 2 t_k` and `n ≤ ⌈C_B t_k⌉` satisfies `dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n^β` | Area-law Section 11, lines 742–744 and 748–750, with the belt scales of lines 732–733; no premise beyond the source's large `k₀`. |
-| `TNLean.PEPS.AreaLaw.Geometry.initialBelt_exists_template`, `repairReplacement_exists_template` | For `C_tpl ≥ 1`, an initial belt tile of layer `k` meeting the lattice has a template with `s₀ = u = t_k`, `n = ⌈C_B u⌉` and at most eight fan triangles when `C_B ≥ 16 C_tpl`; for `S_* ≥ 1`, a replacement of any generation with removal half-side `u` whose birth region meets the lattice has a template with `s₀ = 2u`, `n = ⌈C_B u⌉` and at most eight triangles from the square's center to its corners and side midpoints when `C_B ≥ 32 C_tpl`, wide sectors and homogeneous squares included. In each case the template's points are exactly the lattice points of the region | Area-law Section 11, `10-geometry.tex` lines 731–739. The lattice point supplies the nonemptiness of Definition 9.3; `S_* ≥ 1` is part of the source's large stopping scale. The replacement case transports the normalized fan run by `cellFanRunRegion_centered_image`. The outputs match the `s₀ ≤ 2u`, `n ≤ ⌈C_B u⌉` inputs of `descendant_birthTemplate_cutClearance`. |
-| `TNLean.PEPS.AreaLaw.Geometry.exists_belt_replacement_templates`, `eventually_beltReplacementScaleLimit` | One constant `C_B = 32 C_tpl > 0`, fixed before `S_*` and `k₀`, for both belt and replacement templates; and `⌊⌈C_B u⌉^(1-ℓ)⌋ ≤ ε u` for every large `u`, that is `L = o(u)` | Area-law Section 11, lines 737–740 and the order of constants, lines 761–762. The threshold order and the final assembly are in `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
+| `TNLean.PEPS.AreaLaw.Geometry.descendant_birthTemplate_cutClearance_of_le` | One explicit stopping-scale threshold such that, for every `S_*` beyond it, every width `C₀ ≥ 2` and all real `D₀`, `C_B`, every large lower layer index gives each replacement, with removal half-side `u`, an initial ancestor in a layer `k ≥ k₀` with `u ≤ t_k`, birth region at endpoint distance at least `(C₀ - 1) 2^k` (also inside the dummy region), and, for every template in that birth region with `s₀ ≤ 2u` and `n ≤ ⌈C_B u⌉`, the clearances `dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n^β` | Area-law Section 11, `10-geometry.tex` lines 742–750, with the replacement scales of lines 735–737; proved from `uniformRepairInductionStatement_holds`. The threshold on `k₀` is chosen after `C₀`, `D₀` and `C_B`, so every `D₀` is allowed. |
+| `TNLean.PEPS.AreaLaw.Geometry.initialBelt_birthTemplate_cutClearance_of_le` | For all real `D₀`, `C_B` and every large lower layer index, a belt tile of a layer `k ≥ k₀` has birth region at endpoint distance at least `C₀ 2^k`, and every template in it with `s₀ ≤ 2 t_k` and `n ≤ ⌈C_B t_k⌉` satisfies `dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n^β` | Area-law Section 11, lines 742–744 and 748–750, with the belt scales of lines 732–733; no premise beyond the source's large `k₀`. |
+| `TNLean.PEPS.AreaLaw.Geometry.initialBelt_exists_template`, `repairReplacement_exists_template` | For `C_tpl ≥ 1`, an initial belt tile of layer `k` meeting the lattice has a template with `s₀ = u = t_k`, `n = ⌈C_B u⌉` and at most eight fan triangles when `C_B ≥ 16 C_tpl`; for `S_* ≥ 1`, a replacement of any generation with removal half-side `u` whose birth region meets the lattice has a template with `s₀ = 2u`, `n = ⌈C_B u⌉` and at most eight triangles from the square's center to its corners and side midpoints when `C_B ≥ 32 C_tpl`, wide sectors and homogeneous squares included. In each case the template's points are exactly the lattice points of the region | Area-law Section 11, `10-geometry.tex` lines 731–739. The lattice point supplies the nonemptiness of Definition 9.3; `S_* ≥ 1` is part of the source's large stopping scale. The replacement case transports the normalized fan run by `cellFanRunRegion_centered_image`. The outputs match the `s₀ ≤ 2u`, `n ≤ ⌈C_B u⌉` inputs of `descendant_birthTemplate_cutClearance_of_le`. |
+| `TNLean.PEPS.AreaLaw.Geometry.beltScannerConstant`, `beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le` | One constant `C_B = 32 C_tpl > 0`, fixed before `S_*` and `k₀`, for both belt and replacement templates; and `⌊⌈C_B u⌉^(1-ℓ)⌋ ≤ ε u` for every large `u`, that is `L = o(u)` | Area-law Section 11, lines 737–740 and the order of constants, lines 761–762. The threshold order and the final assembly are in `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |
 | `TNLean.PEPS.AreaLaw.Geometry.repairStage_exists_integerPoint_mem_birth_of_oldInclusion`, `repairStage_retained_exists_integerPoint_mem_birth` | If an identifier of some repair generation, retained to a later generation, has a current region there containing a site of the cut `A`, then its remembered birth contains a lattice point; births are unchanged under retention (`repairStage_birth_oldInclusion`) | Area-law Section 11, `10-geometry.tex` lines 776–779, with lines 398–409 and 558–561. This discharges the lattice-point premise of `initialBelt_exists_template` (generation zero) and `repairReplacement_exists_template` (the birth generation of the replacement) for every region the source uses. |
 | `ManyBody.NormComparison.ComparatorsStatement` | The upper and lower norm comparisons from an auxiliary pair for a positive Hamiltonian with unit ground vector, ground energy `E₀` and gap `g > 0` on a finite product of local spaces, a target `X` and a typical Schmidt set (`IsTypicalSchmidtSet`): one label sequence whose vectors `pre_k = π_R^{λ_k}(Ω ⊗ Bell_{CR})^{⊗k}` are nonzero, symmetric, of norm at most one, exact mean-energy eigenvectors and carry `λ_k` on both auxiliary systems; the entropy identity for every partition; and, for every nested status family (`IsStatusFamily`), `g^pre ≥ 0` and, for every `0 < a ≤ a₀` and mean tree with leaves `A_j = ∏_g A_{j,g}` (`meanRoot`), the rough upper bound under prefix data (`IsPrefixData`), the rough lower bound, and under moment data (`IsMarginalMomentData`) with `a ≤ c/√𝓑` the sharp upper and lower bounds. Each `o_k(1)` is one sequence uniform in the tree, its terminal probabilities and the symmetric coordinates; the lower bounds hold for every symmetric vector of norm at most one with label `λ_k` on both auxiliary systems. | Area-law Proposition 8.1 (`prop:comparators`), `07-comparators.tex` lines 125–214; proved by `comparatorsStatement` with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and `c = c₀/10`. The hypotheses are those of the source; the labels are chosen before the statuses and the weight. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement` | The physical scanner conclusion: one truncated ground vector with its trace-distance bound to the original vector, typical Schmidt set of mass `0 < 1 - n⁻¹⁰⁰ ≤ z ≤ 1` and one label sequence whose positive-copy prevectors are nonzero with Euclidean norm at most one; the comparator budgets and terminal rough upper bound; and, for every sufficiently large copy count, one charge round and interpolation parameter giving the selected-density and defect-energy bounds and all four norm comparisons. The sharp comparisons retain their marginal smallness condition. | Area-law Proposition 9.2 (`prop:scanner`), `08-scanner.tex` lines 349–397; proved by `scannerStatement` from the Hamiltonian, geometric and entropy hypotheses, with the truncation coefficient chosen before the local dimension. The output coefficients may be enlarged after the input entropy coefficient is fixed, as recorded in `docs/paper-gaps/arealaw2d_scanner_inputs.tex`; this is a local fix. No supplied transport or norm-comparison hypothesis remains. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` | Definitional (`abbrev`) target typical-set bounds for a state `Ωt` on region `X` at width `w` and failure threshold `δ`: positive mass `1 - δ ≤ z ≤ 1`, nonemptiness of the typical set, and every typical eigenvalue in `[exp(-S(X) - w), exp(-S(X) + w)]`. | Area-law `07-comparators.tex` lines 37–53 and `08-scanner.tex` lines 400–414; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridge: `TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds` proves it from the marginal concentration width; it is instantiated as the continuation of `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow` in `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`, and unfolded inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`. Caveat: describes spectral typicality of one supplied state `Ωt` on `X`, not truncated-Hamiltonian closeness or global scanner hypotheses; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow` | Definitional (`abbrev`) continuation-passing predicate asserting compact collar geometry, truncated ground-state closeness, every-cut surprisal moment and tail bounds, and target cut-budget and tail bounds at collar depth `L`, extended by a continuation `P e Ωt`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: instantiated with `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` (proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit`) and with both `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` and the five-status sharp marginal moments inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`. Caveat: depends on the supplied truncation data and continuation `P`; by itself it does not include target typical-window bounds, five-status marginal moments, or replica-label selection unless placed in `P`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` | Definitional (`abbrev`) universal quantitative truncated ground-state and target typical-window statement at explicit size threshold `N` and target-budget constant `C_B`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: proved at the explicit threshold by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit`, monotonically for larger thresholds by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le`, uniformly in local dimension by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_uniform_in_q`, and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window`. Caveat: fixes a specific threshold `N` and target-budget constant `C_B`; stronger thresholds imply weaker ones, not conversely, and it covers only the truncation/typical-window stage of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` | Definitional (`abbrev`) universal quantitative truncated ground-state and target typical-window statement at explicit size threshold `N` and target-budget constant `C_B`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: proved at the explicit threshold by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit`. Caveat: fixes a specific threshold `N` and target-budget constant `C_B`; stronger thresholds imply weaker ones, not conversely, and it covers only the truncation/typical-window stage of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness` | Definitional (`abbrev`) existential continuation-passing witness of one quantitative truncated ground vector `(e, Ωt)` at collar depth `L` with target cut-budget constant `Ctarget`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` at width `n^(3/5)` and failure `n^(-100)`, and continuation `P e Ωt E z`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridge: shared witness prefix consumed by `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness`. Caveat: fixes the paper's `n^(3/5)` width and `n^(-100)` failure exponents and carries no five-status marginal moments, replica labels, or norm-comparison bounds until supplied through `P`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` | Definitional (`abbrev`) universal quantifier wrapper over finite planar domains, admissible gapped local Hamiltonians, ground vectors, targets, and physical collar scans at exponents `F`, band-count scale `Kscale`, radius constant `Ctr`, charge constant `C₁`, target-volume coefficient `C_T`, anchor multiplicity `multiplicity`, and size threshold `N`. | Area-law `08-scanner.tex` lines 21–59 and 349–397; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: universal domain-and-scan header shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`. Caveat: encodes the scale-and-geometry premise layer (including `C₁` and `multiplicity`, which `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt` does not require) rather than the full source-entropy assumptions of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`, which are added downstream by `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt` | Definitional (`abbrev`) universal conclusion combining `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds`, five-status marginal-moment bounds, and sharp weight-smallness bounds at scanner exponents `F`, weight exponent `ω`, budget constants `Ctarget`, `CB`, and size threshold `N`. | Area-law `07-comparators.tex` lines 70–85, 383–418 and 550–651, and `08-scanner.tex` lines 32–58, 400–474 and 859–865; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/SourceTargetSharpMoments.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_sharp_moments_explicit`, above the threshold by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_sharp_moments_of_targetSharpMomentThreshold_le`, and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_sharp_moments`. Caveat: fixes explicit constants `Ctarget`, `CB`, `ω`, and threshold `N`, quantifies directly over the rounded collar scales without requiring charge constant `C₁` or anchor multiplicity, and does not yet assert charge selection or norm-comparison inequalities. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt` | Definitional (`abbrev`) universal conclusion combining `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds`, five-status marginal-moment bounds, and sharp weight-smallness bounds at scanner exponents `F`, weight exponent `ω`, budget constants `Ctarget`, `CB`, and size threshold `N`. | Area-law `07-comparators.tex` lines 70–85, 383–418 and 550–651, and `08-scanner.tex` lines 32–58, 400–474 and 859–865; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/SourceTargetSharpMoments.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_sharp_moments_explicit`. Caveat: fixes explicit constants `Ctarget`, `CB`, `ω`, and threshold `N`, quantifies directly over the rounded collar scales without requiring charge constant `C₁` or anchor multiplicity, and does not yet assert charge selection or norm-comparison inequalities. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` | Definitional (`abbrev`) existential continuation-passing witness at arbitrary collar depth `L` asserting `0 < m`, `0 < M`, `8 ≤ K`, `8 K m ≤ L`, compact collar truncation geometry, `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`, and one global Schmidt–Bell label sequence `ell` whose positive-copy prevectors are nonzero and unit-bounded. | Area-law `08-scanner.tex` lines 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: witness prefix of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`. Caveat: requires `8 ≤ K` at arbitrary depth `L` and omits the budget-positivity clause and asymptotic label-dimension rate bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness` (as well as the five-status marginal-moment inequalities of `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`); neither witness predicate implies the other in general. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim` | Definitional (`abbrev`) projected-mass lower bound and asymptotic label-dimension rate for the compressed typical pure state of `Ωt` on `X` with typical set `E` and label sequence `ell`, extended by continuation `P`. | Area-law `07-comparators.tex` lines 130–166 and `08-scanner.tex` lines 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: embedded inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`. Caveat: records only the target label-mass and dimension-rate layer for one supplied `(Ωt, E, ell)`, not transport or norm comparisons (and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` records only the asymptotic label-dimension rate without the projected-mass lower bound). |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughIntervalPoints` | Definitional (`abbrev`) selected-point charge-entropy-defect density bound over every interval `[p₀, p₁] ⊂ (0, 1)`, passing each selected `(k, defect, normSq)` together with its energy-cap, positive-norm, and rough upper norm-comparison propositions to a postcondition `Post`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: instantiated by conjoining the three passed propositions in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` and by adding `0 ≤ defect` and the rough lower norm comparison at weight `4` in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`. Caveat: depends on the weight `W` and postcondition `Post`; the rough lower bound holds only in the weight-four specialization of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, not for arbitrary `Post`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` | Definitional (`abbrev`) general-weight physical charge-selection, density, energy-cap, and rough upper norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit` and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_density_energy`. Caveat: omits the rough lower norm comparison (provided at weight four by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`) and omits sharp comparisons and source-entropy input elimination. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` | Definitional (`abbrev`) weight-four rough physical charge selection and two-sided rough norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit` and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_rough_comparison`. Caveat: fixes weight `4` and covers only rough norm comparisons, not the sharp comparisons of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` or `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` | Definitional (`abbrev`) general-weight physical charge-selection, density, energy-cap, and rough upper norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit`. Caveat: omits the rough lower norm comparison (provided at weight four by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`) and omits sharp comparisons and source-entropy input elimination. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` | Definitional (`abbrev`) weight-four rough physical charge selection and two-sided rough norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit`. Caveat: fixes weight `4` and covers only rough norm comparisons, not the sharp comparisons of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` or `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan` | Definitional (`abbrev`) universal setup extending `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` with target and positive-depth prefix entropy premises at coefficient `Ce`, concluding radius separation (`2 r₀ ≤ D`, `1 ≤ D`, `4 D ≤ m`), `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim`, and for every weight `W ≥ 1` with `a r₀² ≤ c` the rough-budget upper bound together with continuation `Q`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 475–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedEnergy.lean`. Sanctioned bridges: wrapper of `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density_energy`. Caveat: derives radius separation and the rough-replica witness at arbitrary scanner exponents `F` under `a r₀² ≤ c`; unlike `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, it does not take radius separation as a premise or specialize to `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityPoints` | Definitional (`abbrev`) selected-point density, cap-energy, and rough upper norm-comparison conclusion on the interval `[ε(n)/2, ε(n)]`, parameterized by a continuation `Extra k defect normRest` inserted between the energy cap and the rough upper norm comparison. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 475–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedEnergy.lean`. Sanctioned bridges: instantiated without extra defect bound in `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density` and with the normalized energy-defect bound in `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density_energy`. Caveat: specializes the interpolation interval to `[ε(n)/2, ε(n)]` and carries only the rough upper bound, not two-sided or sharp norm comparisons. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness` | Definitional (`abbrev`) existential continuation-passing witness at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` asserting `0 < m`, `0 < M`, `1 ≤ K`, `8 K m ≤ L`, `1 ≤ B` (for `B = CB * n * D * (log n)^12`), compact collar truncation geometry, `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`, and a global Schmidt–Bell label sequence `ell` with nonzero unit-bounded prevectors and asymptotic label-dimension rate `log (ell k).dim - k * Sent = o(k)`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: witness layer shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`. Caveat: bundles geometry, truncation, prevector bounds, and the label-dimension rate only — it does not expose the five-status marginal-moment inequalities (those live in `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`), and it neither implies nor is implied by `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` (the sharp witness requires only `1 ≤ K` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` while adding `1 ≤ B` and the label-dimension rate, whereas the rough witness requires `8 ≤ K` at arbitrary depth `L`). |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpReplicaRemainders` | Definitional (`abbrev`) existential continuation-passing predicate introducing the nonnegative logarithmic transport error `b`, vanishing energy remainder `rem`, and Bell-overlap, sharp-lower, and rough-endpoint remainder constants passed to a continuation `P`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: remainder-quantifier layer shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`. Caveat: asserts existence and asymptotic vanishing of the remainder sequences only; the actual comparison inequalities live in the continuation `P`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` | Definitional (`abbrev`) sharp terminal-entropy comparison inequality at stage `s`, interpolation parameter `p`, smoothing parameter `τ`, and normalized energy-defect bound `u`, for the actual terminal partition of a collar scan and truncated state `Ωt` with typical set `E` and label sequence `ell`. | Area-law `08-scanner.tex` lines 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: conclusion clause inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`. Caveat: states a single-instance comparison inequality for supplied `(Ωt, E, ell, s, p, τ, u)`; it does not imply unconditional mutual-information bounds without the selected-density and energy-defect controls. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` | Definitional (`abbrev`) selected actual sharp-comparison conclusion at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, target and status budget constants `Ctarget, CB`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_comparison_explicit` and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_comparison`. Caveat: parameterized by explicit transport/energy-cap constants `(ct, Cent, eent, C, Cl)` rather than discharging them from the source entropy coefficient `Ce` (which is done in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`). |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` | Definitional (`abbrev`) selected actual sharp-comparison conclusion at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, target and status budget constants `Ctarget, CB`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_comparison_explicit`. Caveat: parameterized by explicit transport/energy-cap constants `(ct, Cent, eent, C, Cl)` rather than discharging them from the source entropy coefficient `Ce` (which is done in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`). |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan` | Definitional (`abbrev`) universal quantifier wrapper at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` extending `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` with target and positive-depth prefix entropy inputs at coefficient `Ce` and explicit radius-separation premises `2 r₀ ≤ D`, `1 ≤ D`, and `4 D ≤ m`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: shared final-scale quantifier header of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt`. Caveat: carries explicit radius-separation premises and fixes `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`; not identical to `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`, which bundles the full source statement of Proposition 9.2. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` | Definitional (`abbrev`) paper-rate selected density (`n^(-8 ν)`), normalized energy defect (`n^(-1/2000)` plus replica remainder), and strengthened `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, cap constants `C, Cl`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit` and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_energy`. Caveat: fixes the literal final scales and explicit threshold `N`; downstream collar mutual-information bounds follow via `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, not by a converse equivalence. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit` and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_actual_mutualInformation_bound`. Caveat: retains the truncated-state witness and transport threshold `ct`, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` | Definitional (`abbrev`) final-scale original-state collar mutual-information power bounds at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, information constant `C`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit` (with positivity of the constant in `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceFinalInformationConstant_pos`) and existentially by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_finalScale_mutualInformation`, feeding the final scanner assembly in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. Caveat: states the mutual-information conclusion at explicit `(N, C, Ce)` under `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, without asserting the other comparator clauses bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` | Definitional (`abbrev`) paper-rate selected density (`n^(-8 ν)`), normalized energy defect (`n^(-1/2000)` plus replica remainder), and strengthened `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, cap constants `C, Cl`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit`. Caveat: fixes the literal final scales and explicit threshold `N`; downstream collar mutual-information bounds follow via `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, not by a converse equivalence. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit`. Caveat: retains the truncated-state witness and transport threshold `ct`, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` | Definitional (`abbrev`) final-scale original-state collar mutual-information power bounds at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, information constant `C`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit`, feeding the final scanner assembly in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. Caveat: states the mutual-information conclusion at explicit `(N, C, Ce)` under `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, without asserting the other comparator clauses bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 
 ## Distributed PEPS compression: finite incidence and choice costs
 
@@ -4718,26 +4515,9 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   replace. It is likewise conditional on the box estimate and is not a
   completion marker for the full source lemma.
 
-## Partial rectangle layer entropy
-
-- **Declaration:** `ManyBody.IntRect.partial_row_entropy_le`.
-- **Defined in:** `QICLean/ManyBody/Entropy/Template/TemplateEntropy.lean`.
-- **Meaning:** let `Q` be a nonempty integer rectangle of size `s`, let
-  `1 ≤ j ≤ s`, and let `Y ⊆ Q^{+j} \ Q^{+(j−1)}` be arbitrary. For a
-  normalized pure state `Ω` with local dimension `q ≥ 1` and any physical
-  region `A`, put `R = A ∩ (Q^{+(j−1)} \ Q)` and `B = A ∩ Y`. Then
-  `|S_Ω(R ∪ B) − S_Ω(R)| ≤ 12s log q`.
-- **Source:** the partial-row argument of OpenAI's September 24, 2026 area-law
-  manuscript, [Lemma 9.4, `08-scanner.tex`, lines 666–667](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/08-scanner.tex#L666-L667),
-  and its use in the [rectangle covering argument for Proposition 9.5, lines 717–729](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/08-scanner.tex#L717-L729).
-- **Scope:** this is a partial-layer auxiliary estimate. It includes `q = 1`,
-  an empty `Y`, thin rectangles and missing physical sites. Only normalization,
-  the local dimension and the rectangle layer count enter the bound; no safety,
-  template separation or Hamiltonian assumption is needed.
-
 ## Binary-entropy cost of the rounded bootstrap bands
 
-- **Declaration:** `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_binEntropy_cost_bound`.
+- **Declaration:** `TNLean.PEPS.AreaLaw.Scan.bootstrap_binEntropy_cost_bound_of_scaleFactsThreshold_le`.
 - **Defined in:** `TNLean/PEPS/AreaLaw/CollarEntropy/BoxExponent/BootstrapComparisonBudget.lean`.
 - **Meaning:** one threshold, chosen for a fixed scanner exponent tuple before
   the auxiliary fraction and all physical data, gives positive rounded band
@@ -4822,32 +4602,26 @@ source's Proposition 4.1.
   assumes the pointwise safe-box estimate and derives the selected squares'
   safety and covering; it does not prove the physical exponent improvement.
 
-## Initial-exponent entropy of rectangle shells
+## Initial-exponent entropy of safe rectangles
 
-- **Declarations:** TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow
-  and TNLean.PEPS.AreaLaw.exists_regionEntropy_weak_rectangle_shell_le_rpow.
+- **Declaration:** `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow`.
 - **Meaning:** for fixed q ≥ 1, R, J ≥ 0 and Δ > 0, one nonnegative constant
   C and one exponent 0 < e₀ < 1 bound the physical entropy of every safe
-  rectangle and its actual dyadically covered shell. These witnesses precede
-  the safety parameter D₀ > 2R + 10, domain, Hamiltonian, energy, ground vector,
-  cut, rectangle and shell scales. The shell estimate has coefficient
-  C * (24 + 64/(2^e₀ - 1)) and factor size(Q) * L^e₀ under the scalar
-  clearance conditions. The dyadic cap is chosen within the proof, and the
-  zero-thickness shell is included.
+  rectangle. These witnesses precede the safety parameter D₀ > 2R + 10, domain,
+  Hamiltonian, energy, ground vector, cut and rectangle.
 - **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
   Proposition 3.3, 02-initial.tex, lines 590–604, and the proof of
   Proposition 9.5, 08-scanner.tex, lines 717–729, at
   openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 - **Scope:** the safe-rectangle estimate is obtained from the original
-  gapped ground state, and the shell estimate uses that same vector and
-  those same witnesses. This is the initial existential-exponent consequence;
+  gapped ground state. This is the initial existential-exponent consequence;
   the arbitrary-exponent estimate and physical exponent improvement remain
   separate results.
 
 ## Fixed-scale replica limit in the entropy bootstrap
 
 - **Declarations:** `TNLean.PEPS.AreaLaw.Scan.entropy_le_of_replica_comparisons`
-  and `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_comparison_loss_threshold`.
+  and `TNLean.PEPS.AreaLaw.Scan.bootstrap_comparison_loss_of_threshold_le`.
 - **Defined in:** `TNLean/PEPS/AreaLaw/CollarEntropy/BoxExponent/BootstrapReplicaAbsorption.lean`.
 - **Meaning:** two eventual rough scalar comparisons share one nonnegative
   entropy independent of the replica count. Three vanishing remainders can be
@@ -5086,8 +4860,8 @@ Chapter 33 of the TNLean blueprint.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; closes `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and (together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`) resolves `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
-| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; closes `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
+| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; see `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and, together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`, `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
+| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; see `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
 
 ## Fermionic $\mathbb{Z}_2$-graded matrix product states
 
@@ -5096,7 +4870,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declaration:** `MPSTensor.IsGradedMPSTensor pPhys pVirt A : Prop` for
   physical grading `pPhys : α → ZMod 2`, virtual grading `pVirt : β → ZMod 2`,
   and tensor `A : MPTensor α β`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** the diagonal virtual parity operator
   $\mathcal{P}=\operatorname{diag}((-1)^{p_{\mathrm{virt}}(a)})$
   (`MPSTensor.parityMatrix`) conjugates every letter according to its physical
@@ -5123,7 +4897,7 @@ Chapter 33 of the TNLean blueprint.
 
 - **Declaration:** `MPSTensor.IsOddGradedMatrix pVirt Y : Prop` for
   `pVirt : β → ZMod 2` and `Y : Matrix β β ℂ`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `Y` anticommutes with the diagonal virtual parity operator:
   $\mathcal{P}Y\mathcal{P}=-Y$.
 - **Source:** arXiv:1610.07849, Section II.B,
@@ -5142,7 +4916,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.HasGradedInvariantProj pVirt A : Prop` and
   `MPSTensor.IsGradedIrreducible pVirt A : Prop` (defined as
   `¬ HasGradedInvariantProj pVirt A`).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `HasGradedInvariantProj` asserts the existence of a nontrivial
   orthogonal projection $P\neq 0,\mathbb{1}$ commuting with $\mathcal{P}$ and
   satisfying $A^iP=PA^iP$ for all $i$; `IsGradedIrreducible` rules out any such
@@ -5164,7 +4938,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.IsEvenGradedInjective pPhys pVirt A : Prop`,
   `MPSTensor.IsOddGradedInjective pPhys pVirt A : Prop`, and
   `MPSTensor.IsGradedInjective pPhys pVirt A : Prop` (their disjunction).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `IsEvenGradedInjective` requires `IsGradedMPSTensor` together
   with full matrix span `Kraus.IsInjective A` ($\operatorname{span}\{A^i\}=M_D(\mathbb{C})$);
   `IsOddGradedInjective` requires `IsGradedMPSTensor` together with an odd
@@ -5202,14 +4976,15 @@ lines 1869--1880), defined in
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retained scope restrictions (modified tree, literal `Generate`, and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. The restrictions (final step and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily hq w etaMax p0 r0 Φ h0 W` | Per-interval certificate for a fourth-order soft-truncated `Generate` MPO word family `W : Fin n → Matrix ...` on `[p0, r0)` (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`): asserts five-region cuts with attained regional minima `e_j` such that `W` (chosen before every admissible one-sided bulk estimate `e_j - 10 ≤ pc_j ≤ e_j` and every `0 ≤ η ≤ η_max`) yields a Hermitian soft approximant `Ghat` (`‖Gsoft - Ghat‖ ≤ ξ`, `‖Ghat‖ ≤ Msoft + ξ ≤ 31 ℓ`), `1 / 10000`-close spectral windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)`, strict contraction `D_single⁶ Δ < 10⁻⁵`, and multi-round (`∀ pow : ℕ`) ordered-word viability improvement | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined and constructed for every long interval (`4 ℓ < r0 - p0`) with `n ≤ D_single` and open-MPO bond `(bond + 2)^k` by `exists_long_interval_fourthOrder_soft_ld_word_family` in `SoftLDTreeFamily.lean`. Retains long intervals `4 ℓ < r0 - p0`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, and no running-time bound; see `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
-| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`): every long node `[p, r)` (`4 ℓ < r - p`) carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDLongIntervalWordFamily`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retains full leaves `≤ 4 ℓ`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, exact-margin state count `dim G(η_LD - μ)`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily hq w etaMax p r Φ h0 W` | The operators `W : Fin n → Matrix ...` on an interval `[p, r)` of any length improve viability at every cutoff `0 ≤ η ≤ η_max`: there are `1 / 10000`-close windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)` and a `Δ ≥ 0` with `D⁶ Δ < 10⁻⁵` (`D = Dc²`) such that the words of every length `c` turn `δ`-viability for `Thi` into `Δᶜ / (1 - δ)²`-viability for `Tlo` | Theorem `t:aisgapless`, lines 1027--1041, and Lemma `l:er`. Defined in `SoftLDIntervalFamily.lean`; implied by `IsSoftLDLongIntervalWordFamily` on long intervals and satisfied by matrix units on intervals of at most `4 ℓ` sites (`exists_matrixUnit_softLDIntervalWordFamily`). |
+| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`), with single sites as leaves: every interval `[p, r)` of two or more sites carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` if `4 ℓ < r - p`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, and, for every trimming radius `0 ≤ ξ ≤ 1 / (1000 Dref √(L + 1))` (`ξ = 0` is no trimming), unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Exact-margin state count `dim G(η_LD - μ)`, `q ≥ 2`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPS hpr hrL b v` | An interval vector `v : EuclideanSpace ℂ (interval L p r → Fin q)` on `[p, r)` admits an open-boundary MPS representation on `r - p` sites of bond dimension at most `b` (via the canonical site reindexing `Fin (r - p) ≃ interval L p r`) | ALVV, Figure `fig:algo1` and Theorem 6.3 (`t:alg2`). Defined in `QueryProgram/IntervalMPSBounds.lean`; preserved under full leaves (`isIntervalOpenMPS_of_mem_top`), interval trimming (`isIntervalOpenMPS_of_isIntervalSpanWithRankBound`), adjacent merges (`isIntervalOpenMPS_adjacentIntervalMerge`), word-family images (`isIntervalOpenMPS_iSup_wordFamily`), and full-chain MPO filtering (`isIntervalOpenMPS_fullIntervalFilter`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO hpr hrL B M` | An interval operator `M : Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ` admits an open-boundary MPO representation on `r - p` sites of bond dimension at most `B` (`IsOpenMPS (r - p) (q * q) B`) | ALVV, Theorem `t:aisgaplessefficient` and Figure `fig:algo1`. Defined in `QueryProgram/IntervalMPSBounds.lean`; closed under identity (`isIntervalOpenMPO_one`), operator multiplication (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.mul`), and action on open-MPS vectors (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.apply_openMPS`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 W` | A finite interval-operator family `W` on `[p, r)` satisfies the half-scale frustration-free length-`k` viability improvement tradeoff `(ffHalfScaleCount q γ)⁶ * Δ ≤ 10⁻⁵` with `IsViable (Δ^k / (1 - δ)²) (image of wordFamily W k) (G₀)` in region-first coordinates | ALVV, Theorem `t:aisff` and Theorem 6.2 (`t:unique`, lines 1580--1609, 1829--1855); `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed constructively by `honestGenerateFFMPOFamily` via `exists_ff_half_scale_improving_family_regionTensorCoordinates` and `isIntervalOpenMPO_of_ff_operatorSchmidtRank_le`. |
 | `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsBondBounded op` | Every input subspace passed to an `ALVVQuery L q` operation `op` satisfies its declared dimension bound and `IsIntervalOpenMPS` bond budget, and every operator family or full-chain filter passed to `applyWordFamily` or `applyAffineFilter` satisfies its declared cardinality and `IsIntervalOpenMPO` bond budget | ALVV, Figure `fig:algo1` and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; certified unconditionally across full executions under every valid oracle by `forallQueries_isBondBounded_ldAlgorithmProgram_of_valid` (`LDTreeProgram.lean`), `forallQueries_isBondBounded_dgAlgorithmProgram_of_valid` (`DGTreeProgram.lean`), and `forallQueries_isBondBounded_ffAlgorithmProgram_of_valid` (`FFTreeProgram.lean`). |
-| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns admissible fourth-order soft-truncated `Generate` MPO families (`IsSoftLDLongIntervalWordFamily`) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
+| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns on every interval a viability-improving `Generate` MPO family (`IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` beyond `4 ℓ` sites) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
 
 ## Rank-two matrix product unitary circuits
 

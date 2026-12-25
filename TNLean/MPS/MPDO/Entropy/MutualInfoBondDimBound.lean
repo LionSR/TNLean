@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import QICLean.Entropy.MutualInformation.OperatorSchmidt
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
 
 /-!
 # Finite-chain mutual-information bound for matrix product operators
@@ -34,6 +36,8 @@ thermodynamic limit of the mutual information.
 
 * arXiv:1606.00608, lines 792--797 and Appendix C, lines 1316--1321.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder

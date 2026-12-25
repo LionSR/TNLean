@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.State.StateSpace
+module
+
+public import TNLean.QCA.State.StateSpace
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Zero-energy states for positive parent interactions
@@ -34,6 +38,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and Lemma
 existenceinteraction, lines 2195--2230.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 section
@@ -51,6 +57,22 @@ def parentGroundStateFace (h : Matrix (Fin R → α) (Fin R → α) ℂ) :
     Set (QuasiLocalAlgebra α →L[ℂ] ℂ) :=
   {φ | φ ∈ quasiLocalStateSpace α ∧
     ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0}
+
+/-- The interaction `h` has the infinite-volume gap `γ` in every pure zero-energy state `φ`. For
+every observable `X` on finitely many consecutive sites with `φ X = 0`, the energies
+`φ (X* [H, X])` of the Hamiltonians of the finite intervals around `X` converge when both margins
+`n.1` and `n.2` tend to infinity, and the limit is at least `γ * φ (X* X)`. The double limit implies
+the limit along every exhaustion with diverging margins.
+Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947. -/
+def HasPureCommutatorGap (h : Matrix (Fin R → α) (Fin R → α) ℂ) (γ : ℝ) : Prop :=
+  ∀ φ ∈ parentGroundStateFace h, IsPureQuasiLocalState α φ →
+    ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
+      0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
+      let B := quasiLocalIntervalObservable α a k X
+      let H (n : ℕ × ℕ) := quasiLocalIntervalObservable α (a - (n.1 : ℤ)) ((n.1 + k) + n.2)
+        (ManyBody.Interaction.chainTranslates R ((n.1 + k) + n.2) h).hamiltonian
+      ∃ e : ℂ, Filter.Tendsto (fun n ↦ φ (star B * (H n * B - B * H n)))
+        (Filter.atTop ×ˢ Filter.atTop) (nhds e) ∧ (γ : ℂ) * φ (star B * B) ≤ e
 
 /-- The zero-energy state set is convex over the real numbers.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 854--887. -/

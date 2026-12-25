@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Fin.Basic
-import Std.Sat.AIG.Lemmas
-import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
+module
+
+public import Std.Sat.AIG.Lemmas
+public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
+public import Std.Sat.AIG.Basic
+public import QICLean.Circuit.Core.LocalGate
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 import QICLean.ManyBody.Sites.ConfigurationMap
 
@@ -26,6 +27,8 @@ Source: the computation and uncomputation in Proposition
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
+
 open Std.Sat Matrix QuantumCircuit
 open scoped Std.Sat.AIG
 
@@ -35,7 +38,8 @@ namespace MPUCircuit
 abbrev AIGScratch {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) :=
   Fin aig.decls.size → Bool
 
-private def nodeValue {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) (input : α → Bool)
+/-- The value of node `i` from the values of the nodes before it. -/
+def nodeValue {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) (input : α → Bool)
     (i : Fin aig.decls.size) (s : AIGScratch aig) : Bool :=
   match h : aig.decls[i.val] with
   | .false => false

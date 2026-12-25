@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Examples.Weyl.LocalSpace
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # Cyclic phase comparison for charged local spaces
@@ -30,6 +34,8 @@ Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880;
 see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
 
+@[expose] public section
+
 section
 
 namespace MPSTensor.ShortMomentum
@@ -48,10 +54,6 @@ theorem wordPhase_append (u v : List (Fin 3)) :
       simp only [List.cons_append, wordPhase, wordCharge_append, wordCharge_cons,
         Prod.fst_add, Prod.snd_add, ih]
       ring
-
-@[simp] theorem wordCharge_singleton (i : Fin 3) : wordCharge [i] = letterCharge i := by
-  rw [wordCharge_cons]
-  simp [wordCharge, countCharge]
 
 @[simp] theorem wordPhase_singleton (i : Fin 3) : wordPhase [i] = letterPhase i := by
   simp [wordPhase, wordCharge, countCharge]

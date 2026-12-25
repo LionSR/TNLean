@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
-import TNLean.MPS.AreaLaw.ViableSet.Endpoints
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
+public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
 import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
-import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -68,6 +70,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.IsViable.exists_prefix_mps_of_paddedGroundVector`: an MPS in the actual
   retained prefix span.
 -/
+
+@[expose] public section
 
 section PrefixMPS
 

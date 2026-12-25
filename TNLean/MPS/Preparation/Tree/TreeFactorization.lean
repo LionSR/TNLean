@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.Tensor.Physical.BlockedPolar
+module
+
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Tree factorization of the isometry of a blocked tensor
@@ -53,6 +56,8 @@ the block of `2^{k+1}` sites.
 
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and the paragraph containing it.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

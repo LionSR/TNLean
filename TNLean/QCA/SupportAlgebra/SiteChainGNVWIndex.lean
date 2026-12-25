@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Order.Positive.Field
-import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # The positive-rational GNVW index for general one-dimensional spin systems
@@ -25,6 +28,8 @@ homogeneous `SpinChain` (`X _ = α`) and site-dependent `SiteDependentChain` (`X
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Section 7.2, equation `dimtransfer`,
   lines 1317--1329.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 

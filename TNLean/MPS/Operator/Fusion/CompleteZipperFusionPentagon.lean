@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionFourfold
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionFourfold
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Pentagon coherence for complete zipper fusion data
@@ -29,6 +32,8 @@ follow `Fmove`, with right-tree rows and left-tree columns.  The literal index p
 * arXiv:1606.00608, Theorem 4.14 and the discussion at lines 995--999.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open Matrix
 
@@ -42,7 +47,9 @@ variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-! ### Regroupings for the five printed `F`-moves -/
 
-private def leftPathFirstSourceEquiv (a b c d e : Λ) :
+/-- The left-associated fusion trees, grouped by the intermediate label `g` of the first three
+factors. -/
+def leftPathFirstSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftAssocMultiplicity a b c d e ≃
       (g : Λ) × (Fus.LeftTripleMultiplicity a b c g ×
         Fin (Fus.fusionMultiplicity g d e)) where
@@ -53,7 +60,9 @@ private def leftPathFirstSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, g, mu, nu, rho⟩; rfl
   right_inv := by rintro ⟨g, ⟨⟨f, mu, nu⟩, rho⟩⟩; rfl
 
-private def leftPathFirstTargetEquiv (a b c d e : Λ) :
+/-- The trees with inner fusion of `b` and `c` on the left, grouped by the label `g` of the first
+three factors. -/
+def leftPathFirstTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftInnerMultiplicity a b c d e ≃
       (g : Λ) × (Fus.RightTripleMultiplicity a b c g ×
         Fin (Fus.fusionMultiplicity g d e)) where
@@ -64,7 +73,9 @@ private def leftPathFirstTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, g, sigma, lambda, rho⟩; rfl
   right_inv := by rintro ⟨g, ⟨⟨h, sigma, lambda⟩, rho⟩⟩; rfl
 
-private def leftPathSecondSourceEquiv (a b c d e : Λ) :
+/-- The trees with inner fusion of `b` and `c` on the left, grouped by the label `h` of that fusion.
+-/
+def leftPathSecondSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftInnerMultiplicity a b c d e ≃
       (h : Λ) × (Fin (Fus.fusionMultiplicity b c h) ×
         Fus.LeftTripleMultiplicity a h d e) where
@@ -75,7 +86,8 @@ private def leftPathSecondSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, g, sigma, lambda, rho⟩; rfl
   right_inv := by rintro ⟨h, ⟨sigma, ⟨g, lambda, rho⟩⟩⟩; rfl
 
-private def leftPathSecondTargetEquiv (a b c d e : Λ) :
+/-- The trees with middle fusion, grouped by the label `h` of the fusion of `b` and `c`. -/
+def leftPathSecondTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldMiddleMultiplicity a b c d e ≃
       (h : Λ) × (Fin (Fus.fusionMultiplicity b c h) ×
         Fus.RightTripleMultiplicity a h d e) where
@@ -86,7 +98,8 @@ private def leftPathSecondTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, i, sigma, omega, kappa⟩; rfl
   right_inv := by rintro ⟨h, ⟨sigma, ⟨i, omega, kappa⟩⟩⟩; rfl
 
-private def leftPathThirdSourceEquiv (a b c d e : Λ) :
+/-- The trees with middle fusion, grouped by the label `i` of the last three factors. -/
+def leftPathThirdSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldMiddleMultiplicity a b c d e ≃
       (i : Λ) × (Fus.LeftTripleMultiplicity b c d i ×
         Fin (Fus.fusionMultiplicity a i e)) where
@@ -97,7 +110,9 @@ private def leftPathThirdSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, i, sigma, omega, kappa⟩; rfl
   right_inv := by rintro ⟨i, ⟨⟨h, sigma, omega⟩, kappa⟩⟩; rfl
 
-private def leftPathThirdTargetEquiv (a b c d e : Λ) :
+/-- The right-associated fusion trees, grouped by the intermediate label `i` of the last three
+factors. -/
+def leftPathThirdTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldRightAssocMultiplicity a b c d e ≃
       (i : Λ) × (Fus.RightTripleMultiplicity b c d i ×
         Fin (Fus.fusionMultiplicity a i e)) where
@@ -108,7 +123,8 @@ private def leftPathThirdTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨j, i, gamma, delta, kappa⟩; rfl
   right_inv := by rintro ⟨i, ⟨⟨j, gamma, delta⟩, kappa⟩⟩; rfl
 
-private def rightPathFirstSourceEquiv (a b c d e : Λ) :
+/-- The left-associated fusion trees, grouped by the label `f` of the fusion of `a` and `b`. -/
+def rightPathFirstSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftAssocMultiplicity a b c d e ≃
       (f : Λ) × (Fin (Fus.fusionMultiplicity a b f) ×
         Fus.LeftTripleMultiplicity f c d e) where
@@ -119,7 +135,8 @@ private def rightPathFirstSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, g, mu, nu, rho⟩; rfl
   right_inv := by rintro ⟨f, ⟨mu, ⟨g, nu, rho⟩⟩⟩; rfl
 
-private def rightPathFirstTargetEquiv (a b c d e : Λ) :
+/-- The trees of two fused pairs, grouped by the label `f` of the fusion of `a` and `b`. -/
+def rightPathFirstTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldPairMultiplicity a b c d e ≃
       (f : Λ) × (Fin (Fus.fusionMultiplicity a b f) ×
         Fus.RightTripleMultiplicity f c d e) where
@@ -130,7 +147,8 @@ private def rightPathFirstTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, j, mu, gamma, tau⟩; rfl
   right_inv := by rintro ⟨f, ⟨mu, ⟨j, gamma, tau⟩⟩⟩; rfl
 
-private def rightPathSecondSourceEquiv (a b c d e : Λ) :
+/-- The trees of two fused pairs, grouped by the label `j` of the fusion of `c` and `d`. -/
+def rightPathSecondSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldPairMultiplicity a b c d e ≃
       (j : Λ) × (Fus.LeftTripleMultiplicity a b j e ×
         Fin (Fus.fusionMultiplicity c d j)) where
@@ -141,7 +159,8 @@ private def rightPathSecondSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, j, mu, gamma, tau⟩; rfl
   right_inv := by rintro ⟨j, ⟨⟨f, mu, tau⟩, gamma⟩⟩; rfl
 
-private def rightPathSecondTargetEquiv (a b c d e : Λ) :
+/-- The right-associated fusion trees, grouped by the label `j` of the fusion of `c` and `d`. -/
+def rightPathSecondTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldRightAssocMultiplicity a b c d e ≃
       (j : Λ) × (Fus.RightTripleMultiplicity a b j e ×
         Fin (Fus.fusionMultiplicity c d j)) where
@@ -330,17 +349,6 @@ noncomputable def twoEdgeInversePrintedFMatrix (a b c d e : Λ) :
   Fus.pairToLeftAssocInversePrintedFMatrix a b c d e *
     Fus.rightAssocToPairInversePrintedFMatrix a b c d e
 
-private theorem rectangular_inverse_unique {l m : Type*}
-    [Fintype l] [Fintype m] [DecidableEq l] [DecidableEq m]
-    (A C : Matrix l m ℂ) (B : Matrix m l ℂ) (hAB : A * B = 1) (hBC : B * C = 1) :
-    A = C := by
-  calc
-    A = A * 1 := (Matrix.mul_one A).symm
-    _ = A * (B * C) := congrArg (A * ·) hBC.symm
-    _ = (A * B) * C := (Matrix.mul_assoc A B C).symm
-    _ = 1 * C := congrArg (· * C) hAB
-    _ = C := Matrix.one_mul C
-
 private theorem rightAssocToMiddleInverse_mul_middleToRightAssoc
     (a b c d e : Λ) :
     Fus.rightAssocToMiddleInversePrintedFMatrix a b c d e *
@@ -460,12 +468,11 @@ private theorem rightTripleSynthesis_mul_printedFMatrix_entry
     (mu : Fin (Fus.fusionMultiplicity a b e))
     (nu : Fin (Fus.fusionMultiplicity e c d))
     (z : Fin (Fus.bondDim d)) :
-    (∑ f : Λ, ∑ lambda : Fin (Fus.fusionMultiplicity b c f),
-      ∑ sigma : Fin (Fus.fusionMultiplicity a f d),
-        (∑ y : Fin (Fus.bondDim f),
-          Fus.fusionTensor b c f lambda (xb, xc) y *
-            Fus.fusionTensor a f d sigma (xa, y) z) *
-          Fus.printedFMatrix a b c d ⟨f, lambda, sigma⟩ ⟨e, mu, nu⟩) =
+    (∑ t : Fus.RightTripleMultiplicity a b c d,
+        (∑ y : Fin (Fus.bondDim t.1),
+          Fus.fusionTensor b c t.1 t.2.1 (xb, xc) y *
+            Fus.fusionTensor a t.1 d t.2.2 (xa, y) z) *
+          Fus.printedFMatrix a b c d t ⟨e, mu, nu⟩) =
       ∑ y : Fin (Fus.bondDim e),
         Fus.fusionTensor a b e mu (xa, xb) y *
           Fus.fusionTensor e c d nu (y, xc) z := by
@@ -474,8 +481,31 @@ private theorem rightTripleSynthesis_mul_printedFMatrix_entry
       (Fus.rightTripleSynthesis_mul_printedFMatrix a b c d)
   simpa only [Matrix.mul_apply, rightTripleSynthesis, kroneckerMap_apply,
     Matrix.one_apply, mul_ite, mul_one, mul_zero, Fintype.sum_prod_type,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Fintype.sum_sigma,
-    leftTripleSynthesis] using h
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, leftTripleSynthesis] using h
+
+/-- An identity between sums of products of two tensors, contracted with a vector `w` in its free
+index. -/
+private theorem sum_mul_contract_right {I Y' Z : Type*} [Fintype I] [Fintype Y'] [Fintype Z]
+    {Y : I → Type*} [∀ i, Fintype (Y i)] {A : ∀ i, Y i → ℂ} {B : ∀ i, Y i → Z → ℂ} {G : I → ℂ}
+    {A' : Y' → ℂ} {B' : Y' → Z → ℂ} (w : Z → ℂ)
+    (h : ∀ z, ∑ i, (∑ y, A i y * B i y z) * G i = ∑ y, A' y * B' y z) :
+    ∑ i, (∑ y, ∑ z, A i y * B i y z * w z) * G i = ∑ y, ∑ z, A' y * B' y z * w z := by
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.sum_mul, ← h, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun y _ ↦ mul_right_comm _ _ _
+
+/-- The same contraction, with the vector `w` on the left. -/
+private theorem sum_mul_contract_left {I Y' Z : Type*} [Fintype I] [Fintype Y'] [Fintype Z]
+    {Y : I → Type*} [∀ i, Fintype (Y i)] {A B : ∀ i, Z → Y i → ℂ} {G : I → ℂ}
+    {A' B' : Z → Y' → ℂ} (w : Z → ℂ)
+    (h : ∀ z, ∑ i, (∑ y, A i z y * B i z y) * G i = ∑ y, A' z y * B' z y) :
+    ∑ i, (∑ z, ∑ y, w z * A i z y * B i z y) * G i = ∑ z, ∑ y, w z * A' z y * B' z y := by
+  simp_rw [mul_assoc (w _), ← Finset.mul_sum, ← h, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp only [Finset.mul_sum, mul_assoc]
 
 /-- Multiplying by a reindexed block-diagonal matrix, whose blocks act on the first of two
 multiplicity labels, sums over that label alone. -/
@@ -509,6 +539,34 @@ private theorem mul_blockDiagonal_kronecker_one_apply {X P Q Z K : Type*} {I J N
     refine Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun z' _ ↦ ?_
     rw [kroneckerMap_apply, submatrix_apply, e₁.apply_symm_apply, e₂.apply_symm_apply,
       Matrix.blockDiagonal'_apply_ne _ _ _ hk, zero_mul, mul_zero]
+  · exact absurd (Finset.mem_univ _)
+
+/-- Multiplying a reindexed block-diagonal matrix, whose blocks act on the first of two multiplicity
+labels, by a matrix on the right sums over that label alone. -/
+private theorem blockDiagonal_kronecker_one_mul_apply {P Q Y K : Type*} {I J N : K → Type*}
+    [Fintype Q] [Finite K] [DecidableEq K] [∀ k, Fintype (J k)]
+    [∀ k, Finite (N k)] [∀ k, DecidableEq (N k)]
+    (e₁ : P ≃ (k : K) × (I k × N k)) (e₂ : Q ≃ (k : K) × (J k × N k))
+    (G : ∀ k, Matrix (I k) (J k) ℂ) (B : Matrix Q Y ℂ) (k : K) (i : I k) (n : N k) (y : Y) :
+    ((Matrix.blockDiagonal' fun k ↦ G k ⊗ₖ (1 : Matrix (N k) (N k) ℂ)).submatrix e₁ e₂ * B)
+        (e₁.symm ⟨k, (i, n)⟩) y = ∑ j, G k i j * B (e₂.symm ⟨k, (j, n)⟩) y := by
+  let _ := Fintype.ofFinite K
+  let _ (k : K) := Fintype.ofFinite (N k)
+  rw [Matrix.mul_apply, ← e₂.symm.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single k,
+    Fintype.sum_prod_type]
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Finset.sum_eq_single n]
+    · rw [submatrix_apply, e₁.apply_symm_apply, e₂.apply_symm_apply,
+        Matrix.blockDiagonal'_apply_eq, kroneckerMap_apply, Matrix.one_apply_eq, mul_one]
+    · intro n' _ hn
+      rw [submatrix_apply, e₁.apply_symm_apply, e₂.apply_symm_apply,
+        Matrix.blockDiagonal'_apply_eq, kroneckerMap_apply, Matrix.one_apply_ne hn.symm, mul_zero,
+        zero_mul]
+    · exact absurd (Finset.mem_univ _)
+  · intro k' _ hk
+    refine Finset.sum_eq_zero fun _ _ ↦ ?_
+    rw [submatrix_apply, e₁.apply_symm_apply, e₂.apply_symm_apply,
+      Matrix.blockDiagonal'_apply_ne _ _ _ hk.symm, zero_mul]
   · exact absurd (Finset.mem_univ _)
 
 /-- The same statement with the blocks acting on the second of the two multiplicity labels. -/
@@ -555,33 +613,10 @@ theorem leftInnerFourfoldSynthesis_mul_leftAssocToLeftInnerPrintedFMatrix
   funext x y
   rcases x with ⟨⟨⟨xa, xb⟩, xc⟩, xd⟩
   rcases y with ⟨⟨f, g, mu, nu, rho⟩, z⟩
-  refine (mul_blockDiagonal_kronecker_one_apply _ _ (Fus.leftPathFirstSourceEquiv a b c d e)
-    (fun g ↦ Fus.printedFMatrix a b c g) _ g ⟨f, mu, nu⟩ rho z).trans ?_
-  simp only [leftPathFirstTargetEquiv, Equiv.coe_fn_symm_mk, leftInnerFourfoldSynthesis,
-    Fintype.sum_prod_type, Fintype.sum_sigma, leftAssocFourfoldSynthesis]
-  have hF (yg : Fin (Fus.bondDim g)) :=
-    Fus.rightTripleSynthesis_mul_printedFMatrix_entry a b c g f xa xb xc mu nu yg
-  have hSum := congrArg
-    (fun q => ∑ yg, q yg * Fus.fusionTensor g d e rho (yg, xd) z)
-    (funext hF)
-  convert hSum using 1
-  · simp_rw [Finset.sum_mul]
-    conv_rhs =>
-      rw [Finset.sum_comm]
-      enter [2, h]
-      rw [Finset.sum_comm]
-      enter [2, sigma]
-      rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro h _ sigma _
-    apply Finset.sum_congr rfl
-    intro lambda _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro yh _ yg _
-    ring
-  · simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
+  exact (mul_blockDiagonal_kronecker_one_apply _ _ (Fus.leftPathFirstSourceEquiv a b c d e)
+    (fun g ↦ Fus.printedFMatrix a b c g) _ g ⟨f, mu, nu⟩ rho z).trans
+      (sum_mul_contract_right (fun yg ↦ Fus.fusionTensor g d e rho (yg, xd) z)
+        (Fus.rightTripleSynthesis_mul_printedFMatrix_entry a b c g f xa xb xc mu nu))
 
 /-- The second edge of the three-edge path is the printed F-move on the
 subtree with incoming labels `a`, `h`, and `d`.
@@ -598,36 +633,10 @@ theorem middleFourfoldSynthesis_mul_leftInnerToMiddlePrintedFMatrix
   funext x y
   rcases x with ⟨⟨⟨xa, xb⟩, xc⟩, xd⟩
   rcases y with ⟨⟨h, g, sigma, lambda, rho⟩, z⟩
-  refine (mul_blockDiagonal_one_kronecker_apply _ _ (Fus.leftPathSecondSourceEquiv a b c d e)
-    (fun h ↦ Fus.printedFMatrix a h d e) _ h ⟨g, lambda, rho⟩ sigma z).trans ?_
-  simp only [leftPathSecondTargetEquiv, Equiv.coe_fn_symm_mk, middleFourfoldSynthesis,
-    Fintype.sum_prod_type, Fintype.sum_sigma, leftInnerFourfoldSynthesis]
-  have hF (yh : Fin (Fus.bondDim h)) :=
-    Fus.rightTripleSynthesis_mul_printedFMatrix_entry a h d e g xa yh xd lambda rho z
-  have hSum := congrArg
-    (fun q => ∑ yh, Fus.fusionTensor b c h sigma (xb, xc) yh * q yh)
-    (funext hF)
-  convert hSum using 1
-  · simp_rw [Finset.mul_sum]
-    conv_rhs =>
-      rw [Finset.sum_comm]
-      enter [2, i]
-      rw [Finset.sum_comm]
-      enter [2, omega]
-      rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro i _ omega _
-    apply Finset.sum_congr rfl
-    intro kappa _
-    simp_rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro yh _
-    simp only [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  · simp_rw [Finset.mul_sum]
-    apply Finset.sum_congr₂
-    intro yh _ yg _
-    ring
+  exact (mul_blockDiagonal_one_kronecker_apply _ _ (Fus.leftPathSecondSourceEquiv a b c d e)
+    (fun h ↦ Fus.printedFMatrix a h d e) _ h ⟨g, lambda, rho⟩ sigma z).trans
+      (sum_mul_contract_left (fun yh ↦ Fus.fusionTensor b c h sigma (xb, xc) yh) fun yh ↦
+        Fus.rightTripleSynthesis_mul_printedFMatrix_entry a h d e g xa yh xd lambda rho z)
 
 /-- The third edge of the three-edge path is the printed F-move on the
 subtree with incoming labels `b`, `c`, and `d`.
@@ -644,33 +653,10 @@ theorem rightAssocFourfoldSynthesis_mul_middleToRightAssocPrintedFMatrix
   funext x y
   rcases x with ⟨⟨⟨xa, xb⟩, xc⟩, xd⟩
   rcases y with ⟨⟨h, i, sigma, omega, kappa⟩, z⟩
-  refine (mul_blockDiagonal_kronecker_one_apply _ _ (Fus.leftPathThirdSourceEquiv a b c d e)
-    (fun i ↦ Fus.printedFMatrix b c d i) _ i ⟨h, sigma, omega⟩ kappa z).trans ?_
-  simp only [leftPathThirdTargetEquiv, Equiv.coe_fn_symm_mk, rightAssocFourfoldSynthesis,
-    Fintype.sum_prod_type, Fintype.sum_sigma, middleFourfoldSynthesis]
-  have hF (yi : Fin (Fus.bondDim i)) :=
-    Fus.rightTripleSynthesis_mul_printedFMatrix_entry b c d i h xb xc xd sigma omega yi
-  have hSum := congrArg
-    (fun q => ∑ yi, q yi * Fus.fusionTensor a i e kappa (xa, yi) z)
-    (funext hF)
-  convert hSum using 1
-  · simp_rw [Finset.sum_mul]
-    conv_rhs =>
-      rw [Finset.sum_comm]
-      enter [2, j]
-      rw [Finset.sum_comm]
-      enter [2, gamma]
-      rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro j _ gamma _
-    apply Finset.sum_congr rfl
-    intro delta _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro yj _ yi _
-    ring
-  · simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
+  exact (mul_blockDiagonal_kronecker_one_apply _ _ (Fus.leftPathThirdSourceEquiv a b c d e)
+    (fun i ↦ Fus.printedFMatrix b c d i) _ i ⟨h, sigma, omega⟩ kappa z).trans
+      (sum_mul_contract_right (fun yi ↦ Fus.fusionTensor a i e kappa (xa, yi) z)
+        (Fus.rightTripleSynthesis_mul_printedFMatrix_entry b c d i h xb xc xd sigma omega))
 
 /-- The first edge of the two-edge path is the printed F-move on the
 subtree with incoming labels `f`, `c`, and `d`.
@@ -687,36 +673,10 @@ theorem pairFourfoldSynthesis_mul_leftAssocToPairPrintedFMatrix
   funext x y
   rcases x with ⟨⟨⟨xa, xb⟩, xc⟩, xd⟩
   rcases y with ⟨⟨f, g, mu, nu, rho⟩, z⟩
-  refine (mul_blockDiagonal_one_kronecker_apply _ _ (Fus.rightPathFirstSourceEquiv a b c d e)
-    (fun f ↦ Fus.printedFMatrix f c d e) _ f ⟨g, nu, rho⟩ mu z).trans ?_
-  simp only [rightPathFirstTargetEquiv, Equiv.coe_fn_symm_mk, pairFourfoldSynthesis,
-    Fintype.sum_prod_type, Fintype.sum_sigma, leftAssocFourfoldSynthesis]
-  have hF (yf : Fin (Fus.bondDim f)) :=
-    Fus.rightTripleSynthesis_mul_printedFMatrix_entry f c d e g yf xc xd nu rho z
-  have hSum := congrArg
-    (fun q => ∑ yf, Fus.fusionTensor a b f mu (xa, xb) yf * q yf)
-    (funext hF)
-  convert hSum using 1
-  · simp_rw [Finset.mul_sum]
-    conv_rhs =>
-      rw [Finset.sum_comm]
-      enter [2, j]
-      rw [Finset.sum_comm]
-      enter [2, gamma]
-      rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro j _ gamma _
-    apply Finset.sum_congr rfl
-    intro tau _
-    simp_rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro yf _
-    simp only [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  · simp_rw [Finset.mul_sum]
-    apply Finset.sum_congr₂
-    intro yf _ yg _
-    ring
+  exact (mul_blockDiagonal_one_kronecker_apply _ _ (Fus.rightPathFirstSourceEquiv a b c d e)
+    (fun f ↦ Fus.printedFMatrix f c d e) _ f ⟨g, nu, rho⟩ mu z).trans
+      (sum_mul_contract_left (fun yf ↦ Fus.fusionTensor a b f mu (xa, xb) yf) fun yf ↦
+        Fus.rightTripleSynthesis_mul_printedFMatrix_entry f c d e g yf xc xd nu rho z)
 
 /-- The second edge of the two-edge path is the printed F-move on the
 subtree with incoming labels `a`, `b`, and `j`.
@@ -733,37 +693,12 @@ theorem rightAssocFourfoldSynthesis_mul_pairToRightAssocPrintedFMatrix
   funext x y
   rcases x with ⟨⟨⟨xa, xb⟩, xc⟩, xd⟩
   rcases y with ⟨⟨f, j, mu, gamma, tau⟩, z⟩
-  refine (mul_blockDiagonal_kronecker_one_apply _ _ (Fus.rightPathSecondSourceEquiv a b c d e)
-    (fun j ↦ Fus.printedFMatrix a b j e) _ j ⟨f, mu, tau⟩ gamma z).trans ?_
-  simp only [rightPathSecondTargetEquiv, Equiv.coe_fn_symm_mk, rightAssocFourfoldSynthesis,
-    Fintype.sum_prod_type, Fintype.sum_sigma, pairFourfoldSynthesis]
-  have hF (yj : Fin (Fus.bondDim j)) :=
-    Fus.rightTripleSynthesis_mul_printedFMatrix_entry a b j e f xa xb yj mu tau z
-  have hSum := congrArg
-    (fun q => ∑ yj, Fus.fusionTensor c d j gamma (xc, xd) yj * q yj)
-    (funext hF)
-  convert hSum using 1
-  · simp_rw [Finset.mul_sum]
-    conv_rhs =>
-      rw [Finset.sum_comm]
-      enter [2, i]
-      rw [Finset.sum_comm]
-      enter [2, delta]
-      rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro i _ delta _
-    apply Finset.sum_congr rfl
-    intro kappa _
-    simp_rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro yj _
-    simp only [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  · simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr₂
-    intro yj _ yf _
-    ring
+  refine ((mul_blockDiagonal_kronecker_one_apply _ _ (Fus.rightPathSecondSourceEquiv a b c d e)
+    (fun j ↦ Fus.printedFMatrix a b j e) _ j ⟨f, mu, tau⟩ gamma z).trans
+      (sum_mul_contract_left (fun yj ↦ Fus.fusionTensor c d j gamma (xc, xd) yj) fun yj ↦
+        Fus.rightTripleSynthesis_mul_printedFMatrix_entry a b j e f xa xb yj mu tau z)).trans ?_
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr₂ fun yf _ yj _ ↦ congrArg (· * _) (mul_comm _ _)
 
 /-- The three-edge path carries the fully left-associated synthesis to the
 fully right-associated synthesis.
@@ -900,7 +835,47 @@ theorem threeEdgeInversePrintedFMatrix_eq_twoEdgeInversePrintedFMatrix
         Fus.twoEdgeInversePrintedFMatrix a b c d e = 1 := by
     rw [Fus.threeEdgePrintedFMatrix_eq_twoEdgePrintedFMatrix]
     exact hTwoRight
-  exact rectangular_inverse_unique _ _ _ hThreeLeft hThreeRight
+  exact (Matrix.right_inv_eq_left_inv hThreeRight hThreeLeft).symm
+
+/-- An entry of a product of two reindexed block-diagonal matrices.  The blocks of the first factor
+act on the second of its two multiplicity labels, those of the second factor on the first one.  If
+`f w` runs through the intermediate indices compatible with the labels fixed by both factors, only
+these indices contribute. -/
+private theorem blockDiagonal_mul_blockDiagonal_apply {P Q R K K' W : Type*} {I J N : K → Type*}
+    {I' J' N' : K' → Type*} [Fintype Q] [Fintype W] [DecidableEq K] [DecidableEq K']
+    [∀ k, DecidableEq (N k)] [∀ k, DecidableEq (N' k)]
+    (e₁ : P ≃ (k : K) × (N k × I k)) (e₂ : Q ≃ (k : K) × (N k × J k))
+    (e₁' : Q ≃ (k : K') × (I' k × N' k)) (e₂' : R ≃ (k : K') × (J' k × N' k))
+    (G : ∀ k, Matrix (I k) (J k) ℂ) (G' : ∀ k, Matrix (I' k) (J' k) ℂ)
+    (k : K) (n : N k) (i : I k) (k' : K') (j : J' k') (n' : N' k')
+    (f : W → Q) (g : W → J k) (g' : W → I' k') (hf : Function.Injective f)
+    (h₁ : ∀ w, e₂ (f w) = ⟨k, (n, g w)⟩) (h₂ : ∀ w, e₁' (f w) = ⟨k', (g' w, n')⟩)
+    (hrange : ∀ q, (∃ j, e₂ q = ⟨k, (n, j)⟩) → (∃ i, e₁' q = ⟨k', (i, n')⟩) → q ∈ Set.range f) :
+    ((Matrix.blockDiagonal' fun k ↦ (1 : Matrix (N k) (N k) ℂ) ⊗ₖ G k).submatrix e₁ e₂ *
+        (Matrix.blockDiagonal' fun k ↦ G' k ⊗ₖ (1 : Matrix (N' k) (N' k) ℂ)).submatrix e₁' e₂')
+          (e₁.symm ⟨k, (n, i)⟩) (e₂'.symm ⟨k', (j, n')⟩) = ∑ w, G k i (g w) * G' k' (g' w) j := by
+  rw [Matrix.mul_apply]
+  refine (Fintype.sum_of_injective f hf _ _ (fun q hq ↦ ?_) fun w ↦ ?_).symm
+  · by_contra h0
+    rw [submatrix_apply, submatrix_apply, e₁.apply_symm_apply, e₂'.apply_symm_apply] at h0
+    refine hq (hrange q ?_ ?_)
+    · have h := left_ne_zero_of_mul h0
+      rcases he : e₂ q with ⟨l, m, j'⟩
+      rw [he] at h
+      obtain rfl : k = l := by_contra fun hk ↦ h (Matrix.blockDiagonal'_apply_ne _ _ _ hk)
+      rw [Matrix.blockDiagonal'_apply_eq, kroneckerMap_apply] at h
+      obtain rfl : n = m := by_contra fun hn ↦ h (by rw [Matrix.one_apply_ne hn, zero_mul])
+      exact ⟨j', rfl⟩
+    · have h := right_ne_zero_of_mul h0
+      rcases he : e₁' q with ⟨l, i', m⟩
+      rw [he] at h
+      obtain rfl : l = k' := by_contra fun hk ↦ h (Matrix.blockDiagonal'_apply_ne _ _ _ hk)
+      rw [Matrix.blockDiagonal'_apply_eq, kroneckerMap_apply] at h
+      obtain rfl : m = n' := by_contra fun hn ↦ h (by rw [Matrix.one_apply_ne hn, mul_zero])
+      exact ⟨i', rfl⟩
+  · rw [submatrix_apply, submatrix_apply, e₁.apply_symm_apply, e₂'.apply_symm_apply, h₁, h₂,
+      Matrix.blockDiagonal'_apply_eq, Matrix.blockDiagonal'_apply_eq, kroneckerMap_apply,
+      kroneckerMap_apply, Matrix.one_apply_eq, Matrix.one_apply_eq, one_mul, mul_one]
 
 /-- The literal indexed pentagon equation for the inverse-orientation
 `F`-matrix entries.
@@ -936,22 +911,37 @@ theorem inversePrintedFMatrix_pentagon
     (fun M => M ⟨f, g, mu, nu, rho⟩ ⟨j, i, gamma, delta, kappa⟩)
     (Fus.threeEdgeInversePrintedFMatrix_eq_twoEdgeInversePrintedFMatrix
       a b c d e)
-  simpa only [mul_assoc, threeEdgeInversePrintedFMatrix,
-    leftInnerToLeftAssocInversePrintedFMatrix, leftPathFirstSourceEquiv,
-    Equiv.coe_fn_mk, leftPathFirstTargetEquiv,
-    middleToLeftInnerInversePrintedFMatrix, leftPathSecondSourceEquiv,
-    Prod.mk.eta, leftPathSecondTargetEquiv,
-    rightAssocToMiddleInversePrintedFMatrix, leftPathThirdSourceEquiv,
-    leftPathThirdTargetEquiv, Matrix.mul_apply, submatrix_apply,
-    blockDiagonal'_apply, kroneckerMap_apply, Matrix.one_apply, mul_ite,
-    mul_one, mul_zero, ite_mul, one_mul, zero_mul, mul_dite, dite_mul,
-    Fintype.sum_sigma, Finset.sum_dite_irrel, Fintype.sum_prod_type,
-    Finset.sum_const_zero, Finset.sum_dite_eq', Finset.mem_univ,
-    ↓reduceIte, cast_eq, Finset.sum_ite_eq', Finset.sum_dite_eq,
-    Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mul_sum,
-    twoEdgeInversePrintedFMatrix, pairToLeftAssocInversePrintedFMatrix,
-    rightPathFirstSourceEquiv, rightPathFirstTargetEquiv,
-    rightAssocToPairInversePrintedFMatrix, rightPathSecondSourceEquiv,
-    rightPathSecondTargetEquiv] using h
+  have hThree := blockDiagonal_kronecker_one_mul_apply (Fus.leftPathFirstSourceEquiv a b c d e)
+    (Fus.leftPathFirstTargetEquiv a b c d e) (fun g ↦ Fus.inversePrintedFMatrix a b c g)
+    (Fus.middleToLeftInnerInversePrintedFMatrix a b c d e *
+      Fus.rightAssocToMiddleInversePrintedFMatrix a b c d e) g ⟨f, mu, nu⟩ rho
+    ⟨j, i, gamma, delta, kappa⟩
+  refine Eq.trans ?_ (hThree.symm.trans (h.trans ?_))
+  · simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr₂ fun sigma _ lambda _ ↦ ?_
+    refine Eq.trans ?_ (congrArg _ (blockDiagonal_mul_blockDiagonal_apply
+      (Fus.leftPathSecondSourceEquiv a b c d e) (Fus.leftPathSecondTargetEquiv a b c d e)
+      (Fus.leftPathThirdSourceEquiv a b c d e) (Fus.leftPathThirdTargetEquiv a b c d e)
+      (fun h ↦ Fus.inversePrintedFMatrix a h d e) (fun i ↦ Fus.inversePrintedFMatrix b c d i)
+      h sigma ⟨g, lambda, rho⟩ i ⟨j, gamma, delta⟩ kappa
+      (fun omega ↦ ⟨h, i, sigma, omega, kappa⟩) (fun omega ↦ ⟨i, omega, kappa⟩)
+      (fun omega ↦ ⟨h, sigma, omega⟩) (fun _ _ hw ↦ by cases hw; rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
+      ?_)).symm
+    · simp only [Finset.mul_sum, mul_assoc]
+    · rintro ⟨h', i', sigma', omega, kappa'⟩ ⟨_, h₁⟩ ⟨_, h₂⟩
+      cases h₁
+      cases h₂
+      exact ⟨omega, rfl⟩
+  · refine blockDiagonal_mul_blockDiagonal_apply
+      (Fus.rightPathFirstSourceEquiv a b c d e) (Fus.rightPathFirstTargetEquiv a b c d e)
+      (Fus.rightPathSecondSourceEquiv a b c d e) (Fus.rightPathSecondTargetEquiv a b c d e)
+      (fun f ↦ Fus.inversePrintedFMatrix f c d e) (fun j ↦ Fus.inversePrintedFMatrix a b j e)
+      f mu ⟨g, nu, rho⟩ j ⟨i, delta, kappa⟩ gamma
+      (fun tau ↦ ⟨f, j, mu, gamma, tau⟩) (fun tau ↦ ⟨j, gamma, tau⟩)
+      (fun tau ↦ ⟨f, mu, tau⟩) (fun _ _ hw ↦ by cases hw; rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) ?_
+    rintro ⟨f', j', mu', gamma', tau⟩ ⟨_, h₁⟩ ⟨_, h₂⟩
+    cases h₁
+    cases h₂
+    exact ⟨tau, rfl⟩
 
 end MPOTensor.CompleteZipperFusionFamily

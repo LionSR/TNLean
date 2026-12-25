@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
-import Mathlib.Tactic.FinCases
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Logical supports of the recursive interval construction
@@ -22,6 +23,7 @@ auxiliaries give an initialized parent interior.
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
 
+@[expose] public section
 
 namespace MPUCircuit
 

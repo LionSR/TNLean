@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+public import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.EReal.Operations
 import Mathlib.Data.Fintype.Fin
-import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # The event and operation schedule of the dyadic distribution protocol
@@ -39,9 +44,8 @@ its changes.
   649–652).
 
 Which squares are repainted by the edge construction is a parameter `large`; the source takes
-the squares with `n > K₀ t` (line 137). The guides and patch data of each change are those of
-`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`,
-`TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates` and
+the squares with `n > K₀ t` (line 137). The guides of each change are those of
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` and
 `TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates`; this file only orders the changes.
 
 ## Main results
@@ -61,6 +65,8 @@ the squares with `n > K₀ t` (line 137). The guides and patch data of each chan
   the point treatment (lines 330–339, 481–505), direct repaintings and resizes (lines 507–541),
   and the counts (lines 572–579, 649–656).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+module
+
+public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 
 /-!
 # Births, deaths and exchanges as bounded changes
@@ -47,6 +50,8 @@ companions in `TNLean.Network.Party.SheetBoundedChanges`.
   lines 99–105; Lemma 6.5 `lem:birth`, lines 396–447; Lemma 6.6 `lem:exchange`, lines 460–561;
   allowed monomials, `04-compression.tex`, lines 32–35.
 -/
+
+@[expose] public section
 
 noncomputable section
 

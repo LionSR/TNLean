@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.BlockedConfiguration
-import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+module
+
+public import QICLean.Kraus.BlockedConfiguration
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 
 /-!
 # Consecutive interval coordinates under site blocking
@@ -30,7 +32,11 @@ and empty intervals are included.
   convention.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 /-- Expanding a consecutive blocked interval multiplies its start and
 length by the block length. This includes negative starts and empty intervals.
@@ -105,7 +111,7 @@ theorem quasiLocalBlocking_quasiLocalIntervalObservable (α : Type*) [Fintype α
         (Matrix.reindex (Kraus.blockConfigEquiv α N L)
           (Kraus.blockConfigEquiv α N L) X) := by
   rw [quasiLocalIntervalObservable_apply, quasiLocalBlocking_quasiLocalObservable,
-    ← quasiLocalObservable_localInclusion α (expandedRegion_finiteChainRegion L a N).le]
+    ← quasiLocalObservable_localInclusion (fun _ ↦ α) (expandedRegion_finiteChainRegion L a N).le]
   rw [quasiLocalIntervalObservable_apply]
   apply congrArg (quasiLocalObservable α (finiteChainRegion (a * L) (N * L)))
   apply (intervalCoordinates α (a * L) (N * L)).injective

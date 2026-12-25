@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.RFP.ResidualFamilySupport
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
 import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
-import TNLean.MPS.RFP.ResidualFamilySupport
 
 /-!
 # Commutation for a residual-isometry family
@@ -22,6 +27,8 @@ Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
 543--555, equations (3.16)--(3.18), lines 549--578, and Appendix B, lines
 1305--1307.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

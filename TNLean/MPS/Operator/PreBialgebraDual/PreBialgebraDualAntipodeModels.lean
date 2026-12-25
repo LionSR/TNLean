@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
 import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 
 /-!
@@ -26,6 +29,8 @@ We construct two finite models complementing `PreBialgebraDualPairGroupoid`:
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker TensorProduct
 open WithConv
 
@@ -38,9 +43,10 @@ namespace CompleteZipperFusionFamily
 section HaarModels
 
 /-- Fusion multiplicities of the group `ℤ₂`. -/
-private abbrev zmodTwoMult (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
+abbrev zmodTwoMult (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
 
-private abbrev zmodTwoLetter (c : Fin 2) (ik : Fin 2 × Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
+/-- The one-dimensional matrix product operator of the shift by `c` on two values. -/
+abbrev zmodTwoLetter (c : Fin 2) (ik : Fin 2 × Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
   Matrix.of fun _ _ ↦ if ik.1 + c = ik.2 then 1 else 0
 
 private theorem zmodTwo_analysis_mul_synthesis (a b : Fin 2) :
@@ -84,12 +90,12 @@ private theorem zmodTwo_pairLetter_eq (a b i k : Fin 2) :
       Fin.ext (by have hlt : μ.val < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
     rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
       (fun h ↦ absurd (Finset.mem_univ _) h)]
-    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [hc.symm])
+    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [zmodTwoMult, hc.symm])
       (fun h ↦ absurd (Finset.mem_univ _) h)]
     rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
       (fun h ↦ absurd (Finset.mem_univ _) h)]
     simp
-  · intro c _ hc; simp [hc.symm]
+  · intro c _ hc; simp [zmodTwoMult, hc.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- The `ℤ₂` group fusion family (`r = 2`, `d = 2`, `bondDim c = 1`) realizing `ℂ[ℤ₂]`. -/
@@ -107,18 +113,13 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   fusionMultiplicity a b c := if a + b = c then 1 else 0
   fusionSynthesis _ _ := Matrix.of fun _ _ ↦ 1
   fusionAnalysis _ _ := Matrix.of fun _ _ ↦ 1
-  analysis_mul_synthesis := zmodTwo_analysis_mul_synthesis
-  pairLetter_eq_synthesis_mul_directSum_mul_analysis := zmodTwo_pairLetter_eq
-  pairLetter_mul_synthesis a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, zmodTwo_analysis_mul_synthesis, Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, ← Matrix.mul_assoc,
-      zmodTwo_analysis_mul_synthesis, Matrix.one_mul]
+  analysis_mul_synthesis := by exact zmodTwo_analysis_mul_synthesis
+  pairLetter_eq_synthesis_mul_directSum_mul_analysis := by exact zmodTwo_pairLetter_eq
   blockLeftInverse s ik := if ik = (0, s.1) then 1 else 0
   blockLeftInverse_apply c d x y x' y' := by
     fin_cases x; fin_cases y; fin_cases x'; fin_cases y'; fin_cases c <;> fin_cases d <;> simp
 
-private theorem zmodTwoCounit_letter (i k : Fin 2) :
+theorem zmodTwoCounit_letter (i k : Fin 2) :
     zmodTwoFusionFamily.identityBlockCounit 0 (zmodTwoFusionFamily.letter i k) =
       if i = k then 1 else 0 :=
   zmodTwoFusionFamily.identityBlockCounit_letter 0 (fun i k ↦ by
@@ -136,7 +137,8 @@ private theorem zmodTwoAdj (c i k : Fin 2) :
   ext a b; fin_cases a; fin_cases b; fin_cases c <;> fin_cases i <;> fin_cases k <;>
     simp [physicalAdjointTensor_apply, zmodTwoFusionFamily]
 
-private def zmodTwoStar :
+/-- The star operation on the boundary algebra of the group with two elements. -/
+def zmodTwoStar :
     PreBialgebraBoundaryStar (zmodTwoFusionFamily.BoundaryPreBialgebra
       (zmodTwoFusionFamily.identityBlockCounit 0) zmodTwoCounit_letter) :=
   zmodTwoFusionFamily.boundaryStarOfGauge
@@ -146,7 +148,7 @@ private def zmodTwoStar :
       (Fin (zmodTwoFusionFamily.bondDim c)) ℂ))
     (fun c ↦ (1 : Matrix (Fin (zmodTwoFusionFamily.bondDim c))
       (Fin (zmodTwoFusionFamily.bondDim c)) ℂ))
-    (fun _ ↦ Matrix.one_mul 1) zmodTwoAdj
+    (fun _ ↦ Matrix.one_mul 1) (by exact zmodTwoAdj)
 
 /-- On the `ℤ₂` group Hopf algebra (`r = 2`, `bondDim c = 1`), all C\*-Hopf antipode axioms and
 both unit-block convolution identities hold at `e₀ = 0`, yet `Ω₀` fails both Hopf and weak-Hopf
@@ -268,6 +270,32 @@ def rowNotColTensor : MPTensor (Fin 2 × Fin 2) (Fin 2)
   | (1, 1) =>
     !![(63 / 65 : ℂ) * ((1 - Complex.I) / 2), 0; 0, (63 / 65 : ℂ) * ((1 + Complex.I) / 2)]
 
+private theorem trace_mul_conjTranspose_fin_two (a b c d a' b' c' d' : ℂ) :
+    (!![a, b; c, d] * (!![a', b'; c', d'])ᴴ).trace =
+      a * star a' + b * star b' + (c * star c' + d * star d') := by
+  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  rfl
+
+private theorem trace_conjTranspose_mul_fin_two (a b c d a' b' c' d' : ℂ) :
+    ((!![a, b; c, d])ᴴ * !![a', b'; c', d']).trace =
+      star a * a' + star c * c' + (star b * b' + star d * d') := by
+  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  rfl
+
+private theorem star_one_add_I : star (1 + Complex.I) = 1 - Complex.I := by
+  simp [sub_eq_add_neg]
+
+private theorem star_one_sub_I : star (1 - Complex.I) = 1 + Complex.I := by
+  simp
+
+private theorem antidiagonal_mul_mul_antidiagonal (g h a b c d : ℂ) :
+    !![0, g; h, 0] * !![a, b; c, d] * !![0, g; h, 0] =
+      !![g * h * d, g * g * c; h * h * b, g * h * a] := by
+  rw [Matrix.mul_fin_two, Matrix.mul_fin_two]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
+
 theorem rowNotColTensor_counterexample :
     let G : Matrix (Fin 2) (Fin 2) ℂ := !![0, (5 / 4 : ℂ); (4 / 5 : ℂ), 0]
     Kraus.IsInjective rowNotColTensor ∧ G * G = 1 ∧
@@ -294,23 +322,29 @@ theorem rowNotColTensor_counterexample :
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(0, 1), rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 0), rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 1), rfl⟩)),
-    by ext a b; fin_cases a <;> fin_cases b <;> norm_num [G, Matrix.mul_apply, Fin.sum_univ_two],
+    by simp [G, Matrix.one_fin_two],
     fun i k ↦ by
-      ext a b; fin_cases i <;> fin_cases k <;> fin_cases a <;> fin_cases b <;>
-        simp [physicalAdjointTensor_apply, rowNotColTensor, G, Matrix.mul_apply,
-          Fin.sum_univ_two] <;> ring,
-    fun i k ↦ by
+      have h : rowNotColTensor (i, k) = !![rowNotColTensor (i, k) 0 0, rowNotColTensor (i, k) 0 1;
+          rowNotColTensor (i, k) 1 0, rowNotColTensor (i, k) 1 1] := Matrix.eta_fin_two _
+      rw [h, antidiagonal_mul_mul_antidiagonal, Matrix.eta_fin_two (physicalAdjointTensor _ _)]
       fin_cases i <;> fin_cases k <;>
-        (simp only [rowNotColTensor, Matrix.trace, Matrix.diag, Matrix.sum_apply,
-          Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-         norm_num [Complex.ext_iff]),
+        simp [physicalAdjointTensor_apply, rowNotColTensor, sub_eq_add_neg] <;> norm_num,
+    fun i k ↦ by
+      rw [Fin.sum_univ_two, Matrix.trace_add]
+      fin_cases i <;> fin_cases k <;>
+        refine (congrArg₂ (· + ·) (trace_mul_conjTranspose_fin_two ..)
+          (trace_mul_conjTranspose_fin_two ..)).trans ?_ <;>
+        simp only [star_mul', star_one_add_I, star_one_sub_I, star_zero, mul_zero, zero_mul,
+          add_zero, star_div₀, star_ofNat, ↓reduceIte]
+      · linear_combination -(72 / 169 : ℂ) * Complex.I_mul_I
+      · rfl
+      · rfl
+      · linear_combination -(3969 / 8450 : ℂ) * Complex.I_mul_I,
     fun h ↦ by
       have h00 := h 0 0
-      simp only [↓reduceIte, rowNotColTensor, Matrix.trace, Matrix.diag, Matrix.sum_apply,
-        Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00
-      have hre := congrArg Complex.re h00
+      rw [Fin.sum_univ_two, Matrix.trace_add] at h00
+      have hre := congrArg Complex.re ((congrArg₂ (· + ·) (trace_conjTranspose_mul_fin_two ..)
+        (trace_conjTranspose_mul_fin_two ..)).symm.trans h00)
       norm_num at hre⟩
 
 end HaarModels

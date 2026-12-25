@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormSymmetryCriteria
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Well-definedness of the time-reversal sign
@@ -44,6 +48,8 @@ from the standard form of the canonical representative, as in Corollary
 * arXiv:1703.09188, Proposition `prop:sigma-well-defined`, lines 1616--1622,
   with proof at lines 1624--1631.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

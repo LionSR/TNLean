@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.ReductionComposition
-import TNLean.MPS.Operator.ActionTensorReduction
+module
+
+public import TNLean.MPS.Operator.ReductionComposition
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Nilpotent remainders of composite reductions
@@ -41,6 +46,8 @@ off-diagonal tails.
 * `MPOTensor.isReductionResidualNilpotencyBound_actTensor_kronId`,
   `MPOTensor.isReductionResidualNilpotencyBound_actTensor_idKron`
 -/
+
+@[expose] public section
 
 open MPTensor
 

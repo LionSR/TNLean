@@ -230,6 +230,31 @@ reconstruction from full-support isometries.
     configurations is the entrywise form of the operator product.
 \end{proof}
 
+\begin{definition}[Powers of an MPO tensor]
+    \label{def:mpo_stacked_layers}
+    \lean{MPOTensor.idTensor}
+    \lean{MPOTensor.stackedTensor}
+    \leanok
+    \uses{def:mpdo_operator_product}
+    The bond-one tensor with the letters $\delta_{ij}$ generates the identity
+    operator at every system size. The \emph{$p$-fold vertical stack} of $M$ is
+    the product of $p$ copies of $M$; for $p=0$ it is this identity tensor.
+\end{definition}
+
+\begin{lemma}[Stacked layers generate powers]
+    \label{thm:mpo_stacked_layers_power}
+    \lean{MPOTensor.mpo_stackedTensor}
+    \leanok
+    \uses{def:mpo_stacked_layers,def:mpo_family}
+    The $p$-fold vertical stack of $M$ generates the operators $O_L(M)^p$ for
+    all $L$ and $p$, as in
+    \cite[Proposition~4.13, lines~1890--1891]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_operator_product_mpo}
+    Induction on $p$ by Lemma~\ref{thm:mpdo_operator_product_mpo}.
+\end{proof}
+
 \begin{lemma}[Word products of isometrically conjugated letters]%
     \label{lem:mpdo_word_product_conjugation}
     \lean{MPOTensor.listProd_conj_of_conjTranspose_mul_self}
@@ -265,30 +290,6 @@ reconstruction from full-support isometries.
 \begin{proof}\leanok
     Blocks multiply blockwise and tensor products multiply factorwise, so
     the fixed factors accumulate into the matrix power $X_\gamma^L$.
-\end{proof}
-
-\begin{lemma}[Blockwise conjugation and restriction]
-    \label{lem:matrix_block_conjugation_restriction}
-    \lean{Matrix.blockDiagonal'_conj, Matrix.submatrix_left_conj_equiv}
-    \leanok
-    Let $F=\bigoplus_a F_a$ and $G=\bigoplus_a G_a$. Then
-    \begin{align}
-        FGF^\dagger & =\bigoplus_a F_aG_aF_a^\dagger.
-        \label{eq:matrix_block_conjugation}
-    \end{align}
-    If $r$ is a bijective reindexing of the row space of a matrix
-    $A$, then
-    \begin{align}
-        A_rXA_r^\dagger & =(AXA^\dagger)_{r,r},
-        \label{eq:matrix_row_reindexing_conjugation}
-    \end{align}
-    where $A_r$ denotes the
-    corresponding row reindexing.
-\end{lemma}
-\begin{proof}\leanok
-    Identity~(\ref{eq:matrix_block_conjugation}) follows because block-diagonal matrices
-    multiply blockwise. Identity~(\ref{eq:matrix_row_reindexing_conjugation}) follows by commuting bijective row
-    reindexing with multiplication and adjunction.
 \end{proof}
 
 \begin{lemma}[Cancellation of a nonempty identity factor]

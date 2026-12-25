@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Circuit.Model.UnitaryRing
+module
+
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Analysis.Isometry.UnitaryExpectation
 import QICLean.Circuit.Protocol.WeightedGHZ
 import TNLean.MPS.Preparation.Circuit.StateApproximationError
-import TNLean.MPS.Tensor.GHZ
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Different periodic sector weights with identical parent constraints
@@ -43,6 +44,8 @@ of depth `T` on a ring of `N > 4T + 4` qubits cannot convert
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:2011.12127,
   Appendix A, for the GHZ tensor; Section IV.C, for parent spaces.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators InnerProductSpace

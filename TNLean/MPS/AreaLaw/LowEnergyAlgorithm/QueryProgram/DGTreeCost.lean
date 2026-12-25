@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 
 /-!
 # Polynomial `n^{Õ(γ⁻²)}` query-complexity and accuracy theorem for `dgAlgorithmProgram`
@@ -28,8 +34,6 @@ statements for gapped degenerate ground spaces in the CSLib `FreeM` query-progra
      `FreeM.eval o (prog U)` returns `dim G` orthonormal open-MPS Ritz vectors of bond
      `≤ Bout ≤ C_out * (L + 2)^{6 p_r + 2 p_δ + 12}`, mutually `δ / 2`-close to `G`, with energy at
      most `E₀ + δ`.
-- `exists_dgAlgorithmProgram_honest_success_poly_cost`: direct specialization to
-  `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model):** bounds are on the declared oracle cost
 `FreeM.cost o ALVVQuery.queryCost` in exact arithmetic rather than bit-level running time; see
@@ -42,6 +46,8 @@ preserving the `n^{Õ(γ⁻²)}` scaling; see `docs/paper-gaps/alvv16_approximat
 
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, lines 1777–1818).
 -/
+
+@[expose] public section
 
 open Cslib Matrix
 open scoped MatrixOrder
@@ -74,10 +80,11 @@ independent of `(L, Φ, δ, o)` such that for every chain length `L ≥ 2` and *
   `FreeM.eval o (prog U)` outputs `dim G` orthonormal open-MPS Ritz vectors of bond `≤ Bout`,
   mutually `δ / 2`-close to `G`, with energy at most `E₀ + δ`.
 
-The numeral of the closeness radius `δ / 2` carries its type: left to unification, it becomes an
-instance abstracted over the local `let`s, whose type check compares two Hermitian certificates of
-the Hamiltonian. ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`,
-lines 1777–1818). -/
+The type ascription in the closeness radius `δ / (2 : ℝ)` keeps the statement free of an instance
+term abstracted over the local `let`s, whose type checking at default transparency compares two
+Hermitian certificates of the Hamiltonian and exhausts the heartbeat budget.
+
+ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
 theorem exists_dgAlgorithmProgram_success_poly_cost
     (q p_r p_δ : ℕ) (γ C_r C_δ : ℝ)
     (hq : 2 ≤ q) (hγ : 0 < γ) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
@@ -87,7 +94,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
       0 < C_out ∧ 0 < C_cost ∧
       (P_cost : ℝ) ≤
         (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
-      ∀ (L : ℕ) (_hL : 2 ≤ L)
+      ∀ (L : ℕ) (_ : 2 ≤ L)
         (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
         (δ : ℝ), 0 < δ → δ < 1 →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
@@ -168,60 +175,6 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le _ hL hMeas hCompl
   with_reducible refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
   with_reducible exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le
-
-/-- **Headline Theorem 6.1 (`t:alg1`) in the CSLib `FreeM` query model (honest-oracle form).**
-Direct specialization of `exists_dgAlgorithmProgram_success_poly_cost` to
-`ALVVQuery.honestOracle`. ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
-theorem exists_dgAlgorithmProgram_honest_success_poly_cost
-    (q p_r p_δ : ℕ) (γ C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hγ : 0 < γ) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
-    let w := min (1 : ℝ) (γ / 4)
-    let S := fourthOrderLogScale q w (3 * w)
-    ∃ (P_cost : ℕ) (C_out C_cost : ℝ),
-      0 < C_out ∧ 0 < C_cost ∧
-      (P_cost : ℝ) ≤
-        (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
-      ∀ (L : ℕ) (_hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (δ : ℝ), 0 < δ → δ < 1 →
-        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-        let hRaw : Φ.hamiltonian.IsHermitian :=
-          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-        let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-          (minEigenvalue hRaw)
-        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = minEigenvalue hRaw ∨ minEigenvalue hRaw + γ ≤ z) →
-        (Module.finrank ℂ G : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        ∃ (R Bout : ℕ)
-          (prog : MultiRoundIntervalSamplingChoices L q R →
-            ALVVProgram L q (Fin (Module.finrank ℂ G) →
-              EuclideanSpace ℂ (Fin L → Fin q))),
-          let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
-            C_cost * ((L : ℝ) + 2) ^ P_cost) ∧
-          ∃ Good : Set (MultiRoundIntervalSamplingChoices L q R),
-            MeasurableSet Good ∧
-            multiRoundIntervalSamplingMeasure L q R Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < multiRoundIntervalSamplingMeasure L q R Good ∧
-            1 - 1 / (L : ℝ) < (multiRoundIntervalSamplingMeasure L q R).real Good ∧
-            ∀ U ∈ Good,
-              let ψ := FreeM.eval o (prog U)
-              Orthonormal ℂ ψ ∧
-              (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-              Submodule.IsCloseTo (δ / (2 : ℝ)) G (Submodule.span ℂ (Set.range ψ)) ∧
-              Submodule.IsCloseTo (δ / (2 : ℝ)) (Submodule.span ℂ (Set.range ψ)) G ∧
-              ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-                minEigenvalue hRaw + δ := by
-  intro w S
-  obtain ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost, hmain⟩ :=
-    exists_dgAlgorithmProgram_success_poly_cost q p_r p_δ γ C_r C_δ hq hγ hCr hCδ
-  refine ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost,
-    fun L hL Φ h0 h1 δ hδ hδ1 hgap hrG hδ_hi ↦ ?_⟩
-  obtain ⟨R, Bout, prog, hBout, hall⟩ := hmain L hL Φ h0 h1 δ hδ hδ1 hgap hrG hδ_hi
-  exact ⟨R, Bout, prog, hBout, hall _ (ALVVQuery.isValidOracle_honestOracle L q)⟩
 
 end HeadlineDGTheorems
 

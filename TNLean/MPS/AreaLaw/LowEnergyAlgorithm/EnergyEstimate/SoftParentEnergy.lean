@@ -3,19 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
 import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
 import QICLean.Analysis.Projection.RegionalEnergyCalibration
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.LowEnergy.Coordinates
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
 # Regional coordinates and energy of the central soft replacement
@@ -42,6 +50,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_soft_parent_structure`: the actual central soft replacement inside
   a parent interval.
 -/
+
+@[expose] public section
 
 section SoftParentStructure
 

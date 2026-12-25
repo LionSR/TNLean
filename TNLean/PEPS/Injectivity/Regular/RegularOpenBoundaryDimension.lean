@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # A dimension obstruction for complete open-boundary images
@@ -26,6 +32,8 @@ is derived from connected-region G-injectivity and the invariant boundary
 space, rather than assumed. The numerical specialization does not identify
 any particular group's irreducible representations.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -76,8 +84,6 @@ theorem not_range_le_regularOpenRegionMatrix_of_small_boundary
 section Torus
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The native two-site rectangle has six actual crossing bonds. For a group
 of order six, its complete regular boundary image cannot be contained in the

@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-!
 # Physical realization of edge virtual insertions
@@ -33,6 +38,8 @@ extracted matrices are reconciled by `resonate_endpoint_coeff_reconcile`.
 The coefficient-level endpoint realization lemmas are separated into
 `TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
