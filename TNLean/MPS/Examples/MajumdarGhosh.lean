@@ -11,6 +11,7 @@ public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshProjectiveSymmetry
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin
 

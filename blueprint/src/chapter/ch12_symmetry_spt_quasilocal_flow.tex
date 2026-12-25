@@ -913,3 +913,24 @@ by the following statement.
     For large $M$ the determinant of $X^\dagger J$ is nonzero, so $J$ is
     injective.
 \end{proof}
+
+\begin{lemma}[An ancilla qubit with trivial action]
+    \label{lem:spt_symmetric_ancilla}
+    \lean{TNLean.adjacentPairs, TNLean.nestedPairs,
+        TNLean.conj_kronecker_mulVec_pairs, TNLean.linearIndependent_pairs}
+    \leanok
+    Let $\ket{\omega}=\sum_i\ket{i,i}$ in $\C^D\otimes\C^D$. For every unitary $V$
+    the vectors $\ket\omega_{12}\ket\omega_{34}$ and
+    $\ket\omega_{14}\ket\omega_{23}$ are fixed by
+    $\bar V\otimes V\otimes\bar V\otimes V$. For $D\ge2$ they are linearly
+    independent. Hence the two bonds in the middle of three blocked isometric
+    sites contain a qubit on which the symmetry acts trivially
+    \cite[Section~IV.B]{Schuch2011Phases}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Each vector pairs a factor carrying $\bar V$ with a factor carrying $V$, and
+    $(\bar V\otimes V)\ket\omega=\ket\omega$ because $VV^\dagger=\mathbb 1$. For
+    $x\ne y$ the component $\ket{x,x,y,y}$ occurs only in the first vector and
+    $\ket{x,y,y,x}$ only in the second.
+\end{proof}

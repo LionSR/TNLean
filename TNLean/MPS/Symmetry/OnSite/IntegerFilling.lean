@@ -55,7 +55,7 @@ private theorem mpv_zpow_smul (A : MPTensor α (Fin D)) (n : α → ℤ) {ζ : �
   simp [mpv, coeff, evalWord_zpow_smul A n hζ, List.map_ofFn, List.sum_ofFn]
 
 /-- The matrix product vector of a normal tensor is nonzero on all long rings. -/
-private theorem exists_mpv_ne_zero [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
+theorem exists_mpv_ne_zero_of_isNormal [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) : ∃ N₀, ∀ N > N₀, ∃ w : Fin N → α, mpv A w ≠ 0 := by
   obtain ⟨N₀, h⟩ := exists_eventually_linearIndependent_of_isNormal
     (fun _ : Unit => A) (fun _ => hA) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
@@ -120,7 +120,7 @@ theorem dvd_of_isNormal_of_charge [Finite α] [NeZero D] {A : MPTensor α (Fin D
     have h1 := hgauge.sameMPV (q * M) w
     rw [mpv_smul, inv_pow, pow_mul, hcq, one_pow, inv_one, one_mul] at h1
     exact h1.symm
-  obtain ⟨N₀, hN₀⟩ := exists_mpv_ne_zero hA
+  obtain ⟨N₀, hN₀⟩ := exists_mpv_ne_zero_of_isNormal hA
   have hlt : N₀ < q * (N₀ + 1) := (Nat.lt_succ_self _).trans_le (Nat.le_mul_of_pos_left _ hq)
   have h1 := hone _ (hN₀ _ hlt)
   have h2 := hone _ (hN₀ _ (hlt.trans_le (Nat.mul_le_mul_left q (Nat.le_succ _))))

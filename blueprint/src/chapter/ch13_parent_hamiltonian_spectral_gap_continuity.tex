@@ -771,6 +771,31 @@ is recorded in
     to the twist by $U_g$.
 \end{proof}
 
+\begin{theorem}[Matrix product states do not break a connected symmetry]
+    \label{thm:mps_connected_symmetry_unbroken}
+    \lean{eq_of_continuous_of_mem_lines,
+        MPSTensor.exists_unitary_rotatePhysical_of_continuous}
+    \leanok
+    \uses{thm:block_isometric_deformation_symmetry_permutation}
+    In the setting of Lemma~\ref{thm:block_isometric_deformation_symmetry_permutation}, with
+    $\sum_iA^{k\dagger}_iA^k_i=I$ for every block, let $U$ be a continuous unitary
+    representation of a connected group. Then the permutation of the blocks is trivial
+    for every $g$: there are $c$ with $|c|=1$ and unitary matrices $V_k$ such that
+    \[
+        \sum_j(U_g)_{ij}A^k_j=c\,V_kA^k_iV_k^\dagger
+    \]
+    for every block $k$ and letter $i$. This is the reason given in
+    \cite[Section~IV.D]{Schuch2011Phases} why a broken continuous symmetry is not
+    described by matrix product states.
+\end{theorem}
+\begin{proof}\leanok
+    The one-site vectors $\ket{V(A^k)}$ are linearly independent. The vector
+    $U_g\ket{V(A^k)}$ is continuous in $g$ and is, for each $g$, a nonzero multiple of
+    one of them. The set of $g$ for which it is a multiple of a given one is closed,
+    these finitely many sets are disjoint, and the group is connected. Hence the block
+    is the same for all $g$, and for $g=1$ it is $k$.
+\end{proof}
+
 \begin{lemma}[Derived polar covariance for several normal blocks]
     \label{thm:block_isometric_deformation_covariance}
     \lean{MPSTensor.exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetricUpToPhase,

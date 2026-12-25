@@ -210,6 +210,23 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     $(A^aA^b)_{00}=Y_{ab}/\sqrt2$.
 \end{proof}
 
+\begin{lemma}[Projective symmetries of the Majumdar--Ghosh state]%
+    \label{thm:majumdar_ghosh_projective_symmetry}
+    \lean{MPSTensor.majumdarGhosh_mpv_rotatePhysical}
+    \leanok
+    \uses{def:majumdar_ghosh_tensor}
+    For every $u\in\GL_2(\C)$ there is $c\in\C$ with
+    $u^{\otimes N}\ket{V^{(N)}(A)}=c^N\ket{V^{(N)}(A)}$ for all $N$. In particular the
+    state is invariant up to scalars under the Pauli matrices, whose factor system on
+    $\Z_2\times\Z_2$ is not a coboundary (Theorem~\ref{thm:aklt_nontrivial_spt}).
+    Theorem~\ref{thm:projective_symmetry_linear} does not apply, because the vectors
+    vanish for odd $N$ \cite[Section~IV.C]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    Let $c^2=\det u$ and $X=1\oplus c^{-1}\operatorname{adj}u$ on $\C\oplus\C^2$. Then
+    $\det X=1$ and $\sum_ju_{ij}A^jX=c\,XA^i$.
+\end{proof}
+
 \begin{lemma}[Relation to the singlet-bond tensor]%
     \label{thm:majumdar_ghosh_bond_singlet_scaling}
     \lean{MPSTensor.majumdarGhoshBondSinglet_mpv_eq_smul}
