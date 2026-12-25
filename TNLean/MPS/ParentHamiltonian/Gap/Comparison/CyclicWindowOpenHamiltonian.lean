@@ -227,10 +227,8 @@ of `W` sites becomes, in the coordinates of that block, the corresponding term o
 translates of `h` on the ring of `W` sites, acting independently on every spectator
 configuration. -/
 theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
-    {W : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
+    [NeZero N] {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
     (q : Fin W) (hqR : q.val + R ≤ W) :
-    haveI : NeZero N := NeZero.of_pos s.pos;
-    haveI : NeZero W := NeZero.of_pos q.pos;
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).toLinearEquiv.toLinearMap.comp
         ((Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))).comp
@@ -239,8 +237,6 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant W h).term q)))).toLinearMap := by
-  have : NeZero N := NeZero.of_pos s.pos
-  have : NeZero W := NeZero.of_pos q.pos
   apply LinearMap.ext
   intro x
   apply PiLp.ext

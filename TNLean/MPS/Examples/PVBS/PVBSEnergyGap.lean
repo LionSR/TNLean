@@ -117,7 +117,7 @@ theorem pvbs_zero_of_mem_orthogonal_parent_kernel (q : ℂ) {N : ℕ} (hN : 2 �
     v 0 = 0 := by
   have : NeZero N := ⟨by omega⟩
   have hraw := pvbsVacuum_mem_chainGroundSpace q hN
-  rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hN,
+  rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN,
     LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hraw
   have hΩ : WithLp.toLp 2 (pvbsVacuum N) ∈ LinearMap.ker
       (Matrix.toEuclideanLin (parentRingInteraction (pvbsTensor q) 2 N).hamiltonian) := by

@@ -276,12 +276,11 @@ private theorem
     (hLI : ∃ N₀ : ℕ, ∀ N > N₀,
       LinearIndependent ℂ (fun j : Fin r => mpvState (α := Fin d) (A j) N))
     (hNNCPH : HasNNCPHGroundSpaces B A) :
-    ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c := by
   obtain ⟨N₀, hLI⟩ := hLI
   refine ⟨r, max N₀ 2, ?_⟩
-  intro N hN
-  have : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩
+  intro N _ hN
   have hN₀ : N₀ < N := lt_of_le_of_lt (Nat.le_max_left N₀ 2) hN
   have hTwo : 2 < N := lt_of_le_of_lt (Nat.le_max_right N₀ 2) hN
   have hImage : LinearIndependent ℂ
@@ -340,16 +339,14 @@ private theorem BeigiSectorGraphData.normalizedMinimalLoopTensor_overlap_tendsto
 normalized minimal-loop MPV states. -/
 private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTensor
     {D' : ℕ} {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c)
-    {C : MPSTensor d D'} {N : ℕ} (hN : 2 < N)
-    (hGround : haveI : NeZero N := ⟨by omega⟩;
-      mpvState (α := Fin d) C N ∈
+    {C : MPSTensor d D'} {N : ℕ} [NeZero N] (hN : 2 < N)
+    (hGround : mpvState (α := Fin d) C N ∈
         ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) :
     mpvState (α := Fin d) C N ∈
       Submodule.span ℂ (Set.range fun l : Loop F.edgeWeight =>
         mpvState (α := Fin d) (F.normalizedMinimalLoopTensor l) N) := by
-  let : NeZero N := ⟨by omega⟩
   have hLoopSpan :=
     F.span_toLp_loopProductState_eq_groundSpace hparent hN
   have hInLoopSpan : mpvState (α := Fin d) C N ∈
@@ -382,7 +379,7 @@ private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTens
 minimal loop MPV states. -/
 private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMinimalLoopTensor
     {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c) :
     ∀ᶠ N in Filter.atTop,
       mpvState (α := Fin d) B N ∈
@@ -409,7 +406,7 @@ private theorem
     BeigiSectorGraphData.eventually_component_mpvState_mem_span_normalizedMinimalLoopTensor
     {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPSTensor d (dim j)}
     {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c)
     (hNNCPH : HasNNCPHGroundSpaces B A) (j : Fin r) :
     ∀ᶠ N in Filter.atTop,

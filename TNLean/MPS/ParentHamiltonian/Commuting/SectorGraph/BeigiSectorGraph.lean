@@ -535,9 +535,8 @@ private structure ComplementProductTransport (A : MPSTensor d D)
 /-- The canonical matrix, raw-linear, and Euclidean transport witness for the
 complete complementary-interaction product. -/
 private noncomputable def complementProductTransport (A : MPSTensor d D)
-    {N : ℕ} (hN : 2 ≤ N) :
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ComplementProductTransport A N hN :=
-  haveI : NeZero N := ⟨by omega⟩
   { qMatrix := (List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A)).prod
     qRaw := (List.ofFn fun i : Fin N ↦
@@ -644,14 +643,12 @@ interaction convention remains open. Documented in
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, equations (2)--(4). -/
 theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 ≤ N) :
-    letI : NeZero N := ⟨by omega⟩
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
       ∑ c : F.OrderedCycle N,
         ∏ n : Fin N,
           Module.finrank ℂ (F.edgeGroundSpace (c.val n) (c.val (n + 1))) := by
   classical
-  let : NeZero N := ⟨by omega⟩
   let weight : (Fin N → Fin F.sectorCount) → ℕ := fun k ↦
     ∏ n : Fin N, Module.finrank ℂ (F.edgeGroundSpace (k n) (k (n + 1)))
   let cycle : (Fin N → Fin F.sectorCount) → Prop := fun k ↦

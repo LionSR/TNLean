@@ -342,8 +342,9 @@ theorem `aklt_chainGroundSpace_two_eq_mpvSubmodule`. -/
 theorem akltHamiltonian_eigenspace_eq_mpvSubmodule {N : ℕ} (hN3 : 3 ≤ N) :
     Module.End.eigenspace (akltHamiltonian N) (-(2 * N / 3) : ℂ) =
       mpvSubmodule akltTensor N := by
+  have : NeZero N := ⟨by omega⟩
   rw [akltHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     aklt_chainGroundSpace_two_eq_mpvSubmodule hN3]
 
 /-- Project result: on a periodic chain of \(N\ge3\) sites, \(-\tfrac{2N}3\) is an
