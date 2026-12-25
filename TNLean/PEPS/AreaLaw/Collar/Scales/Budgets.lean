@@ -19,11 +19,10 @@ continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`
 
 ## Main results
 
-* `TNLean.PEPS.AreaLaw.Scan.eventually_scaleFacts`, with the explicit threshold
+* `TNLean.PEPS.AreaLaw.Scan.scaleFacts_of_scaleFactsThreshold_le`: the scale facts, beyond
   `TNLean.PEPS.AreaLaw.Scan.ScannerExponents.scaleFactsThreshold`
-* `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`,
-  `TNLean.PEPS.AreaLaw.Scan.eventually_abs_regionEntropy_sub_le_of_truncation`: the transfer of
-  regional entropies across the truncation, beyond `truncationEntropyThreshold`
+* `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`: the
+  transfer of regional entropies across the truncation, beyond `truncationEntropyThreshold`
 
 ## References
 
@@ -36,8 +35,6 @@ continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`
 @[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
-
-open Filter
 
 /-- `⌊x⌋₊ ≥ x / 2` once `x ≥ 2`. -/
 lemma half_le_floor {x : ℝ} (hx : 2 ≤ x) : x / 2 ≤ ⌊x⌋₊ := by
@@ -133,12 +130,6 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
           gcongr
       _ = _ := by ring
 
-/-- The elementary scale facts hold for all sufficiently large `n` (`08-scanner.tex`,
-lines 32–42, 469, 480, 519–520), with `C₁ = 32`. -/
-theorem eventually_scaleFacts (X : ScannerExponents) :
-    ∃ C₁ : ℝ, ∀ᶠ n in atTop, ScaleFacts X n C₁ :=
-  ⟨32, eventually_atTop.2 ⟨_, fun _ => scaleFacts_of_scaleFactsThreshold_le X⟩⟩
-
 /-- The explicit threshold `max 1 ⌈C (1 + C lq)⌉₊` beyond which the continuity cost of
 Lemma 2.1 at trace distance `n^{-500}` is at most `n^{-247}` (`08-scanner.tex`,
 lines 400–403). -/
@@ -193,8 +184,6 @@ end TNLean.PEPS.AreaLaw.Scan
 open ManyBody (abs_regionEntropy_sub_le_sqrt_traceDistance_card)
 
 section TargetEntropyTransfer
-
-open Filter
 
 noncomputable section
 
@@ -252,23 +241,6 @@ theorem abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le
       gcongr
       exact le_max_left 4 Cvol
     _ ≤ (n : ℝ) ^ (-247 : ℝ) := hcost t htbound
-
-/-- The same actual trace-distance estimate controls the target entropy,
-uniformly over all regions of the supplied quadratic volume bound.
-Source: `08-scanner.tex`, lines 399–404. -/
-theorem eventually_abs_regionEntropy_sub_le_of_truncation
-    (q : ℕ) (hq : 1 ≤ q) (g Cvol : ℝ) (hg : 0 < g) :
-    ∀ᶠ n : ℕ in atTop,
-      ∀ (Λ : Finset (ℤ × ℤ)) (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-      ‖Ω‖ = 1 → ‖Ωt‖ = 1 → ∀ X : Finset ↥Λ,
-      (X.card : ℝ) ≤ Cvol * (n : ℝ) ^ 2 →
-      Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
-          (Matrix.vecMulVec Ω (star Ω)) ≤
-        Real.sqrt (2 * min ((n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g) →
-      |ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X| ≤
-        (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2
-    ⟨_, fun _ => abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g Cvol hg⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

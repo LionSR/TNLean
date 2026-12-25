@@ -95,13 +95,10 @@ noncomputable def ExactMPSGroundPath.of_ordered_affine
       LinearMap.ker (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian) ≤
         LinearMap.ker
           (Matrix.toEuclideanLin (Interaction.translationInvariant N B).hamiltonian))
-    (hzero : ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N A).hamiltonian)
     (hline : ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
       LinearMap.ker (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian) =
-      Submodule.span ℂ {(WithLp.toLp 2 (mpv (N := N) (Q.tensor γ)))}) :
+      Submodule.span ℂ {mpvState (Q.tensor γ) N}) :
     ExactMPSGroundPath R where
   bondDimension := Q.bondDimension
   bondDimension_pos := Q.bondDimension_pos
@@ -109,33 +106,12 @@ noncomputable def ExactMPSGroundPath.of_ordered_affine
   continuous := continuous_const.continuousOn
   injective_representative _ _ := Q.injective_representative γ hγ
   nonzero _ _ := Q.nonzero γ hγ
-  ground_line := by
-    intro t ht N hN
-    have : NeZero N := ⟨by omega⟩
+  ground_line t ht := by
     rw [hR t]
-    have hkerEq := hamiltonian_translationInvariant_affine_ker_eq_of_order
-      A B hA hAB hN (hker N hN) t ht.1
-    have hz : (0 : ℂ) ∈ spectrum ℂ
-        (Interaction.translationInvariant N (A + t • (B - A))).hamiltonian := by
-      have hzA := hzero N hN
-      rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum, Module.End.hasEigenvalue_iff,
-        Module.End.eigenspace_zero] at hzA ⊢
-      change LinearMap.ker (Matrix.toEuclideanLin
-        (Interaction.translationInvariant N (A + t • (B - A))).hamiltonian) ≠ ⊥
-      rw [hkerEq]
-      exact hzA
-    refine ⟨0, hz, ?_, ?_⟩
-    · have hpos :
-          (Interaction.translationInvariant N (A + t • (B - A))).hamiltonian.PosSemidef :=
-        Interaction.posSemidef_hamiltonian fun _ ↦
-          Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg
-            (hA.add ((Matrix.le_iff.mp hAB).smul ht.1)).nonneg _)
-      intro z hz
-      have hznonneg : (0 : ℂ) ≤ z :=
-        (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hpos).2 hz
-      simpa only [RCLike.re_eq_complex_re] using (RCLike.nonneg_iff.mp hznonneg).1
-    · simpa only [Complex.ofReal_zero, zero_smul, sub_zero,
-        WithLp.coe_symm_linearEquiv] using hkerEq.trans (hline N hN)
+    refine IsUniqueGroundLine.of_posSemidef (hA.add ((Matrix.le_iff.mp hAB).smul ht.1)) _
+      (fun N hN ↦ ?_) fun N hN h0 ↦ Q.nonzero γ hγ N (by omega) (congrArg WithLp.ofLp h0)
+    exact (hamiltonian_translationInvariant_affine_ker_eq_of_order A B hA hAB hN (hker N hN)
+      t ht.1).trans (hline N hN)
 
 /-- The ordered comparison with an embedded canonical parent has the
 constant weighted MPS ground line of its initial bond interaction.
@@ -174,7 +150,6 @@ noncomputable def commonPhysicalBondCanonicalParentComparisonExactMPSGroundPath
     (commonPhysicalNormalizedBondInteraction_le_parent d₀ d₁ γ B horder)
     (fun N hN => commonPhysicalNormalizedBondInteraction_ker_le_parent
       hD₀ hD₁ d₀ d₁ γ hN B (hker N hN))
-    (fun _N hN => commonPhysicalNormalizedBondInteraction_zero_mem_spectrum hD₀ hD₁ d₀ d₁ γ hN)
     (fun _N hN => commonPhysicalNormalizedBondInteraction_groundSpace_eq_span_mpv
       hD₀ hD₁ d₀ d₁ γ hN)
 

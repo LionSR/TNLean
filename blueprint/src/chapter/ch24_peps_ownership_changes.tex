@@ -21,7 +21,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \subsection{Splitting a sheet}
 
 % ALVV arXiv:1602.08828v2, local_alg_arxiv_v2.tex, eq:H-mid-cut,
-% lines 810--821; this is a separate locality auxiliary, not that source theorem.
+% lines 810--821.
 \begin{lemma}[Support-intersection bound for an operator on two regions]
     \label{thm:peps_supported_left_factor_rank}
     \lean{ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le}
@@ -433,8 +433,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \leanok
     \uses{def:lattice_site_registers,lem:lattice_site_register_coordinates,thm:peps_append_spectators}
     For a list $\ell$ of sites and a condition $f$, let $\ell_+$ and $\ell_-$
-    retain the sites satisfying $f$ and not satisfying it, in their original
-    order; if $\ell$ has no repeated site, neither part has one. The following
+    be the sublists of the sites satisfying $f$ and not satisfying it; if $\ell$ has no repeated site, neither part has one. The following
     compositions of exchanges of adjacent tensor factors use no party and no pair
     resource, and each sends product basis vectors to the indicated product basis
     vectors: moving the site registers of the sites satisfying a condition in front
@@ -461,7 +460,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         TNLean.PEPS.EncodedFrame.tagAppendEquiv_tagConfigEquiv}
     \leanok
     \uses{def:peps_frame_registers,lem:peps_frame_registers_coordinates,def:peps_monomial_parties,lem:lattice_register_reorderings}
-    For a duplicate-free site list $\ell$ and predicate $f$, let $\ell_+=\{x\in\ell:f(x)\}$
+    For a duplicate-free site list $\ell$ and a condition $f$, let $\ell_+=\{x\in\ell:f(x)\}$
     and $\ell_-=\{x\in\ell:\neg f(x)\}$ in the order of $\ell$. Partitioning
     $\ell\mapsto(\ell_+,\ell_-)$ and its inverse, reassociating or swapping
     register blocks, splitting/merging tag registers across concatenated hole
