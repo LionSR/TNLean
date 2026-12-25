@@ -115,6 +115,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_peps_examples_small_torus`](rmp_peps_examples_small_torus.tex) (scope restriction, resolved): Two-Dimensional PEPS Examples: Tori of Width Two
 - [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
+- [`rmp_peps_transfer_fixed_points_scope`](rmp_peps_transfer_fixed_points_scope.tex) (scope restriction, open): The Number of Fixed Points of the Transfer Operator of a Topological PEPS
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation
 - [`rmp_spt_fixed_point_tensor`](rmp_spt_fixed_point_tensor.tex) (false source, resolved): SPT Fixed Points: The Printed Tensor Is Not Normal

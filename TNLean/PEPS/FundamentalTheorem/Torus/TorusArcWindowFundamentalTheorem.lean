@@ -81,19 +81,14 @@ theorem exists_translationCovariantGauge_of_normalArcWindows_sameState
     hL hK hxw hyh
   obtain ⟨hA, hposA⟩ := hA
   obtain ⟨hB, hposB⟩ := hB
-  obtain ⟨hEh, Zh, wh, _, hmemh⟩ := exists_staircaseWindowEdgeCoeffIdentityWitness
+  have hh := hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge
     (a := 1) (b := 0) A B hA hB hATI hBTI hAB hposA hposB hL hK
     (by omega) (by omega) (by omega) hxw hyh
-  let eh := horizontalStaircaseReferenceEdge
-    (((1 : ℕ) : ZMod width), ((0 : ℕ) : ZMod height)) L K
-  have heh : IsHorizontalTorusEdge eh :=
-    isHorizontalTorusEdge_torusRightEdge _
-  obtain ⟨ev, hev, hEv, Zv, wv, hmemv⟩ :=
-    exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows A B hA hB hATI hBTI hAB
-      hposA hposB hL hK hxw hyh
+  obtain ⟨ev, hev, hv⟩ := exists_isVerticalTorusEdge_hasConjugateEdgeInsertion
+    A B hA hB hATI hBTI hAB hposA hposB hL hK hxw hyh
   obtain ⟨X, hXcov, hedge⟩ :=
-    exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses hATI hBTI
-      (by omega) (by omega) hbond hposA eh ev heh hev Zh Zh Zv Zv wh wv hmemh hmemv
+    exists_torusCovariantAbsorbedGaugeFamily_of_referenceEdges hATI hBTI
+      (by omega) (by omega) hbond hposA _ ev (isHorizontalTorusEdge_torusRightEdge _) hev hh hv
   obtain ⟨lam, hComp, hPow⟩ := exists_scalar_of_normalArcWindows_absorbedGauge
     A B hA hB hATI hBTI hAB hposA hposB (by omega) (by omega) hxw hyh
       hbond X hXcov hedge
