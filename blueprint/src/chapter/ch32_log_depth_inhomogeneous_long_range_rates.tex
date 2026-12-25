@@ -118,12 +118,20 @@ also~\cite{gap:mswc24_inhomogeneous_long_range}.
 
 \subsection{Coordinate support in the tree construction}
 
+\begin{tntensors}
+    \tndeclare{R}{matrix, yellow}
+    \tndeclare{B}{mps, gray}
+\end{tntensors}
+
 \begin{definition}[Rotated GHZ flags]
     \label{def:ldp_rotated_ghz_flags}
     \lean{MPSTensor.flagRotation, MPSTensor.rotatedGHZFlag}
     \leanok
     Let $R=\left(\begin{smallmatrix}3/5&-4/5\\4/5&3/5\end{smallmatrix}\right)$
-    and $B^j=R\ket j\bra j$ for $j=0,1$.
+    and $B^j=R\ket j\bra j$ for $j=0,1$:
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ R & \bullet : left, right, up, down=none } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The rotation is unitary and its physical matrix is coisometric]

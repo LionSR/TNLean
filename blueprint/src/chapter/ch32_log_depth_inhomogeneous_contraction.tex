@@ -1,6 +1,11 @@
 \section{Uniform contraction of contiguous blocks}
 \label{sec:ldp_inhomogeneous_contraction}
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{n-1}}{mps, gray}
+    \tndeclare{X)}{matrix}
+\end{tntensors}
+
 A quantitative condition on the transfer maps of contiguous blocks
 provides a uniform positive-part rate. The condition below is Choi domination,
 which gives the quantum Doeblin contraction of~\cite[Theorem~8.17]{Wolf2012Quantum}.
@@ -18,14 +23,16 @@ control ordered products of different maps.
     \uses{def:ldp_chain_block_tensor}
     For a chain $A_0,\dots,A_{n-1}$ with common bond dimension $D$, let $B$
     be its blocked tensor. Then
-    \begin{align}
-        E_B(X)
-         & =\sum_{i_0,\dots,i_{n-1}}
-        A_0^{i_0}\cdots A_{n-1}^{i_{n-1}}X
-        (A_0^{i_0}\cdots A_{n-1}^{i_{n-1}})^\dagger
-        \notag                                        \\
-         & =(E_{A_0}\circ\cdots\circ E_{A_{n-1}})(X).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            E_B(X)
+             & =\sum_{i_0,\dots,i_{n-1}}
+            A_0^{i_0}\cdots A_{n-1}^{i_{n-1}}X
+            (A_0^{i_0}\cdots A_{n-1}^{i_{n-1}})^\dagger \\
+             & = \tn{ A_0 & A_1 & \cdots & A_{n-1} & X) \\ \bar A_0 & \bar A_1 & \cdots & \bar A_{n-1} & }
+            =(E_{A_0}\circ\cdots\circ E_{A_{n-1}})(X).
+        \end{align*}
+    \end{tnmath}
     The first site's map is outermost. If every site map preserves trace,
     so does $E_B$.
 \end{lemma}

@@ -12,6 +12,16 @@
 \subsection{Tensors that are not normal, with measurements}
 \label{sec:ldp_long_range_measurements}
 
+\begin{tntensors}
+    \tndeclare{\alpha}{end, yellow}
+    \tndeclare{U}{gate, yellow, wide=3, up[heavy]}
+    \tndeclare{V_j}{gate, yellow, wide=2, up=none, up[heavy], down[blue]}
+    \tndeclare{B_j}{mps, gray, bond[blue]}
+    \tndeclare{X_{j,k}}{matrix, yellow, right[blue]}
+    \tndeclare{X_{j,k}^{-1}}{matrix, yellow, left[blue]}
+    \tndeclare[circuit]{\ominus}{op, yellow}
+\end{tntensors}
+
 For a tensor that is not normal, \cite{Malz2024Preparation} prepares the
 fixed point $\ket{\Omega'}=W^{\otimes N/q}\ket{\chi_{N/q}}$ of
 Lemma~\ref{thm:ldp_ghz_form} by first preparing $\ket{\chi_{N/q}}$ with
@@ -61,7 +71,12 @@ depth $O(q)$.
     $\sum_j\alpha_j\ket{x_j}$, where $x_j$ carries $\delta(j)$ on every register
     and $0$ elsewhere: the state $\ket{\chi_M}$ of
     Definition~\ref{def:ldp_pair_family_fixed_point}, with the label of each
-    block stored in its register. The configuration $x_j$ carries
+    block stored in its register,
+    \begin{tnmath}
+        \[ \ket{\chi_M} = \sum_j\alpha_j\ket j_{R_1}\otimes\cdots\otimes\ket j_{R_M}
+            = \tn{ \alpha & \bullet : up=R_1, down=none & \bullet : up=R_2, down=none & \cdots & \bullet : up=R_M, right=none, down=none }. \]
+    \end{tnmath}
+    The configuration $x_j$ carries
     $(\delta(j),0,\dots,0)$ on every pair window and $0$ outside the windows.
 \end{definition}
 
@@ -134,7 +149,16 @@ depth $O(q)$.
     One layer of gates on the pair windows adds each register to its ancilla,
     and on every block the unitary of Lemma~\ref{lem:ldp_block_shift} subtracts
     the register of the block from the ancilla at its start, which belongs to the
-    register of the previous block. The circuit has depth $O(L)$. Measuring every
+    register of the previous block. For $M=3$, with $a_k$ the ancilla of $R_k$,
+    $\ket\alpha=\sum_u\alpha(u)\ket u$ and $\ket{\mathbf 1}=\sum_u\ket u$, the
+    circuit on $R_0,a_0,R_1,a_1,R_2,a_2$, from top to bottom, is
+    \begin{tnmath}
+        \[ \gates{ |\alpha\rangle(R_0); |0\rangle(a_0); |\mathbf 1\rangle(R_1); |0\rangle(a_1); |\mathbf 1\rangle(R_2); |0\rangle(a_2) \\
+                \bullet(R_0) \oplus(a_0); \bullet(R_1) \oplus(a_1); \bullet(R_2) \oplus(a_2) \\
+                \bullet(R_1) \ominus(a_0); \bullet(R_2) \ominus(a_1); \bullet(R_0) \ominus(a_2) \\
+                \meter(a_0); \meter(a_1); \meter(a_2) } \]
+    \end{tnmath}
+    The circuit has depth $O(L)$. Measuring every
     ancilla, with outcomes $m_k\in\mathbb Z_d^{r_1}$ and partial sums
     $p_k=m_0+\cdots+m_{k-1}$, and correcting by adding $m_k$ on the ancilla of $R_k$ and
     $-p_k$ on $R_k$ site by site gives, by Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint},
@@ -256,7 +280,12 @@ depth $O(q)$.
     block length $q\geq3r_1$ at which every blocked tensor $B_j=V_jP_j$ is
     injective and $B_j^\dagger B_{j'}=0$ for $j\neq j'$, some unitary $U$ on $q$
     sites, a product of at most $Cq$ gates on neighbouring sites, satisfies
-    $U\ket{\iota_j(l),0,\iota_j(r)}=V_j\ket{l,r}$ for all $j$, $l$ and $r$. The
+    $U\ket{\iota_j(l),0,\iota_j(r)}=V_j\ket{l,r}$,
+    \begin{tnmath}
+        \[ \tn{ U : down_1=\iota_j(l), down_3=\iota_j(r) & & \\ & |0\rangle & }
+            = \tn[down={l,r}]{ V_j & }, \]
+    \end{tnmath}
+    for all $j$, $l$ and $r$. The
     columns $V_j\ket{l,r}$ are jointly orthonormal, so
     $\sum_jD_j^2\leq d^q$.
 \end{lemma}
@@ -317,15 +346,15 @@ depth $O(q)$.
         C_{j,k}^{i}=z_{j,k}X_{j,k}B_j^{i}X_{j,k}^{-1},
         \qquad |z_{j,k}|=1,\qquad \mu_{j,k}=\lambda_{j,k}z_{j,k}.
     \]
-    For a word $i_1\cdots i_M$, cancellation of adjacent gauges and cyclicity
-    of the trace give
-    \[
-        \lambda_{j,k}^{M}\operatorname{tr}
-        (C_{j,k}^{i_1}\cdots C_{j,k}^{i_M})
-        =\mu_{j,k}^{M}\operatorname{tr}
-        (X_{j,k}B_j^{i_1}\cdots B_j^{i_M}X_{j,k}^{-1})
-        =\mu_{j,k}^{M}\operatorname{tr}(B_j^{i_1}\cdots B_j^{i_M}).
-    \]
+    Cancellation of adjacent gauges around the ring gives
+    \begin{tnmath}
+        \begin{align*}
+            \lambda_{j,k}^{M}\ket{\phi_M(C_{j,k})}
+             & = \mu_{j,k}^{M}\;\tn[trace]{ X_{j,k} & B_j & X_{j,k}^{-1} & X_{j,k} & B_j & X_{j,k}^{-1} & \cdots & X_{j,k} & B_j & X_{j,k}^{-1} } \\
+             & = \mu_{j,k}^{M}\;\tn[trace]{ B_j & B_j & \cdots & B_j }
+            = \mu_{j,k}^{M}\ket{\phi_M(B_j)}.
+        \end{align*}
+    \end{tnmath}
     Summing over the copies proves (\ref{eq:ldp_arbitrary_blocked_sectors}).
     The representatives remain left-canonical and normal. Their irreducible
     trace-preserving transfer maps have faithful stationary density matrices,

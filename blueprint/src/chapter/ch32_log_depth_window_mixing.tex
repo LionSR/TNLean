@@ -1,6 +1,10 @@
 \section{Preparation from local window mixing}
 \label{sec:ldp_window_mixing}
 
+\begin{tntensors}
+    \tndeclare{F_a,F_{a+s}}{matrix, gray, bond[heavy]}                    % maps on the space of bond matrices
+    \tndeclare{\sigma_a,\sigma_{a+2s}}{matrix, orange, left[heavy], right=none}
+\end{tntensors}
 We retain a fixed square bond space of dimension $D$. The transfer maps
 are those of the site tensors, and their ordered product acts
 right to left. Let $R_\rho(X)=\operatorname{Tr}(X)\rho$, and let $J(E)$
@@ -85,34 +89,14 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
     identity proves every displayed propagation equation.
 \end{proof}
 
-The diagram shows two consecutive windows of length $s$, with $a+2s\le N$
-and $F_a=E_{[a,a+s)}$. The right-hand
-density is acted on by the right window first. The sole open index $x$
-on each side is a matrix-entry index of dimension $D^2$, not a physical
-spin index. The reference at the left is obtained by applying the suffix channels; it is
+For two consecutive windows of length $s$, with $a+2s\le N$ and $F_a=E_{[a,a+s)}$,
+\begin{tnmath}
+    \[ \tn{ F_a & F_{a+s} & \sigma_{a+2s} } = \tn{ \sigma_a } \]
+\end{tnmath}
+where each bond is the space of bond matrices, of dimension $D^2$.
+The reference at the left is obtained by applying the suffix channels; it is
 not identified with either window's Choi minorizer.
-% TENKZ-WINDOW-MIXING-TRANSPORT-BEGIN
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=wa, skin=box,
-                ports={180:virtual:$x$, 0:virtual}]{F_a}
-            \tn[at=(1,2), name=wb, skin=box, wide=2,
-                ports={180:virtual, 0:virtual}]{F_{a+s}}
-            \tn[at=(1,4), name=wrho, skin=box, wide=2,
-                ports={180:virtual}]{\sigma_{a+2s}}
-            \tnwire{wa.0}{wb.180}
-            \tnwire{wb.0}{wrho.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=wout, skin=box,
-                ports={180:virtual:$x$}]{\sigma_a}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-WINDOW-MIXING-TRANSPORT-END
+
 
 \begin{lemma}[Mixing from fixed-width local minorization]
     \label{thm:ldp_window_mixing_rate}

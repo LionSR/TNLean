@@ -1,5 +1,10 @@
 \section{Conversion through compatible coherent seeds}
 
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_3}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{U,U_A^\dagger,U_B,R}{gate, yellow, up[heavy], down[heavy]}     % whole circuits on N sites
+\end{tntensors}
 \begin{lemma}[A coherent circuit for all encoded sectors]
     \label{thm:ldp_coherent_sector_circuit}
     \lean{MPSPreparation.exists_isUnitaryCircuit_registerCfg_of_pairProductState_supported,
@@ -21,6 +26,11 @@
         \bigotimes_k|\omega_j\rangle_{R_kL_{k+1}},
         \label{eq:ldp_coherent_sector}
     \end{align}
+    which for $M=3$ is
+    \begin{tnmath}
+        \[ U|\operatorname{reg}(j)\rangle
+            = \tn[trace]{ & V_1 & & & V_2 & & & V_3 & \\ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner }, \]
+    \end{tnmath}
     where $V_k$ is the blocked polar isometry, and
     $|\operatorname{reg}(j)\rangle$ carries the encoded value $j$ on every
     designated register and zero on every other physical site.
@@ -59,36 +69,14 @@
     For an exactly common seed, $R=I$ and $T_R=0$.
     All auxiliary sites, if present, are included in these full vectors
     with their specified reset states. No measurement is inverted.
-
-    % Formula: U = U_B R U_A^dagger, and U a' = b'.
-    % Source: MSWC24 discussion, with explicit compatible coherent seeds.
-    % Ink-to-index map: each vertical wire is the entire H_N index (dimension d^N),
-    % not a single physical-site gate. Bottom ports are inputs, top ports outputs.
-    % Contractions: the H_N indices between U_A^dagger and R, and R and U_B.
-    % Boundary signature: one H_N input below and one H_N output above.
-    % No trace, state contraction, or normalization scalar is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={90:physical:$\mathcal H_N$,
-                            270:physical:$\mathcal H_N$}]{U}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=ub,
-                    ports={90:physical:$\mathcal H_N$,270:physical}]{U_B}
-                \tn[at=(2,1), skin=box, name=r,
-                    ports={90:physical,270:physical}]{R}
-                \tn[at=(3,1), skin=box, name=ua,
-                    ports={90:physical,270:physical:$\mathcal H_N$}]{U_A^\dagger}
-                \tnwire{ua.90}{r.270}
-                \tnwire{r.90}{ub.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    The boxes in this diagram denote whole circuits on $N$ sites, not
+    \begin{tnmath}
+        \[ \tn{ U : up=\mathcal H_N, down=\mathcal H_N }
+            = \tn{ U_B : up=\mathcal H_N \\ R \\ U_A^\dagger : down=\mathcal H_N } \]
+    \end{tnmath}
+    The factors $U_B$, $R$ and $U_A^\dagger$ are whole circuits on $N$ sites, not
     free gates on growing physical blocks.
+
+
 \end{lemma}
 \begin{proof}
     \leanok

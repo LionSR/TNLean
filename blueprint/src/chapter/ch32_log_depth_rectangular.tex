@@ -1,6 +1,14 @@
 \section{Quantitative preparation with varying bond dimensions}
 \label{sec:ldp_rectangular}
 
+\begin{tntensors}
+    \tndeclare{A_a,A_{a+1},A_{b-1}}{mps, gray, bond[blue]}                % matrices between the bond spaces of the ring (blue)
+    \tndeclare{B}{mps, gray, wide=2, bond[blue]}
+    \tndeclare{J_a,J_i}{matrix, yellow, taper-right, right[blue]}         % and their inclusions into the full space
+    \tndeclare{J_i^\dagger,J_b^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{P_b,P_c}{matrix, yellow}                                   % the projectors onto the bond spaces
+    \tndeclare{\widehat\sigma_a,\widehat\sigma_b}{matrix, orange}
+\end{tntensors}
 Let $A_i^s:\C^{D_{i+1}}\to\C^{D_i}$ be the site matrices of a ring,
 with $1\le D_i\le D$ and cyclic subscripts, and let $\sigma_i$ be
 possibly singular density matrices on the bond spaces. Relative to the
@@ -30,51 +38,35 @@ implied by the qualitative convergence condition in that paragraph.
     a matrix of size $D_a\times D_b$. Let $J_i:\C^{D_i}\to\C^D$
     be the coordinate isometry, with $P_i=J_iJ_i^\dagger$.
     Then
-    \begin{align}
-        (J_aA_a^{s_a}J_{a+1}^\dagger)\cdots
-        (J_{b-1}A_{b-1}^{s_{b-1}}J_b^\dagger)
-         & =J_aB^{\boldsymbol s}J_b^\dagger,\notag \\
-        F_{a:b}(X)
-         & =\sum_{\boldsymbol s}B^{\boldsymbol s}X
-        (B^{\boldsymbol s})^\dagger
-        =F_a\circ\cdots\circ F_{b-1}(X).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (J_aA_a^{s_a}J_{a+1}^\dagger)\cdots
+            (J_{b-1}A_{b-1}^{s_{b-1}}J_b^\dagger)
+             & =J_aB^{\boldsymbol s}J_b^\dagger
+            = \tn{ J_a & A_a : up=s_a & A_{a+1} & \cdots & A_{b-1} : up=s_{b-1} & J_b^\dagger }, \\
+            F_{a:b}(X) = \sum_{\boldsymbol s}B^{\boldsymbol s}X (B^{\boldsymbol s})^\dagger
+             & = \tn{ A_a & A_{a+1} & \cdots & A_{b-1} & X) \\ \bar A_a & \bar A_{a+1} & \cdots & \bar A_{b-1} & }
+            =F_a\circ\cdots\circ F_{b-1}(X).
+        \end{align*}
+    \end{tnmath}
     The empty product on a bond space pads to $P_a$, whereas the
     empty product of ambient matrices is $I_D$.
 \end{lemma}
 \begin{proof}\leanok
     By induction on the interval length, each internal contraction uses
-    $J_i^\dagger J_i=I_{D_i}$, and summing over the first physical index and
+    \begin{tnmath}
+        \[ \tn{ J_i^\dagger & J_i } = \tn[bond[blue]]{ - } \]
+    \end{tnmath}
+    that is, $J_i^\dagger J_i=I_{D_i}$, and summing over the first physical index and
     then over the remaining word gives the transfer composition.
 \end{proof}
 
-For two adjacent sites, the following equality retains both physical
-indices. The open virtual indices have dimensions $D_a$ and $D_{a+2}$;
-the contracted middle bond has dimension $D_{a+1}$.
-% TENKZ-RECTANGULAR-BLOCK-BEGIN
-% Formula: B^(i,j)_(alpha,gamma) = sum_beta A_a^i_(alpha,beta) A_(a+1)^j_(beta,gamma).
-% Boundary: alpha,gamma are virtual; i,j are physical. Only beta is contracted.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire}, cols=4, bonds=none]
-            \tn[at=(1,1), name=rectleft, skin=box,
-                ports={180:virtual:$\alpha$, 0:virtual,
-                        90:physical:$i$}]{A_a}
-            \tn[at=(1,3), name=rectright, skin=box,
-                ports={180:virtual, 0:virtual:$\gamma$,
-                        90:physical:$j$}]{A_{a+1}}
-            \tnwire{rectleft.0}{rectright.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-            \tn[at=(1,1), name=rectblock, skin=box, wide=2,
-                ports={180:virtual:$\alpha$, 0:virtual:$\gamma$,
-                        90@1:physical:$i$, 90@2:physical:$j$}]{B}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-RECTANGULAR-BLOCK-END
+For two adjacent sites, with $0\le\alpha<D_a$, $0\le\gamma<D_{a+2}$ and a contracted bond of dimension $D_{a+1}$,
+\begin{tnmath}
+    \[ \tn{ A_a : up=i, left=\alpha & A_{a+1} : up=j, right=\gamma }
+        = \tn{ B : up={i,j}, left=\alpha, right=\gamma & } \]
+\end{tnmath}
+
 
 \begin{definition}[Corner reset references]
     \label{def:ldp_corner_reference}
@@ -86,8 +78,10 @@ the contracted middle bond has dimension $D_{a+1}$.
     \leanok
     For $\widehat\sigma_i=J_i\sigma_iJ_i^\dagger$, the padded reference
     for an interval $[a,b)$ is
-    $Q_{a:b}(X)=\operatorname{Tr}(P_bX)\widehat\sigma_a$, which
-    vanishes on inputs outside the outgoing bond corner.
+    \begin{tnmath}
+        \[ Q_{a:b}(X)=\operatorname{Tr}(P_bX)\widehat\sigma_a = \tn{ \widehat\sigma_a) & (P_b & X) \\ & & } \]
+    \end{tnmath}
+    which vanishes on inputs outside the outgoing bond corner.
 \end{definition}
 
 \begin{lemma}[Gram matrices and pairs on the bond spaces]
@@ -159,7 +153,12 @@ the contracted middle bond has dimension $D_{a+1}$.
     \uses{thm:ldp_rectangular_gram_pairs, thm:ldp_varying_reference_pairs,
         thm:ldp_normalization_triangle}
     Because $\operatorname{Tr}(P_b\widehat\sigma_b)=1$, composition removes
-    the middle bond and leaves a contracting outgoing-corner mask. The
+    the middle bond and leaves a contracting outgoing-corner mask:
+    \begin{tnmath}
+        \[ Q_{a:b}Q_{b:c} = \tn{ \widehat\sigma_a) & (P_b & \widehat\sigma_b) & (P_c \\ & & & }
+            = \tn{ \widehat\sigma_a) & (P_c \\ & } = Q_{a:c} \]
+    \end{tnmath}
+    The
     ordered-product perturbation estimate applied to the mixed transfers,
     followed by the trace, bounds the pair overlap, while the trace of the
     whole-ring transfer error controls normalization. The inverse-norm

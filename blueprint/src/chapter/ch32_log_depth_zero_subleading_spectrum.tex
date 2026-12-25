@@ -1,5 +1,13 @@
 \subsection{Exact preparation with vanishing subleading spectrum}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B,A^{[\ell_1]},A^{[\ell_2]},A^{[\ell_M]}}{mps, gray, up[heavy]}
+    \tndeclare{V_1,V_2,V_M}{gate, yellow, up[heavy]}
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{\sigma}{matrix, orange}
+\end{tntensors}
+
 The fixed-point replacement in \cite{Malz2024Preparation} becomes exact
 once the complementary transfer map is nilpotent. This endpoint uses a
 finite block length, rather than substituting zero into the logarithmic
@@ -19,6 +27,10 @@ correlation-length prescription
         \E_A^n(X) & =\tr(X)\sigma.
         \label{eq:ldp_zero_subleading_transfer}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ \tn{ \{ A & A & \cdots & A \}^{n} \\ \bar A & \bar A & \cdots & \bar A } = \tn{ \sigma) & ( \\ & } \]
+    \end{tnmath}
     Nilpotent Jordan blocks are allowed.
 \end{lemma}
 
@@ -54,7 +66,10 @@ correlation-length prescription
                                      & =(\sqrt\sigma)^{\mathsf T}\otimes I.
         \label{eq:ldp_exact_fixed_point_sqrt}
     \end{align}
-    The second matrix is the physical matrix of $P_\infty(\sigma)$.
+    The second matrix is the physical matrix of $P_\infty(\sigma)$, and
+    \begin{tnmath}
+        \[ \tn{ B \\ \bar B } = \tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } \]
+    \end{tnmath}
     When $\sigma>0$, the Gram matrix in
     (\ref{eq:ldp_exact_fixed_point_gram}) is invertible. Multiplication
     by it is surjective on the virtual pair space, so every virtual matrix
@@ -80,8 +95,12 @@ correlation-length prescription
     $A^{[\ell_k]}=V_kP_\infty(\sigma)$. In this exact-factor case of
     the construction in \cite{Malz2024Preparation}, contracting these
     identities around the ring yields
-    $\ket{\phi_N(A)}=(\bigotimes_kV_k)\ket{\Omega_\sigma}$, matching
-    the fixed-point pair construction.
+    \begin{tnmath}
+        \[ \ket{\phi_N(A)} = \tn[trace]{ A^{[\ell_1]} & A^{[\ell_2]} & \cdots & A^{[\ell_M]} }
+            = \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_\infty & P_\infty & \cdots & P_\infty }
+            = \Bigl(\bigotimes_kV_k\Bigr)\ket{\Omega_\sigma}, \]
+    \end{tnmath}
+    matching the fixed-point pair construction.
 \end{proof}
 
 \begin{lemma}[Exact reconstruction after a nilpotent transient]

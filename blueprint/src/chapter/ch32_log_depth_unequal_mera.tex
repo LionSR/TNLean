@@ -1,6 +1,16 @@
 \section{Bounded physical leaves and arbitrary chain lengths}
 \label{sec:ldp_unequal_mera}
 
+\begin{tntensors}
+    \tndeclare{T,T_0,T_1,T_2}{gate, yellow, up[heavy]}  % whole trees of isometries
+    \tndeclare{T^\dagger,T_1^\dagger,T_2^\dagger}{gate, yellow, down[heavy]}
+    \tndeclare{V_1,V_2,V_3,V_4}{gate, yellow, up[heavy]}                   % their physical leaves
+    \tndeclare{W,W_1,W_2,W_3,\widehat W_{l,r}}{isometry, yellow}
+    \tndeclare{W^\dagger}{coisometry, yellow}
+    \tndeclare{\widehat V_l,\widehat V_r}{gate, yellow, up[heavy]}
+    \tndeclare{\widehat V_{l+r}}{gate, yellow, wide=2, down=none}
+    \tndeclare{\omega}{matrix, orange}
+\end{tntensors}
 The paragraph ``Connection to MERA'' of~\cite{Malz2024Preparation} reads the
 tree circuit of Lemma~\ref{thm:ldp_tree_factorization} as a finite-range
 multiscale entanglement renormalization ansatz with $O(\log\log N)$ layers,
@@ -29,6 +39,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
         \colon\C^\chi\longrightarrow(\C^d)^{\otimes(n_1+n_2)}.
         \label{eq:ldp_unequal_tree_contraction}
     \end{align}
+    so that a tree of coarse depth $2$ is, for example, the tree on the right:
+    \begin{tnmath}
+        \[ \tn{ T } = \tn{ T_1 & T_2 \\ W & } \qquad\qquad
+            \tn{ V_1 & V_2 & V_3 & V_4 \\ W_1 & & W_2 & \\ \coarse{2} W_3 & } \]
+    \end{tnmath}
     The physical sites keep their order under concatenation.
     A tree of coarse depth $h$ has $2^h$ leaves and $h+1$ isometry
     layers, counting the finest layer.
@@ -45,8 +60,10 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \begin{proof}
     \leanok
     By induction on the tree, at a binary vertex one has
-    $T^\dagger T=W^\dagger(T_1^\dagger T_1\otimes T_2^\dagger T_2)W
-        =W^\dagger W=\Id$.
+    \begin{tnmath}
+        \[ T^\dagger T = \tn{ W^\dagger & \\ T_1^\dagger & T_2^\dagger \\ T_1 & T_2 \\ W & }
+            = \tn{ W^\dagger & \\ W & } = \Id . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Polar trees for unequal block lengths]
@@ -102,35 +119,14 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     if $2^h s\le n\le2^h c$, then $\widehat V_n$ is a tree of coarse depth $h$
     with at most $c$ sites per physical leaf, and the same maps act on every
     superposition of the pairs in $S$.
+    \begin{tnmath}
+        \[ \tn{ \widehat V_{l+r} : up={\mathcal H_l,\mathcal H_r}, up[heavy], down=\C^\chi & }
+            = \tn{ \widehat V_l : up=\mathcal H_l & \widehat V_r : up=\mathcal H_r \\ \widehat W_{l,r} : down=\C^\chi & } \]
+    \end{tnmath}
 
-    % Formula: Vhat_(l+r) = (Vhat_l tensor Vhat_r) What_(l,r).
-    % Source: MSWC24 eq. (16), restricted to the common support S.
-    % Ink-to-index map: virtual wires have dimension chi, not D^2.
-    % Boundary signature on both sides: one C^chi input and ordered H_l,H_r outputs.
-    % Internal contractions: the two C^chi outputs of What and the inputs of Vhat_l,Vhat_r.
-    % No projection, normalization scalar, discarded environment or postselection is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={135:physical:$\mathcal H_l$,
-                            45:physical:$\mathcal H_r$,270:virtual:$\C^\chi$}]{\widehat V_{l+r}}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-                \tn[at=(1,1), skin=box, name=vl,
-                    ports={90:physical:$\mathcal H_l$,270:virtual}]{\widehat V_l}
-                \tn[at=(1,3), skin=box, name=vr,
-                    ports={90:physical:$\mathcal H_r$,270:virtual}]{\widehat V_r}
-                \tn[at=(2,2), skin=box, name=w,
-                    ports={135:virtual,45:virtual,270:virtual:$\C^\chi$}]{\widehat W_{l,r}}
-                \tnwire{w.135}{vl.270}
-                \tnwire{w.45}{vr.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    Here $\mathcal H_m=(\C^d)^{\otimes m}$.
-    The boxes $\widehat V_m$ denote entire subtrees, not free gates on $m$ sites.
+
+    Here $\mathcal H_m=(\C^d)^{\otimes m}$, and
+    $\widehat V_m$ is an entire subtree, not a free gate on $m$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -166,6 +162,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
         \bigotimes_{k=0}^{M-1}\ket\omega_{R_kL_{k+1}},
         \label{eq:ldp_unequal_mera_state}
     \end{align}
+    which for three blocks is
+    \begin{tnmath}
+        \[ \ket\psi = \tn[trace]{ & T_0 : wide=2, up=none, up[heavy] & & & T_1 : wide=2, up=none, up[heavy] & & & T_2 : wide=2, up=none, up[heavy] & \\
+            \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner }, \]
+    \end{tnmath}
     with cyclic indexing of the pair legs. All lower disentanglers
     are identities. The network has $h+2$ layers, including the finest
     isometries and the top unitary layer. Internal tree legs have

@@ -1,5 +1,13 @@
 \section{Tensors that are not normal}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray, up[heavy]}
+    \tndeclare{C}{gate, gray, up[heavy]}           % its columns are the states of the diagonal coordinates
+    \tndeclare{\omega_j}{matrix, orange}           % the pair of the block j
+    \tndeclare{W}{isometry, yellow}                % from the sector labels to the pairs
+    \tndeclare{\alpha}{end, yellow}
+\end{tntensors}
+
 \begin{definition}[Fixed point of a basis of normal tensors]
     \label{def:ldp_non_normal_fixed_point}
     \lean{MPSTensor.bntWeight, MPSTensor.ghzAmplitude,
@@ -20,11 +28,17 @@
          & =\sum_{j=1}^b\alpha^{(N)}_j\bigotimes_{k=1}^{M}\ket{\omega_j}_{R_kL_{k+1}}.
         \label{eq:ldp_non_normal_fixed_point}
     \end{align}
+    Around the ring this is
+    \begin{tnmath}
+        \[ \ket{\Omega'} = \sum_{j=1}^b\alpha^{(N)}_j\;\tn[trace]{ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }. \]
+    \end{tnmath}
     With $V$ from Lemma~\ref{thm:ldpolar_tensor_decomposition} for the blocked map of
     $A$, the \emph{approximating state} is
-    $\ket{\widetilde\phi_N}=V^{\otimes M}\ket{\Omega'}/
-        \lVert V^{\otimes M}\ket{\Omega'}\rVert$, whenever the denominator is
-    nonzero. The approximating state is defined to be zero when the
+    \begin{align*}
+        \ket{\widetilde\phi_N}=\frac{V^{\otimes M}\ket{\Omega'}}
+            {\lVert V^{\otimes M}\ket{\Omega'}\rVert},
+    \end{align*}
+    whenever the denominator is nonzero. The approximating state is defined to be zero when the
     denominator vanishes.
     With the canonical form of \cite{Cirac2017MPDO_AnnPhys}, this reproduces the
     fixed-point and approximating states of \cite[eqs.~(19) and~(S7)]{Malz2024Preparation}.
@@ -199,7 +213,14 @@
     Expanding
     $\ket{j}^{\otimes M}$ in the product basis gives
     $W^{\otimes M}\ket{j}^{\otimes M}=\bigotimes_k\ket{\omega_j}$, and summing with the
-    weights $\alpha^{(N)}_j$ gives $\ket{\Omega'}$. Overlaps of the product states factor
+    weights $\alpha=\alpha^{(N)}$ gives $\ket{\Omega'}$; for three bonds
+    \begin{tnmath}
+        \[ \ket{\Omega'}
+            = \tn{ & & W : up={R_1,L_2} & & W : up={R_2,L_3} & & W : up={R_3,L_1} & \\
+                \coarse{2} \alpha & \bullet : left, up, right, down=none & \bullet : left, up, right, down=none & \bullet : left, up, right=none, down=none }
+            = W^{\otimes3}\ket{\chi_3}. \]
+    \end{tnmath}
+    Overlaps of the product states factor
     over the bonds,
     $\braket{\Omega_j}{\Omega_{j'}}=\braket{\omega_j}{\omega_{j'}}^M=\delta_{jj'}$, so
     $\braket{\Omega'}{\Omega'}=\sum_j\lvert\alpha^{(N)}_j\rvert^2=1$.
@@ -331,6 +352,9 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     \end{align}
 
     For a tensor of diagonal matrices the blocked map factors as $B=CJ^\dagger$,
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ C \\ \bullet : left, right, up, down=none }, \]
+    \end{tnmath}
     where $J\colon\ket e\mapsto\ket{e\,e}$ and the column $e$ of $C$ is the state
     of the diagonal coordinate $e$ on $q$ sites; here these are $\ket{0\cdots0}$
     for $e=0,1$ and $\ket{1\cdots1}$ for $e=2$. Hence $B^\dagger B=JGJ^\dagger$ with

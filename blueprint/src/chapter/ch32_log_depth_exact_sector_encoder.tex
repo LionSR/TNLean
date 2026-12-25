@@ -1,6 +1,15 @@
 \subsection{An exact whole-encoder construction}
 \label{sec:ldp_exact_sector_encoder}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A_j}{mps, gray, bond[blue]}                                % the sector j, with the bond of dimension D_j blue
+    \tndeclare{E_j}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{E_i^\dagger,E_j^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{F_{A,N}}{gate, yellow, up[heavy]}
+    \tndeclare{S_N}{gate, yellow, up[heavy], down*2}
+    \tndeclare{Q_N}{gate, yellow, up*2}
+\end{tntensors}
 \begin{definition}[Embedded sectors and their bond pairs]
     \label{def:ldp_embedded_sectors}
     \lean{MPSTensor.coordEmbedding, MPSTensor.pairEmbedding, MPSTensor.blockSum,
@@ -9,7 +18,11 @@
     For maps $\iota_j:\{1,\ldots,D_j\}\to\{1,\ldots,D\}$, let
     $E_j|a\rangle=|\iota_j(a)\rangle$ and $K_j=E_j\otimes E_j$.
     The weighted direct sum has letters
-    $B^i=\sum_j\mu_jE_jA_j^iE_j^\dagger$. Its sector-pair set is
+    \begin{tnmath}
+        \[ B^i=\sum_j\mu_jE_jA_j^iE_j^\dagger, \qquad\qquad
+            \tn{ B : up=i } = \sum_j\mu_j\;\tn{ E_j & A_j : up=i & E_j^\dagger } \]
+    \end{tnmath}
+    Its sector-pair set is
     $S=\{(\iota_j(a),\iota_j(c)):j,a,c\}$.
 \end{definition}
 
@@ -47,7 +60,10 @@
     \uses{def:ldp_embedded_sectors}
     Assume the coordinate maps are injective with disjoint ranges.
     For every nonempty word $w$,
-    $B^w=\sum_j\mu_j^{|w|}E_jA_j^wE_j^\dagger$.
+    $B^w=\sum_j\mu_j^{|w|}E_jA_j^wE_j^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ B & B & \cdots & B } = \sum_j\mu_j^{|w|}\;\tn{ E_j & A_j & A_j & \cdots & A_j & E_j^\dagger } \]
+    \end{tnmath}
     Thus, for $N\ge1$, $|\phi_N(B)\rangle=\sum_j\mu_j^N|\phi_N(A_j)\rangle$.
     If $C_N(B)$ and $C_N(A_j)$ denote their blocked physical matrices,
     then $C_N(B)=\sum_j\mu_j^NC_N(A_j)K_j^\dagger$.
@@ -56,7 +72,10 @@
 \begin{proof}\leanok
     \uses{thm:ldp_sector_coordinate_identities}
     Induction on a nonempty word eliminates the cross terms using
-    $E_i^\dagger E_j=0$. Taking the trace gives the periodic identity;
+    \begin{tnmath}
+        \[ \tn{ E_i^\dagger & E_j } = \delta_{ij}\;\tn[bond[blue]]{ - } \]
+    \end{tnmath}
+    Taking the trace gives the periodic identity;
     reading the bond-pair entries gives the physical-matrix identity.
 \end{proof}
 
@@ -97,7 +116,12 @@
     \uses{thm:ldp_embedded_sector_words,thm:ldp_sector_coordinate_identities}
     Multiplying the blocked direct sum by $K_j$ extracts the blocked
     matrix of $A_j$. Summing its diagonal virtual entries takes its
-    trace, giving the $j$th periodic column. The remaining identities
+    trace, giving the $j$th periodic column:
+    \begin{tnmath}
+        \[ C_NTe_j = \tn[trace]{ E_j^\dagger & B & B & \cdots & B & E_j }
+            = \tn[trace]{ A_j & A_j & \cdots & A_j } = |\phi_N(A_j)\rangle \]
+    \end{tnmath}
+    The remaining identities
     follow directly from the coordinate indicators.
 \end{proof}
 
@@ -129,28 +153,10 @@
         F_{A,N}=S_NQ_N.
         \label{eq:ldp_exact_encoder_factorization}
     \end{align}
-
-    % Formula: F_A,N = S_N Q_N, with S_N the partial polar factor of C_N.
-    % Boundary: C^b -> H_N on both sides. The internal index is C^(D^2).
-    % The physical leg is the full ring, not a one-site gate.
-    % No trace, normalization scalar, reference leg, or ancillary output is hidden.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box,
-                    ports={90:physical:$\mathcal H_N$,270:virtual:$\C^b$}]{F_{A,N}}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=s,
-                    ports={90:physical:$\mathcal H_N$,270:virtual:$\C^{D^2}$}]{S_N}
-                \tn[at=(2,1), skin=box, name=q,
-                    ports={90:virtual,270:virtual:$\C^b$}]{Q_N}
-                \tnwire{q.90}{s.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
+    with the pair space $\C^{D^2}$ between the two factors:
+    \begin{tnmath}
+        \[ \tn{ F_{A,N} : up=\mathcal H_N, down=\C^b } = \tn{ S_N : up=\mathcal H_N \\ Q_N : down=\C^b } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_sector_trace_selectors,thm:ldpolar_decomposition,thm:ldpolar_support}

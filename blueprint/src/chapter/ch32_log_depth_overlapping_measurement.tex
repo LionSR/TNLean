@@ -17,6 +17,15 @@
 \subsection{Overlapping blocks with measurements, for every chain length}
 \label{sec:ldp_overlapping_measurements}
 
+\begin{tntensors}
+    \tndeclare{V^{(\ell_1)},V^{(\ell_2)},V^{(\ell_M)},V^{(N)}}{gate, yellow, up[heavy]}
+    \tndeclare{P^{(\ell_1)},P^{(\ell_2)},P^{(\ell_M)},P^{(N)}}{mps, red}
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\omega_j,\tilde\rho_j}{matrix, orange}
+    \tndeclare{\Pi_j,\Pi_{j'}}{matrix, yellow}
+\end{tntensors}
+
 Applying the isometry of each block's blocked tensor separately would require
 the $q$-site states of distinct blocks to be orthogonal and equal block lengths
 dividing $N$. This subsection avoids both restrictions. It applies, on every
@@ -95,24 +104,39 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \leanok
     \uses{lem:ldp_overlapping_block_injectivity,def:ldp_block_isometry_state,def:ldp_chain_pos_state,thm:ldp_chain_block_iso_inner,lem:ldp_overlapping_overlaps}
     Cut a ring of $N\geq1$ sites into $M\geq1$ blocks of lengths $\ell_k\geq1$,
-    and let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$.
+    let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$, and let
+    $\Pi_j=E_jE_j^\dagger$.
     \begin{enumerate}
         \item The $\ell$-site blocked map of $A_j$, placed along $E_j$, is
               $V^{(\ell)}P^{(\ell)}K_jK_j^\dagger$, so
-              $\ket{\phi_N(A_j)}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \ket{\phi_M(P^{(\ell_k)}K_jK_j^\dagger)}$, where the second
-              factor is the periodic state of the family of tensors
-              $P^{(\ell_k)}K_jK_j^\dagger$ on the blocks.
+              \begin{tnmath}
+                  \begin{align*}
+                      \ket{\phi_N(A_j)}
+                       & = \bigl(\textstyle\bigotimes_kV^{(\ell_k)}\bigr)\ket{\phi_M(P^{(\ell_k)}K_jK_j^\dagger)} \\
+                       & = \tn[trace]{ V^{(\ell_1)} & & V^{(\ell_2)} & & & V^{(\ell_M)} & \\
+                          P^{(\ell_1)} & \Pi_j & P^{(\ell_2)} & \Pi_j & \cdots & P^{(\ell_M)} & \Pi_j },
+                  \end{align*}
+              \end{tnmath}
+              where the second factor in the first line is the periodic state of the
+              family of tensors $P^{(\ell_k)}K_jK_j^\dagger$ on the blocks.
         \item If every blocked map $\mathcal B^{(\ell_k)}$ is injective on the
               bond pairs of the blocks, then the states
-              $\ket{\psi_j}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \bigotimes_k\ket{\omega_j}$ are orthonormal, so
+              \begin{tnmath}
+                  \[ \ket{\psi_j}=\bigl(\textstyle\bigotimes_kV^{(\ell_k)}\bigr)\textstyle\bigotimes_k\ket{\omega_j}
+                      = \tn[trace]{ & V^{(\ell_1)} : wide=2, up=none, up[heavy] & & & V^{(\ell_2)} : wide=2, up=none, up[heavy] & & & & V^{(\ell_M)} : wide=2, up=none, up[heavy] & \\
+                          \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner } \]
+              \end{tnmath}
+              are orthonormal, so
               $\sum_j\alpha_j\ket{\psi_j}$ is a unit vector for every unit vector
               $\alpha$, and
               $z_{jj'}=\braket{\psi_j}{\phi_N(A_{j'})}$ is the trace of the
               ordered product over the blocks of the mixed transfer matrices of
-              $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$ against the fixed-point tensor
-              of $E_j\rho_jE_j^\dagger$.
+              $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$ against the fixed-point tensor $F_j$
+              of $E_j\rho_jE_j^\dagger$,
+              \begin{tnmath}
+                  \[ z_{jj'} = \tn[trace]{ P^{(\ell_1)} & \Pi_{j'} & P^{(\ell_2)} & \Pi_{j'} & \cdots & P^{(\ell_M)} & \Pi_{j'} \\
+                          \bar F_j & - & \bar F_j & - & \cdots & \bar F_j & - }. \]
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -148,7 +172,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         \item The mixed transfer map of $P_\infty K_{j'}K_{j'}^\dagger$ against
               the fixed-point tensor of $E_j\rho_jE_j^\dagger$ is
               $X\mapsto\Tr(E_jE_j^\dagger X)\,E_j\rho_jE_j^\dagger$ for $j=j'$
-              and zero for $j\neq j'$.
+              and zero for $j\neq j'$: with $F_j$ this tensor, $\Pi_j=E_jE_j^\dagger$
+              and $\tilde\rho_j=E_j\rho_jE_j^\dagger$,
+              \begin{tnmath}
+                  \[ \tn{ \Pi_{j'} & P_\infty & \Pi_{j'} \\ - & \bar F_j & - }
+                      = \delta_{jj'}\;\tn{ \tilde\rho_j) & (\Pi_j \\ & }. \]
+              \end{tnmath}
         \item With $|\lambda_2|<1$ and $0<\gamma<1$, for all $j,j'$ there is
               $C>0$ such that for every cut into $M\geq1$ blocks of lengths
               $\ell_k\geq q\geq1$, with $y=Me^{-\gamma q/\xi}$, the trace
@@ -275,8 +304,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \begin{proof}
     \leanok
     By Lemma~\ref{lem:ldp_overlapping_block_states}(1) with one block,
-    $\ket\phi=V^{(N)}\ket Y$ with
-    $Y=\sum_j\beta_j\Tr\bigl(P^{(N)}K_jK_j^\dagger\bigr)$, and the rows of
+    \begin{tnmath}
+        \[ \ket\phi = \sum_j\beta_j\;\tn[trace]{ V^{(N)} & \\ P^{(N)} & \Pi_j }
+            = V^{(N)}\ket Y, \qquad
+            \ket Y = \sum_j\beta_j\;\tn[trace]{ P^{(N)} & \Pi_j }, \]
+    \end{tnmath}
+    with $\Pi_j=E_jE_j^\dagger$, and the rows of
     $P^{(N)}$ at bond pairs outside the blocks vanish by
     Lemma~\ref{thm:ldpolar_tensor_injective_on}, so $Y$ is supported on the
     bond pairs of the blocks. There $V^{(N)}$ is an isometry, so
@@ -358,7 +391,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     tensors of $A$ are injective on $S$ for $m\geq L$, and such that for every
     $\ket\phi=\sum_j\beta_j\ket{\phi_N(A_j)}\neq0$ the following holds.
     \begin{enumerate}
-        \item There is a unit vector $\alpha$ such that, for every cutting of
+        \item There is a unit vector $\alpha$ such that, for every partition of
             the ring into $M$ blocks of at least $q\geq L$ sites, the state
             $\sum_j\alpha_j\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
                 \bigotimes_k\ket{\omega_j}$ has norm one and error at most

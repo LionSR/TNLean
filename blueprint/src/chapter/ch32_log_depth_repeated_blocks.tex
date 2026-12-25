@@ -10,6 +10,17 @@
 
 \subsection{Blocks with multiplicities}\label{sec:ldp_repeated_blocks}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j}{mps, gray, bond[blue]}                       % the block j, with the bond of dimension D_j blue
+    \tndeclare{E_{j,k}}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{E_{j,k}^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{V}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{V_j}{gate, yellow, wide=2, up=none, up[heavy], down[blue]}
+    \tndeclare{L_j}{gate, yellow, wide=2, down[blue]}
+    \tndeclare{\omega_j}{matrix, orange, left[blue], right[blue]}
+\end{tntensors}
+
 When a block of the canonical form is repeated, the positive part of the
 blocked map is not the direct sum printed in the source, and the state built
 from nearest-neighbour pairs with the source's coefficients does not approximate
@@ -32,7 +43,11 @@ for it, including when the states of distinct blocks on $q$ sites overlap.
     $E_{j,k}^\dagger E_{j',k'}=\delta_{jj'}\delta_{kk'}\mathbf 1$, and let
     $\mu_{j,k}$ be nonzero weights, with at least one copy of every block. The
     direct sum with multiplicities is
-    $A^i=\sum_{j,k}\mu_{j,k}E_{j,k}A_j^iE_{j,k}^\dagger$. For $q\geq1$ and
+    \begin{tnmath}
+        \[ A^i=\sum_{j,k}\mu_{j,k}E_{j,k}A_j^iE_{j,k}^\dagger, \qquad\qquad
+            \tn{ A : up=i } = \sum_{j,k}\mu_{j,k}\;\tn{ E_{j,k} & A_j : up=i & E_{j,k}^\dagger }. \]
+    \end{tnmath}
+    For $q\geq1$ and
     $K_{j,k}=E_{j,k}\otimes E_{j,k}$, define
     \begin{align*}
         c_j=\Bigl(\sum_k\lvert\mu_{j,k}\rvert^{2q}\Bigr)^{1/2},\qquad
@@ -92,11 +107,17 @@ for it, including when the states of distinct blocks on $q$ sites overlap.
     Lemma~\ref{thm:ldp_repeated_block_polar}, fixed points
     $\rho_j$ of the blocks, and $\ket{\Omega_j}$ the product of the pairs of
     $\rho_j$ over $M$ sites in the bond space of block $j$, the corrected
-    approximating state on $N=qM$ sites with coefficients $\alpha_j$ is
-    \begin{align*}
-        \ket{\widetilde\phi_N}\propto V^{\otimes M}\sum_j\alpha_j
-        L_j^{\otimes M}\ket{\Omega_j}.
-    \end{align*}
+    approximating state on $N=qM$ sites with coefficients $\alpha_j$ is, with
+    $\omega_j$ the pair of $\rho_j$,
+    \begin{tnmath}
+        \begin{align*}
+            \ket{\widetilde\phi_N} & \propto V^{\otimes M}\sum_j\alpha_j
+            L_j^{\otimes M}\ket{\Omega_j} \\
+             & = \sum_j\alpha_j\;\tn[trace]{ & V & & & V & & & & V & \\
+                    & L_j & & & L_j & & & & L_j & \\
+                    \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }.
+        \end{align*}
+    \end{tnmath}
     When the weights $\beta_j$ of Lemma~\ref{thm:ldp_repeated_block_polar} are
     not all zero, the source's coefficients are
     $\alpha_j=\beta_j/\bigl(\sum_l\lvert\beta_l\rvert^2\bigr)^{1/2}$; if all
@@ -128,5 +149,15 @@ for it, including when the states of distinct blocks on $q$ sites overlap.
     \leanok
     By Lemma~\ref{thm:ldp_repeated_block_polar}, $V=\sum_jV_jL_j^\dagger$ and
     $L_j^\dagger L_{j'}=\delta_{jj'}\mathbf 1$, so $VL_j=V_j$ and
-    $V^{\otimes M}L_j^{\otimes M}\ket{\Omega_j}=\ket{\phi_M(V_jP_{j,\infty})}$.
+    \begin{tnmath}
+        \begin{align*}
+            V^{\otimes M}L_j^{\otimes M}\ket{\Omega_j}
+             & = \tn[trace]{ & V & & & V & & & & V & \\
+                    & L_j & & & L_j & & & & L_j & \\
+                    \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner } \\
+             & = \tn[trace]{ & V_j & & & V_j & & & & V_j & \\
+                    \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }
+            = \ket{\phi_M(V_jP_{j,\infty})}.
+        \end{align*}
+    \end{tnmath}
 \end{proof}

@@ -1,3 +1,13 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{L,R^{\mathsf T}}{mps, gray, up[heavy]}                      % the chains on the left and on the right of the centre
+    \tndeclare{G}{gate, red, wide=5, up_2=none, up_3=none, up_4=none, down=none}
+    \tndeclare{V}{isometry, yellow, wide=3}
+    \tndeclare{E_L,E_R}{gate, yellow, up[heavy]}
+    \tndeclare{C}{mpo, yellow}
+    \tndeclare{Q^L_1,Q^L_2,Q^L_\ell,Q^R_1,Q^R_2,Q^R_r}{mps, yellow}
+\end{tntensors}
+
 \begin{definition}[Matrix product with a central input]
     \label{def:ldp_central_input}
     \lean{MPSPreparation.centralInputMatrix, MPSPreparation.mixedProductMap,
@@ -19,6 +29,11 @@
         F_{((\alpha,\beta),i,(\delta,\gamma)),x}.
         \label{eq:ldp_central_input}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ \tn{ V : up_1=\sigma_L, up_2=i, up_3=\sigma_R, down=x & & }
+            = \tn{ \ulcorner & L : up=\sigma_L & A : up=i & R^{\mathsf T} : up=\sigma_R & \urcorner \\ G : down_3=x & & & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coefficients of the central product]
@@ -89,6 +104,13 @@
           & \sum_i(Q^R_p(i))^\dagger Q^R_p(i) & =\Id_{b^R_p}.
         \label{eq:ldp_mixed_factorization}
     \end{align}
+    With the matrices $Q^R_p$ read from the right, this is
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V : down=x & & } & = \tn{ E_L & | & E_R \\ C : isometry, wide=3, down=x & & } \\
+             & = \tn{ Q^L_1 : left=none & Q^L_2 & \cdots & Q^L_\ell & C : down=x & Q^R_r & \cdots & Q^R_2 & Q^R_1 : right=none }
+        \end{align*}
+    \end{tnmath}
     The input of dimension $s$ is attached to the centre, rather than to
     either exterior boundary.
 \end{definition}

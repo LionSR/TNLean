@@ -1,49 +1,35 @@
 \section{Normalized preparation from ordered mixing}
 \label{sec:ldp_inhomogeneous_mixing}
 
+\begin{tntensors}
+    \tndeclare{A,A_a,A_{a+1},A_i,A_{i+1},A_{i+|I|-1},B}{mps, gray}
+    \tndeclare{P,P_0,P_1,P_2,P_j}{mps, red}                    % the positive parts of the blocks
+    \tndeclare{P_\infty}{mps, orange}                          % the reference
+    \tndeclare{\sigma,\rho}{matrix, orange}
+    \tndeclare{V}{isometry, yellow}
+    \tndeclare{W_0,W_1,W_2}{gate, yellow, up[heavy]}
+\end{tntensors}
 Fix a faithful density matrix $\sigma$ on the common bond space
 $\mathbb C^D$, and write $P_\infty=(\sqrt\sigma)^\mathsf T\otimes I$.
 Let $T_\sigma$ be the transfer matrix of the map
-$X\mapsto\operatorname{Tr}(X)\sigma$. Every matrix norm in this section
+$X\mapsto\operatorname{Tr}(X)\sigma$:
+\begin{tnmath}
+    \[ T_\sigma = \tn{ P_\infty \\ \bar P_\infty } = \tn{ \sigma) & ( \\ & } \]
+\end{tnmath}
+Every matrix norm in this section
 is the $L^2$ operator norm. A quantitative bound on ordered
 transfer products is an additional sufficient condition for the
 inhomogeneous preparation of~\cite{Malz2024Preparation}; separate
 sitewise spectral gaps do not imply that bound.
 
-For a two-site interval, the first equality below contracts the
-intermediate bond, and the second is the polar decomposition of its
-physical matrix. The physical indices remain $i_0,i_1$ on all three
-panels; the internal index $u$ has dimension $D^2$.
-% TENKZ-ORDERED-MIXING-BLOCK-BEGIN
-% Formula: B^{i0 i1}_{alpha beta} = sum_g A_a^{i0}_{alpha g}
-% A_{a+1}^{i1}_{g beta} = sum_u V_{(i0,i1),u} P^u_{alpha beta}.
-% Boundary: alpha west, beta east, i0 and i1 up. Contractions: g and u.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire}, cols=2]
-            \tn[at=(1,1), name=aa, skin=box,
-                ports={180:virtual:$\alpha$, 0:virtual, 90:physical:$i_0$}]{A_a}
-            \tn[at=(1,2), name=ab, skin=box,
-                ports={180:virtual, 0:virtual:$\beta$, 90:physical:$i_1$}]{A_{a+1}}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-            \tn[at=(1,1), name=block, skin=box, wide=2,
-                ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                        90@1:physical:$i_0$, 90@2:physical:$i_1$}]{B}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire,wire}, cols=2, bonds=none, align=2]
-            \tn[at=(1,1), name=iso, skin=pill, wide=2,
-                ports={90@1:physical:$i_0$, 90@2:physical:$i_1$, 270:physical}]{V}
-            \tn[at=(2,1), name=pos, skin=box, wide=2,
-                ports={180:virtual:$\alpha$, 0:virtual:$\beta$, 90:physical}]{P}
-            \tnwire{iso.270}{pos.90}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-ORDERED-MIXING-BLOCK-END
+For a two-site interval with blocked tensor $B$ and polar decomposition $B=VP$,
+where the index between $V$ and $P$ has dimension $D^2$,
+\begin{tnmath}
+    \[ \tn{ A_a : up=i_0, left=\alpha & A_{a+1} : up=i_1, right=\beta }
+        = \tn{ B : wide=2, up={i_0,i_1}, left=\alpha, right=\beta & }
+        = \tn{ V : up={i_0,i_1} & \\ \coarse{2} P : left=\alpha, right=\beta } \]
+\end{tnmath}
+
 
 \begin{lemma}[Uniform Gram and transfer-matrix comparison]
     \label{thm:ldp_uniform_gram_transfer}
@@ -71,7 +57,12 @@ panels; the internal index $u$ has dimension $D^2$.
 \begin{proof}\leanok
     \uses{thm:prep_transfer_fixed_point_tensor}
     The linear permutation $(\mathcal RT)_{(a,b),(c,e)}=T_{(a,c),(b,e)}$
-    satisfies $\mathcal R^2=I$. Direct evaluation on matrix units gives
+    satisfies $\mathcal R^2=I$. The entries
+    \begin{tnmath}
+        \[ (B^\dagger B)_{(a_1,a_2),(b_1,b_2)} = \tn[left={b_1,a_1}, right={b_2,a_2}]{ A \\ \bar A }
+            \qquad\qquad (\rho^\mathsf T\otimes I)_{(a_1,a_2),(b_1,b_2)} = \tn[left={b_1,a_1}, right={b_2,a_2}]{ \rho) & ( \\ & } \]
+    \end{tnmath}
+    are those of $T_A$ and $T_\rho$, so
     $B^\dagger B-\rho^\mathsf T\otimes I=\mathcal R(T_A-T_\rho)$.
     Taking $K_D=1+\|\mathcal R\|$ proves both inequalities.
     This reset-map identity is algebraic; positivity identifies the
@@ -88,7 +79,9 @@ panels; the internal index $u$ has dimension $D^2$.
     $D$, let $P_j$ be their positive polar factors, and suppose
     $\|T_{B_j}-T_\sigma\|\le\delta$ for every $j$, where $\delta\ge0$.
     For $M\ge1$, set
-    $\tau_j=T_{P_j,P_\infty}=\sum_u\overline{P_\infty^u}\otimes P_j^u$.
+    \begin{tnmath}
+        \[ \tau_j=T_{P_j,P_\infty}=\sum_u\overline{P_\infty^u}\otimes P_j^u = \tn{ P_j \\ \bar P_\infty } \]
+    \end{tnmath}
     Then
     \begin{align}
         \left|\operatorname{Tr}(\tau_0\cdots\tau_{M-1})-1\right|
@@ -109,39 +102,15 @@ panels; the internal index $u$ has dimension $D^2$.
     Finally $(1+x)^M-1\le Mx\exp(Mx)$ gives the stated estimate.
 \end{proof}
 
-For three blocks, the next closed network is the complex overlap
-$z_3=\langle\Omega,\phi_{\mathrm{pos}}\rangle
-    =\operatorname{Tr}(\tau_0\tau_1\tau_2)$.
-The lower row is entrywise conjugated, without reversing its cyclic
-order. Each vertical wire sums the same physical index $u_j$ in the two
-rows. In column-stacking order a doubled bond is indexed by
+For three blocks this trace is the overlap
+\begin{tnmath}
+    \[ z_3=\langle\Omega,\phi_{\mathrm{pos}}\rangle
+        = \tn[trace]{ P_0 & P_1 & P_2 \\ \bar P_\infty & \bar P_\infty & \bar P_\infty }
+        = \operatorname{Tr}(\tau_0\tau_1\tau_2), \]
+\end{tnmath}
+where, in column-stacking order, a doubled bond is indexed by
 $(\hbox{lower bond},\hbox{upper bond})$.
-% TENKZ-ORDERED-MIXING-OVERLAP-BEGIN
-% Formula: z_3 = sum_u Tr(P0^u0 P1^u1 P2^u2)
-% conjugate(Tr(Pinf^u0 Pinf^u1 Pinf^u2)). No normalization factor here.
-% Contractions: both virtual rings and the three physical vertical wires.
-% Boundary: scalar, no open indices.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire}, cols=3, boundary=periodic]
-        \tn[at=(1,1), name=pzero, skin=box,
-            ports={180:virtual, 0:virtual, 270:physical}]{P_0}
-        \tn[at=(1,2), name=pone, skin=box,
-            ports={180:virtual, 0:virtual, 270:physical}]{P_1}
-        \tn[at=(1,3), name=ptwo, skin=box,
-            ports={180:virtual, 0:virtual, 270:physical}]{P_2}
-        \tn[at=(2,1), name=fzero, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{\overline{P_\infty}}
-        \tn[at=(2,2), name=fone, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{\overline{P_\infty}}
-        \tn[at=(2,3), name=ftwo, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{\overline{P_\infty}}
-        \tnwire{pzero.270}{fzero.90}
-        \tnwire{pone.270}{fone.90}
-        \tnwire{ptwo.270}{ftwo.90}
-    \end{tenkz}
-\end{center}
-% TENKZ-ORDERED-MIXING-OVERLAP-END
+
 
 \begin{lemma}[Uniform normalized pair approximation]
     \label{thm:ldp_inhomogeneous_normalized_pairs}
@@ -176,9 +145,12 @@ $(\hbox{lower bond},\hbox{upper bond})$.
     for $M\delta>1$, the universal upper bound $1$ on the error suffices.
 \end{proof}
 
-For blocks of at least $2\lceil\log_dD\rceil$ sites and $d\ge2$, the next
-network is the prepared unit vector
-$\psi=(\bigotimes_j W_j)\Omega$ for three blocks. Here $W_j$ is an
+For blocks of at least $2\lceil\log_dD\rceil$ sites and $d\ge2$, the
+prepared unit vector is $\psi=(\bigotimes_j W_j)\Omega$, for three blocks
+\begin{tnmath}
+    \[ \psi_{I_0I_1I_2} = \tn[trace]{ W_0 : up=I_0 & W_1 : up=I_1 & W_2 : up=I_2 \\ P_\infty & P_\infty & P_\infty } \]
+\end{tnmath}
+Here $W_j$ is an
 isometric extension of the polar factor, with $W_jP_j=B_j$;
 $P_\infty$ generates the normalized pairs
 $(\omega_\sigma)_{r,l}=(\sqrt\sigma)_{r,l}$.
@@ -188,47 +160,7 @@ normalization divides that target by $c_N$, not the pair product.
 This block length provides space for the isometric extensions
 even when the Gram matrices are rank deficient. Smaller rings use exact
 preparation, and $d\le1$ is prepared directly in depth zero.
-% TENKZ-ORDERED-MIXING-PREPARATION-BEGIN
-% Formula: psi_I = sum_u prod_j Wj_{Ij,uj} Tr(prod_j Pinf^uj).
-% Each Wj is an isometry; every reference pair has norm one.
-% Contractions: one virtual ring and three physical input wires.
-% Boundary: exactly I0,I1,I2 physical indices up; no virtual boundary.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire,wire}, cols=5, bonds=none]
-        \tn[at=(1,2), name=wzero, skin=box,
-            ports={90:physical:$I_0$, 270:physical}]{W_0}
-        \tn[at=(1,3), name=wone, skin=box,
-            ports={90:physical:$I_1$, 270:physical}]{W_1}
-        \tn[at=(1,4), name=wtwo, skin=box,
-            ports={90:physical:$I_2$, 270:physical}]{W_2}
-        \tn[at=(2,2), name=refzero, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{P_\infty}
-        \tn[at=(2,3), name=refone, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{P_\infty}
-        \tn[at=(2,4), name=reftwo, skin=box,
-            ports={180:virtual, 0:virtual, 90:physical}]{P_\infty}
-        \tnwire{wzero.270}{refzero.90}
-        \tnwire{wone.270}{refone.90}
-        \tnwire{wtwo.270}{reftwo.90}
-        \tnwire{refzero.0}{refone.180}
-        \tnwire{refone.0}{reftwo.180}
-        \tn[at=(2,1), name=leftturn, skin=none,
-            ports={0:virtual, 270:virtual}]{}
-        \tn[at=(3,1), name=leftbottom, skin=none,
-            ports={90:virtual, 0:virtual}]{}
-        \tn[at=(3,5), name=rightbottom, skin=none,
-            ports={180:virtual, 90:virtual}]{}
-        \tn[at=(2,5), name=rightturn, skin=none,
-            ports={270:virtual, 180:virtual}]{}
-        \tnwire{refzero.180}{leftturn.0}
-        \tnwire{leftturn.270}{leftbottom.90}
-        \tnwire{leftbottom.0}{rightbottom.180}
-        \tnwire{rightbottom.90}{rightturn.270}
-        \tnwire{rightturn.180}{reftwo.0}
-    \end{tenkz}
-\end{center}
-% TENKZ-ORDERED-MIXING-PREPARATION-END
+
 
 \begin{lemma}[Logarithmic preparation from ordered mixing]
     \label{thm:ldp_inhomogeneous_ordered_mixing_preparation}
@@ -237,10 +169,12 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     Fix $d,D\ge1$, $K,r>0$, and $\sigma>0$ of trace one. Let $A_N$ be a
     family of inhomogeneous chains with nonzero periodic states. Suppose
     every positive contiguous interval $I$ in the ordering $0,\ldots,N-1$ satisfies
-    \begin{align}
-        \left\|T_{E_{A_i}\circ\cdots\circ E_{A_{i+|I|-1}}}
-        -T_\sigma\right\|\le K e^{-r|I|}.
-    \end{align}
+    \begin{tnmath}
+        \[ \left\|T_{E_{A_i}\circ\cdots\circ E_{A_{i+|I|-1}}}
+            -T_\sigma\right\|
+            = \Bigl\|\;\tn{ A_i & A_{i+1} & \cdots & A_{i+|I|-1} \\ \bar A_i & \bar A_{i+1} & \cdots & \bar A_{i+|I|-1} }
+            - \tn{ \sigma) & ( \\ & }\;\Bigr\|\le K e^{-r|I|}. \]
+    \end{tnmath}
     There is $C$ such that for every $N\ge1$ and $0<\varepsilon\le1$
     a unit vector $\psi$ can be prepared by physical local gates in depth
     at most $C\log(N/\varepsilon)$, with

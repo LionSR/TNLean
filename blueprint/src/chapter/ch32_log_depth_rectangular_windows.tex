@@ -1,5 +1,10 @@
 \subsection{Local windows on varying bond spaces}
 
+\begin{tntensors}
+    \tndeclare{B,F_{c,c+s},F_{c+s,b}}{matrix, gray, bond[heavy]}           % maps between the spaces of bond matrices
+    \tndeclare{R_c,R_{c+s}}{matrix, red, bond[heavy]}
+    \tndeclare{X}{matrix, left[heavy], right=none}
+\end{tntensors}
 The local criterion also applies directly to the rectangular site maps of a ring.
 Let $1\le D_i\le D$, with $D_N=D_0$, and let
 $E_i:M_{D_{i+1}}\to M_{D_i}$ be the completely positive, trace-preserving
@@ -55,44 +60,13 @@ on these bond matrix spaces, represented in their matrix-unit bases.
 
 For example, let $c-a<s$ and $b=c+2s$, with $B=F_{a,c}$ and
 $R_u=F_{u,u+s}-\eta\operatorname{Tr}(\,\cdot\,)\tau_u$.
-For every traceless $X\in M_{D_b}$ the following equality holds.
-The channels act from right to left. Internal matrix-entry indices have dimensions
-$D_c^2$, $D_{c+s}^2$ and $D_b^2$; the open output index has dimension $D_a^2$.
-These need not be equal, and none is a physical spin index.
-% TENKZ-RECTANGULAR-WINDOW-RESIDUAL-BEGIN
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire}, cols=7, bonds=none]
-            \tn[at=(1,1), name=rfb, skin=box,
-                ports={180:virtual:$x_a$, 0:virtual}]{B}
-            \tn[at=(1,2), name=rffirst, skin=box,
-                ports={180:virtual, 0:virtual}]{F_{c,c+s}}
-            \tn[at=(1,4), name=rfsecond, skin=box,
-                ports={180:virtual, 0:virtual}]{F_{c+s,b}}
-            \tn[at=(1,6), name=rfx, skin=box,
-                ports={180:virtual}]{X}
-            \tnwire{rfb.0}{rffirst.180}
-            \tnwire{rffirst.0}{rfsecond.180}
-            \tnwire{rfsecond.0}{rfx.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=7, bonds=none]
-            \tn[at=(1,1), name=rrb, skin=box,
-                ports={180:virtual:$x_a$, 0:virtual}]{B}
-            \tn[at=(1,2), name=rrfirst, skin=box,
-                ports={180:virtual, 0:virtual}]{R_c}
-            \tn[at=(1,4), name=rrsecond, skin=box,
-                ports={180:virtual, 0:virtual}]{R_{c+s}}
-            \tn[at=(1,6), name=rrx, skin=box,
-                ports={180:virtual}]{X}
-            \tnwire{rrb.0}{rrfirst.180}
-            \tnwire{rrfirst.0}{rrsecond.180}
-            \tnwire{rrsecond.0}{rrx.180}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-RECTANGULAR-WINDOW-RESIDUAL-END
+For every traceless $X\in M_{D_b}$, with the maps acting from right to left,
+\begin{tnmath}
+    \[ \tn{ B & F_{c,c+s} & F_{c+s,b} & X } = \tn{ B & R_c & R_{c+s} & X } \]
+\end{tnmath}
+Each bond here is a space of bond matrices; from left to right their dimensions are
+$D_a^2$, $D_c^2$, $D_{c+s}^2$ and $D_b^2$, which need not be equal.
+
 
 \begin{lemma}[Physical preparation from rectangular local windows]
     \label{thm:ldp_rectangular_window_preparation}

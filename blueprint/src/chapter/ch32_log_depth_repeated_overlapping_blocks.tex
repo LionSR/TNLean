@@ -12,6 +12,12 @@
 
 \subsection{Repeated blocks whose states overlap}\label{sec:ldp_repeated_overlapping_blocks}
 
+\begin{tntensors}
+    \tndeclare{H_{jj},H_{jj'}}{mps, red}           % the blocks of the positive part relative to the weights
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\sigma_j}{matrix, orange}
+\end{tntensors}
+
 The two corrections of the preceding subsections combine: for blocks with
 multiplicities whose states on $q$ sites overlap, the corrected approximating state
 of Definition~\ref{def:ldp_repeated_block_state} converges at the rate set by the
@@ -124,8 +130,10 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               sum over the copies $(j',k)$, with the weights $\mu_{j',k}^q$, of the tensors
               read from the blocks $L_j^\dagger PC^{-1}L_{j'}$.
         \item For every tensor $F$ on the bond pairs of block $j$,
-              $\braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
-                  =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}$
+              \begin{align*}
+                  \braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
+                  =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}
+              \end{align*}
               with $\beta_{j'}=\sum_k\mu_{j',k}^N$.
     \end{enumerate}
 \end{lemma}
@@ -151,7 +159,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     semidefinite $\sigma$ let $\lVert X\rVert_\sigma^2=\Tr\sum_iX^i\sigma(X^i)^\dagger$
     for a tensor $X$ read from a matrix. Let $\sigma_j$ be a positive semidefinite fixed
     point of $\E_{A_j}$ of trace one, $F_j$ its fixed-point tensor, and
-    $\alpha_j=\Tr\E_{H_{jj}F_j}(\sigma_j)$.
+    \begin{tnmath}
+        \[ \alpha_j=\Tr\E_{H_{jj}F_j}(\sigma_j) = \tn{ ( & H_{jj} & \sigma_j) \\ & \bar F_j & }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item $\sum_kH_{kj}^\dagger H_{kj}=\mathcal B_j^\dagger\mathcal B_j$, where
               $\mathcal B_j$ is the physical matrix of the $q$-blocked tensor $A_j$, and
@@ -199,6 +209,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    The overlap is the trace of a power of the mixed transfer map,
+    \begin{tnmath}
+        \[ \braket{\phi_M(F_j)}{\phi_M(H_{jj'})}
+            = \tn[trace]{ H_{jj'} & H_{jj'} & \cdots & H_{jj'} \\ \bar F_j & \bar F_j & \cdots & \bar F_j }
+            = \Tr\E_{H_{jj'}F_j}^{\,M}. \]
+    \end{tnmath}
     For $j=j'$ the mixed transfer map of $H_{jj}$ and $F_j$ is within $O(\delta)$ of the
     idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
     which is $1$ up to $O(\delta^2)$ by

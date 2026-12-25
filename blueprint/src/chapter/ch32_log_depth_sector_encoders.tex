@@ -1,6 +1,12 @@
 \section{Canonical sector encoders}
 \label{sec:ldp_sector_encoders}
 
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_3}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{U_A,U_A^\dagger,U_B}{gate, yellow, up[heavy], down[heavy]}     % whole circuits on N sites
+    \tndeclare{J}{gate, yellow, up[heavy]}                                  % the seed, from the sector labels
+\end{tntensors}
 Fix two explicitly labelled sector families with the same number of labels.
 The constructions below retain their complex relative phases and map
 one logical encoding to the other. They do not identify the coefficients of
@@ -59,6 +65,10 @@ develops an operator-norm refinement motivated by that discussion.
         \bigotimes_k|\omega_j\rangle_{R_kL_{k+1}},
         \label{eq:ldp_block_encoder_columns}
     \end{align}
+    which for three blocks is
+    \begin{tnmath}
+        \[ We_j = \tn[trace]{ & V_1 & & & V_2 & & & V_3 & \\ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner }, \]
+    \end{tnmath}
     where $V_k$ is the polar isometry of the $\ell_k$-site blocked tensor.
 \end{definition}
 
@@ -159,35 +169,17 @@ develops an operator-norm refinement motivated by that discussion.
         \label{eq:ldp_common_encoder_conversion}
     \end{align}
     No cost for preparing $J$ from a product state is included.
+    The factors $U_A,U_B$ are whole circuits on $N$ sites, not elementary gates,
+    and $\C^b$ carries every superposition at once.
 
-    % Formula: U J_A = J_B with J_A = U_A J and J_B = U_B J.
-    % Each physical wire carries H_N, the full N-site Hilbert space.
-    % The virtual bottom wire carries the logical space C^b.
-    % The diagram contracts one H_N index and has boundary C^b -> H_N.
-    % No reference, ancillary output, trace, or phase is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=u,
-                    ports={90:physical:$\mathcal H_N$,270:physical}]{U_B U_A^\dagger}
-                \tn[at=(2,1), skin=box, name=wa,
-                    ports={90:physical,270:virtual:$\C^b$}]{U_A J}
-                \tnwire{wa.90}{u.270}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box,
-                    ports={90:physical:$\mathcal H_N$,270:virtual:$\C^b$}]{U_B J}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    The physical boxes denote complete circuits, not elementary gates
-    on $N$ sites. The logical wire carries every superposition at once.
+
 \end{lemma}
 \begin{proof}\leanok
     Inversion and composition give the depth. Since
-    $U(U_AJ)=U_BJ$, the difference is
+    \begin{tnmath}
+        \[ U(U_AJ) = \tn{ U_B : up=\mathcal H_N \\ U_A^\dagger \\ U_A \\ J : down=\C^b } = \tn{ U_B : up=\mathcal H_N \\ J : down=\C^b } = U_BJ, \]
+    \end{tnmath}
+    the difference is
     $U(F_A-U_AJ)+(U_BJ-F_B)$, and the triangle inequality together with
     $\|U\|=1$ gives the conversion error bound.
 \end{proof}

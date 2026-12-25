@@ -1,10 +1,21 @@
 \section{The fixed-point pair state of a normal tensor}
 \label{sec:mps_rfp_fixed_point_pairs}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{P_\infty}{mps, orange}                                                  % the fixed point
+    \tndeclare{\sqrt\sigma,\overline{\sqrt\sigma},\sigma,\omega,\omega'}{matrix, orange}   % and its pairs
+    \tndeclare{\sqrt\sigma^{\mathsf T}}{gate, orange}
+\end{tntensors}
 For a normal tensor $A$ in left-canonical gauge with right fixed point
 $\sigma>0$, $\tr\sigma=1$, the transfer map decomposes as
 $\E_A=\E_{P_\infty}+R$, where $\E_{P_\infty}(X)=\tr(X)\,\sigma$ and $R$ has
-spectral radius strictly less than one \cite{Malz2024Preparation}. The
+spectral radius strictly less than one \cite{Malz2024Preparation}:
+\begin{tnmath}
+    \[ \E_A^q = \tn{ \{ A & A & \cdots & A \}^{q} \\ \bar A & \bar A & \cdots & \bar A }
+        \;\longrightarrow\; \tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } = \E_{P_\infty} \]
+\end{tnmath}
+The
 fixed-point tensor $P_\infty$ has transfer map $\E_{P_\infty}$, and its
 periodic state factors into a product of nearest-neighbor entangled pairs.
 
@@ -18,36 +29,14 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     \emph{fixed-point tensor} $P_\infty$ of $\sigma$ has physical space
     $\C^D\otimes\C^D$ and bond dimension $D$; its matrix at the physical
     pair $(l,r)$ is
-    \begin{align}
-        P_\infty^{(l,r)}
-         & =\sqrt{\sigma}\,\ketbra{l}{r}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ P_\infty^{(l,r)} = \sqrt{\sigma}\,\ketbra{l}{r}, \qquad\qquad
+            \tn{ P_\infty : up*2={l,r}, left=\alpha, right=\beta }
+            = \tn[left=\alpha, right=\beta, up={l,r}]{ \sqrt\sigma & \lrcorner & \llcorner } \]
+    \end{tnmath}
 \end{definition}
 
-\begin{center}
-    % Formula: (P_infty^{(l,r)})_{alpha beta} = (sqrt sigma)_{alpha l}
-    % delta_{r beta}, the entries of sqrt(sigma) |l><r|.
-    % Source: MSWC24, the fixed-point tensor P_infty.
-    % Ink-to-index map: the box P_infty has virtual indices alpha (west)
-    % and beta (east) and the two physical indices l and r (up).  On the
-    % right, the dot is the matrix sqrt(sigma) with row index alpha and
-    % column index l; the bare corner identifies r with beta.
-    % Contraction set: none; the two pieces are disconnected.
-    % Boundary signature: (alpha, beta, l, r open) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[skin=box, ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    120:physical:$l$, 60:physical:$r$}]{P_\infty}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), skin=dot, label pos=s,
-            ports={180:virtual:$\alpha$, 90:physical:$l$}]{\sqrt{\sigma}}
-        \tn[at=(1,2), skin=none,
-            ports={90:physical:$r$, 0:virtual:$\beta$}]{}
-    \end{tenkz}
-\end{center}
+
 
 \begin{lemma}[Positivity of the fixed-point tensor]
     \label{thm:prep_fixed_point_tensor_psd}
@@ -64,7 +53,12 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     \leanok
     The entry at $((l,r),(\alpha,\beta))$ is
     $(\sqrt\sigma\,\ketbra{l}{r})_{\alpha\beta}=(\sqrt\sigma)_{\alpha l}\,\delta_{\beta r}$,
-    the entry of $(\sqrt\sigma)^T\otimes\Id$. The transpose of the
+    the entry of $(\sqrt\sigma)^T\otimes\Id$:
+    \begin{tnmath}
+        \[ \tn[down={\alpha,\beta}]{ \ulcorner & P_\infty : up*2={l,r} & \urcorner }
+            = \tn[down={\alpha,\beta}, up={l,r}]{ \sqrt\sigma^{\mathsf T} & | } \]
+    \end{tnmath}
+    The transpose of the
     positive semidefinite matrix $\sqrt\sigma$ is positive semidefinite,
     and so is its Kronecker product with $\Id$.
 \end{proof}
@@ -85,7 +79,12 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
          & =\prod_{k=0}^{N-1}\omega_{(r_k,\,l_{k+1})},
         \label{eq:prep_pair_product}
     \end{align}
-    with indices of sites taken modulo $N$. In the notation of
+    with indices of sites taken modulo $N$:
+    \begin{tnmath}
+        \[ \omega_{(r,l)} = \tn[up={r,l}]{ \llcorner & \omega & \lrcorner } \qquad\qquad
+            \ket\Omega = \tn[trace, up={l_0,r_0,l_1,r_1}]{ \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner } \]
+    \end{tnmath}
+    In the notation of
     \cite{Malz2024Preparation} with $\rho=\sigma^T$, $\omega$ corresponds
     to $(\Id\otimes\sqrt\rho)\sum_i\ket{ii}$, with pair product state
     $\Omega=\bigotimes_k\ket{\omega}_{R_kL_{k+1}}$.
@@ -104,15 +103,12 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \end{lemma}
 \begin{proof}
     \leanok
-    With $S=\sqrt\sigma$, one has $S^\dagger=S$ and $S^2=\sigma$. Since
-    $\ketbra{l}{r}X\ketbra{r}{l}=X_{rr}\ketbra{l}{l}$,
-    \begin{align}
-        \E_{P_\infty}(X)
-         & =\sum_{l,r}X_{rr}\,S\ketbra{l}{l}S
-        =\tr(X)\,S\Big(\sum_l\ketbra{l}{l}\Big)S
-        =\tr(X)\,\sigma.
-        \notag
-    \end{align}
+    Since $\sqrt\sigma$ is Hermitian with square $\sigma$,
+    \begin{tnmath}
+        \[ \E_{P_\infty}(X) = \tn{ P_\infty & X) \\ \bar P_\infty & }
+            = \tn{ \sqrt\sigma & \urcorner & \ulcorner & X) \\ \overline{\sqrt\sigma} & \lrcorner & \llcorner & }
+            = \tr(X)\;\tn{ \sigma) \\ } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The periodic state of the fixed-point tensor]
@@ -123,55 +119,12 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     Let $\sigma\in\MN{D}$ and $N\ge1$. For every configuration $c$ of the
     physical pairs $c_k=(l_k,r_k)$ on $N$ sites,
     $V^{(N)}(P_\infty)_c=\Omega(c)$, where $\Omega$ is the pair product
-    state~(\ref{eq:prep_pair_product}) of the entangled pair of $\sigma$.
+    state~(\ref{eq:prep_pair_product}) of the entangled pair of $\sigma$:
+    \begin{tnmath}
+        \[ \tn[trace]{ P_\infty : up*2={l_0,r_0} & P_\infty : up*2={l_1,r_1} & \cdots & P_\infty : up*2 }
+            = \tn[trace, up={l_0,r_0,l_1,r_1}]{ \sqrt\sigma & \lrcorner & \llcorner & \sqrt\sigma & \lrcorner & \llcorner & \cdots & \sqrt\sigma & \lrcorner & \llcorner } \]
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: V^{(N)}(P_infty)_c = tr(prod_k sqrt(sigma) |l_k><r_k|)
-    % = prod_k omega_{(r_k, l_{k+1})} = Omega(c), indices modulo N.
-    % Source: MSWC24, the fixed-point state as a product of
-    % nearest-neighbour entangled pairs omega on R_k L_{k+1}.
-    % Ink-to-index map: on the left, each wide box is P_infty at site k
-    % with physical legs l_k and r_k.  On the right, each site is drawn as
-    % in the preceding picture: the dot sqrt(sigma) carries l_k and the
-    % bare corner carries r_k.  The wire from r_k through the next dot to
-    % l_{k+1} is the pair omega_{(r_k, l_{k+1})} = (sqrt sigma)_{r_k
-    % l_{k+1}}; the periodic return joins r_{N-1} to l_0.
-    % Contraction set: all horizontal wires and the periodic return.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=6 | physical-down=0) on both sides; the leg count is
-    % schematic under the ellipsis.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=7, boundary=periodic]
-        \tn[at=(1,1), skin=box, wide=2, ports={180:virtual, 0:virtual,
-                    90@1:physical:$l_0$, 90@2:physical:$r_0$}]{P_\infty}
-        \tn[at=(1,3), skin=box, wide=2, ports={180:virtual, 0:virtual,
-                    90@1:physical:$l_1$, 90@2:physical:$r_1$}]{P_\infty}
-        \tn[at=(1,5), skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,6), skin=box, wide=2, ports={180:virtual, 0:virtual,
-                    90@1:physical:$l_{N-1}$, 90@2:physical:$r_{N-1}$}]{P_\infty}
-    \end{tenkz}
-    \\[2ex]
-    $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=7, bonds=none, boundary=periodic]
-        \tn[at=(1,1), skin=dot, name=s0, label pos=s,
-            ports={180:virtual, 90:physical:$l_0$}]{\sqrt{\sigma}}
-        \tn[at=(1,2), skin=none, name=j0,
-            ports={90:physical:$r_0$, 0:virtual}]{}
-        \tn[at=(1,3), skin=dot, name=s1, label pos=s,
-            ports={180:virtual, 90:physical:$l_1$}]{\sqrt{\sigma}}
-        \tn[at=(1,4), skin=none, name=j1,
-            ports={90:physical:$r_1$, 0:virtual}]{}
-        \tn[at=(1,5), skin=dots, name=dd, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,6), skin=dot, name=s2, label pos=s,
-            ports={180:virtual, 90:physical:$l_{N-1}$}]{\sqrt{\sigma}}
-        \tn[at=(1,7), skin=none, name=j2,
-            ports={90:physical:$r_{N-1}$, 0:virtual}]{}
-        \tnwire{j0.0}{s1.180}
-        \tnwire{j1.0}{dd.180}
-        \tnwire{dd.0}{s2.180}
-    \end{tenkz}
-\end{center}
 \begin{proof}
     \leanok
     Expanding the trace of the product
@@ -194,9 +147,11 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \begin{proof}
     \leanok
     \uses{thm:prep_transfer_fixed_point_tensor}
-    By Lemma~\ref{thm:prep_transfer_fixed_point_tensor},
-    $\E_{P_\infty}$ is the projection $X\mapsto\tr(X)\,\sigma$, which is
-    idempotent because $\tr\sigma=1$.
+    By Lemma~\ref{thm:prep_transfer_fixed_point_tensor} and $\tr\sigma=1$,
+    \begin{tnmath}
+        \[ \tn{ P_\infty & P_\infty \\ \bar P_\infty & \bar P_\infty } = \tn{ \sigma) & ( & \sigma) & ( \\ & & & }
+            = \tr\sigma\;\tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Normalization of the entangled pair]
@@ -210,7 +165,10 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \begin{proof}
     \leanok
     With $S=\sqrt\sigma$,
-    $\braket{\omega}{\omega}=\sum_{r,l}\overline{S_{rl}}S_{rl}=\tr(S^\dagger S)=\tr\sigma$.
+    \begin{tnmath}
+        \[ \braket{\omega}{\omega} = \tn{ \ulcorner & \sqrt\sigma & \urcorner \\ \llcorner & \overline{\sqrt\sigma} & \lrcorner }
+            = \sum_{r,l}\overline{S_{rl}}S_{rl}=\tr(S^\dagger S)=\tr\sigma . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Regrouping of a ring into its bonds]
@@ -245,7 +203,13 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     $(p_k)_k$ of $\prod_k\overline{\omega_{p_k}}\omega'_{p_k}$ and
     reindexing along the bond regrouping of
     Definition~\ref{def:prep_bond_regrouping} gives
-    $\sum_c\overline{\Omega(c)}\Omega'(c)$. The last statement follows
+    $\sum_c\overline{\Omega(c)}\Omega'(c)$; for $N=3$
+    \begin{tnmath}
+        \[ \braket{\Omega}{\Omega'} = \tn[trace]{ \omega' & \urcorner & \ulcorner & \omega' & \urcorner & \ulcorner & \omega' & \urcorner & \ulcorner \\
+                \bar\omega & \lrcorner & \llcorner & \bar\omega & \lrcorner & \llcorner & \bar\omega & \lrcorner & \llcorner }
+            = \Bigl(\;\tn{ \ulcorner & \omega' & \urcorner \\ \llcorner & \bar\omega & \lrcorner }\;\Bigr)^{\!3} \]
+    \end{tnmath}
+    The last statement follows
     from Lemma~\ref{thm:prep_pair_norm}.
 \end{proof}
 

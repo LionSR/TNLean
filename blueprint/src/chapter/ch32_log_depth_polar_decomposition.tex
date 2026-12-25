@@ -8,12 +8,23 @@
 
 \section{Polar decomposition of a blocked tensor}\label{sec:ldpolar}
 
+\begin{tntensors}
+    \tndeclare{A,A^{[q]},B,B_W,X,X_W}{mps, gray}
+    \tndeclare{\widehat B,M}{gate, gray}
+    \tndeclare{V,V^\dagger,W,W^\dagger,KV,WV}{gate, yellow}     % isometries on the physical leg
+    \tndeclare{P,P_V}{mps, red}                                % the positive part
+    \tndeclare{\Pi}{gate, red}                                 % the projector onto its range
+    \tndeclare{X)}{matrix, gray}
+\end{tntensors}
 The polar decomposition factorizes a rectangular matrix $M\in\C^{m\times k}$
 into a positive semidefinite matrix $P$ and a partial isometry $V$. For a
 tensor $B$ viewed as a linear map from virtual index pairs to physical
 configurations, this factorization yields a positive-part tensor $P$ and a
-partial isometry $V$ on the physical leg, satisfying $\E_B=\E_P$. When $B=A^{[q]}$ is the
-tensor of $q$ blocked sites of a tensor $A$, the periodic states satisfy
+partial isometry $V$ on the physical leg, satisfying $\E_B=\E_P$:
+\begin{tnmath}
+    \[ \tn{ B } = \tn{ V \\ P } \qquad\qquad \E_B = \tn{ B \\ \bar B } = \tn{ P \\ \bar P } = \E_P \]
+\end{tnmath}
+When $B=A^{[q]}$ is the tensor of $q$ blocked sites of a tensor $A$, the periodic states satisfy
 $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
 \cite{Malz2024Preparation}. All states are unnormalized.
 
@@ -71,7 +82,10 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     \lean{Matrix.polarIso_mul_polarPos, Matrix.conjTranspose_polarIso_mul_polarIso}
     \leanok
     \uses{def:ldpolar_matrix}
-    Every complex matrix satisfies $M=VP$ and $V^\dagger V=\Pi$.
+    Every complex matrix satisfies $M=VP$ and $V^\dagger V=\Pi$:
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ V \\ P : gate } \qquad\qquad \tn{ V^\dagger \\ V } = \tn{ \Pi } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -150,7 +164,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     $B^i\in\MN{D}$ is the matrix $\widehat B\in\C^{n\times D^2}$ with entries
     $\widehat B_{i,(\alpha,\beta)}=B^i_{\alpha\beta}$, the matrix of $B$ as a
     map from the virtual pair space $\C^{D^2}$ to the physical space
-    $\C^n$. Conversely, every $R\in\C^{n\times D^2}$ is the physical matrix
+    $\C^n$:
+    \begin{tnmath}
+        \[ \tn{ \widehat B : up=i, down*2={\alpha,\beta} } = \tn[down={\alpha,\beta}]{ \ulcorner & B : up=i & \urcorner } \]
+    \end{tnmath}
+    Conversely, every $R\in\C^{n\times D^2}$ is the physical matrix
     of the tensor $B^i_{\alpha\beta}=R_{i,(\alpha,\beta)}$.
 \end{definition}
 
@@ -197,7 +215,12 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
 \begin{proof}
     \leanok
     Both sides have $(i,(\alpha,\beta))$ entry
-    $\sum_jW_{ij}B^j_{\alpha\beta}$.
+    $\sum_jW_{ij}B^j_{\alpha\beta}$:
+    \begin{tnmath}
+        \[ \tn[down={\alpha,\beta}]{ \ulcorner & B_W : up=i & \urcorner }
+            = \tn[down={\alpha,\beta}]{ & W : up=i & \\ \ulcorner & B & \urcorner }
+            = \tn{ W : up=i \\ \widehat B : down*2={\alpha,\beta} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Transfer map of a rotated tensor]
@@ -207,11 +230,10 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     \leanok
     \uses{def:rotate_physical,def:transfer_map}
     For $W\in\C^{m\times n}$ and every $X\in\MN{D}$,
-    \begin{align}
-        \E_{B_W}(X)
-         & =\sum_{l=0}^{n-1}(B_{W^\dagger W})^l\,X\,(B^l)^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{B_W}(X) = \tn{ B_W & X) \\ \bar B_W & } = \tn{ B & X) \\ W & \\ W^\dagger & \\ \bar B & }
+            = \sum_{l=0}^{n-1}(B_{W^\dagger W})^l\,X\,(B^l)^\dagger. \]
+    \end{tnmath}
     Consequently, if $B_{W^\dagger W}=B$, then $\E_{B_W}=\E_B$.
 \end{lemma}
 \begin{proof}
@@ -239,7 +261,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     \emph{positive-part tensor} of $B$ has physical
     dimension $D^2$ and bond dimension $D$, with
     $(P^k)_{\alpha\beta}=P_{k,(\alpha,\beta)}$; its matrices are the rows of
-    $P$. The \emph{isometric factor} is $V\in\C^{n\times D^2}$.
+    $P$:
+    \begin{tnmath}
+        \[ \tn[down={\alpha,\beta}]{ \ulcorner & P : up=k & \urcorner } = \tn{ P : gate, up=k, down*2={\alpha,\beta} } \]
+    \end{tnmath}
+    The \emph{isometric factor} is $V\in\C^{n\times D^2}$.
 \end{definition}
 
 \begin{lemma}[Physical matrix of the positive-part tensor]
@@ -269,34 +295,13 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     factor $V$ satisfy $B^i=\sum_kV_{ik}P^k$ for every $i$, that is,
     $B=P_V$, with $V^\dagger V=\Pi$, the matrix $P$ positive
     semidefinite, $\Pi$ a Hermitian idempotent, and
-    $\sum_l\Pi_{kl}P^l=P^k$ for every $k$.
+    $\sum_l\Pi_{kl}P^l=P^k$ for every $k$:
+    \begin{tnmath}
+        \[ \tn{ B : up=i, left=\alpha, right=\beta } = \tn{ V : up=i \\ P : left=\alpha, right=\beta } \qquad\qquad
+            \tn{ V^\dagger : up=k \\ V : down=l } = \tn{ \Pi : up=k, down=l } \qquad\qquad
+            \tn{ \Pi : up=k \\ P : left=\alpha, right=\beta } = \tn{ P : up=k, left=\alpha, right=\beta } \]
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: B^i = sum_k V_{ik} P^k, that is, B = P_V.
-    % Source: MSWC24 eq. (8), B = VP, and its Supplemental Material.
-    % Ink-to-index map: the box B has virtual indices alpha (west), beta
-    % (east) and physical index i (up).  On the right, the box P is the
-    % positive-part tensor with the same virtual indices and physical
-    % index k in {0, ..., D^2-1}; the pill V is the isometric factor, a
-    % matrix from the index k to the physical index i.
-    % Contraction set: the vertical wire between V and P is k.
-    % Boundary signature: (alpha, beta, i open) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[skin=box, ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    90:physical:$i$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none, align=2]
-        \tn[at=(1,1), skin=pill, name=V,
-            ports={90:physical:$i$, 270:physical}]{V}
-        \tn[at=(2,1), skin=box, name=P,
-            ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    90:physical}]{P}
-        \tnwire{V.270}{P.90}
-    \end{tenkz}
-\end{center}
 \begin{proof}
     \leanok
     \uses{lem:ldpolar_physical_matrix_bij,lem:ldpolar_physical_matrix_rotate,lem:ldpolar_pos_tensor_matrix,thm:ldpolar_pos,thm:ldpolar_support,thm:ldpolar_decomposition}
@@ -324,9 +329,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_tensor_decomposition,thm:ldpolar_transfer_rotate}
-    By Lemma~\ref{thm:ldpolar_tensor_decomposition}, $B=P_V$; since
-    $V^\dagger V=\Pi$ and $P_\Pi=P$, Lemma~\ref{thm:ldpolar_transfer_rotate}
-    gives $\E_{P_V}=\E_P$.
+    By Lemma~\ref{thm:ldpolar_tensor_decomposition}, $B=P_V$, $V^\dagger V=\Pi$ and $P_\Pi=P$, so
+    Lemma~\ref{thm:ldpolar_transfer_rotate} gives
+    \begin{tnmath}
+        \[ \tn{ B \\ \bar B } = \tn{ P \\ V \\ V^\dagger \\ \bar P } = \tn{ P \\ \Pi \\ \bar P } = \tn{ P \\ \bar P } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Polar factors of a rotated tensor]
@@ -342,7 +349,11 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     Let $X$ be a tensor with isometric factor $V$, positive-part tensor $P$ and
     support projector $\Pi$, and let $W$ be a matrix on its physical leg with
     $X_{W^\dagger W}=X$. Then $X_W$ has isometric factor $WV$, positive-part
-    tensor $P$ and support projector $\Pi$. In particular, relabelling the
+    tensor $P$ and support projector $\Pi$:
+    \begin{tnmath}
+        \[ \tn{ X_W } = \tn{ W \\ X } = \tn{ W \\ V \\ P } = \tn{ WV \\ P } \]
+    \end{tnmath}
+    In particular, relabelling the
     physical index of $X$ by a bijection relabels the rows of $V$ and does not
     change $P$ or $\Pi$.
 \end{lemma}
@@ -452,7 +463,10 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
     \leanok
     \uses{def:ldpolar_tensor,def:blocked_tensor,def:transfer_map}
     Let $A$ be a tensor and $P$ the positive-part tensor of the blocked
-    tensor $A^{[q]}$. Then $\E_P=\E_A^q$.
+    tensor $A^{[q]}$. Then $\E_P=\E_A^q$:
+    \begin{tnmath}
+        \[ \tn{ P \\ \bar P } = \tn{ \{ A & A & \cdots & A \}^{q} \\ \bar A & \bar A & \cdots & \bar A } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -478,7 +492,12 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
         \Big(\prod_{j=0}^{M-1}V_{\sigma_j\tau_j}\Big)\,V^{(M)}(P)_\tau,
         \notag
     \end{align}
-    that is, $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$. Before
+    that is, $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{[q]} : up=\sigma_0 & A^{[q]} : up=\sigma_1 & \cdots & A^{[q]} : up=\sigma_{M-1} }
+            = \tn[trace]{ V : up=\sigma_0 & V : up=\sigma_1 & \cdots & V : up=\sigma_{M-1} \\ P & P & \cdots & P } \]
+    \end{tnmath}
+    Before
     normalization, this writes the state as $V^{\otimes M}$ applied to the
     state $\ket{\phi_{\mathrm{pos}}}$ of the positive parts of
     \cite[eq.~(18)]{Malz2024Preparation}. It is the identity

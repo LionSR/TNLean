@@ -1,6 +1,13 @@
 \section{Inhomogeneous long-range correlated states}
 \label{sec:ldp_inhomogeneous_long_range}
 
+\begin{tntensors}
+    \tndeclare{X_0,X_1,X_{M-1}}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j^0,\omega_j^{M-2},\omega_j^{M-1}}{matrix, orange}
+    \tndeclare{\Omega_0,\Omega_1,\Omega_{M-1},\Omega_0^j,\Omega_0^i,\Omega_1^j,\Omega_1^i}{matrix, orange}
+    \tndeclare{W_0,W_1,W_{M-1},E_{\ell_0},E_{\ell_1},E_{\ell_2}}{mps, yellow, up[heavy]}
+\end{tntensors}
+
 The concluding sentence of the paragraph ``Long-range MPS using measurements''
 in~\cite{Malz2024Preparation} extends the construction to inhomogeneous
 long-range correlated matrix product states by comparison with the short-range
@@ -99,7 +106,13 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     unitaries in parallel and then the block unitaries implementing $X_k$ from
     Lemma~\ref{thm:ldp_isometric_extension_unitary}. The same block unitaries
     act on every label, preserving the amplitudes by linearity
-    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}). The three depths
+    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}), so the result is
+    \begin{tnmath}
+        \[ \ket\psi = \sum_{j=0}^{b-1}\alpha_j\;
+            \tn[trace]{ & X_0 & & & X_1 & & & & X_{M-1} & \\
+                \omega_j^{M-1} & \lrcorner & \llcorner & \omega_j^0 & \lrcorner & \llcorner & \cdots & \omega_j^{M-2} & \lrcorner & \llcorner } \]
+    \end{tnmath}
+    The three depths
     are bounded by $C_gL$, $K_w$ and $C_bL$, independently of $N$ and $M$.
 \end{proof}
 
@@ -125,11 +138,14 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
               $\sigma\mapsto E_{\ell_k}(\sigma)Z_k$.
         \item For matrices $W_k\colon\C^{D^2}\to\C^{d^{\ell_k}}$ and pairs
               $\omega^k$,
-              \begin{align*}
-                  \Bigl\langle\sigma\Bigm|\Bigl(\bigotimes_{k=0}^{M-1}W_k\Bigr)
-                  \bigotimes_{k=0}^{M-1}\omega^k\Bigr\rangle
-                  =\tr\prod_{k=0}^{M-1}W_k(\sigma_k)\Omega_k,
-              \end{align*}
+              \begin{tnmath}
+                  \begin{align*}
+                      \Bigl\langle\sigma\Bigm|\Bigl(\bigotimes_{k=0}^{M-1}W_k\Bigr)
+                      \bigotimes_{k=0}^{M-1}\omega^k\Bigr\rangle
+                       & =\tr\prod_{k=0}^{M-1}W_k(\sigma_k)\Omega_k \\
+                       & = \tn[trace]{ W_0 : up=\sigma_0 & \Omega_0 & W_1 : up=\sigma_1 & \Omega_1 & \cdots & W_{M-1} : up=\sigma_{M-1} & \Omega_{M-1} },
+                  \end{align*}
+              \end{tnmath}
               where $W_k(\sigma_k)_{lr'}=\langle\sigma_k|W_k|l,r'\rangle$ and
               $(\Omega_k)_{r'l}=\omega^k(r',l)$.
         \item If consecutive blocks are merged, the blocked tensor of a merged
@@ -162,9 +178,16 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
 \end{lemma}
 \begin{proof}\leanok
     The entries of each $E_{\ell_a}$ are orthonormal, since distinct pairs of
-    bond indices are placed as distinct configurations. Summing over the first
-    block forces equal left indices and equal indices at the first cut, and the
-    first pair contributes $\delta_{ij}$. Induct on $m$.
+    bond indices are placed as distinct configurations. Hence, for $m=3$,
+    \begin{tnmath}
+        \begin{align*}
+             & \tn[left={l',l}, right={r',r}]{ E_{\ell_0} & \Omega_0^j & E_{\ell_1} & \Omega_1^j & E_{\ell_2} \\
+                \bar E_{\ell_0} & \bar\Omega_0^i & \bar E_{\ell_1} & \bar\Omega_1^i & \bar E_{\ell_2} } \\
+             & \qquad = \tn[left={l',l}, right={r',r}]{ ) & ( & \Omega_0^j & ) & ( & \Omega_1^j & ) & ( \\ & & \bar\Omega_0^i & & & \bar\Omega_1^i & & }
+            = \delta_{ij}\, \tn[left={l',l}, right={r',r}]{ ) & ( \\ & }
+        \end{align*}
+    \end{tnmath}
+    and the general case follows by induction on $m$.
 \end{proof}
 
 \begin{lemma}[One-round preparation from coherent products of inhomogeneous pairs]

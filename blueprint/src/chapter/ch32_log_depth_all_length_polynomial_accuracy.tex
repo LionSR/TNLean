@@ -1,6 +1,11 @@
 \subsection{Polynomial accuracy at every sufficiently large length}
 \label{subsec:ldp_all_length_polynomial_accuracy}
 
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_M}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_\rho}{matrix, orange}
+\end{tntensors}
+
 \begin{definition}[The prescribed remainder-absorbing construction]%
     \label{def:ldp_all_length_polynomial_state}
     \lean{MPSPreparation.polynomialBlockLength,
@@ -20,11 +25,12 @@
     Let $V_k$ be the partial isometry in the polar decomposition of
     the tensor on the $k$th block,
     and let $\omega_\rho$ be the fixed-point pair. Define
-    \begin{align}
-        \psi_{N,\eta}=\left(\bigotimes_{k=1}^{M}V_k\right)
-        \left(\bigotimes_{k=1}^{M}\omega_\rho\right).
-        \label{eq:ldp_all_length_polynomial_state}
-    \end{align}
+    \begin{tnmath}
+        \[ \psi_{N,\eta}=\left(\bigotimes_{k=1}^{M}V_k\right)
+            \left(\bigotimes_{k=1}^{M}\omega_\rho\right)
+            = \tn[trace]{ & V_1 & & & V_2 & & & & V_M & \\
+                \omega_\rho & \lrcorner & \llcorner & \omega_\rho & \lrcorner & \llcorner & \cdots & \omega_\rho & \lrcorner & \llcorner } \]
+    \end{tnmath}
     If $q>N$, let $\psi_{N,\eta}$ be the normalized periodic state itself, extending the prescription to short chains via the
     one-block preparation theorem.
 \end{definition}

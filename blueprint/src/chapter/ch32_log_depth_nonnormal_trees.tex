@@ -1,6 +1,13 @@
 \section{Non-normal canonical states in double-logarithmic depth}
 \label{sec:ldp_nonnormal_trees}
 
+\begin{tntensors}
+    \tndeclare{V_{\ell_1},V_{\ell_2},V_{\ell_M}}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{\widehat\phi_N}{state, gray, up[heavy]}
+    \tndeclare{\widehat V_N}{gate, yellow, up[heavy]}          % a whole tree of isometries
+    \tndeclare{\eta_N}{state, orange}
+\end{tntensors}
 The paragraph ``Tree-RG circuit with measurements'' of
 \cite{Malz2024Preparation} gives double-logarithmic depth for short-range
 correlated states. Its paragraph ``Long-range MPS using measurements''
@@ -46,10 +53,14 @@ already proves the all-length statement in this form.
     Let the pairs $\omega_j$ be orthonormal and $\sum_j|\alpha_j|^2=1$.
     Assume that, for the number $M$ of blocks, each product of the
     cyclic pairs $\omega_j$ is supported on $S^M$. Then
-    \begin{align*}
-        \sum_j\alpha_j\Bigl(\bigotimes_kV_{\ell_k}\Bigr)
-        \bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}
-    \end{align*}
+    \begin{tnmath}
+        \begin{align*}
+             & \sum_j\alpha_j\Bigl(\bigotimes_kV_{\ell_k}\Bigr)
+            \bigotimes_k\ket{\omega_j}_{R_kL_{k+1}} \\
+             & \qquad = \sum_j\alpha_j\;\tn[trace]{ & V_{\ell_1} & & & V_{\ell_2} & & & & V_{\ell_M} & \\
+                \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }
+        \end{align*}
+    \end{tnmath}
     is prepared in quantum depth at most $C(h+1)$.
 \end{lemma}
 \begin{proof}
@@ -101,32 +112,16 @@ already proves the all-length statement in this form.
     depth $C(h+1)$ has the required bound. For $N<4s$, exact synthesis
     on finitely many possible lengths is absorbed into the constant,
     since $\log(1+\log(N/\varepsilon))\ge\log(1+\log2)>0$.
-
-    % Formula: normalized target = Vhat_N eta_N on the one-block support.
-    % Source: supported polar factorization and the exact one-block pair.
-    % Boundary signature on each side: no input and one H_N physical output.
-    % Internal contraction: a chi-dimensional supported root state into Vhat_N.
-    % Vhat_N is the entire bounded-leaf tree, never a free N-site gate.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={90:physical:$\mathcal H_N$}]{\widehat\phi_N}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=tree,
-                    ports={90:physical:$\mathcal H_N$,270:virtual}]{\widehat V_N}
-                \tn[at=(2,1), skin=box, name=root,
-                    ports={90:virtual:$\C^\chi$}]{\eta_N}
-                \tnwire{root.90}{tree.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    Here $\widehat\phi_N=\phi_N/\|\phi_N\|$, and $\eta_N$ is the
+    The normalized target of the one-block case is
+    \begin{tnmath}
+        \[ \tn{ \widehat\phi_N : up=\mathcal H_N } = \tn{ \widehat V_N : up=\mathcal H_N \\ \eta_N } \]
+    \end{tnmath}
+    Here $\widehat\phi_N=\phi_N/\|\phi_N\|$, and $\eta_N\in\C^\chi$ is the
     normalized supported one-block input, including
-    the cyclic ordering of the two virtual legs. The box $\widehat V_N$
-    denotes the entire bounded-leaf tree, not one free $N$-site gate.
+    the cyclic ordering of the two virtual legs. The isometry $\widehat V_N$
+    is the entire bounded-leaf tree, not one free $N$-site gate.
+
+
 \end{proof}
 
 \begin{lemma}[Non-normal canonical preparation in double-logarithmic depth]

@@ -11,6 +11,11 @@
 
 \subsection{Weights with a phase}\label{sec:ldp_complex_weights}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{K_{j,k},L_j}{gate, yellow, wide=2, down[blue]}
+\end{tntensors}
+
 For blocks of multiplicity one write $\mu_j=\lvert\mu_j\rvert u_j$ with
 $\lvert u_j\rvert=1$. The blocked map is $B=B_0U$, where $B_0$ is the blocked map
 for the weights $\lvert\mu_j\rvert$ and the diagonal unitary $U$ multiplies the
@@ -192,7 +197,10 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
               projector of $Q$, then $WY=0$.
         \item $L_j^\dagger K_{j,k}=(\mu_{j,k}^q/c_j)\mathbf 1$, and
               $L_{j'}^\dagger K_{j,k}=0$ for $j'\neq j$.
-        \item $VK_{j,k}=(\mu_{j,k}^q/c_j)\,VL_j$.
+        \item $VK_{j,k}=(\mu_{j,k}^q/c_j)\,VL_j$,
+              \begin{tnmath}
+                  \[ \tn{ V & \\ K_{j,k} & } = \frac{\mu_{j,k}^q}{c_j}\;\tn{ V & \\ L_j & }. \]
+              \end{tnmath}
         \item For any matrices $\sigma_j$ and coefficients $\alpha_j$, with
               $\ket{\Omega_j}$ the product of the pairs of $\sigma_j$ over $M$ sites,
               \begin{align*}

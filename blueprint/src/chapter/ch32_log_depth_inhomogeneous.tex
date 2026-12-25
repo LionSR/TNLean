@@ -1,6 +1,20 @@
 \section{Inhomogeneous short-range correlated states}
 \label{sec:ldp_inhomogeneous}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_N,A_{o_k+1},A_{o_k+2},A_{o_k+\ell_k}}{mps, gray}
+    \tndeclare{B,B_k,B_1,B_2,B_M}{mps, gray, up[heavy]}                    % the blocked tensors
+    \tndeclare{P,P_1,P_2,P_M,P_k}{mps, red}                                % their positive parts
+    \tndeclare{W,W_1,W_2,W_3,W_k,V_1,V_2,V_M,V_k}{gate, yellow, up[heavy]} % and isometries
+    \tndeclare{W_k^\dagger,W_1^\dagger,W_2^\dagger,W_3^\dagger}{gate, yellow, down[heavy]}
+    \tndeclare{V}{isometry, yellow, wide=4}
+    \tndeclare{T}{gate, yellow}
+    \tndeclare{X_1,X_2,X_q}{mps, yellow}                                   % isometries from the right to the left and up
+    \tndeclare{\omega^1,\omega^2,\omega^M,\omega^{M-1}}{matrix, orange}
+    \tndeclare{x,y,\bar x}{state, gray, wide=3}
+    \tndeclare{w_0}{gate, orange}
+\end{tntensors}
+
 The paragraph ``Inhomogeneous short-range correlated MPS''
 of~\cite{Malz2024Preparation} extends the preparation to matrix product states
 that are not translation invariant. After blocking, the positive parts of the
@@ -42,13 +56,20 @@ genuinely required.
     \uses{def:ldp_block_isometry_state}
     Let $A_1,\dots,A_N$ be tensors of physical dimension $d$ and bond dimension
     $D$, one on each site of a ring of $N$ sites, and let
-    $\ket{\phi_N}=\sum_s\Tr(A_1^{s_1}\cdots A_N^{s_N})\ket s$ be their state.
+    \begin{tnmath}
+        \[ \ket{\phi_N}=\sum_s\Tr(A_1^{s_1}\cdots A_N^{s_N})\ket s = \tn[trace]{ A_1 & A_2 & \cdots & A_N } \]
+    \end{tnmath}
+    be their state.
     Cut the ring into $M\ge1$ consecutive blocks of lengths
     $\ell_1,\dots,\ell_M$ as in Definition~\ref{def:ldp_block_isometry_state}.
     The blocked tensor $B_k$ of block $k$ has physical dimension $d^{\ell_k}$ and
     the matrices
     $B_k^{s_{o_k+1}\cdots s_{o_k+\ell_k}}=A_{o_k+1}^{s_{o_k+1}}\cdots
-        A_{o_k+\ell_k}^{s_{o_k+\ell_k}}$. When all tensors are equal to $A$, it is
+        A_{o_k+\ell_k}^{s_{o_k+\ell_k}}$:
+    \begin{tnmath}
+        \[ \tn{ B_k } = \tn{ A_{o_k+1} & A_{o_k+2} & \cdots & A_{o_k+\ell_k} } \]
+    \end{tnmath}
+    When all tensors are equal to $A$, it is
     the $\ell_k$-site blocked tensor $\mathcal B_{\ell_k}$ of $A$.
 \end{definition}
 
@@ -68,12 +89,11 @@ genuinely required.
     physical dimension $D^2$ and bond dimension $D$ as in
     Lemma~\ref{thm:ldpolar_tensor_decomposition}. The state of the positive
     parts on the $M$ blocks is
-    \begin{align}
-        \ket{\phi_{\mathrm{pos}}}
-         & =\sum_{\tau}\Tr\bigl(P_1^{\tau_1}\cdots P_M^{\tau_M}\bigr)
-        \ket{\tau_1\cdots\tau_M},
-        \label{eq:ldp_chain_pos_state}
-    \end{align}
+    \begin{tnmath}
+        \[ \ket{\phi_{\mathrm{pos}}}
+            =\sum_{\tau}\Tr\bigl(P_1^{\tau_1}\cdots P_M^{\tau_M}\bigr)
+            \ket{\tau_1\cdots\tau_M} = \tn[trace]{ P_1 & P_2 & \cdots & P_M }, \]
+    \end{tnmath}
     the state of \cite[eq.~(18)]{Malz2024Preparation}. For vectors
     $\omega^1,\dots,\omega^M$ on $\C^D\otimes\C^D$ let
     $\ket\Omega=\bigotimes_{k=1}^M\ket{\omega^k}_{R_kL_{k+1}}$, the pair
@@ -82,7 +102,13 @@ genuinely required.
     product state of Definition~\ref{def:prep_pair_product_state}. The state
     $(\bigotimes_kV_k)\ket\Omega$ has the coefficient
     $\sum_c\prod_k\bra{s_k}V_k\ket{c_k}\,\Omega(c)$ at the configuration $s$
-    read block by block; for equal tensors and equal pairs it is the state
+    read block by block,
+    \begin{tnmath}
+        \[ \Bigl(\bigotimes_kV_k\Bigr)\ket\Omega
+            = \tn[trace]{ & V_1 : wide=2, up=none, up[heavy] & & & V_2 : wide=2, up=none, up[heavy] & & & & V_M : wide=2, up=none, up[heavy] & \\
+                \omega^M & \lrcorner & \llcorner & \omega^1 & \lrcorner & \llcorner & \cdots & \omega^{M-1} & \lrcorner & \llcorner }. \]
+    \end{tnmath}
+    For equal tensors and equal pairs it is the state
     $\ket{\psi_{\ell,\omega}}$ of Definition~\ref{def:ldp_block_isometry_state}.
 \end{definition}
 
@@ -92,16 +118,19 @@ genuinely required.
         MPSPreparation.chainState_eq_blockIsoVector}
     \leanok
     \uses{def:ldp_chain_pos_state}
-    For every cutting of the ring into blocks,
+    For every partition of the ring into blocks,
     $\ket{\phi_N}=(\bigotimes_{k=1}^MV_k)\ket{\phi_{\mathrm{pos}}}$.
 \end{lemma}
 \begin{proof}
     \leanok
     The coefficient of $\ket{\phi_N}$ at $s$ is
     $\Tr(B_1^{s_1}\cdots B_M^{s_M})$ with $s_k$ the configuration of block $k$.
-    Substituting $B_k^{s_k}=\sum_{\tau_k}\bra{s_k}V_k\ket{\tau_k}P_k^{\tau_k}$
-    and expanding the product gives
-    $\sum_\tau\prod_k\bra{s_k}V_k\ket{\tau_k}\Tr(P_1^{\tau_1}\cdots P_M^{\tau_M})$.
+    Substituting $B_k^{s_k}=\sum_{\tau_k}\bra{s_k}V_k\ket{\tau_k}P_k^{\tau_k}$,
+    \begin{tnmath}
+        \[ \ket{\phi_N} = \tn[trace]{ B_1 & B_2 & \cdots & B_M }
+            = \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_1 & P_2 & \cdots & P_M }
+            = \Bigl(\bigotimes_kV_k\Bigr)\ket{\phi_{\mathrm{pos}}} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The isometries preserve overlaps]
@@ -126,7 +155,7 @@ genuinely required.
          & =\sum_{a,b}\overline{x(a)}\,y(b)\prod_k(W_k^\dagger W_k)_{a_kb_k}.
         \label{eq:ldp_chain_block_gram}
     \end{align}
-    For every chain and every cutting into blocks,
+    For every chain and every partition into blocks,
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert$; no injectivity is
     assumed.
     Suppose every blocked tensor $B_k$ is injective on a set $S_k$ of bond
@@ -157,15 +186,20 @@ genuinely required.
 \begin{proof}
     \leanok
     \uses{thm:ldp_chain_state_eq_pos,thm:ldpolar_tensor_injective_on,thm:ldpolar_tensor_decomposition,lem:ldp_block_isometry_state_overlap,def:prep_bond_regrouping}
-    Expanding both vectors and summing over the configurations $s=(s_k)_k$
-    factor by factor gives (\ref{eq:ldp_chain_block_gram}), since
+    Contracting the sites one by one, for $M=3$
+    \begin{tnmath}
+        \[ \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)x, \Bigl(\bigotimes_kW_k\Bigr)y\Bigr\rangle
+            = \tn{ \bar x & & \\ W_1^\dagger & W_2^\dagger & W_3^\dagger \\ W_1 & W_2 & W_3 \\ y & & } \]
+    \end{tnmath}
+    gives (\ref{eq:ldp_chain_block_gram}), since
     $\sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}=(W_k^\dagger W_k)_{ab}$. For
     the norm, $\ket{\phi_N}=(\bigotimes_kV_k)\ket{\phi_{\mathrm{pos}}}$ by
     Lemma~\ref{thm:ldp_chain_state_eq_pos}, and
     $V_k^\dagger V_k=\Pi_k$ by Lemma~\ref{thm:ldpolar_tensor_decomposition};
     by (\ref{eq:ldp_chain_block_gram}) the squared norm of $\ket{\phi_N}$ is
-    $\sum_{a,b}\overline{\phi_{\mathrm{pos}}(a)}\phi_{\mathrm{pos}}(b)
-        \prod_k(\Pi_k)_{a_kb_k}$, and
+    \[ \sum_{a,b}\overline{\phi_{\mathrm{pos}}(a)}\phi_{\mathrm{pos}}(b)
+        \prod_k(\Pi_k)_{a_kb_k}, \]
+    and
     $\sum_b\prod_k(\Pi_k)_{a_kb_k}\phi_{\mathrm{pos}}(b)=\phi_{\mathrm{pos}}(a)$
     because $\sum_l(\Pi_k)_{jl}P_k^l=P_k^j$, expanding the trace as in
     Lemma~\ref{lem:ldp_block_isometry_state_overlap}.
@@ -330,7 +364,12 @@ genuinely required.
     $b_{p-1}\times b_p$ matrices $X_p^i$ with $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$
     for every $p$, such that
     $\bra{i_1\cdots i_q}V\ket{\pi(x)}=(X_1^{i_1}\cdots X_q^{i_q})_{1x}$ for every
-    $x<\lvert S\rvert$, recovering Lemma~\ref{thm:ldp_sequential_factorization}
+    $x<\lvert S\rvert$,
+    \begin{tnmath}
+        \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=\pi(x) & & & }
+            = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x }, \]
+    \end{tnmath}
+    recovering Lemma~\ref{thm:ldp_sequential_factorization}
     when $S$ is the set of all pairs.
 \end{lemma}
 \begin{proof}
@@ -357,7 +396,12 @@ genuinely required.
     families of $b_{p-1}\times b_p$ matrices $X_p^i$ with
     $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$ for every $p$, such that
     $\bra{i_1\cdots i_q}VT\ket x=(X_1^{i_1}\cdots X_q^{i_q})_{1x}$ for every
-    $x<r$. For $q\ge1$, this establishes the claim of the footnote
+    $x<r$:
+    \begin{tnmath}
+        \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q & & & \\ \coarse{4} T : down=x }
+            = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x } \]
+    \end{tnmath}
+    For $q\ge1$, this establishes the claim of the footnote
     of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation} that the
     derivation of \cite[eqs.~(13)--(15)]{Malz2024Preparation} remains valid for
     non-injective $B$, with $P^{-1}$ read as a pseudo-inverse. Although the source
@@ -513,8 +557,14 @@ genuinely required.
     $\ket{0\cdots0,l,r}$ in $r_1(q-2r_1)$ SWAP gates. The unitary for $G$ then
     acts on the last $2r_1$ sites as a product of at most $K_g$ gates by
     Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint},
-    and the staircase of Lemma~\ref{lem:seqanc_staircase} follows, with at most
-    $K_0+(q-2r_1)K_1$ gates. The total is
+    and the staircase $S$ of Lemma~\ref{lem:seqanc_staircase} follows, with at most
+    $K_0+(q-2r_1)K_1$ gates:
+    \begin{tnmath}
+        \[ U\ket{l,0\cdots0,r} = \circuit{ |l\rangle : right=/ & P_\tau : tall=3, yellow & & S : tall=3, yellow & \\
+            |0\cdots0\rangle : right=/ & & G : tall=2, yellow & & \\
+            |r\rangle : right=/ & & & & } \]
+    \end{tnmath}
+    The total is
     \begin{align}
         K_0+(q-2r_1)K_1+K_g+r_1(q-2r_1)
          & \le(K_0+K_1+r_1+K_g)\,q,
@@ -582,10 +632,17 @@ genuinely required.
     \leanok
     \uses{lem:ldp_block_isometry_state_overlap,thm:ldpolar_tensor_decomposition,thm:ldp_chain_block_iso_inner}
     Expanding the inner product over the configurations read block by block,
-    $\sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}=\delta_{ab}$ factor by factor
-    gives $\langle x,y\rangle$, as in
+    \begin{tnmath}
+        \[ \sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}
+            = \tn{ W_k^\dagger : up=a \\ W_k : down=b } = \delta_{ab} \]
+    \end{tnmath}
+    factor by factor gives $\langle x,y\rangle$, as in
     Lemma~\ref{lem:ldp_block_isometry_state_overlap}. If $W_k\Pi_k=V_k$, then
-    $W_kP_k=W_k\Pi_kP_k=V_kP_k=B_k$, and expanding the trace as in
+    $W_kP_k=W_k\Pi_kP_k=V_kP_k=B_k$,
+    \begin{tnmath}
+        \[ \tn{ W_k \\ P_k } = \tn{ V_k \\ P_k } = \tn{ B_k }, \]
+    \end{tnmath}
+    and expanding the trace as in
     Lemma~\ref{thm:ldp_chain_state_eq_pos} gives
     $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$; with
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert$ from
@@ -788,8 +845,11 @@ genuinely required.
     For $d\ge2$ and $N\ge2\lceil\log_dD\rceil$, a single block with positive-part state
     $\phi_{\mathrm{pos}}$ has as its normalized vector a single unit pair on
     $\mathbb C^D\otimes\mathbb C^D$, with its two indices interchanged to
-    match the cyclic contraction. The block isometry satisfies $WP=B$, so
-    it sends that pair to $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
+    match the cyclic contraction. The block isometry satisfies $WP=B$,
+    \begin{tnmath}
+        \[ \ket{\phi_N} = \tn[trace]{ B } = \tn[trace]{ W \\ P }, \]
+    \end{tnmath}
+    so it sends that pair to $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     For $2\le N<2\lceil\log_dD\rceil$, bounded-dimensional synthesis gives a constant depth
     $K$ depending only on $d,D$, so $C=\max(C_0,K)$ suffices across all $N$.
     One-site states and states with $d=1$ are product states and need no gates.
@@ -845,7 +905,11 @@ genuinely required.
     $A_k^a=w_{k,a}\ket{a}\bra{a}$ for $a\in\{0,1\}$ and each site $k$ of the
     ring, i.e., $A_0^0=\operatorname{diag}(c,0)$,
     $A_0^1=\operatorname{diag}(0,s)$, and $A_k^0=\operatorname{diag}(1,0)$,
-    $A_k^1=\operatorname{diag}(0,1)$ for $k\neq0$.
+    $A_k^1=\operatorname{diag}(0,1)$ for $k\neq0$. With $w_0=\operatorname{diag}(c,s)$,
+    \begin{tnmath}
+        \[ \tn{ A_0 : mps, gray } = \tn{ w_0 \\ \bullet : left, right, up, down=none } \qquad\qquad
+            \tn{ A_k : mps, gray } = \tn{ \bullet : left, right, up, down=none } \quad (k\neq0) \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[State and pair approximation of the skewed GHZ chain]
@@ -872,8 +936,12 @@ genuinely required.
     Any positive-length ordered product of the diagonal matrix units
     $w_{k,a}\ket{a}\bra{a}$ vanishes unless every physical index equals a
     common label $a$, where it equals $(\prod_k w_{k,a})\ket{a}\bra{a}$.
-    Taking the trace around the ring gives~(\ref{eq:ldp_skewed_ghz_state}),
-    whose norm is $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance} since
+    Taking the trace around the ring,
+    \begin{tnmath}
+        \[ \ket{\phi_N(s)} = \tn[trace]{ w_0 & | & & | \\
+            \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none } \]
+    \end{tnmath}
+    gives~(\ref{eq:ldp_skewed_ghz_state}), whose norm is $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance} since
     $(1-s^2)+s^2=1$.
 
     On any block $k$ of length $\ell_k>0$, the same product formula shows that
