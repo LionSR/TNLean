@@ -298,42 +298,59 @@ theorem dist_le_or_le_dist_of_isTrueVertex_homogenize {κ : Type*} {n t : ℝ} (
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
 
-/-- **The point treatment satisfies the plane conditions of Lemma 6.3.** Let `g` be an unmodified
-guide of the repainting of the block `S` of side `n`, let `g₁` and `g₂` be the readings along `v`
-of `g` homogenized to `L₀` on the open squares of radius `t` about the grid corners of `M₁` and
-of `M₂`, two sets that differ at most at `Q₀` (a treatment adds `Q₀`, its removal removes it),
-and let `V`, `V'` be finite sets of true vertices of `g₁`, `g₂` with the same points at distance
-at least `n - t` from `Q₀`. Let the holes have radius `r`, the patches radius
-`u`, with `2 t + 6 r + 3 u < n`. Suppose that `g₁` and `g₂` satisfy the two-owner condition for
-footprints of radius `2 u` in a set `W` containing the ball of radius `t + 2 r + 3 u` about `Q₀`,
-outside the open inner holes at sets of centers `H ⊆ V` and `H' ⊆ V'`, and that the list `P`
-contains the owners in that ball and the tag holders at the centers within `t` of `Q₀`. Then
+/-- **The setting of a point treatment.** The function `g` is an unmodified guide of the
+repainting of the block `S` of side `n`, and `g₁`, `g₂` are the readings along `v` of `g`
+homogenized to `L₀` on the open squares of radius `t` about the grid corners of `M₁` and of `M₂`,
+two sets that differ at most at `Q₀` (a treatment adds `Q₀`, its removal removes it). The finite
+sets `V`, `V'` consist of true vertices of `g₁`, `g₂` and have the same points at distance at least
+`n - t` from `Q₀`. The holes have radius `r` and are pairwise disjoint, the patches have radius `u`,
+with `2 t + 6 r + 3 u < n`, and `g₁` and `g₂` satisfy the two-owner condition for footprints of
+radius `2 u` in a set `W` containing the ball of radius `t + 2 r + 3 u` about `Q₀`, outside the
+open inner holes at sets of centers `H ⊆ V` and `H' ⊆ V'`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339 and 481–505. -/
+structure PointTreatmentSetting {n : ℝ} (hn : 0 < n) (t r u : ℝ) (lab : ℤ × ℤ → κ) (S : ℤ × ℤ)
+    (B : κ) (g : ℝ × ℝ → κ) (M₁ M₂ : Finset (ℤ × ℤ)) (Q₀ : ℤ × ℤ) (L₀ : κ) (v : ℝ × ℝ)
+    (g₁ g₂ : ℝ × ℝ → κ) (V V' : Finset (ℝ × ℝ)) (hole patch : ℝ × ℝ → SquarePatch pos q)
+    (W H H' : Set (ℝ × ℝ)) : Prop where
+  square_pos : 0 < t
+  hole_pos : 0 < r
+  radius_pos : 0 < u
+  separation : 2 * t + 6 * r + 3 * u < n
+  guide : (blockBaseline hn lab S B).IsUnmodifiedGuide g
+  marks : ∀ Q, Q ≠ Q₀ → (Q ∈ M₁ ↔ Q ∈ M₂)
+  reading₁ : IsDisplacedReading g₁ (homogenize (⋃ Q ∈ M₁, ball (blockCorner n Q) t) L₀
+    (shiftGuide (blockCorner n S) g)) v
+  reading₂ : IsDisplacedReading g₂ (homogenize (⋃ Q ∈ M₂, ball (blockCorner n Q) t) L₀
+    (shiftGuide (blockCorner n S) g)) v
+  isTrueVertex₁ : ∀ c ∈ V, IsTrueVertex g₁ c
+  isTrueVertex₂ : ∀ c ∈ V', IsTrueVertex g₂ c
+  mem_iff : ∀ c, n - t ≤ dist c (blockCorner n Q₀) → (c ∈ V ↔ c ∈ V')
+  hole_eq : ∀ z, (hole z).center = z ∧ (hole z).scale = r
+  patch_eq : ∀ z, (patch z).center = z ∧ (patch z).scale = u
+  pairwise₁ : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer
+  pairwise₂ : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer
+  ball_subset : closedBall (blockCorner n Q₀) (t + 2 * r + 3 * u) ⊆ W
+  centers₁ : ∀ c ∈ H, c ∈ V
+  centers₂ : ∀ c ∈ H', c ∈ V'
+  twoOwners₁ : HasTwoOwnerFootprints g₁ W H r (2 * u)
+  twoOwners₂ : HasTwoOwnerFootprints g₂ W H' r (2 * u)
+
+/-- **The point treatment satisfies the plane conditions of Lemma 6.3.** In the setting
+`PointTreatmentSetting`, suppose that the list `P` contains the owners in the ball of radius
+`t + 2 r + 3 u` about `Q₀` and the tag holders at the centers within `t` of `Q₀`. Then
 there is a rewrite from the frame of `g₁` with holes at `V` to the frame of `g₂` with holes at
 `V'`, with patches on a net over the ball of radius `t + 2 r` about `Q₀`, satisfying the plane
 conditions of Lemma 6.3; it has at most `(2 (t + 2 r + u) / u + 1)²` patches.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339 and 481–505; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–207. -/
-theorem exists_pointTreatment_planeConditions {n t r u : ℝ} (hn : 0 < n) (ht : 0 < t)
-    (hr : 0 < r) (hu : 0 < u) (hsep : 2 * t + 6 * r + 3 * u < n) {lab : ℤ × ℤ → κ}
-    {S : ℤ × ℤ} {B : κ} {g : ℝ × ℝ → κ} (hg : (blockBaseline hn lab S B).IsUnmodifiedGuide g)
-    {M₁ M₂ : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ) (hM : ∀ Q, Q ≠ Q₀ → (Q ∈ M₁ ↔ Q ∈ M₂)) (L₀ : κ)
-    {v : ℝ × ℝ} {g₁ g₂ : ℝ × ℝ → κ}
-    (hg₁ : IsDisplacedReading g₁ (homogenize (⋃ Q ∈ M₁, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v)
-    (hg₂ : IsDisplacedReading g₂ (homogenize (⋃ Q ∈ M₂, ball (blockCorner n Q) t) L₀
-      (shiftGuide (blockCorner n S) g)) v) (own : κ → Party) (ph : κ) (rank : κ → ℕ)
-    {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g₁ c) (hV' : ∀ c ∈ V', IsTrueVertex g₂ c)
-    (hVV' : ∀ c, n - t ≤ dist c (blockCorner n Q₀) → (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    {W H H' : Set (ℝ × ℝ)} (hW : closedBall (blockCorner n Q₀) (t + 2 * r + 3 * u) ⊆ W)
-    (hH : ∀ c ∈ H, c ∈ V) (hH' : ∀ c ∈ H', c ∈ V')
-    (htwo : HasTwoOwnerFootprints g₁ W H r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g₂ W H' r (2 * u)) (P : Finset Party)
+theorem exists_pointTreatment_planeConditions {n t r u : ℝ} {hn : 0 < n} {lab : ℤ × ℤ → κ}
+    {S : ℤ × ℤ} {B : κ} {g : ℝ × ℝ → κ} {M₁ M₂ : Finset (ℤ × ℤ)} {Q₀ : ℤ × ℤ} {L₀ : κ}
+    {v : ℝ × ℝ} {g₁ g₂ : ℝ × ℝ → κ} {V V' : Finset (ℝ × ℝ)}
+    {hole patch : ℝ × ℝ → SquarePatch pos q} {W H H' : Set (ℝ × ℝ)}
+    (hT : PointTreatmentSetting hn t r u lab S B g M₁ M₂ Q₀ L₀ v g₁ g₂ V V' hole patch W H H')
+    (own : κ → Party) (ph : κ) (rank : κ → ℕ) (P : Finset Party)
     (hP : ∀ p, dist p (blockCorner n Q₀) ≤ t + 2 * r + 3 * u →
       own (g₁ p) ∈ P ∧ own (g₂ p) ∈ P)
     (hPt : ∀ a ∈ V, dist a (blockCorner n Q₀) ≤ t → own (tagHolder rank g₁ ph a) ∈ P)
@@ -345,6 +362,8 @@ theorem exists_pointTreatment_planeConditions {n t r u : ℝ} (hn : 0 < n) (ht :
       (∀ a ∈ G.oldAffected, dist a (blockCorner n Q₀) ≤ t) ∧
       (∀ a ∈ G.newAffected, dist a (blockCorner n Q₀) ≤ t) ∧
       (G.centers.card : ℝ) ≤ (2 * (t + 2 * r + u) / u + 1) ^ 2 := by
+  obtain ⟨ht, hr, hu, hsep, hg, hM, hg₁, hg₂, hV, hV', hVV', hhole, hpatch, hpV, hpV', hW, hH, hH',
+    htwo, htwo'⟩ := hT
   have htn : 2 * t < n := by linarith
   have hmax : max t (t + 2 * r) = t + 2 * r := max_eq_right (by linarith)
   have hsplit : ∀ {g' : ℝ × ℝ → κ} (M' : Finset (ℤ × ℤ)),

@@ -120,7 +120,7 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
       (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
         D Bop hw hLD.le h1 le_rfl le_rfl).1)
       (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
-        D Bop hw hLD.le h1 le_rfl le_rfl).2.2.1)
+        D Bop hw hLD.le h1 le_rfl le_rfl).2.2)
   exact ⟨⟨hell100, hD2, hcount1, hcountPrinted, (pow_one q).symm.trans_le hleaf, hxi,
     treeTrimRadius_le_one hUref.1⟩, hGoodMeas, hGoodCompl,
     fun U ↦ hfinrank U 0 L (Nat.zero_le L) le_rfl,

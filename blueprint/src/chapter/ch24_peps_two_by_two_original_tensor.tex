@@ -804,6 +804,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     \label{lem:peps_two_by_two_spectral_helpers}
     \lean{TNLean.PEPS.charpoly_conj_of_isUnitaryBetween,
         TNLean.PEPS.spectrum_conj_of_isUnitaryBetween,
+        TNLean.PEPS.ker_toEuclideanLin_conjTranspose_mul_mul,
         TNLean.PEPS.spectrum_kronecker_tensorSum_of_isHermitian,
         TNLean.PEPS.exists_pos_smul_le_of_posSemidef_of_ker_eq,
         TNLean.PEPS.spectralGap_kronecker_tensorSum}
@@ -814,6 +815,7 @@ finite-range parent Hamiltonian of support size at most $16$.
               preserves characteristic polynomials and complex spectra under
               conjugation: $\chi_{M A M^\dagger}=\chi_A$ and
               $\operatorname{spec}_{\C}(M A M^\dagger)=\operatorname{spec}_{\C}(A)$.
+              For every matrix $S$, $\ker(M^\dagger S M)=M^{-1}(\ker S)$.
         \item For Hermitian matrices $A,B$, the spectrum of the Kronecker sum
               $A\otimes I+I\otimes B$ equals the Minkowski sum
               $\operatorname{spec}_{\C}(A)+\operatorname{spec}_{\C}(B)$.
@@ -834,12 +836,13 @@ finite-range parent Hamiltonian of support size at most $16$.
 \begin{proof}\leanok
     Part~(1) follows from linear equivalence of $A$ and $M A M^\dagger$ and
     the ring-automorphism conjugation $X\mapsto M X M^\dagger$ on matrix
-    algebras. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
+    algebras. The kernel identity holds because $M^\dagger$ is injective. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
     $B=V D_B V^\dagger$ via the spectral theorem so that
     $(U\otimes V)^\dagger(A\otimes I+I\otimes B)(U\otimes V)$ is diagonal with
-    entries $\lambda_i+\mu_j$. Part~(3) restricts $A$ and $B$ to their common
-    orthogonal complement $(\ker A)^\perp$ and extracts the positive minimum
-    and maximum nonzero eigenvalues from the spectral theorem. Part~(4) follows
+    entries $\lambda_i+\mu_j$. Part~(3) holds because $B\le rA$ for some $r>0$ whenever
+    $\ker A\subseteq\ker B$: on $(\ker A)^\perp$ the matrix $A$ is invertible,
+    so one may take $r$ larger than the norm of $A^{-1/2}BA^{-1/2}$ there.
+    Applying this in both directions gives $\kappa$ and $C$. Part~(4) follows
     from the identity
     $(I-\Pi_c)\otimes I + I\otimes(I-P_\Omega)
         = (I-\Pi_c\otimes P_\Omega) + (I-\Pi_c)\otimes(I-P_\Omega)$
