@@ -898,6 +898,7 @@ by the following statement.
     \tndeclare{J}{block, green, wide=3, up*3, down}
     \tndeclare{a}{block, blue, up[heavy], down}
     \tndeclare{\psi}{state, gray}
+    \tndeclare{V}{gate, yellow}
 \end{tntensors}
 \begin{theorem}[Tensor powers of a faithful representation]
     \label{thm:spt_faithful_tensor_power}
@@ -946,14 +947,18 @@ by the following statement.
     Let $\ket{\omega}=\sum_i\ket{i,i}$ in $\C^D\otimes\C^D$. For every unitary $V$
     the vectors $\ket\omega_{12}\ket\omega_{34}$ and
     $\ket\omega_{14}\ket\omega_{23}$ are fixed by
-    $\bar V\otimes V\otimes\bar V\otimes V$. For $D\ge2$ they are linearly
-    independent. Hence the two bonds in the middle of three blocked isometric
+    $\bar V\otimes V\otimes\bar V\otimes V$:
+    \begin{tnmath}
+        \[ \tn{ \bar V & V & \bar V & V \\ \cup & & \cup & } = \tn{ \cup & & \cup & }, \qquad\qquad
+            \tn{ \bar V & V & \bar V & V \\ \cup : wide=4 & & & } = \tn{ \cup : wide=4 & & & }. \]
+    \end{tnmath}
+    For $D\ge2$ they are linearly independent. Hence the two bonds in the middle of three blocked isometric
     sites contain a qubit on which the symmetry acts trivially
     \cite[Section~IV.B]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each vector pairs a factor carrying $\bar V$ with a factor carrying $V$, and
+    Each arc joins a $\bar V$ to a $V$, and
     $(\bar V\otimes V)\ket\omega=\ket\omega$ because $VV^\dagger=\mathbb 1$. For
     $x\ne y$ the component $\ket{x,x,y,y}$ occurs only in the first vector and
     $\ket{x,y,y,x}$ only in the second.

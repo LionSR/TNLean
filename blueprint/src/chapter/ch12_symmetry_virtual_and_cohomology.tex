@@ -431,7 +431,11 @@
 \begin{proof}\leanok
     Let $c_N(g)$ be the eigenvalue of $U(g)^{\otimes N}$ on a nonzero
     $\ket{V^{(N)}(A)}$. It is nonzero, and
-    $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
+    \begin{tnmath}
+        \[ \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ U(h) & U(h) & \cdots & U(h) \\ A & A & \cdots & A }
+            = \omega(g,h)^N\, \tn[trace]{ U(gh) & U(gh) & \cdots & U(gh) \\ A & A & \cdots & A } \]
+    \end{tnmath}
+    gives $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
     for $N$ gives the assertion with $b=c_{N+1}/c_N$. The vectors of a normal tensor
     are nonzero for all large $N$.
 \end{proof}

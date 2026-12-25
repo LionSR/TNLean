@@ -8,11 +8,12 @@ symmetry-protected topological (SPT)
 order~\cite{PerezGarcia2008StringOrder,Schuch2011Phases,Cirac2021Matrix}.
 
 \begin{tntensors}
-    \tndeclare{A,\bar A,B}{mps, gray}
+    \tndeclare{A,\bar A,B,A_\alpha,\bar A_\alpha}{mps, gray}
     \tndeclare{P}{coisometry, red}                    % two spins 1/2 onto spin 1
     \tndeclare{P^\dagger}{isometry, red}
-    \tndeclare{P_g,R}{gate, yellow}                   % a rotation of a spin 1
-    \tndeclare{X_g,U,U^\dagger}{matrix, red}     % the same on the bond
+    \tndeclare{P_g,R,R_1,R_x,R_{N-1},e^{i\pi S^a}}{gate, yellow}  % a rotation of a spin 1
+    \tndeclare{X_g,U,U^\dagger,T,T^x,T^N}{matrix, red}            % the same on the bond
+    \tndeclare{S^a,S^b}{gate, green}                  % a spin component
 \end{tntensors}
 
 \begin{definition}[AKLT tensor from singlet bonds]\label{def:aklt_tensor_review}
@@ -1114,7 +1115,7 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
     \lean{MPSTensor.helicalAkltTensor,MPSTensor.helicalAkltState}
     \leanok
     \uses{def:aklt_tensor}
-    For $\alpha\in\R$ let $A_\alpha^i=A^i\operatorname{diag}(1,e^{i\alpha})$, where $A^i$ are the
+    For $\alpha\in\R$ let $T=\operatorname{diag}(1,e^{i\alpha})$ and $A_\alpha^i=A^iT$, where $A^i$ are the
     matrices of the AKLT tensor, and let $\omega_\alpha$ be the state of the infinite chain given by
     $A_\alpha$ and the invariant matrix $\frac12\Id$
     \cite[Example~3]{Nachtergaele1996Spectral}.
@@ -1127,9 +1128,11 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
     \leanok
     \uses{def:helical_aklt}
     \begin{enumerate}
-        \item Let $m_x\in\{0,1,-1\}$ be the $z$-component of the spin $i_x$. Then
-              $A_\alpha^{i_0}\cdots A_\alpha^{i_{N-1}}
-                  =e^{-i\alpha\sum_xxm_x}A^{i_0}\cdots A^{i_{N-1}}\operatorname{diag}(1,e^{i\alpha})^N$.
+        \item With the rotations $R_x=e^{-ix\alpha S^z}$ of a site,
+              \begin{tnmath}
+                  \[ \tn{ A & T & A & T & \cdots & A & T }
+                      = \tn{ | & R_1 & & R_{N-1} & \\ A & A & \cdots & A & T^N }\,. \]
+              \end{tnmath}
               So on every interval $\omega_\alpha$ is the AKLT state with the site $x$ rotated about
               the $z$-axis by an angle proportional to $x\alpha$.
         \item The products of two of the matrices $A_\alpha^i$ span all $2\times2$ matrices.
@@ -1141,8 +1144,11 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:aklt_normal,thm:same_state_gauge,thm:reflection_invariant_state}
-    The matrix $\operatorname{diag}(1,e^{i\alpha})^x$ commutes with $A^i$ up to the phase
-    $e^{-i\alpha xm}$. This gives (1), and (2) follows from the same property of the AKLT tensor. Let
+    For the $z$-component $m$ of the spin $i$ one has $T^xA^i=e^{-ix\alpha m}A^iT^x$, that is,
+    \begin{tnmath}
+        \[ \tn{ T^x & A } = \tn{ R_x & \\ A & T^x }\,. \]
+    \end{tnmath}
+    This gives (1), and (2) follows from the same property of the AKLT tensor. Let
     $A_\beta$ and $A_\alpha$ be related by a gauge and a scalar $\zeta$. The amplitudes of the
     configuration $(1,-1)$ on two sites and of $(0,1,-1)$ on three sites are nonzero multiples of
     $e^{i\alpha}$, so $e^{i\beta}=\zeta^2e^{i\alpha}=\zeta^3e^{i\alpha}$, and $\zeta=1$. This gives
@@ -1155,8 +1161,12 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
         MPSTensor.helicalAklt_helicity}
     \leanok
     \uses{def:helical_aklt}
-    The expectations of $S^x$, $S^y$ and $S^z$ in $\omega_\alpha$ vanish. For $r\ge1$ the correlations
-    $\omega_\alpha(S^a_0S^b_r)$ are
+    The expectations of $S^x$, $S^y$ and $S^z$ in $\omega_\alpha$ vanish. For $r\ge1$ the correlations are
+    \begin{tnmath}
+        \[ \omega_\alpha(S^a_0S^b_r) = \frac12\;\tn{ ( & A_\alpha : down & A_\alpha : down & \cdots & A_\alpha : down & ) \\
+                & S^a & | & & S^b & \\ & \bar A_\alpha & \bar A_\alpha & \cdots & \bar A_\alpha & }\,, \]
+    \end{tnmath}
+    that is,
     \begin{align}
         \frac43\Bigl(-\frac13\Bigr)^r
         \begin{pmatrix}
@@ -1184,7 +1194,12 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
     \leanok
     \uses{def:helical_aklt}
     For $r\ge1$ let
-    $O^a(r)=\omega_\alpha(S^a_0\prod_{0<x<r}e^{i\pi S^a_x}S^a_r)$. Then $O^z(r)=-\frac49$ for all
+    \begin{tnmath}
+        \[ O^a(r) = \omega_\alpha\Bigl(S^a_0\prod_{0<x<r}e^{i\pi S^a_x}S^a_r\Bigr)
+            = \frac12\;\tn{ ( & A_\alpha : down & A_\alpha : down & \cdots & A_\alpha : down & ) \\
+                & S^a & e^{i\pi S^a} & & S^a & \\ & \bar A_\alpha & \bar A_\alpha & \cdots & \bar A_\alpha & }\,. \]
+    \end{tnmath}
+    Then $O^z(r)=-\frac49$ for all
     $\alpha$ and $r$. If $\alpha\in\pi\Z$, then $O^x(r)=O^y(r)=-\frac49(\cos\alpha)^r$. If
     $\alpha\notin\pi\Z$, then $O^x(r)$ and $O^y(r)$ tend to zero for $r\to\infty$. The source prints
     $\frac19$ for the nonzero values \cite{gap:nachtergaele96_helical_states}.

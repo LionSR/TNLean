@@ -26,6 +26,8 @@ results that Chapter~\ref{ch:log_depth_preparation} and the following chapters u
 \begin{tntensors}
     \tndeclare{B}{gate, gray}
     \tndeclare{\alpha}{end, blue}
+    \tndeclare{U^{[k]},U^{[k+1]}}{gate, gray}          % a site and the ancilla, the site in |0>
+    \tndeclare{P_m,P_m^\dagger}{gate, green}           % a generalized Pauli matrix
     \tndeclare[circuit]{O_x,O_y}{op, red}
     \tndeclare[circuit]{U}{op, gray, tall=6}
     \tndeclare[circuit]{v_{m,1},v_{m,2},v_{m,3},v_{m,4},v_{m,5},v_{m,6}}{op, green}
@@ -279,7 +281,13 @@ the two sites between $a$ and $a+3$ return to $\ket0$:
 
 \begin{proof}
     \leanok
-    After the site $p$ the ancilla state, up to a generalized Pauli matrix fixed by the outcome, sits in the register $l$ of the site $p-1$: contracting a Bell measurement with a maximally entangled pair transfers the state and multiplies it by $D^{-1}$. The next correction undoes the Pauli matrix. At the site $0$ the ancilla is in $\ket{\varphi_F}$, and the last measurement only contributes the overlap of the outcome's Bell vector with $\ket{\varphi_F}\otimes\ket j$. The weights of the branches sum to one by the completeness of the Bell basis.
+    Let the measurement at the site $p$ have the outcome $m$, with the generalized Pauli matrix $P_m$. The Bell vector and the entangled pair transfer the ancilla from the site $p$ to the register $l$ of the site $p-1$, and the next correction undoes $P_m$: with time upward and the site of each interaction in $\ket0$,
+    \begin{tnmath}
+        \[ \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} & & \\ P_m & \ulcorner & \urcorner \\ | & | & P_m^\dagger \\
+                | & | & U^{[k]} : right=\sigma_p \\ \llcorner & \lrcorner & | }
+            = \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} \\ U^{[k]} : right=\sigma_p }\,. \]
+    \end{tnmath}
+    At the site $0$ the ancilla is in $\ket{\varphi_F}$, and the last measurement only contributes the overlap of the outcome's Bell vector with $\ket{\varphi_F}\otimes\ket j$. The weights of the branches sum to one by the completeness of the Bell basis.
 \end{proof}
 
 \section{Expectations onto regions and Lieb--Robinson bounds}

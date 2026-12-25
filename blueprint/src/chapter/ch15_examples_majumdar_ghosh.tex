@@ -224,7 +224,10 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 \begin{proof}\leanok
     Let $c^2=\det u$ and $X=1\oplus c^{-1}\operatorname{adj}u$ on $\C\oplus\C^2$. Then
-    $\det X=1$ and $\sum_ju_{ij}A^jX=c\,XA^i$.
+    $\det X=1$ and
+    \begin{tnmath}
+        \[ \tn{ u : gate, yellow & \\ A & X : matrix, orange } = c\, \tn{ X : matrix, orange & A }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Relation to the singlet-bond tensor]%
@@ -1250,8 +1253,12 @@ then cover an odd open chain or an even ring.
 \end{theorem}
 \begin{proof}\leanok
     Let $P_{ab}$ exchange two sites, so $\mathbf S_a\cdot\mathbf S_b=\tfrac12P_{ab}-\tfrac14$. On three
-    neighbouring sites $a,b,c$ the coverings satisfy $(P_{ab}+P_{bc}+P_{ac})\Psi=0$, which gives the
-    first claim. Let $a,b$ form a singlet, so $P_{ab}\Psi=-\Psi$. Since $P_{ac}=P_{ab}P_{bc}P_{ab}$, the
+    neighbouring sites $a,b,c$ the coverings satisfy $(P_{ab}+P_{bc}+P_{ac})\Psi=0$, because two of
+    the three sites form a singlet $s$ and
+    \begin{tnmath}
+        \[ \tn{ \times & & | \\ s & & | } + \tn{ | & \times & \\ s & & | } + \tn{ : perm={3,2,1} & & \\ s & & | } = 0. \]
+    \end{tnmath}
+    This gives the first claim. Let $a,b$ form a singlet, so $P_{ab}\Psi=-\Psi$. Since $P_{ac}=P_{ab}P_{bc}P_{ab}$, the
     expectation values of $P_{ac}$ and $P_{bc}$ are equal, so both are $\tfrac12$. An eigenvector of
     the printed term would be an eigenvector of $P_{ac}$ with eigenvalue $\tfrac12$, but
     $P_{ac}^2=\Id$. The second claim follows from the values $-1,\tfrac12,\tfrac12$ of the three

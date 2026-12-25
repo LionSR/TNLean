@@ -4,6 +4,9 @@
 \begin{tntensors}
     \tndeclare{A_u,A_v}{block, gray}
     \tndeclare{x}{block, yellow}
+    \tndeclare{\bullet}{dot}
+    \tndeclare{W^\dagger OW}{gate, orange}
+    \tndefine{\link}{ \bullet : up, down, right, left=none & \bullet : up, down, left, right=none }   % \sum_k|kk><kk|
 \end{tntensors}
 
 \begin{definition}[Edge and isolated-site parent regions]%
@@ -162,8 +165,10 @@
     \uses{lem:peps_coherent_sum_region}
     Let $d\ge2$ and let $T$ be the coherent sum, with nonzero amplitudes, of the product states
     $\ket{k\cdots k}$, $k<d$, on a connected graph with at least three vertices. The projections
-    $h_e=\Id-\sum_k\ketbra{kk}{kk}$ on the pairs of neighbours satisfy $\ker h_e=\mathcal G_{R_e}(T)$
-    and commute. Take balls for the distance of any graph on the vertices, and suppose that
+    \begin{tnmath}
+        \[ h_e=\Id-\sum_k\ketbra{kk}{kk}=\tn{ | & | }-\tn{ \link } \]
+    \end{tnmath}
+    on the pairs of neighbours satisfy $\ker h_e=\mathcal G_{R_e}(T)$ and commute. Take balls for the distance of any graph on the vertices, and suppose that
     \begin{align}
         \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert & \le\lVert O\rVert\,\Delta(\ell) \notag
     \end{align}
@@ -179,7 +184,13 @@
 
 \begin{proof}\leanok
     By Lemma~\ref{lem:peps_coherent_sum_region} the space $\mathcal G_{R_e}(T)$ is spanned by the vectors
-    $\ket{kk}$. The $h_e$ are diagonal, so they commute. For $O=\ketbra00$ on one site and any number $z$, the
+    $\ket{kk}$. The $h_e$ are diagonal, so they commute; for two edges with a common vertex,
+    \begin{tnmath}
+        \[ \tn{ \link & | \\ | & \link }
+        =\tn{ \bullet : up, down, right, left=none & \bullet : up, down, left, right & \bullet : up, down, left, right=none }
+        =\tn{ | & \link \\ \link & | }. \]
+    \end{tnmath}
+    For $O=\ketbra00$ on one site and any number $z$, the
     operator $POP-zP$ multiplies $\ket{0\cdots0}$ by $1-z$ and $\ket{1\cdots1}$ by $-z$. Its norm is at
     least $\max(|1-z|,|z|)\ge\frac12$. The energies in the field are read off from the diagonal.
 \end{proof}
@@ -224,7 +235,14 @@
     for which $W^\dagger CW=[\omega_e,\omega_f]=0$. So the $h_e$ commute. For the ball $B$ of radius
     $r+\ell$, every edge that meets the ball of radius $r$ is in $F$, so $W^\dagger OW$ acts on the edges
     in $F$. Since the product of all Bell projections has rank one,
-    $\omega_FW^\dagger OW\omega_F=z\omega_F$ for some $z$. Apply the statement above to
+    $\omega_FW^\dagger OW\omega_F=z\omega_F$ for some $z$; on a line, with $O$ on two vertices,
+    \begin{tnmath}
+        \[ \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & \\
+            | & W^\dagger OW : wide=4 & & & & | \\
+            \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }
+        \;\propto\; \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }. \]
+    \end{tnmath}
+    Apply the statement above to
     $C=POP-zP$. For the set of all edges, $\tr P=\tr\omega_F=1$.
 \end{proof}
 
