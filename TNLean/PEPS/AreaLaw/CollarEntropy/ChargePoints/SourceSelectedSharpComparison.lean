@@ -220,7 +220,7 @@ physical label sequence produce an actual selected charge with the sharp termina
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
 depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
 theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -230,7 +230,7 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
       (sourceSelectedSharpThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
         multiplicity P) := by
   classical
-  have ht := truncated_target_sharp_moments_explicit hq R hJ hΔ hC_T hCtrEq
+  have ht := truncated_target_sharp_moments_explicit hq R hΔ hC_T hCtrEq
     finalSharpScannerExponents (Exponents.scannerOmega : ℝ) finalSharpScannerExponents_margin
   intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
     hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm

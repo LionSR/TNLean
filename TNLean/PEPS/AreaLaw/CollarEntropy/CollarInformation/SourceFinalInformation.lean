@@ -162,7 +162,7 @@ constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends
 Source: `08-scanner.tex`, lines 868--911 and 936--941. -/
 theorem sourceTarget_actual_mutualInformation_bound_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
@@ -183,7 +183,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
     ((two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _).trans hn)
   obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
     hwindow, hd, ell, hpre, hdim, hweights⟩ :=
-    sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T hC₁ multiplicity
+    sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hΔ hC_T hC₁ multiplicity
       hmultiplicity P hP hCtrEq Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
       hanchor hn hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy
       hprefix hrD hDpos hDm
@@ -281,7 +281,7 @@ constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends
 `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 868--941. -/
 theorem sourceTarget_finalScale_mutualInformation_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
@@ -293,7 +293,7 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
         (sourceFinalInformationThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
           multiplicity P Ce Ctr) := by
   classical
-  have hsource := sourceTarget_actual_mutualInformation_bound_explicit hq R hJ hΔ hC_T
+  have hsource := sourceTarget_actual_mutualInformation_bound_explicit hq R hΔ hC_T
     hC₁ multiplicity hmultiplicity P hP hCtrEq
   have hCtr : 0 < Ctr := by
     rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
