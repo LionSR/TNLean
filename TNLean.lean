@@ -2864,6 +2864,8 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusSiteTensorFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusSiteTensorSymmetry
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion

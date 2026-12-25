@@ -16,10 +16,10 @@ the signature before starting work on one of them.
 | 90–643 | networks, area laws, approximation | 38 | 21 | 41 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 29 | 13 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
-| 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
-| 1710–2320 | formal results | 51 | 10 | 18 | 8 | 6 |
+| 1425–1709 | symmetries in two dimensions | 23 | 23 | 37 | 12 | 19 |
+| 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 218 | 89 | 152 | 62 | 86 |
+| | total | 221 | 86 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -42,8 +42,9 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
   `fundamentalTheorem_equal_canonicalForm_unitary`. They are stated for \(\sum A^{i\dagger}A^i=1\);
   the unital gauge \(\sum A^iA^{i\dagger}=1\) of the source is the same statement for the transposed
   matrices, which generate the vectors of the reversed chain. ✓
-- [1951] Normal PEPS on one torus: proved. The corollary [1960] for all sizes is narrower: one pair
-  \(X,Y\) for every size, \(\lambda=1\), and the converse are missing (s). ✓
+- [1951] Normal PEPS on one torus, and [1960] the corollary for all sizes: proved,
+  `TNLean.PEPS.torusSiteState_forall_eq_iff_exists_gaugeSiteTensor`, with the uniqueness in
+  `TNLean.PEPS.IsNormalSiteTensor.gaugeSiteTensor_unique`. ✓
 - [2042] Unique ground state from \(2L_0\) sites: proved for chains and for PEPS injective at each
   site; the square lattice with \(H\times V\) blocks needs the blocked PEPS (s).
 - [2087] Unique ground state from \(L_0+1\) sites: proved for chains. The PEPS part is the subject
@@ -157,19 +158,18 @@ trace formula (s); [1208, 1212] induced form of the gauges and the classificatio
 Clebsch–Gordan tensors of a general group (s); [1322, 1348, 1354] dual algebra, weak Hopf algebras,
 quantum-dimension weights; [1388] commuting Hamiltonians from a fusion family (s).
 
-**1425–1709.** [1437, 1443] one pair \(X,Y\) for a symmetric uniform PEPS (s); [1453] point group;
-[1458] gap of the square-lattice AKLT state (uniqueness is now proved); [1462, 1502] pulling through
-for operators beyond groups (s); [1474] operator-injective PEPS; [1486, 1643, 1652, 1666] dyons and
-their braiding, groups (s); [1488] kagome lattice; [1490] half-integer spins force a virtual
-\(\mathbb Z_2\) (s); [1533, 1534] flat-band Hamiltonian, several copies, antiperiodic boundary (s);
-[1543] fermionic approximation; [1558, 1569] entanglement Hamiltonians; [1563, 1581, 1582] operators
-beyond groups; [1637] characters of the centralizer in place of its classes (s) and the toric-code
-projectors (s); [1695] stability of string nets.
+**1425–1709.** [1453] point group; [1458] gap of the square-lattice AKLT state (uniqueness is now
+proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] operator-injective
+PEPS; [1486, 1643, 1652, 1666] dyons and their braiding, groups (s); [1488] kagome lattice; [1490]
+half-integer spins force a virtual \(\mathbb Z_2\) (s); [1533, 1534] flat-band Hamiltonian, several
+copies, antiperiodic boundary (s); [1543] fermionic approximation; [1558, 1569] entanglement
+Hamiltonians; [1563, 1581, 1582] operators beyond groups; [1637] characters of the centralizer in
+place of its classes (s) and the toric-code projectors (s); [1695] stability of string nets.
 
-**1710–2320.** Besides the numbered statements: [1964] symmetries of normal PEPS on a torus (s);
-[2100] deformations of a general unique ground state (s); [2190] clustering on general graphs (s);
-[2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s); [2287]
-uncle Hamiltonians, all lengths (s).
+**1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
+(s); [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs
+(s); [2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s);
+[2287] uncle Hamiltonians, all lengths (s).
 
 **2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
 [2540] the correlation formula is a definition; [2609] the shift and time-dependent
@@ -182,26 +182,21 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** [258] symmetric
 tensors; [375] purification with a gauge; [566] overlap form; [922] pair form of a normal fixed
 point; [1020] vanishing correlations of quantum doubles; [1057] free physical dimension; [1174]
-lifting; [1191] trace formula; [1218] odd number of spins; [1437, 1443] uniform \(X,Y\) for a
-symmetric PEPS; [1637] irreducible representations of the centralizer (the count) and the toric-code
-projectors; [1960, 1964] one pair \(X,Y\) for all sizes and on-site symmetries on a torus; [2452]
-coefficients for general groups. The entries on Section IV.C.2 with a gap criterion or stability are
-treated in #11583.
+lifting; [1191] trace formula; [1218] odd number of spins; [1637] irreducible representations of the
+centralizer (the count) and the toric-code projectors; [2452] coefficients for general groups. The
+entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
 612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256,
-2287, 2609], and [918] from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834,
-1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1695,
-2615], and [918] from a path to a circuit. The gap in [1458] is an open problem,
-`docs/open_problems.md`.
+2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long ones: [240,
+561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543,
+1558, 1563, 1569, 1582, 1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an
+open problem, `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
 is part of the network and not of the state. [2540] The correlation formula of a Gaussian state is
 taken as its definition; deriving it by contraction needs the theory of Gaussian fermionic states.
-
-The entries [1437, 1443, 1960, 1964] rest on the torus theorems of `PEPS/FundamentalTheorem/Torus`
-and belong together.
 
 ## Missing
 
