@@ -1263,17 +1263,29 @@ dichotomy.
     amplitudes of a concatenation are products of amplitudes, which gives the
     norm identities, and these
     imply (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
-    by orthogonality of distinct species decompositions. For
-    (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
-    is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$
-    of a configuration supporting $S$, summing over all $x$ gives an upper
-    bound. Conversely, when $n\le L$ and $a\notin S$, we have $|S|<n\le L$, so
-    every configuration supporting $S$ has a rightmost vacant site $y\ge L-n$
-    (since at most $|S|\le n-1$ occupied sites lie strictly to its right,
-    yielding (\ref{eq:pvbs_multi_insert_ge_right}) for $|q_a|>1$) and a
-    leftmost vacant site $y\le n$ (since at most $|S|\le n$ occupied sites lie
-    strictly to its left, yielding (\ref{eq:pvbs_multi_insert_ge_left}) for
-    $|q_a|<1$).
+    by orthogonality of distinct species decompositions.
+
+    The insertion bounds follow from (\ref{eq:pvbs_multi_partition_succ}) by
+    induction on $L$. For $a\notin S$ it reads
+    \begin{align}
+        Z_{L+1}(S\cup\{a\})
+         & =Z_L(S\cup\{a\})+|q_a|^{2L}Z_L(S)
+        +\sum_{b\in S}|q_b|^{2L}Z_L((S\setminus\{b\})\cup\{a\}).
+        \label{eq:pvbs_multi_partition_insert_succ}
+    \end{align}
+    Write $g_L=\sum_{x<L}|q_a|^{2x}$. The induction hypothesis bounds the right
+    side by $g_{L+1}Z_L(S)+g_L\sum_{b\in S}|q_b|^{2L}Z_L(S\setminus\{b\})\le
+        g_{L+1}Z_{L+1}(S)$, which is (\ref{eq:pvbs_multi_insert_le}). For the
+    lower bounds, we show that
+    $|q_a|^{2(L-1-|S|)}Z_L(S)\le Z_L(S\cup\{a\})$ if $|q_a|\ge1$ and
+    $|q_a|^{2|S|}Z_L(S)\le Z_L(S\cup\{a\})$ if $|q_a|\le1$, whenever $|S|<L$.
+    In both cases the hypothesis for $S\setminus\{b\}$ bounds each term of the
+    sum in (\ref{eq:pvbs_multi_partition_insert_succ}). If $|q_a|\ge1$, the
+    second term bounds $|q_a|^{2(L-|S|)}Z_L(S)$. If $|q_a|\le1$, the first term
+    bounds $|q_a|^{2|S|}Z_L(S)$ when $|S|<L$, and the second one does when
+    $|S|=L$. Since $a\notin S$ gives $|S|<n\le L$, the two bounds imply
+    (\ref{eq:pvbs_multi_insert_ge_right}) and
+    (\ref{eq:pvbs_multi_insert_ge_left}).
 \end{proof}
 
 \begin{definition}[Multi-species decay rate and boundary scales]
@@ -1297,6 +1309,46 @@ dichotomy.
         \label{eq:pvbs_multi_boundary_scale}
     \end{align}
 \end{definition}
+
+\begin{lemma}[Defect of the product of two partition functions]
+    \label{lem:pvbs_multi_partition_union_defect}
+    \lean{MPSTensor.pvbsPartitionFn_mul_sub_union_le}
+    \leanok
+    \uses{def:pvbs_multi_partition}
+    For disjoint $A,C\subseteq\{1,\ldots,n\}$ and every $L\in\mathbb N$,
+    \begin{align}
+        0\le Z_L(A)Z_L(C)-Z_L(A\cup C)
+         & \le\sum_{i\in A}\sum_{j\in C}\sum_{x=0}^{L-1}|q_iq_j|^{2x}\,
+        Z_L(A\setminus\{i\})Z_L(C\setminus\{j\}).
+        \label{eq:pvbs_multi_partition_union_defect}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    Induct on $L$; for $L=0$ all three expressions vanish. Write
+    $s_L(T)=\sum_{i\in T}|q_i|^{2L}Z_L(T\setminus\{i\})$, so that
+    $Z_{L+1}(T)=Z_L(T)+s_L(T)$ by (\ref{eq:pvbs_multi_partition_succ}), and let
+    $D_L(A,C)$ be the defect. Then
+    \begin{align}
+        D_{L+1}(A,C)
+         & =D_L(A,C)+\sum_{a\in A}|q_a|^{2L}D_L(A\setminus\{a\},C)
+        +\sum_{c\in C}|q_c|^{2L}D_L(A,C\setminus\{c\})+s_L(A)s_L(C).
+        \notag
+    \end{align}
+    All terms are nonnegative by the induction hypothesis. The last one is the
+    summand $x=L$ of (\ref{eq:pvbs_multi_partition_union_defect}) with $Z_L$ in
+    place of $Z_{L+1}$. After exchanging the order of summation, the hypothesis
+    bounds the first three by the sums over $x<L$, $i\in A$, and $j\in C$ of
+    $|q_iq_j|^{2x}$ times
+    \begin{align}
+        Z_L(A\setminus\{i\})Z_L(C\setminus\{j\})
+        +s_L(A\setminus\{i\})Z_L(C\setminus\{j\})
+        +Z_L(A\setminus\{i\})s_L(C\setminus\{j\})
+         & \le Z_{L+1}(A\setminus\{i\})Z_{L+1}(C\setminus\{j\}).
+        \notag
+    \end{align}
+\end{proof}
 
 \begin{theorem}[Left-right species decoupling of hard-core partition functions]
     \label{thm:pvbs_multi_decoupling}
@@ -1327,18 +1379,26 @@ dichotomy.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:pvbs_multi_decay_scales,thm:pvbs_multi_partition_identities}
-    The product $Z_{2k}(A)Z_{2k}(C)$ sums weights over pairs $(\sigma_A,\sigma_C)$
-    supporting $A$ and $C$, while $Z_{2k}(A\cup C)$ restricts to pairs with
-    disjoint supports. Every colliding pair shares at least one site
-    $x\in\{0,\ldots,2k-1\}$ occupied by some $i\in A$ and $j\in C$. Splitting
-    into $x<k$ (where $|q_i|^{2x}\le|q_i|^{2(k-1)}$ is smaller than its
-    right-boundary weight $|q_i|^{2(2k-1-n)}$ by $B(\vec q)r(\vec q)^{2k}$) and
-    $x\ge k$ (where $|q_j|^{2x}\le|q_j|^{2k}$ is smaller than its left-boundary
-    weight $|q_j|^{2n}$ by $B(\vec q)r(\vec q)^{2k}$), summing the geometric
-    series over $x$ and all $|A||C|\le n^2$ species pairs, and applying
-    (\ref{eq:pvbs_multi_insert_ge_right})--(\ref{eq:pvbs_multi_insert_ge_left})
-    yields (\ref{eq:pvbs_multi_union_decouple}).
+    \uses{def:pvbs_multi_decay_scales,thm:pvbs_multi_partition_identities,lem:pvbs_multi_partition_union_defect}
+    Apply Lemma~\ref{lem:pvbs_multi_partition_union_defect} with $L=2k$. By
+    (\ref{eq:pvbs_multi_insert_ge_right})--(\ref{eq:pvbs_multi_insert_ge_left}),
+    \begin{align}
+        Z_{2k}(A\setminus\{i\})Z_{2k}(C\setminus\{j\})
+         & \le|q_i|^{2n-4k}\,|q_j|^{-2n}\,Z_{2k}(A)Z_{2k}(C)
+        \le B(\vec q)^2\,|q_i|^{-4k}\,Z_{2k}(A)Z_{2k}(C).
+        \notag
+    \end{align}
+    Since $|q_i|>1>|q_j|$, bounding $|q_i|^{2x}$ by $|q_i|^{2k}$ for $x<k$ and
+    $|q_j|^{2x}$ by $|q_j|^{2k}$ for $x\ge k$ and summing the geometric series
+    gives
+    \begin{align}
+        |q_i|^{-4k}\sum_{x=0}^{2k-1}|q_iq_j|^{2x}
+         & \le\frac{|q_i|^{-2k}}{1-|q_j|^2}+\frac{|q_j|^{2k}}{|q_i|^2-1}
+        \le2D(\vec q)\,r(\vec q)^{2k}.
+        \notag
+    \end{align}
+    There are at most $n^2$ pairs $(i,j)$, which yields
+    (\ref{eq:pvbs_multi_union_decouple}).
 \end{proof}
 
 \begin{definition}[Active-volume subspaces, martingale constant, and species counts]
