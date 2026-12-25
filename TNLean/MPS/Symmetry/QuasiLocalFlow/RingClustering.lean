@@ -7,27 +7,29 @@ module
 
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
-# Clustering of an injective matrix product state between two balls of the ring
+# Clustering of a normal matrix product state between two balls of the ring
 
-The correlations of an injective matrix product state on a ring, between operators supported on
+The correlations of a normal matrix product state on a ring, between operators supported on
 two balls of equal radius, decay exponentially in the number of sites between the balls, on the
 shorter side. The constants do not depend on the length of the ring, on the radius, or on the
 positions of the balls, and no normalization of the tensor is assumed.
 
-This extends `MPSTensor.exists_norm_mpvExpectation_windows_le`, which treats windows that do not
+This extends `MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le`, which treats windows that do not
 wrap around the ring, for a tensor in the trace-preserving gauge.
 
 ## Main results
@@ -111,12 +113,12 @@ theorem mpvExpectation_smul (A : MPSTensor d D) {N : ℕ} (c : ℂ)
   simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
   ring
 
-/-- **Clustering between two balls of the ring.** For an injective tensor there are constants
+/-- **Clustering between two balls of the ring.** For a normal tensor there are constants
 `C` and `r < 1` such that the correlation of two operators supported on the balls of radius `k`
 about `a` and `b` is at most `C r ^ ℓ` times their norms, whenever at least `ℓ ≥ 1` sites separate
 the balls on both sides. -/
 theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsInjective A) :
+    (hA : Kraus.IsNormal A) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ {N : ℕ} [NeZero N] (a b : Fin N) (k ℓ : ℕ), 1 ≤ ℓ →
       a.val + 1 + 2 * k + ℓ ≤ b.val → b.val + 1 + 2 * k + ℓ ≤ a.val + N →
       ∀ P ∈ supportedOperators (fun _ : Fin N ↦ Fin d) (graphBall (SimpleGraph.cycleGraph N) a k),
@@ -125,9 +127,9 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
           C * r ^ ℓ * ‖P‖ * ‖Q‖ := by
   classical
   -- the trace-preserving gauge
-  obtain ⟨B₀, c, hc, hcg, hB₀, hB₀1, -⟩ := exists_unital_parent_representative_of_isInjective A hA
-  obtain ⟨B, ρ, -, hB, hTP, hρ, hρfix, hρtr, hray, -⟩ :=
-    exists_tpGauge_of_isInjective_unital hB₀
+  obtain ⟨B₀, c, hc, hcg, hB₀, hB₀1, -⟩ := exists_unital_parent_representative_of_isNormal A hA
+  obtain ⟨B, ρ, S, hS, hBn, hTP, hρ, hρfix, hρtr, hray, -⟩ :=
+    exists_tpGauge_of_isNormal_unital hB₀
       (show ∑ i, B₀ i * (B₀ i)ᴴ = 1 by
         simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hB₀1)
   have hrayA : SamePositiveMpvRay A B := by
@@ -137,11 +139,10 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
       exact (hcg.sameMPV N σ).symm.trans (mpv_smul c A σ)
     rw [h]
     exact (Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (pow_ne_zero N hc)) _).symm
-  have hBn : Kraus.IsNBlkInjective B 1 := Kraus.isNBlkInjective_one_of_isInjective hB
   -- a bound below one on the other eigenvalues of the transfer map
   obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : ℝ, 0 ≤ t ∧ t < 1 ∧
       ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ ≤ t := by
-    have hprim := isPrimitive_transferMap_of_isNormal B hTP ⟨1, one_pos, hBn⟩
+    have hprim := isPrimitive_transferMap_of_isNormal B hTP ⟨S, hS, hBn⟩
     have hlt : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 1 → ‖μ‖ < 1 := by
       intro μ hμ hne
       refine lt_of_le_of_ne (IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving
@@ -160,14 +161,9 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
   obtain ⟨r, hr1, hr2⟩ := exists_between ht1
   have hr0 : 0 < r := ht0.trans_lt hr1
   have hnt : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht0]
-  obtain ⟨C, hC, hcl⟩ := exists_norm_mpvExpectation_windows_le hBn hTP hρ hρfix hρtr
-    (t := t) (by simpa only [hnt] using ht) (by rwa [hnt]) hr2.le
-  have hd : Nonempty (Fin d) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have h0 : Submodule.span ℂ (Set.range B) = ⊥ := by simp [Set.range_eq_empty]
-    have h1 : (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) = ⊥ := by rw [← h0]; exact hB.symm
-    exact top_ne_bot h1
+  obtain ⟨C, hC, hcl⟩ := exists_norm_mpvExpectation_mul_sub_mul_le hS hBn hTP hρ hρfix hρtr
+    (lam₂ := t) (by simpa only [hnt] using ht) (by rwa [hnt]) hr2.le zero_le_one
+  have hd : Nonempty (Fin d) := (exists_apply_ne_zero_of_isNormal hB₀).nonempty
   refine ⟨C * 2, r, by positivity, hr0, hr2, fun {N} _ a b k ℓ hℓ hab hba ↦ ?_⟩
   -- operators of norm at most one
   have main : ∀ P ∈ supportedOperators (fun _ : Fin N ↦ Fin d)
@@ -189,13 +185,13 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
     have ha := image_finRotate_pow_graphBall_subset (a := a) (k := k) (s := s) (c := 0)
       (hval a _ (by omega) (by omega)) (by omega)
     have hb := image_finRotate_pow_graphBall_subset (a := b) (k := k) (s := s)
-      (c := 2 * k + 1 + (b.val - a.val - (2 * k + 1)))
+      (c := 0 + (2 * k + 1 + (b.val - a.val - (2 * k + 1))))
       (hval b _ (by omega) (by omega)) (by omega)
     obtain ⟨X, hX⟩ := exists_placeAlong_chainWindow_eq_of_mem_supportedOperators
       (by omega : 0 + (2 * k + 1) ≤ N) (supportedOperators_mono ha
         (sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (finRotate N ^ s) hP))
     obtain ⟨Y, hY⟩ := exists_placeAlong_chainWindow_eq_of_mem_supportedOperators
-      (by omega : 2 * k + 1 + (b.val - a.val - (2 * k + 1)) + (2 * k + 1) ≤ N)
+      (by omega : 0 + (2 * k + 1 + (b.val - a.val - (2 * k + 1))) + (2 * k + 1) ≤ N)
       (supportedOperators_mono hb
         (sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (finRotate N ^ s) hQ))
     have nX : ‖X‖ ≤ 1 := by
@@ -205,25 +201,24 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
       exact h.symm.trans_le nP
     have nY : ‖Y‖ ≤ 1 := by
       have h := norm_placeAlong (X := fun _ : Fin N ↦ Fin d) (chainWindow
-        (2 * k + 1 + (b.val - a.val - (2 * k + 1)))
-        (by omega : 2 * k + 1 + (b.val - a.val - (2 * k + 1)) + (2 * k + 1) ≤ N)) Y
+        (0 + (2 * k + 1 + (b.val - a.val - (2 * k + 1))))
+        (by omega : 0 + (2 * k + 1 + (b.val - a.val - (2 * k + 1))) + (2 * k + 1) ≤ N)) Y
       rw [← hY, norm_sitePermOp_mul_mul_conjTranspose] at h
       exact h.symm.trans_le nQ
     have hPQ : T * (P * Q) * Tᴴ = (T * P * Tᴴ) * (T * Q * Tᴴ) := by
       have : Tᴴ * T = 1 := (Unitary.mem_iff.mp (sitePermOp_mem_unitary _)).1
       calc T * (P * Q) * Tᴴ = T * P * 1 * Q * Tᴴ := by simp only [mul_one, mul_assoc]
         _ = _ := by rw [← this]; simp only [mul_assoc]
-    have key := hcl (2 * k + 1) (b.val - a.val - (2 * k + 1)) (N + a.val - b.val - (2 * k + 1)) N
-      (by omega) (by omega) (by omega) X Y nX nY
+    have key := hcl (2 * k + 1) X Y nX nY 0 (b.val - a.val - (2 * k + 1))
+      (N + a.val - b.val - (2 * k + 1)) N (by omega) (by omega) (by omega)
     rw [← mpvExpectation_sitePermOp_conj A s (P * Q), ← mpvExpectation_sitePermOp_conj A s P,
       ← mpvExpectation_sitePermOp_conj A s Q, ← hT, hPQ, hX, hY, hrayA.mpvExpectation_eq hN,
       hrayA.mpvExpectation_eq hN, hrayA.mpvExpectation_eq hN]
     refine key.trans ?_
-    have h1 : r ^ (b.val - a.val - (2 * k + 1)) ≤ r ^ ℓ :=
-      pow_le_pow_of_le_one hr0.le hr2.le (by omega)
-    have h2 : r ^ (N + a.val - b.val - (2 * k + 1)) ≤ r ^ ℓ :=
-      pow_le_pow_of_le_one hr0.le hr2.le (by omega)
-    nlinarith
+    calc _ ≤ C * (r ^ ℓ + r ^ ℓ) := mul_le_mul_of_nonneg_left (add_le_add
+            (pow_le_pow_of_le_one hr0.le hr2.le (by omega))
+            (pow_le_pow_of_le_one hr0.le hr2.le (by omega))) hC.le
+      _ = _ := by ring
   -- normalization
   intro P hP Q hQ
   rcases eq_or_ne P 0 with rfl | hP0

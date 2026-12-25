@@ -394,7 +394,7 @@ private theorem sum_toEuclideanLin_parentRingInteraction_term (A : MPSTensor d D
     ∑ i : Fin N, Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) =
       Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian := by
   have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
 
 private theorem edgeProjector_trace (F : BeigiSectorGraphData A)
     (a b : Fin F.sectorCount) :

@@ -138,7 +138,8 @@ theorem toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition (r :
       show star ((r : ℂ) * u) = r * star u by simp [RCLike.star_def]]
     norm_num only [one_pow, one_mul]; push_cast
     split_ifs <;> field_simp <;> ring
-  rw [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.hamiltonian, map_sum, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, ManyBody.LocalInteraction.hamiltonian, map_sum,
+    map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, hterm,
     Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, sum_cyclicForwardSite_val]
   push_cast; ring

@@ -193,7 +193,7 @@ private theorem chainTranslates_physicalReindex_conj
   have hHmat (σ τ : Cfg d₁ N) :
       (chainTranslates R N h').hamiltonian σ τ =
         (chainTranslates R N h).hamiltonian (fun u ↦ e (σ u)) (fun u ↦ e (τ u)) := by
-    simp only [ManyBody.Interaction.hamiltonian, Matrix.sum_apply, ofPlaceAlong_term,
+    simp only [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_apply, ofPlaceAlong_term,
       placeAlong_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hcond : (∀ v : Fin N, (∀ u : Fin R, chainWindow i.val (by omega) u ≠ v) → σ v = τ v) ↔
@@ -260,7 +260,7 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
       rw [hbot, Submodule.starProjection_bot, sub_zero]; rfl
     have hH : (chainTranslates 2 N (jointMixedEndpointParentInteraction A₀ A₁ 0)).hamiltonian =
         ((N - 1 : ℕ) : ℂ) • (1 : Matrix _ _ ℂ) := by
-      rw [hlocal, ManyBody.Interaction.hamiltonian]
+      rw [hlocal, ManyBody.LocalInteraction.hamiltonian]
       simp only [ofPlaceAlong_term, placeAlong_one, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, show N + 1 - 2 = N - 1 by omega]
       exact (Nat.cast_smul_eq_nsmul ℂ (N - 1) (1 : Matrix _ _ ℂ)).symm

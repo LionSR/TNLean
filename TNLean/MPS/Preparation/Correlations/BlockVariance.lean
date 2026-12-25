@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.MPS.Preparation.Correlations.WindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import Mathlib.Algebra.Order.Field.GeomSum
 import TNLean.MPS.Tensor.VarianceOfAverages
 import QICLean.Analysis.Norm.MatrixToEuclidean
@@ -144,7 +144,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
       have hg1 : 1 ≤ g := by omega
       have hh1 : 1 ≤ h + p := by omega
       have hpos : p + (w + g) = q := by omega
-      have hcl := hclus w hw X X hXM hXM p g h N hN hg1 hh1
+      have hcl := hclus w X X hXM hXM p g h N hN hg1 hh1
       simp only [hpos] at hcl
       have hcov : ⟪χ, Matrix.toEuclideanLin (Xk k) (Matrix.toEuclideanLin (Xk l) χ)⟫_ℂ -
           ⟪χ, Matrix.toEuclideanLin (Xk k) χ⟫_ℂ * ⟪χ, Matrix.toEuclideanLin (Xk l) χ⟫_ℂ =
