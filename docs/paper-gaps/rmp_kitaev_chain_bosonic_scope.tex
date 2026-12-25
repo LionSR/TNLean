@@ -201,6 +201,22 @@ conditions, the closing bond included.\footnote{Results:
     \leanid{MPSTensor.kitaevRingState_pairing}, and
     \leanid{MPSTensor.kitaevTwistedCoeff_not_eigenvector}, in
     \path{TNLean/MPS/Examples/KitaevChain/KitaevRing.lean}.}
+The closing bond needs no further convention. In the increasing order, with
+$a_n^\dagger$ occupying site $n$ and $c_{2n-1}=a_n+a_n^\dagger$,
+\begin{align}
+    -ic_{2n}c_{2n+1}
+     & =X_nX_{n+1}\quad(1\le n<N),
+     &
+    -ic_{2N}c_1
+     & =-(-1)^kX_NX_1.
+\end{align}
+The second sign comes from moving $c_1$ past the strings of all the other sites, which leaves the
+parity $(-1)^k$ of the whole ring. On a state constant on odd $k$ it equals $1$. On a state
+constant on even $k$ it would be $-1$. This is why the ground state of the ring is odd.
+The Hamiltonian with all $N$ pairs has this vector as its unique ground state,
+and the state has odd parity, as the source
+asserts.\footnote{\leanid{MPSTensor.kitaevRingHamiltonian_unique_groundState},
+    in the same file.}
 The printed tensor is therefore correct for the reversed order. For the
 increasing order one takes $A^1=Y=\sigma_y$, as the source does in
 Section~III.A.4: then $\tr(YA^{i_1}\cdots A^{i_N})=\tr\sigma_y^{k+1}=2$ for odd

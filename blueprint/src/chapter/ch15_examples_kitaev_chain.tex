@@ -1253,6 +1253,46 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     opposite.
 \end{proof}
 
+\begin{definition}[Kitaev Hamiltonian on a ring]%
+    \label{def:kitaev_ring_hamiltonian}
+    \lean{MPSTensor.kitaevRingHamiltonian}
+    \leanok
+    \uses{def:kitaev_open_hamiltonian,def:kitaev_edge_modes}
+    On a ring of $N$ sites the closing bond carries the pair
+    $(\gamma_{2N-1},\gamma_0)$:
+    \begin{align}
+        H_{\mathrm{ring},N}
+         & =H_{\mathrm{open},N}+i\gamma_{2N-1}\gamma_0
+        =H_{\mathrm{open},N}-i\gamma_0\gamma_{2N-1}.
+        \label{eq:kitaev_ring_hamiltonian}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Unique ground state of odd parity]%
+    \label{thm:kitaev_ring_unique}
+    \lean{MPSTensor.kitaevRingHamiltonian_unique_groundState}
+    \leanok
+    \uses{def:kitaev_ring_hamiltonian,def:kitaev_ring_state,def:kitaev_fermion_parity}
+    For $N\ge2$ the ground energy of $H_{\mathrm{ring},N}$ is $-N$, and its
+    ground space is $\C\,\Omega_N$. Moreover $P_F\Omega_N=-\Omega_N$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:kitaev_ring_pairing,thm:kitaev_edge_modes,thm:kitaev_hadamard_ground_space,thm:kitaev_open_hamiltonian_props}
+    Write $K_j=-i\gamma_{2j+1}\gamma_{2j+2}$ and
+    $E=-i\gamma_0\gamma_{2N-1}$. These are Hermitian involutions, so
+    \begin{align}
+        H_{\mathrm{ring},N}+N
+         & =\sum_{j=0}^{N-2}(\Id-K_j)+(\Id+E)
+    \end{align}
+    is a sum of positive operators, and its kernel is the set of $v$ with
+    $K_jv=v$ for all $j$ and $Ev=-v$. It contains $\Omega_N$ by
+    Theorem~\ref{thm:kitaev_ring_pairing}. On the kernel
+    $P_F=E\prod_jK_j$ acts as $-1$. Since the kernel lies in the ground space
+    of the open chain, which has one vector of each parity by
+    Theorem~\ref{thm:kitaev_hadamard_ground_space}, it is one-dimensional.
+\end{proof}
+
 \begin{definition}[First excited single-domain-wall state]%
     \label{def:kitaev_first_excited}
     \lean{MPSTensor.kitaevFirstExcitedKet}
