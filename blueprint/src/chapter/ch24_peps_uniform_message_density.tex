@@ -1,7 +1,7 @@
 \section{Uniform compression of message-containing constructions}
 \label{sec:peps_uniform_message_density}
 
-The original gate operators, private operations, and physical output are fixed throughout; expanding a message replaces the monomial list at its original gate occurrence while preserving the evaluated operator exactly.
+The gate operators, private operations, and physical output are fixed. Expanding a message in a basis replaces the monomial list at a gate and leaves the operator unchanged.
 
 \begin{definition}[Message expansions at the original gate occurrences]
     \label{def:peps_message_gate_lists}
@@ -49,7 +49,7 @@ The original gate operators, private operations, and physical output are fixed t
 \begin{proof}
     \leanok
     \uses{thm:peps_message_gate_eval}
-    By Lemma~\ref{thm:peps_message_gate_eval}, each message expansion preserves allowedness and evaluates to the same operator $\widetilde G_g$, leaving $\|\widetilde G_g-G_g\|\le\delta$ and all private and participant data unchanged.
+    By Lemma~\ref{thm:peps_message_gate_eval}, each message expansion preserves allowedness and evaluates to the same operator $\widetilde G_g$; private and participant data do not change.
 \end{proof}
 
 \begin{lemma}[Term counts after bounded message expansion]
@@ -90,8 +90,7 @@ The original gate operators, private operations, and physical output are fixed t
     Suppose that for every integer $q$, there exist $r_q,m_q,C_K(q),C_C(q),C_M(q),u(q),v(q),z(q)$ (independent of $L$) such that every original gate admits a local approximation of tolerance $\delta=L^{-q}$ (Definition~\ref{def:peps_message_gate_approximation}) with resource bounds
     \[
         \bigl(r_q,m_q,C_K(q)L^{u(q)},C_M(q)L^{z(q)},C_C(q)L^{v(q)}\bigr)
-        \notag
-    \]
+        \]
     (Definition~\ref{def:peps_message_gate_resources}). Then for every $p>0$, there exist $r_p$, $C_p\ge0$, and an integer $\alpha_p>0$ (independent of $L$) such that every construction of size $L$ admits an operator tensor network $\sigma_L$ on the original party graph (with $\le 2b(b-1)$ incident virtual links per node, all link endpoints sharing an original nonprivate gate, and unnormalized physical output $\rho_L$) satisfying
     \begin{align}
         \lVert\sigma_L-\rho_L\rVert_1\le L^{-p},

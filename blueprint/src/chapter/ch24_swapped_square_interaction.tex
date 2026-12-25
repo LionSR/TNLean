@@ -53,17 +53,16 @@
     \[
         g_{\sigma(S_i)} =U\bigl(F_R\widehat{D(A_i^{\mathrm h})}F_R^*\bigr)U^*.
     \]
-    For four sites on a line, two of them in $R$, the edge terms of the two replicas are, before and after the exchange $F_R$ of the
-    replicas on $R$ (blue),
+    For four sites on a line, the exchange of the two replicas on $R$ changes only the terms at the edges that leave $R$,
     \begin{tnmath}
-        \[ \graph[gap=1.5]{ : region, blue, label=none, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\qquad\longmapsto\qquad \graph[gap=1.5]{ : region, blue, label=none, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,3-y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\,, \]
+        \[ \graph[gap=1.5]{ R : region, blue, left, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\quad\xrightarrow{\ F_R\ }\quad \graph[gap=1.5]{ R : region, blue, left, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,3-y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\,, \]
     \end{tnmath}
-    so only the terms at the edges that leave $R$ change. At every other admissible support the term is zero. The sum is exactly
+    and at every support other than the $\sigma(S_i)$ the term is zero. The sum is
     \[
         H_g =U\bigl(F_R\widehat{D(H)}F_R^*\bigr)U^*.
     \]
-    This is the local interaction construction for the partially swapped
-    doubled Hamiltonian in \cite{OpenAI2026PolynomialPEPS}.
+    This is the partially swapped
+    doubled Hamiltonian of \cite{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -72,8 +71,7 @@
     norm bounds, and their sum is $H$. After doubling and the partial swap,
     each term remains supported on $S_i$. Its norm is at most $2J$, by
     the triangle inequality for the two Kronecker factors and the norm
-    bound one for the swap. Push the resulting interactions forward to the integer rectangle
-    and assign zero to unused supports. The supports of distinct original
-    labels are distinct. Linearity of doubling and conjugation gives the
-    asserted exact sum.
+    bound one for the swap. Carry these terms to the integer rectangle
+    and put zero on unused supports. The supports of distinct
+    labels are distinct, and doubling and conjugation are linear, which gives the sum.
 \end{proof}

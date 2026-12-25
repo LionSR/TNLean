@@ -18,40 +18,34 @@
 \chapter{Physical examples of the multi-block compression theorem}%
 \label{ch:asymmetric_examples}
 
-Matrix product states and operators describe periodic spin chains by
-contracting local tensors around a ring~\cite{Cirac2021Matrix}. At every
-positive chain length $N$, an MPS tensor $A$ and an MPO tensor $M$ give
-\begin{align*}
-    \ket{V^{(N)}(A)}
-     & =\sum_{i_1,\ldots,i_N}\tr(A^{i_1}\cdots A^{i_N})
-    \ket{i_1,\ldots,i_N}, \\
-    O_N(M)
-     & =\sum_{i_1,\ldots,i_N}\sum_{j_1,\ldots,j_N}
-    \tr(M^{i_1j_1}\cdots M^{i_Nj_N})
-    \ket{i_1,\ldots,i_N}\bra{j_1,\ldots,j_N}.
-\end{align*}
-The physical indices $i,j$ range over $\{0,\ldots,d-1\}$, while each
-local matrix acts on a virtual bond space of dimension $D$ with rows
-and columns indexed by $\{0,\ldots,D-1\}$. Closing the ring by the
-ordinary matrix trace without a boundary insertion, and reading the
-first MPO physical index as the output and the second as the input so
-that operator products act from right to left, the stacked local tensor
-$\sum_jM^{ij}\otimes P^{jk}$ generates the product $O_N(M)O_N(P)$.
-Whereas MPS vectors need not be normalized, a nonzero positive
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{M}{mpo, blue}
+    \tndeclare{P}{mpo, orange}
+\end{tntensors}
+
+At every positive chain length $N$, an MPS tensor $A$ and an MPO tensor $M$ give~\cite{Cirac2021Matrix}
+\begin{tnmath}
+    \[ \ket{V^{(N)}(A)} = \tn[trace]{ A & \cdots & A }\,,\qquad
+        O_N(M) = \tn[trace]{ M & \cdots & M }\,,\qquad
+        M^{ij} = \tn{ M : up=i, down=j }\,,\qquad
+        O_N(M)\,O_N(P) = \tn[trace]{ M & \cdots & M \\ P & \cdots & P }\,. \]
+\end{tnmath}
+The physical indices $i,j$ range over $\{0,\ldots,d-1\}$, the bond indices over $\{0,\ldots,D-1\}$, and the
+first physical index $i$ of an MPO is the output. The stacked tensor of a product is
+$\sum_jM^{ij}\otimes P^{jk}$. MPS vectors need not be normalized; a nonzero positive
 periodic MPDO operator yields a density operator upon division by its
 trace.
 
-Physical examples of matrix product operators, topological symmetries, and
-fixed points illustrate the multi-block asymmetric compression theorem
-(Theorem~\ref{thm:asym_multiblock}) in this chapter and the next two. This
+This chapter and the next two illustrate the multi-block asymmetric compression theorem
+(Theorem~\ref{thm:asym_multiblock}). This
 chapter treats states: the GHZ and product
 states~\cite{GreenbergerHorneZeilinger1989,Greenberger1990Bell} in the
 conventions of Ref.~\cite[Appendix~A]{Cirac2021Matrix}, and mixed Bell-bond
-fixed points addressing the length-dependence question
+fixed points, on the length-dependence question
 of Ref.~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}. The next chapter treats
 non-invertible symmetries, and the one after it group symmetries with their
-anomalies and condensation defects. Each section constructs the explicit
-local tensors and computes their periodic compressions.
+anomalies and condensation defects.
 
 
 \input{chapter/ch25_asymmetric_examples_elementary_states.tex}%
