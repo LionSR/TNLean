@@ -8,9 +8,7 @@ module
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import Mathlib.RingTheory.PiTensorProduct
 import QICLean.Kraus.Transfer
 
 /-!

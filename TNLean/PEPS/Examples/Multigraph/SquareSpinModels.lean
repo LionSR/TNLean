@@ -429,12 +429,13 @@ theorem labelledTorusStateCoeff_rvb_two_three_eq_zero (σ : TorusVertex 2 3 → 
     · exact (one_mul _).symm
   let swap : {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c} ≃
       {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c} :=
-    Function.Involutive.toPerm (fun c ↦ ⟨c.val ∘ rvbTwoThreeSwap, rvbTwoThreeSwap_covering c.2⟩)
+    Function.Involutive.toPerm
+      (fun c ↦ ⟨c.val ∘ rvbTwoThreeSwap, rvbTwoThreeSwap_covering c.property⟩)
       fun c ↦ Subtype.ext (funext fun e ↦ congrArg c.val (rvbTwoThreeSwap.symm_apply_apply e))
   refine self_eq_neg.mp ((Equiv.sum_comp swap _).symm.trans ?_)
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [neg_eq_neg_one_mul, ← prod_horizontal_sign_two_three c.2, ← Finset.prod_mul_distrib,
+  rw [neg_eq_neg_one_mul, ← prod_horizontal_sign_two_three c.property, ← Finset.prod_mul_distrib,
     ← Equiv.prod_comp rvbTwoThreeSwap]
   refine Finset.prod_congr rfl fun e _ ↦ ?_
   have he : (swap c).val (rvbTwoThreeSwap e) = c.val e :=

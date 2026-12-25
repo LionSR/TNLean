@@ -9,7 +9,6 @@ public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Representation.Character.Twirl
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Channel.Entanglement.ChoiCertificate

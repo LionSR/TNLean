@@ -9,7 +9,6 @@ public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Operator.Periodic.BondSimilarity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhaseClassification
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # The regular module of `Rep(S₃)`: block-injective states with a non-invertible symmetry

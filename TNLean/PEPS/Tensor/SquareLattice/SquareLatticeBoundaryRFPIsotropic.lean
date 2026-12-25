@@ -622,7 +622,8 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
     · intro h; exact (h (Finset.mem_univ _)).elim
   have hRFP : IsPEPSBoundaryRFP A U V B := ⟨⟨hU, fin1_isometry, hblock⟩, hB_tr⟩
   have hfix := hswap.isRowTransferFixedPoint_of_isIdempotent hRFP hB_idem
-  have hA : A ≠ 0 := fun h ↦ by simpa [A] using congrFun (congrFun (congrFun (congrFun (congrFun h 0) 0) 0) 0) 0
+  have hA : A ≠ 0 := fun h ↦ by
+    simpa [A] using congr($h 0 0 0 0 0)
   exact ⟨A, U, V, B, hswap, hRFP, hB_idem, fun N hN ↦
     ⟨hfix.1 N hN, hRFP.mpo_localBoundaryMPOTensor_ne_zero hA hN⟩, hfix.2⟩
 
@@ -700,7 +701,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
     rw [hns, zpow_sub₀ (by norm_num : (2 : ℂ) ≠ 0), zpow_natCast]
     push_cast; rw [div_eq_mul_inv, one_mul, inv_pow, ← div_eq_mul_inv]; norm_num
   have hA : A ≠ 0 := fun h ↦ by
-    simpa [A, Complex.invSqrtTwo_ne_zero] using congrFun (congrFun (congrFun (congrFun (congrFun h 0) 0) 0) 0) 0
+    simpa [A, Complex.invSqrtTwo_ne_zero] using congr($h 0 0 0 0 0)
   have hmpo_ne (N : ℕ) : MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0 := by
     rcases N.eq_zero_or_pos with rfl | hN
     · intro h0
