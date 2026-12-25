@@ -7,13 +7,11 @@ module
 
 public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.InvariantProjection
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Algebra.Matrix.MatrixKernelRigidity
 
 /-!
 # The balanced gauge of a normal tensor
@@ -56,165 +54,95 @@ private theorem posDef_cfc_sqrt {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosD
   (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)).posDef_iff_isUnit.mpr
     ((isUnit_iff_isUnit_det _).mpr hσ.isUnit_det_cfc_sqrt)
 
-/-- A positive definite solution of `P * σ * P = k • σ` is scalar. -/
+/-- A positive definite solution of `P * σ * P = k • σ` with `0 < k` is scalar: both
+`√σ * P * √σ` and `√k • σ` are the positive square root of `k • σ ^ 2`. -/
 private theorem eq_smul_one_of_mul_mul_eq {σ P : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (hP : P.PosDef) {s : ℝ} (hs : 0 < s) (h : P * σ * P = ((s : ℂ) * s) • σ) :
-    P = (s : ℂ) • 1 := by
-  set Δ := P - (s : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) with hΔ
-  set Q := P + (s : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) with hQ
-  have hs' : (0 : ℂ) < (s : ℂ) := by exact_mod_cast hs
-  have hQu : IsUnit Q.det := (hP.add (PosDef.one.smul hs')).isUnit.map Matrix.detMonoidHom
-  have hcomm : Δ * Q = Q * Δ := by
-    simp only [hΔ, hQ, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-    module
-  have h1 : Δ * σ * Q = -(Q * σ * Δ) := by
-    simp only [hΔ, hQ, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, h]
-    module
-  have hΔQ : Δ * Q⁻¹ = Q⁻¹ * Δ := by
-    calc Δ * Q⁻¹ = Q⁻¹ * (Q * Δ) * Q⁻¹ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hQu,
-          Matrix.one_mul]
-      _ = Q⁻¹ * Δ := by rw [← hcomm, Matrix.mul_assoc, Matrix.mul_assoc,
-          Matrix.mul_nonsing_inv _ hQu, Matrix.mul_one]
-  have h2 : (Δ * σ * Δ).trace = 0 := by
-    have h3 := congrArg (fun M => (Δ * Q⁻¹ * M).trace) h1
-    have h4 : (Δ * Q⁻¹ * (Δ * σ * Q)).trace = (Δ * σ * Δ).trace := by
-      rw [hΔQ, trace_mul_comm, Matrix.mul_assoc, ← Matrix.mul_assoc Q, Matrix.mul_nonsing_inv _ hQu,
-        Matrix.one_mul]
-    have h5 : (Δ * Q⁻¹ * (Q * σ * Δ)).trace = (Δ * σ * Δ).trace := by
-      rw [Matrix.mul_assoc Δ, ← Matrix.mul_assoc Q⁻¹, ← Matrix.mul_assoc Q⁻¹,
-        Matrix.nonsing_inv_mul _ hQu, Matrix.one_mul, ← Matrix.mul_assoc]
-    simp only [Matrix.mul_neg, trace_neg] at h3
-    rw [h4, h5] at h3
-    exact self_eq_neg.mp h3
-  have hΔh : Δᴴ = Δ := by
-    rw [hΔ, conjTranspose_sub, hP.isHermitian.eq, conjTranspose_smul, conjTranspose_one]
-    simp
-  have h3 : (Δ * σ * Δᴴ) = 0 := by
-    rw [← (hσ.posSemidef.mul_mul_conjTranspose_same Δ).trace_eq_zero_iff, hΔh, h2]
-  have h4 : Δ = 0 := by
-    by_contra hne
-    have h5 : Δᴴ * Δ ≠ 0 := fun h0 => hne (conjTranspose_mul_self_eq_zero.mp h0)
-    refine (Matrix.PosDef.trace_mul_pos_of_posSemidef_of_ne_zero hσ
-      (posSemidef_conjTranspose_mul_self Δ) h5).ne' ?_
-    rw [← Matrix.mul_assoc, trace_mul_comm, ← Matrix.mul_assoc, hΔh, h2]
-  exact sub_eq_zero.mp h4
+    (hP : P.PosDef) {k : ℝ} (hk : 0 < k) (h : P * σ * P = (k : ℂ) • σ) :
+    P = ((√k : ℝ) : ℂ) • 1 := by
+  have hYh := (posDef_cfc_sqrt hσ).isHermitian.eq
+  have hYY := CFC.sqrt_mul_sqrt_self σ hσ.posSemidef.nonneg
+  have hk' : (0 : ℂ) ≤ ((√k : ℝ) : ℂ) := by exact_mod_cast Real.sqrt_nonneg k
+  refine Matrix.ungauge_scalar_of_conjugated_scalar (CFC.sqrt σ) P _ hσ.isUnit_det_cfc_sqrt ?_
+  rw [hYh, hYY]
+  refine (CFC.sqrt_unique (a := (k : ℂ) • (σ * σ)) ?_ ?_).symm.trans (CFC.sqrt_unique ?_ ?_)
+  · calc _ = CFC.sqrt σ * (P * (CFC.sqrt σ * CFC.sqrt σ) * P) * CFC.sqrt σ := by
+          simp only [Matrix.mul_assoc]
+      _ = (k : ℂ) • (CFC.sqrt σ * (CFC.sqrt σ * CFC.sqrt σ) * CFC.sqrt σ) := by
+          rw [hYY, h, Matrix.mul_smul, Matrix.smul_mul]
+      _ = (k : ℂ) • (CFC.sqrt σ * CFC.sqrt σ * (CFC.sqrt σ * CFC.sqrt σ)) := by
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hYY]
+  · have := hP.posSemidef.mul_mul_conjTranspose_same (CFC.sqrt σ)
+    rw [hYh] at this
+    exact this.nonneg
+  · rw [smul_mul_smul_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt hk.le]
+  · exact (hσ.posSemidef.smul hk').nonneg
 
 /-- **The gauge between balanced tensors is unitary.** Let `A` be normal and let `C i = c X⁻¹ A i X`
 with `c ≠ 0`. If both tensors are balanced, then `c` has modulus one and `X` can be replaced by a
-unitary matrix. Source: arXiv:2011.12127, lines 1084–1090. -/
+unitary matrix. Source: arXiv:2011.12127, lines 1084–1090.
+
+The matrices `X τ X†` and `X⁻† τ X⁻¹` are positive eigenvectors of the transfer map of `A` and of
+its adjoint, hence positive multiples of `σ`. So `X X† σ X X†` is a multiple of `σ` and `X X†` is
+scalar. -/
 theorem IsBalanced.exists_unitary_gauge [NeZero D] {A C : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) {σ τ : Matrix (Fin D) (Fin D) ℂ} (hσ : IsBalanced A σ)
     (hτ : IsBalanced C τ) {c : ℂ} {X : GL (Fin D) ℂ}
     (hC : ∀ i, C i = c • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i * X)) :
     star c * c = 1 ∧ ∃ W ∈ Matrix.unitaryGroup (Fin D) ℂ, ∀ i, C i = c • (Wᴴ * A i * W) := by
   classical
-  have hXX : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * X = 1 := X.inv_mul
-  have hXX' : (X : Matrix (Fin D) (Fin D) ℂ) * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-      1 := X.mul_inv
   set x : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ) with hx
   set y : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) with hy
-  have hXXh : xᴴ * yᴴ = 1 := by rw [← conjTranspose_mul, hXX, conjTranspose_one]
-  have hXXh' : yᴴ * xᴴ = 1 := by rw [← conjTranspose_mul, hXX', conjTranspose_one]
+  have hxy : x * y = 1 := X.mul_inv
+  have hyx : y * x = 1 := X.inv_mul
+  have hc : c ≠ 0 := by
+    rintro rfl
+    refine hτ.posDef.isUnit.ne_zero ?_
+    rw [← hτ.right_fixed, mapLM_eq_sum]
+    simp [hC]
   have hIrr : IsIrreducibleMap (Kraus.mapLM A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA)
-  have hIrr' := Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr
-  -- the two transported fixed points
-  have hpos1 : (x * τ * xᴴ).PosDef :=
-    (Matrix.IsUnit.posDef_star_right_conjugate_iff X.isUnit).mpr hτ.posDef
-  have hpos2 : (yᴴ * τ * y).PosDef :=
-    (Matrix.IsUnit.posDef_star_left_conjugate_iff (X⁻¹).isUnit).mpr hτ.posDef
-  have h1 : (star c * c) • Kraus.mapLM A (x * τ * xᴴ) = x * τ * xᴴ := by
-    conv_rhs => rw [← hτ.right_fixed, mapLM_eq_sum]
-    rw [mapLM_eq_sum, Finset.smul_sum, Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hC, conjTranspose_smul, conjTranspose_mul, conjTranspose_mul]
-    simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    congr 1
-    symm
-    calc _ = (x * y) * A i * (x * τ * xᴴ) * (A i)ᴴ * (yᴴ * xᴴ) := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hXX', hXXh', Matrix.one_mul, Matrix.mul_one]
-  have h2 : (star c * c) • Kraus.mapLM (fun i => (A i)ᴴ) (yᴴ * τ * y) = yᴴ * τ * y := by
-    conv_rhs => rw [← hτ.left_fixed, mapLM_eq_sum]
-    rw [mapLM_eq_sum, Finset.smul_sum, Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hC, conjTranspose_smul, conjTranspose_mul, conjTranspose_mul]
-    simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, conjTranspose_conjTranspose,
-      conjTranspose_smul, conjTranspose_mul, star_star]
-    rw [mul_comm c]
-    congr 1
-    symm
-    calc _ = (yᴴ * xᴴ) * (A i)ᴴ * (yᴴ * τ * y) * A i * (x * y) := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hXX', hXXh', Matrix.one_mul, Matrix.mul_one]
-  have hdual (Z : Matrix (Fin D) (Fin D) ℂ) :
-      (σ * Kraus.mapLM A Z).trace = (σ * Z).trace := by
-    conv_rhs => rw [← hσ.left_fixed, mapLM_eq_sum]
-    rw [mapLM_eq_sum, Finset.mul_sum, Finset.sum_mul, trace_sum, trace_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [conjTranspose_conjTranspose, ← Matrix.mul_assoc, trace_mul_comm]
-    simp only [Matrix.mul_assoc]
-  have hcc : star c * c = 1 := by
-    have h3 := congrArg (fun M => (σ * M).trace) h1
-    simp only [Matrix.mul_smul, trace_smul, hdual, smul_eq_mul] at h3
-    exact mul_right_cancel₀ (Matrix.PosDef.trace_mul_pos_of_posSemidef_of_ne_zero hσ.posDef
-      hpos1.posSemidef hpos1.isUnit.ne_zero).ne' (h3.trans (one_mul _).symm)
-  rw [hcc, one_smul] at h1 h2
-  refine ⟨hcc, ?_⟩
-  obtain ⟨a, ha⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM A)
-    (Kraus.isPositiveMap_mapLM A) hIrr zero_le_one hσ.posDef
-    (by rw [hσ.right_fixed, Complex.ofReal_one, one_smul])
-    (h1.trans (by rw [Complex.ofReal_one, one_smul]))
-  obtain ⟨b, hb⟩ := eigenvector_eq_smul_of_irreducible_positive _
-    (Kraus.isPositiveMap_mapLM fun i => (A i)ᴴ) hIrr' zero_le_one hσ.posDef
-    (by rw [hσ.left_fixed, Complex.ofReal_one, one_smul])
-    (h2.trans (by rw [Complex.ofReal_one, one_smul]))
-  have hpos {r : ℂ} {M : Matrix (Fin D) (Fin D) ℂ} (hM : M.PosDef) (h : M = r • σ) : 0 < r := by
-    have h3 := hM.trace_pos
-    rw [h, trace_smul, smul_eq_mul] at h3
-    exact (pos_iff_pos_of_mul_pos h3).mpr hσ.posDef.trace_pos
-  have ha0 := hpos hpos1 ha
-  have hb0 := hpos hpos2 hb
-  obtain ⟨a, rfl⟩ : ∃ r : ℝ, (r : ℂ) = a := ⟨a.re, Complex.ext rfl (Complex.lt_def.mp ha0).2⟩
-  obtain ⟨b, rfl⟩ : ∃ r : ℝ, (r : ℂ) = b := ⟨b.re, Complex.ext rfl (Complex.lt_def.mp hb0).2⟩
-  have ha' : 0 < a := by exact_mod_cast ha0
-  have hb' : 0 < b := by exact_mod_cast hb0
-  -- hence `x xᴴ σ x xᴴ` is a multiple of `σ`
-  have hτb : τ = (b : ℂ) • (xᴴ * σ * x) := by
-    calc τ = (xᴴ * yᴴ) * τ * (y * x) := by rw [hXXh, hXX, Matrix.one_mul, Matrix.mul_one]
-      _ = xᴴ * (yᴴ * τ * y) * x := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hb, Matrix.mul_smul, Matrix.smul_mul]
-  have hs2 : 0 < a / b := div_pos ha' hb'
-  have hP := eq_smul_one_of_mul_mul_eq hσ.posDef
-    (hP := (Matrix.IsUnit.posDef_star_right_conjugate_iff X.isUnit).mpr PosDef.one)
-    (Real.sqrt_pos.mpr hs2) (by
-      rw [← Complex.ofReal_mul, Real.mul_self_sqrt hs2.le, Complex.ofReal_div, div_eq_inv_mul,
-        mul_smul, ← ha, hτb]
-      rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hb0.ne', one_smul]
-      simp only [star_eq_conjTranspose, Matrix.mul_one, Matrix.mul_assoc, ← hx])
-  rw [Matrix.mul_one, star_eq_conjTranspose, ← hx] at hP
-  set s := Real.sqrt (a / b)
-  have hs : 0 < s := Real.sqrt_pos.mpr hs2
-  have hss : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs
-  have hsc : ((Real.sqrt s : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hss.ne'
-  have hsq : ((Real.sqrt s : ℝ) : ℂ) * (Real.sqrt s : ℝ) = s := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt hs.le]
-  have hW : ((Real.sqrt s : ℝ) : ℂ)⁻¹ • x ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff, star_smul, star_eq_conjTranspose, Matrix.smul_mul,
-      Matrix.mul_smul, hP, smul_smul, smul_smul, star_inv₀, Complex.star_def, Complex.conj_ofReal,
-      ← hsq]
-    rw [show ((Real.sqrt s : ℝ) : ℂ)⁻¹ * ((Real.sqrt s : ℝ) : ℂ)⁻¹ *
-      (((Real.sqrt s : ℝ) : ℂ) * (Real.sqrt s : ℝ)) = 1 by field_simp, one_smul]
-  refine ⟨_, hW, fun i => ?_⟩
-  have hinv : (((Real.sqrt s : ℝ) : ℂ)⁻¹ • x)ᴴ = ((Real.sqrt s : ℝ) : ℂ) • y := by
-    have h3 := (Matrix.mem_unitaryGroup_iff').mp hW
-    rw [star_eq_conjTranspose] at h3
-    calc _ = (((Real.sqrt s : ℝ) : ℂ)⁻¹ • x)ᴴ * ((((Real.sqrt s : ℝ) : ℂ)⁻¹ • x) *
-          (((Real.sqrt s : ℝ) : ℂ) • y)) := by
-          rw [smul_mul_smul_comm, inv_mul_cancel₀ hsc, one_smul, hXX', Matrix.mul_one]
-      _ = _ := by rw [← Matrix.mul_assoc, h3, Matrix.one_mul]
-  rw [hinv, hC i, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, smul_smul,
-    mul_assoc c, mul_inv_cancel₀ hsc, mul_one]
+  have hAx i : A i * x = c⁻¹ • (x * C i) := by
+    rw [hC, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hc, one_smul, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, hxy, Matrix.one_mul]
+  have hAy i : (A i)ᴴ * yᴴ = star c⁻¹ • (yᴴ * (C i)ᴴ) := by
+    rw [← conjTranspose_mul, ← conjTranspose_mul, ← conjTranspose_smul, hC, Matrix.smul_mul,
+      smul_smul, inv_mul_cancel₀ hc, one_smul, Matrix.mul_assoc, hxy, Matrix.mul_one]
+  have h1 := mapLM_mul_mul_conjTranspose_eq_smul (a := 1) hAx (by simpa using hτ.right_fixed)
+  have h2 := mapLM_mul_mul_conjTranspose_eq_smul (a := 1) hAy (by simpa using hτ.left_fixed)
+  have hpos {z : ℂ} (hz : z ≠ 0) : 0 < Complex.normSq z * 1 := by simpa using hz
+  obtain ⟨hcc, a, ha, hax⟩ := eq_and_exists_pos_smul_of_posDef_eigenvectors
+    (Kraus.isPositiveMap_mapLM A) hIrr one_pos (hpos (inv_ne_zero hc)) hσ.posDef
+    ((Matrix.IsUnit.posDef_star_right_conjugate_iff X.isUnit).mpr hτ.posDef)
+    (by simpa using hσ.right_fixed) h1
+  obtain ⟨-, b, hb, hbx⟩ := eq_and_exists_pos_smul_of_posDef_eigenvectors
+    (Kraus.isPositiveMap_mapLM _) (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr) one_pos
+    (hpos (star_ne_zero.2 (inv_ne_zero hc))) hσ.posDef
+    ((Matrix.IsUnit.posDef_star_right_conjugate_iff
+      ((Matrix.isUnit_conjTranspose _).2 (X⁻¹).isUnit)).mpr hτ.posDef)
+    (by simpa using hσ.left_fixed) h2
+  change x * τ * xᴴ = _ at hax
+  change yᴴ * τ * yᴴᴴ = _ at hbx
+  rw [conjTranspose_conjTranspose] at hbx
+  refine ⟨Complex.normSq_eq_conj_mul_self.symm.trans
+    (by exact_mod_cast (by simpa using hcc : Complex.normSq c = 1)), ?_⟩
+  -- `τ` is a multiple of `x† σ x`, so `x x† σ x x†` is a multiple of `σ`
+  have hτσ : τ = (b : ℂ) • (xᴴ * σ * x) := by
+    calc τ = (y * x)ᴴ * τ * (y * x) := by simp [hyx]
+      _ = xᴴ * (yᴴ * τ * y) * x := by simp only [conjTranspose_mul, Matrix.mul_assoc]
+      _ = _ := by rw [hbx, Matrix.mul_smul, Matrix.smul_mul]
+  have hP := eq_smul_one_of_mul_mul_eq hσ.posDef (P := x * xᴴ) (k := b⁻¹ * a)
+    (Matrix.PosDef.mul_conjTranspose_self _ (Matrix.vecMul_injective_of_isUnit X.isUnit))
+    (by positivity) (by
+      have hb' : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
+      rw [Complex.ofReal_mul, mul_smul, ← hax, hτσ, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+        Complex.ofReal_inv, inv_mul_cancel₀ hb', one_smul]
+      simp only [Matrix.mul_assoc])
+  obtain ⟨W, r, hr, hxW, hyW⟩ :=
+    exists_eq_smul_unitary_of_mul_conjTranspose_eq_smul_one X (by positivity) hP
+  refine ⟨W, W.property, fun i ↦ ?_⟩
+  rw [hC, hx, hy, hxW, hyW]
+  simp [smul_smul, hr]
 
 /-- **Existence of the balanced gauge.** Every normal tensor of positive bond dimension has a
 nonzero multiple that is gauge equivalent to a balanced tensor.

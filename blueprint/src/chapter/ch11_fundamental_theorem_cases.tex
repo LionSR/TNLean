@@ -39,29 +39,51 @@
 \subsection{Unitary gauges on normalized sectors}
 \label{subsec:ft_unitary_sector_gauges}
 
-\begin{lemma}[Gauges between unital irreducible tensors]
+\begin{lemma}[Positive definite eigenvectors under a gauge]
+    \label{lem:posDef_eigenvectors_gauge}
+    \lean{MPSTensor.mapLM_mul_mul_conjTranspose_eq_smul,
+        MPSTensor.eq_and_exists_pos_smul_of_posDef_eigenvectors,
+        MPSTensor.exists_eq_smul_unitary_of_mul_conjTranspose_eq_smul_one}
+    \leanok
+    \uses{def:irreducible_tensor}
+    \begin{enumerate}
+        \item If $B^iS=\zeta\,SA^i$ for every $i$ and $\E_A(\tau)=a\tau$, then
+              $\E_B(S\tau S^\dagger)=|\zeta|^2a\,S\tau S^\dagger$.
+        \item Let $T$ be an irreducible positive map and let $X,Y>0$ satisfy $T(X)=rX$ and
+              $T(Y)=sY$ with $r,s>0$. Then $r=s$ and $Y=qX$ with $q>0$.
+        \item If $X$ is invertible and $XX^\dagger=q\Id$ with $q>0$, then $X=cU$ with $c\ne0$ and $U$
+              unitary.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For~(1),
+    \begin{tnmath}
+        \[ \E_B(S\tau S^\dagger) = \tn{ B & S & \tau) \\ \bar B & \bar S & }
+            = |\zeta|^2\,\tn{ S & A & \tau) \\ \bar S & \bar A & } = |\zeta|^2a\,\tn{ S & \tau) \\ \bar S & }. \]
+    \end{tnmath}
+    For~(2), an irreducible positive map has only one eigenvalue with a nonzero positive
+    semidefinite eigenvector, and that eigenvector is unique up to a scalar, which is positive
+    because both traces are. For~(3), take $c=q^{1/2}$ and $U=c^{-1}X$.
+\end{proof}
+
+\begin{lemma}[Gauges between irreducible tensors with scalar row sums]
     \label{lem:unital_irreducible_unitary_gauge}
-    \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible}
+    \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_irreducible,
+        MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible}
     \leanok
     \uses{def:irreducible_tensor}
     Let $A$ and $B$ be tensors of common positive bond dimension with
-    $\E_A(\Id)=\E_B(\Id)=\Id$ and $\E_B$ irreducible. If $X$ is invertible,
-    $\zeta\ne0$, and \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } }, then $|\zeta|=1$ and
+    $\E_A(\Id)=a\Id$, $\E_B(\Id)=b\Id$, $a,b>0$, and $\E_B$ irreducible. If $X$ is invertible,
+    $\zeta\ne0$, and \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } }, then $|\zeta|^2a=b$ and
     $X=cU$ with $c\ne0$ and $U$ unitary. Hence \tninline{ \tn{ B } = \zeta\,\tn{ U & A & U^\dagger } }.
+    In particular $|\zeta|=1$ when $\E_A(\Id)=\E_B(\Id)=\Id$.
 \end{lemma}
 
 \begin{proof}\leanok
-
-    From the gauge relation and $\E_A(\Id)=\Id$,
-    \begin{tnmath}
-        \[ \E_B(XX^\dagger) = \tn{ B & X & ) \\ \bar B & \bar X & }
-            = |\zeta|^2\,\tn{ X & A & ) \\ \bar X & \bar A & } = |\zeta|^2\,\tn{ X & ) \\ \bar X & }
-            = |\zeta|^2XX^\dagger. \]
-    \end{tnmath}
-    An irreducible positive map has only one eigenvalue with a nonzero positive
-    semidefinite eigenvector, and that eigenvector is unique up to a scalar.
-    Since $\E_B(\Id)=\Id$, this gives $|\zeta|=1$ and $XX^\dagger=q\Id$ with
-    $q>0$. Take $c=q^{1/2}$ and $U=c^{-1}X$.
+    \uses{lem:posDef_eigenvectors_gauge}
+    By Lemma~\ref{lem:posDef_eigenvectors_gauge}, applied to $S=X$ and $\tau=\Id$,
+    $\E_B(XX^\dagger)=|\zeta|^2a\,XX^\dagger$. Since also $\E_B(\Id)=b\Id$, it follows that
+    $|\zeta|^2a=b$ and $XX^\dagger=q\Id$ with $q>0$, so $X$ is a multiple of a unitary matrix.
 \end{proof}
 
 \begin{lemma}[Phase normalization for an irreducible gauge]

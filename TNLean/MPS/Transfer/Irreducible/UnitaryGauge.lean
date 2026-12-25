@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Channel.Basic
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Kraus.Transfer
 import QICLean.Channel.Irreducible.AdjointFamily
@@ -66,16 +67,98 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
-/-- **Gauges between unital irreducible tensors are unitary up to scale.**
+/-- If \(B^iS=\zeta SA^i\) for every \(i\) and \(\tau\) is an eigenvector of the transfer map of
+\(A\) with eigenvalue \(a\), then \(S\tau S^\dagger\) is an eigenvector of the transfer map of
+\(B\) with eigenvalue \(|\zeta|^2a\). -/
+theorem mapLM_mul_mul_conjTranspose_eq_smul {A B : MPTensor α (Fin D)}
+    {S τ : Matrix (Fin D) (Fin D) ℂ} {ζ : ℂ} {a : ℝ} (hBS : ∀ i, B i * S = ζ • (S * A i))
+    (hτ : Kraus.mapLM A τ = (a : ℂ) • τ) :
+    Kraus.mapLM B (S * τ * Sᴴ) = ((Complex.normSq ζ * a : ℝ) : ℂ) • (S * τ * Sᴴ) := by
+  have h i : B i * (S * τ * Sᴴ) * (B i)ᴴ =
+      ((Complex.normSq ζ : ℝ) : ℂ) • (S * (A i * τ * (A i)ᴴ) * Sᴴ) := by
+    rw [show B i * (S * τ * Sᴴ) * (B i)ᴴ = B i * S * τ * (B i * S)ᴴ by
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc], hBS]
+    simp [Matrix.mul_assoc, smul_smul, Complex.normSq_eq_conj_mul_self]
+  rw [Kraus.transferMap_apply]
+  simp only [h, ← Finset.smul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
+  rw [← Kraus.transferMap_apply, hτ, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+    Complex.ofReal_mul]
 
-Let \(A\) and \(B\) be unital, \(\sum_iA^iA^{i\dagger}=\sum_iB^iB^{i\dagger}=I\), with
-\(B^i=\zeta XA^iX^{-1}\) and \(\zeta\ne0\), and let the transfer map of \(B\) be irreducible. Then
-\(|\zeta|=1\) and \(X\) is a nonzero multiple of a unitary matrix \(U\), so that
+/-- Two positive definite eigenvectors of an irreducible positive map have the same eigenvalue and
+are positive multiples of each other. -/
+theorem eq_and_exists_pos_smul_of_posDef_eigenvectors [NeZero D]
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} (hT : IsPositiveMap T)
+    (hIrr : IsIrreducibleMap T) {X Y : Matrix (Fin D) (Fin D) ℂ} {r s : ℝ} (hr : 0 < r)
+    (hs : 0 < s) (hX : X.PosDef) (hY : Y.PosDef) (hTX : T X = (r : ℂ) • X)
+    (hTY : T Y = (s : ℂ) • Y) : s = r ∧ ∃ q : ℝ, 0 < q ∧ Y = (q : ℂ) • X := by
+  obtain rfl := positive_eigenvalue_eq_perron_of_irreducible_positive T hT hIrr hr hX hTX hs
+    hY.posSemidef hY.isUnit.ne_zero hTY
+  obtain ⟨q, rfl⟩ := eigenvector_eq_smul_of_irreducible_positive T hT hIrr hr.le hX hTX hTY
+  have hq := hY.trace_pos
+  rw [Matrix.trace_smul, smul_eq_mul] at hq
+  obtain ⟨hre, him⟩ := Complex.pos_iff.mp ((pos_iff_pos_of_mul_pos hq).mpr hX.trace_pos)
+  exact ⟨rfl, q.re, hre, by rw [show ((q.re : ℝ) : ℂ) = q from Complex.ext rfl him]⟩
+
+/-- An invertible matrix \(X\) with \(XX^\dagger=q\Id\), \(q>0\), is a nonzero multiple of a
+unitary matrix \(U\), and \(X^{-1}\) is the inverse multiple of \(U^\dagger\). -/
+theorem exists_eq_smul_unitary_of_mul_conjTranspose_eq_smul_one (X : GL (Fin D) ℂ) {q : ℝ}
+    (hq : 0 < q) (hX : (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ)ᴴ =
+      (q : ℂ) • 1) :
+    ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (c : ℂ), c ≠ 0 ∧
+      (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) ∧
+      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
+        c⁻¹ • (U : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
+  have hc : ((√q : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 hq).ne'
+  have hU := Matrix.smul_mem_unitaryGroup_of_conjTranspose_mul_self_eq_smul_one
+    (X := (X : Matrix (Fin D) (Fin D) ℂ)ᴴ) hq (by simpa using hX)
+  let U : Matrix.unitaryGroup (Fin D) ℂ := star ⟨_, hU⟩
+  have hXU : (X : Matrix (Fin D) (Fin D) ℂ) = ((√q : ℝ) : ℂ) • (U : Matrix (Fin D) (Fin D) ℂ) := by
+    simp [U, Matrix.star_eq_conjTranspose, smul_smul, hc]
+  refine ⟨U, _, hc, hXU, ?_⟩
+  have h1 : (X : Matrix (Fin D) (Fin D) ℂ) *
+      (((√q : ℝ) : ℂ)⁻¹ • (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) = 1 := by
+    rw [hXU, smul_mul_smul_comm, mul_inv_cancel₀ hc, one_smul]
+    exact Matrix.mem_unitaryGroup_iff.1 U.property
+  simpa using (Units.inv_mul_eq_iff_eq_mul X).2 h1.symm
+
+/-- **Gauges between irreducible tensors with scalar row sums are unitary up to scale.**
+
+Let \(\sum_iA^iA^{i\dagger}=aI\) and \(\sum_iB^iB^{i\dagger}=bI\) with \(a,b>0\), let
+\(B^i=\zeta XA^iX^{-1}\) with \(\zeta\ne0\), and let the transfer map of \(B\) be irreducible.
+Then \(|\zeta|^2a=b\) and \(X\) is a nonzero multiple of a unitary matrix \(U\), so that
 \(B^i=\zeta UA^iU^\dagger\).
 
 The matrix \(XX^\dagger\) is a positive eigenvector of the transfer map of \(B\) with eigenvalue
-\(|\zeta|^2\). As \(I\) is a fixed point, irreducibility gives \(|\zeta|=1\) and
-\(XX^\dagger\propto I\).
+\(|\zeta|^2a\), and \(I\) is one with eigenvalue \(b\); irreducibility gives
+\(|\zeta|^2a=b\) and \(XX^\dagger\propto I\).
+Source: arXiv:1606.00608, Corollary A.6, lines 1197--1199. -/
+theorem exists_unitaryConj_of_gaugePhase_data_of_irreducible
+    [NeZero D] {A B : MPTensor α (Fin D)} (X : GL (Fin D) ℂ) (ζ : ℂ) (hζ : ζ ≠ 0)
+    (hB : ∀ i, B i = ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
+      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hA1 : Kraus.mapLM A 1 = (a : ℂ) • 1) (hB1 : Kraus.mapLM B 1 = (b : ℂ) • 1)
+    (hIrr : IsIrreducibleMap (Kraus.mapLM B)) :
+    ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (c : ℂ), c ≠ 0 ∧
+      (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) ∧
+      ‖ζ‖ ^ 2 * a = b ∧
+      ∀ i, B i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
+        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
+  have hQ := mapLM_mul_mul_conjTranspose_eq_smul (S := (X : Matrix (Fin D) (Fin D) ℂ))
+    (fun i ↦ show B i * X = ζ • (X * A i) by simp [hB, Matrix.mul_assoc]) hA1
+  rw [Matrix.mul_one] at hQ
+  obtain ⟨h, q, hq, hXX⟩ := eq_and_exists_pos_smul_of_posDef_eigenvectors
+    (Kraus.isPositiveMap_mapLM B) hIrr hb (mul_pos (Complex.normSq_pos.2 hζ) ha)
+    Matrix.PosDef.one (Matrix.PosDef.mul_conjTranspose_self _
+      (Matrix.vecMul_injective_of_isUnit X.isUnit)) hB1 hQ
+  obtain ⟨U, c, hc, hXU, hXU'⟩ := exists_eq_smul_unitary_of_mul_conjTranspose_eq_smul_one X hq hXX
+  refine ⟨U, c, hc, hXU, by rwa [← Complex.normSq_eq_norm_sq], fun i ↦ ?_⟩
+  rw [hB, hXU, hXU']
+  simp [smul_smul, hc]
+
+/-- **Gauges between unital irreducible tensors are unitary up to scale.** This is
+`exists_unitaryConj_of_gaugePhase_data_of_irreducible` for
+\(\sum_iA^iA^{i\dagger}=\sum_iB^iB^{i\dagger}=I\), where it gives \(|\zeta|=1\).
 Source: arXiv:1606.00608, Corollary A.6, lines 1197--1199. -/
 theorem exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
     [NeZero D] {A B : MPTensor α (Fin D)} (X : GL (Fin D) ℂ) (ζ : ℂ) (hζ : ζ ≠ 0)
@@ -87,40 +170,10 @@ theorem exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
       (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) ∧ ‖ζ‖ = 1 ∧
       ∀ i, B i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  set S : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ) with hS
-  have hBS i : B i * S = ζ • (S * A i) := by simp [hB, hS, Matrix.mul_assoc]
-  have hpos : (S * Sᴴ).PosDef := Matrix.PosDef.mul_conjTranspose_self S
-    (Matrix.vecMul_injective_of_isUnit X.isUnit)
-  have hQ : Kraus.mapLM B (S * Sᴴ) = ((Complex.normSq ζ : ℝ) : ℂ) • (S * Sᴴ) := by
-    have h i : B i * (S * Sᴴ) * (B i)ᴴ =
-        ((Complex.normSq ζ : ℝ) : ℂ) • (S * (A i * 1 * (A i)ᴴ) * Sᴴ) := by
-      rw [show B i * (S * Sᴴ) * (B i)ᴴ = B i * S * (B i * S)ᴴ by
-        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc], hBS]
-      simp [Matrix.mul_assoc, smul_smul, Complex.normSq_eq_conj_mul_self]
-    rw [Kraus.transferMap_apply]
-    simp only [h, ← Finset.smul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
-    rw [← Kraus.transferMap_apply, hA1, Matrix.mul_one]
-  have hζ1 : Complex.normSq ζ = 1 := positive_eigenvalue_eq_perron_of_irreducible_positive
-    (Kraus.mapLM B) (Kraus.isPositiveMap_mapLM B) hIrr one_pos Matrix.PosDef.one
-    (by simpa using hB1) (Complex.normSq_pos.2 hζ) hpos.posSemidef hpos.isUnit.ne_zero hQ
-  obtain ⟨q, hq⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM B)
-    (Kraus.isPositiveMap_mapLM B) hIrr (r := 1) zero_le_one Matrix.PosDef.one
-    (by simpa using hB1) (by simpa [hζ1] using hQ)
-  have hqpos : 0 < q := by simpa [hq] using hpos.diag_pos (i := 0)
-  obtain ⟨hre, him⟩ := Complex.pos_iff.mp hqpos
-  have hq' : q = (q.re : ℂ) := Complex.ext rfl him.symm
-  have hGram : Sᴴ * S = (q.re : ℂ) • 1 := by
-    have h : S * (q⁻¹ • Sᴴ) = 1 := by
-      rw [Matrix.mul_smul, hq, smul_smul, inv_mul_cancel₀ hqpos.ne', one_smul]
-    rw [← hq', ← mul_eq_one_comm.mp h, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hqpos.ne',
-      one_smul]
-  refine ⟨⟨_, Matrix.smul_mem_unitaryGroup_of_conjTranspose_mul_self_eq_smul_one hre hGram⟩,
-    √q.re, by simpa using (Real.sqrt_pos.2 hre).ne', ?_, ?_, fun i ↦ ?_⟩
-  · simp [smul_smul, (Real.sqrt_pos.2 hre).ne']
-  · rw [Complex.normSq_eq_norm_sq] at hζ1
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg ζ) two_ne_zero).mp hζ1
-  · exact (hB i).trans (congrArg (ζ • ·)
-      (Matrix.normalized_conj_eq_conj_inv_of_gram_eq_smul_one (A i) X hre hGram).symm)
+  obtain ⟨U, c, hc, hX, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_irreducible X ζ hζ hB
+    one_pos one_pos (by simpa using hA1) (by simpa using hB1) hIrr
+  exact ⟨U, c, hc, hX, by
+    rwa [mul_one, pow_eq_one_iff_of_nonneg (norm_nonneg ζ) two_ne_zero] at hζ1, hU⟩
 
 /-- **Unitarity of a specified canonical-form gauge and phase.**
 
