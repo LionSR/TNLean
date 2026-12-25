@@ -27,6 +27,7 @@ import QICLean.Analysis.Support.InverseSandwich
 import QICLean.Analysis.Support.ProjectionOrder
 import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Mixed ground-projector area laws and exact Gram-inverse projector

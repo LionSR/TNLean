@@ -433,7 +433,8 @@ theorem twoByTwoReblockedParentHamiltonian_conj
   have hsum :
       twoByTwoReblockedParentHamiltonian (width := width) (height := height) Uloc Pc ι =
       Mᴴ * S * M := by
-    rw [twoByTwoReblockedParentHamiltonian, ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type]
+    rw [twoByTwoReblockedParentHamiltonian, ManyBody.LocalInteraction.hamiltonian,
+      Fintype.sum_sum_type]
     change (∑ q : TV, Mᴴ * Matrix.kroneckerMap (· * ·)
           (ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)) 1 * M) +
         (∑ i : TV ⊕ TB, Mᴴ * Matrix.kroneckerMap (· * ·) 1
@@ -443,7 +444,7 @@ theorem twoByTwoReblockedParentHamiltonian_conj
       ← Matrix.add_mul, ← Matrix.mul_add]
     congr 2; ext ⟨c₁, r₁⟩ ⟨c₂, r₂⟩
     simp only [S, Hc, Hanc, ManyBody.Interaction.hamiltonian_ofPlace,
-      twoByTwoLocalAncillaHamiltonian, ManyBody.Interaction.hamiltonian, Matrix.add_apply,
+      twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian, Matrix.add_apply,
       Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul, Finset.mul_sum]
   rw [hsum]
   calc M * (Mᴴ * S * M) * Mᴴ = (M * Mᴴ) * S * (M * Mᴴ) := by simp only [Matrix.mul_assoc]

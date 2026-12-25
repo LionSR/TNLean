@@ -135,15 +135,16 @@ theorem exists_originalCircuit_of_norm_le_one (S : Finset P) (hY : ∀ v ∉ S, 
     have hYp : ∀ v ≠ p, Y v = X v := fun v hv ↦ hY v (by simpa [hp] using hv)
     let U := reindex (singletonConfigEquiv Y hp) (singletonConfigEquiv X hp) (WeightedGate.ev g ())
     have hU1 : ‖U‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans hN
-    refine ⟨OriginalCircuit.localOp p hYp U hU1, ?_,
-      by simp [OriginalCircuit.nonprivateCount_eq_numGates, PartyCircuit.numGates],
-      fun i ↦ i.elim, fun _ _ _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+    refine ⟨OriginalCircuit.localOp p hYp U hU1, ?_, Nat.zero_le _, fun i ↦ i.elim,
+      fun _ _ _ _ ↦ trivial,
+      fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
     rw [OriginalCircuit.op_localOp]
     exact placeBetween_submatrix_singletonConfigEquiv hp hY _
   · exact ⟨OriginalCircuit.gate S hY (OriginalGate.ofWeightedGate g hC hA hN), by
       rw [OriginalCircuit.op_gate]; rfl,
-      by simp [OriginalCircuit.nonprivateCount_eq_numGates, PartyCircuit.numGates],
-      fun _ ↦ subset_rfl, fun _ _ hr hs ↦ ⟨hr, hs⟩, fun _ hK ↦ hK, fun _ hr ↦ hr⟩
+      (OriginalCircuit.nonprivateCount_eq_numGates _).le, fun _ ↦ subset_rfl, fun _ _ hr hs ↦ ⟨hr,
+      hs⟩,
+      fun _ hK ↦ hK, fun _ hr ↦ hr⟩
 
 /-- **A sum of monomials on a set of parties as one gate, with its pair sources.** Let
 `g = ∑_ξ c_ξ M_ξ` be a weighted gate on a cell `D` whose monomials are allowed and use only the

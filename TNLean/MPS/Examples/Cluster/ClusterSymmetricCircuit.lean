@@ -55,7 +55,7 @@ theorem clusterBlocked_not_prepared_of_isSymmetricCircuit {v : EuclideanSpace �
     ∃ ε > 0, ∃ N₀ : ℕ, ∀ N, N₀ ≤ N → ∀ (M : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) (θ : ℂ),
       IsSymmetricCircuit clusterZ2Z2Action s M → ‖θ‖ = 1 →
         ε < ‖toEuclideanLin M (productState v N) - θ • normalizedMPVState clusterBlocked N‖ :=
-  exists_lt_norm_sub_of_isSymmetricCircuit clusterBlocked_isInjective two_pos
+  exists_lt_norm_sub_of_isSymmetricCircuit clusterBlocked_isInjective.isNormal two_pos
     (fun g ↦ mem_unitaryGroup_iff.mpr (clusterZ2Z2Action_unitary g)) clusterBlocked_twistedTensor
     cluster_isNontrivialSPT hv s
 
@@ -75,7 +75,7 @@ theorem clusterBlocked_not_prepared_of_unitaryCircuit {v : EuclideanSpace ℂ (F
         c.depth ≤ T → ‖θ‖ = 1 →
           ε < ‖toEuclideanLin c.op (productState v N) -
             θ • normalizedMPVState clusterBlocked N‖ :=
-  exists_lt_norm_sub_of_unitaryCircuit clusterBlocked_isInjective two_pos
+  exists_lt_norm_sub_of_unitaryCircuit clusterBlocked_isInjective.isNormal two_pos
     (fun g ↦ mem_unitaryGroup_iff.mpr (clusterZ2Z2Action_unitary g)) clusterBlocked_twistedTensor
     cluster_isNontrivialSPT hv T r
 

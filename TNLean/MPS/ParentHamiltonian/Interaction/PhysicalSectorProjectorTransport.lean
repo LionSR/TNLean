@@ -365,7 +365,7 @@ theorem physical_sector_hamiltonian_translationInvariant_embed
         (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
           (Sᗮ.starProjectionMatrix)).hamiltonian v) := by
   have : NeZero M := ⟨by omega⟩
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦
     toEuclideanLin_translationInvariant_term_extend_physical e hRM _ _ (fun w ↦ ?_) i v
   rw [Submodule.toEuclideanLin_starProjectionMatrix, Submodule.toEuclideanLin_starProjectionMatrix]

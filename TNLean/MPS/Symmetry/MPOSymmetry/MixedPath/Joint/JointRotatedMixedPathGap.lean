@@ -303,7 +303,7 @@ theorem exists_uniform_rotatedJointMixed_open_endpoints_gap (hR : IsCrossingMetr
     rcases hγ with rfl | rfl
     exacts [⟨false, rfl⟩, ⟨true, rfl⟩]
   have hg := hGap _ hγ N hWN
-  simp only [hamiltonian, chainTranslates, ofPlaceAlong_term] at hg ⊢
+  simp only [LocalInteraction.hamiltonian, chainTranslates, ofPlaceAlong_term] at hg ⊢
   exact h b N _ _ (fun t ht ↦ ⟨⟨t, by omega⟩, rfl⟩) hg
 
 theorem exists_uniform_rotatedJointMixed_periodic_endpoints_gap (hR : IsCrossingMetric R)

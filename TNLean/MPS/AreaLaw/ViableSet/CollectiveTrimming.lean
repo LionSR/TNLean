@@ -28,9 +28,9 @@ rank across the cut of the block after `j` sites, with the last `L - i` sites as
 the rank of the chain cut matrix after `j` sites (`rank_cutEnvVector_blockSplit`).
 
 **Local fix (the constant of Lemma `lem:trimming`):** the source states `δ' ≤ δ + √(ℓ b s) ξ`
-for `ℓ = i` factors. The bound proved, `δ + 2 ξ √((i - 1) b)`, is the one its argument gives.
-Documented in the companion library's paper-gap note
-<https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
+for `ℓ = i` factors, but its argument gives `δ + 2 ξ √((i - 1) b)`. The bound proved here,
+`δ + ξ √((i - 1) b)`, needs one more step and implies the printed one. Documented in the companion
+library's paper-gap note <https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
 
 ## Main definitions
 
@@ -223,14 +223,14 @@ theorem chainTrimSubspace_eq_span (ξ : ℝ) (u : Fin s → LeftBlockVector L q 
 `local_alg_arxiv_v2.tex`, lines 660–697, with the local fix of the module docstring). Let `S` be
 a subspace of vectors on the first `i` sites with orthonormal basis `u`, let `Span(S) ⊗ H_R` be
 `δ`-close to `T`, and let every vector of `T` have rank at most `b` across each chain cut after
-`1, …, i - 1` sites. Then for `ξ > 0`, `Trim_ξ(S) ⊗ H_R` is `(δ + 2 ξ √((i - 1) b))`-close
+`1, …, i - 1` sites. Then for `ξ > 0`, `Trim_ξ(S) ⊗ H_R` is `(δ + ξ √((i - 1) b))`-close
 to `T`. -/
 theorem isCloseTo_leftSupportSubmodule_chainTrimSubspace {b : ℕ} {ξ δ : ℝ} (hξ : 0 < ξ)
     {S : Submodule ℂ (LeftBlockVector L q i)} (u : OrthonormalBasis (Fin s) ℂ S)
     {T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))}
     (hT : Submodule.IsCloseTo δ (leftSupportSubmodule (S : Set (LeftBlockVector L q i))) T)
     (hb : ∀ t ∈ T, ∀ j, 0 < j → j < i → (ManyBody.cutMatrix (interval L 0 j) t).rank ≤ b) :
-    Submodule.IsCloseTo (δ + 2 * (ξ * √(((i - 1 : ℕ) : ℝ) * b)))
+    Submodule.IsCloseTo (δ + ξ * √(((i - 1 : ℕ) : ℝ) * b))
       (leftSupportSubmodule
         (chainTrimSubspace ξ (fun k ↦ (u k : LeftBlockVector L q i)) :
           Set (LeftBlockVector L q i))) T := by

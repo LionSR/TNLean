@@ -217,7 +217,7 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
       4 * delta + 6 * epsilon +
         4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2) := by
     push_cast
-    nlinarith [mul_nonneg hxi.le (Real.sqrt_nonneg (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2))]
+    linarith [mul_nonneg hxi.le (Real.sqrt_nonneg (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2))]
   exact hback.of_le herror
 
 /-- The reference-space interval trimming bound in the actual tensor
