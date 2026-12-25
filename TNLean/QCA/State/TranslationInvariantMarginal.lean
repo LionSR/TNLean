@@ -178,11 +178,12 @@ private theorem apply_star {ω : QuasiLocalAlgebra α →L[ℂ] ℂ} (hω : ω �
   have i3 := (Complex.le_def.mp h3).2
   apply Complex.ext <;> simp at i1 i2 i3 ⊢ <;> linarith
 
-/-- **Extremal marginals belong to ground states.** Let `ω` be a translation-invariant state whose
-marginal on `Λ` is an extreme point of the set of the marginals of translation-invariant states, and
-suppose this set has another point. Then there is a self-adjoint observable `h` of `Λ` such that `ω`
-has the smallest energy `ω(h)` among all translation-invariant states, and not all of them have this
-energy. So `ω` is a ground state of the Hamiltonian that is the sum of the translates of `h`.
+/-- **Extremal marginals belong to ground states.** Let the marginal of `ω` on `Λ` be an extreme point
+of the set of the marginals of translation-invariant states, and suppose this set has another point.
+Then there is a self-adjoint observable `h` of `Λ` such that `ω(h)` is the smallest energy of a
+translation-invariant state, and not all of them have this energy. So if `ω` is itself
+translation-invariant, it is a ground state of the Hamiltonian that is the sum of the translates of
+`h`.
 Source: CPGSV21, line 194. -/
 theorem exists_hamiltonian_of_marginal_mem_extremePoints {Λ : Finset ℤ}
     {ω : QuasiLocalAlgebra α →L[ℂ] ℂ}
