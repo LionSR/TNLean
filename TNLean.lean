@@ -2301,6 +2301,7 @@ public import TNLean.MPS.Tensor.Words.SplitIndexTrace
 public import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
 public import TNLean.MPS.Tensor.Words.TracePairing
 public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.Transfer.Correlation.BlockSpectrum
 public import TNLean.MPS.Transfer.Correlation.CorrelationReduction
 public import TNLean.MPS.Transfer.Correlation.Correlations
 public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
