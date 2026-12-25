@@ -283,6 +283,10 @@ Let the Hamiltonian be a sum over all cyclic \((H+1)\times K\) and \(H\times(K+1
 positive interactions whose kernels are the ground spaces of these rectangles with open ends. Then
 its kernel is spanned by the PEPS, which is nonzero.
 
+Period two, possible only for \(H=1\) or \(K=1\), is not covered: there the square lattice has two
+bonds between neighbouring columns or rows, and the torus graph has one. This convention is recorded
+in `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`.
+
 Source: CPGSV21, arXiv:2011.12127, Theorem `thm:4:unique-gs-L0_plus_1`, second part, lines
 2087--2095. -/
 theorem IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span
