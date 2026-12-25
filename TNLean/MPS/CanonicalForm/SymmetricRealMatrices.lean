@@ -17,7 +17,8 @@ A translation-invariant matrix product state on `N` sites that does not change u
 of the chain has a representation with symmetric matrices, and a state with real amplitudes has one
 with real matrices. In both cases the bond dimension is doubled: the direct sum of `A` and `Aᵀ`, or of
 `A` and its complex conjugate, represents twice the state, and one unitary change of basis makes
-it symmetric, or real.
+it symmetric, or real. Real amplitudes are meant in the computational basis. The empty chain is
+excluded, since its amplitude is the bond dimension.
 
 ## References
 
