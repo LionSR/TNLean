@@ -478,6 +478,14 @@
 
 \subsection{Spectator-indexed boundary maps}\label{subsec:spectator_boundary_maps}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{Y,Z}{mps, orange}                      % families of boundary matrices, one for every word
+    \tndeclare{h}{gate, green, wide=3}                % the parent interaction
+    \tndeclare{G}{gate, red}                          % projections onto ground spaces
+\end{tntensors}
+
 The tail and left boundary maps embed virtual-space data into a common
 $(K+L)$-site Hilbert space, expressing overlapping ground spaces as ranges of
 linear maps on the same ambient space to compare their orthogonal projectors.
@@ -508,11 +516,11 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_append}
-    Expanding $\Gamma_{K+L}(X)(\sigma,\tau)=\tr(A^{\sigma,\tau}X)$,
-    factoring $A^{\sigma,\tau}=A^\sigma A^\tau$ by
-    Lemma~\ref{lem:eval_word_append}, and reassociating give
-    $\tr((A^\sigma A^\tau)X)=\tr(A^\sigma(A^\tau X))
-        =\Gamma_K(A^\tau X)(\sigma)$.
+        By Lemma~\ref{lem:eval_word_append} the word $\sigma\tau$ is the product
+    $A^\sigma A^\tau$, and the second factor joins the boundary matrix:
+    \begin{tnmath}
+        \[ \Gamma_{K+L}(X)(\sigma,\tau) = \tn[trace]{ A : up[heavy]=\sigma & A : up[heavy]=\tau & X } = \tn[trace]{ A : up[heavy]=\sigma & A^\tau X } = \Gamma_K(A^\tau X)(\sigma). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Tail boundary map]\label{def:tail_boundary_map}
@@ -526,10 +534,9 @@ linear maps on the same ambient space to compare their orthogonal projectors.
         \to\C^{\Fin d^{K+L}}
     \end{align}
     defined for every family $Y\colon(\Fin K\to\Fin d)\to\MN{D}$ by
-    \begin{align}
-        \Gamma^{\mathrm{tail}}_{K,L}(Y)(u,\tau)
-         & =\tr\bigl(A^\tau\,Y_u\bigr),
-    \end{align}
+    \begin{tnmath}
+        \[ \Gamma^{\mathrm{tail}}_{K,L}(Y)(u,\tau) = \tr\bigl(A^\tau\,Y_u\bigr) = \tn[trace]{ Y : up[heavy]=u & A : up[heavy]=\tau }, \]
+    \end{tnmath}
     where $u\colon\Fin K\to\Fin d$ is the prefix and
     $\tau\colon\Fin L\to\Fin d$ is the suffix.
     When $Y_u=X A^u$ the output equals the standard $\Gamma_{K+L}(X)$.
@@ -546,10 +553,9 @@ linear maps on the same ambient space to compare their orthogonal projectors.
         \to\C^{\Fin d^{K+L}}
     \end{align}
     defined for every family $Z\colon(\Fin L\to\Fin d)\to\MN{D}$ by
-    \begin{align}
-        \Gamma^{\mathrm{left}}_{K,L}(Z)(u,\tau)
-         & =\tr\bigl(A^{u}\,Z_{\tau}\bigr),
-    \end{align}
+    \begin{tnmath}
+        \[ \Gamma^{\mathrm{left}}_{K,L}(Z)(u,\tau) = \tr\bigl(A^{u}\,Z_{\tau}\bigr) = \tn[trace]{ A : up[heavy]=u & Z : up[heavy]=\tau }, \]
+    \end{tnmath}
     where $u\colon\Fin K\to\Fin d$ is the prefix and
     $\tau\colon\Fin L\to\Fin d$ is the suffix.
     When $Z_\tau=A^\tau X$ the output equals the standard $\Gamma_{K+L}(X)$.
@@ -568,11 +574,8 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 
 \begin{proof}
     \leanok
-    Unfolding $\Gamma^{\mathrm{tail}}_{K,L}$ on the pair
-    $(u,\tau)=\Fin.\!append\;u\;\tau$ with
-    $(\Fin.\!append\;u\;\tau)\circ\Fin.\!natAdd\;K=\tau$ and
-    $(\Fin.\!append\;u\;\tau)\circ\Fin.\!castAdd\;L=u$ gives
-    $\Gamma_L(Y_u)(\tau)=\tr(A^\tau Y_u)$.
+        For a fixed prefix $u$ the matrix $Y_u$ is a boundary matrix for the last
+    $L$ sites, and both sides are $\tr(A^\tau Y_u)$.
 \end{proof}
 
 \begin{lemma}[Suffix restriction of the tail boundary map]\label{thm:tail_restrict_tail_boundary_map}
@@ -609,13 +612,13 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_append}
-    For a configuration $\sigma=(u,\tau)\in\Fin d^{K+L}$ with
-    $u\in\Fin d^K$ and $\tau\in\Fin d^L$, substituting $Y_u=X A^u$ into the
-    definition of $\Gamma^{\mathrm{tail}}_{K,L}$, cycling the three-factor
-    trace via $\tr(A^\tau(X A^u))=\tr(A^u(A^\tau X))$, reassociating
-    $\tr(A^u(A^\tau X))=\tr((A^u A^\tau)X)$, and factoring $A^u A^\tau=A^{u,\tau}$
-    by multiplicativity of word evaluation (Lemma~\ref{lem:eval_word_append})
-    yield $\Gamma_{K+L}(X)(u,\tau)=\tr(A^{u,\tau}X)$.
+    For a configuration $(u,\tau)\in\Fin d^{K+L}$ with
+    $u\in\Fin d^K$ and $\tau\in\Fin d^L$, the family $Y_u=X A^u$ gives
+    \begin{tnmath}
+        \[ \tn[trace]{ Y : up[heavy]=u & A : up[heavy]=\tau } = \tn[trace]{ X & A : up[heavy]=u & A : up[heavy]=\tau } = \tr\bigl(A^{u,\tau}X\bigr) = \Gamma_{K+L}(X)(u,\tau) \]
+    \end{tnmath}
+    by cyclicity of the trace and $A^u A^\tau=A^{u,\tau}$
+    (Lemma~\ref{lem:eval_word_append}).
 \end{proof}
 
 \begin{lemma}[Tail boundary map range]\label{thm:tail_boundary_map_range_eq}
@@ -658,10 +661,8 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 
 \begin{proof}
     \leanok
-    Unfolding $\Gamma^{\mathrm{left}}_{K,L}$ on the pair
-    $(u,\tau)$ with $(\Fin.\!append\;u\;\tau)\circ\Fin.\!castAdd\;L=u$ and
-    $(\Fin.\!append\;u\;\tau)\circ\Fin.\!natAdd\;K=\tau$ gives
-    $\Gamma_K(Z_\tau)(u)=\tr(A^u Z_\tau)$.
+        For a fixed suffix $\tau$ the matrix $Z_\tau$ is a boundary matrix for the
+    first $K$ sites, and both sides are $\tr(A^u Z_\tau)$.
 \end{proof}
 
 \begin{lemma}[Prefix restriction of the left boundary map]\label{thm:prefix_restrict_left_boundary_map}
@@ -698,11 +699,11 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_append}
-    Substituting $Z_\tau=A^\tau X$ into the definition of
-    $\Gamma^{\mathrm{left}}_{K,L}$ gives
-    $\tr(A^u(A^\tau X))=\tr((A^u A^\tau)X)$, and factoring
-    $A^u A^\tau=A^{u,\tau}$ by Lemma~\ref{lem:eval_word_append} recovers
-    $\Gamma_{K+L}(X)(u,\tau)$.
+        The family $Z_\tau=A^\tau X$ gives
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=u & Z : up[heavy]=\tau } = \tn[trace]{ A : up[heavy]=u & A : up[heavy]=\tau & X } = \tr\bigl(A^{u,\tau}X\bigr) = \Gamma_{K+L}(X)(u,\tau) \]
+    \end{tnmath}
+    by $A^u A^\tau=A^{u,\tau}$ (Lemma~\ref{lem:eval_word_append}).
 \end{proof}
 
 \begin{lemma}[Left boundary map range]\label{thm:left_boundary_map_range_eq}
@@ -741,11 +742,8 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 
 \begin{proof}
     \leanok
-    Unfolding both sides: for $\sigma\in\Fin d^K$,
-    $(P_\tau\psi)(\sigma)=\psi(\sigma,\tau)$ while
-    $R^{\mathrm{last}}(\psi,j)(\sigma)=\psi(\sigma_1,\dots,\sigma_K,j)$ with
-    $j=\tau(0)$.  These are equal because $\Fin.\!append\;\sigma\;\tau$ puts
-    $\tau$ after $\sigma$, matching the $\Fin.\!snoc$ pattern of $R^{\mathrm{last}}$.
+        For $\sigma\in\Fin d^K$ and $j=\tau(0)$, both sides have the coefficient
+    $\psi(\sigma,\tau)=\psi(\sigma_1,\dots,\sigma_K,j)$ at $\sigma$.
 \end{proof}
 
 \begin{lemma}[Tail boundary map range: Euclidean-space image]\label{thm:tail_boundary_map_range_es_transport}
@@ -1623,16 +1621,12 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         w_R & =(\tau_{s+L},\ldots,\tau_{N-1}),
     \end{align}
     the word of a configuration obtained by inserting the window word $\omega$
-    is
-    \begin{align}
-        A^{w_L\omega w_R} & =A^{w_L}A^\omega A^{w_R}.
-    \end{align}
-    Cyclicity of the trace gives
-    \begin{align}
-        \operatorname{tr}\!\left(A^{w_L}A^\omega A^{w_R}X\right)
-         & =\operatorname{tr}\!\left(A^\omega A^{w_R}XA^{w_L}\right),
-    \end{align}
-    and hence
+    is $A^{w_L}A^\omega A^{w_R}$. Around the ring, the two fixed words join the
+    boundary matrix:
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=w_L & A & \cdots & A & A : up[heavy]=w_R & X } = \tn[trace]{ A & \cdots & A & A^{w_R}XA^{w_L} }, \]
+    \end{tnmath}
+    that is,
     \begin{align}
         \Res^\tau_{s,L}\Gamma_N^A(X)
          & =\Gamma_L^A\!\left(A^{w_R}XA^{w_L}\right)\in G_L(A).
@@ -1668,9 +1662,9 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \in G_L^{\mathrm{ES}}(A).
     \end{align}
     The local kernel criterion therefore gives
-    \begin{align}
-        h_{s,\mathrm{ES}}(A,L)v & =0.
-    \end{align}
+    \begin{tnmath}
+        \[ h_{s,\mathrm{ES}}(A,L)v = \tn[trace]{ & & & h & & & & & \\ A & \cdots & A & A & \cdots & A & A & \cdots & A & X } = 0. \]
+    \end{tnmath}
     Thus every compatible local term annihilates $v$.
 \end{proof}
 
@@ -1761,16 +1755,14 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     boundary vectors on both sides of \cite[line~1174]{Cirac2021Matrix},
     written with the bilinear pairing. Then the local ground space
     $G_{L}(A)$ is spanned by the open-boundary states
-    \begin{align}
-        \sigma\longmapsto(l|A^{\sigma}|r),
-        \qquad ((l|,|r))\in\C^{D}\times\C^{D}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ l : end & A & A & \cdots & A & r : end }\colon\quad \sigma\longmapsto(l|A^{\sigma}|r), \qquad ((l|,|r))\in\C^{D}\times\C^{D}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The rank-one boundary matrix $|r)(l|$ gives
+    The rank-one boundary matrix $|r)(l|$ opens the ring,
     $\Gamma_{L}(|r)(l|)(\sigma)=\tr(A^{\sigma}|r)(l|)
         =(l|A^{\sigma}|r)$. Every boundary matrix is a linear
     combination of matrix units, and each matrix unit is rank one.
@@ -1828,7 +1820,11 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \label{eq:open_chain_martingale_difference_es}
     \end{align}
     The first projector imposes the ground condition on the left $n$ sites
-    while acting on all $n+1$ sites.  Block injectivity identifies these MPS
+    while acting on all $n+1$ sites; for $n=4$,
+    \begin{tnmath}
+        \[ E_n = \tn{ G_{\Lambda_n} : wide=4 & & & & | } - \tn{ G_{\Lambda_{n+1}} : wide=5 & & & & }. \]
+    \end{tnmath}
+     Block injectivity identifies these MPS
     spaces with the corresponding open-parent Hamiltonian kernels.  The
     condition $K>0$ excludes the undersized volume, where an interaction of
     length $l+1$ has no nonwrapping window and its physical ground projector is
@@ -1895,6 +1891,10 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         -G_{\Lambda_{n+1}}.
         \label{eq:exact_c3_martingale_difference_identity}
     \end{align}
+    The two intervals share $l$ sites; for $n=4$ and $l=2$ the right-hand side is
+    \begin{tnmath}
+        \[ \tn{ | & | & G_{\Lambda_{n+1}\setminus\Lambda_{n-l}} : wide=3 & & \\ G_{\Lambda_n} : wide=4 & & & & | } - \tn{ G_{\Lambda_{n+1}} : wide=5 & & & & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -1999,11 +1999,9 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     Applying this to $f=\Gamma^{\mathrm{tail}}_{K,L+Q}(Y)$ and then
     Lemma~\ref{thm:tail_boundary_map_append} with suffix $(w,v)$ of
     length $L+Q$ gives
-    \begin{align}
-        \widetilde\Gamma^{\mathrm{tail}}_{K;L,Q}(Y)\bigl((u,w),v\bigr)
-         & =\Gamma^{\mathrm{tail}}_{K,L+Q}(Y)\bigl(u,(w,v)\bigr)
-        =\Gamma_{L+Q}(Y_u)(w,v).
-    \end{align}
+    \begin{tnmath}
+        \[ \widetilde\Gamma^{\mathrm{tail}}_{K;L,Q}(Y)\bigl((u,w),v\bigr) = \tn[trace]{ Y : up[heavy]=u & A : up[heavy]=w & A : up[heavy]=v } = \Gamma_{L+Q}(Y_u)(w,v). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Factorization of the reassociated tail map]
@@ -2715,12 +2713,12 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    Expanding the trace boundary maps gives
-    \begin{align}
-        \langle\Gamma_n^{\mathrm{ES}}(A)E_{ab},\Gamma_n^{\mathrm{ES}}(B)E_{ce}\rangle
-         & =\sum_{|w|=n}\overline{A^w_{ba}}B^w_{ec}
-        =\sum_{|w|=n}\bigl[B^wE_{ca}(A^w)^*\bigr]_{eb}.
-    \end{align}
+        The matrix unit $E_{ab}$ opens the ring at the entry $A^w_{ba}$, hence
+    \begin{tnmath}
+        \[ \langle\Gamma_n^{\mathrm{ES}}(A)E_{ab},\Gamma_n^{\mathrm{ES}}(B)E_{ce}\rangle = \sum_{|w|=n}\overline{A^w_{ba}}\,B^w_{ec}
+            = \tn[left={e,b}, right={c,a}]{ B & B & \cdots & B \\ \bar A & \bar A & \cdots & \bar A }
+            = \sum_{|w|=n}\bigl[B^wE_{ca}(A^w)^*\bigr]_{eb}. \]
+    \end{tnmath}
     The word expansion of $(F_{BA}^{\mathrm{rect}})^n$ gives the assertion.
 \end{proof}
 
@@ -2909,7 +2907,13 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \section{The projection defect of overlapping intervals}
 \label{sec:overlapping_interval_defect}
 
-Cut a chain into consecutive intervals of lengths $K,M,Q$ and write
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X,Y}{mps, orange}                      % families of boundary matrices, one for every word
+    \tndeclare{G}{gate, red}                          % projections onto ground spaces
+\end{tntensors}
+
+Divide a chain into consecutive intervals of lengths $K,M,Q$ and write
 $A^u,A^m,A^w$ for the words of $A$ on them. The coefficient of a vector in any
 of the three ground spaces of interest is $\tr(A^mC_{w,u})$, where the boundary
 matrix seen by the middle interval is
@@ -2918,7 +2922,13 @@ matrix seen by the middle interval is
     \label{eq:three_interval_boundary_matrices}
 \end{align}
 for the first $K+M$ sites, for the last $M+Q$ sites, and for the whole chain,
-respectively. Suppose that the middle boundary map is almost isometric for an
+respectively:
+\begin{tnmath}
+    \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=m & Y : up[heavy]=w }, \qquad
+        \tn[trace]{ X : up[heavy]=u & A : up[heavy]=m & A : up[heavy]=w }, \qquad
+        \tn[trace]{ A : up[heavy]=u & A : up[heavy]=m & A : up[heavy]=w & Z }. \]
+\end{tnmath}
+Suppose that the middle boundary map is almost isometric for an
 inner product under which the first two families are \emph{exactly}
 perpendicular relative to the third. The projection defect is then at most the
 error of the middle boundary map. This single estimate covers one primitive
@@ -2948,7 +2958,11 @@ lengths that are not multiples of the period.
     \end{align}
     Let $G_{\mathrm{first}}$, $G_{\mathrm{last}}$ and $G$ be the orthogonal
     projections onto the ground spaces of the first $K+M$ sites, of the last
-    $M+Q$ sites, and of the whole chain. Then
+    $M+Q$ sites, and of the whole chain, drawn with one line for each interval:
+    \begin{tnmath}
+        \[ G_{\mathrm{last}}G_{\mathrm{first}} - G = \tn{ | & G_{\mathrm{last}} : wide=2 & \\ G_{\mathrm{first}} : wide=2 & & | } - \tn{ G : wide=3 & & }. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \lVert G_{\mathrm{last}}G_{\mathrm{first}}-G\rVert & \leq\frac ac.
     \end{align}

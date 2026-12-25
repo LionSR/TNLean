@@ -18,6 +18,13 @@ normal forms with several blocks; the scope of the compact-gap conclusions
 is recorded in
 \cite{gap:spc11_uniform_gap_injective_scope}.
 
+\begin{tntensors}
+    \tndeclare{A,W}{mps, gray}
+    \tndeclare{X_k,X_k^{-1}}{matrix, red}
+    \tndeclare{Q_\gamma,Q_\gamma^{-1},U_g}{gate, yellow}      % physical matrices
+    \tndeclare{h}{gate, green, wide=2}                       % an interaction on two sites
+\end{tntensors}
+
 \begin{lemma}[Continuity of finite-window parent Hamiltonians]
     \label{thm:continuous_finite_window_parent_hamiltonian}
     \lean{MPSTensor.continuous_groundSpaceMapES_family,
@@ -151,11 +158,9 @@ is recorded in
     \uses{def:ground_space_map_es,def:ground_space_es}
     Let $A^j$ be a finite family of tensors with fixed physical dimension and
     virtual dimensions $D_j$. On the diagonal virtual boundary space define
-    \begin{align}
-        \Gamma_L^{\oplus}((X_j)_j)(\sigma)
-         & =\sum_j\tr\bigl(A^{j,\sigma_1}\cdots A^{j,\sigma_L}X_j\bigr).
-        \label{eq:block_ground_space_map}
-    \end{align}
+    \begin{tnmath}
+        \[ \Gamma_L^{\oplus}((X_j)_j)(\sigma) = \sum_j\tr\bigl(A^{j,\sigma_1}\cdots A^{j,\sigma_L}X_j\bigr) = \sum_j\; \tn[trace]{ A^j : up=\sigma_1 & \cdots & A^j : up=\sigma_L & X_j : matrix, orange }. \]
+    \end{tnmath}
     When the domain is equipped with the direct sum of the Hilbert--Schmidt
     inner products and the codomain with the usual configuration inner
     product, its range is $\sum_jG_L(A^j)$.
@@ -366,10 +371,9 @@ is recorded in
     $Q_\gamma=\gamma Q+(1-\gamma)I$ for $0\leq\gamma\leq1$.
     Both the canonical two-site parent Hamiltonians of $(Q_\gamma A^j)_j$
     and the periodic Hamiltonians obtained from
-    \[
-        h_\gamma=(Q_\gamma^{-1})^{\otimes2}
-        h_0 (Q_\gamma^{-1})^{\otimes2},
-    \]
+    \begin{tnmath}
+        \[ h_\gamma=(Q_\gamma^{-1})^{\otimes2}h_0(Q_\gamma^{-1})^{\otimes2} = \tn{ Q_\gamma^{-1} & Q_\gamma^{-1} \\ h_0 & \\ Q_\gamma^{-1} & Q_\gamma^{-1} }, \]
+    \end{tnmath}
     where $h_0$ is the initial canonical parent projection and the positive
     factor is given on the retained physical space, have a positive gap
     uniform in $\gamma$ and every $N\geq2$.
@@ -446,8 +450,9 @@ is recorded in
     $P_{i,(j,a,b)}=A^j_i(a,b)$ and write $P=QW$ as in
     Lemma~\ref{thm:parent_left_polar_support}. Reading the columns of
     $W$ as block matrices $W^j_i$, set
-    $A^j_i(\gamma)=\sum_l(Q_\gamma)_{il}W^j_l$, where
-    $Q_\gamma=\gamma Q+(1-\gamma)I$.
+    \begin{tnmath}
+        \[ A^j_i(\gamma) = \sum_l(Q_\gamma)_{il}W^j_l = \tn{ Q_\gamma : up=i \\ W^j }, \qquad Q_\gamma=\gamma Q+(1-\gamma)I. \]
+    \end{tnmath}
     This continuous path has endpoints $W^j$ and $A^j$, preserves
     simultaneous spanning at every length, and has coisometric initial
     physical map on $\operatorname{ran}P$.
@@ -738,9 +743,9 @@ is recorded in
     scalar multiple $\lambda_{g,N}\ket{\psi_N}$. Then for each $g$
     there are a scalar $c$ with $|c|=1$, a permutation $\sigma$ of the blocks
     with $D_{\sigma(k)}=D_k$ and invertible matrices $X_k$ such that
-    \begin{align*}
-        \sum_l(U_g)_{il}A^{\sigma(k)}_l=c\,X_kA^k_iX_k^{-1}
-    \end{align*}
+    \begin{tnmath}
+        \[ \sum_l(U_g)_{il}A^{\sigma(k)}_l = \tn{ U_g : up=i \\ A^{\sigma(k)} } = c\; \tn{ X_k & A^k : up=i & X_k^{-1} } = c\,X_kA^k_iX_k^{-1} \]
+    \end{tnmath}
     for every block $k$ and letter $i$. In the joint one-site spanning
     standard form of \cite[lines~325--352]{Schuch2011Phases} and the
     several-block virtual action of \cite[lines~652--660]{Schuch2011Phases},

@@ -9,6 +9,18 @@ $\Gamma_L(X)(\sigma)=\tr(A^\sigma X)$. On $N$ sites, the state space is
 identified with functions $\{0,\ldots,d{-}1\}^N\to\C$ on the computational
 basis.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian, above the sites on which it acts
+\end{tntensors}
+
+In pictures, a vector of the local space has one boundary matrix on the bond that closes the ring, and a term $h$ of the
+Hamiltonian annihilates the state, because the tensors outside of its interval are such a boundary matrix:
+\begin{tnmath}
+    \[ \Gamma_L(X) = \tn[trace]{ A & A & \cdots & A & X } \qquad\qquad
+        \tn[trace]{ & h & & & & \\ A & A & \cdots & A & A & \cdots } = 0 \]
+\end{tnmath}
+
 This chapter defines the local ground spaces and the parent Hamiltonian. It
 proves the projector estimate of Fannes, Nachtergaele and
 Werner~\cite{Fannes1992Finitely} for the local ground spaces of primitive

@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{X,X^{-1}}{matrix, red}
+    \tndeclare{U}{gate, orange, up*2}                       % one site as two
+    \tndeclare{U_j}{coisometry, orange}              % the residual isometry of a sector, from two bonds to a site
+    \tndeclare{U_j^\dagger}{isometry, orange}
+    \tndeclare{P_{\varphi_j}}{gate, wide=2}                 % the bond projector of a sector
+\end{tntensors}
+
 \begin{lemma}[Zero-energy BNT vectors lie in the parent-Hamiltonian kernel]
     \label{lem:bnt_span_le_parent_hamiltonian_kernel}
     \lean{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates}
@@ -55,7 +64,12 @@
     Suppose $B^i=XA^iX^{-1}$ for every physical letter. If the blocking
     relation for $A$ is
     $A^{i_1}A^{i_2} =\sum_j U^{j}_{i_1,i_2}A^j$,
-    then conjugation by $X$ gives the same relation for $B$. Hence transfer
+    then $X^{-1}X=\Id$ gives the same relation for $B$:
+    \begin{tnmath}
+        \[ \tn{ B : up=i_1 & B : up=i_2 } = \tn{ X & A : up=i_1 & A : up=i_2 & X^{-1} }
+            = \tn{ & U : up={i_1,i_2} & \\ X & A & X^{-1} } = \tn{ U : up={i_1,i_2} \\ B } \]
+    \end{tnmath}
+     Hence transfer
     idempotence is invariant under the similarity. At every length $L$, the
     two tensors have the same local MPS space, so $G_L(A)=G_L(B)$ and
     $h_i^{(N)}(A)=h_i^{(N)}(B)$. The parent-interaction identities and the
@@ -152,7 +166,11 @@
     If $U$ is the common isometry, then conjugation by $U\otimes U$ gives the identity
     $(U\otimes U)Q(U^*\otimes U^*) =P_{G_2(B)}$,
     since the range on either side is
-    $\bigvee_j G_2(A_j)=G_2(B)$. Hence it is the complement of the canonical
+    $\bigvee_j G_2(A_j)=G_2(B)$:
+    \begin{tnmath}
+        \[ P_{G_2(B)} = \sum_j \tn{ U_j & & U_j & \\ | & P_{\varphi_j} & & | \\ U_j^\dagger & & U_j^\dagger & } \]
+    \end{tnmath}
+     Hence it is the complement of the canonical
     two-site parent interaction of $B$. The two adjacent three-site parent
     terms therefore commute. Cyclic translation gives adjacent commutation on
     every chain with $N>2$; disjoint local terms commute by locality, which

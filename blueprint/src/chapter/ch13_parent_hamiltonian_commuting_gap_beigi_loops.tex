@@ -39,6 +39,18 @@
     preserves the dimension of the ground space.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,\widetilde A,U,C_a,\widetilde C_a}{mps, gray}
+    \tndeclare{B,\widetilde B,V}{mps, blue}
+    \tndeclare{\Phi_a}{matrix, green}                       % the vector on a bond as a matrix
+    \tndeclare{X_a}{matrix, taper-right, green}             % the two factors through the Schmidt support
+    \tndeclare{Y_a}{matrix, taper-left, green}
+    \tndeclare{\varphi_a}{state, green, wide=2}             % the vector on a bond
+    \tndeclare{P_{a,a}}{gate, wide=2}
+    \tndeclare{u}{gate, yellow}
+    \tndeclare{X_A,X_B}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Tensor associated with a positive Beigi loop]
     \label{def:beigi_loop_product_state}
     \lean{MPSTensor.BeigiSectorGraphData.loopBondVector}
@@ -53,7 +65,12 @@
     For a positive loop $a\to a$ and a nonzero vector
     $\varphi_a\in\ran P_{a,a}$, the matrix product tensor in sector coordinates
     is defined by $(C_a^{(r,l)})_{x,y}=\delta_{x,l}\varphi_a(r,y)$ inside
-    sector~$a$ and zero outside sector~$a$. The physical loop tensor is the
+    sector~$a$ and zero outside sector~$a$. With the matrix
+    $\Phi_a=(\varphi_a(r,l))_{r,l}$,
+    \begin{tnmath}
+        \[ \tn{ C_a } = \tn[up={l,r}]{ \lrcorner & \llcorner & \Phi_a } \]
+    \end{tnmath}
+     The physical loop tensor is the
     image of $C_a$ under the one-site unitary of the spatial decomposition.
     Its associated cyclic product pairs the right factor at site $n$ with the
     left factor at site $n+1$. The corresponding $N$-site product state is
@@ -79,11 +96,10 @@
         Y_a    & \in M_{r_a,D_a^{\mathrm L}}(\C), \notag
     \end{align}
     the tensor on the minimal Schmidt support is
-    \begin{align}
-        (\widetilde C_a^{(r,l)})_{\alpha,\beta}
-         & =
-        (Y_a)_{\alpha,l}(X_a)_{r,\beta}, \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (\widetilde C_a^{(r,l)})_{\alpha,\beta} = (Y_a)_{\alpha,l}(X_a)_{r,\beta}, \qquad
+            \tn{ \widetilde C_a } = \tn[up={l,r}]{ Y_a & \lrcorner & \llcorner & X_a } \]
+    \end{tnmath}
     again extended by zero outside sector~$a$. Its physical tensor is its
     image under the same one-site unitary.
 \end{definition}
@@ -167,7 +183,13 @@
 
 \begin{proof}\leanok
     Summing the Kraus terms over the loop-sector coordinates gives the stated
-    rank-one formula. Cyclicity of the trace and $\Phi_a=X_aY_a$ give
+    rank-one formula:
+    \begin{tnmath}
+        \[ \mathcal E_a(Z) = \tn{ \widetilde C_a & Z) \\ \bar{\widetilde C}_a & }
+            = \tn{ Y_a & ) & ( & X_a & Z) \\ \bar Y_a & & & \bar X_a & }
+            = \tr(X_a^*X_aZ)\;Y_aY_a^* \]
+    \end{tnmath}
+     Cyclicity of the trace and $\Phi_a=X_aY_a$ give
     $\tr(X_a^*X_aY_aY_a^*)=\tr(\Phi_a^*\Phi_a)=\nu_a^2$. Scaling every
     letter by $\nu_a^{-1}$ scales the transfer map by $\nu_a^{-2}$, which
     makes it idempotent. A unitary change of physical coordinates leaves the
@@ -197,24 +219,20 @@
     With $D_a^{\mathrm L}$ denoting the left-factor dimension of sector~$a$,
     expanding the closed matrix product on a sector configuration
     $((r_n,l_n))_{n=0}^{N-1}$ gives
-    \begin{align}
-         & \sum_{g\in\{0,\ldots,D_a^{\mathrm L}-1\}^N}
-        \prod_{n=0}^{N-1}
-        \delta_{g_n,l_n}
-        \varphi_a\!\left(r_n,g_{n+1}\right) =
-        \prod_{n=0}^{N-1}\varphi_a(r_n,l_{n+1}), \notag
-    \end{align}
-    where all site labels are read cyclically. Indeed, the Kronecker deltas
-    leave only the assignment $g_n=l_n$.
+    \begin{tnmath}
+        \[ \tn[trace, up={l_0,r_0,l_1,r_1,,l_{N-1},r_{N-1}}]{ \lrcorner & \llcorner & \Phi_a & \lrcorner & \llcorner & \Phi_a & \cdots & \lrcorner & \llcorner & \Phi_a }
+            = \prod_{n=0}^{N-1}\varphi_a(r_n,l_{n+1}), \]
+    \end{tnmath}
+    where all site labels are read cyclically.
 
-    For the minimal tensor, let $S^{(r,l)}$ be the rectangular matrix whose
-    only nonzero row is row~$l$, equal there to row~$r$ of $X_a$. Then
-    $C_a^{(r,l)}=S^{(r,l)}Y_a$ and
-    $\widetilde C_a^{(r,l)}=Y_aS^{(r,l)}$. For every nonempty word there is
-    therefore a rectangular matrix $R$ such that its two products are $RY_a$
-    and $Y_aR$, respectively. Cyclicity of the trace gives
-    $\tr(RY_a)=\tr(Y_aR)$, proving equality of all positive-length periodic
-    vectors.
+    For the minimal tensor, $\Phi_a=X_aY_a$ gives
+    \begin{tnmath}
+        \[ \tn{ C_a } = \tn[up={l,r}]{ \lrcorner & \llcorner & X_a & Y_a }, \qquad
+            \tn{ \widetilde C_a } = \tn[up={l,r}]{ Y_a & \lrcorner & \llcorner & X_a } \]
+    \end{tnmath}
+    On a ring with at least one site the two differ only by where the ring
+    begins, by cyclicity of the trace, so all positive-length periodic
+    vectors are equal.
 
     If $A_a$ denotes the physical loop tensor and $U$ the one-site unitary,
     then for a physical configuration $s=(s_0,\ldots,s_{N-1})$ one has
@@ -328,7 +346,12 @@
     for every $k\ne(a,\ldots,a)$ and every edge-index tuple $x$, one has
     $\Phi_a(k;x)=0$. Thus only the constant cyclic sector sequence
     contributes. On this block, $\widetilde Q_N$ is the tensor product of the
-    edge projectors. Since $\varphi_a\in\ran P_{a,a}$,
+    edge projectors, and each of them meets the vector of its own bond:
+    \begin{tnmath}
+        \[ \tn{ P_{a,a} & & P_{a,a} & & \cdots & P_{a,a} & \\ \varphi_a & & \varphi_a & & \cdots & \varphi_a & }
+            = \tn{ \varphi_a & & \varphi_a & & \cdots & \varphi_a & } \]
+    \end{tnmath}
+    Since $\varphi_a\in\ran P_{a,a}$,
     \begin{align}
         \widetilde Q_N\Phi_a
          & =
@@ -480,9 +503,11 @@
 
 \begin{proof}
     \leanok
-    Expanding both physical sums gives the coefficient
-    $\sum_i u_{ij}\overline{u_{ik}}=\delta_{jk}$ for $A_jX B_k^\dagger$,
-    leaving only the diagonal terms.
+    The unitary cancels, $\sum_i u_{ij}\overline{u_{ik}}=\delta_{jk}$:
+    \begin{tnmath}
+        \[ \mathcal E_{\widetilde A,\widetilde B}(X) = \tn{ \widetilde A & X) \\ \bar{\widetilde B} & }
+            = \tn{ A & X) : tall=4 \\ u & \\ \bar u & \\ \bar B & } = \tn{ A & X) \\ \bar B & } = \mathcal E_{A,B}(X) \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge-phase invariance of mixed-transfer vanishing]
@@ -512,11 +537,10 @@
     \leanok
     With $D_A=\zeta_A I$ and $D_B=\zeta_B I$, covariance of the mixed transfer
     map gives, for every rectangular matrix $Z$,
-    \begin{align}
-        \mathcal E_{A,B}(X_A Z X_B^\dagger)
-         & =
-        X_A D_A\,\mathcal E_{U,V}(Z)\,(X_B D_B)^\dagger .
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal E_{A,B}(X_A Z X_B^\dagger) = \tn{ A & X_A & Z) \\ \bar B & \bar X_B & }
+            = \zeta_A\overline{\zeta_B}\;\tn{ X_A & U & Z) \\ \bar X_B & \bar V & } = X_A D_A\,\mathcal E_{U,V}(Z)\,(X_B D_B)^\dagger \]
+    \end{tnmath}
     If $\mathcal E_{A,B}=0$, the left-hand side vanishes. The two outer
     factors are invertible, so cancellation gives
     $\mathcal E_{U,V}(Z)=0$ for every $Z$.

@@ -11,6 +11,14 @@ In the explicit tripartite indexing
 $H_A\otimes(H_X\otimes H_B)$, reassociation identifies the space with
 $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
+\begin{tntensors}
+    \tndeclare{M_{AX},M_{XB}}{gate, wide=2}
+    \tndeclare{M_A,M_B}{gate}
+    \tndeclare{P,\Id-P}{gate, red, wide=3}                  % the columns are the regions A, X and B
+    \tndeclare{\rho_{AX},\rho_{XB}}{gate, green, wide=2}
+    \tndeclare{O_A,O_B,E^A_{ak},E^A_{ka},E^B_{bk},E^B_{kb}}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[Tripartite local lifts]
     \label{def:tripartite_local_lifts}
     \lean{TripartiteDecorrelation.liftAX, TripartiteDecorrelation.liftXB,
@@ -25,6 +33,10 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
         \widehat M_A    & =M_A\otimes\Id_{XB}, \notag                        \\
         \widehat M_B    & =\Id_{AX}\otimes M_B. \label{eq:tripartite_lift_b}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[up={A,X,B}]{ M_{AX} & & | } \qquad \tn[up={A,X,B}]{ | & M_{XB} & } \qquad
+            \tn[up={A,X,B}]{ M_A & | & | } \qquad \tn[up={A,X,B}]{ | & | & M_B } \]
+    \end{tnmath}
     Identities~(\ref{eq:tripartite_lift_ax}) and~(\ref{eq:tripartite_lift_b}) use the tensor-product associator
     $(H_A\otimes H_X)\otimes H_B\cong H_A\otimes(H_X\otimes H_B)$.
 \end{definition}
@@ -37,7 +49,9 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     In \cite[Definition~D.1, lines 2187--2191]{Cirac2016MPDO_arXiv}, regions
     $A$ and $B$ are decorrelated relative to $P$ if, for all Hermitian
     observables $O_A=O_A^\dagger$ and $O_B=O_B^\dagger$, one has
-    $P O_A(\Id-P)O_B P=0$.
+    \begin{tnmath}
+        \[ P O_A(\Id-P)O_B P = \tn{ P & & \\ O_A & | & | \\ \Id-P & & \\ | & | & O_B \\ P & & } = 0 \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Complex-linear extension of decorrelation]
@@ -104,8 +118,11 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \label{def:tripartite_marginals}
     \lean{TripartiteDecorrelation.marginalAX, Matrix.partialTraceLeft}
     \leanok
-    The two reduced operators are $\rho_{AX}=\tr_B P$ and
-    $\rho_{XB}=\tr_A P$.
+    The two reduced operators are
+    \begin{tnmath}
+        \[ \rho_{AX} = \tr_B P = \tn{ | & | & \cap & \\ P & & & | \\ | & | & \cup & } \qquad\qquad
+            \rho_{XB} = \tr_A P = \tn{ \cap & & | & | \\ | & P & & \\ \cup & & | & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Matrix-unit expansions of the reduced operators]
@@ -115,14 +132,10 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_local_lifts,def:tripartite_marginals}
     For matrix units on $A$ and $B$,
-    \begin{align}
-        \Id_A\otimes\rho_{XB}
-         & =\sum_{a,k}E^A_{ak}P E^A_{ka},
-        \notag                            \\
-        \rho_{AX}\otimes\Id_B
-         & =\sum_{b,k}E^B_{bk}P E^B_{kb}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & \rho_{XB} & } = \sum_{a,k}\;\tn{ E^A_{ak} & | & | \\ P & & \\ E^A_{ka} & | & | } \qquad\qquad
+            \tn{ \rho_{AX} & & | } = \sum_{b,k}\;\tn{ | & | & E^B_{bk} \\ P & & \\ | & | & E^B_{kb} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

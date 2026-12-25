@@ -1,13 +1,22 @@
 \section{Infinite-volume gaps and ground states of primitive sectors}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{X}{gate, orange}                       % an observable
+    \tndeclare{P_A(N),P_B(N),P_A(\ell),P_B(\ell)}{gate, red}                     % projections onto ground spaces
+\end{tntensors}
+
 \begin{definition}[Insertion expectation]
     \label{def:primitive_insertion_expectation}
     \lean{MPSTensor.observableInsertionExpectation}
     \leanok
     For a tensor $A$, a matrix $\rho$ with nonzero trace, and an observable
     $X$ on $k$ sites, write
-    $E_X(Y)=\sum_{\sigma,\tau}X_{\sigma\tau}A^\tau Y(A^\sigma)^*$ and
-    $\eta_A(X)=\operatorname{tr}(E_X(\rho))/\operatorname{tr}\rho$.
+    \begin{tnmath}
+        \[ E_X(Y) = \sum_{\sigma,\tau}X_{\sigma\tau}A^\tau Y(A^\sigma)^* = \tn{ A : down[heavy] & Y) \\ X : physical[heavy] & \\ \bar A : up[heavy] & }, \qquad
+            \eta_A(X) = \frac{\tr(E_X(\rho))}{\tr\rho} = \frac1{\tr\rho}\; \tn{ ( & A : down[heavy] & \rho) \\ & X : physical[heavy] & \\ & \bar A : up[heavy] & }. \]
+    \end{tnmath}
     This is the local expectation appearing in
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{definition}
@@ -39,9 +48,11 @@
     \uses{def:ground_space_map_es,def:gram_reshuffle,def:primitive_bulk_observable}
     Pair both sides of the first identity with matrix-unit boundary vectors.
     The resulting finite sums agree term by term.
-    Insertion transfers multiply under consecutive tensor products,
-    while the identity insertion on $n$ sites is $E^n$.
-    These facts give the remaining identities.
+        The identity on $n$ sites gives $n$ copies of the transfer map, hence
+    \begin{tnmath}
+        \[ E_{X_{\ell,r}} = \tn{ A : down & \cdots & A : down & A : down[heavy] & A : down & \cdots & A : down \\ | & & | & X : physical[heavy] & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up[heavy] & \bar A : up & \cdots & \bar A : up \\ \ell : brace, below \on (1,1)..(3,1) \\ r : brace, below \on (5,1)..(7,1) } = E^\ell E_XE^r, \]
+    \end{tnmath}
+    and the first identity for $X_{\ell,r}$ is the last one.
 \end{proof}
 
 \begin{lemma}[Primitive insertion limit]
@@ -172,7 +183,13 @@
     giving $E_{X\otimes I_m}=E_XE^m$ and
     $E_{I_m\otimes X}=E^mE_X$. Invariance removes the right factor,
     while trace preservation removes the left factor after taking the
-    trace. The primitive assumptions include positivity, invariance,
+    trace:
+    \begin{tnmath}
+        \[ \tn{ ( & A : down[heavy] & A & \cdots & A & \rho) \\ & X : physical[heavy] & | & & | & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & }
+            = \tn{ ( & A : down[heavy] & \rho) \\ & X : physical[heavy] & \\ & \bar A : up[heavy] & }
+            = \tn{ ( & A & \cdots & A & A : down[heavy] & \rho) \\ & | & & | & X : physical[heavy] & \\ & \bar A & \cdots & \bar A & \bar A : up[heavy] & }. \]
+    \end{tnmath}
+    The primitive assumptions include positivity, invariance,
     nonzero trace, and trace preservation.
 \end{proof}
 
@@ -589,9 +606,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ground_prefix_projection_identity}
-    The observable commutes with both prefix projections. The preceding
-    identity therefore gives
-    $P_AX_{\ell,r}P_B=P_AQ_AQ_BX_{\ell,r}P_B$.
+        By the preceding identity a projection on the first $\ell$ sites may be put
+    below $P_A(N)$ and above $P_B(N)$, and it acts on other sites than $X$.
+    With one line for each of the three intervals of $\ell$, $k$ and $r$ sites,
+    \begin{tnmath}
+        \[ \tn{ P_A(N) : wide=3 & & \\ | & X & | \\ P_B(N) : wide=3 & & } = \tn{ P_A(N) : wide=3 & & \\ P_A(\ell) & | & | \\ P_B(\ell) & X & | \\ P_B(N) : wide=3 & & }, \]
+    \end{tnmath}
+    that is, $P_AX_{\ell,r}P_B=P_AQ_AQ_BX_{\ell,r}P_B$.
     The norm of $Q_AQ_B$ is bounded by the norm of the prefix product,
     while the remaining ground projections are contractions.
 \end{proof}
@@ -817,10 +838,9 @@
     \leanok
     For tensors $A$ and $B$ with a common physical alphabet and possibly different
     bond dimensions, define the insertion of a $k$-site matrix $X$ by
-    \begin{align}
-        E_{B,A;X}(Y)=\sum_{\sigma,\tau}X_{\sigma\tau}B_\tau Y A_\sigma^*.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ E_{B,A;X}(Y) = \sum_{\sigma,\tau}X_{\sigma\tau}B_\tau Y A_\sigma^* = \tn{ B : down[heavy] & Y) \\ X : physical[heavy] & \\ \bar A : up[heavy] & }. \]
+    \end{tnmath}
     Here $Y$ is a rectangular matrix from the virtual space of $A$ to that of $B$.
     For $A=B$, this is the ordinary observable insertion.
 \end{definition}

@@ -1,6 +1,13 @@
 \subsection{Finite prefixes and exact cyclic momentum}
 \label{sec:ground_state_finite_prefix}
 
+\begin{tntensors}
+    \tndeclare{A,\widetilde A}{mps, gray}
+    \tndeclare{B}{state, gray}                                      % a tensor of bond dimension one
+    \tndeclare{\iota}{matrix, taper-right}                          % the inclusion of a bond of dimension D in one of dimension K
+    \tndeclare{\iota^\dagger}{matrix, taper-left}
+\end{tntensors}
+
 \begin{lemma}[Periodic representation of an exactly invariant finite vector]
     \label{lem:periodic_finite_cyclic_representation}
     \lean{MPSTensor.exists_mpv_eq_of_cyclic_invariant,
@@ -41,15 +48,14 @@
     bond dimension.
 \end{lemma}
 \begin{proof}\leanok
-    For matrices $X,Y$ of dimension $D$,
-    $(X\oplus0_{K-D})(Y\oplus0_{K-D})=XY\oplus0_{K-D}$. Induction on
-    nonempty words gives
-    $\widetilde A^{\sigma_0}\cdots\widetilde A^{\sigma_{N-1}}
-        =A^{\sigma_0}\cdots A^{\sigma_{N-1}}\oplus0_{K-D}$, so
-    \begin{align}
-        \tr\bigl(\widetilde A^{\sigma_0}\cdots\widetilde A^{\sigma_{N-1}}\bigr)
-         & =\tr\bigl(A^{\sigma_0}\cdots A^{\sigma_{N-1}}\bigr).
-    \end{align}
+    With the inclusion $\iota:\C^D\to\C^K$ of the first $D$ coordinates,
+    $\widetilde A^i=\iota A^i\iota^\dagger$ and $\iota^\dagger\iota=\Id$:
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A & \widetilde A & \cdots }
+            = \tn[trace]{ \iota & A & \iota^\dagger & \iota & A & \iota^\dagger & \cdots }
+            = \tn[trace]{ A & A & \cdots } \]
+    \end{tnmath}
+    This uses $N>0$, so that every $\iota$ meets an $\iota^\dagger$ on the ring.
 \end{proof}
 
 \begin{lemma}[One common bond size on the exact cyclic ground sector]
@@ -124,7 +130,10 @@
     no finite-volume nonvanishing hypothesis is needed.
 \end{lemma}
 \begin{proof}\leanok
-    The unique virtual index leaves one product in the trace expansion.
+    The unique virtual index leaves one product in the trace expansion:
+    \begin{tnmath}
+        \[ V^{(M)}(B) = \tn{ B & B & \cdots & B } \]
+    \end{tnmath}
     Choose the same nonzero letter at every physical site. Its product
     is nonzero. Normality supplies such a letter.
 \end{proof}

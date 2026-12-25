@@ -5,6 +5,11 @@ including interactions whose kernels are not the canonical local MPS spaces.
 We follow the cyclic-cut argument of
 \cite[Theorem~11, proof at lines~1418--1422]{PerezGarcia2007Matrix}.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}                % an interaction, above the sites on which it acts
+\end{tntensors}
+
 \begin{lemma}[The periodic state in cyclic active-block coordinates]
     \label{lem:cyclic_mpv_active_boundary}
     \lean{MPSTensor.mpv_cyclicActiveBlockConfigEquiv_symm,
@@ -20,6 +25,10 @@ We follow the cyclic-cut argument of
          & =\tr(A^\sigma A^\tau)=\Gamma_L^A(A^\tau)(\sigma).
         \label{eq:cyclic_mpv_active_boundary}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & A : up=\tau_1 & \cdots & A : up=\tau_{N-L} }
+            = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & A^\tau : matrix, gray } \]
+    \end{tnmath}
     The same identity holds for the Hilbert-space coordinate isometry.
 \end{lemma}
 \begin{proof}\leanok
@@ -66,21 +75,23 @@ We follow the cyclic-cut argument of
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction,lem:local_weighted_boundary_annihilation}
     In the cyclic coordinates at $i$, compose the weighted joint boundary map
     with $h$: for boundaries $X=(X_1,\ldots,X_b)$ in the product algebra put
-    \begin{align}
-        T(X) & =h\Bigl(\sum_jc_j\,\Gamma_L^{A_j}(X_j)\Bigr).
-        \label{eq:arbitrary_local_block_separation_map}
-    \end{align}
+    \begin{tnmath}
+        \[ T(X) = h\Bigl(\sum_jc_j\,\Gamma_L^{A_j}(X_j)\Bigr) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
+    \end{tnmath}
     By (\ref{eq:cyclic_mpv_active_boundary}) and
     (\ref{eq:cyclic_active_local_interaction}), the hypothesis
     $h_i\sum_jc_jV^{(N)}(A_j)=0$ says $T(A_1^\tau,\ldots,A_b^\tau)=0$ for
-    every complementary word $\tau$. These tuples span the product algebra, so
+    every complementary word $\tau$:
+    \begin{tnmath}
+        \[ T(A_1^\tau,\ldots,A_b^\tau) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & A_j : up[heavy]=\tau } = 0 \]
+    \end{tnmath}
+    These tuples span the product algebra, so
     $T=0$. Evaluating on the boundary $\delta_{jk}X$ supported in block $j$
-    gives
-    \begin{align}
-        c_j\,h\,\Gamma_L^{A_j}(X) & =0
-        \label{eq:arbitrary_local_block_separation_single}
-    \end{align}
-    for every $X$, which at $X=A_j^\tau$ is the local annihilation equation
+    gives, for every $X$,
+    \begin{tnmath}
+        \[ c_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X } = 0 \]
+    \end{tnmath}
+    which at $X=A_j^\tau$ is the local annihilation equation
     $h_i\,c_jV^{(N)}(A_j)=0$ of that block.
 \end{proof}
 

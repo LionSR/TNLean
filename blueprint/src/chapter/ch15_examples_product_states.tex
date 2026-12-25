@@ -5,6 +5,11 @@ As reviewed in~\cite[Appendix~A, ``Product states'']{Cirac2021Matrix}, every
 product state is a matrix product state with bond dimension one. For
 site-dependent local tensors, the matrix product is closed by boundary vectors.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{\phi}{state, gray}
+\end{tntensors}
+
 \begin{definition}[Product vector and its tensor]\label{def:product_state_tensor}
     \lean{QuantumCircuit.productVector,
         MPSTensor.productSiteTensor}
@@ -13,7 +18,11 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
     For local vectors $\ket{\phi^s}=\sum_{i}a^{i,[s]}\ket{i}\in\C^d$,
     $s=1,\ldots,N$, the product vector
     $\ket{\psi}=\ket{\phi^1}\otimes\cdots\otimes\ket{\phi^N}$ has coefficient
-    $a^{i_1,[1]}\cdots a^{i_N,[N]}$ on $\ket{i_1,\ldots,i_N}$. Its tensor has
+    $a^{i_1,[1]}\cdots a^{i_N,[N]}$ on $\ket{i_1,\ldots,i_N}$,
+    \begin{tnmath}
+        \[ \ket{\psi} = \tn{ \phi^1 & \phi^2 & \cdots & \phi^N }. \]
+    \end{tnmath}
+    Its tensor has
     bond dimension $D=1$: at site $s$ the matrix of physical index $i$ is the
     $1\times1$ matrix $a^{i,[s]}$. The product vector
     $\bigotimes_{s\in I}\ket{\phi^s}$ is defined in the same way for any
@@ -32,11 +41,10 @@ translation-invariant specialization and its periodic closure.
     Let $A^{[1]},\ldots,A^{[N]}$ be tensors with bond dimension $D$, one for
     each site, and let $v_L,v_R\in\C^D$. The open-boundary contraction of the
     configuration $(\sigma_1,\ldots,\sigma_N)$ is
-    \begin{align}
-        v_L^{\mathsf T}\,A^{[1]\,\sigma_1}A^{[2]\,\sigma_2}\cdots
-        A^{[N]\,\sigma_N}\,v_R.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ v_L^{\mathsf T}\,A^{[1]\,\sigma_1}A^{[2]\,\sigma_2}\cdots A^{[N]\,\sigma_N}\,v_R
+            = \tn{ v_L : end & A^{[1]} : up=\sigma_1 & A^{[2]} : up=\sigma_2 & \cdots & A^{[N]} : up=\sigma_N & v_R : end }. \]
+    \end{tnmath}
     When all sites carry the same tensor, this coincides with the open-boundary
     contraction of Definition~\ref{def:open_coeff}.
 \end{definition}

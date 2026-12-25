@@ -1,11 +1,25 @@
 \section{Block-diagonal boundary conditions for periodic ground spaces}
 \label{sec:block_diagonal_boundary_closing}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}                          % the direct sum
+    \tndeclare{A}{mps, blue, bond[blue]}              % one block of it
+    \tndeclare{X}{matrix, bond[blue]}
+    \tndeclare{X_B}{matrix}
+    \tndeclare{C}{mps, orange, bond[blue]}            % families of boundary matrices, with a letter
+    \tndeclare{D}{mps, violet, bond[blue]}
+    \tndeclare{R}{mps, green, bond[blue]}
+\end{tntensors}
+
 For a block-diagonal tensor $B=\bigoplus_{j=1}^g\mu_jA_j$ with $\mu_j\ne0$,
 Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} shows that
 simultaneous injectivity at length $S>0$ gives the periodic ground-space
 identity at every $S+1\leq L\leq N$, including the minimal ring $N=S+1$.
 This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
+A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
+\begin{tnmath}
+    \[ \Gamma_L^B(X_B) = \tn[trace]{ B & B & \cdots & B & X_B } = \sum_{j=1}^g\mu_j^L\;\tn[trace]{ A_j & A_j & \cdots & A_j & X_j } \]
+\end{tnmath}
 
 \begin{lemma}[One block lies in the local parent space of the direct-sum tensor]
     \label{lem:local_ground_space_block_le_assembled}
@@ -199,11 +213,10 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     adjacent cuts against all complementary words of length $N-1$
     gives $X_i^j A^{j,a}=A^{j,a}X_{i-1}^j$.
     Iterating this identity once around the ring yields
-    \begin{align}
-        X_i^j A^{j,a_1}\cdots A^{j,a_N}
-        =A^{j,a_1}\cdots A^{j,a_N}X_i^j.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ X_i^j & A^j & \cdots & A^j } = \tn{ A^j & X_{i-1}^j & \cdots & A^j } = \cdots
+            = \tn{ A^j & \cdots & A^j & X_i^j } \]
+    \end{tnmath}
     Because each block is injective at length $N-1$ and hence at length $N$,
     its boundary matrix commutes with the full matrix algebra
     and is scalar. By Lemma~\ref{lem:bnt_span_eq_sum_mpv_submodules}, the
@@ -229,17 +242,27 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:pgvwc07_trace_decompositions_from_block_restrictions,lem:blockwise_boundary_compatibility_from_traces,lem:left_boundary_summands_mem_block_ground_spaces,thm:block_injective_of_word_tuple_span}
-    A vector $\psi$ in the intersection is
-    \begin{align}
-        \psi(a\,w\,b) & =\sum_j\tr(A^{j,w}A^{j,b}C^j_a)
-        =\sum_j\tr(A^{j,w}D^j_bA^{j,a}) \notag
-    \end{align}
-    for letters $a,b$, words $w$ of length $n$ and matrices $C^j_a,D^j_b$. The word
+    A vector $\psi$ in the intersection has, for matrices $C^j_a$ and $D^j_b$, the two forms
+    \begin{tnmath}
+        \[ \psi(a\,w\,b) = \sum_j\;\tn[trace]{ C^j : up=a & A^j : up[heavy]=w & A^j : up=b }
+            = \sum_j\;\tn[trace]{ A^j : up=a & A^j : up[heavy]=w & D^j : up=b } \]
+    \end{tnmath}
+    for letters $a,b$ and words $w$ of length $n$. The word
     tuples of length $n$ separate the blocks, so $A^{j,b}C^j_a=D^j_bA^{j,a}$. The
     words of length $n$ in $A^j$ span the full matrix algebra, so there are $R^j_b$
-    with $\sum_bR^j_bA^{j,b}=\Id$. Put $X^j=\sum_bR^j_bD^j_b$. Then
-    $C^j_a=\sum_bR^j_bA^{j,b}C^j_a=X^jA^{j,a}$, and
-    $\psi(a\,w\,b)=\sum_j\tr(A^{j,a}A^{j,w}A^{j,b}X^j)$ lies in $\mathcal S_{n+2}$.
+    with $\sum_bR^j_bA^{j,b}=\Id$:
+    \begin{tnmath}
+        \[ \tn{ A^j & C^j } = \tn{ D^j & A^j } \qquad\qquad \tn{ \cap & \\ R^j & A^j } = \tn[bond[blue]]{ \\ - } \]
+    \end{tnmath}
+    With $X^j=\sum_bR^j_bD^j_b$,
+    \begin{tnmath}
+        \[ \tn{ C^j } = \tn{ \cap & & \\ R^j & A^j & C^j } = \tn{ \cap & & \\ R^j & D^j & A^j } = \tn{ X^j & A^j } \]
+    \end{tnmath}
+    and
+    \begin{tnmath}
+        \[ \psi = \sum_j\;\tn[trace]{ C^j & A^j & \cdots & A^j } = \sum_j\;\tn[trace]{ A^j & A^j & \cdots & A^j & X^j } \]
+    \end{tnmath}
+    lies in $\mathcal S_{n+2}$.
     The other inclusion is immediate.
 \end{proof}
 

@@ -1,6 +1,15 @@
 \section{Ground-sector overlaps of the finite uncle trial}
 \label{sec:uncle_trial_ground_overlap}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{W_L}{mps, orange, left[blue]}
+    \tndeclare{C}{mps, violet}                              % the pure tensor of a ground vector
+\end{tntensors}
+
 \begin{definition}[Five-segment mixed contraction]
     \label{def:uncle_trial_mixed_contraction}
     \lean{MPSTensor.uncleFiveConfigEquiv,
@@ -14,7 +23,11 @@
     on the same physical interval. Its mixed map sends a rectangular
     boundary $X$ to the sum of $W X C_w^\dagger$ over physical words.
     Compose the two wall maps with the three pure mixed-transfer powers
-    in the physical order of the five trial segments.
+    in the physical order of the five trial segments:
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] & X) \\
+            \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact overlap trace]
@@ -33,11 +46,14 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Expand the mixed maps over their word matrices and compose the
-    finite sums. The operator trace is the product of the left word trace
-    and the conjugated pure-sector word trace. Concatenation of the five
-    physical configurations gives exactly the inner product.
-    Cyclicity of the operator trace joins the exterior powers.
+    The operator trace closes both rows,
+    \begin{tnmath}
+        \[ \tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
+            \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] } \]
+    \end{tnmath}
+    which is the product of the upper word trace and the conjugated pure-sector word trace, summed over the
+    five physical configurations, hence exactly the inner product.
+    On the ring the two exterior intervals are neighbors, which joins the exterior powers.
 \end{proof}
 
 \begin{lemma}[Wall mixed-map bounds]
@@ -58,11 +74,14 @@
     $\mathcal R_C(Y)=\sum_iR_iYC_i^\dagger$. Splitting the wall words at
     the initial site, respectively at the final site, gives the exact
     recurrences
-    \begin{align}
-        W_{n+1}=E_{AC}\circ W_n+\mathcal R_C\circ E_{BC}^n,\qquad
-        W_{n+1}=W_n\circ E_{BC}+E_{AC}^n\circ\mathcal R_C.
-        \label{eq:uncle_wall_mixed_recurrences}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            W_{n+1} & = E_{AC}\circ W_n+\mathcal R_C\circ E_{BC}^n
+                = \tn{ A & W_R : down[heavy] \\ \bar C & \bar C : up[heavy] } + \tn{ R & B : down[heavy] \\ \bar C & \bar C : up[heavy] }, \\
+            W_{n+1} & = W_n\circ E_{BC}+E_{AC}^n\circ\mathcal R_C
+                = \tn{ W_R : down[heavy] & B \\ \bar C : up[heavy] & \bar C } + \tn{ A : down[heavy] & R \\ \bar C : up[heavy] & \bar C }.
+        \end{align*}
+    \end{tnmath}
     Each has a self-transfer on one side and a mixed-transfer power on
     the other. Unital complete positivity contracts the self-transfer;
     the strict mixed spectral gap bounds every mixed power uniformly.

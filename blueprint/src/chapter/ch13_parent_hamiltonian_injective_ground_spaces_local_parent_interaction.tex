@@ -1,5 +1,11 @@
 \section{\texorpdfstring{Local ground space $G_L(A)$}{Local ground space G\_L(A)}}\label{sec:ground_space_parent}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian, above the sites on which it acts
+    \tndeclare{X,Y,B,\bar B,C,\rho}{matrix}
+\end{tntensors}
+
 Fix an MPS tensor $A=\{A^i\}_{i=0}^{d-1}$ with $A^i\in\MN{D}$ and a block
 length $L\ge 1$. For a word $w=(i_1,\ldots,i_L)$, write
 $A^w:=A^{i_1}\cdots A^{i_L}$. The boundary-condition parametrization is
@@ -21,30 +27,13 @@ $\tr(XA^\sigma)$ for the local space $\mathcal G_L^A$.
     \leanok
     \uses{def:eval_word}
     The map $\Gamma_L$ in (\ref{eq:parent_gamma}) is a $\C$-linear map from
-    $\MN{D}$ to $(\Fin{d}^{L}\to\C)$. In tensor-network notation,
-    \begin{center}
-        \tenkzkernel
-        % Formula/source: Papers/quant-ph_0608197/MPSarchive.tex,
-        % lines 889--898, defines Gamma_L(X) with coefficients
-        % tr(X A_{i_1}\cdots A_{i_L}).
-        % Ink-to-index map: sigma_1,...,sigma_L are the free upper physical
-        % indices; every virtual index lies on the closed A-word--X loop.
-        % Contraction set: all L+1 virtual bonds around the periodic loop are summed.
-        % Type verdict: a rank-L physical tensor, equivalently a length-L state.
-        % Boundary signature: semantic virtual-west=0 | virtual-east=0 |
-        % physical-up=L | physical-down=0; the finite schematic emits 3 up legs.
-        \begin{tenkz}[rows={wire}, cols=5, boundary=periodic]
-            \tn[skin=ring]{X} &
-            \tn[label pos=135, ports={90:physical:$\sigma_1$}]{A} &
-            \tn[label pos=135, ports={90:physical}]{A} & \tn[skin=dots]{} &
-            \tn[label pos=135, ports={90:physical:$\sigma_L$}]{A}
-            \tnmark[form=bracket]{(1,2) .. (1,5)}{$L$}
-        \end{tenkz}
-    \end{center}
-    The chain denotes the word tensor $A^\sigma$ with open physical indices
-    $\sigma_1,\ldots,\sigma_L$, and the red capsule denotes the boundary matrix
-    $X$ inserted on the closing virtual bond before taking the trace. The brace
-    records the chain length~$L$.
+    $\MN{D}$ to $(\Fin{d}^{L}\to\C)$. Its value is a ring: the physical indices
+    of $A^\sigma$ are open, and the boundary matrix sits on the bond that closes
+    the chain,
+    \begin{tnmath}
+        \[ \Gamma_L(X) = \tn[trace]{ A : up=\sigma(0) & A : up=\sigma(1) & \cdots & A : up=\sigma(L-1) & X \\
+            "$L$" : brace, below \on (1,1)..(4,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Evaluation formula]\label{lem:ground_space_map_apply}
@@ -170,11 +159,10 @@ $A_\mu=v(\mu)^\dagger$ and reverses the order of the physical sites.
 \begin{proof}
     \leanok
     \uses{thm:fnw_boundary_map_apply}
-    Conjugate transposition reverses the product:
-    \begin{align}
-        (v^\sigma)^\dagger
-         & =A^{r_N(\sigma)}.
-    \end{align}
+    Conjugate transposition reverses the product, $(v^\sigma)^\dagger=A^{r_N(\sigma)}$,
+    \begin{tnmath}
+        \[ F_N^v(B)(\sigma) = \tn[trace]{ B & A : up=\sigma(N-1) & \cdots & A : up=\sigma(1) & A : up=\sigma(0) } \]
+    \end{tnmath}
     Thus the site order in (\ref{eq:fnw_boundary_reverse_word}) comes from the
     adjointed word itself.
 \end{proof}
@@ -196,19 +184,19 @@ $A_\mu=v(\mu)^\dagger$ and reverses the order of the physical sites.
     \leanok
     \uses{thm:fnw_boundary_map_apply_eq_trace_reverse,thm:physical_site_reverse_apply,lem:ground_space_map_apply}
     For every $B\in\MN{D}$ and every configuration $\sigma$,
-    \begin{align}
-        (R_N\Gamma_N^A(B))(\sigma)
-         & =\Gamma_N^A(B)(r_N(\sigma))          \\
-         & =\tr\!\left(A^{r_N(\sigma)}B\right)  \\
-         & =\tr\!\left(B A^{r_N(\sigma)}\right) \\
-         & =F_N^v(B)(\sigma).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+        (R_N\Gamma_N^A(B))(\sigma) = \Gamma_N^A(B)(r_N(\sigma))
+             & = \tn[trace]{ A : up=\sigma(N-1) & \cdots & A : up=\sigma(0) & B } \\
+             & = \tn[trace]{ B & A : up=\sigma(N-1) & \cdots & A : up=\sigma(0) } = F_N^v(B)(\sigma).
+        \end{align*}
+    \end{tnmath}
     The ordered list associated with $r_N(\sigma)$ is the reverse of the list
     associated with $\sigma$, as in (\ref{eq:fnw_config_reverse}).  Together
     with the adjointed word in
     Lemma~\ref{thm:fnw_boundary_map_apply_eq_trace_reverse}, this gives the
-    physical-site reversal.  Trace cyclicity is used only in the third
-    equality, where it moves the boundary matrix $B$ across the word.
+    physical-site reversal.  Trace cyclicity is used only in the second line,
+    where it moves the boundary matrix $B$ around the ring.
 \end{proof}
 
 These boundary identifications are algebraic relations between matrix spaces and
@@ -449,6 +437,11 @@ used in the convention identities below.
         =\sum_{\mu=0}^{d-1}v(\mu)Xv(\mu)^\dagger.
         \label{eq:fnw_transfer_map}
     \end{align}
+    It closes the two rows of $A$ and $\bar A$ on the left, whereas $\E_A$ closes
+    them on the right:
+    \begin{tnmath}
+        \[ E_{\mathrm{FNW},A}(X) = \tn{ (X & A \\ & \bar A } \qquad\qquad \E_A(X) = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[FNW map as the trace-pairing adjoint]
@@ -475,13 +468,11 @@ used in the convention identities below.
 \begin{proof}
     \leanok
     \uses{def:fnw_transfer_map,def:transfer_map}
-    Expanding both maps and using cyclicity of trace gives
-    \begin{align}
-        \tr\!\left(\E_A(X)Y\right)
-         & =\sum_\mu\tr\!\left(A^\mu X(A^\mu)^\dagger Y\right)
-        =\sum_\mu\tr\!\left(X(A^\mu)^\dagger YA^\mu\right).
-    \end{align}
-    The final sum is $\tr(XE_{\mathrm{FNW},A}(Y))$.
+    The two traces are one ring, read from the right and from the left:
+    \begin{tnmath}
+        \[ \tr\!\left(\E_A(X)Y\right) = \tn{ (Y & A & X) \\ & \bar A & }
+            = \tr\!\left(XE_{\mathrm{FNW},A}(Y)\right). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Unitality of the FNW transfer map]
@@ -492,10 +483,9 @@ used in the convention identities below.
     If $A$ is left canonical, then under $A^\mu=v(\mu)^\dagger$ the
     normalization $\sum_\mu v(\mu)v(\mu)^\dagger=I_D$ from
     \cite[Equation~(5.3b)]{Fannes1992Finitely} takes the unital form
-    \begin{align}
-        E_{\mathrm{FNW},A}(I_D) & =I_D.
-        \label{eq:fnw_transfer_map_one}
-    \end{align}
+    \begin{tnmath}
+        \[ E_{\mathrm{FNW},A}(I_D) = \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } = I_D. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -518,11 +508,10 @@ used in the convention identities below.
     Under the convention $A^\mu=v(\mu)^\dagger$ for the map in
     \cite[Equations~(5.2)--(5.3)]{Fannes1992Finitely}, all $\rho,X\in\MN{D}$
     satisfy the explicit trace-pairing identity
-    \begin{align}
-        \tr\!\left(\rho E_{\mathrm{FNW},A}(X)\right)
-         & =\tr\!\left(\E_A(\rho)X\right).
-        \label{eq:trace_mul_fnw_transfer_map}
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(\rho E_{\mathrm{FNW},A}(X)\right) = \tn{ (X & A & \rho) \\ & \bar A & }
+            = \tr\!\left(\E_A(\rho)X\right). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -548,6 +537,10 @@ conventions.
          & :=\frac{\tr(\!\rho B)}{\tr(\rho)}I_D.
         \label{eq:fnw_limit_map}
     \end{align}
+    It closes the bonds of $B$ with $\rho$ and opens a new pair:
+    \begin{tnmath}
+        \[ E_\infty^\rho(B) = \frac{1}{\tr(\rho)}\, \tn{ (B & \rho) & ( \\ & & } \]
+    \end{tnmath}
     When $\tr(\rho)=1$, as in \cite[Equation~(5.1)]{Fannes1992Finitely}, this
     reduces to the limiting map $E_\infty^\rho(B)=\tr(\rho B)I_D$.
 \end{definition}
@@ -575,11 +568,10 @@ conventions.
     \leanok
     \uses{def:fnw_limit_map}
     For all $X,B\in\MN{D}$,
-    \begin{align}
-        \tr(P_\rho(X)B)
-         & =\frac{\tr(X)\tr(\rho B)}{\tr(\rho)}
-        =\tr\!\left(XE_\infty^\rho(B)\right).
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(P_\rho(X)B) = \frac{1}{\tr(\rho)}\, \tn{ (B & \rho) & ( & X) \\ & & & }
+            = \tr\!\left(XE_\infty^\rho(B)\right). \]
+    \end{tnmath}
     Nondegeneracy of the trace pairing proves the equality of maps.
 \end{proof}
 
@@ -599,8 +591,13 @@ conventions.
 \begin{proof}
     \leanok
     \uses{def:fnw_limit_map}
-    Substituting~(\ref{eq:fnw_limit_map}) and using
-    $\tr(\rho I_D)=\tr(\rho)$ cancels the nonzero normalizing denominator.
+    Substituting~(\ref{eq:fnw_limit_map}) twice leaves the closed loop
+    $\tr(\rho I_D)=\tr(\rho)$, which cancels one nonzero denominator:
+    \begin{tnmath}
+        \[ E_\infty^\rho\!\left(E_\infty^\rho(B)\right)
+            = \frac{1}{\tr(\rho)^2}\, \tn{ (B & \rho) & ( & \rho) & ( \\ & & & & }
+            = \frac{1}{\tr(\rho)}\, \tn{ (B & \rho) & ( \\ & & } = E_\infty^\rho(B). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The limiting map is a projection]
@@ -641,11 +638,11 @@ conventions.
     By Lemma~\ref{thm:fnw_transfer_map_one},
     $E_{\mathrm{FNW},A}(I_D)=\sum_\mu(A^\mu)^\dagger A^\mu=I_D$.
     Hence
-    \begin{align}
-        E_{\mathrm{FNW},A}\!\left(E_\infty^\rho(B)\right)
-         & =\frac{\tr(\rho B)}{\tr(\rho)}E_{\mathrm{FNW},A}(I_D)
-        =E_\infty^\rho(B).
-    \end{align}
+    \begin{tnmath}
+        \[ E_{\mathrm{FNW},A}\!\left(E_\infty^\rho(B)\right)
+            = \frac{1}{\tr(\rho)}\, \tn{ (B & \rho) & ( & A \\ & & & \bar A }
+            = \frac{1}{\tr(\rho)}\, \tn{ (B & \rho) & ( \\ & & } = E_\infty^\rho(B). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Stationary absorption by the limiting map]
@@ -665,10 +662,10 @@ conventions.
     \leanok
     \uses{def:fnw_limit_map,thm:trace_mul_fnw_transfer_map}
     Lemma~\ref{thm:trace_mul_fnw_transfer_map} and stationarity give
-    \begin{align}
-        \tr\!\left(\rho E_{\mathrm{FNW},A}(B)\right)
-         & =\tr\!\left(\E_A(\rho)B\right)=\tr(\rho B).
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(\rho E_{\mathrm{FNW},A}(B)\right) = \tn{ (B & A & \rho) \\ & \bar A & }
+            = \tn{ (B & \rho) \\ & } = \tr(\rho B). \]
+    \end{tnmath}
     Substituting this equality into~(\ref{eq:fnw_limit_map}) yields the claim.
 \end{proof}
 
@@ -1275,12 +1272,18 @@ $A^\mu=v(\mu)^\dagger$.
 \begin{proof}
     \leanok
     \uses{thm:fnw_boundary_map_apply,def:fnw_transfer_map}
-    Expanding both boundary coefficients via
-    (\ref{eq:fnw_boundary_clm_apply}), interchanging the finite sums, and
-    writing the two traces as sums of diagonal entries reduces the inner
-    product to the matrix-unit sum. Multiplication by the matrix unit $E_{ik}$
-    gives respectively (\ref{eq:fnw_boundary_inner_choi}) and
-    (\ref{eq:fnw_boundary_inner_source}).
+    Each coefficient (\ref{eq:fnw_boundary_clm_apply}) is a ring, so their
+    product, summed over $\sigma$, is a ring of two rows:
+    \begin{tnmath}
+        \[ \langle F_N(B),F_N(C)\rangle
+            = \tn[trace]{ A & \cdots & A & C \\ \bar A & \cdots & \bar A & \bar B \\ N : brace, below \on (1,1)..(3,1) }
+            = \tn[trace]{ C & A & \cdots & A \\ \bar B & \bar A & \cdots & \bar A \\ N : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
+    The bonds that close it carry the summation indices $k$ above and $i$ below.
+    On the left $E_{\mathrm{FNW},A}^N$ acts on the matrix unit $E_{ik}$, and
+    $B^\dagger$ and $C$ multiply the result, which is
+    (\ref{eq:fnw_boundary_inner_choi}); on the right it acts on
+    $B^\dagger E_{ik}C$, which is (\ref{eq:fnw_boundary_inner_source}).
 \end{proof}
 
 \begin{lemma}[Exact weighted boundary defect]
@@ -1301,12 +1304,11 @@ $A^\mu=v(\mu)^\dagger$.
 \begin{proof}
     \leanok
     \uses{thm:fnw_boundary_inner,def:fnw_limit_map,thm:weighted-virtual-inner-product}
-    The trace-one limiting map satisfies
-    \begin{align}
-        \sum_{i,k}
-        \left(E_\infty^\rho(B^\dagger E_{ik}C)\right)_{ik}
-         & =\tr(\rho B^\dagger C)=\langle B,C\rangle_\rho.
-    \end{align}
+    With the trace-one limiting map in place of the $N$ sites the ring is
+    \begin{tnmath}
+        \[ \sum_{i,k}\left(E_\infty^\rho(B^\dagger E_{ik}C)\right)_{ik}
+            = \tn[trace]{ C & \rho) & ( \\ \bar B & & } = \tr(\rho B^\dagger C) = \langle B,C\rangle_\rho. \]
+    \end{tnmath}
     Subtracting this identity from
     (\ref{eq:fnw_boundary_inner_source}) yields the defect formula.
 \end{proof}
@@ -1359,9 +1361,14 @@ $A^\mu=v(\mu)^\dagger$.
 \begin{proof}
     \leanok
     \uses{thm:fnw_boundary_map_apply,def:eval_word}
-    Splitting a configuration of length $N+1$ into its first $N$ entries and its
-    final entry $\mu$ gives
-    $F_{N+1}(B)(\sigma,\mu)=F_N(BA^\mu)(\sigma)$ by the adjointed word identity. Summing the squared absolute
+    By the adjointed word identity, the final entry $\mu$ of a configuration of
+    length $N+1$ stands next to the boundary matrix:
+    \begin{tnmath}
+        \[ F_{N+1}(B)(\sigma,\mu)
+            = \tn[trace]{ B & A : up=\mu & A : up=\sigma(N-1) & \cdots & A : up=\sigma(0) \\ "$BA^\mu$" : brace, below \on (1,1)..(2,1) }
+            = F_N(BA^\mu)(\sigma). \]
+    \end{tnmath}
+    Summing the squared absolute
     values over $\sigma$ and $\mu$ proves
     (\ref{eq:fnw_boundary_norm_sq_succ}).
 \end{proof}
@@ -1625,10 +1632,12 @@ normalization used in
 \begin{proof}
     \leanok
     \uses{def:transfer_map}
-    Expanding the left-hand side with (\ref{eq:fnw_weighted_norm}), cycling the
-    trace, and summing over $\mu$ gives
-    $\operatorname{Re}\tr(\E_A(\rho)B^\dagger B)$, which equals the
-    right-hand side by stationarity.
+    By (\ref{eq:fnw_weighted_norm}) and stationarity,
+    \begin{tnmath}
+        \[ \sum_{\mu=0}^{d-1}\lVert BA^\mu\rVert_\rho^2
+            = \operatorname{Re}\, \tn{ ( & B & A & \rho) \\ & \bar B & \bar A & }
+            = \operatorname{Re}\, \tn{ ( & B & \rho) \\ & \bar B & } = \lVert B\rVert_\rho^2. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Monotonicity of the lower boundary constant]
@@ -1964,16 +1973,14 @@ Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}. See
     \uses{thm:ground_space_map_es_single,lem:ground_space_map_apply,thm:mixed_pow}
     Moving the adjoint in
     $\mathcal K_L=(\Gamma_L^{\mathrm{ES}})^\dagger\Gamma_L^{\mathrm{ES}}$
-    across the
-    inner product and expanding the two boundary-map coefficients shows that,
-    for each physical word $\sigma$, the resulting summand is
-    $(A^\sigma)_{ec}\,\overline{(A^\sigma)_{ba}}$.  On the other hand,
-    expanding the transfer power on $E_{ca}$ gives
-    \begin{align}
-        \bigl(\mathcal E_A^L(E_{ca})\bigr)_{eb}
-         & =\sum_\sigma (A^\sigma)_{ec}\,
-        \overline{(A^\sigma)_{ba}}.
-    \end{align}
+    across the inner product and expanding the two boundary-map coefficients
+    gives the summand $(A^\sigma)_{ec}\,\overline{(A^\sigma)_{ba}}$ for each
+    physical word $\sigma$. Their sum is the transfer power on $E_{ca}$:
+    \begin{tnmath}
+        \[ \sum_\sigma (A^\sigma)_{ec}\,\overline{(A^\sigma)_{ba}}
+            = \tn[left={e,b}, right={c,a}]{ A & \cdots & A \\ \bar A & \cdots & \bar A \\ L : brace, below \on (1,1)..(3,1) }
+            = \bigl(\mathcal E_A^L(E_{ca})\bigr)_{eb}. \]
+    \end{tnmath}
     The defining Choi indexing
     $J(\mathcal L)_{(c,e),(a,b)}=(\mathcal L(E_{ca}))_{eb}$ now yields the
     stated reshuffling.
@@ -2112,8 +2119,12 @@ Lemma~\ref{thm:fnw-eventual-projector-prescribed-prefactor}. See
 \end{proof}
 
 The limit in Lemma~\ref{thm:ground_space_gram_tendsto_fixed_point} is
-the reshuffled fixed-point projection $\mathscr R(P_\rho)$, so the
-limiting metric is generally nonidentity.
+the reshuffled fixed-point projection $\mathscr R(P_\rho)$,
+\begin{tnmath}
+    \[ \tn[left={e,b}, right={c,a}]{ A & \cdots & A \\ \bar A & \cdots & \bar A \\ n : brace, below \on (1,1)..(3,1) }
+        \;\longrightarrow\; \frac{1}{\tr(\rho)}\, \tn[left={e,b}, right={c,a}]{ \rho) & ( \\ & } \]
+\end{tnmath}
+so the limiting metric is generally nonidentity.
 Under a positive-definite fixed-point hypothesis, the inverse estimates
 below perturb around $\mathscr R(P_\rho)$ rather than around the identity.
 
@@ -2140,10 +2151,11 @@ below perturb around $\mathscr R(P_\rho)$ rather than around the identity.
     \leanok
     \uses{def:gram_reshuffle}
     For matrix units $E_{ca}$, direct evaluation gives
-    \begin{align}
-        R(P_\rho)_{(b,a),(e,c)}
-         & =(\tr\rho)^{-1}\rho_{eb}\,\delta_{ca}.
-    \end{align}
+    \begin{tnmath}
+        \[ R(P_\rho)_{(b,a),(e,c)} = \bigl(P_\rho(E_{ca})\bigr)_{eb}
+            = \frac{1}{\tr(\rho)}\, \tn[left={e,b}, right={c,a}]{ \rho) & ( \\ & }
+            = (\tr\rho)^{-1}\rho_{eb}\,\delta_{ca}. \]
+    \end{tnmath}
     These are exactly the entries in
     (\ref{eq:fixed_point_gram_metric_matrix}).  Applying that Kronecker product
     to the column--row vectorization of $X$ gives
@@ -2737,9 +2749,12 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 
 \begin{proof}
     \leanok
-    The boundary matrix is the product of the $A$-matrices on the complement
-    sites. Trace cyclicity rotates the full $N$-site product so that the window
-    indices come first, matching the definition of the ground-space map.
+    Rotate the ring so that the window comes first. The $A$-matrices on the
+    complement sites, with their indices fixed, are the boundary matrix:
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up & \cdots & A : up & A : up & \cdots & A : up \\ "$L$" : brace, below \on (1,1)..(3,1) \\ "$X$" : brace, below \on (4,1)..(6,1) }
+            = \Gamma_L(X). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Local term annihilates the periodic MPS vector]\label{lem:local_term_annihilates_mpv}
@@ -2752,7 +2767,10 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 \begin{proof}
     \leanok
     This combines periodic-MPS-vector window membership with the fact that the
-    parent interaction annihilates ground-space elements.
+    parent interaction annihilates ground-space elements:
+    \begin{tnmath}
+        \[ h_iV^{(N)}(A) = \tn[trace]{ & h_i & & & & \\ A & A & \cdots & A & A & \cdots \\ "$L$" : brace, below \on (2,1)..(4,1) } = 0. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Parent Hamiltonian annihilates the periodic MPS vector]\label{lem:parent_hamiltonian_annihilates}
@@ -2856,34 +2874,13 @@ Given a state $\psi$ on $L+1$ sites, we define two restriction maps.
 
 \begin{proof}
     \leanok
-    The restriction simply absorbs the last tensor into the boundary matrix:
-    \begin{center}
-        \tenkzkernel
-        % Formula/source: Papers/quant-ph_0608197/MPSarchive.tex,
-        % lines 889--898, with boundary argument A^j X in Gamma_L.
-        % Ink-to-index map: sigma_1,...,sigma_L remain free; j is absorbed into
-        % the boundary capsule and carries no free leg in this shortened state.
-        % Contraction set: every virtual bond of the periodic A-word--A^jX loop.
-        % Type verdict: a rank-L physical tensor in G_L(A).
-        % Boundary signature: semantic virtual-west=0 | virtual-east=0 |
-        % physical-up=L | physical-down=0; the finite schematic emits 3 up legs.
-        \begin{tenkz}[rows={wire}, cols=5, boundary=periodic]
-            \tn[skin=ring, label pos=90]{A^j X} &
-            \tn[label pos=135, ports={90:physical:$\sigma_1$}]{A} &
-            \tn[label pos=135, ports={90:physical}]{A} & \tn[skin=dots]{} &
-            \tn[label pos=135, ports={90:physical:$\sigma_L$}]{A}
-            \tnmark[form=bracket]{(1,2) .. (1,5)}{$L$}
-        \end{tenkz}
-    \end{center}
-    Direct computation gives
-    \begin{align}
-        \psi(\sigma_1,\ldots,\sigma_L,j)
-         & =
-        \tr\!\left(A^{\sigma_1}\cdots A^{\sigma_L}A^jX\right)
-        =
-        \Gamma_L(A^jX)(\sigma).
-        \notag
-    \end{align}
+    The last tensor joins the boundary matrix:
+    \begin{tnmath}
+        \[ \psi(\sigma_1,\ldots,\sigma_L,j)
+            = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & A : up=j & X \\
+                "$L$" : brace, below \on (1,1)..(3,1) \\ "$A^jX$" : brace, below \on (4,1)..(5,1) }
+            = \Gamma_L(A^jX)(\sigma). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Right restriction]\label{lem:ground_space_in_right_ground}
@@ -2897,35 +2894,15 @@ Given a state $\psi$ on $L+1$ sites, we define two restriction maps.
 
 \begin{proof}
     \leanok
-    On the right restriction, one first rotates the trace and then reads the
-    resulting boundary matrix on the shortened window:
-    \begin{center}
-        \tenkzkernel
-        % Formula/source: Papers/quant-ph_0608197/MPSarchive.tex,
-        % lines 889--898, with the cyclically rotated boundary argument X A^i.
-        % Ink-to-index map: sigma_1,...,sigma_L remain free; i has been absorbed
-        % into the boundary capsule and is not a free leg of the shortened state.
-        % Contraction set: every virtual bond of the periodic A-word--XA^i loop.
-        % Type verdict: a rank-L physical tensor in G_L(A).
-        % Boundary signature: semantic virtual-west=0 | virtual-east=0 |
-        % physical-up=L | physical-down=0; the finite schematic emits 3 up legs.
-        \begin{tenkz}[rows={wire}, cols=5, boundary=periodic]
-            \tn[skin=ring, label pos=90]{X A^i} &
-            \tn[label pos=135, ports={90:physical:$\sigma_1$}]{A} &
-            \tn[label pos=135, ports={90:physical}]{A} & \tn[skin=dots]{} &
-            \tn[label pos=135, ports={90:physical:$\sigma_L$}]{A}
-            \tnmark[form=bracket]{(1,2) .. (1,5)}{$L$}
-        \end{tenkz}
-    \end{center}
-    By trace cyclicity,
-    \begin{align}
+    By cyclicity of the trace the first tensor joins the boundary matrix from
+    the right:
+    \begin{tnmath}
+        \begin{align*}
         \psi(i,\sigma_1,\ldots,\sigma_L)
-         & =
-        \tr(A^iA^\sigma X)
-        =
-        \tr(A^\sigma XA^i)
-        =
-        \Gamma_L(XA^i)(\sigma).
-        \notag
-    \end{align}
+             & = \tn[trace]{ A : up=i & A : up=\sigma_1 & \cdots & A : up=\sigma_L & X } \\
+             & = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & X & A : up=i \\
+                "$L$" : brace, below \on (1,1)..(3,1) \\ "$XA^i$" : brace, below \on (4,1)..(5,1) }
+            = \Gamma_L(XA^i)(\sigma).
+        \end{align*}
+    \end{tnmath}
 \end{proof}

@@ -9,6 +9,12 @@ mixed-transfer damping in both orientations. The exact finite transfer
 contraction and the moving-wall bounds then give the normalized squared-norm
 limit and its generic quadratic growth.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{\rho_A}{matrix, green}
+\end{tntensors}
+
 \begin{lemma}[Diagonal injectivity from perturbation span]
     \label{lem:uncle_diagonal_injectivity}
     \lean{MPSTensor.uncleBoundaryLetter_isInjective_diagonal_blocks}
@@ -170,17 +176,16 @@ limit and its generic quadratic growth.
     \leanok
     The pure transfer powers converge in operator norm to their
     canonical rank-one contractions, so
-    $\operatorname{Tr}(E_A^N)\to\operatorname{Tr}(P_A)
-        =\operatorname{tr}(\rho_A)=1$, and likewise for $B$. With the mixed
-    transfer $E_{AB}(X)=\sum_iA_iXB_i^*$, the exact transfer trace
-    identities give
-    \begin{align}
-        \lVert\psi_A^N\rVert^2=\operatorname{Tr}(E_A^N),\qquad
-        \lVert\psi_B^N\rVert^2=\operatorname{Tr}(E_B^N),\qquad
-        \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert
-        =\lvert\operatorname{Tr}(E_{AB}^N)\rvert.
-        \label{eq:uncle_ground_gram_traces}
-    \end{align}
+    \begin{tnmath}
+        \[ \lVert\psi_A^N\rVert^2 = \operatorname{Tr}(E_A^N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
+            \;\longrightarrow\; \operatorname{Tr}(P_A) = \tn{ (\rho_A & ) \\ & } = 1 \]
+    \end{tnmath}
+    and likewise for $B$. With the mixed
+    transfer $E_{AB}(X)=\sum_iA_iXB_i^*$,
+    \begin{tnmath}
+        \[ \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert = \lvert\operatorname{Tr}(E_{AB}^N)\rvert
+            = \Bigl|\;\tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }\;\Bigr| \]
+    \end{tnmath}
     Strict mixed damping makes $\operatorname{Tr}(E_{AB}^N)$ tend to zero,
     and hence the periodic inner product does also. All transfer conditions were derived from the stated source data.
 \end{proof}

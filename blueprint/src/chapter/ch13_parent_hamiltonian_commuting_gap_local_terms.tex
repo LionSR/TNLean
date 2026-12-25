@@ -15,6 +15,12 @@
     \end{align}
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{Q_{AX},Q_{XB},q(A)}{gate, green, wide=2}     % the parent interaction on two neighbouring sites
+    \tndeclare{h_L(A)}{gate, green, wide=3}
+    \tndeclare{\psi}{state, gray, wide=5}
+\end{tntensors}
+
 \begin{definition}[Overlapping two-site supports]\label{def:overlapping_two_site_supports}
     \lean{MPSTensor.axPairCfg}
     \lean{MPSTensor.xbPairCfg}
@@ -37,16 +43,10 @@
     $\mc H_A\otimes\mc H_X\otimes\mc H_B$, let $Q_{AX}$ and $Q_{XB}$ be
     two-site projectors. Their local actions on the three-site space are the
     operators
-    \begin{align}
-        (Q_{AX}\psi)(a,x,b)
-         & =
-        Q_{AX}(\alpha,\xi\mapsto\psi(\alpha,\xi,b))(a,x),
-        \notag \\
-        (Q_{XB}\psi)(a,x,b)
-         & =
-        Q_{XB}(\xi,\beta\mapsto\psi(a,\xi,\beta))(x,b).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ Q_{AX} = \tn[up={a,x,b}]{ Q_{AX} & & | } \qquad\qquad
+            Q_{XB} = \tn[up={a,x,b}]{ | & Q_{XB} & } \]
+    \end{tnmath}
     The algebraic part of the overlapping nearest-neighbor commutation
     condition is
     \begin{align}
@@ -57,7 +57,10 @@
         Q_{AX}Q_{XB} & =Q_{XB}Q_{AX},
         \notag
     \end{align}
-    after these two local actions are viewed on the common three-site space.
+    where the two local actions are viewed on the common three-site space:
+    \begin{tnmath}
+        \[ \tn{ Q_{AX} & & | \\ | & Q_{XB} & } = \tn{ | & Q_{XB} & \\ Q_{AX} & & | } \]
+    \end{tnmath}
     This is the local-support part of the parent commuting Hamiltonian condition
     in \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The full source condition,
     with self-adjoint terms and the kernel-intersection equation, is
@@ -92,21 +95,11 @@
     $\mc H\otimes\mc H$. Under the coordinate identifications of two- and
     three-site configurations with pairs and right-associated triples, the
     matrices of its two adjacent actions are
-    \begin{align}
-        [Q_{AX}] & =[Q]\otimes I_d,
-        \notag                      \\
-        [Q_{XB}] & =I_d\otimes[Q].
-        \notag
-    \end{align}
-    Equivalently, for all $a,x,b,a',x',b'\in\Fin d$,
-    \begin{align}
-        [Q_{AX}]_{(a,x,b),(a',x',b')}
-         & =[Q]_{(a,x),(a',x')}\delta_{b,b'},
-        \notag                                \\
-        [Q_{XB}]_{(a,x,b),(a',x',b')}
-         & =\delta_{a,a'}[Q]_{(x,b),(x',b')}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ [Q_{AX}] = [Q]\otimes I_d = \tn[up={a,x,b}, down={a',x',b'}]{ Q : green, gate, wide=2 & & | } \qquad\quad
+            [Q_{XB}] = I_d\otimes[Q] = \tn[up={a,x,b}, down={a',x',b'}]{ | & Q : green, gate, wide=2 & } \]
+    \end{tnmath}
+    for all $a,x,b,a',x',b'\in\Fin d$.
     This is the homogeneous three-single-site specialization of the factor
     actions on $\mc H_A\otimes\mc H_X\otimes\mc H_B$ in
     \cite[Definition~D.2]{Cirac2016MPDO_arXiv}; here
@@ -133,12 +126,10 @@
     $A,X,B$, the two adjacent translated length-two parent interactions
     coincide with the local actions of
     \cite[Definition~D.2]{Cirac2016MPDO_arXiv}:
-    \begin{align}
-        h^{(3)}_0(A,2) & =q(A)_{AX},
-        \notag                       \\
-        h^{(3)}_1(A,2) & =q(A)_{XB}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ h^{(3)}_0(A,2) = q(A)_{AX} = \tn{ q(A) & & | } \qquad\quad
+            h^{(3)}_1(A,2) = q(A)_{XB} = \tn{ | & q(A) & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -402,14 +393,10 @@
     site $i$ with the outside configuration fixed by $\eta$, membership in
     $G_L^{(N)}(A)$ gives
     $R_{i,\eta}\psi\in G_L(A)=\ker h_L(A)$ for every $i$ and $\eta$. Hence
-    $h_L(A)R_{i,\eta}\psi=0$. For a full configuration $\sigma$, taking
-    $\eta=\sigma|_{\{i,\ldots,i+L-1\}^c}$ gives
-    \begin{align}
-        (h_i(A,L)\psi)(\sigma)
-         & =
-        (h_L(A)R_{i,\eta}\psi)
-        (\sigma|_{\{i,\ldots,i+L-1\}}) =0.
-        \notag
-    \end{align}
+    $h_L(A)R_{i,\eta}\psi=0$, which is the vector $h_i(A,L)\psi$ with the
+    configuration $\eta$ outside the window:
+    \begin{tnmath}
+        \[ \tn{ \langle\eta_1| & h_L(A) & & & \langle\eta_2| \\ \psi & & & & } = h_L(A)\,R_{i,\eta}\psi = 0 \]
+    \end{tnmath}
     Thus $h_i(A,L)\psi=0$ for every $i$.
 \end{proof}

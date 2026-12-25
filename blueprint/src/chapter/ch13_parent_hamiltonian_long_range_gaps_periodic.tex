@@ -7,6 +7,17 @@ Theorem~\ref{thm:gvbs_boundary_limit_normalization}; the two steps of
 \cite{Nachtergaele1996Spectral} that need more detail than the source gives are
 described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A,C}{mps, gray}
+    \tndeclare{B,\bar B}{mps, blue, bond[blue]}       % a sector, or a compression
+    \tndeclare{V}{taper-right, right[blue]}           % isometries from a small bond space
+    \tndeclare{V^\dagger}{taper-left, left[blue]}
+    \tndeclare{\bar V}{taper-right, right[blue]}
+    \tndeclare{Y}{matrix, bond[blue]}
+    \tndeclare{P_u,P_{u+n}}{matrix, red}              % cyclic projections
+    \tndeclare{X}{gate, orange}                       % an observable
+\end{tntensors}
+
 \begin{lemma}[Ground-space projection observables under blocking]
     \label{thm:blocked_ground_projection_observable}
     \lean{MPSTensor.groundSpaceProjectionMatrix_blockTensor_reindex,
@@ -144,17 +155,26 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $(B_j)_{j\in J}$ be a finite family of tensors with the same physical
     dimension and bond dimensions $D_j$. Suppose that
     $V_j:\C^{D_j}\to\C^D$ satisfy $V_j^\dagger V_j=\Id_{D_j}$,
-    $\sum_jV_jV_j^\dagger=\Id_D$, and $C^iV_j=V_jB_j^i$.
+    $\sum_jV_jV_j^\dagger=\Id_D$, and
+    \begin{tnmath}
+        \[ \tn{ C & V_j } = \tn{ V_j & B_j }. \]
+    \end{tnmath}
     Then $G_N(C)=\bigvee_jG_N(B_j)$ for every $N\ge0$, both in
     computational coordinates and in the physical Hilbert space.
 \end{lemma}
 \begin{proof}\leanok
     The letterwise intertwining implies $C^wV_j=V_jB_j^w$ for every word,
-    including the empty word. Trace cyclicity gives
-    \begin{align}
-        \Gamma_N^C(V_jYV_j^\dagger) & =\Gamma_N^{B_j}(Y),\notag                      \\
-        \Gamma_N^C(X)               & =\sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j).\notag
-    \end{align}
+    including the empty word. Around the ring, $V_j$ moves through the $N$
+    tensors and meets $V_j^\dagger$:
+    \begin{tnmath}
+        \begin{align*}
+        \Gamma_N^C(V_jYV_j^\dagger)
+                         & = \tn[trace]{ C & \cdots & C & V_j & Y & V_j^\dagger } = \tn[trace]{ V_j & B_j & \cdots & B_j & Y & V_j^\dagger } \\
+            & = \tn[trace]{ B_j & \cdots & B_j & Y } = \Gamma_N^{B_j}(Y), \\
+                \Gamma_N^C(X)
+                 & = \sum_j\Gamma_N^C(XV_jV_j^\dagger) = \sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j).
+        \end{align*}
+    \end{tnmath}
     The first identity includes each sector space in the ambient space;
     the second gives the reverse inclusion in their sum.
 \end{proof}
@@ -1220,8 +1240,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \begin{proof}\leanok
     \uses{def:cyclic_boundary_degree}
     Orthogonality gives both sides of the boundary relation for $C_n(X)$.
-    Cycle $P_u$ through the trace, use the word relation and idempotence,
-    and sum the resulting terms with $\sum_uP_u=I$.
+    Around the ring, the word relation moves $P_{u+n}$ to the other
+    projection, so that $\Gamma_n(C_n(X))$ is
+    \begin{tnmath}
+        \[ \sum_u\; \tn[trace]{ P_u & A & \cdots & A & P_{u+n} & X : matrix, orange }
+            = \sum_u\; \tn[trace]{ P_u & A & \cdots & A & X : matrix, orange } = \Gamma_n(X), \]
+    \end{tnmath}
+    by idempotence and $\sum_uP_u=I$. The same holds with any $Y$ of word
+    degree $n$ in place of the word.
 \end{proof}
 
 \begin{lemma}[Restricted injectivity of the boundary map]
@@ -1265,8 +1291,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \begin{proof}\leanok
     \uses{def:cyclic_boundary_degree,thm:cyclic_boundary_compression,thm:boundary_injectivity_adjoint_span,thm:ground_space_restriction_overlap,thm:ground_space_grow_back}
     Write the two sets of one-site restrictions with boundaries $Y_i,Z_j$
-    in $V_{n+1}$. Their overlap gives
-    $\Gamma_n(A_jY_i)=\Gamma_n(Z_jA_i)$.
+    in $V_{n+1}$. Their overlap gives $\Gamma_n(A_jY_i)=\Gamma_n(Z_jA_i)$,
+    \begin{tnmath}
+        \[ \tn[trace]{ Y : mps, orange, bond[black], up=i & A & \cdots & A & A : up=j } = \tn[trace]{ A : up=i & A & \cdots & A & Z : mps, orange, up=j }. \]
+    \end{tnmath}
     Both boundaries belong to $V_n$, hence $A_jY_i=Z_jA_i$.
     The left-canonical identity reconstructs the enlarged boundary as
     $\sum_jA_j^*Z_j$.
@@ -1620,14 +1648,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:primitive_insertion_expectation}
-    Put $C_b=\sum_\sigma X_{b\sigma}A^\sigma$. Expansion and cyclicity of
-    the trace give
-    \begin{align}
-        \operatorname{tr}\rho\,\eta_A(X^*X)
-         & =\sum_b\operatorname{tr}(C_b\rho C_b^*)
-        =\operatorname{tr}\!\left(\rho\sum_b C_b^*C_b\right).
-        \label{eq:faithful_local_square_expansion}
-    \end{align}
+    Put $C_b=\sum_\sigma X_{b\sigma}A^\sigma$, the word of $k$ tensors with $X$
+    on the physical legs. Then
+    \begin{tnmath}
+        \[ \tr\rho\;\eta_A(X^*X) = \tn{ ( & A : down & A : down & \rho) \\ & X : wide=2 & & \\ & X^* : gate, orange, wide=2 & & \\ & \bar A : up & \bar A : up & }
+            = \sum_b\tr(C_b\rho C_b^*) = \tr\Bigl(\rho\sum_b C_b^*C_b\Bigr). \]
+    \end{tnmath}
     The sum is positive. Faithfulness of $\rho$ implies that the final
     trace vanishes precisely when every $C_b$ vanishes. Since
     $(X\Gamma_k(Y))_b=\operatorname{tr}(C_bY)$ for every boundary matrix
@@ -2036,9 +2062,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_observable_transfer,def:primitive_insertion_expectation}
-    Letter intertwining gives $A^\tau V=VB^\tau$ for every word $\tau$.
-    Expanding the insertion as a sum over words proves
-    (\ref{eq:observable_insertion_intertwiner}). When $V^*V=I$, cyclicity
+    Letter intertwining gives $A^\tau V=VB^\tau$ for every word $\tau$, and the
+    adjoint relation for the conjugate word. Hence
+    \begin{tnmath}
+        \[ E_{A,X}(V\sigma V^*) = \tn{ A : down[heavy] & V & \sigma) \\ X : physical[heavy] & & \\ \bar A : up[heavy] & \bar V & }
+            = \tn{ V & B : down[heavy] & \sigma) \\ & X : physical[heavy] & \\ \bar V & \bar B : up[heavy] & } = V E_{B,X}(\sigma)V^*, \]
+    \end{tnmath}
+    which is (\ref{eq:observable_insertion_intertwiner}). When $V^*V=I$, cyclicity
     gives $\operatorname{Tr}(VZV^*)=\operatorname{Tr}Z$; apply this to both
     the inserted matrix and the normalization denominator.
 \end{proof}
@@ -2680,12 +2710,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         MPSTensor.physicalIsometry_heisenbergInsertion}
     \leanok
     For the preceding slices,
-    \begin{align}
-        \sum_iA_i^*A_i   & =V^*V,
-        \\
-        V^*(X\otimes B)V & =\sum_{i,j}X_{ij}A_i^*BA_j
-        \quad(X\in M_d(\mathbb C),\ B\in M_D(\mathbb C)).
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_iA_i^*A_i = V^*V, \quad
+            V^*(X\otimes B)V = \sum_{i,j}X_{ij}A_i^*BA_j = \tn{ (B : matrix, orange, bond[black] & A : down \\ & X \\ & \bar A : up }
+        \quad(X\in M_d(\mathbb C),\ B\in M_D(\mathbb C)). \]
+    \end{tnmath}
     Thus an isometry gives trace-preserving normalized tensor matrices.
     The insertion identity holds for any given $V$, without an isometry
     assumption. No dimension, stationarity, or faithfulness assumption is
@@ -2721,10 +2750,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:supplied_isometry_heisenberg_insertion}
-    Reindex the one-site configuration sum by its unique physical letter.
-    Cyclicity of the trace turns each term
-    $X_{ij}\operatorname{Tr}(\rho A_i^*BA_j)$ into
-    $X_{ij}\operatorname{Tr}(BA_j\rho A_i^*)$.
+        Both sides are the closed contraction
+    \begin{tnmath}
+        \[ \tn{ (B : matrix, orange, bond[black] & A : down & \rho) \\ & X & \\ & \bar A : up & } = \sum_{i,j}X_{ij}\operatorname{Tr}(\rho A_i^*BA_j) = \sum_{i,j}X_{ij}\operatorname{Tr}(BA_j\rho A_i^*). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Uniform open gaps for faithful stationary generators]
@@ -2941,14 +2970,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:source_reversed_product_observable,thm:supplied_isometry_insertion_trace_duality,lem:ldp_observable_transfer_products}
-    Induct on the list, allowing an arbitrary matrix $\rho$. Trace duality
-    moves the first Heisenberg insertion to $E_{X_1}(\rho)$.
-    The induction hypothesis then gives
-    $\operatorname{Tr}(E_{O_{\mathrm{rev}}(X_2,\ldots,X_n)}
-        (E_{X_1}(\rho)))$.
-    The inserted-transfer product identity identifies this with the
-    expectation of $O_{\mathrm{rev}}(X_2,\ldots,X_n)\otimes X_1$.
-    At the empty list, both expressions are $\operatorname{Tr}\rho$.
+        The outermost map $F_{X_1}$ stands next to $\rho$ and the innermost one,
+    $F_{X_n}$, next to the identity, so that both sides are
+    \begin{tnmath}
+        \[ \tn{ ( & A : down & \cdots & A : down & A : down & \rho) \\ & X_n & & X_2 & X_1 & \\ & \bar A : up & \cdots & \bar A : up & \bar A : up & } \]
+    \end{tnmath}
+    by Lemma~\ref{thm:supplied_isometry_insertion_trace_duality}, applied once
+    for each site. For the empty list, both expressions are
+    $\operatorname{Tr}\rho$.
 \end{proof}
 
 \begin{lemma}[Given-interaction open gaps for a periodic family]

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{v}{state, gray, wide=5}
+    \tndeclare{P_L,h_i,h_j}{gate, green, wide=3}      % the parent interaction, above the sites on which it acts
+\end{tntensors}
+
 \begin{lemma}[Kernel under the canonical $\ell^2$ identification]
     \label{thm:parent_ring_ground_space_kernel}
     \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_ker}
@@ -27,7 +32,12 @@
     $\tau$, the map $R_{i,\tau}$ restricts an $N$-site vector to that
     length-$L$ cyclic window with the outside configuration fixed by $\tau$.
     The local term $h_{i,\mathrm{ES}}$ is the corresponding $N$-site local
-    projector.
+    projector. With the ring opened outside the window, and $\tau_1,\tau_2$
+    for the letters of $\tau$ on the two sides of it,
+    \begin{tnmath}
+        \[ R_{i,\tau}v = \tn{ \langle\tau_1| & | & | & | & \langle\tau_2| \\ v & & & & }, \qquad\quad
+            R_{i,\tau}h_{i,\mathrm{ES}}v = P_L^{\mathrm{ES}}(A)\,R_{i,\tau}v = \tn{ \langle\tau_1| & P_L & & & \langle\tau_2| \\ v & & & & }. \]
+    \end{tnmath}
 \end{remark}
 
 \begin{lemma}[Cyclic averaging for the Hilbert-space local terms]
@@ -316,10 +326,12 @@
     \leanok
     \uses{lem:transported_es_local_projections}
     In coordinates, $h_{i,\mathrm{ES}}$ applies $P_L^{\mathrm{ES}}(A)$ only to
-    the $i$-window variables and leaves the complementary variables fixed. Site
-    disjointness gives two replacement identities: replacing the $i$-window
-    does not change the extracted $j$-window, and the $i$- and $j$-window
-    replacements commute. Therefore the two embedded local operators commute.
+    the $i$-window variables and leaves the complementary variables fixed. When
+    the windows have no site in common, both products are therefore the same
+    operator,
+    \begin{tnmath}
+        \[ \tn{ h_i & & & | & | & | & | \\ | & | & | & | & h_j & & } = \tn{ h_i & & & | & h_j & & } = \tn{ | & | & | & | & h_j & & \\ h_i & & & | & | & | & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Quadratic form to norm bound]

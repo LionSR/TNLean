@@ -1,6 +1,15 @@
 \section{Ground-space correspondence under an invertible on-site map}
 \label{sec:physical_deformation}
 
+\begin{tntensors}
+    \tndeclare{A,\Lambda A,EA}{mps, gray}
+    \tndeclare{\phi}{state, gray, wide=5}
+    \tndeclare{\Lambda,\Lambda^{-1},(\Lambda^{-1})^\dagger}{gate, yellow}
+    \tndeclare{E}{gate, yellow}
+    \tndeclare{E^\dagger}{gate, yellow}
+    \tndeclare{h,h'}{gate, green, wide=3}             % a parent interaction, above the sites on which it acts
+\end{tntensors}
+
 An invertible map $\Lambda$ on the physical space $\C^d$ acts on a tensor by
 mixing its physical matrices, $A^i\mapsto\sum_j\Lambda_{ij}A^j$~\cite[Section~IV.C]{Cirac2021Matrix}.
 Under this action, the deformed local interaction
@@ -26,6 +35,9 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
         (\Lambda A)^i & =\sum_{j=0}^{d-1}\Lambda_{ij}A^j.
         \label{eq:physical_rotation}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ \Lambda A : up=i } = \tn{ \Lambda : up=i \\ A } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Rotation by the identity]\label{lem:physical_rotation_one}
@@ -56,15 +68,10 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \begin{proof}
     \leanok
     \uses{def:physical_rotation}
-    Expanding both sides of (\ref{eq:physical_rotation_mul}) by
-    (\ref{eq:physical_rotation}) and swapping the order of summation gives
-    \begin{align}
-        \big(\Lambda(\Lambda'A)\big)^i
-         & =\sum_{j}\Lambda_{ij}\sum_{k}\Lambda'_{jk}A^k
-        =\sum_{k}\Big(\sum_{j}\Lambda_{ij}\Lambda'_{jk}\Big)A^k
-        =\big((\Lambda\Lambda')A\big)^i.
-        \notag
-    \end{align}
+    Both sides of (\ref{eq:physical_rotation_mul}) are
+    \begin{tnmath}
+        \[ \big(\Lambda(\Lambda'A)\big)^i = \tn{ \Lambda : up=i \\ \Lambda' \\ A } = \big((\Lambda\Lambda')A\big)^i. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Tensor power of an on-site map]\label{def:on_site_tensor_pow}
@@ -117,7 +124,11 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
          & =\sum_{\tau}\Big(\prod_{n=0}^{N-1}\Lambda_{\sigma_n\tau_n}\Big)A^{\tau},
         \label{eq:physical_rotation_word}
     \end{align}
-    where $\tau$ ranges over words in the $d$-letter alphabet.
+    where $\tau$ ranges over words in the $d$-letter alphabet:
+    \begin{tnmath}
+        \[ \tn{ \Lambda A : up=\sigma_0 & \Lambda A : up=\sigma_1 & \cdots & \Lambda A : up=\sigma_{N-1} }
+            = \tn{ \Lambda : up=\sigma_0 & \Lambda : up=\sigma_1 & & \Lambda : up=\sigma_{N-1} \\ A & A & \cdots & A } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -140,7 +151,10 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     Let $E:\mathbb C^d\to\mathbb C^m$ be a linear map and let
     $(EA)^i=\sum_jE_{ij}A^j$. Write $T_L=E^{\otimes L}$. Then
     $\Gamma_L^{EA}(X)=T_L\Gamma_L^A(X)$ and
-    $G_L(EA)=T_LG_L(A)$ for every boundary matrix $X$ and every $L\ge0$.
+    $G_L(EA)=T_LG_L(A)$ for every boundary matrix $X$ and every $L\ge0$:
+    \begin{tnmath}
+        \[ \tn[trace]{ EA & EA & \cdots & EA & X } = \tn[trace]{ E & E & & E & \\ A & A & \cdots & A & X } \]
+    \end{tnmath}
     If $E^\dagger E=I$, then $T_L^\dagger T_L=I$.
     More generally, adjoints distribute over finite tensor products:
     $(\bigotimes_j E_j)^\dagger=\bigotimes_j E_j^\dagger$.
@@ -240,6 +254,9 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
         h' & =({\Lambda^{-1}}^\dagger)^{\otimes L}\,h\,(\Lambda^{-1})^{\otimes L}.
         \label{eq:deformed_interaction}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ h' & & } = \tn{ (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger \\ h & & \\ \Lambda^{-1} & \Lambda^{-1} & \Lambda^{-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The deformed interaction is a parent interaction]\label{thm:deformed_interaction_parent}
@@ -269,7 +286,12 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
         =G_L(\Lambda A),
         \label{eq:deformed_interaction_kernel}
     \end{align}
-    where the last equality is (\ref{eq:ground_space_physical_rotation}).
+    where the last equality is (\ref{eq:ground_space_physical_rotation}). On the vectors of $G_L(\Lambda A)$ the maps
+    $\Lambda^{-1}$ and $\Lambda$ cancel, and $h$ meets a vector of its kernel:
+    \begin{tnmath}
+        \[ \tn[trace]{ (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & \\ h & & & \\ \Lambda^{-1} & \Lambda^{-1} & \Lambda^{-1} & \\ \Lambda & \Lambda & \Lambda & \\ A & A & A & X }
+            = \tn[trace]{ (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & (\Lambda^{-1})^\dagger & \\ h & & & \\ A & A & A & X } = 0 \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Window factorization of the tensor power]\label{lem:cyclic_restrict_tensor_pow}
@@ -289,7 +311,11 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     where the sum runs over the configurations $\omega\in\Fin{d}^{N}$ that agree
     with $\tau$ on the window, and
     $c_\tau(\omega)=\prod_{k\notin[i,i+L-1]}\Lambda_{\tau_k\omega_k}$ is the product
-    of the entries of $\Lambda$ over the sites outside the window.
+    of the entries of $\Lambda$ over the sites outside the window:
+    \begin{tnmath}
+        \[ \tn{ \langle\tau_{i-1}| & & & & \langle\tau_{i+L}| \\ \Lambda & \Lambda & \Lambda & \Lambda & \Lambda \\ \phi & & & & }
+            = \sum_{\omega}c_\tau(\omega)\;\tn{ \langle\omega_{i-1}| & \Lambda & \Lambda & \Lambda & \langle\omega_{i+L}| \\ \phi & & & & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

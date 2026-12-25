@@ -6,6 +6,17 @@ universal resource for measurement-based quantum computation; its
 one-dimensional chain provides another canonical example of a
 non-trivial SPT phase~\cite{Schuch2011Phases,Cirac2021Matrix}. Following~\cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}, we write
 $\ket{\pm} = \tfrac{1}{\sqrt{2}}(\ket{0} \pm \ket{1})$ throughout.
+In the pictures, the black dot is $1$ if all its legs have the same index and $0$
+otherwise, and
+    $H = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$,
+$H_{ab}=(-1)^{ab}$, so that $H^2=2\,\Id$, $H\sigma_x=\sigma_zH$ and
+$H\sigma_z=\sigma_xH$.
+
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{\sigma_x,\sigma_z}{matrix, red}
+    \tndeclare{|+\rangle}{state, gray}
+\end{tntensors}
 
 \begin{definition}[Cluster-state tensor of the review]\label{def:cluster_tensor_review}
     \lean{MPSTensor.clusterTensorRMP}
@@ -26,7 +37,10 @@ $\ket{\pm} = \tfrac{1}{\sqrt{2}}(\ket{0} \pm \ket{1})$ throughout.
         \begin{pmatrix} 0 & 0 \\ 1 & -1 \end{pmatrix}.
         \notag
     \end{align}
-    Equivalently, $(A^s)_{\alpha\beta} = \delta_{\alpha s}\,(-1)^{s\beta}/\sqrt{2}$.
+    Equivalently, $(A^s)_{\alpha\beta} = \delta_{\alpha s}\,(-1)^{s\beta}/\sqrt{2}$, that is,
+    \begin{tnmath}
+        \[ A^s = \frac{1}{\sqrt2}\;\tn{ - & \bullet : left, right, up=s, down=none & H }. \]
+    \end{tnmath}
 \end{definition}
 
 Closing the virtual indices periodically by the trace produces a ring state
@@ -42,7 +56,6 @@ projective class is non-trivial, and
 Lemma~\ref{thm:cluster_stabilizer_unique_gs} characterizes the unique
 periodic stabilizer ground state for $N\ge3$ via the gauge-equivalent
 representative.
-
 
 \begin{lemma}[Controlled-$Z$ construction of the cluster state]\label{thm:cluster_cz_construction}
     \lean{MPSTensor.clusterTensorRMP_mpv_eq_clusterCZRing,
@@ -73,12 +86,18 @@ representative.
 
 \begin{proof}
     \leanok
-    Since $A^s = \ketbra{s}{h_s}$ with $h_0 = +$ and $h_1 = -$, the trace of
-    the product is $\prod_j \braket{h_{s_j}}{s_{j+1}}$ with indices modulo
-    $N$, and $\braket{h_a}{b} = (-1)^{ab}/\sqrt{2}$. On the other side,
-    every coefficient of $\ket{+}^{\otimes N}$ equals $2^{-N/2}$, and the
-    gates multiply the coefficient of $\ket{s}$ by
-    $\prod_j (-1)^{s_j s_{j+1}}$.
+        The gate $\mathrm{CZ}_{a,b}$ is two dots on the lines of the two sites, joined
+    by $H$, and $\ket{+}=2^{-1/2}(\ket0+\ket1)$ ends a leg of a dot. All gates
+    together give
+    \begin{tnmath}
+        \begin{align*}
+            \prod_{j=1}^{N} \mathrm{CZ}_{j,j+1}\,\ket{+}^{\otimes N}
+             & = \tn[trace]{ \bullet : left, right, up, down & H & \bullet : left, right, up, down & H & \cdots & \bullet : left, right, up, down & H \\ |+\rangle & & |+\rangle & & & |+\rangle & } \\
+             & = 2^{-N/2}\;\tn[trace]{ \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & H & \cdots & \bullet : left, right, up, down=none & H } = \tn[trace]{ A & A & \cdots & A }.
+        \end{align*}
+    \end{tnmath}
+    The dots fix the indices of the bonds to $s_1,\ldots,s_N$, and the coefficient of
+    $\ket{s}$ is $2^{-N/2}\prod_jH_{s_js_{j+1}}$.
 \end{proof}
 
 \begin{lemma}[Valence-bond form of the cluster-state tensor]\label{lem:cluster_valence_bond}
@@ -95,11 +114,9 @@ representative.
     $H = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$
     and indices modulo $N$. Let $B^s = \ketbra{s}{s} H$. Then for every
     $N \geq 1$ and every $s \in \{0,1\}^N$,
-    \begin{align}
-        \tr\bigl(B^{s_1} B^{s_2} \cdots B^{s_N}\bigr)
-        = \prod_{j=1}^{N} H_{s_j s_{j+1}},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\bigl(B^{s_1} B^{s_2} \cdots B^{s_N}\bigr) = \tn[trace, up={s_1,s_2,s_N}]{ \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & H & \cdots & \bullet : left, right, up, down=none & H } = \prod_{j=1}^{N} H_{s_j s_{j+1}}, \]
+    \end{tnmath}
     so $B$ is a matrix product description of the valence-bond state, and
     $B^s = \sqrt{2}\,A^s$.
 \end{lemma}
@@ -133,7 +150,10 @@ representative.
         \begin{pmatrix} 0 & 1 \\ 0 & -1 \end{pmatrix},
         \notag
     \end{align}
-    for which the properties below are proved directly.
+    for which the properties below are proved directly. In a picture,
+    \begin{tnmath}
+        \[ A^s = \frac{1}{\sqrt2}\;\tn{ H & \bullet : left, right, up=s, down=none & - }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The two cluster-state tensors are gauge equivalent]\label{lem:cluster_review_gauge}
@@ -156,7 +176,11 @@ representative.
 \begin{proof}\leanok
     Transposition exchanges the two vectors in each real rank-one
     matrix. Since $H^{-1}=H/2$, conjugation by $H$ effects this
-    exchange on the two letters. The intermediate gauges cancel in
+    exchange on the two letters:
+    \begin{tnmath}
+        \[ \frac{1}{\sqrt2}\;\tn{ H & H & \bullet : left, right, up, down=none & H^{-1} } = \frac{1}{\sqrt2}\;\tn{ - & \bullet : left, right, up, down=none & H }. \]
+    \end{tnmath}
+    The intermediate gauges cancel in
     every product, and the outer conjugation preserves the trace.
 \end{proof}
 
@@ -272,6 +296,14 @@ representative.
     On the four products in (\ref{eq:ex_cluster_blocked_products}),
     flipping the first label acts by virtual conjugation by $\sigma_z$,
     and flipping the second acts by virtual conjugation by $\sigma_x$.
+    Indeed, $\sigma_x$ on the leg of a dot is $\sigma_x$ on its two bonds, while
+    $\sigma_z$ moves along a bond through a dot:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ & \sigma_x : gate, yellow & & | \\ H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & - } & = \tn{ H & \sigma_x & \bullet : left, right, up, down=none & \sigma_x & H & \bullet : left, right, up, down=none & - } = \tn{ \sigma_z & H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & \sigma_z }, \\
+            \tn{ & | & & \sigma_x : gate, yellow \\ H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & - } & = \tn{ H & \bullet : left, right, up, down=none & H & \sigma_x & \bullet : left, right, up, down=none & \sigma_x } = \tn{ \sigma_x & H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & \sigma_x }.
+        \end{align*}
+    \end{tnmath}
     The conjugations preserve the periodic trace. Each physical flip
     is an involution and the two act on distinct factors.
 \end{proof}
@@ -417,6 +449,11 @@ representative.
     \uses{thm:spt_fixed_point_class,thm:cluster_nontrivial_spt,thm:spt_fixed_point_transfer,thm:cluster_twist_intertwine}
     The matrix $V_{i,(a,b)}=\sqrt2\,(A^i)_{ab}$ is unitary because the four
     blocked letters are orthogonal with $\tr(A^iA^{j\dagger})=\tfrac12\delta_{ij}$.
+    It is the blocked tensor with its two bonds bent down,
+    \begin{tnmath}
+        \[ V = \sqrt2\;\tn{ \ulcorner & A : up[heavy] & \urcorner } = \frac{1}{\sqrt2}\;\tn{ \bullet : right, up, down & H & \bullet : left, up, down \\ H : gate & & | }, \]
+    \end{tnmath}
+    a Hadamard gate $H/\sqrt2$ on the first qubit followed by a controlled-$Z$ gate.
     Both tensors realize the symmetry $g$ with the same virtual gauge, so
     $\sum_j(u(g)V)_{ij}B^j=\sum_j(VU(g))_{ij}B^j$, and linear independence of
     the letters $B^j$ gives $u(g)V=VU(g)$. By
@@ -486,8 +523,12 @@ representative.
     \leanok
     The single-site cluster transfer map is not idempotent, but the four blocked
     matrices give the closed form
-    $\E_A(X) = \tfrac{1}{2}(X_{00} + X_{11}) \Id$, which is manifestly
-    idempotent.
+    $\E_A(X) = \tfrac{1}{2}(X_{00} + X_{11}) \Id$, which is idempotent because
+    the ring in the middle is $\tr\Id=2$:
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] \\ \bar A : up[heavy] } = \frac12\;\tn{ ) & ( \\ & }, \qquad\qquad
+            \tn{ A : down[heavy] & A : down[heavy] \\ \bar A : up[heavy] & \bar A : up[heavy] } = \frac14\;\tn{ ) & ( & ) & ( \\ & & & } = \frac12\;\tn{ ) & ( \\ & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Cluster virtual-insertion distance independence]\label{thm:cluster_zcl}

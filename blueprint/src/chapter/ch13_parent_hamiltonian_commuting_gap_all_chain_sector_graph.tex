@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{U}{mps, orange}                              % its physical leg is a pair of bond indices up to an isometry
+    \tndeclare{\Lambda}{matrix, green}
+    \tndeclare{\varphi_j}{state, gray, wide=2}              % a pair on a bond
+    \tndeclare{Q_A}{gate, green, wide=2}                    % the parent interaction
+    \tndeclare{R_q,S_q,\eta_{q,h},P_{a,b},P_{a_0,a_1},P_{a_1,a_2}}{gate, wide=2}
+\end{tntensors}
+
 \begin{remark}[Basic-vector coefficients and nearest-neighbor local-term commutation]%
     \label{rem:product_pair_projectors}
     \lean{MPSTensor.AppendixBStructuralData}
@@ -21,38 +29,20 @@
     \uses{thm:trace_eval_word_eq_sum_cyclic,lem:appendixB_basis_change_parent_interaction,def:appendixB_two_site_basic_space,thm:local_term_two_three_ax_xb_lifts,thm:appendixB_overlapping_two_site_commutation,lem:nncph_from_adjacent_two_site_commutation}
     The Appendix~B structural form gives $A^i=X\Lambda U^iX^{-1}$.
     In the source unit pair-index convention, the residual tensor satisfies
-    \begin{align}
-        \sum_i
-        \overline{(U^i)_{\alpha,\beta}}
-        (U^i)_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ U \\ \bar U } = \tn{ ) & ( } \]
+    \end{tnmath}
     Therefore the residual core tensor $\Lambda U^i$ satisfies the weighted
     pair-index relation
-    \begin{align}
-        \sum_i
-        \overline{(\Lambda U^i)_{\alpha,\beta}}
-        (\Lambda U^i)_{\alpha',\beta'}
-         & =
-        \lambda_\alpha\lambda_{\alpha'}
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \Lambda & U \\ \Lambda & \bar U } = \tn{ \Lambda & ) & ( \\ \Lambda & & } \]
+    \end{tnmath}
     Summing over the physical letter $i$ yields this orthogonality relation
     rather than a coefficient identity for a fixed physical word $\sigma$.
     The coefficient associated to the source basic-vector formula is
-    \begin{align}
-        C_L(\sigma)
-         & =
-        \sum_{\alpha_0,\ldots,\alpha_{L-1}}
-        \prod_{t=0}^{L-1}
-        \Lambda_{\alpha_t}
-        (U^{\sigma_t})_{\alpha_t,\alpha_{t+1}},
-        \qquad \alpha_L=\alpha_0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ C_L(\sigma) = \tn[trace]{ \Lambda & U : up=\sigma_0 & \Lambda & U : up=\sigma_1 & \cdots & \Lambda & U : up=\sigma_{L-1} } \]
+    \end{tnmath}
     This is the coefficient expression for the source vector
     \begin{align}
         \ket{V^{(L)}(A_j)}
@@ -65,7 +55,10 @@
         \notag
     \end{align}
     where $\varphi_j$ is shared by $b_t$ and $a_{t+1}$ and $U$ acts on
-    $(a_t,b_t)$.
+    $(a_t,b_t)$. Three neighboring sites of the ring are
+    \begin{tnmath}
+        \[ \tn{ U : coisometry, orange, up=t-1 & & U : coisometry, orange, up=t & & U : coisometry, orange, up=t+1 & \\ & \varphi_j & & \varphi_j & & } \]
+    \end{tnmath}
     At length two, this cyclic coefficient is the structural two-site amplitude:
     $C_2(\sigma)=\phi_2(\sigma)$.
     The change of basis does not alter either the local spaces $G_L$ or the
@@ -180,12 +173,9 @@
     Suppose that the canonical length-two parent terms of $A$ commute on a
     three-site chain. Then $Q_A$ is Hermitian, and its natural placements on
     the first and last pairs of a three-fold tensor product commute:
-    \begin{align}
-        (Q_A\otimes\Id)(\Id\otimes Q_A)
-         & =
-        (\Id\otimes Q_A)(Q_A\otimes\Id).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_A & & | \\ | & Q_A & } = \tn{ | & Q_A & \\ Q_A & & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -215,20 +205,11 @@
     $\mathcal H\otimes\mathcal H_{q,l}$ and $S_q$ on
     $\mathcal H_{q,r}\otimes\mathcal H$ such that, after conjugating the
     middle site by this unitary, the interaction decomposes as
-    \begin{align}
-        Q_A
-         & =
-        \bigoplus_q(R_q\otimes\Id_{q,r})
-        \notag
-    \end{align}
-    on the first pair and
-    \begin{align}
-        Q_A
-         & =
-        \bigoplus_q(\Id_{q,l}\otimes S_q)
-        \notag
-    \end{align}
-    on the last pair.
+    \begin{tnmath}
+        \[ Q_A = \bigoplus_q(R_q\otimes\Id_{q,r}) = \bigoplus_q\;\tn[down={,l,r}]{ R_q & & | } \qquad\text{and}\qquad
+            Q_A = \bigoplus_q(\Id_{q,l}\otimes S_q) = \bigoplus_q\;\tn[down={l,r,}]{ | & S_q & } \]
+    \end{tnmath}
+    on the first pair and on the last pair, where the middle site consists of a left and a right factor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -254,8 +235,11 @@
         \notag
     \end{align}
     and that in these coordinates the complementary two-site interaction is
-    $\bigoplus_{a,b}\Id_{a,l}\otimes P_{a,b}\otimes\Id_{b,r}$, where each
-    $P_{a,b}$ is an orthogonal projector. The directed edge
+    \begin{tnmath}
+        \[ \bigoplus_{a,b}\Id_{a,l}\otimes P_{a,b}\otimes\Id_{b,r}
+            = \bigoplus_{a,b}\;\tn[down={{a,l},{a,r},{b,l},{b,r}}]{ | & P_{a,b} & & | } \]
+    \end{tnmath}
+    where each $P_{a,b}$ is an orthogonal projector. The directed edge
     $a\to b$ is present precisely when $\ran P_{a,b}$ is nonzero.
     An ordered cycle of length $N$ is a sequence $(a_0,\ldots,a_{N-1})$ for
     which every cyclically adjacent edge $a_n\to a_{n+1}$ is present; following
@@ -275,13 +259,11 @@
     there are positive integers $d_{q,l},d_{q,r}$, a one-site unitary $U$,
     and positive semidefinite operators $\eta_{q,h}$ on
     $\mathcal H_{q,r}\otimes\mathcal H_{h,l}$ such that
-    \begin{align}
-        (U\otimes U)^*B(U\otimes U)
-         & =
-        \bigoplus_{q,h}
-        \Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (U\otimes U)^*B(U\otimes U)
+            = \bigoplus_{q,h} \Id_{q,l}\otimes\eta_{q,h}\otimes\Id_{h,r}
+            = \bigoplus_{q,h}\;\tn[down={{q,l},{q,r},{h,l},{h,r}}]{ | & \eta_{q,h} & & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -370,7 +352,11 @@
     their complementary orthogonal projectors is the projector onto
     $\ker H_N$. In the cyclic sector coordinates this product is block
     diagonal, with the block indexed by $(a_0,\ldots,a_{N-1})$ equal to the
-    tensor product of the adjacent projectors $P_{a_n,a_{n+1}}$. Taking the
+    tensor product of the adjacent projectors $P_{a_n,a_{n+1}}$,
+    \begin{tnmath}
+        \[ \tn[down={{a_0,l},{a_0,r},{a_1,l},{a_1,r},{a_2,l}}]{ | & P_{a_0,a_1} & & P_{a_1,a_2} & & \cdots } \]
+    \end{tnmath}
+    where the left factor of site $0$ belongs to $P_{a_{N-1},a_0}$. Taking the
     trace gives the product of their ranks. A sequence containing a missing
     edge contributes zero, leaving exactly the displayed ordered-cycle sum.
 \end{proof}

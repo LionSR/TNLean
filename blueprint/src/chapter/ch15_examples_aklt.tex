@@ -7,6 +7,14 @@ example of a normal (block-injective) MPS with non-trivial
 symmetry-protected topological (SPT)
 order~\cite{PerezGarcia2008StringOrder,Schuch2011Phases,Cirac2021Matrix}.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A,B}{mps, gray}
+    \tndeclare{P}{coisometry, red}                    % two spins 1/2 onto spin 1
+    \tndeclare{P^\dagger}{isometry, red}
+    \tndeclare{P_g,R}{gate, yellow}                   % a rotation of a spin 1
+    \tndeclare{X_g,U,U^\dagger}{matrix, red}     % the same on the bond
+\end{tntensors}
+
 \begin{definition}[AKLT tensor from singlet bonds]\label{def:aklt_tensor_review}
     \lean{Matrix.singletY, MPSTensor.akltRMPSpinOneState, MPSTensor.akltTensorRMP}
     \leanok
@@ -29,7 +37,13 @@ order~\cite{PerezGarcia2008StringOrder,Schuch2011Phases,Cirac2021Matrix}.
     \end{align}
     Here the three left factors are the spin-$1$ states $\ket{\uparrow\uparrow}$,
     $(\ket{\uparrow\downarrow}+\ket{\downarrow\uparrow})/\sqrt2$, and
-    $\ket{\downarrow\downarrow}$ written as coefficient matrices.
+    $\ket{\downarrow\downarrow}$ written as coefficient matrices $P^s$, the
+    components of the map $P$ from two spins $\tfrac12$ onto spin $1$. In pictures,
+    the tensor and the state on three neighbouring sites are
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ P & & \\ \lrcorner & \llcorner & Y }, \qquad
+            \tn{ A & A & A } = \tn{ P & & & P & & & P & & \\ \lrcorner & \llcorner & Y & \lrcorner & \llcorner & Y & \lrcorner & \llcorner & Y }. \]
+    \end{tnmath}
 \end{definition}
 
 On a ring the virtual indices are closed by the trace, whereas on an open
@@ -44,7 +58,6 @@ to $1/\log 3$. Finally, Lemma~\ref{thm:aklt_review_parent_hamiltonian}
 characterizes the unique periodic ground state of the two-site parent
 Hamiltonian, and Lemma~\ref{thm:aklt_open_ground_space} identifies its
 four-dimensional open-boundary ground space.
-
 
 \begin{lemma}[Matrices of the singlet-bond AKLT tensor]\label{lem:aklt_review_matrices}
     \lean{MPSTensor.akltTensorRMP_zero, MPSTensor.akltTensorRMP_one,
@@ -69,7 +82,10 @@ four-dimensional open-boundary ground space.
     The three coefficient matrices $P^{s}$ with $A^{s}=P^{s}Y$ are symmetric,
     $(P^{s})^{T}=P^{s}$, so they are states of the symmetric (spin-$1$)
     subspace of two spin-$\tfrac12$ particles, and they are orthonormal:
-    $\tr\big((P^{s})^{\dagger}P^{t}\big)=\delta_{st}$.
+    $\tr\big((P^{s})^{\dagger}P^{t}\big)=\delta_{st}$. That is,
+    \begin{tnmath}
+        \[ \tn{ P & \\ \times & } = \tn{ P & }, \qquad\qquad \tn{ P & \\ P^\dagger & } = \tn{ | }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -119,7 +135,10 @@ four-dimensional open-boundary ground space.
     \uses{def:aklt_tensor_review,def:rotate_physical,thm:gauge_invariance,lem:mpv_smul,def:aklt_review_basis,lem:aklt_review_matrices,def:gauge_equiv}
     Let $U$ be the unitary whose columns are the vectors of
     (\ref{eq:aklt_review_basis}). The tensor (\ref{eq:aklt_review_tensor})
-    expressed in this basis, that is, the tensor $B^{a}=\sum_{s}\overline{U_{sa}}\,A^{s}$
+    expressed in this basis, that is, the tensor
+    \begin{tnmath}
+        \[ B^{a} = \sum_{s}\overline{U_{sa}}\,A^{s} = \tn{ U^\dagger : gate, yellow, up=a \\ A } \]
+    \end{tnmath}
     obtained by rotating the physical index by $U^{\dagger}$, is
     \begin{align}
         B^{-} & = \tfrac{1}{\sqrt2}\sigma_x,
@@ -483,9 +502,11 @@ four-dimensional open-boundary ground space.
     \uses{thm:aklt_z2z2_symmetric}
     Writing $A$ for the single-site tensor and $A^{[2]}$ for its length-$2$
     blocking, twisting the blocked tensor by $P_g \otimes P_g$ equals blocking
-    the twisted single-site tensor,
-    $(A^{[2]})^{P_g \otimes P_g} = (A^{P_g})^{[2]}$, where the superscript
-    denotes the twist. Since the single-site tensor is symmetric, $A^{P_g}$ has
+    the twisted single-site tensor $A^{P_g}$,
+    \begin{tnmath}
+        \[ \tn{ P_g\otimes P_g : gate, yellow, up[heavy], down[heavy] \\ A^{[2]} : up[heavy] } = \tn{ P_g & P_g \\ A & A }. \]
+    \end{tnmath}
+    Since the single-site tensor is symmetric, $A^{P_g}$ has
     the same matrix product vector family as $A$
     (Lemma~\ref{thm:aklt_z2z2_symmetric}), and blocking preserves the matrix
     product vector family, so $(A^{[2]})^{P_g \otimes P_g}$ has the same matrix
@@ -514,7 +535,10 @@ four-dimensional open-boundary ground space.
     and exchanging $\ket{\pm1}$, and let $X=i\sigma_y$. As in
     \cite[Section~III.A]{Cirac2021Matrix}, the AKLT tensor satisfies
     $\overline{\sum_jR_{ij}A^j}=X^\dagger A^iX$ and $(A^i)^{T}=-X^\dagger A^iX$ for
-    every $i$, with $X\bar X=-\Id$.
+    every $i$, with $X\bar X=-\Id$. The first identity is
+    \begin{tnmath}
+        \[ \tn{ \bar R : up=i \\ \bar A : up } = \tn{ X^\dagger : matrix, red & A : up=i & X : matrix, red }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -652,8 +676,11 @@ four-dimensional open-boundary ground space.
 \begin{proof}\leanok
     Lift the physical rotation to $U\in\mathrm{SU}(2)$ by
     Theorem~\ref{thm:su2_so3_surjective}. The rotation acts on the
-    Cartesian letters by conjugating the Pauli basis by $U$. In each
-    coefficient the virtual conjugations cancel under the trace.
+    Cartesian letters by conjugating the Pauli basis by $U$, and the
+    conjugations cancel around the ring:
+    \begin{tnmath}
+        \[ \tn[trace]{ R & R & \cdots & R \\ A & A & \cdots & A } = \tn[trace]{ U^\dagger & A & U & U^\dagger & A & U & \cdots } = \tn[trace]{ A & A & \cdots & A }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Projective unitary group]\label{def:projective_unitary_group}
@@ -815,6 +842,10 @@ four-dimensional open-boundary ground space.
         \sum_{j=0}^2 (R_0)_{ij}\,\sigma_j & = V^\dagger \sigma_i V.
         \label{eq:aklt_virtual_intertwine}
     \end{align}
+    In a picture, with the tensor $A^i=\sigma_i$,
+    \begin{tnmath}
+        \[ \tn{ R_0 : up=i \\ A } = \tn{ V^\dagger : matrix, red & A : up=i & V : matrix, red }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -903,7 +934,10 @@ four-dimensional open-boundary ground space.
     \uses{def:aklt_tensor_review,thm:aklt_z2z2_symmetric,thm:aklt_nontrivial_spt,def:aklt_omega,def:twisted_tensor}
     For every $g\in\Z_2\times\Z_2$, the twist of the tensor $A$ of
     Definition~\ref{def:aklt_tensor_review} by $g$ satisfies
-    $\sum_j (P_g)_{ij}A^{j}\,X_g=X_g\,A^{i}$, where $X_g$ is the projective
+    \begin{tnmath}
+        \[ \sum_j (P_g)_{ij}A^{j}\,X_g = \tn{ P_g : up=i & \\ A & X_g } = \tn{ X_g & A : up=i } = X_g\,A^{i}, \]
+    \end{tnmath}
+    where $X_g$ is the projective
     representation generated by $i\sigma_y$ and $\sigma_z$. By
     Lemma~\ref{thm:aklt_nontrivial_spt}, its factor system represents the
     non-trivial class in $H^2(\Z_2\times\Z_2,\mathrm{U}(1))$.
@@ -999,11 +1033,9 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
     \uses{def:aklt_tensor,def:transfer_map}
     Each of the three Pauli matrices $\sigma_x$, $\sigma_y$, $\sigma_z$ is an
     eigenvector of the AKLT transfer map with eigenvalue $-\tfrac13$:
-    \begin{align}
-        \E_A(\sigma_k) & = -\tfrac13\,\sigma_k,
-                       & k                      & \in \{x,y,z\}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_A(\sigma_k) = \tn{ A & \sigma_k) \\ \bar A & } = -\tfrac13\; \tn{ - & \sigma_k) \\ - & } = -\tfrac13\,\sigma_k, \qquad k\in\{x,y,z\}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -1069,6 +1101,12 @@ max-information area law. By contrast, stacking $b$ capped open AKLT chains in
 parallel produces a uniformly gapped, finite-range, bounded-degree family whose
 global recovery from a collar of bulk width $N$ still requires
 $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one.
+
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{E,F}{gate, red, wide=2}                % projections on A and C, on C and D
+    \tndeclare{R,R^{-1/2},\Pi_R}{gate}                % the marginal of F on C
+\end{tntensors}
 
 \begin{definition}[Fixed-marginal max-information and tripartite marginal]\label{def:fixed_marginal_max_info}
     \lean{MPSTensor.fixedMarginalMaxInfo, MPSTensor.marginalAC}
@@ -1202,7 +1240,11 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     Let $A, C, D$ be finite index sets, and let $E \in M_{A \times C}(\C)$ and
     $F \in M_{C \times D}(\C)$ satisfy $F \ge 0$, $F^2 = F$, and
     $(E \otimes \Id_D)(\Id_A \otimes F) = (\Id_A \otimes F)(E \otimes \Id_D)$.
-    Writing $P = (E \otimes \Id_D)(\Id_A \otimes F)$, every
+    With one line for each of $A$, $C$ and $D$,
+    \begin{tnmath}
+        \[ P = \tn{ E & & | \\ | & F & } = \tn{ | & F & \\ E & & | }. \]
+    \end{tnmath}
+    For $P = (E \otimes \Id_D)(\Id_A \otimes F)$, every
     $\sigma_0 \in M_{C \times D}(\C)$ satisfies
     \begin{align}
         (\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC})
@@ -1215,7 +1257,9 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     \leanok
     \uses{lem:projector_petz_recovery_properties}
     Tracing out $D$ from the commutation relation yields
-    $P_{AC} = E(\Id_A \otimes R) = (\Id_A \otimes R)E$, where $R = \Tr_D(F)$.
+    \begin{tnmath}
+        \[ P_{AC} = \tn{ E & \\ | & R } = \tn{ | & R \\ E & }, \qquad R = \Tr_D(F). \]
+    \end{tnmath}
     Functional-calculus intertwining therefore implies that $E$ commutes with
     $\Id_A \otimes R^{-1/2}$, so every $A$-block $E_{a_1,a_2} \in M_C(\C)$
     commutes with $R^{-1/2}$. Applying part~(1) of
@@ -1223,7 +1267,10 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     term vanishes because $R(\Id_C - \Pi_R) = 0$, while
     $R^{-1/2}(E_{a_1,a_2} R)R^{-1/2} = E_{a_1,a_2}\Pi_R$. Since
     $(\Pi_R \otimes \Id_D) F = F$, we obtain
-    $(\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC}) = (\Id_A \otimes F)(E \otimes \Id_D)(\Id_A \otimes F) = (E \otimes \Id_D)(\Id_A \otimes F)^2 = P$.
+    \begin{tnmath}
+        \[ (\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC}) = \tn{ | & F & \\ | & R^{-1/2} & | \\ E & & | \\ | & R & | \\ | & R^{-1/2} & | \\ | & F & }
+            = \tn{ | & F & \\ E & & | \\ | & \Pi_R & | \\ | & F & } = \tn{ | & F & \\ E & & | \\ | & F & } = \tn{ E & & | \\ | & F & \\ | & F & } = \tn{ E & & | \\ | & F & } = P. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Commuting-projector $I_{\max}$ area law]\label{thm:commuting_projector_imax_area_law}
@@ -1294,7 +1341,11 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     \uses{lem:complex_ofreal_sqrt_sq}
     Each matrix $A_i$ is Hermitian, and direct $2 \times 2$ evaluation using
     $(\sqrt{3})^2 = 3$ from Lemma~\ref{lem:complex_ofreal_sqrt_sq} establishes
-    the one-step identity for $\E(X)$. Induction on $N$ then yields the formula
+    the one-step identity for $\E(X)$, which is
+    \begin{tnmath}
+        \[ \tn{ A \\ \bar A } = \tfrac23\; \tn{ ) & ( \\ & } - \tfrac13\; \tn{ - \\ - }. \]
+    \end{tnmath}
+    Induction on $N$ then yields the formula
     for $\E^N(X)$, since $\E$ preserves $\tr(X)$ and scales the traceless part
     $X - \tfrac{1}{2}\tr(X)\Id$ by $-\tfrac{1}{3}$.
 \end{proof}
@@ -1324,7 +1375,10 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
 \begin{proof}
     \leanok
     \uses{lem:aklt_cartesian_normalized_transfer}
-    Direct multiplication gives $W^\dagger X(M) = \E(M)$ for all $M \in \MN{2}$.
+    The matrices $A_i$ are Hermitian, so for all $M \in \MN{2}$
+    \begin{tnmath}
+        \[ W^\dagger X(M) = \sum_iA_i^\dagger MA_i = \tn{ (M & A : down \\ & \bar A : up } = \E(M). \]
+    \end{tnmath}
     Setting $M = \Id$ and applying $\E(\Id) = \Id$ from
     Lemma~\ref{lem:aklt_cartesian_normalized_transfer} yields $W^\dagger W = \Id$,
     so $\Id - W W^\dagger$ is an orthogonal projector. Cyclicity of the trace and
@@ -1350,11 +1404,9 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     $\rho_{AD}(\psi) = \Tr_C(\ketbra{\psi}{\psi}) \in M_{A \times D}(\C)$ denote
     the reduced matrix on $A \times D$. For $N \in \N$, define the normalized
     capped open AKLT row vector $\psi_N \in \C^{2 \times (3^N \times 2)}$ by
-    \begin{align}
-        \psi_N(a, \sigma, b)
-         & = \frac{1}{\sqrt{2}}\,(A_{\sigma_0} \cdots A_{\sigma_{N-1}})_{ab},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \psi_N(a, \sigma, b) = \frac{1}{\sqrt{2}}\,(A_{\sigma_0} \cdots A_{\sigma_{N-1}})_{ab} = \frac1{\sqrt2}\; \tn[up={a,\sigma_0,\sigma_{N-1},b}]{ \llcorner & A & \cdots & A & \lrcorner }, \]
+    \end{tnmath}
     with boundary cap density matrix
     $\rho_{AD}^{(N)} = \rho_{AD}(\psi_N) \in M_{2 \times 2}(\C)$. Let
     $\Pi_{\Phi^+} = \ketbra{\Phi^+}{\Phi^+} \in M_{2 \times 2}(\C)$ denote the
@@ -1389,7 +1441,9 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     \uses{lem:aklt_cartesian_normalized_transfer}
     Summing the matrix products over $\sigma \in \{0, 1, 2\}^N$ identifies each
     entry of $\rho_{AD}^{(N)}$ as
-    $(\rho_{AD}^{(N)})_{(a,b),(a',b')} = \tfrac{1}{2}(\E^N(\ketbra{b}{b'}))_{a,a'}$.
+    \begin{tnmath}
+        \[ (\rho_{AD}^{(N)})_{(a,b),(a',b')} = \tfrac12\; \tn[left={a,a'}, right={b,b'}]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } = \tfrac{1}{2}(\E^N(\ketbra{b}{b'}))_{a,a'}. \]
+    \end{tnmath}
     Substituting the $N$-fold iterate from
     Lemma~\ref{lem:aklt_cartesian_normalized_transfer} yields part~(1). Direct
     $4 \times 4$ multiplication verifies that $U_{\mathrm{Bell}}$ is unitary and

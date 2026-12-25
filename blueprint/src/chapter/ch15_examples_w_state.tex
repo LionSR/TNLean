@@ -16,6 +16,10 @@ Definition~\ref{def:w_tensor} is the one printed there, in the same basis and
 with the same boundary vectors, so the results below are stated for it
 directly.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+\end{tntensors}
+
 \begin{definition}[W tensor and boundary vectors]\label{def:w_tensor}
     \lean{MPSTensor.wTensor}
     \lean{MPSTensor.wLeftBoundary}
@@ -53,11 +57,10 @@ the review's $D^3\log D=\Omega(N)$.
     For a tensor $A$ with bond dimension $D$, a left boundary covector
     $v_L\in\C^D$, a right boundary vector $v_R\in\C^D$, and a word
     $w=(i_1,\ldots,i_k)$, the open-boundary contraction is the bilinear pairing
-    \begin{align}
-        (v_L| A^{i_1}A^{i_2}\cdots A^{i_k}\,|v_R)
-         & = v_L^{\mathsf T}(A^{i_1}\cdots A^{i_k})v_R.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (v_L| A^{i_1}A^{i_2}\cdots A^{i_k}\,|v_R) = v_L^{\mathsf T}(A^{i_1}\cdots A^{i_k})v_R
+            = \tn{ v_L : end & A : up=i_1 & A : up=i_2 & \cdots & A : up=i_k & v_R : end }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Open-boundary state]\label{def:open_state}
@@ -92,12 +95,9 @@ the review's $D^3\log D=\Omega(N)$.
     \uses{def:w_tensor,def:open_state,def:w_indicator}
     For every $N$, the open-boundary state of the W tensor with boundary
     vectors $(0|$ and $|1)$ equals the W state:
-    \begin{align}
-        \ket{W_N}
-         & = \sum_{\sigma}(0| A^{\sigma_1}\cdots A^{\sigma_N}\,|1)
-        \ket{\sigma}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \ket{W_N} = \sum_{\sigma}(0| A^{\sigma_1}\cdots A^{\sigma_N}\,|1)\ket{\sigma} = \tn{ \langle 0| & A & A & \cdots & A & |1\rangle }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -529,6 +529,15 @@ trace illustrates this failure.
 
 %% ===================================================================
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{V_{u_0}^\dagger}{matrix, taper-left, left[blue]}    % onto the smallest sector u_0
+    \tndeclare{B_{u_0}}{mps, blue, bond[blue]}
+    \tndeclare{V_{u_0}}{matrix, taper-right, right[blue]}
+    \tndeclare{V_u}{matrix, taper-right}
+    \tndeclare{V_u^\dagger}{matrix, taper-left}
+\end{tntensors}
+
 \begin{lemma}[Smallest-sector propagation of cyclic block injectivity]
     \label{lem:periodic_smallest_sector_propagation}
     \lean{MPSTensor.isNBlkInjective_succ_of_cyclicSector_ne}
@@ -551,13 +560,9 @@ trace illustrates this failure.
     length-$k$ blocked word $\sigma$), and $w_3$ of length $r'$ produces a word
     $w=w_1 w_2 w_3$ of length $(k+1)m$. Because $P_{u_0}A_{w_3}=A_{w_3}P_u$ and
     $P_{u_0}=V_{u_0}V_{u_0}^\dagger$, the $(u,u)$ compression of $A_w$ factors as
-    \begin{align}
-        V_u^\dagger A_{w_1 w_2 w_3} V_u
-         & = \bigl(V_u^\dagger A_{w_1} V_{u_0}\bigr)\,
-        B_{u_0,\sigma}\,
-        \bigl(V_{u_0}^\dagger A_{w_3} V_u\bigr).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ V_u^\dagger A_{w_1 w_2 w_3} V_u = \tn{ V_u^\dagger & A : up[heavy]=w_1 & V_{u_0} & B_{u_0} : up[heavy]=\sigma & V_{u_0}^\dagger & A : up[heavy]=w_3 & V_u }. \]
+    \end{tnmath}
     For each $t\in\{0,\ldots,m-1\}$, let $W_t$ be the span of
     $A_w P_{u_0}\C^d$ over words $w$ of length $t$, so $W_t\subseteq\operatorname{im}P_{u_0+t}$
     and $W_0=\operatorname{im}P_{u_0}\neq0$. Since $A^i W_{m-1}\subseteq\operatorname{im}P_{u_0}=W_0$,

@@ -3,7 +3,16 @@
 
 Once the simultaneous block-word tuples span the full product algebra at a single
 length, nondegeneracy of the product trace pairing turns blockwise trace equalities
-into blockwise matrix identities $A^j_bC^j_a=D^j_bA^j_a$. In the trace-preserving
+into blockwise matrix identities $A^j_bC^j_a=D^j_bA^j_a$. \begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{C}{mps, orange}                % families of boundary matrices, with a letter
+    \tndeclare{D}{mps, violet}
+\end{tntensors}
+
+\begin{tnmath}
+    \[ \tn{ A^j : up=b & C^j : up=a } = \tn{ D^j : up=b & A^j : up=a } \]
+\end{tnmath}
+In the trace-preserving
 normalization these identities place left-boundary trace decompositions in the block
 sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
 
@@ -47,15 +56,15 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     span the full product algebra $\prod_j \MN{D_j}$. Suppose that matrices
     $C^j_a,D^j_b\in \MN{D_j}$ satisfy, for all physical indices $a,b$ and
     all words $w$ of length $m$,
-    \begin{align}
-        \sum_j \tr\!\left(A^j_b C^j_a A^j_w\right)
-         & =
-        \sum_j \tr\!\left(D^j_b A^j_a A^j_w\right).
-        \notag
-    \end{align}
-    Then
-    $A^j_bC^j_a = D^j_bA^j_a$
-    for every block $j$ and all $a,b$.
+    \begin{tnmath}
+        \[ \sum_j \tr\!\left(A^j_b C^j_a A^j_w\right) = \sum_j\;\tn[trace]{ A^j : up=b & C^j : up=a & A^j : up[heavy]=w }
+            = \sum_j\;\tn[trace]{ D^j : up=b & A^j : up=a & A^j : up[heavy]=w }
+            = \sum_j \tr\!\left(D^j_b A^j_a A^j_w\right). \]
+    \end{tnmath}
+    Then, for every block $j$ and all $a,b$,
+    \begin{tnmath}
+        \[ A^j_bC^j_a = \tn{ A^j : up=b & C^j : up=a } = \tn{ D^j : up=b & A^j : up=a } = D^j_bA^j_a. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -74,36 +83,27 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     \lean{MPSTensor.pgvwc07LeftBoundaryComponent_mem_groundSpace}
     \leanok
     Let $A$ be a block tensor, and let $C_a,E\in\MD$ satisfy
-    $A_b C_a = A_bEA_a$
-    for all physical indices $a,b$. For a word
+    $A_b C_a = A_bEA_a$ for all physical indices $a,b$:
+    \begin{tnmath}
+        \[ \tn{ A : up=b & C : up=a } = \tn{ A : up=b & E & A : up=a } \]
+    \end{tnmath}
+    For a word
     $\sigma=(\sigma_1,\ldots,\sigma_{n+2})$, define
-    \begin{align}
-        \alpha(\sigma)
-         & =
-        \tr\!\left(A_{\sigma_{n+2}} C_{\sigma_1}
-        A_{\sigma_2}\cdots A_{\sigma_{n+1}}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \alpha(\sigma) = \tr\!\left(A_{\sigma_{n+2}} C_{\sigma_1} A_{\sigma_2}\cdots A_{\sigma_{n+1}}\right)
+            = \tn[trace]{ C : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_{n+2} } \]
+    \end{tnmath}
     Then $\alpha\in G_{n+2}(A)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The boundary identity gives
-    \begin{align}
-        A_{\sigma_{n+2}} C_{\sigma_1}
-         & =
-        A_{\sigma_{n+2}}EA_{\sigma_1}.
-        \notag
-    \end{align}
-    Hence, by cyclicity of the trace,
-    \begin{align}
-        \alpha(\sigma)
-         & =
-        \tr\!\left(A_{\sigma_1}A_{\sigma_2}\cdots A_{\sigma_{n+2}}E\right),
-        \notag
-    \end{align}
-    which is the ground-space parametrization of $E$.
+    In the ring the last tensor stands before the first one, so the boundary identity applies to the two:
+    \begin{tnmath}
+        \[ \alpha = \tn[trace]{ C & A & \cdots & A } = \tn[trace]{ E & A & A & \cdots & A }
+            = \tn[trace]{ A & A & \cdots & A & E } \]
+    \end{tnmath}
+    This is the ground-space parametrization of $E$.
 \end{proof}
 
 \begin{lemma}[Left-boundary summands are ground-space vectors]
@@ -116,13 +116,10 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     $A^j_b C^j_a = A^j_bE^jA^j_a$
     for every block $j$ and all physical indices $a,b$. For a word
     $\sigma=(\sigma_1,\ldots,\sigma_{n+2})$, define
-    \begin{align}
-        \alpha_j(\sigma)
-         & =
-        \tr\!\left(A^j_{\sigma_{n+2}} C^j_{\sigma_1}
-        A^j_{\sigma_2}\cdots A^j_{\sigma_{n+1}}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \alpha_j(\sigma) = \tr\!\left(A^j_{\sigma_{n+2}} C^j_{\sigma_1} A^j_{\sigma_2}\cdots A^j_{\sigma_{n+1}}\right)
+            = \tn[trace]{ C^j : up=\sigma_1 & A^j : up=\sigma_2 & \cdots & A^j : up=\sigma_{n+2} } \]
+    \end{tnmath}
     Then
     $\sum_j \alpha_j \in \bigvee_j G_{n+2}(A^j)$.
 \end{lemma}
@@ -131,14 +128,9 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     \leanok
     \uses{lem:left_boundary_component_mem_ground_space}
     For each $j$, the assumed boundary identity and cyclicity of the trace give
-    \begin{align}
-        \tr\!\left(A^j_{\sigma_{n+2}} C^j_{\sigma_1}
-        A^j_{\sigma_2}\cdots A^j_{\sigma_{n+1}}\right)
-         & =
-        \tr\!\left(A^j_{\sigma_1}A^j_{\sigma_2}\cdots
-        A^j_{\sigma_{n+2}}E^j\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \alpha_j = \tn[trace]{ C^j & A^j & \cdots & A^j } = \tn[trace]{ A^j & A^j & \cdots & A^j & E^j } \]
+    \end{tnmath}
     Thus $\alpha_j$ is the image of $E^j$ under the parametrization of
     $G_{n+2}(A^j)$. Hence each $\alpha_j$ lies in $G_{n+2}(A^j)$, and the
     finite sum lies in the supremum of these subspaces.
@@ -158,65 +150,32 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
     \end{align}
     for every physical index $a,b$, then there are matrices $C^j_a$ and
     $D^j_b$ such that
-    \begin{align}
-        \psi & =\sum_j\alpha_j, \notag \\
-        \alpha_j(i_1,\ldots,i_{n+2})
-             & =
-        \tr\!\left(A^j_{i_{n+2}}C^j_{i_1}
-        A^j_{i_2}\cdots A^j_{i_{n+1}}\right), \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \psi = \sum_j\alpha_j, \qquad
+        \alpha_j(i_1,\ldots,i_{n+2}) = \tr\!\left(A^j_{i_{n+2}}C^j_{i_1} A^j_{i_2}\cdots A^j_{i_{n+1}}\right)
+                = \tn[trace]{ C^j : up=i_1 & A^j : up=i_2 & \cdots & A^j : up=i_{n+2} } \]
+    \end{tnmath}
     and, for every middle word $w$ of length $n$,
-    \begin{align}
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right)
-         & =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right) = \sum_j\;\tn[trace]{ C^j : up=a & A^j : up[heavy]=w & A^j : up=b }
+            = \sum_j\;\tn[trace]{ A^j : up=a & A^j : up[heavy]=w & D^j : up=b }
+            = \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Finite decompositions of the fixed-boundary vectors,
-    \begin{align}
-        \psi(a,i_2,\ldots,i_{n+2})
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_a\right), \notag \\
-        \psi(i_1,\ldots,i_{n+1},b)
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_1}\cdots A^j_{i_{n+1}}D^j_b\right), \notag
-    \end{align}
-    give, for every middle word $w$,
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_wA^j_bC^j_a\right) =
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right), \notag
-    \end{align}
-    while the second decomposition gives
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_aA^j_wD^j_b\right) =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    Hence
-    \begin{align}
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right)
-         & =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    For an arbitrary word $(i_1,\ldots,i_{n+2})$, cyclicity of the trace applied
-    to the first decomposition gives
-    \begin{align}
-        \psi(i_1,\ldots,i_{n+2})
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_{i_1}\right) =
-        \sum_j
-        \tr\!\left(A^j_{i_{n+2}}C^j_{i_1}
-        A^j_{i_2}\cdots A^j_{i_{n+1}}\right). \notag
-    \end{align}
+    Finite decompositions of the fixed-boundary vectors have matrices that depend on the fixed letter:
+    \begin{tnmath}
+        \begin{align*}
+        \psi(a,i_2,\ldots,i_{n+2}) & = \sum_j \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_a\right)
+                = \sum_j\;\tn[trace]{ C^j : up=a & A^j : up=i_2 & \cdots & A^j : up=i_{n+2} }, \\
+        \psi(i_1,\ldots,i_{n+1},b) & = \sum_j \tr\!\left(A^j_{i_1}\cdots A^j_{i_{n+1}}D^j_b\right)
+                = \sum_j\;\tn[trace]{ A^j : up=i_1 & \cdots & A^j : up=i_{n+1} & D^j : up=b }.
+        \end{align*}
+    \end{tnmath}
+    The first line, for all letters $a=i_1$, is $\psi=\sum_j\alpha_j$. Both lines at the word $(a,w,b)$ are
+    $\psi(a,w,b)$, which is the second identity.
 \end{proof}
 
 \subsection{Simultaneous product spans of normalized blocks}
@@ -280,22 +239,18 @@ direct.
 
     If $\sum_a A_aA_a^\dagger=\Id$, then, for every length $M$,
     $\sum_\rho A_\rho A_\rho^\dagger = \Id$,
-    where $\rho$ ranges over all words of length $M$.
+    where $\rho$ ranges over all words of length $M$:
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\Longrightarrow\qquad \tn{ A & \cdots & A & ) \\ \bar A & \cdots & \bar A & } = \tn{ ) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
 
-    The case $M=0$ is the identity matrix. For the induction step, writing a
-    word of length $M+1$ as $a\rho$ with $A_{a\rho}=A_aA_\rho$ gives
-    \begin{align}
-        \sum_{a,\rho} A_aA_\rho A_\rho^\dagger A_a^\dagger
-         & =
-        \sum_a A_a
-        \left(\sum_\rho A_\rho A_\rho^\dagger\right)
-        A_a^\dagger =
-        \sum_a A_aA_a^\dagger =
-        \Id.
-        \notag
-    \end{align}
+    The case $M=0$ is the identity matrix. For the induction step, write a
+    word of length $M+1$ as $a\rho$ with $A_{a\rho}=A_aA_\rho$:
+    \begin{tnmath}
+        \[ \tn{ A : up=none, down & A : down[heavy] & ) \\ \bar A & \bar A : up[heavy] & } = \tn{ A & ) \\ \bar A & } = \tn{ ) } \]
+    \end{tnmath}
 \end{proof}

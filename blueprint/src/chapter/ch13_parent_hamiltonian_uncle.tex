@@ -57,6 +57,14 @@ one scalar need not be a similarity transformation.
     assumption is used.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
+\end{tntensors}
+
 \begin{definition}[Perturbed blocks and the regular uncle tensor]
     \label{def:two_block_uncle_tensor}
     \lean{MPSTensor.uncleBlockMatrix}
@@ -77,6 +85,9 @@ one scalar need not be a similarity transformation.
                L_iA_j+B_iL_j & B_iB_j\end{pmatrix}.
         \label{eq:uncle_explicit_tensor}
     \end{align}
+    \begin{tnmath}
+        \[ U = \begin{pmatrix} \tn{ A & A } & \tn{ A & R } + \tn{ R & B } \\[2ex] \tn{ L & A } + \tn{ B & L } & \tn{ B & B } \end{pmatrix} \]
+    \end{tnmath}
     The regular interpolant $U(\varepsilon)$ has diagonal blocks
     $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
     and $(B_i+\varepsilon Q_i)(B_j+\varepsilon Q_j)+\varepsilon^2L_iR_j$;
@@ -221,8 +232,11 @@ infinite-volume Hamiltonian is included here.
     A boundary matrix supported on the first diagonal virtual block pairs
     with $U_{ij}$ as $\operatorname{tr}(A_iA_jX)$; one on the second block
     gives $\operatorname{tr}(B_iB_jX)$. Hence both parent spaces lie in the
-    range defining the uncle projector. Their orthogonal-complement
-    projector vanishes on these spaces. Restricting a vector satisfying
+    range defining the uncle projector, and
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
+    \end{tnmath}
+     Restricting a vector satisfying
     either sector's parent constraints to each cyclic window therefore
     gives $(h'_P)_{i,i+1}\psi=0$ for every $i$, and hence
     $H'_P\psi=\sum_{i=1}^N(h'_P)_{i,i+1}\psi=0$.
@@ -260,7 +274,6 @@ infinite-volume Hamiltonian is included here.
     the full configuration space is empty and the assertion holds directly.
 \end{proof}
 
-
 \subsection{Single-domain-wall boundary spaces and intersection}
 
 \begin{definition}[The four boundary sectors]
@@ -276,10 +289,12 @@ infinite-volume Hamiltonian is included here.
     Write $T_i=\left(\begin{smallmatrix}A_i&R_i\\L_i&B_i\end{smallmatrix}\right)$.
     For a word $w=(i_1,\ldots,i_n)$, let $F(w)$ have diagonal blocks
     $A_{i_1}\cdots A_{i_n}$ and $B_{i_1}\cdots B_{i_n}$ and off-diagonal blocks
-    \begin{align}
-        F(w)_{12} & =\sum_{k=1}^n A_{i_1}\cdots A_{i_{k-1}}R_{i_k}B_{i_{k+1}}\cdots B_{i_n}, \\
-        F(w)_{21} & =\sum_{k=1}^n B_{i_1}\cdots B_{i_{k-1}}L_{i_k}A_{i_{k+1}}\cdots A_{i_n}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            F(w)_{12} & = \sum_{k=1}^n\;\tn{ A : up=i_1 & \cdots & A & R : up=i_k & B & \cdots & B : up=i_n } \\
+            F(w)_{21} & = \sum_{k=1}^n\;\tn{ B : up=i_1 & \cdots & B & L : up=i_k & A & \cdots & A : up=i_n }
+        \end{align*}
+    \end{tnmath}
     Empty products are identities. Define
     $S_n=\{(\tr(F(w)X))_w:X\in\mathcal M_{a+b}\}$.
     This is exactly the sum of the two uniform sectors and the two sectors

@@ -18,6 +18,11 @@ direction is placed on the transfer map itself and $\Lambda$ is its fixed
 point; the two conventions are exchanged by passing to the
 conjugate-transposed tensor.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{\Lambda}{matrix, green}
+\end{tntensors}
+
 \begin{definition}[Half-chain boundary families]%
     \label{def:half_chain_family}
     \lean{MPSTensor.halfChainMatrix}
@@ -31,12 +36,10 @@ conjugate-transposed tensor.
     $\sigma\in\Fin{d}^L$ and columns indexed by boundary pairs
     $(\alpha,\beta)$, whose column at $(\alpha,\beta)$ is the half-chain
     vector
-    \begin{align}
-        \ket{\Psi_{\alpha,\beta}}
-         & =\sum_{\sigma}
-        \bra{\alpha}A^{\sigma}\ket{\beta}\,\ket{\sigma}.
-        \label{eq:half_chain_vector}
-    \end{align}
+    \begin{tnmath}
+        \[ \ket{\Psi_{\alpha,\beta}} = \sum_{\sigma} \bra{\alpha}A^{\sigma}\ket{\beta}\,\ket{\sigma}
+            = \tn{ A : left=\alpha & A & \cdots & A : right=\beta } \]
+    \end{tnmath}
     The \emph{complementary family} $\Phi$ is the matrix with rows indexed by
     boundary pairs and columns by configurations, whose row at
     $(\alpha,\beta)$ is the vector $\ket{\Psi_{\beta,\alpha}}$ with the two
@@ -51,9 +54,10 @@ conjugate-transposed tensor.
     \uses{def:mpv}
     The \emph{coefficient kernel} of the ring of $2L$ sites is the matrix over
     the two half-chain configuration spaces whose entry at $(\sigma,\tau)$ is
-    the matrix product vector component
-    $V^{(2L)}(A)_{\sigma\tau}=\tr(A^{\sigma}A^{\tau})$ of the joined
-    configuration.
+    the matrix product vector component of the joined configuration,
+    \begin{tnmath}
+        \[ V^{(2L)}(A)_{\sigma\tau} = \tr(A^{\sigma}A^{\tau}) = \tn[trace]{ A : up[heavy]=\sigma & A : up[heavy]=\tau } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Splitting of the ring state at the two boundaries]%
@@ -63,12 +67,10 @@ conjugate-transposed tensor.
     \uses{def:half_chain_family,def:half_chain_kernel}
     The coefficient kernel factors as the product $\Psi\Phi$ of the
     half-chain family with its complementary family. Equivalently,
-    \begin{align}
-        \ket{\psi}
-         & =\sum_{\alpha,\beta}
-        \ket{\Psi_{\alpha,\beta}}\ket{\Psi_{\beta,\alpha}}.
-        \label{eq:half_chain_resolution}
-    \end{align}
+    \begin{tnmath}
+        \[ \ket{\psi} = \sum_{\alpha,\beta} \ket{\Psi_{\alpha,\beta}}\ket{\Psi_{\beta,\alpha}}
+            = \sum_{\alpha,\beta}\;\tn{ A : left=\alpha & \cdots & A : right=\beta }\;\;\tn{ A : left=\beta & \cdots & A : right=\alpha } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -91,13 +93,10 @@ conjugate-transposed tensor.
     state on $2L$ sites is $\rho_L=KK^{\dagger}$ with $K$ the coefficient
     kernel. Entrywise this is the partial trace of the unnormalized ring state
     over the complementary half,
-    \begin{align}
-        (\rho_L)_{\sigma\sigma'}
-         & =\sum_{\tau}
-        V^{(2L)}(A)_{\sigma\tau}\,
-        \overline{V^{(2L)}(A)_{\sigma'\tau}},
-        \label{eq:half_chain_reduced_entry}
-    \end{align}
+    \begin{tnmath}
+        \[ (\rho_L)_{\sigma\sigma'} = \sum_{\tau} V^{(2L)}(A)_{\sigma\tau}\,\overline{V^{(2L)}(A)_{\sigma'\tau}}
+            = \tn[trace]{ A : up[heavy]=\sigma & A : down[heavy] \\ \bar A : down[heavy]=\sigma' & \bar A : up[heavy] }, \]
+    \end{tnmath}
     and $\rho_L$ is positive semidefinite.
 \end{definition}
 
@@ -110,7 +109,11 @@ conjugate-transposed tensor.
     overlaps
     $G_{(\alpha,\beta),(\alpha',\beta')}
         =\braket{\Psi_{\alpha,\beta}}{\Psi_{\alpha',\beta'}}$ of the half-chain
-    vectors.
+    vectors:
+    \begin{tnmath}
+        \[ G_{(\alpha,\beta),(\alpha',\beta')}
+            = \tn{ A : left=\alpha' & A & \cdots & A : right=\beta' \\ \bar A : left=\alpha & \bar A & \cdots & \bar A : right=\beta } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Half-chain overlaps through the transfer map]%
@@ -130,11 +133,10 @@ conjugate-transposed tensor.
 
 \begin{proof}
     \leanok
-    Expanding the overlap as a sum over configurations of products
-    $\bra{\alpha'}A^{\sigma}\ket{\beta'}
-        \overline{\bra{\alpha}A^{\sigma}\ket{\beta}}$ yields the $(\alpha',\alpha)$ entry of
+    The upper row of the ladder for $G$ is $\bra{\alpha'}A^{\sigma}\ket{\beta'}$, the lower row
+    $\overline{\bra{\alpha}A^{\sigma}\ket{\beta}}$, so the sum over $\sigma$ is the $(\alpha',\alpha)$ entry of
     $\sum_{\sigma}A^{\sigma}\ket{\beta'}\bra{\beta}(A^{\sigma})^{\dagger}$,
-    which is the $L$-fold transfer map applied to the matrix unit.
+    the $L$-fold transfer map applied to the matrix unit.
 \end{proof}
 
 \begin{lemma}[Half-chain Schmidt factorization]%
@@ -160,7 +162,11 @@ conjugate-transposed tensor.
     Lemma~\ref{lem:half_chain_kernel_split},
     $\rho_L=\Psi(\Phi\Phi^{\dagger})\Psi^{\dagger}$, and the Gram matrix
     $\Phi\Phi^{\dagger}$ of the complementary family is the transpose of the
-    boundary-swapped half-chain Gram matrix.
+    boundary-swapped half-chain Gram matrix:
+    \begin{tnmath}
+        \[ \rho_L = \tn[trace]{ A : up[heavy] & A : down[heavy] \\ \bar A : down[heavy] & \bar A : up[heavy] \\
+            "$SG^{\mathsf T}S$" : region, right \on (2,1)..(2,2) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Boundary comparison of the half-chain spectrum]%
@@ -223,7 +229,12 @@ conjugate-transposed tensor.
     \leanok
     \uses{lem:half_chain_gram_transfer,thm:geometric_bound_of_spectral_radius_lt_one}
     For $L\geq1$, the power decomposition gives
-    $\E_A^{L}=P_{\Lambda}+(\E_A-P_{\Lambda})^{L}$. By (\ref{eq:half_chain_gram_transfer}),
+    $\E_A^{L}=P_{\Lambda}+(\E_A-P_{\Lambda})^{L}$, where
+    \begin{tnmath}
+        \[ \E_A^L = \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \qquad\text{and}\qquad
+            P_\Lambda = \frac{1}{\tr\Lambda}\;\tn{ \Lambda) & ( } \]
+    \end{tnmath}
+     By (\ref{eq:half_chain_gram_transfer}),
     the deviation of each Gram entry from the corresponding fixed-point projection
     entry is a matrix element of $(\E_A-P_{\Lambda})^{L}$ applied to a matrix unit,
     which is bounded by the operator norm of $(\E_A-P_{\Lambda})^{L}$ and therefore
@@ -545,7 +556,6 @@ conjugate-transposed tensor.
     eigenvalue convergence of the physical reduced matrices.
 \end{proof}
 
-
 \begin{theorem}[Half-chain interpretation from canonical form and Condition C2]%
     \label{thm:half_chain_source_limit}
     \lean{MPSTensor.isNormalTensor_of_pgvwc07_canonical_c2}
@@ -580,7 +590,6 @@ conjugate-transposed tensor.
     Lemma~\ref{thm:half_chain_unital_limit} yields the half-chain eigenvalue
     limit.
 \end{proof}
-
 
 \begin{lemma}[Uniform periodic norm of a unital tensor]
     \label{lem:half_chain_unital_periodic_norm}

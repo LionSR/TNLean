@@ -7,6 +7,12 @@ positive fixed point~\cite{Nachtergaele1996Spectral,PerezGarcia2007Matrix}. This
 gauge reduction extends the finite-range spectral gap to arbitrary normal
 tensors.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X,X^{-1}}{matrix, red}                 % a gauge transformation
+    \tndeclare{P,T,F}{gate, red}                      % projections onto ground spaces
+\end{tntensors}
+
 \begin{lemma}[Rescaling invariance of block injectivity and normality]
     \label{thm:normality_rescaling_invariance}
     \lean{MPSTensor.wordSpan_smul_eq, MPSTensor.isNBlkInjective_smul_iff,
@@ -74,9 +80,16 @@ tensors.
     \leanok
     \uses{lem:eval_word_gauge,lem:trace_gauge_boundary}
     By Lemma~\ref{lem:eval_word_gauge}, $B^i=XA^iX^{-1}$ implies
-    $B^\sigma=XA^\sigma X^{-1}$ for every length-$L$ configuration $\sigma$, so
-    Lemma~\ref{lem:trace_gauge_boundary} identifies the boundary
-    parametrization of $B$ at $Y$ with that of $A$ at $X^{-1}YX$.  This gives
+    $B^\sigma=XA^\sigma X^{-1}$ for every length-$L$ configuration $\sigma$, and
+    Lemma~\ref{lem:trace_gauge_boundary} moves the outer factors to the boundary
+    matrix:
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_L^B(Y) & = \tn[trace]{ X & A & \cdots & A & X^{-1} & Y } \\
+                          & = \tn[trace]{ A & \cdots & A & X^{-1}YX : matrix, orange } = \Gamma_L^A(X^{-1}YX).
+        \end{align*}
+    \end{tnmath}
+    This gives
     $G_L(B)\subseteq G_L(A)$, and the symmetric argument applied to
     $A^i=X^{-1}B^iX$ gives the reverse inclusion.
 \end{proof}
@@ -588,7 +601,12 @@ tensors.
     \leanok
     \uses{thm:ph_prefix_kernel_free_right_sites,thm:ph_reassociated_suffix_kernel,thm:fixed-volume-c3-projector-conjugacy,thm:range_ground_space_map_es,thm:reassociated_tail_boundary_factorization}
     The whole-chain boundary space lies in the suffix boundary space,
-    so $TF=F$. Thus $T(P-F)=TP-F$. Taking adjoints, using that orthogonal
+    so $TF=F$. With one line for each of the three intervals of $K$, $L$ and $Q$
+    sites, therefore
+    \begin{tnmath}
+        \[ T(P-F) = TP-F = \tn{ | & T : wide=2 & \\ P : wide=2 & & | } - \tn{ F : wide=3 & & }. \]
+    \end{tnmath}
+    Taking adjoints, using that orthogonal
     projections are self-adjoint, and reversing the sign gives the identity.
 \end{proof}
 
@@ -857,6 +875,11 @@ tensors.
          & =\sum_{b,c,e}z_{be}t_{ab}t_{bc}t_{ce}t_{ef}
         |ab,bc,ce,ef\rangle. \notag
     \end{align}
+    With copy dots for the vertices, the tensor and this vector are
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ - & \bullet : up, down=none & t & \bullet : up, down=none & - }, \qquad
+            v_{a,f}(z) = \tn[left=a, right=f]{ - & \bullet : up, down=none & t & \bullet : up*2, down & t & \bullet : up*2, down=none & t & \bullet : up*2, down & t & \bullet : up, down=none & - \\ & & & z : block, yellow, wide=5, up_{2..4}=none & & & & & & & }. \]
+    \end{tnmath}
     Write $\mathbf 1$ for the mark with all entries one and, for a real
     function $u$ on the vertices, $u\otimes\mathbf 1$ and $\mathbf 1\otimes u$
     for the marks $z_{be}=u_b$ and $z_{be}=u_e$. For $X\in\MN{k}$, the
@@ -1950,7 +1973,10 @@ shorter interaction range.
     Its simultaneous injectivity length is exactly two. Its two-site
     local ground space is $\operatorname{Sym}^2(\mathbb C^2)$, and its
     canonical parent interaction is the singlet projection
-    $h_2=(I-F)/2$, where $F$ exchanges the two physical sites.
+    \begin{tnmath}
+        \[ h_2 = \tfrac12(I-F) = \tfrac12\Bigl( \tn{ | & | } - \tn{ \times } \Bigr), \]
+    \end{tnmath}
+    where $F$ exchanges the two physical sites.
 \end{lemma}
 
 \begin{proof}

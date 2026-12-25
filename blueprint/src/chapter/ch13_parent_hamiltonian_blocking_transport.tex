@@ -1,8 +1,20 @@
 \section{Transfer under physical blocking}\label{sec:blocking_transport}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^{[p]}}{mps, gray, up[heavy]}
+    \tndeclare{C}{mps, blue, bond[blue]}
+    \tndeclare{U}{matrix, taper-left, left[blue]}               % a coisometry, from D to n
+    \tndeclare{U^\dagger}{matrix, taper-right, right[blue]}
+\end{tntensors}
+
 For a tensor $A=(A^i)_{i=0}^{d-1}$ and a block length $p$, write
 $A^{[p]}$ for the tensor whose physical matrices are the consecutive products
-$A^{i_1}\cdots A^{i_p}$. We distinguish the number $N$ of blocked sites from
+$A^{i_1}\cdots A^{i_p}$:
+\begin{tnmath}
+    \[ \tn{ A^{[p]} } = \tn{ A & A & \cdots & A \\ "$p$ sites" : brace, below \on (1,1)..(4,1) } \]
+\end{tnmath}
+We distinguish the number $N$ of blocked sites from
 the number $Np$ of original sites.
 
 \begin{definition}[Blocked configuration isometry]
@@ -42,15 +54,11 @@ the number $Np$ of original sites.
     \uses{lem:eval_word_block,lem:ground_space_map_apply,thm:ground_space_map_es_frobenius}
     For a blocked configuration $J=(J_1,\ldots,J_N)$, its flattened word
     $\sigma$, and a boundary matrix $X\in\MN{D}$, blocked-word evaluation gives
-    \begin{align}
-        (A^{[p]})^{J}
-         & =A^{\sigma_1}\cdots A^{\sigma_{Np}},
-        \label{eq:blocked_word_flattening}                        \\
-        \Gamma_N^{A^{[p]}}(X)(J)
-         & =\tr\!\left(A^{\sigma_1}\cdots A^{\sigma_{Np}}X\right)
-        =\Gamma_{Np}^{A}(X)(\sigma).
-        \label{eq:blocked_boundary_map_transport_coefficients}
-    \end{align}
+    \begin{tnmath}
+        \[ \Gamma_N^{A^{[p]}}(X)(J) = \tn[trace]{ A^{[p]} : up=J_1 & \cdots & A^{[p]} : up=J_N & X }
+            = \tn[trace]{ A : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_{Np} & X }
+            = \Gamma_{Np}^{A}(X)(\sigma). \]
+    \end{tnmath}
     Applying the Frobenius correspondence formula to the coefficient identity yields
     (\ref{eq:blocked_boundary_map_transport}).
 \end{proof}
@@ -62,8 +70,11 @@ the number $Np$ of original sites.
     \uses{def:ground_space_parent}
     Let $A=(A^i)$ and $C=(C^i)$ have the same physical alphabet, and suppose
     there is a coisometry $U:\C^D\to\C^n$ such that
-    $UU^\dagger=I_n$ and $A^i=U^\dagger C^iU$ for every $i$. Then, for every
-    $L\geq1$,
+    $UU^\dagger=I_n$ and $A^i=U^\dagger C^iU$ for every $i$:
+    \begin{tnmath}
+        \[ \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ A } = \tn{ U^\dagger & C & U } \]
+    \end{tnmath}
+    Then, for every $L\geq1$,
     \begin{align}
         G_L(A) & =G_L(C).
         \label{eq:coisometric_reconstruction_local_space}
@@ -75,18 +86,16 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    For every word $w$ of positive length,
-    $A^w=U^\dagger C^wU$. Cyclicity of the trace gives
-    \begin{align}
-        \Gamma_L^A(X)
-         & =\Gamma_L^C(UXU^\dagger),
-        \notag                        \\
-        \Gamma_L^C(Y)
-         & =\Gamma_L^A(U^\dagger YU),
-        \label{eq:gamma_lc_from_u_adj}
-    \end{align}
-    where (\ref{eq:gamma_lc_from_u_adj}) uses $UU^\dagger=I_n$, proving
-    (\ref{eq:coisometric_reconstruction_local_space}).
+    Since $L\geq1$ and $UU^\dagger=I_n$, a pair $U$, $U^\dagger$ between two tensors cancels:
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_L^A(X) & = \tn[trace]{ A & \cdots & A & X } = \tn[trace]{ C & \cdots & C & U & X & U^\dagger } = \Gamma_L^C(UXU^\dagger), \\
+            \Gamma_L^C(Y) & = \tn[trace]{ \cdots & C & Y : bond[blue] }
+                = \tn[trace]{ \cdots & C & U & U^\dagger & Y : bond[blue] }
+                = \Gamma_L^A(U^\dagger YU).
+        \end{align*}
+    \end{tnmath}
+    This proves (\ref{eq:coisometric_reconstruction_local_space}).
 \end{proof}
 
 \begin{lemma}[Blocked local spaces of canonical representatives]

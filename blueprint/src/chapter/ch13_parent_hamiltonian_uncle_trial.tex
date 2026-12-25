@@ -10,6 +10,14 @@ mixed transfer spectral radius strictly below one. These conditions are
 needed for the asymptotic estimates and do not follow merely from the full
 perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
+\end{tntensors}
+
 \begin{definition}[The finite two-wall trial]
     \label{def:uncle_two_wall_trial}
     \lean{MPSTensor.uncleTwoWallCoefficient,
@@ -25,7 +33,10 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     length $6N+1$ with $N\ge1$, choose consecutive segment lengths
     $N,N+1,2N-1,N+1,N$. In coordinates numbered from zero, the first wall
     ranges from $N$ through $2N$, and the second from $4N$ through $5N$.
-    Denote the resulting vector by $\phi_N$.
+    Denote the resulting vector by $\phi_N$; with the position of a site above its tensor,
+    \begin{tnmath}
+        \[ \phi_N = \sum_{j=N}^{2N}\sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coordinates of the two-wall trial]
@@ -74,7 +85,12 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     exterior coefficient words. Trace duality represents that functional
     by a boundary matrix, so its two-site range lies in $S_2$, the actual
     local projector kernel. Reading the upper or lower rectangular block
-    gives the first or second wall interval, respectively. For the latter,
+    gives the first or second wall interval, respectively:
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & R } + \tn{ h'_P & \\ R & B } = 0, \qquad\quad
+            \tn{ h'_P & \\ L & A } + \tn{ h'_P & \\ B & L } = 0 \]
+    \end{tnmath}
+     For the latter,
     the rectangular trace identity rotates the fixed exterior first wall
     around the trace. Each wall position is included in the moving sum.
 \end{proof}
@@ -206,7 +222,11 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
 \begin{proof}\leanok
     Split the wall sum at the endpoint site. The contribution with the
     wall elsewhere has a pure A/A or B/B local pair, hence is killed by
-    the actual projector. Only the displayed pinned pair remains.
+    the actual projector. Only the pinned pairs remain, in the order of the four endpoints
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & R } \qquad\quad \tn{ h'_P & \\ R & B } \qquad\quad
+            \tn{ h'_P & \\ B & L } \qquad\quad \tn{ h'_P & \\ L & A } \]
+    \end{tnmath}
     Splitting the two physical segments adjacent to each numbered cut
     identifies the actual cyclic restriction with this expression.
     For the L cuts, rotate the first rectangular wall around the trace.

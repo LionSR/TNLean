@@ -12,6 +12,13 @@ finite-chain results below hold for all complex $q$ (with $q=0$ as an
 algebraic extension of the original positive-hopping family) and make no
 spectral-gap assertion.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{\psi,W}{state, gray}
+    \tndeclare{f}{state, gray}
+    \tndeclare{V,g}{state, blue}
+\end{tntensors}
+
 \begin{definition}[One-species PVBS tensor and boundary vectors]
     \label{def:pvbs_tensor}
     \lean{MPSTensor.pvbsTensor}
@@ -50,7 +57,10 @@ spectral-gap assertion.
         \label{eq:pvbs_word}
     \end{align}
     The standard boundary contraction $\langle0|A^{\sigma_1}\cdots
-        A^{\sigma_N}|1\rangle$ is $\Psi_N(q)(\sigma)$.
+        A^{\sigma_N}|1\rangle$ is $\Psi_N(q)(\sigma)$,
+    \begin{tnmath}
+        \[ \Psi_N(q) = \tn{ \langle 0| & A & A & \cdots & A & |1\rangle }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -171,10 +181,10 @@ spectral-gap assertion.
     \leanok
     Let $W_{ab}$ and $V_{bc}$ be two coefficient arrays. Suppose some
     two-by-two minor of $W$ is nonzero. If a three-part coefficient
-    array satisfies
-    \begin{align}
-        \psi_{abc}=f_cW_{ab}=g_aV_{bc},
-    \end{align}
+        array satisfies $\psi_{abc}=f_cW_{ab}=g_aV_{bc}$, that is,
+    \begin{tnmath}
+        \[ \tn[up={a,b,c}]{ \psi : wide=3 & & } = \tn[up={a,b,c}]{ W : wide=2 & & f } = \tn[up={a,b,c}]{ g & V : wide=2 & }, \]
+    \end{tnmath}
     then $\psi=0$.
 \end{lemma}
 \begin{proof}
@@ -309,7 +319,6 @@ spectral-gap assertion.
     Its first two length-$R$ terms kill that section, which therefore
     vanishes. Every such section vanishes, so the original vector is zero.
 \end{proof}
-
 
 \begin{lemma}[The root-of-unity particle line is cyclically invariant]
     \label{lem:pvbs_matching_volume_line_invariance}

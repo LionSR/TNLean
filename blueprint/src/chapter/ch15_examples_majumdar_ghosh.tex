@@ -23,6 +23,12 @@ matrix product state with a tensor built from the singlet matrix
 whose entry $Y_{ab}$ is the coefficient of $\ket{ab}$ in the singlet
 $\ket{10}-\ket{01}$.
 
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{f,s}{state, gray, wide=2}              % a pair state on two neighbouring sites
+    \tndeclare{G}{matrix, red}                        % the grading of the bond
+\end{tntensors}
+
 \begin{definition}[Majumdar--Ghosh tensor of the review]%
     \label{def:majumdar_ghosh_review_tensor}
     \lean{MPSTensor.majumdarGhoshSingletY, MPSTensor.majumdarGhoshReviewBond,
@@ -58,7 +64,6 @@ its two-dimensional parent ground space on even rings of at least four sites,
 and Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian} compares the parent
 Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
 
-
 \begin{lemma}[Coefficients of the review tensor factor]%
     \label{thm:majumdar_ghosh_review_coeff}
     \lean{MPSTensor.majumdarGhoshReview_coeff}
@@ -70,11 +75,12 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
 
 \begin{proof}
     \leanok
-    By induction on $w$ and the mixed-product rule
-    $(B^i\otimes Y)(M\otimes Y^n)=B^iM\otimes Y^{n+1}$, the word evaluation is
-    $\widetilde A^{w}=B^{w}\otimes Y^{|w|}$ up to the identification of the
-    bond with $\C^6$, which preserves traces. The trace of a Kronecker product
-    is the product of the traces.
+        The bond $\C^6\cong\C^3\otimes\C^2$ is two lines, one for $B$ and one for $Y$,
+    and each of them closes into a ring of its own: for $w=i_1\cdots i_N$,
+    \begin{tnmath}
+        \[ \tr\bigl(\widetilde A^{w}\bigr) = \tn[trace, up={i_1,i_N}]{ B & \cdots & B \\ Y & \cdots & Y }
+            = \tn[trace, up={i_1,i_N}]{ B & \cdots & B }\;\; \tn[trace]{ Y & \cdots & Y } = \tr\bigl(B^{w}\bigr)\,\tr\bigl(Y^{N}\bigr). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Pair coverings]\label{def:majumdar_ghosh_pair_covering}
@@ -94,7 +100,12 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
     \end{align}
     For even $N$ these are the coverings $(1,2)(3,4)\cdots(N-1,N)$ and
     $(2,3)(4,5)\cdots(N,1)$ of the periodic chain by the pair state
-    $\sum_{ab}f(a,b)\ket{ab}$. The normalized singlet amplitude is
+    $\sum_{ab}f(a,b)\ket{ab}$. With $f^{T}(a,b)=f(b,a)$, on six sites they are
+    \begin{tnmath}
+        \[ P^{\mathrm{even}}_f = \tn{ f & & f & & f & }, \qquad
+            P^{\mathrm{odd}}_f = \tn{ | & f & & f & & | \\ f^{T} : state, gray, wide=6, up_{2..5}=none & & & & & }. \]
+    \end{tnmath}
+    The normalized singlet amplitude is
     $s(a,b)=Y_{ab}/\sqrt2$. For a word $w$, the pair product is the product of
     $f$ over the consecutive pairs $(w_0,w_1),(w_2,w_3),\ldots$, and zero if
     $|w|$ is odd.
@@ -392,8 +403,10 @@ level $0$ and the normalized singlet as pair amplitude.
     \leanok
     \uses{def:majumdar_ghosh_hamiltonian}
     For distinct sites $j\neq k$,
-    $\mathbf S_j\cdot\mathbf S_k=\tfrac12P_{jk}-\tfrac14$, where $P_{jk}$
-    exchanges the spins at $j$ and $k$.
+    \begin{tnmath}
+        \[ \mathbf S_j\cdot\mathbf S_k = \tfrac12\;\tn{ \times & } - \tfrac14\;\tn{ | & | } = \tfrac12P_{jk}-\tfrac14, \]
+    \end{tnmath}
+    where $P_{jk}$ exchanges the spins at $j$ and $k$.
 \end{lemma}
 
 \begin{proof}
@@ -447,8 +460,12 @@ level $0$ and the normalized singlet as pair amplitude.
 \begin{proof}
     \leanok
     For the window starting at site $i$, splitting the configuration as $u\,v$
-    with $|u|=i$ ensures that $v\,u$ begins with the window. Then
-    $\tr(A^uA^vG)=\tr(A^vGA^u)=c^{i}\tr(A^vA^uG)$, and $A^{vu}G$ is the window
+    with $|u|=i$ ensures that $v\,u$ begins with the window. Turn the ring and
+    move $G$ through the $i$ sites of $u$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=v & G } = \tn[trace]{ A : up[heavy]=v & G & A : up[heavy]=u } = c^{i}\;\tn[trace]{ A : up[heavy]=v & A : up[heavy]=u & G }. \]
+    \end{tnmath}
+    Here $A^{vu}G$ is the window
     word followed by the boundary matrix $c^i A^{\mathrm{out}}G$, where
     $A^{\mathrm{out}}$ is the product over the sites outside the window.
 \end{proof}
@@ -660,7 +677,12 @@ normality in the following two theorems.
     $Q=\tfrac13(P_{01}+P_{12}+P_{02})$ equals $\tfrac43(h+\tfrac38)$. Each
     transposition is a permutation of the configurations, hence self-adjoint,
     so $Q$ is self-adjoint. On three spin-$\tfrac12$ sites the antisymmetric part
-    vanishes, so $1+C+C^{2}=P_{01}+P_{12}+P_{02}$ for the cyclic shift $C$, and
+        vanishes, so that, for the cyclic shift $C$, the sum
+    $1+C+C^{2}=P_{01}+P_{12}+P_{02}$ holds,
+    \begin{tnmath}
+        \[ \tn{ | & | & | } + \tn{ : perm={2,3,1} & & } + \tn{ : perm={3,1,2} & & } = \tn{ \times & & | } + \tn{ | & \times & } + \tn{ : perm={3,2,1} & & }, \]
+    \end{tnmath}
+    and
     $(P_{01}+P_{12}+P_{02})^{2}=3+3(C+C^{2})=3(P_{01}+P_{12}+P_{02})$; this is
     checked on the eight configurations. Hence $Q^{2}=Q$. By
     Lemma~\ref{thm:majumdar_ghosh_local_ground_space}, the kernel of $Q$,
@@ -816,19 +838,24 @@ open chains and even periodic rings are then obtained by two-interval covers.
     \begin{enumerate}
         \item For every even $M\in\N$, a vector $\ket{\psi}\in(\C^2)^{\otimes(M+2)}$
               lies in $\mathcal G_{M+2}(A_{\mathrm{MG}})$ if and only if there exist
-              $c\in\C$ and a boundary matrix $t:\{0,1\}^2\to\C$ such that every
-              configuration $\sigma=(\sigma_0,\ldots,\sigma_{M+1})$ satisfies
-              \begin{align}
+              $c\in\C$ and a boundary matrix $t:\{0,1\}^2\to\C$ such that
+        \begin{tnmath}
+            \[ \ket{\psi} = c\;\tn{ s & & s & & \cdots & s & } + \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }, \]
+        \end{tnmath}
+              that is, every configuration $\sigma=(\sigma_0,\ldots,\sigma_{M+1})$ satisfies
+              \[
                   \braket{\sigma}{\psi}
                   = c\,p_s(\sigma_0\cdots\sigma_{M+1})
                   + t(\sigma_0,\sigma_{M+1})\,p_s(\sigma_1\cdots\sigma_M).
-                  \label{eq:mg_open_even_form}
-              \end{align}
+              \]
         \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector
               $\ket{\psi}\in(\C^2)^{\otimes(M+1)}$ with amplitudes
               $\braket{\sigma}{\psi} = l(\sigma_0)\,p_s(\sigma_1\cdots\sigma_M)
                   + r(\sigma_M)\,p_s(\sigma_0\cdots\sigma_{M-1})$
-              belongs to $\mathcal G_{M+1}(A_{\mathrm{MG}})$.
+              belongs to $\mathcal G_{M+1}(A_{\mathrm{MG}})$. For even $M$ it is
+        \begin{tnmath}
+            \[ \ket{\psi} = \tn{ l : state, orange & s & & \cdots & s & } + \tn{ s & & \cdots & s & & r : state, orange }. \]
+        \end{tnmath}
     \end{enumerate}
 \end{lemma}
 

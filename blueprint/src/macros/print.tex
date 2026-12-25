@@ -14,6 +14,9 @@
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{3em}}
 \makeatother
 
+% A line that would run over the margin, because a formula in it cannot be broken, gets wider spaces.
+\setlength\emergencystretch{3em}
+
 % The web renderer gives sibling tenkz pictures a non-wrapping flex row.
 % Print keeps the exact centered layout used before the web-only wrapper.
 \newenvironment{tenkzequation}{\center}{\endcenter}

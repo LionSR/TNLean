@@ -1,6 +1,11 @@
 \section{Open chains with varying dimensions}
 \label{sec:parent_varying_obc_reconstruction}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=2}        % a term of the parent Hamiltonian
+\end{tntensors}
+
 Consider an open chain of $N$ sites. Site $k$ has a finite physical alphabet
 $I_k$ and matrices $A^{[k]}_x\in M_{D_k,D_{k+1}}(\mathbb C)$, $x\in I_k$; both
 the alphabets and the bond dimensions may depend on the site, as they do after
@@ -27,6 +32,10 @@ over the first $m$ sites.
         (XA^{[p]}_xA^{[p+1]}_y)\right)_{x,y}:
         X\in M_{D_{p+2},D_p}(\mathbb C)\right\}.
     \end{align}
+    that is, the space of the vectors
+    \begin{tnmath}
+        \[ \tn[trace]{ X & A^{[p]} : up=x & A^{[p+1]} : up=y } \]
+    \end{tnmath}
     The local term $h_p$ is the orthogonal projection onto $G_p^\perp$, acting
     on the sites $p,p+1$ and as the identity on the other sites. The parent
     Hamiltonian is $H=\sum_{p=0}^{N-2}h_p$. There is no interaction across the
@@ -81,20 +90,22 @@ over the first $m$ sites.
     is~(\ref{eq:varying_obc_pair_boundary}) at the first pair. Assume it for
     $m$, and let $X_\sigma$ be the matrices at the pair $m,m+1$. For a word $w$
     on the first $m$ sites write $w\sigma$ for the configuration $\sigma$ with
-    its first $m$ letters replaced by $w$. Comparing the two forms of
-    $\psi(w\sigma)$ and using cyclicity of the trace,
-    \begin{align}
-        \operatorname{tr}\bigl(Z_\sigma P_m(w)A^{[m]}_x\bigr)
-         & =\operatorname{tr}\bigl(A^{[m+1]}_{\sigma_{m+1}}
-        X_{w\sigma}A^{[m]}_x\bigr)
-        \quad\text{for every letter }x\text{ at site }m.
-    \end{align}
+    its first $m$ letters replaced by $w$, and $y=\sigma_{m+1}$. Comparing the two forms of
+    $\psi(w\sigma)$ and using cyclicity of the trace, for every letter $x$ at site $m$,
+    \begin{tnmath}
+        \[ \tn[trace]{ Z_\sigma & P_m : mps, gray, up[heavy]=w & A^{[m]} : up=x }
+            = \tn[trace]{ A^{[m+1]} : up=y & X_{w\sigma} & A^{[m]} : up=x } \]
+    \end{tnmath}
     The matrices $A^{[m]}_x$ span, so
-    $Z_\sigma P_m(w)=A^{[m+1]}_{\sigma_{m+1}}X_{w\sigma}$. The normalization at
-    each site gives $\sum_wP_m(w)P_m(w)^\dagger=I_{D_0}$, hence
+    $Z_\sigma P_m(w)=A^{[m+1]}_yX_{w\sigma}$. The normalization at
+    each site gives $\sum_wP_m(w)P_m(w)^\dagger=I_{D_0}$:
+    \begin{tnmath}
+        \[ \tn{ A^{[0]} & \cdots & A^{[m-1]} & ) \\ \bar A^{[0]} & \cdots & \bar A^{[m-1]} & } = \tn{ ) } \]
+    \end{tnmath}
+    Hence
     \begin{align}
-        Z_\sigma & =A^{[m+1]}_{\sigma_{m+1}}Z'_\sigma,
-                 & Z'_\sigma                           & =\sum_wX_{w\sigma}P_m(w)^\dagger.
+        Z_\sigma & =\sum_wZ_\sigma P_m(w)P_m(w)^\dagger=A^{[m+1]}_{\sigma_{m+1}}Z'_\sigma,
+                 & Z'_\sigma & =\sum_wX_{w\sigma}P_m(w)^\dagger.
     \end{align}
     The matrix $Z'_\sigma$ depends only on the letters at the sites
     $k\ge m+2$, and cyclicity gives
@@ -107,7 +118,10 @@ over the first $m$ sites.
     \lean{Matrix.varyingPhysicalScalarState}
     \leanok
     Suppose $D_0=D_N=1$. The chain state $\Omega$ has the coefficients
-    $\Omega(\sigma)=P_N(\sigma)_{0,0}$.
+    $\Omega(\sigma)=P_N(\sigma)_{0,0}$:
+    \begin{tnmath}
+        \[ \Omega = \tn[left=none, right=none]{ A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Norm and energy of the chain state]
@@ -127,8 +141,11 @@ over the first $m$ sites.
     where $Q(\sigma)$ is the product over the sites after the pair. Then
     $\Omega$ has the form~(\ref{eq:varying_obc_pair_boundary}) with
     $X_\sigma=Q(\sigma)P_p(\sigma)$, and
-    Lemma~\ref{lem:varying_obc_parent_kernel_sections} gives $H\Omega=0$. The
-    normalization is the entry of
+    Lemma~\ref{lem:varying_obc_parent_kernel_sections} gives $H\Omega=0$:
+    \begin{tnmath}
+        \[ \tn[left=none, right=none]{ & & h_p & & & \\ A^{[0]} & \cdots & A^{[p]} & A^{[p+1]} & \cdots & A^{[N-1]} } = 0 \]
+    \end{tnmath}
+    The normalization is the entry of
     $\sum_\sigma P_N(\sigma)P_N(\sigma)^\dagger=1$.
 \end{proof}
 

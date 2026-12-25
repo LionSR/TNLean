@@ -7,15 +7,18 @@ Chapter~\ref{ch:parent_hamiltonian}, originally introduced for finitely
 correlated states by Fannes, Nachtergaele, and Werner~\cite{Fannes1992Finitely}
 and developed for matrix product states by Perez-Garcia et
 al.~\cite{PerezGarcia2007Matrix}, the range-$L$ local parent space is
-\begin{align}
-    \mathcal G_L(A)
-     & =
-    \left\{\sum_{i_1,\ldots,i_L}
-    \tr(A^{i_1}\cdots A^{i_L}X)
-    \ket{i_1\cdots i_L}
-    : X\in \MN{D}\right\}.
-    \notag
-\end{align}
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_{\mathrm{cl}},A_{\mathrm{src}}}{mps, gray}
+    \tndeclare{G,G^{-1}}{matrix, red}
+    \tndeclare{J^\alpha}{matrix, red}                         % the spin on the bond
+    \tndeclare{\sigma^x,\sigma^z,S^\alpha}{gate, yellow}
+\end{tntensors}
+
+\begin{tnmath}
+    \[ \mathcal G_L(A) = \left\{\sum_{i_1,\ldots,i_L} \tr(A^{i_1}\cdots A^{i_L}X)\ket{i_1\cdots i_L}\right\}
+        = \left\{\tn[trace]{ A & A & \cdots & A & X } : X\in \MN{D}\right\}. \]
+\end{tnmath}
 Then $\ker h_L = \mathcal G_L(A)$, the range-$L$ parent Hamiltonian is
 $H_N^{(L)} = \sum_i (h_L)_i$, and $\GS(H)=\ker(H-E_0(H)\Id)$ denotes the ground
 eigenspace.
@@ -341,6 +344,10 @@ eigenspace.
          & = (-1)^{s_1+s_3}\, v(s_1, s_2+1, s_3).
         \notag
     \end{align}
+    In a picture, $K$ is the product
+    \begin{tnmath}
+        \[ K = \tn{ \sigma^z & \sigma^x & \sigma^z }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Cluster three-site parent space is the stabilizer eigenspace]
@@ -371,7 +378,19 @@ eigenspace.
     \end{align}
     Replacing $s_2$ by $s_2+1$ changes the sign $(-1)^{s_1s_2+s_2s_3}$ by
     $(-1)^{s_1+s_3}$, so (\ref{eq:cluster_gamma_three}) gives
-    $K\Gamma_3(X) = \Gamma_3(X)$. Conversely, if $Kv = v$, then
+    $K\Gamma_3(X) = \Gamma_3(X)$. In pictures, with the black dot and $H$ of
+    Section~\ref{sec:cluster}, $\sigma^x$ on the middle leg becomes $\sigma^x$ on the two
+    bonds beside its dot; by $H\sigma^x=\sigma^zH$ these turn into $\sigma^z$ at the
+    outer dots, where they cancel those of $K$:
+    \begin{tnmath}
+        \begin{align*}
+            K\Gamma_3(X)
+             & = 2^{-3/2}\;\tn[trace]{ & \sigma^z & & \sigma^x & & \sigma^z & \\ H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & X } \\
+             & = 2^{-3/2}\;\tn[trace]{ & \sigma^z & & & & & & \sigma^z & \\ H & \bullet : left, right, up, down=none & \sigma^z : matrix, red & H & \bullet : left, right, up, down=none & H & \sigma^z : matrix, red & \bullet : left, right, up, down=none & X }
+            = \Gamma_3(X).
+        \end{align*}
+    \end{tnmath}
+    Conversely, if $Kv = v$, then
     $v(s_1,1,s_3) = (-1)^{s_1+s_3}v(s_1,0,s_3)$, and by
     (\ref{eq:cluster_gamma_three}) the matrix $X$ with rows
     $X_{s0} = v(0,0,s) + v(1,0,s)$, $X_{s1} = v(0,0,s) - v(1,0,s)$ satisfies
@@ -599,10 +618,10 @@ eigenspace.
         G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.\notag
     \end{align}
     Direct multiplication gives, for $t=0,1$,
-    \begin{align}
-        A_{\mathrm{src}}^t
-         & =\sqrt2\,(-1)^tG A_{\mathrm{cl}}^tG^{-1}.\notag
-    \end{align}
+    \begin{tnmath}
+        \[ A_{\mathrm{src}}^t = \sqrt2\,(-1)^tG A_{\mathrm{cl}}^tG^{-1}, \qquad\qquad
+            \tn{ A_{\mathrm{src}} } = \sqrt2\;\tn{ & \sigma^z & \\ G & A_{\mathrm{cl}} & G^{-1} }. \]
+    \end{tnmath}
     For a configuration $s=(s_0,\ldots,s_{N-1})$, adjacent inverse factors
     cancel in the ordered product:
     \begin{align}
@@ -613,15 +632,10 @@ eigenspace.
     \end{align}
     Taking the trace in (\ref{eq:cluster_source_product}) and using
     $\operatorname{tr}(GBG^{-1})=\operatorname{tr}(B)$ gives
-    \begin{align}
-        V^{(N)}(A_{\mathrm{src}})_s
-         & =\operatorname{tr}\bigl(A_{\mathrm{src}}^{s_0}\cdots A_{\mathrm{src}}^{s_{N-1}}\bigr)\notag \\
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}
-        \operatorname{tr}\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)\notag       \\
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}V^{(N)}(A_{\mathrm{cl}})_s.\notag
-    \end{align}
-    The parity factor is precisely the action of $U$ on the coefficient at
-    $s$. This proves (\ref{eq:cluster_source_vector}). The vector is
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(A_{\mathrm{src}})} = (\sqrt2)^N\;\tn[trace]{ \sigma^z & \sigma^z & \cdots & \sigma^z \\ A_{\mathrm{cl}} & A_{\mathrm{cl}} & \cdots & A_{\mathrm{cl}} } = (\sqrt2)^N\,U\ket{V^{(N)}(A_{\mathrm{cl}})}. \]
+    \end{tnmath}
+    This proves (\ref{eq:cluster_source_vector}). The vector is
     nonzero because $A_{\mathrm{src}}$ is injective after blocking two sites
     (Lemmas~\ref{thm:cluster_source_normal}
     and~\ref{thm:mpv_ne_zero_blk_injective}).
@@ -784,7 +798,14 @@ eigenspace.
     cyclic shift $k \mapsto k + 1$ is bijective on $\Z / N\Z$, these two
     conditions are equivalent respectively to $j + 1 = i + 2$ and $j + 1 = i$,
     which are the exact conditions under which flipping site $j + 1$ changes
-    the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
+    the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$; for neighbouring stabilizers
+    on $N\ge4$ sites,
+    \begin{tnmath}
+        \[ K_iK_{i+1} = \tn{ \sigma^z & \sigma^x & \sigma^z & | \\ | & \sigma^z & \sigma^x & \sigma^z }
+            = (-1)^2\;\tn{ | & \sigma^z & \sigma^x & \sigma^z \\ \sigma^z & \sigma^x & \sigma^z & | } = K_{i+1}K_i, \]
+    \end{tnmath}
+    with one sign for each of the two sites that carry both $\sigma^x$ and
+    $\sigma^z$. Therefore
     $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
 
     Let $\{P_i\}_{i \in S}$ be any finite family of pairwise commuting
@@ -1296,7 +1317,9 @@ eigenspace.
     In the chosen bond basis let
     $J^x=\sigma^x/2$, $J^y=-\sigma^y/2$ and $J^z=-\sigma^z/2$.
     The local identity
-    $\sum_a(S^\alpha)_{ia}A^a=A^iJ^\alpha-J^\alpha A^i$
+    \begin{tnmath}
+        \[ \sum_a(S^\alpha)_{ia}A^a = \tn{ S^\alpha : up=i \\ A } = \tn{ A : up=i & J^\alpha } - \tn{ J^\alpha & A : up=i } = A^iJ^\alpha-J^\alpha A^i \]
+    \end{tnmath}
     telescopes along the open chain. Cyclicity of the trace then gives
     $S^\alpha_{\mathrm{tot}}\Gamma_N(X)=\Gamma_N([J^\alpha,X])$.
     The Pauli identities yield

@@ -1,20 +1,32 @@
 \section{Periodic unique ground state}\label{sec:periodic_unique_ground_state}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian
+\end{tntensors}
+
 Let $D\ge1$ and let $A$ be $L_0$-block-injective with $L_0>0$. This section
 shows that on a ring of $N$ sites, for every interaction range $L_0<L\le N$,
 the vectors satisfying all cyclic window constraints are the multiples of the
 periodic matrix product vector $V^{(N)}(A)=\Gamma_N(\Id)$. The open-chain
 intersection property applies at every cyclic cut of the ring. It gives a
 boundary matrix for each cut, and it remains to compare them. Moving the cut
-past one site gives $X_iA^a=A^aX_{i+1}$; after one circuit the boundary matrix
-commutes with every word of length $N$, and is therefore scalar.
+past one site gives $X_iA^a=A^aX_{i+1}$:
+\begin{tnmath}
+    \[ \tn[trace]{ A : up=a & \cdots & A & X_i } = \tn[trace]{ \cdots & A & A : up=a & X_{i+1} }
+        \quad\Longrightarrow\quad \tn{ X_i & A } = \tn{ A & X_{i+1} } \]
+\end{tnmath}
+After one circuit the boundary matrix commutes with every word of length $N$, and is therefore scalar.
 
 \begin{definition}[Span of the periodic MPS vector]\label{def:mpv_submodule}
     \lean{MPSTensor.mpvSubmodule}
     \leanok
     \uses{def:mpv}
     The subspace spanned by the MPS vector
-    $V^{(N)}(A)(\sigma)=\tr(A^{\sigma_0}\cdots A^{\sigma_{N-1}})$.
+    \begin{tnmath}
+        \[ V^{(N)}(A)(\sigma) = \tr(A^{\sigma_0}\cdots A^{\sigma_{N-1}})
+            = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The periodic MPS vector is the ground-space map at the identity]
@@ -27,8 +39,10 @@ commutes with every word of length $N$, and is therefore scalar.
 
 \begin{proof}
     \leanok
-    At each word $\sigma$, both coefficients equal $\tr(A^\sigma)$ since
-    $A^\sigma\Id=A^\sigma$.
+    Since $A^\sigma\Id=A^\sigma$ for every word $\sigma$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ A & A & \cdots & A & \Id } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The periodic MPS vector lies in the local ground space]\label{lem:mpv_mem_ground_space}
@@ -89,8 +103,11 @@ commutes with every word of length $N$, and is therefore scalar.
 \begin{proof}
     \leanok
     Every window of the periodic vector lies in the corresponding local
-    ground space by Lemma~\ref{lem:mpv_window_mem_ground_space}. Intersect
-    these window constraints.
+    ground space by Lemma~\ref{lem:mpv_window_mem_ground_space}: for the word $\rho$ on the other sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A & A : up[heavy]=\rho } = \Gamma_L(A^\rho) \]
+    \end{tnmath}
+    Intersect these window constraints.
 \end{proof}
 
 \begin{lemma}[Periodic MPS vector nonvanishing for block-injective tensors]%
@@ -140,13 +157,12 @@ commutes with every word of length $N$, and is therefore scalar.
     Evaluating the translated equality on a word $\beta j$ with $|\beta|=K$
     exchanges the two parts of the word under cyclic translation, and cyclicity
     of the trace gives
-    \begin{align}
-        \Gamma_K(XA^j)(\beta)
-         & =\tr(A^jA^\beta X)
-        =\tr(A^\beta A^jY)
-        =\Gamma_K(A^jY)(\beta).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+        \Gamma_K(XA^j)(\beta) = \tr(A^jA^\beta X) & = \tn[trace]{ A : up=j & A : up[heavy]=\beta & X } \\
+                & = \tn[trace]{ A : up[heavy]=\beta & A : up=j & Y } = \tr(A^\beta A^jY) = \Gamma_K(A^jY)(\beta).
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Going once around the ring]
@@ -161,8 +177,12 @@ commutes with every word of length $N$, and is therefore scalar.
 
 \begin{proof}
     \leanok
-    Induction on the length of a word $w$ gives $Y_iA^w=A^wY_{|w|s+i}$. For
-    $|\omega|=N$ one has $Ns=0$.
+    Every letter that the matrix passes adds $s$ to its index:
+    \begin{tnmath}
+        \[ \tn{ Y_i & A & \cdots & A } = \tn{ A & Y_{s+i} & \cdots & A } = \cdots
+            = \tn{ A & \cdots & A & Y_{Ns+i} } \]
+    \end{tnmath}
+    and $Ns=0$ in $\mathbb Z/N\mathbb Z$.
 \end{proof}
 
 \begin{lemma}[Commutation with long words makes the boundary scalar]
@@ -180,7 +200,10 @@ commutes with every word of length $N$, and is therefore scalar.
     \uses{thm:wordspan_blk_inj_succ}
     Block injectivity persists at every length $m\ge L_0$, so the length-$m$
     products span $\MN{D}$ and $X$ commutes with every matrix. Hence $X=c\Id$
-    and $\Gamma_N(X)=cV^{(N)}(A)$.
+    and
+    \begin{tnmath}
+        \[ \Gamma_N(X) = \tn[trace]{ A & A & \cdots & A & X } = c\;\tn[trace]{ A & A & \cdots & A } = c\,V^{(N)}(A). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The periodic constraints leave one line]
@@ -204,7 +227,11 @@ commutes with every word of length $N$, and is therefore scalar.
     Since $T_sT_i=T_{s+i}$, Lemma~\ref{thm:full_ring_boundary_change_of_cut}
     with $K=N-1$ gives $\Gamma_{N-1}(Y_iA^a)=\Gamma_{N-1}(A^aY_{s+i})$. As
     $N-1\ge L_0$, the map $\Gamma_{N-1}$ is injective, so
-    $Y_iA^a=A^aY_{s+i}$. By Lemma~\ref{thm:cyclic-boundary-intertwining},
+    \begin{tnmath}
+        \[ \tn[trace]{ \cdots & A & Y_i & A : up=a } = \tn[trace]{ \cdots & A & A : up=a & Y_{s+i} }
+            \quad\Longrightarrow\quad \tn{ Y_i & A } = \tn{ A & Y_{s+i} } \]
+    \end{tnmath}
+    By Lemma~\ref{thm:cyclic-boundary-intertwining},
     $Y_0$ commutes with every word of length $N\ge L_0$, and
     Lemma~\ref{thm:ground_space_map_mpv_of_long_word_commutes} gives
     $\psi=\Gamma_N(Y_0)\in\spn\{V^{(N)}(A)\}$. The reverse inclusion is
@@ -242,7 +269,11 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
     $L_0 < L \le N$, then the parent Hamiltonian of interaction range $L$ has
     a unique periodic ground state: $V^{(N)}(A)\ne0$, and the ground space at
     energy $0$ of the parent Hamiltonian on the ring of $N$ sites is
-    $\C\,V^{(N)}(A)$. These inequalities imply $N\ge2$ and
+    $\C\,V^{(N)}(A)$. Every term $h$ of the Hamiltonian annihilates this vector:
+    \begin{tnmath}
+        \[ \tn[trace]{ & h & & & \\ A & A & \cdots & A & A } = 0 \]
+    \end{tnmath}
+    The inequalities $L_0<L\le N$ imply $N\ge2$ and
     $N\ge L_0+1$, extending the finite-size range $N\ge 2L_0$ of
     \cite[Theorem~10]{PerezGarcia2007Matrix}.
     The case $L=L_0+1$ is the uniqueness theorem of

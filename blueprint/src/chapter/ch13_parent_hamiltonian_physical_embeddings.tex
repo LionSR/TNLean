@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A,\widetilde A}{mps, gray}
+    \tndeclare{\psi}{state, gray, wide=5}
+    \tndeclare{h}{gate, green, wide=3}                % an interaction, above the sites on which it acts
+    \tndeclare{E}{gate, taper-down}                     % the extension by zero, one site at a time
+\end{tntensors}
+
 \begin{lemma}[Sections of a positive periodic interaction]
     \label{lem:periodic_interaction_sections}
     \lean{MPSTensor.withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term}
@@ -7,7 +14,10 @@
     For $M\ge1$ and $R\le M$, let $h$ be an operator on $R$ consecutive sites,
     let $h_i$ be its cyclic translate extended by the identity, and write
     $R_{i,\tau}\psi$ for the coefficient section with the outside letters
-    fixed to $\tau$. Then $R_{i,\tau}h_i\psi=hR_{i,\tau}\psi$.
+    fixed to $\tau$. Then
+    \begin{tnmath}
+        \[ R_{i,\tau}h_i\psi = \tn{ \langle\tau_1| & h & & & \langle\tau_2| \\ \psi & & & & } = hR_{i,\tau}\psi. \]
+    \end{tnmath}
     In particular, $h_i\psi=0$ precisely when $hR_{i,\tau}\psi=0$ for every
     $\tau$. If $h\ge0$, then
     $(\sum_i h_i)\psi=0$ precisely when every $hR_{i,\tau}\psi=0$.
@@ -284,7 +294,11 @@ be the periodic sums of the complementary projections of these spaces.
         \ket{V^{(N)}(\widetilde A)} & =E_N\ket{V^{(N)}(A)},
     \end{align}
     where $E_N$ is extension by zero along the sitewise configuration
-    embedding. The bond dimension is unchanged.
+    embedding:
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A & \widetilde A & \cdots & \widetilde A } = \tn[trace]{ E & E & & E \\ A & A & \cdots & A } \]
+    \end{tnmath}
+    The bond dimension is unchanged.
 \end{lemma}
 \begin{proof}
     \leanok
