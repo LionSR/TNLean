@@ -14,6 +14,7 @@ import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Compressed boundary solutions and finite density approximation

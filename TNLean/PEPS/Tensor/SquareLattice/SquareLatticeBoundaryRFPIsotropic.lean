@@ -685,7 +685,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
   let B : Matrix (Fin 2) (Fin 2) ℂ := Complex.invSqrtTwo • (1 : Matrix (Fin 2) (Fin 2) ℂ)
   have hswap : IsAxisSwapInvariantPEPS A := fun l r u b _ ↦ by simp [A, and_comm]
   have hB_tr : (B * Bᴴ).trace = 1 := by
-    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrtTwo,
+    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrt,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Complex.invSqrtTwo_mul_self,
       Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]; norm_num
   have hblock : ∀ (l r u₁ u₂ b₁ b₂ : Fin 2) (s₁ s₂ : Fin 1),

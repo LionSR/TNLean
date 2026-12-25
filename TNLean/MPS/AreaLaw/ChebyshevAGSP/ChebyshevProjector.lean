@@ -85,7 +85,7 @@ theorem exists_chebyshev_ground_filter
     simp [Matrix.toEuclideanLin_vecMulVec_star_self_apply,
       inner_self_eq_norm_sq_to_K, hΩ]
   have hfix : Matrix.toEuclideanLin (Polynomial.aeval H p) Ω = Ω := by
-    simpa only [Matrix.toEuclideanLin_mul, LinearMap.comp_apply, hPΩ] using
+    simpa only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hPΩ] using
       congrArg (fun T : Matrix n n ℂ ↦ Matrix.toEuclideanLin T Ω) hKP
   have hsub : e + g - e = g := by ring
   rw [hsub] at herr

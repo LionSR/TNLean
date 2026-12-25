@@ -45,7 +45,7 @@ theorem mpv_eq_pow_mul_of_gaugePhase
             ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
     ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ := by
   intro N σ
-  rw [mpv, coeff, evalWord_gaugePhase X ζ hX, Matrix.trace_smul, Kraus.trace_conj_eq,
+  rw [mpv, coeff, evalWord_gaugePhase X ζ hX, Matrix.trace_smul, Matrix.trace_units_conj,
     List.length_ofFn, smul_eq_mul, mpv, coeff]
 
 omit [Fintype α] in

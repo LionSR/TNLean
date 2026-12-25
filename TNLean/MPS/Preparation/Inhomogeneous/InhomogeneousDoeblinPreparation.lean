@@ -17,6 +17,7 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Physical preparation from actual-site Choi domination
@@ -123,7 +124,7 @@ theorem le_norm_chainState_sq_of_choi_domination
       ring
     rw [heq]
     exact Matrix.le_iff.mp (hchoi 0)
-  have hScp : IsCPMap S := isCPMap_of_krausMapLM (MPSChainTensor.eval B)
+  have hScp : IsCPMap S := Kraus.isCPMap_mapLM (MPSChainTensor.eval B)
   have hStr : ∀ X, (S X).trace = X.trace :=
     MPSChainTensor.trace_transferMap_eval B (fun j => htp j.succ)
   have hwhole : Kraus.mapLM (MPSChainTensor.eval A) =

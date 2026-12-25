@@ -74,7 +74,7 @@ theorem pingPongCoreMPO_posSemidef {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
     rw [pinProj_eq_mul_conjTranspose]
     exact Matrix.posSemidef_self_mul_conjTranspose _
   refine Matrix.posSemidef_sum _ fun α _ ↦ Matrix.posSemidef_sum _ fun b _ ↦
-    Matrix.posSemidef_sum _ fun β _ ↦ Matrix.piKronecker_posSemidef _ fun v ↦ ?_
+    Matrix.posSemidef_sum _ fun β _ ↦ Matrix.PosSemidef.piKronecker fun v ↦ ?_
   simp only [pingPongCoreFactor]
   split_ifs
   exacts [hpin _, hcone _, hcone _, hcone _, hpin _]

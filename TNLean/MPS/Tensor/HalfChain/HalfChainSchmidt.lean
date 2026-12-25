@@ -12,6 +12,7 @@ import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring

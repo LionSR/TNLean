@@ -797,8 +797,8 @@ theorem exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute
       change v - S.starProjection v = 0
       rw [Submodule.starProjection_eq_self_iff.mpr hv, sub_self]
     have hOv0 : Matrix.toEuclideanLin H (Matrix.toEuclideanLin O₂ᴴ v) = 0 := by
-      rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hcomm_adj.eq,
-        Matrix.toEuclideanLin_mul, LinearMap.comp_apply, hv0, map_zero]
+      rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hcomm_adj.eq,
+        Matrix.toLpLin_mul_same, LinearMap.comp_apply, hv0, map_zero]
     rw [toEuclideanLin_mixedEndpointParentInteraction] at hOv0
     have hproj : Matrix.toEuclideanLin O₂ᴴ v = S.starProjection (Matrix.toEuclideanLin O₂ᴴ v) :=
       sub_eq_zero.mp hOv0

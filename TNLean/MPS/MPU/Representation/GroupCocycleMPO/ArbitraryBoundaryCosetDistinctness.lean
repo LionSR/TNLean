@@ -128,7 +128,7 @@ private theorem mpv_of_gaugePhaseEquiv {α : Type*} {β : Type*} [Fintype β] [D
   intro N _
   refine ⟨ζ ^ N, pow_ne_zero N hζ, funext fun s ↦ ?_⟩
   simp only [Pi.smul_apply, smul_eq_mul, MPTensor.mpv, MPTensor.coeff, hword,
-    List.length_ofFn, Matrix.trace_smul, Kraus.trace_conj_eq]
+    List.length_ofFn, Matrix.trace_smul, Matrix.trace_units_conj]
 
 private theorem prod_ratio_eq_one_of_mpv_halfSiteConfig {N : ℕ} [NeZero N]
     {L : G × G → representation G X ℂˣ} {x y : X} {c : ℂ} (b : Fin N → G)

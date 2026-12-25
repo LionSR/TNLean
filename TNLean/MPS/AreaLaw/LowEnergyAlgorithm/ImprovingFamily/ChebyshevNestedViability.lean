@@ -75,7 +75,9 @@ theorem aeval_toEuclideanCLM_conj {σ F : Type*} [Fintype σ] [DecidableEq σ]
       Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
         Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q) ∘L
         Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap := by
-  rw [← Matrix.aeval_toEuclideanCLM]
+  rw [show Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q) =
+      Polynomial.aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) Q from
+    (Polynomial.aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)) B Q).symm]
   exact Polynomial.aeval_algHom_apply
     Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom _ Q
 

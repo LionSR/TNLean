@@ -279,7 +279,7 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
   have hJ : LinearMap.range J.toLinearMap = L := by
     ext z; exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
   let Φ : Gf ≃ₗᵢ[ℂ] Gc := (eGL.trans (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm
-  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex_le _ _ _).trans <|
+  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex _ _ _).le.trans <|
     Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hMn (WithLp.toLp 2 v)).trans (one_mul _).ge
   have hnormMh : ‖Mᴴ‖ ≤ 1 := (Matrix.l2_opNorm_conjTranspose M).trans_le hnormM
   refine ⟨B, ι, Uloc, hnormM, hnormMh, hω, hmapF, hmapB, hprojF, hprojB, hdimf.trans hdimc.symm,

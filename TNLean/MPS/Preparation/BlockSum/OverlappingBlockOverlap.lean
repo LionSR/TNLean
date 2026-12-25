@@ -15,6 +15,7 @@ import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Overlaps for a direct sum of blocks with overlapping states
@@ -308,19 +309,17 @@ theorem exists_norm_mpvOverlap_le_of_mixedMapLM {D₁ D₂ : ℕ} [NeZero D₁] 
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
       ‖mpvOverlap X Y N‖ ≤ K * Real.exp (-γ / correlationLength lam₂) ^ N := by
   obtain ⟨C, hC, hpow⟩ := exists_norm_mixedMapLM_pow_apply_le X Y hl hlam hγ0 hγ
-  obtain ⟨K₂, hK₂, hent⟩ := Matrix.exists_norm_entry_le_mul_l2_opNorm (m := Fin D₁) (n := Fin D₂)
   set x := Real.exp (-γ / correlationLength lam₂)
-  refine ⟨∑ p : Fin D₁, ∑ r : Fin D₂,
-    K₂ * C * ‖(Matrix.single p r 1 : Matrix (Fin D₁) (Fin D₂) ℂ)‖, by positivity, fun N => ?_⟩
+  refine ⟨∑ _p : Fin D₁, ∑ _r : Fin D₂, C, by positivity, fun N => ?_⟩
   rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap, Matrix.linearMap_trace_eq_sum_apply_single,
     Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => ?_)
   rw [Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ => ?_)
   calc ‖((Kraus.mixedMapLM X Y ^ N) (Matrix.single p r 1)) p r‖
-      ≤ K₂ * (C * x ^ N * ‖(Matrix.single p r 1 : Matrix (Fin D₁) (Fin D₂) ℂ)‖) :=
-        (hent _ _ _).trans (by gcongr; exact hpow N _)
-    _ = K₂ * C * ‖(Matrix.single p r 1 : Matrix (Fin D₁) (Fin D₂) ℂ)‖ * x ^ N := by ring
+      ≤ C * x ^ N * ‖(Matrix.single p r 1 : Matrix (Fin D₁) (Fin D₂) ℂ)‖ :=
+        (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hpow N _)
+    _ = C * x ^ N := by rw [Matrix.l2_opNorm_single_one, mul_one]
 
 /-- **The norm of a combination of block states.** In the setting of
 `exists_norm_gram_block_blockSum_sub_le`, with `0 < γ < 1`, there is `K` such that for

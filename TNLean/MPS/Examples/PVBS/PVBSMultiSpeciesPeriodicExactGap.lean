@@ -317,7 +317,7 @@ private theorem re_inner_ring_term_eq_norm_sq {q : Fin n → ℂ} {η : Fin n �
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin ((Hring q η N).term k) (toEuclideanLin ((Hring q η N).term k) v) =
       toEuclideanLin ((Hring q η N).term k) v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
       ⟪toEuclideanLin ((Hring q η N).term k) v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =

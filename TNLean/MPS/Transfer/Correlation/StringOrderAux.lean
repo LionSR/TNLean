@@ -110,9 +110,7 @@ noncomputable def twistedTPGaugeSetup_of_irreducible [NeZero D]
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
   have hAadjNorm : ∑ i : Fin d, (((fun i => (A i)ᴴ) i)ᴴ) * ((fun i => (A i)ᴴ) i) = 1 := by
-    simpa using
-      kraus_sum_mul_conjTranspose_of_unital A (Kraus.mapLM A)
-        (fun X => by simp) hNorm
+    simpa using hNorm
   have hChAdj : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isChannel_mapLM (fun i => (A i)ᴴ) hAadjNorm
   let hσ_exists :=

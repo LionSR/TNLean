@@ -18,6 +18,7 @@ import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Ordered mixing from actual fixed-window minorization
@@ -180,7 +181,7 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
     by_cases hj : j = Fin.last m
     · simp only [e, hj, ite_true, Complex.ofReal_zero, zero_div, zero_smul]
       exact ((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).1
-        (isCPMap_of_krausMapLM _)).nonneg
+        (Kraus.isCPMap_mapLM _)).nonneg
     · have hv : j.val < m := by
         have := j.isLt
         have := Fin.val_ne_of_ne hj

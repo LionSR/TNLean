@@ -11,6 +11,7 @@ public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Sequential truncation of a chain vector
@@ -245,7 +246,7 @@ theorem exists_sequentialTruncation_eq_localLift (ψ : EuclideanSpace ℂ (Fin L
   | succ j ih =>
     rcases Nat.lt_succ_iff_lt_or_eq.mp hij with hij' | rfl
     · obtain ⟨M, hM⟩ := ih hij'
-      obtain ⟨K, hK⟩ := Entropy.exists_localLift_eq_localLift_of_subset
+      obtain ⟨K, hK⟩ := ManyBody.exists_place_eq_place_of_subset
         (interval_mono (L := L) (le_refl 0) (Nat.sub_le_sub_left (hij'.le) (L - 1))) (P (L - 1 - j))
       refine ⟨K * M, ?_⟩
       rw [sequentialTruncation, hM, cutTruncation, hK, ← toEuclideanLin_mul_apply,

@@ -135,7 +135,7 @@ theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteract
         (ManyBody.Interaction.commute_translationInvariant_term_finEquiv_symm_add_of_le
           (LinearMap.toMatrix' (parentInteraction A R))
           (LinearMap.toMatrix' (parentInteraction A R)) heR heN s).eq
-      simpa only [P, Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
+      simpa only [P, Matrix.toLpLin_mul_same, LinearMap.comp_apply] using h)
     (γ := γ) rfl hWindowGap x
   rwa [ManyBody.Interaction.sum_toEuclideanLin_translationInvariant_term_finEquiv_symm] at hx
 
