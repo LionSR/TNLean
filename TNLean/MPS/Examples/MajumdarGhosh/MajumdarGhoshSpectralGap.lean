@@ -102,9 +102,9 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       have hPR := Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_hamiltonian_restrict_parentChainInteraction A 3 (2 * r + 5) pR)
       have hLL : HL ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pL)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pL)
       have hLR : HR ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pR)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pR)
       have hU_eq : LinearMap.ker HL = openChainLeftGroundSpaceES A (2 * r + 4) := by
         rw [show HL = _ from rfl,
           ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
