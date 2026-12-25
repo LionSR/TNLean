@@ -15,6 +15,13 @@ $S$ is $\delta$-viable for $T$ when
 $\operatorname{Span}(S)\otimes\mathcal H_R$ is $\delta$-close to
 $T$~\cite[lines 433--440]{Arad2016RigorousRG}.
 
+\begin{tntensors}
+    \tndeclare{P^1}{gate, yellow}
+    \tndeclare{P^2}{gate, yellow, wide=2}
+    \tndeclare{P^3}{gate, yellow, wide=3}
+    \tndeclare{u_k}{state, gray, wide=4}
+\end{tntensors}
+
 \begin{definition}[Trimmed subspace]
     \label{def:alvv_collective_trim}
     \lean{TNLean.MPS.AreaLaw.blockCut,
@@ -34,7 +41,7 @@ $T$~\cite[lines 433--440]{Arad2016RigorousRG}.
     Definition~def:trimming of~\cite[lines 642--656]{Arad2016RigorousRG}.
     For $i=4$ the trimmed vectors are
     \begin{tnmath}
-        \[ \tn{ P^1 : gate, yellow & | & | & | \\ P^2 : gate, yellow, wide=2 & & | & | \\ P^3 : gate, yellow, wide=3 & & & | \\ u_k : state, gray, wide=4 & & & }\,. \]
+        \[ \tn{ P^1 & | & | & | \\ P^2 & & | & | \\ P^3 & & & | \\ u_k & & & }\,. \]
     \end{tnmath}
 \end{definition}
 

@@ -11,11 +11,10 @@
 \end{tntensors}
 Let $A_i^s:\C^{D_{i+1}}\to\C^{D_i}$ be the site matrices of a ring,
 with $1\le D_i\le D$ and cyclic subscripts, and let $\sigma_i$ be
-possibly singular density matrices on the bond spaces. Relative to the
-inhomogeneous paragraph of~\cite{Malz2024Preparation}, the quantitative
-hypothesis below acts on these rectangular matrices directly and is
-sufficient for the claimed accuracy-dependent depth, though it is not
-implied by the qualitative convergence condition in that paragraph.
+possibly singular density matrices on the bond spaces. The quantitative
+hypothesis below is sufficient for the accuracy-dependent depth claimed in the
+inhomogeneous paragraph of~\cite{Malz2024Preparation}, but the qualitative
+convergence condition of that paragraph does not imply it.
 
 \begin{lemma}[Rectangular blocking and zero padding]
     \label{thm:ldp_rectangular_blocking}
@@ -44,7 +43,7 @@ implied by the qualitative convergence condition in that paragraph.
             (J_{b-1}A_{b-1}^{s_{b-1}}J_b^\dagger)
              & =J_aB^{\boldsymbol s}J_b^\dagger
             = \tn{ J_a & A_a : up=s_a & A_{a+1} & \cdots & A_{b-1} : up=s_{b-1} & J_b^\dagger }, \\
-            F_{a:b}(X) = \sum_{\boldsymbol s}B^{\boldsymbol s}X (B^{\boldsymbol s})^\dagger
+            F_{a:b}(X)
              & = \tn{ A_a & A_{a+1} & \cdots & A_{b-1} & X) \\ \bar A_a & \bar A_{a+1} & \cdots & \bar A_{b-1} & }
             =F_a\circ\cdots\circ F_{b-1}(X).
         \end{align*}
@@ -57,16 +56,8 @@ implied by the qualitative convergence condition in that paragraph.
     \begin{tnmath}
         \[ \tn{ J_i^\dagger & J_i } = \tn[bond[blue]]{ - } \]
     \end{tnmath}
-    that is, $J_i^\dagger J_i=I_{D_i}$, and summing over the first physical index and
-    then over the remaining word gives the transfer composition.
+    The second picture, read column by column, is the composition.
 \end{proof}
-
-For two adjacent sites, with $0\le\alpha<D_a$, $0\le\gamma<D_{a+2}$ and a contracted bond of dimension $D_{a+1}$,
-\begin{tnmath}
-    \[ \tn{ A_a : up=i, left=\alpha & A_{a+1} : up=j, right=\gamma }
-        = \tn{ B : up={i,j}, left=\alpha, right=\gamma & } \]
-\end{tnmath}
-
 
 \begin{definition}[Corner reset references]
     \label{def:ldp_corner_reference}
@@ -79,7 +70,7 @@ For two adjacent sites, with $0\le\alpha<D_a$, $0\le\gamma<D_{a+2}$ and a contra
     For $\widehat\sigma_i=J_i\sigma_iJ_i^\dagger$, the padded reference
     for an interval $[a,b)$ is
     \begin{tnmath}
-        \[ Q_{a:b}(X)=\operatorname{Tr}(P_bX)\widehat\sigma_a = \tn{ \widehat\sigma_a) & (P_b & X) \\ & & } \]
+        \[ Q_{a:b}(X) = \tn{ \widehat\sigma_a) & (P_b & X) \\ & & } \]
     \end{tnmath}
     which vanishes on inputs outside the outgoing bond corner.
 \end{definition}
@@ -152,8 +143,7 @@ For two adjacent sites, with $0\le\alpha<D_a$, $0\le\gamma<D_{a+2}$ and a contra
 \begin{proof}\leanok
     \uses{thm:ldp_rectangular_gram_pairs, thm:ldp_varying_reference_pairs,
         thm:ldp_normalization_triangle}
-    Because $\operatorname{Tr}(P_b\widehat\sigma_b)=1$, composition removes
-    the middle bond and leaves a contracting outgoing-corner mask:
+    Because $\operatorname{Tr}(P_b\widehat\sigma_b)=1$,
     \begin{tnmath}
         \[ Q_{a:b}Q_{b:c} = \tn{ \widehat\sigma_a) & (P_b & \widehat\sigma_b) & (P_c \\ & & & }
             = \tn{ \widehat\sigma_a) & (P_c \\ & } = Q_{a:c} \]
@@ -218,8 +208,5 @@ For two adjacent sites, with $0\le\alpha<D_a$, $0\le\gamma<D_{a+2}$ and a contra
     applies.
 \end{proof}
 
-Equation (S39) of~\cite{Malz2024Preparation} concerns open-boundary
-states in its numerical study. Dimension-one bonds are allowed in the
-preceding theorems, but their physical circuits use ring adjacency.
-An open-line gate conclusion would additionally require a construction
-that avoids the wrap-around edge.
+Bonds of dimension one, as in the open-boundary states of
+\cite[eq.~(S39)]{Malz2024Preparation}, are allowed, but the circuits are on the ring.

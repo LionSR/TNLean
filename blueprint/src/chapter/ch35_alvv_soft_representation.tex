@@ -1,11 +1,6 @@
 \section{Spectral comparison and an MPO for the same soft Hamiltonian}
 \label{sec:alvv_soft_representation}
 
-The physical simultaneous soft construction gives both spectral
-comparisons and a tensor representation of one and the same matrix.
-All ground data precede the comparison widths and the requested
-operator approximation accuracy.
-
 \begin{tntensors}
     \tndeclare{M_0,M_1,M_N}{mpo, gray}
 \end{tntensors}
@@ -15,7 +10,7 @@ operator approximation accuracy.
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_representation}
     \leanok
     \uses{lem:alvv_five_soft_residuals,lem:selected_regional_soft_mpo}
-    On an $N+1$-site chain, retain the hypotheses and actual choices
+    On an $N+1$-site chain, retain the hypotheses and choices
     $e_j,E,H,S,p_j,t,m,G,\mu$ of
     Lemma~\ref{lem:alvv_five_soft_residuals}.
     These choices can be made to satisfy the following assertions
@@ -51,7 +46,7 @@ operator approximation accuracy.
         D_0 & =1+Nq^2,\qquad
         \chi=D_0+2s\bigl(D_0+(m+1)r^2q^r\bigr).
     \end{align}
-    There is an actual site-dependent MPO
+    There is a site-dependent MPO
     \begin{tnmath}
         \[ M = \tn[trace]{ M_0 & M_1 & \cdots & M_N } \]
     \end{tnmath}
@@ -63,7 +58,7 @@ operator approximation accuracy.
 \begin{proof}\leanok
     Retain all physical ground data and both residual estimates of
     Lemma~\ref{lem:alvv_five_soft_residuals}.
-    The actual normalized soft ground vector belongs to
+    The normalized soft ground vector belongs to
     $E_G(\mu+\eta)$. Its reverse residual and $H-EI\geq0$ give
     $E-\mu\leq\rho_G$, by the attained-energy estimate in
     \cite[``Attained energies from restricted residuals'']{QICLean2026Blueprint}.
@@ -91,14 +86,8 @@ operator approximation accuracy.
     matrix, with scalar shift $-\sum_j e_j$.
 \end{proof}
 
-These are corrected auxiliary conclusions for
-\cite[lines 1373--1392]{Arad2016RigorousRG}.
-The represented physical chain is nonempty; the residual theorem also
-covers the scalar zero-site case. The explicit cluster estimate,
-MPO bond, window count and losses are retained. No efficient GEN,
-source-sharp parameter choice or running-time theorem is asserted.
-The false printed cluster estimate and its counterexamples remain
-recorded in \cite{gap:alvv16_cluster_approximation}.
+This corrects \cite[lines 1373--1392]{Arad2016RigorousRG}, whose printed cluster estimate
+is false \cite{gap:alvv16_cluster_approximation}.
 
 \begin{lemma}[Norm of the complete three-bulk soft Hamiltonian]
     \label{lem:alvv_five_soft_norm}
@@ -116,7 +105,7 @@ recorded in \cite{gap:alvv16_cluster_approximation}.
                 A_4 : region, blue, label=below \on (15,1)..(17,1) \\
                 k_1 : cut \on (3.5,.4)..(3.5,1.6) \\ k_2 : cut \on (7.5,.4)..(7.5,1.6) \\ k_3 : cut \on (11.5,.4)..(11.5,1.6) \\ k_4 : cut \on (14.5,.4)..(14.5,1.6) } \]
     \end{tnmath}
-    where a bond of $Y$ crosses each cut. Retain actual regional
+    where a bond of $Y$ crosses each cut. Retain regional
     minima $e_j$ and a common unit vector $x$ satisfying
     $A_jx=e_jx$ and $A_j-e_jI\ge0$.
 

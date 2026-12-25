@@ -2,8 +2,7 @@
 
 Write $\mathcal C(S)=\{0,\ldots,q-1\}^S$ for the configurations on a
 set of sites $S$. Regional tensor products list the complement first.
-The following are supporting geometric and counting results for
-\cite[Proposition~5.7]{Arad2016RigorousRG}.
+The geometry and the counting serve \cite[Proposition~5.7]{Arad2016RigorousRG}.
 
 \begin{tntensors}
     \tndeclare{V_{\nu,r}}{gate, gray, wide=2}
@@ -90,20 +89,15 @@ The following are supporting geometric and counting results for
         I                       & =\coprod_{\nu\in\zeta} I_\nu.
         \label{eq:common_middle_node_indices}
     \end{align}
-    For $\sigma,\tau\in\mathcal C(J)$, prescribe the middle matrices by
-    \begin{align}
-        W_{\nu,r,\alpha_r,\alpha_c,\eta_r,\eta_c}(\sigma,\tau)
-         & =\mathbf1_{\sigma|_{B'}=\eta_r}\mathbf1_{\tau|_{B'}=\eta_c}
-        V_{\nu,r}(\alpha_r\sqcup\sigma|_{E\cap J},
-        \alpha_c\sqcup\tau|_{E\cap J}).
-        \label{eq:common_middle_node_matrices}
-    \end{align}
-    The disjoint unions in (\ref{eq:common_middle_node_matrices}) combine
-    configurations on $A$ and $E\cap J$ into configurations on $E$. The sites
-    of $A$ are closed with basis vectors, and a matrix unit stands on $B'$:
+    The middle matrices are
     \begin{tnmath}
-        \[ W_{\nu,r,\alpha_r,\alpha_c,\eta_r,\eta_c} = \tn[upward, up={E\cap J,B'}, down={E\cap J,B'}]{ \alpha_r & & \eta_r \\ V_{\nu,r} & & \\ \alpha_c & & \eta_c }. \]
+        \begin{equation}
+            W_{\nu,r,\alpha_r,\alpha_c,\eta_r,\eta_c} = \tn[upward, up={E\cap J,B'}, down={E\cap J,B'}]{ \alpha_r & & \eta_r \\ V_{\nu,r} & & \\ \alpha_c & & \eta_c },
+            \label{eq:common_middle_node_matrices}
+        \end{equation}
     \end{tnmath}
+    where $\alpha_r$, $\alpha_c$, $\eta_r$, $\eta_c$ stand for the basis vectors of these
+    configurations, and the first column of $V_{\nu,r}$ is $A$.
     The resulting family satisfies $|I|\le|\zeta|Qq^{4\ell}$.
     Each $W_\omega$ has an open matrix product representation on $J$, on the
     paired physical alphabet in increasing site order, with internal bond

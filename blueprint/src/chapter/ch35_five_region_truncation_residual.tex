@@ -32,7 +32,7 @@
     \end{align}
     One has $\|B\|\le7\ell$, $\eta_0<\eta_1\le7\ell$, $0<R\le8\ell$,
     $\Delta>0$ and $\mathcal D^{12}\Delta\le10^{-5}$.
-    There is an actual orthonormal eigenbasis of $B$ for which
+    There is an orthonormal eigenbasis of $B$ for which
     \begin{align}
         T=\mathbf1_{\{x\le\eta_0\}}(B)\mathcal H_{L,q}
         =\mathbf1_{\{x\le\eta_1\}}(B)\mathcal H_{L,q}.
@@ -52,7 +52,7 @@
     clipped regions with $s=1/8$ and $u=19+\varepsilon$.
     The resulting total is at most
     $288e^{11/8}e^{-(\ell-g)/8}\le10^{-6}g$.
-    The two actual restricted residuals, at the centered original cutoff $E_0+g/40$
+    The two restricted residuals, at the centered original cutoff $E_0+g/40$
     and the clipped cutoff $E_0+19g/20$, give the equal-rank cluster and
     mutual closeness by the low-cluster theorem of
     \cite[``A low-energy cluster from restricted residual estimates'']{QICLean2026Blueprint}.
@@ -87,7 +87,7 @@
         \mathbf1_{(-\infty,E_0+\eta]}(B_U)\bigr\|
          & \le288e^{11/8}e^{-(t-\eta)/8}.
     \end{align}
-    No spectral gap is required. The real cutoff $t$ is independent of
+    The real cutoff $t$ is independent of
     the window length $\ell$.
 \end{lemma}
 \begin{proof}\leanok
@@ -112,7 +112,7 @@
     \begin{align}
         288e^{11/8}e^{-(t-g)/8}\le\xi\le\frac{\tau g}{10^6}.
     \end{align}
-    The actual clipped operator $B=B_K$ has norm at most $3t+4\ell$.
+    The clipped operator $B=B_K$ has norm at most $3t+4\ell$.
     Its original regional minima give $E_0+\sum_j e_j=\mu$ with
     $E_0\in[0,4]$. Its closed spectral subspaces at $E_0+g/10$ and
     $E_0+9g/10$ coincide. Denote this space by $T$.
@@ -123,11 +123,10 @@
 \end{lemma}
 \begin{proof}\leanok
     Apply the independent-cutoff residual estimate on the original
-    centered low space at $E_0+g/40$ and on the actual clipped low space
+    centered low space at $E_0+g/40$ and on the clipped low space
     at $E_0+19g/20$. Both errors are at most $\xi$.
     The scaled restricted-residual cluster theorem of
     \cite[``A low cluster with a scaled projection error'']{QICLean2026Blueprint}
     gives the common cluster, its dimension and both closeness bounds.
-    The comparison retains the full original ground space with the closed
-    cutoff convention of~\cite{gap:alvv16_spectral_projector_boundary}.
+    Cutoffs are closed, as in~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{proof}

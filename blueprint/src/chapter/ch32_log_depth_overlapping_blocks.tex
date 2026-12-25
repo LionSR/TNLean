@@ -25,11 +25,9 @@ part of the blocked map is not block diagonal, and the rate of
 (Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}). The construction
 itself still converges at the rate set by the larger of the correlation lengths
 of the blocks and of their mixed transfer maps
-\cite{gap:mswc24_block_form_mixed_overlap}. This subsection establishes the
-mixed-transfer decay, shared overlap estimates, positive-part perturbation, and
-mixed transfer maps used by the general repeated-overlapping error bounds of
-Section~\ref{sec:ldp_repeated_overlapping_blocks} and the measurement
-preparation of Section~\ref{sec:ldp_overlapping_measurements}.
+\cite{gap:mswc24_block_form_mixed_overlap}. The estimates below are used in
+Sections~\ref{sec:ldp_repeated_overlapping_blocks}
+and~\ref{sec:ldp_overlapping_measurements}.
 
 \begin{lemma}[Decay of mixed transfer maps]
     \label{lem:ldp_mixed_transfer_decay}
@@ -44,7 +42,7 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
     Let $X$ and $Y$ be tensors with $d$ physical indices and bond dimensions
     $D_1,D_2\geq1$, with mixed transfer map
     \begin{tnmath}
-        \[ \E_{XY}(Z)=\sum_iX^iZ(Y^i)^\dagger = \tn{ X & Z) \\ \bar Y & } \]
+        \[ \E_{XY}(Z) = \tn{ X & Z) \\ \bar Y & } \]
     \end{tnmath}
     on $D_1\times D_2$ matrices, and let
     $X_q$, $Y_q$ be their blocked tensors on $q$ sites. Then
@@ -84,8 +82,7 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
             = \tn{ \{ X & X & \cdots & X \}^{q} & Z) \\ \bar Y & \bar Y & \cdots & \bar Y & }
             = \E_{XY}^{\,q}(Z), \]
     \end{tnmath}
-    and the entry formula is
-    $\sum_i\overline{X^i_{ab}}\,Y^i_{a'b'}=\E_{YX}(\ket{b'}\bra b)_{a'a}$. Every point of
+    and the entry formula is the picture in the statement. Every point of
     the spectrum of $\E_{XY}$ is an eigenvalue, of modulus at most
     $\lvert\lambda_2\rvert<r$ by Lemma~\ref{thm:ldp_positive_part_rate}, so the
     spectral radius is below $r$ and Gelfand's formula gives

@@ -8,13 +8,12 @@ truncation. One construction serves both spectral assumptions. On an interval
 $J$ longer than four collars, soft truncation of the three bulk regions gives a
 Hamiltonian of norm $O(\ell)$ whose spectral windows bracket those of $H$, and
 the coefficients on $J$ of a Chebyshev polynomial of it improve viability from
-the upper window to the lower one. On a shorter interval nothing needs to be
-truncated, since the matrix units on $J$ are few enough. Low density and a
+the upper window to the lower one. On a shorter interval the matrix units on $J$ are
+few enough. Low density and a
 spectral gap enter only through the choice of the buffer between the two
-windows. The energy of $H$ on $J$ is a separate and simpler matter: a soft
-truncation of fixed height, centred at the given estimate, determines it. Along
-the merge tree the estimates obtained in this way never drift by more than the
-next step allows.
+windows. A soft truncation of fixed height, centred at a given estimate, determines the
+energy of $H$ on $J$, and along the merge tree the estimates never drift by more than
+the next step allows.
 
 The section uses the corrected cluster estimate and residuals
 of~\cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
@@ -702,8 +701,8 @@ two ends lie inside the collars. For $\ell=2$, $a=1$ and $b=9$ on fifteen sites,
     Theorem~\ref{thm:alvv_centered_regional_energy}.
 
     This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG}, without
-    its running time and with its energy statement corrected. Assumption (LD) is
-    not needed here. In the source the operator determining the energy is not
+    its running time and assumption (LD), and with its energy statement corrected. In the
+    source the operator determining the energy is not
     centred, which Theorem~\ref{thm:alvv_regional_energy_norm_counterexample}
     excludes, and its least energy is taken over $\mathcal T_-$, which
     Theorem~\ref{thm:restricted_regional_energy_counterexample} excludes for

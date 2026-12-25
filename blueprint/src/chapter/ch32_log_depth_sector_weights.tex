@@ -6,10 +6,8 @@
 \end{tntensors}
 The logarithmic-depth conversion remark in the discussion and outlook
 of~\cite{Malz2024Preparation} leaves the choice of vector in a degenerate
-parent groundspace unspecified. Equality of those groundspaces alone does
+parent groundspace unspecified. Equal groundspaces alone do
 not imply a shallow unitary conversion between the selected vectors.
-The following obstruction concerns this interpretation; it does not impose
-a definition of phase or exclude conversion of compatible coherent seeds.
 
 \begin{lemma}[Matrix elements outside the support]
     \label{thm:ldp_offsupport_matrix_elements}
@@ -68,7 +66,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
     Let $R$ be the complement of $I\cup J$, which is not empty. Then
     \begin{tnmath}
         \[ \langle s^N|XY|t^N\rangle = \tn{ X : up=s_I, down=t_I & Y : up=s_J, down=t_J & | : up=s_R, down=t_R }
-            = \langle s_I|X|t_I\rangle\,\langle s_J|Y|t_J\rangle\,\delta_{st}, \]
+            = \delta_{st}\,x_sy_s, \]
     \end{tnmath}
     where $s_I$ is $s$ on every site of $I$, and likewise for $J$ and $R$,
     so the unobserved site kills both cross terms. Within each product branch,

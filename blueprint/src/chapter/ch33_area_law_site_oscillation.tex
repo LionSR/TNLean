@@ -38,7 +38,7 @@ and use $[A,B]=AB-BA$.
         U\in\mathcal A_{\{y\}},\ U^\dagger U=UU^\dagger=\mathbb 1\bigr\},
         \label{eq:qc_osc_supremum}
     \end{align}
-    where every test unitary acts as the identity on the spectator:
+    where
     \begin{tnmath}
         \[ [\widehat U,B] = \tn[left={y,I\setminus\{y\},\mathcal K}]{ U & B \\ - & \\ - & } - \tn[left={y,I\setminus\{y\},\mathcal K}]{ B & U \\ & - \\ & - }. \]
     \end{tnmath}
@@ -49,9 +49,8 @@ and use $[A,B]=AB-BA$.
 \label{sec:qc_spectator_expectation}
 
 For $K\subseteq I$, let $E_K$ be the normalized partial-trace expectation
-of Definition~\ref{def:qc_site_expectation}. The set $K$ consists of the
-retained physical sites. Thus averaging over a set $Q\subseteq I$
-means using $K=I\setminus Q$.
+of Definition~\ref{def:qc_site_expectation} onto the retained physical sites $K$;
+averaging over $Q\subseteq I$ means $K=I\setminus Q$.
 
 \begin{definition}[Site expectation with a spectator]
     \label{def:qc_spectator_expectation}
@@ -61,9 +60,8 @@ means using $K=I\setminus Q$.
     \leanok
     Regard the spectator as one more site $\ast$ carrying the space
     $\mathcal K=\C^J$, so that $\mathcal H\otimes\mathcal K$ is the space of
-    the sites $I\sqcup\{\ast\}$. Define $E_K^{\mathcal K}=E_{K\cup\{\ast\}}$,
-    the normalized partial-trace expectation of this system onto the retained
-    physical sites and the spectator site: for $Q=I\setminus K$,
+    the sites $I\sqcup\{\ast\}$. Define $E_K^{\mathcal K}=E_{K\cup\{\ast\}}$: for
+    $Q=I\setminus K$,
     \begin{tnmath}
         \[ E_K^{\mathcal K}(B) = \frac1{q^{|Q|}}\;\tn[up={K,\mathcal K,Q}, down={K,\mathcal K,Q}]{ | & | & \ulcorner & \urcorner & | \\
                 B : gate, gray, wide=3, tall=1, left=none, right=none & & & | & | \\ | & | & \llcorner & \lrcorner & | }. \]

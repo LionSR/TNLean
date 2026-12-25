@@ -139,23 +139,16 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     Let $W:\mathbb C^m\to\mathbb C^{\mathcal C_{B^c}}$ be any linear map
     and let $u$ be a vector on the two left regions and the bond.
     Extending $u$ by $1\otimes W$ in the three-way cut and then reading it
-    on the chain gives the same vector as extending $U_m u$ in the cut at
-    $B$. For a chain configuration $c$, their common value is
-    \begin{align}
-        v(c)=\sum_{j=0}^{m-1}(U_m u)(c|_B,j)\,W(c|_{B^c},j). \notag
-    \end{align}
-    No isometry assumption on $W$ is needed.
+    on the chain gives the same vector as extending $U_m u$ in the cut at $B$:
+    \begin{tnmath}
+        \[ v = \tn[up={B,B^c}]{ | & W : gate, blue \\ U_m u & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     The three-way cut sends $c$ to $(r(c|_B),c|_{B^c})$.
-    If $C$ is the coefficient matrix of $U_m u$, its right extension
-    \begin{tnmath}
-        \[ v = \tn[up={B,B^c}]{ | & W : gate, blue \\ U_m u & } \]
-    \end{tnmath}
-    has coefficient matrix $CW^{\mathsf T}$. Expanding this product gives
-    the stated sum, which is also the value of $(1\otimes W)u$ in the
-    three-way coordinates.
+    If $C$ is the coefficient matrix of $U_m u$, both vectors have the coefficient matrix
+    $CW^{\mathsf T}$.
 \end{proof}
 
 \begin{definition}[The chosen trace-norm net]
@@ -556,10 +549,9 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     at $R=J=1$. This is the leading-vector conclusion of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial}, with a
     derived witness and an arbitrary sufficiently close boundary point.
-    The quantitative AKLV bound on $B_c$ is not formalized;
-    see~\cite{gap:lvv13_constant_bond}. The source's bound on the
-    cardinality of a finite net of boundary points is not part of this
-    statement; see~\cite{gap:lvv13_leading_net_point}.
+    For the quantitative AKLV bound on $B_c$
+    see~\cite{gap:lvv13_constant_bond}, and for the size of a finite net of boundary points
+    see~\cite{gap:lvv13_leading_net_point}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_hamiltonian_decomposition,thm:lvv_uniform_leading_bounds_library_bond}
@@ -592,7 +584,7 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     $W:\mathbb C^m\to\mathcal H_R$ and a unit vector
     $x\in\operatorname{Span}(S)\otimes\mathbb C^m$ with $w=(I\otimes W)x$.
     Put $\eta=c/(2L)$ and $Q=P_S\otimes I_m$.
-    For every matrix $X$ within trace-norm distance $\eta$ of the actual
+    For every matrix $X$ within trace-norm distance $\eta$ of the
     boundary state of $x$, let $\sigma$ be any global minimizer of
     $\operatorname{Re}\operatorname{tr}(\rho(H_L'\otimes I_m))$ among
     the density matrices satisfying
@@ -607,7 +599,7 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
         \operatorname{Re}\langle v,Hv\rangle & \le E_0+\Delta/12,\notag \\
         |\langle\Gamma,v\rangle|             & \ge11/12.\notag
     \end{align}
-    The quantification over $X$ is on the actual bond space
+    The quantification over $X$ is on the bond space
     $\mathbb C^m$, with $m\le B_c$. This is an auxiliary form of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial} using
     this bond bound; its relation to the quantitative AKLV bound
