@@ -366,75 +366,24 @@ theorem isPureOneLetterRFPViaTSUpToVirtualGauge_of_isBlockedGaugePhaseFixedPoint
             (Matrix.GeneralLinearGroup.map (starRingEnd ℂ) X)) :
               Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)⁻¹ by
     simpa [Matrix.coe_reindexAlgEquiv, doubledVirtualGauge] using hbase
-  rw [show (↑(Matrix.GeneralLinearGroup.kronecker X
-      (Matrix.GeneralLinearGroup.map (starRingEnd ℂ) X)) :
-      Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) =
-      (X : Matrix _ _ ℂ) ⊗ₖ (X : Matrix _ _ ℂ).map (starRingEnd ℂ) from rfl]
-  rw [Matrix.inv_kronecker]
-  rw [← Matrix.GeneralLinearGroup.coe_inv X]
-  change (A 0 ⊗ₖ (A 0).map (starRingEnd ℂ)) =
-    ((X : Matrix _ _ ℂ) ⊗ₖ (X : Matrix _ _ ℂ).map (starRingEnd ℂ)) *
-      ((A 0 ⊗ₖ (A 0).map (starRingEnd ℂ)) *
-        (A 0 ⊗ₖ (A 0).map (starRingEnd ℂ))) *
-      (((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ) ⊗ₖ
-        ((X : Matrix _ _ ℂ).map (starRingEnd ℂ))⁻¹)
-  repeat' rw [← Matrix.mul_kronecker_mul]
   have hmapinv : ((X : Matrix _ _ ℂ).map (starRingEnd ℂ))⁻¹ =
-      ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) := by
-    calc
-      ((X : Matrix _ _ ℂ).map (starRingEnd ℂ))⁻¹ =
-          (↑((Matrix.GeneralLinearGroup.map (starRingEnd ℂ) X)⁻¹) :
-            Matrix (Fin D) (Fin D) ℂ) :=
-        (Matrix.GeneralLinearGroup.coe_inv
-          (Matrix.GeneralLinearGroup.map (starRingEnd ℂ) X)).symm
-      _ = ↑(Matrix.GeneralLinearGroup.map (starRingEnd ℂ) (X⁻¹)) := by
-        rw [map_inv]
-      _ = ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) := rfl
-  rw [hmapinv]
-  have hblock : Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block A 2) 0 = A 0 * A 0 := by
-    change A 0 * (A 0 * 1) = A 0 * A 0
-    rw [Matrix.mul_one]
-  have hA0 : A 0 = ζ • ((X : Matrix _ _ ℂ) * (A 0 * A 0) *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ)) := by
-    have hAi := hA 0
-    rw [hblock] at hAi
-    exact hAi
-  have hmapG :
-      ((X : Matrix _ _ ℂ) * (A 0 * A 0) *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ)).map (starRingEnd ℂ) =
-        (X : Matrix _ _ ℂ).map (starRingEnd ℂ) *
-          ((A 0).map (starRingEnd ℂ) * (A 0).map (starRingEnd ℂ)) *
-          ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) := by
-    calc
-      ((X : Matrix _ _ ℂ) * (A 0 * A 0) *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ)).map (starRingEnd ℂ) =
-          ((X : Matrix _ _ ℂ) * (A 0 * A 0)).map (starRingEnd ℂ) *
-            ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) :=
-        (starRingEnd ℂ).mapMatrix.map_mul _ _
-      _ = ((X : Matrix _ _ ℂ).map (starRingEnd ℂ) *
-            (A 0 * A 0).map (starRingEnd ℂ)) *
-            ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) := by
-        congr 1
-        exact (starRingEnd ℂ).mapMatrix.map_mul _ _
-      _ = _ := by
-        congr 2
-        exact (starRingEnd ℂ).mapMatrix.map_mul _ _
-  rw [← hmapG]
-  conv_lhs => rw [hA0]
-  ext ⟨a, b⟩ ⟨c, d⟩
-  simp only [Matrix.kroneckerMap_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul]
-  let G : Matrix (Fin D) (Fin D) ℂ :=
-    (X : Matrix _ _ ℂ) * (A 0 * A 0) *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ)
-  change ζ * G a c * star (ζ * G b d) = G a c * star (G b d)
-  have hstar : star (ζ * G b d) = star ζ * star (G b d) :=
-    (starRingEnd ℂ).map_mul ζ (G b d)
-  rw [hstar]
-  calc
-    ζ * G a c * (star ζ * star (G b d)) =
-        (ζ * star ζ) * (G a c * star (G b d)) := by ring
-    _ = G a c * star (G b d) := by rw [hζ, one_mul]
-
+      (↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) :=
+    (Matrix.GeneralLinearGroup.coe_inv (Matrix.GeneralLinearGroup.map (starRingEnd ℂ) X)).symm.trans
+      (by rw [← map_inv]; rfl)
+  have hA0 : A 0 = ζ • ((X : Matrix _ _ ℂ) * (A 0 * A 0) * (↑(X⁻¹) : Matrix _ _ ℂ)) := by
+    simpa [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ] using hA 0
+  have hphase (G : Matrix (Fin D) (Fin D) ℂ) :
+      (ζ • G) ⊗ₖ (ζ • G).map (starRingEnd ℂ) = G ⊗ₖ G.map (starRingEnd ℂ) := by
+    ext ⟨a, b⟩ ⟨c, d⟩
+    simp only [Matrix.kroneckerMap_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, map_mul]
+    rw [← RCLike.star_def] at *
+    linear_combination (G a c * star (G b d)) * hζ
+  conv_lhs => rw [hA0, hphase]
+  change _ = ((X : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
+    (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) * _ *
+      ((X : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ))⁻¹
+  rw [Matrix.inv_kronecker, hmapinv, ← Matrix.GeneralLinearGroup.coe_inv X]
+  simp only [Matrix.map_mul, Matrix.mul_kronecker_mul]
 
 /-- The cube-phase tensor satisfies equation `RFP-gauge` in arXiv:1606.00608,
 lines 2100--2107, with a unit MPS amplitude phase. -/

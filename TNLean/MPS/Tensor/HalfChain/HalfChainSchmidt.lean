@@ -11,8 +11,8 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring
@@ -256,41 +256,13 @@ theorem exists_geometric_bound_halfChainGram_sub_fixedPointProj
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
       ‖halfChainGram A L p q -
         fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1‖ ≤ C * r ^ L := by
-  set N := Kraus.mapLM (ι := Fin d) (n := Fin D) A - fixedPointProj Λ htr with hN
-  set T := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) N with hT
-  obtain ⟨C, r, hC, hr0, hr1, hbound⟩ :=
-    geometric_bound_of_spectralRadius_lt_one T (by simpa [hT, hN] using hgap)
-  refine ⟨C, r, hC, hr0, hr1, fun L hL p q => ?_⟩
-  have hpow : (Kraus.mapLM (ι := Fin d) (n := Fin D) A) ^ L = fixedPointProj Λ htr + N ^ L :=
-    pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) (ρ := Λ) htr hTP hΛ hL
-  have hentry : halfChainGram A L p q -
-      fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1 =
-      ((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1 := by
-    rw [halfChainGram_apply_eq_transferMap_pow, hpow]
-    simp [Matrix.add_apply]
-  rw [hentry]
-  have hentry_le : ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖ ≤
-      ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ := by
-    have hsum := Matrix.sum_column_norm_sq_le_norm_sq ((N ^ L) (Matrix.single q.2 p.2 1)) p.1
-    have hterm : ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖ ^ 2 ≤
-        ∑ k, ‖((N ^ L) (Matrix.single q.2 p.2 1)) k p.1‖ ^ 2 :=
-      Finset.single_le_sum
-        (f := fun k => ‖((N ^ L) (Matrix.single q.2 p.2 1)) k p.1‖ ^ 2)
-        (fun k _ => sq_nonneg _) (Finset.mem_univ q.1)
-    nlinarith only [hsum, hterm, norm_nonneg ((N ^ L) (Matrix.single q.2 p.2 1))]
-  have hop : ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ ≤ ‖T ^ L‖ := by
-    have happly : (N ^ L) (Matrix.single q.2 p.2 1) = (T ^ L) (Matrix.single q.2 p.2 1) := by
-      rw [hT, ← map_pow]
-      rfl
-    calc ‖(N ^ L) (Matrix.single q.2 p.2 1)‖
-        = ‖(T ^ L) (Matrix.single q.2 p.2 1)‖ := by rw [happly]
-      _ ≤ ‖T ^ L‖ * ‖(Matrix.single q.2 p.2 1 : Matrix (Fin D) (Fin D) ℂ)‖ :=
-          (T ^ L).le_opNorm _
-      _ = ‖T ^ L‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
-  calc ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖
-      ≤ ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ := hentry_le
-    _ ≤ ‖T ^ L‖ := hop
-    _ ≤ C * r ^ L := hbound L
+  obtain ⟨C, r, hC, hr0, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
+    (mul_fixedPointProj htr hΛ) (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) hgap
+  refine ⟨C, r, hC, hr0, hr1, fun L _ p q => ?_⟩
+  rw [halfChainGram_apply_eq_transferMap_pow, ← Matrix.sub_apply, ← LinearMap.sub_apply]
+  refine (Matrix.norm_apply_le_l2_opNorm _ _ _).trans ((ContinuousLinearMap.le_of_opNorm_le _
+    (hbound L) (Matrix.single q.2 p.2 1)).trans_eq ?_)
+  rw [Matrix.l2_opNorm_single_one, mul_one]
 
 /-- For a diagonal fixed point
 \(\Lambda = \mathrm{diag}(\lambda_1, \ldots, \lambda_D)\) the limiting Gram

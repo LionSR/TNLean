@@ -21,7 +21,6 @@ follow from these positions.
 
 * `MPSTensor.flagEntry`: the entries prescribed on and below the diagonal blocks.
 * `MPSTensor.MultiBlockCompression.ofRingFlag`: the compression datum of a flag-adapted basis.
-* `MPSTensor.oneSlotPos`: the block positions of a compression with one target.
 
 ## Main results
 
@@ -137,10 +136,6 @@ theorem remainder_ofRingFlag (i : α) :
     Matrix.complexOfRing_sum, Matrix.complexOfRing_mul]
 
 end MultiBlockCompression
-
-/-- The block positions of a compression with one target of bond dimension `n`: the target first,
-then the zero slots in order. -/
-abbrev oneSlotPos (n : ℕ) {z : ℕ} : BlockIndex oneSlot z → ℕ := Sum.elim (fun _ => 0) fun t => n + t
 
 end FlagGauge
 

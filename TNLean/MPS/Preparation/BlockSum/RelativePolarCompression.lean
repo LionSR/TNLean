@@ -357,19 +357,12 @@ theorem exists_relative_diagonal_deficit_le
   let α := (Kraus.mixedMapLM (ofPhysicalMatrixLM (H j))
     (fixedPointTensor (σ j)) (σ j)).trace
   have hnonneg : 0 ≤ α := relative_diagonal_nonneg hι hdisj μ q j hσ
-  have hnorm : α.re = ‖α‖ := by
-    simpa using congrArg Complex.re (Complex.eq_coe_norm_of_nonneg hnonneg)
-  have hcoef : α = (α.re : ℂ) := by
-    rw [hnorm]
-    exact Complex.eq_coe_norm_of_nonneg hnonneg
+  have hnorm : α.re = ‖α‖ := Complex.re_eq_norm.2 hnonneg
   obtain ⟨hre, hgeom⟩ := relative_diagonal_geometry hι hdisj μ hq j hσ htr hfix
   change α.re ≤ 1 at hre
   have hnormsub : ‖1 - α‖ = 1 - α.re := by
-    calc
-      _ = ‖((1 - α.re : ℝ) : ℂ)‖ := by
-        rw [Complex.ofReal_sub, Complex.ofReal_one, hcoef]
-        simp only [Complex.ofReal_re]
-      _ = _ := Complex.norm_of_nonneg (sub_nonneg.mpr hre)
+    rw [← Complex.re_eq_norm.2 (sub_nonneg.2 (Complex.le_def.2
+      ⟨hre, (Complex.nonneg_iff.1 hnonneg).2.symm⟩)), Complex.sub_re, Complex.one_re]
   have hlim : ofPhysicalMatrixLM (Hinf j) = fixedPointTensor (σ j) := by
     dsimp only [Hinf]
     rw [relativeRowLimit_self hι hdisj]
@@ -569,11 +562,7 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
   obtain ⟨ha, hdeficit⟩ := hdef μ q hq δ hrow
   change ‖α‖ ≤ 1 at ha
   change ‖1 - α‖ ≤ Ca * δ ^ 2 at hdeficit
-  have hcoef : α = (α.re : ℂ) := by
-    have hnorm : α.re = ‖α‖ := by
-      simpa using congrArg Complex.re (Complex.eq_coe_norm_of_nonneg hα0)
-    rw [hnorm]
-    exact Complex.eq_coe_norm_of_nonneg hα0
+  have hcoef : α = (α.re : ℂ) := Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hα0)
   have hre : α.re ≤ 1 := (Complex.re_le_norm α).trans ha
   have hαsq : 1 - α.re ≤ (t * δ) ^ 2 := by
     calc

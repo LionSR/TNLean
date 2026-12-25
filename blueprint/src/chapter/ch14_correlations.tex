@@ -295,6 +295,37 @@ The qualitative bound $\rho_{\spec}(\E_A-P)<1$ for primitive channels
 admits quantitative refinements in terms of geometric constants and decay rates
 for the transfer map $\E_A$.
 
+\begin{lemma}[Powers of a map with an absorbing projection]
+    \label{lem:powers_absorbing_projection}
+    \lean{pow_sub_eq_sub_pow_mul_one_sub, sub_pow_eq_pow_sub_of_ne_zero,
+        exists_norm_pow_sub_le_of_spectralRadius_lt,
+        exists_norm_pow_sub_le_of_spectralRadius_lt_one,
+        mul_fixedPointProj, fixedPointProj_mul}
+    \leanok
+    Let $a$ and $p$ be elements of a ring with $ap=pa=p$ and $p^2=p$. Then
+    \begin{align}
+        a^n-p & =(a-p)^n(1-p)\quad(n\ge 0), &
+        (a-p)^n & =a^n-p\quad(n\ge 1).
+        \notag
+    \end{align}
+    If $a$ and $p$ are endomorphisms of a finite-dimensional complex normed space,
+    then for every $r>\rho_{\spec}(a-p)$ there is $C>0$ with $\|a^n-p\|\le Cr^n$ for
+    all $n\ge 0$. In particular, if $\rho_{\spec}(a-p)<1$, some $0<r<1$ has this
+    property.
+
+    A trace-preserving linear map $E$ on $\MN{D}$ with $E(\rho)=\rho$ and
+    $\tr(\rho)\ne 0$ satisfies $EP=PE=P$ for the projection
+    $P(X)=\tr(X)\tr(\rho)^{-1}\rho$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Induction on $n$ gives $pa^n=p$ and then the first identity. For $n\ge 1$ the
+    factor $1-p$ is absorbed, since $(a-p)p=0$. The Gelfand formula bounds
+    $\|(a-p)^n\|$ by a multiple of $r^n$, and multiplication by $1-p$ changes only
+    the constant. The last statement is a direct computation.
+\end{proof}
+
 \begin{lemma}[Exponential convergence of injective primitive channels]%
     \label{thm:exponential_convergence_primitive}
     \lean{MPSTensor.exponential_convergence_of_primitive}
@@ -322,6 +353,7 @@ for the transfer map $\E_A$.
 
 \begin{proof}
     \leanok
+    \uses{lem:powers_absorbing_projection}
     Injectivity implies primitivity of the transfer map, so the primitive
     transfer-map gap theorem gives the complementary spectral-radius bound
     $\rho_{\spec}(\E_A-P)<1$. For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$,
