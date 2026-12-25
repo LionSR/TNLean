@@ -34,17 +34,25 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X Y : Type*} {p q : ℕ}
 
-/-- The global product of actual head-tail bond maps, in numbered physical
-coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
-def graphNumberedBondMatrix
+/-- The global product of actual head-tail bond maps, one for each edge, in numbered
+physical coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
+def graphNumberedBondFamilyMatrix
     (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Matrix (Y × Y) (X × X) ℂ) : Matrix (V → Fin q) (V → Fin p) ℂ :=
+    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) : Matrix (V → Fin q) (V → Fin p) ℂ :=
   fun τ σ => ∏ f : Edge Γ,
-    F ((eY f.val.2).symm (τ f.val.2) (edgeRightIncident f),
+    F f ((eY f.val.2).symm (τ f.val.2) (edgeRightIncident f),
         (eY f.val.1).symm (τ f.val.1) (edgeLeftIncident f))
       ((eX f.val.2).symm (σ f.val.2) (edgeRightIncident f),
         (eX f.val.1).symm (σ f.val.1) (edgeLeftIncident f))
+
+/-- The global product of one head-tail bond map, in numbered physical
+coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
+abbrev graphNumberedBondMatrix
+    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
+    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
+    (F : Matrix (Y × Y) (X × X) ℂ) : Matrix (V → Fin q) (V → Fin p) ℂ :=
+  graphNumberedBondFamilyMatrix eX eY fun _ => F
 
 /-- Regroup numbered regional configurations into crossing endpoints and
 internal head-tail pairs. Source: SCP10, Section 7, lines 2977–3019. -/
@@ -72,21 +80,22 @@ def regionOutsideBoundaryEndpoint
 
 /-- Fixing the exterior endpoints of a bond leaves a matrix on its inside
 endpoint, with the original head-tail orientation retained. -/
-def graphBoundaryBondMatrix (F : Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
+def graphBoundaryBondFamilyMatrix (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
     (γY : RegionBoundaryEdge Γ R → Y) (γX : RegionBoundaryEdge Γ R → X)
     (f : RegionBoundaryEdge Γ R) : Matrix Y X ℂ :=
-  fun y x => if f.val.val.1 ∈ R then F (γY f, y) (γX f, x)
-    else F (y, γY f) (x, γX f)
+  fun y x => if f.val.val.1 ∈ R then F f.val (γY f, y) (γX f, x)
+    else F f.val (y, γY f) (x, γX f)
 
 /-- Bonds wholly outside a region contribute this scalar to its operator block. -/
-def graphExteriorBondCoefficient
+def graphExteriorBondFamilyCoefficient
     (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
+    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
     (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
     (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R)) : ℂ :=
   ∏ f : RegionOutsideEdge Γ R,
-    F ((eY f.val.val.2).symm (τ ⟨f.val.val.2, by simp [f.property.2]⟩) (edgeRightIncident f.val),
+    F f.val ((eY f.val.val.2).symm (τ ⟨f.val.val.2, by simp [f.property.2]⟩)
+      (edgeRightIncident f.val),
         (eY f.val.val.1).symm (τ ⟨f.val.val.1, by simp [f.property.1]⟩) (edgeLeftIncident f.val))
       ((eX f.val.val.2).symm (σ ⟨f.val.val.2, by simp [f.property.2]⟩) (edgeRightIncident f.val),
         (eX f.val.val.1).symm (σ ⟨f.val.val.1, by simp [f.property.1]⟩) (edgeLeftIncident f.val))
@@ -115,23 +124,23 @@ theorem prod_edge_eq_exterior_boundary_internal (R : Finset V) (w : Edge Γ → 
 /-- Every block of the actual global bond product is the exterior scalar
  times the mixed product of its crossing and internal factors.
 Source: SCP10, Section 7, lines 2977–3019. -/
-theorem regionOperatorBlock_graphNumberedBondMatrix
+theorem regionOperatorBlock_graphNumberedBondFamilyMatrix
     (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
+    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
     (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
     (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R))
     (y : RegionPhysicalConfig (d := q) R) (x : RegionPhysicalConfig (d := p) R) :
-    regionOperatorBlock R (graphNumberedBondMatrix eX eY F) τ σ y x =
-      graphExteriorBondCoefficient eX eY F R τ σ *
+    regionOperatorBlock R (graphNumberedBondFamilyMatrix eX eY F) τ σ y x =
+      graphExteriorBondFamilyCoefficient eX eY F R τ σ *
         mixedPhysicalProductMatrix
-          (graphBoundaryBondMatrix F R (regionOutsideBoundaryEndpoint eY R τ)
-            (regionOutsideBoundaryEndpoint eX R σ)) (fun _ : RegionInternalEdge Γ R => F)
+          (graphBoundaryBondFamilyMatrix F R (regionOutsideBoundaryEndpoint eY R τ)
+            (regionOutsideBoundaryEndpoint eX R σ)) (fun f : RegionInternalEdge Γ R => F f.val)
           (regionBondConfigEquiv eY R y) (regionBondConfigEquiv eX R x) := by
   classical
-  unfold regionOperatorBlock graphNumberedBondMatrix
+  unfold regionOperatorBlock graphNumberedBondFamilyMatrix
   rw [prod_edge_eq_exterior_boundary_internal R]
-  unfold graphExteriorBondCoefficient mixedPhysicalProductMatrix
+  unfold graphExteriorBondFamilyCoefficient mixedPhysicalProductMatrix
   congr 1
   · apply Finset.prod_congr rfl
     intro f _
@@ -141,13 +150,13 @@ theorem regionOperatorBlock_graphNumberedBondMatrix
       intro f _
       by_cases ht : f.val.val.1 ∈ R
       · have hh : f.val.val.2 ∉ R := (f.property.resolve_right (fun h => h.1 ht)).2
-        simp only [graphBoundaryBondMatrix, ht, ite_true, regionOutsideBoundaryEndpoint,
+        simp only [graphBoundaryBondFamilyMatrix, ht, ite_true, regionOutsideBoundaryEndpoint,
           dite_true, regionBondConfigEquiv, Equiv.trans_apply,
           Equiv.piCongrRight_apply, Pi.map_apply,
           Equiv.coe_fn_mk, regionHalfEdgeLabelEquiv_apply_boundary_tail R _ f ht,
           assembleRegionσ, hh, dite_false]
       · have hh : f.val.val.2 ∈ R := (f.property.resolve_left (fun h => ht h.1)).2
-        simp only [graphBoundaryBondMatrix, ht, ite_false, regionOutsideBoundaryEndpoint,
+        simp only [graphBoundaryBondFamilyMatrix, ht, ite_false, regionOutsideBoundaryEndpoint,
           dite_false, regionBondConfigEquiv, Equiv.trans_apply,
           Equiv.piCongrRight_apply, Pi.map_apply,
           Equiv.coe_fn_mk, regionHalfEdgeLabelEquiv_apply_boundary_head R _ f hh,
@@ -162,14 +171,23 @@ theorem regionOperatorBlock_graphNumberedBondMatrix
 
 /-- The adjoint reverses each actual bond map. -/
 @[simp]
+theorem graphNumberedBondFamilyMatrix_conjTranspose
+    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
+    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
+    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) :
+    (graphNumberedBondFamilyMatrix eX eY F).conjTranspose =
+      graphNumberedBondFamilyMatrix eY eX (fun f => (F f).conjTranspose) := by
+  ext σ τ
+  simp only [graphNumberedBondFamilyMatrix, Matrix.conjTranspose_apply, star_prod]
+
+/-- The adjoint reverses a single bond map applied on every edge. -/
 theorem graphNumberedBondMatrix_conjTranspose
     (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
     (F : Matrix (Y × Y) (X × X) ℂ) :
     (graphNumberedBondMatrix eX eY F).conjTranspose =
-      graphNumberedBondMatrix eY eX F.conjTranspose := by
-  ext σ τ
-  simp only [graphNumberedBondMatrix, Matrix.conjTranspose_apply, star_prod]
+      graphNumberedBondMatrix eY eX F.conjTranspose :=
+  graphNumberedBondFamilyMatrix_conjTranspose eX eY fun _ => F
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- The inverse regional coordinate change assigns the crossing registers
@@ -219,10 +237,10 @@ theorem graphBoundaryBondMatrix_fullMultiplicityBondMap (R : Finset V)
     (γY : RegionBoundaryEdge Γ R → Σ i, ν i × μ i)
     (γX : RegionBoundaryEdge Γ R → Σ i, ν i) (f : RegionBoundaryEdge Γ R)
     (y : Σ i, ν i × μ i) (x : Σ i, ν i) :
-    graphBoundaryBondMatrix (fullMultiplicityBondMap ν μ) R γY γX f y x =
+    graphBoundaryBondFamilyMatrix (fun _ => fullMultiplicityBondMap ν μ) R γY γX f y x =
       (if multiplicityEndpointBase ν μ (γY f) = γX f then (1 : ℂ) else 0) *
         multiplicityBoundaryMap ν μ (fun _ => 1) (γY f) y x := by
-  unfold graphBoundaryBondMatrix
+  unfold graphBoundaryBondFamilyMatrix
   by_cases ht : f.val.val.1 ∈ R
   · rw [ite_eq_left ht]
     exact fullMultiplicityBondMap_fixed_head ν μ _ _ _ _
@@ -238,7 +256,7 @@ def graphMultiplicityBlockCoefficient
     (R : Finset V)
     (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
     (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R)) : ℂ :=
-  graphExteriorBondCoefficient eX eY (fullMultiplicityBondMap ν μ) R τ σ *
+  graphExteriorBondFamilyCoefficient eX eY (fun _ => fullMultiplicityBondMap ν μ) R τ σ *
     ∏ f : RegionBoundaryEdge Γ R,
       if multiplicityEndpointBase ν μ (regionOutsideBoundaryEndpoint eY R τ f) =
           regionOutsideBoundaryEndpoint eX R σ f then 1 else 0
@@ -263,7 +281,7 @@ theorem regionOperatorBlock_fullMultiplicityBondMap
             (regionOutsideBoundaryEndpoint eY R τ f))
           (fun _ : RegionInternalEdge Γ R => fullMultiplicityBondMap ν μ)
           (regionBondConfigEquiv eY R y) (regionBondConfigEquiv eX R x) := by
-  rw [regionOperatorBlock_graphNumberedBondMatrix]
+  rw [regionOperatorBlock_graphNumberedBondFamilyMatrix]
   simp only [mixedPhysicalProductMatrix, graphBoundaryBondMatrix_fullMultiplicityBondMap,
     Finset.prod_mul_distrib, graphMultiplicityBlockCoefficient, mul_assoc]
 

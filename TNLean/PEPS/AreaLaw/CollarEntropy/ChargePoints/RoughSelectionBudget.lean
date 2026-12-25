@@ -49,14 +49,7 @@ theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
     ∀ {I : Type} [Fintype I] [LinearOrder I]
         {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
         (S : CollarScan ↥Λ I), max (truncationEntropyThreshold q g Cvol) 2 ≤ S.n →
-        ∀ (_hgraph : S.graph = planeDomainGraph Λ)
-          (_hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-          (hm : 0 < S.m) (hM : 0 < S.M)
-          (a : ℝ) (_ha : 0 < a) (_hr : S.r₀ ≤ S.D)
-          (_hDpos : 1 ≤ S.D) (_hD : 4 * S.D ≤ S.m)
-          (L : ℕ) (_hL : 8 * S.K * S.m ≤ L)
-          (_hrows : ∀ j : ℕ, 1 ≤ j → j ≤ L →
-            (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n)
+        ∀ (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (_ha : 0 < a) (L : ℕ) (_hS : S.PrefixGeometry hT L)
           (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → ‖Ωt‖ = 1 →
           ((S.truncationSet L).card : ℝ) ≤ Cvol * (S.n : ℝ) ^ 2 →
           Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
@@ -76,29 +69,15 @@ theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
           let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
           0 < z →
           let d := E.card
-          let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-          let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
-            replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
           (∀ k : ℕ, 0 < k →
             ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
               globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
           HasTypicalLabelMass Ωt X E ell →
-          ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
-            Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
-            ∀ᶠ k : ℕ in atTop,
-              let Ninitial := Transport.filteredNormSq
-                ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) (pre k)
-              let Nfinal := Transport.filteredNormSq
-                ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) (pre k)
-              0 < Nfinal ∧ (Real.log Ninitial - Real.log Nfinal) / (k : ℝ) ≤
-                2 * Real.log (d : ℝ) - Real.log z + a * (S.K : ℝ) *
-                  (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
-                    roughEndpointRemainder d c S.K Ci k := by
+          S.HasRoughEndpointBudget hm hM a Ωt E ell Bsh := by
   classical
   let N := truncationEntropyThreshold q g Cvol
-  intro I _ _ Λ T hT S hn hgraph hdepth hm hM a ha hr hDpos hD L hL hrows
-    Ω Ωt hΩ hΩt hcard hdist Ce e hsource E ell Bsh X β z hz d n pre hpre hmass
-  have hnpos : 0 < S.n := by have := (le_max_right N 2).trans hn; omega
+  intro I _ _ Λ T hT S hn hm hM a ha L hS Ω Ωt hΩ hΩt hcard hdist Ce e hsource E ell Bsh X β z hz d
+      hpre hmass
   have htransfer := regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le
     q hq g Cvol hg ((le_max_left N 2).trans hn)
   have hcard' : ((depthPrefix S.A S.depth (L : ℤ)).card : ℝ) ≤
@@ -110,8 +89,8 @@ theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
     simpa only using
       htransfer Λ Ω Ωt hΩ hΩt S.A S.depth L hcard' hdist Ce e hsource
         j.val (Nat.le_of_lt_succ j.isLt)
-  exact eventually_actualScan_suppliedPrevector_endpoint_budget hT S hgraph hdepth
-    hm hM a ha hnpos hr hDpos hD L hL hrows Ωt hΩt E ell Bsh hsh hz hpre hmass
+  exact eventually_actualScan_suppliedPrevector_endpoint_budget hT S hm hM a ha L hS Ωt hΩt E ell
+      Bsh hsh hz hpre hmass
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 

@@ -46,7 +46,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
     \leanok
     \uses{thm:hastings05_energy_nearby,thm:hastings05_normalization_one}
     If an orthogonal projection $Q$ and $\|\Psi\|=1$ satisfy
-    $\|Q\Psi-\Psi\|\le b<1$, then $\phi=Q\Psi/\|Q\Psi\|$ satisfies $\|\phi\|=1$,
+    $\|Q\Psi-\Psi\|\le b<1$, then there is $\phi$ with $\|\phi\|=1$,
     $Q\phi=\phi$, $\|\phi-\Psi\|\le2b$, and for every $M$,
     \begin{align}
         \operatorname{Re}\langle\phi,M\phi\rangle
@@ -61,7 +61,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 \begin{proof}
     \leanok
     \uses{thm:hastings05_energy_nearby,thm:hastings05_normalization_one}
-    Since $\|Q\Psi\|\ge1-b>0$, combine
+    Take $\phi=Q\Psi/\|Q\Psi\|$, where $\|Q\Psi\|\ge1-b>0$, and combine
     Lemmas~\ref{thm:hastings05_normalization_one}
     and~\ref{thm:hastings05_energy_nearby}.
 \end{proof}

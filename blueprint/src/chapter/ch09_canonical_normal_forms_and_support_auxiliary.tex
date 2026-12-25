@@ -461,19 +461,20 @@ canonical form.
     \end{align}
     These isometries also realize the blocked corner letters
     $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
-    \begin{proof}\leanok
-        \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-        Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
-        $\E_{A^\dagger}$, provides projections $P_k$ satisfying
-        $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
-        $(\E_{A^\dagger})^m(P_k)=P_k$, and
-        $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$ shows that each $P_k$ is
-        fixed by the adjoint transfer map of $A^{[m]}$. Applying
-        Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
-        that blocked tensor gives the compressed sector tensors and the
-        support isometries in (\ref{eq:canonical_cyclic_isometries}).
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
+    $\E_{A^\dagger}$, provides projections $P_k$ satisfying
+    $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
+    $(\E_{A^\dagger})^m(P_k)=P_k$, and
+    $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$ shows that each $P_k$ is
+    fixed by the adjoint transfer map of $A^{[m]}$. Applying
+    Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
+    that blocked tensor gives the compressed sector tensors and the
+    support isometries in (\ref{eq:canonical_cyclic_isometries}).
+\end{proof}
 
 \subsection{Reduction to primitive blocks}%
 \label{sec:reduction_to_normal_form}
@@ -626,6 +627,9 @@ refines them into primitive irreducible blocks.
 
 \begin{proof}\leanok
     \uses{thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
+    Split off invariant subspaces until every block is irreducible, and then
+    normalize each block separately.
+
     As in \cite[Theorem~4]{PerezGarcia2007Matrix}, strict dimension induction
     produces the nonzero irreducible decomposition. On a nonzero
     current block, Perron--Frobenius gives a positive semidefinite eigenvector

@@ -116,6 +116,23 @@ assumed.
     every other label. Summing over $k$ gives every element of the product.
 \end{proof}
 
+\begin{lemma}[Propagation of a simultaneous word span]
+    \label{thm:block_word_span_propagation}
+    \lean{MPSTensor.wordTupleSpanTop_of_ge}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    If the word tuples of length $S>0$ of a finite family of tensors
+    $A^0,\ldots,A^{r-1}$ span the product matrix algebra, then so do its word
+    tuples of every length $n\geq S$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let the span be full at a length $n\geq1$. A tuple which is a combination of
+    words of length $n$ is $\sum_i(A^{0,i}Y^0_i,\ldots,A^{r-1,i}Y^{r-1}_i)$ for
+    some tuples $Y_i$. Each $Y_i$ is a combination of words of length $n$, so the
+    given tuple is a combination of words of length $n+1$.
+\end{proof}
+
 \begin{lemma}[Simultaneous product span of distinct blocks]%
     \label{lem:pgvwc07_block_tuple_span}
     \lean{MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective,

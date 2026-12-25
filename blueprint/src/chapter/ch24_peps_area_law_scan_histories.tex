@@ -669,7 +669,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For finite nonempty $T$ and $d(x)=\operatorname{dist}_\infty(x,T)$, set
     \begin{align}
         R_j & =\{x\in A:d(x)\le j\},   &
-        Q_j & =\{x\in A:0<d(x)\le j\}, &
+        Q_j & =\{x\in A:0<d(x)\le j\}, \notag \\
         U   & =P_0\cap\{d>0\},         &
         UY  & =(P_0\cup Y)\cap\{d>0\}.
         \label{eq:al_scan_comparison_prefixes}
@@ -1928,7 +1928,8 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[One cut bound for every physical status]
     \label{thm:al_scan_common_status_budget}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_statusMarginal_cutLogBudget_le_log}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginalBudgetConstant_pos,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginal_cutLogBudget_le_log}
     \leanok
     \uses{thm:al_scan_nonfar_compact,def:al_scan_status_marginals,thm:al_scan_status_cuts,thm:al_lattice_crossing_budget,thm:al_exact_cut_budget}
     Fix $q\ge1$, interaction range $R$, and $C_r\ge0$. There exists $C_B>0$

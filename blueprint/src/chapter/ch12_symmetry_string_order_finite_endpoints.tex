@@ -36,8 +36,9 @@ length is an arbitrary $N\in\N$, not a multiple of the endpoint support.
     form an increasing chain $S_\ell\subseteq S_{\ell+1}$ by stationarity. Equality at one step
     propagates through the recurrence
     $S_{\ell+1}=\sum_{i,j}A_iS_\ell A_j^\dagger$.
-    By Lemma~\ref{thm:physical_observable_word_span_mul}, normality and
-    invertibility of $\Omega$ make one of these spaces all of $\MN{D}$. A dimension argument therefore gives $S_{D^2}=\MN{D}$.
+    Normality makes the words of some length $\ell$ span $\MN{D}$; expanding $M$
+    and $N$ in these words puts every $M\Omega N^\dagger$ in $S_\ell(\Omega)$,
+    which is therefore all of $\MN{D}$, since $\Omega$ is invertible. A dimension argument therefore gives $S_{D^2}=\MN{D}$.
     The coefficients of a spanning expansion are the entries of $O$ in
     (\ref{eq:physical_block_transfer}).
 \end{proof}

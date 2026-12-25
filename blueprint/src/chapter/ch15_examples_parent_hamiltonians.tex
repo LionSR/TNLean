@@ -591,9 +591,12 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_source_normal,thm:mpv_ne_zero_blk_injective,thm:gauge_invariance,lem:mpv_smul,thm:cluster_source_stabilizer_chain_ground_space,thm:chain_ground_space_eq_mpv_normal,lem:cluster_stabilizer_parent_interaction,lem:cluster_hamiltonian_ground_space_and_gap}
-    Applying $\sigma^z$ at every site changes every stabilizer eigenvalue from
-    $+1$ to $-1$. To relate $\ket{V^{(N)}(A_{\mathrm{cl}})}$ to
-    $\ket{V^{(N)}(A_{\mathrm{src}})}$, let
+    The two tensors differ by a gauge, the factor $\sqrt2$, and the sign
+    $(-1)^t$, which is the action of $\sigma^z$. So $U$ relates the two vectors.
+    Up to a shift and a factor $2$, $H$ is the parent Hamiltonian of
+    $A_{\mathrm{src}}$, which gives the ground space.
+
+    To relate the vectors, let
     \begin{align}
         G=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad
         G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.\notag
@@ -611,13 +614,10 @@ eigenspace.
         G\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)G^{-1}.
         \label{eq:cluster_source_product}
     \end{align}
-    Taking the trace in (\ref{eq:cluster_source_product}) and using
-    $\operatorname{tr}(GBG^{-1})=\operatorname{tr}(B)$ gives
+    Taking the trace in (\ref{eq:cluster_source_product}), where $G$ and $G^{-1}$
+    cancel by cyclicity, gives
     \begin{align}
         V^{(N)}(A_{\mathrm{src}})_s
-         & =\operatorname{tr}\bigl(A_{\mathrm{src}}^{s_0}\cdots A_{\mathrm{src}}^{s_{N-1}}\bigr)\notag \\
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}
-        \operatorname{tr}\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)\notag       \\
          & =(\sqrt2)^N(-1)^{\sum_j s_j}V^{(N)}(A_{\mathrm{cl}})_s.\notag
     \end{align}
     The parity factor is precisely the action of $U$ on the coefficient at
@@ -763,6 +763,11 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{lem:shifted_parent_hamiltonian,lem:cluster_stabilizer_parent_interaction,thm:cluster_normal,thm:parent_hamiltonian_unique_gs,thm:cluster_stabilizer_unique_gs,thm:mpv_ne_zero_blk_injective,thm:aklt_polynomial_ground_state}
+    Up to a shift and a factor $2$, the Hamiltonian is a sum of commuting
+    projections, so its spectrum lies in $-N+2\{0,\ldots,N\}$. The ground space is
+    known from the parent Hamiltonian, and a single $\sigma^z$ applied to the
+    cluster state violates exactly one stabilizer.
+
     Placing the Hermitian three-site operator $-K$ on each cyclic window
     $(i, i + 1, i + 2)$ gives the Hermitian operator $-K_i$, so
     $H_{\mathrm{cluster}, N} = -\sum_i K_i$. Summing
@@ -787,16 +792,11 @@ eigenspace.
     the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
     $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
 
-    Let $\{P_i\}_{i \in S}$ be any finite family of pairwise commuting
-    idempotents. By induction on $|S|$, every eigenvalue $\lambda$ of
-    $\sum_{i \in S} P_i$ is an integer $k \in \{0, \ldots, |S|\}$: for
-    $S = \varnothing$ the only eigenvalue is $0$, and for
-    $S = \{a\} \cup S'$ with $a \notin S'$ and $T = \sum_{i \in S'} P_i$,
-    if $(P_a + T)v = \lambda v$ with $v \neq 0$, then either $P_a v \neq 0$
-    and $T(P_a v) = P_a(Tv) = P_a(\lambda v - P_a v) = (\lambda - 1) P_a v$,
-    so $\lambda - 1 \in \{0, \ldots, |S'|\}$, or $P_a v = 0$ and
-    $Tv = \lambda v$, so $\lambda \in \{0, \ldots, |S'|\}$. Applying this to
-    the commuting orthogonal projectors $P_i$ in
+    The eigenvalues of a sum of $n$ commuting idempotents are integers in
+    $\{0,\ldots,n\}$, by induction on $n$. Let $P$ be one of them, $T$ the sum of
+    the others, and $(P+T)v=\lambda v$ with $v\ne0$. If $Pv\ne0$, then $Pv$ is an
+    eigenvector of $T$ with eigenvalue $\lambda-1$; if $Pv=0$, then $Tv=\lambda v$.
+    Applying this to the projections $P_i$ in
     (\ref{eq:cluster_hamiltonian_parent_sum}) shows that every eigenvalue of
     $H_{\mathrm{cluster}, N}$ equals $-N + 2k$ for some $0 \le k \le N$. In
     particular, every eigenvalue different from $-N$ is at least $-N + 2$, so
@@ -938,11 +938,15 @@ eigenspace.
         \Gamma_3(X)
          & = c^3(X_{00}-X_{11})\ket{000}
         + c^2b\,X_{10}\bigl(\ket{001}-\ket{010}+\ket{100}\bigr)
+        \notag                           \\
+         & \quad
         - c^2b\,X_{01}\bigl(\ket{002}-\ket{020}+\ket{200}\bigr)
         \notag                           \\
          & \quad
         + cb^2X_{00}\bigl(\ket{102}-\ket{012}-\ket{120}\bigr)
         + cb^2X_{11}\bigl(\ket{021}-\ket{201}+\ket{210}\bigr)
+        \notag                           \\
+         & \quad
         - b^3X_{10}\ket{121}
         + b^3X_{01}\ket{212}.
         \label{eq:aklt_gamma_three}
@@ -979,10 +983,7 @@ eigenspace.
     As noted in \cite[line~2095]{Cirac2021Matrix}, the two-site parent
     Hamiltonian therefore has a unique ground state, the AKLT state being
     nonzero and spanning its ground space at energy $0$, even though the AKLT
-    tensor becomes injective only after blocking $L_0 = 2$ sites. On two
-    periodic sites the two-site chain ground space is
-    $\mathcal G_2(A_{\mathrm{AKLT}})$ itself, so the condition $N\ge3$ is
-    necessary.
+    tensor becomes injective only after blocking $L_0 = 2$ sites.
 \end{lemma}
 
 \begin{proof}
@@ -1006,6 +1007,10 @@ eigenspace.
     $V^{(N)}(A_{\mathrm{AKLT}})\ne0$, so
     $\dim\mathcal G_{N,2}(A_{\mathrm{AKLT}}) = 1$.
 \end{proof}
+
+On two periodic sites the two-site chain ground space is
+$\mathcal G_2(A_{\mathrm{AKLT}})$ itself, so the condition $N\ge3$ in
+Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
 
 \begin{lemma}[Fourfold open-boundary degeneracy of the AKLT chain]
     \label{thm:aklt_open_ground_space}
