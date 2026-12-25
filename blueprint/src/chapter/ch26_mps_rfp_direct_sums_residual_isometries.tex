@@ -454,11 +454,9 @@
     \cite[Corollary~3.12]{Cirac2016MPDO_arXiv}
     (Definition~\ref{def:is_residual_isometry_family}) across the distinct
     normal blocks.
-    % Scope restriction: the Lean theorem takes the per-block normality,
-    % irreducibility, left-canonical condition, and gauge-phase distinctness as
-    % explicit hypotheses; extracting these from a single canonical-form RFP
-    % predicate is the remaining step
-    % (docs/paper-gaps/cpsv16_rfp_isometry_scope.tex).
+    % The canonical-form statements, with repeated copies, are
+    % lem:cpsv_rfp_repeated_virtual_copies and
+    % thm:cpsv_rfp_physical_summand_blocks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:isometry_canonical_form_of_rfp_nt,lem:mixed_transfer_conj_apply,lem:isrfp_block_of_rfp_direct_sum,lem:mixed_transfer_eq_zero_of_conj,lem:residual_isometry_entry}
@@ -487,9 +485,6 @@
     $j\ne j'$). As in the converse direction of
     \cite[Section~3]{Cirac2016MPDO_arXiv} for distinct blocks, the direct sum
     $\bigoplus_k B_k$ is then a renormalization fixed point.
-    % Scope restriction (multiplicity-one): the source canonical form allows each
-    % normal tensor to repeat with a multiplicity and a phase; this is the
-    % single-copy case (docs/paper-gaps/cpsv16_rfp_isometry_scope.tex).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:is_rfp_of_isometry_canonical_form,lem:block_diagonal_transfer_sum_to_block}
@@ -532,11 +527,8 @@
         \left(\forall j\ne j',\ \E_{j,j'}=0\right).
         \notag
     \end{align}
-    % Scope restriction (multiplicity-one): the source canonical form
-    % A^i = \oplus_j \oplus_q mu_{j,q} X_{j,q} Lambda_j U^i_j X_{j,q}^{-1} allows
-    % each normal tensor to repeat with multiplicity r_j and a unit-modulus phase
-    % mu_{j,q}; this is the single-copy case
-    % (docs/paper-gaps/cpsv16_rfp_isometry_scope.tex).
+    % Repeated copies: lem:cpsv_rfp_repeated_virtual_copies and
+    % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:isometry_canonical_form_of_rfp_nt,lem:isrfp_block_of_rfp_direct_sum,thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:is_rfp_of_isometry_canonical_form_direct_sum}
@@ -567,8 +559,6 @@
     such that $B_j^i=X_j\sqrt{\rho_j}\,U_j^iX_j^{-1}$, where $(U_j)_j$
     satisfies the joint isometry condition
     (Definition~\ref{def:is_residual_isometry_family}).
-    % The physical-space construction of the repeated-copy index is recorded in
-    % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:rfp_directSumTensor_iff,thm:residual_isometry_of_rfp_direct_sum,cor:sector_bnt_cf_basis_normal}
