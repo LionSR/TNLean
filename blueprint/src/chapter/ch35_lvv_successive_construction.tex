@@ -41,7 +41,9 @@ All polynomial bounds have the quantitative scope specified in those constructio
 
 \begin{lemma}[Uniform polynomial budgets]
     \label{thm:lvv_successive_polynomial_budgets}
-    \lean{TNLean.MPS.AreaLaw.exists_lvvSuccessive_uniform_polynomial}
+    \lean{TNLean.MPS.AreaLaw.isNatPolynomialBounded_lvvSizeTrimming,
+        TNLean.MPS.AreaLaw.isNatPolynomialBounded_max_one_bondTrimmingRadius,
+        TNLean.MPS.AreaLaw.exists_lvvSuccessive_uniform_polynomial}
     \leanok
     \uses{def:lvv_successive_budgets,thm:huang_filter_uniform_polynomial,lem:lvv_bond_trimming_radius_polynomial}
     There are natural numbers $P,d$, with $P\ge1$, depending only on $q,\Delta$
@@ -52,16 +54,17 @@ All polynomial bounds have the quantitative scope specified in those constructio
         s_L\max\{1,b_L\} & \le P(L+1)^d,
     \end{align}
     and the factor budget $E_LR_L$ and the rank budget $R_L$ of one step are
-    at most $P(L+1)^d$ as well.
+    at most $P(L+1)^d$ as well. The size $C_sL^p$ of the size-trimming
+    selection and $\max\{1,m_L\}$ also have bounds of this form.
 \end{lemma}
 \begin{proof}
     \leanok
     The energy count and rank product have a uniform natural-coefficient
-    polynomial bound. So does the corrected reference trimming radius, after
-    taking a natural ceiling of its coefficient. Multiply these bounds by the
-    fixed size coefficient and the power $L^p$. Products of the resulting two
-    polynomial bounds control both budgets and their final-span product. Taking
-    maxima with one also covers the scalar initial family.
+    polynomial bound. So does the corrected reference trimming radius, by
+    Lemma~\ref{lem:lvv_bond_trimming_radius_polynomial}. Functions of $L$
+    bounded by some $P(L+1)^d$ are closed under sums, products and maxima with
+    one, so each of the five quantities has such a bound. Their sum has one as
+    well, and it dominates each of them.
 \end{proof}
 
 \begin{definition}[One step of the sweep with its selections named]
@@ -108,11 +111,34 @@ All polynomial bounds have the quantitative scope specified in those constructio
     $b_L$, and is a function of $S$, the interaction and the gap parameter.
 \end{definition}
 
+\begin{lemma}[The three trimmings give a half-viable family]
+    \label{lem:lvv_half_viable_trimming}
+    \lean{TNLean.MPS.AreaLaw.isViableMPS_bondTrimSet_sizeTrimmingSelection}
+    \leanok
+    \uses{def:lvv_successive_budgets,def:lvv_viable_mps,def:lvv_bond_trimmed_family,def:lvv_size_trimming_selection}
+    Let $q\ge2$, $\Delta>0$ and $1\le i\le L$, let
+    $H=\sum_{j=0}^{L-2}h_j$ with $h_j$ supported on sites $j,j+1$ and
+    $0\le h_j\le I$, and let $\Gamma$ be a unit vector spanning the ground
+    space of $H$, with gap at least $\Delta$. If a finite family $S$ is
+    $(i-1,c_\Delta/L)$-viable for $\Gamma$, then the independent trimming at
+    radius $m_L$ of the size-trimming selection of
+    $S\otimes\{|1\rangle,\ldots,|q\rangle\}$ is
+    $(i,C_sL^p,m_L,1/2)$-viable for $\Gamma$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:lvv_viable_extension,thm:lvv_size_trimmed_family_polynomial,thm:lvv_size_trimmed_family_bond_trim_set}
+    Extension preserves viability. The selection of the extended family has
+    at most $C_sL^p$ members, trimming does not increase their number and
+    bounds their bond dimension by $m_L$, and
+    Lemma~\ref{thm:lvv_size_trimmed_family_bond_trim_set} gives the viability.
+\end{proof}
+
 \begin{lemma}[One step of the sweep preserves viability]
     \label{thm:lvv_complete_successive_step_factors}
     \lean{TNLean.MPS.AreaLaw.isViable_lvvSweepStep}
     \leanok
-    \uses{def:lvv_sweep_step,thm:lvv_size_trimmed_family_bond_trim_set,thm:huang_positive_chain_error_reduction_factors,thm:lvv_viable_extension}
+    \uses{def:lvv_sweep_step,lem:lvv_half_viable_trimming,thm:huang_positive_chain_error_reduction_factors}
     In the setting of Definition~\ref{def:lvv_sweep_step}, for every unit
     ground vector $\Gamma$ with projector gap $\Delta$,
     $(i,c_\Delta/L)$-viability of $S$ implies $(i+1,c_\Delta/L)$-viability
@@ -120,10 +146,8 @@ All polynomial bounds have the quantitative scope specified in those constructio
 \end{lemma}
 \begin{proof}
     \leanok
-    Extension preserves viability. By
-    Lemma~\ref{thm:lvv_size_trimmed_family_bond_trim_set}, applied with the
-    exact adjacent-pair embedding of $H$, the trimmed size-trimming selection
-    of the extended family is half-viable. The Gaussian filter factors then
+    By Lemma~\ref{lem:lvv_half_viable_trimming}, the trimmed size-trimming
+    selection of the extended family is half-viable. The Gaussian filter factors then
     restore viability precision $c_\Delta/L$ on the family of factors applied
     to the trimmed family, which is the step.
 \end{proof}

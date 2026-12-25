@@ -12,12 +12,12 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Families bounded by a power of a scale
 
 A family `f` of real numbers has growth degree at most `a` with respect to a scale `X` if there is
-one constant `C` with `|f i| ≤ C * |X i ^ a|` for every index `i`: this is Mathlib's `f =O[⊤] fun i
-↦ X i ^ a`. If `X ≥ 1`, degrees add under products, are multiplied by the exponent under fixed
-powers, and take the maximum under sums and maxima; rounding up keeps the degree, and the logarithm
-of a family of numbers `≥ 1` has degree at most one. The polynomial cost estimates of ALVV,
-arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`) follow from these rules with explicit exponents and no
-explicit constants.
+one constant `C` with `|f i| ≤ C * |X i ^ a|` for every index `i`: this is Mathlib's
+`f =O[⊤] fun i ↦ X i ^ a`. If `X ≥ 1`, degrees add under products, are multiplied by the exponent
+under fixed powers, and take the maximum under sums and maxima; rounding up keeps the degree, and
+the logarithm of a family of numbers `≥ 1` has degree at most one. The polynomial cost estimates of
+ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`) follow from these rules with explicit exponents
+and no explicit constants.
 -/
 
 @[expose] public section
