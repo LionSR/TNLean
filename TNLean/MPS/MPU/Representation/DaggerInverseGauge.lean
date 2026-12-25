@@ -506,7 +506,7 @@ theorem IsRepresentation.exists_daggerInverseScalar [Group G]
           Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ) := by
     intro i
     simpa [Y] using hY' i
-  obtain ⟨u, hu⟩ := MPSTensor.gauge_unique_up_to_scalar hA hX hY
+  obtain ⟨u, hu⟩ := MPSTensor.gauge_unique_up_to_scalar hA.isNormal hX hY
   refine ⟨(u : ℂ), ?_⟩
   have hu' :
       (Matrix.UnitaryGroup.map_star S :

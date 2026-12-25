@@ -243,40 +243,58 @@ invertible matrix by the Skolem--Noether theorem.
     gives $B^i = X A^i X^{-1}$.
 \end{proof}
 
-\begin{theorem}[Single-block Fundamental Theorem up to a phase]\label{thm:ft_single_phase}
-    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul, MPSTensor.exists_gauge_phase_of_mpv_eq_smul_of_isInjective}
+\begin{theorem}[Fundamental Theorem for one normal tensor, up to a scalar]\label{thm:ft_single_phase}
+    \lean{MPSTensor.gaugeEquiv_of_isNormal_of_sameMPV₂Pos, MPSTensor.exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal}
     \leanok
-    \uses{thm:ft_single,def:gauge_phase_equiv}
-    As the single-block case of the Fundamental Theorem of matrix product
-    vectors \cite[Theorem~2.10]{Cirac2016MPDO_arXiv} with unimodular
-    proportionality constants, let $A$ be an injective MPS tensor with $D\ge1$
+    \uses{def:normal,def:gauge_equiv}
+    As in the single-block case of the Fundamental Theorem of matrix product
+    vectors \cite[Theorem~2.10]{Cirac2016MPDO_arXiv}
+    \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with $D\ge1$
     and $B$ a tensor of the same bond dimension. Suppose that for every $N\ge1$
-    there is $c_N\in\C$ with $|c_N|=1$ and
-    $\ket{V^{(N)}(B)}=c_N\ket{V^{(N)}(A)}$. Then there are $\lambda\in\C$ with
-    $|\lambda|=1$ and $X\in\GL_D(\C)$ with $B^i=\lambda\,XA^iX^{-1}$ for
-    all~$i$, and $c_N=\lambda^N$ for every $N\ge1$.
+    the vector $\ket{V^{(N)}(B)}$ is a multiple of $\ket{V^{(N)}(A)}$, and that
+    $\ket{V^{(N)}(B)}\neq0$ for some $N\ge1$. Then there are
+    $\lambda\in\C\setminus\{0\}$ and $X\in\GL_D(\C)$ with $B^i=\lambda\,XA^iX^{-1}$ for
+    all~$i$. If $\ket{V^{(N)}(B)}=\ket{V^{(N)}(A)}$ for every $N\ge1$, one can take
+    $\lambda=1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_unblocked_coefficients}
     \ifftmpsvolume
-        Expanding the coefficients of $B$ over the single normal target $A$ as a
-        power sum gives nonzero $\mu_1,\ldots,\mu_n$ with
+        Expanding $B$ over the single normal tensor $A$ gives nonzero
+        $\mu_1,\ldots,\mu_n$ with
         $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$; a power sum of
-        modulus one at every length reduces to a single unimodular term, so
-        $c_N=\lambda^N$ with $|\lambda|=1$. Then $\lambda^{-1}B$ and $A$ generate
-        the same matrix product vectors, and Theorem~\ref{thm:ft_single} gives
-        $\lambda^{-1}B^i=XA^iX^{-1}$.
+        $N\ge1$ and $nD\le D$.
     \else
         Lemma~\ref{thm:asym_unblocked_coefficients}, applied to $B$ and the single
-        normal target $A$, gives nonzero $\mu_1,\ldots,\mu_n$ with
+        normal tensor $A$, gives nonzero $\mu_1,\ldots,\mu_n$ with
         $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ for every
-        $N\ge1$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$, and
-        Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} gives $c_N=\lambda^N$ with
-        $|\lambda|=1$. Then $\lambda^{-1}B$ and $A$ generate the same matrix
-        product vectors, and Theorem~\ref{thm:ft_single} gives
-        $\lambda^{-1}B^i=XA^iX^{-1}$.
+        $N\ge1$ and $nD\le D$.
     \fi
+    Since some vector of $B$ is nonzero, $n=1$; put $\lambda=\mu_1$. Then $B$ and
+    the normal tensor $\lambda A$ have the same matrix product vectors at every
+    positive length, so there is a reduction from $B$ to $\lambda A$: matrices
+    $V,W$ with $VW=\Id$ and $VB^iW=\lambda A^i$. Both bond spaces have dimension
+    $D$, so $W=V^{-1}$ and $B^i=\lambda\,WA^iW^{-1}$.
+\end{proof}
+
+\begin{lemma}[Unimodular proportionality constants are powers]\label{lem:unimodular_constants_powers}
+    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul}
+    \leanok
+    \uses{def:injective}
+    Let $A$ be an injective tensor with $D\ge1$ and $B$ a tensor of any bond
+    dimension. If for every $N\ge1$ there is $c_N\in\C$ with $|c_N|=1$ and
+    $\ket{V^{(N)}(B)}=c_N\ket{V^{(N)}(A)}$, then there is $\lambda\in\C$ with
+    $|\lambda|=1$ and $c_N=\lambda^N$ for every $N\ge1$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_unblocked_coefficients}
+    As in the proof of Theorem~\ref{thm:ft_single_phase},
+    $\ket{V^{(N)}(B)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(A)}$ with nonzero
+    $\mu_k$. Since $\ket{V^{(N)}(A)}\neq0$, $c_N=\sum_k\mu_k^N$, and a power sum of
+    modulus one at every length has a single term
+    \cite[``Power sums of modulus one'']{QICLean2026Blueprint}.
 \end{proof}

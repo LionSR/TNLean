@@ -603,31 +603,8 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       by rw [hinner]; exact herr⟩
   · have : NeZero N := ⟨hN⟩
     have hsum : ∑ _ : Fin 1, N = N := by simp
-    let Y : MPVSpace (Fin (D * D)) 1 :=
-      (‖chainState (A N)‖ : ℂ)⁻¹ • chainPosState (A N) hsum
-    have hY : ‖Y‖ = 1 := by
-      dsimp only [Y]
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        ← norm_chainState_eq (A N) hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr (hne N))]
-    let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
-      (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
-    let ω₁ : Fin D × Fin D → ℂ := fun p => Y (e p)
-    have hω₁ : ∑ p, star (ω₁ p) * ω₁ p = 1 := by
-      change ∑ p, star (Y (e p)) * Y (e p) = 1
-      rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
-      norm_num
-    have hpair : pairFamilyVector (fun _ : Fin 1 => ω₁) = Y := by
-      ext τ
-      rw [pairFamilyVector_apply]
-      simp only [pairFamilyState, Fin.prod_univ_one]
-      have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-      have he : e ((finProdFinEquiv.symm (τ 0)).2, (finProdFinEquiv.symm (τ 0)).1) = τ := by
-        funext j
-        rw [Subsingleton.elim j 0]
-        change finProdFinEquiv (finProdFinEquiv.symm (τ 0)) = τ 0
-        exact Equiv.apply_symm_apply _ _
-      rw [h1]
-      exact congrArg Y he
+    obtain ⟨ω₁, hω₁, hpair⟩ :=
+      exists_pairFamilyVector_eq_normalized_chainPosState (A N) (hne N) hsum
     obtain ⟨h, hh, hh1, hh2⟩ := exists_tree_height hs0 hN4
     have hb1 : 1 ≤ d ^ s := (Nat.mul_pos hD hD).trans_le hdim
     obtain ⟨X, -, hXE, hX⟩ := hC (b := 1) hD hdim hb1 h (fun _ : Fin 1 => N) hsum
@@ -640,7 +617,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     have heq : blockMatVector X hsum
         (∑ _ : Fin 1, (1 : ℂ) • pairFamilyVector (fun _ : Fin 1 => ω₁)) =
         (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) := by
-      simp only [Fin.sum_univ_one, one_smul, hpair, Y]
+      simp only [Fin.sum_univ_one, one_smul, hpair]
       rw [blockMatVector_smul, ← chainState_eq_blockMatVector hsum hXE]
     rw [heq] at hconv
     exact ⟨v, hconv.mono (Nat.mul_le_mul_left C (Nat.succ_le_succ hh))⟩

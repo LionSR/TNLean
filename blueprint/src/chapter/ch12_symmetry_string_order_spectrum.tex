@@ -25,61 +25,6 @@ channel, whose fixed space is multidimensional.
     $\Id$, left Perron matrix $\Lambda$, and Perron value $1$.
 \end{proof}
 
-\begin{lemma}[Irreducible twisted-transfer reduction]
-    \label{lem:irreducible_twisted_transfer_reduction}
-    \lean{MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible,
-        MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible,
-        MPSTensor.boundaryState_invariant_of_virtualUnitary_of_irreducible}
-    \leanok
-    \uses{def:twisted_transfer_map,def:local_symmetry}
-    Let $A$ be unital and irreducible, and let $u$ be a physical unitary.
-    Any modulus-one eigenvalue of $\E_u$ induces a gauge-phase equivalence
-    between $A$ and its unitary-mixed companion, whose gauge matrix normalizes to a
-    unitary $V$ satisfying $V^\dagger\Lambda V=\Lambda$ for a faithful
-    normalized stationary dual density $\Lambda$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:unital_irreducible_unitary_gauge}
-    The companion $B$ has the same transfer map as $A$, so the adjoint families
-    $(A^i)^\dagger$ and $(B^i)^\dagger$ are both irreducible and trace-preserving.
-    Their mixed transfer map
-    $Y\mapsto\sum_i(B^i)^\dagger YA^i$ is the transpose of $\E_u$ for the pairing
-    $\operatorname{tr}(YX)$ and has the same eigenvalues. The equality relations
-    of the mixed transfer bound therefore give the virtual intertwiner. In the unital gauge
-    Lemma~\ref{lem:unital_irreducible_unitary_gauge} makes the intertwiner
-    unitary up to a scalar. Conjugation by it preserves the stationary
-    dual density by uniqueness and trace normalization.
-\end{proof}
-
-\begin{lemma}[Twisted spectral radius and covariance]
-    \label{thm:irreducible_twisted_spectral_radius}
-    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one,
-        MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_intertwiner,
-        MPSTensor.pureCanonical_spectralRadius_eq_one_iff_localSymmetry}
-    \leanok
-    \uses{def:twisted_transfer_map,def:local_symmetry}
-    For a unital tensor $A$ and a physical unitary $u$, the spectral radius
-    satisfies $\rho(\E_u)\leq1$. If $A$ is moreover irreducible, equality
-    holds if and only if there exist a unitary $V$ and a phase
-    $\mu$ with $|\mu|=1$ such that
-    \begin{align}
-        \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
-        \notag
-    \end{align}
-    which for the canonical dual density coincides with virtual local
-    covariance including boundary invariance.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:twisted_transfer_spectral_radius_le_one,lem:irreducible_twisted_transfer_reduction}
-    In finite dimensions the spectral radius is attained at an eigenvalue,
-    and Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} bounds it.
-    Apply Lemma~\ref{lem:irreducible_twisted_transfer_reduction} when its
-    modulus is one. Conversely, substitute the covariance relation into
-    the twisted transfer to obtain $\E_u(V)=\mu V$ using unitality.
-\end{proof}
-
 \begin{lemma}[Phase-retaining transfer conjugation]
     \label{lem:twisted_transfer_phase_conjugation}
     \lean{MPSTensor.twistedTransfer_eq_phase_mul_transfer}
@@ -104,7 +49,7 @@ channel, whose fixed space is multidimensional.
         MPSTensor.twistedTransfer_peripheral_unique}
     \leanok
     \uses{lem:twisted_transfer_phase_conjugation,thm:irreducible_twisted_spectral_radius}
-    Under the preceding irreducible unital hypotheses, assume that $1$ is
+    Let $\E_A$ be irreducible and unital, let $u$ be a physical unitary, and assume that $1$ is
     the only peripheral eigenvalue of $\E_A$. Whenever a virtual
     intertwiner $V$ and phase $\mu$ exist as above, every nonzero peripheral
     eigenmatrix of $\E_u$ is a
