@@ -458,8 +458,8 @@ is unique, and every actual birth region in the smaller closed square is
 exactly the union of the run regions carrying its identifier. Separated runs
 with the same identifier remain separate components.
 
-If every neighboring pair has the same assigned identifier, the proved
-connectivity of a constant-colored fan makes the assignment constant. The
+If every neighboring pair has the same assigned identifier, the assignment is
+constant along the perimeter cycle. The
 working fan lies in the corresponding birth region. Its strict margin puts
 the entire smaller closed square in one unique actual open region.
 
@@ -600,9 +600,6 @@ theorem exists_unique_initialRegion_of_no_active_sector :
   let I := InitialRegionIndex o k₀ Z C a b hC h₀
   let σ : J → I :=
     initialSectorAssignment o k₀ Z C a b hC h₀ k z v hk₀ hz hv
-  let family : J → Fin 2 := fun s ↦ initialRegionColor o k₀ Z C a b hC h₀ (σ s)
-  let G := cellFanRunGraph oSmall ℓ (0, 0) (fun _ ↦ true) family
-  let G₀ := cellFanRunGraph oSmall ℓ (0, 0) (fun _ ↦ true) (fun _ ↦ (0 : Fin 2))
   let P : J → Set (ℝ × ℝ) := fun s ↦
     (cellFanPolygon oLarge (ℓ + 1) (0, 0) (fun _ ↦ true) s).region
   let B : I → Set (ℝ × ℝ) := initialBirthRegion o k₀ Z C a b hC h₀
@@ -614,24 +611,11 @@ theorem exists_unique_initialRegion_of_no_active_sector :
         cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) s) → σ s = σ t) →
     ∃! i : I, Metric.closedBall v r ⊆ U i
   intro hno
-  have hle : G₀ ≤ G := by
-    intro s t h
-    refine ⟨h.1, h.2.1, ?_⟩
-    change initialRegionColor o k₀ Z C a b hC h₀ (σ s) =
-      initialRegionColor o k₀ Z C a b hC h₀ (σ t)
-    rw [hno s t h.2.1]
-  have hconstant := (cellFanRun_all_equal oSmall ℓ (0, 0) (fun _ ↦ true)
-    (fun _ ↦ (0 : Fin 2)) (fun _ _ ↦ rfl)).1
-  have hconnected (s t : J) : G.connectedComponentMk s = G.connectedComponentMk t :=
-    SimpleGraph.ConnectedComponent.sound
-      ((SimpleGraph.ConnectedComponent.exact (hconstant s t)).mono hle)
-  obtain ⟨runLabel, hRunLabel, _⟩ :=
-    (exists_unique_initialRegion_sector_run_assignment
-      o k₀ Z C a b hC h₀ k z v hk₀ hz hv).exists
   let s₀ : J := ⟨0, 0⟩
   let i₀ : I := σ s₀
   have hσ (s : J) : σ s = i₀ :=
-    (hRunLabel s).symm.trans ((congrArg runLabel (hconnected s s₀)).trans (hRunLabel s₀))
+    eq_of_forall_eq_cellFanNext
+      (fun u ↦ hno u _ (Or.inl (cellFanEnd_eq_cellFanStart_next oSmall ℓ (0, 0) u))) s s₀
   have hworking (s : J) : interior (P s) ⊆ U (σ s) :=
     (Classical.choose_spec
       (exists_unique_initialRegion_sector_assignment
