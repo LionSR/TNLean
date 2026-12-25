@@ -15,6 +15,7 @@ import QICLean.Analysis.Order.QuadraticScalarShift
 import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
 import QICLean.Analysis.Projection.RegionalEnergyCalibration
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import QICLean.Spectral.Perturbation.GroundEnergyResidual
 import QICLean.Analysis.Projection.CoordinateRangeProjector
@@ -733,13 +734,8 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   let U := (V.tensorProd
     (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)))).comap
       coords.toLinearEquiv.toLinearMap
-  have hmapU : U.map coords.toLinearEquiv.toLinearMap = V.tensorProd
-      (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q))) :=
-    Submodule.map_comap_eq_of_surjective coords.surjective _
-  have hUT : Submodule.IsCloseTo loss U T := by
-    apply (Submodule.isCloseTo_map_iff coords).mp
-    rw [hmapU]
-    exact hV
+  have hUT : Submodule.IsCloseTo loss U T :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hV
   have hproject := hGT.map_starProjection_energy_le_three_of_close_target hUT
     (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (R - (eSoft : ℂ) • 1))
     hC.isPositive_toEuclideanCLM hGenergyC hNormD hrho0 hrho.le
@@ -758,29 +754,9 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
       (R - (eSoft : ℂ) • 1) z) z).re ≤ 3 * ‖z‖ ^ 2 at hzenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one R eSoft z] at hzenergy
     linarith only [hzenergy]
-  have hConj := Entropy.regionTensorCoordinates_conjugation_localLift q J Kraw
-  have hTA : coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) R z) =
-      TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (coords z) := by
-    have hh := congrArg (fun f ↦ f (coords z)) hConj
-    change coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J Kraw) (coords.symm (coords z))) = _ at hh
-    rw [coords.symm_apply_apply, ← hRawLift] at hh
-    exact hh
-  have hTensorEnergy : (inner ℂ
-      (TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (coords z)) (coords z)).re ≤
-      (eSoft + 3) * ‖coords z‖ ^ 2 := by
-    rw [← hTA, coords.inner_map_map, coords.norm_map]
-    exact hRawEnergy
-  have hTensorNe : coords z ≠ 0 := by
-    intro hz
-    exact hzne (coords.injective (hz.trans coords.map_zero.symm))
   with_reducible_and_instances
-    obtain ⟨n, hn, hlower, hupper⟩ := hKraw.exists_compression_min_between_of_tensor_energy
-      V eSoft (eSoft + 3) hRawLower hzU hTensorNe hTensorEnergy
+    obtain ⟨n, hn, hlower, hupper⟩ := Entropy.exists_compression_min_between_of_place_energy
+      hKraw V eSoft (eSoft + 3) hRawLower hzU hzne (hRawLift ▸ hRawEnergy)
   let hSym := V.orthogonalCompression_isSymmetric
     (isSymmetric_toEuclideanLin_iff.mpr hKraw)
   change hSym.eigenvalues hn (Fin.last n) ≤ eSoft + 3 at hupper
