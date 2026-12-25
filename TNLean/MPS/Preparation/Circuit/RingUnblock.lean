@@ -354,7 +354,7 @@ private theorem registerSite_mul_right {K M r₁ g : ℕ} {ℓ : Fin K → ℕ} 
   simp only [finProdFinEquiv_apply_val]; rw [Nat.mul_add, Nat.mul_comm g (ℓ k - r₁), hsub]; omega
 
 private theorem windowGHZState_groupCfgEquiv {d g n K M r₁ : ℕ}
-    [NeZero d] [NeZero g] [NeZero n] [NeZero K] [NeZero M] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
+    [NeZero d] [NeZero n] [NeZero K] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
     {ℓ : Fin K → ℕ} (hM : ∑ k, ℓ k = M) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
     (hN : ∑ k, ℓ k * g = M * g) (hr' : ∀ k, r₁ * g + r₁ * g ≤ ℓ k * g)
     (α' : Cfg n r₁ → ℂ) (s : Cfg d (M * g)) :
@@ -511,7 +511,7 @@ private theorem groupSupportedPolarIso_mul_right {d g n D χ : ℕ} [NeZero g]
     Matrix.submatrix_apply, id_eq]
   generalize_proofs hcast; revert hcast; rw [hdiv]; intro _; rfl
 
-private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ} [NeZero g]
+private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ}
     (e : Fin n ≃ Cfg d g) (A : MPSTensor n D) (eS : Fin χ ↪ Fin (D * D)) {m : ℕ} (hm : g ∣ m)
     (hinj : IsInjectiveOn (Kraus.block A (m / g)) (Set.range (virtualPairEquiv D ∘ eS))) :
     (groupSupportedPolarIso e A eS m).IsIsometry := by
@@ -608,7 +608,7 @@ private theorem groupSupportedPolarTree_apply {d g n D χ s h L : ℕ}
     (virtualPairEquiv D).injective (by simpa [virtualPairEquiv] using hx)
   rw [← hex, ← groupSupportedPolarIso_mul_right e A eS L τ x]; simpa only [hx] using hu
 
-private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K] [NeZero N]
+private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K]
     {ℓ : Fin K → ℕ} (hN : ∑ k, ℓ k = N) (hr : ∀ k, s + s ≤ ℓ k) {dig₀ : Fin b → Cfg d s}
     (hdig₀ : Function.Injective dig₀) (α : Fin b → ℂ) :
     windowGHZState hN hr (Function.extend dig₀ α 0) =
@@ -618,7 +618,7 @@ private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZer
   simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
 
 private theorem blockLayerOp_pairLayerOp_mulVec_windowGHZ_blockMatVector
-    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] [NeZero N] {ℓ : Fin K → ℕ}
+    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] {ℓ : Fin K → ℕ}
     (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀)
     (X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ) (S : Finset (Fin D × Fin D))

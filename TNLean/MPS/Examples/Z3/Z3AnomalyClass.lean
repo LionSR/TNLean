@@ -29,7 +29,7 @@ the recorded compressions `U ⊗ U → U†`, `U ⊗ U† → 1`, `U† ⊗ U �
 `U† ⊗ U† → U` otherwise, the gauge-invariant product
 `ω(g,1,g) ω(g,g,g) ω(g,g²,g)` for the generator `g ↦ U` is `ω₃²`, where `ω₃` is
 the primitive cube root of unity `eisensteinOmega`: the two fusion trees of
-`(g,g,g)` differ by `ω₃²` and those of `(g,g²,g)` agree, against every nonempty
+`(g,g,g)` differ by `ω₃²` and those of `(g,g²,g)` agree, against every long enough
 word.  The product is invariant under a change of fusion tensors because
 `g³ = 1`, so the class is nontrivial for every choice.  This is the class `j = 2`
 of the cocycles `ω_j` of arXiv:2405.00439, line 2040, in the orientation of the
@@ -230,7 +230,7 @@ theorem z3FusionData_rightV_gen_sq_gen :
     Matrix.one_mul, Matrix.mul_one]
   rfl
 
-/-- The two trees of `(g,g,g)` differ by `ω₃² = -1 - ω₃` against every nonempty
+/-- The two trees of `(g,g,g)` differ by `ω₃² = -1 - ω₃` against every long enough
 word. -/
 theorem z3FusionData_isAssociator_gen_gen_gen :
     z3FusionData.IsAssociator z3Gen z3Gen z3Gen (eisensteinToComplex ⟨-1, -1⟩) := by
@@ -249,7 +249,7 @@ theorem z3FusionData_isAssociator_gen_gen_gen :
   · rw [tripleUUU_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, UUU_letter,
       complexOfEisenstein_smul]
 
-/-- The two trees of `(g,g²,g)` agree against every nonempty word. -/
+/-- The two trees of `(g,g²,g)` agree against every long enough word. -/
 theorem z3FusionData_isAssociator_gen_sq_gen :
     z3FusionData.IsAssociator z3Gen (z3Gen * z3Gen) z3Gen 1 := by
   unfold GroupFamily.FusionData.IsAssociator

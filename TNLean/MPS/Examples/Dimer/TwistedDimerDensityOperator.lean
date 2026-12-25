@@ -341,7 +341,7 @@ private lemma gLoc_one_apply (a b : Fin 2 × Fin 2) :
   split_ifs <;> push_cast <;> rfl
 
 /-- The constant-family finite Kronecker product, indexed by configurations. -/
-def powN {α : Type*} [Fintype α] (A : Matrix α α ℂ) (N : ℕ) :
+def powN {α : Type*} (A : Matrix α α ℂ) (N : ℕ) :
     Matrix (Fin N → α) (Fin N → α) ℂ :=
   Matrix.piKronecker fun _ : Fin N => A
 
