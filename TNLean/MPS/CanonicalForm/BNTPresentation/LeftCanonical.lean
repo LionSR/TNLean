@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
@@ -94,7 +95,7 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
   obtain ⟨m, hm, hper⟩ := exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one hLeft hIrr
   have hPeriodic : IsPeriodic m A := ⟨hIrr, hLeft, hm, hper⟩
   have hmOne : m = 1 := by
-    exact_mod_cast tendsto_nhds_unique (periodicSelfOverlap_tendsto A hPeriodic)
+    exact_mod_cast tendsto_nhds_unique hPeriodic.isSpectrallyPeriodic.tendsto_mpvOverlap_self
       (hSelf.comp (tendsto_id.const_mul_atTop' hm))
   have hPrim := ((IsPeriodic.one_iff_primitive A).1 (hmOne ▸ hPeriodic)).2.2
   exact ⟨hPrim, isNormal_of_tp_primitive_irreducible A hLeft hPrim hIrr⟩

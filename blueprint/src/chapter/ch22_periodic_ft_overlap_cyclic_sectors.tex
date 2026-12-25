@@ -133,39 +133,6 @@
     after reindexing blocked words as physical words of length $Nm$.
 \end{proof}
 
-\begin{lemma}[Off-diagonal eigenvectors of the period transfer vanish]
-    \label{lem:offdiag_eigenvector_eq_zero_periodic}
-    \lean{MPSTensor.offDiag_eigenvector_eq_zero_of_isPeriodic}
-    \leanok
-    \uses{def:periodic_tensor,def:cyclic_sector_decomp}
-    Let $A$ be periodic of period $m$. Let $P_0,\ldots,P_{m-1}$ be
-    orthogonal projections satisfying
-    \begin{align}
-        \sum_{k=0}^{m-1}P_k   & =\Id, \notag \\
-        \E_A^\dagger(P_{k+1}) & =P_k. \notag
-    \end{align}
-    If
-    \begin{align}
-        U         & =P_uUP_v,\qquad P_uP_v=0, \notag  \\
-        \E_A^m(U) & =\zeta U,\qquad |\zeta|=1, \notag
-    \end{align}
-    then $U=0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Since the peripheral spectrum of $\E_A$ consists of $m$-th roots
-    of unity, the corresponding lemma in the companion quantum-channel volume~\cite[``Powering collapses peripheral eigenvalues'']{QICLean2026Blueprint} gives
-    $\spec_{\mathrm{per}}(\E_A^m)=\{1\}$, hence $\zeta=1$. The cyclic trace
-    gives $\tr U=\tr(P_uUP_v)=\tr(P_vP_uU)=0$.
-
-    Put $W=\sum_{t=0}^{m-1}\E_A^t(U)$. The equation
-    $\E_A^m(U)=U$ gives $\E_A(W)=W$, and trace preservation gives
-    $\tr W=0$. Irreducibility of $A$ therefore gives $W=0$. The shift relation
-    $P_{k+1}A^i=A^iP_k$ moves $\E_A^t(U)$ into the $(u+t,v+t)$ corner, so only
-    the $t=0$ term contributes after multiplying by $P_u$ and $P_v$. Thus
-    $U=P_uWP_v=0$.
-\end{proof}
-
 % The overlap component lemmas below are part of the source dichotomy proof.
 % The self-overlap and no-sector-match theorems are already formal statements;
 % the full periodic overlap dichotomy still requires assembling these pieces
@@ -209,25 +176,38 @@
     dichotomy gives $\lim_{N\to\infty}O_{AB}(N)=0$.
 \end{proof}
 
-\begin{lemma}[Distinct cyclic sectors]
+\begin{lemma}[The blocks of a blocked periodic tensor are not repeated]
     \label{lem:periodic_cyclic_sectors_inequivalent}
-    \lean{MPSTensor.sectorBlocks_not_gaugePhaseEquiv_of_ne}
+    \lean{MPSTensor.IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block}
     \leanok
-    Let $A$ be periodic, and let $B_j$ be its nonzero normalized compressed
-    cyclic sectors, with the corner letters and support isometries of
-    Lemma~\ref{thm:cyclic_sector_compression_letter_isometry_periodic}.
-    As in the non-repetition conclusion of
-    \cite[Lemma~\emph{bdcf}, lines~404--423]{DeLasCuevas2017Irreducible}, two
-    distinct sectors of equal virtual dimension are not gauge-phase equivalent.
-    \uses{thm:cyclic_sector_compression_letter_isometry_periodic}
+    \uses{def:spectral_periodic_tensor,def:blocked_tensor}
+    Let $A$ be spectrally $m$-periodic, let $p\geq1$ and put $r=\gcd(m,p)$.
+    Suppose that $A^{[p]}$ and $\bigoplus_{k=1}^{r}C_k$ generate the same
+    matrix product vectors, where every $C_k$ is spectrally $m/r$-periodic.
+    Then no two of the tensors $C_k$ are related by a similarity and a nonzero
+    scalar. For multiples $p$ of $m$ this is the non-repetition conclusion of
+    \cite[Lemma~\emph{bdcf}, lines~404--423]{DeLasCuevas2017Irreducible}, and
+    for arbitrary $p$ that of \cite[line~444]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:offdiag_eigenvector_eq_zero_periodic}
-    A hypothetical gauge-phase equivalence produces a nonzero peripheral
-    eigenvector of the blocked transfer map supported between distinct cyclic
-    corners. By Lemma~\ref{lem:offdiag_eigenvector_eq_zero_periodic},
-    periodicity of the original irreducible tensor forces this vector to
-    vanish. Orthogonality of the corners alone is insufficient.
+    \uses{thm:peripheral_multiplicities,lem:multiplicities_from_trace_powers,thm:periodic_blocking_peripheral_roots}
+    Let $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. Comparing norms at every length,
+    \begin{align}
+        \tr\bigl((\E_A^p)^N\bigr)
+         & =\sum_{u,v}\tr(\E_{uv}^N),
+        \notag
+    \end{align}
+    so by Lemma~\ref{lem:multiplicities_from_trace_powers} the multiplicity of
+    every $z\neq0$ in $\E_A^p$ is the sum of its multiplicities in the maps
+    $\E_{uv}$. Suppose that $C_v^I=\zeta XC_u^IX^{-1}$ with $u\neq v$ and
+    $\zeta\neq0$. A fixed point $Y$ of $\E_{uu}$ gives the eigenvector
+    $YX^\dagger$ of $\E_{uv}$ with eigenvalue $\bar\zeta$, and exchanging $u$
+    and $v$ gives the eigenvalue $\bar\zeta^{-1}$ of $\E_{vu}$. Both are
+    eigenvalues of $\E_A^p$, which has spectral radius one, so $|\zeta|=1$ and
+    $\bar\zeta^{m/r}=1$ by Lemma~\ref{thm:periodic_blocking_peripheral_roots}.
+    By Lemma~\ref{thm:peripheral_multiplicities} the multiplicity of
+    $\bar\zeta$ in $\E_A^p$ is $r$, and it is one in each of the $r$ maps
+    $\E_{kk}$. Its multiplicity in $\E_{uv}$ is therefore zero, a contradiction.
 \end{proof}
 
 \begin{lemma}[Sector-block normality for periodic tensors]\label{lem:sector_blocked_normal_periodic}

@@ -128,6 +128,7 @@ notes, are in the QICLean repository and are published at
 ## De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product states: theory and applications*, arXiv:1708.00029
 
 - [`dccsp17_blocking_peripheral_roots`](dccsp17_blocking_peripheral_roots.tex) (local correction, resolved): Peripheral Roots after Blocking a Periodic Tensor
+- [`dccsp17_errata`](dccsp17_errata.tex) (local correction, resolved): Errata for "Irreducible Forms of Matrix Product States"
 - [`dccsp17_normal_canonical_irreducible_form_weights`](dccsp17_normal_canonical_irreducible_form_weights.tex) (clarification, resolved): Phase-Normalized Weights in the Normal-Canonical Implication to Irreducible Form
 - [`dccsp17_orbit_phase_wraparound`](dccsp17_orbit_phase_wraparound.tex) (local correction, resolved): Wraparound in the Orbit-Phase Telescoping Product
 - [`dccsp17_periodic_overlap_route_alignment`](dccsp17_periodic_overlap_route_alignment.tex) (scope restriction, resolved): Proof-Route Alignment for the Periodic Overlap Dichotomy (de las Cuevas–Cirac–Schuch–Pérez-García)

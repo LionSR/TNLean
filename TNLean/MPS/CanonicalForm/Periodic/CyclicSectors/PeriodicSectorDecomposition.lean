@@ -20,15 +20,13 @@ import QICLean.Kraus.Transfer
 /-!
 # Periodic overlap dichotomy: cyclic-sector setup
 
-This module contains the cyclic-sector setup used throughout the periodic
-overlap argument, together with the non-repetition input from Lemma bdcf
-of arXiv:1708.00029.
+This module contains the cyclic-sector setup of Lemma bdcf of arXiv:1708.00029
+used throughout the periodic overlap argument.
 
 ## Main declarations
 
 * `exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic`
 * `primitive_and_irreducible_sectorBlocks_of_cyclicDecomp`
-* `exists_offDiag_eigenvector_of_gaugePhase_cast_left`
 
 ## References
 
@@ -124,9 +122,9 @@ letter to the corresponding ambient corner.
 
 Source: arXiv:1708.00029, Lemma bdcf, lines 404--423, and eq. Cu. This is the existence of the
 cyclic projectors and corner blocks C_u = P_u A^{(m)}. The normality and non-repetition
-conclusions of Lemma bdcf are stated separately below, for example in
+conclusions of Lemma bdcf are stated separately, in
 `sectorBlocked_isNormal_of_isPeriodic` and
-`sectorBlocks_not_gaugePhaseEquiv_of_ne`. -/
+`IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block`. -/
 theorem exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic
     (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
     (hP : IsPeriodic m A) :
@@ -205,109 +203,6 @@ theorem mpvOverlap_block_self_eq
       (B := Kraus.block A L) N]
   rw [← trace_mixedMapLM_pow_eq_mpvOverlap (A := A) (B := A) (N * L)]
   simp [Kraus.mixedMapLM_self, Kraus.transferMap_block, pow_mul, Nat.mul_comm]
-
-/-- A same-dimension gauge-phase equivalence between two compressed sector blocks
-produces a nonzero off-diagonal eigenvector of the ambient blocked transfer map.
-
-Source: arXiv:1708.00029, Lemma bdcf, lines 409--421.  The paper phrases this
-step using a corner partial isometry.  For the spectral contradiction below, the
-load-bearing datum is the resulting nonzero (u, v)-corner eigenvector of the
-period transfer map.  We obtain that eigenvector as the product ρXᴴ, where ρ is
-a positive fixed point of the first compressed transfer map and X is the gauge
-matrix.  The rectangular support isometries then embed this coordinate
-eigenvector into the two ambient corners. -/
-private lemma exists_offDiag_eigenvector_of_gaugePhase_same_dim
-    {β : Type*} [Fintype β] {D₀ : ℕ} [NeZero D₀]
-    (C : MPTensor β (Fin D)) (Au Av : MPTensor β (Fin D₀))
-    (hAu_left : IsLeftCanonical Au) (hAv_left : IsLeftCanonical Av)
-    (hAv_irr : Kraus.IsIrreducibleFamily Av)
-    {Pu Pv : MatrixAlg D}
-    (hComm_u : ∀ i : β, Pu * C i = C i * Pu)
-    (hComm_v : ∀ i : β, Pv * C i = C i * Pv)
-    {Vu Vv : Matrix (Fin D) (Fin D₀) ℂ}
-    (hVu_iso : Vuᴴ * Vu = 1) (hVv_iso : Vvᴴ * Vv = 1)
-    (hVu_range : Vu * Vuᴴ = Pu) (hVv_range : Vv * Vvᴴ = Pv)
-    (hLetter_u : ∀ i : β, Vu * Au i * Vuᴴ = Pu * C i * Pu)
-    (hLetter_v : ∀ i : β, Vv * Av i * Vvᴴ = Pv * C i * Pv)
-    (hGPE : GaugePhaseEquiv Au Av) :
-    ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧
-      U = Pu * U * Pv ∧ Kraus.mapLM (ι := β) (n := Fin D) C U = ζ • U := by
-  classical
-  obtain ⟨X, η, hη_ne, hAv_eq⟩ := hGPE
-  have hη_norm : ‖η‖ = 1 :=
-    gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
-      hAu_left hAv_left hAv_irr hη_ne hAv_eq
-  obtain ⟨ρ, _hρ_psd, hρ_ne, hρ_fix⟩ :=
-    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := β) (n := Fin D₀) Au)
-      (Kraus.isPositiveMap_mapLM Au)
-      (Kraus.isTracePreservingMap_mapLM_of_isTP Au hAu_left) (NeZero.pos D₀)
-  -- the support isometries intertwine `C` with the compressed blocks
-  have hint {P : MatrixAlg D} {V : Matrix (Fin D) (Fin D₀) ℂ} {B : MPTensor β (Fin D₀)}
-      (hcomm : ∀ i, P * C i = C i * P) (hiso : Vᴴ * V = 1) (hrange : V * Vᴴ = P)
-      (hletter : ∀ i, V * B i * Vᴴ = P * C i * P) (i : β) : C i * V = V * B i := by
-    have hPV : P * V = V := by rw [← hrange, Matrix.mul_assoc, hiso, Matrix.mul_one]
-    calc C i * V = P * C i * P * V := by
-          rw [Matrix.mul_assoc _ P, hPV, hcomm, Matrix.mul_assoc, hPV]
-      _ = V * B i := by rw [← hletter, Matrix.mul_assoc _ Vᴴ, hiso, Matrix.mul_one]
-  have hCu := hint hComm_u hVu_iso hVu_range hLetter_u
-  have hCv := hint hComm_v hVv_iso hVv_range hLetter_v
-  -- `R = Vv X` intertwines `C` with `η • Au`
-  let R : Matrix (Fin D) (Fin D₀) ℂ := Vv * X.val
-  have hCR (i : β) : C i * R = η • (R * Au i) := by
-    have hX : X⁻¹.val * X.val = 1 := X.inv_mul
-    simp only [R, ← Matrix.mul_assoc]
-    rw [hCv, hAv_eq]
-    simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    rw [hX, Matrix.mul_one]
-  refine ⟨Vu * ρ * Rᴴ, star η, by simpa using hη_norm, fun h0 ↦ hρ_ne ?_, ?_, ?_⟩
-  · have hR : Rᴴ * (Vv * (X⁻¹.val)ᴴ) = 1 := by
-      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vvᴴ, hVv_iso,
-        Matrix.one_mul, ← Matrix.conjTranspose_mul, X.inv_mul, Matrix.conjTranspose_one]
-    calc ρ = Vuᴴ * Vu * ρ * (Rᴴ * (Vv * (X⁻¹.val)ᴴ)) := by
-          rw [hR, hVu_iso, Matrix.one_mul, Matrix.mul_one]
-      _ = Vuᴴ * (Vu * ρ * Rᴴ) * (Vv * (X⁻¹.val)ᴴ) := by simp only [Matrix.mul_assoc]
-      _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
-  · calc Vu * ρ * Rᴴ = Vu * (Vuᴴ * Vu) * ρ * (X.valᴴ * (Vvᴴ * Vv) * Vvᴴ) := by
-          rw [hVu_iso, hVv_iso, Matrix.mul_one, Matrix.mul_one, ← Matrix.conjTranspose_mul]
-      _ = _ := by
-          rw [← hVu_range, ← hVv_range]
-          simp only [R, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  · calc Kraus.mapLM C (Vu * ρ * Rᴴ) = ∑ i, C i * Vu * ρ * (C i * R)ᴴ := by
-          simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = star η • (Vu * Kraus.mapLM Au ρ * Rᴴ) := by
-          simp only [hCu, hCR, Kraus.transferMap_apply, Matrix.conjTranspose_smul,
-            Matrix.conjTranspose_mul, Matrix.mul_smul, Finset.smul_sum, Matrix.mul_sum,
-            Matrix.sum_mul, Matrix.mul_assoc]
-      _ = _ := by rw [hρ_fix]
-
-/-- Variant of `exists_offDiag_eigenvector_of_gaugePhase_same_dim` where the right
-bond dimension need not equal the left a priori.
-
-Source: arXiv:1708.00029, Lemma bdcf, lines 409--421.  The equality of compressed
-bond dimensions is eliminated here, where the right dimension is a variable. -/
-lemma exists_offDiag_eigenvector_of_gaugePhase_cast_left
-    {β : Type*} [Fintype β] {Du Dv : ℕ} [NeZero Du]
-    (hdim : Dv = Du)
-    (C : MPTensor β (Fin D)) (Au : MPTensor β (Fin Du)) (Av : MPTensor β (Fin Dv))
-    (hAu_left : IsLeftCanonical Au) (hAv_left : IsLeftCanonical Av)
-    (hAv_irr : Kraus.IsIrreducibleFamily Av)
-    {Pu Pv : MatrixAlg D}
-    (hComm_u : ∀ i : β, Pu * C i = C i * Pu)
-    (hComm_v : ∀ i : β, Pv * C i = C i * Pv)
-    {Vu : Matrix (Fin D) (Fin Du) ℂ} {Vv : Matrix (Fin D) (Fin Dv) ℂ}
-    (hVu_iso : Vuᴴ * Vu = 1) (hVv_iso : Vvᴴ * Vv = 1)
-    (hVu_range : Vu * Vuᴴ = Pu) (hVv_range : Vv * Vvᴴ = Pv)
-    (hLetter_u : ∀ i : β, Vu * Au i * Vuᴴ = Pu * C i * Pu)
-    (hLetter_v : ∀ i : β, Vv * Av i * Vvᴴ = Pv * C i * Pv)
-    (hGPE : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hdim.symm) Au) Av) :
-    ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧
-      U = Pu * U * Pv ∧ Kraus.mapLM (ι := β) (n := Fin D) C U = ζ • U := by
-  cases hdim
-  exact
-    exists_offDiag_eigenvector_of_gaugePhase_same_dim
-      C Au Av hAu_left hAv_left hAv_irr hComm_u hComm_v
-      hVu_iso hVv_iso hVu_range hVv_range hLetter_u hLetter_v
-      (by simpa using hGPE)
 
 end MPSTensor
 
