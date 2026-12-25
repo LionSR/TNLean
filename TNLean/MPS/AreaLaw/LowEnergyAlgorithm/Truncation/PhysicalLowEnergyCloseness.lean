@@ -206,7 +206,7 @@ theorem exists_five_region_physical_low_energy_closeness
     exists_low_energy_residual_threshold eta w delta heta.le hw hdelta
   let xi := (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8)
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hpos, hres⟩ :=
+    hE0, hE04, hnorm, hpos, -, hres⟩ :=
     exists_five_region_independent_truncation_residual L q a b ell t
       hq hell (by linarith only [ht]) hab hbL Φ h0 h1
   let hO := (hpos ∅).isHermitian
