@@ -1,6 +1,11 @@
 \subsection{The actual QCA induced by an MPU}
 \label{sec:mpu_actual_qca}
 
+\begin{tntensors}
+    \tndeclare{U}{mpo, gray}
+    \tndeclare{U^\sharp}{mpo, blue}                 % the physical adjoint
+    \tndeclare{A,B}{gate, red}
+\end{tntensors}
 \begin{lemma}[Physical-adjoint finite conjugation is the actual inverse]
     \label{lem:mpu_actual_finite_adjoint_inverse}
     \lean{SpinChain.finiteChainMPOMatrix_physicalAdjointTensor,
@@ -26,9 +31,18 @@
         U_b^{(N)\dagger}U_b^{(N)} & =I, & U_b^{(N)}U_b^{(N)\dagger} & =I,
         \label{eq:mpu_actual_finite_unitary_pair}
     \end{align}
+    that is, with $(U^\sharp)^{ij}=\overline{U^{ji}}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ U^\sharp & U^\sharp & \cdots & U^\sharp \\ U & U & \cdots & U } = \tn{ | & | & \cdots & | }
+            = \tn[trace]{ U & U & \cdots & U \\ U^\sharp & U^\sharp & \cdots & U^\sharp }, \]
+    \end{tnmath}
     which give
     $U_b^{(N)\dagger}\bigl(U_b^{(N)}AU_b^{(N)\dagger}\bigr)U_b^{(N)}=A$
-    and the symmetric identity.
+    and the symmetric identity:
+    \begin{tnmath}
+        \[ \tn[trace]{ U^\sharp & U^\sharp & \cdots & U^\sharp \\ U & U & \cdots & U \\ A : wide=4 & & & \\ U^\sharp & U^\sharp & \cdots & U^\sharp \\ U & U & \cdots & U }
+            = \tn{ A : wide=4 & & & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Actual QCA from canonical form II]
@@ -65,7 +79,12 @@
          & =\iota_{\Lambda,\Gamma}(A),
         \label{eq:mpu_actual_qca_buffered_cancellation}
     \end{align}
-    where $B$ is the first output and $V$ the physical adjoint.
+    where $B$ is the first output and $V$ the physical adjoint. The first equation is
+    \begin{tnmath}
+        \[ \tn{ | & \cdots & B : wide=4 & & & & \cdots & | }
+            = \tn[trace]{ U & \cdots & U & U & U & U & \cdots & U \\ | & \cdots & | & A : wide=2 & & | & \cdots & | \\ U^\sharp & \cdots & U^\sharp & U^\sharp & U^\sharp & U^\sharp & \cdots & U^\sharp }, \]
+    \end{tnmath}
+    with $A$ on the sites of $\Lambda$ and $B$ on those of $K$.
     Density extends both inverse identities to the completion. The
     resulting star-automorphism has the derived covariance and
     propagation properties. Finally $D^2\le D^4$ for $D>0$ gives the
@@ -97,7 +116,11 @@
         \Phi_U(A)=U_b^{(N)}\,\iota_{\Lambda,I_{b,N}}(A)\,
         U_b^{(N)\dagger}
     \]
-    as a quasi-local observable. Thus the finite-chain expression is
+    as a quasi-local observable,
+    \begin{tnmath}
+        \[ \Phi_U(A) = \tn[trace]{ U & \cdots & U & U & \cdots & U \\ | & \cdots & A : wide=2 & & \cdots & | \\ U^\sharp & \cdots & U^\sharp & U^\sharp & \cdots & U^\sharp }. \]
+    \end{tnmath}
+    Thus the finite-chain expression is
     independent of the sufficiently buffered anchor and length,
     with no divisibility condition. The same action is obtained from
     any concrete standard form of a positive block, by comparing the

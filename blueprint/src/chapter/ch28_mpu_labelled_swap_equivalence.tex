@@ -5,9 +5,10 @@
     \uses{def:mpdo_sitewise_physical_matrix,lem:eval_word_block}
     For every local matrix $Q$ and $N,k\geq0$, the canonical blocked
     configuration identification gives
-    \[
-        Q^{\otimes Nk}=(Q^{\otimes k})^{\otimes N}.
-    \]
+    \begin{tnmath}
+        \[ Q^{\otimes Nk} = \tn{ \{ Q & \cdots & Q \}^{k} & \cdots & \{ Q & \cdots & Q \}^{k} }
+            = \tn{ Q^{\otimes k} : gate, green, physical[heavy] & \cdots & Q^{\otimes k} : gate, green, physical[heavy] } = (Q^{\otimes k})^{\otimes N}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -46,7 +47,13 @@
         X\longmapsto (Q^{\otimes k})^{\otimes N}
         X^{\mathsf T}(Q^{\otimes k})^{\otimes N},
     \]
-    with applicable lengths $N>0$. At $k=0$ this set differs from
+    with applicable lengths $N>0$. On the operators of a blocked tensor $B_k(U)$, whose
+    heavy lines are $k$ sites, they act letter by letter:
+    \begin{tnmath}
+        \[ \tn{ B_k(U) : mpo, gray, physical[heavy] } \longmapsto \tn{ Q^{\otimes k} : gate, green, physical[heavy] \\ B_k(U)^\sharp : mpo, gray, physical[heavy] \\ Q^{\otimes k} : gate, green, physical[heavy] }, \qquad
+            \tn{ B_k(U) : mpo, gray, physical[heavy] } \longmapsto \tn{ Q^{\otimes k} : gate, green, physical[heavy] \\ B_k(U)^{\mathsf t} : mpo, gray, physical[heavy] \\ Q^{\otimes k} : gate, green, physical[heavy] }, \]
+    \end{tnmath}
+    where $(X^\sharp)^{ij}=\overline{X^{ji}}$ and $(X^{\mathsf t})^{ij}=X^{ji}$. At $k=0$ this set differs from
     the inverse image condition $Nk>0$ of unrestricted canonical blocking.
 \end{lemma}
 
@@ -97,7 +104,13 @@
     with the required adjunction, transposition or reality property.
     If $A=(Q^{\otimes k})^{\otimes N}$, then $A^2=I$, and
     $AX^\dagger A=X$ is equivalent to $(AX)^\dagger=AX$ in the
-    self-adjoint case; the transpose calculation is identical.
+    self-adjoint case,
+    \begin{tnmath}
+        \[ \tn{ A : gate, green, wide=3 & & \\ X^\dagger : gate, gray, wide=3 & & \\ A : gate, green, wide=3 & & } = \tn{ X : gate, gray, wide=3 & & }
+            \quad\Longleftrightarrow\quad
+            \tn{ X^\dagger : gate, gray, wide=3 & & \\ A : gate, green, wide=3 & & } = \tn{ A : gate, green, wide=3 & & \\ X : gate, gray, wide=3 & & }; \]
+    \end{tnmath}
+    the transpose calculation is identical.
     For real $A$, $\overline{AX}=A\overline X$. Output multiplication
     therefore identifies the invariant tensors at every virtual
     dimension. Its continuous involutive action transports the paths,
@@ -151,7 +164,11 @@
     integers $x,k>0$ such that
     $(\mathcal U^{(x)})^{[k]}$ and $(\mathcal V^{(x)})^{[k]}$ are strictly
     equivalent under the canonical $k$-site blocking of the full action
-    specified by $Q\otimes I_x$. Strict equivalence includes canonical
+    specified by $Q\otimes I_x$; before blocking, adjunction for instance is
+    \begin{tnmath}
+        \[ \tn{ \mathcal U & + } \longmapsto \tn{ Q & | \\ \mathcal U^\sharp & + \\ Q & | }, \]
+    \end{tnmath}
+    where the second line is the ancillary spin. Strict equivalence includes canonical
     endpoints and a path in a common enlarged virtual dimension.
     For conjugation write $\sim_{\mathsf K}$.
     This retains the original physical labels and fixes the ancillary
@@ -191,7 +208,10 @@
         QU\text{ is an MPU},
     \]
     and the same equivalence holds for $V$. After attaching an identity
-    ancilla, the matrix $Q\otimes I_x$ has the same required properties.
+    ancilla, the matrix $Q\otimes I_x$ has the same required properties:
+    \begin{tnmath}
+        \[ \tn{ Q & | \\ Q & | } = \tn{ | & | }, \qquad \tn{ Q & | \\ \mathcal U & + } = \tn{ Q\mathcal U & + }. \]
+    \end{tnmath}
     Apply the full blocked-path comparison at each $x,k>0$ and quantify
     over those unchanged witnesses.
 \end{proof}
@@ -206,7 +226,11 @@
     Let $\mathcal U,\mathcal V$ have physical space
     $\mathbb C^d\otimes\mathbb C^d$ and arbitrary virtual dimensions.
     Put $\widetilde{\mathcal U}=\mathbb S\mathcal U$ and
-    $\widetilde{\mathcal V}=\mathbb S\mathcal V$, acting on physical output.
+    $\widetilde{\mathcal V}=\mathbb S\mathcal V$, acting on physical output,
+    \begin{tnmath}
+        \[ \tn{ \widetilde{\mathcal U} : mpo, gray, physical[heavy] } = \tn{ \swap \\ \mathcal U : physical[heavy] }, \qquad
+            \tn{ \widetilde{\mathcal U} : mpo, gray, physical[thin], up*2, down*2, wide=2 & } = \tn{ \times & \\ \mathcal U : up*2, down*2, wide=2 & }. \]
+    \end{tnmath}
     Then $\mathcal U\sim^{\mathbb S}_{\dagger}\mathcal V$ if and only if
     $\widetilde{\mathcal U}\sim^{I}_{\dagger}\widetilde{\mathcal V}$;
     the same assertion holds for transposition. Also
@@ -220,6 +244,10 @@
     Apply Lemma~\ref{lem:mpu_common_ancilla_swap_comparison} to the
     common positive ancilla and blocking witnesses. Since
     $\mathbb S$ is unitary and $\mathbb S^2=I$,
+    \begin{tnmath}
+        \[ \tn{ \times & \\ \times & } = \tn{ | & | }, \]
+    \end{tnmath}
+    we have
     \[
         \mathcal U\text{ is an MPU}\quad\Longleftrightarrow\quad
         \widetilde{\mathcal U}\text{ is an MPU},

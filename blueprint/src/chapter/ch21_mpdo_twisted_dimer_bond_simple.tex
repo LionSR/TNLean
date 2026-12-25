@@ -6,7 +6,10 @@
     \leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor}
     For the mixed-Bell tensor $Q$, put $c=4\sqrt2/5$ and
-    $A=cQ$, viewed as a tensor over the sixteen-letter ket-bra alphabet.
+    $A=cQ$, viewed as a tensor over the sixteen-letter ket-bra alphabet:
+    \begin{tnmath}
+        \[ \tn{ A : mps, blue, up=ij } = c\; \tn{ Q : up=i, down=j }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One-site injectivity of the mixed-Bell factor]%
@@ -42,11 +45,17 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_dimer_bond_normal_rep,thm:mpdo_dimer_bond_injective,thm:mpdo_twisted_dimer_bond_product,thm:is_normal_tensor_of_is_normal_left_canonical}
-    The adjoint-square sum of $A$ is $c^2(25/32)\Id=\Id$.
+    The adjoint-square sum of $A$ is
+    \begin{tnmath}
+        \[ \tn{ ( & A : mps, blue \\ & \bar A : mps, blue } = c^2\sum_{i,j}(Q^{ij})^\dagger Q^{ij} = c^2\,\tfrac{25}{32}\Id = \tn{ ( \\ }. \]
+    \end{tnmath}
     Nonzero scalar multiplication preserves injectivity, so
     Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}
     gives normality. The one-site density operator of $Q$ has trace one;
-    hence $\tr\mathcal B_A=c\tr\mathcal B_Q=c$.
+    hence
+    \begin{tnmath}
+        \[ \tr\mathcal B_A = c\tr\mathcal B_Q = c\; \tn[trace]{ Q : trace } = c. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Simplicity of the exact mixed-Bell factor]%

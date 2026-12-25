@@ -17,6 +17,11 @@
          & =\delta_{rs}F_{ij}.
         \label{eq:mpo_fibonacci_direct_sum}
     \end{align}
+    With an edge between $x$ and $y$ when $T_{xy}=1$, the set $K$ consists of $|R|$
+    copies of one graph,
+    \begin{tnmath}
+        \[ \graph[gap=2]{ {(r,0)} : label=below \at (1,1) \\ {(r,1)} : label=below \at (2,1) \\ \wire (1,1), (2,1) \\ \wire (2,1), (2,1) } \qquad (r\in R). \]
+    \end{tnmath}
     In particular, $T$ is symmetric. Every unital nonnegative integer
     representation of the Fibonacci fusion ring is therefore a direct sum
     of regular representations, yielding the decomposition behind the
@@ -52,7 +57,12 @@
     Let $O_1,O_\tau$ be a Fibonacci matrix product operator algebra and
     $(A_x)_{x\in K}$ a finite family of normal tensors of positive bond
     dimensions. Suppose its periodic vectors are invariant with
-    length-independent coefficients $M_{a,x}^y$, and linearly independent
+    length-independent coefficients $M_{a,x}^y$,
+    \begin{tnmath}
+        \[ \tn[trace]{ O_a : mpo, orange, bond[orange] & \cdots & O_a : mpo, orange, bond[orange] \\ A_x & \cdots & A_x }
+            = \sum_{y\in K} M_{a,x}^y\, \tn[trace]{ A_y & \cdots & A_y } \qquad (a\in\{1,\tau\}), \]
+    \end{tnmath}
+    and linearly independent
     at a positive length $N_0$. Assume that $O_1^{(N_0)}$ fixes each of
     those vectors. Set $R=\{x\in K:M_{\tau,x}^x=0\}$.
     There is a bijection $\sigma:K\longrightarrow R\times\{0,1\}$ such that
@@ -92,7 +102,10 @@
     be permuted into block-triangular form with two nonempty diagonal blocks.
     As in \cite[Section~6]{GarreRubio2023MPOSym}, the blocks can be
     labelled $x_1,x_\tau$ so that $\tau\cdot x_1=x_\tau$ and
-    $\tau\cdot x_\tau=x_1+x_\tau$.
+    $\tau\cdot x_\tau=x_1+x_\tau$:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ x_1 : label=below \at (1,1) \\ x_\tau : label=below \at (2,1) \\ \wire (1,1), (2,1) : bend=25, > \\ \wire (2,1), (1,1) : bend=25, > \\ \wire (2,1), (2,1) : > }. \]
+    \end{tnmath}
     % Source anchor: arXiv:2203.12563, line 1993.
 \end{lemma}
 
@@ -118,7 +131,17 @@
     blocks $O_c$ with multiplicity $N_{ab}^c$, and for every label $a$ and
     every state block $x$ the action $O_a\cdot A_x$ is an exact biorthogonal
     decomposition onto the blocks $A_y$ with multiplicity $N_{ax}^y$, as in
-    \cite[Section~3]{GarreRubio2023MPOSym}. The analysis and synthesis maps
+    \cite[Section~3]{GarreRubio2023MPOSym}. With $W_{ab}^c$, $V_{ax}^y$ for the analysis
+    maps and $\widehat W_{ab}^c$, $\widehat V_{ax}^y$ for the synthesis maps,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ O_a : mpo, orange, bond[orange] \\ O_b : mpo, orange, bond[orange] } &= \sum_c N_{ab}^c\, \tn{ \widehat W_{ab}^c : fuse, violet, bond[orange] & O_c : mpo, orange, bond[orange], mid & W_{ab}^c : split, violet, bond[orange] \\ & & },
+            & \tn{ W_{ab}^c : split, violet, bond[orange] & \widehat W_{ab}^{c'} : fuse, violet, bond[orange] \\ & } &= \delta_{cc'}\, \tn{ - : orange }, \\
+            \tn{ O_a : mpo, orange, bond[orange] \\ A_x } &= \sum_y N_{ax}^y\, \tn{ \widehat V_{ax}^y : fuse, violet, left_1[orange] & A_y : mid & V_{ax}^y : split, violet, right_1[orange] \\ & & },
+            & \tn{ V_{ax}^y : split, violet, right_1[orange] & \widehat V_{ax}^{y'} : fuse, violet, left_1[orange] \\ & } &= \delta_{yy'}\, \tn{ - }.
+        \end{align*}
+    \end{tnmath}
+    The analysis and synthesis maps
     have entries in $\mathbb{Z}[\sigma]$, $\sigma=\varphi^{-1/2}$.
     % Source anchor: arXiv:2203.12563, lines 361--391, 459--490 and 1991--1993.
 \end{lemma}
@@ -218,7 +241,13 @@
     $H_{\rm fus}^{c\mu;yk}$ and $S_{\rm seq}^{zj;yi}$), and let
     $V_{L,abx}^{c\mu;yk}$ and $W_{R,abx}^{zj;yi}$ denote the left-associated
     fusion analysis and right-associated fusion synthesis maps on the same
-    labels. Computing all products over $\mathbb{Z}[\sigma]$ and transporting
+    labels. The first of the products below is the contraction
+    \begin{tnmath}
+        \[ H_{\rm seq}^{zj;yi}\,S_{\rm fus}^{c\mu;yk}
+            = \tn{ V_{az}^{y,i} : split, violet, tall=3, right_1[orange] & - : orange & \widehat W_{ab}^{c,\mu} : fuse, violet, bond[orange] & \widehat V_{cx}^{y,k} : fuse, violet, tall=3, left_1[orange] \\ & V_{bx}^{z,j} : split, violet, right_1[orange] & & \\ & & - & }
+            = [F^{abx}_{y}]_{c,\mu k}^{z,ji}\, \tn{ - }. \]
+    \end{tnmath}
+    Computing all products over $\mathbb{Z}[\sigma]$ and transporting
     entrywise along $\mathbb{Z}[\sigma]\to\mathbb{C}$ yields
     \begin{align}
         H_{\rm seq}^{zj;yi}\,S_{\rm fus}^{c\mu;yk}

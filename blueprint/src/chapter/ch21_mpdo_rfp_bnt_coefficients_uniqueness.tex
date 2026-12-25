@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma,\widehat M_\delta,\widehat M_{e(\alpha)},\widehat M_{e(\beta)}}{mpo, red, bond[red]}
+    \tndeclare{\widehat M'_\alpha,\widehat M'_\beta,\widehat M'_\gamma}{mpo, blue, bond[blue]}          % the second family
+    \tndeclare{\chi_{\alpha,\beta,\gamma}}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Linearly independent operator family]%
     \label{def:mpdo_bnt_label_linear_independent}
     \lean{MPOTensor.BNTLabelOperatorFamily.LinearIndependentAt}
@@ -25,14 +30,9 @@
 \end{lemma}
 \begin{proof}\leanok
     Applying the product law to both systems of structure coefficients gives
-    \begin{align}
-        \sum_\delta c^{(L)}_{\alpha,\beta,\delta}\,O_L(M_\delta)
-         & =
-        O_L(M_\alpha)O_L(M_\beta)
-        =
-        \sum_\delta c'^{(L)}_{\alpha,\beta,\delta}\,O_L(M_\delta).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_\delta c^{(L)}_{\alpha,\beta,\delta}\, \tn[trace]{ \widehat M_\delta & \cdots & \widehat M_\delta } = \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta } = \sum_\delta c'^{(L)}_{\alpha,\beta,\delta}\, \tn[trace]{ \widehat M_\delta & \cdots & \widehat M_\delta }. \]
+    \end{tnmath}
     Subtracting yields
     $\sum_\delta (c^{(L)}_{\alpha,\beta,\delta}
         - c'^{(L)}_{\alpha,\beta,\delta})O_L(M_\delta) = 0$,
@@ -51,10 +51,9 @@
     $e:\Lambda'\to\Lambda$, nonzero complex scalars $s_\alpha$, and complex algebra
     isomorphisms $\Phi_L$ between the ambient operator algebras.
     For every positive length $L$ and every $\alpha\in\Lambda'$, these satisfy
-    \begin{align}
-        O_L(M'_\alpha) & =s_\alpha^L\Phi_L(O_L(M_{e(\alpha)})).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ O_L(M'_\alpha) = \tn[trace]{ \widehat M'_\alpha & \cdots & \widehat M'_\alpha } = s_\alpha^L\,\Phi_L\Bigl( \tn[trace]{ \widehat M_{e(\alpha)} & \cdots & \widehat M_{e(\alpha)} } \Bigr) = s_\alpha^L\Phi_L(O_L(M_{e(\alpha)})). \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Structure coefficients under a change of normalization]%
@@ -86,28 +85,21 @@
 \begin{proof}\leanok
     For every positive length $L$, multiplication of the two new
     representatives and the original product law give
-    \begin{align}
-        O_L(M'_\alpha)O_L(M'_\beta)
-         & =(s_\alpha s_\beta)^L
-        \Phi_L(O_L(M_{e(\alpha)})O_L(M_{e(\beta)}))
-        \notag                   \\
-         & =(s_\alpha s_\beta)^L
-        \sum_\delta c^{(L)}_{e(\alpha),e(\beta),\delta}
-        \Phi_L(O_L(M_\delta)).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \widehat M'_\alpha & \cdots & \widehat M'_\alpha \\ \widehat M'_\beta & \cdots & \widehat M'_\beta }
+         & =(s_\alpha s_\beta)^L\, \Phi_L\Bigl( \tn[trace]{ \widehat M_{e(\alpha)} & \cdots & \widehat M_{e(\alpha)} \\ \widehat M_{e(\beta)} & \cdots & \widehat M_{e(\beta)} } \Bigr) \\
+         & =(s_\alpha s_\beta)^L \sum_\delta c^{(L)}_{e(\alpha),e(\beta),\delta}\, \Phi_L\Bigl( \tn[trace]{ \widehat M_\delta & \cdots & \widehat M_\delta } \Bigr).
+        \end{align*}
+    \end{tnmath}
     Reindexing by $\delta=e(\gamma)$ and using $s_\gamma\ne0$ yields
-    \begin{align}
+    \begin{tnmath}
+        \begin{align*}
         O_L(M'_\alpha)O_L(M'_\beta)
-         & =\sum_\gamma
-        \left(\frac{s_\alpha s_\beta}{s_\gamma}\right)^L
-        c^{(L)}_{e(\alpha),e(\beta),e(\gamma)}
-        \,s_\gamma^L\Phi_L(O_L(M_{e(\gamma)}))
-        \notag          \\
-         & =\sum_\gamma
-        \widetilde c^{(L)}_{\alpha,\beta,\gamma}O_L(M'_\gamma).
-        \notag
-    \end{align}
+             & =\sum_\gamma \left(\frac{s_\alpha s_\beta}{s_\gamma}\right)^L c^{(L)}_{e(\alpha),e(\beta),e(\gamma)} \,s_\gamma^L\Phi_L(O_L(M_{e(\gamma)})) \\
+             & =\sum_\gamma \widetilde c^{(L)}_{\alpha,\beta,\gamma}\, \tn[trace]{ \widehat M'_\gamma & \cdots & \widehat M'_\gamma }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Covariance of structure coefficients for operator families]%
@@ -125,13 +117,9 @@
 \begin{proof}\leanok
     The product law for the second family and
     Lemma~\ref{thm:mpdo_vertical_bnt_product_transport} give
-    \begin{align}
-        \sum_\gamma c'^{(L)}_{\alpha,\beta,\gamma}O_L(M'_\gamma)
-         & =O_L(M'_\alpha)O_L(M'_\beta)
-        =\sum_\gamma
-        \widetilde c^{(L)}_{\alpha,\beta,\gamma}O_L(M'_\gamma).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_\gamma c'^{(L)}_{\alpha,\beta,\gamma}\, \tn[trace]{ \widehat M'_\gamma & \cdots & \widehat M'_\gamma } = \tn[trace]{ \widehat M'_\alpha & \cdots & \widehat M'_\alpha \\ \widehat M'_\beta & \cdots & \widehat M'_\beta } = \sum_\gamma \widetilde c^{(L)}_{\alpha,\beta,\gamma}\, \tn[trace]{ \widehat M'_\gamma & \cdots & \widehat M'_\gamma }. \]
+    \end{tnmath}
     Linear independence of these operators identifies the two
     systems of structure coefficients term by term.
 \end{proof}
@@ -242,24 +230,16 @@
 \end{lemma}
 \begin{proof}\leanok
     Applying the product law twice in each order gives
-    \begin{align}
-        (O_L(M_\alpha)O_L(M_\beta))O_L(M_\gamma)
-         & =
-        \sum_{\varepsilon'}
-        \left(\sum_\delta
-        c^{(L)}_{\alpha,\beta,\delta}
-        c^{(L)}_{\delta,\gamma,\varepsilon'}\right)
-        O_L(M_{\varepsilon'}),
-        \notag \\
-        O_L(M_\alpha)(O_L(M_\beta)O_L(M_\gamma))
-         & =
-        \sum_{\varepsilon'}
-        \left(\sum_\delta
-        c^{(L)}_{\beta,\gamma,\delta}
-        c^{(L)}_{\alpha,\delta,\varepsilon'}\right)
-        O_L(M_{\varepsilon'}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta \\ \widehat M_\gamma & \cdots & \widehat M_\gamma }
+             & = \sum_\delta c^{(L)}_{\alpha,\beta,\delta}\, \tn[trace]{ \widehat M_\delta & \cdots & \widehat M_\delta \\ \widehat M_\gamma & \cdots & \widehat M_\gamma }
+             = \sum_{\varepsilon'} \left(\sum_\delta c^{(L)}_{\alpha,\beta,\delta} c^{(L)}_{\delta,\gamma,\varepsilon'}\right) O_L(M_{\varepsilon'}), \\
+            \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta \\ \widehat M_\gamma & \cdots & \widehat M_\gamma }
+             & = \sum_\delta c^{(L)}_{\beta,\gamma,\delta}\, \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\delta & \cdots & \widehat M_\delta }
+             = \sum_{\varepsilon'} \left(\sum_\delta c^{(L)}_{\beta,\gamma,\delta} c^{(L)}_{\alpha,\delta,\varepsilon'}\right) O_L(M_{\varepsilon'}).
+        \end{align*}
+    \end{tnmath}
     Associativity of multiplication equates the two left-hand sides, so the
     right-hand sides agree; linear independence of the operators then forces
     the corresponding coefficient sums to agree for each $\varepsilon'$.
@@ -274,7 +254,10 @@
     Suppose that the operators $\{O_L(M_\alpha)\}_\alpha$ satisfy the product
     law with structure coefficients
     $c^{(L)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma}^{\,L})$
-    for diagonal matrices $\chi_{\alpha,\beta,\gamma}$.
+    for diagonal matrices $\chi_{\alpha,\beta,\gamma}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta } = \sum_\gamma\, \tn[trace]{ \chi_{\alpha,\beta,\gamma} & \chi_{\alpha,\beta,\gamma} & \cdots & \chi_{\alpha,\beta,\gamma} }\; \tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma }. \]
+    \end{tnmath}
     At every positive length $L$ at which the operators are linearly
     independent, the associativity constraint becomes
     \begin{align}

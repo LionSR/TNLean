@@ -1,5 +1,20 @@
 \subsection{Path invariance of the relative action class}
 
+\begin{tntensors}
+    \tndeclare{V,V'}{matrix, taper-left, green}
+    \tndeclare{W}{matrix, taper-right, green}
+    \tndeclare{B,B_\infty}{mps, blue}
+    \tndeclare{A,A^{(L)},C_\infty}{mps, orange}
+    \tndeclare{\bar A}{mps, down, orange}
+    \tndeclare{O_g,O_g^{(L)},T_g,T_{gh}}{mpo, gray}
+    \tndeclare{T_h}{mpo, violet}
+    \tndeclare{F^<_{g,h}}{split}
+    \tndeclare{F^>_{g,h}}{fuse}
+    \tndeclare{V_g}{split, green}
+    \tndeclare{W_g}{fuse, green}
+    \tndeclare{K}{matrix, taper-right, red}
+    \tndeclare{K^\dagger}{matrix, taper-left, red}
+\end{tntensors}
 \begin{lemma}[A uniform comparison of reductions]
     \label{lem:mpug_reduction_long_word_comparison}
     \lean{MPTensor.IsReduction.mul_evalWord_eq_dressedScalar_smul}
@@ -14,6 +29,9 @@
         VB^w & =zV'B^w\qquad (|w|>2E).
         \label{eq:mpug_reduction_comparison}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V & B : up=w } = z\, \tn[physical[heavy]]{ V' & B : up=w }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{thm:mps_reduction_residual_dimension_bound} bounds both residual
@@ -158,7 +176,15 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
         thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
     For item~1, induction on nonempty words cancels every interior factor
-    $F^<_{g,h}F^>_{g,h}=\Id$, so closed fusion passes to $L$-site blocks
+    $F^<_{g,h}F^>_{g,h}=\Id$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ T_g & T_g & \cdots \\ T_h & T_h & \cdots }
+            &= \tn{ F^>_{g,h} & T_{gh} : mid & F^<_{g,h} & F^>_{g,h} & T_{gh} : mid & F^<_{g,h} & \cdots \\ & & & & & & \cdots } \\
+            &= \tn{ F^>_{g,h} & T_{gh} : mid & T_{gh} : mid & \cdots : mid \\ & & & },
+        \end{align*}
+    \end{tnmath}
+    so closed fusion passes to $L$-site blocks
     (Lemma~\ref{lem:mpug_l_symbol_blocking}). Because $G$ is finite, blocking
     to a common injectivity length $L=\max(1,\max_{g\in G}L_g)$ renders every
     blocked tensor injective while keeping closed fusion, $U_e=\Id$, and the
@@ -223,7 +249,13 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     $\operatorname{tr}(T^N)$ for all $N\ge 2$ therefore forces equal
     multiplicities for every nonzero root, and hence equal traces at $N=1$.
     Applying this to the mixed transfer map $\mathcal E_{O_g(A),A}$ and the
-    self-transfer map $\mathcal E_{A,A}$ shows that $1$ is an algebraically
+    self-transfer map $\mathcal E_{A,A}$, whose powers have equal traces for
+    $N\ge2$ because $O_g$ fixes the periodic states,
+    \begin{tnmath}
+        \[ \tr\bigl(\mathcal E_{O_g(A),A}^N\bigr) = \tn[trace]{ \bar A & \bar A & \cdots & \bar A \\ O_g & O_g & \cdots & O_g \\ A & A & \cdots & A }
+            = \tn[trace]{ \bar A & \bar A & \cdots & \bar A \\ A & A & \cdots & A } = \tr\bigl(\mathcal E_{A,A}^N\bigr), \]
+    \end{tnmath}
+    shows that $1$ is an algebraically
     simple peripheral eigenvalue of $\mathcal E_{O_g(A),A}$ with nonvanishing
     left-right pairing $\langle W_g, V_g\rangle\ne 0$. Power convergence
     produces the exact reduction caps, and a sequence of two-cocycles
@@ -262,7 +294,14 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{lemma}
 \begin{proof}\leanok
     Every word of length $n$ in the $L$-blocked alphabet evaluates to the
-    corresponding word of length $nL$ in the unblocked alphabet. The unblocked
+    corresponding word of length $nL$ in the unblocked alphabet. In
+    particular, for one blocked letter,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_g & O_g^{(L)} & W_g \\ & A^{(L)} & }
+            = \tn{ V_g & O_g & \cdots & O_g & W_g \\ & A & \cdots & A & }
+            = \tn{ A & \cdots & A } = \tn[physical[heavy]]{ A^{(L)} }. \]
+    \end{tnmath}
+    The unblocked
     action and fusion reduction caps therefore satisfy the blocked reduction
     identities verbatim, yielding identical scalar $L$-symbols and hence the
     same relative cohomology class.

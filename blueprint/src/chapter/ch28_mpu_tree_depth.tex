@@ -91,10 +91,32 @@ Thus a recurrence with conditioning equal to one need not yield a linear
 estimate. This numerical observation is not a lower bound for implementing
 an MPU.
 
+\begin{tntensors}
+    \tntype{prefix}{up, right, down}
+    \tntype{suffix}{up, left, down}
+    \tndeclare{G_B^{-1},(G_A^{-1})^{\mathsf T}}{matrix, yellow}
+    \tndeclare{a,b}{mpo, gray}
+    \tndeclare{V_{\mathrm{pre}}}{prefix, blue}                        % the interval maps: bond labels to the sides
+    \tndeclare{V_{\mathrm{int}}}{mpo, blue}
+    \tndeclare{V_{\mathrm{suf}}}{suffix, blue}
+    \tndeclare{V_{\mathrm{pre}}^\dagger}{prefix, blue}
+    \tndeclare{V_{\mathrm{int}}^\dagger}{mpo, blue}
+    \tndeclare{V_{\mathrm{suf}}^\dagger}{suffix, blue}
+    \tndeclare{C_L}{matrix, taper-right, red}                                  % boundary frames
+    \tndeclare{C_R^{\mathsf T}}{matrix, taper-left, red}
+    \tndeclare{K,K^\dagger}{matrix, yellow}
+    \tndeclare{A,C}{matrix, blue}
+    \tndeclare{B,E}{matrix, orange}
+\end{tntensors}
 \subsection{Boundary Gram matrices of a parity rotation}
 
 The factorization $I_A\otimes cI_B+P_A\otimes isP_B$, with Hermitian
-involutions $P_A,P_B$, gives the following two Gram matrices. Their
+involutions $P_A,P_B$,
+\begin{tnmath}
+    \[ I_A\otimes cI_B+P_A\otimes isP_B = \tn{ a : left=none & b : right=none }, \qquad
+        (a_0,a_1)=(I_A,P_A),\quad (b_0,b_1)=(cI_B,isP_B), \]
+\end{tnmath}
+gives the following two Gram matrices. Their
 algebraic inverse-trace identity is distinct from the identification of all
 admissible boundary states and the infimum defining the conditioning cost.
 
@@ -152,7 +174,12 @@ operators.
         V_{\mathrm{suf}}(P,z) & =\begin{pmatrix}I+(z-1)P/2\\(z-1)P/2\end{pmatrix}.
     \end{align}
     The displayed components are stacked vertically. For the interior map,
-    their order is the lexicographic order of the two bond labels.
+    their order is the lexicographic order of the two bond labels. With the
+    bond labels on the horizontal lines, and those of the site on the vertical
+    ones, the maps are
+    \begin{tnmath}
+        \[ \tn{ V_{\mathrm{pre}} : right=\beta }, \qquad \tn{ V_{\mathrm{int}} : left=\alpha, right=\beta }, \qquad \tn{ V_{\mathrm{suf}} : left=\alpha }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Normalization of projection interval maps]
@@ -161,7 +188,12 @@ operators.
     \leanok
     If $P$ is an orthogonal projection, the prefix and interior maps of
     Definition~\ref{def:mpu_projection_interval_maps} are isometries.
-    If also $|z|=1$, the suffix map is an isometry.
+    If also $|z|=1$, the suffix map is an isometry. In pictures
+    \begin{tnmath}
+        \[ \tn{ V_{\mathrm{pre}}^\dagger & ) \\ V_{\mathrm{pre}} & } = \tn{ | }, \qquad
+            \tn{ ( & V_{\mathrm{int}}^\dagger & ) \\ & V_{\mathrm{int}} & } = \tn{ | }, \qquad
+            \tn{ ( & V_{\mathrm{suf}}^\dagger \\ & V_{\mathrm{suf}} } = \tn{ | }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -201,6 +233,10 @@ operators.
         \operatorname{tr}\bigl[(C_R^\dagger C_R)^{-1}
         ((C_L^\dagger C_L)^{-1})^T\bigr] & =4.
     \end{align}
+    The first two are the contractions
+    \begin{tnmath}
+        \[ \tn{ C_R^{\mathsf T} & K & C_L } = \tn{ - }, \qquad \tn[trace]{ K^\dagger & K } = 4. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -360,7 +396,10 @@ for arbitrary unitaries of consecutive cut rank at most two.
     $C:I\times Q\to K$, and $E:Q\times J\to K$ be matrices.
     For $s,t\in K$, the matrix
     $H_{ij}=s(AB)_{ij}(CE)_{ij}+t$ factors through the index set
-    $(P\times Q)\sqcup\{*\}$.
+    $(P\times Q)\sqcup\{*\}$:
+    \begin{tnmath}
+        \[ H_{ij} = s\, \tn{ \ulcorner & A & B & \urcorner \\ \bullet : left=i, up, right & C & E & \bullet : left, up, right=j } + t. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Setting the left factor to have entry $sA_{ip}C_{iq}$ at $(p,q)$ and

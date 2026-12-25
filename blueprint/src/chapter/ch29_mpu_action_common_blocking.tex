@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{T,T^{[L]}}{mpo, gray}
+    \tndeclare{A,A^{[L]}}{mps, orange}
+    \tndeclare{O_g^{[L]}}{mpo, gray, physical[heavy]}
+    \tndeclare{A_x^{[L]}}{mps, orange}
+    \tndeclare{A_{gx}^{[L]}}{mps, blue}
+    \tndeclare{V_{g,x}}{split, green}
+    \tndeclare{W_{g,x}}{fuse, green}
+\end{tntensors}
 \begin{lemma}[Blocking the action tensors]
     \label{lem:mpug_action_blocking}
     \lean{MPOTensor.blockOp_actTensor,
@@ -20,9 +29,12 @@
     the contracted input sum gives
     \begin{align}
         (T\cdot A)^{[L],I}
-         & =\sum_J T^{[L],IJ}\otimes A^{[L],J}.
+         & =\sum_J T^{[L],IJ}\otimes A^{[L],J},
         \label{eq:mpug_action_blocking}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ T^{[L]} : up=I \\ A^{[L]} } = \tn{ T : up=i_1 & T : up=i_2 & \cdots & T : up=i_L \\ A & A & \cdots & A }. \]
+    \end{tnmath}
     A word of blocked letters is the corresponding flattened word of
     original letters. The reduction equations and the periodic action law
     therefore apply at the flattened lengths.
@@ -71,6 +83,14 @@
          & =B_{g,x}^{\mathbf p\mathbf c\mathbf q}.
         \label{eq:mpug_action_exterior}
     \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[physical[heavy]]{ V_{g,x} & O_g^{[L]} : up=\mathbf w & W_{g,x} \\ & A_x^{[L]} & }
+            = \tn[physical[heavy]]{ A_{gx}^{[L]} : up=\mathbf w }, \\
+            \tn[physical[heavy]]{ O_g^{[L]} : up=\mathbf p & W_{g,x} & A_{gx}^{[L]} : mid, up=\mathbf c & V_{g,x} & O_g^{[L]} : up=\mathbf q \\ A_x^{[L]} & & & & A_x^{[L]} }
+            = \tn[physical[heavy]]{ O_g^{[L]} : up=\mathbf p & O_g^{[L]} : up=\mathbf c & O_g^{[L]} : up=\mathbf q \\ A_x^{[L]} & A_x^{[L]} & A_x^{[L]} }.
+        \end{gather*}
+    \end{tnmath}
     The interior word $\mathbf w$ may be empty. In the exterior identity
     $\mathbf c$ is nonempty and $|\mathbf p|,|\mathbf q|\geq1$.
     These are the interior and exterior equations of

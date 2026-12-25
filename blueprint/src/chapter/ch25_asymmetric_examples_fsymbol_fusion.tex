@@ -4,6 +4,18 @@
 \section{Fusion by isometries}%
 \label{sec:asymex_fusion_isometries}
 
+\begin{tntensors}
+    \tndeclare{A_a,A_b,M_a,M_b,T_a,T_b}{mpo, gray}
+    \tntype{wideletter}{left, right, up!, down!}
+    \tndeclare{K}{mpo, gray}
+    \tndeclare{A_c,M_c,T_c}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{V}{fuse, blue, right[blue,heavy]}                          % isometries from P_c to P_a P_b
+    \tndeclare{V_x^\dagger,V_y^\dagger,(V_{ab}^c)^\dagger}{split, blue, left[blue,heavy]}
+    \tndeclare{V_{ab}^c}{fuse, blue, right[blue,heavy]}
+    \tndeclare{J_c,J_c^\dagger}{gate, green}                              % inclusion of P_c in the physical space
+    \tndeclare{W_{abx}}{isometry, green}
+    \tndeclare{W_{abx}^\dagger}{coisometry, green}
+\end{tntensors}
 The operator tensors of a string-net model are built from $F$-symbols, and so
 are the isometries which decompose their products; the pentagon equation is the
 decomposition~\cite{Bultinck2017Anyons}. This section states the argument
@@ -26,7 +38,13 @@ operators are the two cases treated below.
          & =\sum_c\sum_{x\in\mathcal C_{ab}^c}w_xV_xA_c^{hk}V_x^\dagger
         \label{eq:asymex_fusion_isometries}
     \end{align}
-    for all $h,k$.
+    for all $h,k$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_x^\dagger & V_y \\ & } = \delta_{xy}\, \tn{ - : blue, heavy } \qquad (x\in\mathcal C_{ab}^c,\ y\in\mathcal C_{ab}^{c'}), \\
+            \tn{ A_a : up=h \\ A_b : down=k } = \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x\, \tn{ V_x & A_c : mid, up=h, down=k & V_x^\dagger \\ & & }.
+        \end{gather*}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Periodic operators and channels from fusion isometries]
@@ -53,12 +71,24 @@ operators are the two cases treated below.
     \uses{lem:channel_on_orthogonal_sectors}
     The ranges of the $V_x$ are orthogonal, so a product of the matrices
     (\ref{eq:asymex_fusion_isometries}) of length $L\ge1$ is the sum over $x$ of
-    $w_x^LV_x(\cdots)V_x^\dagger$; the trace gives the first assertion.
+    $w_x^LV_x(\cdots)V_x^\dagger$; the trace gives the first assertion,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A_a & A_a & \cdots & A_a \\ A_b & A_b & \cdots & A_b }
+            &= \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x^L\, \tn[trace]{ V_x & A_c : mid & A_c : mid & \cdots : mid & A_c : mid & V_x^\dagger \\ & & & & & } \\
+            &= \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x^L\, \tn[trace]{ A_c & A_c & \cdots & A_c }.
+        \end{align*}
+    \end{tnmath}
     For the second, let $J_a$ be the inclusion of $P_a$. The one-site letters of
     $K$ are $\sum_c\mu_cJ_cA_c^{hk}J_c^\dagger$, and the two-site letters are
     $\sum_c\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}A_c^{hk}W_{abx}^\dagger$ with the
     isometries $W_{abx}=(J_a\otimes J_b)V_x$, whose ranges are pairwise
-    orthogonal. By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
+    orthogonal. With the auxiliary spaces drawn vertically,
+    \begin{tnmath}
+        \[ \tn{ K : left=h, right=k } = \sum_c\mu_c\, \tn{ J_c \\ A_c : mpo, gray, left=h, right=k, bond[black], up[blue,heavy], down[blue,heavy] \\ J_c^\dagger }, \qquad
+            \tn{ K : left=h & K : right=k } = \sum_c\sum_{a,b,x}\mu_a\mu_bw_x\, \tn{ W_{abx} & \\ A_c : wideletter, wide=2, gray, left=h, right=k, up[blue,heavy], down[blue,heavy], bond[black] & \\ W_{abx}^\dagger & }. \]
+    \end{tnmath}
+    By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
     trace-preserving completely positive map sending
     $J_cYJ_c^\dagger$ to
     $\mu_c^{-1}\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}YW_{abx}^\dagger$, and one sending
@@ -136,6 +166,11 @@ operators are the two cases treated below.
               $F^{aby}_{x,cw}$ at $((x,w),(w,y))$ and $(x,y)$, and all its other
               entries vanish.
     \end{enumerate}
+    Beside the legs stand the labels at which the entries are found:
+    \begin{tnmath}
+        \[ \tn{ M_a : up={{(x,r,u)}}, down={{(w,r,w')}}, left={{(x,w)}}, right={{(u,w')}} } = F^{awr}_{u,xw'}, \qquad
+            \tn{ V_{ab}^c : left={{(x,w)},{(w,y)}}, right={{(x,y)}} \\ } = F^{aby}_{x,cw}. \]
+    \end{tnmath}
     The tensors $T_a$ are the form drawn
     in~\cite[Appendix~D.1]{Bultinck2017Anyons}, up to the closed-loop factors.
     % Source anchor: arXiv:1511.08090, lines 1262--1268.
@@ -173,7 +208,12 @@ operators are the two cases treated below.
     contributes on the left, and only the bond pairs $(x,y)$ and $(u,v)$ of
     $P_c$ on the right, so the identity is
     (\ref{eq:asymex_fsymbol_pentagon}). The product law is
-    Theorem~\ref{thm:asymex_fusion_isometries_channels}.
+    Theorem~\ref{thm:asymex_fusion_isometries_channels}. In pictures the
+    decomposition and the relation of the isometries are
+    \begin{tnmath}
+        \[ \tn{ M_a : up=h \\ M_b : down=k } = \sum_c N_{ab}^c\, \tn{ V_{ab}^c & M_c : mid, up=h, down=k & (V_{ab}^c)^\dagger \\ & & }, \qquad
+            \tn{ (V_{ab}^c)^\dagger & V_{ab}^{c'} : fuse, blue, right[blue,heavy] \\ & } = \delta_{cc'}\, \tn{ - : blue, heavy }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Fusion rules on plaquettes and edges]
@@ -202,7 +242,10 @@ operators are the two cases treated below.
     $\eta=\hat\jmath$ for some $j$. So the sum over intermediate
     configurations in $O_L(M_a)O_L(M_b)$ runs over the configurations
     $\hat\jmath$, and Theorem~\ref{thm:asymex_fsymbol_fusion} gives
-    (\ref{eq:asymex_fsymbol_pair_fusion}).
+    (\ref{eq:asymex_fsymbol_pair_fusion}),
+    \begin{tnmath}
+        \[ \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } = \sum_c N_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }. \]
+    \end{tnmath}
 \end{proof}
 
 The letters of $T_a$ are not themselves decomposed exactly: in the stacked

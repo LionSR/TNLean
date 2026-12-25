@@ -1,5 +1,18 @@
 \subsection{The relative action class of the controlled-$Z$ state}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, orange}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{V}{matrix, taper-left, green}
+    \tndeclare{W}{matrix, taper-right, green}
+    \tndeclare{T_g,T_h,T_{gh},T_{p,0},T_{p,1}}{mpo, gray}
+    \tndeclare{Z^p,Z^{p'}}{gate, yellow}
+    \tndeclare{s}{matrix, yellow}                     % the sign (-1)^{ab}
+    \tndeclare{0}{matrix, left=none}                  % the first basis vector of a bond
+    \tndeclare{F^<_{g,h}}{split, left=none}
+    \tndeclare{F^>_{g,h}}{fuse, right=none}
+\end{tntensors}
+
 \begin{lemma}[Coefficient maps and local reduction identities]
     \label{lem:mpug_reduction_coefficient_map}
     \lean{Matrix.complexOfRing_kronecker,
@@ -13,13 +26,26 @@
         B^iWVB^j & =B^iB^j.
         \label{eq:mpug_local_reduction_identities}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V & W } = \tn{ - }, \qquad \tn{ V & B : up=i & W } = \tn{ A : up=i }, \\
+            \tn{ B : up=i & W & V & B : up=j } = \tn{ B : up=i & B : up=j }.
+        \end{gather*}
+    \end{tnmath}
     Their entrywise images under $f$ are a reduction from $f(B)$ onto
     $f(A)$ on every word, including the empty word.
 \end{lemma}
 \begin{proof}\leanok
     The homomorphism preserves products, sums and identity matrices.
     Transport~(\ref{eq:mpug_local_reduction_identities}) and induct on the length of a word,
-    inserting $WV$ between its first two letters.
+    inserting $WV$ between its first two letters:
+    \begin{tnmath}
+        \begin{align*}
+            & \tn{ V & B & B & \cdots & B & W } = \tn{ V & B & W & V & B & \cdots & B & W } \\
+            & \quad = \tn{ A & V & B & \cdots & B & W } = \cdots = \tn{ A & A & \cdots & A }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Determination of an action scalar]
@@ -83,10 +109,20 @@
         T_{p,0}^{ij}        & =\delta_{ij}(-1)^{pj},               \\
         (T_{p,1}^{ij})_{lr} & =\delta_{ij}\delta_{rj}(-1)^{pj+lj}.
     \end{align}
+    With $s$ the matrix of the signs $(-1)^{lj}$ and a dot for the three equal indices,
+    \begin{tnmath}
+        \[ \tn{ T_{p,0} : gate, up=i, down=j } = \tn{ Z^p : up=i, down=j }, \qquad
+            \tn{ T_{p,1} : up=i, down=j, left=l, right=r } = \tn{ s : left=l & \bullet : left, right=r, up=i, down \\ & Z^p : down=j }. \]
+    \end{tnmath}
     The stacked product uses the same Kronecker contraction as the complex
     tensors. The fusion caps are the identity unless both controlled-$Z$ bits
     are one; in that case they are $F^<=(1\;0\;0\;0)$ and
-    $F^>=(1\;1\;1\;1)^T$.
+    $F^>=(1\;1\;1\;1)^T$,
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} \\ } = \tn{ 0 : right \\ 0 : right }, \qquad\qquad \tn{ F^>_{g,h} \\ } = \tn{ \bullet : left \\ \bullet : left }, \]
+    \end{tnmath}
+    where $0$ stands for the vector $(1\;0)$ and a dot with one line for
+    $(1\;1)^T$.
 \end{definition}
 
 \begin{lemma}[The displayed matrices are fusion reductions]
@@ -103,7 +139,14 @@
 \end{lemma}
 \begin{proof}\leanok
     Check the cap, single-letter and projection-insertion identities over
-    $\mathbb{Q}$ for all labels and letters. Apply
+    $\mathbb{Q}$ for all labels and letters. For $g=(p,1)$ and $h=(p',1)$, the
+    second of them is
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} & T_g & F^>_{g,h} \\ & T_h & }
+            = \tn{ 0 & s & \bullet : left, right, up, down & \bullet : left \\ & & Z^p & \\ 0 & s & \bullet : left, right, up, down & \bullet : left \\ & & Z^{p'} & }
+            = \tn{ Z^p \\ Z^{p'} } = \tn{ T_{gh} : gate }. \]
+    \end{tnmath}
+    Apply
     Lemma~\ref{lem:mpug_reduction_coefficient_map}.
 \end{proof}
 
@@ -111,6 +154,22 @@
 
 \subsection{General split-index to MPO action bridge}
 
+\begin{tntensors}
+    \tndeclare{S}{mps, violet, left[blue], right[blue]}   % its two physical legs are the two bits
+    \tndeclare{\rho(g),\rho(g)^{-1},\rho(h)^{-1},\rho(gh)^{-1}}{matrix, red, left[blue], right[blue]}
+    \tndeclare{A}{mps, orange}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{O_g}{mpo, gray}
+    \tndeclare{O_h}{mpo, violet}
+    \tndeclare{Z^p}{gate, yellow}
+    \tndeclare{s}{matrix, yellow}                     % the sign (-1)^{ab}
+    \tndeclare{0}{matrix, left=none}
+    \tndeclare{V_g,V_h,V_{gh},V^A_g,V^A_h,V^A_{gh}}{split, green}
+    \tndeclare{V^B_g,V^B_h,V^B_{gh}}{split, orange}
+    \tndeclare{W_g}{fuse, green}
+    \tndeclare{F^<_{g,h}}{split}
+    \tndeclare{P}{matrix, taper-left, red}
+\end{tntensors}
 \begin{definition}[Canonical MPS lifting of a split-index tensor]
     \label{def:mpug_simps_to_mps}
     \lean{ControlledZGauging.simpsToMPS,
@@ -128,6 +187,10 @@
         \label{eq:mpug_simps_to_mps_def}
     \end{align}
     for all $i,a,b\in\{0,1\}$ and $\alpha,\beta\in\{0,\ldots,D_S-1\}$,
+    \begin{tnmath}
+        \[ \tn{ B : up=i, left*2={a,\alpha}, right*2={b,\beta} }
+            = \tn{ \bullet : left=a, up=i, down & \ulcorner : right=b \\ S : wide=2, left=\alpha, right=\beta & }, \]
+    \end{tnmath}
     following \cite[Section~6.3]{Stephen2024SIMPS}.
 \end{definition}
 
@@ -178,6 +241,12 @@
         \tr\bigl(B^{\sigma_0}\cdots B^{\sigma_{N-1}}\bigr)
          & = \tr\bigl(S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}\bigr),
     \end{align}
+    in pictures
+    \begin{tnmath}
+        \[ \tn[trace]{ B : up=\sigma_0 & B : up=\sigma_1 & \cdots & B : up=\sigma_{N-1} }
+            = \tn[trace]{ \bullet : left, up=\sigma_0, down & \ulcorner & \bullet : left, up=\sigma_1, down & \ulcorner & \cdots & \bullet : left, up=\sigma_{N-1}, down & \ulcorner \\
+                S : wide=2 & & S : wide=2 & & \cdots & S : wide=2 & }, \]
+    \end{tnmath}
     establishing~(\ref{eq:mpug_mpv_simps_to_mps}). When $S$ satisfies the
     split-index symmetry relation
     $\rho(g)S^{a,b}=\chi_g(a,b)\,S^{a,b}\rho(g)$, where
@@ -187,8 +256,15 @@
     $\rho(g)$ pulls out the product of link phases:
     \begin{align}
         \rho(g)\,P_\sigma\,\rho(g)^{-1}
-         & = \Bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\Bigr)\,P_\sigma.
+         & = \Bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\Bigr)\,P_\sigma,
     \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            & \tn{ \rho(g) & S : up*2={\sigma_0,\sigma_1} & S : up*2={\sigma_1,\sigma_2} & \cdots & \rho(g)^{-1} }
+            = \chi_g(\sigma_0,\sigma_1)\, \tn{ S : up*2={\sigma_0,\sigma_1} & \rho(g) & S : up*2={\sigma_1,\sigma_2} & \cdots & \rho(g)^{-1} } \\
+            & \quad = \cdots = \prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\, \tn{ S : up*2={\sigma_0,\sigma_1} & S : up*2={\sigma_1,\sigma_2} & \cdots }.
+        \end{align*}
+    \end{tnmath}
     Cyclicity of the trace equates $\tr(P_\sigma)$ with
     $\bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\bigr)\tr(P_\sigma)$,
     so $O_g^{(N)}\ket{V^{(N)}(B)}=\ket{V^{(N)}(B)}$.
@@ -221,15 +297,28 @@
          & = \delta_{a,b}\,(-1)^{la}\,\bigl(\rho(g)\bigr)_{\alpha,\beta}
         \label{eq:mpug_simps_action_w}
     \end{align}
+    in pictures, for $D_g=2$ (for $D_g=1$ the line $l$ is absent),
+    \begin{tnmath}
+        \[ \tn{ V_g : tall=3, left*2={a,\alpha}, right*3={l,b,\beta} \\ \\ }
+            = \tn{ & 0 : right=l \\ - : left=a & - : right=b \\ \rho(g)^{-1} : left=\alpha & - : right=\beta, bond[blue] }, \qquad
+            \tn{ W_g : tall=3, left*3={l,a,\alpha}, right*2={b,\beta} \\ \\ }
+            = \tn{ s : left=l & \urcorner \\ - : left=a & \bullet : left, right=b, up, down=none \\ - : left=\alpha, bond[blue] & \rho(g) : right=\beta } \]
+    \end{tnmath}
     for $l\in\{0,\ldots,D_g-1\}$, $a,b\in\{0,1\}$, and
     $\alpha,\beta\in\{0,\ldots,D_S-1\}$. Then:
     \begin{enumerate}
-        \item $V_g W_g = I_{2D_S}$;
+        \item $V_g W_g = I_{2D_S}$,
+              \begin{tnmath}
+                  \[ \tn{ V_g & W_g \\ & } = \tn{ - }; \]
+              \end{tnmath}
         \item for every letter $i\in\{0,1\}$, exact right pulling-through holds:
               \begin{align}
                   (O_g\cdot B)^i W_g & = W_g B^i,
                   \label{eq:mpug_simps_pulling_through}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ O_g : up=i & W_g \\ B & } = \tn{ W_g & B : up=i, mid \\ & }, \]
+              \end{tnmath}
               so $(V_g,W_g)$ is an action reduction of $O_g\cdot B$ onto $B$
               on every word;
         \item against the explicit fusion caps $F^<_{g,h}$ of
@@ -241,6 +330,9 @@
                    & = \omega(h,g)^{-1}\,V_{gh}\,(F^<_{g,h}\otimes I_{2D_S})
                   \label{eq:mpug_simps_tree_ratio}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ V_g : tall=3 & - \\ & V_h \\ & } = \omega(h,g)^{-1}\, \tn{ V_{gh} : tall=3 & F^<_{g,h} \\ & \\ & - } \]
+              \end{tnmath}
               for all $g,h\in\Z_2\times\Z_2$, where $\alpha$ is the canonical
               bond reassociation.
     \end{enumerate}
@@ -250,7 +342,12 @@
     In the product $V_g W_g$, the Kronecker delta $\delta_{l,0}$ collapses the
     MPO bond sum to $l=0$, where $(-1)^{0\cdot a}=1$, while $\delta_{a,b}$
     collapses the bit sum and $\rho(g)^{-1}\rho(g)=I_{D_S}$, giving
-    $V_g W_g=I_{2D_S}$. For the action tensor, write $r_g(i)=0$ when $q=0$ and
+    $V_g W_g=I_{2D_S}$:
+    \begin{tnmath}
+        \[ \tn{ V_g & W_g \\ & } = \tn{ & 0 & s & \urcorner \\ - & - & - & \bullet : left, right, up, down=none \\ \rho(g)^{-1} & - : bond[blue] & - : bond[blue] & \rho(g) }
+            = \tn{ - \\ - : bond[blue] }. \]
+    \end{tnmath}
+    For the action tensor, write $r_g(i)=0$ when $q=0$ and
     $r_g(i)=i$ when $q=1$; by Definition~\ref{def:mpug_controlled_z_rational_reductions},
     \begin{align}
         \bigl((O_g\cdot B)^i\bigr)_{(l,a,\alpha),(r,b,\beta)}
@@ -267,10 +364,19 @@
     Multiplying $W_g$ on the right by $B^i$ gives
     $\delta_{a,i}(-1)^{li}\bigl(\rho(g)S^{i,c}\bigr)_{\alpha,\gamma}$, which
     equals the previous line by the split-index symmetry
-    $\rho(g)S^{i,c}=\chi_g(i,c)\,S^{i,c}\rho(g)$. Iterating
+    $\rho(g)S^{i,c}=\chi_g(i,c)\,S^{i,c}\rho(g)$. For $q=1$ this is the equation
+    \begin{tnmath}
+        \[ \tn{ s & \bullet : left, right, up=i, down & s & \urcorner \\ & Z^p & & | \\ - & \bullet : left, up, down & \ulcorner & \bullet : left, right, up, down=none \\ - : bond[blue] & S : wide=2 & & \rho(g) }
+            = \tn{ s & \urcorner & & \\ - & \bullet : left, right, up, down=none & \bullet : left, up=i, down & \ulcorner \\ - : bond[blue] & \rho(g) & S : wide=2 & }. \]
+    \end{tnmath}
+    Iterating
     (\ref{eq:mpug_simps_pulling_through}) along any word $\mathbf{w}$ and
     left-multiplying by $V_g$ yields
-    $V_g (O_g\cdot B)^{\mathbf{w}} W_g = V_g W_g B^{\mathbf{w}} = B^{\mathbf{w}}$.
+    $V_g (O_g\cdot B)^{\mathbf{w}} W_g = V_g W_g B^{\mathbf{w}} = B^{\mathbf{w}}$,
+    \begin{tnmath}
+        \[ \tn{ V_g & O_g & \cdots & O_g & W_g \\ & B & \cdots & B & } = \tn{ V_g & W_g & B : mid & \cdots : mid & B : mid \\ & & & & }
+            = \tn{ B & \cdots & B }. \]
+    \end{tnmath}
 
     Finally, evaluating the two left trees at row $(a,\alpha)$ and column
     $((l_1,l_2),(b,\beta))$ uses the fact that in all four parity sectors the
@@ -286,6 +392,14 @@
     \end{align}
     Because $\Z_2\times\Z_2$ is abelian, $\rho(h)\rho(g)=\omega(h,g)\rho(hg)=\omega(h,g)\rho(gh)$,
     and inverting gives $\rho(g)^{-1}\rho(h)^{-1}=\omega(h,g)^{-1}\rho(gh)^{-1}$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V_g : tall=3 & - \\ & V_h \\ & }
+            &= \tn{ & & 0 : right=l_1 \\ & & 0 : right=l_2 \\ - & - & - \\ \rho(g)^{-1} & \rho(h)^{-1} & - : bond[blue] } \\
+            &= \omega(h,g)^{-1}\, \tn{ & 0 : right=l_1 \\ & 0 : right=l_2 \\ - & - \\ \rho(gh)^{-1} & - : bond[blue] }
+            = \omega(h,g)^{-1}\, \tn{ V_{gh} : tall=3 & F^<_{g,h} \\ & \\ & - },
+        \end{align*}
+    \end{tnmath}
     proving~(\ref{eq:mpug_simps_tree_ratio}).
 \end{proof}
 
@@ -308,6 +422,10 @@
          & = \lambda(g,h)\,V^B_{gh}(F^<_{g,h}\otimes I_{D_B})
         \bigl((O_g O_h)\cdot B\bigr)^{\mathbf{w}}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V^B_g : tall=3 & - & O_g : up=\mathbf w \\ & V^B_h & O_h \\ & & B }
+            = \lambda(g,h)\, \tn[physical[heavy]]{ V^B_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & O_h \\ & - & B } \]
+    \end{tnmath}
     for all sufficiently long words $\mathbf{w}$. Let $A$ be any normal tensor
     of positive bond dimension $D_A>0$ generating the same periodic vectors as
     $B$ at every positive length $N\ge 1$, and let $(V^A_g,W^A_g)$ be any
@@ -333,6 +451,10 @@
          & = \gamma(g)\,P\,V^B_g\,(O_g\cdot B)^{\mathbf{w}}.
         \label{eq:mpug_transport_single_step}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V^A_g & - & O_g : up=\mathbf w \\ & P & B }
+            = \gamma(g)\, \tn[physical[heavy]]{ P : mid & V^B_g & O_g : up=\mathbf w \\ & & B }. \]
+    \end{tnmath}
     Write $T_{g,h}=(O_g O_h)\cdot B$,
     $\mathsf{Act}_A(g,h)=V^A_g(I_{D_g}\otimes V^A_h)\alpha^{-1}$,
     $\mathsf{Fuse}_A(g,h)=V^A_{gh}(F^<_{g,h}\otimes I_{D_A})$, and analogously
@@ -341,22 +463,27 @@
     $O_g$ and then pulling back~(\ref{eq:mpug_transport_single_step}) at $g$
     along the reduction $I_{D_g}\otimes V^B_h$, followed by reassociation
     $\alpha^{-1}$, yields on all sufficiently long words $\mathbf{w}$:
-    \begin{align}
+    \begin{tnmath}
+        \begin{align*}
         \mathsf{Act}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
-         & = \gamma(h)\gamma(g)\,P\,\mathsf{Act}_B(g,h)\,T_{g,h}^{\mathbf{w}},              \\
-        \gamma(h)\gamma(g)\,P\,\mathsf{Act}_B(g,h)\,T_{g,h}^{\mathbf{w}}
-         & = \gamma(h)\gamma(g)\lambda(g,h)\,P\,\mathsf{Fuse}_B(g,h)\,T_{g,h}^{\mathbf{w}}.
-    \end{align}
+            &= \tn[physical[heavy]]{ V^A_g : tall=3 & - & - & O_g : up=\mathbf w \\ & V^A_h & - & O_h \\ & & P & B }
+            = \gamma(h)\, \tn[physical[heavy]]{ V^A_g : tall=3 & - & - & O_g : up=\mathbf w \\ & P : mid & V^B_h & O_h \\ & & & B } \\
+            &= \gamma(h)\gamma(g)\, \tn[physical[heavy]]{ P : mid=3 & V^B_g : tall=3 & - & O_g : up=\mathbf w \\ & & V^B_h & O_h \\ & & & B }
+            = \gamma(h)\gamma(g)\,P\,\mathsf{Act}_B(g,h)\,T_{g,h}^{\mathbf{w}} \\
+            &= \gamma(h)\gamma(g)\lambda(g,h)\, \tn[physical[heavy]]{ P : mid=3 & V^B_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & & O_h \\ & & - & B }.
+        \end{align*}
+    \end{tnmath}
     On the other hand, pulling back the defining $L$-symbol relation of $A$
     (Lemma~\ref{thm:mpug_single_block_l_symbol_spec}) along $I_{D_g D_h}\otimes P$
     and then pulling back~(\ref{eq:mpug_transport_single_step}) at $gh$ along
     $F^<_{g,h}\otimes I_{D_B}$ yields on all sufficiently long words $\mathbf{w}$:
-    \begin{align}
+    \begin{tnmath}
+        \begin{align*}
         \mathsf{Act}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
-         & = L_A(g,h)\,\mathsf{Fuse}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}, \\
-        L_A(g,h)\,\mathsf{Fuse}_A(g,h)\,(I_{D_g D_h}\otimes P)\,T_{g,h}^{\mathbf{w}}
-         & = L_A(g,h)\gamma(gh)\,P\,\mathsf{Fuse}_B(g,h)\,T_{g,h}^{\mathbf{w}}.
-    \end{align}
+            &= L_A(g,h)\, \tn[physical[heavy]]{ V^A_{gh} : tall=3 & F^<_{g,h} & - & O_g : up=\mathbf w \\ & & - & O_h \\ & - & P & B } \\
+            &= L_A(g,h)\gamma(gh)\, \tn[physical[heavy]]{ P : mid=3 & V^B_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & & O_h \\ & & - & B }.
+        \end{align*}
+    \end{tnmath}
     Because $\mathsf{Act}_A(g,h)(I_{D_g D_h}\otimes P)$ is the left boundary
     of a reduction from $T_{g,h}$ onto the normal positive-dimensional tensor
     $A$, it does not annihilate all sufficiently long words. Uniqueness of the
@@ -525,6 +652,27 @@
 
 \subsection{Commuting-gate edge unitaries and Toffoli disentangling}
 
+\begin{tntensors}
+    \tntype{toright}{up, right, down}
+    \tntype{toleft}{up, left, down}
+    \tndeclare{Q}{toright, orange}            % the projections, with their label to the right
+    \tndeclare{Q_b}{gate, orange}
+    \tndeclare{\Phi,\Phi^\dagger}{toleft, violet}     % the controlled gate, with its control to the left
+    \tndeclare{Z}{toleft, yellow}
+    \tndeclare{U}{gate, red}
+    \tndeclare{W,T}{mpo, gray}
+    \tndeclare{G_2}{gate, wide=2, violet}
+    \tndeclare{G_4,G_4^\dagger}{gate, wide=4, violet}
+    \tndeclare{h}{gate, wide=2, green}
+    \tndeclare{O_M(W),O_M(W)^\dagger}{gate, wide=6, gray}
+    \tndeclare{K}{gate, wide=4, green}
+    \tndeclare{A,X}{mps, orange}
+    \tndeclare{B,C}{mps, blue}
+    \tndeclare{C_L}{mps, blue}
+    \tndeclare{C_R}{mps, blue}
+    \tndeclare{L}{matrix, taper-left, green}
+    \tndeclare{R}{matrix, taper-right, green}
+\end{tntensors}
 \begin{definition}[Bond-two commuting-gate edge matrix product unitary]
     \label{def:mpug_edge_mpu}
     \lean{ControlledZGauging.EdgeMPUData,
@@ -552,11 +700,18 @@
         W^{(i,j)}_{a,b} & = (\Phi^a Q_b)_{i,j}.
         \label{eq:mpug_edge_mpu_def}
     \end{align}
+    Drawn with the line $a$ entering $\Phi^a$ and the line $b$ leaving $Q_b$,
+    \begin{tnmath}
+        \[ \tn{ W : up=i, down=j, left=a, right=b } = \tn{ - : left=a & \Phi : up=i & \\ & Q : down=j & - : right=b }, \]
+    \end{tnmath}
     Its two-site controlled gate on $\C^d\otimes\C^d$ is
     \begin{align}
         G_2 & = Q_0\otimes\Id + Q_1\otimes\Phi.
         \label{eq:mpug_edge_gate2_def}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ G_2 & } = \tn{ Q & \Phi }. \]
+    \end{tnmath}
     For each $k\in\{0,1,2\}$, let $\iota_k\colon\{0,1\}\hookrightarrow\{0,1,2,3\}$
     be the consecutive-pair embedding $\iota_k(0)=k$, $\iota_k(1)=k+1$, and
     define the four-site local operator
@@ -565,7 +720,11 @@
         \label{eq:mpug_edge_gate4_def}
     \end{align}
     acting on $(\C^d)^{\otimes 4}$ by placing $G_2$ along $\iota_0$,
-    $\iota_1$, and $\iota_2$.
+    $\iota_1$, and $\iota_2$,
+    \begin{tnmath}
+        \[ \tn{ G_4 & & & } = \tn{ | & | & G_2 & \\ | & G_2 & & | \\ G_2 & & | & | }
+            = \tn{ | & | & Q & \Phi \\ | & Q & \Phi & | \\ Q & \Phi & | & | }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Unitarity and local conjugation by an edge matrix product unitary]
@@ -601,6 +760,11 @@
                    & = \bigl(G_4\,h_{1,2}\,G_4^\dagger\bigr)_{j-1,j,j+1,j+2}.
                   \label{eq:mpug_edge_mpu_local_conj}
               \end{align}
+              Drawn on six consecutive sites,
+              \begin{tnmath}
+                  \[ \tn{ O_M(W) & & & & & \\ | & | & h & & | & | \\ O_M(W)^\dagger & & & & & }
+                      = \tn{ | & G_4 & & & & | \\ | & | & h & & | & | \\ | & G_4^\dagger & & & & | }. \]
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -626,7 +790,11 @@
     For (\ref{eq:mpug_edge_mpu_local_conj}) with $M\ge 6$, all gates
     $(G_2)_{k,k+1}$ with $k\notin\{j-1,j,j+1\}$ act outside $\{j,j+1\}$ and
     commute past $h_{j,j+1}$ to cancel against their adjoints, leaving the
-    three gates on $\{j-1,j,j+1,j+2\}$, which match the placement of $G_4$.
+    three gates on $\{j-1,j,j+1,j+2\}$, which match the placement of $G_4$:
+    \begin{tnmath}
+        \[ \tn{ O_M(W) & & & & & \\ | & | & h & & | & | \\ O_M(W)^\dagger & & & & & }
+            = \tn{ | & | & | & Q & \Phi & | \\ | & | & Q & \Phi & | & | \\ | & Q & \Phi & | & | & | \\ | & | & h & & | & | \\ | & Q & \Phi^\dagger & | & | & | \\ | & | & Q & \Phi^\dagger & | & | \\ | & | & | & Q & \Phi^\dagger & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[On-site conjugation and normality preservation under edge unitaries]
@@ -647,6 +815,9 @@
                   \qquad T^{(i,j)}_{a,b} = (Z^a U Q_b)_{i,j}.
                   \label{eq:mpug_edge_mpu_onsite_conj}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ T : up=i, down=j, left=a, right=b } = \tn{ - : left=a & Z : up=i & \\ & U & \\ & Q : down=j & - : right=b }. \]
+              \end{tnmath}
         \item For every normal matrix product tensor $A$ on $\C^d$ of bond
               dimension $D>0$, there exists a normal matrix product tensor $B$
               on $\C^d$ of bond dimension $0<D'\le 2D$ satisfying
@@ -656,7 +827,11 @@
 \begin{proof}\leanok
     For (\ref{eq:mpug_edge_mpu_onsite_conj}), commute each gate
     $(G_2)_{k,k+1}$ past $U^{\otimes M}$ using
-    $G_2(U\otimes U)G_2^\dagger = Q_0 U\otimes U + Q_1 U\otimes ZU$; because
+    $G_2(U\otimes U)G_2^\dagger = Q_0 U\otimes U + Q_1 U\otimes ZU$,
+    \begin{tnmath}
+        \[ \tn{ Q & \Phi \\ U & U \\ Q & \Phi^\dagger } = \tn{ Q & Z \\ U & U }; \]
+    \end{tnmath}
+    because
     the resulting nearest-neighbour factors $(Q_0\otimes\Id+Q_1\otimes Z)_{k,k+1}$
     commute pairwise and with $U^{\otimes M}$, expanding their product over
     binary bond labels yields $O_M(T)$.
@@ -667,11 +842,21 @@
         (C_L^i)_{(l,\alpha),\beta} & = \bigl(\Phi^l\cdot A\bigr)^i_{\alpha,\beta}, &
         (C_R^i)_{\alpha,(r,\beta)} & = \bigl(Q_r\cdot A\bigr)^i_{\alpha,\beta},
     \end{align}
-    where $(M\cdot A)^i = \sum_k M_{i,k} A^k$. Let $P_L$ be an idempotent
+    where $(M\cdot A)^i = \sum_k M_{i,k} A^k$. In pictures,
+    \begin{tnmath}
+        \[ \tn{ C : up=i } = \tn{ \Phi : up=i & \\ Q & - \\ A & - }, \qquad
+            \tn{ C_L : up=i, left*2={l,\alpha}, right=\beta } = \tn{ \Phi : up=i, left=l \\ A : left=\alpha, right=\beta }, \qquad
+            \tn{ C_R : up=i, left=\alpha, right*2={r,\beta} } = \tn{ Q : up=i, right=r \\ A : left=\alpha, right=\beta }. \]
+    \end{tnmath}
+    Let $P_L$ be an idempotent
     projection onto $\sum_i \ran(C_L^i)$ and $P_R^\top$ onto
     $\sum_i \ran((C_R^i)^\top)$, so that $P_L C^i = C^i = C^i P_R$ for all
     $i$. Factoring $P_R P_L = R L$ through its rank $D'\le 2D$ gives
-    $B^i = L C^i R$ with $B^w = L C^w R$ for every nonempty word $w$, hence
+    $B^i = L C^i R$ with $B^w = L C^w R$ for every nonempty word $w$,
+    \begin{tnmath}
+        \[ \tn{ B & \cdots & B } = \tn{ L & C & R & \cdots & L & C & R } = \tn{ L & C & \cdots & C & R }, \]
+    \end{tnmath}
+    hence
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(C)}$ for all $N\ge 1$. Using the local
     peeling identity
     \begin{align}
@@ -679,6 +864,9 @@
          & = \sum_{a,b} \bigl((Q_0)_{i_0,a}\delta_{j,b}
         + (Q_1)_{i_0,a}\Phi^\dagger_{j,b}\bigr)\,C^a Y^b
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ \Phi : up=i_0 & | : up=j \\ A & X } = \tn{ Q : up=i_0 & \Phi^\dagger : up=j \\ \Phi & | \\ Q & \Phi \\ A & X } \]
+    \end{tnmath}
     (where $Y^b_{(m,\alpha),y}=(\Phi^m\cdot X)^b_{\alpha,y}$), induction on
     word length shows $C_L^{i_0} A^w C_R^{i_1}\in\wordspn{|w|+2}{C}$ for every
     word $w$. Because $A$ is normal, choosing $L_0>0$ with
@@ -708,6 +896,12 @@
         \bigl(G_4\,h_{1,2}\,G_4^\dagger\bigr)_{r,r+1,r+2,r+3},
         \label{eq:mpug_edge_conj3_def}
     \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            h^{[3]}_W = \tfrac13\, \tn{ K & & & & | & | } + \tfrac13\, \tn{ | & K & & & & | } + \tfrac13\, \tn{ | & | & K & & & }, \\
+            \tn{ K & & & } = \tn{ G_4 & & & \\ | & h & & | \\ G_4^\dagger & & & },
+        \end{gather*}
+    \end{tnmath}
     identified on $\C^{d^3}\otimes\C^{d^3}$ via $\theta_{d,2}$.
 \end{definition}
 
@@ -753,6 +947,17 @@
     (\ref{eq:mpug_edge_conj3_ham}).
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{S}{mps, violet, left[blue], right[blue]}
+    \tndeclare{A,A^{[L_0]}}{mps, orange}
+    \tndeclare{B,B^{[L_0]},C}{mps, blue}
+    \tndeclare{T_{\mathrm{Tof}},T_{\mathrm{Tof}}^{[L_0]},W_{\mathrm{blk}}^{(L_0)}}{mpo, gray}
+    \tndeclare{T_{\mathrm{int}}^{(L_0)}}{gate, violet}
+    \tndeclare{J,J^{[L_0]},E_{\mathrm{blk}}}{gate, green}
+    \tndeclare{U_{\mathrm{on}}(g),U_{\mathrm{on}}^{[L_0]}(g)}{gate, red}
+    \tndeclare{\rho'(g^{-1}),\rho'(g^{-1})^{-1},X_C(g),X_C(g)^{-1}}{matrix, red}
+    \tndeclare{\wedge}{left, right, up, yellow}            % the product of two bits
+\end{tntensors}
 \begin{definition}[Ancilla embedding, Toffoli disentangler, and on-site action]
     \label{def:mpug_toffoli_disentangling}
     \lean{ControlledZGauging.blockKronFin,
@@ -813,7 +1018,11 @@
               $\ket{V^{(N)}(A)}=\ket{\psi_{\mathrm{SI}}(S,N)}$ for all
               $N\ge 1$, and let $B$ ($D_B>0$) satisfy
               $\ket{V^{(N)}(B)}=\ket{V^{(N)}(T_{\mathrm{Tof}}\cdot(J\cdot A))}$
-              for all $N\ge 1$. If the $L_0$-site blocking $B^{[L_0]}$
+              for all $N\ge 1$,
+              \begin{tnmath}
+                  \[ \tn[trace]{ B & \cdots & B } = \tn[trace]{ T_{\mathrm{Tof}} & \cdots & T_{\mathrm{Tof}} \\ J & & J \\ A & \cdots & A }. \]
+              \end{tnmath}
+              If the $L_0$-site blocking $B^{[L_0]}$
               ($L_0>0$) is injective, then $B^{[L_0]}$ admits an invertible
               virtual projective representation $\rho'$ of $\Z_2\times\Z_2$
               under the on-site action $U_{\mathrm{on}}^{[L_0]}$,
@@ -822,6 +1031,9 @@
                    & = \rho'(g^{-1})\,(B^{[L_0]})^y\,\rho'(g^{-1})^{-1},
                   \label{eq:mpug_disentangled_cov}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ U_{\mathrm{on}}^{[L_0]}(g) : up=y \\ B^{[L_0]} } = \tn{ \rho'(g^{-1}) & B^{[L_0]} : up=y & \rho'(g^{-1})^{-1} } \]
+              \end{tnmath}
               whose factor system $\omega'$ satisfies
               $[\omega']=[\omega]$ in $H^2(\Z_2\times\Z_2,\C^\times)$.
     \end{enumerate}
@@ -835,13 +1047,22 @@
          & = \delta_{c,x}\,\delta_{b,ax}\,S^{a,x}_{\alpha,\beta}.
         \label{eq:mpug_disentangled_simps_mps}
     \end{align}
+    With $\wedge$ the tensor that sets $b=ax$, this is
+    \begin{tnmath}
+        \[ \tn{ C : up*2={b,x}, left*2={a,\alpha}, right*2={c,\beta} }
+            = \tn{ \bullet : left=a, right, down, up=none & \wedge : up=b & \bullet : left, right=c, up=x, down \\ S : wide=3, up_2=none, left=\alpha, right=\beta & & }, \]
+    \end{tnmath}
     For every $N\ge 1$, multiplying (\ref{eq:mpug_disentangled_simps_mps})
     around the ring sets $b_k = x_{k-1} x_k$ and yields
     $\ket{V^{(N)}(C)} = O_N(T_{\mathrm{Tof}})\,J^{\otimes N}\ket{\psi_{\mathrm{SI}}(S,N)}
         = \ket{V^{(N)}(B)}$, so $C^{[L_0]}$ and $B^{[L_0]}$ share all positive-length
     periodic vectors. On $C$, the matrices
     $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)^{-1}$ satisfy
-    $(U_{\mathrm{on}}(g)\cdot C)^y = X_C(g)\,C^y\,X_C(g)^{-1}$ by split-index
+    $(U_{\mathrm{on}}(g)\cdot C)^y = X_C(g)\,C^y\,X_C(g)^{-1}$,
+    \begin{tnmath}
+        \[ \tn{ U_{\mathrm{on}}(g) \\ C } = \tn{ X_C(g) & C & X_C(g)^{-1} }, \]
+    \end{tnmath}
+    by split-index
     symmetry of $S$ (since $(-1)^{p x + q a x} = (-1)^{p(x\oplus a)}\chi_{(p,q)}(a,x)$),
     and the same conjugation holds on $C^{[L_0]}$ under $U_{\mathrm{on}}^{[L_0]}$.
     Because $B^{[L_0]}$ is injective and has the same periodic vectors as
@@ -908,6 +1129,10 @@
                    & = \ket{V^{(N)}\bigl(E_{\mathrm{blk}}\cdot A^{[L_0]}\bigr)}.
                   \label{eq:mpug_block_toffoli_undo}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn[trace]{ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\ B^{[L_0]} & \cdots & B^{[L_0]} }
+                      = \tn[trace]{ E_{\mathrm{blk}} & & E_{\mathrm{blk}} \\ A^{[L_0]} & \cdots & A^{[L_0]} }. \]
+              \end{tnmath}
         \item For every $j\in\Fin{2^{L_0}}$ with bit string
               $(x_0,\ldots,x_{L_0-1})$, the column $E_{\mathrm{blk}}\ket{j}$
               is the single basis vector $\ket{y_0}$ with
@@ -931,12 +1156,37 @@
     $(T_{\mathrm{Tof}})^{[L_0]} = W_{\mathrm{blk}}^{(L_0)}\,(T_{\mathrm{int}}^{(L_0)})^{\otimes N}$
     on $N$-block rings; since $O_N(W_{\mathrm{blk}}^{(L_0)})$ is a Hermitian
     unitary involution, multiplying on the left by $O_N(W_{\mathrm{blk}}^{(L_0)})$
-    proves (\ref{eq:mpug_block_toffoli_undo}). Evaluating $E_{\mathrm{blk}}$ on
+    proves (\ref{eq:mpug_block_toffoli_undo}):
+    \begin{tnmath}
+        \[ \tn[trace]{ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\ B^{[L_0]} & \cdots & B^{[L_0]} }
+            = \tn[trace]{ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\
+                T_{\mathrm{int}}^{(L_0)} & & T_{\mathrm{int}}^{(L_0)} \\ J^{[L_0]} & & J^{[L_0]} \\ A^{[L_0]} & \cdots & A^{[L_0]} }
+            = \tn[trace]{ E_{\mathrm{blk}} & & E_{\mathrm{blk}} \\ A^{[L_0]} & \cdots & A^{[L_0]} }. \]
+    \end{tnmath}
+    Evaluating $E_{\mathrm{blk}}$ on
     basis vector $\ket{j}$ directly gives the third item.
 \end{proof}
 
 \subsection{Extended symmetry family and two-way phase classification}
 
+\begin{tntensors}
+    \tntype{toright}{up, right, down}
+    \tntype{toleft}{up, left, down}
+    \tndeclare{F_g,\widetilde F_g,\widetilde F_h,\widetilde F_{gh},\widetilde F_{(p,1)}}{mpo, gray}
+    \tndeclare{(F_0)_g}{mpo, blue}
+    \tndeclare{\widetilde W,\widetilde W^\dagger}{mpo, violet}
+    \tndeclare{E}{gate, green}
+    \tndeclare{E^\dagger}{gate, green}
+    \tndeclare{U(g),U(p,1)}{gate, red}
+    \tndeclare{\widetilde Z_0}{toleft, yellow}
+    \tndeclare{\widetilde Q}{toright, orange}
+    \tndeclare{A}{mps, orange}
+    \tndeclare{E{\cdot}A}{mps, orange}
+    \tndeclare{V_g}{split, green}
+    \tndeclare{W_g}{fuse, green}
+    \tndeclare{F^<_{g,h}}{split}
+    \tndeclare{F^>_{g,h}}{fuse}
+\end{tntensors}
 \begin{definition}[Isometric MPO-intertwining embedding]
     \label{def:mpug_mpo_intertwining_embedding}
     \lean{ControlledZGauging.IsMPOIntertwiningEmbedding}
@@ -955,6 +1205,9 @@
          & = \sum_{j'=0}^{d_0-1} E_{i,j'}\,(F_0)_g^{(j',j)}
         \label{eq:mpug_intertwining_emb_tensor}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ F_g : up=i \\ E : down=j } = \tn{ E : up=i \\ (F_0)_g : down=j } \]
+    \end{tnmath}
     for all $g\in G$, $i\in\Fin{d}$, and $j\in\Fin{d_0}$, and their left fusion
     reductions coincide, $F^<_{g,h} = (F_0)^<_{g,h}$, under the bond-dimension
     identification.
@@ -996,9 +1249,18 @@
     $(F_0)_g^{(i',j)} = \sum_{i,k}\overline{E_{i,i'}}E_{k,j}\,F_g^{(i,k)}\in\wordspn{1}{F_g}$,
     so $\wordspn{L}{(F_0)_g}\subseteq\wordspn{L}{F_g}$, proving normality of
     $F_g$.
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ A : up=j } = \tn{ E^\dagger : up=j \\ E \\ A }, \qquad
+            \tn{ (F_0)_g : up=i', down=j } = \tn{ E^\dagger : up=i' \\ E \\ (F_0)_g : down=j } = \tn{ E^\dagger : up=i' \\ F_g \\ E : down=j }. \]
+    \end{tnmath}
     For (\ref{eq:mpug_intertwining_l_eq}), (\ref{eq:mpug_intertwining_emb_tensor})
     implies letterwise
-    $(F_g\cdot(E\cdot A))^i = \sum_{j'} E_{i,j'}((F_0)_g\cdot A)^{j'}$, so
+    $(F_g\cdot(E\cdot A))^i = \sum_{j'} E_{i,j'}((F_0)_g\cdot A)^{j'}$,
+    \begin{tnmath}
+        \[ \tn{ V_g & F_g : up=i & W_g \\ & E{\cdot}A & } = \tn{ & E : up=i & \\ V_g & (F_0)_g & W_g \\ & A & } = \tn{ E : up=i \\ A } = \tn{ E{\cdot}A : up=i }, \]
+    \end{tnmath}
+    so
     reusing the exact same action reduction matrices $(V_g,W_g)$ of
     $\mathrm{ad}_0$ gives valid action reductions on $E\cdot A$ (hence
     $O_N(F_g)\ket{V^{(N)}(E\cdot A)}=\ket{V^{(N)}(E\cdot A)}$). On every word
@@ -1044,6 +1306,10 @@
         \qquad \widetilde{Z}_0 = \Ext_{E_1,E_2}(Z_0^{(L_0)},1).
         \label{eq:mpug_ext_family_def}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ \widetilde F_{(p,1)} : up=i, down=j, left=l, right=r }
+            = \tn{ - : left=l & \widetilde Z_0 : up=i & \\ & U(p,1) & \\ & \widetilde Q : down=j & - : right=r }. \]
+    \end{tnmath}
     Equip $\widetilde{F}$ with the same explicit fusion reduction matrices
     $(F^<_{g,h},F^>_{g,h})$ as the combined controlled-$Z$ family
     (Definition~\ref{def:mpug_controlled_z_rational_reductions}).
@@ -1073,6 +1339,10 @@
                    & = O_N(\widetilde{W})\,U(g)^{\otimes N}\,O_N(\widetilde{W})^\dagger.
                   \label{eq:mpug_ext_family_conj}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn[trace]{ \widetilde F_g & \cdots & \widetilde F_g }
+                      = \tn[trace]{ \widetilde W & \cdots & \widetilde W \\ U(g) & & U(g) \\ \widetilde W^\dagger & \cdots & \widetilde W^\dagger }, \]
+              \end{tnmath}
         \item For each $a\in\{1,2\}$, the composite isometry
               $E_a E_{\mathrm{blk}}\in M_{m,2^{L_0}}(\C)$ is an
               MPO-intertwining embedding of the $L_0$-blocked combined
@@ -1092,7 +1362,10 @@
     Applying Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(1) yields
     (\ref{eq:mpug_ext_family_conj}).
     For the fusion reductions, the lifted relations yield
-    $F^<_{g,h} (\widetilde{F}_g\star\widetilde{F}_h) F^>_{g,h} = \widetilde{F}_{gh}$
+    $F^<_{g,h} (\widetilde{F}_g\star\widetilde{F}_h) F^>_{g,h} = \widetilde{F}_{gh}$,
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,h} & \widetilde F_g & F^>_{g,h} \\ & \widetilde F_h & } = \tn{ \widetilde F_{gh} }, \]
+    \end{tnmath}
     and the local compression identity on every pair $(g,h)$ directly from
     (\ref{eq:mpug_ext_family_def}).
     For each $a\in\{1,2\}$, combining item~(1) with

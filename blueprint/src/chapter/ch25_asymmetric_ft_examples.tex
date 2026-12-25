@@ -14,6 +14,18 @@ coordinate vectors.
 
 \subsection{Irreducibility and word traces}
 
+\begin{tntensors}
+    \tndeclare{B,B'}{mps, gray}
+    \tndeclare{C}{mps, blue}
+    \tndeclare{\sigma_x}{matrix, red}
+    \tndeclare{a,\widetilde a}{matrix, taper-left, blue, left=none}      % rows on the multiplicity space
+    \tndeclare{u}{matrix, taper-right, blue, right=none}                 % columns
+    \tndeclare{W}{matrix, taper-left, blue}
+    \tndeclare{X_b}{matrix, red}
+    \tndeclare{\Gamma,\widetilde{\mathsf A},\widetilde G}{matrix}
+    \tndeclare{p_b}{matrix, taper-left, blue}
+    \tndeclare{\iota_{\pi(b)}}{matrix, taper-right, blue}
+\end{tntensors}
 \begin{lemma}[An irreducible periodic tensor]
     % Lecture note: equation (1.1).
     \label{lem:asym_example_periodic}
@@ -24,7 +36,10 @@ coordinate vectors.
         MultiBlockExamples.Periodic.finrank_wordSpan_tensorC,
         MultiBlockExamples.Periodic.not_isNormal_tensorC}
     \leanok
-    The tensor of equation~(1.1) has $C^0=E_{01}$ and $C^1=E_{10}$ in $\MN{2}$.
+    The tensor of equation~(1.1) has $C^0=E_{01}$ and $C^1=E_{10}$ in $\MN{2}$,
+    \begin{tnmath}
+        \[ \tn{ C : up=i } = \tn{ \bullet : left, right, up=i, down=none & \sigma_x }. \]
+    \end{tnmath}
     The only common invariant
     subspaces are $0$ and $\C^2$. For every positive length $n$, the span of the
     words of length $n$ is
@@ -41,7 +56,12 @@ coordinate vectors.
 \begin{proof}
     \leanok
     Multiplication by either letter changes the parity of the nonzero matrix
-    entries. The alternating words give the two indicated matrix units at
+    entries: the product
+    \begin{tnmath}
+        \[ \tn{ C : up=i_1 & C : up=i_2 & \cdots & C : up=i_n }
+            = \tn{ \bullet : left, right, up=i_1, down=none & \sigma_x & \bullet : left, right, up=i_2, down=none & \sigma_x & \cdots & \bullet : left, right, up=i_n, down=none & \sigma_x } \]
+    \end{tnmath}
+    vanishes unless $i_{k+1}=1-i_k$ for every $k$. The alternating words give the two indicated matrix units at
     every positive length. If a common invariant subspace contains a nonzero
     vector, applying the two letters produces both coordinate vectors.
 \end{proof}
@@ -62,7 +82,10 @@ coordinate vectors.
         MultiBlockExamples.NoGauge.not_exists_conj_tensorB_eq_tensorB'}
     \leanok
     In Example~4.5, put $B=(E_{00}+E_{01},E_{11})$ and
-    $B'=(E_{00},E_{11})$.
+    $B'=(E_{00},E_{11})$, so that $B'$ is the copy tensor,
+    \begin{tnmath}
+        \[ \tn{ B' : up=i } = \tn{ \bullet : left, right, up=i, down=none }. \]
+    \end{tnmath}
     For every word $w$, $\tr(B^w)=\tr((B')^w)$. This common trace is $2$ for
     the empty word, $1$ for a nonempty word using only one letter, and $0$ for
     a word using both letters. Nevertheless, no invertible $X$ satisfies
@@ -228,7 +251,11 @@ coordinate vectors.
         MultiBlockExamples.Multiplicity.exists_left_eq_kronRow_of_remainder_eq_zero}
     \leanok
     In Example~6.13, let $C=(\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right),E_{00})$
-    and $B^i=1_2\otimes C^i$. The words of length $3$ in $C$ span $\MN{2}$,
+    and $B^i=1_2\otimes C^i$,
+    \begin{tnmath}
+        \[ \tn{ B : up=i } = \tn{ - & + : up=i & - \\ - & C & - }. \]
+    \end{tnmath}
+    The words of length $3$ in $C$ span $\MN{2}$,
     so $C$ is normal. For every $u\in\C^2$, the subspace
     $\C u\otimes\C^2$ is invariant under $B$, and equality of two such
     subspaces for nonzero $u,\widetilde u$ implies
@@ -238,7 +265,11 @@ coordinate vectors.
     The split compressions onto two copies of $C$ have no zero slots. They
     are exactly those with reading maps $W_j=a_j\otimes1_2$ and embedding
     maps $V_j=u_j\otimes1_2$, where $a_j$ are the rows of an invertible
-    matrix $A$ and $u_j$ are the columns of $A^{-1}$. Every invertible $A$
+    matrix $A$ and $u_j$ are the columns of $A^{-1}$; then
+    \begin{tnmath}
+        \[ \tn{ W_j & B & V_k : matrix, taper-right, blue } = \tn{ a_j & + & u_k \\ - & C & - } = \delta_{jk}\, \tn{ C }. \]
+    \end{tnmath}
+    Every invertible $A$
     supplies such a split compression.
 \end{lemma}
 
@@ -246,7 +277,11 @@ coordinate vectors.
     \leanok
     The words $E_{00}^3$, $E_{00}^2\sigma_x$,
     $\sigma_xE_{00}^2$ and $\sigma_xE_{00}\sigma_x$ are the four matrix
-    units. The identity $B^i(u\otimes v)=u\otimes C^iv$ proves invariance.
+    units. The identity $B^i(u\otimes v)=u\otimes C^iv$,
+    \begin{tnmath}
+        \[ \tn{ B & |u\otimes v\rangle } = \tn{ - & + & |u\rangle \\ - & C & |v\rangle }, \]
+    \end{tnmath}
+    proves invariance.
     Writing a commuting matrix as four $2\times2$ blocks makes each block a
     scalar. The same block equations identify all rectangular intertwiners
     as $a\otimes1_2$ and $u\otimes1_2$; the compression identities then give
@@ -287,7 +322,11 @@ coordinate vectors.
     \leanok
     \uses{lem:asym_example_multiplicity}
     The word identity is
-    $(\widetilde a-ca)\otimes C^w=0$; a nonzero entry of $C^w$ gives
+    $(\widetilde a-ca)\otimes C^w=0$,
+    \begin{tnmath}
+        \[ \tn{ \widetilde a & + : up[heavy]=w \\ - & C : up[heavy] } = c\, \tn{ a & + : up[heavy]=w \\ - & C : up[heavy] }; \]
+    \end{tnmath}
+    a nonzero entry of $C^w$ gives
     $\widetilde a=ca$. Distinct first lines give distinct first invariant
     subspaces with zero intersection. The inverse-matrix identities give
     $\widetilde a_1u_0\neq0$ and the stated difference of columns.
@@ -559,5 +598,8 @@ coordinate vectors.
     $G=\mathsf A\Gamma$ and
     $\widetilde G=\widetilde{\mathsf A}P_X\Gamma$, where
     $P_X=\sum_b\iota_{\pi(b)}X_bp_b$, and $p_b,\iota_b$ are the coordinate
-    block projection and inclusion.
+    block projection and inclusion,
+    \begin{tnmath}
+        \[ \tn{ \widetilde G } = \sum_b \tn{ \widetilde{\mathsf A} & \iota_{\pi(b)} & X_b & p_b & \Gamma }. \]
+    \end{tnmath}
 \end{definition}

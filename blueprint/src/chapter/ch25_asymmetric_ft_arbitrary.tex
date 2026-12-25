@@ -1,6 +1,15 @@
 \section{The Fundamental Theorem for arbitrary tensors}%
 \label{sec:asym_arbitrary}
 
+\begin{tntensors}
+    \tndeclare{B,B',A}{mps, gray}
+    \tndeclare{\bar B}{mps, down, gray}
+    \tndeclare{C,C_1,C'}{mps, blue, bond[blue,heavy]}     % the blocks
+    \tndeclare{C_2}{mps, orange, bond[orange,heavy]}
+    \tndeclare{N}{mps, violet, left[blue,heavy], right[orange,heavy]}
+    \tndeclare{G,G^{-1}}{matrix, red}
+    \tndeclare{V,U}{matrix, red}
+\end{tntensors}
 The preceding sections compare an arbitrary tensor with a sum of normal
 tensors. Here two tensors $B$ and $B'$ of arbitrary bond dimensions $D_B$ and
 $D_{B'}$, neither in canonical form, are compared directly. Call a tensor
@@ -9,7 +18,11 @@ $D_{B'}$, neither in canonical form, are compared directly. Call a tensor
 \emph{reduction} of $B$ onto a finite family $(C_s)_{s\in S}$ is a compression
 in the sense of Section~\ref{sec:asym_uniqueness}: an invertible $G$ with every
 $GB^iG^{-1}$ block upper triangular, the diagonal blocks being the $C_s^i$
-together with $z$ one-dimensional zero blocks. Repetitions in the family are
+together with $z$ one-dimensional zero blocks,
+\begin{tnmath}
+    \[ \tn{ G & B & G^{-1} } = \begin{pmatrix} \tn{ C_1 } & * & * \\ & 0 & * \\ & & \tn{ C_2 } \end{pmatrix} \]
+\end{tnmath}
+for two blocks and one zero block between them. Repetitions in the family are
 allowed.
 
 For tensors in canonical form the first theorem is
@@ -60,7 +73,10 @@ form \cite{Acuaviva2022Minimal}.
     $B'$ has the same word traces, and
     Lemma~\ref{thm:asym_arbitrary_reduction_exists} gives a reduction of $B'$
     onto the same family. Conversely, both tensors have the word traces of the
-    direct sum of the family.
+    direct sum of the family:
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \sum_{s\in S} \tn[trace]{ C_s & \cdots & C_s } = \tn[trace]{ B' & \cdots & B' }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The family is determined by the states]
@@ -157,7 +173,18 @@ written in a basis, is the \emph{tensor of the step}.
     Conjugating a block upper triangular tensor by
     $\operatorname{diag}(t^{-\kappa_1},\ldots,t^{-\kappa_r})$ with
     increasing exponents scales the block $(j,k)$ by $t^{\kappa_k-\kappa_j}$,
-    which tends to zero above the diagonal. Reductions of $\widehat B$ and
+    which tends to zero above the diagonal; for two blocks and
+    $\kappa_2-\kappa_1=1$,
+    \begin{tnmath}
+        \begin{align*}
+            & \begin{pmatrix} t^{-\kappa_1} & \\ & t^{-\kappa_2} \end{pmatrix}
+            \begin{pmatrix} \tn{ C_1 } & \tn{ N } \\ 0 & \tn{ C_2 } \end{pmatrix}
+            \begin{pmatrix} t^{\kappa_1} & \\ & t^{\kappa_2} \end{pmatrix} \\
+            & \quad = \begin{pmatrix} \tn{ C_1 } & t\,\tn{ N } \\ 0 & \tn{ C_2 } \end{pmatrix}
+            \;\xrightarrow{\;t\to0\;}\; \begin{pmatrix} \tn{ C_1 } & 0 \\ 0 & \tn{ C_2 } \end{pmatrix}.
+        \end{align*}
+    \end{tnmath}
+    Reductions of $\widehat B$ and
     $\widehat B'$ onto one family therefore give the common limit
     $\bigoplus_sC_s\oplus0$. Conversely, the trace of a word is continuous
     and invariant under conjugation, so a common limit gives equal word
@@ -195,6 +222,9 @@ written in a basis, is the \emph{tensor of the step}.
     \leanok
     \uses{thm:asym_arbitrary_ft,thm:asym_arbitrary_family_unique}
     The periodic trace of a word on $A\otimes V$ is $\tr(V^{|w|})\tr(A^w)$,
+    \begin{tnmath}
+        \[ \tr(V^N)\ket{V^{(N)}(A)} = \tn[trace]{ A & A & \cdots & A \\ V & V & \cdots & V }, \]
+    \end{tnmath}
     so the weighted identity is equality of the periodic vectors of
     $A\otimes V$ and $B\otimes U$, and equality for all large lengths
     propagates to every positive length.
@@ -203,5 +233,11 @@ written in a basis, is the \emph{tensor of the step}.
     the admissible tensors $\mu C_s$ and $\nu C'_t$, and
     Lemma~\ref{thm:asym_arbitrary_family_unique} matches them. The
     dependence statement is the case $V=\mathbb E_{B,B}$,
-    $U=\mathbb E_{B,A}$.
+    $U=\mathbb E_{B,A}$, in which the two sides are
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B \\ B & \cdots & B } &= \braket{V^{(N)}(B)}{V^{(N)}(B)}\,\ket{V^{(N)}(A)}, \\
+            \tn[trace]{ B & \cdots & B \\ \bar B & \cdots & \bar B \\ A & \cdots & A } &= \braket{V^{(N)}(B)}{V^{(N)}(A)}\,\ket{V^{(N)}(B)}.
+        \end{align*}
+    \end{tnmath}
 \end{proof}

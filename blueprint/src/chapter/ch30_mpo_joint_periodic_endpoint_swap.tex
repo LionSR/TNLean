@@ -4,6 +4,17 @@
 \subsection{Exchanging the two periodic endpoints}
 \label{sec:mpo_joint_periodic_endpoint_swap}
 
+\begin{tntensors}
+    \tndeclare{C_x,A_x(\gamma)}{mps, gray}
+    \tndeclare{\widetilde C_x,\widetilde A_x(1{-}\gamma)}{mps, blue}               % the reversed pair
+    \tndeclare{W_x(\gamma)}{matrix, yellow}
+    \tndeclare{\widetilde W_x(1{-}\gamma)}{matrix, blue}
+    \tndeclare{X_x}{matrix, red}
+    \tndeclare{s_x,s_x^{-1}}{matrix, violet}
+    \tndeclare{h'(\gamma)}{gate, green, wide=2}
+    \tndeclare{\widetilde h'(1{-}\gamma)}{gate, blue, wide=2}
+    \tndeclare{U_1,U_1^{-1}}{gate, violet}
+\end{tntensors}
 The second endpoint follows from the first by exchanging the two sector
 labels. This exchange acts on the shared endpoint alphabets and on every
 rectangular alphabet at once, so all overlaps between block columns are
@@ -30,7 +41,10 @@ preserved.
     $\Phi_x(X)=s_xXs_x^{-1}$.
     The physical configuration isometry goes from the reversed chain
     space to the original one:
-    $(U_Nv)_\sigma=v_{e\circ\sigma}$.
+    $(U_Nv)_\sigma=v_{e\circ\sigma}$. It acts on every site by itself,
+    \begin{tnmath}
+        \[ U_N = \tn{ U_1 & U_1 & \cdots & U_1 }, \qquad \tn{ U_1 : up=\mu, down=\nu } = \delta_{\nu,e(\mu)}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reflection of the mixed family and joint support]
@@ -51,6 +65,13 @@ preserved.
         \widetilde A_x^{e(\mu)}(1-\gamma) & =\Phi_x(A_x^\mu(\gamma)).
         \label{eq:mpo_joint_endpoint_swap_letters}
     \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ U_1 \\ \widetilde C_x } = \tn{ s_x & C_x & s_x^{-1} }, \qquad
+            \tn{ \widetilde W_x(1{-}\gamma) } = \tn{ s_x & W_x(\gamma) & s_x^{-1} }, \\
+            \tn{ U_1 \\ \widetilde A_x(1{-}\gamma) } = \tn{ s_x & A_x(\gamma) & s_x^{-1} }.
+        \end{gather*}
+    \end{tnmath}
     Consequently,
     \begin{align}
         U_2\widetilde\Gamma'_{2,1-\gamma}((\Phi_xX_x)_x)
@@ -59,6 +80,9 @@ preserved.
         h'(\gamma) & =U_2\widetilde h'(1-\gamma)U_2^{-1}.
         \label{eq:mpo_joint_endpoint_swap_support}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ h'(\gamma) & } = \tn{ U_1 & U_1 \\ \widetilde h'(1{-}\gamma) & \\ U_1^{-1} & U_1^{-1} }. \]
+    \end{tnmath}
     These identities require no spanning or dimension assumptions.
 \end{lemma}
 \begin{proof}
@@ -69,7 +93,15 @@ preserved.
     rectangular matrix unit keeps its row and column indices. Exchanging
     the two diagonal weights replaces $\gamma$ by $1-\gamma$.
     In each summand of the joint boundary trace, the whole product is
-    conjugated by $s_x$, so its trace is unchanged. Every reversed virtual
+    conjugated by $s_x$, so its trace is unchanged,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ U_1 & & U_1 & \\ \widetilde C_x & \widetilde W_x(1{-}\gamma) & \widetilde C_x & \Phi_xX_x : matrix, red }
+            &= \tn[trace]{ s_x & C_x & W_x(\gamma) & C_x & X_x & s_x^{-1} } \\
+            &= \tn[trace]{ C_x & W_x(\gamma) & C_x & X_x }.
+        \end{align*}
+    \end{tnmath}
+    Every reversed virtual
     boundary is $\Phi_xX_x$ for a unique $X_x$, which proves the support
     equality. Orthogonal projection onto an isometric image is conjugated
     by the same isometry, giving the parent interaction identity.
@@ -103,7 +135,15 @@ preserved.
     identity. This argument includes both oriented terms when $N=2$.
     For a component MPS, induction on the word length conjugates its
     complete matrix product by $s_x$. Trace invariance gives the second
-    identity, including the empty word. Summing over $x$ retains every
+    identity, including the empty word:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ U_1 & \cdots & U_1 \\ \widetilde A_x(1{-}\gamma) & \cdots & \widetilde A_x(1{-}\gamma) }
+            &= \tn[trace]{ s_x & A_x(\gamma) & \cdots & A_x(\gamma) & s_x^{-1} } \\
+            &= \tn[trace]{ A_x(\gamma) & \cdots & A_x(\gamma) }.
+        \end{align*}
+    \end{tnmath}
+    Summing over $x$ retains every
     cross-label overlap.
 \end{proof}
 

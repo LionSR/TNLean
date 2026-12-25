@@ -1,6 +1,16 @@
 \section{Uniqueness of multi-block compressions}%
 \label{sec:asym_uniqueness}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{C,\widetilde C}{mps, blue, bond[blue,heavy]}                 % the blocks
+    \tndeclare{V,\widetilde V}{matrix, taper-right, blue, right[blue,heavy]}   % from D_s to D_B
+    \tndeclare{W,\widetilde W}{matrix, taper-left, blue, left[blue,heavy]}     % from D_B to D_s
+    \tndeclare{X,X^{-1},h,Y,h^{-1}}{matrix, red, bond[blue,heavy]}
+    \tndeclare{P}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{N}{matrix}
+    \tndeclare{X_{\mathrm{full}}}{matrix, red}
+\end{tntensors}
 Theorem~\ref{thm:asym_multiblock} produces, for a tensor $B$ with the periodic vectors of a sum of
 normal blocks, a block upper triangular form and compression maps $W_s$, $V_s$. This section
 describes every such form of one tensor and the relation between any two of them. The description
@@ -13,7 +23,15 @@ and an invertible $G$ with $GB^iG^{-1}$ block upper triangular, diagonal block $
 position of $s$ and the $1\times1$ zero at a zero slot; the compression maps $W_b$ are the row
 blocks of $G$ and $V_b$ the column blocks of $G^{-1}$, for every slot $b$, so that
 $W_bV_{b'}=\delta_{bb'}1$. For a block slot $s$ the maps are those of
-Theorem~\ref{thm:asym_multiblock}, and $W_sB^wV_s=C_s^w$ for every word $w$. The blocks are
+Theorem~\ref{thm:asym_multiblock}, and $W_sB^wV_s=C_s^w$ for every word $w$. In pictures,
+\begin{tnmath}
+    \begin{gather*}
+        \tn{ W_b & V_{b'} } = \delta_{bb'}\,\tn{ - : blue, heavy }, \qquad
+        \tn{ W_b & B & V_b } = \tn{ C_b }, \\
+        \tn{ W_b & B & V_{b'} } = 0 \quad\text{if $b'$ stands before $b$,}
+    \end{gather*}
+\end{tnmath}
+with $C_b$ the $1\times1$ zero at a zero slot. The blocks are
 assumed irreducible with a nonzero letter, so that the module of each block is simple and some
 letter acts on it as a nonzero map; normal blocks of positive bond dimension, as in
 Theorem~\ref{thm:asym_multiblock}, satisfy both conditions.
@@ -261,10 +279,14 @@ combinations of nonempty words.
     same labelled flag, $\widetilde G^{-1}E_k=G^{-1}E_k$ for all $k$. Then $h=\widetilde GG^{-1}$ is
     block upper triangular for the decomposition of $\sigma$ and every diagonal block $h_{bb}$ is a
     nonzero scalar $\lambda_b$, so that
-    \begin{align}
-        \widetilde W_b & =\lambda_bW_b+\sum_{c\text{ after }b}h_{bc}W_c,                &
-        \widetilde V_b & =\lambda_b^{-1}V_b+\sum_{c\text{ before }b}V_c\,(h^{-1})_{cb}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widetilde W_b &= \lambda_bW_b+\sum_{c\text{ after }b}h_{bc}W_c, &
+            \tn{ \widetilde W_b } &= \lambda_b\,\tn{ W_b } + \sum_{c\text{ after }b} \tn{ h_{bc} & W_c }, \\
+            \widetilde V_b &= \lambda_b^{-1}V_b+\sum_{c\text{ before }b}V_c\,(h^{-1})_{cb}, &
+            \tn{ \widetilde V_b } &= \lambda_b^{-1}\,\tn{ V_b } + \sum_{c\text{ before }b} \tn{ V_c & (h^{-1})_{cb} : matrix, red, bond[blue,heavy] }.
+        \end{align*}
+    \end{tnmath}
     Conversely, for every block upper triangular $h$ with nonzero scalar diagonal blocks,
     $(\sigma,hG)$ is a compression onto the same family with the same flag. The compressions with a
     given labelled flag are therefore a single orbit of the group of such matrices, acting freely.
@@ -275,7 +297,11 @@ combinations of nonempty words.
     \uses{lem:asym_uniq_maps,lem:asym_normal_intertwiner}
     $h$ preserves every $E_k$, hence is block upper triangular, and so is $h^{-1}$. The diagonal
     block of $h(GB^iG^{-1})h^{-1}$ at a block slot $s$ is $h_{ss}C_s^ih_{ss}^{-1}$ and must equal
-    $C_s^i$, so $h_{ss}$ commutes with every letter of the normal tensor $C_s$ and is a scalar; on a
+    $C_s^i$, that is,
+    \begin{tnmath}
+        \[ \tn{ h_{ss} & C_s } = \tn{ C_s & h_{ss} }, \]
+    \end{tnmath}
+    so $h_{ss}$ commutes with every letter of the normal tensor $C_s$ and is a scalar; on a
     zero slot it is a nonzero number. The displayed formulas are the rows of $hG$ and the columns of
     $G^{-1}h^{-1}$. For the converse, conjugating a block upper triangular matrix by $h$ keeps it
     block upper triangular and keeps the diagonal blocks, and $(hG)^{-1}E_k=G^{-1}E_k$.
@@ -319,10 +345,12 @@ combinations of nonempty words.
     $\widetilde C_{b'}$ (the $1\times1$ zero on a zero slot), and put $U=M_k\cap\widetilde M_{k'}$
     and $\mathcal N=M_{k-1}+\widetilde M_{k'-1}$. Then there is a unique invertible intertwiner $X$
     from $C_b$ to $\widetilde C_{b'}$ with
-    \begin{align}
-        \widetilde W_{b'}x             & =XW_bx\quad\text{for all }x\in U,    &
-        (\widetilde V_{b'}-V_bX^{-1})v & \in\mathcal N\quad\text{for all }v .
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widetilde W_{b'}x=XW_bx,\qquad \tn{ \widetilde W_{b'} & |x\rangle } &= \tn{ X & W_b & |x\rangle } \quad\text{for all }x\in U, \\
+        (\widetilde V_{b'}-V_bX^{-1})v = \tn{ \widetilde V_{b'} & |v\rangle } - \tn{ V_b & X^{-1} & |v\rangle } &\in\mathcal N \quad\text{for all }v.
+        \end{align*}
+    \end{tnmath}
     On two zero slots $X$ is a nonzero scalar, and so it is when $\widetilde C_{b'}=C_b$, in
     particular for two compressions onto one family at two slots carrying the same label. When the
     two labelled flags coincide, $U=M_k$ and $\mathcal N=M_{k-1}$.
@@ -336,7 +364,14 @@ combinations of nonempty words.
     restricted to $U$ intertwines the letters with $C_b$, is onto $\C^{n_k}$ since
     $W_b(U)=W_b(M_{k-1}+U)=W_b(M_k)$, and has kernel $K$; the same for $\widetilde W_{b'}$. Define
     $Xv=\widetilde W_{b'}u$ for any $u\in U$ with $W_bu=v$; the choice does not matter since
-    $\widetilde W_{b'}$ kills $K$. Then $X$ is bijective and intertwines, and it is unique because
+    $\widetilde W_{b'}$ kills $K$. Then $X$ is bijective and intertwines: for $u\in U$ with $W_bu=v$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ X & C_b & |v\rangle } &= \tn{ X & W_b & B & |u\rangle } = \tn{ \widetilde W_{b'} & B & |u\rangle } \\
+            &= \tn{ \widetilde C_{b'} & \widetilde W_{b'} & |u\rangle } = \tn{ \widetilde C_{b'} & X & |v\rangle },
+        \end{align*}
+    \end{tnmath}
+    since $B^iu\in U$. It is unique because
     $W_b$ maps $U$ onto $\C^{n_k}$. For the injections, decompose $\widetilde V_{b'}v=y+u$ with
     $y\in\widetilde M_{k'-1}$, $u\in U$ and $V_bX^{-1}v=y'+u'$ with $y'\in M_{k-1}$, $u'\in U$; applying
     $\widetilde W_{b'}$ and $W_b$ gives $W_b(u-u')=0$, so $u-u'\in K\subseteq M_{k-1}$, and the
@@ -537,7 +572,15 @@ combinations of nonempty words.
 \begin{proof}
     \leanok
     The block $(p,q)$ of a product of $n$ block upper triangular matrices is a sum over
-    non-decreasing chains of positions from $p$ to $q$. If no block slot lies between $p$ and $q$,
+    non-decreasing chains of positions from $p$ to $q$,
+    \begin{tnmath}
+        \begin{align*}
+            & \tn{ W_p & B & B & \cdots & B & V_q } \\
+            & \quad = \sum_{p\leq k_1\leq\cdots\leq k_{n-1}\leq q}
+            \tn{ W_p & B & V_{k_1} & W_{k_1} & B & V_{k_2} & \cdots & W_{k_{n-1}} & B & V_q }.
+        \end{align*}
+    \end{tnmath}
+    If no block slot lies between $p$ and $q$,
     every chain runs through at most $z$ positions, so for $n\geq z$ it has an equal step whose
     factor is the diagonal block of a zero slot, which is zero.
 \end{proof}
@@ -561,7 +604,11 @@ combinations of nonempty words.
     $B^w\widetilde V_s=\lambda^{-1}B^wV_s$ for $|w|\geq z$. In particular, for a single block
     ($S=\{s\}$, $z=D_B-D_s$), there is $\lambda\neq0$ with $\widetilde W_sB^w=\lambda W_sB^w$ and
     $B^w\widetilde V_s=\lambda^{-1}B^wV_s$ for every word with $|w|\geq D_B-D_s$; for every $z\geq1$
-    this bound cannot be lowered for the first identity.
+    this bound cannot be lowered for the first identity. In pictures, for a long word $w$,
+    \begin{tnmath}
+        \[ \tn{ \widetilde W_s & B : up[heavy]=w } = \lambda\,\tn{ W_s & B : up[heavy]=w }, \qquad\qquad
+            \tn{ B : up[heavy]=w & \widetilde V_s } = \lambda^{-1}\,\tn{ B : up[heavy]=w & V_s }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -650,8 +697,15 @@ combinations of nonempty words.
     \leanok
     \uses{lem:asym_normal_intertwiner}
     In the two coordinate systems the letters are block diagonal, so $h$ intertwines two block
-    diagonal tensors and each block $h_{b'b}$ intertwines the diagonal block at $b$ with that at
-    $b'$; Lemma~\ref{lem:asym_normal_intertwiner} makes it zero unless the two are gauge related,
+    diagonal tensors and each block $h_{b'b}=\widetilde W_{b'}V_b$ intertwines the diagonal block at $b$ with that at
+    $b'$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ h_{b'b} & C_b } &= \tn{ \widetilde W_{b'} & V_b & C_b } = \tn{ \widetilde W_{b'} & B & V_b } \\
+            &= \tn{ C_{b'} & \widetilde W_{b'} & V_b } = \tn{ C_{b'} & h_{b'b} };
+        \end{align*}
+    \end{tnmath}
+    Lemma~\ref{lem:asym_normal_intertwiner} makes it zero unless the two are gauge related,
     and between a block slot and a zero slot a nonzero intertwiner would give a nonzero vector
     killed by every letter of a normal tensor. Without repetition the row of $h$ at $s$ has the
     single nonzero block $\lambda_s1$, and likewise the column of $h^{-1}$, which intertwines in the

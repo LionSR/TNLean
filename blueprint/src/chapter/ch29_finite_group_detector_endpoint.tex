@@ -1,5 +1,25 @@
 \subsection{Endpoint dependence of the finite-group detector}
 
+\begin{tntensors}
+    \tntype{toright}{up, right, down}
+    \tntype{toleft}{up, left, down}
+    \tndeclare{X,XZ,Z,u,wu,w}{gate, blue}
+    \tndeclare{X^\dagger}{gate, orange}
+    \tndeclare{ZX}{gate, blue}
+    \tndeclare{(ZX)^\dagger}{gate, orange}
+    \tndeclare{wu\otimes u}{gate, wide=2, blue}
+    \tndeclare{\mathbf 1\otimes w^\dagger}{gate, wide=2, red}
+    \tndeclare{F_g}{mpo, gray}
+    \tndeclare{E_L}{toright, red}             % the ends of a string operator
+    \tndeclare{E_R}{toleft, red}
+    \tndeclare{A_x,A_y,A_z}{mps, orange}
+    \tndeclare{A_{gx},A_{gy}}{mps, blue}
+    \tndeclare{P}{mps, yellow}
+    \tndeclare{V_{g,gx},V_{g,y}}{split, green}
+    \tndeclare{W_{g,x},W_{g,y}}{fuse, green}
+    \tndeclare{W_L^{g,x},W_L^{g,gx},W_L^{g,g^2x},W_R^{g,gx},W_R^{g,g^2x}}{mps, red}                     % the effective walls
+    \tndeclare{F_0,F_1,F_2}{gate, gray}
+\end{tntensors}
 \begin{lemma}[Transport of a vector through a product of operators]
     \label{lem:mpug_detector_conditional_transport}
     \lean{MPOTensor.FiniteGroupDetector.reverse_prod_mulVec_eq_smul_of_steps,
@@ -133,6 +153,11 @@
         T(S) & =w_{(a,\mathrm{even})}\prod_{s\in S\times\{\mathrm{even},\mathrm{odd}\}}u_s.
         \label{eq:mpug_endpoint_circuit_interval}
     \end{align}
+    For three consecutive cells, the even site of a cell drawn first, this is
+    \begin{tnmath}
+        \[ \tn{ | & \mathbf 1\otimes w^\dagger & & \mathbf 1\otimes w^\dagger & & | \\ wu\otimes u & & wu\otimes u & & wu\otimes u & }
+            = \tn{ wu & u & u & u & u & u }, \]
+    \end{tnmath}
     A nonwrapping interval $[a,b]$ of cells has this entry-boundary
     property whenever $0<a$ or $b+1<N$, so that an exterior cell remains.
 \end{lemma}
@@ -240,6 +265,17 @@
     \cite[Section~V]{GarreRubioSchuch2024DomainWall}, with the truncations
     applied in increasing index order and the cut order printed there.
     The identity concerns the explicitly defined interval operators.
+    On one site from each of the six cuts, in the order
+    $a_0,a_2,a_1,b_0,b_2,b_1$, it is
+    \begin{tnmath}
+        \[ \tn{ (ZX)^\dagger : up=a_0 & X^\dagger : up=a_2 & X^\dagger : up=a_1 & X^\dagger : up=b_0 & X^\dagger : up=b_2 & X^\dagger : up=b_1 \\
+                | & (ZX)^\dagger & X^\dagger & X^\dagger & X^\dagger & | \\
+                | & | & (ZX)^\dagger & X^\dagger & | & | \\
+                | & ZX & X & X & X & | \\
+                | & | & ZX & X & X & X \\
+                ZX & X & X & X & | & | }
+            = -\, \tn{ | & | & | & | & | & | }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -273,7 +309,16 @@
     $x\in X$, let $\mathcal A_g$ denote the dressed physical action of $F_g$
     on a window of length $L$, and write $\mathcal B_{b_L,b_R}(P)$ for a window
     tensor $P$ padded on the left by $b_L$ sites of $A_{gx}$ and on the right
-    by $b_R$ sites of $A_x$. There exists a threshold $B_0$ depending only on
+    by $b_R$ sites of $A_x$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[physical[heavy]]{ \mathcal B_{b_L,b_R}(P) : mps, yellow } &= \tn[physical[heavy]]{ A_{gx} & P & A_x \\
+                "$b_L$" : below \on (1,1) \\ "$b_R$" : below \on (3,1) }, \\
+            \tn[physical[heavy]]{ \mathcal A_g(\mathcal B_{b_L,b_R}(P)) : mps, yellow }
+            &= \tn[physical[heavy]]{ V_{g,gx} & F_g & F_g & F_g & W_{g,x} \\ & A_{gx} & P & A_x & }.
+        \end{align*}
+    \end{tnmath}
+    There exists a threshold $B_0$ depending only on
     the orbit data such that, for every $b_L,b_R\ge B_0$ and every window
     tensor $P$ of arbitrary length $L$, the $m$-fold iterate of $\mathcal A_g$
     on $\mathcal B_{b_L,b_R}(P)$ satisfies
@@ -320,7 +365,14 @@
     bound the product of the MPO bond dimension of $F_g$ with the bond
     dimensions of the relevant MPS blocks. Absorbing $K$ interior sites next to
     each endpoint into $(K+1)$-site effective walls
-    $W_L^{g,y,K}(E_L)$ and $W_R^{g,z,K}(E_R)$ turns the action of the string
+    $W_L^{g,y,K}(E_L)$ and $W_R^{g,z,K}(E_R)$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[physical[heavy]]{ W_L^{g,y,K}(E_L) : mps, red } &= \tn{ & E_L & F_g & \cdots & F_g & W_{g,y} \\ - & A_y & A_y & \cdots & A_y & }, \\
+            \tn[physical[heavy]]{ W_R^{g,y,K}(E_R) : mps, red } &= \tn{ V_{g,y} & F_g & \cdots & F_g & E_R & \\ & A_y & \cdots & A_y & A_y & - },
+        \end{align*}
+    \end{tnmath}
+    turns the action of the string
     operator $S^{[a,b]}(E_L,E_R)$ on any trace-form state with arbitrary
     exterior factors into:
     \begin{enumerate}
@@ -342,7 +394,14 @@
     so the endpoint tensor together with $K$ interior bulk tensors contracts
     directly onto the effective wall $W_L^{g,y,K}$ or $W_R^{g,z,K}$ and inserts
     the virtual action isometries facing the interior. In the homogeneous case
-    these isometries map the interior chain of $A_y$ to $A_{gy}$. In the
+    these isometries map the interior chain of $A_y$ to $A_{gy}$:
+    \begin{tnmath}
+        \begin{align*}
+            & \tn{ & & E_L & F_g & \cdots & F_g & E_R & & \\ \cdots & A_y & A_y & A_y & \cdots & A_y & A_y & A_y & \cdots } \\
+            & \quad = \tn{ \cdots & A_y & W_L^{g,y,K}(E_L) : mps, red, up[heavy] & A_{gy} & \cdots & A_{gy} & W_R^{g,y,K}(E_R) : mps, red, up[heavy] & A_y & \cdots }.
+        \end{align*}
+    \end{tnmath}
+    In the
     central-window case, peeling $K$ sites off each side of the buffer $b$
     moves the action tensor onto the central window and advances its iterate
     from $r$ to $r+1$ whenever $(r+1)K\le b$.
@@ -394,7 +453,15 @@
     forward operator $F_{r+1}$ on $[i_{r+1},j_{r+1}]$ creates new effective
     walls at $i_{r+1}$ and $j_{r+1}$ strictly inside the existing pure regions
     while advancing the central window around $j_0$ from $\mathcal A_g^r$ to
-    $\mathcal A_g^{r+1}$. After $m$ steps, Lemma~\ref{lem:mpug_detector_central_window_cyclic}
+    $\mathcal A_g^{r+1}$. For $m=2$ the forward part is, up to the pure
+    regions between the walls,
+    \begin{tnmath}
+        \begin{align*}
+            & \tn[physical[heavy]]{ | : up=i_0 & | : up=i_1 & F_2 : wide=3, up={i_2,j_0,j_2} & & & | : up=j_1 \\ | & F_1 : wide=5 & & & & \\ F_0 : wide=4 & & & & | & | \\ \psi_{A_x} : state, orange, wide=6 & & & & & } \\
+            & \quad = \tn[physical[heavy], trace]{ W_L^{g,x} & W_L^{g,gx} & W_L^{g,g^2x} & \mathcal A_g^2(\mathcal B_{b,b}(W_R^{g,x})) : mps, yellow & W_R^{g,g^2x} & W_R^{g,gx} }.
+        \end{align*}
+    \end{tnmath}
+    After $m$ steps, Lemma~\ref{lem:mpug_detector_central_window_cyclic}
     replaces $\mathcal A_g^m(\mathcal B_{b,b}(W_R^{g,x,K}))$ by
     $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\mathcal B_{b,b}(W_R^{g,x,K})$.
     In the reverse direction, applying the undo operators
