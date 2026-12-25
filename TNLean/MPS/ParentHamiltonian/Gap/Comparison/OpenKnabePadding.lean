@@ -43,10 +43,10 @@ theorem hamiltonian_restrict_chainTranslates_val_eq (h : Matrix (Fin R → α) (
   rw [LocalInteraction.hamiltonian]
   split_ifs with hk
   · refine (Finset.sum_eq_single_of_mem _ (Finset.mem_univ ⟨k, hk⟩) fun i _ hi ↦ ?_).trans ?_
-    · exact restrict_term_of_neg fun hv ↦ hi (Fin.ext hv)
-    · exact restrict_term_of_pos rfl
+    · exact LocalInteraction.restrict_term_of_neg fun hv ↦ hi (Fin.ext hv)
+    · exact LocalInteraction.restrict_term_of_pos rfl
   · exact Finset.sum_eq_zero fun i _ ↦
-      restrict_term_of_neg fun hv ↦ hk (hv ▸ i.isLt)
+      LocalInteraction.restrict_term_of_neg fun hv ↦ hk (hv ▸ i.isLt)
 
 /-- Every member of the zero-padded cyclic family of an open chain, the Hamiltonian of the
 windows starting at one position, is an orthogonal projection, including the zero members. -/
@@ -79,7 +79,7 @@ theorem commute_hamiltonian_restrict_chainTranslates_of_oriented_separation
       have hv := ZMod.val_add_val_of_le (a := s) (b := (e : ZMod P)) (by omega)
       rw [hval] at hv
       omega
-  refine commute_hamiltonian_restrict _ _ fun i j hi hj ↦ ?_
+  refine LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦ ?_
   rcases hsep with hsep | hsep
   · exact commute_chainTranslates_term_of_add_le h (by omega)
   · exact (commute_chainTranslates_term_of_add_le h (by omega)).symm
@@ -90,9 +90,9 @@ theorem sum_hamiltonian_restrict_chainTranslates_val_eq
     {N P : ℕ} [NeZero P] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hNP : N ≤ P) :
     ∑ s : ZMod P, ((chainTranslates R N h).restrict fun i ↦ i.val = s.val).hamiltonian =
       (chainTranslates R N h).hamiltonian := by
-  rw [sum_hamiltonian_restrict_eq_hamiltonian_restrict Finset.univ _
+  rw [LocalInteraction.sum_hamiltonian_restrict_eq_hamiltonian_restrict Finset.univ _
     (fun _ ↦ True) (fun i ↦ (i.val : ZMod P)) (fun _ _ ↦ Finset.mem_univ _) fun i n _ ↦ ?_]
-  · exact Finset.sum_congr rfl fun i _ ↦ restrict_term_of_pos trivial
+  · exact Finset.sum_congr rfl fun i _ ↦ LocalInteraction.restrict_term_of_pos trivial
   · have hi : i.val < P := by have := i.isLt; omega
     refine ⟨fun hv ↦ ⟨trivial, ?_⟩, fun hv ↦ ?_⟩
     · rw [hv, ZMod.natCast_zmod_val]

@@ -21,8 +21,8 @@ ground state $\Psi_0$.
         ManyBody.cutBufferSupports,
         ManyBody.cutRightSupports,
         ManyBody.sum_eq_cutLeftSupports_add_cutBufferSupports_add_cutRightSupports,
-        ManyBody.Interaction.partialHamiltonian,
-        ManyBody.Interaction.isHermitian_partialHamiltonian,
+        ManyBody.LocalInteraction.partialHamiltonian,
+        ManyBody.LocalInteraction.isHermitian_partialHamiltonian,
         ManyBody.centeredObservable,
         ManyBody.centeredObservable_add,
         ManyBody.isHermitian_centeredObservable
@@ -109,7 +109,7 @@ ground state $\Psi_0$.
 \begin{lemma}[Norm of the buffer part]
     \label{thm:hastings_three_way_splitting_norm}
     \lean{
-        ManyBody.Interaction.norm_partialHamiltonian_le,
+        ManyBody.LocalInteraction.norm_partialHamiltonian_le,
         ManyBody.ChainSupport.card_filter_mem_le,
         ManyBody.card_cutBufferSupports_le,
         ManyBody.ChainInteraction.norm_partialHamiltonian_cutBufferSupports_le,

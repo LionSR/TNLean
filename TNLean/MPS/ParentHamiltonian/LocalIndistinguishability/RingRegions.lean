@@ -134,7 +134,7 @@ theorem partialHamiltonian_translationInvariant_map_ringWindow
         {i | ((Finset.range R).image fun j : ℕ ↦ i + (j : Fin N)) ⊆
           Finset.univ.map (ringWindow hW.le b)} =
       placeAlong (X := fun _ ↦ α) (ringWindow hW.le b) (chainTranslates R W h).hamiltonian := by
-  rw [partialHamiltonian, LocalInteraction.hamiltonian, placeAlong_sum]
+  rw [LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian, placeAlong_sum]
   symm
   refine Finset.sum_bij (fun (q : Fin (W + 1 - R)) _ ↦ b + ((q : ℕ) : Fin N)) ?_ ?_ ?_ ?_
   · intro q _
@@ -158,7 +158,7 @@ theorem partialHamiltonian_translationInvariant_map_ringWindow
 theorem partialHamiltonian_filter_subset_univ {V ι : Type*} [Fintype V] [DecidableEq V]
     [Fintype ι] {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {T : ι → Finset V}
     (Φ : Interaction X T) : Φ.partialHamiltonian {i | T i ⊆ Finset.univ} = Φ.hamiltonian := by
-  simp [partialHamiltonian, LocalInteraction.hamiltonian]
+  simp [LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian]
 
 end Interaction
 

@@ -55,8 +55,8 @@ theorem hamiltonian_restrict_chainTranslates_conj_cyclicActiveBlock
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (by omega : W ≤ N) s
   apply LinearMap.ext
   intro x
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    ManyBody.Interaction.partialHamiltonian]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    ManyBody.LocalInteraction.partialHamiltonian]
   simp only [ManyBody.LocalInteraction.hamiltonian, LinearMap.comp_apply,
     LinearMap.sum_apply, map_sum, ContinuousLinearMap.rightFiberwiseMap_sum,
     ContinuousLinearMap.toLinearMap_sum]
