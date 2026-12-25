@@ -205,14 +205,6 @@ namespace MPOTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- Reindexing a matrix by an equivalence and then by its inverse returns the
-original matrix. -/
-theorem equivReindexMap_symm_apply_self
-    {α β : Type*} (e : α ≃ β) (X : Matrix α α ℂ) :
-    Matrix.equivReindexMap e.symm (Matrix.equivReindexMap e X) = X := by
-  ext i j
-  simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv]
-
 /-- Word evaluation at fixed ket and bra words depends continuously on the MPO tensor.
 
 The recursive proof follows the ordered product in `evalWord`: the head matrix

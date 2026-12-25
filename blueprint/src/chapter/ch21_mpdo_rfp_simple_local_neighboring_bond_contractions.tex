@@ -810,56 +810,6 @@
     \end{align}
 \end{definition}
 
-% This coordinate-invariance theorem is project-derived.  It transports the
-% data in CPSV16 Theorem 4.9(iv), but is not a theorem stated in that source.
-\begin{lemma}[Unitary-between physical-coordinate invariance of neighboring trace factorizations]
-    \label{thm:mpdo_neighboring_trace_factorization_physical_basis_invariant}
-    \lean{MPOTensor.PhysicalSectorFactorization.ofChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.toChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.ofChangePhysicalBasis_neighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.toChangePhysicalBasis_neighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.ofChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.toChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_changePhysicalBasis_iff,
-        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_changePhysicalBasis_iff_of_isUnitaryBetween}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_neighboring_trace_factorization}
-    Let $V:\C^d\to\C^e$ satisfy
-    $V^\dagger V=\Id_d$ and $VV^\dagger=\Id_e$, and define
-    ${\cal K}^V_{\beta,\alpha}
-        =V{\cal K}_{\beta,\alpha}V^\dagger$.  Then ${\cal K}$ admits a
-    physical-sector factorization with
-    \begin{align}
-        \eta_{k,h}      & \geq 0,
-        \notag                     \\
-        \tr(\eta_{k,h}) & =a_kb_h,
-        \notag                     \\
-        \sum_k a_kb_k   & =1
-        \notag
-    \end{align}
-    if and only if ${\cal K}^V$ admits one, with the same sector spaces,
-    tensors $l_k,r_k$, neighboring operators $\eta_{k,h}$, and numbers
-    $a_k,b_h$ on both sides (where the transformed data are those of
-    \cite[Theorem~4.9(iv) and Appendix~C.2, lines~1381--1450]
-    {Cirac2016MPDO_arXiv}, though this project-derived equivalence is not
-    stated there).
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The two one-sided unitary identities give $d\leq e$ and $e\leq d$,
-    respectively, so $d=e$.  If the physical isometry for
-    ${\cal K}$ is $U$, then $UV^\dagger$ serves as the physical isometry for
-    ${\cal K}^V$, since
-    $(UV^\dagger){\cal K}^V_{\beta,\alpha}(UV^\dagger)^\dagger
-        =U{\cal K}_{\beta,\alpha}U^\dagger$; conversely, an isometry $U'$ for
-    ${\cal K}^V$ gives $U'V$ for ${\cal K}$.  In both directions the
-    tensors $l_k,r_k$ are unchanged, so
-    $\eta_{k,h}=\sum_\gamma(r_k)_\gamma\otimes(l_h)_\gamma$ is unchanged.
-    The positivity, trace, and normalization identities therefore remain the
-    same identities.
-\end{proof}
-
 % This statement is project-derived.  CPSV16 supplies the transported data and
 % the gauge transformation, but does not state the equivalence below.
 \begin{lemma}[Gauge independence of neighboring trace factorizations]
