@@ -140,7 +140,10 @@ theorem contDiff_akltPVBSLocalMatrix_apply {m : WithTop ℕ∞} (σ τ : Fin 2 �
   have hN (j) : ContDiff ℝ m fun p : ℝ × ℝ ↦ ((akltPVBSNormSq p.1 p.2 j)⁻¹ : ℂ) := by
     simp only [← Complex.ofReal_inv]
     refine Complex.ofRealCLM.contDiff.comp (ContDiff.inv ?_ fun p ↦ ?_)
-    · fin_cases j <;> simp [akltPVBSNormSq] <;> fun_prop
+    · fin_cases j <;> first
+        | exact contDiff_const
+        | exact contDiff_const.add (contDiff_fst.pow 2)
+        | exact (contDiff_const.add (contDiff_snd.pow 2)).add (contDiff_fst.pow 4)
     · exact akltPVBSNormSq_ne_zero p.1 p.2 j
   simp only [akltPVBSLocalMatrix, Matrix.mul_apply (M := _ * diagonal _), Matrix.mul_diagonal,
     conjTranspose_apply]
