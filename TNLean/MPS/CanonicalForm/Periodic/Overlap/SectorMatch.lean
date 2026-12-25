@@ -112,14 +112,12 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   have hCB_normal : Kraus.IsNormal CB := by
     rw [hCB_eq]
     exact (isNormal_smul_iff hz CB').2 hCB'_normal
-  have hCA_irr : Kraus.IsIrreducibleFamily CA :=
-    (isNormalTensor_of_isNormal_leftCanonical CA hCA_normal hCA_lc).no_invariant_proj
   have hCB_irr : Kraus.IsIrreducibleFamily CB :=
     (isNormalTensor_of_isNormal_leftCanonical CB hCB_normal hCB_lc).no_invariant_proj
   obtain ⟨W, c₀, hc₀, hW⟩ :=
     exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible
       (show GaugePhaseEquiv CA CB from ⟨X, z, hz, hCB⟩)
-      hCA_lc hCB_lc hCA_irr hCB_irr
+      hCA_lc hCB_lc hCB_irr
   let g : MatrixAlg nA ≃ₗ[ℂ] MatrixAlg nA :=
     Matrix.unitaryReindexLinearEquiv (Equiv.refl (Fin nA)) W W.prop
   let f : cornerSubmodule Q ≃ₗ[ℂ] cornerSubmodule P :=
