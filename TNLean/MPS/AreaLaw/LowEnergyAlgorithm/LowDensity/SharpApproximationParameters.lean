@@ -21,6 +21,8 @@ nonuniform prescription; see `docs/paper-gaps/alvv16_approximation_parameters.te
 
 It also contains the following results.
 
+* `Real.log_polynomial_family_count`, `Real.log_polynomial_family_count_le_of_window`: the
+  logarithm of the count `(q ell²)^{22 ell}` and its bound from a bound on the window.
 * `Real.sharp_polynomial_family_log_count`, `Real.sharp_approximation_log_rank_budget`: logarithmic
   counts at the independent approximation scales.
 -/
@@ -137,6 +139,49 @@ ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080.
 
 namespace Real
 
+/-- The logarithm of the polynomial-family count `(m n²)^{22 n}`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024. -/
+theorem log_polynomial_family_count {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    log (((m * n ^ 2) ^ (22 * n) : ℕ) : ℝ) =
+      22 * (n : ℝ) * (log (m : ℝ) + 2 * log (n : ℝ)) := by
+  have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+  push_cast
+  rw [log_pow, log_mul hm0 (pow_ne_zero 2 hn0), log_pow]
+  push_cast
+  ring
+
+/-- If the window satisfies `ell ≤ K s a` with `K, s, a ≥ 1`, then its polynomial-family count has
+logarithm at most `44 (1 + log K) W (1 + log q + log s) (1 + log a)` for every `W ≥ ell`: the
+accuracy variable `a` enters only through `W` and one factor `1 + log a`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem log_polynomial_family_count_le_of_window {q ell : ℕ} {K s a W : ℝ}
+    (hq : 1 ≤ q) (hell : 1 ≤ ell) (hK : 1 ≤ K) (hs : 1 ≤ s) (ha : 1 ≤ a)
+    (hcoarse : (ell : ℝ) ≤ K * s * a) (hW : (ell : ℝ) ≤ W) :
+    log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) ≤
+      44 * (1 + log K) * W * (1 + log (q : ℝ) + log s) * (1 + log a) := by
+  have hell0 : (0 : ℝ) < ell := by exact_mod_cast hell
+  have hlogell : log (ell : ℝ) ≤ log K + log s + log a := by
+    have h := log_le_log hell0 hcoarse
+    rwa [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity)] at h
+  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
+  have hlogK : 0 ≤ log K := log_nonneg hK
+  have hlogs : 0 ≤ log s := log_nonneg hs
+  have hloga : 0 ≤ log a := log_nonneg ha
+  have hbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
+      2 * (1 + log K) * (1 + log (q : ℝ) + log s) * (1 + log a) := by
+    have h1 : 0 ≤ (log (q : ℝ) + log s) * log a := by positivity
+    have h2 : 0 ≤ log K * (log (q : ℝ) + log s + log a + (log (q : ℝ) + log s) * log a) := by
+      positivity
+    linarith only [hlogell, hlogq, h1, h2]
+  rw [log_polynomial_family_count hq hell]
+  calc
+    _ ≤ 22 * W * (2 * (1 + log K) * (1 + log (q : ℝ) + log s) * (1 + log a)) :=
+      mul_le_mul (by linarith only [hW]) hbase
+        (add_nonneg hlogq (mul_nonneg zero_le_two (log_nonneg (by exact_mod_cast hell))))
+        (by linarith only [hell0, hW])
+    _ = _ := by ring
+
 /-- The logarithm of the actual polynomial-family count retains the
 quarter-power gap and three-quarter-power accuracy terms of its window.
 The additional factor is logarithmic in the logarithmic accuracy variable.
@@ -150,12 +195,9 @@ theorem sharp_polynomial_family_log_count
       44 * (1 + log (11 + b)) *
         (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) *
         u * (1 + log a) := by
-  intro u
-  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
-  have hellpos : (0 : ℝ) < (ell : ℝ) := by exact_mod_cast (by omega : 0 < ell)
-  have hapos : 0 < a := zero_lt_one.trans_le ha
   have hinv : 1 ≤ 1 / g := (one_le_div hg).2 hg1
   have hinvpos : 0 < 1 / g := one_div_pos.mpr hg
+  have hapos : 0 < a := zero_lt_one.trans_le ha
   have hrootg : (1 / g) ^ (1 / 4 : ℝ) ≤ 1 / g := by
     simpa only [rpow_one] using
       rpow_le_rpow_of_exponent_le hinv (by norm_num : (1 / 4 : ℝ) ≤ 1)
@@ -175,44 +217,8 @@ theorem sharp_polynomial_family_log_count
       _ ≤ (11 + b) * (1 / g) * a := by
         have hten := mul_le_mul_of_nonneg_left ha (show 0 ≤ 10 * (1 / g) by positivity)
         nlinarith only [hten, mul_nonneg hinvpos.le hapos.le]
-  have hKpos : 0 < 11 + b := by linarith only [hb]
-  have hlogK : 0 ≤ log (11 + b) := log_nonneg (by linarith only [hb])
-  have hlogell : log (ell : ℝ) ≤ log (11 + b) + log (1 / g) + log a := by
-    have h := log_le_log hellpos hcoarse
-    rw [log_mul (mul_pos hKpos hinvpos).ne' hapos.ne', log_mul hKpos.ne' hinvpos.ne'] at h
-    exact h
-  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg hinv
-  have hloga : 0 ≤ log a := log_nonneg ha
-  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
-  have hlogbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-      2 * (1 + log (11 + b)) * u * (1 + log a) := by
-    have huEq : u = 1 + log (q : ℝ) + log (1 / g) := rfl
-    have hfirst : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-        2 * (1 + log (11 + b)) * (u + log a) := by
-      nlinarith only [hlogell, huEq, hlogq,
-        mul_nonneg hlogK (sub_nonneg.mpr hu), mul_nonneg hlogK hloga]
-    have hlast : u + log a ≤ u * (1 + log a) := by
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hu) hloga]
-    calc
-      _ ≤ 2 * (1 + log (11 + b)) * (u + log a) := hfirst
-      _ ≤ 2 * (1 + log (11 + b)) * (u * (1 + log a)) :=
-        mul_le_mul_of_nonneg_left hlast (by positivity)
-      _ = _ := by ring
-  have hidentity : log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) =
-      22 * (ell : ℝ) * (log (q : ℝ) + 2 * log (ell : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, log_pow]
-    rw [log_mul hqpos.ne' (pow_pos hellpos 2).ne', log_pow]
-    norm_num only [Nat.cast_ofNat]
-  rw [hidentity]
-  calc
-    _ ≤ 22 * (ell : ℝ) * (2 * (1 + log (11 + b)) * u * (1 + log a)) :=
-      mul_le_mul_of_nonneg_left hlogbase (by positivity)
-    _ = (44 * (1 + log (11 + b)) * u * (1 + log a)) * (ell : ℝ) := by ring
-    _ ≤ (44 * (1 + log (11 + b)) * u * (1 + log a)) *
-        (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) :=
-      mul_le_mul_of_nonneg_left hwindow (by positivity)
-    _ = _ := by ring
+  exact log_polynomial_family_count_le_of_window hq hell (by linarith only [hb]) hinv ha
+    hcoarse hwindow
 
 /-- A bootstrap count and the independent polynomial count give a logarithmic
 rank budget with coefficient one on the logarithm of the target dimension.
