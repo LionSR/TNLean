@@ -42,7 +42,7 @@ No mixed-pentagon, module-category, unit, or duality field is assumed.
 
 The constructor hypotheses in this intermediate module concern the exact
 auxiliary family at a suitable physical blocking. The theorem for the source's hypotheses derives
-that family from the original separated injective operator and state blocks.
+that family from the original separated normal operator and state blocks.
 
 **Local fix (multiplicity indices):** The fusion entry has row `(d,eta,chi)`
 and column `(f,mu,nu)`. GLM23 reverses both multiplicity pairs in the printed
@@ -58,7 +58,7 @@ Common positive blocking is used only to obtain the simultaneous inverse of
 an auxiliary triangular operator family; it does not change any coefficient.
 The final theorem derives those exact maps from arbitrary-boundary operator
 closedness and operator/state compatibility, together with individually
-injective, positive-dimensional, scalar-gauge-separated blocks.
+normal, positive-dimensional, scalar-gauge-separated blocks.
 
 No simultaneous word span, ambient support completeness, semisimple module
 structure, unit, duality, or coherence equation is added to the source inputs.
@@ -285,12 +285,12 @@ variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
 /-- Exact source fusion/action maps satisfy the actual coupled pentagon.
-Individual injectivity and scalar-gauge separation derive the common
+Individual normality and scalar-gauge separation derive the common
 blocking needed in its proof; the conclusion uses the unblocked maps. -/
 theorem actionLMatrix_mixed_pentagon
     (O : ∀ a, MPOTensor d (χ a)) (A : ∀ x, MPSTensor d (D x))
-    (hInjO : ∀ a, Kraus.IsInjective (O a))
-    (hInjA : ∀ x, Kraus.IsInjective (A x))
+    (hNormalO : ∀ a, Kraus.IsNormal (O a))
+    (hNormalA : ∀ x, Kraus.IsNormal (A x))
     (hχ : ∀ a, 0 < χ a) (hD : ∀ x, 0 < D x)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
@@ -319,7 +319,7 @@ theorem actionLMatrix_mixed_pentagon
           actionLMatrix WF VA WA a f x y ⟨z, i, l⟩ ⟨e, m, nu⟩ := by
   classical
   obtain ⟨L, hL, hInj, K, hK⟩ :=
-    exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA
+    exists_triangular_blockOp_leftInverse O A hNormalO hNormalA hχ hD hneO hneA
   have hDim : ∀ q, 0 < triangularBondDim χ D q := by
     intro q
     cases q with
@@ -339,8 +339,8 @@ theorem IsBoundaryCompatible.exists_exact_mixed_pentagon
     (O : ∀ a, MPOTensor d (χ a)) (A : ∀ x, MPSTensor d (D x))
     (hT : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) O)
     (hB : B = MPTensor.toTensorFromBlocks (fun _ ↦ 1) A)
-    (hInjO : ∀ a, Kraus.IsInjective (O a))
-    (hInjA : ∀ x, Kraus.IsInjective (A x))
+    (hNormalO : ∀ a, Kraus.IsNormal (O a))
+    (hNormalA : ∀ x, Kraus.IsNormal (A x))
     (hχ : ∀ a, 0 < χ a) (hD : ∀ x, 0 < D x)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A) :
@@ -368,12 +368,12 @@ theorem IsBoundaryCompatible.exists_exact_mixed_pentagon
               actionLMatrix WF VA WA a f x y ⟨z, i, l⟩ ⟨e, m, nu⟩ := by
   classical
   choose N VF WF hF using fun a b ↦
-    hClosed.exists_blockFusionDecomposition_of_isInjective O hT hInjO hχ hneO a b
+    hClosed.exists_blockFusionDecomposition_of_isNormal O hT hNormalO hχ hneO a b
   choose M VA WA hA using fun a x ↦
-    hCompatible.exists_blockActionDecomposition_of_isInjective
-      O A hT hB hInjA hD hneA a x
+    hCompatible.exists_blockActionDecomposition_of_isNormal
+      O A hT hB hNormalA hD hneA a x
   exact ⟨N, M, VF, WF, VA, WA, hF, hA,
-    actionLMatrix_mixed_pentagon O A hInjO hInjA hχ hD hneO hneA
+    actionLMatrix_mixed_pentagon O A hNormalO hNormalA hχ hD hneO hneA
       VF WF VA WA hF hA⟩
 
 end MPOTensor

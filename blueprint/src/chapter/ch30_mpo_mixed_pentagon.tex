@@ -89,7 +89,7 @@
     \label{thm:glm_unblocked_mixed_pentagon}
     \lean{MPOTensor.actionLMatrix_mixed_pentagon}
     \uses{def:glm_boundary_decomposition,def:glm_boundary_action_l_matrix,def:glm_boundary_fusion_f_matrix}
-    Let the operator and state blocks be individually injective, have
+    Let the operator and state blocks be individually normal, have
     positive bond dimensions, and have no scalar-gauge duplicates within
     either family. Any exact biorthogonal fusion and action maps for these
     blocks satisfy (\ref{eq:glm_actual_mixed_pentagon}) with their original
@@ -100,7 +100,7 @@
     \uses{thm:glm_actual_mixed_pentagon,thm:glm_triangular_boundary_exact,thm:glm_triangular_boundary_blocking,thm:glm_triangular_boundary_inverse}
     Padding the physical letters in the upper-left corner and upper-right
     column gives cross-kind scalar-gauge separation by disjoint support,
-    while the retained letters preserve individual injectivity.
+    while the retained letters preserve individual normality.
     The derived common positive blocking then gives a simultaneous inverse.
     Exact pairwise reconstruction survives this blocking with the same
     rectangular maps and therefore defines a complete zipper family to which
@@ -123,7 +123,7 @@
     state boundary $Z$ such that $O^n_{T,X}\psi^n_{B,Y}=\psi^n_{B,Z}$
     for every $n>0$. In both assumptions the output boundary is chosen
     before the positive length.
-    Assume the individual blocks are injective, their virtual dimensions
+    Assume the individual blocks are normal, their virtual dimensions
     are positive, and no two distinct blocks within either original
     family are related by an invertible gauge and a nonzero scalar.
     Then there exist multiplicities $N,M$ and exact biorthogonal fusion
@@ -135,7 +135,7 @@
     \uses{thm:glm_boundary_source_decomposition,thm:glm_unblocked_mixed_pentagon}
     Lemma~\ref{thm:glm_boundary_source_decomposition} applies to every
     operator pair and every operator/state pair, deriving the common word
-    span from individual injectivity and scalar-gauge separation. Choosing
+    span from individual normality and scalar-gauge separation. Choosing
     the finite multiplicity families and their analysis/synthesis maps and
     retaining both exact decomposition assertions,
     Lemma~\ref{thm:glm_unblocked_mixed_pentagon} then applies directly to
