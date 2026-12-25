@@ -446,10 +446,13 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.eval_genericMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_genericMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_genericMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.sampleWordTrimProgram,
+        TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_sampleWordTrimProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.wordTrimNodeStep,
         TNLean.MPS.AreaLaw.ALVV.eval_wordTrimMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_wordTrimMergeTreeProgram_le,
+        TNLean.MPS.AreaLaw.ALVV.eval_treeFilterRitzProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_treeFilterRitz_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_treeFilterRitz_le}
     \leanok
@@ -477,10 +480,10 @@ in~\cite{gap:alvv16_cost_model}.
               declared cost at most
               $\max\{1,r-p\}(C_{\rm leaf}+C_{\rm node})$.
         \item \emph{Single-round word-trim instantiation.} Instantiating the
-              long-interval rule with tensor merging, Haar sampling of $s$
-              vectors, an interval matrix product operator family query of
-              cost $C_{\rm gen}$, length-$c$ word application, and collective
-              trimming at radius $\xi>0$ evaluates under every valid oracle to
+              long-interval rule with tensor merging, an interval matrix
+              product operator family query of cost $C_{\rm gen}$, and one
+              round, that is, Haar sampling of $s$ vectors, length-$c$ word
+              application, and collective trimming at radius $\xi>0$, evaluates under every valid oracle to
               the canonical balanced word-trim space, certifies all query bonds
               whenever $q^{w_{\rm leaf}}\le M_0$, $D_{\max}^c s\le M_0$, and
               the family query is bond-bounded with cardinality at most
@@ -495,7 +498,10 @@ in~\cite{gap:alvv16_cost_model}.
               $\xi_R>0$, $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$) and Ritz
               extraction yields an all-bond-certified computation whose
               declared cost is at most the sum of the tree, $\tau$-step loop,
-              and Ritz ceilings.
+              and Ritz ceilings. If the space that the $\tau$ filter-and-trim
+              steps make from the space of the tree has dimension at least $k$,
+              then under every valid oracle the output is an orthonormal family
+              of $k$ vectors in the Ritz subspace of dimension $k$ of that space.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -506,10 +512,11 @@ in~\cite{gap:alvv16_cost_model}.
     while long intervals split at $k=p+\lfloor(r-p)/2\rfloor$ with
     $(k-p)+(r-k)=r-p$, combining the two inductive hypotheses with the assumed
     long-interval step bound. Item~2 instantiates item~1 to the five-query
-    merge--sample--generate--word--trim step using the tensor-merge, word-image,
+    merge--generate--sample--word--trim step using the tensor-merge, word-image,
     and collective-trimming bond bounds. Item~3 combines the root tree
     certificate with the inductive affine filter-and-trim loop certificate and
-    the final Ritz extraction query.
+    the final Ritz extraction query, whose answer a valid oracle takes from the
+    Ritz subspace.
 \end{proof}
 
 \begin{lemma}[Merge trees that compute their energy estimates]
