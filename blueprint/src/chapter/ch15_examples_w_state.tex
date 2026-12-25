@@ -170,6 +170,68 @@ the same tensor is not the W state.
     $b_1b_0^{N-1}=0$, whereas its W-state amplitude is $1$.
 \end{proof}
 
+\begin{theorem}[Bond dimension two]%
+    \label{thm:w_state_periodic_bond_two}
+    \lean{MPSTensor.exists_isPeriodicWState_two_iff, MPSTensor.not_isPeriodicWState_two}
+    \leanok
+    \uses{def:w_state_periodic_rep}
+    A tensor of bond dimension $2$ that is a periodic representation of $\ket{W_N}$ exists if and
+    only if $1\le N\le3$. For $N\geq4$ this is the remark in
+    \cite[Section~2]{PerezGarcia2007Matrix}; for shorter chains the remark fails, see
+    \cite{gap:pgvwc07_w_state_bond_dimension_two}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:w_state_periodic_rep}
+    For $N=2$ take $B^0=\ket0\bra1$, $B^1=\ket1\bra0$. For $N=3$ take
+    $B^0=\operatorname{diag}(1,-1)$ and
+    $B^1=\begin{pmatrix}\frac12&1\\-\frac1{12}&\frac12\end{pmatrix}$. Let $N\geq4$. Since
+    $\tr(B^0)^N=0$ and $(B^0)^{N-1}\ne0$, the eigenvalues of $B^0$ are different and nonzero. In a
+    suitable basis and after a common rescaling $B^0=\operatorname{diag}(r,1)$ with $r^N=-1$. Write
+    $B^1=\begin{pmatrix}a&b\\c&e\end{pmatrix}$. The amplitudes with two excitations give
+    \begin{align}
+        a^2r^{N-2}+e^2+bc\,(r^k+r^{N-2-k}) & =0,
+        \qquad 0\le k\le N-2.
+        \label{eq:w_state_two_excitations}
+    \end{align}
+    If $bc=0$, then $a^2=r^2e^2$, and the word $1110\cdots0$ gives $a^3=r^3e^3$. So $a=re$, and the
+    amplitude $r^{N-1}a+e$ of a single excitation vanishes. If $bc\neq0$, the cases $k=0,1$ of
+    (\ref{eq:w_state_two_excitations}) give $r^{N-3}=1$, hence $r^3=-1$, and the cases $k=0,2$ give
+    $r=-1$. Then $a=e\neq0$, the word $1110\cdots0$ gives $a^2=-3bc$, and the word $010110\cdots0$
+    gives $a^2=bc$. This is a contradiction.
+\end{proof}
+
+\begin{theorem}[Representations with diagonal matrices]%
+    \label{thm:permutation_invariant_diagonal}
+    \lean{MPSTensor.mpv_diagonal, MPSTensor.exists_mpv_diagonal_iff,
+        MPSTensor.exists_mpv_diagonal_two, MPSTensor.exists_isPeriodicWState_diagonal}
+    \leanok
+    \uses{def:mpv,def:w_state_periodic_rep}
+    Let $N\geq1$. A vector $\psi$ of $N$ sites is of the form
+    $\sum_\sigma\tr(D_{\sigma_1}\cdots D_{\sigma_N})\ket{\sigma}$ with diagonal matrices $D_i$ if and
+    only if it is invariant under permutations of the sites. In particular, for any matrices $A_i$
+    there are diagonal matrices $D_i$ with $\tr(A_iA_j)=\tr(D_iD_j)$ for all $i,j$. For
+    $\ket{W_N}$ there are such matrices of size $N+1$
+    \cite[Section~3 and Appendix~A]{PerezGarcia2007Matrix}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    A representation with diagonal matrices is a sum of tensor powers $c_n\,x_n^{\otimes N}$ with
+    $c_n$ an $N$-th power, and conversely. So one has to show that the tensor powers span the
+    invariant vectors. Let the functional $\varphi=\sum_\sigma c_\sigma\sigma^*$ vanish on all
+    tensor powers. Then the polynomial $\sum_\sigma c_\sigma\prod_jX_{\sigma_j}$ vanishes everywhere,
+    so the sum of $c_\sigma$ over all $\sigma$ with given multiplicities is zero, and $\varphi$
+    vanishes on every vector that depends on the multiplicities only. For $N=2$ the cyclicity of the
+    trace is the invariance. For $\ket{W_N}$ let $\omega$ be a primitive root of unity of order
+    $N+1$; then
+    \begin{align}
+        \ket{W_N} & =\frac1{N+1}\sum_{n=0}^{N}\omega^{-n}\bigl(\ket0+\omega^n\ket1\bigr)^{\otimes N}.
+        \notag
+    \end{align}
+\end{proof}
+
 \begin{lemma}[No fixed bond dimension represents every W state]%
     \label{thm:w_state_periodic_bound}
     \lean{MPSTensor.trace_pow_eq_zero_of_isPeriodicWState}

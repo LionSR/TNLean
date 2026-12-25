@@ -5,69 +5,60 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
-# The tensor power of a projective representation by its dimension is linear
+# Blocking makes a projective representation linear
 
-If `V g V h = ω(g, h) V (g h)` for invertible matrices of size `D`, then the determinant gives
-`ω(g, h) ^ D = det (V g) det (V h) / det (V (g h))`. Hence the powers of `ω` by multiples of `D` are
-trivial, and `V ^ {⊗ k}` is a linear representation up to scalars whenever `D` divides `k`.
+Let `X` be a projective representation of a group on `ℂ^D`, for instance the action of an on-site
+symmetry on a bond of a normal PEPS. A bond of a block of `D` sites in a row consists of `D` bonds,
+and `X` acts on it by `X(g)^{⊗ D}`. The matrices `(det X(g))⁻¹ X(g)^{⊗ D}` do not depend on the
+choice of the scalar in `X(g)`, so they form a linear representation. Hence the class of the
+projective representation is trivial after blocking, for any group, and two projective
+representations of dimensions `D` and `D'` both become linear when `D D'` sites are blocked.
 
 ## References
 
-* Schuch, Pérez-García and Cirac, arXiv:1010.3732, lines 1612–1617 and 1953–1956.
+* [Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair
+  states*, arXiv:2011.12127, Section III.B, line 1443]
 -/
 
-public section
+@[expose] public section
 
 open Matrix
 
 namespace TNLean
 
-variable {G : Type} [Group G] {D : ℕ} {ω : ScalarCocycle G}
+variable {D : ℕ}
 
-/-- The power of the factor system by the dimension is the coboundary of the determinant. Source:
-arXiv:1010.3732, lines 1953–1956. -/
-theorem factorSystem_pow_mul_det (V : ProjectiveRepresentation (D := D) ω) (g h : G) :
-    ω (g, h) ^ D * GeneralLinearGroup.det (V.X (g * h)) =
-      GeneralLinearGroup.det (V.X g) * GeneralLinearGroup.det (V.X h) := by
-  ext
-  have := congrArg Matrix.det (V.map_mul g h)
-  rw [Matrix.det_mul, Matrix.det_smul, Fintype.card_fin] at this
-  simpa using this.symm
+/-- The tensor power `X^{⊗ mD}` with the factor `(det X)^{-m}`, as a homomorphism from the
+projective linear group. -/
+noncomputable def projectiveTensorPower (D m : ℕ) : ProjGenLinGroup (Fin D) ℂ →*
+    Matrix (Fin (m * D) → Fin D) (Fin (m * D) → Fin D) ℂ :=
+  QuotientGroup.lift _
+    { toFun := fun X ↦ ((X.val.det)⁻¹ ^ m) • piKronecker fun _ : Fin (m * D) ↦ X.val
+      map_one' := by simp
+      map_mul' := fun X Y ↦ by
+        rw [Units.val_mul, det_mul, mul_inv, mul_pow, smul_mul_smul_comm, piKronecker_mul] }
+    fun X hX ↦ by
+      rw [GeneralLinearGroup.center_eq_range_scalar] at hX
+      obtain ⟨u, rfl⟩ := hX
+      have h : (GeneralLinearGroup.scalar (Fin D) u).val = (u : ℂ) • (1 : Matrix _ _ ℂ) := by
+        rw [GeneralLinearGroup.coe_scalar, scalar_apply, smul_one_eq_diagonal]
+      change ((GeneralLinearGroup.scalar (Fin D) u).val.det)⁻¹ ^ m •
+        piKronecker (fun _ : Fin (m * D) ↦ (GeneralLinearGroup.scalar (Fin D) u).val) = 1
+      rw [h, piKronecker_smul_one, det_smul, det_one, mul_one, Finset.prod_const, Finset.card_univ,
+        Fintype.card_fin, Fintype.card_fin, smul_smul, inv_pow, ← pow_mul, mul_comm D m,
+        inv_mul_cancel₀ (pow_ne_zero _ u.ne_zero), one_smul]
 
-/-- **A projective representation of dimension `D` becomes linear after its `D`-th power.** For
-every `m` the matrices `V g ^ {⊗ D m}`, multiplied by the scalars `det (V g) ^ (-m)`, form a
-representation. Source: arXiv:1010.3732, lines 1612–1617 and 1953–1956. -/
-theorem exists_linear_tensorPower (V : ProjectiveRepresentation (D := D) ω) (m : ℕ) :
-    ∃ ρ : G →* Matrix (Fin (D * m) → Fin D) (Fin (D * m) → Fin D) ℂ, ∀ g,
-      ρ g = (((GeneralLinearGroup.det (V.X g))⁻¹ ^ m : ℂˣ) : ℂ) •
-        piKronecker (fun _ : Fin (D * m) ↦ (V.X g : Matrix (Fin D) (Fin D) ℂ)) := by
-  set K : G → Matrix (Fin (D * m) → Fin D) (Fin (D * m) → Fin D) ℂ := fun g ↦
-    (((GeneralLinearGroup.det (V.X g))⁻¹ ^ m : ℂˣ) : ℂ) •
-      piKronecker (fun _ : Fin (D * m) ↦ (V.X g : Matrix (Fin D) (Fin D) ℂ)) with hK
-  have hscalar (g h : G) : (GeneralLinearGroup.det (V.X g))⁻¹ ^ m *
-      (GeneralLinearGroup.det (V.X h))⁻¹ ^ m * ω (g, h) ^ (D * m) =
-      (GeneralLinearGroup.det (V.X (g * h)))⁻¹ ^ m := by
-    rw [pow_mul, ← mul_pow, ← mul_pow, ← mul_inv, ← factorSystem_pow_mul_det V g h,
-      mul_inv, mul_right_comm, inv_mul_cancel, one_mul]
-  have hmul (g h : G) : K (g * h) = K g * K h := by
-    simp only [hK, Matrix.smul_mul, Matrix.mul_smul, piKronecker_mul, V.map_mul,
-      piKronecker_smul, smul_smul, Fintype.card_fin]
-    congr 1
-    have h := congrArg Units.val (hscalar g h)
-    push_cast at h ⊢
-    rw [← h]
-    ring
-  have hinv : IsUnit (K 1) := by
-    refine IsUnit.of_mul_eq_one ((GeneralLinearGroup.det (V.X 1) ^ m : ℂˣ) •
-      piKronecker fun _ ↦ ((V.X 1)⁻¹ : GL (Fin D) ℂ).val) ?_
-    simp only [hK, Matrix.smul_mul, Matrix.mul_smul, piKronecker_mul, ← Units.val_mul,
-      mul_inv_cancel, Units.val_one, piKronecker_one, Units.smul_def, smul_smul]
-    simp
-  exact ⟨{ toFun := K, map_mul' := hmul, map_one' := hinv.mul_left_cancel (by
-    rw [← hmul, mul_one, mul_one]) }, fun _ ↦ rfl⟩
+/-- The value on the class of `X` is a multiple of the action of `X` on a bundle of `m D` bonds.
+For a homomorphism `P : G →* PGL(D, ℂ)` the composition with `projectiveTensorPower D m` is thus a
+linear representation that represents the action of `P` on the bundle.
+Source: CPGSV21, line 1443. -/
+theorem projectiveTensorPower_mk (m : ℕ) (X : GL (Fin D) ℂ) :
+    projectiveTensorPower D m (ProjGenLinGroup.mk X) =
+      ((X.val.det)⁻¹ ^ m) • piKronecker fun _ : Fin (m * D) ↦ X.val := rfl
 
 end TNLean

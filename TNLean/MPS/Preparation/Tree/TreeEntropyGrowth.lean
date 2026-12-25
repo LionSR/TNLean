@@ -32,7 +32,7 @@ the subtrees that contain it, so it separates such a pair at every depth.
 
 @[expose] public section
 
-open Matrix
+open Matrix ManyBody
 open scoped ComplexOrder
 
 namespace MPSPreparation.IsometryTree
@@ -267,24 +267,26 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
     simp [e1, e2, e3, e4]
     linear_combination (q * (r * r + 2⁻¹)) * hr
 
-private lemma trace_regionDensity_mul_self [NeZero χ] (T : IsometryTree d χ 1 h n)
-    (S : Fin n → Prop) [DecidablePred S] (i : Fin χ) :
-    (T.regionDensity (Pi.single i 1) S * T.regionDensity (Pi.single i 1) S).trace =
-      T.openPurity S i i i i := by
-  let e := Equiv.piEquivPiSubtypeProd S fun _ ↦ Fin d
+/-- The purity of the reduced density matrix. -/
+private lemma trace_regionMatrix_mul_self [NeZero χ] (T : IsometryTree d χ 1 h n)
+    (S : Finset (Fin n)) (i : Fin χ) :
+    (regionMatrix (β := fun _ ↦ Fin d) (vecMulVec (T.matrix *ᵥ Pi.single i 1)
+        (star (T.matrix *ᵥ Pi.single i 1))) S *
+      regionMatrix (β := fun _ ↦ Fin d) (vecMulVec (T.matrix *ᵥ Pi.single i 1)
+        (star (T.matrix *ᵥ Pi.single i 1))) S).trace = T.openPurity (· ∈ S) i i i i := by
+  let e := cutEquiv (fun _ ↦ Fin d) S
   rw [openPurity, ← Fintype.sum_prod_type', ← (Equiv.prodCongr e.symm e.symm).sum_comp]
   simp only [Fintype.sum_prod_type]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, regionDensity,
-    Matrix.conjTranspose_apply, regionMatrix, Matrix.of_apply, Matrix.mulVec_single_one,
-    Matrix.col_apply, Finset.sum_mul_sum]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, regionMatrix_apply, vecMulVec_apply,
+    Pi.star_apply, Matrix.mulVec_single_one, Matrix.col_apply, Finset.sum_mul_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun x' _ ↦
     Finset.sum_congr rfl fun y' _ ↦ ?_
-  have hg (x x' : {s // S s} → Fin d) (y y' : {s // ¬S s} → Fin d) :
-      (fun s ↦ if S s then e.symm (x', y') s else e.symm (x, y) s) = e.symm (x', y) := by
+  have hg (x x' : RegionConfig (fun _ ↦ Fin d) S) (y y' : ComplConfig (fun _ ↦ Fin d) S) :
+      (fun s ↦ if s ∈ S then e.symm (x', y') s else e.symm (x, y) s) = e.symm (x', y) := by
     funext s
-    by_cases hs : S s <;> simp [e, hs]
+    by_cases hs : s ∈ S <;> simp [e, hs]
   simp only [Equiv.prodCongr_apply, Prod.map, hg]
   rfl
 
@@ -295,23 +297,28 @@ of isometries of virtual dimension four on `4^m` sites, a unit vector at its roo
 theorem exists_log_le_vonNeumannEntropy (m : ℕ) :
     ∃ (n : ℕ) (T : IsometryTree 4 4 1 (2 * m) n) (v : Fin 4 → ℂ) (L : ℕ),
       n = 4 ^ m ∧ star v ⬝ᵥ v = 1 ∧ 1 ≤ L ∧ L ≤ n ∧
-        m * Real.log 4 ≤ vonNeumannEntropy (T.regionDensity v fun i ↦ 0 ≤ i.val ∧ i.val < 0 + L)
-          (T.regionDensity_posSemidef v _).isHermitian ∧
-        Real.log L ≤ vonNeumannEntropy (T.regionDensity v fun i ↦ 0 ≤ i.val ∧ i.val < 0 + L)
-          (T.regionDensity_posSemidef v _).isHermitian := by
+        m * Real.log 4 ≤ vonNeumannEntropy (regionMatrix (β := fun _ ↦ Fin 4)
+          (vecMulVec (T.matrix *ᵥ v) (star (T.matrix *ᵥ v))) {i | i.val < L})
+          (regionMatrix_posSemidef _ (posSemidef_vecMulVec_self_star _) _).isHermitian ∧
+        Real.log L ≤ vonNeumannEntropy (regionMatrix (β := fun _ ↦ Fin 4)
+          (vecMulVec (T.matrix *ᵥ v) (star (T.matrix *ᵥ v))) {i | i.val < L})
+          (regionMatrix_posSemidef _ (posSemidef_vecMulVec_self_star _) _).isHermitian := by
   have hn : leaves (2 * m) = 4 ^ m := by rw [leaves_eq, pow_mul]; norm_num
   have hv : star (Pi.single 0 1 : Fin 4 → ℂ) ⬝ᵥ Pi.single 0 1 = 1 := by simp
-  have hS : m * Real.log 4 ≤ vonNeumannEntropy
-      ((pairTree (2 * m)).regionDensity (Pi.single 0 1) fun i ↦
-        0 ≤ i.val ∧ i.val < 0 + cutPosition m)
-      ((pairTree (2 * m)).regionDensity_posSemidef _ _).isHermitian := by
-    set ρ := (pairTree (2 * m)).regionDensity (Pi.single 0 1) fun i ↦
-        0 ≤ i.val ∧ i.val < 0 + cutPosition m with hρ
-    have hpos : ρ.PosSemidef := (pairTree (2 * m)).regionDensity_posSemidef _ _
-    have htr : ρ.trace = 1 := (pairTree (2 * m)).trace_regionDensity hv _
+  let T := pairTree (2 * m)
+  let ψ := T.matrix *ᵥ Pi.single 0 1
+  have hS : m * Real.log 4 ≤ vonNeumannEntropy (regionMatrix (β := fun _ ↦ Fin 4)
+      (vecMulVec ψ (star ψ)) {i | i.val < cutPosition m})
+      (regionMatrix_posSemidef _ (posSemidef_vecMulVec_self_star _) _).isHermitian := by
+    set ρ := regionMatrix (β := fun _ ↦ Fin 4) (vecMulVec ψ (star ψ))
+      {i | i.val < cutPosition m} with hρ
+    have hpos : ρ.PosSemidef := regionMatrix_posSemidef _ (posSemidef_vecMulVec_self_star _) _
+    have htr : ρ.trace = 1 := by
+      rw [hρ, trace_regionMatrix, trace_vecMulVec, dotProduct_comm]
+      exact T.star_mulVec_dotProduct_mulVec hv
     have h2 : (ρ * ρ).trace = (4 : ℂ)⁻¹ ^ m := by
-      rw [hρ, trace_regionDensity_mul_self, openPurity_congr _
-        (S' := fun s ↦ s.val < cutPosition m) (fun s ↦ by omega), openPurity_pairTree]
+      rw [hρ, trace_regionMatrix_mul_self, openPurity_congr _
+        (S' := fun s ↦ s.val < cutPosition m) (fun s ↦ by simp), openPurity_pairTree]
       simp
     refine le_trans (le_of_eq ?_) (renyiEntropy_le_vonNeumannEntropy_of_one_lt hpos.isHermitian
       hpos.eigenvalues_nonneg ?_ one_lt_two)

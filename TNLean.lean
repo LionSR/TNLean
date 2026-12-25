@@ -11,6 +11,7 @@ public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
+public import TNLean.Algebra.CutRank
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.EntanglementSwapping
@@ -513,6 +514,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+public import TNLean.MPS.CanonicalForm.SymmetricRealMatrices
 public import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
 public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
@@ -624,6 +626,7 @@ public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+public import TNLean.MPS.Examples.DiagonalRepresentations
 public import TNLean.MPS.Examples.Dimer
 public import TNLean.MPS.Examples.Dimer.BellBond
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
@@ -805,6 +808,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.WStateBondTwo
 public import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 public import TNLean.MPS.Examples.PVBS.WStatePeriodic
 public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
@@ -1923,6 +1927,7 @@ public import TNLean.MPS.Preparation.Sequential.SequentialTransition
 public import TNLean.MPS.Preparation.Sequential.StaircasePreparation
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 public import TNLean.MPS.Preparation.Tree.PolarMerge
+public import TNLean.MPS.Preparation.Tree.RingMERA
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 public import TNLean.MPS.Preparation.Tree.TreeEntropy
 public import TNLean.MPS.Preparation.Tree.TreeEntropyGrowth
@@ -2302,6 +2307,7 @@ public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 public import TNLean.MPS.Tensor.Tactic
 public import TNLean.MPS.Tensor.TangentSpace
 public import TNLean.MPS.Tensor.VarianceOfAverages
+public import TNLean.MPS.Tensor.VariationalEvolution
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 public import TNLean.MPS.Tensor.VaryingBond.CutRank
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
@@ -3212,6 +3218,7 @@ public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+public import TNLean.PEPS.Injectivity.TorusSector.IsometricTorusSectorOrthogonality
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
@@ -3237,6 +3244,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProject
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
+public import TNLean.PEPS.ParentHamiltonian.Injective.DirectSumParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveNearestNeighborParent
@@ -3356,6 +3364,7 @@ public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 public import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
 public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import TNLean.PEPS.Tensor.Region.CoherentSumRegion
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 public import TNLean.PEPS.Tensor.Region.CrossingEdge
 public import TNLean.PEPS.Tensor.Region.InsertSplit

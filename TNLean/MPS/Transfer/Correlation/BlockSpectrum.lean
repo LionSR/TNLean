@@ -47,23 +47,6 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-- The density matrix of `N` consecutive sites of the infinite chain, with the left and right
-fixed points `L` and `R` in an arbitrary gauge. For `R = 1` it is `stationaryBlockDensity`.
-Source: CPGSV21, line 430. -/
-noncomputable def chainBlockDensity (A : MPSTensor d D) (L R : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) :
-    Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-  physicalMatrix (Kraus.block A N) * (Lᵀ ⊗ₖ R) * (physicalMatrix (Kraus.block A N))ᴴ
-
-theorem chainBlockDensity_apply (A : MPSTensor d D) (L R : Matrix (Fin D) (Fin D) ℂ) (N : ℕ)
-    (s t : Fin N → Fin d) :
-    chainBlockDensity A L R N s t =
-      (L * Kraus.evalWord A (List.ofFn s) * R * (Kraus.evalWord A (List.ofFn t))ᴴ).trace := by
-  rw [chainBlockDensity, ← physicalMatrix_mul_left_right, physicalMatrix_mul_conjTranspose_apply]
-  simp only [Kraus.block_apply]
-
-theorem chainBlockDensity_one (A : MPSTensor d D) (L : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) :
-    chainBlockDensity A L 1 N = stationaryBlockDensity A L N := rfl
-
 /-- The matrix of size `D²` with the nonzero eigenvalues of the density matrix of `N` sites; its
 second factor is `E ^ N` with its indices rearranged. Source: CPGSV21, line 442, the matrix `F`. -/
 noncomputable def chainBlockComparison (A : MPSTensor d D) (L R : Matrix (Fin D) (Fin D) ℂ)

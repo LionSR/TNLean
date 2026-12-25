@@ -28,6 +28,18 @@ public section
 
 open Matrix MPTensor
 
+/-- The power of the factor system by the dimension is the coboundary of the determinant, so the
+`D`-th tensor power of the representation is linear up to scalars
+(`TNLean.projectiveTensorPower`). Source: arXiv:1010.3732, lines 1953–1956. -/
+theorem TNLean.factorSystem_pow_mul_det {G : Type} [Group G] {D : ℕ} {ω : ScalarCocycle G}
+    (V : ProjectiveRepresentation (D := D) ω) (g h : G) :
+    ω (g, h) ^ D * GeneralLinearGroup.det (V.X (g * h)) =
+      GeneralLinearGroup.det (V.X g) * GeneralLinearGroup.det (V.X h) := by
+  ext
+  have := congrArg Matrix.det (V.map_mul g h)
+  rw [Matrix.det_mul, Matrix.det_smul, Fintype.card_fin] at this
+  simpa using this.symm
+
 namespace MPSTensor
 
 variable {G : Type} [Group G] {d D : ℕ} {ω : ScalarCocycle G}

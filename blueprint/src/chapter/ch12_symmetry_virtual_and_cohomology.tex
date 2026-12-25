@@ -436,22 +436,22 @@
     are nonzero for all large $N$.
 \end{proof}
 
-\begin{theorem}[Tensor powers of a projective representation]%
+\begin{lemma}[The factor system to the power of the dimension]%
     \label{thm:projective_tensor_power_linear}
-    \lean{TNLean.factorSystem_pow_mul_det, TNLean.exists_linear_tensorPower}
+    \lean{TNLean.factorSystem_pow_mul_det}
     \leanok
     \uses{def:projective_rep}
     Let $V:G\to\GL_D(\C)$ satisfy $V(g)V(h)=\omega(g,h)V(gh)$. Then
     \begin{align}
-        \omega(g,h)^D=\det V(g)\,\det V(h)\,\det V(gh)^{-1},
+        \omega(g,h)^D=\det V(g)\,\det V(h)\,\det V(gh)^{-1}.
         \notag
     \end{align}
-    and $g\mapsto\det V(g)^{-m}\,V(g)^{\otimes Dm}$ is a linear representation for every
-    $m\ge0$ \cite[Sections~III and~IV.C]{Schuch2011Phases}.
-\end{theorem}
+    So the class of $V^{\otimes D}$ is trivial; the linear representation is
+    $\det V(g)^{-1}V(g)^{\otimes D}$ of Lemma~\ref{lem:projective_tensor_power}
+    \cite[Sections~III.D and~IV.C]{Schuch2011Phases}.
+\end{lemma}
 \begin{proof}\leanok
-    Take determinants in the multiplication law. The factor system of
-    $V^{\otimes Dm}$ is $\omega^{Dm}$, which the powers of the determinant remove.
+    Take determinants in the multiplication law.
 \end{proof}
 
 \section{Cohomology Classes of Virtual Symmetry Cocycles}

@@ -75,7 +75,7 @@ finite family of matrix product operators.
 | 1546–1552 | one phase implies equivalent doubles | missing | |
 | 1555–1570 | plaquette entanglement changes the kernel of the tensor | missing (s) | |
 | 1593–1611 | symmetries act by projective gauges | proved | `TNLean.PEPS.IsNormalSiteTensor.symmetric_iff_exists_projective` |
-| 1612–1623 | blocking makes the classes trivial | narrower (s) | `TNLean.exists_linear_tensorPower`: the powers of the representation; the symmetry of the blocked PEPS is not stated |
+| 1612–1623 | blocking makes the classes trivial | narrower (s) | `TNLean.projectiveTensorPower`: the powers of the representation; the symmetry of the blocked PEPS is not stated |
 | 1625–1639 | a symmetric path between any two injective PEPS | missing | |
 | 1641–1656 | symmetries of GHZ-type PEPS | missing | |
 | 1657–1675 | the permutation action separates GHZ-type phases, and only it does | missing | |
@@ -95,7 +95,7 @@ finite family of matrix product operators.
 | 1909–1930 | with a changing representation there is one phase for each degeneracy | missing (s) | |
 | 1941–1943, 2600–2612 | a symmetry of an injective state is a linear representation | proved | `MPSTensor.factorSystem_eq_coboundary_of_isNormal` |
 | 1943–1952 | the Majumdar–Ghosh chain has projective symmetries | proved | `MPSTensor.majumdarGhosh_mpv_rotatePhysical`, `MPSTensor.aklt_isNontrivialSPT` |
-| 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | proved | `TNLean.exists_linear_tensorPower` |
+| 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | proved | `TNLean.projectiveTensorPower`, `TNLean.factorSystem_pow_mul_det` |
 | 1981–2002 | several copies of any two states are in one phase | missing (s) | |
 | 2013–2045 | reflection: \(V\bar V=\pm1\) | proved | `mul_map_star_eq_one_or_neg_one_of_reflection_gauge` |
 | 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |

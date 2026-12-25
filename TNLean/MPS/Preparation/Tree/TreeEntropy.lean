@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.Algebra.CutRank
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 
 /-!
@@ -198,81 +197,43 @@ theorem cutLinks_interval_le (T : IsometryTree d χ 1 h n) (i₀ L : ℕ) (hL : 
       have h8 : Nat.log 2 (i₀ + L - n₁) ≤ Nat.log 2 L := Nat.log_mono_right (by omega)
       omega
 
-/-- The amplitudes of the state with vector `v` at the root, as a matrix from the sites outside `S`
-to the sites in `S`. -/
-noncomputable def regionMatrix (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Fin n → Prop)
-    [DecidablePred S] : Matrix ({i // S i} → Fin d) ({i // ¬S i} → Fin d) ℂ :=
-  .of fun x y ↦ (T.matrix *ᵥ v) ((Equiv.piEquivPiSubtypeProd S fun _ ↦ Fin d).symm (x, y))
-
-/-- The reduced density matrix of the sites in `S`. -/
-noncomputable def regionDensity (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Fin n → Prop)
-    [DecidablePred S] : Matrix ({i // S i} → Fin d) ({i // S i} → Fin d) ℂ :=
-  T.regionMatrix v S * (T.regionMatrix v S)ᴴ
-
-theorem regionDensity_posSemidef (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Fin n → Prop)
-    [DecidablePred S] : (T.regionDensity v S).PosSemidef :=
-  Matrix.posSemidef_self_mul_conjTranspose _
-
-/-- The reduced density matrix has trace one for a unit vector at the root. -/
-theorem trace_regionDensity (T : IsometryTree d χ 1 h n) {v : Fin χ → ℂ} (hv : star v ⬝ᵥ v = 1)
-    (S : Fin n → Prop) [DecidablePred S] : (T.regionDensity v S).trace = 1 := by
+/-- The state of a tree with a unit vector at the root is a unit vector. -/
+theorem star_mulVec_dotProduct_mulVec (T : IsometryTree d χ 1 h n) {v : Fin χ → ℂ}
+    (hv : star v ⬝ᵥ v = 1) : star (T.matrix *ᵥ v) ⬝ᵥ (T.matrix *ᵥ v) = 1 := by
   have hT : T.matrixᴴ * T.matrix = 1 := T.isIsometry_matrix
-  have h1 : star (T.matrix *ᵥ v) ⬝ᵥ (T.matrix *ᵥ v) = 1 := by
-    rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hT, Matrix.one_mulVec,
-      hv]
-  rw [← h1, dotProduct, ← (Equiv.piEquivPiSubtypeProd S fun _ ↦ Fin d).symm.sum_comp,
-    Fintype.sum_prod_type]
-  simp [regionDensity, regionMatrix, Matrix.trace, Matrix.mul_apply, mul_comm]
+  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hT, Matrix.one_mulVec,
+    hv]
 
-/-- The rank of the reduced density matrix of a set of leaves cut off by `c` links is at most `χ^c`.
-Source: CPGSV21, lines 523 and 1003. -/
-theorem rank_regionDensity_le (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Fin n → Prop)
-    [DecidablePred S] : (T.regionDensity v S).rank ≤ χ ^ T.cutLinks S := by
-  obtain ⟨ι, _, F, G, hc, hT⟩ := T.exists_factor S
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have hn : 0 < n := T.size_eq ▸ by positivity
-    rw [regionDensity, Matrix.rank_self_mul_conjTranspose]
-    by_cases h0 : S ⟨0, hn⟩
-    · have : IsEmpty ({i // S i} → Fin 0) := ⟨fun x ↦ (x ⟨_, h0⟩).elim0⟩
-      exact (Matrix.rank_le_card_height _).trans (by simp)
-    · have : IsEmpty ({i // ¬S i} → Fin 0) := ⟨fun x ↦ (x ⟨_, h0⟩).elim0⟩
-      exact (Matrix.rank_le_card_width _).trans (by simp)
-  let z : Fin n → Fin d := fun _ ↦ ⟨0, hd⟩
-  have hM : T.regionMatrix v S =
-      (Matrix.of fun (x : {i // S i} → Fin d) m ↦ F m fun i ↦ if hi : S i then x ⟨i, hi⟩ else z i) *
-        Matrix.of fun m (y : {i // ¬S i} → Fin d) ↦
-          ∑ a, G m a (fun i ↦ if hi : S i then z i else y ⟨i, hi⟩) * v a := by
-    ext x y
-    have hg : (Equiv.piEquivPiSubtypeProd S fun _ ↦ Fin d).symm (x, y) = fun i ↦ if S i then
-        (if hi : S i then x ⟨i, hi⟩ else z i) else if hi : S i then z i else y ⟨i, hi⟩ := by
-      funext i
-      by_cases hi : S i <;> simp [hi]
-    rw [regionMatrix, Matrix.of_apply, hg]
-    simp only [Matrix.mulVec, dotProduct, hT, Matrix.mul_apply, Matrix.of_apply, Finset.mul_sum,
-      Finset.sum_mul, mul_assoc]
-    exact Finset.sum_comm
-  rw [regionDensity, Matrix.rank_self_mul_conjTranspose, hM]
-  exact ((Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_card_width _)).trans hc
+/-- The cut rank of a set of leaves cut off by `c` links is at most `χ^c`. Source: CPGSV21,
+lines 523 and 1003. -/
+theorem cutRank_mulVec_le (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Finset (Fin n)) :
+    ManyBody.cutRank (X := fun _ ↦ Fin d) S (T.matrix *ᵥ v) ≤ χ ^ T.cutLinks (· ∈ S) := by
+  obtain ⟨ι, _, F, G, hc, hT⟩ := T.exists_factor (· ∈ S)
+  refine (ManyBody.cutRank_le_card_of_factor F (fun m y ↦ ∑ a, G m a y * v a) fun x y ↦ ?_).trans hc
+  simp only [Matrix.mulVec, dotProduct, hT, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  exact Finset.sum_comm
 
 /-- **The entropy of an interval grows at most logarithmically with its length.** In a binary tree
 of isometries with one site at each leaf, the von Neumann entropy of `L` consecutive sites is at
 most `(2 log₂ L + 2) log χ`, whatever the number of sites. Source: CPGSV21, lines 523 and 1003. -/
 theorem vonNeumannEntropy_interval_le (T : IsometryTree d χ 1 h n) {v : Fin χ → ℂ}
     (hv : star v ⬝ᵥ v = 1) (i₀ L : ℕ) (hL : i₀ + L ≤ n) :
-    vonNeumannEntropy (T.regionDensity v fun i ↦ i₀ ≤ i.val ∧ i.val < i₀ + L)
-        (T.regionDensity_posSemidef v _).isHermitian ≤
+    vonNeumannEntropy (ManyBody.regionMatrix (β := fun _ ↦ Fin d)
+        (vecMulVec (T.matrix *ᵥ v) (star (T.matrix *ᵥ v)))
+        {i : Fin n | i₀ ≤ i.val ∧ i.val < i₀ + L})
+      (ManyBody.regionMatrix_posSemidef _ (posSemidef_vecMulVec_self_star _) _).isHermitian ≤
       (2 * Nat.log 2 L + 2 : ℕ) * Real.log χ := by
   have hχ : 1 ≤ χ := by
     rcases Nat.eq_zero_or_pos χ with rfl | h
     · simp at hv
     · exact h
-  refine (vonNeumannEntropy_le_log_rank (T.regionDensity_posSemidef v _)
-    (T.trace_regionDensity hv _)).trans ?_
-  rw [← Real.log_pow]
-  refine Real.log_le_log (by exact_mod_cast
-    (T.regionDensity_posSemidef v _).rank_pos_of_trace_one (T.trace_regionDensity hv _)) ?_
-  exact_mod_cast (T.rank_regionDensity_le v _).trans
-    (Nat.pow_le_pow_right hχ (T.cutLinks_interval_le i₀ L hL))
+  refine (ManyBody.vonNeumannEntropy_regionMatrix_le_log_cutRank _
+    (T.star_mulVec_dotProduct_mulVec hv)).trans ?_
+  rw [← Real.log_pow, ← Nat.cast_pow]
+  refine Real.log_le_log (Nat.cast_pos.mpr (ManyBody.cutRank_pos fun h ↦ ?_)) (Nat.cast_le.mpr
+    ((T.cutRank_mulVec_le v _).trans (Nat.pow_le_pow_right hχ ?_)))
+  · simpa [h] using T.star_mulVec_dotProduct_mulVec hv
+  · simpa using T.cutLinks_interval_le i₀ L hL
 
 /-- The compression of a product of one-site operators to the space at the root. -/
 noncomputable def productCompression (T : IsometryTree d χ 1 h n)
