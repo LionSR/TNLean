@@ -16,7 +16,7 @@
     \tndeclare{W}{matrix, taper-right, violet}
     \tndeclare{V_{c\mu},V_{c\nu},W_{c\mu},W_{d\nu},W_{c\nu},\tilde V_{c\mu},\tilde W_{c\kappa}}{matrix, box, violet}
     \tndeclare{V_{ab}^{c\mu}}{split, violet, bond[orange]}
-    \tndeclare{W_{ab}^{c\mu}}{fuse, violet, bond[orange]}
+    \tndeclare{W_{ab}^{c\mu},W_{ab}^{e\nu}}{fuse, violet, bond[orange]}
     \tndeclare{V_{ax}^{y\mu}}{split, violet}
     \tndeclare{W_{ax}^{y\mu},W_{ax}^{z\nu}}{fuse, violet}
     \tndeclare{H_{ab}}{split, violet, left[heavy,orange], right[orange]}
@@ -87,18 +87,14 @@ length one.
     $\rho:\prod_c M_{D_c}(K)\to M_D(K)$ admits finite multiplicities
     $m_c$ and matrices $W_{c\mu}:K^{D_c}\to K^D$,
     $V_{c\mu}:K^D\to K^{D_c}$ such that
-    \begin{align}
-        V_{c\mu}W_{d\nu}
-                & =\delta_{cd}\delta_{\mu\nu}I_{D_c},
-        \notag       \\
-        \rho(M) & =\sum_{c,\mu}W_{c\mu}M_cV_{c\mu},   &
-        \rho(1) & =\sum_{c,\mu}W_{c\mu}V_{c\mu}.
-        \label{eq:glm_boundary_matrix_reconstruct}
-    \end{align}
-        \begin{tnmath}
-            \[ \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - }, \qquad
-                \tn{ \rho(M) } = \sum_{c,\mu}\, \tn{ W_{c\mu} & M_c & V_{c\mu} }. \]
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ V_{c\mu} & W_{d\nu} } & = \delta_{cd}\delta_{\mu\nu}\, \tn{ - }, \notag \\
+            \tn{ \rho(M) } & = \sum_{c,\mu}\, \tn{ W_{c\mu} & M_c & V_{c\mu} }, \qquad
+            \rho(1) = \sum_{c,\mu}\, \tn{ W_{c\mu} & V_{c\mu} }.
+            \label{eq:glm_boundary_matrix_reconstruct}
+        \end{align}
+    \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed.
 \end{lemma}
 \begin{proof}
@@ -129,7 +125,6 @@ length one.
     \uses{def:glm_boundary_closedness,def:glm_boundary_decomposition}
     A length-independent block boundary map with a positive simultaneous
     spanning length gives an exact biorthogonal decomposition
-        $B^i=\sum_{c,\mu}W_{c\mu}A_c^iV_{c\mu}$,
         \begin{tnmath}
             \[ \tn{ B } = \sum_{c,\mu}\, \tn{ W_{c\mu} & A_c & V_{c\mu} }. \]
         \end{tnmath}
@@ -199,38 +194,26 @@ length one.
     positive-dimensional, pairwise gauge-scalar inequivalent blocks,
     arbitrary-boundary closedness gives exact biorthogonal fusion tensors
     for every incoming pair $a,b$, with finite multiplicities $N_{ab}^c$:
-    \begin{align}
-            \sum_j T_a^{ij}\otimes T_b^{jk}
-             & =\sum_{c,\mu}W_{ab}^{c\mu}T_c^{ik}V_{ab}^{c\mu},
-            \notag                                              \\
-            V_{ab}^{c\mu}W_{ab}^{e\nu}
-         & =\delta_{ce}\delta_{\mu\nu}I_{\chi_c}.
-        \label{eq:glm_boundary_source_fusion_ortho}
-    \end{align}
-        \begin{tnmath}
-            \[ \tn{ T_a : up=i \\ T_b : down=k } = \sum_{c,\mu}\, \tn{ W_{ab}^{c\mu} & T_c : mid, up=i, down=k & V_{ab}^{c\mu} \\ & & }. \]
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ T_a : up=i \\ T_b : down=k } & = \sum_{c,\mu}\, \tn{ W_{ab}^{c\mu} & T_c : mid, up=i, down=k & V_{ab}^{c\mu} \\ & & }, \\
+            \tn{ V_{ab}^{c\mu} & W_{ab}^{e\nu} \\ & } & = \delta_{ce}\delta_{\mu\nu}\, \tn{ - : orange }.
+        \end{align*}
+    \end{tnmath}
     Here $W_{ab}^{c\mu}:\mathbb C^{\chi_c}\to
-        \mathbb C^{\chi_a}\otimes\mathbb C^{\chi_b}$ and $V_{ab}^{c\mu}$ has the
-    reverse direction; when $c\ne e$, the right side of
-    (\ref{eq:glm_boundary_source_fusion_ortho}) is the zero rectangular matrix.
+        \mathbb C^{\chi_a}\otimes\mathbb C^{\chi_b}$, and $V_{ab}^{c\mu}$ has the
+    reverse direction.
     For an operator and a state in unweighted
     block-diagonal form, arbitrary-boundary compatibility gives exact
     biorthogonal action tensors for every incoming pair $a,x$ if the state
     blocks satisfy those normality, dimension, and separation assumptions.
     With finite multiplicities $M_{ax}^y$, they obey
     \begin{tnmath}
-        \begin{align*}
-            \sum_j T_a^{ij}\otimes A_x^j & = \sum_{y,\mu}W_{ax}^{y\mu}A_y^iV_{ax}^{y\mu}, \qquad
-            \tn{ T_a : up=i \\ A_x } = \sum_{y,\mu}\, \tn{ W_{ax}^{y\mu} : left_1[orange] & A_y : mid, up=i & V_{ax}^{y\mu} : right_1[orange] \\ & & }, \\
-            V_{ax}^{y\mu}W_{ax}^{z\nu} & = \delta_{yz}\delta_{\mu\nu}I_{D_y}, \qquad
-            \tn{ V_{ax}^{y\mu} & W_{ax}^{z\nu} : left_1[orange] \\ & } = \delta_{yz}\delta_{\mu\nu}\, \tn{ - }.
-        \end{align*}
+        \[ \tn{ T_a : up=i \\ A_x } = \sum_{y,\mu}\, \tn{ W_{ax}^{y\mu} : left_1[orange] & A_y : mid, up=i & V_{ax}^{y\mu} : right_1[orange] \\ & & }, \qquad
+            \tn{ V_{ax}^{y\mu} & W_{ax}^{z\nu} : left_1[orange] \\ & } = \delta_{yz}\delta_{\mu\nu}\, \tn{ - }. \]
     \end{tnmath}
-    Realizing the existence and orthogonality assertions of
-    \cite[Appendix~A]{GarreRubio2023MPOSym}, these action maps have incoming
-    bond space $\mathbb C^{\chi_a}\otimes\mathbb C^{D_x}$ and outgoing bond
-    space $\mathbb C^{D_y}$.
+    These are the existence and orthogonality assertions of
+    \cite[Appendix~A]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -257,24 +240,18 @@ length one.
     \lean{MPOTensor.CompleteZipperFusionFamily.biorthogonalAnalysis_mul_synthesis,
         MPOTensor.CompleteZipperFusionFamily.pairLetter_eq_biorthogonalSynthesis_mul}
     \uses{def:glm_boundary_zipper_coordinates,def:glm_boundary_decomposition}
-    Write $B_{ab}^{ik}=\sum_j T_a^{ij}\otimes T_b^{jk}$ and
-    $C_{ab}^{ik}=\bigoplus_c(I_{N_{ab}^c}\otimes T_c^{ik})$.
+    Let $C_{ab}^{ik}=\bigoplus_c(I_{N_{ab}^c}\otimes T_c^{ik})$.
     Exact biorthogonal decomposition implies
-    \begin{align}
-        H_{ab}S_{ab}      & =I,                 & B_{ab}^{ik} & =S_{ab}C_{ab}^{ik}H_{ab},
-        \label{eq:glm_boundary_zipper_reconstruction}                                     \\
-        B_{ab}^{ik}S_{ab} & =S_{ab}C_{ab}^{ik}, &
-        H_{ab}B_{ab}^{ik} & =C_{ab}^{ik}H_{ab}.
-        \label{eq:glm_boundary_zipper_identities}
-    \end{align}
-        \begin{tnmath}
-            \begin{gather*}
-                \tn{ H_{ab} & S_{ab} \\ & } = \tn{ - : orange, heavy }, \qquad
-                \tn{ T_a \\ T_b } = \tn{ S_{ab} & C_{ab} : mid & H_{ab} \\ & & }, \\
-                \tn{ T_a & S_{ab} \\ T_b & } = \tn{ S_{ab} & C_{ab} : mid, right[heavy] \\ & }, \qquad
-                \tn{ H_{ab} & T_a \\ & T_b } = \tn{ C_{ab} : mid, left[heavy] & H_{ab} \\ & }.
-            \end{gather*}
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ H_{ab} & S_{ab} \\ & } & = \tn{ - : orange, heavy }, \qquad
+            \tn{ T_a \\ T_b } = \tn{ S_{ab} & C_{ab} : mid & H_{ab} \\ & & },
+            \label{eq:glm_boundary_zipper_reconstruction} \\
+            \tn{ T_a & S_{ab} \\ T_b & } & = \tn{ S_{ab} & C_{ab} : mid, right[heavy] \\ & }, \qquad
+            \tn{ H_{ab} & T_a \\ & T_b } = \tn{ C_{ab} : mid, left[heavy] & H_{ab} \\ & }.
+            \label{eq:glm_boundary_zipper_identities}
+        \end{align}
+    \end{tnmath}
     The product $S_{ab}H_{ab}$ may be a proper, non-self-adjoint idempotent.
 \end{lemma}
 \begin{proof}
@@ -438,27 +415,20 @@ The common final-bond identity factor is suppressed in these formulas.
     \uses{def:glm_boundary_decomposition}
     The multiplicities in exact biorthogonal fusion and action decompositions
     give, at every positive chain length $n$,
-    \begin{align}
-        O_a^nO_b^n          & =\sum_cN_{ab}^cO_c^n,          \\
-        O_a^n\ket{\psi_x^n} & =\sum_yM_{ax}^y\ket{\psi_y^n}.
-        \label{eq:glm_boundary_periodic_expansions}
-    \end{align}
-        \begin{tnmath}
-            \begin{align*}
-                \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } & = \sum_cN_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }, \\
-                \tn[trace]{ T_a & \cdots & T_a \\ A_x & \cdots & A_x } & = \sum_yM_{ax}^y\, \tn[trace]{ A_y & \cdots & A_y }.
-            \end{align*}
-        \end{tnmath}
-    Both identities concern the original, unblocked tensors.
+    \begin{tnmath}
+        \begin{align}
+            O_a^nO_b^n & = \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } = \sum_cN_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c } = \sum_cN_{ab}^cO_c^n, \notag \\
+            O_a^n\ket{\psi_x^n} & = \tn[trace]{ T_a & \cdots & T_a \\ A_x & \cdots & A_x } = \sum_yM_{ax}^y\, \tn[trace]{ A_y & \cdots & A_y } = \sum_yM_{ax}^y\ket{\psi_y^n}.
+            \label{eq:glm_boundary_periodic_expansions}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_multiplicity_unique}
-    Because stacking MPO tensors multiplies their periodic operators and the
-    periodic vector of an action tensor equals the operator applied to the
-    periodic state, the nonempty-word trace formula
-    (\ref{eq:glm_boundary_trace_multiplicity}) yields both expansions at every
-    positive chain length.
+    The nonempty-word trace formula
+    (\ref{eq:glm_boundary_trace_multiplicity}) for the stacked tensors gives
+    both expansions.
 \end{proof}
 
 \begin{lemma}[Periodic block independence]
@@ -538,8 +508,7 @@ The common final-bond identity factor is suppressed in these formulas.
     $M_{ax}^y$ satisfying the periodic expansions
     (\ref{eq:glm_boundary_periodic_expansions}), fusion associativity
     (\ref{eq:glm_boundary_fusion_associative}), and the NIM relation
-    (\ref{eq:glm_boundary_action_nimrep}). No unit, duality, or
-    commutativity assumption is needed.
+    (\ref{eq:glm_boundary_action_nimrep}).
 \end{lemma}
 \begin{proof}
     \leanok
