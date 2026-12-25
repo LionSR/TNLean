@@ -28,7 +28,9 @@ right bond space.
   matrix product vectors with the closures `U_g`, and its dimension is the number of irreducible
   representations that occur on a bond.
 
-The same irreducible representations are assumed to occur on all bonds. This holds if there is one
+**Scope restriction (equal irreducible representations):** the same irreducible representations are
+assumed to occur on all bonds, which the remark of the source does not say; see
+`docs/paper-gaps/scp10_bond_dependent_representations.tex`. The assumption holds if there is one
 representation, or if all representations are semi-regular
 (`Representation.irreducibleCharacters_eq_leftRegular_of_isSemiRegular`). Without it the products of
 two `G`-injective tensors need not span the intertwining matrices: an irreducible representation

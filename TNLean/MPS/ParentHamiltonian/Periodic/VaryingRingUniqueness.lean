@@ -26,6 +26,10 @@ matrix product vectors with the closures \(U_g\)
 (`MPSTensor.ker_hamiltonian_ringWindow_eq_span_ringClosure`). The first statement is the case of the
 trivial group.
 
+**Scope restriction (equal irreducible representations):** for a nontrivial group the same
+irreducible representations are assumed to occur on all bonds; see
+`docs/paper-gaps/scp10_bond_dependent_representations.tex`.
+
 ## Proof outline
 
 A vector has a *boundary matrix* on the window of \(n\) sites starting at \(c\) when its

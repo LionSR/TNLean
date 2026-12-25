@@ -157,6 +157,7 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Cirac, Pérez-García, *PEPS as ground states: degeneracy and topology*, arXiv:1001.3807
 
+- [`scp10_bond_dependent_representations`](scp10_bond_dependent_representations.tex) (scope restriction, open): $G$-injective chains with a different representation on each bond
 - [`scp10_dual_flux_string_deformation`](scp10_dual_flux_string_deformation.tex) (scope restriction, resolved): Finite dual-path deformation of regular PEPS flux strings
 - [`scp10_g_isometric_commuting_parent_hamiltonian`](scp10_g_isometric_commuting_parent_hamiltonian.tex) (scope restriction, resolved): Commuting Parent Hamiltonians of $G$-Isometric Tensors: the Projector and the Scope
 - [`scp10_general_group_physical_blocking`](scp10_general_group_physical_blocking.tex) (scope restriction, resolved): Physical bond separation on directed multigraphs with edge-dependent surplus bundles
