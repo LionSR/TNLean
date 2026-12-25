@@ -18,10 +18,7 @@ $\sigma=(\sigma_0,\dots,\sigma_{N-1})$ and $A_k$ the operation acting at site
 $k$. For square matrices $Q_0,\dots,Q_{n-1}$ indexed by the physical index,
 write $Q^\sigma=Q_0^{\sigma_0}\cdots Q_{n-1}^{\sigma_{n-1}}$.
 
-In the pictures the site indices stand above, and the ancilla, or the bond, runs horizontally: a matrix has its row index on
-the left and its column index on the right. An operation on the ancilla and a site is a tensor with four legs, which takes the
-ancilla from right to left and the site from below upwards. Isometric families are blue. In a picture with two layers the
-upper one is starred.
+The ancilla runs from right to left and the sites from below upwards; isometric families are blue.
 
 \begin{tntensors}
     \tntype{operation}{left, up, right, down}
@@ -46,15 +43,11 @@ upper one is starred.
     operations
     $\sum_{i,\alpha,\beta}(A_k^i)_{\alpha\beta}\ketbra{\alpha,i}{\beta,0}$
     followed by projecting the ancilla onto $\ket{\varphi_F}$ is
-    \begin{align}
-        \psi(\sigma)
-         & =\bra{\varphi_F}A_0^{\sigma_0}A_1^{\sigma_1}\cdots
-        A_{N-1}^{\sigma_{N-1}}\ket{\varphi_I},
-        \label{eq:seqanc_state}
-    \end{align}
-    the contraction
     \begin{tnmath}
-        \[ \psi(\sigma) = \tn{ \langle\varphi_F| & A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1} & |\varphi_I\rangle }. \]
+        \begin{equation}
+            \psi(\sigma) = \tn{ \langle\varphi_F| & A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1} & |\varphi_I\rangle }.
+            \label{eq:seqanc_state}
+        \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -66,9 +59,8 @@ upper one is starred.
     A vector $\psi\in(\C^d)^{\otimes N}$ is \emph{probabilistically generated
         with a $D$-dimensional ancilla} if it satisfies~(\ref{eq:seqanc_state})
     for some matrices $A_k^i\in\MN{D}$ and vectors
-    $\ket{\varphi_I},\ket{\varphi_F}\in\C^D$. The vector is the
-    unnormalized post-measurement vector, as in the source's ``up to
-    normalization''.
+    $\ket{\varphi_I},\ket{\varphi_F}\in\C^D$. It is not normalized after
+    the measurement (``up to normalization'' in the source).
 \end{definition}
 
 \begin{definition}[Operations induced by unitaries]
@@ -78,18 +70,15 @@ upper one is starred.
     Let $d\ge 1$. A unitary $U$ on $\C^D\otimes\C^d$ acting on the site state
     $\ket{0}$ induces the matrices
     \begin{tnmath}
-        \[ (A^i)_{\alpha\beta} = \tn{ A : left=\alpha, up=i, right=\beta }
-            = \tn{ U : left=\alpha, up=i, right=\beta \\ |0\rangle } = \langle\alpha,i|U|\beta,0\rangle. \]
+        \[ \tn{ A : left=\alpha, up=i, right=\beta } = \tn{ U : left=\alpha, up=i, right=\beta \\ |0\rangle }. \]
     \end{tnmath}
     For unitaries
     $U_0,\dots,U_{N-1}$, with $U_k$ applied at step $k+1$ and acting on site
     $N-1-k$, and an initial ancilla state $\ket{\varphi_I}$, the ancilla
-    component of the joint state at configuration $\sigma$ is
-    $A_0^{\sigma_0}\cdots A_{N-1}^{\sigma_{N-1}}\ket{\varphi_I}\in\C^D$, where
-    $A_k$ is induced by $U_{N-1-k}$~\cite[Section~5.1]{PerezGarcia2007Matrix}:
-    the ancilla passes one site after another, from the last to the first,
+    component of the joint state at configuration $\sigma$ is the vector of
+    $\C^D$~\cite[Section~5.1]{PerezGarcia2007Matrix}
     \begin{tnmath}
-        \[ A_0^{\sigma_0}\cdots A_{N-1}^{\sigma_{N-1}}|\varphi_I\rangle
+        \[ \tn{ A_0 : up=\sigma_0 & A_1 : up=\sigma_1 & \cdots & A_{N-1} : up=\sigma_{N-1} & |\varphi_I\rangle }
             = \tn{ U_{N-1} : up=\sigma_0 & U_{N-2} : up=\sigma_1 & \cdots & U_0 : up=\sigma_{N-1} & |\varphi_I\rangle \\
                 |0\rangle & |0\rangle & & |0\rangle & }. \]
     \end{tnmath}
@@ -103,15 +92,12 @@ upper one is starred.
     Let $d\ge 1$. A vector $\psi$ is \emph{deterministically generated with a
         $D$-dimensional ancilla} if there are unitaries $U_0,\dots,U_{N-1}$ on
     $\C^D\otimes\C^d$ and unit vectors $\ket{\varphi_I},\ket{\varphi_F}\in\C^D$
-    such that the ancilla component of the joint state at every
-    configuration $\sigma$ equals $\psi(\sigma)\ket{\varphi_F}$,
+    such that for every configuration $\sigma$
     \begin{tnmath}
         \[ \tn{ U_{N-1} : up=\sigma_0 & U_{N-2} : up=\sigma_1 & \cdots & U_0 : up=\sigma_{N-1} & |\varphi_I\rangle \\
-                |0\rangle & |0\rangle & & |0\rangle & } = \psi(\sigma)\,\tn{ |\varphi_F\rangle : left }; \]
+                |0\rangle & |0\rangle & & |0\rangle & } = \psi(\sigma)\,\tn{ |\varphi_F\rangle : left }: \]
     \end{tnmath}
-    that is, the
-    final joint state is $\ket{\varphi_F}\otimes\ket{\psi}$ and the ancilla
-    decouples in the last step without measurement.
+    the ancilla decouples in the last step without measurement.
 \end{definition}
 
 \begin{definition}[Open-boundary representation with bounded bond dimension]
@@ -166,8 +152,7 @@ upper one is starred.
     A family $Q^i\in\MN{D}$, $i=0,\dots,d-1$, is \emph{isometric on its first
         $b$ columns} if for all $\beta,\beta'<b$
     \begin{tnmath}
-        \[ \tn{ ( & Q^* : right=\beta \\ & Q : right=\beta' }
-            = \sum_{i=0}^{d-1}\sum_{\alpha=0}^{D-1} \overline{Q^i_{\alpha\beta}}\,Q^i_{\alpha\beta'} = \delta_{\beta\beta'}. \]
+        \[ \tn{ ( & Q^* : right=\beta \\ & Q : right=\beta' } = \delta_{\beta\beta'}. \]
     \end{tnmath}
     For $b=D$ this is $\sum_i(Q^i)^\dagger Q^i=\Id_D$.
 \end{definition}
@@ -287,22 +272,26 @@ upper one is starred.
     $\beta\ge b_{p+1}$, and $Q_p$ is isometric on its first $b_{p+1}$ columns,
     and a matrix $R$ row-supported below $b_n$, such that for every
     configuration $\sigma$
-    \begin{align}
-        R_{-1}\,P^\sigma
-         & =Q^\sigma\,R.
-        \label{eq:seqanc_sweep_matrix_remainder}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            R_{-1}P^\sigma = \tn{ R_{-1} & P_0 : up=\sigma_0 & \cdots & P_{n-1} : up=\sigma_{n-1} }
+            = \tn{ Q_0 : up=\sigma_0 & \cdots & Q_{n-1} : up=\sigma_{n-1} & R } = Q^\sigma R.
+            \label{eq:seqanc_sweep_matrix_remainder}
+        \end{equation}
+    \end{tnmath}
     Here $b_{p+1}\le c$ whenever every $P_p^i$ vanishes on the columns
     $\gamma\ge c$. If $Q$ is isometric on its first $b$ columns and $v,w$ are
     supported below $b$, then
     $\sum_i\langle Q^iv,Q^iw\rangle=\langle v,w\rangle$. Consequently, if
     $Q_p^i$ is row-supported below $b_p$, $Q_p$ is isometric on its first
     $b_{p+1}$ columns, and $v,w$ are supported below $b_n$, then
-    \begin{align}
-        \sum_\sigma\langle Q^\sigma v,Q^\sigma w\rangle
-         & =\langle v,w\rangle.
-        \label{eq:seqanc_sweep_inner_product}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \sum_\sigma\langle Q^\sigma v,Q^\sigma w\rangle
+            = \tn{ ( & Q_0^* & \cdots & Q_{n-1}^* & \bar v \\ & Q_0 & \cdots & Q_{n-1} & w } = \langle v,w\rangle.
+            \label{eq:seqanc_sweep_inner_product}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -319,20 +308,15 @@ upper one is starred.
     \end{tnmath}
     For one site, the components of $v$ and $w$ at $\beta\ge b$ vanish, and on the first $b$ columns the isometry condition gives
     \begin{tnmath}
-        \[ \sum_i\langle Q^iv,Q^iw\rangle = \tn{ ( & Q^* & \bar v \\ & Q & w } = \tn{ ( & \bar v \\ & w } = \langle v,w\rangle. \]
+        \[ \tn{ ( & Q^* & \bar v \\ & Q & w } = \tn{ ( & \bar v \\ & w }. \]
     \end{tnmath}
-    For the chain, write
-    $Q^{\sigma}=Q_0^{\sigma_0}Q'^{\sigma'}$, where $Q'$ is the chain
-    $Q_1,\dots,Q_{n-1}$ and $\sigma'=(\sigma_1,\dots,\sigma_{n-1})$. The
-    vectors $Q'^{\sigma'}v$ and $Q'^{\sigma'}w$ are supported below $b_1$ by
-    Lemma~\ref{thm:seqanc_support_propagation}, so the one-site identity for
-    $Q_0$ and the induction hypothesis for $Q'$ give
+    In the chain, the products of $Q_1,\dots,Q_{n-1}$ applied to $v$ and to $w$
+    are supported below $b_1$ by
+    Lemma~\ref{thm:seqanc_support_propagation}, so the one-site identity
+    removes $Q_0$ and the induction hypothesis the rest:
     \begin{tnmath}
-        \begin{align*}
-            \sum_{\sigma_0,\sigma'}\langle Q_0^{\sigma_0}Q'^{\sigma'}v,Q_0^{\sigma_0}Q'^{\sigma'}w\rangle
-             & = \tn{ ( & Q_0^* & Q_1^* & \cdots & Q_{n-1}^* & \bar v \\ & Q_0 & Q_1 & \cdots & Q_{n-1} & w } \\
-             & = \tn{ ( & Q_1^* & \cdots & Q_{n-1}^* & \bar v \\ & Q_1 & \cdots & Q_{n-1} & w } = \langle v,w\rangle.
-        \end{align*}
+        \[ \tn{ ( & Q_0^* & Q_1^* & \cdots & Q_{n-1}^* & \bar v \\ & Q_0 & Q_1 & \cdots & Q_{n-1} & w }
+            = \tn{ ( & Q_1^* & \cdots & Q_{n-1}^* & \bar v \\ & Q_1 & \cdots & Q_{n-1} & w } = \tn{ ( & \bar v \\ & w }. \]
     \end{tnmath}
 \end{proof}
 
@@ -349,8 +333,8 @@ upper one is starred.
     first $b_{p+1}$ columns, and a vector $r'$ supported below $b_n$, such
     that for every configuration $\sigma$
     \begin{tnmath}
-        \[ \tn{ R_{-1} & P_0 : up=\sigma_0 & \cdots & P_{n-1} : up=\sigma_{n-1} & r } = R_{-1}P^\sigma r
-            = Q^\sigma r' = \tn{ Q_0 : up=\sigma_0 & \cdots & Q_{n-1} : up=\sigma_{n-1} & r' }. \]
+        \[ \tn{ R_{-1} & P_0 : up=\sigma_0 & \cdots & P_{n-1} : up=\sigma_{n-1} & r }
+            = \tn{ Q_0 : up=\sigma_0 & \cdots & Q_{n-1} : up=\sigma_{n-1} & r' }. \]
     \end{tnmath}
     Here $b_{p+1}\le c$ whenever every $P_p^i$ vanishes on the columns
     $\gamma\ge c$.
@@ -358,14 +342,8 @@ upper one is starred.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_sweep_matrix_remainder,thm:seqanc_support_propagation}
-    Lemma~\ref{thm:seqanc_sweep_matrix_remainder} gives the bonds $b_p$, the
-    families $Q_p$ and a matrix $R$ row-supported below $b_n$ with
-    $R_{-1}P^\sigma=Q^\sigma R$ for every $\sigma$. Setting $r'=Rr$, which is
-    supported below $b_n$ by Lemma~\ref{thm:seqanc_support_propagation},
-    yields
-    \begin{tnmath}
-        \[ R_{-1}P^\sigma r = \tn{ Q_0 & \cdots & Q_{n-1} & R & r } = \tn{ Q_0 & \cdots & Q_{n-1} & r' }. \]
-    \end{tnmath}
+    Apply Lemma~\ref{thm:seqanc_sweep_matrix_remainder} and put $r'=Rr$, which is
+    supported below $b_n$ by Lemma~\ref{thm:seqanc_support_propagation}.
 \end{proof}
 
 \begin{lemma}[Isometric chains preserve the norm]
@@ -383,10 +361,8 @@ upper one is starred.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_sweep_matrix_remainder}
-    Setting $w=v$ in the inner-product identities of
-    Lemma~\ref{thm:seqanc_sweep_matrix_remainder} gives $\sum_i\langle Q^iv,Q^iv\rangle
-        =\langle v,v\rangle$ for one site, and
-    (\ref{eq:seqanc_sweep_inner_product}) with $w=v$ gives the chain identity.
+    Set $w=v$ in the inner-product identities of
+    Lemma~\ref{thm:seqanc_sweep_matrix_remainder}.
 \end{proof}
 
 \begin{lemma}[Changing sites outside the used block]
@@ -417,8 +393,7 @@ upper one is starred.
     Let $d\ge 1$ and let $Q$ be isometric on its first $b$ columns. Then
     there is a unitary $U$ on $\C^D\otimes\C^d$ with
     \begin{tnmath}
-        \[ \langle\alpha,i|U|\beta,0\rangle = \tn{ U : left=\alpha, up=i, right=\beta \\ |0\rangle }
-            = \tn{ Q : left=\alpha, up=i, right=\beta } = Q^i_{\alpha\beta} \]
+        \[ \tn{ U : left=\alpha, up=i, right=\beta \\ |0\rangle } = \tn{ Q : left=\alpha, up=i, right=\beta } \]
     \end{tnmath}
     for all $i$, $\alpha$ and $\beta<b$.
 \end{lemma}
@@ -426,11 +401,9 @@ upper one is starred.
     \leanok
     The vectors $\sum_{\alpha,i}Q^i_{\alpha\beta}\ket{\alpha,i}$, $\beta<b$,
     are orthonormal, so they are the columns of an isometry $W$ from $\C^b$
-    into $\C^D\otimes\C^d$. The map $\beta\mapsto(\beta,0)$ places the
-    basis of $\C^b$ injectively among the basis vectors $\ket{\alpha,i}$.
-    An isometry extends to a unitary agreeing with it on any such placement:
-    placing its orthonormal columns at the chosen positions and extending them to an
-    orthonormal basis of the larger space yields $U$ with $U\ket{\beta,0}=W\ket{\beta}$ for $\beta<b$.
+    into $\C^D\otimes\C^d$. Place them at the positions $(\beta,0)$ and
+    extend them to an orthonormal basis: this is $U$, with
+    $U\ket{\beta,0}=W\ket{\beta}$ for $\beta<b$.
 \end{proof}
 
 \begin{lemma}[Positive bond bound]
@@ -590,22 +563,16 @@ upper one is starred.
 
 \section{Resources of the successive decompositions}
 
-After the successive decompositions, \cite{Schoen2005Sequential} state that
-``simple rank considerations'' bound the size of the isometries: for
-qubits, the isometry $V'_{[n-k]}$, which is produced after $k$ earlier
-decompositions counted from the end at which they start, has dimension
-$2\min[D,2^k]\times\min[D,2^{k+1}]$. According to \cite[Section~5.1]{PerezGarcia2007Matrix},
-the proof of the characterization by open-boundary representations also
-provides a recipe for the generation of any given state with minimal resources.
-The entries of this section give upper bounds on the bond dimensions of the
-representation produced by the decompositions of a given representation. The
-printed size is not minimal for low-rank states, since a product state has a
-representation with all bond dimensions one, although unused virtual
-directions can always be added to reach the printed size; as recorded in
-\cite{gap:ssvcw05_sequential_bond_upper_bound_scope}, the minimal
-bond dimensions are the cut ranks of Section~\ref{sec:seqanc_cut_ranks}. In the present labelling
-the decompositions start at site $0$, and the bound concerns the bond $k$
-between the sites $k-1$ and $k$.
+By ``simple rank considerations'' \cite{Schoen2005Sequential} the isometry
+$V'_{[n-k]}$, produced for qubits after $k$ earlier decompositions, has
+dimension $2\min[D,2^k]\times\min[D,2^{k+1}]$. This section proves the
+corresponding upper bounds for the bond $k$ between the sites $k-1$ and $k$,
+where the decompositions start at site $0$. They are not minimal for low-rank
+states: a product state has a representation with all bond dimensions one,
+although unused virtual directions can always be added to reach the printed
+size. The minimal bond dimensions are the cut ranks of
+Section~\ref{sec:seqanc_cut_ranks}
+\cite{gap:ssvcw05_sequential_bond_upper_bound_scope}.
 
 \begin{lemma}[Rank bound for one isometric site]
     \label{thm:seqanc_rank_bound}
@@ -676,8 +643,7 @@ between the sites $k-1$ and $k$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Relabelling the virtual paths by $k\mapsto N-k$ and the factors of the product by
-    $p\mapsto N-1-p$ identifies the two contractions.
+    The transpose of a product is the product of the transposes in the opposite order.
 \end{proof}
 
 \begin{lemma}[Successive decompositions from both ends]
@@ -688,21 +654,19 @@ between the sites $k-1$ and $k$.
     Let $d\ge 1$ and let $A$ be a varying-bond open chain of length $N=n+1$.
     There is a varying-bond open chain $A'$ with the same common bound,
     $c_{A'}=c_A$, $\sum_i(A'^i_p)^\dagger A'^i_p=\Id$ for every site $p<n$, and
-    \begin{align}
+    \begin{align*}
         D'_k & \le\min(D_k,d^k,d^{N-k})
-        \notag
-    \end{align}
+    \end{align*}
     for every $k\le N$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:seqanc_resources,thm:seqanc_coeff_reverse}
-    Applying Lemma~\ref{thm:seqanc_resources} to the reverse of $A$ and reversing
-    the resulting chain represents
-    $c_A$ by Lemma~\ref{thm:seqanc_coeff_reverse} with dimensions at most $\min(D_k,d^{N-k})$, and a second application of
-    Lemma~\ref{thm:seqanc_resources} completes the two-sided bound. The bound $d^{N-k}$ is not
-    stated in the source, which bounds only the side at which the
-    decompositions start.
+    Apply Lemma~\ref{thm:seqanc_resources} to the reverse of $A$ and reverse
+    the result: by Lemma~\ref{thm:seqanc_coeff_reverse} this represents
+    $c_A$ with dimensions at most $\min(D_k,d^{N-k})$. Apply
+    Lemma~\ref{thm:seqanc_resources} once more. The source bounds only the
+    side at which the decompositions start.
 \end{proof}
 
 \section{Cut ranks}
@@ -782,19 +746,14 @@ of the state attain these ranks.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_cut_split,thm:seqanc_coeff_corner}
-    By Lemma~\ref{thm:seqanc_coeff_corner} and
-    Lemma~\ref{thm:seqanc_cut_split},
-    $c_A(\sigma\tau)=\sum_{\gamma}(L^\sigma)_{0\gamma}(R^\tau)_{\gamma 0}$, where
-    $L^\sigma$ and $R^\tau$ are the products of the square paddings of the
-    sites before and after the cut,
+    By Lemmas~\ref{thm:seqanc_coeff_corner} and~\ref{thm:seqanc_cut_split},
     \begin{tnmath}
         \[ c_A(\sigma\tau) = \tn{ \langle0| & \widetilde A_0 : up=\sigma_0 & \cdots & \widetilde A_{k-1} : up=\sigma_{k-1}
-            & \widetilde A_k : up=\tau_k & \cdots & \widetilde A_{N-1} : up=\tau_{N-1} & |0\rangle \\ : cut, red \on (4.5,.4)..(4.5,1.6) }. \]
+            & \widetilde A_k : up=\tau_k & \cdots & \widetilde A_{N-1} : up=\tau_{N-1} & |0\rangle \\ "$\gamma$" : cut, red \on (4.5,.4)..(4.5,1.6) }. \]
     \end{tnmath}
-    The first factor of $R^\tau$ vanishes on
-    the rows $\gamma\ge D_k$, and for $k=N$ the empty product $R^\tau=\Id$
-    vanishes off the diagonal while $D_N=1$. The cut matrix therefore factors as the product
-    of a matrix with $D_k$ columns and a matrix with $D_k$ rows.
+    The factor $\widetilde A_k$ vanishes on the rows $\gamma\ge D_k$; for
+    $k=N$ nothing stands on the right, $\gamma=0$, and $D_N=1$. The cut matrix
+    is thus the product of a matrix with $D_k$ columns and one with $D_k$ rows.
 \end{proof}
 
 \begin{lemma}[Representation with the cut ranks as bond dimensions]
@@ -812,7 +771,7 @@ of the state attain these ranks.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_cut_rank_bounds,def:seqanc_smul_site,thm:seqanc_obc_cone,thm:seqanc_coeff_corner}
-    Following the construction by successive Schmidt decompositions in
+    As in the successive Schmidt decompositions of
     \cite[Section~3.1]{PerezGarcia2007Matrix}, let $W_k$ be the column space
     of the cut matrix at $k$, a subspace of $(\C^d)^{\otimes k}$ of dimension
     $\operatorname{rank}_k\psi$, and let $e^{(k)}_\beta$ be an orthonormal
@@ -824,7 +783,7 @@ of the state attain these ranks.
     gives
     \begin{tnmath}
         \[ e^{(k+1)}_{\beta'}(\sigma i) = \tn{ e^{(k+1)} : wide=2, up={\sigma,i}, right=\beta' & }
-            = \tn{ e^{(k)} : up=\sigma & A_k : up=i, right=\beta' } = \sum_\beta e^{(k)}_\beta(\sigma)\,(A_k^i)_{\beta\beta'}. \]
+            = \tn{ e^{(k)} : up=\sigma & A_k : up=i, right=\beta' }. \]
     \end{tnmath}
     Parseval's identity in $W_k$ and the orthonormality of $e^{(k+1)}$ give
     $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By induction on $k$, the first row of
@@ -851,11 +810,10 @@ of the state attain these ranks.
 \begin{proof}
     \leanok
     \uses{thm:seqanc_sweep,thm:seqanc_assemble,thm:seqanc_boundary_coords}
-    Since $\psi\ne 0$, $D>0$. For $N=0$, setting $c=\psi()^{-1}$ with the empty
-    chain suffices. For $N\ge 1$, applying Lemma~\ref{thm:seqanc_sweep} with
-    $R_{-1}=\ket{0}\bra{\varphi_F}$, the matrices $A_k$, and
-    $r=\ket{\varphi_I}$ and forming the open chain by
-    Lemma~\ref{thm:seqanc_assemble} gives the representation with $c=1$.
+    Since $\psi\ne 0$, $D>0$. For $N=0$ take $c=\psi()^{-1}$ and the empty
+    chain. For $N\ge 1$ take $c=1$: apply Lemma~\ref{thm:seqanc_sweep} with
+    $R_{-1}=\ket{0}\bra{\varphi_F}$, the matrices $A_k$ and
+    $r=\ket{\varphi_I}$, and then Lemma~\ref{thm:seqanc_assemble}.
 \end{proof}
 
 \begin{lemma}[Open-boundary states are generated]
@@ -917,12 +875,11 @@ of the state attain these ranks.
 \end{lemma}
 \begin{proof}
     \leanok
-    The $(\beta,\beta')$ entry of $\sum_i(A^i)^\dagger A^i$ is the $(\ket{\beta,0},\ket{\beta',0})$ entry of $U^\dagger U=\Id$:
-    the two outputs of $U$, the ancilla and the site, are contracted with those of $U^*$,
+    Both outputs of $U$, the ancilla and the site, meet those of $U^*$, and $U^\dagger U=\Id$:
     \begin{tnmath}
         \[ \tn{ ( & A^* : right=\beta \\ & A : right=\beta' }
             = \tn{ & \langle0| \\ ( & U^* : right=\beta \\ & U : right=\beta' \\ & |0\rangle }
-            = \langle\beta,0|U^\dagger U|\beta',0\rangle = \delta_{\beta\beta'}. \]
+            = \delta_{\beta\beta'}. \]
     \end{tnmath}
 \end{proof}
 
@@ -1029,8 +986,7 @@ of the state attain these ranks.
 
 \section{The deterministic transition scheme}
 
-In the pictures of this section the ancilla $\C^D$, the tag and the site stand side by side, in this order; the input of an
-operator is below and its output above.
+In this section the ancilla $\C^D$, the tag and the site are drawn side by side, in this order, and time runs upwards.
 
 \begin{tntensors}
     \tndeclare{T}{gate, wide=3, orange}
@@ -1046,17 +1002,14 @@ operator is below and its output above.
     \uses{def:seqanc_deterministic}
     Let $d\ge 1$ and let the ancilla be $\C^D\otimes\C^d$, the second factor
     being a tag. The fixed interaction $T$ of the ancilla with a site
-    interchanges the tag with the site on site inputs $\ket{0}$:
-    \begin{align}
-        \ket{\varphi}\ket{t}\ket{0}
-         & \mapsto\ket{\varphi}\ket{0}\ket{t},
-         & t                                   & =0,\dots,d-1.
-        \label{eq:seqanc_transition}
-    \end{align}
-    so that a site in $\ket{0}$ goes to the tag and the tag to the site,
+    interchanges the tag with the site on site inputs $\ket{0}$,
+    $\ket{\varphi}\ket{t}\ket{0}\mapsto\ket{\varphi}\ket{0}\ket{t}$ for
+    $t=0,\dots,d-1$:
     \begin{tnmath}
-        \[ \tn{ T & & \\ | & | & |0\rangle } = \tn{ : perm={1,3,2} & & \\ | & | & |0\rangle }
-            = \tn{ | & |0\rangle : up & | }. \]
+        \begin{equation}
+            \tn{ T & & \\ | & | & |0\rangle } = \tn{ : perm={1,3,2} & & \\ | & | & |0\rangle }.
+            \label{eq:seqanc_transition}
+        \end{equation}
     \end{tnmath}
     For $d=2$ this is the interaction of the third scheme
     of~\cite[Section~5.1]{PerezGarcia2007Matrix}; the extension to sites
@@ -1064,10 +1017,9 @@ operator is below and its output above.
     proofs apply to any multi-qudit state. The step with ancilla unitary $W$
     leaving the site in $\ket{i}$ is the matrix $S_i(W)$ on $\C^D\otimes\C^d$
     with entries
-    \begin{align}
-        S_i(W)_{x,y}=\delta_{x_2,0}\,W_{(x_1,i),y}.
-        \label{eq:seqanc_transition_step}
-    \end{align}
+    \begin{tnmath}
+        \[ S_i(W)_{x,y}=\delta_{x_2,0}\,\tn{ W : up={x_1,i}, down={y_1,y_2} & }. \]
+    \end{tnmath}
     Starting from $\ket{\varphi_I}\in\C^D\otimes\C^d$ and applying steps with
     unitaries $W^{[1]},\dots,W^{[N]}$, the ancilla component of the joint
     state at the configuration $i_N\cdots i_1$ is
@@ -1105,18 +1057,10 @@ operator is below and its output above.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $z=(z_1,z_2)$, the relations (\ref{eq:seqanc_transition}) applied to
-    $\ket{\varphi}=\ket{z_1}$ and $t=z_2$ give
-    $T\ket{z_1,z_2,0}=\ket{z_1,0,z_2}$: on a site in $\ket{0}$ the interaction $T$ is the interchange of the tag and the site.
-    Hence
     \begin{tnmath}
-        \begin{align*}
-            \langle x,i|T(W\otimes\Id)|y,0\rangle
-             & = \tn{ T : up={x_1,x_2,i} & & \\ W : down={y_1,y_2} & & |0\rangle }
-            = \tn{ : perm={1,3,2}, up={x_1,x_2,i} & & \\ W : down={y_1,y_2} & & |0\rangle } \\
-             & = \delta_{x_2,0}\,\tn{ W : up={x_1,i}, down={y_1,y_2} & }
-            = \delta_{x_2,0}\,W_{(x_1,i),y} = S_i(W)_{x,y}.
-        \end{align*}
+        \[ \tn{ T : up={x_1,x_2,i} & & \\ W : down={y_1,y_2} & & |0\rangle }
+            \by{\eqref{eq:seqanc_transition}} \tn{ : perm={1,3,2}, up={x_1,x_2,i} & & \\ W : down={y_1,y_2} & & |0\rangle }
+            = \delta_{x_2,0}\,\tn{ W : up={x_1,i}, down={y_1,y_2} & }. \]
     \end{tnmath}
 \end{proof}
 
@@ -1129,10 +1073,10 @@ operator is below and its output above.
     $D$-dimensional ancilla if and only if there exist ancilla unitaries
     $W^{[1]},\dots,W^{[N]}$ on $\C^D\otimes\C^d$ and unit vectors
     $\ket{\varphi_I},\ket{\varphi_F}\in\C^D\otimes\C^d$ such that
-    \begin{align}
+    \begin{align*}
         S_{i_N}(W^{[N]})\cdots S_{i_1}(W^{[1]})\ket{\varphi_I}
          & =\psi(i_N\cdots i_1)\ket{\varphi_F}
-    \end{align}
+    \end{align*}
     for every configuration $i_N\cdots i_1$ (the third scheme
     of~\cite[Section~5.1]{PerezGarcia2007Matrix}, extended to sites $\C^d$ as
     in~\cite{Schoen2005Sequential}).
@@ -1171,11 +1115,10 @@ operator is below and its output above.
 
 \section{Minimal resources}
 
-By \cite[Section~5.1]{PerezGarcia2007Matrix}, the proof of the
-characterization by open-boundary representations provides a recipe for the
-generation of any given state with minimal resources, and
-by~\cite{Schoen2005Sequential}, since every state has a matrix product
-representation, it is a general recipe for its sequential generation.
+The proof of the characterization by open-boundary representations is a recipe
+for the generation of any given state with minimal
+resources~\cite[Section~5.1]{PerezGarcia2007Matrix}, and every state has such a
+representation~\cite{Schoen2005Sequential}.
 
 \begin{lemma}[Open-boundary representations from cut ranks]
     \label{thm:seqanc_obc_cut_rank}
@@ -1265,23 +1208,16 @@ representation, it is a general recipe for its sequential generation.
 \end{proof}
 
 \begin{remark}
-    The existence statement of Lemma~\ref{thm:seqanc_every_state} gives the
-    bond-dimension bound $d^{\lfloor N/2\rfloor}$ for arbitrary (not
-    necessarily normalized) vectors; for normalized states, the full canonical
-    form with gauge conditions 1--3, the reduced-density-operator spectrum
-    identification, and uniqueness are established in
-    Section~\ref{sec:seqanc_obc_canonical} (building on
-    Theorem~\ref{thm:obc_schmidt_canonical}), resolving the canonical-gauge
-    scope restriction previously recorded in
+    For normalized states, the full canonical form with gauge conditions 1--3,
+    the spectra of the reduced density operators and uniqueness follow in
+    Section~\ref{sec:seqanc_obc_canonical} from
+    Theorem~\ref{thm:obc_schmidt_canonical}; this resolves the
+    restriction recorded in
     \cite{gap:ssvcw05_sequential_bond_upper_bound_scope}.
 \end{remark}
 
 \section{Open-boundary canonical form}
 \label{sec:seqanc_obc_canonical}
-
-In the pictures of this section $P_k$ and $H_k$ are the contractions of the sites before and after the cut $k$; a thick line on
-the left carries a configuration $\sigma$ of the first $k$ sites, a thick line on the right a configuration $\tau$ of the others.
-A second canonical form $B$ is blue, and the unitaries between the bonds are green.
 
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
@@ -1292,15 +1228,12 @@ A second canonical form $B$ is blue, and the unitaries between the bonds are gre
     \tndeclare{U}{matrix, green}
 \end{tntensors}
 
-This section packages the canonical gauge of
-\cite[Theorem~1]{PerezGarcia2007Matrix} together with its three immediate
-consequences on an open chain of length $N$: existence under any cut-rank bound
-and under the universal bound $d^{\lfloor N/2\rfloor}$
-(Theorem~\ref{thm:seqanc_obc_canonical_completeness}), the cut Schmidt
-decomposition and exact identification of the nonzero eigenvalues of every
-reduced density operator (Lemma~\ref{lem:seqanc_obc_canonical_spectrum}), and
-uniqueness up to unitary bond transformations respecting Schmidt degeneracies
-(Theorem~\ref{thm:seqanc_obc_canonical_uniqueness}).
+The canonical gauge of \cite[Theorem~1]{PerezGarcia2007Matrix} on an open chain
+of length $N$ exists (Theorem~\ref{thm:seqanc_obc_canonical_completeness}),
+shows the Schmidt decomposition at every cut
+(Lemma~\ref{lem:seqanc_obc_canonical_spectrum}), and is unique up to unitaries
+on the bonds (Theorem~\ref{thm:seqanc_obc_canonical_uniqueness}). A thick line
+is a configuration $\sigma$ or $\tau$ of all sites before or after a cut.
 
 \begin{definition}[Open-boundary canonical form]
     \label{def:seqanc_obc_canonical_form}
@@ -1321,21 +1254,12 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     $\lambda_k(\alpha)>0$ for every cut $k\in\{0,\dots,N\}$ and every virtual
     index $\alpha\in\{0,\dots,D_k-1\}$, and, for every site
     $m\in\{0,\dots,N-1\}$ and every cut $k\in\{0,\dots,N\}$,
-    \begin{align}
-        \sum_{i=0}^{d-1} A_m^i (A_m^i)^\dagger
-         & = \Id_{D_m},
-        \label{eq:seqanc_obc_cf_right} \\
-        \sum_{i=0}^{d-1} (A_m^i)^\dagger \Lambda_m A_m^i
-         & = \Lambda_{m+1},
-        \label{eq:seqanc_obc_cf_left}  \\
-        \sum_{\alpha=0}^{D_k-1} \lambda_k(\alpha)
-         & = 1.
-        \label{eq:seqanc_obc_cf_weights}
-    \end{align}
-    The first two conditions are
     \begin{tnmath}
-        \[ \tn{ A_m^* & ) \\ A_m & } = \tn{ - & ) \\ - & }, \qquad
-            \tn{ (\Lambda_m & A_m^* \\ & A_m } = \tn{ (\Lambda_{m+1} & - \\ & - }. \]
+        \begin{align}
+            \tn{ A_m & ) \\ \bar A_m & } & = \tn{ - & ) \\ - & }, \label{eq:seqanc_obc_cf_right} \\
+            \tn{ (\Lambda_m & A_m \\ & \bar A_m } & = \tn{ (\Lambda_{m+1} & - \\ & - }, \label{eq:seqanc_obc_cf_left} \\
+            \tn[trace]{ \Lambda_k } & = 1. \label{eq:seqanc_obc_cf_weights}
+        \end{align}
     \end{tnmath}
     Consequently, each $\Lambda_k$ is positive definite of full rank $D_k$ and
     trace $1$, and since $D_0=D_N=1$ the endpoint matrices satisfy
@@ -1352,27 +1276,19 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     \uses{def:seqanc_obc_canonical_form,lem:obc_original_boundary_factors,def:seqanc_cut_matrix}
     Let $(A,\lambda)$ be in open-boundary canonical form, with physical prefix
     and suffix contractions $P_k$ and $H_k$ at cut $k\le N$ as in
-    Lemma~\ref{lem:obc_original_boundary_factors}. Then, for every $k\le N$,
-    \begin{align}
-        P_k^\dagger P_k
-         & = \Lambda_k,
-        \label{eq:seqanc_obc_cf_grams}  \\
-        H_k H_k^\dagger
-         & = \Id_{D_k},
-        \notag                          \\
-        D_k
-         & = \operatorname{rank}_k c_A,
-        \notag
-    \end{align}
-    and the represented state is normalized:
-    $\sum_\sigma |c_A(\sigma)|^2 = 1$. In pictures,
+    Lemma~\ref{lem:obc_original_boundary_factors},
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ P_k : left=\sigma } = \tn{ A_0 : left=none, up=\sigma_0 & \cdots & A_{k-1} : up=\sigma_{k-1} }, \qquad
-            \tn{ H_k : right=\tau } = \tn{ A_k : up=\tau_k & \cdots & A_{N-1} : up=\tau_{N-1}, right=none }, \\
-            \tn{ P_k^\dagger & P_k } = \tn{ \Lambda_k }, \qquad \tn{ H_k & H_k^\dagger } = \tn{ - }.
-        \end{gather*}
+        \[ \tn{ P_k : left=\sigma } = \tn{ A_0 : left=none, up=\sigma_0 & \cdots & A_{k-1} : up=\sigma_{k-1} }, \qquad
+            \tn{ H_k : right=\tau } = \tn{ A_k : up=\tau_k & \cdots & A_{N-1} : up=\tau_{N-1}, right=none }. \]
     \end{tnmath}
+    Then, for every $k\le N$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ P_k^\dagger & P_k } = \tn{ \Lambda_k }, \qquad \tn{ H_k & H_k^\dagger } = \tn{ - }, \qquad
+            D_k = \operatorname{rank}_k c_A, \label{eq:seqanc_obc_cf_grams}
+        \end{equation}
+    \end{tnmath}
+    and the represented state is normalized, $\sum_\sigma |c_A(\sigma)|^2 = 1$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1381,15 +1297,9 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     Definition~\ref{def:seqanc_obc_canonical_form}, equations
     (\ref{eq:seqanc_obc_cf_right}) and (\ref{eq:seqanc_obc_cf_left}) satisfy
     the hypotheses of Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks},
-    giving~(\ref{eq:seqanc_obc_cf_grams}), $H_k H_k^\dagger=\Id_{D_k}$, and
-    $D_k=\operatorname{rank}_k c_A$. At $k=N$, the single column of $P_N$ is
+    which gives~(\ref{eq:seqanc_obc_cf_grams}). At $k=N$, the single column of $P_N$ is
     $c_A$ by Lemma~\ref{lem:obc_original_boundary_factors}, so
-    \begin{align}
-        \sum_\sigma |c_A(\sigma)|^2
-         & = (P_N^\dagger P_N)_{00}
-        = (\Lambda_N)_{00} = 1.
-        \notag
-    \end{align}
+    $\sum_\sigma |c_A(\sigma)|^2=(P_N^\dagger P_N)_{00}=(\Lambda_N)_{00}=1$.
 \end{proof}
 
 \begin{theorem}[Completeness and canonical form of open-boundary MPS]
@@ -1449,16 +1359,14 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     \uses{def:seqanc_obc_canonical_form,lem:obc_original_boundary_factors,def:seqanc_cut_matrix}
     Let $(A,\lambda)$ be in open-boundary canonical form, and at each cut
     $k\le N$ define the rescaled prefix matrix
-    $V_k = P_k \Lambda_k^{-1/2}$. Then $V_k$ is a column isometry, the cut
-    matrix $M_k$ of $c_A$ admits the explicit Schmidt factorization, and the
+    $V_k = P_k \Lambda_k^{-1/2}$. Then $V_k$ is a column isometry, and the cut
+    matrix $M_k$ of $c_A$ and the
     reduced density operator $\rho_k=\Tr_{k,\dots,N-1}\ketbra{c_A}{c_A}$
-    satisfies
+    are
     \begin{tnmath}
-        \begin{align*}
-            V_k^\dagger V_k & = \tn{ V_k^\dagger & V_k } = \tn{ - } = \Id_{D_k}, \\
-            M_k & = \tn{ V_k & \Lambda_k^{1/2} & H_k } = V_k \Lambda_k^{1/2} H_k, \\
-            \rho_k & = \tn{ V_k & \Lambda_k & V_k^\dagger } = V_k \Lambda_k V_k^\dagger.
-        \end{align*}
+        \[ \tn{ V_k^\dagger & V_k } = \tn{ - }, \qquad
+            M_k = \tn{ V_k & \Lambda_k^{1/2} & H_k }, \qquad
+            \rho_k = \tn{ V_k & \Lambda_k & V_k^\dagger }. \]
     \end{tnmath}
     As multisets with multiplicity, the nonzero eigenvalues of $\rho_k$ equal
     the diagonal entries of $\Lambda_k$
@@ -1467,33 +1375,26 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
 \begin{proof}
     \leanok
     \uses{lem:seqanc_obc_canonical_factors,lem:obc_original_boundary_factors}
-    Since $\lambda_k(\alpha)>0$, the diagonal matrix $\Lambda_k^{-1/2}$ is
-    Hermitian and satisfies $\Lambda_k^{-1/2}\Lambda_k\Lambda_k^{-1/2}=\Id_{D_k}$
-    and $\Lambda_k^{-1/2}\Lambda_k^{1/2}=\Id_{D_k}$. By~(\ref{eq:seqanc_obc_cf_grams})
-    in Lemma~\ref{lem:seqanc_obc_canonical_factors},
+    Since $\lambda_k(\alpha)>0$, the matrix $\Lambda_k^{-1/2}$ exists and is
+    Hermitian. With $M_k=P_k H_k$ from
+    Lemma~\ref{lem:obc_original_boundary_factors},
+    \tninline{ \tn{ P_k } = \tn{ V_k & \Lambda_k^{1/2} } } and $\rho_k=M_k M_k^\dagger$,
     \begin{tnmath}
         \begin{align*}
-            V_k^\dagger V_k & = \tn{ \Lambda_k^{-1/2} & P_k^\dagger & P_k & \Lambda_k^{-1/2} }
-            = \tn{ \Lambda_k^{-1/2} & \Lambda_k & \Lambda_k^{-1/2} } = \Id_{D_k}, \\
-            \tn{ P_k } & = \tn{ V_k & \Lambda_k^{1/2} }, \qquad
-            M_k = \tn{ P_k & H_k } = \tn{ V_k & \Lambda_k^{1/2} & H_k },
+            \tn{ V_k^\dagger & V_k } & = \tn{ \Lambda_k^{-1/2} & P_k^\dagger & P_k & \Lambda_k^{-1/2} }
+            \by{\eqref{eq:seqanc_obc_cf_grams}} \tn{ \Lambda_k^{-1/2} & \Lambda_k & \Lambda_k^{-1/2} } = \tn{ - }, \\
+            \rho_k & = \tn{ P_k & H_k & H_k^\dagger & P_k^\dagger }
+            \by{\eqref{eq:seqanc_obc_cf_grams}} \tn{ P_k & P_k^\dagger } = \tn{ V_k & \Lambda_k & V_k^\dagger }.
         \end{align*}
     \end{tnmath}
-    where $M_k=P_k H_k$ is Lemma~\ref{lem:obc_original_boundary_factors}. Using
-    $\rho_k=M_k M_k^\dagger$ and $H_k H_k^\dagger=\Id_{D_k}$ gives
-    \begin{tnmath}
-        \[ \rho_k = \tn{ P_k & H_k & H_k^\dagger & P_k^\dagger } = \tn{ P_k & P_k^\dagger } = \tn{ V_k & \Lambda_k & V_k^\dagger }. \]
-    \end{tnmath}
-    For the spectrum, the rectangular characteristic-polynomial identity
-    applied to $\rho_k=P_k P_k^\dagger$ and $\Lambda_k=P_k^\dagger P_k$ gives
-    \begin{align}
+    For the spectrum, the characteristic polynomials of
+    $\rho_k=P_k P_k^\dagger$ and $\Lambda_k=P_k^\dagger P_k$ satisfy
+    \begin{align*}
         X^{D_k}\,\det(X\Id - \rho_k)
          & = X^{d^k}\,\det(X\Id - \Lambda_k).
-        \notag
-    \end{align}
-    Taking multisets of complex roots and filtering out $0$ removes the powers
-    of $X$, leaving the nonzero eigenvalues of $\rho_k$ on the left and all
-    diagonal entries $\lambda_k(\alpha)>0$ of $\Lambda_k$ on the right.
+    \end{align*}
+    The nonzero roots are the nonzero eigenvalues of $\rho_k$ on the left and
+    all $\lambda_k(\alpha)>0$ on the right.
 \end{proof}
 
 \begin{theorem}[Uniqueness of the open-boundary canonical form]
@@ -1509,26 +1410,13 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     $U_k\in\C^{D_k^A\times D_k^B}$ with trivial endpoint entries
     $(U_0)_{ab}=(U_N)_{ab}=1$ such that, for every cut $k\le N$, every
     site $m<N$, and every physical index $i<d$,
-    \begin{align}
-        U_k U_k^\dagger
-         & = \Id_{D_k^A},
-        \label{eq:seqanc_obc_cf_uniq_right}                 \\
-        U_k^\dagger U_k
-         & = \Id_{D_k^B},
-        \label{eq:seqanc_obc_cf_uniq_left}                  \\
-        U_k^\dagger \Lambda^A_k U_k
-         & = \Lambda^B_k,
-        \label{eq:seqanc_obc_cf_uniq_diag}                  \\
-        (U_k)_{\alpha\beta}\ne 0
-         & \implies \lambda^A_k(\alpha)=\lambda^B_k(\beta),
-        \label{eq:seqanc_obc_cf_uniq_block}                 \\
-        B_m^i
-         & = U_m^\dagger A_m^i U_{m+1}.
-        \label{eq:seqanc_obc_cf_uniq_site}
-    \end{align}
-    The last relation is
     \begin{tnmath}
-        \[ \tn{ B_m : up=i } = \tn{ U_m^\dagger & A_m : up=i & U_{m+1} }. \]
+        \begin{align}
+            U_k U_k^\dagger & = \Id_{D_k^A}, \qquad U_k^\dagger U_k = \Id_{D_k^B}, \label{eq:seqanc_obc_cf_uniq_right} \\
+            \tn{ U_k^\dagger & \Lambda^A_k & U_k } & = \tn{ \Lambda^B_k }, \label{eq:seqanc_obc_cf_uniq_diag} \\
+            (U_k)_{\alpha\beta}\ne 0 & \implies \lambda^A_k(\alpha)=\lambda^B_k(\beta), \label{eq:seqanc_obc_cf_uniq_block} \\
+            \tn{ U_m^\dagger & A_m : up=i & U_{m+1} } & = \tn{ B_m : up=i }. \label{eq:seqanc_obc_cf_uniq_site}
+        \end{align}
     \end{tnmath}
     Thus the open-boundary canonical form is unique up to permutations and
     unitary rotations within degenerate Schmidt subspaces
@@ -1537,11 +1425,6 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
 \begin{proof}
     \leanok
     \uses{lem:seqanc_obc_canonical_factors,lem:obc_original_boundary_factors,lem:quadratic_canonical_obc_physical_ranks,lem:seqanc_obc_canonical_spectrum}
-    At each cut, both canonical forms factor the same matrix $M_k$ into a prefix
-    factor and a suffix factor with orthonormal rows. Comparing the two suffix
-    factors gives the unitary $U_k$; it carries one prefix factor to the other,
-    and all assertions follow from this.
-
     Lemma~\ref{lem:seqanc_obc_canonical_factors} gives
     $D_k^A=\operatorname{rank}_k c_A=\operatorname{rank}_k c_B=D_k^B$, and
     Lemma~\ref{lem:seqanc_obc_canonical_spectrum} identifies both weight
@@ -1549,32 +1432,26 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
     $P^B_k,H^B_k$ be the physical prefix and suffix factors of $A$ and $B$, and
     set $U_k = H^A_k (H^B_k)^\dagger$. Since
     $P^A_k H^A_k = M_k = P^B_k H^B_k$ by
-    Lemma~\ref{lem:obc_original_boundary_factors} and
-    $H^A_k (H^A_k)^\dagger=\Id$, $H^B_k (H^B_k)^\dagger=\Id$ by
-    Lemma~\ref{lem:seqanc_obc_canonical_factors},
-    \begin{align}
-        P^A_k U_k
-         & = (P^A_k H^A_k)(H^B_k)^\dagger
-        = P^B_k (H^B_k (H^B_k)^\dagger) = P^B_k,
-        \label{eq:seqanc_obc_cf_prefix_transport}
-    \end{align}
-    that is,
+    Lemma~\ref{lem:obc_original_boundary_factors}, (\ref{eq:seqanc_obc_cf_grams}) for $B$ gives
     \begin{tnmath}
-        \[ \tn{ P_k^A & U_k } = \tn{ P_k^A & H_k^A & (H_k^B)^\dagger } = \tn{ P_k^B & H_k^B & (H_k^B)^\dagger } = \tn{ P_k^B }, \]
+        \begin{align}
+            \tn{ P_k^A & U_k } & = \tn{ P_k^A & H_k^A & (H_k^B)^\dagger } \notag \\
+             & = \tn{ P_k^B & H_k^B & (H_k^B)^\dagger } = \tn{ P_k^B }, \label{eq:seqanc_obc_cf_prefix_transport}
+        \end{align}
     \end{tnmath}
     and symmetrically $P^B_k U_k^\dagger = P^A_k$. Therefore
     \begin{tnmath}
         \begin{align*}
-            \Lambda^A_k(U_kU_k^\dagger) & = \tn{ (P_k^A)^\dagger & P_k^A & U_k & U_k^\dagger } \\
-             & = \tn{ (P_k^A)^\dagger & P_k^B & U_k^\dagger } = \tn{ (P_k^A)^\dagger & P_k^A } = \Lambda^A_k,
+            \tn{ \Lambda_k^A & U_k & U_k^\dagger } & = \tn{ (P_k^A)^\dagger & P_k^A & U_k & U_k^\dagger } \\
+             & = \tn{ (P_k^A)^\dagger & P_k^B & U_k^\dagger } = \tn{ (P_k^A)^\dagger & P_k^A } = \tn{ \Lambda^A_k },
         \end{align*}
     \end{tnmath}
-    and cancelling the invertible positive-definite matrix $\Lambda^A_k$ gives
-    (\ref{eq:seqanc_obc_cf_uniq_right}); the same calculation with
-    $\Lambda^B_k$ gives~(\ref{eq:seqanc_obc_cf_uniq_left}).
-    Applying~(\ref{eq:seqanc_obc_cf_prefix_transport}) yields
+    and cancelling the invertible matrix $\Lambda^A_k$ gives the first equation
+    of (\ref{eq:seqanc_obc_cf_uniq_right}); the same calculation with
+    $\Lambda^B_k$ gives the second. By~(\ref{eq:seqanc_obc_cf_prefix_transport}),
     \begin{tnmath}
-        \[ U_k^\dagger\Lambda^A_kU_k = \tn{ U_k^\dagger & (P_k^A)^\dagger & P_k^A & U_k } = \tn{ (P_k^B)^\dagger & P_k^B } = \Lambda^B_k, \]
+        \[ \tn{ U_k^\dagger & \Lambda_k^A & U_k } = \tn{ U_k^\dagger & (P_k^A)^\dagger & P_k^A & U_k }
+            = \tn{ (P_k^B)^\dagger & P_k^B } = \tn{ \Lambda^B_k }, \]
     \end{tnmath}
     which is~(\ref{eq:seqanc_obc_cf_uniq_diag}). Multiplying on the left by
     $U_k$ gives $\Lambda^A_k U_k = U_k \Lambda^B_k$, whose $(\alpha,\beta)$
@@ -1598,8 +1475,7 @@ uniqueness up to unitary bond transformations respecting Schmidt degeneracies
 
 \section{Sequential generation without an ancilla}
 
-In the pictures of this section an operation on two sites has its inputs below and its outputs above, and thick lines are the
-sites that are finished.
+Time runs upwards in this section, and thick lines are the sites that are finished.
 
 \begin{tntensors}
     \tntype{operation}{left, up, right, down}
@@ -1625,11 +1501,8 @@ sites that are finished.
     $U^{[k]}$ the scheme is described by the vector $\chi_k$ on the first
     $k+1$ sites, defined by $\chi_1=U^{[1]}\ket{0,0}$ and
     \begin{tnmath}
-        \begin{align*}
-            \chi_k(\dots,i,\beta) = \tn{ \chi_k : wide=3, up_1[heavy], up_2=i, up_3=\beta & & }
-             & = \tn{ | : up[heavy], down[heavy] & U^{[k]} : up={i,\beta} & \\ \chi_{k-1} : wide=2, up_1[heavy] & & |0\rangle } \\
-             & = \sum_\alpha\langle i,\beta|U^{[k]}|\alpha,0\rangle\,\chi_{k-1}(\dots,\alpha),
-        \end{align*}
+        \[ \tn{ \chi_k : wide=3, up_1[heavy], up_2=i, up_3=\beta & & }
+            = \tn{ | : up[heavy], down[heavy] & U^{[k]} : up={i,\beta} & \\ \chi_{k-1} : wide=2, up_1[heavy] & & |0\rangle }, \]
     \end{tnmath}
     and the generated state is $\chi_{N-1}$. For $N=4$ it is the staircase
     \begin{tnmath}
@@ -1658,12 +1531,8 @@ sites that are finished.
 \end{lemma}
 \begin{proof}
     \leanok
-    Induction on $k$. For $k=1$, $U^{[1]}$ acts on sites $1$ and $2$ of
-    $\ket{0}^{\otimes N}$ and gives $U^{[1]}\ket{0,0}\otimes\ket{0}^{\otimes(N-2)}
-        =\ket{\chi_1}\otimes\ket{0}^{\otimes(N-2)}$. For $k\ge 2$, before
-    $U^{[k]}$ acts, the chain is
-    $\ket{\chi_{k-1}}\otimes\ket{0}\otimes\ket{0}^{\otimes(N-k-1)}$, with site $k+1$ in $\ket{0}$. The operation $U^{[k]}$ acts
-    on the last site of $\chi_{k-1}$ and on site $k+1$ only, so by the recursion of Definition~\ref{def:seqanc_no_ancilla}
+    For $k=1$ this is the definition of $\chi_1$. For $k\ge2$, by induction and
+    the recursion of Definition~\ref{def:seqanc_no_ancilla},
     \begin{tnmath}
         \[ \tn{ | : up[heavy], down[heavy] & U^{[k]} & & | : up[heavy], down[heavy] \\
                 \chi_{k-1} : wide=2, up_1[heavy] & & |0\rangle & |0\cdots0\rangle }
@@ -1686,13 +1555,13 @@ sites that are finished.
     $\widehat U^{[k]}$, started in $\ket{0}$, read out as the site at ket
     position $0$:
     \begin{tnmath}
-        \[ \psi(\sigma) = \bigl(A_0^{\sigma_1}\cdots A_{N-2}^{\sigma_{N-1}}|0\rangle\bigr)_{\sigma_0}
+        \[ \psi(\sigma)
             = \tn{ \llcorner : up=\sigma_0 & A_0 : up=\sigma_1 & \cdots & A_{N-2} : up=\sigma_{N-1} & |0\rangle }, \]
     \end{tnmath}
     with $A_p$ induced by $\widehat U^{[N-1-p]}$, so
     \begin{tnmath}
-        \[ (A_p^i)_{\beta\alpha} = \tn{ A_p : left=\beta, up=i, right=\alpha }
-            = \tn{ U^{[N-1-p]} : up={i,\beta} & \\ | : down=\alpha & |0\rangle } = \langle i,\beta|U^{[N-1-p]}|\alpha,0\rangle \]
+        \[ \tn{ A_p : left=\beta, up=i, right=\alpha }
+            = \tn{ U^{[N-1-p]} : up={i,\beta} & \\ | : down=\alpha & |0\rangle } \]
     \end{tnmath}
     \cite[Section~5.2]{PerezGarcia2007Matrix}.
 \end{lemma}
@@ -1700,8 +1569,7 @@ sites that are finished.
     \leanok
     Interchanging the outputs twice is the identity and permutes the rows of a
     unitary. The identity of states follows by induction on $N$ from the
-    recursion for $\chi_k$, since $\bra{\beta,i}\widehat U\ket{\alpha,0}
-        =\bra{i,\beta}U\ket{\alpha,0}$.
+    recursion for $\chi_k$.
 \end{proof}
 
 \begin{lemma}[An ancilla read out as a site]
@@ -1757,8 +1625,8 @@ sites that are finished.
     \leanok
     The ancilla passes $W$ before $U$,
     \begin{tnmath}
-        \[ \langle\alpha,i|U(W\otimes\Id)|\beta,0\rangle = \tn{ U : left=\alpha, up=i & W : right=\beta \\ |0\rangle & }
-            = \tn{ A : left=\alpha, up=i & W : right=\beta } = (A^iW)_{\alpha\beta}, \]
+        \[ \tn{ U : left=\alpha, up=i & W : right=\beta \\ |0\rangle & }
+            = \tn{ A : left=\alpha, up=i & W : right=\beta }, \]
     \end{tnmath}
     and the first operation stands last in the ordered product, next to $\ket{\varphi}$.
 \end{proof}
@@ -1796,13 +1664,10 @@ sites that are finished.
 
 \section{Preparation by a staircase of local gates}
 
-Encoding the bond index in the configurations of $k$ sites turns the scheme
-with an ancilla into a circuit on the chain itself: the ancilla becomes a
-register of $k$ sites that moves one site to the left at each step, as in the
-sequential circuit of~\cite[eq.~(14) and paragraph ``The sequential-RG
-    circuit'']{Malz2024Preparation}.
-
-In the pictures of this section $e$ is the vector $\ket{e(x)}$ of $r$ sites with the bond level $x$ on its right side.
+The ancilla becomes a register of $k$ sites of the chain itself, which moves one
+site to the left at each step~\cite[eq.~(14) and paragraph ``The sequential-RG
+    circuit'']{Malz2024Preparation}. The vector $\ket{e(x)}$ of $r$ sites is
+drawn as $e$ with the bond level $x$ on its right.
 
 \begin{tntensors}
     \tntype{prefix}{up, right}[taper-right]
