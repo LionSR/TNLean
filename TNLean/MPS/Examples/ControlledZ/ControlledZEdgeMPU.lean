@@ -33,7 +33,8 @@ The three-site-blocked conjugation of 2-local translation-invariant Hamiltonians
 `edgeMPU` is in `ControlledZEdgeHamiltonianConjugation`.
 
 ## References
-* Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
+* The commuting-gate matrix product unitaries of this module are not in Stephen,
+  arXiv:2404.15883; they are this library's own construction.
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
 
@@ -53,7 +54,7 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero Matrix.trace_eq_zero
 /-! ### Projector-unitary data, bond-2 MPO tensor, and two-site gates -/
 
 /-- Orthogonal projector pair `Q₀ + Q₁ = 1` commuting with a unitary `Φ` on `Fin d`, specifying
-the commuting-gate matrix product unitary `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+the commuting-gate matrix product unitary `edgeMPU Q₀ Q₁ Φ`. -/
 structure EdgeMPUData (d : ℕ) where
   /-- Control-zero orthogonal projector. -/
   Q₀ : Matrix (Fin d) (Fin d) ℂ
@@ -90,18 +91,17 @@ def edgeMat {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (l r : Fin 2) 
 
 /-- Bond-2 commuting-gate matrix product unitary for orthogonal projectors `Q₀, Q₁` and a
 commuting unitary `Φ`, generating `∏_k (Q_{0,k} ⊗ I_{k+1} + Q_{1,k} ⊗ Φ_{k+1})` on periodic
-chains (`arXiv:2404.15883`, §6.3). -/
+chains. -/
 def edgeMPU {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor d 2 :=
   fun p ↦ Matrix.of fun l r : Fin 2 ↦ edgeMat Q₀ Q₁ Φ l r p.1 p.2
 
-/-- Entry formula for `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+/-- Entry formula for `edgeMPU Q₀ Q₁ Φ`. -/
 theorem edgeMPU_apply {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d)
     (l r : Fin 2) : edgeMPU Q₀ Q₁ Φ (i, j) l r =
       ((if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else Φ) *
         (if r = 0 then Q₀ else Q₁)) i j := rfl
 
-/-- Two-site controlled gate `Q₀ ⊗ I + Q₁ ⊗ Φ` associated with `edgeMPU Q₀ Q₁ Φ`
-(`arXiv:2404.15883`, §6.3). -/
+/-- Two-site controlled gate `Q₀ ⊗ I + Q₁ ⊗ Φ` associated with `edgeMPU Q₀ Q₁ Φ`. -/
 def edgeGate2 {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor.ChainOperator d 2 :=
   ∑ c : Fin 2, Matrix.piKronecker fun i : Fin 2 ↦
     if i = 0 then (if c = 0 then Q₀ else Q₁) else (if c = 0 then 1 else Φ)
@@ -111,7 +111,7 @@ private lemma piKronecker_conjTranspose' {ν : Type*} [Fintype ν] {ι : ν → 
     (Matrix.piKronecker m)ᴴ = Matrix.piKronecker (fun k ↦ (m k)ᴴ) := by
   ext σ τ; simp [Matrix.conjTranspose_apply, Matrix.piKronecker_apply, star_prod]
 
-/-- The two-site controlled gate `edgeGate2` is unitary (`arXiv:2404.15883`, §6.3). -/
+/-- The two-site controlled gate `edgeGate2` is unitary. -/
 theorem edgeGate2_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     edgeGate2 ed.Q₀ ed.Q₁ ed.Φ ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, edgeGate2,
@@ -207,7 +207,7 @@ private lemma commute_placeAlong_edgeGate2_gen {d M : ℕ} [NeZero M] (h2M : 2 �
 
 /-- Periodic gate-product factorization of `edgeMPU`: on every ring of length `M ≥ 2`,
 `mpo (edgeMPU Q₀ Q₁ Φ) M` equals the product of the `M` commuting two-site gates
-`placeAlong (ringWindow h2M a) (edgeGate2 Q₀ Q₁ Φ)` (`arXiv:2404.15883`, §6.3). -/
+`placeAlong (ringWindow h2M a) (edgeGate2 Q₀ Q₁ Φ)`. -/
 theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M = (List.ofFn fun a : Fin M ↦
       placeAlong (X := fun _ : Fin M ↦ Fin d) (ringWindow h2M a)
@@ -255,8 +255,7 @@ theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed
     Equiv.refl_apply, Function.comp_apply, Equiv.addRight_symm_apply]
   exact Finset.prod_congr rfl fun k _ ↦ by simp [sub_eq_add_neg, add_assoc]
 
-/-- The periodic operator `mpo (edgeMPU Q₀ Q₁ Φ) M` is unitary for every `M ≥ 2`
-(`arXiv:2404.15883`, §6.3). -/
+/-- The periodic operator `mpo (edgeMPU Q₀ Q₁ Φ) M` is unitary for every `M ≥ 2`. -/
 theorem mpo_edgeMPU_mem_unitaryGroup {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M ∈ Matrix.unitaryGroup (Fin M → Fin d) ℂ := by
   rw [mpo_edgeMPU_eq_prod_edgeGate2 h2M ed]
@@ -281,13 +280,13 @@ def edgeWin4Emb (k : Fin 3) : Fin 2 ↪ Fin 4 :=
     fun _ _ h ↦ Fin.ext (by simp [Fin.ext_iff] at h; omega)⟩
 
 /-- Three-gate four-site unitary `U_{0,1} U_{1,2} U_{2,3}` conjugating a central two-site operator
-under `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+under `edgeMPU Q₀ Q₁ Φ`. -/
 def edge4Op {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor.ChainOperator d 4 :=
   placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 0) (edgeGate2 Q₀ Q₁ Φ) *
     placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 1) (edgeGate2 Q₀ Q₁ Φ) *
     placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 2) (edgeGate2 Q₀ Q₁ Φ)
 
-/-- The four-site three-gate operator `edge4Op` is unitary (`arXiv:2404.15883`, §6.3). -/
+/-- The four-site three-gate operator `edge4Op` is unitary. -/
 theorem edge4Op_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     edge4Op ed.Q₀ ed.Q₁ ed.Φ ∈ Matrix.unitaryGroup (Fin 4 → Fin d) ℂ :=
   Submonoid.mul_mem _ (Submonoid.mul_mem _
@@ -295,8 +294,7 @@ theorem edge4Op_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     (placeAlong_mem_unitaryGroup _ (edgeGate2_mem_unitaryGroup ed)))
     (placeAlong_mem_unitaryGroup _ (edgeGate2_mem_unitaryGroup ed))
 
-/-- Exact four-site conjugation of a two-local ring operator by `edgeMPU Q₀ Q₁ Φ` for `M ≥ 6`
-(`arXiv:2404.15883`, §6.3). -/
+/-- Exact four-site conjugation of a two-local ring operator by `edgeMPU Q₀ Q₁ Φ` for `M ≥ 6`. -/
 theorem mpo_edgeMPU_conj_placeAlong_two {d M : ℕ} [NeZero M] (h6M : 6 ≤ M) (ed : EdgeMPUData d)
     (j : Fin M) (h : MPOTensor.ChainOperator d 2) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M *
@@ -388,7 +386,7 @@ theorem mpo_edgeMPU_conj_placeAlong_two {d M : ℕ} [NeZero M] (h6M : 6 ≤ M) (
 
 /-- Conjugating a uniform on-site product operator `U^{⊗ M}` (`M ≥ 2`) by `edgeMPU Q₀ Q₁ Φ`
 yields `mpo (edgeMPU Q₀ Q₁ Z) M * U^{⊗ M}` whenever `U` commutes with `Q₀, Q₁` and
-`Φ * U = Z * U * Φ` for a commuting unitary `Z` (`arXiv:2404.15883`, §6.3). -/
+`Φ * U = Z * U * Φ` for a commuting unitary `Z`. -/
 theorem mpo_edgeMPU_conj_piKronecker {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d)
     {U Z : Matrix (Fin d) (Fin d) ℂ}
     (hUQ0 : U * ed.Q₀ = ed.Q₀ * U) (hUQ1 : U * ed.Q₁ = ed.Q₁ * U)
@@ -509,8 +507,8 @@ private lemma mpo_physicalAdjointTensor_edgeMPU_mul {d : ℕ} (ed : EdgeMPUData 
 /-- **Normal MPS realization after acting by a bond-2 commuting-gate MPU**: for any normal MPS
 tensor `A` (`0 < D`) and any bond-2 commuting-gate MPU `edgeMPU ed.Q₀ ed.Q₁ ed.Φ`, there is
 a normal MPS tensor `B` of positive bond dimension `D' ≤ 2 * D` generating the exact same periodic
-vectors as `actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A` at every positive ring length
-(`arXiv:2404.15883`, §6.3). The periodic operators are unitary, so this is the case of `edgeMPU` in
+vectors as `actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A` at every positive ring length. The periodic
+operators are unitary, so this is the case of `edgeMPU` in
 `MPOTensor.exists_isNormal_sameMPV₂Pos_actTensor`. -/
 theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) (ed : EdgeMPUData d) :
