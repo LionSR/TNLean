@@ -222,27 +222,6 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717, and
 arXiv:1606.00608, lines 318–344.
 -/
 
-/-- The tensor-power on-site unitary representation in the blocked physical
-coordinates. Source context: arXiv:1606.00608, lines 318–344. -/
-noncomputable def blockUnitaryPhysicalAction
-    {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
-    (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
-    G →* Matrix.unitaryGroup (Fin L → α) ℂ where
-  toFun g := ⟨Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ),
-    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ (U g).property⟩
-  map_one' := by
-    apply Subtype.ext
-    change (Matrix.piKronecker fun _ : Fin L ↦ (U 1 : Matrix α α ℂ)) = 1
-    rw [map_one]
-    exact Matrix.piKronecker_one
-  map_mul' g h := by
-    apply Subtype.ext
-    change (Matrix.piKronecker fun _ : Fin L ↦ (U (g * h) : Matrix α α ℂ)) =
-      (Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ)) *
-        (Matrix.piKronecker fun _ : Fin L ↦ (U h : Matrix α α ℂ))
-    rw [map_mul]
-    exact (Matrix.piKronecker_mul _ _).symm
-
 /-- A unitary projective virtual action implements the blocked on-site
 symmetry with exactly the same factor system. Source context:
 arXiv:1010.3732, Appendix C, lines 2653–2717. -/
