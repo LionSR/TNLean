@@ -1988,19 +1988,6 @@ The finite-leaf estimates below follow the charge-energy argument in
     and $8Km\le L$.
 \end{proof}
 
-\begin{lemma}[Quadratic volume of the compact collar]
-    \label{thm:al_scan_compact_quadratic_volume}
-    \lean{ManyBody.card_filter_ambientDepth_le_quadratic}
-    \leanok
-    \uses{thm:al_scan_ambient_rows}
-    If $T\ne\varnothing$, $L\le n$, $|T|\le Cn^2$, and
-    $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), then
-    $|A\cap T_L|\le(C+1)n^2$.
-\end{lemma}
-\begin{proof}\leanok
-    Summing layers gives $|A\cap T_L|\le|T_L|\le|T|+nL\le(C+1)n^2$.
-\end{proof}
-
 \begin{lemma}[Positive rounded band count]
     \label{thm:al_scan_positive_source_bands}
     \lean{TNLean.PEPS.AreaLaw.Scan.one_le_source_bandCount_of_threshold_le}

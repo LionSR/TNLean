@@ -115,9 +115,13 @@
 \begin{proof}
     \leanok
     \uses{thm:aklv_reference_scaled_low_cluster,thm:chain_positive_nearest_neighbor_gap_upper}
-    Repeat the proofs of Lemmas~\ref{thm:aklv_logarithmic_robustness}
-    and~\ref{thm:aklv_physical_robustness}, replacing the spectral
-    comparison by Lemma~\ref{thm:aklv_reference_scaled_low_cluster}.
+    As in the proof of Lemma~\ref{thm:aklv_logarithmic_robustness}, $q\ge2$ and
+    $g\le1$, and for $t\ge T(g)$ and $\tau=e^{-t/16}$ one has $0<\tau\le1$ and
+    $t\ge\Theta(g,\tau)$. Lemma~\ref{thm:aklv_reference_scaled_low_cluster} at
+    the cuts $a+1,a+s$ then gives the gap $9g/10$ and squared phase error
+    $\tau/100$. Since $E_0\ge0$, the threshold
+    (\ref{eq:aklv_physical_polynomial_threshold}) is at least
+    $1024/g\ge T(g)$.
 \end{proof}
 
 % The original nearest-neighbour/norm-one context is retained from source

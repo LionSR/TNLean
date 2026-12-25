@@ -4332,8 +4332,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   [immutable manuscript](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/04-compression.tex#L565-L588).
 - **Sanctioned bridges:** `card_pairSampleLabels` gives `choose n 2` sample
   links at a gate of arity `n`; `card_gateLinkLabels` gives `n - 1 + choose n 2`
-  total labels when the star root participates. `card_distributedLinkParties`
-  proves two distinct endpoints. `distributedLinkParties_subset` and
+  total labels when the star root participates. `distributedLinkParties_subset` and
   `exists_common_gate_of_mem_distributedLinkParties` derive original-gate
   locality. `card_incidentDistributedLinks_le` gives degree at most
   `2 * b * (b - 1)` from gate arity at most `b` and whole-lifetime participation
@@ -4640,22 +4639,6 @@ source's Proposition 4.1.
   lemma itself permits arbitrary real C and e. The final shell theorem
   assumes the pointwise safe-box estimate and derives the selected squares'
   safety and covering; it does not prove the physical exponent improvement.
-
-## Initial-exponent entropy of safe rectangles
-
-- **Declaration:** `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow`.
-- **Meaning:** for fixed q ≥ 1, R, J ≥ 0 and Δ > 0, one nonnegative constant
-  C and one exponent 0 < e₀ < 1 bound the physical entropy of every safe
-  rectangle. These witnesses precede the safety parameter D₀ > 2R + 10, domain,
-  Hamiltonian, energy, ground vector, cut and rectangle.
-- **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
-  Proposition 3.3, 02-initial.tex, lines 590–604, and the proof of
-  Proposition 9.5, 08-scanner.tex, lines 717–729, at
-  openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-- **Scope:** the safe-rectangle estimate is obtained from the original
-  gapped ground state. This is the initial existential-exponent consequence;
-  the arbitrary-exponent estimate and physical exponent improvement remain
-  separate results.
 
 ## Fixed-scale replica limit in the entropy bootstrap
 
@@ -5085,9 +5068,9 @@ and
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `Matrix.IsRowBorderedSkewThree S` | A subspace `S ≤ M_4(ℂ)` is left-right equivalent (`P * M * Q`) to row-bordered `3 × 3` skew-symmetric matrices (last column zero in the top three rows, top-left `3 × 3` block skew-symmetric and surjective onto `Skew_3(ℂ)`, and nonzero `(3, 3)` entry realized in `S`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. One of the two non-compressed irreducible singular classes in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_fin_four`), whose proof does not use the classification. |
+| `Matrix.IsRowBorderedSkewThree S` | A subspace `S ≤ M_4(ℂ)` is left-right equivalent (`P * M * Q`) to row-bordered `3 × 3` skew-symmetric matrices (last column zero in the top three rows, top-left `3 × 3` block skew-symmetric and surjective onto `Skew_3(ℂ)`, and nonzero `(3, 3)` entry realized in `S`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. One of the two non-compressed irreducible singular classes in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_le_four`), whose proof does not use the classification. |
 | `Matrix.IsRowBorderedSkewThreeRect L` | A rectangular subspace `L ≤ M_{4 × n}(ℂ)` has `n ≥ 3` and is left-right equivalent (`N = P * M * Q`) to row-bordered `3 × 3` skew-symmetric matrices padded by zero columns (`N i j = 0` for `i ≥ 1, j ≥ 3`, `N 1 0 = N 3 2`, `N 2 0 = -N 3 1`, `N 1 1 = N 2 2`, `N 1 2 = N 2 1 = N 3 0 = 0`, and `(N 3 1, N 3 2, N 1 1) : L → ℂ³` surjective) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Defined in `RowBorderedSkewRect.lean`. Non-compressed branch of `Matrix.rank_le_three_four_by_ge_five_classification` (`RectRankThreeFourByGeFive.lean`); left-right invariant (`Matrix.IsRowBorderedSkewThreeRect.of_mul_left_right`), and eliminated across paired `(S, Sᵀ)` actions via `Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two` to yield `Matrix.five_le_finrank_pow_of_irreducible` and unconditional ququart (`d ≤ 4`) Theorem 4.1 across every bond dimension `D ∈ ℕ` (`QuquartRootRank.lean`). |
-| `Matrix.IsKoszulSubspace S` | A subspace `S ≤ M_4(ℂ)` admits a linear isomorphism `φ : (Fin 4 → ℂ) ≃ₗ[ℂ] S` satisfying `(φ x).1 *ᵥ x = 0` for every `x : Fin 4 → ℂ` (equivalently `(φ x) y = -(φ y) x`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Second non-compressed irreducible singular class in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_fin_four`), whose proof does not use the classification. |
+| `Matrix.IsKoszulSubspace S` | A subspace `S ≤ M_4(ℂ)` admits a linear isomorphism `φ : (Fin 4 → ℂ) ≃ₗ[ℂ] S` satisfying `(φ x).1 *ᵥ x = 0` for every `x : Fin 4 → ℂ` (equivalently `(φ x) y = -(φ y) x`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Second non-compressed irreducible singular class in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_le_four`), whose proof does not use the classification. |
 | `Matrix.wordExpand S K p` | For `S, K ≤ R` in a `ℂ`-algebra `R` and `p : ℕ`, the length-`p` word-insertion subspace `⨆ a : Fin p, S ^ a.1 * K * S ^ (p - 1 - a.1)` (equal to `S ^ p` when `K = S` and `0 < p`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Inductive multi-block lifting operator (`Matrix.finrank_le_wordExpand_pi`). |
 | `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible subspaces sending a subspace `U` with `2 ≤ dim U < d ≤ dim U + 2` into a line (`Matrix.hasWordExpansion_of_compressed_line`, `LineCompression.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
 

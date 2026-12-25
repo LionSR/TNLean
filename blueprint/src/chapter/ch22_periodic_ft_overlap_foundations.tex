@@ -106,6 +106,39 @@
     adjoint-transfer relation.
 \end{definition}
 
+\begin{lemma}[Sectors of an off-diagonal decomposition]
+    \label{lem:cyclic_sector_decomp_sectors}
+    \lean{MPSTensor.IsCyclicSectorDecompWith.corner_one,
+        MPSTensor.IsCyclicSectorDecomp.isLeftCanonical_blocks,
+        MPSTensor.IsCyclicSectorDecomp.dim_ne_zero,
+        MPSTensor.IsCyclicSectorDecomp.sameMPV}
+    \leanok
+    \uses{def:cyclic_sector_decomp}
+    Let $(C_k)_{k=0}^{m-1}$ be an off-diagonal decomposition of $A^{(m)}$ with
+    projections $P_k$ and corner isomorphisms $\varphi_k$. Then
+    $\varphi_k(\Id)=P_k$, and $A^{(m)}$ and $\bigoplus_kC_k$, with unit weights,
+    generate the same vectors at every length. If $D\ne0$, every $C_k$ has
+    nonzero bond dimension. If $A$ is left-canonical, so is every $C_k$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since $\varphi_k$ is multiplicative and onto the corner of $P_k$, the element
+    $\varphi_k(\Id)$ is a left identity of that corner, which contains $P_k$; hence
+    $\varphi_k(\Id)=\varphi_k(\Id)P_k=P_k$. Summing
+    $V^{(N)}(C_k)_\sigma=\tr(P_k(A^{(m)})^\sigma)$ over $k$ and using $\sum_kP_k=\Id$
+    gives $V^{(N)}(A^{(m)})_\sigma$. The cyclic relation and $\sum_kP_k=\Id\ne0$
+    make every $P_k$ nonzero, while a sector of dimension zero would have
+    $P_k=\varphi_k(\Id)=0$. Finally, applying the intertwining identity to $\Id$
+    gives
+    $\varphi_k(\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha)
+        =\sum_\alpha(P_kA^{(m)}_\alpha)^\dagger P_k(P_kA^{(m)}_\alpha)
+        =\sum_\alpha(A^{(m)}_\alpha)^\dagger A^{(m)}_\alpha P_k=P_k$,
+    because the blocked letters commute with $P_k$ and $A^{(m)}$ is
+    left-canonical; injectivity of $\varphi_k$ gives
+    $\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha=\Id$.
+\end{proof}
+
 \begin{lemma}[Single-site cyclic grading]
     \label{thm:offdiag_shift_adjoint_cyclic_shift}
     \lean{MPSTensor.offDiag_shift_of_adjoint_cyclic_shift}

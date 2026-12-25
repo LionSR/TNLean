@@ -42,17 +42,3 @@ applies before taking the minimum.
     gives the reverse inequality. No regularity of the minimizing tuples
     is needed.
 \end{proof}
-
-\begin{lemma}[Absolute continuity of the logarithmic minimum]
-    \label{thm:peps_patch_log_minimum_absolutely_continuous}
-    \lean{ManyBody.absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg}
-    \leanok
-    \uses{def:peps_regularized_patch_minimum}
-    Under the same hypotheses, $\log N$ is absolutely continuous on $[0,T]$.
-    This includes $T=0$ and $\kappa=0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_patch_log_minimum_lipschitz}
-    A Lipschitz function on a compact real interval is absolutely continuous.
-    Since $T\ge0$, the interval with endpoints $0$ and $T$ is $[0,T]$.
-\end{proof}

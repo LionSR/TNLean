@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 Assembles the elementary algebraic classification of all-singular complex matrix subspaces
 `S ⊆ M_4(ℂ)`, met in the study of the `D = 4` root ranks of
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818. The
-root-rank bound itself does not use it: see `Matrix.hasWordExpansion_of_irreducible_fin_four`.
+root-rank bound itself does not use it: see `Matrix.hasWordExpansion_of_irreducible_le_four`.
 
 1. `Matrix.allSingular_rank_three_dim_v_eq_three_fin_four`: transpose branch (`dim range(v) = 3`).
 2. `Matrix.allSingular_rank_le_two_of_no_rank_three_fin_four`: rank-`≤ 2` reduction when an
