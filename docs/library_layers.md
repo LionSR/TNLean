@@ -290,7 +290,7 @@ excluded from the root import and from the checks. It holds three counterexample
 | Directory | Objects |
 |---|---|
 | `MPS/AreaLaw/Approximation` | polynomial MPS approximation of gapped ground states on the chain and on strips |
-| `MPS/AreaLaw/Chain` | sites, intervals, neighbourhoods and finite integer domains of the chain; finite-range interactions, their counts and budgets, splittings at a cut and their commutators, doubled and swapped Hamiltonians, range-one Hamiltonians, imaginary-time conjugation, Lieb–Robinson bounds, gap upper bounds, five consecutive regions, strip geometry |
+| `MPS/AreaLaw/Chain` | sites, intervals, neighbourhoods and finite integer domains of the chain; finite-range interactions, their counts and budgets, splittings at a cut and their commutators, doubled and swapped Hamiltonians, range-one Hamiltonians, imaginary-time conjugation, Lieb–Robinson bounds, gap upper bounds, five consecutive regions, three-region supports, two-window families, strip geometry |
 | `MPS/AreaLaw/ChebyshevAGSP` | the area law and sharp MPS approximation from the Chebyshev approximate ground-state projector of the truncated chain (normalization, clipping, robustness, filters, changing-target sequence, accuracy windows) |
 | `MPS/AreaLaw/ChebyshevAGSP/FrustrationFree` | the frustration-free case (exterior clipping, filter, entropy, MPS approximation) |
 | `MPS/AreaLaw/ChebyshevAGSP/SchmidtRank` | operator Schmidt rank of the Chebyshev filter at a cut (window families, frequency decompositions, polynomial rank) |
@@ -315,7 +315,7 @@ excluded from the root import and from the checks. It holds three counterexample
 | `MPS/AreaLaw/LowEnergyAlgorithm/LowDensity` | low-density spectra: dyadic and regional families, entropy and dimension bounds, sampled trees, MPS bases and approximations |
 | `MPS/AreaLaw/LowEnergyAlgorithm/MPO` | matrix product operators for local sums, cluster truncations, heat operators, soft truncations; retained cores, trace slices, interval transport, middle and closing polynomial families |
 | `MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram` | the low-energy algorithms as query programs: oracles, specifications, query counts and declared-cost bounds |
-| `MPS/AreaLaw/LowEnergyAlgorithm/RegionalFactors` | three-region supports and factorizations, selected middle data, regional slices, family cardinalities |
+| `MPS/AreaLaw/LowEnergyAlgorithm/RegionalFactors` | factorizations in three regions, selected middle data, regional slices, family cardinalities |
 | `MPS/AreaLaw/LowEnergyAlgorithm/SoftTruncation` | soft truncation of regional Hamiltonians: residuals, closeness, clusters, five-region soft Hamiltonians and their MPO representation |
 | `MPS/AreaLaw/LowEnergyAlgorithm/Truncation` | hard truncation of regional Hamiltonians, five-region residuals and low clusters, regional ground energies and exponential moments, good projectors, the gap bound for degenerate ground spaces |
 | `MPS/AreaLaw/ProjectorFactorization` | the area law and MPS approximation obtained from the approximate factorization of the ground-state projector across a cut (Lieb–Robinson localization, three-way splitting, interaction picture, Gaussian time average, doubling, relative-entropy gain, Schmidt-diagonal correlations) |
