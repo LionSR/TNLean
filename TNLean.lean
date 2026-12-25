@@ -1668,6 +1668,7 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.ChainObservables
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.CornerIsometry
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.FinitelyCorrelatedState
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.HalfChainLetters
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.MatsuiTheorem
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureRepresentation
