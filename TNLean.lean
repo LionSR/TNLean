@@ -823,6 +823,8 @@ public import TNLean.MPS.Examples.SU24.SU24TYPentagon
 public import TNLean.MPS.Examples.SU24.SU24TYPentagonIntegerSpin
 public import TNLean.MPS.Examples.Shift
 public import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
+public import TNLean.MPS.Examples.Shift.RingShiftCircuit
+public import TNLean.MPS.Examples.Shift.RingShiftLift
 public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
