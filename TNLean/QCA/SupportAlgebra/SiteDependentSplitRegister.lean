@@ -468,90 +468,66 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
         ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (aL', sL'), eR.symm (aR', sR'))) = _
     rw [hlocEq]; rfl
   rw [hEval, ManyBody.subregionPlace_apply]
-  have hProjL : ∀ (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
+  -- The value of a configuration at a register, by the part of the region containing it.
+  have hcfg (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
       (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
-      (s : {w // w ∈ splitLsub}),
-      cfg xL yL xR yR
-        ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_left _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
-        if hs : s.val ∈ splitActL then xL ⟨s.val, hs⟩
-        else yL ⟨s.val, Finset.mem_sdiff.mpr ⟨s.property, hs⟩⟩ := by
-    intro xL yL xR yR s
-    have h1 : cfg xL yL xR yR
-        ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_left _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
-        regionSubcellEquiv p q c (SpinChain.leftPair 0) (eL.symm (xL, yL)) s := by
-      simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv,
-        (Finset.mem_product.mp s.property).1]
-    rw [h1]
-    have h2 : regionSubcellEquiv p q c (SpinChain.leftPair 0) (eL.symm (xL, yL)) =
-        (Equiv.cast (congrArg (SubConfig p q c) splitLU)).symm
-          ((ManyBody.regionUnionEquiv Finset.disjoint_sdiff).symm (xL, yL)) := by
-      simp [eL, splitEquivL]
-    rw [h2, cast_subConfig_apply splitLU]; rfl
-  have hProjR : ∀ (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
-      (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
-      (s : {w // w ∈ splitRsub}),
-      cfg xL yL xR yR
-        ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_right _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
-        if hs : s.val ∈ splitActR then xR ⟨s.val, hs⟩
-        else yR ⟨s.val, Finset.mem_sdiff.mpr ⟨s.property, hs⟩⟩ := by
-    intro xL yL xR yR s
-    have hnotL := hLP.notMem_of_mem_right_finset (Finset.mem_product.mp s.property).1
-    have h1 : cfg xL yL xR yR
-        ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_right _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
-        regionSubcellEquiv p q c (SpinChain.rightPair 0) (eR.symm (xR, yR)) s := by
-      simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv, hnotL]
-    rw [h1]
-    have h2 : regionSubcellEquiv p q c (SpinChain.rightPair 0) (eR.symm (xR, yR)) =
-        (Equiv.cast (congrArg (SubConfig p q c) splitRU)).symm
-          ((ManyBody.regionUnionEquiv Finset.disjoint_sdiff).symm (xR, yR)) := by
-      simp [eR, splitEquivR]
-    rw [h2, cast_subConfig_apply splitRU]; rfl
+      (s : {t // t ∈ (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0) ×ˢ
+        (Finset.univ : Finset (Fin 3))}) :
+      cfg xL yL xR yR s =
+        if hL : s.val ∈ splitLsub then
+          if hs : s.val ∈ splitActL then xL ⟨s, hs⟩ else yL ⟨s, Finset.mem_sdiff.mpr ⟨hL, hs⟩⟩
+        else
+          have hR : s.val ∈ splitRsub := Finset.mem_product.mpr
+            ⟨(Finset.mem_union.mp (Finset.mem_product.mp s.property).1).resolve_left fun h ↦
+              hL (Finset.mem_product.mpr ⟨h, Finset.mem_univ _⟩), Finset.mem_univ _⟩
+          if hs : s.val ∈ splitActR then xR ⟨s, hs⟩
+            else yR ⟨s, Finset.mem_sdiff.mpr ⟨hR, hs⟩⟩ := by
+    by_cases hL : s.val.1 ∈ SpinChain.leftPair 0
+    · have hs : s.val ∈ splitLsub := Finset.mem_product.mpr ⟨hL, Finset.mem_univ _⟩
+      rw [dite_eq_left hs]
+      trans regionSubcellEquiv p q c (SpinChain.leftPair 0) (eL.symm (xL, yL)) ⟨s, hs⟩
+      · simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv, hL]
+      · simp only [eL, splitEquivL, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+        exact cast_subConfig_apply splitLU _ _
+    · have hs : s.val ∉ splitLsub := fun h ↦ hL (Finset.mem_product.mp h).1
+      have hR : s.val ∈ splitRsub := Finset.mem_product.mpr
+        ⟨(Finset.mem_union.mp (Finset.mem_product.mp s.property).1).resolve_left hL,
+          Finset.mem_univ _⟩
+      rw [dite_eq_right hs]
+      trans regionSubcellEquiv p q c (SpinChain.rightPair 0) (eR.symm (xR, yR)) ⟨s, hR⟩
+      · simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv, hL]
+      · simp only [eR, splitEquivR, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+        exact cast_subConfig_apply splitRU _ _
+  have hdisj : ∀ s ∈ splitActR, s ∉ splitLsub := by decide
+  have hdisj' : ∀ s ∈ splitSpecR, s ∉ splitLsub := by decide
   have hCond : (∀ w : {t // t ∈ (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0) ×ˢ Finset.univ},
       w.val ∉ splitActL ∪ splitActR → u w = v w) ↔ sL = sL' ∧ sR = sR' := by
     constructor
-    · intro h; refine ⟨funext fun s ↦ ?_, funext fun s ↦ ?_⟩
-      · have hsL := (Finset.mem_sdiff.mp s.property).1
-        have hsNotL := (Finset.mem_sdiff.mp s.property).2
-        have hsNotR : s.val ∉ splitActR := fun hm ↦ hLP.notMem_of_mem_left_finset
-          (Finset.mem_product.mp hsL).1 (Finset.mem_product.mp (splitActR_subset hm)).1
-        have hEq := h ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_left _ (Finset.mem_product.mp hsL).1, Finset.mem_univ _⟩⟩
-          (by simp only [Finset.mem_union, not_or]; exact ⟨hsNotL, hsNotR⟩)
-        simpa only [u, v, hProjL _ _ _ _ ⟨s.val, hsL⟩, hsNotL, ↓reduceDIte] using hEq
-      · have hsR := (Finset.mem_sdiff.mp s.property).1
-        have hsNotR := (Finset.mem_sdiff.mp s.property).2
-        have hsNotL : s.val ∉ splitActL := fun hm ↦ hLP.notMem_of_mem_right_finset
-          (Finset.mem_product.mp hsR).1 (Finset.mem_product.mp (splitActL_subset hm)).1
-        have hEq := h ⟨s.val, Finset.mem_product.mpr
-          ⟨Finset.mem_union_right _ (Finset.mem_product.mp hsR).1, Finset.mem_univ _⟩⟩
-          (by simp only [Finset.mem_union, not_or]; exact ⟨hsNotL, hsNotR⟩)
-        simpa only [u, v, hProjR _ _ _ _ ⟨s.val, hsR⟩, hsNotR, ↓reduceDIte] using hEq
+    · refine fun h ↦ ⟨funext fun s ↦ ?_, funext fun s ↦ ?_⟩
+      · obtain ⟨hsL, hs⟩ := Finset.mem_sdiff.mp s.property
+        have := h ⟨s, Finset.product_subset_product_left Finset.subset_union_left hsL⟩
+          fun hm ↦ (Finset.mem_union.mp hm).elim hs fun hR ↦ hdisj _ hR hsL
+        simpa only [u, v, hcfg, dite_eq_left hsL, dite_eq_right hs] using this
+      · obtain ⟨hsR, hs⟩ := Finset.mem_sdiff.mp s.property
+        have hsL := hdisj' _ s.property
+        have := h ⟨s, Finset.product_subset_product_left Finset.subset_union_right hsR⟩
+          fun hm ↦ (Finset.mem_union.mp hm).elim (fun hL ↦ hsL (splitActL_subset hL)) hs
+        simpa only [u, v, hcfg, dite_eq_right hsL, dite_eq_right hs] using this
     · rintro ⟨rfl, rfl⟩ w hw
-      dsimp only [u, v]
-      rcases Finset.mem_union.mp (Finset.mem_product.mp w.property).1 with hwL | hwR
-      · have hw1 : w.val ∈ splitLsub := Finset.mem_product.mpr ⟨hwL, Finset.mem_univ _⟩
-        have hw2 : w.val ∉ splitActL := fun hm ↦ hw (Finset.mem_union_left _ hm)
-        rw [hProjL aL sL aR sR ⟨w.val, hw1⟩, hProjL aL' sL aR' sR ⟨w.val, hw1⟩]
-        simp only [hw2, ↓reduceDIte]
-      · have hw1 : w.val ∈ splitRsub := Finset.mem_product.mpr ⟨hwR, Finset.mem_univ _⟩
-        have hw2 : w.val ∉ splitActR := fun hm ↦ hw (Finset.mem_union_right _ hm)
-        rw [hProjR aL sL aR sR ⟨w.val, hw1⟩, hProjR aL' sL aR' sR ⟨w.val, hw1⟩]
-        simp only [hw2, ↓reduceDIte]
+      rw [Finset.mem_union, not_or] at hw
+      simp only [u, v, hcfg, dite_eq_right hw.1, dite_eq_right hw.2]
   have hAct (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
       (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
       (w : {t // t ∈ splitActL ∪ splitActR}) :
       cfg xL yL xR yR ⟨w.val, splitActLR_subset w.property⟩ =
         (ManyBody.regionUnionEquiv splitDisjointLR).symm (xL, xR) w := by
+    rw [hcfg]
     by_cases hw : w.val ∈ splitActL
-    · rw [hProjL xL yL xR yR ⟨w.val, splitActL_subset hw⟩]
-      simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, ↓reduceDIte]
+    · simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, dite_eq_left hw,
+        dite_eq_left (splitActL_subset hw)]
     · have hwR : w.val ∈ splitActR := (Finset.mem_union.mp w.property).resolve_left hw
-      rw [hProjR xL yL xR yR ⟨w.val, splitActR_subset hwR⟩]
-      simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, hwR, ↓reduceDIte]
+      simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, dite_eq_right hw,
+        dite_eq_left hwR, dite_eq_right (hdisj _ hwR)]
   exact if_congr hCond
     (congrArg₂ _ (funext (hAct aL sL aR sR)) (funext (hAct aL' sL' aR' sR'))) rfl
 
