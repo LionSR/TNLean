@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ActiveConfigurationGap
+public import TNLean.Algebra.AlmostOrthonormal
 public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
@@ -435,6 +436,7 @@ public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.CanonicalFormBlocking
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.FixedSpace
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
@@ -754,6 +756,7 @@ public import TNLean.MPS.Examples.MultiBlock.WeightedCounterexamples
 public import TNLean.MPS.Examples.MultiBlock.Worked
 public import TNLean.MPS.Examples.MultiBlock.WorkedAdaptedBasis
 public import TNLean.MPS.Examples.Neel
+public import TNLean.MPS.Examples.NeelVector
 public import TNLean.MPS.Examples.NonCartesianSectors
 public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelAmbientCounterexample
 public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
@@ -981,8 +984,10 @@ public import TNLean.MPS.FundamentalTheorem.OperatorProduct.LetterBialgebra
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.FundamentalTheorem.Periodic.BlockedNonrepetition
 public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Periodic.NoCanonicalForm
 public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
