@@ -1,9 +1,9 @@
 \section{The original adjacent-pair Hamiltonian}
 \label{sec:huang_positive_chain}
 
-The original positive adjacent-pair model of \cite{Landau2015Polynomial}, also used
+The positive adjacent-pair model of \cite{Landau2015Polynomial}, also used
 in \cite[Section~5.4]{Huang2015GroundState}, is a special case of the finite-range
-chain model. The following identification preserves its operator exactly.
+chain model.
 
 \begin{lemma}[Distinct adjacent-pair supports]
     \label{thm:huang_adjacent_supports}
@@ -59,11 +59,8 @@ chain model. The following identification preserves its operator exactly.
 \end{lemma}
 \begin{proof}
     \leanok
-    Injectivity makes the assignment well-defined. A zero term has all the
-    stated properties. An assigned term inherits its support and positive
-    contraction inequalities; these imply Hermiticity and the norm bound.
-    A singleton cannot be an adjacent-pair support because their cardinalities
-    differ.
+    A zero term has all the stated properties, and an assigned term inherits
+    support and positivity from $h_i$. A singleton is not an adjacent pair.
 \end{proof}
 
 \begin{lemma}[Equality of the Hamiltonian operators]
@@ -77,7 +74,6 @@ chain model. The following identification preserves its operator exactly.
 \end{lemma}
 \begin{proof}
     \leanok
-    Restrict the support sum to the image of the injective edge-support map;
-    every term outside this image is zero. Reindexing the remaining finite sum
-    by the original edges gives the asserted identity.
+    Terms outside the image of $i\mapsto\{i,i+1\}$ vanish, and the map is
+    injective.
 \end{proof}
