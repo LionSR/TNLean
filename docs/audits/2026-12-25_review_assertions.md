@@ -17,9 +17,9 @@ the signature before starting work on one of them.
 | 644–1069 | tangent space, boundary theory, fixed points | 29 | 13 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
-| 1710–2320 | formal results | 49 | 11 | 19 | 8 | 6 |
+| 1710–2320 | formal results | 50 | 11 | 18 | 8 | 6 |
 | 2321–2630 | examples | 34 | 5 | 7 | 13 | 4 |
-| | total | 213 | 93 | 153 | 62 | 86 |
+| | total | 214 | 93 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -210,7 +210,7 @@ quotient s).
 intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS, kagome; [2132]
 GHZ-type PEPS (s); [2182] converse of the martingale criterion (s in one dimension); [2190] critical
 Ising PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] three improvements of
-Knabe's bound (the first s); [2205] instability of the Ising parent (s); [2243] smoothness of
+Knabe's bound (the first s); [2243] smoothness of
 expectation values, gap part (s); [2287] uncle Hamiltonian of the toric code.
 
 **2321–2630.** [2467, 2480] categorical reading of the quantum doubles; [2471] the string-net PEPS (s
