@@ -827,6 +827,31 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{thm:periodic_refinement_from_blocked_transfer}.
 \end{proof}
 
+\begin{lemma}[Splitting with a free physical dimension]
+    \label{thm:splitting_free_physical_dimension}
+    \lean{MPSTensor.exists_block_eq_isometry_iff_exists_isCPMap_pow}
+    \leanok
+    Let $B$ be a tensor and $p>0$. Then $\mathcal E_B=\mathcal F^p$ for a
+    completely positive map $\mathcal F$ if and only if there are a tensor $A$
+    with the bond dimension of $B$, of some physical dimension $r$, and an
+    isometry $V\colon\C^d\to(\C^r)^{\otimes p}$ with
+    \begin{align}
+        A^{i_1}\cdots A^{i_p}=\sum_jV_{(i_1\ldots i_p),j}B^j.\notag
+    \end{align}
+    This is the inverse renormalization step of
+    \cite[Section~II.E]{Cirac2021Matrix}; it needs no bound on the number of
+    Kraus operators of $\mathcal F$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The products $A^{i_1}\cdots A^{i_p}$ are Kraus operators of
+    $\mathcal E_A^p$. Given $\mathcal F$, take Kraus operators of $\mathcal F$ and
+    add zeros until there are $r\ge d$ of them, so that $d\le r^p$. Two Kraus
+    families of one map are related by an isometry if the target family is at
+    least as large. The converse holds because an isometry on the Kraus index
+    does not change the map.
+\end{proof}
+
 \begin{lemma}[Refinement for an invertible transfer map]
     \label{thm:periodic_refinement_injective_transfer}
     \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_injective}
