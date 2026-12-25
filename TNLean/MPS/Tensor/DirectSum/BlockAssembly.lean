@@ -322,8 +322,9 @@ theorem sum_blockInclusion_mul_conjTranspose (dim : Fin r → ℕ) :
 
 /-- The inclusion of the only block of a direct sum of one block is a coisometry. -/
 theorem blockInclusion_one_mul_conjTranspose (D : ℕ) :
-    blockInclusion (fun _ : Fin 1 => D) 0 * (blockInclusion (fun _ : Fin 1 => D) 0)ᴴ = 1 := by
-  simpa only [Fin.sum_univ_one] using sum_blockInclusion_mul_conjTranspose (fun _ : Fin 1 => D)
+    blockInclusion (fun _ : Fin 1 => D) 0 * (blockInclusion (fun _ : Fin 1 => D) 0)ᴴ =
+      (1 : Matrix (Fin (∑ _ : Fin 1, D)) (Fin (∑ _ : Fin 1, D)) ℂ) :=
+  (Fin.sum_univ_one _).symm.trans (sum_blockInclusion_mul_conjTranspose fun _ : Fin 1 => D)
 
 /-- A tensor is the compression of the direct sum whose only block is the tensor itself,
 with weight one. Source: arXiv:1606.00608, equation `II_CF1`, lines 214--225. -/
