@@ -33,14 +33,20 @@ collective-trimming estimate in~\cite{gap:alvv16_trimming_constant}.
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:physical_dg_mps_reference_subspace}
-    If a spectral value exceeds $\mu$, apply the physical reference
-    construction. Otherwise the gap condition forces every eigenvalue
-    to equal $\mu$, so $G$ is the whole Hilbert space. Take $U=G$ and
-    $B=1$. Every coefficient matrix has rank at most $q^N=r\le r^2$,
-    hence every vector has the required exact matrix product
-    representation. All terms on the right of
-    (\ref{eq:original_reference_log_profile}) are nonnegative.
+    \uses{thm:ld_unif_mps_basis,lem:spectral_gap_window,lem:low_density_rate_in_gap}
+    Put $\eta=v=g/2$. By Lemma~\ref{lem:spectral_gap_window} the low-energy
+    spans $G(0)$ and $G(\eta)$ both equal $G$, so both have dimension $r$; this
+    needs only $\mu\in\operatorname{spec}H$ and the gap, and covers a flat
+    spectrum. Theorem~\ref{thm:ld_unif_mps_basis} at window $\eta$, deficit $v$
+    and accuracy $\varepsilon$ gives $B\ge1$ and a subspace $U$ of dimension $r$,
+    mutually $\varepsilon$-close to $G$, whose vectors have bond at most
+    $r\cdot r\cdot B=r^2B$. Its logarithmic accuracy variable
+    $a=16+\log(24/g)+\log(1024(N+1)(r+1)/\varepsilon)+\log(1+g/2)$ satisfies
+    $a\le b+12\le2b$, because $r+1\le2r$, $\log24\le5$, $\log64\le6$,
+    $\log(1+g/2)\le1$ and $b\ge16$. Lemma~\ref{lem:low_density_rate_in_gap}
+    then gives (\ref{eq:original_reference_log_profile}). The source spans the
+    reference directly by matrix product approximations of a basis of $G$; this
+    proof takes the approximate basis of the low-density theorem instead.
 \end{proof}
 
 \begin{lemma}[A polynomial bound for the reference rank]
