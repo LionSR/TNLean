@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelObstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral

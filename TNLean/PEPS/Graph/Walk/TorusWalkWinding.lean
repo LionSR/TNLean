@@ -15,9 +15,7 @@ The two integer crossing numbers of a native walk count its oriented passages
 through the horizontal and vertical seams. A rightward seam crossing contributes
 `(1, 0)` and an upward seam crossing contributes `(0, 1)`. For commuting closure
 elements `g, h`, a walk with crossing numbers `(n, m)` has actual transport
-`h ^ n * (g⁻¹) ^ m`. Thus equality of these crossing numbers implies equality of
-closure transports, without choosing a spanning tree or supplying a holonomy
-relation.
+`h ^ n * (g⁻¹) ^ m`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
 `eq:2d:peps-with-ug-uh`, seam deformation in `eq:2d:move-strings`, lines
@@ -185,16 +183,5 @@ theorem regularWalkHolonomy_torusClosureEdgeAssignment (g h : G) (hgh : Commute 
     rw [regularWalkHolonomy_cons, ih, closure_directed g h hgh]
     simp only [torusWalkWinding, Prod.fst_add, Prod.snd_add, zpow_add]
     exact (hgh.inv_left.zpow_zpow _ _).mul_mul_mul_comm _ _
-
-/-- Equal integer seam crossing numbers give equal actual closure transports.
-Source: SCP10, seam deformation and complement argument, lines 1622–1647 and
-1935–1990. The walks may have different endpoints. -/
-theorem regularWalkHolonomy_torusClosure_eq_of_winding_eq (g h : G) (hgh : Commute g h)
-    {v w v' w' : TorusVertex width height}
-    (p : (torusGraph width height).Walk v w) (q : (torusGraph width height).Walk v' w')
-    (hpq : torusWalkWinding p = torusWalkWinding q) :
-    regularWalkHolonomy (torusClosureEdgeAssignment g h) p =
-      regularWalkHolonomy (torusClosureEdgeAssignment g h) q := by
-  simp only [regularWalkHolonomy_torusClosureEdgeAssignment g h hgh, hpq]
 
 end TNLean.PEPS

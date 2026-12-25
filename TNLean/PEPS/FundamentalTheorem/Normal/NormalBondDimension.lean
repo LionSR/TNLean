@@ -82,7 +82,7 @@ configurations, so its injectivity holds vacuously. The library adopts the nonze
 as the fields `bondDim_pos_left` and `bondDim_pos_right`; documented in
 `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines 1576--1583 of
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines 1576--1583 of
 `Papers/1804.04964/paper_normal.tex`. -/
 structure NormalPEPSPairHypotheses (A B : Tensor G d) extends
     NormalPEPSBlockingHypotheses
@@ -103,7 +103,7 @@ structure NormalPEPSPairHypotheses (A B : Tensor G d) extends
 
 open scoped Classical in
 /-- **Equal bond dimensions from the general normal blocking hypotheses**
-(arXiv:1804.04964, Section 3, theorem labelled `normal`, lines 1576--1583 of
+(arXiv:1804.04964, Section 4, theorem labelled `normal`, lines 1576--1583 of
 `Papers/1804.04964/paper_normal.tex`, via the isomorphism rigidity of Lemma
 `inj_isomorph`, lines 560--583).
 

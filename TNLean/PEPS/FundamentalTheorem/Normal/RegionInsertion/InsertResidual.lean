@@ -18,7 +18,7 @@ The blocked-region weight of `insert v R` splits, at a fixed local configuration
 `η` of the inserted site `v`, into the inserted-site tensor `A.component v η`
 times the residual sum over the vertices of `R` constrained to `η` at `v` and to
 `μ` on the crossing edges of `insert v R`
-(arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`).
 
 This file lifts the vertex-product split `prod_region_insert_split` and the
@@ -34,7 +34,7 @@ the residual exactly as the route note's per-vertex relation requires.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1544--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -81,7 +81,7 @@ The inserted-site tensor factor is constant on each `η`-fiber of the constraine
 global sum, so factoring it out of `regionBlockedWeight_insert_eq_sum_split` and
 grouping by `η` gives the inserted-site grouping.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_insert_eq_sum_localConfig (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)
@@ -455,7 +455,7 @@ blocked weight, so the blocked-weight sum, grouped by overwriting those edges wi
 `insertOuterBondProd` copies of the residual sum.  The multiplicity is bond data alone, hence
 identical for `A` and for the reindexed comparison tensor.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_bridge_eq_smul_insertResidual (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)
@@ -542,7 +542,7 @@ configurations.  The bond-only multiplicity `insertOuterBondProd` is manifestly 
 `A` and the reindexed comparison tensor, so it cancels in the quotient of the two region
 proportionalities.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem insertOuterBondProd_smul_regionBlockedWeight_insert (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)

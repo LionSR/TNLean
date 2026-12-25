@@ -717,54 +717,6 @@
 \end{proof}
 
 % CPSV16 Theorem 3.11 (`thm:charact-MPS`), lines 543--562.
-% The literal virtual direct sum is characterized below. The missing
-% physical routing data are the source obstruction in closed issue #2598 and
-% docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
-% Formalization note: `CanonicalFormData` permits an omitted zero ambient
-% bond complement, but this implementation detail is not added to the source
-% theorem as a new hypothesis.
-\begin{theorem}[Square-root characterization of fixed points]
-    \label{thm:cpsv_charact_mps_status}
-    \notready
-    \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:mps_transfer_idempotence,def:is_isometry_canonical_form,def:is_residual_isometry_family}
-    Cirac et al.~\cite[Theorem~3.11]{Cirac2016MPDO_arXiv} assert that a tensor $A$
-    in canonical form is a renormalization fixed point if and only if it can be
-    written as
-    \begin{align}
-        A^i
-         & =\bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}
-        \mu_{j,q}X_{j,q}\sqrt{\rho_j}\,U_j^iX_{j,q}^{-1},
-        \notag
-    \end{align}
-    where $|\mu_{j,q}|=1$, each $\rho_j$ is positive diagonal with
-    $\tr(\rho_j)=1$, and
-    \begin{align}
-        \sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}
-         & =\delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    The source specifies that $\bigoplus_{j,q}$ is a simultaneous direct sum in
-    both the physical and virtual spaces \cite[lines~561--562]{Cirac2016MPDO_arXiv}.
-    The physical routing of $q$ would require a coordinate embedding and
-    an isometry equation indexed by $q$. The displayed formula for $U$
-    is indexed only by $j$. Moreover, literal copies of one residual
-    tensor cannot be put in orthogonal physical summands by a common
-    physical isometry, by Lemma~\ref{lem:cpsv_rfp_copy_residual_orthogonality}.
-    For a literal virtual direct sum, the mixed
-    transfer between two copies forces their effective phases to agree,
-    as in Lemma~\ref{lem:cpsv_rfp_repeated_virtual_copies}. The reverse
-    implication of the displayed formula with independent phases fails
-    on a literal virtual direct sum by
-    Lemma~\ref{lem:cpsv_rfp_independent_virtual_copy_phases_counterexample}.
-
-    \textbf{Local fix (square-root factor in canonical form):}
-    CPSV prints a bare $\Lambda_j$ in Theorem~3.11, whereas the reference tensor
-    at line~1300 has coefficients $\sqrt{(\rho_j)_{\alpha,\alpha}}$, which
-    forces the factor $\sqrt{\rho_j}$ used above. This repair is documented in
-    \cite{gap:cpsv16_rfp_isometry_scope}.
-\end{theorem}
-
 \begin{lemma}[Physical orthogonality of copies]
     \label{lem:cpsv_rfp_copy_residual_orthogonality}
     \lean{MPSTensor.not_isResidualIsometryFamily_of_two_phase_copies}
@@ -803,7 +755,7 @@
     multiplication by $1$.
 \end{proof}
 
-\begin{lemma}[Fixed points with repeated virtual copies]
+\begin{theorem}[Square-root characterization of fixed points]
     \label{lem:cpsv_rfp_repeated_virtual_copies}
     \lean{MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff_copy_isometry}
     \leanok
@@ -824,7 +776,24 @@
     \end{enumerate}
     The copies occupy separate virtual blocks and use the physical
     isometry of their common representative.
-\end{lemma}
+
+    \textbf{Local fix:}
+    The printed statement \cite[Theorem~3.11]{Cirac2016MPDO_arXiv} is that $A$ is
+    a fixed point if and only if
+    \begin{align}
+        A^i
+         & =\bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}
+        \mu_{j,q}X_{j,q}\Lambda_jU_j^iX_{j,q}^{-1},
+        \qquad |\mu_{j,q}|=1,
+        \notag
+    \end{align}
+    with $\Lambda_j$ positive diagonal of trace one and $(U_j)_j$ jointly
+    isometric. The diagonal factor has to be $\sqrt{\rho_j}$, as in the
+    reference tensor at \cite[line~1300]{Cirac2016MPDO_arXiv}, and the phases of
+    the copies are not independent, by
+    Lemma~\ref{lem:cpsv_rfp_independent_virtual_copy_phases_counterexample}; see
+    \cite{gap:cpsv16_rfp_isometry_scope}.
+\end{theorem}
 \begin{proof}\leanok
     Exact coisometric reconstruction and the block gauges preserve transfer
     idempotence. On the retained direct sum, transfer idempotence is equivalent
@@ -839,4 +808,44 @@
     gives the idempotent diagonal maps and the zero mixed maps between distinct
     representatives. The phase equality then makes the mixed maps within each
     class idempotent as well.
+\end{proof}
+
+\begin{theorem}[A physical summand for every block]
+    \label{thm:cpsv_rfp_physical_summand_blocks}
+    \lean{MPTensor.CanonicalFormData.isTransferIdempotent_and_inequivalent_iff_block_isometry,
+        MPTensor.CanonicalFormData.isTransferIdempotent_iff_pairwise,
+        MPTensor.CanonicalFormData.mixedMapLM_eq_zero_of_not_gaugePhaseEquiv}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:mps_transfer_idempotence,def:is_residual_isometry_family,def:gauge_phase_equiv}
+    Let $A$ be in canonical form with normal blocks $A_k$ and nonzero weights
+    $\mu_k$. The following are equivalent:
+    \begin{enumerate}
+        \item $|\mu_k|=1$ for all $k$, and
+              $A_k^i=X_k\sqrt{\rho_k}\,U_k^iX_k^{-1}$ with $X_k$ invertible,
+              $\rho_k$ positive diagonal of trace one and $(U_k)_k$ jointly
+              isometric over all blocks $k$;
+        \item $A$ is a renormalization fixed point and no two of its blocks are
+              gauge-phase equivalent.
+    \end{enumerate}
+    This is the reading of \cite[Theorem~3.11]{Cirac2016MPDO_arXiv} in which
+    every pair $(j,q)$ has its own summand in the physical space
+    \cite[lines~559--563]{Cirac2016MPDO_arXiv}. It describes the fixed points
+    without repeated copies.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rfp_coisometry_reconstruction_iff,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed,thm:cpsv_weight_norm_one_and_block_rfp,thm:normal_rfp_iff_isometry_canonical_form,lem:residual_isometry_entry,lem:mixed_transfer_eq_zero_of_conj}
+    The tensor $A$ is a fixed point if and only if
+    $\mu_k\overline{\mu_l}\,\E_{A_k,A_l}$ is idempotent for all $k,l$.
+
+    Assume the second condition. Then $|\mu_k|=1$ and each $A_k$ is a normal
+    fixed point, hence has the square-root form. For $k\neq l$ the trace of the
+    $N$-th power of $\mu_k\overline{\mu_l}\,\E_{A_k,A_l}$ has the modulus of the
+    overlap of the vectors of $A_k$ and $A_l$, which tends to zero. The trace of
+    an idempotent is its rank, so $\E_{A_k,A_l}=0$, and this is the joint
+    isometry condition for $U_k$ and $U_l$.
+
+    Assume the first condition. The joint isometry gives $\E_{A_k,A_l}=0$ for
+    $k\neq l$ and $\E_{A_k}^2=\E_{A_k}$, so $A$ is a fixed point. If $A_k$ and
+    $A_l$ were gauge-phase equivalent for some $k\neq l$, then $\E_{A_k,A_l}=0$
+    would give $\E_{A_l}=0$, which is impossible for a normal tensor.
 \end{proof}

@@ -26,7 +26,7 @@ injectivity.
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, Lemma `injective_union` and Theorem 3, lines 1322--1500 of
+  Section 4, Lemma `injective_union` and Theorem 3, lines 1322--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -51,7 +51,7 @@ A contiguous `xLen × yLen` rectangle with `xLen ≥ 2` and `yLen ≥ 3` is the 
 of the `2×3` windows whose lower-left corners range over the contained offsets.
 Every cell of the rectangle lies in one such window.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union, lines
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union, lines
 1322--1430 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem contiguousRectangle_eq_biUnion_two_by_three
     (xStart yStart xLen yLen : ℕ) (hx : 2 ≤ xLen) (hy : 3 ≤ yLen) :
@@ -78,7 +78,7 @@ union-of-injective-regions lemma holds, then a contiguous `xLen × yLen`
 rectangle with `xLen ≥ 2` and `yLen ≥ 3` is injective: it is the finite union of
 the contained \(2\times3\) windows.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union and proof of
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union and proof of
 Theorem 3, lines 1322--1452 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem wideRectangle_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
@@ -102,7 +102,7 @@ theorem wideRectangle_injective
 A contiguous `xLen × yLen` rectangle with `xLen ≥ 3` and `yLen ≥ 2` is the union
 of the `3×2` windows whose lower-left corners range over the contained offsets.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union, lines
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union, lines
 1322--1430 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem contiguousRectangle_eq_biUnion_three_by_two
     (xStart yStart xLen yLen : ℕ) (hx : 3 ≤ xLen) (hy : 2 ≤ yLen) :
@@ -128,7 +128,7 @@ If every contiguous source \(3\times2\) rectangle is injective and the
 union-of-injective-regions lemma holds, then a contiguous `xLen × yLen`
 rectangle with `xLen ≥ 3` and `yLen ≥ 2` is injective.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union and proof of
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union and proof of
 Theorem 3, lines 1322--1452 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem shortRectangle_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
@@ -169,7 +169,7 @@ The fillers are the contiguous \(2\times3\) rectangle reaching down from the
 notch below the vertical block, and the contiguous \(3\times2\) rectangle above
 the horizontal block.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`, where the complementary block \(A_3\)
 around an interior edge is injective. -/
 def interiorEdgeComplementPiece {width height : ℕ} (x0 y0 : ℕ) :
@@ -188,7 +188,7 @@ to the left and two further rows and columns of room above and to the right, the
 complement of the removed L-shape is exactly the union of the four surrounding
 bands and the two fillers.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem normalSquareEdgeComplementRegion_eq_biUnion_interiorPieces {width height : ℕ}
     {x0 y0 : ℕ} (hy0 : 1 ≤ y0) (hxw : x0 + 5 ≤ width) (hyh : y0 + 5 ≤ height) :
@@ -233,7 +233,7 @@ which is a contiguous rectangle avoiding the removed blocks.  Rectangular
 injectivity together with the union-of-injective-regions lemma proves it
 injective.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem interiorEdgeComplement_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
@@ -272,7 +272,7 @@ blocks for a vertical edge are the contiguous \(3\times2\) rectangle at
 The complement in the interior of a large lattice is the union of four
 surrounding bands together with two filler \(2\times3\) rectangles.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def interiorVerticalEdgeComplementPiece {width height : ℕ} (x0 y0 : ℕ) :
     Fin 6 → Finset (SquareLatticeVertex width height)
@@ -286,7 +286,7 @@ def interiorVerticalEdgeComplementPiece {width height : ℕ} (x0 y0 : ℕ) :
 /-- The interior vertical edge-complement block is the union of its six covering
 pieces.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem normalSquareVerticalEdgeComplementRegion_eq_biUnion_interiorPieces {width height : ℕ}
     {x0 y0 : ℕ} (hy0 : 1 ≤ y0) (hxw : x0 + 5 ≤ width) (hyh : y0 + 5 ≤ height) :
@@ -331,7 +331,7 @@ surrounding bands and two filler rectangles, each a contiguous rectangle
 avoiding the removed blocks.  Rectangular injectivity and the
 union-of-injective-regions lemma prove it injective.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem interiorVerticalEdgeComplement_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)

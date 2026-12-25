@@ -383,9 +383,12 @@ remaining eigenvalues satisfy $|\mu|<1$.
 \begin{proof}
     \leanok
     \uses{lem:simple_dominant_correlator_binomial,lem:correlation_binomial_to_polynomial}
-    Starting from (\ref{eq:corr_simple_binomial}), separate the $\mu=0$ term
-    into $t(n)=\sum_{j=0}^{k_0(\E_A)-1}\binom nj 0^{\max(n-j,0)}c_{0j}$ (when
-    $0\in S$, and $t(n)=0$ otherwise). For $n\ge k_0(\E_A)$, every $j<k_0(\E_A)$
+    In (\ref{eq:corr_simple_binomial}), denote the $\mu=0$ term by $t(n)$:
+    \begin{align}
+        t(n)=\sum_{j=0}^{k_0(\E_A)-1}\binom nj 0^{\max(n-j,0)}c_{0j}
+        \notag
+    \end{align}
+    if $0\in S$, and $t(n)=0$ otherwise. For $n\ge k_0(\E_A)$, every $j<k_0(\E_A)$
     satisfies $n-j>0$, so $0^{n-j}=0$ and $t(n)=0$; since
     $k_0(\E_A)\le\dim_{\C}\MD=D^2$, this also yields $t(n)=0$ for $n\ge D^2$.
     For each nonzero $\mu\in S$, defining

@@ -485,7 +485,7 @@ depth $O(q)$.
     \label{lem:ldp_divisor_normal_sectors}
     \lean{MPSTensor.exists_divisor_normal_sectors_fixedPoints}
     \leanok
-    \uses{def:ldp_group_cfg_equiv,thm:periodic_positive_decomposition,thm:cpsv_canonical_form_bnt_refinement,thm:ldp_inequivalent_mixed_gap}
+    \uses{def:ldp_group_cfg_equiv,lem:primitive_blocks_of_gcd,thm:cpsv_canonical_form_bnt_refinement,thm:ldp_inequivalent_mixed_gap}
     For every tensor $A$ of physical dimension $d\ge1$ and bond dimension $D$,
     and every $g>0$, there are a local bijection
     $e\colon\{0,\ldots,n-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}^g$ preserving
@@ -503,13 +503,9 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply Lemma~\ref{thm:periodic_positive_decomposition} to obtain
-    left-canonical periodic blocks $A_k$ of dimensions $D_k$, positive weights
-    $\mu_k$, and periods $p_k\le D_k\le D$, so $p_k\mid D!$ for every $k$.
-    Whenever $\gcd(Mg,D!)=g$, a period $p_k$ divides $Mg$ if and only if
-    $p_k\mid g$; all blocks with $p_k\nmid g$ contribute zero at length $Mg$.
-    Blocking the surviving blocks ($p_k\mid g$) over $g$ sites yields
-    left-canonical period-$1$, hence primitive and normal, blocks. Relabelling
+    Lemma~\ref{lem:primitive_blocks_of_gcd} expands the vector at every length
+    $Mg$ with $\gcd(Mg,D!)=g$ in finitely many left-canonical tensors of period
+    one, with weights $\nu_k^M$. Such tensors are primitive, hence normal. Relabelling
     by $e$ and applying Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}
     groups these blocks by gauge-phase equivalence into inequivalent
     left-canonical normal representatives $B_j$ with exact power-sum

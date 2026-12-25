@@ -115,8 +115,6 @@ end
 
 section
 
-open ManyBody (Edge)
-
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 
@@ -310,32 +308,6 @@ theorem IsGInjective.torusRegion_rank_zeroEntropy
     rw [hr, Nat.cast_pow, Real.log_pow]
   exact ⟨hpos, hρ, htr, hr, hlog, hρ.isHermitian,
     by simpa only [renyiEntropy, ↓reduceIte] using hlog⟩
-
-/-- For periods at least three the previous theorem counts the boundary edges of the simple torus
-graph. Source: SCP10, Corollary 6.10, local source lines 2074–2090. -/
-theorem IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected
-    [Fact (2 < width)] [Fact (2 < height)]
-    {Phys : Type*} [Fintype Phys] {a : G → G → G → G → Phys → ℂ}
-    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
-    (R : Finset X)
-    (hR : ((torusGraph width height).induce (R : Set X)).Connected)
-    (hSC : IsSimplyConnected (torusRegionRealization R))
-    {I : Type*} [Fintype I] (pairs : I → G × G)
-    (hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ)
-    (hne : (∑ i, μ i • torusGClosure (width := width) (height := height)
-      (leftRegularMatrix G) a (pairs i).1 (pairs i).2) ≠ 0) :
-    let _ := Classical.decEq Phys
-    let b := Fintype.card {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R f}
-    let M := ManyBody.cutMatrix R
-      (∑ i, μ i • torusGClosure (leftRegularMatrix G) a (pairs i).1 (pairs i).2)
-    let ρ := (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose)
-    0 < (M * M.conjTranspose).trace ∧ ρ.PosSemidef ∧ ρ.trace = 1 ∧
-      ρ.rank = Fintype.card G ^ (b - 1) ∧
-      Real.log (ρ.rank : ℝ) = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) ∧
-      ∃ hρ : ρ.IsHermitian,
-        renyiEntropy ρ hρ 0 = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) := by
-  rw [← card_torusCrossingBond R]
-  exact ha.torusRegion_rank_zeroEntropy R hR hSC pairs hcomm μ hne
 
 end TNLean.PEPS
 

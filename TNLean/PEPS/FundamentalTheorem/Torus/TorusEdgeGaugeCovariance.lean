@@ -38,7 +38,7 @@ It also contains the following results.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines
   1407--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 
 ## The per-edge coefficient-identity witness on the torus
@@ -57,7 +57,7 @@ translation-covariant absorbed family (`edgeAbsorbed_of_edgeCoeffIdentityWitness
 ### References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 

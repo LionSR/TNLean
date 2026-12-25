@@ -32,21 +32,6 @@
     \end{center}
 \end{definition}
 
-\begin{definition}[Virtual-insertion auxiliary BNT condition]%
-    \label{def:is_bnt_zcl}
-    \lean{MPSTensor.IsBNTZCL}
-    \leanok
-    \uses{def:bnt_cpsv,def:is_cid,def:is_bnt_locally_orthogonal}
-    Let $(A_j)_j$ be a basis of normal tensors for $A$. The family $(A_j)_j$
-    satisfies \emph{virtual-insertion BNT zero correlation length} for $A$ if
-    $A$ satisfies virtual-insertion distance independence
-    (Definition~\ref{def:is_cid}) and the components $(A_j)_j$ are locally
-    orthogonal: $\E_{j,j'}=0$ for all $j\ne j'$
-    (Definition~\ref{def:is_bnt_locally_orthogonal}). In contrast,
-    \cite[Definition~3.6]{Cirac2016MPDO_arXiv} quantifies over physical
-    observables on all disjoint regions (Definition~\ref{def:source_bnt_zcl}).
-\end{definition}
-
 \begin{definition}[Positive-gap restriction of BNT zero correlation length]%
     \label{def:is_positive_gap_bnt_zcl}
     \lean{MPSTensor.IsPositiveGapBNTZCL}
@@ -61,23 +46,6 @@
     Adjacent regions are excluded.
 \end{definition}
 
-\begin{lemma}[Positive-gap restriction, unfolded]%
-    \label{lem:is_positive_gap_bnt_zcl_iff}
-    \lean{MPSTensor.isPositiveGapBNTZCL_iff}
-    \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:bnt_cpsv,def:is_positive_gap_physical_cid,def:is_bnt_locally_orthogonal}
-    A family $(A_j)_j$ has positive-gap BNT zero correlation length for $A$ if
-    and only if $(A_j)_j$ is a basis of normal tensors for $A$
-    (Definition~\ref{def:bnt_cpsv}), the physical correlations of $A$ are
-    independent of separation whenever both complementary gaps are positive
-    (Definition~\ref{def:is_positive_gap_physical_cid}), and the components
-    $(A_j)_j$ are locally orthogonal
-    (Definition~\ref{def:is_bnt_locally_orthogonal}).
-\end{lemma}
-\begin{proof}\leanok
-    This is the defining conjunction of Definition~\ref{def:is_positive_gap_bnt_zcl}.
-\end{proof}
-
 \begin{definition}[Physical BNT zero correlation length]%
     \label{def:source_bnt_zcl}
     \lean{MPSTensor.IsPhysicalBNTZCL}
@@ -90,72 +58,6 @@
     (Definition~\ref{def:source_physical_cid}) and the components $(A_j)_j$ are
     locally orthogonal (Definition~\ref{def:is_bnt_locally_orthogonal}).
 \end{definition}
-
-% CPSV16 Theorem 3.8 (`TheoremZCLPure`), lines 498--503 and 1248--1268, and
-% Theorem 3.10 (`thm:main-MPS`), lines 532--541.
-% Adjacent-gap source-gap record:
-% docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex.
-% The raw-weight counterexample is implemented through the auxiliary BNT sector
-% data; no duplicate `CanonicalFormData` package has been added.
-\begin{lemma}[Two source gaps in the zero-correlation-length characterization]
-    \label{thm:cpsv_theorem_zcl_pure_status}
-    \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:source_bnt_zcl,def:mps_transfer_idempotence,def:has_nncph_ground_spaces,thm:halved_weight_zcl_not_rfp,thm:bell_pair_chain_not_cid,thm:is_positive_gap_physical_cid_of_is_rfp}
-    \notready
-    Cirac et al.~\cite[Theorems~3.8 and~3.10]{Cirac2016MPDO_arXiv} assert that a
-    tensor $A$ in canonical form has physical BNT zero correlation length if and
-    only if
-    \begin{align}
-        \E_A^2 & =\E_A,
-        \notag
-    \end{align}
-    and, more generally, that for such $A$ the following are equivalent: $A$ is
-    a renormalization fixed point; $A$ has physical zero correlation length;
-    and, for every $N>2$, the vector $|V^{(N)}(A)\rangle$ belongs to the ground
-    space of a nearest-neighbor commuting parent Hamiltonian. Both directions of
-    the biconditional fail as printed, and with them the three-way equivalence.
-
-    For the reverse implication, let $C^0=(1)$ and form the direct sum of two
-    scalar copies with weights $1$ and $1/2$. The resulting tensor is
-    \begin{align}
-        A^0
-         & =\begin{pmatrix}1&0\\0&\tfrac12\end{pmatrix}.
-        \notag
-    \end{align}
-    The scalar tensor $C$ is normal, and the weights obey the source convention
-    $|\mu_k|\leq 1$, with at least one weight of modulus one. The singleton BNT
-    family $(C)$ is locally orthogonal and gives $A$ physical BNT zero
-    correlation length, whereas
-    \begin{align}
-        \E_A^2 & \neq\E_A.
-        \notag
-    \end{align}
-    Thus zero correlation length does not imply transfer map idempotence under
-    the source weight normalization.
-
-    For the forward implication, the Bell-pair chain of
-    Lemma~\ref{thm:bell_pair_chain_not_cid} is a normal tensor with idempotent
-    transfer map, but its expectation on adjacent regions differs from its
-    expectation when the regions are shifted by one site. Thus transfer map
-    idempotence does not imply correlation independence when adjacent regions are
-    included.
-
-    \textbf{Local fix (false source claim for adjacent regions):}
-    The printed forward implication in \cite[Theorem~3.8]{Cirac2016MPDO_arXiv}
-    asserts correlation independence for all disjoint regions, including adjacent
-    ones. However, the Bell-pair counterexample (Lemma~\ref{thm:bell_pair_chain_not_cid})
-    shows that transfer idempotence does not imply correlation independence for adjacent
-    regions; the source derivation uses $\E_A^n=\E_A$, which holds only for $n\ge1$,
-    whereas adjacent regions insert $\E_A^0=\Id$. Documented in
-    \cite{gap:cpsv16_pure_zcl_adjacent_gap_cid_scope}.
-    Lemma~\ref{thm:is_positive_gap_physical_cid_of_is_rfp} establishes the
-    forward implication when both complementary gaps are positive.
-\end{lemma}
-\begin{proof}
-    \uses{thm:halved_weight_zcl_not_rfp,thm:bell_pair_chain_not_cid}
-    Lemma~\ref{thm:halved_weight_zcl_not_rfp} refutes the reverse implication,
-    and Lemma~\ref{thm:bell_pair_chain_not_cid} refutes the forward
-    implication.
-\end{proof}
 
 \begin{lemma}[Auxiliary weighted-sector example]%
     \label{thm:halved_weight_zcl_not_rfp}
@@ -216,9 +118,9 @@
     correlations are independent of distance, while local orthogonality is
     vacuous for the singleton BNT family.
 
-    Finally, if $\E_A$ were idempotent, the one-letter blocking equation would
-    give $(A^0)^2=vA^0$ for some scalar $v$. Its two diagonal entries yield
-    $1=v$ and $1/4=v/2$, respectively, which is impossible.
+    Finally, if $\E_A$ were idempotent, the trace of $\E_A^N$ would not depend
+    on $N\geq1$. This trace is the squared norm $(1+2^{-N})^2$ of the vector on
+    $N$ sites, which equals $9/4$ for $N=1$ and $25/16$ for $N=2$.
 \end{proof}
 
 \begin{lemma}[Adjacent regions obstruct the RFP--CID forward implication]%
@@ -332,107 +234,81 @@
     positive complementary gaps.
 \end{proof}
 
-\begin{lemma}[Direct-sum RFP implies positive-gap BNT zero correlation length]%
-    \label{thm:is_positive_gap_bnt_zcl_of_is_rfp_direct_sum}
-    \lean{MPSTensor.isPositiveGapBNTZCL_of_isTransferIdempotent_directSum}
+\begin{lemma}[Expectations in a chain closed by a boundary matrix]
+    \label{lem:zcl_boundary_closure}
+    \lean{MPSTensor.twoRegionTransfer, MPSTensor.boundaryConj,
+        MPSTensor.trace_physicalObservableTransfer_comp_conj,
+        MPSTensor.physicalObservableTransfer_twoRegion,
+        MPSTensor.physicalTwoPointExpectation_eq_trace_closure}
     \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:mps_transfer_idempotence}
-    Let $(A_j)_j$ be nonzero-dimensional, irreducible, left-canonical,
-    pairwise gauge-phase-distinct BNT components. If the direct-sum tensor
-    $A=\bigoplus_j A_j$ satisfies $\E_A^2=\E_A$, then $A$ has positive-gap
-    physical correlations independent of distance and $\E_{j,j'}=0$ for all
-    $j\ne j'$. Thus $A$ has positive-gap BNT zero correlation length
-    (Definition~\ref{def:is_positive_gap_bnt_zcl}). As shown in
-    Lemma~\ref{thm:bell_pair_chain_not_cid}, this does not extend to adjacent
-    regions.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:is_positive_gap_physical_cid_of_is_rfp,thm:bnt_locally_orthogonal_of_rfp_direct_sum}
-    Idempotence implies positive-gap physical CID by
-    Lemma~\ref{thm:is_positive_gap_physical_cid_of_is_rfp}. On each
-    off-diagonal bond block, idempotence of $\E_A$ gives
-    $\E_{j,j'}\circ\E_{j,j'}=\E_{j,j'}$. Distinct irreducible left-canonical
-    blocks satisfy $\rho(\E_{j,j'})<1$. Since the spectrum of an idempotent is
-    contained in $\{0,1\}$, the conditions
-    $\E_{j,j'}^2=\E_{j,j'}$ and $\rho(\E_{j,j'})<1$ imply
-    $\E_{j,j'}=0$.
-\end{proof}
-
-\begin{lemma}[Basis direct sum is in CPSV canonical form]%
-    \label{thm:bnt_cf_basis_direct_sum_is_cpsv_cf}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isCanonicalForm_basisDirectSum}
-    \leanok
-    \uses{def:cpsv_canonical_form,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition with distinct basis
-    tensors $(A_j)_j$. The multiplicity-one unit-weight direct sum
-    $A=\bigoplus_j A_j$ is in CPSV canonical form
-    (Definition~\ref{def:cpsv_canonical_form}), with unit retained weights,
-    retained blocks $(A_j)_j$, and the identity ambient coisometry.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{cor:sector_bnt_cf_basis_normal}
-    Every retained dimension is positive. Each $A_j$ is irreducible and
-    left-canonical, hence normal by
-    Lemma~\ref{cor:sector_bnt_cf_basis_normal}. The unit-weight retained
-    direct sum equals $A$, so the identity coisometry gives the required exact
-    reconstruction.
-\end{proof}
-
-\begin{lemma}[Auxiliary BNT basis gives a basis for its direct sum]%
-    \label{thm:bnt_cf_basis_is_bnt_for_direct_sum}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isBasisOfNormalTensors_basisDirectSum}
-    \leanok
-    \uses{def:bnt_cpsv,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition with distinct basis
-    tensors $(A_j)_j$, and
-    let $A=\bigoplus_j A_j$ be their direct sum with one unit-weight copy of
-    each sector. Then $(A_j)_j$ is a basis of normal tensors for $A$: every
-    $A_j$ is a normal tensor, at every positive system length $N$
+    \uses{def:physical_two_point_expectation,def:physical_observable_transfer}
+    Let $A$ and $B$ be tensors, possibly of different bond dimensions, and let
+    $C$ be a matrix on the bond space of $B$ such that
+    $V^{(N)}(A)_\sigma=\tr(B^\sigma C)$ for all configurations $\sigma$ of the
+    whole chain of $N=L_1+n_1+L_2+n_2$ sites. Then the expectation of
+    \cite[lines~490--496]{Cirac2016MPDO_arXiv} for $A$ is
     \begin{align}
-        V^{(N)}(A)
-         & =\sum_j V^{(N)}(A_j),
+        \Tr\!\left(\E^{A}_{O_2}\E_A^{n_2}\E^{A}_{O_1}\E_A^{n_1}\right)
+         & =\Tr\!\left(\E^{B}_{O_2}\E_B^{n_2}\E^{B}_{O_1}\E_B^{n_1}
+        \circ\operatorname{Ad}_C\right),
+        \qquad \operatorname{Ad}_C(X)=CXC^\dagger.
+        \label{eq:zcl_boundary_closure}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Let $O$ be the observable $O_2\otimes\Id\otimes O_1\otimes\Id$ on the whole
+    chain. Its inserted transfer map is the composition
+    $\E_{O_2}\E^{n_2}\E_{O_1}\E^{n_1}$, and for every observable $O$ on $N$ sites
+    \begin{align}
+        \Tr\!\left(\E^{B}_{O}\circ\operatorname{Ad}_C\right)
+         & =\sum_{\sigma,\tau}O_{\tau,\sigma}\,
+        \tr(B^\sigma C)\,\overline{\tr(B^\tau C)}.
         \notag
     \end{align}
-    and the states $\{|V^{(N)}(A_j)\rangle\}_j$ are linearly independent for
-    all sufficiently large $N$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{cor:sector_bnt_cf_basis_normal,thm:mpv_decomposition}
-    Every basis block is irreducible and left-canonical with normalized
-    self-overlap converging to $1$, hence a normal tensor by
-    Lemma~\ref{cor:sector_bnt_cf_basis_normal}. The direct sum is the
-    unit-weight block-diagonal tensor, so its length-$N$ matrix-product vector
-    splits as the sum of the block vectors by
-    Theorem~\ref{thm:mpv_decomposition}. Eventual linear independence is part
-    of the auxiliary BNT sector hypotheses.
+    The right-hand side is the expectation of $O$ in the vector
+    $\sigma\mapsto\tr(B^\sigma C)$. Both sides of
+    (\ref{eq:zcl_boundary_closure}) are therefore the same expectation.
 \end{proof}
 
-\begin{lemma}[Multiplicity-one fixed point implies positive-gap ZCL]%
-    \label{thm:rfp_implies_positive_gap_bnt_zcl_cf_basis_direct_sum}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_isPositiveGapBNTZCL}
+\begin{lemma}[Commuting letters give distance independence]
+    \label{lem:zcl_commuting_letters}
+    \lean{MPSTensor.isPhysicalCID_of_commute}
     \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:sector_bnt_cf,def:mps_transfer_idempotence}
-    Let $P$ be an auxiliary BNT sector decomposition with distinct basis
-    tensors $(A_j)_j$, and
-    let $A=\bigoplus_j A_j$ be their multiplicity-one direct sum. In the
-    positive-gap, multiplicity-one formulation of
-    \cite[Theorem~3.8]{Cirac2016MPDO_arXiv}, if $A$ is a renormalization fixed
-    point ($\E_A^2 = \E_A$), then $A$ has positive-gap BNT zero correlation
-    length: its physical correlations are independent of separation whenever
-    both complementary gaps are positive, and for all distinct BNT components
-    $j\ne j'$,
+    \uses{def:source_physical_cid}
+    Suppose that the letters of $B$ commute with each other and that, for every
+    $N>0$, there is a matrix $C_N$ with
+    $V^{(N)}(A)_\sigma=\tr(B^\sigma C_N)$ for all $\sigma$. Then the physical
+    correlations of $A$ are independent of distance in the sense of
+    \cite[Definition~3.3]{Cirac2016MPDO_arXiv}, adjacent regions included.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:zcl_boundary_closure}
+    When the letters commute, so do $\E_B$ and every $\E^{B}_O$. The right-hand
+    side of (\ref{eq:zcl_boundary_closure}) then depends on $n_1$ and $n_2$ only
+    through $n_1+n_2$.
+\end{proof}
+
+\begin{lemma}[The weights are a boundary matrix]
+    \label{lem:zcl_sector_closure}
+    \lean{MPSTensor.sectorClosure, MPSTensor.groundSpaceMap_sectorClosure,
+        MPSTensor.sectorClosure_mul_blockInclusion,
+        MPSTensor.IsBNTSectorPresentation.mpv_eq_groundSpaceMap_sectorClosure}
+    \leanok
+    \uses{def:cpsv_bnt_sector_presentation}
+    Let $A$ be presented by the basis of normal tensors $(A_j)_j$ with weights
+    $\mu_{j,q}$, and set $B=\bigoplus_jA_j$ and
+    $c_j(N)=\sum_q\mu_{j,q}^N$. By the expansion
+    \cite[lines~281--301]{Cirac2016MPDO_arXiv}, for every $N>0$,
     \begin{align}
-        \E_{j,j'} & =0.
+        V^{(N)}(A)_\sigma & =\tr(B^\sigma C_N),
+        \qquad C_N=\bigoplus_jc_j(N)\,\Id_{D_j}.
         \notag
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:bnt_cf_basis_is_bnt_for_direct_sum,thm:is_positive_gap_bnt_zcl_of_is_rfp_direct_sum}
-    By Lemma~\ref{thm:bnt_cf_basis_is_bnt_for_direct_sum}, the distinct basis
-    tensors of $P$ are a basis of normal tensors for $A$. The basis blocks are
-    irreducible, left-canonical, and pairwise gauge-phase distinct, so
-    Lemma~\ref{thm:is_positive_gap_bnt_zcl_of_is_rfp_direct_sum} applies to
-    the direct sum.
+    \uses{lem:paper_decomp_formula}
+    The $j$-th diagonal block of $B^\sigma C_N$ is $c_j(N)A_j^\sigma$, and
+    $V^{(N)}(A)=\sum_jc_j(N)V^{(N)}(A_j)$.
 \end{proof}
 
 \begin{lemma}[Simultaneous inverse for BNT word evaluations]%
@@ -478,313 +354,169 @@
         A^\sigma X(A^\tau)^\dagger=MXN^\dagger$.
 \end{proof}
 
-\begin{lemma}[Sector-supported physical observable realization]%
-    \label{thm:bnt_sector_supported_physical_observable}
-    \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_matrixUnit}
-    \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_sectorSupported}
-    \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_rankOne}
+\begin{lemma}[Rank-one insertions on one sector]%
+    \label{lem:zcl_rank_one_insertion}
+    \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_rankOne}
     \leanok
     \uses{def:physical_observable_transfer,def:blockwise_product_word_span}
-    Let $A=\bigoplus_k A_k$, and suppose the simultaneous length-$L$ word
-    evaluations span $\bigoplus_k\MN{D_k}$. For every sector $j$ and matrices
-    $R,l\in\MN{D_j}$, there is an observable $O$ on $L$ sites whose inserted
-    transfer map vanishes on every sector pair except $(j,j)$ and satisfies
+    Let $B=\bigoplus_kA_k$, let $\iota_j$ be the inclusion of the $j$-th bond
+    space, and suppose that the simultaneous length-$L$ word evaluations of
+    $(A_k)_k$ span $\bigoplus_k\MN{D_k}$. For every sector $j$ and all
+    $R,l\in\MN{D_j}$ there is an observable $O$ on $L$ sites with
     \begin{align}
-        \E_O(X)_{j,j}
-         & =R\,\tr(lX_{j,j}).
+        \E^{B}_O(X)
+         & =\tr\!\left(l\,\iota_j^\dagger X\iota_j\right)
+        \iota_jR\,\iota_j^\dagger
+        \qquad\text{for all }X.
         \label{eq:zcl_sector_rank_one}
     \end{align}
-    In particular, arbitrary virtual matrix-unit maps supported on one sector
-    are realized by physical observables.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:bnt_word_tuple_simultaneous_inverse,thm:physical_observable_word_span_mul}
-    Applying Lemma~\ref{thm:bnt_word_tuple_simultaneous_inverse}
-    independently to the left and right word evaluations shows that the
-    observable with coefficients
-    \begin{align}
-        O_{\tau,\sigma}
-         & =C_{(j,a,b),\sigma}\,
-        \overline{C_{(j,c,e),\tau}}
-        \notag
-    \end{align}
-    sends the $(b,e)$ entry of $X_{j,j}$ to the $(a,c)$ entry and annihilates
-    every other entry and sector pair. Summing these matrix-unit observables
-    with coefficients $R_{a,c}l_{e,b}$ gives
-    (\ref{eq:zcl_sector_rank_one}).
+    \uses{thm:physical_observable_word_span_mul}
+    Every matrix $\iota_jM\iota_j^\dagger$ is a combination of the words
+    $B^w$ with $|w|=L$. Lemma~\ref{thm:physical_observable_word_span_mul}
+    realizes $X\mapsto MXN^\dagger$ for such matrices, and the map in
+    (\ref{eq:zcl_sector_rank_one}) is a sum of maps of this form, since $O$
+    enters linearly.
 \end{proof}
 
-\begin{lemma}[Sector compression calculus for the direct sum]%
-    \label{lem:zcl_direct_sum_sector_calculus}
-    \lean{MPSTensor.directSumSectorCompression}
-    \lean{MPSTensor.directSumSectorInclusion}
-    \lean{MPSTensor.directSumSectorInclusion_eq_sum}
-    \lean{MPSTensor.directSumSectorCompression_inclusion}
-    \lean{MPSTensor.directSumSectorRankOne}
-    \lean{MPSTensor.directSumSectorRankOne_apply}
-    \lean{MPSTensor.directSumSectorCompression_transferMap}
-    \lean{MPSTensor.directSumSectorCompression_transferMap_pow}
-    \lean{MPSTensor.trace_directSumSectorRankOne}
+\begin{lemma}[Probing one basis tensor]
+    \label{lem:zcl_probe}
+    \lean{MPSTensor.blockInclusion_conj_mapLM_pow,
+        MPSTensor.WordTupleSpanTop.exists_physicalObservables_trace_closure,
+        MPSTensor.IsBNTSectorPresentation.exists_physicalObservables_expectation}
     \leanok
-    \uses{def:transfer_map}
-    Let $A=\bigoplus_k A_k$. Denote compression to the $(j,j)$ bond block by
-    $C_j$ and its trace-pairing adjoint by $I_j$. Then
+    \uses{def:cpsv_bnt_sector_presentation,def:physical_two_point_expectation}
+    Let $A$ be presented by the basis of normal tensors $(A_j)_j$, with
+    arbitrary nonzero weights and multiplicities. For every sector $j$ and all
+    $u,v\in\MN{D_j}$ there are a length $L>0$, observables $O_1,O_2$ on $L$
+    sites, a total gap $m\geq3$ and a number $\kappa\neq0$ such that
     \begin{align}
-        C_jI_j & =\id.
-        \notag
-    \end{align}
-    If $\E_A$ and $\E_j$ are the transfer maps of $A$ and $A_j$, respectively,
-    then, for every $n\geq0$,
-    \begin{align}
-        C_j\E_A^n & =\E_j^nC_j.
-        \notag
-    \end{align}
-    The sector-supported rank-one map
-    $\mathcal R_{j;R,l}(X)=I_j(R)\tr(lC_j(X))$ has operator trace
-    \begin{align}
-        \Tr_{\End}(\mathcal R_{j;R,l}) & =\tr(lR).
-        \notag
-    \end{align}
-    Finally, if $\E_j^*(l)=\lambda l$, then
-    \begin{align}
-        \tr\!\bigl(l\E_j^n(X)\bigr) & =\lambda^n\tr(lX).
-        \notag
+        \Tr\!\left(\E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
+         & =\kappa\,\tr\!\left(u\,\E_j^{n_1}(v)\right)
+        \qquad\text{whenever }n_1+n_2=m.
+        \label{eq:zcl_probe}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The inclusion is the trace-pairing adjoint of compression; expanding it in
-    matrix units gives $C_jI_j=\id$ and the rank-one trace formula. The
-    block-diagonal form of $A$ gives $C_j\E_A=\E_jC_j$, and induction gives the
-    identity for every power. Moving one factor of $\E_j$ across the trace
-    pairing and iterating proves the eigenvector formula.
+    \uses{lem:zcl_boundary_closure,lem:zcl_sector_closure,lem:zcl_rank_one_insertion,thm:cpsv_bnt_blocked_simultaneous_span}
+    Choose $L$ such that the words of length $L$ span the product of the matrix
+    algebras. The normal tensor $A_j$ has an eigenvector $x\neq0$ with
+    $\E_j(x)=x$. Lemma~\ref{lem:zcl_rank_one_insertion} gives observables
+    acting on sector $j$ as $\E_{O_1}=\ket{x}\bra{u}$ and
+    $\E_{O_2}=\ket{v}\bra{x^\dagger}$, where $\bra{l}$ denotes
+    $X\mapsto\tr(lX)$. The closing matrix $C_N$ acts on sector $j$ as the
+    scalar $c_j(N)$. Hence the expectation equals
+    \begin{align}
+        |c_j(N)|^2\,\tr\!\left(x^\dagger\E_j^{n_2}(x)\right)
+        \tr\!\left(u\,\E_j^{n_1}(v)\right)
+         & =|c_j(N)|^2\,\tr(x^\dagger x)\,\tr\!\left(u\,\E_j^{n_1}(v)\right).
+        \notag
+    \end{align}
+    A power sum of nonzero numbers does not vanish for all large $N$, so the
+    chain length $N=2L+m$ can be chosen with $m\geq3$ and $c_j(N)\neq0$.
 \end{proof}
 
-\begin{lemma}[Subleading spectral pair excludes positive-gap CID]%
-    \label{thm:zcl_subleading_pair_excludes_cid}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair}
+% CPSV16 Theorem 3.8 (`TheoremZCLPure`), lines 498--503 and 1248--1268.
+\begin{theorem}[Zero correlation length and fixed points]
+    \label{thm:zcl_iff_rfp}
+    \lean{MPSTensor.IsBNTSectorPresentation.isPositiveGapPhysicalCID,
+        MPSTensor.IsBNTSectorPresentation.isTransferIdempotent_basis,
+        MPSTensor.IsBNTSectorPresentation.isPositiveGapBNTZCL_iff_isTransferIdempotent}
     \leanok
-    \uses{def:is_positive_gap_physical_cid,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition, let
-    $A=\bigoplus_k A_k$, and fix a
-    sector $j$. Suppose there are matrices $r,l\in\MN{D_j}$ and a scalar
-    $\lambda\ne0$ with $|\lambda|<1$ such that
-    \begin{align}
-        \bigl(\E_j(r),\E_j^*(l),\tr(lr)\bigr)
-         & =\bigl(\lambda r,\lambda l,1\bigr).
-        \notag
-    \end{align}
-    Then $A$ does not have positive-gap physical correlations independent of
-    distance (Definition~\ref{def:is_positive_gap_physical_cid}).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:zcl_direct_sum_sector_calculus}
-    Let $\rho_j$ be the trace-one positive fixed point of $\E_j$. At the
-    common blocking length, choose physical observables with inserted transfer
-    maps
-    \begin{align}
-        \bigl(\E_{O_1}(X),\E_{O_2}(X)\bigr)
-         & =\bigl(\rho_j\tr(lX_{j,j}),r\tr(X_{j,j})\bigr).
-        \notag
-    \end{align}
-    The left eigenvector equation, together with
-    $\E_j(\rho_j)=\rho_j$, $\tr(\rho_j)=1$, and $\tr(lr)=1$, gives
-    \begin{align}
-        \langle O_1 O_2\rangle_{n_1,n_2} & =\lambda^{n_1}.
-        \notag
-    \end{align}
-    Positive-gap CID compares $(n_1,n_2)=(1,2)$ with $(2,1)$, so
-    $\lambda=\lambda^2$. Since $\lambda\ne0$, this forces $\lambda=1$,
-    contrary to $|\lambda|<1$.
-\end{proof}
-
-\begin{lemma}[Sector-supported probes without spectral assumptions]
-    \label{lem:positive_gap_bnt_rank_one_probe_expectation}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_pow}
-    \leanok
-    \uses{def:sector_bnt_cf,def:physical_two_point_expectation}
-    Let $P$ be an auxiliary BNT sector decomposition in BNT canonical form, let
-    $A=\bigoplus_j A_j$, and fix a sector $j$. For every
-    $u,v\in\MN{D_j}$, there are a positive integer $L$ and observables
-    $O_1,O_2$ on $L$ sites such that, for all $n_1,n_2\in\N$,
-    \begin{align}
-        \operatorname{Tr}_{\MN{D}}\!\left(
-        \E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
-        =\tr\!\left(u\E_{A_j}^{n_1}(v)\right).
-        \notag
-    \end{align}
-    % **Local fix (arXiv:1606.00608, line 1250):** this lemma replaces the
-    % unjustified nonzero-subleading-eigenvalue inference by arbitrary trace probes.
-    % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:zcl_direct_sum_sector_calculus}
-    Choose the trace-one stationary state $\rho_j$ of $\E_{A_j}$. Simultaneous
-    block injectivity gives observables with inserted maps
-    \begin{align}
-        \E_{O_1} & =\ket{\rho_j}\!\bra{u},
-                 &
-        \E_{O_2} & =\ket{v}\!\bra{\Id}.
-        \notag
-    \end{align}
-    Compression to sector $j$ intertwines powers of $\E_A$ with powers of
-    $\E_{A_j}$. Hence $\E_A^{n_2}$ fixes the middle state $\rho_j$, and the
-    composed inserted map is
-    \begin{align}
-        \ket{v}\!\bra{(\E_{A_j}^{n_1})^*(u)}.
-        \notag
-    \end{align}
-    The operator trace of this rank-one map is
-    $\tr((\E_{A_j}^{n_1})^*(u)v)
-        =\tr(u\E_{A_j}^{n_1}(v))$.
-\end{proof}
-
-\begin{lemma}[Unconditional reverse implication at the multiplicity-one representative]%
-    \label{thm:positive_gap_bnt_zcl_unconditional_converse}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_of_isPositiveGapBNTZCL}
-    \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:mps_transfer_idempotence,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition in BNT canonical form and
-    $A=\bigoplus_j A_j$. If $A$ has
-    positive-gap BNT zero correlation length, then $\E_A^2=\E_A$.
-    % **Local fix (arXiv:1606.00608, line 1250):** the proof uses arbitrary
-    % trace probes rather than the source's unjustified spectral inference.
-    % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:positive_gap_bnt_rank_one_probe_expectation,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed}
-    For any fixed sector $j$ and arbitrary $u,v\in\MN{D_j}$, applying
-    positive-gap CID to the observables of
-    Lemma~\ref{lem:positive_gap_bnt_rank_one_probe_expectation} at
-    complementary gaps $(1,2)$ and $(2,1)$ gives
-    \begin{align}
-        \tr\!\left(u\E_{A_j}(v)\right)
-        =\tr\!\left(u\E_{A_j}^2(v)\right).
-        \notag
-    \end{align}
-    Since $u$ and $v$ are arbitrary and the trace pairing is nondegenerate,
-    $\E_{A_j}^2=\E_{A_j}$. Local orthogonality makes every mixed map
-    $\E_{A_j,A_k}$ with $j\ne k$ equal to zero. Therefore every diagonal and
-    off-diagonal mixed map is idempotent, and the direct-sum criterion gives
-    $\E_A^2=\E_A$.
-\end{proof}
-
-\begin{lemma}[Positive-gap BNT zero correlation length at the
-        multiplicity-one representative]
-    \label{thm:positive_gap_bnt_zcl_multiplicity_one_iff_rfp}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isPositiveGapBNTZCL_basisDirectSum_iff_isTransferIdempotent}
-    \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:mps_transfer_idempotence,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition in BNT canonical form and
-    $A=\bigoplus_j A_j$. Then
+    \uses{def:cpsv_bnt_sector_presentation,def:is_positive_gap_bnt_zcl,def:mps_transfer_idempotence}
+    Let $A$ be presented by the basis of normal tensors $(A_j)_j$, with
+    arbitrary nonzero weights and multiplicities. Then
     \begin{align}
         A\text{ has positive-gap BNT zero correlation length}
         \quad\Longleftrightarrow\quad
-        \E_A^2=\E_A.
+        \textstyle\bigoplus_jA_j\text{ is a renormalization fixed point}.
         \notag
     \end{align}
-    % **Local fix (arXiv:1606.00608, line 1250):** only the forward implication
-    % uses the eigenvalue-free correction.
-    % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
-\end{lemma}
+
+    \textbf{Local fix:}
+    The printed statement \cite[Theorem~3.8]{Cirac2016MPDO_arXiv} has $A$ in
+    place of $\bigoplus_jA_j$ and includes adjacent regions. It fails in both
+    directions: Lemma~\ref{thm:halved_weight_zcl_not_rfp} shows that the weights
+    of $A$ can destroy the fixed-point property without affecting any
+    correlation, and Lemma~\ref{thm:bell_pair_chain_not_cid} that a fixed point
+    can have correlations between adjacent regions; see
+    \cite{gap:cpsv16_pure_zcl_local_orthogonality_scope,gap:cpsv16_pure_zcl_adjacent_gap_cid_scope}.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:positive_gap_bnt_zcl_unconditional_converse,thm:is_positive_gap_bnt_zcl_of_is_rfp_direct_sum}
-    The forward implication is
-    Lemma~\ref{thm:positive_gap_bnt_zcl_unconditional_converse}.
-    Conversely, transfer idempotence implies positive-gap physical
-    correlation independence, while the BNT hypotheses give local
-    orthogonality for the distinct sectors.
+    \uses{lem:zcl_boundary_closure,lem:zcl_sector_closure,lem:zcl_probe,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed}
+    Set $B=\bigoplus_jA_j$. If $\E_B^2=\E_B$, then every positive power of
+    $\E_B$ is $\E_B$. By Lemmas~\ref{lem:zcl_boundary_closure}
+    and~\ref{lem:zcl_sector_closure} the expectation is
+    $\Tr(\E^{B}_{O_2}\E_B\E^{B}_{O_1}\E_B\circ\operatorname{Ad}_{C_N})$ for all
+    positive gaps, and $N$ depends only on their sum. For $j\neq k$ the mixed
+    map $\E_{j,k}$ is idempotent, so its rank is
+    $\Tr(\E_{j,k}^N)=\langle V^{(N)}(A_k)|V^{(N)}(A_j)\rangle$ for all
+    $N\geq1$. This overlap tends to zero for inequivalent normal tensors, and
+    therefore $\E_{j,k}=0$.
+
+    Conversely, compare the gaps $(n_1,n_2)=(1,m-1)$ and $(2,m-2)$ in
+    (\ref{eq:zcl_probe}). They give
+    $\tr(u\,\E_j(v))=\tr(u\,\E_j^2(v))$ for all $u,v$, that is
+    $\E_j^2=\E_j$. Local orthogonality gives $\E_{j,k}=0$ for $j\neq k$. All
+    mixed maps are idempotent, and so is $\E_B$.
+
+    The printed argument \cite[line~1250]{Cirac2016MPDO_arXiv} takes from
+    $\E_j^2\neq\E_j$ an eigenvalue $\lambda$ with $0<|\lambda|<1$. It misses a
+    nilpotent part at the eigenvalue zero, which the comparison above covers.
 \end{proof}
 
-\begin{lemma}[Physical BNT zero correlation length at the multiplicity-one
-        representative]
-    \label{thm:physical_bnt_zcl_multiplicity_one_implies_rfp}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_of_isPhysicalBNTZCL}
+\begin{theorem}[Distance independence including adjacent regions]
+    \label{thm:cid_iff_bond_dimension_one}
+    \lean{MPTensor.IsNormalTensor.bondDim_eq_one_of_mapLM_eq_one,
+        MPSTensor.IsBNTSectorPresentation.isPhysicalCID_iff_basisDim_eq_one,
+        MPSTensor.IsBNTSectorPresentation.isPhysicalBNTZCL_iff}
     \leanok
-    \uses{def:source_bnt_zcl,def:mps_transfer_idempotence,def:sector_bnt_cf}
-    Let $P$ be an auxiliary BNT sector decomposition in BNT canonical form and
-    $A=\bigoplus_j A_j$. If $A$ has physical BNT zero correlation length,
-    then $\E_A^2=\E_A$.
-    % **Local fix (arXiv:1606.00608, line 1250):** the proof passes through the
-    % corrected positive-gap converse at the multiplicity-one representative.
-    % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
-\end{lemma}
+    \uses{def:cpsv_bnt_sector_presentation,def:source_physical_cid,def:source_bnt_zcl}
+    Let $A$ be presented by the basis of normal tensors $(A_j)_j$, with
+    arbitrary nonzero weights and multiplicities. The correlations of $A$ are
+    independent of distance in the sense of
+    \cite[Definition~3.3]{Cirac2016MPDO_arXiv}, adjacent regions included, if
+    and only if every $A_j$ has bond dimension one. Consequently $A$ has zero
+    correlation length in the sense of
+    \cite[Definition~3.6]{Cirac2016MPDO_arXiv} if and only if every $A_j$ has
+    bond dimension one and the $A_j$ are locally orthogonal.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:positive_gap_bnt_zcl_unconditional_converse,lem:is_positive_gap_bnt_zcl_of_source_bnt_zcl}
-    Since physical correlation independence includes all positive-gap
-    configurations, restricting to those configurations and applying
-    Lemma~\ref{thm:positive_gap_bnt_zcl_unconditional_converse} yields
-    $\E_A^2=\E_A$.
+    \uses{lem:zcl_probe,lem:zcl_commuting_letters,lem:zcl_sector_closure}
+    Compare the gaps $(0,m)$ and $(1,m-1)$ in (\ref{eq:zcl_probe}). They give
+    $\E_j=\id$. Then $\|V^{(N)}(A_j)\|^2=\Tr(\E_j^N)=D_j^2$ for every $N$, while
+    the squared norms of the vectors of a normal tensor tend to one; hence
+    $D_j=1$. If all $D_j=1$, the letters of $\bigoplus_jA_j$ are diagonal, and
+    Lemma~\ref{lem:zcl_commuting_letters} applies.
 \end{proof}
 
-\begin{lemma}[Positive-gap BNT zero correlation length gives commuting
-        parent ground spaces]
-    \label{thm:positive_gap_bnt_zcl_unconditional_nncph}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isPositiveGapBNTZCL_implies_hasNNCPHGroundSpaces_basisDirectSum}
+% CPSV16 Theorem 3.10 (`thm:main-MPS`), lines 532--541.
+\begin{theorem}[Fixed points, zero correlation length and commuting parent Hamiltonians]
+    \label{thm:mps_rfp_zcl_nncph}
+    \lean{MPSTensor.IsBNTSectorPresentation.tfae_isTransferIdempotent_zcl_nncph}
     \leanok
-    \uses{def:is_positive_gap_bnt_zcl,def:sector_bnt_cf,def:has_nncph_ground_spaces}
-    Let $P$ be an auxiliary BNT sector decomposition in BNT canonical form and
-    $A=\bigoplus_j A_j$. If $A$ has positive-gap BNT zero correlation length,
-    then for every $N>2$ its translated two-site parent interactions satisfy
-    \begin{align}
-        h_i h_j       & =h_j h_i,
-        \notag                                                        \\
-        h_iV^{(N)}(A) & =0,
-        \notag                                                        \\
-        \ker H_2^{(N)}(A)
-                      & =\spn\bigl\{V^{(N)}(A_j):j=1,\ldots,g\bigr\}.
-        \notag
-    \end{align}
-    % **Local fix (arXiv:1606.00608, line 1250):** this is the corrected
-    % multiplicity-one implication, not the printed three-way equivalence.
-    % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
-\end{lemma}
+    \uses{def:cpsv_canonical_form,def:cpsv_bnt_sector_presentation,def:mps_transfer_idempotence,def:is_positive_gap_bnt_zcl,def:has_nncph_ground_spaces}
+    Let $A$ be a tensor in canonical form with a basis of normal tensors
+    $(A_j)_j$, arbitrary nonzero weights and arbitrary multiplicities. The
+    following are equivalent:
+    \begin{enumerate}
+        \item $\bigoplus_jA_j$ is a renormalization fixed point;
+        \item $A$ has positive-gap BNT zero correlation length;
+        \item for every $N>2$ the two-site parent interactions of $A$ commute
+              and $\ker H_2^{(N)}(A)=\spn\{V^{(N)}(A_j)\}_j$.
+    \end{enumerate}
+
+    \textbf{Local fix:}
+    The first condition in \cite[Theorem~3.10]{Cirac2016MPDO_arXiv} is that $A$
+    itself is a fixed point. The other two conditions do not depend on the
+    weights, so the printed statement fails for the tensor of
+    Lemma~\ref{thm:halved_weight_zcl_not_rfp}; see
+    \cite{gap:cpsv16_nncph_ground_state_scope}.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:positive_gap_bnt_zcl_unconditional_converse,thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces}
-    Lemma~\ref{thm:positive_gap_bnt_zcl_unconditional_converse} gives
-    $\E_A^2=\E_A$. The multiplicity-one fixed-point theorem
-    \ref{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces} gives the
-    stated interactions and ground spaces.
+    \uses{thm:zcl_iff_rfp,thm:nncph_iff_rfp_basis_direct_sum}
+    Theorem~\ref{thm:zcl_iff_rfp} gives the equivalence of the first two
+    conditions, and Theorem~\ref{thm:nncph_iff_rfp_basis_direct_sum} that of the
+    first and the third.
 \end{proof}
-
-\begin{corollary}[Positive-gap zero correlation length and commuting parent
-        ground spaces for the basis direct sum]
-    \label{thm:positive_gap_bnt_zcl_multiplicity_one_iff_nncph_ground_spaces}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isPositiveGapBNTZCL_basisDirectSum_iff_hasNNCPHGroundSpaces}
-    \leanok
-    \uses{thm:positive_gap_bnt_zcl_multiplicity_one_iff_rfp,thm:rfp_multiplicity_one_bnt_iff_nncph_ground_spaces}
-    Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
-    form, and set $A=\bigoplus_{j=1}^g A_j$. Then
-    \begin{align}
-         & A\text{ has positive-gap BNT zero correlation length}
-        \notag                                                  \\
-         & \quad\Longleftrightarrow\quad
-        A\text{ has all-chain commuting parent ground spaces spanned by }(A_j)_j. \notag
-    \end{align}
-    This equivalence holds for the multiplicity-one direct sum of distinct BNT
-    basis tensors with positive complementary gaps.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:positive_gap_bnt_zcl_multiplicity_one_iff_rfp},
-    positive-gap BNT zero correlation length is equivalent to transfer
-    idempotence. The latter is equivalent to the all-chain commuting parent
-    ground-space condition by
-    Theorem~\ref{thm:rfp_multiplicity_one_bnt_iff_nncph_ground_spaces}.
-\end{proof}
-
-\begin{remark}[Scope and obstructions in the converse]
-    For the multiplicity-one unit-weight direct sum, sector-supported
-    observables require no additional hypotheses. In the general canonical
-    form of \cite[equations~(1252) and~(1256)]{Cirac2016MPDO_arXiv}, observable
-    insertions must also cover repeated-copy sectors with their respective
-    weights. In addition, the source argument infers from $\E_j^2\ne\E_j$ the
-    existence of an eigenvalue $\lambda$ with $0<|\lambda|<1$, which omits
-    non-idempotent channels whose non-trivial Jordan blocks occur at eigenvalue
-    zero. At multiplicity one,
-    Lemma~\ref{thm:positive_gap_bnt_zcl_unconditional_converse} resolves this
-    unconditionally using trace probes
-    (Lemma~\ref{lem:positive_gap_bnt_rank_one_probe_expectation}), while
-    Lemma~\ref{thm:zcl_subleading_pair_excludes_cid} covers the spectral
-    case when a nonzero subleading eigenpair exists.
-\end{remark}
