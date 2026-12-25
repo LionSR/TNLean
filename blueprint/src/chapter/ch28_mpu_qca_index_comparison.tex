@@ -14,7 +14,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
 \end{tntensors}
 
-\begin{lemma}[Least left support of the actual two-link output family]
+\begin{lemma}[Least left support of the two-link output family]
     \label{lem:mpu_actual_two_link_left_support}
     \lean{Matrix.IsUnitaryBetween.conjStarAlgEquiv,
         Matrix.IsUnitaryBetween.conjStarAlgEquiv_apply,
@@ -85,7 +85,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     supported on $\Lambda\cap\Gamma$.
 \end{proof}
 
-\begin{lemma}[Actual complete-interval action and its four-block output]
+\begin{lemma}[Complete-interval action and its four-block output]
     \label{lem:mpu_actual_complete_interval_four_output}
     \lean{SpinChain.bufferedMPUQuasiLocalAut_central_interval,
         SpinChain.bufferedMPUQuasiLocalAut_central_interval_four_output}
@@ -106,7 +106,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
 \end{proof}
 
 
-\begin{lemma}[Actual nearest-neighbour action after the supplied blocking]
+\begin{lemma}[Nearest-neighbour action after the supplied blocking]
     \label{lem:mpu_actual_blocked_nearest_neighbour}
     \lean{MPOTensor.originalSiteHeisenbergCentreEquiv_eq_blockConfigEquiv,
         MPOTensor.originalSiteHeisenbergOutputBlockEquiv,
@@ -135,7 +135,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     One-site generation gives the same propagation for every finite support.
 \end{proof}
 
-\begin{lemma}[The actual blocked MPU has GNVW index $\ell/d_k$]
+\begin{lemma}[The blocked MPU has GNVW index $\ell/d_k$]
     \label{lem:mpu_actual_blocked_gnvw_index}
     \lean{SpinChain.blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero,
         SpinChain.blocked_bufferedMPUQuasiLocalAut_supportAlgebraMatrixSize_zero,
@@ -202,7 +202,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     formula on sufficiently buffered intervals, so it is $\Phi_U$ too.
 \end{proof}
 
-\begin{lemma}[The canonical MPU index is the logarithm of its actual QCA index]
+\begin{lemma}[The canonical MPU index is the logarithm of its QCA index]
     \label{lem:mpu_canonical_actual_log_index}
     \lean{SpinChain.canonicalMPU_blocked_propagatesWithin,
         SpinChain.canonicalMPU_index_eq_neg_logb_gnvwIndex}
@@ -224,7 +224,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     gates is the induced one by Lemma~\ref{lem:mpu_actual_qca_family_independence}.
 \end{proof}
 
-\begin{theorem}[The actual MPU--QCA index comparison after a derived blocking]
+\begin{theorem}[The MPU--QCA index comparison after a derived blocking]
     \label{thm:mpu_actual_log_index_comparison}
     \lean{SpinChain.exists_blocked_mpu_index_comparison}
     \leanok
