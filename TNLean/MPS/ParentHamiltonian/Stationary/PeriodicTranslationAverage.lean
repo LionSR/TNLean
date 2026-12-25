@@ -236,9 +236,9 @@ private theorem blockedState_translate_interval (hLeft : ∑ i, (A i)ᴴ * A i =
   exact IsTracePreservingMap.pow (Kraus.isChannel_mapLM A hLeft).tp t _
 
 /-- **The average over the translates of a state of the blocked chain.** Let `A` be a
-left-canonical irreducible tensor with stationary density `ρ₀`, let `L > 0`, and let `V` be an
-isometry with `A^{[L]} V = V B`. Then the average of the `L` translates of the state of `B` is the
-state of `A`. The period of `A` does not enter.
+periodic (i.e. irreducible, left-canonical) tensor with stationary density `ρ₀`, let `L > 0`, and
+let `V` be an isometry with `A^{[L]} V = V B`. Then the average of the `L` translates of the state
+of `B` is the state of `A`. The period of `A` does not enter.
 
 The averaged state has the density `L⁻¹ ∑ₛ E_A^s X`, `s = 1, …, L`, with `E_A^L X = X`. It is a
 fixed point of `E_A` of trace one, hence `ρ₀`.

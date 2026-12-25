@@ -384,11 +384,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    On $S=\ker(F^p-1)$ the map $F$ is annihilated by the
-    separable polynomial $t^p-1$, hence diagonalizable with eigenvalues of modulus
-    one, which are $m$th roots
-    of unity. Thus $F^m$ is the identity on $S$, and so is $F^r$; conversely
-    $r\mid p$.
+    Write $t^p-1=(t^r-1)q(t)$. The polynomial $t^p-1$ has simple roots, so $q$ and
+    $t^r-1$ have no common root. A root $z$ of $q$ satisfies $z^p=1$. If it were
+    an eigenvalue of $F$, then $z^m=1$ by periodicity, so $z^r=1$, a contradiction.
+    Hence $q(F)$ is invertible, and $q(F)(F^r-1)X=(F^p-1)X=0$ gives $F^r(X)=X$.
+    Since $r$ divides $m$ and $p$, also $F^m(X)=X$, and the converse holds.
 \end{proof}
 
 \begin{lemma}[Fixed-point rigidity on one orbit of sectors]
