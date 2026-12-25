@@ -161,6 +161,25 @@ in~\cite{gap:alvv16_cost_model}.
     whence $1-\delta'\le\|P_{S_\tau}g\|^2$.
 \end{proof}
 
+\begin{lemma}[Trimming radius and output bond]
+    \label{lem:alvv_trim_radius_output_bond}
+    \lean{TNLean.MPS.AreaLaw.ALVV.trimRadius_budget_le,
+        TNLean.MPS.AreaLaw.ALVV.isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound}
+    \leanok
+    Let $D\ge1$ and $\zeta\ge0$. At trimming radius
+    $\xi=\zeta/(D\sqrt{L+1})$ one has
+    $\xi\sqrt{(L-1)D^2}+\sqrt{\zeta^2}\le2\zeta$. Further, if $R$ is
+    spanned by at most $M$ vectors whose Schmidt ranks across the $L-1$
+    internal cuts are at most $M/\xi^2$, then every vector of $R$ is an
+    open matrix product state of bond dimension $M\lceil M/\xi^2\rceil$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $L-1\le L+1$, $\sqrt{(L-1)D^2}\le D\sqrt{L+1}$, so the first
+    term is at most $\zeta$. A sum of at most $M$ open matrix product states
+    of bond dimension $\lceil M/\xi^2\rceil$ has bond dimension at most
+    $M\lceil M/\xi^2\rceil$.
+\end{proof}
+
 \begin{theorem}[Step 3 affine filter-and-trim root refinement and orthonormal Ritz output]
     \label{thm:alvv_affine_filter_refinement}
     \lean{TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementRefBond,
@@ -168,7 +187,8 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementOutputBond,
         TNLean.MPS.AreaLaw.ALVV.exists_affine_filter_trim_root_refinement_orthonormal_ritz_output}
     \leanok
-    \uses{lem:alvv_affine_filter_convergence,lem:ld_unif_tree_ref_and_ritz}
+    \uses{lem:alvv_affine_filter_convergence,lem:ld_unif_tree_ref_and_ritz,
+        lem:alvv_trim_radius_output_bond}
     There exists a universal constant $K>0$ (quantified before $\eta_{\rm LD}>0$)
     such that for every $K'\ge K$, $\eta_{\rm LD}>0$, $L\in\mathbb N$, $q\ge 1$,
     nearest-neighbour interaction $0\le h_i\le I$, cutoffs
