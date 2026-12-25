@@ -9,19 +9,15 @@
     \tndeclare{X,X^{-1},h,h^{-1}}{matrix, red, bond[blue,heavy]}
     \tndeclare{N}{matrix}
 \end{tntensors}
-Theorem~\ref{thm:asym_multiblock} produces, for a tensor $B$ with the periodic vectors of a sum of
-normal blocks, a block upper triangular form and compression maps $W_s$, $V_s$. This section
-describes every such form of one tensor and the relation between any two of them. The description
-is in terms of the labelled invariant flag of Definition~\ref{def:asym_flag_data}: the form
-determines the flag, the flag determines the compression maps up to an explicit group, and two
+A block triangular form of $B$ determines a labelled invariant flag (Definition~\ref{def:asym_flag_data}), the flag
+determines the compression maps up to an explicit group, and two
 flags of the same tensor are compared by an explicit matching. Throughout, a \emph{compression} of
 $B$ onto the family $(C_s)_{s\in S}$ with $z$ zero slots is the datum of
 Theorem~\ref{thm:asym_multiblock}, clauses (i)--(iii): an ordering $\sigma$ of the $r=|S|+z$ slots
 and an invertible $G$ with $GB^iG^{-1}$ block upper triangular, diagonal block $C_s^i$ at the
-position of $s$ and the $1\times1$ zero at a zero slot; the compression maps $W_b$ are the row
-blocks of $G$ and $V_b$ the column blocks of $G^{-1}$, for every slot $b$, so that
-$W_bV_{b'}=\delta_{bb'}1$. For a block slot $s$ the maps are those of
-Theorem~\ref{thm:asym_multiblock}, and $W_sB^wV_s=C_s^w$ for every word $w$. In pictures,
+position of $s$ and the $1\times1$ zero at a zero slot. The compression maps $W_b$ are the row
+blocks of $G$ and $V_b$ the column blocks of $G^{-1}$, for every slot $b$, so that $W_sB^wV_s=C_s^w$ for every
+block slot $s$ and every word $w$, and
 \begin{tnmath}
     \begin{gather*}
         \tn{ W_b & V_{b'} } = \delta_{bb'}\,\tn{ - : blue, heavy }, \qquad
@@ -282,9 +278,7 @@ combinations of nonempty words.
     nonzero scalar $\lambda_b$, so that
     \begin{tnmath}
         \begin{align*}
-            \widetilde W_b &= \lambda_bW_b+\sum_{c\text{ after }b}h_{bc}W_c, &
             \tn{ \widetilde W_b } &= \lambda_b\,\tn{ W_b } + \sum_{c\text{ after }b} \tn{ h_{bc} & W_c }, \\
-            \widetilde V_b &= \lambda_b^{-1}V_b+\sum_{c\text{ before }b}V_c\,(h^{-1})_{cb}, &
             \tn{ \widetilde V_b } &= \lambda_b^{-1}\,\tn{ V_b } + \sum_{c\text{ before }b} \tn{ V_c & (h^{-1})_{cb} : matrix, red, bond[blue,heavy] }.
         \end{align*}
     \end{tnmath}
@@ -323,10 +317,8 @@ combinations of nonempty words.
 \begin{proof}
     \leanok
     \uses{thm:asym_uniq_same_flag}
-    By the converse part of Lemma~\ref{thm:asym_uniq_same_flag} the map takes values in the set;
-    by its first part every compression $(\sigma,\widetilde G)$ of the set is $(\sigma,hG)$ with
-    $h=\widetilde GG^{-1}\in T_\sigma$; and $h$ is recovered from $(\sigma,hG)$ as $(hG)G^{-1}$, so
-    the map is injective.
+    By Lemma~\ref{thm:asym_uniq_same_flag} the map takes values in the set, and
+    $\widetilde G\mapsto\widetilde GG^{-1}\in T_\sigma$ is its inverse.
 \end{proof}
 
 \begin{lemma}[Two compressions with different flags]
@@ -348,8 +340,8 @@ combinations of nonempty words.
     from $C_b$ to $\widetilde C_{b'}$ with
     \begin{tnmath}
         \begin{align*}
-            \widetilde W_{b'}x=XW_bx,\qquad \tn{ \widetilde W_{b'} & |x\rangle } &= \tn{ X & W_b & |x\rangle } \quad\text{for all }x\in U, \\
-        (\widetilde V_{b'}-V_bX^{-1})v = \tn{ \widetilde V_{b'} & |v\rangle } - \tn{ V_b & X^{-1} & |v\rangle } &\in\mathcal N \quad\text{for all }v.
+            \tn{ \widetilde W_{b'} & |x\rangle } &= \tn{ X & W_b & |x\rangle } \quad\text{for all }x\in U, \\
+            \tn{ \widetilde V_{b'} & |v\rangle } - \tn{ V_b & X^{-1} & |v\rangle } &\in\mathcal N \quad\text{for all }v.
         \end{align*}
     \end{tnmath}
     On two zero slots $X$ is a nonzero scalar, and so it is when $\widetilde C_{b'}=C_b$, in
@@ -396,9 +388,8 @@ combinations of nonempty words.
 \begin{proof}
     \leanok
     \uses{thm:asym_uniq_different_flags,lem:asym_uniq_rank_test}
-    The first identity is the identity $\widetilde W_{b'}x=XW_bx$ of
-    Lemma~\ref{thm:asym_uniq_different_flags} applied to every column of $Y_U$. By the same
-    theorem every column of $\widetilde V_{b'}-V_bX^{-1}$ lies in
+    Apply Lemma~\ref{thm:asym_uniq_different_flags} to every column of $Y_U$, and to every column of
+    $\widetilde V_{b'}-V_bX^{-1}$, which therefore lies in
     $\mathcal N=M_{k-1}+\widetilde M_{\pi(k)-1}$, which is the column span of
     $(G_{\leq k-1}\ \widetilde G_{\leq\pi(k)-1})$ by Lemma~\ref{lem:asym_uniq_rank_test}.
 \end{proof}
@@ -491,8 +482,7 @@ combinations of nonempty words.
     permutation $P_X$, and with the unipotent factors $u\mathsf A$ and $\widetilde u\widetilde{\mathsf A}$.
     Conversely, for any matrices $\mathsf A_1$ and $\widetilde{\mathsf A}_1$ block upper triangular
     with identity diagonal blocks in the orders $\sigma$ and $\widetilde\sigma$ there are such $u$
-    and $\widetilde u$ for which the factors are $\mathsf A_1$ and $\widetilde{\mathsf A}_1$: every
-    pair of unipotent factors occurs.
+    and $\widetilde u$ for which the factors are $\mathsf A_1$ and $\widetilde{\mathsf A}_1$.
 \end{lemma}
 
 \begin{proof}
@@ -546,9 +536,8 @@ combinations of nonempty words.
 \begin{proof}
     \leanok
     \uses{prop:asym_uniq_dictionary,thm:asym_uniq_torsor}
-    The first statement is Lemma~\ref{prop:asym_uniq_dictionary} in both directions, and the
-    compression constructed there from a labelled flag has that labelled flag, which gives the
-    choice $F\mapsto(\sigma_F,G_F)$. Given a compression, $F$ must be its labelled flag; it then has
+    Lemma~\ref{prop:asym_uniq_dictionary} gives the first statement and the choice $F\mapsto(\sigma_F,G_F)$. Given a
+    compression, $F$ must be its labelled flag; it then has
     the number of zero slots, the order and the flag of $(\sigma_F,G_F)$, and
     Lemma~\ref{thm:asym_uniq_torsor} gives exactly one $h$.
 \end{proof}
@@ -578,7 +567,7 @@ combinations of nonempty words.
         \begin{align*}
             & \tn{ W_p & B & B & \cdots & B & V_q } \\
             & \quad = \sum_{p\leq k_1\leq\cdots\leq k_{n-1}\leq q}
-            \tn{ W_p & B & V_{k_1} & W_{k_1} & B & V_{k_2} & \cdots & W_{k_{n-1}} & B & V_q }.
+            \tn[gap=.6]{ W_p & B & V_{k_1} & W_{k_1} & B & V_{k_2} & \cdots & W_{k_{n-1}} & B & V_q }.
         \end{align*}
     \end{tnmath}
     If no block slot lies between $p$ and $q$,
@@ -603,13 +592,12 @@ combinations of nonempty words.
     $\widetilde V_s=\lambda^{-1}V_s$. If $s$ is the last block slot of both, then
     $\widetilde W_sB^w=\lambda W_sB^w$ for $|w|\geq z$; if the first block slot of both,
     $B^w\widetilde V_s=\lambda^{-1}B^wV_s$ for $|w|\geq z$. In particular, for a single block
-    ($S=\{s\}$, $z=D_B-D_s$), there is $\lambda\neq0$ with $\widetilde W_sB^w=\lambda W_sB^w$ and
-    $B^w\widetilde V_s=\lambda^{-1}B^wV_s$ for every word with $|w|\geq D_B-D_s$; for every $z\geq1$
-    this bound cannot be lowered for the first identity. In pictures, for a long word $w$,
+    ($S=\{s\}$, $z=D_B-D_s$), there is $\lambda\neq0$ with
     \begin{tnmath}
-        \[ \tn{ \widetilde W_s & B : up[heavy]=w } = \lambda\,\tn{ W_s & B : up[heavy]=w }, \qquad\qquad
-            \tn{ B : up[heavy]=w & \widetilde V_s } = \lambda^{-1}\,\tn{ B : up[heavy]=w & V_s }. \]
+        \[ \tn{ \widetilde W_s & B : up[heavy]=w } = \lambda\,\tn{ W_s & B : up[heavy]=w } \qquad\qquad
+            \tn{ B : up[heavy]=w & \widetilde V_s } = \lambda^{-1}\,\tn{ B : up[heavy]=w & V_s } \]
     \end{tnmath}
+    for every word with $|w|\geq D_B-D_s$; for every $z\geq1$ this bound cannot be lowered for the first identity.
 \end{lemma}
 
 \begin{proof}
