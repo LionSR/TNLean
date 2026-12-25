@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking

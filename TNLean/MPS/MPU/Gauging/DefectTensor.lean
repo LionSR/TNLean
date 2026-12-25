@@ -10,6 +10,7 @@ public import TNLean.MPS.MPU.Gauging.AnomalyCommutation
 public import TNLean.MPS.MPU.Gauging.ConcreteDefectGaugingCovariance
 public import TNLean.MPS.MPU.Representation.StateEnd
 import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Operator.ActionTensorReduction
 import TNLean.MPS.Tensor.Reduction.Reduction
