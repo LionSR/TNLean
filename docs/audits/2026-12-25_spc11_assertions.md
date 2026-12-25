@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
 | Two dimensions | 6 | 2 | 10 | 2 | 0 |
-| Discussion and examples | 11 | 3 | 7 | 0 | 1 |
-| total | 28 | 12 | 20 | 2 | 1 |
+| Discussion and examples | 11 | 4 | 6 | 0 | 1 |
+| total | 28 | 13 | 19 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -84,7 +84,7 @@ finite family of matrix product operators.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | missing | |
+| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | narrower | `MPSTensor.exists_mvPolynomial_isNBlkInjective_clog`: \(2\lceil\log_2D\rceil\) sites, for \(d\ge4\) |
 | 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
 | 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
 | 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |

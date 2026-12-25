@@ -845,6 +845,30 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     from the classical exponent is $D-2$.
 \end{proof}
 
+\begin{theorem}[A generic tensor is injective on logarithmically many sites]
+    \label{thm:generic_injectivity_length}
+    \lean{MPSTensor.exists_mvPolynomial_isNBlkInjective,
+        MPSTensor.exists_mvPolynomial_isNBlkInjective_of_le_pow,
+        MPSTensor.exists_mvPolynomial_isNBlkInjective_clog}
+    \leanok
+    If the words of length $N$ in one tensor span $\MN{D}$, there is a nonzero polynomial $p$ in the
+    $dD^2$ entries such that they do so for every tensor $A$ with $p(A)\ne0$. This holds for
+    $N=2k$ if $d\ge2q$ and $D\le q^k$. In particular, for $d\ge4$ a generic tensor is injective
+    after blocking $2\lceil\log_2D\rceil$ sites. This is the length $O(\log D)$ of
+    \cite[Section~IV.A]{Schuch2011Phases} and \cite[Section~II]{Schuch2010PEPS} for $d\ge4$.
+\end{theorem}
+\begin{proof}\leanok
+    Let the words of length $N$ in $A_0$ span $\MN{D}$, and choose
+    combinations $b_q(A)=\sum_{|w|=N}c_{q,w}A^w$ with $b_q(A_0)$ equal to the matrix units. The
+    determinant $p(A)$ of the $D^2\times D^2$ matrix of the entries of the $b_q(A)$ is a polynomial
+    with $p(A_0)=1$. If $p(A)\ne0$, the $b_q(A)$ span $\MN{D}$.
+
+    For $D\le q^k$ let $S_i\ket x=\ket{qx+i}$ for $0\le i<q$, with value $0$ if $qx+i\ge D$, and let
+    $A_0$ consist of the $S_i$, the $S_i^T$ and zeros. A word $w$ of length $k$ has a value $v(w)<q^k$
+    in base $q$, and $S_w\ket x=\ket{q^kx+v(w)}$. Since $D\le q^k$, only $x=0$ contributes to
+    $S_wS_{w'}^T=\ket{v(w)}\bra{v(w')}$, and every number below $D$ is such a value.
+\end{proof}
+
 \begin{theorem}[A generic tensor is normal]
     \label{thm:generic_tensor_normal}
     \lean{MPSTensor.exists_mvPolynomial_isNormal,
@@ -858,12 +882,10 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     and has no Jordan block \cite[Section~II.D]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:cyclic_wielandt_index,thm:normal_irreducible_tensor}
+    \uses{thm:generic_injectivity_length,thm:cyclic_wielandt_index,thm:normal_irreducible_tensor}
     There is a normal tensor $A_0$ with two matrices, for instance the cyclic one; the other
-    matrices are set to zero. Let $N$ be a length at which its products span $\MN{D}$, and choose
-    combinations $b_q(A)=\sum_{|w|=N}c_{q,w}A^w$ with $b_q(A_0)$ equal to the matrix units. The
-    determinant $p(A)$ of the $D^2\times D^2$ matrix of the entries of the $b_q(A)$ is a polynomial
-    with $p(A_0)=1$. If $p(A)\ne0$, the $b_q(A)$ span $\MN{D}$.
+    matrices are set to zero. Apply the first part of
+    Theorem~\ref{thm:generic_injectivity_length} to $A_0$.
 
     Let $A$ be normal. Its transfer map $E$ is irreducible, so $E(R)=rR$ and $E^*(L)=rL$ for
     positive definite $R,L$, with one $r>0$, and the eigenspace at $r$ is $\C R$. If
