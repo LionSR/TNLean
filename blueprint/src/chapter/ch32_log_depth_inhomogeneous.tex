@@ -5,14 +5,15 @@
     \tndeclare{A_1,A_2,A_N,A_{o_k+1},A_{o_k+2},A_{o_k+\ell_k}}{mps, gray}
     \tndeclare{B,B_k,B_1,B_2,B_M}{mps, gray, up[heavy]}                    % the blocked tensors
     \tndeclare{P,P_1,P_2,P_M,P_k}{mps, red}                                % their positive parts
-    \tndeclare{W,W_1,W_2,W_3,W_k,V_1,V_2,V_M,V_k}{gate, yellow, up[heavy]} % and isometries
-    \tndeclare{W_k^\dagger,W_1^\dagger,W_2^\dagger,W_3^\dagger}{gate, yellow, down[heavy]}
+    \tndeclare{\Pi_k}{gate, red}                                           % and supports
+    \tndeclare{W,W_1,W_2,W_M,W_k,V_1,V_2,V_M,V_k}{gate, yellow, up[heavy]} % and isometries
+    \tndeclare{W_k^\dagger,W_1^\dagger,W_2^\dagger,W_M^\dagger,V_k^\dagger}{gate, yellow, down[heavy]}
     \tndeclare{V}{isometry, yellow, wide=4}
     \tndeclare{T}{gate, yellow}
-    \tndeclare{X_1,X_2,X_q}{mps, yellow}                                   % isometries from the right to the left and up
+    \tndeclare{X_1,X_2,X_p,X_q}{mps, yellow}                               % isometries from the right to the left and up
     \tndeclare{\omega^1,\omega^M,\omega^{M-1}}{matrix, orange}
-    \tndeclare{x,y,\bar x}{state, gray, wide=3}
-    \tndeclare{w_0}{gate, orange}
+    \tndeclare{x,y,\bar x}{state, gray, wide=4}
+    \tndeclare{w_0,w_k}{gate, orange}
 \end{tntensors}
 
 The paragraph ``Inhomogeneous short-range correlated MPS''
@@ -22,28 +23,20 @@ polar decompositions of the blocked tensors generate a state
 $\ket{\phi_{\mathrm{pos}}}$~\cite[eq.~(18)]{Malz2024Preparation}; if it is close
 to a product of nearest-neighbour pairs $\ket\Omega$, then preparing $\ket\Omega$
 and applying the isometries of the polar decompositions prepares the state
-with error $\varepsilon(\Omega,\phi_{\mathrm{pos}})$. This section proves the
-exact identity behind the scheme and the depth and error of the prepared
-state. The bond dimensions are at most $D$ and may vary along the ring, as in
-the source; padding the matrices with zeros reduces them to a common bond
-dimension $D$. The blocked tensors need not be injective: the isometric factor
-$V_k$ of a blocked tensor is then a partial isometry with
-$V_k^\dagger V_k=\Pi_k$, and the block unitary implements an isometry $W_k$
-with $W_k\Pi_k=V_k$, an isometric extension of $V_k$, as the source's footnote
+with error $\varepsilon(\Omega,\phi_{\mathrm{pos}})$.
+The bond dimensions are at most $D$ and may vary along the ring; padding with
+zeros makes them equal to $D$. If a blocked tensor is not injective, $V_k$ is a
+partial isometry with $V_k^\dagger V_k=\Pi_k$, and the circuit implements an
+isometry $W_k$ with $W_k\Pi_k=V_k$, as the source's footnote
 to the paragraph ``The sequential-RG circuit'' indicates. Each
 block holds its two bond indices in disjoint registers of
-$\lceil\log_dD\rceil$ sites, as in the source's circuit, so it needs
-$2\lceil\log_dD\rceil$ sites (Lemma~\ref{thm:ldp_inhomogeneous}); the
-corollary for injective blocked tensors is stated for blocks of at least $3D$
-sites. For sequences,
-Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal} only needs this bound for
-large $N$, and prepares the finitely many remaining rings exactly. The full resolution of the scope analysis
-is recorded in~\cite{gap:mswc24_inhomogeneous_scope}. Finally,
-Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction} shows by an explicit
-skewed GHZ family that qualitative convergence $\delta_N\to0$ alone does not
-imply accuracy-dependent depth $O(\log(N/\varepsilon))$, confirming that a
-uniform decay rate as in Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate} is
-genuinely required.
+$\lceil\log_dD\rceil$ sites, so it needs $2\lceil\log_dD\rceil$ sites
+(Lemma~\ref{thm:ldp_inhomogeneous}). For sequences this is needed only for
+large $N$ (Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal}). Convergence
+$\delta_N\to0$ alone does not imply depth $O(\log(N/\varepsilon))$
+(Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}); a uniform rate does
+(Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate}). The scope of the source is
+discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{definition}[Blocked tensors of an inhomogeneous chain]
     \label{def:ldp_chain_block_tensor}
@@ -57,15 +50,12 @@ genuinely required.
     Let $A_1,\dots,A_N$ be tensors of physical dimension $d$ and bond dimension
     $D$, one on each site of a ring of $N$ sites, and let
     \begin{tnmath}
-        \[ \ket{\phi_N}=\sum_s\Tr(A_1^{s_1}\cdots A_N^{s_N})\ket s = \tn[trace]{ A_1 & A_2 & \cdots & A_N } \]
+        \[ \ket{\phi_N} = \tn[trace]{ A_1 & A_2 & \cdots & A_N } \]
     \end{tnmath}
     be their state.
     Cut the ring into $M\ge1$ consecutive blocks of lengths
     $\ell_1,\dots,\ell_M$ as in Definition~\ref{def:ldp_block_isometry_state}.
-    The blocked tensor $B_k$ of block $k$ has physical dimension $d^{\ell_k}$ and
-    the matrices
-    $B_k^{s_{o_k+1}\cdots s_{o_k+\ell_k}}=A_{o_k+1}^{s_{o_k+1}}\cdots
-        A_{o_k+\ell_k}^{s_{o_k+\ell_k}}$:
+    The blocked tensor of block $k$, of physical dimension $d^{\ell_k}$, is
     \begin{tnmath}
         \[ \tn{ B_k } = \tn{ A_{o_k+1} & A_{o_k+2} & \cdots & A_{o_k+\ell_k} } \]
     \end{tnmath}
@@ -90,19 +80,15 @@ genuinely required.
     Lemma~\ref{thm:ldpolar_tensor_decomposition}. The state of the positive
     parts on the $M$ blocks is
     \begin{tnmath}
-        \[ \ket{\phi_{\mathrm{pos}}}
-            =\sum_{\tau}\Tr\bigl(P_1^{\tau_1}\cdots P_M^{\tau_M}\bigr)
-            \ket{\tau_1\cdots\tau_M} = \tn[trace]{ P_1 & P_2 & \cdots & P_M }, \]
+        \[ \ket{\phi_{\mathrm{pos}}} = \tn[trace]{ P_1 & P_2 & \cdots & P_M }, \]
     \end{tnmath}
     the state of \cite[eq.~(18)]{Malz2024Preparation}. For vectors
     $\omega^1,\dots,\omega^M$ on $\C^D\otimes\C^D$ let
     $\ket\Omega=\bigotimes_{k=1}^M\ket{\omega^k}_{R_kL_{k+1}}$, the pair
     $\omega^k$ joining the right leg of block $k$ to the left leg of block
     $k+1$, cyclically; when all $\omega^k$ are equal to $\omega$ it is the pair
-    product state of Definition~\ref{def:prep_pair_product_state}. The state
-    $(\bigotimes_kV_k)\ket\Omega$ has the coefficient
-    $\sum_c\prod_k\bra{s_k}V_k\ket{c_k}\,\Omega(c)$ at the configuration $s$
-    read block by block,
+    product state of Definition~\ref{def:prep_pair_product_state}. Applying the
+    isometries gives
     \begin{tnmath}
         \[ \Bigl(\bigotimes_kV_k\Bigr)\ket\Omega
             = \tn[trace]{ & V_1 : wide=2, up=none, up[heavy] & & & V_2 : wide=2, up=none, up[heavy] & & & & V_M : wide=2, up=none, up[heavy] & \\
@@ -123,13 +109,9 @@ genuinely required.
 \end{lemma}
 \begin{proof}
     \leanok
-    The coefficient of $\ket{\phi_N}$ at $s$ is
-    $\Tr(B_1^{s_1}\cdots B_M^{s_M})$ with $s_k$ the configuration of block $k$.
-    Substituting $B_k^{s_k}=\sum_{\tau_k}\bra{s_k}V_k\ket{\tau_k}P_k^{\tau_k}$,
     \begin{tnmath}
         \[ \ket{\phi_N} = \tn[trace]{ B_1 & B_2 & \cdots & B_M }
-            = \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_1 & P_2 & \cdots & P_M }
-            = \Bigl(\bigotimes_kV_k\Bigr)\ket{\phi_{\mathrm{pos}}} . \]
+            \by{$B_k=V_kP_k$} \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_1 & P_2 & \cdots & P_M } . \]
     \end{tnmath}
 \end{proof}
 
@@ -149,12 +131,13 @@ genuinely required.
     \uses{def:ldp_chain_pos_state,def:ldpolar_injective_on}
     For matrices $W_k$ from $\C^m$ to $\C^{n_k}$, one on each of $M$ sites,
     and vectors $x,y$ on $(\C^m)^{\otimes M}$,
-    \begin{align}
-        \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)x,
-        \Bigl(\bigotimes_kW_k\Bigr)y\Bigr\rangle
-         & =\sum_{a,b}\overline{x(a)}\,y(b)\prod_k(W_k^\dagger W_k)_{a_kb_k}.
-        \label{eq:ldp_chain_block_gram}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)x, \Bigl(\bigotimes_kW_k\Bigr)y\Bigr\rangle
+            = \tn{ \bar x : down_3=none & & & \\ W_1^\dagger & W_2^\dagger & \cdots & W_M^\dagger \\ W_1 & W_2 & \cdots & W_M \\ y : up_3=none & & & }.
+            \label{eq:ldp_chain_block_gram}
+        \end{equation}
+    \end{tnmath}
     For every chain and every partition into blocks,
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert$; no injectivity is
     assumed.
@@ -186,42 +169,24 @@ genuinely required.
 \begin{proof}
     \leanok
     \uses{thm:ldp_chain_state_eq_pos,thm:ldpolar_tensor_injective_on,thm:ldpolar_tensor_decomposition,lem:ldp_block_isometry_state_overlap,def:prep_bond_regrouping}
-    Contracting the sites one by one, for $M=3$
+    By Lemma~\ref{thm:ldpolar_tensor_decomposition},
     \begin{tnmath}
-        \[ \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)x, \Bigl(\bigotimes_kW_k\Bigr)y\Bigr\rangle
-            = \tn{ \bar x & & \\ W_1^\dagger & W_2^\dagger & W_3^\dagger \\ W_1 & W_2 & W_3 \\ y & & } \]
+        \[ \tn{ V_k^\dagger \\ V_k \\ P_k } = \tn{ \Pi_k \\ P_k } = \tn{ P_k }. \]
     \end{tnmath}
-    gives (\ref{eq:ldp_chain_block_gram}), since
-    $\sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}=(W_k^\dagger W_k)_{ab}$. For
-    the norm, $\ket{\phi_N}=(\bigotimes_kV_k)\ket{\phi_{\mathrm{pos}}}$ by
-    Lemma~\ref{thm:ldp_chain_state_eq_pos}, and
-    $V_k^\dagger V_k=\Pi_k$ by Lemma~\ref{thm:ldpolar_tensor_decomposition};
-    by (\ref{eq:ldp_chain_block_gram}) the squared norm of $\ket{\phi_N}$ is
-    \[ \sum_{a,b}\overline{\phi_{\mathrm{pos}}(a)}\phi_{\mathrm{pos}}(b)
-        \prod_k(\Pi_k)_{a_kb_k}, \]
-    and
-    $\sum_b\prod_k(\Pi_k)_{a_kb_k}\phi_{\mathrm{pos}}(b)=\phi_{\mathrm{pos}}(a)$
-    because $\sum_l(\Pi_k)_{jl}P_k^l=P_k^j$, expanding the trace as in
-    Lemma~\ref{lem:ldp_block_isometry_state_overlap}.
-    By Lemma~\ref{thm:ldpolar_tensor_injective_on},
-    $\sum_{s_k}\overline{(V_k)_{s_ka}}(V_k)_{s_kb}$ is $1$ if $a=b\in S_k$ and
-    $0$ otherwise, for the configurations $s_k$ of block $k$; for injective
-    $B_k$ the set $S_k$ contains all pairs. The product in
-    (\ref{eq:ldp_chain_block_gram}) with $W_k=V_k$ is therefore $1$ if $a=b$ and
-    $a_k\in S_k$ for all $k$, and $0$ otherwise. The inner product is
+    By Lemma~\ref{thm:ldp_chain_state_eq_pos} and (\ref{eq:ldp_chain_block_gram})
+    with $W_k=V_k$, therefore,
+    $\langle(\bigotimes_kV_k)x,\phi_N\rangle=\langle x,\phi_{\mathrm{pos}}\rangle$
+    for every $x$. This gives the equality of the norms and
+    (\ref{eq:ldp_chain_block_iso_inner}).
+    By Lemma~\ref{thm:ldpolar_tensor_injective_on}, $V_k^\dagger V_k$ is the
+    projector onto the pairs in $S_k$, all of them if $B_k$ is injective. The
+    inner product is then
     $\sum_{a\in\prod_kS_k}\overline{x(a)}\,y(a)$, which equals
-    $\langle x,y\rangle$ under the hypothesis on $x$ and $y$. The
-    positive part $P_k$ vanishes outside $S_k$ by
-    Lemma~\ref{thm:ldpolar_tensor_injective_on}, so
-    $\ket{\phi_{\mathrm{pos}}}$ vanishes at every $a$ with some $a_k\notin S_k$,
-    and the remaining identities follow from
-    Lemma~\ref{thm:ldp_chain_state_eq_pos} with $y=\phi_{\mathrm{pos}}$. For
-    the overlap of the pair products, expanding
-    $\prod_k\langle\omega^k,\omega'^k\rangle$ as a sum over bond
-    configurations $(p_k)_k$ of $\prod_k\overline{\omega^k_{p_k}}\,\omega'^k_{p_k}$
-    and reindexing along the bond regrouping of
-    Definition~\ref{def:prep_bond_regrouping} gives
-    $\sum_c\overline{\Omega(c)}\,\Omega'(c)$.
+    $\langle x,y\rangle$ under the hypothesis on $x$ and $y$; the same holds
+    for $W_k$. By the same lemma $P_k$ vanishes outside $S_k$, and so does
+    $\ket{\phi_{\mathrm{pos}}}$. The overlap of the pair products factorizes
+    over the bonds, by the bond regrouping of
+    Definition~\ref{def:prep_bond_regrouping}.
 \end{proof}
 
 \begin{definition}[Chains with bond dimensions at most $D$]
@@ -244,28 +209,27 @@ genuinely required.
     \uses{def:ldp_chain_block_tensor,def:ldp_chain_pos_state}
     Let $D_1,\dots,D_N\le D$ be the dimensions of the bonds of the ring, the bond
     $k$ joining site $k-1$ to site $k$, cyclically, and let site $k$ carry
-    matrices $A_k^i$ of size $D_k\times D_{k+1}$. The state of the chain is
-    $\ket{\phi_N}=\sum_s\Tr(A_1^{s_1}\cdots A_N^{s_N})\ket s$, the setting of
+    matrices $A_k^i$ of size $D_k\times D_{k+1}$, as in
     the paragraph ``Inhomogeneous short-range correlated MPS''
-    of~\cite{Malz2024Preparation}. Padding every $A_k^i$ with zeros to a
-    $D\times D$ matrix gives a chain of bond dimension $D$. A chain with
-    common bond dimension $D$ is the special case $D_k=D$ with unchanged
-    matrices. For blocks as in
+    of~\cite{Malz2024Preparation}. The state of the chain is
+    \begin{tnmath}
+        \[ \ket{\phi_N} = \tn[trace]{ A_1 & A_2 & \cdots & A_N }. \]
+    \end{tnmath}
+    Padding every $A_k^i$ with zeros to a
+    $D\times D$ matrix gives a chain of bond dimension $D$. For blocks as in
     Definition~\ref{def:ldp_chain_block_tensor}, let $a_k=D_{o_k+1}$ and
     $b_k=a_{k+1}$ be the dimensions of the bonds at the left and right end of
     block $k$, cyclically, and let $R_k$ be the rectangle of pairs
     $(\alpha,\beta)$ with $\alpha<a_k$ and $\beta<b_k$. The blocked tensors are
     \emph{injective} if, for every $k$, the blocked tensor $B_k$ of block $k$ of
     the padded chain spans every matrix unit $\ket\alpha\bra\beta$ with
-    $(\alpha,\beta)\in R_k$. For blocks of at least one site, $B_k$ vanishes
-    outside $R_k$ and its entries on $R_k$ are those of the product of the
-    rectangular matrices along the block, so the condition may be read as the
+    $(\alpha,\beta)\in R_k$. For blocks of at least one site this is the
     source's injectivity of the rectangular blocked tensor, whose matrices of
-    size $a_k\times b_k$ span all matrices of that size; that identification of
-    the entries on $R_k$ is not part of the formalization, see the section on
-    zero padding in~\cite{gap:mswc24_inhomogeneous_scope}. For a block of
-    length zero the two readings differ, the padded blocked tensor being the
-    identity matrix of size $D$. A pair $\omega^k$ on
+    size $a_k\times b_k$ span all matrices of that size; this identification
+    is not formalized, see the section on
+    zero padding in~\cite{gap:mswc24_inhomogeneous_scope}. (For a block of
+    length zero the padded blocked tensor is the
+    identity matrix of size $D$.) A pair $\omega^k$ on
     $\C^{b_k}\otimes\C^{b_k}$ is padded with zeros to a vector on
     $\C^D\otimes\C^D$. The states $\ket{\phi_{\mathrm{pos}}}$, $\ket\Omega$ and
     $(\bigotimes_kV_k)\ket\Omega$ of the chain are those of
@@ -308,19 +272,14 @@ genuinely required.
 \begin{proof}
     \leanok
     \uses{def:ldp_chain_block_tensor,def:ldp_chain_pos_state}
-    The trace of the product of the padded matrices is the sum over cyclic bond
-    configurations $g$ of $\prod_k(A_k^{s_k})_{g_kg_{k+1}}$ with padded entries,
-    and a term vanishes unless $g_k<D_k$ for every $k$; the remaining terms are
-    those of the rectangular trace. A product of padded matrices of sizes
-    $D_{o+1}\times D_{o+2},\dots,D_{o+\ell}\times D_{o+\ell+1}$ vanishes at
-    every entry $(\alpha,\beta)$ outside the rectangle of pairs with
-    $\alpha<D_{o+1}$ and $\beta<D_{o+\ell+1}$, its first factor vanishing on the
-    rows $\alpha\ge D_{o+1}$ and its last on the columns
-    $\beta\ge D_{o+\ell+1}$; the bond after the last site of block $k$ is the
-    bond at the left end of block $k+1$, cyclically. A padded pair vanishes
-    outside the square of its bond, and the pair $\omega^k$ joins the right
-    index of block $k$, of dimension $b_k$, to the left index of block $k+1$,
-    of dimension $a_{k+1}=b_k$.
+    A term of the trace of the padded matrices vanishes unless every bond
+    index is smaller than the dimension $D_k$ of its bond; the others are the
+    terms of the rectangular trace. In $B_k$ the first factor vanishes on the
+    rows $\alpha\ge a_k$ and the last on the columns $\beta\ge b_k$, the bond
+    after the last site of block $k$ being the one at the left end of block
+    $k+1$. A padded pair vanishes outside the square of its bond, and
+    $\omega^k$ joins the right index of block $k$, of dimension $b_k$, to the
+    left index of block $k+1$, of dimension $a_{k+1}=b_k$.
 \end{proof}
 
 \begin{definition}[Approximation of the positive parts by pairs]
@@ -355,24 +314,22 @@ genuinely required.
     first, so that $\pi(x)\in S$ exactly for $x<\lvert S\rvert$. There are
     integers $b_0=1$, $b_q=\lvert S\rvert$ and $b_p\le D^2$, and families of
     $b_{p-1}\times b_p$ matrices $X_p^i$ with $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$
-    for every $p$, such that
-    $\bra{i_1\cdots i_q}V\ket{\pi(x)}=(X_1^{i_1}\cdots X_q^{i_q})_{1x}$ for every
-    $x<\lvert S\rvert$,
+    for every $p$, such that for every $x<\lvert S\rvert$
     \begin{tnmath}
         \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=\pi(x) & & & }
             = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x }, \]
     \end{tnmath}
-    recovering Lemma~\ref{thm:ldp_sequential_factorization}
-    when $S$ is the set of all pairs.
+    For the set $S$ of all pairs this is
+    Lemma~\ref{thm:ldp_sequential_factorization}.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_tensor_injective_on,lem:ldp_sequential_factorization_first_inputs}
     By Lemma~\ref{thm:ldpolar_tensor_injective_on}, $V=BG$ for a matrix $G$
     on the bond pairs, and the columns $V\ket{\pi(x)}$, $x<\lvert S\rvert$, are
-    orthonormal. Reordering the inputs by $\pi$ and applying
+    orthonormal. Reorder the inputs by $\pi$ and apply
     Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} with
-    $r=\lvert S\rvert$ yields the chain.
+    $r=\lvert S\rvert$.
 \end{proof}
 
 \begin{lemma}[Sequential factorization of the partial isometry of any blocked tensor]
@@ -387,20 +344,18 @@ genuinely required.
     for $y<r$ and $\Lambda_{yy}=0$ otherwise. Then $VT\ket x=0$ for every
     $x\ge r$, and there are integers $b_0=1$, $b_q=r$ and $b_p\le D^2$, and
     families of $b_{p-1}\times b_p$ matrices $X_p^i$ with
-    $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$ for every $p$, such that
-    $\bra{i_1\cdots i_q}VT\ket x=(X_1^{i_1}\cdots X_q^{i_q})_{1x}$ for every
-    $x<r$:
+    $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$ for every $p$, such that for every
+    $x<r$
     \begin{tnmath}
         \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q & & & \\ \coarse{4} T : down=x }
             = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x } \]
     \end{tnmath}
-    For $q\ge1$, this establishes the claim of the footnote
+    This is the claim of the footnote
     of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation} that the
     derivation of \cite[eqs.~(13)--(15)]{Malz2024Preparation} remains valid for
-    non-injective $B$, with $P^{-1}$ read as a pseudo-inverse. Although the source
-    states no lower bound on $q$, as recorded
-    in~\cite{gap:mswc24_sequential_factorization_positive_block_length} the
-    conclusion fails at $q=0$ for every $D$.
+    non-injective $B$, with $P^{-1}$ read as a pseudo-inverse. The source
+    states no lower bound on $q$; the conclusion fails at $q=0$ for every
+    $D$~\cite{gap:mswc24_sequential_factorization_positive_block_length}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -408,9 +363,8 @@ genuinely required.
     Since $V^\dagger V=\Pi$ and $T$ is unitary, $(VT)^\dagger VT=T^\dagger\Pi
         T=\Lambda$. So the first $r$ columns of $VT$ are orthonormal and the
     others have norm zero. By Lemma~\ref{thm:ldpolar_tensor_injective_on},
-    $V=BG$ for a matrix $G$ on the bond pairs, so $VT=B(GT)$, and
-    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} factors $VT$ on
-    its first $r$ inputs.
+    $V=BG$ for a matrix $G$ on the bond pairs. Apply
+    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} to $VT=B(GT)$.
 \end{proof}
 
 \begin{theorem}[Preparation for site-dependent tensors]
@@ -511,12 +465,9 @@ genuinely required.
         \label{eq:ldp_slide_one_site}
     \end{align}
     sends $i\mapsto i+m$, shifts every $p\in(i,i+m]$ to $p-1$, and fixes all
-    other sites; its site-permutation unitary is a product of $m$
-    nearest-neighbour SWAP gates. Composing these slides as
-    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$ yields the pointwise
-    formula~(\ref{eq:ldp_slide_left_register}) by induction on $r_1$, and gives
-    a product of $r_1 m=r_1(q-2r_1)$ nearest-neighbour SWAP gates. On the three
-    intervals of~(\ref{eq:ldp_slide_left_register}), $\tau$ maps $[0,r_1)$
+    other sites. By induction on $r_1$,
+    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$, a product of
+    $r_1m$ adjacent transpositions. It maps $[0,r_1)$
     order-preservingly onto $[q-2r_1,q-r_1)$, maps $[r_1,q-r_1)$ onto
     $[0,q-2r_1)$, and fixes $[q-r_1,q)$, so reading $\ket{0\cdots0,l,r}$
     through $\tau$ produces $\ket{l,0\cdots0,r}$.
@@ -605,8 +556,7 @@ genuinely required.
     \uses{def:ldp_chain_pos_state,thm:ldp_chain_state_eq_pos}
     For matrices $W_k$ from $\C^{D^2}$ to the sites of block $k$, let
     $(\bigotimes_kW_k)x$ have the coefficient $\sum_a\prod_k\bra{s_k}W_k\ket{a_k}x(a)$
-    at the configuration $s$ read block by block; for $W_k=V_k$ it is the
-    vector of Definition~\ref{def:ldp_chain_pos_state}. If every $W_k$ is an
+    at the configuration $s$ read block by block. If every $W_k$ is an
     isometry, $\bigotimes_kW_k$ preserves inner products and norms. If
     $W_k\Pi_k=V_k$ for every $k$, then
     $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$, and if
@@ -624,23 +574,17 @@ genuinely required.
 \begin{proof}
     \leanok
     \uses{lem:ldp_block_isometry_state_overlap,thm:ldpolar_tensor_decomposition,thm:ldp_chain_block_iso_inner}
-    Expanding the inner product over the configurations read block by block,
+    For isometries $W_k^\dagger W_k=\Id$, and
+    (\ref{eq:ldp_chain_block_gram}) leaves $\langle x,y\rangle$. If
+    $W_k\Pi_k=V_k$, then
     \begin{tnmath}
-        \[ \sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}
-            = \tn{ W_k^\dagger : up=a \\ W_k : down=b } = \delta_{ab} \]
+        \[ \tn{ W_k \\ P_k } \by{$P_k=\Pi_kP_k$} \tn{ W_k \\ \Pi_k \\ P_k } = \tn{ V_k \\ P_k } = \tn{ B_k } \]
     \end{tnmath}
-    factor by factor gives $\langle x,y\rangle$, as in
-    Lemma~\ref{lem:ldp_block_isometry_state_overlap}. If $W_k\Pi_k=V_k$, then
-    $W_kP_k=W_k\Pi_kP_k=V_kP_k=B_k$,
-    \begin{tnmath}
-        \[ \tn{ W_k \\ P_k } = \tn{ V_k \\ P_k } = \tn{ B_k }, \]
-    \end{tnmath}
-    and expanding the trace as in
-    Lemma~\ref{thm:ldp_chain_state_eq_pos} gives
-    $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$; with
+    at every block, so
+    $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$. With
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert$ from
-    Lemma~\ref{thm:ldp_chain_block_iso_inner} and the preservation of inner
-    products this gives (\ref{eq:ldp_isometric_extension_overlap}).
+    Lemma~\ref{thm:ldp_chain_block_iso_inner} this gives
+    (\ref{eq:ldp_isometric_extension_overlap}).
 \end{proof}
 
 \begin{lemma}[Preparation with isometric extensions]
@@ -656,8 +600,7 @@ genuinely required.
     tensors of bond dimension $D$, and let $\omega^k$ be unit vectors on
     $\C^D\otimes\C^D$. Then there are isometries $W_k$ with $W_k\Pi_k=V_k$ for
     the polar decompositions $B_k=V_kP_k$ of the blocked tensors such that
-    $(\bigotimes_kW_k)\ket\Omega$ is prepared in depth at most $CL$. No
-    injectivity is assumed. For $D=1$ and every $d\ge1$, blocks of arbitrary
+    $(\bigotimes_kW_k)\ket\Omega$ is prepared in depth at most $CL$. For $D=1$ and every $d\ge1$, blocks of arbitrary
     lengths admit such $W_k$ for which $(\bigotimes_kW_k)\ket\Omega$ is a
     product vector, of depth $0$.
 \end{lemma}
@@ -669,9 +612,7 @@ genuinely required.
     factors gives $x_k\in\C$ with $(P_k)_{0,0}x_k=1$, so
     $(V_k)_{s,0}=x_k(B_k^s)_{0,0}=x_k\prod_{j=0}^{\ell_k-1}(A_{\mathrm{site}(k,j)}^{s_j})_{0,0}$,
     and $W_k=V_k$ is an isometry whose column factors across the sites of block
-    $k$. Multiplying across blocks and absorbing the global scalar into site
-    $0$ exhibits $(\bigotimes_k W_k)\ket{\Omega}$ as a product vector of depth
-    $0$.
+    $k$. So $(\bigotimes_k W_k)\ket{\Omega}$ is a product vector.
 
     For $D=0$ there is no unit pair. For $D\ge2$ put
     $r_1=\lceil\log_dD\rceil\ge1$; then $D\le d^{r_1}$, and the bond indices
@@ -679,9 +620,7 @@ genuinely required.
     Theorem~\ref{thm:ldp_chain_depth} applies with the pairs on windows of
     $2r_1$ sites and with the unitary of
     Lemma~\ref{thm:ldp_isometric_extension_unitary} on every block, which
-    implements $W_k$ on all inputs $\ket{l,0,r}$; the state of the two layers
-    is $(\bigotimes_kW_k)\ket\Omega$ by the same computation, with $W_k$ in
-    place of $V_k$.
+    implements $W_k$ on all inputs $\ket{l,0,r}$.
 \end{proof}
 
 \begin{lemma}[Preparation of inhomogeneous short-range correlated states]
@@ -706,24 +645,20 @@ genuinely required.
         \label{eq:ldp_inhomogeneous_error}
     \end{align}
     that is, $\varepsilon(\psi,\phi_N)=\varepsilon(\Omega,\phi_{\mathrm{pos}})$
-    for the normalized states when $\phi_{\mathrm{pos}}\ne0$; with the
-    reading of $x/\lVert x\rVert$ for $x=0$ as in
-    Lemma~\ref{thm:ldp_chain_block_iso_inner}, the identity of the overlaps
-    holds for every chain. For every $d$, with $C$ depending only on $d$
+    for the normalized states when $\phi_{\mathrm{pos}}\ne0$, with
+    $x/\lVert x\rVert$ for $x=0$ read as in
+    Lemma~\ref{thm:ldp_chain_block_iso_inner} otherwise. For every $d$, with $C$ depending only on $d$
     and $D$: if the chain is approximated by pairs with error $\delta$ on the
     given blocks, some unit vector prepared in depth at most $CL$ has error at
-    most $\delta$ against the normalized state $\ket{\phi_N}$. No injectivity
-    of the blocked tensors is assumed. Relative to the claim of the paragraph
+    most $\delta$ against the normalized state $\ket{\phi_N}$.
+
+    This is a variant for one ring of the claim of the paragraph
     ``Inhomogeneous short-range correlated MPS'' of~\cite{Malz2024Preparation},
     which states total depth $O(\log(N/\varepsilon))$ with error
-    $\varepsilon(\Omega,\phi_{\mathrm{pos}})$ for matrix product states with
-    bond dimension at most $D$, this is a scope-restricted variant for one ring.
-    The lower bound on $\ell_k$ is the length at which a block holds its two
-    bond indices on disjoint sites, as in the source's circuit;
-    see~\cite{gap:mswc24_inhomogeneous_scope}. The
-    bound $CL$ gives the stated depth when $L=O(\log(N/\varepsilon))$; the
-    source's definition fixes blocks of length $q=O(\log N)$, while the choice
-    of $L$ in terms of $N$ and the error is left open here.
+    $\varepsilon(\Omega,\phi_{\mathrm{pos}})$; the bound $CL$ is that depth when
+    $L=O(\log(N/\varepsilon))$.
+    From the lower bound on $\ell_k$ on, a block holds its two
+    bond indices on disjoint sites; see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -733,7 +668,7 @@ genuinely required.
     the isometries and the depth. The norm of $\ket\psi$ is
     $\lVert\Omega\rVert=1$, and the error identity is
     (\ref{eq:ldp_isometric_extension_overlap}), since the padded chain has the
-    state $\ket{\phi_N}$. Under the approximation hypothesis with $d\ge2$ the error is at most $\delta$. For $d\le1$ the ring
+    state $\ket{\phi_N}$. For $d\le1$ the ring
     has at most one configuration; $\phi_N\ne0$ because
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert\ne0$ by
     Lemma~\ref{thm:ldp_chain_block_iso_inner}, the normalized
@@ -842,7 +777,8 @@ genuinely required.
     \begin{tnmath}
         \[ \ket{\phi_N} = \tn[trace]{ B } = \tn[trace]{ W \\ P }, \]
     \end{tnmath}
-    so it sends that pair to $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
+    and sends that pair to
+$\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
     For $2\le N<2\lceil\log_dD\rceil$, bounded-dimensional synthesis gives a constant depth
     $K$ depending only on $d,D$, so $C=\max(C_0,K)$ suffices across all $N$.
     One-site states and states with $d=1$ are product states and need no gates.
@@ -863,11 +799,9 @@ genuinely required.
     $T\le C\log(N/\varepsilon)$ and error
     $\varepsilon(\psi,\phi_N)\le\varepsilon$.
 
-    Relative to the accuracy-dependent claim in the inhomogeneous paragraph
-    of~\cite{Malz2024Preparation}, this is a conditional variant: as recorded
-    in~\cite{gap:mswc24_inhomogeneous_scope}, the uniform rate is an additional
-    assumption that convergence of the approximation errors alone does not
-    establish.
+    The uniform rate is not assumed in the inhomogeneous paragraph
+    of~\cite{Malz2024Preparation}, and does not follow from convergence of the
+    errors; see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -891,18 +825,13 @@ genuinely required.
         MPSPreparation.skewedGHZChain}
     \leanok
     \uses{def:ldp_varying_bond_chain}
-    For $N\ge1$ and $s\in\R$, set $c=\sqrt{1-s^2}$ and define the
-    site-dependent qubit weights $w_{0,0}=c$, $w_{0,1}=s$, and
-    $w_{k,0}=w_{k,1}=1$ for every $k\neq0$. The \emph{skewed GHZ chain} on $N$
-    qubits with constant bond dimension $D=2$ carries the matrices
-    $A_k^a=w_{k,a}\ket{a}\bra{a}$ for $a\in\{0,1\}$ and each site $k$ of the
-    ring, i.e., $A_0^0=\operatorname{diag}(c,0)$,
-    $A_0^1=\operatorname{diag}(0,s)$, and $A_k^0=\operatorname{diag}(1,0)$,
-    $A_k^1=\operatorname{diag}(0,1)$ for $k\neq0$. With $w_0=\operatorname{diag}(c,s)$,
+    For $N\ge1$ and $s\in\R$, the \emph{skewed GHZ chain} on $N$
+    qubits, with sites $k=0,\dots,N-1$ and constant bond dimension $D=2$, is
     \begin{tnmath}
-        \[ \tn{ A_0 : mps, gray } = \tn{ w_0 \\ \bullet : left, right, up, down=none } \qquad\qquad
-            \tn{ A_k : mps, gray } = \tn{ \bullet : left, right, up, down=none } \quad (k\neq0) \]
+        \[ \tn{ A_k : mps, gray } = \tn{ w_k \\ \bullet : left, right, up, down=none }, \qquad
+            w_k=\begin{cases} \diag(\sqrt{1-s^2},\,s), & k=0, \\ \Id, & k\ne0, \end{cases} \]
     \end{tnmath}
+    with the diagonal entries $w_{k,a}$, $a\in\{0,1\}$, of $w_k$.
 \end{definition}
 
 \begin{lemma}[State and pair approximation of the skewed GHZ chain]
@@ -926,26 +855,22 @@ genuinely required.
 \begin{proof}
     \leanok
     \uses{thm:ldp_chain_block_iso_inner,thm:ldp_zero_pad,thm:ldp_weighted_ghz_covariance}
-    Any positive-length ordered product of the diagonal matrix units
-    $w_{k,a}\ket{a}\bra{a}$ vanishes unless every physical index equals a
-    common label $a$, where it equals $(\prod_k w_{k,a})\ket{a}\bra{a}$.
-    Taking the trace around the ring,
+    A row of copy tensors is one copy tensor, so
     \begin{tnmath}
         \[ \ket{\phi_N(s)} = \tn[trace]{ w_0 & | & & | \\
             \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none } \]
     \end{tnmath}
-    gives~(\ref{eq:ldp_skewed_ghz_state}), whose norm is $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance} since
-    $(1-s^2)+s^2=1$.
+    is~(\ref{eq:ldp_skewed_ghz_state}), with norm $1$ by Lemma~\ref{thm:ldp_weighted_ghz_covariance}.
 
-    On any block $k$ of length $\ell_k>0$, the same product formula shows that
-    the blocked tensor $B_k$ vanishes outside the two constant block words
-    $0^{\ell_k}$ and $1^{\ell_k}$, where it equals $\alpha_{k,0}\ket0\bra0$
+    For the same reason the blocked tensor $B_k$ of a block of length
+    $\ell_k>0$ vanishes outside the two words
+    $0^{\ell_k}$ and $1^{\ell_k}$, where it is $\alpha_{k,0}\ket0\bra0$
     and $\alpha_{k,1}\ket1\bra1$ with
     $\alpha_{k,a}=\prod_{j=0}^{\ell_k-1}w_{\text{site}(k,j),a}\ge0$.
-    The physical Gram matrix $B_k^\dagger B_k$ is therefore diagonal with
+    So $B_k^\dagger B_k$ is diagonal with
     entries $\alpha_{k,0}^2$ at $(0,0)$, $\alpha_{k,1}^2$ at $(1,1)$, and $0$
-    elsewhere. Its positive square root $P_k=(B_k^\dagger B_k)^{1/2}$ is
-    diagonal with the entrywise square roots, so $P_k^{(0,0)}=\alpha_{k,0}\ket0\bra0$.
+    elsewhere, and its positive square root $P_k$ has
+    $P_k^{(0,0)}=\alpha_{k,0}\ket0\bra0$.
     By Lemma~\ref{thm:ldp_chain_block_iso_inner} and Lemma~\ref{thm:ldp_zero_pad},
     $\lVert\phi_{\mathrm{pos}}\rVert=\lVert\phi_N(s)\rVert=1$.
     Choosing the unit product pair $\omega^k=\ket{00}$ on every bond gives
@@ -1027,9 +952,8 @@ genuinely required.
               $T\le C\log((n+1)/\varepsilon)$ with
               $1-\lvert\braket{\psi}{\phi_{n+1}}\rvert\le\varepsilon$.
     \end{enumerate}
-    In particular, the uniform exponential decay rate in the block length
-    assumed by Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate} is genuinely
-    needed to deduce depth $O(\log(N/\varepsilon))$ in the inhomogeneous
+    So the uniform rate of Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate}
+    cannot be dropped in the inhomogeneous
     setting of~\cite{Malz2024Preparation};
     see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{theorem}
