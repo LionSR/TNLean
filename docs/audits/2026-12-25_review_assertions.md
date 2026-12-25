@@ -17,9 +17,9 @@ the signature before starting work on one of them.
 | 644–1069 | tangent space, boundary theory, fixed points | 29 | 13 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
-| 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
+| 1710–2320 | formal results | 50 | 11 | 18 | 8 | 6 |
 | 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 217 | 90 | 152 | 62 | 86 |
+| | total | 215 | 92 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -51,8 +51,8 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 - [2185] Gap of parent Hamiltonians: false at short range, proved from range \(S+1\) on
   (`cpgsv21_short_range_parent_gap.tex`).
 - [2237] Stability under local topological order: proved in QICLean.
-- [2248] Stability for normal tensors: proved for every positive interaction whose kernel is the
-  local ground space, `MPSTensor.IsParentInteraction.exists_translationInvariant_gap_stability`.
+- [2248] Stability for normal tensors: narrower; only the canonical parent interaction, not every
+  positive one with the same kernel (s).
 
 ## False or imprecise in the source, without a note ✓
 
@@ -165,7 +165,7 @@ projectors (s); [1695] stability of string nets.
 [1905] unitary similarities in the unital gauge: proved for one block and, with several blocks,
 in the adjoint normalization \(\sum A^{i\dagger}A^i=1\) (s) ✓; [1964] symmetries of normal PEPS on a torus (s);
 [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs (s);
-[2256] stability of isometric PEPS (s); [2287]
+[2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s); [2287]
 uncle Hamiltonians, all lengths (s).
 
 **2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
