@@ -97,7 +97,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physical
     (M : X → Matrix α α ℂ) (hM : Continuous M)
     (hUnit : ∀ x, IsUnit (M x)) (μ : X → Fin r → ℂ) (hμ : ∀ x j, μ x j ≠ 0)
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (fun j => rotatePhysical (M x) (A j)))
           R N).hamiltonian δ := by

@@ -97,9 +97,8 @@ eq. `eq:B_TM`, for the blocked tensor `B` of eq. `eq:B`. -/
 theorem tendsto_transferMap_block_of_spectralRadius_lt_one
     (A : MPSTensor d D) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ)
-    (hR : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A - Kraus.mapLM (fixedPointTensor σ))) < 1)
+    (hR : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (Kraus.mapLM A - Kraus.mapLM (fixedPointTensor σ))) < 1)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     Tendsto (fun q : ℕ => Kraus.mapLM (Kraus.block A q) X) atTop
       (nhds (Kraus.mapLM (fixedPointTensor σ) X)) := by

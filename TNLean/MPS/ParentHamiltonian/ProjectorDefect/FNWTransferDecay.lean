@@ -101,8 +101,7 @@ private theorem rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hF : ∀ ν : ℂ, Module.End.HasEigenvalue F ν → ‖ν‖ < 1) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) F) < 1 := by
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ F) < 1 := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
   exact spectralRadius_lt_one_of_eigenvalues_lt_one F hF
 

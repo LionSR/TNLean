@@ -245,7 +245,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
     rw [← hX]
     exact BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock μ A N X
   · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
-    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ (by omega) hLN
+    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ hLN
 
 end MPSTensor
 

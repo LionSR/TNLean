@@ -1059,8 +1059,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Infinite-volume gap transfer under site grouping]
     \label{thm:blocked_quasi_local_gap_transport}
-    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking,
-        MPSTensor.quasiLocalCommutator_limit_gap_of_blocking}
+    \lean{MPSTensor.quasiLocalCommutator_gap_of_blocking}
     \leanok
     Under the preceding hypotheses, suppose that a real constant $\gamma$ satisfies
     $\gamma\psi(Y^*Y)\leq\psi\bigl(Y^*[H_B,Y]\bigr)$
@@ -1071,19 +1070,33 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \leq\varphi\bigl(X^*[H,X]\bigr).
         \notag
     \end{align}
-    The finite-volume commutator energies also converge as both boundary
-    distances tend to infinity, along any filter, and their limit satisfies
-    the same bound. In particular, a positive grouped gap yields a positive original gap.
+    In particular, a positive grouped gap yields a positive original gap.
     This is a conditional transfer statement; it does not assert the existence
     of a gap for an arbitrary interaction. The argument is the site-grouping
     reduction used in \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation,thm:quasi_local_zero_energy_commutator_nonnegative}
+    \uses{thm:blocked_commutator_energy_comparison,thm:local_commutator_energy_representation}
     Every original interval observable has a grouped interval representation.
     Apply the grouped gap and the energy comparison to this representation.
     The variance is preserved by the star-algebra isomorphism, and the local
     energy is independent of its interval representation. Divide by $M>0$.
+\end{proof}
+
+\begin{lemma}[Limit of the commutator energies]
+    \label{thm:quasi_local_commutator_energy_limit}
+    \lean{MPSTensor.exists_tendsto_quasiLocalCommutator_ge}
+    \leanok
+    Let $\varphi$ be a continuous complex-linear functional that is nonnegative on
+    squares and vanishes on every translate of an interaction $h\geq0$ of range $R>0$.
+    Let $X$ be an observable on a finite interval and $c\in\mathbb R$ with
+    $c\,\varphi(X^*X)\leq\varphi\bigl(X^*[H,X]\bigr)$ for the stabilized
+    commutator energy. Then the finite-volume commutator energies of $X$ converge as
+    both boundary distances tend to infinity, along any filter, and their limit is at
+    least $c\,\varphi(X^*X)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:quasi_local_commutator_locality,thm:quasi_local_zero_energy_commutator_nonnegative}
     Locality makes the finite-volume energy eventually equal to the fixed
     representative; positivity makes both sides of the inequality real.
 \end{proof}

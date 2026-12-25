@@ -61,14 +61,17 @@ tensors.
 
 \begin{definition}[Flattened block-diagonal gauge]%
     \label{def:global_gauge_of_blocks}
-    \lean{MPSTensor.blockDiagonalGL, MPSTensor.globalGaugeOfBlocks}
+    \lean{MPSTensor.blockDiagonalGL, MPSTensor.globalGaugeOfBlocks,
+        MPSTensor.SectorDecomposition.gaugedTensor}
     \leanok
     \uses{def:block_diagonal_tensor}
     For per-block gauges $X_k \in \GL_{D_k}(\C)$, the flattened block-diagonal
     gauge is the element of $\GL_{\sum_k D_k}(\C)$ obtained by forming the
     block-diagonal element $\bigoplus_k X_k$ and reindexing the dependent
     block-coordinate space with the standard bond index
-    $\{0,\ldots,\sum_k D_k-1\}$ of the combined tensor.
+    $\{0,\ldots,\sum_k D_k-1\}$ of the combined tensor. Writing $X$ for this
+    matrix, the gauged tensor of a sector decomposition with total tensor
+    $i\mapsto\bigoplus_k\mu_kA_k^i$ is $i\mapsto X\bigl(\bigoplus_k\mu_kA_k^i\bigr)X^{-1}$.
 \end{definition}
 
 \begin{lemma}[Global similarity between matched block sums]

@@ -328,50 +328,40 @@ theorem quasiLocalCommutator_gap_of_blocking
   rw [div_mul_eq_mul_div]
   apply (div_le_iff₀ hM).2
   simpa only [mul_comm] using hGap.trans hReal
-/-- The transported gap bounds the literal infinite-volume commutator-energy limit
-for every original local observable. Both interval margins may diverge along an
-arbitrary filter. Source: Nachtergaele, arXiv:cond-mat/9410110,
-Section 6, lines 2649--2675. -/
-theorem quasiLocalCommutator_limit_gap_of_blocking
+/-- A lower bound \(c\,\varphi(X^*X)\) on the energy of the local commutator representative of an
+observable \(X\) bounds the infinite-volume limit of its commutator energies, for a functional that
+is positive and vanishes on every translate of the interaction. Both interval margins may diverge
+along an arbitrary filter. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
+lines 2649--2675. -/
+theorem exists_tendsto_quasiLocalCommutator_ge
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hpos : ∀ Z, 0 ≤ φ (star Z * Z))
-    {R K : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R)
-    (hh : h.PosSemidef) (hK : 0 < K) (hcover : R + L ≤ K * L + 1)
+    {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0)
-    (γ : ℝ)
-    (hgap : ∀ (a : ℤ) {k : ℕ}
-      (Y : Matrix (Fin k → Fin L → α) (Fin k → Fin L → α) ℂ),
-      0 < k → (quasiLocalBlockingFunctional α L).symm φ
-        (quasiLocalIntervalObservable (Fin L → α) a k Y) = 0 →
-      γ * ((quasiLocalBlockingFunctional α L).symm φ
-        (star (quasiLocalIntervalObservable (Fin L → α) a k Y) *
-          quasiLocalIntervalObservable (Fin L → α) a k Y)).re ≤
-        ((quasiLocalBlockingFunctional α L).symm φ
-          (quasiLocalIntervalObservable (Fin L → α) (a - ((K - 1 : ℕ) : ℤ))
-            ((K - 1 + k) + (K - 1))
-            (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
-    (hℓ : Filter.Tendsto ℓ f Filter.atTop) (hr : Filter.Tendsto r f Filter.atTop) :
-    ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
-      ∃ e : ℂ, Filter.Tendsto (fun n => φ
-        (star (quasiLocalIntervalObservable α a k X) *
-          (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-              ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-            quasiLocalIntervalObservable α a k X -
-            quasiLocalIntervalObservable α a k X *
-              quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-        ((γ / (K * L + 1 - R : ℕ) : ℝ) : ℂ) *
-          φ (star (quasiLocalIntervalObservable α a k X) *
-            quasiLocalIntervalObservable α a k X) ≤ e := by
-  intro a k X hk hcenter
+    (hℓ : Filter.Tendsto ℓ f Filter.atTop) (hr : Filter.Tendsto r f Filter.atTop)
+    (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ) {c : ℝ}
+    (hgap : c * (φ (star (quasiLocalIntervalObservable α a k X) *
+        quasiLocalIntervalObservable α a k X)).re ≤
+      (φ (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
+        ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X))).re) :
+    ∃ e : ℂ, Filter.Tendsto (fun n => φ
+      (star (quasiLocalIntervalObservable α a k X) *
+        (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
+          quasiLocalIntervalObservable α a k X -
+          quasiLocalIntervalObservable α a k X *
+            quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+              ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
+      (c : ℂ) *
+        φ (star (quasiLocalIntervalObservable α a k X) *
+          quasiLocalIntervalObservable α a k X) ≤ e := by
   refine ⟨φ (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
     ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X)), ?_, ?_⟩
   · exact tendsto_apply_quasiLocalIntervalObservable_commutator φ a h X hR hℓ hr
   · rw [Complex.le_def]
     constructor
-    · simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using
-        quasiLocalCommutator_gap_of_blocking φ hpos h hR hh hK hcover hzero γ hgap a X hk hcenter
+    · simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+        sub_zero] using hgap
     · have hsquareIm := (Complex.nonneg_iff.mp
         (hpos (quasiLocalIntervalObservable α a k X))).2
       have henergyIm := (Complex.nonneg_iff.mp
@@ -444,8 +434,9 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     rw [hφj]
     exact (quasiLocalBlockingFunctional α L).symm_apply_apply _
   intro a k X hk hcenter
-  apply quasiLocalCommutator_limit_gap_of_blocking φ hφ.1.2.2 h hR hh hK hcover hφ.2 γ
-    (fun a' k' Y _ hcenter' => ?_) Filter.tendsto_fst Filter.tendsto_snd a X hk hcenter
+  refine exists_tendsto_quasiLocalCommutator_ge φ hφ.1.2.2 h hR hh hφ.2 Filter.tendsto_fst
+    Filter.tendsto_snd a X (quasiLocalCommutator_gap_of_blocking φ hφ.1.2.2 h hR hh hK hcover
+      hφ.2 γ (fun a' k' Y _ hcenter' => ?_) a X hk hcenter)
   simpa only [hInv] using hGap j a' Y (by simpa only [hInv] using hcenter')
 end MPSTensor
 

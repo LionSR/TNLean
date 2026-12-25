@@ -110,8 +110,7 @@ decays. Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem HasStringOrder.twistedTransfer_spectralRadius_eq_one
     {A : MPSTensor d D} {u : Matrix (Fin d) (Fin d) ℂ} {Λ : Matrix (Fin D) (Fin D) ℂ}
     (hSO : HasStringOrder A u Λ) (hu : u * uᴴ = 1) (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-      (twistedTransferMap A u)) = 1 := by
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 := by
   obtain ⟨X, Y, hnot0⟩ := not_tendsto_zero_of_hasStringOrder A u Λ hSO
   refine (twistedTransfer_spectralRadius_le_one A u hu hNorm).antisymm ?_
   by_contra hlt

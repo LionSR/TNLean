@@ -131,7 +131,7 @@ theorem hasGapAboveKernel_translationInvariant_of_chainTranslates
     (hmR : R ≤ m) {γ : ℝ} (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
     (hOpenGap : HasGapAboveKernel (chainTranslates R (m + R - 1) P).hamiltonian γ) :
     let δ : ℝ := ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) / ((m : ℝ) - (R : ℝ) + 1)
-    0 < δ ∧ ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    0 < δ ∧ ∀ (N : ℕ) [NeZero N], 2 * m ≤ N →
       HasGapAboveKernel (translationInvariant N P).hamiltonian δ := by
   classical
   dsimp only
@@ -139,8 +139,7 @@ theorem hasGapAboveKernel_translationInvariant_of_chainTranslates
   have hden : 0 < (m : ℝ) - (R : ℝ) + 1 := by exact_mod_cast (by omega : 0 < m - R + 1)
   have hδ := div_pos (sub_pos.mpr hnum) hden
   have hPos : P.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hP.nonneg
-  refine ⟨hδ, fun N hN ↦ ?_⟩
-  have : NeZero N := ⟨by omega⟩
+  refine ⟨hδ, fun N _ hN ↦ ?_⟩
   let T : ZMod N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α) := fun s ↦
     Matrix.toEuclideanLin ((translationInvariant N P).term ((ZMod.finEquiv N).symm s))
   have hProj (s : ZMod N) : (T s).IsSymmetricProjection :=
@@ -213,7 +212,7 @@ theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteract
     (hOpenGap : HasGapAboveKernel (parentChainInteraction A R (m + R - 1)).hamiltonian γ) :
     let δ : ℝ := ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) /
       ((m : ℝ) - (R : ℝ) + 1)
-    0 < δ ∧ ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    0 < δ ∧ ∀ (N : ℕ) [NeZero N], 2 * m ≤ N →
       HasGapAboveKernel (parentRingInteraction A R N).hamiltonian δ :=
   ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_chainTranslates
     (isStarProjection_toMatrix'_parentInteraction A R) hR hmR hnum hOpenGap
