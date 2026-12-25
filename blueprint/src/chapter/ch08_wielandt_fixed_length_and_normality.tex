@@ -27,22 +27,12 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{lem:word_span_mul}
-    Fix a matrix unit $E_{ij}$.
-    By hypothesis~(1), there exists $M_i\in S_n(A)$
-    with $M_i\varphi=e_i$.
-    By hypothesis~(2), $\ketbra{\varphi}{e_j}\in S_m(A)$.
-    Their product satisfies
-    \begin{align}
-        M_i\ketbra{\varphi}{e_j}
-         & =\ketbra{M_i\varphi}{e_j}
-        =\ketbra{e_i}{e_j}
-        =E_{ij}.
-        \notag
-    \end{align}
-    Lemma~\ref{lem:word_span_mul} therefore gives
-    $E_{ij}\in S_{n+m}(A)$.
-    Since the matrix units span $\MN{D}$,
-    $S_{n+m}(A)=\MN{D}$.
+    By hypothesis~(1) there is $M_i\in S_n(A)$ with $M_i\varphi=e_i$, and $\ketbra{\varphi}{e_j}\in S_m(A)$ by
+    hypothesis~(2). Their product is a matrix unit,
+    \begin{tnmath}
+        \[ \tn{ M_i & |\varphi\rangle } \ \tn{ \langle e_j| & - } = \tn{ - & |e_i\rangle } \ \tn{ \langle e_j| & - } = E_{ij}, \]
+    \end{tnmath}
+    so $E_{ij}\in S_{n+m}(A)$ by Lemma~\ref{lem:word_span_mul}, and the matrix units span $\MN{D}$.
 \end{proof}
 
 \begin{lemma}[Block injectivity and blocked-tensor injectivity]
@@ -56,9 +46,11 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    The blocked physical alphabet is a reindexing of words of length $L$.
-    Decoding blocked indices therefore identifies the two spanning families,
-    and hence the two injectivity conditions are equivalent.
+    A letter of the blocked alphabet is a word of length $L$,
+    \begin{tnmath}
+        \[ \tn{ A^{[L]} : up[heavy] } = \tn{ A & A & \cdots & A } \]
+    \end{tnmath}
+    so the two families of matrices are the same, and so are their spans.
 \end{proof}
 
 \begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
@@ -516,31 +508,15 @@ transfer-map gap. It is connected to normality through the following results.
 \begin{proof}
     \leanok
     \uses{def:has_inv_proj,lem:complement_pow_zero}
-    Arguing by contrapositive, suppose $A$ has a nontrivial invariant
-    projection~$P$ ($P\neq0$, $P\neq\Id$, $(\Id-P)A^iP=0$ for all~$i$), and
-    set $\sigma=P\rho P$.
-    \begin{enumerate}
-        \item \emph{Invariance of $\sigma$ under $\E_A^n$:}
-              the projection relation
-              $(\Id-P)A^iP=0$ implies
-              $(\Id-P)\E_A^n(\sigma)=0$ for all~$n$
-              (by induction on~$n$).
-        \item \emph{Convergence:}
-              By Lemma~\ref{lem:complement_pow_zero},
-              $\E_A^n(\sigma)\to\frac{\tr(\sigma)}{\tr(\rho)}\rho$.
-              Hence
-              $(\Id-P)\frac{\tr(\sigma)}{\tr(\rho)}\rho=0$.
-        \item \emph{Nonzero scalar:}
-              Since $P\neq0$ and $\rho$ is positive definite,
-              $\tr(P\rho P)>0$, so
-              $\frac{\tr(\sigma)}{\tr(\rho)}\neq0$.
-              Therefore $(\Id-P)\rho=0$.
-        \item \emph{Contradiction:}
-              Since $\rho$ is positive definite, it is a unit
-              in $\MN{D}$.
-              From $(\Id-P)\rho=0$ we get $\Id-P=0$,
-              i.e.\ $P=\Id$, contradicting $P\neq\Id$.
-    \end{enumerate}
+    Suppose that $A$ has a nontrivial invariant projection $P$, and let $P^\perp=\Id-P\neq0$. As $P^\perp A^iP=0$, the
+    projection $P$ passes through every tensor, and for all $n$
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar A & \cdots & \bar A & \bar P & }
+            = \tn{ P^\perp & P & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar P & \bar A & \cdots & \bar A & \bar P & } = 0. \]
+    \end{tnmath}
+    By Lemma~\ref{lem:complement_pow_zero}, $\E_A^n(P\rho P)\to\frac{\tr(P\rho P)}{\tr(\rho)}\,\rho$, so
+    $\tr(P\rho P)\,P^\perp\rho P^\perp=0$. But $\rho$ is positive definite and $P\neq0$, so $\tr(P\rho P)>0$ and
+    $P^\perp\rho P^\perp\neq0$, a contradiction.
 \end{proof}
 
 \subsection{From irreducibility to full spanning via Burnside's theorem}

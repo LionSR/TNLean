@@ -16,6 +16,10 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
          & =\spn_{\C}\{A^w:|w|=n\}\subseteq\MN{D}.
         \notag
     \end{align}
+    Its elements are the contractions of $n$ tensors with any coefficients $c$,
+    \begin{tnmath}
+        \[ \tn{ c \\ A & A & \cdots & A } = \sum_{|w|=n}c_w\,\tn{ A : up[heavy]=w } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Cumulative span]\label{def:cumulative_span}
@@ -255,9 +259,10 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}
     \leanok
-    Applying every matrix of $\MN{D}$ to a nonzero vector $\varphi$ gives all
-    of $\C^D$, and $S_i(A)\varphi$ is the span of the length-$i$ words
-    applied to $\varphi$.
+    Let $\psi\in\C^D$, and let $c$ be the coefficients of a matrix of $\MN{D}$ that sends $\varphi$ to~$\psi$. Then
+    \begin{tnmath}
+        \[ \tn{ c \\ A & A & \cdots & A & |\varphi\rangle } = \tn{ - & |\psi\rangle } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The primitivity equivalence]
