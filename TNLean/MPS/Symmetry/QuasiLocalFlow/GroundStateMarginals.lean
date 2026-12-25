@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.EndFactorization
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Matrix.MatrixAux

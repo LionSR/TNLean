@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
-public import QICLean.Algebra.Cohomology.CocycleCohomology
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing

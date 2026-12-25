@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateClass
 
 /-!

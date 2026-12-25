@@ -7,11 +7,9 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import QICLean.ManyBody.Sites.BlockState
-import QICLean.ManyBody.Sites.Relabel
 import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 

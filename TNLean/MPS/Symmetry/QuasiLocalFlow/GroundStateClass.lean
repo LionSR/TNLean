@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFactor
 
 /-!

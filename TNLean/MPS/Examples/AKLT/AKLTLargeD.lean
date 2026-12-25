@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
-public import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 

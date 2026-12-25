@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateClass
 
 /-!
