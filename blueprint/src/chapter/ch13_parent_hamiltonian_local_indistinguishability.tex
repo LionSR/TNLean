@@ -1,0 +1,297 @@
+\chapter{Local indistinguishability and the hypotheses of gap stability}
+\label{ch:parent_hamiltonian_local_indistinguishability}
+
+This chapter proves that an operator in the bulk of an interval cannot
+distinguish the open-chain vectors of a normal tensor, up to an error
+exponentially small in the distance to the ends
+(Theorem~\ref{thm:open_interval_local_indistinguishability}). It follows that
+the parent Hamiltonian on the ring satisfies, with constants independent of the
+length, the hypotheses under which \cite{Michalakis2013Stability} proves that
+the spectral gap is stable under local perturbations
+(Theorem~\ref{thm:parent_ring_stability_hypotheses}). Hence its gap is stable
+(Theorem~\ref{thm:parent_ring_gap_stability}). For a tensor with several
+blocks these hypotheses fail
+(Theorem~\ref{thm:several_blocks_no_local_tqo}).
+
+Throughout, $\|\cdot\|$ is the operator norm, $G_N(A)$ is the space of
+open-chain vectors of $A$ on $N$ sites, and the kernel projection of a
+Hermitian matrix is the orthogonal projection onto its kernel.
+
+\section{Open intervals}
+
+\begin{lemma}[Trace coefficient of a compression]
+    \label{lem:compression_trace_coefficient}
+    \lean{Matrix.norm_compression_sub_trace_div_smul_le,
+        Matrix.norm_compression_sub_trace_div_smul_le_two_mul_norm}
+    \leanok
+    Let $P$ be an orthogonal projection and $O$ an operator on a
+    finite-dimensional Hilbert space, and set $t=\Tr(PO)/\Tr P$, with $t=0$ for
+    $P=0$. If $\|POP-cP\|\leq\varepsilon$ for some scalar $c$, then
+    $\|POP-tP\|\leq2\varepsilon$. In particular $\|POP-tP\|\leq2\|O\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Let $P\neq0$. Since $\Tr(POP-cP)=(t-c)\Tr P$ and
+    $P(POP-cP)=POP-cP$, duality of the trace norm and the operator norm gives
+    $|t-c|\Tr P\leq\varepsilon\Tr P$. Hence
+    $\|POP-tP\|\leq\varepsilon+|t-c|\,\|P\|\leq2\varepsilon$. The second bound is
+    the case $c=0$.
+\end{proof}
+
+\begin{lemma}[Exponential decoupling of an insertion]
+    \label{lem:insertion_exponential_decoupling}
+    \lean{MPSTensor.physicalObservableTransfer_eq_mul_kronecker_mul,
+        MPSTensor.norm_toContinuousLinearMap_physicalObservableTransfer_le_mul,
+        Kraus.HasComplementaryFixedPointGap.exists_norm_transfer_insertion_sub_le}
+    \leanok
+    \uses{def:primitive_insertion_expectation}
+    Let $A$ be a normalized primitive tensor with transfer map $E$ and invariant
+    matrix $\rho$. There are $C>0$ and $0<r<1$ such that, for all
+    $m,m'\geq l$, all $n$, and every observable $X$ on $n$ sites,
+    \begin{align}
+        \|E^mE_XE^{m'}-\eta_A(X)E^{m+n+m'}\| & \leq Cr^l\|X\|. \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:primitive_insertion_transfer_limit,thm:primitive_fnw_remainder_power}
+    Write $E_X(Y)=B(X^{\mathsf T}\otimes Y)B^*$ with
+    $B_{a,(\sigma,b)}=(A^\sigma)_{ab}$. Since $BB^*=E^n(\Id)$, one has
+    $\|E_X\|\leq\|E^n(\Id)\|\,\|X\|$, and $\|E^n\|$ is bounded uniformly in $n$.
+    With $P_\rho(Y)=\tr(Y)\rho/\tr\rho$ there is $c_1$ such that
+    $\|E^n-P_\rho\|\leq c_1r^n$ for all $n\geq0$. From
+    $P_\rho E_XP_\rho=\eta_A(X)P_\rho$ it follows that
+    $|\eta_A(X)|\leq\|P_\rho\|\,\|E_X\|$ and
+    \begin{align}
+        E^mE_XE^{m'}-\eta_A(X)E^{m+n+m'}
+         & =(E^m-P_\rho)E_XE^{m'}+P_\rho E_X(E^{m'}-P_\rho) \notag \\
+         & \quad-\eta_A(X)(E^{m+n+m'}-P_\rho). \notag
+    \end{align}
+    Each of the three terms is at most a constant times $r^l\|X\|$.
+\end{proof}
+
+\begin{theorem}[Local indistinguishability on an open interval]
+    \label{thm:open_interval_local_indistinguishability}
+    \lean{MPSTensor.exists_norm_groundSpace_compression_sub_le_of_isNormal,
+        Kraus.HasComplementaryFixedPointGap.exists_norm_groundSpace_compression_sub_le,
+        MPSTensor.norm_groundSpace_compression_sub_smul_le}
+    \leanok
+    \uses{def:normal,def:ground_space_parent}
+    Let $A$ be a normal tensor of bond dimension $D\geq1$. There are $C>0$ and
+    $0<\lambda<1$ such that, for all $m,m'\geq l$, all $n$, and every operator
+    $O$ on the middle $n$ sites of an open interval of $m+n+m'$ sites, the
+    orthogonal projection $P$ onto $G_{m+n+m'}(A)$ satisfies
+    \begin{align}
+        \Bigl\|POP-\frac{\Tr(PO)}{\Tr P}P\Bigr\| & \leq C\lambda^l\|O\|.
+        \label{eq:li_open_interval}
+    \end{align}
+    This is \cite[Appendix, Theorem on LTQO for injective MPS]{Cirac2013Robustness}
+    with an exponential rate, in the normalization of
+    \cite[Definition of Local-TQO]{Michalakis2013Stability}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:compression_trace_coefficient,lem:insertion_exponential_decoupling,thm:primitive_insertion_boundary_identity,thm:injective_boundary_compression_norm,thm:primitive_ground_space_map_eventual_inverse_gram_bound}
+    A gauge and a scalar make $A$ a normalized primitive tensor with positive
+    definite invariant matrix and leave $G_N(A)$ unchanged. Let $\Gamma_N$ be the
+    boundary map, $N=m+n+m'$. Then $\Gamma_N^*\Gamma_N=\mathcal R(E^N)$ and
+    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$, where the reshuffling
+    $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
+    $N_0$ such that for $N\geq N_0$ the map $\Gamma_N$ is injective and
+    $\|(\Gamma_N^*\Gamma_N)^{-1}\|\leq\kappa$, with $\kappa$ independent of $N$,
+    so that
+    \begin{align}
+        \|POP-\eta_A(O)P\|
+         & \leq\kappa\|\Gamma_N^*O\Gamma_N-\eta_A(O)\Gamma_N^*\Gamma_N\|
+        \leq\kappa D^{3/2}C'r^l\|O\|. \notag
+    \end{align}
+    Lemma~\ref{lem:compression_trace_coefficient} replaces $\eta_A(O)$ by
+    $\Tr(PO)/\Tr P$. For $N<N_0$ one has $l<N_0$, and the bound $2\|O\|$ is at most
+    $2r^{-N_0}r^l\|O\|$.
+\end{proof}
+
+\section{The parent Hamiltonian on the ring}
+
+The ring of $N$ sites carries the graph distance of the cycle. For a set $B$ of
+sites let $H_B$ be the sum of the terms of the parent Hamiltonian supported in
+$B$, and let $P_B$ be the kernel projection of $H_B$, as in
+\cite[Section~4]{Michalakis2013Stability}. The ball of radius $s$ about $u$ is
+written $B_u(s)$.
+
+\begin{lemma}[Kernel projections and placement]
+    \label{lem:kernel_projection_placement}
+    \lean{Matrix.kernelProjection_eq_starProjectionMatrix_ker,
+        Matrix.PosSemidef.smul_one_sub_kernelProjection_le,
+        ManyBody.kernelProjection_placeAlong,
+        ManyBody.norm_compression_placeAlong}
+    \leanok
+    Let $H$ be a Hermitian matrix on a set of sites $W$ and $P$ its kernel
+    projection. The kernel projection of $H\otimes\Id$ on a larger set of sites
+    is $P\otimes\Id$. If every local space is nonzero, the norm of
+    $POP-(\Tr(PO)/\Tr P)P$ is unchanged when $P$ and $O$ are replaced by
+    $P\otimes\Id$ and $O\otimes\Id$. If $H\geq0$ and every nonzero eigenvalue of
+    $H$ is at least $\gamma$, then $\gamma(\Id-P)\leq H$.
+\end{lemma}
+\begin{proof}\leanok
+    A Hermitian matrix $K$ with $HK=0$ and $\Id-K=FH$ for some $F$ is the kernel
+    projection of $H$, and these identities are preserved by $\,\cdot\otimes\Id$.
+    Both traces in the quotient are multiplied by the dimension of the
+    remaining sites, and tensoring with $\Id$ preserves the norm. The last
+    assertion is the spectral bound on the orthogonal complement of $\ker H$.
+\end{proof}
+
+\begin{lemma}[Arcs of the ring]
+    \label{lem:ring_arc_hamiltonian}
+    \lean{ManyBody.graphBall_cycleGraph_eq_map_ringWindow,
+        ManyBody.graphBall_cycleGraph_eq_univ,
+        ManyBody.Interaction.partialHamiltonian_translationInvariant_map_ringWindow,
+        MPSTensor.kernelProjection_parentRingInteraction_map_ringWindow,
+        MPSTensor.kernelProjection_hamiltonian_parentChainInteraction_eq,
+        MPSTensor.kernelProjection_hamiltonian_parentRingInteraction_eq}
+    \leanok
+    \uses{def:parent_hamiltonian,def:open_parent_hamiltonian_es,def:l_blk_injective}
+    Let $A$ be injective after blocking $S\geq1$ sites, and let $R\geq S+1$ be the
+    interaction range. If $2s+1<N$, then $B_u(s)$ is an arc of $W=2s+1$
+    consecutive sites and $H_{B_u(s)}$ is the open-chain parent Hamiltonian of
+    $W$ sites placed on it; its kernel projection is the projection onto $G_W(A)$
+    when $W\geq R$, and $\Id$ when $W<R$. If $2s+1\geq N$, then $B_u(s)$ is the
+    whole ring, and for $N\geq R$ its ground projection is the projection onto
+    $\C V^{(N)}(A)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:kernel_projection_placement,thm:ph_tp_block_open_ground_space,thm:parent_hamiltonian_unique_gs}
+    The ball consists of the sites $u-s+j$ with $0\leq j\leq2s$. An interval of
+    $R$ sites starting at $i$ lies in an arc of $W<N$ sites starting at $b$
+    exactly when $i=b+q$ with $q+R\leq W$. The kernels are those of
+    Lemma~\ref{thm:ph_tp_block_open_ground_space} and
+    Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
+\end{proof}
+
+\begin{theorem}[Stability hypotheses for the parent Hamiltonian]
+    \label{thm:parent_ring_stability_hypotheses}
+    \lean{MPSTensor.exists_parentRingInteraction_stability_hypotheses,
+        MPSTensor.exists_parentRingInteraction_localTQO,
+        MPSTensor.exists_parentRingInteraction_localGap,
+        ManyBody.translationInvariant_uniformlyLocal}
+    \leanok
+    \uses{def:parent_hamiltonian,def:l_blk_injective}
+    Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
+    sites, and let $R\geq S+1$. There are $C>0$, $0<\lambda<1$ and $g_0>0$ such
+    that the parent Hamiltonian $H$ of range $R$ on the ring of $N$ sites has the
+    following properties for every $N\geq R$.
+    \begin{enumerate}
+        \item For all $u$, all $r\geq0$ and $l\geq1$, and every operator $O$
+              supported on $B_u(r)$, the projection $P=P_{B_u(r+l)}$ satisfies
+              $\|POP-(\Tr(PO)/\Tr P)P\|\leq C\lambda^l\|O\|$.
+        \item For all $u$ and $r\geq0$,
+              $g_0(\Id-P_{B_u(r)})\leq H_{B_u(r)}$; also $g_0(\Id-P)\leq H$, where
+              $P$ is the kernel projection of $H$.
+        \item The terms of $H$ are positive semidefinite and have a common nonzero
+              kernel. Their supports are nonempty, with diameter and number of
+              sites at most $R$, and the norms of the terms at one site sum to at
+              most $R$. A sphere of radius $d$ has at most $2(d+1)$ sites.
+    \end{enumerate}
+    The first two properties are the conditions Local-TQO and Local-Gap of
+    \cite{Michalakis2013Stability}, at every scale and uniformly in $N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:open_interval_local_indistinguishability,lem:compression_trace_coefficient,lem:kernel_projection_placement,lem:ring_arc_hamiltonian,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,thm:parent_hamiltonian_unique_gs}
+    Let $W=2(r+l)+1<N$. The ball $B_u(r)$ is the middle interval of $2r+1$ sites
+    of the arc $B_u(r+l)$, at distance $l$ from both ends. For $W\geq R$ the first
+    bound is~(\ref{eq:li_open_interval}) with $m=m'=l$ and $n=2r+1$, by
+    Lemmas~\ref{lem:kernel_projection_placement} and~\ref{lem:ring_arc_hamiltonian}.
+    For $W<R$ one has $l<R$, and
+    $2\|O\|\leq2\lambda^{-R}\lambda^l\|O\|$ suffices. For $W\geq N$ the projection
+    has rank one, so $POP=(\Tr(PO)/\Tr P)P$.
+
+    The open-chain and periodic gaps of
+    Lemmas~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity}
+    and~\ref{thm:block_strict_open_windows} are uniform in the length; take $g_0$
+    to be the smaller one. For $W<R$ both sides of the inequality vanish. The
+    common kernel contains $V^{(N)}(A)\neq0$. A site lies in at most $R$ supports,
+    each term has norm at most one, and the sites at distance $d$ from $x$ are
+    among $x+d$ and $x-d$.
+\end{proof}
+
+\begin{theorem}[Stability of the gap of the parent Hamiltonian]
+    \label{thm:parent_ring_gap_stability}
+    \lean{MPSTensor.exists_parentRingInteraction_gap_stability}
+    \leanok
+    \uses{def:parent_hamiltonian,def:l_blk_injective}
+    Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
+    sites, let $R\geq S+1$, and let $0\leq f(r)\leq C_fe^{-c_fr^\alpha}$ with
+    $c_f>0$ and $0<\alpha\leq1$. There are $J_0,\delta>0$ and $N_0$ with the
+    following property. Let $H$ be the parent Hamiltonian of range $R$ on the
+    ring of $N\geq N_0$ sites, and let $W=\sum_{u,r}W_{u,r}$ with Hermitian
+    operators $W_{u,r}$ on $B_u(r)$ of norm at most $Jf(r)$, where
+    $0\leq J\leq J_0$. Then $H+W$ has a nondegenerate ground state and a gap at
+    least $\delta$ above it.
+
+    This is the corollary to the theorem on LTQO for injective MPS in the
+    appendix of~\cite{Cirac2013Robustness}. The perturbation $W$ need be neither
+    translation invariant nor frustration free.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parent_ring_stability_hypotheses,thm:parent_hamiltonian_unique_gs}
+    By Theorem~\ref{thm:parent_ring_stability_hypotheses}, $H$ satisfies the
+    hypotheses of the stability theorem of~\cite{Michalakis2013Stability} with
+    constants independent of $N$, and its kernel is the line spanned by
+    $V^{(N)}(A)$. The stability theorem for a nondegenerate ground
+    state~\cite[``Stability of a unique gapped ground
+    state'']{QICLean2026Blueprint} gives the claim with $\delta=g_0/4$.
+\end{proof}
+
+\section{Several blocks}
+
+\begin{lemma}[An operator that distinguishes two blocks]
+    \label{lem:block_distinguishing_operator}
+    \lean{MPSTensor.exists_le_norm_groundSpace_compression_sub_toTensorFromBlocks,
+        Matrix.norm_starProjectionMatrix_mul_lt_one,
+        Matrix.le_norm_compression_sub_smul,
+        MPSTensor.toEuclideanLin_placeAlong_starProjectionMatrix_groundSpace}
+    \leanok
+    \uses{def:blockwise_product_word_span,def:ground_space_parent}
+    Let $B=\bigoplus_j\mu_jA^j$ with every $\mu_j\neq0$ and every bond dimension
+    positive, let the word tuples of length $S\geq1$ of the blocks span the
+    product of the matrix algebras, and suppose that there are at least two
+    blocks. For every $n\geq S+1$ there are $\varepsilon>0$ and an operator $O$ on
+    $n$ sites with $\|O\|\leq1$ such that, for all $m,m'\geq0$ and every scalar
+    $t$, the projection $P$ onto $G_{m+n+m'}(B)$ satisfies
+    $\|P(\Id_m\otimes O\otimes\Id_{m'})P-tP\|\geq\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ph_tp_block_open_ground_space,thm:mpv_ne_zero_blk_injective,thm:block_word_span_propagation}
+    Let $Q_1,Q_2$ be the projections onto $G_n(A^1)$ and $G_n(A^2)$. These spaces
+    have zero intersection, so $c=\|Q_1Q_2\|<1$. Take $O=Q_1$. Let
+    $\varphi\in G_{m+n+m'}(A^1)$ and $\psi\in G_{m+n+m'}(A^2)$ be unit vectors;
+    they are fixed by $P$, and by $\Id\otimes Q_1\otimes\Id$ and
+    $\Id\otimes Q_2\otimes\Id$ respectively. Hence the expectation of $O$ is $1$ in
+    $\varphi$ and at most $c$ in absolute value in $\psi$. The compression minus
+    $tP$ has expectations differing by at least $1-c$ in the two vectors, so its
+    norm is at least $\varepsilon=(1-c)/2$.
+\end{proof}
+
+\begin{theorem}[Several blocks violate local topological quantum order]
+    \label{thm:several_blocks_no_local_tqo}
+    \lean{MPSTensor.not_parentRingInteraction_toTensorFromBlocks_localTQO,
+        MPSTensor.exists_le_of_parentRingInteraction_toTensorFromBlocks_localTQO}
+    \leanok
+    \uses{def:parent_hamiltonian,def:normal}
+    Let $B=\bigoplus_j\mu_jA^j$ be a direct sum of at least two normal tensors of
+    positive bond dimension, no two of them related by a gauge and a scalar, with
+    every $\mu_j\neq0$. There is $R_0$ such that, for every range $R\geq R_0$ and
+    every function $\Delta$ on $\N$ with $\Delta(l)\to0$, there is $M_0$ with the
+    following property. For $M\geq M_0$ and $N>4M+1$, the parent Hamiltonian of
+    range $R$ of $B$ on the ring of $N$ sites has balls $B_u(r)$ and
+    $B_u(r+l)$, with $r\leq M$ and $1\leq l\leq M$, and an operator $O$ supported
+    on $B_u(r)$, for which the projection $P=P_{B_u(r+l)}$ satisfies
+    \begin{align}
+        \Bigl\|POP-\frac{\Tr(PO)}{\Tr P}P\Bigr\| & >\|O\|\Delta(l). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:block_distinguishing_operator,lem:kernel_projection_placement,thm:ph_tp_block_open_ground_space}
+    The word tuples of some length $S\geq1$ span the product of the matrix
+    algebras; take $R_0=S+1$ and apply
+    Lemma~\ref{lem:block_distinguishing_operator} with $n=2R+1$ and $m=m'=l$. If
+    the opposite inequality held for all balls and operators at scale $M\geq R$,
+    then $\Delta(l)\geq\varepsilon$ for every $1\leq l\leq M$ with
+    $2(R+l)+1<N$. This applies to $l=M$ and contradicts $\Delta(l)\to0$.
+\end{proof}

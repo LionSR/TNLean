@@ -302,12 +302,12 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
   have hN : ∀ J : LongIntervalIndex L width,
       oracleFamilyN width o hq Φ h0 w etaLD D Bop J ≤ D := fun J ↦
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
-      hw heta0 J.property.2.2 h1 le_rfl le_rfl).1
+      hw heta0 h1 le_rfl le_rfl).1
   have hpre : ∀ J : LongIntervalIndex L width,
       IsSoftLDLongIntervalWordFamily hq w etaLD J.val.1 J.val.2 Φ h0
         (oracleFamilyW width o hq Φ h0 w etaLD D Bop J) := fun J ↦
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
-      hw heta0 J.property.2.2 h1 le_rfl le_rfl).2.2
+      hw heta0 h1 le_rfl le_rfl).2.2.2 J.property.2.2
   let Ω : Fin (L + 1) × Fin (L + 1) → Type := fun I ↦
     Fin (c + 1) → Matrix.rankUnitaryProduct (Fintype.card (interval L I.1.val I.2.val → Fin q))
   let parent : ∀ J : LongIntervalIndex L width,
@@ -529,7 +529,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
     convert hS0close using 0
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro U
-    exact forallQueries_isBondBounded_dgAlgorithmProgram_of_valid ho hq Φ h0 h1 hw heta0 rfl hwidth
+    exact forallQueries_isBondBounded_dgAlgorithmProgram_of_valid ho hq Φ h0 h1 hw heta0 hwidth
       le_rfl hD1 le_rfl hleafDs hs_le_Dc hxi A hτ1 hxiR0 rfl U
   · intro U
     exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)

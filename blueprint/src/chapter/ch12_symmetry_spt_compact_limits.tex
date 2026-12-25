@@ -1412,28 +1412,11 @@ gives ordinary exponential clustering.
     Lemma~\ref{cor:spt_exact_phase_cohomology_obstruction}.
 \end{proof}
 
-\begin{lemma}[Endpoint character changes preserve the exact MPS gapped phase]
-    \label{lem:spt_exact_phase_endpoint_character_change}
-    \lean{MPSTensor.IsSameExactMPSGappedPhase.of_smul_left}
-    \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    Let $\chi$ be a unit-modulus character of $G$. If $A_0,A_1$ satisfy the
-    independent exact MPS gapped phase condition for the physical actions
-    $U^0,U^1$, they satisfy it for $\chi(g)U^0_g$ and $U^1_g$.
-\end{lemma}
-\begin{proof}\leanok
-    The phase condition allows a unit-modulus character at each endpoint
-    inclusion. After blocking $k$ sites, the $k$-fold tensor power of
-    $\chi(g)U^0_g$ is $\chi(g)^kU^{0\otimes k}_g$. Multiplying the first
-    endpoint character by $\chi^{-k}$ therefore keeps the same blocking,
-    inclusions, interaction path and exact MPS realization.
-\end{proof}
-
 \begin{corollary}[Classification for injective endpoints with a symmetry character]
     \label{cor:spt_exact_phase_injective_character_classification}
     \lean{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous_of_character}
     \leanok
-    \uses{thm:spt_exact_phase_injective_classification,lem:spt_exact_phase_endpoint_character_change}
+    \uses{thm:spt_exact_phase_injective_classification,lem:spt_common_physical_relation}
     Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions,
     let $\chi_0,\chi_1$ be unit-modulus characters of $G$, and let
     $V^0,V^1$ be virtual projective representations with
@@ -1452,9 +1435,8 @@ gives ordinary exponential clustering.
     Following \cite[Section~II.C.2 and Appendix~B]{Schuch2011Phases},
     replace $U^p_g$ by the phase gauge $\chi_p(g)^{-1}U^p_g$. The virtual
     covariance then holds without a character, and
-    Lemma~\ref{lem:spt_exact_phase_endpoint_character_change}, applied at
-    both endpoints, shows that the phase condition is the same for the two
-    gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
+    Lemma~\ref{lem:spt_common_physical_relation} shows that the phase
+    condition is the same for the two gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
     concludes.
 \end{proof}
 
@@ -1465,10 +1447,9 @@ gives ordinary exponential clustering.
         MPSTensor.ExactMPSGroundPath.toPointwise,
         MPSTensor.IsSamePointwiseExactMPSGappedPhase,
         MPSTensor.IsSameExactMPSGappedPhase.toPointwise,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm,
-        MPSTensor.IsSamePointwiseExactMPSGappedPhase.of_smul_left}
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm}
     \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
+    \uses{def:spt_exact_mps_gapped_phase,lem:spt_common_physical_relation}
     A \emph{pointwise exact MPS ground path} for a symmetric uniformly gapped
     nearest-neighbour interaction path $P$ on $[0,1]$ consists of a positive
     bond-dimension bound $M>0$ such that, for every parameter

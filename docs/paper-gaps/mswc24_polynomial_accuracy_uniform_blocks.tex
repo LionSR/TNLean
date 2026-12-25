@@ -17,10 +17,10 @@
 \section{The source statement}
 After Lemma~1, \cite[p.~4]{Malz2024Preparation} states that, for any
 $\eta>0$, blocking
-\begin{equation}
+\begin{align}
     q=\left\lceil 2\xi(1+\eta)\log N\right\rceil
     \label{eq:mswc24_polynomial_block_length}
-\end{equation}
+\end{align}
 sites gives approximation error $O(N^{-\eta})$. Here the target is the
 normalized periodic state of a normal tensor, the error is
 $\varepsilon(\psi,\phi)=1-|\langle\psi,\phi\rangle|$, and
@@ -34,30 +34,31 @@ finite positive correlation length $\xi>0$ and equal blocks. There is
 $C>0$, depending on the tensor and its fixed-point data, such that for
 every $\eta>0$ and all positive integers $q,M$ with
 $N=Mq\geq2$ and (\ref{eq:mswc24_polynomial_block_length}),
-\begin{equation}
+\begin{align}
     1-\left|\left\langle\widetilde\phi_N,\phi_N\right\rangle\right|
     \leq C N^{-\eta}.
     \label{eq:mswc24_polynomial_uniform_error}
-\end{equation}
+\end{align}
 The vector $\widetilde\phi_N$ is the normalized periodic state obtained
 by replacing the positive part of the $q$-site blocked tensor by its
 fixed-point limit, as in eqs.~(9)--(10) of the source. The constant $C$ is
 independent of $\eta,q,M$.
 
-The proof uses the stronger second-order estimate already established in
+The proof uses the second-order estimate proved in
 \doclink{TNLean/MPS/CanonicalForm/FixedPointApproximation/ApproximationError}:
-\begin{equation}
+\begin{align}
     \varepsilon(\widetilde\phi_N,\phi_N)
     \leq C_\gamma M e^{-2\gamma q/\xi},\qquad 0<\gamma<1.
     \label{eq:mswc24_polynomial_second_order}
-\end{equation}
+\end{align}
 Fixing $\gamma=1/4$ makes the constant independent of $\eta$. Since
 $q\geq2\xi(1+\eta)\log N$ and $q\geq1$, one has $M\leq N$. The bound
 (\ref{eq:mswc24_polynomial_uniform_error}) follows from
-\begin{equation*}
+\begin{align}
     M e^{-q/(2\xi)}
     \leq N e^{-(1+\eta)\log N}=N^{-\eta}.
-\end{equation*}
+    \label{eq:mswc24_polynomial_block_comparison}
+\end{align}
 The printed Lemma~1 gives only $O(Me^{-\gamma q/\xi})$ for
 $\gamma<1/2$. Substituting (\ref{eq:mswc24_polynomial_block_length}) into
 that estimate gives $O(N^{1-2\gamma(1+\eta)}/q)$, whose power of $N$
@@ -72,8 +73,7 @@ estimate for unequal blocks.
 \section{Every sufficiently large chain length}
 The equal-block proof requires $N=Mq$. For fixed $\eta$ and sufficiently
 large prime $N$, the prescribed $q$ lies strictly between $1$ and $N$
-and does not divide $N$. This arithmetic restriction has now been removed
-by the actual construction in
+and does not divide $N$. Unequal blocks cover every large $N$, as proved in
 \doclink{TNLean/MPS/Preparation/Normal/AllLengthPolynomialAccuracy}.
 
 There exist constants $C,c>0$ and an integer $N_0\geq2$, chosen before
@@ -115,18 +115,17 @@ has length at most $2q$.
 When $q>N$, the construction uses the exact normalized target. Its error
 is zero and exact one-block preparation has depth $O(N)$. Since $N<q$
 and
-\begin{equation*}
+\begin{align}
     q\leq \left(2\xi+\frac1{\log2}\right)(1+\eta)\log N
        \qquad(N\geq2),
-\end{equation*}
+    \label{eq:mswc24_polynomial_block_length_bound}
+\end{align}
 this branch obeys the same logarithmic-depth bound. The threshold $N_0$
 is independent of $\eta$: it can ensure both eventual nonvanishing and
 $2\xi\log N$ beyond every required injectivity and block-size threshold.
-The divisibility restriction is therefore resolved using the second-order
-unequal-block estimate above.
 
-\section{The remaining scope: zero correlation length}
-The theorem still assumes $\xi>0$. The source's class of normal tensors
+\section{Zero correlation length}
+The theorem assumes $\xi>0$. The source's class of normal tensors
 also contains tensors whose subleading transfer eigenvalues all vanish.
 For instance, a rank-one transfer map
 $\mathcal{E}(X)=\operatorname{tr}(X)\rho$, with $\rho>0$ of trace one, has this
@@ -136,7 +135,7 @@ assumes positive correlation length for its lower-bound discussion,
 but the upper-bound construction begins with a normal tensor without
 that restriction \cite[pp.~2--3]{Malz2024Preparation}.
 
-This endpoint is resolved in~\cite{gap:mswc24_zero_subleading_spectrum_endpoint}:
+This case is treated in~\cite{gap:mswc24_zero_subleading_spectrum_endpoint}:
 when the entire subleading spectrum vanishes, a fixed positive blocking makes the
 transfer map equal to its fixed-point projection, and the exact fixed-point
 preparation with a block size independent of $N$ gives the state in bounded

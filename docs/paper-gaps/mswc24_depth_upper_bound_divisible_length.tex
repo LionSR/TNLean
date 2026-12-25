@@ -33,9 +33,8 @@ lower bound in the Supplemental Material of the source, which uses the same
 blocking, says instead that the blocks are ``all of the same size, $q_N$,
 except for the last one, which may be larger''.
 
-\section{The restriction formerly adopted}
-The formal statement first asked that the block length divide the chain
-length.\footnote{Formal declarations:
+\section{Equal blocks}
+With equal blocks the block length divides the chain length.\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_isPreparedInDepth_approximationError_le} and
     \leanid{MPSPreparation.exists_isPreparedInDepth_le_log_of_dvd} in
     \doclink{TNLean/MPS/Preparation/Normal/DepthLogBound}.}
@@ -52,46 +51,20 @@ $c\log(N/\varepsilon)$ with $c$ depending only on $A$. This is
 $q$ divides $N$. For other chain lengths, such as prime $N$ larger than the
 admissible block lengths, the statement says nothing.
 
-\section{Elimination}
-Allow the last block to be larger, as in the proof of the lower bound: $N=(M-1)q+q'$ with
-$q\leq q'<2q$. Three steps generalize.
-\begin{enumerate}
-    \item The approximating state is the product of the isometries $V_q$ on the
-          first $M-1$ blocks and $V_{q'}$ on the last block, applied to the same
-          product of pairs $\ket\omega$.
-    \item Its overlap with $\ket{\phi_N}$ is the trace of the product of $M-1$
-          mixed transfer matrices of $P_q$ and one of $P_{q'}$ against the fixed
-          point, and the telescoping bound of Lemma~1 applies to a product of
-          matrices each within $O(e^{-\gamma q/\xi})$ of the same idempotent.
-    \item The circuit applies the block unitary of length $q'$ to the last block;
-          its depth is $O(q')=O(q)$.
-\end{enumerate}
-With these, (\ref{eq:mswc24_depth_log}) holds for every $N\geq2$ with
-$N\geq q$, where $q=\lceil a\log(N/\varepsilon)+b\rceil$. Chains shorter
-than this block length, $N<q$, have no block of length $q$ and are not covered
-by the three steps; they need a separate argument. The source does not treat
-them: its proof of the lower bound takes $N$ ``such that we have a large number
-of blocks''.
-
-\section{Resolution}
-The restriction is removed by the unequal blocks of the proof of the lower
-bound, together with an exact preparation of chains shorter than the block
-length.\footnote{Formal declarations:
+\section{Every chain length}
+The estimate (\ref{eq:mswc24_depth_log}) holds for every $N\geq2$ with
+$\ket{\phi_N(A)}\neq0$ and $0<\varepsilon\leq1$.\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_isPreparedInDepth_le_log_of_mpvState_ne_zero}
     and \leanid{MPSPreparation.exists_isPreparedInDepth_le_log} in
-    \doclink{TNLean/MPS/Preparation/Normal/LogDepthPreparation}; the three steps are
-    \leanid{MPSTensor.blockIsometryState},
-    \leanid{MPSTensor.exists_blockApproximationError_le_mul}, and
-    \leanid{MPSPreparation.exists_isPreparedInDepth_blockIsometryState}; the
-    short chains are
-    \leanid{MPSPreparation.exists_isPreparedInDepth_normalizedMPVState} and
-    \leanid{MPSPreparation.exists_isPreparedInDepth_of_norm_eq_one}.}
+    \doclink{TNLean/MPS/Preparation/Normal/LogDepthPreparation}.}
+The last block is allowed to be larger, as in the proof of the lower bound, and
+chains shorter than the block length are prepared exactly.
 Let $q=\lceil a\log(N/\varepsilon)+b\rceil$.
 
 \paragraph{Chains with $N\ge q$.} Write $N=(M-1)q+q'$ with $M=\lfloor N/q\rfloor$
-and $q'=q+(N\bmod q)$, so $q\le q'<2q$. The three steps of the elimination
-plan above hold for any lengths $\ell_1,\dots,\ell_M$ of the blocks. The
-state $(\bigotimes_kV_{\ell_k})\ket\Omega$ is a unit vector when the blocked
+and $q'=q+(N\bmod q)$, so $q\le q'<2q$. For blocks of any lengths
+$\ell_1,\dots,\ell_M$, apply the isometry $V_{\ell_k}$ to block $k$ of the same
+product of pairs. The state $(\bigotimes_kV_{\ell_k})\ket\Omega$ is a unit vector when the blocked
 tensors are injective. Its overlap with $\ket{\phi_N(A)}$ is
 $\operatorname{Tr}(\tau_{\ell_1}\cdots\tau_{\ell_M})$, with $\tau_\ell$ the mixed transfer
 matrix of $P_\ell$ against $P_\infty$. The telescoping identity

@@ -13,6 +13,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # An all-length positive base model for the bond-two singleton
@@ -168,20 +169,10 @@ theorem twoSite_baseMPO_eq_bellProjector :
 def baseSymbolTensor (a : Fin 4) : MPSTensor 4 1 :=
   fun i ↦ if i = a then 1 else 0
 
-private theorem baseSymbolTensor_transferMap (a : Fin 4) :
-    Kraus.mapLM (baseSymbolTensor a) = LinearMap.id := by
-  apply LinearMap.ext
-  intro X
-  ext x y
-  fin_cases x
-  fin_cases y
-  simp [baseSymbolTensor, Matrix.ite_apply]
-
 /-- Every symbol block in the four-block decomposition is a normal tensor. -/
 theorem baseSymbolTensor_isNormalTensor (a : Fin 4) :
     MPTensor.IsNormalTensor (baseSymbolTensor a) :=
-  MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-    (baseSymbolTensor a) (baseSymbolTensor_transferMap a)
+  MPSTensor.isNormalTensor_of_dim_one _ (by simp [baseSymbolTensor, Matrix.ite_apply])
 
 /-- The four bond-one blocks used in the literal canonical form. -/
 def baseSymbolBlocks : (a : Fin 4) → MPSTensor 4 1 :=

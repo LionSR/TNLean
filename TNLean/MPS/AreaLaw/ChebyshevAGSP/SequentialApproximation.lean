@@ -129,14 +129,7 @@ theorem one_sub_kyFanNorm_le_of_unit_cut_rank_approximation {L q D k : ℕ}
     linarith [sq_nonneg (‖⟪Ω, y⟫_ℂ‖ - 1)]
   have h := Matrix.normSq_inner_le_kyFanNorm_mul (U Ω) (U y) hrank
   rw [U.inner_map_map, U.norm_map, hy, one_pow, mul_one] at h
-  have heq : H.kyFanNorm D =
-      (posSemidef_self_mul_conjTranspose
-        (cutMatrix (interval L 0 k) Ω)).isHermitian.kyFanNorm D := by
-    congr 1
-  change ‖⟪Ω, y⟫_ℂ‖ ^ 2 ≤
-    (posSemidef_self_mul_conjTranspose
-      (cutMatrix (interval L 0 k) Ω)).isHermitian.kyFanNorm D at h
-  rw [← heq] at h
+  change ‖⟪Ω, y⟫_ℂ‖ ^ 2 ≤ H.kyFanNorm D at h
   linarith
 
 end TNLean.MPS.AreaLaw

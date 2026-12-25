@@ -39,21 +39,20 @@ namespace MPSTensor
 
 /-- Unitary physical rotation leaves the adjoint transfer map unchanged. -/
 theorem adjointMap_rotatePhysical_eq_of_unitary
-    {d D : ℕ} (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ) (hu : uᴴ * u = 1)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D))
+    (u : Matrix α α ℂ) (hu : uᴴ * u = 1)
     (Z : Matrix (Fin D) (Fin D) ℂ) :
     Kraus.adjointMap (rotatePhysical u A) Z = Kraus.adjointMap A Z := by
-  apply kraus_dual_eq_of_map_eq (rotatePhysical u A) A
-  intro Y
-  have hRot : Kraus.mapLM (rotatePhysical u A) = Kraus.mapLM A :=
-    transferMap_rotatePhysical_eq u A (by rw [hu, rotatePhysical_one])
-  simpa only [Kraus.transferMap_apply] using congrArg (fun E => E Y) hRot
+  refine Matrix.ext_iff_trace_mul_right.2 fun Y ↦ ?_
+  rw [← Kraus.trace_mul_map_eq_trace_adjointMap_mul, ← Kraus.trace_mul_map_eq_trace_adjointMap_mul]
+  exact congrArg (fun E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) ↦ (Z * E Y).trace)
+    (transferMap_rotatePhysical_eq u A (by rw [hu, rotatePhysical_one]))
 
 /-- Under exact unitary covariance, the adjoint transfer map intertwines
 conjugation by the virtual unitary. -/
 theorem adjointMap_conj_of_unitary_covariance
-    {d D : ℕ} (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ) (hu : uᴴ * u = 1)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D))
+    (u : Matrix α α ℂ) (hu : uᴴ * u = 1)
     (X : Matrix (Fin D) (Fin D) ℂ) (hX : Xᴴ * X = 1)
     (hCov : rotatePhysical u A = fun i => X * A i * Xᴴ)
     (Z : Matrix (Fin D) (Fin D) ℂ) :
@@ -67,8 +66,8 @@ theorem adjointMap_conj_of_unitary_covariance
 commutes with each virtual unitary implementing exact physical covariance.
 Source context: arXiv:2011.12127, §III.A, "Entanglement spectrum and edge modes". -/
 theorem commute_stationaryMatrix_of_unitary_covariance
-    {d D : ℕ} (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ) (hu : uᴴ * u = 1)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D))
+    (u : Matrix α α ℂ) (hu : uᴴ * u = 1)
     (X : Matrix (Fin D) (Fin D) ℂ) (hX : Xᴴ * X = 1)
     (hCov : rotatePhysical u A = fun i => X * A i * Xᴴ)
     (σ : Matrix (Fin D) (Fin D) ℂ)
@@ -88,11 +87,11 @@ commutes with every matrix of the virtual projective action. Physical
 covariance is expressed using the inverse group element.
 Source context: arXiv:2011.12127, §III.A, "Entanglement spectrum and edge modes". -/
 theorem virtualAction_commute_stationaryMatrix_of_unique
-    {G : Type} [Group G] {d D : ℕ}
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
     {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) (A : MPSTensor d D)
+    (U : G →* Matrix.unitaryGroup α ℂ) (A : MPTensor α (Fin D))
     (hCov : ∀ g, rotatePhysical (U g) A = fun i =>
       (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
         (ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ)ᴴ)

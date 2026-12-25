@@ -8,10 +8,10 @@ module
 public import TNLean.MPS.Examples.CZX.CZXSquare
 public import TNLean.MPS.Examples.CZY.CZYTensor
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # CZY: the stacked square as a nonsplit compression onto the identity
@@ -88,7 +88,7 @@ theorem identityTensor_eq_idTensor : identityTensor = MPOTensor.idTensor 2 := by
 
 /-- The target `δ` is normal: its letter `(0,0)` is the scalar `1`. -/
 theorem czySquareTarget_isNormal (s : Unit) : Kraus.IsNormal (czySquareTarget s) :=
-  MPOTensor.isNormal_of_bondOne identityTensor 0 0 (by simp [identityTensor, identityIntTensor])
+  isNormal_of_bondOne (A := identityTensor) (0, 0) (by simp [identityTensor, identityIntTensor])
 
 /-- The change of bond coordinates: the inverse of the matrix whose columns are the flag basis
 `(0,1,1,0), (0,1,0,0), (1,0,0,0), (0,0,0,1)`. -/

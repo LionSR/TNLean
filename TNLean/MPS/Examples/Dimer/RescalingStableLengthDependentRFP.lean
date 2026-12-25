@@ -388,17 +388,10 @@ noncomputable def chainIndicator (N : ℕ) : Matrix (Fin N → Fin 4) (Fin N →
 rank-one matrix `vecMulVec c (star c)` for the `ChainOK` indicator vector
 `c`. -/
 lemma chainIndicator_posSemidef (N : ℕ) : (chainIndicator N).PosSemidef := by
-  let c : (Fin N → Fin 4) → ℂ := fun p => if ChainOK N p then (1 : ℂ) else 0
-  have h_eq : chainIndicator N = Matrix.vecMulVec c (star c) := by
-    ext p q
-    dsimp [chainIndicator, c, Matrix.vecMulVec, Matrix.mul_apply, Matrix.of_apply]
-    by_cases hp : ChainOK N p <;> by_cases hq : ChainOK N q
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-    · simp [hp, hq]
-  rw [h_eq]
-  exact Matrix.posSemidef_vecMulVec_self_star c
+  convert Matrix.posSemidef_vecMulVec_self_star fun σ => if ChainOK N σ then (1 : ℂ) else 0
+  ext σ τ
+  by_cases hσ : ChainOK N σ <;> by_cases hτ : ChainOK N τ <;>
+    simp [chainIndicator, Matrix.vecMulVec_apply, hσ, hτ]
 
 /-- The local factor `wMat = !![16/25, 9/25; 9/25, 16/25]` of the
 Kronecker-power factorization of the closed operator. Its eigenvalues are `1`

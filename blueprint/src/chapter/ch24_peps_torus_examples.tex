@@ -2084,6 +2084,7 @@ $w\ge 2$)
     \lean{TNLean.PEPS.labelledTorusStateCoeff_ghz,
         TNLean.PEPS.labelledTorusStateCoeff_ghz_eq_stateCoeff,
         TNLean.PEPS.graphCircuitSign_torusLabelledBond,
+        TNLean.PEPS.sum_prod_clusterSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_cluster,
         TNLean.PEPS.labelledTorusStateCoeff_cluster_eq_prod_vertex,
         TNLean.PEPS.labelledTorusStateCoeff_cluster_ne_zero,
@@ -2134,10 +2135,12 @@ $w\ge 2$)
 \begin{lemma}[Multigraph CZX and classical-model states on arbitrary tori]%
     \label{lem:peps_multigraph_czx_classical}
     \lean{TNLean.PEPS.czxSwappedSiteTensor,
+        TNLean.PEPS.sum_prod_czxSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_czx,
         TNLean.PEPS.labelledTorusStateCoeff_czx_ne_zero,
         TNLean.PEPS.onSiteOperator_czxOnSite_mulVec_labelledTorus,
         TNLean.PEPS.labelledTorusStateCoeff_czx_eq_stateCoeff,
+        TNLean.PEPS.sum_prod_classicalSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_classical,
         TNLean.PEPS.classicalEnergy_eq_sum_labelledBond,
         TNLean.PEPS.labelledTorusStateCoeff_classical_of_symm,
@@ -2193,11 +2196,13 @@ $w\ge 2$)
 \begin{lemma}[Multigraph AKLT and dual quantum-double states on arbitrary tori]%
     \label{lem:peps_multigraph_aklt_qd}
     \lean{TNLean.PEPS.akltLabelledBondSinglet,
+        TNLean.PEPS.sum_prod_akltSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_aklt,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_eq_stateCoeff,
         TNLean.PEPS.akltTwoTwoNeel,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_neel,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_ne_zero,
+        TNLean.PEPS.sum_prod_quantumDoubleDualTensor,
         TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual,
         TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual_eq_stateCoeff}
     \leanok
@@ -2249,6 +2254,7 @@ $w\ge 2$)
         TNLean.PEPS.rvbBondSignMatrix,
         TNLean.PEPS.labelledTorusOrientedRVBCoeff,
         TNLean.PEPS.rvbLabelledBondSinglet,
+        TNLean.PEPS.sum_prod_rvbSiteTensor,
         TNLean.PEPS.labelledTorusOrientedRVBCoeff_eq_sum_dimer,
         TNLean.PEPS.labelledTorusStateCoeff_rvb,
         TNLean.PEPS.labelledTorusStateCoeff_rvb_eq_stateCoeff,
@@ -2276,6 +2282,8 @@ $w\ge 2$)
               \end{align}
               where $Y^{\mathrm{RVB}}_{(v,\mathrm H)}(\sigma)=Y_{\sigma_{v+(1,0)},\sigma_v}$
               and $Y^{\mathrm{RVB}}_{(v,\mathrm V)}(\sigma)=Y_{\sigma_{v+(0,1)},\sigma_v}$.
+              The same identity holds for arbitrary complex weights
+              $\varepsilon_e$.
               Setting $\varepsilon\equiv 1$ gives the translation-invariant
               multigraph RVB state $\mathcal N^{\mathrm{mg}}(A_{\mathrm{RVB}})(\sigma)$,
               which agrees with the simple-graph RVB PEPS for $w,h\ge 3$.

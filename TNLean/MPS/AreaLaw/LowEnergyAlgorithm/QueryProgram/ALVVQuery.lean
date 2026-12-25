@@ -7,7 +7,7 @@ module
 
 public import Cslib.Algorithms.Lean.Query.FreeM
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDIntervalFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import QICLean.Analysis.Order.LowEnergyPerturbation
@@ -39,9 +39,9 @@ This module fixes the CSLib `FreeM` query model for those algorithms:
   bond budgets, obeying `1 ≤ queryCost op`.
 - `ALVVQuery.IsBondBounded`: certifies both input open-MPS vector bonds and open-MPO operator
   bonds (for `Generate` families and the Step 3 affine filter) at every query.
-- `ALVVQuery.IsValidOracle`: allows any valid soft-`Generate` MPO family, any valid half-scale
-  frustration-free improving MPO family, and any orthonormal Ritz eigensolver while keeping
-  deterministic operations exact; `honestOracle` is valid.
+- `ALVVQuery.IsValidOracle`: allows any viability-improving `Generate` MPO family, any valid
+  half-scale frustration-free improving MPO family, and any orthonormal Ritz eigensolver while
+  keeping deterministic operations exact; `honestOracle` is valid.
 - `ForallQueries`, `countQueries_le_cost`, and `cost_le_countQueries_mul_max`.
 
 **Scope restriction (cost model):** The costs are declared, not derived. Arithmetic is exact, each
@@ -60,36 +60,6 @@ open scoped MatrixOrder ComplexOrder
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
-
-section SoftGenerateBounds
-
-/-- Canonical cardinality bound `D = Dc²` of the fourth-order soft-truncated `Generate` MPO family
-(`m = 4`, `t = 3 ℓ`, `k = ℓ²`). Supporting ALVV, arXiv:1602.08828v2, Theorem
-`t:aisgaplessefficient`, lines 1424–1437. -/
-noncomputable def softLDGenerateCount (q : ℕ) (w etaLD : ℝ) : ℕ :=
-  let ell := softLDTreeEll q w etaLD
-  let k := ell ^ 2
-  ((4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))) ^ 2
-
-/-- Canonical open-boundary MPO bond bound `(bond + 2)^k` of every member of the fourth-order
-soft-truncated `Generate` MPO family (`m = 4`, `t = 3 ℓ`, `k = ℓ²`). Supporting ALVV,
-arXiv:1602.08828v2, Theorem `t:aisgaplessefficient`, lines 1424–1437. -/
-noncomputable def softLDGenerateMPOBond (L q : ℕ) (w etaLD : ℝ) : ℕ :=
-  let g := min w 1
-  let ell := softLDTreeEll q w etaLD
-  let m : ℕ := 4
-  let t := 3 * (ell : ℝ)
-  let k := ell ^ 2
-  let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-  let xiSoft := min 1 (g ^ 4 / (4000000 * (Msoft + 8)))
-  let heatWeight := t * (2 : ℝ) ^ (m + 1)
-  let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-  let order := max 1 ⌈(Real.log (max 1 (((L - 1 : ℕ) : ℝ) ^ 2)) -
-    Real.log (Real.log (1 + xiSoft / heatWeight))) / (-Real.log clusterBase)⌉₊
-  let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-  (bond + 2) ^ k
-
-end SoftGenerateBounds
 
 section FFHalfScaleBounds
 
@@ -222,8 +192,8 @@ inductive ALVVQuery (L q : ℕ) : Type → Type
   /-- Initialize the full local Hilbert space on a short leaf `[p, r)` (`r - p ≤ width`). -/
   | leafSpace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width : ℕ) :
       ALVVQuery L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-  /-- Construct a fourth-order soft-truncated `Generate` MPO word family on a long interval
-  `[p, r)` with declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. -/
+  /-- Construct a `Generate` MPO word family on an interval `[p, r)`, fourth-order soft-truncated
+  beyond `4 ℓ` sites, with declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. -/
   | generateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
       (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (w etaLD : ℝ)
       (Dmax Bop : ℕ) :
@@ -274,16 +244,14 @@ abbrev ALVVProgram (L q : ℕ) := FreeM (ALVVQuery L q)
 
 variable {L q : ℕ}
 
-/-- Auxiliary honest answer for `generateMPOFamily`, choosing the fourth-order soft-truncated MPO
-family from `exists_long_interval_fourthOrder_soft_ld_word_family` whenever its hypotheses hold. -/
+/-- Auxiliary honest answer for `generateMPOFamily`, choosing the MPO family from
+`exists_softLDGenerate_interval_family` whenever its hypotheses hold. -/
 noncomputable def honestGenerateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (w etaLD : ℝ) :
     Σ n : ℕ, Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ := by
   classical
-  by_cases hcond : 0 < w ∧ 0 ≤ etaLD ∧ 4 * softLDTreeEll q w etaLD < r - p ∧
-      ∀ i, Φ.term i ≤ 1
-  · have hex := (exists_long_interval_fourthOrder_soft_ld_word_family q hq w hcond.1 etaLD
-      hcond.2.1 L p r hpr hrL hcond.2.2.1 Φ h0 hcond.2.2.2).2.2.2.2.2.2.2
+  by_cases hcond : 0 < w ∧ 0 ≤ etaLD ∧ ∀ i, Φ.term i ≤ 1
+  · have hex := exists_softLDGenerate_interval_family hq hcond.1 hcond.2.1 hpr hrL Φ h0 hcond.2.2
     exact ⟨Classical.choose hex, Classical.choose (Classical.choose_spec hex)⟩
   · exact ⟨0, Fin.elim0⟩
 
@@ -457,20 +425,23 @@ def ALVVQuery.IsBondBounded {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → P
   | _, .ritzExtract d b _ _ _ R =>
       Module.finrank ℂ R ≤ d ∧ (∀ v ∈ R, IsIntervalOpenMPS (Nat.zero_le L) le_rfl b v)
 
-/-- **A valid oracle** answers the deterministic MPS/MPO primitives exactly, returns any valid
-fourth-order soft-truncated `Generate` MPO family within the declared cardinality and open-MPO
-bond budgets for `generateMPOFamily`, returns any valid half-scale frustration-free improving MPO
-family within the declared cardinality and open-MPO bond budgets for `generateFFMPOFamily`, and
-returns any orthonormal basis of the compressed `k`-dimensional Ritz subspace for `ritzExtract`. -/
+/-- **A valid oracle** answers the deterministic MPS/MPO primitives exactly, returns on
+every interval any viability-improving `Generate` MPO family, a fourth-order soft-truncated one
+beyond `4 ℓ` sites, within the declared cardinality and open-MPO bond budgets for
+`generateMPOFamily`, returns any valid half-scale frustration-free improving MPO family
+within the declared cardinality and open-MPO bond budgets for `generateFFMPOFamily`, and returns
+any orthonormal basis of the compressed `k`-dimensional Ritz subspace for `ritzExtract`. -/
 structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι) : Prop where
   leafSpace : ∀ p r hpr hrL width,
     o (ALVVQuery.leafSpace p r hpr hrL width) = ⊤
   generateMPOFamily : ∀ p r hpr hrL hq Φ h0 w etaLD Dmax Bop,
-    0 < w → 0 ≤ etaLD → 4 * softLDTreeEll q w etaLD < r - p → (∀ i, Φ.term i ≤ 1) →
+    0 < w → 0 ≤ etaLD → (∀ i, Φ.term i ≤ 1) →
     softLDGenerateCount q w etaLD ≤ Dmax → softLDGenerateMPOBond L q w etaLD ≤ Bop →
     let res := o (ALVVQuery.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop)
     res.1 ≤ Dmax ∧ (∀ i, IsIntervalOpenMPO hpr hrL Bop (res.2 i)) ∧
-      IsSoftLDLongIntervalWordFamily hq w etaLD p r Φ h0 res.2
+      IsSoftLDIntervalWordFamily hq w etaLD p r Φ h0 res.2 ∧
+      (4 * softLDTreeEll q w etaLD < r - p →
+        IsSoftLDLongIntervalWordFamily hq w etaLD p r Φ h0 res.2)
   generateFFMPOFamily : ∀ p r hpr hrL hq Φ h0 γ Dmax Bop,
     0 < γ → 4 * ffHalfScaleEll q γ < r - p → (∀ i, Φ.term i ≤ 1) →
     (∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
@@ -507,14 +478,12 @@ structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q
 theorem ALVVQuery.isValidOracle_honestOracle (L q : ℕ) :
     ALVVQuery.IsValidOracle (ALVVQuery.honestOracle (L := L) (q := q)) where
   leafSpace _ _ _ _ _ := rfl
-  generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop hw heta hlong h1 hD hB := by
-    have hcond : 0 < w ∧ 0 ≤ etaLD ∧ 4 * softLDTreeEll q w etaLD < r - p ∧ ∀ i, Φ.term i ≤ 1 :=
-      ⟨hw, heta, hlong, h1⟩
+  generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop hw heta h1 hD hB := by
+    have hcond : 0 < w ∧ 0 ≤ etaLD ∧ ∀ i, Φ.term i ≤ 1 := ⟨hw, heta, h1⟩
     dsimp only [ALVVQuery.honestOracle, honestGenerateMPOFamily]
     rw [dite_eq_left_of_eq_true (eq_true hcond)]
     have hspec := Classical.choose_spec
-      (Classical.choose_spec (exists_long_interval_fourthOrder_soft_ld_word_family q hq w hw
-        etaLD heta L p r hpr hrL hlong Φ h0 h1).2.2.2.2.2.2.2)
+      (Classical.choose_spec (exists_softLDGenerate_interval_family hq hw heta hpr hrL Φ h0 h1))
     exact ⟨hspec.1.trans hD, fun i ↦ IsOpenMPS.mono (hspec.2.1 i) hB, hspec.2.2⟩
   generateFFMPOFamily p r hpr hrL hq Φ h0 γ Dmax Bop hγ hlong h1 hff hD hB := by
     have hcond : 0 < γ ∧ 4 * ffHalfScaleEll q γ < r - p ∧ (∀ i, Φ.term i ≤ 1) ∧

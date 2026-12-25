@@ -443,6 +443,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \begin{lemma}[Exact MPS ground lines along a canonical injective path]
     \label{thm:spt_canonical_injective_ground_path}
     \lean{MPSTensor.hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv,
+        MPSTensor.isUniqueGroundLine_parent_of_isInjective,
         MPSTensor.exactMPSGroundPath_of_canonicalInjective}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
@@ -595,20 +596,18 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     follow from the corresponding half of the path.
 \end{proof}
 
-\begin{lemma}[One-site paths give the independent exact MPS phase condition]
+\begin{lemma}[Relations in a common physical space without blocking]
     \label{thm:spt_exact_phase_one_site_path}
     \lean{MPSTensor.blockKron_one_eq_submatrix,
         MPSTensor.rotatePhysical_submatrix_funUnique_block_one,
-        MPSTensor.isSameExactMPSGappedPhase_of_oneSite_path}
+        MPSTensor.RelatedInCommonPhysicalSpace.of_oneSite}
     \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    Suppose the full endpoint physical representations have orthogonal
-    isometric inclusions in a common physical representation, intertwining
-    the on-site actions. A symmetric gapped path between their included
-    canonical parents, with an exact MPS ground realization whose endpoint
-    vector lines are the included endpoint lines, proves the independent
-    exact MPS phase condition with blocking length one and trivial
-    endpoint characters.
+    \uses{def:spt_common_physical_relation}
+    Suppose the endpoint physical representations have orthogonal isometric
+    inclusions in a common physical representation, intertwining the on-site
+    actions, and a relation $R$ holds between the two included tensors. Then
+    the tensors are related by $R$ in a common physical space, with blocking
+    length one and trivial characters.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -616,8 +615,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     action is the original action under this identification, and inclusion
     of the blocked tensor gives exactly the original included tensor.
     Isometry, orthogonality, and covariance are preserved by the same
-    reindexing. The given path and ground realization therefore provide
-    all the required data.
+    reindexing.
 \end{proof}
 
 \begin{lemma}[Unitary preparation of a virtual implementation]
@@ -717,7 +715,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{definition}[Exact MPS realization of the full common-space path]
     \label{def:spt_common_physical_injective_ground_path}
-    \lean{MPSTensor.commonPhysicalInjectiveExactMPSGroundPath}
+    \lean{MPSTensor.commonPhysicalInjectiveExactMPSGroundPath,
+        MPSTensor.commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
     For two one-site injective tensors of positive bond dimension with
@@ -739,8 +738,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{lemma}[Cohomologous virtual factors give the independent exact MPS phase]
     \label{thm:spt_exact_phase_forward}
-    \lean{MPSTensor.isSameExactMPSGappedPhase_of_unitary_common_factor,
-        MPSTensor.isSameExactMPSGappedPhase_of_unitary_cohomologous,
+    \lean{MPSTensor.relatedInCommonPhysicalSpace_of_isInjective_cohomologous,
         MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
@@ -754,6 +752,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     assumed. This proves the forward construction of
     \cite[Section~II.F.2]{Schuch2011Phases} in the stated one-site,
     trivial-character setting.
+
+    More generally, let $R$ be a relation between two tensors on the same
+    physical space that does not change when each tensor is replaced by a
+    nonzero multiple in another bond basis. If $R$ holds between the
+    inclusions in this common physical representation of any two injective
+    tensors whose virtual representations are unitary with the same factor
+    system, then $A_0$ and $A_1$ are related by $R$ in a common physical space
+    whenever their factor systems are cohomologous.
 \end{lemma}
 
 \begin{proof}\leanok

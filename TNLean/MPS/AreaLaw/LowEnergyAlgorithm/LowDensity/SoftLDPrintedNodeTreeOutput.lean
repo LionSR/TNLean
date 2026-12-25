@@ -41,9 +41,9 @@ one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
 
-**Scope restriction (modified tree and running time):** the tree retains full leaves (`≤ 4 ℓ`),
-one final collective trim per long node, `q ≥ 2`, and asserts no running-time or query-complexity
-bound; every long node carries explicit open-boundary soft-truncated MPO families with sharp
+**Scope restriction (local dimension and running time):** the statements assume `q ≥ 2` and assert
+no running-time or query-complexity bound. The leaves of the tree are single sites, and every
+interval of two or more sites carries explicit open-boundary MPO families with sharp
 `e^{\tilde O((log³ L / μ²) log q)}` member bond certificates. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`,
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`, and

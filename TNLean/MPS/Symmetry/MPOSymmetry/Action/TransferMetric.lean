@@ -13,8 +13,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Irreducible.AdjointFamily
 
 /-!
 # The transfer metric of a family of blocks

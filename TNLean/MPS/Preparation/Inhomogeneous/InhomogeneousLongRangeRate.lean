@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Model.Measurement
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Inhomogeneous.MergedBlocks
@@ -252,86 +252,47 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
             (fun s => ψ s)) ∧
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ •
           chainState (A N)⟫_ℂ‖ ≤ ε := by
-  classical
   obtain ⟨Cb, hCb⟩ := exists_coherentPairPreparation_uniform_labels d D hd hD
-  let L₀ := 2 * Nat.clog d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D (by omega)
-  let a : ℝ := max (k : ℝ) 1 / r
-  let B : ℝ := max (Real.log K) 0 / r + L₀ + 1
-  let c : ℝ := a + B + 1
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hB : 1 ≤ B := by
-    have : 0 ≤ max (Real.log K) 0 / r + L₀ := by positivity
-    dsimp [B]
-    linarith only [this]
-  have hc : 0 ≤ c := by dsimp [c]; positivity
-  refine ⟨(2 * Cb + Ce) * c, by positivity, fun N _ ε hε hε1 => ?_⟩
-  have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
-  have hlog : 0 ≤ Real.log ((N : ℝ) / ε) :=
-    Real.log_nonneg ((one_le_div hε).2 (hε1.trans hN1))
-  let Q := a * Real.log ((N : ℝ) / ε) + B
-  let q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by dsimp [Q]; positivity)
-  have hq0 : 0 < q := by
-    have : 1 ≤ Q := by dsimp [Q]; nlinarith only [ha, hB, hlog]
-    exact_mod_cast (show (0 : ℝ) < q by linarith only [hQq, this])
-  have hqc : (q : ℝ) ≤ c * (1 + Real.log ((N : ℝ) / ε)) := by
-    have : Q + 1 ≤ c * (1 + Real.log ((N : ℝ) / ε)) := by
-      have := mul_nonneg (show 0 ≤ B + 1 by linarith only [hB]) hlog
-      dsimp [Q, c]
-      linarith only [ha, this]
-    exact hqQ.le.trans this
-  have hA : chainState (A N) ≠ 0 := by
-    obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N hN0 le_rfl
-    exact h.1
-  have hunit : ‖(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)‖ = 1 := by
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-  by_cases hqN : q ≤ N
-  · obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, b, happ⟩ := hrate N q hq0 hqN
-    let : NeZero M := ⟨hM.ne'⟩
-    have hLq : L₀ ≤ q := by
-      have hBL : (L₀ : ℝ) ≤ B := by
-        have : 0 ≤ max (Real.log K) 0 / r := by positivity
-        dsimp [B]
-        linarith only [this]
-      have : (L₀ : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog, hQq, hBL]
-      exact_mod_cast this
-    obtain ⟨ψ, hψ, hprep, herr⟩ := hCb b ℓ hsum (A N) (2 * q) _
-      (fun j => hLq.trans (hℓq j)) hℓ2q happ
-    refine ⟨ψ, Cb * (2 * q), hψ, ?_, hprep, herr.trans ?_⟩
-    · push_cast
-      have hCb0 : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
-      calc (Cb : ℝ) * (2 * q) = (2 * Cb) * q := by ring
-        _ ≤ (2 * Cb) * (c * (1 + Real.log ((N : ℝ) / ε))) :=
-          mul_le_mul_of_nonneg_left hqc (by positivity)
-        _ ≤ (2 * Cb + Ce) * c * (1 + Real.log ((N : ℝ) / ε)) := by
-          have : 0 ≤ (Ce : ℝ) * c * (1 + Real.log ((N : ℝ) / ε)) := by positivity
-          linarith only [this]
-    · exact mul_pow_mul_exp_neg_le_of_le hK hr hN1 hε hε1
-        (le_refl a) (by dsimp [B]; have := Nat.cast_nonneg (α := ℝ) L₀; linarith only []) hQq
-  · obtain ⟨T, hT, hprep⟩ := hCe N (A N) hA
-    refine ⟨_, T, hunit, ?_, ?_, ?_⟩
-    · have hT' : (T : ℝ) ≤ Ce * N := by exact_mod_cast hT
-      have hNq : (N : ℝ) < q := by exact_mod_cast (not_le.mp hqN)
-      have hCe0 : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-      calc (T : ℝ) ≤ Ce * N := hT'
-        _ ≤ Ce * q := mul_le_mul_of_nonneg_left hNq.le hCe0
-        _ ≤ Ce * (c * (1 + Real.log ((N : ℝ) / ε))) :=
-          mul_le_mul_of_nonneg_left hqc hCe0
-        _ ≤ (2 * Cb + Ce) * c * (1 + Real.log ((N : ℝ) / ε)) := by
-          have : 0 ≤ (2 * Cb : ℝ) * c * (1 + Real.log ((N : ℝ) / ε)) := by positivity
-          linarith only [this]
-    · exact exists_isOneRoundConversion_of_isPreparedInDepth hprep
-        (by
-          intro hz
-          have hz' : (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) = 0 := by
-            ext s
-            exact congrFun hz s
-          simp [hz'] at hunit)
-    · rw [inner_self_eq_norm_sq_to_K, hunit]
-      simpa using hε.le
+  have hunit (N : ℕ) [NeZero N] : ‖(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)‖ = 1 := by
+    obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N (Nat.pos_of_ne_zero (NeZero.ne N)) le_rfl
+    exact norm_smul_inv_norm h.1
+  have hexact (N : ℕ) [NeZero N] {T : ℕ} (hT : IsPreparedInDepth (Geometry.ring N) T
+      fun s => ((‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)) s) :=
+    exists_isOneRoundConversion_of_isPreparedInDepth hT (coe_ne_zero_of_norm_eq_one (hunit N))
+  have hwhole (N : ℕ) [NeZero N] {T' : ℕ} (hT' : Ce * N ≤ T') : IsPreparedInDepth
+      (Geometry.ring N) T' fun s => ((‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)) s := by
+    obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N (Nat.pos_of_ne_zero (NeZero.ne N)) le_rfl
+    obtain ⟨T, hT, hprep⟩ := hCe N (A N) h.1
+    exact hprep.mono (hT.trans hT')
+  obtain ⟨C, hC0, hC⟩ := exists_preparation_of_block_error_every_length
+    (H := fun N => MPVSpace (Fin d) N) (admissible := fun N => N ≠ 0)
+    (Prep := fun N T ψ => ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s)) (fun s => ψ s))
+    (u := fun N => (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N))
+    (fun N hN => by
+      have : NeZero N := ⟨hN⟩
+      exact hunit N) hK hr k (2 * Nat.clog d D)
+    (max (2 * Cb) Ce * (2 * Nat.clog d D)) (fun q => max (2 * Cb) Ce * q) (fun x => x)
+    (Real.log_pos one_lt_two) (monotone_id.monotoneOn _) (fun _ hx => hx)
+    (exists_linear_cost_le _) (fun _ => hexact 1 (isPreparedInDepth_zero_one_site _))
+    (fun N q hN2 hN hLq hq0 hqN => by
+      have : NeZero N := ⟨hN⟩
+      obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, b, happ⟩ := hrate N q hq0 hqN
+      let : NeZero M := ⟨hM.ne'⟩
+      obtain ⟨ψ, hψ, ⟨T₁, T₂, hT, hprep⟩, herr⟩ := hCb b ℓ hsum (A N) (2 * q) _
+        (fun j => hLq.trans (hℓq j)) hℓ2q happ
+      refine ⟨ψ, hψ, ⟨T₁, T₂, hT.trans ?_, hprep⟩, herr⟩
+      rw [← mul_assoc, mul_comm Cb 2]
+      exact Nat.mul_le_mul_right q (le_max_left _ _))
+    (fun N hN2 hN _ => by
+      have : NeZero N := ⟨hN⟩
+      exact hexact N (hwhole N (Nat.mul_le_mul_right N (le_max_right _ _))))
+    fun N hN2 hN hL => by
+      have : NeZero N := ⟨hN⟩
+      exact hexact N (hwhole N (Nat.mul_le_mul (le_max_right _ _) hL.le))
+  refine ⟨C, hC0, fun N _ ε hε hε1 => ?_⟩
+  obtain ⟨ψ, T, hψ, hT, h⟩ := hC ε hε hε1 N (Nat.pos_of_ne_zero (NeZero.ne N)) (NeZero.ne N)
+  exact ⟨ψ, T, hψ, hT.trans (mul_le_mul_of_nonneg_left (by linarith only []) hC0), h⟩
 
 end MPSPreparation
