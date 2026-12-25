@@ -799,7 +799,6 @@ The objects below are owner assignments and ordered lists of sheets.
         TNLean.MPS.AreaLaw.ChainSweep.leftAuxiliaryFrame_eq_update,
         TNLean.MPS.AreaLaw.ChainSweep.leftAuxiliaryFrame_spectator,
         TNLean.MPS.AreaLaw.ChainSweep.rightAuxiliaryUpdate_eq_next,
-        TNLean.MPS.AreaLaw.ChainSweep.rightAuxiliaryUpdate_spectator,
         TNLean.MPS.AreaLaw.ChainSweep.afterRightFrames_eq_sweepFrames,
         TNLean.MPS.AreaLaw.ChainSweep.sweepFrames_select_auxiliary
     }
@@ -1677,7 +1676,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
 
 \begin{lemma}[Information regions of an interior band]
     \label{thm:chain_band_physical_information}
-    \lean{TNLean.MPS.AreaLaw.OneBand.primitive_separation,
+    \lean{TNLean.MPS.AreaLaw.OneBand.main₅_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.main₆_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.primitive_separation,
         TNLean.MPS.AreaLaw.OneBand.primitive_information_of_logarithmic_separation}
     \leanok
     \uses{def:chain_one_band_assignments,def:chain_model}
@@ -1692,6 +1693,8 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         x\in T_j,\ y\in E_j & \quad\Longrightarrow\quad |x-y|\ge w.
         \label{eq:chain_band_separation}
     \end{align}
+    After the first main death the owner is $A$ on $[a-5w,a+w)_L$, and after
+    the second it is $B$ on $[a-6w,a+2w)_L$.
     In particular the exchange uses $E=Z\setminus Y$ and not the
     complement of $Y$; the death rows use their after-death sheets.
 

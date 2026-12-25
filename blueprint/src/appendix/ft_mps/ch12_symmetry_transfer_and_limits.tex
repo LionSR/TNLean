@@ -39,7 +39,6 @@ Definition~\ref{def:physical_string_order_param}.
     operators term by term.
 \end{proof}
 
-
 \begin{lemma}[The companion tensor has the same transfer map]
     \label{lem:transfer_map_twisted_companion}
     \lean{MPSTensor.transferMap_twistedMixedCompanion_eq}
@@ -108,12 +107,8 @@ Definition~\ref{def:physical_string_order_param}.
     convergence to $0$.
 \end{proof}
 
-
-\section{Kraus mixing, transfer expansions, and a common TP gauge}
-\label{sec:app_symmetry_common_tp_gauge}
-
-Because $A$ and its companion $B_u$ share the same transfer map, they admit a
-common trace-preserving gauge.
+\section{Kraus mixing and transfer expansions}
+\label{sec:app_symmetry_kraus_mixing}
 
 \begin{lemma}[Unitary Kraus mixing]\label{lem:unitary_kraus_mixing}
     \lean{MPSTensor.unitary_kraus_mixing}
@@ -136,88 +131,6 @@ common trace-preserving gauge.
     decomposition is invariant under any unitary change of Kraus operators.
 \end{proof}
 
-
-\begin{definition}[Common trace-preserving gauge for a twisted pair]
-    \label{def:twisted_tp_gauge_setup}
-    \lean{MPSTensor.TwistedTPGaugeSetup}
-    \leanok
-    \uses{def:twisted_mixed_companion}
-    A \emph{common trace-preserving gauge setup} for $(A,u)$ consists of a
-    tensor $B$ equal to the companion $B_u$ and satisfying
-    $\E_B(X)=\E_A(X)$ for every $X\in\MN{D}$. It also includes a positive
-    definite matrix $\sigma$ fixed by the adjoint transfer map of $B$, its
-    positive square root $S$, and gauged tensors $A',B'$ satisfying
-    \begin{align}
-        B & =B_u,
-          & \E_B(X)                & =\E_A(X),
-          & \E_{B^\dagger}(\sigma) & =\sigma,
-          & \sigma                 & >0,          \\
-        S & =\sigma^{1/2},
-          & S^\dagger              & =S,
-          & A'^i                   & =SA^iS^{-1},
-          & B'^i                   & =SB^iS^{-1}.
-        \notag
-    \end{align}
-    In addition,
-    \begin{align}
-        SS^{-1}                   & =S^{-1}S=\Id,
-                                  & S^\dagger(S^\dagger)^{-1} & =\Id,
-                                  & (S^{-1})^\dagger          & =S^{-1}, \\
-        \sum_i(A'^i)^\dagger A'^i & =\Id,
-                                  & \sum_i(B'^i)^\dagger B'^i & =\Id,
-        \notag
-    \end{align}
-    together with irreducibility of both $A'$ and $B'$. These identities
-    complete the common trace-preserving gauge data.
-\end{definition}
-
-\begin{definition}[Construction of the common trace-preserving gauge]
-    \label{def:twisted_tp_gauge_setup_construction}
-    \lean{MPSTensor.twistedTPGaugeSetup}
-    \leanok
-    \uses{def:twisted_tp_gauge_setup, lem:transfer_map_twisted_companion}
-    Let $D>0$. When $A$ is injective, $uu^\dagger=\Id_d$, and
-    $\E_A(\Id)=\Id$, the unique positive definite stationary state of the
-    adjoint channel provides the data of
-    Definition~\ref{def:twisted_tp_gauge_setup}, defining the common
-    trace-preserving gauge setup for $(A,u)$.
-\end{definition}
-
-\begin{proof}\leanok
-    Injectivity makes $\E_A$ irreducible, so the adjoint channel has a positive
-    definite stationary state $\sigma$. By
-    Lemma~\ref{lem:transfer_map_twisted_companion}, $A$ and $B_u$ have the same
-    transfer map and hence the same adjoint fixed point. For $S=\sigma^{1/2}$,
-    positivity makes $S$ invertible, and direct substitution gives
-    \begin{align}
-        \sum_i(SA^iS^{-1})^\dagger(SA^iS^{-1})     & =\Id, \\
-        \sum_i(SB_u^iS^{-1})^\dagger(SB_u^iS^{-1}) & =\Id.
-        \notag
-    \end{align}
-    Similarity preserves irreducibility, so the two gauged families have all
-    the asserted properties.
-\end{proof}
-
-\begin{lemma}[Twisted eigenvalues survive the common gauge]
-    \label{thm:twisted_tp_gauge_has_eigenvalue}
-    \lean{MPSTensor.twistedTPGaugeSetup_hasEigenvalue}
-    \leanok
-    \uses{def:twisted_tp_gauge_setup,lem:twisted_transfer_eq_mixed_transfer}
-    If $V\ne0$ and $\E_u(V)=\lambda V$, then $\lambda$ is an eigenvalue of the
-    mixed transfer map $F_{A',B'}$ in any common trace-preserving gauge setup.
-\end{lemma}
-
-\begin{proof}\leanok
-    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, the original
-    equation is $F_{A,B_u}(V)=\lambda V$.  Multiplying on the left and right by
-    $S$ and using $S^\dagger=S$ gives
-    \begin{align}
-        F_{A',B'}(SVS) & =\lambda SVS.
-        \notag
-    \end{align}
-    Since $S$ is invertible, $SVS\ne0$.
-\end{proof}
-
 \section{Boundary and limit support}
 \label{sec:app_symmetry_boundary_limits}
 
@@ -236,37 +149,4 @@ common trace-preserving gauge.
     In finite dimension, $\rho(\E_u) < 1$ implies $\E_u^L \to 0$ in operator
     norm. Composing with the fixed trace pairing
     $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence.
-\end{proof}
-
-\section{Universality of virtual-boundary nondecay}
-\label{sec:app_symmetry_universality}
-
-For injective on-site symmetric tensors with canonical normalizations,
-virtual-boundary nondecay is invariant under symmetry-preserving equivalences.
-
-\begin{lemma}[Virtual-boundary nondecay agrees for two injective MPV-symmetric tensors]%
-    \label{thm:has_string_order_iff_of_symmetric_injective}
-    \lean{MPSTensor.hasStringOrder_iff_of_symmetric_injective}
-    \leanok
-    \uses{def:has_string_order,def:on_site_symmetric,def:injective}
-    If $A$ and $B$ are injective, both on-site symmetric under a
-    unitary representation $U$, and if $\E_A(\Id)=\Id$,
-    $\E_B(\Id)=\Id$, $\Lambda_A$ and $\Lambda_B$ are positive
-    definite, $\tr(\Lambda_A)=1$, $\tr(\Lambda_B)=1$,
-    $\E_A^\dagger(\Lambda_A)=\Lambda_A$, and
-    $\E_B^\dagger(\Lambda_B)=\Lambda_B$, then for every $g \in G$,
-    virtual-boundary nondecay holds for $A$ with twist $U(g)$ if and only if it
-    holds for~$B$. In particular, since
-    Definition~\ref{def:is_same_spt_phase} implies on-site symmetry
-    for both tensors, this theorem applies to tensors in the same SPT
-    phase; it applies equally to symmetric tensors in different SPT
-    phases.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:has_string_order_of_symmetric_injective}
-    Both directions follow from
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective}, which
-    shows that virtual-boundary nondecay holds universally for injective
-    symmetric tensors with canonical normalisations.
 \end{proof}

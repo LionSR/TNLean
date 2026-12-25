@@ -31,6 +31,8 @@ uses the exact transfer map of the blocked chain, not a power of any one site ma
 
 * `MPSChainTensor.traceNorm_transferMap_eval_sub_le_of_choi_domination`: a uniform
   `n`-step trace-distance contraction derived from actual Choi domination.
+* `Matrix.smul_kronecker_one_le_of_le`: a Choi lower bound of strength `η` is one of every
+  smaller strength.
 
 ## References
 
@@ -82,6 +84,24 @@ are not a replacement for this hypothesis.
 -/
 
 @[expose] public section
+
+section
+
+open scoped ComplexOrder MatrixOrder Kronecker
+
+/-- A Choi lower bound `(η / n) (τ ⊗ 1)` of strength `η` implies the one of every smaller
+strength `η'`. Used to halve the minorization strength in the Doeblin rates. -/
+theorem Matrix.smul_kronecker_one_le_of_le {a n : ℕ} {τ : Matrix (Fin a) (Fin a) ℂ}
+    (hτ : τ.PosSemidef) {η' η : ℝ} (h : η' ≤ η) :
+    ((η' : ℂ) / n) • (τ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)) ≤
+      ((η : ℂ) / n) • (τ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)) := by
+  apply Matrix.le_iff.mpr
+  rw [← sub_smul]
+  apply (hτ.kronecker Matrix.PosSemidef.one).smul
+  rw [show (η : ℂ) / n - (η' : ℂ) / n = (((η - η') / n : ℝ) : ℂ) by push_cast; ring]
+  exact Complex.zero_le_real.mpr (div_nonneg (sub_nonneg.2 h) n.cast_nonneg)
+
+end
 
 section
 
@@ -206,46 +226,29 @@ private theorem exists_isCPMap_prod_eq_add_trace_smul {D : ℕ} : ∀ {M : ℕ}
       rw [mul_comm X.trace, mul_assoc]
       abel
 
-/-- Actual blockwise Choi minorization gives a Gram bound relative to the transported
-input density. The factors `1-ε_j` multiply. Only trace one is required of the minorizing matrices
-for this algebraic bound; in particular density references may be singular and need not be
-stationary or equal to one another. All Choi matrices are normalized by `1/D`. -/
-theorem norm_gram_block_sub_transport_le_of_choi_domination
-    {d D N M : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
-    (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N)
-    (ε : Fin M → ℝ)
-    (τ : Fin M → Matrix (Fin D) (Fin D) ℂ)
-    (hτtr : ∀ j, (τ j).trace = 1)
-    (htp : ∀ j, IsTracePreservingMap (Kraus.mapLM (chainBlockTensor A hN j)))
-    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (chainBlockTensor A hN j)) ≥
-      ((ε j : ℂ) / D) • (τ j ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
+/-- **Gram bound from a completely positive residual.** If a completely positive map `Q`
+scales traces by `t` and agrees with the chain transfer map on traceless matrices, the Gram
+matrix of the chain lies within `2 D t` of the transported reference. -/
+theorem norm_gram_sub_transport_le_of_residual {d D N : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) N) (Q : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
+    (t : ℝ) (hQcp : IsCPMap Q) (hQtr : ∀ X, (Q X).trace = (t : ℂ) * X.trace)
+    (hQzero : ∀ X, X.trace = 0 → Q X = Kraus.mapLM (MPSChainTensor.eval A) X)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
     ‖(physicalMatrix (MPSChainTensor.eval A))ᴴ *
         physicalMatrix (MPSChainTensor.eval A) -
       (Kraus.mapLM (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
-        (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * ∏ j, (1 - ε j) := by
+        (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * t := by
   classical
   have := Matrix.neZero_of_trace_eq_one hρtr
-  let E : Fin M → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    fun j => Kraus.mapLM (chainBlockTensor A hN j)
-  have hwhole : Kraus.mapLM (MPSChainTensor.eval A) = (List.ofFn E).prod := by
-    rw [MPSChainTensor.transferMap_eval]
-    change (List.ofFn fun i => Kraus.mapLM (A i)).prod =
-      (List.ofFn fun j => Kraus.mapLM (chainBlockTensor A hN j)).prod
-    simp only [chainBlockTensor, MPSChainTensor.transferMap_eval]
-    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.mapLM (A i))
-  obtain ⟨Q, ω, hQcp, hQtr, hQω⟩ := exists_isCPMap_prod_eq_add_trace_smul E ε τ htp hτtr
-    fun i => Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination
-      (E i) (τ i) (ε i) (hchoi i)
-  rw [← hwhole] at hQω
-  set t : ℝ := ∏ j, (1 - ε j)
   let P := Matrix.tracePrepareMap (α := Fin D) (Q ρ)
   have hmaps : Kraus.mapLM (MPSChainTensor.eval A) -
       Matrix.tracePrepareMap (α := Fin D) (Kraus.mapLM (MPSChainTensor.eval A) ρ) =
         Q - P := by
     ext X : 1
-    simp only [LinearMap.sub_apply, Matrix.tracePrepareMap_apply, P, hQω, hρtr, one_smul, smul_add]
-    abel
+    have h := hQzero (X - X.trace • ρ) (by rw [Matrix.trace_sub, Matrix.trace_smul, hρtr]; simp)
+    simp only [map_sub, map_smul] at h
+    simp only [LinearMap.sub_apply, Matrix.tracePrepareMap_apply, P]
+    exact h.symm
   have hnorm (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
       (hT : (ChoiRectangular.choiMatrix T).PosSemidef)
       (htT : ∀ X, (T X).trace = (t : ℂ) * X.trace) :
@@ -285,6 +288,38 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
   have hb := norm_sub_le (ChoiRectangular.choiMatrix Q).transpose
     (ChoiRectangular.choiMatrix P).transpose
   nlinarith [Nat.cast_nonneg (α := ℝ) D]
+
+/-- Actual blockwise Choi minorization gives a Gram bound relative to the transported
+input density. The factors `1-ε_j` multiply. Only trace one is required of the minorizing matrices
+for this algebraic bound; in particular density references may be singular and need not be
+stationary or equal to one another. All Choi matrices are normalized by `1/D`. -/
+theorem norm_gram_block_sub_transport_le_of_choi_domination
+    {d D N M : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
+    (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N)
+    (ε : Fin M → ℝ)
+    (τ : Fin M → Matrix (Fin D) (Fin D) ℂ)
+    (hτtr : ∀ j, (τ j).trace = 1)
+    (htp : ∀ j, IsTracePreservingMap (Kraus.mapLM (chainBlockTensor A hN j)))
+    (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.mapLM (chainBlockTensor A hN j)) ≥
+      ((ε j : ℂ) / D) • (τ j ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
+    ‖(physicalMatrix (MPSChainTensor.eval A))ᴴ *
+        physicalMatrix (MPSChainTensor.eval A) -
+      (Kraus.mapLM (MPSChainTensor.eval A) ρ)ᵀ ⊗ₖ
+        (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ 2 * D * ∏ j, (1 - ε j) := by
+  let E : Fin M → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
+    fun j => Kraus.mapLM (chainBlockTensor A hN j)
+  have hwhole : Kraus.mapLM (MPSChainTensor.eval A) = (List.ofFn E).prod := by
+    rw [MPSChainTensor.transferMap_eval]
+    change (List.ofFn fun i => Kraus.mapLM (A i)).prod =
+      (List.ofFn fun j => Kraus.mapLM (chainBlockTensor A hN j)).prod
+    simp only [chainBlockTensor, MPSChainTensor.transferMap_eval]
+    exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.mapLM (A i))
+  obtain ⟨Q, ω, hQcp, hQtr, hQω⟩ := exists_isCPMap_prod_eq_add_trace_smul E ε τ htp hτtr
+    fun i => Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination
+      (E i) (τ i) (ε i) (hchoi i)
+  refine norm_gram_sub_transport_le_of_residual A Q _ hQcp hQtr (fun X hX => ?_) ρ hρ hρtr
+  rw [hwhole, hQω, hX, zero_smul, add_zero]
 
 end MPSPreparation
 

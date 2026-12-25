@@ -165,3 +165,46 @@ $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
         =(\rho_1^k(\rho_1^k)^\dagger)_{\tau\tau'}=(\rho_1^{2k})_{\tau\tau'}$,
     reducing to the same normalized trace-norm bound.
 \end{proof}
+
+\begin{theorem}[Exact networks for commuting terms]
+    \label{thm:commuting_hamiltonian_network}
+    \lean{TNLean.Network.SharesRegion,
+        TNLean.Network.IsOverlapNetworkState,
+        TNLean.Network.operatorNetworkMatrix_mulVec_prod,
+        TNLean.Network.isOverlapNetworkState_prod_mulVec,
+        TNLean.Network.IsOverlapNetworkState.smul,
+        TNLean.Network.isOverlapNetworkState_exp_mulVec,
+        TNLean.Network.span_isOverlapNetworkState_eq_ker,
+        TNLean.Network.isOverlapNetworkState_of_finrank_ker_eq_one}
+    \leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Let $V$ be a finite nonempty set of sites with spaces of dimension $d_v$, and let
+    $H=\sum_kh_k$ with $h_k$ supported on $T_k\subseteq V$ and $[h_k,h_l]=0$ for all $k,l$.
+    Consider vectors that are contractions of a network with a bond from $j$ to $i\ne j$ whenever
+    some $T_k$ contains both, of dimension $d_j^{2c_j}$ with $c_j=|\{k:j\in T_k\}|$. These
+    dimensions depend on the overlaps of the supports and not on the number of sites.
+    \begin{enumerate}
+        \item For every $t\in\C$ and every product vector $\varphi$, the vector $e^{-tH}\varphi$ is
+              such a contraction.
+        \item If every $h_k$ is positive semidefinite, such contractions span $\ker H$. If
+              $\dim\ker H=1$, every vector of $\ker H$ is one.
+    \end{enumerate}
+    This is the exact representation stated in \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Expand each operator supported on $T_k$ in matrix units of the sites of $T_k$. An ordered
+    product of one operator for each $k$ is then a matrix product form whose index at $j$ has one
+    pair of basis labels for each $k$ with $j\in T_k$, which is $d_j^{2c_j}$ values. By
+    Lemma~\ref{lem:hastings_product_form_network_contraction} the product is an operator network
+    with these bonds. Contracting the input leg of each site with the factor of $\varphi$ at that
+    site does not change the bonds.
+
+    Since the terms commute, $e^{-tH}=\prod_ke^{-th_k}$, and $e^{-th_k}$ is supported on $T_k$. If
+    $h_k\geq0$, let $P_k$ be the projection onto $\ker h_k$, which is supported on $T_k$ and
+    commutes with every $h_l$. Then $h_l\prod_kP_k=0$ for every $l$, and $\prod_kP_k$ fixes every
+    vector of $\ker H=\bigcap_k\ker h_k$. The vectors $\prod_kP_k\varphi$, with $\varphi$ a product of
+    basis vectors, therefore span $\ker H$. A multiple of a network is a network with the same
+    bonds, so a one-dimensional $\ker H$ consists of networks.
+\end{proof}

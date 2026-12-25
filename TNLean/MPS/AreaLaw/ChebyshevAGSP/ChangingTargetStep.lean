@@ -49,8 +49,7 @@ entropy and MPS estimates are separate results.
 
 It also contains the following results.
 
-* `TNLean.MPS.AreaLaw.normalized_cut_schmidtRank_le`,
-  `TNLean.MPS.AreaLaw.exists_aklv_variable_window_filtered_output`: refinement by an actual clipped
+* `TNLean.MPS.AreaLaw.exists_aklv_variable_window_filtered_output`: refinement by an actual clipped
   filter with a variable window.
 -/
 
@@ -83,29 +82,6 @@ open Matrix Polynomial
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
-
-/-- A nonzero rescaling of a filtered image `Kx` has Schmidt rank at the cut `k` at most
-the operator Schmidt rank of `K` at that cut times the Schmidt rank of `x`. AKLV,
-arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), lines 296–314. -/
-theorem normalized_cut_schmidtRank_le {L q k : ℕ}
-    (K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (x : EuclideanSpace ℂ (Fin L → Fin q)) (c : ℂ) (hc : c ≠ 0)
-    (hKx : toEuclideanLin K x ≠ 0) :
-    let ψ := c • (‖toEuclideanLin K x‖⁻¹ : ℂ) • toEuclideanLin K x
-    schmidtRank (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q)
-      (interval L 0 k) ψ)) ≤
-      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q)
-        (interval L 0 k) K) *
-      schmidtRank (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q)
-        (interval L 0 k) x)) := by
-  change schmidtRank (c • (‖toEuclideanLin K x‖⁻¹ : ℂ) •
-    WithLp.ofLp (ManyBody.cutVector (interval L 0 k) (toEuclideanLin K x))) ≤ _
-  rw [schmidtRank_smul_eq_of_ne_zero c hc,
-    schmidtRank_smul_eq_of_ne_zero _ (by
-      exact_mod_cast inv_ne_zero (norm_ne_zero_iff.mpr hKx)),
-    Entropy.cutVector_toEuclideanLin]
-  exact schmidtRank_mulVec_le _ _
-
 
 /-- The physical clipped filter refines any unit input close to the original
 unit ground vector, for every available window and degree. The sharp rank

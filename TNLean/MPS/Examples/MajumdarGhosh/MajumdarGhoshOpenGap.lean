@@ -632,7 +632,7 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
             tg b e * majumdarGhoshSinglet c d := by
         simpa [List.ofFn_succ, Fin.last] using hgt ![b, c, d, e]
       change conj (g.ofLp ![b, c, d, e]) = _
-      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrtTwo, hyc]
+      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrt, hyc]
       linear_combination (conj cg * y b c * y d e) * Complex.invSqrtTwo_mul_self
     rw [← inner_conj_symm, inner_cfg_eq, sum_cfg_four]
     have h0 : ∑ b, ∑ c, ∑ d, ∑ e,

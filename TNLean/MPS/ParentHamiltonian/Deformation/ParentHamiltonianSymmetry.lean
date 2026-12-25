@@ -62,16 +62,8 @@ theorem placeAlong_ringWindow_commute_blockKron {d N : ℕ}
   let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K *
-        (Matrix.piKronecker fun _ : Fin N ↦ U)) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      ((Matrix.piKronecker fun _ : Fin N ↦ U) *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, e]
-  rw [MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul,
+    MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
     MPOTensor.reindex_piKronecker_windowComplement]
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   simpa only [Matrix.one_mul, Matrix.mul_one] using congrArg
@@ -156,15 +148,13 @@ section RingInteraction
 
 /-- Every cyclic translate of the canonical parent interaction commutes with
 the on-site physical symmetry. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem commute_parentRingInteraction_term_blockKron {d D N : ℕ}
+theorem commute_parentRingInteraction_term_blockKron {d D N : ℕ} [NeZero N]
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A))
     {L : ℕ} (hLN : L ≤ N) (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Commute ((parentRingInteraction A L N).term i)
       (Matrix.piKronecker fun _ : Fin N ↦ U) := by
-  have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN i]
   exact placeAlong_ringWindow_commute_blockKron U L hLN i
     (LinearMap.toMatrix' (parentInteraction A L))

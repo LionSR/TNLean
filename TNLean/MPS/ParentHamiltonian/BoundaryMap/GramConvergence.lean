@@ -10,7 +10,7 @@ public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Convergence of MPS ground-space Gram operators
@@ -45,38 +45,19 @@ theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
     (hTP : IsTracePreservingMap (Kraus.mapLM A))
     (hρ : Kraus.mapLM A ρ = ρ)
     (hgap :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ n, 1 ≤ n →
       ‖groundSpaceGram A n - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ ^ 2 ≤
         (D : ℝ) ^ 3 * (C * r ^ n) ^ 2 := by
-  classical
-  let N := Kraus.mapLM A - fixedPointProj ρ htr
-  let T := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) N
-  rcases _root_.geometric_bound_of_spectralRadius_lt_one T (by simpa [T, N] using hgap) with
-    ⟨C, r, hC, hr_pos, hr_lt_one, hbound⟩
-  refine ⟨C, r, hC, hr_pos, hr_lt_one, ?_⟩
-  intro n hn
-  have hpow : (Kraus.mapLM A) ^ n = fixedPointProj ρ htr + N ^ n := by
-    simpa [N] using
-      pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) (ρ := ρ) htr hTP hρ hn
-  calc
-    ‖groundSpaceGram A n - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ ^ 2 =
-        ‖Matrix.gramReshuffle (N ^ n)‖ ^ 2 := by
-      rw [groundSpaceGram_eq_gramReshuffle, ← Matrix.gramReshuffle_sub, hpow]
-      simp
-    _ ≤ (D : ℝ) ^ 3 *
-        ‖LinearMap.toContinuousLinearMap (N ^ n)‖ ^ 2 := by
-      simpa using Matrix.gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq (N ^ n)
-    _ = (D : ℝ) ^ 3 * ‖T ^ n‖ ^ 2 := by
-      change (D : ℝ) ^ 3 *
-        ‖(Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (N ^ n)‖ ^ 2 = _
-      rw [map_pow (Module.End.toContinuousLinearMap
-        (Matrix (Fin D) (Fin D) ℂ)) N n]
-    _ ≤ (D : ℝ) ^ 3 * (C * r ^ n) ^ 2 := by
-      gcongr
-      exact hbound n
+  obtain ⟨C, r, hC, hr0, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
+    (mul_fixedPointProj htr hρ) (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) hgap
+  refine ⟨C, r, hC, hr0, hr1, fun n _ ↦ ?_⟩
+  rw [groundSpaceGram_eq_gramReshuffle, ← Matrix.gramReshuffle_sub]
+  refine (Matrix.gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq _).trans ?_
+  rw [Fintype.card_fin]
+  gcongr
+  exact hbound n
 
 omit [DecidableEq α] in
 /-- Under the same complementary spectral-radius hypothesis, the ground-space Gram
@@ -87,9 +68,8 @@ theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
     (hTP : IsTracePreservingMap (Kraus.mapLM A))
     (hρ : Kraus.mapLM A ρ = ρ)
     (hgap :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
     Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop
       (nhds (Matrix.gramReshuffle (fixedPointProj ρ htr))) := by
   classical

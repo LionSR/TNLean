@@ -148,14 +148,12 @@ interaction on the ring is the range of the component-vector map, including at t
 containing the interaction. Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hR : S + 1 ≤ R) (hRN : R ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin
       (parentRingInteraction (toTensorFromBlocks μ A) R N).hamiltonian) =
       (blockPeriodicMpvMapES A N).range := by
-  have : NeZero N := ⟨by omega⟩
   rw [range_blockPeriodicMpvMapES,
     ← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
@@ -169,13 +167,11 @@ theorem continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_kernelPr
     {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
-    {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
+    {S R N : ℕ} [NeZero N] (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) (hRN : R ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Continuous fun x =>
       (LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction
         (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian)).starProjection := by
-  have : NeZero N := ⟨by omega⟩
   have hInj (x : X) : Function.Injective (blockPeriodicMpvMapES (A x) N) :=
     blockPeriodicMpvMapES_injective_of_wordTupleSpanTop (A x)
       (wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega : S ≤ N))
@@ -197,12 +193,10 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
-    {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
+    {S R N : ℕ} [NeZero N] (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     {K : Set X} (hK : IsCompact K) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, HasGapAboveKernel
       (parentRingInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
-  have : NeZero N := ⟨by omega⟩
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega : S ≤ R)
   have hGround := continuous_map_groundSpace_toTensorFromBlocks_starProjection_family

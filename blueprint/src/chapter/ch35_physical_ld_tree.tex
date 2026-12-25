@@ -193,7 +193,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 \begin{lemma}[Scalar accuracy and refined bond-envelope bounds]
     \label{lem:ld_explicit_reference_and_ritz_bridge}
     \lean{TNLean.MPS.AreaLaw.ALVV.ldOutputAccuracy,
-        TNLean.MPS.AreaLaw.ALVV.spectralSpanLE_ne_bot_nonneg,
+        Matrix.IsHermitian.spectralSpanLE_minEigenvalue_add_ne_bot,
         TNLean.MPS.AreaLaw.ALVV.one_le_floor_exp_and_log_le,
         TNLean.MPS.AreaLaw.ALVV.le_floor_exp_of_log_le,
         TNLean.MPS.AreaLaw.ALVV.log_mul_mul_le,
@@ -525,6 +525,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     such cutoff.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:matrix_unit_spanning_family}
     For the first statement take the admissible estimates $p_j=e_j$. For the
     second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$ matrix units of
     $\mathcal H_J$, together with zeros, carry every nonzero subspace onto

@@ -541,7 +541,7 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
   refine ⟨R₀, hR₀, ?_⟩
   intro R hRR
   have hR : 0 < R := hR₀.trans_le hRR
-  have hEq (N : ℕ) := hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hJoint R) N
+  have hEq (N : ℕ) := hamiltonian_parentChainInteraction_eq_of_groundSpace_eq (hJoint R) N
   have hKernelB (N : ℕ) (hRN : R ≤ N) :
       LinearMap.ker
           (Matrix.toEuclideanLin
@@ -549,7 +549,7 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
         ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
     rw [← hEq N]
-    exact (hKernel R N hRR hRN).trans (hJoint N)
+    exact (hKernel R N hRR hRN).trans (congrArg (Submodule.map _) (hJoint N))
   obtain ⟨δ, hδ, hGap⟩ := exists_canonical_gap_of_periodic_family
     B (fun j => m (sel j)) hP hDistinct hR hKernelB
   refine ⟨fun N => hKernel R N hRR, δ, hδ, ?_⟩

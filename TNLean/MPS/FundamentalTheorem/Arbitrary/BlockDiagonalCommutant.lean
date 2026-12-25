@@ -81,34 +81,14 @@ theorem mul_blockDiagonal'_eq_of_forall_blockEntry
       X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
         Matrix.blockDiagonal' (blockOf (z := z') D C i) * X := by
   intro i
-  have key : ∀ b' : BlockIndex S z',
-      Matrix.blockProj (slotSize D) b' * (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) =
-        Matrix.blockProj (slotSize D) b' *
-          (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) := by
-    intro b'
-    have hL : Matrix.blockProj (slotSize D) b' *
-        (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) =
-          ∑ b, blockEntry X b' b * blockOf D C i b * Matrix.blockProj (slotSize D) b := by
-      rw [← Matrix.mul_assoc, blockProj_mul_eq_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Matrix.mul_assoc, Matrix.blockProj_mul_blockDiagonal', Matrix.mul_assoc]
-    have hR : Matrix.blockProj (slotSize D) b' *
-        (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) =
-          ∑ b, blockOf D C i b' * blockEntry X b' b * Matrix.blockProj (slotSize D) b := by
-      rw [← Matrix.mul_assoc, Matrix.blockProj_mul_blockDiagonal',
-        Matrix.mul_assoc (blockOf D C i b'), blockProj_mul_eq_sum, Matrix.mul_sum]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Matrix.mul_assoc]
-    rw [hL, hR]
-    exact Finset.sum_congr rfl fun b _ => by rw [h i b' b]
-  calc X * Matrix.blockDiagonal' (blockOf (z := z) D C i)
-      = (∑ b', Matrix.blockEmbed (slotSize D) b' * Matrix.blockProj (slotSize D) b') *
-          (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) := by
-        rw [Matrix.sum_blockEmbed_mul_blockProj, Matrix.one_mul]
-    _ = (∑ b', Matrix.blockEmbed (slotSize D) b' * Matrix.blockProj (slotSize D) b') *
-          (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) := by
-        simp only [Matrix.sum_mul, Matrix.mul_assoc, key]
-    _ = _ := by rw [Matrix.sum_blockEmbed_mul_blockProj, Matrix.one_mul]
+  ext ⟨b', p⟩ ⟨b, q⟩
+  have := congrFun (congrFun (h i b' b) p) q
+  simp only [Matrix.mul_apply, blockEntry_apply] at this
+  simp only [Matrix.mul_apply, Fintype.sum_sigma]
+  rw [Finset.sum_eq_single b (fun c _ hc => by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hc])
+    (by simp), Finset.sum_eq_single b' (fun c _ hc => by
+      simp [Matrix.blockDiagonal'_apply_ne _ _ _ hc.symm]) (by simp)]
+  simpa only [Matrix.blockDiagonal'_apply_eq] using this
 
 /-- **The intertwiners of the block diagonal form**: for admissible
 blocks, a matrix intertwines the two block diagonal forms exactly when its block entries vanish

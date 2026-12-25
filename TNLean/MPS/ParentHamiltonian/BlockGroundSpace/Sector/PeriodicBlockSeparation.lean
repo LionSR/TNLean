@@ -8,9 +8,9 @@ module
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Algebra.Word.OrderedProduct
 
@@ -249,18 +249,8 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
   obtain ⟨N, hN, hOverlap⟩ := ((Filter.eventually_ge_atTop (periodicWordSpanBound D + 1)).and
     (hA.eventually_norm_inner_map_groundSpace_le_of_inequivalent hB
       (fun e h ↦ by subst e; exact hNe rfl h.symm) (one_half_pos (α := ℝ)))).exists
-  have hle := groundSpace_le_of_groundSpace_le_succ hB.leftCanonical CB hBase N hN
-  -- Every ground space vector is orthogonal to itself up to half its squared norm, hence zero.
-  have hzero : ∀ ψ ∈ groundSpace A N, ψ = 0 := fun ψ hψ ↦ by
-    have h := hOverlap (WithLp.toLp 2 ψ) ⟨ψ, hψ, rfl⟩ (WithLp.toLp 2 ψ) ⟨ψ, hle hψ, rfl⟩
-    rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm] at h
-    have hnorm : ‖WithLp.toLp 2 ψ‖ = 0 := by nlinarith [norm_nonneg (WithLp.toLp 2 ψ)]
-    simpa using hnorm
-  have hword : ∀ σ : Fin N → α, Kraus.evalWord A (List.ofFn σ) = 0 := fun σ ↦
-    Matrix.ext_iff_trace_mul_right.mpr fun Y ↦ by
-      simpa [groundSpaceMap_apply] using congrFun (hzero _ ⟨Y, rfl⟩) σ
-  have h := Kraus.sum_evalWord_conjTranspose_mul_evalWord A hA.leftCanonical N
-  simp [hword] at h
+  exact not_groundSpace_le_of_forall_norm_inner_le hA.leftCanonical one_half_lt_one hOverlap
+    (groundSpace_le_of_groundSpace_le_succ hB.leftCanonical CB hBase N hN)
 
 /-- Compressing between sectors \(u\) and \(u+n\) produces a matrix of cyclic degree \(n\). -/
 private theorem PeriodicCyclicSpanData.proj_mul_mul_proj_mem {α : Type*} [Fintype α]

@@ -285,51 +285,25 @@ theorem shiftExampleU₁BlockedStandardForm_eq_sourceFactors (d : ℕ) [NeZero d
     obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective r
     have ha : a = finProdFinEquiv ((0 : Fin 1), (0 : Fin 1)) := Subsingleton.elim _ _
     subst ha
-    have hsh : (tensorProductCutShuffle d 1 d 1).symm
-        (finProdFinEquiv (p₁, p₂), finProdFinEquiv ((0 : Fin 1), (0 : Fin 1))) =
-        ((p₁, (0 : Fin 1)), (p₂, (0 : Fin 1))) :=
-      (tensorProductCutShuffle d 1 d 1).symm_apply_apply ((p₁, 0), (p₂, 0))
-    have hrk : (tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm
-        (shiftExampleU₁RightRankEquiv d (r₁, r₂)) =
-        (identityRightRankEquiv d r₁, identityRightRankEquiv d r₂) :=
-      (tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm_apply_apply _
     rw [Equiv.symm_apply_apply]
-    change (if finProdFinEquiv (p₁, p₂) = finProdFinEquiv (r₁, r₂) then (1 : ℂ) else 0) =
-      ((identitySourceFactors d).X₁ ⊗ₖ (identitySourceFactors d).X₁)
-        ((tensorProductCutShuffle d 1 d 1).symm
-          (finProdFinEquiv (p₁, p₂), finProdFinEquiv ((0 : Fin 1), (0 : Fin 1))))
-        ((tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm
-          (shiftExampleU₁RightRankEquiv d (r₁, r₂)))
-    rw [hsh, hrk]
-    simp only [Matrix.kroneckerMap_apply, identitySourceFactors, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.one_apply,
-      EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-    by_cases h₁ : p₁ = r₁ <;> by_cases h₂ : p₂ = r₂ <;> simp [h₁, h₂]
+    refine Eq.trans ?_ (congrArg₂ ((identitySourceFactors d).X₁ ⊗ₖ (identitySourceFactors d).X₁)
+      ((tensorProductCutShuffle d 1 d 1).symm_apply_apply ((p₁, 0), (p₂, 0)))
+      ((tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm_apply_apply
+        (identityRightRankEquiv d r₁, identityRightRankEquiv d r₂))).symm
+    change (if finProdFinEquiv (p₁, p₂) = finProdFinEquiv (r₁, r₂) then (1 : ℂ) else 0) = _
+    simp [identitySourceFactors, Matrix.one_apply, ← ite_and, and_comm]
   · intro ⟨a, p⟩ l
     obtain ⟨⟨p₁, p₂⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective l
     have ha : a = finProdFinEquiv ((0 : Fin 1), (0 : Fin 1)) := Subsingleton.elim _ _
     subst ha
-    have hsh : (tensorProductCutShuffle 1 d 1 d).symm
-        (finProdFinEquiv ((0 : Fin 1), (0 : Fin 1)), finProdFinEquiv (p₁, p₂)) =
-        (((0 : Fin 1), p₁), ((0 : Fin 1), p₂)) :=
-      (tensorProductCutShuffle 1 d 1 d).symm_apply_apply ((0, p₁), (0, p₂))
-    have hlk : (tensorProductLeftRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm
-        (shiftExampleU₁LeftRankEquiv d (l₁, l₂)) =
-        (identityLeftRankEquiv d l₁, identityLeftRankEquiv d l₂) :=
-      (tensorProductLeftRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm_apply_apply _
     rw [Equiv.symm_apply_apply]
-    change (if finProdFinEquiv (p₁, p₂) = finProdFinEquiv (l₁, l₂) then (1 : ℂ) else 0) =
-      ((identitySourceFactors d).X₂ ⊗ₖ (identitySourceFactors d).X₂)
-        ((tensorProductCutShuffle 1 d 1 d).symm
-          (finProdFinEquiv ((0 : Fin 1), (0 : Fin 1)), finProdFinEquiv (p₁, p₂)))
-        ((tensorProductLeftRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm
-          (shiftExampleU₁LeftRankEquiv d (l₁, l₂)))
-    rw [hsh, hlk]
-    simp only [Matrix.kroneckerMap_apply, identitySourceFactors, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.one_apply,
-      EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-    by_cases h₁ : p₁ = l₁ <;> by_cases h₂ : p₂ = l₂ <;> simp [h₁, h₂]
+    refine Eq.trans ?_ (congrArg₂ ((identitySourceFactors d).X₂ ⊗ₖ (identitySourceFactors d).X₂)
+      ((tensorProductCutShuffle 1 d 1 d).symm_apply_apply ((0, p₁), (0, p₂)))
+      ((tensorProductLeftRankEquiv (identityMPUTensor d) (identityMPUTensor d)).symm_apply_apply
+        (identityLeftRankEquiv d l₁, identityLeftRankEquiv d l₂))).symm
+    change (if finProdFinEquiv (p₁, p₂) = finProdFinEquiv (l₁, l₂) then (1 : ℂ) else 0) = _
+    simp [identitySourceFactors, Matrix.one_apply, ← ite_and, and_comm]
   · intro l r i₁ i₂
     have h := shiftExampleU₁_sourceU_fourSpin_apply d l.divNat l.modNat r.divNat r.modNat
       i₁.divNat i₁.modNat i₂.divNat i₂.modNat
@@ -770,37 +744,17 @@ theorem shiftExampleTildeU₂_not_mpo_blockOp_two {d : ℕ} (hd : 1 < d) :
             fun n : Fin 2 ↦ g (finProdFinEquiv (n, (1 : Fin 2))) then (1 : ℂ) else 0) *
         (if rotateConfig 2 d (fun n : Fin 2 ↦ g (finProdFinEquiv (n, (0 : Fin 2)))) =
             fun n : Fin 2 ↦ h (finProdFinEquiv (n, (1 : Fin 2))) then (1 : ℂ) else 0) := by
-    rw [Matrix.mul_apply]
-    let mid : Fin 2 → Fin (d * d) := fun n ↦
-      finProdFinEquiv (g (finProdFinEquiv (n, (1 : Fin 2))), g (finProdFinEquiv (n, (0 : Fin 2))))
-    rw [Finset.sum_eq_single mid]
-    · have hswap : (Matrix.piKronecker fun _ : Fin 2 ↦ shiftPhysicalSwap d)
-          (flatToPairs g) mid = 1 := by
-        simp [Matrix.piKronecker_apply, flatToPairs, mid]
-      rw [hswap, one_mul]
-      have hmid : finTupleProdEquiv 2 d d mid =
-          (fun n : Fin 2 ↦ g (finProdFinEquiv (n, (1 : Fin 2))),
-            fun n : Fin 2 ↦ g (finProdFinEquiv (n, (0 : Fin 2)))) := by
-        ext n <;> simp [finTupleProdEquiv, mid]
-      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, hmid,
-        finTupleProdEquiv_flatToPairs, Matrix.kroneckerMap_apply, Matrix.conjTranspose_apply,
-        Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
-        Option.some.injEq]
-      split_ifs <;> simp
-    · intro x _ hx
-      obtain ⟨n, hn⟩ := Function.ne_iff.mp hx
-      have hzero : (Matrix.piKronecker fun _ : Fin 2 ↦ shiftPhysicalSwap d)
-          (flatToPairs g) x = 0 := by
-        rw [Matrix.piKronecker_apply]
-        refine Finset.prod_eq_zero (Finset.mem_univ n) ?_
-        obtain ⟨⟨a, b⟩, hab⟩ := finProdFinEquiv.surjective (x n)
-        rw [← hab] at hn ⊢
-        simp only [flatToPairs, shiftPhysicalSwap_apply]
-        split_ifs with hc
-        · exact absurd (by simp [mid, hc.1, hc.2]) hn
-        · rfl
-      rw [hzero, zero_mul]
-    · simp
+    have hmid : finTupleProdEquiv 2 d d (fun n ↦ bondPairSwapEquiv d (flatToPairs g n)) =
+        (fun n : Fin 2 ↦ g (finProdFinEquiv (n, (1 : Fin 2))),
+          fun n : Fin 2 ↦ g (finProdFinEquiv (n, (0 : Fin 2)))) := by
+      ext n <;> simp [finTupleProdEquiv, flatToPairs, bondPairSwapEquiv]
+    refine (congrFun (Matrix.piKronecker_permMatrix_mulVec (fun _ : Fin 2 ↦ bondPairSwapEquiv d)
+      fun k ↦ Matrix.reindex _ _ _ k (flatToPairs h)) (flatToPairs g)).trans ?_
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, hmid,
+      finTupleProdEquiv_flatToPairs, Matrix.kroneckerMap_apply, Matrix.conjTranspose_apply,
+      Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
+      Option.some.injEq]
+    split_ifs <;> simp
   rw [hmul, hmul]
   have hr1 : rotateConfig 2 d (fun n : Fin 2 ↦ fτ (finProdFinEquiv (n, (0 : Fin 2)))) =
       fun n : Fin 2 ↦ fσ (finProdFinEquiv (n, (1 : Fin 2))) := by

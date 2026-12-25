@@ -15,6 +15,8 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundRefe
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.Spectral.LowEnergy.Coordinates
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Analysis.Norm.MatrixOperatorSpace
@@ -206,25 +208,19 @@ theorem flat_ground_same_root_ritz_exact {L q count : ℕ}
     simp only [spectrum.of_subsingleton, Set.mem_empty_iff_false] at hmu
   let config : Fin L → Fin q := Classical.choice hconfig
   intro v _
+  have hr : r = q ^ L := by
+    change Module.finrank ℂ G = q ^ L
+    rw [hGtop]
+    simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+      Finset.prod_const, Finset.card_univ]
   have hv : IsOpenMPS L q r (fun x ↦ v x) := by
-    apply (isOpenMPS_iff_internal_cutMatrix_rank_le v).mpr
-    intro k hk0 hkL
+    rw [hr]
+    refine isOpenMPS_of_internal_cutMatrix_rank_le v fun k _ hkL ↦
+      (ManyBody.cutRank_le_pow_card (D := interval L 0 k) v).trans ?_
     have hq : 1 ≤ q := by
       have hvalue := (config ⟨0, by omega⟩).isLt
       omega
-    calc
-      (cutMatrix (interval L 0 k) v).rank ≤
-          Fintype.card ((w : {w : Fin L // w ∈ interval L 0 k}) → Fin q) :=
-        Matrix.rank_le_card_height _
-      _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp only [ManyBody.mem_interval,
-          zero_le, true_and, Fintype.card_pi, Fintype.card_fin, Finset.prod_const, Finset.card_univ]
-      _ ≤ q ^ L := Nat.pow_le_pow_right hq (by
-        simpa using Fintype.card_subtype_le (fun w : Fin L ↦ w ∈ interval L 0 k))
-      _ = r := by
-        change q ^ L = Module.finrank ℂ G
-        rw [hGtop]
-        simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
-          Finset.prod_const, Finset.card_univ]
+    exact Nat.pow_le_pow_right hq (by simpa using Finset.card_le_univ (interval L 0 k))
   exact ⟨hv, hv.mono hrCount⟩
 
 end TNLean.MPS.AreaLaw
@@ -784,17 +780,8 @@ theorem exists_physical_same_root_polynomial_refinement
     obtain ⟨_hM, hA, _hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
       physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
     have hgammaA : gamma ≤ A := (div_le_one hA).mp hc1
-    have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
-      (show 0 ≤ H from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
-    have hnorm : ‖H‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-      simpa [H, ManyBody.LocalInteraction.hamiltonian] using
-        norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
-          (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
-    have hAL : A ≤ (L : ℝ) + 1 := by
-      have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by
-        exact_mod_cast (show L - 1 ≤ L + 1 by omega)
-      dsimp only [A]
-      linarith only [hnorm, hmu0, hlen]
+    have hAL : A ≤ (L : ℝ) + 1 :=
+      (nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu).2
     obtain ⟨B, hB, hlogB, hprecision⟩ :=
       hautomatic L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
         1 1 le_rfl le_rfl eta heta

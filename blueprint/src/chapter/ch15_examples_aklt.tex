@@ -568,7 +568,7 @@ four-dimensional open-boundary ground space.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:has_string_order_of_symmetric_injective,thm:aklt_blocked_injective,thm:aklt_blocked_z2z2_symmetric,thm:aklt_unitary_z2z2,def:transfer_map}
+    \uses{lem:pure_canonical_symmetric_string_order,thm:aklt_blocked_injective,thm:aklt_blocked_z2z2_symmetric,thm:aklt_unitary_z2z2,def:transfer_map}
     The blocked tensor is injective (Lemma~\ref{thm:aklt_blocked_injective}) and
     on-site symmetric under $\Z_2 \times \Z_2$
     (Lemma~\ref{thm:aklt_blocked_z2z2_symmetric}), and each group element acts
@@ -597,7 +597,7 @@ four-dimensional open-boundary ground space.
     (\ref{eq:aklt_blocked_adjoint_fixed}) sums the left-canonical relation
     $\sum_i (A^i)^\dagger A^i = \Id$ over the outer letter and then the inner,
     using $\Lambda = \tfrac{1}{2}\Id$. Applying
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective} yields virtual-boundary
+    Lemma~\ref{lem:pure_canonical_symmetric_string_order} yields virtual-boundary
     nondecay for every $g$.
 \end{proof}
 
@@ -779,6 +779,45 @@ four-dimensional open-boundary ground space.
     $(\varepsilon(\rho_1)\Id_{D_1}) \otimes (\varepsilon(\rho_2)\Id_{D_2})
         = \varepsilon(\rho_1)\varepsilon(\rho_2)\Id_{D_1 D_2}$, proving
     (\ref{eq:aklt_so3_sign_mul}).
+\end{proof}
+
+\begin{theorem}[Half-integer spins are projective representations of $\mathrm{SO}(3)$]%
+    \label{thm:so3_projective_spin}
+    \lean{SpinCover.spinRep,
+        SpinCover.continuous_spinRep,
+        SpinCover.spinRep_negOneSU2,
+        SpinCover.spinRep_diagonal,
+        SpinCover.eq_smul_one_of_forall_commute_spinRep,
+        SpinCover.spinSO3Rep,
+        SpinCover.spinSO3Rep_spinHalfCoverSO3,
+        SpinCover.continuous_spinSO3Rep,
+        SpinCover.so3ProjectiveSign_spinSO3Rep}
+    \leanok
+    \uses{def:so3_projective_sign}
+    Let $n\ge0$. There is a continuous homomorphism $V_n:\mathrm{SU}(2)\to\mathrm U(n+1)$ with
+    \begin{align}
+        V_n\bigl(\operatorname{diag}(e^{i\theta/2},e^{-i\theta/2})\bigr)
+         & =\operatorname{diag}\bigl(e^{i\theta(n/2-k)}\bigr)_{k=0}^n, &
+        V_n(-\Id_2) & =(-1)^n\Id_{n+1},\notag
+    \end{align}
+    such that only scalar matrices commute with all $V_n(U)$. This is the representation of spin $n/2$.
+    It gives a continuous projective representation $\rho_n:\mathrm{SO}(3)\to\mathrm{PU}(n+1)$ with
+    $\rho_n(R(U))=[V_n(U)]$, and $\varepsilon(\rho_n)=(-1)^n$. By
+    Theorem~\ref{thm:so3_projective_classification}, $\rho_n$ comes from a continuous linear
+    representation of $\mathrm{SO}(3)$ if and only if the spin $n/2$ is an integer
+    \cite[Section~III.A, local TeX line~1106]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:so3_projective_sign}
+    Let $D_k$, $0\le k\le n$, be the sum of the words in $(\C^2)^{\otimes n}$ with $k$ letters equal to
+    one, divided by $\binom nk^{1/2}$. These vectors are an orthonormal basis of the symmetric vectors,
+    which $U^{\otimes n}$ preserves. The matrix of $U^{\otimes n}$ in this basis is $V_n(U)$. This gives
+    the values at the diagonal matrices and at $-\Id_2$. A matrix $M$ that commutes with
+    $V_n(\operatorname{diag}(e^{i\theta/2},e^{-i\theta/2}))$ for every $\theta$ is diagonal. For a real
+    rotation $U$ with first column $(a,b)$, $ab\ne0$, the entry
+    $V_n(U)_{k0}=\binom nk^{1/2}a^{n-k}b^k$ is not zero, so $M_{kk}=M_{00}$ for every $k$. Since
+    $\det V_n(U)=1$ for every $U$, $V_n$ is the lift of $\rho_n$ to $\mathrm{SU}(n+1)$.
 \end{proof}
 
 \begin{definition}[Virtual spin-$\tfrac{1}{2}$ representation of the AKLT tensor]%
@@ -1052,6 +1091,32 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
     $\xi = -1/\log(\tfrac13) = 1/\log 3$. Since $0 < \tfrac13 < 1$,
     Lemma~\ref{lem:correlation_length_pos} specialized to $\lambda_2 = -\tfrac13$
     implies $\xi > 0$.
+\end{proof}
+
+\begin{theorem}[The AKLT chain cannot be fine-grained]\label{thm:aklt_indivisible}
+    \lean{MPSTensor.channelDet_aklt, MPSTensor.aklt_transferMap_ne_pow,
+        MPSTensor.not_isPDivisibleChannel_aklt, MPSTensor.not_isPRefinable_aklt,
+        MPSTensor.aklt_sum_conjTranspose_mul}
+    \leanok
+    \uses{def:aklt_tensor,def:p_refinable,def:p_divisible_channel}
+    The AKLT tensor is left-canonical, and its transfer channel $\E$ has
+    determinant $-1/27$. For even $p$ there is no quantum channel $R$ with
+    $R^p=\E$, and no Hermiticity-preserving linear map with this property. For
+    even $p>0$ the AKLT tensor is not $p$-refinable: there are no tensor $A$ with
+    $d=3$, of any bond dimension, and no isometry $W$ such that
+    $\ket{V^{(pN)}(A)}=W^{\otimes N}\ket{V^{(N)}(A_{\mathrm{AKLT}})}$ for all
+    $N\ge1$. Channels without a square root are the obstruction to
+    fine-graining named in \cite[Section~II.E]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights}
+    The channel fixes the identity and multiplies the three Pauli matrices by
+    $-1/3$, so its determinant is $(-1/3)^3$. The determinant of a
+    Hermiticity-preserving map $F$ is real, hence $\det F^{2k}=(\det F)^{2k}\ge0$.
+    The tensor is normal and left-canonical, so if it were $p$-refinable, its
+    transfer channel would be the $p$th power of a channel by
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}.
 \end{proof}
 
 %% ===================================================================

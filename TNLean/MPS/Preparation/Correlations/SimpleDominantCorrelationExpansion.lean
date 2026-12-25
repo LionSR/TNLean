@@ -522,23 +522,13 @@ private lemma jordanSqrt_sq (a b : Fin 3) :
   simpa [jordanMatC] using congrArg Complex.ofReal (Real.mul_self_sqrt (jordanMat_pos a b).le)
 
 private lemma jordanMatC_mulVec_u : jordanMatC *ᵥ jordanVecU = (4 : ℂ)⁻¹ • jordanVecU := by
-  ext a; fin_cases a <;> simp only [Matrix.mulVec, dotProduct, jordanMatC,
-    jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty,
-    Fin.zero_eta, Fin.isValue, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_fin_one, Matrix.cons_val_zero, jordanVecU, Fin.sum_univ_three,
-    Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat, mul_one, Matrix.cons_val_one,
-    mul_neg, Matrix.cons_val, mul_zero, add_zero, Pi.smul_apply, Fin.mk_one, Fin.reduceFinMk,
-    add_neg_cancel] <;> norm_num
+  ext a; fin_cases a <;> simp [Matrix.mulVec, dotProduct, jordanMatC, jordanCounterexampleMatrix,
+    jordanVecU, Fin.sum_univ_three] <;> norm_num
 
 private lemma jordanMatC_mulVec_v :
     jordanMatC *ᵥ jordanVecV = (4 : ℂ)⁻¹ • jordanVecV + (3 / 8 : ℂ) • jordanVecU := by
-  ext a; fin_cases a <;> simp only [Matrix.mulVec, dotProduct, jordanMatC,
-    jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty,
-    Fin.zero_eta, Fin.isValue, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_fin_one, Matrix.cons_val_zero, jordanVecV, Fin.sum_univ_three,
-    Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat, mul_one, Matrix.cons_val_one,
-    Matrix.cons_val, mul_neg, jordanVecU, mul_zero, Pi.add_apply, Fin.mk_one, Fin.reduceFinMk,
-    add_zero] <;> norm_num
+  ext a; fin_cases a <;> simp [Matrix.mulVec, dotProduct, jordanMatC, jordanCounterexampleMatrix,
+    jordanVecU, jordanVecV, Fin.sum_univ_three] <;> norm_num
 
 private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → ℂ) (Z : CMat 3) :
     physicalObservableTransfer jordanCounterexampleTensor 1
@@ -562,11 +552,7 @@ private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → 
     rw [show Matrix.single a a (Z b b) = Z b b • Matrix.single a a (1 : ℂ) by simp, smul_smul]
     congr 1; rw [← jordanSqrt_sq a b]
   simp_rw [hdiag]; ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Matrix.single, Matrix.smul_of, Fin.sum_univ_three,
-    Fin.isValue, Matrix.of_add_of, Fin.zero_eta, Matrix.sum_apply, Matrix.of_apply, Pi.add_apply,
-    Pi.smul_apply, and_self, smul_eq_mul, mul_ite, mul_one, mul_zero, ↓reduceIte, one_ne_zero,
-    add_zero, Fin.reduceEq, Matrix.diagonal_apply_eq, Fin.mk_one, zero_ne_one, and_false, and_true,
-    ne_eq, not_false_eq_true, Matrix.diagonal_apply_ne, Fin.reduceFinMk, zero_add]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.single, Fin.sum_univ_three]
 
 private lemma jordanCounterexample_transferMap_apply (Z : CMat 3) :
     Kraus.mapLM jordanCounterexampleTensor Z = Matrix.diagonal (jordanMatC *ᵥ Z.diag) := by
@@ -601,16 +587,8 @@ theorem jordanCounterexampleTensor_isInjective_and_isNormalTensor :
       Matrix.conjTranspose_smul, Matrix.conjTranspose_single, star_one, Complex.star_def,
       Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, Matrix.single_mul_single_same,
       smul_smul, jordanSqrt_sq]
-    fin_cases i <;> fin_cases j <;>
-      simp only [jordanMatC, jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons,
-        smul_eq_mul, Matrix.smul_empty, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_fin_one, Matrix.single, mul_one, Fin.zero_eta, Fin.isValue,
-        Matrix.smul_apply, and_self, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-        ↓reduceIte, Matrix.cons_val_zero, Fin.sum_univ_three, Complex.ofReal_mul,
-        Complex.ofReal_inv, Complex.ofReal_ofNat, Matrix.cons_val_one, Matrix.cons_val,
-        Matrix.one_apply_eq, Fin.mk_one, zero_ne_one, and_false, one_ne_zero, and_true, add_zero,
-        Fin.reduceEq, Finset.sum_const_zero, ne_eq, not_false_eq_true, Matrix.one_apply_ne,
-        Fin.reduceFinMk] <;> norm_num
+    fin_cases i <;> fin_cases j <;> simp [jordanMatC, jordanCounterexampleMatrix, Matrix.single,
+      Fin.sum_univ_three] <;> norm_num
   have hUnital : Kraus.mapLM jordanCounterexampleTensor 1 = 1 := by
     rw [jordanCounterexample_transferMap_apply]; ext i j
     fin_cases i <;> fin_cases j <;> simp [jordanMatC, jordanCounterexampleMatrix, Matrix.mulVec,

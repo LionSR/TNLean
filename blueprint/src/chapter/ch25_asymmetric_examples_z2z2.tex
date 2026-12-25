@@ -725,6 +725,8 @@ bond directions.
         Z2Z2Condensation.xX_left_eq, Z2Z2Condensation.xX_right_eq,
         Z2Z2Condensation.xX_isReduction,
         Z2Z2Condensation.xX_evalWord_remainder_eq_zero,
+        Z2Z2Condensation.xXy_isReduction,
+        Z2Z2Condensation.xyX_isReduction,
         Z2Z2Condensation.xXy_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyX_evalWord_remainder_eq_zero,
         Z2Z2Condensation.xyXy_evalWord_remainder_eq_zero}
@@ -751,7 +753,9 @@ bond directions.
     pair. The remainder $R^{ij}=B^{ij}-V\delta^{ij}W$ satisfies
     $R^{i_1j_1}R^{i_2j_2}R^{i_3j_3}R^{i_4j_4}=0$.
     The other three blocks admit the same construction, each with its
-    own gauge.
+    own gauge. The compression pairs are $W=(0,0,1,0)$,
+    $V=(-1,-1,1,1)^{\mathsf T}$ for $(x,xy)$ and $W=(-1,0,0,0)$,
+    $V=(-1,-1,-1,-1)^{\mathsf T}$ for $(xy,x)$.
 \end{lemma}
 
 \begin{proof}

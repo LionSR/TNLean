@@ -105,10 +105,12 @@ theorem exists_unitary_matching_of_periodic_block_families
         W * toTensorFromBlocks ν B i * Wᴴ := by
   let cA := mpvPhaseClassData A
   let cB := mpvPhaseClassData B
-  obtain ⟨ξA, hξA, -, hSameP, YA, hYA, hYA', -, hAz⟩ :=
-    cA.exists_unitary_sectorDecomposition μ hμ hPerA
-  obtain ⟨ξB, hξB, -, hSameQ, YB, hYB, hYB', hBQ, -⟩ :=
-    cB.exists_unitary_sectorDecomposition ν hν hPerB
+  obtain ⟨ξA, hξA, -, hSameP, YA, _, hYA, hYA', hYAu, -, hAz⟩ :=
+    cA.exists_sectorDecomposition μ hμ fun j ↦ (hPerA j).isSpectrallyPeriodic
+  obtain ⟨ξB, hξB, -, hSameQ, YB, _, hYB, hYB', hYBu, hBQ, -⟩ :=
+    cB.exists_sectorDecomposition ν hν fun k ↦ (hPerB k).isSpectrallyPeriodic
+  obtain rfl := hYAu fun j ↦ (hPerA j).leftCanonical
+  obtain rfl := hYBu fun k ↦ (hPerB k).leftCanonical
   let Q := cB.toSectorDecomposition ν ξB hν hξB
   obtain ⟨_, _, z, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
     (cA.toSectorDecomposition μ ξA hμ hξA) Q (fun j ↦ hPerA (cA.repr j))

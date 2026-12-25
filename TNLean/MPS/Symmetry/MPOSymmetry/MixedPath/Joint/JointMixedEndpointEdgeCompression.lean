@@ -62,12 +62,6 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
-    [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
-    Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
-  ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
-
 /-- The Euclidean linear map of the identity matrix is the identity linear endomorphism. -/
 theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
     Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
@@ -90,12 +84,12 @@ theorem isSymmetricProjection_toEuclideanLin_iff {n : Type*} [Fintype n] [Decida
   · rintro ⟨hidem, hsym⟩
     refine ⟨?_, Matrix.isSymmetric_toEuclideanLin_iff.mp hsym⟩
     apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     exact hidem
   · rintro ⟨hidem, hherm⟩
     refine ⟨?_, Matrix.isSymmetric_toEuclideanLin_iff.mpr hherm⟩
     change Matrix.toEuclideanLin P ∘ₗ Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-    rw [← Matrix.toEuclideanLin_mul, hidem]
+    rw [← Matrix.toLpLin_mul_same, hidem]
 
 /-- Placing a symmetric projection matrix along an embedded window yields a symmetric projection. -/
 theorem isSymmetricProjection_toEuclideanLin_placeAlong
@@ -202,7 +196,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
   have hprod_mul :
       Matrix.toEuclideanLin (place D K') (Matrix.toEuclideanLin (Matrix.piKronecker F) v) =
       Matrix.toEuclideanLin (place D K' * Matrix.piKronecker F) v := by
-    rw [Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+    rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   rw [hprod_mul, ← U.map_eq_zero_iff, ← U.map_eq_zero_iff,
     ← Matrix.toEuclideanLin_reindex_piLpCongrLeft e,
     ← Matrix.toEuclideanLin_reindex_piLpCongrLeft e]
@@ -221,11 +215,11 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     intro x y hxy
     have hinv := congrArg
       (Matrix.toEuclideanLin ((1 : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) ⊗ₖ GC)) hxy
-    simp only [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, ← Matrix.mul_kronecker_mul,
+    simp only [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, ← Matrix.mul_kronecker_mul,
       Matrix.mul_one, hGCFC, Matrix.one_kronecker_one, toEuclideanLin_one,
       LinearMap.id_apply] at hinv
     exact hinv
-  rw [hsplit, Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+  rw [hsplit, Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   have hzero_iff :
       Matrix.toEuclideanLin ((1 : Matrix _ _ ℂ) ⊗ₖ FC)
           (Matrix.toEuclideanLin ((K' * FD) ⊗ₖ 1) (U v)) = 0 ↔
@@ -233,7 +227,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     ⟨fun h ↦ hinj (h.trans (map_zero _).symm), fun h ↦ by rw [h, map_zero]⟩
   rw [hzero_iff, hplace_zero (K' * FD), hplace_zero K]
   refine forall_congr' fun s ↦ ?_
-  rw [Matrix.toEuclideanLin_mul, LinearMap.comp_apply]
+  rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply]
   exact hlocal _
 
 /-- Kernel transport for a placed operator under a left-invertible product map
@@ -296,16 +290,16 @@ private theorem isometry_compression_eq_orthogonal_starProjection
   let U : EuclideanSpace ℂ κ →ₗᵢ[ℂ] EuclideanSpace ℂ ι :=
     (Matrix.toEuclideanLin J).isometryOfInner fun v w ↦ by
       rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
-        ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
+        ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
         hJ, toEuclideanLin_one, LinearMap.id_apply]
   have hU_comm : Commute (U.toLinearMap ∘ₗ U.toLinearMap.adjoint) (Matrix.toEuclideanLin H) := by
     change Commute (Matrix.toEuclideanLin J ∘ₗ (Matrix.toEuclideanLin J).adjoint) _
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same]
     exact commute_toEuclideanLin_iff_matrix.mpr hcomm
   have hcomp_eq : U.compression (Matrix.toEuclideanLin H) = Matrix.toEuclideanLin (Jᴴ * H * J) := by
     change (Matrix.toEuclideanLin J).adjoint ∘ₗ _ ∘ₗ Matrix.toEuclideanLin J = _
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
-      ← toEuclideanLin_mul_rect, Matrix.mul_assoc]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
+      ← Matrix.toLpLin_mul_same, Matrix.mul_assoc]
   have hproj : (Matrix.toEuclideanLin (Jᴴ * H * J)).IsSymmetricProjection := by
     refine isSymmetricProjection_toEuclideanLin_iff.mpr ⟨?_, ?_⟩
     · calc
@@ -463,7 +457,7 @@ private theorem placeAt_polar_commute_and_le {κ : Type*} [Fintype κ] [Decidabl
     refine (range_blockInsertedBoundaryMap_jointMixed_le_polarFrame A₀ A₁).trans ?_
     rintro _ ⟨v, rfl⟩
     refine ⟨Matrix.toEuclideanLin (jointMixedTwoSitePolarFrame A₀ A₁) v, ?_⟩
-    rw [← LinearMap.comp_apply, ← toEuclideanLin_mul_rect, hframe]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hframe]
   constructor
   · rw [← commute_toEuclideanLin_iff_matrix, toEuclideanLin_jointMixedEndpointParentInteraction,
       hP_eq_star]

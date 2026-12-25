@@ -57,6 +57,30 @@ theorem isPreparedInDepth_zero_one_site {d : ℕ} (ψ : Cfg d 1 → ℂ) :
   simp only [Matrix.one_mulVec, Fin.prod_univ_one]
   exact congrArg ψ (funext fun i => congrArg s (Subsingleton.elim _ _))
 
+/-- On one block covering the chain, the normalized positive-part state is the pair-family
+vector of one normalized pair. -/
+theorem exists_pairFamilyVector_eq_normalized_chainPosState {d D N : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) N) (hA : chainState A ≠ 0) (hsum : ∑ _ : Fin 1, N = N) :
+    ∃ ω : Fin D × Fin D → ℂ, ∑ p, star (ω p) * ω p = 1 ∧
+      pairFamilyVector (fun _ : Fin 1 => ω) =
+        (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum := by
+  set Y : MPVSpace (Fin (D * D)) 1 := (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum
+  have hY : ‖Y‖ = 1 := by
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+      ← norm_chainState_eq A hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
+  let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
+    (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
+  refine ⟨fun p => Y (e p), ?_, ?_⟩
+  · rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
+    norm_num
+  · ext τ
+    rw [pairFamilyVector_apply]
+    simp only [pairFamilyState, Fin.prod_univ_one]
+    rw [show finRotate 1 0 = 0 from Subsingleton.elim _ _]
+    refine congrArg Y (funext fun k => ?_)
+    rw [Subsingleton.elim k 0]
+    exact Equiv.apply_symm_apply finProdFinEquiv (τ 0)
+
 /-- **Exact preparation in linear depth.** For fixed physical dimension `d ≥ 1` and bond
 bound `D`, there is `C` such that every nonzero inhomogeneous chain state on a positive ring
 of `N` sites has a normalized state prepared in depth at most `C N`. No injectivity is assumed.
@@ -80,36 +104,10 @@ theorem exists_isPreparedInDepth_normalizedChainState (d D : ℕ) (hd : 0 < d) :
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
   by_cases hN : 2 * Nat.clog d D ≤ N
   · have hsum : ∑ _ : Fin 1, N = N := by simp
-    let Y : MPVSpace (Fin (D * D)) 1 := (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum
-    have hY : ‖Y‖ = 1 := by
-      dsimp only [Y]
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        ← norm_chainState_eq A hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-    let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
-      (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
-    let ω : Fin D × Fin D → ℂ := fun p => Y (e p)
-    have hω : ∑ p, star (ω p) * ω p = 1 := by
-      change ∑ p, star (Y (e p)) * Y (e p) = 1
-      rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
-      norm_num
-    have hpair : pairFamilyVector (fun _ : Fin 1 => ω) = Y := by
-      ext τ
-      rw [pairFamilyVector_apply]
-      simp only [pairFamilyState, Fin.prod_univ_one]
-      have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-      have he : e ((finProdFinEquiv.symm (τ 0)).2,
-          (finProdFinEquiv.symm (τ 0)).1) = τ := by
-        funext k
-        rw [Subsingleton.elim k 0]
-        change finProdFinEquiv (finProdFinEquiv.symm (τ 0)) = τ 0
-        exact Equiv.apply_symm_apply _ _
-      rw [h1]
-      exact congrArg Y he
+    obtain ⟨ω, hω, hpair⟩ := exists_pairFamilyVector_eq_normalized_chainPosState A hA hsum
     obtain ⟨W, _, hW, hprep⟩ := hC (fun _ : Fin 1 => N) hsum A (fun _ => ω)
       (fun _ => hω) N (fun _ => hN) (fun _ => le_rfl)
-    rw [hpair] at hprep
-    dsimp only [Y] at hprep
-    rw [blockMatVector_smul, ← chainState_eq_blockMatVector hsum hW] at hprep
+    rw [hpair, blockMatVector_smul, ← chainState_eq_blockMatVector hsum hW] at hprep
     exact ⟨C * N, Nat.mul_le_mul_right N (le_max_left C K), hprep⟩
   · by_cases hN1 : N = 1
     · subst hN1

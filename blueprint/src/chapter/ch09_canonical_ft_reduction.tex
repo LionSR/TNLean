@@ -273,7 +273,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    \uses{thm:adjoint_fixed_projection_commutes,thm:commuting_projection_block_decomp_isometry}
     The peripheral cyclic-structure theorem identifies the period and its
     primitive root. The cyclic decomposition of the adjoint transfer map gives
     projections $(P_k)$ with $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating the cyclic relation
@@ -281,7 +281,9 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     identity
     $\E_{(A^{[m]})^\dagger}=(\E_{A^\dagger})^m$
     identifies these with the adjoint transfer map of $A^{[m]}$.
-    The block decomposition from adjoint-fixed projections then yields the
+    By Lemma~\ref{thm:adjoint_fixed_projection_commutes} the projections commute
+    with the letters of $A^{[m]}$, and
+    Lemma~\ref{thm:commuting_projection_block_decomp_isometry} yields the
     stated sector tensors and compression maps.
 \end{proof}
 
@@ -293,27 +295,17 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     Let $A$ be a left-canonical irreducible tensor whose adjoint transfer map has
     peripheral spectrum
     $\{\gamma^j:0\le j<m\}$ for a primitive $m$th root of unity $\gamma$,
-    with blocked cyclic-sector decomposition $(C_u)_{u=1}^m$,
-    $(P_u)_{u=1}^m$, and linear isomorphisms
-    $\varphi_u:\MN{\dim C_u}\xrightarrow{\sim}P_u\MN{D}P_u$. Assume
-    explicitly that the $P_u$ are orthogonal projections summing to $\Id$ and
-    satisfying $\E_{A^\dagger}(P_{u+1})=P_u$, that each sector has nonzero bond
-    dimension, and that the compression maps satisfy
+    and let the sector tensors $(C_u)_{u=1}^m$, projections $(P_u)_{u=1}^m$ and
+    isomorphisms $\varphi_u:\MN{\dim C_u}\xrightarrow{\sim}P_u\MN{D}P_u$ have the
+    properties listed in Lemma~\ref{thm:cyclic_sector_decomp_after_blocking}. In
+    particular,
     \begin{align}
         \varphi_u(\E_{C_u^\dagger}(X))
          & =
         \E_{(P_uA^{[m]})^\dagger}(\varphi_u(X)),
-        \notag \\
-        \varphi_u(XY)
-         & =
-        \varphi_u(X)\varphi_u(Y),
-        \notag \\
-        \varphi_u(X^\dagger)
-         & =
-        \varphi_u(X)^\dagger.
         \label{eq:canonical_sector_compression}
     \end{align}
-    Here $P_uA^{[m]}$ denotes the blocked tensor with letters
+    where $P_uA^{[m]}$ denotes the blocked tensor with letters
     $P_u(A^{[m]})^\alpha$.
     Then every sector tensor satisfies
     $\sigma_\partial(\E_{C_u})=\{1\}$ and is tensor-irreducible.

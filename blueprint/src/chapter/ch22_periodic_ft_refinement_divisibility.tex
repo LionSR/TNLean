@@ -261,9 +261,36 @@
     Together with left canonicality, these prove periodicity.
 \end{proof}
 
+\begin{lemma}[Blocking a common multiple of the periods]
+    \label{thm:irreducible_form_blocked_canonical}
+    \lean{MPSTensor.isCanonicalFormII_block_toTensorFromBlocks,
+        MPSTensor.exists_gaugeEquiv_isCanonicalFormII_block}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:blocked_tensor,def:cpsv_canonical_form}
+    Let $A=\bigoplus_k\mu_kA_k$ with nonzero $\mu_k$ and spectrally
+    $m_k$-periodic $A_k$, and let $p\geq1$ be a common multiple of the $m_k$.
+    Then $A^{[p]}$ is similar to a tensor in canonical form~II. If the $A_k$ are
+    left-canonical, then $A^{[p]}$ is itself in canonical form~II. This is
+    \cite[lines~426--428]{DeLasCuevas2017Irreducible}, where
+    $p=\operatorname{lcm}_k(m_k)$; the weights may have different moduli.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,thm:periodic_prescribed_blocking_compression,thm:spectral_period_one_normal}
+    The similarities of Lemma~\ref{thm:spectral_periodic_normalization} make
+    the $A_k$ left-canonical. Since $\gcd(m_k,p)=m_k$,
+    Lemma~\ref{thm:periodic_prescribed_blocking_compression} gives isometries
+    $V_{k,a}$, $a=1,\dots,m_k$, with $\sum_aV_{k,a}V_{k,a}^\dagger=\Id$ and
+    $(A_k^{[p]})^IV_{k,a}=V_{k,a}C_{k,a}^I$, where $C_{k,a}$ has period one and
+    is therefore normal. After a unitary change of basis in each corner the
+    fixed point of $\E_{C_{k,a}}$ is diagonal. With the inclusions $\iota_k$ of the
+    summands, the matrices $\iota_kV_{k,a}$ are the columns of a unitary that
+    carries $\bigoplus_{k,a}\mu_k^pC_{k,a}$ to $A^{[p]}$.
+\end{proof}
+
 \begin{lemma}[Peripheral roots after positive blocking]
     \label{thm:periodic_blocking_peripheral_roots}
     \lean{MPSTensor.peripheralEigenvalues_block,
+        Complex.image_pow_setOf_pow_eq_one,
         MPSTensor.IsPeriodic.peripheral_block,
         MPSTensor.IsPeriodic.peripheral_compressed_block}
     \leanok
@@ -827,6 +854,31 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{thm:periodic_refinement_from_blocked_transfer}.
 \end{proof}
 
+\begin{lemma}[Splitting with a free physical dimension]
+    \label{thm:splitting_free_physical_dimension}
+    \lean{MPSTensor.exists_block_eq_isometry_iff_exists_isCPMap_pow}
+    \leanok
+    Let $B$ be a tensor and $p>0$. Then $\mathcal E_B=\mathcal F^p$ for a
+    completely positive map $\mathcal F$ if and only if there are a tensor $A$
+    with the bond dimension of $B$, of some physical dimension $r$, and an
+    isometry $V\colon\C^d\to(\C^r)^{\otimes p}$ with
+    \begin{align}
+        A^{i_1}\cdots A^{i_p}=\sum_jV_{(i_1\ldots i_p),j}B^j.\notag
+    \end{align}
+    This is the inverse renormalization step of
+    \cite[Section~II.E]{Cirac2021Matrix}; it needs no bound on the number of
+    Kraus operators of $\mathcal F$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The products $A^{i_1}\cdots A^{i_p}$ are Kraus operators of
+    $\mathcal E_A^p$. Given $\mathcal F$, take Kraus operators of $\mathcal F$ and
+    add zeros until there are $r\ge d$ of them, so that $d\le r^p$. Two Kraus
+    families of one map are related by an isometry if the target family is at
+    least as large. The converse holds because an isometry on the Kraus index
+    does not change the map.
+\end{proof}
+
 \begin{lemma}[Refinement for an invertible transfer map]
     \label{thm:periodic_refinement_injective_transfer}
     \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_injective}
@@ -1200,16 +1252,12 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{lem:periodic_rank_one_dichotomy}
     For (1), $d=1$ is immediate from nonzeroness. For $d=2$, suppose every
-    $M\in S$ satisfies $\det M=0$; pick a nonzero $A\in S$, a nonzero kernel
-    vector $x$ with $Ax=0$, and a vector $w$ with $a=Aw\neq 0$. For any
-    $B\in S$ with $Bx\neq 0$, singularity of $B$ and $A+B$ gives scalars $d,t$
-    with $Bw=d\,Bx$ and $a+Bw=(A+B)w=t(A+B)x=t\,Bx$, whence $a=(t-d)Bx$ with
-    $t-d\neq 0$ and both $Bx,Bw$ lie in $\C a$. Hence either $Bx=0$ for all
-    $B\in S$ (making $\C x$ a nontrivial $S$-invariant line), or some $B_0\in S$
-    has $B_0x\neq 0$ and then every $C\in S$ maps the basis $\{x,w\}$ into
-    $\C a$ (directly if $Cx\neq 0$, and via $B_0+C$ if $Cx=0$), making $\C a$
-    a nontrivial $S$-invariant line; both contradict irreducibility.
+    $M\in S$ is singular, hence of rank at most one.
+    Lemma~\ref{lem:periodic_rank_one_dichotomy} gives a line $\C a$ containing the
+    range of every $M\in S$, or a line annihilated by every $M\in S$. In both
+    cases the line is invariant under $S$, contradicting irreducibility.
 
     For (2), induct on $|I|$. Given $A\in S$ invertible on $I\setminus\{k\}$
     and $B\in S$ invertible on block~$k$, the univariate complex polynomial
@@ -3471,9 +3519,9 @@ transposition exhaust all irreducible spaces.
               contain the range of $M_0$.
               Lemma~\ref{lem:periodic_bounded_rank_line_compression}(5) gives
               $(n-1,2)$- or $(n-2,1)$-compression.
-        \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
-              dot-product annihilator
-              (Lemma~\ref{lem:periodic_word_expansion_invariances}(4)) sets
+        \item \emph{Case $\dim v(L)=2$:} The plane $v(L)$ is the kernel of a nonzero
+              functional $y\mapsto y\cdot a$, and a $3\times 3$ similarity moving $a$ to
+              the first basis vector sets
               $v(B)=(0,v_1,v_2)$ with $(v_1,v_2)$ surjective onto $\C^2$. For every
               $b\ge 3$, $v_1 u_{1,b}+v_2 u_{2,b}=0$ forces
               $(u_{1,b},u_{2,b})=\lambda_b(v_2,-v_1)$; column operations on columns $b\ge 3$
@@ -3611,10 +3659,10 @@ transposition exhaust all irreducible spaces.
               enlarging $W_1$ to a $2$-dimensional subspace of $T$ produces an
               $(n-1,2)$-compression for $S^T$, contradicting the branch above. Hence
               $C_0 S=\C D_0$ is $1$-dimensional ($D_0\neq 0$). Letting
-              $S_0=\{Z\in S : C_0 Z=0\}$ ($\dim S_0\ge\dim S-1$) and picking two linearly
-              independent elements $X_1,X_2\in S_1$, the two functionals
-              $t\mapsto(X_1 t,X_2 t)\in(\C D_0)^2$ on $T$ are linearly independent by
-              irreducibility and annihilate $M S_0$, forcing $\dim(M S_0)\le 4-2=2$.
+              $S_0=\{Z\in S : C_0 Z=0\}$ ($\dim S_0\ge\dim S-1$), every $X\in S_1$ satisfies $XT\subseteq\C D_0$ and
+              $XMS_0=0$. The functionals $t\mapsto Xt\in\C D_0$ embed $S_1$ in the dual of
+              $T$ by irreducibility, and they annihilate $MS_0$, forcing
+              $\dim(MS_0)\le 4-\dim S_1\le 2$.
               Conversely, the row-bordered $\mathrm{Skew}_3(\C)$ normal form of
               $\Phi_{S^T}(S^T)$ supplies a surjective linear map
               $\psi:S\to\C^3$ and a linear projection $\pi:T\to\C^3$ realizing

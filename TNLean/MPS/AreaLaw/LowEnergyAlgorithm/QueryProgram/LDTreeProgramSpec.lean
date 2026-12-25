@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Specification of `ldAlgorithmProgram`
@@ -106,7 +107,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {etaLD w beta : ℝ} {Dref : 
   have hxi : 0 < xi := (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0)
     (Nat.zero_le L) hDref).1
   have hrG : 1 ≤ rG :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hrG_le
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hrG_le
   obtain ⟨hcount1, hcountPrinted, hleaf⟩ :=
     soft_ld_node_count_bounds (width := 1) hLD.le hq hw hrG hbeta hbeta1 (by omega)
   have hdim (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
@@ -285,36 +287,11 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
   · refine ⟨Good, hGoodMeas, hGoodCompl, fun U hU ↦ ?_⟩
     set S₀ := (T U).1
     obtain ⟨_, _, _, hdim_le, hritz⟩ := hstep3 S₀ (hS0close U hU) (hS0dim U)
-    replace hdim_le : Module.finrank ℂ (G c₀) ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
-        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      with_reducible exact hdim_le
-    replace hritz : ∀ ψ : Fin (Module.finrank ℂ (G c₀)) → EuclideanSpace ℂ (Fin L → Fin q),
-        Orthonormal ℂ ψ →
-        (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
-            (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) (Module.finrank ℂ (G c₀))) →
-        (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-        ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-          minEigenvalue hRaw + c₀ + δ := by
-      with_reducible exact hritz
-    have heval_tree : FreeM.eval o (ldMergeTreeProgram hq Φ h0 w etaLD 1 le_rfl D Bop power s
-        count xi U 0 L (Nat.zero_le L) le_rfl) = T U :=
-      eval_ldMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop power s count xi U 0 L
-        (Nat.zero_le L) le_rfl
-    have heval_loop : FreeM.eval o (ldFilterTrimLoopProgram (affineFilterMatrix Φ A) count
-        (max (ldTreeNodeBond q 1 count xi) Bout) xiR S₀ τ) =
-        fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ :=
-      eval_ldFilterTrimLoopProgram_of_valid ho (affineFilterMatrix Φ A) count _ xiR S₀ τ
-    have heval_alg : FreeM.eval o (prog U) =
-        o (ALVVQuery.ritzExtract count Bout (Module.finrank ℂ (G c₀)) Φ.hamiltonian hRaw
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      dsimp only [prog, ldAlgorithmProgram]
-      rw [FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_lift, heval_tree,
-        FreeM.eval_pure, heval_loop]
-    obtain ⟨horth, hmem⟩ := ho.ritzExtract count Bout (Module.finrank ℂ (G c₀)) Φ.hamiltonian hRaw
-      (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim_le
-    rw [heval_alg]
-    exact ⟨horth, hritz _ horth hmem⟩
+    refine eval_treeFilterRitzProgram_of_valid ho Φ h0 count (ldTreeNodeBond q 1 count xi) A τ Bout
+      _ xiR (S₀ := S₀) ?_ hdim_le hritz
+    rw [FreeM.eval_bind, eval_ldMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop power s
+      count xi U 0 L (Nat.zero_le L) le_rfl]
+    rfl
 
 end ValidOracleTreeAndSpec
 

@@ -584,3 +584,174 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     $(v_0,v_1)\leftrightarrow(v_1,v_0)$, which equates the matrix entries of
     $P_2(SP_2S)$ and $(SP_2S)P_2$.
 \end{proof}
+
+The regular representation cannot be replaced by an arbitrary representation
+that contains every irreducible representation, as asserted in
+\cite[Section~III]{Schuch2011Phases}; see
+\cite{gap:spc11_unequal_multiplicity_parent_commutation}.
+
+\begin{theorem}[Unequal multiplicities destroy commutation]%
+    \label{thm:peps_unequal_multiplicity_noncommuting}
+    \lean{TNLean.PEPS.EvenLegs,
+        TNLean.PEPS.evenSiteTensor,
+        TNLean.PEPS.evenSiteTensor_eq_average,
+        TNLean.PEPS.mulVec_eq_zero_of_commute_of_projection,
+        TNLean.PEPS.not_commute_place_torusLabelledPlaquetteParent_of_card_ne}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    Let the bond space be the sum of the trivial representation of
+    $\mathbb Z_2$ with multiplicity $D_0\ge1$ and of the sign representation
+    with multiplicity $D_1\ge1$, and let every site of a torus with periods
+    $w\ge3$ and $h\ge2$ carry the average of the group action on its four legs.
+    If $D_0\ne D_1$, then positive operators on two horizontally adjacent
+    $2\times2$ blocks whose kernels are the local ground spaces of these blocks
+    never commute.
+\end{theorem}
+\begin{proof}\leanok
+    Suppose that the terms $h_p,h_q$ commute. If $h_qv=0$ and $w$ is the
+    orthogonal projection of $v$ onto $\ker h_p$, then $h_ph_q^2w=0$, so
+    $\|h_qw\|^2=\langle h_q^2w,w\rangle=\langle h_q^2w,v\rangle=0$. Fix the
+    outer bonds as in \cite{gap:spc11_unequal_multiplicity_parent_commutation}
+    and the three inner bonds of $p$ that do not belong to $q$ in the even
+    sector, and let $v$ be the sum of the allowed configurations. The
+    projection $w$ takes the values $D_0/(D_0^4+D_1^4)$ and
+    $D_1/(D_0^3D_1+D_1^3D_0)$ on two configurations on which every vector of
+    $\ker h_q$ takes equal values. Hence $D_0^2D_1^2=D_1^4$ and $D_0=D_1$.
+\end{proof}
+
+\subsection{The gap near commuting parent Hamiltonians}
+
+\begin{lemma}[A gap from anticommutator bounds]%
+    \label{lem:peps_anticommutator_gap}
+    \lean{TNLean.PEPS.smul_sum_le_sum_mul_sum,
+        TNLean.PEPS.eq_zero_or_le_of_hasEigenvalue_of_smul_le_mul_self}
+    \leanok
+    Let $H=\sum_ih_i$ be a finite sum of matrices with $0\le h_i\le h_i^2$, and
+    let $c$ be a symmetric real matrix with
+    $h_ih_j+h_jh_i\ge-c_{ij}(h_i+h_j)$ for $i\ne j$ and
+    $\sum_{j\ne i}c_{ij}\le1-\Delta$ for every $i$. Then $H^2\ge\Delta H$, and
+    every eigenvalue of $H$ is $0$ or at least $\Delta$
+    \cite[Section~III]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    Summing the bounds over all ordered pairs gives
+    \begin{align}
+        \sum_{i\ne j}h_ih_j\ge-\sum_i\Bigl(\sum_{j\ne i}c_{ij}\Bigr)h_i
+        \ge-(1-\Delta)H.
+        \notag
+    \end{align}
+    With $\sum_ih_i^2\ge H$ this is $H^2\ge\Delta H$. For an eigenvalue
+    $\lambda\ge0$ of $H$ it says $\lambda(\lambda-\Delta)\ge0$.
+\end{proof}
+
+\begin{theorem}[Gap criterion on the square lattice]%
+    \label{thm:peps_torus_plaquette_gap}
+    \lean{TNLean.PEPS.torusDiagonalNeighbor,
+        TNLean.PEPS.card_plaquette_inter_of_adj,
+        TNLean.PEPS.card_plaquette_inter_of_diagonal,
+        TNLean.PEPS.card_adj_plaquette,
+        TNLean.PEPS.card_diagonal_plaquette,
+        TNLean.PEPS.PlaquetteTerms,
+        TNLean.PEPS.plaquetteTerm,
+        TNLean.PEPS.torusPlaquette_gap_of_anticommutator}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    Let $H=\sum_ph_p$ be a sum of $2\times2$ plaquette terms with
+    $0\le h_p\le h_p^2$ on a torus of width and height at least three. If
+    \begin{align}
+        h_ph_q+h_qh_p\ge-\tfrac18(1-\Delta_{pq})(h_p+h_q)
+        \label{eq:peps_plaquette_anticommutator}
+    \end{align}
+    holds with $\Delta_{pq}=\Delta_a$ for directly adjacent and
+    $\Delta_{pq}=\Delta_d$ for diagonally adjacent plaquettes, then every
+    eigenvalue of $H$ is $0$ or at least $(\Delta_a+\Delta_d)/2$
+    \cite[Section~III and Appendix~E]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_anticommutator_gap}
+    A plaquette has four direct and four diagonal neighbours, with which it
+    shares two sites and one site. All other terms commute with it, so their
+    products are positive. The row sums of
+    Lemma~\ref{lem:peps_anticommutator_gap} are
+    $\tfrac48(1-\Delta_a)+\tfrac48(1-\Delta_d)=1-(\Delta_a+\Delta_d)/2$.
+\end{proof}
+
+\begin{lemma}[Deformation of an anticommutator bound]%
+    \label{lem:peps_anticommutator_deformation}
+    \lean{TNLean.PEPS.anticommutator_deform_nonneg,
+        TNLean.PEPS.productOn,
+        TNLean.PEPS.one_le_productOn_mul_self,
+        TNLean.PEPS.conjProduct,
+        TNLean.PEPS.conjProduct_le_mul_self,
+        TNLean.PEPS.anticommutator_place_deform_nonneg}
+    \leanok
+    Let $h,k$ be projections supported on regions with at most $b$ common sites
+    and at most $a$ further sites each, and let $hk+kh\ge-c(h+k)$ with $c\ge0$.
+    Let $T$ be a Hermitian one-site matrix with $1\le T^2\le\mu$. If $h',k'$ are
+    the conjugates of $h,k$ by the product of $T$ over their regions, then
+    \begin{align}
+        h'k'+k'h'\ge-\mu^a(c+\mu^b-1)(h'+k').
+        \notag
+    \end{align}
+    Moreover $h'\le h'^2$
+    \cite[Appendix~E]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    Let $A,B,C$ be the products of $T$ over the sites of $h$ only, the common
+    sites, and the sites of $k$ only, let $S=ABC$ and $\Theta=B^2-1\ge0$. Then
+    $h'k'=S\,hB^2k\,S$. Since $h\Theta h\le(\mu^b-1)h$, and likewise for $k$,
+    \begin{align}
+        hB^2k+kB^2h+(c+\mu^b-1)(h+k)
+        \ge(h+k)\Theta(h+k)\ge0.
+        \notag
+    \end{align}
+    Conjugating by $S$ and using $ShS\le\mu^ah'$ and $SkS\le\mu^ak'$, which
+    follow from $C^2\le\mu^a$ and $A^2\le\mu^a$, gives the claim. The last
+    inequality follows from $(AB)^2\ge1$.
+\end{proof}
+
+\begin{theorem}[PEPS near a commuting point are gapped]%
+    \label{thm:peps_deformed_commuting_gap}
+    \lean{TNLean.PEPS.deformedPlaquetteGap,
+        TNLean.PEPS.one_le_inv_mul_inv_le,
+        TNLean.PEPS.torusPlaquette_gap_deform,
+        TNLean.PEPS.deformedPlaquetteGap_one_one,
+        TNLean.PEPS.commutingPlaquetteGap_pos,
+        TNLean.PEPS.torusPlaquette_gap_deform_of_commute,
+        TNLean.PEPS.deformedRegionInteraction_eq_conjProduct,
+        TNLean.PEPS.physicalPath_bounds,
+        TNLean.PEPS.torusParent_deform_gap}
+    \leanok
+    \uses{thm:peps_torus_plaquette_gap,thm:peps_deformed_region_interaction}
+    Let the plaquette terms on a torus of width and height at least three be
+    projections with (\ref{eq:peps_plaquette_anticommutator}) and
+    $\Delta_a,\Delta_d\le1$, and let $r\le Q\le1$ with $0<r\le1$ and
+    $\mu=r^{-2}$. Every eigenvalue of the Hamiltonian deformed by
+    $Q^{-1}\otimes\cdots\otimes Q^{-1}$ is $0$ or at least
+    \begin{align}
+        \tfrac12\bigl(\mu^2\Delta_a+1+7\mu^2-8\mu^4
+        +\mu^3\Delta_d+1+7\mu^3-8\mu^4\bigr).
+        \notag
+    \end{align}
+    For commuting projections this is $1+4\mu^2(1+\mu-2\mu^2)$, which is
+    positive for $r\ge0.967$. Hence if the plaquette parent interactions of a
+    PEPS are commuting projections and $0.967\le Q\le1$, the deformed parent
+    Hamiltonians along $Q_\gamma=(1-\gamma)+\gamma Q$, $0\le\gamma\le1$, have a
+    common positive lower bound on their nonzero eigenvalues, independent of the
+    size of the torus
+    \cite[Section~III and Appendix~E]{Schuch2011Phases},
+    \cite{gap:spc11_gap_deformation_bound}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_plaquette_gap,lem:peps_anticommutator_deformation,thm:peps_deformed_region_interaction}
+    From $r\le Q\le1$ follows $1\le Q^{-2}\le\mu$. Apply
+    Lemma~\ref{lem:peps_anticommutator_deformation} with
+    $c=(1-\Delta_a)/8$, $a=b=2$ to direct neighbours, and with
+    $c=(1-\Delta_d)/8$, $a=3$, $b=1$ to diagonal neighbours, and then
+    Theorem~\ref{thm:peps_torus_plaquette_gap}. Commuting projections satisfy
+    (\ref{eq:peps_plaquette_anticommutator}) with $\Delta_a=\Delta_d=1$. With
+    $x=r^2$ the bound is $x^{-4}(x^4+4x^2+4x-8)$, which is positive for
+    $r\ge0.967$. Finally $r\le Q_\gamma\le1$ for all $\gamma$, and the deformed
+    terms are parent interactions of the deformed PEPS by
+    Theorem~\ref{thm:peps_deformed_region_interaction}.
+\end{proof}

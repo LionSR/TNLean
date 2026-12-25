@@ -762,10 +762,11 @@ gives ordinary exponential clustering.
     transfer eigenvalue different from one by $r$.
 \end{lemma}
 \begin{proof}\leanok
-    Block injectivity gives pointwise primitivity. The complementary
-    transfer operator has spectral radius less than one, so its powers
-    tend to zero. Substitute this in the exact finite-ring contraction
-    formula; its denominator tends to one. Pass the finite bound through
+    Block injectivity gives pointwise primitivity, so some $s<1$ bounds
+    the transfer eigenvalues different from one. For $s<r<1$, the powers of
+    the complementary transfer operator decay at the rate $r$, and the exact
+    finite-ring contraction formula shows that the correlator differs from
+    the limiting contraction by at most $Cr^n$. Pass the finite bound through
     the norm limit and use the transfer eigenvalue observables.
     The auxiliary decay rate may depend on the tensor; no common transfer
     bound is used to prove convergence.

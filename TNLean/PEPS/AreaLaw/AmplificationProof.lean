@@ -398,29 +398,19 @@ private theorem exists_approximate_groundProjection {q R : ℕ} [NeZero q]
           (Real.exp_pos _).le
       exact (hXle.trans h1).trans_eq (mul_comm _ _))
     (by
-      have hCgt : 0 ≤ Cg * t * S₀.card := mul_nonneg (mul_nonneg hCg ht0) hS0
-      have e1 : Real.exp (vo * t - γ * (r : ℝ) ^ α) ≤ Real.exp (vo * t - c * (r : ℝ) ^ α) :=
-        Real.exp_le_exp.mpr
-          (sub_le_sub_left (mul_le_mul_of_nonneg_right (min_le_right ct γ) hrα) _)
-      have e2 : Ao * t * S₀.card * ‖Bp‖ ≤ Cg * t * S₀.card * M₀ :=
-        mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (le_add_of_nonneg_left hCt) ht0)
-          hS0) hBn (norm_nonneg _) hCgt
-      exact hYle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le (mul_nonneg hCgt hM₀0)))
+      refine hYle.trans ?_
+      gcongr
+      · exact le_add_of_nonneg_left hCt
+      · exact min_le_right ct γ)
     (by
       rw [integral_const_mul]
-      have hr2 : (0 : ℝ) ≤ (1 + (r : ℝ)) ^ 2 := sq_nonneg _
-      have hCgt : 0 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
-        mul_nonneg (mul_nonneg (mul_nonneg hCg ht0) hS0) hr2
-      have e1 : Real.exp (-(ct * (r : ℝ) ^ α)) ≤ Real.exp (-(c * (r : ℝ) ^ α)) :=
-        Real.exp_le_exp.mpr
-          (neg_le_neg (mul_le_mul_of_nonneg_right (min_le_left ct γ) hrα))
-      have e2 : Ct * t * S₀.card * (1 + (r : ℝ)) ^ 2 ≤ Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hAo) ht0) hS0) hr2
-      have e3 := mul_le_mul_of_nonneg_left (hZle.trans (mul_le_mul e2 e1 (Real.exp_pos _).le
-        hCgt)) hM₀0
-      exact e3.trans_eq (by ring))
+      calc M₀ * ∫ u, ‖Dret u - Lt u‖ ∂μ
+          ≤ M₀ * (Cg * t * S₀.card * (1 + (r : ℝ)) ^ 2 * Real.exp (-(c * (r : ℝ) ^ α))) := by
+            refine mul_le_mul_of_nonneg_left (hZle.trans ?_) hM₀0
+            gcongr
+            · exact le_add_of_nonneg_right hAo
+            · exact min_le_left ct γ
+        _ = _ := by ring)
   -- The truncated product of the good realization.
   have hkle := fun i ↦ (hk i).2.1
   have hkΩ := fun i ↦ (hk i).2.2

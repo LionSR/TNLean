@@ -275,7 +275,7 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
             ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, (hKL x.val x.property).2]
         exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq }
   let eK := physicalStateProductRightEquiv Ω hω Gc
-  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex_le _ _ _).trans <|
+  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex _ _ _).le.trans <|
     Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hMn (WithLp.toLp 2 v)).trans (one_mul _).ge
   have hnormMh : ‖Mᴴ‖ ≤ 1 := (Matrix.l2_opNorm_conjTranspose M).trans_le hnormM
   refine ⟨B, ι, Uloc, hnormM, hnormMh, hω, hmapF, hmapB, hprojF, hprojB, hdimf.trans hdimc.symm,

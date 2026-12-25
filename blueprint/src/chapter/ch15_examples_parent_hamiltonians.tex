@@ -319,6 +319,58 @@ eigenspace.
     $\Delta > 4$ holds.
 \end{proof}
 
+\begin{lemma}[Instability of the GHZ parent Hamiltonian]
+    \label{lem:ghz_ising_unstable_field}
+    \lean{MPSTensor.isingHamiltonian_add_field_unstable,
+        MPSTensor.eventually_not_exists_isingHamiltonian_add_field_patch}
+    \leanok
+    \uses{def:ghz_ising_hamiltonian,def:constant_ket,def:area_law_ground_entropy}
+    Let $N \ge 2$ and $\varepsilon > 0$, and let
+    $H_\varepsilon = H_{\mathrm{Ising}, N} + \varepsilon \sum_{i} Z_i$. The lowest
+    energy of $H_\varepsilon$ is $E_0 = -N(1 + \varepsilon)$, its ground space is
+    $\C\ket{1}^{\otimes N}$, and its spectral gap is exactly
+    $\min(2\varepsilon N, 4 + 2\varepsilon)$. The vector $\ket{0}^{\otimes N}$ has energy
+    $E_0 + 2\varepsilon N$. Thus an arbitrarily weak field splits the two ground
+    states of $H_{\mathrm{Ising}, N}$ by an energy that is unbounded in $N$
+    \cite[line~2205]{Cirac2021Matrix}.
+
+    Moreover, let $\gamma > 0$ and $w_N \to 0$. For all sufficiently large $N$ there
+    are no real number $e$ and orthogonal projection $P$ of rank two that commutes
+    with $H_\varepsilon$ and satisfies
+    \begin{align}
+        \|(H_\varepsilon - e)P\| \le w_N, \qquad
+        (e + \gamma)(\Id - P) \le H_\varepsilon(\Id - P).
+        \notag
+    \end{align}
+    Hence, for every $\varepsilon > 0$, the conclusion of the stability theorem
+    of~\cite{Michalakis2013Stability} fails: there is no low-energy patch of the
+    original dimension whose width tends to zero, below a gap independent of $N$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:ghz_ising_ground_space_and_gap}
+    $H_\varepsilon$ is diagonal with entry
+    $E_0 + 2|W(\sigma)| + 2\varepsilon\, n_0(\sigma)$ at $\sigma$, where
+    $W(\sigma)$ is the set of domain walls and $n_0(\sigma)$ the number of zeros.
+    If $W(\sigma) \ne \emptyset$, then $|W(\sigma)| \ge 2$ and
+    $n_0(\sigma) \ge 1$, and the excess is at least $4 + 2\varepsilon$, with equality
+    for $0 1 \cdots 1$. Otherwise $\sigma$ is constant, and the excess is $0$ for
+    $1 \cdots 1$ and $2\varepsilon N$ for $0 \cdots 0$.
+
+    Let $e$ and $P$ be as in the last statement, with $w_N < \gamma$, and let
+    $E(\sigma)$ be the entry of $H_\varepsilon$ at $\sigma$. As $P$ commutes with
+    $H_\varepsilon$, every nonzero column $P\ket\sigma$ is an eigenvector for
+    $E(\sigma)$. So $\bra\sigma P\ket\sigma \ne 0$ implies
+    $|E(\sigma) - e| \le w_N$, while $\bra\sigma P\ket\sigma = 0$ implies
+    $E(\sigma) \ge e + \gamma$. The diagonal entries of $P$ are at most $1$ and sum to
+    $2$, so $\bra\sigma P\ket\sigma \ne 0$ for some $\sigma \ne 1 \cdots 1$. Then
+    $E(\sigma) \le e + w_N < e + \gamma$, and the energy of $1 \cdots 1$ is smaller,
+    so the diagonal entry of $P$ at $1 \cdots 1$ is nonzero too. The two energies
+    differ by at most $2 w_N$, that is,
+    $\min(2\varepsilon N, 4 + 2\varepsilon) \le 2 w_N$. This fails for large $N$.
+\end{proof}
+
 \begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
     Lemmas~\ref{lem:ghz_ising_parent_interaction}
     and~\ref{lem:ghz_ising_ground_space_and_gap} formalize the operator
@@ -1310,4 +1362,45 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     matrices have dimension one and the traceless matrices dimension three;
     the preceding theorem identifies their images with the ground sectors
     of the physical polynomial Hamiltonian.
+\end{proof}
+
+\begin{theorem}[Correlations between the ends of an open chain]
+    \label{thm:edge_correlation}
+    \lean{MPSTensor.boundaryExpectation,
+        MPSTensor.exists_tendsto_edgeCorrelation,
+        MPSTensor.ne_vecMulVec_of_forall_mul_eq_smul,
+        MPSTensor.aklt_exists_tendsto_edgeCorrelation_singlet}
+    \leanok
+    \uses{def:ground_space_map}
+    Let the words of length $L\ge1$ of $A$ span $\MN{D}$, and let $C\in\MN{D}$ be a boundary matrix
+    that is not of the form $uv^{\mathsf T}$.
+    \begin{enumerate}
+        \item There are Hermitian observables $O_1,O_2$ on $L$ sites such that their connected
+              correlation at the two ends of an open chain with state $\Gamma_N(C)$ converges to a
+              nonzero number as $N\to\infty$.
+        \item If matrices $X_g$ have no common invariant subspace except $0$ and $\C^D$, if $D\ge2$,
+              and if $X_gC=\chi_g\,CX_g$ with $C\neq0$, then $C$ is not of the form $uv^{\mathsf T}$.
+    \end{enumerate}
+    An open ground state that is invariant under a symmetry with an irreducible virtual
+    representation of dimension at least two therefore has correlations between its ends at every
+    distance. The singlet of the AKLT chain is the case $C=\Id$
+    \cite[Section~III.A]{Cirac2021Matrix}. The source calls this long-range entanglement between the
+    edges and gives no definition; statement~(1) is the precise form used here.
+\end{theorem}
+
+\begin{proof}\leanok
+    A change of gauge and scale of $A$ conjugates $C$ and does not change expectation values. Assume
+    therefore that $\mathbb E$ is trace preserving with a unique fixed point $\rho>0$, so that
+    $\mathbb E^n(X)\to\frac{\operatorname{tr}X}{\operatorname{tr}\rho}\rho$. With $R=C\rho C^\dagger$
+    the expectation of $O_2$ at the left end and $O_1$ at the right end converges to
+    $\operatorname{tr}\bigl(\mathbb E_{O_1}(C\,\mathbb E_{O_2}(\rho)\,C^\dagger)\bigr)/
+        \operatorname{tr}R$. Every linear map of $\MN{D}$ is of the form $\mathbb E_O$ with $O$ on
+    $L$ sites. Choose $\mathbb E_{O_2}(\rho)=Y$ and $\mathbb E_{O_1}(X)=M^\dagger X$, where
+    $M=\operatorname{tr}(R)\,CYC^\dagger-\operatorname{tr}(CYC^\dagger)\,R$. The connected
+    correlation is then $\operatorname{tr}(M^\dagger M)/(\operatorname{tr}R)^2$. If $M=0$ for every
+    $Y$, then all $CYC^\dagger$ are multiples of $R$, and $C$ has rank at most one. The connected
+    correlation is linear in each observable, so it is nonzero for some Hermitian pair.
+
+    For~(2), if $C=uv^{\mathsf T}\neq0$, then $X_gu$ is a multiple of $u$ for every $g$, so $\C u$ is
+    invariant, which contradicts $D\ge2$.
 \end{proof}

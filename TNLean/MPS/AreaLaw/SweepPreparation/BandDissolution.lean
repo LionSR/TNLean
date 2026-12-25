@@ -229,6 +229,32 @@ private theorem main₄_owner_normal_form (own : Fin L → Party) (A B C : Party
       omega
     simp only [hxY, hleftB, hleftA, ite_false]
 
+/-- After the first death the interval `[a - 5w, a + w)` belongs to `A`.
+Source: Part II, Lemma `lem:band`, the ownership calculation after the exchange. -/
+theorem main₅_owner_eq (own : Fin L → Party) (A B C : Party) (a w : ℕ)
+    (hw : 1 ≤ w) (hleft : 8 * w ≤ a) (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C)
+    (hA : ∀ x ∈ interval L a (a + w), own x = A) :
+    ∀ x ∈ interval L (a - 5 * w) (a + w), (main₅ own A B C a w).owner x = A := by
+  intro x hx
+  have hAx := hA x
+  simp only [main₅, Sheet.changeOwner]
+  rw [main₄_owner_normal_form own A B C a w hw hleft hC]
+  simp only [mem_interval] at hx hAx ⊢
+  grind
+
+/-- After the second death the interval `[a - 6w, a + 2w)` belongs to `B`.
+Source: Part II, Lemma `lem:band`, the ownership calculation after the exchange. -/
+theorem main₆_owner_eq (own : Fin L → Party) (A B C : Party) (a w : ℕ)
+    (hw : 1 ≤ w) (hleft : 8 * w ≤ a) (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C)
+    (hB : ∀ x ∈ interval L (a + w) (a + 2 * w), own x = B) :
+    ∀ x ∈ interval L (a - 6 * w) (a + 2 * w), (main₆ own A B C a w).owner x = B := by
+  intro x hx
+  have hBx := hB x
+  simp only [main₆, main₅, Sheet.changeOwner]
+  rw [main₄_owner_normal_form own A B C a w hw hleft hC]
+  simp only [mem_interval] at hx hBx ⊢
+  grind
+
 /-- The main ownership identity, with no restriction on ownership away from the local window. -/
 theorem main₈_eq_changeOwner (own : Fin L → Party) (A B C : Party) (a w : ℕ)
     (hw : 1 ≤ w) (hleft : 8 * w ≤ a)
@@ -541,18 +567,7 @@ theorem circuits_of_primitive_information
     rw [hown]
     simp only [mem_interval] at hx ⊢
     grind
-  have h₅ : ∀ x ∈ interval L (a - 5 * w) (a + w),
-      (main₅ own A B C a w).owner x = A := by
-    intro x hx
-    simp only [main₅, Sheet.changeOwner]
-    rw [main₄_owner_normal_form own A B C a w hw hleft hC]
-    by_cases hxA : x ∈ interval L a (a + w)
-    · have hown := hA x hxA
-      rw [hown]
-      simp only [mem_interval] at hx hxA ⊢
-      grind
-    · simp only [mem_interval] at hx hxA ⊢
-      grind
+  have h₅ := main₅_owner_eq own A B C a w hw hleft hC hA
   have h₆ : ∀ x ∈ interval L (a - 3 * w) a,
       (main₆ own A B C a w).owner x = B := fun x hx ↦ ite_eq_left (by
     simp only [mem_interval] at hx ⊢

@@ -30,3 +30,21 @@
     the boundary count yields the asserted inequality. When $D=0$,
     nonvanishing forces an empty boundary, and the entropy is zero.
 \end{proof}
+
+\begin{theorem}[A block size independent of the lattice]%
+    \label{thm:peps_torus_parent_block_size}
+    \lean{TNLean.PEPS.regionGroundSpace_torusSquare_ne_top,
+        TNLean.PEPS.canonicalRegionParentInteraction_torusSquare_ne_zero}
+    \leanok
+    \uses{thm:peps_canonical_region_interaction}
+    Let $A$ be a PEPS on a torus with periods at least three, with physical dimension $d\ge2$ and bond
+    dimensions at most $D$. Let $L>4D$ and let both periods be at least $L$. The local states of $A$ on
+    an $L\times L$ square do not span the physical space of the square, so the parent interaction of
+    the square is not zero. The bound on $L$ does not depend on the size of the torus
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The square has at most $4L$ boundary edges, so its local states span a space of dimension at most
+    $(2^D)^{4L}=2^{4DL}<2^{L^2}\le d^{L^2}$.
+\end{proof}

@@ -657,21 +657,18 @@ theorem map_groundSpace_toTensorFromBlocks_invariant_of_isOnSiteSymmetricUpToPha
   have hUg : U g = c • (star c • U g) := (smul_star_smul_of_norm_eq_one hc _).symm
   have hc0 : c ^ L ≠ 0 := pow_ne_zero _ (by rintro rfl; simp at hc)
   rw [hUg, Matrix.piKronecker_smul, Fintype.card_fin, map_smul, Submodule.map_smul _ _ _ hc0]
-  have hblock : ∀ k, ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map
-      (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-      ((groundSpace (A k) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  have hblock : ∀ k, groundSpace (rotatePhysical (star c • U g) (A (σ k))) L =
+      groundSpace (A k) L := by
     intro k
     have hre := reindex_finCongr_transport (hdim k)
-      (fun _ C => ((groundSpace C L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) rfl
+      (fun _ C => groundSpace C L = groundSpace (rotatePhysical (star c • U g) (A (σ k))) L) rfl
     rw [← hre]
     rw [GaugeEquiv.groundSpace_eq (A := A k) ⟨X k, hX k⟩ L]
   rw [← map_groundSpace_rotatePhysical, rotatePhysical_toTensorFromBlocks,
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     ← σ.iSup_comp]
-  exact iSup_congr hblock
+  simp only [hblock]
 
 end JointVirtualAction
 
@@ -730,12 +727,10 @@ theorem
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
     placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
@@ -771,12 +766,10 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) (N : ℕ) [NeZero N] :
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
-  haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)

@@ -57,7 +57,7 @@ theorem normalTensor_complement_spectralRadius_lt_one
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
-    spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _
       (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < 1 := by
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   exact spectralRadius_lt_one_of_eigenvalues_lt_one _ fun μ hμ ↦
@@ -77,9 +77,8 @@ theorem exists_physicalConnectedCorrelator_le_geometric
     (htr : Matrix.trace ρ ≠ 0) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (rate : ℝ≥0)
-    (hRate : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A - fixedPointProj ρ htr)) < (rate : ℝ≥0∞)) :
+    (hRate : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (Kraus.mapLM A - fixedPointProj ρ htr)) < (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       ‖physicalConnectedCorrelator A ρ htr L₁ L₂ X Y n‖ ≤ C * (rate : ℝ) ^ n := by
   obtain ⟨C, hC, hpow⟩ := geometric_apply_bound_of_spectralRadius_lt
@@ -112,9 +111,8 @@ theorem exists_rate_physicalConnectedCorrelator_le_geometric
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
-    ∃ rate : ℝ≥0, spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < (rate : ℝ≥0∞) ∧
+    ∃ rate : ℝ≥0, spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < (rate : ℝ≥0∞) ∧
       rate < 1 ∧ ∀ (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
         (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ),
         ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,

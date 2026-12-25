@@ -475,12 +475,12 @@ def jointChainNormalizationEquiv
     (Matrix.toEuclideanLin (Matrix.piKronecker (jointChainNormMatrix A₀ A₁ n)))
     (Matrix.toEuclideanLin (Matrix.piKronecker (jointChainNormInvMatrix A₀ A₁ n)))
     (by
-      rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
+      rw [← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormMatrix A₀ A₁ n s * jointChainNormInvMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).1
       rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])
     (by
-      rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
+      rw [← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormInvMatrix A₀ A₁ n s * jointChainNormMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).2
       rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])

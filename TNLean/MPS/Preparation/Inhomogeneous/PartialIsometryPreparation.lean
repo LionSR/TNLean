@@ -329,12 +329,7 @@ private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q
     · exact h
     · intro j _ hj; exact absurd (h1 j) hj
     · simp
-  have h01 : E 0 0 = 0 ∨ E 0 0 = 1 := by
-    have hfac : E 0 0 * (E 0 0 - 1) = 0 := by linear_combination hEE
-    rcases mul_eq_zero.mp hfac with h | h
-    · exact Or.inl h
-    · exact Or.inr (sub_eq_zero.mp h)
-  rcases h01 with hE0 | hE1
+  rcases IsIdempotentElem.eq_zero_or_one hEE with hE0 | hE1
   · have hEzero : E = 0 := by
       ext i j
       rw [h1 i, h1 j]

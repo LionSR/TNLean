@@ -374,86 +374,29 @@ theorem pvbsMultiOpenGroundState_snoc_decomp (q : Fin n → ℂ) (η : Fin n →
       ∑ a ∈ S, pvbsSplitCoeff q η M (S.erase a) {a} •
         pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ := by
   classical
-  have h1empty : ψOpen q η 1 ∅ =
-      EuclideanSpace.single (fun _ : Fin 1 => (0 : Fin (n + 1))) (1 : ℂ) := by
-    ext σ; by_cases h0 : σ 0 = 0
-    · have hσ : σ = fun _ => 0 := funext fun x => by fin_cases x; exact h0
-      subst hσ
-      have hnd : NoDuplicateSpecies (fun _ : Fin 1 => (0 : Fin (n + 1))) :=
-        fun _ _ hx => absurd rfl hx
-      have hset : pvbsSpeciesSet (fun _ : Fin 1 => (0 : Fin (n + 1))) = ∅ := by
-        ext i; simp [pvbsSpeciesSet, (Fin.succ_ne_zero i).symm]
-      simp [pvbsMultiOpenGroundState, hnd, hset, pvbsMultiWeight, pvbsMultiExtParam]
-    · have hne : σ ≠ fun _ => 0 := fun h => h0 (congrFun h 0)
-      have hset : pvbsSpeciesSet σ ≠ ∅ := by
-        obtain ⟨i, hi⟩ := Fin.exists_succ_eq.mpr h0; intro he
-        have : i ∈ pvbsSpeciesSet σ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, 0, hi.symm⟩
-        simp [he] at this
-      simp [pvbsMultiOpenGroundState, hset, hne]
-  have h1sing (a : Fin n) : ψOpen q η 1 {a} =
-      EuclideanSpace.single (fun _ : Fin 1 => a.succ) (1 : ℂ) := by
-    ext σ; by_cases ha : σ 0 = a.succ
-    · have hσ : σ = fun _ => a.succ := funext fun x => by fin_cases x; exact ha
-      subst hσ
-      have hnd : NoDuplicateSpecies (fun _ : Fin 1 => a.succ) :=
-        fun x y _ _ => Subsingleton.elim x y
-      have hset : pvbsSpeciesSet (fun _ : Fin 1 => a.succ) = {a} := by
-        ext i; simp [pvbsSpeciesSet, Fin.succ_inj, eq_comm]
-      simp [pvbsMultiOpenGroundState, hnd, hset, pvbsMultiWeight, pvbsMultiExtParam]
-    · have hne : σ ≠ fun _ => a.succ := fun h => ha (congrFun h 0)
-      have hset : pvbsSpeciesSet σ ≠ {a} := by
-        intro he; have : a ∈ pvbsSpeciesSet σ := he ▸ Finset.mem_singleton_self a
-        obtain ⟨x, hx⟩ := (Finset.mem_filter.mp this).2
-        rw [Subsingleton.elim x 0] at hx; exact ha hx
-      simp [pvbsMultiOpenGroundState, hset, hne]
-  have h1gt {B : Finset (Fin n)} (hB : 1 < B.card) : ψOpen q η 1 B = 0 := by
-    ext σ; simp only [pvbsMultiOpenGroundState, WithLp.ofLp_toLp, PiLp.zero_apply, ite_eq_right_iff]
-    rintro ⟨_, hset⟩
-    have hle : (pvbsSpeciesSet σ).card ≤ 1 :=
-      (Finset.card_le_card_of_injOn Fin.succ (fun i hi => by
-          obtain ⟨x, hx⟩ := (Finset.mem_filter.mp hi).2
-          exact Finset.mem_image.mpr ⟨x, Finset.mem_univ _, hx⟩)
-        (fun _ _ _ _ h => Fin.succ_injective n h)).trans
-        (by simp)
-    rw [hset] at hle; omega
-  have hmSnoc (u : MSpace n M) (c : Fin (n + 1)) :
-      pvbsMultiAppendVec u (EuclideanSpace.single (fun _ : Fin 1 => c) (1 : ℂ)) =
-        pvbsMultiSnocVec u c := by
-    ext σ; obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
-    have h1 : Fin.snoc τ d = Fin.append τ (fun _ : Fin 1 => d) :=
-      (Fin.append_right_eq_snoc τ (fun _ : Fin 1 => d)).symm
-    change pvbsMultiAppendVec u _ (Fin.snoc τ d) = pvbsMultiSnocVec u c (Fin.snoc τ d)
-    rw [h1, pvbsMultiAppendVec_append, ← h1, pvbsMultiSnocVec_snoc]
-    have heq : (fun _ : Fin 1 => d) = (fun _ : Fin 1 => c) ↔ d = c :=
-      ⟨fun h => congrFun h 0, fun h => h ▸ rfl⟩
-    simp [heq]
+  -- A single site carries at most one species, which is read off its label.
+  have hone (B : Finset (Fin n)) (d : Fin (n + 1)) : ψOpen q η 1 B (fun _ => d) =
+      if pvbsSpeciesSet (fun _ : Fin 1 => d) = B then 1 else 0 := by
+    have hnd : NoDuplicateSpecies (fun _ : Fin 1 => d) := fun x y _ _ => Subsingleton.elim x y
+    simp [pvbsMultiOpenGroundState, hnd, pvbsMultiWeight, pvbsMultiExtParam]
+  have hset0 : pvbsSpeciesSet (fun _ : Fin 1 => (0 : Fin (n + 1))) = ∅ := by
+    ext i; simp [pvbsSpeciesSet, (Fin.succ_ne_zero i).symm]
+  have hsetS (a : Fin n) : pvbsSpeciesSet (fun _ : Fin 1 => a.succ) = {a} := by
+    ext i; simp [pvbsSpeciesSet, Fin.succ_inj, eq_comm]
+  ext σ
+  obtain ⟨⟨d, τ⟩, rfl⟩ := (Fin.snocEquiv fun _ : Fin (M + 1) => Fin (n + 1)).surjective σ
+  have h1 : Fin.append τ (fun _ : Fin 1 => d) = Fin.snoc τ d :=
+    Fin.append_right_eq_snoc τ (fun _ : Fin 1 => d)
   rw [pvbsMultiOpenGroundState_append_decomp q η M 1 S]
-  have hfilt : (∑ B ∈ S.powerset, pvbsSplitCoeff q η M (S \ B) B •
-        pvbsMultiAppendVec (ψOpen q η M (S \ B)) (ψOpen q η 1 B)) =
-      ∑ B ∈ S.powerset.filter (fun B => B.card ≤ 1), pvbsSplitCoeff q η M (S \ B) B •
-        pvbsMultiAppendVec (ψOpen q η M (S \ B)) (ψOpen q η 1 B) := by
-    symm; refine Finset.sum_subset (Finset.filter_subset _ _) fun B hB hnot => ?_
-    have hgt : 1 < B.card := by
-      simp only [Finset.mem_filter, hB, true_and, not_le] at hnot; exact hnot
-    rw [h1gt hgt]; ext σ; simp [pvbsMultiAppendVec]
-  have hpart : S.powerset.filter (fun B => B.card ≤ 1) =
-      insert ∅ (S.image fun a => ({a} : Finset (Fin n))) := by
-    ext B; simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_insert, Finset.mem_image]
-    constructor
-    · rintro ⟨hBS, hcard⟩
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcard with h0 | h1
-      · exact Or.inl (Finset.card_eq_zero.mp h0)
-      · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h1
-        exact Or.inr ⟨a, Finset.singleton_subset_iff.mp hBS, rfl⟩
-    · rintro (rfl | ⟨a, ha, rfl⟩)
-      · simp
-      · exact ⟨Finset.singleton_subset_iff.mpr ha, by simp⟩
-  rw [hfilt, hpart, Finset.sum_insert (by simp),
-    Finset.sum_image (fun _ _ _ _ h => Finset.singleton_injective h), Finset.sdiff_empty,
-    show pvbsSplitCoeff q η M S ∅ = 1 by simp [pvbsSplitCoeff, pvbsCrossPhase], one_smul, h1empty,
-    hmSnoc]
-  congr 1; refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sdiff_singleton_eq_erase, h1sing, hmSnoc]
+  simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+  change ∑ B ∈ S.powerset, _ * pvbsMultiAppendVec _ _ (Fin.snoc τ d) =
+    pvbsMultiSnocVec _ 0 (Fin.snoc τ d) +
+      ∑ a ∈ S, _ * pvbsMultiSnocVec _ a.succ (Fin.snoc τ d)
+  simp only [← h1, pvbsMultiAppendVec_append, hone]
+  simp only [h1, pvbsMultiSnocVec_snoc]
+  refine Fin.cases ?_ (fun a => ?_) d
+  · simp [hset0, (Fin.succ_ne_zero _).symm, pvbsSplitCoeff, pvbsCrossPhase]
+  · simp [hsetS, Fin.succ_inj, Finset.sdiff_singleton_eq_erase]
 
 /-- Exact self-inner-product identity `⟪ψ_L(T), ψ_L(T)⟫ = Z_L(T)`. -/
 theorem inner_pvbsMultiOpenGroundState_self (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}

@@ -447,3 +447,21 @@ by Remark~\ref{rem:transfer_pos}.
     $\rho^{(N)}(M)
         =\sum_\kappa\ketbra{\psi_\kappa}{\psi_\kappa}\ge0$.
 \end{proof}
+
+\begin{lemma}[Local purification up to a gauge]\label{thm:gauged_lpdo_is_mpdo}
+    \lean{MPOTensor.IsLPDO.isMPDO_of_gauge}
+    \leanok
+    \uses{def:lpdo,def:mpdo}
+    Let $O$ be an LPDO tensor and let $M^{ij}=X^{-1}O^{ij}X$ for all $i,j$. Then
+    $M$ is an MPDO. More generally, this holds if $M^{ij}=YO^{ij}Z$ with
+    rectangular matrices $Y,Z$ such that $ZY=\Id$
+    \cite[Section~II.B]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:lpdo_is_mpdo}
+    The factors $ZY=\Id$ between neighbouring sites and across the trace cancel,
+    so $\rho^{(N)}(M)=\rho^{(N)}(O)$ for $N\ge1$, which is positive semidefinite
+    by Lemma~\ref{thm:lpdo_is_mpdo}.
+\end{proof}

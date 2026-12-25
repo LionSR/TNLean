@@ -1,0 +1,106 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\input{command}
+
+\title{Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch--P\'erez-Garc{\'\i}a--Cirac}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statements}
+
+Section~III of arXiv:1010.3732 (\path{Papers/1010.3732/paper_v3.tex},
+lines~1380--1392) considers projected entangled pair states whose isometric
+form is
+\begin{align}
+    \mathcal P=\sum_gV_g\otimes\bar V_g\otimes W_g\otimes\bar W_g,
+    \label{eq:spc11_unequal_tensor}
+\end{align}
+with unitary representations $V_g,W_g$ of a finite group that contain every
+irreducible representation at least once. It asserts that these states have
+commuting parent Hamiltonians. Lines~1503--1510 add that the multiplicities
+$D_\alpha$ of the irreducible representations can be changed continuously
+within the set of commuting Hamiltonians.
+
+\section{Counterexample}
+
+Let $G=\mathbb Z_2$ and let the trivial and the sign representation occur on
+every bond with multiplicities $D_0,D_1\ge1$. Up to normalization, the tensor
+(\ref{eq:spc11_unequal_tensor}) is the projection onto configurations of the
+four legs with an even number of legs in the odd sector.
+
+Consider two adjacent $2\times2$ blocks $p,q$ of a torus of width at least
+three. They share one bond $m$. Let $x$ and $y$ denote the labels of the other
+three inner bonds of $p$ and of $q$, and fix all other bonds, those that end at
+the two common sites in the odd sector and the rest in the even sector. The
+tensors allow the configuration $(x,m,y)$ exactly when the three labels of $x$
+lie in one sector $a$, those of $y$ in one sector $b$, and $m$ in the sector
+$a+b+1$. The local ground space of $p$ contains, for each $y$, the sum of the
+allowed vectors $\ket{x,m,y}$ over $x,m$. Every vector in it takes one value on
+all of these. The same holds for $q$ with $x$ and $y$ exchanged.
+
+Fix $x_0$ in the even sector and put
+\begin{align}
+    v=\sum_{m,y\text{ allowed}}\ket{x_0,m,y}.
+    \notag
+\end{align}
+The term of $q$ annihilates $v$. The orthogonal projection of $v$ onto the
+kernel of the term of $p$ is
+\begin{align}
+    w=\sum_yc_{b(y)}\sum_{x,m\text{ allowed}}\ket{x,m,y},
+    \qquad
+    c_1=\frac{D_0}{D_0^4+D_1^4},
+    \qquad
+    c_0=\frac{D_1}{D_0^3D_1+D_1^3D_0}.
+    \label{eq:spc11_unequal_projection}
+\end{align}
+If the two terms commuted, the term of $q$ would annihilate $w$ as well, and $w$
+would take equal values on the two allowed classes with $x=x_0$, that is
+$c_0=c_1$. This is $D_0^2D_1^2=D_1^4$, hence $D_0=D_1$.
+
+\textbf{Conclusion.} For $D_0\ne D_1$ no two positive operators on adjacent
+blocks whose kernels are the block ground spaces commute. This covers the
+projections and every rescaling such as
+$\Lambda(\mathbf 1-X^{\otimes4})\Lambda$ on a plaquette, since the argument uses
+only the kernels.\footnote{Results:
+    \leanid{TNLean.PEPS.not_commute_place_torusLabelledPlaquetteParent_of_card_ne},
+    \leanid{TNLean.PEPS.evenSiteTensor_eq_average} and
+    \leanid{TNLean.PEPS.mulVec_eq_zero_of_commute_of_projection}.}
+
+\section{What remains true}
+
+For the regular representation the parent Hamiltonian commutes
+(arXiv:1001.3807, Theorem~6.12;
+\path{docs/paper-gaps/scp10_g_isometric_commuting_parent_hamiltonian.tex}).
+The two-qubit model of lines~1512--1532 is correct as well: its two terms
+commute for every $\theta$. What fails is the extension to overlapping
+plaquettes.
+
+The sentence in lines~1534--1537, that all representations containing every
+irreducible representation give one phase, loses its printed proof. It is not
+refuted here.
+
+\textbf{Remark, by hand and not formalized.} The bond sectors of the state are
+the closed loop configurations of the square lattice, and in the squared norm an
+occupied bond has weight $D_1/D_0$. This is the high-temperature expansion of
+the square-lattice Ising model with $\tanh\beta=D_1/D_0$, which is critical at
+$\sqrt2-1\approx0.414$. Exchanging the two sectors replaces the ratio by its
+inverse. Ratio $1/2$ lies on the same side as ratio $1$, the toric code, and
+ratio $1/3$ on the other side. This makes the assertion of one phase doubtful
+from $D_1=3D_0$ on.
+
+\section{Verdict}
+
+The assertion that the parent Hamiltonian at the isometric point commutes for
+every representation containing all irreducible representations is false. The
+counterexample is formalized for every pair $D_0\ne D_1$, both positive. No
+statement of the blueprint relies on the printed assertion.
+
+\end{document}

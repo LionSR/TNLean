@@ -95,7 +95,9 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
+- [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
 - [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, open): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
+- [`cpgsv21_period_divides_bond_dimension`](cpgsv21_period_divides_bond_dimension.tex) (false source, resolved): The Period of an Irreducible Transfer Map and the Bond Dimension in CPGSV21
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
 - [`cpgsv21_pvbs_threshold`](cpgsv21_pvbs_threshold.tex) (false source, resolved): Critical Parameters and Boundary Localization in the One-Species PVBS Chain
 - [`cpgsv21_short_range_parent_gap`](cpgsv21_short_range_parent_gap.tex) (false source, resolved): A Gapless Short-Range Parent Hamiltonian of a Canonical MPS
@@ -107,12 +109,15 @@ notes, are in the QICLean repository and are published at
 - [`rmp_honeycomb_cluster_peps`](rmp_honeycomb_cluster_peps.tex) (local correction, resolved): The Honeycomb Cluster State: Sign of the Parent Hamiltonian
 - [`rmp_kitaev_chain_bosonic_scope`](rmp_kitaev_chain_bosonic_scope.tex) (scope restriction, resolved): Kitaev Chain: Fermionic $\mathbb{Z}_2$-Graded Matrix Product States and Graded Injectivity
 - [`rmp_majumdar_ghosh_tensor_gap`](rmp_majumdar_ghosh_tensor_gap.tex) (local correction, resolved): Source-Notation Gap: The Majumdar–Ghosh Example Tensor
+- [`rmp_mixed_symmetry_path_scope`](rmp_mixed_symmetry_path_scope.tex) (scope restriction, open): Time Reversal and Reflection: Invariance of the Classes along a Path of Tensors
 - [`rmp_nonperiodic_bnt_comparison_inputs`](rmp_nonperiodic_bnt_comparison_inputs.tex) (clarification, resolved): From an Arbitrary Tensor to a Basis of Normal Tensors
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness
 - [`rmp_peps_examples_small_torus`](rmp_peps_examples_small_torus.tex) (scope restriction, resolved): Two-Dimensional PEPS Examples: Tori of Width Two
 - [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
+- [`rmp_peps_transfer_fixed_points_scope`](rmp_peps_transfer_fixed_points_scope.tex) (scope restriction, open): The Number of Fixed Points of the Transfer Operator of a Topological PEPS
+- [`rmp_reflection_unitary_gauge`](rmp_reflection_unitary_gauge.tex) (local correction, resolved): Reflection Symmetry: The Gauge Is Unitary Only in the Balanced Canonical Form
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation
 - [`rmp_spt_fixed_point_tensor`](rmp_spt_fixed_point_tensor.tex) (false source, resolved): SPT Fixed Points: The Printed Tensor Is Not Normal
@@ -122,6 +127,7 @@ notes, are in the QICLean repository and are published at
 ## De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product states: theory and applications*, arXiv:1708.00029
 
 - [`dccsp17_blocking_peripheral_roots`](dccsp17_blocking_peripheral_roots.tex) (local correction, resolved): Peripheral Roots after Blocking a Periodic Tensor
+- [`dccsp17_errata`](dccsp17_errata.tex) (local correction, resolved): Errata for "Irreducible Forms of Matrix Product States"
 - [`dccsp17_normal_canonical_irreducible_form_weights`](dccsp17_normal_canonical_irreducible_form_weights.tex) (clarification, resolved): Phase-Normalized Weights in the Normal-Canonical Implication to Irreducible Form
 - [`dccsp17_orbit_phase_wraparound`](dccsp17_orbit_phase_wraparound.tex) (local correction, resolved): Wraparound in the Orbit-Phase Telescoping Product
 - [`dccsp17_periodic_overlap_route_alignment`](dccsp17_periodic_overlap_route_alignment.tex) (scope restriction, resolved): Proof-Route Alignment for the Periodic Overlap Dichotomy (de las Cuevas–Cirac–Schuch–Pérez-García)
@@ -154,10 +160,13 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
+- [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
+- [`spc11_unequal_multiplicity_parent_commutation`](spc11_unequal_multiplicity_parent_commutation.tex) (false source, resolved): Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch–Pérez-García–Cirac
 - [`spc11_uniform_gap_injective_scope`](spc11_uniform_gap_injective_scope.tex) (scope restriction, resolved): Uniform Parent-Hamiltonian Gaps for Compact Normal Families
 
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
@@ -282,6 +291,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_same_phase_circuit_normal_case`](mswc24_same_phase_circuit_normal_case.tex) (scope restriction, resolved): Circuits Between States in the Same Phase: the Normal Case
 - [`mswc24_same_phase_compatible_seed`](mswc24_same_phase_compatible_seed.tex) (scope restriction, resolved): Compatible Coherent Seeds and Non-Normal State Conversion
 - [`mswc24_sequential_factorization_positive_block_length`](mswc24_sequential_factorization_positive_block_length.tex) (local correction, resolved): Sequential Factorization of the Blocked Isometry: Positive Block Length
+- [`mswc24_supplement_errata`](mswc24_supplement_errata.tex) (false source, resolved): Four Slips in the Supplemental Material of the Log-Depth Preparation Paper
 - [`mswc24_tree_measurement_scope`](mswc24_tree_measurement_scope.tex) (scope restriction, resolved): The Tree Circuit with Measurements: Rounds, Registers, and Chain Length
 - [`mswc24_tree_mera_scope`](mswc24_tree_mera_scope.tex) (scope restriction, resolved): The Tree Circuit as a Multiscale Network: Two-Site Injectivity and Chain Length
 - [`mswc24_zero_subleading_spectrum_endpoint`](mswc24_zero_subleading_spectrum_endpoint.tex) (local correction, resolved): Exact Preparation at a Zero Subleading Transfer Spectrum
@@ -289,7 +299,7 @@ notes, are in the QICLean repository and are published at
 ## Piroli, Styliaris, Cirac, *Quantum circuits assisted by local operations and classical communication: transformations and phases of matter*, arXiv:2103.13367; Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled multiqubit states*, arXiv:quant-ph/0501096
 
 - [`psc21_adaptive_channel_round_scope`](psc21_adaptive_channel_round_scope.tex) (scope restriction, resolved): Finite Adaptive Local Channels and Source Protocol Blocks
-- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward
+- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward; maintained in QICLean
 - [`psc21_mps_classification_scope`](psc21_mps_classification_scope.tex) (scope restriction, resolved): Translation-Invariant MPS and the Trivial Phase under Circuits with Measurements: One Direction
 - [`psc21_physical_port_simulation_scope`](psc21_physical_port_simulation_scope.tex) (scope restriction, resolved): Physical-Port Simulation of Bounded Register Channels
 - [`ssvcw05_sequential_bond_upper_bound_scope`](ssvcw05_sequential_bond_upper_bound_scope.tex) (scope restriction, resolved): Bond Dimensions of the Successive Decompositions and Minimal Resources

@@ -91,7 +91,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
     exists_norm_mpvExpectation_mul_sub_mul_le hL1 hL hA hρ hρfix hρtr hmax hr hr1.le hM
   have hr0 : 0 ≤ r := (norm_nonneg _).trans hr.le
   refine ⟨2 * M ^ 2 + C * (2 * (1 / (1 - r))), ?_, ?_⟩
-  · have : 0 < 1 - r := by linarith
+  · have := sub_pos.2 hr1
     positivity
   intro w Δ n N hw hwΔ hn hne X hX hXM c γ hc
   set χ : MPVSpace (Fin d) N := ((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N
@@ -102,10 +102,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
   have hnorm : ∀ k, ‖Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) (Xk k)‖ ≤ M := fun k ↦
     (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ X).trans hXM
   set f : ℕ → ℝ := fun j ↦ (if j = 0 then 2 * M ^ 2 else 0) + C * (r ^ j + r ^ (n - j))
-  have hf : ∀ j, 0 ≤ f j := fun j ↦ by
-    simp only [f]
-    have : 0 ≤ (if j = 0 then 2 * M ^ 2 else 0) := by split_ifs <;> positivity
-    positivity
+  have hf : ∀ j, 0 ≤ f j := fun j ↦ by simp only [f]; split_ifs <;> positivity
   have hmain := MPSPreparation.norm_sub_inner_smul_sq_le (fun k ↦ Matrix.toEuclideanLin (Xk k))
     (fun k ↦ Matrix.isSymmetric_toEuclideanLin_iff.mpr
       (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hX)) hχ c hc f hf
@@ -115,20 +112,19 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
       have : 0 ≤ C * (r ^ 0 + r ^ n) := by positivity
       linarith)
     (fun k l hkl ↦ by
-      obtain ⟨j, hj⟩ : ∃ j, l.val = k.val + j :=
-        ⟨l.val - k.val, by have := Fin.lt_def.mp hkl; omega⟩
-      have hj1 : 1 ≤ j := by have := Fin.lt_def.mp hkl; omega
-      have hjn : j < n := by have := l.isLt; omega
-      have hjk : l.val - k.val = j := by omega
-      rw [hjk]
+      have hkl' := Fin.lt_def.mp hkl
+      have hln := l.isLt
+      set j := l.val - k.val with hjdef
+      have hj : l.val = k.val + j := by omega
       -- Both gaps between the two windows on the ring have at least as many sites as blocks.
       have hgap : ∀ i, 1 ≤ i → i + w ≤ i * Δ := fun i hi ↦ by nlinarith
       set p := k.val * Δ
       set q := l.val * Δ with hq
       have hqp : q = p + j * Δ := by rw [hq, hj, Nat.add_mul]
-      have hnj : (n - j) * Δ + j * Δ = n * Δ := by rw [← Nat.add_mul, Nat.sub_add_cancel hjn.le]
+      have hnj : (n - j) * Δ + j * Δ = n * Δ := by
+        rw [← Nat.add_mul, Nat.sub_add_cancel (by omega)]
       have hlast := (hwin l).2
-      have hg1 := hgap j hj1
+      have hg1 := hgap j (by omega)
       have hh1 := hgap (n - j) (by omega)
       set g := j * Δ - w
       set h := N - q - w
@@ -136,18 +132,7 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
       have hpos : p + (w + g) = q := by omega
       have hcl := hclus w X X hXM hXM p g h N hN (by omega) (by omega)
       simp only [hpos] at hcl
-      have hcov : ⟪χ, Matrix.toEuclideanLin (Xk k) (Matrix.toEuclideanLin (Xk l) χ)⟫_ℂ -
-          ⟪χ, Matrix.toEuclideanLin (Xk k) χ⟫_ℂ * ⟪χ, Matrix.toEuclideanLin (Xk l) χ⟫_ℂ =
-          mpvExpectation A N
-              (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow p (by omega)) X *
-                ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow q (by omega)) X) -
-            mpvExpectation A N
-                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow p (by omega)) X) *
-              mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-                (ManyBody.chainWindow q (by omega)) X) := by
-        rw [← Matrix.toEuclideanLin_mul_apply]
-        rfl
-      rw [hcov]
+      rw [← Matrix.toEuclideanLin_mul_apply]
       refine hcl.trans ?_
       have e1 : r ^ g ≤ r ^ j := pow_le_pow_of_le_one hr0 hr1.le (by omega)
       have e2 : r ^ (h + p) ≤ r ^ (n - j) := pow_le_pow_of_le_one hr0 hr1.le (by omega)
