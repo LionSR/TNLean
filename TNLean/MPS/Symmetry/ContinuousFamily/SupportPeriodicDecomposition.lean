@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+import QICLean.Analysis.Isometry.SupportedIsometricCompression
 public import TNLean.MPS.CanonicalForm.Definitions
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.Tensor.IsometricBondCompression
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
+import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportCompression
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Transfer.Spectrum.GaugePhase

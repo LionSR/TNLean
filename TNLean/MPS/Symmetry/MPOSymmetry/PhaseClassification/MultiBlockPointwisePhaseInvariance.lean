@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching

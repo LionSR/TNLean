@@ -3620,14 +3620,10 @@ involve no boundary.
 - **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453.
 - **Sanctioned constructions:** `MPSTensor.SymmetricGappedInteractionPath.reverse`,
   `MPSTensor.SymmetricGappedInteractionPath.trans`,
-  `normalizedBondFixedPointGappedPath` (the path between the direct-sum
-  fixed points built from the normalized interpolating bond),
-  `MPSTensor.canonicalInjectiveGappedPath`, and
-  `MPSTensor.polarGappedInteractionPath`.
-  `exists_symmetricGappedInteractionPath_of_cohomologous_fixedPoint`
-  supplies a path on a common physical space after rephasing unitary
-  virtual actions with cohomologous factor systems. The first fixed-point
-  physical action is preserved. The canonical construction uses a
+  `MPSTensor.canonicalInjectiveGappedPath`,
+  `MPSTensor.polarGappedInteractionPath`, and
+  `MPSTensor.commonPhysicalInjectiveGappedPath` (the path between two injective
+  tensors with the same virtual factor system). The canonical construction uses a
   continuous one-site injective tensor path with fixed unitary symmetry up to
   virtual gauge. The polar construction starts from an injective tensor whose
   covariance is expressed by unitary bond conjugation; it joins its canonical
@@ -3651,17 +3647,6 @@ involve no boundary.
   the smaller interaction has a uniform gap and the periodic zero modes
   are common. Endpoint commutation with the fixed on-site representation
   suffices for symmetry of the entire path.
-
-- **Weighted canonical endpoints:** `weightedMatrixUnitParentComparisonPath`
-  compares each fixed normalized-bond interaction with the canonical parent
-  of its weighted matrix-unit tensor. The local operator inequality and the
-  shared nonzero periodic ground line hold even when coefficients vanish.
-  `weightedCanonicalFixedPointGappedPath` concatenates the two endpoint
-  comparisons with the continuous bond path. It concerns unitary virtual
-  summands with a common factor system on the common direct-sum physical
-  space; arbitrary isometric tensors still require a separate endpoint
-  identification. Neither construction assumes continuity of the canonical
-  projections as the interpolation parameter varies.
 
 ### `MPSTensor.IsSameSymmetricGappedPhase`
 
@@ -3692,95 +3677,40 @@ involve no boundary.
   (`TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateCohomology.lean`). This class
   is defined along a sequence of rings and an ultrafilter; its independence of
   them is proved only for normal tensors.
+- **Common physical space:** `MPSTensor.RelatedInCommonPhysicalSpace R`
+  (`TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`) blocks a common
+  number of sites, includes the two physical representations, up to characters
+  of modulus one, as orthogonal subrepresentations of one representation, and
+  asks for the relation `R` between the two included tensors.
 
-### Independent symmetric phases within exact MPS families
+### `MPSTensor.IsSamePointwiseExactMPSGappedPhase`
 
-- **Declarations:** `MPSTensor.ExactMPSGroundPath`,
-  `MPSTensor.IsSameExactMPSGappedPhase`, and `MPSTensor.SamePositiveMpvRay`.
-- **Defined in:** `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
-- **Meaning:** the endpoint tensors are blocked by one common positive length
-  and included isometrically, with their whole physical spaces as orthogonal
-  summands, into a common unitary representation. Each blocked endpoint
-  action may be multiplied by a
-  unit-modulus character. An independent symmetric gapped interaction path
-  joins their canonical two-site parents. A continuous finite-dimensional
-  tensor family represents the unique periodic ground lines for every
-  $N\ge2$, and has a positive-dimensional one-site injective representative
-  of its positive-length vector rays at every parameter. The representative's
-  bond dimension may vary; the ambient tensor dimension stays fixed.
-- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453, and
-  Section II.F.2, lines 930–954. This is the continuous exact MPS regime;
-  it does not describe every symmetric gapped Hamiltonian path.
-- **Sanctioned bridges:** parameter reversal proves symmetry of the phase
-  condition. `MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous`
-  constructs the phase condition for one-site injective tensors with exact
-  physical symmetries and cohomologous actual invertible virtual factors.
-  It derives orthogonal physical inclusions and an exact MPS ground
-  realization of the full polar and fixed-point path. Unitary virtual
-  actions are obtained by preparation rather than assumed.
-  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
-  condition under nonzero scalar rescaling and invertible bond conjugation.
-  `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
-  derives endpoint cohomology for a continuous one-site injective tensor path
-  of fixed positive bond dimension and exact symmetry, without a supplied
-  virtual path or a finiteness assumption on the group.
-  `ProjectiveRepresentation.exists_unitary_compression`
-  preserves the factor system on a supplied invariant nonzero bond subspace.
-  `MPSTensor.IsSameExactMPSGappedPhase.toPointwise` forgets the continuous
-  ambient tensor realization into `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
-  and `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo` delegates directly
-  to `MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo` without
-  passing through fixed-bond or continuous-realization stepping stones.
-  `MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family`
-  proves local cohomology invariance for a supplied continuous unital ambient
-  tensor family with one-dimensional adjoint fixed space at the base parameter.
-  Its pointwise normalized stationary densities need no continuity assumption:
-  `MPSTensor.exists_open_continuousOn_stationaryDensity_of_unital` derives local
-  continuity and uniqueness. Actual virtual actions commute with the compressed
-  stationary density by uniqueness. Minimal support dimensions may vary;
-  support frames and virtual actions need no continuity, and no projective
-  action on the complementary bond space is required. Injectivity is required
-  only at the base parameter. The more general
-  `MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density`
-  uses supplied continuous locally unique stationary data without unitality.
-- **Caveat:** the relation contains no virtual representation, factor system,
-  or continuous canonical bond data. Its converse, the cohomology obstruction
-  `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through
-  changes of minimal bond dimension. The continuous-ambient-tensor hypothesis of
-  `MPSTensor.ExactMPSGroundPath` is now removed by the source-faithful pointwise
-  predicates `MPSTensor.PointwiseExactMPSGroundPath` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` in
-  `TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase.lean`, with full
-  classification `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous`
-  and `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character`
-  (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
-  the obstruction to using raw tensor continuity alone is documented in
-  `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
-
-### Symmetric gapped phases
-
-- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
-  `MPSTensor.SymmetricGappedInteractionPath` and
-  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Declarations:** `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
+  `MPSTensor.PointwiseExactMPSGroundPath`, `MPSTensor.ExactMPSGroundPath` and
+  `MPSTensor.SamePositiveMpvRay`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
-  `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean` and
-  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
-- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
-  includes the two physical representations, up to characters of modulus one,
-  as orthogonal subrepresentations of one representation, and asks for the
-  relation `R` between the two included tensors. For the symmetric gapped
-  phase, `R` says that the two-site parent interactions are joined by a
-  continuous path of symmetric interactions with a gap on the
-  rings of `N ≥ 2` sites bounded below uniformly.
-- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
+- **Meaning:** the relation of a common physical space in which the canonical
+  two-site parents are joined by a symmetric gapped path whose unique ground
+  lines, at every parameter and on every ring of at least two sites, are spanned
+  by the periodic vectors of one-site injective tensors of bounded bond
+  dimension (`PointwiseExactMPSGroundPath`). The tensors need not depend
+  continuously on the parameter. `ExactMPSGroundPath` is the stronger statement
+  that a continuous tensor family of fixed bond dimension represents the ground
+  lines; the constructed paths have it.
+- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 404–466, and
+  Section II.F.2, lines 923–991. The comparison clause by clause is in
+  `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`.
 - **Sanctioned bridges:**
-  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
-  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
-  `MPSTensor.IsSameExactMPSGappedPhase` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
-  other relations `R`.
-- **Caveat:** nothing is asked of the ground states inside the path.
+  `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous` is the
+  classification by the class in $H^2(G,\mathbb C^\times)$, for injective tensors
+  and characters of modulus one.
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase.isSameSymmetricGappedPhase`
+  forgets the ground states.
+- **Caveat:** the relation contains no virtual representation, factor system, or
+  continuous canonical bond data. For ground states that need not be matrix
+  product states use `MPSTensor.IsSameSymmetricGappedPhase`.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
