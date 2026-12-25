@@ -12,13 +12,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In each matrix entry, regroup the finite product according to
-    $r=nk+j$:
-    \[
-        \prod_{r<Nk}Q_{\sigma(r),\tau(r)}
-        =\prod_{n<N}\prod_{j<k}Q_{\sigma(nk+j),\tau(nk+j)}.
-    \]
-    Empty products give the same identity when $N=0$ or $k=0$.
+    In each matrix entry, regroup the finite product by $r=nk+j$ with $n<N$ and $j<k$.
+    Empty products give the identity when $N=0$ or $k=0$.
 \end{proof}
 
 \begin{definition}[Blocked physical actions on positive chains]
@@ -39,16 +34,11 @@
         MPOTensor.FiniteChainOperatorSymmetry.blockedTransposeWithPhysicalMatrix_eq}
     \leanok
     \uses{def:mpu_blocked_physical_positive_actions,def:mpu_distinguished_physical_matrix_actions,def:mpu_blocked_finite_chain_symmetry,lem:mpu_sitewise_matrix_regrouping}
-    For every $k\geq0$, these actions are exactly
-    \[
-        X\longmapsto (Q^{\otimes k})^{\otimes N}
-        X^\dagger (Q^{\otimes k})^{\otimes N},
-        \qquad
-        X\longmapsto (Q^{\otimes k})^{\otimes N}
-        X^{\mathsf T}(Q^{\otimes k})^{\otimes N},
-    \]
-    with applicable lengths $N>0$. On the operators of a blocked tensor $B_k(U)$, whose
-    heavy lines are $k$ sites, they act letter by letter:
+    For every $k\geq0$, these actions take $X$ to
+    $(Q^{\otimes k})^{\otimes N}X^\dagger (Q^{\otimes k})^{\otimes N}$ and
+    $(Q^{\otimes k})^{\otimes N}X^{\mathsf T}(Q^{\otimes k})^{\otimes N}$,
+    with applicable lengths $N>0$. On a blocked tensor $B_k(U)$, whose
+    heavy lines are $k$ sites, they are
     \begin{tnmath}
         \[ \tn{ B_k(U) : mpo, gray, physical[heavy] } \longmapsto \tn{ Q^{\otimes k} : gate, green, physical[heavy] \\ B_k(U)^\sharp : mpo, gray, physical[heavy] \\ Q^{\otimes k} : gate, green, physical[heavy] }, \qquad
             \tn{ B_k(U) : mpo, gray, physical[heavy] } \longmapsto \tn{ Q^{\otimes k} : gate, green, physical[heavy] \\ B_k(U)^{\mathsf t} : mpo, gray, physical[heavy] \\ Q^{\otimes k} : gate, green, physical[heavy] }, \]
@@ -58,11 +48,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Regroup the sitewise matrix as
-    $Q^{\otimes Nk}=(Q^{\otimes k})^{\otimes N}$ in canonical blocked
-    coordinates. Reindexing commutes with multiplication, adjunction
-    and transposition. The prescribed positive applicable lengths
-    agree on both sides even when $k=0$.
+    Lemma~\ref{lem:mpu_sitewise_matrix_regrouping}; reindexing commutes with multiplication, adjunction
+    and transposition. The applicable lengths are $N>0$
+    on both sides, also when $k=0$.
 \end{proof}
 
 \begin{lemma}[Blocked path transport for a physical involution]
@@ -102,9 +90,8 @@
 \begin{proof}\leanok
     The blocked matrix $Q^{\otimes k}$ is again a unitary involution
     with the required adjunction, transposition or reality property.
-    If $A=(Q^{\otimes k})^{\otimes N}$, then $A^2=I$, and
-    $AX^\dagger A=X$ is equivalent to $(AX)^\dagger=AX$ in the
-    self-adjoint case,
+    If $A=(Q^{\otimes k})^{\otimes N}$, then $A^2=I$. For self-adjoint $A$, the invariance of $X$ is the
+    self-adjointness of $AX$,
     \begin{tnmath}
         \[ \tn{ A : gate, green, wide=3 & & \\ X^\dagger : gate, gray, wide=3 & & \\ A : gate, green, wide=3 & & } = \tn{ X : gate, gray, wide=3 & & }
             \quad\Longleftrightarrow\quad
@@ -134,8 +121,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Regrouping the factors in $Q^{\otimes Nk}$ gives
-    $(Q^{\otimes k})^{\otimes N}$. Reindexing by the real configuration
+    Use Lemma~\ref{lem:mpu_sitewise_matrix_regrouping}. Reindexing by the real configuration
     permutation preserves matrix multiplication, adjunction, transposition,
     and conjugation. Since $k>0$, $Nk>0$ if and only if $N>0$.
 \end{proof}
@@ -202,12 +188,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $Q$ is unitary and $Q^2=I$, output multiplication gives
-    \[
-        U\text{ is an MPU}\quad\Longleftrightarrow\quad
-        QU\text{ is an MPU},
-    \]
-    and the same equivalence holds for $V$. After attaching an identity
+    Since $Q$ is unitary and $Q^2=I$, $U$ is an MPU if and only if $QU$ is, and the same holds for $V$. After attaching an identity
     ancilla, the matrix $Q\otimes I_x$ has the same required properties:
     \begin{tnmath}
         \[ \tn{ Q & | \\ Q & | } = \tn{ | & | }, \qquad \tn{ Q & | \\ \mathcal U & + } = \tn{ Q\mathcal U & + }. \]
@@ -242,18 +223,12 @@
 \begin{proof}\leanok
     \uses{lem:mpu_common_ancilla_swap_comparison,lem:mpu_physical_matrix_canonical_blocking,lem:mpu_blocked_physical_positive_action_identities,lem:mpu_ancilla_output_action,lem:on_site_tensor_pow_mul,thm:mpu_continuous_involutive_left_action,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
     Apply Lemma~\ref{lem:mpu_common_ancilla_swap_comparison} to the
-    common positive ancilla and blocking witnesses. Since
-    $\mathbb S$ is unitary and $\mathbb S^2=I$,
+    common positive ancilla and blocking witnesses. Since $\mathbb S$ is unitary and
     \begin{tnmath}
         \[ \tn{ \times & \\ \times & } = \tn{ | & | }, \]
     \end{tnmath}
-    we have
-    \[
-        \mathcal U\text{ is an MPU}\quad\Longleftrightarrow\quad
-        \widetilde{\mathcal U}\text{ is an MPU},
-    \]
-    and the same holds for $\mathcal V$. These are precisely the remaining
-    endpoint conditions in the labelled equivalence relation.
+    $\mathcal U$ is an MPU if and only if $\widetilde{\mathcal U}$ is, and the same holds for $\mathcal V$. These are the
+    remaining endpoint conditions of the labelled equivalence.
 \end{proof}
 
 \begin{definition}[Finite families of the three source examples]
@@ -291,7 +266,6 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_labelled_swap_equivalence}
-    Specialize the three general comparisons to each of the nine ordered
-    pairs of source tensors. The transformed tensors are the one-sided
-    swaps from their defining formulas.
+    Lemma~\ref{thm:mpu_labelled_swap_equivalence} for each of the nine ordered
+    pairs; $\widetilde{\mathcal A}_i=\mathbb S\mathcal A_i$ by definition.
 \end{proof}
