@@ -1276,28 +1276,35 @@ tensors.
 
 \begin{lemma}[Projection, sum, and separation of padded interactions]
     \label{thm:open_knabe_padding_properties}
-    \lean{MPSTensor.hamiltonian_restrict_parentChainInteraction_val_eq,
-        MPSTensor.isStarProjection_hamiltonian_restrict_parentChainInteraction_val_eq,
-        MPSTensor.commute_hamiltonian_restrict_parentChainInteraction_of_oriented_separation,
-        MPSTensor.sum_hamiltonian_restrict_parentChainInteraction_val_eq}
+    \lean{ManyBody.Interaction.isStarProjection_chainTranslates_term,
+        ManyBody.Interaction.commute_chainTranslates_term_of_add_le,
+        ManyBody.Interaction.hamiltonian_restrict_chainTranslates_val_eq,
+        ManyBody.Interaction.isStarProjection_hamiltonian_restrict_chainTranslates_val_eq,
+        ManyBody.Interaction.commute_hamiltonian_restrict_chainTranslates_of_oriented_separation,
+        ManyBody.Interaction.sum_hamiltonian_restrict_chainTranslates_val_eq}
     \leanok
-        The padded interactions are
+    Let $h$ be an orthogonal projection on $R\geq1$ consecutive sites, let
+    $h_i^{(N)}$ be its translate to the sites $i,\ldots,i+R-1$ of the open
+    chain of $N$ sites, and let $H^{\mathrm{open}}_N(h)=\sum_{i=0}^{N-R}h_i^{(N)}$.
+    The padded interactions, for $s\in\mathbb Z/P\mathbb Z$ with representative
+    $\bar s\in\{0,\ldots,P-1\}$, are
     \begin{align}
         \widetilde h_s & =
         \begin{cases}
-            h_{\bar s}^{(N,R)}(A), & \bar s+R\leq N, \\
-            0,                     & \bar s+R>N.
+            h_{\bar s}^{(N)}, & \bar s+R\leq N, \\
+            0,                 & \bar s+R>N.
         \end{cases}
         \label{eq:open_knabe_padding}
     \end{align}
     Every $\widetilde h_s$ is an orthogonal projection. If $R\leq e$ and
     $e+R\leq P$, then $\widetilde h_s\widetilde h_{s+e}
         =\widetilde h_{s+e}\widetilde h_s$ for every $s$. If $N\leq P$,
-    $\sum_s\widetilde h_s=H^{\mathrm{open}}_{N,R}(A)$.
+    $\sum_s\widetilde h_s=H^{\mathrm{open}}_N(h)$.
+    For $h=h_R(A)$ this is $H^{\mathrm{open}}_{N,R}(A)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:transported_es_local_projections,lem:transported_es_nonoverlap_positive,thm:physical-outside-window-martingale-cancellation}
-    Each term is a local projection or zero. At the stated separation,
+    \uses{lem:open_local_interaction_sum_properties}
+    Each term is a translate of $h$ or zero. At the stated separation,
     either $\bar s+R\leq\overline{s+e}$ or
     $\overline{s+e}+R\leq\bar s$. When both terms are active, their
     nonwrapping intervals are disjoint, so the local terms commute.
@@ -1307,16 +1314,15 @@ tensors.
 
 \begin{lemma}[Clipped windows of padded interactions]
     \label{thm:open_knabe_clipped_windows}
-    \lean{MPSTensor.cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_zero_or_interval,
-        MPSTensor.cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticForm_gap}
+    \lean{ManyBody.Interaction.cyclicWindowSum_hamiltonian_restrict_chainTranslates_eq_zero_or_interval,
+        ManyBody.Interaction.cyclicWindowSum_hamiltonian_restrict_chainTranslates_quadraticForm_gap}
     \leanok
-        Let $m>0$, $N\geq R>0$, and $P=N+2m$. Put
+    Let $m>0$, $N\geq R>0$, and $P=N+2m$. Put
     $A_s=\sum_{q=0}^{m-1}\widetilde h_{s+q}$. Each $A_s$ is zero or the
-    range-$R$ open Hamiltonian on an interval $[n-W,n)$, extended by the
-    identity on the remaining sites, with
+    sum of the translates of $h$ inside an interval $[n-W,n)$, with
     $R\leq W\leq m+R-1$ and $W\leq n\leq N$.
-    If every nonzero eigenvalue of every open Hamiltonian on
-    $R\leq W\leq m+R-1$ sites is at least $\gamma>0$, then
+    If every nonzero eigenvalue of $H^{\mathrm{open}}_W(h)$ is at least
+    $\gamma>0$ for $R\leq W\leq m+R-1$, then
     $A_s^2\geq\gamma A_s$ for every $s$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1332,82 +1338,90 @@ tensors.
 
 \begin{lemma}[An open-chain finite-size gap criterion]
     \label{thm:open_finite_range_knabe_gap}
-    \lean{MPSTensor.hamiltonian_parentChainInteraction_gap_of_finite_open_gaps}
+    \lean{ManyBody.Interaction.hamiltonian_chainTranslates_gap_of_finite_open_gaps}
     \leanok
-    \uses{def:open_parent_hamiltonian_es}
-    Let $1\leq R\leq m$, and suppose that every nonzero eigenvalue of
-    every range-$R$ open parent Hamiltonian on $R\leq W\leq m+R-1$ sites is
-    at least $\gamma$. By the cyclic finite-range inequality
+    Let $1\leq R\leq m$, let $h$ be an orthogonal projection on $R$
+    consecutive sites, and suppose that every nonzero eigenvalue of
+    $H^{\mathrm{open}}_W(h)$ is at least $\gamma$ for $R\leq W\leq m+R-1$. By the cyclic finite-range inequality
     derived in \cite{gap:knabe88_finite_range_coefficient} (rather than the
     printed periodic nearest-neighbor criterion), if $m\gamma>(R-1)^2$, then
     \begin{align}
         \delta & =\frac{m\gamma-(R-1)^2}{m-R+1}>0,
         \label{eq:open_finite_range_knabe_delta}
     \end{align}
-    and every nonzero eigenvalue of $H^{\mathrm{open}}_{N,R}(A)$ is at
+    and every nonzero eigenvalue of $H^{\mathrm{open}}_N(h)$ is at
     least $\delta$ for every $N\geq R$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:open_knabe_padding_properties,thm:open_knabe_clipped_windows,thm:finite_range_cyclic_knabe,lem:quadratic_form_to_norm_bound}
     For each physical volume $N$, with period $P=N+2m$,
-    the padded projections have sum $H^{\mathrm{open}}_{N,R}(A)$ and
+    the padded projections have sum $H^{\mathrm{open}}_N(h)$ and
     satisfy the separated commutation hypothesis. Every cyclic window
     satisfies $A_s^2\geq\gamma A_s$. The cyclic inequality therefore gives
-    $(H^{\mathrm{open}}_{N,R}(A))^2\geq\delta H^{\mathrm{open}}_{N,R}(A)$
+    $(H^{\mathrm{open}}_N(h))^2\geq\delta H^{\mathrm{open}}_N(h)$
     with $\delta$ as in~(\ref{eq:open_finite_range_knabe_delta}).
     For a positive operator this quadratic-form estimate bounds the nonzero
     eigenvalues from below by $\delta$.
 \end{proof}
 
-\begin{lemma}[Persistence of gaps on finitely many open intervals]
-    \label{thm:open_gap_bounded_volume_continuity}
-    \lean{MPSTensor.eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume,
-        MPSTensor.eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bounded_volumes}
+\begin{lemma}[Persistence of a gap when the kernel does not shrink]
+    \label{thm:gap_persistence_kernel_dimension}
+    \lean{ManyBody.eventually_hasGapAboveKernel_of_finrank_ker_le}
     \leanok
-    Let $A_x^j$ be continuous block tensors with positive bond
-    dimensions. Suppose their length-$S$ word tuples span the product matrix
-    algebra at every parameter, where $S>0$, and put
-    $B_x=\bigoplus_j\mu_j(x)A_x^j$, with every weight nonzero.
-    Fix $R\geq S+1$ and a finite upper volume $M$.
-    As in the finite-volume continuity step of
-    \cite[Appendix~A, lines~2575--2578]{Schuch2011Phases}, with no continuity
-    of the weights required, if at $x_0$ every nonzero eigenvalue of the
-    open Hamiltonian on every $R\leq N\leq M$ is at least $\gamma$, then
-    for every $\delta<\gamma$ every nonzero eigenvalue of these open
-    Hamiltonians is at least $\delta$ for all $x$ in some neighborhood of
-    $x_0$ (and the same assertion holds for one fixed $N\geq R$).
+    Let $H_x\geq0$ be matrices on a finite-dimensional space, continuous at
+    $x_0$, with $\dim\ker H_x\geq\dim\ker H_{x_0}$ for all $x$ near $x_0$. If
+    every nonzero eigenvalue of $H_{x_0}$ is at least $\gamma$, then for every
+    $\delta<\gamma$ every nonzero eigenvalue of $H_x$ is at least $\delta$ for
+    all $x$ near $x_0$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_ground_space_continuity, thm:block_word_span_propagation,
-        thm:ph_tp_block_open_ground_space}
-    The ground projections at $R$ and $N$ are continuous. The open
-    Hamiltonian is a finite sum of translates of $I-P_{G_R}$, hence
-    continuous, and its kernel is $G_N$, so the projection onto its kernel
-    is continuous as well. The operator and projection perturbation estimate
-    preserves each strict lower bound on the nonzero eigenvalues at fixed
-    $N$, and intersecting the finitely many resulting neighborhoods
-    completes the proof.
+    Let $x$ be so close to $x_0$ that $\|H_x-H_{x_0}\|<\gamma-\delta$, and let
+    $H_xv=\mu v$ with $\mu>0$ and $v\neq0$. Then $v\perp\ker H_x$, so
+    $W=\ker H_x\oplus\mathbb Cv$ has dimension larger than
+    $\dim\ker H_{x_0}$ and contains a vector $w\neq0$ orthogonal to
+    $\ker H_{x_0}$. Hence
+    \begin{align*}
+        \gamma\|w\|\leq\|H_{x_0}w\|\leq\|H_xw\|+\|H_x-H_{x_0}\|\,\|w\|
+        <(\mu+\gamma-\delta)\|w\|,
+    \end{align*}
+    that is, $\mu>\delta$.
 \end{proof}
 
-\begin{lemma}[Local persistence of an all-length open gap]
-    \label{thm:open_gap_all_length_neighborhood}
-    \lean{MPSTensor.eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_uniform_gap}
+\begin{theorem}[Stability of the gap of translates of a projection]
+    \label{thm:open_translates_gap_stability}
+    \lean{ManyBody.Interaction.exists_eventually_hasGapAboveKernel_chainTranslates,
+        ManyBody.Interaction.exists_uniform_hasGapAboveKernel_chainTranslates}
     \leanok
-    Under the block-family hypotheses of
-    Lemma~\ref{thm:open_gap_bounded_volume_continuity}, suppose that at
-    $x_0$ one $\gamma>0$ bounds below the nonzero eigenvalues of
-    $H^{\mathrm{open}}_{N,R}(B_{x_0})$ for every $N\geq R$. Then some
-    $\delta>0$ bounds below the nonzero eigenvalues of
-    $H^{\mathrm{open}}_{N,R}(B_x)$ for every $N\geq R$ and every $x$ in
-    one neighborhood of $x_0$.
-\end{lemma}
+    Let $R\geq1$ and let $h_x$ be orthogonal projections on $R$ consecutive
+    sites depending on a parameter $x$.
+    \begin{enumerate}
+        \item Suppose that $x\mapsto h_x$ is continuous at $x_0$, that every
+              nonzero eigenvalue of $H^{\mathrm{open}}_N(h_{x_0})$ is at least
+              $\gamma>0$ for every $N\geq R$, and that for each $N\geq R$ one has
+              $\dim\ker H^{\mathrm{open}}_N(h_x)\geq
+              \dim\ker H^{\mathrm{open}}_N(h_{x_0})$ for all $x$ near $x_0$. Then
+              there are $\delta>0$ and a neighborhood of $x_0$ such that every
+              nonzero eigenvalue of $H^{\mathrm{open}}_N(h_x)$ is at least
+              $\delta$ for every $x$ in it and every $N\geq R$.
+        \item Suppose that $x\mapsto h_x$ is continuous on a compact set $K$,
+              that $\dim\ker H^{\mathrm{open}}_N(h_x)$ does not depend on $x\in K$
+              for each $N\geq R$, and that at each $x\in K$ the nonzero
+              eigenvalues of $H^{\mathrm{open}}_N(h_x)$ have a positive lower
+              bound independent of $N\geq R$. Then they have a positive lower
+              bound independent of $N\geq R$ and $x\in K$.
+    \end{enumerate}
+    This is the finite-window compactness argument of
+    \cite[Appendix~A, lines~2475--2580]{Schuch2011Phases}, without assumptions
+    on the form of the kernels.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:open_gap_bounded_volume_continuity,thm:open_finite_range_knabe_gap,thm:ph_tp_block_open_ground_space}
-    For $m\geq R$ chosen with $m\gamma/2>(R-1)^2$, continuity preserves
-    the bound $\gamma/2$ on every $R\leq W\leq m+R-1$ in one
-    neighborhood. Simultaneous injectivity identifies each kernel with
-    $G_W(B_x)$. The finite-size criterion gives the same positive
-    $\delta=(m\gamma/2-(R-1)^2)/(m-R+1)$ for all $N\geq R$ there.
+    \uses{thm:gap_persistence_kernel_dimension,thm:open_finite_range_knabe_gap}
+    Choose $m\geq R$ with $m\gamma/2>(R-1)^2$. By
+    Lemma~\ref{thm:gap_persistence_kernel_dimension} the bound $\gamma/2$ holds
+    for the finitely many lengths $R\leq W\leq m+R-1$ in one neighborhood of
+    $x_0$, and Lemma~\ref{thm:open_finite_range_knabe_gap} gives the bound
+    $\delta=(m\gamma/2-(R-1)^2)/(m-R+1)$ for every $N\geq R$ there. The second
+    part follows from a finite subcover of $K$.
 \end{proof}
 
 \begin{lemma}[Compact uniform open gaps for simultaneously injective blocks]
@@ -1425,11 +1439,12 @@ tensors.
     $H^{\mathrm{open}}_{N,R}(B_x)$ is at least $\delta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:open_gap_all_length_neighborhood}
-    The pointwise all-length open gap gives a positive bound at each
-    parameter. The preceding theorem preserves some positive bound on
-    a neighborhood, uniformly in $N$. A finite subcover of $K$ and the
-    minimum of its finitely many bounds give $\delta>0$.
+    \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:open_translates_gap_stability,thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:ph_tp_block_open_ground_space}
+    The parent projection $I-P_{G_R(B_x)}$ depends continuously on $x$. The
+    kernel of $H^{\mathrm{open}}_{N,R}(B_x)$ is $G_N(B_x)$, whose dimension
+    $\sum_jD_j^2$ does not depend on $x$, and at each parameter the open gap has
+    a positive lower bound independent of $N$. The second part of
+    Theorem~\ref{thm:open_translates_gap_stability} applies.
 \end{proof}
 
 \begin{lemma}[Compact uniform open gaps for positive parent interactions]
@@ -1607,15 +1622,16 @@ and the finite-range comparison.
 \begin{lemma}[Preservation of finite-interval gaps]
     \label{thm:open_interval_gap_transport}
     \lean{MPSTensor.hamiltonian_prefix_parentChainInteraction_gap_of_local_gap,
-        MPSTensor.hamiltonian_restrict_parentChainInteraction_gap_of_local_gap,
-        MPSTensor.hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock}
+        MPSTensor.hamiltonian_restrict_chainTranslates_gap_of_local_gap,
+        MPSTensor.hamiltonian_restrict_chainTranslates_conj_cyclicActiveBlock}
     \leanok
     Let $R>0$. If every nonzero eigenvalue of the range-$R$ parent
     Hamiltonian on $n$ sites is at least $\kappa>0$, the same holds for its
     extension to the prefix of an $(n+q)$-site chain.
-    Likewise, if $R\leq W\leq n\leq N$ and every nonzero eigenvalue of the
-    range-$R$ Hamiltonian on $W$ sites is at least $\kappa$, the same holds
-    for its interaction sum on $[n-W,n)$, acting on the $N$-site chain.
+    Likewise, let $h\geq0$ be any matrix on $R$ consecutive sites and
+    $R\leq W\leq n\leq N$. If every nonzero eigenvalue of the sum of the
+    translates of $h$ on $W$ sites is at least $\kappa$, the same holds
+    for the sum of its translates inside $[n-W,n)$, acting on the $N$-site chain.
     The physical coordinate isometry identifies this interval interaction
     sum with the $W$-site Hamiltonian tensored with the identity on the
     remaining sites. These are the finite-interval gaps used in

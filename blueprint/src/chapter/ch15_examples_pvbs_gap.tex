@@ -1788,6 +1788,48 @@ each sector.
     gaplessness of Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
 \end{proof}
 
+\begin{theorem}[Uniform gap along paths of parameters]
+    \label{thm:pvbs_multi_open_gap_compact}
+    \lean{MPSTensor.continuousOn_pvbsMultiLocalMatrix,
+        MPSTensor.exists_uniform_isGapped_pvbsMultiOpen,
+        MPSTensor.exists_uniform_isGapped_pvbsMultiOpen_segment}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    \begin{enumerate}
+        \item The two-site projection of the $n$-species model depends
+              continuously on $(\vec q,\eta)$ on the set of admissible exchange
+              phases and parameters with $q_i\neq0$ for every $i$.
+        \item Let $K$ be a compact set of pairs $(\vec q,\eta)$ with $\eta$
+              admissible, $q_i\neq0$ and $|q_i|\neq1$ for every $i$. There is
+              $\gamma>0$ such that $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped
+              above~$0$ with gap at least~$\gamma$ for every
+              $(\vec q,\eta)\in K$ and every $N\geq2$.
+        \item Let $\lambda_i,\mu_i\in(0,\infty)\setminus\{1\}$ with
+              $\lambda_i<1$ if and only if $\mu_i<1$, and let $\theta,\varphi$ be
+              real antisymmetric matrices. There is $\gamma>0$ such that for
+              every $s\in[0,1]$ and $N\geq2$ the open Hamiltonian with
+              parameters $(1-s)\lambda_i+s\mu_i$ and exchange phases
+              $e^{\mathrm i((1-s)\theta_{ij}+s\varphi_{ij})}$ is gapped above~$0$
+              with gap at least~$\gamma$.
+    \end{enumerate}
+    Part~(3) is the interpolation between two models with equally many
+    parameters on each side of $1$ in the proof of the theorem on PVBS classes
+    of \cite{BachmannNachtergaele2014PVBSPhases}, after the species of the two
+    models have been matched.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_open_uniform_gap,thm:pvbs_multi_open_ground_space,lem:pvbs_multi_local_and_conservation,thm:open_translates_gap_stability}
+    The entries of the two-site projection are quotients by
+    $|q_a|^2+|q_b|^2$, with $q_0=1$, which vanishes nowhere when all $q_i\neq0$.
+    The kernel of $H^{\mathrm{open}}_{\vec q,\eta,N}$ has the dimension
+    $\sum_{k\leq\min(n,N)}\binom nk$, which depends only on $n$ and $N$, and each
+    model has a gap independent of $N$ by
+    Theorem~\ref{thm:pvbs_multi_open_uniform_gap}. Hence
+    Theorem~\ref{thm:open_translates_gap_stability} gives part~(2). Along the
+    path of part~(3) every parameter stays on its side of $1$, and the path has
+    a compact image.
+\end{proof}
+
 \subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
 \label{sec:pvbs_multi_periodic_gap}
 

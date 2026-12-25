@@ -113,7 +113,7 @@ theorem hamiltonian_prefix_parentChainInteraction_commute_restrict
             ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ m).hamiltonian) := by
   rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
   exact congrArg _ (ManyBody.LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
-    commute_parentChainInteraction_term_of_add_le A (by omega)).eq
+    ManyBody.Interaction.commute_chainTranslates_term_of_add_le _ (by omega)).eq
 
 /-- Prefix and local-interval ground projections commute when their supporting
 Hamiltonians are disjoint.  Hamiltonian commutation makes both kernels and their
