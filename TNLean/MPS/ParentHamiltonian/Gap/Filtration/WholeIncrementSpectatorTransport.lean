@@ -296,11 +296,12 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A uniform three-interval projector error implies grouped C3 for the
-range-\(2p\) parent Hamiltonian. The open-chain kernel identities are required
+range-\(2p\) parent Hamiltonian on every chain containing the \(M\) grouped windows. The
+open-chain kernel identities are required
 only from the interaction length onwards. This is Nachtergaele's condition
 C3-prime with increment and overlap both equal to \(p\). -/
 theorem grouped_martingaleDifference_norm_le_of_projector_defect
-    (A : MPTensor α (Fin D)) {p M : ℕ} (hp : 0 < p)
+    (A : MPTensor α (Fin D)) {p N M : ℕ} (hp : 0 < p) (hMN : p * M ≤ N)
     (hKernel : ∀ n, 2 * p ≤ n →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) n).hamiltonian) =
           ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
@@ -312,8 +313,8 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
           (reassocTailBoundaryMapES A K p p).range.starProjection‖ ≤ ε) :
     ∀ n ∈ Finset.range M,
       ‖LinearMap.toContinuousLinearMap
-        ((groupedIntervalGroundProjectionES A p (p * M) n).comp
-          ((groupedNestedGroundProjectionsES A p (p * M)).martingaleDifference n))‖ ≤ ε := by
+        ((groupedIntervalGroundProjectionES A p N n).comp
+          ((groupedNestedGroundProjectionsES A p N).martingaleDifference n))‖ ≤ ε := by
   apply grouped_martingaleDifference_norm_le_of_two_le A hp hε
   intro n hn2 hnM
   have hK : p * (n - 1) + p = p * n := by
@@ -328,8 +329,8 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
           (by rw [hK]; linarith only [Nat.mul_le_mul_left p hn2]))).trans_le
         (hDefect (p * (n - 1)))
   rw [← two_mul, hK] at hactive
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show p * n + p ≤ p * M by
-    simpa only [Nat.mul_succ] using Nat.mul_le_mul_left p hnM)
+  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show p * n + p ≤ N from
+    (Nat.mul_le_mul_left p hnM).trans hMN)
   rw [hr]
   simp only [groupedIntervalGroundProjectionES,
     FrustrationFree.NestedGroundProjections.martingaleDifference,
