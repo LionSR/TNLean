@@ -1178,6 +1178,56 @@ $\delta/2$-close to $G$ with energy at most $E_0 + \delta$ on a Borel event of
 probability strictly greater than
 $1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
 in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
+
+\paragraph{The energy estimates along the tree.}
+The procedure \textsc{Generate} of the source takes as an input an estimate
+$\varepsilon'_M$ of the least energy $\varepsilon_M$ of the interval $M$ with
+$|\varepsilon_M-\varepsilon'_M|\le10$
+\cite[Theorems~\texttt{t:aisefficient} and~\texttt{t:aisgaplessefficient},
+lines~1360--1371 and~1424--1432]{Arad2016RigorousRG}, and the algorithm
+computes these estimates along the tree. At a merge it adds the estimates of
+the two children and passes the sum to \textsc{Generate}, which also returns a
+bounded operator $\tilde H_M$. The new estimate is the least eigenvalue of the
+restriction of $\tilde H_M$ to the image of the tensor product of the two child
+spaces, before sampling, under $t=4\lceil\log\gamma^{-1}\rceil$ applications of
+the family \cite[Figure~\texttt{fig:algo1}, lines~1627--1633]{Arad2016RigorousRG}.
+
+The formalized programs for Theorems~6.1 and~6.3 do the
+same.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.energyMergeTreeProgram} and
+\leanid{TNLean.MPS.AreaLaw.ALVV.energyTree_joint_failure_le}, in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/EnergyTreeProgram} and
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/EnergyTreeSpec}.}
+A valid oracle must return an improving family and a suitable operator only when
+it is given an estimate accurate to $10$, the estimates are computed by queries
+whose declared costs are included in the bounds, and the success probability is
+that of the source. Three details differ from the printed procedure, and none
+of them adds a hypothesis.
+\begin{enumerate}
+    \item The program applies the family once, so $t=1$. The source asks that
+          the space be $O(\gamma^2)$-viable, because its operator $\tilde H_M$
+          has norm $O(\gamma^{-1}\log\gamma^{-1})$, and it reaches this with
+          $t$ applications. The operator used here has norm at most $144$, so a
+          space that is $10^{-3}$-viable for the ground space is enough. The
+          tensor product of the child spaces is $\tfrac3{100}$-viable, and since
+          $D^{12}\Delta<10^{-5}$ one application makes it $10^{-3}$-viable.
+    \item The estimates are rounded down to integers. An estimate then lies in
+          $(\varepsilon_M-2,\varepsilon_M+5)$, and the sum of two children is
+          still within $10$ of the energy of their union. With integers the
+          family used at a merge takes only countably many values as a function
+          of the earlier random choices, so the success event is a Borel set
+          although a valid oracle may depend on its input in any way.
+    \item For the same reason a valid oracle must answer the least-eigenvalue
+          query by a Borel function of the projection onto the subspace. The
+          exact least eigenvalue is such a function. The answer needs to be
+          accurate only to $\tfrac12$.
+\end{enumerate}
+The operator $\tilde H_M$ is centred at the estimate: an operator with the
+printed norm bound cannot have the least energy $\varepsilon_M$, which grows
+with $M$; see
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_soft_regional_energy_centering.pdf}{the note on regional energies}.
+The program for Theorem~6.2 has no energy estimates, since the source omits them
+for frustration-free chains.
+
 The declared polynomial query-cost scope (exact arithmetic, valid oracles,
 multi-round Haar coordinates as input law) is recorded in
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}.
