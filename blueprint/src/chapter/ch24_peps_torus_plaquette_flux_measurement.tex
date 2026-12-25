@@ -9,14 +9,8 @@
         TNLean.PEPS.torusPlaquetteRegion_card}
     \leanok
     Following \cite[proof of Theorem~6.15]{Schuch2010PEPS}, on a torus with periods $L_x,L_y\ge3$, for $v=(x,y)$ (including across either seam) define the plaquette walk $p_v$ and four-site region $R_v$ by
-    \begin{align*}
-        p_v & :\ (x,y)\longrightarrow(x+1,y)
-        \longrightarrow(x+1,y+1)\longrightarrow(x,y+1)
-        \longrightarrow(x,y),                              \\
-        R_v & =\{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}, & |R_v| & =4.
-    \end{align*}
     \begin{tnmath}
-        \[ \tn[lattice]{ \sites{5}{4} \\ \wire (3,2), (4,2) : red, heavy, > \\ \wire (4,2), (4,3) : red, heavy, > \\ \wire (4,3), (3,3) : red, heavy, > \\ \wire (3,3), (3,2) : red, heavy, > \\ "$v$" \at (2.75,1.7) } \]
+        \[ p_v:\ \tn[lattice]{ \sites{5}{4} \\ \wire (3,2), (4,2) : red, heavy, > \\ \wire (4,2), (4,3) : red, heavy, > \\ \wire (4,3), (3,3) : red, heavy, > \\ \wire (3,3), (3,2) : red, heavy, > \\ "$v$" \at (2.75,1.7) }\qquad R_v =\{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\},\quad |R_v| =4. \]
     \end{tnmath}
 \end{definition}
 
@@ -31,9 +25,9 @@
         \operatorname{Hol}_{u^{v,g}}(p_v) & =g.
         \label{eq:peps_plaquette_flux_holonomy}
     \end{align}
-    The string (red) crosses the lower side of the plaquette of $v$ (orange) and ends in the plaquette below it:
+    The string goes from the plaquette of $v$ to the one below it:
     \begin{tnmath}
-        \[ \tn[lattice]{ : face, orange \face (3,2)..(4,3) \\ : face, orange \face (3,1)..(4,2) \\ \sites{5}{4} \\ g : red, label=none \along (3.5,1.5), (3.5,2.5) \\ "$v$" \at (2.75,1.7) } \]
+        \[ \tn[lattice]{ : face, orange \face (3,2)..(4,3) \\ : face, orange \face (3,1)..(4,2) \\ \sites{5}{4} \\ g : red \along (3.5,1.5), (3.5,2.5) \\ "$v$" \at (2.75,1.7) } \]
     \end{tnmath}
 \end{definition}
 \begin{proof}\leanok
@@ -99,7 +93,7 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_torusPlaquette_allSides_cutMeasurement}
     \leanok
     \uses{thm:peps_torus_plaquette_holonomy_measurement,def:peps_torus_plaquette_all_sides_insertion}
-    Under the hypotheses of Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[proof of Theorem~6.15]{Schuch2010PEPS}, without asserting parent-Hamiltonian excitation membership), the single measurement $\{Q_C\}_C\cup\{Q_\perp\}$ on $R_v$ (independent of $i,g$) satisfies, for all $i\in\{0,1,2,3\}$, $g\in G$, and $M_{v,i,g}=M_{u^{v,i,g}}$,
+    Under the hypotheses of Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement} (\cite[proof of Theorem~6.15]{Schuch2010PEPS}), the single measurement $\{Q_C\}_C\cup\{Q_\perp\}$ on $R_v$ (independent of $i,g$) satisfies, for all $i\in\{0,1,2,3\}$, $g\in G$, and $M_{v,i,g}=M_{u^{v,i,g}}$,
     \begin{align*}
         Q_CM_{v,i,g}      & =\mathbf1_{\{[g]=C\}}M_{v,i,g}, &
         Q_\perp M_{v,i,g} & =0.

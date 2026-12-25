@@ -47,7 +47,7 @@
         TNLean.PEPS.IsGIsometric.exists_unitary_torusCorrelatedChargeFluxCrossing_global}
     \leanok
     \uses{def:peps_torus_charge_flux_partner_edge,thm:peps_regular_correlated_charge_cut,thm:peps_torus_charge_flux_crossing}
-    For finite $G$, torus periods $w\ge 5$ and $H\ge 4$, and a regular $G$-isometric four-leg tensor, on every translated strip $R=R_v$ with charge bond $e_0$, remote bond $e_1$ of Definition~\ref{def:peps_torus_charge_flux_partner_edge}, and initial flux string $u^{(0)}_k$, there exists a regional unitary $W_R$ (chosen before $k,\chi,p$, with global unitary extension $W_R\otimes I$ and no extra tree-gauge, factorization, Gram, or state-action hypotheses) such that
+    For finite $G$, torus periods $w\ge 5$ and $H\ge 4$, and a regular $G$-isometric four-leg tensor, on every translated strip $R=R_v$ with charge bond $e_0$, remote bond $e_1$ of Definition~\ref{def:peps_torus_charge_flux_partner_edge}, and initial flux string $u^{(0)}_k$, there exists a regional unitary $W_R$ (chosen before $k,\chi,p$, with global unitary extension $W_R\otimes I$) such that
     \begin{align}
         (W_R\otimes I)\Psi_1(u^{(0)}_k;\chi,p)
         =\Psi_{k^{-1}}(u^{(0)}_k;\chi,p), \label{eq:torus_correlated_crossing_global}
@@ -139,11 +139,10 @@
         =U_{\mathrm{fwd}}^\dagger U_{\mathrm{cross}}U_{\mathrm{fwd}}U_{\mathrm{prep}},
     \end{align*}
     the chronological protocol acts on $\Psi_{\mathrm{init}}(k)$ without depending on $k$ (\cite{Schuch2010PEPS}, Section~6.6, lines 2560--2615).
-    In the picture $v=(0,0)$. The pair region $R_{\mathrm{pair}}$ is orange, the crossing strip $R_v$ blue, and the
-    flux string red; the charge starts on the bond $e_{\mathrm{bot}}$, goes along the path to $e_0$, is taken through
-    the string there, and comes back:
+    For $v=(0,0)$ the charge starts on the bond $e_{\mathrm{bot}}$, goes along the path to $e_0$, is taken through
+    the flux string there, and comes back:
     \begin{tnmath}
-        \[ \graph[gap=1.8]{ : region, orange, pad=0 \face (.7,-1.3)..(2.3,1.3) \\ : region, blue, pad=0 \face (-1.35,.75)..(2.35,2.25) \\ \grid \\ k : below, red \wire (-.5,1.5), (3.6,1.5) : red, heavy \\ \wire (1.5,-1), (-.5,-1), (-.5,1), (1.5,1) : violet, heavy, -> \\ e_{\mathrm{bot}} : dot, yellow, label=below \at (1.5,-1) \\ e_1 : dot, yellow, label=below \at (1.5,0) \\ e_0 : dot, yellow, label=below \at (1.5,1) } \]
+        \[ \graph[gap=1.8]{ R_{\mathrm{pair}} : region, orange, right, pad=0 \face (.7,-1.3)..(2.3,1.3) \\ R_v : region, blue, left, pad=0 \face (-1.35,.75)..(2.35,2.25) \\ \grid \\ k : below, red \wire (-.5,1.5), (3.6,1.5) : red, heavy \\ \wire (1.5,-1), (-.5,-1), (-.5,1), (1.5,1) : violet, heavy, -> \\ e_{\mathrm{bot}} : dot, yellow, label=below \at (1.5,-1) \\ e_1 : dot, yellow, label=below \at (1.5,0) \\ e_0 : dot, yellow, label=below \at (1.5,1) } \]
     \end{tnmath}
 \end{definition}
 
@@ -153,20 +152,10 @@
     \leanok
     \uses{def:peps_torus_charge_flux_braid_protocol,lem:peps_flat_region_correlated_lifting,thm:peps_torus_physical_charge_pair_creation,thm:peps_torus_physical_charge_motion,thm:peps_regular_untwisted_physical_charge_motion,thm:peps_torus_correlated_charge_flux_crossing_global,thm:peps_torus_six_spin_return_measurement,thm:peps_regular_twisted_state_nonzero}
     Let $G$ be a finite group, $w\ge 5$, $H\ge 4$, $\sigma:G\to\mathrm{U}(\mathcal{H})$ a unitary irreducible representation of character $\chi$ and degree $d=\dim\mathcal{H}$, and $a$ a regular $G$-isometric four-leg torus tensor.
-    For every base vertex $v$ and reference element $p\in G$, there exists a fixed closed-torus charge--flux braid protocol (chosen before the flux $k\in G$) whose global placements $U_{\mathrm{prep}},U_{\mathrm{fwd}},U_{\mathrm{cross}},U_{\mathrm{braid}}$ are unitary and whose global measurement operators $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ form a complete orthogonal positive binary projection measurement, such that for every $k\in G$, with
-    \begin{align*}
-        \Psi_{\mathrm{prep}}  & =U_{\mathrm{prep}}\Psi_{\mathrm{init}}(k),  &
-        \Psi_{\mathrm{trans}} & =U_{\mathrm{fwd}}\Psi_{\mathrm{prep}},        \\
-        \Psi_{\mathrm{cross}} & =U_{\mathrm{cross}}\Psi_{\mathrm{trans}},   &
-        \Psi_{\mathrm{final}} & =U_{\mathrm{braid}}\Psi_{\mathrm{init}}(k),
-    \end{align*}
-    one has $\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$, the chronological states are the literal correlated closed contractions
-    \begin{align*}
-        \Psi_{\mathrm{prep}}  & =\Psi_1(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p),        &
-        \Psi_{\mathrm{trans}} & =\Psi_1(u_k^{(0)};e_0,e_1,\chi,p),                       \\
-        \Psi_{\mathrm{cross}} & =\Psi_{k^{-1}}(u_k^{(0)};e_0,e_1,\chi,p),              &
-        \Psi_{\mathrm{final}} & =\Psi_{k^{-1}}(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p),
-    \end{align*}
+    For every base vertex $v$ and reference element $p\in G$, there exists a fixed closed-torus charge--flux braid protocol (chosen before the flux $k\in G$) whose global placements $U_{\mathrm{prep}},U_{\mathrm{fwd}},U_{\mathrm{cross}},U_{\mathrm{braid}}$ are unitary and whose global measurement operators $\{P_{\mathrm{ret}},P_{\mathrm{rej}}\}$ form a complete orthogonal positive binary projection measurement, such that for every $k\in G$ one has $\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$ and, writing $\Psi_z(e)=\Psi_z(u_k^{(0)};e,e_1,\chi,p)$, the chronological states are
+    \begin{tnmath}
+        \[ \diagram[gap=2.2]{ \Psi_{\mathrm{init}}(k) & \Psi_{\mathrm{prep}}=\Psi_1(e_{\mathrm{bot}}) & \Psi_{\mathrm{trans}}=\Psi_1(e_0) \\ & \Psi_{\mathrm{final}}=\Psi_{k^{-1}}(e_{\mathrm{bot}}) & \Psi_{\mathrm{cross}}=\Psi_{k^{-1}}(e_0)\,, \\ U_{\mathrm{prep}} \wire (1,2), (2,2) \\ U_{\mathrm{fwd}} \wire (2,2), (3,2) \\ U_{\mathrm{cross}} : label=right \wire (3,2), (3,1) \\ U_{\mathrm{fwd}}^\dagger : label=below \wire (3,1), (2,1) \\ U_{\mathrm{braid}} : label=below \wire (1,2), (2,1) } \]
+    \end{tnmath}
     all four stage norms satisfy $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{trans}}\|_2^2=\|\Psi_{\mathrm{cross}}\|_2^2=\|\Psi_{\mathrm{final}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2$, the return measurement satisfies
     \begin{align*}
         P_{\mathrm{ret}}\Psi_{\mathrm{final}} & =\frac{\chi(k^{-1})}{d}\Psi_{\mathrm{prep}},                       &

@@ -14,8 +14,8 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
     \leanok
     \uses{def:peps_labelled_bonds}
     For a set $R$ of sites of a finite graph whose bonds $e$ have a tail $s(e)$ and a head $t(e)$, let $\partial R$ be the set of bonds with exactly one end in $R$. On the torus of Definition~\ref{def:peps_labelled_bonds} parallel bonds are counted separately. If both periods are at least three, $|\partial R|$ is the number of boundary edges of $R$ in the simple torus graph.
-    On a torus of two by four sites the two horizontal bonds of a row join the same two sites, and the region of two sites (blue)
-    has six crossing bonds (red):
+    On a torus of two by four sites the two horizontal bonds of a row join the same two sites, and a region of two sites
+    has six crossing bonds:
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy, gap=1.4]{ : region, blue, label=none \on (1,2)..(1,3) \\ \sites{2}{4} \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (.4,y)--(1,y) : red, heavy \for y=2..3 \\ \wire (2,y)--(2.6,y) : red, heavy \for y=2..3 \\ \wire (1,3)--(1,4), (1,1)--(1,2) : red, heavy } \]
     \end{tnmath}
@@ -88,12 +88,10 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
     \uses{thm:peps_simply_connected_no_full_ring,lem:peps_simply_connected_walk_avoidance,thm:peps_torus_walk_winding}
     Let $u,u'$ belong to the closures $(g,h),(g',h')$. It suffices to show that $k$ is equal to a constant $y$ with $hy=yh'$ and $gy=yg'$.
 
-    Suppose first that $w,\ell\geq3$. In the picture $R$ is blue, the seams of $g$ and $h$ are red and orange, and a walk
-    outside $R$ is green:
-    \begin{tnmath}
-        \[ \tn[lattice, periodic=xy, gap=1.2]{ : region, blue, label=none \on (2,2)..(4,2), (3,2)..(3,3) \\ \sites{6}{4} \\ g : red, label=none \along (.4,4.5), (6.6,4.5) \\ h : orange, label=none \along (6.5,.4), (6.5,4.6) \\ \wire (2,3)--(1,3)--(1,2)--(1,1)--(2,1)--(3,1)--(4,1)--(5,1)--(5,2) : green, heavy, -> \\ "$v$" \at (2.25,3.3) \\ "$v'$" \at (5.3,2.35) } \]
+    Suppose first that $w,\ell\geq3$. \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ R : region, blue, inside \on (2,2)..(4,2), (3,2)..(3,3) \\ \sites{6}{4} \\ g : red \along (.4,4.5), (6.6,4.5) \\ h : orange \along (6.5,.4), (6.5,4.6) \\ \wire (2,3)--(1,3)--(1,2)--(1,1)--(2,1)--(3,1)--(4,1)--(5,1)--(5,2) : green, heavy, -> \\ "$v$" \at (2.25,3.3) \\ "$v'$" \at (5.3,2.35) } \]
     \end{tnmath}
-    Along a walk outside $R$ from $v$ to $v'$ with crossing numbers $(n,m)$ the relation gives
+    Along a walk outside $R$ from $v$ to $v'$, such as the green one, with crossing numbers $(n,m)$ the relation gives
     \begin{align*}
         h^ng^{-m}k_v & =k_{v'}h'^ng'^{-m}.
     \end{align*}
@@ -149,7 +147,7 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
 \begin{proof}\leanok
     \uses{thm:peps_torus_topological_entropy,thm:peps_torus_rectangle_realization,thm:peps_torus_rectangle_cut_connectivity}
     Two normalized vectors with the same reduced density on $D$ differ by a unitary on the complement, so the first claim follows from Theorem~\ref{thm:peps_torus_topological_entropy}. The complement of the two stripes is a rectangle with side lengths $w-1$ and $\ell-1$, which satisfies the hypotheses on $D$.
-    For the two stripes (orange), $D$ is the blue rectangle:
+    With the two stripes in orange and $D$ in blue,
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy, gap=1.2]{ : region, orange, label=none \on (1,1)..(6,1) \\ : region, orange, label=none \on (1,1)..(1,4) \\ : region, blue, label=none \on (2,2)..(6,4) \\ \sites{6}{4} } \]
     \end{tnmath}

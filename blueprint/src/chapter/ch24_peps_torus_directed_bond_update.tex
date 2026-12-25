@@ -18,8 +18,7 @@
     \begin{tnmath}
         \[ u[0,p,t]\ =\ \tn[lattice, periodic=xy, gap=1.5]{ \sites{4}{3} \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..3 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..4, y=1..3 \\ t : matrix, dot, red, label=above \at (2.5,2) \\ "$p$" \at (1.72,1.7) } \]
     \end{tnmath}
-    These auxiliary coordinates include bonds crossing either
-    periodic seam; they support the string operations in
+    Bonds crossing either periodic seam are included; see
     \cite[\S6.6]{Schuch2010PEPS}.
 \end{definition}
 
@@ -38,8 +37,6 @@
             \end{cases}
     \end{align*}
     In particular, only the selected ordered coefficient changes.
-    This is a coefficient identity, not an assertion that an arbitrary
-    single-bond update is physically implementable.
 \end{lemma}
 
 \begin{proof}\leanok
