@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Inequivalent representatives with the same open-boundary spaces
@@ -56,10 +56,8 @@ theorem exists_gaugePhase_representatives
     ∃ (g : ℕ) (sel : Fin g → Fin r), Function.Injective sel ∧
       BlocksNotGaugePhaseEquiv (fun k ↦ A (sel k)) ∧
       (∀ j, ∃ k, ∃ e : dim (sel k) = dim j, GaugePhaseEquiv (e ▸ A (sel k)) (A j)) ∧
-      ∀ N, ((groundSpace (toTensorFromBlocks μ A) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (fun _ ↦ 1) (fun k ↦ A (sel k))) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+      ∀ N, groundSpace (toTensorFromBlocks μ A) N =
+        groundSpace (toTensorFromBlocks (fun _ ↦ 1) (fun k ↦ A (sel k))) N := by
   classical
   let q : Setoid (Fin r) := (gaugePhaseSetoid α).comap fun j ↦ ⟨dim j, A j⟩
   let c := Fintype.equivFin (Quotient q)
@@ -72,14 +70,12 @@ theorem exists_gaugePhase_representatives
   · have h' : Quotient.mk q (sel k) = Quotient.mk q (sel l) :=
       Quotient.sound ⟨e, by simpa only [eqRec_eq_cast] using h⟩
     rw [← hsel k, h', hsel l]
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,
-    map_groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero]
-  refine le_antisymm (iSup_le fun j ↦ ?_) (iSup_le fun k ↦
-    le_iSup (fun j ↦ (groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-      (sel k))
+  rw [groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,
+    groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero]
+  refine le_antisymm (iSup_le fun j ↦ ?_)
+    (iSup_le fun k ↦ le_iSup (fun j ↦ groundSpace (A j) N) (sel k))
   obtain ⟨k, e, h⟩ := hcover j
   rw [← groundSpace_eq_of_gaugePhaseEquiv_cast e h N]
-  exact le_iSup (fun k ↦ (groundSpace (A (sel k)) N).map
-    (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) k
+  exact le_iSup (fun k ↦ groundSpace (A (sel k)) N) k
 
 end MPSTensor
