@@ -9,6 +9,7 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCycli
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
 import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Algebra.Word.OrderedProduct
 
