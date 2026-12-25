@@ -52,6 +52,88 @@
     scalar $c$ by Schur's lemma, and unitarity gives $|c|=1$.
 \end{proof}
 
+\begin{lemma}[Weighted block sums with equal states]
+    \label{lem:asym_block_sums_equal_states}
+    \lean{MPSTensor.isSemisimpleModule_wordModule_toTensorFromBlocks,
+        MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos,
+        MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks}
+    \leanok
+    \uses{def:asym_word_module,def:asym_gauge_related,def:gauge_equiv}
+    \begin{enumerate}
+        \item If every $C_k$ is irreducible, then the word-algebra module of
+              $\bigoplus_k\mu_kC_k$ is a direct sum of simple modules, for any
+              complex weights $\mu_k$, zero included.
+        \item If $\bigoplus_k\mu_kC_k$ and $\bigoplus_l\mu'_lC'_l$, with
+              nonzero weights and admissible blocks, have the same periodic
+              vectors at every positive length, they are gauge related; in
+              particular their bond dimensions agree.
+        \item Consequently, two tensors of the same bond dimension that are
+              gauge related to such direct sums and have the same periodic
+              vectors are gauge equivalent.
+    \end{enumerate}
+    The last statement contains the case of the irreducible form
+    of~\cite[lines~643--656]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_arbitrary_family_unique}
+    The module of the direct sum is the direct sum of the modules of the
+    $\mu_kC_k$. For $\mu_k\neq0$ this module is simple, and for $\mu_k=0$ every
+    letter acts as zero, so it is a sum of lines. For the second statement, the
+    periodic vectors of the two direct sums are the sums of those of the admissible
+    tensors $\mu_kC_k$ and $\mu'_lC'_l$. By
+    Lemma~\ref{thm:asym_arbitrary_family_unique} a bijection pairs gauge related
+    tensors, and the block permutation together with the gauges of the pairs is
+    a gauge between the two direct sums. The last statement composes gauges.
+\end{proof}
+
+\begin{theorem}[Fundamental theorem without blocking]
+    \label{thm:asym_ft_without_blocking}
+    \lean{MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily}
+    \leanok
+    \uses{def:irreducible_tensor,def:transfer_map,def:same_mpv2_pos}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ with
+    positive weights, where every block is irreducible and its transfer map
+    has spectral radius one. If $A$ and $B$ have the same periodic vectors at
+    every positive length, then there are a diagonal matrix $Z$ and an
+    invertible matrix $Y$ such that $[Z,A^i]=0$ and $ZA^i=YB^iY^{-1}$ for every
+    $i$, and $A$ and $ZA$ have the same periodic vectors at every positive
+    length. This is the fundamental theorem without blocking
+    of~\cite[lines~1911--1918]{Cirac2021Matrix}. One can take $Z=\Id$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_block_sums_equal_states}
+    A block whose letters all vanish has transfer map zero, so every block here
+    is admissible. Lemma~\ref{lem:asym_block_sums_equal_states} gives an
+    invertible $Y$ with $A^i=YB^iY^{-1}$, and $Z=\Id$ satisfies the other
+    conditions. For a block with transfer eigenvalues
+    $e^{2\pi\mathrm{i}q/p}$, multiplication by a $p$-th root of unity is
+    itself a gauge of the block, which is why no further freedom appears.
+\end{proof}
+
+\begin{corollary}[Equal periodic vectors in canonical form]
+    \label{cor:asym_canonical_form_equal}
+    \lean{MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor}
+    \leanok
+    \uses{def:nt_cpsv,def:same_mpv2_pos,def:asym_gauge_related}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ be in
+    canonical form, with positive weights and normal blocks. If $A$ and $B$
+    have the same periodic vectors at every positive length, then their bond
+    dimensions coincide and $A^i=XB^iX^{-1}$ for an invertible matrix $X$.
+    This is~\cite[Corollary~IV.5, lines~1896--1900]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_block_sums_equal_states}
+    Normal blocks are irreducible and their transfer maps have spectral radius
+    one, so they are admissible and
+    Lemma~\ref{lem:asym_block_sums_equal_states} applies.
+\end{proof}
+
 \subsection{Intertwiners of the block diagonal form}
 
 \begin{lemma}[The intertwiners of the block diagonal form]
@@ -161,6 +243,35 @@ every word $w$. Write
     extension for some $q$. Then $PE=\Id$, and since $U'$ is invariant and
     $q\rho$ is a module map, $PB^wEv=q\rho(B^wEv)=C^wq\rho(Ev)=C^wv$. A
     linear section and a linear extension always exist.
+\end{proof}
+
+\begin{lemma}[A finite test for a reduction pair]
+    \label{lem:asym_pair_finite_test}
+    \lean{TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInvariantSubquotient,
+        TNLean.MPS.FundamentalTheorem.finiteWordCompression_iff_hasInvariantSubquotient}
+    \leanok
+    \uses{def:mps_rectangular_reduction}
+    Let $c\leq D$. The following are equivalent.
+    \begin{enumerate}
+        \item There are matrices $P$ and $E$ with $PE=\Id$ and $PB^wE=C^w$ for
+              every word $w$ with $1\leq|w|\leq D-c+1$.
+        \item There are a subspace $R\subseteq\C^D$ invariant under every $B^i$
+              and a surjective linear map $q\colon R\to\C^c$ with
+              $q(B^ix)=C^iq(x)$ for all $x\in R$ and all $i$.
+    \end{enumerate}
+    If (2) holds, then $P$ and $E$ can be chosen with $PB^wE=C^w$ for every
+    word $w$, so that $(P,E)$ is a reduction pair.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Given (2), let $E$ be a linear section of $q$ and $P$ a linear extension of
+    $q$ to $\C^D$; then $PB^wE=C^w$ for every $w$. Given (1), let $R_L$ be the
+    span of the vectors $B^wEv$ with $|w|\leq L$. Since $\dim R_0=c$, the chain
+    $R_0\subseteq R_1\subseteq\cdots$ in $\C^D$ is stationary from some
+    $L\leq D-c$ on, and $R=R_L$ is invariant. The identities for the words of
+    length at most $L+1$ give $PB^ix=C^iPx$ for $x\in R$, and $P$ maps $R$ onto
+    $\C^c$ because $PE=\Id$. Take $q=P|_R$.
 \end{proof}
 
 \begin{lemma}[The freedom in a reduction pair]
@@ -299,10 +410,9 @@ every word $w$. Write
 
 \begin{theorem}[All reduction pairs onto one block]
     \label{thm:asym_pair_one_block_unique}
-    \lean{MPTensor.IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos,
-        MultiBlockExamples.SharpnessOneBlock.exists_length_eq_and_not_exists_evalWord_mul_eq_smul}
+    \lean{MPTensor.IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos}
     \leanok
-    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,lem:asym_example_sharp_bound}
+    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,cor:asym_uniq_one_block}
     Let $C$ be admissible, let $B$ and $C$ have the same periodic vectors at
     every positive length, and let $(P,E)$ and $(P',E')$ be reduction pairs
     from $B$ to $C$. Then there is $\mu\neq0$ with
@@ -312,11 +422,8 @@ every word $w$. Write
     \end{align}
     for every word $w$ of length at least $D-c$. This extends
     Lemma~\ref{cor:asym_uniq_one_block} from the pairs of two compressions to
-    arbitrary reduction pairs. The length cannot be lowered in the second
-    identity either: for every $z\geq1$ the transpose of the tensor of
-    Lemma~\ref{lem:asym_example_sharp_bound}, for which $D-c=z$, has two such
-    pairs, with embeddings $E$ and $E'$, for which $B^wE'$ is not a multiple of
-    $B^wE$ at the word of length $z-1$.
+    arbitrary reduction pairs. By the same lemma the length cannot be lowered
+    in either identity.
 \end{theorem}
 
 \begin{proof}
@@ -335,6 +442,5 @@ every word $w$. Write
     Applied to the transposed tensors, it gives $B^wE'=\mu'B^wE$. A word $u$ of
     length $D-c$ with $C^u\neq0$ satisfies
     $C^u=P'B^uE'=\mu\mu'PB^uE=\mu\mu'C^u$, so $\mu\neq0$ and
-    $\mu'=\mu^{-1}$. The example is the transpose of the one that shows
-    sharpness of the first identity in Lemma~\ref{cor:asym_uniq_one_block}.
+    $\mu'=\mu^{-1}$.
 \end{proof}

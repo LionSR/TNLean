@@ -102,13 +102,15 @@ combinations of nonempty words.
         MPSTensor.MultiBlockCompression.leftRow_surjOn,
         MPSTensor.MultiBlockCompression.leftRow_mulVec_mulVec_of_mem,
         MPSTensor.MultiBlockCompression.rightCol_mulVec_mem_flag,
-        MPSTensor.MultiBlockCompression.leftRow_mul_rightCol_self}
+        MPSTensor.MultiBlockCompression.leftRow_mul_rightCol_self,
+        MPSTensor.MultiBlockCompression.leftRow_mul_rightCol_of_ne}
     \leanok
     \uses{prop:asym_uniq_dictionary}
     Let $b$ be the slot at position $k$ of a compression with flag $(M_k)$ and let $C_b$ be its
     diagonal block ($C_s$ on a block slot, the $1\times1$ zero on a zero slot). Then $W_b$ vanishes
     on $M_{k-1}$, maps $M_k$ onto $\C^{n_k}$, and $W_bB^ix=C_b^iW_bx$ for $x\in M_k$; and $V_b$ maps
-    $\C^{n_k}$ into $M_k$ with $W_bV_b=1$.
+    $\C^{n_k}$ into $M_k$ with $W_bV_b=1$. For distinct slots $b\neq b'$, zero slots included,
+    $W_bV_{b'}=0$.
 \end{lemma}
 
 \begin{proof}
@@ -117,7 +119,7 @@ combinations of nonempty words.
     $e\in E_{k-1}$; the $k$-th block of $(GB^iG^{-1})e$ is the diagonal block times the $k$-th block
     of $e$ because the row $k$ of a block upper triangular matrix meets only the columns $q\geq k$
     and $e$ has no component beyond $k$. The column block $V_b$ of $G^{-1}$ places a vector in the
-    $k$-th block and $W_bV_b=1$ is $GG^{-1}=1$.
+    $k$-th block, and $W_bV_{b'}$ is the block of $GG^{-1}=1$ at $(b,b')$.
 \end{proof}
 
 \subsection{The matching of two flags}
@@ -666,4 +668,24 @@ combinations of nonempty words.
     killed by every letter of a normal tensor. Without repetition the row of $h$ at $s$ has the
     single nonzero block $\lambda_s1$, and likewise the column of $h^{-1}$, which intertwines in the
     reverse direction, with $\lambda_s\lambda'_s=1$ from $\widetilde W_s\widetilde V_s=1$.
+\end{proof}
+
+\begin{lemma}[Split compressions, subspace form]
+    \label{lem:asym_uniq_split_ranges}
+    \lean{MPSTensor.MultiBlockCompression.range_rightCol_le_iSup_range_rightCol}
+    \leanok
+    \uses{prop:asym_uniq_split,def:asym_gauge_related}
+    Let two compressions of $B$ onto the same family of admissible blocks both have zero remainder,
+    with repeated blocks allowed. For every slot $b$ of the first, the range of $V_b$ lies in the
+    sum of the ranges of the $\widetilde V_{b'}$ over the slots $b'$ of the second whose diagonal
+    block is gauge related to that of $b$, where two zero slots count as gauge related.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_schur_irreducible}
+    Since $G^{-1}=\widetilde G^{-1}h$ with $h=\widetilde GG^{-1}$, one has
+    $V_b=\sum_{b'}\widetilde V_{b'}h_{b'b}$. The block $h_{b'b}$ intertwines the diagonal blocks at
+    $b$ and $b'$, so by Lemma~\ref{lem:asym_schur_irreducible} it vanishes unless these are gauge
+    related.
 \end{proof}

@@ -50,9 +50,6 @@ equality is needed.
 
 ## Main statements
 
-* `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_mem_gaugeClass_of_notMem`,
-  `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_notMem_gaugeClass_of_mem`: the relative
-  gauge is block diagonal with respect to the partition into gauge classes.
 * `MPSTensor.MultiBlockCompression.blockEntry_relativeGauge_eq_classMatrix_smul`:
   $h_{t't} = \mu_{t't} Y_{t'} Y_t^{-1}$.
 * `MPSTensor.MultiBlockCompression.classMatrix_mul_classMatrix`,
@@ -397,26 +394,6 @@ noncomputable def classMatrix (s₀ : {s // s ∈ S}) :
   classCoeff C (P.relativeGauge Q) s₀
 
 variable {P Q}
-
-/-- **The relative gauge does not mix a gauge class with its complement** (blueprint
-`prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): the block from a block slot
-outside the class of `s₀` to a member of the class vanishes. -/
-theorem blockEntry_eq_zero_of_mem_gaugeClass_of_notMem (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction
-    (C s)) {s₀ t' s : {s // s ∈ S}}
-    (ht' : t' ∈ gaugeClass C s₀) (hs : s ∉ gaugeClass C s₀) :
-    blockEntry (P.relativeGauge Q) (Sum.inl t') (Sum.inl s) = 0 :=
-  blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ t'.property) (hirr _ s.property) fun h =>
-    hs (mem_gaugeClass.mpr ((mem_gaugeClass.mp ht').trans h))
-
-/-- The block from a member of the class of `s₀` to a block slot outside the class vanishes. -/
-theorem blockEntry_eq_zero_of_notMem_gaugeClass_of_mem (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction
-    (C s)) {s₀ s t : {s // s ∈ S}}
-    (hs : s ∉ gaugeClass C s₀) (ht : t ∈ gaugeClass C s₀) :
-    blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inl t) = 0 :=
-  blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ s.property) (hirr _ t.property) fun h =>
-    hs (mem_gaugeClass.mpr ((mem_gaugeClass.mp ht).trans h.symm))
 
 /-- **Within a gauge class the relative gauge is the coefficient matrix composed with intertwiners**
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): for two split
