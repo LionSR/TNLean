@@ -164,7 +164,6 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     let etaLD := 3 * w
     let S := fourthOrderLogScale q w etaLD
     let ell := softLDTreeEll q w etaLD
-    let width := 4 * ell
     let D := softLDGenerateCount q w etaLD
     let P_B := Nat.ceil (110 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
     let P_cost := 3 * P_B + 40 * p_r + 6 * p_δ + 46
@@ -185,9 +184,9 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
           let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
           let Bout := dgAffineRefinementOutputBond K' L q (D * s) rG γ δ
           (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
-            (dgAlgorithmCostBound L q width D Bop c s τ xi Bout : ℝ) ≤
+            (dgAlgorithmCostBound L q 1 D Bop c s τ xi Bout : ℝ) ≤
               C_cost * ((L : ℝ) + 2) ^ P_cost := by
-  intro w etaLD S ell width D P_B P_cost
+  intro w etaLD S ell D P_B P_cost
   have hw : 0 < w := lt_min zero_lt_one (by positivity)
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
   have hD2 : 2 ≤ D := (softLDTree_parameter_summary (L := 2) hq hw heta0).2.2.1
@@ -201,7 +200,7 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     hK' (by omega) hγ hCr (by norm_num) zero_lt_one
   have hPcost_le := dgAlgorithmCostDegree_le (q := q) (p_r := p_r) (p_δ := p_δ) hq hγ
   obtain ⟨C_Bn, hCBn_qw, hCBn_tr⟩ : ∃ C_Bn : ℝ,
-      ((q ^ width : ℕ) : ℝ) ≤ C_Bn ∧
+      ((q ^ 1 : ℕ) : ℝ) ≤ C_Bn ∧
       ((D : ℝ) * C_s) * (((D : ℝ) * C_s) * (1000 * (C_r ^ 2 * C_ref0)) ^ 2 + 1) ≤ C_Bn :=
     ⟨max _ _, le_max_left _ _, le_max_right _ _⟩
   obtain ⟨C_Bl, hCBl_l, hCBl_r⟩ : ∃ C_Bl : ℝ,
@@ -212,10 +211,10 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   obtain ⟨C_E, hCE1, hq2_C, hD_C, hCr_C, hDs_C, hD2s0_C, hBn_C, hBl_C, hτ_C, hleaf_C⟩ :
       ∃ C_E : ℝ, 1 ≤ C_E ∧ ((q ^ 2 + 2 : ℕ) : ℝ) ≤ C_E ∧ (D : ℝ) ≤ C_E ∧ C_r + 11 ≤ C_E ∧
         (D : ℝ) * C_s ≤ C_E ∧ (D : ℝ) ^ 2 * ((D : ℝ) * C_s ^ 2) ≤ C_E ∧ C_Bn ≤ C_E ∧
-        C_Bl ≤ C_E ∧ C_τ ≤ C_E ∧ (leafSpaceCost q width : ℝ) ≤ C_E := by
+        C_Bl ≤ C_E ∧ C_τ ≤ C_E ∧ (leafSpaceCost q 1 : ℝ) ≤ C_E := by
     refine ⟨max (max (max ((q ^ 2 + 2 : ℕ) : ℝ) (D : ℝ))
         (max (C_r + 11) (max ((D : ℝ) * C_s) ((D : ℝ) ^ 2 * ((D : ℝ) * C_s ^ 2)))))
-      (max (max C_Bn C_Bl) (max C_τ (max (leafSpaceCost q width : ℝ) 1))), ?_⟩
+      (max (max C_Bn C_Bl) (max C_τ (max (leafSpaceCost q 1 : ℝ) 1))), ?_⟩
     exact ⟨le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_right _ _))),
       le_max_of_le_left (le_max_of_le_left (le_max_left _ _)),
       le_max_of_le_left (le_max_of_le_left (le_max_right _ _)),
