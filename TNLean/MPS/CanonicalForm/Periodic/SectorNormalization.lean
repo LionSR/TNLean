@@ -451,6 +451,22 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
+/-- A tensor of period one and bond dimension at most `D` is injective after `(D² + 1)²` blocked
+sites, by the general quantum Wielandt bound of arXiv:0909.5347, Theorem 1. -/
+theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D : ℕ}
+    {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) (hn : n ≤ D) :
+    Kraus.IsNBlkInjective B ((D ^ 2 + 1) ^ 2) := by
+  have : NeZero n := ⟨hB.bondDim_ne_zero⟩
+  obtain ⟨hIrr, hTP, hPrim⟩ := (IsPeriodic.one_iff_primitive B).mp hB
+  have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr
+  refine Kraus.hasFullWordSpanFrom_wielandtIndex B
+    (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive B hTP hIrrMap hPrim) _
+    ((Kraus.wielandtIndex_le_general B hTP hIrrMap hPrim).trans ?_)
+  have hn2 := Nat.pow_le_pow_left hn 2
+  calc (n ^ 2 - Kraus.krausRank B + 1) * n ^ 2 ≤ (D ^ 2 + 1) * D ^ 2 :=
+        Nat.mul_le_mul (by omega) hn2
+    _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
+
 /-- At every positive chain length, an arbitrary tensor has a derived expansion into
 primitive sectors after blocking by `gcd N D!`. The sectors have total bond dimension at
 most `D`, have nonzero coefficients at the represented length, and are all injective after
@@ -517,27 +533,8 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
       _ ≤ D := hselected
   have hC1 (j : Fin (∑ k, n k)) :
       Kraus.IsNBlkInjective (B (f j).1 (f j).2) ((D ^ 2 + 1) ^ 2) := by
-    let original := B (f j).1 (f j).2
-    let eC := (Fintype.equivFin (Fin p → Fin d)).symm
-    let C := Kraus.reindexPhysical eC original
-    have hpos : 0 < sd (f j).1 (f j).2 := hsd _ _
-    let : NeZero (sd (f j).1 (f j).2) := ⟨hpos.ne'⟩
-    obtain ⟨hIrr, hTP, hPrim⟩ :=
-      (IsPeriodic.one_iff_primitive C).mp ((hperB _ _).reindexPhysical eC)
-    have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C hIrr
-    have hq := Kraus.wielandtIndex_le_general C hTP hIrrMap hPrim
-    have hFrom := Kraus.hasFullWordSpanFrom_wielandtIndex C
-      (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive C hTP hIrrMap hPrim)
-    have hd : sd (f j).1 (f j).2 ≤ D :=
-      (Finset.single_le_sum (fun j _ => Nat.zero_le (sd (f j).1 (f j).2))
-        (Finset.mem_univ j)).trans htotalFlat
-    have hd2 := Nat.pow_le_pow_left hd 2
-    apply (isNBlkInjective_reindexPhysical_equiv eC original _).mp
-    refine hFrom _ (hq.trans ?_)
-    calc
-      (sd (f j).1 (f j).2 ^ 2 - Kraus.krausRank C + 1) * sd (f j).1 (f j).2 ^ 2
-          ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd2
-      _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
+    exact (hperB _ _).isNBlkInjective_of_period_one ((Finset.single_le_sum
+      (fun j _ => Nat.zero_le (sd (f j).1 (f j).2)) (Finset.mem_univ j)).trans htotalFlat)
   have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame p hp
   let γ : Fin r → ℂ := fun k => (μ k ^ p) ^ M
   have hdecomp (σ : Fin M → Fin p → Fin d) :

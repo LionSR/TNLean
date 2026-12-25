@@ -71,10 +71,12 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     \]
     The family $T$ is $\delta$-viable. More precisely, put
     \[
-        b'=|V|\max\{1,D\max\{1,b\}\},\quad
-        \theta=\frac{\delta}{4(|V|+1)},\quad
-        K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\quad
-        t=\left\lceil\log_2\max\{1,\lceil K/\theta\rceil\}\right\rceil.
+        \begin{gathered}
+            b'=|V|\max\{1,D\max\{1,b\}\},\qquad
+            \theta=\frac{\delta}{4(|V|+1)},\\
+            K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\qquad
+            t=\left\lceil\log_2\max\{1,\lceil K/\theta\rceil\}\right\rceil.
+        \end{gathered}
     \]
     Every member of $T$ has Gaussian-rational tensor parameters of
     common height at most $2^{2t+5}$.

@@ -294,48 +294,35 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
 \begin{proof}
     \leanok
-    Let $W=[i,i+L-1]$ denote the window. For a configuration $\omega\in\Fin{d}^{N}$
-    let $\omega_W\in\Fin{d}^{L}$ be the word read off the window,
-    $(\omega_W)_r=\omega_{i+r}$, and for a window word $\sigma'\in\Fin{d}^{L}$ let
-    $\omega[\sigma']\in\Fin{d}^{N}$ be the configuration that reads $\sigma'$ on the
-    window and agrees with $\omega$ outside it, so that
-    $(\phi|_{W,\omega})(\sigma')=\phi(\omega[\sigma'])$,
-    $(\omega[\sigma'])_W=\sigma'$, $\omega[\sigma'][\omega_W]=\omega$, and
-    $c_\tau(\omega[\sigma'])=c_\tau(\omega)$. Evaluating both sides of
-    (\ref{eq:cyclic_restrict_tensor_pow}) at a window word $\sigma$, the product
-    over all sites on the left in (\ref{eq:on_site_tensor_pow}) splits into the
-    product over the window, where $\tau[\sigma]$ reads $\sigma$, and the product
-    over its complement, where $\tau[\sigma]$ agrees with $\tau$:
+    Split the sum defining $\Lambda^{\otimes N}\phi$ into the part of the
+    configuration inside the window and the part outside it.
+
+    Let $W=[i,i+L-1]$. For $\omega\in\Fin{d}^{N}$ and a window word
+    $\sigma'\in\Fin{d}^{L}$, let $\omega[\sigma']$ be the configuration that reads
+    $\sigma'$ on $W$ and agrees with $\omega$ outside it, so that
+    $(\phi|_{W,\omega})(\sigma')=\phi(\omega[\sigma'])$. At a window word $\sigma$,
+    the product in (\ref{eq:on_site_tensor_pow}) splits into the sites of $W$,
+    where $\tau[\sigma]$ reads $\sigma$, and the remaining sites, where it agrees
+    with $\tau$:
     \begin{align}
         \big(\Lambda^{\otimes N}\phi\big)(\tau[\sigma])
-         & =\sum_{\rho}\Big(\prod_{k=0}^{N-1}\Lambda_{\tau[\sigma]_k\rho_k}\Big)\phi(\rho)
-        =\sum_{\rho}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\rho_{i+r}}\Big)
+         & =\sum_{\rho}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\rho_{i+r}}\Big)
         c_\tau(\rho)\,\phi(\rho).
         \label{eq:cyclic_restrict_tensor_pow_left}
     \end{align}
-    On the right, with $[\,\cdot\,]$ equal to $1$ when the enclosed condition holds
-    and to $0$ otherwise,
+    Every configuration $\rho$ is $\omega[\sigma']$ for exactly one pair
+    consisting of a window word $\sigma'$ and a configuration $\omega$ that agrees
+    with $\tau$ on $W$: here $\sigma'$ is the word of $\rho$ on $W$, and $\omega$
+    agrees with $\rho$ outside $W$. Moreover $c_\tau(\rho)=c_\tau(\omega)$, since
+    $c_\tau$ involves only the sites outside $W$. Hence the right side of
+    (\ref{eq:cyclic_restrict_tensor_pow_left}) equals
     \begin{align}
         \sum_{\sigma'}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\sigma'_r}\Big)
-        \sum_{\omega}[\omega_W=\tau_W]\,c_\tau(\omega)\,\phi(\omega[\sigma'])
-         & =\sum_{\sigma'}\sum_{\omega}
-        \Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\omega_{i+r}}\Big)
-        [\sigma'=\tau_W]\,c_\tau(\omega)\,\phi(\omega)
-        \label{eq:cyclic_restrict_tensor_pow_swap_sum}                             \\
-         & =\sum_{\omega}\Big(\prod_{r=0}^{L-1}\Lambda_{\sigma_r\omega_{i+r}}\Big)
-        c_\tau(\omega)\,\phi(\omega),
-        \label{eq:cyclic_restrict_tensor_pow_right}
+        \sum_{\omega}c_\tau(\omega)\,\phi(\omega[\sigma']),
+        \notag
     \end{align}
-    where (\ref{eq:cyclic_restrict_tensor_pow_swap_sum}) reindexes the double sum by the involution
-    \begin{align}
-        (\sigma',\omega) & \longmapsto\big(\omega_W,\ \omega[\sigma']\big)
-        \label{eq:cyclic_restrict_tensor_pow_swap}
-    \end{align}
-    on pairs of a window word and a configuration, and (\ref{eq:cyclic_restrict_tensor_pow_right}) collapses the sum
-    over $\sigma'$ to the single term $\sigma'=\tau_W$. The right sides of
-    (\ref{eq:cyclic_restrict_tensor_pow_left}) and
-    (\ref{eq:cyclic_restrict_tensor_pow_right}) agree term by term with
-    $\rho=\omega$.
+    which is the value at $\sigma$ of the right side of
+    (\ref{eq:cyclic_restrict_tensor_pow}).
 \end{proof}
 
 \begin{lemma}[Ground-space correspondence]\label{thm:chain_ground_space_physical_rotation}

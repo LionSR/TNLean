@@ -302,7 +302,7 @@ outer sample.
     Fix the constants in the order of~\cite[Section~7]{OpenAI2026PolynomialPEPS},
     \texttt{06-geometry.tex}, lines 559--570: given the clearance constant $a_0$, choose $K_0\ge20$, then $\epsilon_0>0$ with
     $2\epsilon_0(a_0+1)\le a_0/2$, then $\nu>0$ with $2\epsilon_0+3\nu<1$, then
-    $0<a\le a_0/2$, then $D>0$, and finally $B_0\ge K_0D$; any further bounds on each constant depending only on earlier constants in this chain can be satisfied simultaneously.
+    $0<a\le a_0/2$, then $D>0$, and finally $B_0\ge K_0D$.
 
     Let $t=D\log L$ with $L\ge2$, $r=h_n=\epsilon_0\min(n,t)$, $u=\nu s/2$ (so $2u=\nu s$), and
     $b=\max\bigl(18,\lceil((4+8\epsilon_0+2\nu)/\nu+1)^2\rceil\bigr)$. Then
@@ -320,7 +320,7 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking $K_0,B_0$ as the maxima of the prescribed lower bounds and $\epsilon_0,\nu,a$ as the minima of the prescribed upper bounds satisfies the chain. Since $h_n\le\epsilon_0n$,
+    Since $h_n\le\epsilon_0n$,
     $h_n\le\epsilon_0t$, and $2\epsilon_0+3\nu<1$, we have
     $3u+4r\le(3\nu/2+4\epsilon_0)n<n$ and $4R+3u\le(4\epsilon_0+3\nu/2)N<N$. For $n>K_0t\ge20t$, $(2+6\epsilon_0+3\nu/2)t<20t<n$. Each patch count is at most $((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$, and $2h_n\le t\le K_0t\le B_0\log L$ as well as $\nu s\le K_0t\le B_0\log L$.
 \end{proof}

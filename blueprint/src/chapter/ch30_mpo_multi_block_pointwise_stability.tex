@@ -131,10 +131,14 @@ $L$-matrices.
     \end{align}
     For sufficiently large $N$, $G^{(N)}$ is invertible and the orthogonal
     projector onto $\spn_{\C}\{\ket{V^{(N)}(B_y)}\}$ equals
-    $P_0^{(N)}=\sum_{y,z}(G^{(N)})^{-1}_{yz}\ketbra{V^{(N)}(B_y)}{V^{(N)}(B_z)}$.
+    \begin{align*}
+        P_0^{(N)}
+         & =\sum_{y,z}(G^{(N)})^{-1}_{yz}\ketbra{V^{(N)}(B_y)}{V^{(N)}(B_z)}.
+    \end{align*}
+    Write $v_x$ for the vector $V^{(N)}(B_x)$.
     Substituting~(\ref{eq:mpo_mb_gram_limits}) shows that both
-    $\bra{V^{(N)}(B_x)}O_A P_0^{(N)} O_B\ket{V^{(N)}(B_x)}/\|V^{(N)}(B_x)\|^2$
-    and $\bra{V^{(N)}(B_x)}O_B P_0^{(N)} O_A\ket{V^{(N)}(B_x)}/\|V^{(N)}(B_x)\|^2$
+    $\bra{v_x}O_A P_0^{(N)} O_B\ket{v_x}/\|v_x\|^2$
+    and $\bra{v_x}O_B P_0^{(N)} O_A\ket{v_x}/\|v_x\|^2$
     converge to $\langle O_A\rangle_{B_x}\langle O_B\rangle_{B_x}$, which
     cancels identically to prove~(\ref{eq:mpo_mb_comm_cancel}). Taking the
     limit $n\to\infty$ in~(\ref{eq:mpo_mb_deg_hk}) gives the connected

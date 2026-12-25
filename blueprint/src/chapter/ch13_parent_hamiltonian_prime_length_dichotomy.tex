@@ -26,7 +26,7 @@ recorded in \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
     The decomposition and all these properties are derived from $A$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:pgvwc07_positive_length_witness,lem:pgvwc07_block_irreducible,lem:periodic_scale_of_irreducible,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,thm:wielandt_general,lem:gauge_invariance_block_injective,thm:normality_rescaling_invariance,def:mpv_phase_class_data,thm:mpv_decomposition}
+    \uses{thm:pgvwc07_positive_length_witness,lem:pgvwc07_block_irreducible,lem:periodic_scale_of_irreducible,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:period_one_injectivity_length,lem:gauge_invariance_block_injective,thm:normality_rescaling_invariance,def:mpv_phase_class_data,thm:mpv_decomposition}
     Lemma~\ref{thm:pgvwc07_positive_length_witness} reduces $A$ to unital
     canonical blocks $A^k$ with positive definite dual fixed points, weights
     $\mu_k$, and $\sum_k\dim A^k\le D$; in particular there are at most $D$
@@ -36,8 +36,8 @@ recorded in \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
     most $D$ by Lemma~\ref{thm:periodic_period_le_bondDim}. If $m_k\ne1$,
     then $2\le m_k\le D$, so $m_k\nmid N$ and
     Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}
-    gives $V^{(N)}(A^k)=0$. If $m_k=1$, the representative is primitive, and
-    the general Wielandt bound of Theorem~\ref{thm:wielandt_general} gives
+    gives $V^{(N)}(A^k)=0$. If $m_k=1$,
+    Lemma~\ref{lem:period_one_injectivity_length} gives the representative
     injectivity at $q(D)$; it transfers to $A^k$ through
     Lemma~\ref{lem:gauge_invariance_block_injective} and
     Lemma~\ref{thm:normality_rescaling_invariance}. Group the blocks into
