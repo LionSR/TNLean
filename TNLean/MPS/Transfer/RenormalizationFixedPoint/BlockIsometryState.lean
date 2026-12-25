@@ -198,7 +198,7 @@ against the fixed-point tensor `P_∞`.
 arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): the isometries cancel and the
 overlap is that of the positive parts with the fixed point, `Tr ∏ₖ τ_{AB}` in the notation of
 arXiv:2103.13367. -/
-theorem inner_blockIsometryState_mpvState [NeZero M] [NeZero D] (A : MPSTensor d D)
+theorem inner_blockIsometryState_mpvState [NeZero M] (A : MPSTensor d D)
     (σ : Matrix (Fin D) (Fin D) ℂ) {N : ℕ} {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
     (hB : ∀ k, Kraus.IsInjective (Kraus.block A (ℓ k))) :
     ⟪blockIsometryState A (fixedPointPair σ) hN, mpvState A N⟫_ℂ =
