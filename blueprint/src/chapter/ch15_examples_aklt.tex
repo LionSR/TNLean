@@ -517,10 +517,13 @@ chain the two end spins remain as boundary data.
 
 \begin{lemma}[Non-trivial time-reversal and reflection indices of the AKLT state]
     \label{thm:aklt_time_reversal_reflection_index}
-    \lean{MPSTensor.aklt_timeReversal_index_eq_neg_one, MPSTensor.aklt_reflection_index_eq_neg_one}
+    \lean{MPSTensor.aklt_timeReversal_index_eq_neg_one, MPSTensor.aklt_reflection_index_eq_neg_one,
+        MPSTensor.aklt_not_exists_transpose_eq}
     \leanok
     Every unitary gauge implementing the time-reversal or the reflection symmetry
-    of the AKLT tensor has index $X\bar X=-\Id$.
+    of the AKLT tensor has index $X\bar X=-\Id$. No unitary $U$ satisfies
+    $(A^i)^{\mathsf T}=U^\dagger A^iU$ for all $i$: the sign of the reflection cannot be removed
+    \cite{gap:nachtergaele96_reflection_criterion}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -528,7 +531,9 @@ chain the two end spins remain as boundary data.
     The AKLT tensor is normal, so by Lemmas~\ref{thm:time_reversal_index}
     and~\ref{thm:reflection_index} the index does not depend on the gauge; the
     gauge $i\sigma_y$ of Lemma~\ref{thm:aklt_time_reversal_reflection} has index
-    $-\Id$.
+    $-\Id$. If $(A^i)^{\mathsf T}=U^\dagger A^iU$, then
+    $\operatorname{tr}(A^0A^1A^2)=\operatorname{tr}(A^2A^1A^0)$, but these traces are nonzero and
+    differ by a sign.
 \end{proof}
 
 \begin{lemma}[Doubly degenerate entanglement spectrum of the AKLT state]

@@ -17,6 +17,7 @@ public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
 public import TNLean.MPS.Examples.AKLT.AKLTReview
 public import TNLean.MPS.Examples.AKLT.AKLTRotation
 public import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
+public import TNLean.MPS.Examples.AKLT.AKLTRotationPhases
 public import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
 public import TNLean.MPS.Examples.AKLT.AKLTStringOrder
 public import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
