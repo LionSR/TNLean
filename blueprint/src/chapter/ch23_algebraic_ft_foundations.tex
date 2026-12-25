@@ -591,11 +591,10 @@ criteria follow \cite[Theorems~7 and~8]{PerezGarcia2007Matrix}.
 
 \begin{lemma}[Obtaining the translation-invariant canonical form]
     \label{thm:pgvwc07_quadratic_reconstruction}
-    \lean{MPSTensor.exists_quadraticSolution_canonicalOBCWindow,
-        MPSTensor.QuadraticReconstructionSolution.exists_unitary_phase,
+    \lean{MPSTensor.QuadraticReconstructionSolution.exists_unitary_phase,
         MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge}
     \leanok
-    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective}
+    \uses{def:pgvwc07_quadratic_system,def:pgvwc07_ti_canonical_representation,def:l_blk_injective,lem:quadratic_original_canonical_obc_window}
     Consider a nonzero translation-invariant state on a ring of $N$ sites
     with unique open-boundary canonical form such that the rank of each
     reduced density operator of successive spins is bounded by $D^2$.
@@ -792,10 +791,9 @@ on a finite ring by an $N$th-root phase
 \begin{lemma}[Linear independence of the cut vectors]
     \label{lem:pgvwc07_cut_vectors_linearIndependent}
     \lean{MPSTensor.linearIndependent_leftCutVector,
-        MPSTensor.linearIndependent_rightCutVector,
-        Kraus.isNBlkInjective_of_le}
+        MPSTensor.linearIndependent_rightCutVector}
     \leanok
-    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective}
+    \uses{def:pgvwc07_cut_vectors,def:l_blk_injective,thm:wordspan_blk_inj_succ}
     If $A$ is $L$-block injective, then the $D^2$ left cut vectors of length
     $L$ are linearly independent, and so are the $D^2$ right cut vectors of
     length $L$. If $L\ge1$, then $A$ is $L'$-block injective for every

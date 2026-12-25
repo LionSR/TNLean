@@ -43,7 +43,8 @@ def IsPDivisibleChannel
 /-- **\(p\)-refinement of an MPS family.**
 
 The matrix product vector family of \(B\) can be \(p\)-refined if there exist
-another tensor \(A\), of any bond dimension, and an isometry \(W : \mathbb C^d \to (\mathbb C^d)^{\otimes p}\) (encoded as a
+another tensor \(A\), of any bond dimension, and an isometry
+\(W : \mathbb C^d \to (\mathbb C^d)^{\otimes p}\) (encoded as a
 matrix with \(W^\dagger W = 1\)) such that the \(p\)-blocked tensor \(A^{[p]}\)
 matches the \(W^{\otimes N}\)-image of \(B\) at the level of MPV coefficients:
 `coeff (Kraus.block A p) (List.ofFn τ) = ∑_σ (∏_k W (τ k) (σ k)) · coeff B (List.ofFn σ)`

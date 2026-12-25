@@ -249,8 +249,6 @@ theorem finrank_map_ker_add_finrank_sup_le {X M : E →ₗ[ℂ] F}
   have h5 := X.finrank_range_add_finrank_ker
   omega
 
-variable [FiniteDimensional ℂ F]
-
 /-- Let `S` be a space of linear maps of rank at most `r` on a space of dimension at least `r + 2`,
 without a common kernel vector, and let `X₀ ∈ S` have rank `r`. If for all but finitely many points
 `X` of each line through `X₀` every element of `S` has rank at most one on `ker X`, then `S` maps a
