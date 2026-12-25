@@ -823,7 +823,7 @@ private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)
 theorem posSemidef_twoByTwoLocalAncillaHamiltonian (ι : (Fin 4 → G) ↪ (Fin 3 → P)) :
     (twoByTwoLocalAncillaHamiltonian (width := width) (height := height) ι).PosSemidef := by
   classical
-  rw [twoByTwoLocalAncillaHamiltonian, ManyBody.Interaction.hamiltonian]
+  rw [twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian]
   exact posSemidef_sum fun i _ ↦
     isStarProjection_posSemidef (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i)
 
@@ -846,7 +846,7 @@ theorem twoByTwoGlobalAncillaProjector_le_localAncillaHamiltonian
   have hmem : ∀ i : TV ⊕ TB, i ∈ l := fun i ↦ by cases i <;> simp [l]
   have hsum : (l.map (twoByTwoLocalAncillaInteraction ι).term).sum =
       twoByTwoLocalAncillaHamiltonian ι := by
-    rw [twoByTwoLocalAncillaHamiltonian, ManyBody.Interaction.hamiltonian,
+    rw [twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian,
       ← List.sum_toFinset _ hnodup]
     congr 1; ext i; simp [hmem i]
   obtain ⟨_, _, _, hgap⟩ := commuting_projectors_list_gap (twoByTwoLocalAncillaInteraction ι).term l
@@ -957,7 +957,7 @@ theorem ker_twoByTwoLocalAncillaHamiltonian (ι : (Fin 4 → G) ↪ (Fin 3 → P
     rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2
     change (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).hamiltonian *ᵥ
       (Ωanc ι).ofLp = 0
-    rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+    rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     exact Finset.sum_eq_zero fun i _ ↦ twoByTwoLocalAncillaInteraction_term_mulVec_bell ι i
   obtain ⟨hP_psd, hP_ker⟩ := posSemidef_and_ker_twoByTwoGlobalAncillaProjector
     (width := width) (height := height) ι

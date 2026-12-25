@@ -122,7 +122,7 @@ theorem hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian
       s • (parentRingInteraction A L N).hamiltonian := by
   have hsum : (ManyBody.Interaction.translationInvariant N (h + 1)).hamiltonian =
       (ManyBody.Interaction.translationInvariant N h).hamiltonian + (N : ℂ) • 1 := by
-    simp only [ManyBody.Interaction.hamiltonian,
+    simp only [ManyBody.LocalInteraction.hamiltonian,
       ManyBody.Interaction.translationInvariant_term_add,
       ManyBody.Interaction.translationInvariant_term_one hLN, Finset.sum_add_distrib,
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul]

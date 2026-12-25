@@ -516,7 +516,7 @@ theorem majumdarGhosh_parentChainInteraction_four_gap :
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 0) v
           ![a, b, c, d] +
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 1) v
-          ![a, b, c, d] := by simp [H4, ManyBody.Interaction.hamiltonian, Fin.sum_univ_two]
+          ![a, b, c, d] := by simp [H4, ManyBody.LocalInteraction.hamiltonian, Fin.sum_univ_two]
     rw [hsum, ht 0, ht 1, majumdarGhosh_parentRingInteraction_three_term_apply (by omega),
       majumdarGhosh_parentRingInteraction_three_term_apply (by omega)]
     have hsw (p q : Fin 4) (σ' : Cfg 2 4)
