@@ -481,7 +481,7 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     a unitary on the four sites prepares from a product vector. If $q\ge2$ and the site
     map $\mathcal P$ is nonzero, then
     \begin{align}
-        \operatorname{rank}(\mathcal P\otimes K)<\operatorname{rank}(\mathcal P\otimesI),
+        \operatorname{rank}(\mathcal P\otimes K)<\operatorname{rank}(\mathcal P\otimes I),
         \notag
     \end{align}
     so the kernel of $\mathcal P\otimes K$ is larger than the one obtained by adding
@@ -737,35 +737,40 @@ that contains every irreducible representation, as asserted in
         TNLean.PEPS.one_le_productOn_mul_self,
         TNLean.PEPS.conjProduct,
         TNLean.PEPS.conjProduct_le_mul_self,
+        TNLean.PEPS.conjProduct_le_pow_smul_one,
         TNLean.PEPS.anticommutator_place_deform_nonneg}
     \leanok
     Let $h,k$ be projections supported on regions with at most $b$ common sites
     and at most $a$ further sites each, and let $hk+kh\ge-c(h+k)$ with $c\ge0$.
-    Let $T$ be a Hermitian one-site matrix with $1\le T^2\le\mu$. If $h',k'$ are
-    the conjugates of $h,k$ by the product of $T$ over their regions, then
+    Let $T_v$ be a Hermitian matrix with $1\le T_v^2\le\mu$ for every site $v$. If
+    $h',k'$ are the conjugates of $h,k$ by the products of the $T_v$ over their
+    regions, then
     \begin{align}
-        h'k'+k'h'\ge-\mu^a(c+\mu^b-1)(h'+k').
+        h'k'+k'h'\ge-\tfrac12\mu^a\bigl((\mu^b+1)c+\mu^b-1\bigr)(h'+k').
         \notag
     \end{align}
-    Moreover $h'\le h'^2$
+    Moreover $h'\le h'^2$, and $h'\le\mu^m$ if $h$ has $m$ sites. For $c\le1$ the
+    constant is at most the constant $\mu^a(c+\mu^b-1)$ of
     \cite[Appendix~E]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    Let $A,B,C$ be the products of $T$ over the sites of $h$ only, the common
-    sites, and the sites of $k$ only, let $S=ABC$ and $\Theta=B^2-1\ge0$. Then
+    Let $A,B,C$ be the products of the $T_v$ over the sites of $h$ only, the common
+    sites, and the sites of $k$ only, and let $S=ABC$ and $\beta=\mu^b$. Then
     \begin{tnmath}
         \[ h'k' = \tn{ A & B & | \\ h : wide=2 & & | \\ A & B & | \\ | & B & C \\ | & k : wide=2 & \\ | & B & C }
             = \tn{ A & B & C \\ h : wide=2 & & | \\ | & B^2 & | \\ | & k : wide=2 & \\ A & B & C } = S\,hB^2k\,S\,. \]
     \end{tnmath}
-    Since $h\Theta h\le(\mu^b-1)h$, and likewise for $k$,
+    Since $h$ and $k$ are projections and $1\le B^2\le\beta$,
     \begin{align}
-        hB^2k+kB^2h+(c+\mu^b-1)(h+k)
-        \ge(h+k)\Theta(h+k)\ge0.
+        hB^2k+kB^2h+\tfrac12(\beta-1)(h+k)-\tfrac12(\beta+1)(hk+kh)
+        =\tfrac12(h+k)(B^2-1)(h+k)+\tfrac12(h-k)(\beta-B^2)(h-k)\ge0,
         \notag
     \end{align}
+    and $hk+kh\ge-c(h+k)$ gives
+    $hB^2k+kB^2h\ge-\tfrac12((\beta+1)c+\beta-1)(h+k)$.
     Conjugating by $S$ and using $ShS\le\mu^ah'$ and $SkS\le\mu^ak'$, which
-    follow from $C^2\le\mu^a$ and $A^2\le\mu^a$, gives the claim. The last
-    inequality follows from $(AB)^2\ge1$.
+    follow from $C^2\le\mu^a$ and $A^2\le\mu^a$, gives the claim. The other two
+    inequalities follow from $1\le(AB)^2\le\mu^m$.
 \end{proof}
 
 \begin{theorem}[PEPS near a commuting point are gapped]%

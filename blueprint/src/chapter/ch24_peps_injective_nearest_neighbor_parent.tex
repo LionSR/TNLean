@@ -262,3 +262,46 @@
     common kernel vector, and they have local topological order without error. At most $2^kK$ edges
     contain a given vertex. The stability theorem for commuting projections applies.
 \end{proof}
+
+\begin{theorem}[Gap of PEPS close to an isometric one]\label{thm:peps_near_isometric_gap}
+    \lean{TNLean.PEPS.edgeTerms_gap_deform_of_commute,
+        TNLean.PEPS.isGapped_edgeParent_of_gram_near_one}
+    \leanok
+    \uses{def:peps_isometric,def:peps_region_ground_space}
+    \cite[Section~IV.C.3]{Cirac2021Matrix}. Let every vertex of a finite graph without isolated
+    vertices have at most $\Delta$ neighbours. Let $A$ be a PEPS tensor with nonzero bond spaces, let
+    $0<q\le1$, and suppose that the maps $A_v$ from the bond spaces to the physical space satisfy
+    \begin{align*}
+        q\le A_v^\dagger A_v\le1\qquad\text{for every vertex }v.
+    \end{align*}
+    For every edge $e$ let $h_e$ be the projection with $\ker h_e=\mathcal G_{R_e}(A)$. Then
+    the kernel of $H=\sum_eh_e$ is spanned by the state of $A$, which is not zero, and every other
+    eigenvalue of $H$ is at least
+    \begin{align*}
+        q^2-(\Delta-1)(1-q).
+    \end{align*}
+    For $\Delta=4$ this is positive if $q\ge0.8$, that is, if all singular values of the $A_v$
+    are at least $0.9$. The bound does not depend on the size or the growth of the graph, nor on the
+    dimensions.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_isometric_local_order,lem:peps_anticommutator_deformation,
+        lem:peps_anticommutator_gap,thm:peps_deformed_region_interaction}
+    The polar decomposition gives $A_v=R_vW_v$ with an isometry $W_v$ and $\sqrt q\le R_v\le1$. Let
+    $k_e$ be the projections for the isometric PEPS with the tensors $W_v$; they commute. The terms
+    $h'_e=(R^{-1}\otimes R^{-1})k_e(R^{-1}\otimes R^{-1})$ satisfy $\ker h'_e=\ker h_e$ and
+    $h'_e\le q^{-2}$, so $h'_e\le q^{-2}h_e$.
+
+    Two different edges have at most one common vertex. If they have one, each of them has one
+    further vertex, and Lemma~\ref{lem:peps_anticommutator_deformation} with $c=0$, $a=b=1$ and
+    $\mu=q^{-1}$ gives
+    \begin{align*}
+        h'_eh'_f+h'_fh'_e\ge-\tfrac12q^{-1}(q^{-1}-1)(h'_e+h'_f).
+    \end{align*}
+    Otherwise the terms commute. An edge meets at most $2(\Delta-1)$ others. By
+    Lemma~\ref{lem:peps_anticommutator_gap} every nonzero eigenvalue of $\sum_eh'_e$ is at least
+    $1-(\Delta-1)q^{-1}(q^{-1}-1)$. Since $\sum_eh'_e\le q^{-2}H$ and the two kernels are equal,
+    $q^2$ times this number bounds the nonzero eigenvalues of $H$ from below. The kernel is spanned by
+    the state of $A$ because $A$ is injective.
+\end{proof}

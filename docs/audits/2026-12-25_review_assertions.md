@@ -187,7 +187,12 @@ after the table was made: [2196] Knabe's bound for an arbitrary projection,
 `ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓; [2100] injective
 images of a general unique ground state, `TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_piKronecker`
 ✓, with semi-injective PEPS as a case,
-`TNLean.PEPS.ker_hamiltonian_ofPlace_plaquetteProduct_eq_span` ✓.
+`TNLean.PEPS.ker_hamiltonian_ofPlace_plaquetteProduct_eq_span` ✓; [2192] the gap near a commuting
+parent: for \(2\times2\) blocks on the torus and the ratio 0.967
+`TNLean.PEPS.torusParent_deform_gap`, for terms that satisfy only the martingale condition
+`TNLean.PEPS.torusPlaquette_gap_deform`, and for pairs of neighbours on any graph of bounded
+degree, near an isometric PEPS, `TNLean.PEPS.isGapped_edgeParent_of_gram_near_one` with the
+explicit bound \(q^2-(\Delta-1)(1-q)\) ✓.
 
 **2321–2630.** [2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
@@ -245,7 +250,7 @@ condensation.
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and
 operator intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS,
 kagome; [2182] converse of the martingale criterion (s in one dimension); [2190] critical Ising
-PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] Knabe's bound in two
+PEPS; [2196] Knabe's bound in two
 dimensions and the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap
 part (s); [2287] uncle Hamiltonian of the toric code. Proved after the table was made: [2132]
 GHZ-type PEPS, whose parent Hamiltonian on pairs of neighbours has the ground space spanned by the
