@@ -136,7 +136,7 @@ theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteract
           (LinearMap.toMatrix' (parentInteraction A R))
           (LinearMap.toMatrix' (parentInteraction A R)) heR heN s).eq
       simpa only [P, Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
-    (γ := γ) rfl hnum hWindowGap x
+    (γ := γ) rfl hWindowGap x
   rwa [ManyBody.Interaction.sum_toEuclideanLin_translationInvariant_term_finEquiv_symm] at hx
 
 /-- **A comparison window.** If the open-chain parent Hamiltonians of range \(R\) have a common

@@ -171,7 +171,7 @@ theorem gram_eq_smul_choi_transpose {α : Type*} [Fintype α] {D : ℕ} [NeZero 
   ext a b
   rw [conjTranspose_physicalMatrix_mul_apply, Matrix.smul_apply, Matrix.transpose_apply,
     ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne D))]
+    MaximallyEntangled.omegaCoeff_eq_inv]
   rw [show Matrix.single b.2 a.2 (1 / (D : ℂ)) =
       (1 / (D : ℂ)) • Matrix.single b.2 a.2 1 by simp,
     map_smul, Matrix.smul_apply]
