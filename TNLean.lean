@@ -841,6 +841,7 @@ public import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
 public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 public import TNLean.MPS.Examples.Spin
+public import TNLean.MPS.Examples.Spin.HeisenbergFrustration
 public import TNLean.MPS.Examples.Spin.SpinHalf
 public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Examples.Spin.SpinOperator

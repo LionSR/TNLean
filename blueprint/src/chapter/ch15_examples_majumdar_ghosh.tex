@@ -404,6 +404,38 @@ level $0$ and the normalized singlet as pair amplitude.
     the sixteen index values.
 \end{proof}
 
+\begin{theorem}[Frustration of the Heisenberg chain]
+    \label{thm:heisenberg_frustration}
+    \lean{MPSTensor.heisenbergChain, MPSTensor.neg_le_re_spinExchange_spinHalfOperator,
+        MPSTensor.re_spinExchange_spinHalfOperator_eq_iff,
+        MPSTensor.neg_le_re_spinExchange_add_spinExchange,
+        MPSTensor.neg_le_re_heisenbergChain, MPSTensor.lt_re_heisenbergChain}
+    \leanok
+    \uses{thm:spin_exchange_swap}
+    Let $\ket\psi$ be a unit vector of spin-$\tfrac12$ sites. For distinct sites $j\ne k$
+    \begin{align*}
+        \langle\mathbf S_j\cdot\mathbf S_k\rangle\ge-\tfrac34,
+    \end{align*}
+    with equality exactly if $\ket\psi$ is antisymmetric in $j$ and $k$, that is, a singlet on the
+    bond. For three distinct sites
+    \begin{align*}
+        \langle\mathbf S_i\cdot\mathbf S_j\rangle+\langle\mathbf S_j\cdot\mathbf S_k\rangle\ge-1,
+    \end{align*}
+    so that the closer one bond is to a singlet, the further the other one is from it. The energy of
+    the open chain $\sum_{i=1}^{N-1}\mathbf S_i\cdot\mathbf S_{i+1}$ with $N\ge2$ sites is at least
+    $-(2N-1)/4$. For $N\ge3$ no state has the energy $-\tfrac34$ of a singlet on every bond
+    \cite[Section~I]{Cirac2021Matrix}. The source normalizes the energy of the singlet to $-1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{thm:spin_exchange_swap} the first statement is
+    $\lVert\psi+P_{jk}\psi\rVert^2\ge0$. Let $T=P_{ij}+P_{jk}+P_{ik}$. No nonzero function of three
+    two-valued indices is antisymmetric, which gives $T^2=3T$, hence $T\ge0$. As $P_{ik}\le1$, one has
+    $P_{ij}+P_{jk}\ge-1$, which is the second statement. For the chain, sum it over all pairs of
+    neighbouring bonds and use the first statement for the two bonds at the ends.
+\end{proof}
+
 \begin{lemma}[Three-site ground space of the Majumdar--Ghosh tensor]%
     \label{thm:majumdar_ghosh_local_ground_space}
     \lean{MPSTensor.majumdarGhosh_groundSpace_three_eq_eigenspace}
