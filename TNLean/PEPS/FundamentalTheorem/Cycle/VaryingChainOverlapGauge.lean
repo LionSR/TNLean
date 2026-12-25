@@ -373,7 +373,7 @@ private theorem exists_insertion_image {d D_A D_B : Fin n → ℕ}
         arcEval_snoc A r pre (u 0), Matrix.mul_assoc (arcEval A r j pre)]
     exact hleft.trans ((congrArg (fun M => Matrix.trace (arcEval A r j pre * M * pM A))
       (insertedArc_step A r hj X u)).trans hright.symm)
-  obtain ⟨Y, hY0, hYL⟩ := overlapWindow_exists_bondOperator hL hn hDB hB r C hstate
+  obtain ⟨Y, ⟨hY0, hYL⟩, -⟩ := overlapWindow_exists_bondOperator hL hn hDB hB r C hstate
   refine ⟨Y, fun a => ?_, fun b => ?_⟩
   · simpa only [C, dite_eq_left (Nat.zero_le L), insertedArc_zero] using hY0 a
   · simpa only [C, dite_eq_left (le_refl L), insertedArc_self] using hYL b
@@ -641,7 +641,7 @@ private theorem exists_window_covariance {d D : Fin n → ℕ} {A B : VaryingCha
     rw [← hmap]
     exact (Submodule.map_eq_top_iff (e := e)).2
       ((matReindex_span_top rfl (congrArg D hs_end) _).mpr (hB.arc_span hL hD (by omega) p'))
-  obtain ⟨X, hX1, hX2⟩ := exists_bondOperator_of_intertwine_span_rect (hD p) (hD p)
+  obtain ⟨X, ⟨hX1, hX2⟩, -⟩ := exists_bondOperator_of_intertwine_span_rect (hD p) (hD p)
     (hA.arc_span hL hD hm p) hW₂ _ _ hinter
   obtain ⟨Xu, rfl⟩ : IsUnit X := by
     refine isUnit_of_mul_span_rect (hD p) (G := fun v : ArcWord d p' q =>
