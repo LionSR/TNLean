@@ -86,6 +86,82 @@ Source: arXiv:1703.09188, equations `X2Y2` and `SVDforms2`, lines 508--528. -/
   rw [← S.sourceCutM₂_eq]
   rfl
 
+/-- The traced product of two local letters factors through the gates $v$ and $u$ of any
+source factors (chapter Lemma `lem:twosite`; arXiv:1703.09188, `SVDforms2` and `uuvv`,
+lines 525--543, with the factors of lines 479--502; ME.tex, Corollary 1.4). -/
+theorem trace_mul_eq_sourceV_mul_sourceU_swap {ρ : Matrix (Fin D) (Fin D) ℂ}
+    (S : SourceFactors U ρ) (i₁ i₂ j₁ j₂ : α) :
+    Matrix.trace (U (i₁, j₁) * U (i₂, j₂)) =
+      ∑ lr : Fin ℓ[U] × Fin r[U],
+        sourceV U S (i₁, i₂) (lr.2, lr.1) * sourceU U S lr (j₂, j₁) := by
+  classical
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  have h₁ (a b : Fin D) :
+      U (i₁, j₁) a b = ∑ r, S.X₁ (i₁, b) r * S.Y₁ r (a, j₁) := by
+    simpa only [Matrix.mul_apply] using (X₁_mul_Y₁_apply U S i₁ b a j₁).symm
+  have h₂ (b a : Fin D) :
+      U (i₂, j₂) b a = ∑ l, S.X₂ (b, i₂) l * S.Y₂ l (j₂, a) := by
+    simpa only [Matrix.mul_apply] using (X₂_mul_Y₂_apply U S b i₂ j₂ a).symm
+  simp_rw [h₁, h₂]
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  let f := fun (a b : Fin D) (l : Fin ℓ[U]) (r : Fin r[U]) ↦
+    S.X₁ (i₁, b) r * S.Y₁ r (a, j₁) * (S.X₂ (b, i₂) l * S.Y₂ l (j₂, a))
+  change (∑ a, ∑ b, ∑ l, ∑ r, f a b l r) = _
+  calc
+    _ = ∑ a, ∑ l, ∑ b, ∑ r, f a b l r := by
+      apply Finset.sum_congr rfl
+      intro a _
+      exact Finset.sum_comm
+    _ = ∑ l, ∑ a, ∑ b, ∑ r, f a b l r := Finset.sum_comm
+    _ = ∑ l, ∑ a, ∑ r, ∑ b, f a b l r := by
+      refine Finset.sum_congr₂ fun l _ a _ ↦ ?_
+      exact Finset.sum_comm
+    _ = ∑ l, ∑ r, ∑ a, ∑ b, f a b l r := by
+      apply Finset.sum_congr rfl
+      intro l _
+      exact Finset.sum_comm
+    _ = ∑ lr : Fin ℓ[U] × Fin r[U], ∑ a, ∑ b, f a b lr.1 lr.2 := by
+      rw [Fintype.sum_prod_type]
+    _ = _ := by
+      refine Finset.sum_congr rfl fun lr _ => ?_
+      obtain ⟨l, r⟩ := lr
+      rw [SourceFactors.sourceV_apply, SourceFactors.sourceU_apply, Finset.sum_mul_sum,
+        Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+      simp only [f]
+      ring
+
+/-- Entrywise two-site factorization through the gates $v$ and $u$ of any source factors
+(chapter Lemma `lem:twosite`; arXiv:1703.09188, `SVDforms2` and `uuvv`, lines 525--543). -/
+theorem mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap {ρ : Matrix (Fin D) (Fin D) ℂ}
+    (S : SourceFactors U ρ) (i₁ i₂ j₁ j₂ : α) :
+    mpo U 2 ![i₁, i₂] ![j₁, j₂] =
+      ∑ lr : Fin ℓ[U] × Fin r[U],
+        sourceV U S (i₁, i₂) (lr.2, lr.1) * sourceU U S lr (j₂, j₁) := by
+  rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
+  simpa only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil,
+    Matrix.mul_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ,
+    Matrix.cons_val_fin_one] using
+    trace_mul_eq_sourceV_mul_sourceU_swap U S i₁ i₂ j₁ j₂
+
+/-- The two-site periodic operator factors through the gates $v$ and $u$ of any source factors,
+$\operatorname{reindex}(U^{(2)})=v\,\operatorname{swap}(u)$ (chapter Lemma `lem:twosite`;
+arXiv:1703.09188, `SVDforms2` and `uuvv`, lines 525--543; ME.tex, Corollary 1.4). -/
+theorem mpo_two_reindex_eq_sourceV_mul_sourceU_swap {ρ : Matrix (Fin D) (Fin D) ℂ}
+    (S : SourceFactors U ρ) :
+    Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α) (mpo U 2) =
+      sourceV U S *
+        Matrix.reindex (Equiv.prodComm (Fin ℓ[U]) (Fin r[U]))
+          (Equiv.prodComm α α) (sourceU U S) := by
+  classical
+  ext i j
+  rcases i with ⟨i₁, i₂⟩
+  rcases j with ⟨j₁, j₂⟩
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply,
+    Equiv.prodComm_symm, Equiv.prodComm_apply, finTwoArrowEquiv_symm_apply]
+  rw [mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap U S i₁ i₂ j₁ j₂]
+  exact Fintype.sum_equiv (Equiv.prodComm (Fin ℓ[U]) (Fin r[U])) _ _ fun lr => rfl
+
 end SourceFactors
 
 /-- The compact-SVD paper gate $u=Y_2\mathbin{-}Y_1$.
@@ -170,46 +246,8 @@ theorem trace_mul_eq_sourceV_mul_sourceU_swap
     Matrix.trace (U (i₁, j₁) * U (i₂, j₂)) =
       ∑ lr : Fin ℓ[U] × Fin r[U],
         sourceV U ρ hρ (i₁, i₂) (lr.2, lr.1) *
-          sourceU U ρ hρ lr (j₂, j₁) := by
-  classical
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  have h₁ (a b : Fin D) :
-      U (i₁, j₁) a b = ∑ r, sourceX₁ U ρ hρ (i₁, b) r *
-        sourceY₁ U ρ hρ r (a, j₁) := by
-    simpa only [Matrix.mul_apply] using
-      (sourceX₁_mul_sourceY₁_apply U ρ hρ i₁ b a j₁).symm
-  have h₂ (b a : Fin D) :
-      U (i₂, j₂) b a = ∑ l, sourceX₂ U (b, i₂) l * sourceY₂ U l (j₂, a) := by
-    simpa only [Matrix.mul_apply] using
-      (sourceX₂_mul_sourceY₂_apply U b i₂ j₂ a).symm
-  simp_rw [h₁, h₂]
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  let f := fun (a b : Fin D) (l : Fin ℓ[U]) (r : Fin r[U]) ↦
-    sourceX₁ U ρ hρ (i₁, b) r * sourceY₁ U ρ hρ r (a, j₁) *
-      (sourceX₂ U (b, i₂) l * sourceY₂ U l (j₂, a))
-  change (∑ a, ∑ b, ∑ l, ∑ r, f a b l r) = _
-  calc
-    _ = ∑ a, ∑ l, ∑ b, ∑ r, f a b l r := by
-      apply Finset.sum_congr rfl
-      intro a _
-      exact Finset.sum_comm
-    _ = ∑ l, ∑ a, ∑ b, ∑ r, f a b l r := Finset.sum_comm
-    _ = ∑ l, ∑ a, ∑ r, ∑ b, f a b l r := by
-      refine Finset.sum_congr₂ fun l _ a _ ↦ ?_
-      exact Finset.sum_comm
-    _ = ∑ l, ∑ r, ∑ a, ∑ b, f a b l r := by
-      apply Finset.sum_congr rfl
-      intro l _
-      exact Finset.sum_comm
-    _ = ∑ lr : Fin ℓ[U] × Fin r[U], ∑ a, ∑ b, f a b lr.1 lr.2 := by
-      rw [Fintype.sum_prod_type]
-    _ = _ := by
-      refine Finset.sum_congr rfl fun lr _ => ?_
-      obtain ⟨l, r⟩ := lr
-      rw [sourceV_apply, sourceU_apply, Finset.sum_mul_sum, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-      simp only [f]
-      ring
+          sourceU U ρ hρ lr (j₂, j₁) :=
+  SourceFactors.trace_mul_eq_sourceV_mul_sourceU_swap U (sourceFactors U ρ hρ) i₁ i₂ j₁ j₂
 
 /-- Entrywise two-site factorization through the paper gates $v$ and $u$.
 
@@ -220,12 +258,8 @@ theorem mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap
     mpo U 2 ![i₁, i₂] ![j₁, j₂] =
       ∑ lr : Fin ℓ[U] × Fin r[U],
         sourceV U ρ hρ (i₁, i₂) (lr.2, lr.1) *
-          sourceU U ρ hρ lr (j₂, j₁) := by
-  rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
-  simpa only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil,
-    Matrix.mul_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ,
-    Matrix.cons_val_fin_one] using
-    trace_mul_eq_sourceV_mul_sourceU_swap U ρ hρ i₁ i₂ j₁ j₂
+          sourceU U ρ hρ lr (j₂, j₁) :=
+  SourceFactors.mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap U (sourceFactors U ρ hρ) i₁ i₂ j₁ j₂
 
 /-- The exact two-site periodic MPO factorization through the paper gates $v$ and $u$.
 
@@ -241,14 +275,7 @@ theorem mpo_two_reindex_eq_sourceV_mul_sourceU_swap
         (mpo U 2) =
       sourceV U ρ hρ *
         Matrix.reindex (Equiv.prodComm (Fin ℓ[U]) (Fin r[U]))
-          (Equiv.prodComm α α) (sourceU U ρ hρ) := by
-  classical
-  ext i j
-  rcases i with ⟨i₁, i₂⟩
-  rcases j with ⟨j₁, j₂⟩
-  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply,
-    Equiv.prodComm_symm, Equiv.prodComm_apply, finTwoArrowEquiv_symm_apply]
-  rw [mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap U ρ hρ i₁ i₂ j₁ j₂]
-  exact Fintype.sum_equiv (Equiv.prodComm (Fin ℓ[U]) (Fin r[U])) _ _ fun lr => rfl
+          (Equiv.prodComm α α) (sourceU U ρ hρ) :=
+  SourceFactors.mpo_two_reindex_eq_sourceV_mul_sourceU_swap U (sourceFactors U ρ hρ)
 
 end MPOTensor

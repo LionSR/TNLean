@@ -396,23 +396,9 @@ theorem quasiLocalExpectation_toTensorFromBlocks_groundSpaceProjection_eq_one
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation (A j) hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 := by
-  have hX : ((groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
-      (Matrix.toEuclideanLin
-        (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) := by
-    intro v hv
-    change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-      (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) v = 0
-    simp only [map_sub, map_one, groundSpaceProjectionMatrix,
-      StarAlgEquiv.apply_symm_apply, sub_apply, one_apply_eq_self,
-      Submodule.starProjection_eq_self_iff.mpr
-        (map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N hv), sub_self]
-  have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-    (A j) hTP hρ hfix htr a
-    (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) hX
-  rw [map_sub, map_one, map_sub,
-    (quasiLocalExpectation_isState (A j) hTP hρ hfix htr).2.1] at hzero
-  exact (sub_eq_zero.mp hzero).symm
+        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 :=
+  quasiLocalExpectation_groundSpaceProjection_eq_one_of_le (A j) _ hTP hρ hfix htr a N
+    (map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N)
 
 /-- A normalized positive state is supported in all nonempty joint MPS
 intervals exactly when it is a convex combination of the primitive sector

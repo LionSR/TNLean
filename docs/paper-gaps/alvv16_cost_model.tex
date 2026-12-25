@@ -109,13 +109,15 @@ so $B_{\mathrm{op}}^c$ remains quasipolynomial without interleaved trimming
 within a single node.
 
 At fixed local dimension $q\ge 2$, energy bandwidth $\eta_{\mathrm{LD}}>0$,
-margin $0<\mu\le\eta_{\mathrm{LD}}$, polynomial low-density bound
+polynomial low-density bound
 $\dim G(\eta_{\mathrm{LD}})\le C_r(L+1)^{p_r}$, and polynomial inverse
 precision $1/\delta\le C_\delta(L+1)^{p_\delta}$, a single constant $C>0$
-independent of $(L,\Phi,\delta,o)$ supplies, for every $L\ge 2$, a
+independent of $(L,\mu,\Phi,\delta,o)$ supplies, for every $L\ge 2$ and every
+margin $0<\mu\le\eta_{\mathrm{LD}}$, a
 deterministic oracle-independent query program family whose output matrix
 product state bond and total declared query cost are unconditionally at most
-$\exp(C\,(\log(L+2))^3\,(\log(\log(L+2)+2))^5)$ for every valid oracle $o$ and
+$\exp(C\,\Lambda^3(\log(\Lambda+2))^5)$, where
+$\Lambda=\log(L+2)\max(1,1/\mu)$, for every valid oracle $o$ and
 every Haar sample $U$, while on a Borel event of probability strictly greater
 than $1-1/L$ the program returns $\dim G(\eta_{\mathrm{LD}}-\mu)$ (and, on the
 source-buffer schedule $w=\mu/(3\log L)$, $\dim G(x)$) pairwise orthonormal
@@ -123,6 +125,14 @@ open matrix product Ritz states of energy at most
 $E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}
     and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
     in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
+The source allows the margin to decrease as $\mu=\Omega(1/\log n)$. If
+$\mu\ge a/\log(L+2)$, then $\Lambda=O(\log^2(L+2))$, and the exponent above is
+$O(\log^6(L+2)(\log\log(L+2))^5)$, with a constant depending only on
+$a$;\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
+this is the bound $2^{\mathrm{polylog}(n)}$ of Theorem~6.3. For a margin bounded
+below by a constant the exponent is $\widetilde O(\log^3 L)$, the rate named in
+the text before that theorem.
 
 Two polynomial-cost headline theorems sit in the exact same valid-oracle
 bond-certified query model:
@@ -167,7 +177,7 @@ bond-certified query model:
 
 \section{The restriction}
 
-Five aspects are declared or scoped rather than derived at the bit level.
+Four aspects are declared or scoped rather than derived at the bit level.
 
 \begin{enumerate}
 \item \emph{Declared polynomial costs.} Each query is charged a declared
@@ -199,15 +209,6 @@ Five aspects are declared or scoped rather than derived at the bit level.
     low-density program starts, as the source does, at single sites; the programs
     for Theorems~6.1 and~6.2 keep the full space on intervals of at most $4\ell$
     sites.
-\item \emph{Fixed margin in Theorem~6.3.} The source allows
-    $\mu=\Omega(1/\log n)$, so the margin may decrease with the length. In the
-    cost bound above the constant $C$ is chosen after $\mu$ and before $L$; the
-    bound therefore covers a margin that does not depend on $L$, and a
-    quasipolynomial bound for $\mu$ decreasing with $L$ is not proved. The
-    accuracy, the success probability, and the bounds on the size and the bond
-    dimension of the operator families hold for every $0<\mu\le\eta_{\mathrm{LD}}$
-    with constants independent of
-    $\mu$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob}.}
 \end{enumerate}
 
 \section{Elimination plan}
@@ -217,10 +218,7 @@ the source's running-time claim and mirrors the companion model
 for~\cite{Landau2015Polynomial}; it is not expected to be replaced by a bit-level
 numerical-analysis formalization. The remaining structural differences between
 the formalized merge tree and the printed description are tracked in the
-companion low-energy family scope note. The restriction to a fixed margin is to be
-removed by making the dependence of $C$ on $1/\mu$ explicit: it enters through
-$\log D$, $\log B_{\mathrm{op}}$, the number of refinement steps and the reference
-bonds, each of which is polynomial in $1/\mu$ up to logarithms.
+companion low-energy family scope note.
 
 \bibliographystyle{alpha}
 \bibliography{references}

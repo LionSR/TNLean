@@ -19,7 +19,6 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Transfer.Primitivity.Definitions
@@ -94,7 +93,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
   have hc : ε < 1 := by linarith [mul_le_mul_of_nonneg_left hsqrt hε]
   have hSparse := sparseGrouped_projection_bound_of_grouped_c3
     A hp hMN hε hεlt
-    (grouped_martingaleDifference_norm_le_of_projector_defect_of_le A hp hMN
+    (grouped_martingaleDifference_norm_le_of_projector_defect A hp hMN
       hKernel hε (fun K => hDefect p le_rfl K p hp))
   have hTV : T = Vᗮ.starProjection.toLinearMap :=
     toEuclideanLin_hamiltonian_restrict_parentChainInteraction_eq_starProjection A hRN le_rfl
@@ -228,7 +227,7 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
   · rw [hqzero, Nat.add_zero]
     exact ManyBody.forall_hasEigenvalue_mono (by linarith)
       (hamiltonian_parentChainInteraction_gap_of_grouped_c3 B (M := N / p) hp0 hε.le hεlt
-        (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 hK hε.le
+        (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 le_rfl hK hε.le
           (fun K => hD p le_rfl K p)))
   · exact ManyBody.forall_hasEigenvalue_mono hcoefsharp
       (hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal B hp0 hM

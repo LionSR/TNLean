@@ -170,6 +170,21 @@ private theorem nsmul_one_eq_zero_of_dvd {m L : ℕ} [NeZero m] (hdiv : m ∣ L)
   ext
   rw [val_nsmul_one, Fin.val_zero, Nat.mul_mod_right]
 
+/-- Kraus families intertwined by a pair of matrices have transfer maps intertwined by the
+corresponding conjugations. -/
+private theorem krausMap_conj_of_intertwine {ι : Type*} [Fintype ι] {k : ℕ}
+    {A : MPTensor ι (Fin D)} {B : MPTensor ι (Fin k)} {V W : Matrix (Fin D) (Fin k) ℂ}
+    (hInt : ∀ i, A i * V = W * B i) (σ : Matrix (Fin k) (Fin k) ℂ) :
+    Kraus.mapLM A (V * σ * Vᴴ) = W * Kraus.mapLM B σ * Wᴴ := by
+  change Kraus.map A _ = W * Kraus.map B σ * Wᴴ
+  rw [Kraus.map_apply, Kraus.map_apply, Matrix.mul_sum, Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  calc
+    A i * (V * σ * Vᴴ) * (A i)ᴴ = (A i * V) * σ * (A i * V)ᴴ := by
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    _ = W * (B i * σ * (B i)ᴴ) * Wᴴ := by
+      simp only [hInt, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
 /-- One application of the transfer map moves the compressed fixed point from the cyclic
 sector `j` to the sector `j + 1`. -/
 private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
@@ -177,22 +192,8 @@ private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
     {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
     (hShift : ∀ j s, P (j + 1) * A s = A s * P j) (j : Fin m) :
     Kraus.mapLM A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) := by
-  change Kraus.map A (P j * ρ₀ * P j) = _
-  rw [Kraus.map_apply]
-  have hterm (s : Fin d) :
-      A s * (P j * ρ₀ * P j) * (A s)ᴴ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by
-    have hAdj : P j * (A s)ᴴ = (A s)ᴴ * P (j + 1) := by
-      have h := congrArg Matrix.conjTranspose (hShift j s)
-      simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq, (hProj (j + 1)).1.eq] using h.symm
-    calc
-      A s * (P j * ρ₀ * P j) * (A s)ᴴ
-          = (A s * P j) * ρ₀ * (P j * (A s)ᴴ) := by simp only [Matrix.mul_assoc]
-      _ = (P (j + 1) * A s) * ρ₀ * ((A s)ᴴ * P (j + 1)) := by rw [← hShift j s, hAdj]
-      _ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by simp only [Matrix.mul_assoc]
-  simp_rw [hterm]
-  rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-  change P (j + 1) * Kraus.mapLM A ρ₀ * P (j + 1) = _
-  rw [hFix₀]
+  simpa only [(hProj j).1.eq, (hProj (j + 1)).1.eq, hFix₀] using
+    krausMap_conj_of_intertwine (fun s ↦ (hShift j s).symm) ρ₀
 
 /-- The sum of the compressions of the unique faithful stationary density to the cyclic
 sectors is that density again. -/
@@ -232,55 +233,9 @@ private theorem transferMap_compression {L k : ℕ} {A : MPSTensor d D}
     Kraus.mapLM B (Vᴴ * ρ₀ * V) = Vᴴ * ρ₀ * V := by
   have hFixL : ((Kraus.mapLM A) ^ L) ρ₀ = ρ₀ := by
     rw [pow_apply_eq_iterate]; exact Function.iterate_fixed hFix₀ L
-  have hAdj (i : Fin L → Fin d) : V * (B i)ᴴ = (Kraus.block A L i)ᴴ * V := by
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
-      (congrArg Matrix.conjTranspose (hCoInt i)).symm
-  have hTerm (i : Fin L → Fin d) : B i * (Vᴴ * ρ₀ * V) * (B i)ᴴ =
-      Vᴴ * (Kraus.block A L i * ρ₀ * (Kraus.block A L i)ᴴ) * V := by
-    calc B i * (Vᴴ * ρ₀ * V) * (B i)ᴴ = (B i * Vᴴ) * ρ₀ * (V * (B i)ᴴ) := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by rw [← hCoInt, hAdj]; simp only [Matrix.mul_assoc]
   rw [← Kraus.transferMap_block] at hFixL
-  change Kraus.map (Kraus.block A L) ρ₀ = ρ₀ at hFixL
-  change Kraus.map B _ = _
-  rw [Kraus.map_apply, Finset.sum_congr rfl fun i _ => hTerm i, ← Matrix.sum_mul,
-    ← Matrix.mul_sum, ← Kraus.map_apply, hFixL]
-
-/-- Conjugating the observable transfer of a sector tensor by an isometry that intertwines it
-with the blocked tensor gives the observable transfer of the blocked tensor. -/
-private theorem conj_physicalObservableTransfer_of_intertwine {L N k : ℕ} {A : MPSTensor d D}
-    {B : MPTensor (Fin L → Fin d) (Fin k)} {V : Matrix (Fin D) (Fin k) ℂ}
-    (hInt : ∀ i, Kraus.block A L i * V = V * B i)
-    (X : Matrix (Fin N → Fin L → Fin d) (Fin N → Fin L → Fin d) ℂ)
-    (σ : Matrix (Fin k) (Fin k) ℂ) :
-    V * physicalObservableTransfer B N X σ * Vᴴ =
-      physicalObservableTransfer (Kraus.block A L) N X (V * σ * Vᴴ) := by
-  have hWord (w : List (Fin L → Fin d)) :
-      Kraus.evalWord (Kraus.block A L) w * V = V * Kraus.evalWord B w :=
-    Kraus.evalWord_intertwine (Kraus.block A L) B V hInt w
-  rw [physicalObservableTransfer_apply, physicalObservableTransfer_apply,
-    Matrix.mul_sum, Matrix.sum_mul]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [Matrix.mul_sum, Matrix.sum_mul]
-  refine Finset.sum_congr rfl fun v _ => ?_
-  have hAdj : (Kraus.evalWord B (List.ofFn v))ᴴ * Vᴴ =
-      Vᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
-    have h := congrArg Matrix.conjTranspose (hWord (List.ofFn v))
-    simpa only [Matrix.conjTranspose_mul] using h.symm
-  rw [Matrix.mul_smul, Matrix.smul_mul]
-  congr 1
-  calc
-    V * (Kraus.evalWord B (List.ofFn u) * σ *
-        (Kraus.evalWord B (List.ofFn v))ᴴ) * Vᴴ
-        = (V * Kraus.evalWord B (List.ofFn u)) * σ *
-            ((Kraus.evalWord B (List.ofFn v))ᴴ * Vᴴ) := by
-          simp only [Matrix.mul_assoc]
-    _ = (Kraus.evalWord (Kraus.block A L) (List.ofFn u) * V) * σ *
-          (Vᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ) := by
-          rw [← hWord (List.ofFn u), hAdj]
-    _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (V * σ * Vᴴ) *
-          (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
-          simp only [Matrix.mul_assoc]
+  simpa only [Matrix.conjTranspose_conjTranspose, hFixL] using
+    krausMap_conj_of_intertwine (fun i ↦ (hCoInt i).symm) ρ₀
 
 /-- Averaging a function on the cyclic sectors along `L` consecutive shifts, with `m ∣ L`,
 gives its average over the sectors. -/
@@ -436,7 +391,7 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
     congr 1
     have hTrans : V j * physicalObservableTransfer (B j) N X (σ j) * (V j)ᴴ =
         physicalObservableTransfer (Kraus.block A L) N X (P j * ρ₀ * P j) := by
-      rw [conj_physicalObservableTransfer_of_intertwine (hInt j), hVσV j]
+      rw [← physicalObservableTransfer_intertwine _ _ _ (hInt j), hVσV j]
     have htr : Matrix.trace (physicalObservableTransfer (B j) N X (σ j)) =
         Matrix.trace (V j * physicalObservableTransfer (B j) N X (σ j) * (V j)ᴴ) := by
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
@@ -537,67 +492,24 @@ private theorem posDef_sum_blockInclusion_smul {g : ℕ} {dim : Fin g → ℕ}
       Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, (hρ j).isHermitian.eq,
       Matrix.mul_assoc]
   · have hquad : star x ⬝ᵥ (ρ' *ᵥ x) =
-        ∑ j : Fin g, (w j : ℂ) *
-          (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))) := by
+        ∑ j : Fin g, star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
+          (((w j : ℂ) • ρ j) *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)) := by
       rw [Matrix.sum_mulVec, dotProduct_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      have h1 : (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) *ᵥ x =
-          blockInclusion dim j *ᵥ (((w j : ℂ) • ρ j) *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)) := by
-        simp only [Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
-      rw [h1, Matrix.dotProduct_mulVec, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-      have hstar : star x ᵥ* blockInclusion dim j = star ((blockInclusion dim j)ᴴ *ᵥ x) := by
-        rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-      rw [hstar]
-    rw [hquad]
-    have hterm_nonneg (j : Fin g) :
-        0 ≤ ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re := by
-      have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
-      have hre : ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).re =
-          w j * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).re := by
-        simp [Complex.mul_re]
-      rw [hre]
-      exact mul_nonneg (hwPos j).le (Complex.le_def.mp hq).1
-    have hterm_im (j : Fin g) :
-        ((w j : ℂ) * (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x)))).im = 0 := by
-      have hq := (hρ j).posSemidef.dotProduct_mulVec_nonneg ((blockInclusion dim j)ᴴ *ᵥ x)
-      have him : (star ((blockInclusion dim j)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x))).im = 0 := (Complex.le_def.mp hq).2.symm
-      rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, him]
-      ring
-    have hexists : ∃ j : Fin g, (blockInclusion dim j)ᴴ *ᵥ x ≠ 0 := by
-      by_contra hall
-      push Not at hall
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+        Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
+    have hpd (j : Fin g) : ((w j : ℂ) • ρ j).PosDef :=
+      (hρ j).smul (Complex.zero_lt_real.mpr (hwPos j))
+    obtain ⟨j₀, hj₀⟩ : ∃ j : Fin g, (blockInclusion dim j)ᴴ *ᵥ x ≠ 0 := by
+      by_contra! hall
       apply hx
-      calc
-        x = (1 : Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ) *ᵥ x := (Matrix.one_mulVec x).symm
-        _ = (∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ) *ᵥ x := by
-              rw [sum_blockInclusion_mul_conjTranspose dim]
-        _ = ∑ j, blockInclusion dim j *ᵥ ((blockInclusion dim j)ᴴ *ᵥ x) := by
-              rw [Matrix.sum_mulVec]
-              refine Finset.sum_congr rfl fun j _ => (Matrix.mulVec_mulVec _ _ _).symm
-        _ = 0 := Finset.sum_eq_zero fun j _ => by rw [hall j, Matrix.mulVec_zero]
-    obtain ⟨j₀, hj₀⟩ := hexists
-    have hstrict :
-        0 < ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re := by
-      have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp (hρ j₀)).2 hj₀
-      have hre : ((w j₀ : ℂ) * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-          (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x)))).re =
-          w j₀ * (star ((blockInclusion dim j₀)ᴴ *ᵥ x) ⬝ᵥ
-            (ρ j₀ *ᵥ ((blockInclusion dim j₀)ᴴ *ᵥ x))).re := by
-        simp [Complex.mul_re]
-      rw [hre]
-      exact mul_pos (hwPos j₀) (Complex.lt_def.mp hpos).1
-    rw [Complex.lt_def]
-    refine ⟨?_, ?_⟩
-    · rw [Complex.zero_re, Complex.re_sum]
-      exact Finset.sum_pos' (fun j _ => hterm_nonneg j) ⟨j₀, Finset.mem_univ j₀, hstrict⟩
-    · rw [Complex.zero_im, Complex.im_sum]
-      exact (Finset.sum_eq_zero fun j _ => hterm_im j).symm
+      rw [← Matrix.one_mulVec x, ← sum_blockInclusion_mul_conjTranspose dim, Matrix.sum_mulVec]
+      exact Finset.sum_eq_zero fun j _ => by
+        rw [← Matrix.mulVec_mulVec, hall j, Matrix.mulVec_zero]
+    rw [hquad]
+    exact Finset.sum_pos' (fun j _ => (hpd j).posSemidef.dotProduct_mulVec_nonneg _)
+      ⟨j₀, Finset.mem_univ _, (hpd j₀).dotProduct_mulVec_pos hj₀⟩
+
 /-- Direct sum of a weighted family of faithful normalized stationary blocks
 produces a faithful left-canonical stationary tensor generating the convex
 combination of the block quasi-local states. -/
@@ -626,41 +538,11 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
     let j0 : Fin g := ⟨0, hg⟩
     exact lt_of_lt_of_le (hdim j0) (Finset.single_le_sum (fun j _ => Nat.zero_le (dim j))
       (Finset.mem_univ j0))
-  have hTP' : ∑ s : Fin d, (A' s)ᴴ * A' s = 1 := by
-    rw [← sum_blockInclusion_mul_conjTranspose dim]
-    have hterm (j : Fin g) :
-        (∑ s : Fin d, (A' s)ᴴ * A' s) * (blockInclusion dim j * (blockInclusion dim j)ᴴ) =
-          blockInclusion dim j * (blockInclusion dim j)ᴴ := by
-      rw [Finset.sum_mul]
-      have h1 (s : Fin d) :
-          (A' s)ᴴ * A' s * (blockInclusion dim j * (blockInclusion dim j)ᴴ) =
-            blockInclusion dim j * ((E j s)ᴴ * E j s) * (blockInclusion dim j)ᴴ := by
-        have hInt : A' s * blockInclusion dim j = blockInclusion dim j * E j s := by
-          simpa [A'] using toTensorFromBlocks_mul_blockInclusion (μ := fun _ => 1) E j s
-        have hAdj : (A' s)ᴴ * blockInclusion dim j = blockInclusion dim j * (E j s)ᴴ := by
-          have hCo := blockInclusion_conjTranspose_mul_toTensorFromBlocks (μ := fun _ => 1) E j s
-          have h := congrArg Matrix.conjTranspose hCo
-          simpa only [A', Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-            one_smul] using h
-        calc
-          (A' s)ᴴ * A' s * (blockInclusion dim j * (blockInclusion dim j)ᴴ)
-              = (A' s)ᴴ * (A' s * blockInclusion dim j) * (blockInclusion dim j)ᴴ := by
-                simp only [Matrix.mul_assoc]
-          _ = ((A' s)ᴴ * blockInclusion dim j) * E j s * (blockInclusion dim j)ᴴ := by
-                rw [hInt]; simp only [Matrix.mul_assoc]
-          _ = blockInclusion dim j * ((E j s)ᴴ * E j s) * (blockInclusion dim j)ᴴ := by
-                rw [hAdj]; simp only [Matrix.mul_assoc]
-      simp_rw [h1]
-      rw [← Matrix.sum_mul, ← Matrix.mul_sum, (hPer j).leftCanonical, Matrix.mul_one]
-    calc
-      (∑ s : Fin d, (A' s)ᴴ * A' s)
-          = (∑ s : Fin d, (A' s)ᴴ * A' s) *
-              (∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ) := by
-            rw [sum_blockInclusion_mul_conjTranspose dim, Matrix.mul_one]
-      _ = ∑ j, (∑ s : Fin d, (A' s)ᴴ * A' s) *
-            (blockInclusion dim j * (blockInclusion dim j)ᴴ) := Matrix.mul_sum _ _ _
-      _ = ∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ :=
-            Finset.sum_congr rfl fun j _ => hterm j
+  have hInt (j : Fin g) (s : Fin d) :
+      A' s * blockInclusion dim j = blockInclusion dim j * E j s := by
+    simpa [A'] using toTensorFromBlocks_mul_blockInclusion (μ := fun _ => 1) E j s
+  have hTP' : ∑ s : Fin d, (A' s)ᴴ * A' s = 1 :=
+    isLeftCanonical_toTensorFromBlocks_one E fun j ↦ (hPer j).leftCanonical
   have hρ'pd : ρ'.PosDef := posDef_sum_blockInclusion_smul ρ hρ w hwPos
   have hTr' : Matrix.trace ρ' = 1 := by
     dsimp only [ρ']
@@ -676,31 +558,7 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
     dsimp only [ρ']
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    change Kraus.map A' (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) = _
-    rw [Kraus.map_apply]
-    have hterm (s : Fin d) :
-        A' s * (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) * (A' s)ᴴ =
-          blockInclusion dim j * ((w j : ℂ) • (E j s * ρ j * (E j s)ᴴ)) *
-            (blockInclusion dim j)ᴴ := by
-      have hInt : A' s * blockInclusion dim j = blockInclusion dim j * E j s := by
-        simpa [A'] using toTensorFromBlocks_mul_blockInclusion (μ := fun _ => 1) E j s
-      have hIntAdj : (blockInclusion dim j)ᴴ * (A' s)ᴴ = (E j s)ᴴ * (blockInclusion dim j)ᴴ := by
-        have h := congrArg Matrix.conjTranspose hInt
-        simpa only [Matrix.conjTranspose_mul] using h
-      calc
-        A' s * (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) * (A' s)ᴴ
-            = (A' s * blockInclusion dim j) * ((w j : ℂ) • ρ j) *
-                ((blockInclusion dim j)ᴴ * (A' s)ᴴ) := by simp only [Matrix.mul_assoc]
-        _ = (blockInclusion dim j * E j s) * ((w j : ℂ) • ρ j) *
-              ((E j s)ᴴ * (blockInclusion dim j)ᴴ) := by rw [hInt, hIntAdj]
-        _ = blockInclusion dim j * ((w j : ℂ) • (E j s * ρ j * (E j s)ᴴ)) *
-              (blockInclusion dim j)ᴴ := by
-              simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    simp_rw [hterm]
-    rw [← Matrix.sum_mul, ← Matrix.mul_sum, ← Finset.smul_sum]
-    change blockInclusion dim j * ((w j : ℂ) • Kraus.mapLM (E j) (ρ j)) *
-      (blockInclusion dim j)ᴴ = _
-    rw [hFix j]
+    rw [krausMap_conj_of_intertwine (hInt j), map_smul, hFix j]
   refine ⟨hD'pos, hTP', hρ'pd, hTr', hFix', fun hTP'' hρ'psd hFix'' hTr'' => ?_⟩
   refine quasiLocalFunctional_eq_of_aligned_intervals (L := 1) _ _ ?_
   intro a N Y
@@ -714,42 +572,8 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
       Matrix.trace (physicalObservableTransfer (E j) (N * 1) Y (ρ j)) := by
     rw [observableInsertionExpectation, hTr j, div_one]
   rw [hEj]
-  have hWord (wList : List (Fin d)) :
-      Kraus.evalWord A' wList * blockInclusion dim j =
-        blockInclusion dim j * Kraus.evalWord (E j) wList :=
-    Kraus.evalWord_intertwine A' (E j) (blockInclusion dim j)
-      (fun s => by simpa [A'] using toTensorFromBlocks_mul_blockInclusion (μ := fun _ => 1) E j s)
-      wList
-  have hTrans :
-      physicalObservableTransfer A' (N * 1) Y
-        (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) =
-      blockInclusion dim j * ((w j : ℂ) • physicalObservableTransfer (E j) (N * 1) Y (ρ j)) *
-        (blockInclusion dim j)ᴴ := by
-    rw [physicalObservableTransfer_apply, physicalObservableTransfer_apply,
-      Finset.smul_sum, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [Finset.smul_sum, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun v _ => ?_
-    have hAdj : (blockInclusion dim j)ᴴ * (Kraus.evalWord A' (List.ofFn v))ᴴ =
-        (Kraus.evalWord (E j) (List.ofFn v))ᴴ * (blockInclusion dim j)ᴴ := by
-      have h := congrArg Matrix.conjTranspose (hWord (List.ofFn v))
-      simpa only [Matrix.conjTranspose_mul] using h
-    calc
-      Y v u • (Kraus.evalWord A' (List.ofFn u) *
-          (blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ) *
-          (Kraus.evalWord A' (List.ofFn v))ᴴ)
-          = Y v u • ((Kraus.evalWord A' (List.ofFn u) * blockInclusion dim j) *
-              ((w j : ℂ) • ρ j) *
-              ((blockInclusion dim j)ᴴ * (Kraus.evalWord A' (List.ofFn v))ᴴ)) := by
-            simp only [Matrix.mul_assoc]
-      _ = Y v u • ((blockInclusion dim j * Kraus.evalWord (E j) (List.ofFn u)) *
-            ((w j : ℂ) • ρ j) *
-            ((Kraus.evalWord (E j) (List.ofFn v))ᴴ * (blockInclusion dim j)ᴴ)) := by
-            rw [hWord (List.ofFn u), hAdj]
-      _ = blockInclusion dim j * ((w j : ℂ) • (Y v u • (Kraus.evalWord (E j) (List.ofFn u) *
-            ρ j * (Kraus.evalWord (E j) (List.ofFn v))ᴴ))) * (blockInclusion dim j)ᴴ := by
-            simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc, mul_comm]
-  rw [hTrans, Matrix.trace_mul_comm, ← Matrix.mul_assoc, blockInclusion_conjTranspose_mul_self,
+  rw [physicalObservableTransfer_intertwine _ _ _ (hInt j), map_smul,
+    Matrix.trace_mul_comm, ← Matrix.mul_assoc, blockInclusion_conjTranspose_mul_self,
     Matrix.one_mul, Matrix.trace_smul, smul_eq_mul]
 
 end MPSTensor

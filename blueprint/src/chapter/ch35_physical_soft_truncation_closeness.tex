@@ -1,42 +1,5 @@
 \section{Compatible soft truncation and actual operator tensors}
 
-\begin{lemma}[Both physical residuals at independent bounded scale]
-    \label{thm:interval_physical_scaled_soft_residuals}
-    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_truncation_residual,
-        TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_reverse_residual,
-        TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals}
-    \leanok
-    \uses{thm:interval_regional_exponential_moment,thm:nearest_neighbour_weighted_low_restriction}
-    Let $H$ be a positive unit nearest-neighbour chain with one
-    prescribed interval, and let its attained original regional
-    minima be chosen before the approximate interval energy
-    $\epsilon_J-10\leq\epsilon\leq\epsilon_J$ and the parameters.
-    For $m\geq1$, $0<t\leq4m$, set $\alpha=(t/2)2^{-m}$.
-    The actual soft replacement satisfies $\widetilde H\leq H$.
-    On the original window $G_\eta$ its residual is at most
-    \begin{align*}
-        \|(H-\widetilde H)|_{G_\eta}\|
-        \leq80e^{(17+\eta)/8-t/16}.
-    \end{align*}
-    If $t/2\geq10$, the actual centered soft minimum $E_s$ can
-    be chosen before the bandwidth with $-\alpha\leq E_s\leq E_0$.
-    If $17+\eta+\alpha\leq t/2$, its own window satisfies
-    \begin{align*}
-        \|(H-\widetilde H)|_{\widetilde G_\eta}\|
-        \leq80e^{(17+\eta+\alpha)/8-t/16}.
-    \end{align*}
-    Both estimates use the same regional minima and the actual
-    original and soft ground energies.
-\end{lemma}
-\begin{proof}\leanok
-    The independent-scale weighted remainder uses the same
-    exponential moment of $U/8$ as the equal-scale argument.
-    General soft/hard coercivity gives the cutoff $t/2-10$ and
-    the correction $\alpha$. The original and soft moments give
-    the two residuals. Their normalized minimizing witnesses
-    identify all attained minima with the canonical minima.
-\end{proof}
-
 \begin{lemma}[Windows at a heat-compatible scale]
     \label{thm:interval_physical_scaled_soft_windows}
     \lean{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness}

@@ -8,12 +8,11 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
@@ -61,6 +60,34 @@ namespace TNLean.MPS.AreaLaw.ALVV
 
 /-! ## Long-interval soft word-family certificate predicate -/
 
+/-- At the cutoff `eta` the operators `W` improve viability between two subspaces `Tlo ≤ Thi`:
+the spectral space of `H` up to `eta` above its least eigenvalue is `1 / 10000`-close to `Thi`, and
+`Tlo` is `1 / 10000`-close to the one up to `eta - 3 w`; and there is `Δ ≥ 0` with `D⁶ Δ < 10⁻⁵`
+such that the words of length `pow` in `W` take a `δ`-viable subspace for `Thi` to a
+`Δ ^ pow / (1 - δ)²`-viable subspace for `Tlo`.
+ALVV, arXiv:1602.08828v2, Theorem `t:aisgaplessefficient`, lines 1424–1437. -/
+abbrev HasLowEnergyWindow {ι mid ext : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    [Fintype mid] [DecidableEq mid] [Fintype ext] {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
+    (eta w : ℝ) (D : ℕ)
+    (Tm : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ mid ⊗[ℂ] EuclideanSpace ℂ ext)
+    {n : ℕ} (W : Fin n → Matrix mid mid ℂ) : Prop :=
+  let G := fun u : ℝ ↦ Submodule.spectralSpanLE
+    hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + u)
+  ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ ι)) (Delta : ℝ),
+    0 ≤ Delta ∧ Tlo ≤ Thi ∧
+    Submodule.IsCloseTo (1 / 10000) (G eta) Thi ∧
+    Submodule.IsCloseTo (1 / 10000) Tlo (G (eta - 3 * w)) ∧
+    (D : ℝ) ^ 6 * Delta < 1 / 100000 ∧
+    ∀ (pow : ℕ) (Ssub : Submodule ℂ (EuclideanSpace ℂ mid)) (delta : ℝ),
+      Submodule.IsViable (F := EuclideanSpace ℂ ext) delta Ssub
+        (Thi.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
+      let grow := ⨆ u : Fin pow → Fin n, Ssub.map
+        ((List.ofFn (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mid) (W (u j)))).prod :
+          _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ Ssub ∧
+        Submodule.IsViable (F := EuclideanSpace ℂ ext) (Delta ^ pow / (1 - delta) ^ 2) grow
+          (Tlo.map Tm.toLinearEquiv.toLinearMap)
+
 /-- Per-interval certificate for a fourth-order soft-truncated `Generate` MPO word family
 `W : Fin n → Matrix ...` on `[p0, r0)` (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`):
 five-region cuts with attained regional minima `e_j` exist such that `W` (chosen before every
@@ -83,15 +110,10 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
   let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
   let xi := min 1 (g ^ 4 / (4000000 * (Msoft + 8)))
   let J := interval L p0 r0
-  let midConfig := J → Fin q
-  let extConfig := {v // v ∉ J} → Fin q
-  let Tm := Entropy.regionTensorCoordinates q J
   let _ : Nonempty (Fin L → Fin q) :=
     ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
   let hRaw : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
-    hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
   ∃ (a b : ℕ) (_hab : a + 2 * ell ≤ b) (_hb : b + 2 * ell ≤ L - 1),
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
     let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
@@ -116,21 +138,7 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
           (_hGhat : Ghat.IsHermitian),
           ‖Gsoft - Ghat‖ ≤ xi ∧ ‖Ghat‖ ≤ Msoft + xi ∧ ‖Ghat‖ ≤ 31 * (ell : ℝ) ∧
           ∀ eta : ℝ, 0 ≤ eta → eta ≤ etaMax →
-            ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
-              0 ≤ Delta ∧ Tlo ≤ Thi ∧
-              Submodule.IsCloseTo (1 / 10000) (G eta) Thi ∧
-              Submodule.IsCloseTo (1 / 10000) Tlo (G (eta - 3 * w)) ∧
-              (Dsingle : ℝ) ^ 6 * Delta < 1 / 100000 ∧
-              ∀ (pow : ℕ) (Ssub : Submodule ℂ (EuclideanSpace ℂ midConfig)) (delta : ℝ),
-                Submodule.IsViable (F := EuclideanSpace ℂ extConfig) delta Ssub
-                  (Thi.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
-                let grow := ⨆ u : Fin pow → Fin n, Ssub.map
-                  ((List.ofFn (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig)
-                    (W (u j)))).prod : _ →ₗ[ℂ] _)
-                Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ Ssub ∧
-                  Submodule.IsViable (F := EuclideanSpace ℂ extConfig)
-                    (Delta ^ pow / (1 - delta) ^ 2) grow
-                    (Tlo.map Tm.toLinearEquiv.toLinearMap)
+            HasLowEnergyWindow hRaw eta w Dsingle (Entropy.regionTensorCoordinates q J) W
 
 /-! ## Per-cutoff window bracketing and word-power viability -/
 
@@ -150,25 +158,7 @@ private lemma trivial_word_window_of_lt_three_w
     (h3w : eta < 3 * w)
     (Tm : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ mid ⊗[ℂ] EuclideanSpace ℂ ext)
     (W : Fin n → Matrix mid mid ℂ) :
-    ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ ι)) (Delta : ℝ),
-      0 ≤ Delta ∧ Tlo ≤ Thi ∧
-      Submodule.IsCloseTo (1 / 10000)
-        (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + eta))
-        Thi ∧
-      Submodule.IsCloseTo (1 / 10000) Tlo
-        (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
-          (minEigenvalue hH + (eta - 3 * w))) ∧
-      (Dsingle : ℝ) ^ 6 * Delta < 1 / 100000 ∧
-      ∀ (pow : ℕ) (Ssub : Submodule ℂ (EuclideanSpace ℂ mid)) (delta : ℝ),
-        Submodule.IsViable (F := EuclideanSpace ℂ ext) delta Ssub
-          (Thi.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
-        let grow := ⨆ u : Fin pow → Fin n, Ssub.map
-          ((List.ofFn (fun j ↦
-            Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mid) (W (u j)))).prod : _ →ₗ[ℂ] _)
-        Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ Ssub ∧
-          Submodule.IsViable (F := EuclideanSpace ℂ ext)
-            (Delta ^ pow / (1 - delta) ^ 2) grow
-            (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
+    HasLowEnergyWindow hH eta w Dsingle Tm W := by
   have hbot : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
       (minEigenvalue hH + (eta - 3 * w)) = ⊥ :=
     spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [h3w])
@@ -177,7 +167,8 @@ private lemma trivial_word_window_of_lt_three_w
   · rw [Submodule.isCloseTo_iff]
     intro v hv; rw [Submodule.starProjection_eq_self_iff.mpr hv]
     nlinarith only [sq_nonneg ‖v‖]
-  · rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp only
+  · beta_reduce
+    rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp only
       [one_div, hv, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
       Submodule.starProjection_bot, zero_apply, Std.le_refl]
   · intro pow Ssub _ _ _ grow
@@ -228,60 +219,19 @@ theorem soft_ld_tree_window_closeness_and_viability
       let Msoft := 3 * (3 * (ell : ℝ)) * (1 + Real.log (4 : ℝ)) + 4 * (ell : ℝ) + 34
       Msoft + min 1 (g ^ 4 / (4000000 * (Msoft + 8))))
     (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ (softLDTreeEll q w etaMax) ^ 2 →
-      ∃ M : Fin n → Matrix ({v // v ∉ interval L p0 r0} → Fin q)
-          ({v // v ∉ interval L p0 r0} → Fin q) ℂ,
-        Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix
-          ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) (interval L p0 r0)).trans
-            (Equiv.prodComm _ _))
-          ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) (interval L p0 r0)).trans
-            (Equiv.prodComm _ _)))
-    (hwindows : ∀ (eta T hwin wbuf : ℝ), 0 ≤ eta → 0 < hwin → 0 < wbuf →
-      let ell := softLDTreeEll q w etaMax
-      let t := 3 * (ell : ℝ)
-      let U := 2 * (eta + 30 + 3 * cc + 2)
-      U ≤ t → U ≤ T → eta + 3 * cc + 12 ≤ T →
-      let rhoH := 3 * ((8 * cc) * Real.exp (-(T - eta - 3 * cc - 12) / 8) +
-        (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ))
-      let rhoG := 3 * ((8 * cc) * Real.exp (-(T - U) / 8) +
-        (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ))
-      let count := ⌈(eta + hwin) / (2 * hwin)⌉₊
-      0 ≤ E - mu0 ∧ E - mu0 ≤ rhoG ∧
-        Submodule.IsCloseTo ((count : ℝ) * (rhoH + hwin) ^ 2 / (wbuf + hwin) ^ 2)
-          (Submodule.spectralSpanLE hG.eigenvectorBasis hG.eigenvalues (mu0 + eta + rhoG + wbuf))
-          (Submodule.spectralSpanLE bH aH (E + eta)) ∧
-        Submodule.IsCloseTo ((count : ℝ) * (rhoG + hwin) ^ 2 / (wbuf + hwin) ^ 2)
-          (Submodule.spectralSpanLE bH aH (E + eta + wbuf))
-          (Submodule.spectralSpanLE hG.eigenvectorBasis hG.eigenvalues (mu0 + eta)))
+      IsMiddleCombination (interval L p0 r0) W (Polynomial.aeval Ghat Q))
+    (hwindows : HasSoftWindows 4 (3 * (softLDTreeEll q w etaMax : ℝ)) cc E mu0
+      (Submodule.spectralSpanLE bH aH)
+      (Submodule.spectralSpanLE hG.eigenvectorBasis hG.eigenvalues))
     {eta : ℝ} (heta0 : 0 ≤ eta) (hetaMax_le : eta ≤ etaMax) :
     let ell := softLDTreeEll q w etaMax
     let k := ell ^ 2
     let Dc := (4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
     let Dsingle := Dc ^ 2
     let J := interval L p0 r0
-    let midConfig := J → Fin q
-    let extConfig := {v // v ∉ J} → Fin q
-    let Tm := Entropy.regionTensorCoordinates q J
     let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
-    ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
-      0 ≤ Delta ∧ Tlo ≤ Thi ∧
-      Submodule.IsCloseTo (1 / 10000)
-        (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-          (minEigenvalue hRaw + eta)) Thi ∧
-      Submodule.IsCloseTo (1 / 10000) Tlo
-        (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-          (minEigenvalue hRaw + (eta - 3 * w))) ∧
-      (Dsingle : ℝ) ^ 6 * Delta < 1 / 100000 ∧
-      ∀ (pow : ℕ) (Ssub : Submodule ℂ (EuclideanSpace ℂ midConfig)) (delta : ℝ),
-        Submodule.IsViable (F := EuclideanSpace ℂ extConfig) delta Ssub
-          (Thi.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
-        let grow := ⨆ u : Fin pow → Fin n, Ssub.map
-          ((List.ofFn (fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig)
-            (W (u j)))).prod : _ →ₗ[ℂ] _)
-        Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ Ssub ∧
-          Submodule.IsViable (F := EuclideanSpace ℂ extConfig)
-            (Delta ^ pow / (1 - delta) ^ 2) grow
-            (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  intro ell k Dc Dsingle J midConfig extConfig Tm config
+    HasLowEnergyWindow hRaw eta w Dsingle (Entropy.regionTensorCoordinates q J) W := by
+  intro ell k Dc Dsingle J config
   have : Nonempty (Fin L → Fin q) := config
   by_cases h3w : 3 * w ≤ eta
   · let g := min w 1
@@ -332,10 +282,12 @@ theorem soft_ld_tree_window_closeness_and_viability
       (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2,
       sq_nonneg _, Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le,
       by
+        beta_reduce
         rw [← hraw_eq eta]
         exact hHi_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hL2 hP1) two_pos.le).trans
           (by norm_num)),
       by
+        beta_reduce
         rw [← hraw_eq (eta - 3 * w)]
         exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
           (by norm_num)),
@@ -343,7 +295,7 @@ theorem soft_ld_tree_window_closeness_and_viability
     exact soft_low_density_chebyshev_word_power_viability J Ghat hGhat W hpoly c0 c1
       (Msoft + xi) hsep hend hNorm
   · push Not at h3w
-    exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w Tm W
+    exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w _ W
 
 /-! ## Long-interval fourth-order soft `Generate` word family -/
 
@@ -413,10 +365,10 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     have hcd : a + ell ≤ b + ell + 1 := by omega
     have hdr : b + ell + 1 ≤ r0 := hbEnd.trans_le hrd0
     with_reducible_and_instances
-      obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
+      obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, n0, W0, hn0,
+        hW0bond, hcenter0⟩ :=
         exists_soft_low_density_polynomial_core q ell m k t xi hq hell1 (by decide) hk1 hscale
           hxi_pos N a b hab hb Φ h0 h1
-    obtain ⟨n0, W0, hn0, hW0bond, hcenter0⟩ := hrest
     obtain ⟨n, W, hn, hWbond_max, hTransfer⟩ := exists_common_collar_mpo_tensor_family
       (L := N + 1) (q := q) (c := a + ell) (d := b + ell + 1)
       (p := p0) (r := r0) (n := n0) (B := (bond + 2) ^ k)
@@ -431,8 +383,7 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
       simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ bond + 2))] using hWbond_max
     refine ⟨n, W, hnD, hWbond, ?_⟩
     unfold IsSoftLDLongIntervalWordFamily
-    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' midConfig' extConfig' Tm'
-      config hRaw G
+    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' config hRaw
     have : Nonempty (Fin (N + 1) → Fin q) := config
     refine ⟨a, b, hab, hb, ?_⟩
     intro Sbulk cuts A crossings Y
@@ -463,23 +414,12 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
       exact_mod_cast hc
     refine ⟨e, x, E, hx, hxe, he, hE0, hE4, ?_⟩
     intro pc hpl hpu Fraw Gsoft
-    obtain ⟨hG, hGhat, hError, hNorm, hpoly0, mu0, hmu30, hmuE, hwindows⟩ := hcenter0 pc hpl hpu
-    let Ksites := interval (N + 1) (a + 2 * ell) (b + 1)
-    let eK := intervalShiftOrderIso
-      (hab.trans (Nat.le_succ b))
-      (Nat.succ_le_succ ((Nat.le_add_right b (2 * ell)).trans hb))
-    let Ghat : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-      Gsoft - Fraw 2 + (pc 2 : ℂ) • 1 +
-        ManyBody.place (X := fun _ ↦ Fin q) Ksites
-          (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-            (MPOTensor.traceChainOperator Acore
-              (∑ j : Fin (m + 1), (Real.exp ((pc 2 - e 2) / t) : ℂ) ^ j.val • C j)))
-    refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
+    obtain ⟨hGhat, -, hError, hNorm, hpoly0, hG, mu0, hmu30, hmuE, hwindows⟩ :=
+      hcenter0 pc hpl hpu
+    refine ⟨_, hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
     intro eta heta0 hetaMax_le
-    have hwindow := soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4
+    exact soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4
       hmu30 hmuE (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
-        (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
-      hwindows heta0 hetaMax_le
-    exact hwindow
+        (hTransfer _ (hpoly0 Q hQ)).imp fun _ h ↦ h.1) hwindows heta0 hetaMax_le
 
 end TNLean.MPS.AreaLaw.ALVV

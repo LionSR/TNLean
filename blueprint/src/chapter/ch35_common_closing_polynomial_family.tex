@@ -22,6 +22,7 @@ representation with internal bond dimensions at most $B$.
     \label{thm:common_closing_polynomial_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_closing_family_fin}
     \leanok
+    \uses{thm:physical_aeval_fin_middle_family}
     Under the geometric and support hypotheses
     (\ref{eq:physical_tensor_hypotheses}) and the open-boundary hypothesis on
     $Z(z)$, there are a nonnegative integer
@@ -44,19 +45,15 @@ representation with internal bond dimensions at most $B$.
     \end{align}
     there are complementary matrices $M_i$ such that
     \begin{align}
-        P(H_z) & =\left(\sum_{i=0}^{N-1}M_i\otimes W_i\right)^{\mathrm{phys}},
-        \label{eq:common_closing_matrix_decomposition}                         \\
-        \mathcal U P(H_z)\mathcal U^*
-               & =\sum_{i=0}^{N-1}W_i\otimes M_i.
-        \label{eq:common_closing_conjugation}
+        P(H_z) & =\left(\sum_{i=0}^{N-1}M_i\otimes W_i\right)^{\mathrm{phys}}.
+        \label{eq:common_closing_matrix_decomposition}
     \end{align}
-    The same canonical coordinate isometry $\mathcal U$ is used for every
-    parameter and every polynomial. No Hermiticity assumption is imposed
+    No Hermiticity assumption is imposed
     on the closing matrices or on the interpolation nodes.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_aeval_fin_middle_family,thm:physical_polynomial_tensor_family}
+    \uses{thm:physical_aeval_fin_middle_family}
     For each of the $mk+1$ fixed integer nodes, apply the common physical
     family construction to the corresponding closing matrix. Take the
     disjoint union of these families. The count adds, whereas each member
@@ -70,9 +67,13 @@ representation with internal bond dimensions at most $B$.
     combination of its values at the fixed nodes. Absorb these scalar
     weights into the complementary factors $M_i$. This gives
     (\ref{eq:common_closing_matrix_decomposition}) with the unchanged
-    middle family. The canonical tensor-coordinate identity gives
-    (\ref{eq:common_closing_conjugation}).
+    middle family.
 \end{proof}
+
+By Lemma~\ref{thm:physical_polynomial_tensor_family}, the same matrices also
+satisfy $\mathcal U P(H_z)\mathcal U^*=\sum_{i=0}^{N-1}W_i\otimes M_i$, with the
+same canonical coordinate isometry $\mathcal U$ for every parameter and every
+polynomial.
 
 The exterior operators are held fixed during the interpolation. They may
 subsequently be chosen as arbitrary functions of the requested physical

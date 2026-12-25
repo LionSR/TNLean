@@ -18,8 +18,10 @@ of a frustration-free chain.
     \uses{def:chain_model}
     Let $L,q,\ell,a,b,k$ be natural numbers with $\ell\ge1$, $k\ge1$,
     $a+2\ell\le b$ and $b+2\ell\le L-1$.
-    Use the $4\ell+3$ labels $\mathcal I$ in
-    (\ref{eq:chain_two_window_alphabet}).
+    Consider the $4\ell+3$ distinct labels
+    $\mathcal I=\{x_r:0\le r<2\ell\}\sqcup\{y_r:0\le r<2\ell\}
+        \sqcup\{\lambda,\mu,\rho\}$, which remain distinct when operators
+    coincide or vanish.
     Let $F_\alpha$ be complex operators on the chain, with $F_{x_r}$
     supported on $[a+r,a+r+2)$ and
     $F_{y_r}$ on $[b+r,b+r+2)$ for
@@ -51,7 +53,7 @@ of a frustration-free chain.
     are separate assertions.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_two_window_factors}
+    \uses{thm:three_region_two_window_collars}
     Expand $P(H)$ into ordered products and group them by how often each label
     occurs. A product of at most $k$ factors uses some label of each window at most
     $k/(2\ell)$ times. Cutting the chain at that label, the product crosses the cut
@@ -88,7 +90,7 @@ of a frustration-free chain.
          & \le R_{r,i,j}.
         \label{eq:chain_two_window_weighted_slice_rank}
     \end{align}
-    Indeed, Lemma~\ref{thm:chain_two_window_factors} gives the same two
+    Indeed, Lemma~\ref{thm:three_region_two_window_collars} gives the same two
     crossing factors for their tensor identities and their bounds $q^2$.
     Apply the weighted frequency-sum bound across the middle cut in
     \cite{QICLean2026Blueprint}, followed by

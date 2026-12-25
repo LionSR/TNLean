@@ -148,8 +148,9 @@ private noncomputable def twoStepBuffer {g : G} {x y z : X} (hxy : g • x = y) 
       (List.ofFn (fun j : Fin Ny ↦ ρ (Fin.castAdd Nx j))) *
     physAct (F.tensor g) (ad.oneStepBuffer hxy Nx) (fun j : Fin Nx ↦ ρ (Fin.natAdd Ny j))
 
-/-- Action of `O^{[i]}_{b₂} O^{[j]}_{b₁}` on the open-leg state. -/
-private theorem leftHalfOperator_mul_right_middle_apply
+section Exchange
+
+variable
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
     {hxy : g • x = y} {hyz : g • y = z}
     {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
@@ -157,6 +158,11 @@ private theorem leftHalfOperator_mul_right_middle_apply
     {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
     (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
     (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+
+include hperm hEx hEy
+
+/-- Action of `O^{[i]}_{b₂} O^{[j]}_{b₁}` on the open-leg state. -/
+private theorem leftHalfOperator_mul_right_middle_apply
     {u v₁ v₂ r₁ Ny Nx L : ℕ} (hNy : F.bondDim g * D y ≤ Ny) (hNx : F.bondDim g * D x ≤ Nx)
     (hi : (u + 1 + v₁ + 1 + v₂) + 1 + (r₁ + (Ny + Nx)) = L)
     (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + (r₁ + (Ny + Nx))) = L)
@@ -225,13 +231,6 @@ private theorem leftHalfOperator_mul_right_middle_apply
 
 /-- Action of `O^{[j]}_{b₂} O^{[k]}_{b₁}` on the open-leg state. -/
 private theorem leftHalfOperator_mul_middle_left_apply
-    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
-    {hxy : g • x = y} {hyz : g • y = z}
-    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
-    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
-    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
-    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
-    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
     {u v₁ v₂ r₁ Ny Nx L : ℕ} (hNy : F.bondDim g * D y ≤ Ny) (hNx : F.bondDim g * D x ≤ Nx)
     (hi : (u + 1 + v₁ + 1 + v₂) + 1 + (r₁ + (Ny + Nx)) = L)
     (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + (r₁ + (Ny + Nx))) = L)
@@ -294,21 +293,17 @@ private theorem leftHalfOperator_mul_middle_left_apply
   simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
   simp [Kraus.evalWord_append, Kraus.evalWord_cons, twoStepBuffer, Matrix.mul_assoc]
 
+variable {w : X} {hzw : g • z = w} {e₃ : Fin d → Matrix (Fin (D z)) (Fin (D w)) ℂ} {c₁ c₂ : ℂ}
+    (hEz : ∀ a, leftAct E (A z) a = e₃ a * (castIndex D hzw * ad.V g z))
+    (he₁ : ad.IsDomainWallAction g hxy hyz e₁ e₂ c₁)
+    (he₂ : ad.IsDomainWallAction g hyz hzw e₂ e₃ c₂)
+
+include hEz he₁ he₂
+
 /-- **Triple-operator comparison against sequential creation** for sites `k < j < i`:
 `O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}` equals
 `(c₁ * c₂) • O^{[i]}_{b₃} O^{[j]}_{b₂} O^{[k]}_{b₁} |ψ_{A_x}⟩_{α,β}`. -/
-private theorem leftHalfOperator_triple_crossing_eq
-    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z w : X}
-    {hxy : g • x = y} {hyz : g • y = z} {hzw : g • z = w}
-    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
-    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
-    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
-    {e₃ : Fin d → Matrix (Fin (D z)) (Fin (D w)) ℂ} {c₁ c₂ : ℂ}
-    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
-    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
-    (hEz : ∀ a, leftAct E (A z) a = e₃ a * (castIndex D hzw * ad.V g z))
-    (he₁ : ad.IsDomainWallAction g hxy hyz e₁ e₂ c₁)
-    (he₂ : ad.IsDomainWallAction g hyz hzw e₂ e₃ c₂) :
+private theorem leftHalfOperator_triple_crossing_eq :
     ∃ N : ℕ, ∀ (u v₁ v₂ r L : ℕ)
       (hi : (u + 1 + v₁ + 1 + v₂) + 1 + r = L)
       (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + r) = L)
@@ -487,18 +482,7 @@ other and from the right cut by a fixed buffer, the two successive exchanges hol
 `O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`
 `= c₂ • O^{[i]}_{b₃} O^{[k]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`
 (which combine to the double-exchange factor `c₁ * c₂`). -/
-theorem leftHalfOperator_triple_mulVec_openMPV
-    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z w : X}
-    {hxy : g • x = y} {hyz : g • y = z} {hzw : g • z = w}
-    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
-    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
-    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
-    {e₃ : Fin d → Matrix (Fin (D z)) (Fin (D w)) ℂ} {c₁ c₂ : ℂ}
-    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
-    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
-    (hEz : ∀ a, leftAct E (A z) a = e₃ a * (castIndex D hzw * ad.V g z))
-    (he₁ : ad.IsDomainWallAction g hxy hyz e₁ e₂ c₁)
-    (he₂ : ad.IsDomainWallAction g hyz hzw e₂ e₃ c₂) :
+theorem leftHalfOperator_triple_mulVec_openMPV :
     ∃ N : ℕ, ∀ (u v₁ v₂ r L : ℕ)
       (hi : (u + 1 + v₁ + 1 + v₂) + 1 + r = L)
       (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + r) = L)
@@ -534,6 +518,8 @@ theorem leftHalfOperator_triple_mulVec_openMPV
     conv_rhs =>
       rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, hswap, Matrix.mulVec_smul, smul_smul,
         mul_comm c₂ c₁, Matrix.mulVec_mulVec, ← Matrix.mul_assoc]
+
+end Exchange
 
 /-- **Double exchange of three domain-wall half-chain operators (`DWstat`)** (arXiv:2405.00439,
 `DWstat`, `Papers/2405.00439/MPU-DW.tex` lines 1659--1663): for sites `k < j < i` separated
