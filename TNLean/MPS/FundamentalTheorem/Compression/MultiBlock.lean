@@ -168,6 +168,10 @@ theorem conjMatrix_mul (A A' : Matrix (Fin DB) (Fin DB) ℂ) :
     Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearEquiv.conj_comp,
       LinearMap.toMatrix'_comp]
 
+@[simp] theorem conjMatrix_one : conjMatrix g 1 = 1 := by
+  rw [conjMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearEquiv.conj_id,
+    LinearMap.toMatrix'_id]
+
 @[simp] theorem conjMatrix_zero : conjMatrix g (0 : Matrix (Fin DB) (Fin DB) ℂ) = 0 :=
   map_zero (conjMatrixEquiv g)
 

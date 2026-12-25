@@ -38,7 +38,6 @@ states. The remaining ones were steps or restatements without a caller and were 
 | `MPSTensor.oneSlotPos` | the `Sum.elim` expression it abbreviated |
 | `MPSTensor.MultiBlockCompression.conjMatrix_evalWord_eq_zero_of_lt` | `Matrix.blockTriangular_evalWord` with `evalWord_conjMatrix` |
 | `Matrix.transpose_ofUnits` | none needed; the examples pass `Matrix.transposeUnits` directly to `MultiBlockCompression.ofUnits` |
-| `MPSTensor.conjMatrix_one` | none needed |
 | `MPSTensor.MultiBlockCompression.ofReindexPhysical` | the fields of the datum, evaluated at the relabelled letter |
 | `MPSTensor.MultiBlockCompression.ofTargetEq_z` | `rfl` |
 | `MPSTensor.blockEntry_eq_submatrix` | the definition of `blockEntry` |
