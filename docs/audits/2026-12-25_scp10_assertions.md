@@ -12,12 +12,12 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Quoted results and the one-dimensional case | 19 | 2 | 10 | 0 | 0 |
+| Quoted results and the one-dimensional case | 20 | 2 | 9 | 0 | 0 |
 | Injective tensors with a group symmetry in two dimensions | 9 | 0 | 0 | 0 | 0 |
 | Isometric tensors with a group symmetry | 9 | 0 | 0 | 0 | 0 |
 | Anyons | 9 | 3 | 1 | 0 | 0 |
 | Examples and outlook | 9 | 0 | 1 | 1 | 2 |
-| total | 55 | 5 | 12 | 1 | 2 |
+| total | 56 | 5 | 11 | 1 | 2 |
 
 ## Conventions of the comparison
 
@@ -54,7 +54,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 572–577 | blocks of more than \(2\log_dD\) sites are typically injective | missing | |
 | 581–588 | block-diagonal form of the remaining tensors | proved | `MPS/CanonicalForm/` |
 | 627–635 | injectivity is stable under concatenation | proved | `IsGInjective.mpsSiteMap_concatTensor`, trivial group |
-| 657–679 | reduced states of an injective state have full rank on \(\mathcal S_k\) | missing (s) | upper bounds only, `MPSTensor.rank_reducedPureBlockState_le` |
+| 657–679 | reduced states of an injective state have full rank on \(\mathcal S_k\) | proved | `MPSTensor.range_reducedPureBlockState_of_isInjective` |
 | 691–752 | intersection and closure, two tensors | proved | `IsGInjective.intersection_property`, `IsGInjective.closure_property`, trivial group |
 | 758–828 | unique ground state, also without translation invariance | proved | `MPSTensor.ker_hamiltonian_ringWindow_eq_span` |
 | 852–910 | span of the matrices as a commutant; \(G\)-injectivity and left inverses | proved | `StarSubalgebra.exists_isGInjective_mpsSiteMap_of_span`, `isGInjective_mpsSiteMap_iff` |

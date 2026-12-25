@@ -1481,6 +1481,7 @@ public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Operator.DensityOperator.ReducedStateSupport
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryZipper
