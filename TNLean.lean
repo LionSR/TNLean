@@ -1711,6 +1711,7 @@ public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParen
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingUniqueness
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.Counterexample
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
