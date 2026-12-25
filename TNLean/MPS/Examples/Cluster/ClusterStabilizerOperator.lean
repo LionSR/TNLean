@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
@@ -244,7 +245,7 @@ theorem clusterRingInteraction_term_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : 
 \(-\sum_i K_i\). -/
 theorem clusterHamiltonian_eq_neg_sum {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     clusterHamiltonian N = -∑ i : Fin N, LinearMap.toMatrix' (clusterChainStabilizer i) := by
-  rw [clusterHamiltonian, ManyBody.Interaction.hamiltonian, ← Finset.sum_neg_distrib]
+  rw [clusterHamiltonian, ManyBody.LocalInteraction.hamiltonian, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ => clusterRingInteraction_term_eq hN i
 
 /-- Bridge: on a periodic ring of \(N \ge 3\) qubits,
@@ -434,7 +435,7 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
     exact congrArg Matrix.toEuclideanLin (commute_parentRingInteraction_term_cluster hN i j)
   have hsum : (∑ i : Fin N, P i) =
       Matrix.toEuclideanLin (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian, map_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have hHv : Matrix.toEuclideanLin (clusterHamiltonian N) v = μ • v :=
     Module.End.mem_eigenspace_iff.mp hv.1

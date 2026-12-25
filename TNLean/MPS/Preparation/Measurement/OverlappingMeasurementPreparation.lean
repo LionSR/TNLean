@@ -7,17 +7,13 @@ module
 
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 public import QICLean.Circuit.Model.AsymptoticPreparation
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 
@@ -85,7 +81,8 @@ For an arbitrary tensor and every length `N ≥ 2`, on the original sites, see
   — logarithmic preparation from an exact normal-sector expansion.
 * `exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn`
   — the preparation of `∑ⱼ αⱼ (⊗ₖ V_k) ⊗ₖ |ω_j⟩` in depth `O(L)`.
-* `MPSPreparation.exists_blockIsometryState_eq_smul` — a chain of one block.
+* `MPSPreparation.hasBlockStateCircuits_isOneRoundConversion` — the same as circuits for block
+  states of linear rate, the form used by `MPSPreparation.exists_preparation_of_normal_sectors`.
 * `MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`,
   `MPSPreparation.exists_isOneRoundConversion_le_log` — error `ε` in
   depth `O(log(N/ε))`.
@@ -184,9 +181,9 @@ private theorem exists_isOneRoundConversion_of_encoding_of_isInjectiveOn
     ∃ C : ℕ, ∀ (A : MPSTensor d D) (S : Finset (Fin D × Fin D))
       (ω : Fin b → Fin D × Fin D → ℂ),
       (∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0) →
-      (∀ j {M : ℕ} (c : Fin M → Fin D × Fin D), pairProductState (ω j) c ≠ 0 → ∀ k, c k ∈ S) →
       ∀ α : Fin b → ℂ, ∑ j, star (α j) * α j = 1 →
       ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N) (L : ℕ),
+        (∀ j (c : Fin M → Fin D × Fin D), pairProductState (ω j) c ≠ 0 → ∀ k, c k ∈ S) →
         (∀ k, 3 * r₁ ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
         (∀ k, IsInjectiveOn (Kraus.block A (ℓ k)) (S : Set (Fin D × Fin D))) →
         ∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
@@ -194,11 +191,11 @@ private theorem exists_isOneRoundConversion_of_encoding_of_isInjectiveOn
             (fun s => ∑ j, α j * blockIsometryState A (ω j) hN s) := by
   classical
   obtain ⟨CG, hCG⟩ := exists_isOneRoundConversion_windowGHZState (d := d) hr₁
-  obtain ⟨C, hC⟩ := exists_isUnitaryCircuit_registerCfg_of_isInjectiveOn
+  obtain ⟨C, hC⟩ := exists_isUnitaryCircuit_registerCfg_of_pairProductState_supported
     hr₁ hdig hdig₀ hD
-  refine ⟨CG + C, fun A S ω hω hωS α hα M _ ℓ N _ hN L hℓ hL hinj => ?_⟩
+  refine ⟨CG + C, fun A S ω hω α hα M _ ℓ N _ hN L hωS hℓ hL hinj => ?_⟩
   have hr : ∀ k, r₁ + r₁ ≤ ℓ k := fun k => by have := hℓ k; omega
-  obtain ⟨U, T, hU, hT, hj⟩ := hC A S ω hω hωS ℓ hN L hℓ hL hinj
+  obtain ⟨U, T, hU, hT, hj⟩ := hC A S ω hω ℓ hN L hωS hℓ hL hinj
   set α' : Cfg d r₁ → ℂ := Function.extend dig₀ α 0
   have hα' : ∑ u, star (α' u) * α' u = 1 := by
     rw [sum_extend_zero hdig₀ α (fun _ a => star a * a) (by simp)]
@@ -226,9 +223,9 @@ theorem exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
     ∃ C L₀ : ℕ, ∀ (A : MPSTensor d D) (S : Finset (Fin D × Fin D))
       (ω : Fin b → Fin D × Fin D → ℂ),
       (∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0) →
-      (∀ j {M : ℕ} (c : Fin M → Fin D × Fin D), pairProductState (ω j) c ≠ 0 → ∀ k, c k ∈ S) →
       ∀ α : Fin b → ℂ, ∑ j, star (α j) * α j = 1 →
       ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N) (L : ℕ),
+        (∀ j (c : Fin M → Fin D × Fin D), pairProductState (ω j) c ≠ 0 → ∀ k, c k ∈ S) →
         (∀ k, L₀ ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
         (∀ k, IsInjectiveOn (Kraus.block A (ℓ k)) (S : Set (Fin D × Fin D))) →
         ∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
@@ -237,7 +234,7 @@ theorem exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
   classical
   rcases Nat.eq_zero_or_pos D with rfl | hD
   · -- No unit pair on the zero space; the hypotheses are contradictory.
-    refine ⟨0, 0, fun A S ω hω _ α hα M _ ℓ N _ hN L _ _ _ => absurd hα ?_⟩
+    refine ⟨0, 0, fun A S ω hω α hα M _ ℓ N _ hN L _ _ _ _ => absurd hα ?_⟩
     rcases Nat.eq_zero_or_pos b with rfl | hb
     · simp
     · have := hω ⟨0, hb⟩ ⟨0, hb⟩
@@ -252,160 +249,44 @@ theorem exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
   obtain ⟨C, hC⟩ :=
     exists_isOneRoundConversion_of_encoding_of_isInjectiveOn
       (D := D) (b := b) (r₁ := r₁) (by omega) dig.injective dig₀.injective hD
-  exact ⟨C, 3 * r₁, fun A S ω hω hωS α hα M _ ℓ N _ hN L hℓ hL hinj =>
-    hC A S ω hω hωS α hα ℓ hN L hℓ hL hinj⟩
+  exact ⟨C, 3 * r₁, fun A S ω hω α hα M _ ℓ N _ hN L hωS hℓ hL hinj =>
+    hC A S ω hω α hα ℓ hN L hωS hℓ hL hinj⟩
 
 end Preparation
 
-/-! ### A chain of one block -/
-
-/-- The isometries on the blocks act linearly on the vector of bond pairs. -/
-private theorem blockIsoVector_sum_smul {D M N : ℕ} {ℓ : Fin M → ℕ} {κ : Type*}
-    [Fintype κ]
-    (B : ∀ k, MPTensor (Fin (ℓ k) → Fin d) (Fin D)) (hN : ∑ k, ℓ k = N) (c : κ → ℂ)
-    (x : κ → MPVSpace (Fin (D * D)) M) :
-    blockIsoVector B hN (∑ i, c i • x i) = ∑ i, c i • blockIsoVector B hN (x i) := by
-  ext s
-  simp only [blockIsoVector_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
-    Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun τ _ => by ring
-
-/-- **A chain of one block.** Let the blocked direct sum with unit weights, cut into one block of
-`N` sites, be injective on the bond pairs of the blocks, and let `|φ⟩ = ∑ⱼ βⱼ |φ_N(A_j)⟩ ≠ 0`.
-Then `|φ⟩/‖φ‖ = V ⊗ |ω⟩` for a unit pair `ω` whose product vanishes on the bond configurations
-leaving the pairs of the blocks: `|φ_N(A_j)⟩` is `V` applied to the trace of the tensor
-`P K_j K_jᴴ` (`MPSTensor.mpvState_eq_blockIsoVector`), which vanishes outside these pairs. -/
-theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
-    {Aj : (j : Fin b) → MPSTensor d (Dj j)} {ι : (j : Fin b) → Fin (Dj j) → Fin D}
-    (hι : ∀ j, Function.Injective (ι j)) (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    {N : ℕ} [NeZero N] (hN1 : ∑ _ : Fin 1, N = N)
-    (hinj : IsInjectiveOn (Kraus.block (blockSum Aj ι fun _ => 1) N)
-      (blockPairs ι : Set (Fin D × Fin D)))
-    (β : Fin b → ℂ) (φ : MPVSpace (Fin d) N) (hφ : ∀ s, φ s = ∑ j, β j * mpv (Aj j) s)
-    (hφ0 : φ ≠ 0) :
-    ∃ ω : Fin D × Fin D → ℂ, ∑ p, star (ω p) * ω p = 1 ∧
-      (∀ c : Fin 1 → Fin D × Fin D, pairFamilyState (fun _ => ω) c ≠ 0 →
-        ∀ k, c k ∈ blockPairs ι) ∧
-      blockIsometryState (blockSum Aj ι fun _ => 1) ω hN1 = ((‖φ‖ : ℂ)⁻¹) • φ := by
-  classical
-  set B := Kraus.block (blockSum Aj ι fun _ => 1) N
-  have hN0 : N ≠ 0 := NeZero.ne N
-  set y : Fin b → MPVSpace (Fin (D * D)) 1 := fun j =>
-    (EuclideanSpace.equiv (ι := Cfg (D * D) 1) (𝕜 := ℂ)).symm fun τ =>
-      mpvFamily (n := fun _ => Fin (D * D)) (fun _ => blockPosTensor ι B j) τ
-  set Y : MPVSpace (Fin (D * D)) 1 := ∑ j, β j • y j
-  have hφY : φ = blockIsoVector (fun _ : Fin 1 => B) hN1 Y := by
-    rw [blockIsoVector_sum_smul]
-    ext s
-    have h := fun j => congrArg (fun v : MPVSpace (Fin d) N => v s)
-      (mpvState_eq_blockIsoVector (Aj := Aj) hι hdisj j hN1 hN0 fun _ => hN0)
-    simp only [mpvState_apply] at h
-    rw [hφ]
-    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun j _ => by rw [h j]
-  -- `Y` vanishes outside the pairs of the blocks.
-  have hYS : ∀ τ : Cfg (D * D) 1, virtualPairEquiv D (τ 0) ∉ blockPairs ι → Y τ = 0 := by
-    intro τ hτ
-    have hP := polarPosTensor_eq_zero hinj (x := τ 0) hτ
-    have hX : ∀ j, blockPosTensor ι B j (τ 0) = 0 := fun j => by
-      ext a c
-      have hrow : ∀ r : Fin D × Fin D,
-          Matrix.polarPos (physicalMatrix B) (virtualPairEquiv D (τ 0)) r = 0 := fun r => by
-        have := congrFun (congrFun hP r.1) r.2
-        simpa [polarPosTensor, ofPhysicalMatrix] using this
-      change (Matrix.polarPos (physicalMatrix B) *
-        (pairEmbedding (ι j) * (pairEmbedding (ι j))ᴴ)) (virtualPairEquiv D (τ 0)) (a, c) = 0
-      rw [Matrix.mul_apply]
-      exact Finset.sum_eq_zero fun r _ => by rw [hrow r, zero_mul]
-    simp only [Y, y, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      smul_eq_mul]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    simp only [EuclideanSpace.equiv, mpvFamily, List.ofFn_succ, Fin.isValue, List.ofFn_zero,
-      List.prod_cons, List.prod_nil, mul_one, PiLp.continuousLinearEquiv_symm_apply,
-      PiLp.toLp_apply, hX j, trace_zero, mul_zero]
-  have hnorm : ‖φ‖ = ‖Y‖ := by
-    rw [hφY]
-    exact norm_blockIsoVector_of_isInjectiveOn hN1 (S := fun _ => (blockPairs ι : Set _))
-      (fun _ => hinj) Y fun τ ⟨k, hk⟩ => hYS τ (by rwa [Subsingleton.elim k 0] at hk)
-  have hY0 : ‖Y‖ ≠ 0 := by rw [← hnorm]; exact norm_ne_zero_iff.2 hφ0
-  set e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
-    (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
-  have he : ∀ p, e p = fun _ => finProdFinEquiv (p.2, p.1) := fun p => rfl
-  refine ⟨fun p => ((‖Y‖ : ℂ)⁻¹) * Y (e p), ?_, ?_, ?_⟩
-  · have hY2 : ∑ τ, star (Y τ) * Y τ = ((‖Y‖ ^ 2 : ℝ) : ℂ) := by
-      rw [EuclideanSpace.norm_sq_eq, ofReal_sum_norm_sq]
-    have hsum : ∑ p, star (Y (e p)) * Y (e p) = ∑ τ, star (Y τ) * Y τ :=
-      e.sum_comp fun τ => star (Y τ) * Y τ
-    calc ∑ p, star (((‖Y‖ : ℂ)⁻¹) * Y (e p)) * (((‖Y‖ : ℂ)⁻¹) * Y (e p))
-        = ((‖Y‖ : ℂ)⁻¹) ^ 2 * ∑ p, star (Y (e p)) * Y (e p) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun p _ => ?_
-          simp only [star_mul', star_inv₀, Complex.star_def, Complex.conj_ofReal]
-          ring
-      _ = 1 := by
-          rw [hsum, hY2]
-          push_cast
-          field_simp
-  · intro c hc k
-    rw [Subsingleton.elim k 0]
-    by_contra hk
-    apply hc
-    simp only [pairFamilyState, Fin.prod_univ_one]
-    have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-    rw [h1, hYS, mul_zero]
-    simpa [e, virtualPairEquiv] using hk
-  · have hpair : pairFamilyVector (fun _ => fun p => ((‖Y‖ : ℂ)⁻¹) * Y (e p)) =
-        ((‖Y‖ : ℂ)⁻¹) • Y := by
-      ext τ
-      rw [pairFamilyVector_apply, PiLp.smul_apply, smul_eq_mul]
-      simp only [pairFamilyState, Fin.prod_univ_one]
-      have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-      have hτ : e ((finProdFinEquiv.symm (τ 0)).2, (finProdFinEquiv.symm (τ 0)).1) = τ := by
-        funext k
-        rw [Subsingleton.elim k 0, he]
-        simp only [Prod.mk.eta, Equiv.apply_symm_apply]
-      rw [h1, hτ]
-    rw [blockIsometryState_eq_blockIsoVector, hpair, blockIsoVector_smul, ← hφY, hnorm]
-
 /-! ### Error `ε` in depth `O(log(N/ε))` -/
 
-lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
-    (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
-  rw [inner_self_eq_norm_sq_to_K, hv]
-  norm_num [hε.le]
+/-- Rings of bounded length are prepared with one round of measurements in bounded depth. -/
+theorem exists_isOneRoundConversion_of_norm_eq_one (hd : 0 < d) (L : ℕ) :
+    ∃ K : ℕ, ∀ N, 2 ≤ N → N < L → ∀ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 →
+      ∃ T₁ T₂, T₁ + T₂ ≤ K ∧ ∃ v : Fin N → Fin d → ℂ,
+        IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s)) (fun s => ψ s) := by
+  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd L
+  refine ⟨K, fun N hN hNL ψ hψ => ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  exact exists_isOneRoundConversion_of_isPreparedInDepth (hK N hN hNL.le ψ hψ)
+    (coe_ne_zero_of_norm_eq_one hψ)
 
-private lemma exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one {N T : ℕ}
-    {v : MPVSpace (Fin d) N} (hv : ‖v‖ = 1)
-    (hprep : IsPreparedInDepth (Geometry.ring N) T fun s => v s) :
-    ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ w : Fin N → Fin d → ℂ,
-      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, w s (σ s)) (fun s => v s) :=
-  exists_isOneRoundConversion_of_isPreparedInDepth hprep fun h => by
-    have h0 : v = 0 := by ext s; exact congrFun h s
-    rw [h0, norm_zero] at hv
-    exact zero_ne_one hv
-
-private lemma le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (hx : 0 ≤ x) (h : t ≤ a * x ∨ t ≤ b * x ∨ t ≤ c * x) : t ≤ (a + b + c) * x := by
-  rw [add_mul, add_mul]
-  have h1 : 0 ≤ a * x := mul_nonneg ha hx
-  have h2 : 0 ≤ b * x := mul_nonneg hb hx
-  have h3 : 0 ≤ c * x := mul_nonneg hc hx
-  rcases h with h | h | h <;> linarith only [h2, h3, h, h1]
-
-/-- `K m e^{-r q} ≤ ε` for `m ≤ N` once the block length `q` is at least
-`log(N/ε) / r + max(log K, 0) / r + s`. -/
-private lemma mul_mul_exp_neg_le_of_block_length {K N ε r s q m : ℝ} (hK : 0 < K) (hN : 0 < N)
-    (hε : 0 < ε) (hr : 0 < r) (hs : 0 ≤ s) (hm : m ≤ N)
-    (hq : 1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + s) ≤ q) :
-    K * (m * Real.exp (-(r * q))) ≤ ε := by
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (Real.exp_pos _).le)
-    hK.le).trans (mul_mul_exp_neg_le_of_log_le hK hN hε ?_)
-  have h1 := mul_le_mul_of_nonneg_left hq hr.le
-  have h2 : r * (1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + s)) =
-      Real.log (N / ε) + max (Real.log K) 0 + r * s := by field_simp; ring
-  rw [Real.log_div hN.ne' hε.ne'] at h2 h1
-  linarith only [h1, h2, mul_nonneg hr.le hs, le_max_left (Real.log K) 0]
+/-- One round of measurements for the labels and one unitary per block are circuits for block
+states of linear rate. -/
+theorem hasBlockStateCircuits_isOneRoundConversion (hd : 2 ≤ d) (b : ℕ) :
+    HasBlockStateCircuits (d := d) (fun N T ψ => ∃ T₁ T₂, T₁ + T₂ ≤ T ∧
+      ∃ v : Fin N → Fin d → ℂ, IsOneRoundConversion (Geometry.ring N) T₁ T₂
+        (fun σ ↦ ∏ s, v s (σ s)) (fun s => ψ s)) (fun x => x) b := by
+  intro D A S L hinj
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨C, L₁, hC⟩ := exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn hd D b
+  obtain ⟨C', L₁', hC'⟩ := exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn hd D 1
+  refine ⟨L + L₁ + L₁', fun q => 2 * (C + C') * q, by omega, exists_linear_cost_le _, ?_, ?_⟩
+  all_goals
+    intro M N _ _ ℓ hN q hq hℓq hℓ2 ω hω hωS α hα
+    simp only [sum_smul_blockIsometryState_apply]
+  · obtain ⟨T₁, T₂, hT, h⟩ := hC A S ω hω α hα ℓ hN (2 * q) hωS
+      (fun k => by have := hℓq k; omega) hℓ2 fun k => hinj _ (by have := hℓq k; omega)
+    exact ⟨T₁, T₂, hT.trans (by nlinarith only []), h⟩
+  · obtain ⟨T₁, T₂, hT, h⟩ := hC' A S ω hω α hα ℓ hN (2 * q) hωS
+      (fun k => by have := hℓq k; omega) hℓ2 fun k => hinj _ (by have := hℓq k; omega)
+    exact ⟨T₁, T₂, hT.trans (by nlinarith only []), h⟩
 
 /-- A positive-length MPV expansion in a fixed normal family suffices for logarithmic
 measurement preparation. The coefficients can be arbitrary complex functions of length;
@@ -429,175 +310,19 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
           IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
             (fun s => ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState A N⟫_ℂ‖ ≤ ε := by
-  classical
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
   · -- For `d ≤ 1` the target is prepared in depth `0`.
     refine ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp,
-      exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one (norm_normalizedMPVState h0)
-        (isPreparedInDepth_zero_of_le_one (by omega) _),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · -- Without blocks the periodic state vanishes.
-    refine ⟨0, fun ε _ _ N _ _ h0 => absurd ?_ h0⟩
-    ext s
-    rw [mpvState_apply, hexpand N]
-    simp
-  have : NeZero b := ⟨hb.ne'⟩
-  have hd : 0 < d := by omega
-  have hDj : ∀ j, NeZero (Dj j) := fun j => Matrix.neZero_of_trace_eq_one (htr j)
-  -- The direct sum of the blocks with unit weights, on the bond dimension `D' = ∑ⱼ Dⱼ`.
-  set D' := ∑ j, Dj j
-  set ι' : (j : Fin b) → Fin (Dj j) → Fin D' := flatCoord Dj
-  have hι' : ∀ j, Function.Injective (ι' j) := fun j => flatCoord_injective j
-  have hdisj' : ∀ j j', j ≠ j' → ∀ a a', ι' j a ≠ ι' j' a' := fun j j' h a a' =>
-    flatCoord_ne h a a'
-  set AJ := MPSTensor.blockSum Aj ι' fun _ => 1
-  set ω : Fin b → Fin D' × Fin D' → ℂ := fun j => embedPair (ι' j) (fixedPointPair (σ j))
-  have hω : ∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0 := fun j j' => by
-    split_ifs with h
-    · subst h
-      rw [inner_embedPair_self (hι' j), fixedPointPair_norm_sq (hσ j).posSemidef, htr j]
-    · exact inner_embedPair_eq_zero_of_disjoint (hdisj' j j' h) _ _
-  have hωS : ∀ j {M : ℕ} (c : Fin M → Fin D' × Fin D'), pairProductState (ω j) c ≠ 0 →
-      ∀ k, c k ∈ blockPairs ι' := fun j M c hc k =>
-    mem_blockPairs_of_pairProductState_embedPair_ne_zero j _ hc k
-  -- A common rate.
-  obtain ⟨t, ht0, ht1, hlam, hmixle⟩ :=
-    exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
-  have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
-  -- The constants.
-  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_block_blockSum hι' hdisj' hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle
-  obtain ⟨K, hK, herr⟩ := exists_one_sub_norm_inner_sum_blockIsometryState_le hι' hdisj' hN hA hσ
-    htr hfix hlam hmixle (γ := 1 / 4) (by norm_num) (by norm_num)
-  have : NeZero d := ⟨hd.ne'⟩
-  obtain ⟨Cp, Lp, hCp⟩ :=
-    exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
-      hd2 D' b
-  obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn d D'
-  set Lmin := L₀ + Lp + 3 * D' + 1
-  obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd Lmin
-  set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by
-    have := Real.log_neg ht0 ht1
-    rw [hr]; linarith only [this]
-  have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
-      Real.exp (-(r * q)) := fun q => by
-    congr 1
-    rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]
-    ring
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r
-  set bq : ℝ := max (Real.log K) 0 / r + Lmin
-  have ha0 : 0 < a := by positivity
-  have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
-  have hb1 : 1 ≤ bq := by
-    have : (1 : ℝ) ≤ Lmin := by exact_mod_cast (show 1 ≤ Lmin by omega)
-    linarith only [hmax, this]
-  set c₀ := a + bq / Real.log 2
-  have hc₀ : 0 ≤ c₀ := by positivity
-  refine ⟨4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2, fun ε hε hε1 N _ hN2 h0 => ?_⟩
-  have hN2' : (2 : ℝ) ≤ N := by exact_mod_cast hN2
-  have hlog : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2'.trans (le_div_self (by positivity) hε hε1))
-  have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-  set Q := a * Real.log (N / ε) + bq
-  have hQ1 : 1 ≤ Q := by
-    have : 0 ≤ a * Real.log (N / ε) := by positivity
-    linarith only [hb1, this]
-  have hQc : Q ≤ c₀ * Real.log (N / ε) := by
-    have hbl : bq ≤ bq / Real.log 2 * Real.log (N / ε) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
-    simp only [c₀, add_mul]
-    linarith only [hbl]
-  have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (N / ε) ∨
-      (T : ℝ) ≤ Ce * c₀ * Real.log (N / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (N / ε)) →
-      (T : ℝ) ≤ (4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2) * Real.log (N / ε) := fun _ =>
-    le_sum_three_mul_of_or (by positivity) (by positivity) (by positivity) hlog0
-  -- The target as a combination of the states of the blocks.
-  set β := coeff N
-  have hφ : ∀ s, mpvState A N s = ∑ j, β j * mpv (Aj j) s := fun s => by
-    rw [mpvState_apply, hexpand N]
-  have hnormφ : normalizedMPVState A N =
-      ((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N :=
-    rfl
-  set q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
-  have hLq : Lmin ≤ q := by
-    have : (Lmin : ℝ) ≤ q := by
-      have : 0 ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r := by positivity
-      linarith only [hQq, this]
-    exact_mod_cast this
-  have hqr : 1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + Lmin) ≤ (q : ℝ) := hQq
-  have hNQ' : ¬q ≤ N → (N : ℝ) < Q := fun h => Nat.lt_ceil.mp (not_le.mp h)
-  clear_value q Q c₀ bq a
-  by_cases hqN : q ≤ N
-  · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
-    obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
-    have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k))
-        (blockPairs ι' : Set (Fin D' × Fin D')) := fun k => hL₀ _ (by have := hℓq k; omega)
-    have hβ : β ≠ 0 := by
-      intro hβ0
-      apply h0
-      ext s
-      rw [hφ s, PiLp.zero_apply]
-      simp [hβ0]
-    set α := ghzAmplitude β
-    have hα : ∑ j, star (α j) * α j = 1 := ghzAmplitude_norm_sq hβ
-    set ψ := ∑ j, α j • blockIsometryState AJ (ω j) hsum
-    have hψ : (fun s => ψ s) = fun s => ∑ j, α j * blockIsometryState AJ (ω j) hsum s := by
-      funext s
-      simp only [ψ, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-        smul_eq_mul]
-    refine ⟨ψ, Cp * (2 * q), norm_sum_smul_blockIsometryState hι' hdisj'
-      (fun j => (hσ j).posSemidef) htr hα hsum hinjℓ, hc _ (Or.inl ?_), ?_, ?_⟩
-    · push_cast
-      have : (0 : ℝ) ≤ Cp := Nat.cast_nonneg _
-      nlinarith only [hQ1, hQc, hqQ]
-    · rw [hψ]
-      exact hCp AJ (blockPairs ι') ω hω hωS α hα ℓ hsum (2 * q)
-        (fun k => by have := hℓq k; omega) hℓ2 hinjℓ
-    · rw [hnormφ]
-      refine (herr β hβ (m' + 1) ℓ hsum q hℓq hinjℓ _ hφ).trans ?_
-      rw [hexp]
-      -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
-      have hMN : ((m' + 1 : ℕ) : ℝ) ≤ N := by
-        rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hN2']) hε hr0
-        (Nat.cast_nonneg _) hMN hqr
-  · -- Short chains: `N < a log(N/ε) + b`, and `|φ_N⟩` is prepared exactly.
-    have hNQ : (N : ℝ) < Q := hNQ' hqN
-    have hψ1 := norm_normalizedMPVState h0
-    by_cases hNL : Lmin ≤ N
-    · have hN1 : ∑ _ : Fin 1, N = N := by simp
-      have hinjN : IsInjectiveOn (Kraus.block AJ N) (blockPairs ι' : Set (Fin D' × Fin D')) :=
-        hL₀ N (by omega)
-      obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := exists_blockIsometryState_eq_smul hι' hdisj' hN1 hinjN β _
-        hφ h0
-      have hprep : IsPreparedInDepth (Geometry.ring N) (Ce * N) fun s =>
-          normalizedMPVState A N s := by
-        rw [hnormφ, ← heq, blockIsometryState_eq_chainBlockIsometryState]
-        exact hCe (fun _ : Fin 1 => N) hN1 (fun _ => AJ) (fun _ => blockPairs ι')
-          (fun _ => ω₁) (fun _ => hω₁) hω₁S N (fun _ => by omega) (fun _ => le_rfl)
-          fun _ => by rw [chainBlockTensor_const]; exact hinjN
-      refine ⟨normalizedMPVState A N, Ce * N, hψ1,
-        hc _ (Or.inr (Or.inl ?_)),
-        exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one hψ1 hprep,
-        one_sub_norm_inner_self_le hε hψ1⟩
-      push_cast
-      have : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-      rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (hNQ.le.trans hQc) this
-    · refine ⟨normalizedMPVState A N, Ks, hψ1,
-        hc _ (Or.inr (Or.inr ?_)),
-        exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one hψ1
-          (hKs N hN2 (by omega) _ hψ1),
-        one_sub_norm_inner_self_le hε hψ1⟩
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+      exists_isOneRoundConversion_of_isPreparedInDepth
+        (isPreparedInDepth_zero_of_le_one (by omega) _)
+        (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
+  obtain ⟨c, hc⟩ := exists_preparation_of_normal_sectors hN hA hσ htr hfix hmix
+    (fun N => mpvState A N ≠ 0) (fun N => mpvState A N) coeff (fun _ h => h)
+    (fun N _ _ x => by rw [mpvState_apply, hexpand N]) (Real.log_pos one_lt_two)
+    (f := fun x => x) (monotone_id.monotoneOn _) (hasBlockStateCircuits_isOneRoundConversion hd2 b)
+    (exists_isOneRoundConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 N _ hN2 h0 => hc ε hε hε1 N hN2 h0⟩
 
 /-- **Every translation-invariant MPS with measurements, in depth `O(log(N/ε))`.** Let
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` (arXiv:2307.01696, Supplemental Material,

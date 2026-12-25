@@ -13,6 +13,7 @@ import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.Algebra.Order.Star.Real
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap

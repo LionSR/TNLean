@@ -275,7 +275,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_word
     rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
     exact (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff hpos).mp hzero i
   intro j
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   apply Finset.sum_eq_zero
   intro i _
   have hblock :=

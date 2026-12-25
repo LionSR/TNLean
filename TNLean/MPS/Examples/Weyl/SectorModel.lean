@@ -295,7 +295,7 @@ theorem exists_seven_site_interaction_without_short_fixed_ground :
     obtain ⟨v, hv, hzero, _⟩ :=
       exists_nonzero_ground_line_sevenSectorHamiltonian hζ hq.pow_eq_one M hM
     refine ⟨v, hv, ?_⟩
-    rw [ManyBody.Interaction.hamiltonian, map_sum] at hzero
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum] at hzero
     exact (WeightedPositiveKernel.apply_sum_eq_zero_iff
       (fun i : Fin M ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
         (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr

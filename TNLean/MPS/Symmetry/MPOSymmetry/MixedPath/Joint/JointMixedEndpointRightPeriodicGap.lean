@@ -52,7 +52,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_physicalReindex_conj
     Matrix.toEuclideanLin (translationInvariant N h').hamiltonian =
       (physicalReindexLinearIsometryEquiv e N).toLinearEquiv.conj
         (Matrix.toEuclideanLin (translationInvariant N h).hamiltonian) := by
-  simp only [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum]
   exact Fintype.sum_congr _ _ fun i ↦
     toEuclideanLin_translationInvariant_term_physicalReindex_conj e hh i
 

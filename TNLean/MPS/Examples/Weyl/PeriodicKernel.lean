@@ -16,6 +16,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Examples.Weyl.OpenIntersection
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction

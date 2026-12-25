@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Kraus.Transfer
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import TNLean.Tactic.MatrixReciprocalSmul
