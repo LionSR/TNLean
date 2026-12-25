@@ -5,6 +5,13 @@ The error-reduction decomposition in \cite{Landau2015Polynomial}
 can be chosen so that its left factors
 retain every earlier operator-Schmidt rank bound of the original operator.
 
+\begin{tntensors}
+    \tndeclare{K}{gate, gray, wide=3}
+    \tndeclare{L_a}{gate, blue}
+    \tndeclare{Y_a}{gate, green, wide=2}
+    \tndeclare{\Phi}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Right contraction]
     \label{def:lvv_operator_right_contraction}
     \lean{Matrix.operatorRightContraction}
@@ -57,9 +64,16 @@ retain every earlier operator-Schmidt rank bound of the original operator.
 \begin{proof}
     \leanok
     Take a shortest decomposition $K=\sum_a L_a\otimes Y_a$ across
-    $X\mid YZ$. Linearity gives
+    $X\mid YZ$, and write $\varphi(M)=\tr(\Phi M)$ with a matrix $\Phi$ on the
+    factor $Z$. Linearity gives
     $C_\varphi(K)=\sum_aL_a\otimes C_\varphi(Y_a)$, a decomposition of the
-    same length. For the regional statement, identify the three factors with
+    same length:
+    \begin{tnmath}
+        \[ C_\varphi(K)
+            = \tn[up={X,Y}]{ | & | & \ulcorner & \urcorner \\ | & | & \Phi & | \\ K & & & | \\ | & | & \llcorner & \lrcorner }
+            = \sum_a \tn[up={X,Y}]{ | & | & \ulcorner & \urcorner \\ | & | & \Phi & | \\ L_a & Y_a & & | \\ | & | & \llcorner & \lrcorner } \]
+    \end{tnmath}
+    For the regional statement, identify the three factors with
     configurations on $A$, on $B\setminus A$ and on $B^c$.
 \end{proof}
 

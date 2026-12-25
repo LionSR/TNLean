@@ -1,5 +1,9 @@
 \section{Detectability for a physical projection chain}
 
+\begin{tntensors}
+    \tndeclare{e_1,e_2,e_3,e_4,e_5,e_6,e_7}{gate, yellow, wide=2}
+\end{tntensors}
+
 \begin{definition}[The physical even and odd products]
     \label{def:physical_detectability}
     \lean{TNLean.MPS.AreaLaw.physicalParityProduct}
@@ -14,6 +18,11 @@
         \operatorname{DL}(H) & =P_{\mathrm{even}}P_{\mathrm{odd}}.
     \end{align*}
     The terms in each product commute, and empty products are the identity.
+    With $e_i=\Id-h_i$, on eight sites
+    \begin{tnmath}
+        \[ \operatorname{DL}(H)
+            = \tn[up={1,2,3,4,5,6,7,8}]{ | & e_2 & & e_4 & & e_6 & & | \\ e_1 & & e_3 & & e_5 & & e_7 & } \]
+    \end{tnmath}
     This is the operator in \cite[the definition of the one-dimensional
         detectability operator]{Arad2016RigorousRG}, after the source's reduction
     to projection terms.

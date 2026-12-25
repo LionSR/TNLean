@@ -8,6 +8,18 @@ bounds the error made by truncating the Schmidt decompositions across
 the cuts one after another. Chapter~\ref{ch:one_dimensional_chain} combines
 this bound with the area law to prove Theorem~B.
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{L-1},A_k}{mps, gray}
+    \tndeclare{\psi}{state, gray}
+    \tndeclare{f_0,f_1,f_{L-1}}{state, blue}
+    \tndeclare{M_0,M_1,M_{L-1}}{gate, blue}
+    \tndeclare{U_k,u_k,u_{k+1}}{mps, blue}
+    \tndeclare{V_k}{mps, green}
+    \tndeclare{C}{mps, gray}
+    \tndeclare{C^\dagger}{mps, gray, down}
+    \tndeclare{P_1,P_2,P_3,P_4,\Pi}{gate, yellow}
+\end{tntensors}
+
 \section{Cut ranks of matrix product states}
 
 \begin{definition}[Open-boundary matrix product states and cut matrices]
@@ -39,7 +51,10 @@ this bound with the area law to prove Theorem~B.
     \emph{cut matrix} at $k$ has the configurations of the left block as rows
     and those of the remaining sites as columns; its rank is the Schmidt
     rank across the cut.
-    \input{figures/chain_mps}
+    As a contraction,
+    \begin{tnmath}
+        \[ \psi = c\;\tn[left=none, right=none, up={x_0,x_1,x_{L-1}}]{ A_0 & A_1 & \cdots & A_{L-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Products of one-site coefficients]
@@ -74,7 +89,11 @@ this bound with the area law to prove Theorem~B.
     to be one, all virtual dimensions to be one, and
     $A_i(s)_{0,0}=f_i(s)$. The unique virtual path gives $\phi(w)$.
     For tensor products of operators apply this construction to
-    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$. An operator supported on one site
+    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$:
+    \begin{tnmath}
+        \[ \phi = \tn[up={w_0,w_1,w_{L-1}}]{ f_0 & f_1 & \cdots & f_{L-1} }, \qquad
+            M = \tn[up={x_0,x_1,x_{L-1}}, down={y_0,y_1,y_{L-1}}]{ M_0 & M_1 & \cdots & M_{L-1} } \]
+    \end{tnmath} An operator supported on one site
     is the placement of a one-site matrix; its other one-site factors
     are identities, so the same construction applies.
 \end{proof}
@@ -148,8 +167,12 @@ this bound with the area law to prove Theorem~B.
     have rank at most $1\leq D$. Let $V_k$ be the column space of the cut
     matrix at $k$, and choose a spanning family $u_k$ of $D$ vectors.
     Slicing at a fixed value of site $k$ maps $V_{k+1}$ into $V_k$.
-    Expressing these slices in the chosen spanning families gives square
-    matrices $A_k(s)$ and boundary vectors $v_L,v_R$ with
+    Expressing these slices in the chosen spanning families, with the bond
+    labelling the members of a family,
+    \begin{tnmath}
+        \[ \tn[left=none]{ u_{k+1} : wide=3 & & } = \tn[left=none]{ u_k : wide=2 & & A_k } \]
+    \end{tnmath}
+    gives square matrices $A_k(s)$ and boundary vectors $v_L,v_R$ with
     $\psi(x)=v_L^{\mathsf T}A_0(x_0)\cdots A_{L-1}(x_{L-1})v_R$.
     Absorb $v_L^{\mathsf T}$ into the first matrix and $v_R$ into the last;
     these are distinct matrices because $L\geq2$. Their rectangular
@@ -190,6 +213,10 @@ this bound with the area law to prove Theorem~B.
     Split a virtual path at bond $k$. For each fixed
     bond index $\alpha\in\{0,\ldots,d_k-1\}$, the sums over the remaining
     virtual indices on the two sides are independent. Hence
+    \begin{tnmath}
+        \[ \psi = c\;\tn[left=none, right=none, gap=1.2, up={0,\ldots,k-1,k,\ldots,L-1}]{ U_k : wide=3 & & & V_k : wide=3 & & } \]
+    \end{tnmath}
+    where the bond has $d_k$ values, that is,
     \begin{align}
         M_k(a,b)=c\sum_{\alpha=0}^{d_k-1}U_k(a,\alpha)V_k(\alpha,b).
     \end{align}
@@ -220,7 +247,11 @@ this bound with the area law to prove Theorem~B.
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_of_mps}
     In cut coordinates the reduced state is $CC^\dagger$, where $C$ is
-    the coefficient matrix of $\phi$. Thus
+    the coefficient matrix of $\phi$, with the sites after the cut as columns:
+    \begin{tnmath}
+        \[ \sigma_k = \tn[left=none, gap=1.2, up={1,\ldots,k}, down={1,\ldots,k}]{ C : wide=3 & & & \urcorner \\ C^\dagger : wide=3 & & & \lrcorner } = CC^\dagger \]
+    \end{tnmath}
+    Thus
     $\operatorname{rank}\sigma_k=\operatorname{rank}C\le D$.
     Reindexing configurations preserves the full trace norm, and partial
     trace contracts it. Apply these two facts to
@@ -377,8 +408,11 @@ this bound with the area law to prove Theorem~B.
     This is Proposition~7.1 of \cite[Part~IIa]{TNLean2026OneDimensional}.
     Within a repeated eigenvalue the eigenvectors are taken from one fixed
     orthonormal eigenbasis; every other choice is covered by
-    Lemma~\ref{thm:chain_sequential_truncation_full}.
-    \input{figures/chain_truncation_sequence}
+    Lemma~\ref{thm:chain_sequential_truncation_full}. For $L=5$, where the
+    projection on the longest prefix acts first,
+    \begin{tnmath}
+        \[ \Phi = \tn[upward, up={0,1,2,3,4}]{ P_1 & & & & \\ P_2 : wide=2 & & & & \\ P_3 : wide=3 & & & & \\ P_4 : wide=4 & & & & \\ \psi : wide=5 & & & & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

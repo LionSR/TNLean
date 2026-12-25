@@ -14,6 +14,18 @@ sum of Hamiltonians on two factors is a product vector
 (Theorem~\ref{thm:area_law_product_ground_state}), which is Lemma~2.2 of
 \cite{OpenAI2026AreaLaw}.
 
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray}
+    \tndeclare{\bar\Omega}{block, gray}
+    \tndeclare{A,B}{gate, red}
+    \tndeclare{V}{isometry, green}
+    \tndeclare{V^\dagger}{coisometry, green}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{H}{gate, red, wide=2}
+    \tndeclare{v}{state, blue}
+    \tndeclare{\bar v}{state, down, blue}
+\end{tntensors}
+
 \section{Sheet swaps and supported operators}
 
 \begin{lemma}[Operators on parts of a sheet]
@@ -63,7 +75,11 @@ sum of Hamiltonians on two factors is a product vector
         ManyBody.pairSwapOp}
     \leanok
     For $S\subseteq\Lambda$, let $F_S$ be the unitary swapping the two sheets
-    at the sites in $S$ (\texttt{05-frames.tex}, lines 476--477).
+    at the sites in $S$ (\texttt{05-frames.tex}, lines 476--477). On the two
+    sheets side by side, each split into $S^c=\Lambda\setminus S$ and $S$,
+    \begin{tnmath}
+        \[ F_S = \tn[up={S^c,S,S^c,S}]{ \times : perm={1,4,3,2} & & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Permutation matrices are unitary]
@@ -105,8 +121,12 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 
 \begin{proof}\leanok
-    Swapping at $Y$ and then at $A\subseteq Y$ swaps on $Y\setminus A=T$, so
-    $F_AF_Y=F_T$. When $R_1,R_2$ are supported in $\Lambda\setminus S$,
+    Swapping at $Y$ and then at $A\subseteq Y$ swaps on $Y\setminus A=T$:
+    \begin{tnmath}
+        \[ F_AF_Y = \tn[up={A,T,A,T}]{ \times : perm={3,2,1,4} & & & \\ \times : perm={3,4,1,2} & & & }
+            = \tn[up={A,T,A,T}]{ \times : perm={1,4,3,2} & & & } = F_T \]
+    \end{tnmath}
+    When $R_1,R_2$ are supported in $\Lambda\setminus S$,
     $F_S$ and $R_1\otimes R_2$ act on disjoint tensor factors.
 \end{proof}
 
@@ -146,7 +166,11 @@ sum of Hamiltonians on two factors is a product vector
     \uses{lem:peps_frame_split_forms,lem:lattice_sheet_split_swap}
     By Lemma~\ref{lem:peps_frame_split_forms}, $A=A_R\otimes I_{R^c}$ and
     $B=B_R\otimes I_{R^c}$, while $F_R$ swaps the two copies of $\mathcal H_R$
-    and acts as $I$ on $\mathcal H_{R^c}^{\otimes 2}$, giving~(\ref{eq:peps_sheet_swap_supported_exchange}).
+    and acts as $I$ on $\mathcal H_{R^c}^{\otimes 2}$. On the two copies of
+    $\mathcal H_R$ this is~(\ref{eq:peps_sheet_swap_supported_exchange}):
+    \begin{tnmath}
+        \[ \tn{ \times & \\ A_R & B_R } = \tn{ B_R & A_R \\ \times & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Cancellation of a noncrossing doubled interaction]
@@ -171,7 +195,11 @@ sum of Hamiltonians on two factors is a product vector
     if $S\cap R=\varnothing$, Lemma~\ref{lem:peps_frame_sheet_swap_compose}
     gives $[F_R,A\otimes I]=[F_R,I\otimes A]=0$. Multiplying on the right by
     $F_R^\dagger=F_R^{-1}$ (Lemma~\ref{thm:permutation_matrix_unitary})
-    yields~(\ref{eq:peps_sheet_swap_doubled_cancellation}).
+    yields~(\ref{eq:peps_sheet_swap_doubled_cancellation}). For $S\subseteq R$ the
+    two terms are exchanged, on the two copies of $\mathcal H_R$:
+    \begin{tnmath}
+        \[ \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A }, \qquad \tn{ \times & \\ | & A \\ \times & } = \tn{ A & | } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Restricting a swap to an interaction support]
@@ -320,7 +348,18 @@ sum of Hamiltonians on two factors is a product vector
 \begin{proof}
     \leanok
     \uses{thm:peps_reset_regional_coordinates,def:lattice_reset_constants}
-    By Lemma~\ref{thm:peps_reset_regional_coordinates}, $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$, so the purified relative-entropy overlap bound gives a Hermitian contraction $W$ on the buffer with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$. Since $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$ and $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter residual is at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$ and truncation at $T$ adds at most $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$, giving (\ref{eq:peps_reset_regional_filter_err}).
+    By Lemma~\ref{thm:peps_reset_regional_coordinates}, $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$, so the purified relative-entropy overlap bound gives a Hermitian contraction $W$ on the buffer with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$:
+    an isometry $V:\mathcal H_Q\to\mathcal B_R\otimes\mathcal B_C$ brings $\Omega$ close to a product of purifications of $\rho_R$ and $\rho_C$,
+    \begin{tnmath}
+        \[ \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ | & V & & | \\ \Omega : wide=4 & & & } \approx \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ s & & s' & },
+            \qquad\qquad W = \tn[up={Q,Q}, down={Q,Q}]{ V^\dagger & & V^\dagger & \\ \times : perm={3,2,1,4} & & & \\ V & & V & }\;, \]
+    \end{tnmath}
+    where $W$ swaps the two copies of $\mathcal B_R$. The overlap $z$ is then the purity of $(\id\otimes V)\Omega$ on $R$ and $\mathcal B_R$,
+    \begin{tnmath}
+        \[ z = \tn[closed]{ \bar\Omega : wide=4 & & & & \bar\Omega : wide=4 & & & \\ | & V^\dagger & & | & | & V^\dagger & & | \\
+                \times : perm={5,6,3,4,1,2,7,8} & & & & & & & \\ | & V & & | & | & V & & | \\ \Omega : wide=4 & & & & \Omega : wide=4 & & & } \]
+    \end{tnmath}
+    Since $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$ and $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter residual is at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$ and truncation at $T$ adds at most $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$, giving (\ref{eq:peps_reset_regional_filter_err}).
 \end{proof}
 
 \begin{corollary}[The two-sided Gaussian filter of the physical buffer]
@@ -386,7 +425,11 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 \begin{proof}
     \leanok
-    The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state.
+    The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state. On the legs $R^c,R$ of the first replica and $R^c,R$ of the second,
+    \begin{tnmath}
+        \[ \Phi = F_R(\Omega\otimes\Omega) = \tn[up={R^c,R,R^c,R}]{ \times : perm={1,4,3,2} & & & \\ \Omega : wide=2 & & \Omega : wide=2 & } \]
+    \end{tnmath}
+    and the first two legs come from different copies of $\Omega$.
 \end{proof}
 
 \section{Product ground states}
@@ -430,8 +473,11 @@ sum of Hamiltonians on two factors is a product vector
     The exact relation is $\omega=\overline z\,u\otimes v$ with $|z|=1$.
     Replacing $u$ by $\overline z\,u$ preserves its norm, eigenvalue
     equation and rank-one projection and makes $\omega=u\otimes v$.
-    For the isometric inclusion $B_v\xi=\xi\otimes v$, direct compression
-    of the gap defect gives
+    For the isometric inclusion $B_v\xi=\xi\otimes v$,
+    \begin{tnmath}
+        \[ B_v^*HB_v = \tn{ | & \bar v \\ H & \\ | & v } = H_A+bI, \]
+    \end{tnmath}
+    so that direct compression of the gap defect gives
     \begin{align}
          & B_v^*\bigl(H-E_0I-\Delta(I-|\omega\rangle\langle\omega|)\bigr)B_v
         \notag                                                               \\

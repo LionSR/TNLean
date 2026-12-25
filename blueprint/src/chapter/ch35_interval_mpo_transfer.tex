@@ -7,6 +7,14 @@ complement factor is listed first. Open matrix product representations
 use the paired row and column alphabet, in increasing site order.
 
 
+\begin{tntensors}
+    \tndeclare{V_t}{gate, gray, wide=2}
+    \tndeclare{\alpha_r}{state, down, blue}
+    \tndeclare{\alpha_c}{state, blue}
+    \tndeclare{\eta_r}{state, green}
+    \tndeclare{\eta_c}{state, down, green}
+\end{tntensors}
+
 \begin{lemma}[Natural coordinates of one transferred interval factor]
     \label{thm:interval_transfer_entry_coordinates}
     \lean{TNLean.MPS.AreaLaw.exists_intervalSlice_changingRegionalMiddleFactor}
@@ -73,7 +81,11 @@ use the paired row and column alphabet, in increasing site order.
         \label{eq:interval_mpo_transfer_factor}
     \end{align}
     Here $\sigma,\tau\in\mathcal C(J)$, and the disjoint union combines
-    configurations on $A$ and $C$ into a configuration on $E$.
+    configurations on $A$ and $C$ into a configuration on $E$. The sites of $A$
+    are closed with basis vectors, and a matrix unit stands on $B$:
+    \begin{tnmath}
+        \[ W_{t,\alpha_r,\alpha_c,\eta_r,\eta_c} = \tn[upward, up={C,B}, down={C,B}]{ \alpha_r & & \eta_r \\ V_t & & \\ \alpha_c & & \eta_c } \]
+    \end{tnmath}
     Then
     \begin{align}
         |I|=|\iota|q^{2|A|+2|B|},

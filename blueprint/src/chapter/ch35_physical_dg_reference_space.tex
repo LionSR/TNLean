@@ -234,7 +234,12 @@
     Definition~\ref{def:balanced_interval_spaces}. A short interval
     contributes the empty list. Otherwise, with
     $k=p+\lfloor(r-p)/2\rfloor$, concatenate the lists for $[p,k)$ and
-    $[k,r)$, followed by the single parent $[p,r)$.
+    $[k,r)$, followed by the single parent $[p,r)$. For $w=2$ and the root
+    $J=[0,8)$, with the leaves $I_j=[2j-2,2j)$ and the children $J_1=[0,4)$,
+    $J_2=[4,8)$,
+    \begin{tnmath}
+        \[ \tree{ ((I_1 I_2)_{J_1} (I_3 I_4)_{J_2})_J } , \qquad \mathcal I_2(0,8)=(J_1,J_2,J) . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Number of merges below one root]

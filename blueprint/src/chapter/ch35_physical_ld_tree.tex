@@ -26,6 +26,11 @@ printed-node merge tree attaining the printed node bound $Ds^2$ with
 universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, as
 recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 
+\begin{tntensors}
+    \tndeclare{A}{gate, blue, right, up[heavy], down[heavy]}
+    \tndeclare{M}{gate, green, left, up[heavy], down[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Words of one filter between two nested spectral spaces]
     \label{lem:chebyshev_nested_word_family}
     \lean{TNLean.MPS.AreaLaw.exists_chebyshev_nested_word_viability_of_polynomial_family,
@@ -46,7 +51,12 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     has eigenvalue at least one on the lower space and squared eigenvalue
     at most $\Delta^a$ above the upper cutoff. The power of the tensor sum
     $K=\sum_iA_i\otimes M_i$ is the sum over words of
-    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$. Apply the
+    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$; for $a=3$, with one
+    wire between $A$ and $M$ for each letter,
+    \begin{tnmath}
+        \[ K = \tn[up={J,J^c}]{ A & M }, \qquad\qquad K^3 = \tn[up={J,J^c}]{ A & M \\ A & M \\ A & M } . \]
+    \end{tnmath}
+    Apply the
     nested error-reduction step to $K^a$.
 \end{proof}
 

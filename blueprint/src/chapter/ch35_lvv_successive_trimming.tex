@@ -27,6 +27,13 @@ chain length, in place of the printed linear one~\cite{gap:lvv13_trimming_radius
     such permutations preserve matrix rank.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=5}
+    \tndeclare{P_1}{gate, yellow}
+    \tndeclare{P_2}{gate, yellow, wide=2}
+    \tndeclare{P_3}{gate, yellow, wide=3}
+\end{tntensors}
+
 \begin{definition}[Successive Schmidt trimming]
     \label{def:lvv_successive_trimming}
     \lean{TNLean.MPS.AreaLaw.chainTrimmingProjection,
@@ -40,7 +47,12 @@ chain length, in place of the printed linear one~\cite{gap:lvv13_trimming_radius
     projection onto at most $m$ leading left Schmidt vectors of $\psi_j$
     across the cut after $j+1$ sites, and set
     $\psi_{j+1}=(P_{j+1}\otimes I)\psi_j$.
-    Choices within a repeated Schmidt value are allowed. For a vector
+    Choices within a repeated Schmidt value are allowed. On five sites, three
+    steps give
+    \begin{tnmath}
+        \[ \psi_3 = \tn[upward]{ P_3 & & & & \\ P_2 & & & & \\ P_1 & & & & \\ \psi & & & & } \]
+    \end{tnmath}
+    For a vector
     $u=\sum_a u_a\otimes|a\rangle$ with a finite environment, independent
     column trimming replaces each $u_a$ by its successive trimming through
     all internal bonds. This is the individual-vector operation in the

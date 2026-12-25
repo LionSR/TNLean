@@ -9,6 +9,14 @@ claim: it takes the operator approximation as a hypothesis and does not
 construct the sampled operator. Normalizing its output requires the lower norm
 estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=4}
+    \tndeclare{A_j}{gate, blue, wide=2}
+    \tndeclare{B_j}{gate, green, wide=2}
+    \tndeclare{M_1,M_2,M_i}{mps, gray}
+    \tndeclare{K_1,K_2,K_i}{mpo, blue}
+\end{tntensors}
+
 \begin{definition}[The error-reduced family]
     \label{def:lvv_error_reduction_family}
     \lean{TNLean.MPS.AreaLaw.RightBlockMatrix,
@@ -42,8 +50,11 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \begin{proof}
     \leanok
     In cut coordinates, applying $A\otimes B$ sends a coefficient matrix
-    $M$ to $AMB^{\mathsf T}$. Summing over $j$ gives
-    (\ref{eq:lvv_error_reduction_cut_matrix}).
+    $M$ to $AMB^{\mathsf T}$. Summing over $j$ in
+    \begin{tnmath}
+        \[ K\psi = \sum_{j\in J}\tn{ A_j & & B_j & \\ \psi & & & } \]
+    \end{tnmath}
+    gives (\ref{eq:lvv_error_reduction_cut_matrix}).
     Each column on the right side of
     (\ref{eq:lvv_error_reduction_cut_matrix}) is a linear combination of
     $A_j$ applied to columns of $M_i(\psi)$. Those columns belong to
@@ -154,7 +165,12 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
     Factor the input coefficient matrix through its Schmidt-rank space
     and expand the operator into a minimal sum of product operators.
     The output coefficient matrix factors through the product of the two
-    index spaces. Its rank is bounded by their product. Apply the
+    index spaces. Its rank is bounded by their product. On the first $i$ sites
+    the two bonds at a cut form one bond of dimension at most $D\max(1,b)$,
+    \begin{tnmath}
+        \[ \tn[left=none, right=none, up={1,2,i}]{ K_1 & K_2 & \cdots & K_i \\ M_1 & M_2 & \cdots & M_i \\ : cut \on (2.5,.4)..(2.5,2.6) } \]
+    \end{tnmath}
+    Apply the
     characterization of open MPS by the ranks of all internal cuts.
     Numbering the left block commutes with the matrix action, since it
     only changes the summation index in each matrix-vector product.

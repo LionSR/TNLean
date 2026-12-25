@@ -4,6 +4,14 @@ The identities below give supporting algebra for
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
 All products of site matrices retain their natural order.
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_2,A_3,A_4}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+    \tndeclare{F}{matrix, orange}
+    \tndeclare{\eta_0,\eta_1,\eta_4}{state, down, blue}
+    \tndeclare{\theta_0,\theta_1,\theta_4}{state, blue}
+\end{tntensors}
+
 \begin{definition}[An interval and its single retained complement]
     \label{def:retained_interval_coordinates}
     \lean{TNLean.MPS.AreaLaw.retainedIntervalEquiv,MPOTensor.actualAffineRetainedConfig}
@@ -64,7 +72,12 @@ All products of site matrices retain their natural order.
 \begin{proof}\leanok
     Split the ordered product into prefix, interval and suffix.
     Cyclicity gives $\operatorname{tr}(CPXS)=\operatorname{tr}(SCPX)$,
-    and $F=SCP$ by (\ref{eq:actual_retained_interval_closing}).
+    and $F=SCP$ by (\ref{eq:actual_retained_interval_closing}). For $T=5$ and
+    $J=\{2,3\}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ & \eta_0 & \eta_1 & & & \eta_4 \\ C & A_0 & A_1 & A_2 & A_3 & A_4 \\ & \theta_0 & \theta_1 & & & \theta_4 }
+            = \tn[trace]{ F & A_2 & A_3 } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Insertion of fixed configurations at the same trace dimension]

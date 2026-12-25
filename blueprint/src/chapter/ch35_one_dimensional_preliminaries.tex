@@ -11,6 +11,11 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
 
 \section{Chains, supports and Hamiltonians}
 
+\begin{tntensors}
+    \tndeclare{H_L,H_R}{gate, blue, wide=3}
+    \tndeclare{K,A_u,B_v}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Chains, intervals and finite-range Hamiltonians]
     \label{def:chain_model}
     \lean{
@@ -158,7 +163,13 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
         +\underbrace{\sum_{X\subseteq A^{\mathsf c}}h_X}_{H_R}
         +\underbrace{\sum_{X\in C}h_X}_{K}.\notag
     \end{align}
-    The first two sums have the required supports. By
+    The first two sums have the required supports,
+    \begin{tnmath}
+        \[ H = \tn{ H_L & & & | & | & | \\ k : cut \on (3.5,.4)..(3.5,1.6) }
+            + \tn{ | & | & | & H_R & & \\ k : cut \on (3.5,.4)..(3.5,1.6) }
+            + \tn{ | & | & K & & | & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } . \]
+    \end{tnmath}
+    By
     Lemma~\ref{thm:chain_range_one_crossing_support}, $|C|\le1$.
     Thus $K$ is either zero or one positive semidefinite term of norm at
     most one, and $0\le K\le I$.
@@ -417,7 +428,11 @@ windows and the three bulk labels.
     Lemma~\ref{thm:peps_supported_right_factor_rank} supplies the same
     $B_v$ for its associated tensor identity and its bound
     $q^{2|D_v\cap E|}=q^2$.
-    These are~(\ref{eq:chain_two_cut_crossing_forms}), including $q=0$.
+    These are~(\ref{eq:chain_two_cut_crossing_forms}), including $q=0$:
+    \begin{tnmath}
+        \[ \widetilde H_u = \tn[up={T,E,U}]{ A_u & & | }, \qquad\qquad
+            \widetilde H_v = \tn[up={T,E,U}]{ | & B_v & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Regional forms of two windows and three bulk operators]

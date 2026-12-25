@@ -1,5 +1,12 @@
 \section{Normalized approximation with independent scales}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=4}
+    \tndeclare{\Pi_1}{gate, yellow}
+    \tndeclare{\Pi_2}{gate, yellow, wide=2}
+    \tndeclare{\Pi_3}{gate, yellow, wide=3}
+\end{tntensors}
+
 \begin{lemma}[An improving family at independent scales]
     \label{thm:independent_long_middle_actual_dg_family}
     \lean{TNLean.MPS.AreaLaw.exists_independent_long_middle_actual_dg_family}
@@ -254,6 +261,10 @@
         \Phi_0=(\Pi_1\otimes\Id)\cdots(\Pi_{N-1}\otimes\Id)\psi.
         \label{eq:physical_global_projection_product}
     \end{align}
+    For $N=4$,
+    \begin{tnmath}
+        \[ \Phi_0 = \tn[upward]{ \Pi_1 & & & \\ \Pi_2 & & & \\ \Pi_3 & & & \\ \psi & & & } . \]
+    \end{tnmath}
     The sequential-truncation theorem makes $\Phi_0$ an open-boundary matrix
     product state of bond dimension at most $D$, with
     $\|\Phi_0-\psi\|^2\le\sum_k\epsilon_k(D)\le\delta/8$.

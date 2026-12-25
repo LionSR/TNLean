@@ -11,6 +11,14 @@ $i$ sites, with rows indexed by the configurations of the first $i$ sites.
 The reduced state of $\psi$ on the first $i$ sites is $M_i(\psi)M_i(\psi)^*$,
 whose range is the span of the columns of $M_i(\psi)$.
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=4}
+    \tndeclare{P_S}{gate, yellow, wide=2}
+    \tndeclare{u_i}{state, gray, wide=3}
+    \tndeclare{j}{state, down, orange}
+    \tndeclare{W}{isometry, blue}
+\end{tntensors}
+
 \begin{definition}[Viable sets]
     \label{def:lvv_viable_set}
     \lean{TNLean.MPS.AreaLaw.cutColumn,
@@ -55,7 +63,11 @@ whose range is the span of the columns of $M_i(\psi)$.
     A column $c$ of $M_i(\psi)$ lies in $\operatorname{Span}(S)$ exactly when
     $P_Sc=c$. The range of $M_i(\psi)M_i(\psi)^*$ is the column space of
     $M_i(\psi)$. In the coordinates of the cut, $\psi$ is $M_i(\psi)$ read as a
-    vector, and $(P\otimes I)\psi$ is $PM_i(\psi)$, for every matrix $P$.
+    vector, and $(P\otimes I)\psi$ is $PM_i(\psi)$, for every matrix $P$. For
+    $P=P_S$ the condition is
+    \begin{tnmath}
+        \[ \tn[upward]{ P_S & & & \\ \psi & & & } = \tn{ \psi & & & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Viable sets and viable subspaces]
@@ -266,8 +278,11 @@ whose range is the span of the columns of $M_i(\psi)$.
     in~\cite[Claim~2.7, source lines 520--527]{Landau2015Polynomial}.
 \end{lemma}
 \begin{proof}\leanok
-    Let $C_i$ be the coefficient matrix of $u_i$. The extended vector has
-    coefficient matrix $C_iW^{\mathsf T}$. Its column at a right
+    Let $C_i$ be the coefficient matrix of $u_i$. The extended vector
+    \begin{tnmath}
+        \[ \tn[upward]{ & & W : gate, blue \\ u_i & & } = \sum_{j<m} \tn[upward]{ & & j \\ u_i & & }\otimes W|j\rangle \]
+    \end{tnmath}
+    has coefficient matrix $C_iW^{\mathsf T}$. Its column at a right
     configuration $b$ is
     \begin{align}
         \sum_{j<m}W_{b,j}u_{i,j}.\notag

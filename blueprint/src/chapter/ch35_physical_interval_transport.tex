@@ -5,6 +5,11 @@ The following identities give the coordinate and placement steps supporting
 are nonnegative integers. Intervals are half-open and intersected with the
 finite chain. Subtraction of natural numbers is truncated at zero.
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{L-1}}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Increasing coordinates on an interval]
     \label{def:physical_interval_increasing_coordinates}
     \lean{TNLean.MPS.AreaLaw.intervalShiftOrderIso}
@@ -85,7 +90,12 @@ finite chain. Subtraction of natural numbers is truncated at zero.
         \end{cases}
         \label{eq:physical_interval_identity_extension}
     \end{align}
-    The virtual space remains the supplied $B$-dimensional space.
+    The virtual space remains the supplied $B$-dimensional space. Outside
+    $[a,a+L)$ the bond passes the sites; for $a=2$ and $T=L+3$, closed by a
+    matrix $C$,
+    \begin{tnmath}
+        \[ \tn[trace]{ C & + & + & A_0 & A_1 & \cdots & A_{L-1} & + } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reading a nested physical interval in natural coordinates]

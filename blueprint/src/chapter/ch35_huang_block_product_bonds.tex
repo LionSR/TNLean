@@ -8,6 +8,13 @@ ranks of that same product at every cut, and then of its finite weighted sums as
 \cite[Section 5.4, equation (22)]{Huang2015GroundState}. The approximation estimate
 for time evolution is a separate assertion.
 
+\begin{tntensors}
+    \tndeclare{P_1,P_2}{gate, blue, wide=3}
+    \tndeclare{P_3}{gate, blue, wide=2}
+    \tndeclare{Q_1}{gate, orange, wide=3}
+    \tndeclare{Q_2}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{lemma}[A crossing interval contains the boundary site]
     \label{thm:huang_crossing_interval_boundary}
     \lean{TNLean.MPS.AreaLaw.boundary_mem_interval_of_not_oneSided}
@@ -48,7 +55,12 @@ for time evolution is a separate assertion.
     One-sided factors have operator-Schmidt rank at most one. A crossing factor
     supported on at most $w$ sites has rank at most $q^{2w}$ by its matrix-unit
     decomposition. Submultiplicativity gives each layer bound and then the bound
-    for their product. This reasoning applies to every cut of the same operator.
+    for their product. This reasoning applies to every cut of the same operator:
+    \begin{tnmath}
+        \[ K = \tn[upward]{ P_1 & & & P_2 & & & P_3 & \\ & Q_1 & & & & Q_2 & & \\
+                k : cut \on (2.5,.4)..(2.5,2.6) \\ k' : cut \on (5.5,.4)..(5.5,2.6) } \]
+    \end{tnmath}
+    Here the cut $k$ meets one factor of each layer, and $k'$ only $P_2$.
 \end{proof}
 
 \begin{lemma}[Finite weighted sums of interval-layer products]

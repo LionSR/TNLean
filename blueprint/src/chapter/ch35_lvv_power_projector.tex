@@ -24,6 +24,11 @@ $H=\sum_iH_i$
 Lemmas~\ref{thm:huang_adjacent_supports}, \ref{thm:huang_positive_chain_terms}
 and~\ref{thm:huang_positive_chain_operator}).
 
+\begin{tntensors}
+    \tndeclare{P_0,P_1,P_3}{gate, yellow, wide=2}
+    \tndeclare{P_2}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[The power projector]
     \label{def:lvv_power_projector}
     \lean{TNLean.MPS.AreaLaw.powerProjector}
@@ -169,7 +174,19 @@ and~\ref{thm:huang_positive_chain_operator}).
     \leanok
     The letter $P_i$ acts as the identity off $\{i,i+1\}$ for $i\le L-2$, and
     $P_{L-1}=1$ acts on no site. Only the letter $P_b$ acts on both sides of the
-    cut, and it acts on one site to the left of it. An operator acting as the
+    cut, and it acts on one site to the left of it. For the word
+    $I=(2,1,0,2,3)$ on five sites and the cut between the sites $2$ and $3$, the
+    two letters $P_2$ are the only ones that the cut meets:
+    \begin{tnmath}
+        \[ P_I = \tn[upward, up={0,1,2,3,4}]{
+                    &     & P_2 &     & \\
+                    & P_1 &     &     & \\
+                P_0 &     &     &     & \\
+                    &     & P_2 &     & \\
+                    &     &     & P_3 & \\
+                : cut \on (3.5,.4)..(3.5,5.6) } \]
+    \end{tnmath}
+    An operator acting as the
     identity off a set $X$ meeting both sides has rank at most $q^{2|X\cap\{0,\ldots,b\}|}$ across
     the cut, an operator acting on one side has rank at most one, and the rank of
     a product is at most the product of the ranks. Hence $P_I$ has rank at most

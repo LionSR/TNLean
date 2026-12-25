@@ -15,6 +15,10 @@ and combines the conversion with the normalized trace-norm estimate to obtain
 both operator networks and purification ket networks approximating
 $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
 
+\begin{tntensors}
+    \tndeclare{\rho_1^k}{gate, blue}
+\end{tntensors}
+
 \begin{definition}[Locality multigraph and product-form tensors]
     \label{def:hastings_product_form_network}
     \lean{TNLean.Network.NearEdge,
@@ -166,6 +170,11 @@ $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
     $((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)|X_{\mathrm{tail}(e)}|^2)^k$; since
     $\rho_1$ is Hermitian,
     $\sum_s\psi(\tau,s)\overline{\psi(\tau',s)}
-        =(\rho_1^k(\rho_1^k)^\dagger)_{\tau\tau'}=(\rho_1^{2k})_{\tau\tau'}$,
-    reducing to the same normalized trace-norm bound.
+        =(\rho_1^k(\rho_1^k)^\dagger)_{\tau\tau'}=(\rho_1^{2k})_{\tau\tau'}$:
+    \begin{tnmath}
+        \[ \psi = \tn[up={\tau,s}]{ \rho_1^k & | \\ \llcorner & \lrcorner }, \qquad\qquad
+            \sigma' = \tn{ | & \ulcorner & \urcorner \\ \rho_1^k & | & | \\ \llcorner & \lrcorner & | \\ \ulcorner & \urcorner & | \\ \rho_1^k & | & | \\ | & \llcorner & \lrcorner }
+            = \tn{ \rho_1^k \\ \rho_1^k } = \rho_1^{2k} . \]
+    \end{tnmath}
+    This reduces to the same normalized trace-norm bound.
 \end{proof}

@@ -5,6 +5,11 @@ preserving the local dimension and a fixed positive lower gap. The following
 identities describe the added on-site penalties and the extraction of the
 original prefix from a viable witness.
 
+\begin{tntensors}
+    \tndeclare{\Gamma}{state, gray, wide=3}
+    \tndeclare{z}{state, orange}
+\end{tntensors}
+
 \begin{definition}[Linear placement of an operator]
     \label{def:lvv_placement_linear_map}
     \lean{ManyBody.placeAlongHom}
@@ -187,7 +192,10 @@ original prefix from a viable witness.
     \uses{def:lvv_right_basis_extension}
     For an original chain vector $\Gamma$, define
     $\widehat\Gamma=\Gamma\otimes|z\rangle^{\otimes(N-L)}$,
-    using the prefix-coordinate identification.
+    using the prefix-coordinate identification:
+    \begin{tnmath}
+        \[ \widehat\Gamma = \tn[up={1,,L,L+1,N}]{ \Gamma & & & z & \cdots & z } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A gap for the actual padded chain]

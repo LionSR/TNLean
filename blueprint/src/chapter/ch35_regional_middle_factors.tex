@@ -69,6 +69,14 @@ by these regional identities.
     of the local sets $\beta_v$ is required for these equivalences.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{V_t}{gate, gray, wide=2}
+    \tndeclare{a_0}{state, blue, down}
+    \tndeclare{a_1}{state, blue}
+    \tndeclare{b_0}{state, green}
+    \tndeclare{b_1}{state, green, down}
+\end{tntensors}
+
 \begin{definition}[The prescribed new regional middle family]
     \label{def:regional_middle_transferred_family}
     \lean{TNLean.MPS.AreaLaw.changingRegionalMiddleFamily}
@@ -90,7 +98,10 @@ by these regional identities.
         (\phi_J y,\phi_J y').
         \label{eq:regional_middle_transferred_family}
     \end{align}
-    Here $E_{b_0b_1}$ is the standard matrix unit with entry $1$ at $(b_0,b_1)$.
+    Here $E_{b_0b_1}$ is the standard matrix unit with entry $1$ at $(b_0,b_1)$:
+    \begin{tnmath}
+        \[ \widetilde V_r = \tn[upward, up={C,B}, down={C,B}]{ a_0 & & b_0 \\ V_t & & \\ a_1 & & b_1 } \]
+    \end{tnmath}
     The family depends only on the old middle matrices and the two regions,
     before any exterior coefficient matrices are supplied.
 \end{definition}

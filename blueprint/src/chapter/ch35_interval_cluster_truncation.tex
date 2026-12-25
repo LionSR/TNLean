@@ -167,6 +167,13 @@ established next.
 
 \subsection{Explicit piecewise signaling tensor}
 
+\begin{tntensors}
+    \tndeclare{\rho_I}{gate, blue, wide=3}
+    \tndeclare{\rho_{I'}}{gate, green, wide=2}
+    \tndeclare{A^{(0)}(I),A^{(1)}(I),A^{(2)}(I)}{mpo, blue}
+    \tndeclare{A^{(0)}(I'),A^{(1)}(I')}{mpo, green}
+\end{tntensors}
+
 The preceding representation obtains site-dependent tensors from the
 all-cut operator Schmidt ranks. Following the proof of
 \cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG},
@@ -238,7 +245,16 @@ for the interaction-label truncation $M_r$.
     bond dimensions at most $q^r$; absorbing the scalar cap into the first
     site and zero-padding into $\mathbb C^{q^r\times q^r}$ yields the
     matrices $A^{(p)}(I)^{i,j}$ with the required endpoint vanishing and
-    $(0,0)$ contraction.
+    $(0,0)$ contraction. On nine sites, the summand of
+    (\ref{eq:ch35_rho_expansion}) for the family of $I=I(3,1)$ and $I'=I(2,6)$ is
+    \begin{tnmath}
+        \[ \rho_I\rho_{I'} = \tn[up={0,1,2,3,4,5,6,7,8}]{ | & \rho_I & & & | & | & \rho_{I'} & & | }, \]
+    \end{tnmath}
+    and the reduced operators on the two segments are
+    \begin{tnmath}
+        \[ \tn{ A^{(0)}(I) : left=0 & A^{(1)}(I) & A^{(2)}(I) : right=0 } \qquad\text{and}\qquad
+            \tn{ A^{(0)}(I') : left=0 & A^{(1)}(I') : right=0 } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Explicit piecewise signaling tensor for the label truncation]
@@ -403,7 +419,11 @@ Neither result asserts the source's computational running-time bound.
     $\{i,i+1\}$. Every word $w$ of length $m$ evaluates to
     $(-1)^m P_{\pi(w)}$, so the coefficient $(-\beta)^m(-1)^m/m!=\beta^m/m!$
     is strictly positive. For each $s\in\{0,\dots,k\}$, define the even-site
-    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. Because every
+    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. For $k=s=2$,
+    \begin{tnmath}
+        \[ P_{\pi_2} = \tn[up={0,1,2,3,4,5,6,7}]{ : perm={5,2,7,4,1,6,3,8} & & & & & & & \\ : cut \on (4.5,.3)..(4.5,1.7) } \]
+    \end{tnmath}
+    Because every
     site moved by $\pi_s$ is even, $\operatorname{supp}_{\mathrm{phys}}(P_{\pi_s})$
     is a subset of the even sites—an independent set of the path graph—so
     every connected component has size $1<r$, and $\pi_s$ is realized by a

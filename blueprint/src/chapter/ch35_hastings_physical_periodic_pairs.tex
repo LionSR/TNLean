@@ -28,6 +28,17 @@ corrected norm-deficiency recurrence $2(3^{h+1}-1)e^{-r/8}$ together with the
 extra closing-link spectral window of the periodic
 hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
+\begin{tntensors}
+    \tndeclare{E_{m,2k},E_{m,2k+1}}{gate, yellow, up[heavy]}
+    \tndeclare{E_{m,2k}^\dagger,E_{m,2k+1}^\dagger}{gate, yellow, down[heavy]}
+    \tndeclare{E_{m+1,k}}{isometry, yellow, up[heavy]}
+    \tndeclare{T_{m,2k},T_{m,2k+1}}{gate, yellow, up[heavy]}      % whole trees of isometries
+    \tndeclare{E_{0,0},E_{0,1},E_{0,2},E_{0,3}}{gate, yellow, up[heavy]}
+    \tndeclare{W_{m+1,k},W_{1,0},W_{1,1},W_{2,0}}{isometry, yellow}
+    \tndeclare{W_{\mathrm{root}}}{gate, orange}
+    \tndeclare{P_{m,2k}^{\mathrm{loc}},P_{m,2k+1}^{\mathrm{loc}}}{gate, blue, up[heavy], down[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Periodic pair operators constructed from the Hamiltonian]
     \label{thm:hastings05_physical_periodic_pairs}
     \lean{TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalGraph,
@@ -312,13 +323,21 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         T_{m+1,k} & = (T_{m,2k}\otimes T_{m,2k+1})W_{m+1,k}.
         \label{eq:hastings05_ttn_recursion}
     \end{align}
+    In pictures, with the heavy wires for the sites of a block,
+    \begin{tnmath}
+        \[ W_{m+1,k} = \tn{ E_{m,2k}^\dagger & E_{m,2k+1}^\dagger \\ E_{m+1,k} : down=\C^{D_{m+1,k}} & }, \qquad\qquad
+            T_{m+1,k} = \tn{ T_{m,2k} & T_{m,2k+1} \\ W_{m+1,k} : down=\C^{D_{m+1,k}} & } . \]
+    \end{tnmath}
     When $\mathrm{blk}(i)<2^h$ for all $i\in\iota$, we have $B_{h,0}=\iota$,
     yielding the root contraction $T_h:\C^{D_{h,0}}\to\mathcal{H}$ by
     identifying $\mathcal{H}(B_{h,0})\cong\mathcal{H}$. Given a further
     orthogonal projection $R$ on $\mathcal{H}$ with range isometry
     $Z_R:\C^{D_R}\to\mathcal{H}$, define the root cap tensor
     $W_{\mathrm{root}}:\C^{D_R}\to\C^{D_{h,0}}$ by
-    $W_{\mathrm{root}}=T_h^\dagger Z_R$.
+    $W_{\mathrm{root}}=T_h^\dagger Z_R$. For $h=2$ the capped contraction is
+    \begin{tnmath}
+        \[ T_hW_{\mathrm{root}} = \tn{ E_{0,0} & E_{0,1} & E_{0,2} & E_{0,3} \\ W_{1,0} & & W_{1,1} & \\ \coarse{2} W_{2,0} & \\ \coarse{4} W_{\mathrm{root}} : down=\C^{D_R} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Isometric binary-tree tensor network of a dyadic projection hierarchy]
@@ -371,11 +390,12 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         =P_{m+1,k}^{\mathrm{loc}}$ under the block-splitting bijection. Using
     $E_{m,j}E_{m,j}^\dagger=P_{m,j}^{\mathrm{loc}}$ and
     $P_{m+1,k}^{\mathrm{loc}}E_{m+1,k}=E_{m+1,k}$ gives
-    \begin{align*}
-        (E_{m,2k}\otimes E_{m,2k+1})W_{m+1,k}
-         & =(P_{m,2k}^{\mathrm{loc}}\otimes P_{m,2k+1}^{\mathrm{loc}})E_{m+1,k}
-        = E_{m+1,k}.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ E_{m,2k} & E_{m,2k+1} \\ W_{m+1,k} & }
+            = \tn{ E_{m,2k} & E_{m,2k+1} \\ E_{m,2k}^\dagger & E_{m,2k+1}^\dagger \\ E_{m+1,k} & }
+            = \tn{ P_{m,2k}^{\mathrm{loc}} & P_{m,2k+1}^{\mathrm{loc}} \\ E_{m+1,k} & }
+            = E_{m+1,k} . \]
+    \end{tnmath}
     Since $E_{m,2k}\otimes E_{m,2k+1}$ and $E_{m+1,k}$ are isometries,
     multiplying on the left by its adjoint yields
     $W_{m+1,k}^\dagger W_{m+1,k}=E_{m+1,k}^\dagger E_{m+1,k}=I_{D_{m+1,k}}$,

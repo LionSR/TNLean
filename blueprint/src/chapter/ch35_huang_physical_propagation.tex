@@ -6,6 +6,11 @@ It supplies the full-chain propagator approximation used in
 \cite[Section 5.4, Lemma 19]{Huang2015GroundState}, following
 \cite[Figure 2 and equations (2)--(13)]{Osborne2006Dynamics}.
 
+\begin{tntensors}
+    \tndeclare{e^{-itA_0},e^{-itA_1},e^{-itA_2}}{gate, blue, wide=4}
+    \tndeclare{V_0,V_1}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Within-block and omitted interactions]
     \label{def:huang_grid_hamiltonian}
     \lean{TNLean.MPS.AreaLaw.chainGridBoundaryEdge,
@@ -119,7 +124,14 @@ It supplies the full-chain propagator approximation used in
     block evolutions $e^{-itH_j}$ of the retained Hamiltonian, in order,
     followed by the ordered product of the projected propagators
     (Definition~\ref{def:qc_disjoint_projected_propagator}) of the omitted
-    boundary terms on their buffers. For $2r+2\le w$ it satisfies the error
+    boundary terms on their buffers. For three blocks of width $w=4$ and $r=0$,
+    with the projected propagators $V_0,V_1$ of the two boundary terms,
+    \begin{tnmath}
+        \[ K(t) = \tn[upward]{ e^{-itA_0} & & & & e^{-itA_1} & & & & e^{-itA_2} & & & \\
+                & & & V_0 & & & & V_1 & & & & \\
+                c_0 : cut \on (4.5,.4)..(4.5,2.6) \\ c_1 : cut \on (8.5,.4)..(8.5,2.6) } \]
+    \end{tnmath}
+    For $2r+2\le w$ it satisfies the error
     and rank bounds of Lemma~\ref{thm:huang_grid_propagator} below.
 \end{definition}
 

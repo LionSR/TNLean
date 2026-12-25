@@ -9,6 +9,13 @@ boundary operator $O_B$ of \cite[Lemma~1]{Hastings2007AreaLaw} by the positive
 contraction $O_B^\dagger O_B$, with $P_0=|\Omega\rangle\langle\Omega|$ for a
 unit vector $\Omega$ on the chain of $L$ sites.
 
+\begin{tntensors}
+    \tndeclare{O_B}{gate, orange, wide=4}
+    \tndeclare{O_L,O_R}{gate, blue, wide=4}
+    \tndeclare{\Omega}{state, gray, wide=4}
+    \tndeclare{\bar\Omega}{state, gray, down, wide=4}
+\end{tntensors}
+
 \begin{definition}[Approximate factorization at a cut]
     \label{def:hastings_factorization_at}
     \lean{TNLean.MPS.AreaLaw.Hastings.IsFactorizationAt}
@@ -22,6 +29,11 @@ unit vector $\Omega$ on the chain of $L$ sites.
         \Vert O_BO_LO_R-P_0\Vert & \le\epsilon.
         \label{eq:hastings_factorization_at}
     \end{align}
+    For $l=2$ on eight sites with the cut at $c=4$, the operator on the left of
+    this estimate is
+    \begin{tnmath}
+        \[ O_BO_LO_R = \tn{ | & | & O_B & & & & | & | \\ O_L & & & & O_R & & & \\ c : cut \on (4.5,.4)..(4.5,2.6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Enlarging the error]

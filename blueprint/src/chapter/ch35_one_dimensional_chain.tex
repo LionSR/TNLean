@@ -39,6 +39,22 @@ chains, and Chapter~\ref{ch:one_dimensional_open_mps} the facts on matrix
 product states used here. Chapter~\ref{ch:one_dimensional_protocol} proves
 Theorem~B a second way, by a sequential preparation protocol.
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, gray}
+    \tndeclare{\bar\Omega}{state, down, gray}
+    \tndeclare{F,\bar F,L_0,L_1,L_2,M_0,M_1}{gate, yellow}                 % filters
+    \tndeclare{\sigma}{gate, orange}
+    \tndeclare{h_X}{gate, red}
+    \tndeclare{V}{isometry, green}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{u_i,w_i}{state, blue}
+    \tndeclare[circuit]{K,K',U}{op}
+    \tndeclare[circuit]{L_j,L_j^{-1}}{op, yellow}
+    \tndeclare[circuit]{h_Y}{op, red}
+    \tndeclare[circuit]{\phi}{op, gray}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % the sites of a chain
+\end{tntensors}
+
 \section{The marginal tail bound at a cut}
 
 \begin{lemma}[Marginal moment and tail bounds at a cut]
@@ -63,7 +79,6 @@ Theorem~B a second way, by a sequential preparation protocol.
         \min\Bigl\{1,\ 2e^{e/2}\exp\Bigl(-\frac{w}{32\sqrt{(1+J/\Delta)\,
                 \mathcal B_A}}\Bigr)\Bigr\}.
     \end{align}
-    \input{figures/chain_tilt}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -74,6 +89,16 @@ Theorem~B a second way, by a sequential preparation protocol.
     Hermitian and has norm at most $J$, and the ground vector is a unit
     eigenvector with the projector gap. The chain model supplies exactly these
     hypotheses.
+
+    The moments are norms of filtered vectors: for $F=\rho_A^{-u/2}$, taken on the
+    support of $\rho_A$ and acting on $A$, one has
+    $M(u)=\mathbb E e^{uK}=\Tr\rho_A^{1-u}=\|F\Omega\|^2$, and the vector
+    $F\Omega/\sqrt{M(u)}$ has the reduced state $\sigma=\rho_A^{1-u}/M(u)$ on $A$:
+    \begin{tnmath}
+        \[ \frac1{M(u)}\;\tn[up=A, down=A]{ F & \ulcorner & \urcorner \\ \Omega : wide=2 & & | \\
+                \bar\Omega : wide=2 & & | \\ \bar F & \llcorner & \lrcorner \\ "$I\setminus A$" \on (3,2.5) }
+            = \tn[up=A, down=A]{ \sigma } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Doubled chain Hamiltonian]
@@ -164,10 +189,12 @@ Theorem~B a second way, by a sequential preparation protocol.
     and has norm at most $2J$. Thus this is a range-$R$ chain Hamiltonian
     with local dimension $q^2$ and interaction bound $2J$, also when
     $q=0$ or $L=0$.
-    In the schematic below, the swapped region $D$ is written as $R$ inside
-    a chain partition $I=R\cup Q\cup C$, and $F_R$ acts on a two-replica
-    ground vector $\Psi=\Omega\otimes\Omega$ to produce $\Phi=F_R\Psi$:
-    \input{figures/chain_replica_swap}
+    For a partition $I=D\cup Q\cup C$ and two replicas $\Psi=\Omega\otimes\Omega$
+    of a vector, the first one drawn from right to left, the swap crosses the
+    legs of $D$:
+    \begin{tnmath}
+        \[ \Phi = F_D\Psi = \tn[upward, up={C,Q,D,D,Q,C}]{ & & \times & & & \\ \Omega : wide=3 & & & \Omega : wide=3 & & } \]
+    \end{tnmath}
 \end{definition}
 \begin{proof}
     \leanok
@@ -268,8 +295,12 @@ Theorem~B a second way, by a sequential preparation protocol.
     is split by two of the shells $[l-(j+1)R,\,r+(j+1)R)$, $j\ge0$, of an
     interval $[l,r)$. For a natural number $N$ put
     $B(N)=1+N\log^2\bigl(e\,q^{R+1}\bigr)$, so that $B(N)\ge1$ and
-    $B_R=B(N_R)$.
-    \input{figures/chain_cuts}
+    $B_R=B(N_R)$. For $R=2$, with two split supports $Y$ and $Y'$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ X : region, orange, label=above, pad=.5 \on (5,1)..(9,1) \\
+                Y : region, blue, label=above \on (4,1)..(5,1) \\ Y' : region, blue, label=above \on (8,1)..(10,1) \\ \sites{14} \\
+                "$2R$ sites" : brace, below \on (3,1)..(6,1) \\ "$2R$ sites" : brace, below \on (8,1)..(11,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -403,7 +434,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     its metric enlargements by $iR$, so this gives the single-splitting
     lemma of \cite[Part~I]{TNLean2026OneDimensional}. The coordinate
     statement also holds for arbitrary endpoints $l,r$ and for $R=0$.
-    \input{figures/chain_shells}
+    For $R=2$, a set $Y$ split by $X_1$ alone:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ X_0 : span, label=above \on (6,1)..(8,1) \\ X_1 : span, label=above \on (4,2)..(10,2) \\
+                X_2 : span, label=above \on (2,3)..(12,3) \\ Y : region, blue, label=below \on (3,1)..(5,1) \\ \sites{14} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -622,13 +657,14 @@ Theorem~B a second way, by a sequential preparation protocol.
         \|K_{X,b}\|           & \le J+J=2J.
     \end{align}
 
-    Swapping exchanges the two replica terms of a support inside $D$ and
-    fixes those of a support disjoint from $D$:
-    \begin{align}
-        FT_{X,0}F^\dagger & =T_{X,1},\quad FT_{X,1}F^\dagger=T_{X,0}
-        \qquad(X\subseteq D),\notag                                  \\
-        FT_{X,b}F^\dagger & =T_{X,b}\qquad(X\cap D=\varnothing).
-    \end{align}
+    Swapping exchanges the two replica terms of a support inside $D$: on the two
+    copies of $D$,
+    \begin{tnmath}
+        \[ FT_{X,0}F^\dagger = \tn{ \times & \\ h_X & | \\ \times & } = \tn{ | & h_X } = T_{X,1}, \qquad
+            FT_{X,1}F^\dagger = T_{X,0} \qquad (X\subseteq D), \]
+    \end{tnmath}
+    and it fixes those of a support disjoint from $D$, $FT_{X,b}F^\dagger=T_{X,b}$
+    for $X\cap D=\varnothing$.
     Adding the two replica terms gives, for every support
     outside $\mathcal C$,
     \begin{align}
@@ -863,11 +899,13 @@ Theorem~B a second way, by a sequential preparation protocol.
     information-reset proof in Part~II of~\cite{TNLean2026OneDimensional},
     on a contiguous chain; the domain distinction is recorded
     in~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
-    When $I$ is partitioned into disjoint regions $R,Q,C$ (with $R$ playing
-    the role of $D$, and $R',Q',C'$ the second replica), the untruncated
-    two-sided Gaussian filter over $\mathbb R$ before restricting to
-    $[-T,T]$ and localizing to $M_{\mathrm{loc}}$ is illustrated by
-    \input{figures/chain_qc_gaussian_filter}
+    For a partition $I=D\cup Q\cup C$, on the two replicas of each region and
+    with time running to the right,
+    \begin{tnmath}
+        \[ M_T=\int_{[-T,T]}d\gamma_\eta(t)\;
+            \circuit{ D_1 : qubit & e^{-itK} : tall=6 & & e^{itK'} : tall=6 & \\ D_2 : qubit & & & & \\
+                Q_1 : qubit & & W : tall=2 & & \\ Q_2 : qubit & & & & \\ C_1 : qubit & & & & \\ C_2 : qubit & & & & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian, thm:chain_relative_generator_localization,
@@ -954,7 +992,6 @@ Theorem~B a second way, by a sequential preparation protocol.
     is assumed. This is the contiguous-chain form of the information-reset
     lemma in Part~II of~\cite{TNLean2026OneDimensional}; the domain distinction
     is recorded in~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
-    \input{figures/chain_split}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -983,6 +1020,12 @@ Theorem~B a second way, by a sequential preparation protocol.
         \le3\varepsilon,\qquad
         \varepsilon=e^{-10b}L^{-r}.
     \end{align}
+    Behind $W$ is an isometry $V$ on the buffer that splits the ground vector
+    approximately, into purifications of its reduced states on $D$ and on $C$:
+    \begin{tnmath}
+        \[ \tn[up={D,\mathcal B_D,\mathcal B_C,C}]{ | & V & & | \\ \Omega : block, wide=4 & & & }
+            \approx \tn[up={D,\mathcal B_D,\mathcal B_C,C}]{ s & & s' & } \]
+    \end{tnmath}
     Take $\ell=\lceil K_{\mathrm{loc}}B_*\rceil$.
     Lemma~\ref{thm:chain_supported_gaussian_integral} gives its supported
     approximation $M_{\mathrm{loc}}$ on
@@ -1011,8 +1054,13 @@ Theorem~B a second way, by a sequential preparation protocol.
     margins give $N_{\ell+R}(R_0)\subseteq D$ and $N_{\ell+R}(C_0)\subseteq C$
     by Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint}, and
     Lemma~\cite[``Neighbourhoods of crossing supports avoid cores'']{QICLean2026Blueprint} makes $S=N_\ell(Q\cup Z)$
-    disjoint from both cores:
-    \input{figures/chain_reset}
+    disjoint from both cores. For $R=\ell=1$ and margins of three sites:
+    \begin{tnmath}
+        \[ \tn[gap=.55]{ S : region, orange, label=above \on (1,1)..(4,1) \\ S : region, orange, label=above \on (10,1)..(14,1) \\
+                R_0 : region, blue, label=above \on (6,1)..(8,1) \\ C_0 : region, blue, label=above \on (17,1)..(22,1) \\ \sites{22} \\
+                Q : brace, below \on (1,1)..(2,1) \\ D : brace, below \on (3,1)..(11,1) \\ Q : brace, below \on (12,1)..(13,1) \\
+                C : brace, below \on (14,1)..(22,1) } \]
+    \end{tnmath}
     Hence $V$ acts trivially on their joint marginal in each
     replica. The entropy comparison of
     Lemma~\ref{thm:regional_reset_cores_entropy}, applied to the unitary
@@ -1124,13 +1172,19 @@ Theorem~B a second way, by a sequential preparation protocol.
     \end{align}
     These are the constants in Lemma~4.2 of
     \cite{TNLean2026OneDimensional}.
-    \input{figures/chain_filter_product}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:chain_marginal_tail}
     Use the coordinate shells of radius $(j+1)R$ and weights
-    $a_j=2/m_{\mathrm{pol}}$. Each support is split at most once,
+    $a_j=2/m_{\mathrm{pol}}$. In that proof positive filters $L_j$ act on the shells,
+    here $X_0\subset X_1\subset X_2$, with $\Tr L_j^{2/a_j}=1$, and are chosen
+    so that the norm
+    \begin{tnmath}
+        \[ \|L_2L_1L_0\Omega\|=\Biggl\|\;\tn[upward]{ L_2 : wide=7 & & & & & & \\ & L_1 : wide=5 & & & & & \\ & & L_0 : wide=3 & & & & \\
+                \Omega : wide=7 & & & & & & }\;\Biggr\| \]
+    \end{tnmath}
+    is maximal. Each support is split at most once,
     each interval splits at most $N_R$ supports, and every support
     has dimension at most $q^{R+1}$. The quadratic interaction
     estimate in the proof of Lemma~4.2 of
@@ -1148,7 +1202,18 @@ Theorem~B a second way, by a sequential preparation protocol.
     since $0\le C_E^{\mathrm{pol}}/(m_{\mathrm{pol}}\Delta)\le1/4$.
     Substituting these estimates into the weighted entropy comparison
     proves (\ref{eq:chain_polynomial_discount}).
-    \input{figures/chain_qc_single_split}
+
+    The interaction estimate concerns a single filter for each support. Let
+    $\phi$ be the maximizing vector divided by its norm, and let $K$ be the
+    product of all filters. If $X_j$ splits $Y$, the filters outside $X_j$ drop
+    out, since each commutes with the reduced state of $\phi$ on its shell, and
+    those inside commute with $h_Y$. On $X_{j-1}$, $X_j\setminus X_{j-1}$ and
+    $I\setminus X_j$, from top to bottom,
+    \begin{tnmath}
+        \[ \langle\phi,Kh_YK^{-1}\phi\rangle = \langle\phi,L_jh_YL_j^{-1}\phi\rangle
+            = \circuit{ \phi : tall=3, left=none & L_j^{-1} : tall=2 & & L_j : tall=2 & \bar\phi : tall=3, right=none, gray \\
+                & & h_Y : tall=2 & & \\ & & & & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The interval bound with the printed constants]
@@ -1246,7 +1311,20 @@ Theorem~B a second way, by a sequential preparation protocol.
     the tail radius $1/(32\sqrt{(1+\vartheta)B_j})$. The error terms sum to
     $1024e\vartheta\sum_jB_ja_j^2\le4096e\vartheta B_R/m$, and the overlap
     losses to $m\log2$.
-    \input{figures/chain_pinning}
+
+    Schmidt pinning bounds the maximal norm from below. Let $X_0\subset X_1$ be
+    two shells and $T_j=X_j\setminus X$, and decompose
+    \begin{tnmath}
+        \[ \tn[gap=1.8, up={X,T_0,T_1\setminus T_0,I\setminus X_1}]{ \Omega : wide=4 & & & }
+            =\sum_i\sqrt{p_i}\;\tn[gap=1.8, up={X,T_0,T_1\setminus T_0,I\setminus X_1}]{ u_i & w_i : wide=3 & & } \]
+    \end{tnmath}
+    into orthonormal families $u_i$ and $w_i$. The filters
+    $|u_i\rangle\langle u_i|\otimes M_j$, with $M_j\ge0$ on $T_j$, give (the
+    projection is drawn once)
+    \begin{tnmath}
+        \[ \tn[upward]{ & M_1 : wide=2 & & \\ {|u_i\rangle\langle u_i|} : gate, blue & M_0 & & \\ \Omega : wide=4 & & & }
+            = \sqrt{p_i}\;\tn[upward]{ & M_1 : wide=2 & & \\ & M_0 & & \\ u_i & w_i : wide=3 & & } \]
+    \end{tnmath}
 \end{proof}
 
 \section{Closing the argument}
@@ -2413,9 +2491,13 @@ allowed. These are the two-replica operators in
         D=N_{w+1}(T),\qquad C=I\setminus N_{2w+2}(T),
         \qquad R_0=T,\quad C_0=E.
     \end{align}
-    The regions $D,C$ are disjoint, $T\subseteq D$, and $E\subseteq C$
-    (in the schematic below, $D=N_{w+1}(T)$ is written as $R=T^{+(w+1)}$):
-    \input{figures/chain_logsep}
+    The regions $D,C$ are disjoint, $T\subseteq D$, and $E\subseteq C$:
+    \begin{tnmath}
+        \[ \tn[gap=.7]{ E : region, blue, label=above \on (1,1)..(2,1) \\ T : region, blue, label=above \on (8,1)..(10,1) \\
+                E : region, blue, label=above \on (17,1)..(18,1) \\ \sites{18} \\ C : brace, below \on (1,1)..(3,1) \\
+                D : brace, below \on (6,1)..(12,1) \\ C : brace, below \on (15,1)..(18,1) \\
+                "$\ge D_p\log L$" : span, label=above \on (2,1.3)..(8,1.3) } \]
+    \end{tnmath}
     If $y\notin D$, then $|x-y|>w+1>w$ for every $x\in T$.
     If $y\notin C$, choose $x\in T$ with $|x-y|\le2w+2$.
     For every $e\in E$, the separation hypothesis and the triangle
@@ -2914,6 +2996,11 @@ In particular the ground eigenspace is one-dimensional.
         2S(X_{a,b}\mid T)
         \le S(X_{a,b})+4096e(J/\Delta)B/m+m\log2.\notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.8]{ X_{a,b} : region, orange, label=above \on (5,1)..(8,3) \\ T : region, blue, label=above \on (2,1)..(4,3) \\
+                T : region, blue, label=above \on (9,1)..(11,3) \\ : point, gray \at (x,y) \for x=1..12, y=1..3 \\
+                "$mR$ columns" : brace, below \on (2,1)..(4,1) \\ "$mR$ columns" : brace, below \on (9,1)..(11,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -2965,7 +3052,11 @@ In particular the ground eigenspace is one-dimensional.
     order in each odd column. The position $i$ lies in column $\lfloor i/w\rfloor$,
     and the site in column $c$ and row $r$ has position $wc+r$ for even $c$
     and $wc+(w-1-r)$ for odd $c$. The prefix of length $k$ is the set of
-    the first $k$ sites.
+    the first $k$ sites. For $w=4$, with the prefix $P$ of length $14$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.8]{ P : region, orange, label=left \on (1,1)..(3,4), (4,3)..(4,4) \\ : point, gray \at (x,y) \for x=1..6, y=1..4 \\
+                \wire (1,1), (1,4), (2,4), (2,1), (3,1), (3,4), (4,4), (4,1), (5,1), (5,4), (6,4), (6,1) } \]
+    \end{tnmath}
     This bijection preserves vector norms and the entropies of corresponding
     regions. Each physical site retains local dimension $q$.
 \end{definition}

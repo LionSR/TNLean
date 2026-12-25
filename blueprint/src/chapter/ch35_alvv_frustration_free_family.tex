@@ -137,13 +137,24 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 
 \section{Slices over the complement of an interval}
 
+\begin{tntensors}
+    \tndeclare{X}{gate, gray, wide=2}
+    \tndeclare{x}{state, down, blue}
+    \tndeclare{y}{state, blue}
+    \tndeclare{M_r}{gate, orange}
+    \tndeclare{X_{x_r,y_r}}{gate, gray}
+\end{tntensors}
+
 \begin{definition}[Slices of an operator]
     \label{def:alvv_ff_family_slice}
     \lean{TNLean.MPS.AreaLaw.regionalSlice}
     \leanok
     For an operator $X$ on the whole chain, a set of sites $J$ and two
     configurations $x,y$ of $J^c$, the slice $X_{x,y}$ is the operator on $J$
-    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$.
+    with matrix entries $(X_{x,y})_{\sigma\tau}=X_{(\sigma,x),(\tau,y)}$:
+    \begin{tnmath}
+        \[ X_{x,y} = \tn[up={J}, down={J}]{ x & | \\ X & \\ y & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Slice decomposition and interior ranks]
@@ -163,7 +174,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 \begin{proof}\leanok
     The operator Schmidt rank is the dimension of the span of the slices, and
     a basis of a span can be chosen among the spanning vectors; expanding
-    every slice in that basis gives the decomposition. For the second
+    every slice in that basis gives the decomposition
+    \begin{tnmath}
+        \[ \tn[up={J^c,J}]{ X & } = \sum_{r<N}\tn[up={J^c,J}]{ M_r & X_{x_r,y_r} } . \]
+    \end{tnmath}
+    For the second
     statement, write $X=\sum_tA_t\otimes B_t$ across $C$ and $C^c$; fixing
     the coordinates outside $J$ to $x$ and $y$ turns each $A_t$ and $B_t$ into
     an operator on $J\cap C$ and on $J\setminus C$, with the same number of

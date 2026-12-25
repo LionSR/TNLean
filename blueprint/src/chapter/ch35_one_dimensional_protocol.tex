@@ -15,6 +15,27 @@ approximation, within distance $1/L$ of the ground state up to a global
 phase. Chapter~\ref{ch:one_dimensional_chain} proves Theorem~B by sequential
 truncation instead.
 
+\begin{tntensors}
+    \tndeclare{V}{isometry, green}
+    \tndeclare{V^\dagger}{coisometry, green}
+    \tndeclare{s}{state, green, wide=2}
+    \tndeclare{\bar s}{state, down, green, wide=2}
+    \tndeclare{A_1,A_2,A_3}{mpo, gray}
+    \tndeclare{A_{1,z},A_{2,z},A_{3,z}}{mps, blue}
+    \tndeclare{z_1,z_2,z_3}{state, blue}
+    \tndeclare{\eta}{state, blue, wide=2}
+    \tndeclare{\bar\zeta}{state, down, blue, wide=2}
+    \tndeclare{U_j,V_j}{mpo, green}
+    \tndeclare{B_i}{mps, gray, wide=4}
+    \tndeclare{a_1,a_2,a_3,a_4}{mps, blue}
+    \tndeclare[circuit]{c_0,c_1}{op, yellow, tall=2}
+    \tndeclare[circuit]{\lambda,\rho}{op, green, tall=3}
+    % the owner of a band of sites
+    \tndefine{\A}{ "$A$" : box, orange }
+    \tndefine{\B}{ "$B$" : box, blue }
+    \tndefine{\C}{ "$C$" : box, gray }
+\end{tntensors}
+
 \section{Physical coordinates of the terminal chain registers}
 
 \begin{definition}[Terminal main and auxiliary registers]
@@ -353,7 +374,6 @@ truncation instead.
     The information condition for the death is evaluated in its
     after-death assignment $o$. In particular, every fixed $p>0$ gives
     the birth and death estimates of \cite[Part~II]{TNLean2026OneDimensional}.
-    \input{figures/chain_qc_birth}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -362,7 +382,17 @@ truncation instead.
     $L$ sites, with the real parameter $L\ge0$ and the exponent $p$. The
     environment of a sheet is exactly $E$. The reversed construction uses
     the information environment after the death.
-    \input{figures/chain_qc_death}
+
+    Both maps are one operator on $T$, $U=\{0,\ldots,L-1\}\setminus(T\cup E)$ and
+    $E$, read upward: an isometry $V:\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$ and a
+    unit vector $s\in\mathcal H_T\otimes\mathcal B_T$ give
+    \begin{tnmath}
+        \[ \mathcal B = \mathcal D = \tn[upward, up={T,U,E}, down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\
+                \bar s & & | & | \\ | & V & & | } \]
+    \end{tnmath}
+    In a birth $P$ holds $T$ below $\bar s$, and $s$ is the pair source shared by
+    $Q$, which receives $T$, and $P$, which keeps $\mathcal B_T$. In a death $Q$
+    holds $T$ below $\bar s$, which is the pair effect, and $s$ is private at $P$.
 \end{proof}
 
 \begin{lemma}[Exchange of two plain sheets]
@@ -392,7 +422,6 @@ truncation instead.
     reordering. The two copies remain distinct even when their owner
     assignments agree. For $p>0$, this includes the interval exchange of
     \cite[Part~II]{TNLean2026OneDimensional}.
-    \input{figures/chain_qc_exchange}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -401,6 +430,13 @@ truncation instead.
     $L$ sites, with the real parameter $L\ge0$ and the exponent $p$. Its
     splitting regions are $T,E$. The returned monomial consists of the register
     reordering and the private correction at $P$, and uses no pair resource.
+    With $V$ as in the birth, for $U$ the complement of $T\cup E$, it is
+    \begin{tnmath}
+        \[ \mathcal X = \tn[up={T,U,T,U}, down={T,U,T,U}]{ | & V^\dagger & & | & V^\dagger & \\
+                \times : perm={4,5,3,1,2,6} & & & & & \\ | & V & & | & V & } \]
+    \end{tnmath}
+    on the two sheets side by side, the identity on both copies of $E$: the legs
+    $T$ are exchanged by the reordering, and the two copies of $\mathcal B_T$ at $P$.
 \end{proof}
 
 \section{One-band dissolution}
@@ -500,6 +536,19 @@ truncation instead.
     \uses{def:chain_one_band_assignments,def:lattice_sheet}
     Before the exchange, the auxiliary owners are $B,A,C,A,B$ on the
     consecutive bands with endpoints $a-6w,a-5w,\ldots,a-w$, and $C$ elsewhere.
+    On the nine bands of $w$ sites from $a-8w$ to $a+w$, the auxiliary sheets are
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{ "$U_0$" & \C & \C & \C & \C & \C & \C & \C & \C & \C \\
+                "$U_1$" & \C & \C & \B & \B & \B & \B & \B & \C & \C \\ "$U_2$" & \C & \C & \B & \A & \A & \A & \B & \C & \C \\
+                "$U_3$" & \C & \C & \B & \A & \C & \A & \B & \C & \C \\ "$U_4$" & \C & \C & \C & \C & \C & \A & \B & \C & \C } \]
+    \end{tnmath}
+    and the main sheets, with the original owner $o$ in the last band,
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{ "$M_0$" & \C & \C & \C & \C & \C & \C & \C & \C & "$o$" : box, pale \\
+                "$M_4$" & \C & \C & \B & \A & \C & \C & \C & \C & "$o$" : box, pale \\ "$M_5$" & \C & \C & \B & \A & \A & \A & \A & \A & "$o$" : box, pale \\
+                "$M_6$" & \C & \C & \B & \B & \B & \B & \B & \B & \B \\ "$M_7$" & \C & \C & \B & \B & \B & \C & \C & \C & \B \\
+                "$M_8$" & \C & \C & \C & \C & \C & \C & \C & \C & \B } \]
+    \end{tnmath}
     The open window contains $[a-6w,a-4w)_L$ and is contained in
     $[a-7w,a-3w)_L$, where the original main owner is $C$.
     It therefore transfers precisely the two left auxiliary bands to the main
@@ -643,6 +692,16 @@ The objects below are owner assignments and ordered lists of sheets.
     $(A,B,C)=(R_k,R_{k+1},P_{k+1})$ by the same one-band assignments.
     All integer-ended intervals are half-open, with the correction of
     \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
+    On $\lbrack0,a)_L$, $H_k^-$, $T_k^P$, $H_k^+$ and $T_k^R$, in this order, where
+    $\ast$ stands for the completed blocks $P_1,\ldots,P_k$,
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{
+                "$M_k$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue, wide=7 & & & & & & \\
+                "$M_k^{(1)}$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue, wide=5 & & & & & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(2)}$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue & "$P_{k+1}$" : box, gray, wide=3 & & & "$R_k$" : box, blue & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(L)}$" & "$\ast$" : box, pale, wide=2 & & "$P_{k+1}$" : box, gray, wide=4 & & & & "$R_k$" : box, blue & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(R)}$" & "$\ast$" : box, pale, wide=2 & & "$P_{k+1}$" : box, gray, wide=4 & & & & "$R_{k+1}$" : box, orange, wide=3 & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Birth environments, band flanks and main endpoints]
@@ -988,6 +1047,13 @@ with the retained-copy correction of
     $\mathcal A(P_{r+1})=\{r,r+1\}$.
     The number $N_{\rm pos}(p)$ counts prescribed positions, including
     positions whose realized operation may be private.
+    For $k>0$ the participants of stage $k$ are those of the gates in
+    \begin{tnmath}
+        \[ \circuit{ P_k : qubit & & & \lambda & & \\ P_{k+1} : qubit & & c_1 & & \rho & \\
+                R_k : qubit & c_0 & & & & \\ R_{k+1} : qubit & & & & & } \]
+    \end{tnmath}
+    where $c_0,c_1$ are the positions $0,1$, and $\lambda$ and $\rho$ stand for the
+    eight positions of the left and of the right band.
 \end{definition}
 
 \begin{lemma}[Incidence in two adjacent stages]
@@ -1447,7 +1513,11 @@ Definition~\ref{def:chain_open_mps}.
     edge, retaining parallel links and allowing empty alphabets.
     The column selection is that of
     \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS}.
-    \input{figures/chain_column}
+    For three parties in a row,
+    \begin{tnmath}
+        \[ v = \sigma|z\rangle = \tn[closed]{ A_1 & A_2 & A_3 \\ z_1 & z_2 & z_3 }
+            = \tn[closed]{ A_{1,z} & A_{2,z} & A_{3,z} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_ket_column_dependent,thm:compression_operator_column_cut_rank}
@@ -1539,12 +1609,19 @@ Definition~\ref{def:chain_open_mps}.
     member's condition $\epsilon_i<1$, the useful column and all cuts.
     This is the conditional compression and column step of
     \cite[Theorem~5.2, Remark~5.3 and Lemma~8.1]{OpenAI2026PolynomialPEPS}.
-    \input{figures/chain_source_sampling}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_separate_arity_compression,thm:chain_tagged_link_congestion,thm:compression_useful_column_all_cuts}
     Apply Theorem~\ref{thm:peps_separate_arity_compression} to the
     whole family, retaining its sampled tensors and tagged alphabets.
+    There a source operator $|\eta\rangle\langle\zeta|$ on two registers is
+    replaced by an average of $K$ random product operators, of which it is the
+    expectation, and the label $j$ of the sample becomes a bond:
+    \begin{tnmath}
+        \[ \tn[up={1,2}, down={1,2}]{ \eta & \\ \bar\zeta & }
+            = \mathbb E\,\frac1K\sum_{j=1}^K U_j\otimes V_j
+            = \mathbb E\,\frac1K\;\tn[closed, up={1,2}, down={1,2}]{ U_j & V_j } \]
+    \end{tnmath}
     Its density estimates and trace bounds give
     (\ref{eq:chain_uniform_compression_error}) and
     (\ref{eq:chain_uniform_compression_dimensions}).
@@ -2014,10 +2091,15 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     they are proved in Theorem~\ref{thm:chain_protocol_mps_approximation}.
     It is the block-to-site passage in
     \cite[Part~II, end of the proof of Theorem~B]{TNLean2026OneDimensional}.
-    In the schematic below, $C_1L^r$ denotes the single-link bond bound $A_L$
-    of~\cite{TNLean2026OneDimensional} and $t=20w$ is the nominal block width,
-    so $q^{2t}(C_1L^r)^\chi=q^{40w}A_L^\chi=B$:
-    \input{figures/chain_block_to_sites}
+    In~\cite{TNLean2026OneDimensional} the bound $A_L$ for a single link is
+    written $C_1L^r$, and $t=20w$ is the nominal block width, so that
+    $q^{2t}(C_1L^r)^\chi=q^{40w}A_L^\chi=B$. The tensor of a block, drawn for
+    four sites, becomes a product of tensors of its sites,
+    \begin{tnmath}
+        \[ \tn{ B_i } = \tn{ a_1 & a_2 & a_3 & a_4 } \]
+    \end{tnmath}
+    with outer bonds of dimension at most $A_L^\chi$ and inner bonds of dimension
+    at most $B$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_site_ranks_of_party_prefixes,thm:chain_mps_of_cut_rank,thm:chain_protocol_polynomial_bond}

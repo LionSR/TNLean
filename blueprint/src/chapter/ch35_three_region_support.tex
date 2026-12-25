@@ -135,7 +135,16 @@ The statements below give supporting locality algebra for
 \begin{proof}\leanok
     \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank,thm:three_region_partial_support}
     The selected bonds meet each side of their cut at one site, so their
-    crossing operators have operator Schmidt rank at most $q^2$.
+    crossing operators have operator Schmidt rank at most $q^2$. For $L=12$,
+    $a=2$, $b=7$, $\ell=1$ and $p=s=0$,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..12 \\
+                T : region, blue, label=below \on (1,1)..(3,1) \\
+                E : region, orange, label=below \on (4,1)..(8,1) \\
+                R : region, blue, label=below \on (9,1)..(12,1) \\
+                F_{L_p} : span, label=above \on (3,1)..(4,1) \\
+                F_{R_s} : span, label=above \on (8,1)..(9,1) } \]
+    \end{tnmath}
     Every other left-window bond lies either in $T$ or in $E$, according as
     its position is before or after $p$. Similarly, every other right-window
     bond lies in $E$ or $R$ according as its position is before or after $s$.
