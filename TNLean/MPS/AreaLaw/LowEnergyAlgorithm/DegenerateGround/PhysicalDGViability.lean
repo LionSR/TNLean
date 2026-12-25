@@ -328,38 +328,6 @@ theorem exists_physical_interval_viable_subspace :
   refine ⟨hlogD, W, hdim, ?_⟩
   exact hviable
 
-/-- Absorb the finite dyadic entropy remainder into a uniform gap-dependent
-coefficient. Auxiliary to ALVV, arXiv:1602.08828v2, entropy conclusion of
-`thm:al-dg`, lines 1085–1087. -/
-theorem dg_entropy_coefficient_bound
-    (A g u S : ℝ) (r : ℕ) (hg : 0 < g) (hg1 : g ≤ 1) (hu : 1 ≤ u)
-    (hS : S ≤ Real.log (r : ℝ) +
-      676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
-        54 * Real.log 2) :
-    S ≤ Real.log (r : ℝ) +
-      ((14872 * (A + 1) * (6 + 2 * Real.log (A + 1)) + 54) / g) * u ^ 3 := by
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-    norm_num at h ⊢
-    exact h
-  have hu3 : 1 ≤ u ^ 3 := by
-    simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hu 3
-  have hscale : 1 ≤ u ^ 3 / g := (le_div_iff₀ hg).2 (by linarith)
-  have hsmall : 54 * Real.log 2 ≤ (54 : ℝ) / g * u ^ 3 := by
-    calc
-      54 * Real.log 2 ≤ 54 * 1 := mul_le_mul_of_nonneg_left hlog2 (by norm_num)
-      _ ≤ 54 * (u ^ 3 / g) := mul_le_mul_of_nonneg_left hscale (by norm_num)
-      _ = 54 / g * u ^ 3 := by ring
-  calc
-    S ≤ Real.log (r : ℝ) +
-        676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
-          54 * Real.log 2 := hS
-    _ ≤ Real.log (r : ℝ) +
-        676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
-          54 / g * u ^ 3 := add_le_add_right hsmall _
-    _ = Real.log (r : ℝ) +
-        ((14872 * (A + 1) * (6 + 2 * Real.log (A + 1)) + 54) / g) * u ^ 3 := by ring
-
 /-- The entropy estimate behind the regional entropy laws of a gapped chain, for an arbitrary
 probability vector on the coordinates of the interval: if every subspace that is viable for the
 full ground space controls the tail of the vector beyond its dimension, the entropy of the vector
