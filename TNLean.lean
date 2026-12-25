@@ -3276,6 +3276,7 @@ public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledNonunifo
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteCut
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.UnequalMultiplicityNoncommuting
 public import TNLean.PEPS.ParentHamiltonian.Torus.MixedGroundProjectorAreaLaw
 public import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusAnnularFluxObstruction
