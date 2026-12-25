@@ -880,11 +880,15 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.czPhase_winUpd_mul}
     \leanok
     \uses{def:mpug_simps_symmetry_spanning}
-    For a configuration $\sigma$ on a ring of $N$ sites and a word
-    $u\in\{0,1\}^\ell$ with $s+\ell<N$, let $\sigma[u]$ be $\sigma$ with the
-    labels of the window $s+1,\ldots,s+\ell$ replaced by $u$. Write
-    $S_\sigma[i,j)$ for the product of the matrices $S^{\sigma_k\sigma_{k+1}}$
-    over $i\leq k<j$.
+    Let $\sigma$ be a configuration on a ring of $N$ sites, and let
+    $u\in\{0,1\}^\ell$ with $s+\ell<N$. Let $\sigma[u]$ be obtained from
+    $\sigma$ by replacing the labels of the window $s+1,\ldots,s+\ell$ by $u$.
+    For $i\leq j$ write
+    \begin{align}
+        S_\sigma[i,j) & =S^{\sigma_i\sigma_{i+1}}S^{\sigma_{i+1}\sigma_{i+2}}
+        \cdots S^{\sigma_{j-1}\sigma_j}.
+        \notag
+    \end{align}
     \begin{enumerate}
         \item $S_\sigma[i,j)\,S_\sigma[j,k)=S_\sigma[i,k)$ and
               $\ket{\psi_{\mathrm{SI}}(S,N)}_\sigma=\tr S_\sigma[0,N)$.
