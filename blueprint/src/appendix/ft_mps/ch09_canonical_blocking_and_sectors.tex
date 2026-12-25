@@ -25,14 +25,15 @@ through its own period agrees with the directly $p$-blocked block.
     \leanok
     \uses{def:blocked_tensor}
     Let $(B_k)_{k=1}^r$ be a finite family of positive-bond-dimension MPS
-    tensors, each admitting a blocking period $p_k$ making its transfer map
-    primitive. Then $p=\lcm(p_1,\ldots,p_r)$ is a common
-    period: $\E_{B_k^{[p]}}$ is primitive for every~$k$.
+    tensors, each admitting a blocking length $p_k\ge1$ for which
+    $\E_{B_k^{[p_k]}}$ is primitive. Then there is one length $p\ge1$ such that
+    $\E_{B_k^{[p]}}$ is primitive for every~$k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $p_k$ divides $p$, so primitivity of $\E_{B_k^{[p_k]}}$ carries over
-    to $\E_{B_k^{[p]}}$ via the divisibility identity for transfer-map powers.
+    Let $p=\lcm(p_1,\ldots,p_r)$. Each $p_k$ divides $p$, so primitivity of
+    $\E_{B_k^{[p_k]}}$ carries over to $\E_{B_k^{[p]}}$ via the divisibility
+    identity for transfer-map powers.
 \end{proof}
 
 \begin{lemma}[Common primitive blocking for irreducible left-canonical blocks]%
@@ -174,11 +175,11 @@ through its own period agrees with the directly $p$-blocked block.
     \leanok
     \uses{def:blocked_tensor, def:irreducible_tensor, def:primitive_mps,
         thm:left_canonical_blocking, thm:channel_posdef_fixed_point_unique_irreducible}
-    Let $A$ be left-canonical, tensor-irreducible, and have primitive transfer
-    map. Then $A$ has primitive fixed-point data $(\rho,P_\rho,N)$ with
-    $\rho>0$ and $N^n\to0$. For every blocking length~$P$, the tensor
-    $A^{[P]}$ is left-canonical, its transfer map is $\E_A^P$, and $\rho$ is
-    fixed by this blocked map. For every $n\ge1$,
+    Let $A$ have positive bond dimension, be left-canonical and
+    tensor-irreducible, and have primitive transfer map. Then $A$ has primitive
+    fixed-point data $(\rho,P_\rho,N)$ with $\rho>0$ and $N^n\to0$. For every
+    blocking length~$P$, the tensor $A^{[P]}$ is left-canonical, its transfer
+    map is $\E_A^P$, and $\rho$ is fixed by this blocked map. For every $n\ge1$,
     \begin{align}
         \E_A^n
          & =P_\rho+N^n.

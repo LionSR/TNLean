@@ -87,6 +87,27 @@
     then the preceding squared-error estimate.
 \end{proof}
 
+\begin{lemma}[The logarithm of a polynomial-family count]
+    \label{lem:polynomial_family_log_count_window}
+    \lean{Real.log_polynomial_family_count,
+        Real.log_polynomial_family_count_le_of_window}
+    \leanok
+    Let $q,\ell\ge1$ be integers and put $D=(q\ell^2)^{22\ell}$. Then
+    $\log D=22\ell(\log q+2\log\ell)$. If moreover $\ell\le Ksa$ with
+    $K,s,a\ge1$ and $\ell\le W$, then
+    \begin{align}
+        \log D\le44(1+\log K)\,W\,(1+\log q+\log s)(1+\log a).
+        \label{eq:polynomial_family_log_count_window}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The identity is the logarithm of a power. From
+    $\log\ell\le\log K+\log s+\log a$ and the nonnegativity of the four
+    logarithms, $\log q+2\log\ell\le2(1+\log K)(1+\log q+\log s)(1+\log a)$.
+    Multiply by $22\ell\le22W$.
+\end{proof}
+
 \begin{lemma}[The logarithm of the independent family count]
     \label{thm:sharp_polynomial_family_log_count}
     \lean{Real.sharp_polynomial_family_log_count}
@@ -103,10 +124,10 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    The window bound implies $\ell\le(11+b)a/g$, so
-    $\log\ell\le\log(11+b)+\log(1/g)+\log a$.
-    Thus $\log q+2\log\ell\le2(1+\log(11+b))u(1+\log a)$.
-    Multiply by $22\ell$ and apply the sharper window bound once more.
+    \uses{lem:polynomial_family_log_count_window}
+    The window bound implies $\ell\le(11+b)a/g$. Apply
+    Lemma~\ref{lem:polynomial_family_log_count_window} with $K=11+b$,
+    $s=1/g$ and $W=10/g+bg^{-1/4}a^{3/4}$.
 \end{proof}
 
 \begin{lemma}[A rank budget with one ground-space factor]
@@ -130,6 +151,32 @@
     Expand the left side as $\log r+24\log D_0+2\log D_1$.
     Since $u\ge1$, one has $u/g\le u^3/g$.
     Apply the two logarithmic count bounds and use $1+\log a\ge1$.
+\end{proof}
+
+\begin{lemma}[The logarithmic rank rate]
+    \label{lem:sharp_log_rank_rate}
+    \lean{Real.sharp_rate_mono,
+        Real.sharp_rate_le_four_mul,
+        Real.log_ceil_exp_sharp_rate_le}
+    \leanok
+    For $K,X,c,u\ge0$ and $x\ge1$ put
+    $F(x)=K(X+cx^{3/4}u)(1+\log x)$. If $1\le x\le y$, then
+    $F(x)\le F(y)$. If $x,y\ge1$ and $y\le2x$, then $F(y)\le4F(x)$; if
+    moreover $X\ge1$, then
+    \begin{align}
+        1\le\bigl\lceil e^{F(y)}\bigr\rceil,\qquad
+        \log\bigl\lceil e^{F(y)}\bigr\rceil
+        \le(4K+1)(X+cx^{3/4}u)(1+\log x).
+        \label{eq:sharp_log_rank_rate_rounding}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Every factor of $F$ is nonnegative and nondecreasing on $[1,\infty)$.
+    For $y\le2x$ use $y^{3/4}\le2x^{3/4}$ and
+    $1+\log y\le2(1+\log x)$. Finally
+    $\log\lceil e^E\rceil\le E+1$ for $E\ge0$, and
+    $(X+cx^{3/4}u)(1+\log x)\ge1$ when $X\ge1$.
 \end{proof}
 
 \begin{lemma}[Normalized physical approximation with an integer rank budget]
@@ -205,67 +252,6 @@
     to the actual Schmidt rank of the normalized vector.
 \end{proof}
 
-\begin{theorem}[One normalized matrix product state at all cuts]
-    \label{thm:physical_dg_normalized_mps_approximation}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_normalized_isOpenMPS_approximation}
-    \leanok
-    There is a universal constant $K>0$ with the following property.
-    Let $H,q,\mu,\nu,\gamma,G$ satisfy the physical hypotheses of
-    Lemma~\ref{thm:physical_interval_bootstrap} on a chain of $N$ sites.
-    Put $r=\dim G$, $g=\min(\gamma,1)$ and $u=1+\log q+\log(1/g)$.
-    For every $0<\delta\le1$, set
-    \begin{align}
-        b=16+\log(1/g)+\log\bigl(16(N+1)/\delta\bigr).
-        \label{eq:physical_global_accuracy}
-    \end{align}
-    There is an integer $B\ge1$, chosen before the ground vector, with
-    \begin{align}
-        \log B\le K\bigl(u^3/g+g^{-1/4}b^{3/4}u\bigr)(1+\log b).
-        \label{eq:physical_global_bond}
-    \end{align}
-    Every unit $\psi\in G$ has a unit open-boundary matrix product state
-    $\Phi$ of bond dimension at most $rB$ such that
-    $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
-    $\|\Phi-\psi\|^2\le\delta/2$.
-    This gives the global approximation conclusion of
-    \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$, with
-    explicit logarithmic factors. The capped gap for larger supplied gaps
-    is as described in \cite{gap:alvv16_approximation_parameters}.
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:physical_dg_interval_normalized_approximation,thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq}
-    Set $\delta_c=\delta/(16(N+1))$.
-    The fixed-cut bound gives a common logarithmic rank budget
-    $\log r+E$ for every prefix cut, where
-    $E=K_0(u^3/g+g^{-1/4}b^{3/4}u)(1+\log b)$ and $K_0$ is universal.
-    Choose $B=\lceil e^E\rceil$ and $D=rB$.
-    At cut $k$, the normalized approximant of rank at most $D$ has overlap
-    at least $1-\delta_c$. The maximal Schmidt-overlap bound therefore gives
-    \begin{align}
-        \epsilon_k(D)=1-\sum_{i=1}^D\lambda_i(\rho_k)
-        \le1-(1-\delta_c)^2\le2\delta_c,
-        \label{eq:physical_global_prefix_tail}
-    \end{align}
-    where $\rho_k$ is the original state's prefix marginal and eigenvalues
-    beyond its dimension contribute zero.
-    Let $\Pi_k$ project onto its leading $D$ eigenvectors, and define one vector
-    \begin{align}
-        \Phi_0=(\Pi_1\otimes\Id)\cdots(\Pi_{N-1}\otimes\Id)\psi.
-        \label{eq:physical_global_projection_product}
-    \end{align}
-    The sequential-truncation theorem makes $\Phi_0$ an open-boundary matrix
-    product state of bond dimension at most $D$, with
-    $\|\Phi_0-\psi\|^2\le\sum_k\epsilon_k(D)\le\delta/8$.
-    Thus $\Phi_0\ne0$. Put $\Phi=\Phi_0/\|\Phi_0\|$.
-    Normalization at most doubles the norm error, so
-    $\|\Phi-\psi\|^2\le\delta/2$ and
-    $|\langle\Phi,\psi\rangle|\ge1-\delta$.
-    Scalar multiplication preserves the same bond bound.
-    Finally $\log B\le E+1$; the extra one is absorbed into the universal
-    constant in (\ref{eq:physical_global_bond}).
-\end{proof}
-
 \begin{theorem}[One matrix product state with a sharper designated cut]
     \label{thm:physical_dg_designated_mps_approximation}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_designated_isOpenMPS_approximation}
@@ -300,7 +286,7 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_interval_normalized_approximation,lem:designated_sequential_mass,lem:regional_overlap_to_missing_mass}
+    \uses{thm:physical_dg_interval_normalized_approximation,lem:sharp_log_rank_rate,lem:mps_of_prefix_log_rank}
     Let $K_0>0$ be the universal constant of
     Lemma~\ref{thm:physical_dg_interval_normalized_approximation} and write
     $F(x)=K_0(u^3/g+g^{-1/4}x^{3/4}u)(1+\log x)$.
@@ -309,23 +295,60 @@
     $a'=16+\log(1/g)+\log(64/\delta^2)$ and
     $b'=16+\log(1/g)+\log(64(N+1)/\delta^2)$ satisfy $a'\le2a$ and
     $b'\le2b$.
-    For every $x\ge1$, monotonicity and the inequalities $2^{3/4}\le2$ and
-    $1+\log(2x)\le2(1+\log x)$ give $F(2x)\le4F(x)$.
-    Setting $B_s=\lceil e^{F(a')}\rceil$ and $B_g=\lceil e^{F(b')}\rceil$
-    yields $1\le B_s\le B_g$ and (\ref{eq:physical_dg_designated_bonds})
+    Set $B_s=\lceil e^{F(a')}\rceil$ and $B_g=\lceil e^{F(b')}\rceil$.
+    Since $a'\le b'$, Lemma~\ref{lem:sharp_log_rank_rate} yields
+    $1\le B_s\le B_g$ and (\ref{eq:physical_dg_designated_bonds})
     with $K=4K_0+1$.
-    Evaluating Lemma~\ref{thm:physical_dg_interval_normalized_approximation}
-    at accuracy $\delta^2/64$ on cut $k_0$ and accuracy
-    $\delta^2/(64(N+1))$ on every other internal cut controls the missing
-    leading marginal masses via
-    Lemma~\ref{lem:regional_overlap_to_missing_mass}.
-    Lemma~\ref{lem:designated_sequential_mass} then produces one unit
+    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} supplies
+    the hypothesis of Lemma~\ref{lem:mps_of_prefix_log_rank} with
+    $E(\epsilon)=F\bigl(16+\log(1/g)+\log(1/\epsilon)\bigr)$. At accuracy
+    $\delta^2$ the latter lemma produces one unit
     open-boundary matrix product state $\Phi$ with the stated cut ranks,
     $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$, and
     $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$.
     Hence $\|\Phi-\psi\|\le\delta$, and the pure-state trace-distance bound
     gives $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1
         \le\|\Phi-\psi\|\le\delta$.
+\end{proof}
+
+\begin{theorem}[One normalized matrix product state at all cuts]
+    \label{thm:physical_dg_normalized_mps_approximation}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_normalized_isOpenMPS_approximation}
+    \leanok
+    There is a universal constant $K>0$ with the following property.
+    Let $H,q,\mu,\nu,\gamma,G$ satisfy the physical hypotheses of
+    Lemma~\ref{thm:physical_interval_bootstrap} on a chain of $N$ sites.
+    Put $r=\dim G$, $g=\min(\gamma,1)$ and $u=1+\log q+\log(1/g)$.
+    For every $0<\delta\le1$, set
+    \begin{align}
+        b=16+\log(1/g)+\log\bigl(16(N+1)/\delta\bigr).
+        \label{eq:physical_global_accuracy}
+    \end{align}
+    There is an integer $B\ge1$, chosen before the ground vector, with
+    \begin{align}
+        \log B\le K\bigl(u^3/g+g^{-1/4}b^{3/4}u\bigr)(1+\log b).
+        \label{eq:physical_global_bond}
+    \end{align}
+    Every unit $\psi\in G$ has a unit open-boundary matrix product state
+    $\Phi$ of bond dimension at most $rB$ such that
+    $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
+    $\|\Phi-\psi\|^2\le\delta/2$.
+    This gives the global approximation conclusion of
+    \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$, with
+    explicit logarithmic factors. The capped gap for larger supplied gaps
+    is as described in \cite{gap:alvv16_approximation_parameters}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_dg_designated_mps_approximation,lem:sharp_log_rank_rate}
+    Apply Theorem~\ref{thm:physical_dg_designated_mps_approximation} at any
+    cut and take $B=B_g$. The state has the required bond dimension, overlap
+    and distance, and $\log B\le K_1F(b')$, where
+    $F(x)=\bigl(u^3/g+g^{-1/4}x^{3/4}u\bigr)(1+\log x)$ and
+    $b'=16+\log(1/g)+\log\bigl(64(N+1)/\delta\bigr)=b+\log4$.
+    Since $b\ge16$, one has $b'\le2b$, so
+    Lemma~\ref{lem:sharp_log_rank_rate} gives $F(b')\le4F(b)$, and
+    $K=4K_1$ suffices.
 \end{proof}
 
 \subsection{Gaps above one}
@@ -862,7 +885,7 @@ target ground vector.
         TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped,
         TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped}
     There are universal constants $K,K_{\mathrm{u}},K_{\mathrm{ff}}>0$ with
     the following property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical
     hypotheses of Theorem~\ref{thm:physical_dg_normalized_mps_approximation}
@@ -906,7 +929,7 @@ target ground vector.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_basis_of_vector_approximations}
     Set $\epsilon=\delta/(8(r+1))$, so $0<\epsilon\le1$ and
     $16(L+1)/\epsilon=128(L+1)(r+1)/\delta$. Applying
     Theorem~\ref{thm:physical_dg_normalized_mps_approximation},
@@ -914,20 +937,10 @@ target ground vector.
     Theorem~\ref{thm:physical_dg_ff_uncapped} at accuracy $\epsilon$ yields a
     bond factor $B\ge1$ satisfying (\ref{eq:physical_dg_basis_bond_capped}),
     (\ref{eq:physical_dg_basis_bond_uncapped}), or
-    (\ref{eq:physical_dg_basis_bond_ff}) respectively, together with unit
-    open-boundary matrix product states $\phi_i$ of bond dimension at most
-    $rB$ obeying $\|\phi_i-b_i\|^2\le\epsilon/2$ for each vector $b_i$ of the
-    standard orthonormal basis of $G$. Summing over $i=1,\dots,r$ gives
-    \begin{align}
-        \sum_{i=1}^r\|\phi_i-b_i\|^2
-         & \le\frac{r\epsilon}{2}=\frac{r\delta}{16(r+1)}
-        \le\frac{\delta}{16}<1.
-        \label{eq:physical_dg_basis_error_sum}
-    \end{align}
-    Parseval's identity and Cauchy--Schwarz therefore show that $F$ is
-    injective with $\dim V=r$ and that $V$ and $G$ are $(\delta/16)$-close,
-    hence $\delta$-close, in both directions.
-    Lemma~\ref{lem:mps_indexed_family_span} bounds the bond dimension of every
-    vector in $V=\operatorname{span}\{\phi_i\}$, and in particular of every
-    vector in its standard orthonormal basis, by $r(rB)=r^2B$.
+    (\ref{eq:physical_dg_basis_bond_ff}) respectively, such that every unit
+    vector of $G$ has a unit open-boundary matrix product approximation of
+    bond dimension at most $rB$ and squared error at most $\epsilon/2$.
+    Lemma~\ref{lem:mps_basis_of_vector_approximations} gives the
+    approximants $\phi_i$, the properties of $F$ and $V$, and the bond
+    dimension $r(rB)=r^2B$.
 \end{proof}

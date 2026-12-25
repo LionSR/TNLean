@@ -172,6 +172,17 @@ theorem quantumDoubleKHolonomyClass_gauge (u : E → G)
     group
   · exact quantumDoubleKHorizHolonomy_gauge u x
 
+/-- If two transports `t`, `t'` agree with conjugate seam elements in the gauges `a`, `b` and
+`a'`, `b'`, then they are related by the gauges `a' q a⁻¹` and `b' q b⁻¹`. -/
+private theorem transport_eq_of_seam {q A A' a a' b b' t t' : G} {c : Prop} [Decidable c]
+    (hA : A' = q * A * q⁻¹) (h : a⁻¹ * t * b = if c then A else 1)
+    (h' : a'⁻¹ * t' * b' = if c then A' else 1) :
+    a' * q * a⁻¹ * t * (b' * q * b⁻¹)⁻¹ = t' := by
+  have hs : q * (a⁻¹ * t * b) * q⁻¹ = a'⁻¹ * t' * b' := by
+    rw [h, h', hA]; split_ifs <;> simp
+  calc _ = a' * (q * (a⁻¹ * t * b) * q⁻¹) * b'⁻¹ := by group
+    _ = t' := by rw [hs]; group
+
 /-- The bond-gauge group `E → G` acts transitively on every flat holonomy sector.
 This is the core orbit classification for nonabelian quantum-double ground states. -/
 theorem exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq
@@ -191,46 +202,12 @@ theorem exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq
   let k : TV → G := fun v => τ' v * q * (τ v)⁻¹
   have hk_row (v : TV) :
       k (v.1 + 1, v.2) * quantumDoubleKRowTransport x v * (k v)⁻¹ =
-        quantumDoubleKRowTransport x' v := by
-    have hmid : (τ (v.1 + 1, v.2))⁻¹ * quantumDoubleKRowTransport x v * τ v =
-        if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x else 1 := hfx.torusTreeGauge_right v
-    have hmid' : (τ' (v.1 + 1, v.2))⁻¹ * quantumDoubleKRowTransport x' v * τ' v =
-        if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x' else 1 := hfx'.torusTreeGauge_right v
-    have hconj : q * (if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x else 1) * q⁻¹ =
-        if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x' else 1 := by
-      split_ifs
-      · exact hA.symm
-      · simp
-    calc
-      k (v.1 + 1, v.2) * quantumDoubleKRowTransport x v * (k v)⁻¹
-          = τ' (v.1 + 1, v.2) * (q * ((τ (v.1 + 1, v.2))⁻¹ *
-              quantumDoubleKRowTransport x v * τ v) * q⁻¹) * (τ' v)⁻¹ := by
-                simp only [k]; group
-      _ = τ' (v.1 + 1, v.2) * ((τ' (v.1 + 1, v.2))⁻¹ *
-            quantumDoubleKRowTransport x' v * τ' v) * (τ' v)⁻¹ := by
-              rw [hmid, hconj, ← hmid']
-      _ = quantumDoubleKRowTransport x' v := by group
+        quantumDoubleKRowTransport x' v :=
+    transport_eq_of_seam hA (hfx.torusTreeGauge_right v) (hfx'.torusTreeGauge_right v)
   have hk_col (v : TV) :
       k (v.1, v.2 + 1) * quantumDoubleKColTransport x v * (k v)⁻¹ =
-        quantumDoubleKColTransport x' v := by
-    have hmid : (τ (v.1, v.2 + 1))⁻¹ * quantumDoubleKColTransport x v * τ v =
-        if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x else 1 := hfx.torusTreeGauge_up v
-    have hmid' : (τ' (v.1, v.2 + 1))⁻¹ * quantumDoubleKColTransport x' v * τ' v =
-        if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x' else 1 := hfx'.torusTreeGauge_up v
-    have hconj : q * (if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x else 1) * q⁻¹ =
-        if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x' else 1 := by
-      split_ifs
-      · exact hB.symm
-      · simp
-    calc
-      k (v.1, v.2 + 1) * quantumDoubleKColTransport x v * (k v)⁻¹
-          = τ' (v.1, v.2 + 1) * (q * ((τ (v.1, v.2 + 1))⁻¹ *
-              quantumDoubleKColTransport x v * τ v) * q⁻¹) * (τ' v)⁻¹ := by
-                simp only [k]; group
-      _ = τ' (v.1, v.2 + 1) * ((τ' (v.1, v.2 + 1))⁻¹ *
-            quantumDoubleKColTransport x' v * τ' v) * (τ' v)⁻¹ := by
-              rw [hmid, hconj, ← hmid']
-      _ = quantumDoubleKColTransport x' v := by group
+        quantumDoubleKColTransport x' v :=
+    transport_eq_of_seam hB (hfx.torusTreeGauge_up v) (hfx'.torusTreeGauge_up v)
   let u : E → G := fun e =>
     Sum.elim (fun v => k (v.1 + 1, v.2))
       (fun v => (x' v).2.2.2⁻¹ * k v * (x v).2.2.2) (torusEdgeEquiv.symm e)
@@ -248,31 +225,17 @@ theorem exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq
     simp only [quantumDoubleKLatticeGauge, huL, huU]
     group
   have h1 : (quantumDoubleKLatticeGauge u x v).1 = (x' v).1 := by
-    have hrow := hk_row v
-    simp only [quantumDoubleKRowTransport] at hrow
-    have hinv := congrArg Inv.inv hrow
-    simp only [mul_inv_rev, inv_inv, mul_assoc] at hinv
-    simp only [quantumDoubleKLatticeGauge, huU, huR]
-    calc
-      (x' v).2.2.2⁻¹ * k v * (x v).2.2.2 * (x v).1 * (k (v.1 + 1, v.2))⁻¹
-          = (x' v).2.2.2⁻¹ * (k v * ((x v).2.2.2 * ((x v).1 * (k (v.1 + 1, v.2))⁻¹))) := by
-              group
-      _ = (x' v).2.2.2⁻¹ * ((x' v).2.2.2 * (x' v).1) := by rw [hinv]
-      _ = (x' v).1 := by group
+    have h : (x' v).1 = (x' v).2.2.2⁻¹ * (quantumDoubleKRowTransport x' v)⁻¹ := by
+      simp [quantumDoubleKRowTransport]
+    rw [h, ← hk_row v]
+    simp [quantumDoubleKLatticeGauge, huU, huR, quantumDoubleKRowTransport, mul_assoc]
   have h3 : (quantumDoubleKLatticeGauge u x v).2.2.1 = (x' v).2.2.1 := by
-    have hcol := hk_col (v.1, v.2 - 1)
-    simp only [quantumDoubleKColTransport, sub_add_cancel] at hcol
-    have hinv := congrArg Inv.inv hcol
-    simp only [mul_inv_rev, inv_inv, mul_assoc] at hinv
-    simp only [quantumDoubleKLatticeGauge, torusDownEdge, huU, huL]
-    calc
-      (x' (v.1, v.2 - 1)).2.2.2⁻¹ * k (v.1, v.2 - 1) * (x (v.1, v.2 - 1)).2.2.2 *
-          (x v).2.2.1 * (k v)⁻¹
-          = (x' (v.1, v.2 - 1)).2.2.2⁻¹ * (k (v.1, v.2 - 1) *
-              ((x (v.1, v.2 - 1)).2.2.2 * ((x v).2.2.1 * (k v)⁻¹))) := by group
-      _ = (x' (v.1, v.2 - 1)).2.2.2⁻¹ * ((x' (v.1, v.2 - 1)).2.2.2 * (x' v).2.2.1) := by
-            rw [hinv]
-      _ = (x' v).2.2.1 := by group
+    have h : (x' v).2.2.1 = (x' (v.1, v.2 - 1)).2.2.2⁻¹ *
+        (quantumDoubleKColTransport x' (v.1, v.2 - 1))⁻¹ := by
+      simp [quantumDoubleKColTransport]
+    rw [h, ← hk_col (v.1, v.2 - 1)]
+    simp [quantumDoubleKLatticeGauge, torusDownEdge, huU, huL, quantumDoubleKColTransport,
+      mul_assoc]
   have h2 : (quantumDoubleKLatticeGauge u x v).2.1 = (x' v).2.1 := by
     have hhol1 := (quantumDoubleKHolonomy_latticeGauge_eq_one_iff u x v).mpr (hx.1 v)
     have hhol2 := hx'.1 v

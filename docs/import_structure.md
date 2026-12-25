@@ -52,8 +52,9 @@ A layer is defined by the objects its statements mention. Within TNLean, from th
 | `MPS/CanonicalForm` | Canonical forms, bases of normal tensors, block separation, periodic tensors and their cyclic sectors | `MPS/Operator` |
 | `MPS/FundamentalTheorem` | Equality of families of matrix product vectors implies gauge equivalence: single block, sectors, periodic tensors, compression, operator products, refinement | `MPS/CanonicalForm` |
 | `MPS/ParentHamiltonian` | Parent interactions and Hamiltonians, ground spaces, gaps, continuity | `MPS/FundamentalTheorem` |
-| `MPS/Symmetry`, `MPS/MPDO`, `MPS/MPU`, `MPS/Preparation`, `MPS/AreaLaw`, `MPS/RFP` | Each its own objects; none imports another | `MPS/ParentHamiltonian` |
-| `MPS/Examples` | Named models | the six layers of the previous row |
+| `MPS/MPDO`, `MPS/MPU`, `MPS/Preparation`, `MPS/AreaLaw`, `MPS/RFP` | Each its own objects; none imports another | `MPS/ParentHamiltonian` |
+| `MPS/Symmetry` | Symmetric tensors and gapped interactions, their phases and classes. The class of a gapped ground state that is not a matrix product state rests on the area law for arcs of a ring | `MPS/AreaLaw` |
+| `MPS/Examples` | Named models | the six layers of the previous two rows |
 | `PEPS/Graph` | Finite graphs, tori, cycles, regions and their boundaries, walks and holonomy; no tensor | `Network` |
 | `PEPS/Tensor` | PEPS tensors on a graph, contraction, open and blocked regions | `PEPS/Graph`, `MPS/ParentHamiltonian` |
 | `PEPS/Injectivity` | Injective, G-injective, semi-regular and normal tensors, injectivity of regions, flux and charge sectors | `PEPS/Tensor` |

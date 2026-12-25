@@ -476,8 +476,9 @@ operators on `M` with
 * for every `η₁ ≤ η_max`, subspaces `Tlo ≤ Thi` with `H_{[ε₀, ε₀ + η₁]}` being `0.005`-close to
   `Thi` and `Tlo` being `0.005`-close to `H_{[ε₀, ε₀ + η₁ - μ / log L]}`, and a `Δ > 0` with
   `D¹² Δ < 10⁻⁵` such that the operators improve viability from `Thi` to `Tlo`;
-* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` of norm at
-  most `144` with `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
+* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` within
+  `1 / 8` of the soft truncation `h_{4,60}(H_M - (ε' - 10))`, of norm at most `144`, with
+  `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
 
 The density assumption of the source is not needed for these conclusions. -/
 theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤ r) (hrL : r ≤ L)
@@ -504,11 +505,13 @@ theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤
           IsViabilityImproving (interval L p r) W Thi Tlo Delta) ∧
     ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * LL + 160) * Real.log q ∧
       ∀ epsHat : ℝ, |minEigenvalue hHM - epsHat| ≤ 10 →
-        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ) (hZ : Z.IsHermitian),
+        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ)
+          (hZ : IsRegionalEnergyOperator hpr hrL Φ epsHat Z),
           IsOpenMPS (r - p) (q * q) B (fun w ↦ Z
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
-          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
+          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ.isHermitian)| <
+            1 / 2 := by
   intro K S LL hH hHM G
   refine ⟨?_, exists_centered_regional_energy_mpo (by omega) hpr hrL Φ h0 h1⟩
   have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
@@ -549,8 +552,9 @@ interval. With `g = min γ 1`, `K = 192 · 10¹²`, and `S = log (6 q / g) + log
   `exp (11 (K S² / g)² (10 log(L + 2) + 101 S) log q)`;
 * a subspace `T`, mutually `0.005`-close to the ground space, and a `Δ > 0` with
   `D¹² Δ < 10⁻⁵` such that the operators improve viability for `T`;
-* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` of norm at
-  most `144` with `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
+* for every estimate `|ε_M - ε'| ≤ 10`, a Hermitian matrix product operator `Z` on `M` within
+  `1 / 8` of the soft truncation `h_{4,60}(H_M - (ε' - 10))`, of norm at most `144`, with
+  `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
 
 The degeneracy of the ground space plays no role. -/
 theorem exists_efficient_gapped_agsp [NeZero q] (hL : 0 < L) (hpr : p ≤ r) (hrL : r ≤ L)
@@ -579,11 +583,13 @@ theorem exists_efficient_gapped_agsp [NeZero q] (hL : 0 < L) (hpr : p ≤ r) (hr
       IsViabilityImproving (interval L p r) W T T Delta) ∧
     ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * LL + 160) * Real.log q ∧
       ∀ epsHat : ℝ, |minEigenvalue hHM - epsHat| ≤ 10 →
-        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ) (hZ : Z.IsHermitian),
+        ∃ (Z : Matrix (Fin (r - p) → Fin q) (Fin (r - p) → Fin q) ℂ)
+          (hZ : IsRegionalEnergyOperator hpr hrL Φ epsHat Z),
           IsOpenMPS (r - p) (q * q) B (fun w ↦ Z
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
-          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
+          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ.isHermitian)| <
+            1 / 2 := by
   intro g K S LL hH hHM G
   refine ⟨?_, exists_centered_regional_energy_mpo hL hpr hrL Φ h0 h1⟩
   have hg : 0 < g := lt_min hgamma one_pos
