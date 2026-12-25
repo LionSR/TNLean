@@ -137,12 +137,12 @@ lemma frustrationFree_twoSidedEnergyTruncation_ground_gap {L q : ℕ}
   have hgap0 : (H - (0 : ℂ) • 1 - (g : ℂ) •
       (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
     simpa only [H, zero_smul, sub_zero] using hgap
-  have hcut : 1024 * (0 + g) ≤ t * g ^ 2 := by
-    have htg := (div_le_iff₀ hg).mp ht
-    have hmul := mul_le_mul_of_nonneg_right htg hg.le
-    linarith only [hmul]
-  have horth := Matrix.orthogonal_clipped_energy_ge X N Y A hX hN hY hA hXN hXY hNY hAcap
-    Ω hΩ 0 g t (by norm_num) (by norm_num) hg hg1 ht0 hcut
+  have hcut : 0 + 3 * g / 2 + 8 / g ≤ t := by
+    have h1 : (1 : ℝ) ≤ 1 / g := (le_div_iff₀ hg).mpr (by linarith only [hg1])
+    have h2 : 1024 / g = 8 / g + 1016 * (1 / g) := by ring
+    linarith only [hg1, h1, h2, ht]
+  have horth := Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff X N Y A hX hN hY hA
+    hXN hXY hNY hAcap Ω hΩ 0 g t hg ht0.le hcut
     (by
       intro v
       simpa only [hH, ← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin,
