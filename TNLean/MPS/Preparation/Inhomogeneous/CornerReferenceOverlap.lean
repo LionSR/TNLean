@@ -10,6 +10,8 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverla
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Kraus.Transfer
 
 /-!
 # Ordered overlap with corner-supported density references

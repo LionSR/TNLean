@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Uniform bounds for the initial AKLV width
