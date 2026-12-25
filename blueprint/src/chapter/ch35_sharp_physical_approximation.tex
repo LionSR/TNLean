@@ -87,6 +87,27 @@
     then the preceding squared-error estimate.
 \end{proof}
 
+\begin{lemma}[The logarithm of a polynomial-family count]
+    \label{lem:polynomial_family_log_count_window}
+    \lean{Real.log_polynomial_family_count,
+        Real.log_polynomial_family_count_le_of_window}
+    \leanok
+    Let $q,\ell\ge1$ be integers and put $D=(q\ell^2)^{22\ell}$. Then
+    $\log D=22\ell(\log q+2\log\ell)$. If moreover $\ell\le Ksa$ with
+    $K,s,a\ge1$ and $\ell\le W$, then
+    \begin{align}
+        \log D\le44(1+\log K)\,W\,(1+\log q+\log s)(1+\log a).
+        \label{eq:polynomial_family_log_count_window}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The identity is the logarithm of a power. From
+    $\log\ell\le\log K+\log s+\log a$ and the nonnegativity of the four
+    logarithms, $\log q+2\log\ell\le2(1+\log K)(1+\log q+\log s)(1+\log a)$.
+    Multiply by $22\ell\le22W$.
+\end{proof}
+
 \begin{lemma}[The logarithm of the independent family count]
     \label{thm:sharp_polynomial_family_log_count}
     \lean{Real.sharp_polynomial_family_log_count}
@@ -103,10 +124,10 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    The window bound implies $\ell\le(11+b)a/g$, so
-    $\log\ell\le\log(11+b)+\log(1/g)+\log a$.
-    Thus $\log q+2\log\ell\le2(1+\log(11+b))u(1+\log a)$.
-    Multiply by $22\ell$ and apply the sharper window bound once more.
+    \uses{lem:polynomial_family_log_count_window}
+    The window bound implies $\ell\le(11+b)a/g$. Apply
+    Lemma~\ref{lem:polynomial_family_log_count_window} with $K=11+b$,
+    $s=1/g$ and $W=10/g+bg^{-1/4}a^{3/4}$.
 \end{proof}
 
 \begin{lemma}[A rank budget with one ground-space factor]

@@ -1587,17 +1587,18 @@ The following notions use different transfer objects and are not interchangeable
 
 ### `TNLean.PEPS.IsRowTransferFixedPoint` and `TNLean.PEPS.IsPEPSBoundaryRFP`
 
-- **Declarations:** `TNLean.PEPS.IsRowTransferFixedPoint A N ρ : Prop` and
+- **Declarations:** `TNLean.PEPS.IsRowTransferFixedPoint A N ρ : Prop`,
+  `TNLean.PEPS.IsPEPSHorizontalBlocking A U V B : Prop` and
   `TNLean.PEPS.IsPEPSBoundaryRFP A U V B : Prop`.
 - **Defined in:** `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`.
 - **Meaning:**
   - `IsRowTransferFixedPoint A N ρ` asserts that `ρ` is a fixed point of the
     periodic length-`N` row-to-row transfer operator `rowTransferOperator A N`
     on `Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ`.
-  - `IsPEPSBoundaryRFP A U V B` packages a unitary `U` on two virtual legs, a
-    physical isometry `V`, a trace-one normalized virtual insert `B`
-    (`(B * Bᴴ).trace = 1`), and the two-site horizontal PEPS blocking identity
-    connecting `A` to `(V · A) ⊗ B`.
+  - `IsPEPSHorizontalBlocking A U V B` packages a unitary `U` on two virtual legs,
+    a physical isometry `V`, and the two-site horizontal PEPS blocking identity
+    connecting `A` to `(V · A) ⊗ B` for an arbitrary virtual insert `B`.
+  - `IsPEPSBoundaryRFP A U V B` adds the normalization `(B * Bᴴ).trace = 1`.
 - **Source:** CPSV16, arXiv:1606.00608, lines 709--720 (`PEPSTransfer`,
   `FigureDavid0`); resolved specification in
   `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
@@ -3586,7 +3587,7 @@ involve no boundary.
 - **Meaning:** after blocking a common number of sites to injective tensors,
   and in a common physical space containing the two on-site representations,
   up to characters, as orthogonal subrepresentations, the two-site parent
-  interactions are joined by a continuously differentiable path of symmetric
+  interactions are joined by a continuous path of symmetric
   interactions with a uniform gap on the rings of at least two sites. Nothing
   is assumed of the ground states inside the path.
 - **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
@@ -3600,9 +3601,14 @@ involve no boundary.
   `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
   for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
   long rings only.
-- **Caveat:** the source asks for a continuous path. The restriction to
-  differentiable paths is recorded in
-  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+- **Ground states that are not matrix product states:**
+  `MPSTensor.IsArcSequence.existsUnique_isEdgeClass` gives the unique ground
+  states of a gapped symmetric interaction a class, and
+  `MPSTensor.IsArcSequence.isEdgeClass_eq_of_continuousOn` shows that it is
+  constant along continuous gapped symmetric paths
+  (`TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateCohomology.lean`). This class
+  is defined along a sequence of rings and an ultrafilter; its independence of
+  them is proved only for normal tensors.
 
 ### Independent symmetric phases within exact MPS families
 
@@ -3671,18 +3677,18 @@ involve no boundary.
 ### Symmetric gapped phases
 
 - **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
-  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.SymmetricGappedInteractionPath` and
   `MPSTensor.RelatedInCommonPhysicalSpace`.
 - **Defined in:**
   `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
-  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean` and
   `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
 - **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
   includes the two physical representations, up to characters of modulus one,
   as orthogonal subrepresentations of one representation, and asks for the
   relation `R` between the two included tensors. For the symmetric gapped
   phase, `R` says that the two-site parent interactions are joined by a
-  continuously differentiable path of symmetric interactions with a gap on the
+  continuous path of symmetric interactions with a gap on the
   rings of `N ≥ 2` sites bounded below uniformly.
 - **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
 - **Sanctioned bridges:**
@@ -3691,9 +3697,7 @@ involve no boundary.
   `MPSTensor.IsSameExactMPSGappedPhase` and
   `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
   other relations `R`.
-- **Caveat:** nothing is asked of the ground states inside the path. The path
-  is continuously differentiable, where the source asks for continuity; see
-  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+- **Caveat:** nothing is asked of the ground states inside the path.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 

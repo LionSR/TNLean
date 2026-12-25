@@ -745,16 +745,14 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    For an invertible intertwiner $X$ and a nonzero gauge scalar
-    $\zeta$ between $A$ and $B_u$, the positive matrix
-    $Q:=XX^\dagger$ satisfies $\E_A(Q)=|\zeta|^2Q$. Since
-    $\E_A(\Id)=\Id$, irreducibility forces the two positive eigenvalues to
-    agree, so $|\zeta|=1$ and $Q$ is a positive fixed point of $\E_A$.
-    Uniqueness of positive fixed points for an injective normalized tensor then
-    makes $Q$ a positive scalar multiple of the identity. Rescaling $X$ by the
-    square root of that scalar produces a unitary $V$, and the original
-    intertwining relation becomes (\ref{eq:symmetry_phased_covariance}), with
-    $|\mu|=1$.
+    \uses{lem:unital_irreducible_unitary_gauge}
+    Since $u$ is unitary, $\E_{B_u}=\E_A$, which is unital, and irreducible
+    because $A$ is injective. Lemma~\ref{lem:unital_irreducible_unitary_gauge}
+    therefore gives a unitary $U$ and a scalar $\zeta$ of modulus one with
+    $B_u^i=\zeta UA^iU^\dagger$ for every $i$. As $A^i=\sum_ju_{ij}B_u^j$, this
+    reads $A^i=\zeta U\bigl(\sum_ju_{ij}A^j\bigr)U^\dagger$, which is
+    (\ref{eq:symmetry_phased_covariance}) with $V=U^\dagger$ and
+    $\mu=\zeta^{-1}$.
 \end{proof}
 
 \begin{lemma}[Virtual unitary gives a twisted-transfer eigenmatrix]%

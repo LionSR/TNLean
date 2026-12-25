@@ -7,16 +7,17 @@ module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Single-Occupancy Sector Martingale C3 Bound for Multi-Species PVBS
 
 This module computes the exact squared norm of the suffix ground projection applied to a
-single-occupancy sector vector (`norm_sq_starProjection_tailGroundSpace_single_eq`), isolates the
-decoupled good-row right-localized variance estimate (`pvbsMulti_singleSector_goodIgt_le`), and
-combines the bad-row, left-localized, and right-localized estimates to prove the exponential
-active-volume martingale C3 bound on every single-occupancy species sector `S ⊆ Fin n`
-(`norm_sq_starProjection_tailGroundSpace_single_le`).
+single-occupancy sector vector (`norm_sq_starProjection_tailGroundSpace_single_eq`) and proves the
+exponential active-volume martingale C3 bound on every single-occupancy species sector `S ⊆ Fin n`
+(`norm_sq_starProjection_tailGroundSpace_single_le`). The rows of the projection that miss a species
+with `‖q i‖ > 1` are small; every other row is nearly proportional to the ground-state weights on
+the entries without a left-localized species, so the orthogonality to the ground state cancels it.
 
 ## References
 
@@ -44,14 +45,13 @@ private theorem norm_add_sq_le_two (x y : ℂ) : ‖x + y‖ ^ 2 ≤ 2 * ‖x‖
   have hsq := pow_le_pow_left₀ (norm_nonneg (x + y)) (norm_add_le x y) 2
   nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
 
-private theorem norm_sub_sq_le_two (x y : ℂ) : ‖x - y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
-  simpa [sub_eq_add_neg, norm_neg] using norm_add_sq_le_two x (-y)
-
-private theorem sum_real_mul_norm_sq_le {ι : Type*} (s : Finset ι) {a : ι → ℝ}
-    (ha : ∀ i ∈ s, 0 ≤ a i) (d : ι → ℂ) :
-    (∑ i ∈ s, a i * ‖d i‖) ^ 2 ≤ (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 :=
-  Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s ha
-    (fun i hi => mul_nonneg (ha i hi) (sq_nonneg _)) fun i _ => le_of_eq (by ring)
+/-- Sum over the subsets of `S` that contain a given element `a` of `S`. -/
+private theorem sum_powerset_erase_insert {α E : Type*} [DecidableEq α] [AddCommMonoid E]
+    {S : Finset α} {a : α} (ha : a ∈ S) (F : Finset α → E) (hF : ∀ B, a ∉ B → F B = 0) :
+    ∑ B ∈ (S.erase a).powerset, F (insert a B) = ∑ B ∈ S.powerset, F B := by
+  conv_rhs => rw [← Finset.insert_erase ha, Finset.sum_powerset_insert (Finset.notMem_erase a S)]
+  rw [Finset.sum_eq_zero fun B hB =>
+    hF B (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2, zero_add]
 
 /-- Exact squared norm of the suffix ground projection applied to a single-occupancy sector vector.
 -/
@@ -71,128 +71,53 @@ theorem norm_sq_starProjection_tailGroundSpace_single_eq {q : Fin n → ℂ} {η
         pvbsPartitionFn q (l + 1) B := by
   classical
   intro M d μ p
-  let V := pvbsMultiOpenTailGroundSpace q η K (l + 1)
+  let Φ (B : Finset (Fin n)) := pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B)
   let Iall : Finset (Option (Fin n)) := insert none (S.image some)
-  have hγne (a : Fin n) : pvbsSplitCoeff q η M (S.erase a) {a} ≠ 0 := by
-    unfold pvbsSplitCoeff
-    exact mul_ne_zero (norm_pos_iff.mp (by rw [norm_pvbsCrossPhase hη]; exact zero_lt_one))
-      (pow_ne_zero _ (by simp [hq0 a]))
-  have hP_eq : V.starProjection (pvbsMultiSingleSectorVec q η M S c₀ c) = ∑ B ∈ S.powerset,
-      (pvbsSplitCoeff q η K (S \ B) B * (∑ t ∈ Iall, (p B t : ℂ) * d t) /
-        (pvbsPartitionFn q (l + 1) B : ℂ)) •
-        pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B) := by
-    dsimp only [V, M]
-    rw [pvbsMultiSingleSectorVec, map_add, map_smul, map_sum,
-      starProjection_tailGroundSpace_snoc_zero hq0 hη hl S]
-    simp_rw [map_smul, starProjection_tailGroundSpace_snoc_succ hq0 hη hl]
-    rw [Finset.smul_sum]
-    have hreidx : (∑ a ∈ S, c a • ∑ B' ∈ ((S.erase a).erase a).powerset,
-        (pvbsSplitCoeff q η K ((S.erase a) \ B') B' *
-          (star (pvbsSplitCoeff q η l B' {a}) * (pvbsPartitionFn q l B' : ℂ)) /
-            (pvbsPartitionFn q (l + 1) (insert a B') : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K ((S.erase a) \ B'))
-            (ψOpen q η (l + 1) (insert a B'))) =
-        ∑ B ∈ S.powerset, ∑ a ∈ B,
-          (pvbsSplitCoeff q η K (S \ B) B * ((p B (some a) : ℂ) * d (some a)) /
-            (pvbsPartitionFn q (l + 1) B : ℂ)) •
-            pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B) := by
-      simp_rw [Finset.erase_idem, Finset.smul_sum, smul_smul]
-      have hsw : (∑ a ∈ S, ∑ B' ∈ (S.erase a).powerset,
-          (c a * (pvbsSplitCoeff q η K ((S.erase a) \ B') B' *
-            (star (pvbsSplitCoeff q η l B' {a}) * (pvbsPartitionFn q l B' : ℂ)) /
-              (pvbsPartitionFn q (l + 1) (insert a B') : ℂ))) •
-            pvbsMultiAppendVec (ψOpen q η K ((S.erase a) \ B'))
-              (ψOpen q η (l + 1) (insert a B'))) =
-          ∑ a ∈ S, ∑ B ∈ S.powerset.filter (fun B => a ∈ B),
-            (pvbsSplitCoeff q η K (S \ B) B * ((p B (some a) : ℂ) * d (some a)) /
-              (pvbsPartitionFn q (l + 1) B : ℂ)) •
-              pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B) := by
-        refine Finset.sum_congr rfl fun a haS => ?_
-        refine Finset.sum_bij (fun B' _ => insert a B')
-          (fun B' hB' => Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr
-            (Finset.insert_subset haS ((Finset.mem_powerset.mp hB').trans
-              (Finset.erase_subset a S))), Finset.mem_insert_self a B'⟩)
-          (fun B₁ h1 B₂ h2 heq => by
-            have ha1 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h1)).2
-            have ha2 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h2)).2
-            have he := congrArg (·.erase a) heq
-            rwa [Finset.erase_insert ha1, Finset.erase_insert ha2] at he)
-          (fun B hB => ⟨B.erase a, Finset.mem_powerset.mpr
-            (Finset.erase_subset_erase a (Finset.mem_powerset.mp (Finset.mem_filter.mp hB).1)),
-            Finset.insert_erase (Finset.mem_filter.mp hB).2⟩)
-          (fun B' hB' => ?_)
-        have hB'sub : B' ⊆ S.erase a := Finset.mem_powerset.mp hB'
-        have haB' : a ∉ B' := (Finset.subset_erase.mp hB'sub).2
-        have hsdiff : S.erase a \ B' = S \ insert a B' := by ext x; simp; tauto
-        have hsplit_eq := pvbsSplitCoeff_mul_snoc q η K l
-          (Finset.sdiff_disjoint : Disjoint (S \ insert a B') (insert a B'))
-          (Finset.mem_insert_self a B')
-        rw [Finset.erase_insert haB', show S \ insert a B' ∪ B' = S.erase a by
-          ext x; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_insert,
-            Finset.mem_erase, not_or]
-          exact ⟨fun h => h.elim (fun ⟨hxS, hxa, _⟩ => ⟨hxa, hxS⟩) (fun hxB' =>
-              Finset.mem_erase.mp (hB'sub hxB')),
-            fun ⟨hxa, hxS⟩ => if hxB' : x ∈ B' then Or.inr hxB'
-              else Or.inl ⟨hxS, hxa, hxB'⟩⟩] at hsplit_eq
-        have hαsq : pvbsSplitCoeff q η l B' {a} * star (pvbsSplitCoeff q η l B' {a}) =
-            (((‖q a‖ ^ 2) ^ l : ℝ) : ℂ) := by
-          rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-            show ‖pvbsSplitCoeff q η l B' {a}‖ ^ 2 = (‖q a‖ ^ 2) ^ l by
-              simpa using norm_pvbsSplitCoeff hη l B' {a}]
-        rw [hsdiff]; congr 1
-        dsimp [p, d]; rw [ite_eq_left (Finset.mem_insert_self a B'), ite_eq_left haS,
-          Finset.erase_insert haB']
-        push_cast at hαsq ⊢; rw [← hαsq]
-        have hcoeff : c a * (pvbsSplitCoeff q η K (S \ insert a B') B' *
-            star (pvbsSplitCoeff q η l B' {a})) =
-            pvbsSplitCoeff q η K (S \ insert a B') (insert a B') *
-              (pvbsSplitCoeff q η l B' {a} * star (pvbsSplitCoeff q η l B' {a})) *
-              (c a / pvbsSplitCoeff q η M (S.erase a) {a}) := by
-          have : pvbsSplitCoeff q η K (S \ insert a B') B' =
-              pvbsSplitCoeff q η K (S \ insert a B') (insert a B') *
-                pvbsSplitCoeff q η l B' {a} / pvbsSplitCoeff q η M (S.erase a) {a} := by
-            rw [eq_div_iff (hγne a)]; exact hsplit_eq
-          rw [this]; ring
-        rw [RCLike.star_def] at hcoeff ⊢
-        linear_combination (pvbsPartitionFn q l B' : ℂ) /
-          (pvbsPartitionFn q (l + 1) (insert a B') : ℂ) * hcoeff
-      rw [hsw]
-      simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun B hB => ?_
-      rw [← Finset.sum_filter,
-        show S.filter (· ∈ B) = B from Finset.filter_mem_eq_inter.trans
-          (Finset.inter_eq_right.mpr (Finset.mem_powerset.mp hB))]
-    rw [hreidx, ← Finset.sum_add_distrib]
+  let F (t : Option (Fin n)) (B : Finset (Fin n)) : MSpace n (K + (l + 1)) :=
+    (pvbsSplitCoeff q η K (S \ B) B * ((p B t : ℂ) * d t) / (pvbsPartitionFn q (l + 1) B : ℂ)) •
+      Φ B
+  have hsome (a : Fin n) (ha : a ∈ S) : c a • (pvbsMultiOpenTailGroundSpace q η K
+      (l + 1)).starProjection (pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ) =
+        ∑ B ∈ S.powerset, F (some a) B := by
+    rw [← sum_powerset_erase_insert ha (F (some a)) fun B hB => by
+        simp [F, p, ite_eq_right hB],
+      starProjection_tailGroundSpace_snoc_succ hq0 hη hl, Finset.erase_idem, Finset.smul_sum]
     refine Finset.sum_congr rfl fun B hB => ?_
-    rw [← Finset.sum_smul, smul_smul, ← add_smul]; congr 1
-    rw [Finset.sum_insert (by simp), Finset.sum_image (fun _ _ _ _ h => Option.some.inj h),
-      mul_add, add_div, Finset.mul_sum, Finset.sum_div]
-    congr 1
-    · dsimp [p, d]; ring
-    · refine Finset.sum_subset (Finset.mem_powerset.mp hB) fun a _ haB => ?_
-      dsimp [p]; rw [ite_eq_right haB]; simp
+    obtain ⟨hBS, haB⟩ := Finset.subset_erase.mp (Finset.mem_powerset.mp hB)
+    have hsd : S.erase a \ B = S \ insert a B := by ext x; simp; tauto
+    have hun : S \ insert a B ∪ B = S.erase a := by
+      rw [← hsd, Finset.sdiff_union_of_subset (Finset.mem_powerset.mp hB)]
+    have hγ : pvbsSplitCoeff q η M (S.erase a) {a} ≠ 0 :=
+      mul_ne_zero (norm_pos_iff.mp (by rw [norm_pvbsCrossPhase hη]; exact zero_lt_one))
+        (pow_ne_zero _ (by simp [hq0 a]))
+    have hsplit := pvbsSplitCoeff_mul_snoc q η K l
+      (Finset.sdiff_disjoint : Disjoint (S \ insert a B) (insert a B))
+      (Finset.mem_insert_self a B)
+    rw [Finset.erase_insert haB, hun] at hsplit
+    have hα : pvbsSplitCoeff q η l B {a} * star (pvbsSplitCoeff q η l B {a}) =
+        (((‖q a‖ ^ 2) ^ l : ℝ) : ℂ) := by
+      rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+        show ‖pvbsSplitCoeff q η l B {a}‖ ^ 2 = (‖q a‖ ^ 2) ^ l by
+          simpa using norm_pvbsSplitCoeff hη l B {a}]
+    dsimp only [F, Φ, p, d, Option.elim'_some]
+    rw [smul_smul, hsd, ite_eq_left (Finset.mem_insert_self a B), ite_eq_left ha,
+      Finset.erase_insert haB, Complex.ofReal_mul, ← hα,
+      eq_div_of_mul_eq hγ hsplit]
+    congr 1; ring
+  have hP_eq : (pvbsMultiOpenTailGroundSpace q η K (l + 1)).starProjection
+      (pvbsMultiSingleSectorVec q η M S c₀ c) = ∑ B ∈ S.powerset,
+        (pvbsSplitCoeff q η K (S \ B) B * (∑ t ∈ Iall, (p B t : ℂ) * d t) /
+          (pvbsPartitionFn q (l + 1) B : ℂ)) • Φ B := by
+    simp_rw [Finset.mul_sum, Finset.sum_div, Finset.sum_smul]
+    rw [Finset.sum_comm, Finset.sum_insert (by simp),
+      Finset.sum_image (fun _ _ _ _ h => Option.some.inj h), pvbsMultiSingleSectorVec, map_add,
+      map_smul, map_sum, starProjection_tailGroundSpace_snoc_zero hq0 hη hl S, Finset.smul_sum]
+    refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun B _ => ?_)
+      (Finset.sum_congr rfl fun a ha => (map_smul _ _ _).trans (hsome a ha))
+    rw [smul_smul]; congr 1; dsimp [p, d]; ring
   rw [hP_eq]
-  have horth : ∀ B₁ ∈ S.powerset, ∀ B₂ ∈ S.powerset, B₁ ≠ B₂ →
-      ⟪(pvbsSplitCoeff q η K (S \ B₁) B₁ * (∑ t ∈ Iall, (p B₁ t : ℂ) * d t) /
-          (pvbsPartitionFn q (l + 1) B₁ : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K (S \ B₁)) (ψOpen q η (l + 1) B₁),
-        (pvbsSplitCoeff q η K (S \ B₂) B₂ * (∑ t ∈ Iall, (p B₂ t : ℂ) * d t) /
-          (pvbsPartitionFn q (l + 1) B₂ : ℂ)) •
-          pvbsMultiAppendVec (ψOpen q η K (S \ B₂)) (ψOpen q η (l + 1) B₂)⟫_ℂ = 0 :=
-    fun _ _ _ _ hne => by
-      rw [inner_smul_left, inner_smul_right, inner_pvbsMultiAppendVec,
-        inner_pvbsMultiOpenGroundState_eq_zero q η (l + 1) hne, mul_zero, mul_zero, mul_zero]
-  rw [norm_sq_sum_of_inner_eq_zero horth]
-  refine Finset.sum_congr rfl fun B _ => ?_
-  have hZ1 : 0 < pvbsPartitionFn q (l + 1) B :=
-    pvbsPartitionFn_pos hq0 ((by simpa using B.card_le_univ : B.card ≤ n).trans (by omega))
-  have hmn : ‖pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B)‖ ^ 2 =
-      pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q (l + 1) B := by
-    rw [norm_pvbsMultiAppendVec, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
-      norm_sq_pvbsMultiOpenGroundState q hη]
-  rw [norm_smul, mul_pow, hmn, norm_div, norm_mul, Complex.norm_real,
-    Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, norm_pvbsSplitCoeff hη]
-  dsimp only [μ, Iall]; field_simp [hZ1.ne']
+  exact norm_sq_sum_smul_pvbsMultiAppendVec hq0 hη (by omega) S (f := id)
+    (Function.injective_id.injOn) _
 
 /-- Weighted Cauchy--Schwarz bound for coefficients `x t` dominated by multiples `c * w t` of
 nonnegative weights. -/
@@ -206,167 +131,55 @@ private theorem norm_sum_real_mul_sq_le_of_abs_le {ι : Type*} {s : Finset ι} {
     exact mul_le_mul_of_nonneg_right (hx t ht) (norm_nonneg _)
   refine (pow_le_pow_left₀ (norm_nonneg _) h 2).trans ?_
   rw [mul_pow, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (sum_real_mul_norm_sq_le s hw d) (sq_nonneg c)
+  exact mul_le_mul_of_nonneg_left (Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s hw
+    (fun t ht => mul_nonneg (hw t ht) (sq_nonneg _)) fun t _ => le_of_eq (by ring)) (sq_nonneg c)
 
-/-- Abstract weighted-variance estimate for the decoupled good rows (`B = Sgt ∪ C`, `C ⊆ Slt`) and
-right-localized columns (`t ∈ Igt`) inside a single-occupancy sector. -/
-theorem pvbsMulti_singleSector_goodIgt_le
-    {Sgt Slt : Finset (Fin n)} {Iall Igt Ilt : Finset (Option (Fin n))}
-    {μ ZC ZU : Finset (Fin n) → ℝ} {p : Finset (Fin n) → Option (Fin n) → ℝ}
-    {w : Option (Fin n) → ℝ} {d : Option (Fin n) → ℂ}
-    {Zgt Λ Pq Cdec Cerr r normSqV : ℝ} {l : ℕ}
-    (hIpart : Iall = Igt ∪ Ilt) (hIdisj : Disjoint Igt Ilt)
-    (hnone : none ∈ Igt) (hIltCard : Ilt.card ≤ n)
-    (hPq0 : 0 ≤ Pq) (hr0 : 0 ≤ r)
-    (hZgt : 0 < Zgt) (hΛpos : 0 < Λ)
-    (hΛeq : Λ = ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * ZC C)
-    (hμ0 : ∀ C ∈ Slt.powerset, 0 ≤ μ (Sgt ∪ C))
-    (hZCpos : ∀ C ∈ Slt.powerset, 0 < ZC C)
-    (hp0 : ∀ t ∈ Igt, 0 ≤ p Sgt t) (hw0 : ∀ t ∈ Iall, 0 ≤ w t)
-    (hrowSumGt : ∑ t ∈ Igt, p Sgt t = Zgt)
-    (hwd0 : ∑ t ∈ Iall, (w t : ℂ) * d t = 0)
-    (hnvS : normSqV = ∑ t ∈ Iall, w t * ‖d t‖ ^ 2)
-    (hδ_bounds : ∀ C ∈ Slt.powerset, ∀ t ∈ Igt,
-      0 ≤ ZC C * p Sgt t - p (Sgt ∪ C) t ∧
-      ZC C * p Sgt t - p (Sgt ∪ C) t ≤ Cdec * r ^ l * (ZC C * p Sgt t))
-    (hZgood_ge : ∀ C ∈ Slt.powerset, (1 / 2 : ℝ) * ZC C * Zgt ≤ ZU (Sgt ∪ C))
-    (hΛp_le_2w : ∀ t ∈ Igt, Λ * p Sgt t ≤ 2 * w t)
-    (hw_le_2Λp : ∀ t ∈ Igt, w t ≤ 2 * (Λ * p Sgt t))
-    (hErrBound : ∀ t ∈ Igt, |Λ * p Sgt t - w t| ≤ Cerr * r ^ l * w t)
-    (hwLt_le : ∀ t ∈ Ilt, w t ≤ Pq * r ^ (2 * l) * w none) :
-    ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / ZU (Sgt ∪ C) ≤
-      (16 * (n : ℝ) * Pq + 16 * Cerr ^ 2 + 8 * Cdec ^ 2) * r ^ (2 * l) * normSqV := by
-  let Δ : ℂ := ∑ t ∈ Igt, (p Sgt t : ℂ) * d t
-  have hnorm_nn : 0 ≤ normSqV := by
-    rw [hnvS]; exact Finset.sum_nonneg fun t ht => mul_nonneg (hw0 t ht) (sq_nonneg _)
-  have hsplit_C (C : Finset (Fin n)) (hC : C ∈ Slt.powerset) :
-      μ (Sgt ∪ C) * ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / ZU (Sgt ∪ C) ≤
-        4 * (μ (Sgt ∪ C) * ZC C) * ‖Δ‖ ^ 2 / Zgt +
-        4 * Cdec ^ 2 * r ^ (2 * l) * (μ (Sgt ∪ C) * ZC C) * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 := by
-    have hZC := hZCpos C hC
-    let δC : Option (Fin n) → ℝ := fun t => ZC C * p Sgt t - p (Sgt ∪ C) t
-    have heq_sub : (∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t) =
-        (ZC C : ℂ) * Δ - ∑ t ∈ Igt, (δC t : ℂ) * d t := by
-      dsimp [Δ, δC]; rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+/-- A row `x` that is nearly proportional to the weights `w` on `I₁` has a small pairing with every
+`d` satisfying `∑ w d = 0`, apart from its entries on `I₂`: subtract `ρ ∑ w d` and apply the
+Cauchy--Schwarz inequality. -/
+private theorem norm_sum_sq_div_le_of_sum_eq_zero {ι : Type*} [DecidableEq ι] {I₁ I₂ : Finset ι}
+    (hI : Disjoint I₁ I₂) {w x : ι → ℝ} {d : ι → ℂ} {ρ κ θ Z : ℝ} (hw : ∀ t, 0 ≤ w t)
+    (hwd : ∑ t ∈ I₁ ∪ I₂, (w t : ℂ) * d t = 0) (hρ : 0 ≤ ρ) (hκ : κ ≤ 1 / 2) (hθ0 : 0 ≤ θ)
+    (hx : ∀ t ∈ I₁, |x t - ρ * w t| ≤ κ * (ρ * w t))
+    (hθ : ∑ t ∈ I₂, w t ≤ θ * ∑ t ∈ I₁, w t) (hZ : 0 < Z) (hxZ : ∑ t ∈ I₁, x t ≤ Z) :
+    ‖∑ t ∈ I₁ ∪ I₂, (x t : ℂ) * d t‖ ^ 2 / Z ≤
+      8 * (κ ^ 2 + θ) * (∑ t ∈ I₁ ∪ I₂, w t * ‖d t‖ ^ 2) * ρ +
+        2 * (‖∑ t ∈ I₂, (x t : ℂ) * d t‖ ^ 2 / Z) := by
+  let W := ∑ t ∈ I₁, w t; let N := ∑ t ∈ I₁ ∪ I₂, w t * ‖d t‖ ^ 2
+  let a := ∑ t ∈ I₁, ((x t - ρ * w t : ℝ) : ℂ) * d t
+  let b := ∑ t ∈ I₂, (w t : ℂ) * d t; let e := ∑ t ∈ I₂, (x t : ℂ) * d t
+  have hW : 0 ≤ W := Finset.sum_nonneg fun t _ => hw t
+  have hN {I : Finset ι} (h : I ⊆ I₁ ∪ I₂) : ∑ t ∈ I, w t * ‖d t‖ ^ 2 ≤ N :=
+    Finset.sum_le_sum_of_subset_of_nonneg h fun t _ _ => mul_nonneg (hw t) (sq_nonneg _)
+  have hN0 : 0 ≤ N := (hN (Finset.empty_subset _)).trans' (by simp)
+  have ha : ‖a‖ ^ 2 ≤ (κ * ρ) ^ 2 * W * N :=
+    (norm_sum_real_mul_sq_le_of_abs_le (c := κ * ρ) (fun t _ => hw t)
+      (fun t ht => (hx t ht).trans_eq (mul_assoc _ _ _).symm) d).trans
+      (mul_le_mul_of_nonneg_left (hN Finset.subset_union_left) (by positivity))
+  have hb : ‖b‖ ^ 2 ≤ θ * W * N :=
+    (pvbsMulti_norm_sum_real_mul_sq_le I₂ (fun t _ => hw t) d).trans
+      (mul_le_mul hθ (hN Finset.subset_union_right)
+        (Finset.sum_nonneg fun t _ => mul_nonneg (hw t) (sq_nonneg _))
+        (by positivity))
+  have hsum : ∑ t ∈ I₁ ∪ I₂, (x t : ℂ) * d t = (a + -((ρ : ℂ) * b)) + e := by
+    rw [Finset.sum_union hI] at hwd ⊢
+    have h : a = ∑ t ∈ I₁, (x t : ℂ) * d t - ρ * ∑ t ∈ I₁, (w t : ℂ) * d t := by
+      dsimp only [a]; rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun t _ => by push_cast; ring
-    have htri : ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 ≤
-        2 * ZC C ^ 2 * ‖Δ‖ ^ 2 + 2 * ‖∑ t ∈ Igt, (δC t : ℂ) * d t‖ ^ 2 := by
-      rw [heq_sub]; refine (norm_sub_sq_le_two _ _).trans_eq ?_
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hZC.le, mul_pow]; ring
-    have hδ_sq : ‖∑ t ∈ Igt, (δC t : ℂ) * d t‖ ^ 2 ≤
-        Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * Zgt * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 := by
-      have h := norm_sum_real_mul_sq_le_of_abs_le (c := Cdec * r ^ l * ZC C) (x := δC) hp0
-        (fun t ht => by
-          have hδb := hδ_bounds C hC t ht
-          rw [abs_of_nonneg hδb.1]; exact hδb.2.trans_eq (by ring)) d
-      rw [hrowSumGt] at h
-      exact h.trans_eq (by ring)
-    have hden_pos : 0 < (1 / 2 : ℝ) * ZC C * Zgt := by positivity
-    have hsum_nn : 0 ≤ ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 :=
-      Finset.sum_nonneg fun t ht => mul_nonneg (hp0 t ht) (sq_nonneg _)
-    have hmu_nn := hμ0 C hC
-    calc μ (Sgt ∪ C) * ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / ZU (Sgt ∪ C)
-        ≤ μ (Sgt ∪ C) * (2 * ZC C ^ 2 * ‖Δ‖ ^ 2 +
-            2 * (Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * Zgt * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2)) /
-            ((1 / 2 : ℝ) * ZC C * Zgt) :=
-          div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (by linarith) hmu_nn)
-            hden_pos (hZgood_ge C hC)
-      _ = 4 * (μ (Sgt ∪ C) * ZC C) * ‖Δ‖ ^ 2 / Zgt +
-          4 * Cdec ^ 2 * r ^ (2 * l) * (μ (Sgt ∪ C) * ZC C) * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 := by
-          field_simp [hZC.ne', hZgt.ne']; ring
-  have hΔ_bound : 4 * Λ * ‖Δ‖ ^ 2 / Zgt ≤
-      (16 * (n : ℝ) * Pq + 16 * Cerr ^ 2) * r ^ (2 * l) * normSqV := by
-    have hΛΔ : (Λ : ℂ) * Δ = -(∑ t ∈ Ilt, (w t : ℂ) * d t) +
-        ∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t := by
-      have hsum_all : (∑ t ∈ Igt, (w t : ℂ) * d t) + ∑ t ∈ Ilt, (w t : ℂ) * d t = 0 := by
-        rw [← Finset.sum_union hIdisj, ← hIpart]; exact hwd0
-      dsimp [Δ]; rw [Finset.mul_sum]
-      have hsub : ∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t =
-          (∑ t ∈ Igt, (Λ : ℂ) * ((p Sgt t : ℂ) * d t)) - ∑ t ∈ Igt, (w t : ℂ) * d t := by
-        rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun t _ => by push_cast; ring
-      rw [hsub]; linear_combination hsum_all
-    have hwIlt : ∀ t ∈ Ilt, 0 ≤ w t := fun t ht => hw0 t (hIpart ▸ Finset.mem_union_right Igt ht)
-    have hwIgt : ∀ t ∈ Igt, 0 ≤ w t := fun t ht => hw0 t (hIpart ▸ Finset.mem_union_left Ilt ht)
-    have h1 : ‖∑ t ∈ Ilt, (w t : ℂ) * d t‖ ^ 2 ≤
-        2 * (n : ℝ) * Pq * r ^ (2 * l) * (Λ * Zgt) * normSqV := by
-      have hcs := pvbsMulti_norm_sum_real_mul_sq_le Ilt hwIlt d
-      have hwn0 : 0 ≤ w none := hwIgt none hnone
-      have hsum_w : ∑ t ∈ Ilt, w t ≤ (n : ℝ) * Pq * r ^ (2 * l) * w none := by
-        calc ∑ t ∈ Ilt, w t ≤ ∑ _t ∈ Ilt, Pq * r ^ (2 * l) * w none :=
-              Finset.sum_le_sum fun t ht => hwLt_le t ht
-          _ = (Ilt.card : ℝ) * (Pq * r ^ (2 * l) * w none) := by simp [Finset.sum_const]
-          _ ≤ (n : ℝ) * (Pq * r ^ (2 * l) * w none) :=
-              mul_le_mul_of_nonneg_right (by exact_mod_cast hIltCard) (by positivity)
-          _ = _ := by ring
-      have hw0_le : w none ≤ 2 * (Λ * Zgt) := by
-        have hle1 := hw_le_2Λp none hnone
-        have hle2 : p Sgt none ≤ Zgt := by
-          rw [← hrowSumGt]; exact Finset.single_le_sum hp0 hnone
-        nlinarith
-      have hsum_d : ∑ t ∈ Ilt, w t * ‖d t‖ ^ 2 ≤ normSqV := by
-        rw [hnvS]; exact Finset.sum_le_sum_of_subset_of_nonneg
-          (hIpart ▸ Finset.subset_union_right) fun t ht _ => mul_nonneg (hw0 t ht) (sq_nonneg _)
-      calc ‖∑ t ∈ Ilt, (w t : ℂ) * d t‖ ^ 2
-          ≤ (∑ t ∈ Ilt, w t) * ∑ t ∈ Ilt, w t * ‖d t‖ ^ 2 := hcs
-        _ ≤ ((n : ℝ) * Pq * r ^ (2 * l) * (2 * (Λ * Zgt))) * normSqV :=
-            mul_le_mul (hsum_w.trans (mul_le_mul_of_nonneg_left hw0_le (by positivity)))
-              hsum_d (Finset.sum_nonneg fun t ht => mul_nonneg (hwIlt t ht) (sq_nonneg _))
-              (by positivity)
-        _ = _ := by ring
-    have h2 : ‖∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t‖ ^ 2 ≤
-        2 * Cerr ^ 2 * r ^ (2 * l) * (Λ * Zgt) * normSqV := by
-      have hsum_wgt : ∑ t ∈ Igt, w t ≤ 2 * (Λ * Zgt) := by
-        calc ∑ t ∈ Igt, w t ≤ ∑ t ∈ Igt, 2 * (Λ * p Sgt t) :=
-              Finset.sum_le_sum fun t ht => hw_le_2Λp t ht
-          _ = 2 * (Λ * ∑ t ∈ Igt, p Sgt t) := by rw [← Finset.mul_sum, ← Finset.mul_sum]
-          _ = 2 * (Λ * Zgt) := by rw [hrowSumGt]
-      have hsum_d : ∑ t ∈ Igt, w t * ‖d t‖ ^ 2 ≤ normSqV := by
-        rw [hnvS]; exact Finset.sum_le_sum_of_subset_of_nonneg
-          (hIpart ▸ Finset.subset_union_left) fun t ht _ => mul_nonneg (hw0 t ht) (sq_nonneg _)
-      calc ‖∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t‖ ^ 2
-          ≤ (Cerr * r ^ l) ^ 2 * ((∑ t ∈ Igt, w t) * ∑ t ∈ Igt, w t * ‖d t‖ ^ 2) :=
-            (norm_sum_real_mul_sq_le_of_abs_le hwIgt hErrBound d).trans_eq (mul_assoc _ _ _)
-        _ ≤ (Cerr * r ^ l) ^ 2 * ((2 * (Λ * Zgt)) * normSqV) := by
-            gcongr
-            exact Finset.sum_nonneg fun t ht => mul_nonneg (hwIgt t ht) (sq_nonneg _)
-        _ = _ := by ring
-    have hΛΔ_sq : Λ ^ 2 * ‖Δ‖ ^ 2 ≤
-        (4 * (n : ℝ) * Pq + 4 * Cerr ^ 2) * r ^ (2 * l) * (Λ * Zgt) * normSqV := by
-      have hnorm : ‖(Λ : ℂ) * Δ‖ ^ 2 = Λ ^ 2 * ‖Δ‖ ^ 2 := by
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hΛpos.le, mul_pow]
-      rw [← hnorm, hΛΔ]
-      have htri := norm_add_sq_le_two (-(∑ t ∈ Ilt, (w t : ℂ) * d t))
-        (∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t)
-      rw [norm_neg] at htri; linarith
-    rw [div_le_iff₀ hZgt]
-    have hmul := mul_le_mul_of_nonneg_left hΛΔ_sq (by norm_num : (0 : ℝ) ≤ 4)
-    nlinarith [mul_pos hΛpos hZgt]
-  calc ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / ZU (Sgt ∪ C)
-      ≤ ∑ C ∈ Slt.powerset,
-          (4 * (μ (Sgt ∪ C) * ZC C) * ‖Δ‖ ^ 2 / Zgt +
-            4 * Cdec ^ 2 * r ^ (2 * l) * (μ (Sgt ∪ C) * ZC C) * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2) :=
-        Finset.sum_le_sum fun C hC => hsplit_C C hC
-    _ = 4 * Λ * ‖Δ‖ ^ 2 / Zgt +
-          4 * Cdec ^ 2 * r ^ (2 * l) * ∑ t ∈ Igt, (Λ * p Sgt t) * ‖d t‖ ^ 2 := by
-        rw [Finset.sum_add_distrib]; congr 1
-        · rw [← Finset.sum_div, ← Finset.sum_mul, ← Finset.mul_sum, ← hΛeq]
-        · simp_rw [mul_assoc (4 * Cdec ^ 2 * r ^ (2 * l)), ← Finset.mul_sum, ← Finset.sum_mul,
-            ← hΛeq]; rw [Finset.mul_sum]; congr 1
-          exact Finset.sum_congr rfl fun t _ => by ring
-    _ ≤ (16 * (n : ℝ) * Pq + 16 * Cerr ^ 2) * r ^ (2 * l) * normSqV +
-          4 * Cdec ^ 2 * r ^ (2 * l) * (2 * normSqV) := by
-        refine add_le_add hΔ_bound (mul_le_mul_of_nonneg_left ?_ (by positivity))
-        calc ∑ t ∈ Igt, (Λ * p Sgt t) * ‖d t‖ ^ 2
-            ≤ ∑ t ∈ Igt, (2 * w t) * ‖d t‖ ^ 2 :=
-              Finset.sum_le_sum fun t ht =>
-                mul_le_mul_of_nonneg_right (hΛp_le_2w t ht) (sq_nonneg _)
-          _ = 2 * ∑ t ∈ Igt, w t * ‖d t‖ ^ 2 := by
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun t _ => by ring
-          _ ≤ 2 * normSqV := by
-              rw [hnvS]; exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
-                (hIpart ▸ Finset.subset_union_left) fun t ht _ =>
-                  mul_nonneg (hw0 t ht) (sq_nonneg _)) (by norm_num)
-    _ = (16 * (n : ℝ) * Pq + 16 * Cerr ^ 2 + 8 * Cdec ^ 2) * r ^ (2 * l) * normSqV := by ring
+    rw [h]; linear_combination (ρ : ℂ) * hwd
+  have hWZ : ρ * W ≤ 2 * Z := by
+    have h : ∑ t ∈ I₁, (1 / 2) * (ρ * w t) ≤ ∑ t ∈ I₁, x t := Finset.sum_le_sum fun t ht => by
+      linarith [(abs_le.mp (hx t ht)).1,
+        mul_le_mul_of_nonneg_right hκ (mul_nonneg hρ (hw t))]
+    rw [← Finset.mul_sum, ← Finset.mul_sum] at h
+    linarith
+  have h1 := norm_add_sq_le_two (a + -((ρ : ℂ) * b)) e
+  have h2 := norm_add_sq_le_two a (-((ρ : ℂ) * b))
+  rw [norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg hρ, mul_pow] at h2
+  have hkey := mul_le_mul_of_nonneg_left hWZ (by positivity : 0 ≤ (κ ^ 2 + θ) * N * ρ)
+  rw [hsum, div_le_iff₀ hZ, add_mul, mul_assoc 2, div_mul_cancel₀ _ hZ.ne']
+  have hb' := mul_le_mul_of_nonneg_left hb (sq_nonneg ρ)
+  linarith
 
 /-- Weight of the prefix of length `K` in the row `B` of the sector `S`. -/
 private def rowWeight (q : Fin n → ℂ) (K : ℕ) (S B : Finset (Fin n)) : ℝ :=
@@ -409,32 +222,14 @@ private theorem sum_rowWeight_mul_entryWeight (q : Fin n → ℂ) (K l : ℕ) {S
   | none => simpa [rowWeight, entryWeight] using (pvbsPartitionFn_add q K l S).symm
   | some a =>
     have haS : a ∈ S := by simpa using ht
-    dsimp [rowWeight, entryWeight]; rw [ite_eq_left haS]
-    have hfilt : (∑ B ∈ S.powerset, (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) *
-        if a ∈ B then (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l (B.erase a) else 0) =
-        ∑ B ∈ S.powerset.filter (fun B => a ∈ B),
-          (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) *
-            ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l (B.erase a)) := by
-      rw [Finset.sum_filter]; refine Finset.sum_congr rfl fun B _ => ?_; split_ifs <;> ring
-    rw [hfilt, pvbsPartitionFn_add q K l (S.erase a), pow_add,
-      Finset.mul_sum]
-    refine Finset.sum_bij (fun B _ => B.erase a)
-      (fun B hB => Finset.mem_powerset.mpr (Finset.erase_subset_erase a
-        (Finset.mem_powerset.mp (Finset.mem_filter.mp hB).1)))
-      (fun B₁ h1 B₂ h2 heq => by
-        rw [← Finset.insert_erase (Finset.mem_filter.mp h1).2,
-          ← Finset.insert_erase (Finset.mem_filter.mp h2).2, heq])
-      (fun B' hB' => ⟨insert a B', Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr
-        (Finset.insert_subset haS ((Finset.mem_powerset.mp hB').trans (Finset.erase_subset a S))),
-        Finset.mem_insert_self a B'⟩,
-        Finset.erase_insert (Finset.subset_erase.mp (Finset.mem_powerset.mp hB')).2⟩)
-      (fun B hB => ?_)
-    have haB := (Finset.mem_filter.mp hB).2
-    have hsdiff : S.erase a \ B.erase a = S \ B := by
-      ext x; simp only [Finset.mem_sdiff, Finset.mem_erase]
-      exact ⟨fun ⟨⟨hxa, hxS⟩, hnot⟩ => ⟨hxS, fun hxB => hnot ⟨hxa, hxB⟩⟩,
-        fun ⟨hxS, hxB⟩ => ⟨⟨fun h => hxB (h ▸ haB), hxS⟩, fun h => hxB h.2⟩⟩
-    rw [hsdiff, ← Finset.mul_prod_erase B _ haB]; ring
+    rw [← sum_powerset_erase_insert haS _ fun B hB => by simp [entryWeight, hB]]
+    dsimp [entryWeight]
+    rw [ite_eq_left haS, pvbsPartitionFn_add q K l (S.erase a), pow_add, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun B hB => ?_
+    have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
+    rw [ite_eq_left (Finset.mem_insert_self a B), Finset.erase_insert haB, rowWeight,
+      Finset.prod_insert haB, show S \ insert a B = S.erase a \ B by ext x; simp; tauto]
+    ring
 
 /-- A row missing a species `b` with `‖q b‖ > 1` has exponentially small weights. -/
 private theorem rowWeight_mul_entryWeight_le {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
@@ -478,11 +273,8 @@ private theorem rowWeight_mul_entryWeight_le {q : Fin n → ℂ} {K l : ℕ} (hl
       have hbBa : b ∉ B.erase a := fun h => hbB (Finset.mem_of_mem_erase h)
       have hst := pvbsMulti_stepGt_bound (K := K) hl hbSB hbBa hqb
       rw [hsdiff] at hst
-      have hins_er : insert b (B.erase a) = (insert b B).erase a := by
-        ext x; simp only [Finset.mem_insert, Finset.mem_erase]
-        exact ⟨fun h => h.elim (fun hx => ⟨hx ▸ hab.symm, Or.inl hx⟩)
-            (fun ⟨hxa, hxB⟩ => ⟨hxa, Or.inr hxB⟩),
-          fun ⟨hxa, h⟩ => h.elim (fun hx => Or.inl hx) (fun hxB => Or.inr ⟨hxa, hxB⟩)⟩
+      have hins_er : insert b (B.erase a) = (insert b B).erase a :=
+        (Finset.erase_insert_of_ne hab.symm).symm
       calc Wtab B (some a)
           = (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * (‖q a‖ ^ 2) ^ l *
               (pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l (B.erase a)) := by
@@ -573,10 +365,7 @@ private theorem entryWeight_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i
     have haA : a ∈ A := by simpa using ht
     have haNotC : a ∉ C := fun haC => lt_asymm (hA a haA) (hC a haC)
     have hEr : (A ∪ C).erase a = A.erase a ∪ C := by
-      ext x; simp only [Finset.mem_erase, Finset.mem_union]
-      exact ⟨fun ⟨hx, h⟩ => h.elim (fun h1 => Or.inl ⟨hx, h1⟩) Or.inr,
-        fun h => h.elim (fun ⟨hx, h1⟩ => ⟨hx, Or.inl h1⟩)
-          (fun h2 => ⟨fun hax => haNotC (hax ▸ h2), Or.inr h2⟩)⟩
+      rw [Finset.erase_union_distrib, Finset.erase_eq_of_notMem haNotC]
     obtain ⟨h1, h2⟩ := pvbsPartitionFn_union_decouple hq0 hkn
       (fun i hi => hA i (Finset.mem_of_mem_erase hi)) hC
     have hδeq : pvbsPartitionFn q l C * p A (some a) - p (A ∪ C) (some a) =
@@ -650,20 +439,6 @@ private theorem sum_mul_norm_sum_sq_div_le {ι κ : Type*} (R : Finset κ) (I : 
         rw [← Finset.mul_sum, Finset.sum_comm]; congr 1
         exact Finset.sum_congr rfl fun t _ => (Finset.sum_mul _ _ _).symm
 
-/-- Splitting the columns into two sets costs a factor two. -/
-private theorem sum_mul_norm_sum_union_sq_div_le {ι κ : Type*} [DecidableEq ι] (R : Finset κ)
-    {I₁ I₂ : Finset ι} (hd : Disjoint I₁ I₂) {μ Z : κ → ℝ} (p : κ → ι → ℝ) (d : ι → ℂ)
-    (hμ : ∀ B, 0 ≤ μ B) (hZ : ∀ B ∈ R, 0 < Z B) :
-    ∑ B ∈ R, μ B * ‖∑ t ∈ I₁ ∪ I₂, (p B t : ℂ) * d t‖ ^ 2 / Z B ≤
-      2 * (∑ B ∈ R, μ B * ‖∑ t ∈ I₁, (p B t : ℂ) * d t‖ ^ 2 / Z B) +
-      2 * (∑ B ∈ R, μ B * ‖∑ t ∈ I₂, (p B t : ℂ) * d t‖ ^ 2 / Z B) := by
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun B hB => ?_
-  rw [Finset.sum_union hd]
-  have hm := mul_le_mul_of_nonneg_left (norm_add_sq_le_two (∑ t ∈ I₁, (p B t : ℂ) * d t)
-    (∑ t ∈ I₂, (p B t : ℂ) * d t)) (hμ B)
-  exact (div_le_div_of_nonneg_right hm (hZ B hB).le).trans_eq (by ring)
-
 /-- The subsets of a disjoint union `A ∪ C` are the sets `A ∪ D` with `D ⊆ C` and the subsets that
 do not contain `A`. -/
 private theorem sum_powerset_union_split {α : Type*} [DecidableEq α] {S A C : Finset α}
@@ -685,34 +460,38 @@ private theorem sum_powerset_union_split {α : Type*} [DecidableEq α] {S A C : 
     exact (Finset.mem_union.mp (Finset.mem_powerset.mp hBS (Finset.mem_sdiff.mp hx).1)).resolve_left
       (Finset.mem_sdiff.mp hx).2
 
-/-- Comparison of a column sum `w` with its decoupled value `(∑ m z) P`, when the entries decouple
-up to a relative error `ε` and the remaining rows contribute at most `δ w`. -/
-private theorem decoupled_column_bounds {κ : Type*} {T : Finset κ} {m z x : κ → ℝ}
-    {P w bad ε δ : ℝ} (hm : ∀ C ∈ T, 0 ≤ m C) (hz : ∀ C ∈ T, 0 ≤ z C) (hP : 0 ≤ P)
+/-- If the entries `x C` of a column with sum `w` decouple as `z C * P` up to a relative error `ε`,
+and the remaining rows contribute at most `δ w`, then `x C` is `z C / Λ * w` up to a relative error
+`δ + 2 ε`, where `Λ = ∑ m z`. -/
+private theorem decoupled_entry_bound {κ : Type*} {T : Finset κ} {m z x : κ → ℝ}
+    {P w bad ε δ Λ : ℝ} (hm : ∀ C ∈ T, 0 ≤ m C) (hz : ∀ C ∈ T, 0 ≤ z C) (hΛ : 0 < Λ)
+    (hΛeq : Λ = ∑ C ∈ T, m C * z C)
     (hx : ∀ C ∈ T, 0 ≤ z C * P - x C ∧ z C * P - x C ≤ ε * (z C * P))
-    (hw : w = ∑ C ∈ T, m C * x C + bad) (hbad0 : 0 ≤ bad) (hbad : bad ≤ δ * w)
-    (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2) (hδε : δ + 2 * ε ≤ 1 / 2) :
-    (∑ C ∈ T, m C * z C) * P ≤ 2 * w ∧ w ≤ 2 * ((∑ C ∈ T, m C * z C) * P) ∧
-      |(∑ C ∈ T, m C * z C) * P - w| ≤ (δ + 2 * ε) * w := by
-  let y := (∑ C ∈ T, m C * z C) * P; let e := ∑ C ∈ T, m C * (z C * P - x C)
-  have hy0 : 0 ≤ y := mul_nonneg (Finset.sum_nonneg fun C hC => mul_nonneg (hm C hC) (hz C hC)) hP
-  have hye : y = ∑ C ∈ T, m C * x C + e := by
-    dsimp only [y, e]; rw [Finset.sum_mul, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun C _ => by ring
-  have he0 : 0 ≤ e := Finset.sum_nonneg fun C hC => mul_nonneg (hm C hC) (hx C hC).1
-  have he1 : e ≤ ε * y := by
-    refine (Finset.sum_le_sum fun C hC =>
-      mul_le_mul_of_nonneg_left (hx C hC).2 (hm C hC)).trans_eq ?_
-    dsimp only [y]; rw [Finset.sum_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun C _ => by ring
-  have hεy : ε * y ≤ 1 / 2 * y := mul_le_mul_of_nonneg_right hε hy0
-  have h1 : y ≤ 2 * w := by linarith
-  have hw0 : 0 ≤ w := by linarith
-  have he2 : e ≤ 2 * (ε * w) := by linarith [mul_le_mul_of_nonneg_left h1 hε0]
-  have hεw : 0 ≤ ε * w := mul_nonneg hε0 hw0
-  have h2 : |y - w| ≤ (δ + 2 * ε) * w := abs_le.mpr ⟨by linarith, by linarith⟩
-  refine ⟨h1, ?_, h2⟩
-  linarith [(abs_le.mp h2).1, mul_le_mul_of_nonneg_right hδε hw0]
+    (hw : w = ∑ C ∈ T, m C * x C + bad) (hw0 : 0 ≤ w) (hbad0 : 0 ≤ bad) (hbad : bad ≤ δ * w)
+    (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2) (hδ0 : 0 ≤ δ) {C : κ} (hC : C ∈ T) :
+    |x C - z C / Λ * w| ≤ (δ + 2 * ε) * (z C / Λ * w) := by
+  have hy1 : ∑ C ∈ T, m C * x C ≤ Λ * P := by
+    rw [hΛeq, Finset.sum_mul]
+    refine Finset.sum_le_sum fun C hC => ?_
+    linarith [mul_nonneg (hm C hC) (hx C hC).1]
+  have hy2 : (1 - ε) * (Λ * P) ≤ ∑ C ∈ T, m C * x C := by
+    rw [hΛeq, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_le_sum fun C hC => ?_
+    linarith [mul_le_mul_of_nonneg_left (hx C hC).2 (hm C hC)]
+  have h1 : (1 - δ) * w ≤ Λ * P := by linarith
+  have h2 : Λ * P ≤ (1 + 2 * ε) * w := by nlinarith
+  have hzP : z C * P = z C / Λ * (Λ * P) := by field_simp
+  have hρ : 0 ≤ z C / Λ := div_nonneg (hz C hC) hΛ.le
+  have h3 := mul_le_mul_of_nonneg_left h1 hρ
+  have h4 := mul_le_mul_of_nonneg_left h2 hρ
+  obtain ⟨h5, h6⟩ := hx C hC
+  rw [hzP] at h5 h6
+  have h7 : 0 ≤ z C / Λ * w := mul_nonneg hρ hw0
+  rw [abs_le]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_left h3 (by linarith : (0 : ℝ) ≤ 1 - ε),
+      mul_nonneg (mul_nonneg hε0 hδ0) h7]
+  · linarith [mul_nonneg hδ0 h7]
 
 /-- **Single-occupancy sector exponential C3 bound.** For every species set `S ⊆ Fin n`, every
 even overlap length `l = 2 * k ≥ n` below the decoupling threshold, and every single-occupancy
@@ -818,8 +597,6 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
       pvbsPartitionFn q l C * p Sgt t - p (Sgt ∪ C) t ≤
         Cdec * r ^ l * (pvbsPartitionFn q l C * p Sgt t) :=
     entryWeight_union_decouple hq0 hkn hgt (fun j hj => hlt j (Finset.mem_powerset.mp hC hj)) ht
-  have hrowSumGt : ∑ t ∈ Igt, p Sgt t = pvbsPartitionFn q (l + 1) Sgt :=
-    sum_entryWeight q l Finset.Subset.rfl
   let Λ : ℝ := ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * pvbsPartitionFn q l C
   have hΛpos : 0 < Λ := by
     have hterm : 0 < μ (Sgt ∪ Slt) * pvbsPartitionFn q l Slt := by
@@ -830,57 +607,62 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
     exact lt_of_lt_of_le hterm (Finset.single_le_sum
       (fun C _ => mul_nonneg (hμ0 _) (pvbsPartitionFn_nonneg q l C))
       (Finset.mem_powerset.mpr Finset.Subset.rfl))
-  have hZgood_ge (C : Finset (Fin n)) (hC : C ∈ Slt.powerset) :
-      (1 / 2 : ℝ) * pvbsPartitionFn q l C * pvbsPartitionFn q (l + 1) Sgt ≤
-        pvbsPartitionFn q (l + 1) (Sgt ∪ C) := by
-    have hsub : Sgt ∪ C ⊆ S := Finset.union_subset (Finset.filter_subset _ _)
-      ((Finset.mem_powerset.mp hC).trans (Finset.filter_subset _ _))
-    have hge1 : ∑ t ∈ Igt, p (Sgt ∪ C) t ≤ pvbsPartitionFn q (l + 1) (Sgt ∪ C) := by
-      rw [← sum_entryWeight q l hsub]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hIgtIall
-        fun t _ _ => hp0 _ t
-    have hge2 : (1 / 2 : ℝ) * pvbsPartitionFn q l C * pvbsPartitionFn q (l + 1) Sgt ≤
-        ∑ t ∈ Igt, p (Sgt ∪ C) t := by
-      rw [← hrowSumGt, Finset.mul_sum]
-      refine Finset.sum_le_sum fun t ht => ?_
-      have hδ := (hδ_bounds C hC t ht).2
-      have hnn := mul_nonneg (pvbsPartitionFn_nonneg q l C) (hp0 Sgt t)
-      nlinarith only [hδ, hCdec_half, hnn]
-    exact hge2.trans hge1
-  have hbounds (t : Option (Fin n)) (ht : t ∈ Igt) :
-      Λ * p Sgt t ≤ 2 * w t ∧ w t ≤ 2 * (Λ * p Sgt t) ∧
-        |Λ * p Sgt t - w t| ≤ Cerr * r ^ l * w t := by
+  have hentry (C : Finset (Fin n)) (hC : C ∈ Slt.powerset) (t : Option (Fin n)) (ht : t ∈ Igt) :
+      |p (Sgt ∪ C) t - pvbsPartitionFn q l C / Λ * w t| ≤
+        Cerr * r ^ l * (pvbsPartitionFn q l C / Λ * w t) := by
     have hr2_le : r ^ (2 * l) ≤ r ^ l := pow_le_pow_of_le_one hr0 hr1.le (by omega)
-    have hC2 : (2 : ℝ) ^ n * Cgt * r ^ l + 2 * (Cdec * r ^ l) = Cerr * r ^ l := by
-      dsimp only [Cerr]; ring
-    rw [← hC2]
-    refine decoupled_column_bounds (fun C _ => hμ0 _) (fun C _ => pvbsPartitionFn_nonneg q l C)
-      (hp0 Sgt t) (fun C hC => hδ_bounds C hC t ht) (hcol t (hIgtIall ht)) (hBad0 t) ?_
-      (by positivity) hCdec_half (hC2.trans_le hthresh)
-    exact (hBadCol t (hIgtIall ht)).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hr2_le (by positivity)) (hw0 t))
-  have hwLt_le (t : Option (Fin n)) (ht : t ∈ Ilt) : w t ≤ Pq * r ^ (2 * l) * w none := by
-    obtain ⟨a, haSlt, rfl⟩ := Finset.mem_image.mp ht
-    exact entryWeight_some_le hq0 hkn (Finset.mem_filter.mp haSlt).1 (hlt a haSlt)
-  have hIgtBound : ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) *
-      ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / pvbsPartitionFn q (l + 1) (Sgt ∪ C) ≤
-      (16 * (n : ℝ) * Pq + 16 * Cerr ^ 2 + 8 * Cdec ^ 2) * r ^ (2 * l) * ‖vS‖ ^ 2 :=
-    pvbsMulti_singleSector_goodIgt_le hIpart hIdisj (Finset.mem_insert_self none _)
-      (Finset.card_image_le.trans (by simpa using Slt.card_le_univ))
-      hPq0.le hr0 (hZpos (l + 1) (by omega) Sgt) hΛpos rfl
-      (fun C _ => hμ0 _) (fun C _ => hZpos l hkn C) (fun t _ => hp0 Sgt t)
-      (fun t _ => hw0 t) hrowSumGt hwd0 hnvS hδ_bounds hZgood_ge (fun t ht => (hbounds t ht).1)
-      (fun t ht => (hbounds t ht).2.1) (fun t ht => (hbounds t ht).2.2) hwLt_le
-  have hGood := sum_mul_norm_sum_union_sq_div_le Slt.powerset hIdisj (fun C => p (Sgt ∪ C)) d
-    (fun C => hμ0 (Sgt ∪ C)) fun C _ => hZpos (l + 1) (by omega) (Sgt ∪ C)
-  rw [← hIpart] at hGood
+    rw [show Cerr * r ^ l = (2 : ℝ) ^ n * Cgt * r ^ l + 2 * (Cdec * r ^ l) by
+      dsimp only [Cerr]; ring]
+    exact decoupled_entry_bound (x := fun C => p (Sgt ∪ C) t) (fun C _ => hμ0 (Sgt ∪ C))
+      (fun C _ => pvbsPartitionFn_nonneg q l C) hΛpos rfl (fun C hC => hδ_bounds C hC t ht)
+      (hcol t (hIgtIall ht)) (hw0 t) (hBad0 t)
+      ((hBadCol t (hIgtIall ht)).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hr2_le (by positivity)) (hw0 t)))
+      (by positivity) hCdec_half (by positivity) hC
+  have hwLt : ∑ t ∈ Ilt, w t ≤ (n : ℝ) * Pq * r ^ (2 * l) * ∑ t ∈ Igt, w t := by
+    have hcard : (Ilt.card : ℝ) ≤ n := by
+      exact_mod_cast Finset.card_image_le.trans (by simpa using Slt.card_le_univ)
+    have hle (t : Option (Fin n)) (ht : t ∈ Ilt) :
+        w t ≤ Pq * r ^ (2 * l) * ∑ t ∈ Igt, w t := by
+      obtain ⟨a, haSlt, rfl⟩ := Finset.mem_image.mp ht
+      exact (entryWeight_some_le hq0 hkn (Finset.mem_filter.mp haSlt).1 (hlt a haSlt)).trans
+        (mul_le_mul_of_nonneg_left (Finset.single_le_sum (fun t _ => hw0 t)
+          (Finset.mem_insert_self none _)) (by positivity))
+    refine (Finset.sum_le_card_nsmul _ _ _ hle).trans ?_
+    rw [nsmul_eq_mul, mul_assoc (n : ℝ), mul_assoc (n : ℝ)]
+    exact mul_le_mul_of_nonneg_right hcard
+      (mul_nonneg (by positivity) (Finset.sum_nonneg fun t _ => hw0 t))
+  have hGood : ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) *
+      ‖∑ t ∈ Iall, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / pvbsPartitionFn q (l + 1) (Sgt ∪ C) ≤
+      (8 * Cerr ^ 2 + 10 * ((n : ℝ) * Pq)) * r ^ (2 * l) * ‖vS‖ ^ 2 := by
+    have hrow (C : Finset (Fin n)) (hC : C ∈ Slt.powerset) :=
+      mul_le_mul_of_nonneg_left (norm_sum_sq_div_le_of_sum_eq_zero hIdisj (x := p (Sgt ∪ C)) hw0
+        (hIpart ▸ hwd0) (div_nonneg (pvbsPartitionFn_nonneg q l C) hΛpos.le) hthresh
+        (by positivity) (hentry C hC) hwLt (hZpos (l + 1) (by omega) (Sgt ∪ C)) (by
+          rw [← sum_entryWeight q l (Finset.union_subset (Finset.filter_subset _ _)
+            ((Finset.mem_powerset.mp hC).trans (Finset.filter_subset _ _)) : Sgt ∪ C ⊆ S)]
+          exact Finset.sum_le_sum_of_subset_of_nonneg hIgtIall fun t _ _ => hp0 _ t))
+        (hμ0 (Sgt ∪ C))
+    have hΛ1 : ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * (pvbsPartitionFn q l C / Λ) = 1 := by
+      simp_rw [← mul_div_assoc]; rw [← Finset.sum_div, div_self hΛpos.ne']
+    simp_rw [← hIpart, ← hnvS, mul_add] at hrow
+    simp_rw [mul_div_assoc] at hIltBound ⊢
+    refine (Finset.sum_le_sum hrow).trans ?_
+    rw [Finset.sum_add_distrib]
+    simp_rw [mul_left_comm (μ _)]
+    rw [← Finset.mul_sum, ← Finset.mul_sum, hΛ1, mul_one]
+    have : (Cerr * r ^ l) ^ 2 = Cerr ^ 2 * r ^ (2 * l) := by rw [mul_pow, ← pow_mul, mul_comm l]
+    rw [this]; linarith
   change ‖(pvbsMultiOpenTailGroundSpace q η K (l + 1)).starProjection vS‖ ^ 2 ≤
     Ctot * r ^ (2 * l) * ‖vS‖ ^ 2
   rw [hPV_vS, sum_powerset_union_split hSpart hSdisj]
-  have hCle : (2 : ℝ) ^ n * Cgt + 34 * (n : ℝ) * Pq + 32 * Cerr ^ 2 + 16 * Cdec ^ 2 ≤ Ctot := by
-    dsimp [Ctot, pvbsMultiC3Const]; linarith
+  have hCle : (2 : ℝ) ^ n * Cgt + (8 * Cerr ^ 2 + 10 * ((n : ℝ) * Pq)) ≤ Ctot := by
+    have h1 : 0 ≤ (n : ℝ) * Pq := by positivity
+    have : Ctot = (2 : ℝ) ^ n * Cgt + 34 * (n : ℝ) * Pq + 32 * Cerr ^ 2 + 16 * Cdec ^ 2 + Pq +
+      Cgt := rfl
+    nlinarith [sq_nonneg Cerr, sq_nonneg Cdec]
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCle
     (by positivity)) (sq_nonneg _))
-  linarith [hGood, hIgtBound, hIltBound, hBadSum]
+  linarith
 
 end MPSTensor

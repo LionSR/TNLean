@@ -916,18 +916,15 @@ on a finite ring by an $N$th-root phase
 
 \begin{proof}
     \leanok
-    \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    \uses{lem:unital_irreducible_unitary_gauge}
     The range of $R$ is invariant under every $B_i$, hence under every
     product of $L_0$ matrices of $B$; block injectivity leaves no nontrivial
     invariant subspace, so the range is everything and $R$ is invertible.
-    Block injectivity also makes the transfer maps of $B$ and of $C$
-    irreducible, the latter because $C_i=\tfrac1xR^{-1}B_iR$. The
-    conjugate-transposed families are therefore left-canonical irreducible
-    tensors related by the gauge $(R^\dagger)^{-1}$ and the scalar
-    $\overline{x}$, and
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    replaces the gauge by a unitary and gives $|x|=1$. Taking adjoints
-    returns (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy}). This is the
+    Block injectivity also makes the transfer map of $B$ irreducible. Since
+    $B_i=x\,RC_iR^{-1}$ and both families are unital,
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} replaces $R$ by a unitary
+    and gives $|x|=1$, which is
+    (\ref{eq:pgvwc07_intertwiner_unitary_conjugacy}). This is the
     fixed-point argument of \cite[Theorem~7]{PerezGarcia2007Matrix}, which
     derives $|x|=1$ from the dual fixed point of $B$ and $RR^\dagger=\Id$
     from the single-block property; both follow from condition C1 through

@@ -103,14 +103,14 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \lean{MPSTensor.exists_hasComplementaryFixedPointGap_family_of_isNormal}
     \leanok
     \uses{def:normal,def:primitive_mps,def:ground_space_parent,def:gauge_phase_equiv}
-    Let $(A^i)_{i\in I}$ be normal tensors with positive bond dimensions.
-    Suppose that no two distinct blocks are related by a virtual gauge
-    and a nonzero complex scalar. Then there are tensors $(B^i)_{i\in I}$
-    of the same respective bond dimensions and positive definite matrices
-    $\rho_i$ such that each $B^i$ is primitive and trace preserving,
-    $\rho_i$ is its fixed point, and $G_L(A^i)=G_L(B^i)$ for every
-    $i$ and every length $L$. The tensors $B^i$ remain pairwise inequivalent
-    under a virtual gauge and a nonzero scalar.
+    Let $(A^i)_{i\in I}$ be tensors with positive bond dimensions, normal in
+    the sense of Definition~\ref{def:normal}. Then there are tensors
+    $(B^i)_{i\in I}$ of the same respective bond dimensions and positive
+    definite matrices $\rho_i$ such that each $B^i$ is primitive and trace
+    preserving, $\rho_i$ is its fixed point, $B^i$ is related to $A^i$ by a
+    virtual gauge and a nonzero scalar, and $G_L(A^i)=G_L(B^i)$ for every $i$
+    and every length $L$. In particular, if no two of the $A^i$ are related by
+    a virtual gauge and a nonzero scalar, then no two of the $B^i$ are.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -118,9 +118,10 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     Lemma~\ref{thm:normalized_primitive_gauge} normalizes each block
     independently via a nonzero rescaling and virtual gauge that leave its local
     ground spaces unchanged. Thus $B^{i,a}=\zeta_iX_iA^{i,a}X_i^{-1}$ for every
-    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. A relation
-    $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$ invertible would give a
-    relation of the same kind between $A^i$ and $A^j$, contrary to the hypothesis.
+    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. For $i\ne j$,
+    a relation $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$
+    invertible would give a relation of the same kind between $A^i$ and $A^j$,
+    which gives the last claim.
 \end{proof}
 
 \begin{lemma}[Block sums with equal block ground spaces]

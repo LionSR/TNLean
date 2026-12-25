@@ -68,6 +68,17 @@ the command before committing. A worked example that is itself mathematics
 belongs in the library (for instance under `TNLean/MPS/Examples/`) with a
 blueprint entry.
 
+### Quantifiers in existence statements
+
+A statement about an algorithm names the program, or chooses it before the
+instance: a program chosen after the Hamiltonian may simply write down the
+answer. A constant is chosen before the system size and before every quantity on
+which it should not depend, and every parameter chosen after the instance has a
+bound. When a theorem gives an operator, its conclusion relates the operator to
+the data, so that a multiple of the identity does not satisfy it. See
+`docs/audits/2026-12-25_statement_quantifiers.md` for the statements that were
+checked and the ones that still have to be strengthened.
+
 ## Prose (prose_style)
 
 - The designated migrated docstring region is `TNLean/MPS/ParentHamiltonian`:

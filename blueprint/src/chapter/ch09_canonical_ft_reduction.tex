@@ -243,8 +243,8 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{def:blocked_tensor,def:same_mpv,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a
-    period-removing length $m\ge1$ such that $A^{[m]}$ admits:
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period-removing length $m\ge1$ such that $A^{[m]}$ admits:
     \begin{enumerate}
         \item left-canonical sector tensors $(C_k)_{k=1}^m$ of nonzero bond
               dimension,
@@ -285,7 +285,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     stated sector tensors and compression maps.
 \end{proof}
 
-\begin{lemma}[Unconditional primitive blocked sectors]%
+\begin{lemma}[Primitivity and irreducibility of the blocked sectors]%
     \label{thm:blocked_sector_unconditional}
     \lean{MPSTensor.primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking}
     \leanok
@@ -346,10 +346,11 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{thm:cyclic_sector_decomp_after_blocking,thm:blocked_sector_unconditional}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a period
-    $m\ge1$ and a unit-weight decomposition of $A^{[m]}$ into sector blocks
-    $(C_k)_{k=1}^m$, each of which is left-canonical, has primitive transfer map,
-    is tensor-irreducible, and has nonzero bond dimension.
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period $m\ge1$ and a unit-weight decomposition of $A^{[m]}$
+    into sector blocks $(C_k)_{k=1}^m$, each of which is left-canonical, has
+    primitive transfer map, is tensor-irreducible, and has nonzero bond
+    dimension.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -368,10 +369,13 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos}
     \leanok
     \uses{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,def:same_mpv2_pos,thm:exists_common_blocked_cyclic_sector_family_common_multiple,thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks,thm:same_mpv2_pos_to_tensor_from_blocks_block_power,thm:common_blocked_cyclic_sector_derived_properties}
-    If two tensors generate the same MPV family at every positive length, then
-    the cyclic-sector decompositions on the two sides can be expressed at one
-    common positive blocking length $p$. For every $N\ge1$ and every blocked
-    $\sigma$, each blocked tensor equals its powered nonzero part:
+    Let $A$ and $B$ generate the same MPV family at every positive length. Then
+    there are nonzero weights $\mu_j^A,\mu_k^B$, tensors $A_j,B_k$, and one
+    blocking length $p\ge1$ with the following properties. Each of $A_j^{[p]}$
+    and $B_k^{[p]}$ generates the same MPV family as a unit-weight direct sum of
+    tensors on the $p$-blocked alphabet which are left-canonical and
+    tensor-irreducible and have primitive transfer map and positive bond
+    dimension. For every $N\ge1$ and every blocked $\sigma$,
     \begin{align}
         V^{(N)}(A^{[p]})_\sigma
          & =
@@ -382,7 +386,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
         V^{(N)}\!\left(\bigoplus_k(\mu_k^B)^p(B_k)^{[p]}\right)_\sigma.
         \label{eq:canonical_powered_part_b}
     \end{align}
-    The two powered nonzero parts agree:
+    The two weighted direct sums agree:
     \begin{align}
         V^{(N)}\!\left(\bigoplus_j(\mu_j^A)^p(A_j)^{[p]}\right)_\sigma
          & =

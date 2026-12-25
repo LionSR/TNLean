@@ -104,92 +104,36 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   have hfPow : f ^ J = S ^ J := by
     rw [hf]
     exact hEventual J le_rfl
-  let SM : Matrix (Fin D_B × Fin D_A) (Fin D_B × Fin D_A) ℂ :=
-    LinearMap.toMatrix' S
-  have hSMrank : SM.rank = 1 := by
-    change (LinearMap.toMatrix' S).rank = 1
-    calc
-      (LinearMap.toMatrix' S).rank =
-          Module.finrank ℂ (LinearMap.range (Matrix.toLin'
-            (LinearMap.toMatrix' S))) := by
-        rw [← Matrix.toLin_eq_toLin']
-        exact (LinearMap.toMatrix' S).rank_eq_finrank_range_toLin
-          (Pi.basisFun ℂ (Fin D_B × Fin D_A))
-          (Pi.basisFun ℂ (Fin D_B × Fin D_A))
-      _ = Module.finrank ℂ S.range := by rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
-      _ = 1 := hSrank
-  obtain ⟨W, V, _hW, _hV, hSMouter, hSMentry⟩ :=
-    Matrix.exists_rectangular_factors_of_rank_eq_one SM hSMrank
-  have hTraceSM : Matrix.trace SM = (D_A : ℂ) := by
-    change Matrix.trace (LinearMap.toMatrix' S) = (D_A : ℂ)
-    rw [← Matrix.trace_mulVecLin_eq, LinearMap.mulVecLin_toMatrix']
-    simpa using hTraceS 1 (by omega)
-  have hdot :
-      (fun q : Fin D_B × Fin D_A => V q.2 q.1) ⬝ᵥ
-        (fun q : Fin D_B × Fin D_A => W q.1 q.2) = (D_A : ℂ) := by
-    rw [dotProduct_comm, ← Matrix.trace_vecMulVec, ← hSMouter]
-    exact hTraceSM
-  have hSMpow (n : ℕ) (hn : 0 < n) :
-      SM ^ n = ((D_A : ℂ) ^ (n - 1)) • SM := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  -- Factor the matrix of `S`; its trace gives its powers.
+  let e : Module.End ℂ (Fin D_B × Fin D_A → ℂ) ≃ₐ[ℂ] Matrix _ _ ℂ := LinearMap.toMatrixAlgEquiv'
+  have hrank : (e S).rank = 1 := by
+    rw [← Matrix.finrank_range_mulVecLin,
+      show (e S).mulVecLin = S from LinearMap.mulVecLin_toMatrix' S, hSrank]
+  obtain ⟨W, V, -, -, hWV, hentry⟩ := Matrix.exists_rectangular_factors_of_rank_eq_one (e S) hrank
+  have hdot : (fun q : Fin D_B × Fin D_A ↦ V q.2 q.1) ⬝ᵥ (fun q ↦ W q.1 q.2) = (D_A : ℂ) := by
+    rw [dotProduct_comm, ← Matrix.trace_vecMulVec, ← hWV, ← Matrix.trace_mulVecLin_eq,
+      show (e S).mulVecLin = S from LinearMap.mulVecLin_toMatrix' S]
+    simpa using hTraceS 1 one_pos
+  have hpow (k : ℕ) : e S ^ (k + 1) = (D_A : ℂ) ^ k • e S := by
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ, ih (Nat.zero_lt_succ k), Matrix.smul_mul,
-          hSMouter, Matrix.vecMulVec_mul_vecMulVec, hdot]
-        ext q r
-        simp only [Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul]
-        rw [Nat.succ_sub (Nat.zero_lt_succ k), pow_succ]
-        ring
-  have hKpow : K ^ J = SM ^ J := by
-    calc
-      K ^ J = LinearMap.toMatrix' ((K ^ J).toLin') :=
-        (Matrix.toMatrix'_mulVecLin (K ^ J)).symm
-      _ = LinearMap.toMatrix' (f ^ J) := by
-        simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_pow]
-      _ = LinearMap.toMatrix' (S ^ J) := by rw [hfPow]
-      _ = SM ^ J := by
-        change LinearMap.toMatrix' (S ^ J) = (LinearMap.toMatrix' S) ^ J
-        exact (LinearMap.toMatrix_pow (Pi.basisFun ℂ (Fin D_B × Fin D_A)) S J).symm
-  have hCrossSum (X : Matrix (Fin D_B) (Fin D_B) ℂ) (a' a : Fin D_A) :
-      (∑ x : Fin D_B, ∑ y : Fin D_B, (W x a * V a' y) * X y x) =
-        (V * X * W) a' a := by
-    simp only [Matrix.mul_apply]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro y _
-    ring
-  refine ⟨V, W, IsReduction.iff_forall_evalWord.mpr ?_⟩
-  intro w
+      rw [pow_succ, ih, Matrix.smul_mul]
+      nth_rewrite 1 2 [hWV]
+      rw [Matrix.vecMulVec_mul_vecMulVec, hdot, Matrix.vecMulVec_smul, ← hWV, smul_smul, pow_succ]
+  have hKpow : K ^ J = (D_A : ℂ) ^ (J - 1) • e S := by
+    rw [← hpow, Nat.sub_add_cancel hJ, ← map_pow, ← hfPow, map_pow]
+    exact congrArg (· ^ J) (Matrix.toMatrix'_mulVecLin K).symm
+  refine ⟨V, W, IsReduction.iff_forall_evalWord.mpr fun w ↦ ?_⟩
   ext a' a
   have hopen :=
-    reductionOpenBoundaryMatrixContraction_block_of_sameMPV₂Pos
-      A B hSame p hp hA J hJ w a' a
+    reductionOpenBoundaryMatrixContraction_block_of_sameMPV₂Pos A B hSame p hp hA J hJ w a' a
   rw [reductionOpenBoundaryMatrixContraction_eq_cross_sum] at hopen
-  have hleft :
-      (∑ x : Fin D_B, ∑ y : Fin D_B,
-        (K ^ J) (x, a) (y, a') * Kraus.evalWord B w y x) =
-        (D_A : ℂ) ^ (J - 1) * (V * Kraus.evalWord B w * W) a' a := by
-    rw [hKpow, hSMpow J hJ]
-    simp only [Matrix.smul_apply, hSMentry, smul_eq_mul]
-    calc
-      (∑ x : Fin D_B, ∑ y : Fin D_B,
-          (D_A : ℂ) ^ (J - 1) * (W x a * V a' y) * Kraus.evalWord B w y x) =
-          (D_A : ℂ) ^ (J - 1) *
-            (∑ x : Fin D_B, ∑ y : Fin D_B,
-              (W x a * V a' y) * Kraus.evalWord B w y x) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro x _
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro y _
-            ring
-      _ = _ := by rw [hCrossSum (Kraus.evalWord B w) a' a]
-  rw [hleft] at hopen
-  exact mul_left_cancel₀ (pow_ne_zero _ hDA) hopen
+  refine mul_left_cancel₀ (pow_ne_zero (J - 1) hDA) (Eq.trans ?_ hopen)
+  change _ = ∑ x, ∑ y, (K ^ J) (x, a) (y, a') * _
+  simp only [hKpow, Matrix.smul_apply, hentry, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum,
+    smul_eq_mul]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- An injective target with the same positive-length matrix product vectors as
 a possibly larger-bond source admits a rectangular reduction from the source.
