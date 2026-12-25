@@ -361,8 +361,9 @@ theorem operatorSchmidtRank_cutOperator_placeAlong_le
   change operatorSchmidtRank (ψ _) ≤ _
   conv_lhs => rw [hterm]
   rw [ManyBody.placeAlong_sum, map_sum]
-  refine (operatorSchmidtRank_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ 1 fun t _ ↦ ?_).trans_eq
-    (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]))
+  refine (operatorSchmidtRank_sum_le _ _).trans
+    ((Finset.sum_le_card_nsmul _ _ 1 fun t _ ↦ ?_).trans_eq
+      (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]))
   rw [ManyBody.placeAlong_mul, map_mul]
   exact (operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul (hU t) (hV t))
 
