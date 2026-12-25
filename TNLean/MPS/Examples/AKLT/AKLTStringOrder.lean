@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.Cluster.Cluster
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import QICLean.Kraus.BlockingTransfer
@@ -202,7 +202,7 @@ arXiv:0802.0447 is treated separately; see
 theorem aklt_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder akltBlocked (akltBlockedZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective akltBlocked akltBlocked_isInjective
+  hasStringOrder_of_symmetric_normal akltBlocked akltBlocked_isInjective.isNormal
     akltBlockedZ2Z2Action aklt_blocked_isOnSiteSymmetric_Z2Z2 akltBlockedZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1)
     (Matrix.PosDef.smul_one (by norm_num))
@@ -276,7 +276,8 @@ theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     exact congrFun (twistedTensor_akltBlocked g) I |>.trans <| twistedTensor_block_eq_gauge
         (fun i =>
       by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 _
-  exact even_finrank_eigenspace_of_anticommuting_gauges akltBlocked_isInjective
+  exact even_finrank_eigenspace_of_anticommuting_gauges
+    (Kraus.injective_implies_irreducibleCP _ akltBlocked_isInjective)
     akltBlocked_transferMap_one hΛpos hΛfix (akltBlockedZ2Z2Action_unitary _)
     (akltBlockedZ2Z2Action_unitary _) one_ne_zero one_ne_zero
     (hgauge (Multiplicative.ofAdd (1, 0))) (hgauge (Multiplicative.ofAdd (0, 1)))
@@ -294,7 +295,8 @@ theorem clusterBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
         (1 : ℂ) • ((clusterProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked I *
           (((clusterProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) :=
     eq_one_smul_conj_of_intertwine _ (clusterBlocked_twist_intertwine g I)
-  exact even_finrank_eigenspace_of_anticommuting_gauges clusterBlocked_isInjective
+  exact even_finrank_eigenspace_of_anticommuting_gauges
+    (Kraus.injective_implies_irreducibleCP _ clusterBlocked_isInjective)
     clusterBlocked_transferMap_one hΛpos hΛfix (clusterZ2Z2Action_unitary _)
     (clusterZ2Z2Action_unitary _) one_ne_zero one_ne_zero
     (hgauge (Multiplicative.ofAdd (1, 0))) (hgauge (Multiplicative.ofAdd (0, 1)))

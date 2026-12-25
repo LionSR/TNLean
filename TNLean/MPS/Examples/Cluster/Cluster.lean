@@ -11,7 +11,7 @@ public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.Kraus.Transfer
@@ -593,7 +593,7 @@ arXiv:0802.0447; see
 theorem cluster_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlocked (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlocked clusterBlocked_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlocked clusterBlocked_isInjective.isNormal
     clusterZ2Z2Action cluster_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) maximallyMixed_posDef maximallyMixed_trace
     clusterBlocked_adjoint_fixes_maximallyMixed clusterBlocked_transferMap_one
