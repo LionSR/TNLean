@@ -47,8 +47,9 @@ variable {L q : ℕ}
 
 /-- **The Rényi bootstrap bound from Lemma 1 at one cut.** Let `Ω` be a unit vector on the chain
 of `L` sites with local dimension `q ≥ 2`, and suppose that at the cut `j` and every length `m`
-there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with `ξ' > 0` and `C₁ ≥ 1`.
-Let `ρ = ∑ wᵢ |ψᵢ⟩⟨ψᵢ|` be a mixture of unit trace of vectors of cut rank at most `k` with overlap
+with `j + m ≤ L` there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with
+`ξ' > 0` and `C₁ ≥ 1`. Let `ρ = ∑ wᵢ |ψᵢ⟩⟨ψᵢ|` be a mixture of unit trace
+of vectors of cut rank at most `k` with overlap
 `P > 0` with `Ω`. For `0 < α < 1` with `(q²)^{1−α} e^{−2α/ξ'} < 1`, the Rényi entropy of order
 `α` of the first `j` sites is at most
 `ln k + ξ' ln(2 C₁²/P) ln q + 4 ln q − ln(1 − (q²)^{1−α} e^{−2α/ξ'}) / (1 − α)`.
@@ -57,7 +58,7 @@ theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq 
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1) (j : ℕ) {ξ' C₁ α : ℝ} (hξ : 0 < ξ')
     (hC₁ : 1 ≤ C₁) (hα0 : 0 < α) (hα1 : α < 1)
     (hconv : ((q : ℝ) ^ 2) ^ (1 - α) * Real.exp (-(2 * α / ξ')) < 1)
-    (hfact : ∀ m : ℕ, ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+    (hfact : ∀ m : ℕ, j + m ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω j m (C₁ * Real.exp (-(m / ξ'))) OB OL OR)
     {k r : ℕ} (hk : 1 ≤ k) (w : Fin r → ℝ) (ψ : Fin r → EuclideanSpace ℂ (Fin L → Fin q))
     (hw : ∀ i, 0 ≤ w i) (hrank : ∀ i, (cutMatrix (interval L 0 j) (ψ i)).rank ≤ k)
@@ -75,8 +76,8 @@ theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq 
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL SL ∧ SL ⊆ interval L 0 j ∧
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 j) ∧
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
-        C₁ * Real.exp (-(m / ξ')) := fun m _ ↦ by
-    obtain ⟨OB, OL, OR, hF⟩ := hfact m
+        C₁ * Real.exp (-(m / ξ')) := fun m hm ↦ by
+    obtain ⟨OB, OL, OR, hF⟩ := hfact m hm
     obtain ⟨SB, SL, SR, h⟩ := exists_factorization_of_isFactorizationAt hF
     exact ⟨OB, OL, OR, SB, SL, SR, h⟩
   set cv : EuclideanSpace ℂ (Fin L → Fin q) → _ := fun x ↦
@@ -213,7 +214,7 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture (R : ℕ) :
         (1 - α) ≤ 0 := div_nonpos_of_nonpos_of_nonneg hlog (by linarith)
     linarith
   · exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      hα0 hα1 hconv (fun m ↦ by
+      hα0 hα1 hconv (fun m _ ↦ by
         obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
         exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
