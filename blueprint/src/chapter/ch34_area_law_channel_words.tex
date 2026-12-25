@@ -163,8 +163,7 @@ Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean202
 
 \begin{lemma}[Summed append increments of the current observable]
     \label{thm:al_channel_word_kernel_increment}
-    \uses{def:al_channel_word,def:qc_site_oscillation,def:al_graph_event_kernel,def:qc_local_circuit}
-    \lean{ManyBody.sum_siteOscillation_spectatorRootChannelWord_append_sub_le_graphChannelEventKernel}
+    \uses{def:al_channel_word,def:qc_site_oscillation,def:al_graph_event_kernel,def:qc_local_circuit,thm:al_actual_channel_kernel_domination,thm:al_channel_word_append}
     \leanok
     Suppose $q>0$, $F$ is finite, $G$ is a simple graph on $I$, and
     $0\le k_i\le\mathbb 1$ is supported on $C(a_i)$ ($a_i\in I$, $i\in F$).
@@ -279,8 +278,7 @@ so $H_{\varnothing}=0$.
 
 \begin{lemma}[Localization tails give expected spatial decay]
     \label{thm:al_channel_poisson_graph_growth}
-    \uses{thm:al_channel_word_kernel_increment,thm:al_channel_poisson_kernel_growth}
-    \lean{ManyBody.integrable_and_integral_siteOscillation_le_graphChannelEventKernel}
+    \uses{thm:al_channel_word_kernel_increment,thm:al_channel_poisson_kernel_growth,thm:al_actual_channel_kernel_domination,thm:al_graph_event_kernel_nonneg,thm:al_graph_kernel_disconnected}
     \leanok
     Under the hypotheses of Lemma~\ref{thm:al_channel_word_kernel_increment},
     if $\mathsf A^{(N)}$ satisfies~(\ref{eq:al_poisson_weighted_rows}) with
@@ -299,8 +297,8 @@ so $H_{\varnothing}=0$.
 
 \begin{lemma}[Uniform expected spatial decay on lattice domains]
     \label{thm:al_channel_poisson_lattice_growth}
-    \uses{thm:al_lattice_channel_uniform_bounds,thm:al_channel_poisson_kernel_growth}
-    \lean{ManyBody.exists_latticeChannelWord_spatial_growth}
+    \uses{thm:al_lattice_channel_uniform_bounds,thm:al_channel_poisson_kernel_growth,thm:al_actual_channel_uniform_bounds,thm:al_retained_anchor_fibers,thm:al_lattice_counts,thm:al_lattice_positive_replacement}
+    \lean{ManyBody.integrable_and_integral_siteOscillation_le_of_forall_tail}
     \leanok
     For every $p\ge1$, $R\in\N$, $J\ge0$, and $\Delta>0$, there exist $c>0$
     and $v\ge0$ (depending only on $p,R,J,\Delta$) such that under the lattice
@@ -352,9 +350,6 @@ so $H_{\varnothing}=0$.
 \begin{lemma}[Expectations of retained physical words]
     \label{thm:al_channel_word_filter_expectation}
     \uses{def:al_channel_word}
-    \lean{ManyBody.integrable_spectatorRootChannelWord_filter_iff,
-        ManyBody.integral_spectatorRootChannelWord_filter}
-    \leanok
     Let $F$ be finite, $t\ge0$, and $\nu_{F,t}$ the measure
     (\ref{eq:al_poisson_word_mass}). For any predicate $P$ on $F$ and map
     $\Phi$ from operators on $\mathcal H\otimes\mathcal K$ to a normed real
@@ -368,7 +363,6 @@ so $H_{\varnothing}=0$.
     \end{align}
 \end{lemma}
 \begin{proof}
-    \leanok
     \uses{thm:al_channel_word_filter}
     Since $(\pi_P)_*\nu_{F,t}=\nu_{F_P,t}$ on discrete countable word spaces,
     substituting~(\ref{eq:al_channel_word_filter}) and changing variables along
@@ -379,8 +373,6 @@ so $H_{\varnothing}=0$.
 \begin{lemma}[Retained oscillation bounds under the full word law]
     \label{thm:al_channel_word_filter_oscillation}
     \uses{thm:al_channel_word_filter_expectation,def:qc_site_oscillation}
-    \lean{ManyBody.integrable_and_integral_siteOscillation_filter_le}
-    \leanok
     For $y\in I$ and $R\in\R$, if $u\mapsto d_y(\mathcal E^P_u(B_0))$ is
     $\nu_{F_P,t}$-integrable with $\int d_y(\mathcal E^P_u(B_0))\,d\nu_{F_P,t}(u)\le R$,
     then $w\mapsto d_y(\mathcal E_{w|_P}(B_0))$ is $\nu_{F,t}$-integrable and
@@ -390,7 +382,6 @@ so $H_{\varnothing}=0$.
     \end{align}
 \end{lemma}
 \begin{proof}
-    \leanok
     \uses{thm:al_channel_word_filter_expectation}
     Apply Lemma~\ref{thm:al_channel_word_filter_expectation} with
     $\Phi(B)=d_y(B)$.
@@ -399,8 +390,6 @@ so $H_{\varnothing}=0$.
 \begin{lemma}[Filtered full lattice words satisfy spatial decay]
     \label{thm:al_channel_poisson_lattice_filter_growth}
     \uses{thm:al_channel_poisson_lattice_growth,thm:al_channel_word_filter}
-    \lean{ManyBody.exists_latticeChannelWord_filter_spatial_growth}
-    \leanok
     Under the hypotheses of
     Lemma~\ref{thm:al_channel_poisson_lattice_growth},
     $w\mapsto d_y(\mathcal E_{w|_P}(B))$ is $\nu_{F,t}$-integrable, the same
@@ -414,7 +403,6 @@ so $H_{\varnothing}=0$.
     $d_{G_\Lambda}(y,S)=\infty$.
 \end{lemma}
 \begin{proof}
-    \leanok
     \uses{thm:al_channel_poisson_lattice_growth,thm:al_channel_word_filter_oscillation,thm:al_channel_word_filter}
     Combine Lemma~\ref{thm:al_channel_poisson_lattice_growth} with
     Lemma~\ref{thm:al_channel_word_filter_oscillation} and

@@ -182,7 +182,7 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 
 \begin{lemma}[Component support from the tails]
     \label{thm:al_component_support_of_tail}
-    \lean{ManyBody.mem_supportedOperators_reachable_of_forall_tail}
+    \lean{ManyBody.mem_supportedOperators_component_of_forall_tail}
     \leanok
     If $\|k-E_{N_l(a)}k\|\le Ce^{-cl^\alpha}$ for every $l\ge0$, with
     $c,\alpha>0$, then $k$ is supported on the connected component of $a$.
@@ -214,7 +214,9 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
         ManyBody.exp_mul_graph_exponentialDistanceProfile_le_of_anchor_far,
         ManyBody.sum_graphBall_site_function_le,
         ManyBody.sum_graphBall_exponentialDistanceProfile_le,
-        ManyBody.exists_sum_omitted_graphBall_exponentialDistanceProfile_le}
+        ManyBody.sum_omitted_graphBall_exponentialDistanceProfile_le,
+        ManyBody.omittedAnchorTailConstant,
+        ManyBody.omittedAnchorTailConstant_nonneg}
     \leanok
     Let $K,\mu\ge0$, $b,\beta>0$, and $0<\alpha\le1$, and put
     $\gamma=\min(b,\beta)/2$. There exists $L\ge0$ such that on any finite graph
@@ -243,14 +245,19 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
 \begin{lemma}[Expected channel omission on a graph]
     \label{thm:al_graph_channel_omission}
     \uses{def:al_channel_word_omission_defect}
-    \lean{ManyBody.exists_integrable_and_integral_channelWordOmissionDefect_le}
+    \lean{ManyBody.graph_integrable_and_integral_channelWordOmissionDefect_le,
+        ManyBody.channelOmissionPrefactor,
+        ManyBody.channelOmissionPrefactor_nonneg,
+        ManyBody.channelOmissionRate,
+        ManyBody.channelOmissionRate_pos,
+        ManyBody.channelOmissionExponent,
+        ManyBody.channelOmissionExponent_pos}
     \leanok
     Let $C,K,\mu\ge0$, $c>0$, and $0<\alpha\le1$. There exist $D\ge0$ and
     $v,\gamma>0$ such that on any finite graph with $|N_l(x)|\le K(l+1)^2$, if
     $0\le k_i\le\mathbb 1$ are anchored at $a_i$ with at most $\mu$ labels per
-    site, act on the component of $a_i$, and satisfy
-    $\|k_i-E_{N_l(a_i)}k_i\|\le Ce^{-cl^\alpha}$ up to a cutoff beyond all
-    component distances, then for any $B$ supported on $S$ and a spectator and
+    site and satisfy $\|k_i-E_{N_l(a_i)}k_i\|\le Ce^{-cl^\alpha}$ for every
+    $l\ge0$, then for any $B$ supported on $S$ and a spectator and
     any $P$ with $d(a_i,S)>r\ge0$ whenever $\neg P(i)$,
     \begin{align}
         \int D_P(w;B)\,d\nu_{F,t}(w)\le Dt|S|\|B\|e^{vt-\gamma r^\alpha}.
@@ -258,8 +265,9 @@ word recorded by independent rate-one clocks on $[0,t]$, one for each label.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:al_channel_word_expected_omission,thm:al_channel_event_error,thm:al_omitted_anchor_tail,thm:al_actual_channel_uniform_bounds,thm:al_channel_poisson_graph_growth,thm:al_retained_anchor_fibers}
-    By Lemma~\ref{thm:al_channel_poisson_graph_growth} (applied via
+    \uses{thm:al_channel_word_expected_omission,thm:al_channel_event_error,thm:al_omitted_anchor_tail,thm:al_actual_channel_uniform_bounds,thm:al_channel_poisson_graph_growth,thm:al_retained_anchor_fibers,thm:al_component_support_of_tail}
+    By Lemma~\ref{thm:al_component_support_of_tail}, each $k_i$ acts on the
+    component of $a_i$. By Lemma~\ref{thm:al_channel_poisson_graph_growth} (applied via
     Lemma~\ref{thm:al_retained_anchor_fibers} and
     Lemma~\ref{thm:al_actual_channel_uniform_bounds} to $F_P$),
     $\int d_z(\mathcal E_u(B))\,d\nu_{F_P,s}(u)\le 2\|B\|e^{vs}p(z)$ with
@@ -275,8 +283,7 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
 
 \begin{lemma}[Expected channel omission on a lattice domain]
     \label{thm:al_domain_channel_omission}
-    \uses{def:al_channel_word_omission_defect}
-    \lean{ManyBody.exists_domain_integrable_and_integral_channelWordOmissionDefect_le}
+    \uses{def:al_channel_word_omission_defect,thm:al_graph_channel_omission,thm:al_lattice_counts}
     \leanok
     Let $C,\mu\ge0$, $c>0$, and $0<\alpha\le1$. There exist $A\ge0$ and
     $v,\gamma>0$ such that if $0\le k_i\le\mathbb 1$ on a finite domain
@@ -292,16 +299,15 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:al_graph_channel_omission,thm:al_component_support_of_tail,thm:al_lattice_counts}
-    Combine Lemma~\ref{thm:al_component_support_of_tail} and
-    Lemma~\ref{thm:al_lattice_counts} ($K=2$) with
+    \uses{thm:al_graph_channel_omission,thm:al_lattice_counts}
+    Combine Lemma~\ref{thm:al_lattice_counts} ($K=2$) with
     Lemma~\ref{thm:al_graph_channel_omission}.
 \end{proof}
 
 \begin{lemma}[Omission of distant events from the constraint product]
     \label{thm:al_domain_constraint_omission}
     \uses{def:al_local_root_channel}
-    \lean{ManyBody.exists_domainConstraintWord_omission}
+    \lean{ManyBody.domainConstraintWord_omission}
     \leanok
     Under the hypotheses of Lemma~\ref{thm:al_domain_channel_omission}, with
     the same constants $A,v,\gamma$, suppose $k_i\Omega=0$ for a unit vector
@@ -328,8 +334,7 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
 
 \begin{lemma}[Omission for the exact positive constraints]
     \label{thm:al_lattice_constraint_omission}
-    \uses{def:al_local_root_channel}
-    \lean{ManyBody.exists_latticeConstraintWord_omission}
+    \uses{def:al_local_root_channel,thm:al_domain_constraint_omission,thm:al_lattice_positive_replacement,thm:al_lattice_counts}
     \leanok
     Let $p\ge1$, $R,J\ge0$, and $\Delta>0$, and put $\alpha=p/(p+1)$. There
     exist $A\ge0$ and $v,\gamma>0$ such that

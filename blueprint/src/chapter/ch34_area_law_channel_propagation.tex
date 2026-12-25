@@ -430,7 +430,9 @@ $d_G(y,z)=\infty$.
 \begin{lemma}[A uniform weighted row constant]
     \label{thm:al_graph_kernel_uniform_row}
     \uses{def:al_graph_event_kernel}
-    \lean{ManyBody.exists_graphChannelEventKernel_weighted_row_le}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant,
+        ManyBody.graphChannelRowConstant,
+        ManyBody.graphChannelRowConstant_nonneg}
     \leanok
     As in \cite[Section~10]{OpenAI2026AreaLaw}, for every $D,K,\mu\ge0$ and
     $b,\alpha>0$, there exists $V\ge0$ (depending only on $D,K,\mu,b,\alpha$)
@@ -505,8 +507,10 @@ $d_G(y,z)=\infty$.
 
 \begin{lemma}[Uniform weighted rows and root-channel increments]
     \label{thm:al_actual_channel_uniform_bounds}
-    \uses{def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation,def:qc_local_circuit}
-    \lean{ManyBody.exists_graphChannelEventKernel_bounds_of_component_support}
+    \uses{def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation,def:qc_local_circuit,thm:al_actual_channel_kernel_domination}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant,
+        ManyBody.channelEventRowConstant,
+        ManyBody.channelEventRowConstant_nonneg}
     \leanok
     For every $C,K,\mu\ge0$, $c>0$, and $0<\alpha\le1$, there exists $R\ge0$
     (depending only on $C,K,\mu,c,\alpha$) such that for any finite $I,F,J$,
@@ -565,8 +569,7 @@ $d_G(y,z)=\infty$.
 
 \begin{lemma}[Uniform retained-channel bounds for lattice positive constraints]
     \label{thm:al_lattice_channel_uniform_bounds}
-    \uses{def:area_law_hamiltonian,def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation}
-    \lean{ManyBody.exists_latticeChannelEventKernel_bounds}
+    \uses{def:area_law_hamiltonian,def:al_graph_event_kernel,def:al_local_root_channel,def:qc_site_oscillation,thm:al_actual_channel_uniform_bounds,thm:al_retained_anchor_fibers,thm:al_lattice_counts,thm:al_lattice_positive_replacement}
     \leanok
     Combining \cite[Proposition~4.3 and Section~10]{OpenAI2026AreaLaw}, for
     every $p\ge1$, $R\ge0$, $J\ge0$, and $\Delta>0$, with $\alpha=p/(p+1)$,

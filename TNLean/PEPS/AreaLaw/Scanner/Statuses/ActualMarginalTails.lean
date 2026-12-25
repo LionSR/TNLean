@@ -38,12 +38,7 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 @[expose] public section
 
-open ManyBody (designatedSupport
-  latticeFiniteSetTruncation_of_locality latticePositiveConstraintConst
-  latticePositiveConstraintConst_nonneg latticePositiveConstraintRate
-  latticePositiveConstraintRate_pos latticeTruncationRadiusConstant
-  latticeTruncationRadiusConstant_pos localizationPrefactor localizationVelocity
-  norm_latticePositiveConstraint_sub_map_le truncatedConstraint)
+open ManyBody (designatedSupport latticeFiniteSetTruncation latticeTruncationRadiusConstant)
 
 open Matrix
 
@@ -149,7 +144,7 @@ Proposition 4.3 at `p = 1`, lines 220–334; Lemma 3.1 as used in `08-scanner.te
 lines 400–414). The moment and tail bounds of the truncated marginals hold
 with `Ctr = latticeTruncationRadiusConstant R J Δ C₀`, which depends only on `R, J, Δ, C₀`. -/
 theorem truncated_regionState_moment_tail_bounds_explicit
-    (R : ℕ) {J Δ C₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀) :
+    (R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ))
       (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
@@ -186,41 +181,16 @@ theorem truncated_regionState_moment_tail_bounds_explicit
             min 1 (2 * Real.exp (Real.exp 1 / 2) *
               Real.exp (-(w / (32 * Real.sqrt ((1 + 2 / g) * B X)))))) := by
   classical
-  set Ctr := latticeTruncationRadiusConstant R J Δ C₀
   intro q _ Λ h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor L hn hr hcard
-  obtain ⟨_, _, _, e, Ωt, hΩt, heig, he0, he, hgap, hphase, htrace⟩ :=
-    latticeFiniteSetTruncation_of_locality R hJ hΔ hC₀
-      (latticePositiveConstraintConst_nonneg R J Δ 1)
-      (latticePositiveConstraintRate_pos (le_refl 1) R J hΔ)
-      (fun hH hΩ hh hhJ L hcontr hunit hherm hfix _ hl hτ =>
-        norm_latticePositiveConstraint_sub_map_le (le_refl 1) R hΔ hH hΩ hh hhJ L hcontr hunit
-          hherm hfix hl hτ) Λ h hh hhJ S.anchor
-        hanchor E₀ Ω hΩ
-      hgap hspan (S.n : ℝ) (by exact_mod_cast hn)
-      (S.truncationSet L) hcard
-  have hterm (i : AdmissibleSupport Λ R) :
-      S.truncatedEnergyTerm h Ω J Δ L i =
-        truncatedConstraint q (planeDomainGraph Λ) (S.truncationSet L)
-          ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ (S.anchor i)
-          (positiveConstraint (positiveNormalization 1 (Δ / 2) J)
-            (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))) := by
-    rw [truncatedEnergyTerm, hgraph, hr, ManyBody.Interaction.positiveTerm]
-  have hsum : (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) =
-      ∑ i, truncatedConstraint q (planeDomainGraph Λ) (S.truncationSet L)
-        ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ (S.anchor i)
-        (positiveConstraint (positiveNormalization 1 (Δ / 2) J)
-          (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))) :=
-    Finset.sum_congr rfl fun i _ => hterm i
+  obtain ⟨_, _, _, e, Ωt, hΩt, hgapt, hspant, he0, he, hphase, htrace⟩ :=
+    latticeFiniteSetTruncation hΔ hh hhJ hanchor hΩ hgap hspan hC₀ (n := (S.n : ℝ))
+      (by exact_mod_cast hn) hcard
   have htrgs : ‖Ωt‖ = 1 ∧
       IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e
         ((Δ / positiveNormalization 1 (Δ / 2) J) / 2) ∧
       groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt} := by
-    rw [hsum]
-    refine ((ManyBody.isGapped_and_groundSpace_eq_span_iff
-      (half_pos (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J))) Ωt).mp
-        ⟨hΩt, ?_, hgap⟩).2
-    rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul]
-    exact heig
+    simp only [truncatedEnergyTerm, hgraph, hr]
+    exact ⟨hΩt, hgapt, hspant⟩
   refine ⟨e, Ωt, htrgs, he0, he, hphase, htrace, ?_, ?_⟩
   · intro X u hu
     exact S.log_surprisalMoment_truncated_regionState_le h hh hhJ Ω hgraph hanchor hΔ hΩ L
