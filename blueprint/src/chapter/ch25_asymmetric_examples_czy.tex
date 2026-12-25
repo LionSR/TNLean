@@ -4,30 +4,25 @@
 The edge Hamiltonian of the Levin--Gu model, unitarily equivalent to the
 XX chain, commutes with the $\Z_2$ symmetry
 $U_N=\prod_nCZ_{n,n+1}\prod_nZ_nX_n$ on a ring of $N$
-qubits~\cite[Section~II]{Liu2025Bialgebraic}. The source writes it as a
-bond-two matrix product operator, reduces the product of two copies to a
-bond-three tensor $A_0$ padded by a zero block, and states that $A_0$ is
-not injective, cannot be further decomposed into a direct sum of
-injective matrix product operators, and generates the identity on
-periodic chains. The multi-block asymmetric compression theorem
-(Theorem~\ref{thm:asym_multiblock}) places these statements on a common
-footing: both the stacked square and $A_0$ compress onto the bond-one
-identity with nilpotent remainder while admitting no sitewise
-intertwiner. In addition, the fusion tensors realize the nontrivial
-associator $\omega(1,1,1)=-1$ of~\cite[Section~II]{Liu2025Bialgebraic},
-where, as explained in~\cite{gap:lmsvkl25_czy_associator}, the
-unrestricted scalar comparison on the full virtual space holds on the
-physical images of nonempty words.
+qubits~\cite[Section~II]{Liu2025Bialgebraic}. The source reduces the product of two copies to a
+bond-three tensor $A_0$ and a zero block; $A_0$ generates the identity on
+periodic chains, but is
+not injective and is no direct sum of
+injective matrix product operators. By the multi-block asymmetric compression theorem
+(Theorem~\ref{thm:asym_multiblock}) both the stacked square and $A_0$ compress onto the bond-one
+identity with nilpotent remainder, without a sitewise
+intertwiner. The fusion tensors have the
+associator $\omega(1,1,1)=-1$ of~\cite[Section~II]{Liu2025Bialgebraic}
+on the physical images of nonempty words~\cite{gap:lmsvkl25_czy_associator}.
 
-Following the conventions of the source and of
-Section~\ref{sec:asymex_czx}, the first physical index is the output and
-the second is the input, and for a word $w$ in the index pairs, $B^w$
+As in Section~\ref{sec:asymex_czx}, the first physical index is the output, and for a word $w$ in the index pairs, $B^w$
 denotes the product of the matrices of $B$ along $w$.
 
 \begin{tntensors}
     \tndeclare{A_1}{mpo, blue}                                            % bond dimension two
     \tndeclare{A_0,\widetilde A_0,A_a,A_b,A_c,A_{a+b}}{mpo, gray}
-    \tndeclare{A_b}{mpo, gray}
+    \tndeclare{X,Z}{gate, red}
+    \tndeclare{H}{matrix, yellow}
     \tndeclare{R}{mpo, violet}
     \tndeclare{W}{matrix, taper-left, left=none}                          % a row and a column
     \tndeclare{V}{matrix, taper-right, right=none}
@@ -40,43 +35,28 @@ denotes the product of the matrices of $B$ along $w$.
         CZYCompression.czySquareTarget}
     \leanok
     \uses{def:mpo_tensor,def:mpo_to_mps,def:mpdo_operator_product}
-    The CZY tensor $A_1$ has bond dimension two and the only nonzero
-    matrices
-    \begin{align*}
-        A_1^{01} & =\begin{pmatrix}1&1\\0&0\end{pmatrix}.
-    \end{align*}
-    \begin{align*}
-        A_1^{10} & =\begin{pmatrix}0&0\\-1&1\end{pmatrix}.
-    \end{align*}
-    Its stacked square is the bond-four tensor
-    $\widetilde A_0^{ik}=\sum_jA_1^{ij}\otimes A_1^{jk}$, so that
-    $\widetilde A_0^{00}=A_1^{01}\otimes A_1^{10}$,
-    $\widetilde A_0^{11}=A_1^{10}\otimes A_1^{01}$, and the two mixed
-    matrices vanish~\cite[Section~II]{Liu2025Bialgebraic}:
+    The CZY tensor $A_1$ has bond dimension two. With $H_{ab}=(-1)^{ab}$ and a dot that copies a bit,
     \begin{tnmath}
-        \[ \tn{ \widetilde A_0 : up=i, down=k } = \tn{ A_1 : up=i \\ A_1 : down=k } \]
+        \[ \tn{ A_1 : up=i, down=j } = \tn{ Z : up=i & \\ \bullet : left, right, up, down & H \\ X : down=j & }\,,\qquad
+            A_1^{01} =\begin{pmatrix}1&1\\0&0\end{pmatrix},\quad
+            A_1^{10} =\begin{pmatrix}0&0\\-1&1\end{pmatrix},\quad A_1^{00}=A_1^{11}=0. \]
     \end{tnmath}
+    Its stacked square is the bond-four tensor
+    \begin{tnmath}
+        \[ \tn{ \widetilde A_0 : up=i, down=k } = \tn{ A_1 : up=i \\ A_1 : down=k }\,, \]
+    \end{tnmath}
+    so that $\widetilde A_0^{00}=A_1^{01}\otimes A_1^{10}$,
+    $\widetilde A_0^{11}=A_1^{10}\otimes A_1^{01}$, and the two mixed
+    matrices vanish~\cite[Section~II]{Liu2025Bialgebraic}.
     The single
     target of its compression is the bond-one identity tensor
     $\delta^{ij}=\delta_{i,j}$.
 \end{definition}
 
-The periodic operator $U_N$ of $A_1$ has the matrix coefficients given by the ordinary unnormalized trace:
+The periodic operator of $A_1$ is
 \begin{tnmath}
-    \[ U_N(s,t) = \tr(A_1^{s_0t_0}\cdots A_1^{s_{N-1}t_{N-1}})
-        = \tn[trace]{ A_1 : up=s_0, down=t_0 & A_1 : up=s_1, down=t_1 & \cdots & A_1 : up=s_{N-1}, down=t_{N-1} } \]
+    \[ U_N(s,t) = \tn[trace]{ A_1 : up=s_0, down=t_0 & \cdots & A_1 : up=s_{N-1}, down=t_{N-1} }\,. \]
 \end{tnmath}
-
-In Lemmas~\ref{thm:asymex_czy_kernel}
-and~\ref{thm:asymex_czy_square_identity}, this cyclic trace yields an
-explicit sign kernel whose periodic square satisfies $U_N^2=I$ at every
-positive length. Lemmas~\ref{thm:asymex_czy_compression}
-and~\ref{thm:asymex_czy_printed_reduction} then compress the stacked
-square onto the bond-one identity and relate it by an orthogonal change
-of basis to the bond-three reduction $A_0$, while
-Lemma~\ref{thm:asymex_czy_reduced_nonsplit} rules out any zero-remainder
-compression of $A_0$ onto the identity and leads to the indecomposability
-of its virtual space and the nontrivial associator of its fusion maps.
 
 \begin{lemma}[Periodic kernel of the CZY operator]
     \label{thm:asymex_czy_kernel}
@@ -84,26 +64,19 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \leanok
     \uses{def:asymex_czy_tensors}
     For every $N>0$ and $s,t\in\{0,1\}^N$, with site subscripts modulo $N$,
-    \begin{align}
-        U_N(s,t) & =\delta_{s,\bar t}\prod_{n=0}^{N-1}(-1)^{s_n(1-s_{n+1})},
-        \label{eq:asymex_czy_kernel}
-    \end{align}
+    \[
+        U_N(s,t) =\delta_{s,\bar t}\prod_{n=0}^{N-1}(-1)^{s_n(1-s_{n+1})},
+    \]
     where $\bar t_n=1-t_n$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The periodic operator is the cyclic trace
-    \[
-        U_N(s,t) =\sum_{\alpha\in\{0,1\}^N}\prod_{n=0}^{N-1}
-        (A_1^{s_nt_n})_{\alpha_n\alpha_{n+1}},
-    \]
-    with $\alpha_N=\alpha_0$. The entry $(A_1^{ij})_{\alpha\beta}$ vanishes
-    unless $i=1-j$ and $\alpha=i$, and then equals $(-1)^{i(1-\beta)}$. The
-    incoming bond at every site is therefore forced to equal the output bit,
-    so a product is nonzero only if $s=\bar t$ and $\alpha_n=s_n$ for every
-    $n$. The sum then has the single surviving term
-    $\prod_n(-1)^{s_n(1-s_{n+1})}$, which is~(\ref{eq:asymex_czy_kernel}).
+    In
+    \begin{tnmath}
+        \[ U_N(s,t) = \tn[trace]{ Z : up=s_0 & & & Z : up=s_{N-1} & \\ \bullet : left, right, up, down & H & \cdots & \bullet : left, right, up, down & H \\ X : down=t_0 & & & X : down=t_{N-1} & } \]
+    \end{tnmath}
+    the $Z$ at site $n$ contributes $(-1)^{s_n}$, the $H$ after it $(-1)^{s_ns_{n+1}}$, and the $X$ give $s=\bar t$.
 \end{proof}
 
 \begin{lemma}[Compression of the stacked square onto the identity]
@@ -117,17 +90,13 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \uses{def:asymex_czy_tensors,thm:asym_multiblock,def:normal}
     The stacked square carries the block triangular form of
     Theorem~\ref{thm:asym_multiblock} for the single normal slot $\delta$
-    with $z=3$ zero slots and $4=1+3$. The compression pair is
-    $W=(0,1,-1,0)$ and $V=(0,1,0,0)^{\mathsf T}$; it satisfies $WV=1$ and
-    $W\widetilde A_0^wV=\delta^w$ for every word $w$. For one letter,
+    with $z=3$ zero slots and $4=1+3$. The compression pair
+    $W=(0,1,-1,0)$, $V=(0,1,0,0)^{\mathsf T}$ and the remainder $R^{ij}=\widetilde A_0^{ij}-V\delta^{ij}W$ satisfy, for
+    every number of sites,
     \begin{tnmath}
-        \[ \tn{ W & V } = 1 \qquad\qquad \tn{ W & \widetilde A_0 : up=i, down=j & V } = \tn{ | : up=i, down=j } = \delta^{ij}. \]
+        \[ \tn{ W & V } = 1\,, \qquad \tn{ W & \widetilde A_0 & \cdots & \widetilde A_0 & V } = \tn{ | & \cdots & | }\,, \qquad
+            \tn{ R & R & R & R } = 0\,. \]
     \end{tnmath}
-    The remainder $R^{ij}=\widetilde A_0^{ij}-V\delta^{ij}W$ satisfies
-    \begin{tnmath}
-        \[ \tn{ R : up=i_1, down=j_1 & R : up=i_2, down=j_2 & R : up=i_3, down=j_3 & R : up=i_4, down=j_4 } = 0 \]
-    \end{tnmath}
-    for every choice of four index pairs.
 \end{lemma}
 
 \begin{proof}
@@ -145,10 +114,10 @@ of its virtual space and the nontrivial associator of its fusion maps.
     satisfy $\widetilde A_0^{00}f_1=f_1$ and
     $\widetilde A_0^{11}f_1=f_1-f_0$.    Hence every letter is upper
     triangular with diagonal $(0,\delta^{ij},0,0)$. The row $W$ is the
-    second row of the inverse of the basis matrix and $V=f_1$. Because
-    the target matrix at $(0,0)$ is the scalar $1$, the target is normal,
+    second row of the inverse of the basis matrix and $V=f_1$. The target is normal, because
+    its matrix at $(0,0)$ is the scalar $1$,
     and clause~(vi) of Theorem~\ref{thm:asym_multiblock} with $|S|+z=4$
-    shows that every product of four remainder letters vanishes.
+    gives $R^w=0$ for $|w|=4$.
 \end{proof}
 
 \begin{lemma}[The stacked operator is the identity at every positive length]
@@ -161,12 +130,11 @@ of its virtual space and the nontrivial associator of its fusion maps.
     For every nonempty word $w$, $\tr(\widetilde A_0^w)=\tr(\delta^w)$.
     Consequently $U_N^2=\Id$ for every $N\geq1$, odd $N$ included:
     \begin{tnmath}
-        \[ \tn[trace]{ A_1 : up=i_0 & A_1 : up=i_1 & \cdots & A_1 : up=i_{N-1} \\ A_1 : down=k_0 & A_1 : down=k_1 & \cdots & A_1 : down=k_{N-1} }
-            = \tn{ | : up=i_0, down=k_0 & | : up=i_1, down=k_1 & \cdots & | : up=i_{N-1}, down=k_{N-1} } \]
+        \[ \tn[trace]{ A_1 & A_1 & \cdots & A_1 \\ A_1 & A_1 & \cdots & A_1 }
+            = \tn{ | & | & \cdots & | }\,. \]
     \end{tnmath}
     At
-    $N=0$ the empty periodic contraction of the stacked square is
-    $\tr(\Id_4)=4$, so the restriction $N\geq1$ is necessary.
+    $N=0$ the stacked square gives $\tr(\Id_4)=4$.
 \end{lemma}
 
 \begin{proof}
@@ -175,8 +143,6 @@ of its virtual space and the nontrivial associator of its fusion maps.
     compression of Lemma~\ref{thm:asymex_czy_compression} gives the
     trace identity, and Lemma~\ref{lem:asym_mpo_trace_eq} turns it into
     the identity of periodic operators, since $\delta$ generates $\Id$.
-    The product formula of the operator of a stacked tensor gives
-    $U_N^2=\Id$.
 \end{proof}
 
 \begin{lemma}[Nonsplitting of the stacked square]
@@ -200,12 +166,9 @@ of its virtual space and the nontrivial associator of its fusion maps.
     From $\widetilde A_0^{00}X=X$ the vector $X$ is a multiple of $e_1$,
     and $\widetilde A_0^{11}e_1=-e_2$ forces the multiple to vanish. For
     rows, $Y\widetilde A_0^{00}=Y$ gives $Y=y_1u^{\mathsf T}$, and
-    $Y\widetilde A_0^{11}=Y$ then gives $y_1=0$. Since a vanishing
-    remainder would make $V$ a sitewise intertwiner with $WV=1$, every
-    multi-block compression has a nonzero remainder, and
-    Corollary~\ref{cor:asym_anomaly_not_star} then shows that the matrix
-    algebra generated by $\widetilde A_0$ is not closed under conjugate
-    transposition.
+    $Y\widetilde A_0^{11}=Y$ then gives $y_1=0$. With zero
+    remainder $V$ would be a sitewise intertwiner with $WV=1$. The last statement is
+    Corollary~\ref{cor:asym_anomaly_not_star}.
 \end{proof}
 
 \begin{definition}[The reduced tensor]
@@ -216,9 +179,7 @@ of its virtual space and the nontrivial associator of its fusion maps.
     The tensor $A_0$ of~\cite[Section~II]{Liu2025Bialgebraic} has bond
     dimension three, vanishing mixed matrices, and
     \begin{align*}
-        A_0^{00} & =\begin{pmatrix}0&-1&1\\0&1&-1\\0&0&0\end{pmatrix}.
-    \end{align*}
-    \begin{align*}
+        A_0^{00} & =\begin{pmatrix}0&-1&1\\0&1&-1\\0&0&0\end{pmatrix}, &
         A_0^{11} & =\begin{pmatrix}0&1&1\\0&1&1\\0&0&0\end{pmatrix}.
     \end{align*}
 \end{definition}
@@ -239,10 +200,8 @@ of its virtual space and the nontrivial associator of its fusion maps.
                                    \end{pmatrix}
     \end{align*}
     of~\cite[Appendix~B]{Liu2025Bialgebraic} is orthogonal, and
-    $X_{1,1}\widetilde A_0^{ij}X_{1,1}^{-1}=A_0^{ij}\oplus0$ for every
-    index pair, exactly as printed:
     \begin{tnmath}
-        \[ \tn{ X_{1,1} & \widetilde A_0 : up=i, down=j & X_{1,1}^{-1} } = \begin{pmatrix} \tn{ A_0 : up=i, down=j } & 0 \\ 0 & 0 \end{pmatrix} \]
+        \[ \tn{ X_{1,1} & \widetilde A_0 & X_{1,1}^{-1} } = \begin{pmatrix} \tn{ A_0 } & 0 \\ 0 & 0 \end{pmatrix}. \]
     \end{tnmath}
 \end{lemma}
 
@@ -265,22 +224,20 @@ of its virtual space and the nontrivial associator of its fusion maps.
     In its own coordinates, $A_0$ carries the block triangular form of
     Theorem~\ref{thm:asym_multiblock} for the single slot $\delta$ with
     $z=2$ zero slots, ordered as a zero slot, the slot $\delta$, and a zero
-    slot. The remainder $R^{ij}$ of this compression satisfies
+    slot. The periodic operator of $A_0$
+    is the identity at every length $N\geq1$, and the remainder of the compression satisfies
     \begin{tnmath}
-        \[ \tn{ R : up=i_1, down=j_1 & R : up=i_2, down=j_2 & R : up=i_3, down=j_3 } = 0 \]
+        \[ \tn{ R & R & R } = 0\,. \]
     \end{tnmath}
-    for every choice of three index pairs, and the periodic operator of $A_0$
-    is the identity at every length $N\geq1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_explicit_gauge}
     The matrices $A_0^{00}$ and $A_0^{11}$ are upper triangular with
-    diagonal $(0,1,0)$ while the mixed matrices vanish, so the diagonal is
-    $(0,\delta^{ij},0)$, and the argument of
-    Lemma~\ref{thm:asymex_czy_square_identity} then equates the periodic
-    operator of $A_0$ with the identity at every positive length.
+    diagonal $(0,1,0)$ and the mixed matrices vanish, so the diagonal is
+    $(0,\delta^{ij},0)$. The periodic operator follows as in
+    Lemma~\ref{thm:asymex_czy_square_identity}.
 \end{proof}
 
 \begin{lemma}[The reduced tensor does not split]
@@ -306,11 +263,9 @@ of its virtual space and the nontrivial associator of its fusion maps.
     For $X=(a,b,c)^{\mathsf T}$, $A_0^{00}X=X$ gives $c=0$ and $a=-b$,
     and $A_0^{11}X=X$ then gives $b=0$. For $Y=(p,q,r)$,
     $YA_0^{00}=Y$ gives $p=0$ and $r=-q$, and $YA_0^{11}=Y$ gives $q=0$.
-    The argument of Lemma~\ref{thm:asymex_czy_no_intertwiner} then shows
-    that every compression remainder is nonzero and that the generated
-    algebra fails to be closed under conjugate transposition; since the
+    The rest follows as in Lemma~\ref{thm:asymex_czy_no_intertwiner}; the
     full $3\times3$ matrix algebra is closed under conjugate
-    transposition, $A_0$ is not injective.
+    transposition.
 \end{proof}
 
 \begin{lemma}[Indecomposability of the reduced virtual space]
@@ -358,17 +313,15 @@ of its virtual space and the nontrivial associator of its fusion maps.
                        0 & 0 & 0 & 0 & 0 & 2 & 0 & 2 & 0
                    \end{pmatrix}.
     \end{align*}
-    Then $Y_{0,0}\sum_jA_0^{ij}\otimes A_0^{jk}=A_0^{ik}Y_{0,0}$ for all
-    $i,k$:
+    Then
     \begin{tnmath}
-        \[ \tn{ Y_{0,0} & A_0 : up=i \\ & A_0 : down=k } = \tn{ A_0 : mid, up=i, down=k & Y_{0,0} \\ & } \]
+        \[ \tn{ Y_{0,0} & A_0 \\ & A_0 } = \tn{ A_0 : mid & Y_{0,0} \\ & }\,. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Direct multiplication of the integer matrices on both sides verifies
-    the identity for each index pair $(i,k)$.
+    Multiply the integer matrices for each pair of physical indices.
 \end{proof}
 
 \begin{definition}[Printed fusion maps for the nontrivial element]
@@ -391,26 +344,20 @@ of its virtual space and the nontrivial associator of its fusion maps.
         CZYCompression.czyY11_fusion, CZYCompression.czyFusion_nontrivial_triple}
     \leanok
     \uses{def:asymex_czy_printed_fusions}
-    The printed maps satisfy
-    $Y_{a,b}\sum_j A_a^{ij}\otimes A_b^{jk}=A_{a+b}^{ik}Y_{a,b}$
-    for $(a,b)=(0,1),(1,0),(1,1)$:
+    For $(a,b)=(0,1),(1,0),(1,1)$ the printed maps satisfy
     \begin{tnmath}
-        \[ \tn{ Y_{a,b} & A_a : up=i \\ & A_b : down=k } = \tn{ A_{a+b} : mid, up=i, down=k & Y_{a,b} \\ & } \]
+        \[ \tn{ Y_{a,b} & A_a \\ & A_b } = \tn{ A_{a+b} : mid & Y_{a,b} \\ & }\,, \]
     \end{tnmath}
-    At the nontrivial triple, in the normalization
-    of~\cite[Section~II]{Liu2025Bialgebraic}, these maps satisfy
-    $Y_{0,1}(Y_{1,1}\otimes I_2)=-Y_{1,0}(I_2\otimes Y_{1,1})$:
+    and at the nontrivial triple, in the normalization
+    of~\cite[Section~II]{Liu2025Bialgebraic},
     \begin{tnmath}
-        \[ \tn{ Y_{0,1} : tall=3 & Y_{1,1} \\ & \\ & - } = -\, \tn{ Y_{1,0} : tall=3 & - \\ & Y_{1,1} \\ & } \]
+        \[ \tn{ Y_{0,1} : tall=3 & Y_{1,1} \\ & \\ & - } = -\, \tn{ Y_{1,0} : tall=3 & - \\ & Y_{1,1} \\ & }\,. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Substituting the displayed matrices and the letters of $A_0,A_1$
-    reduces each fusion relation to a finite matrix identity, while
-    canceling the common factor $1/\sqrt2$ establishes the sign at the
-    nontrivial triple.
+    These are finite matrix identities; in the second the common factor $1/\sqrt2$ cancels.
 \end{proof}
 
 \begin{lemma}[Associativity on the physical images]
@@ -426,29 +373,20 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \uses{thm:asymex_czy_nontrivial_associator,thm:asymex_czy_fusion}
     Put $F_{0,0}=Y_{0,0}$, $F_{0,1}=2Y_{0,1}$,
     $F_{1,0}=2Y_{1,0}$ and $F_{1,1}=2\sqrt2Y_{1,1}$.
-    For $a,b,c\in\mathbb Z_2$, define
-    $T^{ik}=\sum_{j,l}A_a^{ij}\otimes A_b^{jl}\otimes A_c^{lk}$,
-    $L=F_{a+b,c}(F_{a,b}\otimes I_c)$ and
-    $R=F_{a,b+c}(I_a\otimes F_{b,c})$, identifying both bond orders.
-    Then $LT^{ik}=(-1)^{abc}RT^{ik}$ for every physical pair $(i,k)$,
+    For $a,b,c\in\mathbb Z_2$ and every positive number of sites~\cite{gap:lmsvkl25_czy_associator},
     \begin{tnmath}
-        \[ \tn{ F_{a+b,c} : tall=3 & F_{a,b} & A_a : up=i \\ & & A_b \\ & - & A_c : down=k }
-            = (-1)^{abc}\; \tn{ F_{a,b+c} : tall=3 & - & A_a : up=i \\ & F_{b,c} & A_b \\ & & A_c : down=k } \]
+        \[ \tn{ F_{a+b,c} : tall=3 & F_{a,b} & A_a & \cdots & A_a \\ & & A_b & \cdots & A_b \\ & - & A_c & \cdots & A_c }
+            = (-1)^{abc}\; \tn{ F_{a,b+c} : tall=3 & - & A_a & \cdots & A_a \\ & F_{b,c} & A_b & \cdots & A_b \\ & & A_c & \cdots & A_c }\,. \]
     \end{tnmath}
-    and more generally, as recorded in~\cite{gap:lmsvkl25_czy_associator},
-    $LT^{p_1}\cdots T^{p_n}=(-1)^{abc}RT^{p_1}\cdots T^{p_n}$ on the
-    physical image of every nonempty word.
-    On the full virtual space, by contrast, the printed neutral fusions
+    Without a site, on the full virtual space, the printed neutral fusions
     admit no scalar comparison.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Under the chosen normalization all matrices have integer entries, so
-    direct multiplication verifies the single-letter relation for the
-    eight group triples and the four physical pairs. Multiplying on the
-    right by the remaining letters extends the relation to every nonempty
-    word, whereas evaluating row one and column $(3,3,1)$ at the neutral
-    triple exhibits an entry equal to two on the left and zero on the
+    For one site this is a relation of integer matrices, checked for the
+    eight group triples and the four physical pairs; the remaining sites are multiplied on the
+    right. Without a site, the entry in row one and column $(3,3,1)$ at the neutral
+    triple is two on the left and zero on the
     right.
 \end{proof}

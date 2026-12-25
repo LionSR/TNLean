@@ -26,10 +26,12 @@
 
 At every positive chain length $N$, an MPS tensor $A$ and an MPO tensor $M$ give~\cite{Cirac2021Matrix}
 \begin{tnmath}
-    \[ \ket{V^{(N)}(A)} = \tn[trace]{ A & \cdots & A }\,,\qquad
-        O_N(M) = \tn[trace]{ M & \cdots & M }\,,\qquad
-        M^{ij} = \tn{ M : up=i, down=j }\,,\qquad
-        O_N(M)\,O_N(P) = \tn[trace]{ M & \cdots & M \\ P & \cdots & P }\,. \]
+    \begin{align*}
+        \ket{V^{(N)}(A)} &= \tn[trace]{ A & \cdots & A }\,, &
+        M^{ij} &= \tn{ M : up=i, down=j }\,, \\
+        O_N(M) &= \tn[trace]{ M & \cdots & M }\,, &
+        O_N(M)\,O_N(P) &= \tn[trace]{ M & \cdots & M \\ P & \cdots & P }\,.
+    \end{align*}
 \end{tnmath}
 The physical indices $i,j$ range over $\{0,\ldots,d-1\}$, the bond indices over $\{0,\ldots,D-1\}$, and the
 first physical index $i$ of an MPO is the output. The stacked tensor of a product is
