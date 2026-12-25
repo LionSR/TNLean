@@ -56,9 +56,7 @@ structure IsSpectrallyPeriodic (m : ℕ) (A : MPTensor α (Fin D)) : Prop where
   /-- The transfer map has spectral radius one, following the rescaling in
   arXiv:1708.00029, lines 248--255 and the definition at lines 260--261. -/
   spectral_radius_one :
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1
   /-- The period is positive, as in the periodic-block description of
   arXiv:1708.00029, lines 257--258. -/
   period_pos : 0 < m

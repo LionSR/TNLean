@@ -12,6 +12,7 @@ public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
 public import TNLean.Algebra.GroupTubeAlgebra
@@ -2116,6 +2117,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlo
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClassification
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.OnSite.GInjective
+public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
@@ -2125,6 +2127,7 @@ public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 public import TNLean.MPS.Symmetry.OnSite.TimeReversalDegeneracy
 public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import TNLean.MPS.Symmetry.OnSite.VirtualSpinAlternation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
@@ -2171,6 +2174,7 @@ public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
 public import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 public import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+public import TNLean.MPS.Symmetry.StringOrder.SelectionRule
 public import TNLean.MPS.Symmetry.StringOrder.StringOrder
 public import TNLean.MPS.Tensor
 public import TNLean.MPS.Tensor.BondReindex
@@ -2761,6 +2765,7 @@ public import TNLean.PEPS.Examples.Classical
 public import TNLean.PEPS.Examples.Cluster
 public import TNLean.PEPS.Examples.Cluster.Cluster
 public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import TNLean.PEPS.Examples.Cluster.GraphStateSymmetry
 public import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
 public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
@@ -3303,6 +3308,7 @@ public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFPIsotropic
+public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeTransferSymmetry
 public import TNLean.PEPS.Tensor.Torus.TorusGraphBondContraction
 public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient

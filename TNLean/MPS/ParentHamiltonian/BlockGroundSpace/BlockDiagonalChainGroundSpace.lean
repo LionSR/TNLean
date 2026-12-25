@@ -117,7 +117,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
-    {L N : ℕ} [NeZero N] (hN : 0 < N) (hLN : L ≤ N) :
+    {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     bntMPSVectorSpan A N ≤
       LinearMap.ker
         (Matrix.toLin'
@@ -132,7 +132,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
   refine Finset.sum_eq_zero fun i _ => ?_
   exact ManyBody.Interaction.mem_zeroSpace_iff.mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace
-      (toTensorFromBlocks (μ := μ) A) hN hLN
+      (toTensorFromBlocks (μ := μ) A) (NeZero.pos N) hLN
       ((chainGroundSpace_block_le_toTensorFromBlocks μ A (hμ j) hLN)
         (mpv_mem_chainGroundSpace (A j) L N hLN))) i
 

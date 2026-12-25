@@ -149,9 +149,7 @@ theorem exists_tpGauge_of_irreducible_spectralRadius_one
     {A : MPTensor α (Fin D)}
     (hIrr : Kraus.IsIrreducibleFamily A)
     (hRadius :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1) :
     ∃ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosDef ∧
       Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) σ = σ ∧

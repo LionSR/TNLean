@@ -280,84 +280,32 @@ theorem operatorSchmidtRank_aeval_single_window_le_pow
   have hd : instConfig = fun x y ↦ Fintype.decidablePiFintype x y := Subsingleton.elim _ _
   cases hd
   intro A
-  classical
-  let N := 2 * w + 1
-  let T := L + N
-  let e : Fin L ↪ Fin T :=
-    ⟨fun i ↦ ⟨N + i.val, by dsimp [T]; omega⟩, by
-      intro i j hij
-      apply Fin.ext
-      have := congrArg Fin.val hij
-      dsimp at this
-      omega⟩
+  obtain ⟨N, hN⟩ : ∃ N, N = 2 * w + 1 := ⟨_, rfl⟩
+  -- The chain with `N` spectators on its left.
+  let e : Fin L ↪ Fin (N + L) := Fin.natAddEmb N
   let E := (ManyBody.placeAlongHom (X := fun _ ↦ Fin q) e).toAlgHom
-  let b := N + c
-  let F : TwoWindowLabel w →
-      Matrix (Fin T → Fin q) (Fin T → Fin q) ℂ :=
+  let F : TwoWindowLabel w → Matrix (Fin (N + L) → Fin q) (Fin (N + L) → Fin q) ℂ :=
     Sum.elim (Sum.elim (fun _ ↦ 0) (fun r ↦ E (W r))) ![0, E PL, E PR]
-  have hmove {S : Finset (Fin L)} {R : Finset (Fin T)}
-      {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-      (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S)
-      (hSR : ∀ i ∈ S, e i ∈ R) : E X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) R := by
-    apply ManyBody.supportedOperators_mono ?_
+  have hmove {x y x' y' : ℕ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+      (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L x y : Finset (Fin L)))
+      (hx : x' ≤ N + x) (hy : N + y ≤ y') :
+      E X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (interval (N + L) x' y' : Finset (Fin (N + L))) := by
+    refine ManyBody.supportedOperators_mono (fun j hj ↦ ?_)
       (ManyBody.placeAlong_mem_supportedOperators_map (X := fun _ ↦ Fin q) e hX)
-    intro j hj
     obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
-    exact hSR i hi
-  have hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T r.val (r.val + 2) : Finset (Fin T)) := fun _ ↦ zero_mem _
-  have hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (b + r.val) (b + r.val + 2) : Finset (Fin T)) := by
-    intro r
-    apply hmove (hW r)
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change b + r.val ≤ N + i.val ∧ N + i.val < b + r.val + 2
-    dsimp [b]
+    simp only [mem_interval, e, Fin.natAddEmb_apply, Fin.val_natAdd] at hi ⊢
     omega
-  have hleftbulk : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T 0 1 : Finset (Fin T)) := zero_mem _
-  have hmidbulk : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (2 * w) (b + 1) : Finset (Fin T)) := by
-    apply hmove hPL
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change 2 * w ≤ N + i.val ∧ N + i.val < b + 1
-    dsimp [b, N]
-    omega
-  have hrightbulk : F (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (b + 2 * w) T : Finset (Fin T)) := by
-    apply hmove hPR
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change b + 2 * w ≤ N + i.val ∧ N + i.val < T
-    dsimp [b, T]
-    omega
-  have hab : 0 + 2 * w ≤ b := by dsimp [b, N]; omega
-  have hb : b + 2 * w ≤ T - 1 := by dsimp [b, N, T]; omega
-  have hF : IsTwoWindowFamily 0 b F :=
-    ⟨by simpa only [Nat.zero_add] using hleft, hright, hleftbulk,
-      by simpa only [Nat.zero_add] using hmidbulk, hrightbulk⟩
-  have hrank := operatorSchmidtRank_aeval_two_window_le_pow hF hab hb hw k hk P hdeg (0 : Fin 2)
-  let B := interval T (0 + w + (0 : Fin 2).val) (b + w + 1)
+  have hF : IsTwoWindowFamily 0 (N + c) F :=
+    ⟨fun _ ↦ zero_mem _, fun r ↦ hmove (hW r) (by omega) (by omega), zero_mem _,
+      hmove hPL (by omega) (by omega), hmove hPR (by omega) le_rfl⟩
+  have hrank := operatorSchmidtRank_aeval_two_window_le_pow hF (by omega) (by omega) hw k hk P
+    hdeg (0 : Fin 2)
   have hsum : (∑ i, F i) = E ((∑ r, W r) + PL + PR) := by
     simp [F, Fintype.sum_sum_type, Fin.sum_univ_succ, map_add, map_sum, add_assoc]
-  have hpoly : Polynomial.aeval (∑ i, F i) P =
-      E (Polynomial.aeval ((∑ r, W r) + PL + PR) P) := by
-    rw [hsum]
-    exact Polynomial.aeval_algHom_apply E _ P
-  have hAB : ∀ i, e i ∈ B ↔ i ∈ A := by
-    intro i
-    simp only [B, A, mem_interval]
-    change (0 + w + (0 : Fin 2).val ≤ N + i.val ∧ N + i.val < b + w + 1) ↔
-      (0 ≤ i.val ∧ i.val < c + w + 1)
-    dsimp [b, N]
-    omega
-  have hrestrict := operatorSchmidtRank_le_placeAlong e A B hAB (fun _ ↦ τ)
-    (Polynomial.aeval ((∑ r, W r) + PL + PR) P)
-  apply hrestrict.trans
-  dsimp only at hrank
-  rw [hpoly] at hrank
-  exact hrank
+  rw [hsum, Polynomial.aeval_algHom_apply] at hrank
+  refine (operatorSchmidtRank_le_placeAlong e A _ (fun i ↦ ?_) (fun _ ↦ τ) _).trans hrank
+  simp only [A, mem_interval, e, Fin.natAddEmb_apply, Fin.val_natAdd, Fin.val_zero]
+  omega
 
 end TNLean.MPS.AreaLaw.AKLV
