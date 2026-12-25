@@ -24,9 +24,6 @@ arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii):
   of the same shape.
 * `MPSTensor.exists_abs_norm_div_sqrt_sq_sub_one_le`: the relative norm of a combination of block
   states is exponentially close to one.
-
-The last result belongs beside `exists_abs_sum_norm_sq_sum_mpv_sub_le` in
-`OverlappingBlockOverlap`, and moves there once the open revision of that file has merged.
 -/
 
 @[expose] public section
