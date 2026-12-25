@@ -96,17 +96,10 @@ history with probability `1/(2M) ≥ c/(nD)`, and the extended history removes i
 exact old unassigned part. The probability is classical, before state transport. -/
 theorem good_designated_split_sampling_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (h : History S.K S.m S.M k) (g : Fin S.K) (side : Bool) (i : I)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     (hgood : S.IsGoodOldHistory h)
     (hsplit :
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
@@ -124,9 +117,9 @@ theorem good_designated_split_sampling_planeDomainGraph
       0 < 1 / (2 * (S.C₁ + 1)) ∧
       (1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D) ≤
         ∑ c : ChargeChoices S.K S.M, if c g = (side, slot) then chargeWeight c else 0 := by
-  have heq := S.designatedSupport_eq_ball_of_split h g side i hL hsplit
-  simpa only [heq] using good_split_sampling_planeDomainGraph hT S hgraph hdepth h g side i
-    hn hm hk hr hD hDpos hL hC hrows hmult hclear hgood (by simpa only [heq] using hsplit)
+  have heq := S.designatedSupport_eq_ball_of_split h g side i hS.bands_le hsplit
+  simpa only [heq] using good_split_sampling_planeDomainGraph hT S hS h g side i hk
+    hgood (by simpa only [heq] using hsplit)
 
 end CollarScan
 

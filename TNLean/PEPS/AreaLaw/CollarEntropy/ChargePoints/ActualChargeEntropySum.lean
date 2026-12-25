@@ -56,22 +56,14 @@ stage at its odd round and derives the nonnegativity of the remaining fill gains
 Only interval integrability, not continuity in the parameter, is used. -/
 theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x => ambientDepth T hT x.val) {L μ : ℕ}
+    (S : CollarScan ↥Λ I) {L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (hm0 : 0 < S.m) (hM : 0 < S.M)
     (n : ↥Λ ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
     (E : EnergyTerms (↥Λ ⊕ Bool) n I)
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hr : 2 * S.r₀ ≤ S.D)
-    (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i => S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     {t : ℝ} (ht : 0 ≤ t) (k : ℕ)
     (pre : Config k (fun v => Fin (n v)) → ℂ)
     {p₀ p₁ : ℝ} (h0 : 0 ≤ p₀) (h01 : p₀ ≤ p₁) (h1 : p₁ ≤ 1) :
@@ -130,9 +122,8 @@ theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGra
         apply intervalIntegral.integral_mono_on h01 (hQ.const_mul α) ((hGint (e s)).mono_set hsub)
         intro p _
         rw [heq]
-        exact S.actualChargeEntropyDefect_le_entropyGain_planeDomainGraph hT hgraph hdepth hm0 hM
-          n E hsupport hn hm (Nat.succ_le_iff.mpr s.isLt) hr hD hDpos hL hC hrows hmult
-          hclear ht k pre p
+        exact S.actualChargeEntropyDefect_le_entropyGain_planeDomainGraph hT hS hm0 hM
+          n E hsupport (Nat.succ_le_iff.mpr s.isLt) ht k pre p
       _ ≤ ∫ p in (0 : ℝ)..1, (S.actualRoundData hm0 hM (e s)).entropyGain n t k pre p :=
         intervalIntegral.integral_mono_interval h0 h01 h1
           (Filter.Eventually.of_forall (hG0 (e s))) (hGint (e s))
@@ -196,8 +187,8 @@ theorem actualCharges_integral_bound_planeDomainGraph :
   refine ⟨β, Cβ, hCβ, hβ0, hβ, ?_⟩
   intro k pre hpre hne p₀ p₁ h0 h01 h1
   have hcharge := S.sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
-    hT hgraph hdepth hm hM n E (fun _ => rfl) hn (by omega) hr hD hDpos hL hC
-    hrows hmult hclear (half_pos ha).le k pre h0 h01 h1
+    hT ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩ hm hM n E
+    (fun _ => rfl) (half_pos ha).le k pre h0 h01 h1
   have hscaled := mul_le_mul_of_nonneg_left hcharge (mul_nonneg (Nat.cast_nonneg k) ha.le)
   rw [← _root_.mul_assoc] at hscaled
   exact hscaled.trans (hround k pre hpre hne)
