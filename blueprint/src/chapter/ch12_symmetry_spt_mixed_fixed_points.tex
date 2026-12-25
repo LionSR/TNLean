@@ -85,6 +85,86 @@ transform with $\alpha=t+r$.
     the ordered-product identity and taking the trace gives the chain action.
 \end{proof}
 
+\begin{definition}[Balanced tensor]
+    \label{def:balanced_tensor}
+    \lean{MPSTensor.IsBalanced}
+    \leanok
+    A tensor $A$ is balanced if there is a positive definite $\sigma$ with
+    $\sum_iA^i\sigma A^{i\dagger}=\sigma$ and $\sum_iA^{i\dagger}\sigma A^i=\sigma$.
+\end{definition}
+
+\begin{theorem}[Balanced gauge]
+    \label{thm:balanced_gauge}
+    \lean{MPSTensor.exists_isBalanced_gauge_of_isNormal,
+        MPSTensor.IsBalanced.exists_unitary_gauge,
+        MPSTensor.IsBalanced.mixedTensorAction}
+    \leanok
+    \uses{def:balanced_tensor,def:spt_mixed_tensor_symmetry}
+    \begin{enumerate}
+        \item Every normal tensor of positive bond dimension has a nonzero multiple that is gauge
+              equivalent to a balanced tensor.
+        \item Let $A$ be normal, let $A$ and $C$ be balanced, and let $C^i=c\,X^{-1}A^iX$. Then
+              $|c|=1$, and $X$ can be replaced by a unitary matrix.
+        \item If $A$ is balanced and $U(g)$ is unitary, then $S_g(A)$ is balanced.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    For~(1), let $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho$ with $\rho>0$. Then
+    $\rho^{-1/4}B^i\rho^{1/4}$ is balanced with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to
+    $C$. The matrices $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are positive eigenvectors of
+    the transfer map of $A$ and of its adjoint, with eigenvalue $|c|^{-2}$. Pairing the first with
+    $\sigma$ gives $|c|=1$, and irreducibility makes both multiples of $\sigma$. Therefore
+    $P=XX^\dagger$ satisfies $P\sigma P=s^2\sigma$ with $s>0$. With $\Delta=P-s\Id$ and $Q=P+s\Id$
+    this reads $\Delta\sigma Q=-Q\sigma\Delta$, hence $\operatorname{tr}(\Delta\sigma\Delta)=0$ and
+    $P=s\Id$. For~(3), transposition exchanges the two equations and replaces $\sigma$ by
+    $\sigma^{\mathsf T}$, complex conjugation replaces $\sigma$ by $\overline\sigma$, and a unitary on
+    the physical index changes neither sum.
+\end{proof}
+
+\begin{theorem}[Cocycles of a state with time reversal and reflection]
+    \label{thm:mixed_symmetry_cocycles}
+    \lean{MPSTensor.IsMixedSymmetricState,
+        MPSTensor.IsMixedSymmetricState.of_mpv_eq_smul,
+        MPSTensor.IsMixedSymmetricState.exists_unitary_gauge,
+        MPSTensor.IsMixedSymmetricState.exists_cocycles,
+        MPSTensor.IsMixedSymmetricState.exists_isBalanced_cocycles,
+        MPSTensor.parityUnitaryClass_eq_of_mpv_eq_smul}
+    \leanok
+    \uses{thm:balanced_gauge,lem:spt_mixed_parity_composition}
+    Let $G$ be a group with parities $t,r$, let the matrices $U(g)$ be unitary with
+    $U(gh)=U(g)C_{t(g)}(U(h))$, and let $A$ be a normal tensor of positive bond dimension such that for
+    every $g$ and every $N\ge1$ the periodic vector of $S_g(A)$ is a multiple of the periodic vector of
+    $A$. Then a nonzero multiple of $A$ is gauge equivalent to a balanced tensor $B$ with
+    \begin{align}
+        S_g(B)^i & =\phi(g)X_g^\dagger B^iX_g, &
+        X_gC_{t(g)+r(g)}(X_h) & =\omega(g,h)X_{gh},\notag
+    \end{align}
+    where the $X_g$ are unitary, $\phi$ is a one-cocycle with values in $\mathrm U(1)$ for the action
+    $C_t$, and $\omega$ is a two-cocycle for the action $C_{t+r}$. The classes
+    $[\phi]\in H^1_t(G,\mathrm U(1))$ and $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$ are the same for all
+    balanced normal tensors of the same bond dimension with proportional periodic vectors, and for all
+    choices of $\phi$ and $X$.
+
+    This is the classification of \cite[Section~III.A]{Cirac2021Matrix}. The source takes the gauges
+    to be unitary in every canonical form; for reflections this needs the balanced gauge
+    \cite{gap:rmp_reflection_unitary_gauge}.
+\end{theorem}
+\begin{proof}\leanok
+    The fundamental theorem gives $S_g(B)^i=c\,X^{-1}B^iX$, and Theorem~\ref{thm:balanced_gauge} makes
+    $c$ a phase and $X$ unitary. Lemma~\ref{lem:spt_mixed_parity_composition} gives
+    \begin{align}
+        S_{gh}(B)^i
+         & =\phi(g)\,C_{t(g)}(\phi(h))\,Y^\dagger B^iY, &
+        Y & =X_gC_{t(g)+r(g)}(X_h).\notag
+    \end{align}
+    A normal tensor determines the phase, and it determines the gauge up to a scalar. This gives the
+    equation for $\phi$ and the scalar $\omega(g,h)$. Associativity gives the equation for $\omega$.
+
+    If $B'^i=c\,W^\dagger B^iW$ is another such tensor, with $W$ unitary, then
+    $\phi'(g)=\phi(g)\,C_{t(g)}(c)/c$, and $WX'_gC_{t(g)+r(g)}(W)^\dagger$ is a multiple of $X_g$ and
+    has the factor system $\omega'$. Both classes therefore agree.
+\end{proof}
+
 \begin{lemma}[Mixed-symmetry dimer fixed points]
     \label{thm:spt_mixed_fixed_point}
     \lean{MPSTensor.sptPairingEquiv,

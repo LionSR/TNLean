@@ -407,6 +407,7 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationErro
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 public import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
+public import TNLean.MPS.CanonicalForm.NormalBlocks.BalancedGauge
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
 public import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
@@ -2125,6 +2126,7 @@ public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
+public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryClasses
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
