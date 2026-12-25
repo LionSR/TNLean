@@ -75,12 +75,13 @@ one scalar need not be a similarity transformation.
    \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
   \label{eq:uncle_perturbation}
  \end{align}
+ and let $U_{ij}$ have the blocks
  \begin{tnmath}
-  \begin{equation}
-   U_{ij} = {\begin{pmatrix} \tn{ A : up=i & A : up=j } & \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j } \\[2ex]
-    \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j } & \tn{ B : up=i & B : up=j } \end{pmatrix}}.
+  \begin{align}
+   (U_{ij})_{11} & = \tn{ A : up=i & A : up=j }, & (U_{ij})_{12} & = \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j }, \notag \\
+   (U_{ij})_{21} & = \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j }, & (U_{ij})_{22} & = \tn{ B : up=i & B : up=j }.
    \label{eq:uncle_explicit_tensor}
-  \end{equation}
+  \end{align}
  \end{tnmath}
  The regular interpolant $U(\varepsilon)$ has diagonal blocks
  $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
