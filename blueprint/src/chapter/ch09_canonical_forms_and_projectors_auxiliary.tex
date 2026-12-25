@@ -693,15 +693,12 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     splits $A$ into two corner tensors of strictly smaller bond dimension. For
     $j=1,2$, commutation gives $A^iV_j=V_j(V_j^\dagger A^iV_j)$, and by
     Lemma~\ref{lem:projector_closure_corner} each corner inherits
-    invariant-projector closure. Combining the two recursively obtained
-    families yields pairwise orthogonal ranges because
-    \begin{align}
-        V_1^\dagger V_2
-         & =V_1^\dagger P(\Id-P)V_2
-        =0,
-        \notag
-    \end{align}
-    and Lemma~\ref{lem:mpv_partition_isometries} then gives equality of the
+    invariant-projector closure. If $W$ is an irreducible corner of the
+    corner along $V_j$, then $V_jW$ is one of $A$. The range projections of
+    the two recursively obtained families therefore sum to
+    $V_1V_1^\dagger+V_2V_2^\dagger=P+(\Id-P)=\Id$. Isometries whose range
+    projections sum to the identity have pairwise orthogonal ranges, and
+    Lemma~\ref{lem:mpv_partition_isometries} then gives equality of the
     matrix product vectors.
 \end{proof}
 

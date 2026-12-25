@@ -241,8 +241,9 @@ eigenvalue of the review's Hamiltonian, so there the bound of
 `majumdarGhoshHamiltonian_eigenvalue_ge` is strict. -/
 theorem majumdarGhoshHamiltonian_not_hasEigenvalue_of_odd {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) :
     ¬ Module.End.HasEigenvalue (majumdarGhoshHamiltonian N) (-(3 * N / 8) : ℂ) := by
+  have : NeZero N := ⟨by omega⟩
   rw [Module.End.hasEigenvalue_iff, majumdarGhoshHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_bot_of_odd hN hN5, not_not]
 
 end MPSTensor

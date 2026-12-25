@@ -485,11 +485,9 @@ assert that the loop states span the ground space.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem loopProductState_mem_ker_parentHamiltonian
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     F.loopProductState l ∈ LinearMap.ker (Matrix.toLin'
       (parentRingInteraction A 2 N).hamiltonian) := by
-  let : NeZero N := ⟨by omega⟩
   exact F.mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self hN
     (F.loopProductState l) (F.groundBondProduct_mulVec_loopProductState l hN)
 
@@ -502,26 +500,22 @@ ground space is a separate part of Beigi's argument.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem loopProductState_mem_groundSpace_hamiltonian_parentRingInteraction
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     WithLp.toLp 2 (F.loopProductState l) ∈
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
-  let : NeZero N := ⟨by omega⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     Submodule.mem_map]
   exact ⟨F.loopProductState l, F.loopProductState_mem_ker_parentHamiltonian l hN, rfl⟩
 
 private theorem
     span_toLp_loopProductState_eq_groundSpace_of_finrank_eq
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 < N)
-    (hfinrank : haveI : NeZero N := ⟨by omega⟩;
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 < N)
+    (hfinrank :
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
         Fintype.card (Loop F.edgeWeight)) :
-    letI : NeZero N := ⟨by omega⟩
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
-  let : NeZero N := ⟨by omega⟩
   apply Submodule.eq_of_le_of_finrank_eq
   · rw [Submodule.span_le]
     rintro _ ⟨l, rfl⟩
@@ -543,7 +537,7 @@ ground space.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem span_toLp_loopProductState_eq_groundSpace
     (F : BeigiSectorGraphData A)
-    (hparent : ∃ c N₀ : ℕ, ∀ M : ℕ, ∀ hM : N₀ < M, haveI : NeZero M := ⟨Nat.ne_zero_of_lt hM⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (M : ℕ) [NeZero M], N₀ < M →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 M).hamiltonian 0) = c)
     {N : ℕ} [NeZero N] (hN : 2 < N) :
     Submodule.span ℂ

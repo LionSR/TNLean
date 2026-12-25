@@ -445,6 +445,7 @@ in~\cite{gap:alvv16_cost_model}.
     \lean{TNLean.MPS.AreaLaw.ALVV.genericMergeTreeProgram,
         TNLean.MPS.AreaLaw.ALVV.eval_genericMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_genericMergeTreeProgram_of_valid,
+        TNLean.MPS.AreaLaw.ALVV.le_of_interval_halving,
         TNLean.MPS.AreaLaw.ALVV.cost_genericMergeTreeProgram_le,
         TNLean.MPS.AreaLaw.ALVV.sampleWordTrimProgram,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_sampleWordTrimProgram_of_valid,
@@ -478,7 +479,10 @@ in~\cite{gap:alvv16_cost_model}.
               bond ceilings. Under every oracle, if each long-interval step
               incurs cost at most $C_{\rm node}$, then the tree on $[p,r)$ has
               declared cost at most
-              $\max\{1,r-p\}(C_{\rm leaf}+C_{\rm node})$.
+              $\max\{1,r-p\}(C_{\rm leaf}+C_{\rm node})$. The same bound holds
+              for every function of intervals which is at most $C_{\rm leaf}$
+              when $r-p\le w_{\rm leaf}$ and otherwise at most the sum of its
+              values on the two halves plus $C_{\rm node}$.
         \item \emph{Single-round word-trim instantiation.} Instantiating the
               long-interval rule with tensor merging, an interval matrix
               product operator family query of cost $C_{\rm gen}$, and one

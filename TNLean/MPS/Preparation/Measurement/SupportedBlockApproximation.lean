@@ -95,16 +95,16 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
   set y : Fin b → MPVSpace (Fin (D * D)) 1 := fun j =>
     (EuclideanSpace.equiv (ι := Cfg (D * D) 1) (𝕜 := ℂ)).symm fun τ =>
       mpvFamily (n := fun _ => Fin (D * D)) (fun _ => blockPosTensor ι B j) τ
-  set Y : MPVSpace (Fin (D * D)) 1 := ∑ j, β j • y j
-  have hφY : φ = blockIsoVector (fun _ : Fin 1 => B) hN1 Y := by
+  set Y : MPVSpace (Fin (D * D)) 1 := ∑ j, ((‖φ‖ : ℂ)⁻¹ * β j) • y j
+  have hφY : ((‖φ‖ : ℂ)⁻¹) • φ = blockIsoVector (fun _ : Fin 1 => B) hN1 Y := by
     rw [blockIsoVector_sum_smul]
     ext s
     have h := fun j => congrArg (fun v : MPVSpace (Fin d) N => v s)
       (mpvState_eq_blockIsoVector (Aj := Aj) hι hdisj j hN1 hN0 fun _ => hN0)
     simp only [mpvState_apply] at h
-    rw [hφ]
     simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun j _ => by rw [h j]
+    rw [hφ, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by rw [h j, mul_assoc]
   -- `Y` vanishes outside the pairs of the blocks.
   have hYS : ∀ τ : Cfg (D * D) 1, virtualPairEquiv D (τ 0) ∉ blockPairs ι → Y τ = 0 := by
     intro τ hτ
@@ -125,41 +125,27 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
     simp only [EuclideanSpace.equiv, mpvFamily, List.ofFn_succ, Fin.isValue, List.ofFn_zero,
       List.prod_cons, List.prod_nil, mul_one, PiLp.continuousLinearEquiv_symm_apply,
       PiLp.toLp_apply, hX j, trace_zero, mul_zero]
-  have hnorm : ‖φ‖ = ‖Y‖ := by
-    rw [hφY]
-    exact norm_blockIsoVector_of_isInjectiveOn hN1 (S := fun _ => (blockPairs ι : Set _))
-      (fun _ => hinj) Y fun τ ⟨k, hk⟩ => hYS τ (by rwa [Subsingleton.elim k 0] at hk)
-  have hY0 : ‖Y‖ ≠ 0 := by rw [← hnorm]; exact norm_ne_zero_iff.2 hφ0
+  have hY1 : ‖Y‖ = 1 := by
+    rw [← norm_blockIsoVector_of_isInjectiveOn hN1 (S := fun _ => (blockPairs ι : Set _))
+      (fun _ => hinj) Y fun τ ⟨k, hk⟩ => hYS τ (by rwa [Subsingleton.elim k 0] at hk), ← hφY]
+    exact norm_smul_inv_norm hφ0
   set e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
     (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
   have he : ∀ p, e p = fun _ => finProdFinEquiv (p.2, p.1) := fun p => rfl
-  refine ⟨fun p => ((‖Y‖ : ℂ)⁻¹) * Y (e p), ?_, ?_, ?_⟩
-  · have hY2 : ∑ τ, star (Y τ) * Y τ = ((‖Y‖ ^ 2 : ℝ) : ℂ) := by
-      rw [EuclideanSpace.norm_sq_eq, ofReal_sum_norm_sq]
-    have hsum : ∑ p, star (Y (e p)) * Y (e p) = ∑ τ, star (Y τ) * Y τ :=
-      e.sum_comp fun τ => star (Y τ) * Y τ
-    calc ∑ p, star (((‖Y‖ : ℂ)⁻¹) * Y (e p)) * (((‖Y‖ : ℂ)⁻¹) * Y (e p))
-        = ((‖Y‖ : ℂ)⁻¹) ^ 2 * ∑ p, star (Y (e p)) * Y (e p) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun p _ => ?_
-          simp only [star_mul', star_inv₀, Complex.star_def, Complex.conj_ofReal]
-          ring
-      _ = 1 := by
-          rw [hsum, hY2]
-          push_cast
-          field_simp
+  refine ⟨fun p => Y (e p), ?_, ?_, ?_⟩
+  · rw [e.sum_comp fun τ => star (Y τ) * Y τ, ← ofReal_sum_norm_sq, ← EuclideanSpace.norm_sq_eq,
+      hY1, one_pow, Complex.ofReal_one]
   · intro c hc k
     rw [Subsingleton.elim k 0]
     by_contra hk
     apply hc
     simp only [pairFamilyState, Fin.prod_univ_one]
     have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-    rw [h1, hYS, mul_zero]
+    rw [h1, hYS]
     simpa [e, virtualPairEquiv] using hk
-  · have hpair : pairFamilyVector (fun _ => fun p => ((‖Y‖ : ℂ)⁻¹) * Y (e p)) =
-        ((‖Y‖ : ℂ)⁻¹) • Y := by
+  · have hpair : pairFamilyVector (fun _ => fun p => Y (e p)) = Y := by
       ext τ
-      rw [pairFamilyVector_apply, PiLp.smul_apply, smul_eq_mul]
+      rw [pairFamilyVector_apply]
       simp only [pairFamilyState, Fin.prod_univ_one]
       have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
       have hτ : e ((finProdFinEquiv.symm (τ 0)).2, (finProdFinEquiv.symm (τ 0)).1) = τ := by
@@ -167,7 +153,7 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
         rw [Subsingleton.elim k 0, he]
         simp only [Prod.mk.eta, Equiv.apply_symm_apply]
       rw [h1, hτ]
-    rw [blockIsometryState_eq_blockIsoVector, hpair, blockIsoVector_smul, ← hφY, hnorm]
+    rw [blockIsometryState_eq_blockIsoVector, hpair, hφY]
 
 /-! ### The choice of the block length -/
 

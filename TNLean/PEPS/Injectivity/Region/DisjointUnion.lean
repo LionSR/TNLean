@@ -160,80 +160,24 @@ theorem ThreeBlockGeometry.complCoeff_combination_eq_zero
     ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
         c bdry • g.threeBlockComplCoeff bdry σcompl bβ = 0 := by
   classical
-  -- The σblue-function obtained by `c`-combining the fused host weights.
-  set F : RegionPhysicalConfig (V := V) (d := d) g.blue → ℂ :=
-    fun σblue => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-      c bdry • regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-        (g.complPhysical σblue σcompl) with hF
-  -- The host annihilation makes `F` vanish identically.
-  have hFzero : F = 0 := by
+  -- Scaled by the blue interior bond product, the vanishing host combination is the
+  -- complement-coupling combination of the blue blocked-region weights.
+  have hblue0 : regionBlockedTensorMap (G := G) A g.blue
+      (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
+        c bdry • g.threeBlockComplCoeff bdry σcompl bβ') = 0 := by
     funext σblue
-    rw [hF]
-    have := congrFun hc (g.complPhysical σblue σcompl)
-    simpa [Finset.sum_apply, Pi.smul_apply] using this
-  -- Scaling `F` by the blue interior bond product is the complement-coupling
-  -- combination of the blue blocked-region weights.
-  have hbluefac :
-      (regionInteriorBondProd (G := G) A g.blue : ℂ) • F =
-        regionBlockedTensorMap (G := G) A g.blue
-          (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • g.threeBlockComplCoeff bdry σcompl bβ') := by
-    rw [hF]
-    funext σblue
-    rw [Pi.smul_apply, regionBlockedTensorMap_apply]
-    -- Distribute the bond multiple through the `c`-combination and apply the blue
-    -- smul-factorization to each fused host weight.
-    rw [Finset.smul_sum]
-    rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          (regionInteriorBondProd (G := G) A g.blue : ℂ) •
-            c bdry • regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-              (g.complPhysical σblue σcompl)) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          c bdry • ((regionInteriorBondProd (G := G) A g.blue : ℂ) •
-            regionBlockedWeight (G := G) A (Finset.univ \ g.red) bdry
-              (g.complPhysical σblue σcompl)) from
-        Finset.sum_congr rfl (fun bdry _ => by rw [smul_comm])]
-    rw [show (∑ μ : RegionBoundaryConfig (G := G) A g.blue,
-          (fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • g.threeBlockComplCoeff bdry σcompl bβ') μ •
-              regionBlockedWeight (G := G) A g.blue μ σblue) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-          c bdry • ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-            g.threeBlockComplCoeff bdry σcompl bβ' •
-              regionBlockedWeight (G := G) A g.blue bβ' σblue from ?_]
-    · refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      congr 1
-      rw [g.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue
-        bdry σblue σcompl]
-    · -- Beta-reduce, distribute the `bβ'`-sum out of each `c bdry` scalar, and swap
-      -- the `bdry`/`bβ'` summation order.
-      simp only []
-      rw [show (∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            c bdry • ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-              g.threeBlockComplCoeff bdry σcompl bβ' •
-                regionBlockedWeight (G := G) A g.blue bβ' σblue) =
-          ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-            ∑ bβ' : RegionBoundaryConfig (G := G) A g.blue,
-              (c bdry * g.threeBlockComplCoeff bdry σcompl bβ') •
-                regionBlockedWeight (G := G) A g.blue bβ' σblue from
-        Finset.sum_congr rfl (fun bdry _ => by
-          rw [Finset.smul_sum]
-          exact Finset.sum_congr rfl (fun bβ' _ => by rw [smul_smul]))]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bβ' _ => ?_)
-      rw [Finset.sum_smul]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      simp only [smul_eq_mul, mul_assoc]
-  -- The left side is zero, so the blue blocked map kills the complement coupling row;
-  -- injectivity of the blue block forces that row to vanish.
-  rw [hFzero, smul_zero] at hbluefac
-  have hrow := regionBlockedTensorMap_injective_of_injective (G := G) A g.blue
-    (hblue)
-    (a₁ := fun bβ' => ∑ bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red),
-      c bdry • g.threeBlockComplCoeff bdry σcompl bβ')
-    (a₂ := 0) (by rw [← hbluefac, map_zero])
-  have := congrFun hrow bβ
-  simpa using this
+    have h := congrArg ((regionInteriorBondProd (G := G) A g.blue : ℂ) • ·)
+      (congrFun hc (g.complPhysical σblue σcompl))
+    simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, smul_zero, Finset.smul_sum] at h
+    rw [regionBlockedTensorMap_apply, Pi.zero_apply, ← h]
+    simp only [Finset.sum_smul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun bdry _ => ?_
+    rw [smul_comm, g.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue
+      bdry σblue σcompl, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun bβ' _ => smul_assoc _ _ _
+  exact congrFun (regionBlockedTensorMap_injective_of_injective (G := G) A g.blue hblue
+    (hblue0.trans (map_zero _).symm)) bβ
 
 /-! ### The blue/red crossing multiplicity collapse of the complement coupling
 
