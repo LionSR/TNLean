@@ -14,6 +14,7 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
+import TNLean.MPS.MPDO.BNTSectors.BNTSectorCommutingFamily
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
@@ -27,7 +28,8 @@ This file supplies the local-support implication from orthogonally supported
 commuting bond products to the entropy decomposition for a finite direct sum, and
 concludes that a simple tensor in GSNNCH form with zero correlation length
 saturates the area law
-(`MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL`).
+(`MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL`). With the converse this is the equivalence of
+conditions (ii) and (iii) of Theorem 4.9 (`MPOTensor.isSAL_iff_hasGSNNCHForm_of_isSourceZCL`).
 
 ## References
 
@@ -184,5 +186,32 @@ theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
       by simpa using hsum N hN⟩)
     (fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s)
     (fun s ↦ commonWeightAbsorbedBasis_isSourceZCL M S rfl X hEq hZCL hWeight s (hnonNil s))
+
+/-- **Saturation of the area law is equivalent to the GSNNCH form for a simple matrix product
+density operator tensor with zero correlation length.** The hypotheses on `M` are those of
+`isSAL_of_hasGSNNCHForm_of_isSourceZCL`.
+
+Source: arXiv:1606.00608, Theorem 4.9, (ii) ⇔ (iii), lines 851--893. -/
+theorem isSAL_iff_hasGSNNCHForm_of_isSourceZCL
+    (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
+    (hTotal : S.totalDim = D)
+    (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
+    (hEq : ∀ i : Fin d × Fin d,
+      M i =
+        cast (by rw [hTotal] :
+            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
+              Matrix (Fin D) (Fin D) ℂ)
+          ((MPSTensor.globalGaugeOfBlocks X :
+                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+            S.toTensor i *
+            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
+                GL (Fin S.totalDim) ℂ) :
+              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hnonNil : ∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j)))
+    (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
+    (hMPDO : IsMPDO M) (hZCL : IsSourceZCL M) :
+    IsSAL M ↔ HasGSNNCHForm M :=
+  ⟨fun h ↦ hasGSNNCHForm_of_isSAL_of_isSourceZCL M S hTotal X hEq hnonNil hSpan h hZCL,
+    isSAL_of_hasGSNNCHForm_of_isSourceZCL M S hTotal X hEq hnonNil hSpan hMPDO hZCL⟩
 
 end MPOTensor

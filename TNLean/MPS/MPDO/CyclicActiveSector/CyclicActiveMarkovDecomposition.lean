@@ -698,7 +698,7 @@ Proposition C.8 (`3to4`), lines 1569--1594, and Proposition `4to2`, lines
 theorem isSAL_iff_nonempty_commutingForm (K : MPOTensor d D)
     (hK : Kraus.IsInjective K) (hZCL : IsSourceZCL K) :
     IsSAL K ↔ Nonempty (CommutingForm K) :=
-  ⟨nonempty_commutingForm_of_isSAL K hK, fun ⟨data⟩ ↦
+  ⟨fun h ↦ (exists_commutingForm_mpo_eq_product_of_isSAL K hK h).nonempty, fun ⟨data⟩ ↦
     data.isSAL_of_isSourceZCL hK hZCL⟩
 
 end MPOTensor

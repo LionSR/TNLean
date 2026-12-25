@@ -437,7 +437,6 @@
     \label{thm:mpdo_eta_coherent_positive_choice_recurrent}
     \lean{MPOTensor.exists_vertexPhase_smul_posSemidef}
     \lean{MPOTensor.exists_rephased_inverseMapPhysicalSectorFactorization}
-    \lean{MPOTensor.nonempty_commutingForm_of_recurrentSupport}
     \leanok
     \uses{def:mpdo_physical_sector_rephasing, def:mpdo_eta_recurrent_support,
         lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
@@ -450,9 +449,7 @@
     Consequently, if the neighboring operators arise from the inverse-map
     physical-sector factorization of an injective MPDO and its nonzero
     support is recurrent, the tensor admits a physical-sector factorization
-    all of whose neighboring operators are positive semidefinite. This
-    factorization determines the positive commuting nearest-neighbor product
-    structure of Proposition~C.8.
+    all of whose neighboring operators are positive semidefinite.
 
     This is a scope-restricted result. Recurrence is not a hypothesis of
     Lemma~C.4 in
@@ -467,8 +464,7 @@
 \begin{proof}
     \leanok
     \uses{lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
-        thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing,
-        thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+        thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing}
     For a nonzero edge, choosing a directed return path and closing it with the
     edge yields a cyclic tensor product whose positive rescaling gives a scalar
     making the edge operator positive; retaining its unit-modulus part defines
@@ -480,8 +476,7 @@
     $\kappa_{k,h}=z_k^{-1}z_h$ on every nonzero edge. Zero edge operators are
     already positive semidefinite. Finally, reciprocal rephasing of the left
     and right sector tensors multiplies each neighboring operator by this
-    phase and preserves the physical-slice factorization. The conditional
-    $\eta$-local construction then gives the positive commuting product data.
+    phase and preserves the physical-slice factorization.
 \end{proof}
 
 \begin{lemma}[Coherent positive choice of the neighboring operators]%

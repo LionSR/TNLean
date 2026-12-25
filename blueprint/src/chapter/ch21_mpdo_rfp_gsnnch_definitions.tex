@@ -347,39 +347,6 @@ without sector projections.
     (Theorem~\ref{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}).
 \end{proof}
 
-\begin{lemma}[SAL gives orthogonally supported BNT sector products]
-    \label{thm:mpdo_bnt_sector_sal_commuting_family}
-    \lean{MPOTensor.nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL}
-    \leanok
-    \uses{thm:mpdo_bnt_sector_projection_resolution,def:mpdo_orthogonal_commuting_sector_family}
-    Suppose that the BNT physical projectors $P_x$ have been selected and
-    that every common-weight-absorbed representative $\mathcal K_x$
-    satisfies SAL. Then there are positive two-site bonds $B^{(x)}$ forming an
-    orthogonally supported family of commuting sector products such that the
-    projections $P_x$ are pairwise orthogonal,
-    \begin{align}
-        (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
-         & =B^{(x)},
-        \notag
-    \end{align}
-    all cyclic translates of each $B^{(x)}$ commute pairwise, and, for every
-    $N\geq2$, there is $a_{x,N}>0$ with
-    \begin{align}
-        \rho^{(N)}(\mathcal K_x)
-         & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_sal_orthogonal_supports_commuting_family,thm:mpdo_bnt_sector_projection_resolution}
-    The representatives are injective and absorbed by their projectors
-    (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}), and
-    $P_xP_y=0$ for $x\ne y$ by the construction of the projectors. Apply
-    Lemma~\ref{thm:mpdo_sal_orthogonal_supports_commuting_family}; its bonds
-    realize $\mathcal K_x$ with $a_{x,N}=1$.
-\end{proof}
-
 \begin{lemma}[Orthogonal commuting sector products give the GSNNCH form]
     \label{thm:mpdo_orthogonal_commuting_sectors_gsnnch}
     \lean{MPOTensor.OrthogonalCommutingSectorFamily.toGSNNCHData_sectorProduct}
@@ -809,31 +776,57 @@ without sector projections.
     copy numbers $n_x$ after the common weights have been absorbed.
 \end{proof}
 
-\begin{corollary}[Sectorwise SAL gives the BNT GSNNCH form]
-    \label{cor:mpdo_bnt_sector_sal_gsnnch}
-    \lean{MPOTensor.hasGSNNCHForm_of_bntSectorSAL}
+% Source: arXiv:1606.00608, Theorem 4.9, (ii) => (iii), lines 851--893, and
+% Appendix C.2, Case II, lines 1628--1797.
+\begin{theorem}[SAL with zero correlation length gives the GSNNCH form]
+    \label{thm:mpdo_simple_sal_zcl_gsnnch}
+    \lean{MPOTensor.exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL,
+        MPOTensor.hasGSNNCHForm_of_isSAL_of_isSourceZCL}
     \leanok
-    \uses{def:same_mpv2_pos,thm:mpdo_bnt_sector_sal_commuting_family,cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}
-    Let $M$ be an MPO tensor and let its BNT canonical form have normal
-    representatives $A_x$, copy numbers $n_x$, and copy-independent weights
-    $\mu_x$. With $\mathcal K_x=\mu_xA_x$, assume that this canonical form
-    generates the same matrix product vectors as $M$ at every positive length,
-    or equivalently, for every $N>0$,
-    \begin{align}
-        \rho^{(N)}(M)
-         & =\sum_x n_x\rho^{(N)}(\mathcal K_x).
-        \notag
-    \end{align}
-    Under the BNT projector-selection hypotheses, if every $\mathcal K_x$
-    satisfies SAL, then $M$ has the source GSNNCH form with the BNT sectors as
-    outer sectors and the copy numbers $n_x$ as natural multiplicities.
+    \uses{def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal,def:mpdo_orthogonal_commuting_sector_family}
+    Let $M$ be in canonical form, up to a block-diagonal gauge, with basis of
+    normal tensors $A_s$, copy numbers $n_s$ and nonzero weights. Suppose that
+    $M$ is simple, that is, the physical-trace transfer of every $A_s$ is not
+    nilpotent, and that the one-letter tuples $(A_s^i)_s$ span the product of
+    the block matrix algebras, as they do after blocking. If $M$ satisfies SAL
+    and has zero correlation length, then all copies of $A_s$ have one weight
+    $\mu_s$, the tensors $\mu_sA_s$ have an orthogonally supported family of
+    commuting sector products, and $M$ has the form of
+    Definition~\ref{def:mpdo_source_gsnnch} at every length, with sectors $s$
+    and multiplicities $n_s$. This is the implication from (ii) to (iii) in
+    \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent,thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_bnt_sector_projection_resolution,thm:mpdo_absorbed_bnt_sector_sal,thm:mpdo_sal_orthogonal_supports_commuting_family,cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}
+    Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    gives the common weights. The Markov decomposition of the three-site
+    marginal gives pairwise orthogonal one-site projections $P_s$ that absorb
+    $K_s=\mu_sA_s$ on both sides, and $K_s$ is injective
+    (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}). Every $K_s$
+    satisfies SAL by Lemma~\ref{thm:mpdo_absorbed_bnt_sector_sal}. Now apply
+    Lemma~\ref{thm:mpdo_sal_orthogonal_supports_commuting_family} and then
+    Lemma~\ref{cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}.
+\end{proof}
+
+\begin{corollary}[SAL is equivalent to the GSNNCH form for simple tensors]
+    \label{cor:mpdo_simple_sal_iff_gsnnch}
+    \lean{MPOTensor.isSAL_iff_hasGSNNCHForm_of_isSourceZCL}
+    \leanok
+    \uses{def:mpdo,def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal}
+    Let $M$ generate matrix product density operators, be in canonical form up
+    to a block-diagonal gauge, and be simple, and let the one-letter tuples of
+    its basis of normal tensors span the product of the block matrix algebras.
+    If $M$ has zero correlation length, then $M$ satisfies SAL if and only if
+    it has the form of Definition~\ref{def:mpdo_source_gsnnch} at every length.
+    This is the equivalence of (ii) and (iii) in
+    \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}.
 \end{corollary}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:mpdo_bnt_sector_sal_commuting_family} gives the
-    orthogonally supported commuting sector products, and
-    Lemma~\ref{cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch} then
-    concludes.
+    \uses{thm:mpdo_simple_sal_zcl_gsnnch,thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
+    Combine Theorems~\ref{thm:mpdo_simple_sal_zcl_gsnnch}
+    and~\ref{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}.
 \end{proof}
 
 \begin{lemma}[Cyclic-shift action on an embedded local operator]
