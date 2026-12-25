@@ -132,7 +132,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
   refine Finset.sum_eq_zero fun i _ => ?_
   exact ManyBody.Interaction.mem_zeroSpace_iff.mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace
-      (toTensorFromBlocks (μ := μ) A) (NeZero.pos N) hLN
+      (toTensorFromBlocks (μ := μ) A) hLN
       ((chainGroundSpace_block_le_toTensorFromBlocks μ A (hμ j) hLN)
         (mpv_mem_chainGroundSpace (A j) L N hLN))) i
 

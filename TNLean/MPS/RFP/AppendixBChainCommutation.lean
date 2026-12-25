@@ -204,9 +204,9 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
     HasParentHamiltonianGroundSpaceSpanning A 2 (fun _ : Fin 1 ↦ A) := by
   have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
-  intro N hN
+  intro N _ hN
   have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT.isNormal hRFP
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega) (by omega),
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega),
     chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega),
     ← iSup_mpvSubmodule_eq_bntMPSVectorSpan (fun _ : Fin 1 ↦ A) N]
   simp

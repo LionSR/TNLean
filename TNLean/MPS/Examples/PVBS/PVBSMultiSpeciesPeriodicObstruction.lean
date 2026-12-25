@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
 import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
 
 /-!
@@ -198,37 +199,15 @@ def IsRingSpinWaveCfg (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : Prop :=
     (∀ k : Fin n, k.val ≠ 0 →
       (univ.filter fun s : Fin (n + 1) => σ s = k.succ).card = 1)
 
-private theorem isRingSpinWaveCfg_ne_zero (hn : 2 ≤ n) {σ : Cfg (n + 1) (n + 1)}
-    (hσ : IsRingSpinWaveCfg hn σ) (s : Fin (n + 1)) : σ s ≠ 0 := by
-  let F (i : Fin n) : Finset (Fin (n + 1)) := univ.filter fun x : Fin (n + 1) => σ x = i.succ
-  have hdisj : Set.PairwiseDisjoint (Set.univ : Set (Fin n)) F := fun i _ j _ hij =>
-    Finset.disjoint_left.mpr fun x hxi hxj =>
-      hij (Fin.succ_injective n ((Finset.mem_filter.mp hxi).2.symm.trans
-        (Finset.mem_filter.mp hxj).2))
-  have hUcard : (univ.biUnion F).card = n + 1 := by
-    rw [Finset.card_biUnion (fun i _ j _ hij => hdisj trivial trivial hij)]
-    let sp0 : Fin n := ⟨0, by omega⟩
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ sp0),
-      show (F sp0).card = 2 from hσ.1,
-      Finset.sum_congr rfl fun k hk => hσ.2 k (fun h => (Finset.mem_erase.mp hk).1 (Fin.ext h)),
-      Finset.sum_const, smul_eq_mul, mul_one, Finset.card_erase_of_mem (Finset.mem_univ sp0),
-      Finset.card_univ, Fintype.card_fin]
-    omega
-  have heq : univ.biUnion F = univ :=
-    Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [hUcard])
-  have hs_mem : s ∈ univ.biUnion F := heq ▸ Finset.mem_univ s
-  obtain ⟨i, _, hsi⟩ := Finset.mem_biUnion.mp hs_mem
-  rw [(Finset.mem_filter.mp hsi).2]; exact Fin.succ_ne_zero i
+/-- On the ring of `n + 1` sites no site is left over, and the configurations are those of the edge
+spin wave. -/
+private theorem isRingSpinWaveCfg_iff (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) :
+    IsRingSpinWaveCfg hn σ ↔ IsSpinWaveCfg hn σ :=
+  ⟨fun h => ⟨fun s hs => absurd s.isLt (by omega), h⟩, fun h => h.2⟩
 
 private theorem isRingSpinWaveCfg_swap_iff (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1))
     (a b : Fin (n + 1)) : IsRingSpinWaveCfg hn (σ ∘ swap a b) ↔ IsRingSpinWaveCfg hn σ := by
-  have hcard (c : Fin (n + 1)) :
-      (univ.filter fun x : Fin (n + 1) => (σ ∘ swap a b) x = c).card =
-        (univ.filter fun x : Fin (n + 1) => σ x = c).card :=
-    Finset.card_bij (fun x _ => swap a b x) (fun _ hx => by simpa using hx)
-      (fun _ _ _ _ h => (swap a b).injective h)
-      (fun y hy => ⟨swap a b y, by simpa using hy, by simp⟩)
-  simp only [IsRingSpinWaveCfg, hcard]
+  simpa only [isRingSpinWaveCfg_iff] using isSpinWaveCfg_swap_iff hn σ a.isLt b.isLt
 
 open Classical in
 /-- The amplitude of a ring spin-wave configuration, given by the pair sine at the two positions of
@@ -293,38 +272,18 @@ private theorem pvbsLocalStep_uniform_one {c : ℂ} (hc : c ≠ 0) {a b : Fin (n
 
 /-- `pvbsMultiRingSpinWave n hn` is nonzero for every `n ≥ 2`. -/
 theorem pvbsMultiRingSpinWave_ne_zero (hn : 2 ≤ n) : pvbsMultiRingSpinWave n hn ≠ 0 := by
-  let sp0 : Fin n := ⟨0, by omega⟩
-  let σ₀ : Cfg (n + 1) (n + 1) := fun j =>
-    if j.val = 0 then sp0.succ
-    else if hj : j.val < n then (⟨j.val, hj⟩ : Fin n).succ else sp0.succ
-  have hF0 : (univ.filter fun s : Fin (n + 1) => σ₀ s = sp0.succ) =
-      {⟨0, by omega⟩, ⟨n, by omega⟩} := by
-    ext s; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton, σ₀]
-    split_ifs with h0 hlt
-    · simp [Fin.ext_iff, h0]
-    · constructor
-      · intro h; exfalso; have := congrArg Fin.val h; simp only [Fin.val_succ, sp0] at this; omega
-      · rintro (h | h) <;> (have := congrArg Fin.val h; dsimp at this; omega)
-    · have hs := s.isLt; simp only [Fin.ext_iff, true_iff]; right; omega
-  have hσ₀ : IsRingSpinWaveCfg hn σ₀ := by
-    refine ⟨by rw [hF0, Finset.card_pair (Fin.ne_of_val_ne (by dsimp; omega))], fun k hk => ?_⟩
-    rw [show (univ.filter fun s : Fin (n + 1) => σ₀ s = k.succ) = {⟨k.val, by omega⟩} by
-      ext s; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, σ₀]
-      split_ifs with h0 hlt
-      · exact ⟨fun h => absurd (congrArg Fin.val (Fin.succ_injective n h)).symm hk,
-          fun h => absurd (congrArg Fin.val h ▸ h0) hk⟩
-      · simp only [Fin.ext_iff, Fin.val_succ]; omega
-      · have hs := s.isLt; have hk' := k.isLt
-        exact ⟨fun h => absurd (congrArg Fin.val (Fin.succ_injective n h)).symm hk,
-          fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩]
-    exact Finset.card_singleton _
+  obtain ⟨σ₀, h, hF0⟩ := exists_isSpinWaveCfg hn (le_refl (n + 1))
+  have hσ₀ := (isRingSpinWaveCfg_iff hn σ₀).mpr h
+  have hmem (s : Fin (n + 1)) (hs : s ∈ ({⟨0, by omega⟩, ⟨n, by omega⟩} : Finset (Fin (n + 1)))) :
+      σ₀ s = (⟨0, by omega⟩ : Fin n).succ := by
+    rw [← hF0] at hs
+    exact (Finset.mem_filter.mp hs).2
   intro h0
   have hval := congrArg (fun v : MSpace n (n + 1) => v σ₀) h0
   simp only [pvbsMultiRingSpinWave, WithLp.ofLp_toLp, hσ₀, ↓reduceIte, PiLp.zero_apply] at hval
   have hne0n : (⟨0, by omega⟩ : Fin (n + 1)) ≠ ⟨n, by omega⟩ := Fin.ne_of_val_ne (by dsimp; omega)
   rw [pvbsRingSpinWaveAmp_eq_pairSin hn hσ₀ hne0n
-    (by simp [σ₀, sp0]) (by simp [σ₀, sp0, show n ≠ 0 by omega])] at hval
+    (hmem _ (by simp)) (hmem _ (by simp))] at hval
   exact (pvbsRingPairSin_pos hne0n).ne' (Complex.ofReal_eq_zero.mp hval)
 
 /-- **Exact zero-vacuum periodic ring spin-wave eigenvector at `N = n + 1` (`n ≥ 2`).**
@@ -376,35 +335,17 @@ theorem toEuclideanLin_pvbsMultiRing_spinWave_exact_eigenvector (hn : 2 ≤ n) {
           else (pvbsRingPairSin (n + 1) u v -
             pvbsRingPairSin (n + 1) (swap s t u) (swap s t v)) / 2 : ℝ) : ℂ)
       rw [hΨσ, hΨsw]
-      have hs0 : σ s ≠ 0 := isRingSpinWaveCfg_ne_zero hn hσ s
-      have ht0 : σ t ≠ 0 := isRingSpinWaveCfg_ne_zero hn hσ t
+      have hσ' := (isRingSpinWaveCfg_iff hn σ).mp hσ
+      have hs0 : σ s ≠ 0 := isSpinWaveCfg_ne_zero_of_lt hn le_rfl hσ' s.isLt
+      have ht0 : σ t ≠ 0 := isSpinWaveCfg_ne_zero_of_lt hn le_rfl hσ' t.isLt
       by_cases hst_eq : σ s = σ t
-      · have hsp0 : σ s = (⟨0, by omega⟩ : Fin n).succ := by
-          obtain ⟨k, hk⟩ := Fin.exists_succ_eq.mpr hs0
-          by_cases hk0 : k.val = 0
-          · rw [← hk, show k = ⟨0, by omega⟩ from Fin.ext hk0]
-          · exfalso
-            have hc1 := hσ.2 k hk0
-            have h1 : s ∈ univ.filter fun z : Fin (n + 1) => σ z = k.succ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk.symm⟩
-            have h2 : t ∈ univ.filter fun z : Fin (n + 1) => σ z = k.succ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, hst_eq.symm.trans hk.symm⟩
-            have hge2 : 2 ≤ (univ.filter fun z : Fin (n + 1) => σ z = k.succ).card := by
-              rw [← Finset.card_pair hst]
-              exact Finset.card_le_card
-                (Finset.insert_subset h1 (Finset.singleton_subset_iff.mpr h2))
-            omega
+      · have hsp0 := hσ'.eq_first_of_eq hst hs0 hst_eq
         have hsF : s ∈ ({u, v} : Finset _) :=
           hF ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsp0⟩
         have htF : t ∈ ({u, v} : Finset _) :=
           hF ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hst_eq.symm.trans hsp0⟩
         rw [Finset.mem_insert, Finset.mem_singleton] at hsF htF
-        have hpair : (s = u ∧ t = v) ∨ (s = v ∧ t = u) := by
-          rcases hsF with rfl | rfl <;> rcases htF with h2 | h2
-          · exact absurd h2.symm hst
-          · exact Or.inl ⟨rfl, h2⟩
-          · exact Or.inr ⟨rfl, h2⟩
-          · exact absurd h2.symm hst
+        have hpair : (s = u ∧ t = v) ∨ (s = v ∧ t = u) := by grind
         simp only [pvbsLocalStep, hst_eq, ↓reduceIte, ht0, hpair]
       · have hnot : ¬ ((s = u ∧ t = v) ∨ (s = v ∧ t = u)) := by
           rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
