@@ -151,9 +151,13 @@ algebras (s); [525] MERA with disentanglers in every layer are defined; their ef
 **644–1069.** [817, 834] boundary states of operator-injective PEPS; [918] circuits and gapped
 paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated quantum-double
 circuit (s); [1048] infinitely divisible channels, one direction. Proved after the table was made:
-[876] and, for models with commuting terms, [1020] zero correlation length with the ground-space
-projector, `ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute` and
-`MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq` ✓.
+[876] zero correlation length with the ground-space projector for commuting terms,
+`ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute` and
+`MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq` ✓; [1020] \(\langle AB\rangle=\langle
+A\rangle\langle B\rangle\) in the ground states of commuting terms if \(PAP=zP\),
+`ManyBody.Interaction.dotProduct_mul_mulVec_eq_mul_of_commute` ✓, which covers the models of the
+source only where this condition is known: the quantum doubles
+(`TNLean.PEPS.exists_compression_quantumDoubleKInteraction`), not the string nets.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,

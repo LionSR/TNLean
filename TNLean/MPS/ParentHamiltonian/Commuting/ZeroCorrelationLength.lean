@@ -132,8 +132,8 @@ variable {d D : ℕ}
 
 /-- **Zero correlation length of a commuting parent Hamiltonian.** Let the terms of the parent
 Hamiltonian of a matrix product state on a ring commute, as for a renormalization fixed point. In
-every ground state `ψ` and for operators `A` on `D₁` and `B` on `D₂` the correlation `⟨A B⟩ - ⟨A P
-B⟩` vanishes if no window of `L` sites meets both regions, where `P` is the projection onto the
+every ground state `ψ` and for operators `A` on `D₁` and `B` on `D₂` the correlation
+`⟨A B⟩ - ⟨A P B⟩` vanishes if no window of `L` sites meets both regions, where `P` is the projection onto the
 ground space. Source: arXiv:2011.12127, lines 876--880. -/
 theorem IsCommutingParentHam.dotProduct_mul_mulVec_eq {M : MPSTensor d D} {L N : ℕ} [NeZero N]
     (h : IsCommutingParentHam M L N) {D₁ D₂ : Finset (Fin N)}
