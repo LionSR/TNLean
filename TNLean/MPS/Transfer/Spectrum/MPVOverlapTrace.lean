@@ -9,6 +9,7 @@ public import QICLean.Channel.TransferMatrix.Basic
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Kraus.MixedMap.Basic
 import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.TracePowers
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
@@ -172,6 +173,21 @@ section TraceDecay
 variable {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
 
 local notation "V" => Matrix (Fin D₁) (Fin D₂) ℂ
+
+/-- **Overlaps decay at the rate of the mixed transfer spectrum.** If every eigenvalue of the
+mixed transfer map `E_{XY} = ∑ᵢ Xⁱ ⊗ conj Yⁱ` has modulus at most `q`, then
+`|⟨φ_N(X)|φ_N(Y)⟩| ≤ D₁ D₂ qᴺ` for every `N`. The overlap is the trace of `E_{XY}ᴺ`, a power sum of
+eigenvalues, so Jordan blocks contribute no polynomial factor.
+
+arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii), eq. (S14):
+`|⟨v_j|v_{j'}⟩| = O(e^{-N/ξ_{jj'}})` with `ξ_{jj'} = -1/ln τ_max`; take `q = τ_max`. -/
+theorem norm_mpvOverlap_le_pow (X : MPTensor α (Fin D₁)) (Y : MPTensor α (Fin D₂))
+    {q : ℝ} (hq : ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM X Y) μ → ‖μ‖ ≤ q) (N : ℕ) :
+    ‖mpvOverlap X Y N‖ ≤ (D₁ * D₂ : ℕ) * q ^ N := by
+  have h := LinearMap.norm_trace_pow_le_of_spectrum_norm_le (Kraus.mixedMapLM X Y)
+    (fun z hz => hq z (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)) N
+  rwa [trace_mixedMapLM_rect_pow_eq_mpvOverlap, Module.finrank_matrix, Module.finrank_self,
+    mul_one, Fintype.card_fin, Fintype.card_fin] at h
 
 /-- If the rectangular mixed transfer map has spectral radius `< 1`, then `mpvOverlap → 0`. -/
 theorem mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one

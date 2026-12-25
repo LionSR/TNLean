@@ -14,6 +14,7 @@ import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Algebra.TracePowers
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Spectral.Radius.PowerDecay
@@ -342,6 +343,54 @@ theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.I
     ring
   rw [← Real.norm_eq_abs, ← Complex.norm_real, hc, mul_assoc]
   exact (htrace _).trans (mul_le_mul_of_nonneg_left (hT N) hK₄)
+
+/-- **Normalization at the exact rate.** In the setting of `exists_abs_norm_mpvState_sq_sub_one_le`,
+`|c_N² - 1| ≤ D² |λ₂|ᴺ` for every `N ≥ 1`. For `N ≥ 1`, `E_Aᴺ = P + (E_A - P)ᴺ` with `P` the
+fixed-point projection of trace one, so `c_N² - 1 = Tr (E_A - P)ᴺ` is a power sum of the
+eigenvalues of `E_A - P`, each of modulus at most `|λ₂|`. No Jordan factor enters.
+
+arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): `c_N = √(Tr E_A^N)` and
+`|c_N - 1| = O(e^{-N/ξ})`, where `e^{-1/ξ} = |λ₂|`. -/
+theorem abs_norm_mpvState_sq_sub_one_le_pow (A : MPSTensor d D) (hN : Kraus.IsNormal A)
+    (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {N : ℕ} (hN1 : 1 ≤ N) :
+    |‖mpvState A N‖ ^ 2 - 1| ≤ (D * D : ℕ) * ‖lam₂‖ ^ N := by
+  have htr' : σ.trace ≠ 0 := by simp [htr]
+  have : NeZero D := ⟨by rintro rfl; simp at htr⟩
+  have hNT := isNormalTensor_of_isNormal_leftCanonical A hN hA
+  have hpow := pow_eq_fixedPointProj_add_compl_pow (Kraus.mapLM A) htr'
+    (Kraus.isChannel_mapLM A hA).tp hfix hN1
+  have h := LinearMap.norm_trace_pow_le_of_spectrum_norm_le
+    (Kraus.mapLM A - fixedPointProj σ htr') (fun z hz =>
+      (norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj A hNT hA hσ htr' hfix hlam
+        (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)).2) N
+  have hc : (((‖mpvState A N‖ ^ 2 - 1 : ℝ)) : ℂ) = LinearMap.trace ℂ _
+      ((Kraus.mapLM A - fixedPointProj σ htr') ^ N) := by
+    rw [Complex.ofReal_sub, ofReal_norm_mpvState_sq, ← Kraus.mixedMapLM_self,
+      ← trace_mixedMapLM_rect_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, hpow, map_add,
+      fixedPointProj_trace]
+    push_cast; ring
+  rw [← hc, Complex.norm_real, Real.norm_eq_abs, Module.finrank_matrix, Module.finrank_self,
+    mul_one, Fintype.card_fin] at h
+  exact_mod_cast h
+
+/-- **Normalization at the exact rate, unsquared.** `|c_N - 1| ≤ D² |λ₂|ᴺ` for every `N ≥ 1`,
+since `|c - 1| ≤ |c² - 1|` for `c ≥ 0`.
+
+arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): `|c_N - 1| = O(e^{-N/ξ})`. -/
+theorem abs_norm_mpvState_sub_one_le_pow (A : MPSTensor d D) (hN : Kraus.IsNormal A)
+    (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {N : ℕ} (hN1 : 1 ≤ N) :
+    |‖mpvState A N‖ - 1| ≤ (D * D : ℕ) * ‖lam₂‖ ^ N := by
+  refine le_trans ?_ (abs_norm_mpvState_sq_sub_one_le_pow A hN hA hσ htr hfix hlam hN1)
+  have hc := norm_nonneg (mpvState A N)
+  rw [show ‖mpvState A N‖ ^ 2 - 1 = (‖mpvState A N‖ - 1) * (‖mpvState A N‖ + 1) by ring,
+    abs_mul]
+  exact le_mul_of_one_le_right (abs_nonneg _) (by rw [abs_of_nonneg (by positivity)]; linarith)
 
 /-- **A gap for a normal tensor.** For a normal left-canonical tensor `A` with `D ≥ 1` there is
 `0 < t < 1` bounding the moduli of the eigenvalues other than `1` of its transfer map
