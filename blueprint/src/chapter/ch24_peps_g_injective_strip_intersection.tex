@@ -17,18 +17,13 @@
     \leanok
     \uses{def:peps_mps_g_injective}
     If $A$ is $G$-injective for a representation $\rho$ of a finite
-    group on a finite-dimensional virtual space, then
-    $\rho(g)A^i\rho(g)^{-1}=A^i$ and, as in
+    group on a finite-dimensional virtual space, then, as in
     \cite[Definition~4.2 and Lemma~4.7]{Schuch2010PEPS} with the left
     inverse extended by group averaging, there is a linear map $L_A$
     from physical vectors to virtual operators such that
-    \[
-        L_A\mathcal P(A)=\sigma,\qquad
-        \sigma(X)=|G|^{-1}\sum_g\rho(g)X\rho(g)^{-1}.
-    \]
     \begin{tnmath}
         \[ \tn{ \rho(g) & A : up=i & \rho(g)^{-1} } = \tn{ A : up=i }\,, \qquad
-            \sigma(X) = \frac1{|G|}\sum_g \tn{ \rho(g) & X & \rho(g)^{-1} } \]
+            L_A\mathcal P(A)X = \sigma(X) = \frac1{|G|}\sum_g \tn{ \rho(g) & X & \rho(g)^{-1} }\,. \]
     \end{tnmath}
 \end{lemma}
 
@@ -51,29 +46,21 @@
     Let $A^i,B^j,C^k$ be operator-valued tensors on a common
     finite-dimensional virtual space $\mathcal V$, with independent
     physical alphabets. Write
-    \[
-        \mathcal G_{AB}
-        =\{(\operatorname{tr}[A^iB^jX])_{ij}:X\in\operatorname{End}\mathcal V\},
-        \qquad
-        \mathcal G_{BC}
-        =\{(\operatorname{tr}[B^jC^kX])_{jk}:X\in\operatorname{End}\mathcal V\}.
-    \]
     \begin{tnmath}
-        \[ \tn[trace]{ A : up=i & B : up=j & X } \in \mathcal G_{AB}, \qquad \tn[trace]{ B : up=j & C : up=k & X } \in \mathcal G_{BC} \]
+        \[ \mathcal G_{AB} = \Bigl\{ \tn[trace]{ A & B & X } : X\in\operatorname{End}\mathcal V \Bigr\}, \qquad
+            \mathcal G_{BC} = \Bigl\{ \tn[trace]{ B & C & X } : X\in\operatorname{End}\mathcal V \Bigr\}. \]
     \end{tnmath}
     Define $\mathcal L$ to consist of three-block vectors whose every
     fixed-$k$ slice belongs to $\mathcal G_{AB}$, and $\mathcal R$
     to consist of those whose every fixed-$i$ slice belongs to
     $\mathcal G_{BC}$. Leaving the unused physical factor unrestricted as in
-    \cite[Theorem~4.8]{Schuch2010PEPS} gives the local boundary spaces
-    \[
-        \mathcal L=\mathcal G_{AB}\otimes\mathcal P_C,
-        \qquad
-        \mathcal R=\mathcal P_A\otimes\mathcal G_{BC}.
-    \]
-    Their elements are, with arbitrary operators $M^k$ and $N^i$ on $\mathcal V$,
+    \cite[Theorem~4.8]{Schuch2010PEPS} gives the local boundary spaces, with arbitrary operators $M^k$ and $N^i$ on
+    $\mathcal V$,
     \begin{tnmath}
-        \[ \tn[trace]{ A : up=i & B : up=j & M : up=k } \in \mathcal L, \qquad \tn[trace]{ N : up=i & B : up=j & C : up=k } \in \mathcal R. \]
+        \begin{align*}
+            \mathcal L &= \mathcal G_{AB}\otimes\mathcal P_C = \Bigl\{ \tn[trace]{ A & B & M } \Bigr\}, &
+            \mathcal R &= \mathcal P_A\otimes\mathcal G_{BC} = \Bigl\{ \tn[trace]{ N & B & C } \Bigr\}.
+        \end{align*}
     \end{tnmath}
 \end{definition}
 
@@ -87,31 +74,19 @@
     Suppose a finite group acts on $\mathcal V$ through $\rho$, the
     middle and right blocks $B,C$ are $G$-injective, and the left block
     satisfies $\rho(g)A^i\rho(g)^{-1}=A^i$. Then
-    \[
-        \mathcal L\cap\mathcal R
-        =\{(\operatorname{tr}[A^iB^jC^kX])_{ijk}
-        :X\in\operatorname{End}\mathcal V\}.
-    \]
     \begin{tnmath}
-        \[ \tn[trace]{ A : up=i & B : up=j & C : up=k & X } \in \mathcal L\cap\mathcal R \]
+        \[ \mathcal L\cap\mathcal R = \Bigl\{ \tn[trace]{ A & B & C & X } : X\in\operatorname{End}\mathcal V \Bigr\}. \]
     \end{tnmath}
     In particular this holds when all three blocks are $G$-injective.
-    The endpoints may have different tensors and physical alphabets;
-    while this matrix-valued strip argument underlies
-    \cite[Theorems~4.8 and~5.4]{Schuch2010PEPS}, identifying an arbitrary
-    graph's regional open contractions with these strip maps is a
-    separate geometric step.
+    The endpoints may have different tensors and physical alphabets. This is the strip argument of
+    \cite[Theorems~4.8 and~5.4]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:peps_mps_g_injective_left_inverse_traces,lem:peps_mps_g_injective_averaged_left_inverse,lem:peps_mps_g_injective_twirl,thm:peps_mps_g_injective_concatenation}
-    A vector in the intersection has representations
-    $\psi_{ijk}=\operatorname{tr}[A^iB^jM^k]
-        =\operatorname{tr}[N^iB^jC^k]$.
-    The two boundary tensors $M,N$ and the common boundary $X$ give
+    For a vector in the intersection,
     \begin{tnmath}
-        \[ \tn[trace]{ A : up=i & B : up=j & M : up=k } = \tn[trace]{ N : up=i & B : up=j & C : up=k }
-            = \tn[trace]{ A : up=i & B : up=j & C : up=k & X } \]
+        \[ \tn[trace]{ A : up=i & B : up=j & M : up=k } = \tn[trace]{ N : up=i & B : up=j & C : up=k }\,. \]
     \end{tnmath}
     Applying the left inverse of the middle-right block, where $L_C$ is
     the left inverse of $C$ and $\sigma$ is group averaging on virtual
@@ -121,11 +96,9 @@
         \qquad
         X=|G|\sum_k L_C|k\rangle\,\Delta\,\sigma(M^k).
     \]
-    The invariant middle-right tensor permits replacing $N^i$ by
-    $\sigma(N^i)$ in its trace pairing. Cyclicity of the trace then
-    gives the three-block representation:
+    The middle-right tensor is invariant, so that
     \begin{tnmath}
-        \[ \tn[trace]{ N & B & C } = \tn[trace]{ \sigma(N) & B & C } = \tn[trace]{ X & A & B & C } = \tn[trace]{ A & B & C & X } \]
+        \[ \tn[trace, gap=.6]{ N & B & C } = \tn[trace, gap=.6]{ \sigma(N) & B & C } = \tn[trace, gap=.6]{ X & A & B & C } = \tn[trace, gap=.6]{ A & B & C & X }. \]
     \end{tnmath}
     Conversely, a three-block
     boundary $X$ gives
