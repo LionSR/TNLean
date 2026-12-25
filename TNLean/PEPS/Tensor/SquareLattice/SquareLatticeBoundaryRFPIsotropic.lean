@@ -7,9 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Isotropic PEPS boundary row-transfer fixed points and exact dichotomy
@@ -66,7 +65,7 @@ Documented in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 @[expose] public section
 
-open scoped Matrix BigOperators Kronecker ComplexOrder
+open scoped Matrix BigOperators Kronecker ComplexOrder Matrix.Norms.Frobenius
 
 namespace TNLean
 namespace PEPS
@@ -75,26 +74,32 @@ variable {d D : ℕ}
 
 /-! ### Auxiliary Frobenius-trace, sum, and spectral identities -/
 
-private theorem eq_zero_of_trace_mul_conjTranspose_re_eq_zero {n : Type*} [Fintype n]
-    {M : Matrix n n ℂ} (hM : (M * Mᴴ).trace.re = 0) : M = 0 := by
-  rw [trace_mul_conjTranspose_eq_sum_normSq, Complex.ofReal_re] at hM
-  ext i j
-  have hi := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
-    Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _).mp hM i (Finset.mem_univ i)
-  exact Complex.normSq_eq_zero.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _).mp hi j
-      (Finset.mem_univ j))
+private theorem trace_mul_conjTranspose_re_nonneg {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
+    0 ≤ (X * Xᴴ).trace.re :=
+  (Complex.nonneg_iff.mp (Matrix.posSemidef_self_mul_conjTranspose X).trace_nonneg).1
 
-private theorem exists_unit_sq_eq {c : ℂ} (hc : Complex.normSq c = 1) :
-    ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ζ * ζ = c := by
-  obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq c (n := 2) (by norm_num)
-  refine ⟨ζ, ?_, by rw [← sq, hζ]⟩
-  have hns : Complex.normSq ζ = 1 := by
-    have h2 : Complex.normSq ζ * Complex.normSq ζ = 1 := by
-      rw [← Complex.normSq_mul, ← sq, hζ, hc]
-    nlinarith only [h2, Complex.normSq_nonneg ζ]
-  rw [Complex.normSq_eq_norm_sq] at hns
-  nlinarith only [hns, norm_nonneg ζ]
+/-- Equality in the Cauchy--Schwarz inequality for the trace form: if `X` and `Y` have Frobenius
+norm at most one and `|tr(X Y†)| = 1`, then `X = tr(X Y†) Y`. -/
+private theorem eq_trace_smul_of_norm_trace_eq_one {n : Type*} [Fintype n] {X Y : Matrix n n ℂ}
+    (hX : (X * Xᴴ).trace.re ≤ 1) (hY : (Y * Yᴴ).trace.re ≤ 1)
+    (h : ‖(X * Yᴴ).trace‖ = 1) : X = (X * Yᴴ).trace • Y := by
+  set μ := (X * Yᴴ).trace with hμ
+  have hYX : (Y * Xᴴ).trace = star μ := by
+    rw [hμ, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose]
+  have hμμ : μ * star μ = 1 := by simp [Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
+  have hexp : ((X - μ • Y) * (X - μ • Y)ᴴ).trace =
+      (X * Xᴴ).trace + (Y * Yᴴ).trace - 2 := by
+    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Matrix.sub_mul,
+      Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_sub, Matrix.trace_smul,
+      smul_eq_mul, hYX, ← hμ]
+    linear_combination ((Y * Yᴴ).trace - 2) * hμμ
+  have hnonneg := (Matrix.posSemidef_self_mul_conjTranspose (X - μ • Y)).trace_nonneg
+  have hre := congrArg Complex.re hexp
+  rw [Complex.sub_re, Complex.add_re, Complex.re_ofNat] at hre
+  refine sub_eq_zero.mp (Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp
+    (Complex.ext ?_ (Complex.nonneg_iff.mp hnonneg).2.symm))
+  exact le_antisymm (by rw [Complex.zero_re]; linarith) (Complex.nonneg_iff.mp hnonneg).1
 
 private theorem matrix_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (U M : Matrix n n ℂ) (hU : Uᴴ * U = 1) (N : ℕ) :
@@ -109,10 +114,6 @@ private theorem trace_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (U M : Matrix n n ℂ) (hU : Uᴴ * U = 1) (N : ℕ) :
     ((U * M * Uᴴ) ^ N).trace = (M ^ N).trace := by
   rw [matrix_pow_conj_unitary U M hU N, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
-
-private theorem sum_kronecker_left {ι m n : Type*} [Fintype ι]
-    (P : Matrix m m ℂ) (Q : ι → Matrix n n ℂ) : P ⊗ₖ (∑ i, Q i) = ∑ i, P ⊗ₖ Q i := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
 
 private theorem sum_perm_blocking {α : Type*} [Fintype α] [DecidableEq α]
     (p q : α × α) (g : α → α → α → α → α → ℂ) :
@@ -143,53 +144,36 @@ theorem isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_
     (B : Matrix (Fin D) (Fin D) ℂ)
     (hB_idem : B * B = B) (hB_tr : (B * Bᴴ).trace = 1) :
     Bᴴ = B ∧ B.trace = 1 ∧ ∀ N : ℕ, 0 < N → Complex.normSq ((B ^ N).trace) = 1 := by
-  let hBBh := Matrix.isHermitian_mul_conjTranspose_self B
-  let P := hBBh.supportProj
-  have hPh : Pᴴ = P := hBBh.supportProj_isHermitian.eq
-  have hPidem : P * P = P := hBBh.supportProj_idem
-  have hPB : P * B = B := Matrix.supportProj_mul_conjTranspose_mul_self B
-  have hBP : B * P = P := by
-    obtain ⟨W, hW⟩ := hBBh.exists_supportProj_eq_mul
-    calc B * P = B * (B * Bᴴ * W) := by rw [← hW]
-      _ = (B * B) * (Bᴴ * W) := by simp only [Matrix.mul_assoc]
-      _ = B * Bᴴ * W := by rw [hB_idem]; simp only [Matrix.mul_assoc]
-      _ = P := hW.symm
-  let R := P * B * (1 - P)
-  have hB_decomp : B = P + R := by
-    dsimp [R]; rw [hPB, Matrix.mul_sub, Matrix.mul_one, hBP, add_sub_cancel]
-  have hRP : R * Pᴴ = 0 := by
-    dsimp [R]; rw [hPh, Matrix.mul_assoc (P * B), Matrix.sub_mul, Matrix.one_mul, hPidem,
-      sub_self, Matrix.mul_zero]
-  have hPR : P * Rᴴ = 0 := by
-    simpa [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
-      congrArg Matrix.conjTranspose hRP
-  have hBB_decomp : B * Bᴴ = P + R * Rᴴ := by
-    rw [show B * Bᴴ = (P + R) * (P + R)ᴴ by rw [← hB_decomp], Matrix.conjTranspose_add,
-      Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, hPR, hRP, hPh, hPidem, add_zero, zero_add]
-  have htr_re : (1 : ℝ) = ((B * Bᴴ).rank : ℝ) + (R * Rᴴ).trace.re := by
-    have htr : (1 : ℂ) = ((B * Bᴴ).rank : ℂ) + (R * Rᴴ).trace := by
-      rw [← hB_tr, show (B * Bᴴ).trace = (P + R * Rᴴ).trace from congrArg Matrix.trace hBB_decomp,
-        Matrix.trace_add, hBBh.supportProj_trace]
-    simpa only [Matrix.rank_self_mul_conjTranspose, Complex.one_re, Complex.add_re,
-      Complex.natCast_re] using congrArg Complex.re htr
-  have hR_nonneg : 0 ≤ (R * Rᴴ).trace.re := by
-    rw [trace_mul_conjTranspose_eq_sum_normSq, Complex.ofReal_re]
-    exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _
-  have hrank_ne_zero : (B * Bᴴ).rank ≠ 0 := by
-    intro h0
-    have hP0 : P = 0 := eq_zero_of_trace_mul_conjTranspose_re_eq_zero (by
-      rw [hPh, hPidem, hBBh.supportProj_trace, h0, Nat.cast_zero, Complex.zero_re])
-    rw [show B = 0 by rw [← hPB, hP0, Matrix.zero_mul], Matrix.zero_mul, Matrix.trace_zero] at hB_tr
-    exact zero_ne_one hB_tr
-  have hrank_eq : (B * Bᴴ).rank = 1 := by
-    have hle : (B * Bᴴ).rank ≤ 1 := by exact_mod_cast (show ((B * Bᴴ).rank : ℝ) ≤ 1 by linarith)
-    omega
-  have hBP_eq : B = P := by
-    rw [hB_decomp, eq_zero_of_trace_mul_conjTranspose_re_eq_zero (M := R)
-      (by rw [hrank_eq, Nat.cast_one] at htr_re; linarith), add_zero]
-  have hBtr_one : B.trace = 1 := by rw [hBP_eq, hBBh.supportProj_trace, hrank_eq, Nat.cast_one]
-  exact ⟨by rw [hBP_eq, hPh], hBtr_one, fun N hN ↦ by
-    rw [IsIdempotentElem.pow_eq hB_idem (Nat.pos_iff_ne_zero.mp hN), hBtr_one, Complex.normSq_one]⟩
+  have hidem : IsIdempotentElem B.mulVecLin := by
+    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hB_idem]
+  obtain ⟨r, hr⟩ : ∃ r : ℕ, B.trace = r :=
+    ⟨_, (Matrix.trace_mulVecLin_eq B).symm.trans
+      (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace⟩
+  have hBB : (B * Bᴴᴴ).trace = r := by rw [Matrix.conjTranspose_conjTranspose, hB_idem, hr]
+  have hB_tr' : (Bᴴ * Bᴴᴴ).trace = 1 := by
+    rw [Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm, hB_tr]
+  have hr_le : r ≤ 1 := by
+    have h := trace_mul_conjTranspose_re_nonneg (B - Bᴴ)
+    have hBhB : (Bᴴ * Bᴴ).trace = r := by
+      rw [← Matrix.conjTranspose_mul, hB_idem, Matrix.trace_conjTranspose, hr, star_natCast]
+    rw [Matrix.conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.trace_sub,
+      Matrix.trace_sub, Matrix.trace_sub, hB_tr, hBB, hBhB, hB_tr'] at h
+    norm_num at h
+    exact_mod_cast (by linarith : (r : ℝ) ≤ 1)
+  have hr_one : r = 1 := by
+    refine le_antisymm hr_le (Nat.one_le_iff_ne_zero.mpr fun h0 ↦ ?_)
+    have hzero := LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero hidem
+      (by rw [Matrix.trace_mulVecLin_eq, hr, h0, Nat.cast_zero])
+    have : B = 0 := Matrix.mulVec_injective (funext fun v ↦ by
+      simpa using LinearMap.congr_fun hzero v)
+    simp [this] at hB_tr
+  rw [hr_one, Nat.cast_one] at hBB hr
+  have hherm : B = Bᴴ := by
+    have h := eq_trace_smul_of_norm_trace_eq_one (X := B) (Y := Bᴴ)
+      (by rw [hB_tr, Complex.one_re]) (by rw [hB_tr', Complex.one_re]) (by rw [hBB, norm_one])
+    rwa [hBB, one_smul] at h
+  exact ⟨hherm.symm, hr, fun N hN ↦ by
+    rw [IsIdempotentElem.pow_eq hB_idem (Nat.pos_iff_ne_zero.mp hN), hr, Complex.normSq_one]⟩
 
 /-- Phase-idempotent corollary: if `B = ζ • P` for a unit scalar `ζ` and an
 idempotent matrix `P` (`P² = P`), and `tr(B B†) = 1`, then `‖tr(B^N)‖² = 1` for
@@ -225,109 +209,38 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
     (h2 : Complex.normSq ((B ^ 2).trace) = 1) (h3 : Complex.normSq ((B ^ 3).trace) = 1) :
     ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∃ P : Matrix (Fin D) (Fin D) ℂ,
       Pᴴ = P ∧ P * P = P ∧ P.trace = 1 ∧ B = ζ • P := by
-  let c : ℂ := (B ^ 2).trace
-  have hc_mul : c * (starRingEnd ℂ) c = 1 := by rw [Complex.mul_conj, h2, Complex.ofReal_one]
-  have hM_tr : ((B - c • Bᴴ) * (B - c • Bᴴ)ᴴ).trace = 0 := by
-    have hMM : (B - c • Bᴴ) * (B - c • Bᴴ)ᴴ =
-        B * Bᴴ - (starRingEnd ℂ) c • (B * B) - c • (Bᴴ * Bᴴ) +
-          (c * (starRingEnd ℂ) c) • (Bᴴ * B) := by
-      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Complex.star_def,
-        Matrix.conjTranspose_conjTranspose, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]; abel
-    have hB2 : (B * B).trace = c := by rw [← sq]
-    have hBh2 : (Bᴴ * Bᴴ).trace = (starRingEnd ℂ) c := by
-      rw [← Matrix.conjTranspose_mul, Matrix.trace_conjTranspose, Complex.star_def, hB2]
-    rw [hMM, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_smul,
-      Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
-      hB_tr, hB2, hBh2, Matrix.trace_mul_comm Bᴴ B, hB_tr, hc_mul,
-      mul_comm ((starRingEnd ℂ) c) c, hc_mul]; ring
-  have hB_eq_cBh : B = c • Bᴴ :=
-    sub_eq_zero.mp (eq_zero_of_trace_mul_conjTranspose_re_eq_zero (by rw [hM_tr, Complex.zero_re]))
-  obtain ⟨ζ, hζ_norm, hζ_sq⟩ := exists_unit_sq_eq h2
-  have hζ_ns : Complex.normSq ζ = 1 := by rw [Complex.normSq_eq_norm_sq, hζ_norm, one_pow]
-  have hζ_mul : ζ * (starRingEnd ℂ) ζ = 1 := by rw [Complex.mul_conj, hζ_ns, Complex.ofReal_one]
-  let H : Matrix (Fin D) (Fin D) ℂ := (starRingEnd ℂ) ζ • B
-  have hH_herm : H.IsHermitian := by
-    have hBh : Bᴴ = (starRingEnd ℂ) c • B := by
-      rw [← one_smul ℂ Bᴴ, ← hc_mul, mul_comm, ← smul_smul, ← hB_eq_cBh]
-    change Hᴴ = H; dsimp [H]
-    rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_conj, hBh, smul_smul]
-    dsimp [c]; rw [← hζ_sq, map_mul, ← mul_assoc, hζ_mul, one_mul]
-  have hB_eq_ζH : B = ζ • H := by dsimp [H]; rw [smul_smul, hζ_mul, one_smul]
-  have hH2_tr : (H * H).trace = 1 := by
-    rw [show H * H = H * Hᴴ by rw [hH_herm.eq],
-      show (H * Hᴴ).trace = (ζ * (starRingEnd ℂ) ζ) * (B * Bᴴ).trace by
-        simp only [H, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_conj,
-          Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, smul_eq_mul],
-      hζ_mul, hB_tr, mul_one]
-  have hH3_ns : Complex.normSq ((H ^ 3).trace) = 1 := by
-    rwa [hB_eq_ζH, smul_pow, Matrix.trace_smul, smul_eq_mul, map_mul, map_pow, hζ_ns,
-      one_pow, one_mul] at h3
-  let U : Matrix (Fin D) (Fin D) ℂ := ↑hH_herm.eigenvectorUnitary
-  have hU : Uᴴ * U = 1 := by
-    have h := hH_herm.eigenvectorUnitary.property; rwa [Matrix.mem_unitaryGroup_iff'] at h
-  let ev : Fin D → ℝ := hH_herm.eigenvalues
-  have hspec : H = U * Matrix.diagonal (fun i : Fin D ↦ (ev i : ℂ)) * Uᴴ := by
-    simpa [U, ev, Unitary.conjStarAlgAut_apply, Function.comp_def,
-      Matrix.star_eq_conjTranspose] using hH_herm.spectral_theorem
-  have hpow_tr (k : ℕ) : (H ^ k).trace = ((∑ i : Fin D, ev i ^ k : ℝ) : ℂ) := by
-    rw [hspec, matrix_pow_conj_unitary U _ hU k, Matrix.diagonal_pow, Matrix.trace_mul_cycle, hU,
-      Matrix.one_mul, Matrix.trace_diagonal]; push_cast; rfl
-  have hsum_sq : ∑ i : Fin D, ev i ^ 2 = 1 := by
-    exact_mod_cast (show ((∑ i : Fin D, ev i ^ 2 : ℝ) : ℂ) = 1 by rw [← hpow_tr 2, sq, hH2_tr])
-  have habs_sum3 : |∑ i : Fin D, ev i ^ 3| = 1 := by
-    rw [hpow_tr 3, Complex.normSq_ofReal] at hH3_ns
-    nlinarith only [abs_nonneg (∑ i : Fin D, ev i ^ 3), sq_abs (∑ i : Fin D, ev i ^ 3),
-        (show (∑ i : Fin D, ev i ^ 3) ^ 2 = 1 by rw [sq]; exact hH3_ns)]
-  have hterm_nonneg (i : Fin D) : 0 ≤ ev i ^ 2 - |ev i| ^ 3 := by
-    have hle : ev i ^ 2 ≤ 1 := by
-      rw [← hsum_sq]; exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (ev j)) (Finset.mem_univ i)
-    have habs : |ev i| ≤ 1 := by nlinarith only [hle, sq_abs (ev i)]
-    rw [← sq_abs]; nlinarith only [habs]
-  have hsum_diff : ∑ i : Fin D, (ev i ^ 2 - |ev i| ^ 3) = 0 := by
-    have htri : |∑ i : Fin D, ev i ^ 3| ≤ ∑ i : Fin D, |ev i| ^ 3 :=
-      (Finset.abs_sum_le_sum_abs _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ abs_pow (ev i) 3)
-    have hle : ∑ i : Fin D, |ev i| ^ 3 ≤ ∑ i : Fin D, ev i ^ 2 :=
-      Finset.sum_le_sum fun i _ ↦ sub_nonneg.mp (hterm_nonneg i)
-    rw [Finset.sum_sub_distrib, hsum_sq]; linarith
-  have hev_01 (i : Fin D) : |ev i| = 0 ∨ |ev i| = 1 := by
-    have h0 := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hterm_nonneg j).mp
-      hsum_diff i (Finset.mem_univ i)
-    have hfac : |ev i| ^ 2 * (1 - |ev i|) = 0 := by
-      rw [show |ev i| ^ 2 * (1 - |ev i|) = |ev i| ^ 2 - |ev i| ^ 3 by ring, sq_abs, h0]
-    rcases mul_eq_zero.mp hfac with hsq0 | h1
-    · exact Or.inl (sq_eq_zero_iff.mp hsq0)
-    · exact Or.inr (by linarith)
-  obtain ⟨i₀, hi₀_ne⟩ : ∃ i₀ : Fin D, ev i₀ ≠ 0 := by
-    by_contra hall; push Not at hall
-    linarith [Finset.sum_eq_zero (s := Finset.univ) (f := fun i : Fin D ↦ ev i ^ 2)
-      fun i _ ↦ by rw [hall i]; norm_num]
-  have hi₀_abs : |ev i₀| = 1 := (hev_01 i₀).resolve_left (abs_ne_zero.mpr hi₀_ne)
-  have hi₀_sq : ev i₀ ^ 2 = 1 := by rw [← sq_abs, hi₀_abs, one_pow]
-  have hev_other (i : Fin D) (hi : i ≠ i₀) : ev i = 0 := by
-    have hle : ev i₀ ^ 2 + ev i ^ 2 ≤ 1 := by
-      rw [← hsum_sq]
-      exact Finset.add_le_sum (fun j _ ↦ sq_nonneg (ev j)) (Finset.mem_univ i₀)
-        (Finset.mem_univ i) hi.symm
-    exact sq_eq_zero_iff.mp (by linarith only [hi₀_sq, hle, sq_nonneg (ev i)])
-  let sc : ℂ := (ev i₀ : ℂ)
-  have hsc_sq : sc * sc = 1 := by
-    dsimp [sc]; rw [← Complex.ofReal_mul]; exact_mod_cast (show ev i₀ * ev i₀ = 1 by linarith)
-  have hP_eq : sc • H = U * Matrix.diagonal (fun i : Fin D ↦
-      if i ∈ ({i₀} : Finset (Fin D)) then (1 : ℂ) else 0) * star U := by
-    rw [hspec, Matrix.star_eq_conjTranspose, ← Matrix.smul_mul, ← Matrix.mul_smul,
-      ← Matrix.diagonal_smul]
-    congr 2; congr 1; ext i; simp only [Pi.smul_apply, smul_eq_mul, Finset.mem_singleton]
-    by_cases hi : i = i₀
-    · subst hi; simpa [sc] using hsc_sq
-    · simp [hi, hev_other i hi]
-  refine ⟨sc * ζ, ?_, sc • H, ?_, ?_, ?_, ?_⟩
-  · dsimp [sc]; rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hi₀_abs, hζ_norm, mul_one]
-  · rw [hP_eq]; exact (hH_herm.eigenvectorUnitary_indicator_isHermitian {i₀}).eq
-  · rw [hP_eq]; exact hH_herm.eigenvectorUnitary_indicator_idem {i₀}
-  · rw [hP_eq, hH_herm.eigenvectorUnitary_indicator_trace {i₀}]; simp
-  · rw [smul_smul, hB_eq_ζH]; congr 1; rw [show sc * ζ * sc = (sc * sc) * ζ by ring, hsc_sq,
-      one_mul]
+  have hnorm {z : ℂ} (hz : Complex.normSq z = 1) : ‖z‖ = 1 := by
+    rwa [Complex.normSq_eq_norm_sq, pow_eq_one_iff_of_nonneg (norm_nonneg z) two_ne_zero] at hz
+  -- `B` is a unit multiple of its adjoint, and `B²` is a unit multiple of `B`.
+  set c := (B ^ 2).trace with hc
+  have hBc : B = c • Bᴴ := by
+    have h := eq_trace_smul_of_norm_trace_eq_one (X := B) (Y := Bᴴ) (by simp [hB_tr])
+      (by simp [Matrix.trace_mul_comm Bᴴ, hB_tr])
+    rw [Matrix.conjTranspose_conjTranspose, ← sq] at h
+    exact h (hnorm h2)
+  have hμ : ‖((B * B) * Bᴴ).trace‖ = 1 := by
+    have h : (B ^ 3).trace = c * ((B * B) * Bᴴ).trace := by
+      rw [pow_succ, sq]; nth_rw 3 [hBc]; rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+    simpa [h, hnorm h2] using hnorm h3
+  have hBB : ((B * B) * (B * B)ᴴ).trace.re ≤ 1 := by
+    have hF (X : Matrix (Fin D) (Fin D) ℂ) : (X * Xᴴ).trace.re = ‖X‖ ^ 2 := by
+      rw [Matrix.trace_mul_comm, Matrix.trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
+    have hB1 : ‖B‖ ^ 2 = 1 := by rw [← hF, hB_tr, Complex.one_re]
+    rw [hF]
+    calc ‖B * B‖ ^ 2 ≤ (‖B‖ * ‖B‖) ^ 2 := by gcongr; exact Matrix.frobenius_norm_mul B B
+      _ = 1 := by rw [← sq, hB1, one_pow]
+  have hsq := eq_trace_smul_of_norm_trace_eq_one hBB (by simp [hB_tr]) hμ
+  set μ := ((B * B) * Bᴴ).trace
+  have hμμ : μ * star μ = 1 := by simp [Complex.mul_conj, Complex.normSq_eq_norm_sq, hμ]
+  have hμμ' : star μ * μ = 1 := by rw [mul_comm, hμμ]
+  have hP : (star μ • B) * (star μ • B) = star μ • B := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, hsq, smul_smul, smul_smul, mul_assoc, hμμ', mul_one]
+  have hPtr : ((star μ • B) * (star μ • B)ᴴ).trace = 1 := by
+    rw [Matrix.conjTranspose_smul, star_star, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hμμ',
+      one_smul, hB_tr]
+  obtain ⟨hPh, hPt, -⟩ :=
+    isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_eq_one _ hP hPtr
+  exact ⟨μ, hμ, star μ • B, hPh, hP, hPt, by rw [smul_smul, hμμ, one_smul]⟩
 
 /-- Exact algebraic characterization of unit-modulus trace powers for a matrix `B`
 with `tr(B B†) = 1`: `‖tr(B^N)‖² = 1` for every `N > 0` iff `B` is a unit-phase
@@ -405,14 +318,6 @@ theorem IsAxisSwapInvariantPEPS.radialBlocking_of_isPEPSBoundaryRFP
     Finset.sum_congr rfl fun s _ ↦ by rw [hswap l₁ r₁ u b s]
   rw [hL, hR]; exact hRFP.blocking u b l₁ l₂ r₁ r₂ s₁ s₂
 
-private noncomputable def horizMatrix
-    (A : Fin D → Fin D → Fin D → Fin D → Fin d → ℂ) (u b : Fin D) (s : Fin d) :
-    Matrix (Fin D) (Fin D) ℂ := Matrix.of fun l r ↦ A l r u b s
-
-private noncomputable def vertMatrix
-    (A : Fin D → Fin D → Fin D → Fin D → Fin d → ℂ) (l r : Fin D) (s : Fin d) :
-    Matrix (Fin D) (Fin D) ℂ := Matrix.of fun u b ↦ A l r u b s
-
 /-- Under `IsUnitaryAxisSwapPEPS A Q`, horizontal blocking `IsPEPSBoundaryRFP A U V B`
 implies exact radial two-site blocking with `W = (Q ⊗ Q) U (Q† ⊗ Q†)`, `V`, and
 `C = Q B Q†`.
@@ -445,109 +350,64 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
   · rw [hWh, hW_def]; simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (Qᴴ ⊗ₖ Qᴴ) (Q ⊗ₖ Q), hQ2L, Matrix.one_mul,
       ← Matrix.mul_assoc Uᴴ U, hRFP.unitary, Matrix.one_mul, hQ2R]
-  have hM_eq (u b : Fin D) (s : Fin d) :
-      horizMatrix A u b s =
-        ∑ u', ∑ b', (Qᴴ u u' * Q b' b) • (Q * vertMatrix A u' b' s * Qᴴ) := by
-    ext l r
-    simp only [horizMatrix, vertMatrix, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul, Matrix.mul_apply]
-    rw [hswap.axisSwap l r u b s]; simp_rw [Finset.sum_mul, Finset.mul_sum]
+  -- For fixed horizontal legs, `M l r s` is the matrix of `A` in its vertical legs, `T u b s` the
+  -- matrix of `A` in its last two legs, and `X l r s` collects the entries of `Q T(u, b) Q†`.
+  let M (l r : Fin D) (s : Fin d) : Matrix (Fin D) (Fin D) ℂ := Matrix.of fun u b ↦ A l r u b s
+  let T (u b : Fin D) (s : Fin d) : Matrix (Fin D) (Fin D) ℂ := Q * M u b s * Qᴴ
+  let X (l r : Fin D) (s : Fin d) : Matrix (Fin D) (Fin D) ℂ := Matrix.of fun u b ↦ T u b s l r
+  have hM (l r : Fin D) (s : Fin d) : M l r s = Qᴴ * X l r s * Q := by
+    ext u b
+    simp only [M, X, T, Matrix.of_apply, Matrix.mul_apply, hswap.axisSwap l r u b s,
+      Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_last_two_first_four
-      fun l' r' u' b' ↦ Q l l' * A u' b' l' r' s * Qᴴ r' r * Qᴴ u u' * Q b' b]
-    refine Finset.sum_congr rfl fun u' _ ↦ Finset.sum_congr rfl fun b' _ ↦ ?_
+      fun l' r' u' b' ↦ Q l l' * A u' b' l' r' s * Qᴴ r' r * Qᴴ u u' * Q b' b, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b' _ ↦ Finset.sum_congr rfl fun u' _ ↦ ?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-  have hU_block (u' b' : Fin D) (s₁ s₂ : Fin d) :
-      U * (∑ m', vertMatrix A u' m' s₁ ⊗ₖ vertMatrix A m' b' s₂) * Uᴴ =
-        (∑ s, V (s₁, s₂) s • vertMatrix A u' b' s) ⊗ₖ B := by
+  have hblock (u b : Fin D) (s₁ s₂ : Fin d) :
+      U * (∑ m, M u m s₁ ⊗ₖ M m b s₂) * Uᴴ = (∑ s, V (s₁, s₂) s • M u b s) ⊗ₖ B := by
     ext ⟨a₁, a₂⟩ ⟨c₁, c₂⟩
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply,
-      Matrix.kroneckerMap_apply, vertMatrix, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [← hRFP.blocking u' b' a₁ a₂ c₁ c₂ s₁ s₂]; simp only [Finset.sum_mul, Finset.mul_sum]
+      Matrix.kroneckerMap_apply, M, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
+    rw [← hRFP.blocking u b a₁ a₂ c₁ c₂ s₁ s₂]; simp only [Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_last_two_first_four fun a'₁ a'₂ c'₁ c'₂ ↦ ∑ m', U (a₁, a₂) (a'₁, a'₂) *
-      A u' m' a'₁ c'₁ s₁ * A m' b' a'₂ c'₂ s₂ * Uᴴ (c'₁, c'₂) (c₁, c₂)]
+      A u m' a'₁ c'₁ s₁ * A m' b a'₂ c'₂ s₂ * Uᴴ (c'₁, c'₂) (c₁, c₂)]
+    simp only [mul_assoc]
+  have hblock' (u b : Fin D) (s₁ s₂ : Fin d) :
+      W * (∑ m, T u m s₁ ⊗ₖ T m b s₂) * Wᴴ = (∑ s, V (s₁, s₂) s • T u b s) ⊗ₖ C := by
+    have h := congrArg (fun Y ↦ (Q ⊗ₖ Q) * Y * (Qᴴ ⊗ₖ Qᴴ)) (hblock u b s₁ s₂)
+    simp only [← Matrix.mul_kronecker_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul,
+      Matrix.smul_mul] at h
+    rw [← h, hWh, hW_def]
+    simp only [T, Matrix.mul_kronecker_mul, ← Matrix.mul_sum, ← Matrix.sum_mul, Matrix.mul_assoc]
+    simp only [← Matrix.mul_assoc (Qᴴ ⊗ₖ Qᴴ) (Q ⊗ₖ Q), hQ2L, Matrix.one_mul]
+  intro l₁ l₂ r₁ r₂ u b s₁ s₂
+  have hX : ∑ l'₁, ∑ l'₂, ∑ r'₁, ∑ r'₂, (W (l₁, l₂) (l'₁, l'₂) * Wᴴ (r'₁, r'₂) (r₁, r₂)) •
+      (X l'₁ r'₁ s₁ * X l'₂ r'₂ s₂) = C l₂ r₂ • ∑ s, V (s₁, s₂) s • X l₁ r₁ s := by
+    ext u b
+    have h := congrFun (congrFun (hblock' u b s₁ s₂) (l₁, l₂)) (r₁, r₂)
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply,
+      Matrix.kroneckerMap_apply, Matrix.smul_apply, smul_eq_mul] at h
+    simp only [X, Matrix.sum_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply,
+      smul_eq_mul]
+    rw [mul_comm, ← h]; simp only [Finset.sum_mul, Finset.mul_sum]
+    rw [Fintype.sum_last_two_first_four fun l'₁ l'₂ r'₁ r'₂ ↦ ∑ m, W (l₁, l₂) (l'₁, l'₂) *
+      Wᴴ (r'₁, r'₂) (r₁, r₂) * (T u m s₁ l'₁ r'₁ * T m b s₂ l'₂ r'₂)]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ by ring
-  have hmat (u b : Fin D) (s₁ s₂ : Fin d) :
-      W * (∑ m : Fin D, horizMatrix A u m s₁ ⊗ₖ horizMatrix A m b s₂) * Wᴴ =
-        (∑ s, V (s₁, s₂) s • horizMatrix A u b s) ⊗ₖ C := by
-    let S (u' b' : Fin D) := ∑ m', vertMatrix A u' m' s₁ ⊗ₖ vertMatrix A m' b' s₂
-    have hsum_m :
-        (∑ m : Fin D, horizMatrix A u m s₁ ⊗ₖ horizMatrix A m b s₂) =
-          (Q ⊗ₖ Q) * (∑ u', ∑ b', (Qᴴ u u' * Q b' b) • S u' b') * (Qᴴ ⊗ₖ Qᴴ) := by
-      have hterm (m : Fin D) :
-          horizMatrix A u m s₁ ⊗ₖ horizMatrix A m b s₂ =
-            ∑ p : (Fin D × Fin D) × (Fin D × Fin D),
-              ((Q p.2.1 m * Qᴴ m p.2.2) * (Qᴴ u p.1.1 * Q p.1.2 b)) •
-                ((Q ⊗ₖ Q) * (vertMatrix A p.1.1 p.2.1 s₁ ⊗ₖ vertMatrix A p.2.2 p.1.2 s₂) *
-                  (Qᴴ ⊗ₖ Qᴴ)) := by
-        rw [hM_eq u m s₁, hM_eq m b s₂]
-        simp_rw [sum_kronecker, sum_kronecker_left, Matrix.smul_kronecker,
-          Matrix.kronecker_smul, smul_smul, Matrix.mul_kronecker_mul]
-        rw [Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun u' _ ↦ ?_
-        trans ∑ m', ∑ b', ∑ m'', (Qᴴ u u' * Q m' m * (Qᴴ m m'' * Q b' b)) •
-            ((Q ⊗ₖ Q) * (vertMatrix A u' m' s₁ ⊗ₖ vertMatrix A m'' b' s₂) * (Qᴴ ⊗ₖ Qᴴ))
-        · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-        · rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-            Finset.sum_congr rfl fun _ _ ↦ by congr 1; ring
-      simp_rw [hterm]; rw [Finset.sum_comm]
-      have hcoll : ∀ p : (Fin D × Fin D) × (Fin D × Fin D),
-          (∑ m : Fin D, ((Q p.2.1 m * Qᴴ m p.2.2) * (Qᴴ u p.1.1 * Q p.1.2 b)) •
-            ((Q ⊗ₖ Q) * (vertMatrix A p.1.1 p.2.1 s₁ ⊗ₖ vertMatrix A p.2.2 p.1.2 s₂) *
-              (Qᴴ ⊗ₖ Qᴴ))) =
-          ((if p.2.1 = p.2.2 then (1 : ℂ) else 0) * (Qᴴ u p.1.1 * Q p.1.2 b)) •
-            ((Q ⊗ₖ Q) * (vertMatrix A p.1.1 p.2.1 s₁ ⊗ₖ vertMatrix A p.2.2 p.1.2 s₂) *
-              (Qᴴ ⊗ₖ Qᴴ)) := by
-        rintro ⟨⟨u', b'⟩, ⟨m', m''⟩⟩
-        rw [← Finset.sum_smul, ← Finset.sum_mul,
-          show (∑ m : Fin D, Q m' m * Qᴴ m m'') = if m' = m'' then 1 else 0 by
-            simpa only [Matrix.conjTranspose_apply, RCLike.star_def, Matrix.mul_apply,
-              Matrix.one_apply] using congrFun (congrFun hQQh m') m'']
-      simp_rw [hcoll]
-      rw [Fintype.sum_prod_type]
-      simp only [Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, ite_smul, zero_smul,
-        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Matrix.mul_sum, Matrix.sum_mul,
-        Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, S]
-    rw [hsum_m, hWh, hW_def]; simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (Qᴴ ⊗ₖ Qᴴ) (Q ⊗ₖ Q), hQ2L, Matrix.one_mul]
-    have hmid :
-        U * ((∑ u', ∑ b', (Qᴴ u u' * Q b' b) • S u' b') *
-            ((Qᴴ ⊗ₖ Qᴴ) * ((Q ⊗ₖ Q) * (Uᴴ * (Qᴴ ⊗ₖ Qᴴ))))) =
-        (∑ u', ∑ b', (Qᴴ u u' * Q b' b) •
-          ((∑ s, V (s₁, s₂) s • vertMatrix A u' b' s) ⊗ₖ B)) * (Qᴴ ⊗ₖ Qᴴ) := by
-      rw [← Matrix.mul_assoc (Qᴴ ⊗ₖ Qᴴ) (Q ⊗ₖ Q), hQ2L, Matrix.one_mul]
-      simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-      refine Finset.sum_congr rfl fun u' _ ↦ Finset.sum_congr rfl fun b' _ ↦ congrArg _ ?_
-      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU_block u' b' s₁ s₂]
-    have hterm2 (u' b' : Fin D) :
-        (Q ⊗ₖ Q) * (((∑ s, V (s₁, s₂) s • vertMatrix A u' b' s) ⊗ₖ B) * (Qᴴ ⊗ₖ Qᴴ)) =
-          ∑ s, V (s₁, s₂) s • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C) := by
-      rw [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
-        Matrix.mul_sum, Matrix.sum_mul, sum_kronecker]
-      exact Finset.sum_congr rfl fun s _ ↦ by
-        rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_kronecker]
-    rw [hmid]
-    simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hterm2,
-      Finset.smul_sum, smul_smul]
-    conv_rhs =>
-      rw [sum_kronecker]; arg 2; ext s; rw [hM_eq u b s, Finset.smul_sum, sum_kronecker]
-    simp_rw [Finset.smul_sum, sum_kronecker, Matrix.smul_kronecker, smul_smul]
-    trans ∑ u', ∑ s, ∑ b',
-        ((Qᴴ u u' * Q b' b) * V (s₁, s₂) s) • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C)
-    · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-    · rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ by congr 1; ring
-  intro l₁ l₂ r₁ r₂ u b s₁ s₂
-  have hentry := congrFun (congrFun (hmat u b s₁ s₂) (l₁, l₂)) (r₁, r₂)
-  simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply, Matrix.kroneckerMap_apply,
-    horizMatrix, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul] at hentry
-  rw [← hentry]; simp only [Finset.sum_mul, Finset.mul_sum]
-  rw [Fintype.sum_last_two_first_four fun l'₁ l'₂ r'₁ r'₂ ↦ ∑ m, W (l₁, l₂) (l'₁, l'₂) *
-    A l'₁ r'₁ u m s₁ * A l'₂ r'₂ m b s₂ * Wᴴ (r'₁, r'₂) (r₁, r₂)]
+  have hprod (l r l' r' : Fin D) :
+      M l r s₁ * M l' r' s₂ = Qᴴ * (X l r s₁ * X l' r' s₂) * Q := by
+    simp only [hM, Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc Q Qᴴ, hQQh, Matrix.one_mul]
+  have h := congrArg (fun Y ↦ Qᴴ * Y * Q) hX
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, ← hprod,
+    ← hM] at h
+  replace h := congrFun (congrFun h u) b
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.mul_apply, M, Matrix.of_apply] at h
+  rw [mul_comm, ← h]
+  simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ by ring
