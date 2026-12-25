@@ -307,15 +307,21 @@ theorem eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff (A : MPTensor α (F
   rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero, mem_map_groundSpace_iff] at h
   exact (hA v).trans h.symm
 
-/-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
-parent interaction itself: the only window is the whole chain. -/
-theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
-    (parentChainInteraction A L L).hamiltonian = LinearMap.toMatrix' (parentInteraction A L) := by
+/-- On a chain of `L` sites the only translate of a matrix on `L` sites is the matrix itself. -/
+theorem hamiltonian_chainTranslates_self {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) :
+    (ManyBody.Interaction.chainTranslates L L h).hamiltonian = h := by
   rw [ManyBody.Interaction.hamiltonian_chainTranslates_eq_sum_range, Nat.add_sub_cancel_left,
     Finset.sum_range_one, dite_eq_left (by omega)]
   have hw : ManyBody.chainWindow (N := L) (k := L) 0 (by omega) = Function.Embedding.refl _ :=
     Function.Embedding.ext fun j ↦ Fin.ext (by simp)
   rw [hw, ManyBody.placeAlong_refl]
+
+/-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
+parent interaction itself: the only window is the whole chain. -/
+theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
+    (parentChainInteraction A L L).hamiltonian = LinearMap.toMatrix' (parentInteraction A L) :=
+  hamiltonian_chainTranslates_self _
 
 /-- The open-chain parent Hamiltonian has unit gap at the first full-window volume: every
 eigenvalue is `0` or at least `1`. This is \(γ_{l+1} = 1\) in Nachtergaele,

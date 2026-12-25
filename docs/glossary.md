@@ -5141,6 +5141,10 @@ eqs. (1)--(8)), defined in `TNLean/MPS/Examples/PVBS/PVBSMultiSpecies.lean`.
 | `MPSTensor.IsPVBSExchangePhase η` | Skew-Hermitian unit-modulus species exchange phases: `η i i = 1`, `‖η i j‖ = 1`, and `η j i = star (η i j)` for all species `i, j : Fin n` | `arXiv:1112.4097`, Section II, eq. (1). Used to construct `pvbsMultiLocalMatrix`, `pvbsMultiOpenInteraction`, and `pvbsMultiRingInteraction`. |
 | `MPSTensor.NoDuplicateSpecies σ` | Every nonzero species `1, ..., n` occurs at most once in the chain configuration `σ : Fin N → Fin (n + 1)` | `arXiv:1112.4097`, Section II, eqs. (6)--(8). Supports the exact $2^n$-dimensional open-chain ground space `ker_pvbsMultiOpenInteraction_eq_span` for $N \ge n$. |
 
+The matrices of the model are `MPSTensor.pvbsMultiMatrix` and the tensor `MPSTensor.pvbsMultiTensor`
+of virtual dimension $2^n$ (`arXiv:1212.3718`, Section 3.2); its two-site parent interaction is
+`pvbsMultiLocalMatrix`.
+
 ## Controlled-$Z$ split-index MPS phase classification
 
 Predicates for isometric MPO-intertwining embeddings and pointwise-normal

@@ -802,6 +802,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMPS
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
@@ -811,6 +812,8 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesThermodynamicLimit
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesTransfer
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesUniformGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
 public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
