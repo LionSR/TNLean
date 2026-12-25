@@ -12,6 +12,7 @@ public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
 public import TNLean.Algebra.GroupTubeAlgebra
@@ -2171,6 +2172,7 @@ public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
 public import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 public import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+public import TNLean.MPS.Symmetry.StringOrder.SelectionRule
 public import TNLean.MPS.Symmetry.StringOrder.StringOrder
 public import TNLean.MPS.Tensor
 public import TNLean.MPS.Tensor.BondReindex
@@ -2761,6 +2763,7 @@ public import TNLean.PEPS.Examples.Classical
 public import TNLean.PEPS.Examples.Cluster
 public import TNLean.PEPS.Examples.Cluster.Cluster
 public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import TNLean.PEPS.Examples.Cluster.GraphStateSymmetry
 public import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
 public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace

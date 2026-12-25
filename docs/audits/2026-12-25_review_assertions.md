@@ -15,11 +15,11 @@ the signature before starting work on one of them.
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 41 | 18 | 41 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
-| 1070–1424 | symmetries in one dimension | 46 | 14 | 26 | 6 | 12 |
-| 1425–1709 | symmetries in two dimensions | 27 | 22 | 34 | 12 | 19 |
+| 1070–1424 | symmetries in one dimension | 50 | 14 | 22 | 6 | 12 |
+| 1425–1709 | symmetries in two dimensions | 29 | 22 | 32 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 235 | 76 | 148 | 62 | 86 |
+| | total | 241 | 76 | 142 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -211,23 +211,22 @@ MERA; [815, 893] boundary Hamiltonians and gaps; [855] edge Hamiltonian and proj
 fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [1020] string nets,
 and projected product states (s); [1050] continuum limit.
 
-**1070–1424.** [1095] Clebsch–Gordan form; [1100] alternation of the bond spins (s); [1109, 1128]
-finiteness of the cohomology groups (s); [1140] paths without blocking; [1147] \(H^1\) under
-blocking (s); [1161] the 1024 phases (s); [1174] edge entanglement (s); [1181, 1188] selection rule
-for string order (s); [1189] classes with trivial commutator phases; [1230] filling (s); [1232]
+**1070–1424.** [1095] Clebsch–Gordan form; [1100] alternation of the bond spins (s); [1140] paths
+without blocking; [1147] \(H^1\) under blocking (s); [1161] the 1024 phases (s); [1174] edge
+entanglement (s); [1189] classes with trivial commutator phases; [1230] filling (s); [1232]
 Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256, 1269] fermionic phases (partly s);
 [1277] the gauge-field tensor (s); [1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule
-categories, tube algebra; [1361] the group projector as an operator (s); [1393] the XY model (s) and
-criticality; [1419] MERA.
+categories, tube algebra; [1361] the group projector as an operator (s); [1393] the XY model (s)
+and criticality; [1419] MERA.
 
-**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] the symmetry
-\(Y^{\otimes N}\) of the honeycomb cluster state (s) and universality; [1470] PEPS of a 3-cocycle
-(s); [1508, 1511, 1523, 1526] bimodule, graded and Majorana tensors, order parameters; [1534, 1540,
-1541] decay, edge modes and obstructions for chiral states; [1556, 1558, 1560] symmetries and fixed
-points of the transfer matrix (s); [1597, 1638] the states of the central idempotents of a group and
-their entanglement (s), idempotents from generic central elements (s); [1659, 1664] topological spin
-and the fermion (s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1695, 1699]
-fixed points and confinement (s); [1701, 1703] condensation (the global symmetry of a quotient s).
+**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
+measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
+bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
+obstructions for chiral states; [1556, 1558, 1560] symmetries and fixed points of the transfer
+matrix (s); [1597, 1638] the states of the central idempotents of a group and their entanglement
+(s), idempotents from generic central elements (s); [1659, 1664] topological spin and the fermion
+(s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1695, 1699] fixed points
+and confinement (s); [1701, 1703] condensation (the global symmetry of a quotient s).
 
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and operator
 intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS, kagome; [2132]
