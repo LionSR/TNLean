@@ -84,7 +84,7 @@ also in the heterogeneous-dimension formulation.
 Source: arXiv:1708.00029, definition `def:repeated` and equation `eq:rep`,
 lines 276--284; the pure normalization similarities used here occur at
 lines 313--332. -/
-theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks [Finite α] {D : ℕ} {A B : MPTensor α (Fin D)}
+theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks {D : ℕ} {A B : MPTensor α (Fin D)}
     (h : GaugeEquiv A B) : HetRepeatedBlocks A B :=
   ⟨rfl, h.toUnitGaugePhaseEquiv⟩
 

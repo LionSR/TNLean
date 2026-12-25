@@ -70,7 +70,7 @@ vector spaces has either a common 1-dimensional range `ℂ ∙ a` or a common co
 `V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
-    [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    [AddCommGroup W] [Module ℂ W]
     (S : Submodule ℂ (U →ₗ[ℂ] W))
     (hRank : ∀ f ∈ S, finrank ℂ (range f) ≤ 1) :
     (∃ a : W, a ≠ 0 ∧ ∀ f ∈ S, range f ≤ ℂ ∙ a) ∨

@@ -140,7 +140,7 @@ theorem isPRefinable_of_transferMap_eq_block
   -- Extract the isometric mixing matrix `V` from Wolf Theorem 2.1(4).
   obtain ⟨V, hV, hBA⟩ :=
     (kraus_isometry_freedom_iff (Kraus.block A p) B hCard).mp hKraus
-  refine ⟨A, V, hV, ?_⟩
+  refine ⟨D, A, V, hV, ?_⟩
   intro N τ
   simp only [coeff_eq]
   -- Pointwise rewrite `Kraus.block A p` as the `V`-mixing of `B`.

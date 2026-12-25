@@ -220,15 +220,15 @@ paper applies the equal-case periodic Fundamental Theorem. -/
 theorem pRefinementCanonicalization_pullback
     (B : MPSTensor d D) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ),
       Wᴴ * W = 1 ∧
       Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
         Kraus.mapLM B ∧
       SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  rcases hRefine with ⟨A, W, hW, hCoeff⟩
-  refine ⟨A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
+  rcases hRefine with ⟨D', A, W, hW, hCoeff⟩
+  refine ⟨D', A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
   intro N τ
   calc
     mpv (fun τ' : Fin p → Fin d => ∑ σ' : Fin d, W τ' σ' • B σ') τ =
@@ -249,7 +249,7 @@ index, is again in irreducible form II. -/
 theorem pRefinementCanonicalization_pullback_of_irreducibleForm
     (B : MPSTensor d D) (hB : IsIrreducibleForm B) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ)
       (_ : IsIrreducibleForm
         (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)),
@@ -258,9 +258,9 @@ theorem pRefinementCanonicalization_pullback_of_irreducibleForm
         Kraus.mapLM B ∧
       SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback B p hRefine
-  exact ⟨A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
+  exact ⟨D', A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
 
 end Refinable
 

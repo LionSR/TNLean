@@ -312,10 +312,10 @@ This is the spectral content of the last clause of arXiv:1708.00029,
 proposition `equal-or-orthogonal-generalized`, lines 602--604: blocks related
 by the repeated-block condition can only have the same period. -/
 theorem IsSpectrallyPeriodic.period_eq_of_peripheralEigenvalues_eq
-    {m n : ℕ} {A B : MPTensor α (Fin D)}
+    {m n D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')}
     (hA : IsSpectrallyPeriodic m A) (hB : IsSpectrallyPeriodic n B)
     (hSpec : peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B)) :
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D') B)) :
     m = n :=
   period_eq_of_setOf_pow_eq_one hA.period_pos hB.period_pos
     (by rw [← hA.peripheral_eq, ← hB.peripheral_eq]; exact hSpec)

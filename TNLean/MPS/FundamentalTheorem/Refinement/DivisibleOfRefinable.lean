@@ -568,7 +568,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
       Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p := by
   classical
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback (toTensorFromBlocks μ B) p hRefine
   let C : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)) :=
     fun k τ ↦ ∑ σ, W τ σ • B k σ
@@ -609,8 +609,8 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
   obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     (fun _ : Fin 1 => B) (fun _ : Fin 1 => (1 : ℂ)) (fun _ => by simp)
     (fun _ : Fin 1 => m) (fun _ => hPer) hp (by
-      obtain ⟨A, W, hW, hcoeff⟩ := hRef
-      refine ⟨A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
+      obtain ⟨D', A, W, hW, hcoeff⟩ := hRef
+      refine ⟨D', A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
       congr 1; change mpv B σ = mpv B₁ σ
       rw [show mpv B₁ σ = ∑ _ : Fin 1, (1 : ℂ) ^ N * mpv B σ from
         mpv_toTensorFromBlocks_eq_sum _ _ σ]; simp)
