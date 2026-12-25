@@ -164,7 +164,6 @@ theorem concentrationWidth_le (hq : 1 ≤ q) (R : ℕ) (hJ : 0 ≤ J) {Δ : ℝ}
         (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M ≤
       typicalWidthConstant q R J Δ M *
         Real.sqrt (1 + (edgeBoundary (planeDomainGraph Λ) A).card) * Real.log (n + 2) := by
-  have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hL : Real.log 2 ≤ Real.log ((n : ℝ) + 2) :=
     Real.log_le_log two_pos (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])

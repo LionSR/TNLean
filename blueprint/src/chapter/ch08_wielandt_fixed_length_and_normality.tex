@@ -5,8 +5,8 @@ $K_{D-1}(A,\varphi)=\C^D$ (\cite[Lemma~2(a)]{Sanz2010Quantum}).
 To obtain block injectivity, this cumulative span is promoted to an exact
 fixed-length matrix span $S_{n_0}(A)=\MN{D}$.
 Supporting word-product results appear in
-Section~\ref{sec:app_wielandt_exact_word_support}, and the blocked fixed-length
-construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
+Section~\ref{sec:app_wielandt_exact_word_support}, and the results on blocking
+in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{lemma}[Fixed-length vector spanning implies matrix spanning]%
     \label{thm:lemma2b_assembly}
@@ -441,20 +441,19 @@ $D^2+2D-3$ whenever $D\ge2$.
     The quantitative rank-one result of Sanz et al.~\cite[Lemma~2(b)]{Sanz2010Quantum}
     is Lemma~\ref{lem:rank_one_noninvertible_eigenvector}. Combined with
     fixed-length vector spreading, it yields matrix spanning via
-    Lemma~\ref{thm:lemma2b_assembly}. Alternatively, the blocked construction in
-    Lemma~\ref{thm:wielandt_lemma2b} extracts a rank-one operator directly from
-    normality without tracking explicit exponents.
+    Lemma~\ref{thm:lemma2b_assembly}.
 \end{remark}
 
 \begin{remark}[Exact-length spanning and block injectivity]
     The cumulative bound $T_{D^2}(A)=\MN{D}$ (Lemma~\ref{thm:wielandt_bound})
-    yields exact-length spanning $S_N(A)=\MN{D}$ of \cite[Theorem~1]{Sanz2010Quantum}
-    under identity padding or blocked construction (Lemma~\ref{thm:wielandt_lemma2b}).
-    This exact-length spanning is equivalent to injectivity of $\Gamma_N$ and
+    does not by itself give a word length $N$ with $S_N(A)=\MN{D}$; it does when
+    $\Id\in S_1(A)$, since shorter words can then be padded, and in general the
+    exact length is bounded by Theorem~\ref{thm:wielandt_general}.
+    The equality $S_N(A)=\MN{D}$ is equivalent to injectivity of $\Gamma_N$ and
     one-site injectivity of the blocked tensor $A^{[N]}$ (Lemma~\ref{lem:blocking_transfer}).
 \end{remark}
 
-The blocked normality and rank-one constructions used below are proved in
+Preservation of normality under blocking is proved in
 Section~\ref{sec:app_wielandt_blocking_support}.
 
 \section{Primitive MPS tensors}

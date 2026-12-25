@@ -124,7 +124,6 @@ theorem physical_sum_state_decomposition (hM : 0 < M) (ψ : MPVSpace (Fin (a + b
       rintro ⟨v, hv⟩
       have hval := congrArg (fun z : Cfg (a + b) M ↦ (z ⟨0, hM⟩).val) hv
       change a + (v ⟨0, hM⟩).val = (w ⟨0, hM⟩).val at hval
-      have hw := (w ⟨0, hM⟩).isLt
       omega
     calc
       ψ (E w) = x w := rfl
@@ -493,7 +492,6 @@ theorem ker_physical_sum_translationInvariant_projector
     intro h
     have hv := congrArg Fin.val h
     change i.val = a + j.val at hv
-    have hi := i.isLt
     omega
   let E := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
   let F := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ f)).euclideanExtendByZero

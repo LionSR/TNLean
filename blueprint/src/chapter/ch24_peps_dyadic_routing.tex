@@ -96,6 +96,22 @@ not assumed.
     $\ell\in\mathcal L$ a walk in $G$ between the sites of its two endpoints.
 \end{definition}
 
+\begin{lemma}[Party networks as contractions on a multigraph]
+    \label{lem:peps_party_network_dependent_network}
+    \lean{TNLean.Network.PartyNetwork.coeff_eq_network}
+    \leanok
+    \uses{def:peps_party_network_routing,def:peps_dependent_network}
+    The coefficient of a party network at $\sigma$ is the contraction
+    (\ref{eq:peps_dependent_network}) on the multigraph with vertices $P$ and
+    edges $\mathcal L$, with every bond matrix the identity, evaluated at the
+    physical configuration $p\mapsto\sigma(\iota(p))$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The identity matrices restrict the sum to the endpoint labellings that
+    agree at the two ends of every link, which are the link labellings.
+\end{proof}
+
 \begin{lemma}[Routed contraction]
     \label{thm:peps_routed_contraction}
     \lean{TNLean.PEPS.Approximation.Routing.toTensor_stateCoeff, TNLean.PEPS.Approximation.Routing.toTensor_bondDim_le, TNLean.PEPS.Approximation.Routing.exists_tensor_of_congestion_le}

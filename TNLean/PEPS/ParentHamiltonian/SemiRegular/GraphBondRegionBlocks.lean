@@ -287,7 +287,7 @@ theorem regionOperatorBlock_fullMultiplicityBondMap
 
 /-- Reorder numbered regional physical vectors into crossing endpoints and
 internal bond pairs. This changes coordinates, not the contraction space. -/
-def regionBondPhysicalEquiv {X : Type*} [Fintype X] [DecidableEq X]
+def regionBondPhysicalEquiv {X : Type*}
     (e : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p) (R : Finset V) :
     (RegionPhysicalConfig (d := p) R → ℂ) ≃ₗ[ℂ]
       (((RegionBoundaryEdge Γ R → X) × (RegionInternalEdge Γ R → X × X)) → ℂ) :=

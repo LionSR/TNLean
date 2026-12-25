@@ -272,7 +272,7 @@ give one realization on which the excited component, the omitted events and the 
 are all at most `n^{-K}`. Its truncated product `L'` acts on `N_{2r}(S₀)`, takes `ζ` to within
 `3 n^{-K}` of its ground component, and its adjoint moves `Ω` by at most `n^{-K}`. Source:
 `09-amplification.tex`, lines 42–72, 237–253 and 453–519. -/
-private theorem exists_approximate_groundProjection {q R : ℕ} [NeZero q]
+private theorem exists_approximate_groundProjection {q R : ℕ}
     {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 < C₀) {M n : ℕ}
     (hnN : amplificationThreshold q R J Δ C₀ M ≤ n) {Λ : Finset (ℤ × ℤ)}
     {h : PlaneInteraction Λ q R} (hh : ∀ X, (h.term X).IsHermitian)

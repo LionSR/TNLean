@@ -106,7 +106,6 @@ theorem pow_ceil_mul_le {θ M₀ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hM : 0 
   set lam := -Real.log θ
   have hlam : 0 < lam := neg_pos.mpr (Real.log_neg hθ0 hθ1)
   set t := ⌈x / lam⌉₊
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have htx : x ≤ t * lam := (div_le_iff₀ hlam).mp (Nat.le_ceil _)
   have hθt : θ ^ t = Real.exp (-(t * lam)) := by
     rw [← Real.rpow_natCast, Real.rpow_def_of_pos hθ0]

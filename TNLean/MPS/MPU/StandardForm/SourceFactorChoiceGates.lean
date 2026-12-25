@@ -15,6 +15,7 @@ import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
 import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 
 /-!
 # The gate statements for every choice of compact decompositions
@@ -36,8 +37,6 @@ proposal, `ME.tex`, Corollary 1.4).
   gate of any choice (Corollary 1.4(b)).
 * `MPOTensor.TwoSiteStandardFormData.ofGateGauges`: two-site standard-form data transported along
   unitaries on the two internal legs.
-* `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactorsOf`: two-site
-  standard-form data for the gates of any choice (Corollary 1.4(c)).
 * `MPOTensor.IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceFactorsOf`:
   the gate relation of the fundamental theorem for any choices (Corollary 1.4(d)).
 
@@ -136,20 +135,6 @@ theorem IsMPUCanonicalFormII.isMPUSimple_iff_sourceV_sourceFactorsOf_isUnitaryBe
         _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup _))]
   have h := hU.isMPUSimple_tfae.out 1 4
   rwa [← sourceFactors_sourceV, sourceFactors_eq_sourceFactorsOf] at h
-
-/-- For a simple MPU tensor in canonical form II, the gates built from any compact
-decompositions carry two-site standard-form data (ME.tex, Corollary 1.4(c); arXiv:1703.09188,
-`StandardForm` and Definition `SF`, lines 603--622, with the factors of lines 479--502). -/
-theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactorsOf
-    (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
-    (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U]) :
-    Nonempty (TwoSiteStandardFormData (U.blockOp 2)
-      (SourceFactors.sourceU U (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef))
-      (SourceFactors.sourceV U (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef))) := by
-  obtain ⟨hu, hv⟩ := sourceU_sourceV_sourceFactorsOf_relatingUnitary (sourceSVD₁ U) S₁
-    (sourceSVD₂ U) S₂ hU.ρ hU.ρ_posDef
-  rw [hu, hv]
-  exact ⟨(hU.twoSiteStandardFormData hS).ofGateGauges _ _⟩
 
 /-- **Fundamental theorem, gates, necessity, for every choice of decompositions.** Simple tensors
 in canonical form II with equal periodic operators at every length at least two have gates,
@@ -372,8 +357,10 @@ theorem IsMPUCanonicalFormII.mpo_blockOp_two_eq_of_source_gate_gauges_sourceFact
         (star (y : Matrix (Fin r[V]) (Fin r[V]) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)))
     (N : ℕ) [NeZero N] :
     mpo (U.blockOp 2) N = mpo (V.blockOp 2) N := by
-  obtain ⟨S⟩ := hU.exists_twoSiteStandardFormData_sourceFactorsOf hSU S₁ S₂
-  obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactorsOf hSV T₁ T₂
+  obtain ⟨S⟩ := hU.exists_twoSiteStandardFormData_sourceFactors hSU
+    (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef)
+  obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactors hSV
+    (sourceFactorsOf T₁ T₂ hV.ρ hV.ρ_posDef)
   rw [hu, hv] at T
   exact (S.reindexRanks el er).mpo_eq_of_gate_gauges x y T
 

@@ -11,6 +11,7 @@ public import TNLean.MPS.Transfer.Correlation.Correlations
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # The approximating state fails for blocks of multiplicity one
@@ -470,10 +471,11 @@ theorem hasBNTSectorData_overlappingBlockSector : HasBNTSectorData overlappingBl
   rw [Fintype.linearIndependent_iff]
   intro g hg
   have hval : ∀ i : Fin 2, ∑ j : Fin 2, g j * overlappingBlockBasis j i 0 0 ^ N = 0 := fun i => by
-    have := congrArg (fun v => v (fun _ : Fin N => i)) hg
-    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_of_dim_one,
-      PiLp.continuousLinearEquiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, Finset.prod_const,
-      Finset.card_univ, Fintype.card_fin, smul_eq_mul, PiLp.zero_apply] using this
+    have hmpv : ∀ j, mpv (overlappingBlockBasis j) (fun _ : Fin N => i) =
+        overlappingBlockBasis j i 0 0 ^ N :=
+      fun j => (mpv_apply_of_bondOne _ _).trans (by simp)
+    simp only [← hmpv]
+    simpa using congrArg (fun v => v (fun _ : Fin N => i)) hg
   have h1 : g 1 = 0 := by
     simpa [Fin.sum_univ_two, overlappingBlockBasis, overlappingBlockDiag, zero_pow hN.ne']
       using hval 1

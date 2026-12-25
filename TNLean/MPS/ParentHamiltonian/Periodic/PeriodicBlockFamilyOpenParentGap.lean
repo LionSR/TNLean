@@ -258,7 +258,6 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
         (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i =
           B s i * (V s)ᴴ) := by
   classical
-  let : ∀ j, NeZero (m j) := fun j => ⟨Nat.ne_of_gt (hPeriodic j).period_pos⟩
   choose edim hedim C P W ρ hP hρ hSep hProj hSum hShift hIso hV hInt hCoInt using
     fun j => (hPeriodic j).exists_powered_cyclic_primitive_sector_resolution L hL (hdiv j)
   let : ∀ j k, NeZero (edim j k) := fun j k => ⟨Nat.ne_of_gt (hedim j k)⟩

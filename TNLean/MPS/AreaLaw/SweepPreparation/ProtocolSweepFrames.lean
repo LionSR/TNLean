@@ -317,7 +317,6 @@ theorem right_band_owners (k : Fin (stageCount L w)) :
           x.val < (k.val + 1) * (20 * w) + 2 * w := by simpa only [mem_interval] using hx
       have hR : x ∈ remainderBirthTarget L w k := by
         simp only [remainderBirthTarget, mem_interval]
-        have hxL := x.isLt
         omega
       obtain ⟨hB, hleft⟩ := passed_targets_of_le k x (by omega)
       simp [afterLeftTransfer, afterBlockBirth, afterRemainderBirth,
@@ -347,9 +346,6 @@ theorem afterRightTransfer_eq_stageFrame (hw : 1 ≤ w) (k : Fin (stageCount L w
       · have hnext : stageOwner L w k.succ x = Sum.inr k :=
           stageOwner_at_block k.succ k x (by simp) (by omega) hmid
         rw [hnext]
-        have hR : x ∉ remainderBirthTarget L w k := by
-          simp only [remainderBirthTarget, mem_interval]
-          omega
         have hright : x ∉ rightBandTarget L w k := by
           simp only [rightBandTarget, mem_interval]
           omega
@@ -376,7 +372,6 @@ theorem afterRightTransfer_eq_stageFrame (hw : 1 ≤ w) (k : Fin (stageCount L w
           simp [afterRightTransfer, Sheet.changeOwner, hright]
         · have hR : x ∈ remainderBirthTarget L w k := by
             simp only [remainderBirthTarget, mem_interval]
-            have hxL := x.isLt
             omega
           obtain ⟨hB, hleft⟩ := passed_targets_of_le k x (by omega)
           have hright : x ∉ rightBandTarget L w k := by

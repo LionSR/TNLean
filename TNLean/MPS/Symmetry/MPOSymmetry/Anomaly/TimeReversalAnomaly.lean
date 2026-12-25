@@ -367,16 +367,10 @@ theorem mulTensor_mul_bondKron_of_intertwine {A A' : MPOTensor d m} {B B' : MPOT
   rw [bondKron, ← Matrix.mul_assoc, mulTensor_mul_kronId_of_intertwine B' hA, Matrix.mul_assoc,
     mulTensor_mul_idKron_of_intertwine A hB, ← Matrix.mul_assoc]
 
-private theorem pequiv_toMatrix_map_starRingEnd {α β : Type*} [DecidableEq β]
-    (f : α ≃ β) : f.toPEquiv.toMatrix.map (starRingEnd ℂ) = f.toPEquiv.toMatrix := by
-  ext p q
-  simp only [Matrix.map_apply, PEquiv.toMatrix_apply]
-  split_ifs <;> simp
-
 /-- The inverse bond associator is a real permutation matrix. -/
 theorem mulTensorAssocInvMatrix_map_starRingEnd (a b c : ℕ) :
     (mulTensorAssocInvMatrix a b c).map (starRingEnd ℂ) = mulTensorAssocInvMatrix a b c :=
-  pequiv_toMatrix_map_starRingEnd _
+  PEquiv.map_toMatrix _ _
 
 /-! ### Fusion tensors along exact bond gauges -/
 
@@ -395,7 +389,7 @@ omit [Group G] in
 /-- Bond identifications are real permutation matrices. -/
 theorem castMat_map_starRingEnd {a b : G} (e : a = b) :
     (F.castMat e).map (starRingEnd ℂ) = F.castMat e :=
-  pequiv_toMatrix_map_starRingEnd _
+  PEquiv.map_toMatrix _ _
 
 omit [Group G] in
 /-- A family of square bond matrices commutes with bond identifications. -/

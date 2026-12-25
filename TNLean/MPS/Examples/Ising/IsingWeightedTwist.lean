@@ -140,7 +140,9 @@ noncomputable def isingTargets : Fin 2 → MPOTensor 10 4 :=
 theorem isingTargets_eq_ofUnits (s : Fin 2) (a : Fin 10 × Fin 10) :
     isingTargets s a = complexOfZsqrt2
       (Matrix.ofUnits (Matrix.smulUnits (isingWeightsZ s) (isingSigmaUnits a))) := by
-  rw [← Matrix.smul_ofUnits, complexOfZsqrt2_smul, ← isingSigma_eq_ofUnits]
+  rw [← Matrix.smul_ofUnits]
+  refine .trans ?_ (Matrix.complexOfRing_smul _ _ _).symm
+  rw [show Matrix.complexOfRing _ _ = isingSigma a from (isingSigma_eq_ofUnits a).symm]
   fin_cases s <;> simp [isingTargets, isingWeights, isingWeightsZ, map_ofNat]
 
 /-- The fusion tensors `V_s` of the two channels, in the bond order `4 (Θ_2 index) + (P_σ index)`:

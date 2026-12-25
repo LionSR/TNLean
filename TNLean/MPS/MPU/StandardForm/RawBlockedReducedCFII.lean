@@ -84,7 +84,6 @@ theorem IsMPU.exists_posSemidef_trace_pair_blockOp_of_sq_le [Nonempty α]
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
       ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
         Matrix.trace (L * X) • R := by
-  have : NeZero D := hU.neZero_bond
   obtain ⟨ρ, Φ, hpair, hE⟩ := hU.exists_transferMatrix_blockOp_eq_vecMulVec hk
   let e := Fintype.equivFin ((Fin k → α) × (Fin k → α))
   obtain ⟨L, R, hL, hR, hT⟩ :=

@@ -161,7 +161,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le {L q 
       (constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) + 1) * constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) *
         K := by
   classical
-  set D := constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) with hD
+  set D := constantCutBond q 1 1 Δ ((Δ / 169) ^ 2)
   have hm (m : Fin (D + 1)) : (boundaryFamily (S : Set (LeftBlockVector L q k)) m.val
       ((Δ / 169) ^ 2 / (2 * L)) (net m.val) (sol m.val)).card ≤ D * K :=
     (card_boundaryFamily_le _ _ _ _ _).trans
@@ -366,7 +366,6 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelection {L q k :
         (∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ h.sizeTrimmingSelection hq Δ S) ∧
         1 - 1 / 12 ≤ ‖⟪Γ, WithLp.toLp 2 (fun z ↦ rightApply W u
           (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z))⟫_ℂ‖ := by
-  let : NeZero q := ⟨by omega⟩
   have hc : 0 < (Δ / 169) ^ 2 := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < (Δ / 169) ^ 2 / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))

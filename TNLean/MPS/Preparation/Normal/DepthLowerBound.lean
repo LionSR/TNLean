@@ -120,7 +120,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
   classical
   have : NeZero D := ⟨by rintro rfl; simp [Matrix.trace] at hρtr⟩
   obtain ⟨hpos, hlt1⟩ := norm_pos_and_lt_one_of_correlationLength_pos hξ
-  set ξ := correlationLength lam₂ with hξ_def
+  set ξ := correlationLength lam₂
   obtain ⟨O, O', hOh, hO'h, hOn, hO'n, c, hc, K, hK1, hK2, -, s₀, hs₀, hdec⟩ :=
     exists_decayingCorrelations hL1 hL hA hρ hρfix hρtr hlam₂ hlam₂1 hmax hξ
   obtain ⟨S, hS0, hS⟩ := exists_norm_sub_inner_smul_add_le_div_sqrt hL1 hL hA hρ hρfix hρtr
@@ -156,7 +156,6 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     omega
   have hΔpos : 0 < Δ := by omega
   obtain ⟨n, hn_def⟩ : ∃ n, n = N / Δ := ⟨_, rfl⟩
-  have hnΔ : n * Δ ≤ N := hn_def ▸ Nat.div_mul_le_self N Δ
   have hn3 : 3 ≤ n := hn_def ▸ (Nat.le_div_iff_mul_le hΔpos).mpr (by omega)
   have hNlt : N < n * Δ + Δ := hn_def ▸ Nat.lt_div_mul_add hΔpos
   have hN2 : N ≤ 2 * (n * Δ) := by
@@ -232,7 +231,7 @@ theorem exists_log_le_of_infidelity_le_one_half {A : MPSTensor d D} {L : ℕ} (h
             T + correlationLength lam₂ / 4 * Real.log (T + 1) + C := by
   obtain ⟨B, C₀, hC₀, hcore⟩ :=
     exists_depth_lower_bound hL1 hL hA hρ hρfix hρtr hlam₂ hlam₂1 hmax hξ
-  set ξ := correlationLength lam₂ with hξ_def
+  set ξ := correlationLength lam₂
   set K : ℝ := |Real.log C₀| + Real.log (B + 1) with hK_def
   refine ⟨ξ / 4 * K, fun T N _ ψ hψ hψ1 herr => ?_⟩
   have hNpos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)

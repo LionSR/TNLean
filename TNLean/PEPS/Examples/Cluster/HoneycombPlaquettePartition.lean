@@ -327,14 +327,12 @@ theorem honeycombUp_honeycombPlaquetteAnchor {m n : ℕ} (hm : 1 ≤ m) (hn : 2 
   omega
 
 /-- Map a `(cell, local face index)` pair to its torus site on the `(6 * m) × (2 * n)` torus. -/
-def honeycombPlaquetteSite (m n : ℕ) [NeZero (6 * m)] [NeZero (2 * n)]
-    [Fact (1 < 6 * m)] [Fact (1 < 2 * n)]
+def honeycombPlaquetteSite (m n : ℕ)
     (p : TorusVertex (2 * m) n × Fin 6) : TorusVertex (6 * m) (2 * n) :=
   honeycombFaceVertex (6 * m) (2 * n) (honeycombPlaquetteAnchor m n p.1) p.2
 
 /-- The six-site region of plaquette cell `c` on the `(6 * m) × (2 * n)` torus. -/
-def honeycombPlaquetteRegion (m n : ℕ) [NeZero (6 * m)] [NeZero (2 * n)]
-    [Fact (1 < 6 * m)] [Fact (1 < 2 * n)]
+def honeycombPlaquetteRegion (m n : ℕ)
     (c : TorusVertex (2 * m) n) : Finset (TorusVertex (6 * m) (2 * n)) :=
   honeycombFaceRegion (6 * m) (2 * n) (honeycombPlaquetteAnchor m n c)
 

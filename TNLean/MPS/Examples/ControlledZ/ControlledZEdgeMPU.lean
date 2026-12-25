@@ -11,6 +11,7 @@ import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Bond-2 commuting-gate matrix product unitaries
@@ -106,17 +107,12 @@ def edgeGate2 {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor.
   ∑ c : Fin 2, Matrix.piKronecker fun i : Fin 2 ↦
     if i = 0 then (if c = 0 then Q₀ else Q₁) else (if c = 0 then 1 else Φ)
 
-private lemma piKronecker_conjTranspose' {ν : Type*} [Fintype ν] {ι : ν → Type*}
-    (m : (k : ν) → Matrix (ι k) (ι k) ℂ) :
-    (Matrix.piKronecker m)ᴴ = Matrix.piKronecker (fun k ↦ (m k)ᴴ) := by
-  ext σ τ; simp [Matrix.conjTranspose_apply, Matrix.piKronecker_apply, star_prod]
-
-/-- The two-site controlled gate `edgeGate2` is unitary. -/
+/-- The two-site controlled gate `edgeGate2` is unitary (`arXiv:2404.15883`, §6.3). -/
 theorem edgeGate2_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     edgeGate2 ed.Q₀ ed.Q₁ ed.Φ ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, edgeGate2,
     Matrix.conjTranspose_sum, Finset.sum_mul]
-  simp_rw [Finset.mul_sum, piKronecker_conjTranspose', Matrix.piKronecker_mul]
+  simp_rw [Finset.mul_sum, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
   rw [Fin.sum_univ_two]; simp_rw [Fin.sum_univ_two]
   ext σ τ; simp only [Matrix.add_apply, Matrix.piKronecker_apply, Fin.prod_univ_two, Fin.isValue,
     ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false]
@@ -156,21 +152,6 @@ private lemma placeAlong_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M)
         have h0 : v ≠ a := fun h ↦ hv 0 (by simp [ringWindow_apply, hc0, h])
         have h1 : v ≠ a + 1 := fun h ↦ hv 1 (by simp [ringWindow_apply, hcast, h])
         simp [edgeSite, h0, h1])
-
-/-- An ordered product of finite sums is the sum over choice functions of the ordered products. -/
-lemma list_prod_sum_fin {α : Type*} [Fintype α] {R : Type*} [Semiring R] :
-    ∀ {L : ℕ} (F : Fin L → α → R),
-      (List.ofFn fun r ↦ ∑ a : α, F r a).prod =
-        ∑ u : Fin L → α, (List.ofFn fun r ↦ F r (u r)).prod
-  | 0, _ => by simp [List.ofFn_zero]
-  | L + 1, F => by
-    rw [List.ofFn_succ, List.prod_cons, list_prod_sum_fin (fun r ↦ F r.succ), Finset.sum_mul,
-      ← Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (L + 1) ↦ α))
-        (fun p ↦ (List.ofFn fun r ↦ F r (Fin.cons (α := fun _ ↦ α) p.1 p.2 r)).prod)
-        _ (fun p ↦ by simp [Fin.consEquiv_apply]), Fintype.sum_prod_type]
-    exact Finset.sum_congr rfl fun a _ ↦ by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun u _ ↦ by
-        rw [List.ofFn_succ, List.prod_cons, Fin.cons_zero]; rfl
 
 private lemma list_prod_piKronecker {d M : ℕ} :
     ∀ (L : List (Fin M → Matrix (Fin d) (Fin d) ℂ)),
@@ -212,7 +193,7 @@ theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M = (List.ofFn fun a : Fin M ↦
       placeAlong (X := fun _ : Fin M ↦ Fin d) (ringWindow h2M a)
         (edgeGate2 ed.Q₀ ed.Q₁ ed.Φ)).prod := by
-  simp_rw [placeAlong_edgeGate2 h2M]; rw [list_prod_sum_fin]
+  simp_rw [placeAlong_edgeGate2 h2M]; rw [List.prod_ofFn_sum]
   have hterm (l : Fin M → Fin 2) :
       (List.ofFn fun a : Fin M ↦
         Matrix.piKronecker (edgeSite ed.Q₀ ed.Q₁ ed.Φ a (l a))).prod =

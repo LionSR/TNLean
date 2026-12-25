@@ -143,7 +143,6 @@ theorem exists_edgeBand_of_notMem_centralRegion {n : ℝ} {p : ℝ × ℝ} (hp :
   push Not at this
   obtain ⟨e, he⟩ := this
   obtain ⟨s1, s2, d0⟩ := par_nor_of_mem_openSquare hp e
-  have hw := bandWidth_pos s1 s2
   exact ⟨e, ⟨s1, s2, by linarith, by linarith⟩, he⟩
 
 /-- A point of the open square outside the bands `-8 < x < 2` of all edges lies in the central

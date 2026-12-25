@@ -138,7 +138,7 @@ theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex 
   have hK := (P.flag_inf_inf_eq Q hadm hadm' (P.ord b)).trans
     (P.flag_inf_inf_eq' Q hadm hadm' (P.ord b)).symm
   rw [← hb'] at hPU hQU hK ⊢
-  set U := P.flag (P.ord b).succ ⊓ Q.flag (Q.ord b').succ with hU
+  set U := P.flag (P.ord b).succ ⊓ Q.flag (Q.ord b').succ
   have hUP : U ≤ P.flag (P.ord b).succ := inf_le_left
   have hUQ : U ≤ Q.flag (Q.ord b').succ := inf_le_right
   have hsP := P.leftRow_surjOn_of_sup_eq hPU

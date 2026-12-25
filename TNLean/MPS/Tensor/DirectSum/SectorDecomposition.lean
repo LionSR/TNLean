@@ -578,7 +578,7 @@ blocks have been matched, even when the two decompositions use different bases.
 
 It is stated here so that the canonical-form modules can prove it without
 importing the coefficient comparison theorems of the fundamental theorem. -/
-def HasBNTSectorData [Fintype α] (P : SectorDecomposition α) : Prop :=
+def HasBNTSectorData (P : SectorDecomposition α) : Prop :=
   ∃ N0 : ℕ, ∀ N > N0,
     LinearIndependent ℂ (fun j : Fin P.basisCount =>
       (EuclideanSpace.equiv (ι := Fin N → α) (𝕜 := ℂ)).symm fun σ => mpv (P.basis j) σ)

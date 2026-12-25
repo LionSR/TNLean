@@ -85,7 +85,6 @@ theorem exists_rounds_sparseBlockShift [NeZero d] (hr : 2 ≤ r) :
                 ((tailShift r).permMatrix ℂ)) *ᵥ v) := by
   classical
   obtain ⟨KP, hKP⟩ := SparseRegister.exists_isUnitaryCircuitOn_paddingAll (d := d) (r := r)
-  have : NeZero (r + r) := ⟨by omega⟩
   obtain ⟨KX, hKX⟩ : ∃ KX, ∀ X : Matrix (Cfg d (r + r)) (Cfg d (r + r)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r + r)) (Cfg d (r + r)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r + r))) KX X :=
@@ -207,8 +206,6 @@ theorem exists_isMeasurementConversion_windowGHZState [NeZero d] (hr₁ : 2 ≤ 
         ∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) C
           (fun σ ↦ ∏ i, v i (σ i)) (windowGHZState hN hr α) := by
   classical
-  have : NeZero r := ⟨by omega⟩
-  have : NeZero (r + r) := ⟨by omega⟩
   obtain ⟨KS, hKS⟩ : ∃ KS, ∀ X : Matrix (Cfg d r) (Cfg d r) ℂ,
       X ∈ unitary (Matrix (Cfg d r) (Cfg d r) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph r)) KS X :=

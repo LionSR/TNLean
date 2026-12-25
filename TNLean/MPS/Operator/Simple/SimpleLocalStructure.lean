@@ -24,8 +24,6 @@ arXiv:1606.00608 (Cirac–Pérez-García–Schuch–Verstraete).
   `MPOTensor.isSSAEquality_threeSite_of_isSAL`: saturation of the area law gives
   equality in strong subadditivity for the marginal used in Lemma C.2 and for
   its three-site specialization.
-- `MPOTensor.sal_implies_eta_structure`: equality in strong subadditivity gives
-  the local structure by the Hayashi equality characterization.
 - `MPOTensor.exists_etaStructure_reducedBlockState_three_of_isSAL`: the
   first-three-site marginal of every chain of length at least four has this
   local structure.
@@ -148,21 +146,6 @@ abbrev EtaStructure
       (Fin dA × Fin dB × Fin dC) ℂ) : Type :=
   HayashiMarkovDecomposition ρ_ABC
 
-/-- **Lemma C.2, local entropy form**: saturation of the area law implies the local
-`η`-structure.
-
-We formalize the SAL input at the exact local point where the paper invokes it:
-for the normalized three-site reduced state `ρ_ABC`, SAL gives equality in
-strong subadditivity. The Hayashi equality characterization then yields the
-quantum-Markov decomposition on the middle subsystem. -/
-theorem sal_implies_eta_structure
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ)
-    (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
-    (hSAL : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
-    Nonempty (EtaStructure ρ_ABC) :=
-  Matrix.hayashi_ssa_equality_characterization_forward ρ_ABC hρ_dm hSAL
-
 /-- **Lemma Lsigma3.** If `K` satisfies saturation of the area law, then the first-three-site
 marginal of every periodic chain of length at least four admits a quantum Markov
 decomposition on the middle site.
@@ -207,7 +190,7 @@ theorem exists_etaStructure_reducedBlockState_three_of_isSAL
     rw [Matrix.trace_submatrix_equiv]
     exact hρflatTrace
   have hηLarge : Nonempty (EtaStructure (ρflat.submatrix E E)) :=
-    sal_implies_eta_structure (ρflat.submatrix E E)
+    Matrix.hayashi_ssa_equality_characterization_forward (ρflat.submatrix E E)
       ⟨hρflatPos.submatrix E, hρsiteTrace⟩ hEqSite
   let eC : Fin (d ^ (N - 3)) ≃ Fin d × (Fin (N - 4) → Fin d) :=
     finFunctionFinEquiv.symm |>.trans

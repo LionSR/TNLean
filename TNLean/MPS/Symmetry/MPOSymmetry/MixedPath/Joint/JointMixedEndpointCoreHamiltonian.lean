@@ -388,16 +388,6 @@ theorem jointEndpointNormalizedSum_conj_coreSpectators
   rw [LinearIsometryEquiv.apply_symm_apply] at h
   exact h
 
-/-- A unitary equivalence of Euclidean spaces preserves the norm gap above the kernel. -/
-private theorem norm_gap_iff_of_conj_euclidean {ι κ : Type} [Fintype ι] [Fintype κ]
-    (U : EuclideanSpace ℂ κ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι)
-    (T : EuclideanSpace ℂ κ →ₗ[ℂ] EuclideanSpace ℂ κ)
-    (S : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)
-    (h : U.toLinearEquiv.conj T = S.toLinearMap) (δ : ℝ) :
-    (∀ v ∈ (LinearMap.ker T)ᗮ, δ * ‖v‖ ≤ ‖T v‖) ↔
-      ∀ v ∈ (LinearMap.ker S.toLinearMap)ᗮ, δ * ‖v‖ ≤ ‖S v‖ :=
-  LinearIsometryEquiv.norm_gap_iff_of_conj U T S.toLinearMap h δ
-
 /-- Canonical and enlarged exterior multiplicities give exactly the same
 nonnegative norm gap for the explicitly constructed normalized constraint
 sums. The core family is derived above; no operator identity or individual
@@ -416,9 +406,9 @@ theorem jointEndpointNormalizedSum_norm_gap_iff_enlarged
     fun q ↦ ⟨⟨⟨0, hD₀ q.1⟩, ⟨0, hD₀ q.2⟩⟩⟩
   let : ∀ q : Fin r × Fin r, Nonempty (Fin (D₀ q.1 + D₁ q.1) × Fin (D₀ q.2 + D₁ q.2)) :=
     fun q ↦ ⟨⟨⟨0, Nat.add_pos_left (hD₀ q.1) _⟩, ⟨0, Nat.add_pos_left (hD₀ q.2) _⟩⟩⟩
-  have hcanonical := norm_gap_iff_of_conj_euclidean _ _ _
+  have hcanonical := LinearIsometryEquiv.norm_gap_iff_of_conj _ _ _
     (jointEndpointNormalizedSum_conj_coreSpectators A D₀ D₀ n) δ
-  have henlarged := norm_gap_iff_of_conj_euclidean _ _ _
+  have henlarged := LinearIsometryEquiv.norm_gap_iff_of_conj _ _ _
     (jointEndpointNormalizedSum_conj_coreSpectators A
       (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n) δ
   refine hcanonical.trans (Iff.trans ?_ henlarged.symm)

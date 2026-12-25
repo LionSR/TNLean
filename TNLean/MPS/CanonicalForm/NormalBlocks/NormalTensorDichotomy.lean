@@ -105,7 +105,7 @@ theorem _root_.MPTensor.IsNormalTensor.mixedMapLM_eq_zero_of_isIdempotentElem_sm
   refine tendsto_nhds_unique tendsto_const_nhds
     ((((hA.mpvOverlap_tendsto_zero hB hNot).comp (tendsto_add_atTop_nat 1)).norm.congr
       fun N ↦ ?_).trans_eq (by rw [norm_zero]))
-  rw [Function.comp_apply, ← trace_mixedMapLM_rect_pow_eq_mpvOverlap, ← hidem.pow_succ_eq N,
+  rw [Function.comp_apply, ← trace_mixedMapLM_pow_eq_mpvOverlap, ← hidem.pow_succ_eq N,
     smul_pow, map_smul, norm_smul, norm_pow, hc, one_pow, one_mul]
 
 /-- For normal tensors that are not equal up to a gauge and a scalar, an idempotent mixed transfer

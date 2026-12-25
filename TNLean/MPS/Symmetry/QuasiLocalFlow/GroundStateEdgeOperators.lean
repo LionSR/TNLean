@@ -202,7 +202,6 @@ private theorem le_of_sq_le {x M c : ℝ} (hM : 0 ≤ M) (n : ℕ) (r : ℝ)
   have h1 : Real.exp (-(c * r)) ^ 2 = Real.exp (-(2 * c * r)) := by
     rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   rw [mul_pow, mul_pow, Real.sq_sqrt hM, h1]
-  have h2 : (0 : ℝ) ≤ n := n.cast_nonneg
   gcongr
   nlinarith
 
@@ -334,7 +333,6 @@ theorem exists_unitary_norm_sub_regionOp_le (d : ℕ) [NeZero d] {J δ : ℝ} (h
   refine ⟨W, hWu, supportedOperators_mono (X := fun _ : Fin N ↦ Fin d) hcompl hWs,
     le_of_sq_le hM.le N r (hW.trans ?_)⟩
   -- the errors
-  have hN0 : (0 : ℝ) ≤ N := N.cast_nonneg
   have hr0 : (0 : ℝ) ≤ r := r.cast_nonneg
   have h1 : (P₀.rank : ℝ) ^ 2 * (2 * η) ≤
       2 * C₁ * Real.exp (2 * S) * (N + 1) * Real.exp (-(2 * c * r)) := by

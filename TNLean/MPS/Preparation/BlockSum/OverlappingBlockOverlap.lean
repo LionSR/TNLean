@@ -311,7 +311,7 @@ theorem exists_norm_mpvOverlap_le_of_mixedMapLM {D₁ D₂ : ℕ} [NeZero D₁] 
   obtain ⟨C, hC, hpow⟩ := exists_norm_mixedMapLM_pow_apply_le X Y hl hlam hγ0 hγ
   set x := Real.exp (-γ / correlationLength lam₂)
   refine ⟨∑ _p : Fin D₁, ∑ _r : Fin D₂, C, by positivity, fun N => ?_⟩
-  rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap, Matrix.linearMap_trace_eq_sum_apply_single,
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap, Matrix.linearMap_trace_eq_sum_apply_single,
     Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => ?_)
   rw [Finset.sum_mul]

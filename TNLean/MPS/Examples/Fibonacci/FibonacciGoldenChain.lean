@@ -191,12 +191,12 @@ theorem mpo_fibTau_eq_neighbourKernel (N : ℕ) [NeZero N] :
   ext s t
   rw [mpo_apply_eq_prod_of_forced_bond fibTau s t (fun n ↦ fibTauRow (s n) (t n)) fun g hg ↦ ?_]
   · refine prod_eq_prod_of_bad (fun n ↦ s n = 0 ∧ t n = 0) (fun n h₀ h₁ ↦ ?_) fun n h₀ ↦ ?_
-    · simp only [fibTau, complexOfGolden_apply,
+    · simp only [fibTau, Matrix.complexOfRing_apply,
         fibTauGolden_row_eq_fibY _ _ _ _ h₁]
-    · simp only [fibTau, complexOfGolden_apply, h₀.1, h₀.2, fibTauGolden_zero_zero,
+    · simp only [fibTau, Matrix.complexOfRing_apply, h₀.1, h₀.2, fibTauGolden_zero_zero,
         fibYGolden_zero_zero, map_zero, and_self]
   · obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
-    exact ⟨n, by simp only [fibTau, complexOfGolden_apply,
+    exact ⟨n, by simp only [fibTau, Matrix.complexOfRing_apply,
       fibTauGolden_row_eq_zero _ _ _ _ hn, map_zero]⟩
 
 /-- **The periodic operator of the vacuum block.** Bridge: at every positive length, `O_N(B_1)`
@@ -209,12 +209,12 @@ theorem mpo_fibOne_eq_neighbourKernel (N : ℕ) [NeZero N] :
   rw [mpo_apply_eq_prod_of_forced_bond fibOne s t t fun g hg ↦ ?_]
   · refine prod_eq_prod_of_bad (fun n ↦ s n ≠ t n) (fun n h₀ h₁ ↦ ?_) fun n h₀ ↦ ?_
     · rw [not_not] at h₀ h₁
-      simp only [fibOne, complexOfGolden_apply, h₀, h₁, fibOneGolden_eq_kernel]
-    · refine ⟨by simp only [fibOne, complexOfGolden_apply,
+      simp only [fibOne, Matrix.complexOfRing_apply, h₀, h₁, fibOneGolden_eq_kernel]
+    · refine ⟨by simp only [fibOne, Matrix.complexOfRing_apply,
         fibOneGolden_of_ne _ _ _ _ h₀, map_zero], ?_⟩
       simp [fibOneKernelGolden, h₀]
   · obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
-    exact ⟨n, by simp only [fibOne, complexOfGolden_apply,
+    exact ⟨n, by simp only [fibOne, Matrix.complexOfRing_apply,
       fibOneGolden_row_eq_zero _ _ _ _ hn, map_zero]⟩
 
 /-! ### The local pulling-through relations -/

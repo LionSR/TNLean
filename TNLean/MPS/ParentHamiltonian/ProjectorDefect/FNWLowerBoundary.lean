@@ -210,7 +210,7 @@ omit [DecidableEq α] in
 \(a_-(N)\). Together with
 `fnwLowerBoundaryConstant_mem_spectrum_fnwBoundaryGram`, this is the ordered
 meaning of \(a_-(N)=\inf\operatorname{spec}(F_N^*F_N)\). -/
-theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram [NeZero D]
+theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (z : ℂ) (hz : z ∈ spectrum ℂ (fnwBoundaryGram ρ hρ A N)) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
@@ -310,7 +310,7 @@ theorem fnwLowerBoundaryConstant_pos_of_isNBlkInjective [NeZero D]
 omit [DecidableEq α] in
 /-- The source constant gives its universal quadratic lower bound, including at
 the zero matrix. -/
-theorem fnwLowerBoundaryConstant_mul_norm_sq_le [NeZero D]
+theorem fnwLowerBoundaryConstant_mul_norm_sq_le
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤

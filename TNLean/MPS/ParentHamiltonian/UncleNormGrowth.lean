@@ -222,7 +222,6 @@ theorem uncleMPV_norm_sq_tendsto_one
     (hF : Kraus.adjointMap A ρ = ρ) :
     Tendsto (fun N ↦ ‖mpvState A N‖ ^ 2) atTop (nhds (1 : ℝ)) := by
   classical
-  have : NeZero a := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨C, r, -, hr, hr1, hdec⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρ htr hF
   have hP : LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) (uncleDensityProjection ρ) = 1 := by
@@ -241,7 +240,7 @@ theorem uncleMPV_norm_sq_tendsto_one
     · simpa only [mul_zero] using
         ((tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).const_mul C).const_mul ((a : ℝ) ^ 2)
   refine ((Complex.continuous_re.tendsto (1 : ℂ)).comp htrace).congr fun N ↦ ?_
-  have h := trace_mixedMapLM_rect_pow_eq_mpvOverlap A A N
+  have h := trace_mixedMapLM_pow_eq_mpvOverlap A A N
   rw [Kraus.mixedMapLM_self] at h
   rw [Function.comp_apply, h, mpvOverlap_eq_star_mpvInner, mpvInner,
     Complex.star_def, Complex.conj_re]
@@ -266,7 +265,6 @@ theorem uncleGroundGram_tendsto
       Tendsto (fun N ↦ ‖mpvState B N‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
       Tendsto (fun N ↦ ⟪mpvState A N, mpvState B N⟫_ℂ) atTop (nhds (0 : ℂ)) := by
   classical
-  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R L hPert
   refine ⟨uncleMPV_norm_sq_tendsto_one A hIA hUA ρA htrA hFA,
@@ -356,7 +354,6 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
       (L₀ : α → Matrix (Fin b) (Fin a) ℂ),
       Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀)
   · obtain ⟨R₀, L₀, hPert₀⟩ := hExists
-    have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
     have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
     have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
       A B R₀ L₀ hPert₀ hUA hUB ρA hρA ρB hρB hFA hFB

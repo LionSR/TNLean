@@ -43,7 +43,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- An injective homomorphism is an isomorphism onto its range `J`. -/
 noncomputable def equivOfRangeEq
-    {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra α) (hf : Function.Injective f)
     (J : StarSubalgebra ℂ (QuasiLocalAlgebra α)) (h : f.range = J) :
     A ≃⋆ₐ[ℂ] J :=

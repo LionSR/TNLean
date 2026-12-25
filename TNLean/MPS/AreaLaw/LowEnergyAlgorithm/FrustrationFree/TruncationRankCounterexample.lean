@@ -295,7 +295,6 @@ private theorem ffRankCounterexample_term_mulVec_firstSiteFlipped (i : Fin 7) :
       simp only [Fin.val_zero, ↓reduceIte, Pi.single_apply]
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]
     · rw [ite_eq_right hi0]; simp only [Pi.zero_apply]
-      have hne0 : (⟨i.val, by omega⟩ : Fin 8) ≠ 0 := fun h ↦ hi0 (congrArg Fin.val h)
       have hne1 : (⟨i.val + 1, by omega⟩ : Fin 8) ≠ 0 :=
         fun h ↦ Nat.succ_ne_zero i.val (congrArg Fin.val h)
       by_cases hσ : σ = firstSiteFlippedConfig <;> simp_all [firstSiteFlippedConfig]

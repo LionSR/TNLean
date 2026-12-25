@@ -131,7 +131,6 @@ theorem physicalSpectatorBondInteraction_eigenvalue_gap_one {N : ℕ}
         (Interaction.translationInvariant N
           (physicalSpectatorBondInteraction K d₀ d₁ B)).hamiltonian) μ →
       μ = 0 ∨ (1 : ℂ) ≤ μ := by
-  have : NeZero N := ⟨by omega⟩
   exact sectorBondInteraction_eigenvalue_gap_one _ _ _ _
     (TNLean.MPS.Symmetry.physicalSpectatorEdgeInteraction_isStarProjection K d₀ d₁ B hB) hN
 

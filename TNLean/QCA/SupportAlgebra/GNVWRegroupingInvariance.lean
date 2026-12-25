@@ -314,8 +314,6 @@ theorem blockedNeighborhood_symmetric_Icc_subset {R L : ℕ} [NeZero L] (hRL : R
     blockedNeighborhood L (Finset.Icc (-(R : ℤ)) (R : ℤ)) ⊆ Finset.Icc (-1) 1 := by
   intro b hb; obtain ⟨r, s, n, hn, hrs⟩ := (mem_blockedNeighborhood_iff_exists_eq L _ b).mp hb
   rw [Finset.mem_Icc] at hn ⊢
-  have : (0 : ℤ) < L := by exact_mod_cast NeZero.pos L
-  have : (R : ℤ) ≤ L := by exact_mod_cast hRL
   have : (0 : ℤ) ≤ r ∧ (r : ℤ) < L ∧ (0 : ℤ) ≤ s ∧ (s : ℤ) < L :=
     ⟨Nat.cast_nonneg _, by exact_mod_cast r.isLt, Nat.cast_nonneg _, by exact_mod_cast s.isLt⟩
   constructor <;> nlinarith only [hRL, hn, hrs, this]

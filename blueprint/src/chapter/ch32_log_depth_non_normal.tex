@@ -504,7 +504,7 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
         MPSTensor.mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero,
         MPSTensor.mpvOverlap_eq_zero}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point,lem:ldp_orthogonal_sum_polar,thm:overlap_trace_rect}
+    \uses{def:ldp_non_normal_fixed_point,lem:ldp_orthogonal_sum_polar,thm:overlap_trace}
     \begin{enumerate}
         \item For $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ with positive weights $\mu_j>0$ and
               $q$-site blocked maps satisfying $B_j^\dagger B_{j'}=0$ for $j\neq j'$, the
@@ -523,7 +523,7 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     so $VK_j=V_j$ and $V^{\otimes M}$ maps the embedded fixed-point pairs of block $j$ to
     $\ket{\phi_M(V_jP_{j,\infty})}$. For part~(2), the entries of $\E_{XY}$ are sums of
     conjugate entries of $\mathcal B_Y^\dagger\mathcal B_X=0$, so $\E_{XY}=0$ and
-    Lemma~\ref{thm:overlap_trace_rect} gives $\braket{\phi_M(Y)}{\phi_M(X)}=\Tr\E_{XY}^M=0$
+    Lemma~\ref{thm:overlap_trace} gives $\braket{\phi_M(Y)}{\phi_M(X)}=\Tr\E_{XY}^M=0$
     for $M\geq1$.
 \end{proof}
 

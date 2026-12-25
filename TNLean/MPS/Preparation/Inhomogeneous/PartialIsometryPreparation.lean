@@ -157,9 +157,9 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d)
   obtain ⟨C, hC⟩ := exists_blockUnitary_of_equiv_mul hd hr₁ hdig hD (virtualPairEquiv D)
   refine ⟨C, fun q hq A => ?_⟩
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-  set B := MPSChainTensor.eval A with hBdef
+  set B := MPSChainTensor.eval A
   set V := polarIsoMatrix B with hV
-  set E := polarSupportMatrix B with hEdef
+  set E := polarSupportMatrix B
   obtain ⟨r, T, hr, hT, hET⟩ := Matrix.exists_unitary_mul_diagonal_of_isHermitian
     (isHermitian_polarSupportMatrix B) (polarSupportMatrix_mul_self B)
   set Λ : Matrix (Fin (D * D)) (Fin (D * D)) ℂ := diagonal fun y => if y.val < r then 1 else 0
@@ -481,7 +481,6 @@ theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hd : 2 ≤ d) :
     have hdig : Function.Injective dig := dig.injective
     obtain ⟨Cb, hCb⟩ :=
       exists_blockUnitary_isometricExtension hd0 hr₁ hdig (by omega : 0 < D)
-    have : NeZero (r₁ + r₁) := ⟨by omega⟩
     obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
         X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
           IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kw X :=

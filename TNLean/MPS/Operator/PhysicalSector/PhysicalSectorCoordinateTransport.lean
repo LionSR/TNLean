@@ -116,9 +116,8 @@ tensor families are retained literally.
 
 The factorization data transported here are those of arXiv:1606.00608,
 Appendix C.2, equations `AppUkU=rl` and `etarl`, lines 1381--1450.  This
-coordinate-invariance construction is project-internal and is not a statement
-printed in that source.  The matrix $V$ is the physical coordinate change, not
-the source isometry $U$. -/
+coordinate-invariance construction is not stated in that source.  The matrix $V$
+is the physical coordinate change, not the source isometry $U$. -/
 noncomputable def ofChangePhysicalBasis
     (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
     (F : PhysicalSectorFactorization (changePhysicalBasis V K)) :
@@ -160,7 +159,7 @@ inverse construction to `ofChangePhysicalBasis` for a square isometry.
 
 The factorization data are from arXiv:1606.00608, Appendix C.2, equations
 `AppUkU=rl` and `etarl`, lines 1381--1450.  The coordinate transport itself is
-project-internal and is not printed in that source. -/
+not stated in that source. -/
 noncomputable def toChangePhysicalBasis
     (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
     (F : PhysicalSectorFactorization K) :

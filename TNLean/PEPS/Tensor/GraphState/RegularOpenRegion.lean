@@ -376,7 +376,7 @@ theorem openRegionCoefficientMatrix_gram_apply
 
 /-- Group coordinates for the configurations of the edges touching a region. -/
 noncomputable def regularRegionIncidentConfigEquiv
-    {G : Type*} [Group G] [Fintype G]
+    {G : Type*} [Fintype G]
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) :
     ({f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) ≃
       RegionIncidentConfig (groupBondTensor a) R :=

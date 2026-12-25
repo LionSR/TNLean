@@ -32,31 +32,12 @@ operator.
     \lean{MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap}
     \leanok
     \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ and $B$ of bond dimension $D$,
-    \begin{align}
-        O_{AB}(N)
-         & =\Tr(F_{AB}^N).
-        \label{eq:spectral_overlap_trace}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:overlap_trace_rect}
-    Setting $D_1=D_2=D$ in Lemma~\ref{thm:overlap_trace_rect} gives the
-    identity.
-\end{proof}
-
-\begin{lemma}[Rectangular overlap as transfer trace]\label{thm:overlap_trace_rect}
-    \lean{MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap}
-    \leanok
-    \uses{def:mixed_transfer_rect,def:mpv_overlap}
     For tensors $A$ of bond dimension $D_1$ and $B$ of bond
     dimension $D_2$,
     \begin{align}
         O_{AB}(N)
          & =\Tr((F_{AB}^{\mathrm{rect}})^N).
-        \label{eq:spectral_overlap_trace_rect}
+        \label{eq:spectral_overlap_trace}
     \end{align}
 \end{lemma}
 
@@ -256,12 +237,12 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace_rect}
+    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace}
     The gap $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$ from
     Lemma~\ref{thm:transfer_operator_gap_rect} and
     Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint} imply operator-norm convergence
     $(F_{AB}^{\mathrm{rect}})^N\to0$, so its operator trace tends to zero.
-    The identity (\ref{eq:spectral_overlap_trace_rect}) therefore gives
+    The identity (\ref{eq:spectral_overlap_trace}) therefore gives
     $O_{AB}(N)\to0$.
 \end{proof}
 
@@ -506,11 +487,11 @@ fixed point.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace_rect}
+    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace}
     Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} gives
     $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$, so
     $(F_{AB}^{\mathrm{rect}})^N\to0$. The rectangular overlap--trace identity
-    (\ref{eq:spectral_overlap_trace_rect}) gives $O_{AB}(N)\to0$.
+    (\ref{eq:spectral_overlap_trace}) gives $O_{AB}(N)\to0$.
 \end{proof}
 
 \section{Overlap rigidity for normal blocks}

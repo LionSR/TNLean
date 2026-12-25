@@ -91,7 +91,6 @@ theorem matching_slot0 (α β δ : ℂ) (h : α * δ ≠ 0) :
   · rw [flagVec_eq_bot _ _ rfl]; simp
   · intro j hj v hv1 hv2
     have hj0 : j.val = 0 := by
-      have := Fin.lt_def.1 hj
       have h1 : ((redSwap α β δ h).ord (Sum.inl slot0)).val = 1 := rfl
       omega
     rw [flagVec_redUpper _ _ _ _ _ rfl] at hv1
@@ -113,7 +112,6 @@ theorem matching_slot1 (α β δ : ℂ) (h : α * δ ≠ 0) :
     simp at this
   · intro j hj
     exfalso
-    have := Fin.lt_def.1 hj
     have h0 : ((redSwap α β δ h).ord (Sum.inl slot1)).val = 0 := rfl
     omega
 

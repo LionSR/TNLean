@@ -572,9 +572,6 @@ theorem hadamard_conj_intertwine {A B C : Matrix (Fin N → Fin 2) (Fin N → Fi
 theorem ssEta_eq : ssEta N = hadamard N * spinFlip N * hadamard N :=
   eq_hadamard_conj_iff.mpr hadamard_mul_ssEta_mul_hadamard
 
-theorem siteZ_eq_hadamard_conj (j : Fin N) : siteZ j = hadamard N * siteX j * hadamard N :=
-  eq_hadamard_conj_iff.mpr (hadamard_mul_siteZ_mul_hadamard j)
-
 theorem siteXX_eq_hadamard_conj [NeZero N] (j : Fin N) :
     siteX j * siteX (j + 1) = hadamard N * siteZZ j * hadamard N := by
   rw [siteZZ, hadamard_mul_mul_mul_hadamard, hadamard_mul_siteZ_mul_hadamard,
@@ -586,7 +583,7 @@ closing bond `X_N X_1` that does not occur among the factors of the circuit.
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
     ssCircuit n * siteZ j = (siteX j * siteX (j + 1)) * ssCircuit n := by
-  rw [ssCircuit_eq, siteZ_eq_hadamard_conj, siteXX_eq_hadamard_conj]
+  rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteX j)
 
 /-- **`𝖣 X_j X_{j+1} = Z_{j+1} 𝖣`** for the circuit, at every site of the ring.
@@ -594,7 +591,7 @@ theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteXX (n : ℕ) (j : Fin (n + 1)) :
     ssCircuit n * (siteX j * siteX (j + 1)) = siteZ (j + 1) * ssCircuit n := by
-  rw [ssCircuit_eq, siteZ_eq_hadamard_conj, siteXX_eq_hadamard_conj]
+  rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteZZ j)
 
 /-- **`𝖣 η = 𝖣`** for the circuit.

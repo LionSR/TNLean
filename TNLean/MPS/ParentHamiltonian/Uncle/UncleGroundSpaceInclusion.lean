@@ -156,7 +156,6 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
     (ψ : NSiteSpace α N) (hψ : ψ ∈ chainGroundSpace C 2 N) :
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 := by
-  have hNpos : 0 < N := by omega
   rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hlocal (i : Fin N) (τ : Fin N → α) :

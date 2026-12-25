@@ -12,6 +12,7 @@ public import TNLean.MPS.Operator.Unitary.Simple
 import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Source factors under a unitary virtual gauge
@@ -347,13 +348,6 @@ recorded fixed points remain independent.
 
 namespace MPOTensor
 
-private theorem selected_source_u_unitary_of_simple
-    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
-    (hU : IsMPUCanonicalFormII U) (hSimple : IsMPUSimple U) :
-    (SourceFactors.sourceU U (sourceFactors U hU.ρ hU.ρ_posDef)).IsUnitaryBetween := by
-  change (sourceU U hU.ρ hU.ρ_posDef).IsUnitaryBetween
-  exact (hU.isMPUSimple_tfae.out 1 3).mp hSimple
-
 end MPOTensor
 
 namespace MPOTensor
@@ -431,8 +425,8 @@ theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges
         (1 : Matrix α α ℂ)) * S.X₂)
   let Y₂ := Matrix.reindex el (Equiv.refl _) (S.Y₂ * R₂)
   let Z₂ := Matrix.reindex (Equiv.refl _) el (R₂ᴴ * S.Z₂)
-  have huU := selected_source_u_unitary_of_simple hU hSimpleU
-  have huV := selected_source_u_unitary_of_simple hV hSimpleV
+  have huU := hU.sourceFactors_sourceU_isUnitaryBetween hSimpleU (sourceFactors _ hU.ρ hU.ρ_posDef)
+  have huV := hV.sourceFactors_sourceU_isUnitaryBetween hSimpleV (sourceFactors _ hV.ρ hV.ρ_posDef)
   have hp := transported_source_factor_premises_at_selected_ranks U z S huU
   have hleft₁ : (T.X₁ᴴ * sourceWeight (α := α) hV.ρ) * T.X₁ = 1 :=
     T.X₁_weighted_isometry

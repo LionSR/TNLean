@@ -112,7 +112,6 @@ theorem kernelProjection_hamiltonian_parentChainInteraction_eq [NeZero D] {A : M
     {S R N : ℕ} (hS : 0 < S) (hA : Kraus.IsNBlkInjective A S) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
     kernelProjection (parentChainInteraction A R N).hamiltonian =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjectionMatrix := by
-  have : Nonempty α := nonempty_of_isNBlkInjective hS hA
   have hGS : ∀ L, groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A) L =
       groundSpace A L := fun L ↦ by
     rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]
@@ -373,7 +372,6 @@ theorem exists_parentRingInteraction_stability_hypotheses [NeZero D] {A : MPTens
         hline]
       simpa [Submodule.span_singleton_eq_bot] using hne
     · rw [Fintype.card_fin, pow_one]
-      have : (0 : ℝ) ≤ N := Nat.cast_nonneg N
       linarith
 
 end MPSTensor

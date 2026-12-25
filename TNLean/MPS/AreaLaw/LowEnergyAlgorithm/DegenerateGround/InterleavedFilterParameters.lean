@@ -135,7 +135,6 @@ theorem interleaved_filter_scale_count_bounds (C : ℝ) (m : ℕ) (g w : ℝ)
     linarith only [hlog]
   have hell0 : 0 ≤ (ell : ℝ) := Nat.cast_nonneg _
   have hlogD : log (D : ℝ) ≤ 22 * (ell : ℝ) * J * v := by
-    have hm0 : (0 : ℝ) < m := by linarith only [hmR]
     have hellpos : (0 : ℝ) < ell := by exact_mod_cast (show 0 < ell by omega)
     dsimp only [D]
     push_cast

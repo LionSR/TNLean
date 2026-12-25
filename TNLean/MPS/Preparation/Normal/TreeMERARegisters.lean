@@ -163,7 +163,6 @@ theorem exists_unequalMERA_every_length {d D : ℕ} (A : MPSTensor d D)
       rw [pow_one]
       gcongr)
     (fun N hN hB0 hsN => by
-      have : NeZero N := ⟨by omega⟩
       rw [← blockIsometryState_normalizedTracePair B N (by simp : ∑ _ : Fin 1, N = N)]
       exact hforest _ _ one_pos hsN (fun _ => le_rfl) (fun _ => by omega) _
         (sum_star_normalizedTracePair_mul B N (hinjs N hsN) hB0))

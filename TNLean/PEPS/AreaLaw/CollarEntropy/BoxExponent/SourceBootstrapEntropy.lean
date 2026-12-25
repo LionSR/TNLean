@@ -163,7 +163,6 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     hnD hnE hnLoss hnB hnI hzLower hzPos hEeigs hpoints
   let Cδ := roughSelectedDensityCoefficient q Ce C₁ Ct
   have hCδ : 0 ≤ Cδ := by
-    have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [Cδ]; unfold roughSelectedDensityCoefficient; positivity
   have hSt : ManyBody.regionEntropy Ωt X ≤ Ce * (n : ℝ) ^ (1 + η) + (n : ℝ) ^ (-247 : ℝ) := by
     linarith only [(abs_le.mp hcont).2, htargetEntropy, hcont]
@@ -338,7 +337,6 @@ theorem sourceBootstrap_entropy_improvement_explicit
     hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
   simp only [sourceBootstrapEntropyThreshold, max_le_iff] at hn
   obtain ⟨hnS, hnD, hnE, hnT, hnA, hnSmall, hnLoss, hnB, hnI, hnLog⟩ := hn
-  have hn2 : 2 ≤ S.n := (le_max_left _ _).trans ((le_max_left _ _).trans hnS)
   have hnpos : (0 : ℝ) < S.n := by exact_mod_cast (show 0 < S.n by omega)
   have hadm := F.rounded_admissibility_of_threshold_le hCtr.le hnA
   simp only [← hmScale, ← hDScale, ← hKScale, ← hr] at hadm
@@ -372,7 +370,6 @@ theorem sourceBootstrap_entropy_improvement_explicit
   have hcont := abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g (C_T + 1) hg hnT
     Λ Ω Ωt hΩ htrgs.1 X hXcard htrace
   have hℓ1 : 1 ≤ logdim := by
-    have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [logdim, transportLogDimBound]
     exact le_add_of_nonneg_right (by positivity)
   have hG : transportEntropyConst * logdim ^ transportEntropyExponent ≤

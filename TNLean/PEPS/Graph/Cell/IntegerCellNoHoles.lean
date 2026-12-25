@@ -342,7 +342,6 @@ private theorem angularPotential_vertical (P : Set (ℝ × ℝ)) (F : C(P, ℝ))
         linarith
       have h1 : 0 < (asComplex (corner (a + north))).im := by
         rw [hy1]
-        have : (0 : ℝ) < (a.2 : ℝ) := by exact_mod_cast hy
         linarith
       rw [Complex.arg_neg_eq_arg_sub_pi_of_im_pos h0,
         Complex.arg_neg_eq_arg_sub_pi_of_im_pos h1]

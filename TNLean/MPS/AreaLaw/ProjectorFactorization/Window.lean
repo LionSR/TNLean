@@ -194,7 +194,6 @@ theorem windowEntropy_nonneg (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) : 0 ≤ windo
 arXiv:0705.2024v4, line 172 for `l = 1` and line 214. -/
 theorem windowEntropy_le (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) :
     windowEntropy Ω i l₀ l ≤ l * Real.log q := by
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   by_cases hl : l ≤ l₀
   · obtain ⟨a, -, -, heq⟩ := exists_windowEntropy_eq (Ω := Ω) (i := i) hl
     rw [heq]

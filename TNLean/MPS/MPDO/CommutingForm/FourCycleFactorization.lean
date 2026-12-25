@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.LinearCombination
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Tensors whose four-letter closures factor over the edges of a ring
@@ -172,12 +173,6 @@ def Active (A : (s : Fin g) → MPTensor β (Fin (D s))) (s : Fin g) (k : κ) : 
   ∃ a, E.lab a = some k ∧ A s a ≠ 0
 
 omit [Fintype β] in
-private theorem exists_entry_ne_zero {m : ℕ} {P : Matrix (Fin m) (Fin m) ℂ} (h : P ≠ 0) :
-    ∃ p q, P p q ≠ 0 := by
-  by_contra! hc
-  exact h (Matrix.ext hc)
-
-omit [Fintype β] in
 /-- No label is active in two different tensors. -/
 theorem not_active_of_ne [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes n A)
     (hA : MPSTensor.WordTupleSpanTop A 1)
@@ -186,8 +181,8 @@ theorem not_active_of_ne [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes n A)
   rintro ⟨b, hb, hbne⟩
   obtain ⟨a, ha, hane⟩ := hs
   obtain ⟨u, hu, hcross⟩ := exists_bridge_entries E hE hA
-  obtain ⟨p, q, hpq⟩ := exists_entry_ne_zero hane
-  obtain ⟨p', q', hpq'⟩ := exists_entry_ne_zero hbne
+  obtain ⟨p, q, hpq⟩ := Matrix.exists_entry_ne_zero_of_ne_zero _ hane
+  obtain ⟨p', q', hpq'⟩ := Matrix.exists_entry_ne_zero_of_ne_zero _ hbne
   have hab : E.lab a = E.lab b := ha.trans hb.symm
   have h1 : bridge E (u s q p) a a ≠ 0 := fun h0 ↦
     mul_ne_zero (hn s) (mul_ne_zero hpq hpq) (by rw [hu s p q p q a a, h0, zero_mul])
@@ -212,7 +207,7 @@ theorem exists_vecMulVec [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes n A)
   by_cases hact : Active E A s k
   · obtain ⟨b, hb, hbne⟩ := hact
     obtain ⟨u, hu, -⟩ := exists_bridge_entries E hE hA
-    obtain ⟨p₀, q₀, h₀⟩ := exists_entry_ne_zero hbne
+    obtain ⟨p₀, q₀, h₀⟩ := Matrix.exists_entry_ne_zero_of_ne_zero _ hbne
     refine ⟨fun a p ↦ bridge E (u s q₀ p) b a / (n s * A s b p₀ q₀),
       fun a q ↦ bridge E (u s q p₀) a b, fun a _ ↦ ?_, fun a a' ha ha' ↦ ?_,
       fun h ↦ (h ⟨b, hb, hbne⟩).elim⟩

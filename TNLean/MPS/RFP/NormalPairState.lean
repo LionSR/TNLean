@@ -57,7 +57,6 @@ theorem _root_.MPTensor.IsNormalTensor.isTransferIdempotent_iff_exists_pairProdu
         ∀ (N : ℕ) [NeZero N] (s : Fin N → Fin d),
           mpv A s = ∑ t : Fin N → Fin (D * D), (∏ n, V (s n) (t n)) *
             pairProductState (fixedPointPair σ) (fun k ↦ finProdFinEquiv.symm (t k)) := by
-  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
   have hstate : ∀ (σ : Matrix (Fin D) (Fin D) ℂ) (V : Matrix (Fin d) (Fin (D * D)) ℂ) (N : ℕ)
       [NeZero N] (s : Fin N → Fin d), mpv (rotatePhysical V (fixedPointTensor σ)) s =
         ∑ t : Fin N → Fin (D * D), (∏ n, V (s n) (t n)) *

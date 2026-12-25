@@ -83,7 +83,7 @@ private theorem twoBlockVirtualScale_uncleBlockMatrix {a b : ℕ} (z : ℂ)
       Matrix.submatrix_apply]
 
 /-- A general perturbation of a two-block diagonal tensor. -/
-noncomputable def twoBlockPerturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+noncomputable def twoBlockPerturbation {α : Type*} {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (ε : ℂ) :
@@ -107,7 +107,7 @@ noncomputable def uncleTensorInterpolant {α : Type*} [Fintype α] [DecidableEq 
 
 /-- The explicit two-block uncle tensor. Only the off-diagonal perturbation
 blocks survive in this first-order physical limit. -/
-noncomputable def uncleTensor {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+noncomputable def uncleTensor {α : Type*} {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :

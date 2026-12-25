@@ -313,7 +313,6 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
   have ht1 : 1 ≤ t :=
     (show (1 : ℝ) ≤ 1024 / g from (le_div_iff₀ hg).mpr (by linarith only [hg1])).trans ht
   have hgu : 0 + g / 2 ≤ 2 * t + s := by
-    have hs0 : (0 : ℝ) ≤ s := by positivity
     linarith only [hg1, ht1]
   refine ⟨hBpos, hBH, hBnorm, hBΩ, hBgap, ?_⟩
   intro ell

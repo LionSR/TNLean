@@ -172,7 +172,6 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
         IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
-  have := Matrix.neZero_of_trace_eq_one htr
   have hne (N : ℕ) [NeZero N] : chainState (A N) ≠ 0 := by
     intro hz
     have hb := le_norm_chainState_sq_of_choi_domination hσ.posSemidef htr (A N)

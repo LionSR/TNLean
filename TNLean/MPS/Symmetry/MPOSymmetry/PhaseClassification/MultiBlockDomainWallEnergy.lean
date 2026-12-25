@@ -42,14 +42,6 @@ open scoped Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
 
-private theorem norm_entry_le_opNorm {k : ℕ} (M : Matrix (Fin k) (Fin k) ℂ) (a b : Fin k) :
-    ‖M a b‖ ≤ ‖M‖ := by
-  rw [Matrix.linfty_opNorm_def]
-  have h1 : ‖M a b‖₊ ≤ ∑ j : Fin k, ‖M a j‖₊ :=
-    Finset.single_le_sum (f := fun j ↦ ‖M a j‖₊) (fun _ _ ↦ bot_le) (Finset.mem_univ b)
-  exact_mod_cast h1.trans (Finset.le_sup (f := fun i : Fin k ↦ ∑ j : Fin k, ‖M i j‖₊)
-    (Finset.mem_univ a))
-
 private theorem opNorm_single_one_le {k : ℕ} (a b : Fin k) :
     ‖Matrix.single a b (1 : ℂ)‖ ≤ 1 := by
   rw [Matrix.linfty_opNorm_def]
@@ -64,7 +56,8 @@ private theorem norm_trace_mul_le {k : ℕ} (A Z : Matrix (Fin k) (Fin k) ℂ) :
     ‖(A * Z).trace‖ ≤ (k : ℝ) * ‖A‖ * ‖Z‖ := by
   rw [Matrix.trace]
   calc ‖∑ i : Fin k, (A * Z) i i‖ ≤ ∑ i : Fin k, ‖(A * Z) i i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i : Fin k, ‖A * Z‖ := Finset.sum_le_sum fun i _ ↦ norm_entry_le_opNorm _ i i
+    _ ≤ ∑ _i : Fin k, ‖A * Z‖ :=
+        Finset.sum_le_sum fun i _ ↦ Matrix.norm_apply_le_linfty_opNorm _ i i
     _ = (k : ℝ) * ‖A * Z‖ := by simp
     _ ≤ (k : ℝ) * (‖A‖ * ‖Z‖) :=
         mul_le_mul_of_nonneg_left (Matrix.linfty_opNorm_mul A Z) (Nat.cast_nonneg k)
@@ -79,7 +72,7 @@ private theorem norm_linearMap_trace_le_of_bound {k : ℕ}
       ≤ ∑ a : Fin k, ∑ b : Fin k, ‖F (Matrix.single a b 1) a b‖ :=
         (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ norm_sum_le _ _)
     _ ≤ ∑ _a : Fin k, ∑ _b : Fin k, M := Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
-        (norm_entry_le_opNorm _ a b).trans ((hM _).trans (by
+        (Matrix.norm_apply_le_linfty_opNorm _ a b).trans ((hM _).trans (by
           simpa only [mul_one] using mul_le_mul_of_nonneg_left (opNorm_single_one_le a b) hM0))
     _ = ((k * k : ℕ) : ℝ) * M := by simp [Nat.cast_mul, mul_assoc]
 
@@ -807,7 +800,8 @@ theorem tendsto_tsum_linear_stationaryRemainder_zero {k : ℕ}
             (Finset.sum_le_sum fun _ _ ↦ by rw [norm_mul]))
       _ ≤ ∑ i, ∑ j, ‖Z‖ * (‖g₀ (Matrix.single i j 1)‖ + 1) :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
-            mul_le_mul (norm_entry_le_opNorm Z i j) (hn i j) (norm_nonneg _) (norm_nonneg _)
+            mul_le_mul (Matrix.norm_apply_le_linfty_opNorm Z i j) (hn i j) (norm_nonneg _)
+              (norm_nonneg _)
       _ = Cg * ‖Z‖ := by
           dsimp only [Cg]; rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.sum_mul]

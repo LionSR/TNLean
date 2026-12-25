@@ -267,7 +267,6 @@ theorem low_density_sharp_rate_le_of_gap {q : ℕ} (hq : 1 ≤ q) {g K aL a : �
           mul_le_mul hcL huL (by linarith only [huL1]) (by positivity)
       _ = 168 * ((1 / g) ^ (1 / 4 : ℝ) * u) := by ring
   have hX0 : 0 ≤ uL ^ 3 / gL + g / 2 * uL := by
-    have : 0 ≤ uL := by linarith only [huL1]
     have : 0 < gL := hgL ▸ by positivity
     positivity
   have hfour := sharp_rate_le_four_mul (X := uL ^ 3 / gL + g / 2 * uL)

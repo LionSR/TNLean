@@ -691,7 +691,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
         show Usite hℓ hr * (Usite hℓ hr)ᴴ = 1 from hUu.2, Matrix.piKronecker_one]
     rw [show C 0 = mulTensor (braRightMul Acomp 1) (braRightMul Abar 1) by simp [C, γM.source],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul,
       Matrix.piKronecker_one, Matrix.mul_one, Matrix.mul_one, (hA N).1, (hAb N).1]
     calc _ = PU * ((Matrix.diagonal fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))) * (PUᴴ * PU) *
             (Matrix.diagonal fun σ ↦ ∏ x : Fin N, star (w (σ x) (idx (σ (x + 1)))))) * PUᴴ := by
@@ -732,7 +732,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
         _ = _ := by rw [hPUsD]
     rw [show C 1 = mulTensor (braRightMul Acomp (caseIIM₁ hℓ hr))
         (braRightMul Abar (caseIIM₁ hℓ hr)ᴴ) by simp [C, γM.target],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker, hM₁H, (hA N).1,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul, hM₁H, (hA N).1,
       (hAb N).1, (caseIIW0Tensor_diagForm hℓ hr N).1, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.diagonal_conjTranspose]
     let dA : (Fin N → Fin ℓ × Fin r) → ℂ := fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))

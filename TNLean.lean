@@ -810,7 +810,6 @@ public import TNLean.MPS.Examples.RepS3.RepS3SU24Restriction
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
 public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 public import TNLean.MPS.Examples.Rings
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
 public import TNLean.MPS.Examples.Rings.EisensteinRing
 public import TNLean.MPS.Examples.Rings.GoldenRing
 public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
@@ -2335,9 +2334,7 @@ public import TNLean.MPS.Transfer.Primitivity.Bounds
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import TNLean.MPS.Transfer.Primitivity.Equivalence
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
 public import TNLean.MPS.Transfer.Primitivity.Normal
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
 public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 public import TNLean.MPS.Transfer.Primitivity.Stochastic
 public import TNLean.MPS.Transfer.ReductionExistence

@@ -203,7 +203,7 @@ theorem exists_uniform_norm_mpvState_sq_lowerBound_of_transfer_spectrum
     (A t) (hUnital t) (hDim t) q (hspec t) N
   linarith
 
-private theorem norm_mpvState_blockTensor_sq {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+private theorem norm_mpvState_blockTensor_sq {α : Type*} [Fintype α] {D : ℕ}
     (A : MPTensor α (Fin D)) (L N : ℕ) :
     ‖mpvState (Kraus.block A L) N‖ ^ 2 = ‖mpvState A (L * N)‖ ^ 2 := by
   apply Complex.ofReal_injective

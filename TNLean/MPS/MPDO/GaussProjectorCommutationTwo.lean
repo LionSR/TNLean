@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.GaussProjectorCommutation
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Wrapped `N = 2` periodic-chain Gauss-projector commutation
@@ -115,7 +116,7 @@ def wrappedSectorBlockLeftRight (R : G → G → Matrix.unitaryGroup (Fin 2 → 
         (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ (h₀ * h₁ * l₁⁻¹)).val
   else 0
 
-private abbrev scaledTwoSite (d : ℕ) (G : Type*) [Group G] [Fintype G] [DecidableEq G]
+private abbrev scaledTwoSite (d : ℕ) (G : Type*) [Fintype G]
     (M : MPOTensor.ChainOperator (Fintype.card (Fin d × G)) 2) :=
   (Fintype.card G : ℂ) • Matrix.reindexAlgEquiv ℂ ℂ (gaussLocalCoordinateEquiv d G).symm M
 
@@ -272,12 +273,6 @@ private theorem sum_fin3_eq_mid {α : Type*} [AddCommMonoid α] (a c : Fin d)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
     congr 1; ext k; fin_cases k <;> simp [hw.1, hw.2]
 
-private theorem sum_fin2_eq_prod {α : Type*} [AddCommMonoid α] (f : (Fin 2 → Fin d) → α) :
-    (∑ v : Fin 2 → Fin d, f v) = ∑ x : Fin d, ∑ y : Fin d, f ![x, y] := by
-  rw [← Fintype.sum_prod_type']
-  exact Fintype.sum_equiv (finTwoArrowEquiv (Fin d)) _ _ fun v ↦ by
-    congr 1; ext k; fin_cases k <;> rfl
-
 /-- Trace-closing identity expressing `(swapTwoSiteMatter B * A)_{u', u}` as a partial trace of
 `rightTwoSiteMatter B * leftTwoSiteMatter A` on three matter sites. -/
 theorem swapTwoSiteMatter_mul_apply (B A : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
@@ -285,7 +280,7 @@ theorem swapTwoSiteMatter_mul_apply (B A : Matrix (Fin 2 → Fin d) (Fin 2 → F
     (swapTwoSiteMatter B * A) u' u =
       ∑ x : Fin d, (rightTwoSiteMatter B * leftTwoSiteMatter A)
         ![x, u' 1, u' 0] ![u 0, u 1, x] := by
-  rw [Matrix.mul_apply, sum_fin2_eq_prod]
+  rw [Matrix.mul_apply, MPSTensor.sum_cfg_two]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Matrix.mul_apply]
   have hterm : ∀ w : Fin 3 → Fin d,

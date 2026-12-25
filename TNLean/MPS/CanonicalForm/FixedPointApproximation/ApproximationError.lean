@@ -169,7 +169,6 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
         ‖Matrix.trace ((List.range M).map X).prod - 1‖ ≤
           C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
             Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K₁, hK₁, hpos⟩ :=
     exists_norm_polarPos_block_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
   set Ψ := mixedTransferMatrixLeft (fixedPointTensor σ)
@@ -245,7 +244,6 @@ theorem exists_norm_mpvOverlap_polarPosTensor_sub_one_le (A : MPSTensor d D)
       ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M - 1‖ ≤
         C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
           Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K, C, -, hC, hδ, h⟩ :=
     exists_norm_trace_prod_range_transferMatrix_sub_one_le A hN hA hσ htr hfix hlam hγ0 hγ
   refine ⟨C, hC, fun q M _ => ?_⟩
@@ -325,7 +323,6 @@ theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.I
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
       |‖mpvState A N‖ ^ 2 - 1| ≤ K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K₀, hK₀, hT⟩ := exists_norm_transferMatrix_pow_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
   set trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   have htrace : ∀ G, ‖Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ G‖ ≤ ‖trL‖ * ‖G‖ := trL.le_opNorm
@@ -369,7 +366,7 @@ theorem abs_norm_mpvState_sq_sub_one_le_pow (A : MPSTensor d D) (hN : Kraus.IsNo
   have hc : (((‖mpvState A N‖ ^ 2 - 1 : ℝ)) : ℂ) = LinearMap.trace ℂ _
       ((Kraus.mapLM A - fixedPointProj σ htr') ^ N) := by
     rw [Complex.ofReal_sub, ofReal_norm_mpvState_sq, ← Kraus.mixedMapLM_self,
-      ← trace_mixedMapLM_rect_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, hpow, map_add,
+      ← trace_mixedMapLM_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, hpow, map_add,
       fixedPointProj_trace]
     push_cast; ring
   rw [← hc, Complex.norm_real, Real.norm_eq_abs, Module.finrank_matrix, Module.finrank_self,
@@ -439,7 +436,7 @@ theorem norm_mpvOverlap_le {n D₁ D₂ : ℕ} (X : MPSTensor n D₁) (Y : MPSTe
 same norm as the periodic state of `A` on `qM` sites: both squared norms are `Tr E_A^{qM}`.
 The source states `E_B = E_A^q` (arXiv:2307.01696, text after eq. (6)); `E_P = E_B` follows from
 `B = V P` (`transferMap_polarPosTensor_block`). -/
-theorem norm_mpvState_polarPosTensor_block [NeZero D] (A : MPSTensor d D) (q M : ℕ) :
+theorem norm_mpvState_polarPosTensor_block (A : MPSTensor d D) (q M : ℕ) :
     ‖mpvState (polarPosTensor (Kraus.block A q)) M‖ = ‖mpvState A (q * M)‖ := by
   have h : ((‖mpvState (polarPosTensor (Kraus.block A q)) M‖ ^ 2 : ℝ) : ℂ) =
       ((‖mpvState A (q * M)‖ ^ 2 : ℝ) : ℂ) := by
@@ -576,7 +573,7 @@ theorem one_sub_norm_inner_smul_inv_norm_le {E : Type*} [NormedAddCommGroup E]
     (ha : |1 - ‖⟪ψ, v⟫_ℂ‖| ≤ a) (hb : |‖v‖ ^ 2 - 1| ≤ b) :
     1 - ‖⟪ψ, ((‖v‖ : ℂ)⁻¹) • v⟫_ℂ‖ ≤ a + b := by
   have ha0 : 0 ≤ a := (abs_nonneg _).trans ha
-  set c := ‖v‖ with hcdef
+  set c := ‖v‖
   set z := ⟪ψ, v⟫_ℂ
   rcases eq_or_ne c 0 with hc0 | hc0
   · have : 1 ≤ b := by simpa [hc0] using hb

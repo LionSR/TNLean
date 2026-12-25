@@ -260,19 +260,6 @@ theorem heisenbergSiteMap_one_one_eq_one_iff_isLeftCanonical (G : GVBSData d k) 
   rw [heisenbergSiteMap_one_eq_adjointMap]
   simp only [Kraus.adjointMap_apply, Matrix.mul_one, IsLeftCanonical, Kraus.IsTP]
 
-/-- Pushing the bond state density through `G.heisenbergTensor` yields the
-left bond density of `G.dualNormalizationMatrix`. -/
-theorem map_bondStateDensity_eq_leftBondDensity_dualNormalization (G : GVBSData d k) :
-    Kraus.map G.heisenbergTensor (bondStateDensity G.bondVec) =
-      leftBondDensity G.bondVec G.dualNormalizationMatrix := by
-  rw [dualNormalizationMatrix_eq_sum, leftBondDensity, Matrix.mul_sum, Finset.sum_mul,
-    Matrix.transpose_sum, Kraus.map_apply]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  simp only [heisenbergTensor, bondStateDensity, leftBondDensity, Matrix.mul_one,
-    Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.transpose_mul,
-    Matrix.transpose_transpose, Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
-    Matrix.mul_assoc]
-
 /-- Multi-site Heisenberg observable insertion for raw GVBS data: for a product
 observable $A_1 \otimes \cdots \otimes A_n$ this equals
 $\mathbb{E}_{A_1} \circ \cdots \circ \mathbb{E}_{A_n}(B)$.
@@ -505,7 +492,7 @@ private theorem cfc_sqrt_herm_inv_mul_self {ρ : Matrix (Fin D) (Fin D) ℂ}
   exact ⟨hHerm, hInvL, hInvR, hSq, hInvHerm⟩
 
 /-- The Heisenberg dual of a faithful stationary tensor is left-canonical. -/
-theorem isLeftCanonical_heisenbergDualTensor [NeZero D] (A : MPSTensor d D)
+theorem isLeftCanonical_heisenbergDualTensor (A : MPSTensor d D)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map A ρ = ρ) :
     IsLeftCanonical (heisenbergDualTensor A ρ) := by
@@ -531,7 +518,7 @@ theorem isLeftCanonical_heisenbergDualTensor [NeZero D] (A : MPSTensor d D)
     _ = 1 := by rw [hInvL, hInvR, Matrix.one_mul, Matrix.transpose_one]
 
 /-- The transpose $\rho^T$ is stationary for `heisenbergDualTensor A ρ`. -/
-theorem map_heisenbergDualTensor_transpose [NeZero D] (A : MPSTensor d D)
+theorem map_heisenbergDualTensor_transpose (A : MPSTensor d D)
     (hA : IsLeftCanonical A) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) :
     Kraus.map (heisenbergDualTensor A ρ) ρᵀ = ρᵀ := by
   obtain ⟨hHerm, hInvL, hInvR, hSq, hInvHerm⟩ := cfc_sqrt_herm_inv_mul_self hρ
@@ -563,7 +550,7 @@ noncomputable def gvbsDataOfFaithfulStationary (A : MPSTensor d D)
   bondVec := fun p => (CFC.sqrt ρᵀ)ᵀ p.1 p.2
 
 /-- The bond state density of `gvbsDataOfFaithfulStationary A ρ` is $\rho^T$. -/
-theorem bondStateDensity_gvbsDataOfFaithfulStationary [NeZero D] (A : MPSTensor d D)
+theorem bondStateDensity_gvbsDataOfFaithfulStationary (A : MPSTensor d D)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) :
     GVBSData.bondStateDensity (gvbsDataOfFaithfulStationary A ρ).bondVec = ρᵀ := by
   have hρT : ρᵀ.PosDef := hρ.transpose
@@ -576,7 +563,7 @@ theorem bondStateDensity_gvbsDataOfFaithfulStationary [NeZero D] (A : MPSTensor 
 
 /-- The extracted Heisenberg tensor of `gvbsDataOfFaithfulStationary A ρ` is
 exactly `heisenbergDualTensor A ρ`. -/
-theorem heisenbergTensor_gvbsDataOfFaithfulStationary [NeZero D] (A : MPSTensor d D)
+theorem heisenbergTensor_gvbsDataOfFaithfulStationary (A : MPSTensor d D)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) :
     (gvbsDataOfFaithfulStationary A ρ).heisenbergTensor = heisenbergDualTensor A ρ := by
   have hρT : ρᵀ.PosDef := hρ.transpose

@@ -224,7 +224,7 @@ theorem amplification_scale_bounds_of_threshold_le {g v c C C₀ α : ℝ} (hg :
   intro n hn I w hI hw S hS
   set L := Real.log n with hLdef
   set t := amplificationTime g I w K n with htdef
-  set r : ℝ := (amplificationRadius ((g / 2 + 2 * v + 12) / c) α t K n : ℝ) with hrdef
+  set r : ℝ := (amplificationRadius ((g / 2 + 2 * v + 12) / c) α t K n : ℝ)
   have hn2 : 2 ≤ n := (le_max_left _ _).trans hn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hL : 0 ≤ L := log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))

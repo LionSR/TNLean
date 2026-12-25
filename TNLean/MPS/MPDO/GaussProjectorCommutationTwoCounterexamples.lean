@@ -359,20 +359,13 @@ private theorem map_intCast_lgRightInt (M : Matrix (Fin 2 → Fin 2) (Fin 2 → 
   · congr 1; congr 1 <;> (ext k; fin_cases k <;> rfl)
   · simp
 
-private theorem map_intCast_mul {n : Type*} [Fintype n] (A B : Matrix n n ℤ) :
-    (A * B).map (Int.castRingHom ℂ) = A.map (Int.castRingHom ℂ) * B.map (Int.castRingHom ℂ) := by
-  ext i j; simp [Matrix.mul_apply]
-private theorem map_intCast_transpose {n : Type*} (A : Matrix n n ℤ) :
-    (Aᵀ).map (Int.castRingHom ℂ) = (A.map (Int.castRingHom ℂ))ᴴ := by
-  ext i j; simp [Matrix.conjTranspose_apply]
-
 private def lgToBool (g : Multiplicative (ZMod 2)) : Bool := Multiplicative.toAdd g == 1
 
 private def lgUnitary (a b : Multiplicative (ZMod 2)) :
     Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ :=
   ⟨(lgMatInt (lgToBool a) (lgToBool b)).map (Int.castRingHom ℂ), by
     rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, ← map_intCast_transpose,
-      ← map_intCast_mul, lgMatInt_orth]
+      ← Matrix.map_mul, lgMatInt_orth]
     ext i j; simp [Matrix.one_apply]⟩
 
 private def lgAssocVal (a b c : Multiplicative (ZMod 2)) : ℂ :=
@@ -386,14 +379,14 @@ private theorem lgUnitary_assoc : HasThreeDefectAssociator lgUnitary lgAssocVal 
   have h := congrArg (fun M ↦ M.map (Int.castRingHom ℂ))
     (lgMatInt_assoc (lgToBool a) (lgToBool b) (lgToBool c))
   simp only [rightAssociatedFusion_coe, leftAssociatedFusion_coe, lgUnitary, lgAssocVal,
-    lgToBool_mul, lgToBool_one, map_intCast_mul, map_intCast_lgLeftInt, map_intCast_lgRightInt]
+    lgToBool_mul, lgToBool_one, Matrix.map_mul, map_intCast_lgLeftInt, map_intCast_lgRightInt]
     at h ⊢
   rw [h]
   by_cases habc : lgToBool a && lgToBool b && lgToBool c
-  · simp only [habc, ite_true, neg_one_smul, ← map_intCast_mul, ← map_intCast_lgLeftInt,
+  · simp only [habc, ite_true, neg_one_smul, ← Matrix.map_mul, ← map_intCast_lgLeftInt,
       ← map_intCast_lgRightInt]; ext i j; simp
   · simp only [habc, Bool.false_eq_true, ite_false, one_smul]
-    rw [map_intCast_mul, map_intCast_lgLeftInt, map_intCast_lgRightInt]
+    rw [Matrix.map_mul, map_intCast_lgLeftInt, map_intCast_lgRightInt]
 
 private theorem lgUnitary_one_left (x : Multiplicative (ZMod 2)) : lgUnitary 1 x = 1 :=
   Subtype.ext <| by
@@ -579,13 +572,13 @@ private theorem lgLift_commute_placedGaussProjector_two_phaseRegauge :
   have hW0_ss : star (W₀ s s) = W₀ s s ∧ W₀ s s * W₀ s s = 1 := by
     have hss : W₀ s s = (lgMatInt true true * Matrix.submatrix (lgMatInt true true)ᵀ
         (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)).map (Int.castRingHom ℂ) := by
-      simp only [W₀, lgUnitary, show lgToBool s = true from by decide, map_intCast_mul]
+      simp only [W₀, lgUnitary, show lgToBool s = true from by decide, Matrix.map_mul]
       congr 1
       ext i j
       simp [swapTwoSiteMatter, Matrix.submatrix_apply, Matrix.map_apply]
     refine ⟨?_, ?_⟩
     · rw [hss, Matrix.star_eq_conjTranspose, ← map_intCast_transpose, lgSwapSS_symm_inv.1]
-    · rw [hss, ← map_intCast_mul, lgSwapSS_symm_inv.2]; ext i j; simp [Matrix.one_apply]
+    · rw [hss, ← Matrix.map_mul, lgSwapSS_symm_inv.2]; ext i j; simp [Matrix.one_apply]
   have hW_RL (h₀ h₁ g₀ g₁ k₀ k₁ : G) :
       (R' h₀ h₁).val *
         (swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R' k₁ k₀ h₁ h₀).val *
@@ -794,7 +787,7 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
         swapTwoSiteMatter (M.map (Int.castRingHom ℂ)) =
           (Matrix.submatrix M (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)).map
             (Int.castRingHom ℂ) := rfl
-    rw [hmap_sub, hmap_sub, ← map_intCast_mul, ← map_intCast_mul, Matrix.map_apply,
+    rw [hmap_sub, hmap_sub, ← Matrix.map_mul, ← Matrix.map_mul, Matrix.map_apply,
       Matrix.map_apply] at hcancel
     exact lgMatInt_noncomm_entry (Int.cast_injective hcancel)
   let β : G × G → Circle := fun p ↦ if p.1.1 = s ∧ p.2 = (1, s) then negOneCircle else 1

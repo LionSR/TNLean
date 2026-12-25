@@ -98,7 +98,6 @@ theorem toEuclideanLin_parentRingInteraction_term_pvbs_apply (q : ℂ) {N : ℕ}
           else (if σ i = 0 then q else star q) *
             v (σ ∘ Equiv.swap i (cyclicForwardSite i 1)))) /
         (1 + (‖q‖ ^ 2 : ℝ) : ℂ) := by
-  have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_parentRingInteraction_term_apply _ hN,
     toEuclideanLin_toMatrix'_parentInteraction]
   change parentInteraction (pvbsTensor q) 2

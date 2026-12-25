@@ -220,7 +220,7 @@ end LeadingVectorPrecision
 margin.  Under `24 L ε + 4 L ζ ≤ Δ / 2028`, the numerical physical vector retains the
 original energy, overlap, normalization, and left-support conclusions. -/
 theorem nearby_glued_vector_viable_of_density_and_vector_precision
-    {L q k m : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
+    {L q k m : ℕ} (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
     (hhJ : ∀ X, ‖h.term X‖ ≤ 1)
     (hL : 0 < L) (hq : 2 ≤ q) {E₀ Δ ε ζ : ℝ} (hΔ : 0 < Δ)
     {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -370,7 +370,7 @@ The rationalization share is fixed to `ξ = 1/8112`; its mesh is chosen after th
 mesh-independent support-coordinate radius.  This connects the leading-vector theorem
 to the rational output representation of LVV13, `algo53.tex`, lines 493--527. -/
 theorem exists_rationalSpanViableMPSData_of_leadingCoordinates
-    {L q k : ℕ} [NeZero q] (hL : 0 < L) {Δ ε : ℝ} (hΔ : 0 < Δ)
+    {L q k : ℕ} (hL : 0 < L) {Δ ε : ℝ} (hΔ : 0 < Δ)
     (hε : ε ≤ Δ / (97344 * L))
     (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
     (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)

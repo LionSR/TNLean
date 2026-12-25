@@ -468,8 +468,6 @@ theorem integral_counterexampleWordEigenvalue (r m : ℕ) :
   have hbase : (((2 * r + 1 : ℕ) : ℝ))⁻¹ * ((1 - counterexampleOddRate r / 2)⁻¹ *
       ((r : ℝ) * (1 / 2) + ((r + 1 : ℕ) : ℝ) * 1)) = 1 := by
     rw [h1p]; push_cast
-    have : (2 : ℝ) * r + 1 ≠ 0 := by positivity
-    have : (3 : ℝ) * r + 2 ≠ 0 := by positivity
     field_simp; ring
   rw [hbase, one_pow]
 

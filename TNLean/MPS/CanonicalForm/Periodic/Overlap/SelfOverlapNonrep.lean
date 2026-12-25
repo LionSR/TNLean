@@ -140,7 +140,7 @@ theorem finrank_maxGenEigenspace_mixedMapLM_eq_sum {D₁ D₂ r s : ℕ} {dimC :
         Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM (C x.1) (D x.2)) z) := by
   refine Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq _
     (fun x : Fin r × Fin s ↦ Kraus.mixedMapLM (C x.1) (D x.2)) (fun k _ ↦ ?_) hz
-  simp only [trace_mixedMapLM_rect_pow_eq_mpvOverlap, Fintype.sum_prod_type]
+  simp only [trace_mixedMapLM_pow_eq_mpvOverlap, Fintype.sum_prod_type]
   exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one A B C D hA hB k
 
 /-- If `B i = ζ X A i X⁻¹` and `Y` is a fixed point of the transfer map of `A`, then `Y Xᴴ` is an

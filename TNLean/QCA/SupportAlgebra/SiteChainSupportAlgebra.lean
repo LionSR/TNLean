@@ -559,7 +559,7 @@ theorem exists_supportAlgebra_matrixSizes
 /-! ### Both adjacent-generation equalities and matrix-size identities -/
 
 private noncomputable def localAlgebraMatrixEquiv (X : ℤ → Type*) [∀ y, Fintype (X y)]
-    [∀ y, DecidableEq (X y)] (Λ : Finset ℤ) :
+   (Λ : Finset ℤ) :
     LocalAlgebra X Λ ≃⋆ₐ[ℂ]
       Matrix (Fin (Fintype.card (ManyBody.RegionConfig X Λ)))
         (Fin (Fintype.card (ManyBody.RegionConfig X Λ))) ℂ :=

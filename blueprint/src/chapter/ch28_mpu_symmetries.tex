@@ -142,7 +142,7 @@
 
 \begin{lemma}[Forward conjugation equations from even chains]
     \label{lem:mpu_source_local_conjugation_forward_even}
-    \lean{MPOTensor.mpo_even_eq_of_blockOp_two_mpo_eq, MPOTensor.blockOp_two_mapStar,
+    \lean{MPOTensor.mpo_even_eq_of_blockOp_two_mpo_eq,
         MPOTensor.mpo_even_eq_map_star_of_blockOp_two,
         MPOTensor.SourceFactors.sourceU_mapStar_isUnitaryBetween,
         MPOTensor.SourceFactors.exists_local_conjugation_gauges_of_gate_gauges,
@@ -371,6 +371,27 @@
     $u''=(a\otimes b)u'$ and $v''=v'(b^\dagger\otimes a^\dagger)$ with $a,b$
     unitary. The converse part of Lemma~\cite[``Orthogonal and symplectic gauges of conjugation-covariant unitaries'']{QICLean2026Blueprint}
     rephases $a,b$.
+\end{proof}
+
+\begin{lemma}[The case is determined by the operator]
+    \label{lem:mpu_conjugation_case_invariant}
+    \lean{MPOTensor.TwoSiteStandardFormData.isConjugationCase_iff}
+    \leanok
+    \uses{corconj,lem:mpu_even_family_supplied_source_gauges}
+    Let two standard forms with gates $u,v$ and $u',v'$ of the same ranks
+    $r,\ell$ generate the same MPU on every ring of more than one site. Then
+    $u,v$ are in Case I of Lemma~\ref{corconj} exactly when $u',v'$ are, and
+    likewise for Case II.
+    % Source lines: paper_v2.tex 1098--1120, with 640--652.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} gives unitaries
+    $a,b$ with $u'=(a\otimes b)u$ and $v'=v(b^\dagger\otimes a^\dagger)$. If
+    $\overline u=(x\otimes y)u$, then
+    $\overline{u'}=(\overline a xa^\dagger\otimes\overline byb^\dagger)u'$, and
+    $\overline axa^\dagger$ is symmetric or skew exactly when $x$ is.
 \end{proof}
 
 \begin{lemma}[Local characterization of time reversal]
@@ -2485,7 +2506,7 @@
 
 \begin{lemma}[Algebraic, continuity, and real-unitarity properties of diagonal and sandwich MPOs]
     \label{lem:mpu_sandwich_and_commutator_toolkit}
-    \lean{MPOTensor.mpo_braRightMul_piKronecker,
+    \lean{MPOTensor.mpo_braRightMul,
         MPOTensor.continuous_mulTensor,
         MPOTensor.mpo_diagBondTensor,
         MPOTensor.continuous_twoSiteSandwich,

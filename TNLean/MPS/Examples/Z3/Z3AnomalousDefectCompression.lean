@@ -135,8 +135,8 @@ theorem defectSquare_eq_blockDiagonal (a : Fin 3 × Fin 3) :
     defectSquare a =
       (Matrix.blockDiagonal' fun ab => pairStackMPS ab a).submatrix squareBond.symm
         squareBond.symm := by
-  rw [defectSquare_eq, defectSquareEis_eq, complexOfEisenstein_submatrix,
-    complexOfEisenstein_blockDiagonal']
+  rw [defectSquare_eq, defectSquareEis_eq, complexOfEisenstein, Matrix.complexOfRing_submatrix,
+    Matrix.complexOfRing_blockDiagonal']
   congr 2
   funext ab
   exact (pairStackMPS_eq ab a).symm

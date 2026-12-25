@@ -275,9 +275,6 @@ theorem exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le [NeZero D] {A 
       ‖Φ F₁‖ ≤ b₁ → ‖Φ F₂‖ ≤ b₂ → ‖Φ F₃‖ ≤ b₃ → ‖Φ F₄‖ ≤ b₄ →
       ‖LinearMap.trace ℂ _ (F₁ * F₂ * F₃ * F₄)‖ ≤ κ * (b₁ * b₂ * b₃ * b₄) := by
     intro F₁ F₂ F₃ F₄ b₁ b₂ b₃ b₄ h₁ h₂ h₃ h₄
-    have := (norm_nonneg _).trans h₁
-    have := (norm_nonneg _).trans h₂
-    have := (norm_nonneg _).trans h₃
     refine (Matrix.norm_linearMap_trace_le_mul_norm _).trans (mul_le_mul_of_nonneg_left ?_ hκ)
     change ‖Φ _‖ ≤ _
     rw [map_mul, map_mul, map_mul]

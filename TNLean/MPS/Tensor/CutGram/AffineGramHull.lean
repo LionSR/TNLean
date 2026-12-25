@@ -90,7 +90,7 @@ theorem posSemidef_of_mem_densityPrefixGrams
 /-- The entire real affine hull of physical prefix Grams is Hermitian.
 Positivity is not asserted for arbitrary points of the affine hull. Source:
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem isHermitian_of_mem_prefixGramAffineHull [Finite m]
+theorem isHermitian_of_mem_prefixGramAffineHull
     (F : o → i → Matrix Unit m ℂ) {P : Matrix m m ℂ}
     (hP : P ∈ prefixGramAffineHull F) : P.IsHermitian := by
   exact isHermitian_of_mem_real_affineSpan

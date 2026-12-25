@@ -283,7 +283,6 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ρ hρ hρ1 hsupp
-  let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
       (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)

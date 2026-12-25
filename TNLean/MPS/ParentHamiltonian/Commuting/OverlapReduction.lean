@@ -42,7 +42,6 @@ theorem isCommutingParentHam_of_cyclicWindowsOverlap_commute
           Matrix.toLin' ((parentRingInteraction A L N).term i)) :
     IsCommutingParentHam A L N := by
   intro i j
-  have : NeZero N := NeZero.of_pos i.pos
   by_cases hij : cyclicWindowsOverlap N L i j
   · exact hOverlap i j hij
   · rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply',

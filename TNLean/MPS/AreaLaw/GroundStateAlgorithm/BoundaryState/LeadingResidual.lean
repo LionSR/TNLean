@@ -100,7 +100,6 @@ theorem lvvPower_iterationCount_lt (n L : ℕ) (hL : 0 < L)
     let η := 11 * Δ / (778752 * L)
     let t := ⌈(n : ℝ) / η ^ 2⌉₊
     (t : ℝ) < (n : ℝ) * (778752 * L : ℝ) ^ 2 / (11 * Δ) ^ 2 + 1 := by
-  have hLreal : (0 : ℝ) < L := by exact_mod_cast hL
   have hη : 0 < 11 * Δ / (778752 * L) := by positivity
   have harg : 0 ≤ (n : ℝ) / (11 * Δ / (778752 * L)) ^ 2 := by positivity
   calc

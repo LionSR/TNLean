@@ -187,7 +187,7 @@ theorem HasPhysicalStringOrderWith.charge_eq_commPhase {G : Type} [CommGroup G] 
 /-- **No string order in the trivial class.** If the virtual actions of an Abelian symmetry group
 commute, a string whose first endpoint transforms under a nontrivial character gives no string
 order. Source: arXiv:2011.12127, lines 1181–1186. -/
-theorem not_hasPhysicalStringOrderWith_of_charge_ne_one {G : Type} [CommGroup G] [NeZero D]
+theorem not_hasPhysicalStringOrderWith_of_charge_ne_one {G : Type} [NeZero D]
     {A : MPSTensor d D}
     (hIrr : IsIrreducibleMap (Kraus.mapLM A)) (hPrim : IsPrimitive (Kraus.mapLM A))
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef) (hΛtr : Λ.trace = 1)

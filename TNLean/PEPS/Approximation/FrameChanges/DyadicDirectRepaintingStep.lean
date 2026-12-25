@@ -167,7 +167,6 @@ noncomputable def directRepaintingRatio (K₀ ε₀ : ℝ) : ℝ := min (ε₀ /
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 559–563. -/
 theorem directRepaintingRatio_pos (K₀ : ℝ) {ε₀ : ℝ} (hε : 0 < ε₀) :
     0 < directRepaintingRatio K₀ ε₀ := by
-  have : 0 < ε₀ / max K₀ 1 := div_pos hε (lt_of_lt_of_le one_pos (le_max_right _ _))
   unfold directRepaintingRatio
   positivity
 

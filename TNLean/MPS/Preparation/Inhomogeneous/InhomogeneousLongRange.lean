@@ -104,7 +104,6 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
   classical
   obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension
     (NeZero.pos d) (by omega) hdig hD
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kw X :=

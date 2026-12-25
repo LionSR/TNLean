@@ -73,8 +73,6 @@ private theorem coneWordVec_pos (w : List ℕ) :
     simp [coneWordVec]
   | cons b w ih =>
     obtain ⟨h0, h1⟩ := ih
-    have ht : (2 : ℝ) ≤ ((4 * b + 2 : ℕ) : ℝ) := by
-      exact_mod_cast (show 2 ≤ 4 * b + 2 by omega)
     simp only [coneWordVec, Matrix.mulVec, dotProduct, Fin.sum_univ_two, coneMatrixReal,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     constructor <;> nlinarith

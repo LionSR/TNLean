@@ -122,7 +122,7 @@ theorem compressedTensor_adjointTransferMap_cornerBridge
         (Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ)) := by
   classical
   set F_C : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ) with hF_C_def
+    Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ)
   -- On the corner, `φ` carries `F_C` to the ambient map `T`.
   have hφT (X : Matrix (Fin n) (Fin n) ℂ) : (φ (F_C X)).val = T (φ X).val := by
     rw [hIntertwine, ← hT]
@@ -232,7 +232,6 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
   have hPne : ∀ k : Fin m, P k ≠ 0 :=
     cyclic_projection_ne_zero_of_sum_one hPsum hcyclic
   intro u
-  have : NeZero (dim u) := ⟨hNondeg u⟩
   let hInv : PreservesCorner (P u) (T ^ m) :=
     preserves_corner_pow_of_cyclic_decomp (T := T) P hPproj hPsum hcyclic hMulLeft hMulRight u
   have hCornerPrim : _root_.IsPrimitive (cornerRestriction (P u) (T ^ m) hInv) :=

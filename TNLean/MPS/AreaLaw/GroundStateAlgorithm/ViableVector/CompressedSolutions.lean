@@ -325,7 +325,6 @@ theorem exists_finite_density_search_viable_vector
   have hKn : ‖K‖ ≤ 4 * L :=
     (l2_opNorm_isometricCompression_le Z hZ Hleft).trans hHleft
   have hcombined : 2 * (‖K‖ * (2 * δ) + ‖B‖ * (2 * δ)) ≤ 24 * L * δ := by
-    have hδ0 : 0 ≤ δ := hδ.le
     calc
       2 * (‖K‖ * (2 * δ) + ‖B‖ * (2 * δ)) = 4 * (‖K‖ + ‖B‖) * δ := by ring
       _ ≤ 4 * (4 * L + 2 * L) * δ := by gcongr

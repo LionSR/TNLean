@@ -134,11 +134,14 @@ all block labels jointly.
         MPSTensor.MPOSymmetry.jointMixedLastEdge_normalize_compressed}
     \leanok
     \uses{def:mpo_joint_polar_edge_compression,def:mpo_joint_edge_cores,thm:mpo_joint_boundary_polar}
-    Suppose both endpoint families span their block algebras simultaneously
-    at one site. Then
+    For all endpoint families,
     \begin{align}
         \widehat B_L(X) & =(P_L\otimes I_{d_0})\Phi_{L,D}((V_x^*X_x)_x), \\
-        \widehat B_R(X) & =(I_{d_0}\otimes P_R)\Phi_{R,D}((X_xV_x)_x),   \\
+        \widehat B_R(X) & =(I_{d_0}\otimes P_R)\Phi_{R,D}((X_xV_x)_x).
+    \end{align}
+    If both endpoint families span their block algebras simultaneously at one
+    site, then
+    \begin{align}
         (P_L^{-1}\otimes I_{d_0})\widehat B_L(X)
                         & =\Phi_{L,D}((V_x^*X_x)_x),                     \\
         (I_{d_0}\otimes P_R^{-1})\widehat B_R(X)
@@ -149,11 +152,11 @@ all block labels jointly.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_factors}
-    Since $L=U_LP_L$ and $U_L^*U_L=I$, one has $U_L^*L=P_L$, and
+    The polar decomposition $L=U_LP_L$ gives $U_L^*L=P_L$, and
     likewise $U_R^*R=P_R$; applying these identities to
     (\ref{eq:mpo_joint_first_core_factor}) and
     (\ref{eq:mpo_joint_last_core_factor}) gives the first two equations.
-    Positive definiteness makes the two weights invertible, so
+    Under the spanning hypothesis the two weights are positive definite, so
     multiplying by their inverses gives the normalized coefficients.
 \end{proof}
 

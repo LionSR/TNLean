@@ -108,7 +108,7 @@ theorem sitewisePhysicalRecovery_apply_singleKrausMap
 from every virtual-boundary closure. -/
 theorem sitewisePhysicalRecovery_physCloseN
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (M : MPOTensor d D) (N : ℕ) [NeZero d]
+    (M : MPOTensor d D) (N : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     sitewisePhysicalRecovery V N
         (physCloseN (changePhysicalBasis V M) N X) = physCloseN M N X := by

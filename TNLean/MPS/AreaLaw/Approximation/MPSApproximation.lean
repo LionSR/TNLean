@@ -450,7 +450,6 @@ theorem exists_isOpenMPS_norm_sub_le_of_error_polynomial
   have hs : 0 < Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R) :=
     Real.sqrt_pos.mpr (by nlinarith only [hϑ, hK])
   have hC : 0 ≤ C_int := by
-    have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     have hCE : 0 ≤ C_E := by dsimp only [C_E]; positivity
     dsimp only [C_int]
     positivity

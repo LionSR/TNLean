@@ -388,7 +388,7 @@ def threeSiteRightGaussProjector (d : ℕ) (G : Type*) [Group G] [Fintype G] [De
   ManyBody.placeAlong (X := fun _ ↦ Fin (Fintype.card (Fin d × G)))
     (ManyBody.chainWindow 1 (by omega : 1 + 2 ≤ 3)) (gaussWindowProjector d G R)
 
-private abbrev scaledThreeSite (d : ℕ) (G : Type*) [Fintype G] [DecidableEq G]
+private abbrev scaledThreeSite (d : ℕ) (G : Type*) [Fintype G]
     (M : Matrix (Fin 3 → Fin (Fintype.card (Fin d × G)))
       (Fin 3 → Fin (Fintype.card (Fin d × G))) ℂ) :=
   (Fintype.card G : ℂ) • Matrix.reindexAlgEquiv ℂ ℂ (gaussThreeSiteCoordinateEquiv d G).symm M

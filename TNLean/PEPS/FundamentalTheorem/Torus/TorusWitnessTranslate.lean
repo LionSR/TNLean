@@ -117,8 +117,8 @@ theorem regionInsertedCoeff_translate_coeffIdentity_conj
   -- It remains to align the transported transfer with conjugation by `glReindex hbB.symm Z`.
   congr 1
   -- Abbreviate the two bond-dimension reindexings.
-  set hbA := bondDim_boundaryEdgeMap_translate hA a b R f with hbAdef
-  set hbB := bondDim_boundaryEdgeMap_translate hB a b R f with hbBdef
+  set hbA := bondDim_boundaryEdgeMap_translate hA a b R f
+  set hbB := bondDim_boundaryEdgeMap_translate hB a b R f
   -- Expand `g`, then pull the conjugation through the bond-dimension reindexing.
   simp only [hg]
   rw [map_mul, map_mul, glReindex_coe,

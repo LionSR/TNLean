@@ -48,7 +48,7 @@ variable {α : Type*} {D : ℕ}
 \(\mathcal G_{N,L}(A) \subseteq \mathbb C\,V^{(N)}(A)\) for \(L₀<L\le N\).
 Source: arXiv:2011.12127, Section IV.C, lines 2078--2090. -/
 theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction [Finite α]
-    {A : MPTensor α (Fin D)} [NeZero D]
+    {A : MPTensor α (Fin D)}
     {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hL : L₀ < L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ mpvSubmodule A N := by

@@ -68,7 +68,6 @@ theorem prescribedOBC_window_bondDim_eq (hletter : ∃ i, A i ≠ 0)
     (hC1 : Kraus.IsNBlkInjective A L) (hN : 2 * L + D ^ 4 < N)
     (B : OBCChainTensor d (D * D) N) (hcoeff : B.coeff = mpv A)
     (j : Fin (D ^ 4 + 1)) : B.bondDim (reconstructionCut hN j) = D * D := by
-  have : NeZero D := prescribedOBCBondNeZero B
   have hrank :
       cutRank (ManyBody.interval N 0 (L + j.val)) B.coeff = D * D := by
     rw [hcoeff]
@@ -81,7 +80,6 @@ private theorem prescribedOBC_window_minimal (hletter : ∃ i, A i ≠ 0)
     (B : OBCChainTensor d (D * D) N) (hcoeff : B.coeff = mpv A)
     (j : Fin (D ^ 4 + 1)) :
     B.bondDim (reconstructionCut hN j) = cutRank (interval N 0 (L + j.val)) B.coeff := by
-  have : NeZero D := prescribedOBCBondNeZero B
   rw [prescribedOBC_window_bondDim_eq hletter hC1 hN B hcoeff, hcoeff,
     quadraticWindow_cutRank_eq_of_isNBlkInjective A hC1 hletter hN j]
 
@@ -165,7 +163,6 @@ theorem exists_quadraticSolution_prescribedOBCWindow
     (hcoeff : B.coeff = mpv A) :
     Nonempty (QuadraticReconstructionSolution
       (quadraticPrescribedOBCWindow hletter hC1 hN B hcoeff)) := by
-  have : NeZero D := prescribedOBCBondNeZero B
   rw [quadraticPrescribedOBCWindow_eq_physicalCutWindow]
   have hsource : ∀ (ψ : (Fin N → Fin d) → ℂ), ψ = mpv A →
       ∀ C : (j : Fin (D ^ 4 + 1)) →

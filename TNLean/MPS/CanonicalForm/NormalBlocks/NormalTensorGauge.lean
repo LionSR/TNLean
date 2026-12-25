@@ -224,8 +224,6 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
       (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) i *
       (↑(X⁻¹) : Matrix (Fin D₂) (Fin D₂) ℂ))) :
     ‖ζ‖ = 1 := by
-  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   subst D₂
   have hAA : Tendsto (fun N => ‖mpvOverlap A A N‖)
       atTop (nhds (1 : ℝ)) := by

@@ -33,12 +33,11 @@ without any physical orthogonality or sector-separation hypothesis:
   acts on every interpolating block `jointMixedEndpointInterpolation A₀ A₁ γ x` for every real
   parameter `γ : ℝ` with the exact direct-sum analysis/synthesis maps `blockMixedMPOAnalysis` and
   `blockMixedMPOSynthesis`, requiring neither injectivity nor sector separation.
-* **Exact fusion (`isBiorthogonalDecomposition_jointMixedMPO_fusion`,
-  `isMPOFusionAlgebra_jointMixedMPO`):** under simultaneous one-site spanning
-  `WordTupleSpanTop A₀ 1` and `WordTupleSpanTop A₁ 1`, positive endpoint block dimensions, and
-  equal raw action L matrices, the common MPOs satisfy the original fusion algebra rules with the
-  original multiplicities — reusing `blockCrossEndpoint_fusion_entry` directly on arbitrary shared
-  alphabets `Fin d₀, Fin d₁`.
+* **Exact fusion (`isBiorthogonalDecomposition_jointMixedMPO_fusion`):** under simultaneous
+  one-site spanning `WordTupleSpanTop A₀ 1` and `WordTupleSpanTop A₁ 1`, positive endpoint block
+  dimensions, and equal raw action L matrices, the common MPOs satisfy the
+  original fusion algebra rules with the original multiplicities, on arbitrary shared alphabets
+  `Fin d₀, Fin d₁`.
 * **Polar-compressed variant:** combining `JointPolarSupport` with `jointMixedMPO` and
   `JointMixedEndpointRightPeriodicGap` realizes the full arbitrary-alphabet block-injective mixed
   path (support compression, action, fusion, endpoint kernels, and uniform periodic endpoint gaps)

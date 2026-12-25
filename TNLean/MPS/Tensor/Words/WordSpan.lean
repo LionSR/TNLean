@@ -11,81 +11,41 @@ public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.AlgebraSpan
-import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
 import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
-# Cumulative word spans and TN injectivity
+# Word spans, injectivity and normality of MPS tensors
 
 For an MPS tensor $A$, the exact word span $S_n(A)$ contains products of
 length $n$, while the cumulative span $T_n(A)$ contains products of length at
-most $n$. This file also relates these spaces to block injectivity and
-normality.
-
-## Eigenvector spreading for MPS tensors
-
-This file preserves the established MPS tensor interface to the transfer-free
-vector-spreading results in `Kraus` and proves the normal-tensor specialization.
-
-## Vector-to-matrix span results for MPS tensors
-
-This file preserves the established `MPSTensor` interface to the channel-generic
-vector-to-matrix span results in `Kraus`. The blocking results remain here because
-they use the tensor-network blocking operation.
-
-## From cumulative span to word span for MPS tensors
-
-This file gives the MPS-facing consequences of the generic Kraus-family span
-results. The transfer-free statements are MPS restatements of the corresponding
-Kraus-family results. The MPS-specific results connect exact
-word-span fullness to block injectivity and normality.
+most $n$. The growth of these spans, eigenvector spreading and the existence of a
+short word with nonzero trace (Lemmas 1 and 2 of arXiv:0909.5347) are proved for
+arbitrary finite matrix families in `QICLean.Kraus.Wielandt.SpanGrowth`. This file
+gives consequences for injectivity and normality.
 
 ### Main results
 
-* `Kraus.wordSpan_eq_top_of_ge_of_unital` propagates block injectivity under the
-  equation $\sum_a A_a A_a^\dagger=I$.
+* `bondDim_eq_one_of_isNBlkInjective_zero`: zero-block injectivity forces bond dimension one.
 * `isNormal_of_cumulativeSpan_eq_top_of_aperiodic` derives normality from full
   cumulative span and identity membership in the one-letter span.
 * `isNormal_of_algSpan_eq_top_of_aperiodic` combines this with algebra-span
   fullness.
-* `Kraus.exists_eigenvector_of_cumulativeSpan_eq_top` extracts a nonzero-eigenvalue
-  eigenvector from a word with nonzero trace.
+* `isNormal_of_single_eq_two_words` derives normality from matrix units written with
+  two words of length two.
 
 ### References
 
 * arXiv:0909.5347, Proposition 3
 * arXiv:1606.00608, Section 2.3
-
-## Nonzero Trace Words at Bounded Length (Lemma 1)
-
-This file gives tensor consequences of **Lemma 1** of arXiv:0909.5347
-(Sanz, Pérez-García, Wolf, Cirac). If `A` is normal, then some nonempty word product of
-length at most `D² − dim(S₁(A)) + 1` has nonzero trace. For a minimal Kraus family,
-`dim(S₁(A)) = d`, which recovers the paper's bound. The full span-growth argument is
-proved for finite matrix families in
-`QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
-coarse and sharp consequences for normal matrix product tensors.
 -/
 
 @[expose] public section
-
-section
 
 open scoped Matrix
 
 namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
-
-/-! ### Injectivity and normality -/
-
-/-- Normality implies fullness of a cumulative word span. -/
-theorem cumulativeSpan_eq_top_of_isNormal (A : MPTensor α (Fin D))
-    (hN : Kraus.IsNormal A) : ∃ N, Kraus.cumulativeSpan A N = ⊤ := by
-  obtain ⟨N, _hNpos, hN⟩ := hN
-  exact ⟨N, eq_top_iff.mpr (le_trans
-    (eq_top_iff.mp (show Kraus.wordSpan A N = ⊤ from hN))
-    (Kraus.wordSpan_le_cumulativeSpan A le_rfl))⟩
 
 /-- Zero-block injectivity forces one-dimensional bond space. -/
 theorem bondDim_eq_one_of_isNBlkInjective_zero [NeZero D]
@@ -97,49 +57,6 @@ theorem bondDim_eq_one_of_isNBlkInjective_zero [NeZero D]
   have htop : Kraus.wordSpan A 0 =
       (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := hA
   exact Kraus.wordSpan_zero_ne_top_of_two_le A hD_ge htop
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix
-
-namespace MPSTensor
-
-variable {α : Type*} {D : ℕ}
-
-/-- **Lemma 2(a)**, cumulative form: if the channel is normal and `φ ≠ 0`, then
-`K_{D-1}(A, φ) = ℂ^D`.
-
-Paper: `H_{D-1}(A, φ) = ℂ^D` for an eigenvector `φ` of one letter with nonzero eigenvalue
-(arXiv:0909.5347, Lemma 2(a)).
-
-Deviation: we prove the cumulative conclusion `K_{D-1} = ⊤` instead of the paper's
-single-level conclusion `H_{D-1} = ⊤`. This is enough for every use in this
-formalization, and it needs no eigenvector relation. -/
-theorem eigenvector_spreading [NeZero D]
-    (A : MPTensor α (Fin D)) (φ : Fin D → ℂ) (hφ : φ ≠ 0)
-    (hNormal : Kraus.IsNormal A) :
-    Kraus.cumulativeVectorSpan A φ (D - 1) = ⊤ := by
-  obtain ⟨N, hN⟩ := cumulativeSpan_eq_top_of_isNormal A hNormal
-  exact Kraus.eigenvector_spreading_of_cumulativeSpan_eq_top A φ hφ hN
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix
-open MPSTensor
-
-namespace MPSTensor
-
-variable {α : Type*} {D : ℕ}
-
-/-! ## MPS-specific consequences -/
 
 /-- If `Kraus.cumulativeSpan A N = ⊤` and the identity belongs to the one-letter span,
 then `A` is normal. -/
@@ -163,36 +80,6 @@ theorem isNormal_of_algSpan_eq_top_of_aperiodic
   obtain ⟨N, hN⟩ := Kraus.exists_cumulativeSpan_eq_top_of_algSpan_eq_top A halg
   exact isNormal_of_cumulativeSpan_eq_top_of_aperiodic A hN hone
 
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix
-
-namespace MPSTensor
-
-variable {α : Type*} {D : ℕ}
-
-/-- **Lemma 1, sharp span form** (arXiv:0909.5347): if `A` is normal, its cumulative
-word span is full by step `D² − dim(S₁(A)) + 1`. -/
-theorem cumulativeSpan_eq_top_of_isNormal_sharp
-    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
-    Kraus.cumulativeSpan A (D ^ 2 - Module.finrank ℂ (Kraus.wordSpan A 1) + 1) = ⊤ := by
-  obtain ⟨N, _, hN⟩ := hN
-  exact Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp A hN
-
-end MPSTensor
-
-end
-
-section
-
-namespace MPSTensor
-
-/-! ### Normality from two-word matrix units -/
-
 /-- **Normality from two-word matrix units.** A tensor is normal when every matrix unit is a
 linear combination of two words of length two: the length-two words then span the full matrix
 algebra. -/
@@ -203,7 +90,7 @@ theorem isNormal_of_single_eq_two_words {d D : ℕ} (A : MPSTensor d D)
   refine ⟨2, two_pos, ?_⟩
   rw [Kraus.IsNBlkInjective, Kraus.wordSpan]
   set T := Submodule.span ℂ
-    (Set.range fun σ : Fin 2 → Fin d => Kraus.evalWord A (List.ofFn σ)) with hT
+    (Set.range fun σ : Fin 2 → Fin d => Kraus.evalWord A (List.ofFn σ))
   have hword : ∀ a b : Fin d, A a * A b ∈ T := by
     intro a b
     refine Submodule.subset_span ⟨![a, b], ?_⟩
@@ -214,5 +101,3 @@ theorem isNormal_of_single_eq_two_words {d D : ℕ} (A : MPSTensor d D)
   exact T.add_mem (T.smul_mem _ (hword a b)) (T.smul_mem _ (hword c e))
 
 end MPSTensor
-
-end

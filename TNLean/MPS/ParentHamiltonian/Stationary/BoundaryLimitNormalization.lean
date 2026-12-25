@@ -109,7 +109,6 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   obtain ⟨g₀, sel, hselInj, hSep₀, _, hGS₀⟩ :=
     exists_gaugePhase_representatives (fun _ => 1) C (fun _ => one_ne_zero)
   let dim₀ : Fin g₀ → ℕ := fun j => bdim (sel j)
-  let : ∀ j, NeZero (dim₀ j) := fun j => inferInstanceAs (NeZero (bdim (sel j)))
   let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => C (sel j)
   let per₀ : Fin g₀ → ℕ := fun j => perC (sel j)
   have hPer₀ : ∀ j, IsPeriodic (per₀ j) (E₀ j) := fun j => hPerC (sel j)
@@ -138,7 +137,6 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let sCard := Fintype.card SIdx
   let eS : Fin sCard ≃ SIdx := (Fintype.equivFin SIdx).symm
   let sdim : Fin sCard → ℕ := fun i => sdimB (eS i).1 (eS i).2
-  let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdimB (eS i).1 (eS i).2)⟩
   let Bflat : ∀ i : Fin sCard, MPTensor (Fin L → Fin d) (Fin (sdim i)) :=
     fun i => Bblk (eS i).1 (eS i).2
   let ρflat : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ :=

@@ -207,7 +207,6 @@ theorem exists_softTruncatedHamiltonian_mpo_of_accuracy {N q m : ℕ}
           cfc (Real.softTruncation t m)
             ((∑ i ∈ I, h i) - (eps : ℂ) • 1)) -
         MPOTensor.traceChainOperator A 1‖ ≤ xi := by
-  have hmR : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
   have ht : 0 < t := lt_of_lt_of_le (by positivity) hscale
   have hratio : (m : ℝ) / t ≤ 1 / 3 := (div_le_iff₀ ht).mpr (by linarith only [hscale])
   have hb := softHeat_base_bounds

@@ -197,7 +197,7 @@ its own cyclic neighbour and the graph is loopless.
 Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 is set on a periodic lattice. -/
-def torusGraph (width height : ℕ) [NeZero width] [NeZero height]
+def torusGraph (width height : ℕ)
     [Fact (1 < width)] [Fact (1 < height)] : SimpleGraph (TorusVertex width height) where
   Adj v w := torusHorizontalNeighbor v w ∨ torusVerticalNeighbor v w
   symm := ⟨by

@@ -338,7 +338,7 @@ residual tensors $U_j$ with $B_j^i = X_j \sqrt{\Lambda_j} U_j^i X_j^{-1}$ and
 Corollary III.cor3 (arXiv:1606.00608, line 584) at the level of the
 normal-tensor blocks.
 
-**Scope restriction (whole-tensor canonical form):** the load-bearing hypothesis
+**Scope restriction (whole-tensor canonical form):** the hypothesis
 is whole-tensor RFP of the direct sum together with the explicit per-block
 normality, irreducibility, left-canonical condition, and gauge-phase
 distinctness of a basis of normal tensors.  Corollary III.cor3 starts instead

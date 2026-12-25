@@ -336,7 +336,6 @@ private theorem raw_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelta : 0 <
 private theorem le_ceil_of_scaled_mul_le {r n D L : ℕ} {δ : ℝ} (hδ : δ ≠ 0) (hD : 1 ≤ D)
     (h : δ ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) * (r : ℝ) ≤ n) :
     r ≤ ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2⌉₊ := by
-  have hD0 : (0 : ℝ) < D := Nat.cast_pos.mpr hD
   have hc : (0 : ℝ) < 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
   have hreal : (r : ℝ) ≤ 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2 := by
     rw [le_div_iff₀ (by positivity)]

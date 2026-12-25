@@ -289,7 +289,7 @@ open Classical in
 prevectors of `Ωt` with typical set `E`, is at most the rough comparison budget with prefix entropy
 `Bsh`, up to a remainder which tends to zero in the replica count
 (`08-scanner.tex`, lines 457–490). -/
-def HasRoughEndpointBudget {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
+def HasRoughEndpointBudget {q : ℕ} {I : Type} [Fintype I] [LinearOrder I]
     {Λ T : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I) (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)

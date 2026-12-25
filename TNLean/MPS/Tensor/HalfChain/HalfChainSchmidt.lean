@@ -360,7 +360,7 @@ theorem exists_geometric_bound_halfChainComparison_sub_diagonal
   classical
   obtain ⟨C, r, hC, hr0, hr1, hbound⟩ :=
     exists_geometric_bound_halfChainGram_sub_fixedPointProj A (Matrix.diagonal lam) htr hTP hΛ hgap
-  set t : ℂ := Matrix.trace (Matrix.diagonal lam) with ht_def
+  set t : ℂ := Matrix.trace (Matrix.diagonal lam)
   set B : ℝ := (∑ a, ‖lam a‖) / ‖t‖ with hB_def
   have hB : 0 ≤ B := div_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _) (norm_nonneg _)
   have htpos : 0 < ‖t‖ := norm_pos_iff.mpr htr

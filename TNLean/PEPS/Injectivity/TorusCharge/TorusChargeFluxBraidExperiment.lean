@@ -392,7 +392,7 @@ def torusChargeBraidHorizontalRegion (v : TV) (upper : Bool) : Finset TV :=
 
 /-- The initial global closed-torus flux-string state for background flux `k : G`.
 Source: SCP10, Section 6.6, lines 2560–2615. -/
-def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] {d : ℕ}
     (a : G → G → G → G → Fin d → ℂ) (v : TV) (k : G) : (TV → Fin d) → ℂ :=
   stateCoeff (groupBondTensor (regularTwistedSite (torusIncidentSite a)
     (torusSweptStringInitialOperators v k 1)))

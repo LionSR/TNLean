@@ -124,7 +124,6 @@ theorem mem_uncleBoundarySpace_of_cyclic_windows [Finite α]
       exact isEmptyElim (σ ⟨0, by omega⟩)
     rw [hψ]
     exact Submodule.zero_mem _
-  have : Nonempty α := not_isEmpty_iff.mp hd
   apply contiguous_mem_of_restriction_intersection_submodules
     (uncleBoundarySpace A B R L) (by omega : 0 < 2) hN
   · intro M hM

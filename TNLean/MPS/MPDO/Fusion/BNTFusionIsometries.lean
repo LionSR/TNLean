@@ -349,7 +349,7 @@ theorem mpo_mul_mpo_eq_sum (L : ℕ) (hL : 0 < L) (α β : Λ) :
   have hconj := listProd_conj_of_conjTranspose_mul_self U hUiso
     (fun l => mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l))
   set P := (List.ofFn fun l =>
-    mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l)).prod with hPdef
+    mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l)).prod
   have htraceP : Matrix.trace P =
       Matrix.trace ((List.ofFn fun l => Matrix.blockDiagonal'
         fun γ => Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (σ l, τ l)).prod) := by

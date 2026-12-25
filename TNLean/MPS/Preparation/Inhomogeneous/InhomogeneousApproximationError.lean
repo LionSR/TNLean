@@ -148,7 +148,6 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le
           (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ))).prod - 1‖ ≤
         C * (M * δ) * Real.exp (C * (M * δ)) := by
   classical
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_transferMatrix hσ
   let Ψ := LinearMap.toContinuousLinearMap
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ) ∘ₗ ofPhysicalMatrixLM)
@@ -200,7 +199,7 @@ namespace MPSPreparation
 
 /-- The norm squared of the actual periodic chain is the trace of the transfer matrix of its
 whole blocked tensor. This identifies the normalization with an ordered transfer product. -/
-theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor (Fin d) (Fin D) N) :
+theorem ofReal_norm_chainState_sq {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) :
     ((‖chainState A‖ ^ 2 : ℝ) : ℂ) =
       Matrix.trace (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A))) := by
   classical

@@ -649,10 +649,8 @@ private lemma sum_transportedCornerLetter_star_mul
 
 /-- Full-cycle contraction step for periodic-overlap Case 3.
 
-At this point the sector transport has already been abstracted into
-`hBlockMatch`, so this contraction step is no longer the per-step
-eq:blockedABprop staircase identification (lines 985--1002). What is still
-needed is the contraction argument around the whole cycle, arXiv:1708.00029,
+The identification of the blocked sectors, eq:blockedABprop (lines 985--1002), is the hypothesis
+`hBlockMatch`. The step is the contraction argument around the whole cycle, arXiv:1708.00029,
 Appendix A lines 1023--1117:
 
 * For each sector `u`, Lemma bdcf normality gives a repetition length `N₀` after
@@ -661,7 +659,7 @@ Appendix A lines 1023--1117:
 * Concatenating and applying the Ω_u inverses contracts the repeated products to
   per-site proportionality A_u^i = κ_v · e^{iη/m} · B_v^i (eq:resultprop/
   eq:thetaACprop, lines 1063--1076).
-* The phase bookkeeping is load-bearing: ∏_v κ_v = 1 (eq:prodkappaprop, line
+* The phases: ∏_v κ_v = 1 (eq:prodkappaprop, line
   1079) and |κ_v| = 1 from ‖Σ_i A_u^{i†} A_u^i‖ = 1 (lines 1082--1084), so
   κ_v = e^{iθ_v} with Σ_v θ_v = 0; choosing φ_v with θ_v = φ_v − φ_{v+1}
   (lines 1093--1102) telescopes the per-sector phases into a single global phase
@@ -679,11 +677,11 @@ The available chain inputs are `blockDecompositionMap` /
 `Kraus.IsNBlkInjective.exists_rightInverse` in `QICLean/Kraus/Injectivity.lean`
 (realizing Ω_u for a chosen injective word length) and the two-site
 proportionality theorem `tensor_proportional` in `TNLean/MPS/Tensor/Words/OneSidedInverse.lean`.
-The finite-cycle phase choice in lines 1093--1102 is now isolated as
+The finite-cycle phase choice in lines 1093--1102 is
 `Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one`; the
 offset-indexed form needed for the sector match `(u, u + q)` is
 `Fin.exists_complex_unit_cyclic_coboundary_shift_of_prod_eq_one`.
-The product-one scalar extraction in lines 1072--1080 is isolated as
+The product-one scalar extraction in lines 1072--1080 is
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`.
 The `m`-factor cyclic contraction below produces the uniform product-tensor
 identity and the unit-modulus
