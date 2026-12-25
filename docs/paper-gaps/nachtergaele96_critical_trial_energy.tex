@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{./command}
+
+\title{The Trial Energy in the Critical Valence-Bond Model}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statement}
+
+For the first model at $\lambda=1$, on the interval $[-M,M]$ with an antiferromagnetic configuration
+$\Omega$, the source defines for $1\le N\le M$ the operators
+\begin{align*}
+    X^\alpha_N(k)=\sum_{-N\le x<y\le N}e^{ik(x-y)}S^\alpha_x
+    \exp\Bigl(i\pi\sum_{x<z<y}S^\alpha_z\Bigr)S^\alpha_y
+\end{align*}
+and states that for $\alpha=x,y$ the vector $X^\alpha_N(k)\Omega$ has the energy
+\cite[Example~2; \path{main.tex}, lines~2874--2901]{Nachtergaele1996Spectral}
+\begin{align*}
+    \Bigl(\frac{N-\frac13}{N-\frac12}\Bigr)\frac3{4N}+\Bigl(\frac{2N-1}{2N+1}\Bigr)(1-\cos k).
+\end{align*}
+It concludes that the gap on $[-M,M]$ is $O(1/M)$.
+
+\section{The corrected value}
+
+Let $n=2N+1$. The operator turns the letters at $x$ and $y$ into $0$ and flips those between them. So
+$X^\alpha_N(k)\Omega$ is a combination of $\frac12n(n-1)$ orthogonal configurations
+$c_{x,y}$ with coefficients of equal modulus, and proportional to $(-1)^{y-x}e^{ik(x-y)}$. The
+two-site term maps $0s$ and $s0$ to $0s+s0$ for $s=\pm$, multiplies $00$ by $2$, and annihilates $+-$ and
+$-+$. If all coefficients have modulus one, the three contributions to the energy are as follows.
+\begin{itemize}
+    \item One zero moves by one site, and both configurations occur in the sum. There are $(n-1)(n-2)$
+          such pairs, and each contributes $|1-e^{ik}|^2=2(1-\cos k)$.
+    \item The two zeros are neighbours. There are $n-1$ such configurations, and each contributes $2$.
+    \item If $N<M$, a zero at $\pm N$ moves out of $[-N,N]$. There are $2(n-1)$ such moves, and each
+          contributes $1$.
+\end{itemize}
+Division by the squared norm $\frac12n(n-1)$ gives the energy
+\begin{align*}
+    \frac{4(1+\varepsilon)}{2N+1}+\frac{4(2N-1)}{2N+1}(1-\cos k),\qquad
+    \varepsilon=\begin{cases}0,&N=M,\\1,&N<M.\end{cases}
+\end{align*}
+For $N=M=1$ and $k=0$ this is $\frac43$, while the printed value is $1$. The vector has two zeros, and the
+kernel is spanned by vectors with at most one, so the two are orthogonal. With $k=0$ and $N=M$ the
+bound $O(1/M)$ for the gap follows as in the source.
+
+\section{What is proved}
+
+The formal development does not use these vectors. On a chain of $N\ge2$ sites it proves that
+$2(1-\cos\frac\pi N)$ is an eigenvalue, which gives the stronger bound $O(1/N^2)$, and that the kernel is
+four-dimensional with the basis printed in the source. For $0<\lambda<1$ it proves that the kernel is
+spanned by the two antiferromagnetic configurations and that $\min(1-\lambda,2\lambda)$ is a spectral
+gap. The corresponding statements for the second model of the example are proved as well. There the
+source prints the sum for the vector $\Xi_0$ over $0<x<y<N$ on the sites $1,\dots,N$; the pairs with
+$y=N$ have to be included.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/Examples/CriticalVBS/NeelVBS}:
+    \leanid{MPSTensor.neelVBS_kernel_and_gap},
+    \leanid{MPSTensor.neelVBS_one_kernel} and
+    \leanid{MPSTensor.neelVBS_one_hasEigenvalue}; and in
+    \doclink{TNLean/MPS/Examples/CriticalVBS/ZeroVBS}:
+    \leanid{MPSTensor.zeroVBS_kernel_and_gap},
+    \leanid{MPSTensor.zeroVBS_one_kernel} and
+    \leanid{MPSTensor.zeroVBS_one_hasEigenvalue}.}
+The calculation of the trial energy in this note is not formalized. Neither are the statements of the
+source on the infinite chain.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
