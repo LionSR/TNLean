@@ -23,6 +23,7 @@ public import TNLean.Algebra.GenericCentralElement
 public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.Algebra.IntertwiningMatrices
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.KroneckerDifference
@@ -1766,6 +1767,7 @@ public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParen
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingGInjective
 public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingUniqueness
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.Counterexample

@@ -12,12 +12,12 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Quoted results and the one-dimensional case | 20 | 3 | 8 | 0 | 0 |
+| Quoted results and the one-dimensional case | 21 | 2 | 8 | 0 | 0 |
 | Injective tensors with a group symmetry in two dimensions | 9 | 0 | 0 | 0 | 0 |
 | Isometric tensors with a group symmetry | 9 | 0 | 0 | 0 | 0 |
 | Anyons | 10 | 3 | 0 | 0 | 0 |
 | Examples and outlook | 9 | 0 | 1 | 1 | 2 |
-| total | 57 | 6 | 9 | 1 | 2 |
+| total | 58 | 5 | 9 | 1 | 2 |
 
 ## Conventions of the comparison
 
@@ -58,7 +58,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 691–752 | intersection and closure, two tensors | proved | `IsGInjective.intersection_property`, `IsGInjective.closure_property`, trivial group |
 | 758–828 | unique ground state, also without translation invariance | proved | `MPSTensor.ker_hamiltonian_ringWindow_eq_span` |
 | 852–910 | span of the matrices as a commutant; \(G\)-injectivity and left inverses | proved | `StarSubalgebra.exists_isGInjective_mpsSiteMap_of_span`, `isGInjective_mpsSiteMap_iff` |
-| 919–921 | a different representation on each bond of a chain | narrower (s) | one representation for the whole chain |
+| 919–921 | a different representation on each bond of a chain | proved | `MPSTensor.ker_hamiltonian_eq_span_ringClosure_of_isGInjective`; the same irreducible representations occur on all bonds, as for one representation and for semi-regular ones |
 | 923–1033 | commutant, twirl, linear independence of semi-regular representations | proved | `Algebra/GInjective.lean` and the semi-regular files |
 | 1036–1163 | concatenation, intersection and closure | proved | `IsGInjective.mpsSiteMap_concatTensor`, `IsGInjective.intersection_property`, `IsGInjective.closure_property` |
 | 1171–1175 | bond dimension of the W state | proved | `MPSTensor.lt_periodic_wState_poly_bound` |
