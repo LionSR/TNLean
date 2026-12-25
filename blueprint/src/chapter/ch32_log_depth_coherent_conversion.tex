@@ -1,10 +1,10 @@
 \subsection{Uniform coherent conversion of the canonical sector encodings}
 \label{sec:ldp_coherent_groundspace_conversion}
 
-The endpoints below are the fixed polar encoders of the periodic
-sector columns. Enhancing the discussion and outlook of
-\cite{Malz2024Preparation} without identifying an additional phase predicate, a single physical circuit acts on the whole logical
-space, including inputs entangled with an external reference.
+A single physical circuit converts the fixed polar encoders of the periodic
+sector columns on the whole logical space, also for inputs entangled with an
+external reference; this strengthens the discussion and outlook of
+\cite{Malz2024Preparation}.
 
 \begin{tntensors}
     \tndeclare{A_i,A_j}{mps, gray}
@@ -14,7 +14,6 @@ space, including inputs entangled with an external reference.
     \tndeclare{V_1^\dagger,V_2^\dagger,V_3^\dagger}{gate, yellow, wide=2, down=none, down![heavy]}
     \tndeclare{\bar\omega_i}{matrix, orange}
     \tndeclare{U}{gate, blue, physical[heavy]}
-    \tndeclare{U_B,U_A^\dagger}{gate, yellow, physical[heavy]}                                  % whole circuits on N sites
     \tndeclare{F_{A,N},F_{B,N}}{gate, yellow, up[heavy]}
     \tndeclare{\xi}{state, gray, wide=2}
 \end{tntensors}
@@ -40,10 +39,10 @@ space, including inputs entangled with an external reference.
     \begin{tnmath}
         \[ (V_{A,N}^\dagger V_{A,N})_{ij} = \tn[trace]{ \bar A_i & \bar A_i & \cdots & \bar A_i \\ A_j & A_j & \cdots & A_j }, \]
     \end{tnmath}
-    and on the diagonal the squared sector norms. The
-    transfer estimates give entry bounds $K_{ij}x^N$ for $V_{A,N}^\dagger V_{A,N}-I_b$, and summing these bounds
-    weighted by the norms of the logical matrix units over the fixed
-    indices $i,j$ yields $K_G$ without any sum over the physical dimension.
+    The
+    transfer estimates bound the entries of $V_{A,N}^\dagger V_{A,N}-I_b$ by $K_{ij}x^N$. Sum these bounds,
+    weighted by the norms of the logical matrix units, over the fixed
+    indices $i,j$.
 \end{proof}
 
 \begin{lemma}[Decay of the complex cross matrix]
@@ -55,26 +54,25 @@ space, including inputs entangled with an external reference.
     the sectors with injective coordinate maps of disjoint ranges. Let
     $W_A$ be their simultaneous blocked-polar encoder, with pairs from
     the embedded fixed densities. There is $K_Z>0$, chosen before the
-    partition, such that for every partition into $M\ge1$ supported-
-    injective blocks of lengths $\ell_k\ge q\ge1$, with $y=Mx^q$,
+    partition, such that for every partition into $M\ge1$ blocks with
+    supported injectivity, of
+lengths $\ell_k\ge q\ge1$, with $y=Mx^q$,
     \begin{align*}
         \|W_A^\dagger V_{A,N}-I_b\|\le K_Z y e^{K_Z y}.
     \end{align*}
-    The cross matrix is complex, so this estimate retains relative
-    logical phases.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_block_overlaps_limit,thm:ldp_sector_gram_cross_entries}
-    The exact cross-overlap identity identifies each entry with the
+    Each entry is the
     trace of an ordered mixed-transfer product, for $M=3$ blocks
     \begin{tnmath}
         \[ (W_A^\dagger V_{A,N})_{ij} = \tn[trace]{ \bar\omega_i & \urcorner & \ulcorner & \bar\omega_i & \urcorner & \ulcorner & \bar\omega_i & \urcorner & \ulcorner \\
                 & V_1^\dagger & & & V_2^\dagger & & & V_3^\dagger & \\ - & A_j^{[\ell_1]} & & - & A_j^{[\ell_2]} & & - & A_j^{[\ell_3]} & }, \]
     \end{tnmath}
     where $\omega_i$ is the pair vector of sector $i$; its difference from
-    $\delta_{ij}$ is bounded by $C_{ij}y e^{C_{ij}y}$. With $K_Z>0$ chosen to
-    dominate all $C_{ij}$ and their sum weighted by the norms of the
-    logical matrix units, summing the entry bounds with these weights over the fixed logical dimension gives the operator-norm bound.
+    $\delta_{ij}$ is bounded by $C_{ij}y e^{C_{ij}y}$. Take $K_Z>0$ above
+    all $C_{ij}$ and above their sum weighted by the norms of the
+    logical matrix units.
 \end{proof}
 
 \begin{lemma}[A square-root exponential encoder estimate]
@@ -123,12 +121,13 @@ space, including inputs entangled with an external reference.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_sector_gram_rate,thm:ldp_sector_cross_rate,thm:ldp_sector_sqrt_rate,thm:ldp_supported_sector_independence,thm:ldp_coherent_sector_circuit,thm:ldp_exact_whole_encoder_circuit}
-    The simultaneous genuine-unitary block construction for the
-    orthonormal embedded fixed-point pairs produces the approximate circuit: supported injectivity gives
-    independent endpoint columns, and the common transfer bound with
-    $\gamma=1/2$ bounds the two defects in the preceding estimate.
-    The fixed-width whole-encoder construction gives the exact assertion, and enlarging
-    the constants covers both depth bounds.
+    The approximate circuit is that of
+    Lemma~\ref{thm:ldp_coherent_sector_circuit} for the orthonormal embedded
+    fixed-point pairs. Supported injectivity makes the endpoint columns
+    independent, and the common transfer bound with $\gamma=1/2$ bounds the two
+    defects in Lemma~\ref{thm:ldp_sector_sqrt_rate}. The exact assertion is
+    Lemma~\ref{thm:ldp_exact_whole_encoder_circuit}. Enlarge the constants to
+    cover both depth bounds.
 \end{proof}
 
 \begin{lemma}[All-accuracy block-length choice for whole encoders]
@@ -185,22 +184,17 @@ space, including inputs entangled with an external reference.
     \begin{tnmath}
         \[ \tn[up={\mathcal H_N,\mathcal R}]{ U & | \\ F_{A,N} & | \\ \xi & } \;\approx\; \tn[up={\mathcal H_N,\mathcal R}]{ F_{B,N} & | \\ \xi & }. \]
     \end{tnmath}
-    The endpoints depend only on the labelled families and $N$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_uniform_sector_encoding,thm:ldp_sector_all_accuracy_compilation,lem:ldp_common_mixed_gap,lem:ldp_overlapping_block_injectivity,thm:ldp_common_encoder_conversion}
-    Fixing one common strict spectral bound, one register width large
+    Fix one common strict spectral bound, one register width large
     enough for both virtual bonds and the logical labels, and one
-    eventual support-injectivity cutoff lets both approximate circuits use
-    the same partition and register encoder $J$. Their relative unitary
-    \begin{tnmath}
-        \[ U = \tn{ U_B \\ U_A^\dagger } \]
-    \end{tnmath}
-    has the sum of their depths and endpoint errors, and
-    the exact one-block circuits share the same seed as well, so the
-    preceding all-accuracy theorem gives $U$ without charging any preparation of the common seed. Tensoring the operator error with an
-    identity preserves the same bound by summing the squared norms of the reference
-    slices.
+    support-injectivity cutoff. Then both approximate circuits use
+    the same partition and register encoder $J$, which cancels:
+    $U=U_BU_A^\dagger$ has the sum of their depths
+    and endpoint errors. The exact one-block circuits share their encoder as
+    well, so Lemma~\ref{thm:ldp_sector_all_accuracy_compilation} gives $U$.
+    Tensoring the error with an identity does not change its operator norm.
 \end{proof}
 
 \begin{lemma}[The encoder range is a canonical parent kernel]
@@ -212,11 +206,10 @@ space, including inputs entangled with an external reference.
     dimension $D\ge1$ with retained normal representatives, for
     $3D^5\le L\le N$, the range of the polar encoder of those
     representatives equals the kernel of the range-$L$ parent Hamiltonian.
-    No further gauge or column rescaling is identified implicitly.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_sector_encoder_range,thm:canonical_bounded_range_ground_space}
-    The polar encoder has exactly the periodic-sector span. The canonical
-    bounded-range parent theorem identifies this span with the kernel
-    at the stated interaction range, including $N=L$.
+    The range of the polar encoder is the span of the periodic sectors
+    (Lemma~\ref{thm:ldp_sector_encoder_range}), and this span is the kernel by
+    Theorem~\ref{thm:canonical_bounded_range_ground_space}, also for $N=L$.
 \end{proof}

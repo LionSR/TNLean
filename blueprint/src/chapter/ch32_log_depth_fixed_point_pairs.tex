@@ -13,11 +13,10 @@ $\E_A=\E_{P_\infty}+R$, where $\E_{P_\infty}(X)=\tr(X)\,\sigma$ and $R$ has
 spectral radius strictly less than one \cite{Malz2024Preparation}:
 \begin{tnmath}
     \[ \E_A^q = \tn{ \{ A & A & \cdots & A \}^{q} \\ \bar A & \bar A & \cdots & \bar A }
-        \;\longrightarrow\; \tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } = \E_{P_\infty} \]
-\end{tnmath}
-The
-fixed-point tensor $P_\infty$ has transfer map $\E_{P_\infty}$, and its
-periodic state factors into a product of nearest-neighbor entangled pairs.
+        \;\longrightarrow\; \tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } = \E_{P_\infty}. \]
+    \end{tnmath}
+The periodic state of the fixed-point tensor $P_\infty$ is a product of
+nearest-neighbor entangled pairs.
 
 \begin{definition}[The fixed-point tensor]
     \label{def:prep_fixed_point_tensor}
@@ -27,16 +26,13 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     \uses{def:mps_tensor}
     Let $\sigma\in\MN{D}$. Following \cite{Malz2024Preparation}, the
     \emph{fixed-point tensor} $P_\infty$ of $\sigma$ has physical space
-    $\C^D\otimes\C^D$ and bond dimension $D$; its matrix at the physical
-    pair $(l,r)$ is
+    $\C^D\otimes\C^D$ and bond dimension $D$; at the physical
+    pair $(l,r)$ it is the matrix $\sqrt{\sigma}\,\ketbra{l}{r}$,
     \begin{tnmath}
-        \[ P_\infty^{(l,r)} = \sqrt{\sigma}\,\ketbra{l}{r}, \qquad\qquad
-            \tn{ P_\infty : up*2={l,r}, left=\alpha, right=\beta }
-            = \tn[left=\alpha, right=\beta, up={l,r}]{ \sqrt\sigma & \lrcorner & \llcorner } \]
+        \[ \tn{ P_\infty : up*2={l,r}, left=\alpha, right=\beta }
+            = \tn[left=\alpha, right=\beta, up={l,r}]{ \sqrt\sigma & \lrcorner & \llcorner }. \]
     \end{tnmath}
 \end{definition}
-
-
 
 \begin{lemma}[Positivity of the fixed-point tensor]
     \label{thm:prep_fixed_point_tensor_psd}
@@ -51,15 +47,12 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \end{lemma}
 \begin{proof}
     \leanok
-    The entry at $((l,r),(\alpha,\beta))$ is
-    $(\sqrt\sigma\,\ketbra{l}{r})_{\alpha\beta}=(\sqrt\sigma)_{\alpha l}\,\delta_{\beta r}$,
-    the entry of $(\sqrt\sigma)^T\otimes\Id$:
     \begin{tnmath}
         \[ \tn[down={\alpha,\beta}]{ \ulcorner & P_\infty : up*2={l,r} & \urcorner }
             = \tn[down={\alpha,\beta}, up={l,r}]{ \sqrt\sigma^{\mathsf T} & | } \]
     \end{tnmath}
-    The transpose of the
-    positive semidefinite matrix $\sqrt\sigma$ is positive semidefinite,
+    The transpose of
+    $\sqrt\sigma\ge0$ is positive semidefinite,
     and so is its Kronecker product with $\Id$.
 \end{proof}
 
@@ -73,16 +66,14 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     $\omega_{(r,l)}=(\sqrt\sigma)_{rl}$. For a vector
     $\omega\in\C^D\otimes\C^D$ and a ring of $N$ sites, where site $k$
     carries the physical pair $c_k=(l_k,r_k)$, the \emph{pair product
-        state} is
-    \begin{align}
-        \Omega(c)
-         & =\prod_{k=0}^{N-1}\omega_{(r_k,\,l_{k+1})},
-        \label{eq:prep_pair_product}
-    \end{align}
-    with indices of sites taken modulo $N$:
+        state} is $\Omega(c)=\prod_{k=0}^{N-1}\omega_{(r_k,\,l_{k+1})}$,
+    with sites taken modulo $N$:
     \begin{tnmath}
-        \[ \omega_{(r,l)} = \tn[up={r,l}]{ \llcorner & \omega & \lrcorner } \qquad\qquad
-            \ket\Omega = \tn[trace, up={l_0,r_0,l_1,r_1}]{ \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner } \]
+        \begin{equation}
+            \omega_{(r,l)} = \tn[up={r,l}]{ \llcorner & \omega & \lrcorner }, \qquad
+            \Omega(c) = \tn[trace, up={l_0,r_0,l_1,r_1}]{ \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner }.
+            \label{eq:prep_pair_product}
+        \end{equation}
     \end{tnmath}
     In the notation of
     \cite{Malz2024Preparation} with $\rho=\sigma^T$, $\omega$ corresponds
@@ -107,7 +98,7 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     \begin{tnmath}
         \[ \E_{P_\infty}(X) = \tn{ P_\infty & X) \\ \bar P_\infty & }
             = \tn{ \sqrt\sigma & \urcorner & \ulcorner & X) \\ \overline{\sqrt\sigma} & \lrcorner & \llcorner & }
-            = \tr(X)\;\tn{ \sigma) \\ } \]
+            = \tr(X)\;\tn{ \sigma) \\ }. \]
     \end{tnmath}
 \end{proof}
 
@@ -118,22 +109,19 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     \uses{def:prep_fixed_point_tensor,def:prep_pair_product_state,def:mpv}
     Let $\sigma\in\MN{D}$ and $N\ge1$. For every configuration $c$ of the
     physical pairs $c_k=(l_k,r_k)$ on $N$ sites,
-    $V^{(N)}(P_\infty)_c=\Omega(c)$, where $\Omega$ is the pair product
-    state~(\ref{eq:prep_pair_product}) of the entangled pair of $\sigma$:
     \begin{tnmath}
-        \[ \tn[trace]{ P_\infty : up*2={l_0,r_0} & P_\infty : up*2={l_1,r_1} & \cdots & P_\infty : up*2 }
-            = \tn[trace, up={l_0,r_0,l_1,r_1}]{ \sqrt\sigma & \lrcorner & \llcorner & \sqrt\sigma & \lrcorner & \llcorner & \cdots & \sqrt\sigma & \lrcorner & \llcorner } \]
+        \[ \tn[trace]{ P_\infty : up*2={l_0,r_0} & P_\infty : up*2={l_1,r_1} & \cdots & P_\infty : up*2 } = \Omega(c), \]
     \end{tnmath}
+    where $\Omega$ is the pair product
+    state~(\ref{eq:prep_pair_product}) of the entangled pair of $\sigma$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding the trace of the product
-    $\prod_k\sqrt\sigma\,\ketbra{l_k}{r_k}$ as a sum over cyclic index
-    paths $(t_k)_k$, one index per bond, shows that the entry
-    $(\sqrt\sigma\,\ketbra{l_k}{r_k})_{t_k t_{k+1}}$ vanishes unless
-    $t_{k+1}=r_k$. Only the path $t_{k+1}=r_k$ survives, and its
-    product is $\prod_k(\sqrt\sigma)_{r_{k-1}l_k}$. Reindexing the product
-    along the cyclic shift of the sites gives~(\ref{eq:prep_pair_product}).
+    Put the definition of $P_\infty$ at every site:
+    \begin{tnmath}
+        \[ \tn[trace, up={l_0,r_0,l_1,r_1}]{ \sqrt\sigma & \lrcorner & \llcorner & \sqrt\sigma & \lrcorner & \llcorner & \cdots & \sqrt\sigma & \lrcorner & \llcorner } \]
+    \end{tnmath}
+    has the factor $(\sqrt\sigma)_{r_{k-1}l_k}=\omega_{(r_{k-1},l_k)}$ before every site $k$.
 \end{proof}
 
 \begin{lemma}[The fixed-point tensor is a renormalization fixed point]
@@ -150,7 +138,7 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
     By Lemma~\ref{thm:prep_transfer_fixed_point_tensor} and $\tr\sigma=1$,
     \begin{tnmath}
         \[ \tn{ P_\infty & P_\infty \\ \bar P_\infty & \bar P_\infty } = \tn{ \sigma) & ( & \sigma) & ( \\ & & & }
-            = \tr\sigma\;\tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } \]
+            = \tr\sigma\;\tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty }. \]
     \end{tnmath}
 \end{proof}
 
@@ -164,10 +152,9 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \end{lemma}
 \begin{proof}
     \leanok
-    With $S=\sqrt\sigma$,
     \begin{tnmath}
         \[ \braket{\omega}{\omega} = \tn{ \ulcorner & \sqrt\sigma & \urcorner \\ \llcorner & \overline{\sqrt\sigma} & \lrcorner }
-            = \sum_{r,l}\overline{S_{rl}}S_{rl}=\tr(S^\dagger S)=\tr\sigma . \]
+            =\tr\bigl(\sqrt\sigma^{\,\dagger}\sqrt\sigma\bigr)=\tr\sigma . \]
     \end{tnmath}
 \end{proof}
 
@@ -199,18 +186,14 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \begin{proof}
     \leanok
     \uses{def:prep_bond_regrouping,thm:prep_pair_norm}
-    Expanding $\braket{\omega}{\omega'}^N$ as a sum over bond configurations
-    $(p_k)_k$ of $\prod_k\overline{\omega_{p_k}}\omega'_{p_k}$ and
-    reindexing along the bond regrouping of
-    Definition~\ref{def:prep_bond_regrouping} gives
-    $\sum_c\overline{\Omega(c)}\Omega'(c)$; for $N=3$
+    The bond regrouping of Definition~\ref{def:prep_bond_regrouping} separates
+    the pairs; for $N=3$
     \begin{tnmath}
         \[ \braket{\Omega}{\Omega'} = \tn[trace]{ \omega' & \urcorner & \ulcorner & \omega' & \urcorner & \ulcorner & \omega' & \urcorner & \ulcorner \\
                 \bar\omega & \lrcorner & \llcorner & \bar\omega & \lrcorner & \llcorner & \bar\omega & \lrcorner & \llcorner }
-            = \Bigl(\;\tn{ \ulcorner & \omega' & \urcorner \\ \llcorner & \bar\omega & \lrcorner }\;\Bigr)^{\!3} \]
+            = \Bigl(\;\tn{ \ulcorner & \omega' & \urcorner \\ \llcorner & \bar\omega & \lrcorner }\;\Bigr)^{\!3}. \]
     \end{tnmath}
-    The last statement follows
-    from Lemma~\ref{thm:prep_pair_norm}.
+    The last statement is Lemma~\ref{thm:prep_pair_norm}.
 \end{proof}
 
 \begin{lemma}[Convergence of the blocked transfer map from a spectral gap]
