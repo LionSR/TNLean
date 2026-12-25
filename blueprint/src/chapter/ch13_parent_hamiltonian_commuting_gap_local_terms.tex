@@ -134,6 +134,36 @@
     spanning property for $N>2$.
 \end{definition}
 
+\begin{theorem}[Commuting local terms give zero correlation length]
+    \label{thm:commuting_terms_zero_correlation_length}
+    \lean{ManyBody.Interaction.regionGroundProjection_mul_mul_mul_of_commute,
+        ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute,
+        ManyBody.Interaction.dotProduct_mul_mulVec_eq_mul_of_commute,
+        MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq}
+    \leanok
+    \uses{def:is_commuting_parent_ham}
+    Let $H=\sum_ih_i$ be a Hamiltonian on finitely many sites whose terms are commuting and positive
+    semidefinite, and let $P$ be the projection onto $\ker H$. Let $A$ and $B$ be operators on two
+    regions such that no term meets both of them. Then $PABP=PAPBP$. Hence
+    \begin{align*}
+        \langle\psi,AB\psi\rangle-\langle\psi,APB\psi\rangle=0
+    \end{align*}
+    for every $\psi\in\ker H$, which is the zero correlation length of
+    \cite[Section~II.E]{Cirac2021Matrix}. If moreover $PAP=zP$ for a number $z$, then
+    $\langle\psi,AB\psi\rangle=\langle\psi,A\psi\rangle\langle\psi,B\psi\rangle$ for unit vectors
+    $\psi\in\ker H$. In particular this holds for the parent Hamiltonian of a matrix product state on
+    a ring if its local terms commute.
+\end{theorem}
+\begin{proof}\leanok
+    Let $C$ be the union of the supports of the terms that meet the region of $A$, and $P_C$ the
+    projection onto the common kernel of the terms supported in $C$. The other terms commute with $A$
+    and with $P_C$, so $P_CAP$ has its range in $\ker H$, and $P_CAP=PAP$. The adjoint equation is
+    $PAP_C=PAP$. The region $C$ does not meet that of $B$, so $P_C$ commutes with $B$, and
+    \begin{align*}
+        PABP=PABP_CP=PAP_CBP=PAPBP.
+    \end{align*}
+\end{proof}
+
 \begin{lemma}[Overlap reduction for commuting local terms]
     \label{lem:commuting_parent_ham_overlap_reduction}
     \lean{MPSTensor.isCommutingParentHam_of_cyclicWindowsOverlap_commute}

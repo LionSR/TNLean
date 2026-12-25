@@ -218,8 +218,11 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     choose Cz hCz q₀ hgen using fun p : Fin b × Fin b =>
       exists_norm_relative_row_overlap_sub_ite_le_exp_sq hι hdisj hN hA hσ htr hfix hl hlam hmix
         hγ0 hγ hx1 p.1 p.2
-    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hl hlam
-      hmix hγ0 hγ
+    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+      hmix
+    replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+      hKt)
     have hS (p) : Cz p ≤ ∑ p, Cz p + Kt := le_add_of_le_of_nonneg
       (Finset.single_le_sum (fun p _ => (hCz p).le) (Finset.mem_univ p)) hKt
     refine ⟨∑ p, Cz p + Kt, add_nonneg (Finset.sum_nonneg fun p _ => (hCz p).le) hKt, ∑ p, q₀ p,
@@ -592,8 +595,11 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
     have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
     obtain ⟨K, hK, q₀, hrow⟩ := exists_norm_relativeRow_sub_le hι hdisj hN hA hσ htr hfix
       hl hlam hmix hγ0 hγ hx1
-    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hl hlam
-      hmix hγ0 hγ
+    obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+      hmix
+    replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+      hKt)
     refine ⟨2 * ((∑ j, (Dj j : ℝ)) * K ^ 2) + 4 * Kt ^ 2, by positivity, q₀,
       fun μ q hβ _ hq hq0 hsmall => ?_⟩
     have hB : 0 < ∑ j, ‖bntWeight μ q j‖ ^ 2 := sum_norm_sq_pos_of_ne_zero hβ

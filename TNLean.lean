@@ -37,6 +37,7 @@ public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.SpinProjectiveRepresentation
+public import TNLean.Algebra.SuperselectionEntropy
 public import TNLean.Algebra.SymmetricAncilla
 public import TNLean.Algebra.TracePowers
 public import TNLean.Algebra.TruncationSpectralComparison
@@ -267,6 +268,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimC
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RitzMixture
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTreeOutput
@@ -319,6 +321,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.UntrimmedMergeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
@@ -740,6 +743,7 @@ public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLocalTerms
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshProjectiveSymmetry
@@ -1674,6 +1678,7 @@ public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopTensor
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
+public import TNLean.MPS.ParentHamiltonian.Commuting.ZeroCorrelationLength
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 public import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
@@ -2360,9 +2365,6 @@ public import TNLean.MPS.Transfer.Primitivity.Bounds
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import TNLean.MPS.Transfer.Primitivity.Equivalence
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
-public import TNLean.MPS.Transfer.Primitivity.Normal
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
 public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 public import TNLean.MPS.Transfer.Primitivity.Stochastic
 public import TNLean.MPS.Transfer.ReductionExistence
@@ -3035,6 +3037,7 @@ public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryEntropy
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
+public import TNLean.PEPS.Injectivity.Charge.AbelianAnyonCondensation
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeBondContraction
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
@@ -3281,6 +3284,7 @@ public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoGround
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
 public import TNLean.PEPS.ParentHamiltonian.Region.BoundaryTheory
+public import TNLean.PEPS.ParentHamiltonian.Region.InjectiveSiteMapGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.PaddedPhysicalParent
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
@@ -3294,6 +3298,7 @@ public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalHamiltonianTransport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.ParentHamiltonian.Region.SemiInjectiveGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Regular.MixedRegionMutualInformation
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularGlobalParentCoordinates
