@@ -1523,11 +1523,26 @@ dichotomy.
     In a duplicate sector $\mathbf 1_S+e_a$ ($a\in S$), species $a$ already
     occupies the rightmost site $K+\ell$, so any suffix subset $B$ contributing
     to $P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})$ omits $a$
-    from the interior $[K,K+\ell)$ while carrying $a$ at site $K+\ell$. When
-    $|q_a|>1$, placing $a$ in the prefix $[0,K)$ costs at least a factor
-    $O(|q_a|^{-2\ell})\le O(r^{2\ell})$; when $|q_a|<1$, placing $a$ at site
-    $\ell$ of the suffix costs $|q_a|^{2\ell}\le r^{2\ell}$. Summing over
-    splits yields (\ref{eq:pvbs_multi_c3_dup}).
+    from the interior $[K,K+\ell)$ while carrying $a$ at site $K+\ell$. Let
+    \begin{align}
+        W(B)
+         & =\Bigl(\prod_{j\in B}|q_j|^{2K}\Bigr)Z_K(S\setminus B)Z_\ell(B),
+        \qquad \sum_{B\subseteq S}W(B)=Z_{K+\ell}(S),
+        \notag
+    \end{align}
+    by (\ref{eq:pvbs_multi_partition_add}). The squared norm of
+    $P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})$ is the sum over
+    $B\subseteq S\setminus\{a\}$ of
+    $W(B)\,|q_a|^{2\ell}Z_\ell(B)/Z_{\ell+1}(B\cup\{a\})$. If $|q_a|<1$, the
+    left-boundary bound (\ref{eq:pvbs_multi_insert_ge_left}) shows that this
+    term is at most $B(\vec q)r(\vec q)^{2\ell}W(B)$. If $|q_a|>1$, the ratio is
+    at most one by (\ref{eq:pvbs_multi_partition_succ}), and moving $a$ from the
+    prefix to the suffix gives
+    $W(B)\le C_{>}(\vec q)r(\vec q)^{2\ell}W(B\cup\{a\})$ by
+    (\ref{eq:pvbs_multi_insert_le}) and (\ref{eq:pvbs_multi_insert_ge_right}).
+    So each term is at most
+    $C_3(\vec q)r(\vec q)^{2\ell}(W(B)+W(B\cup\{a\}))$, and summing over
+    $B\subseteq S\setminus\{a\}$ yields (\ref{eq:pvbs_multi_c3_dup}).
 
     In a single-occupancy sector $\mathbf 1_S$, partition $S=S_{>}\sqcup S_{<}$
     into right-localized ($|q_a|>1$) and left-localized ($|q_a|<1$) species,
