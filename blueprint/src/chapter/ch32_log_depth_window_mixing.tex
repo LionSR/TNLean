@@ -19,12 +19,14 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{lemma}[Ordered interval composition]
     \label{thm:ldp_actual_interval_transfer}
-    \lean{MPSChainTensor.interval_interval,MPSChainTensor.transferMap_interval}
+    \lean{MPSChainTensor.interval_interval,MPSChainTensor.transferMap_interval,
+        MPSChainTensor.transferMap_interval_eq_channelInterval}
     \leanok
     \uses{def:ldp_actual_interval}
     Taking an interval inside an interval adds their starting positions.
     The blocked interval has transfer map
-    $E_{[a,a+n)}=E_a\circ\cdots\circ E_{a+n-1}$, in the original order.
+    $E_{[a,a+n)}=E_a\circ\cdots\circ E_{a+n-1}$, in the original order; this is
+    the ordered interval of the site channels on the constant bond space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_chain_transfer_product}
@@ -34,7 +36,8 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{lemma}[Residual product relative to a propagated density]
     \label{thm:ldp_transported_choi_residual}
-    \lean{MPSPreparation.norm_gram_block_sub_transport_le_of_choi_domination}
+    \lean{MPSPreparation.norm_gram_block_sub_transport_le_of_choi_domination,
+        MPSPreparation.norm_gram_sub_transport_le_of_residual}
     \leanok
     Partition a chain into blocks with trace-preserving transfer
     maps $F_j$. Let $\tau_j$ have trace one, let $\delta_j\in\mathbb R$,
@@ -56,7 +59,8 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
     induction on $M$, the product $Q=Q_0\circ\cdots\circ Q_{M-1}$
     scales trace by $\prod_j(1-\delta_j)$ and
     $F(X)=Q(X)+\operatorname{Tr}(X)\,\omega$ for one matrix $\omega$.
-    Evaluating at $\rho$ gives the map identity
+    Since $Q$ and $F$ agree on traceless matrices, applying both to
+    $X-\operatorname{Tr}(X)\rho$ gives the map identity
     \begin{align}
         F-R_{F(\rho)}=Q-R_{Q(\rho)}.
     \end{align}
@@ -160,15 +164,11 @@ not identified with either window's Choi minorizer.
     not hypotheses.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_window_mixing_rate,thm:ldp_varying_reference_preparation}
-    The window at ring length $s$ forces $\eta\le1$. Weakening
-    domination to $\eta/2$ puts $\rho=1-\eta/2\in[1/2,1)$, including
-    the original endpoint $\eta=1$, and the floor bound gives
-    $\rho^{\lfloor n/s\rfloor}\le2e^{-rn}$ with
-    $r=-\log(\rho)/s>0$. Varying-reference preparation with its uniform
-    cutoff enlarged to at least $s$ then gives the circuit, while
-    whole-ring convergence derives eventual nonvanishing without replacing
-    any short-chain tensor.
+    \uses{thm:ldp_actual_interval_transfer,thm:ldp_rectangular_window_preparation}
+    A chain with a constant bond space is a varying-bond ring whose bonds all have
+    dimension $D$, with the same site tensors and the same periodic state. Its
+    rectangular windows are the windows above, so this is the special case of
+    physical preparation from rectangular local windows.
 \end{proof}
 
 \paragraph{Scope and boundary example.}
