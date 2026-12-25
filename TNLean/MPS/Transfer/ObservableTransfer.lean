@@ -58,6 +58,24 @@ theorem physicalObservableTransfer_apply (A : MPTensor α (Fin D)) (L : ℕ)
       O τ σ • (Kraus.evalWord A (List.ofFn σ) * Z * (Kraus.evalWord A (List.ofFn τ))ᴴ) := by
   simp [physicalObservableTransfer, Matrix.mul_assoc]
 
+/-- A letter intertwiner carries every inserted transfer map through the conjugation by `V`.
+Source context: Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.2b). -/
+theorem physicalObservableTransfer_intertwine {E L : ℕ}
+    (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (V : Matrix (Fin D) (Fin E) ℂ) (hInt : ∀ i, A i * V = V * B i)
+    (σ : Matrix (Fin E) (Fin E) ℂ) (X : Matrix (Fin L → α) (Fin L → α) ℂ) :
+    physicalObservableTransfer A L X (V * σ * Vᴴ) =
+      V * physicalObservableTransfer B L X σ * Vᴴ := by
+  simp only [physicalObservableTransfer_apply, Matrix.mul_sum, Matrix.sum_mul,
+    Matrix.mul_smul, Matrix.smul_mul]
+  refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun t _ ↦ congrArg _ ?_
+  have hTerm : Kraus.evalWord A (List.ofFn s) * (V * σ * Vᴴ) *
+        (Kraus.evalWord A (List.ofFn t))ᴴ =
+      (Kraus.evalWord A (List.ofFn s) * V) * σ * (Kraus.evalWord A (List.ofFn t) * V)ᴴ := by
+    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  rw [hTerm, Kraus.evalWord_intertwine A B V hInt, Kraus.evalWord_intertwine A B V hInt]
+  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
 /-- The inserted transfer map `O ↦ E_O` as a linear map in the observable.
 
 This is the linearity of the observable-to-transfer assignment in the

@@ -267,6 +267,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccurac
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationScaleFreeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
