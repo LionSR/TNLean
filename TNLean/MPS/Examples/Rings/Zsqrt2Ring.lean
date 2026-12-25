@@ -66,17 +66,9 @@ theorem complexOfZsqrt2_mul {m n o : Type*} [Fintype n] (X : Matrix m n (ℤ√2
     complexOfZsqrt2 (X * Y) = complexOfZsqrt2 X * complexOfZsqrt2 Y :=
   Matrix.complexOfRing_mul zsqrt2ToComplex X Y
 
-theorem complexOfZsqrt2_one {n : Type*} [DecidableEq n] :
-    complexOfZsqrt2 (1 : Matrix n n (ℤ√2)) = 1 :=
-  Matrix.complexOfRing_one zsqrt2ToComplex
-
 theorem complexOfZsqrt2_smul {m n : Type*} (c : ℤ√2) (X : Matrix m n (ℤ√2)) :
     complexOfZsqrt2 (c • X) = zsqrt2ToComplex c • complexOfZsqrt2 X :=
   Matrix.complexOfRing_smul zsqrt2ToComplex c X
-
-theorem complexOfZsqrt2_submatrix {m n m' n' : Type*} (X : Matrix m n (ℤ√2)) (f : m' → m)
-    (g : n' → n) : complexOfZsqrt2 (X.submatrix f g) = (complexOfZsqrt2 X).submatrix f g :=
-  Matrix.complexOfRing_submatrix zsqrt2ToComplex X f g
 
 variable {d D D₁ D₂ : ℕ}
 
