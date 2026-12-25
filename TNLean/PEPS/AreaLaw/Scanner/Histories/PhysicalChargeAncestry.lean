@@ -51,8 +51,7 @@ theorem bandState_has_chargeAncestry_planeDomainGraph
   apply S.bandState_has_chargeAncestry g r choices _ k side x hxA hx
   intro t i _ hmeet
   let h : History S.K S.m S.M t := (fun _ ↦ r, fun j _ ↦ choices j)
-  exact ball_subset_of_oldChargeState_middle_planeDomainGraph hT S hgraph hdepth hclear h g hL i
-    hmeet
+  exact (S.isBandStatus_oldChargeState h g).ball_subset hT hgraph hdepth hclear hL hmeet
 
 /-- Possible bad endpoints lie in the actual initial collar of the chosen color.
 No cardinality of the ambient physical domain or its far exterior enters this set. -/

@@ -2691,7 +2691,7 @@ public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
@@ -2733,7 +2733,6 @@ public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments

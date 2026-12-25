@@ -11,7 +11,7 @@ public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 public import QICLean.Analysis.TraceNorm.TraceDistance
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 import QICLean.ManyBody.Entropy.Template.TemplateEntropy
@@ -73,18 +73,12 @@ theorem terminalPartition_collar_geometry
       X ∪ U ∪ Y ∪ V = Finset.univ ∧ (S.truncationSet L)ᶜ ⊆ V := by
   classical
   intro X σ U Y V
-  have hnear : receiving σ false = X ∪ U := by
-    cases j with
-    | inl j => exact (state_receiving_regions hT S hdepth j.2 g).1
-    | inr j => exact (oldChargeState_receiving_regions hT S hdepth j.2 g).1
-  have hmiddle : ∀ x, σ x = none → 0 < S.depth x := by
-    cases j with
-    | inl j =>
-      exact fun x hx ↦ lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.state_depth_bounds j.2 g hL x hx)).1
-    | inr j =>
-      exact fun x hx ↦ lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds j.2 g hL x hx)).1
+  obtain ⟨_, _, _, hstatus⟩ := terminalPartition_status S H j
+  have hσ : S.IsBandStatus g _ _ σ := hstatus g
+  have hnear : receiving σ false = X ∪ U := (hσ.receiving_regions hT hdepth).1
+  have hmiddle : ∀ x, σ x = none → 0 < S.depth x := fun x hx ↦ by
+    have := (Finset.mem_Icc.mp (hσ.depth_bounds hL hx)).1
+    omega
   have hUYeq : U ∪ Y = positiveNearMiddle S.depth σ := by
     simp only [U, Y, positiveNear, positiveNearMiddle, Finset.filter_union,
       (Finset.filter_eq_self (s := middle σ) (p := fun x ↦ 0 < S.depth x)).mpr
@@ -115,14 +109,11 @@ theorem terminalPartition_collar_geometry
   have hcover : X ∪ U ∪ Y ∪ V = Finset.univ := by
     rw [hfar']
     exact Finset.union_compl (X ∪ U ∪ Y)
-  have hcompact : Vᶜ ⊆ S.truncationSet L := by
-    cases j with
-    | inl j => exact S.state_far_compl_subset_truncationSet j.2 g hL
-    | inr j => exact S.oldChargeState_far_compl_subset_truncationSet j.2 g hL
   have hWfar : (S.truncationSet L)ᶜ ⊆ V := by
     intro x hx
     by_contra hv
-    exact (Finset.mem_compl.mp hx) (hcompact (Finset.mem_compl.mpr hv))
+    exact Finset.mem_compl.mp hx
+      (hσ.mem_truncationSet hL (by simpa [V, receiving] using hv))
   exact ⟨hnear, hUYeq, hfar, hXU, hnearY.mono_left hXnear,
     hdisjoint X (Finset.subset_union_left.trans Finset.subset_union_left),
     hnearY.mono_left hUnear,
@@ -188,7 +179,6 @@ theorem terminalPartition_positiveEntropy_le
       ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth σ) ≤
         Bsh + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q := by
   classical
-  obtain ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
   intro σ
   have hpref : ∃ iN iF : Fin (L + 1),
       positiveDepthPrefix S.A S.depth (iN.val : ℤ) ⊆ positiveNear S.depth σ ∧
@@ -197,26 +187,12 @@ theorem terminalPartition_positiveEntropy_le
         3 * S.n * S.D ∧
       (positiveNearMiddle S.depth σ ∆ positiveDepthPrefix S.A S.depth (iF.val : ℤ)).card ≤
         3 * S.n * S.D := by
-    dsimp only [σ, terminalPartition]
-    cases j with
-    | inl j =>
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
-          (Nat.le_of_lt_succ j.1.isLt) hr hDpos hD hL hrows
-      obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
-        S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) j.1.val
-          (Nat.le_of_lt_succ j.1.isLt)
-      exact ⟨iN, iF, by simpa only [hiN] using hnear, by simpa only [hiF] using hfar,
-        by simpa only [hiN] using hnearCard, by simpa only [hiF] using hfarCard⟩
-    | inr j =>
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
-          (Nat.succ_le_of_lt j.1.isLt) hr hDpos hD hL hrows
-      obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
-        S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) (j.1.val + 1)
-          (Nat.succ_le_of_lt j.1.isLt)
-      exact ⟨iN, iF, by simpa only [hiN] using hnear, by simpa only [hiF] using hfar,
-        by simpa only [hiN] using hnearCard, by simpa only [hiF] using hfarCard⟩
+    obtain ⟨t, ht, offset, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ := (hσ g).prefix_approximation hS ht
+    obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
+      S.front_positiveDepthPrefix_mem_fixed_family hS.n_pos hS.bands_le g (offset g) t ht
+    exact ⟨iN, iF, by simpa only [hiN] using hnear, by simpa only [hiF] using hfar,
+      by simpa only [hiN] using hnearCard, by simpa only [hiF] using hfarCard⟩
   obtain ⟨iN, iF, hnear, hfar, hnearCard, hfarCard⟩ := hpref
   have hN := (abs_le.mp (abs_entropy_sub_le_of_nested Ωt hΩt hnear hnearCard)).2
   have hF := (abs_le.mp (abs_entropy_sub_le_of_nested Ωt hΩt hfar
