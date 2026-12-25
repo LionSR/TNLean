@@ -10,7 +10,8 @@ tensors.
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{X,X^{-1}}{matrix, red}                 % a gauge transformation
-    \tndeclare{P,T,F}{gate, red}                      % projections onto ground spaces
+    \tndeclare{E,Y}{matrix, gray}
+    \tndeclare{P,T,F,G,G_n,Q_n,G_{n+1}}{gate, red}    % projections onto ground spaces
 \end{tntensors}
 
 \begin{lemma}[Trace pairing of a conjugated word against a boundary matrix]
@@ -18,15 +19,14 @@ tensors.
     \lean{MPSTensor.trace_gauge_boundary}
     \leanok
     Let $X$ be invertible and let $E$ and $Y$ be $D\times D$ matrices.  Then
-    \begin{align}
-        \tr\bigl(XEX^{-1}Y\bigr) & =\tr\bigl(E\,X^{-1}YX\bigr). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ X & E & X^{-1} & Y } = \tn[trace]{ E & X^{-1} & Y & X }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Cyclicity of the trace moves the leading factor $X$ to the end of the
-    product.
+    Both sides are the same ring.
 \end{proof}
 
 \begin{lemma}[Gauge invariance of the local ground space]
@@ -52,9 +52,7 @@ tensors.
                           & = \tn[trace]{ A & \cdots & A & X^{-1}YX : matrix, orange } = \Gamma_L^A(X^{-1}YX).
         \end{align*}
     \end{tnmath}
-    This gives
-    $G_L(B)\subseteq G_L(A)$, and the symmetric argument applied to
-    $A^i=X^{-1}B^iX$ gives the reverse inclusion.
+    This gives $G_L(B)\subseteq G_L(A)$, and by symmetry $G_L(A)\subseteq G_L(B)$.
 \end{proof}
 
 \begin{lemma}[Rescaling invariance of the local ground space]
@@ -68,9 +66,7 @@ tensors.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_smul}
-    The boundary parametrization of $\zeta A$ at length $L$ sends $X$ to the
-    value of the boundary parametrization of $A$ at $\zeta^{L}X$, and
-    multiplication by $\zeta^{L}$ is a bijection of $\MN{D}$.
+    The boundary matrix $X$ for $\zeta A$ is the boundary matrix $\zeta^{L}X$ for $A$.
 \end{proof}
 
 \begin{lemma}[Local ground spaces determine the parent Hamiltonian]
@@ -92,9 +88,7 @@ tensors.
     \leanok
     \uses{def:ground_space_es,def:parent_interaction,def:local_term_parent,def:parent_hamiltonian}
     The parent interaction at length $L$ is the orthogonal projector onto
-    $G_L(A)^\perp$, so it depends on $G_L(A)$ alone.  Every translated local
-    term is built from that single projector, and the parent Hamiltonian is
-    their sum.
+    $G_L(A)^\perp$, and it determines all translated terms and their sum.
 \end{proof}
 
 \begin{lemma}[Normalized primitive gauge of a normal tensor]
@@ -120,18 +114,15 @@ tensors.
     for all $L$ and $N$, where $h_L$ is the canonical parent interaction and
     $\mathcal G_{N,L}$ the periodic chain ground space.
 
-    Following the normalization taken without loss of generality in
-    \cite[equations~(3.1)--(3.2b), lines~1394--1435]{Nachtergaele1996Spectral}
+    As in \cite[equations~(3.1)--(3.2b), lines~1394--1435]{Nachtergaele1996Spectral}
     and at the start of the proof of
-    \cite[Theorem~4, lines~765--770]{PerezGarcia2007Matrix}, the gauge here is
-    built from the Perron eigenvector of the adjoint transfer map, giving the
-    trace-preserving orientation.  That orientation is what conditions~1 and~2
+    \cite[Theorem~4, lines~765--770]{PerezGarcia2007Matrix}, the gauge is
+    built from the Perron eigenvector of the adjoint transfer map, so $B$ is trace preserving. Conditions~1 and~2
     of \cite[Theorem~4, lines~752--758]{PerezGarcia2007Matrix},
     $\sum_iA^i(A^i)^\dagger=\Id$ and $\sum_i(A^i)^\dagger\Lambda A^i=\Lambda$
-    with $\Lambda>0$, become after the further gauge by $\Lambda^{1/2}$:
-    condition~2 turns into $\sum_i(B^i)^\dagger B^i=\Id$ and condition~1 into
-    the statement that $\Lambda$ is a positive definite fixed point of the
-    transfer map of $B$.
+    with $\Lambda>0$, take this form after the gauge transformation by $\Lambda^{1/2}$:
+    condition~2 becomes $\sum_i(B^i)^\dagger B^i=\Id$, and by condition~1
+    $\Lambda$ is a fixed point of the transfer map of $B$.
 \end{lemma}
 
 \begin{proof}
@@ -217,12 +208,11 @@ tensors.
         \label{eq:ph_weighted_sum_kernel}
     \end{align}
     equivalently $(\sum_{i\in I}w_iP_i)v=0$ exactly when $P_iv=0$ for
-    every $i\in I$.  For the empty family both sums are zero and all three
-    kernels are the full space. In the blocked-sum comparison of
+    every $i\in I$.  For the empty family all three
+    kernels are the full space. This is the kernel step in the blocked-sum comparison of
     \cite[Lemma~1]{Rozman2026SpectralGaps}, where the
     blocked parent Hamiltonian is a weighted sum $\sum_i\gamma_ih_i$ of
-    positive local terms with $\gamma_i>0$, this identity provides the
-    analytic kernel step.
+    positive local terms with $\gamma_i>0$.
 \end{lemma}
 
 \begin{proof}
@@ -251,9 +241,7 @@ tensors.
     Let $(P_i)_{i\in I}$ be a finite family of positive operators on an
     inner product space, with real weights $(w_i)_{i\in I}$.  If
     $w_i\geq0$ for every $i$, then $\sum_{i\in I}w_iP_i$ is positive.  If
-    $w_i\leq1$ for every $i$, as in the comparison step of the blocked-sum
-    argument in the source cited in Lemma~\ref{thm:weighted_sum_kernel}
-    where the coefficients satisfy $0<\gamma_i\leq1$, then
+    $w_i\leq1$ for every $i$, then
     \begin{align}
         \sum_{i\in I}w_iP_i
          & \leq\sum_{i\in I}P_i
@@ -263,14 +251,8 @@ tensors.
 
 \begin{proof}
     \leanok
-    Positivity of the weighted sum follows from positivity of each scalar
-    multiple $w_iP_i$ and of finite sums of positive operators.  For the
-    domination, the difference is again a weighted sum,
-    \begin{align}
-        \sum_{i\in I}P_i-\sum_{i\in I}w_iP_i
-        =\sum_{i\in I}(1-w_i)P_i,
-    \end{align}
-    now with nonnegative weights $1-w_i\geq0$, hence positive.
+    Sums of nonnegative multiples of positive operators are positive, and
+    $\sum_iP_i-\sum_iw_iP_i=\sum_i(1-w_i)P_i$ is such a sum.
 \end{proof}
 
 \begin{lemma}[Positive gap at a fixed length]
@@ -311,12 +293,8 @@ tensors.
 \begin{proof}
     \leanok
     \uses{thm:parent_hamiltonian_fixed_length_gap}
-    Taking $\gamma$ to be the minimum of $\delta$ and the finitely many
-    positive constants $\delta_N$ given by
-    Lemma~\ref{thm:parent_hamiltonian_fixed_length_gap} for $N<M$ (or
-    equivalently inducting on $M$ and replacing $\delta$ by
-    $\min\{\delta,\delta_{M-1}\}$ at each step) extends the bound to every
-    $N$.
+    Take the minimum of $\delta$ and the finitely many constants $\delta_N$ of
+    Lemma~\ref{thm:parent_hamiltonian_fixed_length_gap} for $N<M$.
 \end{proof}
 
 \begin{definition}[Grouped prefix and interval projections]
@@ -330,7 +308,11 @@ tensors.
     sites. For $0\leq n<M$, let $Q_n$ be the ground projection of the same interaction
     restricted to $[\max\{0,p(n-1)\},p(n+1))$.
     Thus $Q_0=I$, while for $n\geq1$ the interval Hamiltonian is
-    a single parent interaction.
+    a single parent interaction. With one line for $p$ sites, for $n=3$ and $M=5$,
+    \begin{tnmath}
+        \[ G_n = \tn{ G_n : wide=3 & & & | & | } \qquad Q_n = \tn{ | & | & Q_n : wide=2 & & | } \qquad
+            G_{n+1} = \tn{ G_{n+1} : wide=4 & & & & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Locality and the initial grouped differences]
@@ -370,12 +352,7 @@ tensors.
 \begin{proof}
     \leanok
     \uses{lem:grouped_open_ground_projection_locality}
-    By Lemma~\ref{lem:grouped_open_ground_projection_locality},
-    \begin{align}
-        Q_0E_0 & =0, & Q_1E_1 & =0,
-    \end{align}
-    so both norms are $0\leq\epsilon$. For $2\leq n<M$ the bound is the
-    hypothesis.
+    By Lemma~\ref{lem:grouped_open_ground_projection_locality}, $Q_0E_0=0$ and $Q_1E_1=0$.
 \end{proof}
 
 \begin{lemma}[Grouped open-chain coercivity]
@@ -412,16 +389,10 @@ tensors.
 \begin{proof}
     \leanok
     \uses{thm:open-hamiltonian-right-spectator-conjugacy,lem:right-spectator-extension,thm:left_boundary_map_range_eq}
-    Decomposing a vector $v$ on $n+r$ sites according to the last $r$
-    physical coordinates, with $v_s$ denoting the vector on $n$ sites
-    obtained by fixing these coordinates to $s\in\{0,\ldots,d-1\}^r$, shows
-    that the prefix Hamiltonian acts on each component $v_s$ by the length-$n$
+    Fixing the last $r$ physical coordinates to $s\in\{0,\ldots,d-1\}^r$ splits a vector $v$ on $n+r$ sites into
+    vectors $v_s$ on $n$ sites, and the prefix Hamiltonian acts on each of them by the length-$n$
     open Hamiltonian, whose kernel is $G_n(A)$. Hence
-    $v\in G_n(A)\otimes(\C^d)^{\otimes r}$ if and only if, for every
-    $s\in\{0,\ldots,d-1\}^r$,
-    \begin{align}
-        v_s & \in G_n(A).
-    \end{align}
+    $v\in G_n(A)\otimes(\C^d)^{\otimes r}$ if and only if $v_s\in G_n(A)$ for every $s$.
 \end{proof}
 
 \begin{lemma}[Reassociated suffix ground space]
@@ -438,18 +409,9 @@ tensors.
 \begin{proof}
     \leanok
     \uses{thm:fixed-volume-c3-projector-conjugacy,thm:spectator_boundary_hilbert_factorization}
-    Let $\sigma$ denote the reassociation isometry from the physical space
-    on $K+(L+Q)$ sites to that on $(K+L)+Q$ sites. Because $\sigma$ preserves
-    the ordered physical coordinates, every family $(S_n)_n$ of subspaces of
-    the $n$-site physical spaces satisfies
-    \begin{align}
-        \sigma\bigl(S_{K+(L+Q)}\bigr) & = S_{(K+L)+Q}.
-    \end{align}
-    A parent interaction is the orthogonal projection onto the complement
-    of the local boundary-condition space, acting trivially on the other
-    sites. Its kernel on the last $L+Q$ sites is therefore
-    $(\C^d)^{\otimes K}\otimes G_{L+Q}(A)$, and the display carries this
-    description to the common coordinates.
+    The reassociation isometry preserves the ordered physical coordinates. A parent interaction is the orthogonal
+    projection onto the complement of the local boundary-condition space, acting trivially on the other
+    sites, so its kernel on the last $L+Q$ sites is $(\C^d)^{\otimes K}\otimes G_{L+Q}(A)$.
 \end{proof}
 
 \begin{lemma}[Terminal interval kernels]
@@ -469,12 +431,9 @@ tensors.
 \begin{proof}
     \leanok
     \uses{thm:cyclic_active_block_local_conjugacy,thm:ph_reassociated_suffix_kernel}
-    The physical coordinate isometry identifies both interval operators
-    with the corresponding $W$-site operators tensored with the identity on
-    the remaining sites. Tensoring with the identity preserves equality of
-    kernels, and the $W$-site kernels are both $G_W(A)$. The terminal case
-    then follows from the reassociated description of the kernel of the
-    single parent interaction on the last $L+Q$ sites.
+    Up to a permutation of the coordinates, both interval operators are the $W$-site operators tensored with the
+    identity on the remaining sites, and both $W$-site kernels are $G_W(A)$. For the terminal interval use
+    Lemma~\ref{thm:ph_reassociated_suffix_kernel}.
 \end{proof}
 
 \begin{lemma}[Active grouped projector error]
@@ -500,10 +459,9 @@ tensors.
     so $TF=F$. With one line for each of the three intervals of $K$, $L$ and $Q$
     sites, therefore
     \begin{tnmath}
-        \[ T(P-F) = TP-F = \tn{ | & T : wide=2 & \\ P : wide=2 & & | } - \tn{ F : wide=3 & & }. \]
+        \[ T(P-F) = \tn{ | & T : wide=2 & \\ P : wide=2 & & | } - \tn{ F : wide=3 & & }, \]
     \end{tnmath}
-    Taking adjoints, using that orthogonal
-    projections are self-adjoint, and reversing the sign gives the identity.
+    whose adjoint is $PT-F$.
 \end{proof}
 
 \begin{lemma}[Spectator extension of a grouped projection difference]
@@ -608,12 +566,8 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding the inner product in the product orthonormal basis and summing
-    first over the additional coordinates establishes the inner-product
-    identity. Positivity follows term by term, and applying positivity to
-    $U-T$ gives the order assertion. The scalar identity holds on each
-    coordinate, and unitary conjugation preserves and reflects positivity and
-    hence operator order.
+    The identity is the expansion in the product orthonormal basis. It gives positivity term by term, and
+    positivity of $U-T$ gives the order assertion. Unitary conjugation preserves and reflects positivity.
 \end{proof}
 
 \begin{lemma}[Comparison on a finite interval]
@@ -765,26 +719,14 @@ tensors.
     \uses{def:ground_space_map}
     Let $t=(t_{ij})$ and $z=(z_{ij})$ be real matrices indexed by a finite
     set of $k$ vertices. Set $A^{ij}=t_{ij}E_{ij}$. For endpoints $a,f$,
-    define the four-site vector
-    \begin{align}
-        v_{a,f}(z)
-         & =\sum_{b,c,e}z_{be}t_{ab}t_{bc}t_{ce}t_{ef}
-        |ab,bc,ce,ef\rangle. \notag
-    \end{align}
-    With copy dots for the vertices, the tensor and this vector are
+    define the four-site vector $v_{a,f}(z)$, with a copy dot for each vertex, by
     \begin{tnmath}
         \[ \tn{ A } = \tn{ - & \bullet : up, down=none & t & \bullet : up, down=none & - }, \qquad
             v_{a,f}(z) = \tn[left=a, right=f]{ - & \bullet : up, down=none & t & \bullet : up*2, down & t & \bullet : up*2, down=none & t & \bullet : up*2, down & t & \bullet : up, down=none & - \\ & & & z : block, yellow, wide=5, up_{2..4}=none & & & & & & & }. \]
     \end{tnmath}
     Write $\mathbf 1$ for the mark with all entries one and, for a real
     function $u$ on the vertices, $u\otimes\mathbf 1$ and $\mathbf 1\otimes u$
-    for the marks $z_{be}=u_b$ and $z_{be}=u_e$. For $X\in\MN{k}$, the
-    four-site boundary vector of $A$ has the coordinates
-    \begin{align}
-        \Gamma_4(X)(i_0j_0,i_1j_1,i_2j_2,i_3j_3)
-         & =\operatorname{tr}\bigl(A^{i_0j_0}A^{i_1j_1}A^{i_2j_2}A^{i_3j_3}X\bigr).
-        \notag
-    \end{align}
+    for the marks $z_{be}=u_b$ and $z_{be}=u_e$.
 \end{definition}
 
 \begin{lemma}[Path contractions]
@@ -792,6 +734,7 @@ tensors.
     \lean{MPSTensor.FNWDimensionConstant.pathConfig_eq_iff,MPSTensor.FNWDimensionConstant.inner_pathVector,MPSTensor.FNWDimensionConstant.groundSpaceMap_pathConfig,MPSTensor.FNWDimensionConstant.inner_pathVector_groundSpaceMap,MPSTensor.FNWDimensionConstant.pathVector_first_mark_apply,MPSTensor.FNWDimensionConstant.pathVector_last_mark_apply}
     \leanok
     Writing $T_{abcef}=t_{ab}t_{bc}t_{ce}t_{ef}$, one has
+    $v_{a,f}(z)=\sum_{b,c,e}z_{be}T_{abcef}\,|ab,bc,ce,ef\rangle$, and for $X\in\MN{k}$
     \begin{align}
         \langle v_{a,f}(z),v_{a,f}(z')\rangle
          & =\sum_{b,c,e}z_{be}z'_{be}T_{abcef}^{2}, \notag \\
@@ -840,14 +783,14 @@ tensors.
 \begin{proof}\leanok
     \uses{def:tail_boundary_map,def:left_boundary_map}
     Factoring the matrix product at the boundary of the interval gives
-    \begin{align}
-        \varphi(u)\,\Gamma_{K+L}(X)(u,\tau)
-         & =\tr\bigl(A^\tau\,\varphi(u)XA^u\bigr)
-        =\Gamma^{\mathrm{tail}}_{K,L}(Y)(u,\tau), \notag \\
-        \psi(\tau)\,\Gamma_{K+L}(X)(u,\tau)
-         & =\tr\bigl(A^u\,\psi(\tau)A^\tau X\bigr)
-        =\Gamma^{\mathrm{left}}_{K,L}(Z)(u,\tau), \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \varphi(u)\,\Gamma_{K+L}(X)(u,\tau) & = \varphi(u)\;\tn[trace]{ A : up[heavy]=\tau & X : gray & A : up[heavy]=u }
+                = \Gamma^{\mathrm{tail}}_{K,L}(Y)(u,\tau), \\
+            \psi(\tau)\,\Gamma_{K+L}(X)(u,\tau) & = \psi(\tau)\;\tn[trace]{ A : up[heavy]=u & A : up[heavy]=\tau & X : gray }
+                = \Gamma^{\mathrm{left}}_{K,L}(Z)(u,\tau),
+        \end{align*}
+    \end{tnmath}
     where $Y_u=\varphi(u)XA^u$ and $Z_\tau=\psi(\tau)A^\tau X$.
 \end{proof}
 
@@ -897,9 +840,9 @@ tensors.
         v_{a,f}(\mathbf 1\otimes u)(\sigma)
          & =u_{i_3}\,\Gamma_4(E_{fa})(\sigma). \notag
     \end{align}
-    The first multiplier depends only on the first site and the second only
-    on the last site. Lemma~\ref{thm:spectator-multiplier-interval-space}
-    with $(K,L)=(1,3)$ and $(K,L)=(3,1)$ gives the two memberships.
+    The multipliers depend on the first site and on the last site alone, so
+    Lemma~\ref{thm:spectator-multiplier-interval-space}
+    applies with $(K,L)=(1,3)$ and $(K,L)=(3,1)$.
 \end{proof}
 
 \begin{lemma}[Normalization and orthogonality of marked paths]
@@ -957,7 +900,7 @@ tensors.
     \label{thm:fnw_dimension_markov_matrix}
     \lean{MPSTensor.FNWDimensionConstant.hadamardU, MPSTensor.FNWDimensionConstant.hadamardV, MPSTensor.FNWDimensionConstant.hadamardW, MPSTensor.FNWDimensionConstant.uniformMatrix, MPSTensor.FNWDimensionConstant.markovMatrix, MPSTensor.FNWDimensionConstant.squareMatrix, MPSTensor.FNWDimensionConstant.remainderMatrix, MPSTensor.FNWDimensionConstant.markovMatrix_pos, MPSTensor.FNWDimensionConstant.markovMatrix_sum_identities, MPSTensor.FNWDimensionConstant.markovMatrix_pow_two, MPSTensor.FNWDimensionConstant.markovMatrix_pow_three, MPSTensor.FNWDimensionConstant.remainderMatrix_nilpotent}
     \leanok
-    To examine the prescribed-rate coefficient in
+    For the prescribed-rate coefficient in
     \cite[Section~6, equation~(6.1)]{Nachtergaele1996Spectral}, let
     $e=(1,1,1,1)^{\mathsf T}$ and let $u=(1,1,-1,-1)^{\mathsf T}$,
     $v=(1,-1,1,-1)^{\mathsf T}$, $w=(1,-1,-1,1)^{\mathsf T}$. With
@@ -1012,28 +955,23 @@ tensors.
     For the transition matrix $P$ and weighted matrix-unit tensor
     $A^{ij}=\sqrt{P_{ij}}E_{ij}$ defined above, let $G_I$ denote the
     orthogonal projection onto the ground space on the interval $I$,
-    extended by the identity on the remaining sites. Then
-    \begin{align}
-        \left\|G_{[1,3]}G_{[0,2]}-G_{[0,3]}\right\|
-        \geq \frac1{16}. \notag
-    \end{align}
+    extended by the identity on the remaining sites. On four sites
+    \begin{tnmath}
+        \[ \left\|G_{[1,3]}G_{[0,2]}-G_{[0,3]}\right\|
+            = \Bigl\| \tn{ | & G : wide=3 & & \\ G : wide=3 & & & | } - \tn{ G : wide=4 & & & } \Bigr\|
+            \geq \frac1{16}. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:weighted-matrix-unit-path-contractions,thm:matrix-unit-path-ground-space,thm:fnw-marked-path-interval-spaces,thm:fnw-path-vector-norm-orthogonal,thm:fnw-projection-witness-bound,thm:fnw_dimension_markov_path_sums}
-    Fix external vertices $a,f$ and write
-    $T_{abcef}=\sqrt{P_{ab}P_{bc}P_{ce}P_{ef}}$. Consider
-    \begin{align}
-        x & =2\sum_{b,c,e}u_bT_{abcef}|ab,bc,ce,ef\rangle,\notag \\
-        y & =2\sum_{b,c,e}w_eT_{abcef}|ab,bc,ce,ef\rangle.\notag
-    \end{align}
-    With $t_{ij}=\sqrt{P_{ij}}$ these are $x=2v_{a,f}(u\otimes\mathbf 1)$ and
-    $y=2v_{a,f}(\mathbf 1\otimes w)$. By
+    Fix external vertices $a,f$ and put $x=2v_{a,f}(u\otimes\mathbf 1)$ and
+    $y=2v_{a,f}(\mathbf 1\otimes w)$ with $t_{ij}=\sqrt{P_{ij}}$. By
     Lemma~\ref{thm:fnw-marked-path-interval-spaces}, $x$ belongs to the
-    range of $G_{[1,3]}$ and $y$ belongs to the range of $G_{[0,2]}$. The path contraction identities give
+    range of $G_{[1,3]}$ and $y$ to that of $G_{[0,2]}$.
+    Lemmas~\ref{thm:weighted-matrix-unit-path-contractions} and~\ref{thm:fnw_dimension_markov_path_sums} give
     $\|x\|=\|y\|=1$, $x\perp\operatorname{range}G_{[0,3]}$, and
     $\langle y,x\rangle=1/16$. Thus the matrix coefficient of
-    $G_{[0,2]}G_{[1,3]}-G_{[0,3]}$ between $y$ and $x$ is $1/16$.
-    Taking the adjoint gives the asserted order of the two projections.
+    $G_{[0,2]}G_{[1,3]}-G_{[0,3]}$ between $y$ and $x$ is $1/16$, and the operator in the statement is the adjoint.
 \end{proof}
 
 \begin{lemma}[Weighted matrix-unit normalization]
@@ -1635,11 +1573,9 @@ tensors.
 
 Write $H_{R,N}$ for the periodic parent Hamiltonian on $N$ sites with
 interaction range $R$. The local interactions in this section are orthogonal
-projectors with coefficient one. The range increases with the requested gap; no rescaling
-of the Hamiltonian is made. The bounds follow from the projector-decay and
-martingale estimates of~\cite[Theorem~2.1 and Section~6]{Nachtergaele1996Spectral}
-and the finite-range comparison. They do not improve the gap at a prescribed
-shorter interaction range.
+projectors with coefficient one. The range increases with the requested gap. The bounds follow from the
+projector-decay and martingale estimates of~\cite[Theorem~2.1 and Section~6]{Nachtergaele1996Spectral}
+and the finite-range comparison.
 
 \begin{lemma}[A prescribed periodic gap from an open-chain estimate]
     \label{thm:parent-prescribed-gap-window}
@@ -1772,8 +1708,7 @@ shorter interaction range.
     If $m\ge l+1$, $2l^2\le m\eta$, and $N\ge2m$, then every nonzero
     eigenvalue of $H_{l+1,N}$ is at least $1-\eta$. One may take
     $m=\max\{l+1,\lceil2l^2/\eta\rceil\}$.
-    The threshold for $l$ depends on the tensor; no dimension-only
-    bound on this threshold is asserted.
+    The threshold for $l$ depends on the tensor.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -2057,13 +1992,11 @@ shorter interaction range.
               $H_{N,2}^{\mathrm{open}}(B)$ admits an eventual uniform positive spectral
               gap.
     \end{enumerate}
-    Consequently, the sufficient range threshold $R\geq S+1$ of
+    Hence the threshold $R\geq S+1$ of
     Lemmas~\ref{thm:normal_block_sum_parent_gap}
-    and~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} is exact at
-    $S=2$ and cannot be lowered to $R=S$, and no range-free uniform-gap theorem holds
-    for canonical-form tensors even when restricted to nonzero positive-range parent
-    interactions. This settles the unrestricted gap claim of
-    \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}; see
+    and~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} cannot be lowered to $R=S$ at $S=2$. The
+    unrestricted gap claim of
+    \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix} fails also for nonzero parent interactions; see
     \cite{gap:cpgsv21_short_range_parent_gap}.
 \end{theorem}
 
@@ -2081,9 +2014,7 @@ shorter interaction range.
     positive open-chain gap for $H_{N,R}^{\mathrm{open}}(B)$. At $R=2$,
     Lemma~\ref{thm:short_range_parent_gap_counterexample} rules out an eventual uniform
     periodic gap and Lemma~\ref{lem:short_range_heisenberg_open_gapless} rules out an
-    eventual uniform open-chain gap. Instantiating a hypothetical range-free uniform-gap
-    theorem for canonical-form tensors with nonzero positive-range parent interactions at
-    $(B,R=2)$ therefore yields a contradiction in both boundary conditions.
+    eventual uniform open-chain gap.
 \end{proof}
 
 \begin{lemma}[Compression through an injective boundary map]
@@ -2249,9 +2180,7 @@ shorter interaction range.
     $\mu_j\ne0$ for every $j$. For every $0<\eta<1$, there is $p_0$
     such that, for every $p\geq p_0$ and every $N\geq2p$, every nonzero
     eigenvalue of $H^{\mathrm{open}}_{N,2p}(B)$ is at least $1-\eta$.
-    Thus the canonical open-chain gap approaches one as the even
-    interaction range grows, uniformly over all lengths at least that
-    range. This is a quantitative consequence of the projector decay and
+    This is a quantitative consequence of the projector decay and
     martingale estimates of
     \cite[Theorem~2.1(ii) and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
