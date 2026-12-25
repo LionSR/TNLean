@@ -578,26 +578,11 @@ strong subadditivity for a normalized three-site reduced state.
     support.
 \end{proof}
 
-\begin{definition}[Sitewise physical action and BNT coefficients]
-    \label{def:mpdo_sitewise_physical_matrix}
-    \leanok
-    \uses{def:finite_kronecker_product}
-    For a one-site matrix $V$, write $V^{\otimes N}$ in the configuration
-    basis as
-    \begin{align}
-        (V^{\otimes N})_{s,t}
-         & =\prod_{n=1}^{N}V_{s_n,t_n}.
-        \notag
-    \end{align}
-    If the copies of the $j$-th normal tensor have common coefficient
-    $\mu_j$, set $\mathcal K_j=\mu_j A_j$.
-\end{definition}
-
 \begin{lemma}[Products and adjoints of tensor powers]
     \label{lem:mpdo_tensor_power_laws}
     \lean{Matrix.piKronecker_one}
     \leanok
-    \uses{def:mpdo_sitewise_physical_matrix}
+    \uses{def:finite_kronecker_product}
     Let $I,J,K$ be finite sets, $X\in\C^{I\times J}$,
     $Y\in\C^{J\times K}$, and $N\ge0$. Then
     $X^{\otimes N}Y^{\otimes N}=(XY)^{\otimes N}$ and
@@ -605,7 +590,7 @@ strong subadditivity for a normalized three-site reduced state.
     On every configuration space, $\Id^{\otimes N}=\Id$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_sitewise_physical_matrix}
+    \uses{def:finite_kronecker_product}
     Distributing finite products over sums gives
     \begin{align}
         \sum_{r\in J^N}\prod_{n=1}^{N}X_{s_n,r_n}Y_{r_n,t_n}
@@ -759,10 +744,11 @@ strong subadditivity for a normalized three-site reduced state.
     \lean{MPOTensor.%
         exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL}
     \leanok
-    \uses{def:mpdo_sitewise_physical_matrix,thm:mpdo_bnt_projector_local_selection}
+    \uses{def:finite_kronecker_product,thm:mpdo_bnt_projector_local_selection}
     Under the hypotheses of
     Lemma~\ref{thm:mpdo_four_site_sal_bnt_sector_projectors}, let $n_s$ be the
-    copy number of the label $s$. As in equation~\textup{sigmaNKj} of
+    copy number of the label $s$, let $\mu_s$ be the common coefficient of its
+    copies, and put $\mathcal K_s=\mu_sA_s$. As in equation~\textup{sigmaNKj} of
     \cite[Appendix~C.2, lines~1756--1759]{Cirac2016MPDO_arXiv}, for every
     nonempty periodic chain (here and throughout the MPDO discussion, periodic
     chains have positive length) and every normal-sector label $s$,
