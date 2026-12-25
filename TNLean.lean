@@ -17,6 +17,7 @@ public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
