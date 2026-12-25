@@ -590,89 +590,24 @@ theorem isInitialBirthSeparated_birthTemplateSeparationConstant (o : ℝ × ℝ)
   have := quarter_rpow_le_repairHalfSide (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)) hS
   linarith
 
-/-- **Birth-template separation of the initial belt tiles.** There is one fixed
-`c₁ > 0` such that, for all domains, cuts, origins, layer widths, lower layer
-indices and stopping scales, the closed birth of every initial belt tile of
-side `u = t_k` has distance at least `c₁ u^ρ₀` from the final actual region of
-every primary and every other initial belt tile with the same label.
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659, for
-the births of initial belt tiles. One may take `c₁ = 1/112`. -/
-theorem exists_isInitialBirthSeparated :
-    ∃ c₁ > 0, ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (C k₀ : ℕ)
-      (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (Sstar : ℝ),
-      IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar c₁ :=
-  ⟨_, birthTemplateSeparationConstant_pos,
-    isInitialBirthSeparated_birthTemplateSeparationConstant⟩
-
-theorem IsInitialBirthSeparated.mono {o : ℝ × ℝ} {Λ : Finset (ℤ × ℤ)} {A : Finset ↥Λ}
-    {C k₀ : ℕ} {hC : 2 ≤ C} {h₀ : 50000000 ≤ k₀} {Sstar c c' : ℝ}
-    (h : IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar c) (hc : c' ≤ c) :
-    IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar c' :=
-  fun x y ℓ hx hyx hyd hcol p hp w hw ↦
-    (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg (by positivity) _)).trans
-      (h x y ℓ hx hyx hyd hcol p hp w hw)
-
-theorem IsRepairBirthSeparated.mono {o : ℝ × ℝ} {Λ : Finset (ℤ × ℤ)} {A : Finset ↥Λ}
-    {C k₀ : ℕ} {hC : 2 ≤ C} {h₀ : 50000000 ≤ k₀} {Sstar c c' : ℝ}
-    (h : IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar c) (hc : c' ≤ c) :
-    IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar c' :=
-  fun j x y m hxm hyx hcol p hp w hw ↦
-    (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg (repairHalfSide_pos _).le _)).trans
-      (h j x y m hxm hyx hcol p hp w hw)
-
-/-- **Birth-template separation, from Lemma 11.4, with the explicit constant.**
-If the uniform repair induction holds, `c₁ = birthTemplateSeparationConstant =
-1/112` serves both cases of the birth-separation lemma, the births of the
-initial belt tiles and the births of the replacements, for every sufficiently
-large stopping scale and lower layer index.
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659, from
-`geometry:repair-induction`, lines 471–485. -/
-theorem exists_threshold_birthSeparation_of_uniformRepairInductionStatement
-    (h : UniformRepairInductionStatement) :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant ∧
-            IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant := by
-  obtain ⟨T, hT⟩ := exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement h
-  refine ⟨T, fun Sstar hS C ↦ ?_⟩
-  obtain ⟨K, hK⟩ := hT Sstar hS C
-  exact ⟨K, fun o Λ A k₀ hC h₀ hk ↦
-    ⟨isInitialBirthSeparated_birthTemplateSeparationConstant o Λ A C k₀ hC h₀ Sstar,
-      (hK o Λ A k₀ hC h₀ hk).mono birthTemplateSeparationConstant_le⟩⟩
-
-/-- **Birth-template separation, from Lemma 11.3, with the explicit constant.**
-If the jointly chosen initial stage has isolated stars,
-`c₁ = birthTemplateSeparationConstant = 1/112` serves both cases of the
-birth-separation lemma, for every sufficiently large stopping scale and lower
-layer index.
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659, from
-`geometry:initial-stars`, lines 332–349, and `geometry:repair-induction`,
-lines 471–543. -/
-theorem exists_threshold_birthSeparation_of_initialIsolatedStars
-    (h : InitialIsolatedStarsStatement) :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant ∧
-            IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant :=
-  exists_threshold_birthSeparation_of_uniformRepairInductionStatement
-    (uniformRepairInductionStatement_of_initialIsolatedStars h)
-
-/-- **Birth-template separation with the explicit constant** (Lemma 11.5). The
-constant `c₁ = birthTemplateSeparationConstant = 1/112` serves both cases of the
-lemma, for every sufficiently large stopping scale and lower layer index: the
+/-- **Birth-template separation** (Lemma 11.5). For every stopping scale
+`S_* ≥ repairMarginThreshold (1/128)`, every width and every lower layer index
+`k₀ ≥ fineScaleIndexThreshold S_*`, the constant
+`c₁ = birthTemplateSeparationConstant = 1/112` serves both cases of the lemma: the
 closed birth of an initial belt tile of side `u = t_k`, or of a replacement whose
 removal square has half-side `u`, is at distance at least `c₁ u^ρ₀` from the
 final actual region of every earlier or peer identifier of the same label.
 Source: area-law Section 11, `geometry:birth-separation`, lines 573–582, with
 the proof in lines 584–659. -/
-theorem exists_threshold_birthSeparation :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant ∧
-            IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant :=
-  exists_threshold_birthSeparation_of_initialIsolatedStars initialIsolatedStarsStatement_holds
+theorem birthSeparated_of_le (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (C k₀ : ℕ)
+    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) {Sstar : ℝ}
+    (hS : repairMarginThreshold (1 / 128) ≤ Sstar) (hK : fineScaleIndexThreshold Sstar ≤ k₀) :
+    IsInitialBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant ∧
+      IsRepairBirthSeparated o Λ A C k₀ hC h₀ Sstar birthTemplateSeparationConstant :=
+  ⟨isInitialBirthSeparated_birthTemplateSeparationConstant o Λ A C k₀ hC h₀ Sstar,
+    fun j x y m hxm hyx hcol p hp w hw ↦
+      (mul_le_mul_of_nonneg_right birthTemplateSeparationConstant_le
+        (Real.rpow_nonneg (repairHalfSide_pos _).le _)).trans
+        (isRepairBirthSeparated_of_le o Λ A C k₀ hC h₀ hS hK j x y m hxm hyx hcol p hp w hw)⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
