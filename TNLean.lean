@@ -964,15 +964,6 @@ public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondC
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 public import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
 public import TNLean.MPS.FundamentalTheorem.Refinement.CyclicResetAlternativeRoot
 public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 public import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
@@ -998,9 +989,6 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansio
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoStepThree
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticRankThreeRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuquartRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
