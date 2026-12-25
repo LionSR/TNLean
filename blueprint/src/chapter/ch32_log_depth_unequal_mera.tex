@@ -10,6 +10,8 @@
     \tndeclare{\widehat V_l,\widehat V_r}{gate, yellow, up[heavy]}
     \tndeclare{\widehat V_{l+r}}{isometry, yellow}
     \tndeclare{\omega}{matrix, orange}
+    \tndeclare{w_0,w_1,w_2,w_3}{isometry, yellow}                         % a layer of a MERA
+    \tndeclare{u_0,u_1,u_2}{gate, green, wide=2}
     \tndeclare{O^{(1)},O^{(2)}}{gate, blue, up[heavy], down[heavy]}         % products of one-site operators
 \end{tntensors}
 The paragraph ``Connection to MERA'' of~\cite{Malz2024Preparation} reads the
@@ -172,8 +174,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     A \emph{MERA} on a ring starts from a unit vector in $(\C^\chi)^{\otimes N_0}$. A layer maps
     states of $N$ sites to states of $2N$ sites: first an isometry $w_i\colon\C^\chi\to
     \C^\chi\otimes\C^\chi$ is applied at every site $i$, with output at the sites $2i$ and $2i+1$,
-    and then a unitary $u_i$ at every pair of sites $2i+1$, $2i+2$ of the ring. All matrices may
-    differ \cite[Section~II.F]{Cirac2021Matrix}.
+    and then a unitary $u_i$ at every pair of sites $2i+1$, $2i+2$ of the ring:
+    \begin{tnmath}
+        \[ \tn{ | & u_0 & & u_1 & & u_2 & & | \\ w_0 & & w_1 & & w_2 & & w_3 & }. \]
+    \end{tnmath}
+    All matrices may differ \cite[Section~II.F]{Cirac2021Matrix}.
 \end{definition}
 
 \begin{theorem}[Entropy of an interval in a MERA]
@@ -194,7 +199,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     each end changes sides. This costs a factor $\chi^2$ in the cut rank, and the unitaries cost
     nothing. To get from there to the outputs of the isometries
     $\lfloor a/2\rfloor,\dots,\lfloor b/2\rfloor-1$, one more site at each end changes sides, for
-    another factor $\chi^2$, and the isometries cost nothing. There remain at least one and at most
+    another factor $\chi^2$, and the isometries cost nothing:
+    \begin{tnmath}
+        \[ \tn{ | & u_0 & & u_1 & & u_2 & & | \\ w_0 & & w_1 & & w_2 & & w_3 & \\ "$L$" : brace, above \on (3,2)..(7,2) \\ : region, blue, label=none \on (3,1)..(6,1) \\ : region, blue, label=none \on (2,2)..(7,2) } \]
+    \end{tnmath}
+    There remain at least one and at most
     $\lceil L/2\rceil$ sites of the previous layer. After at most $\lceil\log_2L\rceil$ layers
     there is one site, whose cut rank is at most $\chi\le\chi^{N_0}$, or the initial state, whose cut
     rank is at most $\chi^{N_0}$. If the interval contains the last and the first site of the

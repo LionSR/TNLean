@@ -1,6 +1,13 @@
 \section{The unique ground state of a normal PEPS}%
 \label{sec:peps_normal_unique_ground_state}
 
+\begin{tntensors}
+    \tndeclare{M,C_0,C_1,C_k,C_{k-1},C_{k+1},C_{N-2}}{mps, gray}
+    \tndeclare{R}{mps, blue}
+    \tndeclare{S}{mps, green}
+    \tndeclare{X,Y,X_0,X_k,X_{k+1}}{mps, orange}
+    \tndefine{\sites}[2]{: dot, gray, label=none \at (x+.5,y+.5) \for x=0..#1, y=0..#2}
+\end{tntensors}
 A normal PEPS that becomes injective after blocking $H\times K$ sites is the
 unique ground state of the parent Hamiltonian on $(H+1)\times K$ and
 $H\times(K+1)$ rectangles \cite[Section~IV.C]{Cirac2021Matrix}, local source
@@ -14,7 +21,8 @@ For a set $s$ of bonds let $\mathbb E_s$ denote the average over the labels of
 the bonds in $s$, and write $f\equiv_s g$ if $\mathbb E_sf=\mathbb E_sg$. Let
 $w_R(\zeta,\sigma)$ be the contraction of the region $R$, as a function of the
 labels $\zeta$ of the bonds leaving $R$ and of the configuration $\sigma$ of
-$R$.
+$R$. In a picture of regions a box is $w_R$, a line stands for all bonds joining
+two regions, and the bonds and the sites outside the regions are not drawn.
 
 \begin{lemma}[Averages over bond labels]%
     \label{lem:peps_bond_average}
@@ -74,8 +82,12 @@ $R$.
 \end{lemma}
 \begin{proof}\leanok
     The first assertion holds because the open tensors span $\mathcal G_R$. For
-    the second, $\sum_\zeta Xw_Rw_M=\psi=\sum_\zeta Yw_Sw_M$ by
-    Lemma~\ref{lem:peps_region_weight_union}, and $M$ is injective.
+    the second, invert $M$ in the two expressions of
+    Lemma~\ref{lem:peps_region_weight_union} for $\psi$:
+    \begin{tnmath}
+        \[ \psi = \tn{ X : left=none & M & R : right=none } = \tn{ S : left=none & M & Y : right=none }
+            \quad\Longrightarrow\quad \tn{ X : left=none }\ \tn{ R : right=none } = \tn{ S : left=none }\ \tn{ Y : right=none }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gluing regional conditions]%
@@ -126,15 +138,21 @@ $R$.
     the condition of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $X_k$ be a boundary coefficient of $\psi$ on $W\setminus C_k$.
-    Lemma~\ref{lem:peps_boundary_coefficient} gives
-    $X_kw_{C_{k+1}}\equiv X_{k+1}w_{C_k}$. By induction,
-    \begin{align}
-        X_0\,w_{C_1\cup\dots\cup C_k}
-         & \equiv w_{C_0\cup\dots\cup C_{k-1}}\,X_k
-        \qquad(1\le k\le N-2),
-        \label{eq:peps_transported_coefficient}
-    \end{align}
+    Let $X_k$ be a boundary coefficient of $\psi$ on $W\setminus C_k$, so that
+    $X_k$ takes the place of $C_k$ in the ring. By
+    Lemma~\ref{lem:peps_boundary_coefficient} the other regions can be inverted:
+    \begin{tnmath}
+        \begin{align*}
+            \psi = \tn[trace]{ X_k & C_{k+1} & \cdots & C_{k-1} } & = \tn[trace]{ C_k & X_{k+1} & \cdots & C_{k-1} } \\
+            \Longrightarrow\quad \tn{ X_k & C_{k+1} } & = \tn{ C_k & X_{k+1} },
+        \end{align*}
+    \end{tnmath}
+    that is, $X_kw_{C_{k+1}}\equiv X_{k+1}w_{C_k}$. By induction,
+    \begin{tnmath}
+        \begin{equation} \tn{ X_0 & C_1 & \cdots & C_k } = \tn{ C_0 & \cdots & C_{k-1} & X_k }
+            \qquad(1\le k\le N-2),
+            \label{eq:peps_transported_coefficient} \end{equation}
+    \end{tnmath}
     where the average is over the bonds that touch $C_0\cup\dots\cup C_k$ and do
     not leave $C_{k+1}\cup\dots\cup C_{N-1}$. The bonds joining $C_{N-1}$ to
     $C_0$ are therefore not averaged. Take $k=N-2$, prescribe the labels
@@ -163,11 +181,17 @@ $R$.
     two coordinates exchanged.
 \end{lemma}
 \begin{proof}\leanok
-    An $(H+1)\times K$ and an $H\times(K+1)$ rectangle with a common corner have
-    an $H\times K$ rectangle as intersection. By
-    Lemma~\ref{lem:peps_region_condition_union} their union, which is the
-    $(H+1)\times(K+1)$ rectangle without one corner, has its condition
-    satisfied. Two such regions with opposite missing corners intersect in a
+    Apply Lemma~\ref{lem:peps_region_condition_union} twice. In the picture the
+    intersection is violet:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(4,2) \\ : face, orange \face (0,0)..(3,3) \\ : face, violet \face (0,0)..(3,2) \\ \sites{3}{1} \\ : dot, gray, label=none \at (x+.5,2.5) \for x=0..2 \\ "$H+1$" : brace, below \on (0,-.4)..(4,-.4) \\ "$K$" : brace, right \on (4.4,0)..(4.4,2) \\ "$H$" : brace, above \on (0,3.4)..(3,3.4) \\ "$K+1$" : brace, left \on (-.4,0)..(-.4,3) }
+            \quad\longrightarrow\quad
+            \graph[gap=1.2]{ : face, blue \face (0,0)..(1,1) \\ : face, orange \face (3,2)..(4,3) \\ : face, violet \face (0,1)..(3,3) \\ : face, violet \face (1,0)..(4,2) \\ \sites{3}{2} }
+            \quad\longrightarrow\quad
+            \graph[gap=1.2]{ : face, violet \face (0,0)..(4,3) \\ \sites{3}{2} } \]
+    \end{tnmath}
+    The first step gives the $(H+1)\times(K+1)$ rectangle without one corner. In
+    the second step two such regions with opposite missing corners intersect in a
     union of two $H\times K$ rectangles, and the two missing corners are not
     adjacent. For the second assertion, glue two translates by one column.
 \end{proof}
@@ -209,7 +233,16 @@ $R$.
     \uses{lem:peps_rectangle_growth,lem:peps_cyclic_closure,thm:peps_full_region_range,thm:peps_region_parent_common_kernel}
     Lemma~\ref{lem:peps_rectangle_growth} gives the conditions of the
     $(H+1)\times(K+1)$ rectangles and then, if $N_2>K+1$, of the
-    $(H+1)\times(N_2-1)$ rectangles. The rows of a band of width $H+1$ around
+    $(H+1)\times(N_2-1)$ rectangles. The rest closes this rectangle to a band
+    and the band to the torus:
+    \begin{tnmath}
+        \[ \graph[gap=.75]{ : face, blue \face (1,0)..(4,5) \\ \wire (0,0)..(7,6) : dashes, gray \\ \sites{6}{5} \\ "$H+1$" : brace, below \on (1,-.5)..(4,-.5) \\ "$N_2-1$" : brace, left \on (-.5,0)..(-.5,5) }
+            \quad\longrightarrow\quad
+            \graph[gap=.75]{ : face, blue \face (1,0)..(4,6) \\ \wire (0,0)..(7,6) : dashes, gray \\ \sites{6}{5} \\ "$N_2$" : brace, left \on (-.5,0)..(-.5,6) }
+            \quad\longrightarrow\quad
+            \graph[gap=.75]{ : face, blue \face (0,0)..(7,6) \\ \wire (0,0)..(7,6) : dashes, gray \\ \sites{6}{5} \\ "$N_1$" : brace, below \on (0,-.5)..(7,-.5) } \]
+    \end{tnmath}
+    The rows of a band of width $H+1$ around
     the torus form a cyclic arrangement: the band without one row is an
     $(H+1)\times(N_2-1)$ rectangle, and without two consecutive rows it is an
     injective rectangle of height $N_2-2\ge K$. Lemma~\ref{lem:peps_cyclic_closure}
@@ -254,13 +287,19 @@ interactions too.
 \end{lemma}
 \begin{proof}\leanok
     Let $X_k$ be a boundary coefficient of $\psi$ on $W$ cut open before $C_k$.
-    Injectivity of $W\setminus C_k$ gives $X_kw_{C_k}\equiv w_{C_k}X_{k+1}$. By
-    induction,
-    \begin{align}
-        X_0\,w_{C_0\cup\dots\cup C_{N-2}}
-         & \equiv w_{C_0\cup\dots\cup C_{N-2}}\,X_{N-1}.
-        \label{eq:peps_open_ends_transport}
-    \end{align}
+    It joins the two ends of the cut, and $W\setminus C_k$ can be inverted:
+    \begin{tnmath}
+        \begin{align*}
+            \psi = \tn[trace]{ X_k : matrix & C_k & C_{k+1} & \cdots & C_{k-1} }
+            & = \tn[trace]{ C_k & X_{k+1} : matrix & C_{k+1} & \cdots & C_{k-1} } \\
+            \Longrightarrow\quad \tn{ X_k : matrix & C_k } & = \tn{ C_k & X_{k+1} : matrix }.
+        \end{align*}
+    \end{tnmath}
+    By induction,
+    \begin{tnmath}
+        \begin{equation} \tn{ X_0 : matrix & C_0 & \cdots & C_{N-2} } = \tn{ C_0 & \cdots & C_{N-2} & X_{N-1} : matrix, orange }.
+            \label{eq:peps_open_ends_transport} \end{equation}
+    \end{tnmath}
     Since $C_0\cup\dots\cup C_{N-2}$ is injective, Eq.~\ref{eq:peps_open_ends_transport}
     determines the coefficients entrywise: $X_0$ vanishes unless the labels at the
     two ends of each cut bond agree, and its other entries do not depend on these
