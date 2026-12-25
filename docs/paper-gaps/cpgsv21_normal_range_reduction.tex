@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The assertion}
 
@@ -227,13 +227,40 @@ The following conventions apply.
 \begin{itemize}
     \item All bond dimensions are positive.
     \item A regional ground space contracts every bond with both ends in the
-        region. A rectangle as long as the period therefore contains the bonds
-        that wind around the torus. This matters only for the interactions on
-        tori with $N_1=H_0+1$ or $N_2=V_0+1$. In one dimension the interaction on
-        the ring of length $L_0+1$ is instead cut open.
-    \item The torus is a simple graph. For period two, neighbouring sites are
-        joined by one bond, not by two.
+        region, so a rectangle as long as the period contains the bonds that wind
+        around the torus. The source defines the interactions on blocks with open
+        ends. The two readings agree for $N_1\geq H_0+2$ and $N_2\geq V_0+2$. At
+        $N_1=H_0+1$ or $N_2=V_0+1$ the block with open ends has the larger ground
+        space, and there is one interaction for each position of the cut. The
+        theorem is proved for these interactions as well, for $N_1,N_2\geq3$; see
+        below.
+    \item The torus is a simple graph. For periods at least three this is the
+        square lattice of the source. For period two, neighbouring sites are
+        joined here by one bond, not by two. The source does not specify the
+        size of the lattice. A period of two can occur only for $H_0=1$ or
+        $V_0=1$, and the theorem for blocks with open ends does not include it.
 \end{itemize}
+
+For blocks with open ends, let the rows (or columns) $C_0,\ldots,C_{N-1}$ of a band
+$W$ run once around the torus, and let the band without any one row be injective.
+Suppose that $\psi$ satisfies the condition of $W$ cut open between $C_{k-1}$ and
+$C_k$ for every $k$, with boundary coefficient $X_k$. The coefficient has separate
+labels for the two ends of the cut bonds. Injectivity of $W\setminus C_k$ gives
+$X_kw_{C_k}\equiv w_{C_k}X_{k+1}$, and composition gives
+\begin{align}
+    X_0\,w_{C_0\cup\cdots\cup C_{N-2}}
+     & \equiv w_{C_0\cup\cdots\cup C_{N-2}}\,X_{N-1}.
+    \label{eq:cpgsv21_normal_range_reduction_open_ends}
+\end{align}
+Since $C_0\cup\cdots\cup C_{N-2}$ is injective, $X_0$ vanishes unless the labels at
+the two ends of the cut agree, and its remaining entries do not depend on them.
+Hence $\psi$ satisfies the condition of $W$ with all bonds contracted, and the
+theorem above applies. For matrix product states this is the relation
+$X_kA^i=A^iX_{k+1}$ on the ring of length $L_0+1$.\footnote{Formalization:
+\leanid{TNLean.PEPS.satisfiesRegionCondition_of_seams} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/CyclicSeam.lean} and
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusOpenedUniqueness.lean}.}
 
 \section{Conclusion}
 
@@ -241,8 +268,9 @@ The source argument is not refuted. Ref.~\cite{Cirac2021Matrix} compresses two
 steps that the formal proof separates: the open-chain range reduction obtained
 by inverting and restoring the middle region, and the comparison of the
 boundary matrices at different cuts. For translation-invariant matrix product
-states the formal theorem covers the full source range $L_0+1\leq N$. The clause for PEPS is proved on the open square lattice and on
-the torus, under the conventions above.
+states the formal theorem covers the full source range $L_0+1\leq N$. The clause for
+PEPS is proved on the open square lattice and on the torus, under the conventions
+above.
 
 The source theorem holds independent of translational
 invariance.\footnote{Source location:
@@ -258,18 +286,6 @@ nonzero.\footnote{Formal location:
 steps above apply with the tensors carrying their site labels, and
 Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} becomes
 $Y_iA_i^j=A_i^jY_{i+1}$.
-
-The remaining clause of the source theorem concerns projected entangled pair
-states. For a normal tensor network on the square lattice that becomes
-injective upon blocking $H_0\times V_0$ sites, it asserts that the parent
-Hamiltonian on the $(H_0+1)\times V_0$ and $H_0\times(V_0+1)$ patches has a
-unique ground state, again without translational invariance. The source gives
-only the indication that the one-dimensional argument
-applies.\footnote{Source location:
-\path{Papers/2011.12127/TN-Review-main.tex}:2081--2095.} This clause remains
-to be formalized. The plan is to prove the intersection property for two
-regions with an injective overlap and to iterate it over the patches of the
-lattice.
 
 \bibliographystyle{alpha}
 \bibliography{references}

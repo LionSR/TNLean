@@ -764,21 +764,28 @@ out.
   `TNLean.PEPS.IsBoundaryCoefficient A R ψ X`, in
   `TNLean/PEPS/ParentHamiltonian/Normal/RegionGluing.lean`; the relation
   `TNLean.PEPS.AverageEq s f g`, in
-  `TNLean/PEPS/ParentHamiltonian/Normal/BondAverage.lean`; and
+  `TNLean/PEPS/ParentHamiltonian/Normal/BondAverage.lean`;
   `TNLean.PEPS.IsGridChart Γ φ B₁ B₂`, in
-  `TNLean/PEPS/ParentHamiltonian/Normal/GridGrowth.lean`.
+  `TNLean/PEPS/ParentHamiltonian/Normal/GridGrowth.lean`; and
+  `TNLean.PEPS.SatisfiesOpenedRegionCondition A R F q ψ` and
+  `TNLean.PEPS.IsOpenedCoefficient A R F q ψ X`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/OpenedRegion.lean`.
 - **Meaning:** all slices of `ψ` over the region `R` lie in the regional ground
   space of `A`; `X` is a function of the labels of the bonds leaving `R` and of
   the sites outside `R` whose contraction with `R` is `ψ`; `f` and `g` have the
   same average over the labels of the bonds in `s`; `φ` places a `B₁ × B₂`
   rectangle of integer points injectively in `Γ` so that adjacent sites share a
-  coordinate.
+  coordinate. The opened versions concern the region `R` cut open along the
+  internal bonds `q`: the ends of these bonds in `F` and in `R \ F` are separate
+  boundary labels.
 - **Source:** arXiv:2011.12127, Section IV.C,
   `Papers/2011.12127/TN-Review-main.tex:2003-2011,2048-2095`.
 - **Sanctioned bridges:** `TNLean.PEPS.mem_regionParentGroundSpace_iff` identifies
   the common ground space of a family of regions with the vectors satisfying all
   their conditions; `TNLean.PEPS.SatisfiesRegionCondition.exists_isBoundaryCoefficient`
-  supplies the coefficient.
+  supplies the coefficient. `TNLean.PEPS.SatisfiesRegionCondition.opened` passes to
+  the region cut open, and `TNLean.PEPS.satisfiesRegionCondition_of_seams` returns
+  from all cuts of a cyclic arrangement.
 - **Caveat:** a boundary coefficient is not unique unless the region is injective.
 
 #### Fixed-lattice normal tensor hypotheses

@@ -3227,10 +3227,14 @@ public import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTranspo
 public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Normal.BondAverage
 public import TNLean.PEPS.ParentHamiltonian.Normal.CyclicClosure
+public import TNLean.PEPS.ParentHamiltonian.Normal.CyclicSeam
 public import TNLean.PEPS.ParentHamiltonian.Normal.GridGrowth
 public import TNLean.PEPS.ParentHamiltonian.Normal.OpenBoundaryUniqueness
+public import TNLean.PEPS.ParentHamiltonian.Normal.OpenedRegion
 public import TNLean.PEPS.ParentHamiltonian.Normal.RegionGluing
 public import TNLean.PEPS.ParentHamiltonian.Normal.RegionWeight
+public import TNLean.PEPS.ParentHamiltonian.Normal.SeamComparison
+public import TNLean.PEPS.ParentHamiltonian.Normal.TorusOpenedUniqueness
 public import TNLean.PEPS.ParentHamiltonian.Normal.TorusUniqueness
 public import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle

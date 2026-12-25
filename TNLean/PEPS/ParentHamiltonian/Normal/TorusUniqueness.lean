@@ -28,8 +28,12 @@ to the reader; the reconstruction and the conventions below are recorded in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`.
 
 Two conventions matter only for the smallest tori. The ground space of a region contracts all bonds
-inside it, so a rectangle as long as the period contains the bonds that wind around the torus. For
-period two the torus graph is simple, and two neighbouring sites are joined by one bond.
+inside it, so a rectangle as long as the period contains the bonds that wind around the torus. The
+source uses blocks with open ends. For \(N_1\ge H+2\) and \(N_2\ge K+2\) the two readings agree; the
+theorem for blocks with open ends and all periods from three on is
+`IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span` in
+`TNLean.PEPS.ParentHamiltonian.Normal.TorusOpenedUniqueness`. For period two the torus graph is
+simple, and two neighbouring sites are joined by one bond, not by two.
 -/
 
 @[expose] public section
@@ -124,7 +128,8 @@ theorem torusChart_snd_le_succ (s : TorusVertex N₁ N₂) : ∀ p ∈ gridBox 0
 
 /-! ### Closing a band around the torus -/
 
-private theorem val_sub_natCast {N : ℕ} [NeZero N] (x : ZMod N) {j : ℕ} (hj : j ≤ N) :
+/-- The representative of a shifted residue. -/
+theorem torus_val_sub_natCast {N : ℕ} [NeZero N] (x : ZMod N) {j : ℕ} (hj : j ≤ N) :
     (x - (j : ZMod N)).val = if j ≤ x.val then x.val - j else x.val + N - j := by
   have hx := x.val_lt
   have hx' : ((x.val : ℕ) : ZMod N) = x := ZMod.natCast_zmod_val x
@@ -170,25 +175,25 @@ theorem IsNormalTorusArcWindowPEPS.close_up (hA : IsNormalTorusArcWindowPEPS H K
   · convert h (s.1, s.2 + (k + 1 : ℕ)) using 1
     ext v
     have := (v.2 - s.2).val_lt
-    simp only [Finset.mem_filter, mem_torusArcRectangle, hsub, val_sub_natCast _ hk]
+    simp only [Finset.mem_filter, mem_torusArcRectangle, hsub, torus_val_sub_natCast _ hk]
     split_ifs <;> omega
   · convert hI (s.1, s.2 + (k + 2 : ℕ)) (N₂ - 2) (by omega) (by omega) using 1
     ext v
     have := (v.2 - s.2).val_lt
     simp only [Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show k + 2 ≤ N₂ by omega)]
+      torus_val_sub_natCast _ (show k + 2 ≤ N₂ by omega)]
     split_ifs <;> omega
   · convert hI (s.1, s.2 + (1 : ℕ)) (N₂ - 2) (by omega) (by omega) using 1
     ext v
     have := (v.2 - s.2).val_lt
     simp only [levels, Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show 1 ≤ N₂ by omega)]
+      torus_val_sub_natCast _ (show 1 ≤ N₂ by omega)]
     split_ifs <;> omega
   · convert hI (s.1, s.2 + (1 : ℕ)) (N₂ - 1) (by omega) (by omega) using 1
     ext v
     have := (v.2 - s.2).val_lt
     simp only [levels, Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show 1 ≤ N₂ by omega)]
+      torus_val_sub_natCast _ (show 1 ≤ N₂ by omega)]
     split_ifs <;> omega
 
 /-- Closing a horizontal band: the condition of all \((N_1-1)\times b\) rectangles implies that of
@@ -207,25 +212,25 @@ theorem IsNormalTorusArcWindowPEPS.close_right (hA : IsNormalTorusArcWindowPEPS 
   · convert h (s.1 + (k + 1 : ℕ), s.2) using 1
     ext v
     have := (v.1 - s.1).val_lt
-    simp only [Finset.mem_filter, mem_torusArcRectangle, hsub, val_sub_natCast _ hk]
+    simp only [Finset.mem_filter, mem_torusArcRectangle, hsub, torus_val_sub_natCast _ hk]
     split_ifs <;> omega
   · convert hI (s.1 + (k + 2 : ℕ), s.2) (N₁ - 2) (by omega) (by omega) using 1
     ext v
     have := (v.1 - s.1).val_lt
     simp only [Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show k + 2 ≤ N₁ by omega)]
+      torus_val_sub_natCast _ (show k + 2 ≤ N₁ by omega)]
     split_ifs <;> omega
   · convert hI (s.1 + (1 : ℕ), s.2) (N₁ - 2) (by omega) (by omega) using 1
     ext v
     have := (v.1 - s.1).val_lt
     simp only [levels, Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show 1 ≤ N₁ by omega)]
+      torus_val_sub_natCast _ (show 1 ≤ N₁ by omega)]
     split_ifs <;> omega
   · convert hI (s.1 + (1 : ℕ), s.2) (N₁ - 1) (by omega) (by omega) using 1
     ext v
     have := (v.1 - s.1).val_lt
     simp only [levels, Finset.mem_filter, mem_torusArcRectangle, hsub,
-      val_sub_natCast _ (show 1 ≤ N₁ by omega)]
+      torus_val_sub_natCast _ (show 1 ≤ N₁ by omega)]
     split_ifs <;> omega
 
 /-- The conditions of the cyclic \((H+1)\times K\) and \(H\times(K+1)\) rectangles imply the
