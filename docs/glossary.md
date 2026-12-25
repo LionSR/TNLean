@@ -3174,6 +3174,35 @@ chosen honest construction. The cost model is recorded in
   relation is not formalized. See
   <https://sirui-lu.com/QICLean/paper-gaps/glm23_eq20_fusion_gauge.pdf>.
 
+### `MPSTensor.IsMixedSymmetricState`
+
+- **Declaration:** `MPSTensor.IsMixedSymmetricState t r U A : Prop`, for parities
+  `t r : G →* SymmetryParity`, matrices `U : G → Matrix (Fin d) (Fin d) ℂ` and a tensor
+  `A : MPSTensor d D`.
+- **Defined in:** `TNLean/MPS/Symmetry/OnSite/MixedSymmetryClasses.lean`.
+- **Meaning:** for every $g$ and $N\ge1$ the matrix $U_g^{\otimes N}$, combined with complex
+  conjugation if $t(g)$ is odd and with reversal of the sites if $r(g)$ is odd, maps the
+  periodic vector of $A$ on $N$ sites to a multiple of itself.
+- **Source:** arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex`, lines 1114–1120.
+- **Sanctioned bridges:** `MPSTensor.IsMixedSymmetricState.exists_isBalanced_cocycles` (for a
+  normal tensor, phases and unitary gauges in the sense of `MPSTensor.IsMixedSymmetric`) and
+  `MPSTensor.IsMixedSymmetricState.of_mpv_eq_smul` (the property depends only on the states).
+- **Caveats:** the converse, that `MPSTensor.IsMixedSymmetric` implies invariance of the states,
+  is not stated.
+
+### `MPSTensor.IsBalanced`
+
+- **Declaration:** `MPSTensor.IsBalanced A σ : Prop`.
+- **Defined in:** `TNLean/MPS/CanonicalForm/NormalBlocks/BalancedGauge.lean`.
+- **Meaning:** $\sigma>0$ is fixed by the transfer map $X\mapsto\sum_iA^iXA^{i\dagger}$ and by
+  its adjoint $X\mapsto\sum_iA^{i\dagger}XA^i$.
+- **Source:** the two-sided form of the canonical form of arXiv:2011.12127, lines 1084–1120;
+  see `docs/paper-gaps/rmp_reflection_unitary_gauge.tex`.
+- **Sanctioned bridges:** `MPSTensor.exists_isBalanced_gauge_of_isNormal` (every normal tensor has a
+  balanced gauge) and `MPSTensor.IsBalanced.exists_unitary_gauge` (gauges between balanced tensors
+  are unitary up to a factor).
+- **Caveats:** a balanced tensor is left-canonical only if $\sigma$ is a multiple of the identity.
+
 ### `MPSTensor.IsOnSiteSymmetricUpToPhase`
 
 - **Declaration:** `MPSTensor.IsOnSiteSymmetricUpToPhase A U : Prop`, for a tensor

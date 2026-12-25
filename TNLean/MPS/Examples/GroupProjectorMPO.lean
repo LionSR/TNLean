@@ -20,6 +20,9 @@ every `U h ^ ⊗N`. The operator `∑ g, U g ^ ⊗N ⊗ U g⁻¹ ^ ⊗M` intertw
 For the regular representation these are the `G`-injective matrix product operator and its
 pulling-through equation, printed for `N = M = 2`.
 
+The source writes the tensor with the irreducible blocks of the regular representation. Their
+unitary equivalence is `TNLean.PEPS.exists_minimalSemiRegular_leftRegular_matrix`.
+
 ## References
 
 * [Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair

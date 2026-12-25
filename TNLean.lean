@@ -23,11 +23,13 @@ public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.ParityCohomology
 public import TNLean.Algebra.PolyGrowth
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
+public import TNLean.Algebra.SpinProjectiveRepresentation
 public import TNLean.Algebra.TracePowers
 public import TNLean.Algebra.UniqueGroundState
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
@@ -406,6 +408,7 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationErro
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 public import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
+public import TNLean.MPS.CanonicalForm.NormalBlocks.BalancedGauge
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
 public import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
@@ -2124,6 +2127,7 @@ public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
+public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryClasses
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter

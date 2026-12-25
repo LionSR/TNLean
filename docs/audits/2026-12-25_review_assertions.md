@@ -15,11 +15,11 @@ the signature before starting work on one of them.
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 44 | 18 | 38 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
-| 1070–1424 | symmetries in one dimension | 54 | 15 | 17 | 6 | 12 |
+| 1070–1424 | symmetries in one dimension | 58 | 12 | 16 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 252 | 78 | 129 | 62 | 86 |
+| | total | 256 | 75 | 128 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -30,6 +30,9 @@ time-reversal invariant normal state for \(P\bar P=-1\) [1117], Kramers pairs in
 spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-integer spin [1230]. The
 filling constraint of [1230] is proved for uniform normal states, `MPSTensor.dvd_of_isNormal_of_charge`;
 for gapped Hamiltonians it is `ManyBody.exists_forall_not_isGapped_of_not_dvd` in QICLean.
+
+The block size of the parent Hamiltonian, which [539] states for any regular lattice, is proved for the
+square lattice on a torus and is counted as proved in that form.
 
 ## The twelve numbered statements
 
@@ -153,14 +156,13 @@ quantum-double circuit (s); [1048] infinitely divisible channels,
 one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
-chain (s); [1106] the sign of every half-integer spin (s); [1121] cocycles with time reversal and
-reflection (s); [1147] the \(H^1\) factor; [1157] groups of order 3 and 4 (s); [1208, 1212] induced
-form of the gauges and the classification for broken symmetry (s); [1224] tensors of period two
-(s); [1257] graded parent Hamiltonians (the Kitaev ring is proved); [1313] Clebsch–Gordan tensors
-of a general group (s); [1322, 1348, 1354] dual algebra, weak Hopf algebras, quantum-dimension
-weights; [1361] equivalence of the regular representation with the sum of its blocks (s; the
-projector and the pulling-through equation are proved); [1388] commuting Hamiltonians from a fusion
-family (s).
+chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed
+and every pair of classes has a fixed point, but no theorem says that the classes with time
+reversal or reflection are constant in a phase (s); [1208, 1212] induced form of the gauges and the
+classification for broken symmetry (s); [1224] tensors of period two (s); [1257] graded parent
+Hamiltonians (the Kitaev ring is proved); [1313] Clebsch–Gordan tensors of a general group (s);
+[1322, 1348, 1354] dual algebra, weak Hopf algebras, quantum-dimension weights; [1388] commuting
+Hamiltonians from a fusion family (s).
 
 **1425–1709.** [1453] point group; [1458] gap of the square-lattice AKLT state (uniqueness is now
 proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] operator-injective
@@ -187,12 +189,12 @@ The three groups say what separates the Lean statement from the one of the sourc
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
-612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
-1361, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256,
-2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long ones: [240,
-561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543,
-1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an
-open problem, `docs/open_problems.md`.
+612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1224,
+1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100,
+2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long
+ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474,
+1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a path to a circuit. The gap
+in [1458] is an open problem, `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
 is part of the network and not of the state. [2540] The correlation formula of a Gaussian state is
@@ -218,10 +220,10 @@ fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [
 and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1147] \(H^1\) under
-blocking (s); [1161] the 1024 phases (s); [1189] classes with trivial commutator phases; [1232]
-Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256, 1269] fermionic phases (partly s);
-[1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule categories, tube algebra; [1393] the XY
-model (s) and criticality; [1419] MERA.
+blocking (s); [1189] classes with trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247]
+domain walls and spinons (s); [1256, 1269] fermionic phases (partly s); [1320] Ocneanu rigidity;
+[1328, 1334, 1379, 1421] bimodule categories, tube algebra; [1393] the XY model (s) and
+criticality; [1419] MERA.
 
 **1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
 measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
