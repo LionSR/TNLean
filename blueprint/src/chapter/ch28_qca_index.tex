@@ -415,7 +415,7 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
         SiteDependentChain.regroupAut,
         SiteDependentChain.shiftOne}
     \leanok
-    \uses{def:qca_site_dependent_quasi_local}
+    \uses{def:qca_site_dependent_quasi_local,lem:qca_equiv_of_fibers}
     Let $d\colon\mathbb Z\to\mathbb N_{>0}$ be a site-dependent dimension
     profile and let $f\colon\mathbb Z\to\mathbb Z$ be strictly increasing.
     Define the regrouped cells, finite-region expansion, and supercell
@@ -429,9 +429,8 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
          & =\prod_{y\in C_n(f)} d(y).
         \label{eq:qca_regroup_cells}
     \end{align}
-    Reindexing site configurations on each finite region $\Lambda\subset\mathbb Z$
-    and extending by continuity from the algebraic local limit yields the
-    canonical star-algebra isomorphism
+    Lemma~\ref{lem:qca_equiv_of_fibers}, applied to the map which sends a site to
+    its cell, yields the canonical star-algebra isomorphism
     $\Phi_f\colon\mathcal A(D_f)\xrightarrow{\sim}\mathcal A(d)$. For any
     star-automorphism $\omega$ of $\mathcal A(d)$, its regrouped conjugate is
     \begin{align}
@@ -461,6 +460,7 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     The one-site integer shift $f_1(n)=n+1$ is strictly increasing.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:qca_equiv_of_fibers}
     By construction, $\Phi_f$ extends the finite-region configuration
     reindexing isomorphism $\mathcal A_\Lambda(D_f)\xrightarrow{\sim}
         \mathcal A_{\mathcal E_f(\Lambda)}(d)$ on every finite region
