@@ -12,6 +12,7 @@ public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.FaithfulTensorPower
 public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective

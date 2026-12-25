@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
 | Two dimensions | 5 | 1 | 12 | 2 | 0 |
-| Discussion and examples | 6 | 2 | 13 | 0 | 1 |
-| total | 22 | 10 | 28 | 2 | 1 |
+| Discussion and examples | 6 | 4 | 11 | 0 | 1 |
+| total | 22 | 12 | 26 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -88,8 +88,8 @@ finite family of matrix product operators.
 | 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
 | 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
 | 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |
-| 1793–1815 | blocking provides ancillas on which the symmetry is trivial | missing (s) | |
-| 1821–1845 | a faithful \(V\otimes\bar V\) contains every representation in its powers | missing (s) | |
+| 1793–1815 | blocking provides ancillas on which the symmetry is trivial | narrower (s) | the trivial representation in `TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg`: finite groups, faithful action; the explicit ancilla of three isometric sites is not stated |
+| 1821–1845 | a faithful \(V\otimes\bar V\) contains every representation in its powers | narrower | `TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg`, for finite groups; compact Lie groups, where the source cites a reference, are not covered, `spc11_faithful_power_finite_group.tex` |
 | 1847–1873 | one or two symmetry representations: equivalent definitions | missing (s) | |
 | 1875–1907 | with a fixed gauge the characters label phases | missing | |
 | 1909–1930 | with a changing representation there is one phase for each degeneracy | missing (s) | |
