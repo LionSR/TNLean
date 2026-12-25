@@ -8,12 +8,15 @@ module
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Zero
-public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import QICLean.Algebra.Polynomial.NewtonGirard
 import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 
 /-!
 # Traces of powers and the roots of the characteristic polynomial
@@ -22,6 +25,8 @@ The traces of the powers of a complex matrix are the power sums of the roots of 
 polynomial, counted with multiplicity. Two matrices, of any sizes, whose traces of powers agree
 from some exponent on have the same nonzero roots with the same multiplicities, hence the same
 trace.
+For an endomorphism of a finite-dimensional complex space, a bound on the moduli of the
+eigenvalues therefore bounds every trace power.
 
 These statements concern matrices and endomorphisms only. They belong in QICLean and move there with
 its next update.
@@ -35,6 +40,8 @@ its next update.
 * `Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq`: multiplicities of the nonzero
   eigenvalues of an endomorphism whose traces of powers are sums of such traces.
 * `Module.End.finrank_maxGenEigenspace_pow`: multiplicities of the eigenvalues of a power.
+* `LinearMap.norm_trace_pow_le_of_spectrum_norm_le`: a bound `q` on the moduli of the eigenvalues
+  bounds the trace of the `N`-th power by `dim V · qᴺ`, whatever the Jordan structure.
 -/
 
 public section
@@ -182,3 +189,21 @@ theorem finrank_maxGenEigenspace_pow (f : End ℂ V) (p : ℕ) {z : ℂ} (hz : z
     Multiset.count_filter_of_pos (p := fun a ↦ z = a ^ p) (Finset.mem_filter.mp hw).2.symm]
 
 end Module.End
+
+/-- A bound `q` on the moduli of the eigenvalues of `f` bounds the trace of `fᴺ` by
+`dim V · qᴺ`: traces of powers are power sums of the eigenvalues, whatever the Jordan
+structure. -/
+theorem LinearMap.norm_trace_pow_le_of_spectrum_norm_le
+    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+    (f : V →ₗ[ℂ] V) {q : ℝ} (hspec : ∀ z ∈ spectrum ℂ f, ‖z‖ ≤ q) (N : ℕ) :
+    ‖LinearMap.trace ℂ V (f ^ N)‖ ≤ Module.finrank ℂ V * q ^ N := by
+  rw [Module.End.trace_pow_eq_sum_roots_charpoly, ← LinearMap.charpoly_natDegree f,
+    (IsAlgClosed.splits f.charpoly).natDegree_eq_card_roots]
+  refine (norm_multiset_sum_le _).trans ?_
+  rw [Multiset.map_map]
+  have h := Multiset.sum_le_card_nsmul (f.charpoly.roots.map fun z ↦ ‖z ^ N‖) (q ^ N) fun x hx ↦ by
+    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hx
+    rw [norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg z) (hspec z
+      ((Module.End.mem_spectrum_iff_isRoot_charpoly f z).mpr (Polynomial.isRoot_of_mem_roots hz))) N
+  simpa using h

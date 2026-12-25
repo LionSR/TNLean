@@ -849,6 +849,7 @@ public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.StringOrderScalarPhase
 public import TNLean.MPS.Examples.SymmetricQubitCutRank
+public import TNLean.MPS.Examples.TunableCorrelation
 public import TNLean.MPS.Examples.WeakHopf
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
 public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopf

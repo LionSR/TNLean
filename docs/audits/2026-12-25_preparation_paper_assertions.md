@@ -44,8 +44,8 @@ support q, SWAPs and Bell-pair ancillas.
 | 1291–1416 | numerics, CNOT counts, variational step | 2 | 0 | 1 | 0 | 13 |
 | | **total** | **73** | **5** | **7** | **16** | **29** |
 
-The two narrower entries of the row 958–1106, [1060] and [1068], are now proved with the exact
-rate in a separate change (see below). The table records the state at the time of the pass.
+The two narrower entries of the row 958–1106, [1060] and [1068], and the missing items [772] and
+[1311–1320], are now proved (see below). The table records the state at the time of the pass.
 
 ### Headline results
 
@@ -96,10 +96,10 @@ rate in a separate change (see below). The table records the state at the time o
    - Note: `mswc24_inhomogeneous_long_range.tex`, scope-restriction, resolved.
 3. **[1060]** Proof of Lemma 1′(i): |c_N − 1| = O(e^{−N/ξ}). The pass found only
    `MPSTensor.exists_abs_norm_mpvState_sq_sub_one_le`, with rate e^{−γN/ξ} for γ < 1. No note.
-   **Proved (exact rate; separate change).**
+   **Proved with the exact rate:** `MPSTensor.abs_norm_mpvState_sq_sub_one_le_pow`.
 4. **[1068–1075] (S14)** |⟨v_j|v_j′⟩| = O(e^{−N/ξ_jj′}). The pass found only
    `MPSTensor.exists_norm_mpvOverlap_le_of_mixedMapLM`, with rate K e^{−γN/ξ} for γ < 1. No note.
-   **Proved (exact rate; separate change).**
+   **Proved with the exact rate:** `MPSTensor.norm_mpvOverlap_le_pow`.
 5. **[1111–1124] Lemma 2 in its repaired modulus form.** The note establishes, for the source's
    own non-Hermitian pair of observables, vanishing one-point functions and
    |⟨O₁O′_s⟩| ≥ c e^{−(s−1)/ξ} for every s ≥ 2 and N ≥ s.
@@ -113,15 +113,17 @@ rate in a separate change (see below). The table records the state at the time o
 `MPSTensor.abs_norm_mpvState_sq_sub_one_le_pow`, `MPSTensor.abs_norm_mpvState_sub_one_le_pow`
 and `MPSTensor.norm_mpvOverlap_le_pow`. They give the bounds D²|λ₂|^N for the normalization and
 D₁D₂ q^N for the overlap, where q bounds the mixed spectrum. The proof uses that the trace of a
-power of the transfer map is the power sum of its eigenvalues. They arrive in a separate pull
-request. Their consumers in the block-sum files, which use the γ < 1 forms, keep the old
-statements until an open pull request on those files lands.
+power of the transfer map is the power sum of its eigenvalues. Their consumers in the block-sum
+files, which use the γ < 1 forms, keep the old statements until an open pull request on those
+files lands; the old forms are then replaced.
 
 ### Missing
 
 1. **[772]** Blocking two sites halves the correlation length: the subleading eigenvalue of
    E_A² is λ₂², and the correlation length of λ² is half that of λ. Only
    `Kraus.transferMap_block` exists. About 30–60 lines.
+   **Proved:** `MPSTensor.correlationLength_pow` and
+   `MPSTensor.norm_le_of_hasEigenvalue_mapLM_block`, for blocks of any length L.
 2. **[839–841]** The tree circuit itself, without measurements, with SWAP gates in depth O(q).
    Only the factorization (eq. (16)) and the measurement rounds
    `MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp` exist; the depth O(q) is proved by
@@ -131,14 +133,20 @@ statements until an open pull request on those files lands.
    `QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq`. About 200–300 lines; source route only.
 4. **[1226] (S29)** d(ρ, σ) ≥ 1 − F(ρ, σ) for mixed states, the lower Fuchs–van de Graaf
    inequality. QICLean has the pure-target bound and contractivity under partial trace. About
-   150–250 lines in QICLean.
+   150–250 lines in QICLean. **Proved in an open QICLean pull request (#1692) for mixed states
+   on any finite index type, `Matrix.one_sub_rootFidelity_le_traceDistance`; to be cited once
+   it merges, not reproved.**
 5. **[1231–1235] (S30)** Multiplicativity of the fidelity under tensor products, and
-   F ≤ √(1 − d²). Uhlmann's theorem exists. About 150–250 lines.
+   F ≤ √(1 − d²). Uhlmann's theorem exists. About 150–250 lines. **Proved in the same QICLean
+   pull request, `Matrix.rootFidelity_kronecker` and
+   `Matrix.traceDistance_le_sqrt_one_sub_rootFidelity_sq`; to be cited once it merges.**
 6. **[1264–1271] (S36)** An elementary real inequality,
    min max(|x₁| − μ/3, |x₂| − μ/3, 2μ/3 − |x₁x₂|) > μ/3 for μ < 1/2. About 40–80 lines;
    source route only.
 7. **[1311–1320] (S40)** The family A⁰ = [[0,0],[1,1]], A¹ = [[1,g],[0,0]] has correlation
    length |ln((1−g)/(1+g))|⁻¹. Checked numerically. About 80–150 lines.
+   **Proved:** `MPSTensor.correlationLength_tunable`, from the spectrum {0, 1+g, 1−g} of the
+   transfer map (`MPSTensor.tunableTensor_hasEigenvalue_iff`).
 
 ### Source errors
 
