@@ -17,9 +17,9 @@ the signature before starting work on one of them.
 | 644–1069 | tangent space, boundary theory, fixed points | 29 | 13 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
-| 1710–2320 | formal results | 50 | 11 | 18 | 8 | 6 |
+| 1710–2320 | formal results | 51 | 10 | 18 | 8 | 6 |
 | 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 215 | 92 | 152 | 62 | 86 |
+| | total | 216 | 91 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -38,6 +38,10 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
   review, `MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor` and
   `MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily`; in the second,
   \(Z=1\) already works. The table above was made before these two statements existed. ✓
+- [1905] Unitary similarities: proved, `fundamentalTheorem_proportional_canonicalForm_unitary` and
+  `fundamentalTheorem_equal_canonicalForm_unitary`. They are stated for \(\sum A^{i\dagger}A^i=1\);
+  the unital gauge \(\sum A^iA^{i\dagger}=1\) of the source is the same statement for the transposed
+  matrices, which generate the vectors of the reversed chain. ✓
 - [1951] Normal PEPS on one torus: proved. The corollary [1960] for all sizes is narrower: one pair
   \(X,Y\) for every size, \(\lambda=1\), and the converse are missing (s). ✓
 - [2042] Unique ground state from \(2L_0\) sites: proved for chains and for PEPS injective at each
@@ -162,8 +166,7 @@ beyond groups; [1637] characters of the centralizer in place of its classes (s) 
 projectors (s); [1695] stability of string nets.
 
 **1710–2320.** Besides the numbered statements: [1860] a maximal inequivalent subset is a basis (s);
-[1905] unitary similarities in the unital gauge: proved for one block and, with several blocks,
-in the adjoint normalization \(\sum A^{i\dagger}A^i=1\) (s) ✓; [1964] symmetries of normal PEPS on a torus (s);
+[1964] symmetries of normal PEPS on a torus (s);
 [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs (s);
 [2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s); [2287]
 uncle Hamiltonians, all lengths (s).
