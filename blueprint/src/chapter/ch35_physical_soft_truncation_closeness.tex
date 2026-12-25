@@ -114,3 +114,23 @@ false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approx
 This is the assertion on the gap in~\cite[lines 1195--1201]{Arad2016RigorousRG}. The
 energy estimate from which it is derived there is false
 \cite{gap:alvv16_soft_truncation_energy_estimate} and is not used.
+
+\begin{lemma}[Failure of the energy estimate for soft truncation]
+    \label{lem:soft_truncation_energy_defect}
+    \lean{TNLean.MPS.AreaLaw.exists_softTruncation_energy_defect_gt}
+    \leanok
+    For all integers $t\ge m\ge2$ and every $C\in\R$ there are nearest-neighbour terms
+    $0\le h_1,h_2\le1$ on three qubits, each with ground energy zero, and a normalized
+    eigenvector $\psi$ of $h_1+h_2$ with eigenvalue $\lambda>0$ such that
+    \begin{align*}
+        \lambda-\langle\psi,(h_{t,m}(h_1)+h_2)\psi\rangle>\frac{C\lambda^m}{mt^{m-1}}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Let $h_1=|0\rangle\langle0|$ and $h_2=|v\rangle\langle v|$ on the middle qubit, where $v$ is
+    a real unit vector with $\langle0,v\rangle=1-\lambda$ and $0<\lambda<1$. The ground energy of
+    $h_1+h_2$ is $\lambda$, and $\langle\psi,h_1\psi\rangle=\lambda/2$ for a ground vector $\psi$.
+    Since $h_{t,m}(h_1)=h_{t,m}(1)h_1$, the left side equals
+    $(1-h_{t,m}(1))\lambda/2$, and $h_{t,m}(1)<1$. As $\lambda\to0$ this exceeds every fixed
+    multiple of $\lambda^m$.
+\end{proof}

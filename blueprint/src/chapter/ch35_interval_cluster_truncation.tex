@@ -330,8 +330,10 @@ Theorems~\ref{thm:physical_cluster_label_mpo} and
 \ref{thm:explicit_cluster_signaling_mpo} replace
 \cite[Theorems on cluster approximation and representation, lines 1270--1303 and 1971--2118]{Arad2016RigorousRG}.
 As printed, with the minimal physical support of a word in place of the number of
-labels, the approximation is false and no bond bound is independent of the chain
-length (Theorem~\ref{thm:physical_support_cluster_counterexample}); see
+labels, the approximation is false
+(Lemma~\ref{lem:printed_cluster_approximation_false}) and no bond bound is
+independent of the chain length
+(Theorem~\ref{thm:physical_support_cluster_counterexample}); see
 \cite{gap:alvv16_cluster_approximation}, also for the coordinate $a-k_1$ in the first
 case of (\ref{eq:ch35_explicit_atensor}).
 
@@ -369,6 +371,24 @@ case of (\ref{eq:ch35_explicit_atensor}).
     reindexing splits $\{0,\dots,4k-1\}$ into $\{0,\dots,2k-1\}$ and
     $\{2k,\dots,4k-1\}$.
 \end{definition}
+
+\begin{lemma}[Failure of the printed cluster approximation]
+    \label{lem:printed_cluster_approximation_false}
+    \lean{TNLean.MPS.AreaLaw.zeroZeroChain,
+        TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error}
+    \leanok
+    \uses{def:physical_support_cluster_truncation}
+    On two qubits let $H=|00\rangle\langle00|$, and let $\beta=\log(11/10)$ and $r=2$. Then
+    $0<\beta<\log2$ and
+    \begin{align*}
+        \|e^{-\beta H}-M_r^{\mathrm{phys}}(\beta)\|>\exp\bigl(2^2(e^\beta-1)^r\bigr)-1.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Every nonempty word equals $H$, which acts nontrivially on both sites, so only the empty word
+    is kept and $M_r^{\mathrm{phys}}(\beta)=\Id$. The norm is therefore at least
+    $1-e^{-\beta}=1/11$, while the right side is $e^{1/25}-1\le1/24$.
+\end{proof}
 
 \begin{theorem}[Unbounded operator Schmidt rank for the minimal physical-support selector]
     \label{thm:physical_support_cluster_counterexample}
