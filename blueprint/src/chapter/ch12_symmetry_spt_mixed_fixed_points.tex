@@ -166,6 +166,29 @@ transform with $\alpha=t+r$.
     has the factor system $\omega'$. Both classes therefore agree.
 \end{proof}
 
+\begin{theorem}[Blocking of the classes]
+    \label{thm:mixed_symmetry_blocking}
+    \lean{MPSTensor.blockMixedMatrix, MPSTensor.mixedTensorAction_block,
+        MPSTensor.IsMixedSymmetric.block, MPSTensor.IsMixedSymmetric.exists_smul_block}
+    \leanok
+    \uses{def:spt_mixed_tensor_symmetry}
+    Let the symmetries act on $A$ with phases $\phi(g)$ and unitary gauges $X_g$. Then they act on the
+    tensor of a block of $L$ sites with phases $\phi(g)^L$ and the same gauges. Here a symmetry with
+    reflection acts on the block by the tensor power of the on-site matrix and the reversal of the
+    sites. If $G$ is finite, $\phi$ is a one-cocycle and $|G|$ divides $L$, then a multiple of modulus
+    one of the tensor of the block has the phases $1$ and the gauges $X_g$.
+
+    So the class in $H^2$ is unchanged by blocking, and the class in $H^1$ is not
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    Transposition reverses the order of a product, so the action on the product of $L$ letters is the
+    product of the actions on the letters, and the gauges cancel between neighbours. The equation
+    $\phi(gh)=\phi(g)\,C_{t(g)}(\phi(h))$, multiplied over all $h$, shows that
+    $\phi^{|G|}$ is a coboundary, $\phi(g)^{|G|}=C_{t(g)}(z)/z$. With $L=|G|m$ the factor $z^{-m}$
+    removes the phases of the block.
+\end{proof}
+
 \begin{definition}[Time reversal and reflection on invertible gauges]
     \label{def:gauge_action}
     \lean{SymmetryParity.scalarAct, SymmetryParity.gaugeAct,
@@ -250,7 +273,8 @@ transform with $\alpha=t+r$.
 
     In particular a path of this kind that starts at the AKLT tensor ends at a tensor with
     $Y\bar Y=-\Id$. This is the separation of phases by the sign in
-    \cite[Section~IV.C, lines~2013--2055]{Schuch2011Phases}, for a fixed bond dimension.
+    \cite[Section~IV.C, lines~2013--2055]{Schuch2011Phases}, for a fixed bond dimension
+    \cite{gap:rmp_mixed_symmetry_path_scope}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:continuous_gauge_path,thm:aklt_time_reversal_reflection}
@@ -265,7 +289,7 @@ Theorem~\ref{thm:mixed_symmetry_path} is the invariance half of the classificati
 \cite[Section~III.A]{Cirac2021Matrix}, for paths of tensors of a fixed bond dimension. For on-site
 symmetries Theorem~\ref{thm:spt_gapped_path_class} treats gapped paths of Hamiltonians. The converse,
 that two states with the same classes are joined by a symmetric path, is not proved here for
-symmetries containing time reversal or reflection.
+symmetries containing time reversal or reflection \cite{gap:rmp_mixed_symmetry_path_scope}.
 
 \begin{lemma}[Mixed-symmetry dimer fixed points]
     \label{thm:spt_mixed_fixed_point}

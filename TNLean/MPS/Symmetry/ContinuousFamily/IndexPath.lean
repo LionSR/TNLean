@@ -25,6 +25,10 @@ For unitary `V` both signs are the sign of `V V̄ = ±1`.
 Along a continuous path of normal tensors of fixed bond dimension with the symmetry, the sign is
 constant.
 
+**Scope restriction (fixed bond dimension):** the sources separate phases of gapped Hamiltonians,
+whose ground states along a path may need any bond dimension. See
+`docs/paper-gaps/rmp_mixed_symmetry_path_scope.tex`.
+
 Source: arXiv:1010.3732, `Papers/1010.3732/paper_v3.tex`, lines 2013–2055; arXiv:2011.12127,
 Section III.A.
 -/

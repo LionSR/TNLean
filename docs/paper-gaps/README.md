@@ -109,6 +109,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_honeycomb_cluster_peps`](rmp_honeycomb_cluster_peps.tex) (local correction, resolved): The Honeycomb Cluster State: Sign of the Parent Hamiltonian
 - [`rmp_kitaev_chain_bosonic_scope`](rmp_kitaev_chain_bosonic_scope.tex) (scope restriction, resolved): Kitaev Chain: Fermionic $\mathbb{Z}_2$-Graded Matrix Product States and Graded Injectivity
 - [`rmp_majumdar_ghosh_tensor_gap`](rmp_majumdar_ghosh_tensor_gap.tex) (local correction, resolved): Source-Notation Gap: The Majumdar–Ghosh Example Tensor
+- [`rmp_mixed_symmetry_path_scope`](rmp_mixed_symmetry_path_scope.tex) (scope restriction, open): Time Reversal and Reflection: Invariance of the Classes along a Path of Tensors
 - [`rmp_nonperiodic_bnt_comparison_inputs`](rmp_nonperiodic_bnt_comparison_inputs.tex) (clarification, resolved): From an Arbitrary Tensor to a Basis of Normal Tensors
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness

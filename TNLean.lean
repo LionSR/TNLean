@@ -2132,6 +2132,7 @@ public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
+public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryBlocking
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryClasses
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist

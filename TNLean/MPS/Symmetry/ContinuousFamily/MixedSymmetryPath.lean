@@ -29,7 +29,8 @@ with the unitary gauges of the balanced tensors.
 
 **Scope restriction (fixed bond dimension):** the path consists of tensors of one bond dimension.
 The classes along a gapped path of Hamiltonians, whose ground states may need any bond dimension,
-are treated only for on-site symmetries (`MPSTensor.cohomologousTo_of_gappedPath`).
+are treated only for on-site symmetries (`MPSTensor.cohomologousTo_of_gappedPath`). See
+`docs/paper-gaps/rmp_mixed_symmetry_path_scope.tex`.
 
 Source: arXiv:2011.12127, Section III.A, lines 1114–1161; arXiv:1010.3732, Section II.F.2.
 -/
