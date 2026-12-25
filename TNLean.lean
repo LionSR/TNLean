@@ -2498,6 +2498,7 @@ public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 public import TNLean.PEPS.AreaLaw.AmplificationProof
 public import TNLean.PEPS.AreaLaw.AreaLawElementaryConstant
 public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
