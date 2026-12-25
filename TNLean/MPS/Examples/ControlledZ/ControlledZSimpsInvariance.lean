@@ -76,13 +76,13 @@ theorem IsLocallySymmetricCircuit.adjoint {G : Type*} {N : ℕ} {Γ : Geometry (
 takes `φ` to a nonzero multiple of a uniformly boundary-spanning split-index state, and that near
 `φ` the truncated string is a product `A_L * A_R` of operators close to its two ends, where `A_L`
 has charge `β`. Then `β` is the commutator phase of the split-index state. -/
-private theorem commPhase_eq_of_circuit {D N W w r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
+private theorem commPhase_eq_of_circuit {D N W w r T ℓ : ℕ} [NeZero N]
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * W + 2 * ℓ + 6 ≤ N) (hW : (2 * T + 2) * r ≤ W) (hw : w + T * r ≤ W)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S P ℓ)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T)
     (hsym : IsLocallySymmetricCircuit (fun g ↦ mpo (combinedFamily.tensor g) N) c)
     {φ : (Fin N → Fin 2) → ℂ} {α β : ℂ} (hα : α ≠ 0) (heq : c.op *ᵥ φ = α • simpsState S N)
@@ -127,7 +127,7 @@ private theorem commPhase_eq_of_circuit {D N W w r T ℓ : ℕ} [NeZero N] (hD :
   have hcU := hsym.commute_op zmod2SqGenCZ
   have hcU' := commute_conjTranspose_of_selfAdj hcU (mpo_combinedFamily_conjTranspose zmod2SqGenCZ)
   have hc1 : c.opᴴ * c.op = 1 := c.conjTranspose_op_mul_op
-  refine commPhase_eq_of_truncZ_endpoint_action hD hN hS hspan (mul_mem hML hA'L)
+  refine commPhase_eq_of_truncZ_endpoint_action hN hS hspan (mul_mem hML hA'L)
     (mul_mem hMR hA'R) ?_ ?_
   · generalize mpo (combinedFamily.tensor zmod2SqGenCZ) N = U at *
     calc U * (M_L * (c.op * A_L * c.opᴴ))
@@ -160,12 +160,14 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * ((2 * T + 2) * r + ℓ₁ + 2) + 2 * ℓ₂ + 6 ≤ N)
     {S₁ : Fin 2 → Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
+    {P₁ : Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
     {S₂ : Fin 2 → Fin 2 → Matrix (Fin D₂) (Fin D₂) ℂ}
+    {P₂ : Fin 2 → Matrix (Fin D₂) (Fin D₂) ℂ}
     {ω₁ ω₂ : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ₁ : ProjectiveRepresentation (D := D₁) ω₁}
     {ρ₂ : ProjectiveRepresentation (D := D₂) ω₂}
     (hS₁ : IsSplitIndexSymmetric S₁ ρ₁) (hS₂ : IsSplitIndexSymmetric S₂ ρ₂)
-    (hspan₁ : IsUniformBoundarySpanning S₁ ℓ₁) (hspan₂ : IsUniformBoundarySpanning S₂ ℓ₂)
+    (hspan₁ : IsUniformBoundarySpanning S₁ P₁ ℓ₁) (hspan₂ : IsUniformBoundarySpanning S₂ P₂ ℓ₂)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T)
     (hsym : IsLocallySymmetricCircuit (fun g ↦ mpo (combinedFamily.tensor g) N) c)
     {α : ℂ} (hα : α ≠ 0) (heq : c.op *ᵥ simpsState S₁ N = α • simpsState S₂ N) :
@@ -180,7 +182,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
   obtain ⟨O_L, O_R, hOL, hOR, hch, hact⟩ :=
     exists_charged_truncZ_endpoints_of_uniformBoundarySpanning (N := N) (L := W + 1)
       (R := 3 * W + 4 + ℓ₂) hD₁ (by omega) (by omega) (by omega) hS₁ hspan₁
-  have hcp_eq := commPhase_eq_of_circuit (w := ℓ₁ + 2) hD₂ hΓ hN (by omega) (by omega) hS₂ hspan₂
+  have hcp_eq := commPhase_eq_of_circuit (w := ℓ₁ + 2) hΓ hN (by omega) (by omega) hS₂ hspan₂
     c hcT hsym hα heq
     (supportedOperators_mono (ringArc_subset_graphNeighborhood_singleton
       (by omega : W + 1 < N) (by omega : W + 1 ≤ W + 1 - ℓ₁ - 1 + (ℓ₁ + 2)) (by omega)) hOL)
@@ -202,10 +204,10 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
     {D N r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6 ≤ N)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S P ℓ)
     (hclass : groupCohomology.H2π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
       (groupCohomology.cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) ≠ 0)
     (v : Fin N → Fin 2 → ℂ)
@@ -261,7 +263,7 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
     · obtain ⟨k, hk⟩ := Function.ne_iff.mp hσ
       have hφ0 : φ σ = 0 := Finset.prod_eq_zero (Finset.mem_univ k) (hsingle k (σ k) hk)
       rw [hφ0, mul_zero, mul_zero]
-  have hcp : (1 : ℂ) = _ := commPhase_eq_of_circuit (w := 0) (A_L := cI • 1) (A_R := 1) hD hΓ hN
+  have hcp : (1 : ℂ) = _ := commPhase_eq_of_circuit (w := 0) (A_L := cI • 1) (A_R := 1) hΓ hN
     (by omega) (by omega) hS hspan c hcT hsym hα heq
     (Subalgebra.smul_mem _ (one_mem _) cI) (one_mem _) (by simp)
     (by rw [Matrix.mul_one, Matrix.smul_mulVec, Matrix.one_mulVec]; exact htrunc_φ.symm)
@@ -278,10 +280,10 @@ theorem not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero
     {D N r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6 ≤ N)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S P ℓ)
     (hclass : groupCohomology.H2π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
       (groupCohomology.cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) ≠ 0)
     (v : Fin N → Fin 2 → ℂ)

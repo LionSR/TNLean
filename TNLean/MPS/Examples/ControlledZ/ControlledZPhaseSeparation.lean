@@ -71,8 +71,9 @@ private lemma simpsTensor_11 : simpsTensor 1 1 = !![(0 : ℂ), -1; 1, 0] := by
 
 /-- The controlled-Z split-index tensor `simpsTensor` is uniformly boundary-spanning at length `4`:
 for each pair of boundary bits, four words produce `{1, X, -Z, XZ}`. -/
-theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsTensor 4 := by
-  intro a b
+theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsTensor 1 4 := by
+  refine ⟨by simp, ⟨0, one_ne_zero⟩, by simp, by simp, fun a b M ↦ ?_⟩
+  rw [Pi.one_apply, Pi.one_apply, Matrix.one_mul, Matrix.mul_one]
   obtain ⟨u₀, u₁, u₂, u₃, h₀, h₁, h₂, h₃⟩ : ∃ u₀ u₁ u₂ u₃ : Fin 4 → Fin 2,
       simpsWordProd simpsTensor a u₀ b = !![(1 : ℂ), 0; 0, 1] ∧
       simpsWordProd simpsTensor a u₁ b = !![(0 : ℂ), 1; 1, 0] ∧
@@ -91,7 +92,6 @@ theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsT
     · refine ⟨![0, 0, 1, 0], ![0, 0, 0, 0], ![0, 1, 1, 1], ![0, 1, 0, 1], ?_⟩
       simp [simpsWordProd, List.ofFn_succ, simpsTensor_00, simpsTensor_01, simpsTensor_10,
         simpsTensor_11, Matrix.one_fin_two]
-  refine eq_top_iff.mpr fun M _ ↦ ?_
   have hM : M = ((M 0 0 + M 1 1) / 2) • simpsWordProd simpsTensor a u₀ b +
       ((M 0 1 + M 1 0) / 2) • simpsWordProd simpsTensor a u₁ b +
       ((M 1 1 - M 0 0) / 2) • simpsWordProd simpsTensor a u₂ b +
@@ -216,9 +216,10 @@ theorem not_locallySymmetricCircuit_simps_to_stateTensor_of_H2π_eq_zero
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * ((2 * T + 2) * r + ℓ₁ + 2) + 14 ≤ N)
     {S₁ : Fin 2 → Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
+    {P₁ : Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
     {ω₁ : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ₁ : ProjectiveRepresentation (D := D₁) ω₁}
-    (hS₁ : IsSplitIndexSymmetric S₁ ρ₁) (hspan₁ : IsUniformBoundarySpanning S₁ ℓ₁)
+    (hS₁ : IsSplitIndexSymmetric S₁ ρ₁) (hspan₁ : IsUniformBoundarySpanning S₁ P₁ ℓ₁)
     (hzero : groupCohomology.H2π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
       (groupCohomology.cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ hD₁)) = 0)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T)
