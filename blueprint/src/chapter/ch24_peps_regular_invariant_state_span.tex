@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{P,A}{block, gray}
+    \tndeclare{A}{block, blue}
+    \tndeclare{u_e}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Regular half-edge coordinates and closed coefficients]%
     \label{def:peps_regular_half_edge_closed}
     \lean{TNLean.PEPS.RegularHalfEdgeConfig,
@@ -43,6 +49,10 @@
         P_v\bigl(\alpha_v,\alpha(u,\eta)_v\bigr).
         \label{eq:peps_half_edge_closed}
     \end{align}
+    Along one edge, from its head to its tail, with the other bonds in heavy lines,
+    \begin{tnmath}
+        \[ \tn{ P_{t(e)} : up[heavy]=\alpha_{t(e)}, left[heavy] & u_e & P_{s(e)} : up[heavy]=\alpha_{s(e)}, right[heavy] }\,. \]
+    \end{tnmath}
     These are the full-region contractions of
     Definition~\ref{def:peps_regular_projector_twisted_region}.
 \end{definition}
@@ -117,4 +127,8 @@
     and factor the sum over independent half-edge labels into one sum
     per vertex. At each vertex use $A_vP_v=A_v$. The remaining sum
     over the shared labels $\eta$ is the inserted contraction.
+    \begin{tnmath}
+        \[ \tn{ A_{t(e)} : up=\sigma_{t(e)}, down[heavy] & & A_{s(e)} : up=\sigma_{s(e)}, down[heavy] \\ P_{t(e)} : left[heavy] & u_e & P_{s(e)} : right[heavy] }
+            = \tn{ A_{t(e)} : up=\sigma_{t(e)}, left[heavy] & u_e & A_{s(e)} : up=\sigma_{s(e)}, right[heavy] } \]
+    \end{tnmath}
 \end{proof}

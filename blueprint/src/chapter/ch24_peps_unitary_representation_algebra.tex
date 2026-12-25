@@ -1,4 +1,9 @@
 
+\begin{tntensors}
+    \tndeclare{V_i}{split, gray}
+    \tndeclare{U(g),D_i(g)}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Orthonormal irreducible matrix blocks]
     \label{thm:peps_unitary_irreducible_blocks}
     \lean{Representation.exists_unitary_irreducible_matrix_blocks}
@@ -14,6 +19,11 @@
         U(g)e_{i,a,j}=\sum_{j'}D_i(g)_{j'j}e_{i,a,j'}.
         \label{eq:peps_unitary_irreducible_rows}
     \end{align}
+    With $V_i:\mathbb C^{d_i}\otimes\mathbb C^{m_i}\to\mathcal H$, $V_i(|j\rangle\otimes|a\rangle)=e_{i,a,j}$, on the space $\mathcal H$ of $U$, and
+    the label $a$ on the lower line,
+    \begin{tnmath}
+        \[ \tn{ U(g) } = \sum_i\ \tn{ V_i & D_i(g) & V_i^\dagger : fuse \\ & - & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Apply the orthonormal adapted-basis decomposition of a

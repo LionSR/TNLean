@@ -7,6 +7,11 @@ The construction supports \cite[Proposition~5.7 and Theorem~5.8]{Arad2016Rigorou
 with the corrected estimates of
 \cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
 
+\begin{tntensors}
+    \tndeclare{Z_5,Z_6,Z_7}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[A constructed middle approximation and its own low cluster]
     \label{lem:physical_soft_middle_cluster}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_middle_cluster}
@@ -39,6 +44,16 @@ with the corrected estimates of
         \xi=\min\left\{1,\frac{\tau g^2}{20000(M+g+8)}\right\}.
         \label{eq:physical_soft_middle_precision}
     \end{align}
+    For $\ell=2$, $a=1$, $b=7$ and $N=13$ the five terms act on the regions, and the four bonds
+    of $Y$ cross their common ends:
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..14 \\
+                F_0 : region, blue, label=below \on (1,1)..(2,1) \\ A_1 : region, orange, label=below \on (3,1)..(5,1) \\
+                F_2 : region, blue, label=below \on (6,1)..(8,1) \\ A_3 : region, orange, label=below \on (9,1)..(11,1) \\
+                F_4 : region, blue, label=below \on (12,1)..(14,1) \\
+                h_1 : span, label=above \on (2,2)..(3,2) \\ h_4 : span, label=above \on (5,2)..(6,2) \\
+                h_7 : span, label=above \on (8,2)..(9,2) \\ h_{10} : span, label=above \on (11,2)..(12,2) } . \]
+    \end{tnmath}
     Then $G$ is Hermitian, $\|G\|\le M$, $0<\xi\le1$, and $p_2I\le A_2$.
     Set
     \begin{align}
@@ -50,7 +65,11 @@ with the corrected estimates of
         \label{eq:physical_soft_middle_bond}
     \end{align}
     There are native operator tensors on $[a+2\ell,b+1)$ with bond $B$
-    and a closing matrix, representing a Hermitian matrix $Z$.
+    and a closing matrix, representing a Hermitian matrix $Z$. On the three
+    middle sites $5,6,7$ of the picture above, with tensors $Z_j$ and closing matrix $C$,
+    \begin{tnmath}
+        \[ Z = \tn[trace]{ C & Z_5 & Z_6 & Z_7 } . \]
+    \end{tnmath}
     Write $Z_{\rm phys}$ for its
     placement on the full chain and $(F_2)_{\rm nat}$ for the principal
     slice with zero exterior configuration. They satisfy

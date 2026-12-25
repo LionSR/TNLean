@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{F}{gate, yellow}
+    \tndeclare{F^\dagger}{gate, yellow}
+    \tndeclare{E}{gate, gray}
+    \tndeclare{\chi}{state, blue, wide=3}
+    \tndeclare{\psi}{block, orange, wide=3, up=none, down}
+\end{tntensors}
+
 \begin{lemma}[Physical product isometries and supported overlaps]%
     \label{thm:peps_physical_product_supported_isometry}
     \lean{TNLean.PEPS.physicalProductMatrix_mul,
@@ -18,6 +26,11 @@
         =\langle\psi,\phi\rangle.
         \label{eq:peps_product_supported_overlap}
     \end{align}
+    For three bonds and $\phi=\mathcal E\chi$ this is
+    \begin{tnmath}
+        \[ \tn{ \bar\psi & & \\ F^\dagger & F^\dagger & F^\dagger \\ F & F & F \\ E & E & E \\ \chi & & }
+            = \tn{ \bar\psi & & \\ E & E & E \\ \chi & & }\,. \]
+    \end{tnmath}
     Products compose bond by bond: $(\bigotimes_e A)(\bigotimes_e B)
         =\bigotimes_e(AB)$. In particular, the product of any physical isometry is an isometry
     and preserves all physical overlaps.

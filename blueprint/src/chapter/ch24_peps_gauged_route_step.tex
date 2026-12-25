@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\horizontal}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy \\ : dot, green \at (x,y) \for x=0..2, y=0..1 }
+    \tndefine{\vertical}{ \wire (0,0), (0,2), (1,2), (1,0) : heavy \\ : dot, green \at (x,y) \for x=0..1, y=0..2 }
+\end{tntensors}
+
 \begin{lemma}[All four elementary physical route operations]
     \label{thm:peps_gauged_route_step}
     \lean{
@@ -8,6 +13,11 @@
     }
     \leanok
     On a finite regular torus with periods $L_x,L_y\ge 4$ and regular $G$-isometric site tensors, there exists a family of six-spin unitaries $\{W_{v,\alpha}\}$ indexed by the starting vertex $v$ and movement axis $\alpha\in\{\mathrm{horiz},\mathrm{vert}\}$ (chosen before all gauge, insertion, exterior, and boundary data) such that for every common vertex gauge $k$, chord insertion $g\in G$, boundary configuration $\theta$, and exterior/crossing assignment $u_{\mathrm{ext}}$, $W_{v,\alpha}$ maps the single-chord gauged insertion $u^{(0)}_{k,g}$ to the two-chord gauged insertion $u^{(1)}_{k,g}$ and $W_{v,\alpha}^*$ maps $u^{(1)}_{k,g}\mapsto u^{(0)}_{k,g}$ on both open contractions $\Psi_{R_{v,\alpha}}(\cdot,\theta)$ and closed states $\Psi(\cdot;u_{\mathrm{ext}})$, including across both periodic seams. At the identity gauge $k\equiv 1$, the gauged insertions recover the literal horizontal and vertical insertions.
+    With the gauge $k$ at the green sites and the spanning path in thick lines, a blue arrow from $x$ to $y$ carries $k_ygk_x^{-1}$:
+    \begin{tnmath}
+        \[ \alpha=\mathrm{horiz}:\ \graph[gap=1.8]{ \horizontal \\ \wire (1,0), (1,1) \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > } \xrightleftharpoons[W_{v,\alpha}^*]{W_{v,\alpha}} \graph[gap=1.8]{ \horizontal \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ g : left, blue \wire (1,0), (1,1) : blue, heavy, > }
+            \qquad \alpha=\mathrm{vert}:\ \graph[gap=1.8]{ \vertical \\ \wire (0,1), (1,1) \\ g : below, blue \wire (0,0), (1,0) : blue, heavy, > } \xrightleftharpoons[W_{v,\alpha}^*]{W_{v,\alpha}} \graph[gap=1.8]{ \vertical \\ g : below, blue \wire (0,0), (1,0) : blue, heavy, > \\ g : below, blue \wire (0,1), (1,1) : blue, heavy, > } \]
+    \end{tnmath}
 
     This is a finite-torus common-background consequence of SCP10,
     Theorem~6.16 and the accessible-coordinate construction (local lines

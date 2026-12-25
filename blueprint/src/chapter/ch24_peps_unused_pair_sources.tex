@@ -60,6 +60,10 @@
     list $T$ obtained by placing $U$ before $S$
     is normalized and contains exactly one source for every unordered
     pair of distinct parties in $P$.
+    For four parties with three original sources (green), $U$ consists of the three gray ones:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ p_1 : dot, label=left \at (0,0) \\ p_2 : dot, label=right \at (1,0) \\ p_3 : dot, label=right \at (1,1) \\ p_4 : dot, label=left \at (0,1) \\ \wire p_1, p_2 : green, heavy \\ \wire p_2, p_3 : green, heavy \\ \wire p_2, p_4 : green, heavy \\ \wire p_3, p_4 : gray \\ \wire p_1, p_4 : gray \\ \wire p_1, p_3 : gray } \]
+    \end{tnmath}
 
     Every pair of a source in $U$ is absent from $S$. Thus the original
     sources are retained with their vectors, spaces, endpoint order,

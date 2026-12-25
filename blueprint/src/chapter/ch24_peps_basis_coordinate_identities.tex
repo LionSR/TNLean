@@ -2,6 +2,15 @@
 
 \subsection{Physical configurations and tensor coordinates}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3}{gate, gray}
+    \tndeclare{X_1,X_2,X_3}{gate, orange}
+    \tndeclare{B_1^\dagger,B_2^\dagger,B_3^\dagger}{gate, blue}
+    \tndeclare{M_W}{gate, gray, wide=3}
+    \tndeclare{M_U}{gate, orange, wide=3}
+    \tndeclare{M_V^\dagger}{gate, blue, wide=3}
+\end{tntensors}
+
 For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local dimensions $d_p\in\N$, the physical space $\bigotimes_{p\in P}\C^{d_p}$ of Definition~\ref{def:peps_family_physical_output} has the standard orthonormal basis indexed by the physical configurations $\mathcal X=\prod_{p\in P}[d_p]$.
 
 \begin{definition}[Physical configurations of a region]
@@ -94,6 +103,10 @@ These are the tensor-coordinate identities used in
          & =\bigotimes_{p\in P}(A_pX_pB_p^\dagger).
         \label{eq:peps_actual_party_mixed_matrix}
     \end{align}
+    For three parties,
+    \begin{tnmath}
+        \[ \tn{ M_W & & \\ M_U & & \\ M_V^\dagger & & } = \tn{ A_1 & A_2 & A_3 \\ X_1 & X_2 & X_3 \\ B_1^\dagger & B_2^\dagger & B_3^\dagger }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

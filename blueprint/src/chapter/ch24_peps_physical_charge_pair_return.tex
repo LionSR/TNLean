@@ -1,4 +1,9 @@
 
+\begin{tntensors}
+    \tndefine{\block}{ \wire (0,0), (0,2), (1,2), (1,0) : heavy \\ \wire (0,0), (1,0) \\ \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 }
+    \tndefine{\chargepair}{ \wire (.5,0), (.5,1) : yellow, wavy \\ : dot, yellow \at (.5,y) \for y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Support of the original product site map]
     \label{thm:peps_original_region_projector_absorption}
     \lean{TNLean.PEPS.regionPhysicalProductMatrix_mul_regularLocalProjector}
@@ -32,6 +37,11 @@
         Q_0\psi_{k,\theta} & =\psi_{k,\theta}
         -\frac{\chi(k^{-1})}{d}\psi_{1,\theta}.\notag
     \end{align}
+    For six sites with the tree in thick lines, $e_0$ below $e_1$, the weight in yellow and $k$ in red,
+    \begin{tnmath}
+        \[ Q_1\ \graph[gap=1.8]{ \block \\ \chargepair \\ k : dot, red, label=right \at (.5,.5) }
+            \;=\; \frac{\chi(k^{-1})}{d}\ \graph[gap=1.8]{ \block \\ \chargepair }\,. \]
+    \end{tnmath}
     No decomposition of a global physical state is assumed. This is an
     auxiliary finite-region return operation for
     \cite[Section~6.6]{Schuch2010PEPS}, source lines 2582--2615; see

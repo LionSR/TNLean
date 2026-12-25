@@ -1,6 +1,13 @@
 \section{Physical coordinates of the two local outputs}
 \label{sec:peps_local_output_coordinates}
 
+\begin{tntensors}
+    \tndeclare{V,W}{gate, blue, up*2}
+    \tndeclare{F}{block, yellow, up, down, right}
+    \tndeclare{G}{block, yellow, up, left}
+    \tndeclare{\sqrt\tau}{matrix, orange}
+\end{tntensors}
+
 We describe the physical and discarded register coordinates used in the
 regional decomposition of \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 409--480, at
@@ -48,7 +55,10 @@ All coordinate bases in this section are finite orthonormal bases.
         \label{eq:peps_local_schmidt_output_coordinate}
     \end{align}
     where $C_{x,V}$ and $C_{y,W}$ are the physical-coordinate projections of
-    $V$ and $W$. The same formula holds before either of the two owner
+    $V$ and $W$, that is,
+    \begin{tnmath}
+        \[ \langle(x,y),(i,j)|z_k\rangle=\tn{ V : up_1=x, up_2=i & & W : up_1=y, up_2=j \\ F : down=k & \sqrt\tau & G }\,. \]
+    \end{tnmath} The same formula holds before either of the two owner
     relabellings in the corresponding bases.
 \end{lemma}
 

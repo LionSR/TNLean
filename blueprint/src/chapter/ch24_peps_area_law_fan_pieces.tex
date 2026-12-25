@@ -5,6 +5,9 @@ A vector $(u_1,u_2)\in\R^2$ has an allowed direction if
 $u_1=0$, $u_2=0$, $u_1=u_2$, or $u_1=-u_2$.
 We apply this condition to the radial segments of the elementary fans in
 \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 \begin{lemma}[Allowed base and radial directions]
     \label{thm:area_law_fan_base_radial_directions}
@@ -14,6 +17,12 @@ We apply this condition to the radial segments of the elementary fans in
     In an elementary fan, with each side of the cell either undivided or
     subdivided at its midpoint, the vectors $b_i-a_i$ and $c-b_i$ have
     allowed directions for every fan triangle $P_i=\operatorname{conv}\{c,a_i,b_i\}$.
+    For the upper side undivided, beside the eight allowed directions,
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0), (3,3), (-3,3) \\ \wire (-3,3), (-3,-3), (3,-3), (3,3) \\ \wire (0,0), 3*u(k) : gray \for k=5,7 \\ \wire (3,3), (-3,3) : red, heavy, -> \\ \wire (-3,3), (0,0) : red, heavy, -> \\ \wire (0,0), (3,3) \\
+            c : text \at (0,-.6) \\ a_i : text \at (3.5,3) \\ b_i : text \at (-3.5,3) \\ P_i : text \at (0,1.8) \\ {b_i-a_i} : text \at (0,3.6) \\ {c-b_i} : text \at (-2,.7) } \qquad\qquad
+        \graph[gap=1]{ \wire (0,0), 2*u(k) : -> \for k=0..7 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_template,def:area_law_cell_fan}

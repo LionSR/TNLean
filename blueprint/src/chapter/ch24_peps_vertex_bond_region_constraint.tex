@@ -1,6 +1,11 @@
 \section{Internal Bell constraints from regional contractions}%
 \label{sec:peps_vertex_bond_region_constraint}
 
+\begin{tntensors}
+    \tndeclare{y}{state, orange, wide=4, up_1[heavy], up_4[heavy]}
+    \tndeclare{\pi}{gate, red}
+\end{tntensors}
+
 The virtual-pair argument of
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
 uses the Bell condition on each original graph edge. Here this condition
@@ -56,6 +61,10 @@ physical injectivity assumption is imposed.
         y(\zeta[e\mapsto(a,b)])
         =c_\zeta\,\delta_{a,b}.
     \end{align*}
+    With the other endpoint pairs $\zeta$ on the thick lines,
+    \begin{tnmath}
+        \[ \tn{ y : up={\zeta',a,b,\zeta''} } = c_\zeta\ \tn{ \cup : up={a,b} }\qquad(\zeta=(\zeta',\zeta'')). \]
+    \end{tnmath}
     Thus the corresponding one-bond slice belongs to the Bell line.
     In particular, the assertion applies to the two-vertex region
     formed by the endpoints of $e$. No bond dimension is assumed
@@ -67,6 +76,10 @@ physical injectivity assumption is imposed.
     The regional support condition gives vanishing off the diagonal.
     Jointly permuting the two endpoint labels leaves the complementary
     configuration fixed because both endpoints belong to $R$.
+    For a permutation $\pi$ of the bond alphabet,
+    \begin{tnmath}
+        \[ \tn{ | : heavy & \pi & \pi & | : heavy \\ y & & & } = \tn{ y }\,. \]
+    \end{tnmath}
     Transpositions therefore identify all diagonal coefficients.
     A coefficient function that vanishes off the diagonal and is
     constant on it is a scalar multiple of the Bell vector.

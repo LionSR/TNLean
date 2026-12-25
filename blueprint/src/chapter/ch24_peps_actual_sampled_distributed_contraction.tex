@@ -235,6 +235,12 @@ Let $\widehat\rho_{\mathrm{phys},\psi}(\widehat X)$ be the sampled physical oper
          & =\gamma\mathcal C(C,r,\Xi\times\Xi,k,c,T).
         \label{eq:peps_actual_sampled_distributed_contraction}
     \end{align}
+    For two gates with $C_g=\{p_1,p_2,p_3\}$, $C_h=\{p_3,p_4\}$, $r_g=p_1$ and $r_h=p_3$, the tensors $T_p$ are joined as follows,
+    in red for $g$ and in blue for $h$, with the label pairs $(\alpha,\beta)$ on the heavy lines from the root, the samples on the thin
+    lines and the physical legs left out:
+    \begin{tnmath}
+        \[ \graph[gap=2.4]{ T_{p_1} : node, gray \at (0,0) \\ T_{p_2} : node, gray \at (1,1.3) \\ T_{p_3} : node, gray \at (2,0) \\ T_{p_4} : node, gray \at (4,0) \\ \wire T_{p_1}, T_{p_2} : red, heavy, bend=-15 \\ \wire T_{p_1}, T_{p_3} : red, heavy, bend=15 \\ \wire T_{p_1}, T_{p_2} : red, bend=25 \\ \wire T_{p_1}, T_{p_3} : red, bend=-25 \\ \wire T_{p_2}, T_{p_3} : red \\ \wire T_{p_3}, T_{p_4} : blue, heavy, bend=15 \\ \wire T_{p_3}, T_{p_4} : blue, bend=-25 } \]
+    \end{tnmath}
     % Source: 04-compression.tex, lines 565--588.
 \end{lemma}
 

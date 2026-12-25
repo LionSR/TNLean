@@ -57,6 +57,11 @@ is $A\cap Q$; it may be empty even though the ambient rectangle is not.
     The target is exactly $A\cap Q$, the positive-depth prefix at
     every nonnegative integer $j$ is exactly $A\cap(Q^{+j}\setminus Q)$,
     and the truncation set at every $L'$ is exactly $A\cap Q^{+L'}$.
+    In the example the sites drawn are those of $\Lambda$, the heavy line is the cut, $Q$ has $5\times1$ sites and $j=2$. The target has the four
+    red sites and the prefix $A\cap(Q^{+2}\setminus Q)$ the blue ones:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ \wire (2.5,2.5)..(7.5,3.5) : red, heavy \\ \wire (.5,.5)..(9.5,5.5) : blue, heavy \\ : point, red, size=.45 \at (x,3) \for x=4..7 \\ : point, blue, size=.45 \at (x,y) \for x=1..9, y=1..5 \where (x+y>6 or x>3) and (y!=3 or x>7) \\ : point, size=.35 \at (x,y) \for x=1..19, y=0..6 \where (x+y>6 or x>3) and (x>9 or y<1 or y>5) \\ \wire (16.5,-.6), (16.5,6.6) : heavy \\ Q : text \at (1.9,3) \\ Q^{+2} : note, left \on (.5,1.5) \\ A : note, above \on (12,6.3) \\ "$\Lambda\setminus A$" : note, above \on (18.2,6.3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

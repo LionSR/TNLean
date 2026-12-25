@@ -11,6 +11,9 @@ midpoint, the elementary bases are indexed by
 $\mathcal J=\{0,1,2,3\}\times\{0,1\}$, where the second index records
 the first or second half of the side, with ordered endpoints $a_i,b_i$ of
 base $i$ and triangles $P_i=\operatorname{conv}\{c,a_i,b_i\}$.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--323,
 % and geometry:initial-stars, lines 361--370;
@@ -30,6 +33,14 @@ base $i$ and triangles $P_i=\operatorname{conv}\{c,a_i,b_i\}$.
         \tau(s,1) & =(s+1,0),
     \end{align}
     where the side index is reduced modulo $4$.
+    The number $e(s,h)$ stands in the triangle $P_{(s,h)}$, and $(s,h)$ beside its base:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue \face (0,0), 3*u(0), 3*u(1) \\ : face, orange \face (0,0), 3*u(1), 3*u(2) \\ \wire (0,0), 3*u(k) \for k=0..7 \\ \wire 3*u(k-1), 3*u(k) : > \for k=0..7 \\
+            {k} : text \at (45*k-22.5:2.2) \for k=0..7 \\
+            {(0,h)} : text \at (4.1,3*h-1.5) \for h=0..1 \\ {(1,h)} : text \at (1.5-3*h,3.6) \for h=0..1 \\ {(2,h)} : text \at (-4.1,1.5-3*h) \for h=0..1 \\ {(3,h)} : text \at (3*h-1.5,-3.6) \for h=0..1 \\
+            \wire (4.3,2.1), (2.1,4.1) : red, ->, bend=-45 \\ \tau : text, red \at (4.6,4.2) \\ : point, red \at (3,3) \\ : point \at (0,0) } \]
+    \end{tnmath}
+    The base $1=e(0,1)$ ends at the red point, where the base $2=e(1,0)$ begins.
 \end{definition}
 
 \begin{lemma}[Consecutive bases share their ordered endpoints]

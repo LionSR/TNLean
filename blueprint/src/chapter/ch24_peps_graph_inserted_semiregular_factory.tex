@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndefine{\gammagraph}{ \wire (0,0), (2,0), (1,1.5), (0,0) \\ \wire (2,0), (4,0) \\ : dot, gray \at (0,0), (2,0), (1,1.5), (4,0) }
+    \tndefine{\insertions}{ : dot, blue \at (1,0), (1.5,.75), (.5,.75), (3,0) }
+    \tndefine{\weights}{ : dot, orange \at (.5,0), (1.5,0), (1.75,.375), (1.25,1.125), (.25,.375), (.75,1.125), (2.5,0), (3.5,0) }
+\end{tntensors}
+
 \begin{lemma}[Group-derived equivalence for all closed group insertions]
     \label{thm:peps_graph_inserted_semiregular_factory}
     \lean{TNLean.PEPS.exists_isometric_minimalSemiRegular_graphInsertedStates}
@@ -16,7 +22,11 @@
     \end{align}
     Here $\Theta=\bigoplus_i d_i^{1/4}I_{d_i}$, and the states are the
     closed averaging-site contractions with the representation
-    insertion $U(u_e)$, respectively $L(u_e)$, on each oriented bond.
+    insertion $U(u_e)$, respectively $L(u_e)$, on each oriented bond. For a graph with four edges, with the insertions in
+    blue and the weights $\Theta$ in orange,
+    \begin{tnmath}
+        \[ \mathcal T\ \graph[gap=1.5]{ \gammagraph \\ \insertions \\ \weights } = \graph[gap=1.5]{ \gammagraph \\ \insertions }\,. \]
+    \end{tnmath}
     Every displayed character has multiplicity one in $U$. In addition,
     \begin{align}
         \sum_i d_i\leq\dim\sigma

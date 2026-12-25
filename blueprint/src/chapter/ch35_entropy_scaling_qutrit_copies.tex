@@ -1,5 +1,9 @@
 \section{The repeated qutrit family}
 
+\begin{tntensors}
+    \tndeclare{\psi_4}{state, gray, wide=4}
+\end{tntensors}
+
 \begin{definition}[A qutrit family on cubic-length chains]
     \label{def:qutrit_entropy_scaling_copies}
     \lean{TNLean.MPS.AreaLaw.EntropyScaling.qutritCopies,TNLean.MPS.AreaLaw.EntropyScaling.qutritCopies_length}
@@ -12,6 +16,10 @@
         \label{eq:qutrit_entropy_scaling_copies}
         \chi_M=\psi_{2N}^{\otimes N^2},\qquad M=N^2(2N)=2N^3.
     \end{align}
+    For $N=2$ this is
+    \begin{tnmath}
+        \[ \chi_{16} = \tn[gap=.8]{ \psi_4 & & & & \psi_4 & & & & \psi_4 & & & & \psi_4 & & & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Normalization of the repeated family]

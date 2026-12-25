@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{F}{gate, yellow, wide=3, up_2=none, down_2=none}
+    \tndeclare{W^2U(r_e(q))}{matrix, orange}
+    \tndeclare{L(r_e(q))}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Restoring the dimension multiplicities]%
     \label{def:peps_multiplicity_restored_representation}
     \lean{TNLean.PEPS.multiplicityRestoredRepresentation}
@@ -37,7 +43,10 @@
 \begin{proof}\leanok
     In the coherent expansion of $H$, each bond factor is $W^2U(r_e(q))$.
     Matching-sector inclusion reconstructs each weighted block
-    matrix, and multiplicity restoration sends it to $L(r_e(q))$.
+    matrix, and multiplicity restoration sends it to $L(r_e(q))$:
+    \begin{tnmath}
+        \[ \tn{ F & & \\ \llcorner & W^2U(r_e(q)) & \lrcorner } = \tn{ \llcorner & L(r_e(q)) & \lrcorner }\,. \]
+    \end{tnmath}
     Applying these identities to every term of the finite vertex-label sum
     gives both relations, as both contractions have the same normalization $|G|^{-N}$.
 \end{proof}

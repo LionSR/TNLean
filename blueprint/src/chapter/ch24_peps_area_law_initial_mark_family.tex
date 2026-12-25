@@ -6,6 +6,9 @@ have a summable geometric bound, so only finitely many layers contribute
 belt cells. We can therefore form the finite union of their marked
 points and assign to each point its smallest incident cell side; see
 \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tndefine{\cells}{ : face, blue \face (0,0)..(4,4) \\ : face, orange \face (4,2)..(6,4) \\ \wire (0,0), (4,0), (4,4), (0,4), (0,0) \\ \wire (4,2), (6,2), (6,4), (4,4) }
+\end{tntensors}
 
 % Source: 10-geometry.tex, geometry:belt-count, lines 220--233;
 % initial marks, lines 325--330; geometry:total-repairs, lines 668--692.
@@ -89,6 +92,11 @@ points and assign to each point its smallest incident cell side; see
     \end{align}
     Cell-boundary marks are included, and the estimate applies to every
     fine-layer cell, hence to every selected belt cell.
+    For two cells in contact with sides $t_k=2t_h$, all marks lie on a mesh of spacing $t_k/4=t_h/2$,
+    and this distance is attained:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ \cells \\ : point, red, size=.35 \at (2*x,2*y) \for x=0..2, y=0..2 \\ : point, red, size=.35 \at (x,y) \for x=4..6, y=2..4 \\ t_k : span, below, pad=0 \on (0,0)..(4,0) \\ t_h : span, below, pad=0 \on (4,2)..(6,2) \\ t_k/4 : span, above, pad=0 \on (4,4)..(5,4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_indices,thm:area_law_adjacent_fine_meshes,thm:area_law_belt_marks_quarter_mesh,thm:area_law_affine_mesh_point_separation,thm:area_law_fine_cell_containment}
@@ -116,6 +124,10 @@ points and assign to each point its smallest incident cell side; see
     Every cell indexed by $F_h$ in a layer $h\ge k_0$ that marks $v$
     has side at least $s(v)$. Neither $M$ nor the set of nonempty layers
     is required to be finite.
+    At the two cells above, now both selected and $t=t_h$, $s(v)=t$ at the marks drawn red and $s(v)=2t$ at the blue ones:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ \cells \\ : point, blue, size=.35 \at (2*x,2*y) \for x=0..2, y=0..2 \where x<2 or y<1 \\ : point, red, size=.35 \at (x,y) \for x=4..6, y=2..4 \\ 2t : span, below, pad=0 \on (0,0)..(4,0) \\ t : span, below, pad=0 \on (4,2)..(6,2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_adjacent_fine_meshes}

@@ -64,7 +64,16 @@ with the interval factor first.
     If $|J|\le4\ell$, take $T=G$ and apply the short-region matrix-unit
     family; this also covers an empty interval.
     Otherwise move the two cuts inward by at most $\ell$ each, leaving an
-    interval $J_0\subseteq J$ with at most $2\ell$ removed sites.
+    interval $J_0\subseteq J$ with at most $2\ell$ removed sites. For $\ell=2$, $L=13$ and
+    $J=\{1,\ldots,12\}$ this is $J_0=\{2,\ldots,10\}$, whose ends lie in the two collars of the
+    five regions
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..13 \\
+                0 : region, blue, label=below \on (1,1)..(1,1) \\ 1 : region, orange, label=below \on (2,1)..(4,1) \\
+                2 : region, blue, label=below \on (5,1)..(9,1) \\ 3 : region, orange, label=below \on (10,1)..(12,1) \\
+                4 : region, blue, label=below \on (13,1)..(13,1) \\
+                J_0 : span, label=above \on (3,2)..(11,2) \\ J : span, label=above \on (2,3)..(13,3) } . \]
+    \end{tnmath}
     The actual five-region clipping construction gives $T$, its closed
     spectral gap, the mutual closeness and the positive Chebyshev parameter
     $\Delta$. At degree $\ell^2$, its fixed polynomial family on $J_0$

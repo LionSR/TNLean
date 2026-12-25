@@ -1,6 +1,11 @@
 \section{Local operators on the invariant boundary}%
 \label{sec:peps_regular_boundary_local_algebra}
 
+\begin{tntensors}
+    \tndeclare{L_I(g)}{gate, red, up[heavy], down[heavy]}
+    \tndeclare{A}{gate, blue, up[heavy], down[heavy]}
+\end{tntensors}
+
 The invariant boundary of \cite[Theorem~6.9]{Schuch2010PEPS},
 local source lines 2043--2076, imposes a constraint on which
 operators on the original boundary legs can act on its support.
@@ -27,7 +32,10 @@ It gives no estimate on the spatial decay of a boundary Hamiltonian.
         \item $A L_I(g)=L_I(g)A$ for every $g\in G$;
         \item $A(ga,gc)=A(a,c)$ for every $g\in G$ and $a,c\in G^I$.
     \end{enumerate}
-    Self-adjointness of $A$ is not required.
+    Self-adjointness of $A$ is not required. The second condition is
+    \begin{tnmath}
+        \[ \tn{ A \\ L_I(g) } = \tn{ L_I(g) \\ A }\qquad(g\in G). \]
+    \end{tnmath}
     These local algebras concern the regular invariant boundary; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
@@ -37,7 +45,11 @@ It gives no estimate on the spatial decay of a boundary Hamiltonian.
     \[
         v_c=\sum_{g\in G}|gc\rangle\otimes|g,\ldots,g\rangle
     \]
-    is globally invariant. The coefficient of
+    is globally invariant, and, with the legs of $I$ on the left and those of $J$ on the right,
+    \begin{tnmath}
+        \[ (A\otimes I)v_c=\sum_{g\in G}\ \tn[down={gc,{(g,\ldots,g)}}]{ A & | : heavy }\,. \]
+    \end{tnmath}
+    The coefficient of
     $(A\otimes I)v_c$ at $(a,(g,\ldots,g))$ is $A(a,gc)$:
     the nonempty complementary set distinguishes the common
     translation $g$. If this image is invariant, comparison of

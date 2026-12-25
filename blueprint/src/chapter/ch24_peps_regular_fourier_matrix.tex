@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{D_i(g)}{matrix, red}
+    \tndeclare{U_{\mathrm{reg}}(g)}{matrix, red}
+    \tndeclare{Q_i}{split, gray}
+\end{tntensors}
+
 \begin{lemma}[Positive sector dimensions]%
     \label{lem:peps_positive_dimension_bounds}
     \lean{TNLean.PEPS.positive_dimension_bounds}
@@ -30,6 +36,10 @@
         =Q\left(\bigoplus_i D_i(g)\otimes I_{d_i}\right)Q^\dagger
         \qquad(g\in G).
     \end{align}
+    With $Q_i$ the columns of $Q$ that belong to $i$, whose index is a row index of $D_i$ (above) and a multiplicity index (below),
+    \begin{tnmath}
+        \[ \tn{ U_{\mathrm{reg}}(g) } = \sum_i\ \tn{ Q_i & D_i(g) & Q_i^\dagger : fuse \\ & - & }\,. \]
+    \end{tnmath}
     The same matrices give a unitary semi-regular representation
     $U_{\min}=\bigoplus_iD_i$ with character multiplicity one in each sector.
     The dimensions satisfy $|G|=\sum_i d_i^2$ and

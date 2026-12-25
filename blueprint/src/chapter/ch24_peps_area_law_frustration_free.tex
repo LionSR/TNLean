@@ -131,6 +131,12 @@ localization errors of the amplification stage.
     For the word of $t$ sweeps of the supports, colour by colour, the final
     region of Lemma~\ref{thm:frustration_free_area_law_light_cone} started from $U$ lies in
     the graph neighbourhood $N_{R\chi t}(U)$.
+    In a row of twelve sites let the supports be the pairs of neighbours, so that $R=1$ and $\chi=2$ colours suffice. For $t=2$ and $U=\{6\}$
+    the kept factors are blue, and the final region $\{2,\dots,9\}$ lies in $N_4(U)=\{2,\dots,10\}$:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ : face, gray, pale \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=1..11..2, y=1..3..2 \where i+y<6 or i-y>4 \\ : face, gray, pale \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=2..10..2, y=2..4..2 \where i+y<6 or i-y>4 \\ : face, blue \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=1..11..2, y=1..3..2 \where i+y>5 and i-y<5 \\ : face, blue \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=2..10..2, y=2..4..2 \where i+y>5 and i-y<5 \\
+            \wire (i,0), (i,4.8) : gray \for i=1..12 \\ : point, size=.35 \at (i,0) \for i=1..12 \where i!=6 \\ : point, red, size=.5 \at (6,0) \\ U : note, below \on (6,-.1) \\ "colour $1$" : note, left \on (.7,y) \for y=1..3..2 \\ "colour $2$" : note, left \on (.7,y) \for y=2..4..2 \\ "final region" : brace, above, pad=0 \on (1.7,4.8)..(9.3,4.8) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

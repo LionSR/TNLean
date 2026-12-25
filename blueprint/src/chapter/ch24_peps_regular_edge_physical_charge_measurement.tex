@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\pair}{ \wire (-.6,.75), (0,0) \\ \wire (-.8,.15), (0,0) \\ \wire (-.6,-.6), (0,0) \\ \wire (1,0), (1.75,.45) \\ \wire (1,0), (1.75,-.45) \\ \chi(p\,\cdot) : below \wire (0,0), (1,0) \\ : dot, gray \at (0,0), (1,0) \\ : dot, yellow \at (.5,0) }
+\end{tntensors}
+
 \begin{lemma}[Complete charge measurement on an adjacent pair]
     \label{thm:peps_regular_edge_physical_charge_measurement}
     \lean{TNLean.PEPS.exists_regularEdgePhysicalAllChargeMeasurement}
@@ -12,6 +16,10 @@
         Q_r\Psi^{\chi,p}_{R_e,\theta}
         =\mathbf1_{r=\chi}\Psi^{\chi,p}_{R_e,\theta}.
     \end{align}
+    The measurement (orange) sees the two endpoints of $e$ only, whatever graph the other bonds lead to:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ Q_r : region, orange, above, pad=0 \face (-.35,-.62)..(1.35,.4) \\ \pair } \;=\; \mathbf1_{r=\chi}\ \graph[gap=2]{ \pair }\,. \]
+    \end{tnmath}
     The same family is chosen before every $\chi\in\mathcal C$, $p$, $\theta$,
     and every exterior site family whose tensors agree with the original ones at
     both measured endpoints. The outcome $\varnothing$ annihilates every charged

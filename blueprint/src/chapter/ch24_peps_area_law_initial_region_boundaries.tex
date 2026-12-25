@@ -50,6 +50,12 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
     their boundary union. This gives the four supporting-line forms for
     every initial birth boundary. At $o=(\sqrt2,\sqrt3)$, every such
     integer-translated line avoids $\mathbb Z^2$.
+    The four families of lines, with points of $\mathbb Z^2$ between them:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ \wire (.4142+m,-.5), (.4142+m,3.5) : gray \for m=0..3 \\ \wire (-.5,.7321+m), (3.5,.7321+m) : gray \for m=-1..2 \\
+            \wire (max(-.5,s-3.5),min(3.5,s+.5)), (min(3.5,s+.5),max(-.5,s-3.5)) : red \for s=.1463..6.1463..1 \\ \wire (max(-.5,d-.5),max(-.5,-d-.5)), (min(3.5,3.5+d),min(3.5,3.5-d)) : blue \for d=-3.3179..3.6821..1 \\
+            : point, size=.25 \at (x,y) \for x=0..3, y=0..3 } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Closed and open membership agree at lattice points]

@@ -48,7 +48,12 @@
     The internal bond shared by corners $0$ and $1$ gives
     $q_0y_1=x_1=q_1y_1$, hence $q_0=q_1$ by right cancellation.
     The bonds shared by corners $1,2$ and $2,3$ similarly give
-    $q_1=q_2=q_3$. With this common translation, the sixteen fine-leg
+    $q_1=q_2=q_3$. In the picture each corner carries its $q_i$ and each internal bond its label in $x=(x_0,\ldots,x_3)$:
+    \begin{tnmath}
+        \[ \graph[gap=3.4]{ \wire (x,0), (x,1) \for x=0..1 \\ \wire (0,y), (1,y) \for y=0..1 \\ \wire (-.4,y), (0,y) \for y=0..1 \\ \wire (1,y), (1.4,y) \for y=0..1 \\ \wire (x,-.4), (x,0) \for x=0..1 \\ \wire (x,1), (x,1.4) \for x=0..1
+            \\ q_0 : dot, red, label=above right \at (1,1) \\ q_1 : dot, red, label=below right \at (1,0) \\ q_2 : dot, red, label=below left \at (0,0) \\ q_3 : dot, red, label=above left \at (0,1) \\ "$x_0$" \at (.5,1.12) \\ "$x_1$" \at (.88,.5) \\ "$x_2$" \at (.5,.12) \\ "$x_3$" \at (.12,.5) } \]
+    \end{tnmath}
+    With this common translation, the sixteen fine-leg
     entries determine exactly the eight boundary labels and four internal
     labels. The converse follows by simultaneous translation of every label.
     For each $y\in G^4$ and each $g$ with $\alpha=g\beta$, the unique

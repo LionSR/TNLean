@@ -1,3 +1,13 @@
+\begin{tntensors}
+    \tndeclare{L,R^{\mathsf T}}{mps, gray, up[heavy]}                      % the chains on the left and on the right of the centre
+    \tndeclare{A}{mps, gray}
+    \tndeclare{G}{gate, red, wide=5, up_2=none, up_3=none, up_4=none, down=none, down!}
+    \tndeclare{V}{gate, yellow, wide=3, up_1[heavy], up_3[heavy], down=none, down!}
+    \tndeclare{V^\dagger}{gate, yellow, wide=3, up=none, up!, down_1[heavy], down_3[heavy]}
+    \tndeclare{E_L,E_R}{gate, yellow, up[heavy]}
+    \tndeclare{C}{isometry, yellow, wide=3}
+    \tndeclare{J,J^\dagger,\Pi}{gate, orange}
+\end{tntensors}
 \begin{lemma}[Central input coordinates and polar support]
     \label{thm:ldp_mixed_support_coordinates}
     \lean{MPSPreparation.centralInputMatrix_mul,
@@ -16,8 +26,11 @@
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_left_product,thm:ldp_central_coefficients,thm:ldpolar_support}
-    Interchange finite sums to commute the input change with the central
-    contraction. The existing polar factorization gives $V=BG$ for a
+    The input change commutes with the central contraction, since it acts on the lower leg of $G$ only:
+    \begin{tnmath}
+        \[ \tn{ V & & \\ & J & } = \tn{ \ulcorner & L & A & R^{\mathsf T} & \urcorner \\ G & & & & \\ & & J & & }. \]
+    \end{tnmath}
+    The existing polar factorization gives $V=BG$ for a
     virtual-pair matrix $G$, and splitting the chain at the chosen site
     gives exactly the central product. Reindexing physical configurations
     preserves column inner products.
@@ -75,6 +88,10 @@
            & (VJ)J^\dagger                   & =V.
         \label{eq:ldp_mixed_support_factorization}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ V & & \\ & J & } = \tn{ E_L & | & E_R \\ C & & }, \qquad\qquad
+            \tn{ V & & \\ & J & \\ & J^\dagger & } = \tn{ V & & \\ & \Pi & } = \tn{ V & & }. \]
+    \end{tnmath}
     Both outer bonds have dimension one, every side bond is at most
     $D^2$, and every inward site map is isometric on its bond space.
     Either endpoint may be the centre, and zero support is allowed.
@@ -90,7 +107,10 @@
     \uses{thm:ldp_mixed_support_coordinates,thm:ldp_mixed_sequential_general}
     Parametrizing the range of the Hermitian idempotent $\Pi$ by orthonormal
     coordinates $J$, so $J^\dagger J=\Id_s$ and $JJ^\dagger=\Pi$, gives
-    $(VJ)^\dagger(VJ)=J^\dagger\Pi J=\Id_s$.
+    $(VJ)^\dagger(VJ)=J^\dagger\Pi J=\Id_s$:
+    \begin{tnmath}
+        \[ \tn{ & J^\dagger & \\ V^\dagger & & \\ V & & \\ & J & } = \tn{ J^\dagger \\ \Pi \\ J } = \tn{ J^\dagger \\ J \\ J^\dagger \\ J } = \tn{ | }. \]
+    \end{tnmath}
     Applying the two inward sweeps to the central factor $GJ$
     forces the central map to be an isometry on the support input, and
     $V\Pi=V$ gives the reconstruction identity in

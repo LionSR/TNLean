@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{k}{matrix, green}
+    \tndeclare{D}{matrix, blue}
+\end{tntensors}
+
 \begin{lemma}[Directed bond operators for reconstructed internal bonds]
     \label{thm:peps_internal_gauge_transport}
     \lean{TNLean.PEPS.regularDirectedTransport_eq_of_internal_reconstruction,TNLean.PEPS.regularDirectedTransport_injective_on_edge,TNLean.PEPS.regularDirectedTransport_eq_of_endpoints,TNLean.PEPS.regularRegionBondExtension_congr_of_internal,TNLean.PEPS.regularRegionBondExtension_eq_of_internal}
@@ -9,6 +14,9 @@
     \begin{align}
         D_w(x\to y)=k_yD_u(x\to y)k_x^{-1}.
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ D_w(x\to y) } = \tn{ k_y & D_u(x\to y) & k_x^{-1} } \]
+    \end{tnmath}
     The directed bond operator determines its ordered bond coefficient and depends
     only on the endpoints of the step. Equal internal assignments give equal
     extensions with any common exterior assignment; in particular, extending

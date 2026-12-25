@@ -9,6 +9,15 @@ classification in Section~\ref{sec:mpo_crossing_metric} does not use a
 weak-Hopf representation
 \cite{gap:glm23_mixed_weak_hopf_realization}.
 
+\begin{tntensors}
+    \tndeclare{T}{mpo, orange, bond[orange]}
+    \tndeclare{T^{\mathrm{enl}}}{mpo, orange, bond[orange], physical[heavy]}
+    \tndeclare{J}{gate, violet, up[heavy]}                 % the isometry, from the thin line to the heavy one
+    \tndeclare{J^\dagger}{gate, violet, down[heavy]}
+    \tndeclare{\rho_2(a),\rho_2(b)}{gate, blue, wide=2}
+    \tndeclare{P}{gate, green, wide=2}
+\end{tntensors}
+
 \begin{lemma}[Zero physical summands obstruct unital realization]
     \label{lem:mpo_mixed_wha_obstruction}
     \leanok
@@ -66,6 +75,10 @@ weak-Hopf representation
               and recovers $I-J^{\otimes n}P(J^{\otimes n})^\dagger$ verbatim
               whenever $E^{\mathrm{act}}_n(P)=P$.
     \end{enumerate}
+    With heavy lines for $\C^{d_{\mathrm{enl}}}$ and thin ones for $\C^{d_{\mathrm{act}}}$, (2) and the isometry are
+    \begin{tnmath}
+        \[ \tn{ T^{\mathrm{enl}} } = \tn{ J \\ T \\ J^\dagger }, \qquad\qquad \tn{ J^\dagger \\ J } = \tn{ | }. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -78,7 +91,13 @@ weak-Hopf representation
         =\sum_{p,q}J_{ip}\overline{J_{jq}}f^{\mathrm{act}}_{pq}(x)$ by
     linearity of $\psi$ gives~(2), which implies~(3) on every word entry.
     Substituting~(3) into the finite integral sum and cancelling
-    $(J^{\otimes n})^\dagger J^{\otimes n}=I$ yields~(4). Setting
+    $(J^{\otimes n})^\dagger J^{\otimes n}=I$ yields~(4). For $n=2$ and a term $a\otimes b$ of
+    $\Omega_{(1)}\otimes T_\Omega(\Omega_{(2)})$ this step is
+    \begin{tnmath}
+        \[ \tn{ J & J \\ \rho_2(a) & \\ J^\dagger & J^\dagger \\ J & J \\ P & \\ J^\dagger & J^\dagger \\ J & J \\ \rho_2(b) & \\ J^\dagger & J^\dagger }
+            = \tn{ J & J \\ \rho_2(a) & \\ P & \\ \rho_2(b) & \\ J^\dagger & J^\dagger }. \]
+    \end{tnmath}
+    Setting
     $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$ and combining~(4) with
     $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ from
     Definition~\ref{def:glm_wha_average} gives~(5).

@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{E}{isometry, gray, wide=5}
+    \tndeclare{U_g}{gate, yellow}
+    \tndefine{\plaquette}{ \wire (0,0), (1,0), (1,1), (0,1) : heavy \\ : dot, gray \at (x,y) \for x=0..1, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[A commutation criterion for the local projector]%
     \label{lem:peps_regular_projector_commutation}
     \lean{TNLean.PEPS.commute_regionLocalProjector_of_vertexTranslation}
@@ -22,6 +28,10 @@
     apply the class creation unitary $U_g$ to $z_e$ and the identity to every
     other coordinate. Conjugate this operator by the coordinate
     bijection and denote the resulting half-edge operator by $Q_{g,e}$.
+    With $E$ this bijection, from the half-edge labels (thick) to the coordinates, and $z'$ the labels of the other bonds outside $T$,
+    \begin{tnmath}
+        \[ Q_{g,e}=\tn{ E^{-1} : coisometry, up[heavy] & & & & \\ | : heavy & | : heavy & | : heavy & U_g & | : heavy \\ E : up={y,a,r,z_e,z'}, down[heavy] & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Creation preserves the locally invariant support]%
@@ -78,6 +88,10 @@
         W_{g,e}\Psi_R(1,\theta)
         =(\kappa c_g)^{-1/2}\sum_{z\in G}\Psi_R(u_e(zgz^{-1}),\theta).
     \end{align}
+    For a plaquette, with $T$ in thick lines and $h=zgz^{-1}$ on $e$,
+    \begin{tnmath}
+        \[ W_{g,e}\ \graph[gap=2]{ \plaquette \\ \wire (0,0), (0,1) }\;=\;(\kappa c_g)^{-1/2}\sum_{z\in G}\ \graph[gap=2]{ \plaquette \\ h : right, blue \wire (0,0), (0,1) : blue, heavy, > }\,. \]
+    \end{tnmath}
     This is a local coherent creation identity of the kind used in
     \cite[Theorem 6.17]{Schuch2010PEPS}, for the explicitly chosen tree and cycle
     bond. The native two-plaquette geometry and global identity extension are

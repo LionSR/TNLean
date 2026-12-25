@@ -14,6 +14,11 @@ the block states are pairwise different, read as pairwise nonproportional, as
 its proof of the direct-sum lemma requires; see
 \cite{gap:pgvwc07_direct_sum_input}.
 
+\begin{tntensors}
+    \tndeclare{A_j}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian, above the sites on which it acts
+\end{tntensors}
+
 \begin{lemma}[Kernel equality at the source interaction range]
     \label{thm:gs_eq_bnt_span_source_normalization}
     \lean{MPSTensor.ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective}
@@ -36,6 +41,11 @@ its proof of the direct-sum lemma requires; see
         \spn\{V^{(N)}(A_j):j=0,\ldots,g-1\}.
         \label{eq:parent_bnt_ground_space}
     \end{align}
+    Each of these vectors is a ring of $N$ copies of one block, which every term $h$ of the Hamiltonian annihilates:
+    \begin{tnmath}
+        \[ V^{(N)}(A_j) = \tn[trace]{ A_j & A_j & \cdots & A_j }, \qquad\qquad
+            \tn[trace]{ & h & & & & \\ A_j & A_j & \cdots & A_j & A_j & \cdots \\ "$L$" : brace, below \on (2,1)..(4,1) } = 0. \]
+    \end{tnmath}
     For $g\ge2$ the range condition is the bound $L\ge3(g-1)(L_0+1)+1$ of
     \cite[Theorem~12]{PerezGarcia2007Matrix}, whose proof takes $N\ge L+L_0$.
 \end{lemma}

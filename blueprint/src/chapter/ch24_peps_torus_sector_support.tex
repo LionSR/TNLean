@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Interior support of coherent regular torus closures]%
     \label{thm:peps_regular_torus_sector_interior_support}
     \lean{TNLean.PEPS.range_torusClosureSuperpositionCut_le_regionGroundSpace_interior_rectangle,
@@ -11,7 +15,11 @@
     closure vectors, where $g_i h_i=h_i g_i$ for every $i$.
     Let $R$ be a positive coordinate rectangle whose starting
     coordinates are positive and whose ending coordinates are
-    strictly below the torus periods. Then the physical coefficient
+    strictly below the torus periods, so that no seam meets $R$ (blue):
+    \begin{tnmath}
+        \[ \Psi=\sum_i\mu_i\ \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{4} \\ g_i : red, label=none \along (.4,.5), (6.6,.5) \\ h_i : orange, label=none \along (.5,.4), (.5,4.6) \\ "$g_i$" : red \at (7,.5) \\ "$h_i$" : orange \at (.5,5) } \]
+    \end{tnmath}
+    Then the physical coefficient
     matrix across $R$ has range exactly the original regional
     ground space $\mathcal G_R$. Equivalently, the reduced
     density of $\Psi$ satisfies

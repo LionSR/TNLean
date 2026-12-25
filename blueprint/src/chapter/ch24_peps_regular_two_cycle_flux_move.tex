@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare[circuit]{L}{op, yellow}
+\end{tntensors}
+
 \begin{lemma}[A fixed two-cycle operation on a regular block]%
     \label{thm:peps_regular_two_cycle_flux_move}
     \lean{TNLean.PEPS.regularTreeCycleAssignment,
@@ -27,7 +31,11 @@
     The fixed permutation $\Phi$ retaining $y,a,r$ and all other cycle coordinates,
     and replacing $z_{e_1}$ by $z_{e_0}z_{e_1}$, commutes with simultaneous
     conjugation. It is the controlled tweezer operation with one reference label
-    fixed to the identity. Conjugate it by the coordinate bijection
+    fixed to the identity:
+    \begin{tnmath}
+        \[ \Phi=\circuit{ |z_{e_0}\rangle & \bullet & |z_{e_0}\rangle \\ |z_{e_1}\rangle & z_{e_0}\,\cdot : op, yellow & |z_{e_0}z_{e_1}\rangle }\,. \]
+    \end{tnmath}
+    Conjugate it by the coordinate bijection
     to a unitary $Q$ on the physical space of the half-edge labels. Then
     \begin{align}
         Q M_R(u_\omega)_{\cdot,\theta}

@@ -35,6 +35,14 @@ corners at or above a fixed layer index $k_0$; see
         a_i  & =b_j,\qquad b_i=a_j,
     \end{align}
     where $s(i)$ and $s(j)$ are their counterclockwise side indices.
+    For $s(i)=0$, with $Q_{k,z}$ on the left and the fan triangles over the two segments shaded, the cells have
+    equal sides, or one side is divided:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue \face (1.5,1.5), (3,0), (3,3) \\ : face, orange \face (4.5,1.5), (3,0), (3,3) \\ \wire (3,0), (0,0), (0,3), (3,3), (6,3), (6,0), (3,0), (3,3) \\ \wire (2.75,.5), (2.75,2.5) : ->, blue \\ \wire (3.25,2.5), (3.25,.5) : ->, orange \\
+            : point \at (3,3*y) \for y=0..1 \\ {a_i=b_j} : text \at (3,-.5) \\ {b_i=a_j} : text \at (3,3.5) \\ z : text \at (.7,1.5) \\ w : text \at (5.3,1.5) } \qquad\qquad
+        \graph[gap=1.1]{ : face, blue \face (2,2), (4,2), (4,4) \\ : face, orange \face (5,3), (4,2), (4,4) \\ \wire (4,0), (0,0), (0,4), (4,4), (6,4), (6,2), (4,2) \\ \wire (4,0), (4,2), (4,4) \\ z : text \at (.9,2) \\ w : text \at (5.5,3) \\ \wire (3.75,2.4), (3.75,3.45) : ->, blue \\ \wire (4.25,3.6), (4.25,2.4) : ->, orange \\
+            : point \at (4,2*y) \for y=0..2 \\ {a_i=b_j} : note, right \on (4,2) \\ {b_i=a_j} : text \at (4,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fine_cell_contact,thm:area_law_elementary_side_geometry,def:area_law_actual_side_mask,thm:area_law_elementary_corner_endpoint,thm:area_law_unsplit_side_endpoints,thm:area_law_adjacent_fine_meshes}

@@ -24,6 +24,12 @@ This restriction gives the margin in the local star construction of
     \begin{align}
         P_e^{\rm L}\cap\overline B_\infty(c,r) & =P_e^{\rm S}.
     \end{align}
+    For the upper half $e$ of the right side, with $H(y)=c+(y-c)/2$ as in the proof,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, orange, pale \face (0,0), (4,0), (4,4) \\ : face, orange, strong \face (0,0), (2,0), (2,2) \\ \wire (-4,-4)..(4,4) \\ \wire (-2,-2)..(2,2) \\ \wire (0,0), (4,0) \\ \wire (0,0), (4,4) \\
+            \wire (0,0), (4,3) : red, dashes \\ : point, red \at (4,3) \\ : point, red \at (2,1.5) \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ y : text \at (4.4,3) \\ H(y) : text \at (1.1,2.45) \\ P_e^{\mathrm S} : text \at (1.45,.5) \\ P_e^{\mathrm L} : text \at (3.2,1) \\
+            r : span, below, pad=0 \on (0,-2)..(2,-2) \\ 2r : span, below, pad=0 \on (0,-4)..(4,-4) \\ \overline B_\infty(c,r) : note, left \on (-2,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius}

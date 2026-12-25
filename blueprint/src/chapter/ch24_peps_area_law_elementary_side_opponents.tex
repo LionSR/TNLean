@@ -5,6 +5,9 @@ The plane cover gives an opposing rectangle at the midpoint of
 each elementary segment. Corner exclusion extends this contact to
 containment of the whole segment; see
 \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
+\end{tntensors}
 
 % Source: 10-geometry.tex, lines 154--181 and 299--310,
 % prop:two-families, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -29,6 +32,12 @@ containment of the whole segment; see
         (k,z)\ne(h,w),\qquad
         e\subseteq\overline{Q_{\ell_h}(w)}.
     \end{align}
+    The two alternatives for the right side of $Q_{k,z}$ (blue), with $e$ red and its midpoint $x$; in the second
+    picture the side is divided:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,-2)}{(12,6)} \\ \wire (4,0), (4,4), cycle : red, heavy \\ : point \at (4,2) \\ x : text \at (3.3,2) \\ z : text \at (1.5,2) \\ N_{k_0} : text \at (8,2) } \qquad\qquad
+        \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,2)}{(6,4)} \\ \cell{gray}{(4,0)}{(6,2)} \\ \wire (4,2), (4,4), cycle : red, heavy \\ : point \at (4,3) \\ x : text \at (3.3,3) \\ z : text \at (1.5,2) \\ w : text \at (5.2,3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unique_fine_cell,thm:area_law_fine_cell_containment,thm:area_law_local_layer_indices,thm:area_law_fine_cells_disjoint,thm:area_law_dummy_layer_disjoint,thm:area_law_dummy_corner_elementary_side,thm:area_law_elementary_corner_endpoint,thm:area_law_dyadic_closures}
@@ -55,6 +64,10 @@ containment of the whole segment; see
     failed to contain either end of $e$, a rectangle corner
     would lie strictly inside $e$. The corresponding dummy-corner
     or fine-corner endpoint theorem excludes this.
+    The excluded position is
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{gray}{(4,1)}{(9,6)} \\ \wire (4,0), (4,4), cycle : red, heavy \\ : point \at (4,2) \\ : point, red \at (4,1) \\ x : text \at (3.3,2) \\ z : text \at (1.5,2) \\ "corner inside $e$" : note, right \on (4,1) } \]
+    \end{tnmath}
     Thus the selected closed rectangle contains the whole segment.
     A contributing dummy rectangle belongs to $\overline{N_{k_0}}$,
     yielding the first alternative; a distinct fine cell

@@ -12,7 +12,14 @@
     Suppose $s\ge6$ and $a+s+1\le L$.
     At every $t\ge1024/g$, clip the actual left and right sums separated
     by site cuts $a+2$ and $a+s-1$, leaving the middle and crossing bonds
-    unchanged, with zero regional shifts. Denote this operator by $B$.
+    unchanged, with zero regional shifts. Denote this operator by $B$; for $s=6$
+    the two blue sums are clipped, the orange one and the two bonds beside it are not,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..12 \\
+                "$[0,a+2)$" : region, blue, label=below \on (1,1)..(4,1) \\ "$[a+2,a+5)$" : region, orange, label=below \on (5,1)..(7,1) \\
+                "$[a+5,L)$" : region, blue, label=below \on (8,1)..(12,1) \\
+                h_{a+1} : span, label=above \on (4,1)..(5,1) \\ h_{a+4} : span, label=above \on (7,1)..(8,1) } \]
+    \end{tnmath}
     Then
     \begin{align}
         0\le B & \le H,                                             & \|B\| & \le2t+s, & B\Omega & =0,\notag \\

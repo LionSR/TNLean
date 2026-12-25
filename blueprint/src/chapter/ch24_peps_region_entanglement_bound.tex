@@ -1,6 +1,12 @@
 \section{Entanglement bounds on finite graphs}%
 \label{sec:peps_region_entanglement_bound}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, blue, up, down}
+    \tndeclare{G_0^{-1}}{gate, orange}
+    \tndeclare{V^\dagger}{gate, blue, up, down}
+\end{tntensors}
+
 \begin{lemma}[Crossing-bond rank and entropy bounds]%
     \label{thm:peps_region_boundary_entanglement_bound}
     \lean{TNLean.PEPS.bondDim_pos_of_stateCoeff_ne_zero,
@@ -11,8 +17,11 @@
     \leanok
     \uses{def:peps_normalized_region_reduced_density}
     Let a PEPS on a finite graph have virtual dimension $D_e$ on
-    edge $e$, and let $R$ be any region. Its unnormalized reduced
-    density satisfies
+    edge $e$, and let $R$ be any region, such as the blue one, with $\partial R$ in red:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : region, blue, label=none, pad=.3 \on (0,0)..(1,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (1,1), (0,0) \\ \wire (2,1.4), (3,1), (3,0), (2,-.4) \\ \wire (2,1.4), (3,0) \\ \wire (1,1), (2,1.4) : red, heavy \\ \wire (1,0), (3,1) : red, heavy \\ \wire (1,0), (2,-.4) : red, heavy \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1), (2,1.4), (2,-.4), (3,1), (3,0) \\ R : text \at (-.75,.5) } \]
+    \end{tnmath}
+    Its unnormalized reduced density satisfies
     \[
         \operatorname{rank}\rho_R\leq
         \prod_{e\in\partial R}D_e.
@@ -352,7 +361,10 @@
     \begin{enumerate}
         \item The Gram matrix $G_0=V^\dagger V$ is positive definite.
         \item The orthogonal projector onto $S$ satisfies
-              $P_S=V G_0^{-1}V^\dagger$.
+              $P_S=V G_0^{-1}V^\dagger$, that is, with $\C^\kappa$ on the inner lines,
+              \begin{tnmath}
+                  \[ P_S=\tn{ V \\ G_0^{-1} \\ V^\dagger }\,. \]
+              \end{tnmath}
         \item The normalized subspace projector admits the
               outer-product expansion
               \begin{align}

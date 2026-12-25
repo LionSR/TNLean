@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndefine{\strip}{ \wire (0,0), (3,0), (3,1), (0,1) : heavy }
+    \tndefine{\eightsites}{: dot, gray \at (x,y) \for x=0..3, y=0..1}
+    
+    \tndeclare{Q_C,W}{block, yellow}
+    \tndeclare{\Psi}{block, gray}
+\end{tntensors}
+
 \begin{lemma}[A common joint-flux measurement on double-exchange outputs]%
     \label{thm:peps_torus_three_plaquette_output_measurement}
     \lean{TNLean.PEPS.IsGIsometric.exists_torusThreePlaquetteOutput_physicalMeasurement}
@@ -27,6 +35,10 @@
         Q_CM(t',u) & =\mathbf1_{C=[k(t)]}M(t',u),
     \end{align}
     where $M$ is the global physical cut matrix.
+    The class $[k(t)]$ is that of the red walk around the plaquettes with holonomies $aba^{-1}$ and $c$:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ : face, orange \face (1,0)..(3,1) \\ \wire (1,0), (0,0), (0,1), (1,1) \\ \wire (2,0), (2,1) \\ \wire (1,1), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (3,0) : red, heavy, > \\ \wire (3,0), (3,1) : red, heavy, > \\ \wire (3,1), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \eightsites \\ "$aba^{-1}$" \at (1.5,.5) \\ "$c$" \at (2.5,.5) } \]
+    \end{tnmath}
     The unused outcome $\bot$ annihilates every such column and cut.
     All positions and both seams are included, with no auxiliary tree,
     holonomy, Gram or state hypothesis.
@@ -61,6 +73,11 @@
                                       & =\mathbf1_{C=[k(t)]}W\Psi_{R_v}(t,\theta), \\
         Q_CWM(t,u)                    & =\mathbf1_{C=[k(t)]}WM(t,u).
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_C : up[heavy] \\ W : up[heavy], down[heavy] \\ \Psi_{R_v}(t) : up[heavy], down[heavy]=\theta }
+            = \tn{ Q_C : up[heavy] \\ \Psi_{R_v}(t') : up[heavy], down[heavy]=\theta }
+            = \mathbf1_{C=[k(t)]}\ \tn{ \Psi_{R_v}(t') : up[heavy], down[heavy]=\theta } \]
+    \end{tnmath}
     Its identity extension is unitary. In particular, input plaquette
     holonomies $(g,h,h^{-1})$ give the joint eigenspace
     $[ghg^{-1}h^{-1}]$ after this constructed operation.

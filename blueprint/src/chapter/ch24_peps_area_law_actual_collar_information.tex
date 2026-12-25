@@ -24,6 +24,12 @@ or terminal probability law.
     These four regions are pairwise disjoint and cover the physical sites.
     The near region is $X\cup U$, the positive near-middle region is
     $U\cup Y$, and the complement of the same truncation set is contained in $V$.
+    Up to the balls that charges have moved, one band looks as follows along the depth $d$ from $T$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, red \face (0,0)..(2,1) \\ : face, gray \face (2,0)..(5,1) \\ : face, violet \face (5,0)..(9,1) \\ : face, blue \face (9,0)..(14,1) \\
+            X : text \at (1,.5) \\ U : text \at (3.5,.5) \\ Y : text \at (7,.5) \\ V : text \at (11.5,.5) \\ S_0 : span, above, pad=0 \on (0,1.3)..(11,1.3) \\ S_0^c : span, above, pad=0 \on (11,1.3)..(14,1.3) \\
+            {X\cup U} : brace, below, pad=0 \on (0,0)..(5,0) \\ \wire (0,-1.5), (14.5,-1.5) : ->, start=0, end=d } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

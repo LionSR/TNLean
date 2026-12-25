@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{V_g}{gate, yellow, wide=2}
+    \tndeclare{L}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Conjugacy-class amplitudes]
     \label{def:peps_regular_flux_creation_vectors}
     \lean{TNLean.PEPS.regularFluxClassVector,TNLean.PEPS.normalizedRegularFluxClassVector,TNLean.PEPS.regularFluxPairVector}
@@ -55,6 +60,10 @@
         V_g\Bigl(\sum_r|r,r\rangle\Bigr)
         =(\kappa c_g)^{-1/2}\sum_{s,z}|zgz^{-1}s,s\rangle.
     \end{align}
+    With $L_h|s\rangle=|hs\rangle$,
+    \begin{tnmath}
+        \[ \tn{ V_g : up={a,b} & \\ \llcorner & \lrcorner } = (\kappa c_g)^{-1/2}\sum_{z\in G}\ \tn[up={a,b}]{ L_{zgz^{-1}} & | \\ \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
     This is the normalized accessible-register operation in
     \cite[Theorem 6.17]{Schuch2010PEPS}; its action on a contracted PEPS
     region is a separate assertion.

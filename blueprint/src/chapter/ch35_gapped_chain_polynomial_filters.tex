@@ -36,6 +36,15 @@ of a frustration-free chain.
         J_\delta & =[a+\ell+\delta,b+\ell+1).
         \label{eq:chain_two_window_polynomial_target}
     \end{align}
+    For $\ell=1$, $a=2$, $b=7$ and $L=12$,
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..12 \\
+                F_\lambda : region, blue, label=below \on (1,1)..(3,1) \\ F_\mu : region, blue, label=below \on (5,1)..(8,1) \\
+                F_\rho : region, blue, label=below \on (10,1)..(12,1) \\
+                F_{x_0} : span, label=above \on (3,1)..(4,1) \\ F_{x_1} : span, label=above \on (4,2)..(5,2) \\
+                F_{y_0} : span, label=above \on (8,1)..(9,1) \\ F_{y_1} : span, label=above \on (9,2)..(10,2) \\
+                J_1 : span, orange, label=above \on (5,3)..(9,3) \\ J_0 : span, orange, label=above \on (4,4)..(9,4) }. \]
+    \end{tnmath}
     Then the operator Schmidt rank across $J_\delta$ and its complement
     satisfies
     \begin{align}
@@ -72,7 +81,18 @@ of a frustration-free chain.
     the family whose multiplicity vector is $\alpha$.
     At $r=0$, the empty product is the identity.
     Fix $p,s\in\{0,\ldots,2\ell-1\}$ and put
-    $E_{p,s}=[a+p+1,b+s+1)$.
+    $E_{p,s}=[a+p+1,b+s+1)$. Only $F_{x_p}$ and $F_{y_s}$ cross the ends of $E_{p,s}$,
+    for $\ell=2$, $a=1$, $b=7$ and $L=13$ with $p=1$ and $s=2$
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..13 \\
+                E_{1,2} : region, orange, label=below \on (4,1)..(10,1) \\
+                F_\lambda : span, label=above \on (1,2)..(2,2) \\ F_{x_0} : span, label=above \on (2,1)..(3,1) \\
+                F_{x_1} : span, red, label=above \on (3,2)..(4,2) \\ F_{x_2} : span, label=above \on (4,1)..(5,1) \\
+                F_{x_3} : span, label=above \on (5,2)..(6,2) \\ F_\mu : span, label=above \on (6,1)..(8,1) \\
+                F_{y_0} : span, label=above \on (8,2)..(9,2) \\ F_{y_1} : span, label=above \on (9,1)..(10,1) \\
+                F_{y_2} : span, red, label=above \on (10,2)..(11,2) \\ F_{y_3} : span, label=above \on (11,1)..(12,1) \\
+                F_\rho : span, label=above \on (12,2)..(13,2) }. \]
+    \end{tnmath}
     Let $\mathcal F^{p,s}_{r,i,j}$ denote the frequency slice in
     (\ref{eq:chain_fixed_frequency_set}), with $u=x_p$ and $v=y_s$.
     Define

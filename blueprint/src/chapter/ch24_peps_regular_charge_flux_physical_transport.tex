@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A_{h(e)},A_{t(e)}}{block, gray}
+    \tndeclare{U}{matrix, red}
+    \tndeclare{D_{f_e}}{matrix, yellow}
+    \tndeclare{A_R,M_R(u,F),\Psi_R(u,F)}{block, gray}
+    \tndeclare[circuit]{L}{op, yellow}
+    \tndefine{\blockwith}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy \\ \wire (0,0), (0,1) \\ b : left, red \wire (1,0), (1,1) : red, heavy \\ : dot, gray \at (x,y) \for x=0..2, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Diagonal weights in the regular bond contraction]
     \label{thm:peps_regular_weighted_bond_contraction}
     \lean{TNLean.PEPS.graphInsertedBondNetwork_leftRegular_mul_diagonal}
@@ -12,7 +21,11 @@
         \prod_v A_v\bigl((u\eta)_v,\sigma_v\bigr).
     \]
     Here the incident label is $\eta_e$ at the tail and $u_e\eta_e$ at
-    the head. This is an auxiliary coefficient identity for the diagonal
+    the head. With $D_{f_e}=\operatorname{diag}(f_e)$ the contraction along $e$, from its head to its tail, is
+    \begin{tnmath}
+        \[ \tn{ A_{h(e)} : up=\sigma_{h(e)}, left[heavy] & U_{u_e} & D_{f_e} & A_{t(e)} : up=\sigma_{t(e)}, right[heavy] }\,. \]
+    \end{tnmath}
+    This is an auxiliary coefficient identity for the diagonal
     charge insertions of \cite{Schuch2010PEPS}, lines 2449--2486 and
     2569--2581. No expansion of diagonal matrices into group matrices is used.
 \end{lemma}
@@ -95,6 +108,9 @@
     \[
         A_R M_R(u,F)_{\cdot,\theta}=\Psi_R(u,F;\theta)
     \]
+    \begin{tnmath}
+        \[ \tn{ A_R : up[heavy], down[heavy] \\ M_R(u,F) : down[heavy]=\theta } = \tn{ \Psi_R(u,F) : up[heavy], down[heavy]=\theta } \]
+    \end{tnmath}
     for every scalar weight and every boundary column.
 \end{lemma}
 \begin{proof}\leanok
@@ -137,7 +153,10 @@
     \uses{def:peps_regular_coordinate_physical_permutation}
     Choose an internal charge edge $e$ and a non-tree flux edge $b$.
     Retain $y,r,z$ and every reference register except
-    $a_e\mapsto z_ba_e$; call this permutation $C_{e,b}$.
+    $a_e\mapsto z_ba_e$; call this permutation $C_{e,b}$:
+    \begin{tnmath}
+        \[ C_{e,b}=\circuit{ |z_b\rangle & \bullet & |z_b\rangle \\ |a_e\rangle & z_b\,\cdot : op, yellow & |z_ba_e\rangle }\,. \]
+    \end{tnmath}
     Its original half-edge permutation is $E^{-1}C_{e,b}E$.
     For bond operators $u$, let
     $K_{u,e,b}=k_{\mathrm{tail}(e)}\rho_bk_{\mathrm{tail}(e)}^{-1}$.
@@ -180,6 +199,11 @@
         W_{e,b}\Psi_R(u,F_p;\theta)
         =\Psi_R(u,F_{pK_{u,e,b}^{-1}};\theta).
     \]
+    For six sites with $T$ in thick lines, the flux edge $b$ in red and the weight on the charge edge $e$ in yellow,
+    \begin{tnmath}
+        \[ W_{e,b}\ \underset{\chi(p\eta_e)}{\graph[gap=2]{ \blockwith \\ e : dot, yellow, label=below \at (1.5,0) }}
+            \;=\; \underset{\chi(pK_{u,e,b}^{-1}\eta_e)}{\graph[gap=2]{ \blockwith \\ e : dot, yellow, label=below \at (1.5,0) }}\,. \]
+    \end{tnmath}
     In particular an irreducible character is retained unchanged.
     This is a chosen finite-block physical realization of the parameter
     change in \cite{Schuch2010PEPS}, lines 2569--2581. The complete

@@ -342,6 +342,12 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_guide_frame,def:peps_dyadic_protocol_parties,def:peps_adaptive_patch_constraint,lem:peps_level_true_vertices,def:peps_dyadic_block_guide,thm:peps_dyadic_repainting_valid_labels,thm:peps_guide_frame_supplied_gates,def:peps_frame}
     For a plane labelling $G$, its sampled guide at $p$ is $\lim_{\varepsilon\to0^+}G(p+\varepsilon(1,1))$ when eventually constant, and $G(p)$ otherwise. Given hierarchy depth $k$, level $0\le j\le k$, repainted blocks $\mathcal D$, a label rank, a reference repainting party map, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and a radius function $0<\rho(z)\le B_0\log L$, the level guide is the sampled level-$j$ block guide; its true vertices form a finite set of grid corners in $[0,2^k]^2$. The level frame is the guide frame (Definition~\ref{def:peps_guide_frame}) with supplied patches of radius $\rho(z)$ at those true vertices if their outer physical samples are pairwise disjoint, and the root-owned raw frame otherwise (\texttt{06-geometry.tex}, lines 69--125).
+    At a common corner $p$ of four blocks with the labels $A$, $B$, $C$, $D$ the sampled guide has the value $D$, and at the point $p'$ of an edge
+    the value $B$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, blue \face (0,0)..(3,2.5) \\ : face, orange \face (3,0)..(6,2.5) \\ : face, violet \face (0,2.5)..(3,5) \\ : face, green \face (3,2.5)..(6,5) \\ \wire (3,0), (3,5) \\ \wire (0,2.5), (6,2.5) \\ \wire (3,2.5), (4,3.5) : red, -> \\ \wire (3,1), (4,2) : red, -> \\ : point, size=.35 \at p \for p={(3,2.5),(3,1)} \\
+            p : text \at (2.6,2.9) \\ p' : text \at (2.5,1) \\ A : text \at (1,1) \\ B : text \at (5,1) \\ C : text \at (1,4) \\ D : text \at (5,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of the main frame between repaintings]
@@ -571,6 +577,10 @@ no holes, this is the normalization of $\Omega$.
     Given level $j\in\N$, square index $S\in\Z^2$, $t\in\R$, a finite mark set $M$ of grid corners, homogenizing label $L_0$, and a local guide $g$, the treated guide places $g$ on the block $nS+[0,n]^2$ ($n=2^j$), homogenizes it to $L_0$ on $\bigcup_{Q\in M}B_\infty(nQ,t)$, and samples along $(1,1)$ as in Definition~\ref{def:peps_protocol_level_frame}. Its treated vertex set is the set of true vertices among the grid corners in $[0,N+1]^2$ ($N=2^{k-j}$) and the finite rim patterns of radius $t$ about $M$.
 
     Given an adaptive patch supply $P$ for $\Omega$ with parameters $(B_0,C,c,60,L)$, a label rank, a repaintable square $R$ at level $j<k$, and $0<\epsilon_0t\le B_0\log L$, the treated frame $F_M^{L_0}(g)$ is the encoded guide frame (Definition~\ref{def:peps_guide_frame}) with supplied patches of radius $\epsilon_0t$ at the treated vertex set when their outer physical samples are pairwise disjoint, and the raw frame owned by $R$ otherwise.
+    For the marks $M=\{S,S+(1,0)\}$ of the lower edge the treated guide has the label $L_0$ on the two blue squares:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ \wire (0,0)..(8,8) \\ : face, blue \face (-1,-1)..(1,1) \\ : face, blue \face (7,-1)..(9,1) \\ : point, red, size=.35 \at (8*x,0) \for x=0..1 \\ L_0 : note, left \on (-1,.4) \\ L_0 : note, right \on (9,.4) \\ g : text \at (4,4) \\ n : span, above, pad=0 \on (0,8)..(8,8) \\ t : span, below, pad=0 \on (0,-1)..(1,-1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proof}\leanok
@@ -1171,6 +1181,10 @@ no holes, this is the normalization of $\Omega$.
         [S+(0,1),S+(1,1)],\quad [S,S+(0,1)], \notag
     \end{align}
     whose underlying finite sets are the $4$-corner set of $S$ and the $2$-endpoint sets of each edge.
+    The numbers at the corners give their order, and an arrow goes from the first to the second endpoint of each edge:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ \wire (0,0), (5,0) : > \\ \wire (5,0), (5,5) : > \\ \wire (0,5), (5,5) : > \\ \wire (0,0), (0,5) : > \\ : point \at (5*x,5*y) \for x=0..1, y=0..1 \\ 1 : text \at (-.6,-.4) \\ 2 : text \at (5.6,-.4) \\ 3 : text \at (-.6,5.4) \\ 4 : text \at (5.6,5.4) \\ "bottom" : note, below \on (2.5,0) \\ "right" : note, right \on (5,2.5) \\ "top" : note, above \on (2.5,5) \\ "left" : note, left \on (0,2.5) \\ S : text \at (2.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proof}\leanok
@@ -1440,6 +1454,14 @@ no holes, this is the normalization of $\Omega$.
     Treat the main sheet ($2$ steps) and $x$-auxiliary sheet ($2$ steps) at the endpoints of $e$, apply the lifted two-sheet lens exchange of Lemma~\ref{thm:peps_protocol_lens_exchange_change} (with error $4L^{-30}\le\delta_b$ by Lemma~\ref{thm:peps_protocol_small_patch_error_bounds} since $b\ge2$), and untreat both sheets ($2+2$ steps) via Lemma~\ref{lem:peps_protocol_change_chains}, giving $2+2+1+2+2=9$ steps.
 \end{proof}
 
+\begin{tntensors}
+    \tndefine{\band}[4]{ : face, #4 \face (#1,-2*#3)..(#2,1-2*#3) }
+    \tndefine{\inA}[3]{ \band{#1}{#2}{#3}{orange} \\ A : text \at ((#1+#2)/2,.5-2*#3) }
+    \tndefine{\inB}[3]{ \band{#1}{#2}{#3}{blue} \\ B : text \at ((#1+#2)/2,.5-2*#3) }
+    \tndefine{\inC}[3]{ \band{#1}{#2}{#3}{gray} \\ C : text \at ((#1+#2)/2,.5-2*#3) }
+    \tnset{let={p(k)=(2*cos(90*k+45)*1.4142,2*sin(90*k+45)*1.4142), q(k)=(1.2*cos(90*k),1.2*sin(90*k))}}
+    \tndefine{\stage}[5]{ : face, #1 \face p(2), p(3), q(3) \\ : face, #2 \face p(3), p(0), q(0) \\ : face, #3 \face p(0), p(1), q(1) \\ : face, #4 \face p(1), p(2), q(2) \\ : face, #5 \face p(0), q(1), p(1), q(2), p(2), q(3), p(3), q(0) \\ \wire p(0), p(1), p(2), p(3), p(0) }
+\end{tntensors}
 \begin{lemma}[The complete edge construction in memory]
     \label{thm:peps_protocol_edge_construction_chain}
     \lean{TNLean.PEPS.Approximation.isStepChain_edgeConstruction}
@@ -1482,6 +1504,15 @@ no holes, this is the normalization of $\Omega$.
     Every other auxiliary frame and the ordering $l$ are unchanged.
     The idle-register layout is empty with vector $1$; no locality condition
     is imposed on $\lambda_1,\lambda_2$.
+    In the notation of Definition~\ref{def:peps_dyadic_normal_words}, over $-8\le x\le2$ across the edge $e$ and with $C=C_e$, the words of the two sheets at
+    the start, after the first $1+15$ changes, after the next $9$ and after the last $20$ are:
+    \begin{tnmath}
+        \[ \graph[gap=1.05]{ "main sheet" : text \at (-3,1.6) \\ "auxiliary sheet at $x$" : text \at (10,1.6) \\
+            \inC{-8}{0}{0} \\ \inA{0}{1}{0} \\ \inB{1}{2}{0} \\ \inC{5}{15}{0} \\ 1+15 : text \at (3.5,-.5) \\
+            \inC{-8}{0}{1} \\ \inA{0}{1}{1} \\ \inB{1}{2}{1} \\ \inC{5}{7}{1} \\ \inB{7}{8}{1} \\ \inA{8}{9}{1} \\ \inC{9}{10}{1} \\ \inA{10}{11}{1} \\ \inB{11}{12}{1} \\ \inC{12}{15}{1} \\ 9 : text \at (3.5,-2.5) \\
+            \inC{-8}{-6}{2} \\ \inB{-6}{-5}{2} \\ \inA{-5}{-4}{2} \\ \inC{-4}{0}{2} \\ \inA{0}{1}{2} \\ \inB{1}{2}{2} \\ \inC{5}{10}{2} \\ \inA{10}{11}{2} \\ \inB{11}{12}{2} \\ \inC{12}{15}{2} \\ 20 : text \at (3.5,-4.5) \\
+            \inC{-8}{0}{3} \\ \inB{0}{2}{3} \\ \inC{5}{10}{3} \\ \inA{10}{11}{3} \\ \inB{11}{12}{3} \\ \inC{12}{15}{3} \\ Y : brace, red, below, pad=0 \on (-7,-2)..(-3.5,-2) \\ Y : brace, red, below, pad=0 \on (6,-2)..(9.5,-2) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1559,6 +1590,10 @@ no holes, this is the normalization of $\Omega$.
     order bottom, right, top, left. The distinct auxiliary indices ensure
     that each previous update leaves the next idle copy unchanged. Thus
     $9+4\cdot45=189$, with the same bounds at every step.
+    With $A$ orange, $B$ blue and the bands $\{0<x\le1\}$ magnified, the main sheet on the square $R$ passes through
+    \begin{tnmath}
+        \[ \graph[gap=.55]{ \stage{orange}{orange}{orange}{orange}{orange} } \;\xrightarrow{9}\; \graph[gap=.55]{ \stage{orange}{orange}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{orange}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{orange}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{blue}{orange}{blue} } \;\xrightarrow{45}\; \graph[gap=.55]{ \stage{blue}{blue}{blue}{blue}{blue} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The memory through a large repainting]

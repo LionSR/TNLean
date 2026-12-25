@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{W,W^2}{matrix, orange}
+    \tndeclare{U(q_h),U(q_t^{-1}),U(q_hu_eq_t^{-1})}{matrix, red}
+    \tndeclare{U(u_e)}{matrix, blue}
+\end{tntensors}
+
 \begin{lemma}[A fixed isometry for closed states with group insertions]
     \label{thm:peps_graph_inserted_semiregular_equivalence}
     \lean{TNLean.PEPS.exists_isometric_graphInsertedSemiRegularBondMap}
@@ -21,7 +27,10 @@
 \end{lemma}
 \begin{proof}\leanok
     The inserted contraction is the coherent sum over vertex labels
-    $q$, with edge matrix $W^2U(q_{\mathrm{head}}u_eq_{\mathrm{tail}}^{-1})$.
+    $q$, with edge matrix $W^2U(q_{\mathrm{head}}u_eq_{\mathrm{tail}}^{-1})$: with $h$ the head and $t$ the tail,
+    \begin{tnmath}
+        \[ \tn{ U(q_h) & W & U(u_e) & W & U(q_t^{-1}) } = \tn{ W^2 & U(q_hu_eq_t^{-1}) }\,. \]
+    \end{tnmath}
     Its diagonal blocks have weights $\sqrt{d_i}$. Apply coherent
     multiplicity restoration and the fixed coordinate change; the resulting
     sum is exactly the regular inserted contraction.

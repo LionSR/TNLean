@@ -1,6 +1,13 @@
 \section{Uniform approximation of distributed physical densities}
 \label{sec:peps_uniform_reduced_density}
 
+\begin{tntensors}
+    \tndeclare{U}{gate, blue, wide=4, down_4=none, up_4[gray]}
+    \tndeclare{U^\dagger}{gate, blue, wide=4, up_4=none, down_4[gray]}
+    \tndeclare{\psi_1,\psi_2,\psi_3}{state, green}
+    \tndeclare{\psi_1^\dagger,\psi_2^\dagger,\psi_3^\dagger}{block, green, down, up=none}
+\end{tntensors}
+
 In this section, each monomial consists of private contractions, normalized
 pair sources, and normalized pair effects without message operations; the
 reduction of polynomial-dimensional messages follows in the next chapter.
@@ -37,6 +44,10 @@ reduction of polynomial-dimensional messages follows in the next chapter.
     \begin{align}
         \rho=\operatorname{Tr}_{\mathrm{priv}}\lvert U\psi\rangle\langle U\psi\rvert.
     \end{align}
+    For three parties, with all private output registers on the closed gray line,
+    \begin{tnmath}
+        \[ \rho=\tn[trace=y_4]{ U & & & \\ \psi_1 & \psi_2 & \psi_3 & \\ \psi_1^\dagger & \psi_2^\dagger & \psi_3^\dagger & \\ U^\dagger & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \section{Monomial expansions on a fixed chronology}

@@ -84,6 +84,13 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
     and $\varepsilon_s=0$ otherwise. The elementary segments of side $s$
     are $[a_s,b_s]$ when $\varepsilon_s=0$, and its two halves
     $[a_s,(a_s+b_s)/2]$ and $[(a_s+b_s)/2,b_s]$ when $\varepsilon_s=1$.
+    If the cells of the next inner layer above $z$ have half its side and the other neighbors have the
+    same side, a corner (red) lies at the midpoint of the upper side only, and the fan of $z$ has five triangles:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ : face, orange \face (2*x,4)..(2*x+2,6) \for x=0..1 \\ : face, gray \face p..p+(4,4) \for p={(-4,0),(4,0),(0,-4)} \\ : face, blue \face (0,0)..(4,4) \\ \wire (2*x,4)..(2*x+2,6) \for x=0..1 \\ \wire p..p+(4,4) \for p={(-4,0),(4,0),(0,-4),(0,0)} \\
+            \wire (0,0), (4,4) \\ \wire (4,0), (0,4) \\ \wire (2,2), (2,4) \\ : point, red \at (2,4) \\
+            {\varepsilon_0=0} : text \at (6,2) \\ {\varepsilon_1=1} : text \at (2,6.6) \\ {\varepsilon_2=0} : text \at (-2,2) \\ {\varepsilon_3=0} : text \at (2,-2) \\ z : text \at (2,.8) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Criterion for a divided side]

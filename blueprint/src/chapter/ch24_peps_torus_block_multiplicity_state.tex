@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\weights}{ : matrix, dot, orange, label=none \at (x+a/3,y) \for x=1..3, y=1..2, a=1..2 \\ : matrix, dot, orange, label=none \at (x,y+a/3) \for x=1..3, y=1..2, a=1..2 }
+\end{tntensors}
+
 \begin{lemma}[The explicit fourth-root block construction on the torus]%
     \label{thm:peps_torus_block_multiplicity_state}
     \lean{TNLean.PEPS.blockMatrixRepresentation,
@@ -28,6 +33,10 @@
         \mathcal B H               & \in\operatorname{range}(E^{\otimes 2N}), &
         T^{\otimes 2N}\mathcal B H & =\mathcal B K_L.
     \end{align}
+    With the averaging sites of $U$ in gray, those of $L$ in blue and $W$ in orange,
+    \begin{tnmath}
+        \[ H=\tn[lattice, periodic=xy, gap=1.9]{ \sites{3}{2} \\ \weights }\,,\qquad K_L=\tn[lattice, periodic=xy, gap=1.9]{ : site, dot, blue, label=none \for x=1..3, y=1..2 }\,. \]
+    \end{tnmath}
     Here $N$ is the number of vertices, and the torus circumferences are positive.
     The two states also have equal squared norms,
     $\langle H,H\rangle=\langle K_L,K_L\rangle$.

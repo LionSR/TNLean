@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{F_1,F_2}{gate, yellow, down[heavy]}
+    \tndeclare{L_1,L_2}{gate, blue, up[heavy]}
+    \tndeclare{L_1^\dagger,L_2^\dagger}{gate, blue, down[heavy]}
+    \tndeclare{H}{gate, orange, wide=2, up[heavy], down[heavy]}
+\end{tntensors}
+
 \begin{definition}[Positive pullback through an injective region map]%
     \label{def:peps_injective_region_parent_transport}
     \lean{TNLean.PEPS.injectiveRegionParentTransport}
@@ -10,6 +17,10 @@
         \widetilde H_R=L_R^\dagger H L_R
         +(I-F_RL_R)^\dagger(I-F_RL_R).
     \]
+    For a region of two sites, with $\mathcal V_v$ on the thick lines,
+    \begin{tnmath}
+        \[ L_R^\dagger HL_R=\tn{ L_1^\dagger & L_2^\dagger \\ H & \\ L_1 & L_2 }\,,\qquad F_RL_R=\tn{ F_1 & F_2 \\ L_1 & L_2 }\,,\qquad L_RF_R=\tn{ L_1 & L_2 \\ F_1 & F_2 } = \tn{ | : heavy & | : heavy }\,. \]
+    \end{tnmath}
     The second summand constrains a physical ground vector to the image
     of the product site map. This is a regional consequence of the
     inverse-adjoint deformation argument in

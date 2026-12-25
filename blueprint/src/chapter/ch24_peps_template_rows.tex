@@ -25,6 +25,10 @@
         \lceil c+my\rceil   & =\lceil c\rceil+my,   \\
         \lfloor c+my\rfloor & =\lfloor c\rfloor+my.
     \end{align}
+    In the picture $a=\frac25$, $b=\frac{47}{10}$ and $R_y(S)=\{1,2,3,4\}$ (red points):
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (.4,.3), (6.4,.3), (.4,6.3) \\ \wire (.4,.3), (6.4,.3), (.4,6.3), (.4,.3) \\ \wire (.4,2), (4.7,2), cycle : red, heavy \\ : point, size=.3 \at (x,y) \for x=0..7, y=0..6 \\ : point, red, size=.45 \at (x,2) \for x=1..4 \\ a : text \at (-.1,2.4) \\ b : text \at (5.05,2.4) \\ P : text \at (1.5,3.5) \\ y : note, left \on (-.4,2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -89,6 +93,11 @@
     }
     \uses{def:area_law_template}
     Every allowed polygon equals the intersection of its supporting strips for the four linear forms $x,y,x+y,x-y$ (equivalently, all closed supporting slabs with allowed normal directions).
+    For the triangle with the vertices $(0,0)$, $(4,0)$, $(2,2)$ the strips are $0\le x\le4$, $0\le y\le2$ (gray lines), $0\le x+y\le4$ (red) and
+    $0\le x-y\le4$ (blue):
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0), (4,0), (2,2) \\ \wire (x,-1), (x,3) : gray \for x={0,4} \\ \wire (-1,y), (5,y) : gray \for y={0,2} \\ \wire (-1,1), (1,-1) : red \\ \wire (1,3), (5,-1) : red \\ \wire (-1,-1), (3,3) : blue \\ \wire (3,-1), (5,1) : blue } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -126,6 +135,10 @@
     \leanok
     \uses{def:area_law_template,def:area_law_dyadic_cells,def:area_law_cell_fan,def:area_law_fan_runs}
     Let $C_{\mathrm{tpl}}\ge1$ and $C_B\ge16C_{\mathrm{tpl}}$. Fix $o\in\mathbb R^2$, $\ell\in\mathbb N$, $z\in\mathbb Z^2$, and midpoint subdivisions and a two-coloring of the fan triangles of the closed dyadic square of side $u=2^\ell$. For any run $R$ with $T_R\cap\mathbb Z^2\ne\varnothing$, there exists a template $T$ with $s_0=2^\ell$, $n=\lceil C_Bu\rceil$, and at most $8$ polygonal pieces such that $T=T_R\cap\mathbb Z^2$.
+    For $u=8$, $o=(\frac25,\frac3{10})$, $z=(0,0)$ and a run of three triangles, $T$ has $26$ points (red):
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face (4.4,4.3), (8.4,4.3), (8.4,8.3) \\ : face, orange \face (4.4,4.3), (8.4,8.3), (4.4,8.3) \\ : face, orange \face (4.4,4.3), (4.4,8.3), (.4,8.3) \\ \wire (.4,.3)..(8.4,8.3) \\ : point, size=.25 \at (x,y) \for x=0..9, y=0..9 \where y<5 or y>8 or x>8 or x+y<9 \\ : point, red, size=.4 \at (x,y) \for x=1..8, y=5..8 \where x+y>8 \\ T_R : note, right \on (9.3,6.5) \\ u : span, below, pad=0 \on (.4,-.4)..(8.4,-.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -180,6 +193,12 @@
     \begin{align}
         |S_j\setminus S_{j-1}| & \le24(s_0+1).
     \end{align}
+    Each site is a unit square. For the ten points $S$ of a triangle (red) the layers $S_1\setminus S$ (blue) and $S_2\setminus S_1$ (orange) have
+    $20$ and $28$ points. In the row marked by $y$ the left end moves by one at each step and the right end by two:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, orange \face (x,y)..(x+1,y+1) \for x=-2..5, y=-2..5 \where x+y<8 and (x<-1 or y<-1 or x>4 or y>4 or x+y>5) \\ : face, blue \face (x,y)..(x+1,y+1) \for x=-1..4, y=-1..4 \where x+y<6 and (x<0 or y<0 or x+y>3) \\ : face, red \face (x,y)..(x+1,y+1) \for x=0..3, y=0..3 \where x+y<4 \\
+            \wire (-2,2)..(6,3) : heavy \\ y : note, left \on (-2.2,2.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

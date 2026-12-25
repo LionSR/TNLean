@@ -78,6 +78,12 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
         \item Two parties of a nonprivate gate have equal or adjacent scales,
               and their addresses differ in each coordinate by at most $b$
               times the side of the square of either party.
+              For instance, if one party has the square of side $4$ with the address $(10,10)$ (blue) and $b$ were $1$, the other party would have one of the
+              addresses $\{6,10,14\}^2$ (black) at the same scale, one of $\{9,11\}^2$ (red) at the scale of side $2$, or $(12,12)$ (the square with
+              heavy sides) at the scale of side $8$:
+              \begin{tnmath}
+        \[ \graph[gap=.7]{ : face, blue \face (8,8)..(12,12) \\ \wire (x,4), (x,16) : gray \for x=4..16..4 \\ \wire (4,y), (16,y) : gray \for y=4..16..4 \\ \wire (10,8), (10,12) : gray, dashes \\ \wire (8,10), (12,10) : gray, dashes \\ \wire (8,8), (16,8), (16,16), (8,16), (8,8) : heavy \\ : point, size=.55 \at (x,y) \for x=6..14..4, y=6..14..4 \\ : point, red, size=.35 \at (x,y) \for x=9..11..2, y=9..11..2 } \]
+              \end{tnmath}
         \item $\lVert W_tr_t-r_{t+1}\rVert\le C_EL^{-20}$ for every $t<n$, and in
               the physical and private coordinates of the last memory
               $r_n=\Omega\otimes\Xi$ with $1-C_EL^{-57}\le\lVert\Xi\rVert\le1$.

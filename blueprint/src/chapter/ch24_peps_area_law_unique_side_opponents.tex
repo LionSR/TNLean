@@ -11,6 +11,9 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % These are scoped assertions about actual cells, not the full proposition.
 
+\begin{tntensors}
+    \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
+\end{tntensors}
 \begin{lemma}[Elementary sides lie on a nondegenerate square boundary]
     \label{thm:area_law_elementary_side_boundary_geometry}
     \lean{TNLean.PEPS.AreaLaw.Geometry.cellFan_elementary_geometry}
@@ -29,6 +32,10 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
         a_2=b_2\in\{p_2,q_2\}.
     \end{align}
     No layer-membership or late-scale assumption is required.
+    Here only the right side is divided, and $e=[a,b]$ is its first half:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (0,0)..(4,4) \\ \wire (4,2), (4,4), (0,4), (0,0), (4,0) \\ \wire (4,0), (4,2) : red, heavy \\ : point \at p \for p={(0,0),(4,0),(4,2),(4,4),(0,4)} \\ p : text \at (-.5,-.5) \\ q : text \at (4.5,4.5) \\ a : text \at (4.7,0) \\ b : text \at (4.7,2) \\ e : text, red \at (3.4,1) \\ t : span, below, pad=0 \on (0,-.6)..(4,-.6) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints,thm:area_law_elementary_side_geometry}
@@ -60,6 +67,11 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
         R_{(h,w)}=\overline{Q_{\ell_h}(w)}.
     \end{align}
     There is exactly one $P\in\mathcal I$ such that $e\subseteq R_P$.
+    For a cell $z$ of the layer $k_0$ beside two coarse cells of $N_{k_0}$ (orange), with undivided sides, the four sides have
+    $P=\star$ on the left and $P=(k_0,w_1)$, $(k_0,w_2)$, $(k_0,w_3)$ on the right, above and below:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ : face, orange \face (-8,-4)..(0,4) \\ : face, orange \face (-8,4)..(0,12) \\ \cell{blue}{(0,0)}{(4,4)} \\ \wire (0,-4)..(4,0) \\ \wire (0,4)..(4,8) \\ \wire (4,0)..(8,4) \\ \wire (-8,4), (0,4) : gray, dashes \\ \wire (0,8), (0,12) : gray \\ z : text \at (2,2) \\ w_1 : text \at (6,2) \\ w_2 : text \at (2,6) \\ w_3 : text \at (2,-2) \\ R_\star : text \at (-4,2.6) \\ R_\star : text \at (-4,5.4) } \]
+    \end{tnmath}
     The dummy neighborhood is a single region even when several coarse
     cells contribute to it. No further lower bound on the opposing
     layer index is imposed beyond $h\ge k_0$.

@@ -1,6 +1,11 @@
 \section{Regional conditions after the site inverses}%
 \label{sec:peps_vertex_inverse_region_slice}
 
+\begin{tntensors}
+    \tndeclare{F_1,F_2,F_3,F_4}{gate, yellow, up[heavy]}
+    \tndeclare{\psi}{state, orange, wide=4}
+\end{tntensors}
+
 \begin{lemma}[Slicing a product of site maps]%
     \label{lem:peps_dependent_region_slice_product}
     \lean{ManyBody.assembleDependentRegionConfig,
@@ -21,7 +26,10 @@
         \left(\bigotimes_{v\in R}F_v\right)\psi_\beta,
     \]
     where $\beta$ ranges over outside physical configurations and
-    $\psi_\beta$ denotes the corresponding physical $R$-slice.
+    $\psi_\beta$ denotes the corresponding physical $R$-slice. For four vertices and $R=\{1,2\}$,
+    \begin{tnmath}
+        \[ \tn{ F_1 & F_2 & F_3 : up[heavy]=\tau_3 & F_4 : up[heavy]=\tau_4 \\ \psi & & & } = \sum_{\beta_3,\beta_4}\ \tn{ F_3 : up[heavy]=\tau_3, down=\beta_3 }\ \ \tn{ F_4 : up[heavy]=\tau_4, down=\beta_4 }\ \ \tn{ F_1 & F_2 & & \\ \psi : up_3=\beta_3, up_4=\beta_4 & & & }\,. \]
+    \end{tnmath}
     This is a finite contraction identity; it does not require
     injectivity or an inner product on the output spaces.
 \end{lemma}

@@ -13,6 +13,14 @@ cells, midpoint subdivisions, and triangle colours of
 % These entries describe the initial family before local and recursive repairs.
 % Closed coverage alone does not give disjointness or lattice open coverage.
 
+\begin{tntensors}
+    \tndefine{\quarters}[6]{ : face, #3 \face (#1+1,#2), (#1+1,#2+1), (#1+.5,#2+.5) \\ : face, #4 \face (#1,#2+1), (#1+1,#2+1), (#1+.5,#2+.5) \\
+        : face, #5 \face (#1,#2), (#1,#2+1), (#1+.5,#2+.5) \\ : face, #6 \face (#1,#2), (#1+1,#2), (#1+.5,#2+.5) }
+    \tndefine{\level}[2]{ \quarters{#1}{#2}{blue}{orange}{orange}{orange} \\ \wire (#1+1,#2), (#1+.5,#2+.5), (#1+1,#2+1) }
+    \tndefine{\upright}[2]{ \quarters{#1}{#2}{orange}{blue}{orange}{orange} \\ \wire (#1,#2+1), (#1+.5,#2+.5), (#1+1,#2+1) }
+    \tndefine{\crossing}[2]{ \quarters{#1}{#2}{blue}{blue}{orange}{orange} \\ \wire (#1,#2+1), (#1+1,#2) }
+    \tndefine{\first}[2]{ \quarters{#1}{#2}{blue}{orange}{blue}{orange} \\ \wire (#1,#2), (#1+1,#2+1) \\ \wire (#1,#2+1), (#1+1,#2) }
+\end{tntensors}
 \begin{definition}[Initial region identifiers]
     \label{def:area_law_initial_region_indices}
     \lean{TNLean.PEPS.AreaLaw.Geometry.InitialRegionIndex}
@@ -73,6 +81,15 @@ cells, midpoint subdivisions, and triangle colours of
         \end{cases}
     \end{align}
     which is well defined by constancy of the triangle colour on each run.
+    In the picture $k_0$ is even, label $0$ is blue and label $1$ orange, the belts are the fine cells $z$ of the layer
+    $k_0$ with $z_1\equiv2$ or $z_2\equiv1$ modulo $4$, all sides are undivided, and the dummy region lies on the left:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, orange \face (-2,0)..(0,7) \\ : face, blue \face (x,y)..(x+3,y+3) \for x=3, y=2 \\ : face, blue \face (0,0)..(2,1) \\ : face, blue \face (0,2)..(2,5) \\ : face, blue \face (0,6)..(2,7) \\ : face, blue \face (3,0)..(6,1) \\ : face, blue \face (3,6)..(6,7) \\ : face, blue \face (7,0)..(8,1) \\ : face, blue \face (7,2)..(8,5) \\ : face, blue \face (7,6)..(8,7) \\
+            \first{0}{1} \\ \first{0}{5} \\ \level{1}{1} \\ \level{3}{1} \\ \level{4}{1} \\ \level{5}{1} \\ \level{7}{1} \\ \level{1}{5} \\ \level{3}{5} \\ \level{4}{5} \\ \level{5}{5} \\ \level{7}{5} \\
+            \upright{2}{0} \\ \upright{2}{2} \\ \upright{2}{3} \\ \upright{2}{4} \\ \upright{2}{6} \\ \upright{6}{0} \\ \upright{6}{2} \\ \upright{6}{3} \\ \upright{6}{4} \\ \upright{6}{6} \\ \crossing{2}{1} \\ \crossing{6}{1} \\ \crossing{2}{5} \\ \crossing{6}{5} \\
+            \wire (x,0), (x,7) \for x={0,2,3,6,7} \\ \wire (0,y), (8,y) \for y={1,2,5,6} \\ \wire (x,y), (x,y+1) \for x={1,4,5}, y={1,5} \\ \wire (x,y), (x+1,y) \for x={2,6}, y={3,4} \\
+            X_*^0 : text \at (-1,3.5) \\ X_{(k_0,J)}^0 : text \at (4.5,3.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Agreement with every constituent triangle]

@@ -11,6 +11,11 @@
         B(F;m,a,b) & =\{u\in F:u_1\equiv a\pmod m\ \text{or}\ u_2\equiv b\pmod m\}.
         \label{eq:area_law_residue_strips}
     \end{align}
+    For $m=4$, $a=1$, $b=2$ and a set $F$ of $57$ cells, $B(F;m,a,b)$ consists of the $26$ gray cells:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and mod(x,4)!=1 and mod(y,4)!=2 \\ : face, gray \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and (mod(x,4)=1 or mod(y,4)=2) \\
+            1 : text \at (1.5,-.5) \\ 5 : text \at (5.5,-.5) \\ 2 : text \at (-.5,2.5) \\ 6 : text \at (-.5,6.5) \\ u_1 : note, right \on (9,-.5) \\ u_2 : text \at (-.5,7.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Sparse choice of residue strips]
@@ -25,7 +30,7 @@
         \label{eq:area_law_sparse_belt_shift}
     \end{align}
     This is the finite averaging step in the sparse-strip construction of
-    \cite[Section~11]{OpenAI2026AreaLaw}.
+    \cite[Section~11]{OpenAI2026AreaLaw}. In the picture above, $4\cdot26\le2\cdot57$.
     % Source revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a,
     % build/sections/10-geometry.tex, lines 210--237, geometry:belt-count.
     % This auxiliary theorem does not establish the layer-cell count or the
@@ -68,6 +73,11 @@
         \label{eq:area_law_dyadic_children}
     \end{align}
     These are the four children of each parent in a translated dyadic mesh.
+    For $P=\{(0,0),(1,0),(1,1)\}$ the picture has $u\in P$ on the left and the $12$ indices of $\operatorname{Ch}(P)$ on the right:
+    \begin{tnmath}
+        \[ \graph[gap=.6]{ : face, blue \face p..p+(6,6) \for p={(0,0),(6,0),(6,6)} \\ {(0,0)} : text \at (3,3) \\ {(1,0)} : text \at (9,3) \\ {(1,1)} : text \at (9,9) } \qquad\longmapsto\qquad
+        \graph[gap=.6]{ : face, orange \face (3*x,3*y)..(3*x+3,3*y+3) \for x=0..3, y=0..3 \where x>1 or y<2 \\ {x} : text \at (3*x+1.5,-1.2) \for x=0..3 \\ {y} : text \at (13.2,3*y+1.5) \for y=0..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Finite cell counts]

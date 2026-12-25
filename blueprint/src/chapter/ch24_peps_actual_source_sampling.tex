@@ -1,6 +1,11 @@
 \section{Sampling the source circuit}
 \label{sec:peps_actual_source_sampling}
 
+\begin{tntensors}
+    \tndeclare{\Psi,\Phi^\dagger}{block, blue, left, right, down}
+    \tndeclare{Z^{\xi,\zeta}(\omega)}{matrix, green}
+\end{tntensors}
+
 This section completes the Gaussian sampling estimate for a source-only circuit in
 \cite[proof of Theorem 5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 342--558.
@@ -64,6 +69,10 @@ and discarded registers; its tensor-network representation is proved separately.
         =M\bigl(Z^{\xi,\zeta}(\omega)\bigr).
         \label{eq:peps_actual_branch_identification}
     \end{align}
+    With $\Psi=\sum_u|\Psi_u\rangle\langle u|$, $\Phi=\sum_v|\Phi_v\rangle\langle v|$ and the discarded registers on the lower line,
+    \begin{tnmath}
+        \[ M_{\xi,\zeta}(\omega)=\tn{ \Psi & Z^{\xi,\zeta}(\omega) & \Phi^\dagger \\ \llcorner & - & \lrcorner }\,. \]
+    \end{tnmath}
     Applying Lemma~\ref{thm:peps_gaussian_separated_physical_bound} to
     (\ref{eq:peps_actual_branch_identification}) with
     (\ref{eq:peps_actual_branch_coefficients}) gives integrability and

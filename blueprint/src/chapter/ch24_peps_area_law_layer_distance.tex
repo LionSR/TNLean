@@ -23,6 +23,11 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \begin{align}
         C_0 2^k & \le d_\infty(x,y).
     \end{align}
+    For $C_0=2$, first $v=u+(2,1)$ with the largest distance $3\cdot2^k$, then $v=u+(3,1)$ with the smallest distance $2\cdot2^k$:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ \wire (x,0), (x,2) : gray \for x=0..3 \\ \wire (0,y), (3,y) : gray \for y=0..2 \\ : face, blue \face (0,0)..(1,1) \\ : face, orange \face (2,1)..(3,2) \\ \wire (0,.5), (3,1.7) : red \\ : point, red, size=.3 \at p \for p={(0,.5),(3,1.7)} \\ x : note, left \on (0,.5) \\ y : note, right \on (3,1.7) \\ 3\cdot2^k : span, below, pad=0 \on (0,0)..(3,0) } \qquad\qquad
+        \graph[gap=1.8]{ \wire (x,0), (x,2) : gray \for x=0..4 \\ \wire (0,y), (4,y) : gray \for y=0..2 \\ : face, blue \face (0,0)..(1,1) \\ : face, orange \face (3,1)..(4,2) \\ \wire (1,.7), (3,1.2) : red \\ : point, red, size=.3 \at p \for p={(1,.7),(3,1.2)} \\ x : text \at (.7,.7) \\ y : text \at (3.35,1.25) \\ 2\cdot2^k : span, below, pad=0 \on (1,0)..(3,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures}
@@ -56,6 +61,12 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \end{align}
     This is the layer-distance estimate in
     \cite[Section~11]{OpenAI2026AreaLaw}.
+    For $Z=\{z\}$ and $C_0=2$, with $z$ in the lower left quarter of its cell of side $2^{k+1}$, $N_k$ (red) has side $5\cdot2^k$ and $D_k$
+    (blue) reaches to the boundary of $N_{k+1}$, which has side $10\cdot2^k$:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (0,0)..(1,1) \\ \wire (0,0)..(2,2) : gray \\ : point, size=.4 \at (.6,.4) \\ z : note, below \on (.6,.2) \\ N_k : text \at (-1,2.2) \\ D_k : text \at (-3,5) \\
+            2\cdot2^k : span, above, pad=0 \on (1,6)..(3,6) \\ 6\cdot2^k : span, below, pad=0 \on (0,-4)..(6,-4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures,thm:area_law_dyadic_indices,thm:area_law_dyadic_cell_distance}
@@ -89,6 +100,11 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \end{align}
     This is the nonadjacent-layer estimate in
     \cite[Section~11]{OpenAI2026AreaLaw}.
+    In the same example $D_{k+1}$ (violet) separates $D_k$ (blue) from $D_{k+2}$ (gray). The least distance is
+    $4\cdot2^k=2^{k+2}\ge\frac{C_0-1}2\,2^{k+2}$:
+    \begin{tnmath}
+        \[ \graph[gap=.5]{ : face, gray, pale \face (-11,-11)..(15,15) \\ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ N_k : text \at (.5,.5) \\ D_k : text \at (1,4.5) \\ D_{k+1} : text \at (1,9) \\ D_{k+2} : text \at (1,13.5) \\ 4\cdot2^k : span, above, pad=.6 \on (-8,-4)..(-4,-4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_layer_distance}

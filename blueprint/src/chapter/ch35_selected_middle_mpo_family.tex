@@ -9,6 +9,11 @@ $(B+2)^k$ proved here matches what the printed proof of
 whereas whether the printed bound $B^k$ itself holds remains open;
 see~\cite{gap:alvv16_chebyshev_middle_bond}.
 
+\begin{tntensors}
+    \tndeclare{\Psi_w}{gate, gray, wide=7}
+    \tndeclare{\Pi_{\eta_L},\Pi_{\eta_R},\Pi_{\theta_L},\Pi_{\theta_R}}{gate, yellow, wide=2}
+\end{tntensors}
+
 \begin{lemma}[Natural middle operators chosen before the exterior pair]
     \label{thm:selected_common_natural_mpo_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_twoMarkerCoefficient_mpo_family}
@@ -26,7 +31,17 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     \end{align}
     with all intervals clipped to the chain. Set $N=|E|$, and identify $E$
     with its increasing list of sites. Let $\rho$ be the number of
-    configurations on $E\setminus Z$.
+    configurations on $E\setminus Z$. For $\ell=1$, $a=1$, $b=7$, $L=11$, $p=0$ and $s=1$, with $M$ and the four window operators,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..11 \\
+                T : region, blue, label=below \on (1,1)..(2,1) \\ Z : region, blue, label=below \on (5,1)..(7,1) \\
+                R : region, blue, label=below \on (10,1)..(11,1) \\
+                : region, orange \on (3,1)..(4,1) \\ : region, orange \on (8,1)..(9,1) \\
+                W^L_0 : span, red, label=above \on (2,2)..(3,2) \\ W^L_1 : span, label=above \on (3,3)..(4,3) \\
+                M : span, label=above \on (4,2)..(8,2) \\ W^R_0 : span, label=above \on (8,3)..(9,3) \\
+                W^R_1 : span, red, label=above \on (9,2)..(10,2) \\ E : span, label=above \on (3,4)..(9,4) }, \]
+    \end{tnmath}
+    where $E\setminus Z$ is orange and the two selected operators are red.
 
     Suppose the supplied window operators $W^L_r,W^R_r$ are supported on
     $[a+r,a+r+2)$ and
@@ -94,8 +109,13 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
     decompose it into its collar-projected blocks
     $\Pi_\eta\Psi_w\Pi_\theta$, where $\eta,\theta$ range over configurations
     on $E\setminus Z$ and $\Pi_\eta$ projects onto $\eta$ on the collar sites
-    while acting as the identity on the strict core $Z$. Each $\Psi_w$ equals
-    the sum of its $\rho^2$ blocks.
+    while acting as the identity on the strict core $Z$. On the seven sites of $E$ in the picture above, with
+    $\eta=(\eta_L,\eta_R)$ and $\theta=(\theta_L,\theta_R)$ on the two collars and a cut $c=4$ inside $Z$,
+    \begin{tnmath}
+        \[ \Pi_\eta\Psi_w\Pi_\theta = \tn[gap=1.3]{ \Pi_{\eta_L} & & | & | & | & \Pi_{\eta_R} & \\ \Psi_w & & & & & & \\
+                \Pi_{\theta_L} & & | & | & | & \Pi_{\theta_R} & \\ c : cut \on (4.5,.4)..(4.5,3.6) } . \]
+    \end{tnmath}
+    Each $\Psi_w$ equals the sum of its $\rho^2$ blocks.
 
     To bound the open-boundary bond dimension of a block
     $\Pi_\eta\Psi_w\Pi_\theta$, test every internal cut $0<c<N$ of $E$ using

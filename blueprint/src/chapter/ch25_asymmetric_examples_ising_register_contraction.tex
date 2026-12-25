@@ -4,6 +4,12 @@ A finite matrix-unit factor is contracted before any fusion decomposition of
 the remaining matrices. The contraction applies to every physical letter; no
 selection of matrix entries is required.
 
+\begin{tntensors}
+    \tntype{long}{left, right}
+    \tndeclare{X_h}{long, blue, down!, wide=3}
+    \tndeclare{Z_h}{long, green, left*2, right*2, up!, wide=3}
+\end{tntensors}
+
 \begin{definition}[Reassociation of the two matrix-unit factors]
     \label{def:asymex_matrix_unit_register_reassociation}
     \lean{MPOTensor.registerFusionEquiv}
@@ -15,7 +21,11 @@ selection of matrix entries is required.
         e((v,a),(i,b)) & =((v,(a,i)),b).
         \label{eq:asymex_matrix_unit_register_reassociation}
     \end{align}
-    This is a bijection. For a matrix on the first index set, denote
+    This is a bijection,
+    \begin{tnmath}
+        \[ \tree{ ((v a) (i b)) } \longmapsto \tree{ ((v (a i)) b) }. \]
+    \end{tnmath}
+    For a matrix on the first index set, denote
     the matrix obtained by reindexing its rows and columns along $e$ by $\mathcal R$.
 \end{definition}
 
@@ -36,6 +46,11 @@ selection of matrix entries is required.
          & =\left(\sum_{h\in H}X_h\otimes Z_h\right)\otimes E_{cd}.
         \label{eq:asymex_matrix_unit_register_contraction}
     \end{align}
+    With the lines $V$, $I$, $K$ and $I$ from top to bottom,
+    \begin{tnmath}
+        \[ \sum_{h\in H}\sum_{a,b\in I}\; \tn{ X_h & & \\ |a\rangle : left & | & \langle b| : right \\ Z_h : left={a,}, right={b,} & & \\ |c\rangle : left & & \langle d| : right }
+            = \sum_{h\in H}\; \tn{ X_h & & \\ Z_h & & \\ |c\rangle : left & & \langle d| : right }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \paragraph{The bond-inserted state as an edge insertion.}
 
 \begin{lemma}[Restriction and combination of a physical configuration]
@@ -34,7 +38,10 @@
         \notag
     \end{align}
     Here $p_B(R)=\prod_{g\notin\partial R}D_B(g)$, and $\mathcal O_{R,f}$ is
-    the boundary-edge orientation.
+    the boundary-edge orientation. On a square lattice, with $R$ in orange, the coefficient is
+    \begin{tnmath}
+        \[ E_B(f,\omega,\mathcal O_{R,f}(M))=\tn[lattice, closed, gap=1.2]{ : region, orange, label=none \on (2,2)..(3,3) \\ \sites{5}{4} \\ M : matrix, dot, red, label=below \at (3.5,2) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

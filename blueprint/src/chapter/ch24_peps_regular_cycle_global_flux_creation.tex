@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\exterior}{ : site, dot, gray, label=none \for x=1..5, y=1..4 \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..4 \where x=1 or x=4 or y=1 or y=4 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..5, y=1..3 \where x=1 or x=5 or y!=2 }
+    \tndefine{\spanning}{ \wire (2,2), (4,2), (4,3), (2,3) : heavy }
+\end{tntensors}
+
 \begin{theorem}[A global coherent class-creation operation]%
     \label{thm:peps_regular_cycle_global_flux_creation}
     \lean{TNLean.PEPS.exists_unitary_regularCycleGlobalFluxCreation_bondOperators}
@@ -21,6 +26,12 @@
     the chosen ordered bond $e$, identity operators on all other internal
     bonds, and assignment $u$ on all remaining bonds. The unitary depends on
     the requested class but is chosen before $u$.
+    For a region of six sites on a square grid (blue), with the tree in thick lines, $h=zgz^{-1}$ on $e$ (red) and the
+    values of $u$ on the other bonds (orange),
+    \begin{tnmath}
+        \[ \widehat W_g\ \tn[lattice, closed, gap=1.25]{ : region, blue, label=none \on (2,2)..(4,3) \\ \exterior \\ \spanning }
+            \;=\;\gamma_g\sum_{z\in G}\ \tn[lattice, closed, gap=1.25]{ : region, blue, label=none \on (2,2)..(4,3) \\ \exterior \\ \spanning \\ h : matrix, dot, red, label=right \at (3,2.5) }\,. \]
+    \end{tnmath}
 
     This is the global contraction consequence of the coherent local
     operation in \cite[Theorem~6.17]{Schuch2010PEPS} for the stated chosen

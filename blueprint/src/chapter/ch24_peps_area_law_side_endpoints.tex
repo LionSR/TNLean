@@ -25,6 +25,11 @@ natural scale and every integer cell index; see
         (a_2,b_2) & =((q_1,q_2+t),(q_1,q_2)),     \\
         (a_3,b_3) & =((q_1,q_2),(q_1+t,q_2)).
     \end{align}
+    The arrow with the number $s$ goes from $a_s$ to $b_s$, and $\varepsilon$ stands at the corner $o+t(z+\varepsilon)$:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (0,0)..(4,4) \\ \wire (4,0), (4,4) : > \\ \wire (4,4), (0,4) : > \\ \wire (0,4), (0,0) : > \\ \wire (0,0), (4,0) : > \\ : point \at (4*x,4*y) \for x=0..1, y=0..1 \\ 0 : text \at (3.4,2) \\ 1 : text \at (2,3.4) \\ 2 : text \at (.6,2) \\ 3 : text \at (2,.6) \\
+            {(1,1)} : text \at (5.4,4.3) \\ {(0,1)} : text \at (-1.4,4.3) \\ {(0,0)} : text \at (-1.4,-.3) \\ {(1,0)} : text \at (5.4,-.3) } \]
+    \end{tnmath}
     In particular, for every $s$ there exist
     $\varepsilon_s,\eta_s\in\{0,1\}^2$ such that
     \begin{align}

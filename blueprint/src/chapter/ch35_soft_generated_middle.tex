@@ -9,6 +9,13 @@ chain while retaining every other term exactly. These are operator
 constructions supporting \cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG};
 they assert neither a spectral gap nor an improving family.
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_2,A_3,A_4}{mpo, gray}
+    \tndeclare{Z_2,Z_3,Z_4}{mpo, blue}
+    \tndeclare{D}{matrix, red}
+    \tndeclare{C}{matrix, orange}
+\end{tntensors}
+
 \begin{lemma}[Native restriction of a supported approximation]
     \label{lem:native_supported_mpo_restriction}
     \lean{TNLean.MPS.AreaLaw.exists_native_interval_slice_of_mpo_approximation}
@@ -26,7 +33,13 @@ they assert neither a spectral gap nor an improving family.
 \end{lemma}
 \begin{proof}\leanok
     The native closing matrix is the original cap multiplied by its
-    fixed suffix on the left and fixed prefix on the right.
+    fixed suffix on the left and fixed prefix on the right. For five sites, $[l,r)=[1,4)$, the original
+    cap $D$ and the exterior configuration $(\eta_0,\eta_4)$,
+    \begin{tnmath}
+        \[ Z = \tn[trace]{ & \eta_0 : state, down, blue & & & & \eta_4 : state, down, blue \\ D & A_0 & A_1 & A_2 & A_3 & A_4 \\
+                & \eta_0 : state, blue & & & & \eta_4 : state, blue }
+            = \tn[trace]{ C & A_1 & A_2 & A_3 } . \]
+    \end{tnmath}
     The principal restriction is norm-contracting. Since $P$ is supported
     on the interval, its placement reconstructs $P$ exactly; contractivity
     of placement gives the original-chain error bound.
@@ -59,6 +72,11 @@ they assert neither a spectral gap nor an improving family.
         \|P-\iota(Z)\|\leq\xi.
         \label{eq:soft_middle_native_error}
     \end{align}
+    With the site tensors $Z_i$, for $N=6$ and $[l,r)=[2,5)$,
+    \begin{tnmath}
+        \[ Z = \tn[trace]{ C & Z_2 & Z_3 & Z_4 }, \qquad
+            \iota(Z) = \tn[trace]{ C & + & + & Z_2 & Z_3 & Z_4 & + & + } . \]
+    \end{tnmath}
     The placement $\iota(Z)$ is Hermitian. Empty intervals are included;
     their scalar is represented by $\operatorname{Tr}C$.
 \end{lemma}

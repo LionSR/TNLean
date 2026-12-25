@@ -10,6 +10,13 @@ The estimates below use the conservative parameters of
 Section~\ref{sec:huang_filter_parameters}; no sharper printed dependence on
 the inverse gap is asserted.
 
+\begin{tntensors}
+    \tndeclare{Q_e}{gate, yellow, wide=5}
+    \tndeclare{A_\alpha}{gate, yellow, wide=2}
+    \tndeclare{B_\alpha}{gate, yellow, wide=3}
+    \tndeclare{u}{state, gray, wide=2}
+\end{tntensors}
+
 \begin{lemma}[An energy window determined by the chain length]
     \label{lem:huang_positive_chain_energy_window}
     \lean{TNLean.MPS.AreaLaw.abs_eigenvalue_positive_chain_le_length}
@@ -116,7 +123,12 @@ the inverse gap is asserted.
 \begin{proof}
     \leanok
     Decompose each operator using at most $R$ product terms, with the left
-    factors retaining the earlier cut-rank bounds. Take the union of the
+    factors retaining the earlier cut-rank bounds; for a member $Q_e$ of the family above on five
+    sites with $i=2$,
+    \begin{tnmath}
+        \[ \tn[gap=1.25]{ Q_e & & & & \\ i : cut \on (2.5,.4)..(2.5,1.6) } = \sum_{\alpha=1}^{R} \tn{ A_\alpha & & B_\alpha & & }. \]
+    \end{tnmath}
+    Take the union of the
     $M$ resulting sets of left factors.
 \end{proof}
 
@@ -161,7 +173,11 @@ the inverse gap is asserted.
     \leanok
     Given a ground pair, one Gaussian approximant is within $4\eta$ of
     $a|\Gamma\rangle\langle\Gamma|$ with $a\ge1/2$, and its chosen left
-    factors lie in $F$. The deterministic error-reduction step applied to that
+    factors lie in $F$. On $i=2$ sites the vectors of the new set are
+    \begin{tnmath}
+        \[ A_\alpha u = \tn{ A_\alpha & \\ u & }, \qquad A_\alpha\in F,\ u\in S. \]
+    \end{tnmath}
+    The deterministic error-reduction step applied to that
     member gives a viable witness supported on the span of its factors
     applied to $S$, which is contained in the span of the larger set. The
     cardinality and bond bounds are those of the error-reduced set.

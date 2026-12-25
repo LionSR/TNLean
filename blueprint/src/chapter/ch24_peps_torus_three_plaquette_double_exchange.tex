@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\strip}{ \wire (0,0), (3,0), (3,1), (0,1) : heavy }
+    \tndefine{\eightsites}{: dot, gray \at (x,y) \for x=0..3, y=0..1}
+\end{tntensors}
+
 \begin{definition}[Directed bond values after a double exchange]%
     \label{def:peps_torus_three_plaquette_double_exchange_transports}
     \lean{TNLean.PEPS.torusThreePlaquetteDoubleExchangeTransports}
@@ -50,6 +55,13 @@
         W\Psi_{R_v}(t,\theta)         & =\Psi_{R_v}(t',\theta), \\
         (W\otimes I_{R_v^c})\Psi(t,u) & =\Psi(t',u).
     \end{align}
+    With the tree in thick lines, the bond values in blue and the plaquette holonomies inside the plaquettes,
+    \begin{tnmath}
+        \begin{align*}
+            & W\ \graph[gap=3.4]{ \strip \\ t_0 : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ t_1 : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ t_2 : left, blue \wire (2,0), (2,1) : blue, heavy, > \\ \eightsites \\ "$a$" : red \at (.45,.5) \\ "$b$" : red \at (1.45,.5) \\ "$c$" : red \at (2.5,.5) } \\
+            &\qquad = \graph[gap=3.4]{ \strip \\ t_0 : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ t_1' : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ t_2 : left, blue \wire (2,0), (2,1) : blue, heavy, > \\ \eightsites \\ "$a'$" : red \at (.45,.5) \\ "$aba^{-1}$" : red \at (1.45,.5) \\ "$c$" : red \at (2.5,.5) }\,,\qquad a'=(ab)a(ab)^{-1}.
+        \end{align*}
+    \end{tnmath}
     Both are original-spin contractions with the bond assignments
     just defined; the identity extension is unitary.
     The region, spanning tree, root, three chords and their orientation are

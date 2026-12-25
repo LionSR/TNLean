@@ -1,6 +1,10 @@
 \section{Positive multiplicities and complete canonical parent spaces}
 \label{sec:peps_copy_parent_transport}
 
+\begin{tntensors}
+    \tndeclare{F_m}{gate, yellow, wide=2}
+\end{tntensors}
+
 Fix a finite group $G$, a finite ordered simple graph, and a finite family of matrix representations $D_i:G\to\operatorname{Mat}_{d_i}(\C)$ (not necessarily irreducible). Write $X=\coprod_i\{0,\ldots,d_i-1\}$ and $X_m=\coprod_i(\{0,\ldots,d_i-1\}\times\{0,\ldots,m_i-1\})$. Each edge is written $f=(t,h)$ with physical bond coordinates ordered head--tail, extending \cite[Section~7]{Schuch2010PEPS} to arbitrary multiplicities $m_i>0$.
 
 \subsection{Copy weights and arbitrary open boundaries}
@@ -51,6 +55,10 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
         \label{eq:peps_copy_regional_matrix}
     \end{align}
     and obtain the numbered regional matrix by regrouping site labels into $\partial E_R$ and $E_R$ (specializing at $m=d$ to dimension multiplicity).
+    With the retained end on the left, the one-ended map fixes the labels of $F_m$ at the other end:
+    \begin{tnmath}
+        \[ B_z(y,x) = \tn{ F_m : up_1=y, up_2=z, down_1=x, down_2=\pi z }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \subsection{Physical copy filters}

@@ -17,6 +17,11 @@ $S_0,S_1,S_2,S_3$ be its four closed whole sides.
     \uses{def:area_law_dyadic_cells,def:area_law_dyadic_cell_side}
     For every $x\in\partial Q$, there is an index $s\in\{0,1,2,3\}$
     such that $x\in S_s$.
+    For $Q=\lbrack A,A')\times\lbrack B,B')$ and a point $x\in S_1$, with the two sides outside $Q$ dashed,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(3,3) \\ \wire (0,3), (0,0), (3,0) \\ \wire (3,0), (3,3), (0,3) : dashes \\ : point, red \at (1,3) \\ x : text, red \at (1,3.5) \\ Q : text \at (1.5,1.5) \\
+            S_0 : text \at (3.6,1.5) \\ S_1 : text \at (2.1,3.5) \\ S_2 : text \at (-.6,1.5) \\ S_3 : text \at (1.5,-.5) \\ A : text \at (0,-.5) \\ A' : text \at (3,-.5) \\ B : text \at (-.6,0) \\ B' : text \at (-.6,3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints}

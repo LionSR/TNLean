@@ -11,6 +11,11 @@ error. Hastings~\cite{Hastings2006Solving} approximates thermal states by
 matrix product operators; the statements and proofs of this section are for
 chains and are not taken from there.
 
+\begin{tntensors}
+    \tndeclare{V_0,V_3,V_4}{gate, blue, wide=3}
+    \tndeclare{V_1,V_2}{gate, orange, wide=3}
+\end{tntensors}
+
 \begin{lemma}[Cut ranks of an ordered product]
     \label{lem:ordered_product_cut_rank}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_ordered_prod_le}
@@ -25,7 +30,12 @@ chains and are not taken from there.
     Cut the chain before the site $k$. In the order of the product come first
     the factors with $jR+w\leq k$, which act on the left of the cut, then
     those with $jR<k<jR+w$, and last those with $jR\geq k$, which act on
-    the right of the cut. The products of the first and of the last factors
+    the right of the cut. For $R=1$, $w=3$, $n=5$ and $k=3$ on seven sites, $V_1$ and $V_2$ meet the cut:
+    \begin{tnmath}
+        \[ V_0V_1V_2V_3V_4 = \tn[gap=1.3]{ V_0 & & & | & | & | & | \\ | & V_1 & & & | & | & | \\ | & | & V_2 & & & | & | \\
+                | & | & | & V_3 & & & | \\ | & | & | & | & V_4 & & \\ k : cut \on (3.5,.4)..(3.5,5.6) } . \]
+    \end{tnmath}
+    The products of the first and of the last factors
     have operator Schmidt rank at most $1$. The product of the middle factors
     is supported on an interval of $2w$ sites, on one side of the cut at most
     $w$ of them, so its operator Schmidt rank is at most $q^{2w}$. The rank of

@@ -12,6 +12,9 @@ elementary segments select each other; see
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % Scoped statements only; all three released declarations independently reviewed.
 
+\begin{tntensors}
+    \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
+\end{tntensors}
 \begin{definition}[The selected opposing region]
     \label{def:area_law_selected_elementary_opponent}
     \lean{TNLean.PEPS.AreaLaw.Geometry.elementarySideOpponent}
@@ -45,6 +48,12 @@ elementary segments select each other; see
         e_i\cap\overline{Q_{\ell_h}(w)}
         \text{ contains two distinct points}.
     \end{align}
+    Here $P_{k,z}(i)=(h,w)$, and $e_i$ with its opposite direction is the half side $e_j$ of $w$ with $P_{h,w}(j)=(k,z)$. The cell
+    $(k,w')$ has two points in common with the upper side of $z$ and is selected there, while $(h,w)$ meets that side in one point only:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ : face, orange \face (4,-4)..(12,4) \\ : face, gray \face (0,4)..(4,8) \\ \wire (4,0), (4,-4), (12,-4), (12,4), (4,4) \\ \wire (0,4), (0,8), (4,8), (4,4) \\ \wire (3.7,.4), (3.7,3.6) : red, > \\ \wire (4.3,3.6), (4.3,.4) : red, > \\ e_i : text, red \at (3,2) \\ e_j : text, red \at (5.1,2) \\
+            {(k,z)} : text \at (1.4,2) \\ {(h,w)} : text \at (8.5,0) \\ {(k,w')} : text \at (2,6) \\ : point \at (4,0) \\ : point \at (4,4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unique_elementary_side_opponent,thm:area_law_elementary_side_boundary_geometry,thm:area_law_actual_elementary_side_matching,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell,thm:area_law_dyadic_closures}

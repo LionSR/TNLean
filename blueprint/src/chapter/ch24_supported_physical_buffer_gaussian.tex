@@ -55,6 +55,10 @@
     With $\partial R$ the nearest-neighbour edges meeting both $R$ and $R^c$,
     set $Z_R=\bigcup_{\{x,y\}\in\partial R}\{x,y\}$ and, for $\ell\ge0$,
     $B=N_\ell(a(Q)\cup a(Z_R))$ in the induced graph of $\Lambda$.
+    For $L=8$, $\ell=1$ and columns as $R$ (blue), $Q$ and $C_0$ (green), the edges of $\partial R$ are red and $B$ is framed:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, blue, pale \face (.5,.5)..(3.5,8.5) \\ : face, green, pale \face (5.5,.5)..(8.5,8.5) \\ \wire (x,1), (x,8) : gray \for x=1..8 \\ \wire (1,y), (3,y) : gray \for y=1..8 \\ \wire (4,y), (8,y) : gray \for y=1..8 \\ \wire (3,y), (4,y) : red, heavy \for y=1..8 \\ \wire (1.5,.3)..(6.5,8.7) : orange, heavy \\ : point, size=.3 \at (x,y) \for x=1..8, y=1..8 \\ R : text \at (1.5,9.3) \\ Q : text \at (4.5,9.3) \\ C_0 : text \at (7.5,9.3) \\ B : text \at (4,-.5) } \]
+    \end{tnmath}
 
     There is a differentiable path $U$ of unitaries supported on $B$ solving
     \begin{align}
@@ -118,6 +122,10 @@ on a finite domain $\Lambda$.
     a range-$R$ support $X$ \emph{crosses} $A$ if $X\cap A\ne\varnothing$ and
     $X\not\subseteq A$. Denote the union of all crossing supports by $Z_R(A)$,
     and set $v_R=1+2R(R+1)$, $\mu_R=2^{v_R-1}$, and $c_R=4\mu_R$.
+    For $R=2$ and $A$ the blue sites, the red support crosses $A$, the two gray ones do not, and $Z_2(A)$ consists of the orange sites:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : region, blue, pale, label=none, pad=.35 \on (1,1)..(4,4) \\ : region, red, label=none, pad=.3 \on (3,2)..(5,2), (4,1)..(4,3) \\ : region, gray, label=none, pad=.3 \on (1,4)..(3,4) \\ : region, gray, label=none, pad=.3 \on (6,1)..(7,2) \\ \wire (x,1), (x,4) : gray \for x=1..8 \\ \wire (1,y), (8,y) : gray \for y=1..4 \\ : point, size=.35 \at (x,y) \for x=1..8, y=1..4 \where x<3 or x>6 \\ : point, orange, size=.45 \at (x,y) \for x=3..6, y=1..4 \\ A : text \at (.2,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Crossing supports lie near both sides and are few]

@@ -17,6 +17,16 @@ endpoint set $Z$, the integer width $C_0$, and the fine exponents $\ell_k$.
     Suppose that $Z$ is nonempty and $C_0\ge2$. For every initial layer index
     $k_0$ and every $x\notin N_{k_0}$, there is a unique pair $(k,z)$
     with $k\ge k_0$, $z\in F_{k,\ell_k}$, and $x\in C_{\ell_k,z}$.
+    For one endpoint, $C_0=2$ and, in the picture, $t_{k_0}=2^{k_0}$ and $t_{k_0+1}=2^{k_0+1}$, the cell of $x$ (orange)
+    belongs to the layer $D_{k_0+1}$:
+    \begin{tnmath}
+        \[ \graph[gap=.5]{ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ : face, orange, strong \face (6,2)..(8,4) \\
+            \wire (x,-4), (x,-2) : gray \for x=-1..2 \\ \wire (x,3), (x,6) : gray \for x=-1..2 \\ \wire (-4,y), (-2,y) : gray \for y=-1..2 \\ \wire (3,y), (6,y) : gray \for y=-1..2 \\
+            \wire (x,-4), (x,6) : gray \for x={-3,-2,3,4,5} \\ \wire (-4,y), (6,y) : gray \for y={-3,-2,3,4,5} \\
+            \wire (x,-8), (x,-4) : gray \for x=-2..4..2 \\ \wire (x,6), (x,12) : gray \for x=-2..4..2 \\ \wire (-8,y), (-4,y) : gray \for y=-2..4..2 \\ \wire (6,y), (12,y) : gray \for y=-2..4..2 \\
+            \wire (x,-8), (x,12) : gray \for x={-6,-4,6,8,10} \\ \wire (-8,y), (12,y) : gray \for y={-6,-4,6,8,10} \\ \wire (-8,-8)..(12,12) : gray \\
+            : point, size=.35 \at (7.4,2.7) \\ x : note, right \on (7.4,2.7) \\ N_{k_0} : text \at (.5,.5) \\ D_{k_0} : note, left \on (-4,1.5) \\ D_{k_0+1} : note, left \on (-8,7) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unique_layer,thm:area_law_fine_layer_count,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales,thm:area_law_dyadic_indices}

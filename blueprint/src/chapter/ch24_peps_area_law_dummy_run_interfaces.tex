@@ -50,6 +50,14 @@ layer $k$.
     \begin{align}
         P_i\cap\overline{N_0}=e_i\cap\overline{N_0}.
     \end{align}
+    For a cell to the right of $N_0$ (red), a triangle over the left side has its whole base in common with
+    $\overline{N_0}$, and one over the upper side only a corner:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, red \face (-2,-1)..(0,4) \\ : face, blue \face (0,0), (0,3), (1.5,1.5) \\ \wire (0,-1), (0,0) \\ \wire (0,3), (0,4) \\ \wire (0,0), (3,0), (3,3), (0,3) \\ \wire (0,0), (3,3) \\ \wire (0,3), (3,0) \\ \wire (0,0), (0,3) : red, heavy \\ : point, red \at (0,3*y) \for y=0..1 \\
+            N_0 : text \at (-1.2,1.5) \\ P_i : text \at (.6,1.5) \\ e_i : text, red \at (-.4,2) } \qquad\qquad
+        \graph[gap=1.1]{ : face, red \face (-2,-1)..(0,4) \\ : face, blue \face (0,3), (3,3), (1.5,1.5) \\ \wire (0,-1), (0,4) \\ \wire (0,0), (3,0), (3,3), (0,3) \\ \wire (0,0), (3,3) \\ \wire (0,3), (3,0) \\ : point, red \at (0,3) \\
+            N_0 : text \at (-1.2,1.5) \\ P_i : text \at (1.5,2.4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_layer_disjoint,thm:area_law_cell_fan_cover,thm:area_law_fan_own_side_contact,thm:area_law_unsplit_side_endpoints}
@@ -73,6 +81,13 @@ layer $k$.
     a closed segment with distinct endpoints lies in both the run region
     and $\overline{N_0}$, then every constituent triangle of $R$ has label
     $k_0\ne k_0-1$ modulo two.
+    For even $k_0$, label $0$ blue and label $1$ orange, a belt cell in a corner of $N_0$, with a primary region of label $0$
+    above and the next belt cell on the right, has a run $R$ of three triangles with label $k_0$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, orange, pale \face (-2,-2), (4.5,-2), (4.5,0), (0,0), (0,4.5), (-2,4.5) \\ : face, blue, pale \face (0,3)..(4.5,4.5) \\ : face, blue \face (0,0), (3,0), (3,3), (1.5,1.5), (0,3) \\ : face, orange \face (0,3), (3,3), (1.5,1.5) \\
+            \wire (0,4.5), (0,2.4) \\ \wire (0,.6), (0,0), (4.5,0) \\ \wire (4.5,3), (0,3), (1.5,1.5), (3,3), (3,0) \\ \wire (0,0), (1.5,1.5), (3,0) : dashes, gray \\ \wire (0,.6), (0,2.4) : red, heavy \\ : point, size=.3, red \at (0,1.5+.9*s) \for s=-1,1 \\
+            N_0 : text \at (-1,-1) \\ k_0-1 : text \at (1.5,-1) \\ R : text \at (1.5,.7) \\ k_0 : text \at (2.4,1.5) \\ k_0+1 : text \at (1.5,2.5) \\ "primary region" : note, right \on (4.5,3.75) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_dummy_contact,thm:area_law_elementary_open_dummy_contact,thm:area_law_belt_fan_dummy_color,thm:area_law_fan_run_color}

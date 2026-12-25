@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+    \tndefine{\spanning}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy }
+\end{tntensors}
+
 \begin{lemma}[Vacancy in a horizontal two-plaquette block]
     \label{thm:peps_actual_horizontal_vacancy}
     \lean{TNLean.PEPS.regularWalkHolonomy_rightPlaquette_eq_one_iff_treeGauge,
@@ -7,6 +12,10 @@
     \uses{thm:peps_tree_gauge_transport}
     On a finite torus with periods $L_x\ge 4$ and $L_y\ge 3$, consider the translated $3\times 2$ block with its derived spanning path.
     As an auxiliary finite-torus criterion for SCP10 (Theorem~6.16, lines 2271--2305; see \cite{gap:rmp_peps_quantum_double_g_isometry} for the braid), for any ordered bond assignment $u$ (including across both periodic seams), the right plaquette holonomy satisfies $H_R(u)=1$ if and only if the middle upward chord residual in the root-normalized tree gauge $k_u$ satisfies $\omega_{\mathrm{mid}}(u)=1$.
+    The path is drawn in thick lines, the plaquette of $H_R(u)$ in orange:
+    \begin{tnmath}
+        \[ \graph[gap=3]{ : face, orange \face (1,0)..(2,1) \\ \spanning \\ \wire (0,0), (0,1) \\ \omega_{\mathrm{mid}}(u) : left \wire (1,0), (1,1) : red, heavy, > \\ \sixsites \\ "$H_R(u)$" \at (1.5,.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Since the other three edges of the right plaquette lie in the spanning path, Lemma~\ref{thm:peps_tree_gauge_transport} reduces $H_R(u)=1$ to $\omega_{\mathrm{mid}}(u)=1$, with directed traversal preserving the seam sorting convention.

@@ -28,6 +28,12 @@ uniformly in the aspect ratio of the rectangle.
     Dilation adds $2j$ to each, so their maximum also increases by $2j$.
 \end{proof}
 
+For $Q=([3,10]\times[3,4])\cap\mathbb Z^2$, $s=8$, $j=L=3$ and $K=1$ the selected squares of $S_j$ are $N_1=18$ squares of side $2$ (orange)
+and $N_0=24$ of side $1$ (white):
+\begin{tnmath}
+    \[ \graph[gap=.8]{ : face, orange \face p..p+(2,2) \for p={(0,0),(0,2),(0,4),(0,6),(2,0),(2,6),(4,0),(4,6),(6,0),(6,6),(8,0),(8,6),(10,0),(10,6),(12,0),(12,2),(12,4),(12,6)} \\ : face, gray \face (3,3)..(11,5) \\ \wire p..p+(2,2) \for p={(0,0),(0,2),(0,4),(0,6),(2,0),(2,6),(4,0),(4,6),(6,0),(6,6),(8,0),(8,6),(10,0),(10,6),(12,0),(12,2),(12,4),(12,6)} \\
+        \wire p..p+(1,1) \for p={(2,2),(2,3),(2,4),(2,5),(3,2),(3,5),(4,2),(4,5),(5,2),(5,5),(6,2),(6,5),(7,2),(7,5),(8,2),(8,5),(9,2),(9,5),(10,2),(10,5),(11,2),(11,3),(11,4),(11,5)} \\ Q : text \at (7,4) \\ s : span, below, pad=0 \on (3,0)..(11,0) \\ j : span, left, pad=0 \on (0,5)..(0,8) } \]
+\end{tnmath}
 \begin{lemma}[Selected rectangle shell squares at the cap]
     \label{thm:area_law_rectangle_shell_cap_count}
     \lean{ManyBody.IntRect.card_cappedDyadicPartition_shell_at_cap_le}

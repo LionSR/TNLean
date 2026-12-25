@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[The rectangular PEPS area law]%
     \label{thm:peps_torus_entanglement_bound}
     \lean{TNLean.PEPS.entropy_torusRectangle_le_perimeter,
@@ -16,7 +20,14 @@
     $S(\rho_R)\le4L\log D$, the PEPS area-law bound in
     \cite[Section II.A.3]{Cirac2021Matrix}. The tensors may vary from site
     to site. Empty rectangles and rectangles spanning a full coordinate
-    period are included. We use the convention $\log0=0$;
+    period are included. The crossing bonds (red) of a rectangle with $w=3$, $h=2$, and of one with $w=6$, $h=2$ that spans
+    the horizontal period and has only $2w$ of them:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{4} \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 }
+            \qquad
+            \tn[lattice, periodic=xy, gap=1.2]{ : region, blue, label=none \on (1,2)..(6,3) \\ \sites{6}{4} \\ \wire (x,3)--(x,4) : red, heavy \for x=1..6 \\ \wire (x,1)--(x,2) : red, heavy \for x=1..6 } \]
+    \end{tnmath}
+    We use the convention $\log0=0$;
     a nonzero PEPS permits $D=0$ here only when no bond crosses
     the cut.
     The period restriction of the finite simple-torus model is recorded in

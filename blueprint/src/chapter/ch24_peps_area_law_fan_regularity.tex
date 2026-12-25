@@ -28,6 +28,11 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     two edge vectors are linearly independent and span the plane, and
     the three vertices affinely span $\mathbb R^2$. Their convex hull
     consequently has nonempty interior.
+    For an undivided side and for half of a side the vectors and the determinant are
+    \begin{tnmath}
+        \[ \graph[gap=1, caption="$\det=2^{2\ell}/2$"]{ \wire (-2,-2)..(2,2) \\ : face, blue \face (0,0), (2,-2), (2,2) \\ \wire (0,0), (2,-2) : red, heavy, -> \\ \wire (0,0), (2,2) : red, heavy, -> \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ a_e : text \at (2.6,-2) \\ b_e : text \at (2.6,2) } \qquad\qquad
+        \graph[gap=1, caption="$\det=2^{2\ell}/4$"]{ \wire (-2,-2)..(2,2) \\ : face, blue \face (0,0), (2,0), (2,2) \\ \wire (0,0), (2,0) : red, heavy, -> \\ \wire (0,0), (2,2) : red, heavy, -> \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ a_e : text \at (2.6,0) \\ b_e : text \at (2.6,2) } \]
+    \end{tnmath}
 
     The convex hull of these finitely many vertices is closed. A convex
     set with nonempty interior has the same closure as its interior,

@@ -14,7 +14,14 @@
         \cap X_R & =\varnothing.
         \label{eq:peps_integer_lift_collar}
     \end{align}
-    Both conclusions hold for the same integer lift. This is an
+    Both conclusions hold for the same integer lift. For a region of four sites on the $5\times4$ torus that meets the vertical
+    seam, the lift and its collar (blue) are
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ : gray \face (.5,1.5)..(2.5,2.5) \\ : gray \face (4.5,1.5)..(5.5,3.5) \\ : site, dot, gray, label=none \for x=1..5, y=1..4 }
+            \qquad\xrightarrow{\ L\ }\qquad
+            \graph[gap=1.2]{ : region, blue, sharp, pad=0, label=none \on (3.75,.75)..(8.25,3.25), (3.75,.75)..(6.25,4.25) \\ : gray \face (4.5,1.5)..(7.5,2.5) \\ : gray \face (4.5,2.5)..(5.5,3.5) \\ : dot, gray \at (5,2), (6,2), (7,2), (5,3) } \]
+    \end{tnmath}
+    This is an
     auxiliary geometric consequence for the block decomposition in
     \cite[Theorem~6.9]{Schuch2010PEPS}, local source lines 1935--1990.
 \end{lemma}

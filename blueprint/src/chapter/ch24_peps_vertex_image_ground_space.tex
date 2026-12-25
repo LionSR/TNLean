@@ -1,6 +1,12 @@
 \section{The common one-site image space}%
 \label{sec:peps_vertex_image_ground_space}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3}{gate, gray, down[heavy]}
+    \tndeclare{L_1,L_2,L_3}{gate, blue, up[heavy]}
+    \tndeclare{\psi}{state, orange, wide=3}
+\end{tntensors}
+
 \begin{definition}[One-site image conditions]%
     \label{def:peps_vertex_image_ground_space}
     \lean{TNLean.PEPS.oneVertexPhysicalFamily,
@@ -53,6 +59,10 @@
     \[
         \psi=T_A\Bigl(\bigotimes_v L_v\Bigr)\psi.
     \]
+    For three vertices, with $\mathcal V_v$ on the thick lines,
+    \begin{tnmath}
+        \[ \tn{ \psi & & } = \tn{ A_1 & A_2 & A_3 \\ L_1 & L_2 & L_3 \\ \psi & & }\,. \]
+    \end{tnmath}
     This assertion holds for an arbitrary finite graph. It identifies
     the product site image, before imposing virtual bond constraints;
     it does not assert uniqueness of a PEPS parent ground state.

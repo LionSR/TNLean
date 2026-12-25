@@ -1,6 +1,12 @@
 \subsection{Physical changes on the site images}
 \label{sec:peps_range_parent_transport}
 
+\begin{tntensors}
+    \tndeclare{F_1,F_2}{gate, yellow}
+    \tndeclare{L_1,L_2}{gate, blue}
+    \tndeclare{A_1,A_2}{mps, gray}
+\end{tntensors}
+
 Fix a finite simple graph with ordered vertices $V$, site maps $A_v:\mathcal V_v\to\mathbb C^d$, linear maps $F_v:\mathbb C^d\to\mathbb C^e$, and $B_v=F_vA_v$ (\cite[Definition~5.1]{Schuch2010PEPS}).
 Write $\mathcal G_S(A)=\operatorname{im}\mathcal C_S(A)$ for the open-region range, $\mathcal P_{\mathcal R}(A)$ for the common parent space of $\mathcal R=(R_i)_{i\in\mathcal I}$, $F_S=\bigotimes_{v\in S}F_v$, and $F_{\mathrm{all}}=\bigotimes_{v\in V}F_v$.
 
@@ -32,6 +38,10 @@ Write $\mathcal G_S(A)=\operatorname{im}\mathcal C_S(A)$ for the open-region ran
         =\mathcal C_S(LB)\theta
         =\mathcal C_S(A)\theta. \notag
     \end{align}
+    For two sites, with the crossing bonds at the sides,
+    \begin{tnmath}
+        \[ \tn{ L_1 & L_2 \\ F_1 & F_2 \\ A_1 : left[heavy] & A_2 : right[heavy] } = \tn{ A_1 : left[heavy] & A_2 : right[heavy] }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Product maps fixing all site slices]%

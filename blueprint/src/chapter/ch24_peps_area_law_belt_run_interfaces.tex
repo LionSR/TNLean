@@ -4,6 +4,11 @@
 The local perimeter labels in \cite[Section~11]{OpenAI2026AreaLaw}
 determine the family labels along positive-length shared boundary segments
 between the resulting regions.
+\begin{tntensors}
+    \tndefine{\triangles}[2]{ : face, orange \face (#1,3), (#1+3,3), (#1+1.5,1.5) \\ : face, orange \face (#1,0), (#1+3,0), (#1+1.5,1.5) \\ : face, blue \face (#1+3,0), (#1+3,3), (#1+1.5,1.5) \\
+        : face, #2 \face (#1,0), (#1,3), (#1+1.5,1.5) }
+    \tndefine{\cell}[1]{ \wire (#1,0), (#1+3,0), (#1+3,3), (#1,3), (#1,0) }
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 212--218 and 299--323,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -22,6 +27,12 @@ between the resulting regions.
     the run region of $R$ and the primary birth region of index $J$ at
     layer $h$. Then $J$ is a retained primary index at layer $h$, and every
     triangle of $R$ has label $h+1\ne h\pmod2$.
+    Label $0$ is blue and label $1$ orange. For $h$ even, a run $R$ of three triangles and the
+    primary region (dashed: its fine cells) on the other side of $[u,v]$,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue, pale \face (-3,3)..(6,6) \\ \triangles{0}{orange} \\ \wire (3*x,3), (3*x,6) : dashes, gray \for x=0..1 \\ \cell{0} \\ \wire (3,0), (1.5,1.5), (3,3) \\ \wire (.6,3), (2.4,3) : red, heavy \\ : point, red, size=.3 \at (1.5+.9*s,3) \for s=-1,1 \\
+            u : text \at (2.4,3.5) \\ v : text \at (.6,3.5) \\ R : text \at (.9,1.5) \\ h+1 : text \at (1.5,.5) \\ h : text \at (1.5,4.6) \\ "primary region $J$" : note, right \on (6,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_fine_cell_cover,thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_nonbelt_color,thm:area_law_fan_run_color}
@@ -48,6 +59,11 @@ between the resulting regions.
     If a nondegenerate closed segment $[u,v]$ with $u\ne v$ lies in both
     run regions, then the triangles of $R$ and the triangles of $T$ carry
     opposite labels in $\mathbb Z/2\mathbb Z$.
+    For two belt cells of one size, $R$ a single triangle and $T$ three triangles,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ \triangles{0}{blue} \\ \triangles{3}{orange} \\ \wire (0,0), (3,3) \\ \wire (0,3), (3,0) \\ \wire (6,0), (4.5,1.5), (6,3) \\ \cell{0} \\ \cell{3} \\ \wire (3,.6), (3,2.4) : red, heavy \\ : point, red, size=.3 \at (3,1.5+.9*s) \for s=-1,1 \\
+            u : text \at (3.3,.8) \\ v : text \at (3.3,2.2) \\ R : text \at (2.25,1.5) \\ T : text \at (4,1.5) \\ (k,z) : note, left \on (0,1.5) \\ (h,w) : note, right \on (6,1.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_contact_colors,thm:area_law_fan_run_color,thm:area_law_cell_fan_cover}

@@ -19,6 +19,11 @@ $\|B\|=\sup_{\|\psi\|_2\le1}\|B\psi\|_2$.
 For physical operators $U$, write $\widehat U=U\otimes\mathbb 1_{\mathcal K}$,
 and use $[A,B]=AB-BA$.
 
+\begin{tntensors}
+    \tndeclare{U}{matrix, blue}
+    \tndeclare{B}{block, gray, tall=3, left, right}
+\end{tntensors}
+
 \subsection{The on-site unitary supremum}
 
 \begin{definition}[Oscillation at a physical site]
@@ -33,7 +38,10 @@ and use $[A,B]=AB-BA$.
         U\in\mathcal A_{\{y\}},\ U^\dagger U=UU^\dagger=\mathbb 1\bigr\},
         \label{eq:qc_osc_supremum}
     \end{align}
-    where every test unitary acts as the identity on the spectator.
+    where every test unitary acts as the identity on the spectator:
+    \begin{tnmath}
+        \[ [\widehat U,B] = \tn[left={y,I\setminus\{y\},\mathcal K}]{ U & B \\ - & \\ - & } - \tn[left={y,I\setminus\{y\},\mathcal K}]{ B & U \\ & - \\ & - }. \]
+    \end{tnmath}
     This is~\cite[``Oscillation at a physical site'']{QICLean2026Blueprint}.
 \end{definition}
 
@@ -55,7 +63,11 @@ means using $K=I\setminus Q$.
     $\mathcal K=\C^J$, so that $\mathcal H\otimes\mathcal K$ is the space of
     the sites $I\sqcup\{\ast\}$. Define $E_K^{\mathcal K}=E_{K\cup\{\ast\}}$,
     the normalized partial-trace expectation of this system onto the retained
-    physical sites and the spectator site.
+    physical sites and the spectator site: for $Q=I\setminus K$,
+    \begin{tnmath}
+        \[ E_K^{\mathcal K}(B) = \frac1{q^{|Q|}}\;\tn[up={K,\mathcal K,Q}, down={K,\mathcal K,Q}]{ | & | & \ulcorner & \urcorner & | \\
+                B : gate, gray, wide=3, tall=1, left=none, right=none & & & | & | \\ | & | & \llcorner & \lrcorner & | }. \]
+    \end{tnmath}
     This is~\cite[``Site expectation with a spectator'']{QICLean2026Blueprint}.
 \end{definition}
 

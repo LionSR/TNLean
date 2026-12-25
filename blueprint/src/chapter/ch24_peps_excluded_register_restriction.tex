@@ -1,5 +1,11 @@
 \subsection{Restrictions with excluded registers}
 
+\begin{tntensors}
+    \tndeclare{L_p,M_p}{gate, blue}
+    \tndeclare{L_q,M_q}{gate, orange}
+    \tndeclare{L_r,M_r}{gate, gray}
+\end{tntensors}
+
 For party label sets $P,Q$, an ordered finite register list $\ell$ (each register consisting of an owner and a complex inner product space) has right-associated tensor memory $\mathcal H_\ell$ with terminal factor $\C$ ($\mathcal H_\varnothing=\C$; Definition~\ref{def:peps_party_registers}).
 For a selection $s:Q\to\{0,1\}$ with $A=\{p\in Q:s(p)=1\}$ (Definition~\ref{def:peps_party_partition}), let $\ell|_A$ be the ordered sublist with owners in $A$.
 
@@ -18,6 +24,10 @@ These register-selection identities underlie \cite[proof of Theorem~5.2]{OpenAI2
         (W|_A)|_B=W|_B.
         \label{eq:peps_nested_party_restrictions}
     \end{align}
+    For local maps of three parties with one exchange, $A=\{p,q\}$ and $B=\{p\}$,
+    \begin{tnmath}
+        \[ W=\tn{ M_p & M_r & M_q \\ | & \times & \\ L_p & L_q & L_r }\,,\qquad W|_A=\tn{ M_p & M_q \\ | & | \\ L_p & L_q }\,,\qquad W|_B=\tn{ M_p \\ | \\ L_p }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

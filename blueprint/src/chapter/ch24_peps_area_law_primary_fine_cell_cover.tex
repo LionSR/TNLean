@@ -25,6 +25,13 @@ into a finite union of closed non-belt fine cells.
         =\bigcup_{\substack{z\in F_{k,\ell}\setminus\mathcal B \\j(z)=J}}
         \overline{Q_\ell(z)}.
     \end{align}
+    In the example $m=4$, $a=b=1$ and $J=(0,0)$, the interior $U_J$ is outlined in red, the belt cells are gray and
+    $D_k$ is the complement of $N_k$ (light red) in the window. The five blue cells are those with $j(z)=J$ outside $\mathcal B$:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, gray \face (1,y)..(2,y+1) \for y=4..6 \\ : face, gray \face (x,5)..(x+1,6) \for x=0..7 \where x!=1 \\ : face, gray \face (5,y)..(6,y+1) \for y=0..6 \where y!=5 \\ : face, gray \face (x,1)..(x+1,2) \for x=4..7 \where x!=5 \\ : face, red, pale \face (0,0)..(4,4) \\
+            : face, blue \face (x,y)..(x+1,y+1) \for x=2..4, y=2..4 \where x=4 or y=4 \\ \wire (x,0), (x,4) : gray \for x=5..8 \\ \wire (x,4), (x,7) : gray \for x=0..8 \\ \wire (4,y), (8,y) : gray \for y=0..3 \\ \wire (0,y), (8,y) : gray \for y=4..7 \\ \wire (4,0), (4,4) : gray \\
+            \wire (2,2)..(5,5) : red, heavy \\ U_J : text, red \at (3,3) \\ N_k : text \at (1,1) \\ a : text \at (1.5,7.45) \\ a+m : text \at (5.5,7.45) \\ b+m : note, right \on (8,5.5) \\ b : note, right \on (8,1.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_nonbelt_primary_containment,thm:area_law_fine_layer_count}

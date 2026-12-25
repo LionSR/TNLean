@@ -53,7 +53,12 @@
     \begin{align*}
         g_{\sigma(S_i)} & =U\bigl(F_R\widehat{D(A_i^{\mathrm h})}F_R^*\bigr)U^*.
     \end{align*}
-    At every other admissible support the term is zero. Its sum is exactly
+    For four sites on a line, two of them in $R$, the edge terms of the two replicas are, before and after the exchange $F_R$ of the
+    replicas on $R$ (blue),
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ : region, blue, label=none, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\qquad\longmapsto\qquad \graph[gap=1.5]{ : region, blue, label=none, pad=.3 \on (1,1)..(2,2) \\ \wire (1,y), (2,y) \for y=1..2 \\ \wire (3,y), (4,y) \for y=1..2 \\ \wire (2,y), (3,3-y) : red, heavy \for y=1..2 \\ : dot, gray \at (x,y) \for x=1..4, y=1..2 }\,, \]
+    \end{tnmath}
+    so only the terms at the edges that leave $R$ change. At every other admissible support the term is zero. The sum is exactly
     \begin{align*}
         H_g & =U\bigl(F_R\widehat{D(H)}F_R^*\bigr)U^*.
     \end{align*}

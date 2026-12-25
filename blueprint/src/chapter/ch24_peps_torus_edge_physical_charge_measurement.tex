@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Native bond supporting a charge]
     \label{def:peps_torus_edge_physical_charge_measurement}
     \lean{TNLean.PEPS.torusChargeMeasurementEdge}
@@ -6,7 +10,11 @@
     On a finite simple torus, the measured two-site region consists of the
     ordered endpoints of either the right edge or the up edge of a native
     vertex $v$, with diagonal insertion $\chi(pk)$ on this shared bond,
-    including bonds that cross either coordinate seam.
+    including bonds that cross either coordinate seam. A right edge, an up edge, and a right edge across the seam, each with
+    its two sites (orange) and the insertion (yellow):
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.4]{ : region, orange, label=none \on (2,3)..(3,3) \\ : region, orange, label=none \on (4,1)..(4,2) \\ : region, orange, label=none \on (1,1) \\ : region, orange, label=none \on (6,1) \\ \sites{6}{4} \\ : matrix, dot, yellow, label=none \at (2.5,3) \\ : matrix, dot, yellow, label=none \at (4,1.5) \\ : matrix, dot, yellow, label=none \at (6.5,1) \\ - \at (6.5,y) \for y=2..4 \\ "$v$" \at (1.55,3.35) \\ "$v'$" \at (3.5,1.4) \\ "$v''$" \at (5.5,1.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nonzero native two-spin charged columns]

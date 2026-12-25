@@ -1,5 +1,9 @@
 \section{Periodic trace presentations of the common middle family}
 
+\begin{tntensors}
+    \tndeclare{T_{r,0},T_{r,1},T_{r,|J|-1}}{mpo, gray}
+\end{tntensors}
+
 \begin{lemma}[Periodic trace presentations of a common polynomial family]
     \label{thm:physical_aeval_periodic_middle_family}
     \lean{TNLean.MPS.AreaLaw.TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator}
@@ -18,7 +22,11 @@
         \label{eq:physical_periodic_middle_trace}
     \end{align}
     Here $j_0<\cdots<j_{|J|-1}$ enumerate $J$, and
-    $\sigma,\tau\in\mathcal C(J)$. The same matrices $W_r$ keep the count
+    $\sigma,\tau\in\mathcal C(J)$. With bonds of dimension $\chi$,
+    \begin{tnmath}
+        \[ W_r = \tn[trace, up={\sigma_{j_0},\sigma_{j_1},\sigma_{j_{|J|-1}}}, down={\tau_{j_0},\tau_{j_1},\tau_{j_{|J|-1}}}]{ T_{r,0} & T_{r,1} & \cdots & T_{r,|J|-1} } . \]
+    \end{tnmath}
+    The same matrices $W_r$ keep the count
     $N\le D^2$, the open-boundary bond bound $\chi$ and the decomposition of
     $P(H)$ for every supported exterior pair $P_L,P_R$ and every polynomial
     $P\in\C[X]$ of natural degree at most $k$. In particular the trace

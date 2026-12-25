@@ -11,6 +11,9 @@ a point in $\mathbb Z^2$ supplies nonemptiness (templates are used only for
 regions meeting the cut $A\subseteq\mathbb Z^2$), and replacements assume
 $S_*\ge1$; both restrictions are recorded
 in~\cite{gap:arealaw2d_belt_replacement_template_scope}.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, lines 731--740, with the fan runs of lines
 % 299--318, the replacement instructions of lines 393--417 and the order of
@@ -37,6 +40,15 @@ in~\cite{gap:arealaw2d_belt_replacement_template_scope}.
     in the run graphs (Definition~\ref{def:area_law_fan_runs}) and the union of
     indexed triangles are preserved under $\phi$.
 \end{proof}
+A run of five triangles, with angle $225^\circ$, and its image $B$ under $\phi$ for $\ell=3$; the points of
+$T=B\cap\mathbb Z^2$ are blue, the other lattice points gray:
+\begin{tnmath}
+    \[ \graph[gap=2.4]{ : face, orange \face (0,0), u(k), u(k+1) \for k=0..4 \\ \wire (0,0), u(k) : gray \for k=1..4 \\ \wire (-1,-1)..(1,1) \\ \wire (1,0), (0,0), (-1,-1) : heavy \\ : point \at (0,0) \\
+        0 : text \at (.12,-.25) \\ [-1,1]^2 : note, below \on (0,-1) } \quad\xrightarrow{\ \phi(x)=c+4x\ }\quad
+    \graph[gap=.95]{ : face, orange \face (4.3,4.6), (4.3,4.6)+4*u(k), (4.3,4.6)+4*u(k+1) \for k=0..4 \\ \wire (.3,.6)..(8.3,8.6) \\ \wire (8.3,4.6), (4.3,4.6), (.3,.6) : heavy \\
+        : point, blue, size=.35 \at (x,y) \for x=1..8, y=1..8 \where y>4.6 or (x<4.3 and x-y<-.3) \\ : point, gray, size=.25 \at (x,y) \for x=1..8, y=1..8 \where y<4.6 and (x>4.3 or x-y>-.3) \\
+        : point \at (4.3,4.6) \\ 8 : span, below, pad=0 \on (.3,.6)..(8.3,.6) } \]
+\end{tnmath}
 
 \begin{lemma}[Templates of initial belt tiles]
     \label{thm:area_law_belt_templates}

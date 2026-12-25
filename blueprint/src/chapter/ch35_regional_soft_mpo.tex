@@ -8,6 +8,12 @@ operator approximation applies to any finite family of label sets. It
 retains the independent scale and Taylor order, the regional lower energies,
 and an exact real scalar shift.
 
+\begin{tntensors}
+    \tndeclare{K_0,K_1,K_2}{mpo, gray}
+    \tndeclare{B^0_0,B^0_1,B^0_2,B^1_0,B^1_1,B^1_2}{mpo, blue}
+    \tndeclare{T_0,T_1,T_2}{mpo, gray, bond[blue,heavy]}
+\end{tntensors}
+
 \begin{lemma}[An actual Hermitian approximation to regional soft replacements]
     \label{lem:regional_soft_hermitian_mpo}
     \lean{TNLean.MPS.AreaLaw.exists_regional_softTruncations_hermitian_mpo_of_accuracy}
@@ -44,6 +50,12 @@ and an exact real scalar shift.
     and bond $D_0+(m+1)r^2q^r$. Construct its Hermitian part with twice
     this bond and the same error. Combine all these Hermitian operators
     by diagonal blocks, and represent $(1-s)H+zI$ exactly with bond $D_0$.
+    For $s=2$ and $N+1=3$, with the tensors $K_v$ of $(1-s)H+zI$ and $B^j_v$ of the approximation to $F_j$,
+    the blocks $T_v=K_v\oplus B^0_v\oplus B^1_v$ give
+    \begin{tnmath}
+        \[ T = \tn[trace]{ T_0 & T_1 & T_2 } = \tn[trace]{ K_0 & K_1 & K_2 }
+            + \tn[trace]{ B^0_0 & B^0_1 & B^0_2 } + \tn[trace]{ B^1_0 & B^1_1 & B^1_2 } . \]
+    \end{tnmath}
     The identity
     \begin{align}
         G=(1-s)H+zI+\sum_j F_j

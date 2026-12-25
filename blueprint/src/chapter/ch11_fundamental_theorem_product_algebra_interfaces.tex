@@ -10,8 +10,14 @@ product-algebra isomorphisms, preserving the dimensions of matched blocks.
     \lean{TwoSidedIdeal.blockComponentMap_bijective}
     \leanok
 
-    For a ring equivalence between products of full matrix algebras, the map
-    induced between each pair of matched components is bijective.
+    For a ring equivalence $T$ between products of full matrix algebras, the map
+    $T_k$ induced between each pair of matched components is bijective:
+    \begin{tnmath}
+        \[ \diagram{ \MN{D_k} & \prod_j\MN{D_j} \\ \MN{D'_{\sigma(k)}} & \prod_j\MN{D'_j} \\
+                \iota_k \wire (1,2), (2,2) \\ T \wire (2,2), (2,1) \\ \pi_{\sigma(k)} : below \wire (2,1), (1,1) \\ T_k \wire (1,2), (1,1) } \]
+    \end{tnmath}
+    where $\iota_k$ is the inclusion of the $k$-th summand, $\sigma(k)$ the summand matched with it, and $\pi_{\sigma(k)}$ the
+    projection onto that summand.
 \end{lemma}
 
 \begin{proof}\leanok

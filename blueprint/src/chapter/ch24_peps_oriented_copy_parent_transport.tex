@@ -1,6 +1,11 @@
 \section{Oriented multiplicity and physical maps}
 \label{sec:peps_oriented_copy_parent_transport}
 
+\begin{tntensors}
+    \tndeclare{F_m}{gate, yellow, wide=3, up_2=none, down_2=none}
+    \tndeclare{M^{\mathsf T},N^{\mathsf T}}{matrix, gray}
+\end{tntensors}
+
 Let $D=\bigoplus_iD_i$ and $D^{(m)}=\bigoplus_i(D_i\otimes1_{m_i})$ for representations $D_i$ on $\C^{d_i}$ and multiplicities $m_i>0$ (not necessarily equal to $d_i$). Set $W_m=\bigoplus_i m_i^{1/4}1_{d_i}$, $A_m=A^{D,W_m,o}$, and $B_m=A^{D^{(m)},1,o}$, with endpoint alphabets $X=\coprod_i\{0,\ldots,d_i-1\}$ and $Y=\coprod_i(\{0,\ldots,d_i-1\}\times\{0,\ldots,m_i-1\})$. Write $\pi(i,a,u)=(i,a)$ and $\alpha(y,z)=m_i^{-1/2}$ when $y=(i,a,u),z=(i,b,u)$ share $(i,u)$ ($0$ otherwise); as in \cite[Section~7]{Schuch2010PEPS}, the bond map $F_m$ sends $(i,a;i,b)\mapsto m_i^{-1/2}\sum_u(i,a,u;i,b,u)$ and vanishes on distinct sectors.
 
 \subsection{Copy maps on open oriented regions}
@@ -12,6 +17,9 @@ Let $D=\bigoplus_iD_i$ and $D^{(m)}=\bigoplus_i(D_i\otimes1_{m_i})$ for represen
     \leanok
     \uses{thm:peps_full_multiplicity_bond_map}
     For any matrices $M_i$, set $M=\bigoplus_i\sqrt{m_i}M_i$ and $N=\bigoplus_i(M_i\otimes1_{m_i})$ (over arbitrary finite nonempty copy sets of size $m_i$). Then $F_m\operatorname{vec}(M^T)=\operatorname{vec}(N^T)$ and $F_m^\dagger\operatorname{vec}(N^T)=\operatorname{vec}(M^T)$.
+    \begin{tnmath}
+        \[ \tn{ F_m & & \\ \llcorner & M^{\mathsf T} & \lrcorner } = \tn{ \llcorner & N^{\mathsf T} & \lrcorner } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_full_multiplicity_bond_map}

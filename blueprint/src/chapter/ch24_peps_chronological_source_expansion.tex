@@ -1,5 +1,11 @@
 \section{Chronological partial source expansions}
 
+\begin{tntensors}
+    \tndeclare{G_1}{gate, blue, wide=2}
+    \tndeclare{G_2,G_3}{gate, gray, wide=2}
+    \tndeclare{M_{1,\xi}}{gate, orange, wide=2}
+\end{tntensors}
+
 We follow the chronological expansion in
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 342--434. Each gate has its own
@@ -81,6 +87,11 @@ the subsequent separation and second-moment arguments.
     and grouping exterior owners via Definition~\ref{def:peps_affected_owner})
     with coefficient $c_\xi=\prod_{g\in\mathcal G_{\mathcal A}}c_{g,\xi_g}$ and
     weighted sum $\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi$.
+    For four parties, gates $G_1$ on $\{1,2\}$, $G_2$ on $\{3,4\}$ and $G_3$ on $\{2,3\}$ in this order, read from below upwards, and $\mathcal A=\{1\}$,
+    only $G_1=\sum_{\xi}c_{1,\xi}M_{1,\xi}$ is replaced, and the three exterior parties have one owner:
+    \begin{tnmath}
+        \[ W=\tn{ | & G_3 & & | \\ G_1 & & G_2 & }\,,\qquad W_\xi=\tn{ : region, blue, label=none \on (2,1)..(4,2) \\ | & G_3 & & | \\ M_{1,\xi} & & G_2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Allowed partial branches and their retained sources]

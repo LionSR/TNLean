@@ -22,6 +22,12 @@ Coincident points contribute only once to the union.
          & =\left\{o+t\left(z+\frac e2\right):
         e\in\{0,1,2\}^2\right\}.
     \end{align}
+    Beside the marks stand the values of $e$:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0)..(4,4) \\ \wire (0,0)..(4,4) \\ : point, red \at (2*x,2*y) \for x=0..2, y=0..2 \\
+            {(x,2)} : text \at (2*x,4.5) \for x=0..2 \\ {(0,y)} : text \at (-.7,2*y) \for y=0..1 \\ {(1,1)} : text \at (2,2.5) \\ {(2,y)} : text \at (4.7,2*y) \for y=0..1 \\ {(1,0)} : text \at (2,-.5) \\
+            t : span, below, pad=0 \on (0,-.8)..(4,-.8) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[The union of cell marks]
@@ -33,6 +39,11 @@ Coincident points contribute only once to the union.
     \begin{align}
         M_\ell(F) & =\bigcup_{z\in F}M_{\ell,z}.
     \end{align}
+    For three cells the union has $21<9\cdot3$ points, since those on a common side coincide:
+    \begin{tnmath}
+        \[ \graph{ : face, blue \face p..p+(2,2) \for p={(0,0),(2,0),(2,2)} \\ \wire (0,0), (4,0), (4,4), (2,4), (2,2), (0,2), (0,0) \\ \wire (2,0), (2,2), (4,2) \\ : point, red \at (x,y) \for x=0..4, y=0..4 \where y<3 or x>1 \\
+            z : text \at (.5,1.5) \\ z+(1,0) : note, right \on (4,1) \\ z+(1,1) : note, right \on (4,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Marks lie in their closed cell]

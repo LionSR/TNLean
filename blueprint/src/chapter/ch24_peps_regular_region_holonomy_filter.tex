@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndefine{\regionwith}{ \wire (0,0), (2,0), (2,2), (0,2), (0,0) \\ \wire (1,0), (1,2) \\ \wire (0,1), (2,1) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 }
+    \tndefine{\walk}{ \wire (0,0), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \wire (1,1), (1,2) : red, heavy, > \\ \wire (1,2), (0,2) : red, heavy, > \\ \wire (0,2), (0,1) : red, heavy, > \\ \wire (0,1), (0,0) : red, heavy, > }
+    \tndefine{\ninesites}{ : dot, gray \at (x,y) \for x=0..2, y=0..2 }
+    \tndefine{\inserted}{ : dot, orange \at (x+.5,y) \for x=0..1, y=0..2 \\ : dot, orange \at (x,y+.5) \for x=0..2, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Linear identity-holonomy filter]%
     \label{lem:peps_regular_region_holonomy_filter}
     \lean{TNLean.PEPS.exists_regularClosedWalkIdentityFilter,
@@ -9,7 +16,11 @@
     is a physical linear operator $Q$ on $R$ which fixes the
     original regional ground space. On a regional ground vector
     with inserted bonds $u$, it acts as the identity if the
-    holonomy around $p$ is the identity, and as zero otherwise.
+    holonomy around $p$ is the identity, and as zero otherwise. For nine sites, with $u$ in orange and $p$ in red,
+    \begin{tnmath}
+        \[ Q\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }
+            \;=\;\mathbf1_{\operatorname{hol}_u(p)=1}\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }\,. \]
+    \end{tnmath}
 
     Extended by the identity outside $R$, the same operator fixes
     every global vector satisfying the original regional parent

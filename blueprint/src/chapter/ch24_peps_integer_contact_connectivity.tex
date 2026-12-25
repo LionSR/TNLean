@@ -7,6 +7,11 @@
     distinct $a,b$ are adjacent when $|a_1-b_1|\leq1$ and
     $|a_2-b_2|\leq1$. Thus shared corners, as well as shared sides,
     are retained.
+    For $A=\{(0,0),(1,0),(2,1),(3,1),(3,2),(4,3)\}$ the union of the squares is simply connected and the contact graph (red) is
+    connected, although nearest neighbors alone leave three components:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ : face, blue \face p-(.5,.5)..p+(.5,.5) \for p={(0,0),(1,0),(2,1),(3,1),(3,2),(4,3)} \\ \wire p-(.5,.5)..p+(.5,.5) \for p={(0,0),(1,0),(2,1),(3,1),(3,2),(4,3)} \\ \wire (0,0), (1,0), (2,1), (3,1), (3,2), (4,3) : red, heavy \\ \wire (2,1), (3,2) : red, heavy \\ : point, red, size=.35 \at p \for p={(0,0),(1,0),(2,1),(3,1),(3,2),(4,3)} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Connectivity through occupied square contacts]%

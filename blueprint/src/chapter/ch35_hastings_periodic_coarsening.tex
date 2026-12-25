@@ -22,7 +22,14 @@ corrected deficiency and the additional closing window of
     Their physical coordinate is $2\ell k+s$, with cyclic distance on
     $2\ell N$ sites. Assign $(k,s)$ to edge $k$ when $s<\ell$, and to
     edge $k+1$ modulo $N$ otherwise. The operator $A_j$ is the sum of
-    terms assigned to edge $j$. The periodic hierarchy is formed from
+    terms assigned to edge $j$. For $N=3$ blocks $0,1,2$ of $2\ell=4$ sites on the ring, with the sites
+    assigned to one edge in one colour,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ \wire (105-120*k:2), (75-120*k:2), (45-120*k:2), (15-120*k:2) : heavy \for k=0..2 \\
+                \wire (135-120*k:2), (105-120*k:2) : dashes \for k=0..2 \\ {k} : text \at (60-120*k:1.3) \for k=0..2 \\ A_j : text \at (120-120*j:2.5) \for j=0..2 \\
+                : point, red \at (105-30*k:2) \for k={0,1,10,11} \\ : point, blue \at (105-30*k:2) \for k=2..5 \\ : point, green \at (105-30*k:2) \for k=6..9 }. \]
+    \end{tnmath}
+    The periodic hierarchy is formed from
     these operators, with centred norm bound $K=4\ell J$.
 \end{definition}
 

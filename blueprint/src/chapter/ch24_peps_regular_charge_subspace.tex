@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{U_z,U_w}{gate, red}
+    \tndeclare{A_\chi(p;x,y),A_\chi(p;zx,wy)}{matrix, gray}
+\end{tntensors}
+
 \begin{definition}[The full accessible subspace of a charge label]
     \label{def:peps_regular_charge_subspace}
     \lean{TNLean.PEPS.regularChargeVector,TNLean.PEPS.regularChargeSubspace}
@@ -55,6 +60,10 @@
         T_{z,w}A_\chi(p;x,y)=A_\chi(p;zx,wy),
         \qquad T_{z,w}\mathcal H_\chi=\mathcal H_\chi.
     \]
+    With $U_z$ the left-regular matrices, the first identity is
+    \begin{tnmath}
+        \[ \tn{ U_z & & U_w \\ \llcorner & A_\chi(p;x,y) & \lrcorner } = \tn{ \llcorner & A_\chi(p;zx,wy) & \lrcorner }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The row and column covariance formula gives

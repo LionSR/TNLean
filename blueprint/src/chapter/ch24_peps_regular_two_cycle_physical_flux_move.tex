@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\ninesites}{ : dot, gray \at (x,y) \for x=0..2, y=0..2 }
+    \tndefine{\comb}{ \wire (0,0), (2,0) : heavy \\ \wire (x,0), (x,2) : heavy \for x=0..2 \\ \wire (0,y), (2,y) \for y=1..2 }
+\end{tntensors}
+
 \begin{lemma}[Physical lift of the two-cycle flux operation]%
     \label{thm:peps_regular_two_cycle_physical_flux_move}
     \lean{TNLean.PEPS.regularRegionTwoCycleMove_coordinateTranslation,
@@ -13,6 +18,11 @@
     \begin{align}
         W\Psi_R(u_g,\theta)=\Psi_R(u'_g,\theta).
     \end{align}
+    For nine sites with the tree in thick lines, $e_0$ at the lower left and $e_1$ at the upper right,
+    \begin{tnmath}
+        \[ W\ \graph[gap=1.8]{ \comb \\ g : below, blue \wire (0,1), (1,1) : blue, heavy, > \\ \ninesites }
+            \;=\; \graph[gap=1.8]{ \comb \\ g : below, blue \wire (0,1), (1,1) : blue, heavy, > \\ g : below, blue \wire (1,2), (2,2) : blue, heavy, > \\ \ninesites }\,. \]
+    \end{tnmath}
     Here $u_g$ equals $g$ on $e_0$ and the identity elsewhere;
     $u'_g$ equals $g$ on $e_0,e_1$ and the identity elsewhere.
     Both $\Psi_R$ are the inserted-bond region contractions of the

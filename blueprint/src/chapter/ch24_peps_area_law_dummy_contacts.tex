@@ -38,6 +38,14 @@ closures, with distances measured in the sup metric.
         (C_0-1)2^{k_0}\le d_\infty(x,y).
     \end{align}
     In particular, this is a positive separation when $C_0\ge2$.
+    For one endpoint $z$ in the cell with index $(0,0)$ and $C_0=2$, the distance is $2\cdot2^{k_0}$, on the left and
+    below $N_{k_0}$:
+    \begin{tnmath}
+        \[ \graph[gap=.5]{ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (x,-2), (x,3) : gray \for x=-2..3 \\ \wire (-2,y), (3,y) : gray \for y=-2..3 \\
+            \wire (-4,-4)..(6,6) \\ \wire (-8,-8)..(12,12) \\ : point, size=.35 \at (.5,.5) \\ z : note, right \on (.5,.5) \\
+            N_{k_0} : note, left \on (-2,1.5) \\ D_{k_0} : text \at (4.6,4.6) \\ D_{k_0+1} : text \at (9,9) \\
+            2^{k_0} : span, above, pad=0 \on (0,3)..(1,3) \\ 2\cdot2^{k_0} : span, below, pad=0 \on (-4,-4)..(-2,-4) \\ 3\cdot2^{k_0} : span, below, pad=0 \on (3,-4)..(6,-4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_neighborhood_endpoint_distance,thm:area_law_dyadic_layer_distance}

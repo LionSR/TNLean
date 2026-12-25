@@ -1,5 +1,9 @@
 \section{Square-lattice edge count}
 
+\begin{tntensors}
+    \tndefine{\corners}[1]{: dot, gray \at (x,y) \for x=1..#1, y=1..#1}
+\end{tntensors}
+
 \begin{lemma}[Number of square-lattice edges]
     \label{thm:peps_square_edge_count}
     \lean{TNLean.PEPS.card_squareLatticeEdges_le}
@@ -8,7 +12,11 @@
     For any integer $L\ge0$, the elementary counting bound for the
     doubled-Hamiltonian boundary estimate of \cite{OpenAI2026PolynomialPEPS}
     shows that the nearest-neighbor graph on $\{0,\ldots,L-1\}^2$, with open
-    boundary, has at most $2L^2$ edges.
+    boundary, has at most $2L^2$ edges. For $L=4$ there are $24\leq32$, at most one to the right (blue) and one upward (red)
+    for each vertex:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ \wire (x,y), (x+1,y) : blue, heavy, > \for x=1..3, y=1..4 \\ \wire (x,y), (x,y+1) : red, heavy, > \for x=1..4, y=1..3 \\ \corners{4} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Orienting every horizontal edge to the right and every vertical edge upward

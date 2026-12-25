@@ -1,6 +1,10 @@
 \subsection{Graph isomorphisms and the vertical reference edge}
 \label{subsec:peps_witness_transport}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Composition of pushforwards along graph isomorphisms]%
     \label{thm:peps_graph_transport_composition}
     \lean{ManyBody.Edge.map_trans}
@@ -91,6 +95,10 @@
     The distinguished right edge is based at $(K,L-1)$ in the
     exchanged torus. Its inverse image is the upward edge based at
     $(L-1,K)$ in the original torus.
+    For $L=3$, $K=2$, $w=7$ and $h=5$, the region $R'$ of the exchanged torus with the edge at $(2,2)$ and $R=\phi^{-1}(R')$ with $e$ are
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=.8]{ : region, orange, label=none \on (2,1)..(3,3) \\ \sites{5}{7} \\ \wire (3,3), (4,3) : red, heavy } \quad\xrightarrow{\ \phi^{-1}\ }\quad \tn[lattice, periodic=xy, gap=.8]{ : region, orange, label=none \on (1,2)..(3,3) \\ \sites{7}{5} \\ \wire (3,3), (3,4) : red, heavy } \]
+    \end{tnmath}
     Since $K+1<h$, neither edge crosses a coordinate seam, and
     coordinate exchange preserves the first endpoint in the chosen
     edge ordering. Pull the horizontal identity and its

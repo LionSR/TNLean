@@ -4,6 +4,9 @@
 Fix a fan in one dyadic square $Q$ and assign each triangle one of the
 two colors $0,1$. The merging below applies to every such assignment;
 see \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, lines 313--318. This is the within-cell
 % merging step. The assignment across actual opposing regions is separate.
@@ -26,6 +29,14 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \end{align}
     Distinct components define distinct runs even when
     their colors agree.
+    With the upper side divided and the colors on the left, five triangles become four regions:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (0,0), 2*u(-1), 2*u(1) \\ : face, blue \face (0,0), 2*u(1), 2*u(2) \\ : face, orange \face (0,0), 2*u(2), 2*u(3) \\ : face, blue \face (0,0), 2*u(3), 2*u(5) \\ : face, orange \face (0,0), 2*u(5), 2*u(7) \\
+            \wire (0,2), (-2,2), (-2,-2), (2,-2), (2,2), (0,2) \\ \wire (0,0), 2*u(k) \for k=1,2,3,5,7 \\ 0 : text \at (1.3,0) \\ 0 : text \at (.6,1.4) \\ 1 : text \at (-.6,1.4) \\ 0 : text \at (-1.3,0) \\ 1 : text \at (0,-1.3) } \quad\longrightarrow\quad
+        \graph[gap=1.3]{ : face, blue \face (0,0), 2*u(-1), 2*u(1), 2*u(2) \\ : face, orange \face (0,0), 2*u(2), 2*u(3) \\ : face, blue \face (0,0), 2*u(3), 2*u(5) \\ : face, orange \face (0,0), 2*u(5), 2*u(7) \\
+            \wire (0,2), (-2,2), (-2,-2), (2,-2), (2,2), (0,2) \\ \wire (0,0), 2*u(k) \for k=2,3,5,7 \\ T_{R_1} : text \at (1.1,.6) \\ T_{R_2} : text \at (-.55,1.55) \\ T_{R_3} : text \at (-1.3,0) \\ T_{R_4} : text \at (0,-1.3) } \]
+    \end{tnmath}
+    The runs $R_1$ and $R_3$ are distinct, although both have color $0$.
 \end{definition}
 
 % Source: 10-geometry.tex, fan runs, lines 299--318;

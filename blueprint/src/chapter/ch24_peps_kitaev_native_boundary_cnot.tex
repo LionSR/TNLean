@@ -29,6 +29,10 @@
         S & =(U_{x+1,y-1},U_{x,y-1}), &
         W & =(R_{x-1,y},R_{x-1,y+1}).
     \end{align}
+    With the plaquette in blue and its crossing bonds in red,
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ : region, blue, label=none, pad=.3 \on (0,0)..(1,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ N_0 : left, red, heavy \wire (0,1), (0,2) \\ N_1 : right, red, heavy \wire (1,1), (1,2) \\ E_0 : above, red, heavy \wire (1,1), (2,1) \\ E_1 : below, red, heavy \wire (1,0), (2,0) \\ S_0 : right, red, heavy \wire (1,0), (1,-1) \\ S_1 : left, red, heavy \wire (0,0), (0,-1) \\ W_0 : below, red, heavy \wire (0,0), (-1,0) \\ W_1 : above, red, heavy \wire (0,1), (-1,1) \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1) \\ v : text \at (.22,.25) }\,. \]
+    \end{tnmath}
     The equivalence $\mathcal E_v$ reads precisely the eight labels used
     in the native coefficient identity. Every native boundary assignment
     therefore occurs exactly once among these four pairs.
@@ -53,7 +57,10 @@
         TNLean.PEPS.kitaevNativeBoundaryZeroEmbedding}
     \leanok
     \uses{def:peps_kitaev_native_boundary_registers,def:peps_kitaev_checkerboard_maps}
-    Let $C$ be the four pair CNOTs. Their native boundary action is
+    Let $C$ be the four pair CNOTs, on each side
+    \begin{tnmath}
+        \[ \circuit{ |a\rangle & \bullet & |a\rangle \\ |b\rangle & \oplus & |a+b\rangle }\,. \]
+    \end{tnmath} Their native boundary action is
     $C_v=\mathcal E_v^{-1}C\mathcal E_v$.
     Let $\mathsf A_v$ be the open tensor map, with the four original
     native spins as its rows and all native crossing assignments as its columns.

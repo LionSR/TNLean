@@ -1,6 +1,11 @@
 \subsection{Matching sectors in open weighted regions}
 \label{sec:peps_open_sector_support}
 
+\begin{tntensors}
+    \tndeclare{E_X}{isometry, gray, wide=2}
+    \tndeclare{\psi}{state, blue, wide=6}
+\end{tntensors}
+
 For a finite simple graph with edge set $E$ and ordered endpoints, write
 $E_R$ for edges internal to $R$ and $\partial E_R$ for edges crossing its
 boundary.
@@ -17,7 +22,10 @@ They give support consequences of the bond transformation in
     The matching-sector coordinate inclusion is
     $j:\coprod_i(X_i\times X_i)\hookrightarrow X\times X$,
     given by $j(i,a,b)=((i,a),(i,b))$.
-    Its matrix is the matching-sector bond inclusion $E_X$.
+    Its matrix is the matching-sector bond inclusion $E_X$, which carries the label $(i,a,b)$ of a bond to labels at its two ends:
+    \begin{tnmath}
+        \[ \tn{ E_X : up={{(i,a)},{(i,b)}}, down={(i,a,b)} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coordinate support of inclusion ranges]%
@@ -64,7 +72,10 @@ They give support consequences of the bond transformation in
     regards the remaining coordinates via Definition~\ref{def:peps_region_half_edge_label_equiv}
     as $\beta:E_R\to X\times X$ with $\beta_f=(\beta_{h,f},\beta_{t,f})$ (after
     decoding by $e_v:X^{\operatorname{Inc}(v)}\cong\{0,\ldots,p-1\}$ when in
-    numbered physical coordinates).
+    numbered physical coordinates). For two crossing edges and two internal ones,
+    \begin{tnmath}
+        \[ (\mathcal S_{R,\sigma}\psi)(\beta_f,\beta_{f'}) = \tn[gap=1.5]{ \psi : up={\sigma_1,\beta_{h,f},\beta_{t,f},\beta_{h,f'},\beta_{t,f'},\sigma_2} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 The internal-slice factorization and product-support consequences for regional

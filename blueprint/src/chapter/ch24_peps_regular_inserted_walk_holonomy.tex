@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Internal walks retain the inserted operators]%
     \label{thm:peps_regular_inserted_walk_holonomy}
     \lean{TNLean.PEPS.regularRegionInternalOperators_bondExtension,
@@ -10,6 +14,13 @@
     assignment $w$. Its restriction to the induced graph on $R$ equals
     the restriction of $u$. Consequently every walk in that induced
     graph has the same holonomy as its ambient image evaluated with $u$.
+    In the picture $R$ is blue, the values of $u$ are red, those of $w$ orange, and the walk is the thick line:
+    \begin{tnmath}
+        \[ \tn[lattice, closed, gap=1.9]{ : region, blue, label=none \on (2,2)..(4,4) \\ \sites{5}{5}
+            \\ \wire (2,2)--(3,2) : green, heavy, > \\ \wire (3,2)--(4,2) : green, heavy, > \\ \wire (4,2)--(4,3) : green, heavy, > \\ \wire (4,3)--(3,3) : green, heavy, > \\ \wire (3,3)--(3,4) : green, heavy, >
+            \\ : matrix, dot, red, label=none \at (x+.5,y) \for x=2..3, y=2..4 \\ : matrix, dot, red, label=none \at (x,y+.5) \for x=2..4, y=2..3
+            \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..5 \where x=1 or x=4 or y=1 or y=5 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..5, y=1..4 \where x=1 or x=5 or y=1 or y=4 } \]
+    \end{tnmath}
     This elementary restriction identity is auxiliary to the
     closed-walk flux measurements of
     \cite[\S6.6, local lines 2380--2415]{Schuch2010PEPS}.

@@ -77,6 +77,15 @@ nearest-neighbour representation of any already softened term.
         \mathbf1_{j\notin S}A_j-e_jI\bigr),  \\
         D   & =10|S|,\qquad G=B+Y.
     \end{align}
+    For $S=\{0,2,4\}$ and cuts at the sites $4,6,11,13$ the terms of $G$ are, up to scalars,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..15 \\
+                F_0 : region, blue, label=below \on (1,1)..(4,1) \\ A_1 : region, orange, label=below \on (5,1)..(6,1) \\
+                F_2 : region, blue, label=below \on (7,1)..(11,1) \\ A_3 : region, orange, label=below \on (12,1)..(13,1) \\
+                F_4 : region, blue, label=below \on (14,1)..(15,1) \\
+                h_3 : span, label=above \on (4,1)..(5,1) \\ h_5 : span, label=above \on (6,1)..(7,1) \\
+                h_{10} : span, label=above \on (11,1)..(12,1) \\ h_{12} : span, label=above \on (13,1)..(14,1) }. \]
+    \end{tnmath}
     Then $B+DI\geq0$, $G\leq H$, and $B$ commutes with every $A_j$.
     The actual ground energy $\mu$ of $G$ is attained and satisfies
     $-D\leq\mu\leq E\leq C$. For $j\in S$ and $U\geq0$,

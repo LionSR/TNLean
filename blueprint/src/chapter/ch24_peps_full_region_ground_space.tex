@@ -1,6 +1,11 @@
 \section{The full-region ground space}%
 \label{sec:peps_full_region_ground_space}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{P_R}{gate, blue, wide=2}
+\end{tntensors}
+
 The following statements concern the full vertex region in the construction
 of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2003--2011.
 A term on this region acts on the entire graph.
@@ -17,7 +22,10 @@ A term on this region acts on the entire graph.
     Identifying the full-region physical configurations with the
     configurations of the graph, every full-region open tensor is
     $\psi$, and $\mathcal G_V=\operatorname{span}\{\psi\}$.
-    If $\psi=0$, this space is zero.
+    If $\psi=0$, this space is zero. For a rectangle of twelve sites, no bond leaves the region (blue):
+    \begin{tnmath}
+        \[ \psi=\tn[lattice, closed]{ : region, blue, label=none \on (1,1)..(4,3) \\ \sites{4}{3} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -63,7 +71,11 @@ A term on this region acts on the entire graph.
     \leanok
     \uses{thm:peps_canonical_region_interaction,def:peps_region_parent_hamiltonian}
     The canonical interaction $P_R$ and its extension
-    $\widetilde P_R$ are orthogonal projections. Their spectra
+    $\widetilde P_R$, for two of four sites
+    \begin{tnmath}
+        \[ \widetilde P_R=\tn{ P_R & & | & | }\,, \]
+    \end{tnmath}
+    are orthogonal projections. Their spectra
     contain only zero and one. On the orthogonal complement of
     either kernel the corresponding projector is the identity,
     and hence every eigenvalue is zero or at least one.

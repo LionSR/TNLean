@@ -62,7 +62,14 @@
         s-\lfloor s/2\rfloor+1 & \le L-k.
     \end{align*}
     If $s=s_0+2m$ and this window fits, the initial window starting at
-    $a_0=a+m$ fits at the same cut.
+    $a_0=a+m$ fits at the same cut, for $s_0=4$ and $m=2$
+    \begin{tnmath}
+        \[ \tn[gap=1]{ : point, gray \at (x,1) \for x=1..13 \\
+                w : region, blue, label=none \on (3,1)..(11,1) \\ v : region, orange, label=none \on (5,1)..(9,1) \\
+                s_0 : span, label=above \on (5,1)..(9,1) \\ s : span, label=above \on (3,2)..(11,2) \\
+                m : span, label=below \on (3,1)..(5,1) \\ m : span, label=below \on (9,1)..(11,1) \\
+                k : cut \on (6.5,.4)..(6.5,1.6) } \]
+    \end{tnmath}
     If the window does not fit, then
     $\min\{k,L-k\}\le s-\lfloor s/2\rfloor$.
 \end{lemma}

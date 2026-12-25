@@ -16,6 +16,10 @@ any real normed space, and in particular for the planar maximum norm.
         [a,b]\cap\overline B(a,\eta)
          & = [a,(1-\eta)a+\eta b].
     \end{align}
+    For the planar maximum norm, $b-a=(1,\frac12)$ and $\eta=\frac25$ the intersection is the red segment:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, gray, pale \face (-4,-4)..(4,4) \\ \wire (-4,-4)..(4,4) \\ \wire (4,2), (10,5) \\ \wire (0,0), (4,2) : red, heavy \\ : point, size=.35 \at p \for p={(0,0),(4,2),(10,5)} \\ a : text \at (-.8,0) \\ b : text \at (10.8,5) \\ (1-\eta)a+\eta b : note, right \on (4,1.4) \\ \overline B(a,\eta) : text \at (-1.7,-3) \\ \eta : span, below, pad=0 \on (0,-4)..(4,-4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Write a point of $[a,b]$ as $(1-t)a+tb$, where $0\le t\le1$.

@@ -37,6 +37,10 @@ preserving the register spaces and order of operations.
     empty register lists; a pair source between $p$ and $p'$ becomes a pair
     source between $f(p)$ and $f(p')$, or a local preparation at $f(p)$ when
     $f(p)=f(p')$.
+    For three parties with $f(p_1)=q_1$ and $f(p_2)=f(p_3)=q_2$, the two green sources join $q_1$ and $q_2$ and the red one is prepared at $q_2$:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ q_1 : region, blue, label=left, pad=.6 \on (0,.5)..(0,.5) \\ q_2 : region, orange, label=right, pad=.6 \on (1.4,0)..(1.4,1) \\ p_1 : dot, label=below \at (0,.5) \\ p_2 : dot, label=below \at (1.4,0) \\ p_3 : dot, label=above \at (1.4,1) \\ \wire p_1, p_2 : green, heavy \\ \wire p_1, p_3 : green, heavy \\ \wire p_2, p_3 : red, heavy } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Restriction to an owner outside the relabelling range]

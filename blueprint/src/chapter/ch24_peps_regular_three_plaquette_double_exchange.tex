@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\strip}{ \wire (0,0), (3,0), (3,1), (0,1) : heavy }
+    \tndefine{\eightsites}{: dot, gray \at (x,y) \for x=0..3, y=0..1}
+\end{tntensors}
+
 \begin{definition}[Three plaquette coordinates from directed bond labels]%
     \label{def:peps_regular_three_plaquette_coordinates}
     \lean{TNLean.PEPS.regularThreeCyclePlaquetteCoordinates}
@@ -38,6 +43,10 @@
     For distinct selected indices, let $H$ conjugate the second label by the
     first and then interchange the two coordinates. It sends
     $(a,b)$ to $(aba^{-1},a)$ and retains every other label.
+    Read upward, the label of a line changes when it passes under another one:
+    \begin{tnmath}
+        \[ H=\ \tn{ \wire (1,0), (0,1) : blue, start=b, end=aba^{-1} \\ \wire (0,0), (1,1) : red, over, start=a, end=a } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Equivariance and the double exchange formula]%
@@ -56,6 +65,9 @@
         H^2(a,b)                 & =(abab^{-1}a^{-1},aba^{-1}), \\
         (H^2(a,b))_0(H^2(a,b))_1 & =ab.
     \end{align}
+    \begin{tnmath}
+        \[ H^2=\ \tn{ \wire (0,0), (1,1), (0,2) : red, smooth, start=a, end=abab^{-1}a^{-1} \\ \wire (1,0), (0,1), (1,2) : blue, smooth, alternate, start=b, end=aba^{-1} } \]
+    \end{tnmath}
     The two output labels are respectively conjugate to $a$ by $ab$ and to
     $b$ by $a$.
 \end{lemma}

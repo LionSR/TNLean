@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{U_x}{gate, red}
+    \tndeclare{U_x^*}{gate, red}
+    \tndeclare{\Pi(\chi,p)}{gate, yellow, wide=2}
+    \tndeclare{v_{\chi,p}}{state, yellow, wide=2}
+\end{tntensors}
+
 \begin{definition}[The accessible two-register charge-pair operator]
     \label{def:peps_regular_charge_pair}
     \lean{TNLean.PEPS.regularChargePairCoefficient,
@@ -35,6 +42,11 @@
         (U_x\otimes U_x)\Pi(\chi,p)(U_x\otimes U_x)^*
         =\Pi(\chi,p).
     \]
+    On the two registers,
+    \begin{tnmath}
+        \[ \tn{ U_x & U_x \\ v_{\chi,p} & } = \tn{ v_{\chi,p} & }\,,\qquad
+            \tn{ U_x & U_x \\ \Pi(\chi,p) & \\ U_x^* & U_x^* } = \tn{ \Pi(\chi,p) & }\,. \]
+    \end{tnmath}
     No invariance premise on $\chi$ is needed.
 \end{lemma}
 \begin{proof}\leanok

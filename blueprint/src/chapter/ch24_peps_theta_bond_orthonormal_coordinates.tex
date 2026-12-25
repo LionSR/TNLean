@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{V_i^\dagger,V_i}{matrix, blue}
+    \tndeclare{V_j}{matrix, blue}
+    \tndeclare{\Theta}{matrix, orange}
+    \tndeclare{\rho(g),D_i(g)}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Orthonormal coordinates for weighted bond coefficients]%
     \label{thm:peps_theta_bond_orthonormal_coordinates}
     \lean{TNLean.PEPS.exists_thetaBond_orthonormalCoordinates}
@@ -13,6 +20,10 @@
         [\rho(g)]_e         & =\bigoplus_iD_i(g),             &
         [\Theta^2\rho(g)]_e & =\bigoplus_i\sqrt{d_i}\,D_i(g).
     \end{align}
+    With $V_i:\mathbb C^{d_i}\to S_i$ the unitary given by the chosen basis of $S_i$,
+    \begin{tnmath}
+        \[ \tn{ V_i^\dagger & \Theta & \Theta & \rho(g) & V_j } = \delta_{ij}\sqrt{d_i}\ \tn{ D_i(g) }\,. \]
+    \end{tnmath}
     Applying the normalized multiplicity-restoring bond map to the
     diagonal blocks of the second matrix gives the coefficient transformation
     $\bigl(D_i(g)\otimes I_{d_i}\bigr)_i$ displayed in

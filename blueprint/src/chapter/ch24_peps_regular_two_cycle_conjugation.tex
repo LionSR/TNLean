@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+    \tndefine{\spanning}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy }
+    \tndeclare[circuit]{L,C}{op, yellow}
+\end{tntensors}
+
 \begin{definition}[Controlled conjugation of two retained cycle labels]%
     \label{def:peps_regular_two_cycle_conjugation}
     \lean{TNLean.PEPS.regularTwoCycleConjugation}
@@ -6,6 +12,11 @@
     $\Phi$ retain every label except $z_{e_1}$ and replace that label by
     $z_{e_0}z_{e_1}z_{e_0}^{-1}$. Its inverse replaces $z_{e_1}$ by
     $z_{e_0}^{-1}z_{e_1}z_{e_0}$.
+    On these two labels,
+    \begin{tnmath}
+        \[ \Phi=\circuit{ |z_{e_0}\rangle & \bullet & |z_{e_0}\rangle \\ |z_{e_1}\rangle & z_{e_0}\,\cdot\,z_{e_0}^{-1} : op, yellow & |z_{e_0}z_{e_1}z_{e_0}^{-1}\rangle }\,,\qquad
+            \Phi^{-1}=\circuit{ |z_{e_0}\rangle & \bullet & |z_{e_0}\rangle \\ |z_{e_1}\rangle & z_{e_0}^{-1}\,\cdot\,z_{e_0} : op, yellow & |z_{e_0}^{-1}z_{e_1}z_{e_0}\rangle }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Controlled conjugation is equivariant]%
@@ -42,6 +53,11 @@
     \begin{align}
         W\Psi_R(u_\omega,\theta)=\Psi_R(u_{\Phi\omega},\theta).
     \end{align}
+    For a block of six sites with the tree in thick lines and the values $\omega$ on the other two bonds,
+    \begin{tnmath}
+        \[ W\ \graph[gap=2.7]{ \spanning \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ h : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites }
+            \;=\; \graph[gap=2.7]{ \spanning \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ ghg^{-1} : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites }\,. \]
+    \end{tnmath}
     All other cycle operators and all boundary data are retained. These are
     original-spin contractions. The braid of two fluxes on the torus is
     Lemma~\ref{thm:peps_torus_swept_physical_route_measurement}.

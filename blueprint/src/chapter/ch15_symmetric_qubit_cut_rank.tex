@@ -5,6 +5,11 @@ each Hamming weight $0\le m\le a+b$. Across a cut, a left word of weight $i$
 and a right word of weight $j$ have joint amplitude $s_{i+j}$. A local
 constraint on the tensor restricts the rectangular matrix of these amplitudes.
 
+\begin{tntensors}
+    \tndeclare{s}{state, gray, wide=3}
+    \tndeclare{f}{state, orange, down, wide=2}
+\end{tntensors}
+
 \begin{definition}[Weight and contraction matrices]\label{def:symmetric_qubit_weight_matrices}
     \lean{TNLean.FiniteHankel.weightHankel,
         TNLean.FiniteHankel.contractionMatrix,
@@ -18,6 +23,11 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
     $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the
     shifted window. For a two-site bra $f$, its contraction at a
     spectator word $x$ is $\sum_{i,j=0}^1f_{ij}s_{|x|+i+j}$.
+    For $a=2$ and $b=1$, a coefficient across the cut and the contraction with $f$ are
+    \begin{tnmath}
+        \[ s_{|x|+|y|} = \tn[up={x_1,x_2,y_1}]{ s & & \\ a : cut \on (2.5,.4)..(2.5,1.6) }, \qquad\qquad
+            \sum_{i,j=0}^1f_{ij}s_{|x|+i+j} = \tn[up=x_1]{ | & f & \\ s & & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Rank of shifted windows]\label{lem:symmetric_qubit_shifted_windows}
@@ -52,6 +62,11 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
     \[
         (CM)_{ij}=\sum_{d=0}^k p_d s_{i+j+d}=0,\qquad
         \operatorname{rank}C+\operatorname{rank}M\le a+1 .
+    \]
+    For $a=3$, $b=2$ and $k=2$ this is
+    \[
+        \begin{pmatrix} p_0 & p_1 & p_2 & 0 \\ 0 & p_0 & p_1 & p_2 \end{pmatrix}
+        \begin{pmatrix} s_0 & s_1 & s_2 \\ s_1 & s_2 & s_3 \\ s_2 & s_3 & s_4 \\ s_3 & s_4 & s_5 \end{pmatrix}=0 .
     \]
     Since $\operatorname{rank}C=a-k+1$, it follows that
     $\operatorname{rank}M\le k$.

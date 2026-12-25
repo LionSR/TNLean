@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The two-plaquette block at an arbitrary torus position]%
     \label{def:peps_translated_two_plaquette_geometry}
     \lean{TNLean.PEPS.translatedTwoPlaquetteVertex,
@@ -40,6 +44,11 @@
         v\longrightarrow v+(0,1),\qquad
         v+(1,0)\longrightarrow v+(1,1).
     \end{align}
+    On a torus of five by four sites, with $v$ in the last column, the block (orange) crosses the vertical seam. The path is
+    drawn in thick lines, the two other bonds in red:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.6]{ : region, orange, label=none \on (1,2)..(2,3), (5,2)..(5,3) \\ \sites{5}{4} \\ \wire (5,2)--(5.6,2) : heavy \\ \wire (.4,2)--(1,2), (1,2)--(2,2)--(2,3)--(1,3)--(.4,3) : heavy \\ \wire (5.6,3)--(5,3) : heavy \\ \wire (5,2)--(5,3) : red, heavy, > \\ \wire (1,2)--(1,3) : red, heavy, > \\ "$v$" \at (4.72,1.75) } \]
+    \end{tnmath}
     Their endpoint pairs retain the ordered-edge convention, which may
     reverse the displayed direction at the vertical seam.
     This is the arbitrary-position finite-torus geometry for

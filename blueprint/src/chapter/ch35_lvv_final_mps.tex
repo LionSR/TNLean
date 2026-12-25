@@ -5,6 +5,11 @@ The finite-span estimate and the full-left viable witness give the final extract
 in \cite{Landau2015Polynomial}. The argument uses the actual finite family and
 does not appeal to a separate ground-state approximation theorem.
 
+\begin{tntensors}
+    \tndeclare{L_s}{mps, gray, wide=2, left=none}
+    \tndeclare{R_s}{mps, gray, wide=2, right=none}
+\end{tntensors}
+
 \begin{lemma}[Bond bound for a finite left span]
     \label{thm:lvv_left_span_bond}
     \lean{TNLean.MPS.AreaLaw.isOpenMPS_leftChain_of_mem_span}
@@ -18,7 +23,12 @@ does not appeal to a separate ground-state approximation theorem.
 \begin{proof}
     \leanok
     Write $v=\sum_{s\in S}c_ss$. At each internal cut $k$, the coefficient
-    matrix satisfies $M_k(v)=\sum_{s\in S}c_sM_k(s)$. Scalar multiplication
+    matrix satisfies $M_k(v)=\sum_{s\in S}c_sM_k(s)$. Factoring each $M_k(s)=L_sR_s$
+    through a space of dimension $\operatorname{rank}M_k(s)$, for $i=4$ and $k=2$
+    \begin{tnmath}
+        \[ v = \sum_{s\in S} c_s\; \tn{ L_s & & R_s & \\ k : cut \on (2.5,.4)..(2.5,1.6) } . \]
+    \end{tnmath}
+    Scalar multiplication
     does not increase matrix rank and rank is subadditive under finite sums.
     Therefore
     \begin{align}

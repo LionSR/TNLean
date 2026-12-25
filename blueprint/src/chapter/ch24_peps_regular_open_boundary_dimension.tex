@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 \begin{lemma}[Dimension of a complete regular boundary image]%
     \label{thm:peps_regular_open_boundary_dimension}
     \lean{TNLean.PEPS.rank_regularOpenRegionMatrix_of_isGInjective_of_connected}
@@ -43,7 +47,11 @@
     On a native square torus with both periods at least three, take
     $R=\{0,1\}\times\{0\}$ and a group of order six. Suppose the original
     incident-edge tensors are locally regular $G$-injective. The six
-    crossing bonds have a numbering for which, for every block
+    crossing bonds
+    \begin{tnmath}
+        \[ A_R=\tn[lattice, left=1, back={2,3}, right=4, front={6,5}]{ A : up & A : up } \]
+    \end{tnmath}
+    have a numbering for which, for every block
     $M:(\mathbb C^4)^{\otimes6}\to\mathcal P$ and every linear physical map
     $L:\mathcal P\to\mathcal H_R$, the image of $LM$ does not contain the
     complete regular boundary image.

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{J}{isometry, yellow, wide=3}
+    \tndeclare{J^\dagger}{coisometry, yellow, wide=3}
+\end{tntensors}
+
 \begin{definition}[The coefficient isometry on a bond]%
     \label{def:peps_multiplicity_bond_coefficients}
     \lean{TNLean.PEPS.multiplicityBondCoefficientMatrix,
@@ -14,7 +19,10 @@
     Consequently, $J(\sum_i\sqrt{m_i}x_i\ket{i})
         =\sum_{i,a}x_i\ket{i,a,a}$. The label $i$ may include an irreducible
     representation and both matrix indices, as in the bond sums of
-    \cite[Section~7]{Schuch2010PEPS}.
+    \cite[Section~7]{Schuch2010PEPS}. In a picture,
+    \begin{tnmath}
+        \[ \tn{ J : up={i,a,b}, down=j } = \frac{\delta_{ij}}{\sqrt{m_i}}\ \tn{ \cup : up={a,b} }\,,\qquad \tn{ J^\dagger \\ J } = \tn{ | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coherent bond states under restoration of multiplicities]%

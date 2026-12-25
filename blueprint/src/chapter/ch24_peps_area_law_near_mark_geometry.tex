@@ -12,6 +12,10 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % These are local numerical estimates; active rays and sectors remain separate.
 
+\begin{tntensors}
+    \tndefine{\cell}[3]{ : face, #1 \face (#2,#3)..(#2+4,#3+4) \\ \wire (#2,#3)..(#2+4,#3+4) }
+    \tndefine{\marks}[3]{ : point, size=.3 \at (#1+#3*x,#2+#3*y) \for x=0..2, y=0..2 }
+\end{tntensors}
 \begin{lemma}[A common quarter mesh in a closed neighborhood]
     \label{thm:area_law_near_mark_quarter_mesh}
     \lean{TNLean.PEPS.AreaLaw.Geometry.fineLayer_near_mark_quarter_mesh}
@@ -27,6 +31,11 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
         \quad\text{or}\quad\ell_h=\ell_k+1,                                            \\
         M_{k,z}\cup M_{h,w} & \subseteq o+(t/4)\mathbb Z^2.
     \end{align}
+    The marks of $z$ (blue) and of $w$ (orange) in the mesh of width $t/4$, for $\ell_h+1=\ell_k$ and for $\ell_h=\ell_k+1$:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ \wire (x,-1), (x,5) : gray \for x=-1..7 \\ \wire (-1,y), (7,y) : gray \for y=-1..5 \\ \cell{blue}{0}{0} \\ : face, orange \face (4,2)..(6,4) \\ \wire (4,2), (6,2), (6,4), (4,4) \\ \marks{0}{0}{2} \\ \marks{4}{2}{1} \\ v : text, red \at (3.5,3.5) \\ : point, red, size=.45 \at (4,4) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \qquad\qquad
+        \graph[gap=1]{ \wire (x,-1), (x,9) : gray \for x=-1..13 \\ \wire (-1,y), (13,y) : gray \for y=-1..9 \\ \cell{blue}{0}{4} \\ : face, orange \face (4,0)..(12,8) \\ \wire (4,4), (4,0), (12,0), (12,8), (4,8) \\ \marks{0}{4}{2} \\ \marks{4}{0}{4} \\ v : text, red \at (3.5,7.5) \\ : point, red, size=.45 \at (4,8) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_exclusion,thm:area_law_fine_cell_containment,thm:area_law_adjacent_fine_meshes,thm:area_law_belt_marks_quarter_mesh}

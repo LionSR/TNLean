@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{\Id}{matrix, red}
+    \tndeclare{I}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Native regular injectivity in incident-bond coordinates]%
     \label{lem:peps_native_regular_incident_injectivity}
     \lean{TNLean.PEPS.torusIncidentCoordinatesEquiv,
@@ -14,7 +20,12 @@
     the top, right, down, and left incident bonds. The resulting
     virtual-to-physical map is $G$-injective in the incident
     graph coordinates. Its ordinary closed graph contraction equals
-    the native closure with both closure elements equal to the identity.
+    the native closure with both closure elements equal to the identity:
+    \begin{tnmath}
+        \[ \tn[lattice]{ A : up=\sigma_v, back=\eta_{\mathrm{top}}, right=\eta_{\mathrm{right}}, front=\eta_{\mathrm{down}}, left=\eta_{\mathrm{left}} }
+            \qquad\qquad
+            \tn[lattice, periodic=xy, gap=1.3]{ A \for x=1..3, y=1..3 } = \tn[lattice, periodic=xy, gap=1.3]{ A \for x=1..3, y=1..3 \\ I : dot, label=none \at (3.5,y) \for y=1..3 \\ I : dot, label=none \at (x,3.5) \for x=1..3 } \]
+    \end{tnmath}
     The restriction to regular virtual spaces and untwisted closures is recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\removed}{ : region, red, label=none \on (3,5)..(4,7) \\ : region, blue, label=none \on (5,4)..(7,5) }
+\end{tntensors}
+
 \begin{definition}[Normal rectangular injectivity hypotheses]%
     \label{def:peps_normalRectangleInjectivityHypotheses}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses}
@@ -8,7 +13,10 @@
     lattice, the \emph{normal rectangular injectivity hypotheses} assert
     $\inj(R)$ for every $R\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$,
     the contiguous coordinate $2\times 3$ and $3\times 2$ rectangles of
-    Definition~\ref{def:peps_squareLatticeCoordinateRegions}.
+    Definition~\ref{def:peps_squareLatticeCoordinateRegions}, such as
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, red, label=none \on (2,2)..(3,4) \\ : region, blue, label=none \on (4,1)..(6,2) \\ \sites{6}{4} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Normal square-lattice tensor with injective rectangles]%
@@ -85,7 +93,14 @@
     \end{align}
     so Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles} and
     finite union closure give $\inj(R)$ (and similarly using $3\times 2$
-    windows when $w\ge 3$, $h\ge 2$).
+    windows when $w\ge 3$, $h\ge 2$). For $w=3$ and $h=4$ the four windows are
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(3,4) \\ \sites{4}{5} }
+            =\tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(2,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,1)..(3,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (1,2)..(2,4) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,2)..(3,4) \\ \sites{4}{5} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Interior edge-complement injectivity]%
@@ -113,7 +128,13 @@
     $3\times 2$ filler rectangles inside that box. Each band is injective by
     Lemma~\ref{lem:peps_normalSquareWideRectangle_injective} and each filler by
     Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles}, so union
-    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$).
+    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$). For $x_0=y_0=2$ and $n=m=10$, with
+    $B_{\mathrm v}$ in red and $B_{\mathrm h}$ in blue, the bands are gray on the left, and the rectangles on the right are orange:
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, gray, label=none \on (1,1)..(10,3), (1,8)..(10,10), (1,1)..(2,10), (8,1)..(10,10) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy }
+            \qquad
+            \tn[lattice, closed]{ : region, orange, label=none \on (3,2)..(4,4) \\ : region, orange, label=none \on (5,6)..(7,7) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Edges with interior margins]%

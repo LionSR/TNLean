@@ -78,6 +78,12 @@ Definition~\ref{def:peps_capped_mark_distance}.
     capped mark distances $\delta(x)=\min\{n,d_{\mathcal V}(x)\}$ of an edge operation and of the central birth are
     those of the two endpoints of the edge and of the four corners of the
     square.
+    An example with two marks (red), where $K$ is the large quadrilateral and the distance of the points of $X$ (blue) from $\partial K$ grows with
+    their distance from the marks:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ : face, blue \face (1.2,0), (5,.6), (8.8,0), (5,-.6) \\ \wire (0,0), (5,1.2), (10,0), (5,-1.2), (0,0) \\ \wire (6,.2), (7.5,1.6) : red \\ : point, red, size=.45 \at (10*x,0) \for x=0..1 \\ : point, size=.35 \at p \for p={(6,.2),(7.5,1.6)} \\ : point, gray, size=.35 \at (6.6477,.8045) \\
+            x : text \at (5.8,.02) \\ y : text \at (7.75,1.6) \\ z : text \at (6.85,.52) \\ X : text \at (4,0) \\ K : text \at (2.4,.38) \\ E : text \at (1.5,1.2) \\ E : text \at (8.5,-1.1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

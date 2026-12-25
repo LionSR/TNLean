@@ -1,6 +1,10 @@
 \section{Reduced densities of torus cuts}%
 \label{sec:peps_torus_cut_densities}
 
+\begin{tntensors}
+    \tndeclare{L}{gate, red}
+\end{tntensors}
+
 This section defines the R\'enyi entropies of a density operator and describes the local
 invariant projector of a region in spanning-tree coordinates.
 
@@ -43,6 +47,10 @@ invariant projector of a region in spanning-tree coordinates.
         =|G|^{-|R|}\sum_{\lambda\in G^R}L_\lambda.
         \label{eq:peps_controlled_local_projector}
     \end{align}
+    At a vertex with four incident bonds, on its four half-edge labels,
+    \begin{tnmath}
+        \[ P_v=\frac1{|G|}\sum_{\lambda_v\in G}\ \tn{ L_{\lambda_v} & L_{\lambda_v} & L_{\lambda_v} & L_{\lambda_v} }\,. \]
+    \end{tnmath}
     These are the accessible virtual coordinates of
     \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}

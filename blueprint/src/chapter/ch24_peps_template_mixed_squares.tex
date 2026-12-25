@@ -20,6 +20,12 @@
         M_k(S\setminus U)            & \subseteq M_k(S)\cup M_k(U).
     \end{align}
     In particular, the corresponding mixed-square counts are subadditive.
+    Each site is a unit square. For $k=1$ and $S$, $U$ of $7\times5$ and $6\times5$ sites, the squares of $M_1(S\setminus U)$ are orange and the
+    other squares of $M_1(S)\cup M_1(U)$ gray:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face 2*p..2*p+(2,2) \for p={(0,2),(1,1),(1,2),(3,0)} \\ : face, gray \face 2*p..2*p+(2,2) \for p={(1,3),(4,3),(3,1),(4,2),(2,3),(3,3),(2,2),(3,2),(4,1)} \\ \wire (2*x,0), (2*x,8) : gray, dashes \for x=0..5 \\ \wire (0,2*y), (10,2*y) : gray, dashes \for y=0..4 \\
+            \wire (0,0), (7,0), (7,5), (0,5), (0,0) : blue, heavy \\ \wire (3,2), (9,2), (9,7), (3,7), (3,2) : red, heavy \\ S : note, left \on (0,2.5) \\ U : note, right \on (10,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A site of $C_{k,z}$ inside a union belongs to some $S_a$, whereas a site
@@ -38,6 +44,10 @@
     $(x,y)\in(S_a)_j$. If row $z$ of $(S_a)_j$ is nonempty and $|z-y|\le d$,
     then there is $(w,z)\in(S_a)_j$ with $|w-x|\le d$. The same holds for
     the undilated sample $S_a$.
+    In the triangle with the sides $x\ge0$, $y\ge0$, $x+y\le6$, for $(x,y)=(5,1)$, $z=4$ and $d=3$ one can take $w=2$:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (0,0), (6,0), (0,6) \\ \wire (0,4), (2,4) : red, heavy \\ \wire (0,1), (5,1) : gray, heavy \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..6 \where x+y<7 \\ : point, red, size=.45 \at p \for p={(5,1),(2,4)} \\ {(x,y)} : note, right \on (5.3,1.2) \\ {(w,z)} : note, right \on (2.3,4.2) \\ d : span, below, pad=0 \on (2,-.3)..(5,-.3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The four pairs of integer supporting inequalities describe the rows of

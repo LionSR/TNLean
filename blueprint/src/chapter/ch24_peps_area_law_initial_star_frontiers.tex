@@ -37,6 +37,13 @@ direction constraint from the mesh argument of \cite[Section~11]{OpenAI2026AreaL
     of allowed slope through two points of this quarter mesh that misses $v$
     has sup-norm distance at least $t/8$ from $v$, contradicting
     $\|x-v\|_\infty<t/32$. Thus $v$ lies on the segment's supporting line.
+    Around $v$ the lines of allowed slope through points of the quarter mesh are the four through $v$ (blue) and others
+    (gray), of which the nearest touch the square of half-side $t/8$ (dashed); the red square has half-side $t/32$:
+    \begin{tnmath}
+        \[ \graph[gap=6]{ \wire (x,-1.25), (x,1.25) : gray \for x=-1,1 \\ \wire (-1.25,y), (1.25,y) : gray \for y=-1,1 \\ \wire (-.25,1.25), (1.25,-.25) : gray \\ \wire (-1.25,.25), (.25,-1.25) : gray \\ \wire (-.25,-1.25), (1.25,.25) : gray \\ \wire (-1.25,-.25), (.25,1.25) : gray \\ \wire (.75*s,1.25*s), (1.25*s,.75*s) : gray \for s=-1,1 \\ \wire (.75*s,-1.25*s), (1.25*s,-.75*s) : gray \for s=-1,1 \\
+            \wire (0,-1.25), (0,1.25) : blue \\ \wire (-1.25,0), (1.25,0) : blue \\ \wire (-1.25,-1.25), (1.25,1.25) : blue \\ \wire (-1.25,1.25), (1.25,-1.25) : blue \\ \wire (-.5,-.5)..(.5,.5) : dashes \\ : face, red \face (-.125,-.125)..(.125,.125) \\
+            : point, size=.35 \at (x,y) \for x=-1..1, y=-1..1 \\ v : text \at (.3,.12) \\ \frac t4 : span, below, pad=0 \on (0,-1.25)..(1,-1.25) } \]
+    \end{tnmath}
 
     For the dummy region $\overline{N_{k_0}}$, separation by $16$ fine-cell
     sides rules out $k>k_0$, so $k=k_0$. Then $x$ lies on a side of a

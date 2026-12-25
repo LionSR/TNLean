@@ -1,6 +1,11 @@
 \section{Exact image of the common virtual conditions}%
 \label{sec:peps_vertex_virtual_parent_transport}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3}{gate, gray, down[heavy]}
+    \tndeclare{x}{state, blue, wide=3, up[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Contraction preserves the common regional conditions]%
     \label{thm:peps_vertex_virtual_parent_forward}
     \lean{ManyBody.dependentRegionConfigEquiv,
@@ -29,7 +34,11 @@
     Split an independent virtual configuration into its coordinates
     inside and outside a region. A physical regional slice of
     $T_Ax$ is a linear combination of the regional product site map
-    applied to virtual regional slices of $x$.
+    applied to virtual regional slices of $x$. For three vertices and $R=\{1,2\}$, with $\beta$ over the virtual
+    configurations at the vertex $3$,
+    \begin{tnmath}
+        \[ \tn{ A_1 & A_2 & A_3 : up=\tau \\ x & & } = \sum_\beta\ \tn{ A_3 : up=\tau, down[heavy]=\beta }\ \ \tn{ A_1 & A_2 & \\ x : up_3=\beta & & }\,. \]
+    \end{tnmath}
     The regional product site map sends the virtual bond
     range onto the physical regional PEPS space, so each
     summand satisfies the physical regional condition.

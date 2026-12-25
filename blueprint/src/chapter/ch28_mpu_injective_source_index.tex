@@ -13,6 +13,11 @@
         \mathcal V^{ij} & =X\mathcal U^{ij}X^{-1}, \\
         V^{(N)}         & =U^{(N)}.
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ \mathcal V : up=i, down=j } = \tn{ X : red & \mathcal U : up=i, down=j & X^{-1} : red }, \qquad\qquad
+            \tn[trace]{ \mathcal V & \mathcal V & \cdots & \mathcal V } = \tn[trace]{ \mathcal U & \mathcal U & \cdots & \mathcal U }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -22,7 +27,11 @@
     identifies the doubled-index matrix product vectors of $\mathcal U$ and
     $\mathcal V$. Since $\mathcal U$ is injective, there are
     $P\in\C^{D\times E}$ and $Q\in\C^{E\times D}$ with $PQ=I_D$ and
-    $P\mathcal V^{ij}Q=\mathcal U^{ij}$. This left-invertibility implies
+    $P\mathcal V^{ij}Q=\mathcal U^{ij}$,
+    \begin{tnmath}
+        \[ \tn{ P & Q } = \tn{ - }, \qquad\qquad \tn{ P & \mathcal V : up=i, down=j & Q } = \tn{ \mathcal U : up=i, down=j }. \]
+    \end{tnmath}
+    This left-invertibility implies
     $D\leq E$ and hence $D=E$, so for square matrices $PQ=I_D$ also gives
     $QP=I_D$. Multiplying the letter identity on the left by $Q$ and on the
     right by $P$ yields $\mathcal V^{ij}=Q\mathcal U^{ij}P$, as required

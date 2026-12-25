@@ -47,6 +47,13 @@ These are the directions from a cell center in the fan construction of
     \end{align}
     This is the local restriction of a radial direction used in the
     initial-star construction of \cite[Section~11]{OpenAI2026AreaLaw}.
+    For whole sides, with $s$ the right one and $s'$ the left one, $R_s$ and $R_{s'}$ are opposite
+    directed rays, and $[c,b_s]$, $[c,b_{s'}]$ (heavy) are what $\overline B_\infty(c,r)=Q$ contains of them:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face (-2,-2)..(2,2) \\ \wire (-2,-2)..(2,2) \\ \wire (-2,2), (2,-2) : gray \\ \wire (2,2), (3.4,3.4) : red, dashes, -> \\ \wire (-2,-2), (-3.4,-3.4) : blue, dashes, -> \\
+            \wire (0,0), (2,2) : red, heavy \\ \wire (0,0), (-2,-2) : blue, heavy \\ : point \at (0,0) \\ : point \at (2*s,2*s) \for s=-1,1 \\ c : text \at (0,.7) \\ b_s : text \at (2.6,1.8) \\ b_{s'} : text \at (-2.7,-1.8) \\
+            R_s : text, red \at (2.8,3.5) \\ R_{s'} : text, blue \at (-2.7,-3.5) \\ r : span, below, pad=0 \on (0,-2)..(2,-2) \\ Q : text \at (1.4,-.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_base_radius}

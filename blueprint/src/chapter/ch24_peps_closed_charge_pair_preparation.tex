@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndefine{\block}{ \wire (0,0), (0,2), (1,2), (1,0) : heavy \\ \wire (0,0), (1,0) \\ \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 }
+    \tndefine{\chargepair}{ \wire (.5,0), (.5,1) : yellow, wavy \\ : dot, yellow \at (.5,y) \for y=0..1 }
+    
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Resolving the partner label in a regional charge pair]
     \label{thm:peps_closed_charge_pair_resolution}
     \lean{TNLean.PEPS.sum_openRegionWeight_regularCorrelatedChargePair}
@@ -11,6 +18,11 @@
                 \mathbf{1}_{\eta_{e_1}=q}}(\theta)
          & =B_R^{u,\,\chi(p\eta_{e_1}^{-1}\eta_{e_0})}(\theta).\notag
     \end{align}
+    For a region of six sites, with $e_0$ below $e_1$,
+    \begin{tnmath}
+        \[ \sum_{q\in G}\ \graph[gap=2.1]{ \block \\ \chi(pq^{-1}\,\cdot) : dot, yellow, label=below \at (.5,0) \\ |q\rangle\langle q| : dot, yellow, label=above \at (.5,1) }
+            \;=\; \graph[gap=2.1]{ \block \\ \chargepair }\,. \]
+    \end{tnmath}
     As the finite-contraction identity underlying the creation of charge
     pairs in \cite[Section~6.6]{Schuch2010PEPS} (source lines 2505--2535),
     both sides are the open contractions of the original site tensors with the
@@ -38,7 +50,11 @@
         \chi(p\eta_{e_1}^{-1}\eta_{e_0})
         \prod_v a_v(\eta|_v,\sigma_v).\notag
     \end{align}
-    Here $\Psi_0$ is the closed contraction without insertions.
+    Here $\Psi_0$ is the closed contraction without insertions. The unitary acts on $R$ (blue) only:
+    \begin{tnmath}
+        \[ (W\otimes I_{R^c})\ \tn[lattice, closed, gap=1.3]{ : region, blue, label=none \on (2,2)..(3,4) \\ \sites{4}{5} }
+            \;=\; \tn[lattice, closed, gap=1.3]{ : region, blue, label=none \on (2,2)..(3,4) \\ \sites{4}{5} \\ \wire (2.5,2), (2.5,3) : yellow, wavy \\ : matrix, dot, yellow, label=none \at (2.5,y) \for y=2..3 }\,. \]
+    \end{tnmath}
     Consequently $\Psi_{\chi,p}\ne0$ and
     $\langle\Psi_{\chi,p},\Psi_{\chi,p}\rangle
         =\langle\Psi_0,\Psi_0\rangle$.

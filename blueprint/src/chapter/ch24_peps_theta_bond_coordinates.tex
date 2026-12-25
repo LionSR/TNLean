@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{D_i(g)}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Weighted bond coefficients in irreducible-sector coordinates]%
     \label{thm:peps_theta_bond_coordinates}
     \lean{TNLean.PEPS.exists_thetaBond_blockCoordinates}
@@ -16,7 +20,10 @@
     Applying the normalized multiplicity-restoring bond map to the
     diagonal blocks of the second matrix gives the coefficient transformation
     $\bigl(D_i(g)\otimes I_{d_i}\bigr)_i$ displayed in
-    \cite[Section~7]{Schuch2010PEPS}.
+    \cite[Section~7]{Schuch2010PEPS}, in the sector $i$
+    \begin{tnmath}
+        \[ \sqrt{d_i}\ \tn[left=a, right=b]{ D_i(g) }\ \longmapsto\ \tn[left={a,u}, right={b,v}]{ D_i(g) \\ - }\,. \]
+    \end{tnmath}
     The assertion concerns the occurring irreducible sectors in the given
     decomposition; it does not require all irreducibles to occur.
     The coordinates are arbitrary linear coordinates, so the assertion

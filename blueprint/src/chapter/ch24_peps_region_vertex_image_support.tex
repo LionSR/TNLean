@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{A_u,A_v,A_w}{block, gray}
+    \tndeclare{x}{block, yellow, wide=5}
+\end{tntensors}
+
 \begin{definition}[One-site slices inside a region]%
     \label{def:peps_region_vertex_physical_slice}
     \lean{TNLean.PEPS.regionVertexPhysicalSlice}
@@ -27,7 +32,11 @@
     assignments, with a coefficient depending on the crossing labels.
     For each assignment the selected site's coefficient vector is a
     column of $A_v$ multiplied by the product of all other site
-    coefficients. Every summand belongs to the site image, hence so
+    coefficients. On a path of three vertices, with the coefficient $x$ of the crossing labels,
+    \begin{tnmath}
+        \[ \tn{ A_u : up=\sigma_u, down[heavy] & - & A_v : up, down[heavy] & - & A_w : up=\sigma_w, down[heavy] \\ x & & & & }\ \in\ \operatorname{im}A_v\,. \]
+    \end{tnmath}
+    Every summand belongs to the site image, hence so
     does the slice. Apply this to a parent region containing each vertex.
 \end{proof}
 

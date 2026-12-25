@@ -1,6 +1,10 @@
 \section{Vertex and bond coordinates}%
 \label{sec:peps_vertex_bond_coordinates}
 
+\begin{tntensors}
+    \tndefine{\ends}{ a_1 : dot, blue, label=below \at (.5,0) \\ b_1 : dot, blue, label=below \at (1.5,0) \\ a_2 : dot, blue, label=right \at (1.8,.5) \\ b_2 : dot, blue, label=right \at (1.2,1.5) \\ a_3 : dot, blue, label=left \at (.8,1.5) \\ b_3 : dot, blue, label=left \at (.2,.5) }
+\end{tntensors}
+
 The virtual construction in \cite[Section~IV.C.1]{Cirac2021Matrix},
 local source lines 2017--2044, can be described either by
 independent labels at the vertices or by the two endpoint labels
@@ -28,7 +32,10 @@ finite graph, including vertices incident to no edge.
     Equality of an edge's two incident vertex labels is precisely
     the condition $a_e=b_e$.
     Such consistent configurations are exactly those obtained
-    by assigning one common label to each bond.
+    by assigning one common label to each bond. On a triangle, the endpoint labels are the blue dots:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ \wire (0,0), (2,0), (1,2), (0,0) \\ : dot, gray \at (0,0), (2,0), (1,2) \\ \ends } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -53,6 +60,10 @@ finite graph, including vertices incident to no edge.
     \[
         \Omega(\zeta)=\prod_{e}\delta_{a_e,b_e}.
     \]
+    For three edges
+    \begin{tnmath}
+        \[ \Omega = \tn{ \cup : up={a_1,b_1} }\ \ \tn{ \cup : up={a_2,b_2} }\ \ \tn{ \cup : up={a_3,b_3} }\,. \]
+    \end{tnmath}
     No injectivity, connectedness, or positivity of the bond dimensions
     is assumed.
 \end{lemma}

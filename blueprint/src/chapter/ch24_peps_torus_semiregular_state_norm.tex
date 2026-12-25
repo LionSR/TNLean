@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{L(q_h),L(q_t^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Isometry of the normalized averaging site]%
     \label{thm:peps_averaging_site_isometry}
     \lean{TNLean.PEPS.isGIsometric_averagingSite}
@@ -37,7 +41,11 @@
     The regular averaging projector is self-adjoint and idempotent,
     so its site Gram kernel has factor one.
     In the regular torus Gram contraction with trivial closures, every
-    group element is a simultaneous closure intertwiner. The overlap is
+    group element is a simultaneous closure intertwiner: on a bond with head $h$ and tail $t$, the labels $q_v$ of the site Gram kernels give
+    \begin{tnmath}
+        \[ \tn[trace]{ L(q_h) & L(q_t^{-1}) } = |G|\,\delta_{q_h,q_t}\,, \]
+    \end{tnmath}
+    and with $2N$ bonds the overlap $|G|^{-N}|G|^{2N}|G|$ is
     therefore $|G|^N|G|$. The group order is positive, proving nonvanishing.
 \end{proof}
 

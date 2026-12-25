@@ -8,6 +8,15 @@ Ising instance is a construction motivated by the question
 following~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}; see
 also~\cite{gap:tnlean_ising_three_object_twist_scope}.
 
+\begin{tntensors}
+    \tndeclare{B}{mpo, gray, left*2, right*2}
+    \tndeclare{A_f,A_{f'}}{mpo, blue}
+    \tndeclare{A_b}{mpo, orange, bond[orange]}
+    \tndeclare{J_b}{matrix, green, taper-left, left*2, right[orange]}
+    \tndeclare{J_b^\dagger}{matrix, green, taper-right, right*2, left[orange]}
+    \tntype{longmpo}{left, right, up!, down!}
+\end{tntensors}
+
 \begin{definition}[Boundary tensor with registers]
     \label{def:asymex_boundary_tensor}
     \lean{MPOTensor.bondObject, MPOTensor.boundaryHalf, MPOTensor.boundaryTensor}
@@ -25,6 +34,12 @@ also~\cite{gap:tnlean_ising_three_object_twist_scope}.
          & =\sum_kB^{hk}_{(r,\cdot),(t,\cdot)}\otimes A_f^{kh'}.
         \label{eq:asymex_boundary_tensor}
     \end{align}
+    In pictures, where the labels $r$ and $t$ fix the outer lines of $B$,
+    \begin{tnmath}
+        \[ B = \tn{ B } = \sum_b\lambda_b\;\tn{ J_b & A_b & J_b^\dagger }, \qquad\qquad
+            M_f^{(h,r,t),(h',r',t')} = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\
+                A_f : longmpo, wide=3, down!=h' & & \\ |r'\rangle : left & & \langle t'| : right }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Fusion of boundary tensors]
@@ -45,7 +60,15 @@ also~\cite{gap:tnlean_ising_three_object_twist_scope}.
     register is contracted, and the product of the letters of $M_f$ and
     $M_{f'}$ becomes, up to the order of the factors, the slice of $B$ in the
     labels $(r,t)$ tensored with
-    $\sum A_f\otimes B\otimes A_{f'}$ and the outer matrix unit. Inserting
+    $\sum A_f\otimes B\otimes A_{f'}$ and the outer matrix unit:
+    \begin{tnmath}
+        \[ \sum_{h',r',t'}M_f^{(h,r,t),(h',r',t')}\otimes M_{f'}^{(h',r',t'),(h'',r'',t'')}
+            = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\ A_f : longmpo, wide=3 & & \\ B : longmpo, wide=3 & & \\
+                A_{f'} : longmpo, wide=3, down!=h'' & & \\ |r''\rangle : left & & \langle t''| : right }
+            = \sum_b\lambda_b\; \tn{ & B : left={r,}, right={t,}, up=h & \\ - & A_f & - \\ J_b & A_b & J_b^\dagger \\ - & A_{f'} : down=h'' & - \\
+                |r''\rangle : left & & \langle t''| : right }. \]
+    \end{tnmath}
+    Inserting
     $B=\sum_b\lambda_bJ_bA_bJ_b^\dagger$ and applying
     (\ref{eq:asymex_fusion_isometries}) first to $A_f\otimes A_b$ and then to
     $A_e\otimes A_{f'}$ gives the asserted decomposition; the composed

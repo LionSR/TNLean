@@ -6,6 +6,14 @@ its norm error. The following tensor identities supply this property for
 actual site-dependent matrix product operators. They support the operator
 approximation in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
 
+\begin{tntensors}
+    \tndeclare{A_0,A_v,A_{L-1}}{mpo, gray}
+    \tndeclare{B_0,B_v,B_{L-1}}{mpo, blue}
+    \tndeclare{C,\overline C}{matrix, red}
+    \tndeclare{A_0\oplus B_0,A_{L-1}\oplus B_{L-1}}{mpo, gray, bond[blue,heavy]}
+    \tndeclare{\tfrac12(C\oplus\overline C)}{matrix, red, bond[blue,heavy]}
+\end{tntensors}
+
 \begin{lemma}[The adjoint of an operator chain]
     \label{lem:trace_chain_adjoint}
     \lean{MPOTensor.traceChainOperator_conjTranspose}
@@ -18,7 +26,14 @@ approximation in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
     \end{align}
     Define $B_v^{i,j}=\overline{A_v^{j,i}}$, where the conjugation is
     entrywise on the virtual matrix, and replace $C$ by $\overline C$.
-    These tensors represent $T^*$ at the same bond dimension.
+    These tensors represent $T^*$ at the same bond dimension:
+    \begin{tnmath}
+        \begin{gather*}
+            T = \tn[trace]{ C & A_0 & \cdots & A_{L-1} }, \qquad
+            T^* = \tn[trace]{ \overline C & B_0 & \cdots & B_{L-1} }, \\
+            \tn{ B_v : up=i, down=j } = \overline{\tn{ A_v : up=j, down=i }}.
+        \end{gather*}
+    \end{tnmath}
     The chain, physical dimension and virtual dimension may be zero.
 \end{lemma}
 \begin{proof}\leanok
@@ -43,7 +58,10 @@ approximation in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     Use the preceding tensors for $T^*$ and put the two operator chains
-    on diagonal blocks, with coefficients $1/2$ in the closing matrix.
+    on diagonal blocks, with coefficients $1/2$ in the closing matrix,
+    \begin{tnmath}
+        \[ \tfrac12(T+T^*) = \tn[trace]{ \tfrac12(C\oplus\overline C) & A_0\oplus B_0 & \cdots & A_{L-1}\oplus B_{L-1} }. \]
+    \end{tnmath}
     Absorb that closing matrix into the first site. The resulting operator
     is the Hermitian part. Its error is at most the original error because
     the Hermitian-part map is real-linear, fixes $H$, and has norm at most one.

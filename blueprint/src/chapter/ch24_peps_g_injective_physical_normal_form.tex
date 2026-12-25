@@ -1,6 +1,13 @@
 \section{Normalized local physical form}%
 \label{sec:peps_g_injective_physical_normal_form}
 
+\begin{tntensors}
+    \tndeclare{F}{gate, yellow}
+    \tndeclare{T}{gate, gray, down[heavy]}
+    \tndeclare{J}{gate, blue}
+    \tndeclare{P_G}{gate, red, down[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Normalized invariant-space form]%
     \label{thm:peps_g_injective_normalized_physical_form}
     \lean{TNLean.PEPS.IsGInjective.exists_normalized_isGIsometric_physicalEquiv}
@@ -33,5 +40,8 @@
     Averaging is invariant and restricts to the identity on
     $\mathcal V^G$. Thus $S$ is $G$-injective and preserves
     inner products there. The ambient physical comparison gives
-    an invertible $F$ satisfying $FT=S$.
+    an invertible $F$ satisfying $FT=S$, with the virtual space on the thick lines and $\mathcal V^G$ between $P_G$ and $J$:
+    \begin{tnmath}
+        \[ \tn{ F \\ T } = \tn{ J \\ P_G }\,. \]
+    \end{tnmath}
 \end{proof}

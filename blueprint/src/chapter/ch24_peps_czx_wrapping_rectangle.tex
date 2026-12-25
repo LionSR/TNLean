@@ -1,13 +1,21 @@
 \section{CZX boundaries across coordinate seams}%
 \label{sec:czx_wrapping_rectangle}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 Let $W,H\ge3$, $0<w<W$, $0<h<H$, and
 $s\in\mathbb Z/W\mathbb Z\times\mathbb Z/H\mathbb Z$. Put
 $R_s=\{s+(i,j):0\le i<w,\ 0\le j<h\}$ and $P=2w+2h$.
 Either or both coordinate intervals may cross their seams. Because torus
 translation transports any simple dual boundary without changing its perimeter,
 the bounded rectangle results specialize directly to $R_s$ via
-Lemma~\ref{lem:czx_simple_region_boundary}. The tensor and printed boundary
+Lemma~\ref{lem:czx_simple_region_boundary}. For $W=6$, $H=5$, $w=3$, $h=2$, a rectangle that crosses both seams and its $P=10$
+crossing bonds are
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ : region, blue, label=none \on (6,5) \\ : region, blue, label=none \on (1,5)..(2,5) \\ : region, blue, label=none \on (6,1) \\ : region, blue, label=none \on (1,1)..(2,1) \\ \sites{6}{5} \\ \wire (2,y)--(3,y) : red, heavy \for y=1..5 \where y<2 or y>4 \\ \wire (5,y)--(6,y) : red, heavy \for y=1..5 \where y<2 or y>4 \\ \wire (x,1)--(x,2) : red, heavy \for x=1..6 \where x<3 or x>5 \\ \wire (x,4)--(x,5) : red, heavy \for x=1..6 \where x<3 or x>5 } \]
+    \end{tnmath} The tensor and printed boundary
 matrices are those of \cite[Appendix~A]{Cirac2021Matrix}, with the bond and
 normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_boundary}.
 
