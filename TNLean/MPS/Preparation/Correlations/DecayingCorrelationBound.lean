@@ -9,7 +9,7 @@ public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import QICLean.Analysis.Real.UnitModulusPowerSum
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import QICLean.Channel.KrausMap.KrausMap
 
 /-!
@@ -32,7 +32,7 @@ The limit correlator is then an exponential sum with at most two unimodular
 frequencies, and the Vandermonde window estimate bounds it below at one of any
 `K` consecutive separations. The finite-size corrections are controlled by
 Gelfand's formula for `E_A - P`, whose spectral radius is `|λ₂|`, in
-`TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize`.
+`exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le`.
 
 ## Main declarations
 
@@ -356,55 +356,6 @@ theorem exists_normalized_observables_limitCorrelator {A : MPSTensor d D} {L : �
     push_cast
     ring
 
-/-- If the powers of a linear map `T` on matrices are bounded by `C₁ r ^ k` in norm, then for some
-`C > 0` a multiple of the norm is submultiplicative and subadditive, dominates the trace of every
-linear map, and is at most `C r ^ k` on `T ^ k`. -/
-private theorem exists_submultiplicative_trace_bound
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) {C₁ r : ℝ} (hC₁0 : 0 < C₁)
-    (hC₁ : ∀ k : ℕ, ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (T ^ k)‖ ≤
-      C₁ * r ^ k) :
-    ∃ (Nm : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) → ℝ) (C : ℝ), 0 < C ∧
-      (∀ F, 0 ≤ Nm F) ∧ (∀ F G, Nm (F * G) ≤ Nm F * Nm G) ∧ (∀ F G, Nm (F + G) ≤ Nm F + Nm G) ∧
-      (∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F) ∧
-      ∀ k : ℕ, Nm (T ^ k) ≤ C * r ^ k := by
-  obtain ⟨Ct', hCt'1, hCt'⟩ : ∃ Ct' : ℝ, 1 ≤ Ct' ∧
-      ∑ p : Fin D, ∑ q : Fin D, ‖Matrix.single p q (1 : ℂ)‖ ≤ Ct' :=
-    ⟨_, le_max_right _ 1, le_max_left _ _⟩
-  obtain ⟨Nm, hNm⟩ : ∃ Nm : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) → ℝ,
-      ∀ F, Nm F = Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖ :=
-    ⟨_, fun _ ↦ rfl⟩
-  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = Ct' * C₁ := ⟨_, rfl⟩
-  have hC0 : 0 < C := by rw [hC_def]; exact mul_pos (by linarith only [hCt'1]) hC₁0
-  have hNm0 : ∀ F, 0 ≤ Nm F := fun F ↦ by
-    rw [hNm F]; exact mul_nonneg (by linarith only [hCt'1]) (norm_nonneg _)
-  have hNmul : ∀ F G, Nm (F * G) ≤ Nm F * Nm G := by
-    intro F G
-    rw [hNm, hNm, hNm, map_mul]
-    set x := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖
-    set y := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖
-    have hx : 0 ≤ x := norm_nonneg _
-    have hy : 0 ≤ y := norm_nonneg _
-    calc Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F *
-          Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖ ≤ Ct' * (x * y) := by
-          gcongr; exact norm_mul_le _ _
-      _ ≤ Ct' * x * (Ct' * y) := by
-          linarith only [mul_nonneg (mul_nonneg (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct')
-            (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct' - 1)) (mul_nonneg hx hy)]
-  have hNadd : ∀ F G, Nm (F + G) ≤ Nm F + Nm G := by
-    intro F G
-    rw [hNm, hNm, hNm, map_add, ← mul_add]
-    gcongr
-    exact norm_add_le _ _
-  have hNtr : ∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F := fun F ↦ by
-    rw [hNm]
-    exact (Matrix.norm_linearMap_trace_le_mul_norm F).trans (by gcongr)
-  have hNT : ∀ k : ℕ, Nm (T ^ k) ≤ C * r ^ k := by
-    intro k
-    rw [hNm, hC_def, mul_assoc]
-    gcongr
-    exact hC₁ k
-  exact ⟨Nm, C, hC0, hNm0, hNmul, hNadd, hNtr, hNT⟩
-
 /-- **Exponentially decaying correlations** (chapter entry
 `thm:ldp_decaying_correlations`; arXiv:2307.01696, Supplemental Material, Lemma 2,
 in the chapter's corrected form).
@@ -474,51 +425,17 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   have hr0 : 0 < r := hpos.trans hr1
   have hrlt1 : r < 1 := hr2.trans hsq1
   have hrsq : r ^ 2 < ‖lam₂‖ := (Real.lt_sqrt hr0.le).mp hr2
-  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_compl_pow_bound hL1 hL hA hρ hρfix hρtr htr hmax hr1
-  /- A submultiplicative size of linear maps dominating the trace. -/
-  obtain ⟨Nm, C, hC0, hNm0, hNmul, hNadd, hNtr, hNT⟩ :=
-    exists_submultiplicative_trace_bound _ hC₁0 hC₁
-  clear hC₁ hC₁0
-  set E := Kraus.mapLM A with hE_def
-  set P := fixedPointProj ρ htr with hP_def
-  set T := E - P with hT_def
-  have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
-  have hEk : ∀ k, 1 ≤ k → E ^ k = P + T ^ k := fun k hk ↦
-    pow_eq_fixedPointProj_add_compl_pow E htr hTP hρfix hk
-  have hEkn : ∀ k, 1 ≤ k → Nm (E ^ k) ≤ Nm P + C := fun k hk ↦ by
-    rw [hEk k hk]
-    refine (hNadd _ _).trans (add_le_add le_rfl ?_)
-    have h1 := hNT k
-    have h2 : r ^ k ≤ 1 := pow_le_one₀ hr0.le hrlt1.le
-    nlinarith only [hC0, h1, h2]
-  /- Constants. -/
-  set EX := physicalObservableTransfer A L O with hEX_def
-  set EY := physicalObservableTransfer A L O' with hEY_def
-  set α : ℂ := Matrix.trace (EX ρ) with hα_def
-  set β : ℂ := Matrix.trace (EY ρ) with hβ_def
-  set B : ℝ := 1 + Nm EX + Nm EY + Nm EX * (Nm P + C) * Nm EY with hB_def
-  have hB0 : 0 ≤ Nm EX * (Nm P + C) * Nm EY :=
-    mul_nonneg (mul_nonneg (hNm0 _) (add_nonneg (hNm0 _) hC0.le)) (hNm0 _)
-  have hBX : Nm EX ≤ B := by rw [hB_def]; linarith only [hNm0 EY, hB0]
-  have hBY : Nm EY ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hB0]
-  have hB1 : 1 ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hNm0 EY, hB0]
-  set K₀ : ℝ := B * C with hK₀_def
-  have hK₀ : 0 < K₀ := mul_pos (by linarith only [hB1]) hC0
-  set M : ℝ := ‖α‖ + ‖β‖ + ∑ j, ‖a j‖ with hM_def
-  have hsumnn : 0 ≤ ∑ j, ‖a j‖ := Finset.sum_nonneg fun j _ ↦ norm_nonneg _
-  have hM : 0 ≤ M := add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) hsumnn
+  /- The finite ring converges to the limit correlator at the rate `r`. -/
+  obtain ⟨C, hC0, hC⟩ := exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le
+    hL1 hL hA hρ hρfix hρtr htr hmax hr1 hrlt1.le zero_le_one
   set q : ℝ := r ^ 2 / ‖lam₂‖ with hq_def
   have hq0 : 0 < q := div_pos (pow_pos hr0 2) hpos
   have hq1 : q < 1 := by rw [hq_def, div_lt_one hpos]; exact hrsq
   have hqr : ∀ t : ℕ, r ^ (2 * t) = q ^ t * ‖lam₂‖ ^ t := by
     intro t
     rw [pow_mul, ← mul_pow, hq_def, div_mul_cancel₀ _ hpos.ne']
-  set δ : ℝ := min (1 / (2 * K₀)) (c₀ / (8 * (M + 2) ^ 2 * K₀)) with hδ_def
-  have hM2 : 0 < 8 * (M + 2) ^ 2 * K₀ :=
-    mul_pos (mul_pos (by norm_num) (pow_pos (by linarith only [hM]) 2)) hK₀
-  have hδ : 0 < δ := lt_min (one_div_pos.mpr (mul_pos two_pos hK₀)) (div_pos hc₀ hM2)
-  clear_value δ q M K₀ B r
-  obtain ⟨t₀, ht₀⟩ := exists_pow_lt_of_lt_one hδ hq1
+  clear_value q r
+  obtain ⟨t₀, ht₀⟩ := exists_pow_lt_of_lt_one (div_pos hc₀ (mul_pos two_pos hC0)) hq1
   refine ⟨O, O', hOh, hO'h, hOn, hO'n, c₀ / 2, half_pos hc₀, K, hK1, hK2, hKreal, L + 2 + t₀,
     by omega, ?_⟩
   intro s hs
@@ -528,97 +445,32 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   intro N hN
   set t' : ℕ := s - L - 1 + u with ht'_def
   have hs'1 : s + (u : ℕ) - 1 = L + t' := by omega
-  have ht'1 : 1 ≤ t' := by omega
-  have ht₀' : t₀ ≤ t' := by omega
   obtain ⟨n, rfl⟩ : ∃ n, N = L + t' + L + n := ⟨N - (L + t' + L), by omega⟩
-  have hn : 2 * t' ≤ n := by omega
-  have hn1 : 1 ≤ n := by omega
   simp only [hs'1]
-  rw [mpvConnectedCorrelator_eq_of_compl hA hρfix hρtr htr O O' ht'1 hn1]
-  /- Bounds on the finite-size corrections. -/
-  have hrpow : ∀ k, n ≤ k → r ^ k ≤ r ^ n := fun k hk ↦
-    pow_le_pow_of_le_one hr0.le hrlt1.le hk
-  have htrT : ∀ (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) (k : ℕ),
-      Nm F ≤ B → n ≤ k → ‖LinearMap.trace ℂ _ (F * T ^ k)‖ ≤ K₀ * r ^ n := by
-    intro F k hF hk
-    calc ‖LinearMap.trace ℂ _ (F * T ^ k)‖ ≤ Nm (F * T ^ k) := hNtr _
-      _ ≤ Nm F * Nm (T ^ k) := hNmul _ _
-      _ ≤ B * (C * r ^ n) :=
-          mul_le_mul hF ((hNT k).trans (mul_le_mul_of_nonneg_left (hrpow k hk) hC0.le)) (hNm0 _)
-            (zero_le_one.trans hB1)
-      _ = K₀ * r ^ n := by rw [hK₀_def]; ring
-  have hbZ : ‖LinearMap.trace ℂ _ (T ^ (L + t' + L + n))‖ ≤ K₀ * r ^ n := by
-    have h1 := hrpow (L + t' + L + n) (by omega)
-    have h2 : C * r ^ n ≤ K₀ * r ^ n := by
-      calc C * r ^ n = 1 * (C * r ^ n) := (one_mul _).symm
-        _ ≤ B * (C * r ^ n) :=
-          mul_le_mul_of_nonneg_right hB1 (mul_nonneg hC0.le (pow_nonneg hr0.le _))
-        _ = K₀ * r ^ n := by rw [hK₀_def]; ring
-    exact (hNtr _).trans ((hNT _).trans ((mul_le_mul_of_nonneg_left h1 hC0.le).trans h2))
-  have hbX := htrT EX (t' + (L + n)) hBX (by omega)
-  have hbY := htrT EY (n + (L + t')) hBY (by omega)
-  have hbXY := htrT (EX * E ^ t' * EY) n (by
-    calc Nm (EX * E ^ t' * EY) ≤ Nm EX * Nm (E ^ t') * Nm EY := by
-          refine (hNmul _ _).trans ?_
-          exact mul_le_mul_of_nonneg_right (hNmul _ _) (hNm0 _)
-      _ ≤ Nm EX * (Nm P + C) * Nm EY := by
-          exact mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (hEkn t' ht'1) (hNm0 _)) (hNm0 _)
-      _ ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hNm0 EY]) le_rfl
+  have hdiff := (hC L O O' hOn.le hO'n.le t' n (by omega) (by omega)).2
   set g : ℂ := limitCorrelator A ρ htr L O O' t' with hg_def
-  have hbg : ‖g‖ ≤ ∑ j, ‖a j‖ := by
-    rw [hg_def, hGO, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_norm]
-    calc ‖lam₂‖ ^ t' * ‖∑ j, a j * μ j ^ t'‖ ≤ 1 * ∑ j, ‖a j‖ := by
-          refine mul_le_mul (pow_le_one₀ (norm_nonneg _) hlt1.le) ?_ (norm_nonneg _) zero_le_one
-          · refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ ↦ ?_))
-            rw [norm_mul, norm_pow, hμ1, one_pow, mul_one]
-      _ = ∑ j, ‖a j‖ := one_mul _
   have hglow : c₀ * ‖lam₂‖ ^ t' ≤ ‖g‖ := by
     rw [hg_def, hGO, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_norm,
       mul_comm c₀]
     exact mul_le_mul_of_nonneg_left hu (pow_nonneg (norm_nonneg _) _)
-  have hrn : r ^ n ≤ q ^ t' * ‖lam₂‖ ^ t' := by
-    rw [← hqr]
-    exact pow_le_pow_of_le_one hr0.le hrlt1.le hn
-  have hqt : q ^ t' ≤ δ :=
-    (pow_le_pow_of_le_one hq0.le hq1.le ht₀').trans ht₀.le
-  have hlampow : ‖lam₂‖ ^ t' ≤ 1 := pow_le_one₀ (norm_nonneg _) hlt1.le
-  have hε : K₀ * r ^ n ≤ 1 / 2 := by
-    have h1 : δ ≤ 1 / (2 * K₀) := hδ_def.trans_le (min_le_left _ _)
-    have h2 : r ^ n ≤ δ :=
-      hrn.trans ((mul_le_of_le_one_right (pow_nonneg hq0.le _) hlampow).trans hqt)
-    calc K₀ * r ^ n ≤ K₀ * (1 / (2 * K₀)) :=
-          mul_le_mul_of_nonneg_left (h2.trans h1) hK₀.le
-      _ = 1 / 2 := by rw [mul_one_div, mul_comm 2 K₀, ← div_div, div_self hK₀.ne']
-  have hdiff := Complex.norm_div_sub_div_mul_div_sub_le (a := α) (b := β) (g := g)
-    (mul_nonneg hK₀.le (pow_nonneg hr0.le _)) hε hM
-    (by rw [add_sub_cancel_left]; exact hbZ)
-    (by rw [add_sub_cancel_left]; exact hbXY)
-    (by rw [add_sub_cancel_left]; exact hbX)
-    (by rw [add_sub_cancel_left]; exact hbY)
-    (by rw [hM_def]; linarith only [norm_nonneg β, hsumnn])
-    (by rw [hM_def]; linarith only [norm_nonneg α, hsumnn])
-    (hbg.trans (by rw [hM_def]; linarith only [norm_nonneg α, norm_nonneg β]))
-  have hsmall : 4 * (M + 2) ^ 2 * (K₀ * r ^ n) ≤ c₀ / 2 * ‖lam₂‖ ^ t' := by
-    have h1 : δ ≤ c₀ / (8 * (M + 2) ^ 2 * K₀) := hδ_def.trans_le (min_le_right _ _)
-    have h3 : 8 * (M + 2) ^ 2 * K₀ * δ ≤ c₀ := by
-      rw [le_div_iff₀ hM2] at h1
-      linarith only [h1]
-    have hl := pow_nonneg (norm_nonneg lam₂) t'
-    calc 4 * (M + 2) ^ 2 * (K₀ * r ^ n) ≤ 4 * (M + 2) ^ 2 * (K₀ * (δ * ‖lam₂‖ ^ t')) := by
-          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hK₀.le)
-            (mul_nonneg (by norm_num) (sq_nonneg _))
-          exact hrn.trans (mul_le_mul_of_nonneg_right hqt hl)
-      _ = (8 * (M + 2) ^ 2 * K₀ * δ) / 2 * ‖lam₂‖ ^ t' := by ring
+  have hsmall : C * r ^ n ≤ c₀ / 2 * ‖lam₂‖ ^ t' := by
+    have hrn : r ^ n ≤ q ^ t' * ‖lam₂‖ ^ t' :=
+      (pow_le_pow_of_le_one hr0.le hrlt1.le (by omega)).trans_eq (hqr t')
+    have hqt : C * q ^ t' ≤ c₀ / 2 := by
+      have h := ((pow_le_pow_of_le_one hq0.le hq1.le (by omega : t₀ ≤ t')).trans ht₀.le)
+      rw [le_div_iff₀ (mul_pos two_pos hC0)] at h
+      linarith only [h]
+    calc C * r ^ n ≤ C * (q ^ t' * ‖lam₂‖ ^ t') := mul_le_mul_of_nonneg_left hrn hC0.le
+      _ = C * q ^ t' * ‖lam₂‖ ^ t' := (mul_assoc _ _ _).symm
       _ ≤ c₀ / 2 * ‖lam₂‖ ^ t' :=
-          mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h3 zero_le_two) hl
-  have key : ∀ x : ℂ, ‖x - g‖ ≤ 4 * (M + 2) ^ 2 * (K₀ * r ^ n) →
-      c₀ / 2 * ‖lam₂‖ ^ t' ≤ ‖x‖ := by
-    intro x hx
-    have h := norm_sub_norm_le g (g - x)
-    rw [sub_sub_cancel, norm_sub_rev] at h
-    linarith only [h, hx, hsmall, hglow]
-  refine le_trans ?_ (key _ hdiff)
+          mul_le_mul_of_nonneg_right hqt (pow_nonneg (norm_nonneg _) _)
+  have key : c₀ / 2 * ‖lam₂‖ ^ t' ≤
+      ‖mpvConnectedCorrelator A (L + t' + L + n) 0 (L + t') O O'‖ := by
+    have h := norm_le_norm_sub_add g (mpvConnectedCorrelator A (L + t' + L + n) 0 (L + t') O O')
+    rw [norm_sub_rev] at h
+    linarith only [h, hdiff, hsmall, hglow]
+  refine le_trans ?_ key
   refine mul_le_mul_of_nonneg_left ?_ (half_pos hc₀).le
   exact exp_neg_div_correlationLength_le_norm_pow hpos hlog (by omega)
+
 end MPSTensor

@@ -168,7 +168,7 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
     apply hC
     apply (mem_map_groundSpace_iff C 2 _).mpr
     simpa [LinearMap.withLpMap] using hψ i τ
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   exact Finset.sum_eq_zero fun i _ ↦
     (toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hN _ i _).mpr (hlocal i)
 

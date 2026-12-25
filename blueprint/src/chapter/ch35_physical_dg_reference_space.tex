@@ -1241,6 +1241,22 @@ samples through the coordinate of the rank of its merged space.
     projection, which is Borel in the projection.
 \end{proof}
 
+\begin{lemma}[Trimming with radius zero]
+    \label{lem:trim_radius_zero}
+    \lean{TNLean.MPS.AreaLaw.intervalTrimSubspace_zero,
+        TNLean.MPS.AreaLaw.ALVV.canonicalSampledIntervalWordTrim_zero}
+    \leanok
+    \uses{lem:canonical_sampled_parent}
+    Trimming with radius zero returns the span of the given vectors. With
+    trimming radius zero, the canonical sampled parent is the image of the
+    sample under all products of $k$ operators of the family; this is the merge
+    of~\cite[lines 739--743]{Arad2016RigorousRG}, which has no trim.
+\end{lemma}
+\begin{proof}\leanok
+    The projection at each cut is the spectral projection onto $[0,\infty)$ of
+    a positive semidefinite marginal, hence the identity.
+\end{proof}
+
 \begin{lemma}[The joint failure of the canonical tree]
     \label{lem:canonical_word_trim_tree_failure}
     \lean{TNLean.MPS.AreaLaw.ALVV.canonicalWordTrimTreeGood,

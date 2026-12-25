@@ -592,7 +592,7 @@ theorem quantumDoubleKHamiltonian_eq_sum :
       (∑ v : TV, quantumDoubleKLatticeLocalTerm v) +
         ((∑ v : TV, quantumDoubleKLatticePlaquetteTerm v) +
           ∑ e : E, quantumDoubleKLatticeBondTerm e) := by
-  simp [quantumDoubleKHamiltonian, ManyBody.Interaction.hamiltonian, quantumDoubleKInteraction,
+  simp [quantumDoubleKHamiltonian, ManyBody.LocalInteraction.hamiltonian, quantumDoubleKInteraction,
     Fintype.sum_sum_type]
 
 theorem quantumDoubleKInteraction_isStarProjection (i : QuantumDoubleKTermIndex width height) :

@@ -17,6 +17,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTrunca
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A logarithmic cluster order for the actual soft-truncation MPO

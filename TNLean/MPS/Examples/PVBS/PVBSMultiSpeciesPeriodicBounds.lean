@@ -95,7 +95,7 @@ theorem pvbsMultiRingInteraction_hamiltonian_eq_open_add_closing (q : Fin n → 
       (Hopen q η N).hamiltonian + (Hring q η N).term ⟨N - 1, by omega⟩ := by
   let : NeZero N := ⟨by omega⟩
   let eL : Fin N := ⟨N - 1, by omega⟩
-  rw [Interaction.hamiltonian, Interaction.hamiltonian,
+  rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian,
     ← Finset.add_sum_erase _ _ (Finset.mem_univ eL), add_comm ((Hring q η N).term eL)]
   congr 1; symm
   refine Finset.sum_bij (fun j _ => (⟨j.val, by omega⟩ : Fin N))
@@ -200,7 +200,7 @@ theorem re_inner_pvbsMultiRingInteraction_ge_zeroParamCount (q : Fin n → ℂ)
   have hsum_le : (∑ k : Fin N, ∑ σ : Cfg (n + 1) N,
         if extP q (σ (cyclicForwardSite k 1)) = 0 then ‖v σ‖ ^ 2 else 0) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
     exact Finset.sum_le_sum fun k _ => hterm k
   refine le_trans (le_of_eq ?_) hsum_le
   rw [Finset.sum_comm]
@@ -302,7 +302,8 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
       (fun ρ _ => by rw [hpush_lift])
   have hH_nz_supp (v : MSpace n N) (σ : Cfg (n + 1) N) (hσ : σ ∉ nzSet) :
       toEuclideanLin (Hring q η N).hamiltonian (splitNZ v) σ = 0 := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+      Finset.sum_apply]
     refine Finset.sum_eq_zero fun k _ => ?_
     rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN k]
     let xk := cyclicForwardSite k 1
@@ -320,7 +321,7 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
   have hH_pull (v : MSpace n N) (ρ : Cfg (m + 1) N) :
       toEuclideanLin (Hring q η N).hamiltonian (splitNZ v) (liftCfg ρ) =
         toEuclideanLin (Hring q' η' N).hamiltonian (pull v) ρ := by
-    simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+    simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
       Finset.sum_apply]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN k,
@@ -400,20 +401,14 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     obtain ⟨hZ0, hpull⟩ := (hker_char v).mp hv
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hker' ▸ hpull)
     refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-    rw [hvNZ_of_Z0 v hZ0, ← hc]; ext σ; simp only [PiLp.smul_apply, smul_eq_mul, push]
+    have h0 : liftCfg 0 = 0 := rfl
+    rw [hvNZ_of_Z0 v hZ0, ← hc]; ext σ
     by_cases hσ : σ ∈ nzSet
-    · rw [dite_eq_left hσ]
-      have h0eq : (hliftCfg_surj σ hσ).choose = 0 ↔ σ = 0 :=
-        ⟨fun h0 => by
-            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl,
-         fun h0 => hliftCfg_inj (by
-            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl)⟩
-      by_cases hs0 : σ = 0
-      · rw [h0eq.mpr hs0, hs0]; simp
-      · simp [hs0, mt h0eq.mp hs0]
-    · have hs0 : σ ≠ 0 := fun h => hσ (h ▸ Finset.mem_filter.mpr
-        ⟨Finset.mem_univ _, fun _ => by simp [pvbsMultiExtParam]⟩)
-      simp [hσ, hs0]
+    · obtain ⟨ρ, rfl⟩ := hliftCfg_surj σ hσ
+      rw [hpush_lift]
+      simp [← hliftCfg_inj.eq_iff (b := 0), h0]
+    · have hs0 : σ ≠ 0 := fun h => hσ (h ▸ h0 ▸ hliftCfg_mem 0)
+      simp [push, hσ, hs0]
   · intro γ' hgap'
     rw [ManyBody.isGapped_zero_iff_inner (posSemidef_pvbsMultiRingInteraction_hamiltonian q η)]
     refine ⟨groundSpace_pvbsMultiRingInteraction_ne_bot q hη hN, fun v hv => ?_⟩

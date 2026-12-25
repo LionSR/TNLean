@@ -154,6 +154,7 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, open): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
@@ -331,7 +332,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
 - [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
-- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
+- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, resolved): The scope of the buffered low-energy filter construction
 - [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
 - [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation

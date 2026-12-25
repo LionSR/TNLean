@@ -208,6 +208,7 @@
 
 \begin{lemma}[Positivity of the twisted quantum dimer]%
     \label{thm:mpdo_twisted_dimer_ismpdo}
+    \lean{MPOTensor.TwistedDimer.mpo_T_eq_sum_block}
     \lean{MPOTensor.TwistedDimer.mpo_T_entry_formula}
     \lean{MPOTensor.TwistedDimer.mpo_T_eq_smul_hadamard}
     \lean{MPOTensor.TwistedDimer.T_isMPDO}
@@ -237,15 +238,13 @@
     The Schur product theorem then gives positivity.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_twisted_dimer_tensor}
-    Each bond matrix is a sum of two matrix units, one per block label,
-    so an ordered product keeps a common block label and vanishes unless
-    consecutive physical indices match on their bond bits. The surviving
-    product is a single matrix unit whose row is determined by the left
-    bits at the first site and whose column is determined by the right
-    bits at the last site. Taking the trace imposes the wraparound match
-    and leaves the sum over the block label of the product of the one-site
-    coefficients. Each coefficient is half of $g_k$ evaluated at the flag
+    \uses{def:mpdo_twisted_dimer_tensor,lem:mpdo_twisted_dimer_flag_sector_operators}
+    The tensor is the direct sum of its two horizontal blocks, so
+    $\rho^{(N)}(M)$ is the sum of the closed operators of the blocks. Both
+    blocks are matrix-unit tensors, whose closed operators are computed in
+    Lemma~\ref{lem:mpdo_twisted_dimer_flag_sector_operators}. Hence the
+    matrix element is the bond-matching indicator times the sum over the
+    block label of the product of the one-site coefficients. Each coefficient is half of $g_k$ evaluated at the flag
     and left bits, so the product along the ring is $2^{-N}$ times an entry
     of the $N$-fold Kronecker power of $g_k$.
 

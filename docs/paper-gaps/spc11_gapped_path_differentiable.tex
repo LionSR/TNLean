@@ -1,0 +1,90 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\input{command}
+
+\title{Schuch--P\'erez-Garc{\'\i}a--Cirac SPT Phases beyond Matrix Product
+    States: Differentiable Paths}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{What the source states}
+
+Section~II.C.1 of \cite{Schuch2011Phases} puts two Hamiltonians in the same
+phase when they are joined, after blocking, by a path of translation-invariant
+two-local interactions $h_\gamma$ with $\|h_\gamma\|_{\mathrm{op}}\le1$,
+continuous in $\gamma$, whose spectral gap is bounded below by a constant
+independent of $N$ and $\gamma$; Section~II.C.2 adds
+$[H_\gamma,U_g^{\otimes N}]=0$.\footnote{Source traceability:
+    \path{Papers/1010.3732/paper_v3.tex}, lines~404--466.}
+Section~II.F.2 proves that the cohomology class of the virtual symmetry is
+constant along such a path if its ground states are matrix product
+states.\footnote{Lines~923--991 and Appendix~C, lines~2653--2717.} For other
+paths the source states only an expectation: ``we believe that cohomology
+classes label gapped phases beyond MPS''.\footnote{Lines~949--956. The source
+    adds that this ``will likely not hold exactly for finite chains''. The
+    theorem below uses the lower bound on the gap for all $N$ at once and
+    compares the two ends on arbitrarily long rings.}
+
+\section{What is proved}
+
+Let $h_\gamma$ be a path as above, with $[H_\gamma,U_g^{\otimes N}]=0$ and with
+a gap at least $\delta>0$ for all $N\ge2$ and all $\gamma$. Suppose that for
+all sufficiently large $N$ the ground spaces at $\gamma=0$ and $\gamma=1$ are
+spanned by the periodic states of two normal tensors $A$ and $B$. If
+$\gamma\mapsto h_\gamma$ is continuously differentiable, the virtual
+representations of $A$ and $B$ have the same class in
+$H^2(G,\mathbb C^\times)$.\footnote{Formal declaration:
+    \leanid{MPSTensor.SymmetricGappedInteractionPath.cohomologousTo} in
+    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath}; blueprint
+    Theorem~\path{thm:spt_gapped_path_class}.}
+Nothing is assumed about the ground spaces for $0<\gamma<1$, not even their
+dimension.
+
+Conversely, the interpolating path of Section~II.F.2 can be chosen continuously
+differentiable. Hence two normal tensors with on-site symmetries are joined,
+after blocking to injective tensors and in a common physical space, by a continuously differentiable
+path as above if and only if the virtual representations have the same
+class.\footnote{Formal declaration:
+    \leanid{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous} in
+    \doclink{TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification};
+    blueprint Theorem~\path{thm:spt_gapped_phase_classification}.}
+
+\section{The restriction}
+
+The source asks for a continuous path and calls it smooth in its
+summary.\footnote{Lines~413--426 and 1069--1072.} The proof here transports the
+ground state by the spectral flow, whose generator
+\begin{align}
+    D_\gamma & =\int W_\delta(t)\,e^{itH_\gamma}
+    (\partial_\gamma H_\gamma)e^{-itH_\gamma}\,dt
+    \label{eq:spc11_flow_generator}
+\end{align}
+contains the derivative of the path. Approximating a continuous path by smooth
+ones does not remove the hypothesis: a change of $h_\gamma$ by $\eta$ in norm
+changes $H_\gamma$ by up to $N\eta$, and a gap that is uniform in $N$ is not
+known to survive it. The available stability theorem needs local
+indistinguishability of the ground states, which is not assumed along the path.
+
+The classification for paths of matrix product states does not have this
+restriction; its paths are only continuous.\footnote{Blueprint
+    Theorem~\path{thm:spt_classification}; see
+    \path{spc11_spt_classification_continuous_realization.tex}.}
+
+\section{Elimination}
+
+It would suffice to relate the ground projections of $H_\gamma$ and
+$H_{\gamma'}$, for $|\gamma-\gamma'|$ small and with constants independent of
+$N$, by a quasi-local symmetric unitary without assuming a gap for the
+Hamiltonians between them. No such statement is formalized.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

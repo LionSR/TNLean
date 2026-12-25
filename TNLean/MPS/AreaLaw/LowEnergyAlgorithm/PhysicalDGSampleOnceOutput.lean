@@ -41,7 +41,8 @@ Closes three quantitative output items on top of the physical sample-once interl
 3. **Literal printed final-refinement iteration count**
    (`exists_physical_dg_sampleOnce_printed_step_closeness`): for every `0 < delta ≤ 1 / 2`,
    `⌊10 * ‖H‖ / gamma * log (1 / delta)⌋₊` steps of `I - ‖H‖⁻¹ • H` and collective trimming on the
-   root of every successful sample-once tree reach `delta`-closeness (and `delta`-viability) to `G`
+   root of every successful sample-once tree, begun at single sites or at blocks of at most
+   `4 * ell` sites, reach `delta`-closeness (and `delta`-viability) to `G`
    with `finrank ≤ M ≤ D * s ^ 2` and uniform polynomial open-MPS bond.
 
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1628–1640, Figure `fig:merge-prime`,
@@ -57,8 +58,9 @@ raw-filter gain for final refinement; Ritz extraction at error `eta / 2` uses
 `docs/paper-gaps/alvv16_soft_regional_energy_centering.tex`, and
 `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 
-**Scope restriction (block leaves, hard-clipped families, capped gap, and running time):** Leaves
-are full blocks of length at most `4 * ell`, families act through the hard-clipped Hamiltonian
+**Scope restriction (block leaves for the energies, hard-clipped families, capped gap, and running
+time):** Items 1 and 2 keep the full space on leaves of at most `4 * ell` sites, while item 3
+allows every leaf width from `1` to `4 * ell`; families act through the hard-clipped Hamiltonian
 rather than soft-truncated Generate, quantitative bounds use `g = min gamma 1` and depend on `beta`
 through `w = 1 + log r + log (1 / beta)`, and no algorithmic running time or measurable Ritz-basis
 selection is asserted. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
@@ -256,7 +258,7 @@ private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondIn
   have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
     (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
   have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-    simpa only [ManyBody.Interaction.hamiltonian, Finset.sum_const, Finset.card_univ,
+    simpa only [ManyBody.LocalInteraction.hamiltonian, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, mul_one] using
       norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
         (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
@@ -391,7 +393,7 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
   intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta hbeta hbeta1
     G rG g m w v ell D s k M a tau Z0 Z0beta
-  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, T, N, F, hN, htargets, hxiAll⟩ :=
+  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidths⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
   replace hell : 21 ≤ ell := by with_reducible exact hell
@@ -415,13 +417,13 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   intro u bref
   with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
+  have hwidth : 1 ≤ 4 * ell := Nat.mul_pos (by decide) hell1
+  obtain ⟨T, N, F, hN, htargets, hxiAll⟩ := by with_reducible exact hwidths _ hwidth le_rfl
+  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   have hDinner2 : 2 ≤ (m * ell ^ 2) ^ (22 * ell) := by
-    have hbase : 1 < m * ell ^ 2 := by
-      have hm50 : 50 ≤ m := Nat.le_max_right q 50
-      have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell hell1
-      nlinarith only [hm50, hsq]
+    have hbase : 1 < m * ell ^ 2 := ((by decide : 1 < 50).trans_le (Nat.le_max_right q 50)).trans_le
+      (Nat.le_mul_of_pos_right m (pow_pos hell1 2))
     exact Nat.one_lt_pow (Nat.mul_ne_zero (by decide) (Nat.ne_of_gt hell1)) hbase
   have henergy := exists_sampleOnce_root_energy_of_calibrated_words
     (L := L) (q := q) (ell := ell) (Dinner := (m * ell ^ 2) ^ (22 * ell)) (s := s) (k := k)
@@ -734,9 +736,9 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
       Ktree * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
         (1 + Real.log bref) ∧
     let Dref := rG ^ 2 * Btree; let xiMax := a / (256 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-    0 < xiMax ∧ ∃ hwidth : 1 ≤ 4 * ell,
-      ∃ (N : LongIntervalIndex L (4 * ell) → ℕ)
-        (F : ∀ J : LongIntervalIndex L (4 * ell),
+    0 < xiMax ∧ ∀ (width : ℕ) (hwidth : 1 ≤ width), width ≤ 4 * ell →
+      ∃ (N : LongIntervalIndex L width → ℕ)
+        (F : ∀ J : LongIntervalIndex L width,
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
       (∀ J, N J ≤ D) ∧
@@ -756,7 +758,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
       0 < xi ∧ xi ≤ xiMax ∧
       (∀ (seed : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
         let S := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth p r
+          width hwidth p r
         Module.finrank ℂ S ≤ M ∧ IsIntervalSpanWithRankBound L q p r M xi S) ∧
       let Good := canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
       let Bout : ℕ := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2
@@ -769,7 +771,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
         (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta → (Bout : ℝ) ≤ C * Z ^ kPoly) ∧
       ∀ seed ∈ Good,
         let S0 := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth 0 L
+          width hwidth 0 L
         let S := fullIntervalFilterTrimIterate L q Kraw xi S0 nPrinted
         let W := nativeFullIntervalSpace L q S
         0 < nPrinted ∧ Submodule.IsCloseTo delta W G ∧
@@ -790,7 +792,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
   intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta hbeta hbeta1
     G rG g m w v ell D s k M a tau
-  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
+  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidths⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
   replace hell : 21 ≤ ell := by with_reducible exact hell
@@ -812,7 +814,9 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   intro u bref
   with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  with_reducible refine ⟨hxiMax, hwidth, N, F, hN, ?_⟩
+  with_reducible refine ⟨hxiMax, fun width hwidth hwidth4 ↦ ?_⟩
+  obtain ⟨N, F, hN, hxiAll⟩ := by with_reducible exact hwidths width hwidth hwidth4
+  with_reducible refine ⟨N, F, hN, ?_⟩
   intro Dtree A c Kraw delta hdelta0 hdeltaHalf nPrinted epsilonFinal bfinal
   have hDref : 1 ≤ Dref := Nat.mul_pos (pow_pos hrG 2) hBtree
   have hDtree : 1 ≤ Dtree := Nat.mul_pos hDref (Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha))

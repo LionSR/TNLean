@@ -501,6 +501,37 @@ private theorem sum_star_trace_eq_trace_mul_sum
   simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, physicalSlice]
   ring
 
+/-- The trace of two conjugated letters `U B q Y` against `X`, when `Y U = 1`. -/
+private theorem trace_conj_mul_conj_mul {D d : ℕ} (B : MPSTensor d D)
+    {Y U : Matrix (Fin D) (Fin D) ℂ} (hYU : Y * U = 1) (X : Matrix (Fin D) (Fin D) ℂ)
+    (q₁ q₂ : Fin d) :
+    Matrix.trace (U * B q₁ * Y * (U * B q₂ * Y) * X) =
+      Matrix.trace (B q₁ * B q₂ * (Y * X * U)) := by
+  calc _ = Matrix.trace (U * (B q₁ * (Y * U) * B q₂ * Y * X)) := by simp only [Matrix.mul_assoc]
+    _ = _ := by rw [hYU, Matrix.mul_one, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+
+/-- Contraction of two domain-wall sites: the inner sum over the other endpoint is a diagonal
+entry of `Y' U' = 1`, and the outer sums give `Uᴴ X Yᴴ`. -/
+private theorem sum_star_wall_mul {D D' : ℕ} (X Y U : Matrix (Fin D) (Fin D) ℂ)
+    {Y' U' : Matrix (Fin D') (Fin D') ℂ} (hYU : Y' * U' = 1) (c : ℂ) (j : Fin D') (k l : Fin D) :
+    (∑ r₁, ∑ s₁, ∑ r₂, ∑ s₂, if s₁ = r₂ then
+        star (Y k r₁ * U' s₁ j * (Y' j r₂ * U s₂ l)) * (c * X s₂ r₁) else 0) =
+      c * (Uᴴ * X * Yᴴ) l k := by
+  have h : ∑ s, star (U' s j) * star (Y' j s) = 1 := by
+    simpa [Matrix.mul_apply, star_sum, mul_comm] using
+      congrArg star (congrFun (congrFun hYU j) j)
+  calc _ = ∑ r₁, ∑ s₁, ∑ s₂, star (U' s₁ j) * star (Y' j s₁) *
+        (c * (star (U s₂ l) * X s₂ r₁ * star (Y k r₁))) := by
+        refine Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_congr rfl fun s₁ _ ↦ ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun s₂ _ ↦ ?_
+        rw [Finset.sum_ite_eq]
+        simp only [Finset.mem_univ, ↓reduceIte, star_mul]
+        ring
+    _ = _ := by
+        simp only [← Finset.mul_sum, ← Finset.sum_mul, h, one_mul, Matrix.mul_apply,
+          Matrix.conjTranspose_apply]
+
 /-- Left-endpoint gauge conjugation identity extracted from two-site invariance of the
 interior ground space under `O₂ᴴ`. -/
 private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
@@ -562,14 +593,7 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector00, hXblk₀₀]
       rw [sum_star_trace_eq_trace_mul_sum B₀ P₀ ((1 - γ : ℝ) : ℂ) X a₁ b₁ a₂ b₂, hstar₀, hstar₀]
-      congr 1
-      calc Matrix.trace (U₀ * B₀ (finProdFinEquiv (a₁, b₁)) * Y₀ *
-              (U₀ * B₀ (finProdFinEquiv (a₂, b₂)) * Y₀) * X)
-          = Matrix.trace (U₀ * (B₀ (finProdFinEquiv (a₁, b₁)) * (Y₀ * U₀) *
-              B₀ (finProdFinEquiv (a₂, b₂)) * Y₀ * X)) := by simp only [Matrix.mul_assoc]
-        _ = Matrix.trace (B₀ (finProdFinEquiv (a₁, b₁)) * B₀ (finProdFinEquiv (a₂, b₂)) *
-              (Y₀ * X * U₀)) := by
-            rw [hYU₀, Matrix.mul_one, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+      exact congrArg (_ * ·) (trace_conj_mul_conj_mul B₀ hYU₀ X _ _)
     rw [hLHS] at hσ
     have heq := mul_left_cancel₀ h1γ0 hσ
     rwa [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
@@ -599,56 +623,9 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
         Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector01_10, mul_ite, mul_zero]
-      have hcol : ∀ (r₁ : Fin D₀) (s₁ : Fin D₁) (s₂ : Fin D₀),
-          (∑ r₂ : Fin D₁, if s₁ = r₂ then
-            star (W₀ 0 (finProdFinEquiv (0, k₁)) r₁ * V₁ 0 s₁ (finProdFinEquiv (0, j₀)) *
-              (W₁ 0 (finProdFinEquiv (0, j₀)) r₂ * V₀ 0 s₂ (finProdFinEquiv (0, l₂)))) *
-              ((γ : ℂ) * Xblk (finSumFinEquiv (.inl s₂), finSumFinEquiv (.inl r₁))) else 0) =
-            (γ : ℂ) * (star (V₁ 0 s₁ (finProdFinEquiv (0, j₀))) *
-              star (W₁ 0 (finProdFinEquiv (0, j₀)) s₁)) *
-              (U₀ᴴ l₂ s₂ * X s₂ r₁ * Y₀ᴴ r₁ k₁) := by
-        intro r₁ s₁ s₂
-        rw [Finset.sum_ite_eq]
-        simp only [Finset.mem_univ, ↓reduceIte, Xblk, Equiv.symm_apply_apply, star_mul,
-          U₀, Y₀, bondOneActionAnalysis, bondOneActionGauge, Matrix.conjTranspose_apply]
-        ring
-      have hswap : (∑ r₁ : Fin D₀, ∑ s₁ : Fin D₁, ∑ r₂ : Fin D₁, ∑ s₂ : Fin D₀,
-          if s₁ = r₂ then
-            star (W₀ 0 (finProdFinEquiv (0, k₁)) r₁ * V₁ 0 s₁ (finProdFinEquiv (0, j₀)) *
-              (W₁ 0 (finProdFinEquiv (0, j₀)) r₂ * V₀ 0 s₂ (finProdFinEquiv (0, l₂)))) *
-              ((γ : ℂ) * Xblk (finSumFinEquiv (.inl s₂), finSumFinEquiv (.inl r₁))) else 0) =
-          ∑ r₁ : Fin D₀, ∑ s₁ : Fin D₁, ∑ s₂ : Fin D₀,
-            (γ : ℂ) * (star (V₁ 0 s₁ (finProdFinEquiv (0, j₀))) *
-              star (W₁ 0 (finProdFinEquiv (0, j₀)) s₁)) *
-              (U₀ᴴ l₂ s₂ * X s₂ r₁ * Y₀ᴴ r₁ k₁) := by
-        refine Finset.sum_congr rfl fun r₁ _ => Finset.sum_congr rfl fun s₁ _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun s₂ _ => hcol r₁ s₁ s₂
-      rw [hswap]
-      have hY₁U₁ : ∑ s₁ : Fin D₁,
-          star (V₁ 0 s₁ (finProdFinEquiv (0, j₀))) *
-            star (W₁ 0 (finProdFinEquiv (0, j₀)) s₁) = 1 := by
-        have hdiag := congrFun (congrFun hYU₁ j₀) j₀
-        simp only [bondOneActionGauge, bondOneActionAnalysis, Matrix.mul_apply,
-          Matrix.one_apply_eq] at hdiag
-        simpa [star_sum, star_mul] using congrArg star hdiag
-      calc ∑ r₁ : Fin D₀, ∑ s₁ : Fin D₁, ∑ s₂ : Fin D₀,
-              (γ : ℂ) * (star (V₁ 0 s₁ (finProdFinEquiv (0, j₀))) *
-                star (W₁ 0 (finProdFinEquiv (0, j₀)) s₁)) *
-                (U₀ᴴ l₂ s₂ * X s₂ r₁ * Y₀ᴴ r₁ k₁)
-          = (γ : ℂ) * (∑ s₁ : Fin D₁,
-              star (V₁ 0 s₁ (finProdFinEquiv (0, j₀))) *
-                star (W₁ 0 (finProdFinEquiv (0, j₀)) s₁)) *
-              (∑ r₁ : Fin D₀, ∑ s₂ : Fin D₀, U₀ᴴ l₂ s₂ * X s₂ r₁ * Y₀ᴴ r₁ k₁) := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun r₁ _ => ?_
-            rw [Finset.sum_comm, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun s₂ _ => ?_
-            rw [Finset.mul_sum, Finset.sum_mul]
-        _ = (γ : ℂ) * (U₀ᴴ * X * Y₀ᴴ) l₂ k₁ := by
-            rw [hY₁U₁, mul_one]
-            congr 1
-            simp only [Matrix.mul_apply, Finset.sum_mul]
+      refine Eq.trans ?_ ((sum_star_wall_mul X Y₀ U₀ hYU₁ (γ : ℂ) j₀ k₁ l₂).trans ?_)
+      · simp only [Xblk, Equiv.symm_apply_apply]; rfl
+      · simp only [Matrix.mul_apply]
     rw [hLHS] at hσ
     exact mul_left_cancel₀ hγ0 hσ
   exact hZ00_eq1.symm.trans hZ00_eq2
@@ -714,14 +691,7 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector11, hXblk₁₁]
       rw [sum_star_trace_eq_trace_mul_sum B₁ P₁ (γ : ℂ) X a₁ b₁ a₂ b₂, hstar₁, hstar₁]
-      congr 1
-      calc Matrix.trace (U₁ * B₁ (finProdFinEquiv (a₁, b₁)) * Y₁ *
-              (U₁ * B₁ (finProdFinEquiv (a₂, b₂)) * Y₁) * X)
-          = Matrix.trace (U₁ * (B₁ (finProdFinEquiv (a₁, b₁)) * (Y₁ * U₁) *
-              B₁ (finProdFinEquiv (a₂, b₂)) * Y₁ * X)) := by simp only [Matrix.mul_assoc]
-        _ = Matrix.trace (B₁ (finProdFinEquiv (a₁, b₁)) * B₁ (finProdFinEquiv (a₂, b₂)) *
-              (Y₁ * X * U₁)) := by
-            rw [hYU₁, Matrix.mul_one, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+      exact congrArg (_ * ·) (trace_conj_mul_conj_mul B₁ hYU₁ X _ _)
     rw [hLHS] at hσ
     have heq := mul_left_cancel₀ hγ0 hσ
     rwa [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
@@ -751,58 +721,9 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
         Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector10_01, mul_ite, mul_zero]
-      have hcol : ∀ (r₁ : Fin D₁) (s₁ : Fin D₀) (s₂ : Fin D₁),
-          (∑ r₂ : Fin D₀, if s₁ = r₂ then
-            star (W₁ 0 (finProdFinEquiv (0, k₁)) r₁ * V₀ 0 s₁ (finProdFinEquiv (0, i₀)) *
-              (W₀ 0 (finProdFinEquiv (0, i₀)) r₂ * V₁ 0 s₂ (finProdFinEquiv (0, l₂)))) *
-              (((1 - γ : ℝ) : ℂ) *
-                Xblk (finSumFinEquiv (.inr s₂), finSumFinEquiv (.inr r₁))) else 0) =
-            ((1 - γ : ℝ) : ℂ) * (star (V₀ 0 s₁ (finProdFinEquiv (0, i₀))) *
-              star (W₀ 0 (finProdFinEquiv (0, i₀)) s₁)) *
-              (U₁ᴴ l₂ s₂ * X s₂ r₁ * Y₁ᴴ r₁ k₁) := by
-        intro r₁ s₁ s₂
-        rw [Finset.sum_ite_eq]
-        simp only [Finset.mem_univ, ↓reduceIte, Xblk, Equiv.symm_apply_apply, star_mul,
-          U₁, Y₁, bondOneActionAnalysis, bondOneActionGauge, Matrix.conjTranspose_apply]
-        ring
-      have hswap : (∑ r₁ : Fin D₁, ∑ s₁ : Fin D₀, ∑ r₂ : Fin D₀, ∑ s₂ : Fin D₁,
-          if s₁ = r₂ then
-            star (W₁ 0 (finProdFinEquiv (0, k₁)) r₁ * V₀ 0 s₁ (finProdFinEquiv (0, i₀)) *
-              (W₀ 0 (finProdFinEquiv (0, i₀)) r₂ * V₁ 0 s₂ (finProdFinEquiv (0, l₂)))) *
-              (((1 - γ : ℝ) : ℂ) *
-                Xblk (finSumFinEquiv (.inr s₂), finSumFinEquiv (.inr r₁))) else 0) =
-          ∑ r₁ : Fin D₁, ∑ s₁ : Fin D₀, ∑ s₂ : Fin D₁,
-            ((1 - γ : ℝ) : ℂ) * (star (V₀ 0 s₁ (finProdFinEquiv (0, i₀))) *
-              star (W₀ 0 (finProdFinEquiv (0, i₀)) s₁)) *
-              (U₁ᴴ l₂ s₂ * X s₂ r₁ * Y₁ᴴ r₁ k₁) := by
-        refine Finset.sum_congr rfl fun r₁ _ => Finset.sum_congr rfl fun s₁ _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun s₂ _ => hcol r₁ s₁ s₂
-      rw [hswap]
-      have hY₀U₀ : ∑ s₁ : Fin D₀,
-          star (V₀ 0 s₁ (finProdFinEquiv (0, i₀))) *
-            star (W₀ 0 (finProdFinEquiv (0, i₀)) s₁) = 1 := by
-        have hdiag := congrFun (congrFun hYU₀ i₀) i₀
-        simp only [bondOneActionGauge, bondOneActionAnalysis, Matrix.mul_apply,
-          Matrix.one_apply_eq] at hdiag
-        simpa [star_sum, star_mul] using congrArg star hdiag
-      calc ∑ r₁ : Fin D₁, ∑ s₁ : Fin D₀, ∑ s₂ : Fin D₁,
-              ((1 - γ : ℝ) : ℂ) * (star (V₀ 0 s₁ (finProdFinEquiv (0, i₀))) *
-                star (W₀ 0 (finProdFinEquiv (0, i₀)) s₁)) *
-                (U₁ᴴ l₂ s₂ * X s₂ r₁ * Y₁ᴴ r₁ k₁)
-          = ((1 - γ : ℝ) : ℂ) * (∑ s₁ : Fin D₀,
-              star (V₀ 0 s₁ (finProdFinEquiv (0, i₀))) *
-                star (W₀ 0 (finProdFinEquiv (0, i₀)) s₁)) *
-              (∑ r₁ : Fin D₁, ∑ s₂ : Fin D₁, U₁ᴴ l₂ s₂ * X s₂ r₁ * Y₁ᴴ r₁ k₁) := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun r₁ _ => ?_
-            rw [Finset.sum_comm, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun s₂ _ => ?_
-            rw [Finset.mul_sum, Finset.sum_mul]
-        _ = ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
-            rw [hY₀U₀, mul_one]
-            congr 1
-            simp only [Matrix.mul_apply, Finset.sum_mul]
+      refine Eq.trans ?_ ((sum_star_wall_mul X Y₁ U₁ hYU₀ ((1 - γ : ℝ) : ℂ) i₀ k₁ l₂).trans ?_)
+      · simp only [Xblk, Equiv.symm_apply_apply]; rfl
+      · simp only [Matrix.mul_apply]
     rw [hLHS] at hσ
     exact mul_left_cancel₀ h1γ0 hσ
   exact hZ11_eq1.symm.trans hZ11_eq2

@@ -53,7 +53,7 @@
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels}
     \leanok
     \uses{lem:ldp_coherent_pair_label_bound, lem:ldp_coherent_pair_approximation_preparation,
-        thm:ldp_inhomogeneous_exact, thm:ldp_polynomial_exponential_scale}
+        thm:ldp_inhomogeneous_exact, lem:ldp_block_length_choice}
     For fixed $d\ge2$ and $D\ge1$, the constant $C$ for coherent
     pair preparation can be chosen independently of the number of
     labels. In the uniform exponential-rate hypothesis, the number
@@ -69,17 +69,12 @@
 \begin{proof}\leanok
     Choose preparation constants for each of the finitely many label
     counts from $0$ through $D^2$. Their sum gives a uniform constant
-    $C_b$. Set $L_0=2\lceil\log_dD\rceil$, $a=\max(k,1)/r$,
-    $B=\max(\log K,0)/r+L_0+1$ and
-    $q=\lceil a\log(N/\varepsilon)+B\rceil$.
-    Lemma~\ref{thm:ldp_polynomial_exponential_scale} gives
-    $KN^ke^{-rq}\le\varepsilon$, and
-    $q\le(a+B+1)(1+\log(N/\varepsilon))$.
-    For $q\le N$, apply uniform coherent pair preparation on the supplied
-    partition. For $q>N$, use exact whole-chain preparation
-    (Lemma~\ref{thm:ldp_inhomogeneous_exact}) of depth at most $C_eN\le C_eq$,
-    viewed as a one-round conversion without measurements. Thus
-    $C'=(2C_b+C_e)(a+B+1)$ suffices.
+    $C_b$. Lemma~\ref{lem:ldp_block_length_choice} applies with $f(x)=x$ and
+    threshold $2\lceil\log_dD\rceil$: for larger $q\le N$, use uniform
+    coherent pair preparation on the supplied partition, in depth $2C_bq$, and
+    prepare the whole chain exactly in depth at most $C_eN$ by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}, viewed as a one-round conversion
+    without measurements.
 \end{proof}
 
 \begin{theorem}[Inhomogeneous long-range preparation]

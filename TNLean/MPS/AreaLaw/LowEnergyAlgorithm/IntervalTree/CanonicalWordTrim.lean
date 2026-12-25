@@ -87,6 +87,26 @@ noncomputable def canonicalSampledIntervalWordTrim (L q p r : ℕ) {N : ℕ}
   intervalFamilyTrimStep L q p r (wordFamily F power) xi
     (canonicalIntervalRangeSample L q p r s W U)
 
+/-- With trimming radius zero the canonical sampled parent is the image of the range sample under
+all words of length `power`: the procedure Merge of ALVV, arXiv:1602.08828v2, lines 739–743, which
+the source uses without trimming under low density (Figure `fig:algo1`, line 1630, and the proof
+of Theorem `t:alg2`, line 1873). -/
+theorem canonicalSampledIntervalWordTrim_zero (L q p r : ℕ) {N : ℕ}
+    (F : Fin N → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L p r → Fin q)) (power s : ℕ)
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
+    canonicalSampledIntervalWordTrim L q p r F power s 0 W U =
+      ⨆ i, (canonicalIntervalRangeSample L q p r s W U).map
+        (wordFamily F power i).toLinearMap := by
+  rw [canonicalSampledIntervalWordTrim, intervalFamilyTrimStep, intervalTrimSubspace_zero]
+  set V := ⨆ i, (canonicalIntervalRangeSample L q p r s W U).map
+    (wordFamily F power i).toLinearMap
+  have hspan := (stdOrthonormalBasis ℂ V).toBasis.span_eq
+  rw [OrthonormalBasis.coe_toBasis] at hspan
+  change Submodule.span ℂ (Set.range (V.subtype ∘ stdOrthonormalBasis ℂ V)) = V
+  rw [Set.range_comp, Submodule.span_image, hspan, Submodule.map_top, Submodule.range_subtype]
+
 /-- The canonical range sample has a jointly Borel orthogonal projection whenever the sampled
 subspace does. -/
 theorem measurable_projectionMatrix_canonicalIntervalRangeSample
