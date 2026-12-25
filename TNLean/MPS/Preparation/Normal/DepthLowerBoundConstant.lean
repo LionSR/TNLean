@@ -83,25 +83,14 @@ theorem exists_mul_log_le_of_infidelity_le_one_half_of_isNormal {A : MPSTensor d
   have hal : a * l = 1 - θ := mul_div_cancel₀ (1 - θ) ha.ne'
   refine ⟨(1 - θ) - a * (1 + Real.log l) + θ * C₀, fun T N _ ψ hψ hψ1 herr => ?_⟩
   have h := hC₀ T N ψ hψ hψ1 herr
-  have h1 : a * Real.log N ≤ θ * T + a * Real.log ((T : ℝ) + 1) + θ * C₀ := by
-    have h' := mul_le_mul_of_nonneg_left h hθ0
-    have e1 : θ * (ξ' * Real.log N) = a * Real.log N := by rw [← mul_assoc, hθξ]
-    have e2 : θ * (T + ξ' * Real.log ((T : ℝ) + 1) + C₀) =
-        θ * T + a * Real.log ((T : ℝ) + 1) + θ * C₀ := by rw [← hθξ]; ring
-    rw [e1, e2] at h'
-    exact h'
-  have h2 : a * Real.log ((T : ℝ) + 1) ≤ (1 - θ) * (T + 1) - a * (1 + Real.log l) := by
-    have hT1 : (0 : ℝ) < T + 1 := by positivity
-    /- The tangent-line bound `log x = log (l x) - log l ≤ l x - 1 - log l`. -/
-    have ht : Real.log ((T : ℝ) + 1) ≤ l * (T + 1) - 1 - Real.log l := by
-      have h := Real.log_le_sub_one_of_pos (mul_pos hl hT1)
-      rw [Real.log_mul hl.ne' hT1.ne'] at h
-      linarith
-    calc a * Real.log ((T : ℝ) + 1) ≤ a * (l * (T + 1) - 1 - Real.log l) :=
-          mul_le_mul_of_nonneg_left ht ha.le
-      _ = a * l * (T + 1) - a * (1 + Real.log l) := by ring
-      _ = _ := by rw [hal]
-  linear_combination h1 + h2
+  have hT1 : (0 : ℝ) < T + 1 := by positivity
+  /- The tangent-line bound `log x = log (l x) - log l ≤ l x - 1 - log l`. -/
+  have ht : Real.log ((T : ℝ) + 1) ≤ l * (T + 1) - 1 - Real.log l := by
+    have h := Real.log_le_sub_one_of_pos (mul_pos hl hT1)
+    rw [Real.log_mul hl.ne' hT1.ne'] at h
+    linarith
+  linear_combination mul_le_mul_of_nonneg_left h hθ0 + mul_le_mul_of_nonneg_left ht ha.le +
+    ((T : ℝ) + 1) * hal + (Real.log ((T : ℝ) + 1) - Real.log N) * hθξ
 
 /-- **Depth `Θ(log N)` at fixed error** (arXiv:2307.01696, Theorem 1 with eq. (1); the
 introduction: "requires a depth `T=\Omega(\log N)`" and "an algorithm that saturates this
@@ -155,13 +144,8 @@ theorem exists_depth_isTheta_log {A : MPSTensor d D}
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlogN hlε
     have hpos : 0 ≤ Real.log (N / ε) := by rw [hsplit]; linarith
-    calc (T : ℝ) ≤ c₀ * Real.log (N / ε) := hT
-      _ ≤ |c₀| * Real.log (N / ε) := mul_le_mul_of_nonneg_right (le_abs_self _) hpos
-      _ ≤ |c₀| * ((1 + Real.log ε⁻¹ / Real.log 2) * Real.log N) := by
-          refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-          rw [hsplit]
-          linarith
-      _ = _ := by ring
+    linear_combination hT + mul_le_mul_of_nonneg_right (le_abs_self c₀) hpos +
+      mul_le_mul_of_nonneg_left hεN (abs_nonneg c₀) + |c₀| * hsplit
   · have := hC T N ψ hψ hψ1 (herr.trans hε2)
     linarith
 
