@@ -67,35 +67,6 @@ mass lower bound; all root and filtered norms below use this sequence.
     log-norm bound gives the endpoint loss inequality.
 \end{proof}
 
-\begin{lemma}[The original-state entropy input]
-    \label{thm:arealaw-source-endpoint-loss}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le}
-    \leanok
-    Fix $q\geq1$, a positive normalized gap $g$ and a volume coefficient
-    $C_{\rm vol}$. For all sufficiently large $n$ (above a threshold
-    depending only on $q$, $g$ and $C_{\rm vol}$), suppose the original and
-    truncated vectors are unit, the compact collar has at most
-    $C_{\rm vol}n^2$ sites, and the trace distance between the two states is
-    at most $\sqrt{2\min\{n^{-1000},g/4\}/g}$. If every original-state
-    positive-depth prefix up to $L$ has entropy at most
-    $C_e(nL^e+n)$, then the endpoint bound
-    (\ref{eq:arealaw-physical-endpoint-loss}) holds with
-    \begin{align}
-        B_{\rm sh} & =C_e(nL^e+n)+n^{-247}.
-        \label{eq:arealaw-source-endpoint-shell}
-    \end{align}
-    All geometric and same-sequence premises of the preceding theorem
-    are retained.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_positive_prefix_entropy_transfer,thm:arealaw-physical-endpoint-loss}
-    Entropy continuity bounds the entropy of the truncated state on every
-    positive-depth prefix up to $L$ by $B_{\rm sh}$, and the preceding
-    theorem applied to the same truncated state, target spectral set and
-    label sequence then yields the endpoint loss bound.
-\end{proof}
-
 \begin{lemma}[The accumulated selection numerator]
     \label{thm:arealaw-rough-selection-numerator}
     \lean{TNLean.PEPS.AreaLaw.Scan.roughSelectionBudget_le_of_endpoint_budget}

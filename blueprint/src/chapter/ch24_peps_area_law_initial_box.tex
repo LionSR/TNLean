@@ -173,33 +173,3 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
     $z\in Q^{+(j+D_0\operatorname{size}(Q'))}\subseteq Q^{+D_0\operatorname{size}(Q)}$,
     contradicting the safety of $Q$.
 \end{proof}
-
-\begin{lemma}[Uniform entropy of physical safe rectangles]
-    \label{thm:area_law_initial_safe_rectangle_entropy}
-    \lean{TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow}
-    \leanok
-    \uses{def:area_law_safe_rectangle,def:area_law_hamiltonian,def:area_law_ground_entropy}
-    For fixed $q\ge1$, $R$, $J\ge0$, and $\Delta>0$, there exist $C\ge0$ and
-    $e_0\in(0,1)$ depending only on $q,R,J,\Delta$ such that for every integer
-    $D_0>2R+10$, finite induced domain $\Lambda\subset\Z^2$, Hamiltonian $H$
-    on $\Lambda$ as in Definition~\ref{def:area_law_hamiltonian} with unit
-    ground vector $\Omega$ and gap $\Delta$, cut $A\subseteq\Lambda$, and
-    nonempty integer rectangle $Q$ that is $D_0$-safe
-    (Definition~\ref{def:area_law_safe_rectangle}),
-    \begin{align}
-        S_\Omega(A\cap Q)
-        \le C\operatorname{size}(Q)^{1+e_0}.
-        \label{eq:area_law_initial_rectangle_entropy}
-    \end{align}
-    This is the pointwise integer-clearance specialization of
-    \cite[Proposition~3.3]{OpenAI2026AreaLaw} (see
-    Lemma~\ref{thm:arealaw-physical-safe-rectangle-real} for real clearance).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_initial_box,thm:area_law_box_entropy_bounds,def:area_law_box_entropy}
-    Theorem~\ref{thm:area_law_initial_box} and Lemma~\ref{thm:area_law_box_entropy_bounds} at $D_0=2R+11$ and $r=1$ give
-    $0\le F_{\mathrm{box},2R+11}(1)\le C$, and since $\operatorname{size}(Q)\ge1$,
-    Definition~\ref{def:area_law_box_entropy} and
-    Theorem~\ref{thm:area_law_initial_box} give
-    $S_\Omega(A\cap Q)\le F_{\mathrm{box},D_0}(\operatorname{size}(Q))\le C\operatorname{size}(Q)^{1+e_0}$.
-\end{proof}
