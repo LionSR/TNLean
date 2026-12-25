@@ -10,10 +10,6 @@
     \tndeclare{P}{matrix, green}
 \end{tntensors}
 
-We establish the tensor-network setting on finite graphs: the local tensors,
-the state they generate, the gauge freedom on the bonds, and the vertex
-injectivity condition together with the local inverse it provides.
-
 \subsection{PEPS tensors and the states they generate}
 
 \begin{definition}[Graph edge for PEPS]
@@ -105,10 +101,10 @@ injectivity condition together with the local inverse it provides.
     \emph{piecewise merge} $m_p(\eta,\xi)$ is defined by
     $m_p(\eta,\xi)(e)=\eta(e)$ if $p(e)$ and $\xi(e)$ otherwise. For a region
     $R\subseteq V$, the \emph{regionwise merge} $m_R(\eta,\xi)$ takes $p(e)$ to
-    hold iff $e$ is incident to $R$. In the picture the red edges have the values of~$\eta$ and the blue ones those
-    of~$\xi$:
+    hold iff $e$ is incident to $R$:
     \begin{tnmath}
         \[ m_R(\eta,\xi) = \tn{ R : region, red, inside \on (3,2)..(4,3) \\ : point \for x=1..6, y=1..4 \\
+            "$\eta$" : red \at (4.5,3.35) \\ "$\xi$" : blue \at (5.5,4.35) \\
             \wire (x,y), (x+1,y) : blue \for x=1..5, y=1..4 \where not (x>1 and x<5 and y>1 and y<4) \\
             \wire (x,y), (x,y+1) : blue \for x=1..6, y=1..3 \where x<3 or x>4 \\
             \wire (x,y), (x+1,y) : red, heavy \for x=2..4, y=2..3 \\ \wire (x,y), (x,y+1) : red, heavy \for x=3..4, y=1..3 } \]
@@ -175,8 +171,7 @@ injectivity condition together with the local inverse it provides.
     \uses{def:peps_tensor,def:peps_virtual_config}
     For a physical configuration $\sigma:V\to\{0,\ldots,d-1\}$, the PEPS state
     coefficient is
-    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$: every edge is contracted, and the physical leg
-    at $v$ has the value $\sigma_v$. On a square lattice,
+    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$, on a square lattice
     \begin{tnmath}
         \[ \Coeff_A(\sigma) = \tn[peps, closed]{ A : peps \for x=1..4, y=1..3 } \]
     \end{tnmath}
@@ -212,12 +207,6 @@ injectivity condition together with the local inverse it provides.
     A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$.
     Fixing a root vertex $v_0$, the local tensor at each vertex $v$ vanishes unless all its virtual legs have the same
     label $i$, and then it is that of~$A_i$:
-    \begin{align}
-        T_v(\eta,\sigma_v)
-         & =\sum_i\Bigl(\prod_{e\ni v}\mathbf 1[\eta(e)_1=i]\Bigr)
-        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v),
-        \notag
-    \end{align}
     \begin{tnmath}
         \[ \tn{ T_v : node, blue, (0,1)=\sigma_v, (195:1.4)={{(i_1,a_1)}}, (245:1.4)={{(i_2,a_2)}}, (345:1.4)={{(i_n,a_n)}} }
             = \delta_{i_1=\cdots=i_n}\, c_{i_1}^{[v=v_0]}\;
@@ -261,10 +250,10 @@ injectivity condition together with the local inverse it provides.
         P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr),
         \notag
     \end{align}
-    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. The left legs in the picture are configurations on~$R$ and
-    the bonds configurations on~$R^c$. For any separating operator,
+    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
     \begin{tnmath}
-        \[ \tn{ C_i & C_j^\dagger } = \tn{ C_i & P & C_j^\dagger } = \tn{ C_i & (C_jP)^\dagger : matrix, yellow } = 0. \]
+        \[ \tn{ C_i : left=R & C_j^\dagger : right=R \\ R^c : above \wire C_i, C_j^\dagger }
+            = \tn{ C_i & P & C_j^\dagger } = \tn{ C_i & (C_jP)^\dagger : matrix, yellow } = 0. \]
     \end{tnmath}
     With the inner product conjugate-linear in its first argument,
     \begin{align}
@@ -499,11 +488,10 @@ injectivity condition together with the local inverse it provides.
     Absorb the two end fragments into the adjacent intervals. Each side has
     length between $m$ and $3m$, and each site belongs to exactly one rectangle.
     For $w<m$, each rectangle contains a register of exactly $w(m-1)$ sites
-    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, with the columns of
-    residue~$t$ in red, the rows of residue~$t$ in blue, the registers in yellow and the sides of the rectangles dashed:
+    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, a register in yellow:
     \begin{tnmath}
-        \[ \tn[gap=.35, dot=.3]{ \wire (x,0), (x,15) : red, heavy \for x=2..14..4 \\ \wire (0,y), (15,y) : blue \for y=2..14..4 \\
-            : region, yellow \on (x,y)..(x+2,y) \for x=3..11..4, y=3..11..4 \\ : point, gray \at (x,y) \for x=1..14, y=1..14 \\
+        \[ \tn[gap=.35, dot=.3]{ \wire (x,0), (x,15) : red, heavy, end=t \for x=2..14..4 \\
+            \wire (0,y), (15,y) : blue, end=t \for y=2..14..4 \\ : region, yellow \on (x,y)..(x+2,y) \for x=3..11..4, y=3..11..4 \\ : point, gray \at (x,y) \for x=1..14, y=1..14 \\
             : cut, gray \on (x,.5)..(x,14.5) \for x=5.5,9.5 \\ : cut, gray \on (.5,y)..(14.5,y) \for y=5.5,9.5 } \]
     \end{tnmath}
 \end{lemma}
@@ -636,10 +624,9 @@ injectivity condition together with the local inverse it provides.
     and insert the shift's physical record. The product on the free sites
     has norm equal to the product of the tile norms. For each tile $k$ its
     data marginal after marker insertion is
-    \begin{align}
-        \rho_{B_k} & =\operatorname{Tr}_{P_k}|u_k\rangle\langle u_k|. \notag
-    \end{align}
-    A test contained in $B_k$ can therefore be evaluated in this matrix.
+    \begin{tnmath}
+        \[ \rho_{B_k} =\operatorname{Tr}_{P_k}|u_k\rangle\langle u_k| = \tn[trace=y_2]{ u_k : state, gray, wide=2, up_1=B_k, up_2=P_k & \\ \bar u_k : state, gray, wide=2, up=none, down & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -732,13 +719,7 @@ injectivity condition together with the local inverse it provides.
             \wire (1,3), (1,1), f_j.left_2 \\ \wire (2,3), (2,2), f_j.left_1 \\
             \wire (4,3), (4,2), f_j.right_1 \\ \wire (5,3), (5,1), f_j.right_2 } \]
     \end{tnmath}
-    Contracting
-    the copy tensors fixes every routed index and gives
-    \begin{align}
-        \Coeff_A(\sigma)
-         & =\sum_z\prod_j\Bigl(f_j(z_j)\prod_a C_{j,a}(z_{j,a},\sigma)\Bigr)
-        =\prod_j f_j(\sigma|_{P_j}). \notag
-    \end{align}
+    Contracting the copy tensors sets $z_{j,a}=\sigma(P_j(a))$, so that $\Coeff_A(\sigma)=\prod_j f_j(\sigma|_{P_j})$.
     Across an edge of an $n$-site path,
     the indices come from one side of the midpoint, so at most
     $\lfloor n/2\rfloor$ indices cross. The virtual dimension is the
@@ -762,10 +743,9 @@ injectivity condition together with the local inverse it provides.
     \end{align}
     Here $R$ ranges over all physical subsets of all integer translates of a
     $w\times w$ square, including translates across the open boundary.
-    This is distinct from Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS},
-    which assumes $L,q\geq2$ and a unique gapped ground vector and bounds
-    the global vector error. The constant $320$ comes from the explicit
-    window bond budget in Lemma~\ref{lem:peps_finite_window_scale}.
+    Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS} instead
+    assumes $L,q\geq2$ and a unique gapped ground vector and bounds
+    the global vector error.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -943,10 +923,8 @@ injectivity condition together with the local inverse it provides.
 
 \subsection{Gauge transformations on the bonds}
 
-An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
-tensors by opposite oriented insertions; absorbing $X_e$ on every edge gives a
-gauge transformation preserving $\Coeff_A$. In a picture the matrices on a bond are multiplied from left to right, so
-that a matrix that acts on the bond index of the tensor on its left is transposed.
+In a picture the matrices on a bond are multiplied from left to right, so that a matrix that acts on the bond index of
+the tensor on its left is transposed.
 
 \begin{definition}[Edge gauge at a vertex]%
     \label{def:edgeGaugeAt}
@@ -974,17 +952,8 @@ that a matrix that acts on the bond index of the tensor on its left is transpose
     \lean{TNLean.PEPS.gaugeVertex}
     \leanok
     \uses{def:edgeGaugeAt}
-    Writing $M_{ie}=X_{v,e}$ from Definition~\ref{def:edgeGaugeAt} for each
-    incident edge $ie=(v,e)$, the gauged vertex tensor $(A^X)_v$ is
-    \begin{align}
-        (A^X)_v(\eta,\sigma)
-         & =
-        \sum_{\eta'}
-        \left(\prod_{ie\ni v}
-        M_{ie}(\eta(ie),\eta'(ie))\right)A_v(\eta',\sigma).
-        \notag
-    \end{align}
-    With $M_k=M_{(v,e_k)}$ on the incident edges $e_1,\ldots,e_n$,
+    Let $M_k=X_{v,e_k}$ be the matrices of Definition~\ref{def:edgeGaugeAt} on the incident edges $e_1,\ldots,e_n$ of~$v$.
+    In the gauged vertex tensor $(A^X)_v$ every $M_k$ acts on the index of $A_v$ at~$e_k$:
     \begin{tnmath}
         \[ \tn{ (A^X)_v : node, gray, (0,1.2)=\sigma, (195:1.6)=e_1, (240:1.4)=e_2, (345:1.6)=e_n \\ "$\cdots$" \at (1.35,.2) }
             = \tn{ A_v : node, (0,1.2)=\sigma, (190:2.8)=e_1, (235:2.8)=e_2, (350:2.8)=e_n \\ "$\cdots$" \at (1.4,-.1)
@@ -1016,17 +985,14 @@ that a matrix that acts on the bond index of the tensor on its left is transpose
     \leanok
     \uses{def:applyGauge,def:peps_stateCoeff}
     For every $\sigma$, $\Coeff_{A^X}(\sigma)=\Coeff_A(\sigma)$, since on each
-    edge $e=(u,w)$ the endpoint insertions satisfy
-    $\sum_j X_e(j,i)((X_e^{-1})^\top)(j,k)=\delta_{ik}$:
+    edge $e=(u,w)$
     \begin{tnmath}
         \[ \tn{ A_u : left*2 & X_e^\top & (X_e^{-1})^\top & A_w : right*2 } = \tn{ A_u : left*2 & A_w : right*2 } \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    In the expanded contraction, sum first over the shared gauge index
-    on each edge. The displayed inverse relation identifies the remaining
-    two indices, leaving the original coefficient.
+    Contract the two matrices on every edge first: $X_e^\top(X_e^{-1})^\top=\Id$.
 \end{proof}
 
 \begin{lemma}[Gauge equivalence implies same state]%
@@ -1043,10 +1009,6 @@ that a matrix that acts on the bond index of the tensor on its left is transpose
 \end{proof}
 
 \subsection{Vertex injectivity and the local inverse}
-
-When the local tensor map $\Phi_v:\eta_v\mapsto A_v(\eta_v,\cdot)\in\C^d$ is
-injective, it has a left inverse $\Psi_v$, which reads the virtual indices at $v$
-off the physical vector.
 
 \begin{definition}[Vertex injectivity]%
     \label{def:IsVertexInjective}
@@ -1068,10 +1030,11 @@ off the physical vector.
     \lean{TNLean.PEPS.localTensorMap}
     \leanok
     \uses{def:peps_tensor,def:peps_incident_edge}
-    At $v\in V$, the local tensor map $\Phi_v:\C^{\mathcal V_v}\to\C^d$ is
-    $\Phi_v(c)(\tau)=\sum_{\eta\in\mathcal V_v}c(\eta)A_v(\eta,\tau)$:
+    At $v\in V$, the local tensor map $\Phi_v:\C^{\mathcal V_v}\to\C^d$ is $A_v$ from its virtual legs to its
+    physical one:
     \begin{tnmath}
-        \[ \Phi_v(c)(\tau) = \tn[gap=.4]{ \Phi_v : up=\tau & & \\ c & & } \]
+        \[ \Phi_v(c)(\tau) = \tn[gap=.4]{ \Phi_v : up=\tau & & \\ c & & }
+            = \tn[gap=.4]{ A_v : coisometry, gray, wide=3, up=\tau & & \\ c & & } \]
     \end{tnmath}
 \end{definition}
 
