@@ -219,8 +219,8 @@ categories, tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
 **1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
 measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
-obstructions for chiral states; [1597] the states of the central idempotents of a group and their
-entanglement (s); [1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons,
+obstructions for chiral states; [1597] the entanglement of the states of the central idempotents of
+a group (s); [1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons,
 equivalences of models (partly s); [1699] confinement (s); [1701, 1703] the rules of anyon
 condensation, and all SET phases from condensation.
 
