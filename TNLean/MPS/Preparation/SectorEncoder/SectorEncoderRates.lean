@@ -22,6 +22,7 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixL2Contraction
 
@@ -77,36 +78,34 @@ constant independent of the physical ring length. -/
 theorem exists_norm_gram_sectorColumnMatrix_sub_one_le
     (hnormal : ∀ j, Kraus.IsNormal (A j)) (hA : ∀ j, IsLeftCanonical (A j))
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
-    (hfix : ∀ j, Kraus.mapLM (A j) (σ j) = σ j) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
+    (hfix : ∀ j, Kraus.mapLM (A j) (σ j) = σ j) {lam₂ : ℂ}
     (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.mapLM (A j)) μ →
       μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hmix : ∀ j k, j ≠ k → ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM (A j) (A k)) μ →
-      ‖μ‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+      ‖μ‖ ≤ ‖lam₂‖) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
-      ‖(sectorColumnMatrix A N)ᴴ * sectorColumnMatrix A N - 1‖ ≤
-        K * Real.exp (-γ / correlationLength lam₂) ^ N := by
+      ‖(sectorColumnMatrix A N)ᴴ * sectorColumnMatrix A N - 1‖ ≤ K * ‖lam₂‖ ^ N := by
   classical
-  have hD : ∀ j, NeZero (Dj j) := fun j => Matrix.neZero_of_trace_eq_one (htr j)
   have hent : ∀ i j : Fin b, ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
       ‖((sectorColumnMatrix A N)ᴴ * sectorColumnMatrix A N - 1 : Matrix (Fin b) (Fin b) ℂ) i j‖ ≤
-        K * Real.exp (-γ / correlationLength lam₂) ^ N := by
+        K * ‖lam₂‖ ^ N := by
     intro i j
     by_cases hij : i = j
     · subst j
-      obtain ⟨K, hK, h⟩ := exists_abs_norm_mpvState_sq_sub_one_le (A i) (hnormal i) (hA i)
-        (hσ i) (htr i) (hfix i) (hlam i) hγ0 hγ
+      obtain ⟨K, hK, h⟩ := exists_le_mul_pow_of_le_mul_pow
+        (f := fun N => |‖mpvState (A i) N‖ ^ 2 - 1|) (Nat.cast_nonneg (Dj i * Dj i))
+        (norm_nonneg lam₂) le_rfl fun N hN1 => abs_norm_mpvState_sq_sub_one_le_pow (A i)
+          (hnormal i) (hA i) (hσ i) (htr i) (hfix i) (hlam i) hN1
       refine ⟨K, hK, fun N => ?_⟩
       rw [Matrix.sub_apply, Matrix.one_apply_eq, gram_sectorColumnMatrix_apply,
         inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow, ← RCLike.ofReal_one,
         ← RCLike.ofReal_sub, RCLike.norm_ofReal]
       exact h N
-    · obtain ⟨K, hK, h⟩ := exists_norm_mpvOverlap_le_of_mixedMapLM (A j) (A i) hl
-        (hmix j i (Ne.symm hij)) hγ0 hγ
-      refine ⟨K, hK, fun N => ?_⟩
+    · refine ⟨_, Nat.cast_nonneg (Dj j * Dj i), fun N => ?_⟩
+      have h := norm_mpvOverlap_le_pow (A j) (A i) (hmix j i (Ne.symm hij)) N
       simpa only [Matrix.sub_apply, gram_sectorColumnMatrix_apply, PiLp.inner_apply, mpvState_apply,
         mpv_eq, coeff_eq, RCLike.inner_apply, ne_eq, hij, not_false_eq_true, one_apply_ne, sub_zero,
-        mpvOverlap, RCLike.star_def] using h N
+        mpvOverlap, RCLike.star_def] using h
   choose K hK h using hent
   refine ⟨∑ i, ∑ j, K i j, Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => hK i j,
     fun N => ?_⟩
@@ -285,7 +284,7 @@ theorem exists_sectorEncoder_preparation_bounds
   have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
   have ht : ‖(t : ℂ)‖ < 1 := by rwa [hnorm]
   obtain ⟨KG, hKG, hG⟩ := exists_norm_gram_sectorColumnMatrix_sub_one_le hnormal hA hσ htr
-    hfix ht hlam hmix (γ := 1 / 2) (by norm_num) (by norm_num)
+    hfix hlam hmix
   obtain ⟨KZ, hKZ, hZ⟩ := exists_norm_cross_blockIsometryEncoder_sectorColumnMatrix_sub_one_le
     hι hdisj hnormal hA hσ htr hfix ht hlam hmix (γ := 1 / 2) (by norm_num) (by norm_num)
   obtain ⟨Cp, hp⟩ := exists_isUnitaryCircuit_registerEncoder hr₀ hdig hdig₀ hD
@@ -328,7 +327,8 @@ theorem exists_sectorEncoder_preparation_bounds
       hωS ℓ hN (2 * q) hℓr hℓ₂ hinjℓ
     have hV := injective_sectorColumnMatrix_of_isInjectiveOn A ι hι hdisj hDj (NeZero.ne N)
       (hinj N (hLq.trans hqN))
-    have hGN := hG N
+    have hGN := (hG N).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_le_exp_neg_div_correlationLength (γ := 1 / 2) (by norm_num) ht.le) N) hKG)
     rw [hexp] at hGN
     have hZN := hZ M ℓ hN q hq0 hℓ hinjℓ
     rw [hexp] at hZN
