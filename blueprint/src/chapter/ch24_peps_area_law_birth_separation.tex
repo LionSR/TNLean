@@ -129,14 +129,14 @@ midpoints are the points of $\{-1,0,1\}^2$.
     The sets $LT_s$ ($L\in\{1,2\}$) and $E_s$ (Definition~\ref{def:area_law_normalized_repair_fan})
     are compact and quarter-sectorial at every $q\in\mathbb Z^2$. For $s\ne t$,
     $T_s\cap E_t\subseteq\mathbb Z^2$, and if $s,t$ are non-consecutive then $T_s\cap T_t=\{0\}$.
-    Every actual fan triangle of $Q$ lies in $T_s$.
+    The triangle with index $s$ of the fan of $Q$ with all sides halved lies in $T_s$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     Each facet has $a,b,n\in\mathbb Z$ with $|a|+|b|\le2$, so Lemma~\ref{thm:area_law_quarter_sections}
     gives quarter-sectoriality, and boundedness gives compactness. The intersections $T_s\cap E_t$
-    and $T_s\cap T_t$ reduce to finite linear systems over pairs $(s,t)$, and each actual fan triangle
+    and $T_s\cap T_t$ reduce to finite linear systems over pairs $(s,t)$, and each triangle of the fan
     is the convex hull of three vertices in $T_s$.
 \end{proof}
 

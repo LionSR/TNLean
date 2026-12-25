@@ -50,8 +50,8 @@ places primaries first, initial belt regions second, and replacements by generat
     domain $\Lambda\subset\mathbb Z^2$, a cut $A\subseteq\Lambda$,
     integers $C_0\ge2$ and $k_0\ge50{,}000{,}000$ with $k_0\ge K$,
     and a stopping scale $S_*\ge U$. For every generation
-    $N\in\mathbb N$ and every actual identifier $i\in I_N$ of
-    positive birth rank, the remembered length satisfies
+    $N\in\mathbb N$ and every identifier $i\in I_N$ of
+    positive birth rank, the characteristic length satisfies
     $\tau_N(i)\ge U$. The threshold $K$ depends only on $U$; one may take
     $K=K_\zeta(U)=\lceil\kappa(U)/\zeta\rceil$ of
     Definition~\ref{def:area_law_two_family_scale_thresholds}.
@@ -69,13 +69,13 @@ places primaries first, initial belt regions second, and replacements by generat
     An old identifier keeps its rank and length, so the induction
     hypothesis applies. A fresh replacement is created only by a
     nonterminal parent of scale $S$, for which $d(S)\ge S_*$.
-    Its remembered length is therefore $d(S)\ge S_*\ge U$.
+    Its characteristic length is therefore $d(S)\ge S_*\ge U$.
 \end{proof}
 
 % Auxiliary to 10-geometry.tex, lines 709--750, with creation at
 % lines 393--417 and the birth classes at lines 565--568.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{lemma}[Templates for the remembered birth regions]
+\begin{lemma}[Templates for the birth regions]
     \label{thm:area_law_repair_birth_templates}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_birth_templates_of_le}
     \leanok
@@ -85,7 +85,7 @@ places primaries first, initial belt regions second, and replacements by generat
     $C_0>\max(1,4D_0)$, there exists $K\ge0$ such that for every $o\in\mathbb R^2$, finite
     $\Lambda\subset\mathbb Z^2$, cut $A\subseteq\Lambda$ with crossing-edge endpoints $Z$,
     and $k_0\ge\max(K,50{,}000{,}000)$, if $N\ge0$ and $i\in I_N\setminus\{*_N\}$ has
-    remembered closed birth region $\mathcal B$ meeting $\mathbb Z^2$, characteristic length
+    closed birth region $\mathcal B$ meeting $\mathbb Z^2$, characteristic length
     $u=\tau_N(i)$, birth rank $q=\operatorname{rk}_N(i)$ (Definition~\ref{def:area_law_repair_birth_rank}),
     and scanner scale and primitive size
     \begin{align}
@@ -214,7 +214,7 @@ places primaries first, initial belt regions second, and replacements by generat
     forces $x$ to be old.
 \end{proof}
 
-\begin{lemma}[The unique original primary of a rank-zero identifier]
+\begin{lemma}[The unique initial primary of a rank-zero identifier]
     \label{lem:area_law_repair_rank_zero_primary_ancestor}
     \lean{TNLean.PEPS.AreaLaw.Geometry.existsUnique_initialPrimary_of_repairStageBirthRank_eq_zero}
     \leanok
