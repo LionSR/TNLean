@@ -99,7 +99,8 @@ def build_stoppers() -> list[str]:
     """Blank lines in macro arguments, cycles of citations and repeated bibliography keys."""
     problems = uses_cycle()
     for path in sorted((ROOT / "blueprint/src").glob("**/*.tex")):
-        text = path.read_text(encoding="utf-8")
+        # Drop comments but keep each "%": a line with only a comment is not blank to TeX.
+        text = re.sub(r"(?<!\\)%.*", "%", path.read_text(encoding="utf-8"))
         for match in re.finditer(r"\\(?:lean|uses)\s*\{[^{}]*?\n[ \t]*\n", text):
             line = text.count("\n", 0, match.end())
             problems.append(f"{path.name}:{line} has a blank line inside a macro argument")
