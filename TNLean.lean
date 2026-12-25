@@ -2797,6 +2797,7 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTransferOperator
 public import TNLean.PEPS.Examples.RVB
 public import TNLean.PEPS.Examples.RVBSymmetryAndSectors
 public import TNLean.PEPS.Examples.ToricCode
@@ -3153,6 +3154,7 @@ public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreatio
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairReadout
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusTwoColumnChargeMotion
+public import TNLean.PEPS.Injectivity.TorusSector.CondensationSymmetry
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
