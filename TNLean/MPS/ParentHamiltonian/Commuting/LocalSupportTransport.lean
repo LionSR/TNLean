@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
@@ -344,5 +346,17 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   rw [cyclicRestrictₗ_three_extractWindow i σ,
     cyclicRestrictₗ_three_extractWindow i σ] at hvalue
   simpa only [mul_apply_eq_comp] using hvalue
+
+/-- If the two placements of the two-site parent interaction on three sites commute, then the
+translated two-site parent interactions commute on every periodic chain of length greater
+than two.
+
+Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10, lines 534--540. -/
+theorem isNNCPH_of_hasOverlappingTwoSiteCommutation {A : MPTensor α (Fin D)}
+    (h : HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2))
+    {N : ℕ} (hN : 2 < N) : IsNNCPH A N :=
+  isNNCPH_of_adjacent_twoSite_commute hN.le <|
+    parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
+      (term_two_three_zero_one_commute_of_overlapping_two_site_commutation A h) hN
 
 end MPSTensor

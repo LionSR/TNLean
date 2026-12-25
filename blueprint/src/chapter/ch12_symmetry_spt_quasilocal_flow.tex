@@ -391,7 +391,9 @@ of~\cite{Ogata2018Z2Index}.
     Fold the ring in the middle of the arc, so that each site is paired with
     its reflection. The pairs form an open chain of local dimension $d^2$ with
     nearest-neighbour interactions, and the arc is an initial segment of it.
-    This gives (1) by Lemma~\ref{thm:hastings_area_law}. A state of entropy at
+    This gives (1) by \ifftmpsvolume the area law for gapped
+    chains~\cite{Hastings2007AreaLaw}\else
+        Lemma~\ref{thm:hastings_area_law}\fi. A state of entropy at
     most $S$ has an eigenvalue at least $e^{-S}$, which is (3). For (2),
     take the spectral projection onto the eigenvalues at least $e^{-(S+w)}$. An
     arc is crossed by a bounded number of terms, so the weight of the

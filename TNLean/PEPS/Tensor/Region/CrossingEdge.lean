@@ -13,7 +13,7 @@ public import TNLean.PEPS.Tensor.Network.Defs
 An edge crosses between two regions when it is a boundary edge of both. For disjoint regions
 this means that one endpoint lies in each of them.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`.
 -/
 

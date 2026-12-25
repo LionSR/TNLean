@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
 import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
@@ -538,18 +539,6 @@ private theorem sampleOnce_dsm_polynomial_bounds
         (pow_le_pow_right₀ hZ0 hp4k) (by positivity) hC.le
   exact ⟨hlogD_w', hsUpper_w', hDbound, hSbound, hMbound⟩
 
-private theorem sampleOnce_ref_profile_mono {g u K0 x y : ℝ}
-    (hg : 0 < g) (hu : 0 ≤ u) (hK0 : 0 ≤ K0) (hx : 1 ≤ x) (hxy : x ≤ y) :
-    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + log x) ≤
-    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) * (1 + log y) := by
-  have hy : 0 ≤ y := by linarith only [hx, hxy]
-  have hpow : x ^ (3 / 4 : ℝ) ≤ y ^ (3 / 4 : ℝ) :=
-    rpow_le_rpow (by linarith only [hx]) hxy (by norm_num)
-  have hlog : log x ≤ log y := log_le_log (by linarith only [hx]) hxy
-  have hlogx : 0 ≤ log x := log_nonneg hx
-  have hfac : 0 ≤ K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) := by positivity
-  gcongr
-
 private theorem nat_bout_mono {k c1 c2 n1 n2 l1 l2 m1 m2 : ℕ}
     (hc : c1 ≤ c2) (hn : n1 ≤ n2) (hl : l1 ≤ l2) (hm : m1 ≤ m2) :
     ((k * (c1 * n1) ^ 2 * l1 * m1 ^ 2 : ℕ) : ℝ) ≤
@@ -560,7 +549,7 @@ private theorem sampleOnce_log_max_bound
     {gamma g u U0 K KD CK C0 Cdegree Ccoeff : ℝ}
     (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hgGamma : g ≤ gamma)
     (hu : 0 ≤ u) (hU0 : 1 ≤ U0) (huU : u ≤ U0) (hloggU : log (1 / g) ≤ U0)
-    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK) (hcount : KD ≤ CK * U0 ^ 7 / g)
+    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hcount : KD ≤ CK * U0 ^ 7 / g)
     (hCcoeff : Ccoeff = 70000000 * (K + 1) * (CK + 4))
     (hlogC0 : log (max C0 1) ≤ 10000000 * (K + 1) *
       (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
@@ -603,7 +592,7 @@ private theorem sampleOnce_log_max_bound
     · rw [max_eq_right h]; exact hlogCdsm
     · rw [max_eq_left h]; exact hlogC0
   exact hle1.trans ((interleaved_log_coefficient_bound_le U0 u gamma g K KD CK
-    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hCK hcount).trans (by
+    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hcount).trans (by
     rw [← hCcoeff]
     apply div_le_div_of_nonneg_right _ (sq_nonneg g)
     exact mul_le_mul_of_nonneg_right (le_max_right Cdegree Ccoeff) (by positivity)))
@@ -686,7 +675,7 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   have hloggU : log (1 / g) ≤ U0 := by dsimp only [U0]; linarith only [log_natCast_nonneg m]
   have hlogMaxC : log (max C 1) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 :=
     sampleOnce_log_max_bound hgamma hg hg1 (min_le_left gamma 1) hu hU0 huU hloggU
-      hK hKD hCK hcount rfl hlogC0
+      hK hKD hcount rfl hlogC0
   have hkBound : (kPoly : ℝ) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 := by
     rw [hkPoly]
     exact (interleaved_output_polynomial_degree_le U0 u g K KD CK hU0 hu huU hg hg1
@@ -752,33 +741,27 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   have hepsTargetLe1 : epsilonFinal ≤ 1 := by
     have hc2 : c ^ 2 ≤ 1 := by linarith only [hc0, hc1, mul_nonneg hc0.le (sub_nonneg.2 hc1)]
     dsimp only [epsilonFinal]; nlinarith only [hc2, hrhoTarget0, hrho1]
-  have hbtree1 : 1 ≤ btree := by
-    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / tau := (one_le_div htau0).mpr (by
-      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
-      linarith only [htauLe1, this])
-    dsimp only [btree]; linarith only [log_nonneg hgInv, log_nonneg harg, hgInv, hbeta, hbeta1,
-        harg]
-  have hbfinal1 : 1 ≤ bfinal := by
-    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal := (one_le_div hepsTarget0).mpr (by
-      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
-      linarith only [hepsTargetLe1, this])
-    dsimp only [bfinal]; linarith only [log_nonneg hgInv, log_nonneg harg, hgInv, hbeta, hbeta1,
-        harg]
-  have hbtreeLe : btree ≤ btreeOld := by
-    dsimp only [btree, btreeOld]
-    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / tau ≤ 32 * (r : ℝ) * ((Leff : ℝ) + 1) / tauOld :=
-      div_le_div₀ (by positivity) (by gcongr) htauOld0 htauOldLe
-    linarith only [log_le_log (by positivity) hdiv, hr, hD4, hs2, hdiv]
-  have hbfinalLe : bfinal ≤ brefOld := by
-    dsimp only [bfinal, brefOld]
-    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal ≤
-        32 * (r : ℝ) * ((Leff : ℝ) + 1) / epsOld :=
-      div_le_div₀ (by positivity) (by gcongr) hepsOld0 hepsOldLe
-    linarith only [log_le_log (by positivity) hdiv, hgamma, hr, hA0, hrhoTarget0, hdiv]
+  -- shortening the chain or lowering the accuracy lowers the logarithmic variable
+  have hlogs {x y : ℝ} (hy : 0 < y) (hyx : y ≤ x) (hx1 : x ≤ 1) :
+      1 ≤ 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / x) ∧
+      16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / x) ≤
+        16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / y) := by
+    have hx : 0 < x := hy.trans_le hyx
+    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / x := (one_le_div hx).mpr (by
+      linarith only [hx1, one_le_mul_of_one_le_of_one_le hrR hL1])
+    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / x ≤ 32 * (r : ℝ) * ((Leff : ℝ) + 1) / y :=
+      div_le_div₀ (by positivity) (by gcongr) hy hyx
+    exact ⟨by linarith only [log_nonneg hgInv, log_nonneg harg],
+      by linarith only [log_le_log (zero_lt_one.trans_le harg) hdiv]⟩
+  obtain ⟨hbtree1, hbtreeLe⟩ := hlogs htauOld0 htauOldLe htauLe1
+  obtain ⟨hbfinal1, hbfinalLe⟩ := hlogs hepsOld0 hepsOldLe hepsTargetLe1
+  have hmono {K0 x y : ℝ} (hK0 : 0 ≤ K0) (hx : 1 ≤ x) (hxy : x ≤ y) :=
+    sharp_rate_mono (X := u ^ 3 / g) (c := (1 / g) ^ (1 / 4 : ℝ)) hK0 (by positivity)
+      (by positivity) hu hx hxy
   have hboundOld := hpoly Leff r D s A eta hr (by omega) (by omega) hgammaA (hAL.trans hLLeffR)
     heta hlogD_w' hsUpper_w' Btree Bfinal hBtree hBfinal
-    (hlogBtree.trans (sampleOnce_ref_profile_mono hg hu hKtree.le hbtree1 hbtreeLe))
-    (hlogBfinal.trans (sampleOnce_ref_profile_mono hg hu hKfinal.le hbfinal1 hbfinalLe))
+    (hlogBtree.trans (hmono hKtree.le hbtree1 hbtreeLe))
+    (hlogBfinal.trans (hmono hKfinal.le hbfinal1 hbfinalLe))
   have hcommonLe : Dcommon ≤ max (r ^ 2 * Btree * Nat.ceil (1 / aOld)) (r ^ 2 * Bfinal) :=
     max_le_max_right _
       (Nat.mul_le_mul_left _ (Nat.ceil_mono (one_div_le_one_div_of_le haOld0 haOldLe)))

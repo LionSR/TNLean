@@ -29,15 +29,15 @@ The following conditions are introduced:
   equations.
 * `IsPhysicalBNTZCL A blocks` — the source BNT zero-correlation-length
   condition.
-* `IsBNTZCL A blocks` — the older virtual-insertion BNT surrogate.
 * `IsPositiveGapBNTZCL A blocks` — the physical positive-gap BNT condition.
 
 Transfer-map idempotence (`IsTransferIdempotent`) implies `IsVirtualCID` and
-`IsPositiveGapPhysicalCID`. The source BNT predicate is stated, but its
-equivalence with transfer idempotence remains open and is tracked in
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
+`IsPositiveGapPhysicalCID`. For a tensor presented by a basis of normal tensors,
+`TNLean.MPS.RFP.ZCLCharacterization` proves that `IsPositiveGapBNTZCL` is transfer idempotence of
+the direct sum of the basis tensors, and that `IsPhysicalCID` holds exactly when every basis
+tensor has bond dimension one.
 
-**Scope restriction (positive complementary gaps):** arXiv:1606.00608, Definitions 3.3 and 3.6,
+**Local fix (positive complementary gaps):** arXiv:1606.00608, Definitions 3.3 and 3.6,
 quantify over all disjoint physical regions, including adjacent regions where a complementary
 transfer power is $\mathbb{E}^0 = 1$. These declarations exclude zero gaps because transfer
 idempotence $\mathbb{E}^2 = \mathbb{E}$ does not identify $\mathbb{E}^0$ with $\mathbb{E}$;
@@ -49,9 +49,10 @@ see `docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex` and
 **Scope restriction (virtual insertions):** `IsVirtualCID` is a virtual-insertion surrogate
 quantifying over arbitrary virtual bond matrices (and is vacuous when no positive-definite
 fixed point exists), rather than physical block observables as in arXiv:1606.00608,
-Definitions 3.3 and 3.6 and lines 498--502. The missing physical-realization step (lines
-1250--1258) is recorded in `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
-Applies to `IsVirtualCID`, `IsBNTZCL`, `isVirtualCID_implies_isTransferIdempotent`.
+Definitions 3.3 and 3.6 and lines 498--502. The statement for physical observables is proved in
+`TNLean.MPS.RFP.ZCLCharacterization`; see
+`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
+Applies to `IsVirtualCID` and `isVirtualCID_implies_isTransferIdempotent`.
 -/
 
 @[expose] public section
@@ -184,14 +185,6 @@ def IsPhysicalBNTZCL (A : MPSTensor d D)
   IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
     IsPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks
 
-/-- BNT-level virtual-insertion zero correlation length: `blocks` is a basis of
-normal tensors for `A`, the virtual correlator is independent of distance, and
-the mixed-sector local-orthogonality equations hold. -/
-def IsBNTZCL (A : MPSTensor d D)
-    (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
-  IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
-    IsVirtualCID A ∧ IsBNTLocallyOrthogonal blocks
-
 /-- Positive-gap BNT zero correlation length: a BNT family satisfies the
 mixed-sector local-orthogonality equations, while physical block-observable
 correlations are independent of the separation whenever both complementary
@@ -200,15 +193,6 @@ def IsPositiveGapBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
   IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
     IsPositiveGapPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks
-
-/-- Unfolding of positive-gap BNT zero correlation length into the BNT
-relation, positive-gap physical CID, and BNT local orthogonality. -/
-lemma isPositiveGapBNTZCL_iff (A : MPSTensor d D)
-    (blocks : (j : Fin g) → MPSTensor d (dim j)) :
-    IsPositiveGapBNTZCL A blocks ↔
-      IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
-        IsPositiveGapPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks :=
-  Iff.rfl
 
 /-- Source BNT zero correlation length implies its positive-gap restriction.
 The CID component is restricted from all disjoint regions in arXiv:1606.00608,

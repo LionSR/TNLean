@@ -33,7 +33,7 @@ them the two edge directions.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -54,7 +54,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 `(x, y) ↦ (x + a, y + b)`, with cyclic addition in each coordinate ring.  Its
 inverse subtracts the offset.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 repeats one tensor at every site. -/
 def translateEquiv (a : ZMod width) (b : ZMod height) :
@@ -108,7 +108,7 @@ bijection `translateEquiv a b` together with adjacency preservation in both
 directions.  Translation carries horizontal edges to horizontal edges and
 vertical edges to vertical edges, so it preserves the union adjacency.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translate (a : ZMod width) (b : ZMod height) :
     torusGraph width height ≃g torusGraph width height :=
@@ -145,7 +145,7 @@ bookkeeping is explicit — the unordered endpoint pair is the translate of the
 original, and `Edge.ofAdj` puts the smaller endpoint first, which a wraparound
 translate may have flipped.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateEdge (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) : Edge (torusGraph width height) :=
@@ -194,7 +194,7 @@ incident to `translate a b v`.  The underlying edge is `translateEdge a b`; the
 incidence is preserved because translation sends the endpoint equal to `v` to one
 equal to `translate a b v`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex width height)
     (ie : IncidentEdge (torusGraph width height) v) :

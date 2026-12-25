@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Periodic.LPDO
-public import TNLean.MPS.RFP.ResidualFamilySupport
+public import TNLean.MPS.RFP.VirtualBondProjector
 import TNLean.MPS.RFP.CPSVCanonicalForm
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import QICLean.Channel.KrausMap.KrausMap

@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftTruncationReverseResidual
+import TNLean.Algebra.MinEigenvalueOrder
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Spectral.LowEnergy.Cluster
@@ -193,18 +194,9 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
     abel
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
-  have hmuD : -D ≤ mu := by
-    have hv : (G + (D : ℂ) • 1) *ᵥ w = ((mu + D : ℝ) : ℂ) • w := by
-      rw [add_mulVec, smul_mulVec, one_mulVec, hGw, Complex.ofReal_add, add_smul]
-    have hp := hGshift.nonneg_of_normalized_eigenvector (mu + D) w hv hw
-    linarith only [hp]
-  have hmuE : mu ≤ E := by
-    have hp : (H - (mu : ℂ) • 1).PosSemidef := by
-      convert hGlow.add (le_iff.mp hGH) using 1
-      abel
-    have hv : (H - (mu : ℂ) • 1) *ᵥ z = ((E - mu : ℝ) : ℂ) • z := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, hHz', Complex.ofReal_sub, sub_smul]
-    exact sub_nonneg.mp (hp.nonneg_of_normalized_eigenvector (E - mu) z hv hz)
+  have hmuD : -D ≤ mu := le_of_smul_one_le_of_mulVec_eq (le_iff.mpr (by
+    simpa only [Complex.ofReal_neg, neg_smul, sub_neg_eq_add] using hGshift)) hGw hw
+  have hmuE : mu ≤ E := le_of_smul_one_le_of_mulVec_eq ((le_iff.mpr hGlow).trans hGH) hHz' hz
   exact ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuE.trans hEC, hBA, hproj⟩
 
 end TNLean.MPS.AreaLaw.ALVV

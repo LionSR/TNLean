@@ -84,7 +84,7 @@ carrying the added vertices \(S\setminus R\). -/
 the complement block
 of the deformed state on `R`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
 Step 2. -/
 def nestedThreeBlockGeometry {R S : Finset V} (hRS : R ⊆ S) : ThreeBlockGeometry V where
@@ -506,7 +506,7 @@ blue/complement swap `g.swapBlueComplement`: the swapped geometry's complement c
 collapse reads it as a `regionBlockedWeight g.blue`-combination.  This is the `Q`-weight span
 the shared-corner cancellation inverts when the blue block `Q` is injective.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
 Step 3. -/
 theorem ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq

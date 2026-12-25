@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 public import QICLean.Analysis.Real.SoftTruncation
+import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
@@ -89,14 +90,9 @@ private theorem three_region_soft_order {L q l r : ℕ} (hlr : l ≤ r) (hrL : r
   have hA1 : (A 1).IsHermitian := by
     dsimp only [A, ManyBody.BondInteraction.threeRegionHamiltonians]
     exact (posSemidef_sum _ (fun i _ ↦ (h0 i).posSemidef)).isHermitian
-  have hf0 : 0 ≤ cfc (Real.softTruncation t m) X :=
-    cfc_nonneg fun u hu ↦ (Real.softTruncation_bounds t m u ht hm
-      (spectrum_nonneg_of_nonneg hX.nonneg hu)).1
-  have hfX : cfc (Real.softTruncation t m) X ≤ X := by
-    conv_rhs => rw [← cfc_id' ℝ X hX.isHermitian.isSelfAdjoint]
-    exact cfc_mono (fun u hu ↦ (Real.softTruncation_bounds t m u ht hm
-      (spectrum_nonneg_of_nonneg hX.nonneg hu)).2.1)
-      (X.finite_real_spectrum.continuousOn _) (X.finite_real_spectrum.continuousOn _)
+  have hfX := (hX.softTruncation_hard_bounds t m ht hm).2
+  have hf0 : 0 ≤ cfc (Real.softTruncation t m) X := cfc_nonneg fun u hu ↦
+    (Real.softTruncation_bounds t m u ht hm (spectrum_nonneg_of_nonneg hX.nonneg hu)).1
   have hB : B.PosSemidef := ((he 0).add hf0.posSemidef).add (he 2)
   have hY : Y.PosSemidef := posSemidef_sum _ (fun i _ ↦ (h0 i).posSemidef)
   have hsum : Φ.hamiltonian = (∑ j, A j) + Y :=
@@ -215,14 +211,7 @@ theorem exists_single_region_soft_truncation_residuals {L q l r : ℕ}
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
   have hmu0 : 0 ≤ mu := hGpos.nonneg_of_normalized_eigenvector mu w hGw hw
-  have hmuE : mu ≤ E := by
-    have hpos : (H - (mu : ℂ) • 1).PosSemidef := by
-      have hp := hGlow.add (le_iff.mp hGH)
-      convert hp using 1
-      abel
-    have hv : (H - (mu : ℂ) • 1) *ᵥ z = ((E - mu : ℝ) : ℂ) • z := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, hHz, Complex.ofReal_sub, sub_smul]
-    exact sub_nonneg.mp (hpos.nonneg_of_normalized_eigenvector (E - mu) z hv hz)
+  have hmuE : mu ≤ E := le_of_smul_one_le_of_mulVec_eq ((le_iff.mpr hGlow).trans hGH) hHz hz
   have hmu2 : mu ≤ 2 := hmuE.trans hE2
   refine ⟨mu, w, hG, hGpos, hGH, hw, hGw, hGlow, hmu0, hmuE, hmu2, ?_, ?_⟩
   · intro eta T heta hT
@@ -259,59 +248,29 @@ theorem exists_single_region_soft_truncation_residuals {L q l r : ℕ}
   · intro hm2 eta T heta hscale hT
     let U := 2 * (eta + 8)
     let b0 := U - (t / (m : ℝ)) * (U / t) ^ m
-    let S := Submodule.spectralSpanLE hG.eigenvectorBasis hG.eigenvalues (mu + eta)
     let I := Finset.univ.filter
       (fun i : Fin (L - 1) ↦ l ≤ i.val ∧ i.val + 1 < r)
-    have hmid : A 1 = Φ.partialHamiltonian I := rfl
-    have hmargin := Real.softTruncation_reverse_barrier_margin t m eta mu J.card
+    obtain ⟨hU0, -, -, hdenom⟩ := Real.softTruncation_reverse_barrier_margin t m eta mu J.card
       hm2 heta hmu2 hJ hscale
-    have hU0 : 0 ≤ U := hmargin.1
-    have hdenom : 2 ≤ b0 - (mu + eta) - 2 * (J.card : ℝ) := hmargin.2.2.2
-    have hgap : 2 * (J.card : ℝ) < b0 - (mu + eta) := by linarith only [hdenom]
-    have hUT : U ≤ T := hT
-    have hT0 : 0 ≤ T := hU0.trans hUT
-    have hEigen (v : Fin L → Fin q) :
-        toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-          (B + ∑ i ∈ J, Φ.term i) (hG.eigenvectorBasis v) =
-          (hG.eigenvalues v : ℂ) • hG.eigenvectorBasis v := by
-      change toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (B + Y) (hG.eigenvectorBasis v) = _
-      rw [← hGY]
-      exact hG.toEuclideanCLM_eigenvectorBasis v
-    have hBA' : Commute B (Φ.partialHamiltonian I) := by
-      rw [← hmid]
-      exact hBA
-    have hproj' : b0 • spectralProjectionGE (Φ.partialHamiltonian I) (e 1 + U) ≤ B := by
-      rw [← hmid]
-      exact hproj U hU0
-    have htail := norm_hard_residual_low_of_barrier I J Φ
-      (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) B
-      (e 1 + U) b0 (mu + eta) (1 / 8) (e 1 + T)
-      (by norm_num) (by norm_num) (_root_.add_le_add (le_refl (e 1)) hUT)
-      hBA' hproj' hG.eigenvectorBasis hG.eigenvalues hEigen hgap
-    change ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-      (A 1 - energyTruncation (A 1) (e 1 + T))).domRestrict S‖ ≤
-      (Real.exp (-(1 / 8) * ((e 1 + T) - (e 1 + U)) - 1) / (1 / 8)) *
-        ((2 * (J.card : ℝ)) / (b0 - (mu + eta) - 2 * (J.card : ℝ))) at htail
-    rw [show (e 1 + T) - (e 1 + U) = T - U by ring] at htail
-    have hJreal : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
-    have hhard := (htail.trans (soft_tail_coefficient_le (Nat.cast_nonneg _) hdenom)).trans
-      (mul_le_mul_of_nonneg_right (by linarith only [hJreal] : 8 * (J.card : ℝ) ≤ 16)
-        (Real.exp_nonneg _))
-    have hclip : X - energyTruncation X T = A 1 - energyTruncation (A 1) (e 1 + T) := by
-      change A 1 - (e 1 : ℂ) • 1 - energyTruncation (A 1 - (e 1 : ℂ) • 1) T = _
-      rw [hA1.energyTruncation_sub_smul_one (e 1) T]
-      abel
     have hdsoft : H - G = X - cfc (Real.softTruncation t m) X := by
       dsimp only [G, H]
       abel
-    have hcmp := (he 1).norm_softTruncation_residual_domRestrict_le t m T ht hm hT0 S
-    rw [← hdsoft, hclip] at hcmp
-    change ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H -
-      toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G).domRestrict S‖ ≤
-      16 * Real.exp (-(T - U) / 8) + (t / (m : ℝ)) * (T / t) ^ m
-    simp only [map_sub] at hcmp hhard
-    linarith only [hcmp, hhard]
+    have hbound := norm_soft_residual_low_of_barrier I J Φ
+      (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) B (e 1) (e 1 + U) b0 (mu + eta) (1 / 8) t T m
+      (le_iff.mpr (he 1)) (by norm_num) (by norm_num) ht hm (hU0.trans hT)
+      (_root_.add_le_add le_rfl hT) hBA (hproj U hU0)
+      hG.eigenvectorBasis hG.eigenvalues
+      (fun v ↦ (congrArg (fun K ↦ toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) K
+        (hG.eigenvectorBasis v)) hGY.symm).trans (hG.toEuclideanCLM_eigenvectorBasis v))
+      (by linarith only [hdenom])
+    have hJreal : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
+    have hcoef := (soft_tail_coefficient_le (T := T) (U := U) (Nat.cast_nonneg J.card)
+      hdenom).trans (mul_le_mul_of_nonneg_right
+        (by linarith only [hJreal] : 8 * (J.card : ℝ) ≤ 16)
+        (Real.exp_nonneg _))
+    rw [show (e 1 + T) - (e 1 + U) = T - U by ring] at hbound
+    rw [← map_sub, hdsoft]
+    exact hbound.trans (_root_.add_le_add_left hcoef _)
 
 end SoftTruncationReverseResidual
 

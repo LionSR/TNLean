@@ -22,7 +22,7 @@ import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison
 
 This file first builds, from the general normal PEPS blocking hypotheses on an
-arbitrary finite simple graph (arXiv:1804.04964, Section 3, theorem labelled
+arbitrary finite simple graph (arXiv:1804.04964, Section 4, theorem labelled
 `normal`, lines 1576--1583 of `Papers/1804.04964/paper_normal.tex`), a single
 per-edge gauge family `X` with the bare-edge absorbed equality at *every* edge
 (`exists_absorbingGauge_of_pairBlockingDatum`,
@@ -62,7 +62,7 @@ recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, theorem labelled `normal`, lines 1576--1583 of
+  Section 4, theorem labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -99,7 +99,7 @@ projections of the shared datum; `Ze` is the orientation-adapted absorbing
 gauge of that gauge (`absorbedBoundaryGauge`), and the conversion is
 `edgeAbsorbed_of_conjIdentity`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph` applied around an
+Source: arXiv:1804.04964, Section 4, Lemma `inj_isomorph` applied around an
 edge, lines 1449--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_absorbingGauge_of_pairBlockingDatum
     (A B : Tensor G d) {e : Edge G}
@@ -169,7 +169,7 @@ chain (arXiv:1804.04964, lines 981--1009 and 1475--1498 of
 `Papers/1804.04964/paper_normal.tex`); see the module docstring and
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583, via the proof of Theorem 3, lines 1449--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_normalAbsorbedGaugeFamily
