@@ -107,7 +107,7 @@ coordinate vectors.
     \lean{MultiBlockExamples.Running.tensorB,
         MultiBlockExamples.Running.blocks,
         MultiBlockExamples.Running.isInvariantSubmodule_tensorB_iff,
-        MultiBlockExamples.Running.ord_flagVec_cases_of_z_eq_zero,
+        MultiBlockExamples.Running.ord_flagVec_cases,
         MultiBlockExamples.Running.exists_multiBlockCompression_each_order,
         MultiBlockExamples.Running.exists_multiBlockCompression_upper,
         MultiBlockExamples.Running.exists_left_eq_upper_of_ord_lt,
@@ -118,8 +118,8 @@ coordinate vectors.
     \leanok
     In Example~6.14, let $B=\operatorname{diag}(1,2)$ have one letter, and let the target blocks
     be $C_0=(1)$ and $C_1=(2)$. Its invariant subspaces are exactly
-    $0,\C e_0,\C e_1,\C^2$. A compression onto these two blocks without zero
-    slots has one of the two flags $0\subset\C e_0\subset\C^2$ and
+    $0,\C e_0,\C e_1,\C^2$. A compression onto these two blocks has no zero
+    slots and has one of the two flags $0\subset\C e_0\subset\C^2$ and
     $0\subset\C e_1\subset\C^2$. In bond coordinates ordered by the flag, its
     gauge is respectively
     \begin{align}

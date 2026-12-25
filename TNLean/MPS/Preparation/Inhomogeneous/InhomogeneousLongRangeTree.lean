@@ -304,7 +304,7 @@ section TreePreparation
 /-- Site-dependent pair-window unitaries on an encoded GHZ seed leave the interiors of all
 physical blocks at zero. -/
 private theorem isZeroOn_pairLayerOp_windowGHZState_site {d D b M N s : ℕ}
-    [NeZero d] [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
+    [NeZero d] [NeZero M] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
     (hr : ∀ k, s + s ≤ ℓ k) {dig : Fin D → Cfg d s} (hdig : Function.Injective dig)
     {dig₀ : Fin b → Cfg d s} (hdig₀ : Function.Injective dig₀)
     (ω : Fin b → Fin M → Fin D × Fin D → ℂ)

@@ -144,7 +144,7 @@ private theorem prod_range_smul_sectorResetMap {D D' : ℕ} {ι : Fin D' → Fin
       Finset.prod_range_succ (fun k => t (a + k)) (n + 1), Complex.ofReal_mul]
 
 /-- The trace of a sector reset map onto an embedded sector matrix equals the sector trace. -/
-theorem trace_transferMatrix_sectorResetMap {D D' : ℕ} [NeZero D]
+theorem trace_transferMatrix_sectorResetMap {D D' : ℕ}
     {ι : Fin D' → Fin D} (hι : Function.Injective ι) (σ : Matrix (Fin D') (Fin D') ℂ) :
     Matrix.trace (transferMatrix (sectorResetMap ι (embeddedBlockState ι σ))) = σ.trace := by
   rw [trace_transferMatrix_eq_linearMap_trace, sectorResetMap, LinearMap.trace_smulRight]

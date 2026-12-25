@@ -124,7 +124,7 @@ $$\mathrm{Tr}(F_{AB}^N) = \sum_{\sigma} \mathrm{mpv}(A,\sigma)\,\overline{\mathr
 
 This is the square case \(D_1 = D_2 = D\) of `trace_mixedMapLM_rect_pow_eq_mpvOverlap`.
 -/
-theorem trace_mixedMapLM_pow_eq_mpvOverlap {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+theorem trace_mixedMapLM_pow_eq_mpvOverlap {α : Type*} [Fintype α] {D : ℕ}
     (A B : MPTensor α (Fin D)) (N : ℕ) :
     (LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)) ((Kraus.mixedMapLM A B) ^ N)
       = mpvOverlap (α := α) A B N :=
@@ -134,7 +134,7 @@ end Main
 
 /-- The matrix trace of a power of the mixed transfer matrix is the MPV overlap. -/
 theorem trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A B : MPTensor α (Fin D)) (N : ℕ) :
+    {α : Type*} [Fintype α] {D : ℕ} (A B : MPTensor α (Fin D)) (N : ℕ) :
     Matrix.trace (transferMatrix (Kraus.mixedMapLM A B) ^ N) =
       mpvOverlap (α := α) A B N := by
   rw [← transferMatrix_pow, trace_transferMatrix_eq_linearMap_trace]
@@ -142,7 +142,7 @@ theorem trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap
 
 /-- The matrix trace of a power of an MPS transfer matrix is its self-overlap. -/
 theorem trace_transferMatrix_transferMap_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (N : ℕ) :
+    {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (N : ℕ) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) =
       mpvOverlap (α := α) A A N := by
   rw [← Kraus.mixedMapLM_self]

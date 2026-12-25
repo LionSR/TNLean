@@ -65,11 +65,10 @@ private lemma exists_unitary_conj_of_conj
         (cast (congr_arg (fun n => MPTensor α (Fin n)) h) (P.basis j)) i *
         (U : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ) := by
   have : NeZero (Q.basisDim k) := ⟨(hQ.basis_dim_pos k).ne'⟩
-  obtain ⟨U, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
+  obtain ⟨U, -, -, -, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
     X ζ (Complex.ne_zero_of_norm_eq_one hζ) hX
     ((leftCanonical_cast_dim h (P.basis j)).2 (hP.basis_left_canonical j))
     (hQ.basis_left_canonical k)
-    ((isIrreducibleFamily_cast_dim h (P.basis j)).2 (hP.basis_irreducible j))
     (hQ.basis_irreducible k)
   exact ⟨U, hU⟩
 

@@ -349,15 +349,15 @@ theorem actualCharge_energyError_le_planeDomainGraph
   let A : ℝ := 10 * S.K * S.n * S.D * μ
   let ℓ := transportLogDimBound q S.r₀
   have hD : 4 * S.D ≤ S.m := by omega
-  have hm2 : 2 ≤ S.m := by omega
   have hq : 1 ≤ q := NeZero.pos q
   have hℓ : 0 ≤ ℓ := (zero_le_one.trans (one_le_transportLogDimBound hq S.r₀))
   have hA : 0 ≤ A := by positivity
   have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hp.1.le, hp.2.le⟩
   have hcompat : D.SupportCompatible E :=
-    S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+    S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, by omega, hr, hDpos, hD, hL, hrows⟩
       (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
-      (by omega) hs hr hDpos hD hL hrows hclear n E (fun _ ↦ rfl)
+      hs hclear n E (fun _ ↦ rfl)
   have hsupp : ∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ :=
     S.chargeTransportData_logDim_support_le_planeDomainGraph hgraph
       (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
@@ -369,11 +369,11 @@ theorem actualCharge_energyError_le_planeDomainGraph
   have hcardOld (hist : Rd.H) :
       ((Finset.univ.filter fun i ↦ Rd.splitOld i hist).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitOld_le hT hm hM n E a pre hgraph hdepth hsupport
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist
   have hcardNew (hist : Rd.H) (c : Rd.Ch hist) :
       ((Finset.univ.filter fun i ↦ Rd.splitNew i hist c).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitNew_le hT hm hM n E a pre hgraph hdepth hsupport
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist c
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist c
   have hw (hist : Rd.H) : Rd.w hist = historyWeight hist :=
     historyMeanTree_weight S.K S.m S.M hm hM s hist
   have hc (hist : Rd.H) (c : Rd.Ch hist) : Rd.q hist c = chargeWeight c :=

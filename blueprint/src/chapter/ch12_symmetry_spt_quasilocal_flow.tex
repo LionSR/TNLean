@@ -437,7 +437,9 @@ of~\cite{Ogata2018Z2Index}.
     sites, and the correlations between the two balls are small. Hence the
     unitary may be replaced by a product $LR$~\cite[``Operators near two far
     regions are products'']{QICLean2026Blueprint}, where part~(3) bounds the
-    norms of the reduced states from below.
+    norms of the reduced states from below; a ball that crosses the last site is
+    the complement of an arc, and the reduced states of a vector on a region and
+    on its complement have the same norm.
 \end{proof}
 
 \begin{definition}[Factor systems up to an error]
@@ -574,9 +576,10 @@ of~\cite{Ogata2018Z2Index}.
     \leanok
     \uses{def:h2_cx,def:spt_factor_close}
     An \emph{arc sequence} consists of rings of even lengths $N_n$, arcs
-    $I_n=\{a_n,\ldots,b_n\}$ and radii $r_n$ such that, along a given filter, the
-    length of $I_n$ and that of its complement exceed every multiple of
-    $r_n+1$ and $N_n^me^{-cr_n^\alpha}\to0$ for all $m$ and $c,\alpha>0$. For
+    $I_n=\{a_n,\ldots,b_n\}$ and radii $r_n$ such that the balls
+    $B_{r_n}(a_n)$ and $B_{r_n}(b_n)$ are disjoint for every $n$ and, along a
+    given filter, the length of $I_n$ and that of its complement exceed every
+    multiple of $r_n+1$ and $N_n^me^{-cr_n^\alpha}\to0$ for all $m$ and $c,\alpha>0$. For
     example $N_n=4(n+1)$, $a_n=0$, $b_n=2(n+1)$ and $r_n=\lfloor\sqrt n\rfloor$.
     A class $x\in H^2(G,\C^\times)$ is a \emph{class of the states $\psi_n$}
     along an ultrafilter if there are a cocycle $\omega$ in $x$ and uniformly
@@ -708,7 +711,7 @@ virtual representations.
     blocked tensors, with the same virtual representations, which are injective
     for a suitable length. Then Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
     virtual representations with the same factor system, which is
-    Lemma~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and
+    Definition~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and
     isometric inclusion preserve the virtual representations, up to a
     character. The lowest eigenspaces of the parent Hamiltonians on the
     rings of $N\geq2$ sites are spanned by the periodic states of the included

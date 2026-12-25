@@ -174,7 +174,7 @@ matrices.
     \lean{FibonacciCompression.isMPOSymmetricFamily_fibNimTargets,
         FibonacciCompression.mpo_fibOne_mulVec_chain}
     \leanok
-    \uses{def:asymex_fib_anomaly_nim,cor:asym_action_tensors}
+    \uses{def:asymex_fib_anomaly_nim,cor:asym_action_tensors,thm:asymex_fib_states_normal}
     Set $s=\varphi^{-1/2}$, the scalar denoted by $\sigma$ in
     Definition~\ref{def:asymex_golden_ring}. On the physical alphabet
     $\{0,1\}$, with $0$ representing the trivial label and $1$
@@ -186,9 +186,7 @@ matrices.
             & C^1                                    & =\begin{pmatrix}0&0\\1&-s^2\end{pmatrix}.
         \label{eq:asymex_fib_anomaly_states}
     \end{align}
-    Both tensors are word-normal: their words of a fixed positive
-    length span their full bond matrix algebra. For $A$ length one
-    suffices, and for $C$ length three suffices.
+    Both tensors are normal by Lemma~\ref{thm:asymex_fib_states_normal}.
 
     Define their unnormalized periodic vectors
     \begin{align}

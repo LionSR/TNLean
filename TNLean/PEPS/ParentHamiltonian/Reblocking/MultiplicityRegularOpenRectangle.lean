@@ -166,31 +166,22 @@ theorem multRegOpenNet_subgroup_gram_dim [Fintype P]
          fun hb ↦ ⟨⟨rfl, k.property⟩, fun b ↦ by simpa [emb] using congrFun hb b⟩⟩ rfl rfl
     · exact fun q _ hq ↦ ite_eq_right fun ⟨⟨hcq, hkH⟩, _⟩ ↦
         hq (Finset.mem_image.mpr ⟨⟨q v₀, hkH⟩, Finset.mem_univ _, hcq.symm⟩)
-  have hfree (k : H) (β : B → G × Fin r) :
-      (fun b ↦ multRegAct (k : G) (β b)) = β ↔ k = 1 :=
-    ⟨fun h ↦ by
-      obtain ⟨b₀⟩ := ‹Nonempty B›
-      exact Subtype.ext (mul_right_cancel
-        (show (k : G) * (β b₀).1 = 1 * (β b₀).1 by
-          simpa [multRegAct] using congrArg Prod.fst (congrFun h b₀))),
-     fun hk ↦ funext fun b ↦ by simp [hk, multRegAct]⟩
+  have hfree {k₁ k₂ : H} (β : B → G × Fin r)
+      (h : (fun b ↦ multRegAct (k₁ : G) (β b)) = fun b ↦ multRegAct (k₂ : G) (β b)) : k₁ = k₂ := by
+    obtain ⟨b₀⟩ := ‹Nonempty B›
+    simpa [multRegAct] using congrArg Prod.fst (congrFun h b₀)
   have hnorm (β : B → G × Fin r) : ⟪v β, v β⟫_ℂ = (α : ℂ) := by
     rw [hgram, Finset.sum_eq_single (1 : H)]
     · simp [multRegAct]
-    · exact fun k _ hk ↦ ite_eq_right fun heq ↦ (hk ((hfree k β).mp heq.symm)).elim
+    · exact fun k _ hk ↦ ite_eq_right fun heq ↦
+        (hk (hfree β (heq.symm.trans (funext fun b ↦
+          (by simp [multRegAct] : β b = multRegAct ((1 : H) : G) (β b)))))).elim
     · exact fun h ↦ (h (Finset.mem_univ _)).elim
   have hinv (k : H) (β : B → G × Fin r) : v (fun b ↦ multRegAct (k : G) (β b)) = v β := by
     have hinner : ⟪v (fun b ↦ multRegAct (k : G) (β b)), v β⟫_ℂ = (α : ℂ) := by
       rw [hgram, Finset.sum_eq_single k]
       · simp
-      · exact fun k' _ hk' ↦ ite_eq_right fun heq ↦ (hk' (inv_mul_eq_one.mp
-          ((hfree (k⁻¹ * k') β).mp (funext fun b ↦ by
-            have hb := congrFun heq b
-            exact Prod.ext (by
-              have h1 := congrArg Prod.fst hb
-              simpa only [multRegAct, Subgroup.coe_mul, InvMemClass.coe_inv, mul_assoc,
-                inv_mul_cancel_left] using
-                congrArg ((k : G)⁻¹ * ·) h1.symm) rfl))).symm).elim
+      · exact fun k' _ hk' ↦ ite_eq_right fun heq ↦ (hk' (hfree β heq).symm).elim
       · exact fun h ↦ (h (Finset.mem_univ _)).elim
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp <| by
       rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), inner_sub_left, inner_sub_right,
@@ -239,12 +230,7 @@ theorem multRegOpenNet_subgroup_gram_dim [Fintype P]
         have hmk : Quotient.mk s (fun b ↦ multRegAct (k : G) (q.out b)) = q :=
           (Quotient.sound (s := s) ⟨k, rfl⟩).trans (Quotient.out_eq q)
         have hk := hkey (fun b ↦ multRegAct (k : G) (q.out b)); rw [hmk] at hk
-        exact Prod.ext hmk (inv_mul_eq_one.mp ((hfree (k⁻¹ * key _) q.out).mp (funext fun b ↦ by
-          have hb := congrFun hk b
-          exact Prod.ext (by
-            have h1 := congrArg Prod.fst hb
-            simpa [multRegAct, Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc] using
-              congrArg ((k : G)⁻¹ * ·) h1) rfl))).symm, hkey⟩
+        exact Prod.ext hmk (hfree _ hk), hkey⟩
     rw [← Fintype.card_prod, Fintype.card_congr E, Fintype.card_fun, Fintype.card_prod,
       Fintype.card_fin]
   exact ⟨fun β h0 ↦ (Complex.ofReal_ne_zero.mpr hα.ne') (by simpa [v, h0] using (hnorm β).symm),

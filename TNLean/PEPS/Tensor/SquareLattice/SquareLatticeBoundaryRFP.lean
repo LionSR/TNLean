@@ -802,6 +802,31 @@ theorem physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul
     MPOTensor.trace_physClose2_eq, MPOTensor.trace_physClose1_eq] at htr
   rw [htr, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, mul_comm]
 
+/-- The boundary operators of a nonzero solution of the boundary fixed-point relation do not
+vanish on any nonempty ring. The physical-trace transfer is idempotent, and its entry at the
+doubled horizontal pairs `(l, l)`, `(r, r)` is `∑ |A l r u b s|²`; a nonzero idempotent has
+nonzero trace. -/
+theorem IsPEPSBoundaryRFP.mpo_localBoundaryMPOTensor_ne_zero
+    (h : IsPEPSBoundaryRFP A U V B) (hA : A ≠ 0) {N : ℕ} (hN : 0 < N) :
+    MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0 := by
+  have hT : MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) ≠ 0 := by
+    refine fun h0 ↦ hA ?_
+    ext l r u b s
+    have hlr := congrFun (congrFun h0 (finProdFinEquiv (l, l))) (finProdFinEquiv (r, r))
+    simp only [MPOTensor.physTraceTransfer, Matrix.sum_apply,
+      localBoundaryMPOTensor_finProdFinEquiv_apply, Complex.mul_conj, Matrix.zero_apply] at hlr
+    norm_cast at hlr
+    have hu := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _).1 hlr u (Finset.mem_univ _)
+    have hs := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _).1 hu s (Finset.mem_univ _)
+    exact Complex.normSq_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
+      Complex.normSq_nonneg _).1 hs b (Finset.mem_univ _))
+  refine fun h0 ↦ MPOTensor.trace_mpo_ne_zero_of_isSourceZCL _ ⟨hT, 1, one_pos, ?_⟩ hN
+    (by rw [h0, Matrix.trace_zero])
+  rw [physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul h.toIsPEPSHorizontalBlocking,
+    h.trace_insert, Complex.ofReal_one]
+
 /-- **Necessity of `tr(B B†) = 1`.** Under the unnormalized horizontal PEPS
 blocking relation, if `localBoundaryMPOTensor A` satisfies `MPOTensor.IsRFPViaTS`
 (via any pair of trace-preserving completely positive maps) and has nonzero

@@ -239,7 +239,7 @@ theorem card_cyclic_false_true_eq_true_false {N : ℕ} [NeZero N] (f : Fin N →
 
 /-- Any cyclic Boolean word taking both values `true` and `false` has at least one `false → true`
 cyclic transition. -/
-theorem one_le_card_cyclic_false_true {N : ℕ} [NeZero N] (f : Fin N → Bool)
+theorem one_le_card_cyclic_false_true {N : ℕ} (f : Fin N → Bool)
     (ht : ∃ x : Fin N, f x = true) (hf : ∃ y : Fin N, f y = false) :
     1 ≤ (univ.filter fun k : Fin N => f k = false ∧ f (cyclicForwardSite k 1) = true).card := by
   obtain ⟨x, hx⟩ := ht; obtain ⟨y, hy⟩ := hf; by_contra hlt
