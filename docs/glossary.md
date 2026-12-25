@@ -739,6 +739,21 @@ out.
   structure; the span and kernel descriptions of the parent ground space keep
   `IsVertexInjective` alone.
 
+#### `TNLean.PEPS.Tensor.IsIsometric`
+
+- **Declaration:** `TNLean.PEPS.Tensor.IsIsometric (A : Tensor Γ d) : Prop`, a
+  structure with fields `bondDim_pos : ∀ e, 0 < A.bondDim e` and `isometry`.
+- **Defined in:**
+  `TNLean/PEPS/ParentHamiltonian/Injective/IsometricParentStability.lean`.
+- **Meaning:** no bond space is zero, and at every vertex the physical vectors
+  indexed by incident virtual configurations are orthonormal. The site tensors
+  are normalized; a constant factor does not change the regional ground spaces.
+- **Source:** arXiv:2011.12127, Section IV.C.3, line 2256; the injective case of
+  `G`-isometry, arXiv:1001.3807, Definition `def:iso:isopeps`.
+- **Sanctioned bridges:** `TNLean.PEPS.Tensor.IsIsometric.isInjective`.
+- **Caveat:** `TNLean.PEPS.IsGIsometric` constrains one map on the invariant
+  subspace of a representation and allows a positive factor.
+
 #### `TNLean.PEPS.NormalPEPSPairHypotheses`
 
 - **Declaration:** `TNLean.PEPS.NormalPEPSPairHypotheses (A B : Tensor G d)`, a
@@ -5140,6 +5155,10 @@ eqs. (1)--(8)), defined in `TNLean/MPS/Examples/PVBS/PVBSMultiSpecies.lean`.
 |---|---|---|
 | `MPSTensor.IsPVBSExchangePhase η` | Skew-Hermitian unit-modulus species exchange phases: `η i i = 1`, `‖η i j‖ = 1`, and `η j i = star (η i j)` for all species `i, j : Fin n` | `arXiv:1112.4097`, Section II, eq. (1). Used to construct `pvbsMultiLocalMatrix`, `pvbsMultiOpenInteraction`, and `pvbsMultiRingInteraction`. |
 | `MPSTensor.NoDuplicateSpecies σ` | Every nonzero species `1, ..., n` occurs at most once in the chain configuration `σ : Fin N → Fin (n + 1)` | `arXiv:1112.4097`, Section II, eqs. (6)--(8). Supports the exact $2^n$-dimensional open-chain ground space `ker_pvbsMultiOpenInteraction_eq_span` for $N \ge n$. |
+
+The matrices of the model are `MPSTensor.pvbsMultiMatrix` and the tensor `MPSTensor.pvbsMultiTensor`
+of virtual dimension $2^n$ (`arXiv:1212.3718`, Section 3.2); its two-site parent interaction is
+`pvbsMultiLocalMatrix`.
 
 ## Controlled-$Z$ split-index MPS phase classification
 

@@ -802,6 +802,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMPS
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
@@ -811,6 +812,8 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesThermodynamicLimit
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesTransfer
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesUniformGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
 public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
@@ -905,6 +908,7 @@ public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
 public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
 public import TNLean.MPS.Examples.Wielandt.GenericInjectivityTwoLetters
 public import TNLean.MPS.Examples.Wielandt.GenericNormal
+public import TNLean.MPS.Examples.Wielandt.GenericParentHamiltonian
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 public import TNLean.MPS.Examples.Z2Z2
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
@@ -3282,6 +3286,7 @@ public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveParentReconstruct
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveRegionParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.IsometricParentStability
 public import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates

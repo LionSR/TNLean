@@ -1194,7 +1194,8 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
 
 \begin{lemma}[Full-window compatible interaction]
     \label{thm:open_parent_hamiltonian_full_window}
-    \lean{MPSTensor.hamiltonian_parentChainInteraction_self}
+    \lean{MPSTensor.hamiltonian_chainTranslates_self,
+        MPSTensor.hamiltonian_parentChainInteraction_self}
     \leanok
     \uses{def:open_parent_hamiltonian_es,rem:euclidean_local_projector_ingredients}
     For every $L$,
@@ -1203,6 +1204,8 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
          & =P_L^{\mathrm{ES}}(A).
         \label{eq:open_parent_hamiltonian_full_window}
     \end{align}
+    More generally, the only translate of a matrix on $L$ sites in the open chain
+    of $L$ sites is the matrix itself.
 \end{lemma}
 
 \begin{proof}
