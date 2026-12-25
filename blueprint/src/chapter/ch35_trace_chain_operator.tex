@@ -2,7 +2,7 @@
 
 \begin{tntensors}
     \tndeclare{A_0,A_1,A_{n-1}}{mpo, gray}
-    \tndeclare{A'_0}{mpo, orange}
+    \tndeclare{A'_0,A'_1,A'_{n-1}}{mpo, orange}
     \tndeclare{C}{matrix, red}
 \end{tntensors}
 
@@ -10,20 +10,17 @@
     \label{def:trace_chain_operator}
     \lean{MPOTensor.traceChainOperator}
     \leanok
-    Let $n,q,\chi$ be nonnegative integers. Supply matrices
-    $A_v(i,j)\in\C^{\chi\times\chi}$ for $0\le v<n$ and $0\le i,j<q$,
-    together with $C\in\C^{\chi\times\chi}$. Their trace contraction is
+    Let $n,q,\chi$ be nonnegative integers. For matrices
+    $A_v(i,j)\in\C^{\chi\times\chi}$, $0\le v<n$ and $0\le i,j<q$,
+    and $C\in\C^{\chi\times\chi}$, the trace contraction $\mathcal T(A,C)$ is
     the operator with entries
-    \begin{align}
-        \mathcal T(A,C)(\sigma,\tau)
-         & =\operatorname{tr}\left(C\prod_{v=0}^{n-1}A_v(\sigma_v,\tau_v)\right).
-        \label{eq:trace_chain_operator}
-    \end{align}
-    As a contraction,
     \begin{tnmath}
-        \[ \mathcal T(A,C) = \tn[trace, up={\sigma_0,\sigma_1,\sigma_{n-1}}, down={\tau_0,\tau_1,\tau_{n-1}}]{ C & A_0 & A_1 & \cdots & A_{n-1} } \]
+        \begin{equation}
+            \mathcal T(A,C)(\sigma,\tau) = \tn[trace, up={\sigma_0,\sigma_1,\sigma_{n-1}}, down={\tau_0,\tau_1,\tau_{n-1}}]{ C & A_0 & A_1 & \cdots & A_{n-1} } .
+            \label{eq:trace_chain_operator}
+        \end{equation}
     \end{tnmath}
-    The product follows increasing site order. Empty chains and zero
+    Empty chains and zero
     dimensions are allowed; at length zero the unique entry is
     $\operatorname{tr}(C)$.
 \end{definition}
@@ -33,24 +30,21 @@
     \lean{MPOTensor.exists_traceChainOperator_one}
     \leanok
     Let $n,q,\chi$ be nonnegative integers with $n\ge1$.
-    Supply matrices $A_v(x,y)\in\C^{\chi\times\chi}$ for
-    $0\le v<n$ and $0\le x,y<q$, and a matrix
-    $C\in\C^{\chi\times\chi}$.
-    There are matrices $A'_v(x,y)$ of the same size such that, for all
+    For matrices $A_v(x,y)\in\C^{\chi\times\chi}$,
+    $0\le v<n$ and $0\le x,y<q$, and
+    $C\in\C^{\chi\times\chi}$,
+    there are matrices $A'_v(x,y)$ of the same size such that, for all
     $\sigma,\tau\in\{0,\ldots,q-1\}^{\{0,\ldots,n-1\}}$,
-    \begin{align}
-        \operatorname{tr}\left(C\prod_{v=0}^{n-1}A_v(\sigma_v,\tau_v)\right)
-         & =\operatorname{tr}\left(\prod_{v=0}^{n-1}A'_v(\sigma_v,\tau_v)\right).
-        \label{eq:trace_chain_closing_absorption}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace, up={\sigma_0,\sigma_1,\sigma_{n-1}}, down={\tau_0,\tau_1,\tau_{n-1}}]{ C & A_0 & A_1 & \cdots & A_{n-1} } = \tn[trace, up={\sigma_0,\sigma_1,\sigma_{n-1}}, down={\tau_0,\tau_1,\tau_{n-1}}]{ A'_0 & A'_1 & \cdots & A'_{n-1} } .
+            \label{eq:trace_chain_closing_absorption}
+        \end{equation}
+    \end{tnmath}
     The dimensions $q$ and $\chi$ may vanish.
 \end{lemma}
 \begin{proof}\leanok
     Set $A'_0(x,y)=CA_0(x,y)$ and $A'_v(x,y)=A_v(x,y)$ for $1\le v<n$.
-    Associativity gives (\ref{eq:trace_chain_closing_absorption}):
-    \begin{tnmath}
-        \[ \tn[trace]{ C & A_0 & A_1 & \cdots & A_{n-1} } = \tn[trace]{ A'_0 & A_1 & \cdots & A_{n-1} } \]
-    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A trace-chain representation of any finite matrix]
@@ -61,8 +55,7 @@
     For every matrix $M$ on $(\C^q)^{\otimes n}$ there are a natural number
     $B$, site-dependent tensors $A_v(i,j)\in\C^{B\times B}$ and a closing
     matrix $C\in\C^{B\times B}$ with $M=\mathcal T(A,C)$.
-    The empty chain and zero local dimension are included. No quantitative
-    bound on $B$ or procedure for finding the tensors is asserted.
+    The empty chain and zero local dimension are included.
 \end{lemma}
 \begin{proof}
     \leanok

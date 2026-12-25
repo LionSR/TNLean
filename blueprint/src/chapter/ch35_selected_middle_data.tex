@@ -18,13 +18,10 @@ These statements provide supporting locality algebra for
     \lean{TNLean.MPS.AreaLaw.core_and_strict_core_subset_selected_middle}
     \leanok
     For the data above, $K\subseteq E$ and $Z\subseteq E$.
-    No separation assumption on $a,b$ is needed for these inclusions.
 \end{lemma}
 \begin{proof}\leanok
-    The inequalities $p<2\ell$ and $s\ge0$ show that the left endpoint of
-    $E$ is no greater than that of $K$, while its right endpoint is no
-    smaller. The same comparison applies to $Z$. Monotonicity of clipped
-    intervals proves the assertions.
+    From $p<2\ell$ and $s\ge0$, the left endpoint of $E$ is at most that of $K$ and its
+    right endpoint at least that of $K$; likewise for $Z$.
 \end{proof}
 
 \begin{lemma}[Cardinality of the selected collars]
@@ -41,9 +38,8 @@ These statements provide supporting locality algebra for
         [b,b+s+1).
         \label{eq:selected_middle_collar_union}
     \end{align}
-    The two intervals may overlap. Their cardinalities
-    are at most $2\ell-p$ and $s+1$, respectively. Both are at most $2\ell$,
-    so the cardinality of their union is at most $4\ell$.
+    Their cardinalities
+    are at most $2\ell-p\le2\ell$ and $s+1\le2\ell$.
 \end{proof}
 
 \begin{lemma}[Middle and crossing factors chosen before the exterior operators]
@@ -65,7 +61,7 @@ These statements provide supporting locality algebra for
     $B_z\in\operatorname{End}(\mathcal H_R)$, indexed by
     $z\in\{0,\ldots,q^2-1\}$, with the following properties.
 
-    First, the sites are the literal selected endpoints:
+    First, the sites are the selected endpoints:
     \begin{align}
         e_L=a+p+1,\qquad e_R=b+s,
         \label{eq:selected_middle_endpoints}
@@ -74,7 +70,7 @@ These statements provide supporting locality algebra for
     For $z$ corresponding to a pair $(i,j)\in\{0,\ldots,q-1\}^2$,
     let $N_e(z)$ be the one-site matrix unit $|i\rangle\langle j|$
     canonically extended from $e$ to $E$.
-    In three-region coordinates the actual selected crossings satisfy
+    In three-region coordinates the selected crossings satisfy
     \begin{align}
         (W^L_p)^g & =U\otimes I_R,                 &
         (W^R_s)^g & =I_T\otimes V_0,\notag           \\
@@ -108,41 +104,33 @@ These statements provide supporting locality algebra for
         \label{eq:selected_middle_late_exterior}
     \end{align}
     with $H^L_{B_1}=H^R_{B_1}=0$.
-    The sites $e_L,e_R$ may coincide. No positive-local-dimension assumption
-    is imposed.
+    The sites $e_L,e_R$ may coincide, and $q=0$ is allowed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_middle_core_inclusions,thm:three_region_partial_support,thm:three_region_middle_lift_equality,thm:three_region_middle_embedding,thm:three_region_two_window_collars,thm:three_region_weighted_middle_remainder,thm:two_marker_prescribed_span}
     Apply the three-region collar decomposition with both exterior bulk
     operators set to zero and with central operator $P_M$.
-    The two selected bonds meet $E$ only at $a+p+1$ and $b+s$.
-    These endpoints lie in $C_L$ and $C_R$, respectively, as follows directly
-    from $p,s<2\ell$.
+    The two selected bonds meet $E$ only at $a+p+1\in C_L$ and $b+s\in C_R$, since
+    $p,s<2\ell$.
 
-    Canonical placement of $M$ factors through its inclusion into $E$.
-    Since the central exterior components vanish, the chosen central middle
-    factor satisfies
+    The central exterior components vanish, so
     \begin{align}
         P_M^g=I_T\otimes H^M_{B_1}\otimes I_R
         =I_T\otimes M_E\otimes I_R.
         \label{eq:selected_middle_central_lift}
     \end{align}
-    The endpoint $e_L$ supplies an actual site of $E$, so the two middle
-    factors in (\ref{eq:selected_middle_central_lift}) coincide,
-    including at $q=0$.
+    Since $E$ contains the site $e_L$, the two middle factors coincide, also
+    at $q=0$.
 
     The partial matrix elements of each crossing are supported on its single
-    middle endpoint. An operator supported on one site belongs to the span of
-    the canonically extended matrix units at that site. Retaining these
-    prescribed spanning families in the two product decompositions gives
-    (\ref{eq:selected_middle_fixed_crossings}). Their supports lie in $C_L$
-    and $C_R$, respectively.
-    The weighted supported-remainder identity then gives
+    middle endpoint, so they lie in the span of
+    the matrix units at that site. These
+    spanning families give
+    (\ref{eq:selected_middle_fixed_crossings}), and
+    the weighted supported-remainder identity gives
     (\ref{eq:selected_middle_weighted_sum}).
 
-    Finally, insert arbitrary $P_L,P_R$ with the stated supports by changing
-    only the corresponding exterior bulk components. The middle family and
-    the exterior components of the window labels remain fixed. This proves
-    (\ref{eq:selected_middle_late_exterior}) with the central exterior
-    components equal to zero.
+    Finally, inserting $P_L,P_R$ with the stated supports changes only the
+    corresponding exterior bulk components, which gives
+    (\ref{eq:selected_middle_late_exterior}).
 \end{proof}

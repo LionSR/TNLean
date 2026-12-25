@@ -1,8 +1,8 @@
 \section{Trace contractions and interior slices}
 
-The identities below give supporting contraction algebra for
+These identities are used for
 \cite[Proposition~5.7]{Arad2016RigorousRG}. All matrix entries and scalar
-coefficients are complex. Products retain the displayed order.
+coefficients are complex.
 
 \begin{tntensors}
     \tndeclare{A_0,A_1,A_{L-1}}{mpo, gray}
@@ -23,8 +23,7 @@ coefficients are complex. Products retain the displayed order.
         \prod l=(\prod l_{<a})(\prod l_{[a,a+r)})(\prod l_{\ge a+r}).
         \label{eq:trace_core_product_partition}
     \end{align}
-    These lists are truncated at the length of $l$, so no bound on $a+r$
-    is required.
+    The lists are truncated at the length of $l$.
 \end{lemma}
 \begin{proof}\leanok
     Split the list after its first $a$ entries, split the remaining list
@@ -43,8 +42,7 @@ coefficients are complex. Products retain the displayed order.
         \label{eq:trace_core_closed_coefficient}
     \end{align}
     has an open-boundary representation with internal bond dimensions at
-    most $D^2$. At length zero its coefficient $\operatorname{tr}C$ is
-    represented by the scalar multiplying the empty tensor product.
+    most $D^2$. At length zero its coefficient is $\operatorname{tr}C$.
     Zero physical or virtual dimension is allowed.
 \end{lemma}
 \begin{proof}\leanok
@@ -52,16 +50,14 @@ coefficients are complex. Products retain the displayed order.
     At an internal cut, write the ordered matrix product as $P(x)Q(y)$.
     The cut crosses two bonds,
     \begin{tnmath}
-        \[ \tn[trace, gap=1.3, up={x,y}]{ C & P & Q \\ : cut \on (2.5,.4)..(2.5,1.5) } \]
+        \begin{equation}
+            \tn[trace, gap=1.3, up={x,y}]{ C & P & Q \\ : cut \on (2.5,.4)..(2.5,1.5) }
+            =\sum_{i,j=0}^{D-1}(CP(x))_{ij}Q(y)_{ji},
+            \label{eq:trace_core_cut_factorization}
+        \end{equation}
     \end{tnmath}
-    and the coefficient matrix factors through pairs of virtual indices:
-    \begin{align}
-        \operatorname{tr}(CP(x)Q(y))
-        =\sum_{i,j=0}^{D-1}(CP(x))_{ij}Q(y)_{ji}.
-        \label{eq:trace_core_cut_factorization}
-    \end{align}
-    Every internal cut therefore has rank at most $D^2$. The
-    characterization in Lemma~\ref{thm:chain_mps_of_cut_rank} gives
+    so it has rank at most $D^2$.
+    Lemma~\ref{thm:chain_mps_of_cut_rank} gives
     the assertion.
 \end{proof}
 
@@ -69,17 +65,15 @@ coefficients are complex. Products retain the displayed order.
     \label{def:trace_core_matrix_slice}
     \lean{MPOTensor.interiorMatrixSlice}
     \leanok
-    Let $A_v(i,j)$ be the supplied $B\times B$ site matrices of an operator
+    Let $A_v(i,j)$ be the $B\times B$ site matrices of an operator
     chain of length $L$ and physical dimension $q$. For virtual indices
-    $a,b$, its exposed interior slice is the operator $N_{ab}$ with entries
-    \begin{align}
-        N_{ab}(\sigma,\tau)
-        =\left(\prod_{v=0}^{L-1}A_v(\sigma_v,\tau_v)\right)_{ab}.
-        \label{eq:trace_core_matrix_slice}
-    \end{align}
-    It is the chain with the ends of its bonds fixed,
+    $a,b$, its interior slice $N_{ab}$ is the chain with the ends of its bonds fixed,
     \begin{tnmath}
-        \[ N_{ab} = \tn[left=a, right=b, up={\sigma_0,\sigma_1,\sigma_{L-1}}, down={\tau_0,\tau_1,\tau_{L-1}}]{ A_0 & A_1 & \cdots & A_{L-1} } \]
+        \begin{equation}
+            N_{ab}(\sigma,\tau) = \tn[left=a, right=b, up={\sigma_0,\sigma_1,\sigma_{L-1}}, down={\tau_0,\tau_1,\tau_{L-1}}]{ A_0 & A_1 & \cdots & A_{L-1} }
+            =\left(\prod_{v=0}^{L-1}A_v(\sigma_v,\tau_v)\right)_{ab} .
+            \label{eq:trace_core_matrix_slice}
+        \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -107,10 +101,9 @@ coefficients are complex. Products retain the displayed order.
     \lean{MPOTensor.sum_word_slices_eq_trace_stackedTensor}
     \leanok
     \uses{def:trace_core_matrix_slice,def:trace_core_word_closing}
-    For the supplied site matrices $A_v$, let $A_v^{[p]}$ be their
-    $p$-fold sitewise stack: the zero-fold stack is the identity tensor,
-    and each successive layer contracts the intermediate physical index
-    in the displayed operator order. Then, for all physical
+    For the site matrices $A_v$, let $A_v^{[p]}$ be their
+    $p$-fold sitewise stack; the zero-fold stack is the identity tensor.
+    Then, for all physical
     configurations $\sigma,\tau$,
     \begin{align}
          & \sum_{w=((a_r,b_r))_{r=0}^{p-1}}
@@ -123,10 +116,9 @@ coefficients are complex. Products retain the displayed order.
     \begin{tnmath}
         \[ \tn[trace, up={\sigma_0,\sigma_1,\sigma_{L-1}}, down={\tau_0,\tau_1,\tau_{L-1}}]{ C(c) & A_0 & A_1 & \cdots & A_{L-1} \\ & A_0 & A_1 & \cdots & A_{L-1} \\ & A_0 & A_1 & \cdots & A_{L-1} } \]
     \end{tnmath}
-    The same stacked site tensors serve every scalar coefficient function
-    $c$. The closing matrix is chosen independently of the interior
-    tensors. All lengths and dimensions may vanish whenever the displayed
-    configurations exist.
+    The same stacked site tensors serve every
+    $c$, and the closing matrix does not depend on the interior
+    tensors. All lengths and dimensions may vanish.
 \end{lemma}
 \begin{proof}\leanok
     Fix endpoint words $x,y\in\{0,\ldots,B-1\}^{p}$, and write
