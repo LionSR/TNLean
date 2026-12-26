@@ -253,7 +253,7 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
           _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
           heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta
-          (fun S ε hS hε ↦ (himprove S ε hS hε).2)
+          fun S δ hS hδ ↦ (himprove S δ hS hδ).2
         obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
           Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hVinner
             (by linarith only [heps1]) hψG hψ

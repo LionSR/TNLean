@@ -581,6 +581,7 @@ theorem reindex_torusRegularBondEquiv_place_mem_supportedOperators
       (Fintype.equivFin _) (torusIncidentCoordinatesEquiv v _) ↔ _
     rw [(Fintype.equivFin _).injective.eq_iff, (torusIncidentCoordinatesEquiv v).injective.eq_iff,
       funext_iff]
+    exact Iff.rfl
   have hcoord {σ τ : Edge Γₜ → G × G} {v : TV} (f : IncidentEdge Γₜ v)
       (h : σ f.val = τ f.val) :
       graphSiteBondEndpointEquiv.symm σ v f = graphSiteBondEndpointEquiv.symm τ v f := by

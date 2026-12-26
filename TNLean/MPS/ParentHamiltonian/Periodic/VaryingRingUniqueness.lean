@@ -66,7 +66,7 @@ variable {ι : Type*} {D : ι → ℕ} {X : ι → Type*} {s : ι → ι} {G : T
 theorem siteAfter_eq_iterate (n : ℕ) (c : ι) : siteAfter s n c = s^[n] c := by
   induction n generalizing c with
   | zero => rfl
-  | succ n ih => exact ih (s c)
+  | succ n ih => simp only [siteAfter, Function.iterate_succ_apply, ih]
 
 /-- The ordered product of the tensors over the `n` sites starting at `c`, for a configuration
 of the whole ring. -/

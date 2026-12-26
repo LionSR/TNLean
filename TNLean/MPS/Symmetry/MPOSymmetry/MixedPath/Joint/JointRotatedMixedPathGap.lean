@@ -76,7 +76,7 @@ open scoped Matrix.Norms.L2Operator in
 theorem rotatedJointMixedInteraction_norm_le_one (R)
     (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x)) (γ : ℝ) :
     ‖rotatedJointMixedInteraction R A₀ A₁ γ‖ ≤ 1 := by
-  refine IsStarProjection.norm_le _ ⟨?_, (posSemidef_rotatedJointMixedInteraction R A₀ A₁ γ).1⟩
+  refine IsStarProjection.norm_le ⟨?_, (posSemidef_rotatedJointMixedInteraction R A₀ A₁ γ).1⟩
   apply Matrix.toEuclideanLin.injective
   let S := (blockInsertedBoundaryMap (rotatedJointMixedBase R A₀ A₁)
     (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range

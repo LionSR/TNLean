@@ -44,7 +44,7 @@ Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theo
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -108,7 +108,7 @@ private lemma minEigenvalue_eq_zero_of_ff {L q : ℕ} (hq : 2 ≤ q)
   let : Nonempty (Fin L → Fin q) := config
   have hG0 : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues 0 = ℂ ∙ Γ :=
     hRaw.spectralSpanLE_zero_eq_span_singleton
-      (fun z hz ↦ (hgap z hz).elim (fun h ↦ h.ge) (fun h ↦ hγ.le.trans h)) Γ hΓ huniq
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hge0 : 0 ≤ minEigenvalue hRaw := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
     rcases hgap _ (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) with h | h
@@ -227,7 +227,7 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hG0 : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ :=
     hH.spectralSpanLE_zero_eq_span_singleton
-      (fun z hz ↦ (hgap z hz).elim (fun h ↦ h.ge) (fun h ↦ hγ.le.trans h)) Γ hΓ huniq
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hGne : (ℂ ∙ Γ) ≠ ⊥ := fun h ↦
     hΓ0 ((Submodule.eq_bot_iff _).mp h Γ (Submodule.mem_span_singleton_self Γ))
   have hGoodMeas : MeasurableSet Good :=

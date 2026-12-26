@@ -33,7 +33,7 @@ and proves it in the two cases:
 
 open ManyBody (interval)
 open Matrix TNLean.MPS.AreaLaw
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

@@ -46,7 +46,7 @@ is stronger than required there, and the estimates are rounded to integers; see
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

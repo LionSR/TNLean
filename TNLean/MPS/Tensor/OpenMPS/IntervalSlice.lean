@@ -103,7 +103,7 @@ theorem rank_cutMatrix_intervalSlice_le (ψ : EuclideanSpace ℂ (Fin T → Fin 
     (cutMatrix (interval L 0 j) (intervalSlice (L := L) ψ a σ₀)).rank ≤
       (cutMatrix (interval T 0 (a + j)) ψ).rank := by
   rw [cutMatrix_intervalSlice ψ a j hj σ₀]
-  exact Matrix.rank_submatrix_le _ _ _
+  exact Matrix.rank_submatrix_le_of_finite_width _ _ _
 
 /-- The usual cut-rank bound for a full chain also bounds every interval slice. -/
 theorem IsOpenMPS.intervalSlice {D : ℕ}

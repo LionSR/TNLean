@@ -83,7 +83,7 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
+open Std.Internal.Sat
 
 variable {α : Type} [Hashable α] [DecidableEq α] {w : ℕ}
 

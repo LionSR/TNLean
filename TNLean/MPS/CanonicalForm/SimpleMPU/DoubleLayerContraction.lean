@@ -360,7 +360,7 @@ theorem exists_identity_add_traceless_decomposition {d : ℕ} [NeZero d]
     · subst a
       rw [he, Matrix.trace_one, Fintype.card_fin, ite_eq_left rfl]
       field_simp [Nat.cast_ne_zero.mpr (NeZero.ne d)]
-    · rw [htr a hae, mul_zero, ite_eq_right (Ne.symm hae)]
+    · rw [htr a hae, mul_zero, ite_eq_right hae]
   have hSe : S e = normalizedDiagonal W := by
     simp only [S, hτe, normalizedDiagonal, Fintype.card_fin]
     change contractPhysicalLinear W (((d : ℂ)⁻¹) • 1) = _

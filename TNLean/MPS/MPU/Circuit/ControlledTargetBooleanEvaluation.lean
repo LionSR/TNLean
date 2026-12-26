@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Std.Sat.AIG.Lemmas
+public import Std.Internal.Sat.AIG.Lemmas
 public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
-public import Std.Sat.AIG.Basic
+public import Std.Internal.Sat.AIG.Basic
 public import QICLean.Circuit.Core.LocalGate
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 import QICLean.ManyBody.Sites.ConfigurationMap
@@ -29,8 +29,8 @@ Source: the computation and uncomputation in Proposition
 
 @[expose] public section
 
-open Std.Sat Matrix QuantumCircuit
-open scoped Std.Sat.AIG
+open Std.Internal.Sat Matrix QuantumCircuit
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit
 

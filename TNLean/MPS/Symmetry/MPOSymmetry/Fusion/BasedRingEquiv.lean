@@ -90,12 +90,12 @@ theorem sum_apply {α : Type*} (F : FusionRing ι) (s : Finset α) (f : α → F
 @[simp]
 theorem basis_apply (F : FusionRing ι) (a b : ι) :
     F.basis a b = if a = b then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 @[simp]
 theorem one_apply (F : FusionRing ι) (a : ι) :
     (1 : F.Carrier) a = if F.unit = a then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 /-- Multiplication of distinguished basis elements reproduces the fusion structure constants. -/
 theorem basis_mul (F : FusionRing ι) (a b : ι) :

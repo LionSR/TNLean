@@ -681,7 +681,7 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
       Matrix.swapMatrix_conjTranspose, braRightMul, ketLeftMul, Matrix.sum_apply,
       Matrix.smul_apply, smul_eq_mul, ← (tripleEquiv d).sum_comp, Fintype.sum_prod_type,
       Matrix.conjTranspose_apply, ancillaLocalPath_one_apply]
-    simp [ite_and, apply_ite (starRingEnd ℂ)]
+    simp [ite_and]
   have hsumS : ∀ i₂ j₂ q₁ q₂ s₁ s₂ : Fin d,
       (∑ ka : Fin d, Matrix.swapMatrix d (i₂, q₁) (ka, s₁) *
         Matrix.swapMatrix d (ka, s₂) (j₂, q₂)) =

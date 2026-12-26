@@ -490,7 +490,7 @@ theorem operatorSchmidtRank_physicalSupportTruncatedExp_ge
       ((Fin (2 * k) → Fin q) × (Fin (2 * k) → Fin q)) ℂ := fun ij kl ↦
     physicalSupportTruncatedExp r (negSwapInteraction (4 * k) q) β
       (middleCutConfigEquiv k q (ij.1, kl.1)) (middleCutConfigEquiv k q (ij.2, kl.2))
-  exact Matrix.rank_submatrix_le R (fun s ↦ (σL s, zeroC)) fun s ↦ (zeroC, σL s)
+  exact Matrix.rank_submatrix_le_of_finite_width R (fun s ↦ (σL s, zeroC)) fun s ↦ (zeroC, σL s)
 
 /-- Every site-dependent trace-contracted MPO of bond dimension `D` on `4 * k` sites has
 middle-cut operator Schmidt rank at most `D ^ 2`. -/

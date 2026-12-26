@@ -33,7 +33,7 @@ the next step requires.
 
 open ManyBody (interval)
 open Matrix
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

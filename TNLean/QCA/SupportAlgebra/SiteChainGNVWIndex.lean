@@ -263,7 +263,8 @@ theorem gnvwIndex_relabelConjugate_eq {Y : ℤ → Type*} [∀ y, Fintype (Y y)]
       refine ⟨hω'.localRestrictionTo (SpinChain.regionSumset_evenPair 0)
           (relabelLocalEquiv e _ A₀), ⟨_, rfl⟩, ?_⟩
       change bipartiteLocalAlgebraEquiv hLP
-          (hω'.localRestrictionTo _ (relabelLocalEquiv e _ A₀)) = _
+          (hω'.localRestrictionTo (SpinChain.regionSumset_evenPair 0)
+            (relabelLocalEquiv e _ A₀)) = _
       rw [hloc, hcomp]; rfl
   have hSupp : evenSupportAlgebra hω' 0 =
       (evenSupportAlgebra hω 0).map (Matrix.reindexStarAlgEquiv ℂ ℂ eL).toStarAlgHom := by
