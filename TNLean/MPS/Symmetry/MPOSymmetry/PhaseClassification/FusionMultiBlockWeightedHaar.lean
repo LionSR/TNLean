@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Instances.Matrix
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # General matrix-weighted and scalar-weighted multi-block Haar cointegral theory
@@ -160,13 +161,6 @@ variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin
 private theorem sum_eq_zero_wh {α : Type*} [Fintype α] {f : α → ℝ}
     (h : ∑ a, f a = 0) (hf : ∀ a, 0 ≤ f a) (a : α) : f a = 0 :=
   (Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ hf x).mp h a (Finset.mem_univ a)
-
-private theorem sum4_swap_wh {α₁ α₂ β₁ β₂ : Type*} [Fintype α₁] [Fintype α₂]
-    [Fintype β₁] [Fintype β₂] (f : α₁ → α₂ → β₁ → β₂ → ℂ) :
-    (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, f a₁ a₂ b₁ b₂) = ∑ b₁, ∑ b₂, ∑ a₁, ∑ a₂, f a₁ a₂ b₁ b₂ :=
-  (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans (Finset.sum_comm.trans
-    (Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans
-      Finset.sum_comm))
 
 private theorem sum_pull_dep4_wh {κ α : Type*} {β γ δ : α → Type*}
     [Fintype κ] [Fintype α] [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)] [∀ a, Fintype (δ a)]
@@ -332,7 +326,8 @@ theorem weightedPairBlockTrace_coprod {w : Fin r → Fin s → Fin s → ℝ}
       rw [Finset.sum_congr rfl fun _ _ ↦ Finset.mul_sum .., Finset.sum_comm]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
         rw [Complex.ofReal_mul, Complex.ofReal_natCast, mul_assoc]]
-  rw [sum4_swap_wh]; refine Finset.sum_congr rfl fun f _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [Fintype.sum_last_two_first_four]
+  refine Finset.sum_congr rfl fun f _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
   simp_rw [← Finset.sum_mul]; congr 1
   rw [← hrec f x z]; simp only [Complex.ofReal_sum]
 
@@ -634,8 +629,8 @@ private theorem weightedPartialTraceRight_conj_extSeqGauge (w : Fin r → Fin s 
           simp [multiBlockExtSeqGauge, multiBlockSeqGauge, h]]
       simp only [multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, Fintype.sum_prod_type,
         hleft, Finset.sum_mul, Finset.mul_sum]
-      exact (sum4_swap_wh _).trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
-        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+      exact (Fintype.sum_last_two_first_four _).trans (Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
           Finset.sum_congr rfl fun _ _ ↦ by ring))
     simp_rw [hentry]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun q _ ↦ ?_
@@ -656,7 +651,8 @@ private theorem weightedPartialTraceRight_conj_extSeqGauge (w : Fin r → Fin s 
     rw [Fintype.sum_eq_single z₁ fun _ h ↦ by simp [Ne.symm h]]; simp only [↓reduceDIte,
       Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp_rw [Finset.mul_sum, Finset.sum_mul]]
-  refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_).trans (sum4_swap_wh _)
+  refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_).trans
+    (Fintype.sum_last_two_first_four _)
   rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 

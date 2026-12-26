@@ -71,7 +71,6 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
   have hsplit : (n : ℝ) ^ (1 - X.ell) = (n : ℝ) ^ (1 - X.ell - X.mu) * (n : ℝ) ^ X.mu := by
     rw [← Real.rpow_add hn0]; ring_nf
   have hratio : 3 * (8 * X.m n) ≤ (X.L n : ℝ) := by
-    have h1 : 3 * (8 * X.m n) ≤ 3 * (8 * (n : ℝ) ^ X.mu) := by gcongr
     have h2 : 3 * (8 * (n : ℝ) ^ X.mu) ≤ (n : ℝ) ^ (1 - X.ell) / 2 := by
       rw [hsplit]
       have := mul_le_mul_of_nonneg_right hK (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ X.mu)
@@ -91,7 +90,6 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     linarith only [hratio, hdiv, this]
   have hKpos : (0 : ℝ) < X.K n := by linarith only [hK1]
   have hmK : (n : ℝ) ^ (1 - X.ell) ≤ 32 * (X.m n * X.K n) := by
-    have : (24 : ℝ) * X.m n ≤ X.L n := by linarith only [hratio]
     nlinarith only [hm, hm_ge, hL_ge, hratio, hdiv]
   have hnL : (n : ℝ) = (n : ℝ) ^ X.ell * (n : ℝ) ^ (1 - X.ell) := by
     rw [← Real.rpow_add hn0]; simp

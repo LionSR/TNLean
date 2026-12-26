@@ -359,7 +359,7 @@ theorem exists_rational_sampled_viable_successor_polynomial
   obtain ⟨ℓ, m, N, I, A, B', hproj, hdec, hV⟩ := hstep L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
     (n + 1) n.succ_pos hi S (hviable.mono hδc)
   set V := successiveStep hi (bondTrimmingRadius L (lvvReferenceBond q Δ L)) Finset.univ A _
-  set δ := lvvViabilityPrecision Δ η / (L : ℝ) ^ a with hδdef
+  set δ := lvvViabilityPrecision Δ η / (L : ℝ) ^ a
   have hhalf : α / 2 / (L : ℝ) ^ a = δ / 2 := by ring
   rw [hhalf] at hproj hV
   have hb : V.card * max 1 (D * L ^ r) ≤ C * D * L ^ (p + r) := by

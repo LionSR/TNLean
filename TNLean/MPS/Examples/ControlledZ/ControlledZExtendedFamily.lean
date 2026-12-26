@@ -12,6 +12,7 @@ import QICLean.Algebra.Combinatorics.ZModIntCast
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The extended `ℤ₂ × ℤ₂` symmetry family on a common physical space
@@ -276,8 +277,6 @@ private lemma extCommLaws {m L₀ : ℕ} (hL₀ : 0 < L₀)
   exact extOp_conj_U hE₁ hE₂ horth (U g).property (onsiteZ2SqBlock L₀ g).property
     (hCov₁ g) (hCov₂ g) 1 hc.2.2.2.2.2.2.2.2.2
 
-private lemma zmod2_eq_zero_or_one (q : ZMod 2) : q = 0 ∨ q = 1 := by
-  fin_cases q <;> [exact Or.inl rfl; exact Or.inr rfl]
 private lemma combinedFamily_bondDim_eq (g : Multiplicative (ZMod 2 × ZMod 2)) :
     combinedFamily.bondDim g = if g.toAdd.2 = 0 then 1 else 2 := by
   revert g; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide
@@ -468,8 +467,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     · obtain ⟨hV1, hW1⟩ := (combinedFusion_entries g h).2 h11
       have hdim : combinedFamily.bondDim g * combinedFamily.bondDim h =
           combinedFamily.bondDim (g * h) := by
-        rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh <;>
+        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh <;>
           first | exact (h11 ⟨hg, hh⟩).elim | simp [combinedFamily_bondDim_eq, hg, hh]
       have hB_eq (p : Fin m × Fin m)
           (x y : Fin (combinedFamily.bondDim g * combinedFamily.bondDim h)) :
@@ -478,8 +477,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective x
         obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective y
         rw [hmul_e]; simp only [extFamily, Matrix.of_apply, extMat]
-        rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh
+        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
         · simp only [hg, hh, hgh, add_zero, ite_true]; rw [hU_mul]
         · have hbdg : combinedFamily.bondDim g = 1 := by rw [combinedFamily_bondDim_eq, hg]; rfl
           have hl : (Fin.cast hdim (finProdFinEquiv (l₁, l₂))).val = l₂.val := by
@@ -894,8 +893,8 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
       rw [hm1 g, hm1 h, hm1 (g * h), Matrix.submatrix_mul_equiv]; congr 1
       have hne1 : (1 : ZMod 2) ≠ 0 := by decide
       have hgh : (g * h).toAdd.2 = g.toAdd.2 + h.toAdd.2 := rfl
-      rcases zmod2_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-        rcases zmod2_eq_zero_or_one h.toAdd.2 with hh | hh
+      rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
+        rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
       · simp only [hg, hh, hgh, add_zero, ite_true, Matrix.one_mul, hU_mul]
       · simp only [hg, hh, hgh, zero_add, ite_true, hne1, ite_false, Matrix.one_mul]
         rw [← Matrix.mul_assoc, ← hW_comm g, Matrix.mul_assoc, hU_mul]

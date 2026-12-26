@@ -61,10 +61,16 @@
     Put a spin on every edge of the $L\times L$ square lattice with periodic
     boundary conditions, $L\geq1$. Join consecutive edges around each vertex by
     a bond, and put $T_1$ on the horizontal and $T_0$ on the vertical edges. The
-    contraction of this network is
-    \begin{align}
-        \ket\psi=\sum_{c}\Bigl|\sum_vc_v\,\partial v\Bigr\rangle ,
-    \end{align}
+    contraction of this network, with $T_1$ blue, $T_0$ gray and the bonds around one vertex $v$ in orange, is
+    \begin{tnmath}
+        \begin{align}
+            \ket\psi = \graph[gap=2]{ : face, orange \face (2.5,2), (2,2.5), (1.5,2), (2,1.5) \\
+                \wire (x,.4), (x,3.6) : gray \for x=1..3 \\ \wire (.4,y), (3.6,y) : gray \for y=1..3 \\
+                \wire (x+.5,y), (x,y+.5), (x-.5,y), (x,y-.5), (x+.5,y) \for x=1..3, y=1..3 \\
+                : dot, blue, label=none \at (x+.5,y) \for x=0..3, y=1..3 \\ : dot, gray, label=none \at (x,y+.5) \for x=1..3, y=0..3 }
+            = \sum_{c}\Bigl|\sum_vc_v\,\partial v\Bigr\rangle ,
+        \end{align}
+    \end{tnmath}
     where $c$ runs over the $\mathbb Z_2$-valued functions on the vertices and
     $\partial v$ is the indicator of the edges at $v$. The vector $\ket\psi$ is
     nonzero, and it is annihilated by every term of Kitaev's Hamiltonian

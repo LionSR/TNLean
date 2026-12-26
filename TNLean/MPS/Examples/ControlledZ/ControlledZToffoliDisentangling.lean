@@ -47,7 +47,6 @@ open TNLean.MPS.LSymbolBlocking
 open scoped BigOperators Matrix Kronecker ScalarCohomology
 namespace ControlledZGauging
 
-open TNLean.MPS.LSymbolSpectralReduction (gl_inv_mul gl_mul_inv)
 /-! ### Physical Kronecker powers and basic helpers -/
 
 /-- `L`-fold Kronecker power of a physical matrix reindexed to `Fin (d ^ L) × Fin (d₀ ^ L)`. -/
@@ -430,9 +429,9 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
     (Matrix.diagonal (z g) ⊗ₖ M).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
   let ρC : ProjectiveRepresentation (D := 2 * D_S) ω :=
     { X := fun g ↦ ⟨K g (ρ.X g), K g ((ρ.X g)⁻¹ : GL _ ℂ),
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_mul_inv,
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, Units.mul_inv,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv],
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_inv_mul,
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, Units.inv_mul,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]⟩
       map_mul' := fun g h ↦ by
         change K g (ρ.X g) * K h (ρ.X h) = (ω (g, h) : ℂ) • K (g * h) (ρ.X (g * h))
@@ -481,7 +480,7 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
         rw [hinv g, show (ρC.X g : Matrix _ _ ℂ) * C y = _ from hC_comm g y, Matrix.smul_mul,
           Matrix.mul_assoc]
         change _ = onsiteZ2SqDiag g y • (C y * ((ρC.X g : Matrix _ _ ℂ) * _))
-        rw [gl_mul_inv, Matrix.mul_one]) (List.ofFn ((blockFinEquiv 4 L₀).symm i))
+        rw [Units.mul_inv, Matrix.mul_one]) (List.ofFn ((blockFinEquiv 4 L₀).symm i))
     simpa [twistedTensor, U, onsiteZ2SqBlock, Matrix.diagonal_apply, CL, tensorBlockFin,
       Kraus.reindexPhysical, Kraus.block_apply, evalWord_ofFn_eq_prod,
       ← List.prod_ofFn_smul] using h

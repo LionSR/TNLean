@@ -174,7 +174,6 @@ theorem IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId
     {p k : ℕ} (hp : 0 < p) (hk : 0 < k) :
     MPTensor.IsMPUCanonicalForm
       ((MPOTensor.tensorPhysicalId U p).blockOp k) := by
-  have : NeZero p := ⟨hp.ne'⟩
   exact (hU.tensorPhysicalId p hp).isMPUCanonicalForm_blockOp
     (hU.isMPUCanonicalForm_tensorPhysicalId hcf hp) hk
 

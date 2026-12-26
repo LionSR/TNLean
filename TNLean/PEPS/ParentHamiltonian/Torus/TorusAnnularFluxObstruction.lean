@@ -94,7 +94,7 @@ theorem regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy
   have hne := fun w : Edge Γ → G => regularPhysicalCutMatrix_regularTwistedSite_ne_zero a ha w R
   exact ⟨hne u, hne v, normalized_gram_ne_of_left_action _ _ (Q C) (hne u) hu hv⟩
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

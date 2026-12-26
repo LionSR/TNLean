@@ -62,13 +62,6 @@ Sources: arXiv:1703.09188, Appendix, lines 2285--2292; GNVW, arXiv:0910.3675v2, 
 abbrev LocalAlgebra {V : Type*} (X : V → Type*) (Λ : Finset V) :=
   CStarMatrix (ManyBody.RegionConfig X Λ) (ManyBody.RegionConfig X Λ) ℂ
 
-/-- The cardinality of finite-region configurations is the product of on-site cardinalities. -/
-theorem card_regionConfig {V : Type*} [DecidableEq V] (X : V → Type*) [∀ v, Fintype (X v)]
-    (Λ : Finset V) :
-    Fintype.card (ManyBody.RegionConfig X Λ) = ∏ v ∈ Λ, Fintype.card (X v) := by
-  rw [Fintype.card_pi]
-  exact Finset.prod_coe_sort Λ (fun v ↦ Fintype.card (X v))
-
 /-- Restrict a finite-region configuration to a subregion. -/
 def restrictConfig {V : Type*} {X : V → Type*} {Λ Γ : Finset V} (h : Λ ⊆ Γ)
     (x : ManyBody.RegionConfig X Γ) : ManyBody.RegionConfig X Λ :=

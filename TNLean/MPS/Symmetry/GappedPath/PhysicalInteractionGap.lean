@@ -159,8 +159,6 @@ theorem sectorBondInteraction_eigenvalue_gap_one {K d N : ℕ}
     ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (Interaction.translationInvariant N (sectorBondInteraction dl dr e η)).hamiltonian) μ →
       μ = 0 ∨ (1 : ℂ) ≤ μ := by
-  have : NeZero N := ⟨by omega⟩
-  let : NeZero N := ⟨by omega⟩
   exact hamiltonian_translationInvariant_eigenvalue_gap_one_of_commuting_projection _
     (sectorBondInteraction_isStarProjection dl dr e η hη) hN
     (sectorBondInteraction_translate_commute dl dr e η hN)
@@ -260,7 +258,6 @@ theorem isometricInteractionExtension_zero_mode {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; (Matrix.piKronecker fun _ : Fin N ↦ E).mulVec ψ ≠ 0 ∧
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian.mulVec
         ((Matrix.piKronecker fun _ : Fin N ↦ E).mulVec ψ) = 0 := by
-  have : NeZero N := ⟨by omega⟩
   have h := congrArg (fun M => M.mulVec ψ)
     (hamiltonian_translationInvariant_isometricInteractionExtension_intertwiner E hE A hA hN)
   simp only [← Matrix.mulVec_mulVec, hzero, Matrix.mulVec_zero] at h
@@ -282,7 +279,6 @@ theorem isometricInteractionExtension_zero_mem_spectrum {d m N : ℕ}
       (Interaction.translationInvariant N A).hamiltonian.mulVec ψ = 0) :
     haveI : NeZero N := ⟨by omega⟩; (0 : ℂ) ∈ spectrum ℂ
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian := by
-  have : NeZero N := ⟨by omega⟩
   obtain ⟨hne, hz⟩ := isometricInteractionExtension_zero_mode E hE A hA hN ψ hψ hzero
   simpa only [spectrum.mem_iff, map_zero, zero_sub, IsUnit.neg_iff,
     Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] using

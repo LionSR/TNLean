@@ -158,7 +158,6 @@ theorem mul_transportLogDimBound_le_of_radius_small {q r : ℕ} {a c₀ : ℝ}
     (hq : 1 ≤ q) (hr : 1 ≤ r) (ha : 0 ≤ a)
     (hsmall : a * (r : ℝ) ^ 2 ≤ c₀ / (1 + 9 * Real.log q)) :
     a * transportLogDimBound q r ≤ c₀ := by
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hfactor : 0 < 1 + 9 * Real.log q := by positivity
   calc
     _ ≤ a * ((1 + 9 * Real.log q) * (r : ℝ) ^ 2) :=

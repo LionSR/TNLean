@@ -11,7 +11,7 @@ public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
 import TNLean.MPS.MPU.Simple.SourceFactorsScalar
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 
 /-!
 # Source factors from equality on even periodic chains

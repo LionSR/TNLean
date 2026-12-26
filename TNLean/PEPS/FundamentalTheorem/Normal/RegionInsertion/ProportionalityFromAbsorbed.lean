@@ -19,8 +19,8 @@ final comparison (arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1
 Throughout, `B'` abbreviates the gauged tensor `applyGauge B X`, which the source writes
 with a tilde over `B`; the `Source:` citations below use this notation.
 
-The region comparison `regionComplement_comparison` consumes, as its load-bearing hypothesis
-`hregion`, the *absorbed plain* region-inserted coefficient equality
+The region comparison `regionComplement_comparison` assumes, as `hregion`, the *absorbed
+plain* region-inserted coefficient equality
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff (applyGauge B X) R f (reindex M)`
 

@@ -357,6 +357,7 @@ local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 local notation "Γₜ" => torusGraph width height
 
+omit [NeZero width] [NeZero height] in
 /-- For `width, height ≥ 3`, `torusLabelledPlaquetteRegion q` equals `torusPlaquetteRegion q`. -/
 theorem torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion (q : TV) :
     torusLabelledPlaquetteRegion q = torusPlaquetteRegion q := by
@@ -379,6 +380,7 @@ private theorem bondToSimpleEdge_endpoints (e : TB) :
   · exact ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right x y)
   · exact (ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y)).symm
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_plaq_iff (qx : ZMod width) (qy : ZMod height) (u : ZMod width)
     (v : ZMod height) :
     (u, v) ∈ torusPlaquetteRegion (qx, qy) ↔

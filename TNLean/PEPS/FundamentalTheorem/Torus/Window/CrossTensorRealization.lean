@@ -127,10 +127,10 @@ theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
 end InsertLinearity
 
 section CastIdentity
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_add
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -139,7 +139,7 @@ private theorem regionPhysicalOperationCongr_add
   cases h
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_smul
     {R S : Finset (TorusVertex width height)} (h : R = S) (c : ℂ)
     (O : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -150,7 +150,7 @@ private theorem regionPhysicalOperationCongr_smul
 end CastIdentity
 
 section StaircaseAlgebra
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)

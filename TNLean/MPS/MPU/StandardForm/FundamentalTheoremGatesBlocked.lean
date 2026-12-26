@@ -84,8 +84,8 @@ unitaries `x` on the left rank and `y` on the right rank:
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648): the first relation
 is (35a); the second is the contraction of the two half-factor relations (35b) over the bond,
 not (35b) itself. The half-factor relations themselves are
-`IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges` applied to the unitary `z`
-of `eq_virtualSandwich_of_mpo_eq`. Simplicity of both tensors is assumed because the gate
+`exists_source_factor_unitary_gauges_of_virtualSandwich` applied to the unitary `z` of
+`eq_virtualSandwich_of_mpo_eq`. Simplicity of both tensors is assumed because the gate
 comparison theorem is stated for simple tensors; the mathematical argument does not need it. -/
 theorem IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}

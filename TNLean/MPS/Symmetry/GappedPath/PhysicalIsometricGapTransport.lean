@@ -158,7 +158,6 @@ private theorem physicalChainLinearIsometry_intertwines {d m N : ℕ}
         (physicalChainLinearIsometry E hE N x) =
       physicalChainLinearIsometry E hE N
         (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian x) := by
-  have : NeZero N := ⟨by omega⟩
   have h := congrArg (fun M => Matrix.toEuclideanLin M x)
     (hamiltonian_translationInvariant_isometricInteractionExtension_intertwiner E hE A hA hN)
   change Matrix.toEuclideanLin _
@@ -175,7 +174,6 @@ private theorem physicalChainLinearIsometry_inactive_bound {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; (1 : ℝ) * ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian v,
         v⟫_ℂ).re := by
-  have : NeZero N := ⟨by omega⟩
   rw [one_mul]
   apply isometricInteractionExtension_inactive_energy_lower_bound E hE hA hN v
   rw [Submodule.mem_orthogonal]
@@ -194,7 +192,6 @@ theorem isometricInteractionExtension_ker_eq_map_of_posSemidef {d m N : ℕ}
       (LinearMap.ker
         (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian)).map
         (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)) := by
-  have : NeZero N := ⟨by omega⟩
   simpa only [physicalChainLinearIsometry_toLinearMap] using
     (physicalChainLinearIsometry E hE N).ker_eq_map_of_intertwines_of_inactive_bound
       (physicalChainLinearIsometry_intertwines E hE hA.isHermitian hN)
@@ -213,7 +210,6 @@ theorem isometricInteractionExtension_ker_eq_span_of_posSemidef {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; LinearMap.ker (Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian) =
       Submodule.span ℂ {Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E) ψ} := by
-  have : NeZero N := ⟨by omega⟩
   rw [isometricInteractionExtension_ker_eq_map_of_posSemidef E hE hA hN,
     hground, Submodule.map_span, Set.image_singleton]
 

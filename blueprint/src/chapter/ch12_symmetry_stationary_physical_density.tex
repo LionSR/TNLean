@@ -181,12 +181,17 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
         MPSTensor.chainBlockComparison}
     \leanok
     \uses{def:stationary_physical_block_density}
-    The density matrix of $N$ consecutive sites has the entries
-    $(\varrho_N)_{s,t}=\tr(LA_sRA_t^\dagger)$. For $R=\Id$ it is the density of
+    The density matrix of $N$ consecutive sites is
+    \begin{tnmath}
+        \[ (\varrho_N)_{s,t} = \tn{ (L & A : up=s_1, down=none & \cdots & A : up=s_N, down=none & R) \\ & \bar A : down=t_1, up=none & \cdots & \bar A : down=t_N, up=none & }
+            = \tr(LA_sRA_t^\dagger)\,. \]
+    \end{tnmath}
+    For $R=\Id$ it is the density of
     Definition~\ref{def:stationary_physical_block_density}. The comparison matrix of size $D^2$ is
     $F_N=(L^T\otimes R)\,G_N$ with
-    $(G_N)_{(\alpha,\beta),(\alpha',\beta')}
-        =\bra{\alpha'}\mathcal E^N(\ket{\beta'}\bra{\beta})\ket{\alpha}$.
+    \begin{tnmath}
+        \[ (G_N)_{(\alpha,\beta),(\alpha',\beta')} = \tn{ A : left=\alpha' & \cdots & A : right=\beta' \\ \bar A : left=\alpha & \cdots & \bar A : right=\beta }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Spectrum of a long block]
@@ -205,8 +210,11 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
 \begin{proof}\leanok
     Let $P$ be the matrix with the entries $P_{s,(\alpha,\beta)}=(A_s)_{\alpha\beta}$. Then
     $\varrho_N=P(L^T\otimes R)P^\dagger$ and $G_N=P^\dagger P$, and $XY$ and $YX$ have the same nonzero
-    eigenvalues. By the assumption on the spectrum $\mathcal E^N(X)\to\tr(LX)\,R$, so that
-    $G_N\to R^T\otimes L$.
+    eigenvalues. By the assumption on the spectrum
+    \begin{tnmath}
+        \[ \mathcal E^N = \tn{ A & \cdots & A \\ \bar A & \cdots & \bar A } \longrightarrow \tn{ R) & (L \\ & }\,, \]
+    \end{tnmath}
+    so that $G_N\to R^T\otimes L$.
 \end{proof}
 
 \begin{theorem}[Schmidt coefficients of a cut]
@@ -216,7 +224,11 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
         MPSTensor.tendsto_trace_openCut_pow_div}
     \leanok
     \uses{thm:chain_block_spectrum}
-    Let $\ket\psi=\sum_{s,t}\bra lA_sA_t\ket r\,\ket s\otimes\ket t$ be the state of an open chain, cut
+    Let
+    \begin{tnmath}
+        \[ \ket\psi = \tn{ l : matrix, orange, left=none & A & \cdots & A & A & \cdots & A & r : matrix, orange, right=none \\ : cut \on (4.5,.4)..(4.5,1.6) \\ "$m$" : brace, below \on (2,1)..(4,1) \\ "$n$" : brace, below \on (5,1)..(7,1) } \]
+    \end{tnmath}
+    be the state of an open chain, cut
     between its first $m$ and its last $n$ sites. The squares of its Schmidt coefficients are, up to
     zeros, the eigenvalues of
     $\mathcal E^n(\ket r\bra r)\,(\mathcal E^*)^m(\ket l\bra l)$. If $\bra rL\ket r\ne0$ and
@@ -229,9 +241,12 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
     finite chain the statement of \cite[Section~II.D]{Cirac2021Matrix} is this limit.
 \end{theorem}
 \begin{proof}\leanok
-    The matrix of coefficients is the product of the matrices $(\bra lA_s)_\alpha$ and
-    $(A_t\ket r)_\alpha$ of the two halves, whose Gram matrices are $(\mathcal E^*)^m(\ket l\bra l)$
-    and $\mathcal E^n(\ket r\bra r)$. They converge to $\bra lR\ket l\,L$ and $\bra rL\ket r\,R$.
+    The matrix of coefficients is the product of those of the two halves. Their Gram matrices are
+    $(\mathcal E^*)^m(\ket l\bra l)$ and $\mathcal E^n(\ket r\bra r)$, and
+    \begin{tnmath}
+        \[ \tn{ l : matrix, orange, left=none & A & \cdots & A \\ \bar l : matrix, orange, left=none & \bar A & \cdots & \bar A } \longrightarrow \bra lR\ket l\;\tn{ (L & \\ & }\,, \qquad
+            \tn{ A & \cdots & A & r : matrix, orange, right=none \\ \bar A & \cdots & \bar A & \bar r : matrix, orange, right=none } \longrightarrow \bra rL\ket r\;\tn{ & R) \\ & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Entropy of a long block]

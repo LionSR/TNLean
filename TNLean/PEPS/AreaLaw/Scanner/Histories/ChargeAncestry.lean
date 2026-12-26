@@ -152,7 +152,6 @@ theorem oldChargeState_bad_implies_state_bad {k : ℕ}
   · have hd := fillSlot_depth hf
     rw [hs] at hd
     change orientedDepth S.depth side x = S.front g (h.1 g) k side at hd
-    have hD : (0 : ℤ) ≤ S.D := by positivity
     omega
 
 /-- Once initially assigned, a site keeps its side under every actual fill and

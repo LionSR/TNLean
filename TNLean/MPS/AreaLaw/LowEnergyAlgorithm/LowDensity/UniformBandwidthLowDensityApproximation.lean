@@ -156,7 +156,6 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw
     J G e b g u delta hdelta hdelta1 a ψ hψG hψ
-  let : Nonempty (Fin L → Fin q) := config
   have hb : 0 < b := lt_min hv (by positivity)
   have hbcap : b ≤ etaLD / 2 := min_le_right _ _
   have hbv : b ≤ v := min_le_left _ _
@@ -253,7 +252,8 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         let V : Submodule ℂ EM := ⨆ j : Fin N, W0.map (Aops j).toLinearMap
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
           _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
-          heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta himprove
+          heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta
+          fun S δ hS hδ ↦ (himprove S δ hS hδ).2
         obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
           Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hVinner
             (by linarith only [heps1]) hψG hψ
@@ -276,8 +276,6 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         (by omega) hell hLD hg hg1 ha1 hb0 hwindowRaw)
   · have hq1 : q = 1 := by omega
     subst q
-    have hu : 0 ≤ u := by
-      simp only [u, Nat.cast_one, Real.log_one, add_zero]; linarith only [hlogg, hlogeta]
     have hcost : 0 ≤ K *
         (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
           (1 + Real.log a) := by positivity

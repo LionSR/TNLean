@@ -170,9 +170,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_trimmed_witness_of_isViable
     rank_cutMatrix_normalized_chainTrim_le hPΓ
   have huΓ : 1 - c ≤ ‖⟪u, Γ⟫_ℂ‖ := hB.trans (Complex.re_le_norm _)
   have huψ : 1 - 4 * c ≤ ‖⟪u, ψ⟫_ℂ‖ := by
-    have hov := one_sub_two_mul_add_le_norm_inner hu hψ hΩ hc0.le
-      (by linarith only [hc] : c ≤ 1) (div_nonneg hc0.le (Nat.cast_nonneg L))
-      (hcdiv.trans (by linarith only [hc] : c ≤ 1)) huΓ hψΓ
+    have hov := one_sub_two_mul_add_le_norm_inner hu hψ hΩ huΓ hψΓ
     linarith only [hov, hcdiv]
   obtain ⟨HL, HR, K, hsplit, hHL, hHR, hK0, hK1⟩ :=
     h.exists_cut_decomposition_of_range_one hhJ hpos k

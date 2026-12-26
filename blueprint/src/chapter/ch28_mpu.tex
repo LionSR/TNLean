@@ -348,6 +348,25 @@ bond, and a bare bend is the identity.
     \cite[Definition~III.2]{Cirac2017MPU}.
 \end{definition}
 
+\begin{lemma}[Pulling through]
+    \label{thm:mpu_simple_pulling_through}
+    \lean{MPOTensor.pulling_through_of_simple_witnesses}
+    \leanok
+    \uses{def:mpu_simple}
+    Let $a,b$ satisfy (\ref{eq:mpu_simple1}) and (\ref{eq:mpu_simple2}). Then,
+    for all $i,j,k,\ell$,
+    \begin{align}
+        (a|W^{ij}W^{k\ell} & =\delta_{ij}\,(a|W^{k\ell}, &
+        W^{ij}W^{k\ell}|b) & =\delta_{k\ell}\,W^{ij}|b).
+    \end{align}
+    This is \cite[Corollary~1]{Sahinoglu2018LocalityPreserving}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Insert $|b)(a|$ by (\ref{eq:mpu_simple2}) and close the outer letter by
+    (\ref{eq:mpu_simple1}).
+\end{proof}
+
 \begin{lemma}[Sequential contraction of a simple double layer]
     \label{thm:mpu_simple_closed_identity}
     \lean{MPOTensor.IsMPUSimple.mpo_doubleLayerTensor_eq_one}

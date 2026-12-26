@@ -228,7 +228,6 @@ theorem chainGroundSpace_le_groundSpace_of_isGInjective
   · have : ψ = 0 := funext fun σ => (σ ⟨0, hN0⟩).elim0
     rw [this]
     exact zero_mem _
-  have : NeZero d := ⟨hd.ne'⟩
   rw [chainGroundSpace, ite_eq_left hLN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   refine contiguous_mem_of_restriction_intersection_submodules (groundSpace A) (L := L)

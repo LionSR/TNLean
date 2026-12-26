@@ -170,8 +170,7 @@ theorem regionInsertedCoeff_eq (A : Tensor G d) (R : Finset V)
 /-! ### The region coefficient identity
 
 The abstract two-block inserted coefficient of the `R`/complement two-block pair
-equals `regionInsertedCoeff`. This is the region analogue of
-`twoBlockInsertedCoeff_eq_edgeInsertedCoeff`. -/
+equals `regionInsertedCoeff`. -/
 
 open scoped Classical in
 /-- **Region coefficient identity.** The abstract two-block inserted coefficient
@@ -286,8 +285,8 @@ theorem regionInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
 
 If two tensors share their bond dimensions and have equal region-inserted
 coefficients on every boundary edge, then the region/complement two-block
-insertions of the two tensors coincide. This is the load-bearing output: it lets
-the abstract two-injective comparison consume the region blocks. -/
+insertions of the two tensors coincide. The abstract
+comparison of two injective tensors then applies to the region blocks. -/
 
 open scoped Classical in
 /-- **Same region two-block insertions from a region-insertion equality.** If two

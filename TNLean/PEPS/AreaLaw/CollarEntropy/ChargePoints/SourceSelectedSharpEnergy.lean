@@ -294,7 +294,6 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
       dsimp only [εp]; rw [← Real.rpow_add hnpos, neg_add_cancel, Real.rpow_zero]
     linarith only [hid, mul_le_mul_of_nonneg_left hpow hεp.le]
   have hℓ1 : 1 ≤ ℓ := by
-    have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [ℓ, transportLogDimBound]; exact le_add_of_nonneg_right (by positivity)
   have hG : transportEntropyConst * ℓ ^ transportEntropyExponent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
     (hcap S.n (Real.one_le_log_natCast_of_three_le hnLog) ℓ hℓ1

@@ -133,7 +133,6 @@ theorem near_core_clearance {A : Set (ℝ × ℝ)} {r t : ℝ}
     t - r < dist x y := by
   obtain ⟨z, hz, hxz⟩ := hx
   by_contra h
-  have hxy : dist x y ≤ t - r := le_of_not_gt h
   apply hy
   refine ⟨z, hz, ?_⟩
   have htri := dist_triangle y x z

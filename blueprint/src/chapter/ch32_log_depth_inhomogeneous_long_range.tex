@@ -33,35 +33,19 @@ the length needed to hold the two bond indices of a block. How the depth depends
 conditions imply the approximation, is discussed
 in~\cite{gap:mswc24_inhomogeneous_long_range}.
 
-\begin{lemma}[Linearity and overlap under isometric extensions]
-    \label{lem:ldp_inhomogeneous_long_range_overlap}
+\begin{lemma}[Linearity of the block operator]
+    \label{lem:ldp_inhomogeneous_long_range_linear}
     \lean{MPSPreparation.blockMatVector_zero,
         MPSPreparation.blockMatVector_add,
-        MPSPreparation.blockMatVector_sum,
-        MPSPreparation.inner_blockMatVector_normalizedChainState}
+        MPSPreparation.blockMatVector_sum}
     \leanok
-    \uses{thm:ldp_chain_state_eq_pos,thm:ldp_chain_block_iso_inner,thm:ldp_isometric_extension_overlap}
+    \uses{thm:ldp_isometric_extension_overlap}
     The operator $\bigotimes_{k=0}^{M-1}X_k$ is linear on
     the bond-pair space.
-    Let $\ket\phi$ be the state of an inhomogeneous chain cut into $M$ blocks,
-    with blocked polar decompositions $B_k=V_kP_k$, initial projections
-    $\Pi_k=V_k^\dagger V_k$ and positive-part state $\ket{\phi_{\rm pos}}$.
-    For isometries $X_k$ satisfying $X_k\Pi_k=V_k$ and every vector $\ket\Omega$
-    on the bond-pair spaces,
-    \begin{align}
-        \left\langle\left(\bigotimes_{k=0}^{M-1}X_k\right)\Omega,
-        \frac{\phi}{\|\phi\|}\right\rangle
-        =\left\langle\Omega,
-        \frac{\phi_{\rm pos}}{\|\phi_{\rm pos}\|}\right\rangle.
-        \label{eq:ldp_inhomogeneous_long_range_overlap}
-    \end{align}
-    Division by the norm of the zero vector is read as the zero vector.
 \end{lemma}
 \begin{proof}
     \leanok
-    By Lemma~\ref{thm:ldp_isometric_extension_overlap},
-    $\phi=(\bigotimes_{k=0}^{M-1}X_k)\phi_{\rm pos}$, and isometries preserve
-    norms and inner products.
+    This follows entrywise from the definition of the block tensor product.
 \end{proof}
 
 \begin{lemma}[Norm of a coherent sum of inhomogeneous pair products]
@@ -86,7 +70,7 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_of_long_blocks}
     \leanok
     \uses{thm:ldp_isometric_extension_unitary,thm:ldp_window_ghz_measurement,
-        lem:ldp_inhomogeneous_long_range_overlap}
+        lem:ldp_inhomogeneous_long_range_linear}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There are $C$ and $L_0$ depending
     only on $d,D,b$ with the following property. Cut a ring of $N\ge1$ sites
     into $M\ge1$ consecutive blocks with $L_0\le\ell_k\le L$, and let $A$
@@ -107,7 +91,7 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     unitaries in parallel and then the block unitaries implementing $X_k$ from
     Lemma~\ref{thm:ldp_isometric_extension_unitary}, which are the same for all
     labels. By linearity
-    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}) the result is
+    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_linear}) the result is
     \begin{tnmath}
         \[ \ket\psi = \sum_{j=0}^{b-1}\alpha_j\;
             \tn[trace]{ & X_0 & & & X_1 & & & & X_{M-1} & \\
@@ -196,7 +180,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     \uses{lem:ldp_inhomogeneous_long_range_long_blocks,lem:ldp_placed_pairs_chain,
         lem:ldp_merged_blocks_orthonormal,thm:ldp_isometric_extension_unitary,
         thm:ldp_isometric_extension_depth,
-        lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm,
+        thm:ldp_isometric_extension_overlap,lem:ldp_inhomogeneous_long_range_norm,
         thm:ldp_inhomogeneous_exact}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There is $C$ depending only on $d,D,b$
     with the following property. Cut a ring of $N\ge1$ sites into $M\ge1$
@@ -208,7 +192,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
     state by one measurement round followed by a local unitary circuit of total
     depth at most $CL$. Its overlap with the normalized chain state is
-    (\ref{eq:ldp_inhomogeneous_long_range_overlap}) with $\Omega=\Omega'$.
+    (\ref{eq:ldp_isometric_extension_overlap}) with $\Omega=\Omega'$.
     No blocked tensor is assumed injective.
 \end{lemma}
 \begin{proof}\leanok
@@ -247,5 +231,5 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     For $D=1$ the pairs span one dimension and $\psi$ is a product state by
     Lemma~\ref{thm:ldp_isometric_extension_depth}. The norm and the overlap follow from
     Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm}
-    and~\ref{lem:ldp_inhomogeneous_long_range_overlap}.
+    and~\ref{thm:ldp_isometric_extension_overlap}.
 \end{proof}

@@ -85,7 +85,6 @@ private theorem interval_edge_subset {x y i : ℕ} (hx : x ≤ i) (hy : i + 2 �
     interval L i (i + 2) ⊆ interval L x y := by
   intro v hv
   simp only [mem_interval] at hv ⊢
-  have := v.isLt
   omega
 
 /-- The supports of the three-region family, in the form required by the two-window rank

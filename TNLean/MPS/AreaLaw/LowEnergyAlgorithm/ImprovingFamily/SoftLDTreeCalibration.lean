@@ -147,7 +147,6 @@ theorem log_q_mul_softLDTreeEll_le {q : ℕ} {w etaMax : ℝ}
       7 * fourthOrderLogScale q (min w 1) etaMax := by
   have hg : 0 < min w 1 := lt_min hw zero_lt_one
   have hell0 : (0 : ℝ) < (softLDTreeEll q w etaMax : ℝ) := by
-    have hS0 : 0 < fourthOrderLogScale q (min w 1) etaMax := by linarith only [hS20]
     exact_mod_cast Nat.ceil_pos.mpr (by positivity :
       0 < (1000000000000 : ℝ) * (etaMax + 3) ^ 2 *
         (fourthOrderLogScale q (min w 1) etaMax) ^ 2 / min w 1)

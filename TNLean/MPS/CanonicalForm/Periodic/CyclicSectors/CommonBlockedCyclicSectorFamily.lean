@@ -233,14 +233,6 @@ theorem isPrimitive_transferMap_commonPeriodBlocking
         (Kraus.mapLM (ι := (Fin (lcmPeriod periods) → α)) (n := Fin (dim i))
           (commonPeriodBlocking (α := α) blocks periods i)) := by
   intro i
-  have : NeZero (dim i) := ⟨fun h0 ↦ by
-    have : IsEmpty (Fin (dim i)) := by rw [h0]; infer_instance
-    have hOne : (1 : ℂ) ∈ peripheralEigenvalues
-        (Kraus.mapLM (ι := (Fin (periods i) → α)) (n := Fin (dim i))
-          (Kraus.block (blocks i) (periods i))) := by
-      rw [hPrim i]
-      simp
-    exact hOne.1 (Subsingleton.elim _ _)⟩
   simpa [commonPeriodBlocking] using
     isPrimitive_transferMap_block_of_dvd
       (α := α) (D := dim i)

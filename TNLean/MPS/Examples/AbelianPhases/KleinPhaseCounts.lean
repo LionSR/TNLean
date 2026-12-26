@@ -130,7 +130,6 @@ private theorem kleinSub_bijective : Function.Bijective kleinSub := by
     all_goals first
       | rfl
       | (exfalso; have := (hmem ka).mp; have := (hmem ka).mpr;
-         have := (hmem kb).mp; have := (hmem kb).mpr;
          have := (hmem kc).mp; have := (hmem kc).mpr;
          simp [kleinSub, hmem_a, hmem_b, hmem_c] at *)
   · intro H

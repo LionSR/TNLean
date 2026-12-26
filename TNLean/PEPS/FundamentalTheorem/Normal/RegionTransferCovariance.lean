@@ -110,7 +110,7 @@ theorem regionInsertedCoeff_transferMap_unique (A B : Tensor G d) (R : Finset V)
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The bond dimension of a translation-invariant tensor at the translated boundary edge equals

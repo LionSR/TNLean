@@ -35,7 +35,7 @@ and uses explicit formalization constants for `τ`, `ξ_R`, and `Dref1`. See
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

@@ -1502,6 +1502,12 @@
     Evaluation on consecutive intervals is the insertion expectation.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,A^{\mathsf T}}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,X^{-1}}{matrix, orange}              % a gauge
+\end{tntensors}
+
 \begin{theorem}[Normal tensors with the same state]
     \label{thm:same_state_gauge}
     \lean{MPSTensor.exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq,
@@ -1509,8 +1515,11 @@
     \leanok
     Let $A$ and $B$ be normal tensors with $\sum_iA^{i\dagger}A^i=\Id$ and
     $\sum_iB^{i\dagger}B^i=\Id$. If their positive definite invariant matrices give the same state of
-    the infinite chain, then the bond dimensions agree and $B^i=\zeta XA^iX^{-1}$ for all $i$ with an
-    invertible $X$ and $|\zeta|=1$. A relation of this kind with some $\zeta\ne0$ also holds for all
+    the infinite chain, then the bond dimensions agree and
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\;\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    with an invertible $X$ and $|\zeta|=1$. A relation of this kind with some $\zeta\ne0$ also holds for all
     normal tensors with $\mathcal G_k(A)=\mathcal G_k(B)$ for one $k>L$, if $A$ is injective on
     $L\ge1$ sites.
 \end{theorem}
@@ -1530,7 +1539,12 @@
         MPSTensor.mpv_comp_rev_eq_of_transpose_eq}
     \leanok
     The tensor $(A^i)^{\mathsf T}$ is normal if $A$ is normal, and on every ring its vector is the
-    reflected vector of $A$. If $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ for all $i$, then the
+    reflected vector of $A$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{\mathsf T} : up=i_1 & A^{\mathsf T} : up=i_2 & \cdots & A^{\mathsf T} : up=i_N }
+            = \tn[trace]{ A : up=i_N & \cdots & A : up=i_2 & A : up=i_1 }\,. \]
+    \end{tnmath}
+    If $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ for all $i$, then the
     reflected vector on $N$ sites is $\varepsilon^N$ times the vector of $A$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1548,9 +1562,9 @@
     invariant matrix, and let $\omega$ be the state of the infinite chain given by $A$ and $\rho$.
     Then $\omega$ is invariant under the reflection $x\mapsto-x$ of the chain if and only if there
     are an invertible matrix $X$ and $\varepsilon\in\{1,-1\}$ with
-    \begin{align*}
-        (A^i)^{\mathsf T} & =\varepsilon X^{-1}A^iX\qquad\text{for all }i.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ A^{\mathsf T} } = \varepsilon\;\tn{ X^{-1} & A & X }\,. \]
+    \end{tnmath}
     For a normal tensor this also follows if on infinitely many rings the reflected vector is a
     multiple of the vector of $A$. This corrects the criterion of
     \cite[Section~5]{Nachtergaele1996Spectral}, which has a unitary matrix and no sign

@@ -297,9 +297,9 @@ theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {�
     (hξfresh : ∀ H, ξ' (fresh H) = repairReplacementColor ξ σ H)
     {ρ : ℝ} (hρ : 0 < ρ) (hρd : ρ < repairHalfSide S / 2) :
     IsIsolatedStar R' ξ' (v + repairHalfSide S • repairChildOffset e) ρ := by
-  set d := repairHalfSide S with hd_def
+  set d := repairHalfSide S
   have hd : 0 < d := repairHalfSide_pos S
-  set c := v + d • repairChildOffset e with hc
+  set c := v + d • repairChildOffset e
   set N := Metric.ball c (d / 2) with hN_def
   set τ := repairChildAssignment ξ σ old fresh e with hτ_def
   have hNv : ∀ x ∈ N, x ∈ Metric.ball v r := fun _ hx ↦

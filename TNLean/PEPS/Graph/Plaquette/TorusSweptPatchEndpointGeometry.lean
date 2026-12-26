@@ -58,7 +58,7 @@ with four endpoint plaquettes; this is an explicit auxiliary completion. -/
 theorem card_sweptPatchCoordinate : Fintype.card SweptPatchCoordinate = 20 := by
   decide
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (6 < width)] [Fact (5 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

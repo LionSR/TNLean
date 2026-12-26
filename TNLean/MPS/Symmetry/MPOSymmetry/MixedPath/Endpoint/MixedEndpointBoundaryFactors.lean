@@ -258,17 +258,3 @@ end MPOSymmetry
 end MPSTensor
 
 end
-
-section
-
-open scoped Matrix BigOperators
-
-namespace MPSTensor
-namespace MPOSymmetry
-
-variable {D₀ D₁ : ℕ}
-
-end MPOSymmetry
-end MPSTensor
-
-end

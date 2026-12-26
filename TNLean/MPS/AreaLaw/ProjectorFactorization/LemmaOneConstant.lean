@@ -95,7 +95,6 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     have h1 : x ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := le_mul_of_one_le_left hx hb
     have h2 : ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x ≤
         2 * (R + 1) * (((2 ^ (2 * R + 1) : ℕ) : ℝ) * x) * exp (2 * R) := by
-      have h0 : 0 ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := by positivity
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
         have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
         nlinarith only [he]

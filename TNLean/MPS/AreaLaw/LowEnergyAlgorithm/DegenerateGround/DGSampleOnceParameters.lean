@@ -298,8 +298,6 @@ theorem interleaved_single_base_filter_tradeoff
   have hDinner0 : (0 : ℝ) < Dinner := by exact_mod_cast (show 0 < Dinner by omega)
   have hD0 : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   have hP0 : 0 ≤ P := by
-    have hlogDinner0 : 0 ≤ log (Dinner : ℝ) :=
-      log_nonneg (by exact_mod_cast (show 1 ≤ Dinner by omega))
     have hlogMargin : 0 ≤ log (800000 : ℝ) := log_nonneg (by norm_num)
     dsimp only [P]
     positivity

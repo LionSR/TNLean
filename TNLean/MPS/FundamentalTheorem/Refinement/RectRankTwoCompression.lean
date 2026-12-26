@@ -35,8 +35,8 @@ Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715-
 2. `Matrix.exists_line_of_finrank_map_ker_le_one` and `Matrix.exists_line_of_le_finrank_range_sup`:
    a subspace of codimension `r - 1` is mapped into a line, by a bound on the ranks on kernels or by
    two elements whose ranges span a space of dimension at least `2 r - 1`.
-3. `Matrix.exists_units_mul_eq_diag_rect` and `Matrix.exists_units_mul_eq_diag11_rect`: left-right
-   diagonal normal form for rectangular complex matrices of given rank.
+3. `Matrix.exists_units_mul_eq_diag_rect`: left-right diagonal normal form for rectangular complex
+   matrices of given rank.
 4. `Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect`: vanishing of all `3 × 3` minors on
    rank-`≤ 2` rectangular matrices.
 5. `Matrix.rank_le_two_compressed_pred_one_rect` (`m ≥ 3`, `n ≥ 4`) and
@@ -547,16 +547,6 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
         have hf : ¬ ((l : ℕ) = (j : ℕ) ∧ (l : ℕ) < r) := fun ⟨heq, hlt⟩ => hge (heq ▸ hlt)
         simp [hf],
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
-
-/-- Left-right normal form `diag(1, 1, 0, …)` for a rank-2 matrix in `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
-    (hRank : finrank ℂ (range A.mulVecLin) = 2) :
-    ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
-      IsUnit P ∧ IsUnit Q ∧
-      P * A * Q = Matrix.of fun (i : Fin m) (j : Fin n) =>
-        if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 2 then (1 : ℂ) else 0 :=
-  exists_units_mul_eq_diag_rect hRank
 
 /-- Every `3 × 3` minor of a rank-`≤ 2` rectangular complex matrix vanishes.
 Source context: arXiv:1708.00029, Theorem 4.1. -/

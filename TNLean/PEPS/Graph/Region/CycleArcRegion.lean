@@ -157,7 +157,6 @@ theorem cycleArcFrom_eq_biUnion {s : Fin n} {L len : ℕ} (hL : 0 < L) (hlen : L
       simp only [val_sub_eq_ite, Fin.val_add_eq_ite] at hmem hsmall ⊢
       split_ifs at hmem hsmall ⊢ <;> omega
   · rintro ⟨c, hc, hwc⟩
-    have hclt := c.isLt
     simp only [val_sub_eq_ite, Fin.val_add_eq_ite] at hwc ⊢
     split_ifs at hwc ⊢ <;> omega
 

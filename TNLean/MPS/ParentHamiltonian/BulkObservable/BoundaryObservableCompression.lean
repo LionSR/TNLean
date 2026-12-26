@@ -108,9 +108,6 @@ theorem bulkObservable_groundSpace_compression_tendsto_scalar
         (a := 1 / 2) (by norm_num) (by norm_num))] with n hn
     obtain ⟨hInj, _, hdispl⟩ := hn
     norm_num at hdispl
-    have hdispl' : ‖ContinuousLinearMap.inverseGram (groundSpaceMapES A (N n)) hInj -
-        Iinf‖ ≤ ‖Iinf‖ := by
-      simpa only [Iinf] using hdispl
     have htriangle := norm_le_norm_sub_add
       (ContinuousLinearMap.inverseGram (groundSpaceMapES A (N n)) hInj) Iinf
     refine ⟨hInj, ?_⟩

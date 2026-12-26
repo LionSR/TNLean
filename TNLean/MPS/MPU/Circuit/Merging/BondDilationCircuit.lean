@@ -94,10 +94,6 @@ theorem exists_normalizedBondDilation_circuit {d : ℕ} (hd : 2 ≤ d)
         (12 * (2 * d ^ 3 * Fintype.card ι ^ 2) ^ 5) U ∧
       IsCleanImplementation (basisInclusion e) U (normalizedBondDilation P z) := by
   obtain ⟨e, he⟩ := exists_bondDilationPacket_embedding_zero hd z
-  have : NeZero (bondDilationPacketSites d (Fintype.card ι)) :=
-    ⟨by
-      have h : 2 ≤ bondDilationPacketSites d (Fintype.card ι) := le_max_left _ _
-      omega⟩
   obtain ⟨U, hU, hclean⟩ := exists_isGateProduct_isCleanImplementation
     (fun U hU ↦ isGateProduct_pathGraph_le_card_pow
       (n := bondDilationPacketSites d (Fintype.card ι)) (α := Fin d)

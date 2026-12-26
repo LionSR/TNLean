@@ -122,7 +122,7 @@ theorem choiRank_le_pow_of_finrank_ker_le_two (K : ι → Matrix (Fin D) (Fin D)
     (hTP : ∑ i, (K i)ᴴ * K i = 1) (hker : finrank ℂ (LinearMap.ker (Kraus.mapLM K)) ≤ 2)
     (hp : 0 < p) : choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
   refine choiRank_le_pow_of_nondecreasing K (fun U ↦ ?_) hp
-  set W := Submodule.map₂ (mulVecBilin ℂ ℂ) (Kraus.wordSpan K 1) U with hW
+  set W := Submodule.map₂ (mulVecBilin ℂ ℂ) (Kraus.wordSpan K 1) U
   have hmem (i : ι) (u) (hu : u ∈ U) : K i *ᵥ u ∈ W :=
     Submodule.apply_mem_map₂ (mulVecBilin ℂ ℂ)
       (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) hu

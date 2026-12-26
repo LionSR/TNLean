@@ -378,7 +378,6 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
   have hgood' : (good.card : ℝ) * (Cbuf * r) / N ≤ Cbuf * M ^ 2 * r := by
     rw [div_le_iff₀ (by linarith)]
     have hgM : (good.card : ℝ) ≤ M ^ 2 := by
-      have : (0 : ℝ) ≤ (Finset.univ \ good).card := Nat.cast_nonneg _
       linarith
     have h0 : 0 ≤ Cbuf * r := by positivity
     calc (good.card : ℝ) * (Cbuf * r) ≤ M ^ 2 * (Cbuf * r) :=
@@ -425,10 +424,6 @@ theorem boxEntropy_le_of_scale (hq : 1 ≤ q) {Cpad : ℕ} {Cbuf : ℝ} (hCbuf :
       rw [div_le_one (by positivity)]
       have : (1 : ℝ) ≤ ((2 * Cpad + 1) ^ 2 : ℕ) := by exact_mod_cast Nat.one_le_pow _ _ (by omega)
       linarith
-    have : 0 ≤ (1 - 1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ))) * M ^ 2 +
-        1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ)) * (2 * (2 * Cpad + 1) * M) := by
-      have : (0 : ℝ) ≤ 1 - 1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ)) := by linarith
-      positivity
     positivity
 
 /-! ### The constants of Proposition 3.3 -/

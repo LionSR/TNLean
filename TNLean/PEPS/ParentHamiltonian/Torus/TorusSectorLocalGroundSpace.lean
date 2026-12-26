@@ -65,7 +65,7 @@ theorem regionGroundSpace_regularTwistedSite_eq_of_trivial_on_incident
   exact congrArg (fun M => (Matrix.mulVecLin M).range)
     (regularTwistedOpenRegionMatrix_eq_of_trivial_on_incident a u R hu e)
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)] [DecidableEq G]
 
 local notation "X" => TorusVertex width height

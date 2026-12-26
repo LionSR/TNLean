@@ -8,6 +8,7 @@ module
 public import TNLean.Network.DependentBond.WholeGroupContraction
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 
 /-!
 # Simultaneous truncation of whole open-leg groups
@@ -53,17 +54,6 @@ open Matrix
 section Projectors
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- A Hermitian idempotent matrix acts as an orthogonal projection, so it does not increase
-Euclidean norms. -/
-theorem norm_toEuclideanLin_le_of_isProj (M : Matrix ι ι ℂ) (hH : Mᴴ = M) (hI : M * M = M)
-    (x : EuclideanSpace ℂ ι) : ‖toEuclideanLin M x‖ ≤ ‖x‖ := by
-  have hp : (toEuclideanLin M).IsSymmetricProjection :=
-    ⟨by rw [IsIdempotentElem, Module.End.mul_eq_comp, ← toLpLin_mul_same, hI],
-      isSymmetric_toEuclideanLin_iff.mpr hH⟩
-  obtain ⟨_, hp⟩ := LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp
-  rw [hp]
-  exact Submodule.norm_starProjection_apply_le _ x
 
 /-- The coordinatewise complex conjugate of a family of Euclidean vectors. -/
 def conjFamily {β : Type*} (f : ι → EuclideanSpace ℂ β) : ι → EuclideanSpace ℂ β :=
@@ -236,7 +226,7 @@ theorem norm_sub_factorMatrix_le (Q : (v : V) → Matrix (P v) (P v) ℂ)
       abel
     rw [hdecomp]
     refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
-    exact (norm_toEuclideanLin_le_of_isProj _ hproj.1 hproj.2 _).trans ih
+    exact (Entropy.norm_toEuclideanLin_le_of_proj hproj.1 hproj.2 _).trans ih
 
 end Factors
 

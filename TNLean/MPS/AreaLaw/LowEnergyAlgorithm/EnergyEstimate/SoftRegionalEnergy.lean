@@ -224,7 +224,6 @@ private theorem log_regional_energy_bond_le {L q : ℕ} (hq : 2 ≤ q) :
           ((by norm_num : 10 ≤ 2 ^ 4).trans (Nat.pow_le_pow_left hq 4))
       _ = q ^ (3 * order + 4) := by ring
   have hpos : 0 < ((order ^ 2 * q ^ order) * 2) * (4 + 1) := by
-    have : 0 < order := lt_of_lt_of_le one_pos (le_max_left _ _)
     positivity
   calc Real.log ((((order ^ 2 * q ^ order) * 2) * (4 + 1) : ℕ) : ℝ)
       ≤ Real.log ((q ^ (3 * order + 4) : ℕ) : ℝ) :=

@@ -41,7 +41,7 @@ open ManyBody (Edge)
 
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Every edge of the torus is the translate, by exactly one translation, of exactly one of a given

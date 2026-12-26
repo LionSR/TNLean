@@ -357,7 +357,8 @@
 
 \begin{lemma}[Projective representation from chosen virtual covariance]
     \label{lem:projective_rep_from_virtual_covariance}
-    \lean{MPSTensor.exists_projectiveRepresentation_of_virtual_covariance}
+    \lean{MPSTensor.exists_projectiveRepresentation_of_virtual_covariance,
+        MPSTensor.exists_projectiveRepresentation_of_virtual_covariance_smul}
     \leanok
     \uses{def:normal,def:projective_rep,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
     As in \cite[Section~II.F.2]{Schuch2011Phases}, let $A$ be normal and
@@ -367,14 +368,15 @@
     \end{tnmath}
     Then $\rho(g)=X_{g^{-1}}$ is a projective
     representation for some scalar factor system $\omega$, so chosen unitary
-    matrices give a unitary projective representation.
+    matrices give a unitary projective representation. The same holds when the
+    right-hand side carries the factor $\varphi(g)$ of a character $\varphi$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
     By Lemma~\ref{lem:twisted_tensor_mul}, $X_hX_g$ and $X_{gh}$ implement the same
     twist, so they differ by a nonzero scalar (Lemma~\ref{lem:gauge_unique_up_to_scalar}). Replace $g,h$ by their
-    inverses.
+    inverses. A character is absorbed by passing to the representation $\varphi^{-1}U$.
 \end{proof}
 
 \begin{theorem}[Virtual representation theorem]%
@@ -431,7 +433,11 @@
 \begin{proof}\leanok
     Let $c_N(g)$ be the eigenvalue of $U(g)^{\otimes N}$ on a nonzero
     $\ket{V^{(N)}(A)}$. It is nonzero, and
-    $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
+    \begin{tnmath}
+        \[ \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ U(h) & U(h) & \cdots & U(h) \\ A & A & \cdots & A }
+            = \omega(g,h)^N\, \tn[trace]{ U(gh) & U(gh) & \cdots & U(gh) \\ A & A & \cdots & A } \]
+    \end{tnmath}
+    gives $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
     for $N$ gives the assertion with $b=c_{N+1}/c_N$. The vectors of a normal tensor
     are nonzero for all large $N$.
 \end{proof}
@@ -447,7 +453,8 @@
         \notag
     \end{align}
     So the class of $V^{\otimes D}$ is trivial; the linear representation is
-    $\det V(g)^{-1}V(g)^{\otimes D}$ of Lemma~\ref{lem:projective_tensor_power}
+    $\det V(g)^{-1}V(g)^{\otimes D}$\ifftmpsvolume\else\ of
+    Lemma~\ref{lem:projective_tensor_power}\fi{}
     \cite[Sections~III.D and~IV.C]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok

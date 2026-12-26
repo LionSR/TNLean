@@ -56,7 +56,7 @@ open TNLean.MPS.AreaLaw
 margin.  Under `24 L ε + 4 L ζ ≤ Δ / 2028`, the numerical physical vector retains the
 original energy, overlap, normalization, and left-support conclusions. -/
 theorem nearby_glued_vector_viable_of_density_and_vector_precision
-    {L q k m : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
+    {L q k m : ℕ} (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
     (hhJ : ∀ X, ‖h.term X‖ ≤ 1)
     (hL : 0 < L) (hq : 2 ≤ q) {E₀ Δ ε ζ : ℝ} (hΔ : 0 < Δ)
     {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -206,7 +206,7 @@ The rationalization share is fixed to `ξ = 1/8112`; its mesh is chosen after th
 mesh-independent support-coordinate radius.  This connects the leading-vector theorem
 to the rational output representation of LVV13, `algo53.tex`, lines 493--527. -/
 theorem exists_rationalSpanViableMPSData_of_leadingCoordinates
-    {L q k : ℕ} [NeZero q] (hL : 0 < L) {Δ ε : ℝ} (hΔ : 0 < Δ)
+    {L q k : ℕ} (hL : 0 < L) {Δ ε : ℝ} (hΔ : 0 < Δ)
     (hε : ε ≤ Δ / (97344 * L))
     (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
     (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
@@ -279,6 +279,7 @@ variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
 include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan hW hwx hwE hX hZ x₀
   hτtrace hσpsd hclose hτenergy hτboundary
 
+omit x₀ in
 /-- A positive approximate solution of the compressed boundary program yields a physical
 LVV viable vector.  If the compressed trace-norm error is `ε`, normalization and expansion
 produce objective error `2 ‖Zᴴ H_L Z‖ ε` and additional boundary error `2 ε`.
@@ -316,7 +317,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
         23 / 24 ≤ μ := by
   classical
   obtain ⟨σ₀, hσ₀, hσ₀trace, hσ₀energy, hσ₀boundary⟩ :=
-    exists_normalizedPositiveMatrix_approximate_program x₀ Z hZ τ σ _ X _ _ ε
+    exists_normalizedPositiveMatrix_approximate_program Z hZ τ σ _ X _ _ ε
       hτtrace hσpsd hclose hτenergy hτboundary
   have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hclose
   have hK := mul_le_mul_of_nonneg_right ((l2_opNorm_isometricCompression_le Z hZ _).trans
@@ -391,7 +392,7 @@ theorem exists_viable_vector_of_approximate_density_and_eigenresidual
   obtain ⟨σ₀, ρ, u, z₀, μ, hσ₀, hσ₀tr, hρexpand, hz₀, hz₀eig, hZz₀, hρ, hρtr, -, -, hu, huρ, -,
       -, -, hv, -, -, -, hE, ha, -, hμ⟩ :=
     h.exists_leading_vector_of_approximate_compressed_boundary_solution hh hhJ hL hq hΔ
-      HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ x₀ τ σ
+      HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ τ σ
       hτtrace hσpsd hclose hτenergy hτboundary hZZ
       ((le_add_of_nonneg_right (by positivity)).trans hcombined)
   let P : EuclideanSpace ℂ (Fin n) → Prop := fun z ↦

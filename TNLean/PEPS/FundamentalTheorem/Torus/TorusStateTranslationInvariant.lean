@@ -46,7 +46,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A torus PEPS represents a translation-invariant state when every state

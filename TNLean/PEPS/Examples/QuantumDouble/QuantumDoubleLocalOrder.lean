@@ -87,6 +87,7 @@ private theorem latticeGauge_mem_regionFlat_iff (B : Finset TV) (u : E → G)
 private theorem isNear_neg_one {n : ℕ} : IsNear 1 (-1 : ZMod n) :=
   ManyBody.isNear_neg.mpr ManyBody.isNear_one
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_plaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
       (w.1 = v.1 ∨ w.1 = v.1 + 1) ∧ (w.2 = v.2 ∨ w.2 = v.2 + 1) := by

@@ -94,7 +94,6 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
           (polarPosTensor (Kraus.block A (ℓ k))) (fixedPointTensor σ))).prod - 1‖ ≤
         C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q) *
           Real.exp (C * (M * (Real.exp (-γ / correlationLength lam₂) ^ 2) ^ q)) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kt, hKt, hT⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ))
   obtain ⟨Kι, hKι, hι⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
@@ -193,7 +192,6 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le (A : MPSTensor d D)
           (polarPosTensor (Kraus.block A (ℓ k))) (fixedPointTensor σ))).prod - 1‖ ≤
         C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
           Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K, C, hK, hC, hδL, h⟩ :=
     exists_norm_trace_prod_range_transferMatrix_sub_one_le A hN hA hσ htr hfix hlam hγ0 hγ
   refine ⟨C, hC, fun M _ ℓ q hq => ?_⟩

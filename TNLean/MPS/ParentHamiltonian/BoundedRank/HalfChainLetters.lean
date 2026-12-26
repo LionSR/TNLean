@@ -277,7 +277,7 @@ theorem compression_single_eq_words {p : H →L[ℂ] H} {k : ℕ}
       simp [Kraus.evalWord]
     rw [← appendObservable_single, pi_leftObservable_appendObservable hUπ, ← lastSite_single,
       hw, hw, Matrix.conjTranspose_mul]
-    set y := π (leftObservable d n (Matrix.single σ' τ' 1)) with hy
+    set y := π (leftObservable d n (Matrix.single σ' τ' 1))
     set E := lastSite π (Matrix.single s t 1) with hE
     have h1 : E * (U * y * star U) = U * y * star U * E :=
       lastSite_commute_conj hUπ (leftObservable_mem_halfChainAlgebra π n _) _

@@ -11,6 +11,7 @@ import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
@@ -75,10 +76,6 @@ private abbrev unblockSiteDepth (d g : ℕ) := unitaryGateCount (Fin g) (fun _ �
 private abbrev unblockCellDepth (d g : ℕ) :=
   unitaryGateCount (Fin (2 * g)) (fun _ ↦ Fin d) * (2 * (2 * g))
 
-private theorem finRotate_ne_self_of_two_le {M : ℕ} (hM : 2 ≤ M) (b : Fin M) :
-    finRotate M b ≠ b := fun h ↦ by
-  have hv := congrArg Fin.val h; rw [finRotate_val] at hv; split_ifs at hv <;> omega
-
 private def cellArcFun {M : ℕ} (g : ℕ) (b : Fin M) (i : Fin (2 * g)) : Fin (M * g) :=
   if h : i.val < g then finProdFinEquiv (b, ⟨i.val, h⟩)
   else finProdFinEquiv (finRotate M b, ⟨i.val - g, by omega⟩)
@@ -88,8 +85,9 @@ private theorem cellArcFun_injective {M : ℕ} (g : ℕ) (hM : 2 ≤ M) (b : Fin
   dsimp only [cellArcFun] at hij; split_ifs at hij with hi hj hj
   · exact Fin.ext (by simpa using congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2)
   · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1.symm
-      (finRotate_ne_self_of_two_le hM b)
-  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1 (finRotate_ne_self_of_two_le hM b)
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
+  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
   · have := congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2
     exact Fin.ext (by simp at this; omega)
 
@@ -111,12 +109,13 @@ private def cellConfigEquiv (d M g : ℕ) (hM : 2 ≤ M) (b : Fin M) :
   left_inv a := funext fun ⟨k, hk⟩ ↦ funext fun r ↦ by
     rcases (by simpa [Geometry.ring] using hk : k = b ∨ k = finRotate M b) with rfl | rfl
     · simp [r.isLt]
-    · simp only [ite_eq_right (finRotate_ne_self_of_two_le hM b),
+    · simp only [ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm,
         show ¬ g + r.val < g by omega, ↓reduceDIte]; congr 1; ext; simp
   right_inv c := funext fun i ↦ by
     by_cases hi : i.val < g
     · simp [hi]
-    · simp only [dite_eq_right hi, ite_eq_right (finRotate_ne_self_of_two_le hM b)]
+    · simp only [dite_eq_right hi,
+        ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm]
       congr 1; ext; simp only; omega
 
 private theorem cellConfigEquiv_apply_symm {d M g : ℕ} (hM : 2 ≤ M) (b : Fin M)

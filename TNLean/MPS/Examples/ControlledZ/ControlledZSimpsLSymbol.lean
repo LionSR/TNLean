@@ -423,7 +423,7 @@ private theorem projRep_inv_mul_inv {D_S : ℕ}
         (((ρ.X (g * h))⁻¹ : GL (Fin D_S) ℂ) : Matrix (Fin D_S) (Fin D_S) ℂ) := by
   have hmul : (ρ.X h : Matrix (Fin D_S) (Fin D_S) ℂ) * (ρ.X g : Matrix (Fin D_S) (Fin D_S) ℂ) =
       (ω (h, g) : ℂ) • (ρ.X (g * h) : Matrix (Fin D_S) (Fin D_S) ℂ) := by
-    rw [ρ.map_mul h g, zmod2Sq_mul_comm h g]
+    rw [ρ.map_mul h g, mul_comm h g]
   have hstep :
       ((((ρ.X g)⁻¹ : GL (Fin D_S) ℂ) : Matrix (Fin D_S) (Fin D_S) ℂ) *
         (((ρ.X h)⁻¹ : GL (Fin D_S) ℂ) : Matrix (Fin D_S) (Fin D_S) ℂ)) *
@@ -594,11 +594,11 @@ private theorem commPhase_relative_lSymbol {D₁ D₂ D_A₁ D_A₂ : ℕ}
     (ActionData.relative_lSymbol_isMulCoboundary₂_div combinedFamily_isNormalRepresentation
       hA₁ hA₂ hDA₁ hDA₂ (fixesMPV_combinedFamily_of_eq_simpsState hS₁ hEq₁)
       (fixesMPV_combinedFamily_of_eq_simpsState hS₂ hEq₂) combinedFusionData fd ad₁ ad₁ ad₂ ad₂)
-    (zmod2Sq_mul_comm _ _)]
+    (mul_comm _ _)]
   obtain ⟨γ₁, hγ₁⟩ := exists_lSymbol_eq_coboundary_mul_inv hDA₁ hS₁ hA₁ hEq₁ ad₁
   obtain ⟨γ₂, hγ₂⟩ := exists_lSymbol_eq_coboundary_mul_inv hDA₂ hS₂ hA₂ hEq₂ ad₂
   apply Units.ext
-  simp only [ScalarCocycle.commPhase, hγ₁, hγ₂, zmod2Sq_mul_comm zmod2SqGenCZ zmod2SqGenZ,
+  simp only [ScalarCocycle.commPhase, hγ₁, hγ₂, mul_comm zmod2SqGenCZ zmod2SqGenZ,
     Units.val_mul, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
   field_simp [Units.ne_zero]
 

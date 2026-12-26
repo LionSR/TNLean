@@ -223,7 +223,6 @@ theorem eq_zero_of_forall_orbit_eq_zero_of_mem_extremePoints {ω : 𝔄 →L[ℂ
     intro u hu
     rw [hadj]
     exact hw _ (hinv _ hu)
-  have : CompleteSpace M := (Submodule.isClosed_orthogonal _).completeSpace_coe
   have hcomm (X) : M.starProjection * π X = π X * M.starProjection := by
     ext u
     change M.starProjection (π X u) = π X (M.starProjection u)

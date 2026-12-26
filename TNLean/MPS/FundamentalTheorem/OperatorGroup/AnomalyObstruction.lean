@@ -127,12 +127,6 @@ theorem exists_isReduction_actV (g h : G) : ∃ W, MPTensor.IsReduction
   ⟨_, (((ad.isReduction h).actTensor_idKron (F.tensor g)).trans
     (ad.isReduction g)).actTensor_assoc_left⟩
 
-/-- Fusing `g` with `h` and then acting with `gh` gives a reduction of `(O_g O_h) · A` onto `A`
-with left boundary `fuseV g h`. -/
-theorem exists_isReduction_fuseV (g h : G) : ∃ W, MPTensor.IsReduction
-    (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.fuseV fd g h) W := by
-  simpa only [toBlockActionData_fuseV] using ad.toBlockActionData.exists_isReduction_fuseV fd g h ()
-
 end ActionData
 
 end GroupFamily

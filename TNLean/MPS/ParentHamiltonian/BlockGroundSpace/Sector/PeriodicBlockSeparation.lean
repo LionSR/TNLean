@@ -279,7 +279,6 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) :
     X = 0 := by
   classical
-  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
   have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   let L₀ := periodicWordSpanBound D
   let S := periodicPairSeparationLength D

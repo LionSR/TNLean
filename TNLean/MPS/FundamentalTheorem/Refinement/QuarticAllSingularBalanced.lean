@@ -43,11 +43,6 @@ private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
 
-private theorem isUnit_transpose_four {P : Mat4} (hP : IsUnit P) : IsUnit Pᵀ := by
-  obtain ⟨⟨P, Pinv, h1, h2⟩, rfl⟩ := hP
-  exact ⟨⟨Pᵀ, Pinvᵀ, by rw [← Matrix.transpose_mul, h2, Matrix.transpose_one],
-    by rw [← Matrix.transpose_mul, h1, Matrix.transpose_one]⟩, rfl⟩
-
 private theorem map_mul_left_right_transpose (S : Submodule ℂ Mat4) (P Q : Mat4) :
     (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
       (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =
@@ -72,7 +67,8 @@ theorem isRowBorderedSkewThree_transpose_of_mul_left_right
     IsRowBorderedSkewThree
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
   rw [map_mul_left_right_transpose] at h
-  exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
+  exact h.of_mul_left_right ((Matrix.isUnit_transpose _).mpr hQ)
+    ((Matrix.isUnit_transpose _).mpr hP)
 
 /-- Pullback of `IsKoszulSubspace Sᵀ` along an invertible left-right transformation
 `M ↦ P * M * Q`. -/
@@ -85,7 +81,8 @@ theorem isKoszulSubspace_transpose_of_mul_left_right
     IsKoszulSubspace
       (S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap) := by
   rw [map_mul_left_right_transpose] at h
-  exact h.of_mul_left_right (isUnit_transpose_four hQ) (isUnit_transpose_four hP)
+  exact h.of_mul_left_right ((Matrix.isUnit_transpose _).mpr hQ)
+    ((Matrix.isUnit_transpose _).mpr hP)
 
 private theorem swap_mul_shear (s z : ℂ) (M : Mat4) :
     (Matrix.of ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, s], ![0, 0, 1, 0]] : Mat4) * M *

@@ -336,7 +336,6 @@ theorem IsViable.forall_mem_span_singleton {Γ : EuclideanSpace ℂ (Fin L → F
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ht
   have hP := h.le_norm_starProjection
   rw [map_smul, norm_smul, norm_smul, hΓ, mul_one]
-  have h0 : 0 ≤ 1 - δ := by linarith
   have h1 : (1 - δ) ^ 2 ≤ ‖(leftSupportSubmodule S).starProjection Γ‖ ^ 2 := by gcongr
   have h2 : 0 ≤ ‖c‖ ^ 2 := by positivity
   nlinarith

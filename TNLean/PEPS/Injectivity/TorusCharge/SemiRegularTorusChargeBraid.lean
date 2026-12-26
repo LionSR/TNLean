@@ -192,7 +192,7 @@ theorem bondConjugate_piKronecker_place {Site : Type*} [Fintype Site] [Decidable
 
 /-- Regional operator transport through `torusSemiRegularBondMap d Q` and its isometric extension
 `𝒯`: preserves norms, Hermiticity, positivity, projections, overlaps, locality (SCP10 §7). -/
-theorem torusSemiRegularBondMap_conjugate_place {G I : Type*} [Group G] [Fintype G]
+theorem torusSemiRegularBondMap_conjugate_place {G I : Type*} [Fintype G]
     [DecidableEq G] [Fintype I] [DecidableEq I] {width height : ℕ} [NeZero width] [NeZero height]
     (d : I → ℕ) (hd : ∀ i, 0 < d i) (Q : Matrix G (Σ i, Fin (d i) × Fin (d i)) ℂ)
     (hQ : Q.IsIsometry) (S : Finset (TorusVertex width height × Bool))
@@ -499,7 +499,7 @@ end SemiRegularBondTransport
 /-! ## Torus bond coordinates, semi-regular braid protocol, and experiments -/
 section SemiRegularBraidExperiment
 
-variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (4 < width)] [Fact (3 < height)]
+variable {width height : ℕ} [Fact (4 < width)] [Fact (3 < height)]
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -581,6 +581,7 @@ theorem reindex_torusRegularBondEquiv_place_mem_supportedOperators
       (Fintype.equivFin _) (torusIncidentCoordinatesEquiv v _) ↔ _
     rw [(Fintype.equivFin _).injective.eq_iff, (torusIncidentCoordinatesEquiv v).injective.eq_iff,
       funext_iff]
+    exact Iff.rfl
   have hcoord {σ τ : Edge Γₜ → G × G} {v : TV} (f : IncidentEdge Γₜ v)
       (h : σ f.val = τ f.val) :
       graphSiteBondEndpointEquiv.symm σ v f = graphSiteBondEndpointEquiv.symm τ v f := by
@@ -619,7 +620,7 @@ def torusChargeBraidEdgeFootprint (v : TV) : Finset (Edge Γₜ) :=
 
 /-- Initial closed-torus flux-string state for an arbitrary unitary semi-regular representation
 `U` with fourth-root weight `Θ`, expressed in bond coordinates. Source: SCP10, §§6.6 & 7. -/
-def semiRegularTorusChargeBraidInitialState {G X : Type*} [Group G] [Fintype G] [DecidableEq G]
+def semiRegularTorusChargeBraidInitialState {G X : Type*} [Group G] [Fintype G]
     [Fintype X] [DecidableEq X] (U : G →* Matrix X X ℂ) (v : TV) (k : G) :
     (Edge Γₜ → X × X) → ℂ :=
   graphBondRegrouping (Γ := Γₜ) (graphInsertedBondNetwork

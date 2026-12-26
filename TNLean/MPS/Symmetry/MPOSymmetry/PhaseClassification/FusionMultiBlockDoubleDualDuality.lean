@@ -391,7 +391,6 @@ theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F 
   let y := hd.t₀
   have hdual_pos : 0 < M (dual c) y x := by
     by_contra h0; push Not at h0
-    have hM0 : M (dual c) y x = 0 := Nat.eq_zero_of_le_zero h0
     have h1 := congrFun (congrFun (hd.hCCi c y x) ⟨0, hxpos⟩) ⟨0, hxpos⟩
     rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
     have hsum0 : (∑ j : Fin (M (dual c) y x),

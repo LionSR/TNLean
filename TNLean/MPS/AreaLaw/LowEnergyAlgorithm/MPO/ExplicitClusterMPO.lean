@@ -226,7 +226,6 @@ private theorem explicitClusterBulkTensor_apply_cont {N q r : ℕ} (hq : 1 ≤ q
       if s₁.width = s₂.width ∧ s₂.pos = s₁.pos + 1 ∧ s₁.pos ≤ a.val then
         segmentTensor hq h hs β (a.val - s₁.pos) s₁.width s₁.pos (i, j) s₁.bond s₂.bond
       else 0 := by
-  have h₁ := s₁.valid
   have h₂ := s₂.valid
   dsimp only [explicitClusterBulkTensor, segmentTensor]
   split_ifs <;> first | rfl | omega

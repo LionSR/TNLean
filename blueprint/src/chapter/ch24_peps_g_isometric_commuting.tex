@@ -7,6 +7,7 @@
     \tndeclare{\mathcal L}{mps, orange}
     \tndeclare{P_2,P_3}{gate, green}
     \tndeclare{L_g}{matrix, red}
+    \tndeclare{K}{mps, blue}                          % equal labels on its three lines
     \tndeclare{M,N,X,Y}{matrix, paper}
 \end{tntensors}
 
@@ -477,11 +478,14 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
         TNLean.PEPS.rank_kronecker_ghzCorner_lt}
     \leanok
     Let $K\ket{a,b}=\delta_{ab}\ket a$ on $\C^q\otimes\C^q$. Four copies of $K$
-    contracted along the bonds of a plaquette give the vector $\sum_a\ket{aaaa}$, which
-    a unitary on the four sites prepares from a product vector. If $q\ge2$ and the site
+    contracted along the bonds of a plaquette give
+    \begin{tnmath}
+        \[ \tn[trace]{ K & K & K & K } = \sum_a\ket{aaaa}\,, \]
+    \end{tnmath}
+    which a unitary on the four sites prepares from a product vector. If $q\ge2$ and the site
     map $\mathcal P$ is nonzero, then
     \begin{align}
-        \operatorname{rank}(\mathcal P\otimes K)<\operatorname{rank}(\mathcal P\otimes I),
+        \operatorname{rank}(\mathcal P\otimes K)<\operatorname{rank}(\mathcal P\otimes\Id),
         \notag
     \end{align}
     so the kernel of $\mathcal P\otimes K$ is larger than the one obtained by adding

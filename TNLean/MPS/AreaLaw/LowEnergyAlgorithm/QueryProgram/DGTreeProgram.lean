@@ -51,7 +51,7 @@ see `docs/paper-gaps/alvv16_cost_model.tex`.
 
 open ManyBody (interval)
 open Cslib MeasureTheory
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

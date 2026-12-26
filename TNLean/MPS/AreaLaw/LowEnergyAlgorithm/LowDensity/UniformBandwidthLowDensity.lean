@@ -723,7 +723,6 @@ private lemma uniform_bandwidth_entropy_combine_capped
       54 * Real.log 2 →
     S ≤ Real.log rG + 1500 * Kcap * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
   intro b g u vm Kcap V hvmle hlogW0 hraw
-  have hbpos : 0 < b := lt_min hv (by positivity)
   have hgpos : 0 < g := lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
@@ -843,7 +842,6 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
     dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
   let Keff : ℝ := 22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3
   have hKeff : 0 ≤ Keff := by
-    have hvm0 : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
     dsimp only [Keff]; positivity
   have hcounts (i : ℕ) : 1 ≤ D i ∧ 2 ^ i ≤ D i ∧ Real.log (D i : ℝ) ≤
       Keff * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
@@ -916,7 +914,6 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
   obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ψ hψG hψ
-  let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · let Tm := Entropy.regionTensorCoordinates q J
     obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
@@ -924,7 +921,7 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
     rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
     exact hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
       ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
-        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
+        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum fun δ S R _ ↦ htailOfViable δ S R
   · have hq1 : q = 1 := by omega
     subst q
     have hzero : ManyBody.regionEntropy ψ J ≤ 0 := by

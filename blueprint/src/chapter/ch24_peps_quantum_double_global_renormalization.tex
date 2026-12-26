@@ -174,7 +174,15 @@ virtual and physical register tracked explicitly.
     $2H$. The plaquettes inside the $2\times2$ blocks and those between four
     blocks are the A plaquettes; the others are the B plaquettes. Every vertex
     has an arrow from one of its B plaquettes to the other, counterclockwise
-    around the blocks and hence clockwise around the other A plaquettes. For an A
+    around the blocks and hence clockwise around the other A plaquettes, here with the
+    blocks in gray and an A plaquette between them in orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, gray \face p..p+(1,1) \for p={(1,1),(3,1),(1,3),(3,3)} \\ : face, orange \face (2,2)..(3,3) \\
+                \wire (x,.4), (x,4.6) : gray \for x=1..4 \\ \wire (.4,y), (4.6,y) : gray \for y=1..4 \\
+                \wire (x-.32,y+.32), (x+.32,y-.32) : ->, blue, heavy \for x={1,3}, y={1,3} \\ \wire (x-.32,y-.32), (x+.32,y+.32) : ->, blue, heavy \for x={2,4}, y={1,3} \\
+                \wire (x+.32,y-.32), (x-.32,y+.32) : ->, blue, heavy \for x={2,4}, y={2,4} \\ \wire (x+.32,y+.32), (x-.32,y-.32) : ->, blue, heavy \for x={1,3}, y={2,4} } \]
+    \end{tnmath}
+    For an A
     plaquette $p$ let $h_p$ be one minus the projection onto the configurations
     whose product along the arrows is $1$. For a B plaquette $p$ let
     \begin{align}

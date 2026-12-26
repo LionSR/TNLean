@@ -149,9 +149,8 @@ theorem treatedFrame_spec {K₀ ε₀ ν a D : ℝ} (hc : IsProtocolConstants K�
         (treatedVertices k R.val.1 (D * Real.log L) M
           (treatedGuide R.val.1 R.val.index (D * Real.log L) M L₀ g))
         (suppliedPatch P _ (hc.treatedRadius_bounds hL)) h := by
-  have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
   set t := D * Real.log L with ht_def
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)

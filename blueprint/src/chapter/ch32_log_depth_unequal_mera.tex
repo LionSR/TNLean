@@ -10,6 +10,9 @@
     \tndeclare{\widehat V_l,\widehat V_r}{gate, yellow, up[heavy]}
     \tndeclare{\widehat V_{l+r}}{isometry, yellow}
     \tndeclare{\omega}{matrix, orange}
+    \tndeclare{w_0,w_1,w_2,w_3}{isometry, yellow}                         % a layer of a MERA
+    \tndeclare{u_0,u_1,u_2}{gate, green, wide=2}
+    \tndeclare{O^{(1)},O^{(2)}}{gate, blue, up[heavy], down[heavy]}         % products of one-site operators
 \end{tntensors}
 The paragraph ``Connection to MERA'' of~\cite{Malz2024Preparation} reads the
 tree circuit of Lemma~\ref{thm:ldp_tree_factorization} as a finite-range
@@ -105,11 +108,21 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     let $v\in\C^\chi$ be a unit vector. If a set of leaves is the union of the leaves of $c$
     disjoint subtrees, its reduced density matrix in the state $Tv$ has rank at most $\chi^c$. For
     $L$ consecutive sites $c\le2\lfloor\log_2L\rfloor+2$, so their entropy is at most
-    $(2\lfloor\log_2L\rfloor+2)\log\chi$, whatever the number of sites. For a product
+    $(2\lfloor\log_2L\rfloor+2)\log\chi$, whatever the number of sites. Below, the $L=6$ blue sites
+    are those of $c=4$ subtrees, whose links are red:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : region, blue, label=none \on (2,3)..(7,3) \\
+                \wire (4.5,-.6), (4.5,0) \\ \wire (2.5,1), (4.5,0), (6.5,1) \\ \wire (2.5,1), (1.5,2), (1,3) \\ \wire (6.5,1), (7.5,2), (8,3) \\
+                \wire (1.5,2), (2,3) : red, heavy \\ \wire (2.5,1), (3.5,2) : red, heavy \\ \wire (6.5,1), (5.5,2) : red, heavy \\ \wire (7.5,2), (7,3) : red, heavy \\
+                \wire (3,3), (3.5,2), (4,3) : blue \\ \wire (5,3), (5.5,2), (6,3) : blue \\
+                : dot, gray, label=none \at p \for p={(4.5,0),(2.5,1),(6.5,1),(1.5,2),(3.5,2),(5.5,2),(7.5,2)} } \]
+    \end{tnmath}
+    For a product
     $O=\bigotimes_iO_i$ of one-site operators and $T=(T_1\otimes T_2)W$,
-    \begin{align*}
-        T^\dagger OT & =W^\dagger\bigl(T_1^\dagger O^{(1)}T_1\otimes T_2^\dagger O^{(2)}T_2\bigr)W,
-    \end{align*}
+    \begin{tnmath}
+        \[ T^\dagger OT = \tn{ W^\dagger & \\ T_1^\dagger & T_2^\dagger \\ O^{(1)} & O^{(2)} \\ T_1 & T_2 \\ W & }
+            = W^\dagger\bigl(T_1^\dagger O^{(1)}T_1\otimes T_2^\dagger O^{(2)}T_2\bigr)W, \]
+    \end{tnmath}
     so expectation values are computed from the leaves to the root with matrices of size $\chi$
     \cite[Sections~II.F and III]{Cirac2021Matrix}.
 \end{theorem}
@@ -140,9 +153,10 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \begin{proof}\leanok
     \uses{thm:ldp_bounded_tree_isometry}
     Write $\C^4=\C^2\otimes\C^2$ and use at every vertex the isometry
-    \begin{align*}
-        W\ket{a,b} & =\frac1{\sqrt2}\sum_{c}\ket{a,c}\otimes\ket{b,c}.
-    \end{align*}
+    \begin{tnmath}
+        \[ W\ket{a,b} = \frac1{\sqrt2}\sum_{c}\ket{a,c}\otimes\ket{b,c}, \qquad
+            W = \frac1{\sqrt2}\;\tn[up={a,c,b,c}, down={a,b}]{ : perm={1,3,2,4} & & & \\ | & | & \cup & }\,. \]
+    \end{tnmath}
     Each vertex creates one maximally entangled pair, whose halves end in the first and the third
     quarter of its sites. Put the cut of a tree of depth $2m+2$ into its right subtree, whose cut
     lies in its own left subtree, which has depth $2m$; for depth zero the cut is after the only
@@ -160,8 +174,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     A \emph{MERA} on a ring starts from a unit vector in $(\C^\chi)^{\otimes N_0}$. A layer maps
     states of $N$ sites to states of $2N$ sites: first an isometry $w_i\colon\C^\chi\to
     \C^\chi\otimes\C^\chi$ is applied at every site $i$, with output at the sites $2i$ and $2i+1$,
-    and then a unitary $u_i$ at every pair of sites $2i+1$, $2i+2$ of the ring. All matrices may
-    differ \cite[Section~II.F]{Cirac2021Matrix}.
+    and then a unitary $u_i$ at every pair of sites $2i+1$, $2i+2$ of the ring:
+    \begin{tnmath}
+        \[ \tn{ | & u_0 & & u_1 & & u_2 & & | \\ w_0 & & w_1 & & w_2 & & w_3 & }. \]
+    \end{tnmath}
+    All matrices may differ \cite[Section~II.F]{Cirac2021Matrix}.
 \end{definition}
 
 \begin{theorem}[A MERA from a product state by unitaries]
@@ -207,7 +224,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     each end changes sides. This costs a factor $\chi^2$ in the cut rank, and the unitaries cost
     nothing. To get from there to the outputs of the isometries
     $\lfloor a/2\rfloor,\dots,\lfloor b/2\rfloor-1$, one more site at each end changes sides, for
-    another factor $\chi^2$, and the isometries cost nothing. There remain at least one and at most
+    another factor $\chi^2$, and the isometries cost nothing:
+    \begin{tnmath}
+        \[ \tn{ | & u_0 & & u_1 & & u_2 & & | \\ w_0 & & w_1 & & w_2 & & w_3 & \\ "$L$" : brace, above \on (3,2)..(7,2) \\ : region, blue, label=none \on (3,1)..(6,1) \\ : region, blue, label=none \on (2,2)..(7,2) } \]
+    \end{tnmath}
+    There remain at least one and at most
     $\lceil L/2\rceil$ sites of the previous layer. After at most $\lceil\log_2L\rceil$ layers
     there is one site, whose cut rank is at most $\chi\le\chi^{N_0}$, or the initial state, whose cut
     rank is at most $\chi^{N_0}$. If the interval contains the last and the first site of the

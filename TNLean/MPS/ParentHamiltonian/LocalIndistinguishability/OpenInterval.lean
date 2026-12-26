@@ -178,9 +178,9 @@ theorem exists_norm_transfer_insertion_sub_le {A : MPTensor α (Fin D)}
   have htr := hP.trace_ne_zero
   have hTP : IsTracePreservingMap (Kraus.mapLM A) :=
     Kraus.isTracePreservingMap_mapLM_of_isTP A hP.norm
-  set Ψ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ) with hΨ
+  set Ψ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
   have hsmul : ∀ (z : ℂ) F, Ψ (z • F) = z • Ψ F := fun _ _ ↦ rfl
-  set E := Kraus.mapLM A with hE
+  set E := Kraus.mapLM A
   set Q := fixedPointProj ρ htr with hQ
   obtain ⟨c₁, r, hc₁0, hr0, hr1, hdecay⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
     (mul_fixedPointProj htr hP.fixedPoint_is_fixed) (fixedPointProj_mul htr hTP)
@@ -207,7 +207,7 @@ theorem exists_norm_transfer_insertion_sub_le {A : MPTensor α (Fin D)}
   refine ⟨(c₁ * b * (p + c₁) + p * b * c₁ + p * b * c₁) + 1, r, by positivity, hr0, hr1, ?_⟩
   intro l m n m' hm hm' X
   set T := Ψ (physicalObservableTransfer A n X) with hT
-  set c := observableInsertionExpectation A ρ X with hc
+  set c := observableInsertionExpectation A ρ X
   have hQTQ : Ψ Q * T * Ψ Q = c • Ψ Q := by
     rw [hT, ← map_mul, ← map_mul, ← hsmul]
     congr 1
@@ -275,7 +275,7 @@ theorem exists_norm_groundSpace_compression_sub_le [NeZero D] {A : MPTensor α (
   refine ⟨2 * (κ * (s * C)) + 2 * (r ^ L)⁻¹, r, by positivity, hr0, hr1, ?_⟩
   intro l m n m' hm hm' O
   dsimp only
-  set W := (groundSpace A (m + n + m')).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap with hW
+  set W := (groundSpace A (m + n + m')).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
   have hproj := Submodule.isStarProjection_starProjectionMatrix W
   rw [← bulkObservable_eq_placeAlong_chainWindow]
   have hOn : ‖bulkObservable O m m'‖ ≤ ‖O‖ := by

@@ -117,7 +117,6 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
       linarith only [Nat.ceil_lt_add_one (by linarith only [hY] : 0 ≤ 256 * Y), hY])
       (by linarith only [hMR])).trans_eq (by dsimp only [Y]; ring)
   refine ⟨hBout1, hpoly, ?_⟩
-  have hDpos : (0 : ℝ) < DrefR := by linarith only [hDR]
   have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by linarith only
   have hMpos : (0 : ℝ) < M := by linarith only [hMR]
   have hiPos : (0 : ℝ) < 1 / delta' := one_div_pos.mpr hd0

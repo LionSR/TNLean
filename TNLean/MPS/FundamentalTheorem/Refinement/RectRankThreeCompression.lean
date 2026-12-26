@@ -126,12 +126,6 @@ private lemma split3Equiv_inl {d : ℕ} (hd : 3 ≤ d) (r : Fin 3) :
 private lemma split3Equiv_inr {d : ℕ} (hd : 3 ≤ d) (k : Fin (d - 3)) :
     split3Equiv hd (Sum.inr k) = ⟨3 + k.val, by omega⟩ := rfl
 
-private theorem sum_ge_three_eq_sum_sub {d : ℕ} (hd : 3 ≤ d) (f : Fin d → ℂ)
-    (h0 : ∀ i : Fin d, (i : ℕ) < 3 → f i = 0) :
-    ∑ i : Fin d, f i = ∑ k : Fin (d - 3), f ⟨3 + k.val, by omega⟩ := by
-  rw [← (split3Equiv hd).sum_comp, Fintype.sum_sum_type,
-    Finset.sum_eq_zero fun r _ => h0 _ r.isLt, zero_add]; rfl
-
 /-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis normalizations -/
 
 /-- The `3 + (d - 3)` block-diagonal embedding `diag(T, I_{d - 3}) ∈ M_d(ℂ)` for `3 ≤ d`.
