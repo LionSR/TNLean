@@ -2783,6 +2783,15 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
+public import TNLean.PEPS.AreaLaw.Ferromagnet.AreaLaw
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Boundary
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Box
+public import TNLean.PEPS.AreaLaw.Ferromagnet.GroundState
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Interaction
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Obstructions
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Spin
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Torus
+public import TNLean.PEPS.AreaLaw.Ferromagnet.Transition
 public import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
