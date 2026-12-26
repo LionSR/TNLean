@@ -1,8 +1,17 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{A,\bar A}{mps, blue}
+    \tndeclare{X}{matrix, red}                      % the matrix that closes a row
+    \tndeclare{V,K_j}{isometry, yellow}             % from one site to two
+    \tndeclare{V^\dagger,K_j^\dagger}{coisometry, yellow}
+    \tndeclare{\Id-P}{gate, wide=2, yellow}
+    \tndeclare{Y}{gate, wide=2, gray}
+    \tndeclare{N}{block, left, right, up, gray}
+\end{tntensors}
+
 \section{Preliminaries for physical renormalization}
 
-The physical renormalization of matrix product density operators rests on
-channel extensions, projector-controlled positive sums, and physical closures of
-virtual contractions.
+
 
 \begin{lemma}[Multiplicativity from reflected short contractions]
     \label{thm:reflected_short_contractions_multiplicative}
@@ -19,70 +28,18 @@ virtual contractions.
         \tau_A((Vy)^*(Vx)^*Vx\,Vy) & =\tau_B(y^*x^*xy).
     \end{align*}
     Then $V(xy)=Vx\,Vy$ for every $x,y\in B$.
-    No finite-dimensionality, positivity, traciality, or unitality of
-    $V$ is required beyond the stated quadratic faithfulness.
 \end{lemma}
 \begin{proof}\leanok
-    Put $d=Vx\,Vy-V(xy)$. Expanding $\tau_A(d^*d)$ gives four
-    terms. The reflected four-point identity evaluates the first,
-    the three-point identity evaluates the two cross terms, and
-    the two-point identity evaluates the last. After preserving
-    involutions and associating products, their values are all
-    $\tau_B(y^*x^*xy)$, with coefficients $1,-1,-1,1$.
-    Hence $\tau_A(d^*d)=0$, and quadratic faithfulness gives $d=0$.
+    Put $d=Vx\,Vy-V(xy)$. The hypotheses evaluate the four
+    terms of $\tau_A(d^*d)$ to
+    $\tau_B(y^*x^*xy)$ with the coefficients $1,-1,-1,1$.
+    Hence $\tau_A(d^*d)=0$ and $d=0$.
 \end{proof}
 
-This is a finite-moment criterion for an already specified involution
-on the compared algebras. In a boundary reconstruction, preservation
-of the oriented involution must be proved separately before applying
-the criterion; preservation of the physical adjoint alone does not
-establish it.
+
 
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
 % stated in ch21_mpdo_rfp_simple_local_normalized_preparations.tex after the eta preparations.
-
-\begin{lemma}[Compressed sums of completely positive maps]
-    \label{lem:mpdo_compressed_cp_sum}
-    \lean{isCPMap_sum_comp_singleKrausMap}
-    \leanok
-
-    Let $(P_i)_i$ be finitely many operators on $H$ and let each
-    $\Phi_i:\End_{\C}(H)\to\End_{\C}(K)$ be completely positive. Then
-    \begin{align}
-        X & \mapsto\sum_i\Phi_i(P_iXP_i^\dagger)
-        \notag
-    \end{align}
-    is completely positive. No completeness or orthogonality condition on
-    the $P_i$ is required.
-\end{lemma}
-\begin{proof}\leanok
-
-    Composing each Kraus family of $\Phi_i$ with the corresponding $P_i$
-    gives one combined rectangular Kraus family representing the sum.
-\end{proof}
-
-\begin{lemma}[Trace selection by projector-controlled sums]
-    \label{lem:mpdo_projector_controlled_trace_selection}
-    \lean{trace_sum_comp_singleKrausMap_of_starProjections}
-    \leanok
-
-    Let $(P_i)_i$ be finitely many orthogonal projections on $H$, not
-    necessarily resolving the identity, and let each
-    $\Phi_i:\End_{\C}(H)\to\End_{\C}(K)$ be trace-preserving and
-    completely positive. Then, for every $X$,
-    \begin{align}
-        \tr\Bigl(\sum_i\Phi_i(P_iXP_i)\Bigr)
-         & =\tr\Bigl(\Bigl(\sum_iP_i\Bigr)X\Bigr).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Trace preservation of each $\Phi_i$ reduces the left side to
-    $\sum_i\tr(P_iXP_i)$; cyclicity of the trace and idempotence of each
-    projection give $\tr(P_iXP_i)=\tr(P_iX)$.
-\end{proof}
-
-% Projection-first channel construction in CPSV16, Appendix C.2, lines 1810--1817.
 
 The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from operators on
 $A$ to operators on $A\otimes B$, used in the maps $\mathcal T_1$ and
@@ -99,15 +56,10 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     \uses{def:mpo_eval_word}
     For an MPO tensor $M$, a length $N$, and a virtual operator $X$, define the
     physical operator $M_N(X)$ by
-    \begin{align}
-        M_N(X)_{\boldsymbol i,\boldsymbol j}
-         & =
-        \tr\!\left(M^{i_0j_0}M^{i_1j_1}\cdots M^{i_{N-1}j_{N-1}}X\right).
-        \notag
-    \end{align}
-    This is linear in $X$. The displayed order chooses the cut of the cyclic
-    virtual contraction immediately before the first site, so that $X$ follows
-    the last site. The one- and two-site operators are constructed in
+    \begin{tnmath}
+        \[ M_N(X)_{\boldsymbol i,\boldsymbol j} = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & \cdots & M : up=i_{N-1}, down=j_{N-1} & X }. \]
+    \end{tnmath}
+    The one- and two-site operators are constructed in
     \cite[lines~638--654 and Definition~4.1]{Cirac2016MPDO_arXiv}. When
     $M=\mathcal K$, write these operators as $\mathcal K_N(X)$; the cases
     $N=2,3$ occur in
@@ -119,20 +71,12 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     \lean{MPOTensor.physCloseN_identity_eq_mpo}
     \leanok
     \uses{def:phys_close,def:mpo_family}
-    Closing the virtual legs with the identity gives the periodic MPO
-    operator: $M_N(1)=\rho^{(N)}(M)$.
+    $M_N(1)=\rho^{(N)}(M)$ is the periodic MPO operator.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For every pair of physical words $\sigma,\tau$,
-    \begin{align}
-        M_N(1)_{\sigma,\tau}
-         & =\tr\!\left(M^{\sigma,\tau}\cdot1\right)
-        =\tr\!\left(M^{\sigma,\tau}\right)
-        =\rho^{(N)}(M)_{\sigma,\tau}.
-        \notag
-    \end{align}
+    Without $X$, the ring is that of Definition~\ref{def:mpo_family}.
 \end{proof}
 
 \begin{lemma}[One- and two-site physical closures]
@@ -144,19 +88,14 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     Under the canonical identifications of one-site configurations with
     physical indices and two-site configurations with pairs of physical
     indices,
-    \begin{align}
-        M_1(X)_{i,j}
-         & =\tr(M^{ij}X),
-        \notag                          \\
-        M_2(X)_{(i_0,i_1),(j_0,j_1)}
-         & =\tr(M^{i_0j_0}M^{i_1j_1}X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M_1(X)_{i,j} = \tn[trace]{ M : up=i, down=j & X } \qquad\qquad
+            M_2(X)_{(i_0,i_1),(j_0,j_1)} = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & X }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Under these identifications, the length-one and length-two word
-    evaluations are $M^{ij}$ and $M^{i_0j_0}M^{i_1j_1}$, respectively.
+    These are the cases $N=1,2$ of Definition~\ref{def:phys_close}.
 \end{proof}
 
 \begin{lemma}[Three-site physical closure]
@@ -167,24 +106,20 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     For the three-site physical closure (the operator $\mathcal K_3(X)$ in
     \cite[Proposition~C.7, lines~1510--1516]{Cirac2016MPDO_arXiv} when
     $M=\mathcal K$), the coefficients are
-    \begin{align}
-        M_3(X)_{(i_0,(i_1,i_2)),(j_0,(j_1,j_2))}
-         & =\tr(M^{i_0j_0}M^{i_1j_1}M^{i_2j_2}X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M_3(X)_{(i_0,(i_1,i_2)),(j_0,(j_1,j_2))} = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & M : up=i_2, down=j_2 & X }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    The length-three word evaluation is
-    $M^{i_0j_0}M^{i_1j_1}M^{i_2j_2}$.
+    This is the case $N=3$ of Definition~\ref{def:phys_close}.
 \end{proof}
 
 \section{Renormalization fixed points}
 
-In the mixed-state renormalization fixed point of
-\cite[Definition~4.1]{Cirac2016MPDO_arXiv}, two local channels extend to
-periodic chains of arbitrary length by acting on the first one or two sites and
-leaving the remaining sites unchanged.
+At a mixed-state renormalization fixed point~\cite[Definition~4.1]{Cirac2016MPDO_arXiv}, one local
+channel turns a site
+into two and another one turns two sites into one.
 
 \begin{definition}[Renormalization fixed point via trace-preserving maps]
     \label{def:is_rfp_via_ts}
@@ -194,123 +129,65 @@ leaving the remaining sites unchanged.
     An MPO tensor $M$ is a \emph{renormalization fixed point} (RFP) if there exist
     trace-preserving completely positive maps $\mathcal{S}, \mathcal{T}$ on the
     physical indices such that $\mathcal{S}[M_2(X)]=M_1(X)$ and
-    $\mathcal{T}[M_1(X)]=M_2(X)$ for every virtual operator $X$, where
-    $M_1(X)_{ij}=\tr(M^{ij}X)$ and
-    $M_2(X)_{(i_1i_2)(j_1j_2)}=\tr(M^{i_1j_1}M^{i_2j_2}X)$ are the one- and
-    two-site physical operators obtained by closing one or two tensors with $X$.
-    In \cite[Definition~4.1]{Cirac2016MPDO_arXiv}, this condition is formulated
-    for tensors in canonical form; the zero-correlation-length consequence
-    concerns the physical-trace transfer (Definition~\ref{def:mpo_physical_trace_transfer})
-    rather than idempotence of the doubled-index transfer map.
-    On the open coefficient tensors the two maps have types:
-    % Formula: for every pair of virtual indices \alpha,\beta, set
-    % (M_{\alpha\beta})_{ij}=M^{ij}_{\alpha\beta} and
-    % ((MM)_{\alpha\beta})_{(i_1,i_2),(j_1,j_2)}
-    % =\sum_\gamma M^{i_1j_1}_{\alpha\gamma}
-    % M^{i_2j_2}_{\gamma\beta}.  The pictured identities are
-    % \mathcal T(M_{\alpha\beta})=(MM)_{\alpha\beta} and
-    % \mathcal S((MM)_{\alpha\beta})=M_{\alpha\beta} for every \alpha,\beta.
-    % Here i,j,\alpha,\beta are free on M_{\alpha\beta}, giving signature
-    % (1,1,1,1).  On (MM)_{\alpha\beta}, i_1,i_2,j_1,j_2,\alpha,\beta are
-    % free and \gamma is contracted between the two copies of M, giving
-    % signature (1,1,2,2).
-    % Contracting \alpha,\beta against X gives
-    % M_1(X)_{ij}=\tr(M^{ij}X) and
-    % M_2(X)_{(i_1,i_2),(j_1,j_2)}
-    % =\tr(M^{i_1j_1}M^{i_2j_2}X), hence
-    % \mathcal T[M_1(X)]=M_2(X) and \mathcal S[M_2(X)]=M_1(X) for every X.
-    % Their X-closed signatures are (0,0,1,1) and (0,0,2,2), respectively.
-    % Conversely, nondegeneracy of the trace pairing recovers the pictured
-    % open coefficient identities from the X-closed identities.
-    % Ink: each square M carries one west and one east virtual index and one
-    % north and one south physical index; the bond in each two-site object is
-    % the contracted virtual index \gamma.  Each blue stroke is a typed map
-    % between the complete objects at its endpoints, never a tensor contraction.
-    \par\noindent\hfil
-    {\tenkzkernel
-        \begin{tikzcd}[channel, ampersand replacement=\&,
-                column sep=10mm, row sep=8mm]
-            {\begin{tenkz}[cols=1, west=open, east=open, physical=updown]
-                    \tn[skin=mpo]{M}
-                \end{tenkz}} \arrow[r, "\mathcal T"] \&
-            {\begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-                        \tn[skin=mpo]{M} & \tn[skin=mpo]{M}
-                    \end{tenkz}} \\
-            {\begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-                \tn[skin=mpo]{M} & \tn[skin=mpo]{M}
-            \end{tenkz}} \arrow[r, "\mathcal S"] \&
-            {\begin{tenkz}[cols=1, west=open, east=open, physical=updown]
-                        \tn[skin=mpo]{M}
-                    \end{tenkz}}
-        \end{tikzcd}}
-    \hfil\par
+    $\mathcal{T}[M_1(X)]=M_2(X)$ for every virtual operator $X$, with the one- and
+    two-site closures of Lemma~\ref{thm:phys_close_one_two}.
+    In \cite[Definition~4.1]{Cirac2016MPDO_arXiv}, $M$ is in canonical form.
+    Since the trace pairing is nondegenerate, the two maps act on
+    the tensors with open virtual indices as
+    \begin{tnmath}
+        \[ \diagram{ \tn{ M } & \tn{ M & M } \\ \mathcal T \wire (1,1), (2,1) \\ \mathcal S \wire (2,1), (1,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Pure-state specialization of the physical-map fixed point]
     \label{thm:pure_doubled_tensor_rfp_via_ts}
     \lean{MPSTensor.doubledTensor_isRFPViaTS_iff_isTransferIdempotent}
     \leanok
-    \uses{def:is_rfp_via_ts,def:mps_transfer_idempotence}
+    \uses{def:is_rfp_via_ts,def:mps_transfer_idempotence,thm:kraus_isometry_iff_transfer_idempotence}
     In the pure-state specialization of
     \cite[lines~668, 675--687]{Cirac2016MPDO_arXiv}, let
     $A=(A^i)_{i=0}^{d-1}$ be an MPS tensor, and let
-    $M(A)^{ij}=A^i\otimes\overline{A^j}$ be its doubled MPO tensor. Then
+    $M(A)^{ij}=A^i\otimes\overline{A^j}$ be its doubled MPO tensor. In the sense of
+    Definition~\ref{def:is_rfp_via_ts},
     \begin{align}
-        M(A)\text{ satisfies Definition~\ref{def:is_rfp_via_ts}}
+        M(A)\text{ is a renormalization fixed point}
          & \quad\Longleftrightarrow\quad \E_A^2=\E_A
         \notag                                       \\
          & \quad\Longleftrightarrow\quad
         A\text{ has a physical blocking isometry}.
         \notag
     \end{align}
-    More explicitly, if $V\colon\C^d\to\C^{d^2}$ is the blocking isometry,
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:kraus_isometry_iff_transfer_idempotence,thm:rfp_via_ts_physical_trace_idempotent,thm:matrix_support_completion_cptp}
+    The channels are explicit. If $V\colon\C^d\to\C^{d^2}$ is the blocking isometry,
     the refinement channel is given by
-    \begin{align}
-        \mathcal T(X) & =VXV^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T(X) = \tn{ V & \\ X : gate, gray, coarse=2 & \\ V^\dagger & }. \]
+    \end{tnmath}
     If $d>0$, put $P=VV^\dagger$ and choose a density matrix $\rho_0$ on the
     one-site space. A trace-preserving coarse-graining channel is
-    \begin{align}
-        \mathcal S(Y)
-         & =V^\dagger YV
-        +\tr\!\bigl((\Id-P)Y(\Id-P)\bigr)\rho_0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal S(Y) = \tn{ V^\dagger & \\ Y & \\ V & } + \tn[trace=y]{ \Id-P & \\ Y & \\ \Id-P & }\;\rho_0. \]
+    \end{tnmath}
     On the range of $V$, the second term vanishes and this agrees with the
     source construction
     $\mathcal S(Y)=\tr_2(U^\dagger YU)$ after extending $V$ to a unitary with
     a fixed pure ancilla. If $d=0$, both matrix spaces are trivial and the
     unique zero maps give $\mathcal S$ and $\mathcal T$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:kraus_isometry_iff_transfer_idempotence,thm:rfp_via_ts_physical_trace_idempotent,thm:matrix_support_completion_cptp}
+
     The blocking relation
     $A^{i_1}A^{i_2}=\sum_jV_{(i_1,i_2),j}A^j$ implies
-    \begin{align}
-        M_2(X) & =V M_1(X)V^\dagger.
-        \notag
-    \end{align}
-    For $d>0$, the refinement identity follows directly:
-    \begin{align}
-        \mathcal T(M_1(X))
-         & =V M_1(X)V^\dagger
-        =M_2(X).
-        \notag
-    \end{align}
-    For the coarse-graining identity, put $P=VV^\dagger$. Since
-    $V^\dagger V=\Id$ and $(\Id-P)V=0$, substitution gives
-    \begin{align}
-        \mathcal S(M_2(X))
-         & =V^\dagger(VM_1(X)V^\dagger)V
-        +\tr\!\bigl((\Id-P)(VM_1(X)V^\dagger)(\Id-P)\bigr)\rho_0
-        \notag                           \\
-         & =M_1(X)+0
-        =M_1(X).
-        \notag
-    \end{align}
-    If $d=0$, the unique zero channels satisfy both identities. Conversely,
+    \begin{tnmath}
+        \[ M(A)^{ij} = \tn{ A : up=i \\ \bar A : down=j } \qquad\qquad \tn{ A & A } = \tn{ V & \\ \coarse{2} A }
+            \qquad\Longrightarrow\qquad \tn{ A : up & A : up \\ \bar A : down & \bar A : down }
+            = \tn{ V & \\ \coarse{2} A : up \\ \coarse{2} \bar A : down \\ V^\dagger & }. \]
+    \end{tnmath}
+    Hence $M_2(X)=VM_1(X)V^\dagger=\mathcal T(M_1(X))$, and
+    $\mathcal S(M_2(X))=M_1(X)$, since
+    $V^\dagger V=\Id$ and $(\Id-P)V=0$. If $d=0$, the unique zero channels satisfy both identities.
+    Conversely,
     trace preservation of $\mathcal T$ gives idempotence of the physical-trace
     transfer of $M(A)$, as in
     \cite[Appendix C, lines~1333--1340]{Cirac2016MPDO_arXiv}. After exchanging
@@ -338,14 +215,12 @@ leaving the remaining sites unchanged.
     \begin{align}
         N_{ijk}=0
          & \iff (i,j,k)\in\{(0,0,1),(0,1,0),(1,0,0)\}.
-        \label{eq:cpsv_fib_support}
-    \end{align}
-    Every weight outside this zero set is positive, and
-    \begin{align}
-        A^{ijk}_{\alpha\beta}
-         & =\delta_{i,\alpha}\delta_{k,\beta}N_{ijk}.
         \notag
     \end{align}
+    Every weight outside this zero set is positive, and
+    \begin{tnmath}
+        \[ A^{ijk}_{\alpha\beta} = \tn{ \bullet : up=i, left=\alpha, down=none & N : up=j & \bullet : up=k, right=\beta, down=none } \]
+    \end{tnmath}
     The canonical support tensor takes every nonzero $N_{ijk}$ to be one.
 \end{definition}
 
@@ -355,10 +230,9 @@ leaving the remaining sites unchanged.
     \leanok
     The transition matrix from
     \cite[Appendix~D, lines~2146--2149]{Cirac2016MPDO_arXiv} is
-    \begin{align}
+    \begin{align*}
         B & =\begin{pmatrix}1&1\\1&2\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Fibonacci boundary transition counts]
@@ -371,7 +245,7 @@ leaving the remaining sites unchanged.
     \cite[Appendix~D, lines~2131--2149]{Cirac2016MPDO_arXiv} are
     \begin{align}
         x^n_{\alpha\beta} & =(B^n)_{\alpha\beta}.
-        \label{eq:cpsv_fib_counts}
+        \notag
     \end{align}
 \end{definition}
 
@@ -393,8 +267,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{def:cpsv_fibonacci_transition_matrix,def:cpsv_fibonacci_boundary_counts}
-    Multiplying the row indexed by $\alpha$ in $B^n$ by the two columns of $B$
-    yields the two recurrence relations.
+    $B^{n+1}=B^nB$.
 \end{proof}
 
 \begin{definition}[Periodic Fibonacci transition count]
@@ -425,9 +298,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{def:cpsv_fibonacci_transition_matrix,def:cpsv_fibonacci_boundary_counts,def:cpsv_fibonacci_periodic_count}
-    Expanding $B^{N+2}=B^{N+1}B$ and $B^{N+1}=B^NB$ and substituting
-    $B=\left(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\right)$ into the
-    diagonal sums gives $a_{N+2}+a_N=3a_{N+1}$.
+    By Cayley--Hamilton $B^2-3B+\Id=0$.
 \end{proof}
 
 \begin{lemma}[First periodic Fibonacci transition counts]
@@ -442,8 +313,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{thm:cpsv_fibonacci_boundary_recurrence}
-    Substituting $x^1=(1,1,1,2)$ into the recurrence once and closing the two
-    diagonal boundary labels gives $a_1=3$ and $a_2=7$.
+    $\tr B=3$ and $\tr B^2=2+5=7$.
 \end{proof}
 
 \begin{lemma}[Golden-ratio formula for periodic Fibonacci transition counts]
@@ -464,11 +334,8 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{def:cpsv_fibonacci_transition_matrix,def:cpsv_fibonacci_boundary_counts,def:cpsv_fibonacci_periodic_count,thm:cpsv_fibonacci_periodic_count_recurrence}
-    By two-step induction on $N$, the cases $N=0$ and $N=1$ follow by direct
-    calculation. Since $\tau_\pm^2=\tau_\pm+1$, each sequence
-    $\tau_\pm^{2N}$ satisfies
-    $\tau_\pm^{2(N+2)}+\tau_\pm^{2N}=3\tau_\pm^{2(N+1)}$. The induction step
-    now follows from the same recurrence for $a_N$.
+    Since $\tau_\pm^2=\tau_\pm+1$, each sequence
+    $\tau_\pm^{2N}$ satisfies the recurrence of $a_N$, and the two sides agree for $N=0$ and $N=1$.
 \end{proof}
 
 \begin{lemma}[Periodic Fibonacci transition counts are not geometric]
@@ -496,13 +363,13 @@ leaving the remaining sites unchanged.
     \uses{def:cpsv_fibonacci_support_tensor}
     For $n>0$ and $\alpha,\beta\in\{0,1\}$, define the matrix
     $\rho^{(n)}_{\alpha\beta}(A)$, indexed by physical words $\sigma$ and $\tau$, by
-    \begin{align}
+    \begin{align*}
         \bigl(\rho^{(n)}_{\alpha\beta}(A)\bigr)_{\sigma,\tau}
          & =\begin{cases}
                 (\alpha|A^{\sigma_1}\cdots A^{\sigma_n}|\beta), & \sigma=\tau,   \\
                 0,                                              & \sigma\ne\tau.
             \end{cases}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Open-boundary Fibonacci operator ranks]
@@ -512,22 +379,19 @@ leaving the remaining sites unchanged.
     \uses{def:cpsv_fibonacci_open_boundary_operator,def:cpsv_fibonacci_boundary_counts}
     Following \cite[Appendix~D, lines~2127--2130]{Cirac2016MPDO_arXiv}, for
     $n>0$ and $\alpha,\beta\in\{0,1\}$,
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}\rho^{(n)}_{\alpha\beta}(A)
          & =x^n_{\alpha\beta}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:cpsv_fibonacci_open_boundary_operator,def:cpsv_fibonacci_transition_matrix,def:cpsv_fibonacci_boundary_counts}
     A diagonal entry is nonzero exactly when its physical labels form an allowed
-    path from $\alpha$ to $\beta$. Splitting a path at its first physical label
-    shows that the numbers of supported words obey the transition rule determined
-    by $B$, with the same length-zero initial values as $x^n_{\alpha\beta}$.
-    Induction therefore identifies the number of nonzero diagonal entries with
-    $x^n_{\alpha\beta}$. The rank of a diagonal matrix is the number of its nonzero
-    diagonal entries.
+    path of $n$ steps from $\alpha$ to $\beta$. One step from $i$ to $k$ has $B_{ik}$ allowed labels
+    $j$, so there are
+    $(B^n)_{\alpha\beta}$ paths.
 \end{proof}
 
 \begin{lemma}[Fibonacci periodic operator-rank formula]
@@ -546,7 +410,7 @@ leaving the remaining sites unchanged.
         \operatorname{rank}\rho^{(N)}(A)
          & =a_N=x^N_{00}+x^N_{11}
         =\tau_+^{2N}+\tau_-^{2N}.
-        \label{eq:cpsv_fib_periodic_rank}
+        \notag
     \end{align}
 \end{lemma}
 
@@ -576,9 +440,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{thm:cpsv_fibonacci_periodic_rank,thm:cpsv_fibonacci_transition_not_geometric}
-    The operator rank equals $a_N$ at every positive length, while
-    $a_1=3$ and $a_2=7$. A geometric formula would therefore give $r=3$ and
-    $7=3s$, which is impossible in $\N$.
+    The rank is $a_N$, which is not geometric (Lemma~\ref{thm:cpsv_fibonacci_transition_not_geometric}).
 \end{proof}
 
 \begin{lemma}[The Fibonacci boundary tensor is not a strong fixed point]
@@ -597,14 +459,12 @@ leaving the remaining sites unchanged.
     \uses{thm:cpsv_fibonacci_operator_rank_not_geometric,thm:mpdo_strong_rfp_periodic_rank_growth}
     Suppose otherwise, and let $P$ be the positive matrix in the strong
     fixed-point relation. Then, for every $N>0$, the periodic ranks satisfy
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}\rho^{(N)}(A)
          & =\operatorname{rank}\rho^{(1)}(A)
-        \bigl(\operatorname{rank}P\bigr)^{N-1}.
-        \label{eq:cpsv_fib_strong_rfp_rank}
-    \end{align}
-    (\ref{eq:cpsv_fib_strong_rfp_rank}) contradicts the
-    non-geometricity of the Fibonacci periodic ranks.
+        \bigl(\operatorname{rank}P\bigr)^{N-1},
+    \end{align*}
+    contrary to Lemma~\ref{thm:cpsv_fibonacci_operator_rank_not_geometric}.
 \end{proof}
 
 \begin{definition}[Initial-coordinate regroupings]
@@ -634,8 +494,7 @@ leaving the remaining sites unchanged.
          & =\mathcal S\otimes\id_{d^N},
         \notag
     \end{align}
-    using $R_1$ and $R_2$. Thus $N=0$ leaves no spectator site, but the
-    maps still act on a one-site or two-site operator; no empty ring occurs.
+    using $R_1$ and $R_2$.
 \end{definition}
 
 \begin{lemma}[Localized renormalization maps are channels]
@@ -654,12 +513,9 @@ leaving the remaining sites unchanged.
     If $(K_j)_j$ are Kraus operators for $\mathcal T$ with
     $\sum_j K_j^\dagger K_j=I_d$, then the localized map has Kraus operators
     $K_j\otimes I_{d^N}$, and
-    \begin{align}
-        \sum_j(K_j\otimes I_{d^N})^\dagger(K_j\otimes I_{d^N})
-         & =\left(\sum_j K_j^\dagger K_j\right)\otimes I_{d^N}
-        =I_d\otimes I_{d^N}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_j\;\tn{ K_j^\dagger & & | : wire[heavy] \\ K_j & & | : wire[heavy] } = \tn{ | & | : wire[heavy] }. \]
+    \end{tnmath}
     The two regroupings are unitary conjugations and preserve complete
     positivity and the trace. The argument for $\mathcal S$ is identical.
 \end{proof}
@@ -676,14 +532,14 @@ leaving the remaining sites unchanged.
     Suppose that $\mathcal S[M_2(X)]=M_1(X)$ and
     $\mathcal T[M_1(X)]=M_2(X)$ for every virtual operator $X$. Then, for
     every $N$ and $X$,
-    \begin{align}
-        \widehat{\mathcal S}_N[M_{N+2}(X)]
-         & =M_{N+1}(X),
-        \notag          \\
-        \widehat{\mathcal T}_N[M_{N+1}(X)]
-         & =M_{N+2}(X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat{\mathcal S}_N\Bigl[\;\tn[trace]{ M & M & M & \cdots & M & X }\;\Bigr]
+             & = \tn[trace]{ M & M & \cdots & M & X } = M_{N+1}(X), \\
+            \widehat{\mathcal T}_N\Bigl[\;\tn[trace]{ M & M & \cdots & M & X }\;\Bigr]
+             & = \tn[trace]{ M & M & M & \cdots & M & X } = M_{N+2}(X).
+        \end{align*}
+    \end{tnmath}
     In particular, these identities hold for every periodic MPO operator.
     Thus the renormalization channels act on periodic rings of arbitrary
     length \cite[Appendix~C, lines~1333--1341]{Cirac2016MPDO_arXiv}.
@@ -694,32 +550,26 @@ leaving the remaining sites unchanged.
     \uses{lem:phys_close_identity}
     For words $u,v$ on the $N$ spectator sites, write $M^{u,v}$ for their
     virtual word evaluation and write $[Y]^{(r)}_{u,v}$ for the block of an
-    operator $Y$ on the first $r$ sites. Regrouping the first site gives
-    \begin{align}
-        [M_{N+1}(X)]^{(1)}_{u,v}
-         & =M_1(M^{u,v}X).
-        \notag
-    \end{align}
-    Therefore
-    \begin{align}
-        \mathcal T([M_{N+1}(X)]^{(1)}_{u,v})
-         & =M_2(M^{u,v}X)
-        =[M_{N+2}(X)]^{(2)}_{u,v}.
-        \notag
-    \end{align}
+    operator $Y$ on the first $r$ sites. The spectators and the matrix $X$ close
+    the first site,
+    \begin{tnmath}
+        \begin{align*}
+            [M_{N+1}(X)]^{(1)}_{u,v} & = \tn[trace]{ M & M : up[heavy]=u, down[heavy]=v & X } = M_1(M^{u,v}X), \\
+            \mathcal T\bigl([M_{N+1}(X)]^{(1)}_{u,v}\bigr) & = M_2(M^{u,v}X)
+            = \tn[trace]{ M & M & M : up[heavy]=u, down[heavy]=v & X } = [M_{N+2}(X)]^{(2)}_{u,v}.
+        \end{align*}
+    \end{tnmath}
     Equality of all blocks proves the refinement identity. Interchanging
     $M_1$, $M_2$ and using $\mathcal S[M_2(Y)]=M_1(Y)$ proves the coarsening
     identity. Setting $X=1$ and using
     $M_N(1)=\rho^{(N)}(M)$
     (Lemma~\ref{lem:phys_close_identity}) gives the periodic-ring identities
-    \begin{align}
-        \widehat{\mathcal T}_N[\rho^{(N+1)}(M)]
-         & =\rho^{(N+2)}(M),
-        \notag               \\
-        \widehat{\mathcal S}_N[\rho^{(N+2)}(M)]
-         & =\rho^{(N+1)}(M).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat{\mathcal T}_N\Bigl[\;\tn[trace]{ M & M & \cdots & M }\;\Bigr] & = \tn[trace]{ M & M & M & \cdots & M }, \\
+            \widehat{\mathcal S}_N\Bigl[\;\tn[trace]{ M & M & M & \cdots & M }\;\Bigr] & = \tn[trace]{ M & M & \cdots & M }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[One-site positivity at a renormalization fixed point]
@@ -749,11 +599,9 @@ leaving the remaining sites unchanged.
     \uses{def:mps_tensor,def:mpo_tensor}
     An MPS tensor $A=\{A^i\}_{i=0}^{d-1}$ determines an MPO tensor by
     placing $A^i$ on the diagonal in the bra and ket indices:
-    \begin{align}
-        M^{ij} & =\delta_{ij}A^i.
-        \notag
-    \end{align}
-    Equivalently, $M^{ii}=A^i$ and $M^{ij}=0$ for $i\ne j$.
+    \begin{tnmath}
+        \[ M^{ij} = \tn{ \bullet : up=i, right=j \\ A } = \delta_{ij}A^i. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Operator and rank of the diagonal pure-state embedding]
@@ -777,9 +625,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{def:to_mpo_tensor,def:mpo_family,def:mpv}
-    A ket--bra word evaluation vanishes at the first unequal pair of physical
-    labels.  Equal words recover the original MPS word evaluation.  The rank
-    formula follows by counting the nonzero entries of a diagonal matrix.
+    The word $M^{\sigma,\tau}$ is $A^\sigma$ for $\sigma=\tau$ and zero otherwise.
 \end{proof}
 
 \begin{lemma}[Transfer map of the diagonal pure-state embedding]%
@@ -794,10 +640,7 @@ leaving the remaining sites unchanged.
 \begin{proof}
     \leanok
     \uses{def:to_mpo_tensor,def:transfer_map}
-    In the double sum defining $\E_{A^{\mathrm{MPO}}}$, all off-diagonal terms
-    vanish because $M^{ij}=0$ for $i\ne j$, while the diagonal terms are
-    exactly $A^iX(A^i)^\dagger$. Thus only the sum over $i$ remains, which
-    is the defining formula for $\E_A$.
+    $\sum_{i,j}M^{ij}X(M^{ij})^\dagger=\sum_iA^iX(A^i)^\dagger$.
 \end{proof}
 
 \begin{lemma}[Pure-state recovery of transfer-map idempotence]%
@@ -807,19 +650,14 @@ leaving the remaining sites unchanged.
     \uses{def:mps_transfer_idempotence,thm:to_mpo_transfer_map}
     For an MPS tensor $A$, the diagonal MPO embedding has idempotent transfer
     map if and only if the MPS transfer map is idempotent:
-    \begin{align}
-        \E_{A^{\mathrm{MPO}}}\circ\E_{A^{\mathrm{MPO}}}
-        =\E_{A^{\mathrm{MPO}}}
-         & \iff
-        \E_A\circ\E_A=\E_A.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{A^{\mathrm{MPO}}}\circ\E_{A^{\mathrm{MPO}}}=\E_{A^{\mathrm{MPO}}} \qquad\Longleftrightarrow\qquad
+            \tn{ A & A \\ \bar A & \bar A } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mps_transfer_idempotence,thm:to_mpo_transfer_map}
-    Both conditions assert idempotence of the corresponding transfer map.
-    Lemma~\ref{thm:to_mpo_transfer_map} identifies those transfer maps, so
-    the two statements are equivalent.
+    The transfer maps are the same (Lemma~\ref{thm:to_mpo_transfer_map}).
 \end{proof}

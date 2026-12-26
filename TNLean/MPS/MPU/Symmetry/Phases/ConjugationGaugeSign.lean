@@ -156,7 +156,6 @@ theorem TwoSiteStandardFormData.isConjugationCase_iff_sign [NeZero D]
       (IsConjugationCaseII u v ↔
         (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
           -1) := by
-  have : NeZero ℓ := ⟨T.left_pos.ne'⟩
   have : NeZero r := ⟨T.right_pos.ne'⟩
   have hne : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ -1 := by
     intro h

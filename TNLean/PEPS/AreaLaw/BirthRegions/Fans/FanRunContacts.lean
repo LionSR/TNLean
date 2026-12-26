@@ -60,7 +60,6 @@ private theorem whole_common_point (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   have hY : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + 2 ^ ℓ * (z.2 + 1) := by
-    have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   fin_cases s <;> fin_cases t <;> norm_num at hst
   all_goals norm_num at hsa hsb hta htb

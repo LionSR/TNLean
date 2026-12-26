@@ -45,7 +45,7 @@ theorem constraints_isStarProjection (e : E) : IsStarProjection ((constraints E 
   ⟨constraints_isIdempotentElem e, (constraints_positive e).isHermitian⟩
 
 theorem constraints_norm_le (e : E) : ‖(constraints E U d).term e‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (constraints_isStarProjection e)
+  IsStarProjection.norm_le (constraints_isStarProjection e)
 
 omit [NeZero d] in
 theorem constraints_commute (e f : E) :

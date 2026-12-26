@@ -27,48 +27,28 @@ comparable with $u^{\rho_0}$ about every contact mark.
 
 \section{The formal statement}
 
-The formalization proves both halves of the lemma for the actual repair
-stages, with one constant $c_1$ fixed before all data.
+Both cases of the lemma are proved with $c_1=1/112$ for every domain, cut, origin
+and layer width $C_0\ge2$, every stopping scale $S_*$ above an explicit threshold,
+and every lower layer index $k_0\ge50{,}000{,}000$ above an explicit threshold
+depending on $S_*$.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.birthSeparated_of_le}.}
+These are the choices of large $S_*$ and $k_0$ under which the source states
+Lemmas~11.4 and~11.5. The formal statement is therefore Lemma~11.5 with the
+hypotheses of the source; an earlier version assumed the conclusion of
+Lemma~11.4.
 
 \emph{Initial belt tiles.} The closed birth of every initial belt tile of side
 $u=t_k$ has distance at least $c_1u^{\rho_0}$ from the final actual region of
-every primary and of every other initial belt tile with the same label, for
-every domain, cut, origin, layer width $C_0\ge2$, lower layer index
-$k_0\ge50{,}000{,}000$ and stopping scale; these are the standing restrictions
-of the initial construction.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.IsInitialBirthSeparated},
-\leanid{TNLean.PEPS.AreaLaw.Geometry.exists_isInitialBirthSeparated}.} No premise
-is used: near the reference cell the primary and belt closures are finite
+every primary and of every other initial belt tile with the same label.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.isInitialBirthSeparated_birthTemplateSeparationConstant}.}
+Near the reference cell the primary and belt closures are finite
 unions of elementary triangles of one fixed line arrangement, so the finitely
 many local patterns of the source become finitely many pairs of such
 triangles, and the contacts are marks of the cell by the belt construction.
 
-\emph{Replacements.} Its only premise beyond the choice of the stopping scale is
-the conclusion of the uniform repair induction, Lemma~11.4
-(lines~471--485), stated as a separate
-proposition.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.IsRepairBirthSeparated},
-\leanid{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement}.}
-The separation is proved against every other identifier of the same
-generation with the same label, which contains the earlier and peer
-identifiers of the source.
-
-Given that premise, one constant serves both
-halves.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_uniformRepairInductionStatement}.}
-The conclusion of Lemma~11.4 is in turn derived from the conclusion of the
-initial isolated-star lemma, Lemma~11.3 (lines~332--349), for the jointly
-chosen initial stage, so the combined statement also follows from
-that.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_initialIsolatedStars}.}
-
-\section{Resolution}
-
-The conclusion of Lemma~11.3 for the jointly chosen initial stage is now
-proved, with $a_0=1/128$.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.initialIsolatedStarsStatement_holds}.}
-The combined statement therefore holds without premise: one constant $c_1>0$
-and a threshold $T$ serve both halves for every stopping scale $S_*\ge T$,
-every layer width $C_0\ge2$ and every sufficiently large lower layer index
-$k_0\ge50{,}000{,}000$. These are the
-standing choices of large $S_*$ and $k_0$ under which Lemma~11.4 and Lemma~11.5
-are stated in the source.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation}.}
-This is Lemma~11.5 with the source's hypotheses, and the gap is resolved.
+\emph{Replacements.} The separation is proved, with the constant $1/28$, against
+every other identifier of the same generation with the same label, which contains
+the earlier and peer identifiers of the source.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.isRepairBirthSeparated_of_le}.}
+It uses the uniform repair induction, Lemma~11.4 (lines~471--485), proved with
+isolation constant $1/128$.\footnote{\leanid{TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_le}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

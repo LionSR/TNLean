@@ -3,8 +3,7 @@
 
 The exact-kernel assertion following the displayed parent-Hamiltonian formula in
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2031--2037,
-fails for rectangular injective site maps. The correction and its
-relation to genuine parent uniqueness are recorded in
+fails for rectangular injective site maps. The correction is in
 \cite{gap:cpgsv21_injective_parent_reconstruction}.
 
 \begin{lemma}[A positive-dimensional bond with injective site maps]%
@@ -60,19 +59,16 @@ relation to genuine parent uniqueness are recorded in
     Bare inverse-adjoint conjugation gives $L^\dagger HL=0$ on
     $\mathbb C^2\otimes\mathbb C^2$.
     The vector $e_1\otimes e_0$ belongs to its kernel, but lies
-    outside $\operatorname{ran}F$. The bare kernel has dimension four,
-    whereas the intended product-site range has dimension one. Hence
+    outside $\operatorname{ran}F$: the kernel has dimension four and the range
+    dimension one. Hence
     \begin{align*}
         \ker(L^\dagger HL)\ne F(\ker H).
     \end{align*}
-    The example uses a positive bond dimension and genuinely injective
-    tensors. The corrected interaction with its physical reconstruction
-    summand is treated separately.
 \end{lemma}
 
 \begin{proof}\leanok
     The conjugated interaction is zero because $H=0$.
     Every vector in $\operatorname{ran}(A\otimes A)$ has zero
     coefficient at $(1,0)$, whereas $e_1\otimes e_0$ has coefficient
-    one there. Thus it is an additional physical kernel vector.
+    one there.
 \end{proof}

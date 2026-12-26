@@ -11,6 +11,7 @@ public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
@@ -69,20 +70,6 @@ variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   (eG : G ≃ Fin r) (eX : X ≃ Fin s)
   (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
   (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
-
-include hN in
-/-- Group fusion multiplicity spaces have at most one element. -/
-theorem subsingleton_fin_fusion_of_group (a b c : Fin r) :
-    Subsingleton (Fin (N a b c)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
-  split_ifs <;> omega
-
-include hM in
-/-- Group action multiplicity spaces have at most one element. -/
-theorem subsingleton_fin_action_of_group (a : Fin r) (x y : Fin s) :
-    Subsingleton (Fin (M a x y)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eX.apply_symm_apply x, hM]
-  split_ifs <;> omega
 
 /-- The unique index of the fusion channel `g × h → gh`. -/
 def groupFusionIndex (g h : G) {c : Fin r} (hc : c = eG (g * h)) : Fin (N (eG g) (eG h) c) :=
@@ -152,16 +139,16 @@ variable {O : ∀ a, MPOTensor d (χ a)} {A : ∀ x, MPSTensor d (D x)}
     MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
       (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-  (hInjA : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
+  (hNormalA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
   (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
 
-include hF hA hInjA hD hneA in
+include hF hA hNormalA hD hneA in
 /-- The scalar L-symbols do not vanish: the one-entry L matrix is invertible.
 Source: GLM23, `eq:F_symbol2`, "non-zero constants" (line 522). -/
 theorem groupLScalar_ne_zero (x : X) (g h : G) :
     groupLScalar eG eX hN hM WF VA WA x g h ≠ 0 := by
   classical
-  obtain ⟨h₁, -⟩ := actionLMatrix_inverse_of_isInjective VF WF VA WA hF hA hD hInjA hneA
+  obtain ⟨h₁, -⟩ := actionLMatrix_inverse_of_isNormal VF WF VA WA hF hA hD hNormalA hneA
     (eG g) (eG h) (eX x) (eX ((g * h) • x))
   have hQ : Subsingleton (FusionActionMultiplicity N M (eG g) (eG h) (eX x)
       (eX ((g * h) • x))) := by
@@ -180,7 +167,7 @@ theorem groupLScalar_ne_zero (x : X) (g h : G) :
   exact left_ne_zero_of_mul_eq_one h
 
 variable (O A) in
-include hF hA hInjA hD hneA in
+include hF hA hNormalA hD hneA in
 /-- **The coupled pentagon in the group case.** For the group fusion and
 action multiplicities, the multiplicity coupled pentagon reads
 
@@ -189,7 +176,7 @@ action multiplicities, the multiplicity coupled pentagon reads
 Source: GLM23, `coupledpent` (lines 554--562), specialized to the group
 case of lines 640--720. -/
 theorem groupFScalar_mul_groupLScalar
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (x : X) (g h k : G) :
     groupLScalar eG eX hN hM WF VA WA (k • x) g h *
@@ -199,7 +186,7 @@ theorem groupFScalar_mul_groupLScalar
   classical
   have := subsingleton_fin_action_of_group eG eX hM
   have := subsingleton_fin_fusion_of_group eG hN
-  have hp := actionLMatrix_mixed_pentagon O A hInjO hInjA hχ hD hneO hneA VF WF VA WA hF hA
+  have hp := actionLMatrix_mixed_pentagon O A hNormalO hNormalA hχ hD hneO hneA VF WF VA WA hF hA
     (eG g) (eG h) (eG k) (eG (g * h * k)) (eG (h * k)) (eX x) (eX ((g * h * k) • x))
     (eX ((h * k) • x)) (eX (k • x))
     (groupActionIndex eG eX hM g ((h * k) • x) (by rw [← mul_smul, mul_assoc]))
@@ -231,7 +218,7 @@ theorem groupFScalar_mul_groupLScalar
   exact hp
 
 variable (O A) in
-include hF hA hInjA hD hneA in
+include hF hA hNormalA hD hneA in
 /-- **The group specialization of the L- and F-symbols.** For the group
 fusion and action multiplicities, the scalar L entries form a permutation
 two-cochain `F` and the scalar F entries a scalar three-cochain `ω`, and the
@@ -241,7 +228,7 @@ at least one block; its nonvanishing L entries make the F entries nonzero.
 Source: GLM23, `coupledpent`, lines 554--562, and the group case, lines
 640--720. -/
 theorem exists_d₂₃_eq_constCochain_of_group [Nonempty X]
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O) :
     ∃ (F : G × G → PermutationCochains.representation G X ℂˣ) (ω : G × G × G → ℂˣ),
       (∀ x g h, ((PermutationCochains.twoCochainEquiv.symm F x g h : ℂˣ) : ℂ) =
@@ -249,9 +236,9 @@ theorem exists_d₂₃_eq_constCochain_of_group [Nonempty X]
       (∀ g h k, (ω (g, h, k) : ℂ) = groupFScalar eG hN VF WF g h k) ∧
       groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ) F =
         PermutationCochains.constCochain (G := G) (X := X) ω := by
-  have hL := groupLScalar_ne_zero eG eX hN hM VF WF VA WA hF hA hInjA hD hneA
-  have hP := groupFScalar_mul_groupLScalar eG eX hN hM VF WF VA WA O A hF hA hInjA hD hneA
-    hInjO hχ hneO
+  have hL := groupLScalar_ne_zero eG eX hN hM VF WF VA WA hF hA hNormalA hD hneA
+  have hP := groupFScalar_mul_groupLScalar eG eX hN hM VF WF VA WA O A hF hA hNormalA hD hneA
+    hNormalO hχ hneO
   have hω : ∀ g h k, groupFScalar eG hN VF WF g h k ≠ 0 := by
     intro g h k hzero
     obtain ⟨x⟩ := ‹Nonempty X›
@@ -271,14 +258,14 @@ theorem exists_d₂₃_eq_constCochain_of_group [Nonempty X]
   ring
 
 variable (O A) in
-include hM hF hA hInjA hD hneA in
+include hM hF hA hNormalA hD hneA in
 /-- **The group case of the single-block obstruction.** If some state
 block is fixed by the whole group, in particular if the state has a single
-injective block acted on without multiplicity, then the scalar F-symbol of
+normal block acted on without multiplicity, then the scalar F-symbol of
 the exact fusion maps is a three-coboundary: the MPO symmetry is
 non-anomalous. Source: GLM23, lines 607--636; arXiv:2502.20257, line 1925. -/
 theorem isMulCoboundary₃_of_group_of_forall_smul_eq
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (x : X) (hfix : ∀ g : G, g • x = x) :
     ∃ ω : G × G × G → ℂˣ,
@@ -286,7 +273,7 @@ theorem isMulCoboundary₃_of_group_of_forall_smul_eq
       groupCohomology.IsMulCoboundary₃ ω := by
   have : Nonempty X := ⟨x⟩
   obtain ⟨F, ω, -, hω, hFω⟩ := exists_d₂₃_eq_constCochain_of_group eG eX hN hM VF WF VA WA
-    O A hF hA hInjA hD hneA hInjO hχ hneO
+    O A hF hA hNormalA hD hneA hNormalO hχ hneO
   exact ⟨ω, hω, PermutationCochains.isMulCoboundary₃_of_d₂₃_eq_const_of_forall_smul_eq
     hFω x hfix⟩
 

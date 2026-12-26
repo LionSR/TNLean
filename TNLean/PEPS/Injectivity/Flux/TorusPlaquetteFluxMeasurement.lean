@@ -11,7 +11,7 @@ public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Detecting a flux class on four original torus spins
@@ -51,7 +51,7 @@ open ManyBody (Edge)
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -78,7 +78,7 @@ theorem torusPlaquetteRegion_card (v : X) : (torusPlaquetteRegion v).card = 4 :=
   simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support,
     hx, hy, Ne.symm hx, Ne.symm hy]
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
+omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem zmod_ne_add_two {n : ℕ} (hn : 2 < n) (x : ZMod n) : x ≠ x + 2 ∧ x + 1 ≠ x + 2 := by
   have h (k : ℕ) (hk : k < 2) : ((k : ℕ) : ZMod n) ≠ ((2 : ℕ) : ZMod n) := by
     rw [Ne, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (show k < n by omega),

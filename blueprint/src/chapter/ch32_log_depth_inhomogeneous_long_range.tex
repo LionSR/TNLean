@@ -1,6 +1,15 @@
 \section{Inhomogeneous long-range correlated states}
 \label{sec:ldp_inhomogeneous_long_range}
 
+\begin{tntensors}
+    \tndeclare{X_0,X_1,X_{M-1}}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j^0,\omega_j^{M-2},\omega_j^{M-1}}{matrix, orange}
+    \tndeclare{\Omega_0,\Omega_1,\Omega_k,\Omega_{M-1},\Omega_0^j,\Omega_0^i,\Omega_1^j,\Omega_1^i}{matrix, orange}
+    \tndeclare{W_0,W_1,W_k,W_{M-1},E_
+{\ell_0},E_{\ell_1},E_{\ell_2},E_{\ell_{m-1}}}{mps, yellow, up[heavy]}
+    \tndeclare{R^i,R^j}{mps, gray, up[heavy]}                              % a merged block
+\end{tntensors}
+
 The concluding sentence of the paragraph ``Long-range MPS using measurements''
 in~\cite{Malz2024Preparation} extends the construction to inhomogeneous
 long-range correlated matrix product states by comparison with the short-range
@@ -24,60 +33,19 @@ the length needed to hold the two bond indices of a block. How the depth depends
 conditions imply the approximation, is discussed
 in~\cite{gap:mswc24_inhomogeneous_long_range}.
 
-\begin{lemma}[Isometric extensions with a chosen register size]
-    \label{lem:ldp_isometric_extension_encoding}
-    \lean{MPSPreparation.exists_blockUnitary_isometricExtension_of_encoding}
-    \leanok
-    \uses{lem:ldp_projector_basis,lem:ldp_block_unitary_gate,thm:ldp_sequential_factorization_partial}
-    Let $D\ge1$, $r\ge1$ and $d\ge1$, and encode the $D$ bond indices
-    injectively in $r$ sites of dimension $d$. There is $C$, depending only on
-    these dimensions and the encoding, such that every chain of $q\ge3r$
-    tensors of bond dimension $D$ has a unitary $U$ on its $q$ sites and an
-    isometry $X\colon\C^{D^2}\to\C^{d^q}$ satisfying $X\Pi=V$ for the
-    blocked polar factor $V$ and its initial projection $\Pi$. The unitary
-    sends the encoded input $\ket{l,0\cdots0,r'}$ to $X\ket{l,r'}$ and is
-    a product of at most $Cq$ gates on neighbouring sites.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Diagonalize $\Pi=T\Lambda T^\dagger$ by Lemma~\ref{lem:ldp_projector_basis},
-    factor the first $\operatorname{rank}\Pi$ columns of $VT$ sequentially by
-    Lemma~\ref{thm:ldp_sequential_factorization_partial}, and apply $T^\dagger$
-    on the input registers using Lemma~\ref{lem:ldp_block_unitary_gate}. The
-    unused columns of the resulting unitary complete $V$ to an isometry.
-\end{proof}
-
-\begin{lemma}[Linearity and overlap under isometric extensions]
-    \label{lem:ldp_inhomogeneous_long_range_overlap}
+\begin{lemma}[Linearity of the block operator]
+    \label{lem:ldp_inhomogeneous_long_range_linear}
     \lean{MPSPreparation.blockMatVector_zero,
         MPSPreparation.blockMatVector_add,
-        MPSPreparation.blockMatVector_sum,
-        MPSPreparation.inner_blockMatVector_normalizedChainState}
+        MPSPreparation.blockMatVector_sum}
     \leanok
-    \uses{thm:ldp_chain_state_eq_pos,thm:ldp_chain_block_iso_inner,thm:ldp_isometric_extension_overlap}
-    The tensor-product block operator $\bigotimes_{k=0}^{M-1}X_k$ is linear on
-    the bond-pair space (preserving zero, binary sums, and finite sums).
-    Let $\ket\phi$ be the state of an inhomogeneous chain cut into $M$ blocks,
-    with blocked polar decompositions $B_k=V_kP_k$, initial projections
-    $\Pi_k=V_k^\dagger V_k$ and positive-part state $\ket{\phi_{\rm pos}}$.
-    For isometries $X_k$ satisfying $X_k\Pi_k=V_k$ and every vector $\ket\Omega$
-    on the bond-pair spaces,
-    \begin{align}
-        \left\langle\left(\bigotimes_{k=0}^{M-1}X_k\right)\Omega,
-        \frac{\phi}{\|\phi\|}\right\rangle
-        =\left\langle\Omega,
-        \frac{\phi_{\rm pos}}{\|\phi_{\rm pos}\|}\right\rangle.
-        \label{eq:ldp_inhomogeneous_long_range_overlap}
-    \end{align}
-    Division by the norm of the zero vector is read as the zero vector.
+    \uses{thm:ldp_isometric_extension_overlap}
+    The operator $\bigotimes_{k=0}^{M-1}X_k$ is linear on
+    the bond-pair space.
 \end{lemma}
 \begin{proof}
     \leanok
-    Linearity follows entrywise from the definition of the block tensor product.
-    Since $\Pi_kP_k=P_k$, one has $X_kP_k=V_kP_k=B_k$ and hence
-    $\phi=(\bigotimes_{k=0}^{M-1}X_k)\phi_{\rm pos}$ by
-    Lemma~\ref{thm:ldp_isometric_extension_overlap}. Isometries preserve norms
-    and inner products, giving (\ref{eq:ldp_inhomogeneous_long_range_overlap}).
+    This follows entrywise from the definition of the block tensor product.
 \end{proof}
 
 \begin{lemma}[Norm of a coherent sum of inhomogeneous pair products]
@@ -90,8 +58,9 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Regrouping the bond indices gives
-    $\langle\bigotimes_{k=0}^{M-1}\omega_i^k,\bigotimes_{k=0}^{M-1}\omega_j^k\rangle
+    Bond by bond,
+    $\langle
+\bigotimes_{k=0}^{M-1}\omega_i^k,\bigotimes_{k=0}^{M-1}\omega_j^k\rangle
         =\prod_{k=0}^{M-1}\langle\omega_i^k,\omega_j^k\rangle=\delta_{ij}$.
     Therefore $\|\Omega'\|^2=\sum_{j=0}^{b-1}|\alpha_j|^2=1$.
 \end{proof}
@@ -100,8 +69,8 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     \label{lem:ldp_inhomogeneous_long_range_long_blocks}
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_of_long_blocks}
     \leanok
-    \uses{lem:ldp_isometric_extension_encoding,thm:ldp_window_ghz_measurement,
-        lem:ldp_inhomogeneous_long_range_overlap}
+    \uses{thm:ldp_isometric_extension_unitary,thm:ldp_window_ghz_measurement,
+        lem:ldp_inhomogeneous_long_range_linear}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There are $C$ and $L_0$ depending
     only on $d,D,b$ with the following property. Cut a ring of $N\ge1$ sites
     into $M\ge1$ consecutive blocks with $L_0\le\ell_k\le L$, and let $A$
@@ -120,9 +89,15 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     Lemma~\ref{thm:ldp_window_ghz_measurement}. On window $k$, orthonormality
     allows a unitary sending the encoded label $j$ to $\omega_j^k$. Apply these
     unitaries in parallel and then the block unitaries implementing $X_k$ from
-    Lemma~\ref{lem:ldp_isometric_extension_encoding}. The same block unitaries
-    act on every label, preserving the amplitudes by linearity
-    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}). The three depths
+    Lemma~\ref{thm:ldp_isometric_extension_unitary}, which are the same for all
+    labels. By linearity
+    (Lemma~\ref{lem:ldp_inhomogeneous_long_range_linear}) the result is
+    \begin{tnmath}
+        \[ \ket\psi = \sum_{j=0}^{b-1}\alpha_j\;
+            \tn[trace]{ & X_0 & & & X_1 & & & & X_{M-1} & \\
+                \omega_j^{M-1} & \lrcorner & \llcorner & \omega_j^0 & \lrcorner & \llcorner & \cdots & \omega_j^{M-2} & \lrcorner & \llcorner } \]
+    \end{tnmath}
+    The three depths
     are bounded by $C_gL$, $K_w$ and $C_bL$, independently of $N$ and $M$.
 \end{proof}
 
@@ -148,13 +123,15 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
               $\sigma\mapsto E_{\ell_k}(\sigma)Z_k$.
         \item For matrices $W_k\colon\C^{D^2}\to\C^{d^{\ell_k}}$ and pairs
               $\omega^k$,
-              \begin{align*}
-                  \Bigl\langle\sigma\Bigm|\Bigl(\bigotimes_{k=0}^{M-1}W_k\Bigr)
-                  \bigotimes_{k=0}^{M-1}\omega^k\Bigr\rangle
-                  =\tr\prod_{k=0}^{M-1}W_k(\sigma_k)\Omega_k,
-              \end{align*}
-              where $W_k(\sigma_k)_{lr'}=\langle\sigma_k|W_k|l,r'\rangle$ and
-              $(\Omega_k)_{r'l}=\omega^k(r',l)$.
+              \begin{tnmath}
+                  \begin{gather*}
+                      \Bigl\langle\sigma\Bigm|\Bigl(\bigotimes_{k=0}^{M-1}W_k\Bigr)
+                      \bigotimes_{k=0}^{M-1}\omega^k\Bigr\rangle
+                       = \tn[trace]{ W_0 : up=\sigma_0 & \Omega_0 & W_1 : up=\sigma_1 & \Omega_1 & \cdots & W_{M-1} : up=\sigma_{M-1} & \Omega_{M-1} }, \\
+                      \tn{ W_k : up=\sigma_k, left=l, right=r' } = \langle\sigma_k|W_k|l,r'\rangle, \qquad
+                      \tn{ \Omega_k : left=r', right=l } = \omega^k(r',l).
+                  \end{gather*}
+              \end{tnmath}
         \item If consecutive blocks are merged, the blocked tensor of a merged
               block is the ordered product of the blocked tensors of its blocks.
     \end{enumerate}
@@ -175,19 +152,25 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     Let $m\ge2$ and let $\Omega_a^j$, for $0\le a<m-1$ and $0\le j<b$, be
     $D\times D$ matrices with
     $\tr\bigl((\Omega_a^i)^\dagger\Omega_a^j\bigr)=\delta_{ij}$. For block
-    lengths $\ell_a\ge2r$ put
-    $R^j(\sigma)=E_{\ell_0}(\sigma_0)\Omega_0^jE_{\ell_1}(\sigma_1)\Omega_1^j
-        \cdots E_{\ell_{m-1}}(\sigma_{m-1})$. Then
-    \begin{align*}
-        \sum_\sigma\overline{R^i(\sigma)_{lr}}\,R^j(\sigma)_{l'r'}
-        =\delta_{ij}\delta_{ll'}\delta_{rr'}.
-    \end{align*}
+    lengths $\ell_a\ge2r$,
+    \begin{tnmath}
+        \[ \tn{ R^j } = \tn{ E_{\ell_0} & \Omega_0^j & E_{\ell_1} & \Omega_1^j & \cdots & E_{\ell_{m-1}} }
+            \qquad\Longrightarrow\qquad
+            \tn{ R^j \\ \bar R^i } = \delta_{ij}\, \tn{ ) & ( \\ & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The entries of each $E_{\ell_a}$ are orthonormal, since distinct pairs of
-    bond indices are placed as distinct configurations. Summing over the first
-    block forces equal left indices and equal indices at the first cut, and the
-    first pair contributes $\delta_{ij}$. Induct on $m$.
+    bond indices are placed as distinct configurations. Hence, for $m=3$,
+    \begin{tnmath}
+        \begin{align*}
+             & \tn{ E_{\ell_0} & \Omega_0^j & E_{\ell_1} & \Omega_1^j & E_{\ell_2} \\
+                \bar E_{\ell_0} & \bar\Omega_0^i & \bar E_{\ell_1} & \bar\Omega_1^i & \bar E_{\ell_2} } \\
+             & \qquad = \tn{ ) & ( & \Omega_0^j & ) & ( & \Omega_1^j & ) & ( \\ & & \bar\Omega_0^i & & & \bar\Omega_1^i & & }
+            = \delta_{ij}\, \tn{ ) & ( \\ & }
+        \end{align*}
+    \end{tnmath}
+    and the general case follows by induction on $m$.
 \end{proof}
 
 \begin{lemma}[One-round preparation from coherent products of inhomogeneous pairs]
@@ -195,9 +178,9 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange}
     \leanok
     \uses{lem:ldp_inhomogeneous_long_range_long_blocks,lem:ldp_placed_pairs_chain,
-        lem:ldp_merged_blocks_orthonormal,lem:ldp_isometric_extension_two_mul,
-        lem:ldp_optimal_block_threshold,
-        lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm,
+        lem:ldp_merged_blocks_orthonormal,thm:ldp_isometric_extension_unitary,
+        thm:ldp_isometric_extension_depth,
+        thm:ldp_isometric_extension_overlap,lem:ldp_inhomogeneous_long_range_norm,
         thm:ldp_inhomogeneous_exact}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There is $C$ depending only on $d,D,b$
     with the following property. Cut a ring of $N\ge1$ sites into $M\ge1$
@@ -209,12 +192,12 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
     state by one measurement round followed by a local unitary circuit of total
     depth at most $CL$. Its overlap with the normalized chain state is
-    (\ref{eq:ldp_inhomogeneous_long_range_overlap}) with $\Omega=\Omega'$.
+    (\ref{eq:ldp_isometric_extension_overlap}) with $\Omega=\Omega'$.
     No blocked tensor is assumed injective.
 \end{lemma}
 \begin{proof}\leanok
     Let $D\ge2$ and encode the bond indices in $r=\lceil\log_dD\rceil$ sites.
-    By Lemma~\ref{lem:ldp_isometric_extension_two_mul}, every block of $q\ge2r$
+    By Lemma~\ref{thm:ldp_isometric_extension_unitary}, every block of $q\ge2r$
     sites has a unitary of at most $C_bq$ gates on neighbouring sites which
     sends the placed input $\ket{l,0\cdots0,r'}$ to $X_k\ket{l,r'}$. It
     remains to prepare the placed state
@@ -246,7 +229,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     depth $O(L)$.
 
     For $D=1$ the pairs span one dimension and $\psi$ is a product state by
-    Lemma~\ref{lem:ldp_optimal_block_threshold}. The norm and the overlap follow from
+    Lemma~\ref{thm:ldp_isometric_extension_depth}. The norm and the overlap follow from
     Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm}
-    and~\ref{lem:ldp_inhomogeneous_long_range_overlap}.
+    and~\ref{thm:ldp_isometric_extension_overlap}.
 \end{proof}

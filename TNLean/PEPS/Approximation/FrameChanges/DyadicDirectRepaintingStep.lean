@@ -79,8 +79,8 @@ open EncodedFrame Matrix QuantumCircuit.Party
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
 
-/-- **The direct repainting of a block as one gate.** In the setting of
-`exists_directRepainting_planeConditions`, suppose moreover that every hole and every patch has
+/-- **The direct repainting of a block as one gate.** In the setting
+`DirectRepaintingSetting`, suppose moreover that every hole and every patch has
 at most `C L^c` cylinder terms and error at most `L^{-60}` on `Ω`, with `‖Ω‖ ≤ 1`, and that `b` is
 at least `18` and the number `(2 (n / 2 + 2 r + u) / u + 1)²` of net
 patches. There is a set of at most `18` parties, those of the labels of the nine blocks around `S`,
@@ -93,23 +93,10 @@ reference-vector error at most `(2b + 1) L^{-20}`.
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
 theorem directRepainting_step [NeZero q] [Fintype Party] [DecidableEq Party]
-    {n r u : ℝ} (hn : 0 < n) (hr : 0 < r)
-    (hu : 0 < u) (hsep : 3 * u + 4 * r < n) {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ}
-    (hlab : ∀ Q, Q ≠ S → lab' Q = lab Q) {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ}
-    (hg : IsDisplacedReading g (blockGuide n lab) v)
-    (hg' : IsDisplacedReading g' (blockGuide n lab') v) (own : κ → Party) (ph : κ)
-    (rank : κ → ℕ) {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hV' : ∀ c ∈ V', IsTrueVertex g' c)
-    (hVc : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g c → c ∈ V)
-    (hVc' : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g' c → c ∈ V')
-    (hVV' : ∀ c ∉ squareCorners n S, (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (htwo : HasTwoOwnerFootprints g (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g c} r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g' (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g' c} r (2 * u))
+    {n r u : ℝ} {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ} {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ}
+    {V V' : Finset (ℝ × ℝ)} {hole patch : ℝ × ℝ → SquarePatch pos q}
+    (hS : DirectRepaintingSetting n r u lab lab' S v g g' V V' hole patch) (own : κ → Party)
+    (ph : κ) (rank : κ → ℕ)
     (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
     (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
     {C c b L : ℕ} (hL : 1 ≤ L) (hcardHole : ∀ z, Fintype.card (hole z).Tag ≤ C * L ^ c)
@@ -124,8 +111,7 @@ theorem directRepainting_step [NeZero q] [Fintype Party] [DecidableEq Party]
         (guideFrame pos q g' own ph rank V' hole hpV') ↑P (2 * b)
         (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   obtain ⟨G, hG, ho, hn', how, hph, hrk, hho, hhn, hpt, hUA, hUA', hA, hA', hN, hP, -,
-    hdesc⟩ := exists_directRepainting_planeConditions (Party := Party) hn hr hu hsep hlab hg hg'
-      own ph rank hV hV' hVc hVc' hVV' hole patch hhole hpatch htwo htwo'
+    hdesc⟩ := exists_directRepainting_planeConditions (Party := Party) hS own ph rank
   subst ho hn' how hph hrk hho hpt
   have H := hG.hasFrameChange (C := C)
     (c := c) (b := b) hL (fun a _ => hhn ▸ hcardHole a) (fun z _ => hcardPatch z)
@@ -181,7 +167,6 @@ noncomputable def directRepaintingRatio (K₀ ε₀ : ℝ) : ℝ := min (ε₀ /
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 559–563. -/
 theorem directRepaintingRatio_pos (K₀ : ℝ) {ε₀ : ℝ} (hε : 0 < ε₀) :
     0 < directRepaintingRatio K₀ ε₀ := by
-  have : 0 < ε₀ / max K₀ 1 := div_pos hε (lt_of_lt_of_le one_pos (le_max_right _ _))
   unfold directRepaintingRatio
   positivity
 
@@ -266,11 +251,12 @@ theorem directRepainting_step_of_protocolSeparations [NeZero q] [Fintype Party] 
         (rewriteGateBound C c (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
         ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   obtain ⟨hr, hu, -, hsep, hb⟩ := hs.direct n hn
-  exact directRepainting_step hn hr hu hsep hlab hg hg' own ph rank hV hV' hVc
-    hVc' hVV' hole
-    patch hhole hpatch (hm.hasTwoOwnerFootprints hv hn hs.t_pos hK lab S hg)
-    (hm.hasTwoOwnerFootprints hv hn hs.t_pos hK lab' S hg') hpV hpV' hL hcardHole hcardPatch hb
-    (by exact_mod_cast hs.eighteen_le) hΩ hεpatch hεhole
+  exact directRepainting_step
+    ⟨hn, hr, hu, hsep, hlab, hg, hg', hV, hV', hVc, hVc', hVV', hhole, hpatch,
+      hm.hasTwoOwnerFootprints hv hn hs.t_pos hK lab S hg,
+      hm.hasTwoOwnerFootprints hv hn hs.t_pos hK lab' S hg'⟩
+    own ph rank hpV hpV' hL hcardHole hcardPatch hb (by exact_mod_cast hs.eighteen_le) hΩ hεpatch
+    hεhole
 
 end TNLean.PEPS.Approximation
 end

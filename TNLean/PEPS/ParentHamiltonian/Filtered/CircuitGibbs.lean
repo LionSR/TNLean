@@ -73,7 +73,7 @@ theorem smul_one_le_localFilter (hβ : 0 ≤ β) (hΦ : ∀ i, (Φ.term i).IsHer
       have h2 : ‖‖Φ.term i‖ • (1 : Matrix (V → Fin d) (V → Fin d) ℂ)‖ ≤ 1 := by
         rw [norm_smul, norm_norm]
         exact (mul_le_of_le_one_right (norm_nonneg _)
-          (IsStarProjection.norm_le _ (.one _))).trans (hΦ1 i)
+          (IsStarProjection.norm_le (.one _))).trans (hΦ1 i)
       linarith [hΦ1 i]
     nlinarith
 

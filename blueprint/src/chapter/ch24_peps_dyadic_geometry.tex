@@ -2,36 +2,28 @@
 \label{sec:peps_dyadic_geometry}
 This section treats the geometric part of~\cite[Section~7]{OpenAI2026PolynomialPEPS},
 September 24, 2026, \texttt{06-geometry.tex}: the bands along the edges of a
-repainted dyadic square, the angular separation of~\cite[Lemma~7.2]{OpenAI2026PolynomialPEPS}
-(lines 254--319), the point-treatment estimates (lines 357--415), the absence of
-changed true vertices in the bulk operations and the tags (lines 375--398 and
-610--631), and parts of the geometry of the small-patch covers, of the direct
-repaintings and of the hole resizings (lines 341--351 and 447--533), and the counts of the padded
-dyadic hierarchy behind items 1--3
+repainted dyadic square and their angular separation~\cite[Lemma~7.2]{OpenAI2026PolynomialPEPS}
+(lines 254--319), the point treatments (lines 357--415), the true vertices and the tags (lines 375--398 and
+610--631), the small-patch covers, direct repaintings and hole resizings (lines 341--351 and 447--533), and the counts
+of the padded dyadic hierarchy behind items 1--3
 of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS} (lines 12--53 and 633--652).
-The protocol of Proposition~7.1 itself, whose changes are implemented by the
-information estimate and the contraction gates of the earlier sections, is not
-treated here.
 
-The clearance estimates are first proved for every guide with the properties that
-the proof of Lemma~7.2 uses: the normal word of the operation on the band
-$\{-8<x<2\}$ and no change off it, the label $A$ on the open square, and the label
-$C$ on the exterior band $\{-8<x<0\}$. The schedule of guides is then constructed,
-these properties are derived from the disjointness of the bands, and the estimates
-are moved to every square of the hierarchy. This gives
-Lemma~\ref{thm:peps_dyadic_angular_separation}, which is Lemma~7.2 for the
-labellings that the schedule specifies; Lemma~7.2 for the guides sampled under the
-source's tie convention is Theorem~\ref{thm:peps_dyadic_angular_separation_sampled}. A guide of the
-source is a partition of the plane into open chambers, with labels on boundaries
-sampled after one small generic displacement; here a guide is a labelling of the
+A guide of the source is a partition of the plane into open chambers, with labels on boundaries
+sampled after one small generic displacement. Here a guide is a labelling of the
 whole plane, and two labellings that agree off finitely many interface curves
-represent the same guide. The source's sampled guides are identified with readings
-of these labellings in Lemma~\ref{lem:peps_dyadic_chamber_sampling}. The earlier scope
-restriction and this convention are recorded
-in~\cite{gap:openai26_dyadic_geometry_guide_properties}. Distances are sup
-distances in the plane, and labels are elements of an arbitrary set; the labels
-$A$, $B$, $C$ below are permitted to coincide.
+represent the same guide~\cite{gap:openai26_dyadic_geometry_guide_properties}.
+Lemma~\ref{thm:peps_dyadic_angular_separation} is Lemma~7.2 for these labellings and
+Theorem~\ref{thm:peps_dyadic_angular_separation_sampled} is Lemma~7.2 for the sampled guides, which
+Lemma~\ref{lem:peps_dyadic_chamber_sampling} identifies with readings of the labellings.
+Distances are sup distances in the plane, and labels are elements of an arbitrary set; the labels
+$A$, $B$, $C$ below may coincide.
 
+\begin{tntensors}
+    \tndefine{\band}[4]{ : face, #4 \face (#1,2.3-2.3*#3)..(#2,3.3-2.3*#3) }
+    \tndefine{\inA}[3]{ \band{#1}{#2}{#3}{orange} \\ A : text \at ((#1+#2)/2,2.8-2.3*#3) }
+    \tndefine{\inB}[3]{ \band{#1}{#2}{#3}{blue} \\ B : text \at ((#1+#2)/2,2.8-2.3*#3) }
+    \tndefine{\inC}[3]{ \band{#1}{#2}{#3}{gray} \\ C : text \at ((#1+#2)/2,2.8-2.3*#3) }
+\end{tntensors}
 \begin{definition}[Edge coordinates, bands and the lens]
     \label{def:peps_dyadic_edge_band}
     \lean{TNLean.PEPS.Approximation.SquareEdge, TNLean.PEPS.Approximation.bandWidth, TNLean.PEPS.Approximation.edgeBand, TNLean.PEPS.Approximation.closedEdgeBand, TNLean.PEPS.Approximation.bandCoord, TNLean.PEPS.Approximation.edgeLens, TNLean.PEPS.Approximation.edgeNeighbor, TNLean.PEPS.Approximation.edgeMarkDist, TNLean.PEPS.Approximation.cornerMarkDist}
@@ -48,7 +40,14 @@ $A$, $B$, $C$ below are permitted to coincide.
     $\alpha w(s)\le d\le\beta w(s)$. The lens of the edge is the band
     $Y=\{-7<x<-7/2\}$, and the exterior neighboring square is
     $\{0<s<n,\ -n<d<0\}$. For a point $y$, $d_{\mathcal V}(y)$ is its distance from
-    the two endpoints of the edge, or from the four corners of $S$.
+    the two endpoints of the edge, or from the four corners of $S$. With the width $w(s)$ magnified, the band
+    $\{-8<x<2\}$ of the edge below $S$ is
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, gray, pale \face (0,0), (5,-3.6), (10,0), (5,.9) \\ : face, red \face (0,0), (5,-3.15), (10,0), (5,-1.575) \\
+            \wire (0,1.9), (0,0) : gray \\ \wire (10,1.9), (10,0) : gray \\ \wire (0,0), (10,0) : heavy \\ : point, red, size=.6 \at (0,0) \\ : point, red, size=.6 \at (10,0) \\
+            Y : text \at (5,-2.35) \\ S : text \at (9.2,1.5) \\ {x=2} : text, scale=.8 \at (5,1.25) \\ {x=-\tfrac72} : text, scale=.8 \at (5,-1.05) \\ {x=-7} : text, scale=.8 \at (7.9,-2) \\ {x=-8} : text, scale=.8 \at (5,-3.95) \\ {x=0} : note, right \on (10,0) \\
+            d : arrow, left \on (1.6,0)..(1.6,1.5) \\ s : arrow, below \on (0,-4.6)..(3,-4.6) \\ n : arrow, <->, below \on (0,-5.4)..(10,-5.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Disjointness of the edge bands]
@@ -90,19 +89,23 @@ $A$, $B$, $C$ below are permitted to coincide.
         C\mid B\mid A\mid C\mid A\mid B\mid C\quad\text{at } -6,-5,-4,-3,-2,-1.
         \label{eq:pdg_aux_word}
     \end{align}
-    Exchanging on the lens $Y=\{-7<x<-7/2\}$ gives the main word
-    $C\mid B\mid A\mid C\mid A\mid B$ at $-6,-5,-4,0,1$. Then $C$ on $(-4,0)$
-    dies into $A$, $A$ on $(-5,1)$ dies into $B$, $C$ is born on $(-3,0)$, and
-    $B$ on $(-6,-3)$ dies into $C$, leaving $C\mid B$ at $0$. Each of these seven
+    Exchanging on the lens $Y=\{-7<x<-7/2\}$ and four main steps, rows (3)--(7) below, leave $C\mid B$ at $0$. Each of these seven
     births and deaths changes its word only on a closed interval
     $[\alpha,\beta]$, and its surrounding word (before a birth, after a death) is
     constant on $(\alpha',\beta')\subset(-8,2)$ with
-    $\alpha'\le\alpha-1/2$ and $\beta+1/2\le\beta'$. The seven normal words are
-    drawn below at fixed $0<s<n$ over $-8\le x\le2$: row~(1) is the starting main
-    word, row~(2) the auxiliary word~(\ref{eq:pdg_aux_word}) with the lens $Y$,
-    row~(3) the main word after the exchange, and rows~(4)--(7) the main words
-    after the four steps on $(-4,0)$, $(-5,1)$, $(-3,0)$, and $(-6,-3)$.
-    \input{figures/peps_dyadic_normal_words}
+    $\alpha'\le\alpha-1/2$ and $\beta+1/2\le\beta'$. The normal words at fixed $0<s<n$ over $-8\le x\le2$ are
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ {k} : text, scale=.7 \at (k,1.6) \for k=-6..1 \\ x : text, scale=.7 \at (2,1.6) \\ {(k)} : text \at (-9,2.8-2.3*k) \for k=1..7 \\
+            \inC{-8}{0}{1} \\ \inA{0}{1}{1} \\ \inB{1}{2}{1} \\ "main sheet" : note, right \on (2,.5) \\
+            \inC{-8}{-6}{2} \\ \inB{-6}{-5}{2} \\ \inA{-5}{-4}{2} \\ \inC{-4}{-3}{2} \\ \inA{-3}{-2}{2} \\ \inB{-2}{-1}{2} \\ \inC{-1}{2}{2} \\ "auxiliary sheet" : note, right \on (2,-1.8) \\
+            Y : brace, red, below, pad=0 \on (-7,-2.3)..(-3.5,-2.3) \\
+            \inC{-8}{-6}{3} \\ \inB{-6}{-5}{3} \\ \inA{-5}{-4}{3} \\ \inC{-4}{0}{3} \\ \inA{0}{1}{3} \\ \inB{1}{2}{3} \\ "after the exchange on $Y$" : note, right \on (2,-4.1) \\
+            \inC{-8}{-6}{4} \\ \inB{-6}{-5}{4} \\ \inA{-5}{1}{4} \\ \inB{1}{2}{4} \\ "$C$ on $(-4,0)$ died" : note, right \on (2,-6.4) \\
+            \inC{-8}{-6}{5} \\ \inB{-6}{2}{5} \\ "$A$ on $(-5,1)$ died" : note, right \on (2,-8.7) \\
+            \inC{-8}{-6}{6} \\ \inB{-6}{-3}{6} \\ \inC{-3}{0}{6} \\ \inB{0}{2}{6} \\ "$C$ on $(-3,0)$ was born" : note, right \on (2,-11) \\
+            \inC{-8}{0}{7} \\ \inB{0}{2}{7} \\ "$B$ on $(-6,-3)$ died" : note, right \on (2,-13.3) \\
+            \wire (0,1.2), (0,-14) : dashes \\ \partial S : note, below \on (0,-14) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The lens exchange produces the main word]
@@ -147,15 +150,18 @@ $A$, $B$, $C$ below are permitted to coincide.
     Let $R\subset(0,n)^2$ be the central region where $x>1$ for all four edges, and let
     $f$ be a labelling equal to $A$ on $(0,n)^2$. For every $y\in\overline R$ and
     every $z$ with $f(z)\ne A$,
-    \begin{align}
+    \begin{align*}
         |y-z|\ge a_0\min\{n,d_{\mathcal V}(y)\},
-        \label{eq:pdg_central}
-    \end{align}
+    \end{align*}
     where $\mathcal V$ is the set of corners of $S$ and $a_0=1/5000$
     (\cite[Lemma~7.2]{OpenAI2026PolynomialPEPS}).
-    The guide after the central birth is sketched below, with the bands
-    $\{0<x<1\}$ and their corner taperings magnified and $\mathcal V$ marked by dots.
-    \input{figures/peps_dyadic_central_clearance}
+    The guide after the central birth, with $w(s)$ magnified and $\mathcal V$ in red, is
+    \begin{tnmath}
+        \[ \graph[let={p(k)=(4*cos(90*k+45)*1.4142,4*sin(90*k+45)*1.4142), q(k)=(2.8*cos(90*k),2.8*sin(90*k))}]{
+            : face, orange \face p(k), p(k+1), q(k+1) \for k=0..3 \\ : face, blue \face {p(k), q(k+1) \for k=0..3} \\ : point, red \at p(k) \for k=0..3 \\
+            R : text \at (0,1) \\ B : text \at (0,0) \\ A : text \at (90*k:3.4) \for k=0..3 \\ C_e : text \at (90*k:4.7) \for k=0..3 \\
+            "$x=1$" : note, right \on (3.4,2) \\ "$x=0$" : note, right \on (4,-2) \\ s : arrow, below \on (-4,-5.4)..(4,-5.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -281,8 +287,17 @@ $A$, $B$, $C$ below are permitted to coincide.
     guides back by $(nr,ns)$. During the pass to level $n$, each already repainted
     block of the root square carries its new label, each remaining root-square
     block carries the label of its parent $2n$-block, and every block outside the
-    root square carries the placeholder $\ast$.
-    \input{figures/peps_dyadic_block_guide}
+    root square carries the placeholder $\ast$. For a root square of side $4n$ after its first
+    $2n$-block (blue), with $S$ the orange block, $A=A_2$ and $C_e$ is
+    $B_2$, $A_2$, $A_2$, $\ast$ to the left, to the right, below and above:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..1, y=2..3 \\ : face, orange \face (2,3)..(3,4) \\
+            \wire (x,0), (x,4) : gray \for x=0..4 \\ \wire (0,y), (4,y) : gray \for y=0..4 \\ \wire (x,y)..(x+2,y+2) : heavy \for x=0..2..2, y=0..2..2 \\
+            B_1 : text \at (.5,3.5) \\ B_2 : text \at (1.5,3.5) \\ B_3 : text \at (.5,2.5) \\ B_4 : text \at (1.5,2.5) \\
+            A_2 : text \at (x+.5,y+.5) \for x=2..3, y=2..3 \\ A_3 : text \at (x+.5,y+.5) \for x=0..1, y=0..1 \\ A_4 : text \at (x+.5,y+.5) \for x=2..3, y=0..1 \\
+            \ast : text \at (x+.5,y+.5) \for x=-1..4, y=-1..4 \where x=-1 or x=4 or y=-1 or y=4 \\
+            n : arrow, <->, below \on (0,-1.1)..(1,-1.1) \\ 2n : arrow, <->, below \on (2,-1.1)..(4,-1.1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Translation of the estimates]
@@ -426,15 +441,11 @@ $A$, $B$, $C$ below are permitted to coincide.
     $w(s)=10^{-3}\min(s,n-s)$ are affine ($a+b\varepsilon$) for small
     $\varepsilon>0$, so their signs, strict inequalities $d/w(s)<t$, and floors
     $\lfloor a+b\varepsilon\rfloor$ are constant for small $\varepsilon>0$; every
-    such guide is a finite Boolean combination of these predicates.
+    such guide is determined by finitely many of these conditions.
 \end{proof}
 
-The source specifies each guide by its open polygonal chambers and reads it
-after a small generic displacement $v$
-(\cite[Section~7, lines 69--80]{OpenAI2026PolynomialPEPS}); the next three
-results identify those chamber-sampled guides with the readings of
-Lemmas~\ref{lem:peps_dyadic_sampled_guides}
-and~\ref{lem:peps_dyadic_readings_exist}.
+The source reads the open polygonal chambers of a guide after a small generic displacement $v$
+(\cite[Section~7, lines 69--80]{OpenAI2026PolynomialPEPS}).
 
 \begin{definition}[Open chambers and sampled guides]
     \label{def:peps_dyadic_chamber_sampling}
@@ -536,10 +547,10 @@ and~\ref{lem:peps_dyadic_readings_exist}.
 \end{lemma}
 
 \begin{proof}\leanok
-    At least one of three distinct labels differs from $P_\circ$. With
-    $Q=\max\{t,\min(n,d_{\mathcal V}(y))\}\ge t$, Lemma~\ref{lem:peps_dyadic_floor}
-    at the true vertex $c$ gives $|y-c|\ge a_0Q$, so
-    $|y-x|\ge a_0Q-2\epsilon_0t\ge\tfrac{a_0}2Q$.
+    At least one of three distinct labels differs from $P_\circ$. Put
+    $Q=\max\{t,\min(n,d_{\mathcal V}(y))\}$, so that $Q\ge t$. Lemma~\ref{lem:peps_dyadic_floor}
+    at the true vertex $c$ gives $|y-c|\ge a_0Q$, and hence
+    \[ |y-x|\ge a_0Q-2\epsilon_0t\ge\tfrac{a_0}2Q. \]
 \end{proof}
 
 \begin{lemma}[Lipschitz step of the outer-hole enlargement]
@@ -672,10 +683,10 @@ and~\ref{lem:peps_dyadic_readings_exist}.
     Lemma~\ref{lem:peps_dyadic_incident_change}(2) applies.
 \end{proof}
 
-The source's further conclusions at lines 383--387, that the physical target of the
-bulk change lies outside all holes, satisfies the tapering hypothesis and leaves a
-single-owner physical buffer, so that the birth lemma implements it, belong to the
-protocol and are not formalized here.
+By lines 383--387 of the source, the physical target of the bulk
+change lies outside all holes and leaves a buffer with a single owner, so that a birth
+implements it (Lemmas~\ref{thm:peps_protocol_central_birth_change}
+and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{lemma}[Tags and active labels]
     \label{lem:peps_dyadic_tags}
@@ -704,12 +715,6 @@ protocol and are not formalized here.
     $S$ and the exterior band $\{-8<x<0\}$ of $e$, and the neighboring block across
     $e$ (where the starting guide equals $C_e$) extends outside that band.
 \end{proof}
-
-Here the tag of a true vertex is identified with an incident label other than the
-placeholder chosen by a tag rule. The source's statement that the protocol updates
-the stored tag at a junction by the corner rewrite of its last incident child square
-(lines 613--614), and the retirement of frozen frames (lines 620--631), concern the
-registers of the protocol of Proposition~7.1 and are not formalized here.
 
 \begin{lemma}[Operations on the two-owner condition]
     \label{lem:peps_dyadic_footprint_uniform}
@@ -892,13 +897,22 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
         \mathcal P(v,t)=\{v+(\sigma t,jt/1000),\ v+(jt/1000,\sigma t):\sigma\in\{\pm1\},\ j\in\mathbb Z,\ |j|\le6\}
         \label{eq:pdg_rim_pattern}
     \end{align}
-    consists of $52$ points at sup distance $t$ from $v$, with pairwise sup
+    is a finite set of points at sup distance $t$ from $v$, with pairwise sup
     distance at least $t/1000$. Every unmodified guide is locally constant off the
     grid lines and the curves $x\in\{-6,\dots,1\}$ of the four edges. For $2t<n$
     and $v\in n\mathbb Z^2$, every rim point $p$ with $|p-v|=t$ at which an
     unmodified guide has $|I_f(p)|\ge2$ lies in $\mathcal P(v,t)$
-    (\cite[Section~7, lines 344--349]{OpenAI2026PolynomialPEPS}).
-    \input{figures/peps_dyadic_rim_pattern}
+    (\cite[Section~7, lines 344--349]{OpenAI2026PolynomialPEPS}). Giving the dashed square of radius
+    $t$ about $v$ the one label $P$ moves the true vertex, with its inner and outer hole (red, enlarged), to a rim point:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ \wire (0,-2), (0,2) \\ \wire (0,0), (2,0) \\ \wire (-1,-1)..(1,1) : dashes, gray \\ : point, red \at (0,0) \\ v : note \at (-.2,-.75) \\
+            \wire (-.25,-.25)..(.25,.25) : red \\ \wire (-.5,-.5)..(.5,.5) : red, dashes \\ t : arrow, <->, below \on (-1,-2)..(0,-2) \\
+            P : text \at (-1.5,1.4) \\ A : text \at (1.5,1.4) \\ B : text \at (1.5,-1.4) }
+        \quad\longrightarrow\quad
+        \graph[gap=1.8]{ \wire (0,-2), (0,-1), (1,-1), (1,1), (0,1), (0,2) \\ \wire (1,0), (2,0) \\ \wire (0,-1), (-1,-1), (-1,1), (0,1) : dashes, gray \\
+            : point, red \at (1,0) \\ v+(t,0) : note \at (2.1,-.3) \\ : point, gray \at (0,0) \\ v : note \at (-.3,0) \\
+            \wire (.75,-.25)..(1.25,.25) : red \\ \wire (.5,-.5)..(1.5,.5) : red, dashes \\ P : text \at (-1.5,1.4) \\ A : text \at (1.5,1.4) \\ B : text \at (1.5,-1.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1004,7 +1018,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     depend neither on $n$ nor on $t$. Homogenizing on
     $\bigcup_{w\in\mathcal M}B(w,t)$ for a finite set
     $\mathcal M\subset n\mathbb Z^2$ with $v\in\mathcal M$ agrees with homogenizing
-    on $B(v,t)$ in $\overline B(v,4t)$
+    on $B(v,t)$ in $B(v,4t)$
     (\cite[Section~7, lines 464--505]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 \begin{proof}
@@ -1018,7 +1032,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     label-equality types preserves true vertices. For
     $w\in\mathcal M\setminus\{v\}$, $B(w,t)$ lies at distance $>n-t>7t>4t$ from
     $v$, so simultaneous homogenization agrees with homogenization at one corner
-    on $\overline B(v,4t)$.
+    on $B(v,4t)$.
 \end{proof}
 
 \begin{lemma}[Block positions in a window]
@@ -1149,7 +1163,15 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     and the junctions at scale $j$ indexed by grid corners $(u,v)$ with
     $0\le u,v\le2^{k-j}$. A square $(j,r,s)$ has address coordinate
     $a_j(r)=2^jr+2^{j-1}$ for $j\ge1$ and $a_0(r)=r$
-    (Definition~\ref{def:peps_dyadic_anchor}).
+    (Definition~\ref{def:peps_dyadic_anchor}). For $N=8$, three squares with their addresses in red, and the junction of
+    scale $2$ at $(u,v)=(1,1)$:
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ : face, blue \face (0,4)..(4,8) \\ : face, orange \face (6,0)..(8,2) \\ : face, green \face (5,3)..(6,4) \\
+            \wire (x,0), (x,8) : gray, dots \for x=1..7..2 \\ \wire (0,y), (8,y) : gray, dots \for y=1..7..2 \\ \wire (x,0), (x,8) : gray \for x=2..6..4 \\ \wire (0,y), (8,y) : gray \for y=2..6..4 \\
+            \wire (4,0), (4,8) \\ \wire (0,4), (8,4) \\ \wire (0,0)..(8,8) : heavy \\ : point, red, size=.6 \at (2,6) \\ : point, red, size=.6 \at (7,1) \\ : point, red, size=.6 \at (5,3) \\ : ring, size=.8 \at (4,4) \\
+            {(2,0,1)} : text \at (2,5) \\ {(1,3,0)} : text \at (7,2.45) \\ {(0,5,3)} : text \at (6.95,3.5) \\ "junction" : text, scale=.8 \at (5.1,4.45) \\
+            4 : arrow, <->, below \on (0,-.4)..(4,-.4) \\ 2 : arrow, <->, below \on (6,-.4)..(8,-.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Counts of the hierarchy and the schedule]
@@ -1201,7 +1223,12 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     Fix a block $(j,r,s)$ of side $2^j$ and $c\ge0$. A hierarchy square or
     junction of scale $j'$ is $c$-near $(j,r,s)$ if $j'\in\{j-1,j\}$ and, in each
     coordinate, its closed interval or coordinate lies within distance $c\,2^j$ of
-    $[2^jr,2^j(r+1)]$ and $[2^js,2^j(s+1)]$, respectively.
+    $[2^jr,2^j(r+1)]$ and $[2^js,2^j(s+1)]$, respectively. For $c=1$, the squares of scale $j$ near $(j,r,s)$ are
+    the $25$ that touch the blue square:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, gray, pale \face (-2,-2)..(3,3) \\ : face, blue \face (-1,-1)..(2,2) \\ : face, blue, strong \face (0,0)..(1,1) \\ \wire (x,-2), (x,3) : gray \for x=-2..3 \\ \wire (-2,y), (3,y) : gray \for y=-2..3 \\
+            {2^j} : arrow, <->, below \on (0,-2.3)..(1,-2.3) \\ {c\,2^j} : arrow, <->, below \on (1,-2.3)..(2,-2.3) \\ {(j,r,s)} : text, scale=.7 \at (.5,.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Bounded lifetime incidence]
@@ -1236,7 +1263,13 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     $(j'+1,\lfloor q/2\rfloor,\lfloor t/2\rfloor)$. The repainting of $(j',r',s')$
     uses both owners of every block $(j',q,t)$ with $\max(|q-r'|,|t-s'|)\le1$. The
     resize at the junction $(j,u,v)$ uses the new owners $(j,q,t)$ of the nine
-    blocks with $\max(|q-(u-1)|,|t-(v-1)|)\le1$.
+    blocks with $\max(|q-(u-1)|,|t-(v-1)|)\le1$. On the left are the nine blocks around $(j',2,3)$ and, with heavy sides, their
+    old owners; on the right the nine blocks of a resize:
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ : face, orange, pale \face (1,2)..(4,5) \\ : face, orange \face (2,3)..(3,4) \\ \wire (x,2), (x,5) : gray \for x=1..3..2 \\ \wire (1,y), (4,y) : gray \for y=3..5..2 \\
+            \wire (x,2), (x,6) : heavy \for x=0..4..2 \\ \wire (0,y), (4,y) : heavy \for y=2..6..2 \\ {2^{j'}} : arrow, <->, below \on (2,1.7)..(3,1.7) \\ {2^{j'+1}} : arrow, <->, above \on (0,6.3)..(2,6.3) \\ {(j',2,3)} : note, right \on (3,3.5) } \qquad\qquad
+            \graph[gap=1.5]{ : face, blue, pale \face (0,0)..(3,3) \\ \wire (x,0), (x,3) : gray \for x=0..3 \\ \wire (0,y), (3,y) : gray \for y=0..3 \\ : point, red \at (2,2) \\ "$(2^ju,2^jv)$" : note, right \on (2,2) \\ {2^j} : arrow, <->, below \on (0,-.3)..(1,-.3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Active labels in party form]
@@ -1276,7 +1309,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     most $32$ such repaintings), and every junction resize using $(j,r,s)$ is
     $1$-near $(j,r,s)$ and is one of at most $9$ junctions. Consequently, if each
     event has at most $G$ gates and each gate involves only parties used by its
-    event, every block party participates in at most $41G\le64G$ gates
+    event, every block party participates in at most $64G$ gates
     (\cite[Proposition~7.1, item~2, lines 597--618]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 
@@ -1452,7 +1485,11 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     local labels are $\mathcal L_{\rm loc}=\{B\}\cup\{g(p):\operatorname{dist}(p,S)<n\}$.
     A guide $f$ is local over a base guide $g_{\rm base}\in\{g,C_e\}$ if
     $f(p)\in\mathcal L_{\rm loc}$ whenever $\operatorname{dist}(p,S)<n$ and
-    $f(p)=g_{\rm base}(p)$ whenever $\operatorname{dist}(p,S)\ge n/2$.
+    $f(p)=g_{\rm base}(p)$ whenever $\operatorname{dist}(p,S)\ge n/2$:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, blue \face (-2,-2)..(4,4) \\ : face, orange \face (-1,-1)..(3,3) \\ \wire (0,0)..(2,2) : heavy \\ S : text \at (1,1) \\ {f\in\mathcal L_{\rm loc}} : text \at (1,2.5) \\ {f=g_{\rm base}\in\mathcal L_{\rm loc}} : text \at (1,3.5) \\ {f=g_{\rm base}} : text \at (6,1) \\
+            n : arrow, <->, below \on (0,-2.2)..(2,-2.2) \\ {n/2} : arrow, <->, below \on (2,-2.2)..(3,-2.2) \\ n : arrow, <->, below \on (2,-2.9)..(4,-2.9) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The guides of a repainting are local]

@@ -170,11 +170,6 @@ theorem eq_zero_of_sum_le_three {f : κ → ℕ} {a b c : κ} (hab : a ≠ b) (h
 
 end Squares
 
-/-- Two distinct blocks form an injective family. -/
-theorem injective_vecCons_two {a b : κ} (hab : a ≠ b) : Function.Injective ![a, b] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 /-- Four pairwise distinct blocks form an injective family. -/
 theorem injective_vecCons_four {a b c d : κ} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : Function.Injective ![a, b, c, d] := by

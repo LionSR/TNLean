@@ -1,12 +1,14 @@
 \section{Opposing corners divide a side only at its midpoint}
 \label{sec:area_law_side_subdivision}
 
-The subdivisions induced by opposing cells follow from the common dyadic
-origin and neighboring-layer locality; see \cite[Section~11]{OpenAI2026AreaLaw}.
+Opposing cells have a common dyadic origin and lie in neighboring layers (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--306 and 352--356. This proves
 % the possible subdivision points, not constancy of the opposing region.
 
+\begin{tntensors}
+    \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
+\end{tntensors}
 \begin{definition}[The corners of a dyadic cell]
     \label{def:area_law_cell_corner}
     \lean{ManyBody.dyadicCellCorner}
@@ -28,6 +30,12 @@ origin and neighboring-layer locality; see \cite[Section~11]{OpenAI2026AreaLaw}.
     for any side of the cell indexed by $z$. If a corner $x$
     of the cell indexed by $w$ belongs to $[a,b]$, then
     $x=a$, $x=(a+b)/2$, or $x=b$.
+    For $\ell_h=\ell_k-1$ with two cells $w,w'$ on the right side of $z$, for $\ell_h=\ell_k$, and for $\ell_h=\ell_k+1$, the corners $x$ are red:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ \cell{blue}{(0,0)}{(4,4)} \\ : face, orange \face (4,0)..(6,2) \\ : face, orange \face (4,2)..(6,4) \\ \wire (4,0), (6,0), (6,4), (4,4) \\ \wire (4,2), (6,2) \\ : point, red, size=.4 \at (4,2*y) \for y=0..2 \\ z : text \at (2,2) \\ w : text \at (5.1,1) \\ w' : text \at (5.1,3) \\ a : note, below \on (4,0) \\ b : note, above \on (4,4) } \qquad\quad
+        \graph[gap=.9]{ \cell{blue}{(0,0)}{(4,4)} \\ : face, orange \face (4,0)..(8,4) \\ \wire (4,0), (8,0), (8,4), (4,4) \\ : point, red, size=.4 \at (4,4*y) \for y=0..1 \\ z : text \at (2,2) \\ w : text \at (6,2) \\ a : note, below \on (4,0) \\ b : note, above \on (4,4) } \qquad\quad
+        \graph[gap=.9]{ \cell{blue}{(0,0)}{(4,4)} \\ : face, orange \face (4,0)..(12,8) \\ \wire (4,0), (12,0), (12,8), (4,8), (4,4) \\ : point, red, size=.4 \at (4,0) \\ z : text \at (2,2) \\ w : text \at (8,4) \\ a : note, below \on (4,0) \\ b : note, left \on (4,4.6) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_corner,def:area_law_cell_fan,thm:area_law_dyadic_closures,thm:area_law_fine_cell_containment,thm:area_law_local_layer_indices,thm:area_law_adjacent_fine_meshes,def:area_law_affine_mesh,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell}

@@ -139,7 +139,7 @@ theorem inputCfg_comp_routePerm (hd : 0 < d) {r₁ q : ℕ} (hq : 3 * r₁ ≤ q
   funext p
   have hτ := routePerm_apply (n := q) (a := q - (r₁ + r₁)) r₁ (by omega) (by omega) p
   simp only [Function.comp_apply, inputCfg, blockInputCfg, twoCfg]
-  set t := routePerm q (q - (r₁ + r₁)) r₁ p with ht
+  set t := routePerm q (q - (r₁ + r₁)) r₁ p
   by_cases h1 : p.val < r₁
   · rw [ite_eq_left h1] at hτ
     rw [dite_eq_left (by omega), dite_eq_left (by omega), dite_eq_left h1]

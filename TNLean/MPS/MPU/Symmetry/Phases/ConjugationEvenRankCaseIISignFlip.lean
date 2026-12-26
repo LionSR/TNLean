@@ -12,6 +12,7 @@ import QICLean.Analysis.Topology.OrthogonalGroupJoined
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # Case II even-rank sign-flip path under complex conjugation
@@ -77,17 +78,6 @@ private theorem sigmaYUnitary_conj (a b c d : ℂ) :
   · linear_combination (d / 2) * Complex.I_mul_I
   · linear_combination (-d / 2) * Complex.I_mul_I
 
-private theorem swapMatrix_comm_kronecker_self {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
-    Matrix.swapMatrix n * (A ⊗ₖ A) = (A ⊗ₖ A) * Matrix.swapMatrix n := by
-  ext ⟨a, b⟩ ⟨c, d⟩
-  simp only [Matrix.mul_apply, Matrix.swapMatrix_apply, Matrix.kroneckerMap_apply,
-    Fintype.sum_prod_type]
-  rw [Fintype.sum_eq_single b (fun x hx ↦ by simp [Ne.symm hx]),
-    Fintype.sum_eq_single a (fun y hy ↦ by simp [Ne.symm hy]),
-    Fintype.sum_eq_single d (fun x hx ↦ by simp [hx]),
-    Fintype.sum_eq_single c (fun y hy ↦ by simp [hy])]
-  simp [mul_comm]
-
 private theorem sigmaYUnitary_props :
     sigmaYUnitaryᴴ * sigmaYUnitary = 1 ∧
     sigmaYUnitary * sigmaYUnitaryᴴ = 1 ∧
@@ -114,9 +104,9 @@ private theorem sigmaYUnitary_props :
   have hstar : sigmaYUnitary.map (starRingEnd ℂ) = pauliZ * sigmaYUnitary := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [sigmaYUnitary, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, inv_sqrt_two_props.1]
-  have hswY := swapMatrix_comm_kronecker_self Matrix.symplecticY
+  have hswY := Matrix.swapMatrix_mul_kronecker Matrix.symplecticY Matrix.symplecticY
   refine ⟨hUU, mul_eq_one_comm.mp hUU, by rw [hstar, ← Matrix.mul_assoc, hUZ], hUZ, ?_,
-    swapMatrix_comm_kronecker_self sigmaYUnitary, ?_, hswY⟩
+    Matrix.swapMatrix_mul_kronecker sigmaYUnitary sigmaYUnitary, ?_, hswY⟩
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       hUU, Matrix.one_kronecker_one, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_kronecker_mul,
@@ -430,7 +420,7 @@ noncomputable def caseIIW0Tensor (hℓ : Even ℓ) (hr : Even r) :
       (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 *
       rPhase (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 ap) (Usite hℓ hr)ᴴ) (Usite hℓ hr)
 
-private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+private theorem caseIIW0Tensor_diagForm (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N = (Matrix.piKronecker fun _ : Fin N ↦ Usite hℓ hr) *
       (Matrix.diagonal fun σ : Fin N → Fin ℓ × Fin r ↦
@@ -478,7 +468,7 @@ private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ
 
 /-- At every positive chain length `N`, `caseIIW0Tensor hℓ hr` generates a real unitary MPO equal to
 the shifted `sympR hr hℓ` tensor power times the unshifted `sympR hℓ hr` tensor power. -/
-theorem caseIIW0Tensor_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+theorem caseIIW0Tensor_props (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N ∈ Matrix.unitaryGroup _ ℂ ∧
     (mpo (caseIIW0Tensor hℓ hr) N).map (starRingEnd ℂ) = mpo (caseIIW0Tensor hℓ hr) N ∧
@@ -691,7 +681,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
         show Usite hℓ hr * (Usite hℓ hr)ᴴ = 1 from hUu.2, Matrix.piKronecker_one]
     rw [show C 0 = mulTensor (braRightMul Acomp 1) (braRightMul Abar 1) by simp [C, γM.source],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul,
       Matrix.piKronecker_one, Matrix.mul_one, Matrix.mul_one, (hA N).1, (hAb N).1]
     calc _ = PU * ((Matrix.diagonal fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))) * (PUᴴ * PU) *
             (Matrix.diagonal fun σ ↦ ∏ x : Fin N, star (w (σ x) (idx (σ (x + 1)))))) * PUᴴ := by
@@ -732,7 +722,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
         _ = _ := by rw [hPUsD]
     rw [show C 1 = mulTensor (braRightMul Acomp (caseIIM₁ hℓ hr))
         (braRightMul Abar (caseIIM₁ hℓ hr)ᴴ) by simp [C, γM.target],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker, hM₁H, (hA N).1,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul, hM₁H, (hA N).1,
       (hAb N).1, (caseIIW0Tensor_diagForm hℓ hr N).1, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.diagonal_conjTranspose]
     let dA : (Fin N → Fin ℓ × Fin r) → ℂ := fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))

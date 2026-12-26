@@ -7,6 +7,9 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
+import QICLean.ManyBody.Sites.PairSwap
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Excited-spectrum operator analysis for `2 × 2` regular PEPS renormalization
@@ -78,206 +81,6 @@ private theorem mem_fineBlockLift_iff {V FV : Type*} [DecidableEq FV] (tile : V 
   exact ⟨fun ⟨v, i, hv, hvi⟩ ↦ by rw [← hvi, tile.symm_apply_apply]; exact hv,
     fun h ↦ ⟨(tile.symm p).1, (tile.symm p).2, h, tile.apply_symm_apply p⟩⟩
 
-/-- Entries of a conjugated tensor product of two placed regional operators.
-Source: SCP10, Observation 6.6. -/
-private theorem twoByTwoDepthOneRenormMatrix_conj_place_apply {V FV P : Type*} [Fintype V]
-    [DecidableEq V] [Fintype FV] [DecidableEq FV] [Fintype P] [DecidableEq P]
-    (tile : V × Fin 4 ≃ FV) (Uloc : V → Matrix.unitaryGroup (Fin 4 → P) ℂ) (D : Finset V)
-    (AD : Matrix (ManyBody.RegionConfig (fun _ : V ↦ P) D) _ ℂ)
-    (BD : Matrix (ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D) _ ℂ) (τ₁ τ₂ : FV → P) :
-    let U (v : V) : Matrix (Fin 4 → P) (Fin 4 → P) ℂ := Uloc v
-    ((twoByTwoDepthOneRenormMatrix tile Uloc)ᴴ *
-        Matrix.kroneckerMap (· * ·) (ManyBody.place D AD) (ManyBody.place D BD) *
-        twoByTwoDepthOneRenormMatrix tile Uloc) τ₁ τ₂ =
-    (if ∀ p ∉ fineBlockLift tile D, τ₁ p = τ₂ p then (1 : ℂ) else 0) *
-    ∑ σ₁ : ManyBody.RegionConfig (fun _ : V ↦ P) D,
-      ∑ r₁ : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D,
-        ∑ σ₂ : ManyBody.RegionConfig (fun _ : V ↦ P) D,
-          ∑ r₂ : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D,
-            (∏ v : D, star (U v.val (Fin.cons (σ₁ v) (r₁ v)) (fun i ↦ τ₁ (tile (v.val, i))))) *
-            AD σ₁ σ₂ * BD r₁ r₂ *
-            (∏ v : D, U v.val (Fin.cons (σ₂ v) (r₂ v)) (fun i ↦ τ₂ (tile (v.val, i)))) := by
-  intro U
-  have hU_mul (v : V) : (U v)ᴴ * U v = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp
-      (Uloc v).property
-  rw [Matrix.mul_assoc, Matrix.mul_apply]
-  simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    ManyBody.place_apply, twoByTwoDepthOneRenormMatrix_apply, Fintype.sum_prod_type,
-    Finset.mul_sum, ← mul_assoc]
-  let eS := ManyBody.cutEquiv (fun _ : V ↦ P) D
-  let eR := ManyBody.cutEquiv (fun _ : V ↦ Fin 3 → P) D
-  have hsplit (f : (V → P) → (V → Fin 3 → P) → ℂ) :
-      (∑ σ, ∑ r, f σ r) =
-      ∑ σD, ∑ σC, ∑ rD, ∑ rC, f (eS.symm (σD, σC)) (eR.symm (rD, rC)) := by
-    rw [← eS.symm.sum_comp, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun σD _ ↦ Finset.sum_congr rfl fun σC _ ↦ ?_
-    rw [← eR.symm.sum_comp, Fintype.sum_prod_type]
-  rw [hsplit]
-  have hsum_out :
-      (∑ σD : ManyBody.RegionConfig (fun _ : V ↦ P) D,
-        ∑ σC : ManyBody.ComplConfig (fun _ : V ↦ P) D,
-          ∑ rD : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D,
-            ∑ rC : ManyBody.ComplConfig (fun _ : V ↦ Fin 3 → P) D,
-              (∑ σ₂ : V → P, ∑ r₂ : V → Fin 3 → P,
-                star (∏ v, U v (Fin.cons (eS.symm (σD, σC) v) (eR.symm (rD, rC) v))
-                    (fun i ↦ τ₁ (tile (v, i)))) *
-                  (if ∀ v ∉ D, eS.symm (σD, σC) v = σ₂ v then
-                      AD (fun v ↦ eS.symm (σD, σC) v.val) (fun v ↦ σ₂ v.val) else 0) *
-                  (if ∀ v ∉ D, eR.symm (rD, rC) v = r₂ v then
-                      BD (fun v ↦ eR.symm (rD, rC) v.val) (fun v ↦ r₂ v.val) else 0) *
-                (∏ v, U v (Fin.cons (σ₂ v) (r₂ v)) (fun i ↦ τ₂ (tile (v, i)))))) =
-      (∏ v : {v : V // v ∉ D}, ∑ s : P, ∑ r : Fin 3 → P,
-          star (U v.val (Fin.cons s r) (fun i ↦ τ₁ (tile (v.val, i)))) *
-            U v.val (Fin.cons s r) (fun i ↦ τ₂ (tile (v.val, i)))) *
-      ∑ σD, ∑ rD, ∑ σ₂D, ∑ r₂D,
-        (∏ v : D, star (U v.val (Fin.cons (σD v) (rD v)) (fun i ↦ τ₁ (tile (v.val, i))))) *
-        AD σD σ₂D * BD rD r₂D *
-        (∏ v : D, U v.val (Fin.cons (σ₂D v) (r₂D v)) (fun i ↦ τ₂ (tile (v.val, i)))) := by
-    have hinner (σD σC rD rC) :
-        (∑ σ₂ : V → P, ∑ r₂ : V → Fin 3 → P,
-          star (∏ v, U v (Fin.cons (eS.symm (σD, σC) v) (eR.symm (rD, rC) v))
-              (fun i ↦ τ₁ (tile (v, i)))) *
-            (if ∀ v ∉ D, eS.symm (σD, σC) v = σ₂ v then
-                AD (fun v ↦ eS.symm (σD, σC) v.val) (fun v ↦ σ₂ v.val) else 0) *
-            (if ∀ v ∉ D, eR.symm (rD, rC) v = r₂ v then
-                BD (fun v ↦ eR.symm (rD, rC) v.val) (fun v ↦ r₂ v.val) else 0) *
-          (∏ v, U v (Fin.cons (σ₂ v) (r₂ v)) (fun i ↦ τ₂ (tile (v, i))))) =
-        (∏ v : {v : V // v ∉ D},
-          star (U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₁ (tile (v.val, i)))) *
-            U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₂ (tile (v.val, i)))) *
-        ∑ σ₂D, ∑ r₂D,
-          (∏ v : D, star (U v.val (Fin.cons (σD v) (rD v)) (fun i ↦ τ₁ (tile (v.val, i))))) *
-          AD σD σ₂D * BD rD r₂D *
-          (∏ v : D, U v.val (Fin.cons (σ₂D v) (r₂D v)) (fun i ↦ τ₂ (tile (v.val, i)))) := by
-      rw [hsplit]
-      have hsum_eq : ∀ (σ₂D : ManyBody.RegionConfig (fun _ : V ↦ P) D)
-          (σ₂C : ManyBody.ComplConfig (fun _ : V ↦ P) D)
-          (r₂D : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D)
-          (r₂C : ManyBody.ComplConfig (fun _ : V ↦ Fin 3 → P) D),
-          ((∀ v ∉ D, eS.symm (σD, σC) v = eS.symm (σ₂D, σ₂C) v) ↔ σ₂C = σC) ∧
-          ((∀ v ∉ D, eR.symm (rD, rC) v = eR.symm (r₂D, r₂C) v) ↔ r₂C = rC) := fun _ _ _ _ ↦
-        ⟨⟨fun h ↦ funext fun v ↦ by
-            have hv := h v.val v.property
-            simpa [eS, ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property] using hv.symm,
-          fun h v hv ↦ by rw [h, ManyBody.cutEquiv_symm_apply_not_mem _ _ hv,
-            ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩,
-         ⟨fun h ↦ funext fun v ↦ by
-            have hv := h v.val v.property
-            simpa [eR, ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property] using hv.symm,
-          fun h v hv ↦ by rw [h, ManyBody.cutEquiv_symm_apply_not_mem _ _ hv,
-            ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩⟩
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun σ₂D _ ↦ ?_
-      rw [Fintype.sum_eq_single σC (fun σ₂C hne ↦ Finset.sum_eq_zero fun r₂D _ ↦
-        Finset.sum_eq_zero fun r₂C _ ↦ by simp [(hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne])]
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r₂D _ ↦ ?_
-      rw [Fintype.sum_eq_single rC (fun r₂C hne ↦ by
-        simp [(hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne])]
-      have hS_true : ∀ v ∉ D, eS.symm (σD, σC) v = eS.symm (σ₂D, σC) v :=
-        (hsum_eq σ₂D σC r₂D rC).1.mpr rfl
-      have hR_true : ∀ v ∉ D, eR.symm (rD, rC) v = eR.symm (r₂D, rC) v :=
-        (hsum_eq σ₂D σC r₂D rC).2.mpr rfl
-      rw [ite_eq_left_iff.mpr fun h ↦ absurd hS_true h,
-        ite_eq_left_iff.mpr fun h ↦ absurd hR_true h]
-      simp only [star_prod]
-      have hresS (a : ManyBody.RegionConfig (fun _ : V ↦ P) D)
-          (b : ManyBody.ComplConfig (fun _ : V ↦ P) D) :
-          (fun v : D ↦ eS.symm (a, b) v.val) = a :=
-        funext fun v ↦ ManyBody.cutEquiv_symm_apply_mem a b v.property
-      have hresR (a : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D)
-          (b : ManyBody.ComplConfig (fun _ : V ↦ Fin 3 → P) D) :
-          (fun v : D ↦ eR.symm (a, b) v.val) = a :=
-        funext fun v ↦ ManyBody.cutEquiv_symm_apply_mem a b v.property
-      rw [hresS, hresS, hresR, hresR]
-      have hprod_split (f : V → ℂ) :
-          (∏ v : V, f v) = (∏ v : D, f v.val) * (∏ v : {v : V // v ∉ D}, f v.val) := by
-        rw [← Fintype.prod_subtype_mul_prod_subtype (fun v ↦ v ∈ D) f]
-        congr 1; exact Finset.prod_congr (by ext x; simp) fun _ _ ↦ rfl
-      rw [hprod_split, hprod_split, Finset.prod_mul_distrib]
-      have hD1 : (∏ v : D,
-            star (U v.val (Fin.cons (eS.symm (σD, σC) v.val) (eR.symm (rD, rC) v.val))
-              (fun i ↦ τ₁ (tile (v.val, i))))) =
-          ∏ v : D, star (U v.val (Fin.cons (σD v) (rD v)) (fun i ↦ τ₁ (tile (v.val, i)))) :=
-        Finset.prod_congr rfl fun v _ ↦ by
-          rw [ManyBody.cutEquiv_symm_apply_mem _ _ v.property,
-            ManyBody.cutEquiv_symm_apply_mem _ _ v.property]
-      have hC1 : (∏ v : {v : V // v ∉ D},
-            star (U v.val (Fin.cons (eS.symm (σD, σC) v.val) (eR.symm (rD, rC) v.val))
-              (fun i ↦ τ₁ (tile (v.val, i))))) =
-          ∏ v : {v : V // v ∉ D},
-            star (U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₁ (tile (v.val, i)))) :=
-        Finset.prod_congr rfl fun v _ ↦ by
-          rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property,
-            ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property]
-      have hD2 : (∏ v : D,
-            U v.val (Fin.cons (eS.symm (σ₂D, σC) v.val) (eR.symm (r₂D, rC) v.val))
-              (fun i ↦ τ₂ (tile (v.val, i)))) =
-          ∏ v : D, U v.val (Fin.cons (σ₂D v) (r₂D v)) (fun i ↦ τ₂ (tile (v.val, i))) :=
-        Finset.prod_congr rfl fun v _ ↦ by
-          rw [ManyBody.cutEquiv_symm_apply_mem _ _ v.property,
-            ManyBody.cutEquiv_symm_apply_mem _ _ v.property]
-      have hC2 : (∏ v : {v : V // v ∉ D},
-            U v.val (Fin.cons (eS.symm (σ₂D, σC) v.val) (eR.symm (r₂D, rC) v.val))
-              (fun i ↦ τ₂ (tile (v.val, i)))) =
-          ∏ v : {v : V // v ∉ D},
-            U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₂ (tile (v.val, i))) :=
-        Finset.prod_congr rfl fun v _ ↦ by
-          rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property,
-            ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property]
-      rw [hD1, hC1, hD2, hC2]; ring
-    simp_rw [hinner]
-    have hcomm :
-        (∑ σD : ManyBody.RegionConfig (fun _ : V ↦ P) D,
-          ∑ σC : ManyBody.ComplConfig (fun _ : V ↦ P) D,
-            ∑ rD : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D,
-              ∑ rC : ManyBody.ComplConfig (fun _ : V ↦ Fin 3 → P) D,
-          (∏ v : {v : V // v ∉ D},
-            star (U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₁ (tile (v.val, i)))) *
-              U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₂ (tile (v.val, i)))) *
-          ∑ σ₂D, ∑ r₂D,
-            (∏ v : D, star (U v.val (Fin.cons (σD v) (rD v)) (fun i ↦ τ₁ (tile (v.val, i))))) *
-            AD σD σ₂D * BD rD r₂D *
-            (∏ v : D, U v.val (Fin.cons (σ₂D v) (r₂D v)) (fun i ↦ τ₂ (tile (v.val, i))))) =
-        (∑ σC : ManyBody.ComplConfig (fun _ : V ↦ P) D,
-          ∑ rC : ManyBody.ComplConfig (fun _ : V ↦ Fin 3 → P) D, ∏ v : {v : V // v ∉ D},
-          star (U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₁ (tile (v.val, i)))) *
-            U v.val (Fin.cons (σC v) (rC v)) (fun i ↦ τ₂ (tile (v.val, i)))) *
-        ∑ σD : ManyBody.RegionConfig (fun _ : V ↦ P) D,
-          ∑ rD : ManyBody.RegionConfig (fun _ : V ↦ Fin 3 → P) D, ∑ σ₂D, ∑ r₂D,
-          (∏ v : D, star (U v.val (Fin.cons (σD v) (rD v)) (fun i ↦ τ₁ (tile (v.val, i))))) *
-          AD σD σ₂D * BD rD r₂D *
-          (∏ v : D, U v.val (Fin.cons (σ₂D v) (r₂D v)) (fun i ↦ τ₂ (tile (v.val, i)))) := by
-      simp_rw [← Finset.sum_mul]
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun σD _ ↦ ?_
-      rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_congr rfl fun rD _ ↦ ?_
-      simp_rw [← Finset.sum_mul]
-    rw [hcomm]; congr 1
-    rw [Fintype.prod_sum]; simp_rw [Fintype.prod_sum]
-  have hcomp :
-      (∏ v : {v : V // v ∉ D}, ∑ s : P, ∑ r : Fin 3 → P,
-          star (U v.val (Fin.cons s r) (fun i ↦ τ₁ (tile (v.val, i)))) *
-            U v.val (Fin.cons s r) (fun i ↦ τ₂ (tile (v.val, i)))) =
-      if ∀ p ∉ fineBlockLift tile D, τ₁ p = τ₂ p then (1 : ℂ) else 0 := by
-    have hfac (v : {v : V // v ∉ D}) :
-        (∑ s : P, ∑ r : Fin 3 → P,
-          star (U v.val (Fin.cons s r) (fun i ↦ τ₁ (tile (v.val, i)))) *
-            U v.val (Fin.cons s r) (fun i ↦ τ₂ (tile (v.val, i)))) =
-        if (fun i : Fin 4 ↦ τ₁ (tile (v.val, i))) = (fun i : Fin 4 ↦ τ₂ (tile (v.val, i)))
-        then (1 : ℂ) else 0 := by
-      have h0 := congrFun (congrFun (hU_mul v.val) (fun i ↦ τ₁ (tile (v.val, i))))
-        (fun i ↦ τ₂ (tile (v.val, i)))
-      rw [Matrix.mul_apply, Matrix.one_apply, ← (twoByTwoBlockSplitEquiv P).symm.sum_comp,
-        Fintype.sum_prod_type] at h0
-      simpa only [Matrix.conjTranspose_apply, twoByTwoBlockSplitEquiv, Equiv.symm_symm,
-        Fin.consEquiv_apply] using h0
-    simp_rw [hfac, Fintype.prod_boole]
-    refine if_congr ⟨fun h p hp ↦ ?_, fun h v ↦ funext fun i ↦ ?_⟩ rfl rfl
-    · have hv : (tile.symm p).1 ∉ D := fun hd ↦ hp ((mem_fineBlockLift_iff tile D p).mpr hd)
-      simpa [tile.apply_symm_apply] using congrFun (h ⟨(tile.symm p).1, hv⟩) (tile.symm p).2
-    · exact h (tile (v.val, i)) fun hp ↦ v.property <| by
-        simpa [tile.symm_apply_apply] using (mem_fineBlockLift_iff tile D _).mp hp
-  rw [hsum_out, hcomp]; simp_rw [Finset.mul_sum, ← mul_assoc]
-
 /-- **Depth-1 support lifting:** conjugating `A ⊗ B` (both supported on coarse region `D`) back
 through `twoByTwoDepthOneRenormMatrix tile Uloc` yields a fine operator supported on
 `fineBlockLift tile D`. Source: SCP10, Observation 6.6. -/
@@ -290,25 +93,46 @@ theorem mem_supportedOperators_fineBlockLift {V FV P : Type*} [Fintype V] [Decid
     let M := twoByTwoDepthOneRenormMatrix tile Uloc
     Mᴴ * Matrix.kroneckerMap (· * ·) A B * M ∈
       ManyBody.supportedOperators (fun _ : FV ↦ P) (fineBlockLift tile D) := by
-  dsimp only
-  obtain ⟨AD, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators hA
-  obtain ⟨BD, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators hB
-  have hentry := twoByTwoDepthOneRenormMatrix_conj_place_apply tile Uloc D AD BD
-  dsimp only at hentry
-  rw [ManyBody.mem_supportedOperators_iff]; refine ⟨fun τ₁ τ₂ ⟨p, hp, hne⟩ ↦ ?_, ?_⟩
-  · rw [hentry]
-    simp only [show ¬ ∀ q ∉ fineBlockLift tile D, τ₁ q = τ₂ q from fun h ↦ hne (h p hp),
-      ↓reduceIte, zero_mul]
-  · intro τ₁ τ₂ τ₁' τ₂' h1 h2 hout hout'
-    rw [hentry, hentry, ite_eq_left_iff.mpr fun h ↦ absurd hout h,
-      ite_eq_left_iff.mpr fun h ↦ absurd hout' h, one_mul, one_mul]
-    refine Finset.sum_congr rfl fun σ₁ _ ↦ Finset.sum_congr rfl fun r₁ _ ↦
-      Finset.sum_congr rfl fun σ₂ _ ↦ Finset.sum_congr rfl fun r₂ _ ↦ ?_
-    have hD1 (v : D) : (fun i : Fin 4 ↦ τ₁ (tile (v.val, i))) = fun i ↦ τ₁' (tile (v.val, i)) :=
-      funext fun i ↦ h1 _ ((mem_fineBlockLift_iff tile D _).mpr (by simp))
-    have hD2 (v : D) : (fun i : Fin 4 ↦ τ₂ (tile (v.val, i))) = fun i ↦ τ₂' (tile (v.val, i)) :=
-      funext fun i ↦ h2 _ ((mem_fineBlockLift_iff tile D _).mpr (by simp))
-    simp_rw [hD1, hD2]
+  intro M
+  let c := twoByTwoBlockSplitEquiv P
+  let e := Equiv.arrowProdEquivProdArrow V (fun _ ↦ P) (fun _ ↦ Fin 3 → P)
+  let g : (FV → P) ≃ (V → P × (Fin 3 → P)) := (twoByTwoDepthOneSplitEquiv tile).trans e.symm
+  let m (v : V) : Matrix (P × (Fin 3 → P)) (P × (Fin 3 → P)) ℂ :=
+    (Matrix.reindex c c (Uloc v : Matrix (Fin 4 → P) (Fin 4 → P) ℂ))ᴴ
+  have hm (v : V) : m v * (m v)ᴴ = 1 := by
+    simp only [m, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_reindex,
+      ← Matrix.reindex_mul]
+    rw [← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff'.mp (Uloc v).property]
+    simp
+  have hM : M = (Matrix.piKronecker m)ᴴ.submatrix e.symm g := by
+    ext p τ
+    simp only [M, twoByTwoDepthOneRenormMatrix_apply, m, Matrix.conjTranspose_piKronecker,
+      Matrix.conjTranspose_conjTranspose]
+    exact Finset.prod_congr rfl fun v _ ↦ congrArg₂ (Uloc v : Matrix (Fin 4 → P) (Fin 4 → P) ℂ)
+      rfl (c.symm_apply_apply _).symm
+  have hS := ManyBody.piKronecker_mul_mul_conjTranspose_mem_supportedOperators
+    (fun v _ ↦ hm v) (ManyBody.reindex_kronecker_mem_supportedOperators hA hB)
+  rw [Finset.union_self] at hS
+  have hconj : Mᴴ * Matrix.kroneckerMap (· * ·) A B * M =
+      (Matrix.piKronecker m * Matrix.reindex e.symm e.symm (Matrix.kroneckerMap (· * ·) A B) *
+        (Matrix.piKronecker m)ᴴ).submatrix g g := by
+    rw [hM, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_conjTranspose,
+      ← Matrix.submatrix_mul_equiv _ _ g e.symm g, ← Matrix.submatrix_mul_equiv _ _ g e.symm e.symm]
+    simp [Matrix.reindex_apply]
+  rw [hconj]
+  have hg {τ₁ τ₂ : FV → P} {v : V} (h : ∀ i, τ₁ (tile (v, i)) = τ₂ (tile (v, i))) :
+      g τ₁ v = g τ₂ v := congrArg c (funext h)
+  have hmem {v : V} {i : Fin 4} : tile (v, i) ∈ fineBlockLift tile D ↔ v ∈ D := by
+    simp [mem_fineBlockLift_iff]
+  refine ⟨fun τ₁ τ₂ ⟨p, hp, hne⟩ ↦ hS.1 _ _ ⟨(tile.symm p).1,
+      mt (mem_fineBlockLift_iff tile D p).mpr hp, fun h ↦ hne ?_⟩,
+    fun _ _ _ _ h₁ h₂ h₃ h₄ ↦ hS.2 _ _ _ _ (fun _ hv ↦ hg fun _ ↦ h₁ _ (hmem.mpr hv))
+      (fun _ hv ↦ hg fun _ ↦ h₂ _ (hmem.mpr hv)) (fun _ hv ↦ hg fun _ ↦ h₃ _ (mt hmem.mp hv))
+      fun _ hv ↦ hg fun _ ↦ h₄ _ (mt hmem.mp hv)⟩
+  have h' := c.injective (show c (fun i ↦ τ₁ (tile ((tile.symm p).1, i))) =
+    c fun i ↦ τ₂ (tile ((tile.symm p).1, i)) from h)
+  rw [← tile.apply_symm_apply p]
+  exact congrFun h' (tile.symm p).2
 
 /-- Left specialization of depth-1 support lifting: `M† (A ⊗ 1) M` is supported on
 `fineBlockLift tile D`. Source: SCP10, Observation 6.6. -/
@@ -433,7 +257,8 @@ theorem twoByTwoReblockedParentHamiltonian_conj
   have hsum :
       twoByTwoReblockedParentHamiltonian (width := width) (height := height) Uloc Pc ι =
       Mᴴ * S * M := by
-    rw [twoByTwoReblockedParentHamiltonian, ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type]
+    rw [twoByTwoReblockedParentHamiltonian, ManyBody.LocalInteraction.hamiltonian,
+      Fintype.sum_sum_type]
     change (∑ q : TV, Mᴴ * Matrix.kroneckerMap (· * ·)
           (ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)) 1 * M) +
         (∑ i : TV ⊕ TB, Mᴴ * Matrix.kroneckerMap (· * ·) 1
@@ -443,7 +268,7 @@ theorem twoByTwoReblockedParentHamiltonian_conj
       ← Matrix.add_mul, ← Matrix.mul_add]
     congr 2; ext ⟨c₁, r₁⟩ ⟨c₂, r₂⟩
     simp only [S, Hc, Hanc, ManyBody.Interaction.hamiltonian_ofPlace,
-      twoByTwoLocalAncillaHamiltonian, ManyBody.Interaction.hamiltonian, Matrix.add_apply,
+      twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian, Matrix.add_apply,
       Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul, Finset.mul_sum]
   rw [hsum]
   calc M * (Mᴴ * S * M) * Mᴴ = (M * Mᴴ) * S * (M * Mᴴ) := by simp only [Matrix.mul_assoc]
@@ -458,78 +283,49 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
       (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) +
         Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc)).ker =
       Submodule.map (physicalStateProductRight Ω) (Matrix.toEuclideanLin Hc).ker := by
-  have hHc1 := hHc.kronecker (Matrix.PosSemidef.one (n := Anc) (R := ℂ))
-  have h1Ha := (Matrix.PosSemidef.one (n := C) (R := ℂ)).kronecker hHanc
-  have hHancΩ : Hanc *ᵥ Ω.ofLp = 0 := by
-    have hmem : Ω ∈ (Matrix.toEuclideanLin Hanc).ker := by
-      rw [hkerA]; exact Submodule.mem_span_singleton_self Ω
-    exact congrArg WithLp.ofLp hmem
+  have hHancΩ : Hanc *ᵥ Ω.ofLp = 0 :=
+    congrArg WithLp.ofLp (LinearMap.mem_ker.mp (hkerA ▸ Submodule.mem_span_singleton_self Ω))
+  have hact (φ : EuclideanSpace ℂ C) :
+      (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) +
+        Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc) *ᵥ (physicalStateProduct φ Ω).ofLp =
+      fun p ↦ (Hc *ᵥ φ.ofLp) p.1 * Ω.ofLp p.2 := by
+    rw [Matrix.add_mulVec]
+    refine (congrArg₂ (· + ·) (Matrix.kronecker_mulVec_mul Hc 1 φ.ofLp Ω.ofLp)
+      (Matrix.kronecker_mulVec_mul 1 Hanc φ.ofLp Ω.ofLp)).trans ?_
+    funext p
+    simp [hHancΩ]
   ext ψ; simp only [LinearMap.mem_ker, Submodule.mem_map]
   constructor
   · intro h0
-    have hsum0 : Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp +
-        Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ ψ.ofLp = 0 := by
-      rw [← Matrix.add_mulVec]; exact congrArg WithLp.ofLp h0
-    have hq0 : star ψ.ofLp ⬝ᵥ (Matrix.kroneckerMap (· * ·) Hc 1 *ᵥ ψ.ofLp) +
-        star ψ.ofLp ⬝ᵥ (Matrix.kroneckerMap (· * ·) 1 Hanc *ᵥ ψ.ofLp) = 0 := by
-      rw [← dotProduct_add, hsum0, dotProduct_zero]
-    obtain ⟨hq1, hq2⟩ := (add_eq_zero_iff_of_nonneg (hHc1.dotProduct_mulVec_nonneg ψ.ofLp)
-      (h1Ha.dotProduct_mulVec_nonneg ψ.ofLp)).mp hq0
-    have hA0 : Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp = 0 :=
-      hHc1.dotProduct_mulVec_zero_iff.mp hq1
-    have hB0 : Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ ψ.ofLp = 0 :=
-      h1Ha.dotProduct_mulVec_zero_iff.mp hq2
-    have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, ψ.ofLp (c, r) = z * Ω.ofLp r := by
+    have hHc1 := hHc.kronecker (Matrix.PosSemidef.one (n := Anc) (R := ℂ))
+    have h1Ha := (Matrix.PosSemidef.one (n := C) (R := ℂ)).kronecker hHanc
+    have h0' := congrArg (star ψ.ofLp ⬝ᵥ ·) (congrArg WithLp.ofLp h0)
+    simp only [Matrix.toLpLin_apply, Matrix.add_mulVec, dotProduct_add, WithLp.ofLp_zero,
+      dotProduct_zero] at h0'
+    have hB0 := h1Ha.dotProduct_mulVec_zero_iff.mp ((add_eq_zero_iff_of_nonneg
+      (hHc1.dotProduct_mulVec_nonneg ψ.ofLp) (h1Ha.dotProduct_mulVec_nonneg ψ.ofLp)).mp h0').2
+    -- Every slice of `ψ` lies in the kernel of `Hanc`, so `ψ` is a product with `Ω`.
+    have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, z * Ω.ofLp r = ψ.ofLp (c, r) := by
       have hmem : WithLp.toLp 2 (fun r ↦ ψ.ofLp (c, r)) ∈ (Matrix.toEuclideanLin Hanc).ker := by
         rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2; funext r
         simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
           Matrix.one_apply, ite_mul, one_mul, zero_mul] using congrFun hB0 (c, r)
       rw [hkerA, Submodule.mem_span_singleton] at hmem
-      obtain ⟨z, hz⟩ := hmem
-      exact ⟨z, fun r ↦ by
-        simpa [smul_eq_mul] using (congrFun (congrArg WithLp.ofLp hz) r).symm⟩
+      exact hmem.imp fun z hz r ↦ congrFun (congrArg WithLp.ofLp hz) r
     choose φ hφ using hslice
-    refine ⟨WithLp.toLp 2 φ, ?_, WithLp.ofLp_injective 2 <| funext fun ⟨c, r⟩ ↦ (hφ c r).symm⟩
-    apply WithLp.ofLp_injective 2; funext c
-    obtain ⟨r₀, hr₀⟩ : ∃ r₀ : Anc, Ω.ofLp r₀ ≠ 0 := by
-      by_contra hall; push Not at hall
-      have : Ω = 0 := WithLp.ofLp_injective 2 (funext hall); simp [this] at hΩ
-    have hcr := congrFun hA0 (c, r₀)
-    have hmul : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp) (c, r₀) =
-        (Hc *ᵥ φ) c * Ω.ofLp r₀ := by
-      simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, hφ, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun c' _ ↦ ?_
-      rw [Fintype.sum_eq_single r₀ (fun r hr ↦ by simp [Ne.symm hr])]
-      simp only [↓reduceIte]; ring
-    rw [hmul] at hcr; exact (mul_eq_zero.mp hcr).resolve_right hr₀
-  · rintro ⟨φ, hφ, rfl⟩; apply WithLp.ofLp_injective 2
-    change (Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 Hanc) *ᵥ
-      (physicalStateProduct φ Ω).ofLp = 0
-    rw [Matrix.add_mulVec]; funext ⟨c, r⟩
-    have h1 : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ
-        (physicalStateProduct φ Ω).ofLp) (c, r) = 0 := by
-      have hsum : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ
-          (physicalStateProduct φ Ω).ofLp) (c, r) = (Hc *ᵥ φ.ofLp) c * Ω.ofLp r := by
-        simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, physicalStateProduct, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-          Finset.sum_mul]
-        refine Finset.sum_congr rfl fun c' _ ↦ ?_
-        rw [Fintype.sum_eq_single r (fun r' hr' ↦ by simp [Ne.symm hr'])]
-        simp only [↓reduceIte]; ring
-      have hφ' : Hc *ᵥ φ.ofLp = 0 := congrArg WithLp.ofLp hφ
-      rw [hsum, hφ']; simp
-    have h2 : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ
-        (physicalStateProduct φ Ω).ofLp) (c, r) = 0 := by
-      have hsum : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ
-          (physicalStateProduct φ Ω).ofLp) (c, r) = φ.ofLp c * (Hanc *ᵥ Ω.ofLp) r := by
-        simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, physicalStateProduct, ite_mul, one_mul, zero_mul]
-        rw [Fintype.sum_eq_single c (fun c' hc' ↦ by simp [Ne.symm hc'])]
-        simp only [↓reduceIte, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [hsum, hHancΩ]; simp
-    rw [Pi.add_apply, h1, h2, add_zero]; rfl
+    have hψ : physicalStateProduct (WithLp.toLp 2 φ) Ω = ψ :=
+      WithLp.ofLp_injective 2 <| funext fun p ↦ hφ p.1 p.2
+    obtain ⟨r, hr⟩ : ∃ r, Ω.ofLp r ≠ 0 := by
+      by_contra! hall
+      simp [show Ω = 0 from WithLp.ofLp_injective 2 (funext hall)] at hΩ
+    refine ⟨WithLp.toLp 2 φ, WithLp.ofLp_injective 2 <| funext fun c ↦ ?_, hψ⟩
+    rw [← hψ] at h0
+    exact (mul_eq_zero.mp (congrFun ((hact _).symm.trans (congrArg WithLp.ofLp h0)) (c, r))
+      ).resolve_right hr
+  · rintro ⟨φ, hφ, rfl⟩
+    refine WithLp.ofLp_injective 2 ((hact φ).trans <| funext fun p ↦ ?_)
+    rw [show Hc *ᵥ φ.ofLp = 0 from congrArg WithLp.ofLp hφ]
+    exact zero_mul _
 
 /-- **Parametric excited-spectrum conjugation (`width, height ≥ 2`):** for any PSD ancilla
 Hamiltonian `H_anc(ι)` with unique ground state `Ω_anc(ι)` (covering both `H_anc^{loc}` and
@@ -590,14 +386,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
   have hHc_psd : Hc.PosSemidef := by
     rw [show Hc = ∑ q : TV, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q) from
       ManyBody.Interaction.hamiltonian_ofPlace _ _]
-    have hsum : ∀ s : Finset TV,
-        (∑ q ∈ s, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)).PosSemidef := by
-      intro s; induction s using Finset.induction_on with
-      | empty => simpa using Matrix.PosSemidef.zero
-      | @insert q t hq ih =>
-        rw [Finset.sum_insert hq]
-        exact (ManyBody.posSemidef_place (hPc q).1).add ih
-    exact hsum Finset.univ
+    exact Matrix.posSemidef_sum _ fun q _ ↦ ManyBody.posSemidef_place (hPc q).1
   have hS_psd : S.PosSemidef :=
     (hHc_psd.kronecker Matrix.PosSemidef.one).add (Matrix.PosSemidef.one.kronecker (hHanc ι).1)
   have hconj : M * Hren * Mᴴ = S := by
@@ -609,31 +398,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     ker_kronecker_tensorSum_of_ker_singleton hHc_psd (hHanc ι).1 hω (hHanc ι).2
   have hker_ren : (Matrix.toEuclideanLin Hren).ker = Gf := by
     have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-    have hmap_ker : Submodule.map Uren.toLinearMap (Matrix.toEuclideanLin Hren).ker =
-        (Matrix.toEuclideanLin S).ker := by
-      ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
-      constructor
-      · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
-        have hx' : Hren *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
-        have hMx : (Uren x).ofLp = M *ᵥ x.ofLp :=
-          congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin.symm) x)
-        change S *ᵥ (Uren x).ofLp = 0; rw [hMx, ← hconj, Matrix.mulVec_mulVec,
-          Matrix.mul_assoc (M * Hren), hM.1, Matrix.mul_one, ← Matrix.mulVec_mulVec,
-          hx', Matrix.mulVec_zero]
-      · intro hy; refine ⟨Uren.symm y, ?_, Uren.apply_symm_apply y⟩
-        apply WithLp.ofLp_injective 2
-        have hy' : S *ᵥ y.ofLp = 0 := congrArg WithLp.ofLp hy
-        have hMsy : M *ᵥ (Uren.symm y).ofLp = y.ofLp := by
-          have := congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin) (Uren.symm y))
-          simpa using this
-        change Hren *ᵥ (Uren.symm y).ofLp = 0
-        rw [show Hren *ᵥ (Uren.symm y).ofLp = Mᴴ *ᵥ (S *ᵥ (M *ᵥ (Uren.symm y).ofLp)) by
-          simp only [Hren, Matrix.mulVec_mulVec, Matrix.mul_assoc], hMsy,
-          hy', Matrix.mulVec_zero]
-    ext x; have hx := SetLike.ext_iff.mp (hmap_ker.trans (hkerS.trans hmap.symm)) (Uren x)
-    simp only [Submodule.mem_map] at hx
-    exact ⟨fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mp ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx',
-      fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mpr ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx'⟩
+    rw [ker_toEuclideanLin_conjTranspose_mul_mul hM, hM_lin, hkerS, ← hmap,
+      Submodule.comap_map_eq_of_injective Uren.injective]
   have hker_eq : (Matrix.toEuclideanLin Hren).ker = (Matrix.toEuclideanLin Hplaq).ker :=
     hker_ren.trans hker_plaq.symm
   refine ⟨ι, Uloc, hM, hconj, hHren_psd, hker_ren, hker_eq,
@@ -643,26 +409,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     fun γ δ hγ hδ ↦ ?_, exists_pos_smul_le_of_posSemidef_of_ker_eq hHren_psd hHplaq_psd hker_eq⟩
   have hPcProj : IsStarProjection (Gc.starProjectionMatrix) :=
     Gc.isStarProjection_starProjectionMatrix
-  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) := by
-    have hdot : star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp = 1 := by
-      have hsq : ‖Ωanc ι‖ ^ 2 = 1 := by rw [hω]; norm_num
-      rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-        EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at hsq
-      refine Complex.ext hsq ?_
-      simp only [dotProduct, Pi.star_apply, Complex.im_sum, Complex.mul_im, Complex.star_def,
-        Complex.conj_re, Complex.conj_im, Complex.one_im]
-      exact Finset.sum_eq_zero fun _ _ ↦ by ring
-    refine ⟨?_, ?_⟩
-    · change Matrix.vecMulVec _ _ * Matrix.vecMulVec _ _ = _
-      ext r₁ r₂; rw [Matrix.mul_apply]; simp only [Matrix.vecMulVec_apply, Pi.star_apply]
-      calc ∑ r', (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r') *
-              ((Ωanc ι).ofLp r' * star ((Ωanc ι).ofLp r₂)) =
-            (Ωanc ι).ofLp r₁ * (star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp) *
-              star ((Ωanc ι).ofLp r₂) := by
-              simp only [dotProduct, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-              exact Finset.sum_congr rfl fun _ _ ↦ by ring
-        _ = (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r₂) := by rw [hdot, mul_one]
-    · ext r₁ r₂; simp [Matrix.vecMulVec_apply, mul_comm]
+  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) :=
+    Matrix.isStarProjection_vecMulVec_of_norm_eq_one hω
   have hgapS := spectralGap_kronecker_tensorSum hHc_psd (hHanc ι).1 hPcProj hPω_proj hγ hδ
   rw [Matrix.le_iff] at hgapS ⊢
   have hpull : Hren - ((min γ δ : ℝ) : ℂ) •
@@ -751,39 +499,19 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum
     | inr i =>
       have hp := isStarProjection_twoByTwoLocalAncillaInteraction_term
         (width := width) (height := height) ι i
-      have hi : ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i
-          ).PosSemidef := by
-        have hmul : (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i =
-            ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i)ᴴ *
-            (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i := by
-          rw [show ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i
-              )ᴴ = _ from hp.isSelfAdjoint, hp.isIdempotentElem]
-        rw [hmul]; exact Matrix.posSemidef_conjTranspose_mul_self _
+      have hi := Matrix.nonneg_iff_posSemidef.mp hp.nonneg
       exact (Matrix.PosSemidef.one.kronecker hi).conjTranspose_mul_mul_same M
   have hff : Φren.IsFrustrationFree := by
     refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot hterm_psd ?_
-    have hfin : 0 < Module.finrank ℂ (Matrix.toEuclideanLin Hren).ker := by
-      rw [hHren_eq, hkerGf]
-      obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hfin_eq, _⟩ :=
-        exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
-          (width := width) (height := height) a ha a₀ ha₀ Pc hPc
-      rw [hfin_eq]
-      have : Nonempty (CommutingPairConjugacyClass G) :=
-        ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
-      exact Nat.card_pos
-    have hne : (Matrix.toEuclideanLin Hren).ker ≠ ⊥ := fun hbot ↦ by
-      rw [hbot, finrank_bot] at hfin; exact lt_irrefl 0 hfin
-    obtain ⟨ψ, hψ, hψne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-    have hψ' : Hren *ᵥ ψ.ofLp = 0 := congrArg WithLp.ofLp hψ
-    rw [Submodule.ne_bot_iff]
-    refine ⟨ψ, ManyBody.Interaction.mem_zeroSpace_iff.mpr fun j ↦ ?_, hψne⟩
-    have hsum0 : ∑ k : TV ⊕ (TV ⊕ TB), star ψ.ofLp ⬝ᵥ (Φren.term k *ᵥ ψ.ofLp) = 0 := by
-      rw [← dotProduct_sum, ← Matrix.sum_mulVec]
-      change star ψ.ofLp ⬝ᵥ (Hren *ᵥ ψ.ofLp) = 0
-      rw [hψ', dotProduct_zero]
-    have hj0 := (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦
-      (hterm_psd k).dotProduct_mulVec_nonneg ψ.ofLp).mp hsum0 j (Finset.mem_univ j)
-    exact (hterm_psd j).dotProduct_mulVec_zero_iff.mp hj0
+    rw [ManyBody.Interaction.zeroSpace_eq_groundSpace hterm_psd, ManyBody.groundSpace_zero]
+    change (Matrix.toEuclideanLin Hren).ker ≠ ⊥
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hfin_eq, _⟩ :=
+      exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
+        (width := width) (height := height) a ha a₀ ha₀ Pc hPc
+    have : Nonempty (CommutingPairConjugacyClass G) :=
+      ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
+    rw [hHren_eq, hkerGf]
+    exact Submodule.one_le_finrank_iff.mp (hfin_eq ▸ Nat.card_pos)
   refine ⟨ι, Uloc, hM, twoByTwoReblockedParentHamiltonian_conj Uloc Pc ι,
     card_twoByTwoReblockedParentSupport_le_sixteen, ?_, hff, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · change Hren.PosSemidef; rw [hHren_eq]; exact hpsd

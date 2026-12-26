@@ -12,8 +12,13 @@
 
 \subsection{Repeated blocks whose states overlap}\label{sec:ldp_repeated_overlapping_blocks}
 
-The two corrections of the preceding subsections combine: for blocks with
-multiplicities whose states on $q$ sites overlap, the corrected approximating state
+\begin{tntensors}
+    \tndeclare{H_{jj},H_{jj'}}{mps, red}           % the blocks of the positive part relative to the weights
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\sigma_j}{matrix, orange}
+\end{tntensors}
+
+For blocks with multiplicities whose states on $q$ sites overlap, the corrected approximating state
 of Definition~\ref{def:ldp_repeated_block_state} converges at the rate set by the
 correlation lengths of the blocks and of their mixed transfer maps
 \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_block_form_mixed_overlap}.
@@ -84,6 +89,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:ldp_common_lower_bound}
     (1) The positive part satisfies $P^2=\mathcal B^\dagger\mathcal B
         =C\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}C\geq(\lambda/2)C^2$, because
     $\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}\geq\sum_jL_jg_jL_j^\dagger
@@ -98,8 +104,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     and Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with unit coefficients gives
     $\lVert\Delta\rVert\leq Ke^{-\gamma q/\xi}$ for
     $g_j=\rho_j^{\mathsf T}\otimes\Id$ and $h_j=\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id$, which
-    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ bounds every
-    $\rho_j^{\mathsf T}\otimes\Id$ from below. Part~(1) gives the first bound, and the
+    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ is a common lower bound of
+    the $\rho_j^{\mathsf T}\otimes\Id$ from Lemma~\ref{lem:ldp_common_lower_bound}. Part~(1) gives the first bound, and the
     blocks follow from part~(2) since the $L_j$ have norm one.
 \end{proof}
 
@@ -124,8 +130,10 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               sum over the copies $(j',k)$, with the weights $\mu_{j',k}^q$, of the tensors
               read from the blocks $L_j^\dagger PC^{-1}L_{j'}$.
         \item For every tensor $F$ on the bond pairs of block $j$,
-              $\braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
-                  =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}$
+              \begin{align*}
+                  \braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
+                   & =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}
+              \end{align*}
               with $\beta_{j'}=\sum_k\mu_{j',k}^N$.
     \end{enumerate}
 \end{lemma}
@@ -151,7 +159,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     semidefinite $\sigma$ let $\lVert X\rVert_\sigma^2=\Tr\sum_iX^i\sigma(X^i)^\dagger$
     for a tensor $X$ read from a matrix. Let $\sigma_j$ be a positive semidefinite fixed
     point of $\E_{A_j}$ of trace one, $F_j$ its fixed-point tensor, and
-    $\alpha_j=\Tr\E_{H_{jj}F_j}(\sigma_j)$.
+    \begin{tnmath}
+        \[ \alpha_j = \tn{ ( & H_{jj} & \sigma_j) \\ & \bar F_j & }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item $\sum_kH_{kj}^\dagger H_{kj}=\mathcal B_j^\dagger\mathcal B_j$, where
               $\mathcal B_j$ is the physical matrix of the $q$-blocked tensor $A_j$, and
@@ -199,6 +209,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    The overlap is the trace of a power of the mixed transfer map,
+    \begin{tnmath}
+        \[ \braket{\phi_M(F_j)}{\phi_M(H_{jj'})}
+            = \tn[trace]{ H_{jj'} & H_{jj'} & \cdots & H_{jj'} \\ \bar F_j & \bar F_j & \cdots & \bar F_j }
+            = \Tr\E_{H_{jj'}F_j}^{\,M}. \]
+    \end{tnmath}
     For $j=j'$ the mixed transfer map of $H_{jj}$ and $F_j$ is within $O(\delta)$ of the
     idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
     which is $1$ up to $O(\delta^2)$ by
@@ -360,7 +376,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_relative_overlaps}(3) and
     Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}, the unnormalized overlap is
     $B^{-1/2}\sum_j\overline{\beta_j}z_j$, while the approximating vector has norm
-    at most one. Since $\lvert\beta_j\beta_{j'}\rvert\leq B$,
+    at most one. By Lemma~\ref{lem:ldp_shared_overlap_estimates}(8),
     \begin{align*}
         \left|\frac{\sum_j\overline{\beta_j}z_j}{B}-1\right|
         \leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert.
@@ -374,8 +390,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     $t\geq0$, then $1-\lvert S\rvert/t\leq\delta+\eta$: this is trivial when
     $\delta+\eta\geq1$, and otherwise $t>0$, $\lvert S\rvert\geq1-\delta$ and
     $t\leq(1+t^2)/2\leq1+\eta/2$. This combines the two
-    relative errors, and the trivial bound $\varepsilon\leq1$ handles short block lengths,
-    $e^{-\gamma'/\xi}\geq1$ and $C_2y\geq1$. Taking $C=\max(C_1,C_2)$ yields
+    relative errors, and Lemma~\ref{lem:ldp_shared_overlap_estimates}(9) removes the
+    conditions on $q$, $\xi$ and $C_2y$. Taking $C=\max(C_1,C_2)$ yields
     $\varepsilon\leq Cy\,e^{Cy}$ for every $M\geq1$,
     and the trivial bound $\varepsilon\leq1$ removes the exponential factor after increasing the
     constant to $C'=Ce^C+1$.

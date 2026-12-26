@@ -2,13 +2,21 @@
 
 Following \cite{PerezGarcia2007Matrix}, \cite{Cirac2016MPDO_arXiv},
 and~\cite{Cirac2021Matrix}, a \emph{basis of normal tensors} (BNT) for an MPS
-tensor $A$ is a finite family of normal blocks $\{A_j\}$ whose MPV states
-$\{\ket{V^{(N)}(A_j)}\}$ span $\ket{V^{(N)}(A)}$ at every positive length and
-are eventually linearly independent. Every coefficient of a canonical form is
-nonzero, so equal MPV families force a bijective gauge-phase matching
-$B_k = e^{i\phi_k} X_k A_{j_k} X_k^{-1}$, and the sector coefficients
-$c_N^{(j)} = \sum_q \mu_{j,q}^N$ recover the per-copy weight multisets by
-Newton--Girard.
+tensor $A$ is a finite family of normal blocks $A_j$ whose vectors are
+eventually linearly independent and span that of $A$ at every positive length:
+\begin{tntensors}
+    \tndeclare{A,A_j,C,P,\tilde A_k}{mps, gray}
+    \tndeclare{U}{matrix, taper-left, right[blue]} \tndeclare{U^\dagger,V}{matrix, taper-right, left[blue]}
+    \tndeclare{B,Q}{mps, blue}
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn[trace]{ A & \cdots & A } = \sum_{j=1}^{g} c_N^{(j)}\,\tn[trace]{ A_j & \cdots & A_j },
+        \qquad c_N^{(j)} = \sum_q \mu_{j,q}^N \]
+\end{tnmath}
+Every coefficient of a canonical form is
+nonzero, so equal MPV families force a bijective matching
+\tninline{ \tn{ B_k } = e^{i\phi_k}\,\tn{ X_k & A_{j_k} & X_k^{-1} } }, and Newton--Girard recovers the weights
+$\mu_{j,q}$ of the copies from the power sums.
 
 \input{chapter/ch10_bnt_foundations}
 \input{chapter/ch10_bnt_permutation_and_power_sums}

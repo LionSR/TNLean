@@ -216,7 +216,7 @@ theorem exists_isDistributionProtocol_of_largeRepaintings_of_le {ε₀ : ℝ} (h
     omega
   set t := D * Real.log L with ht_def
   set large := largeSquare (k := k) K₀ t with hlarge_def
-  set b := protocolPatchBound ε₀ ν with hb_def
+  set b := protocolPatchBound ε₀ ν
   set st := protocolState P rank R₀ hε ht hB large frozen auxOwner with hst_def
   set idle : ProtocolEvent k × RepaintOp → Frame (cellCenterPos L) q (ProtocolParty k) :=
     fun x => Frame.raw fun _ => auxOwner x

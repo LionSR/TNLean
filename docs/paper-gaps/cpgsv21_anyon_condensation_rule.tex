@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{Confined and Condensed Anyons in the Rules of Anyon Condensation}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source statement}
+
+The review lists four rules of anyon condensation. The second is: ``anyons become condensed iff they
+have mutual non-bosonic statistics with some condensed anyon'' \cite[line~1701]{Cirac2021Matrix}. For
+the restriction of a $G$-injective tensor to a normal subgroup $H$ it says that the strings of $H$
+satisfy the pulling-through equation \texttt{pulth}, and that for the others the equation is
+``degraded'' to \texttt{pulth-2}, with a unitary at the physical level
+\cite[line~1703]{Cirac2021Matrix}.
+
+\section{The deviation}
+
+In the toric code let the charge $e$ be condensed. The flux $m$ has mutual statistics $-1$ with $e$.
+It is not condensed but confined: its string cannot be moved freely any more. The charge
+$e$ itself has trivial statistics with all condensed anyons, so by the printed rule it would not be
+condensed. The rule holds with ``confined'' in place of ``condensed'' in its first half.
+
+The two equation labels in the second statement are exchanged. The equation \texttt{pulth} is the one
+with the physical unitary, and it holds for the strings outside $H$.
+
+\section{What is proved}
+
+Let $G$ be a finite abelian group. An anyon is a pair $(g,\alpha)$ of an element and a character of
+$G$, with self-statistics $\alpha(g)$ and mutual statistics $\alpha(g')\alpha'(g)$. In the tensor
+restricted to $H$ the anyons with $g\in H$ are unconfined and become $(g,\alpha|_H)$, and the ones
+that become trivial are condensed. Then condensed anyons have trivial self-statistics; an anyon is
+confined if and only if its mutual statistics with some condensed anyon is nontrivial; and two
+unconfined anyons become the same if and only if they differ by a condensed one. The statistics of
+unconfined anyons do not change, and every pair $(h,\beta)$ of an element and a character of $H$
+occurs.\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/Injectivity/Charge/AbelianAnyonCondensation}:
+    \leanid{TNLean.PEPS.AbelianAnyon.spin_eq_one_of_mem_condensed},
+    \leanid{TNLean.PEPS.AbelianAnyon.notMem_unconfined_iff},
+    \leanid{TNLean.PEPS.AbelianAnyon.restrict_eq_iff},
+    \leanid{TNLean.PEPS.AbelianAnyon.spin_restrict} and
+    \leanid{TNLean.PEPS.AbelianAnyon.restrict_surjective}.}
+The fourth rule, on the splitting of anyons, is empty for abelian groups. It is not treated for
+other groups.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

@@ -1,9 +1,14 @@
 \section{Correlation independence without a renormalization fixed point}
 \label{sec:cpsv16_example_34}
 
-Example~3.4 of \cite{Cirac2016MPDO_arXiv,Cirac2017MPDO_AnnPhys} demonstrates
-physical correlation independence without satisfying the renormalization
-fixed-point condition.
+Correlations that do not depend on the distance do not make a tensor a renormalization fixed point:
+Example~3.4 of
+\cite{Cirac2016MPDO_arXiv,Cirac2017MPDO_AnnPhys}.
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{P_0,P_1}{matrix, red}                      % the projections onto the two values of the bond
+\end{tntensors}
 
 \begin{definition}[The tensor of CPSV16 Example 3.4]
     \label{def:cpsv16_example_34_tensor}
@@ -12,51 +17,30 @@ fixed-point condition.
         MPSTensor.cpsvExample34PlusTensor}
     \leanok
     \uses{def:mps_tensor}
-    Set $d=D=2$ and
-    \begin{align}
-        A^0 & =\diag\!\left(1,\frac{1}{\sqrt2}\right),
-            &
-        A^1 & =\diag\!\left(0,\frac{1}{\sqrt2}\right).
-        \notag
-    \end{align}
-    The first and second virtual diagonal entries define the bond-dimension-one
-    product tensors for $\ket0$ and $\ket+$, respectively.
+    Set $d=D=2$, with $\ket{+}=(\ket0+\ket1)/\sqrt2$, $P_0=\diag(1,0)$ and $P_1=\diag(0,1)$ on the bond:
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ |0\rangle : up \\ P_0 } + \tn{ |+\rangle : up \\ P_1 }. \]
+    \end{tnmath}
+    The two diagonal entries of the bond define the product tensors of $\ket0$ and $\ket+$, of bond
+    dimension one.
 \end{definition}
-
-Closing the virtual indices by the trace produces a periodic vector that
-Lemma~\ref{thm:cpsv16_example_34_mpv} identifies as
-$\ket{0}^{\otimes N}+\ket{+}^{\otimes N}$.
-Lemma~\ref{thm:cpsv16_example_34_cid} establishes physical correlation
-independence across arbitrary disjoint regions, while
-Lemma~\ref{thm:cpsv16_example_34_not_rfp} proves that the tensor is not
-a renormalization fixed point. Finally,
-Lemma~\ref{thm:cpsv16_example_34_blocked_overlap} evaluates the length-$n$
-overlap between the two product-state blocks.
-
 
 \begin{lemma}[Positive-length amplitudes]
     \label{thm:cpsv16_example_34_mpv}
     \lean{MPSTensor.cpsvExample34_mpv}
     \leanok
     \uses{def:cpsv16_example_34_tensor,def:mpv}
-    For $N>0$ and $\boldsymbol i=(i_1,\ldots,i_N)\in\{0,1\}^N$,
-    \begin{align}
-        \Tr(A^{i_1}\cdots A^{i_N})
-         & =\mathbf 1_{\{\boldsymbol i=(0,\ldots,0)\}}
-        +\left(\frac{1}{\sqrt2}\right)^N.
-        \notag
-    \end{align}
-    Hence the generated MPV is
-    $\ket{0}^{\otimes N}+\ket{+}^{\otimes N}$, where
-    $\ket{+}=(\ket0+\ket1)/\sqrt2$.
+    For $N>0$ sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn{ |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }
+            + \tn{ |+\rangle : up & |+\rangle : up & \cdots & |+\rangle : up } = \ket{0}^{\otimes N}+\ket{+}^{\otimes N}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpv}
-    Both matrices are diagonal. The first diagonal entry contributes $1$ only
-    to the all-zero word, while the second contributes
-    $(1/\sqrt2)^N$ to every word.
+    $P_0P_1=0$, $P_x^2=P_x$ and $\Tr P_x=1$.
 \end{proof}
 
 \begin{lemma}[Physical correlations are independent of distance]
@@ -71,10 +55,12 @@ overlap between the two product-state blocks.
 
 \begin{proof}
     \leanok
-    Every word matrix is diagonal. Consequently every observable-inserted
-    transfer operator and the ordinary transfer operator act entrywise on bond
-    matrices, so they commute. The two-region expectation therefore depends on
-    the two complementary gap lengths only through their sum.
+    All words are diagonal matrices, so the transfer operators with and without an observable $X$ commute:
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & A \\ X : physical[heavy] & | \\ \bar A : up[heavy] & \bar A }
+            = \tn{ A & A : down[heavy] \\ | & X : physical[heavy] \\ \bar A & \bar A : up[heavy] }. \]
+    \end{tnmath}
+    The expectation of two regions thus depends on the two gaps only through the sum of their lengths.
 \end{proof}
 
 \begin{lemma}[Failure of the renormalization fixed-point equation]
@@ -82,20 +68,17 @@ overlap between the two product-state blocks.
     \lean{MPSTensor.cpsvExample34_not_isTransferIdempotent}
     \leanok
     \uses{def:cpsv16_example_34_tensor,def:mps_transfer_idempotence}
-    The transfer map is not idempotent, so the tensor does not satisfy the
-    pure-state renormalization fixed-point equation.
+    The transfer map is not idempotent: the tensor is not a renormalization fixed point.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:kraus_isometry_iff_transfer_idempotence}
-    On the matrix unit $E_{01}=\ketbra0{1}$, the transfer map satisfies
-    \begin{align}
-        \E_A(E_{01})   & =\frac{1}{\sqrt2}E_{01},
-                       &
-        \E_A^2(E_{01}) & =\frac12E_{01}.
-        \notag
-    \end{align}
+    With $E_{01}=\ketbra0{1}$,
+    \begin{tnmath}
+        \[ \E_A(E_{01}) = \tn{ A & |0\rangle \\ \bar A & |1\rangle } = \frac1{\sqrt2}\,\tn{ - & |0\rangle \\ - & |1\rangle }
+            , \qquad\qquad \E_A^2(E_{01}) = \frac12E_{01}. \]
+    \end{tnmath}
     Hence $\E_A^2\ne\E_A$, and Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence}
     rules out any physical blocking isometry.
 \end{proof}
@@ -105,19 +88,16 @@ overlap between the two product-state blocks.
     \lean{MPSTensor.cpsvExample34_blocked_overlap}
     \leanok
     \uses{def:cpsv16_example_34_tensor,def:mpv_overlap}
-    Let $A_0$ and $A_+$ be the bond-dimension-one product tensors obtained
-    from the first and second virtual diagonal entries of $A$. Their formal MPV
-    overlap at length $n$ is
-    \begin{align}
-        O_{A_0A_+}(n)
-         & =\left(\frac{1}{\sqrt2}\right)^n.
-        \notag
-    \end{align}
+    Let $A_0$ and $A_+$ be the product tensors of $\ket0$ and $\ket+$ in $A$. The overlap of their
+    MPVs of length $n$ is
+    \begin{tnmath}
+        \[ O_{A_0A_+}(n) = \tn{ \langle{+}| : down & \langle{+}| : down & \cdots & \langle{+}| : down \\ |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }
+            = \braket{+}{0}^n = \left(\frac{1}{\sqrt2}\right)^n. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpv_overlap}
-    Only the all-zero configuration contributes, with amplitude
-    $(1/\sqrt2)^n$.
+    It is a product, and $\braket{+}{0}=1/\sqrt2$.
 \end{proof}

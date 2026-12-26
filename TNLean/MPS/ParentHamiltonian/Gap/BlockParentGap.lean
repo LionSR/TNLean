@@ -73,7 +73,7 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {r : ℕ} {dim : Fin r → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
   [∀ j, NeZero (dim j)]
 
 /-- **Uniform gap on open chains.** If the tuples of words of length `S ≥ 1` span the product of the
@@ -164,7 +164,6 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNor
   exact exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
     μ A hμ hS hSpan (hSK.trans hR)
 
-omit [Nonempty α] in
 /-- **One tensor.** If the words of length `S ≥ 1` span the full matrix algebra, the parent
 Hamiltonians with range `R ≥ S + 1` have a positive gap uniform over all open chains of length
 `N ≥ R`. For an injective tensor this is the nearest-neighbour Hamiltonian. -/
@@ -173,12 +172,6 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective {D : �
     (hR : S + 1 ≤ R) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
       (parentChainInteraction A R N).hamiltonian δ := by
-  have : Nonempty α := by
-    by_contra hα
-    have : IsEmpty (Fin S → α) := ⟨fun w ↦ hα ⟨w ⟨0, hS⟩⟩⟩
-    have h := hA.span_eq_top
-    rw [Set.range_eq_empty, Submodule.span_empty] at h
-    exact bot_ne_top h
   have hGS : groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A) R =
       groundSpace A R := by
     rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]
@@ -187,7 +180,6 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective {D : �
       (fun _ ↦ 1) (fun _ : Fin 1 ↦ A) (fun _ ↦ one_ne_zero) hS
       (wordTupleSpanTop_const_of_isNBlkInjective hA) hR
 
-omit [Nonempty α] in
 /-- An injective tensor has a nearest-neighbour open window whose gap above the kernel satisfies
 the strict Knabe inequality `1 < m γ`. -/
 theorem exists_strict_window_of_isInjective {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}

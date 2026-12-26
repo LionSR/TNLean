@@ -12,6 +12,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Channel.KrausMap.KrausUnitaryFreedom
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausMap
@@ -140,8 +141,8 @@ theorem isPRefinable_of_transferMap_eq_block
   -- Extract the isometric mixing matrix `V` from Wolf Theorem 2.1(4).
   obtain ⟨V, hV, hBA⟩ :=
     (kraus_isometry_freedom_iff (Kraus.block A p) B hCard).mp hKraus
-  refine ⟨A, V, hV, ?_⟩
-  intro N τ
+  refine ⟨D, A, V, hV, ?_⟩
+  intro N _ τ
   simp only [coeff_eq]
   -- Pointwise rewrite `Kraus.block A p` as the `V`-mixing of `B`.
   have hAeq : (Kraus.block A p : MPTensor (Fin p → Fin d) (Fin D)) =
@@ -152,6 +153,32 @@ theorem isPRefinable_of_transferMap_eq_block
   rw [Matrix.trace_smul]
   rfl
 
+
+/-- **Splitting a tensor with a free physical dimension.** The transfer map of `B` is the `p`-th
+power of a completely positive map if and only if `B`, after an isometry on its physical space, is
+the product of `p` copies of one tensor with the same bond dimension. The physical dimension of the
+new tensor is not prescribed, so no bound on the Kraus rank of the root is needed.
+Source: arXiv:2011.12127, Figure `fig:renorm2D` (a), line 1057. -/
+theorem exists_block_eq_isometry_iff_exists_isCPMap_pow
+    (B : MPSTensor d D) {p : ℕ} (hp : 0 < p) :
+    (∃ (r : ℕ) (A : MPSTensor r D) (V : Matrix (Fin p → Fin r) (Fin d) ℂ),
+        Vᴴ * V = 1 ∧ ∀ α, Kraus.block A p α = ∑ j, V α j • B j) ↔
+      ∃ F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ), IsCPMap F ∧ Kraus.mapLM B = F ^ p := by
+  constructor
+  · rintro ⟨r, A, V, hV, hA⟩
+    refine ⟨Kraus.mapLM A, ⟨r, A, fun X ↦ Kraus.transferMap_apply A X⟩, ?_⟩
+    rw [← Kraus.transferMap_block]
+    ext1 X
+    rw [Kraus.transferMap_apply, Kraus.transferMap_apply]
+    exact (kraus_same_map_of_isometry_combination (K := Kraus.block A p) (K' := B) V hV hA X).symm
+  · rintro ⟨F, hF, hpow⟩
+    obtain ⟨A, hA⟩ := exists_tensor_of_hasKrausRankLE (d := max (Channel.choiRank F) d)
+      ⟨_, le_max_left _ _, Channel.hasKrausCard_choiRank_of_cp hF⟩
+    refine ⟨_, A, kraus_rectangular_freedom' _ _ (fun X ↦ ?_) ?_⟩
+    · rw [← Kraus.transferMap_apply, ← Kraus.transferMap_apply, Kraus.transferMap_block, hA,
+        hpow]
+    · simp only [Fintype.card_fin, Fintype.card_fun]
+      exact (le_max_right _ _).trans (Nat.le_self_pow hp.ne' _)
 
 /-- A selected channel root with at most the physical dimension's number
 of Kraus operators gives a refinement tensor.

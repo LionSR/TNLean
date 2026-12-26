@@ -33,58 +33,52 @@ complement (Lemma \path{inj_equal_tensors_2}, lines 1067--1204) then shows that
 the two tensors at each vertex are proportional, and the scalars are absorbed
 into the gauges.
 
-The formal proof follows this argument. This note records where its hypotheses
-make a convention of the source explicit.
+The formal proof applies the same argument to blocked regions, which is the
+normal theorem of Section~4 of the source, and obtains Theorem~2 as the case in
+which the blocks around $e=(u,v)$ are $\{u\}$, $\{v\}$ and $V\setminus\{u,v\}$
+and the comparison regions at $v$ are $\{v\}$ and $\varnothing$. This note records
+the correspondence and where the hypotheses make a convention of the source
+explicit.
 
 \section{Correspondence}
 
 \begin{itemize}
 \item
-\emph{Blocking.} Edge-blocked injectivity is
-\leanid{TNLean.PEPS.EdgeBlockedThreeSiteInjective}. It follows from vertex
-injectivity and nonzero bonds by
-\leanid{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective}. The middle
-tensor is the blocked tensor of the region $V\setminus\{u,v\}$ divided by
-$\dim A_e$, so
-\leanid{TNLean.PEPS.regionBlockedTensorInjective_of_isVertexInjective} applies.
-The same theorem on $V\setminus\{v\}$ gives injectivity of a vertex complement.
+\emph{Blocking.} With nonzero bonds, vertex injectivity makes every region
+injective
+(\leanid{TNLean.PEPS.regionBlockedTensorInjective_of_isVertexInjective}), so two
+injective tensors satisfy the blocking hypotheses of the normal theorem
+(\leanid{TNLean.PEPS.Tensor.IsInjective.normalPairHypotheses}). In a simple graph
+$e$ is the only edge between its endpoints
+(\leanid{TNLean.PEPS.isRegionBoundaryEdge_endpoints_iff}).
 
 \item
 \emph{Matrix insertion.} The coefficient with a matrix $X$ inserted on $e$ is
-\leanid{TNLean.PEPS.edgeInsertedCoeff}. Insertion is realized by a physical
-operator at either endpoint
-(\leanid{TNLean.PEPS.edgeVirtualInsertionPhysicalRealization}), and conversely
-two endpoint operators with the same action determine one bond matrix
-(\leanid{TNLean.PEPS.physical_to_virtual_insertion}).
+\leanid{TNLean.PEPS.edgeInsertedCoeff}. Two operators on the two ends of a bond
+with the same action determine one bond matrix
+(\leanid{TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation}).
 
 \item
-\emph{Algebra isomorphism.} The matching bond matrix exists by
-\leanid{TNLean.PEPS.exists_edgeInsertedCoeff_eq}, and the correspondence is an
-isomorphism of matrix algebras by
-\leanid{TNLean.PEPS.isEdgeBlockedInsertionAlgebraIsomorphism}. Equality of the
-bond dimensions and the edge gauge follow
-(\leanid{TNLean.PEPS.edgeGaugeFromInsertionAlgebraIsomorphism},
-\leanid{TNLean.PEPS.exists_edgeGaugeFamily}).
-
-\item
-\emph{Absorption.} Equation \path{eq:inj_equal_edge} is
-\leanid{TNLean.PEPS.post_absorption_edge_insertion_equality}.
+\emph{Algebra isomorphism and absorption.} The correspondence of bond matrices is
+an isomorphism of matrix algebras, and its conjugating matrix is the edge gauge
+(\leanid{TNLean.PEPS.exists_regionEdgeGauge_of_blockingData}). Equality of the
+bond dimensions is \leanid{TNLean.PEPS.bondDim_eq_of_isInjective_sameState}, and
+Equation \path{eq:inj_equal_edge} is
+\leanid{TNLean.PEPS.edgeInsertedCoeff_eq_applyGauge_of_region}.
 
 \item
 \emph{Two injective tensors.} Lemma \path{inj_equal_tensors_2} is
 \leanid{TNLean.PEPS.two_injective_tensor_insertion_comparison}. It allows
-external boundary indices; the source lemma is the case without them. The
-application to a vertex and its complement is
-\leanid{TNLean.PEPS.one_vertex_complement_comparison}.
+external boundary indices; the source lemma is the case without them.
 
 \item
 \emph{Theorem 2.} Existence of the gauge is
 \leanid{TNLean.PEPS.fundamentalTheorem_PEPS}, and uniqueness modulo edge scalars
-is \leanid{TNLean.PEPS.gauge_unique_mod_edge_scalars}. Both assume that the graph
-is connected. This corrects the source and is documented in
+is \leanid{TNLean.PEPS.gauge_unique_mod_edge_scalars}. Existence assumes that the
+graph is connected. This corrects the source and is documented in
 \path{docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex}; the
-gauge-consistency conclusion fails without it by
-\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.gaugeConsistencyStatement_false}.
+theorem fails without it by
+\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.fundamentalTheoremPEPS_false_without_connectivity}.
 \end{itemize}
 
 \section{Nonzero bond spaces}
@@ -124,13 +118,12 @@ positivity assumption. The span and kernel descriptions of the parent ground
 space hold with zero-dimensional bonds and keep vertex injectivity alone.
 
 Intermediate results state positivity explicitly when they see a tensor only
-through data that do not determine it: the edge-blocked chain
-(\leanid{TNLean.PEPS.physical_to_virtual_insertion}), the blocking datum of one
+through data that do not determine it: the blocking datum of one
 edge (\leanid{TNLean.PEPS.bondDim_apply_eq_of_blockingData}), or injectivity of a
 family of regions, as in the staircase steps of the window corollary, the
 interior steps on the open square lattice, the per-vertex step of Theorem~3 on
 the torus, and the comparison-region step
-\leanid{TNLean.PEPS.torusAbsorbedGauge_unique_scalar_of_region}. Their callers
+\leanid{TNLean.PEPS.absorbedGauge_unique_scalar_of_region}. Their callers
 obtain it from the tensor hypotheses above.
 
 \bibliographystyle{alpha}

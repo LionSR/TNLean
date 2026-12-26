@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-24}
+\date{2026-04-30; revised 2026-12-25}
 
 \begin{document}
 \maketitle
@@ -148,6 +148,19 @@ freedom of Kraus representations gives the isometry
 refinement. This step is
 \leanid{MPSTensor.isPRefinable_of_transferMap_eq_block}. Neither
 irreducible form nor a global reconstruction predicate is needed for it.
+
+As in the source, the refining tensor $A$ may have any bond dimension, and the
+refinement identity is required at every chain length $N\ge1$; at $N=0$ it
+would force the bond dimensions to agree. The tensor $A$ produced above has the
+bond dimension $D$ of $B$. Nothing is lost by this. For $B$ a direct sum of
+left-canonical periodic blocks with weights of modulus one, the forward
+direction turns a refinement of any bond dimension into a left-canonical tensor
+$R$ on $\C^D$ with $\mathcal E_B=\mathcal E_R^p$, and $R$ refines $B$. So $B$
+is $p$-refinable if and only if $\mathcal E_B=\mathcal E_R^p$ for a
+left-canonical $R$ on $\C^D$.\footnote{Formal declaration:
+\leanid{MPSTensor.isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical}.}
+What the reverse direction lacks is therefore exactly a root of Kraus rank at
+most $d$; allowing refinements of other bond dimensions does not change it.
 
 The conditional reverse theorem
 \leanid{MPSTensor.thm_4_1_p_refinement_reverse} assumes the inverse
@@ -390,10 +403,61 @@ $\dim S\le\dim S^p$. The relative form is what passes from irreducible blocks to
 direct sums, by induction on the number of blocks
 (\leanid{Matrix.finrank_le_wordExpand_pi}); the absolute inequality does not. If
 $S^q$ contains an invertible matrix, only the finitely many powers $p\le q$ have
-to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). What depends
-on the dimension is the list of spaces of singular matrices, for which an
-invertible matrix must be found in $S^2$ or $S^3$. That list is what grows from
-$D=3$ to $D=5$.
+to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). A space that
+decreases the dimension of no subspace of $\C^D$ is word-expanding
+(Section~\ref{sec:dccsp17_shrunk}). What depends on the dimension is the list of
+pairs $(\dim U,\dim SU)=(a,b)$ with $1\le b<a<D$. If $b=1$, $a\ge2$ and $a\ge D-2$, then
+an irreducible $S$ is word-expanding in every dimension $D$
+(\leanid{Matrix.hasWordExpansion_of_compressed_line}); transposition exchanges $(a,b)$ and
+$(D-b,D-a)$. For $D\le2$ the list is empty, for $D=3$ it is $(2,1)$, and for $D=4$ it is
+$(2,1)$, $(3,1)$ and $(3,2)$, the last being the transpose of the first
+(\leanid{Matrix.nondecreasing_or_exists_compression}). One case analysis therefore covers
+every $D\le4$ (\leanid{Matrix.hasWordExpansion_of_irreducible_le_four}). No classification of
+the spaces of singular matrices is needed for $D\le4$.
+
+The condition $a\ge D-2$ cannot be dropped. Let $\C^D=U\oplus X\oplus Y$ with
+$\dim X=1$ and $\dim Y=r-1$, where $r=D-a$, and let
+\begin{align*}
+    S=\operatorname{Hom}(U,X)\oplus\operatorname{Hom}(X,Y)\oplus\operatorname{Hom}(Y,U).
+\end{align*}
+Then $S$ is irreducible and $SU=X$. For $K=\operatorname{Hom}(Y,U)$,
+\begin{align*}
+    \dim K&=a(r-1),\\
+    W_2(S,K)&=SK+KS=\operatorname{Hom}(Y,X)\oplus\operatorname{Hom}(X,U),\\
+    \dim W_2(S,K)&=a+r-1.
+\end{align*}
+Hence $S$ is not word-expanding when $(a-1)(r-2)\ge2$, that is, for $a\ge3$, $r\ge3$ and
+for $a=2$, $r\ge4$. The smallest examples have $D=6$. For $a\ge2$ the only pair left
+undecided is $(a,D)=(2,5)$. This is a statement about word expansion. It does not show that
+the inequality $\dim S\le\dim S^p$ fails for these spaces.
+
+In dimension five the pairs $(2,1)$ and $(4,3)$, exchanged by transposition, and the
+self-dual pair $(3,2)$ are open. For $S$ spanned by matrix units along a strongly connected
+directed graph on five vertices and $K$ spanned by some of these units, a computer
+enumeration of all $18{,}082{,}560$ graphs found
+$\dim K\le\dim(S^nK+KS^n)$ for $1\le n\le12$. This is not a proof for general $S$ or $K$.
+If every irreducible $S\subseteq M_5(\C)$ is word-expanding, the inequality
+$\dim S\le\dim S^p$ holds for direct sums of irreducible blocks of dimension at most
+five. Blocks of dimension six do not all satisfy it, by the example with sector dimensions
+$(2,2,1,1)$ below. The dimension count used for $b=1$, $a\ge D-2$ does not extend directly.
+When $S^{n-1}\ell\subseteq U$, where $\C\ell=SU$, both $S^nK$ and $KS^n$ can lose
+dimension on the part of $K$ vanishing on $U+\C\ell$. Excluding this requires the restrictions
+that $K\subseteq S$ imposes on the powers of $S$, and not dimensions alone.
+
+The bound $\dim S^p\ge5$ for irreducible $S$ with $\dim S\ge5$ uses a classification of
+spaces of $4\times n$ matrices of rank at most three, $n\ge5$. Part of it follows from an
+inequality for pencils. Let $X$ have rank $r$, and let no $X+tM$ have rank above $r$. Then
+\begin{align*}
+    \dim M(\ker X)+\dim(\operatorname{im}X+\operatorname{im}M)\le 2r.
+\end{align*}
+Hence a space of maps of rank at most $r$ on a space of dimension at least $r+2$, without a
+common kernel vector, maps a subspace of codimension $r-1$ into a line under either of two
+conditions: every element has rank at most one on the kernel of each element of rank $r$, or the
+ranges of two elements, one of rank $r$, span a space of dimension at least $2r-1$. In the
+$4\times n$ classification this settles the case where the last rows span a line. When they span
+a space of dimension two or three, the count fails. The transposed space acts on $\C^4$, below
+the required dimension $r+2=5$, and row-bordered skew-symmetric spaces occur, which have no such
+compression. A dimension count of this kind cannot replace the classification there.
 
 For item 6 the mechanism is a lower bound in arbitrary bond dimension:
 \begin{align}
@@ -424,6 +488,59 @@ faithfulness it already fails for $D=3$
 (\leanid{MPSTensor.nonFaithful_qutrit_supplied_root_obstruction}). In all these
 examples another root of small rank exists. The general theorem, if true,
 must choose the root.
+
+\section{Subspaces whose dimension decreases}
+\label{sec:dccsp17_shrunk}
+
+The invertibility criterion has a weaker form. Let $S$ be the Kraus span of
+$\mathcal F$, and suppose that no subspace is shrunk, that is
+\begin{align}
+    \dim U\le\dim SU\qquad\text{for every subspace }U\subseteq\C^D.
+    \label{eq:dccsp17_no_shrunk_subspace}
+\end{align}
+Then $\dim K\le\dim SK$ for every $K\subseteq M_D(\C)$, by induction on the number
+of columns: the part of $K$ supported on the first column and the projection of
+$K$ to the remaining ones are treated separately. Hence $S$ is word-expanding in
+the sense of Section~\ref{sec:dccsp17_mechanism}, and
+$\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$ for
+all $p>0$ (\leanid{Matrix.hasWordExpansion_of_nondecreasing} and
+\leanid{Channel.choiRank_le_pow_of_nondecreasing} in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NondecreasingExpansion}).
+Condition (\ref{eq:dccsp17_no_shrunk_subspace}) holds if $S$ contains an invertible
+matrix, and also for the space of skew-symmetric $d\times d$ matrices with $d\ge3$,
+all of which are singular if $d$ is odd
+(\leanid{Matrix.hasWordExpansion_of_equiv_skew}). An invertible matrix in a power of $S$ does not suffice for
+(\ref{eq:dccsp17_no_shrunk_subspace}), as the primitive example above shows.
+
+If $\dim SU=b<a=\dim U$, then $\mathcal F$ maps the matrices supported on $U$ into
+those supported on $SU$, and $\dim\ker\mathcal F\ge a^2-b^2\ge2a-1$. Hence
+\begin{align*}
+    \dim U\le\tfrac12(\dim\ker\mathcal F+1)
+\end{align*}
+for every subspace $U$ whose dimension decreases
+(\leanid{Channel.two_mul_finrank_le_finrank_ker_add_one}). Trace preservation
+gives $b\ge1$, so $a\ge2$ and the kernel has dimension at least three. A channel root with
+$\dim\ker\mathcal F\le2$ therefore satisfies the rank bound
+(\leanid{Channel.choiRank_le_pow_of_finrank_ker_le_two},
+\leanid{MPSTensor.isPRefinable_of_channel_root_finrank_ker_le_two}). In every
+counterexample to bounded-root selection, each root has a subspace $U$ with
+$1\le\dim SU<\dim U$ and $\dim\ker\mathcal F\ge(\dim U)^2-(\dim SU)^2\ge3$.
+
+\medskip
+\emph{Schur multipliers give no counterexample.} Let $\mathcal E(X)=C\circ X$ with
+$C\ge0$ and unit diagonal, so that the Kraus rank is $\operatorname{rank}C$; these
+are the direct sums of blocks of bond dimension one. Every channel root
+$\mathcal F$ of $\mathcal E$ is unital, and the second item of the list of proved
+cases applies in the form \leanid{MPSTensor.isPRefinable_of_unital_channel_root},
+which does not need irreducibility. The following argument is on paper only. The
+fixed space $\mathcal A$ of the unital channel $\mathcal E$ is a $*$-algebra
+containing all diagonal matrices, so its minimal projections have rank one. The
+root commutes with $\mathcal E$ and restricts to a positive map of $\mathcal A$
+with positive inverse $\mathcal F^{p-1}$. Such a map has the form
+$X\mapsto T^{1/2}J(X)T^{1/2}$ with $T=\mathcal F(I)$ and $J$ a Jordan
+automorphism. Since $J$ permutes the minimal projections, it preserves the
+trace; so does $\mathcal F$, hence $\operatorname{tr}(J(X)T)=\operatorname{tr}J(X)$
+for all $X\in\mathcal A$ and $T=I$.
 
 \section{Selection at the level of operator spaces}
 
@@ -654,6 +771,119 @@ The singular-target problem must therefore control complete positivity
 while choosing the zero-eigenspace action; algebraic spectral truncation
 alone does not do so.
 
+\section{Roots inside the Kraus span of a given root}
+\label{sec:dccsp17_span_roots}
+
+The equivalence (\ref{eq:dccsp17_span_root_equation}) below is proved. Everything
+else in this section, in particular that roots of rank at most $e$ and roots
+with Kraus span in a generic hyperplane exist, is numerical evidence only. The
+reverse direction of Theorem~4.1 remains unproved in general, and the status of
+this note stays open.
+
+Let $\mathcal F$ be a completely positive $p$th root of $\mathcal E$ with
+linearly independent Kraus operators $A_1,\dots,A_r$, and let
+$T:(\C^r)^{\otimes p}\to M_D(\C)$ be the linear map sending
+$e_{a_1}\otimes\dots\otimes e_{a_p}$ to $A_{a_1}\cdots A_{a_p}$. Put
+$M=(\ker T)^\perp$, so that $\dim M=e$ is the Kraus rank of $\mathcal E$, and
+let $P_M$ be the orthogonal projection onto $M$. For a matrix
+$z\in\C^{r\times q}$ put $A'_c=\sum_a z_{ac}A_a$ and let $\mathcal F_z$ be the
+map with Kraus operators $A'_1,\dots,A'_q$. The Kraus operators of
+$\mathcal F_z^p$ are $T$ applied to the columns of $z^{\otimes p}$, and $T$ is
+injective on $M$. Hence
+\begin{align}
+    \mathcal F_z^p=\mathcal E
+    \quad\Longleftrightarrow\quad
+    P_M\,(zz^\dagger)^{\otimes p}P_M=P_M ,
+    \label{eq:dccsp17_span_root_equation}
+\end{align}
+up to complex conjugation of $z$ depending on the convention for $T$. The
+root $\mathcal F$ itself is the solution $z=I_r$. A solution with $q\le d$
+columns is a root of Kraus rank at most $d$. The equation involves only $M$, a
+subspace of $(\C^r)^{\otimes p}$, and not the matrices $A_a$.
+
+\paragraph{Numerical method.}
+With $\Psi$ an orthonormal basis of $M$ and $K=(z^\dagger)^{\otimes p}\Psi$,
+the quantity $\lVert K^\dagger K-I_e\rVert_F^2$ was minimized from random starting points with an analytic gradient. A run counts
+as a solution when $\lVert K^\dagger K-I_e\rVert_F<10^{-10}$; one solution was
+also checked by comparing the Choi matrices of $\mathcal F_z^p$ and
+$\mathcal E$, which agreed to relative accuracy $6\cdot10^{-15}$.
+
+\paragraph{Results.}
+\begin{itemize}
+  \item \emph{Cyclic sectors.} For the block-shift roots of the cyclic examples above, on sectors $(1,2,2,1,1)$ with $p=2$
+    ($r=10$, $e=9$), on $(1,2,3,2,1)$ with $p=2$ ($r=17$, $e=14$), and on
+    $(2,2,2,1,1,1,1)$ with $p=3$ ($r=15$, $e=13$), the least $q$ with a
+    solution was $3$, $5$ and $3$.
+  \item \emph{Random sector graphs.} A random strongly connected directed
+    graph on two to five sectors of dimensions one to three was chosen, each
+    edge from sector $i$ to sector $j$ carrying between one and
+    $n_in_j$ generic complex operators, and the family was normalized to be
+    trace preserving. Among the samples with $e<r$, a solution with $q=e$ was
+    found in each of 74 cases, 13 of them with $p=3$ and the others
+    with $p=2$; the excess $r-e$ ranged from one to four.
+  \item \emph{Reducible targets.} For the direct sums of the cyclic roots on
+    $(1,2,2,1,1)$ and $(1,1)$ ($r=12$, $e=11$) and of two copies of the root on
+    $(1,2,2,1,1)$ ($r=20$, $e=18$), both with $p=2$, a solution with $q=e$ was
+    found.
+  \item \emph{Hyperplanes.} For the three cyclic roots, a hyperplane
+    $U\subset S$ was chosen at random and $z$ was restricted to have columns
+    in $U$, with $q=r-1$. A solution was found in each of the nine trials.
+    Thus, in these examples, a generic hyperplane of the Kraus span is the
+    Kraus span of a root.
+  \item \emph{Without the matrix product.} For $p=2$ and a random subspace
+    $M\subseteq\C^r\otimes\C^r$ of dimension $e\in\{3,4,5\}$ with
+    $e<r\le2e$, equation~(\ref{eq:dccsp17_span_root_equation}) had a solution
+    with $q=e-1$ in each sample. If $M\subseteq\Lambda^2\C^r$, then
+    $(zz^\dagger)^{\otimes2}$ acts on $M$ through $\Lambda^2(zz^\dagger)$, of
+    rank $\binom q2$, so $q$ must satisfy $\binom q2\ge e$; for $e\le2$ this
+    forces $q>e$. For $p=3$ and $M\subseteq\Lambda^3\C^r$ the same count
+    gives $\binom q3\ge e$. Such $M$ do not arise from irreducible families:
+    if $M\subseteq\Lambda^p\C^r$, then $T$ vanishes on the tensors symmetric in
+    the first two factors, so
+    $u^2S^{p-2}=0$ for all $u\in S$. For irreducible $S$ the subspace
+    $S\C^D$ is invariant, hence equal to $\C^D$, so $S^{p-2}\C^D=\C^D$ and
+    $u^2=0$ for all $u\in S$; the argument of the section on operator spaces
+    then shows that $S$ is nilpotent.
+\end{itemize}
+No sample gave a candidate counterexample. Targets whose coefficient space has
+a large alternating part were not produced by these random families and were
+not tested.
+
+\paragraph{Two attempted proofs.}
+The first minimizes the spectral radius. If $\mathcal E$ is irreducible and
+trace preserving, if $\mathcal F_z^p-\mathcal E$ is completely positive, and if
+the spectral radius of $\mathcal F_z$ is at most one, then
+$\mathcal F_z^p=\mathcal E$. Indeed, let $\rho>0$ be the fixed point of
+$\mathcal E$. A nonzero completely positive map does not vanish on $\rho$, so
+otherwise $\mathcal F_z^p(\rho)\ge\rho$ with
+$\mathcal F_z^p(\rho)\ne\rho$, and the irreducible positive map
+$\mathcal F_z^p$ would have spectral radius larger than one. One may therefore
+minimize the spectral radius of $\mathcal F_z$ over $z\in\C^{r\times q}$
+subject to $P_M(zz^\dagger)^{\otimes p}P_M\ge P_M$. At a minimizer the
+gradient of the spectral radius is the positive definite functional
+$Z\mapsto\operatorname{tr}(\omega Z\rho)$ given by the left and right Perron
+vectors. If the differential of $z\mapsto P_M(zz^\dagger)^{\otimes p}P_M$ is
+onto the Hermitian operators on $M$, the multiplier
+of the constraint is a positive multiple of this functional, hence positive
+definite, and complementary slackness gives equality in the constraint. Three
+steps are not proved: that a minimizer exists, since the constraint set is
+not bounded and directions with nilpotent Kraus operators can keep the
+spectral radius bounded; that the differential is onto at the minimizer; and
+the constraint qualification needed for the multiplier rule with a
+semidefinite constraint.
+
+The second proceeds by induction on $r$. If $r>e$, the $e$ homogeneous
+equations of degree $p$ expressing $T(u^{\otimes p})=0$ have a nonzero
+solution $u\in\C^r$, so $S$ contains a nonzero $A_u$ with $A_u^p=0$. It would
+suffice to find a root whose Kraus span is a hyperplane of $S$, and the
+hyperplane experiments above suggest that a generic hyperplane works. For a
+fixed hyperplane $U$ with orthonormal basis $Q$, the problem is to find a
+positive definite $h$ on $U$ such that the columns of
+$(Q^\dagger)^{\otimes p}\Psi$ become orthonormal for the inner product
+$h^{\otimes p}$. This is a scaling problem with $(r-1)^2$ real unknowns and
+$e^2$ real equations; the count is not negative when $r-1\ge e$, but no
+existence theorem was found.
+
 \section{What is open}
 
 \noindent\emph{Question.} Let $d\ge5$, and let $\mathcal E$ be the transfer
@@ -669,6 +899,8 @@ has to satisfy all of the following.
   \item The target is singular as a linear map and, if irreducible, not unital.
   \item Every root $\mathcal F$ has $\dim S>\dim S^p$. In particular
     $S^{p-1}$ contains no invertible matrix, and $S$ is not word-expanding.
+    By Section~\ref{sec:dccsp17_shrunk}, $\dim SU<\dim U$ for some subspace
+    $U\subseteq\C^D$, and $\dim\ker\mathcal F\ge3$.
   \item At a root of minimal rank $r>d$ the linearized equation has at least
     $r^2-d^2$ independent solutions, but no nonzero solution is tangent to a
     line of roots: along such a line the rank would drop at the boundary of the
@@ -684,8 +916,20 @@ and $(1,2,3,2,1)$, a minimization over roots of the prescribed rank found a root
 of rank at most $\operatorname{rank}C_{\mathcal E}$ in each of 186 samples, with
 residual below $10^{-9}$. A second search varied the target so as to increase
 the least residual over roots of rank at most $\dim S^2$. In $52$ runs on
-$(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,2,3,2,1)$ the squared relative residual never exceeded $10^{-10}$. These patterns are
-special, and the searches prove nothing about other targets.
+$(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,2,3,2,1)$ the squared relative residual never exceeded $10^{-10}$.
+
+\medskip
+The excess $\dim S-\dim S^2$ can be arbitrarily large. For the space $S$ of all
+block shifts on sectors $(1,b,c,b,1,1)$,
+\begin{align*}
+    \dim S-\dim S^2=(2b+2bc+2)-(b^2+2b+2c+1)=(b-1)(2c-b-1),
+\end{align*}
+which is $8$ for $(b,c)=(5,4)$ and unbounded for $b=c$. The second search
+gave a squared relative residual below $10^{-10}$ in each of $190$ runs on
+$(1,2,2,2,1,1)$, with excess $1$, and $32$ runs on $(1,3,3,3,1,1)$, with excess
+$4$. For the first of these a balanced family existed, to numerical accuracy
+$10^{-5}$, at each of $456$ sampled $\mathcal F$. All these patterns
+are special, and the searches prove nothing about other targets.
 
 \section{Conclusion}
 

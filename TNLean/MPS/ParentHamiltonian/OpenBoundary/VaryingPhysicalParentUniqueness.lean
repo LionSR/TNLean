@@ -65,23 +65,6 @@ private theorem prefixProduct_succ {m : ℕ} (hm : m + 1 ≤ N) (w : (k : Fin (m
         A ⟨m, hm⟩ (w ⟨m, m.lt_succ_self⟩) :=
   Kraus.Chain.eval_succ' α (fun k ↦ Fin (D k)) _ w
 
-/-- Sitewise row normalization passes to the ordered products over all words.
-Source: PGVWC07, Theorem 9 proof, lines 1225–1237. -/
-private theorem sum_eval_mul_conjTranspose {n : ℕ} (α : ℕ → Type*) [∀ k, Fintype (α k)]
-    (D : ℕ → ℕ) (A : ∀ k : Fin n, α k.val → Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (hA : ∀ k, ∑ x, A k x * (A k x)ᴴ = 1) :
-    ∑ w, Kraus.Chain.eval α (fun k ↦ Fin (D k)) A w *
-      (Kraus.Chain.eval α (fun k ↦ Fin (D k)) A w)ᴴ = 1 := by
-  have h : Kraus.Chain.transfer α (fun k ↦ Fin (D k)) A 1 = 1 := by
-    induction n generalizing α D with
-    | zero => rfl
-    | succ n ih =>
-      rw [Kraus.Chain.transfer, LinearMap.comp_apply,
-        ih (fun k ↦ α (k + 1)) (fun k ↦ D (k + 1)) (fun k ↦ A k.succ) (fun k ↦ hA k.succ),
-        Kraus.mapLM_apply, Kraus.map_apply]
-      simpa only [Matrix.mul_one] using hA ⟨0, n.succ_pos⟩
-  simpa only [Kraus.Chain.transfer_apply, Matrix.mul_one] using h
-
 /-- Replace the first `m` letters of a configuration. -/
 private def replacePrefix (m : ℕ) (w : (k : Fin m) → α k.val) (σ : (k : Fin N) → α k.val) :
     (k : Fin N) → α k.val :=
@@ -152,7 +135,8 @@ theorem exists_boundary_of_adjacent_pair_boundaries [∀ k, Fintype (α k)] (hN 
             ∑ w, X (replacePrefix m w σ) * (P w)ᴴ := by
           rw [Matrix.mul_sum, ← Matrix.mul_one (Z σ),
             ← show ∑ w, P w * (P w)ᴴ = 1 from
-              sum_eval_mul_conjTranspose α D _ fun k ↦ hA (k.castLE (by omega)), Matrix.mul_sum]
+              Kraus.Chain.eval_row_isometry α (fun k ↦ Fin (D k)) _
+                fun k ↦ hA (k.castLE (by omega)), Matrix.mul_sum]
           refine Finset.sum_congr rfl fun w _ ↦ ?_
           rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hmatch σ w]
         rw [hZ, hZσ, prefixProduct_succ D A hm, Matrix.mul_assoc, Matrix.trace_mul_comm,
@@ -183,7 +167,7 @@ theorem norm_varyingPhysicalScalarState_eq_one [∀ k, Fintype (α k)]
   let _ : Unique (Fin (D N)) := (finCongr hright).unique
   let l : Fin (D 0) := Fin.cast hleft.symm 0
   have h := congrArg (fun M : Matrix (Fin (D 0)) (Fin (D 0)) ℂ ↦ (M l l).re)
-    (sum_eval_mul_conjTranspose α D A hA)
+    (Kraus.Chain.eval_row_isometry α (fun k ↦ Fin (D k)) A hA)
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fintype.sum_unique, Complex.re_sum, Matrix.one_apply_eq, Complex.one_re] at h
   have hsq : ‖varyingPhysicalScalarState D A hleft hright‖ ^ 2 = 1 := by

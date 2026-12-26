@@ -11,22 +11,28 @@ In the explicit tripartite indexing
 $H_A\otimes(H_X\otimes H_B)$, reassociation identifies the space with
 $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
+\begin{tntensors}
+    \tndeclare{M_{AX},M_{XB}}{gate, wide=2}
+    \tndeclare{M_A,M_B}{gate}
+    \tndeclare{P,\Id-P}{gate, red, wide=3}                  % the columns are the regions A, X and B
+    \tndeclare{\rho_{AX},\rho_{XB},g(\rho_{AX}),g(\rho_{XB})}{gate, green, wide=2}
+    \tndeclare{P_{AX},P_{XB}}{gate, wide=2}
+    \tndeclare{O_A,O_B,E^A_{ak},E^A_{ka},E^B_{bk},E^B_{kb},E^B_{bl},E^B_{lb}}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[Tripartite local lifts]
     \label{def:tripartite_local_lifts}
     \lean{TripartiteDecorrelation.liftAX, TripartiteDecorrelation.liftXB,
         TripartiteDecorrelation.liftA, TripartiteDecorrelation.liftB}
     \leanok
-    Writing $\widehat M_R$ for the lift of an operator $M_R$ supported on
-    $R\in\{AX,XB,A,B\}$, the four lifts to
-    $H_A\otimes(H_X\otimes H_B)$ are
-    \begin{align}
-        \widehat M_{AX} & =M_{AX}\otimes\Id_B, \label{eq:tripartite_lift_ax} \\
-        \widehat M_{XB} & =\Id_A\otimes M_{XB}, \notag                       \\
-        \widehat M_A    & =M_A\otimes\Id_{XB}, \notag                        \\
-        \widehat M_B    & =\Id_{AX}\otimes M_B. \label{eq:tripartite_lift_b}
-    \end{align}
-    Identities~(\ref{eq:tripartite_lift_ax}) and~(\ref{eq:tripartite_lift_b}) use the tensor-product associator
-    $(H_A\otimes H_X)\otimes H_B\cong H_A\otimes(H_X\otimes H_B)$.
+    An operator $M_R$ supported on $R\in\{AX,XB,A,B\}$ has the lift $\widehat M_R$ to
+    $H_A\otimes(H_X\otimes H_B)\cong(H_A\otimes H_X)\otimes H_B$:
+    \begin{tnmath}
+        \begin{gather*}
+            \widehat M_{AX} = \tn[up={A,X,B}]{ M_{AX} & & | } \qquad\qquad \widehat M_{XB} = \tn[up={A,X,B}]{ | & M_{XB} & } \\
+            \widehat M_A = \tn[up={A,X,B}]{ M_A & | & | } \qquad\qquad \widehat M_B = \tn[up={A,X,B}]{ | & | & M_B }
+        \end{gather*}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Tripartite observable decorrelation]
@@ -37,7 +43,9 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     In \cite[Definition~D.1, lines 2187--2191]{Cirac2016MPDO_arXiv}, regions
     $A$ and $B$ are decorrelated relative to $P$ if, for all Hermitian
     observables $O_A=O_A^\dagger$ and $O_B=O_B^\dagger$, one has
-    $P O_A(\Id-P)O_B P=0$.
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_A & | & | \\ \Id-P & & \\ | & | & O_B \\ P & & } = 0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Complex-linear extension of decorrelation]
@@ -60,28 +68,18 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    Every complex matrix has the decomposition
-    \begin{align}
-        O & =H+\mathrm{i}K,
-        \notag                                \\
-        H & =\frac{O+O^\dagger}{2},
-        \notag                                \\
-        K & =\frac{O-O^\dagger}{2\mathrm{i}},
-        \notag
-    \end{align}
-    where $H=H^\dagger$ and $K=K^\dagger$. For analogous decompositions
-    $O=H+\mathrm{i}K$ and $O'=H'+\mathrm{i}K'$,
+    Write $O=H+\mathrm{i}K$ with the Hermitian matrices $H=(O+O^\dagger)/2$ and
+    $K=(O-O^\dagger)/2\mathrm{i}$, and $O'=H'+\mathrm{i}K'$ likewise. Then
     \begin{align}
         P O(\Id-P)O'P
          & =P H(\Id-P)H'P
         +\mathrm{i}P H(\Id-P)K'P
         \notag                           \\
          & \quad+\mathrm{i}P K(\Id-P)H'P
-        -P K(\Id-P)K'P.
+        -P K(\Id-P)K'P,
         \notag
     \end{align}
-    Each summand vanishes by observable decorrelation applied to its two
-    Hermitian components.
+    and each summand vanishes by observable decorrelation.
 \end{proof}
 
 \begin{lemma}[Reverse order of decorrelation]
@@ -96,16 +94,18 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    Applying decorrelation to $O_A^\dagger$ and $O_B^\dagger$ and taking
-    adjoints gives $P O_B(\Id-P)O_A P=0$.
+    This is the adjoint of the decorrelation of $O_A^\dagger$ and $O_B^\dagger$.
 \end{proof}
 
 \begin{definition}[Tripartite reduced operators]
     \label{def:tripartite_marginals}
     \lean{TripartiteDecorrelation.marginalAX, Matrix.partialTraceLeft}
     \leanok
-    The two reduced operators are $\rho_{AX}=\tr_B P$ and
-    $\rho_{XB}=\tr_A P$.
+    The two reduced operators are
+    \begin{tnmath}
+        \[ \rho_{AX} = \tr_B P = \tn[trace=y_3]{ P & & } \qquad\qquad
+            \rho_{XB} = \tr_A P = \tn[trace=y_1]{ P & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Matrix-unit expansions of the reduced operators]
@@ -115,32 +115,16 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_local_lifts,def:tripartite_marginals}
     For matrix units on $A$ and $B$,
-    \begin{align}
-        \Id_A\otimes\rho_{XB}
-         & =\sum_{a,k}E^A_{ak}P E^A_{ka},
-        \notag                            \\
-        \rho_{AX}\otimes\Id_B
-         & =\sum_{b,k}E^B_{bk}P E^B_{kb}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & \rho_{XB} & } = \sum_{a,k}\;\tn{ E^A_{ak} & | & | \\ P & & \\ E^A_{ka} & | & | } \qquad\qquad
+            \tn{ \rho_{AX} & & | } = \sum_{b,k}\;\tn{ | & | & E^B_{bk} \\ P & & \\ | & | & E^B_{kb} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For the $XB$ marginal, evaluation in the product basis gives
-    \begin{align}
-        (E^A_{ak}P E^A_{ka})_{(a_0,r),(a_1,s)}
-         & =\delta_{a,a_0}\delta_{a,a_1}P_{(k,r),(k,s)}.
-        \notag
-    \end{align}
-    Hence
-    \begin{align}
-        \sum_{a,k}
-        (E^A_{ak}P E^A_{ka})_{(a_0,r),(a_1,s)}
-         & =\delta_{a_0,a_1}\sum_kP_{(k,r),(k,s)} =(\Id_A\otimes\rho_{XB})_{(a_0,r),(a_1,s)}.
-        \notag
-    \end{align}
-    The $AX$ identity follows symmetrically.
+    As $E^A_{ak}=\ketbra{a}{k}$, the sum over $k$ is $\sum_k\bra{k}P\ket{k}=\tr_AP=\rho_{XB}$, and
+    $\sum_a\ketbra{a}{a}=\Id_A$. The $AX$ identity follows in the same way.
 \end{proof}
 
 \begin{lemma}[Decorrelation for the reduced operators]
@@ -154,15 +138,12 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    Under the matrix-unit expansions, every summand has the form
-    \begin{align}
-        E^A_{ak}PE^A_{ka}(\Id-P)E^B_{bl}PE^B_{lb}
-         & =E^A_{ak}
-            [PE^A_{ka}(\Id-P)E^B_{bl}P]
-        E^B_{lb} =0,
-        \notag
-    \end{align}
-    where the bracketed factor vanishes by decorrelation.
+    By Lemma~\ref{thm:tripartite_marginal_matrix_units},
+    \begin{tnmath}
+        \[ \tn{ | & \rho_{XB} & \\ \Id-P & & \\ \rho_{AX} & & | }
+            = \sum_{a,k,b,l}\;\tn{ E^A_{ak} & | & | \\ P & & \\ E^A_{ka} & | & | \\ \Id-P & & \\ | & | & E^B_{bl} \\ P & & \\ | & | & E^B_{lb} \\ : region \on (1,2)..(3,6) } = 0, \]
+    \end{tnmath}
+    since the marked product vanishes by decorrelation.
 \end{proof}
 
 \begin{lemma}[Reverse reduced-operator decorrelation]
@@ -176,15 +157,8 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
 
 \begin{proof}
     \leanok
-    Under the matrix-unit expansions, every summand has the form
-    \begin{align}
-        E^B_{bl}PE^B_{lb}(\Id-P)E^A_{ak}PE^A_{ka}
-         & =E^B_{bl}
-            [PE^B_{lb}(\Id-P)E^A_{ak}P]
-        E^A_{ka} =0,
-        \notag
-    \end{align}
-    where the bracketed factor vanishes by reverse-order decorrelation.
+    The same expansion in the other order contains $PE^B_{lb}(\Id-P)E^A_{ak}P$, which vanishes by
+    Lemma~\ref{thm:tripartite_decorrelation_reverse}.
 \end{proof}
 
 \begin{definition}[Tripartite marginal support projectors]
@@ -205,47 +179,24 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_marginal_supports,thm:tripartite_marginal_complementary_product_zero,thm:tripartite_reverse_marginal_complementary_product_zero}
     If $P=P^\dagger$ and $A$ and $B$ are decorrelated, then
-    \begin{align}
-        \widehat P_{XB}(\Id-P)\widehat P_{AX}
-         & =0,
-        \label{eq:parent_support_complementary_zero} \\
-        \widehat P_{AX}(\Id-P)\widehat P_{XB}
-         & =0.
-        \label{eq:parent_reverse_support_complementary_zero}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ | & P_{XB} & \\ \Id-P & & \\ P_{AX} & & | } = 0 \label{eq:parent_support_complementary_zero} \\
+            \tn{ P_{AX} & & | \\ \Id-P & & \\ | & P_{XB} & } = 0 \label{eq:parent_reverse_support_complementary_zero}
+        \end{gather}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     For $g(0)=0$ and $g(x)=x^{-1}$ when $x\ne0$, functional calculus gives
-    \begin{align}
-        P_{AX}
-         & =g(\rho_{AX})\rho_{AX} =\rho_{AX}g(\rho_{AX}),
-        \notag                                            \\
-        P_{XB}
-         & =g(\rho_{XB})\rho_{XB} =\rho_{XB}g(\rho_{XB}).
-        \notag
-    \end{align}
-    Hence
-    \begin{align}
-        \widehat P_{XB}(\Id-P)\widehat P_{AX}
-         & =\widehat{g(\rho_{XB})}
-        \bigl[
-            \widehat\rho_{XB}(\Id-P)\widehat\rho_{AX}
-            \bigr]
-        \widehat{g(\rho_{AX})} =0,
-        \notag
-    \end{align}
-    and, in the reverse order,
-    \begin{align}
-        \widehat P_{AX}(\Id-P)\widehat P_{XB}
-         & =\widehat{g(\rho_{AX})}
-        \bigl[
-            \widehat\rho_{AX}(\Id-P)\widehat\rho_{XB}
-            \bigr]
-        \widehat{g(\rho_{XB})} =0.
-        \notag
-    \end{align}
+    $P_{AX}=\rho_{AX}g(\rho_{AX})$ and $P_{XB}=g(\rho_{XB})\rho_{XB}$. Hence
+    \begin{tnmath}
+        \[ \tn{ | & P_{XB} & \\ \Id-P & & \\ P_{AX} & & | }
+            = \tn{ | & g(\rho_{XB}) & \\ | & \rho_{XB} & \\ \Id-P & & \\ \rho_{AX} & & | \\ g(\rho_{AX}) & & | \\ : region \on (1,2)..(3,4) } = 0 \]
+    \end{tnmath}
+    by Lemma~\ref{thm:tripartite_marginal_complementary_product_zero}. For the reverse order use
+    Lemma~\ref{thm:tripartite_reverse_marginal_complementary_product_zero}.
     % Local fix for source lines 2236--2252: see
     % docs/paper-gaps/cpsv16_decorrelation_slice_expansion_fix.tex.
 \end{proof}
@@ -257,17 +208,19 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_local_lifts,def:tripartite_marginal_supports}
     For $P\geq0$,
-    $\widehat P_{XB}P=P=P\widehat P_{XB}$.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ | & P_{XB} & \\ P & & } = \tn{ P & & } = \tn{ P & & \\ | & P_{XB} & }.
+            \label{eq:tripartite_xb_support_absorption}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For the bipartition $A|XB$, the two support-absorption identities give
-    \begin{align}
-        (\Id_A\otimes P_{XB})P
-         & =P =P(\Id_A\otimes P_{XB}).
-        \notag
-    \end{align}
+    Let $\widehat P_{XB}=\Id\otimes P_{XB}$. Then
+    $\tr((\Id-\widehat P_{XB})P)=\tr((\Id-P_{XB})\rho_{XB})=0$, and $P\geq0$ gives
+    $(\Id-\widehat P_{XB})P=0$. The adjoint is the second equation.
 \end{proof}
 
 \begin{lemma}[Absorption by the lifted $AX$ support projector]
@@ -277,18 +230,19 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_local_lifts,def:tripartite_marginal_supports}
     For $P\geq0$,
-    $\widehat P_{AX}P=P=P\widehat P_{AX}$.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ P_{AX} & & | \\ P & & } = \tn{ P & & } = \tn{ P & & \\ P_{AX} & & | }.
+            \label{eq:tripartite_ax_support_absorption}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    After reassociating the tripartite space as $AX|B$, the two
-    support-absorption identities give
-    \begin{align}
-        (P_{AX}\otimes\Id_B)P
-         & =P =P(P_{AX}\otimes\Id_B).
-        \notag
-    \end{align}
+    Let $\widehat P_{AX}=P_{AX}\otimes\Id$. Then
+    $\tr((\Id-\widehat P_{AX})P)=\tr((\Id-P_{AX})\rho_{AX})=0$, and $P\geq0$ gives
+    $(\Id-\widehat P_{AX})P=0$. The adjoint is the second equation.
 \end{proof}
 
 \begin{lemma}[Product of the two marginal support projectors]
@@ -297,30 +251,22 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     \leanok
     \uses{def:tripartite_marginal_supports,thm:tripartite_xb_support_absorption,thm:tripartite_ax_support_absorption,thm:tripartite_complementary_product_zero}
     If $P=P^\dagger=P^2$ and $A$ and $B$ are decorrelated relative to $P$, then
-    \begin{align}
-        \widehat P_{XB}\widehat P_{AX}
-         & =P,
-        \label{eq:parent_support_product_xb_ax} \\
-        \widehat P_{AX}\widehat P_{XB}
-         & =P.
-        \label{eq:parent_support_product_ax_xb}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ | & P_{XB} & \\ P_{AX} & & | } = \tn{ P & & } = \tn{ P_{AX} & & | \\ | & P_{XB} & }.
+            \label{eq:parent_support_product_xb_ax}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Inserting $\Id=P+(\Id-P)$ between the two support projectors gives
-    \begin{align}
-        \widehat P_{XB}\widehat P_{AX}
-         & =\widehat P_{XB}P\widehat P_{AX}
-        +\widehat P_{XB}(\Id-P)\widehat P_{AX} \notag \\
-         & =P+0 =P,
-        \notag
-    \end{align}
-    where $\widehat P_{XB}P\widehat P_{AX}=P$ by the support-absorption identities and
-    $\widehat P_{XB}(\Id-P)\widehat P_{AX}=0$ by
-    (\ref{eq:parent_support_complementary_zero}). The same calculation with
-    the two factors reversed, using
-    (\ref{eq:parent_reverse_support_complementary_zero}), gives
-    (\ref{eq:parent_support_product_ax_xb}).
+    Insert $\Id=P+(\Id-P)$ between the two support projectors:
+    \begin{tnmath}
+        \[ \tn{ | & P_{XB} & \\ P_{AX} & & | }
+            = \tn{ | & P_{XB} & \\ P & & \\ P_{AX} & & | } + \tn{ | & P_{XB} & \\ \Id-P & & \\ P_{AX} & & | }
+            \by{\eqref{eq:tripartite_xb_support_absorption}, \eqref{eq:tripartite_ax_support_absorption}, \eqref{eq:parent_support_complementary_zero}}
+            \tn{ P & & }. \]
+    \end{tnmath}
+    The other order uses (\ref{eq:parent_reverse_support_complementary_zero}).
 \end{proof}

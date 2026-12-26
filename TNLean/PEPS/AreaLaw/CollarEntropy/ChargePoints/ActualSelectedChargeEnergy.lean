@@ -114,12 +114,10 @@ theorem actualCharges_selection_planeDomainGraph :
     ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
       [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
       (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-      (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
+      (h : PlaneInteraction Λ q R) (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hT : T.Nonempty),
       S.graph = planeDomainGraph Λ →
       S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ i, S.anchor i ∈ i.val) → 0 < Δ → ‖Ω‖ = 1 →
       ∀ {L μ : ℕ} (hn : 2 ≤ S.n), 2 * S.r₀ ≤ S.D →
       ∀ (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m),
       8 * S.K * S.m ≤ L → ∀ (hCpos : 0 < S.C₁), 3 * (μ : ℝ) ≤ S.C₁ →
@@ -151,13 +149,11 @@ theorem actualCharges_selection_planeDomainGraph :
             ∃ s : Fin (S.n * S.m), ∃ p ∈ Icc p₀ p₁,
               S.actualChargeEntropyDefect hm hM s.val n E (a / 2) k pre p ≤
                 B / (ρ * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀)) := by
-  intro Λ T q R J Δ _ _ aux _ h hh hhJ Ω S hT hgraph hdepth hanchor hΔ hΩ
+  intro Λ T q R J Δ _ _ aux _ h Ω S hT hgraph hdepth
     L μ hn hr hDpos hD hL hCpos hC hrows hmult hclear a ha haℓ hm hM n E ℓ
   obtain ⟨β, Cβ, hCβ, hβ0, hβ, hsum⟩ :=
-    actualCharges_integral_bound_planeDomainGraph
-        aux h hh hhJ Ω S
-      hT hgraph hdepth hanchor hΔ hΩ hn hr hDpos hD hL hCpos hC
-      hrows hmult hclear ha haℓ
+    actualCharges_integral_bound_planeDomainGraph aux h Ω S hT hgraph hdepth hn hr hDpos hD hL
+      hCpos hC hrows hmult hclear ha haℓ
   refine ⟨β, Cβ, hCβ, hβ0, hβ, fun k pre hk hpre hne p₀ p₁ h0 h01 h1 ↦ ?_⟩
   exact S.exists_actualCharge_point_of_sum_integral_le hm hM (by omega) n E ha.le k pre
     h0 h01 h1
@@ -230,9 +226,8 @@ theorem actualCharges_selection_energy_planeDomainGraph :
     L multiplicity hn hr hDpos hD hL hCpos hC hrows hmult hclear a ha hasmall
     hm hM dims E ℓ g Hbar
   obtain ⟨β, Cβ, hCβ, hβ0, hβ, hselected⟩ :=
-    actualCharges_selection_planeDomainGraph
-        (fun _ ↦ d) h hh hhJ
-      Ω S hT hgraph hdepth hanchor hΔ hΩ hn hr hDpos hD hL hCpos hC hrows hmult hclear ha hasmall
+    actualCharges_selection_planeDomainGraph (fun _ ↦ d) h Ω S hT hgraph hdepth hn hr hDpos hD hL
+      hCpos hC hrows hmult hclear ha hasmall
   obtain ⟨_, rem, _, _, _, hrem0, _, hrem, hround⟩ :=
     actualRounds_transport_planeDomainGraph
         (fun _ ↦ d) h hh hhJ Ω

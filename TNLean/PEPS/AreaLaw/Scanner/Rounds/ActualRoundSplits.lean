@@ -95,8 +95,9 @@ theorem actualChargeScanRound_splitOld_incidence
   obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hi).2
   change ¬ (augmentedPartition (S.oldChargeState hist g)).Contains (E.support i) at hg
   rw [hsupport] at hg
-  rcases S.old_designatedSupport_classification_planeDomainGraph hT hgraph hdepth hist
-      hn hs hr hDpos hD hL hrows hclear g i with hc | ⟨side, ht⟩
+  rcases designatedSupport_classification_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ hs hclear
+      (S.isBandStatus_oldChargeState hist) g i with hc | ⟨side, ht⟩
   · exact (hg (augmentedPartition_contains_of_constant _ _ hc)).elim
   · exact ⟨g, side, ht.2.1, ht.1⟩
 
@@ -124,8 +125,9 @@ theorem actualChargeScanRound_splitNew_incidence
   change ¬ ((S.chargeTransportData (historyMeanTree S.K S.m S.M hm hM s)
     (fun _ ↦ chargeChoiceTree S.K S.M hM)).new hist c g).Contains (E.support i) at hg
   rw [S.chargeTransportData_new, hsupport] at hg
-  rcases S.state_designatedSupport_classification_planeDomainGraph hT hgraph hdepth
-      (extendHistory hist c) hn hs hr hDpos hD hL hrows hclear g i with hc | ⟨side, ht⟩
+  rcases designatedSupport_classification_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ hs hclear
+      (S.isBandStatus_state (extendHistory hist c)) g i with hc | ⟨side, ht⟩
   · exact (hg (augmentedPartition_contains_of_constant _ _ hc)).elim
   · exact ⟨g, side, ht.2.1, ht.1⟩
 
@@ -137,7 +139,7 @@ theorem actualChargeScanRound_card_splitOld_le
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    {s μ : ℕ} (hn : 2 ≤ S.n) (hm2 : 2 ≤ S.m) (hs : s + 1 ≤ S.n * S.m) (hr : S.r₀ ≤ S.D)
+    {s μ : ℕ} (hn : 2 ≤ S.n) (hs : s + 1 ≤ S.n * S.m) (hr : S.r₀ ≤ S.D)
     (hDpos : 1 ≤ S.D) (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
     (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
       (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
@@ -152,8 +154,9 @@ theorem actualChargeScanRound_card_splitOld_le
     (fun g side i ↦ S.designatedSplitIncidence (S.oldChargeState hist g) L i side)
     (fun i hi ↦ S.actualChargeScanRound_splitOld_incidence hT hm hM n E a pre hgraph hdepth
       hsupport (by omega) hs hr hDpos (by omega) hL hrows hclear hi)).trans
-    (S.sum_card_old_designatedSplitIncidence_le_planeDomainGraph hT hgraph hdepth
-      hist hn hm2 hs hr hDpos hmargin hL hrows hmult hclear)
+    (S.sum_card_designatedSplitIncidence_le_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, by omega, hr, hDpos, by omega, hL, hrows⟩
+      (S.isBandStatus_oldChargeState hist) hn hs hmargin hmult hclear)
 
 open Classical in
 /-- At most `10 K n D μ` terms split at a new leaf of an actual charge round
@@ -163,7 +166,7 @@ theorem actualChargeScanRound_card_splitNew_le
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    {s μ : ℕ} (hn : 2 ≤ S.n) (hm2 : 2 ≤ S.m) (hs : s + 1 ≤ S.n * S.m) (hr : S.r₀ ≤ S.D)
+    {s μ : ℕ} (hn : 2 ≤ S.n) (hs : s + 1 ≤ S.n * S.m) (hr : S.r₀ ≤ S.D)
     (hDpos : 1 ≤ S.D) (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
     (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
       (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
@@ -178,8 +181,9 @@ theorem actualChargeScanRound_card_splitNew_le
     (fun g side i ↦ S.designatedSplitIncidence (S.state (extendHistory hist c) g) L i side)
     (fun i hi ↦ S.actualChargeScanRound_splitNew_incidence hT hm hM n E a pre hgraph hdepth
       hsupport (by omega) hs hr hDpos (by omega) hL hrows hclear hi)).trans
-    (S.sum_card_state_designatedSplitIncidence_le_planeDomainGraph hT hgraph hdepth
-      (extendHistory hist c) hn hm2 hs hr hDpos hmargin hL hrows hmult hclear)
+    (S.sum_card_designatedSplitIncidence_le_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, by omega, hr, hDpos, by omega, hL, hrows⟩
+      (S.isBandStatus_state (extendHistory hist c)) hn hs hmargin hmult hclear)
 
 open Classical in
 /-- For a common interpolation parameter, the terminal probabilities of an actual charge
@@ -246,8 +250,8 @@ theorem actualChargeScanRound_splitWeight_le
         · exact mul_nonneg (historyWeight_nonneg hist) (chargeWeight_nonneg c)
         · exact le_rfl)
   exact (add_le_add hold hnew).trans
-    (S.designated_split_mixture_dilution_planeDomainGraph hT hgraph hdepth i
-      hn hm hr hD hDpos hC hL hrows hclear hp.1 hp.2)
+    (S.designated_split_mixture_dilution_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ i hC hclear hp.1 hp.2)
 
 end CollarScan
 

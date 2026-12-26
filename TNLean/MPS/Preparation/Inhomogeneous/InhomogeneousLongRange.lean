@@ -71,20 +71,6 @@ theorem norm_sum_pairFamilyVector [NeZero M] {b : ℕ}
     exact hself
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (Complex.ofReal_eq_one.1 hsq)
 
-/-- Isometric extensions preserve the normalized overlap for every input vector, including
-coherent sums of site-dependent pair products. Source: arXiv:2307.01696, eqs. (18), (19),
-and the concluding inhomogeneous remark in "Long-range MPS using measurements". -/
-theorem inner_blockMatVector_normalizedChainState (A : MPSChainTensor (Fin d) (Fin D) N)
-    (hN : ∑ k, ℓ k = N)
-    {X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
-    (hX : ∀ k, (X k).IsIsometry)
-    (hXE : ∀ k, X k * polarSupportMatrix (chainBlockTensor A hN k) =
-      polarIsoMatrix (chainBlockTensor A hN k)) (Ω : MPVSpace (Fin (D * D)) M) :
-    ⟪blockMatVector X hN Ω, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ =
-      ⟪Ω, (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ := by
-  rw [norm_chainState_eq A hN, chainState_eq_blockMatVector hN hXE,
-    ← blockMatVector_smul, inner_blockMatVector hN hX]
-
 private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : ℕ}
     (hr₁ : 2 ≤ r₁) {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig)
     {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀) (hD : 0 < D) :
@@ -102,9 +88,8 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
             IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
               (fun s => blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)) s) := by
   classical
-  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension_of_encoding
+  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension
     (NeZero.pos d) (by omega) hdig hD
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kw X :=
@@ -114,7 +99,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
   have hr : ∀ k, r₁ + r₁ ≤ ℓ k := fun k => by have := hℓ k; omega
   have hL1 : 1 ≤ L := by have := hℓ 0; have := hL 0; omega
   choose U X hUpp hX hXE hUX using fun k =>
-    hCb (ℓ k) (hℓ k) fun i => A (blockSite hN k i)
+    hCb (ℓ k) (by have := hr k; omega) fun i => A (blockSite hN k i)
   refine ⟨X, hX, hXE, fun ω hω α hα => ?_⟩
   choose W hWu hW using fun k => exists_pairFamilyUnitary hdig hdig₀
     (fun j => ω j k) (hω k)

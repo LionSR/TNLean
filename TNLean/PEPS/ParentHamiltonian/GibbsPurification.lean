@@ -11,6 +11,8 @@ public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+public import QICLean.Entropy.Relative.LiebTraceExponential
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
@@ -68,7 +70,7 @@ def density (β : ℝ) (H : Matrix n n ℂ) : Matrix n n ℂ :=
 /-- No locality hypothesis enters the global half-exponential formula. -/
 theorem thermal_marginal (β : ℝ) {H : Matrix n n ℂ} (h : H.IsHermitian) :
     partialTraceRight (filteredOuter (exp ((-β / 2) • H))) = exp ((-β) • H) := by
-  rw [marginal, (h.smul (IsSelfAdjoint.all (-β / 2))).exp.eq,
+  rw [marginal, ← Matrix.exp_conjTranspose, conjTranspose_smul, star_trivial, h.eq,
     ← Matrix.exp_add_of_commute _ _ (Commute.refl _), ← add_smul, add_halves]
 
 /-- The partition function is exactly the trace of the joint operator. -/
@@ -96,11 +98,12 @@ variable [Nonempty n]
 
 theorem partition_positive (β : ℝ) {H : Matrix n n ℂ} (h : H.IsHermitian) :
     0 < (exp ((-β) • H)).trace :=
-  (h.smul (IsSelfAdjoint.all (-β))).posDef_exp.trace_pos
+  (Matrix.IsHermitian.posDef_exp (h.smul (IsSelfAdjoint.all (-β)))).trace_pos
 
 theorem density_posDef (β : ℝ) {H : Matrix n n ℂ} (h : H.IsHermitian) :
     (density β H).PosDef :=
-  (h.smul (IsSelfAdjoint.all (-β))).posDef_exp.smul (inv_pos.mpr (partition_positive β h))
+  (Matrix.IsHermitian.posDef_exp (h.smul (IsSelfAdjoint.all (-β)))).smul
+    (inv_pos.mpr (partition_positive β h))
 
 theorem density_trace (β : ℝ) {H : Matrix n n ℂ} (h : H.IsHermitian) :
     (density β H).trace = 1 := by
@@ -119,7 +122,7 @@ theorem filter_mem (β : ℝ) (i : I) :
 
 theorem filter_posDef (β : ℝ) (h : ∀ i, (Φ.term i).IsHermitian) (i : I) :
     (exp ((-β / 2) • Φ.term i)).PosDef :=
-  ((h i).smul (IsSelfAdjoint.all _)).posDef_exp
+  Matrix.IsHermitian.posDef_exp ((h i).smul (IsSelfAdjoint.all _))
 
 /-- Change the energy origin of each interaction term separately. -/
 def shifted (c : I → ℝ) : Interaction X S where
@@ -163,7 +166,7 @@ def localProduct (β : ℝ) (hc : ∀ i j, Commute (Φ.term i) (Φ.term j)) :=
 
 theorem localProduct_eq (β : ℝ) (hc : ∀ i j, Commute (Φ.term i) (Φ.term j)) :
     localProduct Φ β hc = exp ((-β / 2) • Φ.hamiltonian) := by
-  rw [Interaction.hamiltonian, Finset.smul_sum]
+  rw [LocalInteraction.hamiltonian, Finset.smul_sum]
   exact (Matrix.exp_sum_of_commute Finset.univ (fun i ↦ (-β / 2) • Φ.term i)
     (fun i _ j _ _ ↦ ((hc i j).smul_left _).smul_right _)).symm
 
@@ -185,7 +188,7 @@ theorem commuting_marginal (β : ℝ) (h : ∀ i, (Φ.term i).IsHermitian)
 /-- Independent scalar shifts of the local energies leave Eq. (4) unchanged. -/
 theorem density_shift_terms (β : ℝ) (c : I → ℝ) :
     density β (shifted Φ c).hamiltonian = density β Φ.hamiltonian := by
-  simp only [Interaction.hamiltonian, shifted, Finset.sum_add_distrib, ← Finset.sum_smul,
+  simp only [LocalInteraction.hamiltonian, shifted, Finset.sum_add_distrib, ← Finset.sum_smul,
     density_shift]
 
 /-- The shifted local product prepares the original Gibbs density. -/

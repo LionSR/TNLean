@@ -258,7 +258,6 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
         (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i =
           B s i * (V s)ᴴ) := by
   classical
-  let : ∀ j, NeZero (m j) := fun j => ⟨Nat.ne_of_gt (hPeriodic j).period_pos⟩
   choose edim hedim C P W ρ hP hρ hSep hProj hSum hShift hIso hV hInt hCoInt using
     fun j => (hPeriodic j).exists_powered_cyclic_primitive_sector_resolution L hL (hdiv j)
   let : ∀ j k, NeZero (edim j k) := fun j k => ⟨Nat.ne_of_gt (hedim j k)⟩
@@ -342,7 +341,7 @@ open scoped Matrix MatrixOrder ComplexOrder InnerProductSpace BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d r R : ℕ} [NeZero d] {dim : Fin r → ℕ}
+variable {d r R : ℕ} {dim : Fin r → ℕ}
 
 /-- Any positive common multiple of the sector periods gives a uniform gap
 on all aligned volumes, under positivity and the eventual original kernel
@@ -400,7 +399,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii).
 This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
-    [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
+    {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
     (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -435,7 +434,7 @@ open scoped Matrix MatrixOrder ComplexOrder BigOperators InnerProductSpace Topol
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b R : ℕ} {D : Fin b → ℕ}
 
 private theorem exists_aligned_canonical_gap_of_periodic_family
     (A : ∀ j, MPSTensor d (D j)) (m : Fin b → ℕ)
@@ -541,7 +540,7 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
   refine ⟨R₀, hR₀, ?_⟩
   intro R hRR
   have hR : 0 < R := hR₀.trans_le hRR
-  have hEq (N : ℕ) := hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hJoint R) N
+  have hEq (N : ℕ) := hamiltonian_parentChainInteraction_eq_of_groundSpace_eq (hJoint R) N
   have hKernelB (N : ℕ) (hRN : R ≤ N) :
       LinearMap.ker
           (Matrix.toEuclideanLin
@@ -549,7 +548,7 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
         ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
     rw [← hEq N]
-    exact (hKernel R N hRR hRN).trans (hJoint N)
+    exact (hKernel R N hRR hRN).trans (congrArg (Submodule.map _) (hJoint N))
   obtain ⟨δ, hδ, hGap⟩ := exists_canonical_gap_of_periodic_family
     B (fun j => m (sel j)) hP hDistinct hR hKernelB
   refine ⟨fun N => hKernel R N hRR, δ, hδ, ?_⟩
@@ -562,7 +561,7 @@ infinite-volume commutator gap for every pure zero-energy state. No sector
 separation, invariant matrix, interaction, or kernel identity is supplied.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Lemma existenceinteraction, and Section 6, Lemma commutation (ii). -/
-theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family
+theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family [NeZero d]
     (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin b → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j)) :
     ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Cfg d R) (Cfg d R) ℂ,
@@ -599,7 +598,7 @@ open scoped Matrix MatrixOrder ComplexOrder BigOperators Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b R : ℕ} {D : Fin b → ℕ}
 
 /-- Every positive finite-range interaction with eventual joint open kernels
 for a finite periodic family has a uniform gap at every original volume,

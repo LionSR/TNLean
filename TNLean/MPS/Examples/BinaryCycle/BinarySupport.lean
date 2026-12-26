@@ -129,60 +129,21 @@ def complementPathWeight (a b : Fin 2) : {K : ℕ} → (Fin K → Fin 2) → ℂ
 @[simp] theorem complementPathWeight_zero (a b : Fin 2) (w : Fin 0 → Fin 2) :
     complementPathWeight a b w = weightMatrix a b := rfl
 
-/-- The endpoint-augmented vertex list of a complementary path. -/
-private def pathVertices {R : ℕ} (a b : Fin 2) (w : Fin R → Fin 2) :
-    Fin (R + 2) → Fin 2 :=
-  Fin.cons a (Fin.snoc w b)
-
-private theorem pathVertices_tail {R : ℕ} (a b : Fin 2) (w : Fin (R + 1) → Fin 2)
-    (i : Fin (R + 2)) :
-    pathVertices (w 0) b (fun j : Fin R ↦ w j.succ) i = pathVertices a b w i.succ := by
-  change (Fin.cons (w 0) (Fin.snoc (fun j : Fin R ↦ w j.succ) b) :
-      Fin (R + 2) → Fin 2) i =
-    (Fin.cons a (Fin.snoc w b) : Fin (R + 3) → Fin 2) i.succ
-  refine Fin.cases ?_ (fun j ↦ ?_) i
-  · rfl
-  · change (Fin.snoc (fun k : Fin R ↦ w k.succ) b : Fin (R + 1) → Fin 2) j =
-      (Fin.snoc w b : Fin (R + 2) → Fin 2) j.succ
-    by_cases hj : j.val < R
-    · have hcast : j = Fin.castSucc (⟨j.val, hj⟩ : Fin R) := by apply Fin.ext; rfl
-      rw [hcast, Fin.snoc_castSucc]
-      rw [show (Fin.castSucc (⟨j.val, hj⟩ : Fin R)).succ =
-          Fin.castSucc (⟨j.val + 1, by omega⟩ : Fin (R + 1)) by apply Fin.ext; rfl,
-        Fin.snoc_castSucc]
-      congr
-    · have hlast : j = Fin.last R := by apply Fin.ext; simp; omega
-      subst j
-      simp
-
-private theorem complementPathWeight_eq_prod {R : ℕ} (a b : Fin 2)
-    (w : Fin R → Fin 2) :
-    complementPathWeight a b w =
-      ∏ i : Fin (R + 1), weightMatrix (pathVertices a b w i.castSucc)
-        (pathVertices a b w i.succ) := by
-  induction R generalizing a with
-  | zero =>
-      rw [complementPathWeight_zero, Fin.prod_univ_one]
-      rfl
+/-- The complementary path weight as a product along a sequence of labels `f` that starts at
+position `k` and lists the internal labels next. -/
+private theorem complementPathWeight_eq_prod_range (f : ℕ → Fin 2) (b : Fin 2) {R : ℕ} (k : ℕ)
+    (w : Fin R → Fin 2) (hw : ∀ j : Fin R, w j = f (k + 1 + j)) :
+    complementPathWeight (f k) b w =
+      (∏ i ∈ Finset.range R, weightMatrix (f (k + i)) (f (k + i + 1))) *
+        weightMatrix (f (k + R)) b := by
+  induction R generalizing k with
+  | zero => simp
   | succ R ih =>
-      rw [complementPathWeight, Fin.prod_univ_succ, ih (w 0)]
-      congr 1
-      apply Finset.prod_congr rfl
-      intro i _
-      change weightMatrix
-          ((Fin.cons (w 0) (Fin.snoc (fun j : Fin R ↦ w j.succ) b) :
-            Fin (R + 2) → Fin 2) i.castSucc)
-          ((Fin.cons (w 0) (Fin.snoc (fun j : Fin R ↦ w j.succ) b) :
-            Fin (R + 2) → Fin 2) i.succ) =
-        weightMatrix ((Fin.cons a (Fin.snoc w b) : Fin (R + 3) → Fin 2) i.succ.castSucc)
-          ((Fin.cons a (Fin.snoc w b) : Fin (R + 3) → Fin 2) i.succ.succ)
-      change weightMatrix
-          (pathVertices (w 0) b (fun j : Fin R ↦ w j.succ) i.castSucc)
-          (pathVertices (w 0) b (fun j : Fin R ↦ w j.succ) i.succ) =
-        weightMatrix (pathVertices a b w i.succ.castSucc)
-          (pathVertices a b w i.succ.succ)
-      rw [pathVertices_tail a b w i.castSucc, pathVertices_tail a b w i.succ]
-      congr 2
+      have hw' (j : Fin R) : w j.succ = f (k + 1 + 1 + j) := by
+        rw [hw, Fin.val_succ]; congr 1; omega
+      rw [complementPathWeight, show w 0 = f (k + 1) from hw 0, ih (k + 1) _ hw',
+        Finset.prod_range_succ', mul_comm _ (weightMatrix (f (k + 0)) _), mul_assoc]
+      simp only [add_zero, add_comm, add_left_comm]
 
 /-- The effective binary tensor has exactly the expected diagonal cycle entries.
 
@@ -262,7 +223,6 @@ theorem weightMatrix_pow_apply (N : ℕ) (a b : Fin 2) :
     simp [hadamard, eigenvalueMatrix, Matrix.diagonal_pow, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.vecMul, dotProduct] <;> ring
 
-
 /-- A cycle with a nonempty retained prefix factors into its internal edges and
 its complementary endpoint path. -/
 private theorem cycleWeight_append_eq_internal_mul_complement {L R : ℕ}
@@ -270,126 +230,30 @@ private theorem cycleWeight_append_eq_internal_mul_complement {L R : ℕ}
     letI : NeZero (L + R) := ⟨by omega⟩
     cycleWeight (Fin.append x w) =
       internalEdgeProduct x * complementPathWeight (lastLabel hL x) (firstLabel hL x) w := by
-  let : NeZero (L + R) := ⟨by omega⟩
-  unfold cycleWeight internalEdgeProduct
-  let q : Fin (L + R) → Fin 2 := Fin.append x w
-  have hsplit : L + R = (L - 1) + (R + 1) := by omega
-  rw [Fintype.prod_equiv (finCongr hsplit)
-    (fun n : Fin (L + R) ↦ weightMatrix (q n) (q (n + 1)))
-    (fun n : Fin ((L - 1) + (R + 1)) ↦
-      weightMatrix (q (Fin.cast hsplit.symm n)) (q (Fin.cast hsplit.symm n + 1)))]
-  · rw [Fin.prod_univ_add, complementPathWeight_eq_prod]
-    congr 1
-    · apply Finset.prod_congr rfl
-      intro i _
-      congr 2
-      · change Fin.append x w _ = x _
-        rw [show Fin.cast hsplit.symm (Fin.castAdd (R + 1) i) =
-            Fin.castAdd R (Fin.castLE (Nat.sub_le L 1) i) by apply Fin.ext; rfl,
-          Fin.append_left]
-      · have hi : i.val + 1 < L := by have := i.isLt; omega
-        have hbase : Fin.cast hsplit.symm (Fin.castAdd (R + 1) i) =
-            Fin.castAdd R (Fin.castLE (Nat.sub_le L 1) i) := by
-          apply Fin.ext
-          rfl
-        have hvalbase : (Fin.castAdd R (Fin.castLE (Nat.sub_le L 1) i)).val = i.val := rfl
-        have hadd_lt : (Fin.castAdd R (Fin.castLE (Nat.sub_le L 1) i)).val +
-            (1 : Fin (L + R)).val < L + R := by
-          rw [hvalbase]
-          have hsize : 2 ≤ L + R := by omega
-          have hone : (1 : Fin (L + R)).val = 1 := Nat.mod_eq_of_lt hsize
-          rw [hone]
-          omega
-        have hstep : Fin.castAdd R (Fin.castLE (Nat.sub_le L 1) i) + 1 =
-            Fin.castAdd R (⟨i.val + 1, hi⟩ : Fin L) := by
-          apply Fin.ext
-          rw [Fin.val_add_eq_of_add_lt hadd_lt, hvalbase]
-          have hsize : 2 ≤ L + R := by omega
-          have hone : (1 : Fin (L + R)).val = 1 := Nat.mod_eq_of_lt hsize
-          rw [hone]
-          rfl
-        have hindex : Fin.cast hsplit.symm (Fin.castAdd (R + 1) i) + 1 =
-            Fin.castAdd R (⟨i.val + 1, hi⟩ : Fin L) := by
-          rw [hbase]
-          exact hstep
-        change Fin.append x w _ = x _
-        rw [hindex, Fin.append_left]
-    · apply Finset.prod_congr rfl
-      intro i _
-      congr 2
-      · refine Fin.cases ?_ (fun j ↦ ?_) i
-        · change Fin.append x w _ = lastLabel hL x
-          rw [show Fin.cast hsplit.symm (Fin.natAdd (L - 1) (0 : Fin (R + 1))) =
-              Fin.castAdd R (⟨L - 1, by omega⟩ : Fin L) by apply Fin.ext; simp,
-            Fin.append_left]
-          rfl
-        · change Fin.append x w _ =
-            pathVertices (lastLabel hL x) (firstLabel hL x) w j.succ.castSucc
-          rw [show pathVertices (lastLabel hL x) (firstLabel hL x) w j.succ.castSucc = w j by
-            simp [pathVertices]]
-          rw [show Fin.cast hsplit.symm (Fin.natAdd (L - 1) j.succ) =
-              Fin.natAdd L j by apply Fin.ext; simp; omega,
-            Fin.append_right]
-      · by_cases hi : i.val < R
-        · let j : Fin R := ⟨i.val, hi⟩
-          have hicast : i = Fin.castSucc j := by apply Fin.ext; rfl
-          rw [hicast]
-          change Fin.append x w _ =
-            pathVertices (lastLabel hL x) (firstLabel hL x) w (Fin.castSucc j).succ
-          rw [show pathVertices (lastLabel hL x) (firstLabel hL x) w
-            (Fin.castSucc j).succ = w j by simp [pathVertices]]
-          have hraw : Fin.cast hsplit.symm (Fin.natAdd (L - 1) (Fin.castSucc j)) =
-              ⟨L - 1 + j.val, by omega⟩ := by
-            apply Fin.ext
-            rfl
-          have hsize : 2 ≤ L + R := by omega
-          have hone : (1 : Fin (L + R)).val = 1 := Nat.mod_eq_of_lt hsize
-          have hlt : L - 1 + j.val + (1 : Fin (L + R)).val < L + R := by
-            rw [hone]
-            omega
-          have hindex : Fin.cast hsplit.symm (Fin.natAdd (L - 1) (Fin.castSucc j)) + 1 =
-              Fin.natAdd L j := by
-            rw [hraw]
-            apply Fin.ext
-            rw [Fin.val_add_eq_of_add_lt hlt]
-            rw [hone]
-            simp only [Fin.val_natAdd]
-            omega
-          rw [hindex, Fin.append_right]
-        · have hilast : i = Fin.last R := by apply Fin.ext; simp; omega
-          subst i
-          change Fin.append x w _ =
-            pathVertices (lastLabel hL x) (firstLabel hL x) w (Fin.last R).succ
-          rw [show pathVertices (lastLabel hL x) (firstLabel hL x) w (Fin.last R).succ =
-            firstLabel hL x by simp [pathVertices]]
-          have hbefore : Fin.cast hsplit.symm (Fin.natAdd (L - 1) (Fin.last R)) =
-              ⟨L + R - 1, by omega⟩ := by
-            apply Fin.ext
-            simp
-            omega
-          have hindex : Fin.cast hsplit.symm (Fin.natAdd (L - 1) (Fin.last R)) + 1 =
-              (0 : Fin (L + R)) := by
-            rw [hbefore]
-            apply Fin.ext
-            simp only [Fin.add_def]
-            simp only [Fin.val_zero]
-            by_cases hsize : L + R = 1
-            · have hfin : (1 : Fin (L + R)).val = 0 := by
-                change 1 % (L + R) = 0
-                rw [hsize]
-              rw [hfin, hsize]
-            · have htwo : 2 ≤ L + R := by omega
-              have hone : (1 : Fin (L + R)).val = 1 := Nat.mod_eq_of_lt htwo
-              rw [hone]
-              have hadd : L + R - 1 + 1 = L + R := Nat.sub_add_cancel (by omega)
-              rw [hadd]
-              exact Nat.mod_self (L + R)
-          rw [hindex]
-          change Fin.append x w 0 = x ⟨0, by omega⟩
-          rw [show (0 : Fin (L + R)) = Fin.castAdd R (⟨0, by omega⟩ : Fin L) by rfl,
-            Fin.append_left]
-  · intro i
-    rfl
+  obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hL
+  let f (i : ℕ) : Fin 2 := Fin.append x w (Fin.ofNat (l + 1 + R) i)
+  have hx (i : Fin (l + 1)) : x i = f i := by
+    rw [← Fin.append_left x w i]
+    exact congrArg _ (Fin.ext (Nat.mod_eq_of_lt (by omega)).symm)
+  have hw (j : Fin R) : w j = f (l + 1 + j) := by
+    rw [← Fin.append_right x w j]
+    exact congrArg _ (Fin.ext (Nat.mod_eq_of_lt (by omega)).symm)
+  have hcycle : cycleWeight (Fin.append x w) =
+      ∏ i ∈ Finset.range (l + R + 1), weightMatrix (f i) (f (i + 1)) := by
+    rw [show l + R + 1 = l + 1 + R by omega, Finset.prod_range]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    congr 2
+    · exact Fin.ext (Nat.mod_eq_of_lt i.isLt).symm
+    · exact Fin.ext ((Fin.val_add i 1).trans (Nat.add_mod_mod _ _ _))
+  have hlast : f (l + R + 1) = f 0 :=
+    congrArg (Fin.append x w) (Fin.ext (by
+      change (l + R + 1) % (l + 1 + R) = 0 % (l + 1 + R)
+      rw [show l + R + 1 = l + 1 + R by omega, Nat.mod_self, Nat.zero_mod]))
+  rw [hcycle, Finset.prod_range_succ, hlast, Finset.prod_range_add, mul_assoc,
+    show lastLabel hL x = f l from hx (Fin.last l), show firstLabel hL x = f 0 from hx 0,
+    complementPathWeight_eq_prod_range f _ l w hw, internalEdgeProduct, Finset.prod_range]
+  exact congrArg (· * _) (Finset.prod_congr rfl fun i _ =>
+    congrArg₂ weightMatrix (hx i.castSucc).symm (hx i.succ).symm)
 
 /-- The sum of endpoint-fixed complementary path weights is the corresponding
 matrix-power entry. -/

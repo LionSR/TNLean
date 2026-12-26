@@ -60,13 +60,13 @@ explicit hypothesis that the paper later verifies using Proposition~3.4
 
 \section{What is proved}
 
-Both lemmas are proved in Lean under their exact paper hypotheses, including
+Both lemmas hold under the hypotheses of the paper, including
 the mutual-information bound $I_\Omega(T:E)\le L^{-60}$.\footnote{%
 \leanid{TNLean.PEPS.EncodedFrame.Frame.birth},
 \leanid{TNLean.PEPS.EncodedFrame.Frame.death},
 \leanid{TNLean.PEPS.EncodedFrame.TwoSheetExchange.exchange}, and
 \leanid{TNLean.PEPS.EncodedFrame.TwoSheetExchange.exchange_ofFrames}.}
-At the level of the frame Hilbert spaces, the formalization establishes:
+At the level of the frame Hilbert spaces:
 \begin{enumerate}
 \item For a birth or death, let $\mathcal V$ be the decoupling isometry on
   $T\cup E$ with purifying spaces $\mathcal B_T,\mathcal B_E$ and decoupled
@@ -131,7 +131,7 @@ effects, and permutations of tensor factors:
 \leanid{TNLean.PEPS.EncodedFrame.TwoSheetExchange.exchange_ofFrames_bounded}.}
 \end{enumerate}
 
-In the formalization, each hole stores its discrete lattice footprint
+In the formal statement, each hole stores its discrete lattice footprint
 $H^+\subseteq\Lambda$ rather than its continuous square in $\mathbb R^2$. For
 Lemma~6.6, the paper's condition that every hole's outer square avoids
 $\partial Y$ is represented by partitioning the holes into those inside $Y$
@@ -139,14 +139,5 @@ $\partial Y$ is represented by partitioning the holes into those inside $Y$
 lattice footprint is disjoint from $Y\cap\Lambda$). When a hole's outer square
 contains no lattice sites, the plane geometry determines which side of
 $\partial Y$ it lies on, and that classification is given as part of the datum.
-
-\section{Effect on the paper and what remains}
-
-An earlier version of the formalization proved the bounded-change clauses only
-after pre-grouping the raw registers of $T$ and $U$ into single registers. That
-restriction has been removed by constructing the site-and-tag register layout
-and the factor-permutation words explicitly. Lemmas~6.5 and~6.6 are now
-formalized as stated in the paper, and nothing in these two lemmas remains
-open.
 
 \end{document}

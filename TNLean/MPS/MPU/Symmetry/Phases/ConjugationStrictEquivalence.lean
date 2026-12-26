@@ -209,7 +209,6 @@ theorem exists_real_gate_path_of_det_mul_eq
       (∀ p, (u p).map (starRingEnd ℂ) = u p) ∧ (∀ p, (v p).map (starRingEnd ℂ) = v p) ∧
       Nonempty (TwoSiteStandardFormData W₁ (u 0) (v 0)) ∧
       Nonempty (TwoSiteStandardFormData W₂ (u 1) (v 1)) := by
-  have : Nonempty α := S₁.phys_nonempty
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
   -- Real gates for both standard forms (Case I of `corconj`).

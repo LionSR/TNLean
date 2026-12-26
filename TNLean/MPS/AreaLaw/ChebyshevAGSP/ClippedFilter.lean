@@ -11,10 +11,9 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.ManyBody.Entropy.Filter.Prefix
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.DensityPowerIteration
 import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The actual clipped AKLV Chebyshev filter
@@ -266,7 +265,6 @@ open ManyBody (interval)
 open Matrix Polynomial
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
-open ManyBody (IsGapped groundSpace)
 
 namespace TNLean.MPS.AreaLaw
 
@@ -319,17 +317,8 @@ theorem exists_aklv_physical_favorable_filter :
   obtain ⟨A, hA, hA21, hscalar⟩ := Real.exists_aklv_favorable_scalar_parameters
   refine ⟨A, hA, hA21, ?_⟩
   intro L q a Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited u s ell t0 R D delta ha
-  have hH : Φ.hamiltonian.IsHermitian :=
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
-    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
-  have hq2 : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
-    hmu hexcited (by linarith only [hg])
-  obtain ⟨-, -, hgapI, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
-    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
-      WithLp.ofLp_smul]; exact hground, hgap⟩
-  have hg1 := ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one (by omega : 0 < L)
-    hq2 Φ h0 h1 hΩ hgapI hspan
+  obtain ⟨-, hq2, hg1⟩ :=
+    aklv_chain_dimension_and_gap_bounds Φ h0 h1 mu g Ω hΩ hground hgap hg hexcited
   obtain ⟨_hsLower, _hsUpper, hs21, _hsb, hdiv, hsqrt, _hR, _hRup, _hDaux,
       hdelta, htrade, _htradeSmall, hlogD⟩ := hscalar q g hq2 hg hg1
   change 21 ≤ s at hs21
@@ -390,6 +379,28 @@ open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matri
 
 namespace TNLean.MPS.AreaLaw
 
+/-- A nonzero rescaling of a filtered image `Kx` has Schmidt rank at the cut `k` at most
+the operator Schmidt rank of `K` at that cut times the Schmidt rank of `x`. AKLV,
+arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), lines 296–314. -/
+theorem normalized_cut_schmidtRank_le {L q k : ℕ}
+    (K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+    (x : EuclideanSpace ℂ (Fin L → Fin q)) (c : ℂ) (hc : c ≠ 0)
+    (hKx : toEuclideanLin K x ≠ 0) :
+    let ψ := c • (‖toEuclideanLin K x‖⁻¹ : ℂ) • toEuclideanLin K x
+    schmidtRank (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q)
+      (interval L 0 k) ψ)) ≤
+      operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q)
+        (interval L 0 k) K) *
+      schmidtRank (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q)
+        (interval L 0 k) x)) := by
+  change schmidtRank (c • (‖toEuclideanLin K x‖⁻¹ : ℂ) •
+    WithLp.ofLp (ManyBody.cutVector (interval L 0 k) (toEuclideanLin K x))) ≤ _
+  rw [schmidtRank_smul_eq_of_ne_zero c hc,
+    schmidtRank_smul_eq_of_ne_zero _ (by
+      exact_mod_cast inv_ne_zero (norm_ne_zero_iff.mpr hKx)),
+    Entropy.cutVector_toEuclideanLin]
+  exact schmidtRank_mulVec_le _ _
+
 /-- A fixed unit vector `φ` of an operator `K` that preserves its orthogonal complement,
 contracts squared norms there by `δ`, and has operator Schmidt rank at most `D` at the cut
 `k`, with `Dδ ≤ 1/2`, is approximated by a phase-aligned normalized image `Kχ/‖Kχ‖` of a
@@ -440,64 +451,39 @@ theorem exists_cut_product_filtered_output {L q k D : ℕ}
     · simpa only [hKx, U.norm_map] using hnormK
   obtain ⟨u, v, hx, hoverlap⟩ := exists_unit_product_overlap_ge_of_operatorSchmidtRank
     Kcut (U φ) hφcut hfixcut hperpcut hrank htrade
-  let x := WithLp.toLp 2 (fun z : _ × _ ↦ u z.1 * v z.2)
-  change ‖x‖ = 1 at hx
-  change 1 / Real.sqrt (2 * (D : ℝ)) ≤ ‖⟪U φ, x⟫_ℂ‖ at hoverlap
+  let χ := U.symm (WithLp.toLp 2 fun z : _ × _ ↦ u z.1 * v z.2)
+  have hUχ : U χ = WithLp.toLp 2 fun z : _ × _ ↦ u z.1 * v z.2 := U.apply_symm_apply _
+  have hχcut := (hU χ).symm.trans hUχ
+  rw [← hUχ, U.norm_map] at hx
+  replace hoverlap : 1 / Real.sqrt (2 * (D : ℝ)) ≤ ‖⟪φ, χ⟫_ℂ‖ := by
+    rwa [← U.inner_map_map φ χ, hUχ]
   have hDR : 0 < (D : ℝ) := by exact_mod_cast hD
-  have haSq : 1 / (2 * (D : ℝ)) ≤ ‖⟪U φ, x⟫_ℂ‖ ^ 2 := by
+  have haSq : 1 / (2 * (D : ℝ)) ≤ ‖⟪φ, χ⟫_ℂ‖ ^ 2 := by
     have hh := pow_le_pow_left₀ (by positivity : 0 ≤ 1 / Real.sqrt (2 * (D : ℝ))) hoverlap 2
     simpa only [div_pow, one_pow, Real.sq_sqrt (by positivity : 0 ≤ 2 * (D : ℝ))] using hh
-  have ha0 : ⟪U φ, x⟫_ℂ ≠ 0 := by
-    intro hz
-    rw [hz, norm_zero, zero_pow (by norm_num : 2 ≠ 0)] at haSq
-    exact (not_le_of_gt (by positivity : (0 : ℝ) < 1 / (2 * (D : ℝ)))) haSq
-  have hres : ‖x - ⟪U φ, x⟫_ℂ • U φ‖ ^ 2 ≤ 1 := by
-    have hp := (Submodule.span ℂ {U φ})ᗮ.norm_starProjection_apply_le x
+  have ha0 : ⟪φ, χ⟫_ℂ ≠ 0 :=
+    norm_pos_iff.mp ((by positivity : 0 < 1 / Real.sqrt (2 * (D : ℝ))).trans_le hoverlap)
+  have hres : ‖χ - ⟪φ, χ⟫_ℂ • φ‖ ^ 2 ≤ 1 := by
+    have hp := (Submodule.span ℂ {φ})ᗮ.norm_starProjection_apply_le χ
     rw [Submodule.starProjection_orthogonal_val,
-      Submodule.starProjection_unit_singleton ℂ hφcut] at hp
+      Submodule.starProjection_unit_singleton ℂ hφ] at hp
     simpa only [hx, one_pow] using pow_le_pow_left₀ (norm_nonneg _) hp 2
-  obtain ⟨hKx0, c, hc, hψunit, hψrank, hψerror⟩ :=
-    exists_phase_normalized_filter_output_of_operatorSchmidtRank Kcut (U φ) x
-      hφcut hfixcut delta hperpcut ha0
-  let y := c • (‖toEuclideanLin Kcut x‖⁻¹ : ℂ) • toEuclideanLin Kcut x
-  change ‖y‖ = 1 at hψunit
-  change schmidtRank (WithLp.ofLp y) ≤ operatorSchmidtRank Kcut * schmidtRank (WithLp.ofLp x)
-    at hψrank
-  change ‖y - U φ‖ ^ 2 ≤
-    2 * delta * ‖x - ⟪U φ, x⟫_ℂ • U φ‖ ^ 2 / ‖⟪U φ, x⟫_ℂ‖ ^ 2 at hψerror
-  have hxrank : schmidtRank (WithLp.ofLp x) ≤ 1 :=
-    schmidtRank_product_le_one u v
-  have hyrank : schmidtRank (WithLp.ofLp y) ≤ D :=
-    hψrank.trans (by simpa only [mul_one] using Nat.mul_le_mul hrank hxrank)
-  have hyerror : ‖y - U φ‖ ^ 2 ≤ 4 * (D : ℝ) * delta := by
-    calc
-      _ ≤ 2 * delta * ‖x - ⟪U φ, x⟫_ℂ • U φ‖ ^ 2 / ‖⟪U φ, x⟫_ℂ‖ ^ 2 := hψerror
-      _ ≤ 2 * delta / ‖⟪U φ, x⟫_ℂ‖ ^ 2 := by
+  obtain ⟨hKχ, c, hc, hψunit, hψerror⟩ :=
+    exists_phase_normalized_filter_output K φ χ hφ hfix delta hperp ha0
+  refine ⟨χ, u, v, c, hx, hχcut, hoverlap, hKχ, hc, hψunit, ?_, ?_⟩
+  · have hχrank : schmidtRank (WithLp.ofLp (ManyBody.cutVector cut χ)) ≤ 1 := by
+      rw [hχcut]
+      exact schmidtRank_product_le_one u v
+    exact (normalized_cut_schmidtRank_le K χ c (norm_ne_zero_iff.mp (by simp [hc])) hKχ).trans
+      ((Nat.mul_le_mul hrank hχrank).trans_eq (mul_one D))
+  · calc
+      _ ≤ 2 * delta * ‖χ - ⟪φ, χ⟫_ℂ • φ‖ ^ 2 / ‖⟪φ, χ⟫_ℂ‖ ^ 2 := hψerror
+      _ ≤ 2 * delta / ‖⟪φ, χ⟫_ℂ‖ ^ 2 := by
         apply div_le_div_of_nonneg_right _ (sq_nonneg _)
         simpa only [mul_one] using mul_le_mul_of_nonneg_left hres (by positivity : 0 ≤ 2 * delta)
       _ ≤ 2 * delta / (1 / (2 * (D : ℝ))) :=
         div_le_div_of_nonneg_left (by positivity) (by positivity) haSq
       _ = _ := by field_simp; ring
-  let χ := U.symm x
-  let ψ := U.symm y
-  have hχ : U χ = x := U.apply_symm_apply x
-  have hψ : U ψ = y := U.apply_symm_apply y
-  have haction : toEuclideanLin Kcut x = U (toEuclideanLin K χ) := by
-    simpa only [hχ] using hintertwine χ
-  have hKχ : toEuclideanLin K χ ≠ 0 := by
-    intro hz
-    exact hKx0 (by simpa only [hz, map_zero] using haction)
-  have hψformula : ψ = c • (‖toEuclideanLin K χ‖⁻¹ : ℂ) • toEuclideanLin K χ := by
-    simp only [ψ, y, map_smul, haction, U.symm_apply_apply, U.norm_map]
-  refine ⟨χ, u, v, c, (U.symm.norm_map x).trans hx, ?_, ?_, hKχ, hc, ?_, ?_, ?_⟩
-  · rw [← hU χ, hχ]
-  · simpa only [← U.inner_map_map φ χ, hχ] using hoverlap
-  · rw [← hψformula]
-    exact (U.symm.norm_map y).trans hψunit
-  · rw [← hψformula, ← hU ψ, hψ]
-    exact hyrank
-  · rw [← hψformula, ← U.norm_map (ψ - φ), map_sub, hψ]
-    exact hyerror
 
 /-- A product vector for the actual clipped ground state, followed by its
 constructed favorable filter, gives a phase-aligned low-rank unit vector close

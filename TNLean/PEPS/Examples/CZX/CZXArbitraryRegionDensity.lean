@@ -187,16 +187,10 @@ unification of open-region weights must not unfold their defining sums. -/
 attribute [local irreducible] czxInteriorPlaquettes czxExteriorPlaquettes czxBoundaryPlaquettes
   czxTouchedPlaquettes openRegionWeight
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-! ### Boundary-edge incidence with boundary plaquettes -/
-
-theorem isRegionBoundaryEdge_sdiff_iff (R : Finset (TorusVertex width height))
-    (e : Edge (torusGraph width height)) :
-    ManyBody.IsRegionBoundaryEdge (Finset.univ \ R) e ↔ ManyBody.IsRegionBoundaryEdge R e := by
-  simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
-  tauto
 
 theorem czxBoundaryHeadPlaquette_eq_tail_sdiff (R : Finset (TorusVertex width height))
     (e : Edge (torusGraph width height)) :
@@ -236,7 +230,7 @@ theorem czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes (R : Finset (TorusVer
     czxBoundaryHeadPlaquette R e ∈ czxBoundaryPlaquettes R := by
   rw [czxBoundaryHeadPlaquette_eq_tail_sdiff, ← czxBoundaryPlaquettes_sdiff]
   exact czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes _
-    ((isRegionBoundaryEdge_sdiff_iff R e).mpr he)
+    ((isRegionBoundaryEdge_compl_iff R e).mpr he)
 
 /-- Every boundary plaquette of `R` is the clockwise tail plaquette of some crossing edge. -/
 theorem exists_boundaryEdge_tail_eq (R : Finset (TorusVertex width height))
@@ -838,10 +832,10 @@ theorem range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard
         have hnc_t := not_or.mp (hnc (czxBoundaryTailPlaquette R e.val))
         have hexT := exists_boundaryEdge_tail_eq R ht
         have hq1 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
-          eIn e.val ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) e.property
+          eIn e.val ((isRegionBoundaryEdge_compl_iff R eIn).mp heIn) e.property
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) rfl
         have hq2 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
-          eIn hexT.choose ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) hexT.choose_spec.1
+          eIn hexT.choose ((isRegionBoundaryEdge_compl_iff R eIn).mp heIn) hexT.choose_spec.1
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) hexT.choose_spec.2
         rw [hζμ e] at hq1; rw [hζμ ⟨hexT.choose, hexT.choose_spec.1⟩] at hq2
         exact hq1.symm.trans hq2

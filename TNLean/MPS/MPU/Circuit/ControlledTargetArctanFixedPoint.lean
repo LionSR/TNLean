@@ -156,8 +156,8 @@ theorem toNat_arctanHornerWord {w S m k n : ℕ} (hm : m ≤ S)
 
 section BooleanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 open Std.Tactic.BVDecide.BVExpr.bitblast
 
 variable {α : Type} [Hashable α] [DecidableEq α]

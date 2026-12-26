@@ -16,7 +16,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoinciden
 # The scalar condition of the normal PEPS Fundamental Theorem on the discrete torus
 
 This file proves the scalar condition of the translationally invariant normal
-PEPS Fundamental Theorem on the discrete torus (arXiv:1804.04964, Section 3,
+PEPS Fundamental Theorem on the discrete torus (arXiv:1804.04964, Section 4,
 Theorem 3, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`): if a single
 scalar `λ` relates `A` to the gauge action of the second tensor at every torus
 vertex, then `λ^{width·height} = 1`.
@@ -34,7 +34,7 @@ theorem which uses it is `fundamentalTheorem_normalTorusArcWindowPEPS`.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3,
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3,
   lines 1449--1471 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -48,7 +48,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 
 /-! ### The number of torus sites -/
 
@@ -69,14 +69,14 @@ bonds, and a single comparison region `R` whose block and complement block are b
 blocked-tensor injective, `λ` raised to the number of torus sites is one:
 `λ^{width·height} = 1`.
 
-This is the torus scalar condition of arXiv:1804.04964, Section 3, Theorem 3
+This is the torus scalar condition of arXiv:1804.04964, Section 4, Theorem 3
 (line 1471: `λ^{n·m} = 1`). It follows from
 `prod_perVertexScalar_eq_one_of_regionInjective`: under translation invariance the
 per-vertex scalars are all equal to `λ`, so their product over the `width × height`
 torus is `λ^{width·height}`, and the region-injective nonvanishing state equality
 forces that product to be one.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, line 1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, line 1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem lambda_pow_card_torus_eq_one [Fact (1 < width)] [Fact (1 < height)]
     (A B : Tensor (torusGraph width height) d)

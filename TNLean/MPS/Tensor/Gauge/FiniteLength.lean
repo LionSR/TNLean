@@ -25,8 +25,8 @@ hypothesis from all-length to finite-length agreement.
 * `sameMPV_of_sameMPVFrom_of_injective` — finite-length agreement implies
   full agreement for injective tensors
 * `fundamentalTheorem_singleBlock_finiteLength` — the strengthened FT
-* `MPSTensor.fundamentalTheorem_singleBlock`, `MPSTensor.sameMPV_iff_gaugeEquiv_of_injective`: the
-  single-block Fundamental Theorem of Matrix Product States.
+* `MPSTensor.fundamentalTheorem_singleBlock`: the single-block Fundamental Theorem of Matrix
+  Product States.
 
 ## References
 
@@ -95,12 +95,6 @@ theorem fundamentalTheorem_singleBlock [Finite α] {A B : MPTensor α (Fin D)}
       refine ⟨X, fun i => ?_⟩
       -- `B i = T (A i) = X * A i * X⁻¹`.
       exact (hT i).symm.trans (hX (A i))
-
-/-- For injective `A`, MPV equality with any `B` is equivalent to gauge equivalence. -/
-theorem sameMPV_iff_gaugeEquiv_of_injective [Finite α] {A B : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A) :
-    SameMPV A B ↔ GaugeEquiv A B :=
-  ⟨fundamentalTheorem_singleBlock hA, GaugeEquiv.sameMPV⟩
 
 end MPSTensor
 

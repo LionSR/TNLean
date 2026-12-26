@@ -34,7 +34,7 @@ $\ket{\chi_M}=\sum_j\alpha_j\ket{j}^{\otimes M}$. In the source,
 (\ref{eq:mswc24_local_orthogonality}) is a property of these particular pairs,
 not a hypothesis.
 
-\section{What is already formalized}
+\section{Orthogonality of the canonical pairs}
 For an arbitrary pair family the identity
 $\ket{\Omega'}=W^{\otimes M}\ket{\chi_M}$ is algebraic. The isometry of $W$
 and unit norm of the state require orthonormal pairs, and normalization also
@@ -44,16 +44,13 @@ requires $M\geq1$ and a nonzero coefficient vector.\footnote{Formal declarations
     \leanid{MPSTensor.nonNormalFixedPointState_norm_sq} in
     \doclink{TNLean/MPS/Preparation/BlockSum/NonNormalFixedPoint}.}
 
-For a left-canonical basis of normal tensors these pair hypotheses have
-already been discharged using the actual stationary matrices of the blocks.
+For a left-canonical basis of normal tensors the pairs are orthonormal.
 Each block has a unique density matrix $\sigma_j$ with
 $\mathcal E_{A_j}(\sigma_j)=\sigma_j$, and irreducibility gives $\sigma_j>0$.
 Place $\operatorname{vec}(\sqrt{\sigma_j})$ on both virtual coordinates of one
 chosen copy $k_j$ of block $j$. Its squared norm is
 $\operatorname{Tr}\sigma_j=1$, and distinct blocks occupy disjoint virtual
-coordinates. Thus these actual canonical pairs are orthonormal and $W$ is an
-isometry, with no supplied fixed-point or pair-normalization
-hypothesis.\footnote{Formal declarations:
+coordinates. Thus the pairs are orthonormal and $W$ is an isometry.\footnote{Formal declarations:
     \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.basisFixedPoint_spec},
     \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.inner_basisFixedPointPair}, and
     \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isIsometry_pairIsometry_basisFixedPointPair}
@@ -87,7 +84,7 @@ those printed in (S7) would be a different statement and is refuted by the
 phase and multiplicity examples in
 \cite{gap:mswc24_block_form_mixed_overlap,gap:mswc24_repeated_block_corrected_state}.
 
-\section{Why a finite positive-part block form cannot discharge the gap}
+\section{The finite positive part is not block diagonal}
 Consider multiplicity one and unit weights. Let $B_q$ be the map from the two
 virtual bond coordinates to the $q$ physical sites whose matrix entries are
 the coefficients of $A^{i_1}\cdots A^{i_q}$, and write its polar decomposition
@@ -119,15 +116,13 @@ put $s_q=(3/5)^q>0$. The active Gram matrix is
 \end{align}
 The nonzero off-diagonal entries in (\ref{eq:mswc24_ghz_active_gram}) show that
 the finite block form fails at every $q\geq1$, while the canonical
-pairs $e_{00},e_{11}$ are exactly orthonormal. The existing formal
-counterexample also gives
+pairs $e_{00},e_{11}$ are exactly orthonormal. Moreover
 $\|P_q-JJ^\dagger\|\geq(3/5)^q/2>0$, where $J\ket j=\ket{j,j}$;
 see \cite{gap:mswc24_block_form_mixed_overlap}.\footnote{Formal declarations:
     \leanid{MPSTensor.diagGram_overlappingBlockDiag} and
     \leanid{MPSTensor.overlappingBlockOverlap_div_two_le_norm_polarPos_sub_limit}
     in \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockCounterexample}.}
-This is a nondegenerate obstruction to the proposed finite block form,
-not a counterexample to local orthogonality of the limiting canonical pairs.
+Local orthogonality of the canonical pairs is not affected.
 
 \section{Corrected limiting identification}
 For multiplicity one and unit weights, let
@@ -152,45 +147,27 @@ The estimate (\ref{eq:mswc24_ghz_polar_limit_rate}) concerns matrices. It does
 not assert equality at finite $q$ or convergence of states uniformly over an
 increasing number of sites.
 
-The limiting tensor identification is now formalized. Read $P_\infty$ from
+Read $P_\infty$ from
 (\ref{eq:mswc24_ghz_limiting_positive_part}) as a matrix product tensor with
 physical index in $\mathbb C^D\otimes\mathbb C^D$: its letter at $(p_L,p_R)$
 has $(l,r)$ entry
-$\sum_j(E_j\sqrt{\sigma_j}E_j^\dagger)_{l,p_L}(E_jE_j^\dagger)_{p_R,r}$, so
-every nonzero entry lies inside a single block $j$ with $r=p_R$. On every ring
-of $M\geq1$ sites, its unnormalized periodic vector is literally
-$\sum_{j=1}^b\bigotimes_{k=1}^M\ket{\omega_j}_{R_kL_{k+1}}$, with the same pair
-embeddings and cyclic bond regrouping, both on physical pairs and on the
-flattened physical alphabet. When each $\sigma_j\geq0$ has trace one, the
+$\sum_j(E_j\sqrt{\sigma_j}E_j^\dagger)_{l,p_L}(E_jE_j^\dagger)_{p_R,r}$. On every ring
+of $M\geq1$ sites its unnormalized periodic vector is
+$\sum_{j=1}^b\bigotimes_{k=1}^M\ket{\omega_j}_{R_kL_{k+1}}$. When each $\sigma_j\geq0$ has trace one, the
 embedded pairs are orthonormal, $W\colon\ket j\mapsto\ket{\omega_j}$ is an
 isometry, and the unnormalized periodic vector has squared norm $b$. For
 $b\geq1$, dividing by $b^{1/2}$ yields a unit vector equal in bond coordinates
 to $W^{\otimes M}\ket{\chi_M}$ with uniform GHZ coefficients $b^{-1/2}$.
-Combining this identification with (\ref{eq:mswc24_ghz_polar_limit_rate}) gives
-both the unit-weight direct-sum statement and the canonical basis-of-normal-tensors
-specialization for $m_j=1$ and $\mu_{j,1}=1$, in which the faithful stationary
-matrices $\sigma_j$ and the mixed-transfer spectral bound are discharged from
-the left-canonical presentation.\footnote{Formal declarations:
-    \leanid{MPSTensor.limitingPosTensor},
-    \leanid{MPSTensor.limitingPosTensor_apply},
-    \leanid{MPSTensor.mpv_ofPhysicalMatrixLM_blockSumPosLimit},
+For a canonical form with $m_j=1$ and $\mu_{j,1}=1$ the matrices $\sigma_j$ and the
+bound $\lambda_2$ are obtained from the left-canonical presentation.\footnote{Formal declarations:
     \leanid{MPSTensor.mpv_limitingPosTensor},
-    \leanid{MPSTensor.limitingPosTensor_norm_sq},
-    \leanid{MPSTensor.normalized_mpv_limitingPosTensor_norm_sq},
-    \leanid{MPSTensor.normalized_mpv_limitingPosTensor_eq_piKronecker_mulVec_ghzState},
-    \leanid{MPSTensor.exists_norm_polarPos_block_blockSum_ghz}, and
+    \leanid{MPSTensor.normalized_mpv_limitingPosTensor_eq_piKronecker_mulVec_ghzState} and
     \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.exists_norm_polarPos_block_toTensor_ghz}
     in \doclink{TNLean/MPS/Preparation/BlockSum/LimitingPositivePartGHZ}.}
 
 Weighted or repeated blocks require their weight-dependent construction and the
 corrected coefficients (\ref{eq:mswc24_ghz_normalized_weight}), rather than this
-unit-weight limit. Issue \#10575 is thus resolved in the corrected limiting
-scope: local orthogonality of the actual canonical pairs, the corrected
-one-copy GHZ identity, the exponential convergence
-(\ref{eq:mswc24_ghz_polar_limit_rate}), and the exact periodic-vector and
-normalized GHZ identification of $P_\infty$ are all proved, while neither the
-false finite-$q$ block form nor the uncorrected coefficients of (S7) are
-established by those results.
+unit-weight limit.
 
 \bibliographystyle{alpha}
 \bibliography{references}

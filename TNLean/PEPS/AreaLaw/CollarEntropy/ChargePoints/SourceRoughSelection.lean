@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
-public import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
 public import QICLean.Representation.Bell.LabelDimensionRemainder
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
@@ -64,20 +63,23 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 open SpectralFilter
 
 /-- The explicit threshold of the rough-only physical source selection at scanner exponents
-`F`: the target-window threshold, the actual charge-energy threshold, the prefix-entropy
-continuity threshold `truncationEntropyThreshold q g (C_T + 1)`, and the threshold for at least
-eight bands (`08-scanner.tex`, lines 399--533 and 693--769). -/
+`F`: the target-window threshold, the actual charge-energy threshold, and
+the prefix-entropy continuity threshold `truncationEntropyThreshold q g (C_T + 1)`
+(`08-scanner.tex`, lines 399--533 and 693--769). -/
 noncomputable def _root_.TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold
     (F : ScannerExponents) (q R : ℕ) (Ctr g C₁ C_T : ℝ) (multiplicity : ℕ) (P : ℝ) : ℕ :=
   max (targetTypicalWindowThreshold q R Ctr g)
     (max (F.actualChargeEnergyThreshold Ctr C₁ C_T multiplicity P)
-      (max (truncationEntropyThreshold q g (C_T + 1)) (F.bandCountThreshold 8)))
+      (truncationEntropyThreshold q g (C_T + 1)))
 
 open Classical in
-/-- Existence of one truncated target ground state, nonempty typical set `E`, and global
-Schmidt--Bell label sequence `ell` with nonzero unit-bounded prevectors for all `k > 0`,
-extended by `P hm hM e Ωt E z hd ell`. Source: `08-scanner.tex`, lines 399--533. -/
-abbrev HasSourceRoughReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
+/-- Existence of one truncated ground vector `(e, Ωt)` at collar depth `L` with target cut-budget
+constant `Ctarget` and target typical window of width `n^(3/5)` and failure threshold `n^(-100)`,
+of its nonempty typical set `E`, and of a global Schmidt--Bell label sequence `ell` with nonzero
+unit-bounded prevectors for all `k > 0`, the projected-mass lower bound and the asymptotic
+label-dimension rate, extended by `P hm hM e Ωt E z hd ell`.
+Source: `08-scanner.tex`, lines 399--533, and `07-comparators.tex`, lines 37--53 and 130--166. -/
+abbrev HasSourceReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ}
     (h : PlaneInteraction Λ q R) (J Δ C_T Ctarget : ℝ)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
     (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (L : ℕ)
@@ -86,10 +88,28 @@ abbrev HasSourceRoughReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [Ne
       ℝ → 0 < E.card → ((k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) → Prop) : Prop :=
   ∃ (hm : 0 < S.m) (hM : 0 < S.M),
     let β := fun _ : ↥Λ ↦ Fin q
-    8 ≤ S.K ∧ 8 * S.K * S.m ≤ L ∧
-    ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-    (S.A.filter fun x ↦ x.val ∈ T) ⊆ S.truncationSet L ∧
-    HasTruncatedTargetWitness h J Δ Ctarget S Ω T L fun e Ωt E z ↦
+    let X := S.A.filter fun x ↦ x.val ∈ T
+    let g := Δ / positiveNormalization 1 (Δ / 2) J
+    let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
+    let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
+    let δtail := (S.n : ℝ) ^ (-100 : ℝ)
+    8 * S.K * S.m ≤ L ∧ ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
+    X ⊆ S.truncationSet L ∧
+    ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
+      (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
+        groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
+      0 ≤ e ∧ e ≤ ε ∧
+      Matrix.traceDistance (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
+        (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) ≤ Real.sqrt (2 * ε / g) ∧
+      ManyBody.cutLogBudget
+        (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
+        (fun _ ↦ q) X ≤ Ctarget * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
+      Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+        (ManyBody.regionEntropy Ωt X) w ≤ δtail ∧
+      let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+        (ManyBody.regionEntropy Ωt X) w
+      let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
+      TargetTypicalWindowBounds Ωt X w δtail ∧
       ∃ hd : 0 < E.card, letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
       let d := E.card
       ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
@@ -97,21 +117,11 @@ abbrev HasSourceRoughReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [Ne
           let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
             globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
           ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) ∧
+        HasTypicalLabelMass Ωt X E ell ∧
+        Asymptotics.IsLittleO atTop
+          (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * typicalCutEntropy Ωt X E)
+          (fun k : ℕ ↦ (k : ℝ)) ∧
         P hm hM e Ωt E z hd ell
-
-open Classical in
-/-- Projected-mass lower bound and asymptotic label-dimension rate for the compressed typical
-pure state of `Ωt` on `X` with typical set `E`, extended by `P`.
-Source: `07-comparators.tex`, lines 130--166; `08-scanner.tex`, lines 399--533. -/
-abbrev SourceLabelMassAndDim {Λ : Finset (ℤ × ℤ)} {q : ℕ}
-    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (X : Finset ↥Λ)
-    (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) X))
-    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (P : Prop) : Prop :=
-  let Sent := typicalCutEntropy Ωt X E
-  HasTypicalLabelMass Ωt X E ell ∧
-  Asymptotics.IsLittleO atTop
-    (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent) (fun k : ℕ ↦ (k : ℝ)) ∧
-  P
 
 open Classical in
 /-- Selected-point rough density, energy-cap, and norm-comparison clause over every interval
@@ -160,16 +170,15 @@ constants `C, Cl`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and
 abbrev SourceRoughDensityEnergyAt (q R : ℕ) [NeZero q]
     (J Δ C_T C₁ P Ctr Ctarget C Cl : ℝ)
     (multiplicity N : ℕ) (F : ScannerExponents) : Prop :=
-  ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n _ ↦ F.K n)
+  ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F
     fun _ T _ h S Ω ↦
       ∀ Ce η : ℝ, (∀ j : ℕ, j ≤ F.L S.n →
         ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
           Ce * ((S.n : ℝ) * (F.L S.n : ℝ) ^ η + S.n)) →
-      2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
-      let L := F.L S.n; let X := S.A.filter fun x ↦ x.val ∈ T
+      2 * S.r₀ ≤ S.D → 1 ≤ S.D → 4 * S.D ≤ S.m → 1 ≤ S.K →
+      let L := F.L S.n
       let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
-      HasSourceRoughReplicaWitness h J Δ C_T Ctarget S Ω L fun hm hM e Ωt E z hd ell ↦
-        SourceLabelMassAndDim Ωt X E ell <|
+      HasSourceReplicaWitness (T := T) h J Δ C_T Ctarget S Ω L fun hm hM e Ωt E z hd ell ↦
           ∀ W : ℝ, 0 < W →
             let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀
             a * ℓ ≤ transportThreshold →
@@ -191,19 +200,17 @@ Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 abbrev SourceRoughComparisonAt (q R : ℕ) [NeZero q]
     (J Δ C_T C₁ P Ctr Ctarget C Cl : ℝ)
     (multiplicity N : ℕ) (F : ScannerExponents) : Prop :=
-  ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n _ ↦ F.K n)
+  ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F
     fun _ T _ h S Ω ↦
       ∀ Ce η : ℝ, (∀ j : ℕ, j ≤ F.L S.n →
         ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
           Ce * ((S.n : ℝ) * (F.L S.n : ℝ) ^ η + S.n)) →
-      2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
+      2 * S.r₀ ≤ S.D → 1 ≤ S.D → 4 * S.D ≤ S.m → 8 ≤ S.K →
       let L := F.L S.n; let X := S.A.filter fun x ↦ x.val ∈ T
       let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
-      HasSourceRoughReplicaWitness h J Δ C_T Ctarget S Ω L fun hm hM e Ωt E z hd ell ↦
+      HasSourceReplicaWitness (T := T) h J Δ C_T Ctarget S Ω L fun hm hM e Ωt E z hd ell ↦
         let d := E.card
         let Sent := typicalCutEntropy Ωt X E
-        Asymptotics.IsLittleO atTop
-          (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent) (fun k : ℕ ↦ (k : ℝ)) ∧
         let a := 4 / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀
         a * ℓ ≤ transportThreshold →
         ∃ (b rem : ℕ → ℝ) (Cb cU cR Ci cL Cf : ℝ),
@@ -229,7 +236,7 @@ the selected density, actual energy cap, and rough upper norm comparison for eve
 `W / K * ℓ ≤ transportThreshold`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and
 399--533. -/
 theorem sourceTarget_selected_actualCharge_density_energy_explicit
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -240,13 +247,13 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
           multiplicity P) F := by
   classical
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have htarget := truncated_target_typical_window_explicit R hJ hΔ hC_T hCtrEq q hq
+  have htarget := truncated_target_typical_window_explicit R hΔ hC_T hCtrEq q hq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro F Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
-    hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm
+    hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm hK
   simp only [ScannerExponents.sourceRoughSelectionThreshold, max_le_iff] at hn
-  obtain ⟨hnT, hnC, hnE, hnS⟩ := hn
+  obtain ⟨hnT, hnC, hnE⟩ := hn
   have hn2 : 2 ≤ S.n := (le_max_left _ _).trans hnT
   have hCp : 0 < S.C₁ := hCeq.symm ▸ hC₁
   have hCm : 3 * (multiplicity : ℝ) ≤ S.C₁ := hCeq.symm ▸ hmultiplicity
@@ -256,7 +263,6 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   let β := fun _ : ↥Λ ↦ Fin q; let g := Δ / positiveNormalization 1 (Δ / 2) J
   let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
   let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
-  have hK8 : 8 ≤ S.K := hKScale.symm ▸ F.le_K_of_bandCountThreshold_le 8 hnS
   have hKL : 8 * S.K * S.m ≤ L := by
     rw [hKScale, hmScale]
     simpa only [ScannerExponents.K, mul_comm, mul_left_comm, _root_.mul_assoc] using
@@ -264,10 +270,10 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   obtain ⟨hcard, hX, _, e, Ωt, htrgs, he0, he, _, htrace, _, _, hBX, htail, hwindow⟩ :=
     htarget Λ h hh hhJ S E₀ Ω F T hT hΩ hgap hspan hgraph hanchor hnT hr hsize hdepth hrows hclear
   obtain ⟨_, _, hcoefficient⟩ := F.actualCharge_energy_coefficients_of_threshold_le q hCtr hC₁
-    hC_T multiplicity P hnC Λ T hT R S rfl hmScale
-    (by simpa only [ScannerExponents.K, ScannerExponents.L, ← hmScale] using hKScale) hDScale hr
-    hCeq hsize hgraph hdepth hclear hrows hmult
-  refine ⟨hm, hM, hK8, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
+    hC_T multiplicity P hnC Λ T hT R S
+    ⟨rfl, hmScale, by simpa only [ScannerExponents.K, ScannerExponents.L, ← hmScale] using hKScale,
+      hDScale, hr, hCeq, hsize, hgraph, hdepth, hclear, hrows, hmult⟩
+  refine ⟨hm, hM, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
     (ManyBody.regionEntropy Ωt X) w
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
@@ -294,12 +300,13 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
     simpa only using regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le q hq g
       (C_T + 1) hg hnE Λ Ω Ωt hΩ htrgs.1 S.A S.depth L hcard htrace Ce η hsource j.val
       (Nat.le_of_lt_succ j.isLt)
-  obtain ⟨cU, hcU, hlimU, hupper⟩ := eventually_actualScan_suppliedPrevector_rough_upper hT S hgraph
-    hdepth hm hM a ha (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm L hKL hrows
-    Ωt htrgs.1 E ell Bsh hsh hz hmass
+  have hgeom : S.PrefixGeometry hT L :=
+    ⟨hgraph, hdepth, by omega, by omega, hDpos, hDm, hKL, hrows⟩
+  obtain ⟨cU, hcU, hlimU, hupper⟩ := eventually_actualScan_suppliedPrevector_rough_upper hT S hm hM
+      a
+    ha L hgeom Ωt htrgs.1 E ell Bsh hsh hz hmass
   obtain ⟨cR, Ci, hcR, hCi, _, hend⟩ := eventually_actualScan_suppliedPrevector_endpoint_budget
-    hT S hgraph hdepth hm hM a ha (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm
-    L hKL hrows Ωt htrgs.1 E ell Bsh hsh hz (fun k hk ↦ (hpre k hk).2) hmass
+    hT S hm hM a ha L hgeom Ωt htrgs.1 E ell Bsh hsh hz (fun k hk ↦ (hpre k hk).2) hmass
   simp only [hWa] at hupper hend
   obtain ⟨b, rem, Cb, hCb, hb0, hb, hrem0, hrem, hselect⟩ :=
     actualCharges_selection_energy_planeDomainGraph
@@ -333,7 +340,7 @@ comparison, at the named truncation constant `Ctr = latticeTruncationRadiusConst
 1)`, which depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -343,34 +350,39 @@ theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
         (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
           multiplicity P) F := by
   classical
-  have hcore := sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
+  have hcore := sourceTarget_selected_actualCharge_density_energy_explicit hq R hΔ hC_T hC₁
     multiplicity hmultiplicity P hCtrEq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro F Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
-    hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm
-  obtain ⟨hm, hM, hK8, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
-      hwindow, hd, ell, hpre, _, hdim, hweights⟩ :=
+    hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm hK8
+  obtain ⟨hm, hM, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+      hwindow, hd, ell, hpre, hmass, hdim, hweights⟩ :=
     hcore F Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr
       hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm
-  refine ⟨hm, hM, hK8, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
-    hwindow, hd, ell, hpre, hdim, ?_⟩
+        (by omega)
+  refine ⟨hm, hM, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+    hwindow, hd, ell, hpre, hmass, hdim, ?_⟩
   let X := S.A.filter fun x ↦ x.val ∈ T
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
     (ManyBody.regionEntropy Ωt X) ((S.n : ℝ) ^ ((3 : ℝ) / 5))
   let d := E.card
   have : NeZero d := NeZero.of_pos hd
-  intro a ℓ hasmall
+  intro hasmall
   obtain ⟨b, rem, Cb, cU, cR, Ci, hCb, hcU, hcR, hCi, hb0, hb, hrem0, hrem, hlimU, hlimR,
       hpoints⟩ := hweights 4 (by norm_num) hasmall
   have htrP := htrgs.2.1.posSemidef_sub_smul_one
     (S.isHermitian_sum_truncatedEnergyTerm h hh hhJ Ω hΔ hΩ (F.L S.n)) htrgs.1 htrgs.2.2
+  have hKpos : (0 : ℝ) < S.K := by exact_mod_cast (show 0 < S.K by omega)
   obtain ⟨cL, Cf, hcL, hCf, hlower⟩ :=
-    exists_actualScan_suppliedPrevector_rough_lower (Λ := Λ) (q := q) (d := d) (R := R) (J := J)
-      S.K hK8
+    exists_actualScan_suppliedPrevector_rough_lower_of_weight (Λ := Λ) (q := q) (d := d) (R := R)
+      (J := J) S.K (4 / (S.K : ℝ)) (div_pos (by norm_num) hKpos)
+      ((div_le_iff₀ hKpos).mpr (by linarith only [show (8 : ℝ) ≤ S.K from mod_cast hK8]))
   obtain ⟨hlimL, hlower⟩ := hlower S rfl hm hM h hh hhJ Ω Δ (F.L S.n) Ωt e
     (Δ / positiveNormalization 1 (Δ / 2) J / 2) htrgs.1 htrP
     (half_pos hg) ell _ hpre hdim
+  simp only [div_mul_cancel₀ (4 : ℝ) hKpos.ne', div_self (four_ne_zero (α := ℝ)),
+    _root_.one_mul] at hlower
   refine ⟨b, rem, Cb, cU, cR, Ci, cL, Cf, hCb, hcU, hcR, hCi, hcL, hCf,
     hb0, hb, hrem0, hrem, hlimU, hlimR, hlimL, ?_⟩
   intro p₀ p₁ hp₀ hp₀₁ hp₁

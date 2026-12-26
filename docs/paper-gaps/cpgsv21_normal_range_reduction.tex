@@ -19,18 +19,7 @@
 
 Section~IV.C of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete proves a
 range-reduction result for normal matrix product states
-\cite{Cirac2021Matrix}.\footnote{For traceability, this note corresponds to
-\href{https://github.com/LionSR/TNLean/issues/1042}{issue \#1042}. The principal
-range-reduction comparison is recorded in
-\href{https://github.com/LionSR/TNLean/issues/588}{issue \#588}; the
-periodic-boundary comparison is recorded in
-\href{https://github.com/LionSR/TNLean/issues/2368}{issue \#2368}; its current
-coordinate form was tracked by
-\href{https://github.com/LionSR/TNLean/issues/2405}{issue \#2405}, now closed
-after the length-$L_0$ trace-probe step isolated in
-\href{https://github.com/LionSR/TNLean/issues/2929}{issue \#2929}; and the
-parent-Hamiltonian consequences are recorded in
-\href{https://github.com/LionSR/TNLean/issues/460}{issue \#460}.}
+\cite{Cirac2021Matrix}.
 
 Let $A$ be a normal MPS tensor, and let $L_0>0$ be an injectivity length for
 $A$: blocking $L_0$ consecutive sites gives an injective tensor. For a
@@ -199,13 +188,104 @@ different matrices, and the commutation is recovered after a full circuit. On
 the short rings this is a TNLean reconstruction; for $N\geq2L_0$ it is an
 alternative to the printed proof.
 
+\section{The clause for projected entangled pair states}
+
+The second part of the same theorem concerns a normal PEPS on the square lattice
+that becomes injective upon blocking $H_0\times V_0$ sites. It asserts that the
+parent Hamiltonian on $(H_0+1)\times V_0$ and $H_0\times(V_0+1)$ sites has a
+unique ground state, without translation invariance. The source displays the
+initial equality in two dimensions and refers to the one-dimensional argument for
+the rest.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2080--2095.}
+
+The formal theorems cover both boundary conditions:
+\begin{itemize}
+    \item on the $N_1\times N_2$ torus for $N_1\geq H_0+1$ and
+        $N_2\geq V_0+1$;
+    \item on the open $N_1\times N_2$ lattice for $N_1\geq H_0$ and
+        $N_2\geq V_0$, with one inequality strict.
+\end{itemize}
+In both cases the common ground space is spanned by the PEPS, and the PEPS is not
+zero.\footnote{Formalization:
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_hamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusUniqueness.lean} and
+\leanid{TNLean.PEPS.regionParentGroundSpace_squareLattice_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/OpenBoundaryUniqueness.lean}.}
+
+Two steps are reconstructions. First, the corner of a rectangle is reached by
+gluing two L-shaped regions whose overlap is a union of two injective rectangles.
+Secondly, the torus is closed one direction at a time. For the rows
+$C_0,\ldots,C_{N-1}$ of a band, let $X_k$ be a boundary coefficient of the ground
+state on the band without $C_k$. The band without $C_k$ and $C_{k+1}$ is injective,
+which relates $X_k$ to $X_{k+1}$. The composed relation between $X_0$ and
+$X_{N-1}$ keeps separate labels on the bonds joining $C_{N-1}$ to $C_0$, and it
+shows that $X_0$ lies in the range of the tensor of $C_0$. This is the condition of
+the whole band. The argument needs no shift of the cut around the ring, unlike the
+one-dimensional proof above.
+
+The following conventions apply.
+\begin{itemize}
+    \item All bond dimensions are positive.
+    \item A regional ground space contracts every bond with both ends in the
+        region, so a rectangle as long as the period contains the bonds that wind
+        around the torus. The source defines the interactions on blocks with open
+        ends. The two readings agree for $N_1\geq H_0+2$ and $N_2\geq V_0+2$. At
+        $N_1=H_0+1$ or $N_2=V_0+1$ the block with open ends has the larger ground
+        space, and there is one interaction for each position of the cut. The
+        theorem is proved for these interactions as well, for $N_1,N_2\geq3$; see
+        below.
+    \item The torus is a simple graph. For periods at least three this is the
+        square lattice of the source. For period two, neighbouring sites are
+        joined here by one bond, not by two. The source does not specify the
+        size of the lattice. A period of two can occur only for $H_0=1$ or
+        $V_0=1$, and the theorem for blocks with open ends does not include it.
+\end{itemize}
+
+For blocks with open ends, let the rows (or columns) $C_0,\ldots,C_{N-1}$ of a band
+$W$ run once around the torus, and let the band without any one row be injective.
+Suppose that $\psi$ satisfies the condition of $W$ cut open between $C_{k-1}$ and
+$C_k$ for every $k$, with boundary coefficient $X_k$. The coefficient has separate
+labels for the two ends of the cut bonds. Injectivity of $W\setminus C_k$ gives
+$X_kw_{C_k}\equiv w_{C_k}X_{k+1}$, and composition gives
+\begin{align}
+    X_0\,w_{C_0\cup\cdots\cup C_{N-2}}
+     & \equiv w_{C_0\cup\cdots\cup C_{N-2}}\,X_{N-1}.
+    \label{eq:cpgsv21_normal_range_reduction_open_ends}
+\end{align}
+Since $C_0\cup\cdots\cup C_{N-2}$ is injective, $X_0$ vanishes unless the labels at
+the two ends of the cut agree, and its remaining entries do not depend on them.
+Hence $\psi$ satisfies the condition of $W$ with all bonds contracted, and the
+theorem above applies. For matrix product states this is the relation
+$X_kA^i=A^iX_{k+1}$ on the ring of length $L_0+1$.\footnote{Formalization:
+\leanid{TNLean.PEPS.satisfiesRegionCondition_of_seams} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/CyclicSeam.lean} and
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusOpenedUniqueness.lean}.}
+
 \section{Conclusion}
 
 The source argument is not refuted. Ref.~\cite{Cirac2021Matrix} compresses two
 steps that the formal proof separates: the open-chain range reduction obtained
 by inverting and restoring the middle region, and the comparison of the
-boundary matrices at different cuts. The formal theorem covers the full source
-range $L_0+1\leq N$.
+boundary matrices at different cuts. For translation-invariant matrix product
+states the formal theorem covers the full source range $L_0+1\leq N$. The clause for
+PEPS is proved on the open square lattice and on the torus, under the conventions
+above.
+
+The source theorem holds independent of translational
+invariance.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2087--2095.} The matrix product
+state clause is formalized in this generality: on a ring of $N$ sites with
+tensors $A_1,\ldots,A_N$, alphabets and bond dimensions varying from site to
+site, if the products over every window of $L_0>0$ consecutive sites span the
+full matrix space, then for $L_0<L\leq N$ the kernel of every parent
+Hamiltonian of range $L$ is the line of the matrix product vector, which is
+nonzero.\footnote{Formal location:
+\leanid{MPSTensor.ker_hamiltonian_ringWindow_eq_span} in
+\path{TNLean/MPS/ParentHamiltonian/Periodic/VaryingRingUniqueness.lean}.} Both
+steps above apply with the tensors carrying their site labels, and
+Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} becomes
+$Y_iA_i^j=A_i^jY_{i+1}$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

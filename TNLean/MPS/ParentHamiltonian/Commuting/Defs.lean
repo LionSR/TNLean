@@ -109,7 +109,7 @@ separately supply the hypothesis that the family \(A_j\) is the BNT family of
 See arXiv:1606.00608, Definition 3.9, source lines 522--524. -/
 def HasParentHamiltonianGroundSpaceSpanning (B : MPTensor α (Fin D)) (L : ℕ)
     {r : ℕ} {dim : Fin r → ℕ} (A : (j : Fin r) → MPTensor α (Fin (dim j))) : Prop :=
-  ∀ N : ℕ, (hLN : L < N) → haveI : NeZero N := ⟨by omega⟩;
+  ∀ (N : ℕ) [NeZero N], L < N →
     LinearMap.ker (Matrix.toLin' (parentRingInteraction B L N).hamiltonian) = bntMPSVectorSpan A N
 
 /-- Fixed-chain nearest-neighbor commuting parent-Hamiltonian ground-space
@@ -143,7 +143,7 @@ automatic). It packages only the condition; it does not prove the spanning
 equation for any tensor. -/
 def HasNNCPHGroundSpaces (B : MPTensor α (Fin D))
     {r : ℕ} {dim : Fin r → ℕ} (A : (j : Fin r) → MPTensor α (Fin (dim j))) : Prop :=
-  ∀ N : ℕ, (hN : 2 < N) → haveI : NeZero N := ⟨by omega⟩; HasNNCPHGroundSpace B A N
+  ∀ (N : ℕ) [NeZero N], 2 < N → HasNNCPHGroundSpace B A N
 
 /-- The full fixed-chain NNCPH ground-space condition includes length-two
 local-term commutation. -/
@@ -168,18 +168,16 @@ predicate. -/
 theorem HasNNCPHGroundSpace.hasParentHamiltonianGroundSpaceSpanning
     {B : MPTensor α (Fin D)}
     {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPTensor α (Fin (dim j))}
-    (h : ∀ N : ℕ, (hN : 2 < N) → haveI : NeZero N := ⟨by omega⟩;
+    (h : ∀ (N : ℕ) [NeZero N], 2 < N →
       HasNNCPHGroundSpace B A N) :
     HasParentHamiltonianGroundSpaceSpanning B 2 A := by
-  intro N hN
-  have : NeZero N := ⟨by omega⟩
-  exact (h N (by omega)).groundSpaceSpanning
+  intro N _ hN
+  exact (h N hN).groundSpaceSpanning
 
 /-- The all-chain NNCPH ground-space condition gives the fixed-chain condition. -/
 theorem HasNNCPHGroundSpaces.hasNNCPHGroundSpace {B : MPTensor α (Fin D)}
     {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPTensor α (Fin (dim j))}
-    {N : ℕ} (h : HasNNCPHGroundSpaces B A) (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (h : HasNNCPHGroundSpaces B A) (hN : 2 < N) :
     HasNNCPHGroundSpace B A N :=
   h N hN
 
@@ -204,9 +202,8 @@ theorem hasNNCPHGroundSpaces_iff_forall_isNNCPH_and_groundSpaceSpanning
     exact
       ⟨fun N hN => haveI : NeZero N := ⟨by omega⟩; (h N hN).isNNCPH,
         HasNNCPHGroundSpace.hasParentHamiltonianGroundSpaceSpanning h⟩
-  · rintro ⟨hComm, hSpan⟩ N hN
-    have : NeZero N := ⟨by omega⟩
-    exact ⟨hComm N hN, hSpan N (by omega)⟩
+  · rintro ⟨hComm, hSpan⟩ N _ hN
+    exact ⟨hComm N hN, hSpan N hN⟩
 
 /-- If each BNT vector is killed by the parent Hamiltonian, then their span is
 contained in the parent-Hamiltonian kernel.
@@ -245,14 +242,13 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace
       LinearMap.ker (Matrix.toLin' (parentRingInteraction B L N).hamiltonian) := by
   refine bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates ?_
   intro j
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.Interaction.hamiltonian,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.LocalInteraction.hamiltonian,
     Matrix.sum_mulVec]
   exact Finset.sum_eq_zero fun i _ => ManyBody.Interaction.mem_zeroSpace_iff.mp (h j) i
 
 /-- The commuting condition is symmetric: if `h i j` holds, then `h j i` holds. -/
-theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ}
+theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N]
     (h : IsCommutingParentHam A L N) (i j : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toLin' ((parentRingInteraction A L N).term j) *
         Matrix.toLin' ((parentRingInteraction A L N).term i) =
       Matrix.toLin' ((parentRingInteraction A L N).term i) *
@@ -261,15 +257,14 @@ theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ}
 
 /-- If the parent Hamiltonian commutes, then the Hamiltonian commutes with
 each local term. -/
-theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor α (Fin D)} {L N : ℕ}
+theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor α (Fin D)}
+    {L N : ℕ} [NeZero N]
     (h : IsCommutingParentHam A L N) (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toLin' (parentRingInteraction A L N).hamiltonian *
         Matrix.toLin' ((parentRingInteraction A L N).term i) =
       Matrix.toLin' ((parentRingInteraction A L N).term i) *
         Matrix.toLin' (parentRingInteraction A L N).hamiltonian := by
-  have : NeZero N := NeZero.of_pos i.pos
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, Finset.sum_mul, Finset.mul_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => h j i
 
 end MPSTensor

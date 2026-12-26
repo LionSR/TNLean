@@ -10,7 +10,9 @@ public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit
@@ -36,7 +38,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The four reference dimensions in top, right, down, left order.
@@ -80,7 +82,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Translation preserves the number of each of the four native incident legs. -/
@@ -111,7 +113,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The canonical four-port coordinates evaluate by the corresponding finite cast.
@@ -148,7 +150,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Pulling back the canonical four-port configuration preserves every port value.
@@ -216,7 +218,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
+variable {width height d Dh Dv : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Orientation-uniform bond dimensions are invariant under translations.
@@ -283,7 +285,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Inverse four-port coordinates identify pullback of a translated local
@@ -323,7 +325,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Repeat a single four-leg tensor in the canonical coordinates at every vertex,
@@ -392,7 +394,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- A single four-leg tensor repeated in the canonical coordinates is fixed by
@@ -510,7 +512,7 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The actual-incidence form of the local translation orbit: all leg kernels

@@ -65,18 +65,7 @@ theorem eventually_actualScan_suppliedPrevector_sharp_upper
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
       (S.A.filter fun x ↦ x.val ∈ T)))
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ r →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ r →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
+    (hmom : S.HasStatusMoments Ωt Kmom r) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
@@ -125,7 +114,7 @@ theorem eventually_actualScan_suppliedPrevector_sharp_upper
   let σ := terminalPartition S (S.n * S.m)
   let U := fun j g ↦ positiveNear S.depth (σ j g)
   let Y := fun j g ↦ middle (σ j g)
-  have hmomStatus := terminalPartition_statusMarginalMoments S Ωt Kmom r hmom
+  have hmomStatus := ForallStatusMarginal.terminalPartition hmom
   have hmomQ : ∀ j g (Q : Finset ↥Λ),
       Q = U j g ∨ Q = U j g ∪ Y j g ∨ Q = Y j g →
       ∀ u : ℝ, |u| ≤ r →

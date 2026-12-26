@@ -1,23 +1,11 @@
 \section{Initial identifiers on sector runs}
 \label{sec:area_law_actual_sector_runs}
 
-Fix an origin $o\in\mathbb R^2$, a finite endpoint set
-$Z\subset\mathbb Z^2$, an integer width $C\ge2$ and an initial layer
-$k_0\ge50{,}000{,}000$. Choose valid pitch residues at every
-layer. Let $\mathcal I$ be the set of initial region identifiers, let $X_i^0$
-be their closed birth regions, put $U_i=\operatorname{int}(X_i^0)$,
-and write $\chi(i)\in\{0,1\}$ for their initial colors.
-Let $k\ge k_0$, let $z\in F_{k,\ell_k}$ be a fine-cell index,
-and let $v$ be any of the nine marks of its defining cell.
-Put $\ell=\ell_k-5$ and $r=2^\ell/2=t_k/64$.
-
-Consider the all-midpoint fans centered at $v$, with origins
-$o_{\rm S}=v-r(1,1)$ and $o_{\rm L}=v-2r(1,1)$, exponents $\ell$
-and $\ell+1$, and cell index $(0,0)$. Let $\mathcal J$ index their
-eight corresponding elementary bases, and write $P_s^{\rm S}$ and
-$P_s^{\rm L}$ for the closed triangles. Let
-$\sigma:\mathcal J\to\mathcal I$ be the unique assignment of
-Lemma~\ref{thm:area_law_actual_sector_assignment}.
+Keep the setting of Section~\ref{sec:area_law_actual_sector_assignment}: the closed initial regions $X_i^0$ and their
+interiors $U_i$, the mark $v$ of a fine cell in a layer $k\ge k_0$, the radius $r=t_k/64$, the triangles $P_s^{\rm S}$
+and $P_s^{\rm L}$ of the two fans centered at $v$, $s\in\mathcal J$, and the assignment
+$\sigma:\mathcal J\to\mathcal I$ of Lemma~\ref{thm:area_law_actual_sector_assignment}. Write $\chi(i)\in\{0,1\}$ for
+the initial color of the region $i$.
 For the smaller fan, write $b_s^-$ and $b_s^+$ for the initial and
 final endpoints of the oriented base $s$. Two bases are adjacent when
 $b_s^+=b_t^-$ or $b_t^+=b_s^-$.
@@ -28,11 +16,13 @@ Let $\mathcal R$ be the set of connected components of $G$, and write $[s]$
 for the component of $s$. For $R\in\mathcal R$, define its closed run region by
 $Y_R=\bigcup_{s\in R}P_s^{\rm S}$.
 These local runs appear in \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 361--370, and prop:two-families, lines 313--323;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These entries do not assert active-ray enumeration or the full star theorem.
 
 \begin{lemma}[Initial identifiers on cyclic runs]
     \label{thm:area_law_initial_sector_run_assignment}
@@ -42,25 +32,24 @@ These local runs appear in \cite[Section~11]{OpenAI2026AreaLaw}.
     There is a unique function $\lambda:\mathcal R\to\mathcal I$
     satisfying $\lambda([s])=\sigma(s)$ for every $s\in\mathcal J$
     and, for every $i\in\mathcal I$,
-    \begin{align}
+    \begin{align*}
         X_i^0\cap\overline B_\infty(v,r)
          & =\bigcup_{\substack{R\in\mathcal R \\\lambda(R)=i}}Y_R.
-    \end{align}
-    Distinct components carrying the same identifier remain distinct terms
-    of the union.
+    \end{align*}
+    For instance, when two coarse squares of the dummy tile $\star$ have only the corner $v$ in common and
+    one primary region $i$ fills the other two quadrants, there are four runs with two identifiers,
+    $\lambda(R_1)=\lambda(R_3)=i$ and $\lambda(R_2)=\lambda(R_4)=\star$:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (0,0), 3*u(k), 3*u(k+1) \for k=0,1,4,5 \\ : face, orange \face (0,0), 3*u(k), 3*u(k+1) \for k=2,3,6,7 \\ \wire (-3,0), (3,0) : heavy \\ \wire (0,-3), (0,3) : heavy \\ \wire (-3,-3)..(3,3) : dashes \\
+            : point, red \at (0,0) \\ v : text \at (.65,.25) \\ Y_{R_1} : text \at (1.5,1.5) \\ Y_{R_2} : text \at (-1.5,1.5) \\ Y_{R_3} : text \at (-1.5,-1.5) \\ Y_{R_4} : text \at (1.5,-1.5) \\
+            i : note, right \on (3,1.5) \\ \star : note, left \on (-3,1.5) \\ i : note, left \on (-3,-1.5) \\ \star : note, right \on (3,-1.5) \\ r : span, below, pad=0 \on (0,-3)..(3,-3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_sector_colors,thm:area_law_actual_sector_assignment,def:area_law_fan_runs}
-    Each edge of $G$ joins adjacent sectors of the same color.
-    Because adjacent sectors with distinct identifiers have opposite colors, their assigned
-    identifiers agree. Consequently $\sigma$ is constant on each connected
-    component of $G$ and descends to a unique map $\lambda:\mathcal R\to\mathcal I$
-    with $\lambda([s])=\sigma(s)$.
-
-    By definition of $\sigma$,
-    $X_i^0\cap\overline B_\infty(v,r)=\bigcup_{\sigma(s)=i}P_s^{\rm S}$.
-    Grouping the sectors $s$ with $\sigma(s)=i$ by their connected components
-    $R\in\mathcal R$ yields the decomposition into the run regions $Y_R$.
+    Adjacent sectors with distinct identifiers have opposite colors, so $\sigma$ is constant along every edge of $G$ and
+    descends to a unique map $\lambda:\mathcal R\to\mathcal I$. Group the triangles in
+    $X_i^0\cap\overline B_\infty(v,r)=\bigcup_{\sigma(s)=i}P_s^{\rm S}$ by their components.
 \end{proof}
 
 \begin{lemma}[The case with no change of identifier]
@@ -74,24 +63,13 @@ These local runs appear in \cite[Section~11]{OpenAI2026AreaLaw}.
     $\overline B_\infty(v,r)\subseteq U_i$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:area_law_fan_run_monochromatic,thm:area_law_initial_sector_run_assignment,thm:area_law_actual_sector_assignment,thm:area_law_cell_fan_regularity,thm:area_law_initial_birth_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_open_disjoint,def:area_law_fan_runs}
-    Since adjacent bases have equal identifiers and therefore equal colors,
-    the cyclic adjacency graph on $\mathcal J$ is a connected subgraph of $G$.
-    Hence $G$ has a single connected component, and $\sigma$ is constant
-    with some value $i_0\in\mathcal I$.
+    \uses{thm:area_law_actual_sector_assignment,thm:area_law_cell_fan_regularity,thm:area_law_initial_birth_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_open_disjoint}
+    The eight triangles form one cycle of adjacent triangles, so $\sigma$ is
+    constant along this cycle, with some value $i_0\in\mathcal I$.
 
     For each triangle of the larger fan,
     $\operatorname{int}(P_s^{\rm L})\subseteq U_{i_0}$.
-    Taking closures and using the regularity of the fan triangles and birth
-    regions gives $P_s^{\rm L}\subseteq X_{i_0}^0$. The fan cover and
-    centered-cell identities then yield
-    \begin{align}
-        \overline B_\infty(v,2r)
-         & =\bigcup_{s\in\mathcal J}P_s^{\rm L}
-        \subseteq X_{i_0}^0.
-    \end{align}
-    Taking interiors gives $B_\infty(v,2r)\subseteq U_{i_0}$.
-    Since $r>0$, we have $\overline B_\infty(v,r)\subseteq B_\infty(v,2r)\subseteq U_{i_0}$.
-    Because $v\in\overline B_\infty(v,r)$ and the open regions $U_i$ are
-    pairwise disjoint, $i_0$ is unique.
+    Taking closures, $\overline B_\infty(v,2r)=\bigcup_{s\in\mathcal J}P_s^{\rm L}\subseteq X_{i_0}^0$, and taking interiors,
+    $\overline B_\infty(v,r)\subseteq B_\infty(v,2r)\subseteq U_{i_0}$.
+    The open regions $U_i$ are pairwise disjoint, so $i_0$ is unique.
 \end{proof}

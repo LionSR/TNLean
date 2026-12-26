@@ -5,8 +5,7 @@ Retain the fixed exponents and scales of
 Definition~\ref{def:area_law_fine_belt_scales}. In particular,
 $\delta_0=2\cdot10^{-7}$, $\zeta=1-\delta_0/2$, $t_k=2^{\ell_k}$,
 $r_k=2^k$, and $s_k=2^{p_k}$. All indices below are nonnegative integers.
-The following statements give the uniform scale separation used in
-\cite[Section~11]{OpenAI2026AreaLaw}.
+The scales are uniformly separated (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 \begin{lemma}[Explicit gaps between scale indices]
     \label{thm:area_law_scale_index_gaps}
@@ -14,10 +13,10 @@ The following statements give the uniform scale separation used in
     \leanok
     \uses{def:area_law_fine_belt_scales}
     For every pair of indices $d,k$ satisfying $10^7d\le k$,
-    \begin{align}
+    \begin{align*}
         \ell_k+d & \le k,   \\
         k+d      & \le p_k.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_exponent_gaps}
@@ -33,15 +32,18 @@ The following statements give the uniform scale separation used in
     \leanok
     \uses{def:area_law_fine_belt_scales}
     For every pair of indices $d,k$ satisfying $10^7d\le k$,
-    \begin{align}
+    \begin{align*}
         2^d t_k & \le r_k, \\
         2^d r_k & \le s_k.
-    \end{align}
+        \end{align*}
+        At $k=10^7$, for instance, $\ell_k=k-1$ and $p_k=k+2$:
+        \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(2,2) \\ : face, orange \face (0,0)..(1,1) \\ \wire (x,0), (x,8) : gray \for x=2..6..2 \\ \wire (0,y), (8,y) : gray \for y=2..6..2 \\ \wire (1,0), (1,2) : gray \\ \wire (0,1), (2,1) : gray \\ \wire (0,0)..(8,8) \\
+        s_k : span, above, pad=0 \on (0,8)..(8,8) \\ r_k : span, below, pad=0 \on (0,0)..(2,0) \\ t_k : note, left \on (0,.5) } \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_scale_index_gaps}
-    Applying the increasing function $n\mapsto2^n$ to the two index
-    inequalities of the preceding theorem and using
-    $2^{a+b}=2^a2^b$ yields both bounds.
+    Take $2$ to the powers in Lemma~\ref{thm:area_law_scale_index_gaps}.
 \end{proof}
 

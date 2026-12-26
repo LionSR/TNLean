@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
-public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.IsometricBondCompression
 
@@ -155,28 +154,6 @@ theorem weightedMatrixUnitInterpolation_one_intertwine (D₀ D₁ : ℕ)
   Matrix.coordinateInclusion_intertwine_of_rowSupport (Fin.natAddEmb D₀)
     (weightedMatrixUnitInterpolation D₀ D₁ 1 p)
     (weightedMatrixUnitInterpolation_one_rowSupport D₀ D₁ p)
-
-/-- The first smaller endpoint has its boundary space contained in that
-of the weighted endpoint. Source: arXiv:1010.3732, Section II.F.2,
-`eq:sym:omega-gamma`, endpoint parent comparison. -/
-theorem groundSpace_embeddedSptFixedPointLeft_le (D₀ D₁ L : ℕ) :
-    groundSpace (embeddedSptFixedPointLeft D₀ D₁) L ≤
-      groundSpace (weightedMatrixUnitInterpolation D₀ D₁ 0) L :=
-  groundSpace_le_of_isometric_bond_intertwiner _ _
-    (Matrix.coordinateInclusion (Fin.castAddEmb D₁))
-    (Matrix.coordinateInclusion_isometry (Fin.castAddEmb D₁))
-    (weightedMatrixUnitInterpolation_zero_intertwine D₀ D₁) L
-
-/-- The second smaller endpoint has its boundary space contained in that
-of the weighted endpoint. Source: arXiv:1010.3732, Section II.F.2,
-`eq:sym:omega-gamma`, endpoint parent comparison. -/
-theorem groundSpace_embeddedSptFixedPointRight_le (D₀ D₁ L : ℕ) :
-    groundSpace (embeddedSptFixedPointRight D₀ D₁) L ≤
-      groundSpace (weightedMatrixUnitInterpolation D₀ D₁ 1) L :=
-  groundSpace_le_of_isometric_bond_intertwiner _ _
-    (Matrix.coordinateInclusion (Fin.natAddEmb D₀))
-    (Matrix.coordinateInclusion_isometry (Fin.natAddEmb D₀))
-    (weightedMatrixUnitInterpolation_one_intertwine D₀ D₁) L
 
 /-- The first embedded endpoint has the same periodic vector as the weighted
 endpoint at every positive length. Source: arXiv:1010.3732,

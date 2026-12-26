@@ -101,8 +101,8 @@ def fibFusionMatrix : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
 
 /-- The structure constants `N_{ab}^c` of the Fibonacci fusion ring, as the two matrices of its
 regular representation: `N_1 = 1` and `N_τ = fibFusionMatrix` (data file §5). -/
-def fibNim : Fin 2 → Matrix (Fin 2) (Fin 2) ℕ
-  | 0 => 1
+def fibNim : Fin 2 → Fin 2 → Fin 2 → ℕ
+  | 0 => (1 : Matrix (Fin 2) (Fin 2) ℕ)
   | 1 => fibFusionMatrix
 
 /-- The fusion matrix satisfies the Fibonacci relation `N_τ² = N_τ + 1` (data file §5). -/

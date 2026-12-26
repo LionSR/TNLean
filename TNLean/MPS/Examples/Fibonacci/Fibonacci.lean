@@ -304,7 +304,7 @@ tensors satisfy `W_s V_t = δ_{st}`, and every letter of the stacked tensor is
 `V_1 B_1 W_1 + V_τ B_τ W_τ`. -/
 def fibonacci_compression : MultiBlockCompression fibStack fibSlots fibTargets :=
   .ofRingFusionTensors goldenToComplex 4 rfl (mulGoldenTensor fibTauGolden fibTauGolden)
-    (mulTensor_complexOfGolden _ _) fibTargetsGolden fibTargets_eq fibFusionRight fibFusionLeft
+    (mulTensor_complexOfRing _ _ _) fibTargetsGolden fibTargets_eq fibFusionRight fibFusionLeft
     1 (by simp) (by decide_sparse) (by decide_sparse)
 
 /-! ### Consequences -/

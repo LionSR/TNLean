@@ -118,10 +118,10 @@ vector `Ω` and full-system gap `Δ`, every union `T` of at most `N₀` lattice 
 `diam_∞ T ≤ A₀ u`, every subset `X` of `Λ ∩ T` and every physical set `E` with
 `dist_∞(E, T) > u^β`, one has `I_Ω(X : E) ≤ max(C_a, 0)`.
 
-At the filter-locality constants `C₃, c₃` of the positive constraints,
-`amplificationBound_of_locality` supplies `C_a = amplificationConstant q R J Δ (max C 1) C₃ c₃ 1`
-and `N_a = max (amplificationThreshold q R J Δ (max C 1) C₃ c₃ 1)
-(collarRadiusThreshold C_a 1)`; these carry the dependence on `J` and `Δ`.
+The theorem `amplificationBoundAt_explicit` supplies
+`C_a = amplificationConstant q R J Δ (max C 1) 1` and
+`N_a = max (amplificationThreshold q R J Δ (max C 1) 1) (collarRadiusThreshold C_a 1)`; these
+carry the dependence on `J` and `Δ`.
 
 This is a reduction: the collar and amplification bounds are assumed. Source:
 polynomial-PEPS Proposition 3.1 (`prop:coarse`), `02-information.tex` lines 90–108
@@ -149,14 +149,14 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have hε1 : ε ≤ 1 := by norm_num [hε, Exponents.amplificationEpsilon]
   have hβ₀0 : 0 ≤ β₀ := by norm_num [hβ₀, Exponents.beta, Exponents.boxError]
   have hβ₀1 : β₀ < 1 := by norm_num [hβ₀, Exponents.beta, Exponents.boxError]
-  set A : ℝ := max A₀ 1 with hA
+  set A : ℝ := max A₀ 1
   have hA1 : 1 ≤ A := le_max_right _ _
   set c₁ : ℝ := (max Ctpl 0 + 1) * (N₀ + 1) with hc₁
   have hc₁1 : 1 ≤ c₁ := by
     have h1 : 1 ≤ max Ctpl 0 + 1 := by linarith only [le_max_right Ctpl 0]
     have h2 : (1 : ℝ) ≤ N₀ + 1 := by linarith only [(Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
     exact one_le_mul_of_one_le_of_one_le h1 h2
-  set K : ℝ := c₁ * (A + 4) with hK
+  set K : ℝ := c₁ * (A + 4)
   have hK1 : 1 ≤ K := one_le_mul_of_one_le_of_one_le hc₁1 (by linarith only [hA1])
   have hK0 : 0 < K := by linarith only [hK1]
   set η : ℝ := (K ^ β₀)⁻¹ with hη
@@ -286,18 +286,17 @@ theorem beta_lt_one : (Exponents.beta : ℝ) < 1 := by
   norm_num [Exponents.beta, Exponents.boxError]
 
 /-- The amplification constant of area-law Proposition 10.2 at the input constant `max C 1`
-and the power `M = 1`, at the named filter-locality constants:
-`amplificationConstantExplicit q R J Δ (max C 1) 1`. Source: area-law Proposition 10.2
-(`prop:amplification`), `09-amplification.tex`, lines 261–296 and 453–569. -/
+and the power `M = 1`. Source: area-law Proposition 10.2 (`prop:amplification`),
+`09-amplification.tex`, lines 261–296 and 453–569. -/
 noncomputable def collarAmplificationConstant (q R : ℕ) (J Δ C : ℝ) : ℝ :=
-  amplificationConstantExplicit q R J Δ (max C 1) 1
+  amplificationConstant q R J Δ (max C 1) 1
 
 /-- The amplification threshold of area-law Proposition 10.2 at the input constant `max C 1`
-and the power `M = 1`: the larger of `amplificationThresholdExplicit q R J Δ (max C 1) 1` and
+and the power `M = 1`: the larger of `amplificationThreshold q R J Δ (max C 1) 1` and
 the radius threshold of `collarAmplificationConstant q R J Δ C`. Source: area-law
 Proposition 10.2 (`prop:amplification`), `09-amplification.tex`, lines 261–322 and 453–499. -/
 noncomputable def collarAmplificationThreshold (q R : ℕ) (J Δ C : ℝ) : ℕ :=
-  max (amplificationThresholdExplicit q R J Δ (max C 1) 1)
+  max (amplificationThreshold q R J Δ (max C 1) 1)
     (Exponents.collarRadiusThreshold (collarAmplificationConstant q R J Δ C) 1)
 
 /-- The amplification bound of area-law Proposition 10.2 at the input constant `max C 1`

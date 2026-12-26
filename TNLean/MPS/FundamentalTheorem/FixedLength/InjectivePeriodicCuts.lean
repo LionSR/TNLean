@@ -229,45 +229,16 @@ theorem cutRank_mpv_eq_of_isNBlkInjective {A : MPSTensor d D} (hk : k ≤ N)
     finrank_span_eq_card (linearIndependent_leftCutVector_interval hk hleft)]
   simp only [Fintype.card_prod, Fintype.card_fin]
 
-/-- A canonical tensor satisfying C1 at one length satisfies it at all
-longer lengths, including when its single canonical block has a positive
-weight different from one. The weight is removed only inside the proof.
-Source: PGVWC07, MPSarchive.tex lines 895--919. -/
-theorem isNBlkInjective_of_le_of_canonical [NeZero D] {A : MPSTensor d D}
-    (hA : IsPGVWC07CanonicalForm A) {L m : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
-    (hLm : L ≤ m) : Kraus.IsNBlkInjective A m := by
-  classical
-  obtain ⟨C⟩ := hA
-  obtain ⟨lam, hlam, _, hsum⟩ := C.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
-  have hlam0 : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  let B : MPSTensor d D := fun i ↦ (lam : ℂ)⁻¹ • A i
-  have hB : ∑ i, B i * (B i)ᴴ = 1 := sum_inv_smul_mul_conjTranspose_eq_one hlam hsum
-  have hBL : Kraus.IsNBlkInjective B L :=
-    (isNBlkInjective_smul_iff (inv_ne_zero hlam0) A L).2 hC1
-  have hBm := Kraus.wordSpan_eq_top_of_ge_of_unital _ hB hBL hLm
-  exact (isNBlkInjective_smul_iff (inv_ne_zero hlam0) A m).1 hBm
-
-/-- Every interior cut of a canonical C1 tensor has doubled virtual
+/-- Every interior cut of a C1 tensor with a nonzero letter has doubled virtual
 rank once both its physical sides reach the C1 length. This derives the
 window bond sizes used in the first clause of quadratic reconstruction.
 Source: PGVWC07, MPSarchive.tex lines 911--931 and 1139--1169. -/
-theorem cutRank_mpv_eq_of_canonical [NeZero D] {A : MPSTensor d D}
-    (hA : IsPGVWC07CanonicalForm A) {L : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
+theorem cutRank_mpv_eq_of_isNBlkInjective_of_le {A : MPSTensor d D}
+    (hA : ∃ i, A i ≠ 0) {L : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
     (hk : k ≤ N) (hleft : L ≤ k) (hright : L ≤ N - k) :
     cutRank (interval N 0 k) (mpv A (N := N)) = D * D :=
   cutRank_mpv_eq_of_isNBlkInjective hk
-    (isNBlkInjective_of_le_of_canonical hA hC1 hleft)
-    (isNBlkInjective_of_le_of_canonical hA hC1 hright)
-
-/-- Every one of the endpoint-inclusive cuts of the reconstruction window
-has rank exactly the doubled virtual dimension, derived from the source
-size regime and C1. In particular the two endpoint ranks are not assumed.
-Source: PGVWC07, MPSarchive.tex lines 1002--1012 and 1139--1169. -/
-theorem quadraticWindow_cutRank_eq [NeZero D] {A : MPSTensor d D}
-    (hA : IsPGVWC07CanonicalForm A) {L : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
-    (hN : 2 * L + D ^ 4 < N) (j : Fin (D ^ 4 + 1)) :
-    cutRank (interval N 0 (L + j.val)) (mpv A (N := N)) = D * D := by
-  have hj := j.isLt
-  exact cutRank_mpv_eq_of_canonical hA hC1 (by omega) (by omega) (by omega)
+    (isNBlkInjective_of_le_of_apply_ne_zero hA hC1 hleft)
+    (isNBlkInjective_of_le_of_apply_ne_zero hA hC1 hright)
 
 end MPSTensor

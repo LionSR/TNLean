@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.LineCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
@@ -17,15 +19,15 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 Proves the Dieudonné / Atkinson--Lloyd classification of all-singular subspaces of `M_3(ℂ)`
 (`Matrix.allSingular_classification_fin_three`), delegating the rank-`≤ 1` dichotomy and rank-`2`
 normal form to `RectRankTwoCompression`, and derives full `HasWordExpansion` for all irreducible
-subspaces of dimension `d ≤ 3` (`Matrix.hasWordExpansion_of_irreducible_le_three`, combining
-`hasWordExpansion_of_compressed_pred_one` and `hasWordExpansion_of_equiv_skew` from
-`LowDimWordExpansion`) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
+subspaces of dimension `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`, combining
+`hasWordExpansion_of_nondecreasing` and `hasWordExpansion_of_compressed_line`; the
+classification is not used) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
 (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`). Channel and Theorem 4.1 consequences for
 `D ≤ 4` (including all `D = 3` irreducible and multi-block targets) live in `QuarticRootRank`.
 
-**Scope restriction (qutrit classification and `d ≤ 3` / rank-`≤ 2` word expansion):**
+**Scope restriction (qutrit classification and `d ≤ 4` / rank-`≤ 2` word expansion):**
 Resolves all-singular subspaces of `M_3(ℂ)` and establishes `HasWordExpansion` for irreducible
-subspaces of dimension `d ≤ 3` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
+subspaces of dimension `d ≤ 4` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
 arXiv:1708.00029, Theorem 4.1, lines 715--818; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
@@ -70,11 +72,6 @@ private theorem mulVecLin_inj_of_left_inv {M Mi : QutritMat} (h : Mi * M = 1) :
 private theorem finrank_pos_of_ne_bot {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] {W : Submodule ℂ V} (h : W ≠ ⊥) : 0 < finrank ℂ W :=
   Nat.pos_of_ne_zero fun h0 => h (Submodule.finrank_eq_zero.mp h0)
-private theorem span_eq_of_finrank_one {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] {W : Submodule ℂ V} (hW : finrank ℂ W = 1)
-    {v : V} (hv : v ∈ W) (hv0 : v ≠ 0) : Submodule.span ℂ {v} = W :=
-  Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
-    (by rw [finrank_span_singleton hv0, hW])
 
 /-! ## Rank-one branch via `RectRankTwoCompression` -/
 
@@ -227,7 +224,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
   by_cases hU1 : Module.finrank ℂ (LinearMap.range (uMap S)) = 1
   · obtain ⟨_, ⟨B₀, rfl⟩, hB₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU0
     obtain ⟨_, ⟨Bv, rfl⟩, hBvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hV0
-    have hUspan := span_eq_of_finrank_one hU1 ⟨B₀, rfl⟩ hB₀ne
+    have hUspan := (eq_span_singleton_of_mem_of_finrank_eq_one hU1 ⟨B₀, rfl⟩ hB₀ne).symm
     let u₀ : ℂ := B₀.val 0 2; let u₁ : ℂ := B₀.val 1 2
     obtain ⟨s₀, s₁, hδ⟩ : ∃ s₀ s₁ : ℂ, s₀ * u₀ + s₁ * u₁ ≠ 0 := by
       by_cases h0 : u₀ = 0
@@ -395,7 +392,7 @@ theorem allSingular_classification_fin_three
         hv0 ((Submodule.mem_bot (R := ℂ)).mp (hbot ▸ LinearMap.mem_ker.mpr hAv))
       have := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
       rw [Module.finrank_fin_fun] at this; omega
-    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag11_rect hA2
+    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag_rect hA2
     have hPAQ' : P * A * Q = Matrix.diagonal ![1, 1, 0] := by
       rw [hPAQ]; ext i j; fin_cases i <;> fin_cases j <;> simp
     exact allSingular_pullback hP hQ (allSingular_with_diag110 (S.map (lrMap P Q))
@@ -403,36 +400,36 @@ theorem allSingular_classification_fin_three
 
 /-! ## Word expansion for `d ≤ 3` and arbitrary-dimension rank-`≤ 2` irreducible subspaces -/
 
-/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 3`.**
-Combines invertibility for `d ≤ 2` (`exists_isUnit_mem_of_irreducible_le_two`) with the `M_3(ℂ)`
-all-singular classification (`allSingular_classification_fin_three`), `(2, 1)`-compressed expansion
-(`hasWordExpansion_of_compressed_pred_one`), and skew-symmetric expansion
-(`hasWordExpansion_of_equiv_skew`). Source context: arXiv:1708.00029, Theorem 4.1,
+/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 4`.**
+For `d ≥ 2`, such a subspace decreases the dimension of no subspace
+(`hasWordExpansion_of_nondecreasing`), or it sends a subspace `V` into a smaller one `W`. Then
+either `W` is a line, so `hasWordExpansion_of_compressed_line` applies, or `(dim V, dim W) = (3, 2)`
+with `d = 4`, and the transpose sends a plane into a line. Source: arXiv:1708.00029, Theorem 4.1,
 lines 715--818. -/
-theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
-    HasWordExpansion S₀ := by
-  by_cases hBot : S₀ = ⊥
-  · intro p _ K hKS
-    have hK : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS)
-    rw [hK, finrank_bot]; exact Nat.zero_le _
-  rcases (by omega : d = 0 ∨ (1 ≤ d ∧ d ≤ 2) ∨ d = 3) with rfl | ⟨hd1, hd2⟩ | rfl
-  · intro p _ K _; simp [Module.finrank_zero_of_subsingleton]
-  · obtain ⟨G, hG, hGu⟩ := exists_isUnit_mem_of_irreducible_le_two hd1 hd2 S₀ hBot hIrr
-    exact hasWordExpansion_of_unit_mem hG hGu
-  · by_cases hUnit : ∃ X ∈ S₀, IsUnit X
-    · obtain ⟨X, hX, hXu⟩ := hUnit
-      exact hasWordExpansion_of_unit_mem hX hXu
-    · push Not at hUnit
-      rcases allSingular_classification_fin_three S₀ (fun M hM =>
-          not_ne_iff.mp (isUnit_iff_det_ne_zero'.not.mp (hUnit M hM))) with
-        ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V, W, hV, hW, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
-      · exact (hx0 (no_right_ker_of_irreducible (by omega) hIrr x hx)).elim
-      · exact (hy0 (no_left_ker_of_irreducible (by omega) hIrr y hy)).elim
-      · exact hasWordExpansion_of_compressed_pred_one (by omega) S₀ hIrr V W hV hW hComp
-      · exact hasWordExpansion_of_equiv_skew (by omega) hP hQ hSk
+theorem hasWordExpansion_of_irreducible_le_four {d : ℕ} (hd : d ≤ 4)
+    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
+    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
+    HasWordExpansion S := by
+  rcases (by omega : d ≤ 1 ∨ 2 ≤ d) with hd1 | hd2
+  · exact hasWordExpansion_of_irreducible_finrank_le_four S hIrr
+      (S.finrank_le.trans (by
+        rw [Module.finrank_matrix, Module.finrank_self, Fintype.card_fin]; nlinarith))
+  rcases nondecreasing_or_exists_compression S (no_right_ker_of_irreducible hd2 hIrr)
+    (no_left_ker_of_irreducible hd2 hIrr) with h | ⟨V, W, hW1, hWV, hV, hComp⟩
+  · exact hasWordExpansion_of_nondecreasing S h
+  by_cases hW' : finrank ℂ W = 1
+  · exact hasWordExpansion_of_compressed_line S hIrr V W (by omega) hV (by omega) hW' hComp
+  -- The transpose sends the annihilator of `W` into the annihilator of `V`.
+  obtain ⟨V', hV', hV'd⟩ := exists_dotProduct_annihilator V
+  obtain ⟨W', hW'', hW'd⟩ := exists_dotProduct_annihilator W
+  refine (hasWordExpansion_iff_transpose S).mpr
+    (hasWordExpansion_of_compressed_line _ ((isIrreducible_iff_transpose S).mp hIrr)
+      W' V' (by omega) (by omega) (by omega) (by omega) ?_)
+  rintro _ ⟨M, hMS, rfl⟩ w hw
+  refine (hV' _).mpr fun v hv ↦ ?_
+  change v ⬝ᵥ (Mᵀ *ᵥ w) = 0
+  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+  exact (hW'' w).mp hw _ (hComp M hMS v hv)
 
 /-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
 complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies
@@ -444,7 +441,7 @@ theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
     HasWordExpansion S := by
   by_cases hd : d ≤ 3
-  · exact hasWordExpansion_of_irreducible_le_three hd S hIrr
+  · exact hasWordExpansion_of_irreducible_le_four (by omega) S hIrr
   · obtain ⟨V, W, hV, hW, hComp⟩ := allSingular_rank_le_two_compressed_pred_one (by omega) S
       (no_right_ker_of_irreducible (by omega) hIrr)
       (no_left_ker_of_irreducible (by omega) hIrr) hRank

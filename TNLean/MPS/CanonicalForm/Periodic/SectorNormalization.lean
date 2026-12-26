@@ -13,24 +13,18 @@ import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
-import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Channel.Irreducible.SpectralRadius
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Schwarz.Basic
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 
 /-!
 # Perron normalization and period of irreducible blocks
@@ -52,6 +46,9 @@ vectors of a direct sum of left-canonical periodic blocks with positive weights.
 * `MPSTensor.exists_leftCanonical_periodic_scale_of_irreducible`: periodic normalization of an
   arbitrary nonzero irreducible tensor.
 
+* `MPSTensor.exists_primitive_blocks_of_gcd_factorial_eq`: after blocking `g` sites, one family
+  of primitive tensors represents an arbitrary tensor at every length `M * g` with
+  `gcd (M * g) D! = g`.
 * `MPSTensor.exists_primitive_blocks_at_gcd_factorial`: at every positive represented length,
   blocking by `gcd N D!` gives primitive sectors of total bond dimension at most `D`,
   with common injectivity length `(D² + 1)²` in the blocked alphabet. Phase grouping
@@ -213,9 +210,7 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
     {A : MPTensor α (Fin D)}
     (hIrr : Kraus.IsIrreducibleFamily (ι := α) (n := Fin D) A)
     (hRadius :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1) :
     ∃ m : ℕ, IsSpectrallyPeriodic m A := by
   classical
   have hD : D ≠ 0 :=
@@ -226,64 +221,14 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have : NeZero D := ⟨hD⟩
   obtain ⟨σ, hσ, -, hLeft, -, hIrrB⟩ :=
     exists_tpGauge_of_irreducible_spectralRadius_one hIrr hRadius
-  set B : MPTensor α (Fin D) := Kraus.tpGauge (ι := α) (D := D) A σ with hBdef
-  have hSdet : (CFC.sqrt σ).det ≠ 0 :=
-    (Matrix.PosDef.isUnit_det_cfc_sqrt hσ).ne_zero
   have hSinvDet : ((CFC.sqrt σ)⁻¹).det ≠ 0 := by
-    simpa [Matrix.det_nonsing_inv] using inv_ne_zero hSdet
+    simpa [Matrix.det_nonsing_inv] using
+      inv_ne_zero (Matrix.PosDef.isUnit_det_cfc_sqrt hσ).ne_zero
+  obtain ⟨m, hm, hper⟩ := exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one hLeft hIrrB
   -- The normalization is a similarity, so it preserves the peripheral spectrum.
-  have hPerB :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
-        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-    rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ]
-    exact peripheralEigenvalues_similarityMap_eq
-      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.mapLM (ι := α) (n := Fin D) A)
-  have hLeft' : ∑ i : α, (B i)ᴴ * B i = 1 := hLeft
-  have hIrrMapB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrrB
-  -- The conjugate-transposed family of the normalized block is unital, and its
-  -- map is the trace adjoint of the transfer map.
-  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (B i)ᴴ) := by
-    change ∑ i : α, (B i)ᴴ * ((B i)ᴴ)ᴴ = 1
-    simpa using hLeft'
-  have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (fun i => (B i)ᴴ)) :=
-    Kraus.isIrreducibleMap_mapLM_conjTranspose B hIrrMapB
-  obtain ⟨m, hm, -, hrange, -⟩ := SchwarzMap.wolf_theorem_6_6
-    (Kraus.mapLM (fun i => (B i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
-    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
-    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrAdj
-  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
-  have hγ : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm.ne'
-  have : NeZero m := ⟨hm.ne'⟩
-  -- Transport the peripheral spectrum across the conjugation.
-  have hStarB :
-      star '' peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
-    rw [← Kraus.peripheralEigenvalues_mapLM_conjTranspose B, hrange,
-      show Set.range (fun j : Fin m => γ ^ (j : ℕ)) = {z : ℂ | ∃ k : Fin m, z = γ ^ (k : ℕ)} by
-        ext z; simp [Set.mem_range, eq_comm]]
-    exact hγ.powRange_eq_setOf_pow_eq_one
-  have hPerBset :
-      peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
-    ext μ
-    constructor
-    · intro hμ
-      have himg : star μ ∈ star '' peripheralEigenvalues (Kraus.mapLM B) :=
-        Set.mem_image_of_mem _ hμ
-      rw [hStarB] at himg
-      have hpow : (star μ) ^ m = 1 := himg
-      simpa using congrArg star hpow
-    · intro hμ
-      have hpow : (star μ) ^ m = 1 := by
-        simpa using congrArg star (show μ ^ m = 1 from hμ)
-      have hstar : star μ ∈ star '' peripheralEigenvalues (Kraus.mapLM B) := by
-        rw [hStarB]
-        exact hpow
-      obtain ⟨x, hx, hxe⟩ := hstar
-      have hxμ : x = μ := star_injective hxe
-      exact hxμ ▸ hx
-  refine ⟨m, hIrr, hRadius, hm, ?_⟩
-  rw [← hPerB]
-  exact hPerBset
+  rw [Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ,
+    peripheralEigenvalues_similarityMap_eq (CFC.sqrt σ)⁻¹ hSinvDet] at hper
+  exact ⟨m, hIrr, hRadius, hm, hper⟩
 
 end MPSTensor
 
@@ -404,9 +349,7 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
   classical
   obtain ⟨ρ, r, hρ, hr, hEig⟩ := exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hA
   have hRad :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM (ι := α) (n := Fin D) A)) =
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) =
         ENNReal.ofReal r :=
     spectralRadius_eq_of_posDef_eigenvector_of_positive
       (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) ρ r hρ hr hEig
@@ -420,9 +363,8 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
   have hIrrScaled : Kraus.IsIrreducibleFamily (fun i => ζ • A i) :=
     isIrreducibleFamily_smul hζ A hIrr
   have hRadScaled :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM (ι := α) (n := Fin D) (fun i => ζ • A i))) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM (fun i => ζ • A i))) = 1 := by
     rw [spectralRadius_transferMap_smul ζ A, hRad]
     have hval : ‖ζ‖ ^ 2 * r = 1 := by
       rw [hnormζ, inv_pow, Real.sq_sqrt hr.le]
@@ -451,6 +393,84 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
+/-- A tensor of period one and bond dimension at most `D` is injective after `(D² + 1)²` blocked
+sites, by the general quantum Wielandt bound of arXiv:0909.5347, Theorem 1. -/
+theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D : ℕ}
+    {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) (hn : n ≤ D) :
+    Kraus.IsNBlkInjective B ((D ^ 2 + 1) ^ 2) := by
+  have : NeZero n := ⟨hB.bondDim_ne_zero⟩
+  obtain ⟨hIrr, hTP, hPrim⟩ := (IsPeriodic.one_iff_primitive B).mp hB
+  have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr
+  refine Kraus.hasFullWordSpanFrom_wielandtIndex B
+    (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive B hTP hIrrMap hPrim) _
+    ((Kraus.wielandtIndex_le_general B hTP hIrrMap hPrim).trans ?_)
+  have hn2 := Nat.pow_le_pow_left hn 2
+  calc (n ^ 2 - Kraus.krausRank B + 1) * n ^ 2 ≤ (D ^ 2 + 1) * D ^ 2 :=
+        Nat.mul_le_mul (by omega) hn2
+    _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
+
+/-- After blocking `g` sites, an arbitrary tensor is a combination of primitive tensors at every
+chain length `M * g` with `(M * g).gcd D.factorial = g`. The primitive tensors and the weights do
+not depend on `M`. The periodic blocks whose period does not divide `g` generate the zero vector
+at these lengths and are omitted.
+
+Source: PGVWC07, Theorem 5 and lines 2090–2097. -/
+theorem exists_primitive_blocks_of_gcd_factorial_eq {d D g : ℕ} (A : MPSTensor d D) (hg : 0 < g) :
+    ∃ (r : ℕ) (dim : Fin r → ℕ)
+      (B : (j : Fin r) → MPTensor (Fin g → Fin d) (Fin (dim j))) (ν : Fin r → ℂ),
+      (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧ (∀ j, IsPeriodic 1 (B j)) ∧ (∀ j, ν j ≠ 0) ∧
+      ∀ M : ℕ, 0 < M → (M * g).gcd D.factorial = g → ∀ σ : Fin M → Fin g → Fin d,
+        mpv (Kraus.block A g) σ = ∑ j, ν j ^ M * mpv (B j) σ := by
+  classical
+  obtain ⟨r, dim, μ, blocks, period, hper, hμ, -, hSame, hsum⟩ :=
+    exists_periodic_blockDecomposition A
+  have hperiodFac (k : Fin r) : period k ∣ D.factorial :=
+    Nat.dvd_factorial (hper k).period_pos ((hper k).period_le_bondDim.trans
+      ((Finset.single_le_sum (fun j _ ↦ Nat.zero_le (dim j)) (Finset.mem_univ k)).trans hsum))
+  let S : Finset (Fin r) := Finset.univ.filter fun k ↦ period k ∣ g
+  let e : Fin S.card ≃ S := S.equivFin.symm
+  let ι : Fin S.card → Fin r := fun k ↦ (e k : Fin r)
+  let n : Fin S.card → ℕ := fun k ↦ (period (ι k)).gcd g
+  obtain ⟨sd, B, hsd, htotal, hperB, hblock⟩ :=
+    exists_periodic_family_blockDecomposition
+      (fun k ↦ blocks (ι k)) (fun k ↦ period (ι k)) (fun k ↦ hper (ι k)) hg
+  let f := (finSigmaFinEquiv (n := n)).symm
+  refine ⟨∑ k, n k, fun j ↦ sd (f j).1 (f j).2, fun j ↦ B (f j).1 (f j).2,
+    fun j ↦ μ (ι (f j).1) ^ g, fun j ↦ hsd _ _, ?_, fun j ↦ ?_,
+    fun j ↦ pow_ne_zero _ (hμ _).ne', fun M hM hgcd σ ↦ ?_⟩
+  · calc
+      (∑ j, sd (f j).1 (f j).2) = ∑ k, dim (ι k) := by
+        rw [Equiv.sum_comp f (fun ka ↦ sd ka.1 ka.2), Fintype.sum_sigma]
+        exact Finset.sum_congr rfl fun k _ ↦ htotal k
+      _ = ∑ k ∈ S, dim k := by
+        rw [← Finset.sum_coe_sort S]
+        exact e.sum_comp fun k : S ↦ dim k
+      _ ≤ D := (Finset.sum_le_sum_of_subset (Finset.subset_univ _)).trans hsum
+  · have h1 : period (ι (f j).1) / (period (ι (f j).1)).gcd g = 1 := by
+      rw [Nat.gcd_eq_left_iff_dvd.mpr (Finset.mem_filter.mp (e (f j).1).property).2,
+        Nat.div_self (hper _).period_pos]
+    exact h1 ▸ hperB _ _
+  · have hzero (k : Fin r) (hk : ¬ period k ∣ g) : mpv (Kraus.block (blocks k) g) σ = 0 := by
+      rw [mpv_block_eq_mpv_blockConfig]
+      exact pgvwc07_stateVector_eq_zero_of_not_dvd (blocks k) (hper k)
+        (fun hdvd ↦ hk (hgcd ▸ Nat.dvd_gcd hdvd (hperiodFac k))) _
+    calc
+      mpv (Kraus.block A g) σ =
+          ∑ k ∈ S, (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ := by
+        rw [sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame g hg M hM σ,
+          mpv_toTensorFromBlocks_eq_sum]
+        exact (Finset.sum_filter_of_ne fun k _ hk ↦ by
+          by_contra hn
+          exact right_ne_zero_of_mul hk (hzero k hn)).symm
+      _ = mpv (toTensorFromBlocks (fun k ↦ μ (ι k) ^ g)
+          (fun k ↦ Kraus.block (blocks (ι k)) g)) σ := by
+        rw [mpv_toTensorFromBlocks_eq_sum, ← Finset.sum_coe_sort S]
+        exact (e.sum_comp fun k : S ↦ (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ).symm
+      _ = _ := by
+        rw [sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
+          (fun k ↦ Kraus.block (blocks (ι k)) g) n sd B hblock M σ, mpv_toTensorFromBlocks_eq_sum]
+        rfl
+
 /-- At every positive chain length, an arbitrary tensor has a derived expansion into
 primitive sectors after blocking by `gcd N D!`. The sectors have total bond dimension at
 most `D`, have nonzero coefficients at the represented length, and are all injective after
@@ -471,109 +491,15 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
       (∀ j, c j ≠ 0) ∧
       ∀ σ : Fin (N / p) → Fin p → Fin d,
         mpv (Kraus.block A p) σ = ∑ j, c j * mpv (B j) σ := by
-  classical
-  let p := N.gcd D.factorial
-  let M := N / p
-  have hp : 0 < p := Nat.gcd_pos_of_pos_left _ hN
-  have hpN : p ∣ N := Nat.gcd_dvd_left _ _
-  have hMp : M * p = N := Nat.div_mul_cancel hpN
-  have hM : 0 < M := Nat.div_pos (Nat.le_of_dvd hN hpN) hp
-  refine ⟨hp, hpN, Nat.gcd_le_right N (Nat.factorial_pos D), ?_⟩
-  obtain ⟨r, dim, μ, blocks, period, hper, hμ, hdim, hSame, hsum⟩ :=
-    exists_periodic_blockDecomposition A
-  have hdimD (k : Fin r) : dim k ≤ D :=
-    (Finset.single_le_sum (fun j _ => Nat.zero_le (dim j)) (Finset.mem_univ k)).trans hsum
-  have hperiodD (k : Fin r) : period k ≤ D :=
-    (hper k).period_le_bondDim.trans (hdimD k)
-  let S : Finset (Fin r) := Finset.univ.filter fun k => period k ∣ N
-  let e : Fin S.card ≃ S := S.equivFin.symm
-  let ι : Fin S.card → Fin r := fun k => (e k : Fin r)
-  have hsurvives (k : Fin S.card) : period (ι k) ∣ N :=
-    (Finset.mem_filter.mp (e k).property).2
-  have hperiodp (k : Fin S.card) : period (ι k) ∣ p :=
-    Nat.dvd_gcd (hsurvives k) (Nat.dvd_factorial (hper (ι k)).period_pos (hperiodD _))
-  let n : Fin S.card → ℕ := fun k => (period (ι k)).gcd p
-  obtain ⟨sd, B, hsd, htotal, hperRaw, hblock⟩ :=
-    exists_periodic_family_blockDecomposition
-      (fun k => blocks (ι k)) (fun k => period (ι k)) (fun k => hper (ι k)) hp
-  have hperB (k : Fin S.card) (a : Fin (n k)) : IsPeriodic 1 (B k a) := by
-    have hperiod : period (ι k) / (period (ι k)).gcd p = 1 := by
-      rw [Nat.gcd_eq_left_iff_dvd.mpr (hperiodp k),
-        Nat.div_self ((hper (ι k)).period_pos)]
-    exact hperiod ▸ hperRaw k a
-  let f := (finSigmaFinEquiv (n := n)).symm
-  have hselected : (∑ k, dim (ι k)) ≤ D := by
-    calc
-      (∑ k, dim (ι k)) = ∑ k ∈ S, dim k := by
-        rw [← Finset.sum_coe_sort S]
-        exact e.sum_comp (fun k : S => dim k)
-      _ ≤ ∑ k, dim k := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      _ ≤ D := hsum
-  have htotalFlat : (∑ j, sd (f j).1 (f j).2) ≤ D := by
-    calc
-      (∑ j, sd (f j).1 (f j).2) = ∑ k, dim (ι k) := by
-        rw [Equiv.sum_comp f (fun ka => sd ka.1 ka.2), Fintype.sum_sigma]
-        exact Finset.sum_congr rfl (fun k _ => htotal k)
-      _ ≤ D := hselected
-  have hC1 (j : Fin (∑ k, n k)) :
-      Kraus.IsNBlkInjective (B (f j).1 (f j).2) ((D ^ 2 + 1) ^ 2) := by
-    let original := B (f j).1 (f j).2
-    let eC := (Fintype.equivFin (Fin p → Fin d)).symm
-    let C := Kraus.reindexPhysical eC original
-    have hpos : 0 < sd (f j).1 (f j).2 := hsd _ _
-    let : NeZero (sd (f j).1 (f j).2) := ⟨hpos.ne'⟩
-    obtain ⟨hIrr, hTP, hPrim⟩ :=
-      (IsPeriodic.one_iff_primitive C).mp ((hperB _ _).reindexPhysical eC)
-    have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C hIrr
-    have hq := Kraus.wielandtIndex_le_general C hTP hIrrMap hPrim
-    have hFrom := Kraus.hasFullWordSpanFrom_wielandtIndex C
-      (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive C hTP hIrrMap hPrim)
-    have hd : sd (f j).1 (f j).2 ≤ D :=
-      (Finset.single_le_sum (fun j _ => Nat.zero_le (sd (f j).1 (f j).2))
-        (Finset.mem_univ j)).trans htotalFlat
-    have hd2 := Nat.pow_le_pow_left hd 2
-    apply (isNBlkInjective_reindexPhysical_equiv eC original _).mp
-    refine hFrom _ (hq.trans ?_)
-    calc
-      (sd (f j).1 (f j).2 ^ 2 - Kraus.krausRank C + 1) * sd (f j).1 (f j).2 ^ 2
-          ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd2
-      _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
-  have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame p hp
-  let γ : Fin r → ℂ := fun k => (μ k ^ p) ^ M
-  have hdecomp (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k, γ k * mpv (Kraus.block (blocks k) p) σ := by
-    rw [hblocked M hM σ, mpv_toTensorFromBlocks_eq_sum]
-    rfl
-  have hzero (k : Fin r) (hk : ¬period k ∣ N) (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block (blocks k) p) σ = 0 := by
-    rw [mpv_block_eq_mpv_blockConfig]
-    exact pgvwc07_stateVector_eq_zero_of_not_dvd (blocks k) (hper k)
-      (by simpa only [hMp] using hk) _
-  have hsumS (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k ∈ S, γ k * mpv (Kraus.block (blocks k) p) σ := by
-    rw [hdecomp, Finset.sum_filter_of_ne]
-    intro k _ hk
-    by_contra hn
-    exact right_ne_zero_of_mul hk (hzero k hn σ)
-  have hsumSelected (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k : Fin S.card,
-        γ (ι k) * mpv (Kraus.block (blocks (ι k)) p) σ := by
-    rw [hsumS, ← Finset.sum_coe_sort S]
-    exact (e.sum_comp (fun k : S => γ k * mpv (Kraus.block (blocks k) p) σ)).symm
-  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ p)
-    (fun k => Kraus.block (blocks (ι k)) p) n sd B hblock
-  refine ⟨∑ k, n k, (fun j => sd (f j).1 (f j).2), (fun j => B (f j).1 (f j).2),
-    (fun j => γ (ι (f j).1)), (fun j => hsd _ _), htotalFlat,
-    (fun j => hperB _ _), hC1, (fun j => pow_ne_zero _ (pow_ne_zero _ (hμ _).ne')), ?_⟩
-  intro σ
-  calc
-    mpv (Kraus.block A p) σ =
-        mpv (toTensorFromBlocks (fun k => μ (ι k) ^ p)
-          (fun k => Kraus.block (blocks (ι k)) p)) σ := by
-      rw [mpv_toTensorFromBlocks_eq_sum]
-      exact hsumSelected σ
-    _ = _ := by
-      rw [hflat M σ, mpv_toTensorFromBlocks_eq_sum]
-      rfl
+  have hp : 0 < N.gcd D.factorial := Nat.gcd_pos_of_pos_left _ hN
+  have hpN : N.gcd D.factorial ∣ N := Nat.gcd_dvd_left _ _
+  obtain ⟨r, dim, B, ν, hdim, hsum, hB, hν, hA⟩ :=
+    exists_primitive_blocks_of_gcd_factorial_eq A hp
+  exact ⟨hp, hpN, Nat.gcd_le_right N (Nat.factorial_pos D), r, dim, B,
+    fun j ↦ ν j ^ (N / N.gcd D.factorial), hdim, hsum, hB,
+    fun j ↦ (hB j).isNBlkInjective_of_period_one
+      ((Finset.single_le_sum (fun j _ ↦ Nat.zero_le (dim j)) (Finset.mem_univ j)).trans hsum),
+    fun j ↦ pow_ne_zero _ (hν j),
+    hA _ (Nat.div_pos (Nat.le_of_dvd hN hpN) hp) (by rw [Nat.div_mul_cancel hpN])⟩
 
 end MPSTensor

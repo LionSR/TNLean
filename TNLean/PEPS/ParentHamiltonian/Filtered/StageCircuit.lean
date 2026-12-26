@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Protocol.PolylogEvolution
 public import QICLean.Circuit.Protocol.QubitAncillas
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # A circuit for one step of the adiabatic preparation
@@ -118,8 +119,8 @@ theorem localizedHamiltonian_eq (Q : CommutingFilters X S) (P : Interaction X T)
     Q.localizedHamiltonian P G α ρ n s =
       ∑ e ∈ localTerms G S T n ρ, (Q.stagePath P α n 0).term e +
         ((Q.stagePath P α n s).hamiltonian - (Q.stagePath P α n 0).hamiltonian) := by
-  rw [← sub_eq_iff_eq_add', localizedHamiltonian, Interaction.hamiltonian, Interaction.hamiltonian,
-    ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  rw [← sub_eq_iff_eq_add', localizedHamiltonian, LocalInteraction.hamiltonian,
+    LocalInteraction.hamiltonian, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_subset (Finset.subset_univ _) fun e _ he ↦ ?_
   rw [Q.stagePath_term_eq P α n (fun h ↦ he (mem_localTerms_of_touching hρ h)) s 0, sub_self]
 

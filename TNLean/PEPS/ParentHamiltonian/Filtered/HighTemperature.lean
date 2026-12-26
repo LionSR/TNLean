@@ -7,6 +7,9 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Gibbs states of commuting Hamiltonians at high temperature
@@ -49,7 +52,7 @@ theorem norm_product_le_one (Q : CommutingFilters X S) (h : ∀ i, Q.term i ≤ 
     ‖Q.product s‖ ≤ 1 := by
   refine Finset.noncommProd_induction _ Q.term _ (‖·‖ ≤ 1)
     (fun A B hA hB ↦ (norm_mul_le A B).trans ((mul_le_of_le_one_left (norm_nonneg _) hA).trans hB))
-    (IsStarProjection.norm_le _ (.one _)) fun i _ ↦ ?_
+    (IsStarProjection.norm_le (.one _)) fun i _ ↦ ?_
   exact (CStarAlgebra.norm_le_one_iff_of_nonneg _ (Q.positive i).posSemidef.nonneg).mpr (h i)
 
 variable {Q : CommutingFilters X S} {Φ : Interaction X S} {c : I → ℝ} {t : ℝ}

@@ -1,17 +1,16 @@
 \section{The anomaly of the CZX boundary symmetry}%
 \label{sec:czx_boundary_anomaly}
 
-The review attributes the nontrivial phase of the CZX model to its boundary
-symmetry \cite[Appendix~A, ``The CZX MPU'']{Cirac2021Matrix}: ``the reason
-behind the fact that the CZX model is a non-trivial SPT phase is the existence
-of a non trivial MPU symmetry in the associated PEPS determined by a
-nontrivial 3-cocycle'', and ``the CZX model belongs to the non-trivial SPT
-sector of a global on-site $\mathbb{Z}_2$ symmetry''
-\cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}. The three-cocycle is
-defined for matrix product operators $O_g$ that ``form a representation of the
-group $G$: $O_g.O_h=O_{gh}$'' \cite[``Symmetric PEPS'']{Cirac2021Matrix}, while the
-printed operator satisfies ``${O}(A)^2=(-1)^N I$''. On a chain of odd length
-the operators $\Id$ and $O(A)$ therefore do not represent $\mathbb Z_2$.
+\begin{tntensors}
+    \tndeclare{F_R,F_{R^c},F_{R^c}^\dagger,F_R^\dagger}{matrix, gray, bond[heavy]}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\inside}{: site, dot, red, label=none}
+\end{tntensors}
+
+The CZX model is in a nontrivial phase because the matrix product unitary that generates its boundary symmetry has a
+nontrivial three-cocycle \cite[Appendix~A, ``The CZX MPU'' and ``The CZX model'']{Cirac2021Matrix}. The three-cocycle is
+defined for operators with $O_gO_h=O_{gh}$ \cite[``Symmetric PEPS'']{Cirac2021Matrix}, while the printed operator
+satisfies $O(A)^2=(-1)^N\Id$, so $\Id$ and $O(A)$ do not represent $\mathbb Z_2$ on a chain of odd length.
 Every rectangle boundary has even length $P=2w+2h$, and pairing consecutive
 boundary spins into $w+h$ blocked sites gives an operator that squares to the
 identity at every blocked length and agrees with $O(A)$ on the boundary
@@ -111,7 +110,11 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
         dual-boundary region} of perimeter $P>0$ is a region equipped with a cyclic
     bijection from $\mathbb Z/P\mathbb Z$ onto its boundary edges such that the
     head plaquette of edge $i$ is the tail plaquette of edge $i+1$ and the $P$
-    tail plaquettes are pairwise distinct.
+    tail plaquettes are pairwise distinct. Here $P=10$, and every arrow crosses one edge from its tail to its head plaquette:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \sites{5}{4} \\ \inside \at (2,2), (3,2), (4,2), (2,3), (3,3) \\ \wire (1.5,3.5), (2.5,3.5) : ->, blue \\ \wire (2.5,3.5), (3.5,3.5) : ->, blue \\ \wire (3.5,3.5), (3.5,2.5) : ->, blue \\ \wire (3.5,2.5), (4.5,2.5) : ->, blue \\
+            \wire (4.5,2.5), (4.5,1.5) : ->, blue \\ \wire (4.5,1.5), (3.5,1.5) : ->, blue \\ \wire (3.5,1.5), (2.5,1.5) : ->, blue \\ \wire (2.5,1.5), (1.5,1.5) : ->, blue \\ \wire (1.5,1.5), (1.5,2.5) : ->, blue \\ \wire (1.5,2.5), (1.5,3.5) : ->, blue } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Parity and absence of checkerboard plaquettes]%
@@ -217,6 +220,10 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
 
 \begin{proof}\leanok
     \uses{lem:czx_simple_region_boundary}
+    The region $L$ (red sites) has eight boundary plaquettes,
+    \begin{tnmath}
+        \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=1..3, y=1..3 \where x+y<6 \\ \sites{4}{4} \\ \inside \at (2,2), (3,2), (2,3) } \]
+    \end{tnmath}
     Any cyclic coordinate rectangle containing $(0,0)$, $(1,0)$, and $(0,1)$
     must also contain $(1,1)$, which lies outside $L$ on any torus of width
     and height at least three. Enumerating the eight crossing bonds around $L$
@@ -225,12 +232,8 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
     Lemma~\ref{lem:czx_simple_region_boundary} applies directly.
 \end{proof}
 
-Removing the simple dual-boundary hypothesis, the plaquette-GHZ structure of
-the CZX state determines the exact Gram normalization, support projector,
-reduced density operator, flat entanglement spectrum, entanglement entropies,
-and effective boundary symmetry for every subset $R$ of the torus, including
-disconnected unions, full-width cylinders, and regions with checkerboard
-corners.
+The CZX state is a product of GHZ states of the plaquettes. This determines the reduced density operator, its flat
+spectrum and the effective boundary symmetry for every subset $R$ of the torus, with or without a simple dual boundary.
 
 \begin{definition}[Plaquette partition and arbitrary-region bulk--boundary map]%
     \label{def:czx_plaquette_partition}
@@ -256,7 +259,6 @@ corners.
         TNLean.PEPS.czxRegionPlaquettePhysical,
         TNLean.PEPS.czxRegionPlaquettePhysical_eq_of_eq,
         TNLean.PEPS.czxRegionPlaquettePhysical_injective,
-        TNLean.PEPS.isRegionBoundaryEdge_sdiff_iff,
         TNLean.PEPS.czxBoundaryHeadPlaquette_eq_tail_sdiff,
         TNLean.PEPS.czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes,
         TNLean.PEPS.czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes,
@@ -277,11 +279,11 @@ corners.
     $W,H\ge 3$. For each plaquette $p=(x,y)$, write
     $Q_p=\{(x-1,y-1),(x,y-1),(x-1,y),(x,y)\}$ for its four corner sites.
     The torus plaquettes partition into three disjoint sets:
-    \begin{align}
+    \begin{align*}
         I_R                        & =\{p:Q_p\subseteq R\},                                                  \\
         \partial_{\mathrm{plaq}} R & =\{p:Q_p\cap R\neq\emptyset\ \text{and}\ Q_p\setminus R\neq\emptyset\}, \\
         E_R                        & =\{p:Q_p\cap R=\emptyset\},
-    \end{align}
+    \end{align*}
     with $|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|=WH$, and touched plaquettes
     $T_R=I_R\cup\partial_{\mathrm{plaq}} R$. A plaquette $p$ is
     \emph{checkerboard} for $R$ if its two opposite diagonals separate $R$ from
@@ -290,11 +292,11 @@ corners.
     the oriented pair of its tail and head boundary plaquette spins defines the
     effective boundary configuration $\mu_R(c)$ and the boundary-to-bulk matrix
     $F_R$ with columns $(F_R)_{\sigma,c}=A_R(\sigma,\mu_R(c))$. Set
-    \begin{align}
+    \begin{align*}
         V_R                    & =2^{-|I_R|/2}F_R,        \\
         P_R                    & =V_R V_R^\dagger,        \\
         \rho_R^{\mathrm{norm}} & =(\tr\rho_R)^{-1}\rho_R,
-    \end{align}
+    \end{align*}
     where $\rho_R$ is the unnormalized reduced density matrix of the closed CZX
     state on $R$. Define the effective boundary symmetry
     $U_{\partial R}^{\mathrm{eff}}$ on $\{0,1\}^{\partial_{\mathrm{plaq}} R}$ by
@@ -303,7 +305,11 @@ corners.
         =\Bigl(\prod_{e\in\partial R}(-1)^{c_{\mathrm{tail}(e)}c_{\mathrm{head}(e)}}\Bigr)\ket{\bar c},
         \label{eq:czx_effective_boundary_sym}
     \end{align}
-    where $\bar c(p)=1-c(p)$ flips every boundary plaquette spin.
+    where $\bar c(p)=1-c(p)$ flips every boundary plaquette spin. For the region $R$ of the red sites, $I_R$ is orange,
+    $\partial_{\mathrm{plaq}}R$ blue and $E_R$ white:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=2..5, y=1..4 \where x+y<9 \\ : orange \face (3,2)..(4,3) \\ : orange \face (3,3)..(4,4) \\ : orange \face (4,2)..(5,3) \\ \sites{7}{5} \\ \inside \at (3,2), (4,2), (5,2), (3,3), (4,3), (5,3), (3,4), (4,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Arbitrary-region Gram normalization, flat spectrum, entanglement entropy, and boundary symmetry]%
@@ -358,10 +364,14 @@ corners.
               \end{align}
               and $P_R$ is the orthogonal projection onto $\operatorname{im}F_R$,
               with $\tr(P_R)=\rank(P_R)=2^{|\partial_{\mathrm{plaq}} R|}$.
-        \item Across the bipartition $R\mid R^c$, the closed state coefficient
-              factors as
-              $\Psi_{\mathrm{CZX}}(\sigma,\tau)=\sum_c(F_R)_{\sigma,c}\overline{(F_{R^c})_{\tau,c}}$.
-              Hence $\rho_R=2^{|E_R|}F_R F_R^\dagger$, $\tr(\rho_R)=2^{WH}$,
+        \item Across the bipartition $R\mid R^c$, with the boundary spins $c$ on the inner bonds,
+        \begin{tnmath}
+            \begin{gather*}
+                \Psi_{\mathrm{CZX}}(\sigma,\tau) = \tn{ F_R : left=\sigma & F_{R^c}^\dagger : right=\tau }\,, \\
+                \rho_R = \tn{ F_R & F_{R^c}^\dagger & F_{R^c} & F_R^\dagger } = 2^{|E_R|}\; \tn{ F_R & F_R^\dagger }
+            \end{gather*}
+        \end{tnmath}
+        Hence $\tr(\rho_R)=2^{WH}$,
               and the normalized reduced density matrix $\rho_R^{\mathrm{norm}}\ge 0$
               has trace $1$ and satisfies
               \begin{align}
@@ -409,9 +419,8 @@ corners.
     disjoint supports of size $2^{|I_R|}$, giving (\ref{eq:czx_arb_gram}),
     (\ref{eq:czx_arb_isom}), and the orthogonal projection properties of $P_R$.
     Matching $I_{R^c}=E_R$ and $\partial_{\mathrm{plaq}}(R^c)=\partial_{\mathrm{plaq}} R$
-    gives the state factorization $\Psi_{\mathrm{CZX}}=F_R F_{R^c}^\dagger$,
-    whence $\rho_R=F_R(F_{R^c}^\dagger F_{R^c})F_R^\dagger=2^{|E_R|}F_R F_R^\dagger$
-    and $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$,
+    gives the factorization of $\Psi_{\mathrm{CZX}}$ and
+    $F_{R^c}^\dagger F_{R^c}=2^{|E_R|}\Id$, hence $\rho_R=2^{|E_R|}F_RF_R^\dagger$ and $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$,
     yielding (\ref{eq:czx_arb_rho_norm}) and the quadratic identity
     $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$.
     Lemmas~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} and
@@ -482,11 +491,11 @@ corners.
     $\partial_{\mathrm{plaq}}(R_1\cup R_2)=\partial_{\mathrm{plaq}} R_1\sqcup\partial_{\mathrm{plaq}} R_2$,
     and under the canonical product identifications of physical and boundary
     configurations,
-    \begin{align}
+    \begin{align*}
         F_{R_1\cup R_2} & \cong F_{R_1}\otimes F_{R_2},                                     \\
         \rho_{R_1\cup R_2}^{\mathrm{norm}}
                         & \cong\rho_{R_1}^{\mathrm{norm}}\otimes\rho_{R_2}^{\mathrm{norm}},
-    \end{align}
+    \end{align*}
     with exact entropy additivity
     $S_\alpha(\rho_{R_1\cup R_2}^{\mathrm{norm}})=S_\alpha(\rho_{R_1}^{\mathrm{norm}})+S_\alpha(\rho_{R_2}^{\mathrm{norm}})$
     for every $\alpha\ge 0$ (including von Neumann entropy $\alpha=1$).
@@ -569,6 +578,10 @@ corners.
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly,thm:asymex_czx_review_square}
+    For $W=5$ and $k=3$, with $R$ red, $I_R$ orange and the two rings of $\partial_{\mathrm{plaq}}R$ blue,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=x]{ : orange \face (.5,2)..(5.5,4) \\ : blue \face (.5,1)..(5.5,2) \\ : blue \face (.5,4)..(5.5,5) \\ \sites{5}{5} \\ \inside \for x=1..5, y=2..4 } \]
+    \end{tnmath}
     Membership in $R$ depends only on the vertical coordinate $y$, so no
     horizontal edge crosses $\partial R$ and no plaquette is checkerboard.
     The boundary plaquettes are precisely the two disjoint rows $y=y_0$ and
@@ -608,10 +621,12 @@ corners.
 
 \begin{proof}\leanok
     \uses{thm:czx_arbitrary_region_density,cor:czx_no_checkerboard_and_simple_dual_boundary}
+    Seven plaquettes touch the two red sites, and the orange one is $(1,1)$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=1..2, y=1..2 \\ : blue \face (x,y)..(x+1,y+1) \for x=2..3, y=2..3 \where x+y!=4 \\ : orange \face (2,2)..(3,3) \\ \sites{4}{4} \\ \inside \at (2,2), (3,3) } \]
+    \end{tnmath}
     By definition, $(0,0),(1,1)\in R$ while $(1,0),(0,1)\notin R$, making
-    $(1,1)$ checkerboard and excluding any simple dual boundary. Enumerating
-    the plaquettes touching $(0,0)$ or $(1,1)$ gives seven distinct boundary
-    plaquettes. Setting the two virtual legs incident to $(1,1)$ from plaquette
+    $(1,1)$ checkerboard and excluding any simple dual boundary. Setting the two virtual legs incident to $(1,1)$ from plaquette
     $(1,1)$ to carry bit $1$ and all other boundary bits to $0$ yields a
     nonzero open-region column $A_R(\cdot,\mu)$ supported at a physical
     configuration whose top-right qubit at $(0,0)$ is $0$ while its bottom-left

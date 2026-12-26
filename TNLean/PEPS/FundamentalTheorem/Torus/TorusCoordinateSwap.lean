@@ -26,7 +26,7 @@ argument of arXiv:1804.04964, lines 2368--2444 of
 @[expose] public section
 
 namespace TNLean.PEPS
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Coordinate exchange sends an `L × K` arc rectangle to a `K × L` arc rectangle. -/

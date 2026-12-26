@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Filtered.HighTemperature
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStep
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Switching a block of filters at once
@@ -217,7 +218,7 @@ theorem half_le_overlap_of_gap {Q : CommutingFilters X S} {q₀ : ℝ} (hQ : Q.I
     rw [h1, ← hsym, h1, hsym]
   have hsum : (⟪ψ, toEuclideanCLM (𝕜 := ℂ) H.hamiltonian ψ⟫_ℂ).re ≤
       F.card * (dressingLipschitz q₀ κ * h) ^ 2 := by
-    rw [Interaction.hamiltonian, map_sum, _root_.sum_apply, inner_sum, Complex.re_sum,
+    rw [LocalInteraction.hamiltonian, map_sum, _root_.sum_apply, inner_sum, Complex.re_sum,
       ← nsmul_eq_mul, ← Finset.sum_const,
       ← Finset.sum_subset (Finset.subset_univ F) fun e _ he ↦ ?_]
     · exact Finset.sum_le_sum fun e _ ↦ energy_le hQ hq hP hP1 hΩ hker h0 hu (hκ e)

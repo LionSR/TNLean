@@ -7,6 +7,11 @@ intertwiners for gauge rigidity, Banach-algebra decay bounds for overlaps, the
 rank-one Perron projection for primitive channels, and cyclic-sector
 decompositions.
 
+\begin{tntensors}
+    \tndeclare{A,A'}{mps, gray}
+    \tndeclare{B,B'}{mps, blue, bond[blue]}
+    \tndeclare{C}{mps, green}                                             % the direct sum of A' and B'
+\end{tntensors}
 \section{Mixed-transfer powers and overlap traces}
 \label{sec:app_spectral_mixed_trace}
 
@@ -22,9 +27,11 @@ expansions and trace identities.
 \end{lemma}
 
 \begin{proof}\leanok
-    Substituting $B=A$ into (\ref{eq:spectral_mixed_transfer_rect}) gives
-    $F_{AA}(X)=\sum_iA^iX(A^i)^\dagger=\E_A(X)$ by
-    (\ref{eq:mps_transfer_map}).
+    Substituting $B=A$ into (\ref{eq:spectral_mixed_transfer_rect}) gives, by
+    (\ref{eq:mps_transfer_map}),
+    \begin{tnmath}
+        \[ F_{AA}(X) = \tn{ A & X) \\ \bar A & } = \E_A(X). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Iterated mixed transfer]\label{thm:mixed_pow}
@@ -39,7 +46,10 @@ expansions and trace identities.
         \label{eq:spectral_mixed_power}
     \end{align}
     where $A^\sigma=A^{\sigma_1}\cdots A^{\sigma_N}$ denotes the word
-    evaluation of Definition~\ref{def:eval_word}.
+    evaluation of Definition~\ref{def:eval_word}:
+    \begin{tnmath}
+        \[ F_{AB}^N(X) = \tn{ A & A & \cdots & A & X) \\ \bar B & \bar B & \cdots & \bar B & \\ N : brace, below \on (1,2)..(4,2) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -52,24 +62,22 @@ expansions and trace identities.
 \end{proof}
 
 
-Lemma~\ref{thm:overlap_trace_rect} combines Lemma~\ref{thm:mixed_pow} with
+Lemma~\ref{thm:overlap_trace} combines Lemma~\ref{thm:mixed_pow} with
 Lemma~\cite[``Trace expansion over matrix units'']{QICLean2026Blueprint} over the
 rectangular matrix-unit basis: expanding $\Tr(T)$ for
 $T=(F_{AB}^{\mathrm{rect}})^N$ by the trace-expansion formula
 of~\cite[``Trace expansion over matrix units'']{QICLean2026Blueprint}, applying
 (\ref{eq:spectral_mixed_power}) to each $T(E_{pq})$, and reassembling the sums
 over matrix-unit indices gives
-\begin{align}
-    \Tr(T)
-     & =\sum_\sigma
-    \tr(A^\sigma)\overline{\tr(B^\sigma)}
-    =\sum_\sigma
-    V^{(N)}(A)_\sigma\overline{V^{(N)}(B)_\sigma}
-    =O_{AB}(N).
-    \notag
-\end{align}
-Lemma~\ref{thm:overlap_trace} is the square case $D_1=D_2=D$ of this
-statement, so it needs no separate expansion.
+\begin{tnmath}
+    \begin{align*}
+        \Tr(T) = \sum_{p,q}T(E_{pq})_{pq}
+         & = \sum_{p,q}\,\tn{ \langle p| & A & \cdots & A & |p\rangle \\ \langle q| & \bar B & \cdots & \bar B & |q\rangle }
+            = \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } \\
+         & = \sum_\sigma\tr(A^\sigma)\overline{\tr(B^\sigma)}
+            = \sum_\sigma V^{(N)}(A)_\sigma\overline{V^{(N)}(B)_\sigma} = O_{AB}(N).
+    \end{align*}
+\end{tnmath}
 
 \section{Auxiliary trace positivity}
 
@@ -110,35 +118,39 @@ Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp}.
          & =\mu X'B'^i.
         \label{eq:spectral_gauged_intertwining}
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ A' } = \tn{ S_A^{-1} & A & S_A } \qquad\qquad \tn{ B' } = \tn{ S_B^{-1} & B & S_B } \\
+            \tn{ A & X) \\ \bar B & } = \mu\,\tn{ X) \\ } \\
+            \tn{ X' & B'^\dagger } = \mu\,\tn{ A'^\dagger & X' } \qquad\qquad \tn{ A' & X' } = \mu\,\tn{ X' & B' }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     Embedding the gauged families and transformed eigenvector into the block
     matrices
-    \begin{align}
-        C^i
-         & :=
-        \begin{pmatrix}
-            A'^i & 0    \\
-            0    & B'^i
-        \end{pmatrix},
-         &
-        Y
-         & :=
-        \begin{pmatrix}
-            0 & X' \\
-            0 & 0
-        \end{pmatrix}
-        \label{eq:spectral_block_embedding}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ C } := \begin{pmatrix} \tn{ A' } & 0 \\ 0 & \tn{ B' } \end{pmatrix} \qquad\qquad
+            Y := \begin{pmatrix} 0 & X' \\ 0 & 0 \end{pmatrix} \]
+    \end{tnmath}
     on $M_{D_1+D_2}(\C)$ defines a unital Kraus family $\{C^i\}$ satisfying
-    $E_C(Y)=\mu Y$. The positive definite fixed points of the adjoint
+    $E_C(Y)=\mu Y$:
+    \begin{tnmath}
+        \[ \tn{ C & ) \\ \bar C & } = \tn{ ) } \qquad\qquad \tn{ C & Y) \\ \bar C & } = \mu\,\tn{ Y) \\ } \]
+    \end{tnmath}
+    The positive definite fixed points of the adjoint
     maps give a faithful weighted trace for the block map. Applying the
     Kadison--Schwarz inequality to $Y$ and pairing its positive semidefinite
     gap with this fixed point shows that the gap vanishes. The Kraus
     relation of the corresponding theorem in the companion quantum-channel volume~\cite[``KS equality implies Kraus commutation'']{QICLean2026Blueprint} then gives
-    $Y(C^i)^\dagger=\mu(C^i)^\dagger Y$; applying the same argument to the
-    complementary product gives $C^iY=\mu YC^i$. Expanding these block
+    the first of the relations
+    \begin{tnmath}
+        \[ \tn{ Y & C^\dagger } = \mu\,\tn{ C^\dagger & Y } \qquad\qquad \tn{ C & Y } = \mu\,\tn{ Y & C } \]
+    \end{tnmath}
+    and the same argument applied to the
+    complementary product gives the second. Expanding these block
     relations gives (\ref{eq:spectral_gauged_intertwining}).
 \end{proof}
 
@@ -151,48 +163,39 @@ Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp}.
     gauges take them to $A'$ and $B'$, and suppose there are an invertible
     matrix $X'$ and a scalar $\mu$ with $|\mu|=1$ such that
     $A'^iX'=\mu X'B'^i$ for every physical index $i$. Then $A$ and $B$ are
-    gauge-phase equivalent.
+    gauge-phase equivalent: for some invertible $X$,
+    \begin{tnmath}
+        \[ \tn{ A' & X' } = \mu\,\tn{ X' & B' } \qquad\Longrightarrow\qquad \tn{ B } = \mu^{-1}\,\tn{ X^{-1} & A & X } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     If the bond dimension is zero, the bond spaces are empty, and the unit
     scalar together with the unique identity gauge satisfies the relation.
     Now suppose the bond dimension is positive, and write $S_A,S_B$ for the
-    two gauges. The corresponding gauged-intertwining theorem in the companion
+    two gauges, so that $A'^i=S_A^{-1}A^iS_A$ and $B'^i=S_B^{-1}B^iS_B$. The corresponding gauged-intertwining theorem in the companion
     quantum-channel volume~\cite[the square gauge construction]{QICLean2026Blueprint}
     forms the inverse pair
-    \begin{align}
-        X
-         & :=S_AX'S_B^{-1},
-         &
-        X^{-1}
-         & =S_B(X')^{-1}S_A^{-1}.
-        \label{eq:spectral_gauged_intertwining_composed_gauge}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ X } := \tn{ S_A & X' & S_B^{-1} } \qquad\qquad \tn{ X^{-1} } = \tn{ S_B & (X')^{-1} & S_A^{-1} } \]
+    \end{tnmath}
     Carrying the assumed relation through $S_A$ and $S_B$ gives
-    $A^iX=\mu XB^i$. Multiplication by $X^{-1}$ therefore yields
-    \begin{align}
-        B^i
-         & =\mu^{-1}X^{-1}A^iX.
-        \label{eq:spectral_gauged_intertwining_phase_relation}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A & X } = \tn{ A & S_A & X' & S_B^{-1} } & = \tn{ S_A & A' & X' & S_B^{-1} } \\
+             & = \mu\,\tn{ S_A & X' & B' & S_B^{-1} } \\
+             & = \mu\,\tn{ S_A & X' & S_B^{-1} & B } = \mu\,\tn{ X & B }
+        \end{align*}
+    \end{tnmath}
+    Multiplication by $X^{-1}$ therefore yields $B^i=\mu^{-1}X^{-1}A^iX$.
     Since $|\mu|=1$, the scalar $\mu^{-1}$ is nonzero, so this is the required
     gauge-phase equivalence.
 \end{proof}
 
-Combining these two lemmas proves Lemma~\ref{thm:modulus_one_gauge_irr_tp}:
-Lemma~\ref{thm:gauged_intertwining_core} gives the intertwining relations
-(\ref{eq:spectral_gauged_intertwining}) for the separately gauged, unital
-families. The Kadison--Schwarz equality used inside its own proof makes
-$X'X'^\dagger$ and $X'^\dagger X'$ nonzero positive semidefinite fixed points
-of the gauged transfer maps; under irreducibility,
-Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades these to positive definite
-matrices, so the transformed intertwiner $X'$ is invertible.
-Lemma~\ref{thm:gauged_intertwining_gauge_phase} then converts the invertible
-intertwiner, together with the two gauge matrices, into a single invertible
-matrix realizing the gauge-phase relation
-$B^i=\overline\mu XA^iX^{-1}$ via the Skolem--Noether theorem
-(Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}).
+These two lemmas are the core of the proof of
+Lemma~\ref{thm:modulus_one_gauge_irr_tp}: the first gives the intertwining
+relations, irreducibility makes the intertwiner invertible, and the second
+combines it with the two gauges into a single gauge-phase relation.
 
 Lemma~\ref{thm:rectangular_intertwining_dim_eq} gives the companion
 kernel-invariance argument, independent of irreducibility: if a modulus-one
@@ -237,7 +240,10 @@ Theorem~\ref{thm:overlap_decay}.
     \uses{def:mixed_transfer_rect,def:gauge_phase_equiv,def:injective}
     If $A$ and $B$ are injective normalized tensors that are not gauge-phase
     equivalent, then $\tr(F_{AB}^N(X))\to0$ as $N\to\infty$ for every
-    $X\in\MN{D}$.
+    $X\in\MN{D}$:
+    \begin{tnmath}
+        \[ \tn{ ( & A & A & \cdots & A & X) \\ & \bar B & \bar B & \cdots & \bar B & \\ N : brace, below \on (2,2)..(5,2) } \longrightarrow 0 \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -257,8 +263,12 @@ Theorem~\ref{thm:overlap_decay}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\E_A(\rho)=\rho$, one has $\E_A^N(\rho)=\rho$ for every $N$.
-    Taking the trace proves the claim.
+    Since $\E_A(\rho)=\rho$, one tensor after the other is absorbed by $\rho$, so $\E_A^N(\rho)=\rho$ for every $N$.
+    Taking the trace proves the claim:
+    \begin{tnmath}
+        \[ \tn{ ( & A & \cdots & A & \rho) \\ & \bar A & \cdots & \bar A & } = \cdots = \tn{ ( & A & \rho) \\ & \bar A & }
+            = \tn{ ( & \rho) \\ & } = \tr(\rho) \]
+    \end{tnmath}
 \end{proof}
 
 \section{Rank-one Perron projection}
@@ -269,11 +279,9 @@ $\rho\neq0$, $\tr(\rho)\neq0$, underlying the primitive overlap convergence in
 Theorem~\ref{thm:primitive_overlap}. Write
 $P:=P_\rho$ for the fixed-point projection of
 the corresponding definition in the companion quantum-channel volume~\cite[``Fixed-point projection'']{QICLean2026Blueprint},
-\begin{align}
-    P(X)
-     & =\frac{\tr(X)}{\tr(\rho)}\rho,
-    \notag
-\end{align}
+\begin{tnmath}
+    \[ P(X) = \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( & X) \\ & & } = \frac{\tr(X)}{\tr(\rho)}\,\rho, \]
+\end{tnmath}
 and $N:=E-P$ for the complementary part. The power decomposition
 (the corresponding theorem in the companion quantum-channel volume~\cite[``Power decomposition'']{QICLean2026Blueprint}) gives
 $E^n=P+N^n$ for $n\geq1$.
@@ -290,7 +298,12 @@ its Perron--Frobenius fixed point (Theorem~\ref{thm:qpf},
 Chapter~\ref{ch:qpf}), the overlap--trace identity
 (\ref{eq:spectral_overlap_trace}) with $A=B$ gives
 $O_{AA}(N)=\Tr(\E_A^N)$, so Lemma~\ref{thm:trace_pow_one} yields the
-primitive self-overlap limit of Theorem~\ref{thm:primitive_overlap}. The
+primitive self-overlap limit of Theorem~\ref{thm:primitive_overlap}:
+\begin{tnmath}
+    \[ O_{AA}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } = \Tr(\E_A^N)
+        \longrightarrow \Tr(P) = \frac{1}{\tr(\rho)}\;\tn{ ( & \rho) \\ & } = 1. \]
+\end{tnmath}
+The
 hypothesis $\rho_{\spec}(N)<1$ is the complementary transfer-map gap
 that the complementary spectral-radius theorem for primitive maps
 (the corresponding theorem in the companion quantum-channel volume~\cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint})
@@ -305,10 +318,10 @@ spectral radius $\rho_{\spec}(N)$ itself.
     \lean{Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible}
     \leanok
     \uses{def:irreducible_tensor}
-    Let $A$ be an irreducible normalized MPS tensor whose transfer map
-    $\E_A$ is primitive. Then there is a nonzero positive semidefinite
-    fixed point $\rho$ of $\E_A$ with $\tr(\rho)\neq0$ such that, for
-    $P:=P_\rho$ and $N:=\E_A-P$, $\rho_{\spec}(N)<1$.
+    Let $A$ be an irreducible normalized MPS tensor of positive bond dimension
+    whose transfer map $\E_A$ is primitive. Then there is a nonzero positive
+    semidefinite fixed point $\rho$ of $\E_A$ with $\tr(\rho)\neq0$ such that,
+    for $P:=P_\rho$ and $N:=\E_A-P$, $\rho_{\spec}(N)<1$.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixStabilization
+public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
@@ -174,116 +174,59 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
         Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   classical
   let base := cfii.toCanonicalFormData
-  have htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace
-        (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 :=
-    fun N hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
-  have hr : base.r = 1 :=
-    base.r_eq_one_of_shifted_transfer_trace htrace
+  have htrace (N : ℕ) (hN : 1 < N) :
+      Matrix.trace (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 :=
+    hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
+  have hr : base.r = 1 := base.r_eq_one_of_shifted_transfer_trace htrace
   let k : Fin base.r := ⟨0, by omega⟩
-  obtain ⟨Λ₀, hΛ₀pd, hΛ₀diag, hΛ₀fix⟩ := cfii.blocks_fixed_point k
-  let : Nonempty (Fin (cfii.dim k)) := Fin.pos_iff_nonempty.mp (cfii.dim_pos k)
-  let Λ : Matrix (Fin (cfii.dim k)) (Fin (cfii.dim k)) ℂ :=
-    (Matrix.trace Λ₀)⁻¹ • Λ₀
-  have hΛtrace_pos : 0 < Matrix.trace Λ₀ := hΛ₀pd.trace_pos
-  have hΛtrace_ne : Matrix.trace Λ₀ ≠ 0 := ne_of_gt hΛtrace_pos
-  have hΛpd : Λ.PosDef := hΛ₀pd.smul (inv_pos.mpr hΛtrace_pos)
-  have hΛdiag : Λ.IsDiag := hΛ₀diag.smul _
+  obtain ⟨Λ₀, hΛ₀, hΛ₀diag, hΛ₀fix⟩ := cfii.blocks_fixed_point k
+  have : Nonempty (Fin (cfii.dim k)) := Fin.pos_iff_nonempty.mp (cfii.dim_pos k)
+  let Λ := (Matrix.trace Λ₀)⁻¹ • Λ₀
+  have hΛ : Λ.PosDef := hΛ₀.smul (inv_pos.mpr hΛ₀.trace_pos)
   have hΛtrace : Matrix.trace Λ = 1 := by
-    simp [Λ, Matrix.trace_smul, hΛtrace_ne]
+    simp [Λ, Matrix.trace_smul, hΛ₀.trace_pos.ne']
   have hΛfix : Kraus.mapLM (cfii.blocks k) Λ = Λ := by
     simp only [Λ, map_smul, hΛ₀fix]
-  have hweight : base.transferEigenvalue k = 1 :=
+  have hweight : cfii.weights k * starRingEnd ℂ (cfii.weights k) = 1 :=
     base.transferEigenvalue_eq_one htrace k
-  have hweight' : cfii.weights k * starRingEnd ℂ (cfii.weights k) = 1 := by
-    simpa [base, MPTensor.CanonicalFormData.transferEigenvalue] using hweight
-  have hweightedFix :
-      Kraus.mapLM (fun i => cfii.weights k • cfii.blocks k i) Λ = Λ := by
-    rw [MPSTensor.transferMap_smul, hΛfix, hweight', one_smul]
+  -- The inclusion `V` of the unique block is unitary and intertwines the two tensors.
   let V := base.ambientBlockInclusion k
-  let ρ : Matrix (Fin D) (Fin D) ℂ := V * Λ * Vᴴ
-  have hVstarV : Vᴴ * V = 1 :=
-    base.ambientBlockInclusion_conjTranspose_mul_self k
-  have hVVstar : V * Vᴴ = 1 :=
-    base.ambientBlockInclusion_mul_conjTranspose_eq_one hr hfull k
-  have hρpd : ρ.PosDef :=
-    hΛpd.mul_mul_conjTranspose_of_mul_conjTranspose_eq_one V hVVstar
-  have hρtrace : Matrix.trace ρ = 1 := by
-    change Matrix.trace (V * Λ * Vᴴ) = 1
-    rw [Matrix.trace_mul_comm (V * Λ) Vᴴ, ← Matrix.mul_assoc, hVstarV,
-      Matrix.one_mul, hΛtrace]
-  have hρfix : Kraus.mapLM (normalizedFlattening U) ρ = ρ := by
-    change Kraus.mapLM (normalizedFlattening U) (V * Λ * Vᴴ) = V * Λ * Vᴴ
+  have hV : Vᴴ * V = 1 := base.ambientBlockInclusion_conjTranspose_mul_self k
+  have hV' : V * Vᴴ = 1 := base.ambientBlockInclusion_mul_conjTranspose_eq_one hr hfull k
+  have hρtrace : Matrix.trace (V * Λ * Vᴴ) = 1 := by
+    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul, hΛtrace]
+  have hρfix : Kraus.mapLM (normalizedFlattening U) (V * Λ * Vᴴ) = V * Λ * Vᴴ := by
     rw [MPSTensor.transferMap_conj_of_intertwine (normalizedFlattening U)
-      (fun i => cfii.weights k • cfii.blocks k i) V
-      (base.mul_ambientBlockInclusion k) Λ, hweightedFix]
-  have hweightedLeft :
-      MPTensor.IsLeftCanonical (fun i => cfii.weights k • cfii.blocks k i) := by
-    unfold MPTensor.IsLeftCanonical
-    have hweightStar : cfii.weights k * star (cfii.weights k) = 1 := by
-      simpa using hweight'
-    have hweightStarComm : star (cfii.weights k) * cfii.weights k = 1 := by
-      rw [mul_comm, hweightStar]
-    calc
-      ∑ i, (cfii.weights k • cfii.blocks k i)ᴴ *
-          (cfii.weights k • cfii.blocks k i) =
-          ∑ i, (star (cfii.weights k) * cfii.weights k) •
-            ((cfii.blocks k i)ᴴ * cfii.blocks k i) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-      _ = (star (cfii.weights k) * cfii.weights k) • 1 := by
-        rw [← Finset.smul_sum, cfii.blocks_left_canonical k]
-      _ = 1 := by rw [hweightStarComm, one_smul]
-  have hAeq : ∀ i, (normalizedFlattening U) i =
-      V * (cfii.weights k • cfii.blocks k i) * Vᴴ := by
-    intro i
-    calc
-      (normalizedFlattening U) i = (normalizedFlattening U) i * 1 := by rw [Matrix.mul_one]
-      _ = (normalizedFlattening U) i * (V * Vᴴ) := by rw [hVVstar]
-      _ = ((normalizedFlattening U) i * V) * Vᴴ := by rw [Matrix.mul_assoc]
-      _ = V * (cfii.weights k • cfii.blocks k i) * Vᴴ := by
-        rw [base.mul_ambientBlockInclusion k]
+      (fun i => cfii.weights k • cfii.blocks k i) V (base.mul_ambientBlockInclusion k) Λ,
+      MPSTensor.transferMap_smul, hΛfix, hweight, one_smul]
+  have hA (i) : normalizedFlattening U i = V * (cfii.weights k • cfii.blocks k i) * Vᴴ := by
+    rw [← base.mul_ambientBlockInclusion k, Matrix.mul_assoc, hV', Matrix.mul_one]
   have hAleft : MPTensor.IsLeftCanonical (normalizedFlattening U) := by
-    unfold MPTensor.IsLeftCanonical at hweightedLeft ⊢
-    calc
-      ∑ i, ((normalizedFlattening U) i)ᴴ * (normalizedFlattening U) i =
-          ∑ i, V * ((cfii.weights k • cfii.blocks k i)ᴴ *
-            (cfii.weights k • cfii.blocks k i)) * Vᴴ := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [hAeq i, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
-        simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc Vᴴ V, hVstarV, Matrix.one_mul]
-      _ = V * (∑ i, (cfii.weights k • cfii.blocks k i)ᴴ *
-            (cfii.weights k • cfii.blocks k i)) * Vᴴ := by
-        rw [Matrix.mul_sum, Matrix.sum_mul]
-      _ = 1 := by rw [hweightedLeft, Matrix.mul_one, hVVstar]
-  have hleft : Matrix.vecMul (1 : Matrix (Fin D) (Fin D) ℂ).vec
-      (transferMatrix (Kraus.mapLM (normalizedFlattening U))) =
-        (1 : Matrix (Fin D) (Fin D) ℂ).vec :=
-    vecMul_vec_one_transferMatrix_eq_of_trace_preserving _
-      (fun X => Kraus.isTracePreservingMap_mapLM_of_isTP (normalizedFlattening U) hAleft X)
-  have hright : transferMatrix (Kraus.mapLM (normalizedFlattening U)) *ᵥ ρ.vec =
-      ρ.vec := by
-    rw [transferMatrix_mulVec_eq, hρfix]
-  have hpair : (1 : Matrix (Fin D) (Fin D) ℂ).vec ⬝ᵥ ρ.vec = 1 := by
-    rw [Matrix.vec_one_dotProduct_vec_eq_trace, hρtrace]
-  have hDD : 4 ≤ D * D := Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
-  have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by omega)
+    have h (i) : (normalizedFlattening U i)ᴴ * normalizedFlattening U i =
+        V * ((cfii.blocks k i)ᴴ * cfii.blocks k i) * Vᴴ := by
+      rw [hA, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc,
+        ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
+      simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+        Matrix.mul_assoc]
+      rw [← starRingEnd_apply, hweight, one_smul]
+    change ∑ i, (normalizedFlattening U i)ᴴ * normalizedFlattening U i = 1
+    rw [Finset.sum_congr rfl fun i _ => h i, ← Matrix.sum_mul, ← Matrix.mul_sum,
+      cfii.blocks_left_canonical k, Matrix.mul_one, hV']
+  have hleft := vecMul_vec_one_transferMatrix_eq_of_trace_preserving _
+    (Kraus.isTracePreservingMap_mapLM_of_isTP (normalizedFlattening U) hAleft)
   have hpower := hU.normalizedTransferStabilization.power_eq_vec_mul_vec_of_fixed
-    ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec hpair hright hleft
-  change transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ max (D * D - 1) 1 =
-    Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec at hpower
-  rw [hmax] at hpower
-  have huniq : ∀ l : Fin cfii.r, l = k := fun l => Fin.ext (by
-    change (l : ℕ) = 0
-    have hl := l.isLt
-    have hr' : cfii.r = 1 := hr
+    (V * Λ * Vᴴ).vec (1 : Matrix (Fin D) (Fin D) ℂ).vec
+    (by rw [Matrix.vec_one_dotProduct_vec_eq_trace, hρtrace])
+    (by rw [transferMatrix_mulVec_eq, hρfix]) hleft
+  have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by
+    have := Nat.mul_le_mul hD hD
     omega)
-  refine ⟨k, Λ, ρ, huniq, hΛpd, hΛdiag, hΛtrace,
-    hΛfix, rfl, hρpd, hρtrace, hρfix, hleft, ?_⟩
-  simpa using hpower
+  change transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ max (D * D - 1) 1 = _ at hpower
+  rw [hmax] at hpower
+  exact ⟨k, Λ, _, fun l => (Fin.subsingleton_iff_le_one.mpr (hr : cfii.r = 1).le).elim l k,
+    hΛ, hΛ₀diag.smul _, hΛtrace, hΛfix, rfl,
+    hΛ.mul_mul_conjTranspose_of_mul_conjTranspose_eq_one V hV', hρtrace, hρfix, hleft, hpower⟩
 
 /-- Every power of the transfer matrix fixes the vectorization of a fixed point
 of the underlying map. -/

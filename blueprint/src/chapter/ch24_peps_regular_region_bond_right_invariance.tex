@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{\Pi_1,\Pi_2}{block, gray, wide=2}
+    \tndeclare{r_e}{gate, red}
+\end{tntensors}
+
 \begin{lemma}[Right invariance of a shared internal regular bond]%
     \label{lem:peps_regular_region_bond_right_invariance}
     \lean{TNLean.PEPS.regularRegionHalfEdgeRightMul,
@@ -33,19 +38,22 @@
     satisfying~(\ref{eq:peps_regular_bond_local_inverse}) exist whenever each
     site tensor is regular $G$-injective.
 
-    No $G$-isometry, flat-connection reconstruction, or global
-    closure-span representation is assumed: this local
-    identity of the contractions in the accessible
-    coordinate argument of \cite{Schuch2010PEPS} is an auxiliary
-    regular bond relation and does not establish global closure spanning
+    On the scope of this local identity in the accessible
+    coordinate argument of \cite{Schuch2010PEPS} see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
     Because left group translation commutes with legwise right multiplication,
-    $\Pi_v(\alpha\cdot r,\eta\cdot r)=\Pi_v(\alpha,\eta)$. Reindexing each
-    summed internal bond variable $\eta_e\mapsto\eta_e r_e$ while keeping
-    $r_e=1$ on $\partial E_R$ preserves the contraction sum, and associativity
+    $\Pi_v(\alpha\cdot r,\eta\cdot r)=\Pi_v(\alpha,\eta)$. Reindexing each summed internal bond variable
+    $\eta_e\mapsto\eta_e r_e$ while keeping $r_e=1$ on $\partial E_R$ preserves the contraction sum. For two sites and
+    the bond between them,
+    \begin{tnmath}
+        \[ \tn{ | : up & r_e & r_e & | : up \\ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | : down & \llcorner & \lrcorner & | : down }
+            = \tn{ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | & r_e & r_e & | \\ | : down & \llcorner & \lrcorner & | : down }
+            = \tn{ \Pi_1 : up*2, down*2 & & \Pi_2 : up*2, down*2 \\ | : down & \llcorner & \lrcorner & | : down }\,. \]
+    \end{tnmath}
+    For the twisted contraction, associativity
     $(u_e\eta_e)r_e=u_e(\eta_e r_e)$ gives
     $(\Pi_R^u\ket{\theta})\circ R_r=\Pi_R^u\ket{\theta}$.
 

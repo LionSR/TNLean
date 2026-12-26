@@ -107,9 +107,7 @@ mixed Gram matrix of two canonical blocks and proves orthogonality when their re
 tuples are not simultaneously conjugate. For commuting native torus closures,
 `TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge` constructs the gauge from a supplied integer
 lift preserving internal unit steps. `TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram`
-derives its actual transported Gram matrix and rank;
-`TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftCoordinates` derives a canonical factorization
-with one normalized internal vector common to all such sectors. The supplied arithmetic lift
+derives its actual transported Gram matrix and rank. The supplied arithmetic lift
 remains distinct from the geometric disk condition.
 `TNLean.PEPS.Graph.Cell.TorusRegionRealization` constructs the actual closed-cell union, proves
 local path connectedness, and obtains its integer unit-step lift from geometric simple
@@ -121,9 +119,7 @@ covariance, reversal and concatenation. These are the path identities needed to 
 complement boundary transports through its accessible cycle coordinates.
 `TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy` constructs actual free-group words from
 induced-region walks and evaluates them at the native cycle residuals.
-`TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute` identifies the composition of the two boundary
-transports with the endpoint-gauged crossing operator and derives its relative multiplier from
-an actual closed route through the two trees. `TNLean.PEPS.Graph.Walk.TorusWalkWinding` computes
+`TNLean.PEPS.Graph.Walk.TorusWalkWinding` computes
 the actual commuting closure transport from oriented seam crossing numbers.
 `TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding` identifies these numbers with endpoint
 deck-coordinate differences inside a lifted region and derives path independence from geometric
@@ -145,40 +141,17 @@ provides the shared finite-cell local path connectedness argument.
 from genuine simple connectedness of the closed-cell union, and derives this obstruction for the
 actual planar torus lift. `TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour` then connects the
 exterior collar graph, so the exterior boundary endpoints are joined inside the collar.
-`TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary` constructs the unitary boundary
-permutation controlled by cycle coordinates and computes its exact action on the actual
-canonical block. Its relative-word consequence remains conditional on the complement path
-identity. `TNLean.PEPS.Graph.Walk.TorusComplementCycleWords` derives that identity for actual
-closures from fixed complementary loops with the required geometric winding.
-`TNLean.PEPS.Injectivity.Entropy.TorusComplementDisentangling` obtains one unitary before
-choosing any commuting closure labels, with its exact action on every actual canonical
-complementary block. The required complementary loops are constructed from simple connectedness
-in `TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement`.
-`TNLean.PEPS.Injectivity.Regular.RegularControlledBoundaryFactor` contracts the two actual
-canonical blocks and separates the fixed normalized maximally entangled boundary factor and a
-fixed normalized region ancillary vector from every finite coherent sector sum.
-`TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor` derives its algebraic conditions
-for native torus closures from geometric simple connectedness and fixed winding data.
-`TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport` proves that actual walk-word
-controls commute with the product local invariant projector, preserve its range, and admit
-unitary implementations on the original physical region.
-`TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity` and
-`TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity` identify the fixed native
-reduced matrix of the normalized boundary factor.
-`TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity` then derives the same reduced
-density for all nonzero coherent commuting-closure sums under the supplied complementary winding
-data. `TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer` derives the actual physical
-cut and its positive density normalization from the local site maps.
-`TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity` preserves the rank and flat spectrum
-under this supported physical embedding.
-`TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity` consequently obtains one density on
-the original physical region, chosen before all closure labels and coefficients, with rank equal
-to the expected boundary power. `QICLean.Entropy.Renyi.FlatDensityEntropy` computes all
-nonnegative finite Rényi orders from the genuine spectral trace powers, including rank at order
-zero and von Neumann entropy at order one.
-`TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity` combines these steps for
-contiguous regions with simply connected closed-cell realization on tori of periods at least
-three. The overlaps of actual torus contractions with noncontractible regular closure operators
+`TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance` concludes that every walk between
+sites outside a simply connected region may be replaced by one outside the region with the same
+winding. `TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity` uses this to show that an
+intertwiner of two commuting closures on the bonds outside the region is constant. Together with
+the density of twisted networks in `TNLean.PEPS.Injectivity.Entropy.LabelledBondCutDensity` it
+gives one reduced density, chosen before all closure labels and coefficients, for contiguous
+simply connected regions on tori with periods at least two, with parallel bonds counted
+separately for period two. `QICLean.Entropy.Renyi.FlatDensityEntropy` computes all nonnegative
+finite Rényi orders from the spectral trace powers, including rank at order zero and von Neumann
+entropy at order one.
+The overlaps of actual torus contractions with noncontractible regular closure operators
 are computed in `TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram`; the class vectors are
 nonzero, orthogonal, and linearly independent in
 `TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors`. The commuting subfamily gives the
@@ -194,13 +167,7 @@ Gram operators of actual complementary twists are computed in
 `TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy` proves a common reduced density
 for their nonzero superpositions. `TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy` derives
 the same density and entropy for actual torus closure superpositions on strictly interior
-rectangles, from local isometry and coordinate bounds alone. Through the complementary
-disentangling above, `TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity`
-extends the common density, local equivalence and entropy to every graph-connected region with
-simply connected closed-cell realization, including cuts meeting the closure seams, for the
-regular representation on tori with both periods at least three;
-`TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence` applies it to the two width-one
-stripes. Tori with a period below three remain outside this scope; see
+rectangles, from local isometry and coordinate bounds alone. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 **Local fix (normalization):** as for `TNLean.PEPS.IsGIsometric`, `𝒫(A†) 𝒫(A)` is required to

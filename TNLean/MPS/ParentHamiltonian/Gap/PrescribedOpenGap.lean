@@ -19,7 +19,6 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Transfer.Primitivity.Definitions
@@ -74,16 +73,11 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
         ((1 - ε * Real.sqrt 2) ^ 2 * (1 - ε)) := by
   let N := p * M + q
   let κ := (1 - ε * Real.sqrt 2) ^ 2
-  let U := LinearMap.ker
-      (Matrix.toEuclideanLin
-          ((parentChainInteraction A (2 * p) N).restrict fun i ↦ i.val + 2 * p ≤ p * M).hamiltonian)
-  let V := LinearMap.ker
-      (Matrix.toEuclideanLin
-          ((parentChainInteraction A (2 * p) N).restrict fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤
-              N).hamiltonian)
-  let T := Matrix.toEuclideanLin
-      ((parentChainInteraction A (2 * p) N).restrict fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤
-          N).hamiltonian
+  let U := LinearMap.ker (Matrix.toEuclideanLin
+    ((parentChainInteraction A (2 * p) N).restrict fun i ↦ i.val + 2 * p ≤ p * M).hamiltonian)
+  let T := Matrix.toEuclideanLin ((parentChainInteraction A (2 * p) N).restrict
+    fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ N).hamiltonian
+  let V := LinearMap.ker T
   have hMN : p * M ≤ N := by dsimp [N]; omega
   have hRN : 2 * p ≤ N := by nlinarith only [hM, hMN]
   have hsqrt : 1 ≤ Real.sqrt 2 := by
@@ -94,7 +88,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
   have hc : ε < 1 := by linarith [mul_le_mul_of_nonneg_left hsqrt hε]
   have hSparse := sparseGrouped_projection_bound_of_grouped_c3
     A hp hMN hε hεlt
-    (grouped_martingaleDifference_norm_le_of_projector_defect_of_le A hp hMN
+    (grouped_martingaleDifference_norm_le_of_projector_defect A hp hMN
       hKernel hε (fun K => hDefect p le_rfl K p hp))
   have hTV : T = Vᗮ.starProjection.toLinearMap :=
     toEuclideanLin_hamiltonian_restrict_parentChainInteraction_eq_starProjection A hRN le_rfl
@@ -125,38 +119,25 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
       _ ≤ Matrix.toEuclideanLin (parentChainInteraction A (2 * p) N).hamiltonian :=
         (map_add Matrix.toEuclideanLin _ _).symm.trans_le
           (Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr (sparseGrouped_add_terminal_le A p M hq))
-  · let L := 2 * p - q
-    let K := p * M - L
-    have hLp : p ≤ L := by dsimp [L]; omega
-    have hpM : 2 * p ≤ p * M := by nlinarith only [hM]
-    have hKL : K + L = p * M := by
-      exact Nat.sub_add_cancel ((Nat.sub_le (2 * p) q).trans hpM)
-    have hLq : L + q = 2 * p := by dsimp [L]; omega
-    have hN : N = K + L + q := by dsimp [N]; omega
-    have hSuffix : LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A (2 * p) (K + L + q)).restrict fun i ↦ K + L + q - 2 * p ≤
-                i.val ∧ i.val + 2 * p ≤ K + L + q).hamiltonian) =
-                    (reassocTailBoundaryMapES A K L q).range := by
-      simpa only [hLq] using
-          ker_hamiltonian_restrict_parentChainInteraction_eq_range_reassocTailBoundaryMapES
-        A (R := 2 * p) (K := K) (L := L) (Q := q) (by omega) (by omega)
-        (hKernel (L + q) (by omega))
-    change ‖(LinearMap.ker
-        (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) N).hamiltonian)).starProjection -
-      (LinearMap.ker
-          (Matrix.toEuclideanLin
-              ((parentChainInteraction A (2 * p) N).restrict fun i ↦ i.val + 2 * p ≤ p *
-                  M).hamiltonian)).starProjection.comp
-        (LinearMap.ker
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A (2 * p) N).restrict fun i ↦ N - 2 * p ≤ i.val ∧ i.val +
-                    2 * p ≤ N).hamiltonian)).starProjection‖ ≤ ε
-    rw [hN, ← hKL]
-    rw [hKernel _ (by omega),
+  · -- the terminal interval overlaps the prefix in `L = 2 * p - q ≥ p` sites
+    have hpM : p * 2 ≤ p * M := Nat.mul_le_mul_left p hM
+    obtain ⟨K, L, hL, hKL, hLq⟩ : ∃ K L, p ≤ L ∧ K + L = p * M ∧ L + q = 2 * p :=
+      ⟨p * M - (2 * p - q), 2 * p - q, by omega, by omega, by omega⟩
+    have hN : N = K + L + q := by rw [hKL]
+    have hSuffix :=
+      ker_hamiltonian_restrict_parentChainInteraction_eq_range_reassocTailBoundaryMapES A
+        (R := 2 * p) (K := K) (L := L) (Q := q) (by omega) (by omega) (hKernel (L + q) (by omega))
+    rw [hLq] at hSuffix
+    change ‖(LinearMap.ker (Matrix.toEuclideanLin
+        (parentChainInteraction A (2 * p) N).hamiltonian)).starProjection -
+      (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A (2 * p) N).restrict
+        fun i ↦ i.val + 2 * p ≤ p * M).hamiltonian)).starProjection.comp
+      (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A (2 * p) N).restrict
+        fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ N).hamiltonian)).starProjection‖ ≤ ε
+    rw [hN, ← hKL, hKernel _ (by omega),
       ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A
-        (hKernel _ (by simpa only [hKL] using hpM)), hSuffix]
-    exact hDefect L hLp K q hq
+        (hKernel _ (by omega)), hSuffix]
+    exact hDefect L hL K q hq
 
 /-- For inequivalent primitive blocks, the canonical open-chain gap tends to
 one at sufficiently large even interaction ranges, uniformly over every
@@ -164,7 +145,7 @@ chain length at least the interaction range. This follows from Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(ii) and Section 6, Lemma `commutation` (ii),
 using a sparse grouped interaction and one terminal projection. -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -216,30 +197,24 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
           (reassocTailBoundaryMapES B K L Q).range.starProjection‖ ≤ ε :=
     fun L hL => hDefect L (by omega)
   intro N hN
-  have hM : 2 ≤ N / p := (Nat.le_div_iff_mul_le hp0).2 (by simpa [mul_comm] using hN)
-  have hq : N % p < p := Nat.mod_lt N hp0
-  let F (n : ℕ) : Prop := HasGapAboveKernel (parentChainInteraction B (2 * p) n).hamiltonian (1 - η)
-  change F N
-  suffices hAll : F (p * (N / p) + N % p) by
-    simpa only [Nat.div_add_mod] using hAll
-  change HasGapAboveKernel
-    (parentChainInteraction B (2 * p) (p * (N / p) + N % p)).hamiltonian (1 - η)
-  by_cases hqzero : N % p = 0
-  · rw [hqzero, Nat.add_zero]
-    exact ManyBody.forall_hasEigenvalue_mono (by linarith)
-      (hamiltonian_parentChainInteraction_gap_of_grouped_c3 B (M := N / p) hp0 hε.le hεlt
-        (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 hK hε.le
+  obtain ⟨M, q, hq, rfl⟩ : ∃ M q, q < p ∧ p * M + q = N :=
+    ⟨N / p, N % p, Nat.mod_lt N hp0, Nat.div_add_mod N p⟩
+  have hM : 2 ≤ M := by nlinarith
+  rcases q.eq_zero_or_pos with rfl | hq0
+  · exact ManyBody.forall_hasEigenvalue_mono (by linarith)
+      (hamiltonian_parentChainInteraction_gap_of_grouped_c3 B hp0 hε.le hεlt
+        (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 le_rfl hK hε.le
           (fun K => hD p le_rfl K p)))
   · exact ManyBody.forall_hasEigenvalue_mono hcoefsharp
-      (hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal B hp0 hM
-        (Nat.pos_of_ne_zero hqzero) hq hK hε.le hεlt fun L hL K Q _ => hD L hL K Q)
+      (hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal B hp0 hM hq0 hq hK
+        hε.le hεlt fun L hL K Q _ => hD L hL K Q)
 
 /-- The same near-one bound holds for inequivalent normal blocks without a
 normalization hypothesis. Independent primitive normalization preserves every
 local ground space, and therefore every canonical open-chain interaction.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and Section 6. -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub_of_isNormal
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
     (hDistinct : BlocksNotGaugePhaseEquiv A)

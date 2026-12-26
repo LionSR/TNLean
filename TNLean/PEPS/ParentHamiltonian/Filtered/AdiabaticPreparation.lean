@@ -181,7 +181,7 @@ theorem stagePath_term_eq (Q : CommutingFilters X S) (P : Interaction X T) (α :
 theorem stagePath_sub_mem (Q : CommutingFilters X S) (P : Interaction X T) (α : ℝ) (n : Fin N)
     (s s' : ℝ) : (Q.stagePath P α n s).hamiltonian - (Q.stagePath P α n s').hamiltonian ∈
       supportedOperators X (changingRegion S T n) := by
-  rw [Interaction.hamiltonian, Interaction.hamiltonian, ← Finset.sum_sub_distrib]
+  rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian, ← Finset.sum_sub_distrib]
   refine sum_mem fun e _ ↦ ?_
   by_cases h : n ∈ touching S (T e)
   · have h1 : region S (T e) ⊆ changingRegion S T n :=
@@ -199,7 +199,7 @@ theorem norm_stagePath_sub_le {Q : CommutingFilters X S} {q₀ : ℝ} (hQ : Q.Is
   have h1 : (Q.stagePath P α n s).hamiltonian - (Q.stagePath P α n s').hamiltonian =
       ∑ e with n ∈ touching S (T e),
         ((Q.stagePath P α n s).term e - (Q.stagePath P α n s').term e) := by
-    rw [Interaction.hamiltonian, Interaction.hamiltonian, ← Finset.sum_sub_distrib]
+    rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian, ← Finset.sum_sub_distrib]
     refine (Finset.sum_subset (Finset.subset_univ _) fun e _ he ↦ ?_).symm
     rw [Q.stagePath_term_eq P α n (by simpa using he) s s', sub_self]
   have h0 := hQ.pos
@@ -350,7 +350,7 @@ theorem exists_adiabatic_preparation {α q₀ δ : ℝ} (hα : 0 < α) (hq0 : 0 
             (Q.stagePath P α n 0).term e) := by
       intro s
       classical
-      rw [← map_sub, localizedHamiltonian, Interaction.hamiltonian,
+      rw [← map_sub, localizedHamiltonian, LocalInteraction.hamiltonian,
         ← Finset.sum_filter_add_sum_filter_not Finset.univ (· ∈ localTerms G S T n ρ)]
       have h2 : ∑ e with e ∉ localTerms G S T n ρ, (Q.stagePath P α n s).term e =
           ∑ e with e ∉ localTerms G S T n ρ, (Q.stagePath P α n 0).term e :=

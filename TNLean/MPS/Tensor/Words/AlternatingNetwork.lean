@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor
 import QICLean.Algebra.Kronecker.PiTensorProductPhase
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Alternating open tensor networks
@@ -63,7 +64,6 @@ left bond index.
 Source: arXiv:2502.20257, equation `eq:lemma_equality`, lines 2296--2361. -/
 noncomputable def openAlternatingNetwork
     {n : ℕ} {d : Fin n → ℕ} (D : Fin (n + 1) → ℕ) (p : Fin n → Type*)
-    [∀ i : Fin n, Finite (p i)]
     (A : (i : Fin n) → MPSTensor (d i) (D i.castSucc))
     (B : (i : Fin n) → Matrix (p i × Fin (D i.castSucc)) (Fin (D i.succ)) ℂ)
     (σ : (i : Fin n) → Fin (d i)) (τ : (i : Fin n) → p i) :

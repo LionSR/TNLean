@@ -165,7 +165,7 @@ theorem hamiltonian_eq_far_add_near (P : Interaction X T) (n : I) :
     (Q.parent P).hamiltonian =
       Q.farPart P n + (Q.term n)⁻¹ * Q.nearPart P n * (Q.term n)⁻¹ := by
   classical
-  rw [Interaction.hamiltonian, farPart, nearPart, Finset.mul_sum, Finset.sum_mul,
+  rw [LocalInteraction.hamiltonian, farPart, nearPart, Finset.mul_sum, Finset.sum_mul,
     ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun e ↦ n ∈ touching S (T e)), add_comm]
   exact congrArg₂ (· + ·)
     (Finset.sum_congr rfl fun e he ↦ Q.parent_term_of_notMem P (Finset.mem_filter.mp he).2)

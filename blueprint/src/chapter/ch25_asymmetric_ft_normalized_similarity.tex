@@ -1,9 +1,17 @@
 \section{Normalized split compressions}%
 \label{sec:asym_normalized_similarity}
 
-When a split compression is combined with left-normalization, the unmatched
-zero slots disappear and the compression maps combine into a simultaneous
-similarity.
+A left-normalized tensor leaves no room for unmatched zero slots: a split compression of it is a similarity.
+
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{C}{mps, blue, bond[blue,heavy]}                   % the blocks
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}  % from D_s to D_B
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}    % from D_B to D_s
+    \tndeclare{L}{matrix, taper-left, orange, left[orange,heavy]}   % onto the direct sum of all blocks
+    \tndeclare{R}{matrix, taper-right, orange, right[orange,heavy]}
+    \tndeclare{E}{matrix}
+\end{tntensors}
 
 \begin{definition}[Combined compression matrices]
     \label{def:asym_assembled_compression}
@@ -30,27 +38,30 @@ similarity.
     \leanok
     \uses{thm:asym_multiblock,def:asym_assembled_compression}
     Suppose that a multi-block compression has zero remainder and that
-    $\sum_i(B^i)^\dagger B^i=\id$. Then
-    $\sum_sV_sW_s=\id$, the maps $L$ and $R$ satisfy $LR=\id$ and
-    $RL=\id$, and $LB^iR=\bigoplus_sC_s^i$ for every physical index $i$.
+    $\sum_i(B^i)^\dagger B^i=\id$. Then, for every physical index $i$,
+    \begin{tnmath}
+        \begin{gather*}
+            \sum_s \tn{ V_s & W_s } = \tn{ - } \qquad \tn{ L & R } = \tn{ - : orange, heavy } \qquad \tn{ R & L } = \tn{ - } \\
+            \tn{ L & B : up=i & R } = \bigoplus_s\, \tn{ C_s : up=i }
+        \end{gather*}
+    \end{tnmath}
     In particular, $D_B=\sum_sD_s$ and there are no unmatched zero slots.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_multiblock,prop:asym_split_intertwiners}
-    For $E=\sum_sV_sW_s$, zero remainder and biorthogonality give
-    $B^iE=B^i$, so $B^i(\id-E)=0$. Left-normalization then gives
-    \begin{align}
-        (\id-E)^\dagger(\id-E)
-         & =\sum_i\bigl(B^i(\id-E)\bigr)^\dagger
-        \bigl(B^i(\id-E)\bigr)=0,
-    \end{align}
-    forcing $E=\id$. Biorthogonality of the blocks yields $LR=\id$, while
-    $RL=E=\id$, so $L$ and $R$ are mutually inverse. The sitewise
-    intertwining relations give $W_sB^iV_t=\delta_{st}C_s^i$, which combines
-    into $LB^iR=\bigoplus_sC_s^i$, and the invertibility of $L$ and $R$
-    equates $D_B$ with $\sum_sD_s$, forcing $z=0$ in $D_B=\sum_sD_s+z$.
+    Let $E=\sum_sV_sW_s$. By zero remainder and biorthogonality,
+    \begin{tnmath}
+        \[ \tn{ B & E } = \sum_{s,t} \tn{ V_s & C_s & W_s & V_t & W_t } = \sum_s \tn{ V_s & C_s & W_s } = \tn{ B } \]
+    \end{tnmath}
+    so $B^i(\id-E)=0$, and left-normalization gives
+    $(\id-E)^\dagger(\id-E)=\sum_i\bigl(B^i(\id-E)\bigr)^\dagger B^i(\id-E)=0$. Hence $RL=E=\id$, and
+    biorthogonality is $LR=\id$. The blocks of $LB^iR$ are
+    \begin{tnmath}
+        \[ \tn{ W_s & B & V_t } = \delta_{st}\,\tn{ C_s } \]
+    \end{tnmath}
+    and the invertibility of $L$ and $R$ gives $D_B=\sum_sD_s$, so $z=0$ in $D_B=\sum_sD_s+z$.
 \end{proof}
 
 \begin{corollary}[Faithful stationary asymmetric similarity]
@@ -69,7 +80,6 @@ similarity.
 \begin{proof}
     \leanok
     \uses{thm:asym_stationary_splitting,thm:asym_normalized_split_similarity}
-    Faithful stationary splitting gives a compression with zero
-    remainder. The normalized split-compression theorem then yields
-    the inverse maps, dimension equality, and simultaneous similarity.
+    Lemma~\ref{thm:asym_stationary_splitting} gives a compression with zero remainder, to which
+    Lemma~\ref{thm:asym_normalized_split_similarity} applies.
 \end{proof}

@@ -107,18 +107,18 @@
       "id": "docs/paper-gaps/glm23_klein_h3_circle_coefficients.tex",
       "repo": "QICLean",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "glm23",
       "result": "Section 6.1.2, three-cocycles of ℤ₂ × ℤ₂ with circle coefficients",
       "issue": 8051,
       "prs": {},
-      "title": "The Klein-four cocycle classification is proved with nonzero complex values",
-      "summary": "Nothing is wrong with the paper. The classification of three-cocycles of ℤ<sub>2</sub> × ℤ<sub>2</sub> is proved for values in the nonzero complex numbers, whereas the paper states it for values in the unit circle; the comparison between the two is still open.",
+      "title": "The Klein-four cocycle classification with circle coefficients",
+      "summary": "Nothing is wrong with the paper. The classification of three-cocycles of ℤ<sub>2</sub> × ℤ<sub>2</sub> was first proved for values in the nonzero complex numbers; for a finite group the comparison with circle values is now proved, and with it the paper's statement.",
       "context": "A three-cocycle on the Klein four group ℤ<sub>2</sub> × ℤ<sub>2</sub> = {<i>e</i>,<i>a</i>,<i>b</i>,<i>ab</i>} is a function ω of three group elements that satisfies the cocycle equation. Two three-cocycles are cohomologous when they differ by the coboundary of a function of two group elements. The classes label the anomalies of ℤ<sub>2</sub> × ℤ<sub>2</sub> symmetries by matrix product operators.",
       "claims": "The paper states <i>H</i><sup>3</sup>(ℤ<sub>2</sub> × ℤ<sub>2</sub>, <i>U</i>(1)) ≅ ℤ<sub>2</sub><sup>3</sup>, where <i>U</i>(1) is the unit circle with trivial action, and gives eight explicit representatives. It also states that the three diagonal values ω(<i>g</i>,<i>g</i>,<i>g</i>), <i>g</i> ≠ <i>e</i>, of a normalized cocycle distinguish the classes.",
-      "found": "With values in ℂ<sup>×</sup>, every cocycle is cohomologous to exactly one of the eight representatives through a ℂ<sup>×</sup>-valued two-cochain. Two cocycles are cohomologous exactly when their three invariants ω(<i>g</i>,<i>e</i>,<i>g</i>)ω(<i>g</i>,<i>g</i>,<i>g</i>) agree. For cocycles and coboundaries with values in the circle, the comparison has been made only in degree two, not in degree three.",
+      "found": "With values in ℂ<sup>×</sup>, every cocycle is cohomologous to exactly one of the eight representatives through a ℂ<sup>×</sup>-valued two-cochain. Two cocycles are cohomologous exactly when their three invariants ω(<i>g</i>,<i>e</i>,<i>g</i>)ω(<i>g</i>,<i>g</i>,<i>g</i>) agree. For a finite group the inclusion of the circle in ℂ<sup>×</sup> is an isomorphism on the third cohomology, so the same holds with circle values.",
       "impact": "None expected: for finite groups the two cohomology groups agree.",
-      "plan": "Two routes close the gap. The first checks that, for a circle-valued cocycle, the normalizing two-cochain, the square root used in the gauge and the resulting two-cochain all stay in the circle. The representatives take only the values ±1, and the invariants are unchanged by any coboundary. The second proves <i>H</i><sup>3</sup>(<i>G</i>, <i>U</i>(1)) ≅ <i>H</i><sup>3</sup>(<i>G</i>, ℂ<sup>×</sup>) for every finite <i>G</i> from ℂ<sup>×</sup> ≅ <i>U</i>(1) × ℝ<sub>>0</sub>, using that the uniquely divisible group ℝ<sub>>0</sub> has no cohomology of a finite group in positive degree."
+      "plan": "Proved: <i>H</i><sup>3</sup>(<i>G</i>, <i>U</i>(1)) ≅ <i>H</i><sup>3</sup>(<i>G</i>, ℂ<sup>×</sup>) for every finite <i>G</i>, by averaging the real cocycle log |ω|, and from it the classification with circle values."
     },
     {
       "id": "docs/paper-gaps/glm23_klein_printed_anomaly_scope.tex",

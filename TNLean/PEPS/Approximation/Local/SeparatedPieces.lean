@@ -10,6 +10,7 @@ public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Channel.BoundarySDP.Basic
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Factor the target marginal over separated pieces

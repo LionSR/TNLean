@@ -7,79 +7,48 @@
     \leanok
     \uses{def:physical_ff_regional_truncation}
     Restriction to the bonds internal to $J=[a,b)$ preserves each
-    designated bond support. The corresponding actual parity products
+    designated bond support. The corresponding parity products
     $Q_0,Q_1$ are supported on $J$. More generally, a parity product is
     supported on any common support of its selected terms.
 \end{lemma}
 \begin{proof}
     \leanok
-    Every retained bond $\{i,i+1\}$ is contained in $J$; omitted terms
+    Every retained bond $\{i,i+1\}$ is contained in $J$, and omitted terms
     vanish. Apply the product-support
-    lemma~\cite[``Support of complementary products'']{QICLean2026Blueprint}. No projection,
-    commutation or positivity assumption is needed.
-\end{proof}
-
-\begin{lemma}[Ranks of the two actual parity products]
-    \label{thm:physical_parity_product_cut_rank}
-    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalParityProduct_le_sq,
-        TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalParityProduct_le_one,
-        TNLean.MPS.AreaLaw.sum_operatorSchmidtRank_physicalParityProduct_le}
-    \leanok
-    \uses{thm:physical_regional_parity_support}
-    Let $q\ge1$ and let $h_i$ be arbitrary nearest-neighbour supported
-    operators. At any site cut, each actual parity product has operator
-    Schmidt rank at most $q^2$. The parity not containing the possible
-    crossing bond has rank at most one. Consequently
-    \begin{align*}
-        \operatorname{OSR}(Q_0)+\operatorname{OSR}(Q_1)\le q^2+1.
-    \end{align*}
-\end{lemma}
-\begin{proof}
-    \leanok
-    Follow the actual ordered product up to the cut. Every noncrossing
-    complementary factor has rank at most one. Before the unique possible
-    crossing bond, their product therefore has rank at most one. The
-    crossing complementary factor has rank at most $q^2$, by its two-site
-    support. Every later factor again has rank at most one. The other
-    parity contains no crossing factor. Apply the product inequality
-    at each step. Cuts at the endpoints contain no crossing bond.
+    lemma~\cite[``Support of complementary products'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Corrected cut rank of the actual regional truncation]
     \label{thm:physical_ff_regional_corrected_rank}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_le}
     \leanok
-    \uses{def:physical_ff_regional_truncation,thm:physical_regional_parity_support,thm:physical_parity_product_cut_rank}
-    For arbitrary nearest-neighbour supported operators, the actual
+    \uses{def:physical_ff_regional_truncation}
+    For arbitrary nearest-neighbour supported operators, the
     regional truncated operator satisfies, at every cut,
     \begin{align*}
         \operatorname{OSR}(\widetilde H_J)\le q^2+3.
     \end{align*}
-    This includes empty intervals, endpoint cuts, zero local dimension
-    and the empty chain. It corrects the false additive constant in
-    \cite[Section~6.1]{Arad2016RigorousRG}; the printed $q^2+2$ assertion
-    and its nondegenerate counterexample are recorded in
+    Intervals and chains may be empty, and $q=0$ is allowed. The printed bound
+    $q^2+2$ of
+    \cite[Section~6.1]{Arad2016RigorousRG} is false; its counterexample is recorded in
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Split the actual exterior bond sum into its left, right and possible
-    crossing terms. If no exterior term crosses the cut, combine $2I$
-    with the left sum. These two one-sided terms have total rank at most
-    two. The two actual parity products contribute at most $q^2+1$.
-    Hence their sum has rank at most $q^2+3$.
-
-    If an exterior bond crosses, $J$ lies entirely on one side of that
-    cut. Both actual parity complements can be combined with that side's
-    exterior sum. The two one-sided sums contribute at most two and the
-    crossing bond at most $q^2$, giving the stronger $q^2+2$ bound in this
-    case. No decomposition or rank estimate is assumed: each piece is
-    the corresponding actual bond sum or parity product.
-
-    For $q=0$ on a nonempty chain the configuration space is empty and
-    every matrix vanishes. On the empty chain the original sum vanishes
-    and both parity products are the identity, so $\widetilde H_J=0$.
+    \uses{def:alvv_ff_chain_operators,thm:alvv_ff_corrected_rank}
+    For $q\ge1$, $\widetilde H_J$ is the regional replacement of the even
+    and odd bonds of $\lbrack a,b-1)$
+    (Definition~\ref{def:alvv_ff_chain_operators}), so
+    Theorem~\ref{thm:alvv_ff_corrected_rank} applies. For $q=0$ there is at
+    most one configuration, so $\widetilde H_J$ is a multiple of the
+    identity and has rank at most one.
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{p}{gate, yellow}
+    \tndeclare{S}{gate, orange, right}
+    \tndeclare{S'}{gate, orange, left}
+\end{tntensors}
 
 \begin{definition}[Eight-qubit frustration-free rank counterexample]
     \label{def:physical_ff_rank_counterexample}
@@ -141,7 +110,14 @@
     On $J=[1,7)$, the even regional parity product is
     $Q_0 = (I-h_4)(I-h_2) = p_2 p_3 p_4 p_5$. The diagonal projections
     $h_0$, $I-Q_0$, and $h_6$ act on the disjoint site blocks $\{0,1\}$,
-    $\{2,3,4,5\}$, and $\{6,7\}$ covering the whole chain, so every
+    $\{2,3,4,5\}$, and $\{6,7\}$ covering the whole chain,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..8 \\
+                J : region, blue, label=below \on (2,1)..(7,1) \\
+                h_0 : span, label=above \on (1,2)..(2,2) \\ I-Q_0 : span, label=above \on (3,2)..(6,2) \\
+                h_6 : span, label=above \on (7,2)..(8,2) \\ I-Q_1 : span, label=above \on (2,3)..(7,3) }, \]
+    \end{tnmath}
+    so every
     computational basis state other than $|0^8\rangle$ is penalized by at
     least one of them, yielding
     \begin{align*}
@@ -172,20 +148,20 @@
     \begin{align*}
         \operatorname{OSR}(\widetilde H_J) = 7 = 2^2 + 3.
     \end{align*}
-    Consequently, there exists a frustration-free eight-qubit ($q=2$)
-    nearest-neighbour chain whose bond terms are nonzero orthogonal
-    projections of operator norm one, with unique ground state and exact
-    spectral gap one both before and after regional truncation on
-    $J=[1,7)$, whose truncated Hamiltonian has operator Schmidt rank
-    strictly greater than $q^2+2=6$ across the cut $[0,4)$. In
-    particular, Lemma~\ref{thm:physical_ff_regional_corrected_rank} is
-    sharp and the printed $q^2+2$ bound in
-    \cite[Section~6.1]{Arad2016RigorousRG} is false
+    So the bound of Lemma~\ref{thm:physical_ff_regional_corrected_rank} is attained,
+    and the bound $q^2+2=6$ of
+    \cite[Section~6.1]{Arad2016RigorousRG} fails, for a frustration-free chain of
+    nonzero orthogonal projections with unique ground state and spectral gap one both
+    before and after the truncation
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:physical_ff_rank_counterexample_spectrum, thm:physical_ff_regional_corrected_rank}
+    Expanding $I-h_3$ in four products of single-site matrices writes
+    $\widetilde H_J$ as a sum of seven tensor products, with linearly independent left
+    factors and linearly independent right factors.
+
     The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
     Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
     bound, split the eight-qubit configuration space across the cut
@@ -201,8 +177,16 @@
         I - h_3 = \tfrac{1}{4}\bigl(3I\otimes I + X\otimes X
         - W\otimes W + Z\otimes Z\bigr)
     \end{align*}
-    into $Q_1=(I-h_5)(I-h_3)(I-h_1)$ yields the exact seven-term
-    bipartite decomposition
+    into $Q_1=(I-h_5)(I-h_3)(I-h_1)$ puts four of the seven terms on one bond across the cut.
+    Let this bond carry $\sigma\in\{I,X,W,Z\}$, let $S'$ have the value $\sigma$, and let $S$ have the
+    values $\tfrac34I,\tfrac14X,-\tfrac14W,\tfrac14Z$. Then
+    \begin{tnmath}
+        \begin{align*}
+            Q_0 & = \tn{ | & | & p & p & p & p & | & | \\ : cut \on (4.5,.4)..(4.5,1.6) }, \\
+            Q_1 & = \tn{ | & p & p & S & S' & p & p & | \\ : cut \on (4.5,.4)..(4.5,1.6) }.
+        \end{align*}
+    \end{tnmath}
+    This yields the exact seven-term bipartite decomposition
     \begin{align*}
         \widetilde H_J
          & = -\tfrac{3}{4}E_{L,I}\otimes E_{R,I}
@@ -228,10 +212,7 @@
     $(2,2)$, $(4,4)$, $(1,1)$ forces every coefficient to vanish. Since
     all seven scalar coefficients in the decomposition are nonzero, both
     the scaled left family and the right family are linearly independent
-    over $\mathbb{C}$. Extending each coordinate functional of the left
-    basis to the left matrix algebra places every right factor in the
-    image of the operator-Schmidt map, so
-    $\operatorname{OSR}(\widetilde H_J)\ge 7$. Combining exact rank seven
-    with Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum} gives
-    the existential refutation.
+    over $\mathbb{C}$. Hence $\operatorname{OSR}(\widetilde H_J)=7$. The spectral
+    properties of the example are
+    Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum}.
 \end{proof}

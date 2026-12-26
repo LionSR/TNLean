@@ -40,7 +40,7 @@ variable {α : Type*} {D : ℕ}
 
 /-- The invariant-projector closure condition of arXiv:1606.00608, lines
 253--254: every left-invariant orthogonal projection is also right-invariant. -/
-def HasInvariantProjectorClosure {β : Type*} [Fintype β] [DecidableEq β]
+def HasInvariantProjectorClosure {β : Type*} [Fintype β]
     (A : MPTensor α β) : Prop :=
   ∀ P : Matrix β β ℂ,
     IsOrthogonalProjection P →

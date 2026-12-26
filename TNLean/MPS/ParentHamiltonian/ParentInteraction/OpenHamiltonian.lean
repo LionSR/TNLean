@@ -11,6 +11,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.Algebra.ReducedProjectionSumGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 
@@ -174,21 +175,23 @@ theorem posSemidef_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : 
   Matrix.nonneg_iff_posSemidef.mp (ManyBody.Interaction.ofPlaceAlong_term_nonneg _
     (fun _ ↦ Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) i)
 
-/-- Every term of the parent interaction on the open chain is an orthogonal projection. -/
-theorem isStarProjection_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : ℕ)
-    (i : Fin (N + 1 - L)) : IsStarProjection ((parentChainInteraction A L N).term i) := by
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- Every translate of an orthogonal projection along the open chain is an orthogonal
+projection. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_chainTranslates_term {L N : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P) (i : Fin (N + 1 - L)) :
+    IsStarProjection ((ManyBody.Interaction.chainTranslates L N P).term i) := by
   rw [ManyBody.Interaction.ofPlaceAlong_term]
   refine ⟨?_, ?_⟩
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
 
-/-- Two terms of the parent interaction on the open chain whose windows are ordered and do not
-meet commute. -/
-theorem commute_parentChainInteraction_term_of_add_le (A : MPTensor α (Fin D)) {L N : ℕ}
-    {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
-    Commute ((parentChainInteraction A L N).term i) ((parentChainInteraction A L N).term j) := by
+/-- Two translates of a matrix along the open chain whose windows are ordered and do not meet
+commute. -/
+theorem _root_.ManyBody.Interaction.commute_chainTranslates_term_of_add_le {L N : ℕ}
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
+    Commute ((ManyBody.Interaction.chainTranslates L N h).term i)
+      ((ManyBody.Interaction.chainTranslates L N h).term j) := by
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   rw [ManyBody.map_chainWindow, ManyBody.mem_interval] at hki hkj
@@ -200,7 +203,7 @@ theorem posSemidef_hamiltonian_restrict_parentChainInteraction (A : MPTensor α 
     (p : Fin (N + 1 - L) → Prop) [DecidablePred p] :
     ((parentChainInteraction A L N).restrict p).hamiltonian.PosSemidef :=
   ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-    ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+    ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
       (posSemidef_parentChainInteraction_term A L N i)
 
 /-- The Hamiltonian of the parent interaction on the open chain is positive semidefinite. -/
@@ -246,7 +249,7 @@ theorem map_groundSpace_le_ker_hamiltonian_parentChainInteraction (A : MPTensor 
   rw [mem_map_groundSpace_iff, groundSpace, LinearMap.mem_range] at hv
   obtain ⟨X, hX⟩ := hv
   rw [LinearMap.mem_ker, Matrix.toLpLin_apply, WithLp.toLp_eq_zero,
-    ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+    ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
   refine Finset.sum_eq_zero fun i _ ↦ (parentChainInteraction_term_mulVec_eq_zero_iff A i _).mpr
     fun τ ↦ ?_
   have := contiguousRestrictₗ_groundSpaceMap_mem_groundSpace (A := A)
@@ -257,7 +260,7 @@ theorem map_groundSpace_le_ker_hamiltonian_parentChainInteraction (A : MPTensor 
 length-\((L_0+1)\) parent interaction on the open chain lies in the open MPS boundary-condition
 space. Nachtergaele, arXiv:cond-mat/9410110, equations (3.12)--(3.16). -/
 theorem ker_hamiltonian_parentChainInteraction_le_map_groundSpace_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian) ≤
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
@@ -270,7 +273,7 @@ theorem ker_hamiltonian_parentChainInteraction_le_map_groundSpace_of_isNBlkInjec
 open chain is exactly the open MPS boundary-condition space. Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.12)--(3.16). -/
 theorem ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
@@ -284,7 +287,7 @@ arXiv:cond-mat/9410110, lines 1484--1486, 1505--1510, 1545--1558; Pérez-García
 Wolf--Cirac, arXiv:quant-ph/0608197, lines 1211--1233; arXiv:2011.12127, line 1174 (a lower
 bound; the theorem is sharper than the review's statement). -/
 theorem finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     Module.finrank ℂ (LinearMap.ker
       (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian)) = D ^ 2 := by
@@ -292,15 +295,33 @@ theorem finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective
   exact map_groundSpace_finrank_eq_of_isNBlkInjective
     (Kraus.isNBlkInjective_of_le hL₀ hInj (by omega))
 
-/-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
-parent interaction itself: the only window is the whole chain. -/
-theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
-    (parentChainInteraction A L L).hamiltonian = LinearMap.toMatrix' (parentInteraction A L) := by
+/-- An orthogonal projection whose kernel is the local ground space of `A` is the parent
+interaction of `A`. -/
+theorem eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff (A : MPTensor α (Fin D)) {L : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P)
+    (hA : ∀ v, P *ᵥ v = 0 ↔ v ∈ groundSpace A L) :
+    P = LinearMap.toMatrix' (parentInteraction A L) := by
+  refine hP.eq_of_mulVec_eq_zero_iff
+    (isStarProjection_toMatrix'_parentInteraction A L) fun v ↦ ?_
+  have h := toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff A L (WithLp.toLp 2 v)
+  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero, mem_map_groundSpace_iff] at h
+  exact (hA v).trans h.symm
+
+/-- On a chain of `L` sites the only translate of a matrix on `L` sites is the matrix itself. -/
+theorem hamiltonian_chainTranslates_self {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) :
+    (ManyBody.Interaction.chainTranslates L L h).hamiltonian = h := by
   rw [ManyBody.Interaction.hamiltonian_chainTranslates_eq_sum_range, Nat.add_sub_cancel_left,
     Finset.sum_range_one, dite_eq_left (by omega)]
   have hw : ManyBody.chainWindow (N := L) (k := L) 0 (by omega) = Function.Embedding.refl _ :=
     Function.Embedding.ext fun j ↦ Fin.ext (by simp)
   rw [hw, ManyBody.placeAlong_refl]
+
+/-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
+parent interaction itself: the only window is the whole chain. -/
+theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
+    (parentChainInteraction A L L).hamiltonian = LinearMap.toMatrix' (parentInteraction A L) :=
+  hamiltonian_chainTranslates_self _
 
 /-- The open-chain parent Hamiltonian has unit gap at the first full-window volume: every
 eigenvalue is `0` or at least `1`. This is \(γ_{l+1} = 1\) in Nachtergaele,
@@ -328,7 +349,7 @@ theorem parentChainInteraction_C1 (A : MPTensor α (Fin D)) {L l : ℕ} (hLl : L
         ((l - L + 1 : ℕ) : ℂ) • (parentChainInteraction A L N).hamiltonian :=
   ⟨Finset.sum_nonneg fun _ _ ↦ Matrix.nonneg_iff_posSemidef.mpr
       (ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-        ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+        ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
           (posSemidef_parentChainInteraction_term A L N i)),
     ManyBody.Interaction.sum_hamiltonian_restrict_chainTranslates_le hLl
       (Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) N⟩
@@ -352,7 +373,7 @@ assumption is explicit; no injectivity is assumed. Source: Nachtergaele, arXiv:c
 equations (3.10)--(3.13), Lemma existenceinteraction; PGVWC07, arXiv:quant-ph/0608197,
 Theorem 12. -/
 theorem ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_restriction_intersection
-    [Nonempty α] (A : MPTensor α (Fin D)) {R N : ℕ} (hR : 0 < R) (hRN : R ≤ N)
+    (A : MPTensor α (Fin D)) {R N : ℕ} (hR : 0 < R) (hRN : R ≤ N)
     (hStep : ∀ M, R ≤ M →
       ((⨅ b, (groundSpace A M).comap (restrictLastₗ b)) ⊓
         ⨅ a, (groundSpace A M).comap (restrictFirstₗ a)) = groundSpace A (M + 1)) :
@@ -371,7 +392,7 @@ Hamiltonian of the parent interaction on the open chain has, for every range, th
 boundary-condition space as its kernel. Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma
 existenceinteraction and equations (3.10)--(3.13). -/
 theorem exists_ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_eventually_intersection
-    [Nonempty α] (A : MPTensor α (Fin D))
+    (A : MPTensor α (Fin D))
     (hStep : ∀ᶠ n in atTop,
       ((⨅ b, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
         ⨅ a, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) = groundSpace A (n + 2)) :

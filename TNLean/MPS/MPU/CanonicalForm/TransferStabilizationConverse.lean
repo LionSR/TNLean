@@ -234,19 +234,6 @@ noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     ρ_trace := hρtrace
     ρ_fixed := hρfix }, rfl⟩
 
-/-- The positive-power stabilization factor gives canonical form II for the
-original tensor. The resulting presentation records the supplied matrix.
-
-Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355. -/
-noncomputable def IsMPU.canonicalFormIIOfTransferPower
-    (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
-    (hρtrace : Matrix.trace ρ = 1) (J : ℕ) (hJ : 0 < J)
-    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
-      Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
-    IsMPUCanonicalFormII U :=
-  (hU.canonicalFormIIOfTransferPowerWithRho ρ hρpd hρdiag hρtrace J hJ hpower).val
-
 /-- A supplied positive diagonal fixed-pair power for a nonempty MPU has
 trace-one weight, including when the supplied exponent is zero or one.
 

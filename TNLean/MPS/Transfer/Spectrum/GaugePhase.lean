@@ -35,17 +35,12 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 
 omit [Fintype α] in
 /-- If `B i = ζ • (X * A i * X⁻¹)` then `mpv B σ = ζ^N * mpv A σ`. -/
-theorem mpv_eq_pow_mul_of_gaugePhase
-    (A B : MPTensor α (Fin D))
-    (X : GL (Fin D) ℂ) (ζ : ℂ)
-    (hX :
-      ∀ i : α,
-        B i =
-          ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-            ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
+theorem mpv_eq_pow_mul_of_gaugePhase {β : Type*} [Fintype β] [DecidableEq β]
+    (A B : MPTensor α β) (X : GL β ℂ) (ζ : ℂ)
+    (hX : ∀ i : α, B i = ζ • ((X : Matrix β β ℂ) * A i * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ))) :
     ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ := by
   intro N σ
-  rw [mpv, coeff, evalWord_gaugePhase X ζ hX, Matrix.trace_smul, Kraus.trace_conj_eq,
+  rw [mpv, coeff, evalWord_gaugePhase X ζ hX, Matrix.trace_smul, Matrix.trace_units_conj,
     List.length_ofFn, smul_eq_mul, mpv, coeff]
 
 omit [Fintype α] in
@@ -103,8 +98,6 @@ theorem norm_eq_one_of_mpv_eq_pow_mul
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg ζ) two_ne_zero).1 hsq
 
 section OverlapGauge
-
-variable [NeZero D]
 
 /-! ## Gauge-phase equivalence from unit-modulus overlap -/
 

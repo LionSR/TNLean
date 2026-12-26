@@ -26,8 +26,6 @@ import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Pure canonical string order: unified equivalences and projective Theorem 1
@@ -53,10 +51,10 @@ with no one-site injectivity assumption:
   existential projective `D²`-site Theorem 1 (arXiv:0802.0447, lines 278–296,
   dropping the one-site letter-trace condition `tr(V Λ A_n A_m†) ≠ 0`) and
   its equivalence with Theorem 2 over nonscalar unitaries `u ∉ ℂ·I`.
-* `MPSTensor.hasStringOrder_of_symmetric_pureCanonical` and
-  `MPSTensor.hasStringOrder_iff_of_symmetric_pureCanonical` (together with
-  their normal-tensor specializations) lift string-order universality off
-  one-site injectivity.
+* `MPSTensor.hasStringOrder_of_symmetric_pureCanonical` and its normal-tensor
+  form `MPSTensor.hasStringOrder_of_symmetric_normal` show that every on-site
+  symmetry has string order, whatever its cocycle class, so the existence of
+  string order does not separate SPT phases.
 
 ## References
 
@@ -239,7 +237,7 @@ theorem IsPureCanonical.exists_leftBoundary_traceAdjoint_eq
   obtain ⟨x, hx⟩ := exists_physicalObservableTransfer_trace_eq A h.isNormal
     Λ h.posDef.isUnit h.adjoint_fixed X
   have hAdj : Matrix.traceAdjointMap (physicalObservableTransfer A (D ^ 2) x) Λ = Λ * X :=
-    Matrix.eq_of_forall_trace_mul_eq fun Z => by
+    Matrix.ext_iff_trace_mul_right.mpr fun Z => by
       rw [Matrix.trace_traceAdjointMap_mul, hx Z]
   have hΛinv : Λ⁻¹ * Λ = 1 :=
     Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).mp h.posDef.isUnit)
@@ -304,7 +302,7 @@ theorem IsPureCanonical.virtualBoundary_pos_limit_of_uniform_lower_bound
       Tendsto (fun N : ℕ => ‖stringOrderBoundaryParam A u Λ X Y N‖) atTop (nhds s) := by
   have := h.neZero
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu
+    A Λ h.posDef h.adjoint_fixed h.unital h.simple_peripheral u hu
   have hRad : spectralRadius ℂ
       (Module.End.toContinuousLinearMap Mat (twistedTransferMap A u)) = 1 := by
     apply le_antisymm hSpect.1
@@ -335,7 +333,7 @@ theorem IsPureCanonical.virtualBoundary_nondecay_tfae
     ] := by
   have := h.neZero
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu
+    A Λ h.posDef h.adjoint_fixed h.unital h.simple_peripheral u hu
   tfae_have 1 → 2 := fun ⟨X, Y, c, hc, hBound⟩ =>
     let ⟨s, hs, hlim⟩ := h.virtualBoundary_pos_limit_of_uniform_lower_bound hu hc hBound
     ⟨X, Y, s, hs, hlim⟩
@@ -360,8 +358,7 @@ section FixedTwistEquivalence
 
 /-- Under `IsPureCanonical`, unit twisted spectral radius is equivalent to
 existence of a nonzero peripheral eigenmatrix of `ℰ_u`, and to existence of
-a unitary peripheral eigenmatrix (lifting `localSymmetry_iff_spectralRadius_one`
-off one-site injectivity). Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
+a unitary peripheral eigenmatrix. Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_peripheral_eigen
     {A : MPSTensor d D} {Λ : Mat} (h : IsPureCanonical A Λ)
     {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1) :
@@ -371,7 +368,7 @@ theorem IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_periphe
         V ≠ 0 ∧ ‖μ‖ = 1 ∧ twistedTransferMap A u V = μ • V := by
   have := h.neZero
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu
+    A Λ h.posDef h.adjoint_fixed h.unital h.simple_peripheral u hu
   constructor
   · intro hRad
     obtain ⟨V, μ, hV, _, hμ, _, hInter⟩ := hSpect.2.1.mp hRad
@@ -425,7 +422,7 @@ theorem IsPureCanonical.stringOrder_tfae
     ] := by
   have := h.neZero
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu
+    A Λ h.posDef h.adjoint_fixed h.unital h.simple_peripheral u hu
   tfae_have 5 → 2 := fun hRad =>
     pureCanonical_exists_isHermitian_physicalStringProductOrder
       A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu hRad
@@ -439,19 +436,13 @@ theorem IsPureCanonical.stringOrder_tfae
     exact hs.ne' (by simpa only [norm_zero] using tendsto_nhds_unique hlim hzero)
   tfae_have 5 ↔ 4 := hSpect.2.1
   tfae_have 4 → 1 := hasStringOrder_of_localSymmetry A u Λ h.trace_eq_one h.unital
-  tfae_have 1 → 5 := fun hSO => by
-    obtain ⟨X, Y, hnot0⟩ := not_tendsto_zero_of_hasStringOrder A u Λ hSO
-    apply le_antisymm hSpect.1
-    by_contra hlt
-    exact hnot0 (stringOrderBoundaryParam_tendsto_zero_of_spectralRadius_lt_one
-      A u Λ X Y (lt_of_not_ge hlt))
+  tfae_have 1 → 5 := fun hSO => hSO.twistedTransfer_spectralRadius_eq_one hu h.unital
   tfae_have 6 ↔ 5 := stationaryBlockDensity_invariant_iff_spectralRadius_eq_one
     A Λ h.posDef h.trace_eq_one h.adjoint_fixed h.unital h.simple_peripheral u hu
   tfae_finish
 
 /-- Virtual-boundary nondecay is equivalent to virtual local covariance under
-`IsPureCanonical`, lifting `stringOrder_iff_localSymmetry` off one-site
-injectivity. Source: arXiv:0802.0447, Lemma 1. -/
+`IsPureCanonical`. Source: arXiv:0802.0447, Lemma 1. -/
 theorem IsPureCanonical.stringOrder_iff_localSymmetry
     {A : MPSTensor d D} {Λ : Mat} (h : IsPureCanonical A Λ)
     {u : Matrix (Fin d) (Fin d) ℂ} (hu : u * uᴴ = 1) :
@@ -489,8 +480,7 @@ theorem IsPureCanonical.stringOrder_iff_stationaryBlockDensity_invariant
   (h.stringOrder_tfae hu).out 1 6
 
 /-- Under `IsPureCanonical`, virtual local covariance is equivalent to existence
-of a unitary peripheral eigenmatrix of `ℰ_u`, lifting
-`localSymmetry_iff_spectralRadius_one` off one-site injectivity.
+of a unitary peripheral eigenmatrix of `ℰ_u`.
 Source: arXiv:0802.0447, Lemma 1. -/
 theorem IsPureCanonical.localSymmetry_iff_exists_unitary_peripheral_eigen
     {A : MPSTensor d D} {Λ : Mat} (h : IsPureCanonical A Λ)
@@ -670,8 +660,7 @@ theorem IsPureCanonical.spectralRadius_eq_one_of_eventually_mpv_rotatePhysical_e
 /-- For a pure canonical MPS with a unitary on-site symmetry representation,
 `HasStringOrder` (and hence all six fixed-twist conditions of
 `IsPureCanonical.stringOrder_tfae`) holds for every element of the symmetry
-monoid, lifting `hasStringOrder_of_symmetric_injective` off one-site
-injectivity. -/
+monoid. -/
 theorem hasStringOrder_of_symmetric_pureCanonical
     {G : Type*} [Monoid G] (A : MPSTensor d D) (Λ : Mat)
     (hPure : IsPureCanonical A Λ)
@@ -688,26 +677,7 @@ theorem hasStringOrder_of_symmetric_pureCanonical
         exact (hSymm g L σ).symm⟩
   exact ((hPure.stringOrder_tfae (hUnitary g)).out 1 5).mpr hRad
 
-/-- String-order existence agrees for any two pure canonical symmetric tensors
-under the same unitary on-site representation (even with distinct bond
-dimensions), lifting `hasStringOrder_iff_of_symmetric_injective` off one-site
-injectivity. -/
-theorem hasStringOrder_iff_of_symmetric_pureCanonical
-    {G : Type*} [Monoid G] {D_A D_B : ℕ}
-    (A : MPSTensor d D_A) (B : MPSTensor d D_B)
-    (Λ_A : Matrix (Fin D_A) (Fin D_A) ℂ) (Λ_B : Matrix (Fin D_B) (Fin D_B) ℂ)
-    (hPureA : IsPureCanonical A Λ_A) (hPureB : IsPureCanonical B Λ_B)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ)
-    (hUnitary : ∀ g : G, U g * (U g)ᴴ = 1)
-    (hSymmA : IsOnSiteSymmetric A U) (hSymmB : IsOnSiteSymmetric B U) :
-    ∀ g : G, HasStringOrder A (U g) Λ_A ↔ HasStringOrder B (U g) Λ_B := fun g =>
-  iff_of_true
-    (hasStringOrder_of_symmetric_pureCanonical A Λ_A hPureA U hSymmA hUnitary g)
-    (hasStringOrder_of_symmetric_pureCanonical B Λ_B hPureB U hSymmB hUnitary g)
-
-/-- Normal-tensor specialization of `hasStringOrder_of_symmetric_pureCanonical`,
-directly lifting `hasStringOrder_of_symmetric_injective` from `Kraus.IsInjective`
-to `Kraus.IsNormal`. -/
+/-- Normal-tensor form of `hasStringOrder_of_symmetric_pureCanonical`. -/
 theorem hasStringOrder_of_symmetric_normal
     {G : Type*} [Monoid G] (A : MPSTensor d D) (hA : Kraus.IsNormal A)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
@@ -719,28 +689,6 @@ theorem hasStringOrder_of_symmetric_normal
     HasStringOrder A (U g) Λ :=
   hasStringOrder_of_symmetric_pureCanonical A Λ
     (IsPureCanonical.of_isNormal A Λ hΛpos hΛtr hΛfix hNorm hA) U hSymm hUnitary g
-
-/-- Normal-tensor specialization of `hasStringOrder_iff_of_symmetric_pureCanonical`,
-directly lifting `hasStringOrder_iff_of_symmetric_injective` from
-`Kraus.IsInjective` to `Kraus.IsNormal`. -/
-theorem hasStringOrder_iff_of_symmetric_normal
-    {G : Type*} [Monoid G] {D_A D_B : ℕ}
-    (A : MPSTensor d D_A) (B : MPSTensor d D_B)
-    (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ)
-    (hUnitary : ∀ g : G, U g * (U g)ᴴ = 1)
-    (hSymmA : IsOnSiteSymmetric A U) (hSymmB : IsOnSiteSymmetric B U)
-    (Λ_A : Matrix (Fin D_A) (Fin D_A) ℂ) (Λ_B : Matrix (Fin D_B) (Fin D_B) ℂ)
-    (hΛApos : Λ_A.PosDef) (hΛBpos : Λ_B.PosDef)
-    (hΛAtr : Matrix.trace Λ_A = 1) (hΛBtr : Matrix.trace Λ_B = 1)
-    (hΛAfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ_A = Λ_A)
-    (hΛBfix : Kraus.mapLM (fun i => (B i)ᴴ) Λ_B = Λ_B)
-    (hNormA : Kraus.mapLM A 1 = 1) (hNormB : Kraus.mapLM B 1 = 1) :
-    ∀ g : G, HasStringOrder A (U g) Λ_A ↔ HasStringOrder B (U g) Λ_B :=
-  hasStringOrder_iff_of_symmetric_pureCanonical A B Λ_A Λ_B
-    (IsPureCanonical.of_isNormal A Λ_A hΛApos hΛAtr hΛAfix hNormA hA)
-    (IsPureCanonical.of_isNormal B Λ_B hΛBpos hΛBtr hΛBfix hNormB hB)
-    U hUnitary hSymmA hSymmB
 
 end OnSiteSymmetryUniversality
 

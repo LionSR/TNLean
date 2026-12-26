@@ -6,10 +6,19 @@
 \section{The restoring operator of the amplification}
 
 In \cite[Section~10]{OpenAI2026AreaLaw}, the proof of the amplification
-proposition constructs a restoring operator from the typical projections and
-establishes three estimates before introducing the constraint products. This
-section proves those three estimates for the ground state.
+proposition builds a restoring operator from the typical projections and
+establishes three estimates before introducing the constraint products. They are
+proved here for the ground state.
 
+\begin{tntensors}
+    \tndeclare{\Omega,\omega}{block, gray, wide=3}
+    \tndeclare{\kappa,\theta}{block, green, wide=2}
+    \tndeclare{Q}{gate, blue, wide=2}
+    \tndeclare{T_Y}{gate, orange}
+    \tndeclare{P_X}{gate, red}
+    \tndefine{\ketup}{|0\rangle : up, left=none, right=none}
+    \tndefine{\bradown}{\langle0| : down, left=none, right=none}
+\end{tntensors}
 Throughout, $\Omega$ is a unit vector on a finite induced lattice domain
 $\Lambda$ with $q$ levels per site, $X,Y\subseteq\Lambda$ are disjoint,
 $S_0=X\cup Y$, and $Z'=\Lambda\setminus S_0$. For a width $w$, write
@@ -18,19 +27,20 @@ Definition~\ref{def:al_amp_typical_projection}. Write
 $\rho_X=\sum_xp_x|x\rangle\langle x|$ in a full orthonormal eigenbasis
 $\{|x\rangle\}$, and call $x$ selected when $|x\rangle$ lies in the range
 of $P_X$. Append two auxiliary systems $s',e'$, each a copy of the state space
-on $X$ with a fixed unit reference vector $|0\rangle$. Define the restoring
-operator $R_0$ on $s',X,Y$ and the column operator $B_0$ on $s',e',X,Y$ by
-\begin{align*}
-    R_0 & =\sum_{x\ \mathrm{selected}}p_x^{-1/2}
-    |x\rangle\langle0|_{s'}\otimes
-    Q\bigl(|x\rangle\langle0|_X\otimes T_Y\bigr),          \\
-    B_0 & =\sum_{x\ \mathrm{selected}}\ \sum_{y}p_x^{-1/2}
-    |x\rangle\langle0|_{s'}\otimes|y\rangle\langle0|_{e'}\otimes
-    Q\bigl(|x\rangle\langle y|_X\otimes T_Y\bigr),
-\end{align*}
-where $y$ runs over the full eigenbasis. Let $\phi$ be $\Omega$ with $X$
+on $X$ with a fixed unit reference vector $|0\rangle$. With
+$\kappa=\sum_{x\ \mathrm{selected}}p_x^{-1/2}|x\rangle_{s'}|x\rangle_X$, define the restoring
+operator $R_0$ on $s',X,Y$ and the column operator $B_0$ on $s',e',X,Y$, read
+from below upwards, by
+\begin{tnmath}
+    \[ R_0 = \tn[up={s',X,Y},down={s',X,Y}]{ | & Q & \\ \kappa & & T_Y \\ \bradown & \bradown & | }\,,\qquad
+        B_0 = \tn[up={e',s',X,Y},down={X,s',e',Y}]{ | & | & Q & \\ | & \kappa & & T_Y \\ | & \bradown & \bradown & | }\,, \]
+\end{tnmath}
+where the wire from $X$ to $e'$ is $\sum_y|y\rangle_{e'}\langle y|_X$ over the full eigenbasis. Let $\phi$ be $\Omega$ with $X$
 relabelled as $e'$ and $|0\rangle$ tensored on $X$ and $s'$, and let
-$\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
+$\eta=\Omega\otimes\theta$ with $\theta=\sum_x\sqrt{p_x}|x\rangle_{e'}|x\rangle_{s'}$. Then
+\begin{tnmath}
+    \[ R_0\phi = \tn[up={s',X,Y,Z',e'}]{ | & Q & & | & | \\ | & | & T_Y & | & | \\ \kappa & & \Omega & & }\,. \]
+\end{tnmath}
 
 \begin{definition}[Coordinates of the restoring operator]
     \label{def:al_amp_restoring_coordinates}
@@ -40,8 +50,10 @@ $\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
     \uses{def:al_amp_typical_projection}
     Decompose the configuration space of $\Lambda$ as the product of the
     configuration spaces of $X$, $Y$, and $Z'$, and express the factor on $X$
-    in the eigenbasis $\{|x\rangle\}$ of $\rho_X$. In these coordinates,
-    $\Omega$ and $Q$ determine $R_0$, $B_0$, $\phi$, and $\eta$.
+    in the eigenbasis $\{|x\rangle\}$ of $\rho_X$. With $U$ the unitary whose columns are the
+    vectors $|x\rangle$, the ground state and the projection $Q$ become
+    $(U^\dagger\otimes I_Y\otimes I_{Z'})\Omega$ and
+    $(U^\dagger\otimes I_Y)\,Q\,(U\otimes I_Y)$.
 \end{definition}
 
 \begin{lemma}[Mutual information of the collar]
@@ -75,11 +87,9 @@ $\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_amp_typical_projection_cut}
-    Both $Q$ and $T_Y$ are spectral projections of the corresponding reduced
-    states. Every eigenvalue selected by $Q$ is at least
-    $\mathrm e^{-S_\Omega(S_0)-w}$, and every eigenvalue selected by $T_Y$ is
-    at most $\mathrm e^{-S_\Omega(Y)+w}$. Both operator inequalities hold
-    eigenvalue by eigenvalue in a common eigenbasis.
+    Every eigenvalue of $\rho_{S_0}$ selected by $Q$ is at least
+    $\mathrm e^{-S_\Omega(S_0)-w}$, and every eigenvalue of $\rho_Y$ selected by $T_Y$ is
+    at most $\mathrm e^{-S_\Omega(Y)+w}$. Compare in the eigenbases.
 \end{proof}
 
 \begin{lemma}[Action of the three typical projections on the ground state]
@@ -125,8 +135,15 @@ $\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
     $\|P_\Omega R_0\phi\|$, set
     $M_X=\operatorname{tr}_Y[(I_X\otimes T_Y)\rho_{S_0}Q]$; since $Q$ commutes
     with $\rho_{S_0}$, we have $0\le M_X\le\rho_X$, and $\rho_X$ is diagonal in
-    the basis $\{|x\rangle\}$. The adjoint error bound follows by inserting
-    $P_X$, $T_Y$, and $Q$ in turn on $\Omega$ and applying
+    the basis $\{|x\rangle\}$. For the adjoint error bound, the contraction of $\bar\kappa$ with
+    $\theta$ over $s'$ is $P_X$ read from $X$ to $e'$, so for every vector $\omega$ on $\Lambda$
+    \begin{tnmath}
+        \[ R_0^\dagger(\omega\otimes\theta) = \tn[up={e',s',X,Y,Z'}]{ | & \ketup & \ketup & | & | \\ | & \bar\kappa & & T_Y & | \\ | & | & Q & & | \\ \theta & & \omega & & }
+            = |0\rangle_{s'}|0\rangle_X\otimes\tn[up={e',Y,Z'}]{ P_X & T_Y & | \\ Q & & | \\ \omega & & }\,. \]
+    \end{tnmath}
+    Put $\omega=(L')^\dagger\Omega$. The right-hand side is a contraction applied to $\omega$, and
+    without the three projections it is $\phi$ for $\omega=\Omega$. Insert
+    $P_X$, $T_Y$, and $Q$ in turn on $\Omega$ and apply
     Lemma~\ref{thm:al_amp_restoring_failure}.
 \end{proof}
 

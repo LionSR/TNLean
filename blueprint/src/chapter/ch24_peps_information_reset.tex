@@ -6,7 +6,11 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
     \label{thm:peps_reset_support_cores}
     \lean{TNLean.PEPS.Approximation.notMem_resetSupport}
     \leanok
-    Let $R,C$ be disjoint subsets of the open square, and let $R_0\subseteq R$ and $C_0\subseteq C$ satisfy $\operatorname{dist}_\infty(R_0,R^c)>w$ and $\operatorname{dist}_\infty(C_0,C^c)>w$. If $\ell+1\le w$, then the radius-$\ell$ graph neighbourhood of $(R\cup C)^c$ and of the endpoints of edges crossing $R$ is disjoint from $R_0\cup C_0$.
+    Let $R,C$ be disjoint subsets of the open square, and let $R_0\subseteq R$ and $C_0\subseteq C$ satisfy $\operatorname{dist}_\infty(R_0,R^c)>w$ and $\operatorname{dist}_\infty(C_0,C^c)>w$. If $\ell+1\le w$, then the radius-$\ell$ graph neighbourhood of $(R\cup C)^c$ and of the endpoints of edges crossing $R$ is disjoint from $R_0\cup C_0$. For this neighbourhood~$B$,
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face (0,-.6)..(12,6.2) \\ : face, white \face (1.8,1.8)..(4.2,4.2) \\ : face, white \face (7.8,1.8)..(10.2,4.2) \\ : face, blue \face (2.1,2.1)..(3.9,3.9) \\ : face, blue \face (8.1,2.1)..(9.9,3.9) \\
+            \wire (0,-.6)..(12,6.2) \\ \wire (1,1)..(5,5) : heavy \\ \wire (7,1)..(11,5) : heavy \\ R_0 : text \at (3,3) \\ C_0 : text \at (9,3) \\ R : text \at (3,5.6) \\ C : text \at (9,5.6) \\ B : text \at (6,3) \\ {>w} : arrow, <->, below \on (1,.7)..(2.1,.7) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -19,10 +23,9 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
     \leanok
     \uses{def:peps_frame_sheet_swap}
     Let $q\ge1$, let $\Omega$ be a unit vector on a finite site set $V$, let $A,C\subseteq V$ be disjoint, and let $A_0\subseteq A$, $C_0\subseteq C$. If $U$ is a paired-site unitary supported outside $A_0\cup C_0$ with $\|U\Psi-\Phi\|\le\delta$ for $\Psi=\Omega\otimes\Omega$ and $\Phi=F_A\Psi$, then
-    \begin{align}
+    \begin{align*}
         I_\Omega(A_0:C_0) & \le8\sqrt\delta\,\log(e\,q^{|A_0|}).
-        \label{eq:peps_reset_cores_entropy_sites}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -73,11 +76,10 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
     \leanok
     \uses{def:polynomial_peps_model,def:peps_reset_width}
     Fix $q\ge1$, $J\ge0$, $\Delta>0$, and $p>0$, and set $(C_p,L_0)=(C_p(J,\Delta,p),L_0(q,J,\Delta,p))$ from (\ref{eq:peps_reset_width}). For $L\ge L_0$, let $\Omega$ be a unit ground vector of an open $L\times L$ square Hamiltonian with interaction bound $J$ and full-system gap $\Delta$. If $R,C$ are disjoint with $I_\Omega(R:C)\le b$ ($b\ge0$) and $R_0\subseteq R$, $C_0\subseteq C$ satisfy
-    \begin{align}
+    \begin{align*}
         \operatorname{dist}_\infty(R_0,R^c),\ \operatorname{dist}_\infty(C_0,C^c)
          & >w=C_p(1+b+\log L),
-        \label{eq:peps_reset_core_distance}
-    \end{align}
+    \end{align*}
     then $I_\Omega(R_0:C_0)\le L^{-p}$.
 \end{lemma}
 \begin{proof}
@@ -88,8 +90,6 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
 \end{proof}
 
 \subsection{The information reset at interaction range $R$}
-
-This subsection extends Lemma~\ref{thm:peps_information_reset_explicit} from $R=1$ to Hamiltonians of interaction range $R$ on the $L\times L$ square.
 
 \begin{definition}[Reset width and size threshold at range $R$]
     \label{def:peps_reset_width_range}

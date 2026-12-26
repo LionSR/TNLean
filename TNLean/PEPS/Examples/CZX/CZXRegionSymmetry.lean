@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!
 # Physical symmetry of an actual CZX region
@@ -35,7 +35,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 private theorem czxLegPhase_mul_self (x : Fin 4) : czxLegPhase x * czxLegPhase x = 1 := by
@@ -53,38 +53,6 @@ theorem czxLegFlip_swap (x : Fin 4) :
     czxLegFlip (czxBondSwap x) = czxBondSwap (czxLegFlip x) := by
   obtain ⟨⟨a,b⟩, rfl⟩ := czxBond.surjective x
   simp
-
-private theorem czx_phase_prod_endpoints (R : Finset (TorusVertex width height))
-    (e : Edge (torusGraph width height)) (x : Fin 4) :
-    (∏ v : incVertex e, if v.val ∈ R then czxLegPhase x else 1) =
-      if ManyBody.IsRegionBoundaryEdge R e then czxLegPhase x else 1 := by
-  classical
-  let v₁ : incVertex e := ⟨e.val.1, Or.inl rfl⟩
-  let v₂ : incVertex e := ⟨e.val.2, Or.inr rfl⟩
-  have hv : v₁ ≠ v₂ := fun h => (ne_of_lt e.property.1) (congrArg Subtype.val h)
-  have hu : (Finset.univ : Finset (incVertex e)) = {v₁,v₂} := by
-    ext v
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    rcases v.property with h | h
-    · exact Or.inl (Subtype.ext h.symm)
-    · exact Or.inr (Subtype.ext h.symm)
-  rw [hu, Finset.prod_pair hv]
-  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
-    simp [v₁, v₂, ManyBody.IsRegionBoundaryEdge, h₁, h₂, czxLegPhase_mul_self]
-
-private theorem czx_phase_prod_incidence (R : Finset (TorusVertex width height))
-    (η : Edge (torusGraph width height) → Fin 4) :
-    (∏ v : TorusVertex width height, ∏ e : IncidentEdge (torusGraph width height) v,
-      if v ∈ R then czxLegPhase (η e.val) else 1) =
-      ∏ e : Edge (torusGraph width height),
-        if ManyBody.IsRegionBoundaryEdge R e then czxLegPhase (η e) else 1 := by
-  classical
-  rw [← Fintype.prod_sigma (fun p : (Σ v, IncidentEdge (torusGraph width height) v) =>
-    if p.1 ∈ R then czxLegPhase (η p.2.val) else 1),
-    ← Equiv.prod_comp (sigmaSwap (G := torusGraph width height)).symm, Fintype.prod_sigma]
-  apply Finset.prod_congr rfl
-  intro e _
-  exact czx_phase_prod_endpoints R e (η e)
 
 private theorem czx_phase_prod_legs (v : TorusVertex width height)
     (η : IncidentEdge (torusGraph width height) v → Fin 4) :
@@ -113,14 +81,13 @@ private theorem czx_region_phase_prod (R : Finset (TorusVertex width height))
   calc
     _ = ∏ w : {w // w ∈ R}, ∏ e : IncidentEdge (torusGraph width height) w.val,
           czxLegPhase (ζ e.val) := by simp only [hz]
-    _ = ∏ v : TorusVertex width height, ∏ e : IncidentEdge (torusGraph width height) v,
-          if v ∈ R then czxLegPhase (ζ e.val) else 1 := by
-      simp only [Finset.prod_ite_irrel, Finset.prod_const_one, Finset.prod_ite_mem_eq]
-      exact Finset.prod_coe_sort R (fun v =>
-        ∏ e : IncidentEdge (torusGraph width height) v, czxLegPhase (ζ e.val))
     _ = ∏ e : Edge (torusGraph width height),
-          if ManyBody.IsRegionBoundaryEdge R e then czxLegPhase (ζ e) else 1 :=
-      czx_phase_prod_incidence R ζ
+          if ManyBody.IsRegionBoundaryEdge R e then czxLegPhase (ζ e) else 1 := by
+      rw [prod_region_incident_eq_prod_edge R fun _ ie ↦ czxLegPhase (ζ ie.val)]
+      refine Finset.prod_congr rfl fun e _ ↦ ?_
+      by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
+        simp [edgeLeftIncident, edgeRightIncident, ManyBody.IsRegionBoundaryEdge, h₁, h₂,
+          czxLegPhase_mul_self]
     _ = ∏ e : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e},
           czxLegPhase (ζ e.val) := by
       rw [← Finset.prod_filter]

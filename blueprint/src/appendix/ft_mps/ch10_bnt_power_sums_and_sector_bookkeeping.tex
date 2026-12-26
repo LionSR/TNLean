@@ -1,49 +1,19 @@
-\section{Change of basis, power sums, and sector bookkeeping}
+\section{Power sums and sector bookkeeping}
 \label{sec:app_bnt_power_sector}
 
-Linear-algebraic change of basis, geometric power-sum extrapolation, and sector
-bookkeeping provide the tools for comparing alternative BNT decompositions. A
-sector has copy weights $\mu_{j,q}\ne0$, coefficient
+Geometric power-sum extrapolation and sector bookkeeping provide the tools for
+comparing alternative BNT decompositions. A sector has copy weights $\mu_{j,q}\ne0$, coefficient
 $c_{N,j}=\sum_q\mu_{j,q}^N$, representative bond dimension $D_j$, and total
-bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
-
-\begin{lemma}[Invertible change of basis]
-    \label{lem:bnt_invertible_change_basis}
-    \lean{exists_invertible_changeBasis}
-    \leanok
-    Let $v_1, \ldots, v_g$ and $w_1, \ldots, w_g$ be two linearly independent
-    families in a complex vector space with the same span. Then there exists an
-    invertible matrix $U \in \GL_g(\C)$ such that
-    $w_j = \sum_{i=1}^g U_{ij} v_i$ for every $j$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Because the two families span the same subspace, each $w_j$ has a unique
-    expansion in the basis $\{v_i\}_{i=1}^g$; these coefficients form the
-    columns of $U$. If $U a = 0$, then the corresponding linear relation among
-    the $w_j$ is trivial because the $w_j$ are linearly independent. Thus $U$
-    is injective, hence invertible.
-\end{proof}
-
-\begin{lemma}[Eventual change of basis from equal spans]
-    \label{lem:bnt_eventual_change_basis}
-    \lean{MPSTensor.eventually_exists_invertible_changeBasis}
-    \leanok
-    \uses{lem:bnt_invertible_change_basis,def:mpv_overlap}
-    If two finite families of blocks have asymptotically orthonormal overlaps
-    within each family, and if their MPV spans agree for all sufficiently large
-    system sizes $N$, then for all sufficiently large $N$ there exists an
-    invertible matrix $U_N$ expressing the MPV states of one family as linear
-    combinations of the MPV states of the other.
-\end{lemma}
-
-\begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,lem:bnt_invertible_change_basis}
-    By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}, both families are
-    linearly independent for all sufficiently large $N$. Hence, for all
-    sufficiently large $N$, both families are linearly independent and the
-    assumed span equality holds. Lemma~\ref{lem:bnt_invertible_change_basis}
-    applies at each such $N$.
-\end{proof}
+bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$. With the representatives $A_j$ and the tensor
+$A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$ formed from the decomposition,
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j^{[p]},A_{\mathrm{tot}}^{[p]}}{mps, gray, up[heavy]}                % p sites are one
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn[trace]{ A_{\mathrm{tot}} & \cdots & A_{\mathrm{tot}} }
+        = \sum_j\sum_q\mu_{j,q}^N\,\tn[trace]{ A_j & \cdots & A_j } = \sum_jc_{N,j}\,\tn[trace]{ A_j & \cdots & A_j } \]
+\end{tnmath}
 
 \begin{lemma}[Eventual vanishing of a finite geometric sum]
     \label{lem:finite_geometric_sum_eventual_vanishing}
@@ -55,13 +25,10 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the number of terms, subtracting $w_1$ times the equality at
-    exponent $N$ from the equality at exponent $N+1$ gives
-    $\sum_{i=2}^{n} c_i(w_i-w_1)w_i^N=0$.
-    The induction hypothesis yields this equality at every exponent, so the
-    original sum $S_N=\sum_i c_iw_i^N$ satisfies $S_{N+1}=w_1S_N$ for every
-    $N$. Since $S_N$ eventually vanishes and $w_1\ne0$, it follows that
-    $S_0=0$ and hence $S_N=0$ for every $N$.
+    Suppose the equality holds for $N\ge M$, and let $b$ be a polynomial with
+    $b(w_i)=w_i^{-M}$ for all $i$. For every $k\ge0$,
+    $\sum_i c_iw_i^k=\sum_i c_iw_i^{k+M}b(w_i)=\sum_l b_l\sum_i c_iw_i^{k+M+l}=0$,
+    where $b_l$ are the coefficients of $b$.
 \end{proof}
 
 \begin{lemma}[Eventual power-sum equality holds at every exponent]
@@ -97,7 +64,12 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
         \label{eq:bnt_sector_block_coeff}
     \end{align}
     In addition, blocking the tensor formed from $P$ gives the same MPV family
-    as the tensor formed from the blocked sector decomposition.
+    as the tensor formed from the blocked sector decomposition: with
+    $A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$, for every number $N$ of blocks,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{\mathrm{tot}}^{[p]} & \cdots & A_{\mathrm{tot}}^{[p]} }
+            = \sum_jc_{P^{[p]},j}^{(N)}\,\tn[trace]{ A_j^{[p]} & \cdots & A_j^{[p]} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -144,7 +116,7 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     \uses{def:sector_weight_data,lem:finite_geometric_sum_eventual_vanishing}
     For any sector decomposition $P$ and any sector $j$, the coefficient
     $c_{P,j}^{(N)}=\sum_q\mu_{j,q}^N$ is not eventually zero in $N$.  More
-    generally, for every positive integer $p$, the subsequence
+    generally, for every integer $p\ge0$, the subsequence
     $c_{P,j}^{(pN)}$ is not eventually zero.
 \end{lemma}
 

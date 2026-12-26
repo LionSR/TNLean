@@ -138,7 +138,7 @@ theorem range_regionReducedDensity_eq_regionGroundSpace_of_injective_complement
       Matrix.mulVec_injective_iff.mp hS).mulVec_surjective
   have hM : (fun σ τ => stateCoeff A (assembleRegionσ R σ τ)) = T * S.transpose := by
     funext σ τ
-    rw [stateCoeff_eq_openRegionComplement_unconditional, Matrix.mul_apply]
+    rw [stateCoeff_eq_openRegionComplement, Matrix.mul_apply]
     rfl
   rw [range_regionReducedDensity_eq_cutRange, hM, Matrix.mulVecLin_mul,
     LinearMap.range_comp, LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]

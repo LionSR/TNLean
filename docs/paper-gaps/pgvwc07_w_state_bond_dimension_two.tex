@@ -1,0 +1,61 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{The W State and Translation-Invariant Matrices of Size Two}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source range}
+
+Ref.~\cite[Section~2, lines~385--396]{PerezGarcia2007Matrix} represents the W state with
+site-dependent matrices of size two and adds: ``Although the state itself is translational invariant
+there is no MPS representation with $D=2$ having this symmetry.'' No length is named.
+
+\section{Short chains}
+
+The sentence fails for $N\le3$. Write
+$\sum_{i_1,\dots,i_N}\operatorname{tr}(A_{i_1}\cdots A_{i_N})\ket{i_1\cdots i_N}$ for the state of
+two matrices $A_0,A_1$. The matrices
+\begin{align*}
+    N=2:\quad A_0 & =\begin{pmatrix}0&1\\0&0\end{pmatrix}, &
+    A_1           & =\begin{pmatrix}0&0\\1&0\end{pmatrix};   &
+    N=3:\quad A_0 & =\begin{pmatrix}1&0\\0&-1\end{pmatrix}, &
+    A_1           & =\begin{pmatrix}\frac12&1\\-\frac1{12}&\frac12\end{pmatrix}
+\end{align*}
+give $\ket{W_2}$ and $\ket{W_3}$. For $N=1$ take $A_0=0$ and $A_1$ of trace one.
+
+\section{Longer chains}
+
+For every $N\ge4$ the sentence is correct, for all pairs of complex matrices. Since
+$\operatorname{tr}A_0^N=0$ and $A_0^{N-1}\ne0$, the eigenvalues of $A_0$ are different and nonzero.
+After a change of basis and a common rescaling $A_0=\operatorname{diag}(r,1)$ with $r^N=-1$, and
+$A_1=\begin{pmatrix}a&b\\c&e\end{pmatrix}$. Two excitations at distance $k+1$ give
+\begin{align*}
+    a^2r^{N-2}+e^2+bc\,(r^k+r^{N-2-k}) & =0,\qquad 0\le k\le N-2.
+\end{align*}
+If $bc=0$, this and the word with three neighbouring excitations give $a^2=r^2e^2$ and
+$a^3=r^3e^3$, so $a=re$, and the amplitude $r^{N-1}a+e$ of a single excitation vanishes. If
+$bc\ne0$, the equations for $k=0,1$ give $r^{N-3}=1$, so $r^3=-1$, and those for $k=0,2$ give $r=-1$.
+Then $N\ge5$ is odd, $a=e\ne0$, the word $1110\cdots0$ gives $a^2=-3bc$, and $010110\cdots0$ gives
+$a^2=bc$, a contradiction.
+
+\section{Formal statement}
+
+A tensor of bond dimension two that generates $\ket{W_N}$ exists if and only if $1\le N\le3$:
+\leanid{MPSTensor.exists_isPeriodicWState_two_iff}. The case $N\ge4$, which is the sentence of the
+source, is \leanid{MPSTensor.not_isPeriodicWState_two}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

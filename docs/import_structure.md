@@ -52,8 +52,9 @@ A layer is defined by the objects its statements mention. Within TNLean, from th
 | `MPS/CanonicalForm` | Canonical forms, bases of normal tensors, block separation, periodic tensors and their cyclic sectors | `MPS/Operator` |
 | `MPS/FundamentalTheorem` | Equality of families of matrix product vectors implies gauge equivalence: single block, sectors, periodic tensors, compression, operator products, refinement | `MPS/CanonicalForm` |
 | `MPS/ParentHamiltonian` | Parent interactions and Hamiltonians, ground spaces, gaps, continuity | `MPS/FundamentalTheorem` |
-| `MPS/Symmetry`, `MPS/MPDO`, `MPS/MPU`, `MPS/Preparation`, `MPS/AreaLaw`, `MPS/RFP` | Each its own objects; none imports another | `MPS/ParentHamiltonian` |
-| `MPS/Examples` | Named models | the six layers of the previous row |
+| `MPS/MPDO`, `MPS/MPU`, `MPS/Preparation`, `MPS/AreaLaw`, `MPS/RFP` | Each its own objects; none imports another | `MPS/ParentHamiltonian` |
+| `MPS/Symmetry` | Symmetric tensors and gapped interactions, their phases and classes. The class of a gapped ground state that is not a matrix product state rests on the area law for arcs of a ring | `MPS/AreaLaw` |
+| `MPS/Examples` | Named models | the six layers of the previous two rows |
 | `PEPS/Graph` | Finite graphs, tori, cycles, regions and their boundaries, walks and holonomy; no tensor | `Network` |
 | `PEPS/Tensor` | PEPS tensors on a graph, contraction, open and blocked regions | `PEPS/Graph`, `MPS/ParentHamiltonian` |
 | `PEPS/Injectivity` | Injective, G-injective, semi-regular and normal tensors, injectivity of regions, flux and charge sectors | `PEPS/Tensor` |
@@ -74,21 +75,19 @@ The finite-dimensional algebra behind the preparation circuits does not depend o
 convergence that the circuits approximate:
 
 - `MPS/Tensor/Physical/PhysicalMatrix` holds the tensor-to-physical-matrix reshape, its inverse, and
-  the Gram and transfer entry identities
-  ([audit](audits/2026-10-04_physical_matrix_core.md)); `BlockedPolar` beside it adds polar factors.
+  the Gram and transfer entry identities; `BlockedPolar` beside it adds polar factors.
 - `MPS/Transfer/RenormalizationFixedPoint` holds the fixed-point pair states
   (`FixedPointPairState`) and the block-state maps (`BlockIsometryState`).
 - `MPS/CanonicalForm/FixedPointApproximation` adds the convergence of the approximating state.
 - `MPS/Preparation/Circuit/BlockStatePreparation` assembles the pair and block-unitary layers. The
   inhomogeneous and short-chain preparations import it directly and avoid the normal-gauge
-  construction ([first audit](audits/2026-10-04_preparation_algebra_dependency_extraction.md),
-  [second audit](audits/2026-10-05_inhomogeneous_preparation_imports.md)).
+  construction.
 
 ## Archive exclusion
 
 `TNLean/Archive/` is outside the production manifest and is not imported by `TNLean.lean`. It
-contains retired, documentary, or alternate routes retained for reference. See
-`TNLean/Archive/README.md` for the policy and the replacement paths.
+contains checked counterexamples that no production module uses; see
+`TNLean/Archive/README.md`.
 
 ## Size policy
 

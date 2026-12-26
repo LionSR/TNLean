@@ -286,7 +286,6 @@ theorem ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
       subst hv0
       simp
     · have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) := ⟨⟨0, Nat.pos_of_ne_zero hd⟩⟩
-      have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
         (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
         (by decide : 0 < 1)
@@ -307,7 +306,6 @@ theorem continuous_jointMixedEndpointParentInteraction_groundSpace_starProjectio
       (LinearMap.ker (Matrix.toEuclideanLin
         (translationInvariant N
           (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)).starProjection := by
-  have : NeZero N := ⟨by omega⟩
   have hcont_map : Continuous fun γ : unitInterval ↦
       blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N :=
     continuous_blockPeriodicMpvMapES_family
@@ -685,7 +683,6 @@ theorem continuous_jointMixed_parentRingInteraction_groundSpace_starProjection_u
         (parentRingInteraction
           (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ))
           2 N).hamiltonian)).starProjection := by
-  have : NeZero N := ⟨by omega⟩
   refine (continuous_jointMixedEndpointParentInteraction_groundSpace_starProjection
     A₀ A₁ h₀ h₁ hD₀ hD₁ hN).congr fun γ ↦ ?_
   rw [ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction

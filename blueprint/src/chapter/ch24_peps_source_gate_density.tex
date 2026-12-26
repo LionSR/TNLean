@@ -9,13 +9,13 @@ these source-coordinate identities from
 (\texttt{04-compression.tex}, lines 279--355),
 the slot set and all finite index sets may be empty.
 
-% This section proves exact preparation, matrix, and density identities.
-% It does not assert that the Schmidt decomposition has yet been
-% substituted into the finite-family identities. Gaussian moment estimates,
-% simultaneous source replacement, and the circuit trace-norm error bound
-% remain separate from these statements. No tag here certifies all of
-% Theorem 5.2 of the source manuscript.
-
+\begin{tntensors}
+    \tndeclare{T}{block, blue, wide=3, up, down*3}
+    \tndeclare{T'^\dagger}{block, blue, wide=3, up*3, down}
+    \tndeclare{\eta_1,\eta_2}{state, green}
+    \tndeclare{\bar\zeta_1,\bar\zeta_2}{block, orange, down, up=none}
+    \tndeclare{\rho}{gate, gray}
+\end{tntensors}
 \begin{definition}[The joint source vector]
     \label{def:peps_joint_source_vector}
     \lean{QuantumCircuit.Party.SourceInventory.slotVector}
@@ -69,13 +69,11 @@ the slot set and all finite index sets may be empty.
     Definition~\ref{def:peps_party_layout}, without normalization or
     contraction bounds. In fixed finite orthonormal bases $(f_j)$ of
     $\mathcal H_{\rm in}$ and $(g_i)$ of $\mathcal H_{\rm out}$, define the
-    prepared branch matrix by
-    \begin{align}
-        K_T(\eta)_{ij}
-         & =\langle g_i,TQ_{\eta,\mathcal H_{\rm in}}f_j\rangle,
-        \label{eq:peps_prepared_matrix}
-    \end{align}
-    with no finite-dimensionality assumption on the private spaces.
+    prepared branch matrix, drawn for two slots, by
+    \begin{tnmath}
+        \begin{equation} K_T(\eta)_{ij}
+            =\langle g_i,TQ_{\eta,\mathcal H_{\rm in}}f_j\rangle = \tn[up=i,down=j]{ T & & \\ \eta_1 : up & \eta_2 : up & | }\,. \label{eq:peps_prepared_matrix} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coordinates of source preparation]
@@ -120,10 +118,9 @@ the slot set and all finite index sets may be empty.
     index sets), write $K_T(a)=K_T((u_{e,a_e^{(1)}}\otimes v_{e,a_e^{(2)}})_e)$
     and $K_{T'}(b)=K_{T'}((\widetilde u_{e,b_e^{(1)}}\otimes\widetilde v_{e,b_e^{(2)}})_e)$,
     and for any complex input matrix $\rho$ define
-    \begin{align}
+    \begin{align*}
         C_{T,T'}(\rho;a,b) & =K_T(a)\rho K_{T'}(b)^\dagger.
-        \label{eq:peps_prepared_density_coefficient}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Density expansion for finite component families]
@@ -144,6 +141,10 @@ the slot set and all finite index sets may be empty.
         C_{T,T'}(\rho;a,b).
         \label{eq:peps_prepared_density_components}
     \end{align}
+    For two slots,
+    \begin{tnmath}
+        \[ K_T(\eta)\rho K_{T'}(\zeta)^\dagger = \tn[up=\mathcal H_{\rm out},down=\mathcal H_{\rm out}]{ T & & \\ \eta_1 : up & \eta_2 : up & \rho \\ \bar\zeta_1 & \bar\zeta_2 & | \\ T'^\dagger & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

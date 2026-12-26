@@ -86,7 +86,7 @@ normalized flattening.
 Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
-    {E : ℕ} [NeZero E] {A : MPSTensor (Fintype.card (α × α)) E}
+    {E : ℕ} {A : MPSTensor (Fintype.card (α × α)) E}
     (hSame : MPTensor.SameMPV₂Pos (flat U) A)
     (N : ℕ) (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1 := by
@@ -131,7 +131,6 @@ transfer matrix has unit shifted traces `Tr(E^N) = 1` (`1 < N`) is normal. -/
 private theorem isNormalTensor_block_of_shifted_transfer_trace
     {d r : ℕ} {dim : Fin r → ℕ}
     {blocks : (k : Fin r) → MPSTensor d (dim k)}
-    [NeZero (∑ k : Fin r, dim k)]
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hNonzero : ∀ k, ∃ i, blocks k i ≠ 0)
     (hDim : ∀ k, 0 < dim k)

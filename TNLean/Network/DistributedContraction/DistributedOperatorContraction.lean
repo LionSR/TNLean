@@ -295,14 +295,6 @@ theorem distributedLinkParties_subset (gates : Finset Gate)
   obtain ⟨hg, hlabel⟩ := (mem_distributedLinks _ _ _ _).mp hlink
   exact gateLinkParties_subset _ _ (hroot _ hg) hlabel
 
-/-- Every link has precisely two distinct endpoints, even when other links join
-the same pair. Theorem 5.2, `04-compression.tex:565–588`. -/
-theorem card_distributedLinkParties (gates : Finset Gate)
-    (participants : Gate → Finset Party) (root : Gate → Party)
-    {link : Gate × (Party ⊕ Sym2 Party)} (hlink : link ∈ distributedLinks gates participants root) :
-    (distributedLinkParties root link).card = 2 :=
-  card_gateLinkParties _ _ ((mem_distributedLinks _ _ _ _).mp hlink).2
-
 /-- The tagged original gate witnesses co-participation of a link's endpoints.
 Theorem 5.2, `04-compression.tex:581–588`. -/
 theorem exists_common_gate_of_mem_distributedLinkParties (gates : Finset Gate)
@@ -821,20 +813,6 @@ theorem card_alphabet (e : Link gates participants root) :
   cases label with
   | inl q => rfl
   | inr pair => exact Fintype.card_fin k
-
-/-- A supplied bound on the actual branch alphabets bounds every constructed virtual link.
-Uniform polynomial branch bounds for a circuit family remain an external obligation.
-Theorem 5.2, `04-compression.tex:565–579`. -/
-theorem card_alphabet_le (M : ℕ) (hM : ∀ g ∈ gates, Fintype.card (Label g) ≤ M)
-    (e : Link gates participants root) :
-    Fintype.card (alphabet gates participants root Label k e) ≤ max M k := by
-  rw [card_alphabet]
-  rcases e with ⟨⟨g, label⟩, he⟩
-  cases label with
-  | inl q =>
-    exact (hM g ((mem_distributedLinks gates participants root _).mp he).1).trans
-      (le_max_left M k)
-  | inr pair => exact le_max_right M k
 
 end Dimensions
 

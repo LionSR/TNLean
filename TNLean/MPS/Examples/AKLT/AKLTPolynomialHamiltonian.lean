@@ -286,7 +286,7 @@ theorem akltHamiltonian_add_eq_parentHamiltonian {N : ℕ} (hN2 : 2 ≤ N) :
       (2 : ℂ) • Matrix.toLin' (parentRingInteraction akltTensor 2 N).hamiltonian := by
   have : NeZero N := ⟨by omega⟩
   refine LinearMap.ext fun ψ => funext fun σ => ?_
-  simp only [akltHamiltonian, ManyBody.Interaction.hamiltonian, map_sum, LinearMap.add_apply,
+  simp only [akltHamiltonian, ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.add_apply,
     LinearMap.smul_apply,
     LinearMap.id_apply, LinearMap.sum_apply, LinearMap.comp_apply, Finset.sum_apply,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, aklt_parentRingInteraction_term_two_apply hN2,
@@ -342,8 +342,9 @@ theorem `aklt_chainGroundSpace_two_eq_mpvSubmodule`. -/
 theorem akltHamiltonian_eigenspace_eq_mpvSubmodule {N : ℕ} (hN3 : 3 ≤ N) :
     Module.End.eigenspace (akltHamiltonian N) (-(2 * N / 3) : ℂ) =
       mpvSubmodule akltTensor N := by
+  have : NeZero N := ⟨by omega⟩
   rw [akltHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     aklt_chainGroundSpace_two_eq_mpvSubmodule hN3]
 
 /-- Project result: on a periodic chain of \(N\ge3\) sites, \(-\tfrac{2N}3\) is an

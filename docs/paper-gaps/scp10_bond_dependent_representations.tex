@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{$G$-injective chains with a different representation on each bond}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{What the source states}
+After the definition of $G$-injectivity, Schuch, Cirac and
+P\'erez-Garc\'ia~\cite{Schuch2010PEPS} remark that the group is more important than
+its representation $U_g$, ``though we will require certain properties at some
+point'', and that a different representation can be attached to each
+bond.\footnote{Source traceability: \path{Papers/1001.3807/paper_v3.tex}, lines
+    919--921. The theorems for one representation are in lines 1177--1238.} The remark
+names no condition that relates the representations of different bonds.
+
+\section{What is proved}
+Let $U^{[k]}$ be the representation on the bond $k$ of a ring, and let the tensor at
+each site be $G$-injective for the representations on its two bonds. If the same
+irreducible representations occur on all bonds, then for every range $L\geq2$ the
+ground space of the parent Hamiltonian is spanned by the closures $U_g$, and its
+dimension is the number of these irreducible
+representations.\footnote{Results:
+    \leanid{MPSTensor.ker_hamiltonian_eq_span_ringClosure_of_isGInjective} and, for
+    windows of $L_0$ sites,
+    \leanid{MPSTensor.ker_hamiltonian_ringWindow_eq_span_ringClosure}.}
+The hypothesis holds if there is one representation, and if all representations are
+semi-regular, since then every irreducible representation occurs on every bond.
+
+\section{What the hypothesis is used for}
+The proof needs that the products over a window span all matrices that intertwine the
+representations at its ends. This fails in general. Let $G=\mathbb Z_2$, let the
+bonds $0$ and $2$ carry the trivial and the sign representation, and let the bond $1$
+carry only the trivial one. The products over the two sites between the bonds $0$ and
+$2$ vanish on the sign representation, whereas the intertwining matrices between these
+bonds do not.
+
+\section{Elimination plan}
+The remaining case is that of bonds with different sets of irreducible
+representations. The following argument is a plan and has not been formalized. The
+letters at a site split into linearly independent parts, one for each irreducible
+representation that occurs on both of its bonds. In a vector of the ground space of a
+window all letters belong to the same representation. Since consecutive windows
+overlap, all letters of a ground state on the ring belong to one representation, which
+therefore occurs on every bond. For each such representation the tensors restrict to
+injective tensors on the multiplicity spaces, whose parent Hamiltonian has one ground
+state.\footnote{Injective case with varying bonds:
+    \leanid{MPSTensor.ker_hamiltonian_ringWindow_eq_span}.} The expected dimension is
+the number of irreducible representations that occur on all bonds.
+
+\section{Verdict}
+The statement of the source is proved under the additional hypothesis that the same
+irreducible representations occur on all bonds.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

@@ -23,8 +23,8 @@ This realizes the rounded row arithmetic in Proposition
 
 @[expose] public section
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit.ArctanCircuit
 

@@ -131,26 +131,18 @@ theorem goodOld_le_capacity (R : ScanRound ι Θ) (k : ℕ) (p : ℝ)
   let J : R.H × ι → ℝ := fun x ↦ ∫ θ, R.etaOld x.2 x.1 θ ^ (1 / 8 : ℝ) ∂(R.μOld k p x.1)
   let I : R.H × ι → ℝ := fun x ↦ ∫ θ, R.etaOld x.2 x.1 θ ∂(R.μOld k p x.1)
   let c : R.H × ι → ℝ := fun x ↦ if R.good x.1 ∧ R.splitOld x.2 x.1 then R.w x.1 else 0
-  have hc0 : ∀ x, 0 ≤ c x := fun x ↦ by
-    simp only [c]; split_ifs
-    · exact hw x.1
-    · exact le_rfl
+  have hc0 : ∀ x, 0 ≤ c x := fun x ↦ ite_nonneg (hw x.1) le_rfl
   have hJ0 : ∀ x, 0 ≤ J x := fun x ↦ integral_nonneg fun θ ↦ Real.rpow_nonneg (hη0 x.2 x.1 θ) _
   have hI0 : ∀ x, 0 ≤ I x := fun x ↦ integral_nonneg fun θ ↦ hη0 x.2 x.1 θ
   -- Each `J ≤ I^{1/8}`, by Hölder against the mass `1/2`.
-  have hJI : ∀ x, J x ≤ I x ^ (1 / 8 : ℝ) := fun x ↦ by
+  have hJ8 : ∀ x, J x ^ (8 : ℝ) ≤ I x := fun x ↦ by
     have h := integral_rpow_le_of_holder (R.μOld k p x.1) (hη x.2 x.1)
       (hη0 x.2 x.1) (hηB x.2 x.1)
     rw [hmass x.1] at h
-    have h1 : (1 / 2 : ℝ) ^ (7 / 8 : ℝ) ≤ 1 := Real.rpow_le_one (by norm_num) (by norm_num)
-      (by norm_num)
-    calc J x ≤ _ := h
-      _ ≤ 1 * I x ^ (1 / 8 : ℝ) :=
-        mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg (hI0 x) _)
-      _ = _ := one_mul _
-  have hJ8 : ∀ x, J x ^ (8 : ℝ) ≤ I x := fun x ↦ by
+    have hJI : J x ≤ I x ^ (1 / 8 : ℝ) := h.trans (mul_le_of_le_one_left
+      (Real.rpow_nonneg (hI0 x) _) (Real.rpow_le_one (by norm_num) (by norm_num) (by norm_num)))
     calc J x ^ (8 : ℝ) ≤ (I x ^ (1 / 8 : ℝ)) ^ (8 : ℝ) :=
-          Real.rpow_le_rpow (hJ0 x) (hJI x) (by norm_num)
+          Real.rpow_le_rpow (hJ0 x) hJI (by norm_num)
       _ = I x := by rw [← Real.rpow_mul (hI0 x)]; norm_num
   have hH := Real.inner_le_weight_mul_Lp_of_nonneg Finset.univ (p := 8) (by norm_num) c J hc0
     hJ0
@@ -168,29 +160,22 @@ theorem goodOld_le_capacity (R : ScanRound ι Θ) (k : ℕ) (p : ℝ)
     have := hsplit fun _ ↦ 1
     simp only [mul_one] at this
     rw [this]
-    calc (∑ h, if R.good h then R.w h * ∑ i, (if R.splitOld i h then (1 : ℝ) else 0) else 0)
-        ≤ ∑ h, R.w h * N := Finset.sum_le_sum fun h _ ↦ by
+    calc _ ≤ ∑ h, R.w h * N := Finset.sum_le_sum fun h _ ↦ by
           split_ifs
-          · refine mul_le_mul_of_nonneg_left ?_ (hw h)
-            rw [Finset.sum_boole]; exact hcard h
+          · exact mul_le_mul_of_nonneg_left ((Finset.sum_boole _ _).trans_le (hcard h)) (hw h)
           · exact mul_nonneg (hw h) hN
       _ = N := by rw [← Finset.sum_mul, hsumw, one_mul]
   have hQ : ∑ x, c x * J x ^ (8 : ℝ) ≤ R.chargeDefect k p := by
     calc ∑ x, c x * J x ^ (8 : ℝ) ≤ ∑ x, c x * I x :=
           Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left (hJ8 x) (hc0 x)
       _ = R.chargeDefect k p := by rw [hsplit]; rfl
-  have hlhs := hsplit J
-  rw [hlhs] at hH
+  rw [hsplit J] at hH
   refine hH.trans ?_
-  have e1 : (1 - (8 : ℝ)⁻¹) = 7 / 8 := by norm_num
-  have e2 : ((8 : ℝ)⁻¹) = 1 / 8 := by norm_num
-  rw [e1, e2]
-  have hsc0 : 0 ≤ ∑ x, c x := Finset.sum_nonneg fun x _ ↦ hc0 x
+  rw [show (1 - (8 : ℝ)⁻¹) = 7 / 8 by norm_num, show ((8 : ℝ)⁻¹) = 1 / 8 by norm_num]
   have hcJ0 : 0 ≤ ∑ x, c x * J x ^ (8 : ℝ) :=
     Finset.sum_nonneg fun x _ ↦ mul_nonneg (hc0 x) (Real.rpow_nonneg (hJ0 x) _)
-  exact mul_le_mul (Real.rpow_le_rpow hsc0 hsumc (by norm_num))
-    (Real.rpow_le_rpow hcJ0 hQ (by norm_num)) (Real.rpow_nonneg hcJ0 _)
-    (Real.rpow_nonneg hN _)
+  gcongr
+  exact Finset.sum_nonneg fun x _ ↦ hc0 x
 
 open Classical in
 /-- A single-round energy bound retaining the exact old and new interpolation
@@ -225,14 +210,11 @@ theorem energySum_le_of_leaf_bounds (R : ScanRound ι Θ) (k : ℕ) {p : ℝ}
     integral_nonneg fun θ ↦ Real.rpow_nonneg (hηNew0 i h c θ) _
   have hterm (i : ι) : 0 ≤ R.termEnergy k p i := by
     unfold termEnergy
-    refine add_nonneg (Finset.sum_nonneg fun h _ ↦ ?_)
-      (Finset.sum_nonneg fun h _ ↦ Finset.sum_nonneg fun c _ ↦ ?_)
-    · split_ifs
-      · exact mul_nonneg (mul_nonneg hpOld (hw h)) (hOld0 i h)
-      · exact le_rfl
-    · split_ifs
-      · exact mul_nonneg (mul_nonneg (mul_nonneg hp.1 (hw h)) (hq h c)) (hNew0 i h c)
-      · exact le_rfl
+    exact add_nonneg
+      (Finset.sum_nonneg fun h _ ↦ ite_nonneg (mul_nonneg (mul_nonneg hpOld (hw h)) (hOld0 i h))
+        le_rfl)
+      (Finset.sum_nonneg fun h _ ↦ Finset.sum_nonneg fun c _ ↦ ite_nonneg
+        (mul_nonneg (mul_nonneg (mul_nonneg hp.1 (hw h)) (hq h c)) (hNew0 i h c)) le_rfl)
   have hgood := R.goodOld_le_capacity k p hw hsumw hmassOld hη hηOld0 hηOldB hN hcardOld
   have hnew : (∑ i, ∑ h, ∑ c, if R.splitNew i h c then
       p * R.w h * R.q h c *
@@ -248,12 +230,8 @@ theorem energySum_le_of_leaf_bounds (R : ScanRound ι Θ) (k : ℕ) {p : ℝ}
             sum_ite_mul_le _ (mul_nonneg (mul_nonneg hp.1 (hw h)) (hq h c)) _ hB8
               (fun i _ ↦ integral_rpow_le_half _ (hmassNew h c)
                 (hηNew0 i h c) (hηNewB i h c)) (hcardNew h c)
-      _ = ∑ h, p * (N * (B ^ (1 / 8 : ℝ) / 2)) * R.w h * ∑ c, R.q h c :=
-          Finset.sum_congr rfl fun h _ ↦ by
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun c _ ↦ by ring
-      _ = ∑ h, p * (N * (B ^ (1 / 8 : ℝ) / 2)) * R.w h :=
-          Finset.sum_congr rfl fun h _ ↦ by rw [hsumq h, mul_one]
       _ = p * (N * (B ^ (1 / 8 : ℝ) / 2)) := by
+          simp_rw [← Finset.sum_mul, ← Finset.mul_sum, hsumq, mul_one]
           rw [← Finset.mul_sum, hsumw, mul_one]
   have hold (h : R.H) : (∑ i, if R.splitOld i h then
       (1 - p) * R.w h * ∫ θ, R.etaOld i h θ ^ (1 / 8 : ℝ) ∂(R.μOld k p h) else 0) ≤
@@ -349,15 +327,15 @@ theorem actualCharge_energyError_le_planeDomainGraph
   let A : ℝ := 10 * S.K * S.n * S.D * μ
   let ℓ := transportLogDimBound q S.r₀
   have hD : 4 * S.D ≤ S.m := by omega
-  have hm2 : 2 ≤ S.m := by omega
   have hq : 1 ≤ q := NeZero.pos q
   have hℓ : 0 ≤ ℓ := (zero_le_one.trans (one_le_transportLogDimBound hq S.r₀))
   have hA : 0 ≤ A := by positivity
   have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hp.1.le, hp.2.le⟩
   have hcompat : D.SupportCompatible E :=
-    S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+    S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+      ⟨hgraph, hdepth, by omega, hr, hDpos, hD, hL, hrows⟩
       (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
-      (by omega) hs hr hDpos hD hL hrows hclear n E (fun _ ↦ rfl)
+      hs hclear n E (fun _ ↦ rfl)
   have hsupp : ∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ :=
     S.chargeTransportData_logDim_support_le_planeDomainGraph hgraph
       (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
@@ -369,11 +347,11 @@ theorem actualCharge_energyError_le_planeDomainGraph
   have hcardOld (hist : Rd.H) :
       ((Finset.univ.filter fun i ↦ Rd.splitOld i hist).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitOld_le hT hm hM n E a pre hgraph hdepth hsupport
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist
   have hcardNew (hist : Rd.H) (c : Rd.Ch hist) :
       ((Finset.univ.filter fun i ↦ Rd.splitNew i hist c).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitNew_le hT hm hM n E a pre hgraph hdepth hsupport
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist c
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist c
   have hw (hist : Rd.H) : Rd.w hist = historyWeight hist :=
     historyMeanTree_weight S.K S.m S.M hm hM s hist
   have hc (hist : Rd.H) (c : Rd.Ch hist) : Rd.q hist c = chargeWeight c :=

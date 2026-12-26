@@ -10,6 +10,7 @@ public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The mixed-Bell bond dimer
@@ -145,7 +146,7 @@ theorem mpo_sigmaDimer_eq_bondProduct {N : ℕ} (hN : 0 < N) :
 theorem sigmaDimer_isMPDO : IsMPDO sigmaDimer := by
   intro N hN
   rw [mpo_sigmaDimer_eq_bondProduct hN]
-  exact (Matrix.piKronecker_posSemidef (fun _ : Fin N => sigma)
+  exact (Matrix.PosSemidef.piKronecker (H := fun _ : Fin N => sigma)
     (fun _ => sigma_posSemidef)).submatrix (incomingBondEquiv N)
 
 /-- Every positive-length bond dimer has trace one. -/

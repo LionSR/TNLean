@@ -10,6 +10,7 @@ public import QICLean.Analysis.Gevrey.InterpolatedInverse
 public import QICLean.Analysis.Gevrey.Reparametrization
 public import QICLean.Spectral.Adiabatic.Gevrey
 public import QICLean.ManyBody.Hamiltonian.KernelGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The staged Hamiltonian paths

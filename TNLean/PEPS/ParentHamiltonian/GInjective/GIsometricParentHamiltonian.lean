@@ -110,11 +110,10 @@ theorem regularAdjoint_leftRegular (g : G) :
     MonoidAlgebra.ofCoeff_single, ofMulAction_single, smul_eq_mul,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single, RCLike.star_def]
   by_cases hk : g * k = h
-  · simp [Finsupp.single_apply, hk, inv_mul_eq_iff_eq_mul]
-  · simp only [Finsupp.single_apply, hk, ite_false, map_zero]
-    split_ifs with h'
-    · exact absurd (h' ▸ mul_inv_cancel_left g h) hk
-    · rfl
+  · subst hk
+    simp
+  · have hk' : ¬k = g⁻¹ * h := fun e ↦ hk (by rw [e, mul_inv_cancel_left])
+    simp [Ne.symm hk, hk']
 
 /-- The adjoint of an operator commuting with every `L_g` commutes with every `L_g`. -/
 theorem commute_leftRegular_regularAdjoint {X : Module.End ℂ (MonoidAlgebra ℂ G)}

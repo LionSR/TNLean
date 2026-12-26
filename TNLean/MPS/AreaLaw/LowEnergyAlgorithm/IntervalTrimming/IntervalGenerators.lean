@@ -89,8 +89,7 @@ dimension fits the count budget and the trimming radius is at most one.
 Supporting ALVV, arXiv:1602.08828v2, full local initialization,
 lines 1650–1662. -/
 theorem isIntervalSpanWithRankBound_top {L q p r count : ℕ} {xi : ℝ}
-    (hq : 1 ≤ q) (hcount : Module.finrank ℂ
-      (EuclideanSpace ℂ (interval L p r → Fin q)) ≤ count)
+    (hcount : Module.finrank ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) ≤ count)
     (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1) :
     IsIntervalSpanWithRankBound L q p r count xi ⊤ := by
   classical
@@ -107,8 +106,16 @@ theorem isIntervalSpanWithRankBound_top {L q p r count : ℕ} {xi : ℝ}
         Matrix.schmidtRank_le_left _
       _ = q ^ (intervalTrimCut L p r j).card := by simp
       _ ≤ q ^ (interval L p r).card := by
-        apply Nat.pow_le_pow_right hq
-        simpa only [Fintype.card_coe] using Finset.card_le_univ (intervalTrimCut L p r j)
+        have hle : (intervalTrimCut L p r j).card ≤ (interval L p r).card := by
+          simpa only [Fintype.card_coe] using Finset.card_le_univ (intervalTrimCut L p r j)
+        rcases Nat.eq_zero_or_pos q with rfl | hq
+        · have hpos : 0 < 0 ^ (interval L p r).card := by
+            simpa only [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin,
+              Fintype.card_coe] using i.pos
+          have hcard : (interval L p r).card = 0 := of_not_not fun h ↦ by
+            simp [zero_pow h] at hpos
+          rw [hcard, Nat.le_zero.mp (hle.trans hcard.le)]
+        · exact Nat.pow_le_pow_right hq hle
       _ = Module.finrank ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) := by
         rw [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
   have hxiSq : xi ^ 2 ≤ 1 := pow_le_one₀ hxi0 hxi1
@@ -147,7 +154,7 @@ theorem interval_top_dimension_and_rank_bounds
       _ ≤ q ^ width := Nat.pow_le_pow_right hq ((card_interval_le _ _).trans hshort)
       _ ≤ count := hleaf
   exact ⟨by simpa only [finrank_top] using hdim,
-    isIntervalSpanWithRankBound_top hq hdim hxi0 hxi1⟩
+    isIntervalSpanWithRankBound_top hdim hxi0 hxi1⟩
 
 end TNLean.MPS.AreaLaw
 

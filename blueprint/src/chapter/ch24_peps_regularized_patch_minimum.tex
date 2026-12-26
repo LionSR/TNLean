@@ -1,6 +1,10 @@
 \section{Minimum norm of regularized regional filters}
 \label{sec:peps_regularized_patch_minimum}
 
+\begin{tntensors}
+    \tndeclare{K}{matrix, yellow}
+    \tndeclare{\Omega}{block, gray, tall=2, left, right=none}
+\end{tntensors}
 Let $V$ be a finite ordered set of sites, with finite-dimensional coordinate
 Hilbert spaces $\mathcal H_v$, and set
 $\mathcal H_X=\bigotimes_{v\in X}\mathcal H_v$.
@@ -8,13 +12,11 @@ The empty tensor product is $\C$.
 For $X\subseteq V$, use the regional extension $\widehat K_X$ of
 Definition~\ref{def:peps_regional_operator_extension}.
 Fix regions $X_0,\ldots,X_{m-1}$ and a unit vector $\Omega\in\mathcal H_V$.
-The following argument proves attainment and the elementary norm bounds in the
+Attainment and the elementary norm bounds below are for the
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized variational problem}
 of the September 24, 2026 polynomial-PEPS manuscript.
 % Source: 03-patches.tex, lines 51--114, commit
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These are the finite-dimensional minimum and elementary bounds only, not
-% stationarity, energy, slow regulator growth, retained rank, or Proposition 4.1.
 
 \begin{definition}[Feasible densities and ordered filters]
     \label{def:peps_regularized_patch_objective}
@@ -28,64 +30,28 @@ of the September 24, 2026 polynomial-PEPS manuscript.
     \leanok
     \uses{def:peps_regional_operator_extension}
     For $b>0$ and $a_0,\ldots,a_{m-1}\in\R$ with $A=\sum_j a_j$, define
-    \begin{align}
+    \begin{align*}
         \mathcal D & =\prod_{j=0}^{m-1}
-        \{x_j\in\operatorname{End}(\mathcal H_{X_j}):x_j\ge0,\ \tr x_j=1\},         \notag \\
-        K_j(x)     & =(x_j+bI_{X_j})^{-a_j/2},\qquad L_j(x)=\widehat{K_j(x)}_{X_j}, \notag \\
-        M(x)       & =L_{m-1}(x)\cdots L_0(x),                                      \notag \\
+        \{x_j\in\operatorname{End}(\mathcal H_{X_j}):x_j\ge0,\ \tr x_j=1\}, \\
+        K_j(x)     & =(x_j+bI_{X_j})^{-a_j/2},\qquad L_j(x)=\widehat{K_j(x)}_{X_j}, \\
+        M(x)       & =L_{m-1}(x)\cdots L_0(x), \\
         \Psi(x)    & =M(x)\Omega,\qquad F(x)=\|\Psi(x)\|
-        \label{eq:peps_regularized_patch_objective}
-    \end{align}
+    \end{align*}
     (with $M(x)=I$ and $F(x)=1$ when $m=0$).
 
-    For two occurrences $X_0=X_1=X$ with $K_j=(x_j+bI_X)^{-a_j/2}$, the upper
-    wire below carries $\mathcal H_X$ and the lower wire carries
-    $\mathcal H_{V\setminus X}$:
-    % Formula: ((K_1 tensor I)(K_0 tensor I) Omega)_{i,alpha}
-    % = sum_{j,k} (K_1)_{i,j}(K_0)_{j,k} Omega_{k,alpha}.
-    % Source: 03-patches.tex lines 73--90 at adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-    % Ink-to-index map: upper row is the repeated regional physical space;
-    % lower row is its complement. Omega has those two physical output legs.
-    % Each K_j acts only on the upper row; the aligned lower I is the
-    % complementary identity in that factor. Action starts at Omega on the right.
-    % Contractions: the four internal physical wires; no swaps or crossings.
-    % Open legs: i on the upper left and alpha on the lower left.
-    % Boundary signature: phys:w, phys:w; output lies in H_X tensor H_(V\X).
-    % This repeated-region example assumes no commutation and asserts no nesting
-    % condition for the general family of regions.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=filterone, skin=box,
-                ports={180:physical, 0:physical}]{K_1}
-            \tn[at=(1,3), name=filterzero, skin=box,
-                ports={180:physical, 0:physical}]{K_0}
-            \tn[at=(2,1), name=identityone, skin=box,
-                ports={180:physical, 0:physical}]{I}
-            \tn[at=(2,3), name=identityzero, skin=box,
-                ports={180:physical, 0:physical}]{I}
-            \tn[at=(1,5), name=reference, skin=box, wires=2,
-                ports={180@1:physical, 180@2:physical}]{\Omega}
-            \tnwire[name=insideoutput]{open w}{filterone.180}
-            \tnwire{filterone.0}{filterzero.180}
-            \tnwire{filterzero.0}{reference.180@1}
-            \tnwire[name=outsideoutput]{open w}{identityone.180}
-            \tnwire{identityone.0}{identityzero.180}
-            \tnwire{identityzero.0}{reference.180@2}
-            \tnmark[form=label, label pos=n]{on insideoutput 0.5}{$i$}
-            \tnmark[form=label, label pos=s]{on outsideoutput 0.5}{$\alpha$}
-        \end{tenkz}
-    \end{center}
-    Reading right to left from $\Omega$, $\Psi(x)=(K_1\otimes I)(K_0\otimes I)\Omega$.
+    For two occurrences $X_0=X_1=X$,
+    \begin{tnmath}
+        \[ \Psi(x)=\tn[left={X,V\setminus X}]{ K_1 & K_0 & \Omega \\ - & - & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 For a single-qubit example ($X=V$, $b=1$, $a_0=a_1=2$,
 $x_0=\ketbra{0}{0}$, $x_1=\ketbra{+}{+}$ with
 $\ket{+}=(\ket{0}+\ket{1})/\sqrt2$),
-\begin{align}
+\begin{align*}
     K_0 & =\begin{pmatrix}1/2&0\\0&1\end{pmatrix},                &
-    K_1 & =\begin{pmatrix}3/4&-1/4\\-1/4&3/4\end{pmatrix}, \notag
-\end{align}
+    K_1 & =\begin{pmatrix}3/4&-1/4\\-1/4&3/4\end{pmatrix},
+\end{align*}
 so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
 
 \begin{lemma}[Compactness and continuity]
@@ -150,11 +116,10 @@ so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
     \leanok
     \uses{def:peps_regularized_patch_objective}
     Define
-    \begin{align}
+    \begin{align*}
         N               & =\inf_{x\in\mathcal D}F(x), &
         \widehat\Psi(x) & =F(x)^{-1}\Psi(x).
-        \label{eq:peps_regularized_patch_minimum_def}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Attainment and common value]
@@ -194,11 +159,10 @@ so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
     \uses{def:peps_regularized_patch_minimum}
     If $a_j\ge0$ for all $j$ and $b=e^{-R}$ ($R\in\R$), then every
     $x\in\mathcal D$ satisfies
-    \begin{align}
+    \begin{align*}
         (1+e^{-R})^{-A/2} & \le F(x)\le e^{RA/2},          &
         2^{-A/2}          & \le N\le e^{RA/2}\quad(R\ge0).
-        \label{eq:peps_regularized_patch_exp_bounds}
-    \end{align}
+    \end{align*}
 \end{corollary}
 \begin{proof}
     \leanok

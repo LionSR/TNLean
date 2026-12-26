@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Filtered.BlockGeometry
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionPreparation
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
 
 /-!
 # Preparation by blocks of the size of the light cone

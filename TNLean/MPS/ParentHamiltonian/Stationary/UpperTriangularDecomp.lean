@@ -9,6 +9,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Order
@@ -49,6 +50,33 @@ private structure UTBlock (d k : ℕ) where
   dim : ℕ
   V : Matrix (Fin k) (Fin dim) ℂ
   B : MPSTensor d dim
+
+/-- `b` is an irreducible diagonal block of `T`, cut out by an isometry. -/
+private def UTBlock.IsBlock (T : MPSTensor d k) (b : UTBlock d k) : Prop :=
+  0 < b.dim ∧ b.Vᴴ * b.V = 1 ∧ (∀ s, b.B s = b.Vᴴ * T s * b.V) ∧ Kraus.IsIrreducibleFamily b.B
+
+/-- The projection onto the bond space of a block. -/
+private def UTBlock.proj (b : UTBlock d k) : Matrix (Fin k) (Fin k) ℂ :=
+  b.V * b.Vᴴ
+
+/-- The corner of `T` from the block `b'` to the block `b` vanishes. -/
+private def UTBlock.Corner (T : MPSTensor d k) (b b' : UTBlock d k) : Prop :=
+  ∀ s, b.Vᴴ * T s * b'.V = 0
+
+/-- A block of the compression of a tensor by `W`, as a block of the tensor. -/
+private def UTBlock.push {k₁ : ℕ} (W : Matrix (Fin k) (Fin k₁) ℂ) (b : UTBlock d k₁) :
+    UTBlock d k :=
+  ⟨b.dim, W * b.V, b.B⟩
+
+private theorem UTBlock.IsBlock.push {k₁ : ℕ} {T : MPSTensor d k} {W : Matrix (Fin k) (Fin k₁) ℂ}
+    (hW : Wᴴ * W = 1) {b : UTBlock d k₁} (h : b.IsBlock fun s ↦ Wᴴ * T s * W) :
+    (b.push W).IsBlock T := by
+  obtain ⟨hdim, hiso, hB, hirr⟩ := h
+  refine ⟨hdim, ?_, fun s ↦ ?_, hirr⟩
+  · change (W * b.V)ᴴ * (W * b.V) = 1
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul, hiso]
+  · change b.B s = (W * b.V)ᴴ * T s * (W * b.V)
+    simp only [hB, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- A nontrivial invariant projection splits the bond space into two orthogonal isometric summands
 of positive dimension, with the lower off-diagonal corner of every matrix equal to zero. -/
@@ -105,138 +133,53 @@ private theorem exists_isometry_pair_of_hasInvariantProj {T : MPSTensor d k}
   exact ⟨k₁, k₂, W₁, W₂, hsum_k, hk₁_pos, hk₂_pos, hW₁iso, hW₂iso,
     by rw [hW₁proj, hW₂proj, add_sub_cancel], hCross⟩
 
+private theorem UTBlock.corner_push {k₁ k₂ : ℕ} {T : MPSTensor d k}
+    {W : Matrix (Fin k) (Fin k₁) ℂ} {W' : Matrix (Fin k) (Fin k₂) ℂ} {b : UTBlock d k₁}
+    {b' : UTBlock d k₂} (h : ∀ s, b.Vᴴ * (Wᴴ * T s * W') * b'.V = 0) :
+    (b.push W).Corner T (b'.push W') := fun s ↦ by
+  change (W * b.V)ᴴ * T s * (W' * b'.V) = 0
+  simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using h s
+
 private theorem exists_upperTriangular_irreducible_decomp_aux (T : MPSTensor d k) :
-    ∃ (m : ℕ) (dim : Fin m → ℕ), (∀ j, 0 < dim j) ∧
-      ∃ (V : ∀ j, Matrix (Fin k) (Fin (dim j)) ℂ) (B : ∀ j, MPSTensor d (dim j)),
-        (∀ j, (V j)ᴴ * V j = 1) ∧
-        (∑ j, V j * (V j)ᴴ) = 1 ∧
-        (∀ j s, B j s = (V j)ᴴ * T s * V j) ∧
-        (∀ i j, j < i → ∀ s, (V i)ᴴ * T s * V j = 0) ∧
-        (∀ j, Kraus.IsIrreducibleFamily (B j)) := by
+    ∃ (m : ℕ) (b : Fin m → UTBlock d k), (∀ j, (b j).IsBlock T) ∧
+      (∑ j, (b j).proj) = 1 ∧ ∀ i j, j < i → (b i).Corner T (b j) := by
   classical
   induction k using Nat.strongRecOn with
   | ind k ih =>
-    by_cases hk0 : k = 0
-    · subst hk0
-      refine ⟨0, Fin.elim0, fun j => j.elim0, fun j => j.elim0, fun j => j.elim0,
-        fun j => j.elim0, Subsingleton.elim _ _, fun j => j.elim0,
-        fun i => i.elim0, fun j => j.elim0⟩
-    · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-      by_cases hIrr : Kraus.IsIrreducibleFamily T
-      · refine ⟨1, fun _ => k, fun _ => hkpos, fun _ => 1, fun _ => T,
-          fun _ => by simp, by simp, fun _ _ => by simp,
-          fun i j hlt => absurd (Subsingleton.elim i j) (ne_of_gt hlt),
-          fun _ => hIrr⟩
-      · have hHas : Kraus.HasInvariantProj T := by
-          unfold Kraus.IsIrreducibleFamily at hIrr
-          exact not_not.mp hIrr
-        obtain ⟨k₁, k₂, W₁, W₂, hsum_k, hk₁_pos, hk₂_pos, hW₁iso, hW₂iso, hWsum,
-          hCross⟩ := exists_isometry_pair_of_hasInvariantProj hHas
-        let T₁ : MPSTensor d k₁ := fun s => W₁ᴴ * T s * W₁
-        let T₂ : MPSTensor d k₂ := fun s => W₂ᴴ * T s * W₂
-        obtain ⟨m₁, dim₁, hdim₁, V₁, B₁, hiso₁, hcompl₁, hB₁, hut₁, hirr₁⟩ :=
-          ih k₁ (by omega) T₁
-        obtain ⟨m₂, dim₂, hdim₂, V₂, B₂, hiso₂, hcompl₂, hB₂, hut₂, hirr₂⟩ :=
-          ih k₂ (by omega) T₂
-        let blocks : Fin (m₁ + m₂) → UTBlock d k :=
-          Fin.addCases (fun a => ⟨dim₁ a, W₁ * V₁ a, B₁ a⟩)
-            (fun b => ⟨dim₂ b, W₂ * V₂ b, B₂ b⟩)
-        have hblL (a : Fin m₁) : blocks (Fin.castAdd m₂ a) = ⟨dim₁ a, W₁ * V₁ a, B₁ a⟩ :=
-          Fin.addCases_left a
-        have hblR (b : Fin m₂) : blocks (Fin.natAdd m₁ b) = ⟨dim₂ b, W₂ * V₂ b, B₂ b⟩ :=
-          Fin.addCases_right b
-        refine ⟨m₁ + m₂, fun j => (blocks j).dim, ?_,
-          fun j => (blocks j).V, fun j => (blocks j).B, ?_, ?_, ?_, ?_, ?_⟩
-        · intro j
-          refine Fin.addCases (motive := fun j => 0 < (blocks j).dim)
-            (fun a => by rw [hblL]; exact hdim₁ a)
-            (fun b => by rw [hblR]; exact hdim₂ b) j
-        · intro j
-          refine Fin.addCases (motive := fun j => (blocks j).Vᴴ * (blocks j).V = 1)
-            (fun a => ?_) (fun b => ?_) j
-          · generalize h : blocks (Fin.castAdd m₂ a) = u
-            rw [hblL] at h; subst h
-            simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc W₁ᴴ, hW₁iso, Matrix.one_mul, hiso₁ a]
-          · generalize h : blocks (Fin.natAdd m₁ b) = u
-            rw [hblR] at h; subst h
-            simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc W₂ᴴ, hW₂iso, Matrix.one_mul, hiso₂ b]
-        · rw [Fin.sum_univ_add]
-          have hL : (∑ a : Fin m₁, (blocks (Fin.castAdd m₂ a)).V *
-              (blocks (Fin.castAdd m₂ a)).Vᴴ) = W₁ * W₁ᴴ := by
-            have hterm (a : Fin m₁) : (blocks (Fin.castAdd m₂ a)).V *
-                (blocks (Fin.castAdd m₂ a)).Vᴴ = W₁ * (V₁ a * (V₁ a)ᴴ) * W₁ᴴ := by
-              generalize h : blocks (Fin.castAdd m₂ a) = u
-              rw [hblL] at h; subst h
-              simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-            simp_rw [hterm]
-            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₁, Matrix.mul_one]
-          have hR : (∑ b : Fin m₂, (blocks (Fin.natAdd m₁ b)).V *
-              (blocks (Fin.natAdd m₁ b)).Vᴴ) = W₂ * W₂ᴴ := by
-            have hterm (b : Fin m₂) : (blocks (Fin.natAdd m₁ b)).V *
-                (blocks (Fin.natAdd m₁ b)).Vᴴ = W₂ * (V₂ b * (V₂ b)ᴴ) * W₂ᴴ := by
-              generalize h : blocks (Fin.natAdd m₁ b) = u
-              rw [hblR] at h; subst h
-              simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-            simp_rw [hterm]
-            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₂, Matrix.mul_one]
-          rw [hL, hR, hWsum]
-        · intro j s
-          refine Fin.addCases
-            (motive := fun j => (blocks j).B s = (blocks j).Vᴴ * T s * (blocks j).V)
-            (fun a => ?_) (fun b => ?_) j
-          · generalize h : blocks (Fin.castAdd m₂ a) = u
-            rw [hblL] at h; subst h
-            simpa only [T₁, Matrix.conjTranspose_mul, Matrix.mul_assoc] using hB₁ a s
-          · generalize h : blocks (Fin.natAdd m₁ b) = u
-            rw [hblR] at h; subst h
-            simpa only [T₂, Matrix.conjTranspose_mul, Matrix.mul_assoc] using hB₂ b s
-        · intro i j
-          refine Fin.addCases
-            (motive := fun i => j < i → ∀ s, (blocks i).Vᴴ * T s * (blocks j).V = 0)
-            (fun a => Fin.addCases
-              (motive := fun j => j < Fin.castAdd m₂ a →
-                ∀ s, (blocks (Fin.castAdd m₂ a)).Vᴴ * T s * (blocks j).V = 0)
-              (fun a' hlt s => ?_) (fun b' hlt _ => ?_) j)
-            (fun b => Fin.addCases
-              (motive := fun j => j < Fin.natAdd m₁ b →
-                ∀ s, (blocks (Fin.natAdd m₁ b)).Vᴴ * T s * (blocks j).V = 0)
-              (fun a' _ s => ?_) (fun b' hlt s => ?_) j) i
-          · have ha : a' < a :=
-              Fin.lt_def.mpr (by simpa only [Fin.val_castAdd] using Fin.lt_def.mp hlt)
-            generalize h1 : blocks (Fin.castAdd m₂ a) = u1
-            generalize h2 : blocks (Fin.castAdd m₂ a') = u2
-            rw [hblL] at h1 h2; subst h1; subst h2
-            simpa only [T₁, Matrix.conjTranspose_mul, Matrix.mul_assoc] using hut₁ a a' ha s
-          · have hval := Fin.lt_def.mp hlt
-            simp only [Fin.val_natAdd, Fin.val_castAdd] at hval
-            omega
-          · generalize h1 : blocks (Fin.natAdd m₁ b) = u1
-            generalize h2 : blocks (Fin.castAdd m₂ a') = u2
-            rw [hblR] at h1; rw [hblL] at h2; subst h1; subst h2
-            simp only [Matrix.conjTranspose_mul]
-            calc
-              (V₂ b)ᴴ * W₂ᴴ * T s * (W₁ * V₁ a')
-                  = (V₂ b)ᴴ * (W₂ᴴ * T s * W₁) * V₁ a' := by simp only [Matrix.mul_assoc]
-              _ = 0 := by rw [hCross s, Matrix.mul_zero, Matrix.zero_mul]
-          · have hb : b' < b := by
-              have hval := Fin.lt_def.mp hlt
-              simp only [Fin.val_natAdd] at hval
-              exact Fin.lt_def.mpr (by omega)
-            generalize h1 : blocks (Fin.natAdd m₁ b) = u1
-            generalize h2 : blocks (Fin.natAdd m₁ b') = u2
-            rw [hblR] at h1 h2; subst h1; subst h2
-            simpa only [T₂, Matrix.conjTranspose_mul, Matrix.mul_assoc] using hut₂ b b' hb s
-        · intro j
-          refine Fin.addCases (motive := fun j => Kraus.IsIrreducibleFamily (blocks j).B)
-            (fun a => ?_) (fun b => ?_) j
-          · generalize h : blocks (Fin.castAdd m₂ a) = u
-            rw [hblL] at h; subst h
-            exact hirr₁ a
-          · generalize h : blocks (Fin.natAdd m₁ b) = u
-            rw [hblR] at h; subst h
-            exact hirr₂ b
+    rcases Nat.eq_zero_or_pos k with rfl | hkpos
+    · exact ⟨0, Fin.elim0, fun j => j.elim0, Subsingleton.elim _ _, fun i => i.elim0⟩
+    by_cases hIrr : Kraus.IsIrreducibleFamily T
+    · exact ⟨1, fun _ => ⟨k, 1, T⟩, fun _ => ⟨hkpos, by simp, by simp, hIrr⟩,
+        by simp [UTBlock.proj],
+        fun i j hlt => absurd (Subsingleton.elim i j) hlt.ne'⟩
+    obtain ⟨k₁, k₂, W₁, W₂, hsum_k, hk₁_pos, hk₂_pos, hW₁iso, hW₂iso, hWsum, hCross⟩ :=
+      exists_isometry_pair_of_hasInvariantProj (not_not.mp hIrr)
+    obtain ⟨m₁, b₁, hb₁, hcompl₁, hut₁⟩ := ih k₁ (by omega) fun s => W₁ᴴ * T s * W₁
+    obtain ⟨m₂, b₂, hb₂, hcompl₂, hut₂⟩ := ih k₂ (by omega) fun s => W₂ᴴ * T s * W₂
+    have hproj {k₁ m₁ : ℕ} (W : Matrix (Fin k) (Fin k₁) ℂ) {b : Fin m₁ → UTBlock d k₁}
+        (h : (∑ j, (b j).proj) = 1) : ∑ j, ((b j).push W).proj = W * Wᴴ := by
+      calc _ = ∑ j, W * (b j).V * (W * (b j).V)ᴴ := rfl
+        _ = W * (∑ j, (b j).proj) * Wᴴ := by
+            simp only [UTBlock.proj, Matrix.conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul,
+              Matrix.mul_assoc]
+        _ = _ := by rw [h, Matrix.mul_one]
+    refine ⟨m₁ + m₂, Fin.append (fun a => (b₁ a).push W₁) fun a => (b₂ a).push W₂, ?_, ?_, ?_⟩
+    · rw [Fin.forall_fin_add]
+      simp only [Fin.append_left, Fin.append_right]
+      exact ⟨fun a => (hb₁ a).push hW₁iso, fun a => (hb₂ a).push hW₂iso⟩
+    · simp only [Fin.sum_univ_add, Fin.append_left, Fin.append_right]
+      rw [hproj W₁ hcompl₁, hproj W₂ hcompl₂, hWsum]
+    · simp only [Fin.forall_fin_add, Fin.append_left, Fin.append_right]
+      refine ⟨fun a => ⟨fun a' hlt => UTBlock.corner_push (hut₁ a a' ?_), fun a' hlt => ?_⟩,
+        fun a => ⟨fun a' _ => UTBlock.corner_push fun s => ?_,
+          fun a' hlt => UTBlock.corner_push (hut₂ a a' ?_)⟩⟩
+      · rw [Fin.lt_def] at hlt ⊢
+        simpa using hlt
+      · simp only [Fin.lt_def, Fin.val_natAdd, Fin.val_castAdd] at hlt
+        omega
+      · rw [hCross s, Matrix.mul_zero, Matrix.zero_mul]
+      · rw [Fin.lt_def] at hlt ⊢
+        simpa using hlt
 
 /-- Every finite MPS tensor admits a complete orthogonal isometric decomposition
 into block-upper-triangular form with irreducible diagonal blocks (some of which
@@ -250,12 +193,15 @@ theorem exists_upperTriangular_irreducible_decomp (T : MPSTensor d k) :
         (∀ j s, B j s = (V j)ᴴ * T s * V j) ∧
         (∀ i j, j < i → ∀ s, (V i)ᴴ * T s * V j = 0) ∧
         (∀ j, Kraus.IsIrreducibleFamily (B j)) := by
-  obtain ⟨m, dim, hdim, V, B, hiso, hcompl, hB, hut, hirr⟩ :=
-    exists_upperTriangular_irreducible_decomp_aux T
+  obtain ⟨m, b, hb, hcompl, hut⟩ := exists_upperTriangular_irreducible_decomp_aux T
+  let V j := (b j).V
+  replace hcompl : (∑ j, V j * (V j)ᴴ) = 1 := hcompl
+  have hiso (j : Fin m) : (V j)ᴴ * V j = 1 := (hb j).2.1
   have hproj (j : Fin m) : IsOrthogonalProjection (V j * (V j)ᴴ) := by
     refine ⟨Matrix.isHermitian_mul_conjTranspose_self (V j), ?_⟩
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ (V j), hiso, Matrix.one_mul]
-  refine ⟨m, dim, hdim, ?_, V, B, hiso, hcompl, fun i j hij => ?_, hB, hut, hirr⟩
+  refine ⟨m, fun j => (b j).dim, fun j => (hb j).1, ?_, V, fun j => (b j).B, hiso, hcompl,
+    fun i j hij => ?_, fun j => (hb j).2.2.1, hut, fun j => (hb j).2.2.2⟩
   · have h := congrArg Matrix.trace hcompl
     simp only [Matrix.trace_sum, Matrix.trace_mul_comm (V _), hiso, Matrix.trace_one,
       Fintype.card_fin] at h

@@ -176,7 +176,7 @@ theorem constraints_positive (e : Edge Γ) : ((constraints A).term e).PosSemidef
   (constraints_isStarProjection A e).nonneg.posSemidef
 
 theorem constraints_norm_le (e : Edge Γ) : ‖(constraints A).term e‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (constraints_isStarProjection A e)
+  IsStarProjection.norm_le (constraints_isStarProjection A e)
 
 theorem constraints_commute (e f : Edge Γ) :
     Commute ((constraints A).term e) ((constraints A).term f) := by

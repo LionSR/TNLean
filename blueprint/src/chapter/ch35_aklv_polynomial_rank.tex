@@ -35,7 +35,8 @@ The commuting-gap count uses the correction in
 \begin{lemma}[A nonempty shorter window at the same cut]
     \label{thm:aklv_effective_window}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_centered_short_window,
-        TNLean.MPS.AreaLaw.exists_aklv_effective_window}
+        TNLean.MPS.AreaLaw.exists_aklv_effective_window,
+        Nat.aklv_effective_width_bounds}
     \leanok
     If $s\ge1$ and $\ell\ge0$, there are integers $m,b\ge0$ such that
     \begin{align*}
@@ -119,7 +120,7 @@ The commuting-gap count uses the correction in
     \leanok
     \uses{thm:aklv_effective_window,thm:aklv_subwindow_regrouping,thm:aklv_width_polynomial_rank}
     Choose the shorter window from Lemma~\ref{thm:aklv_effective_window} and
-    construct its actual exterior operators by
+    construct its exterior operators by
     Lemma~\ref{thm:aklv_subwindow_regrouping}. Both the Hamiltonian and the
     central cut are unchanged. Apply
     Lemma~\ref{thm:aklv_width_polynomial_rank} to that window and use its

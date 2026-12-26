@@ -6,15 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Model.Measurement
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
@@ -23,7 +22,10 @@ import QICLean.Circuit.Compile.ChainUniversality
 The sparse GHZ seed, the simultaneous pair isometry, and the supported polar trees combine
 in depth proportional to the tree height. Pair-product support is required only at the actual
 ring size. The physical bond encodings end in a zero site, so their full block configurations
-agree with the even-cutoff tree-root windows also when a block length is odd.
+agree with the even-cutoff tree-root windows also when a block length is odd. The state
+`(⊗ₖ V_k) ⊗ₖ |ω⟩` of one pair `ω`
+(`MPSPreparation.exists_isMeasurementConversion_blockIsometryState`) is the case of one label and
+full support.
 
 ## References
 
@@ -53,7 +55,7 @@ namespace MPSPreparation
 
 /-- A pair layer on the encoded GHZ seed leaves the interiors of the physical blocks at zero. -/
 private theorem isZeroOn_pairLayerOp_windowGHZState {d D b M N s : ℕ}
-    [NeZero d] [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
+    [NeZero d] [NeZero M] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
     (hr : ∀ k, s + s ≤ ℓ k) {dig : Fin D → Cfg d s} (hdig : Function.Injective dig)
     {dig₀ : Fin b → Cfg d s} (hdig₀ : Function.Injective dig₀)
     (ω : Fin b → Fin D × Fin D → ℂ)
@@ -106,7 +108,6 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   classical
   have : NeZero s := ⟨by omega⟩
   obtain ⟨CG, hCG⟩ := exists_isMeasurementConversion_windowGHZState (d := d) hs
-  have : NeZero (s + s) := ⟨by omega⟩
   obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
       X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=
@@ -186,6 +187,39 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   rw [mulVec_windowGHZState_of_registerCfg hdig₀ hj α] at hprep
   exact ⟨v, hprep.mono (by nlinarith only [])⟩
 
+/-- **The state of blocks of unequal lengths with measurements in depth `O(h)`**
+(arXiv:2307.01696, paragraph "Tree-RG circuit with measurements", with eqs. (10)–(12) and (16),
+for the blocks of unequal lengths of the Supplemental Material, proof of Theorem 1). For every
+`d ≥ 1`, `s ≥ 2` and `c` there is `C`, depending only on `d`, `s` and `c`, with the following
+property. Let `A` be a tensor whose blocked tensors over `m ≥ s` sites are injective, and `ω` a
+unit vector on the pair space. For every `h` and every cutting of a ring of `N` sites into
+`M ≥ 1` blocks of lengths `2^{h+2} s ≤ ℓ_k ≤ 2^{h+1} c`, the state `(⊗ₖ V_k) ⊗ₖ |ω⟩` is prepared
+with measurements in depth at most `C (h + 1)`: the pairs and the leaves of the trees by
+local circuits, and the depths `0, …, h` of the trees one at a time with measurements. No outcome
+is post-selected. -/
+theorem exists_isMeasurementConversion_blockIsometryState (d s c : ℕ) [NeZero d]
+    (hs : 2 ≤ s) :
+    ∃ C : ℕ, ∀ {D : ℕ} (A : MPSTensor d D), (∀ m, s ≤ m → Kraus.IsInjective (Kraus.block A m)) →
+      ∀ (ω : Fin D × Fin D → ℂ), ∑ p, star (ω p) * ω p = 1 →
+      ∀ (h : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ b, ℓ b = N),
+        (∀ b, 2 ^ (h + 2) * s ≤ ℓ b) → (∀ b, ℓ b ≤ 2 ^ (h + 1) * c) →
+          ∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) (C * (h + 1))
+            (fun x ↦ ∏ i, v i (x i)) fun x => blockIsometryState A ω hN x := by
+  obtain ⟨C, hC⟩ := exists_isMeasurementConversion_sum_blockIsometryState d s c hs
+  refine ⟨C, fun {D} A hinj ω hω h M _ ℓ N _ hN hℓ₁ hℓ₂ => ?_⟩
+  have hDD := mul_self_le_pow_of_isInjective_block (hinj s le_rfl)
+  obtain ⟨dig, hdig, hdig0⟩ := exists_injective_cfg_last_eq_zero (d := d) (by omega : 0 < s)
+    (le_pow_sub_one_of_mul_self_le hs hDD)
+  obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using hDD)
+  obtain ⟨v, hv⟩ := hC A Finset.univ (.refl _)
+    (by rw [Finset.coe_univ]; exact (virtualPairEquiv D).range_eq_univ)
+    (fun m hm => by simpa using isInjectiveOn_univ_iff.2 (hinj m hm)) dig hdig hdig0
+    (fun _ : Fin 1 => 0) (Function.injective_of_subsingleton _) enc enc.injective h ℓ hN hℓ₁ hℓ₂
+    (fun _ => ω) (fun j j' => by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω)
+    (fun _ _ _ _ => Finset.mem_univ _) (fun _ => 1) (by simp)
+  exact ⟨v, by simpa using hv⟩
+
 /-- Choose all physical encodings once from the dimensions and a support-injectivity cutoff.
 The same constants apply to every number of labels at most `B`, so a canonical family and
 the one-label exact whole-ring pair use the same tree scale. -/
@@ -228,14 +262,8 @@ theorem exists_supported_block_preparation_constants {d D : ℕ} (hd : 2 ≤ d)
       rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   obtain ⟨enc⟩ : Nonempty (Fin S.card ↪ Cfg d s) :=
     Function.Embedding.nonempty_of_card_le (by simp; omega)
-  obtain ⟨dig'⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
-    Function.Embedding.nonempty_of_card_le (by simp; omega)
-  let dig : Fin D → Cfg d s := fun l i =>
-    if hi : i.val < s - 1 then dig' l ⟨i.val, hi⟩ else 0
-  have hdig : Function.Injective dig := fun l l' heq => dig'.injective (funext fun i => by
-    have := congrFun heq ⟨i.val, by omega⟩
-    simpa [dig, show i.val < s - 1 from i.isLt] using this)
-  have hdig0 : ∀ l, dig l ⟨s - 1, by omega⟩ = 0 := fun l => by simp [dig]
+  obtain ⟨dig, hdig, hdig0⟩ := exists_injective_cfg_last_eq_zero (d := d) (by omega : 0 < s)
+    (by omega : D ≤ d ^ (s - 1))
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_sum_blockIsometryState
     d s (8 * s) hs
   refine ⟨s, C, hs, hLs, fun {b} hb => ?_⟩
@@ -254,6 +282,32 @@ open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace
 
 namespace MPSPreparation
+
+/-- Rings of bounded length are prepared with measurement rounds in bounded depth. -/
+theorem exists_isMeasurementConversion_of_norm_eq_one {d : ℕ} (hd : 0 < d) (L : ℕ) :
+    ∃ K : ℕ, ∀ N, 2 ≤ N → N < L → ∀ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 →
+      ∃ v : Fin N → Fin d → ℂ,
+        IsMeasurementConversion (Geometry.ring N) K (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x) := by
+  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd L
+  refine ⟨K, fun N hN hNL ψ hψ => ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  exact (hK N hN hNL.le ψ hψ).exists_isMeasurementConversion (coe_ne_zero_of_norm_eq_one hψ)
+
+/-- The supported polar trees are circuits for block states, with the rate `log(x + 1)`. -/
+theorem hasBlockStateCircuits_isMeasurementConversion {d : ℕ} (hd : 2 ≤ d) (b : ℕ) :
+    HasBlockStateCircuits (d := d) (fun N T ψ => ∃ v : Fin N → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x))
+      (fun x => Real.log (x + 1)) b := by
+  intro D A S L hinj
+  obtain ⟨s, C, hs, hLs, hC⟩ :=
+    exists_supported_block_preparation_constants hd A S (b + 1) L hinj
+  have key (b' : ℕ) (hb' : b' ≤ b + 1) := preparesBlockStates_of_tree (d := d) (s := s) (C := C)
+    (Prep := fun N T ψ => ∃ v : Fin N → Fin d → ℂ,
+        IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x))
+    (fun hT ⟨v, hv⟩ => ⟨v, hv.mono hT⟩) A S (by omega)
+    fun h M N _ _ ℓ hN h1 h2 (ω : Fin b' → _) hω hωS α hα => by
+      simpa only [sum_smul_blockIsometryState_apply] using hC hb' h ℓ hN h1 h2 ω hω hωS α hα
+  exact ⟨4 * s, _, by omega, exists_tree_cost_le C, key b (by omega), key 1 (by omega)⟩
 
 /-- Compile a coherent supported block approximation with error `K M exp(-r q)` to
 all-length double-logarithmic measurement depth. Constants precede the length and accuracy;
@@ -286,137 +340,15 @@ theorem exists_log_log_preparation_of_supported_block_approximation
         (∃ v : Fin N → Fin d → ℂ,
           IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x)) ∧
         1 - ‖⟪ψ, target N⟫_ℂ‖ ≤ ε := by
-  classical
-  have hd0 : 0 < d := by omega
-  have : NeZero d := ⟨hd0.ne'⟩
-  obtain ⟨s, C, hs, hLs, hC⟩ :=
-    exists_supported_block_preparation_constants hd A S (b + 1) L hinj
-  have hs0 : 0 < s := by omega
-  obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd0 (4 * s)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r
-  set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
-  set c₀ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) +
-    1 / Real.log 2)
-  have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two
-      (by linarith only [ha0, hb0])
-    positivity
-  refine ⟨c₀ + Ks / Real.log (1 + Real.log 2), fun ε hε hε1 N _ hN hvalid => ?_⟩
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hlog : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
-  have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-  have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith only [hlog])
-  have hLX0 : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
-  -- Each depth bound below is `c₀ log(log(N/ε) + 1)` or a bounded depth.
-  have hc : ∀ T : ℕ, ((T : ℝ) ≤ c₀ * Real.log (Real.log (N / ε) + 1) ∨ T ≤ Ks) →
-      (T : ℝ) ≤ (c₀ + Ks / Real.log (1 + Real.log 2)) * Real.log (Real.log (N / ε) + 1) := by
-    intro T hT
-    have h1 : 0 ≤ c₀ * Real.log (Real.log (N / ε) + 1) := by positivity
-    have h2 : (Ks : ℝ) ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-      calc (Ks : ℝ) = Ks / Real.log (1 + Real.log 2) * Real.log (1 + Real.log 2) := by
-            field_simp
-        _ ≤ _ := mul_le_mul_of_nonneg_left hLX (by positivity)
-    have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-      positivity
-    rw [add_mul]
-    rcases hT with h | h
-    · linarith only [h, h3]
-    · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-      linarith only [this, h1, h2]
-  have hself : 1 - ‖⟪target N, target N⟫_ℂ‖ ≤ ε := by
-    rw [inner_self_eq_norm_sq_to_K, htarget N hvalid]
-    norm_num [hε.le]
-  set Q := a * Real.log (N / ε) + bq
-  set q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by positivity)
-  have h4s : 4 * s ≤ q := by
-    have : ((4 * s : ℕ) : ℝ) ≤ q := by
-      push_cast
-      have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith only [hQq, this]
-    exact_mod_cast this
-  have hNQ' : ¬q ≤ N → (N : ℝ) < Q := fun h => Nat.lt_ceil.mp (not_le.mp h)
-  -- `r q ≥ log K + log(N/ε)`.
-  have hN0 : (0 : ℝ) < N := by linarith only [hN2]
-  have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
-    have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr.le
-    have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
-      simp only [Q, bq, a]; field_simp; ring
-    rw [Real.log_div hN0.ne' hε.ne'] at h2
-    have : 0 ≤ r * (4 * s + 1) := by positivity
-    linarith only [h1, h2, this, le_max_left (Real.log K) 0]
-  clear_value q
-  by_cases hqN : q ≤ N
-  · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
-    have hq0 : 0 < q := by omega
-    obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
-    obtain ⟨α, hα, hαapprox⟩ := happrox N hvalid
-    obtain ⟨hnorm, herr⟩ := hαapprox (m + 1) ℓ hsum q (by omega) hℓq
-    obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 h4s
-    set ψ := ∑ j, α j • blockIsometryState A (ω j) hsum
-    have hψ : (fun x => ψ x) = fun x => ∑ j, α j * blockIsometryState A (ω j) hsum x := by
-      funext x
-      simp only [ψ, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-        smul_eq_mul]
-    refine ⟨ψ, C * (h + 1), hnorm, hc _ (Or.inl ?_), ?_, ?_⟩
-    · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have : (2 : ℝ) ^ h ≤ q := by
-        have : 2 ^ h ≤ q := by
-          calc 2 ^ h ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-            _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
-            _ ≤ q := hh1
-        exact_mod_cast this
-      linarith only [this, hqQ]
-    · rw [hψ]
-      exact hC (by omega) h ℓ hsum (fun k => hh1.trans (hℓq k))
-        (fun k => (hℓ2 k).trans (by
-          rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
-        ω hω (fun j x => hωS j x) α hα
-    · refine herr.trans ?_
-      -- `K M e^{-r q} ≤ ε` from `M ≤ N`.
-      have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
-        rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      calc K * (((m + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (N * Real.exp (-(r * q))) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hMN (Real.exp_pos _).le) hK.le
-        _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
-  · -- A whole-ring supported tree, even when the accuracy scale exceeds `N`.
-    have hNQ : (N : ℝ) < Q := hNQ' hqN
-    by_cases hN4 : 4 * s ≤ N
-    · have hN1 : ∑ _ : Fin 1, N = N := by simp
-      obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := hexact N hvalid (by omega) hN1
-      obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 hN4
-      refine ⟨target N, C * (h + 1), htarget N hvalid, hc _ (Or.inl ?_), ?_, hself⟩
-      · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-        have : (2 : ℝ) ^ h ≤ N := by
-          have : 2 ^ h ≤ N := by
-            calc 2 ^ h ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-              _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
-              _ ≤ N := hh1
-          exact_mod_cast this
-        linarith only [this, hNQ]
-      · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 => N) hN1 (fun _ => hh1)
-          (fun _ => by
-            rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
-          (fun _ => ω₁)
-          (fun j j' => by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁)
-          (fun _ x => hω₁S x) (fun _ => 1) (by rw [Fin.sum_univ_one, star_one, mul_one])
-        simpa only [Fin.sum_univ_one, one_mul, heq] using hp
-    · have hψ := htarget N hvalid
-      refine ⟨target N, Ks, hψ, hc _ (Or.inr le_rfl),
-        (hKs N hN (by omega) _ hψ).exists_isMeasurementConversion fun h' => ?_, hself⟩
-      have : target N = 0 := by
-        ext x; exact congrFun h' x
-      rw [this, norm_zero] at hψ
-      exact zero_ne_one hψ
-
+  obtain ⟨Lp, cost, hLp, hcost, hb, h1⟩ :=
+    hasBlockStateCircuits_isMeasurementConversion hd b A S L hinj
+  obtain ⟨Ks, hKs⟩ := exists_isMeasurementConversion_of_norm_eq_one (d := d) (by omega) Lp
+  obtain ⟨c, hc⟩ := exists_preparation_of_supported_block_approximation A S L ω hω hωS target
+    (Prep := fun N T ψ => ∃ v : Fin N → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x))
+    admissible htarget hK hr happrox hexact log_log_two_add_one_pos monotoneOn_log_add_one hLp
+    hcost hb h1 hKs
+  exact ⟨c, fun ε hε hε1 N _ hN hadm => hc ε hε hε1 N hN hadm⟩
 
 end MPSPreparation
 

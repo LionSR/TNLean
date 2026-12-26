@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Residual-isometry form of the renormalization fixed-point structure
@@ -328,7 +329,7 @@ theorem exists_residualIsometryFamily_of_isIsometryCanonicalForm
 
 /-- **Residual-isometry form of the cross-block RFP structure.**
 
-For a family of normal, irreducible, left-canonical blocks $B$, no two
+For a family of normal, left-canonical blocks $B$, no two
 gauge-phase equivalent, whose direct sum is a renormalization fixed point, the
 residual tensors of the per-block isometry canonical forms satisfy the full
 source isometry condition eq:III_isometry (arXiv:1606.00608, line 551): there
@@ -338,18 +339,17 @@ residual tensors $U_j$ with $B_j^i = X_j \sqrt{\Lambda_j} U_j^i X_j^{-1}$ and
 Corollary III.cor3 (arXiv:1606.00608, line 584) at the level of the
 normal-tensor blocks.
 
-**Scope restriction (whole-tensor canonical form):** the load-bearing hypothesis
+**Scope restriction (whole-tensor canonical form):** the hypothesis
 is whole-tensor RFP of the direct sum together with the explicit per-block
-normality, irreducibility, left-canonical condition, and gauge-phase
+normality, left-canonical condition, and gauge-phase
 distinctness of a basis of normal tensors.  Corollary III.cor3 starts instead
 from a single predicate "$A$ in canonical form is RFP"; extracting the per-block
-normality, irreducibility, left-canonical condition, and gauge-phase
+normality, left-canonical condition, and gauge-phase
 distinctness from that predicate is a separate step.  This restriction is
 recorded in the paper-gap note docs/paper-gaps/cpsv16_rfp_isometry_scope.tex. -/
 theorem exists_residualIsometryFamily_of_isTransferIdempotent_directSum [∀ k, NeZero (dim k)]
     (B : (k : Fin r) → MPSTensor d (dim k))
     (hnormal : ∀ k, Kraus.IsNormal (B k))
-    (hirr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     (hleft : ∀ k, ∑ i : Fin d, (B k i)ᴴ * B k i = 1)
     (hdist : ∀ j k : Fin r, j ≠ k → ∀ h : dim j = dim k,
       ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (B j)) (B k))
@@ -369,7 +369,7 @@ theorem exists_residualIsometryFamily_of_isTransferIdempotent_directSum [∀ k, 
       (isTransferIdempotent_block_of_isTransferIdempotent_directSum B hRFP j) (hleft j)
   exact exists_residualIsometryFamily_of_isIsometryCanonicalForm B hICF
     (isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum
-      B hirr hleft hdist hRFP)
+      B (fun k ↦ isIrreducibleFamily_of_isNormal _ (hnormal k)) hleft hdist hRFP)
 
 /-! ## Backward direction: a direct sum of isometry-canonical-form blocks is a
 renormalization fixed point -/
@@ -446,7 +446,7 @@ theorem isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm
 fixed points** (arXiv:1606.00608, Theorem charact-MPS, line 543),
 multiplicity-one case.
 
-For a family of normal, irreducible, left-canonical blocks $B$, no two
+For a family of normal, left-canonical blocks $B$, no two
 gauge-phase equivalent and each of positive bond dimension ($\dim_k \ge 1$), the
 direct sum is a renormalization fixed point if and only if each block is in
 isometry canonical form and the mixed transfer operators between distinct blocks
@@ -463,7 +463,6 @@ direction is `isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm`. 
 theorem isTransferIdempotent_directSumTensor_iff [∀ k, NeZero (dim k)]
     (B : (k : Fin r) → MPSTensor d (dim k))
     (hnormal : ∀ k, Kraus.IsNormal (B k))
-    (hirr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     (hleft : ∀ k, ∑ i : Fin d, (B k i)ᴴ * B k i = 1)
     (hdist : ∀ j k : Fin r, j ≠ k → ∀ h : dim j = dim k,
       ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (B j)) (B k)) :
@@ -475,7 +474,8 @@ theorem isTransferIdempotent_directSumTensor_iff [∀ k, NeZero (dim k)]
     refine ⟨fun k => ?_, ?_⟩
     · exact isIsometryCanonicalForm_of_rfp_nt (B k) (hnormal k)
         (isTransferIdempotent_block_of_isTransferIdempotent_directSum B hRFP k) (hleft k)
-    · exact isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum B hirr hleft hdist hRFP
+    · exact isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum B
+        (fun k ↦ isIrreducibleFamily_of_isNormal _ (hnormal k)) hleft hdist hRFP
   · rintro ⟨hCF, hortho⟩
     exact isTransferIdempotent_directSumTensor_of_isIsometryCanonicalForm B hCF hortho
 
@@ -507,7 +507,7 @@ theorem isTransferIdempotent_basisDirectSum_iff (hCF : IsLeftCanonicalBNTPresent
   let : ∀ k : Fin P.basisCount, NeZero (P.basisDim k) :=
     fun k => ⟨(hCF.basis_dim_pos k).ne'⟩
   exact isTransferIdempotent_directSumTensor_iff P.basis hCF.basis_isNormal
-    hCF.basis_irreducible hCF.basis_left_canonical hCF.basis_distinct
+    hCF.basis_left_canonical hCF.basis_distinct
 
 /-- **Residual isometry family for a BNT basis direct sum.**
 
@@ -537,7 +537,7 @@ theorem exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum
   let : ∀ k : Fin P.basisCount, NeZero (P.basisDim k) :=
     fun k => ⟨(hCF.basis_dim_pos k).ne'⟩
   exact exists_residualIsometryFamily_of_isTransferIdempotent_directSum P.basis
-    hCF.basis_isNormal hCF.basis_irreducible hCF.basis_left_canonical hCF.basis_distinct hRFP
+    hCF.basis_isNormal hCF.basis_left_canonical hCF.basis_distinct hRFP
 
 end IsLeftCanonicalBNTPresentation
 

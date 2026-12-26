@@ -63,6 +63,42 @@ def etaPairSpatialBlockEquiv {K : ℕ} {dl dr : Fin K → ℕ}
     simp only
     rw [e.apply_symm_apply, e.apply_symm_apply]
 
+/-- Conjugating by `1 ⊗ U` and then by `U ⊗ 1` is conjugating by `U ⊗ U`. -/
+private theorem conj_kronecker_self_apply_left
+    (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : Matrix (Fin d) (Fin d) ℂ)
+    (x x' j j' : Fin d) :
+    (star (U ⊗ₖ U) * B * (U ⊗ₖ U)) (x, j) (x', j') =
+      ∑ i', (∑ i, star U x i * (star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) * B *
+        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U)) (i, j) (i', j')) * U i' x' := by
+  have h : U ⊗ₖ U = (1 ⊗ₖ U) * (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
+    rw [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
+  have hM : star (U ⊗ₖ U) * B * (U ⊗ₖ U) = star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) *
+      (star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) * B * (1 ⊗ₖ U)) * (U ⊗ₖ 1) := by
+    simp only [h, star_mul, Matrix.mul_assoc]
+  rw [hM]
+  generalize star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) * B * (1 ⊗ₖ U) = M
+  simp only [star_eq_conjTranspose, conjTranspose_kronecker, conjTranspose_one, Matrix.mul_apply,
+    kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type]
+  simp
+
+/-- Conjugating by `U ⊗ 1` and then by `1 ⊗ U` is conjugating by `U ⊗ U`. -/
+private theorem conj_kronecker_self_apply_right
+    (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : Matrix (Fin d) (Fin d) ℂ)
+    (x x' j j' : Fin d) :
+    (star (U ⊗ₖ U) * B * (U ⊗ₖ U)) (x, j) (x', j') =
+      ∑ i', (∑ i, star U j i * (star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * B *
+        (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))) (x, i) (x', i')) * U i' j' := by
+  have h : U ⊗ₖ U = (U ⊗ₖ 1) * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) := by
+    rw [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
+  have hM : star (U ⊗ₖ U) * B * (U ⊗ₖ U) = star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) *
+      (star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * B * (U ⊗ₖ 1)) * (1 ⊗ₖ U) := by
+    simp only [h, star_mul, Matrix.mul_assoc]
+  rw [hM]
+  generalize star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * B * (U ⊗ₖ 1) = M
+  simp only [star_eq_conjTranspose, conjTranspose_kronecker, conjTranspose_one, Matrix.mul_apply,
+    kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type]
+  simp
+
 /-- A positive two-site operator whose overlapping translates commute has one spatial
 decomposition and a positive neighboring operator \(\eta_{q,h}\) for each ordered pair of
 sectors such that
@@ -101,186 +137,46 @@ theorem exists_positive_etaPair_decomposition_of_overlappingLifts_commute
               η qh.1 qh.2) ⊗ₖ
                 (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ) := by
   classical
-  obtain ⟨K, dl, dr, e, U, R, S, hU, hdl, hdr, _, _, hR, hS⟩ :=
+  obtain ⟨K, dl, dr, e, U, R, S, hU, hdl, hdr, -, -, hR, hS⟩ :=
     Matrix.exists_unitary_blockActions_of_overlappingLifts_commute B B
       hB.isHermitian hB.isHermitian hComm
-  let B' := star (U ⊗ₖ U) * B * (U ⊗ₖ U)
-  let BR := star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) * B *
-    ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U)
-  let BS := star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * B *
-    (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))
-  let η : (q h : Fin K) →
-      Matrix (Fin (dr q) × Fin (dl h)) (Fin (dr q) × Fin (dl h)) ℂ :=
-    fun q h x y ↦
-      B' (e ⟨q, (x.1, ⟨0, hdl q⟩)⟩, e ⟨h, (⟨0, hdr h⟩, x.2)⟩)
-        (e ⟨q, (y.1, ⟨0, hdl q⟩)⟩, e ⟨h, (⟨0, hdr h⟩, y.2)⟩)
-  have hUU_left : U ⊗ₖ U =
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) *
-        (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-    rw [← Matrix.mul_kronecker_mul]
-    simp
-  have hUU_right : U ⊗ₖ U =
-      (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) *
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) := by
-    rw [← Matrix.mul_kronecker_mul]
-    simp
-  have hB'_left : B' =
-      star (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * BR *
-        (U ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-    dsimp only [B', BR]
-    rw [hUU_left, star_mul]
-    noncomm_ring
-  have hB'_right : B' =
-      star ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) * BS *
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ U) := by
-    dsimp only [B', BS]
-    rw [hUU_right, star_mul]
-    noncomm_ring
-  have hR_entry (i i' : Fin d) (h : Fin K) (lh lh' : Fin (dl h))
-      (rh rh' : Fin (dr h)) :
-      BR (i, e ⟨h, (rh, lh)⟩) (i', e ⟨h, (rh', lh')⟩) =
-        R h (i, lh) (i', lh') *
-          (1 : Matrix (Fin (dr h)) (Fin (dr h)) ℂ) rh rh' := by
-    have hEntry := congrFun (congrFun hR ⟨h, ((i, lh), rh)⟩)
-      ⟨h, ((i', lh'), rh')⟩
-    simpa [BR, Matrix.reindex_apply, Matrix.leftSpatialBlockEquiv,
-      Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply] using hEntry
-  have hR_entry_ne (i i' : Fin d) (h h' : Fin K) (hh : h ≠ h')
-      (lh : Fin (dl h)) (lh' : Fin (dl h')) (rh : Fin (dr h)) (rh' : Fin (dr h')) :
-      BR (i, e ⟨h, (rh, lh)⟩) (i', e ⟨h', (rh', lh')⟩) = 0 := by
-    have hEntry := congrFun (congrFun hR ⟨h, ((i, lh), rh)⟩)
-      ⟨h', ((i', lh'), rh')⟩
-    simpa [BR, Matrix.reindex_apply, Matrix.leftSpatialBlockEquiv,
-      Matrix.blockDiagonal'_apply_ne _ _ _ hh] using hEntry
-  have hS_entry (q : Fin K) (lq lq' : Fin (dl q)) (rq rq' : Fin (dr q))
-      (j j' : Fin d) :
-      BS (e ⟨q, (rq, lq)⟩, j) (e ⟨q, (rq', lq')⟩, j') =
-        (1 : Matrix (Fin (dl q)) (Fin (dl q)) ℂ) lq lq' *
-          S q (rq, j) (rq', j') := by
-    have hEntry := congrFun (congrFun hS ⟨q, (lq, (rq, j))⟩)
-      ⟨q, (lq', (rq', j'))⟩
-    simpa [BS, Matrix.reindex_apply, Matrix.rightSpatialBlockEquiv,
-      Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply] using hEntry
-  have hS_entry_ne (q q' : Fin K) (hq : q ≠ q')
-      (lq : Fin (dl q)) (lq' : Fin (dl q')) (rq : Fin (dr q)) (rq' : Fin (dr q'))
-      (j j' : Fin d) :
-      BS (e ⟨q, (rq, lq)⟩, j) (e ⟨q', (rq', lq')⟩, j') = 0 := by
-    have hEntry := congrFun (congrFun hS ⟨q, (lq, (rq, j))⟩)
-      ⟨q', (lq', (rq', j'))⟩
-    simpa [BS, Matrix.reindex_apply, Matrix.rightSpatialBlockEquiv,
-      Matrix.blockDiagonal'_apply_ne _ _ _ hq] using hEntry
-  have hB'_right_sector_ne (q q' h h' : Fin K) (hh : h ≠ h')
-      (lq : Fin (dl q)) (lq' : Fin (dl q'))
-      (rq : Fin (dr q)) (rq' : Fin (dr q'))
-      (lh : Fin (dl h)) (lh' : Fin (dl h'))
-      (rh : Fin (dr h)) (rh' : Fin (dr h')) :
-      B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-          (e ⟨q', (rq', lq')⟩, e ⟨h', (rh', lh')⟩) = 0 := by
-    rw [hB'_left]
-    simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_one, Fintype.sum_prod_type]
-    simp only [mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    simp_rw [hR_entry_ne _ _ h h' hh]
-    simp only [mul_zero, zero_mul, Finset.sum_const_zero]
-  have hB'_left_sector_ne (q q' h h' : Fin K) (hq : q ≠ q')
-      (lq : Fin (dl q)) (lq' : Fin (dl q'))
-      (rq : Fin (dr q)) (rq' : Fin (dr q'))
-      (lh : Fin (dl h)) (lh' : Fin (dl h'))
-      (rh : Fin (dr h)) (rh' : Fin (dr h')) :
-      B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-          (e ⟨q', (rq', lq')⟩, e ⟨h', (rh', lh')⟩) = 0 := by
-    rw [hB'_right]
-    simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_one, Fintype.sum_prod_type]
-    simp only [mul_ite, ite_mul, mul_zero, zero_mul]
-    simp [hS_entry_ne q q' hq]
-  have hB'_from_R (q q' h : Fin K)
-      (lq : Fin (dl q)) (lq' : Fin (dl q'))
-      (rq : Fin (dr q)) (rq' : Fin (dr q'))
-      (lh lh' : Fin (dl h)) (rh rh' : Fin (dr h)) :
-      B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-          (e ⟨q', (rq', lq')⟩, e ⟨h, (rh', lh')⟩) =
-        (1 : Matrix (Fin (dr h)) (Fin (dr h)) ℂ) rh rh' *
-          ∑ i', (∑ i, star U (e ⟨q, (rq, lq)⟩) i *
-            R h (i, lh) (i', lh')) * U i' (e ⟨q', (rq', lq')⟩) := by
-    rw [hB'_left]
-    simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_one, Fintype.sum_prod_type]
-    simp only [mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    simp_rw [hR_entry]
-    simp [Matrix.one_apply]
-  have hB'_from_S (q h h' : Fin K)
-      (lq lq' : Fin (dl q)) (rq rq' : Fin (dr q))
-      (lh : Fin (dl h)) (lh' : Fin (dl h'))
-      (rh : Fin (dr h)) (rh' : Fin (dr h')) :
-      B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-          (e ⟨q, (rq', lq')⟩, e ⟨h', (rh', lh')⟩) =
-        (1 : Matrix (Fin (dl q)) (Fin (dl q)) ℂ) lq lq' *
-          ∑ j', (∑ j, star U (e ⟨h, (rh, lh)⟩) j *
-            S q (rq, j) (rq', j')) * U j' (e ⟨h', (rh', lh')⟩) := by
-    rw [hB'_right]
-    simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-      Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_one, Fintype.sum_prod_type]
-    simp only [mul_ite, ite_mul, mul_zero, zero_mul]
-    simp [hS_entry, Matrix.one_apply]
-  have hB'_same_sector (q h : Fin K)
-      (lq lq' : Fin (dl q)) (rq rq' : Fin (dr q))
-      (lh lh' : Fin (dl h)) (rh rh' : Fin (dr h)) :
-      B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-          (e ⟨q, (rq', lq')⟩, e ⟨h, (rh', lh')⟩) =
-        (1 : Matrix (Fin (dl q)) (Fin (dl q)) ℂ) lq lq' *
-          η q h (rq, lh) (rq', lh') *
-            (1 : Matrix (Fin (dr h)) (Fin (dr h)) ℂ) rh rh' := by
-    by_cases hl : lq = lq'
-    · subst lq'
-      by_cases hr : rh = rh'
-      · subst rh'
-        let l0 : Fin (dl q) := ⟨0, hdl q⟩
-        let r0 : Fin (dr h) := ⟨0, hdr h⟩
-        have hleft := hB'_from_S q h h lq lq rq rq' lh lh' rh rh
-        have hleft0 := hB'_from_S q h h l0 l0 rq rq' lh lh' rh rh
-        have hright := hB'_from_R q q h l0 l0 rq rq' lh lh' rh rh
-        have hright0 := hB'_from_R q q h l0 l0 rq rq' lh lh' r0 r0
-        simp only [Matrix.one_apply_eq, one_mul] at hleft hleft0 hright hright0
-        rw [hleft, ← hleft0, hright, ← hright0]
-        simp [η, l0, r0]
-      · rw [hB'_from_R]
-        simp [hr]
-    · rw [hB'_from_S]
-      simp [Matrix.one_apply, hl]
-  refine ⟨K, dl, dr, e, U, η, hU, hdl, hdr, ?_, ?_⟩
-  · intro q h
-    have hBpos : B'.PosSemidef := by
-      have hconj := hB.mul_mul_conjTranspose_same (B := star (U ⊗ₖ U))
-      simpa [B', Matrix.star_eq_conjTranspose] using hconj
-    let f : Fin (dr q) × Fin (dl h) → Fin d × Fin d := fun x ↦
-      (e ⟨q, (x.1, ⟨0, hdl q⟩)⟩, e ⟨h, (⟨0, hdr h⟩, x.2)⟩)
-    have hsub := hBpos.submatrix f
-    change (B'.submatrix f f).PosSemidef
-    exact hsub
-  · change Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B' = _
-    ext ⟨⟨q, h⟩, ⟨⟨lq, ⟨rq, lh⟩⟩, rh⟩⟩
-      ⟨⟨q', h'⟩, ⟨⟨lq', ⟨rq', lh'⟩⟩, rh'⟩⟩
-    change B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩)
-        (e ⟨q', (rq', lq')⟩, e ⟨h', (rh', lh')⟩) = _
-    by_cases hq : q = q'
-    · subst q'
-      by_cases hh : h = h'
-      · subst h'
-        rw [Matrix.blockDiagonal'_apply_eq]
-        simpa [Matrix.kroneckerMap_apply] using
-          hB'_same_sector q h lq lq' rq rq' lh lh' rh rh'
-      · rw [Matrix.blockDiagonal'_apply_ne _ _ _ (fun hp ↦ hh (Prod.mk.inj hp).2)]
-        exact hB'_right_sector_ne q q h h' hh lq lq' rq rq' lh lh' rh rh'
-    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ (fun hp ↦ hq (Prod.mk.inj hp).1)]
-      exact hB'_left_sector_ne q q' h h' hq lq lq' rq rq' lh lh' rh rh'
+  have hR' (i i' h h' rh rh' lh lh') := congrFun₂ hR ⟨h, ((i, lh), rh)⟩ ⟨h', ((i', lh'), rh')⟩
+  have hS' (j j' q q' rq rq' lq lq') := congrFun₂ hS ⟨q, (lq, (rq, j))⟩ ⟨q', (lq', (rq', j'))⟩
+  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, leftSpatialBlockEquiv,
+    rightSpatialBlockEquiv, Equiv.coe_fn_mk] at hR' hS'
+  let l₀ (q) : Fin (dl q) := ⟨0, hdl q⟩
+  let r₀ (q) : Fin (dr q) := ⟨0, hdr q⟩
+  set B' := star (U ⊗ₖ U) * B * (U ⊗ₖ U) with hB'
+  -- In either factor, `B'` is block diagonal and trivial on the half not seen by `B`.
+  have hright (x x' h rh rh' lh lh') : B' (x, e ⟨h, (rh, lh)⟩) (x', e ⟨h, (rh', lh')⟩) =
+      (1 : Matrix (Fin (dr h)) (Fin (dr h)) ℂ) rh rh' *
+        B' (x, e ⟨h, (r₀ h, lh)⟩) (x', e ⟨h, (r₀ h, lh')⟩) := by
+    simp [hB', conj_kronecker_self_apply_left, hR', Matrix.one_apply, Finset.mul_sum]
+  have hright_ne (x x' h h' a a') (hh : h ≠ h') : B' (x, e ⟨h, a⟩) (x', e ⟨h', a'⟩) = 0 := by
+    simp [hB', conj_kronecker_self_apply_left, hR' _ _ h h' a.1 a'.1 a.2 a'.2,
+      blockDiagonal'_apply_ne _ _ _ hh]
+  have hleft (y y' q rq rq' lq lq') : B' (e ⟨q, (rq, lq)⟩, y) (e ⟨q, (rq', lq')⟩, y') =
+      (1 : Matrix (Fin (dl q)) (Fin (dl q)) ℂ) lq lq' *
+        B' (e ⟨q, (rq, l₀ q)⟩, y) (e ⟨q, (rq', l₀ q)⟩, y') := by
+    simp [hB', conj_kronecker_self_apply_right, hS', Matrix.one_apply, Finset.mul_sum]
+  have hleft_ne (y y' q q' a a') (hq : q ≠ q') : B' (e ⟨q, a⟩, y) (e ⟨q', a'⟩, y') = 0 := by
+    simp [hB', conj_kronecker_self_apply_right, hS' _ _ q q' a.1 a'.1 a.2 a'.2,
+      blockDiagonal'_apply_ne _ _ _ hq]
+  let f (q h) (x : Fin (dr q) × Fin (dl h)) : Fin d × Fin d :=
+    (e ⟨q, (x.1, l₀ q)⟩, e ⟨h, (r₀ h, x.2)⟩)
+  refine ⟨K, dl, dr, e, U, fun q h ↦ B'.submatrix (f q h) (f q h), hU, hdl, hdr,
+    fun q h ↦ (hB.conjTranspose_mul_mul_same (U ⊗ₖ U)).submatrix _, ?_⟩
+  ext ⟨⟨q, h⟩, ⟨⟨lq, ⟨rq, lh⟩⟩, rh⟩⟩ ⟨⟨q', h'⟩, ⟨⟨lq', ⟨rq', lh'⟩⟩, rh'⟩⟩
+  change B' (e ⟨q, (rq, lq)⟩, e ⟨h, (rh, lh)⟩) (e ⟨q', (rq', lq')⟩, e ⟨h', (rh', lh')⟩) = _
+  by_cases hq : q = q'
+  · by_cases hh : h = h'
+    · subst hq hh
+      rw [hleft, hright]
+      simp [f, mul_left_comm, mul_comm]
+    · rw [blockDiagonal'_apply_ne _ _ _ fun hp ↦ hh (Prod.mk.inj hp).2]
+      exact hright_ne _ _ _ _ _ _ hh
+  · rw [blockDiagonal'_apply_ne _ _ _ fun hp ↦ hq (Prod.mk.inj hp).1]
+    exact hleft_ne _ _ _ _ _ _ hq
 
 end Matrix
 

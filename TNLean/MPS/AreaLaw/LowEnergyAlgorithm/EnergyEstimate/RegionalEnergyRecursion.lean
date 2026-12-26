@@ -9,11 +9,13 @@ public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Analysis.Order.QuadraticScalarShift
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.Algebra.MinEigenvalueOrder
+import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 
@@ -168,10 +170,8 @@ private theorem exists_compression_min_of_isViable {V : Type*} [Fintype V] [Deci
   let Tm := Entropy.regionTensorCoordinates q J
   let U := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)))).comap
     Tm.toLinearEquiv.toLinearMap
-  have hclose : Submodule.IsCloseTo δ U G := by
-    apply (Submodule.isCloseTo_map_iff Tm).mp
-    rw [Submodule.map_comap_eq_of_surjective Tm.surjective]
-    exact hS
+  have hclose : Submodule.IsCloseTo δ U G :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hS
   obtain ⟨g, hgG, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hG
   have hv0 : U.starProjection g ≠ 0 := hclose.starProjection_ne_zero hδ hgG hg0
   have hproj := hclose.map_starProjection_positive_energy_le hδ0 hδ 3 (by norm_num)
@@ -180,19 +180,7 @@ private theorem exists_compression_min_of_isViable {V : Type*} [Fintype V] [Deci
     hE hCG ((Matrix.l2_opNorm_def _).symm.trans_le hCnorm) _ (Submodule.mem_map_of_mem hgG)
   have hvU : U.starProjection g ∈ U := U.starProjection_apply_mem g
   generalize U.starProjection g = v at hv0 hvU hproj
-  have hTm : Tm (toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J K) v) =
-      TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (Tm v) := by
-    have hh := congrArg (fun f ↦ f (Tm v))
-      (Entropy.regionTensorCoordinates_conjugation_localLift q J K)
-    change Tm (toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J K) (Tm.symm (Tm v))) = _ at hh
-    rwa [Tm.symm_apply_apply] at hh
-  refine hK.exists_compression_min_between_of_tensor_energy S z _ hKz (w := Tm v) hvU
-    (fun h ↦ hv0 (Tm.injective (h.trans Tm.map_zero.symm))) ?_
-  rw [← hTm, Tm.inner_map_map, Tm.norm_map]
+  refine Entropy.exists_compression_min_between_of_place_energy hK S z _ hKz hvU hv0 ?_
   have hshift := Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one
     (ManyBody.place (X := fun _ ↦ Fin q) J K) z v
   simp only [RCLike.re_to_complex] at hproj
@@ -296,16 +284,11 @@ theorem IsRegionalEnergyOperator.exists_compressed_energy {hlr : l ≤ r} {hrL :
   have hCnorm : ‖C‖ ≤ 288 := by
     have hz : |z| ≤ 144 := hZ.isHermitian.abs_minEigenvalue_le_norm.trans hnorm
     have hPn : ‖P‖ ≤ 144 := (ManyBody.norm_placeAlong _ _).trans_le hnorm
-    calc ‖C‖ ≤ ‖P‖ + ‖(z : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)‖ :=
-          _root_.norm_sub_le _ _
-      _ ≤ 144 + 144 := by
-          refine add_le_add hPn ?_
-          rw [norm_smul, norm_one, mul_one, Complex.norm_real, Real.norm_eq_abs]
-          exact hz
-      _ = 288 := by norm_num
+    refine (_root_.norm_sub_le _ _).trans ?_
+    rw [norm_smul, norm_one, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    linarith only [hz, hPn]
   have hGne : G ≠ ⊥ := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hH
-    exact hH.spectralSpanLE_ne_bot_of_mem_spectrum (hi ▸ hH.eigenvalues_mem_spectrum_real i) le_rfl
+    simpa only [add_zero] using hH.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl
   have hZi : (onInterval hlr hrL Z).IsHermitian :=
     ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) _ hZ.isHermitian
   have hZlow : (onInterval hlr hrL Z - (z : ℂ) • 1).PosSemidef := by
@@ -318,11 +301,7 @@ theorem IsRegionalEnergyOperator.exists_compressed_energy {hlr : l ≤ r} {hrL :
     (by linarith only [hen.1]) (by rw [hplace]; exact hC) (by rw [hplace]; exact hCnorm)
     (by rw [hplace]; exact hGenergy) hdelta0 (by linarith only [hdelta]) S hS
   have hcb := compressed_energy_budget hen.1 hen.2 hdelta
-  refine ⟨n, hn, ?_, ?_⟩
-  · change eM - 1 / 2 < p + _
-    linarith only [hlo, hen.2]
-  · change p + _ < eM + 9 / 2
-    linarith only [hhi, hcb]
+  exact ⟨n, hn, by linarith only [hlo, hen.2], by linarith only [hhi, hcb]⟩
 
 /-- The energies of two adjacent intervals add up to that of their union, up to the one bond
 between them. ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1805–1807. -/

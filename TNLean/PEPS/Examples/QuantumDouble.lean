@@ -15,6 +15,7 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleSpinHamiltonian
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
@@ -38,7 +39,8 @@ the `w × h` torus (`w, h ≥ 3`), identify their common kernel with the span of
 `G`), equate that kernel with the generic `G`-isometric PEPS parent Hamiltonian kernel
 (yielding stripe local equivalence and simply connected topological entropy), and establish
 both one-block and global `(2w) × (2h)` torus checkerboard renormalization from elementary
-tensors `T` to `K` for arbitrary finite groups `G` and all `w, h ≥ 1`. The normalizations and
+tensors `T` to `K` for arbitrary finite groups `G` and all `w, h ≥ 1`. For `w, h ≥ 3` the same
+unitary takes the Hamiltonian on the original spins to that of `K`. The normalizations and
 the right-regular convention are Local fixes
 (`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`,
 `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`); the native simple-torus period

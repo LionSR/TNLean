@@ -24,13 +24,13 @@ formalized separately in `BoundaryLimitNormalization` and
 
 ## Source-ordered Heisenberg insertions and reversed physical products
 
-Nachtergaele's equation (3.5) composes Heisenberg insertions in the written
+Nachtergaele's equation (3.4) composes Heisenberg insertions in the written
 order of the source sites. Trace duality reverses this order for the
 Schrödinger insertion used by the physical observable transfer. Thus the
 source product of one-site observables is represented by their reversed
 physical tensor product. The empty product is included.
 
-Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.5)--(3.6),
+Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.4)--(3.5),
 lines 1436--1450. These are identities for supplied matrix generators; the
 construction of normalized minimal generators from an arbitrary raw GVBS
 boundary limit is formalized in `BoundaryLimitNormalization`,
@@ -134,7 +134,7 @@ variable {d D : ℕ}
 
 /-- The tensor product of a list of one-site observables, in reversed physical
 order. Source: the trace-dual order of Nachtergaele, arXiv:cond-mat/9410110,
-equations (3.5)--(3.6), lines 1436--1450. -/
+equations (3.4)--(3.5), lines 1436--1450. -/
 noncomputable def reversedProductObservable :
     (Xs : List (Matrix (Fin d) (Fin d) ℂ)) → Matrix (Cfg d Xs.length) (Cfg d Xs.length) ℂ
   | [] => 1
@@ -144,7 +144,7 @@ noncomputable def reversedProductObservable :
 /-- Source-written Heisenberg composition is the expectation of the reversed
 physical product in the existing Schrödinger insertion convention. No
 normalization, positivity, or stationarity is needed for this trace identity.
-Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.5)--(3.6),
+Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.4)--(3.5),
 lines 1436--1450. -/
 theorem sourceOrderedHeisenberg_trace_eq_reversedProduct_transfer
     (V : Matrix (Fin d × Fin D) (Fin D) ℂ)

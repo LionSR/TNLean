@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.KernelGap
 
@@ -54,8 +55,8 @@ theorem hamiltonian_restrict_parentChainInteraction_eq_term (A : MPTensor α (Fi
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
     omega
-  rw [ManyBody.Interaction.hamiltonian_restrict, ManyBody.Interaction.partialHamiltonian, hfilter,
-    Finset.sum_singleton]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict, ManyBody.LocalInteraction.partialHamiltonian,
+    hfilter, Finset.sum_singleton]
 
 /-- The Hamiltonian of the single window inside an interval of length \(L\) is an orthogonal
 projection. -/
@@ -64,7 +65,8 @@ theorem isStarProjection_hamiltonian_restrict_parentChainInteraction (A : MPTens
     IsStarProjection ((parentChainInteraction A L N).restrict
       fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian := by
   rw [hamiltonian_restrict_parentChainInteraction_eq_term A hLn hnN]
-  exact isStarProjection_parentChainInteraction_term A L N _
+  exact ManyBody.Interaction.isStarProjection_chainTranslates_term
+    (isStarProjection_toMatrix'_parentInteraction A L) _
 
 /-- The operator of the single-window Hamiltonian is the orthogonal projection onto the
 orthogonal complement of its kernel. -/

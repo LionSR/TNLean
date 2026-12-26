@@ -14,6 +14,7 @@ import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 
 /-!
 # The MPS sign of a conjugation-invariant matrix product unitary
@@ -210,12 +211,6 @@ theorem map_star_smul {m n : Type*} (c : ℂ) (M : Matrix m n ℂ) :
   ext i j
   simp
 
-/-- Entrywise conjugation of an adjoint is the transpose. -/
-theorem conjTranspose_map_star {m n : Type*} (M : Matrix m n ℂ) :
-    Mᴴ.map (starRingEnd ℂ) = Mᵀ := by
-  ext i j
-  simp [Matrix.conjTranspose_apply]
-
 /-- **The MPS sign equals the sign of `x`.** Let `𝒲 = A u B` be a tensor in
 standard form whose gate satisfies `conj(u) = (x ⊗ y) u` with unitaries `x, y`,
 and let `X` be a unitary gauge with `conj(𝒲ⁱʲ) = ζ X† 𝒲ⁱʲ X`. If `xᵀ = s x` and
@@ -257,8 +252,8 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
     have h := Matrix.mem_unitaryGroup_iff.mp hy
     rw [Matrix.star_eq_conjTranspose] at h
     have := congrArg (·.map (starRingEnd ℂ)) h
-    simpa only [Matrix.map_mul, conjTranspose_map_star, Matrix.map_one _ (map_zero _)
-      (map_one _)] using this
+    simpa only [Matrix.map_mul, Matrix.map_star_conjTranspose_eq_transpose,
+      Matrix.map_one _ (map_zero _) (map_one _)] using this
   have hQ : yᵀ * (B i₂).map (starRingEnd ℂ) ≠ 0 := by
     intro h0
     apply hB
@@ -299,7 +294,7 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
     have h2 : Xᴴ = s' • X.map (starRingEnd ℂ) := by
       rw [h1, smul_smul, hs'2, one_smul]
     have := congrArg (·.map (starRingEnd ℂ)) h2
-    simp only [conjTranspose_map_star, map_star_smul, hss'] at this
+    simp only [Matrix.map_star_conjTranspose_eq_transpose, map_star_smul, hss'] at this
     rw [this]
     congr 1
     ext a b
@@ -312,7 +307,7 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
       _ = _ := by rw [hP, Matrix.smul_mul]
   have hAA : A i₁ = (starRingEnd ℂ c * c * s' * s) • A i₁ := by
     have := congrArg (·.map (starRingEnd ℂ)) hAbar
-    simp only [map_star_smul, Matrix.map_mul, conjTranspose_map_star] at this
+    simp only [map_star_smul, Matrix.map_mul, Matrix.map_star_conjTranspose_eq_transpose] at this
     have hmap : ((A i₁).map (starRingEnd ℂ)).map (starRingEnd ℂ) = A i₁ := by
       ext a b; simp
     rw [hmap] at this

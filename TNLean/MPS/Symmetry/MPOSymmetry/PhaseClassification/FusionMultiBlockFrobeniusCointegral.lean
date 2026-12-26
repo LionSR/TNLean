@@ -7,29 +7,20 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeightedHaar
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Topology.Instances.Matrix
 
 /-!
-# Canonical continuous `GL`-covariant multi-block matrix cointegral
+# The canonical multi-block matrix cointegral
 
-Proves the structural, topological, and Hopf-algebraic properties of the canonical matrix
-cointegral weight `\widetilde U_{c,x,t}(L)` and block global dimension `λ_t(L)` on the entire
-coupled-pentagon locus `MultiBlockCoupledPentagonLocus F` of any fusion ring — with no unitarity,
-positivity, or Haar-cointegral assumption:
+For an invertible solution `L` of the coupled pentagon equation over a fusion ring, with no
+unitarity, positivity, or Haar-cointegral assumption, the canonical matrix weight
+`\widetilde U_{c,x,t}(L)` is a cointegral:
 
-1. `canonicalMultiBlockCointegralWeight_regauge` and `canonicalMultiBlockGlobalDim_regauge`:
-   exact `GL`-covariance with zero scalar anomaly (`\widetilde U_{c,x,t}(G · L) =
-   G_{c,x,t} * \widetilde U_{c,x,t}(L) * G_{c,x,t}⁻¹`) and exact `GL`-invariance of `λ_t(L)`.
-2. `continuousAt_canonicalMultiBlockInv`, `continuousAt_canonicalMultiBlockCointegralWeight`, and
-   `continuousAt_canonicalMultiBlockGlobalDim`:
-   continuity of the canonical inverse, weight matrices, and block global dimensions on all of
-   `MultiBlockCoupledPentagonLocus F`.
-3. `multiBlockMatPartialTraceRight_coprod_integral_canonical`,
-   `multiBlockMatPartialTraceRight_coprod_canonical`, and `canonicalMultiBlockGlobalDim_eq_of_pos`:
-   the exact unnormalized matrix cointegral identity
-   `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{\widetilde U(L)}(X))`
-   and automatic constancy `λ_t(L) = λ_z(L)` along every active transition `0 < M b t z`.
+* `multiBlockMatPartialTraceRight_coprod_integral_canonical`: its partial trace of the coproduct
+  of the unit-channel integral is the identity.
+* `multiBlockMatPartialTraceRight_coprod_canonical`:
+  `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{\widetilde U(L)}(X))`.
+* `canonicalMultiBlockGlobalDim_eq_of_pos`: `λ_t(L) = λ_z(L)` along every active transition
+  `0 < M b t z`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605);
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
@@ -48,215 +39,6 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 section CanonicalCointegralProperties
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
-
-/-- Left multiplication by a fusion-block diagonal matrix acts on the action multiplicity. -/
-private theorem multiBlockFusDiag_mul_apply {κ : Type*} (g : MultiBlockBlockAlg M) (a b : Fin r)
-    (x y : Fin s) (Z : Matrix (FusionActionMultiplicity Nf M a b x y) κ ℂ) (c : Fin r)
-    (k : Fin (M c x y)) (μ : Fin (Nf a b c)) (q : κ) :
-    (multiBlockFusDiag Nf g a b x y *ₘ Z) ⟨c, k, μ⟩ q = ∑ k', g c x y k k' * Z ⟨c, k', μ⟩ q := by
-  rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single c (fun c' _ hc ↦
-    Finset.sum_eq_zero fun u _ ↦ by
-      rw [show multiBlockFusDiag Nf g a b x y ⟨c, k, μ⟩ ⟨c', u⟩ = 0 from dite_eq_right hc.symm,
-        zero_mul]) (fun h ↦ (h (Finset.mem_univ c)).elim), Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun k' _ ↦ ?_
-  rw [Finset.sum_eq_single μ (fun μ' _ hμ ↦ by
-      rw [show multiBlockFusDiag Nf g a b x y ⟨c, k, μ⟩ ⟨c, k', μ'⟩ = 0 from
-        (dite_eq_left rfl).trans (ite_eq_right hμ.symm), zero_mul])
-      (fun h ↦ (h (Finset.mem_univ μ)).elim),
-    show multiBlockFusDiag Nf g a b x y ⟨c, k, μ⟩ ⟨c, k', μ⟩ = g c x y k k' from
-      (dite_eq_left rfl).trans (ite_eq_left rfl)]
-
-/-- Right multiplication by a sequential gauge acts on the two action multiplicities. -/
-private theorem mul_multiBlockSeqGauge_apply {κ : Type*} (g h : MultiBlockBlockAlg M)
-    (a b : Fin r) (x y : Fin s) (Z : Matrix κ (SequentialActionMultiplicity M a b x y) ℂ) (p : κ)
-    (z : Fin s) (i : Fin (M a z y)) (j : Fin (M b x z)) :
-    (Z *ₘ multiBlockSeqGauge g h a b x y) p ⟨z, i, j⟩ =
-      ∑ i', ∑ j', Z p ⟨z, i', j'⟩ * (g a z y i' i * h b x z j' j) := by
-  rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single z (fun z' _ hz ↦
-    Finset.sum_eq_zero fun u _ ↦ by
-      rw [show multiBlockSeqGauge g h a b x y ⟨z', u⟩ ⟨z, i, j⟩ = 0 from dite_eq_right hz,
-        mul_zero]) (fun h ↦ (h (Finset.mem_univ z)).elim), Fintype.sum_prod_type]
-  exact Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦
-    congrArg (_ * ·) (dite_eq_left rfl)
-
-/-- Exact `GL`-covariance of `canonicalMultiBlockCointegralWeight` with zero scalar anomaly:
-`\widetilde U_{c,x,t}(G · L) = G_{c,x,t} * \widetilde U_{c,x,t}(L) * G_{c,x,t}⁻¹`. -/
-theorem canonicalMultiBlockCointegralWeight_regauge (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (G : ∀ a x y, GL (Fin (M a x y)) ℂ)
-    (c : Fin r) (x t : Fin s) :
-    canonicalMultiBlockCointegralWeight hN hMe (regaugeMultiBlockLSymbols G L) c x t =
-      (G c x t).val * canonicalMultiBlockCointegralWeight hN hMe L c x t *
-        ((G c x t)⁻¹).val := by
-  choose K hLK hKL using hL.1
-  let GM : MultiBlockBlockAlg M := fun d u v ↦ (G d u v).val
-  let Gi : MultiBlockBlockAlg M := fun d u v ↦ ((G d u v)⁻¹).val
-  let K' : MultiBlockLSymbolInv Nf M := fun a b u v ↦
-    multiBlockFusDiag Nf GM a b u v *ₘ K a b u v *ₘ multiBlockSeqGauge Gi Gi a b u v
-  have hGGi : GM * Gi = 1 := funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ Units.mul_inv _
-  have hGiG : Gi * GM = 1 := funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ Units.inv_mul _
-  have hLK' : ∀ a b u v, regaugeMultiBlockLSymbols G L a b u v *ₘ K' a b u v = 1 := by
-    intro a b u v; dsimp only [K']; rw [regaugeMultiBlockLSymbols_eq_gauge_mul_diag]
-    calc _ = multiBlockSeqGauge GM GM a b u v *ₘ (L a b u v *ₘ ((multiBlockFusDiag Nf Gi a b u v
-          *ₘ multiBlockFusDiag Nf GM a b u v) *ₘ K a b u v)) *ₘ
-          multiBlockSeqGauge Gi Gi a b u v := by simp only [Matrix.mul_assoc]; rfl
-      _ = 1 := by rw [← multiBlockFusDiag_mul, hGiG, multiBlockFusDiag_one, Matrix.one_mul,
-          hLK, Matrix.mul_one, multiBlockSeqGauge_mul, hGGi, multiBlockSeqGauge_one]
-  have hKL' : ∀ a b u v, K' a b u v *ₘ regaugeMultiBlockLSymbols G L a b u v = 1 := by
-    intro a b u v; dsimp only [K']; rw [regaugeMultiBlockLSymbols_eq_gauge_mul_diag]
-    calc _ = multiBlockFusDiag Nf GM a b u v *ₘ (K a b u v *ₘ ((multiBlockSeqGauge Gi Gi a b u v
-          *ₘ multiBlockSeqGauge GM GM a b u v) *ₘ L a b u v)) *ₘ
-          multiBlockFusDiag Nf Gi a b u v := by simp only [Matrix.mul_assoc]; rfl
-      _ = 1 := by rw [multiBlockSeqGauge_mul, hGiG, multiBlockSeqGauge_one, Matrix.one_mul,
-          hKL, Matrix.mul_one, ← multiBlockFusDiag_mul, hGGi, multiBlockFusDiag_one]
-  have hGramDual : ∀ a : Fin r,
-      canonicalMultiBlockGram hN hMe (regaugeMultiBlockLSymbols G L) (dual a) x t =
-        GM (dual a) x t * canonicalMultiBlockGram hN hMe L (dual a) x t * Gi (dual a) x t := by
-    intro a; let ie : Fin (M e x x) := ⟨0, by rw [hMe]; simp⟩
-    have hie : ∀ l : Fin (M e x x), l = ie := fun l ↦
-      Fin.ext (by have := l.isLt; have h1 : M e x x = 1 := (by simp [hMe]); omega)
-    have hge_mul : GM e x x ie ie * Gi e x x ie ie = 1 := by
-      have h1 := congrFun (congrFun (Units.mul_inv (G e x x)) ie) ie
-      rw [Matrix.mul_apply, Fintype.sum_eq_single ie (fun l hl ↦ absurd (hie l) hl)]
-        at h1
-      simpa [GM, Gi] using h1
-    have hCreg : multiBlockPairC hN hMe (regaugeMultiBlockLSymbols G L) a x t =
-        (Gi e x x ie ie) •
-          (GM a t x *ₘ multiBlockPairC hN hMe L a x t *ₘ (GM (dual a) x t)ᵀ) := by
-      ext i j; simp only [multiBlockPairC, regaugeMultiBlockLSymbols, Matrix.smul_apply,
-        smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
-      conv_lhs =>
-        arg 2; ext i'; arg 2; ext j'
-        rw [Fintype.sum_eq_single ie (fun l hl ↦ absurd (hie l) hl)]
-      rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        by dsimp only [GM, Gi, ie]; ring
-    have hBreg : multiBlockPairB hN hMe K' a x t =
-        (GM e x x ie ie) •
-          ((Gi (dual a) x t)ᵀ *ₘ multiBlockPairB hN hMe K a x t *ₘ Gi a t x) := by
-      ext j i
-      have hrow (q) : (multiBlockFusDiag Nf GM a (dual a) x x *ₘ K a (dual a) x x)
-            ⟨e, ie, ⟨0, by rw [hN.apply_unit]; simp⟩⟩ q =
-          GM e x x ie ie * K a (dual a) x x ⟨e, ie, ⟨0, by rw [hN.apply_unit]; simp⟩⟩ q := by
-        rw [multiBlockFusDiag_mul_apply,
-          Fintype.sum_eq_single ie (fun k' hk ↦ absurd (hie k') hk)]
-      refine ((mul_multiBlockSeqGauge_apply Gi Gi a (dual a) x x _ _ t i j).trans
-        (Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦
-          congrArg (· * _) (hrow _))).trans ?_
-      simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply,
-        Finset.sum_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-        dsimp only [multiBlockPairB]; ring
-    rw [canonicalMultiBlockGram_dual, canonicalMultiBlockGram_dual,
-      canonicalMultiBlockInv_eq hLK hKL, canonicalMultiBlockInv_eq hLK' hKL', hBreg, hCreg,
-      Matrix.smul_mul, Matrix.mul_smul, smul_smul, hge_mul, one_smul]
-    have hcancel : ((Gi (dual a) x t)ᵀ *ₘ multiBlockPairB hN hMe K a x t *ₘ Gi a t x) *ₘ
-          (GM a t x *ₘ multiBlockPairC hN hMe L a x t *ₘ (GM (dual a) x t)ᵀ) =
-        (Gi (dual a) x t)ᵀ *ₘ (multiBlockPairB hN hMe K a x t *ₘ
-          multiBlockPairC hN hMe L a x t) *ₘ (GM (dual a) x t)ᵀ := by
-      calc _ = (Gi (dual a) x t)ᵀ *ₘ multiBlockPairB hN hMe K a x t *ₘ
-              ((Gi a t x *ₘ GM a t x) *ₘ multiBlockPairC hN hMe L a x t) *ₘ
-              (GM (dual a) x t)ᵀ := by simp only [Matrix.mul_assoc]
-        _ = _ := by
-            rw [show Gi a t x *ₘ GM a t x = 1 from Units.inv_mul (G a t x), Matrix.one_mul]
-            simp only [Matrix.mul_assoc]
-    rw [hcancel, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
-      Matrix.transpose_transpose, Matrix.mul_assoc]
-  have hGram : canonicalMultiBlockGram hN hMe (regaugeMultiBlockLSymbols G L) c x t =
-      GM c x t * canonicalMultiBlockGram hN hMe L c x t * Gi c x t := by
-    have haux : ∀ c' (_ : c' = c),
-        canonicalMultiBlockGram hN hMe (regaugeMultiBlockLSymbols G L) c' x t =
-          GM c' x t * canonicalMultiBlockGram hN hMe L c' x t * Gi c' x t →
-        canonicalMultiBlockGram hN hMe (regaugeMultiBlockLSymbols G L) c x t =
-          GM c x t * canonicalMultiBlockGram hN hMe L c x t * Gi c x t := by rintro _ rfl h; exact h
-    exact haux (dual (dual c)) (hN.dual_dual c) (hGramDual (dual c))
-  dsimp only [canonicalMultiBlockCointegralWeight]; refine Matrix.inv_eq_right_inv ?_; rw [hGram]
-  calc (GM c x t * canonicalMultiBlockGram hN hMe L c x t * Gi c x t) *
-        (GM c x t * canonicalMultiBlockCointegralWeight hN hMe L c x t * Gi c x t)
-      = GM c x t * (canonicalMultiBlockGram hN hMe L c x t *
-        ((Gi c x t * GM c x t) * canonicalMultiBlockCointegralWeight hN hMe L c x t)) *
-        Gi c x t := by simp only [Matrix.mul_assoc]
-    _ = 1 := by
-        rw [show Gi c x t * GM c x t = 1 from Units.inv_mul (G c x t), Matrix.one_mul,
-          canonicalMultiBlockGram_mul_cointegralWeight hN hMe hL c x t, Matrix.mul_one]
-        exact Units.mul_inv (G c x t)
-
-/-- Exact `GL`-invariance of `canonicalMultiBlockGlobalDim`. -/
-theorem canonicalMultiBlockGlobalDim_regauge (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F)
-    (G : ∀ a x y, GL (Fin (M a x y)) ℂ) (t : Fin s) :
-    canonicalMultiBlockGlobalDim hN hMe (regaugeMultiBlockLSymbols G L) t =
-      canonicalMultiBlockGlobalDim hN hMe L t :=
-  Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦ by
-    rw [canonicalMultiBlockCointegralWeight_regauge hN hMe hL G c x t, Matrix.trace_mul_cycle,
-      Units.inv_mul (G c x t), Matrix.one_mul]
-
-/-- Continuity of `canonicalMultiBlockInv` at every invertible `L`. -/
-theorem continuousAt_canonicalMultiBlockInv {L : MultiBlockLSymbols Nf M}
-    (hInv : IsInvertibleMultiBlockLSymbol L) (a b : Fin r) (x y : Fin s)
-    (p : FusionActionMultiplicity Nf M a b x y) (q : SequentialActionMultiplicity M a b x y) :
-    ContinuousAt (fun L' : MultiBlockLSymbols Nf M ↦
-      canonicalMultiBlockInv L' a b x y p q) L := by
-  have hcard : Fintype.card (FusionActionMultiplicity Nf M a b x y) =
-      Fintype.card (SequentialActionMultiplicity M a b x y) := by
-    simpa only [FusionActionMultiplicity, SequentialActionMultiplicity, Fintype.card_sigma,
-      Fintype.card_prod, Fintype.card_fin] using
-      card_multiBlockFusionAction_eq_seq_of_isInvertible hInv a b x y
-  let eqv := Fintype.equivOfCardEq hcard
-  let toSq : MultiBlockLSymbols Nf M → Matrix (SequentialActionMultiplicity M a b x y) _ ℂ :=
-    fun L' ↦ Matrix.of fun r₁ r₂ ↦ L' a b x y r₁ (eqv.symm r₂)
-  have htoSq : Continuous toSq := continuous_pi fun r₁ ↦ continuous_pi fun r₂ ↦ by
-    change Continuous (fun L' : MultiBlockLSymbols Nf M ↦ L' a b x y r₁ (eqv.symm r₂))
-    fun_prop
-  obtain ⟨K, hLK, _⟩ := hInv a b x y
-  have hdet_ne : (toSq L).det ≠ 0 := fun h0 ↦ by
-    let B : Matrix (SequentialActionMultiplicity M a b x y) _ ℂ :=
-      fun r₁ r₂ ↦ K (eqv.symm r₁) r₂
-    have hmul : toSq L * B = 1 :=
-      (Matrix.ext fun r₁ r₂ ↦ eqv.symm.sum_comp (fun u ↦ L a b x y r₁ u * K u r₂) :
-        toSq L * B = L a b x y *ₘ K).trans hLK
-    have hd := congrArg Matrix.det hmul
-    rw [Matrix.det_mul, Matrix.det_one, h0, zero_mul] at hd; exact zero_ne_one hd
-  have hEq : (fun L' : MultiBlockLSymbols Nf M ↦ canonicalMultiBlockInv L' a b x y p q) =
-      fun L' ↦ (toSq L')⁻¹ (eqv p) q := funext fun L' ↦ by
-    simp only [canonicalMultiBlockInv, hcard, ↓reduceDIte]; rfl
-  rw [hEq]
-  exact continuousAt_pi.mp (continuousAt_pi.mp
-    ((continuousAt_matrix_inv _ (by
-      simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀ hdet_ne)).comp
-      htoSq.continuousAt) (eqv p)) q
-
-/-- Continuity of `canonicalMultiBlockCointegralWeight` at every
-`L ∈ MultiBlockCoupledPentagonLocus F`. -/
-theorem continuousAt_canonicalMultiBlockCointegralWeight (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (c : Fin r) (x t : Fin s) :
-    ContinuousAt (fun L' ↦ canonicalMultiBlockCointegralWeight hN hMe L' c x t) L := by
-  have hGcont : ContinuousAt (fun L' ↦ canonicalMultiBlockGram hN hMe L' c x t) L :=
-    continuousAt_pi.mpr fun j₁ ↦ continuousAt_pi.mpr fun j₂ ↦ by
-      simp only [canonicalMultiBlockGram, Matrix.mul_apply, multiBlockPairB, multiBlockPairC]
-      exact tendsto_finsetSum _ fun i _ ↦
-        (continuousAt_canonicalMultiBlockInv hL.1 (dual c) (dual (dual c)) x x _ _).mul
-          (show Continuous (fun L' : MultiBlockLSymbols Nf M ↦
-            L' (dual c) (dual (dual c)) x x _ _) by fun_prop).continuousAt
-  exact (continuousAt_matrix_inv _ (by
-    simpa only [Ring.inverse_eq_inv'] using
-      continuousAt_inv₀ (canonicalMultiBlockGram_det_ne_zero hN hMe hL c x t))).comp hGcont
-
-/-- Continuity of `canonicalMultiBlockGlobalDim` at every
-`L ∈ MultiBlockCoupledPentagonLocus F`. -/
-theorem continuousAt_canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (t : Fin s) :
-    ContinuousAt (fun L' ↦ canonicalMultiBlockGlobalDim hN hMe L' t) L := by
-  simp only [canonicalMultiBlockGlobalDim, Matrix.trace, Matrix.diag_apply]
-  exact tendsto_finsetSum _ fun c _ ↦ tendsto_finsetSum _ fun x _ ↦ tendsto_finsetSum _ fun i _ ↦
-    continuousAt_pi.mp (continuousAt_pi.mp
-      (continuousAt_canonicalMultiBlockCointegralWeight hN hMe hL c x t) i) i
 
 /-- Exact Fourier inversion at the integral: `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(Λ)) = 1`. -/
 theorem multiBlockMatPartialTraceRight_coprod_integral_canonical (hN : IsFusionRing Nf e dual)

@@ -15,8 +15,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The map $E$ carries invariant vectors to invariant vectors.
-    The identity $FT'=TE$ transfers invariance and injectivity on the
+    The map $E$ carries invariant vectors to invariant vectors, and
+    $FT'=TE$ transfers invariance and injectivity on the
     invariant subspace. Since $E$ and $F$ permute orthonormal bases,
     $\langle T'x,T'y\rangle=\langle TEx,TEy\rangle
         =c\langle Ex,Ey\rangle=c\langle x,y\rangle$ for invariant $x,y$.
@@ -37,22 +37,25 @@
     $\ell_i(\alpha,x)=q_i\ell_i(\beta,y)$ at every corner hold precisely
     when $q_i=q_0$ at every corner, $\alpha=q_0\beta$, and $x=q_0y$.
     If $G$ is finite, then
-    \begin{align}
+    \[
         \sum_{x,y,q\in G^4}
         \prod_{i=0}^3\delta_{\ell_i(\alpha,x),q_i\ell_i(\beta,y)}
         =|G|^4\sum_{g\in G}\delta_{\alpha,g\beta}.
-    \end{align}
+    \]
 \end{lemma}
 
 \begin{proof}\leanok
-    The internal bond shared by corners $0$ and $1$ gives
-    $q_0y_1=x_1=q_1y_1$, hence $q_0=q_1$ by right cancellation.
-    The bonds shared by corners $1,2$ and $2,3$ similarly give
-    $q_1=q_2=q_3$. With this common translation, the sixteen fine-leg
-    entries determine exactly the eight boundary labels and four internal
-    labels. The converse follows by simultaneous translation of every label.
-    For each $y\in G^4$ and each $g$ with $\alpha=g\beta$, the unique
-    remaining assignment is $x=gy$ and $q_i=g$. There are $|G|^4$ choices
+    The two ends of an internal bond carry the same labels:
+    \begin{tnmath}
+        \[ \graph[gap=3.4]{ \wire (x,0), (x,1) \for x=0..1 \\ \wire (0,y), (1,y) \for y=0..1 \\ \wire (-.4,y), (0,y) \for y=0..1 \\ \wire (1,y), (1.4,y) \for y=0..1 \\ \wire (x,-.4), (x,0) \for x=0..1 \\ \wire (x,1), (x,1.4) \for x=0..1
+            \\ q_0 : dot, red, label=above right \at (1,1) \\ q_1 : dot, red, label=below right \at (1,0) \\ q_2 : dot, red, label=below left \at (0,0) \\ q_3 : dot, red, label=above left \at (0,1) \\ "$x_0$" \at (.5,1.12) \\ "$x_1$" \at (.88,.5) \\ "$x_2$" \at (.5,.12) \\ "$x_3$" \at (.12,.5) }
+            \qquad
+            \begin{aligned} q_0y_1 &= x_1=q_1y_1, \\ q_1y_2 &= x_2=q_2y_2, \\ q_2y_3 &= x_3=q_3y_3, \end{aligned}
+            \qquad\Longrightarrow\qquad q_0=q_1=q_2=q_3. \]
+    \end{tnmath}
+    With this common translation the equations say $\alpha=q_0\beta$ and $x=q_0y$, and conversely.
+    For each $y\in G^4$ and each $g$ with $\alpha=g\beta$, the
+    remaining labels are $x=gy$ and $q_i=g$. There are $|G|^4$ choices
     of $y$.
 \end{proof}
 
@@ -85,24 +88,23 @@
         =(c_i/|G|)\sum_g\delta_{\eta,g\theta}$.
     Expanding both internal contractions and summing the four independent
     physical indices gives
-    \begin{align}
+    \begin{align*}
         (B^*B)_{\alpha,\beta}
          & =\sum_{x,y\in G^4}\prod_{i=0}^3
         \sum_{s\in P}
         \overline{a_i(\ell_i(\alpha,x);s)}
-        a_i(\ell_i(\beta,y);s)             \\
+        a_i(\ell_i(\beta,y);s) \\
          & =\frac{\prod_i c_i}{|G|^4}
         \sum_{x,y,q\in G^4}
         \prod_{i=0}^3
         \delta_{\ell_i(\alpha,x),q_i\ell_i(\beta,y)}.
-    \end{align}
-    The translation-counting theorem cancels the factor $|G|^{-4}$ and
+    \end{align*}
+    Lemma~\ref{thm:peps_two_by_two_translation_compatibility} cancels the factor $|G|^{-4}$ and
     gives (\ref{eq:peps_two_by_two_gram}). Since
     $(P_8)_{\alpha,\beta}=|G|^{-1}\sum_g\delta_{\alpha,g\beta}$,
-    the block factor is $|G|\prod_i c_i$. The extra factor $|G|$ is
-    contributed by the internal cycle with unnormalized bonds. This retains
-    the scalar omitted from the diagrams in
-    \cite[Lemma~6.2 and Observations~6.5--6.6]{Schuch2010PEPS}.
+    the block factor is $|G|\prod_i c_i$. The factor $|G|$, omitted from the diagrams in
+    \cite[Lemma~6.2 and Observations~6.5--6.6]{Schuch2010PEPS}, comes from
+    the internal cycle with unnormalized bonds.
 \end{proof}
 
 \begin{lemma}[G-isometry of the explicit two-by-two contraction]%
@@ -115,9 +117,7 @@
     Under the hypotheses of Lemma~\ref{thm:peps_two_by_two_gram},
     the contracted map $B:\mathbb C^{G^8}\to\mathbb C^{P^4}$
     is $G$-isometric for simultaneous regular translation of the eight
-    boundary labels. The eight separate labels may equivalently be ordered
-    as four paired legs. All four physical registers are retained, and
-    surjectivity onto their ambient tensor product is not required.
+    boundary labels, or of the four paired legs.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -127,7 +127,6 @@
     $c_B^{-1}B^*$ is a left inverse on the invariant boundary subspace.
     For invariant $x,y$, it also gives
     $\langle Bx,By\rangle=c_B\langle x,y\rangle$.
-    Separating each paired leg merely reindexes these formulas.
 \end{proof}
 
 \begin{lemma}[Nonvanishing of the original fine and coarse states]%
@@ -140,16 +139,13 @@
     with $G$ and $P$ finite. Its homogeneous identity-closure state is
     nonzero on every torus with positive periods. In particular, the fine
     state on a $2w\times2h$ torus and the coarse state with the same original
-    tensor $a$ on a $w\times h$ torus are both nonzero. Neither conclusion
-    requires surjectivity onto the ambient physical space.
+    tensor $a$ on a $w\times h$ torus are both nonzero.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reindex the four regular labels as an ordered quadruple. The coordinate
-    bijection intertwines simultaneous translation, so it preserves
-    $G$-isometry. The closure-sector nonvanishing theorem applies to this
-    same tensor with identity closures. Its squared norm is positive because
-    the common centralizer contains the identity. Identity closures put
-    the identity matrix on every seam, giving the asserted native bond
-    contraction.
+    Indexing the four regular labels by an ordered quadruple
+    intertwines simultaneous translation, so it preserves
+    $G$-isometry (Lemma~\ref{thm:peps_g_isometry_coordinate_equiv}). The state is the closure with identities
+    on both seams, whose squared norm is positive because
+    the common centralizer contains the identity.
 \end{proof}

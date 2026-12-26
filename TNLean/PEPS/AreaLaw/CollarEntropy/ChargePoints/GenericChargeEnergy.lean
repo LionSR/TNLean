@@ -120,18 +120,7 @@ theorem ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le (F : Scanner
     (hthr : F.badOldHistoryThreshold Cr C1 Ct multiplicity P ≤ n) :
     ∀ (I : Type u) [Fintype I] [LinearOrder I]
       (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       2 ≤ S.n ∧ S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧
         4 * (S.D + 2 * S.r₀) ≤ S.m ∧
         8 * S.K * S.m ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ ∧
@@ -142,10 +131,9 @@ theorem ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le (F : Scanner
     F.mu_lt_one_sub_ell hCr hC1 hCt multiplicity P ((le_max_left _ _).trans hthr)
   have hscales := split_counting_scale_separation_of_threshold_le
     (ell := F.ell) hCr.le F.kappa_pos F.kappa_lt_mu ((le_max_right _ _).trans hthr)
-  intro I _ _ Λ T hT S hSn hm hK hD hr hC ht hgraph hdepth hclear hrows hmult
-  have hM : S.M = ⌈C1 * n * S.D⌉₊ := by
-    simp only [CollarScan.M, chargeSlotCount, hC, hSn]
-  have hfull := htail I Λ T hT S hSn hm hK hD hr hM ht hgraph hdepth hclear hrows hmult
+  intro I _ _ Λ T hT S hS
+  have hfull := htail I Λ T hT S hS
+  obtain ⟨hSn, hm, hK, hD, hr, hC, -⟩ := hS
   have hscales' : 2 ≤ S.n ∧ S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧
       4 * (S.D + 2 * S.r₀) ≤ S.m ∧
       8 * S.K * S.m ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ := by
@@ -167,18 +155,7 @@ private theorem generic_actualCharge_energy_of_threshold_le
     ∀ (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty)
       (R : ℕ) [LinearOrder (AdmissibleSupport Λ R)]
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       ∃ (hm : 0 < S.m) (hM : 0 < S.M),
         ∀ (q : ℕ) [NeZero q] (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
           (J : ℝ) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
@@ -202,10 +179,11 @@ private theorem generic_actualCharge_energy_of_threshold_le
                   (a / 2) k (pre k) p) ^ (1 / 8 : ℝ) +
                 A * (2 * ℓ) ^ (1 / 8 : ℝ) / 2 *
                   ((1 - p) * (n : ℝ) ^ (-P) + p)) := by
-  intro Λ T hT R _ S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+  intro Λ T hT R _ S hS
   obtain ⟨hnS, hrS, hDpos, hmargin, hL, htail⟩ :=
     F.badOldHistory_of_badOldHistoryThreshold_le.{0} hCr hC1 hCt multiplicity P hthr
-      (AdmissibleSupport Λ R) Λ T hT S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+      (AdmissibleSupport Λ R) Λ T hT S hS
+  obtain ⟨-, -, -, -, -, hC, -, hgraph, hdepth, hclear, hrows, hmult⟩ := hS
   have hm : 0 < S.m := by omega
   have hCpos : 0 < S.C₁ := by simpa only [hC] using hC1
   have hM : 0 < S.M := chargeSlotCount_pos hCpos (by omega) hDpos
@@ -292,18 +270,7 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
       ∀ (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty)
       (R : ℕ) [LinearOrder (AdmissibleSupport Λ R)]
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       ∃ (hm : 0 < S.m) (hM : 0 < S.M),
         ∀ (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
           (J : ℝ) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
@@ -341,9 +308,10 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
       (transportEnergyExponent + 1 / 8) = Cd at hCd hcoeff ⊢
   generalize transportLogExponent transportEnergyExponent _ = Cl at hcoeff ⊢
   generalize (32 : ℝ) = Cs at hF ⊢
-  intro Λ T hT R _ S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+  intro Λ T hT R _ S hS
   obtain ⟨hm, hM, henergy⟩ := generic_actualCharge_energy_of_threshold_le F hCr hC1 hCt
-    multiplicity P hbad Λ T hT R S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+    multiplicity P hbad Λ T hT R S hS
+  obtain ⟨hSn, hsm, hK, hD, hr, -⟩ := hS
   have hmX : S.m = F.m n := hsm
   have hKX : S.K = F.K n := by
     simpa only [ScannerExponents.K, ScannerExponents.L, hmX] using hK

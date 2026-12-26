@@ -92,4 +92,27 @@ theorem ofBiorthogonal_inversePrintedFMatrix_eq_fusionFMatrix
   rcases t with ⟨f, lambda, sigma⟩
   rfl
 
+section Group
+
+variable {r s : ℕ} {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+  {G : Type*} [Group G] {X : Type*} [MulAction G X] (eG : G ≃ Fin r) (eX : X ≃ Fin s)
+  (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
+  (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
+
+include hN in
+/-- Group fusion multiplicity spaces have at most one element. -/
+theorem subsingleton_fin_fusion_of_group (a b c : Fin r) :
+    Subsingleton (Fin (N a b c)) := by
+  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
+  split_ifs <;> omega
+
+include hM in
+/-- Group action multiplicity spaces have at most one element. -/
+theorem subsingleton_fin_action_of_group (a : Fin r) (x y : Fin s) :
+    Subsingleton (Fin (M a x y)) := by
+  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eX.apply_symm_apply x, hM]
+  split_ifs <;> omega
+
+end Group
+
 end MPOTensor

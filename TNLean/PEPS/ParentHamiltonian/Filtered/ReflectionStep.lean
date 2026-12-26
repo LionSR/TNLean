@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Circuit.Protocol.GroundStateReflection
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Switching filters by phase reflections
@@ -512,7 +514,7 @@ private theorem exists_reflection_of_polynomial {Q : CommutingFilters X S} {q₀
     (fun x hx ↦ by
       have h2 : (⟪x, toEuclideanCLM (𝕜 := ℂ) (Q'.parent P).hamiltonian x⟫_ℂ).re ≤
           τ * (⟪x, (∑ e, toEuclideanCLM (𝕜 := ℂ) (hpos e).isHermitian.supportProj) x⟫_ℂ).re := by
-        rw [Interaction.hamiltonian, map_sum, _root_.sum_apply,
+        rw [LocalInteraction.hamiltonian, map_sum, _root_.sum_apply,
           _root_.sum_apply, inner_sum, inner_sum, Complex.re_sum, Complex.re_sum,
           Finset.mul_sum]
         exact Finset.sum_le_sum fun e _ ↦ re_inner_le_supportProj (hpos e)

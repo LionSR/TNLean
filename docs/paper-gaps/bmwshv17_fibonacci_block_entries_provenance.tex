@@ -106,28 +106,25 @@ $B_\tau$ at every length.\footnote{Results:
     \leanid{FibonacciCompression.fibStringNetEdgeTau_conj},
     \leanid{FibonacciCompression.mpo_fibStringNetTensor_edgeTau}.}
 
-\paragraph{Edge label $1$ (formerly a scope restriction, now resolved).}
+\paragraph{Edge label $1$.}
 The source's fusion statement concerns the full alphabet of four letters per
-site (plaquette and edge label). When an edge carries the label $1$,
-admissibility of $G^{abc}_{d1f}$ forces $a=b$ and $c=d$, so the two plaquettes
-on either side of the edge coincide and the right bond letter equals the left
-one. Moreover $G^{bbc}_{c1f}v_bv_c=1$ whenever $N_{bc}^f>0$. Hence the letter
-of $S_f$ at $\bigl((b,1),(c,1)\bigr)$ is the matrix unit $E_{pp}$ with
-$p=(b,c)$ when $(b,c)$ is a bond letter of the block $f$, and zero otherwise.
-The similarity $h$ leaves these letters unchanged, so (\ref{eq:fib_conj})
-holds on the full alphabet for the blocks $B_1,B_\tau$ extended by these
-matrix units at edge label $1$. The four compression data of the products
-$B_a\otimes B_b$ extend to the sixteen letters of the extended products with
-the same gauges: the conjugated edge-$1$ letters are block upper triangular,
-with the edge-$1$ letters of the target blocks on the diagonal and further
-entries only in the columns of the zero slots. The remainder no longer
-vanishes, but it is nilpotent and the trace identity of the compression still
-holds. Hence the source's blocks satisfy the Fibonacci fusion rules on the
-full alphabet at every positive length, and no restriction to edge label
-$\tau$ remains.\footnote{Results:
+site (plaquette and edge label). The similarity (\ref{eq:fib_conj}) holds at
+both edge labels, with $B_f$ replaced by the tensor $T_f$ whose letters at the
+edge label $e$ are the $F$-symbols $[F^{fxe}_{q'}]_{x'}^{q''}$; at edge label
+$1$ these letters are the matrix units $E_{pp}$ with $p=(x',x)$ when $(x',x)$
+is a bond letter of the block $f$, and zero otherwise. The products of the
+letters of $T_f$ do not decompose exactly. They do once each physical letter
+also records the plaquette to the right of its edge: the $F$-symbols are real
+and unitary, and the pentagon equation, a finite computation in
+$\mathbb Z[\sigma]$, says that they are the isometries of this decomposition.
+On a ring the right plaquette of an edge is the left plaquette of the next one,
+so the periodic operators of $T_f$ are restrictions of those on the enlarged
+letters. Hence the source's blocks satisfy the Fibonacci fusion rules on the
+full alphabet at every positive length.\footnote{Results:
     \leanid{FibonacciCompression.fibStringNetTensor_conj},
     \leanid{FibonacciCompression.mpo_fibStringNetTensor},
-    \leanid{FibonacciCompression.isMPOFusionAlgebra_fibBlockFull},
+    \leanid{FibonacciCompression.isMultiplicityFreeFSymbol_fib},
+    \leanid{MPOTensor.IsMultiplicityFreeFSymbol.mpo_fSymbolPairTensor_mul},
     \leanid{FibonacciCompression.isMPOFusionAlgebra_fibStringNetTensor}.}
 
 The review \cite{Cirac2021Matrix} writes the operator tensor with plaquettes
