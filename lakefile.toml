@@ -37,9 +37,13 @@ name = "TNLean"
 [[lean_lib]]
 name = "AreaLawComparator"
 srcDir = "verification/area-law"
-# `Challenge` is an ordinary file, to be copied into any project that uses Mathlib.
-allowNonModules = true
 # The comparator checks these independent environments, whose declarations share names.
 # Keep both buildable without importing them together in library-wide declaration checks.
 roots = []
 globs = ["Challenge", "Solution"]
+
+[[lean_lib]]
+name = "TNLeanComparator"
+srcDir = "verification"
+roots = []
+globs = ["TNLeanComparator.+"]

@@ -27,9 +27,10 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup-lean
 
-      # Challenge and Solution are the area-law comparison in verification/area-law.
+      # Challenge and Solution are the area-law comparison in verification/area-law;
+      # TNLeanComparator covers the standalone comparators in verification/TNLeanComparator.
       - name: Build
-        run: lake build TNLean Challenge Solution
+        run: lake build TNLean Challenge Solution TNLeanComparator
 
       # The paths are those of setup-lean.
       - name: Save Lean build cache
