@@ -200,4 +200,10 @@ theorem mpo_physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) (N : ℕ)
     ← AddMonoidHom.map_trace (starRingEnd ℂ)]
   rfl
 
+/-- The periodic MPO of the physical adjoint is the conjugate transpose. -/
+theorem mpo_physicalAdjointTensor_eq_conjTranspose (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
+    mpo (physicalAdjointTensor U) N = (mpo U N)ᴴ := by
+  ext σ τ
+  exact mpo_physicalAdjointTensor U N σ τ
+
 end MPOTensor

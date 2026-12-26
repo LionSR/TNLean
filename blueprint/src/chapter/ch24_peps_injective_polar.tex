@@ -1,6 +1,16 @@
 \section{Injective tensors as positive filters on Bell pairs}
 \label{sec:peps_injective_polar}
 
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_3}{sitemap, gray}
+    \tndeclare{A_2,A_v}{sitemap, gray, wide=2}
+    \tndeclare{U_1,U_3}{sitemap, yellow}
+    \tndeclare{U_2,U_v}{sitemap, yellow, wide=2}
+    \tndeclare{Q_1,Q_3}{gate, red}
+    \tndeclare{Q_2,Q_v}{gate, red, wide=2}
+\end{tntensors}
+
 The paragraph following Eq.~(3) of \cite[p.~2]{Ge2016Rapid} describes
 the freedom to change the physical basis locally. For rectangular site
 maps one must specify the physical subspace on which this change of
@@ -22,19 +32,16 @@ coordinates acts.
     For a vertex-injective tensor on a finite simple graph, let
     $A_v:\mathbb C^{m_v}\to\mathbb C^d$ be its site map, with
     $m_v=\prod_{e\ni v}D_e$. Then
-    \[
-       A_v=U_v Q_v,\qquad Q_v=(A_v^* A_v)^{1/2}>0,\qquad U_v^*U_v=I_{m_v}.
-    \]
+    \begin{tnmath}
+        \[ \tn{ A_v & } = \tn{ U_v & \\ Q_v & } , \qquad Q_v=(A_v^* A_v)^{1/2}>0,\qquad U_v^*U_v=I_{m_v}. \]
+    \end{tnmath}
     The orthogonal projection $U_vU_v^*$ fixes precisely the image of
     $A_v$. In particular $m_v\le d$, and $U_v$ is unitary onto the
     whole physical space exactly when $m_v=d$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Injectivity makes the Gram matrix positive definite. Its positive
-    square root is invertible, so the right polar factorization gives
-    an isometry $U_v$ with the same image as $A_v$. An isometry is
-    surjective exactly when the finite dimensions agree.
+\begin{proof}\leanok
+    As $A_v$ is injective, $A_v^*A_v>0$ and $Q_v$ is invertible. So the isometry $U_v$ of the polar decomposition
+    has the image of $A_v$, and it is surjective exactly when the dimensions agree.
 \end{proof}
 
 \begin{theorem}[Filtered Bell representation]
@@ -54,18 +61,18 @@ coordinates acts.
     Regroup the unnormalized product $\Omega$ of edge Bell pairs by
     vertex. Write $U=\bigotimes_v U_v$ and $Q=\bigotimes_v Q_v$.
     For the closed PEPS vector $\Psi$ one has
-    $\Psi=UQ\Omega$ and $U^*\Psi=Q\Omega$. This filtered vector is
-    nonzero exactly when every bond dimension is positive.
+    $\Psi=UQ\Omega$ and $U^*\Psi=Q\Omega$; on a path of three vertices the first identity is
+    \begin{tnmath}
+        \[ \Psi = \tn{ A_1 & A_2 & & A_3 \\ \llcorner & \lrcorner & \llcorner & \lrcorner }
+            = \tn{ U_1 & U_2 & & U_3 \\ Q_1 & Q_2 & & Q_3 \\ \llcorner & \lrcorner & \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
+    The filtered vector $Q\Omega$ is nonzero exactly when every bond dimension is positive.
     The positive contractions $Q_v/(1+\|Q_v\|)$ give the same state
     up to a positive scalar.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The site maps applied to the Bell product yield the closed
-    coefficients. Composing tensor products vertex by vertex gives
-    the first equality. Tensoring the isometries on any region preserves
-    inner products, giving the second equality and transferring the
-    nonvanishing criterion. Finally $Q_v\le\|Q_v\|I$, and rescaling
-    the independent filters multiplies the vector by
-    $\prod_v(1+\|Q_v\|)^{-1}$.
+\begin{proof}\leanok
+    \uses{thm:peps_site_polar,thm:peps_bell_product_physical_image,thm:peps_bell_product_injective_image}
+    The first identity is Lemma~\ref{thm:peps_bell_product_physical_image} with $A_v=U_vQ_v$; the second follows from
+    $U^*U=\Id$. So $Q\Omega\ne0$ exactly when $\Psi\ne0$: apply Lemma~\ref{thm:peps_bell_product_injective_image}.
+    The contractions multiply $\Psi$ by $\prod_v(1+\|Q_v\|)^{-1}$.
 \end{proof}
