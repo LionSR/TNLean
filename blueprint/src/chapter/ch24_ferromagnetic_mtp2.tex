@@ -1,0 +1,111 @@
+\chapter{Ordered transverse ferromagnets in fixed dimension}
+\label{ch:ferromagnetic_mtp2_area_law}
+
+The model assumption in this chapter allows a proof in every fixed
+dimension, including three. The proof uses the order on the individual
+spin levels. It imposes a gap on the full Hamiltonian only.
+The accompanying note in \texttt{docs/new-results/ferromagnetic-mtp2-area-law.md}
+gives the finite information inequality, the comparison with Aizenman
+and Warzel (2025), and examples showing the role of the assumptions.
+
+\begin{definition}[Ordered transverse ferromagnet]
+    \label{def:transverse_ferromagnet}
+    \lean{ManyBody.Ferromagnet.Transition, ManyBody.Ferromagnet.Transition.onSite,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet,
+        ManyBody.Ferromagnet.SpinModel, ManyBody.Ferromagnet.SpinModel.interaction,
+        ManyBody.Ferromagnet.SpinModel.ising, ManyBody.Ferromagnet.SpinModel.spinS}
+    \leanok
+    Each site carries a finite ordered basis. The diagonal energy $D$ is
+    submodular. Each transverse term joins adjacent levels on a single
+    site with nonpositive real matrix elements. Thus $-H$ is a diagonal
+    supermodular potential plus nonnegative tridiagonal transitions with
+    zero diagonal. For instance, take
+    \[
+        D(x)=\sum_i U_i(x_i)-\sum_k J_k f_{s_k}(x_{s_k})f_{t_k}(x_{t_k})
+    \]
+    with arbitrary $U_i$, nonnegative $J_k$ and increasing $f_i$.
+\end{definition}
+
+\begin{lemma}[From coefficients to a physical interaction]
+    \label{lem:transverse_ferromagnet_interaction}
+    \lean{ManyBody.Ferromagnet.unary_field, ManyBody.Ferromagnet.ferromagnetic_pair,
+        ManyBody.Ferromagnet.Transition.binary_matrix,
+        ManyBody.Ferromagnet.SpinModel.flip_supported,
+        ManyBody.Ferromagnet.SpinModel.hermitian,
+        ManyBody.Ferromagnet.SpinModel.isTransverseFerromagnet}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    The displayed pair potential with symmetric nonnegative rates between
+    successive levels gives a supported interaction with Hermitian terms
+    in the stated class. This includes transverse Ising and spin $S$.
+\end{lemma}
+\begin{proof}\leanok
+    A one-site function is modular. For a product of two increasing
+    functions, the supermodularity difference is zero or the product of
+    their nonnegative increments. A symmetric transition at site $i$
+    has the same matrix elements at every value of the remaining spins
+    and cannot change those spins.
+\end{proof}
+
+\begin{lemma}[Ground projection and entropy]
+    \label{lem:transverse_ferromagnet_entropy}
+    \lean{ManyBody.Ferromagnet.Transition.onSite_generates,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.generates,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.ground_mtp2,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.born_mtp2,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.outer_eq,
+        ManyBody.Ferromagnet.IsTransverseFerromagnet.entropy_le}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    For a unique gapped ground vector the Born probabilities are
+    multivariate totally positive of order two (MTP$_2$), and taking
+    entrywise absolute values leaves the ground projection unchanged.
+    If $s,t$ run through separating binary lattice homomorphisms on the
+    two registers, the entropy in nats satisfies
+    \[
+      S(\rho_A)\le 2\sqrt{2}\sum_{s,t}
+                  \sqrt{\operatorname{Cov}(s,t)} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    A sufficiently short Euler step of a tridiagonal transition has
+    nonnegative ordered minors of size two. In a crossing pair of nonzero
+    entries the only possible exchange is between consecutive levels.
+    The two diagonal entries then dominate their product. The kernel
+    lemmas of QICLean preserve MTP$_2$ under products, Lie product limits
+    and passage to the ground projection. Taking the diagonal gives the
+    Born law. Entrywise nonnegativity gives the common phase. Apply the
+    finite MTP$_2$ entropy bound of QICLean and its square-root estimate.
+\end{proof}
+
+\begin{theorem}[Uniform edge area law]
+    \label{thm:transverse_ferromagnet_area}
+    \lean{ManyBody.Ferromagnet.crossCov_eq,
+        ManyBody.Ferromagnet.norm_bitProjection_le,
+        ManyBody.Ferromagnet.sum_exp_cross_le,
+        ManyBody.Ferromagnet.uniform_area_law_of_observations,
+        ManyBody.Ferromagnet.cutOrderIso, ManyBody.Ferromagnet.threshold_supported,
+        ManyBody.Ferromagnet.uniform_area_law,
+        ManyBody.Ferromagnet.box_area_law, ManyBody.Ferromagnet.SpinModel.box_area_law,
+        ManyBody.Ferromagnet.torus_area_law}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    Fix the dimension, a bound on the number of levels at a site, a
+    finite range, a bound on the sum of incident term norms and a positive
+    gap lower bound. There exists $K$ such that in every nonempty open
+    box or rectangular discrete torus, for every such interaction with
+    Hermitian terms and a unique ground state with this gap, and for every
+    region $A$, the ground-state entropy in bits is at most
+    $K|\partial A|$. The boundary counts undirected edges crossing the cut.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transverse_ferromagnet_interaction,lem:transverse_ferromagnet_entropy}
+    The site thresholds separate configurations. Their diagonal projections
+    have norm at most one, are supported on singletons and have the same
+    connected correlations as their classical covariances. Exponential
+    clustering from the full-system gap gives a uniform exponential bound.
+    Charge each crossing pair to a boundary edge. Polynomial sphere growth
+    makes the sum of the exponential square roots per edge uniformly finite.
+    The graph proof also applies to connected polynomial-growth graphs
+    with uniform locality parameters.
+\end{proof}
