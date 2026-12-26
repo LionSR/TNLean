@@ -347,7 +347,7 @@ theorem re_inner_normalized_chainTrim_le
   have hwΩ : 1 - δ / Δ ≤ ‖⟪Ω, w⟫_ℂ‖ :=
     Entropy.norm_inner_ge_of_gap hΔ hgap hΩ hw (by linarith)
   have huw : 1 - 2 * (δB + δ / Δ) ≤ ‖⟪u, w⟫_ℂ‖ :=
-    one_sub_two_mul_add_le_norm_inner hunorm hw hΩ hδB (by linarith) hδΔ (by linarith)
+    one_sub_two_mul_add_le_norm_inner hunorm hw hΩ
       ((Complex.re_le_norm _).trans' hB) (by rwa [norm_inner_symm])
   obtain ⟨⟨A, A', hHc⟩, hK1c, hHc0⟩ :=
     exists_cutOperator_eq_kronecker_add_kronecker hsplit hHL hHR hK1 hH0
