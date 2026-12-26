@@ -23,10 +23,9 @@ improves normalized vectors of low rank.
     $A_i-e_i\ge0$ for every $i$.
 \end{lemma}
 \begin{proof}\leanok
-    For a region and its complement, in cut coordinates the two operators are
-    $M\otimes I$ and $I\otimes N$; tensor minimum-energy eigenvectors and
-    transport back to the original sites. For a finite family, induct on the
-    number of regions.
+    For a region and its complement the operators are $M\otimes I$ and $I\otimes N$; tensor their lowest eigenvectors,
+    and induct
+    on the regions.
 \end{proof}
 
 \begin{lemma}[Normalization of the original chain]
@@ -52,12 +51,9 @@ improves normalized vectors of low rank.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:aklv_disjoint_ground_shifts}
-    The three bond sums have disjoint supports. Shifting each by its least
-    energy, the shifted sum annihilates the common unit vector, and each shift
-    is nonnegative, being an eigenvalue of a positive operator. Restoring two positive contractions adds at
-    most two to its energy. The variational principle gives the stated ground
-    energy bound. A nonnegative middle shift cannot increase its original sum,
-    which is bounded by its number of unit-bounded bonds.
+    Subtract from the three bond sums, of disjoint supports, their nonnegative least energies. The new sum annihilates a common unit
+    vector, and the two restored contractions add at most two, so $0\le e\le2$. The shifted middle block is still at most its number of
+    bonds.
 \end{proof}
 
 \begin{lemma}[Normalized orthogonal decomposition]
@@ -73,10 +69,9 @@ improves normalized vectors of low rank.
     leaves a vector orthogonal to the unit vector $\phi$.
 \end{lemma}
 \begin{proof}\leanok
-    Pythagoras gives $\|\chi\|^2=|a|^2+\|v\|^2$ and a nonzero denominator.
-    The normalized orthogonal mass is at most $\|v\|^2/|a|^2$. Minimizing
-    over phase bounds squared distance by twice this mass. Both scalar factors
-    are nonzero, so they preserve the coefficient matrix rank.
+    As $\|\chi\|^2=|a|^2+\|v\|^2$, the normalized orthogonal mass is at most $\|v\|^2/|a|^2$, and with the best phase
+    the error at
+    most twice this. Nonzero scalars preserve rank.
 \end{proof}
 
 \begin{lemma}[Normalized filtering near a fixed target]
@@ -108,10 +103,8 @@ improves normalized vectors of low rank.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:aklv_phase_normalization}
-    The seed's orthogonal squared norm is at most one. Filtering reduces it by
-    $\delta$ while preserving squared target component at least $\mu^2$.
-    Normalize. For the Schmidt rank write $K$ with at most $D$ and $\psi$ with at
-    most $R$ product terms across the cut,
+    The output has orthogonal mass at most $\delta$ and squared target component at least $\mu^2$; use
+    Lemma~\ref{lem:aklv_phase_normalization}. For the rank expand $K$ and $\psi$ across the cut:
     \begin{tnmath}
         \[ \tn{ K & \\ \psi & } = \sum_{\alpha=1}^{D}\sum_{\beta=1}^{R} \tn{ K_\alpha & K'_\alpha \\ \psi_\beta & \psi'_\beta }. \]
     \end{tnmath}

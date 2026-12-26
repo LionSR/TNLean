@@ -16,9 +16,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Numbering and converting between group labels and the chosen
-    finite basis are bijections of boundary configurations. They
-    preserve the span of the open-region tensors.
+    Numbering is a bijection of boundary configurations, which preserves the span of the open-region tensors.
 \end{proof}
 
 \begin{theorem}[The closed state determines a regular regional ground space]%
@@ -39,21 +37,15 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_ginjective_cut_range,thm:peps_connected_regular_region_injectivity,thm:peps_regular_region_range,thm:peps_region_reduced_density_support,thm:peps_open_region_cut}
-    Choose one numbering for the crossing bonds on both sides. Let
-    $T_R,T_{R^c}$ denote the resulting open-region matrices. Both maps
-    are injective on the invariant boundary space, and the coefficient
-    matrix is $M_R=T_RT_{R^c}^{\mathsf T}$. A left inverse $L$ of
-    $T_{R^c}$ on that invariant space satisfies
-    $LT_{R^c}=P$, where $P$ is its averaging projector.
-    Since $P^{\mathsf T}=P$ and $T_RP=T_R$, one has $M_RL^{\mathsf T}=T_R$:
+    Number the crossing bonds equally on both sides, so $M_R=T_RT_{R^c}^{\mathsf T}$. As $T_{R^c}$ is
+    injective on invariant vectors, some $L$ has $LT_{R^c}=P$, the averaging projector. Since
+    $P^{\mathsf T}=P$ and $T_RP=T_R$,
     \begin{tnmath}
         \[ \tn{ | : heavy & & L : down[heavy], right[heavy] \\ T_R : up[heavy] & - : heavy & T_{R^c} : up[heavy] }
             = \tn{ T_R : up[heavy] & P : left[heavy], right[heavy] } = \tn{ T_R : up[heavy], right[heavy] }\,. \]
     \end{tnmath}
-    Hence $\operatorname{ran}M_R=\operatorname{ran}T_R=\mathcal G_R$;
-    the reduced density has this same range. In a connected ambient
-    graph, the two nonempty induced regions have a crossing edge, so
-    the required numbering exists.
+    Hence $\operatorname{ran}\rho_R=\operatorname{ran}M_R=\operatorname{ran}T_R=\mathcal G_R$. In a
+    connected graph the cut has a crossing edge.
 \end{proof}
 
 \begin{lemma}[Equal closed states have equal regular region spaces]%
@@ -70,9 +62,7 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_support}
-    Equality of the closed coefficient vectors gives equality of their
-    reduced densities. Each of the two regional ground spaces is the
-    range of that common density.
+    The two closed states have the same reduced density, whose range is both spaces.
 \end{proof}
 
 \begin{lemma}[Dimension and Schmidt rank of a regular connected cut]%
@@ -92,12 +82,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_connected_regular_region_injectivity,thm:peps_g_injective_invariants_range,thm:peps_regular_boundary_invariants,thm:peps_regular_region_range,thm:peps_regular_region_support}
-    The open-region map is injective on the invariant boundary space
-    and has range $\mathcal G_R$. The simultaneous regular action on
-    $n+1$ boundary labels has invariant dimension $|G|^n$. If the
-    complement is connected, $\rho_R$ has range $\mathcal G_R$ and
-    therefore this same rank. The rank is positive; hence the closed
-    vector cannot vanish.
+    $T_R$ is injective on the invariant boundary space, of dimension $|G|^n$, with range $\mathcal G_R$. If
+    the complement is connected, this is also the range of $\rho_R$, so $\rho_R\ne0$.
 \end{proof}
 
 \begin{lemma}[The physical state determines the virtual group order]%

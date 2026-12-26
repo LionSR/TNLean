@@ -46,18 +46,14 @@ weighted sums of \cite[Section 5.4, equation (22)]{Huang2015GroundState}.
     has operator-Schmidt rank at most $q^{2(w_0+w_1)}$ at every cut.
     The products retain the prescribed order. Unitarity is not required.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Two intervals crossing the same cut both contain its first site on the right,
-    so at most one factor of a layer crosses it, here one of each layer at $k$ and
-    only $P_2$ at $k'$:
+\begin{proof}\leanok
+    In a layer at most one interval contains the first site to the right of a cut, so at most one factor crosses it,
+    here one of each layer at $k$ and only $P_2$ at $k'$:
     \begin{tnmath}
         \[ K = \tn[upward]{ P_1 & & & P_2 & & & P_3 & \\ & Q_1 & & & & Q_2 & & \\
                 k : cut \on (2.5,.4)..(2.5,2.6) \\ k' : cut \on (5.5,.4)..(5.5,2.6) } \]
     \end{tnmath}
-    The other factors have rank at most one. A crossing factor on at most $w$
-    sites has rank at most $q^{2w}$ by its expansion in matrix units, and ranks
-    are submultiplicative.
+    On $w$ sites its rank is at most $q^{2w}$; ranks are submultiplicative.
 \end{proof}
 
 \begin{lemma}[Finite weighted sums of interval-layer products]
@@ -76,8 +72,6 @@ weighted sums of \cite[Section 5.4, equation (22)]{Huang2015GroundState}.
     More generally, a finite weighted sum of operators whose ranks at every cut
     are bounded by $D$ has simultaneous bound $|J|D$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    At a fixed cut, scalar multiplication does not increase the rank, and the
-    rank of a sum is at most the sum of the ranks.
+\begin{proof}\leanok
+    At each cut the rank is subadditive and does not increase under scalar multiplication.
 \end{proof}

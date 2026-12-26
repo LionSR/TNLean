@@ -59,12 +59,9 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Comparing the translate
-    configuration-by-configuration with the cyclic restrictions gives the
-    formula, where the $d^{-L}$ factor compensates for the $d^L$ choices of
-    the window coordinates in the ambient configuration parameter $\tau$.
+\begin{proof}\leanok
+    Compare both sides configuration by configuration; $d^{-L}$ compensates for the $d^L$ choices of the
+    window coordinates of $\tau$.
 \end{proof}
 
 \begin{lemma}[Positivity of the Hilbert-space Hamiltonian]
@@ -77,13 +74,9 @@
     Hilbert-space parent Hamiltonian $H_{N,\mathrm{ES}}$ is positive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By the cyclic average of Lemma~\ref{lem:local_term_es_average} with
-    $T=P_L^{\mathrm{ES}}(A)$,
-    $h_{i,\mathrm{ES}}$ is a non-negative scalar multiple of a finite sum of
-    positive conjugates of $P_L^{\mathrm{ES}}(A)$, hence is itself positive;
-    summing over $i$ yields positivity of $H_{N,\mathrm{ES}}$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:local_term_es_average}, $h_{i,\mathrm{ES}}$ is a nonnegative multiple of a sum of
+    positive conjugates of $P_L^{\mathrm{ES}}(A)$.
 \end{proof}
 
 \begin{lemma}[Hilbert-space local terms are symmetric projections]
@@ -97,17 +90,10 @@
     $N$-site chain is a symmetric projection.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:transported_es_positive}
-    The local operator $P_L^{\mathrm{ES}}(A)$ is an orthogonal projection onto
-    $(G_L^{\mathrm{ES}}(A))^\perp$. For $L\le N$, restricting
-    $h_{i,\mathrm{ES}}v$ to a cyclic window gives
-    $P_L^{\mathrm{ES}}(A)$ applied to the corresponding restriction of $v$;
-    applying $h_{i,\mathrm{ES}}$ a second time therefore applies
-    $(P_L^{\mathrm{ES}}(A))^2=P_L^{\mathrm{ES}}(A)$ on that window.
-    Lemma~\ref{lem:transported_es_positive} gives symmetry, and the case
-    $L>N$ is the zero projection by definition.
+    On its window $h_{i,\mathrm{ES}}$ acts as the orthogonal projection $P_L^{\mathrm{ES}}(A)$, so it is
+    idempotent, and symmetric by Lemma~\ref{lem:transported_es_positive}. For $L>N$ it is zero.
 \end{proof}
 
 \begin{lemma}[Kernel of the Hilbert-space parent interaction]
@@ -138,12 +124,9 @@
     $G_L^{\mathrm{ES}}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Restricting $h_{i,\mathrm{ES}}v$ to the same cyclic window gives
-    $P_L^{\mathrm{ES}}(A)$ applied to the corresponding restriction of $v$.
-    Lemma~\ref{lem:parent_interaction_es_kernel} identifies the vanishing of this
-    local projector with membership in $G_L^{\mathrm{ES}}(A)$.
+\begin{proof}\leanok
+    The restrictions of $h_{i,\mathrm{ES}}v$ are $P_L^{\mathrm{ES}}(A)$ applied to those of $v$, with kernel
+    $G_L^{\mathrm{ES}}(A)$ by Lemma~\ref{lem:parent_interaction_es_kernel}.
 \end{proof}
 
 \begin{lemma}[End-site and cyclic coordinate identifications]
@@ -170,11 +153,10 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:restrict_last,def:restrict_first,rem:euclidean_local_projector_ingredients}
-    At site $0$ cyclic order is ordinary order, and the fixed site is the last one. For $L>0$, the
-    window beginning at site $1$ leaves the first site fixed and keeps the order of the others.
+    At site $0$ cyclic order is ordinary order with the last site fixed, at site $1$ with the first site
+    fixed.
 \end{proof}
 
 \begin{remark}[Sums of orthogonal projections]
@@ -201,30 +183,15 @@
     Equivalently, $\ker H_N(A,L)\subseteq G_L^{(N)}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $e_N$ be the coordinate identification from the Hilbert-space
-    model to the coefficient space. Since $H_N(A,L)$ is the $e_N$-conjugate of
-    $H_{N,L}^{\mathrm{ES}}(A)$, the hypothesis gives
-    \begin{align}
-        H_{N,L}^{\mathrm{ES}}(A)(e_N^{-1}\psi)
-         & =e_N^{-1}(H_N(A,L)\psi) =0. \notag
-    \end{align}
-    For $P_i=h_{i,\mathrm{ES}}$ and $H=\sum_iP_i$, the condition $Hv=0$ gives
+\begin{proof}\leanok
+    Let $v=e_N^{-1}\psi$ be $\psi$ in the Hilbert-space model, so that $Hv=0$ for
+    $H=H_{N,L}^{\mathrm{ES}}(A)=\sum_iP_i$ with $P_i=h_{i,\mathrm{ES}}$. Then
     \begin{align}
         0
          & =\re\langle Hv,v\rangle =\sum_i\re\langle P_i v,v\rangle =\sum_i\|P_i v\|^2. \notag
     \end{align}
-    Each summand is non-negative; hence $\|P_i v\|^2=0$ and therefore
-    $P_i v=0$ for every $i$. Applying this to
-    $H_{N,L}^{\mathrm{ES}}(A)=\sum_i h_{i,\mathrm{ES}}$ gives the vanishing of
-    every Hilbert-space local term.
-    Lemma~\ref{lem:local_term_es_kernel_restrictions} identifies these equations
-    with the conditions
-    $R_{i,\tau}(e_N^{-1}\psi)\in G_L^{\mathrm{ES}}(A)$ for all $i$ and $\tau$.
-    Pulling these conditions back through $e_N$ gives
-    $R_{i,\tau}\psi\in G_L(A)$ for all $i$ and $\tau$, which are the
-    cyclic-window defining equations of $G_L^{(N)}(A)$.
+    So every $P_iv=0$, and Lemma~\ref{lem:local_term_es_kernel_restrictions} gives
+    $R_{i,\tau}\psi\in G_L(A)$ for all $i$ and $\tau$.
 \end{proof}
 
 \begin{lemma}[Cyclic constraints give zero energy]
@@ -279,13 +246,10 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
-    Lemma~\ref{lem:local_term_es_kernel_restrictions} turns the two local
-    equations into the left and right $L$-site ground conditions, and
-    Lemma~\ref{thm:ground_space_intersection} gives the $(L+1)$-site ground space. The converse is the
-    restriction of ground-space vectors.
+    By Lemma~\ref{lem:local_term_es_kernel_restrictions} these are the left and right $L$-site ground
+    conditions; apply Lemma~\ref{thm:ground_space_intersection}.
 \end{proof}
 
 \begin{lemma}[Local terms on disjoint cyclic windows commute]
@@ -305,13 +269,9 @@
     model.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:transported_es_local_projections}
-    In coordinates, $h_{i,\mathrm{ES}}$ applies $P_L^{\mathrm{ES}}(A)$ only to
-    the $i$-window variables and leaves the complementary variables fixed. When
-    the windows have no site in common, both products are therefore the same
-    operator,
+    Each term acts only on the variables of its window, so for disjoint windows
     \begin{tnmath}
         \[ \tn{ h_i & & & | & | & | & | \\ | & | & | & | & h_j & & } = \tn{ h_i & & & | & h_j & & } = \tn{ | & | & | & | & h_j & & \\ h_i & & & | & | & | & | }. \]
     \end{tnmath}
@@ -330,17 +290,9 @@
     at least $\gamma$. Positivity is needed: $H=-\Id$ with $\gamma=2$ satisfies the hypothesis but not the norm bound.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By the finite-dimensional spectral theorem, $H$ diagonalises in an
-    orthonormal eigenbasis with real eigenvalues $\lambda_k$. For a unit
-    eigenvector $\psi_k$ with eigenvalue $\lambda_k$, the hypothesis gives
-    $\gamma\lambda_k\le\lambda_k^2$, whence $\lambda_k\le0$ or
-    $\lambda_k\ge\gamma$. Since $H$ is positive semidefinite
-    (its quadratic form is $\ge0$), the negative case is excluded and
-    every nonzero eigenvalue satisfies $\lambda_k\ge\gamma$. Writing
-    $v=\sum_k c_k\psi_k$ and projecting onto $(\ker H)^\perp$ keeps only
-    terms with $\lambda_k\ge\gamma$, so
+\begin{proof}\leanok
+    The hypothesis gives $\gamma\lambda\le\lambda^2$ for every eigenvalue $\lambda\geq0$, so $\lambda$ is $0$ or
+    at least $\gamma$. For $v=\sum_kc_k\psi_k$ in $(\ker H)^\perp$, expanded in an orthonormal eigenbasis,
     \begin{align}
         \|Hv\|^2
          & =\sum_k|c_k|^2\lambda_k^2 \ge\gamma^2\sum_k|c_k|^2 =\gamma^2\|v\|^2. \notag

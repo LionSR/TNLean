@@ -75,11 +75,8 @@ global Hilbert space.
 \end{lemma}
 
 \begin{proof}\leanok
-    Given such a bond, take a single sector with one-site projection equal to
-    the identity, multiplicity one, and bond $B$. Conversely, a single sector
-    with multiplicity $n$ gives $\rho=cn\prod_i\tau_i(B^{(x)})$; for $n>0$ this
-    is the required form with constant $cn$, and for $n=0$ the operator vanishes
-    and the zero bond with constant one presents it.
+    For a bond $B$ take one sector with projection $\Id$ and multiplicity one. Conversely, a sector with
+    multiplicity $n$ gives $\rho=cn\prod_i\tau_i(B^{(x)})$; for $n=0$ take the zero bond and the constant one.
 \end{proof}
 
 \begin{lemma}[Absorbed BNT representatives on their projectors]
@@ -99,12 +96,9 @@ global Hilbert space.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_bnt_projector_local_selection}
-    The simultaneous one-site spanning condition makes each normal
-    representative injective, and multiplication by its nonzero common weight
-    preserves injectivity. By
+    Simultaneous one-site spanning and the nonzero weight make $\mathcal K_s$ injective. By
     Lemma~\ref{thm:mpdo_bnt_projector_local_selection},
-    $P_s\mathcal K_s[\beta,\alpha]P_s=\mathcal K_s[\beta,\alpha]$, and
-    $P_s^2=P_s$ gives both identities.
+    $P_s\mathcal K_s[\beta,\alpha]P_s=\mathcal K_s[\beta,\alpha]$; use $P_s^2=P_s$.
 \end{proof}
 
 \begin{lemma}[Sitewise change of physical coordinates]%
@@ -260,14 +254,9 @@ V^{\otimes N}\sigma^{(N)}(K)(V^{\otimes N})^*\right] \\
 
 \begin{proof}\leanok
     \uses{lem:mpdo_sitewise_physical_coordinate_congruence}
-    By Lemma~\ref{lem:mpdo_sitewise_physical_coordinate_congruence}, the periodic
-operator of $K^V$ is that of $K$ conjugated by $V^{\otimes N}$, where
-$(V^{\otimes N})^*V^{\otimes N}=\Id$. This gives the trace equality, and
-compression by $(V^{\otimes N})^*$ preserves positivity.
-The normalized operators and their marginals on an interval are likewise
-conjugated by tensor powers of $V$, since the isometry on the traced sites
-cancels. Their nonzero spectra and entropies are unchanged, and so are the
-mutual informations.
+    By Lemma~\ref{lem:mpdo_sitewise_physical_coordinate_congruence} the periodic operator of $K^V$ is that of
+    $K$ conjugated by the isometry $V^{\otimes N}$, so trace and positivity agree. The isometry cancels on
+    traced sites, so the marginals are conjugated by powers of $V$ too, and all entropies agree.
 \end{proof}
 
 \begin{definition}[Orthogonally supported commuting sector products]
@@ -312,11 +301,10 @@ for all $x$. Then $\{K_x\}_x$ has an orthogonally supported
 
 \begin{proof}\leanok
     \uses{thm:mpdo_eta_coherent_positive_choice,thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}
-    By Lemma~\ref{thm:mpdo_eta_coherent_positive_choice}, every $K_x$ has a physical-sector factorization with
-    positive semidefinite neighboring operators. Its bond, cut down to the
-    supports of the left and right factors, is positive, commutes with its
-    translates, generates $K_x$, and is supported on $P_x\otimes P_x$
-    (Theorem~\ref{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}).
+    By Lemma~\ref{thm:mpdo_eta_coherent_positive_choice} $K_x$ has a physical-sector factorization with
+    positive neighboring operators. By Theorem~\ref{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed} its
+    bond, cut down to the supports of the two factors, is positive, commutes with its translates, generates
+    $K_x$, and lives on $P_x\otimes P_x$.
 \end{proof}
 
 \begin{lemma}[SAL gives orthogonally supported BNT sector products]
@@ -334,11 +322,9 @@ of commuting sector products for $\{\mathcal K_x\}_x$
 
 \begin{proof}\leanok
     \uses{thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_sal_orthogonal_supports_commuting_family,thm:mpdo_bnt_sector_projection_resolution}
-    The representatives are injective and absorbed by their projectors
-    (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}), and
-    $P_xP_y=0$ for $x\ne y$ by the construction of the projectors. Apply
-    Lemma~\ref{thm:mpdo_sal_orthogonal_supports_commuting_family}; its bonds
-    realize $\mathcal K_x$ with $a_{x,N}=1$.
+    Apply Lemma~\ref{thm:mpdo_sal_orthogonal_supports_commuting_family}, with $a_{x,N}=1$: the representatives
+    are injective and absorbed by the $P_x$ (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}), which
+    are orthogonal by construction.
 \end{proof}
 
 \begin{lemma}[Orthogonal commuting sector products give the GSNNCH form]
@@ -362,17 +348,14 @@ of commuting sector products for $\{\mathcal K_x\}_x$
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $N\geq2$, replacing the bond in sector $x$ by
-    $\widetilde B^{(x)}_N=a_{x,N}^{1/N}B^{(x)}$ gives a positive supported
-    commuting bond whose periodic product is
+    With $\widetilde B^{(x)}_N=a_{x,N}^{1/N}B^{(x)}$, a positive supported commuting bond,
     \begin{align}
         \prod_{i=0}^{N-1}\tau_i(\widetilde B^{(x)}_N)
          & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)})
         =\rho^{(N)}(K_x).
         \notag
     \end{align}
-    The sector sum is therefore $\rho^{(N)}(M)$, with
-proportionality constant one in Definition~\ref{def:mpdo_source_gsnnch}.
+    The sector sum is $\rho^{(N)}(M)$.
 \end{proof}
 
 \begin{lemma}[Nonnegative sector coefficients give the GSNNCH form]
@@ -396,20 +379,19 @@ proportionality constant one in Definition~\ref{def:mpdo_source_gsnnch}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $N\geq2$, replacing the bond in sector $x$ by
+    In the sector $x$ take the positive bond
     \begin{align}
         \widetilde B^{(x)}_N
          & =\left(\frac{c_x(N)\,a_{x,N}}{n_x}\right)^{1/N}B^{(x)}
         \notag
     \end{align}
-    gives a positive bond with the same support and commuting translates,
+    with the same support and commuting translates. Then
     \begin{align}
         n_x\prod_{i=0}^{N-1}\tau_i(\widetilde B^{(x)}_N)
          & =c_x(N)\,a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)})
         =c_x(N)\rho^{(N)}(K_x).
-\notag
-\end{align}
-This is the required decomposition with sector multiplicities $n_x$.
+    \notag
+    \end{align}
 \end{proof}
 
 \begin{lemma}[Saturated area law of a local orthogonal sum]
@@ -454,33 +436,21 @@ This is the required decomposition with sector multiplicities $n_x$.
 
 \begin{proof}\leanok
     \uses{prop:mutual_info_monotone}
-    Write $\widehat\rho_{x,L}$ for the normalized marginal of
-    $\rho^{(N)}(K_x)$ on the first $L$ sites, and $\widehat\rho_L$ for that of
-    $\rho^{(N)}(M)$. By linearity of the trace and of the partial trace
-    $\widehat\rho_L=\sum_xp_x\widehat\rho_{x,L}$, with the same probabilities
-    $p_x>0$ for every $L$. The partial trace over the last sites commutes with the action
-    of $P_x$ on the first site,
+    The normalized marginals on the first $L$ sites satisfy $\widehat\rho_L=\sum_xp_x\widehat\rho_{x,L}$ with
+    $p_x>0$ independent of $L$. The partial trace commutes with $P_x$ on the first site,
     \begin{tnmath}
         \[ \tn[trace]{ P_x & \cdots & | & & & \\ K_x & \cdots & K_x & K_x : trace & \cdots & K_x : trace }
             = \tn[trace]{ K_x & \cdots & K_x & K_x : trace & \cdots & K_x : trace }, \]
     \end{tnmath}
-    so $\widehat\rho_{x,L}$ is supported on
-    $P_x\otimes\Id^{\otimes(L-1)}$ for $L\geq1$. These supports are pairwise
-    orthogonal, hence
+    so the $\widehat\rho_{x,L}$ have orthogonal supports and
     \begin{align}
         S_L(M)
          & =\sum_x\bigl(-p_x\log p_x+p_xS_L(K_x)\bigr),
          & 1\leq L\leq N.
         \notag
     \end{align}
-    Substitution in $I_L=S_L+S_{N-L}-S_N$ gives
-    (\ref{eq:mpdo_local_orthogonal_sum_mutual_information}).
-
-    The probabilities do not depend on $L$, so $I_L(M)=I_{L+1}(M)$ is equivalent
-    to $\sum_xp_xI_L(K_x)=\sum_xp_xI_{L+1}(K_x)$. This holds if every $K_x$
-    satisfies SAL. Conversely, strong subadditivity gives
-    $I_L(K_x)\leq I_{L+1}(K_x)$ for $L<\lfloor N/2\rfloor$, and since every $p_x$ is
-    strictly positive, equality of the sums forces equality for every $x$.
+    With $I_L=S_L+S_{N-L}-S_N$ this gives (\ref{eq:mpdo_local_orthogonal_sum_mutual_information}). For $L<\lfloor N/2\rfloor$ strong subadditivity gives
+    $I_L(K_x)\leq I_{L+1}(K_x)$, so $I_L(M)=I_{L+1}(M)$ if and only if equality holds for every $x$.
 \end{proof}
 
 \begin{lemma}[Commuting sector products are supported on their sectors]
@@ -565,17 +535,13 @@ each bond $B^{(x)}$, gives SAL for every $K_x$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\rho=c\sum_xn_x\prod_j\tau_j(B^{(x)})$ with $c>0$, where $B^{(x)}$ is
-    supported on $P_x\otimes P_x$ and $P_xP_y=0$ for $x\neq y$. Put
-    $B=\sum_x(cn_x)^{1/4}B^{(x)}$. If $x\neq y$, then $P_x$ and $P_y$ meet at the
-    common site of two neighboring translates:
+    Let $\rho=c\sum_xn_x\prod_j\tau_j(B^{(x)})$ and $B=\sum_x(cn_x)^{1/4}B^{(x)}$. For $x\neq y$, $P_xP_y=0$ at
+    the common site of neighboring translates:
     \begin{tnmath}
         \[ \tau_j(B^{(x)})\tau_{j+1}(B^{(y)}) = \tn{ B^{(x)} & & | \\ | & B^{(y)} & }
             = \tn{ B^{(x)} & & | \\ P_x & P_x & | \\ | & P_y & P_y \\ | & B^{(y)} & } = 0. \]
     \end{tnmath}
-    Hence the mixed terms vanish both in the product around the
-    ring and in $\tau_1(B)\tau_2(B)$ and $\tau_2(B)\tau_1(B)$. Thus neighboring
-    translates commute, and translates on disjoint pairs of sites always do.
+    So the mixed terms vanish in the ring product and in $\tau_1(B)\tau_2(B)$, $\tau_2(B)\tau_1(B)$.
 \end{proof}
 
 \begin{lemma}[Letters whose four-site closures factor over the ring]
@@ -614,35 +580,26 @@ each bond $B^{(x)}$, gives SAL for every $K_x$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By the span hypothesis the second and the fourth letter may be replaced by
-    matrix units of a single block. With
-    $\beta_x(a,b)=\sum_cx_cW(a,c)W(c,b)$, the identity becomes
+    By the span hypothesis the second and fourth letters may be replaced by matrix units of one block. With
+    $\beta_x(a,b)=\sum_cx_cW(a,c)W(c,b)$,
     \begin{align}
         n_s(A_s^a)_{pq}(A_s^b)_{p'q'}
          & =\beta_u(a,b)\,\beta_v(b,a)
         \notag
     \end{align}
-    for coefficients $u,v$ that depend on the matrix indices only, and
-    $0=\beta_u(a,b)\beta_v(b,a)$ if the two matrix units belong to different
-    blocks. The number $\beta_x(a,b)$ is unchanged if $a$ is replaced by
-    $a\ast a'$ and $b$ by $b'\ast b$.
+    where $u,v$ depend only on the matrix indices; for units of different blocks the left side is $0$.
+    Moreover $\beta_x(a\ast a',b'\ast b)=\beta_x(a,b)$.
 
-    Setting $a=b$ shows that unlabelled letters vanish. Suppose that
-    $A_s^a\neq0$ and $A_t^b\neq0$ have the same label and $s\neq t$. Then
-    $\beta(a,a)\neq0$ and $\beta'(b,b)\neq0$ for suitable coefficients, and the
-    vanishing product for the letters $a\ast b$ and $b\ast a$ is
-    $\beta(a,a)\beta'(b,b)$, a contradiction.
+    For $a=b$, unlabelled letters vanish. If $A_s^a$ and $A_t^b$, $s\neq t$, were nonzero with the same label,
+    then $\beta(a,a)\beta'(b,b)\neq0$ for suitable coefficients, but this is the vanishing product for
+    $a\ast b$, $b\ast a$.
 
-    Fix a nonzero entry of a letter $b$ with label $k$. The displayed identity
-    exhibits $(A_s^a)_{pq}$, for every $a$ with label $k$, as a function of $p$
-    times a function of $q$, and these functions depend only on the left and the
-    right half of $a$, respectively. This gives $L_s^a$ and $R_s^a$. Replacing
-    the first and the fourth letter by matrix units instead shows that every
-    entry of $A_s^aA_s^b$ equals $W(a,b)$ times a function of the left half of
-    $a$ and the right half of $b$. Since
-    $A_s^aA_s^b=L_s^a\bigl((R_s^a)^{\mathsf T}L_s^b\bigr)(R_s^b)^{\mathsf T}$,
-    exchanging these halves for those of fixed nonzero letters shows that
-    $(R_s^a)^{\mathsf T}L_s^b/W(a,b)$ depends only on the two labels.
+    Fix a nonzero entry of a letter $b$. For $a$ with the same label, $(A_s^a)_{pq}$ is a function $L_s^a$ of $p$ and
+    the left half of $a$ times one, $R_s^a$, of $q$ and the right half. With the first and fourth
+    letters replaced, the entries of
+    $A_s^aA_s^b=L_s^a\bigl((R_s^a)^{\mathsf T}L_s^b\bigr)(R_s^b)^{\mathsf T}$ are $W(a,b)$ times a function of the
+    left half of $a$ and the right half of $b$. Take fixed nonzero letters for these halves:
+    $(R_s^a)^{\mathsf T}L_s^b/W(a,b)$ depends only on the labels.
 \end{proof}
 
 % Source: arXiv:1606.00608, Definition 4.8, lines 838--850, and Appendix C.2,
@@ -668,27 +625,21 @@ each bond $B^{(x)}$, gives SAL for every $K_x$.
 
 \begin{proof}\leanok
     \uses{lem:mpdo_gsnnch_four_site_single_bond,lem:mpdo_four_site_edge_factorization,thm:commuting_positive_interaction_symmetric_spatial_form}
-    Take the bond $B$ of
-    Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond}. By
-    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} there
-    is an orthonormal basis of the one-site space, adapted to a decomposition
-    $\bigoplus_kH_{k,l}\otimes H_{k,r}$, in which $B$ is given by positive
-    matrices $\eta_{k,h}$ on $H_{k,r}\otimes H_{h,l}$. In this basis
-    $\rho^{(4)}(M)$ is the product over the ring of the edge weights
+    By Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} the bond of
+    Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond} is given by positive $\eta_{k,h}$ on
+    $H_{k,r}\otimes H_{h,l}$, in an orthonormal one-site basis adapted to $\bigoplus_kH_{k,l}\otimes H_{k,r}$. So
+    $\rho^{(4)}(M)$ is the ring product of the weights
     \begin{align}
         W\bigl((i,j),(i',j')\bigr)
          & =\delta_{k(i)k(j)}\,\delta_{k(i')k(j')}\,
         (\eta_{k(i),k(i')})_{(i_r,i'_l),(j_r,j'_l)} .
         \notag
     \end{align}
-    A letter $(i,j)$ is labelled by $k$ if $k(i)=k(j)=k$, and letters with the
-    same label can exchange their halves. Therefore
+    Label $(i,j)$ by $k$ if $k(i)=k(j)=k$. Letters with the same label can exchange halves, so
     Lemma~\ref{lem:mpdo_four_site_edge_factorization} applies to the $K_s$.
 
-    Let $P_s$ project onto the sectors $k$ that occur in $K_s$. These
-    projections are orthogonal, and conjugation by $P_s^{\otimes N}$ maps
-    $\rho^{(N)}(M)$ to $n_s\rho^{(N)}(K_s)$, which is therefore positive for
-    every $N\geq1$. The factorization of the letters gives
+    The projections $P_s$ onto the sectors in $K_s$ are orthogonal, and $P_s^{\otimes N}$ cuts
+    $n_s\rho^{(N)}(K_s)\ge0$ out of $\rho^{(N)}(M)$, where
     \begin{align}
         \rho^{(N)}(K_s)_{\sigma\tau}
          & =\prod_jt_s(k_j,k_{j+1})\,
@@ -696,12 +647,9 @@ each bond $B^{(x)}$, gives SAL for every $K_x$.
         \qquad k_j=k(\sigma_j).
         \notag
     \end{align}
-    If all $\eta_{k_j,k_{j+1}}$ are nonzero, a positive diagonal entry of
-    $\bigotimes_j\eta_{k_j,k_{j+1}}$ and the positivity of $\rho^{(N)}(K_s)$ give
-    $\prod_jt_s(k_j,k_{j+1})\geq0$. So $t_s$ may be replaced by $|t_s|$, for all
-    $N$ at once. The positive matrices $|t_s(k,h)|\,\eta_{k,h}$ then define a
-    commuting bond supported on $P_s\otimes P_s$, whose products are
-    $\rho^{(N)}(K_s)$ for all $N\geq2$.
+    If all $\eta_{k_j,k_{j+1}}\ne0$, a positive diagonal entry of $\bigotimes_j\eta_{k_j,k_{j+1}}$ gives
+    $\prod_jt_s(k_j,k_{j+1})\geq0$. So $|t_s|$ may replace $t_s$, and the
+    $|t_s(k,h)|\,\eta_{k,h}$ define one commuting bond on $P_s\otimes P_s$ with the products $\rho^{(N)}(K_s)$, $N\geq2$.
 \end{proof}
 
 % Source: arXiv:1606.00608, Theorem 4.9, (iii) => (ii), lines 851--893, and
@@ -728,17 +676,12 @@ each bond $B^{(x)}$, gives SAL for every $K_x$.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_gsnnch_matched_commuting_sectors,thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal,thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_absorbed_bnt_sector_zcl,cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
-    By
-    Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
-    all copies of $A_s$ have one weight $\mu_s$. With $K_s=\mu_sA_s$, the
-    canonical form gives $\rho^{(N)}(M)=\sum_sn_s\rho^{(N)}(K_s)$ for $N\geq1$.
-    Theorem~\ref{thm:mpdo_gsnnch_matched_commuting_sectors} shows that the $K_s$
-    generate matrix product density operators and have orthogonally supported
-    commuting-bond products. They are injective by
-    Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}, and they have zero
-    correlation length by Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}.
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
-    gives SAL for $M$.
+    By Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    $\rho^{(N)}(M)=\sum_sn_s\rho^{(N)}(K_s)$, $K_s=\mu_sA_s$. The $K_s$ generate MPDOs with orthogonally supported
+    commuting bonds (Theorem~\ref{thm:mpdo_gsnnch_matched_commuting_sectors}), are injective
+    (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}) and have zero correlation length
+    (Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}). Apply
+    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}.
 \end{proof}
 
 \begin{lemma}[Orthogonal BNT sector products give the GSNNCH form]
@@ -820,12 +763,9 @@ and preserves agreement of two configurations outside the window.
 \end{lemma}
 
 \begin{proof}\leanok
-    Translates with disjoint windows commute, and two different windows overlap
-only when they are cyclic neighbors. Shifting
-$[\tau_0(B^{(x)}),\tau_1(B^{(x)})]=0$ of
-Definition~\ref{def:mpdo_source_gsnnch} $p$ times by
-Lemma~\ref{lem:mpdo_gsnnch_shift_transport} gives
-$[\tau_p(B^{(x)}),\tau_{p+1}(B^{(x)})]=0$ for every $p$.
+    Different windows overlap only for cyclic neighbors, to which
+    Lemma~\ref{lem:mpdo_gsnnch_shift_transport} shifts $[\tau_0(B^{(x)}),\tau_1(B^{(x)})]=0$ of
+    Definition~\ref{def:mpdo_source_gsnnch}.
 \end{proof}
 
 \begin{lemma}[Positivity of the sector-bond translates]
@@ -864,12 +804,9 @@ a tensor product of positive semidefinite operators.
 \end{lemma}
 
 \begin{proof}\leanok
-    A product of pairwise commuting positive semidefinite matrices is
-    positive semidefinite: for two commuting factors $A$ and $B$, the square
-    root of $A$ commutes with $B$, so
-$AB=\sqrt A\,B\,\sqrt A\geq 0$; iterate along the product. Each sector product
-is such a product by Lemmas~\ref{lem:mpdo_gsnnch_translate_pos}
-and~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
+    The factors are positive (Lemma~\ref{lem:mpdo_gsnnch_translate_pos}) and commute
+    (Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}), and $AB=\sqrt A\,B\,\sqrt A\geq 0$ for commuting
+    $A,B\ge0$. Iterate.
 \end{proof}
 
 \begin{lemma}[Translation invariance of the sector sum]
@@ -887,11 +824,8 @@ and~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpdo_gsnnch_shift_transport},
-    the cyclic shift carries each translate $\tau_j(B^{(x)})$ to
-    $\tau_{j+1}(B^{(x)})$, so it permutes the factors of each sector product
-    cyclically, and the factors commute by
-Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
+    By Lemma~\ref{lem:mpdo_gsnnch_shift_transport} the cyclic shift permutes the factors, which commute by
+    Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
 \end{proof}
 
 \begin{lemma}[The sector form passes to the trace normalization]
@@ -905,9 +839,8 @@ Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpdo_gsnnch_sector_sum_pos} the operator is positive
-    semidefinite, so its nonzero trace is positive and the normalization
-    multiplies the sector sum by a positive constant.
+    By Lemma~\ref{lem:mpdo_gsnnch_sector_sum_pos} the normalization is a positive multiple of a positive
+    operator.
 \end{proof}
 
 \begin{lemma}[Sector form with nonvanishing traces gives GSNNCH]

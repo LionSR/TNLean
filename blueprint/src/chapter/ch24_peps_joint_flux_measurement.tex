@@ -60,10 +60,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the reverse-ordered holonomy convention the left loop gives
-    $(ab)b^{-1}=a$, the right loop gives $b$, and the outer loop gives $ab$,
-    since the other labels are the identity. The ordered-edge inversion preserves these
-    directed values at the seams.
+    In the reverse-ordered convention the left loop gives $(ab)b^{-1}=a$, the right one $b$, the outer one $ab$. Ordered-edge
+    inversion preserves these values at the seams.
 \end{proof}
 
 \begin{lemma}[One physical measurement detects the joint flux]%
@@ -94,10 +92,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The outer walk induces a closed walk in the connected six-site
-    block, and native four-leg $G$-isometry gives incident-edge $G$-isometry at each
-    of its sites. Applying the closed-walk class measurement to this walk,
-    whose outer holonomy is $ab$ independently of all exterior and
-    crossing assignments, gives the column identity, which then passes to the
-    cut matrix by Lemma~\ref{thm:peps_physical_cut_column_action}.
+    The outer walk is closed, with holonomy $ab$ for all exterior assignments, and its sites are $G$-isometric in their incident edges. So
+    the closed-walk class measurement gives the column identity; for the cut matrix use Lemma~\ref{thm:peps_physical_cut_column_action}.
 \end{proof}

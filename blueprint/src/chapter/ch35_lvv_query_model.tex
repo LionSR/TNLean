@@ -194,14 +194,10 @@ required radius and some cut decomposition of the filters.
     with the honest oracle, the sweep computation returns the sweep of
     Definition~\ref{def:lvv_sweep} at every cut.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Running a union over a family gives the union of the runs. The deterministic
-    operations are answered exactly and feasibility truthfully, so the
-    identifications are the definitions of the four families, read member by
-    member; the size-trimming selection is the union over bond dimensions of the
-    left columns at the feasible net points. The step and the sweep follow by
-    composition and by induction on the cut.
+\begin{proof}\leanok
+    A valid oracle answers feasibility truthfully and performs extension, trimming and the application of factors exactly, so
+    with its nets, solver and factors the four families are the defined ones, member by member; the selection is the union over
+    bond dimensions of the left columns at the feasible net points. Induct on the cut.
 \end{proof}
 
 \begin{lemma}[Error reduction with any admissible factors]
@@ -231,14 +227,10 @@ required radius and some cut decomposition of the filters.
     every cut for every ground pair with the prescribed gap, with the size and
     bond budgets of Lemma~\ref{thm:lvv_sweep_spec}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Viability of one step follows from
-    Lemma~\ref{thm:lvv_size_trimming_selection_with} for the oracle's nets and
-    solver, which are admissible by validity, and from
-    Lemma~\ref{thm:lvv_admissible_factors_viable} for its factors; the budgets
-    follow from the point bound of its nets and the count and rank bounds of
-    its factors. Induct on the cut.
+\begin{proof}\leanok
+    The nets, solver and factors of a valid oracle are admissible, so
+    Lemmas~\ref{thm:lvv_size_trimming_selection_with} and~\ref{thm:lvv_admissible_factors_viable} give a viable step; the point
+    bound of the nets and the count and rank bounds of the factors give the budgets. Induct on the cut.
 \end{proof}
 
 \begin{definition}[The ground-state computation]
@@ -271,19 +263,11 @@ required radius and some cut decomposition of the filters.
     the cardinality budget times the bond budget of the sweep on the padded
     chain. Choosing $R^2\ge4L/(\Delta\eta)$ gives overlap at least $1-\eta$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    By Lemmas~\ref{thm:lvv_valid_oracle_correct}
-    and~\ref{thm:lvv_padding_prefix_mps} the span of the final family of
-    the padded sweep, read on the original chain, contains a unit vector $w$
-    with $\|w-\Gamma\|^2\le2\delta$, where $\delta=c_{\min\{\Delta,1\}}/N$ and
-    $N=L+2R^2$; a unit vector within squared distance $2\delta$ of a unit
-    vector has overlap at least $1-\delta$ with it. By
-    Lemma~\ref{thm:chain_range_one_overlap_energy} the energy of $w$ exceeds the
-    ground energy by at most $8L\delta$, hence so does the least energy of the
-    span, and the gap lemma gives overlap at least $1-8L\delta/\Delta$ for the
-    minimizer; since $\delta\le1/(2R^2)$ this is at least $1-4L/(R^2\Delta)$.
-    The bond bound is that of a vector in the span of the final family.
+\begin{proof}\leanok
+    By Lemmas~\ref{thm:lvv_valid_oracle_correct} and~\ref{thm:lvv_padding_prefix_mps} the final span of the padded sweep contains,
+    on the original chain, a unit vector of overlap at least $1-\delta$, where $\delta=c_{\min\{\Delta,1\}}/N\le1/(2R^2)$ and
+    $N=L+2R^2$. Its least energy is at most $8L\delta$ above the ground energy (Lemma~\ref{thm:chain_range_one_overlap_energy}),
+    so by the gap lemma the minimizer has overlap at least $1-8L\delta/\Delta\ge1-4L/(R^2\Delta)$.
 \end{proof}
 
 \begin{lemma}[Declared bond budgets bound the actual bond dimensions]
@@ -304,18 +288,11 @@ required radius and some cut decomposition of the filters.
     that is, the declared budget bounds the bond dimension of every vector that is
     trimmed.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:left_mps_finite_span,thm:lvv_size_trimming_selection_with,thm:lvv_valid_oracle_correct}
-    Extension preserves $b$-boundedness of individual vectors. By
-    Lemma~\ref{thm:lvv_size_trimming_selection_with} every vector returned by
-    size trimming lies in the span of the extended family $S_1$, so
-    Lemma~\ref{thm:left_mps_finite_span} bounds its bond dimension by
-    $|S_1|\max\{1,b\}$, matching the bond budget declared for Schmidt
-    trimming. Schmidt trimming produces vectors of bond dimension at most
-    $\max\{1,m\}$. Inducting on the cut with
-    Lemma~\ref{thm:lvv_valid_oracle_correct} yields the claim for the sweep and for the final
-    convex program.
+    By Lemma~\ref{thm:lvv_size_trimming_selection_with} size trimming returns vectors in the span of $S_1$, which extension keeps
+    $b$-bounded, so of bond dimension at most $|S_1|\max\{1,b\}$ (Lemma~\ref{thm:left_mps_finite_span}), the budget of Schmidt
+    trimming, which returns at most $\max\{1,m\}$. Induct on the cut with Lemma~\ref{thm:lvv_valid_oracle_correct}.
 \end{proof}
 
 \begin{definition}[Polynomially bounded functions]
@@ -383,18 +360,11 @@ required radius and some cut decomposition of the filters.
     and the ground-state computation costs at most its budget on the padded
     chain.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The cost of a union over a family is the sum of the costs, bounded by the
-    cardinality times the largest cost. The extended family $S_1$ has at most
-    $q|S|$ members, so the span bond budget $|S_1|\max\{1,b\}$ passed to bond
-    trimming is at most $q|S|\max\{1,b\}$; the net of a valid oracle has the cardinality bound of
-    Definition~\ref{def:chain_boundary_trace_norm_net}, the selection has the polynomial
-    cardinality of Lemma~\ref{thm:lvv_size_trimmed_family_polynomial}, trimming
-    does not increase cardinality, and the filter factors number at most the energy
-    count times the rank bound. By Lemma~\ref{thm:lvv_valid_oracle_correct} the
-    families of the sweep have at most the cardinality budget members, and there are
-    at most as many steps as sites of the padded chain.
+\begin{proof}\leanok
+    A union costs at most its cardinality times the largest cost. The cardinalities are bounded by $|S_1|\le q|S|$,
+    Definition~\ref{def:chain_boundary_trace_norm_net} for the net, Lemma~\ref{thm:lvv_size_trimmed_family_polynomial} for the
+    selection, and energy count times rank for the filter factors. The sweep meets the cardinality budget
+    (Lemma~\ref{thm:lvv_valid_oracle_correct}) in at most as many steps as the padded chain has sites.
 \end{proof}
 
 \begin{theorem}[Polynomial running time]
@@ -416,19 +386,11 @@ required radius and some cut decomposition of the filters.
     $P$ and $d$; Theorem~\ref{thm:lvv_theorem_one_exponent} gives the printed
     size $2^{O(\log^3 d/\varepsilon)}$ of the exponent.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Every quantity entering the step budget is bounded by a polynomial in the
-    chain length with coefficients chosen before it: the cardinality and bond
-    budgets and the filter counts by
-    Lemma~\ref{thm:lvv_successive_polynomial_budgets}, the net cardinality and
-    the net cost by the corrected net exponent, the selection cardinality by its
-    definition, and the trimming radius by
-    Lemma~\ref{lem:lvv_bond_trimming_radius_polynomial}. Polynomially bounded
-    functions are closed under sums, products and powers, so the step budget,
-    and then the budget of the ground-state computation on the padded chain, are
-    polynomially bounded. Every operation costs at least one unit, so the
-    number of operations is at most the cost.
+\begin{proof}\leanok
+    An operation costs at least one unit. The step budget is bounded by a polynomial fixed before the chain, by
+    Lemma~\ref{thm:lvv_successive_polynomial_budgets} for the cardinality, the bonds and the filter counts, the corrected net
+    exponent, and Lemma~\ref{lem:lvv_bond_trimming_radius_polynomial} for the trimming radius; the selection is polynomial by
+    definition.
 \end{proof}
 
 \subsection{Theorem 1 with a polynomial in the length and the accuracy}
@@ -683,18 +645,11 @@ over the words, of the event on which every family is good.
     open-boundary matrix product state with overlap at least $1-8n\delta/\Delta$
     with $\Gamma$; so this holds with probability at least $1-1/(2n^2)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The union bound over the cuts gives the second probability, since every
-    coordinate of the product law is the law of one family. Extension keeps
-    $\delta$-viability, which is $c_\Delta/n$-viability; the trimmed
-    size-trimming selection is half-viable with polynomial size; on good words
-    the sampled projector is within $\delta/4$ of the ground projection, so the
-    sampled error-reduction step, applied to the factors returned by the oracle,
-    restores $\delta$-viability. Induct on the cut. The span of the final family
-    contains a unit vector of overlap at least $1-\delta$ with $\Gamma$, whose
-    energy exceeds the ground energy by at most $8n\delta$; the least energy of
-    the span is no larger, and the gap lemma gives the overlap of the minimizer.
+\begin{proof}\leanok
+    As $\delta\le c_\Delta/n$, the trimmed selection of the extension is half-viable of polynomial size. On good words the sampled
+    projector is within $\delta/4$ of the ground projection, so error reduction with the oracle's factors restores
+    $\delta$-viability. A unit vector of overlap at least $1-\delta$ in the final span has energy at most
+    $8n\delta$ above the ground energy; apply the gap lemma. The second probability is a union bound.
 \end{proof}
 
 \begin{lemma}[Declared bond budgets on the sampled route]
@@ -742,15 +697,9 @@ over the words, of the event on which every family is good.
     performs at most as many operations as its cost, and its cost is at most
     $P\,(n+1)^d$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    On good words every family of the sampled sweep has at most $\ell q^{2\kappa}
-        Cn^p$ members, so by Lemma~\ref{thm:lvv_program_cost} each step costs at
-    most the step budget at the number of words, the rank budget, the incoming
-    bond budget and this size. The step budget is polynomial in the chain length
-    once the number of words and the rank bound are replaced by their polynomial
-    bounds in the documented scope. Sum over the cuts and add the final convex
-    program.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:lvv_program_cost} a step costs at most its budget at $\ell q^{2\kappa}Cn^p$ members, which is polynomial in
+    $n$, as the number of words and the rank have polynomial bounds in the documented scope. Sum over the cuts and add the final convex program.
 \end{proof}
 
 \begin{theorem}[Theorem 1 on the sampled route]
@@ -770,12 +719,9 @@ over the words, of the event on which every family is good.
     running time hold on one event, as in the statement of Theorem~1; the
     exponents depend on the bound on the ratio of ground energy to gap.
 \end{theorem}
-\begin{proof}
-    \leanok
-    At the precision $\delta=\min\{1,\eta,c_\Delta,\eta\Delta/8\}/n$ the overlap bound
-    of Lemma~\ref{thm:lvv_sampled_sweep_spec} is at least $1-\eta$, the bond
-    dimension is polynomial by the uniform bounds of the sampled projector in the
-    documented scope, and the cost is bounded by
-    Lemma~\ref{thm:lvv_sampled_program_cost}, all on the event that every family
-    of words is good, which has probability at least $1-1/(2n^2)$.
+\begin{proof}\leanok
+    All words are good with probability at least $1-1/(2n^2)$. Then, at the precision
+    $\delta=\min\{1,\eta,c_\Delta,\eta\Delta/8\}/n$, the overlap is at least $1-\eta$ by
+    Lemma~\ref{thm:lvv_sampled_sweep_spec}, the bond dimension polynomial by the uniform bounds in the documented scope, and the
+    cost that of Lemma~\ref{thm:lvv_sampled_program_cost}.
 \end{proof}

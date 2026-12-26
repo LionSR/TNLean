@@ -88,20 +88,12 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
         \label{eq:mpo_active_dual_integral}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_prebialgebra_dual}
-    Reversing factors in (\ref{eq:mpo_active_star_coprod}) gives
-    $(fg)^*=g^*f^*$. Evaluating both sides of
-    $\Delta_H(fg)=\Delta_H(f)\Delta_H(g)$ on $x\otimes y\in B\otimes B$ uses
-    multiplicativity of $\Delta_B$, and evaluating $\Delta_H(f^*)=\Delta_H(f)^*$
-    uses multiplicativity of $\sigma$. Under the evaluation isomorphism
-    $H\otimes H\simeq(B\otimes B)^*$, pairing
-    $m_H((\id\otimes S^*)(\Delta_H(\Omega)))$ with $x\in B$ yields the left-hand
-    side of (\ref{eq:mpo_active_boundary_integral}), so
-    (\ref{eq:mpo_active_boundary_integral}) implies
-    $m_H((\id\otimes T)(\Delta_H(\Omega)))=1_H$. Applying the multiplicative
-    map $\Delta_H$ gives (\ref{eq:mpo_active_dual_integral}).
+    Reversing factors in (\ref{eq:mpo_active_star_coprod}) gives $(fg)^*=g^*f^*$. The two
+    identities for $\Delta_H$ are multiplicativity of $\Delta_B$ and of $\sigma$. Paired with $x\in B$,
+    $m_H((\id\otimes S^*)(\Delta_H(\Omega)))$ is the left side of
+    (\ref{eq:mpo_active_boundary_integral}), so it is $1_H$; apply $\Delta_H$.
 \end{proof}
 
 \begin{lemma}[Boundary star involutions and dual representations of a fusion family]
@@ -162,24 +154,14 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               where $f_{ik}(x)=\phi(x)_{ik}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpoalg_fusion_coproduct_counit,lem:mpo_prebialgebra_dual_props}
-    Because the letters $\{T^{ik}\}$ span $B$ linearly, both
-    $\sigma^2=\id_B$ and (\ref{eq:mpo_active_star_coprod}) follow by verifying
-    them on letters, where $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ and
-    $\sigma(T^{ik})=T^{ki}$. Under the gauge relation, entrywise conjugation
-    preserves matrix products and gives
-    $\overline{H_c}\,\overline{G_c}=I_{\chi_{\bar c}}$, so the conjugate-linear
-    map $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$ is
-    multiplicative and sends $T^{ik}$ to
-    $\overline{G_c T_{\bar c}^{ik} H_c}=T_c^{ki}$. Unitality and multiplicativity of $\phi$
-    follow from $\varepsilon_B(T^{ik})=\delta_{ik}$ and
-    $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$; faithfulness follows from
-    spanning of $\{T^{ik}\}$; and $\phi(f^*)=\phi(f)^\dagger$ follows from
-    $\sigma(T^{ik})=T^{ki}$. Since $f_{ik}$ evaluates $x\in H$ at $T^{ik}$,
-    double duality identifies $f_{ik}\in H^*$ with $T^{ik}\in B$, yielding
-    (\ref{eq:mpo_active_reconstructed_tensor}).
+    On the letters, which span $B$, $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ and
+    $\sigma(T^{ik})=T^{ki}$ give $\sigma^2=\id_B$ and (\ref{eq:mpo_active_star_coprod}). Under the gauge relation
+    $\overline{H_c}\,\overline{G_c}=I_{\chi_{\bar c}}$, so $\sigma$ is multiplicative, and
+    $\sigma(T^{ik})_c=\overline{G_c T_{\bar c}^{ik} H_c}=T_c^{ki}$. With
+    $\varepsilon_B(T^{ik})=\delta_{ik}$ the formulas make $\phi$ a unital $*$-homomorphism, faithful by spanning.
+    Double duality identifies the evaluation $f_{ik}$ at $T^{ik}$ with $T^{ik}$.
 \end{proof}
 
 \begin{theorem}[Weak-Hopf realization from a complete zipper fusion family]
@@ -219,18 +201,12 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               representation with tensor (\ref{eq:mpo_active_reconstructed_tensor}).
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_prebialgebra_dual_props,lem:mpo_fusion_dual_reps}
-    Since $\{T^{ik}\}$ spans $B$, the letter identity
-    $\Omega\bigl(\sum_j T^{ij} S(T^{jk})\bigr)=\delta_{ik}$ implies
-    (\ref{eq:mpo_active_boundary_integral}) on all of $B$. Combining
-    Lemmas~\ref{lem:mpo_prebialgebra_dual_props} and~\ref{lem:mpo_fusion_dual_reps}
-    supplies all fields of Definition~\ref{def:glm_wha_representation}. For
-    the unit-block specialization, $S(X)=\sigma(X)^\dagger$ is complex-linear
-    because both $\sigma$ and the matrix adjoint are conjugate-linear, and
-    $S(T^{jk})=(T^{kj})^\dagger$, so evaluating $\Omega$ on
-    $\sum_j T^{ij}S(T^{jk})$ reduces directly to
+    As $\{T^{ik}\}$ spans $B$, $\Omega\bigl(\sum_j T^{ij} S(T^{jk})\bigr)=\delta_{ik}$ implies
+    (\ref{eq:mpo_active_boundary_integral}). Lemmas~\ref{lem:mpo_prebialgebra_dual_props}
+    and~\ref{lem:mpo_fusion_dual_reps} supply the rest of Definition~\ref{def:glm_wha_representation}. For the
+    unit block, $S$ is complex-linear with $S(T^{jk})=(T^{kj})^\dagger$, so the letter identity is
     (\ref{eq:mpo_active_unit_row_ortho}).
 \end{proof}
 
@@ -295,30 +271,15 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               length $1$ and $\sigma(T^{(u,v)})=T^{(v,u)}$ at length $L$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_zipper_blocking,thm:glm_boundary_complete_family,def:mpo_prebialgebra_dual}
-    By Theorem~\ref{thm:glm_boundary_zipper_blocking}, the length-$1$ fusion
-    maps $(V_{ab},W_{ab})$ also decompose the length-$L$ blocked products
-    $T_a^{[L]} T_b^{[L]}$ exactly and biorthogonally.
-    Simultaneous length-$L$ spanning gives injectivity of each blocked tensor
-    $T_c^{[L]}$ and a simultaneous left inverse on $B$, so
-    Theorem~\ref{thm:glm_boundary_complete_family} assembles $\{T_c^{[L]}\}$
-    into a complete zipper fusion family with boundary algebra $B$. Because its
-    coproduct is given by the same maps $(V_{ab},W_{ab})$ on every element of
-    $B$, applying the length-$1$ biorthogonal reconstruction directly produces
-    (\ref{eq:mpo_mb_single_letter_comul}). Since the blocked letters
-    $\{T^{(u,v)}\}$ span $B$ linearly, evaluating
-    $(\varepsilon_B\otimes\id)\circ\Delta_B$ and
-    $(\id\otimes\varepsilon_B)\circ\Delta_B$ on $T^{(u,v)}$ reduces the counit
-    axioms to (\ref{eq:mpo_mb_word_counit_left})
-    and~(\ref{eq:mpo_mb_word_counit_right}). Likewise, $\sigma(T^{(u,v)})=T^{(v,u)}$
-    on the spanning set $\{T^{(u,v)}\}$ implies $\sigma^2=\id_B$ and
-    (\ref{eq:mpo_active_star_coprod}). Under the length-$1$ gauge relation,
-    $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$ is
-    conjugate-linear and multiplicative with $\sigma(T^{ik})=T^{ki}$, and
-    induction on the word length $L$ transports this identity to
-    $\sigma(T^{(u,v)})=T^{(v,u)}$.
+    By Theorem~\ref{thm:glm_boundary_zipper_blocking} the same maps decompose
+    $T_a^{[L]} T_b^{[L]}$. Spanning gives a simultaneous left inverse, so by
+    Theorem~\ref{thm:glm_boundary_complete_family} $\{T_c^{[L]}\}$ is a complete zipper fusion family with
+    algebra $B$ and the same coproduct, hence (\ref{eq:mpo_mb_single_letter_comul}). On the spanning
+    letters $T^{(u,v)}$ the counit axioms are (\ref{eq:mpo_mb_word_counit_left})
+    and~(\ref{eq:mpo_mb_word_counit_right}), and $\sigma(T^{(u,v)})=T^{(v,u)}$ gives $\sigma^2=\id_B$ and
+    (\ref{eq:mpo_active_star_coprod}). Under the gauge relation $\sigma$ is multiplicative with $\sigma(T^{ik})=T^{ki}$.
 \end{proof}
 
 \begin{theorem}[Unblocked weak-Hopf realization from finite-length simultaneous spanning]
@@ -378,26 +339,16 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               (\ref{eq:mpo_active_reconstructed_tensor}).
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_word_counit_prebialgebra,lem:mpo_prebialgebra_dual_props}
-    Unitality, multiplicativity, and the $*$-homomorphism identity for $\phi_1$
-    follow directly from $\varepsilon_B(T^{ik})=\delta_{ik}$,
-    (\ref{eq:mpo_mb_single_letter_comul}), and $\sigma(T^{ik})=T^{ki}$.
-    Definition~\ref{def:glm_wha_representation} requires faithfulness only
-    of $\psi_e$, not of $\phi_1$. Faithfulness of $\psi_e$ follows from the
-    double-duality isomorphism $H^*\simeq B$ and injectivity of block-diagonal
-    embedding, and double duality identifies the coordinate functional
-    $f_{ik}(x)=\phi_1(x)_{ik}$ with $T^{ik}\in B$, proving
-    (\ref{eq:mpo_active_reconstructed_tensor}). Because the blocked letters
-    $\{T^{(u,v)}\}_{u,v\in\alpha}$ span $B$ linearly, (\ref{eq:mpo_mb_word_integral})
-    implies (\ref{eq:mpo_active_boundary_integral}) on all of $B$, so
-    Lemma~\ref{lem:mpo_prebialgebra_dual_props} establishes the dual integral
-    normalization (\ref{eq:mpo_active_dual_integral}). Under
-    $\sigma(T^{(w,v)})=T^{(v,w)}$, the complex-linear map
-    $S(X)=\sigma(X)^\dagger$ sends $T^{(w,v)}$ to $(T^{(v,w)})^\dagger$, so
-    (\ref{eq:mpo_mb_word_row_ortho}) implies (\ref{eq:mpo_mb_word_integral})
-    for $\Omega(X)=\tr(X_{e_0})$.
+    By $\varepsilon_B(T^{ik})=\delta_{ik}$, (\ref{eq:mpo_mb_single_letter_comul}) and $\sigma(T^{ik})=T^{ki}$,
+    $\phi_1$ is a unital $*$-homomorphism; only $\psi_e$ need be faithful
+    (Definition~\ref{def:glm_wha_representation}), and it is, as $H^*\simeq B$. This identifies
+    $f_{ik}$ with $T^{ik}$, which is (\ref{eq:mpo_active_reconstructed_tensor}). As the $T^{(u,v)}$ span $B$,
+    (\ref{eq:mpo_mb_word_integral}) implies (\ref{eq:mpo_active_boundary_integral}), and
+    Lemma~\ref{lem:mpo_prebialgebra_dual_props} applies. For the unit block
+    $S(T^{(w,v)})=(T^{(v,w)})^\dagger$, so (\ref{eq:mpo_mb_word_row_ortho}) implies
+    (\ref{eq:mpo_mb_word_integral}).
 \end{proof}
 
 \begin{lemma}[Dimension obstruction to simultaneous one-site spanning of active mixed operators]
@@ -418,23 +369,10 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
     simultaneous one-site spanning fails already for $r=2$ with $D_0=D_1=1$ and
     $\chi_0(a)=\chi_1(a)=1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_mixed_action_tensor,def:blockwise_product_word_span}
-    Consider the linear projection
-    $\Pi:\bigoplus_{a=0}^{r-1} M_{\chi_0(a)+\chi_1(a)}(\C)\to
-        \bigoplus_{a=0}^{r-1} M_{\chi_0(a)\times\chi_1(a)}(\C)$
-    extracting the upper-right off-diagonal corner of each block. This map is
-    surjective, so its range has complex dimension
-    $\sum_{a=0}^{r-1}\chi_0(a)\chi_1(a)$. By
-    Definition~\ref{def:mpo_mixed_action_tensor}, the upper-right corner of
-    $M_a^{((r',s),(k,l))}$ vanishes identically whenever $r'$ is not in the
-    first summand $\Fin{D_0}$ or $s$ is not in the second summand $\Fin{D_1}$,
-    and likewise for $(k,l)$. Thus the image under $\Pi$ of the one-site word
-    span is spanned by at most the $D_0^2 D_1^2$ tuples indexed by
-    $(r',s,k,l)\in\Fin{D_0}\times\Fin{D_1}\times\Fin{D_0}\times\Fin{D_1}$,
-    giving complex dimension at most $D_0^2 D_1^2$. Under
-    (\ref{eq:mpo_mb_one_site_obstruction}), the one-site span cannot equal the
-    full direct-sum algebra. Specializing to $r=2$ and $D_0=D_1=\chi_0=\chi_1=1$
-    gives $1<2$.
+    The upper-right corners of the blocks form a space of dimension
+    $\sum_{a=0}^{r-1}\chi_0(a)\chi_1(a)$. By Definition~\ref{def:mpo_mixed_action_tensor}, the corner of
+    $M_a^{((r',s),(k,l))}$ vanishes unless $r',k\in\Fin{D_0}$ and $s,l\in\Fin{D_1}$, so the corners of the
+    one-site span are spanned by at most $D_0^2 D_1^2$ tuples. In the example $1<2$.
 \end{proof}

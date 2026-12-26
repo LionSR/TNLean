@@ -38,11 +38,9 @@ not stay inside a single interaction support.
             \sites{11} \\ x : dot, red, label=below \at (2,1) \\ {z_1} : dot, red, label=below \at (4,1) \\ {z_2} : dot, red, label=below \at (7,1) \\ y : dot, red, label=below \at (10,1) } \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Induction on $m$: for $m=0$ this is the range condition on $X_0$, and a site
-    $z\in X_0\cap X_1$ is joined to $x$ by a walk of length at most
-    $r(X_0)$ and to $y$ by one of length at most $\sum_{j=1}^m r(X_j)$.
+\begin{proof}\leanok
+    Induct on $m$. A site $z\in X_0\cap X_1$ is joined to $x$ within $r(X_0)$ steps and to $y$ within
+    $\sum_{j=1}^m r(X_j)$.
 \end{proof}
 
 \begin{lemma}[Distance and component restrictions]
@@ -93,13 +91,9 @@ not stay inside a single interaction support.
     $\ell(\iota(a),\iota(b))\le |p|$. If $d_G(a,b)\le R<\infty$, the
     displacement is at most $R$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Coordinate absolute values satisfy the triangle inequality, and
-    induction along the edges of $p$ sums the one-step displacement
-    bounds to give $\ell(\iota(a),\iota(b))\le |p|$. When
-    $d_G(a,b)\le R<\infty$, applying this walk bound to a shortest walk
-    from $a$ to $b$ yields $\ell(\iota(a),\iota(b))\le R$.
+\begin{proof}\leanok
+    Absolute values satisfy the triangle inequality; sum the one-step displacements along $p$, and take a shortest walk if
+    $d_G(a,b)\le R<\infty$.
 \end{proof}
 
 \section{Original-support weights}
@@ -165,14 +159,11 @@ not stay inside a single interaction support.
     has cardinality at most $v$, and every site weight sum is at most $b\ge0$.
     Then $W_n(X)\le(vb)^n$ for each $X\in\mathcal F$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_region_weight,def:area_chain_weight}
-    Proceeding by induction on $n$, the base case $W_0(X)=1=(vb)^0$ holds
-    by definition. In the inductive step, bounding each factor $W_n(Y)$
-    in (\ref{eq:area_chain_step}) by $(vb)^n$ and bounding the sum of
-    weights of supports meeting $X$ by $|X|b\le vb$ gives
-    $W_{n+1}(X)\le(vb)^{n+1}$.
+    Induct on $n$ from $W_0(X)=1$: in (\ref{eq:area_chain_step}) $W_n(Y)\le(vb)^n$, and the weights of the supports
+    meeting $X$
+    sum to at most $|X|b\le vb$.
 \end{proof}
 
 \input{chapter/ch34_area_law_diamond_counting}

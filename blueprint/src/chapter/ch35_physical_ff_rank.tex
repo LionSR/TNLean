@@ -33,15 +33,10 @@
     \cite[Section~6.1]{Arad2016RigorousRG} is false; its counterexample is recorded in
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:alvv_ff_chain_operators,thm:alvv_ff_corrected_rank}
-    For $q\ge1$, $\widetilde H_J$ is the regional replacement of the even
-    and odd bonds of $\lbrack a,b-1)$
-    (Definition~\ref{def:alvv_ff_chain_operators}), so
-    Theorem~\ref{thm:alvv_ff_corrected_rank} applies. For $q=0$ there is at
-    most one configuration, so $\widetilde H_J$ is a multiple of the
-    identity and has rank at most one.
+    For $q\ge1$ apply Theorem~\ref{thm:alvv_ff_corrected_rank} to the even and odd bonds of $\lbrack a,b-1)$
+    (Definition~\ref{def:alvv_ff_chain_operators}). For $q=0$, $\widetilde H_J$ is a multiple of the identity.
 \end{proof}
 
 \begin{tntensors}
@@ -95,44 +90,24 @@
     spectral gap one: for every $\Delta\in\mathbb{R}$, each operator is
     gapped by $\Delta$ above energy zero if and only if $\Delta\le 1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_ff_regional_kernel,def:area_law_ground_entropy}
-    The local two-qubit matrices $I-|00\rangle\langle00|$ and
-    $|\psi^-\rangle\langle\psi^-|$ are nonzero orthogonal projections, so
-    placing them on each bond $\{i,i+1\}$ produces a nonzero orthogonal
-    projection of operator norm one. Every bond term annihilates the unit
-    vector $|0^8\rangle$, so the original interaction is frustration free;
-    by Lemma~\ref{thm:physical_ff_regional_kernel}, the regional
-    truncation interaction on $J=[1,7)$ has the same common kernel and
-    consists of orthogonal projections, hence is also frustration free.
-
-    On $J=[1,7)$, the even regional parity product is
-    $Q_0 = (I-h_4)(I-h_2) = p_2 p_3 p_4 p_5$. The diagonal projections
-    $h_0$, $I-Q_0$, and $h_6$ act on the disjoint site blocks $\{0,1\}$,
-    $\{2,3,4,5\}$, and $\{6,7\}$ covering the whole chain,
+    The terms are copies of the projections $I-|00\rangle\langle00|$ and $|\psi^-\rangle\langle\psi^-|$, which
+    annihilate $|0^8\rangle$; so does the truncation (Lemma~\ref{thm:physical_ff_regional_kernel}). The diagonal projections
+    $h_0$, $I-Q_0$, $h_6$, where $Q_0=(I-h_4)(I-h_2)=p_2p_3p_4p_5$, act on disjoint blocks covering the chain,
     \begin{tnmath}
         \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..8 \\
                 J : region, blue, label=below \on (2,1)..(7,1) \\
                 h_0 : span, label=above \on (1,2)..(2,2) \\ I-Q_0 : span, label=above \on (3,2)..(6,2) \\
                 h_6 : span, label=above \on (7,2)..(8,2) \\ I-Q_1 : span, label=above \on (2,3)..(7,3) }, \]
     \end{tnmath}
-    so every
-    computational basis state other than $|0^8\rangle$ is penalized by at
-    least one of them, yielding
+    so
     \begin{align*}
         h_0 + (I-Q_0) + h_6 \ge I - |0^8\rangle\langle0^8|.
     \end{align*}
-    Since $h_2 + h_4 \ge I - Q_0$ diagonally and $h_1,h_3,h_5\ge 0$, it
-    follows that $H \ge I - |0^8\rangle\langle0^8|$. Likewise
-    $I - Q_1 \ge 0$ by Lemma~\ref{thm:physical_ff_regional_kernel}, so
-    $\widetilde H_J \ge I - |0^8\rangle\langle0^8|$. Because both
-    operators annihilate $|0^8\rangle$, each has ground space
-    $\mathbb{C}|0^8\rangle$ and spectral gap at least one. Finally,
-    bonds $1,\ldots,6$ annihilate $|10^7\rangle$ while
-    $h_0|10^7\rangle = |10^7\rangle$, so $|10^7\rangle$ is an eigenvector
-    of eigenvalue one for both $H$ and $\widetilde H_J$, forcing any
-    valid spectral gap $\Delta$ to satisfy $\Delta\le 1$.
+    As $h_2+h_4\ge I-Q_0$ and $h_1,h_3,h_5,I-Q_1\ge0$, both $H$ and $\widetilde H_J$ are at least
+    $I-|0^8\rangle\langle0^8|$. Their gap is exactly one, since $h_0|10^7\rangle=|10^7\rangle$ and the other bonds
+    annihilate $|10^7\rangle$.
 \end{proof}
 
 \begin{theorem}[Sharpness of the corrected cut-rank bound]
@@ -155,38 +130,29 @@
     before and after the truncation
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:physical_ff_rank_counterexample_spectrum, thm:physical_ff_regional_corrected_rank}
-    Expanding $I-h_3$ in four products of single-site matrices writes
-    $\widetilde H_J$ as a sum of seven tensor products, with linearly independent left
-    factors and linearly independent right factors.
-
-    The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
-    Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
-    bound, split the eight-qubit configuration space across the cut
-    between sites $3$ and $4$ into left and right four-qubit factors, and
+    By Lemma~\ref{thm:physical_ff_regional_corrected_rank} the rank is at most $2^2+3=7$. For the lower bound,
     let
     \begin{align*}
         X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
         W = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \qquad
         Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
     \end{align*}
-    Substituting the two-qubit singlet-complement identity
+    Then
     \begin{align*}
         I - h_3 = \tfrac{1}{4}\bigl(3I\otimes I + X\otimes X
         - W\otimes W + Z\otimes Z\bigr)
     \end{align*}
-    into $Q_1=(I-h_5)(I-h_3)(I-h_1)$ puts four of the seven terms on one bond across the cut.
-    Let this bond carry $\sigma\in\{I,X,W,Z\}$, let $S'$ have the value $\sigma$, and let $S$ have the
-    values $\tfrac34I,\tfrac14X,-\tfrac14W,\tfrac14Z$. Then
+    so in $Q_1=(I-h_5)(I-h_3)(I-h_1)$ the bond across the cut carries $\sigma\in\{I,X,W,Z\}$, with $S'=\sigma$ and
+    $S=\tfrac34I,\tfrac14X,-\tfrac14W,\tfrac14Z$:
     \begin{tnmath}
         \begin{align*}
             Q_0 & = \tn{ | & | & p & p & p & p & | & | \\ : cut \on (4.5,.4)..(4.5,1.6) }, \\
             Q_1 & = \tn{ | & p & p & S & S' & p & p & | \\ : cut \on (4.5,.4)..(4.5,1.6) }.
         \end{align*}
     \end{tnmath}
-    This yields the exact seven-term bipartite decomposition
+    Hence
     \begin{align*}
         \widetilde H_J
          & = -\tfrac{3}{4}E_{L,I}\otimes E_{R,I}
@@ -196,23 +162,15 @@
          & \quad - O_L\otimes O_R + (2I+B_L)\otimes I + I\otimes B_R,
     \end{align*}
     where $E_{L,\sigma}=I\otimes p\otimes p\otimes\sigma$,
-    $E_{R,\sigma}=\sigma\otimes p\otimes p\otimes I$,
-    $O_L=I\otimes I\otimes p\otimes p$,
-    $O_R=p\otimes p\otimes I\otimes I$,
-    $B_L=I-p\otimes p\otimes I\otimes I$, and
+    $E_{R,\sigma}=\sigma\otimes p\otimes p\otimes I$, $O_L=I\otimes I\otimes p\otimes p$,
+    $O_R=p\otimes p\otimes I\otimes I$, $B_L=I-p\otimes p\otimes I\otimes I$ and
     $B_R=I-I\otimes I\otimes p\otimes p$.
 
-    Numbering four-qubit computational basis states $0,\ldots,15$ in
-    binary order, evaluating any complex linear relation among the seven
-    left factors at the seven entry pairs
-    $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$, $(4,4)$, $(2,2)$, $(5,5)$ gives a
-    seven-equation linear system whose explicit elimination forces every
-    coefficient to vanish. Likewise, evaluating a complex linear relation
-    among the seven right factors at $(0,0)$, $(0,8)$, $(8,0)$, $(8,8)$,
-    $(2,2)$, $(4,4)$, $(1,1)$ forces every coefficient to vanish. Since
-    all seven scalar coefficients in the decomposition are nonzero, both
-    the scaled left family and the right family are linearly independent
-    over $\mathbb{C}$. Hence $\operatorname{OSR}(\widetilde H_J)=7$. The spectral
-    properties of the example are
+    The seven left and the seven right factors are linearly independent by their entries
+    \begin{align*}
+        \text{left: }  & (0,0),(0,1),(1,0),(1,1),(4,4),(2,2),(5,5), \\
+        \text{right: } & (0,0),(0,8),(8,0),(8,8),(2,2),(4,4),(1,1),
+    \end{align*}
+    in the binary order of the four-qubit basis states. The spectral properties are
     Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum}.
 \end{proof}

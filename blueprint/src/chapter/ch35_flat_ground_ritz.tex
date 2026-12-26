@@ -36,19 +36,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:full_interval_viability,thm:chain_cut_rank_of_mps}
-    The spectral alternative and absence of an excited value force every
-    eigenvalue to equal $\mu$, so $G$ is the whole space. Closeness with
-    loss below one gives $\dim G\le\dim(I S_0)$.
-    Equality with the ambient dimension follows, forcing both spaces
-    related by $I$ to be whole spaces.
-
-    The zero-th iterate is exactly $S_0$. The Ritz space lies in
-    $W$ and has dimension $r=\dim W$, hence equals $W$. Both errors
-    therefore vanish. At every internal cut, a vector's cut matrix has
-    rank at most the number of rows, which is at most $q^L=r\le M$.
-    The cut-rank characterization gives the two bond bounds. If there
-    is an internal cut, spectral membership supplies a configuration
-    and therefore $q\ge1$; an empty chain has no internal cuts.
+    Every eigenvalue is $\mu$, so $G$ is the whole space. Closeness with loss below one gives
+    $\dim G\le\dim(I S_0)$, so $S_0$ is whole too. As $S^{(0)}=S_0$ and $\dim R=r=\dim W$, $R=W=G$. At an internal
+    cut the cut matrix of a vector has at most $q^L=r\le M$ rows, which bounds its bond dimension by the cut-rank
+    characterization.
 \end{proof}
 
 
@@ -90,35 +81,23 @@ the final extraction in \cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:physical_dg_automatic_refinement,thm:flat_ground_same_root_ritz}
-    In the presence of an excited spectral value, apply
-    Lemma~\ref{lem:physical_dg_automatic_refinement} with
-    $D_{\mathrm{tree}}=D_{\mathrm{filter}}=1$. Write
-    $A=\|H\|-\mu$, $c=\gamma/A$ and
-    $\rho=\eta\gamma/(2A+\eta\gamma)$. Positivity and contractivity give
-    $\gamma\le A\le L+1$. The constructed reference has bond
-    $b_{\mathrm{ref}}=r^2B\ge1$, and the chosen parameters are
+    If there is an excited value, apply Lemma~\ref{lem:physical_dg_automatic_refinement} with
+    $D_{\mathrm{tree}}=D_{\mathrm{filter}}=1$. Put $A=\|H\|-\mu$, so $\gamma\le A\le L+1$, $c=\gamma/A$,
+    $\rho=\eta\gamma/(2A+\eta\gamma)$ and $b_{\mathrm{ref}}=r^2B\ge1$, the bond of the reference; then
     \begin{align}
         N_{\mathrm{ref}} & =\left\lceil\frac{100}{c\rho}\right\rceil,           &
         \xi              & =\frac{1}{1000b_{\mathrm{ref}}N_{\mathrm{ref}}\sqrt{L+1}},   \\
         n                & =\left\lceil\frac4c\log\frac1\rho\right\rceil+1,           &
         b                & =10^6(b_{\mathrm{ref}}N_{\mathrm{ref}})^2(L+1).
     \end{align}
-    The uniform scalar refinement estimate, evaluated at the numerical
-    comparison values $B_{\mathrm{tree}}=1$, $s=1$ and coefficient zero
-    for the first reference profile, bounds $b$ by
-    $C_0Z^{k_0}$ with $Z=(L+1)(r+1)(1+\eta^{-1})$, and $\xi^{-2}=b$. As
-    $\log(1/\rho)\le1/\rho-1=2A/(\eta\gamma)$, the number of rounds satisfies
+    For $Z=(L+1)(r+1)(1+\eta^{-1})$ the uniform scalar refinement estimate, at $B_{\mathrm{tree}}=1$, $s=1$ and
+    coefficient zero for the first reference profile, gives $\xi^{-2}=b\le C_0Z^{k_0}$. As
+    $\log(1/\rho)\le1/\rho-1=2A/(\eta\gamma)$,
     \begin{align}
         n\le\frac{8A^2}{\gamma^2\eta}+2\le\Bigl(\frac8{\gamma^2}+2\Bigr)Z^2.
     \end{align}
     Take $k=k_0+2$ and $C=\max\{C_0,1\}+8/\gamma^2+2$.
-    These are scalar comparison values; the prescribed initial subspace
-    remains $S_0$. The terminal conclusion of
-    Lemma~\ref{lem:physical_dg_automatic_refinement} supplies the stated
-    Ritz space and bond $bM^2$ simultaneously for all such candidates.
 
-    In the absence of an excited value, take $n=0$, $\xi=1$ and $b=1$.
-    Lemma~\ref{thm:flat_ground_same_root_ritz} gives $R=G$ from the same
-    $S_0$, with both errors zero and bond at most $M\le M^2$.
-    Since $C\ge1$ and $Z\ge1$, the bound holds in this branch as well.
+    Otherwise take $n=0$ and $\xi=b=1$; Lemma~\ref{thm:flat_ground_same_root_ritz} gives $R=G$ with bond at
+    most $M\le M^2$.
 \end{proof}

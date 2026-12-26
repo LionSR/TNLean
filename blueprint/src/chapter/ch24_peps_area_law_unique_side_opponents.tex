@@ -27,8 +27,8 @@ Exactly one fine cell or dummy neighborhood lies opposite an elementary side (\c
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints,thm:area_law_elementary_side_geometry}
-    A side has a constant coordinate, equal to a boundary coordinate of the square. An elementary segment is the side or one
-    of its halves, so its endpoints differ in the other coordinate by $t$ or $t/2$.
+    A side has one constant coordinate, $p_i$ or $q_i$. In the other one the endpoints of the side, or of a half of it,
+    differ by $t$ or $t/2$.
 \end{proof}
 
 \begin{lemma}[Unique opposing fine cell or dummy neighborhood]
@@ -60,40 +60,16 @@ Exactly one fine cell or dummy neighborhood lies opposite an elementary side (\c
     \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_elementary_side_opponent,thm:area_law_elementary_side_boundary_geometry,thm:area_law_fine_cells_disjoint,thm:area_law_dummy_layer_disjoint,thm:area_law_fine_cell_containment,thm:area_law_dyadic_closures,thm:area_law_elementary_corner_endpoint,thm:area_law_dummy_corner_elementary_side,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell}
-    Lemma~\ref{thm:area_law_elementary_side_opponent} gives existence. For uniqueness, put $x=(a_i+b_i)/2$. The segment is
-    nondegenerate and lies on one side of the reference square, so
-    $x$ is interior to that side in its tangential coordinate.
-
-    Suppose first that two distinct fine cells contain the
-    whole segment in their closures. Their interiors and the interior
-    of the reference cell are pairwise disjoint. Neither opposing
-    square can have a corner at $x$, since an opposing corner on an
-    elementary segment must be an endpoint. Consequently the
-    tangential coordinate of $x$ lies strictly between the two
-    tangential bounds of each opposing square.
-
-    Write $x=(\xi,\eta)$ in tangential and normal coordinates, and
-    write the closures of the reference square and the two opposing
-    squares as $[u_j,v_j]\times[u'_j,v'_j]$ for $j=0,1,2$. Then
+    Existence is Lemma~\ref{thm:area_law_elementary_side_opponent}. Suppose that two opposing fine cells contain $e$. In tangential
+    and normal coordinates the three closed squares are $[u_j,v_j]\times[u'_j,v'_j]$, $j=0,1,2$, with disjoint interiors. The
+    midpoint $(\xi,\eta)$ of $e$ is no corner, as an opposing corner on $e$ is an endpoint, so
     \begin{align*}
         \xi  & \in(u_0,v_0)\cap(u_1,v_1)\cap(u_2,v_2),       \\
         \eta & \in[u'_0,v'_0]\cap[u'_1,v'_1]\cap[u'_2,v'_2].
     \end{align*}
-    Since the tangential open intervals overlap, pairwise disjoint
-    interiors force the normal open intervals $(u'_j,v'_j)$ to be
-    pairwise disjoint. Each of them has positive length and contains
-    $(\eta-\epsilon,\eta)$ or $(\eta,\eta+\epsilon)$ for some
-    $\epsilon>0$. Two of the three therefore meet, a contradiction.
-    Interchanging the coordinates handles a horizontal elementary
-    segment.
+    The tangential intervals overlap, so the normal ones are disjoint. But each contains a one-sided neighbourhood of $\eta$, so
+    two of the three meet.
 
-    If both the dummy neighborhood and a distinct fine cell
-    contain the segment, the finite union defining the dummy
-    neighborhood gives a contributing closed coarse cell
-    containing $x$. Its interior is disjoint from both fine-cell
-    interiors because their layer indices are at least $k_0$.
-    A dummy corner on the elementary segment is again an endpoint,
-    so $x$ is not such a corner. The same three-rectangle argument
-    gives a contradiction. Thus the opposing identifier
-    is unique.
+    For $R_\star$ take instead a closed coarse cell of $\overline{N_{k_0}}$ that contains the midpoint; its interior misses all
+    fine cells of layers $\ge k_0$.
 \end{proof}

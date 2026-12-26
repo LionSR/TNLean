@@ -34,12 +34,10 @@ natural, and $\|\cdot\|_1$ denotes the trace norm.
     decreasing function of $\alpha\in[0,\infty)$
     \cite[Section~II.C, local TeX lines~234--235]{Cirac2021Matrix}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Let $p_i$ be the nonzero eigenvalues of $\rho$. By H\"older's inequality
-    $f(\alpha)=\log\sum_ip_i^\alpha$ is convex, and $f(1)=0$. For $\alpha\ne1$,
-    $S_\alpha(\rho)=-\frac{f(\alpha)-f(1)}{\alpha-1}$ is minus the slope of a secant of $f$ through
-    the point $1$, and $S_1(\rho)=-f'(1)$. The slopes of a convex function increase.
+\begin{proof}\leanok
+    Let $p_i$ be the nonzero eigenvalues of $\rho$. By H\"older's inequality $f(\alpha)=\log\sum_ip_i^\alpha$ is
+    convex, and $f(1)=0$. So $S_\alpha(\rho)=-\frac{f(\alpha)-f(1)}{\alpha-1}$ is minus a secant slope through
+    $1$, with $S_1(\rho)=-f'(1)$.
 \end{proof}
 
 \begin{lemma}[An entropy threshold for the discarded weight]
@@ -195,16 +193,14 @@ natural, and $\|\cdot\|_1$ denotes the trace norm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_reduced_state_rank_error}
-    Writing $B=T\setminus R$ for nested prefixes $R\subseteq T$, complementary
-    rank equality and submultiplicativity on $B^c=R\sqcup T^c$ give
+    For $B=T\setminus R$ with prefixes $R\subseteq T$, complementary rank equality on $B^c=R\sqcup T^c$ gives
     \begin{align}
         \label{eq:chain_block_rank_product}
         \operatorname{rank}\rho_{\phi,B}
          & \le\operatorname{rank}\rho_{\phi,R}
         \operatorname{rank}\rho_{\phi,T}\le\max(1,D)^2.
     \end{align}
-    Contracting the trace-norm error to $B$ and applying the finite-dimensional
-    Rényi inequality yields $\log(\max(1,D)^2)=2\log D$.
+    Contract the trace-norm error to $B$ and apply the Rényi inequality.
 \end{proof}
 
 \begin{theorem}[Logarithmic Rényi bound for efficiently approximable families]

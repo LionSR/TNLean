@@ -88,12 +88,7 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_global_physical_map_slice,thm:peps_region_physical_deformation,thm:peps_deformed_region_interaction,thm:peps_region_parent_common_kernel}
-    If every slice $\psi_\beta$ lies in $\mathcal G_{R_i}(A)$,
-    then $F_{R_i}\psi_\beta$ lies in
-    $\mathcal G_{R_i}(A^F)$. The slice identity and closure under
-    finite linear combinations give $F_V\mathcal G(A)\subseteq
-        \mathcal G(A^F)$. Applying the inverse physical maps gives the
-    reverse inclusion. The kernel of the full Hamiltonian is the common
-    regional ground space (Lemma~\ref{thm:peps_region_parent_common_kernel}),
-    giving the final identity.
+    By the slice identity, $F_V$ maps vectors with slices in $\mathcal G_{R_i}(A)$ to vectors with slices in
+    $F_{R_i}\mathcal G_{R_i}(A)=\mathcal G_{R_i}(A^F)$, and the inverse maps back. For the kernels use
+    Lemma~\ref{thm:peps_region_parent_common_kernel}.
 \end{proof}

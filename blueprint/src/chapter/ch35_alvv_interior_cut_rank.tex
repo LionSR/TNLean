@@ -30,20 +30,15 @@ operator on each side plus the bulk operator.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Collect the terms acting on $S$ into $A$ and those acting on $S^c$ into
-    $C$. In the coordinates of $S$ and $S^c$, $A=A'\otimes1$ and
-    $C=1\otimes C'$, so each has operator Schmidt rank at most one, and
-    subadditivity gives rank at most $B+2$ for
+    The terms acting on $S$ add up to $A'\otimes1$ and those on $S^c$ to $1\otimes C'$, so the rank of
     \begin{tnmath}
-        \[ H = \tn[up={S,S^c}]{ A' & | } + \tn[up={S,S^c}]{ F_{\beta_0} & } + \tn[up={S,S^c}]{ | & C' }. \]
+        \[ H = \tn[up={S,S^c}]{ A' & | } + \tn[up={S,S^c}]{ F_{\beta_0} & } + \tn[up={S,S^c}]{ | & C' } \]
     \end{tnmath}
-    Submultiplicativity gives rank at most $(B+2)^j$ for $H^j$, including
-    $H^0=1$. Since $P(H)$ is a combination of $H^j$ with $j\le k$,
+    is at most $B+2$ and that of $H^j$ at most $(B+2)^j$. As $B+2\ge2$,
     \begin{align}
         \operatorname{OSR}_{S\mid S^c}\bigl(P(H)\bigr)
-         & \le\sum_{j=0}^k(B+2)^j\le(B+2)^{k+1},\notag
+         & \le\sum_{j=0}^k(B+2)^j\le(B+2)^{k+1}.\notag
     \end{align}
-    where the last step uses $B+2\ge2$.
 \end{proof}
 
 \begin{lemma}[Rank at cuts inside the three bulk regions]
@@ -97,13 +92,8 @@ operator on each side plus the bulk operator.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:alvv_bulk_cut_polynomial_rank}
-    In each case every term other than the named bulk operator lies on one
-    side of the cut. In the first case the left window, which ends at site
-    $a+2\ell$, and $J_L$ lie in $[0,c)$, while the right window and $J_R$ lie
-    in $[c,L)$. In the second case all window terms and $J_M,J_R$ lie in
-    $[c,L)$. In the third case all window terms and $J_L,J_M$ lie in $[0,c)$.
-    Lemma~\ref{thm:alvv_bulk_cut_polynomial_rank} gives
-    (\ref{eq:alvv_two_window_interior_cut_rank}).
+    Every term other than the named bulk operator lies on one side of the cut, as the left window ends at
+    site $a+2\ell$; apply Lemma~\ref{thm:alvv_bulk_cut_polynomial_rank}.
 \end{proof}
 
 \section{The Chebyshev projector of a two-window Hamiltonian}
@@ -170,18 +160,12 @@ of~\cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_window_polynomial_rank,thm:alvv_two_window_interior_cut_rank}
-    Let $p$ be the normalized Chebyshev polynomial of degree $k$ for the
-    interval $[\eta_0,\eta_1]$ and the upper bound $u$ given by
-    \cite[``The Chebyshev filter near the normalization point'']
-    {QICLean2026Blueprint}. Matrices and operators on Euclidean space
-    correspond by a star-algebra isomorphism, which commutes with polynomial
-    evaluation, so $p(H)$ is the operator of that statement. Its parameter
-    is $(2e^{-2k\sqrt{\gamma/(u-\eta_0)}})^2$, which equals
-    (\ref{eq:alvv_two_window_chebyshev_delta}); this gives the first two
-    items. The complexified polynomial still has degree $k$, so
-    Lemma~\ref{thm:chain_two_window_polynomial_rank} gives
-    (\ref{eq:alvv_two_window_chebyshev_rank}), and
-    Lemma~\ref{thm:alvv_two_window_interior_cut_rank} gives the last item.
+    Let $p$ be the normalized Chebyshev polynomial of degree $k$ for $[\eta_0,\eta_1]$ and the upper bound $u$
+    \cite[``The Chebyshev filter near the normalization point'']{QICLean2026Blueprint}. Its parameter
+    $(2e^{-2k\sqrt{\gamma/(u-\eta_0)}})^2$ is (\ref{eq:alvv_two_window_chebyshev_delta}), which gives the first
+    two items. Lemma~\ref{thm:chain_two_window_polynomial_rank} gives
+    (\ref{eq:alvv_two_window_chebyshev_rank}) and Lemma~\ref{thm:alvv_two_window_interior_cut_rank} the last
+    item.
 \end{proof}
 
 \begin{lemma}[A good projector after hard truncation]
@@ -244,11 +228,9 @@ of~\cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_window_polynomial_rank}
-    Add $\ell$ sites on each side of the chain, on which every operator acts as
-    the identity, and zero terms on the bonds that leave the original chain.
-    The extended operator has the two-window form, so
-    Lemma~\ref{thm:chain_two_window_polynomial_rank} bounds its rank. Fixing
-    the state of the added sites does not increase the rank.
+    Add $\ell$ sites on each side, with identity operators and zero bond terms.
+    Lemma~\ref{thm:chain_two_window_polynomial_rank} bounds the rank of the extended operator, which has the
+    two-window form; fixing the state of the added sites does not increase it.
 \end{proof}
 
 \begin{lemma}[Corollary 4.6 with the corrected cutoff, as one statement]
@@ -316,32 +298,17 @@ of~\cite{Arad2016RigorousRG}.
 \begin{proof}\leanok
     \uses{lem:five_region_independent_residual,lem:alvv_middle_interval_rank,
         thm:alvv_two_window_chebyshev_projector}
-    \begin{itemize}
-        \item Truncating a bulk lowers it, so $\tilde H\le H$.
-        \item The three-bulk residual bounds the restricted error by $\xi$ on
-              the low spaces of $H$ and of $\tilde H$. It applies to any
-              eigenbasis of either operator.
-        \item The ground vector identifies $E_0$ with the last ordered
-              eigenvalue of $H$.
-        \item From $\tilde H\le H$ and the error on the low space of
-              $\tilde H$: the eigenvalue comparison and the ground-energy
-              shift.
-        \item From both errors and the relative spectral-window comparison:
-              the closeness statements.
-        \item If $b-a>2\ell$, the bonds inside the regions about the cuts and
-              the crossing bonds are the bonds within distance $\ell$ of the
-              cuts, and Lemma~\ref{lem:alvv_middle_interval_rank} bounds the
-              rank. If $b-a\le2\ell$, the matrix units of $[a,b)$ bound every
-              rank by $q^{4\ell}$.
-    \end{itemize}
+    Truncating a bulk lowers it, so $\tilde H\le H$. On the low spaces of both operators the three-bulk residual bounds the
+    error by $\xi$, which gives the eigenvalue comparison, the ground-energy shift
+    and, by the relative spectral-window comparison, the closeness.
 
-    Let $u=3t+4\ell$. If $\eta_1\le u$, take the polynomial of
-    Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with $k=\ell^2$; its
-    spectral properties hold for every Hermitian operator of norm at most $u$.
-    When $\eta_1>u$, no eigenvalue of $\tilde H$ is at least $\eta_1$, so the
-    contraction condition is vacuous; take $p(x)=(\eta_0+1-x)^{\ell^2}$, which
-    satisfies $p(\eta_0)=1$ and $p\ge1$ on $(-\infty,\eta_0]$. The rank bound
-    holds for every polynomial of degree $\ell^2$.
+    For $b-a>2\ell$ the retained bonds are
+    within distance $\ell$ of the cuts; use Lemma~\ref{lem:alvv_middle_interval_rank}.
+    For $b-a\le2\ell$ the matrix units of $[a,b)$ give the rank $q^{4\ell}$.
+
+    For $\eta_1\le3t+4\ell$ take the polynomial of
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with $k=\ell^2$. For larger
+    $\eta_1$ the contraction condition is vacuous; take $p(x)=(\eta_0+1-x)^{\ell^2}$.
 \end{proof}
 
 \begin{lemma}[Trade-offs between rank and contraction]
@@ -385,12 +352,10 @@ These are the forms of the trade-off in~\cite[lines 705 and 1891]{Arad2016Rigoro
     Then there is a $\delta/2$-viable set for $T$ of dimension at most $\sqrt n$.
 \end{proposition}
 \begin{proof}\leanok
-    A random subspace of $W$ of dimension $s$ is $(1-\delta'')$-viable with
-    $\delta''=(1-\delta)s/(8n)$, outside probability
-    $(1+2/\sqrt{\delta''})^{2\dim T}\,n\,e^{-s/16}$~\cite{QICLean2026Blueprint}. As $s\ge1$, the third
-    condition makes this less than one. The images of such a subspace under the operators span a
-    space of dimension at most $D^2s\le\sqrt n$, which is viable with error
-    $\Delta/\delta''^2=64n^2\Delta/((1-\delta)^2s^2)\le\delta/2$.
+    A random subspace of $W$ of dimension $s$ is $(1-\delta'')$-viable with $\delta''=(1-\delta)s/(8n)$
+    outside probability $(1+2/\sqrt{\delta''})^{2\dim T}\,n\,e^{-s/16}$~\cite{QICLean2026Blueprint}, which is
+    less than one by the third condition, as $s\ge1$. Its images span a space of dimension at most
+    $D^2s\le\sqrt n$, viable with error $\Delta/\delta''^2=64n^2\Delta/((1-\delta)^2s^2)\le\delta/2$.
 \end{proof}
 
 The source states this step in its overview~\cite[line~732]{Arad2016RigorousRG} under an unspecified

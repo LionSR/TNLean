@@ -81,16 +81,11 @@ With \eqref{eq:rfp_fusion_biorthogonality} this gives the two zipper identities
     
 \end{lemma}
 \begin{proof}\leanok
-    Length independence makes each positive diagonal matrix
-    $\chi_{\alpha,\beta,\gamma}$ the identity. Choosing a common positive
-    blocking length for the BNT and carrying the fusion equation through
-the blocking, completeness of the pair decomposition gives
-$U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=\Id$, which is
-(\ref{eq:rfp_fusion_biorthogonality}). The blocked fusion identity gives
-(\ref{eq:rfp_fusion_reconstruction}), (\ref{eq:rfp_zipper_synthesis}) and
-(\ref{eq:rfp_zipper_analysis}). At this blocking length the
-labelled matrices span the direct sum of the block matrix algebras,
-which gives injectivity and the simultaneous left inverse.
+    By length independence every $\chi_{\alpha,\beta,\gamma}$ is the identity. At a common blocking length of
+    the BNT the labelled matrices span the direct sum of the block algebras, which gives injectivity and the
+    simultaneous left inverse. Completeness of the pair decomposition is
+    (\ref{eq:rfp_fusion_biorthogonality}), and the blocked fusion identity gives
+    (\ref{eq:rfp_fusion_reconstruction}), (\ref{eq:rfp_zipper_synthesis}), (\ref{eq:rfp_zipper_analysis}).
 \end{proof}
 
 \begin{lemma}[Complete zipper family from split compressions]%
@@ -129,14 +124,10 @@ which gives injectivity and the simultaneous left inverse.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_complete_zipper_fusion_family,thm:asym_multiblock,thm:asym_splitting}
-    Biorthogonality (\ref{eq:rfp_fusion_biorthogonality}) is
-    $W_sV_t=\delta_{st}\Id$. Since the remainder
-    $B_{ab}^{ik}-\sum_sV_sB_{c(s)}^{ik}W_s$ vanishes, this sum is the
-    reconstruction (\ref{eq:rfp_fusion_reconstruction}). Multiplying the
-    reconstruction by $X^c_{ab,\mu}$ on the right, or by $X^{c+}_{ab,\mu}$ on
-    the left, and using biorthogonality gives the two zipper identities.
-    In the star-closed case the word-algebra module of each product is semisimple, so
-    its multi-block compression can be chosen with vanishing remainder.
+    Biorthogonality (\ref{eq:rfp_fusion_biorthogonality}) is $W_sV_t=\delta_{st}\Id$, and
+    $B_{ab}^{ik}=\sum_sV_sB_{c(s)}^{ik}W_s$ is (\ref{eq:rfp_fusion_reconstruction}). Multiply it by
+    $X^c_{ab,\mu}$ on the right or $X^{c+}_{ab,\mu}$ on the left for the zipper identities. In the star-closed
+    case the word-algebra modules are semisimple, so the remainder can be zero.
 \end{proof}
 
 \begin{lemma}[Simultaneous left inverse after blocking]%
@@ -180,21 +171,10 @@ family of the blocked tensors $B_c^{[L]}$. Under the same hypotheses on the bloc
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_complete_zipper_of_compression,def:mpdo_block_left_inverse,def:blockwise_product_word_span,thm:normal_blocks_simultaneous_span,thm:mpdo_one_letter_simultaneous_inverse}
-    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the word tuples of some
-    length $L>0$ span $\bigoplus_cM_{D_c}$. Grouping $L$ sites into
-    one physical index turns the words of length $L$ into single letters.
-    Projecting the span onto the summand $c$ shows that the letters of
-    $B_c^{[L]}$ span $M_{D_c}$, so each blocked tensor is injective.
-    The coefficients $C_{(c,x,y),(I,J)}$ expressing the matrix unit
-    $E_{xy}$ of the summand $c$, with zero in every other summand, as a
-    combination of the blocked letters are the left inverse of
-    Definition~\ref{def:mpdo_block_left_inverse}, by
-    Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}. Each blocked
-    letter of a product is a word of the unblocked letters. In the
-    coordinates $g$ of a split compression every unblocked letter is block
-    diagonal, $g\,B_{ab}^{ik}g^{-1}=\bigoplus_s B_{c(s)}^{ik}$, with one
-    summand for each slot $s=(c,\mu)$. Hence for the word $w=(i_1k_1)\cdots
-        (i_Lk_L)$ of the blocked letter $(I,J)$,
+    The word tuples of some length $L>0$ span $\bigoplus_cM_{D_c}$ (Theorem~\ref{thm:normal_blocks_simultaneous_span}), so the
+    $B_c^{[L]}$ are injective and have the left inverse of Definition~\ref{def:mpdo_block_left_inverse}
+    (Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}). A split compression is
+    $g\,B_{ab}^{ik}g^{-1}=\bigoplus_s B_{c(s)}^{ik}$, $s=(c,\mu)$, so for the word $(i_1k_1)\cdots(i_Lk_L)$ of the letter $(I,J)$
     \begin{align}
         g\,(B_{ab}^{[L]})^{IJ}g^{-1}
          & =\prod_{t=1}^{L}\Bigl(\bigoplus_sB_{c(s)}^{i_tk_t}\Bigr)
@@ -202,10 +182,7 @@ family of the blocked tensors $B_c^{[L]}$. Under the same hypotheses on the bloc
         =\bigoplus_s(B_{c(s)}^{[L]})^{IJ}.
         \notag
     \end{align}
-    The compression
-    therefore remains split after blocking, with the same compression maps,
-    and Lemma~\ref{thm:mpdo_complete_zipper_of_compression} applies to the
-    blocked tensors.
+    It stays split with the same maps; apply Lemma~\ref{thm:mpdo_complete_zipper_of_compression}.
 \end{proof}
 
 \begin{definition}[Final-block selection from one physical index pair]
@@ -281,54 +258,32 @@ fusion trees,
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_complete_zipper_final_block_selector,lem:matrix_kronecker_identity_cancellation}
-    Let $L$ and $R$ be the full left- and right-associated synthesis matrices,
-    with analysis matrices $L^+$ and $R^+$. Applying (\ref{eq:rfp_fusion_reconstruction}) twice, in
-    the two orders, gives
-\begin{tnmath}
-\begin{align}
-\tn{ B_a : up=i \\ B_b \\ B_c : down=l }
-& = \sum_{e,\mu,d,\nu}
-\tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 & & X^{d+}_{ec,\nu} : tall=3 & X^{e+}_{ab,\mu} \\
-& & B_d : up=i, down=l & & \\ - & & & & - } \notag \\
-& = L D_{\mathrm L}^{il}L^+
-=R D_{\mathrm R}^{il}R^+.
-\label{eq:rfp_triple_reconstruction}
-\end{align}
-\end{tnmath}
-    Contracting (\ref{eq:rfp_triple_reconstruction}) with the coefficients
-    $s_d$ from
-    Definition~\ref{def:mpdo_complete_zipper_final_block_selector} and summing
-    over the final labels $d$ contracts both $D_{\mathrm L}$ and
-    $D_{\mathrm R}$ to the identity, so that
+    Let $L$ and $R$ be the full left- and right-associated synthesis matrices, with analysis matrices $L^+$
+    and $R^+$. By (\ref{eq:rfp_fusion_reconstruction}), used twice,
+    \begin{tnmath}
+    \begin{align}
+    \tn{ B_a : up=i \\ B_b \\ B_c : down=l }
+    & = \sum_{e,\mu,d,\nu}
+    \tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 & & X^{d+}_{ec,\nu} : tall=3 & X^{e+}_{ab,\mu} \\
+    & & B_d : up=i, down=l & & \\ - & & & & - } \notag \\
+    & = L D_{\mathrm L}^{il}L^+
+    =R D_{\mathrm R}^{il}R^+.
+    \label{eq:rfp_triple_reconstruction}
+    \end{align}
+    \end{tnmath}
+    Contraction with the $s_d$ of Definition~\ref{def:mpdo_complete_zipper_final_block_selector}, summed over
+    $d$, turns $D_{\mathrm L}$ and $D_{\mathrm R}$ into $\Id$, so
     \begin{align}
         P    & :=LL^+=RR^+,
         \label{eq:rfp_triple_support} \\
         L^+L & =R^+R=\Id. \notag
     \end{align}
-    Hence $R^+L$ changes left-tree coordinates into right-tree coordinates and
-    \begin{align}
-        R(R^+L)
-         & =(RR^+)L=PL=(LL^+)L=L. \notag
-    \end{align}
-    By (\ref{eq:rfp_triple_support}),
-    \begin{align}
-        (R^+L)(L^+R) & =R^+PR=\Id, \notag \\
-        (L^+R)(R^+L) & =L^+PL=\Id. \notag
-    \end{align}
-    The zipper identities (\ref{eq:rfp_zipper_synthesis}) and
-    (\ref{eq:rfp_zipper_analysis}) show that $R^+L$ intertwines the direct
-    sums of the final-block matrices. The simultaneous left inverse
-    annihilates its blocks with different final labels. On the
-    $d$-diagonal block, injectivity gives
-    $(R^+L)_d=F^{abc}_d\otimes\Id_{D_d}$.
-    Restricting $R(R^+L)=L$ to this block gives
-    (\ref{eq:rfp_printed_fmove}).
-    The corresponding fixed-final block of $L^+R$, together with
-    $(R^+L)(L^+R)=\Id=(L^+R)(R^+L)$, gives the inverse identities
-    tensored with $\Id_{D_d}$.
-    Lemma~\ref{lem:matrix_kronecker_identity_cancellation} removes the
-    nonempty bond-space identity factor and yields the two inverse identities
-    for $F^{abc}_d$.
+    Hence $R(R^+L)=PL=L$, $(R^+L)(L^+R)=R^+PR=\Id$ and $(L^+R)(R^+L)=L^+PL=\Id$.
+
+    By (\ref{eq:rfp_zipper_synthesis}) and (\ref{eq:rfp_zipper_analysis}), $R^+L$ intertwines the final-block
+    matrices, so by the simultaneous left inverse and injectivity
+    $R^+L=\bigoplus_dF^{abc}_d\otimes\Id_{D_d}$. Now $R(R^+L)=L$ is (\ref{eq:rfp_printed_fmove}), and $L^+R$
+    gives the inverse by Lemma~\ref{lem:matrix_kronecker_identity_cancellation}.
 \end{proof}
 
 
@@ -356,13 +311,9 @@ F^{abc}_d(F^{abc}_d)^{\dagger}=(F^{abc}_d)^{\dagger}F^{abc}_d=\Id.
 \]
 \end{lemma}
 \begin{proof}\leanok
-    When $X^{c+}_{ab,\mu}=(X^c_{ab,\mu})^{\dagger}$, the triple analysis maps
-    satisfy $L_d^+=L_d^{\dagger}$ and $R_d^+=R_d^{\dagger}$. Taking the
-    adjoint of the fixed-final contraction
-    $(R_d^+)_{q}(L_d)_{t}=(F^{abc}_d)_{q,t}\Id_{D_d}$ gives
-    $(L_d^+)_{t}(R_d)_{q}=\overline{(F^{abc}_d)_{q,t}}\Id_{D_d}$. Comparing
-    with $(L_d^+)_{t}(R_d)_{q}=((F^{abc}_d)^{-1})_{t,q}\Id_{D_d}$ on the
-    nonempty final bond space yields $(F^{abc}_d)^{-1}=(F^{abc}_d)^{\dagger}$.
+    Here $L_d^+=L_d^{\dagger}$ and $R_d^+=R_d^{\dagger}$, so the adjoint of
+    $(R_d^+)_{q}(L_d)_{t}=(F^{abc}_d)_{q,t}\Id_{D_d}$ is
+    $\overline{(F^{abc}_d)_{q,t}}\Id_{D_d}=(L_d^+)_{t}(R_d)_{q}=((F^{abc}_d)^{-1})_{t,q}\Id_{D_d}$, and $D_d>0$.
 \end{proof}
 
 \begin{lemma}[Gauge covariance of the F-matrices]%
@@ -410,30 +361,21 @@ F^{abc}_d(F^{abc}_d)^{\dagger}=(F^{abc}_d)^{\dagger}F^{abc}_d=\Id.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_complete_zipper_fusion_family,thm:mpdo_complete_zipper_printed_fmove,lem:matrix_kronecker_identity_cancellation}
-    Write $\mathcal B^{ik}_{ab}=\bigoplus_c\Id_{N_{ab}^c}\otimes B_c^{ik}$,
-    so that (\ref{eq:rfp_fusion_reconstruction}) reads
-    $B_{ab}^{ik}=X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}$. Since $\Pi_{ab}$ acts
-    only on the multiplicity factors, it commutes with
-    $\mathcal B^{ik}_{ab}$. The biorthogonality
-    (\ref{eq:rfp_fusion_biorthogonality}) and the reconstruction
-    (\ref{eq:rfp_fusion_reconstruction}) of the new family are
+    Let $\mathcal B^{ik}_{ab}=\bigoplus_c\Id_{N_{ab}^c}\otimes B_c^{ik}$, which commutes with $\Pi_{ab}$. By
+    (\ref{eq:rfp_fusion_reconstruction}) $B_{ab}^{ik}=X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}$, and with
+    (\ref{eq:rfp_fusion_biorthogonality})
     \begin{align}
-(\Pi_{ab}^{-1}X^+_{ab})(X_{ab}\Pi_{ab})
-& =\Pi_{ab}^{-1}(X^+_{ab}X_{ab})\Pi_{ab}=\Id,
-\notag                                                      \\
-(X_{ab}\Pi_{ab})\mathcal B^{ik}_{ab}(\Pi_{ab}^{-1}X^+_{ab})
-& =X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}=B_{ab}^{ik},
-\notag
-\end{align}
-and they give the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
-(\ref{eq:rfp_zipper_analysis}).
-If $R(G\otimes\Id)=L$ for the fixed-final synthesis matrices $L$ and $R$,
-    multiplying on the left by $R^+$ and using $R^+R=\Id$ gives
-    $G\otimes\Id=F^{abc}_d\otimes\Id$, hence $G=F^{abc}_d$.
-    Expanding the composites shows that the new synthesis matrices are
-    $L'=L(G_{\mathrm L}\otimes\Id)$ and $R'=R(G_{\mathrm R}\otimes\Id)$.
-    For $G=G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}$, the $F$-move
-    (\ref{eq:rfp_printed_fmove}) of the original family gives
+    (\Pi_{ab}^{-1}X^+_{ab})(X_{ab}\Pi_{ab})
+    & =\Pi_{ab}^{-1}(X^+_{ab}X_{ab})\Pi_{ab}=\Id,
+    \notag                                                      \\
+    (X_{ab}\Pi_{ab})\mathcal B^{ik}_{ab}(\Pi_{ab}^{-1}X^+_{ab})
+    & =X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}=B_{ab}^{ik},
+    \notag
+    \end{align}
+    which gives (\ref{eq:rfp_zipper_synthesis}) and (\ref{eq:rfp_zipper_analysis}). If $R(G\otimes\Id)=L$ for
+    the fixed-final synthesis matrices, then $G\otimes\Id=R^+L=F^{abc}_d\otimes\Id$, so $F^{abc}_d$ is unique.
+    The new ones are $L'=L(G_{\mathrm L}\otimes\Id)$ and $R'=R(G_{\mathrm R}\otimes\Id)$. For
+    $G=G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}$, (\ref{eq:rfp_printed_fmove}) gives
     \begin{align}
         R'(G\otimes\Id)
          & =R\bigl(G_{\mathrm R}G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}
@@ -442,10 +384,7 @@ If $R(G\otimes\Id)=L$ for the fixed-final synthesis matrices $L$ and $R$,
         =L(G_{\mathrm L}\otimes\Id)=L'.
         \notag
     \end{align}
-    By the uniqueness just shown, applied to the new family,
-    $F'^{abc}_d=G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}$, which is
-    (\ref{eq:rfp_fmatrix_gauge}). Inverting the product gives the formula for
-$(F'^{abc}_d)^{-1}$.
+    By uniqueness $F'^{abc}_d=G$.
 \end{proof}
 
 \begin{definition}[Fourfold fusion maps and changes of basis]%
@@ -541,15 +480,8 @@ coordinates indexing rows and left-tree coordinates indexing columns.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_kronecker_identity_cancellation,lem:matrix_block_diagonal_inverse}
-    Applying the elementary three-block $F$-move along each of the five edges,
-    both paths give the same expansion in the right-associated fourfold
-    fusion map. Because its analysis map is a left inverse by three successive
-    applications of fusion-tensor biorthogonality
-    (\ref{eq:rfp_fusion_biorthogonality}), the two paths agree after
-    tensoring with the identity on the nonzero final bond space, and
-    Lemma~\ref{lem:matrix_kronecker_identity_cancellation} gives equality of
-    the forward composites. By Lemma~\ref{lem:matrix_block_diagonal_inverse},
-    each reversed edge is inverse to its forward edge. The reverse composites
-    are therefore inverses of this common matrix, hence they coincide; taking a matrix entry gives
-    (\ref{eq:rfp_fusion_pentagon}).
+    The $F$-moves along the five edges expand both paths in the right-associated fourfold fusion map, which
+    has a left inverse by three uses of (\ref{eq:rfp_fusion_biorthogonality}). So the forward composites are
+    equal (Lemma~\ref{lem:matrix_kronecker_identity_cancellation}), and both reverse composites are their inverse
+    (Lemma~\ref{lem:matrix_block_diagonal_inverse}), with the entries (\ref{eq:rfp_fusion_pentagon}).
 \end{proof}

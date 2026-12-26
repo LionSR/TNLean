@@ -16,11 +16,9 @@ and at the final cut the left block is the whole chain.
     left block. For every unit chain vector $\Gamma$, the family
     $\{e_{\varnothing}\}$ is $(0,1,1,0)$-viable.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Every column at the empty cut is a scalar multiple of
-    $e_{\varnothing}$. Thus $\Gamma$ itself is a unit witness with
-    overlap one. There are no internal bonds on the empty chain.
+\begin{proof}\leanok
+    Every column at the empty cut is a multiple of $e_{\varnothing}$, so $\Gamma$ is a witness with overlap one. The empty
+    chain has no internal bonds.
 \end{proof}
 
 \begin{lemma}[A vector in the final span]
@@ -35,10 +33,7 @@ and at the final cut the left block is the whole chain.
     $|\langle v,\Gamma\rangle|\ge 1-\delta$, under the canonical
     identification of the full left block with the chain.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The right block is empty, so the cut matrix of a witness has one
-    column. This column is the witness itself in the full-left
-    coordinates and belongs to $\operatorname{Span}(S)$ by viability.
-    The coordinate identification preserves the norm and inner product.
+\begin{proof}\leanok
+    The right block is empty, so the cut matrix of a witness has one column, the witness itself, which lies in
+    $\operatorname{Span}(S)$ by viability.
 \end{proof}

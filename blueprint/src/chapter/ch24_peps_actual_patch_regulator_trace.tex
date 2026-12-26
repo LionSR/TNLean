@@ -21,26 +21,20 @@ follows from bounds on the entropy and the distance.
     $\|\rho_j-\sigma_j\|_1\le\tfrac1{16}$,
     then $\operatorname{tr}T_j\le\tfrac14$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_actual_patch_minimum_stationarity}
-    Both marginals are density matrices. At
-    $Q_j=\mathbf1_{[e^{-16C(1+u)},\infty)}(\sigma_j)$, the entropy bound gives
+    At $Q_j=\mathbf1_{[e^{-16C(1+u)},\infty)}(\sigma_j)$ the entropy bound gives
     \begin{align}
         \operatorname{rank}Q_j\le e^{16C(1+u)},\qquad
         \operatorname{tr}((I-Q_j)\sigma_j)\le\frac1{16}.
     \end{align}
-    The expectations of an effect differ by at most half the
-    trace-norm distance, so
-    $\operatorname{tr}((I-Q_j)\rho_j)\le\tfrac1{16}+\tfrac1{32}\le\tfrac18$.
-    Stationarity at the minimum gives
-    $[x_j,\rho_j]=0$ and $\rho_j\le x_j+bI_{X_j}$, hence
-    $0\le T_j\le bI_{X_j}$ and $T_j\le\rho_j$. Consequently
+    So $\operatorname{tr}((I-Q_j)\rho_j)\le\tfrac1{16}+\tfrac1{32}\le\tfrac18$, by half the trace-norm distance.
+    Stationarity gives $[x_j,\rho_j]=0$ and $\rho_j\le x_j+bI_{X_j}$, hence $0\le T_j\le bI_{X_j}$ and
+    $T_j\le\rho_j$, so
     \begin{align}
         \operatorname{tr}T_j
          & \le b\operatorname{rank}Q_j+
         \operatorname{tr}((I-Q_j)\rho_j)
         \le\frac18+\frac18=\frac14.
     \end{align}
-    The projection $Q_j$ need not commute with $\rho_j$ or $T_j$.
 \end{proof}

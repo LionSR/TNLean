@@ -46,15 +46,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Moving the virtual-leg matrices into the incident bonds gives each bond
-    two factors $\Theta$, hence $\Theta^2$.
-    Expanding the average independently at each site to obtain a vertex label
-    $q_v$ yields the horizontal bond matrix
-    $U(q_{v+\mathrm{east}})\Theta^2U(q_v^{-1})$ and the vertical bond matrix
-    $U(q_v)\Theta^2U(q_{v+\mathrm{north}}^{-1})$. On a horizontal bond,
+    Moved into the bonds, the weights give $\Theta^2$ on each. Expanding the averages gives labels $q_v$ and the
+    bond matrices $U(q_{v+\mathrm{east}})\Theta^2U(q_v^{-1})$ and
+    $U(q_v)\Theta^2U(q_{v+\mathrm{north}}^{-1})$. As $\Theta$ commutes with $U$, on a horizontal bond
     \begin{tnmath}
         \[ \tn{ U(q_{v+\mathrm{east}}) & \Theta & \Theta & U(q_v^{-1}) } = \tn{ \Theta^2 & U(q_{v+\mathrm{east}}q_v^{-1}) }\,. \]
     \end{tnmath}
-    Since $\Theta$ commutes with $U$, these become the displayed relative
-    matrices, and reading their endpoint labels gives the stated product.
 \end{proof}

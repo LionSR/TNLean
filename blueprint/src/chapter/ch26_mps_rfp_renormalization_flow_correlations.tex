@@ -168,24 +168,17 @@ The step squares the transfer map \cite[line~1209]{Cirac2016MPDO_arXiv}, and $n$
     equivalence claimed in
     \cite[Appendix~D, lines~2100--2107]{Cirac2016MPDO_arXiv} is false.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:cube_phase_swap_gauge,def:mpdo,lem:bond_dimension_one_identity_transfer_normal,def:cpsv_canonical_form,thm:blocked_gauge_phase_to_doubled_mpdo,thm:cpsv_canonical_form_flow_phase_obstruction}
-    On every nonempty chain, $M=A\otimes\overline A$ generates the rank-one
-    operator $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, which is positive semidefinite.
-    Moreover, $M$ is the direct sum of four normal scalar blocks with the weights
-    $\mu_p\overline{\mu_q}$ of modulus one, where $\mu_0=1$ and $\mu_1=\omega$.
-
-    Swapping the two virtual coordinates transforms
-    $\operatorname{diag}(1,\omega^2)$ into
-    $\operatorname{diag}(\omega^2,1)$; multiplication by $\omega$ gives $A$.
-    The phase cancels in the doubled tensor (Lemma~\ref{thm:blocked_gauge_phase_to_doubled_mpdo}):
+    The tensor $M=A\otimes\overline A$ generates $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}\ge0$ for $N\ge1$, and is the sum of
+    four normal scalar blocks with weights $\mu_p\overline{\mu_q}$ of modulus one, $\mu_0=1$, $\mu_1=\omega$. As
+    $\omega SA^2S^{-1}=\omega\operatorname{diag}(\omega^2,1)=A$, the phase cancels
+    (Lemma~\ref{thm:blocked_gauge_phase_to_doubled_mpdo}):
     \begin{tnmath}
         \[ \tn{ A : op \\ \bar A : op }
             = \omega\overline\omega\;\tn{ S & A : op & A : op & S^{-1} \\ \bar S & \bar A : op & \bar A : op & \bar S^{-1} } \]
     \end{tnmath}
-    But $\E_A^2=\E_A$ would give $\E_A^{2^n}=\E_A$ for all
-    $n\geq0$, against
+    But $\E_A^2=\E_A$ would give $\E_A^{2^n}=\E_A$ for all $n\geq0$, against
     Lemma~\ref{thm:cpsv_canonical_form_flow_phase_obstruction}.
 \end{proof}
 
@@ -333,15 +326,12 @@ The step squares the transfer map \cite[line~1209]{Cirac2016MPDO_arXiv}, and $n$
     % additionally require realizing virtual insertions by physical observables.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\rho>0$ be a fixed point. For any virtual matrix $Z$, set
-    $X=Z\rho^{-1}$, so that $X\rho=Z$. Applying distance independence with
-    virtual insertions $X$ and $Y$ at separations $n=2$ and $m=1$, the
-    disconnected terms cancel, yielding
+    Let $\rho>0$ be a fixed point. For the insertions $X=Z\rho^{-1}$ and $Y$ at separations $2$ and $1$ the
+    disconnected terms cancel, so for all $Y$ and $Z$
     \begin{tnmath}
         \[ \tr\!\left(Y\E_A^2(Z)\right) = \tn{ (Y & A & A & Z) \\ & \bar A & \bar A & }
-            = \tn{ (Y & A & Z) \\ & \bar A & } = \tr\!\left(Y\E_A(Z)\right) \]
+            = \tn{ (Y & A & Z) \\ & \bar A & } = \tr\!\left(Y\E_A(Z)\right). \]
     \end{tnmath}
-    for all $Y$ and $Z$, hence $\E_A^2=\E_A$.
 \end{proof}
 
 \begin{lemma}[Transfer idempotence implies virtual-insertion distance independence]%

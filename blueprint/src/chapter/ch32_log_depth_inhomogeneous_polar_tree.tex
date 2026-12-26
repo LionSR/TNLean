@@ -65,10 +65,8 @@ such a bound uniformly for the long-range sequence class.
     of its blocked tensor.
 \end{lemma}
 \begin{proof}\leanok
-    Relabelling the virtual pair index by the fixed bijection between
-    $\{0,\dots,D^2-1\}$ and $\{0,\dots,D-1\}^2$ preserves positivity, the
-    partial-isometry relation, and range equality, and the polar
-    decomposition is unique.
+    Relabelling the virtual pair index by a bijection preserves positivity, the partial-isometry relation and
+    the ranges, and the polar decomposition is unique.
 \end{proof}
 
 \begin{definition}[Contraction of child remainders]
@@ -147,14 +145,12 @@ such a bound uniformly for the long-range sequence class.
     polar factors. The maps may depend on their intervals.
 \end{lemma}
 \begin{proof}\leanok
-    Induct over the tree: complete the polar factors at the leaves by
-    Lemma~\ref{lem:ldp_isometric_polar_completion}, and merge two intervals by
-    Lemma~\ref{lem:ldp_chain_pair_actual_merge}. For four leaves,
+    Induct over the tree: Lemma~\ref{lem:ldp_isometric_polar_completion} completes the polar factors at the
+    leaves, and Lemma~\ref{lem:ldp_chain_pair_actual_merge} merges two intervals. For four leaves,
     \begin{tnmath}
         \[ \tn{ F_1 & F_2 & F_3 & F_4 } = \tn{ X_1 & X_2 & X_3 & X_4 \\ W_1 & & W_2 & \\ \coarse{2} W_3 & \\ \coarse{4} P } \]
     \end{tnmath}
-    Agreement on the polar
-    support follows from Lemma~\ref{lem:ldp_factor_agrees_on_polar_support}.
+    On the polar support use Lemma~\ref{lem:ldp_factor_agrees_on_polar_support}.
 \end{proof}
 
 \begin{lemma}[Balanced geometry and exact inhomogeneous polar tree]
@@ -223,9 +219,8 @@ such a bound uniformly for the long-range sequence class.
     depth. These equalities include every physical output site.
 \end{lemma}
 \begin{proof}\leanok
-    The leaves have disjoint supports, so their coefficients multiply. Induct
-    upwards: on the encoded inputs the unitary extensions at a level are the
-    $W_{j,p}$, each joining the two trees of its children.
+    The leaves have disjoint supports, so their coefficients multiply. Going upwards, the unitary extensions
+    at a level are the $W_{j,p}$ on the encoded inputs.
 \end{proof}
 
 \begin{lemma}[Coherent measurement rounds for position-dependent tree gates]
@@ -244,12 +239,9 @@ such a bound uniformly for the long-range sequence class.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_unequal_tree_rounds}
-    Implement the register levels by coherent teleportation rounds and
-    the bounded leaves by one local circuit.
-    Their target product is unitary by
-    Lemma~\ref{lem:ldp_interval_tree_unitary_product}, so the scalar
-    property of Lemma~\ref{thm:ldp_supported_tree_rounds} applies on the
-    zero-scratch subspace.
+    Implement the register levels by coherent teleportation rounds, the bounded leaves by one local circuit. The
+    product is unitary (Lemma~\ref{lem:ldp_interval_tree_unitary_product}), with the scalar of
+    Lemma~\ref{thm:ldp_supported_tree_rounds}.
 \end{proof}
 
 \begin{lemma}[Geometric polar tree on an arbitrary register layout]
@@ -274,17 +266,11 @@ such a bound uniformly for the long-range sequence class.
     $X_{\mathrm{root}}$ on every encoded root input.
 \end{lemma}
 \begin{proof}\leanok
-    Induct upwards from depth $h+1$ to depth $0$ on the contiguous subchains
-    covered by the nodes of the layout. Every leaf has at least $2s\ge s$ sites,
-    so Lemma~\ref{lem:ldp_isometric_polar_completion} supplies leaf polar
-    completions. At depth $j\le h$, each parent subchain is the concatenation
-    of its two child subchains, so Lemma~\ref{lem:ldp_chain_pair_actual_merge}
-    supplies a merge isometry $W_{j,p}$ whose composite isometry reproduces the
-    parent chain-pair matrix. Agreement with the blocked polar partial isometry
-    follows from Lemmas~\ref{lem:ldp_factor_agrees_on_polar_support}
-    and~\ref{lem:ldp_chain_pair_matrix_polar}, and
-    Lemma~\ref{lem:ldp_interval_tree_coefficients} identifies the placed unitary
-    product with $X_{\mathrm{root}}$ on every encoded root input.
+    Induct upwards: Lemma~\ref{lem:ldp_isometric_polar_completion} completes the polar factors of the leaves,
+    which have at least $2s\ge s$ sites, and Lemma~\ref{lem:ldp_chain_pair_actual_merge} gives the $W_{j,p}$. The
+    composite $X_{\mathrm{root}}$ satisfies $X_{\mathrm{root}}\Pi=V$ by
+    Lemmas~\ref{lem:ldp_factor_agrees_on_polar_support} and~\ref{lem:ldp_chain_pair_matrix_polar}, and is the placed
+    product on the encoded inputs by Lemma~\ref{lem:ldp_interval_tree_coefficients}.
 \end{proof}
 
 \begin{lemma}[Measurement rounds for inhomogeneous polar trees]
@@ -328,18 +314,11 @@ such a bound uniformly for the long-range sequence class.
     normalized overlap (\ref{eq:ldp_isometric_extension_overlap}).
 \end{lemma}
 \begin{proof}\leanok
-    Encode each bond leg in $s-1$ sites padded by one trailing zero site and
-    each label in $s$ sites. Equip every block with its balanced binary layout
-    (Lemma~\ref{lem:ldp_balanced_widths}). Prepare the coherent label seed on
-    the sparse physical registers in constant depth using
-    Lemma~\ref{thm:ldp_sparse_window_ghz}, apply the site-dependent pair-window
-    unitaries in parallel in constant depth (leaving every interior scratch site
-    in $\ket0$), and apply the measurement circuit of
-    Lemma~\ref{lem:ldp_inhomogeneous_polar_tree_rounds} in depth at most
-    $C_T(h+1)$. Linearity and overlap preservation follow from
-    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_linear},
-    \ref{thm:ldp_isometric_extension_overlap}
-    and~\ref{lem:ldp_inhomogeneous_long_range_norm}.
+    Encode each bond leg in $s-1$ sites and a trailing zero, each label in $s$ sites, in the layouts of
+    Lemma~\ref{lem:ldp_balanced_widths}. In constant depth Lemma~\ref{thm:ldp_sparse_window_ghz} prepares the
+    label seed and window unitaries the pairs; Lemma~\ref{lem:ldp_inhomogeneous_polar_tree_rounds} applies
+    the trees in depth at most $C_T(h+1)$. Use Lemmas~\ref{lem:ldp_inhomogeneous_long_range_linear},
+    \ref{thm:ldp_isometric_extension_overlap} and~\ref{lem:ldp_inhomogeneous_long_range_norm}.
 \end{proof}
 
 \begin{theorem}[Double-logarithmic preparation under a uniform coherent-pair rate]
@@ -366,22 +345,14 @@ such a bound uniformly for the long-range sequence class.
     see~\cite{gap:mswc24_inhomogeneous_long_range}.
 \end{theorem}
 \begin{proof}\leanok
-    Set $s=D^2+2$, so $s\ge2$ and $D^2\le d^s$, and choose $C$ from
-    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} with
-    $c=8s$. Lemma~\ref{lem:ldp_block_length_choice} applies with
-    $f(x)=\log(x+1)$, threshold $4s$ and
-    $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$. For $4s\le q\le N$, the supplied
-    partition has block lengths in $[q,2q]$ and label count
-    $b\le D^2\le d^s$ by Lemma~\ref{lem:ldp_coherent_pair_label_bound};
-    choosing $h$ with $2^{h+2}s\le q<2^{h+1}(4s)$ makes every block lie in
-    $[2^{h+2}s, 2^{h+1}(8s)]$, so
-    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} prepares a
-    unit state in depth $C(h+1)\le\kappa(q)$. For $N\ge4s$, the same lemma for a
-    single block of length $N$, with $b=1$ and the normalized one-block
-    positive-part state as its single pair, prepares the target exactly in depth
-    $\kappa(N)$. For $2\le N<4s$, bounded exact synthesis
-    (Lemma~\ref{thm:ldp_short_chain_preparation}) prepares it in constant depth,
-    and one site needs depth $0$.
+    Let $s=D^2+2$, and let $C$ be the constant of
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} for $c=8s$. Apply
+    Lemma~\ref{lem:ldp_block_length_choice} with $f(x)=\log(x+1)$, threshold $4s$ and
+    $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$. For $4s\le q\le N$, $b\le D^2\le d^s$ by
+    Lemma~\ref{lem:ldp_coherent_pair_label_bound}, and if $2^{h+2}s\le q<2^{h+1}(4s)$ all block lengths lie in
+    $[2^{h+2}s, 2^{h+1}(8s)]$, so the depth is $C(h+1)\le\kappa(q)$. One block of length $N\ge4s$, with its
+    positive-part state as pair, is exact. For $2\le N<4s$ use
+    Lemma~\ref{thm:ldp_short_chain_preparation}; one site needs depth $0$.
 \end{proof}
 
 \begin{theorem}[Double-logarithmic preparation without a rate]
@@ -395,7 +366,12 @@ such a bound uniformly for the long-range sequence class.
     Fix $d$ and $D$. Let $A_n$ be chains on $n+1$ sites of bond dimension $D$, cut into blocks of lengths $q_n\le\ell\le2q_n$ with $q_n=O(\log n)$, eventually of at least $2\lceil\log_dD\rceil$ sites, on which $A_n$ has a coherent pair approximation of error $\delta_n\to0$. Then there are unit vectors $\ket{\psi_n}$ with $1-|\langle\psi_n,\phi_n/\|\phi_n\|\rangle|\le\delta_n$, prepared from product states by measurement circuits of depth $T_n=O(\log\log n)$~\cite[paragraph ``Long-range MPS using measurements'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    No rate is needed, because the error is $\delta_n$ itself and not an accuracy fixed independently of $n$. With $s$ and $C$ as in the proof of Theorem~\ref{thm:ldp_inhomogeneous_long_range_log_log}, a ring with $q_n\ge4s$ is prepared by Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} in depth $C(\lfloor\log_2q_n\rfloor+1)$, which is $O(\log\log n)$ since $q_n=O(\log n)$, with the exact overlap of the coherent pair approximation. A ring whose blocks have between $2\lceil\log_dD\rceil$ and $4s$ sites is prepared by one measurement round in constant depth, and the finitely many remaining rings exactly by Theorem~\ref{thm:ldp_short_chain_preparation}.
+    The error is $\delta_n$. With $s$ and $C$ from the proof of
+    Theorem~\ref{thm:ldp_inhomogeneous_long_range_log_log},
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} prepares rings with $q_n\ge4s$ in depth
+    $C(\lfloor\log_2q_n\rfloor+1)=O(\log\log n)$. Shorter blocks of at least $2\lceil\log_dD\rceil$ sites need
+    one round in constant depth. For the finitely many other rings use
+    Lemma~\ref{thm:ldp_short_chain_preparation}.
 \end{proof}
 
 \subsection{An intrinsic sector-mixing class and local window criterion}
@@ -436,14 +412,9 @@ such a bound uniformly for the long-range sequence class.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:ldp_inhomogeneous_block_sum}
-    The block Gram matrix decomposes by disjoint sector supports into
-    diagonal blocks (bounded via the sector transfer matrices) and
-    off-diagonal blocks (bounded via the cross-sector mixed transfer maps).
-    Applying the operator-norm square-root perturbation inequality
-    $\|X^{1/2}-Y^{1/2}\|\le\|X-Y\|^{1/2}$ on the block Gram matrix bounds the
-    polar positive part by $D^3\sqrt{\delta}$. Replacing each block positive
-    part by its sector diagonal limit inside the ring trace and telescoping
-    over the $M$ blocks yields the overlap estimate.
+    As the sector supports are disjoint, the sector transfer matrices bound the diagonal Gram blocks and the
+    mixed maps the others; $\|X^{1/2}-Y^{1/2}\|\le\|X-Y\|^{1/2}$ gives $D^3\sqrt{\delta}$. In the ring trace
+    replace the positive parts by their limits, one block after another.
 \end{proof}
 
 \begin{definition}[Inhomogeneous long-range sector-mixing class]
@@ -505,18 +476,11 @@ such a bound uniformly for the long-range sequence class.
         lem:ldp_inhomogeneous_block_sum_polar,
         lem:ldp_coherent_pair_varying_labels,
         thm:ldp_inhomogeneous_long_range_log_log}
-    The disjoint positive-dimensional sector supports force $b\le D$.
-    Take the fixed-point pairs of the embedded sector states $\sigma_j$ at
-    each block boundary with positive normalized amplitudes
+    Disjoint sector supports force $b\le D$. Take the fixed-point pairs of the $\sigma_j$ with amplitudes
     $\alpha_j=|\prod_i\mu_j(i)|/\sqrt{\sum_k|\prod_i\mu_k(i)|^2}$.
-    On any partition with $\ell_m\ge q$,
-    Lemma~\ref{lem:ldp_inhomogeneous_block_sum_polar} with
-    $\delta=Ke^{-rq}$ bounds the overlap error against the unnormalized
-    positive-part state, while the global-norm estimate bounds
-    $|\|\psi_A\|^2-\sum_j|\prod_i\mu_j(i)|^2|$ by $O(D^4Ke^{-rN})$,
-    guaranteeing $\psi_A\ne0$ for all sufficiently large $N$. Combining both
-    bounds gives error at most $C\sqrt{K}\,Ne^{-(r/2)q}$, which substitutes
-    into Lemma~\ref{lem:ldp_coherent_pair_varying_labels} and
+    Lemma~\ref{lem:ldp_inhomogeneous_block_sum_polar} with $\delta=Ke^{-rq}$ bounds the unnormalized overlap
+    error, and $|\|\psi_A\|^2-\sum_j|\prod_i\mu_j(i)|^2|=O(D^4Ke^{-rN})$, so $\psi_A\ne0$ for large $N$. The
+    error is at most $C\sqrt{K}\,Ne^{-(r/2)q}$; use Lemma~\ref{lem:ldp_coherent_pair_varying_labels} and
     Theorem~\ref{thm:ldp_inhomogeneous_long_range_log_log}.
 \end{proof}
 
@@ -567,17 +531,9 @@ such a bound uniformly for the long-range sequence class.
     \uses{def:ldp_inhomogeneous_window_class,
         thm:ldp_inhomogeneous_sector_mixing_depth,
         thm:ldp_inhomogeneous_rate_obstruction}
-    Partitioning an interval of length $\ell$ into $\lfloor\ell/s\rfloor$
-    disjoint $s$-site windows plus a remainder of length at most $s-1$,
-    Choi lower bounds give uniform Dobrushin contraction per window in each
-    sector, while submultiplicativity of the mixed-map operator norm gives
-    decay $(1-\eta)^{\lfloor\ell/s\rfloor}\le(1-\eta/2)^{\lfloor\ell/s\rfloor}$
-    across distinct sectors; the short remainder of length at most $s-1$
-    contributes a prefactor bounded in terms of $(d,D,s,\eta)$. Setting
-    $r=-\log(1-\eta/2)/s>0$ places the chain in the sector-mixing class, and
-    Theorem~\ref{thm:ldp_inhomogeneous_sector_mixing_depth} yields both the
-    all-$N$ and eventual-$N$ depth bounds. For skewed GHZ chains, the two
-    bond-dimension-$1$ sectors $\ket{0}$ and $\ket{1}$ have identity
-    single-site transfer maps, vanishing cross-sector mixed map, and unit
-    norm for every $N\ge1$.
+    An interval of length $\ell$ has $\lfloor\ell/s\rfloor$ windows of $s$ sites; the remainder contributes a
+    bounded prefactor. The Choi bounds contract every window in each sector, and the mixed maps decay by
+    $(1-\eta)^{\lfloor\ell/s\rfloor}\le(1-\eta/2)^{\lfloor\ell/s\rfloor}$. Apply
+    Theorem~\ref{thm:ldp_inhomogeneous_sector_mixing_depth} with $r=-\log(1-\eta/2)/s>0$. A skewed GHZ chain has
+    norm one and two sectors, with identity transfer maps and zero mixed map.
 \end{proof}

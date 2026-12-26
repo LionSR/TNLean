@@ -107,14 +107,10 @@ $\E_A$ irreducible and peripheral-primitive:
     whenever $L\geq L_0$.
 \end{lemma}
 \begin{proof}\leanok
-    Applying (\ref{eq:string_geometric_trace}) to the identity insertion
-    and to $F=\E_O$ gives $|Z_L|\geq1/2$ for all large $L$, and
-    for $s=\tr(\Lambda\E_O(\Id))$ and
-    $a_n=\operatorname{Tr}(\E_O\E_A^n)$
+    (\ref{eq:string_geometric_trace}) for the identity and $F=\E_O$ gives $|Z_L|\geq1/2$ for large $L$ and, with
+    $s=\tr(\Lambda\E_O(\Id))$ and $a_n=\operatorname{Tr}(\E_O\E_A^n)$,
     \begin{align*}
-        |a_n/Z_{k+n}-s|\leq2(|a_n-s|+|s|\,|Z_{k+n}-1|).
+        |a_n/Z_{k+n}-s|\leq2(|a_n-s|+|s|\,|Z_{k+n}-1|),
     \end{align*}
-    Since $r^{k+n}\leq r^n$, this proves
-    (\ref{eq:periodic_string_geometric_error}). For the full ring, apply Gelfand's
-    bound to $\E_u^L$, take the trace, and divide by $|Z_L|\geq1/2$.
+    where $r^{k+n}\leq r^n$. For the full ring divide Gelfand's bound for $\operatorname{Tr}\E_u^L$ by $|Z_L|$.
 \end{proof}

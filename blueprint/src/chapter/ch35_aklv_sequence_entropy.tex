@@ -17,16 +17,11 @@
     These estimates are used in the entropy summation of
     \cite[Section~6]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Put $W_j=2t_j+s$. The selected thresholds satisfy
-    $W_j\le2113s(j+1)$, whence
-    $\sqrt{W_j/g}\le46s(j+1)$ and the ceiling gives the degree bound.
-    The exponent in $D_j$ is at most $96\ell_j\le23040s(j+1)$.
-    Writing $b=q(s^2+1)$, one has
-    $q(\ell_j+1)\le241(j+1)b$ and
-    $\log(q(\ell_j+1))\le485(j+1)\log b$.
-    Compare with $\log R_0=32(2s+1)\log b$.
+\begin{proof}\leanok
+    For $W_j=2t_j+s\le2113s(j+1)$, $\sqrt{W_j/g}\le46s(j+1)$ gives the degree bound. The exponent in $D_j$ is at most
+    $96\ell_j\le23040s(j+1)$, and for $b=q(s^2+1)$, $q(\ell_j+1)\le241(j+1)b$ and $\log(q(\ell_j+1))\le485(j+1)\log b$.
+    Compare with
+    $\log R_0=32(2s+1)\log b$.
 \end{proof}
 
 \begin{lemma}[Growth of the rank products]
@@ -56,21 +51,15 @@
     \end{align*}
     Then its entropy is at most $300000\log R_0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The finite rank-tail entropy inequality, with cutoff $N$, gives
+\begin{proof}\leanok
+    The rank-tail entropy inequality with cutoff $N$ gives
     \begin{align*}
         H(p)\le\log R_0+
         \log2\left(1+\sum_{i<N}\frac{2^{-i}}{16}\right)+
         \sum_{i<N}\frac{2^{-i}}{16}\log\frac{R_{i+1}}{R_i}.
     \end{align*}
-    The logarithmic increment is exactly $\log D_{i+1}$.
-    Finite quadratic dyadic moments give
-    $\sum_{i<N}2^{-i}\le2$ and
-    $\sum_{i<N}2^{-i}(i+2)^2\le22$.
-    The last sum is therefore at most $275000\log R_0$.
-    Since $R_0\ge2$, the middle term is at most
-    $(9/8)\log R_0$. The stated coefficient follows.
+    Here $\log(R_{i+1}/R_i)=\log D_{i+1}$ and $\sum_{i<N}2^{-i}(i+2)^2\le22$, so the last sum is at most $275000\log R_0$. As
+    $\sum_{i<N}2^{-i}\le2$ and $R_0\ge2$, the middle term is at most $(9/8)\log R_0$.
 \end{proof}
 
 \begin{theorem}[Uniform physical entropy at every cut]
@@ -94,17 +83,9 @@
     without it is Corollary~\ref{thm:chain_area_log_cube}, by a different
     argument~\cite{gap:aklv13_entropy_inverse_gap_logarithm}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Derive $q\ge2$ and $g\le1$ from the original physical data. Choose
-    the universal initial width $s=\lceil Au^2/g\rceil$, where
-    $u=1+\log q+\log(1/g)$.
-    If its centered window fits, use the coherent sequence
-    $\psi_i$. Its squared error $2^{-i}/16$ and rank $R_i$ give the
-    required marginal tails. Finite entropy summation and
-    $\log R_0\le C_0(A)u^3/g$ prove the bound.
-    If the window fails to fit, the exact smaller-side estimate gives
-    $S_k(\Omega)\le\min\{k,L-k\}\log q\le s\log q$,
-    which is absorbed by the same uniform bound. This includes endpoint
-    cuts and chains shorter than the initial window.
+\begin{proof}\leanok
+    As before, $q\ge2$ and $g\le1$. Let $u=1+\log q+\log(1/g)$ and $s=\lceil Au^2/g\rceil$. If the centered window
+    fits, the coherent
+    $\psi_i$, of squared error $2^{-i}/16$ and rank $R_i$, give the marginal tails; use finite entropy summation and
+    $\log R_0\le C_0(A)u^3/g$. Otherwise $S_k(\Omega)\le\min\{k,L-k\}\log q\le s\log q$, within the same bound.
 \end{proof}

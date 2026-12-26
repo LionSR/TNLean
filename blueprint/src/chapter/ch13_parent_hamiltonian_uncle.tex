@@ -43,12 +43,9 @@ one scalar need not be a similarity transformation.
         =\bigl(\begin{smallmatrix}X&zY\\zZ&W\end{smallmatrix}\bigr)$
     is invertible and preserves the one-site physical span of a tensor.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Its inverse is $\mathcal L_{z^{-1}}$. The bilinear trace identity
-    $\tr(\mathcal L_z(M)X)=\tr(M\mathcal L_z(X))$ transfers the rescaling to
-    the arbitrary boundary matrix. Surjectivity of this boundary change
-    gives equality of the physical ranges.
+\begin{proof}\leanok
+    The inverse is $\mathcal L_{z^{-1}}$. As $\tr(\mathcal L_z(M)X)=\tr(M\mathcal L_z(X))$, the rescaling only
+    permutes the boundary matrices.
 \end{proof}
 
 \begin{tntensors}
@@ -105,19 +102,15 @@ one scalar need not be a similarity transformation.
     \cite{FernandezGonzalez2015Uncle}.
     % Source: Papers/1210.6613/UncleHMPS.tex, lemma:inj-perturbation, lines 973--1016.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since the $T_i$ span the full algebra, choose coefficients $c_i$ with
-    $\sum_i c_iT_i=\Id$. Their four block identities are
-    $\sum_i c_iA_i=\Id_a$, $\sum_i c_iB_i=\Id_b$ and
-    $\sum_i c_iR_i=\sum_i c_iL_i=0$. Substituting them into
-    (\ref{eq:uncle_explicit_tensor}) gives
+\begin{proof}\leanok
+    Choose $c_i$ with $\sum_ic_iT_i=\Id$. Its blocks are $\sum_i c_iA_i=\Id_a$, $\sum_i c_iB_i=\Id_b$ and
+    $\sum_i c_iR_i=\sum_i c_iL_i=0$, so (\ref{eq:uncle_explicit_tensor}) gives
     \begin{align}
         \sum_i c_iU_{ij}
          & =\begin{pmatrix}A_j&R_j\\L_j&B_j\end{pmatrix}=T_j.
         \label{eq:uncle_identity_contraction}
     \end{align}
-    Thus the uncle span contains every $T_j$ and hence the full algebra.
+    The $T_j$ span everything.
 \end{proof}
 
 \begin{lemma}[Regularization of the blocked perturbation]
@@ -154,12 +147,11 @@ one scalar need not be a similarity transformation.
     to $H'_P=\sum_{i=1}^N(h'_P)_{i,i+1}$. The Hamiltonian limit also holds along real
     perturbation parameters.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:uncle_local_projector_continuity,lem:uncle_virtual_rescaling,lem:uncle_regularization}
-    For nonzero parameters, virtual rescaling preserves the physical range
-    and hence the canonical projector. The regular interpolant has injective
-    value $U$ at zero, so its projector converges to $\Pi[U]$. Physical blocking is an isometry, and the Hamiltonian is a finite sum of translates of the interaction, so both limits hold in operator norm.
+    For nonzero parameters rescaling preserves the physical range, hence the projector. The regular
+    interpolant has the injective value $U$ at zero, so the projectors converge to $\Pi[U]$. Blocking is an
+    isometry.
 \end{proof}
 
 \begin{lemma}[Uncle limits under an injective perturbation]
@@ -212,17 +204,14 @@ for fixed $A,B,R,L$.
     This is the containment direction of
     \cite[ground-space theorem]{FernandezGonzalez2015Uncle}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:parent_interaction_es_kernel,lem:mpv_mem_chain_ground_space}
-    A boundary matrix supported on one diagonal block pairs with $U_{ij}$ as
-    $\operatorname{tr}(A_iA_jX)$ or $\operatorname{tr}(B_iB_jX)$, so both parent
-    spaces lie in $\ker h'_P$:
+    A boundary matrix on one diagonal block pairs with $U_{ij}$ as $\operatorname{tr}(A_iA_jX)$ or
+    $\operatorname{tr}(B_iB_jX)$, so
     \begin{tnmath}
         \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
     \end{tnmath}
-    Hence each $(h'_P)_{i,i+1}$ annihilates a vector satisfying the parent
-    constraints of either sector, and so does their sum $H'_P$.
+    and every $(h'_P)_{i,i+1}$ annihilates the vectors with the parent constraints of either sector.
 \end{proof}
 
 \begin{lemma}[Local conditions for the uncle kernel]
@@ -239,20 +228,12 @@ for fixed $A,B,R,L$.
     two physical sites, this local kernel is precisely the boundary-map
     range of $U$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:canonical_parent_interaction_matrix,lem:parent_interaction_es_kernel}
-    The local interaction is an orthogonal-complement projector conjugated
-    by the physical configuration isometry, hence positive. Write
-    $\mathcal R_{i,\tau}$ for the restriction of a configuration to the
-    cyclic two-site window at $\tau$. Every cyclic summand has the form
-    $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ and is positive. For
-    positive physical dimension, the averaging coefficient is strictly
-    positive, so the kernel of their sum is their common kernel. Vanishing
-    of $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ on a vector forces the nonnegative quadratic form of
-    $h'_P$ on its slice to vanish, and therefore forces the slice into
-    $\ker h'_P$. The converse is immediate. At physical dimension zero,
-    the full configuration space is empty and the assertion holds directly.
+    Up to the physical isometry, $h'_P$ is the projector onto the orthogonal complement of the boundary-map
+    range of $U$. A positive multiple of $H'_P$ is the sum of the positive
+    $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ over the restrictions to cyclic two-site windows, so $H'_P$
+    annihilates a vector exactly when $h'_P$ annihilates every slice.
 \end{proof}
 
 \subsection{Single-domain-wall boundary spaces and intersection}
@@ -339,24 +320,13 @@ for fixed $A,B,R,L$.
     belong to $S_n$ are exactly $S_{n+1}$. Moreover, the matrices $F(w)$ span
     the full matrix space at every positive word length.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:uncle_boundary_product_monoid}
-    Choose $c_i$ with $\sum_i c_iT_i=I$. Concatenation of the coefficient
-    words uses the associative product $\star$ of
-    Definition~\ref{def:uncle_boundary_product}.
-    Consequently, contracting the first site by $c_i$ removes that site,
-    and induction gives the full coefficient span at every positive length.
-    Given the two overlapping descriptions, write their boundary matrices
-    as $X_k$ and $Y_i$, with $i$ and $k$ the first and last physical labels.
-    Put $Z=\sum_i c_iY_i$. Compatibility and the same contraction give, for
-    every middle word $w$,
+    Choose $c_i$ with $\sum_ic_iT_i=I$. Contraction with $c_i$ removes the first site from the product $\star$ of
+    Definition~\ref{def:uncle_boundary_product}, so the $F(w)$ span at every positive length. If the restrictions
+    have boundary matrices $X_k$ and $Y_i$, and $Z=\sum_ic_iY_i$, then for every middle word $w$
     \begin{align}
         \tr(F(w)X_k) & =\tr(F(wk)Z).
     \end{align}
-    The positive-length middle words span all matrices. Thus this equality
-    extends to every middle coefficient, and evaluation on each longer
-    prefix yields the single boundary $Z$ on all $n+1$ sites.
-    The forward inclusion follows by moving a fixed letter through the
-    bilinear trace pairing.
+    As these $F(w)$ span, $Z$ is a boundary on all $n+1$ sites. The converse moves a letter through the trace.
 \end{proof}

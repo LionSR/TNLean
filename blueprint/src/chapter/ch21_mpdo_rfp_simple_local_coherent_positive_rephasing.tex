@@ -18,16 +18,10 @@
     $(cA)\otimes(c^{-1}B)=A\otimes B$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On a product vector $x\otimes y$ the quadratic form is
-    $(x^\dagger A\,x)(y^\dagger B\,y)\ge0$. A complex matrix is determined by its
-    quadratic form, so there are vectors with $a=v_0^\dagger A\,v_0\ne0$ and
-    $c=w_0^\dagger B\,w_0\ne0$. Every value
-    $x^\dagger(cA)\,x=(x^\dagger A\,x)\,c$ is non-negative, and over the
-    complex numbers this forces $cA\ge0$. For the second factor, $ac>0$ and
-    $a\,(y^\dagger B\,y)\ge0$ give
-    $c^{-1}(y^\dagger B\,y)=(a\,(y^\dagger B\,y))(ac)^{-1}\ge0$.
+\begin{proof}\leanok
+    On $x\otimes y$ the quadratic form is $(x^\dagger A\,x)(y^\dagger B\,y)\ge0$. Choose $v_0,w_0$ with
+    $a=v_0^\dagger A\,v_0\ne0$ and $c=w_0^\dagger B\,w_0\ne0$. Then $x^\dagger(cA)\,x\ge0$ for all $x$, and as
+    $ac>0$, $c^{-1}(y^\dagger B\,y)=(a\,(y^\dagger B\,y))(ac)^{-1}\ge0$.
 \end{proof}
 
 \begin{lemma}[A matrix and its negative cannot both be positive]%
@@ -90,16 +84,10 @@
     $M\ne0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:possemidef_and_neg_possemidef}
-    Hermiticity of $c_1M$ and $c_2M$ gives
-    $c_2\overline{c_1}=c_1\overline{c_2}$, so $c_1/c_2$ is real. It cannot be
-    negative: otherwise $c_1M$ and its negative would both be positive
-    semidefinite, forcing $c_1M=0$. Thus the quotient is positive.
-    Multiplication by $|c|^{-1}>0$ replaces $c$ by its unit-modulus part
-    without changing positivity. Two admissible unit scalars differ by a
-    positive real number of modulus one, and are therefore equal.
+    As $c_1M$ and $c_2M$ are Hermitian, $c_1/c_2$ is real, and as $M\ne0$, not negative. Multiplication by
+    $|c|^{-1}$ keeps positivity, and a positive quotient of unit scalars is one.
 \end{proof}
 
 \begin{lemma}[Positive rescaling of a finite Kronecker product]%
@@ -117,13 +105,10 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:finite_kronecker_elementary,thm:kronecker_factor_positive_rescaling}
-    By induction on $N$. Lemma~\ref{thm:kronecker_factor_positive_rescaling}
-    rescales the first factor against the product of the others. The inverse
-    coefficient is absorbed into one factor of the tail, to which the induction
-    hypothesis applies.
+    Induct on $N$: rescale the first factor against the others by
+    Lemma~\ref{thm:kronecker_factor_positive_rescaling}, and absorb the inverse scalar into one of these.
 \end{proof}
 
 \begin{lemma}[One-sided product obstruction in a full matrix algebra]%
@@ -191,11 +176,9 @@
     virtual matrix algebra $\MN{D}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The unitary $U$ replaces the physical matrices of ${\cal K}$ by linear
-    combinations with the same span, which is $\MN{D}$ by injectivity. These are
-    the matrices $A_{k;x,y}$, and zero for entries between different sectors.
+\begin{proof}\leanok
+    The unitary $U$ keeps the span $\MN{D}$ of the physical matrices of ${\cal K}$. It gives the $A_{k;x,y}$, and
+    zero between different sectors.
 \end{proof}
 
 \begin{lemma}[Triangle closure from sector spanning]%
@@ -218,18 +201,13 @@
     particular, the nonzero neighboring support is recurrent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A nonzero entry of $\eta_{k,h}$, together with nonzero sector matrices at
-    $k$ and $h$, gives matrices $A$ from sector $k$ and $B$ from sector $h$
-    with $AB\ne0$. The trace pairing is nondegenerate and the sector matrices
-    span, so $\tr(ABC)\ne0$ for some matrix $C$ of a sector $j$. This number is
-    an entry of the closed chain
+\begin{proof}\leanok
+    A nonzero entry of $\eta_{k,h}$ and nonzero sector matrices give $A$ from $k$ and $B$ from $h$ with
+    $AB\ne0$. By spanning, $\tr(ABC)\ne0$ for some $C$ of a sector $j$, an entry of
     \begin{tnmath}
         \[ \tn[trace]{ l_k & r_k & l_h & r_h & l_j & r_j }, \]
     \end{tnmath}
-    whose three bonds are $\eta_{k,h}$, $\eta_{h,j}$ and $\eta_{j,k}$. None of
-    them is zero.
+    so all three bonds are nonzero.
 \end{proof}
 
 \begin{lemma}[Equivalent forms of sector reachability]%
@@ -365,19 +343,14 @@
     \[ \bigotimes_{n=1}^{N}\eta_{k_n,k_{n+1}}\geq0. \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_fixed_sector_cyclic_eta,thm:mpdo_conjugated_chain_congruence}
-    This product is the diagonal block of the conjugated chain at the sectors
-    $(k_1,\ldots,k_N)$ (Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}); with the
-    projector $Q_k$ onto sector $k$,
+    By Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}, with the projector $Q_k$ onto sector $k$, the product is
     \begin{tnmath}
         \[ \tn[trace]{ Q_{k_1} & \cdots & Q_{k_N} \\ \widetilde{\cal K} & \cdots & \widetilde{\cal K} \\ Q_{k_1} & \cdots & Q_{k_N} }
             = \tn[trace]{ l_{k_1} & r_{k_1} & \cdots & l_{k_N} & r_{k_N} }. \]
     \end{tnmath}
-    The conjugated chain is positive semidefinite by
-    Lemma~\ref{thm:mpdo_conjugated_chain_congruence}, and so are its principal
-    submatrices.
+    This is a principal submatrix of the conjugated chain; use Lemma~\ref{thm:mpdo_conjugated_chain_congruence}.
 \end{proof}
 
 \begin{lemma}[Coherent positive rephasing under recurrent support]%
@@ -411,20 +384,14 @@
 % The recurrence gap is documented in
 % docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex.
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
         thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing,
         thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
-    Close a nonzero edge by a directed return path. Positive rescaling around this
-    cycle gives a scalar that makes the edge operator positive; keep its
-    unit-modulus part as the phase of the edge. Around any closed directed walk
-    positive rescaling gives phases with product one, and by uniqueness they are
-    the chosen ones. By the closed-walk criterion the phase of every nonzero edge
-    is $z_k^{-1}z_h$; zero operators are positive already. Multiplying the left and
-    right sector tensors by reciprocal phases multiplies each neighboring operator
-    by this phase and preserves the physical slices. The conditional
-    $\eta$-local construction then gives the positive commuting product data.
+    By recurrence every nonzero edge lies on a closed directed walk, around which positive rescaling gives
+    unique phases of product one. By the closed-walk criterion they are $z_k^{-1}z_h$. Put reciprocal phases
+    on the left and right sector tensors, which keeps the physical slices, and apply the conditional
+    $\eta$-local construction.
 \end{proof}
 
 \begin{lemma}[Coherent positive choice of the neighboring operators]%
@@ -447,23 +414,16 @@
     right tensors may be set to zero without changing the physical slices.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_eta_recurrent_support, thm:mpdo_cyclic_eta_posSemidef,
         thm:mpdo_eta_cycle_positive_rescaling,
         def:mpdo_zero_weight_reparameterized_inverse_map_factorization,
         thm:mpdo_zero_weight_reparameterized_neighboring_operator,
         thm:mpdo_sector_virtual_matrix_spanning, thm:mpdo_sector_support_triangle_closure,
         thm:positive_rescaling_phase_unique, thm:mpdo_eta_coherent_positive_choice_recurrent}
-    In a zero-weight sector the left tensor vanishes, so the right one may be set
-    to zero without changing the factorization; this removes every support edge at
-    such a sector. If all virtual matrices of a positive-weight sector vanished, so
-    would the corresponding middle-site block of the three-site closure, which is a
-    nonzero weight times two trace-one sector states. Hence both ends of a nonzero
-    edge contain a nonzero virtual matrix. Injectivity gives spanning by all sector
-    virtual matrices, and triangle closure gives recurrence. Every cyclic Kronecker
-    product is positive semidefinite, so
-    Lemma~\ref{thm:mpdo_eta_coherent_positive_choice_recurrent} yields the
-    coherent vertex rephasing.
+    In the zero-weight sectors the left tensors vanish; set the right ones to zero. Every other sector has a
+    nonzero virtual matrix, as its middle-site block of the three-site closure is nonzero. By injectivity
+    these matrices span, so triangle closure gives recurrence. As every cyclic Kronecker product is positive semidefinite,
+    Lemma~\ref{thm:mpdo_eta_coherent_positive_choice_recurrent} applies.
 \end{proof}
 

@@ -18,10 +18,8 @@
     only if some $d_i>1$.
 \end{lemma}
 \begin{proof}\leanok
-    In the orthonormal basis, sector $i$ has $d_i$ row labels and
-    $d_i$ multiplicity labels, whereas the single-copy space has $d_i$ labels
-    in that sector. Positivity gives $d_i\le d_i^2$, with strict
-    inequality exactly when $d_i>1$; sum over $i$.
+    Sector $i$ has $d_i^2$ labels in the regular space and $d_i$ in the single-copy space, and
+    $d_i\le d_i^2$, strictly exactly when $d_i>1$.
 \end{proof}
 
 \begin{lemma}[Bond dimensions of the finite-torus physical equivalence]%
@@ -46,15 +44,8 @@
     \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    For the data from the physical-equivalence theorem, the Fourier matrix
-    satisfies $Q^\dagger Q=I$, and the regular intertwining identity
-    at the group identity gives $QQ^\dagger=I$. Its two coordinate
-    sets therefore have the same cardinality, giving $|G|=\sum_i d_i^2$,
-    while counting the single-copy labels and applying the positive dimension
-    inequalities yields (\ref{eq:peps_single_copy_bond_dimension}).
-    Because the chosen sectors are irreducible with distinct characters,
-    the distinct irreducible dimension bound shows that their direct sum has
-    dimension at most that of every semi-regular representation.
-    The same physical isometry transfers the exact regular-state norm and
-    nonvanishing to the chosen weighted state.
+    The Fourier matrix has $Q^\dagger Q=I$, and $QQ^\dagger=I$ by the intertwining identity at $g=1$, so
+    $|G|=\sum_id_i^2$. The sectors are irreducible with distinct characters, so the distinct irreducible
+    dimension bound gives $D_{\mathrm{single}}\le\dim H$. The physical isometry transfers the norm from the
+    regular state.
 \end{proof}

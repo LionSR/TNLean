@@ -98,12 +98,10 @@ identities, so behind an end they behave as exact intertwiners.
             = \tn{ x : up=k & | \\ | & x : up=i \\ | : down=s & y : down=j }
             = \tn{ | : up=k & x : up=i \\ \movegate{} : down={s,j} & }. \]
     \end{tnmath}
-    Since $w_R$ is unitary this can be inverted: every end is a linear combination of ends
-    lying one site further to the left and followed by one tensor. Iterating
-    gives the first claim. For the second, write
-    $\mathcal A^{ij}=W\mathcal B^{ij}V+N^{ij}$. The residual $N$ is nilpotent
-    and $VN^{\mathbf w}W=0$, so $N^{ij}W=\mathcal A^{ij}W-W\mathcal B^{ij}$
-    vanishes behind long words of $\mathcal A$, hence behind the end.
+    As $w_R$ is unitary, every end is a combination of ends one site further left, followed by one tensor;
+    iterate. For the second claim, $N^{ij}=\mathcal A^{ij}-W\mathcal B^{ij}V$ is nilpotent with
+    $VN^{\mathbf w}W=0$, so $N^{ij}W=\mathcal A^{ij}W-W\mathcal B^{ij}$ vanishes behind long words and hence
+    behind the end.
 \end{proof}
 
 \begin{definition}[Fusion operator]
@@ -146,25 +144,21 @@ identities, so behind an end they behave as exact intertwiners.
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_operator,lem:mpug_string_end_pull_through,thm:mps_reduction_boundary_dressed_uniqueness}
-    Place the ends $x_g,x_h,x_k$ on three neighbouring sites and close the
-    three bonds by one of the two composite fusion tensors. With $W^L$, use
-    (\ref{eq:mpug_fusion_operator}) twice:
+    Close the bonds of $x_g,x_h,x_k$ by the composite fusion tensors. With $W^L$,
+    (\ref{eq:mpug_fusion_operator}) gives
     \begin{tnmath}
         \[ \tn{ x_g & \mathcal U_g & \mathcal U_g & F^>_{g,h} & F^>_{gh,k} : tall=3 \\ | & x_h & \mathcal U_h & & \\ | & | & x_k & - & }
             = \tn{ | & | & x_{ghk} \\ | & \fusegate{gh,k} & \\ \fusegate{g,h} & & | }. \]
     \end{tnmath}
-    With $W^R$, the ends $x_h$ and $x_k$ fuse first, and $x_g$ is moved by one
-    site before the second fusion:
+    With $W^R$, $x_g$ moves by one site before the second fusion:
     \begin{tnmath}
         \[ \tn{ x_g & \mathcal U_g & \mathcal U_g & - & F^>_{g,hk} : tall=3 \\ | & x_h & \mathcal U_h & F^>_{h,k} & \\ | & | & x_k & & }
             = \tn{ x_g & \mathcal U_g & \mathcal U_g & F^>_{g,hk} \\ | & | & x_{hk} & \\ | & \fusegate{h,k} & & }
             = \tn{ | & | & x_{ghk} \\ | & \fusegate{g,hk} & \\ \movegate{g} & & | \\ | & \fusegate{h,k} & }. \]
     \end{tnmath}
-    By definition of $\omega$ one has
-    $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$ for long words
-    $\mathbf w$ of the triple product $T$. By
-    Lemma~\ref{lem:mpug_string_end_pull_through} the word may be dropped behind
-    the three ends, and $x_{ghk}$ may be cancelled because it is injective.
+    By definition $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$ for long words of the triple
+    product $T$. Drop $\mathbf w$ by Lemma~\ref{lem:mpug_string_end_pull_through} and cancel the injective
+    $x_{ghk}$.
 \end{proof}
 
 \begin{lemma}[Fusion operators are unitary up to a scalar]
@@ -183,22 +177,18 @@ identities, so behind an end they behave as exact intertwiners.
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_operator,lem:mpug_string_end_pull_through}
-    Fusing two ends and then moving the fused end is the same as moving both
-    ends and then fusing them, by~(\ref{eq:mpug_string_end_pull_through}):
+    By~(\ref{eq:mpug_string_end_pull_through}),
     \begin{tnmath}
         \[ \tn{ | & \movegate{gh} & \\ \fusegate{g,h} & & | }
             = \tn{ | & \fusegate{g,h} & \\ \movegate{g} & & | \\ | & \movegate{h} & }. \]
     \end{tnmath}
-    The movements are unitary, so multiplying each side by its adjoint
-    gives a matrix $q$ with
+    The movements are unitary, so multiplying each side by its adjoint gives $q$ with
     \begin{tnmath}
         \[ \tn{ \fusegate{g,h} & \\ \fusegatedag{g,h} & } = \tn{ | & q }, \qquad\qquad
             \tn{ | & q \\ \movegate{gh} & } = \tn{ \movegate{gh} & \\ q & | }. \]
     \end{tnmath}
-    Transporting $q$ to the bond, such an operator gives a matrix commuting with every
-    $\mathcal U_{gh}^{ij}$, so injectivity makes $q$ a scalar. The scalar is
-    not zero: otherwise $\lambda_{g,h}=0$, and then
-    $\mathcal U_{gh}^{\mathbf w}=0$ for every word $\mathbf w$ of length two.
+    On the bond $q$ commutes with every $\mathcal U_{gh}^{ij}$, so injectivity makes it a scalar, nonzero since
+    otherwise $\lambda_{g,h}=0$ and $\mathcal U_{gh}^{\mathbf w}=0$ for $|\mathbf w|=2$.
 \end{proof}
 
 \begin{theorem}[Gauge of the fusion operators]
@@ -229,27 +219,15 @@ identities, so behind an end they behave as exact intertwiners.
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_operator,lem:mpug_fusion_operator_unitary,thm:mpug_fusion_operator_associativity,lem:mpug_phase_regauge_circle_coboundary,lem:mpug_associator_pentagon,thm:mps_reduction_boundary_dressed_uniqueness,thm:mpug_finite_group_source_ranks,thm:mpug_staircase_gates_unitary,lem:mpug_permuted_block_l_gauge}
-    For a finite group both source ranks are $d$, so all input spaces have
-    dimension $d$. The unit is represented by the identity tensor of bond
-    dimension one, for which we take the end of
-    Definition~\ref{def:mpug_string_end}. The bond space of
-    $\mathcal U_g\mathcal U_e$ is that of $\mathcal U_g$, and closing with the
-    identity map of this space gives $\lambda_{g,e}=w_R^{g}$ and
-    $\lambda_{e,g}=\Id$. Any other fusion tensor differs from this one by a
-    scalar behind long words
-    (Lemma~\ref{thm:mps_reduction_boundary_dressed_uniqueness}), hence its fusion
-    operator differs by a scalar. Together with
-    Lemma~\ref{lem:mpug_fusion_operator_unitary} this gives a scalar for every
-    pair $(g,h)$ that achieves~(\ref{eq:mpug_fusion_operator_gauge}). With
-    $\lambda_{g,e}=w_R^{g}$, the
-    relation~(\ref{eq:mpug_fusion_operator_associativity}) is
-    (\ref{eq:mpug_three_defect_associator}) with associator $\omega$. Unitarity
-    gives $\lvert\omega\rvert=1$, and $\lambda_{e,g}=\Id$ gives
-    $\omega(e,g,h)=\omega(g,e,h)=1$. If $\omega$ is a coboundary, it is
-    therefore the coboundary of a normalized $U(1)$-valued cochain $\beta$ by
-    Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary}. Rescaling the fusion
-    tensors by $\beta^{-1}$ keeps~(\ref{eq:mpug_fusion_operator_gauge}) and
-    makes $\omega=1$.
+    For the unit take the identity tensor and the end of Definition~\ref{def:mpug_string_end}; this gives
+    $\lambda_{g,e}=w_R^{g}$ and $\lambda_{e,g}=\Id$. For a finite group both source ranks are $d$, so all input spaces have
+    dimension $d$ and some multiple of every $\lambda_{g,h}$ is unitary (Lemma~\ref{lem:mpug_fusion_operator_unitary}). As fusion
+    tensors are unique up to a scalar behind long words (Lemma~\ref{thm:mps_reduction_boundary_dressed_uniqueness}), a rescaling
+    gives~(\ref{eq:mpug_fusion_operator_gauge}). Then
+    (\ref{eq:mpug_fusion_operator_associativity}) is
+    (\ref{eq:mpug_three_defect_associator}), so $\lvert\omega\rvert=1$ and
+    $\omega(e,g,h)=\omega(g,e,h)=1$. A coboundary $\omega$ comes from a normalized
+    $U(1)$-valued $\beta$ (Lemma~\ref{lem:mpug_phase_regauge_circle_coboundary}); rescale by $\beta^{-1}$.
 \end{proof}
 
 \begin{theorem}[Commuting Gauss projectors and the anomaly]
@@ -273,11 +251,9 @@ identities, so behind an end they behave as exact intertwiners.
 
 \begin{proof}\leanok
     \uses{thm:mpug_fusion_operator_gauge,thm:mpug_commuting_gauss_projectors}
-    By Theorem~\ref{thm:mpug_fusion_operator_gauge} the family $\lambda$ has
-    associator $\omega$ and $\lambda_{e,g}=\Id$, so
-    Theorem~\ref{thm:mpug_commuting_gauss_projectors} says that the projectors
-    commute if and only if $\omega=1$. This implies that the class of $\omega$
-    is trivial, and the converse is the last clause of the gauge.
+    By Theorem~\ref{thm:mpug_fusion_operator_gauge}, $\lambda_{e,g}=\Id$, the associator of $\lambda$ is
+    $\omega$, and $\omega=1$ exactly when its class is trivial. By
+    Theorem~\ref{thm:mpug_commuting_gauss_projectors} the projectors commute if and only if $\omega=1$.
 \end{proof}
 
 \subsection{Defect tensors on permuted blocks}
@@ -324,19 +300,15 @@ gauging, together with their fusion rule, for the representation itself.
 
 \begin{proof}\leanok
     \uses{def:mpug_string_end}
-    Let $C^s=\sum_jy_{g,s}^{j}\otimes A_x^{j}$. By the definition of the
-    movement gate,
+    With $C^s=\sum_jy_{g,s}^{j}\otimes A_x^{j}$,
     \begin{tnmath}
         \[ (\mathcal U_gA_x)^iC^t = \tn{ \mathcal U_g : up=i & y_g : up=t \\ A_x & A_x }
             = \tn{ \movegate{g} : up={i,t} & \\ y_g & | \\ A_x & A_x }
             = \sum_{s,j}(w_R^{g})_{(i,t),(s,j)}\,C^sA_x^j. \]
     \end{tnmath}
-    Inverting the unitary $w_R^g$ expresses $C^sA_x^j$ through the matrices
-    $(\mathcal U_gA_x)^iC^t$. Hence if $M(\mathcal U_gA_x)^{\mathbf w}=0$ for all
-    words of one length, then $MC^s=0$ by induction and injectivity of $A_x$.
-    The identity
-    $V_{g,x}(\mathcal U_gA_x)^i=A_{gx}^iV_{g,x}$ holds in front of long words, so
-    it holds in front of $C^t$, which gives the claim.
+    As $w_R^g$ is unitary, $M(\mathcal U_gA_x)^{\mathbf w}=0$ for all words of one length implies $MC^s=0$, by
+    induction and injectivity of $A_x$. So $V_{g,x}(\mathcal U_gA_x)^i=A_{gx}^iV_{g,x}$, true before long
+    words, is true before $C^t$.
 \end{proof}
 
 \begin{theorem}[Fusion of defects]
@@ -359,23 +331,15 @@ gauging, together with their fusion rule, for the representation itself.
 
 \begin{proof}\leanok
     \uses{lem:mpug_defect_tensor_movement,lem:mpug_string_end_pull_through,thm:mpug_permuted_block_l_symbol_spec}
-    Let $T=\mathcal U_g\mathcal U_hA_x$ and let $S^{s,t}$ be the two right ends
-    on neighbouring sites. Contracting with the left ends and
-    using~(\ref{eq:mpug_fusion_operator}) one finds, for long words
-    $\mathbf w$,
+    By~(\ref{eq:mpug_fusion_operator}), for long words $\mathbf w$,
     \begin{tnmath}
         \begin{equation} \tn{ | : up=\mathbf w & \fusegate{g,h} : up={k,r} & \\ \mathcal U_g & y_g & | \\ \mathcal U_h & \mathcal U_h & y_h \\ A_x & A_x & A_x }
             = \tn{ \mathcal U_g : up=\mathbf w & \mathcal U_g : up=k & F^>_{g,h} & y_{gh} : up=r \\ \mathcal U_h & \mathcal U_h & & | \\ A_x & A_x & - & A_x },
             \label{eq:mpug_right_end_fusion} \end{equation}
     \end{tnmath}
-    because the left end $x_{gh}$ is injective and $F^>_{g,h}$ is pulled through
-    behind long words. Close the left bond by the two successive action
-    tensors. On the left-hand side the ends absorb the words, which gives
-    $A_{ghx}^{\mathbf w}$ times the left-hand side of~(\ref{eq:mpug_defect_fusion}).
-    On the right-hand side the successive action tensors may be replaced by
-    $L^x_{g,h}$ times fusion followed by the action of $gh$, which gives
-    $A_{ghx}^{\mathbf w}$ times the right-hand side. Since $A_{ghx}$ is
-    injective, the word can be cancelled.
+    because $x_{gh}$ is injective and $F^>_{g,h}$ is pulled through. Close the left bond by the two action
+    tensors, which on the right-hand side are $L^x_{g,h}$ times fusion followed by the action of $gh$. This is
+    $A_{ghx}^{\mathbf w}$ times~(\ref{eq:mpug_defect_fusion}), and $A_{ghx}$ is injective.
 \end{proof}
 
 \begin{theorem}[Normalized defect tensors]
@@ -404,21 +368,15 @@ gauging, together with their fusion rule, for the representation itself.
     \uses{lem:mpug_defect_tensor_movement,thm:mpug_defect_tensor_fusion}
     Let $\rho_x>0$ be the Perron eigenvector of
     $\mathcal E_x(Y)=\sum_iA_x^iY(A_x^i)^\dagger$, with eigenvalue $r_x>0$.
-    By~(\ref{eq:mpug_defect_movement}) and unitarity of $w_R^g$, the nonzero
-    positive matrix $\sum_sg[x]^s\rho_x(g[x]^s)^\dagger$ is an eigenvector of
-    $\mathcal E_{gx}$ with eigenvalue $r_x$. So $r_{gx}=r_x$, and a rescaling of
-    $V_{g,x}$ gives
+    By~(\ref{eq:mpug_defect_movement}), $\sum_sg[x]^s\rho_x(g[x]^s)^\dagger$ is a nonzero positive eigenvector
+    of $\mathcal E_{gx}$ for $r_x$. So $r_{gx}=r_x$ and, after rescaling $V_{g,x}$,
     \begin{tnmath}
         \[ \tn{ g[x] & \rho_x) \\ \overline{g[x]} & } = r_x\, \tn{ \rho_{gx}) \\ }. \]
     \end{tnmath}
-    Conjugating $\rho_x$ by both sides
-    of~(\ref{eq:mpug_defect_fusion}), summing over $(k,r)$ and using that
-    $\lambda_{g,h}$ is unitary, one obtains
-    $r_x^2\rho_{ghx}=\lvert L^x_{g,h}\rvert^2r_x^2\rho_{ghx}$. For $g=h=e$,
-    where $\lambda_{e,e}=\Id$, (\ref{eq:mpug_defect_fusion}) says that
-    $(e[x]^k-L^x_{e,e}A_x^k)\,e[x]^r=0$ for all $r$. Multiplying by
-    $\rho_x(e[x]^r)^\dagger$ and summing over $r$ gives $e[x]=L^x_{e,e}A_x$, and
-    the phase is absorbed in $V_{e,x}$.
+    Conjugating $\rho_x$ by~(\ref{eq:mpug_defect_fusion}) and summing over $(k,r)$
+    gives $r_x^2\rho_{ghx}=\lvert L^x_{g,h}\rvert^2r_x^2\rho_{ghx}$, as $\lambda_{g,h}$ is unitary. For $g=h=e$, as
+    $\lambda_{e,e}=\Id$, (\ref{eq:mpug_defect_fusion}) reads $(e[x]^k-L^x_{e,e}A_x^k)\,e[x]^r=0$; multiplying by
+    $\rho_x(e[x]^r)^\dagger$ and summing over $r$ gives $e[x]=L^x_{e,e}A_x$, and $V_{e,x}$ absorbs the phase.
 \end{proof}
 
 \begin{theorem}[State-level gauging data of a representation]
@@ -439,9 +397,8 @@ gauging, together with their fusion rule, for the representation itself.
 
 \begin{proof}\leanok
     \uses{thm:mpug_defect_tensor_normalization,thm:mpug_defect_tensor_fusion,thm:mpug_concrete_state_level_gauging}
-    The matrices $M(g,i)$ carry the block $x$ to the block $gx$, and
-    $M(e,i)=\bigoplus_xA_x^i$ by~(\ref{eq:mpug_defect_normalization}).
-    Equation~(\ref{eq:mpug_right_fusion_eq}) is~(\ref{eq:mpug_defect_fusion})
-    with $A_{ghx}=e[ghx]$, and the L-symbols are phases. The last statement is
+    The matrix $M(g,i)$ carries the block $x$ to $gx$,
+    $M(e,i)=\bigoplus_xA_x^i$ by~(\ref{eq:mpug_defect_normalization}), the L-symbols are phases, and
+    (\ref{eq:mpug_right_fusion_eq}) is~(\ref{eq:mpug_defect_fusion}) with $A_{ghx}=e[ghx]$. The last statement is
     Theorem~\ref{thm:mpug_concrete_state_level_gauging}.
 \end{proof}

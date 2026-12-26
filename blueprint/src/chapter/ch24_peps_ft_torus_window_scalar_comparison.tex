@@ -104,13 +104,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_arc_rectangle_injective,thm:peps_arc_rectangle_complement,thm:peps_window_corner_geometry}
-    Lemma~\ref{thm:peps_arc_rectangle_injective} places $S$ (of size
-    $(L+1)\times(K+1)$) and the two rectangles of $R$ (of sizes $L\times(K+1)$
-    and $(L+1)\times K$) in $\mathcal I$. Since $w-L-1\ge L$ and $h-K-1\ge K$,
-    Lemma~\ref{thm:peps_arc_rectangle_complement} and
-    Lemma~\ref{thm:peps_arc_rectangle_injective} place $S^c\in\mathcal I$, and
-    (\ref{eq:peps_window_corner_complement}) of
-    Lemma~\ref{thm:peps_window_corner_geometry} then gives $R^c\in\mathcal I$.
+    Lemma~\ref{thm:peps_arc_rectangle_injective} covers $S$, the two rectangles $L\times(K+1)$ and $(L+1)\times K$ of $R$
+    and, with Lemma~\ref{thm:peps_arc_rectangle_complement}, $S^c$, as $w-L-1\ge L$ and $h-K-1\ge K$. For $R^c$ use
+    (\ref{eq:peps_window_corner_complement}) of Lemma~\ref{thm:peps_window_corner_geometry}.
 \end{proof}
 
 \begin{lemma}[Boundary edges of the corner regions]%
@@ -208,9 +204,8 @@
     $X$ satisfies $A_v=\lambda(X\cdot B)_v$ for all $v$, then $\lambda^{wh}=1$.
 \end{lemma}
 \begin{proof}\leanok
-    Injectivity of $A$ on $Q$ and $Q^c$ gives a nonzero state coefficient, and
-    since gauge action preserves the closed state while $A_v=\lambda(X\cdot B)_v$
-    scales it by $\lambda^{wh}$, equality of the states gives $\lambda^{wh}=1$.
+    As $A$ is injective on $Q$ and $Q^c$, the state is nonzero; $X$ preserves it and $\lambda$ multiplies it by
+    $\lambda^{wh}$.
 \end{proof}
 
 \begin{lemma}[Scalar normalization from injective windows and absorbed gauges]%

@@ -35,8 +35,8 @@ in~\cite{gap:arealaw2d_belt_replacement_template_scope}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:area_law_isolated_star_mono}
-    The bijection $\phi$ maps the endpoints of each elementary segment to those of the scaled square, so it preserves
-    adjacency in the run graphs (Definition~\ref{def:area_law_fan_runs}) and unions of triangles.
+    The bijection $\phi$ maps elementary segments to elementary segments, so it preserves the run graphs
+    (Definition~\ref{def:area_law_fan_runs}) and unions of triangles.
 \end{proof}
 A run with angle $225^\circ$ and its image $B$ for $\ell=3$, with the points of $T=B\cap\mathbb Z^2$ in blue:
 \begin{tnmath}
@@ -79,11 +79,9 @@ A run with angle $225^\circ$ and its image $B$ for $\ell=3$, with the points of 
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_run_template,thm:area_law_centered_fan_run_image}
-    Since $S$ is nonterminal, $u=2^m\ge S_*\ge1$ ($m\in\mathbb N$). By
-    Lemma~\ref{thm:area_law_centered_fan_run_image} with $\ell=m+1$, $B$ is a
-    fan run of the square of side $2u$ centered at the parent mark; applying
-    Lemma~\ref{thm:area_law_fan_run_template} with
-    $C_B/2\ge16C_{\mathrm{tpl}}$ gives $(s_0,n)=(2u,\lceil C_Bu\rceil)$.
+    As $S$ is nonterminal, $u=2^m\ge S_*\ge1$. By Lemma~\ref{thm:area_law_centered_fan_run_image} with
+    $\ell=m+1$, $B$ is a fan run of the square of side $2u$ centered at the parent mark. Apply
+    Lemma~\ref{thm:area_law_fan_run_template} with $C_B/2\ge16C_{\mathrm{tpl}}$.
 \end{proof}
 
 \begin{lemma}[The dilation count is small]

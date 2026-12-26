@@ -80,10 +80,8 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     native boundary basis.
 \end{lemma}
 \begin{proof}\leanok
-    By Definition~\ref{def:peps_czx_tensor}, the four physical qubits at each
-    $v\in R$ fix all four incident bond labels, uniquely determining the
-    incident-bond assignment in Definition~\ref{def:peps_open_region_contraction}
-    with weight $1$ when compatible with $\mu$ and $0$ otherwise.
+    By Definition~\ref{def:peps_czx_tensor} the qubits at $v\in R$ fix its bond labels, so
+    Definition~\ref{def:peps_open_region_contraction} has at most one term, of weight $1$.
 \end{proof}
 
 \begin{definition}[Plaquette-bit configurations]%
@@ -115,11 +113,9 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:czx_open_region_coefficients,thm:peps_open_region_cut}
-    Each site tensor evaluates to $1$ by Definition~\ref{def:czx_plaquette_witness},
-    and Lemma~\ref{thm:czx_open_region_coefficients} makes the complement
-    open-region weight vanish on every other boundary configuration.
-    Substituting into Lemma~\ref{thm:peps_open_region_cut}
-    isolates the single boundary term determined by $q$.
+    Each site tensor is $1$ by Definition~\ref{def:czx_plaquette_witness}, and by
+    Lemma~\ref{thm:czx_open_region_coefficients} only the term of $q$ remains in
+    Lemma~\ref{thm:peps_open_region_cut}.
 \end{proof}
 
 \begin{definition}[Crossing-bond symmetry]%
@@ -151,11 +147,9 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_czx_pull_through,thm:peps_region_physical_maps}
-    Applying Lemma~\ref{thm:peps_czx_pull_through} and
-    Lemma~\ref{thm:peps_region_physical_maps} inside the finite contraction,
-    each internal bond contributes $((-1)^{ab})^2=1$ while each $e\in\partial R$
-    contributes $(-1)^{a_eb_e}$; reindexing the incident-bond sum by simultaneous
-    bit flips gives (\ref{eq:czx_region_physical_pullthrough}).
+    In the contraction, Lemmas~\ref{thm:peps_czx_pull_through} and~\ref{thm:peps_region_physical_maps} give
+    $((-1)^{ab})^2=1$ at an internal bond and $(-1)^{a_eb_e}$ at $e\in\partial R$; flip all bits in the bond
+    sum.
 \end{proof}
 
 \begin{definition}[Simple dual boundary of a bounded rectangle]%

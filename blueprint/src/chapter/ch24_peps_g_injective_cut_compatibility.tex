@@ -31,16 +31,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_ginjective_cut_range,thm:peps_g_injective_left_inverse,thm:peps_regular_boundary_density}
-    The physical ranges agree on the first side by the cut-range
-    identity, and on the second side by applying the same identity
-    to the transposed coefficient matrices. Choose left inverses
-    $L$ and $M$ with $LT'=P_G$ and $MS'=P_G$, and set
-    $F=LT$, $K=MS$. Every vector in the range of $T$ is in the
-    range of $T'$. Since $T'P_G=T'$, this gives $T'LT=T$;
-    the second-side identity follows in the same way. Since
-    $LT$ and $MS$ take values in the invariant boundary, the
-    support identities hold. Injectivity of the target open maps
-    on that subspace proves uniqueness. Finally,
+    By Lemma~\ref{thm:peps_regular_ginjective_cut_range} the ranges of $T$ and $T'$ agree, and by transposition those of
+    $S$ and $S'$. Let $LT'=P_G$, $MS'=P_G$, $F=LT$ and $K=MS$, with values in the invariant boundary. Then $T'LT=T$, as
+    $T'P_G=T'$, and similarly $S'K=S$. Uniqueness holds because $T'$ and $S'$ are injective on that subspace. Finally,
     \begin{tnmath}
         \[ FK^{\mathsf T} = \tn{ L : up[heavy] & & M : up[heavy] \\ T : up & - : heavy & S : up } = \tn{ L : up[heavy] & & M : up[heavy] \\ T' : up & - : heavy & S' : up } = \tn{ P_G & P_G^{\mathsf T} } = \tn{ P_G }\,. \]
     \end{tnmath}

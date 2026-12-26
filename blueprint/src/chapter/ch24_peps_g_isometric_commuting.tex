@@ -36,21 +36,12 @@ range of $\mathcal{P}(A)$, which can always be arranged by a local isometry
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $L$ be a left inverse with $L\mathcal{P}(A)=\Pi_U$. Since
-    $\mathcal{P}(A)$ is onto, every physical vector is $\mathcal{P}(A)x$ with
-    $x$ invariant, $Ly$ is invariant and $\mathcal{P}(A)Ly=y$. For the first
-    claim let $W=\mathcal{P}(A)VL$. As $V$ commutes with $U_g$, it preserves
-    the invariant subspace and commutes with $\Pi_U$, so
-    $W\mathcal{P}(A)=\mathcal{P}(A)V\Pi_U=\mathcal{P}(A)\Pi_UV=\mathcal{P}(A)V$;
-    and for invariant $x,x'$,
-    $\langle W\mathcal{P}(A)x,W\mathcal{P}(A)x'\rangle
-        =c\langle Vx,Vx'\rangle=c\langle x,x'\rangle
-        =\langle\mathcal{P}(A)x,\mathcal{P}(A)x'\rangle$, so $W$ is unitary.
-    For the converse, $V=LW\mathcal{P}(A)$ satisfies $VU_g=V$ because
-    $\mathcal{P}(A)U_g=\mathcal{P}(A)$, and $U_gV=V$ because $V$ takes
-    invariant values; $\mathcal{P}(A)V=W\mathcal{P}(A)$ because
-    $\mathcal{P}(A)L$ is the identity, and the same computation as before
-    shows that $V$ preserves inner products of invariant vectors.
+    Let $L\mathcal{P}(A)=\Pi_U$. As $\mathcal{P}(A)$ is onto, $\mathcal{P}(A)L=\Id$, and $L$ has invariant values. As
+    $V$ commutes with $\Pi_U$, $W=\mathcal{P}(A)VL$ satisfies
+    $W\mathcal{P}(A)=\mathcal{P}(A)V\Pi_U=\mathcal{P}(A)\Pi_UV=\mathcal{P}(A)V$, and it is unitary, as for invariant $x,x'$, $\langle W\mathcal{P}(A)x,W\mathcal{P}(A)x'\rangle=c\langle Vx,Vx'\rangle=c\langle x,x'\rangle
+    =\langle\mathcal{P}(A)x,\mathcal{P}(A)x'\rangle$. Conversely, $V=LW\mathcal{P}(A)$ satisfies $VU_g=V$, as
+    $\mathcal{P}(A)U_g=\mathcal{P}(A)$; also $U_gV=V$ and $\mathcal{P}(A)V=W\mathcal{P}(A)$ by the two properties of $L$. The same
+    computation gives the inner products.
 \end{proof}
 
 The parent Hamiltonian of a $G$-isometric matrix product state has commuting
@@ -93,13 +84,10 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The entries satisfy
-    $\overline{\operatorname{tr}[A^{\tau}(A^{\sigma})^{\dagger}]}
-        =\operatorname{tr}[A^{\sigma}(A^{\tau})^{\dagger}]$. From
-    $\Gamma_{n}\Gamma_{n}^{\dagger}\Gamma_{n}=c\,\Gamma_{n}$ one gets
-    $P_{n}^{2}=c\,P_{n}$, and $P_{n}\Gamma_{n}X=c\,\Gamma_{n}X$ shows that the
-    range of $P_{n}$ is that of $\Gamma_{n}$. A Hermitian idempotent is the
-    orthogonal projector onto its range.
+    The matrix is Hermitian, as
+    $\overline{\operatorname{tr}[A^{\tau}(A^{\sigma})^{\dagger}]}=\operatorname{tr}[A^{\sigma}(A^{\tau})^{\dagger}]$.
+    The hypothesis gives $P_{n}^{2}=c\,P_{n}$ and $P_{n}\Gamma_{n}X=c\,\Gamma_{n}X$, so $P_{n}$ and $\Gamma_{n}$ have
+    the same range.
 \end{proof}
 
 \begin{definition}[The matrix tensor of a tensor on $\mathbb{C}\lbrack G\rbrack$]%
@@ -164,15 +152,10 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $C^{ij}=A^{i}A^{j}$ the map
-    $C^{-1}\ket{kl}=\mathcal{L}\ket{l}\,\mathcal{L}\ket{k}$ satisfies
-    $C^{-1}\mathcal{P}(C)=\sigma$, and $P'=\mathcal{P}(C)C^{-1}$. Since
-    $\mathcal{P}(C)\sigma=\mathcal{P}(C)$, the operator $P'$ fixes the range
-    $\mathcal{S}_{2}$ of $\mathcal{P}(C)$, which contains its own range. In the
-    example $\mathcal{L}$ is unique, with
-    $\mathcal{L}\ket{0}=(\mathbb{1}-L_{s})/2$ and
-    $\mathcal{L}\ket{1}=L_{s}/2$, so that $\bra{00}P'\ket{01}=-1/2$ and
-    $\bra{01}P'\ket{00}=0$.
+    For $C^{ij}=A^{i}A^{j}$ the map $C^{-1}\ket{kl}=\mathcal{L}\ket{l}\,\mathcal{L}\ket{k}$ satisfies
+    $C^{-1}\mathcal{P}(C)=\sigma$, and $P'=\mathcal{P}(C)C^{-1}$ fixes the range $\mathcal{S}_{2}$ of $\mathcal{P}(C)$,
+    as $\mathcal{P}(C)\sigma=\mathcal{P}(C)$. In the example necessarily $\mathcal{L}\ket{0}=(\mathbb{1}-L_{s})/2$ and
+    $\mathcal{L}\ket{1}=L_{s}/2$, so $\bra{00}P'\ket{01}=-1/2$ and $\bra{01}P'\ket{00}=0$.
 \end{proof}
 
 \begin{lemma}[Commuting parent Hamiltonians for $G$-isometric matrix product states]%
@@ -208,27 +191,19 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\mathcal{P}(A^{\dagger})\mathcal{P}(A)=c\,\sigma$. For an operator $N$
-    commuting with every $L_{g}$ this gives
-    $\sum_{b}\operatorname{tr}[A^{b}N]\,(A^{b})^{\dagger}=c\,N$, hence for every $M$
+    Let $\mathcal{P}(A^{\dagger})\mathcal{P}(A)=c\,\sigma$. For $N$ commuting with every $L_{g}$,
     \begin{tnmath}
         \[ \tn{ M : left=@m & A^\dagger : up=none, down, right=@m & \\ & A : left=@n & N : right=@n } = c\; \tn[trace]{ M & N }\,. \]
     \end{tnmath}
-    The matrices $A^{i}$ commute with
-    every $L_{g}$, and so do their adjoints since $L_{g}$ is unitary; so does
-    every product of them. The matrix entry of the first product is, with
-    $M=(A^{w_{0}})^{\dagger}A^{s_{0}}A^{s_{1}}$ and
-    $N=A^{s_{2}}(A^{w_{2}})^{\dagger}(A^{w_{1}})^{\dagger}$,
+    Products of the $A^{i}$ and their adjoints commute with the $L_{g}$. So
+    $M=(A^{w_{0}})^{\dagger}A^{s_{0}}A^{s_{1}}$ and $N=A^{s_{2}}(A^{w_{2}})^{\dagger}(A^{w_{1}})^{\dagger}$ give the
+    entries of the first product,
     \begin{tnmath}
         \[ \tn[rowgap=.7]{ ( & A : up=s_0 & - & A : up=s_1 & ) & & \\ & \bar A : down=w_0 & - & \bar A & & & \\ & & ( & A & - & A : up=s_2 & ) \\ & & & \bar A : down=w_1 & - & \bar A : down=w_2 & }
             = c\; \tn{ ( & A : up=s_0 & A : up=s_1 & A : up=s_2 & ) \\ & \bar A : down=w_0 & \bar A : down=w_1 & \bar A : down=w_2 & }\,, \]
     \end{tnmath}
-    and the second product is treated in the same way. The sum over $g$ in the twirl drops out because $N$
-    commutes with every $L_{g}$. By
-    Lemma~\ref{thm:peps_mps_g_isometric_local_terms} the local terms are
-    $\mathbb{1}-c_{2}^{-1}P_{2}$, so the two translated terms on three sites
-    commute; this commutation extends by translation to every three consecutive sites of a
-    ring of $N\geq 3$ sites, and terms with disjoint supports commute.
+    and the second is similar. Thus overlapping local terms $\mathbb{1}-c_{2}^{-1}P_{2}$
+    (Lemma~\ref{thm:peps_mps_g_isometric_local_terms}) commute.
 \end{proof}
 
 The dual quantum-double tensor below is $G$-isometric for its
@@ -313,18 +288,11 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_ambient_regional_constraint_projection}
-    When $s(e)=t(e)\in R$, (\ref{eq:peps_mg_flat}) gives
-    $k_{s(e)}^{-1}\alpha(e,0)=k_{s(e)}^{-1}\alpha(e,1)$, so left cancellation
-    yields $\alpha(e,0)=\alpha(e,1)$. By (\ref{eq:peps_mg_actions}),
-    $L_{v,g}$ and $R_{e,h}$ commute for all $v,e,g,h$, while distinct vertex
-    actions and distinct edge actions act on disjoint coordinates; hence all
-    $A_v$ and $B_e$ are pairwise commuting orthogonal projectors. Both
-    $L_{v,g}$ (via $k_w\mapsto g^{\delta_{w,v}}k_w$) and $R_{e,g}$ (by right
-    cancellation of $g^{-1}$) preserve (\ref{eq:peps_mg_flat}) on every region
-    $R$, so each diagonal projector $D_R$ commutes with every $A_v$, $B_e$, and
-    $D_S$. Therefore the factors in (\ref{eq:peps_mg_constraint}) are commuting
-    orthogonal projectors, giving $Q_R^2=Q_R=Q_R^*$, $Q_RQ_S=Q_SQ_R$, and the
-    joint fixed-point characterization.
+    On a self-loop (\ref{eq:peps_mg_flat}) gives $k_{s(e)}^{-1}\alpha(e,0)=k_{s(e)}^{-1}\alpha(e,1)$. By
+    (\ref{eq:peps_mg_actions}) $L_{v,g}$ and $R_{e,h}$ commute, and distinct vertices, or edges, act on disjoint coordinates,
+    so the $A_v$ and $B_e$ are commuting orthogonal projectors. As $L_{v,g}$ (via $k_w\mapsto g^{\delta_{w,v}}k_w$) and
+    $R_{e,g}$ (cancel $g^{-1}$) preserve (\ref{eq:peps_mg_flat}), the diagonal projectors $D_R$ commute with $A_v$, $B_e$ and
+    $D_S$. These are the factors in (\ref{eq:peps_mg_constraint}).
 \end{proof}
 
 \begin{definition}[Multigraph open-region contractions and canonical parent terms]%
@@ -371,35 +339,22 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_virtual_constraints_commute,thm:peps_projection_range_unique,thm:peps_regional_extension_algebra}
-    For~(1), expanding the product of sums over $\alpha_v$ at fixed internal
-    labels $\eta$ uses $A_vP_v=A_v$ at every $v\in R$. For~(2), collapsing the
-    identity bond deltas in~(\ref{eq:peps_open_bond_factor}) rewrites
-    $\Gamma_R(\alpha,\theta)=\sum_{\gamma\in G^{E_R}}\prod_{v\in R}
-        P_v(\alpha_v,\eta(\theta,\gamma)_v)$, where $\eta(\theta,\gamma)$ takes
-    value $\gamma_e$ on both ends of $e\in E_R$ and $\theta_p$ on boundary
-    endpoints. Left invariance of $P_v$, reindexing $\gamma_{e_0}\mapsto
-        \gamma_{e_0}g^{-1}$, and extracting the group shifts $q_v$ from nonzero
-    product terms show that every column of $\Gamma_R$ satisfies the three
-    conditions. Conversely, if $f$ satisfies them, averaging the identity
-    $(\bigotimes_{v\in R}P_v)f=f$ over right translations $r\in G^{E_R}$ gives
+    (1) is $A_vP_v=A_v$, expanded over $\alpha_v$. For~(2), by~(\ref{eq:peps_open_bond_factor})
+    $\Gamma_R(\alpha,\theta)=\sum_{\gamma\in G^{E_R}}\prod_{v\in R}P_v(\alpha_v,\eta(\theta,\gamma)_v)$, where
+    $\eta(\theta,\gamma)$ is $\gamma_e$ on both ends of $e\in E_R$ and $\theta_p$ on boundary endpoints, and invariance of the
+    $P_v$ gives the three conditions. Conversely, average $(\bigotimes_{v\in R}P_v)f=f$ over right translations:
     \begin{align}
         f(\alpha)
         =\frac{1}{|G|^{|E_R|}}\sum_{\beta}f(\beta)\sum_{r\in G^{E_R}}
         \prod_{v\in R}P_v(\alpha_v,(r\cdot\beta)_v).
         \label{eq:peps_mg_orbit_expansion}
     \end{align}
-    For each $\beta$ with $f(\beta)\neq 0$, flatness~(\ref{eq:peps_mg_flat})
-    supplies $k:R\to G$ with $\gamma^0_e=k_{s(e)}^{-1}\beta(e,0)=
-        k_{t(e)}^{-1}\beta(e,1)$ on $E_R$ and boundary values
-    $\theta^\beta_p=k_{v(p)}^{-1}\beta(p)$, so reindexing
-    $r_e\mapsto\gamma^0_e r_e$ and right-invariance of $P_v$ identify the inner
-    sum in~(\ref{eq:peps_mg_orbit_expansion}) with the column
-    $\Gamma_R\ket{\theta^\beta}$. For~(3), Lemma~\ref{thm:peps_regional_extension_algebra}
-    and Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute} show that
-    $\widehat{P_R^0}$ and $Q_R$ are orthogonal projectors with the same fixed
-    subspace, so Lemma~\ref{thm:peps_projection_range_unique} gives
-    $\widehat{P_R^0}=Q_R$, and Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute}
-    yields $[\widehat{P_R^0},\widehat{P_S^0}]=0$.
+    If $f(\beta)\neq 0$, flatness~(\ref{eq:peps_mg_flat}) gives $k:R\to G$ with
+    $\gamma^0_e=k_{s(e)}^{-1}\beta(e,0)=k_{t(e)}^{-1}\beta(e,1)$ on $E_R$. By $r_e\mapsto\gamma^0_e r_e$ the inner sum is
+    $\Gamma_R\ket{\theta^\beta}$, $\theta^\beta_p=k_{v(p)}^{-1}\beta(p)$.
+
+    For~(3), $\widehat{P_R^0}$ and $Q_R$ project onto the same vectors, and the $Q_R$ commute
+    (Lemmas~\ref{thm:peps_regional_extension_algebra} and~\ref{lem:peps_multigraph_virtual_constraints_commute}).
 \end{proof}
 
 \begin{theorem}[Commuting parent Hamiltonians of $G$-isometric PEPS on multigraphs]%
@@ -427,26 +382,16 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_gram,thm:peps_nonzero_site_images,lem:peps_multigraph_canonical_range,thm:peps_scaled_partial_isometry_projector_transport,thm:peps_projection_range_unique,thm:peps_product_transport_commutation,thm:peps_regional_extension_algebra}
-    Orthogonality of $h_R(a)=I-\Pi_{\mathcal{S}_R(a)}$ follows from
-    Definition~\ref{def:peps_coordinate_projector}. By
-    Lemma~\ref{thm:peps_regular_site_gram}, each site satisfies
-    $A_v^*A_v=c_vP_v$ with $c_v>0$; setting $L_v=c_v^{-1}A_v^*$ and
-    $J_v=A_vL_v$ gives $L_vA_v=P_v$, $J_vA_v=A_v$, and $J_v^2=J_v=J_v^*\neq 0$
-    (since $P_v\neq 0$ by Lemma~\ref{thm:peps_nonzero_site_images}). For each
-    region $T\subseteq V$, Lemma~\ref{lem:peps_multigraph_canonical_range}
-    gives $A_T\Gamma_T=M_T(a)$, hence $J_T\Pi_{\mathcal{S}_T(a)}=
-        \Pi_{\mathcal{S}_T(a)}$ and
-    $A_T^*A_T=c_TE_T$ with $c_T=\prod_{v\in T}c_v>0$ and
-    $E_T=\bigotimes_{v\in T}P_v$ satisfying $E_TP_T^0=P_T^0=P_T^0E_T$. By
-    Lemma~\ref{thm:peps_scaled_partial_isometry_projector_transport} and
-    Lemma~\ref{thm:peps_projection_range_unique},
-    $\Pi_{\mathcal{S}_T(a)}=c_T^{-1}A_TP_T^0A_T^*$ and
-    $\Pi_{\mathcal{S}_T(a)}A_T=A_TP_T^0$. Combined with
-    $[\widehat{P_R^0},\widehat{P_S^0}]=0$ from
-    Lemma~\ref{lem:peps_multigraph_canonical_range},
-    Lemma~\ref{thm:peps_product_transport_commutation} yields the first
-    commutator in~(\ref{eq:peps_mg_parent_commute}), and
-    $\widehat{h_R(a)}=I-\widehat{\Pi_{\mathcal{S}_R(a)}}$ yields the second.
+    $h_R(a)$ is an orthogonal projector by Definition~\ref{def:peps_coordinate_projector}. By
+    Lemma~\ref{thm:peps_regular_site_gram}, $A_v^*A_v=c_vP_v$ with $c_v>0$. For $L_v=c_v^{-1}A_v^*$ and $J_v=A_vL_v$,
+    $L_vA_v=P_v$, $J_vA_v=A_v$ and $J_v^2=J_v=J_v^*\neq 0$ (Lemma~\ref{thm:peps_nonzero_site_images}). By
+    Lemma~\ref{lem:peps_multigraph_canonical_range}, $A_T\Gamma_T=M_T(a)$, hence
+    $J_T\Pi_{\mathcal{S}_T(a)}=\Pi_{\mathcal{S}_T(a)}$ and $A_T^*A_T=c_TE_T$ with $c_T=\prod_{v\in T}c_v>0$,
+    $E_T=\bigotimes_{v\in T}P_v$ and $E_TP_T^0=P_T^0=P_T^0E_T$. By
+    Lemmas~\ref{thm:peps_scaled_partial_isometry_projector_transport} and~\ref{thm:peps_projection_range_unique},
+    $\Pi_{\mathcal{S}_T(a)}=c_T^{-1}A_TP_T^0A_T^*$ and $\Pi_{\mathcal{S}_T(a)}A_T=A_TP_T^0$. As
+    $[\widehat{P_R^0},\widehat{P_S^0}]=0$, Lemma~\ref{thm:peps_product_transport_commutation}
+    gives~(\ref{eq:peps_mg_parent_commute}).
 \end{proof}
 
 \begin{lemma}[Two commuting terms with a moving common kernel]%
@@ -466,8 +411,7 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     $\ket{00}+\ket{11}$ \cite[Section~III.C]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    Both matrices preserve the parity. On the odd subspace $h_z$ is the identity, and on
-    the even one it vanishes, so they commute. The even part of $h_x(\theta)$ is
+    Both preserve the parity, and $h_z$ is $1$ on the odd and $0$ on the even subspace. The even part of $h_x(\theta)$ is
     $\tfrac12\ket{w}\bra{w}$ with $w=\theta^2\ket{00}-\ket{11}$.
 \end{proof}
 
@@ -492,9 +436,8 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     maximally entangled pairs \cite[Section~III.C]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    A product of four entries of $K$ is nonzero only if all bond labels agree with the
-    four sites. Two vectors of the same norm are related by a unitary. The ranks are
-    $q\operatorname{rank}\mathcal P$ at most and $q^2\operatorname{rank}\mathcal P$.
+    A product of four entries of $K$ is nonzero only if all labels agree, and vectors of equal norm are related by a
+    unitary. The first rank is at most $q\operatorname{rank}\mathcal P$, the second equals $q^2\operatorname{rank}\mathcal P$.
 \end{proof}
 
 \begin{corollary}[Commuting parent Hamiltonians on all positive-period square tori]%
@@ -514,16 +457,9 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_multigraph_isometric_parents_commute}
-    At each site $v$, let $e_v:G^{\operatorname{Inc}(v)}\xrightarrow{\sim}G^4$ be
-    the four-incidence bijection of Definition~\ref{def:peps_dual_collar}, and
-    define the coordinate pullback $\Phi_v(x)(c)=x(e_v^{-1}(c))$ on
-    $\mathbb{C}^{G^{\operatorname{Inc}(v)}}\xrightarrow{\sim}\mathbb{C}^{G^4}$.
-    Because $e_v$ commutes with diagonal left multiplication by $g^{-1}$, the
-    map $\Phi_v$ intertwines the multigraph regular leg action
-    $\rho_{\mathrm{mg}}$ with the left-regular four-leg action $\rho_4$ of
-    Definition~\ref{def:peps_torus_regular_coordinates}, factors the multigraph
-    site map as $A_v^{\mathrm{mg}}=A_v\circ\Phi_v$, and preserves the Euclidean
-    inner product:
+    Let $e_v$ be the bijection of Definition~\ref{def:peps_dual_collar} and $\Phi_v(x)(c)=x(e_v^{-1}(c))$. As $e_v$
+    commutes with left multiplication by $g^{-1}$, $\Phi_v$ intertwines $\rho_{\mathrm{mg}}$ with the action $\rho_4$ of
+    Definition~\ref{def:peps_torus_regular_coordinates}:
     \begin{align}
         \Phi_v\bigl(\rho_{\mathrm{mg}}(g)x\bigr)
          & =\rho_4(g)\Phi_v(x), &
@@ -531,14 +467,9 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
          & =\langle x,y\rangle.
         \label{eq:peps_torus_multigraph_intertwine}
     \end{align}
-    For invariant vectors $x,y$, (\ref{eq:peps_torus_multigraph_intertwine})
-    gives
-    $\langle A_v^{\mathrm{mg}}x,A_v^{\mathrm{mg}}y\rangle
-        =\langle A_v\Phi_v(x),A_v\Phi_v(y)\rangle
-        =c_v\langle\Phi_v(x),\Phi_v(y)\rangle=c_v\langle x,y\rangle$,
-    transporting regular $G$-isometry to every site of the labelled torus
-    multigraph. Theorem~\ref{thm:peps_multigraph_isometric_parents_commute}
-    then applies.
+    So $A_v^{\mathrm{mg}}=A_v\circ\Phi_v$ satisfies, for invariant $x,y$,
+    $\langle A_v^{\mathrm{mg}}x,A_v^{\mathrm{mg}}y\rangle=c_v\langle\Phi_v(x),\Phi_v(y)\rangle=c_v\langle x,y\rangle$. Use
+    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute}.
 \end{proof}
 
 \begin{corollary}[Commuting parent Hamiltonians on all positive-period cycle multigraphs]%
@@ -559,17 +490,13 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{def:peps_torus_regular_coordinates,thm:peps_multigraph_isometric_parents_commute}
-    At each site $v\in\mathbb{Z}_N$, identifying the two incident endpoints
-    $((v-1,1),(v,0))$ with $G\times G$ and mapping $x$ to the operator
-    $\Phi(x)\in\operatorname{End}(\mathbb{C}[G])$ with matrix entries
-    $\Phi(x)_{\beta,\alpha}=x(\alpha,\beta)$ intertwines the two-leg regular
-    action with $X\mapsto L_gXL_g^{-1}$ and equates the multigraph site map
-    with $\mathcal{P}(A)\circ\Phi$. For invariant $y$,
+    Identify the endpoints $((v-1,1),(v,0))$ with $G\times G$ and $x$ with the operator $\Phi(x)$ on $\mathbb{C}[G]$,
+    $\Phi(x)_{\beta,\alpha}=x(\alpha,\beta)$. The action becomes $X\mapsto L_gXL_g^{-1}$ and the site map
+    $\mathcal{P}(A)\circ\Phi$. For invariant $y$,
     $\langle\mathcal{P}(A)\Phi(x),\mathcal{P}(A)\Phi(y)\rangle
-        =\operatorname{tr}[\Phi(x)^\dagger\mathcal{P}(A^\dagger)\mathcal{P}(A)\Phi(y)]
-        =c\operatorname{tr}[\Phi(x)^\dagger\Phi(y)]=c\langle x,y\rangle$,
-    so the induced site tensor is regular $G$-isometric and
-    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute} applies.
+    =\operatorname{tr}[\Phi(x)^\dagger\mathcal{P}(A^\dagger)\mathcal{P}(A)\Phi(y)]
+    =c\operatorname{tr}[\Phi(x)^\dagger\Phi(y)]=c\langle x,y\rangle$; use
+    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute}.
 \end{proof}
 
 \begin{lemma}[Double-bond trace-contraction identity]%
@@ -611,23 +538,15 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_isometric_local_terms,thm:peps_mps_g_isometric_commuting,lem:peps_mps_trace_contraction}
-    The cases $N=0,1$ are immediate and $N\geq 3$ is
-    Lemma~\ref{thm:peps_mps_g_isometric_commuting}. For $N=2$, the two ring
-    terms are $h=\mathbb{1}-c_2^{-1}P_2$ and $ShS$ where $S$ swaps the two
-    sites, so it suffices that $[P_2,SP_2S]=0$. Using the single-site trace
-    pairing of Lemma~\ref{thm:peps_mps_g_isometric_commuting} on the inner sum
-    over $b$ and Lemma~\ref{lem:peps_mps_trace_contraction} on the outer sum
-    over $a$ gives, for any $(u_0,u_1,v_0,v_1)$,
+    For $N\le1$ there is at most one term, and for $N\geq 3$ this is Lemma~\ref{thm:peps_mps_g_isometric_commuting}. For $N=2$ let $S$ swap the sites; the terms are
+    $h=\mathbb{1}-c_2^{-1}P_2$ and $ShS$, so we need $[P_2,SP_2S]=0$. The trace pairing of the same lemma over $b$ and
+    Lemma~\ref{lem:peps_mps_trace_contraction} over $a$ give
     \begin{tnmath}
         \begin{equation} \tn{ ( & A : up=u_0 & A : up=u_1 & ) \\ & \bar A & \bar A & \\ & \times & & \\ ( & A & A & ) \\ & \bar A : down=v_1 & \bar A : down=v_0 & }
             = \frac{c^2}{|G|}\sum_{g\in G}\; \tn[trace]{ A : up=u_0 & A : up=u_1 & L_g^{-1} }\;\; \tn[trace]{ A^\dagger : up=v_0 & A^\dagger : up=v_1 & L_g }\,. \label{eq:peps_mps_two_site_double_sum} \end{equation}
     \end{tnmath}
-    Because each $A^i$ and $(A^i)^\dagger$ commutes with every $L_g$,
-    cyclicity of the trace makes the right-hand side
-    of~(\ref{eq:peps_mps_two_site_double_sum}) symmetric under simultaneous
-    exchange $(u_0,u_1)\leftrightarrow(u_1,u_0)$ and
-    $(v_0,v_1)\leftrightarrow(v_1,v_0)$, which equates the matrix entries of
-    $P_2(SP_2S)$ and $(SP_2S)P_2$.
+    $A^i$ and $(A^i)^\dagger$ commute with every $L_g$, so the exchange $(u_0,u_1)\leftrightarrow(u_1,u_0)$,
+    $(v_0,v_1)\leftrightarrow(v_1,v_0)$ preserves the right side, and $P_2(SP_2S)=(SP_2S)P_2$.
 \end{proof}
 
 The regular representation cannot be replaced by an arbitrary representation
@@ -657,15 +576,10 @@ that contains every irreducible representation, as asserted in
     never commute.
 \end{theorem}
 \begin{proof}\leanok
-    Suppose that the terms $h_p,h_q$ commute. If $h_qv=0$ and $w$ is the
-    orthogonal projection of $v$ onto $\ker h_p$, then $h_ph_q^2w=0$, so
-    $\|h_qw\|^2=\langle h_q^2w,w\rangle=\langle h_q^2w,v\rangle=0$. Fix the
-    outer bonds as in \cite{gap:spc11_unequal_multiplicity_parent_commutation}
-    and the three inner bonds of $p$ that do not belong to $q$ in the even
-    sector, and let $v$ be the sum of the allowed configurations. The
-    projection $w$ takes the values $D_0/(D_0^4+D_1^4)$ and
-    $D_1/(D_0^3D_1+D_1^3D_0)$ on two configurations on which every vector of
-    $\ker h_q$ takes equal values. Hence $D_0^2D_1^2=D_1^4$ and $D_0=D_1$.
+    If $h_p$ and $h_q$ commute, the projection $w$ of $v\in\ker h_q$ onto $\ker h_p$ stays in $\ker h_q$. Let $v$ sum the allowed
+    configurations with the outer bonds of \cite{gap:spc11_unequal_multiplicity_parent_commutation} and even inner bonds of
+    $p$ outside $q$. Two entries of $w$ that agree on $\ker h_q$ are $D_0/(D_0^4+D_1^4)$ and $D_1/(D_0^3D_1+D_1^3D_0)$, so
+    $D_0^2D_1^2=D_1^4$ and $D_0=D_1$.
 \end{proof}
 
 \subsection{The gap near commuting parent Hamiltonians}
@@ -727,10 +641,8 @@ that contains every irreducible representation, as asserted in
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_anticommutator_gap}
-    A plaquette has four direct and four diagonal neighbours, with which it
-    shares two sites and one site. All other terms commute with it, so their
-    products are positive. The row sums of
-    Lemma~\ref{lem:peps_anticommutator_gap} are
+    A plaquette shares two sites with four direct and one with four diagonal neighbours; its products with other terms are
+    positive, as these commute with it. The row sums of Lemma~\ref{lem:peps_anticommutator_gap} are
     $\tfrac48(1-\Delta_a)+\tfrac48(1-\Delta_d)=1-(\Delta_a+\Delta_d)/2$.
 \end{proof}
 
@@ -755,21 +667,19 @@ that contains every irreducible representation, as asserted in
     \cite[Appendix~E]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    Let $A,B,C$ be the products of $T$ over the sites of $h$ only, the common
-    sites, and the sites of $k$ only, let $S=ABC$ and $\Theta=B^2-1\ge0$. Then
+    Let $A,B,C$ be the products of $T$ over the sites of $h$ only, of both, and of $k$ only, $S=ABC$ and
+    $\Theta=B^2-1\ge0$. Then
     \begin{tnmath}
         \[ h'k' = \tn{ A & B & | \\ h : wide=2 & & | \\ A & B & | \\ | & B & C \\ | & k : wide=2 & \\ | & B & C }
             = \tn{ A & B & C \\ h : wide=2 & & | \\ | & B^2 & | \\ | & k : wide=2 & \\ A & B & C } = S\,hB^2k\,S\,. \]
     \end{tnmath}
-    Since $h\Theta h\le(\mu^b-1)h$, and likewise for $k$,
+    As $h\Theta h\le(\mu^b-1)h$, and likewise for $k$,
     \begin{align}
         hB^2k+kB^2h+(c+\mu^b-1)(h+k)
         \ge(h+k)\Theta(h+k)\ge0.
         \notag
     \end{align}
-    Conjugating by $S$ and using $ShS\le\mu^ah'$ and $SkS\le\mu^ak'$, which
-    follow from $C^2\le\mu^a$ and $A^2\le\mu^a$, gives the claim. The last
-    inequality follows from $(AB)^2\ge1$.
+    Conjugate by $S$ and use $ShS\le\mu^ah'$ and $SkS\le\mu^ak'$, from $C^2,A^2\le\mu^a$. Finally $(AB)^2\ge1$.
 \end{proof}
 
 \begin{theorem}[PEPS near a commuting point are gapped]%
@@ -806,14 +716,8 @@ that contains every irreducible representation, as asserted in
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_torus_plaquette_gap,lem:peps_anticommutator_deformation,thm:peps_deformed_region_interaction}
-    From $r\le Q\le1$ follows $1\le Q^{-2}\le\mu$. Apply
-    Lemma~\ref{lem:peps_anticommutator_deformation} with
-    $c=(1-\Delta_a)/8$, $a=b=2$ to direct neighbours, and with
-    $c=(1-\Delta_d)/8$, $a=3$, $b=1$ to diagonal neighbours, and then
-    Theorem~\ref{thm:peps_torus_plaquette_gap}. Commuting projections satisfy
-    (\ref{eq:peps_plaquette_anticommutator}) with $\Delta_a=\Delta_d=1$. With
-    $x=r^2$ the bound is $x^{-4}(x^4+4x^2+4x-8)$, which is positive for
-    $r\ge0.967$. Finally $r\le Q_\gamma\le1$ for all $\gamma$, and the deformed
-    terms are parent interactions of the deformed PEPS by
-    Theorem~\ref{thm:peps_deformed_region_interaction}.
+    As $1\le Q^{-2}\le\mu$, use Lemma~\ref{lem:peps_anticommutator_deformation} with $c=(1-\Delta_a)/8$, $a=b=2$ for direct
+    and $c=(1-\Delta_d)/8$, $a=3$, $b=1$ for diagonal neighbours, and Theorem~\ref{thm:peps_torus_plaquette_gap}. Commuting
+    projections have $\Delta_a=\Delta_d=1$, and with $x=r^2$ the bound is $x^{-4}(x^4+4x^2+4x-8)$, positive for $r\ge0.967$.
+    Finally $r\le Q_\gamma\le1$, and Theorem~\ref{thm:peps_deformed_region_interaction} identifies the deformed terms.
 \end{proof}

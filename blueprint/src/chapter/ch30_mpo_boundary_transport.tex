@@ -112,16 +112,10 @@ $\Gamma_N(Y)$ of the MPS ground space.
     map $b:\MN{\chi D}\to\MN{D}$ satisfying
     $\psi^N_{T\cdot A,C}=\psi^N_{A,b(C)}$ for every $C$ and $N\geq1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_stack}
-    Matrix units on a product bond space have the form $E_{ij}\otimes E_{kl}$.
-    Choosing an output boundary for each such matrix simultaneously for all
-    lengths and extending linearly over this basis defines a linear map $b$
-    whose boundary contractions satisfy the stated identities by linearity.
-    Conversely, evaluating $b$ on $X\otimes Y$ in
-    (\ref{eq:glm_boundary_stack}) or (\ref{eq:glm_boundary_action}) recovers
-    closedness or compatibility.
+    Choose for each matrix unit $E_{ij}\otimes E_{kl}$ one output boundary for all lengths and extend linearly.
+    Conversely, evaluate $b$ on $X\otimes Y$ in (\ref{eq:glm_boundary_stack}) or (\ref{eq:glm_boundary_action}).
 \end{proof}
 
 \begin{definition}[Exact biorthogonal decomposition]
@@ -177,17 +171,14 @@ $\Gamma_N(Y)$ of the MPS ground space.
     that is, $O^N_{P,X}O^N_{Q,Y}=\sum_c O^N_{T_c,V_c(X\otimes Y)W_c}$ and
     $O^N_{T,X}\psi^N_{A,Y}=\sum_c\psi^N_{B_c,V_c(X\otimes Y)W_c}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_stack}
-    By (\ref{eq:glm_boundary_biorthogonal}) the unequal labels between two reconstructed letters drop out,
-        \begin{tnmath}
+    By (\ref{eq:glm_boundary_biorthogonal}) unequal labels drop out,
+    \begin{tnmath}
             \[ \tn{ B & B } = \sum_{c,b}\, \tn{ W_c & A_c & V_c & W_b & A_b & V_b } = \sum_c\, \tn{ W_c & A_c & A_c & V_c }, \]
         \end{tnmath}
-    and induction gives every nonempty word. Closing it with $X$ and moving $W_c$
-    around the ring gives the second identity.
-    For $B=PQ$ and $B=T\cdot A$, (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}) turn this into the
-    operator and state decompositions.
+    and so on for every word. Close with $X$ and move $W_c$ around the ring. For $B=PQ$ and $B=T\cdot A$ use
+    (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}).
 \end{proof}
 
 \begin{lemma}[Closedness from copies of one target]

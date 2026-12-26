@@ -48,10 +48,8 @@ midpoint halves; see \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_indices,thm:area_law_layer_pairwise_disjoint,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales}
-    If $k=h$, the unique cell-index criterion implies that any common
-    point would give $z=w$. If $k\ne h$, the two fine cells belong to
-    the disjoint half-open layers $D_k$ and $D_h$, since
-    $\ell_k\le k$ and $\ell_h\le h$.
+    If $k=h$, a common point has a unique cell index. If $k\ne h$, the cells lie in the disjoint layers $D_k$ and
+    $D_h$, as $\ell_k\le k$ and $\ell_h\le h$.
 \end{proof}
 
 \begin{lemma}[Positive-length contact between fine cells]
@@ -81,18 +79,8 @@ midpoint halves; see \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fine_cells_disjoint,thm:area_law_fine_cell_containment,thm:area_law_local_layer_indices,thm:area_law_adjacent_fine_meshes,thm:area_law_dyadic_closures,def:area_law_dyadic_cell_side}
-    A common point belongs to both closed layers. The nearby-layer
-    estimate gives $h\le k+1$ and $k\le h+1$, so the fine exponents
-    differ by at most one. Order the cells by their fine exponents.
-    In units of the smaller side, translate the larger cell's lower
-    corner to the origin. The two half-open cells are then
-    $\lbrack a,a+1)\times\lbrack b,b+1)$ and $\lbrack 0,m)^2$, where $a,b$ are integers
-    and $m\in\{1,2\}$.
-
-    Closed contact gives $-1\le a,b\le m$. Disjointness excludes
-    $0\le a,b<m$, and two distinct common points exclude the case
-    where both coordinates lie in $\{-1,m\}$. Thus one coordinate
-    equals $-1$ or $m$, while the other is an integer in $\lbrack 0,m)$.
-    So the common set is a whole side of the smaller square, and the whole opposite side of the larger one if $m=1$, a half of
-    it if $m=2$. Swapping the two cells gives the third alternative.
+    By the nearby-layer estimate $|h-k|\le1$, and the fine exponents differ by at most one. In units of the smaller side the
+    cells are $\lbrack a,a+1)\times\lbrack b,b+1)$ and $\lbrack 0,m)^2$, $a,b\in\mathbb Z$, $m\in\{1,2\}$. They are disjoint
+    with two common boundary points, so one of $a,b$ is $-1$ or $m$, the other in $\lbrack 0,m)$: they share a side of the
+    smaller square, which is half a side of the larger if $m=2$.
 \end{proof}

@@ -76,24 +76,18 @@ weak-Hopf representation
               whenever $E^{\mathrm{act}}_n(P)=P$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_wha_integral_normalization,def:glm_wha_average}
-    Isometry $J^\dagger J=I$ gives
-    $(J\phi(x)J^\dagger)(J\phi(y)J^\dagger)=J\phi(xy)J^\dagger$,
-    $(J\phi(x)J^\dagger)^\dagger=J\phi(x^*)J^\dagger$, and
-    $\phi_{\mathrm{enl}}(1)=JJ^\dagger$. Expanding the dual coordinate
+    As $J^\dagger J=I$, $(J\phi(x)J^\dagger)(J\phi(y)J^\dagger)=J\phi(xy)J^\dagger$,
+    $(J\phi(x)J^\dagger)^\dagger=J\phi(x^*)J^\dagger$ and $\phi_{\mathrm{enl}}(1)=JJ^\dagger$. The
     functionals $f^{\mathrm{enl}}_{ij}(x)=(J\phi(x)J^\dagger)_{ij}
-        =\sum_{p,q}J_{ip}\overline{J_{jq}}f^{\mathrm{act}}_{pq}(x)$ by
-    linearity of $\psi$ gives~(2), and (3) follows site by site.
-    In the integral average (4), a term $a\otimes b$ of
-    $\Omega_{(1)}\otimes T_\Omega(\Omega_{(2)})$ is, for $n=2$,
+    =\sum_{p,q}J_{ip}\overline{J_{jq}}f^{\mathrm{act}}_{pq}(x)$ give~(2) and~(3). In~(4), a term
+    $a\otimes b$ of $\Omega_{(1)}\otimes T_\Omega(\Omega_{(2)})$ is, for $n=2$,
     \begin{tnmath}
         \[ \tn{ J & J \\ \rho_2(a) & \\ J^\dagger & J^\dagger \\ J & J \\ P & \\ J^\dagger & J^\dagger \\ J & J \\ \rho_2(b) & \\ J^\dagger & J^\dagger }
             = \tn{ J & J \\ \rho_2(a) & \\ P & \\ \rho_2(b) & \\ J^\dagger & J^\dagger }. \]
     \end{tnmath}
-    With $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$, (5) is~(4) and
-    $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ of
-    Definition~\ref{def:glm_wha_average}.
+    For $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$, (5) is~(4) and
+    $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ of Definition~\ref{def:glm_wha_average}.
 \end{proof}
 

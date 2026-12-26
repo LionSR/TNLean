@@ -70,25 +70,18 @@ labels.
         \[ \tn{ h'(\gamma) & } = \tn{ U_1 & U_1 \\ \widetilde h'(1{-}\gamma) & \\ U_1^{-1} & U_1^{-1} }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_phase_boundary}
-    On each of the four physical summands, an endpoint letter stays in its
-    corresponding virtual corner after both labels are exchanged, while a
-    rectangular matrix unit keeps its row and column indices. Exchanging
-    the two diagonal weights replaces $\gamma$ by $1-\gamma$.
-    The gauge transformations $s_x$ cancel in the joint boundary trace,
+    Exchanging both labels keeps endpoint letters in their virtual corners and the indices of rectangular matrix
+    units; exchanging the weights replaces $\gamma$ by $1-\gamma$. The $s_x$ cancel,
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ U_1 & & U_1 & \\ \widetilde C_x & \widetilde W_x(1{-}\gamma) & \widetilde C_x & \Phi_xX_x : matrix, red }
             &= \tn[trace]{ s_x & C_x & W_x(\gamma) & C_x & X_x & s_x^{-1} } \\
-            &= \tn[trace]{ C_x & W_x(\gamma) & C_x & X_x }.
+            &= \tn[trace]{ C_x & W_x(\gamma) & C_x & X_x }
         \end{align*}
     \end{tnmath}
-    Every reversed virtual
-    boundary is $\Phi_xX_x$ for a unique $X_x$, which proves the support
-    equality. Orthogonal projection onto an isometric image is conjugated
-    by the same isometry, giving the parent interaction identity.
+    and $X\mapsto(\Phi_xX_x)_x$ is bijective, so supports and projections are conjugate.
 \end{proof}
 
 \begin{lemma}[Conjugation of the periodic Hamiltonian and component vectors]
@@ -110,14 +103,10 @@ labels.
     The same identity holds for an arbitrary common linear combination
     of the component vectors, with its coefficient vector unchanged.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_endpoint_swap_support}
-    Relabeling physical letters commutes with restriction to each cyclic
-    window and with extension by the spectator identity. It therefore
-    conjugates every translated interaction, both oriented ones when $N=2$.
-    For a component MPS the gauge transformations $s_x$ cancel, also for the
-    empty word:
+    Relabeling commutes with restriction to cyclic windows, so it conjugates every translated interaction, both
+    oriented ones when $N=2$. The $s_x$ cancel, also for the empty word:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ U_1 & \cdots & U_1 \\ \widetilde A_x(1{-}\gamma) & \cdots & \widetilde A_x(1{-}\gamma) }
@@ -154,13 +143,8 @@ labels.
         \label{eq:mpo_joint_both_periodic_gap}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_endpoint_swap_periodic, thm:mpo_joint_periodic_gap}
-    For the reversed pair $(A_1,A_0)$, Lemma~\ref{thm:mpo_joint_periodic_gap}
-    requires positive dimensions $D_1^x$.
-    The unitary $U_N$ sends its kernel to the original one, its component span
-    to that in (\ref{eq:mpo_joint_right_periodic_kernel}), and the complement of
-    the kernel to the complement, with the same norms. So its gap bound is one
-    at $\gamma=1$. At both endpoints take $\delta_*=\min(\delta_0,\delta_1)$.
+    Apply Lemma~\ref{thm:mpo_joint_periodic_gap} to $(A_1,A_0)$, as $D_1^x>0$. The unitary $U_N$ carries kernel,
+    component span and gap to $\gamma=1$. For both endpoints $\delta_*=\min(\delta_0,\delta_1)$.
 \end{proof}

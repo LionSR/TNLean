@@ -27,12 +27,9 @@
         \label{eq:independent_family_improvement}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:independent_physical_dg_word_family}
-    Take words of length one in the preceding theorem. Their image sum
-    is the original family image sum. Extend this family by zero to
-    exactly $D^2$ operators, preserving the image subspace.
+    Take words of length one in the preceding theorem and add zeros up to $D^2$ operators.
 \end{proof}
 
 \begin{lemma}[The squared filter error]
@@ -132,18 +129,12 @@
     The normalization and the independent parameter choice are recorded in
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ld_unif_fixed_cut,lem:spectral_gap_window,lem:low_density_rate_in_gap}
-    Put $\eta=v=g/2$. Since $\mu$ is an eigenvalue and every eigenvalue is
-    $\mu$ or at least $\mu+\gamma$, $\mu$ is the least eigenvalue, and by
-    Lemma~\ref{lem:spectral_gap_window} the low-energy spans $G(0)$ and $G(\eta)$
-    of Lemma~\ref{lem:ld_unif_fixed_cut} both equal $G$. The two distinct
-    eigenvalues force $q\ge2$. Apply Lemma~\ref{lem:ld_unif_fixed_cut} with
-    window $\eta$ and deficit $v$. Its accuracy parameter is at most $2a$, and
-    Lemma~\ref{lem:low_density_rate_in_gap} bounds its rate by a fixed multiple of
-    the rate in (\ref{eq:physical_sharp_log_rank}). The source proves Theorem~4.9
-    directly; this proof derives it from the low-density theorem instead.
+    Put $\eta=v=g/2$. As $\mu$ is the least eigenvalue, $G(0)=G(\eta)=G$ by
+    Lemma~\ref{lem:spectral_gap_window}. As $q\ge2$, apply Lemma~\ref{lem:ld_unif_fixed_cut} with window $\eta$ and
+    deficit $v$. Its accuracy parameter is at most $2a$; use Lemma~\ref{lem:low_density_rate_in_gap}. The source
+    proves Theorem~4.9 directly.
 \end{proof}
 
 \begin{lemma}[Low-energy spans inside a spectral gap]
@@ -216,22 +207,15 @@
     witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} with the capped
     gap $g$; Section~\ref{sec:physical_dg_large_gap} replaces $g$ by $\gamma$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ld_unif_single_vector,lem:spectral_gap_window,lem:low_density_rate_in_gap}
-    The spectral assumptions imply $q\ge2$. Put $\eta=v=g/2$. By
-    Lemma~\ref{lem:spectral_gap_window} the low-energy spans $G(0)$ and $G(\eta)$
-    both equal $G$. Apply Theorem~\ref{thm:ld_unif_single_vector} at window $\eta$,
-    deficit $v$ and accuracy $\delta^2$. Its logarithmic accuracy variables are at
-    most $2a$ and $2b$, so Lemma~\ref{lem:low_density_rate_in_gap} turns its bounds
-    on $B_s$ and $B_g$ into (\ref{eq:physical_dg_designated_bonds}). The resulting
-    unit open-boundary matrix product state $\Phi$ has
-    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$ and
-    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$. Hence $\|\Phi-\psi\|\le\delta$, and
-    the pure-state trace-distance bound gives
-    $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\|\Phi-\psi\|\le\delta$.
-    The source proves Theorem~4.9 directly; this proof derives it from the
-    low-density theorem instead.
+    Put $\eta=v=g/2$, so that $G(0)=G(\eta)=G$ by Lemma~\ref{lem:spectral_gap_window}. As $q\ge2$, apply
+    Theorem~\ref{thm:ld_unif_single_vector} at window $\eta$, deficit $v$ and accuracy $\delta^2$. Its variables
+    are at most $2a$ and $2b$, so Lemma~\ref{lem:low_density_rate_in_gap} gives
+    (\ref{eq:physical_dg_designated_bonds}). Then
+    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$, $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$ and
+    $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\|\Phi-\psi\|\le\delta$. The source proves
+    Theorem~4.9 directly.
 \end{proof}
 
 \begin{theorem}[One normalized matrix product state at all cuts]
@@ -261,17 +245,11 @@
     explicit logarithmic factors; for larger gaps see
     \cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_dg_designated_mps_approximation,lem:sharp_log_rank_rate}
-    Apply Theorem~\ref{thm:physical_dg_designated_mps_approximation} at any
-    cut and take $B=B_g$. The state has the required bond dimension, overlap
-    and distance, and $\log B\le K_1F(b')$, where
-    $F(x)=\bigl(u^3/g+g^{-1/4}x^{3/4}u\bigr)(1+\log x)$ and
-    $b'=16+\log(1/g)+\log\bigl(64(N+1)/\delta\bigr)=b+\log4$.
-    Since $b\ge16$, one has $b'\le2b$, so
-    Lemma~\ref{lem:sharp_log_rank_rate} gives $F(b')\le4F(b)$, and
-    $K=4K_1$ suffices.
+    Apply Theorem~\ref{thm:physical_dg_designated_mps_approximation} at any cut, with $B=B_g$. Then
+    $\log B\le K_1F(b')$, where $F(x)=\bigl(u^3/g+g^{-1/4}x^{3/4}u\bigr)(1+\log x)$ and $b'=b+\log4\le2b$, as
+    $b\ge16$. By Lemma~\ref{lem:sharp_log_rank_rate} $F(b')\le4F(b)$, and $K=4K_1$ suffices.
 \end{proof}
 
 \subsection{Gaps above one}
@@ -319,25 +297,18 @@ dimension and gives $\gamma\le1$ when that dimension is smaller than $q$.
     $m<\gamma$ one has $m<L$ and $q^m\le r$. Consequently
     $\gamma\le1+\log r/\log q$, which is at most $1$ for a unique ground state.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:physical_dg_quadratic_window}
-    For $m\le L$, let $M\otimes\Id$ be the sum of the terms on the first $L-m$ sites
-    and $N$ that of the at most $m$ others, so $0\le N\le m$. Let $\varphi$ be an
-    eigenvector of $M$ at its least eigenvalue $a$, and $\chi$ any vector on the last $m$ sites.
-    For $L=8$ and $m=3$,
+    For $m\le L$, let $M\otimes\Id$ be the sum of the terms on the first $L-m$ sites, $a\le\mu$ its least eigenvalue, at
+    $\varphi$, and $0\le N\le m$ the sum of the others. For $L=8$, $m=3$ and any vector $\chi$ on the last $m$ sites,
     \begin{tnmath}
         \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..8 \\
             \varphi : region, blue, label=below \on (1,1)..(5,1) \\ \chi : region, orange, label=below \on (6,1)..(8,1) \\
             M : span, label=above \on (1,2)..(5,2) \\ N : span, label=above \on (5,3)..(8,3) } . \]
     \end{tnmath}
-    Since $a\Id\le M\otimes\Id\le H$, one has $a\le\mu$. The products
-    $\varphi\otimes\chi$ form a space of dimension $q^m$ on which
-    $\langle v,Hv\rangle\le(a+m)\|v\|^2\le(\mu+m)\|v\|^2$, and $m<\gamma$, so
-    Lemma~\ref{lem:physical_dg_quadratic_window} gives $q^m\le r$.
-    Applied with $m=L$ this contradicts $r<q^L$, which holds because an
-    eigenvector at the second spectral value lies outside $G$; so $m<L$.
-    Taking $m=\lceil\gamma\rceil-1$ gives the logarithmic bound.
+    On the vectors $v=\varphi\otimes\chi$, $\langle v,Hv\rangle\le(a+m)\|v\|^2\le(\mu+m)\|v\|^2$, so for $m<\gamma$
+    Lemma~\ref{lem:physical_dg_quadratic_window} gives $q^m\le r$. The second spectral value gives $r<q^L$, so $L\ge\gamma>m$. Take
+    $m=\lceil\gamma\rceil-1$.
 \end{proof}
 
 \begin{lemma}[Spectral values on complementary regions add]
@@ -374,34 +345,30 @@ dimension and gives $\gamma\le1$ when that dimension is smaller than $q$.
     qubits, $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ gives the spectrum
     $\{0,2\}$ and a four-dimensional ground space.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:spectral_values_add_disjoint_regions}
-    Remove one bond and follow a spectral value as the removed bond moves along
-    the chain. Let $A_m=\sum_{i<m}h_i$, $B_m=\sum_{i>m}h_i$ and
+    Let $A_m=\sum_{i<m}h_i$, $B_m=\sum_{i>m}h_i$ and
     \begin{align}
         t_m & =\max\operatorname{spec}(A_m)+\min\operatorname{spec}(B_m),
             & 0 & \le m\le L-1.
         \label{eq:physical_dg_gap_sequence}
     \end{align}
     By Lemma~\ref{lem:spectral_values_add_disjoint_regions}, $t_m$ is a
-    spectral value of $A_m+B_m$. This operator lies between $H-\Id$ and $H$, so
-    comparison of ordered eigenvalues gives
+    spectral value of $A_m+B_m$. Since $H-\Id\le A_m+B_m\le H$, Weyl
+    monotonicity gives
     \begin{align}
         t_m\le\mu\quad\text{or}\quad t_m\ge\mu+\gamma-1.
         \label{eq:physical_dg_gap_dichotomy}
     \end{align}
-    Passing from $m$ to $m+1$ adds one bond to the first sum and removes one
-    from the second, so $t_{m+1}\le t_m+1$. Suppose $\gamma>2$. If
-    $t_m\le\mu$, then $t_{m+1}\le\mu+1<\mu+\gamma-1$, and
-    (\ref{eq:physical_dg_gap_dichotomy}) gives $t_{m+1}\le\mu$. As
+    Passing from $m$ to $m+1$ adds one bond to $A_m$ and removes one from $B_m$,
+    so $t_{m+1}\le t_m+1$. If $\gamma>2$ and $t_m\le\mu$, then
+    $t_{m+1}\le\mu+1<\mu+\gamma-1$, forcing $t_{m+1}\le\mu$ by
+    (\ref{eq:physical_dg_gap_dichotomy}). As
     $t_0=\min\operatorname{spec}(H-h_0)\le\mu$, induction gives
     $\max\operatorname{spec}(H)=t_{L-1}\le\mu<\nu$, a contradiction.
 
-    In the example $H=2h_0$ is diagonal in the computational basis, with kernel
-    spanned by the four basis states whose middle bit is $0$. An interaction
-    with positive terms and $0\in\operatorname{spec}(H)$ is frustration free,
-    because an eigenvector at $0$ is annihilated by every term.
+    In the example $H=2h_0$ is diagonal and vanishes on the four basis states
+    of middle bit $0$. An eigenvector at $0$ is annihilated by every $h_i\ge0$.
 \end{proof}
 
 \begin{theorem}[The area law with the uncapped gap]
@@ -496,30 +463,18 @@ The entropy bounds therefore pass from vectors to mixed states.
         \label{eq:mixed_cut_spectral_tail}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $\rho\ge0$ has trace one, its reduced state $\rho_\sigma\ge0$ has
-    trace one, so $p$ sums to one and $S(\rho_\sigma)=H(p)$. Let $P_S$ be the
-    orthogonal projector onto $S$ and pull $P_S\otimes\Id_\beta$ back along
-    $c$ to the projector $Q$ on $\mathcal H_\alpha$, which matches the
-    orthogonal projection onto the coordinate extension of $S$. Then
+\begin{proof}\leanok
+    Let $P_S$ be the orthogonal projector onto $S$, and pull $P_S\otimes\Id_\beta$ back along $c$ to $Q$. For a
+    spectral decomposition $\rho=\sum_k\lambda_k\ketbra{v_k}{v_k}$,
     \begin{align}
         \operatorname{Tr}(P_S\rho_\sigma)
          & =\operatorname{Tr}(Q\rho)
         =\sum_k\lambda_k\langle v_k,Qv_k\rangle,
         \label{eq:mixed_cut_trace_eigen}
     \end{align}
-    where $\rho=\sum_k\lambda_k\ketbra{v_k}{v_k}$ is a spectral decomposition.
-    Every eigenvector $v_k$ with $\lambda_k\ne0$ satisfies $v_k\in G$, so
-    $\delta$-viability of $S$ gives $\langle v_k,Qv_k\rangle\ge1-\delta$ and
-    (\ref{eq:mixed_cut_trace_eigen}) yields
-    $\operatorname{Tr}(P_S\rho_\sigma)\ge1-\delta$. If
-    $\dim S<|\sigma|$, Ky Fan's variational bound and monotonicity give
-    $\operatorname{Tr}(P_S\rho_\sigma)\le\|\rho_\sigma\|_{(\dim S)}
-        \le\|\rho_\sigma\|_{(R)}$; if $\dim S=|\sigma|$, then $P_S=\Id$ and
-    $\|\rho_\sigma\|_{(R)}=\operatorname{Tr}\rho_\sigma=1$. Since the tail
-    beyond $R$ equals $\operatorname{Tr}\rho_\sigma-\|\rho_\sigma\|_{(R)}$,
-    both inequalities in (\ref{eq:mixed_cut_spectral_tail}) follow.
+    which is at least $1-\delta$, as $v_k\in G$ if $\lambda_k\ne0$ and $S$ is viable. By Ky Fan's variational bound
+    it is at most $\|\rho_\sigma\|_{(\dim S)}\le\|\rho_\sigma\|_{(R)}$. The tail beyond $R$ is
+    $1-\|\rho_\sigma\|_{(R)}$.
 \end{proof}
 
 \begin{lemma}[Maximally mixed subspace entropy, regional subadditivity, and cut mutual information]
@@ -553,20 +508,10 @@ The entropy bounds therefore pass from vectors to mixed states.
               $S(\rho_A)+S(\rho_{A^c})-S(\rho)$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For (1), $P_G$ is Hermitian and idempotent with trace $r>0$, so
-    $\rho_G=r^{-1}P_G\ge0$ has trace one, range contained in $G$, and obeys
-    $\rho_G^2=r^{-1}\rho_G$. Every eigenvalue $\mu$ of $\rho_G$ therefore
-    satisfies $\mu\in\{0,r^{-1}\}$, so
-    $-\mu\log\mu=-\mu\log(r^{-1})$ for all eigenvalues, and summing yields
-    (\ref{eq:maximally_mixed_entropy}). For (2), reindexing $\rho_{R\cup T}$
-    across the disjoint-union configuration bijection identifies its two
-    partial traces with $\rho_R$ and $\rho_T$, so bipartite subadditivity
-    gives (\ref{eq:mixed_regional_subadditivity}). For (3), reindexing
-    invariance of bipartite mutual information across the cut bijection
-    identifies the left partial trace with $\rho_{A^c}$ up to the canonical
-    complement configuration bijection.
+\begin{proof}\leanok
+    For (1), the eigenvalues of $\rho_G$ are $0$ and $r^{-1}$, so $-\mu\log\mu=-\mu\log(r^{-1})$ for each. For
+    (2), apply bipartite subadditivity to $\rho_{R\cup T}$. For (3), the partial traces across the cut are $\rho_A$
+    and $\rho_{A^c}$, up to reindexing.
 \end{proof}
 
 \begin{theorem}[Mixed-state regional entropy area law for a degenerate ground space]
@@ -587,16 +532,11 @@ The entropy bounds therefore pass from vectors to mixed states.
     \end{align}
     The same bound holds with $2C/\gamma$ in place of $C/g$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_gap_le_two}
-    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the
-    regional cut isometry, the eigenvalues of $\rho_J$ in decreasing order have
-    tail mass at most $\delta$ beyond the dimension of every subspace which is
-    $\delta$-viable for $G$. Lemma~\ref{lem:physical_dg_probability_entropy}
-    therefore yields
-    (\ref{eq:physical_dg_mixed_entropy}), and
-    Theorem~\ref{thm:physical_dg_gap_le_two} gives $1/g\le2/\gamma$.
+    Lemma~\ref{lem:mixed_cut_spectral_probability} gives the decreasing eigenvalues of $\rho_J$ the tails required
+    in Lemma~\ref{lem:physical_dg_probability_entropy}, yielding (\ref{eq:physical_dg_mixed_entropy}). By
+    Theorem~\ref{thm:physical_dg_gap_le_two}, $1/g\le2/\gamma$.
 \end{proof}
 
 \begin{corollary}[Sharp mutual-information area law for the maximally mixed ground space]
@@ -619,21 +559,12 @@ The entropy bounds therefore pass from vectors to mixed states.
     \end{align}
     Both bounds also hold with $2C/\gamma$ in place of $C/g$.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mixed_maximally_mixed_and_subadditivity,thm:physical_dg_interval_mixed_entropy}
-    By Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity}, $\rho_G$ is a
-    density matrix supported on $G$ with $S(\rho_G)=\log r$. Applying
-    Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to $[0,k)$ and
-    $[k,L)$ and subtracting $S(\rho_G)=\log r$ cancels one factor of $\log r$,
-    giving (\ref{eq:physical_dg_maximally_mixed_mi_prefix}). For an interior
-    interval $J=[p,r')$, decomposing $J^c=[0,p)\cup[r',L)$ and applying
-    regional subadditivity (\ref{eq:mixed_regional_subadditivity}) yields
-    $S((\rho_G)_{J^c})\le S((\rho_G)_{[0,p)})+S((\rho_G)_{[r',L)})$; applying
-    Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to the three
-    intervals and subtracting $S(\rho_G)=\log r$ gives
-    (\ref{eq:physical_dg_maximally_mixed_mi_interval}). The uncapped bounds
-    follow in the same way.
+    By Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity}, $S(\rho_G)=\log r$. Apply
+    Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to $[0,k)$ and $[k,L)$, and to $[0,p)$, $J$ and $[r',L)$,
+    as $S((\rho_G)_{J^c})\le S((\rho_G)_{[0,p)})+S((\rho_G)_{[r',L)})$
+    by~(\ref{eq:mixed_regional_subadditivity}). The uncapped bounds follow in the same way.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform mixed-state regional entropy and mutual information]
@@ -678,23 +609,13 @@ The entropy bounds therefore pass from vectors to mixed states.
               \end{align}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,lem:ld_unif_probability_entropy}
-    For $q=1$, every regional matrix has rank at most one, giving zero entropy
-    and trivial validity of (\ref{eq:ld_unif_mixed_entropy}). For $q\ge2$ and
-    $v>\eta$, $G(\eta-v)=\{0\}$ supports no trace-one operator. For $q\ge2$
-    and $0<v\le\eta$, Lemma~\ref{lem:mixed_cut_spectral_probability} shows that
-    the eigenvalues of $\rho_J$ in decreasing order have tail mass at most
-    $\delta$ beyond the dimension of every subspace which is $\delta$-viable
-    for $G(\eta-v)$, and Lemma~\ref{lem:ld_unif_probability_entropy} yields
-    (\ref{eq:ld_unif_mixed_entropy}). When $0<v\le\eta$, an eigenvector at the
-    least eigenvalue lies in $G(\eta-v)\ne\{0\}$; applying part~(1) and
-    Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity} to
-    $\rho_{\mathrm{in}}$ (with regional subadditivity across
-    $J^c=[0,p)\cup[r',L)$) yields
-    (\ref{eq:ld_unif_maximally_mixed_mi_prefix}) and
-    (\ref{eq:ld_unif_maximally_mixed_mi_interval}).
+    For $q=1$ every entropy is zero, and for $v>\eta$, $G(\eta-v)=\{0\}$. Otherwise
+    Lemma~\ref{lem:mixed_cut_spectral_probability} gives the eigenvalues of $\rho_J$ the tails required in
+    Lemma~\ref{lem:ld_unif_probability_entropy}. For part~(2), $G(\eta-v)\ne\{0\}$; apply part~(1) and
+    Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity} to $\rho_{\mathrm{in}}$, with subadditivity across
+    $J^c=[0,p)\cup[r',L)$.
 \end{proof}
 
 \subsection{A single orthonormal matrix product basis for the ground space}
@@ -743,18 +664,11 @@ open-boundary matrix product states close to $G$ in both directions.
               \end{align}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,lem:mps_basis_of_vector_approximations}
-    Set $\epsilon=\delta/(8(r+1))$, so $0<\epsilon\le1$ and
-    $16(L+1)/\epsilon=128(L+1)(r+1)/\delta$. Applying
-    Theorem~\ref{thm:physical_dg_normalized_mps_approximation} or
-    Theorem~\ref{thm:physical_dg_uncapped_approximation} at accuracy $\epsilon$
-    yields a bond factor $B\ge1$ satisfying (\ref{eq:physical_dg_basis_bond_capped})
-    or (\ref{eq:physical_dg_basis_bond_uncapped}) respectively, such that every unit
-    vector of $G$ has a unit open-boundary matrix product approximation of
-    bond dimension at most $rB$ and squared error at most $\epsilon/2$.
-    Lemma~\ref{lem:mps_basis_of_vector_approximations} gives the
-    approximants $\phi_i$, the properties of $F$ and $V$, and the bond
-    dimension $r(rB)=r^2B$.
+    Apply Theorem~\ref{thm:physical_dg_normalized_mps_approximation} or
+    Theorem~\ref{thm:physical_dg_uncapped_approximation} at accuracy
+    $\epsilon\le1$, where $16(L+1)/\epsilon=128(L+1)(r+1)/\delta$, for the two bounds on $B$.
+    Lemma~\ref{lem:mps_basis_of_vector_approximations} gives $\phi_i$, $F$, $V$ and the bond dimension
+    $r(rB)=r^2B$.
 \end{proof}

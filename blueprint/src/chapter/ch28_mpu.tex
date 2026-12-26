@@ -15,8 +15,7 @@ length $D^2$ comes from the dimension bounds of Lemmas~\ref{thm:mpu_lcs_finrank}
 \end{lemma}
 
 \begin{proof}\leanok
-    Two equal consecutive terms make every later term equal, hence zero by nilpotency.  Thus each nonzero step strictly
-    lowers the dimension, and at most $\dim_K(V)$ such steps are possible.
+    If two consecutive terms agree, so do all later ones, which are zero by nilpotency; otherwise the dimension drops.
 \end{proof}
 
 \begin{lemma}[Finite-dimensional nil-matrix theorem]
@@ -33,9 +32,8 @@ length $D^2$ comes from the dimension bounds of Lemmas~\ref{thm:mpu_lcs_finrank}
 
 \begin{proof}\leanok
     \uses{thm:mpu_lcs_finrank}
-    Regard $A$ as a Lie algebra under the commutator bracket.  Engel's theorem
-    makes $V$ a nilpotent Lie module, so $C_{\dim_K(V)}(A,V)=0$ by Lemma~\ref{thm:mpu_lcs_finrank}.  By induction on
-    $r$, $(a_1\cdots a_r)v\in C_r(A,V)$ for all $a_1,\ldots,a_r\in A$ and $v\in V$; take $r=\dim_K(V)$.
+    By Engel's theorem the Lie algebra $A$ acts nilpotently on $V$, so $C_{\dim_K(V)}(A,V)=0$ by
+    Lemma~\ref{thm:mpu_lcs_finrank}, and $(a_1\cdots a_r)v\in C_r(A,V)$ by induction on $r$.
 \end{proof}
 
 \begin{lemma}[Nil matrix subalgebras]
@@ -235,10 +233,7 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{def:mpu,thm:mpu_reindex_unitary,thm:mpdo_closed_chain_physical_blocking}
-    At system size $N$, closing the blocked tensor gives $U^{(NL)}$, up to the
-    canonical bijection between $N$ blocked configurations and $NL$ unblocked
-    configurations.  If $N>1$ and $L>0$, then $NL>1$, so $U^{(NL)}$ is
-    unitary.  Simultaneous reindexing preserves unitarity.
+    On $N>1$ sites the blocked tensor gives $U^{(NL)}$, with configurations reindexed, and $NL>1$.
 \end{proof}
 
 \section{Simple matrix product unitary tensors}
@@ -447,14 +442,13 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_double_layer_blocking,thm:mpu_normalized_transfer_stabilization,thm:mpu_normalized_transfer_fin_one}
-    The factor $d^{-1}$ is the square of the local factor $d^{-1/2}$ of the transfer matrix, and on a block the closed
-    physical legs are summed over words:
+    On a block the closed physical legs are summed over words:
     \begin{tnmath}
         \[ \tn[bond[double]]{ E } = \frac1d\,\tn[trace=y]{ \mathcal U^\sharp \\ \mathcal U }, \qquad
             \frac1{d^L}\,\tn[trace=y]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
             = \tn[bond[double]]{ E & E & \cdots & E }. \]
     \end{tnmath}
-    Lemma~\ref{thm:mpu_normalized_transfer_stabilization} gives the rank-one case.
+    The rank-one case is Lemma~\ref{thm:mpu_normalized_transfer_stabilization}.
 \end{proof}
 
 \begin{lemma}[Normalized diagonal as a diagonal-word sum]
@@ -519,10 +513,9 @@ bond, and a bare bend is the identity.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take a basis as in Lemma~\ref{thm:identity_traceless_matrix_basis}.  The pairing $(X,Y)\mapsto\tr(XY)$ is
-    nondegenerate, and the virtual coefficients are the physical contractions with the dual basis.  The dual vector of the
-    identity is $d^{-1}\Id$, so its virtual coefficient is $E$.  Splitting $X=\frac{\tr(X)}d\Id+(X-\frac{\tr(X)}d\Id)$
-    gives the second form.
+    In a basis as in Lemma~\ref{thm:identity_traceless_matrix_basis}, the coefficients are contractions with the dual
+    basis for $\tr(XY)$; the dual of $\Id$ is $d^{-1}\Id$, which gives $E$. Split
+    $X=\frac{\tr(X)}d\Id+(X-\frac{\tr(X)}d\Id)$.
 \end{proof}
 
 \begin{lemma}[Multilinear physical contraction]
@@ -562,10 +555,9 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_WIsom,thm:mpu_multilinear_physical_contraction,thm:mpu_shifted_zero_trace_power_nilpotent}
-    Identity factors are contractions with $d^{-1}\Id$ and residual factors contractions with traceless matrices, so at
-    lengths greater than one Lemma~\ref{thm:mpu_multilinear_physical_contraction} gives zero.  For a single residual
-    coefficient $A$ this gives $\tr(A^q)=0$ for every $q>1$; hence $A$ is nilpotent by
-    Lemma~\ref{thm:mpu_shifted_zero_trace_power_nilpotent}, and $\tr(A)=0$.
+    Identity factors contract with $d^{-1}\Id$, residual ones with traceless matrices: for lengths above one use
+    Lemma~\ref{thm:mpu_multilinear_physical_contraction}. A single residual $A$ thus has $\tr(A^q)=0$ for $q>1$ and is
+    nilpotent by Lemma~\ref{thm:mpu_shifted_zero_trace_power_nilpotent}.
 \end{proof}
 
 \begin{lemma}[Controlled mixed residual traces and rank-one sandwich]
@@ -587,10 +579,9 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_WIsom,thm:mpu_multilinear_physical_contraction,thm:mpu_blocked_double_layer_diagonal}
-    The trace vanishes as in Lemma~\ref{thm:mpu_positive_mixed_residual_trace}.  For a nonempty residual word $P$ the closed
-    product $\tr(PE)$ has length at least two, so
-    $EPE=|\rho)(\Phi|P|\rho)(\Phi|=\tr(PE)\,E=0$.
-    The blocked statement follows from Lemma~\ref{thm:mpu_blocked_double_layer_diagonal}.
+    The trace vanishes as in Lemma~\ref{thm:mpu_positive_mixed_residual_trace}, and so does $\tr(PE)$, of length at
+    least two, in $EPE=|\rho)(\Phi|P|\rho)(\Phi|=\tr(PE)\,E$. After blocking use
+    Lemma~\ref{thm:mpu_blocked_double_layer_diagonal}.
 \end{proof}
 
 \begin{definition}[Residual nonunital algebra]
@@ -623,9 +614,8 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_positive_mixed_residual_trace,thm:mpu_shifted_zero_trace_power_nilpotent}
-    A nonempty product of generators is a residual word, whose trace vanishes by
-    Lemma~\ref{thm:mpu_positive_mixed_residual_trace}.  The algebra $\mathfrak S$ is the linear span of these products and
-    contains the positive powers of $A$, so $\tr(A^N)=0$ for every $N\geq1$, and $A$ is nilpotent by
+    Nonempty products of generators have trace zero by Lemma~\ref{thm:mpu_positive_mixed_residual_trace} and span
+    $\mathfrak S$, which contains the positive powers of $A$. So $A$ is nilpotent by
     Lemma~\ref{thm:mpu_shifted_zero_trace_power_nilpotent}.
 \end{proof}
 
@@ -683,10 +673,9 @@ bond, and a bare bend is the identity.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand the product in the choices of $E$ or $S_k$ at each site.  The all-$E$ word is the subtracted term, since
-    $E^q=E$ for $q>0$, and the all-residual word vanishes by hypothesis.  In every remaining word, neighbouring copies of
-    $E$ collapse, and two copies separated by a nonempty residual word $A$ give $EAE=0$.  So each surviving word has one
-    block of $E$ and lies in one of the three summands of $\mathcal T$.
+    Expand the product. The all-$E$ word is subtracted, and the all-residual word vanishes. Otherwise adjacent copies
+    of $E$ collapse and copies separated by a residual word $A$ give $EAE=0$, so a surviving word has one block of $E$
+    and lies in $\mathcal T$.
 \end{proof}
 
 \begin{lemma}[Second-block residuals lie in the three-form subspace]
@@ -705,10 +694,9 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_controlled_mixed_residual_trace,thm:mpu_residual_product_d_sq,thm:mpu_ordered_second_block_expansion}
-    By linearity, $EPE=0$ for every $P\in\mathfrak S$.  For a blocked matrix unit, each local double-layer entry is
-    $\delta_{ij}E+R_{ij}$, so Lemma~\ref{thm:mpu_ordered_second_block_expansion} applies with $N=D^2$.  The residual slice
-    subtracts exactly the all-$E$ term, whose coefficient is the blocked Kronecker delta.  Hence every blocked
-    matrix-unit residual lies in $\mathcal T$, and arbitrary physical matrices follow by linearity.
+    By linearity $EPE=0$ for $P\in\mathfrak S$, and blocked matrix units suffice. Their local entries are
+    $\delta_{ij}E+R_{ij}$; apply Lemma~\ref{thm:mpu_ordered_second_block_expansion} with $N=D^2$. The residual slice
+    subtracts exactly the all-$E$ term.
 \end{proof}
 
 \begin{lemma}[Three-form contraction identities]
@@ -722,10 +710,8 @@ bond, and a bare bend is the identity.
 \end{lemma}
 
 \begin{proof}\leanok
-    By linearity it is enough to consider the generators $EA$, $AE$, and $AEB$ of the three summands.  For example,
-    $(EA)(BE)=E(AB)E=0$, $(AE)(EB)=AEB=(AE)E(EB)$ and $\tr((AEB)E)=\tr(A(EBE))=0$.
-    The remaining generator pairs follow by the same use of associativity,
-    $E^2=E$, and $EAE=0$ for $A\in\mathfrak S$.
+    On the generators $EA$, $AE$, $AEB$, for example, $(EA)(BE)=E(AB)E=0$, $(AE)(EB)=AEB=(AE)E(EB)$ and
+    $\tr((AEB)E)=\tr(A(EBE))=0$; the other pairs are similar.
 \end{proof}
 
 \begin{lemma}[Exact simplicity after the second blocking]
@@ -765,8 +751,7 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{def:mpu_physical_reindexing,def:mpo_eval_word}
-    Induction along the two words: the empty pair gives the identity matrix, mismatched lengths give zero, and the
-    definition applies to the first letters.
+    Induct along the two words; for mismatched lengths both sides are zero.
 \end{proof}
 
 \begin{lemma}[Finite-size operators under physical reindexing]
@@ -848,14 +833,10 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_positive_mixed_residual_trace,thm:mpu_normalized_transfer_stabilization,thm:mpu_normalized_transfer_fin_one}
-    Let $E^J=|\rho)(\Phi|=p$ with $J>0$, $(\Phi|\rho)=1$ and $E|\rho)=|\rho)$.
-    Then $Ep=pE=p^2=p$, so $(E-p)^N=E^N-p$ for $N>0$ and $E-p$ is nilpotent.
-    Hence $\tr E=\tr p=1$.  Writing $W^{ij}=\delta_{ij}E+R_{ij}$ with a
-    traceless residual $R_{ij}$ gives the one-letter case.  For $N>1$, the
-    trace of the word is a matrix entry of
-    $(\mathcal U^{(N)})^\dagger\mathcal U^{(N)}=\Id$.  The algebra
-    $\mathcal A$ is the linear span of nonempty words, and the trace of a
-    concatenated word is the product of the traces of its two parts.
+    Let $E^J=|\rho)(\Phi|=p$ with $J>0$. Then $Ep=pE=p^2=p$, so $(E-p)^N=E^N-p$ for $N>0$, $E-p$ is nilpotent and
+    $\tr E=\tr p=1$. This is the one-letter case, as $W^{ij}=\delta_{ij}E+R_{ij}$ with $\tr R_{ij}=0$. For $N>1$
+    the trace is an entry of $(\mathcal U^{(N)})^\dagger\mathcal U^{(N)}=\Id$. Nonempty words span $\mathcal A$, and
+    the trace is multiplicative under concatenation.
 \end{proof}
 
 % Project result: sharpens \cite[Proposition~III.3(ii)]{Cirac2017MPU} (a
@@ -880,29 +861,22 @@ bond, and a bare bend is the identity.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:mpu_double_layer_algebra,thm:mpu_double_layer_trace_character,thm:mpu_shifted_zero_trace_power_nilpotent,thm:mpu_nil_matrices,thm:mpu_ordered_second_block_expansion,thm:mpu_second_block_residual_three_forms,thm:mpu_three_form_contractions,thm:mpu_all_later_simple_blockings}
-    Let $\mathcal A$ be the double-layer algebra, $p=E^J=|\rho)(\Phi|$ the
-    stabilized transfer power, and $\mathcal N=\{a\in\mathcal A:\tr a=0\}$.
-    Since the trace is a character on $\mathcal A$, the set $\mathcal N$ is
-    a subalgebra, and $\tr(n^m)=\tr(n)^m=0$ for every $n\in\mathcal N$ and
-    $m>0$.  Every element of $\mathcal N$ is therefore nilpotent, and by the
-    nil-matrix theorem every product of $D^2$ elements of $\mathcal N$
-    vanishes.  Since $p\in\mathcal A$ and $\tr p=1$,
+    \uses{def:mpu_double_layer_algebra,thm:mpu_double_layer_trace_character,thm:mpu_shifted_zero_trace_power_nilpotent,thm:mpu_nil_matrices,thm:mpu_ordered_second_block_expansion,thm:mpu_second_block_residual_three_forms,thm:mpu_three_form_contractions,thm:mpu_all_later_simple_blockings, thm:mpu_nil_matrix}
+    Let $p=E^J=|\rho)(\Phi|$ be the stabilized transfer power and $\mathcal N=\{a\in\mathcal A:\tr a=0\}$ in the
+    double-layer algebra $\mathcal A$, a subalgebra with $\tr(n^m)=\tr(n)^m=0$ by
+    Lemma~\ref{thm:mpu_double_layer_trace_character}. So products of $D^2$ of its elements vanish
+    (Lemma~\ref{thm:mpu_nil_matrix}). As $p\in\mathcal A$ and $\tr p=1$,
     \begin{align*}
         W^{ij} & =\delta_{ij}p+n_{ij}, \quad n_{ij}\in\mathcal N, &
         pnp    & =\tr(np)\,p=0 \quad\text{for } n\in\mathcal N.
     \end{align*}
-    Lemma~\ref{thm:mpu_ordered_second_block_expansion}, applied with $p$ in place of the projector
-    and $\mathcal N$ in place of the residual algebra, writes every blocked
-    letter of length $D^2$ as $\delta_{IJ}p+t_{IJ}$ with $t_{IJ}$ in the
-    three-form subspace of $p$ and $\mathcal N$.  By $t\,t'=t\,p\,t'$
-    (Lemma~\ref{thm:mpu_three_form_contractions}) and $p^2=p$,
+    Hence the blocked letters are $\delta_{IJ}p+t_{IJ}$ with $t_{IJ}$ in the three-form subspace
+    (Lemma~\ref{thm:mpu_ordered_second_block_expansion}), and by Lemma~\ref{thm:mpu_three_form_contractions}
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ \mathcal U^\sharp : up=I & \mathcal U^\sharp : up=K \\ \mathcal U : down=J & \mathcal U : down=L }
             = \tn[physical[heavy]]{ \mathcal U^\sharp : up=I & \rho) & (\Phi & \mathcal U^\sharp : up=K \\ \mathcal U : down=J & & & \mathcal U : down=L }. \]
     \end{tnmath}
-    Lemma~\ref{thm:mpu_all_later_simple_blockings} gives the one-letter contraction with the same
-    boundary vectors, and simplicity at every later blocking.
+    The rest is Lemma~\ref{thm:mpu_all_later_simple_blockings}.
 \end{proof}
 
 \begin{lemma}[Matching contractions at the direct stabilized block]
@@ -920,9 +894,9 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{thm:mpu_blocked_double_layer_diagonal,thm:mpu_second_block_simple,thm:mpu_bounded_simple_blocking,lem:mpu_blocking,thm:mpu_double_layer_physical_reindexing}
-    Block $J$ sites.  The normalized diagonal of this block is the reindexed rank-one matrix $|\rho)(\Id|$, and
-    $\tr\rho=1$ is $(\Id|\rho)=1$, so Lemma~\ref{thm:mpu_second_block_simple} gives both identities after a further $D^2$
-    sites.  Regrouping the iterated block into the direct block of length $JD^2$ changes neither boundary vector.
+    After blocking $J$ sites the normalized diagonal is $|\rho)(\Id|$ with $(\Id|\rho)=\tr\rho=1$, so
+    Lemma~\ref{thm:mpu_second_block_simple} gives both identities after a further $D^2$ sites. Regrouping keeps the
+    boundary vectors.
 \end{proof}
 
 \begin{lemma}[Rank-one transfer power after the second blocking]
@@ -991,20 +965,17 @@ bond, and a bare bend is the identity.
 
 \begin{proof}\leanok
     \uses{lem:mpu_blocking,lem:mpu_adjoint_mul,thm:mpu_closed_double_layer,thm:mpu_double_layer_blocking}
-    Let $x_{ij}=(a|W^{ij}|b)$. The insertion on every bond of the constant rings of two and of three sites, and MPU
-    unitarity, give
+    Inserting on every bond of the constant rings of two and three sites gives, for $x_{ij}=(a|W^{ij}|b)$,
     \begin{tnmath}
         \begin{align*}
             x_{ij}^2 &= \tn{ (a & \mathcal U^\sharp : up=i & b) & (a & \mathcal U^\sharp : up=i & b) \\ & \mathcal U : down=j & & & \mathcal U : down=j & }
             = \tn[trace]{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i \\ \mathcal U : down=j & \mathcal U : down=j } = \delta_{ij}, \\
             x_{ij}^3 &= \tn[trace]{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i \\ \mathcal U : down=j & \mathcal U : down=j & \mathcal U : down=j }
-            = \delta_{ij}.
+            = \delta_{ij},
         \end{align*}
     \end{tnmath}
-    Hence $x_{ij}=\delta_{ij}$.
-
-    Now let the length-$k$ block be simple. For words $I,J,K,L$ of length $k+1$, write $I=i_0I_+$, $J=j_0J_+$, $K=K_-k_k$
-    and $L=L_-\ell_k$. Inserting between the suffixes $I_+,J_+$ and the prefixes $K_-,L_-$,
+    so $x_{ij}=\delta_{ij}$. If the length-$k$ block is simple, split words of length $k+1$ as $I=i_0I_+$, $J=j_0J_+$,
+    $K=K_-k_k$, $L=L_-\ell_k$ and insert between $I_+,J_+$ and $K_-,L_-$:
     \begin{tnmath}
         \begin{align*}
             W^{I,J}W^{K,L}
@@ -1015,7 +986,7 @@ bond, and a bare bend is the identity.
             = W^{I,J}|b)(a|W^{K,L}.
         \end{align*}
     \end{tnmath}
-    So the length-$(k+1)$ block is simple with the same vectors, by the first part. Induct on $k'-k$.
+    The first part gives the other identity; induct.
 \end{proof}
 
 \begin{lemma}[Common simple blocking for two or three MPU tensors]
@@ -1188,9 +1159,9 @@ the nonzero spectrum as a set.
 
 \begin{proof}\leanok
     \uses{lem:mpu_diagonal_one_at}
-    Let $B=M_{i_0}$ for an index $i_0$, which exists since $n\ge1$.  By Lemma~\ref{lem:mpu_diagonal_one_at},
-    $\tr(A^k)=1=\tr(B^k)$ for $1\le k\le n$, so $\chi_A=\chi_B$ by the finite-range half of the Newton--Girard theorem
-    in the companion quantum-channel volume~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint}.
+    For $B=M_{i_0}$, Lemma~\ref{lem:mpu_diagonal_one_at} gives $\tr(A^k)=1=\tr(B^k)$ for $1\le k\le n$, so
+    $\chi_A=\chi_B$ by the finite-range Newton--Girard
+    theorem~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[All-positive-powers trace-power lemma]
@@ -1231,11 +1202,9 @@ the nonzero spectrum as a set.
 
 \begin{proof}\leanok
     \uses{thm:mpu_shifted_trace_power_moments,thm:mpu_trace_power_all}
-    By Lemma~\ref{thm:mpu_shifted_trace_power_moments} all positive powers of $A^2$ and of $A^3$ have trace one, so
-    $\chi_{A^2}(X)=\chi_{A^3}(X)=X^{n-1}(X-1)$ by Lemma~\ref{thm:mpu_trace_power_all}.
-    If $\mu\in\sigma(A)$ is nonzero, then $\mu^2\in\sigma(A^2)$ and $\mu^3\in\sigma(A^3)$, so
-    $\mu^2=\mu^3=1$ and $\mu=1$. Conversely, $1\in\sigma(A^2)$ is the square of a nonzero spectral value of $A$, which
-    must be $1$.
+    By Lemmas~\ref{thm:mpu_shifted_trace_power_moments} and~\ref{thm:mpu_trace_power_all},
+    $\chi_{A^2}(X)=\chi_{A^3}(X)=X^{n-1}(X-1)$. So every nonzero $\mu\in\sigma(A)$ has $\mu^2=\mu^3=1$, that is,
+    $\mu=1$, and one exists since $1\in\sigma(A^2)$.
 \end{proof}
 
 \begin{lemma}[Generalized eigenspace inclusion under squaring]
@@ -1277,10 +1246,9 @@ the nonzero spectrum as a set.
 
 \begin{proof}\leanok
     \uses{thm:mpu_shifted_trace_power_moments,thm:mpu_trace_power_all,thm:mpu_shifted_trace_power_spectrum,thm:mpu_root_multiplicity_one_square}
-    By Lemma~\ref{thm:mpu_trace_power_all}, $\chi_{A^2}(X)=X^{n-1}(X-1)$, so $\operatorname{mult}_{1}(\chi_{A^2})=1$ and
+    By Lemma~\ref{thm:mpu_trace_power_all}, $\operatorname{mult}_{1}(\chi_{A^2})=1$, so
     $\operatorname{mult}_{1}(\chi_A)\le1$ by Lemma~\ref{thm:mpu_root_multiplicity_one_square}. By
-    Lemma~\ref{thm:mpu_shifted_trace_power_spectrum}, $1$ occurs, so its multiplicity is one, and there is no other nonzero
-    root of the monic polynomial $\chi_A$.
+    Lemma~\ref{thm:mpu_shifted_trace_power_spectrum}, $1$ is the only nonzero root of $\chi_A$.
 \end{proof}
 
 \begin{lemma}[Vanishing positive trace powers determine the characteristic polynomial]
@@ -1292,8 +1260,7 @@ the nonzero spectrum as a set.
 \end{lemma}
 
 \begin{proof}\leanok
-    The zero matrix has the same positive trace powers as $A$ and characteristic
-    polynomial $X^n$, so the Newton--Girard recursion gives the same characteristic polynomial for $A$.
+    The zero matrix has the same positive trace powers, which determine $\chi_A$ by the Newton--Girard recursion.
 \end{proof}
 
 \begin{lemma}[Shifted vanishing moments under matrix powers]
@@ -1343,11 +1310,10 @@ The standard form uses the singular-value decomposition whose intermediate dimen
 \end{lemma}
 
 \begin{proof}\leanok
-    The matrix $MM^\dagger$ has $\operatorname{rank}(MM^\dagger)=\operatorname{rank}(M)=r$ nonzero eigenvalues, all
-    positive. For an orthonormal eigenvector $e_j$ with eigenvalue $\lambda_j>0$, put $w_j=M^\dagger e_j$. Then
-    $\langle w_j,w_k\rangle=\lambda_j\delta_{jk}$, so the vectors $\lambda_j^{-1/2}w_j$ are orthonormal. Expanding each
-    column of $M$ in the eigenbasis, where the zero eigenvalues contribute nothing, gives~(\ref{eq:mpu_compact_svd}):
-    $M=\sum_{\lambda_j>0}\sqrt{\lambda_j}\,e_j\bigl(\lambda_j^{-1/2}w_j\bigr)^\dagger$.
+    Let $e_j$ be orthonormal eigenvectors of $MM^\dagger$ for its $r$ positive eigenvalues $\lambda_j$. The vectors
+    $\lambda_j^{-1/2}M^\dagger e_j$ are orthonormal, and
+    $M=\sum_{\lambda_j>0}\sqrt{\lambda_j}\,e_j\bigl(\lambda_j^{-1/2}M^\dagger e_j\bigr)^\dagger$
+    is~(\ref{eq:mpu_compact_svd}).
 \end{proof}
 
 Two matrices are read off a matrix product unitary tensor by cutting its legs in two pairs
@@ -1503,17 +1469,15 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{def:mpu_physical_adjoint_cfii_data,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing}
-    Entrywise conjugation (Lemma~\ref{thm:cpsv_map_star_preservation}) and the physical-pair swap
-    (Lemma~\ref{thm:cpsv_physical_reindexing}) preserve normality and left-canonical normalization.  Conjugating the
-    coisometry equation, and the reconstruction at the swapped physical index, gives
+    Conjugation (Lemma~\ref{thm:cpsv_map_star_preservation}) and the physical-pair swap
+    (Lemma~\ref{thm:cpsv_physical_reindexing}) preserve normality and left-canonical normalization, and
     \begin{align*}
         V'V'^\dagger                                & =\overline{VV^\dagger}=\Id, &
         \widetilde{\mathcal U^\sharp}^{\,(i,j)} & =(V')^\dagger
         \left(\bigoplus_k\mu'_k(A'_k)^{(i,j)}\right)V'.
     \end{align*}
-    Each diagonal positive matrix $\Lambda_k$ is real, so
-    $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$, and the physical relabeling leaves this
-    transfer map unchanged.
+    As $\Lambda_k$ is real, $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$; the swap leaves
+    this map unchanged.
 \end{proof}
 
 % Scope: the preceding two entries concern literal CFII data only. They do not
@@ -1566,19 +1530,14 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{def:mpu_conjugation_cfii_data,thm:cpsv_map_star_preservation,thm:cpsv_map_star_transfer_fixed_point}
-    Conjugating the coisometry identity and the block reconstruction gives
-    $V'(V')^\dagger=\overline{VV^\dagger}=\Id$ and
+    Conjugation gives $V'(V')^\dagger=\overline{VV^\dagger}=\Id$ and
     \begin{align*}
         \overline A^i
          & =(V')^\dagger\left(\bigoplus_k\mu'_k(A'_k)^i\right)V'.
     \end{align*}
-    Lemma~\ref{thm:cpsv_map_star_preservation} preserves normality and
-    left-canonical normalization of every block, and each positive-definite
-    diagonal fixed matrix $\Lambda_k$ is real, so
-    $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$.
-    The block dimensions $D'_k=D_k$ are unchanged. Since $A\mapsto\overline A$ is an involution, this gives the equivalence, and the identity
-    $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$ gives
-    the normalized-flattening version.
+    By Lemma~\ref{thm:cpsv_map_star_preservation} the blocks stay normal and left-canonical, and $\Lambda_k$ is real,
+    so $\E_{\overline{A_k}}(\Lambda_k)=\overline{\E_{A_k}(\Lambda_k)}=\Lambda_k$. Conjugation is an involution, and
+    $\widetilde{\overline{\mathcal U}}=\overline{\widetilde{\mathcal U}}$.
 \end{proof}
 
 \begin{lemma}[Normalized flattening under physical transposition]
@@ -1631,13 +1590,9 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{def:mpu_physical_transpose_cfii_data,lem:mpu_physical_transpose_normalized_flattening,thm:cpsv_physical_reindexing}
-    By Lemma~\ref{lem:mpu_physical_transpose_normalized_flattening},
-    $\widetilde{\mathcal U^{\mathsf T}}$ is obtained from
-    $\widetilde{\mathcal U}$ by the bijective physical-pair swap
-    $s(i,j)=(j,i)$. Lemma~\ref{thm:cpsv_physical_reindexing} preserves
-    normality, left-canonical normalization, and every block transfer map and
-    fixed matrix, while the weights, ambient coisometry, and block dimensions
-    remain unchanged.
+    By Lemma~\ref{lem:mpu_physical_transpose_normalized_flattening} this swaps the physical pairs, which keeps weights,
+    coisometry, $D_k$ and, by Lemma~\ref{thm:cpsv_physical_reindexing}, normality, left-canonical normalization,
+    transfer maps and fixed matrices.
 \end{proof}
 
 \begin{lemma}[Source ranks under physical adjunction]
@@ -1751,10 +1706,9 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{thm:mps_eval_word_independent_tensor_product,def:word_span,def:normal}
-    The first identity is Lemma~\ref{thm:mps_eval_word_independent_tensor_product}, since product words $w$ are pairs
-    $(u,v)$.  Pure tensors span $\MN{D}\otimes\MN{E}\cong\MN{DE}$, which gives the fixed-length consequence.  If
-    $S_{N_A}(A)=\MN{D}$ and $S_{N_B}(B)=\MN{E}$ for positive $N_A,N_B$, then both spans are full at the common multiple
-    $N_AN_B$, and so is that of $A\boxtimes B$.
+    Words $w$ are pairs $(u,v)$; use Lemma~\ref{thm:mps_eval_word_independent_tensor_product}. Pure tensors span
+    $\MN{D}\otimes\MN{E}\cong\MN{DE}$. If $S_{N_A}(A)$ and $S_{N_B}(B)$ are full, $N_A,N_B>0$, both spans are full
+    at $N_AN_B$.
 \end{proof}
 
 \begin{lemma}[Left-canonical normal blocks under independent tensor products]
@@ -1778,11 +1732,8 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{thm:mps_word_span_tensor_product,thm:cpsv_normal_eventually_injective,thm:is_normal_tensor_of_is_normal_left_canonical}
-    The sum is the reindexing of
-    $\bigl(\sum_i(A^i)^\dagger A^i\bigr)\otimes\bigl(\sum_k(B^k)^\dagger B^k\bigr)=\Id_D\otimes\Id_E$.  Spectral normality
-    gives positive lengths at which the homogeneous word spans of $A$ and of $B$ are full, so
-    $A\boxtimes B$ is algebraically normal by Lemma~\ref{thm:mps_word_span_tensor_product}, and CPSV normal by
-    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}.
+    The sum is the reindexed $\Id_D\otimes\Id_E$. Normal tensors have full word spans at positive lengths, so
+    Lemmas~\ref{thm:mps_word_span_tensor_product} and~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} apply.
 \end{proof}
 
 \begin{definition}[Independent tensor product of matrix product operator tensors]
@@ -1975,15 +1926,14 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{lem:mpu_double_layer_tensor_product,def:mpu_simple}
-    Let $a,b$ be boundary vectors for $\mathcal U$ and $a',b'$ boundary vectors
-    for $\mathcal V$. Then $a\otimes a'$ and $b\otimes b'$ are boundary vectors for the product: by
-    Lemma~\ref{lem:mpu_double_layer_tensor_product},
+    For boundary vectors $a,b$ of $\mathcal U$ and $a',b'$ of $\mathcal V$,
+    Lemma~\ref{lem:mpu_double_layer_tensor_product} gives
     \begin{tnmath}
         \[ (a\otimes a'|W_{\mathcal U\boxtimes\mathcal V}^{(i,k)(j,\ell)}|b\otimes b')
             = \tn{ (a & \mathcal U^\sharp : up=i & b) \\ & \mathcal U : down=j & }\;\tn{ (a' & \mathcal V^\sharp : up=k & b') \\ & \mathcal V : down=\ell & }
             = \delta_{ij}\delta_{k\ell}, \]
     \end{tnmath}
-    and (\ref{eq:mpu_simple2}) for the product is (\ref{eq:mpu_simple2}) for each factor.
+    and (\ref{eq:mpu_simple2}) holds for the product as for each factor.
 \end{proof}
 
 \begin{lemma}[One-site blocking bounds for the source-cut ranks]
@@ -2000,15 +1950,14 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{def:mpu_source_svd_data}
-    Choose factorizations $X_1Y_1$ and $X_2Y_2$ of the two source matrices of $\mathcal U^{[L]}$ through spaces of dimension
-    $r_L$ and~$\ell_L$, and split each physical word of length $L+1$ into its first letter and its remaining word of length~$L$:
+    Factor the source matrices of $\mathcal U^{[L]}$ as $X_1Y_1$ and $X_2Y_2$ through dimensions $r_L$ and~$\ell_L$,
+    and split off the first letter of a word:
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ \mathcal U^{[L+1]} } = \tn{ \mathcal U & \mathcal U^{[L]} : up[heavy], down[heavy] }
             = \tn{ | & X_1 : up[heavy] \\ \mathcal U & Y_1 : down[heavy] }
             = \tn{ \mathcal U & X_2 : up[heavy] \\ | & Y_2 : down[heavy] }. \]
     \end{tnmath}
-    The first two-row picture factors the first matrix of $\mathcal U^{[L+1]}$ through
-    $\mathbb C^d\otimes\mathbb C^{r_L}$, and the second one its second matrix through
+    So those of $\mathcal U^{[L+1]}$ factor through $\mathbb C^d\otimes\mathbb C^{r_L}$ and
     $\mathbb C^d\otimes\mathbb C^{\ell_L}$.
 \end{proof}
 
@@ -2182,16 +2131,11 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
     % Source lines: paper_v2.tex 479--502; the theorem itself is not in the source.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_weighted_source_factors}
-    From $UU^\dagger=\Id$ and the invertibility of $D$, $V^\dagger=MU^\dagger D^{-1}$,
-    and $V'^\dagger V'M=M$; hence $V'^\dagger V'\,V^\dagger V=V^\dagger V$, and by symmetry
-    the other product; both projections are Hermitian, so they are equal. Then
-    $x=V'V^\dagger$ is unitary with $xV=V'$ and $D'U'=V'M=xVM=xDU$. The compressed
-    metric transforms as $A'=x_1Ax_1^\dagger$, and the continuous functional
-    calculus commutes with a unitary conjugation, so $A'^{\pm1/2}=x_1A^{\pm1/2}x_1^\dagger$;
-    the factor and gate identities follow by substitution.
+    From $V^\dagger=MU^\dagger D^{-1}$ and $V'^\dagger V'M=M$ follows $V'^\dagger V'\,V^\dagger V=V^\dagger V$; by
+    symmetry the two projections are equal. So $x$ is unitary, $xV=V'$ and $D'U'=V'M=xDU$. The compressed metric
+    becomes $A'=x_1Ax_1^\dagger$, so $A'^{\pm1/2}=x_1A^{\pm1/2}x_1^\dagger$; substitute.
 \end{proof}
 
 \begin{lemma}[Source-cut factorizations]
@@ -2584,11 +2528,10 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_v_mul_source_y_tensor_entry,thm:mpu_source_v_four_u_expansions}
-    Lemma~\ref{thm:mpu_source_v_mul_source_y_tensor_entry}, applied to $v(Y_1\otimes Y_2)$ and to its adjoint,
+    Lemma~\ref{thm:mpu_source_v_mul_source_y_tensor_entry} for $v(Y_1\otimes Y_2)$ and its adjoint
     proves~(\ref{eq:mpu_source_v_dressed_two_letter}), and Lemma~\ref{thm:mpu_source_v_four_u_expansions}
-    proves~(\ref{eq:mpu_source_v_undressed_inserted}): the weight $\rho_{\beta\beta'}$ has the starred index~$\beta$
-    first, as has the entry $(\rho^{\mathsf T})_{\beta'\beta}$ of $\lvert\rho^{\mathsf T})$, whose column stacking puts the
-    column index first. The equivalence compares the two identities at every $x$ and $y$.
+    proves~(\ref{eq:mpu_source_v_undressed_inserted}): the weight $\rho_{\beta\beta'}$, starred index first, is the
+    entry $(\rho^{\mathsf T})_{\beta'\beta}$ of the column stacking $\lvert\rho^{\mathsf T})$. Compare at all $x$, $y$.
 \end{proof}
 
 \begin{lemma}[Tensorized source right inverse]
@@ -2733,15 +2676,10 @@ Every MPU has a representative whose normalized flattening is one normal block t
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:nonzero_irreducible_block_decomposition,lem:overlap_eq_of_pos_mpv,thm:mpu_transfer_matrix_overlap,thm:mpu_normalized_transfer_trace,thm:mpu_transfer_matrix_eigenvalues,thm:mpu_dependent_block_inclusion_identities,lem:transfer_map_corner_intertwine,lem:irreducible_transfer_perron_pair,lem:irreducible_block_spectral_normalization,thm:mpu_shifted_trace_power_spectrum,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_shifted_transfer_trace_primitive,thm:mpu_unique_full_support_normal,thm:cpsv_cf_to_cfii_gauge,thm:gauge_invariance,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry,thm:coisometry_reconstruction_same_mpv_pos}
-    Unitarity on every ring makes all traces $\tr(E^{\,N})$, $N>1$, of the
-    transfer matrix equal to one. A direct sum of irreducible blocks with this
-    property has a single block, and that block is normal.
+    By unitarity the traces $\tr(E^{\,N})$, $N>1$, are all one, which leaves a single normal block.
 
-    Remove the zero irreducible blocks of $\widetilde U$ and write $A_0^i=\bigoplus_{k=1}^{r}B_k^i$, so that
-    $\sum_{k=1}^{r}D_k\leq D$ and $V^{(N)}(A_0)_\sigma=V^{(N)}(\widetilde U)_\sigma$
-    for every $N>0$ and every word $\sigma$ of length $N$.
-    At $N=2$ the common self-overlap is one, so the retained sum is nonempty
-    and $D_0=\sum_kD_k>0$. For every integer $N>1$, overlap invariance gives
+    Let $A_0^i=\bigoplus_{k=1}^{r}B_k^i$ be the nonzero irreducible blocks of $\widetilde U$, with
+    $\sum_kD_k\leq D$ and $V^{(N)}(A_0)=V^{(N)}(\widetilde U)$ for $N>0$. For $N>1$
     \begin{align}
         \tr(E_{A_0}^{\,N})
          & =\sum_\sigma\left|V^{(N)}(A_0)_\sigma\right|^2
@@ -2749,48 +2687,21 @@ Every MPU has a representative whose normalized flattening is one normal block t
         =1.
         \label{eq:mpu_reduced_trace}
     \end{align}
-    Let $J_k:\mathbb C^{D_k}\to\mathbb C^{D_0}$ be the inclusion of the
-    $k$th block. Then
+    The inclusions $J_k$ of the blocks satisfy
     \begin{tnmath}
         \begin{gather*}
             \tn{ J_k^\dagger & J_k } = \tn[bond[blue]]{ - }, \qquad
             \tn{ A_0 & J_k } = \tn{ J_k & B_k }, \\
             \E_{A_0}(J_kXJ_k^\dagger) = \tn{ A_0 & J_k & X) \\ \bar A_0 & \bar J_k & } = \tn{ J_k & B_k & X) \\ \bar J_k & \bar B_k & }
-            = J_k\E_{B_k}(X)J_k^\dagger.
+            = J_k\E_{B_k}(X)J_k^\dagger,
         \end{gather*}
     \end{tnmath}
-    Thus every nonzero transfer eigenvalue of $B_k$ is a nonzero eigenvalue of
-    $E_{A_0}$ and hence equals one by
-    (\ref{eq:mpu_reduced_trace}). Perron--Frobenius theory gives
-    $\rho_k>0$ and $s_k>0$ with
-    $\E_{B_k}(\rho_k)=s_k\rho_k$. Therefore $s_k=1$, and every peripheral
-    eigenvalue of $B_k$ is also one. Each $B_k$ is consequently normal.
+    so every nonzero eigenvalue of $\E_{B_k}$ is one of $\E_{A_0}$, hence $1$ by (\ref{eq:mpu_reduced_trace}). By
+    Perron--Frobenius theory $\E_{B_k}$ has a positive eigenvalue, so $B_k$ is normal.
 
-    The direct sum now has canonical-form data with full support.
-    The nonsingular blockwise canonical-form-II gauge preserves the
-    block dimensions and all periodic vectors, so the resulting tensor $A_1$
-    still satisfies $\sum_{k=1}^{r}D_k=D_{\mathrm{red}}$ and $\tr(E_{A_1}^{\,N})=1$ for every integer $N>1$.
-    The shifted traces force $r=1$ and $\left|\mu_1\right|=1$, and full
-    support makes the inclusion $J_1$ of the only block a unitary of $\mathbb C^{D_{\mathrm{red}}}$ with
-    $A_1^iJ_1=J_1\mu_1B_1^i$.
-
-    Put $A_{\mathrm{red}}^i=J_1^\dagger A_1^iJ_1=\mu_1B_1^i$. This unitary change of coordinates in the bond space
-    preserves the matrix product vectors at every positive length and the
-    canonical-form-II data: if $\Phi$ is the coisometry reconstructing $A_1$ from
-    the blocks $B_k$ and the weights $\mu_k$, then $\Phi J_1$ is a coisometry and
-    \begin{align*}
-        (\Phi J_1)^\dagger\left(\bigoplus_{k=1}^{r}\mu_kB_k^i\right)(\Phi J_1)
-         & =J_1^\dagger A_1^iJ_1=A_{\mathrm{red}}^i.
-    \end{align*}
-    Let $\Lambda_0$ be the diagonal positive definite fixed matrix of
-    $\E_{B_1}$ in canonical form~II, and put $\rho=\tr(\Lambda_0)^{-1}\Lambda_0$.
-    Then $\rho$ is diagonal and positive definite with $\tr(\rho)=1$, and
-    $\E_{A_{\mathrm{red}}}(\rho)=\left|\mu_1\right|^2\E_{B_1}(\rho)=\rho$.
-
-    Finally, $\tr(E_{A_{\mathrm{red}}}^{\,N})=\tr(E_{A_1}^{\,N})=1$ for every
-    integer $N>1$. These traces force the spectral radius of
-    $E_{A_{\mathrm{red}}}$ to be one and $E_{A_{\mathrm{red}}}$ to be primitive.
-    Together with $r=1$ and full support, this makes $A_{\mathrm{red}}$ normal.
+    The canonical-form-II gauge of the blocks gives $A_1$ with the same dimensions and vectors. The traces force $r=1$ and
+    $|\mu_1|=1$, so $A_{\mathrm{red}}^i=J_1^\dagger A_1^iJ_1=\mu_1B_1^i$, with $J_1$ unitary. The diagonal $\rho>0$ of
+    trace one fixed by $\E_{B_1}$ is fixed by $\E_{A_{\mathrm{red}}}=\left|\mu_1\right|^2\E_{B_1}$.
 \end{proof}
 
 \begin{lemma}[Reduced canonical representative of an MPU]
@@ -2812,17 +2723,15 @@ Every MPU has a representative whose normalized flattening is one normal block t
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_normalized_flattening_cfii,lem:mpv_smul,lem:mpdo_three_first_site_contraction_coefficients,def:mpu_canonical_form_ii}
-    Let $A_{\mathrm{red}}$ be the representative from Lemma~\ref{thm:mpu_reduced_normalized_flattening_cfii} and
-    define $U_{\mathrm{red}}^{ij}=\sqrt d\,A_{\mathrm{red}}^{(i,j)}$, whose normalized flattening is
-    $A_{\mathrm{red}}$. For every $N>0$ and every ket--bra pair $(\sigma,\tau)$,
+    Put $U_{\mathrm{red}}^{ij}=\sqrt d\,A_{\mathrm{red}}^{(i,j)}$, with $A_{\mathrm{red}}$ from
+    Lemma~\ref{thm:mpu_reduced_normalized_flattening_cfii}. For $N>0$
     \begin{align*}
         (U_{\mathrm{red}}^{(N)})_{\sigma,\tau}
          & =d^{N/2}V^{(N)}(A_{\mathrm{red}})_{(\sigma,\tau)}
         =d^{N/2}V^{(N)}(\widetilde U)_{(\sigma,\tau)}
         =(U^{(N)})_{\sigma,\tau},
     \end{align*}
-    which is unitary for $N>1$. The canonical-form-II data, the full support and the fixed matrix are those of
-    $A_{\mathrm{red}}$.
+    which is unitary for $N>1$. The other data are those of $A_{\mathrm{red}}$.
 \end{proof}
 
 \begin{lemma}[An ambient-dimensional block is irreducible]
@@ -2836,11 +2745,8 @@ Every MPU has a representative whose normalized flattening is one normal block t
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:irreducible_tensor_smul_conj}
-    Let $V_k:\C^{D_k}\to\C^D$ be the isometric inclusion of the block $k$ with
-    $D_k=D$, so that $A^iV_k=V_k(\mu_kB_k^i)$ with $\mu_k\ne0$. Since
-    $D_k=D$, $V_k$ is unitary, and $V_k^\dagger A^i=\mu_kB_k^iV_k^\dagger$.
-    The normal block $B_k$ is irreducible, so $A$ is irreducible by
-    Lemma~\ref{thm:irreducible_tensor_smul_conj} with $T=V_k^\dagger$.
+    As $D_k=D$, the inclusion $V_k$ is unitary, and $V_k^\dagger A^i=\mu_kB_k^iV_k^\dagger$ with $\mu_k\ne0$. Apply
+    Lemma~\ref{thm:irreducible_tensor_smul_conj} with $T=V_k^\dagger$ to the irreducible $B_k$.
 \end{proof}
 
 \begin{lemma}[Unique block with full support]
@@ -2919,8 +2825,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:overlap_trace,thm:mixed_self}
-    The ring of $N$ columns is the trace of the $N$th power of one column (Lemma~\ref{thm:overlap_trace}), and also the
-    overlap of the two rows.  For $B=A$, $F_{A,A}=\mathcal E_A$ by Lemma~\ref{thm:mixed_self}.
+    The ring is the trace of the $N$th power of one column (Lemma~\ref{thm:overlap_trace}) and the overlap of its two
+    rows. For $B=A$ use Lemma~\ref{thm:mixed_self}.
 \end{proof}
 
 \begin{definition}[Normalized flattening of an MPO tensor]
@@ -3033,32 +2939,24 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mps_normal_block_tensor_product,thm:mpu_normalized_flattening_tensor_product,thm:cpsv_physical_reindexing}
-    For physical labels $i$ and $k$, set $\mathsf B_A^i=\bigoplus_a\mu_aA_a^i$ and
-    $\mathsf B_B^k=\bigoplus_b\nu_bB_b^k$. Regrouping retained coordinates by $\chi$ gives
+    Put $\mathsf B_A^i=\bigoplus_a\mu_aA_a^i$ and $\mathsf B_B^k=\bigoplus_b\nu_bB_b^k$. Regrouping by $\chi$,
     \begin{align*}
         \bigoplus_{a,b}\mu_a\nu_b
         C_{(a,b)}^{\pi_{d,e}(i,k)}
          & =\operatorname{reind}_{\chi,\chi}
-        (\mathsf B_A^i\otimes\mathsf B_B^k).
+        (\mathsf B_A^i\otimes\mathsf B_B^k),
     \end{align*}
-    Substituting $A^i=V_A^\dagger\mathsf B_A^iV_A$ and
-    $B^k=V_B^\dagger\mathsf B_B^kV_B$ gives
-    (\ref{eq:mpu_tensor_product_cfii_reconstruction}). The relation
-    $W W^\dagger=\Id$ follows from
-    $V_AV_A^\dagger=\Id$ and $V_BV_B^\dagger=\Id$. Left-canonicality and normality
-    follow from Lemma~\ref{thm:mps_normal_block_tensor_product}.
-
-    For arbitrary matrices $X$ and $Y$, the Kraus sums give
+    which with $A^i=V_A^\dagger\mathsf B_A^iV_A$ and $B^k=V_B^\dagger\mathsf B_B^kV_B$ is
+    (\ref{eq:mpu_tensor_product_cfii_reconstruction}); also $WW^\dagger=\Id$. The blocks are left-canonical and
+    normal by Lemma~\ref{thm:mps_normal_block_tensor_product}. The Kraus sums give
     \begin{align*}
         \mathcal E_{A\boxtimes B}
         \left(\operatorname{reind}_{\pi_{D,E},\pi_{D,E}}(X\otimes Y)\right)
          & =\operatorname{reind}_{\pi_{D,E},\pi_{D,E}}
-        \bigl(\mathcal E_A(X)\otimes\mathcal E_B(Y)\bigr).
+        \bigl(\mathcal E_A(X)\otimes\mathcal E_B(Y)\bigr),
     \end{align*}
-    Taking $X=\Lambda_a$ and $Y=\Gamma_b$ proves the fixed-point equation;
-    Kronecker products and bijective reindexing preserve positive definiteness
-    and diagonality. The MPO statement follows by Lemma~\ref{thm:mpu_normalized_flattening_tensor_product} and physical
-    relabeling.
+    so the positive diagonal $\Lambda_{(a,b)}$ is fixed. For MPO tensors relabel by
+    Lemma~\ref{thm:mpu_normalized_flattening_tensor_product}.
 \end{proof}
 
 \begin{lemma}[Canonical form II under independent tensor products]
@@ -3081,11 +2979,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_tensor_product_cfii_data,thm:mpu_tensor_product,thm:mpu_normalized_flattening_tensor_product,thm:cpsv_physical_reindexing}
-    Tensor the chosen canonical blocks and their diagonal positive fixed
-    matrices, then relabel the doubled physical coordinates. The retained dimensions satisfy
-    $\sum_{a,b}D_aE_b=\left(\sum_aD_a\right)\left(\sum_bE_b\right)=DE$, and the product is an MPU by
-    Lemma~\ref{thm:mpu_tensor_product}. The matrix $\rho_{U\boxtimes V}$ is positive definite, diagonal, and of trace
-    one, and
+    Tensor blocks and fixed matrices. The dimensions satisfy
+    $\sum_{a,b}D_aE_b=\left(\sum_aD_a\right)\left(\sum_bE_b\right)=DE$, the product is an MPU by
+    Lemma~\ref{thm:mpu_tensor_product}, and the positive diagonal $\rho_{U\boxtimes V}$ of trace one is fixed:
     \begin{align*}
         \mathcal E_{\widetilde{\mathcal U\boxtimes\mathcal V}}(\rho_{U\boxtimes V})
          & =\operatorname{reind}_{\pi_{D,E},\pi_{D,E}}
@@ -3164,12 +3060,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:blocked_tensor,def:left_canonical_tensor,thm:left_canonical_blocking,thm:cpsv_physical_reindexing}
-    The blocked letters are the words of length~$L$, and one letter after another is summed, from the left:
+    Sum over the words of length~$L$ one letter after another, from the left:
     \begin{tnmath}
         \[ \tn{ ( & \bar A & \bar A & \cdots & \bar A \\ & A & A & \cdots & A }
             = \tn{ ( & \bar A & \cdots & \bar A \\ & A & \cdots & A } = \cdots = \tn{ ( & \\ & }. \]
     \end{tnmath}
-    For $L=0$, the unique empty word evaluates to the identity. Reindexing by $e$ permutes the terms of the sum.
+    Reindexing by $e$ permutes the sum.
 \end{proof}
 
 \begin{definition}[Canonical-form-II data under blocking and relabeling]
@@ -3221,11 +3117,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:mpu_cfii_blocking_reindexing,thm:mpu_normalized_flattening_blocking,lem:mpu_blocking,thm:cpsv_physical_reindexing}
-    Block each canonical tensor and relabel the blocked physical alphabet.
-    The retained bond dimensions are unchanged, so their sum is still the ambient bond dimension, and by
-    Definition~\ref{def:mpu_cfii_blocking_reindexing}
-    $\E_{\widetilde{\mathcal U^{[p]}}}(\rho)=\E_{\widetilde{\mathcal U}}^p(\rho)=\rho$.
-    Blocking preserves the MPU property by Lemma~\ref{lem:mpu_blocking}.
+    Block each canonical tensor. Bond dimensions and full support are unchanged;
+    $\E_{\widetilde{\mathcal U^{[p]}}}(\rho)=\E_{\widetilde{\mathcal U}}^p(\rho)=\rho$ by
+    Definition~\ref{def:mpu_cfii_blocking_reindexing}. For the MPU property use Lemma~\ref{lem:mpu_blocking}.
 \end{proof}
 
 \begin{lemma}[Self-overlap scaling]
@@ -3372,14 +3266,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_ambient_block_isometry_intertwining,thm:mpu_shifted_trace_power_spectrum,thm:mpu_transfer_matrix_eigenvalues}
-    Let $X_k$ be a nonzero fixed matrix of the unweighted normal block, and $Y_k=V_kX_kV_k^\dagger\ne0$. Then
+    For a nonzero fixed matrix $X_k$ of the unweighted block and $Y_k=V_kX_kV_k^\dagger\ne0$,
     \begin{tnmath}
         \[ E(Y_k) = \tn{ A & V_k & X_k) \\ \bar A & \bar V_k & } = \mu_k\overline{\mu_k}\,\tn{ V_k & A_k & X_k) \\ \bar V_k & \bar A_k & }
             = q_k\,\tn{ V_k & X_k) \\ \bar V_k & } = q_kY_k. \]
     \end{tnmath}
-    Thus $q_k$ lies in the ambient transfer spectrum; it is nonzero because
-    $\mu_k\ne0$. The shifted trace-power spectrum is $\{0,1\}$, hence
-    $q_k=1$.
+    So $q_k\ne0$ lies in the transfer spectrum $\{0,1\}$.
 \end{proof}
 
 \begin{lemma}[Unique full-support block geometry]
@@ -3409,25 +3301,18 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{lem:transfer_map_corner_intertwine,thm:mpu_dependent_block_inclusion_identities,thm:mpu_shifted_trace_power_moments,thm:mpu_shifted_trace_power_spectrum,thm:mpu_trace_power_all,thm:mpu_transfer_matrix_eigenvalues}
-    Each normal block $A_k$ has a nonzero transfer fixed vector $X_k$.
-    Let $U$ be the reconstruction coisometry and let $J_k$ be the flattened
-    inclusion of the $k$th block, and put $V_k=U^\dagger J_k$ and $Y_k=V_kX_kV_k^\dagger$.
-    The matrix $Y_k$ is nonzero and is an ambient transfer eigenmatrix with
-    eigenvalue $q_k=\mu_k\overline{\mu_k}\ne0$.
-    Lemma~\ref{thm:mpu_shifted_trace_power_spectrum} gives $q_k=1$.
-
-    For distinct $k$ and $\ell$, $V_k^\dagger Y_kV_k=X_k$ and $V_k^\dagger Y_\ell V_k=0$.
-    Hence the matrices $Y_k$, for $1\le k\le r$, are linearly independent, and
-    $\operatorname{vec}(Y_k)\in\ker(E^2-\Id)$.
-    All positive powers of $E^2$ have trace one, so $\chi_{E^2}(X)=X^{D^2-1}(X-1)$ by
-    Lemma~\ref{thm:mpu_trace_power_all}, and
+    Let $V_k$ include the $k$th block, let $X_k\ne0$ be a transfer fixed matrix of $A_k$, and put
+    $Y_k=V_kX_kV_k^\dagger$, an ambient eigenmatrix for $q_k=\mu_k\overline{\mu_k}\ne0$. By
+    Lemma~\ref{thm:mpu_shifted_trace_power_spectrum}, $q_k=1$. As $V_k^\dagger Y_kV_k=X_k$ and
+    $V_k^\dagger Y_\ell V_k=0$ for $k\ne\ell$, the $Y_k$ are independent in $\ker(E^2-\Id)$. By
+    Lemma~\ref{thm:mpu_trace_power_all} for $E^2$, $\chi_{E^2}(X)=X^{D^2-1}(X-1)$, so
     \begin{align*}
         r
          & \le \dim\ker(E^2-\Id)
         \le \operatorname{mult}_{1}(\chi_{E^2})
         =1.
     \end{align*}
-    If $r$ were zero, then $A$ would vanish, contradicting $\tr(E^2)=1$.
+    For $r=0$ the tensor would vanish, against $\tr(E^2)=1$.
 \end{proof}
 
 \section{Normalized transfer spectrum and conditional normality}
@@ -3484,13 +3369,10 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_nonzero_spectrum,thm:mpu_normalized_transfer_trace,thm:mpu_normalized_transfer_fin_one}
-    For $D>1$, Cayley--Hamilton for $\chi_E(X)=X^{D^2-1}(X-1)$ gives $E^{D^2}=E^{D^2-1}$. Hence all powers from
-    $J=D^2-1$ onward are equal, $P=E^J$ is idempotent, and $\tr(P)=1$ since $J>1$. For $D=1$,
-    Lemma~\ref{thm:mpu_normalized_transfer_fin_one} gives $E=1$, and $J=1$ will do. In both cases
-    the range of the idempotent $P$ has dimension equal to its trace, so $P$
-    has rank one and factors as $P=\lvert\rho)(\Phi\rvert$. Taking the factors
-    with $(\Phi\mid\rho)=1$ gives the displayed fixed-point identities from
-    $EP=PE=P$.
+    For $D>1$, Cayley--Hamilton for $\chi_E(X)=X^{D^2-1}(X-1)$ gives $E^{D^2}=E^{D^2-1}$, so $P=E^J$ with
+    $J=D^2-1>1$ is idempotent, equals all later powers, and has $\tr(P)=1$. For $D=1$, $E=1$ by
+    Lemma~\ref{thm:mpu_normalized_transfer_fin_one}, and $J=1$. An idempotent of trace one has rank one, so
+    $P=\lvert\rho)(\Phi\rvert$ with $(\Phi\mid\rho)=1$, and $EP=PE=P$.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the normalized fixed-pair factorization]
@@ -3503,9 +3385,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying $P$ to $\rho'$ and applying $\Phi'$ to $P$ shows that the two
-    pairs of rank-one factors differ by reciprocal scalars. Their normalized
-    pairings force the product of those scalars to be one.
+    From $P\rho'=\rho'$ and $(\Phi'\mid P=(\Phi'\mid$ follow $\rho'=(\Phi\mid\rho')\rho$ and
+    $\Phi'=(\Phi'\mid\rho)\Phi$, and the two scalars have the product $(\Phi'\mid\rho')=1$.
 \end{proof}
 
 \begin{lemma}[Identification with chosen reduced-CFII fixed points]
@@ -3537,16 +3418,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry,thm:matrix_posdef_coisometric_transport,lem:transfer_map_corner_intertwine,thm:mpu_normalized_transfer_stabilization,thm:mpu_stabilized_fixed_pair_uniqueness}
-    Since $\tr(E^N)=1$ for every integer $N>1$, there is a single block, $r=1$.
-    Let $k$ be this block. Canonical form II gives a diagonal
-    $\Lambda_0>0$ fixed by the unweighted block transfer map; put $\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$.
-    The weight $\omega_k$ has $\lvert\omega_k\rvert^2=1$, so $\Lambda$ is also fixed by the transfer map $E_k$ of the
-    weighted block $\widetilde B_k=\omega_k B_k$. Full support makes the block inclusion
-    $V=V_k$ unitary. Hence $\rho=V\Lambda V^\dagger$ is positive definite with trace one, and
-    $A_iV=V\widetilde B_k(i)$ gives $E(V\Lambda V^\dagger)=V E_k(\Lambda)V^\dagger=\rho$.
-    In the same way $\sum_i \widetilde B_k(i)^\dagger\widetilde B_k(i)=I$ gives
-    $\sum_i A_i^\dagger A_i=I$, that is, $(\Phi\rvert E=(\Phi\rvert$. Finally, $(\Phi\mid\rho)=\tr(\rho)=1$, and
-    $E^{D^2-1}=\lvert\rho)(\Phi\rvert$ by Lemma~\ref{thm:mpu_stabilized_fixed_pair_uniqueness}.
+    As $\tr(E^N)=1$ for $N>1$, there is one block $k$, with $|\omega_k|=1$, so its diagonal $\Lambda>0$ of trace one
+    is fixed by the transfer map $E_k$ of $\widetilde B_k=\omega_kB_k$. By full support $V=V_k$ is unitary. So
+    $\rho=V\Lambda V^\dagger>0$ has trace one, and $A_iV=V\widetilde B_k(i)$ gives
+    $E(V\Lambda V^\dagger)=VE_k(\Lambda)V^\dagger=\rho$ and $\sum_iA_i^\dagger A_i=I$, that is,
+    $(\Phi\rvert E=(\Phi\rvert$. Apply Lemma~\ref{thm:mpu_stabilized_fixed_pair_uniqueness}.
 \end{proof}
 
 \begin{lemma}[Forced simple block in canonical form II]
@@ -3728,15 +3604,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:mpu_factor_free_sandwich}
-    By column stacking the left-hand side of (\ref{eq:mpu_factor_free_rank_one}) has the entries
-    $\sum_{c,e}R_{eb}L_{ac}W^{ij}_{ce}=(L W^{ij}R)_{ab}$. The entries of the contraction
-    (\ref{eq:mpu_factor_free_contraction}), and those of the double layer and its normalized diagonal, are polynomials in
-    the entries of their arguments and the complex conjugates, so all three maps are continuous, the last one by
-    (\ref{eq:mpu_factor_free_sandwich}). For the trace-factor identity, column vectorization gives
+    The left side of (\ref{eq:mpu_factor_free_rank_one}) has the entries
+    $\sum_{c,e}R_{eb}L_{ac}W^{ij}_{ce}=(L W^{ij}R)_{ab}$. The maps (\ref{eq:mpu_factor_free_contraction}) and
+    (\ref{eq:mpu_factor_free_sandwich}) are polynomials in the entries and their conjugates, hence continuous,
+    whatever the factors. For the trace factors
     $E(\mathcal W)=\operatorname{vec}(R)\operatorname{vec}(L^{\mathsf T})^T$, hence
-    $E'(\mathcal W)=\operatorname{vec}(R)\operatorname{vec}(L)^T$, and
-    (\ref{eq:mpu_factor_free_rank_one}) applies. The left-hand side of this identity is continuous in $x$ without any
-    regularity of the factors.
+    $E'(\mathcal W)=\operatorname{vec}(R)\operatorname{vec}(L)^T$, and (\ref{eq:mpu_factor_free_rank_one}) applies.
 \end{proof}
 
 \begin{lemma}[Source cuts of a virtual sandwich]
@@ -3764,8 +3637,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
             M_2(\widehat{\mathcal U})_{(\alpha,i),(j,\beta)}
             = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, orange \on (1.7,.7)..(2.3,1.3) }. \]
     \end{tnmath}
-    The first cut has $B$ on the side of the rows and $A$ on that of the columns, so both act by their transposes. The
-    second cut has $A$ on the side of the rows and $B$ on that of the columns.
+    In the first cut $B$ acts on the rows and $A$ on the columns, both transposed; in the second $A$ on the rows and
+    $B$ on the columns.
 \end{proof}
 
 \begin{lemma}[Source ranks of a virtual sandwich]
@@ -3807,23 +3680,17 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \begin{proof}\leanok
     \uses{thm:CFII_data,thm:cpsv_normal_tensor_gauge_transport,def:cpsv_cfii,thm:mpu_virtual_sandwich_source_ranks}
     With $S=L^{1/2}$ and $\mathcal G^{ij}=S\mathcal U^{ij}S^{-1}$,
-    the adjoint fixed-point equation gives
     $\sum_{i,j}(\widetilde{\mathcal G}^{ij})^\dagger\widetilde{\mathcal G}^{ij}
-        =S^{-1}\mathcal E_{\widetilde{\mathcal U}}^*(L)S^{-1}=\Id$
-    \cite[Trace-preserving gauge from an adjoint
-        fixed point, Kraus form]{QICLean2026Blueprint}.
-    Normality is preserved by similarity. Lemma~\ref{thm:CFII_data}
-    therefore gives a unitary $V$ and a positive diagonal fixed matrix
-    $\Lambda$ after conjugating $\widetilde{\mathcal G}$ by $V$.
-    Replace $\Lambda$ by $\rho=\Lambda/\tr(\Lambda)$. The resulting normal, left-canonical tensor
-    has a one-block canonical-form-II presentation with weight one and
-    no omitted bond coordinates. Finally, put $T=S^{-1}V$, so that
-    $\mathcal B^{ij}=T^{-1}\mathcal U^{ij}T$. On every bond of the ring $TT^{-1}$ cancels:
+    =S^{-1}\mathcal E_{\widetilde{\mathcal U}}^*(L)S^{-1}=\Id$
+    \cite[Trace-preserving gauge from an adjoint fixed point, Kraus form]{QICLean2026Blueprint}. A unitary $V$ then
+    gives the normal $\widetilde{\mathcal G}$ a positive diagonal fixed matrix (Lemma~\ref{thm:CFII_data}), scaled to
+    trace one: a canonical-form-II presentation with one full block of weight one. For $T=S^{-1}V$, $\mathcal
+    B^{ij}=T^{-1}\mathcal U^{ij}T$ and
     \begin{tnmath}
         \[ O_N(\mathcal B) = \tn[trace]{ T^{-1} & \mathcal U & T & \cdots & T^{-1} & \mathcal U & T }
-            = \tn[trace]{ \mathcal U & \cdots & \mathcal U } = O_N(\mathcal U) \]
+            = \tn[trace]{ \mathcal U & \cdots & \mathcal U } = O_N(\mathcal U). \]
     \end{tnmath}
-    for every $N$. Both source ranks are equal by Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}.
+    The source ranks agree by Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}.
 \end{proof}
 
 \begin{lemma}[Canonical form II forces positive dimensions]
@@ -3872,10 +3739,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Canonical form II gives a block decomposition of $d^{-1/2}\mathcal U$ with
-    normal blocks filling the bond space; a normal block is irreducible with a
-    transfer map of spectral radius one, so the same blocks with the weights
-    multiplied by $d^{1/2}$ decompose $\mathcal U$ as canonical form requires.
+    The normal blocks of $d^{-1/2}\mathcal U$ fill the bond space and are irreducible of transfer spectral radius one;
+    multiply their weights by $d^{1/2}$.
 \end{proof}
 
 \begin{lemma}[Canonical form up to similarity]
@@ -3892,12 +3757,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The normalized tensor $d^{-1/2}\mathcal U$ is normal. The adjoint transfer
-    map of a normal tensor has a positive definite fixed point $\sigma$, and
-    $\sigma^{1/2}(\cdot)\sigma^{-1/2}$ makes the tensor left-canonical and keeps
-    it normal; a unitary then diagonalizes the positive definite fixed point of
-    the transfer map, and division by its trace gives trace one. The result is
-    a one-block canonical-form-II datum with that fixed matrix.
+    Let $\sigma>0$ be fixed by the adjoint transfer map of the normal tensor $d^{-1/2}\mathcal U$. Then
+    $\sigma^{1/2}(\cdot)\sigma^{-1/2}$ makes it left-canonical, and a unitary diagonalizes the positive definite fixed
+    point, of trace one, of the transfer map: a one-block canonical-form-II datum.
 \end{proof}
 
 \begin{lemma}[Normality of an MPU in canonical form]
@@ -3918,19 +3780,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_shifted_transfer_trace_primitive,thm:mpu_unique_full_support_normal}
-    Normalizing the local tensor multiplies each weight $\mu_k$ by
-    $d^{-1/2}\ne0$ and leaves each block unchanged. The transfer matrix $E$ of the normalized flattening $\widetilde U$
-    has $\tr(E^N)=1$ for every integer $N>1$ (Lemma~\ref{thm:mpu_normalized_transfer_trace}).
-    Every nonzero eigenvalue of a weighted block transfer map is an eigenvalue
-    of the ambient transfer map, hence equals one. Irreducibility and the
-    positive Perron eigenvector therefore make each weighted block normal.
-    Absorbing its weight into the block gives a decomposition into normal
-    blocks. Lemmas~\ref{thm:mpu_shifted_transfer_trace_single_block}
-    and~\ref{thm:mpu_shifted_transfer_trace_primitive} then give one block,
-    $r(\mathcal E_{\widetilde U})=1$, and
-    $\operatorname{peripheral}(\mathcal E_{\widetilde U})=\{1\}$.
-    This block fills the bond space, since $\sum_{k}D_k=D$, so $\widetilde U$ is normal by
-    Lemma~\ref{thm:mpu_unique_full_support_normal}.
+    Normalizing multiplies each $\mu_k$ by $d^{-1/2}\ne0$, and $\tr(E^N)=1$ for $N>1$
+    (Lemma~\ref{thm:mpu_normalized_transfer_trace}). Nonzero eigenvalues of a weighted block transfer map are ambient
+    ones, hence one, so with its Perron eigenvector the irreducible block is normal.
+    Lemmas~\ref{thm:mpu_shifted_transfer_trace_single_block} and~\ref{thm:mpu_shifted_transfer_trace_primitive} give
+    one block, $r(\mathcal E_{\widetilde U})=1$ and $\operatorname{peripheral}(\mathcal E_{\widetilde U})=\{1\}$. As
+    $\sum_{k}D_k=D$, Lemma~\ref{thm:mpu_unique_full_support_normal} applies.
 \end{proof}
 
 \begin{lemma}[Normality in canonical form II]
@@ -3949,10 +3804,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_shifted_transfer_trace_primitive,thm:mpu_unique_full_support_normal}
-    The canonical-form-II presentation has normal blocks and full support.
-    The shifted transfer traces give one block, transfer spectral radius one,
-    and peripheral spectrum $\{1\}$. The unique block has dimension $D$ and
-    makes $\widetilde{\mathcal U}$ irreducible.
+    The shifted transfer traces give one normal block, transfer spectral radius one and peripheral spectrum $\{1\}$.
+    The block has dimension $D$, so $\widetilde{\mathcal U}$ is irreducible.
 \end{proof}
 
 \begin{lemma}[Ambient fixed pair in canonical form II]
@@ -3976,15 +3829,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_reduced_cfii_transfer_stabilization,thm:mpu_normalized_transfer_fin_one,thm:mpu_blocked_double_layer_diagonal,thm:mpu_canonical_form_ii_positive_dimensions}
-    If $D=1$, the normalized transfer matrix is the identity, $\rho=1$ by
-    $\tr(\rho)=1$, and both identities hold at $J=1$. If $D>1$, then
-    $J=D^2-1$, and
-    Lemma~\ref{thm:mpu_reduced_cfii_transfer_stabilization} applied to the
-    canonical-form-II data of the presentation produces a positive trace-one
-    matrix $\sigma$ with $(\Phi\rvert E=(\Phi\rvert$ and
-    $E^J=\lvert\sigma)(\Phi\rvert$. Since $\rho$ is a fixed point of $E$,
-    $\lvert\rho)=E^J\lvert\rho)=\lvert\sigma)(\Phi\mid\rho)=\tr(\rho)\lvert\sigma)=\lvert\sigma)$.
-    The double-layer form follows, since $\bigl(R^J\bigr)_{ab}=\bigl(E^J\bigr)_{q^{-1}(a),q^{-1}(b)}$ by
+    For $D=1$, $E=1$ and $\rho=1$. For $D>1$ Lemma~\ref{thm:mpu_reduced_cfii_transfer_stabilization} gives $\sigma>0$
+    of trace one with $(\Phi\rvert E=(\Phi\rvert$ and $E^J=\lvert\sigma)(\Phi\rvert$, and
+    $\lvert\rho)=E^J\lvert\rho)=\tr(\rho)\lvert\sigma)=\lvert\sigma)$. The double-layer form is
     Lemma~\ref{thm:mpu_blocked_double_layer_diagonal}.
 \end{proof}
 
@@ -4004,22 +3851,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_primitive,thm:mpu_normalized_transfer_fin_one}
-    With $t=\tr(\rho)$ and $P=\lvert\rho)(\Phi\rvert$, the rank-one operator satisfies
-    $P^2=tP$ and $\tr(P)=t$. If $K\geq2$, the normalized transfer trace at
-    length $K$ gives $t=1$. If $K=1$, lengths two and three give
-    $t^2=t^3=1$, hence $t=1$. If $K=0$, then $P=\Id_{D^2}$; its rank is at
-    most one, so $D=1$. In that dimension the normalized transfer matrix is
-    the identity, and the first power also equals $P$.
+    Let $t=\tr(\rho)$ and $P=\lvert\rho)(\Phi\rvert$, so $P^2=tP$. The transfer traces give $t=1$ for $K\geq2$ and
+    $t^2=t^3=1$ for $K=1$; for $K=0$, $P=\Id_{D^2}$ has rank one, so $D=1$ and $E=1=P$. So $E^J=P$ for some $J>0$.
 
-    Thus there is a positive integer $J$ with $E^J=P$ and $t=1$. Since
-    $E$ commutes with $P$ and $\tr(E^{J+1})=1$, the rank-one identity gives
-    $PEP=\tr(EP)P=P$, hence $EP=PE=P$. Therefore $\rho$ is fixed by the
-    transfer map and its trace functional is fixed by the adjoint map, so
-    the normalized flattening is left-canonical. Every fixed matrix $X$
-    satisfies $X=E^JX=\tr(X)\rho$. Positivity of $\rho$ and this uniqueness
-    imply irreducibility. The normalized transfer traces also give spectral
-    radius one and primitivity. Taking the normalized flattening itself as
-    the sole normal block gives the asserted canonical-form-II presentation.
+    As $E$ commutes with $P$ and $\tr(E^{J+1})=1$, $PEP=\tr(EP)P=P$, hence $EP=PE=P$: $\rho$ is fixed and the
+    flattening left-canonical. A fixed $X$ is $E^JX=\tr(X)\rho$, so, as $\rho>0$, the flattening is irreducible. The
+    traces give primitivity.
 \end{proof}
 
 \begin{lemma}[MPU canonical form under conjugation, adjunction, and transposition]
@@ -4040,16 +3877,10 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:mpu_canonical_form,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing}
-    Entrywise complex conjugation preserves irreducibility and transports the
-    transfer map by $E_{\overline A}(X)=\overline{E_A(\overline X)}$; since
-    $X\mapsto\overline X$ is a norm-preserving involution on the matrix space,
-    $E_{\overline A}$ and $E_A$ have the same spectral radius. Conjugating
-    the weights, blocks, and ambient coisometry preserves the reconstruction
-    and the dimension sum $\sum_k D_k=D$, and involutivity gives the
-    equivalence. Physical transposition is the bijective physical-pair swap
-    $s(i,j)=(j,i)$, and physical adjunction is the composite of entrywise
-    conjugation with $s$, so both preserve MPU canonical form by invariance
-    under physical relabeling.
+    Conjugation preserves irreducibility and, by $E_{\overline A}(X)=\overline{E_A(\overline X)}$, the spectral
+    radius; conjugating weights, blocks and coisometry keeps the reconstruction and $\sum_kD_k=D$. It is an
+    involution. Transposition swaps the physical pair, adjunction also conjugates, and relabeling preserves MPU
+    canonical form.
 \end{proof}
 
 \begin{lemma}[Unitarity, blocking, simplicity, and fixed point under conjugation and transposition]
@@ -4090,21 +3921,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_physical_adjoint_identities,thm:mpu_double_layer_blocking,lem:mpu_source_conjugation_transport,lem:mpu_physical_transpose_source_factors}
-    Entrywise conjugation preserves unitarity of $U^{(N)}$ and distributes over
-    ordered matrix products, giving
-    $(\overline{\mathcal U})^{[L]}=\overline{\mathcal U^{[L]}}$ and
-    $\mathcal W(\overline{\mathcal U})^{ik}=\overline{\mathcal W(\mathcal U)^{ik}}$.
-    Conjugating both boundary vectors in (\ref{eq:mpu_simple1}) and
-    (\ref{eq:mpu_simple2}) shows that simplicity is invariant under entrywise
-    conjugation. Writing $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$
-    and applying Lemmas~\ref{thm:mpu_physical_adjoint_identities}
-    and~\ref{thm:mpu_double_layer_blocking} yields MPU preservation and
-    blocking commutation for physical transposition. The source-rank
-    identities and the preservation of $\rho$ follow from
-    Lemmas~\ref{lem:mpu_source_conjugation_transport}
-    and~\ref{lem:mpu_physical_transpose_source_factors}, and applying
-    simplicity preservation twice to the involution $\mathcal U^{\mathsf T}$
-    gives the equivalence in canonical form II.
+    Conjugation preserves unitarity and distributes over matrix products; conjugating the boundary vectors in
+    (\ref{eq:mpu_simple1}) and (\ref{eq:mpu_simple2}) preserves simplicity. For
+    $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$ add Lemmas~\ref{thm:mpu_physical_adjoint_identities}
+    and~\ref{thm:mpu_double_layer_blocking}. Lemmas~\ref{lem:mpu_source_conjugation_transport}
+    and~\ref{lem:mpu_physical_transpose_source_factors} give the ranks and $\rho$. Transposition is an involution, so
+    it preserves simplicity in both directions.
 \end{proof}
 
 \begin{lemma}[Index under entrywise conjugation and physical transposition]
@@ -4125,24 +3947,13 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{lem:mpu_conjugation_transpose_blocking_simple,thm:mpu_cfii_index_physical_adjoint,thm:mpu_reduced_cfii_representative,thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_blocking_adjoint}
-    Let $\mathcal U$ be in canonical form II, and choose a positive simple
-    block $\mathcal U_k$. By
-    Lemma~\ref{lem:mpu_conjugation_transpose_blocking_simple},
-    $(\overline{\mathcal U})_k=\overline{\mathcal U_k}$ is simple with the same
-    right and left source-cut ranks as $\mathcal U_k$, so
-    $\operatorname{ind}(\overline{\mathcal U})=\operatorname{ind}(\mathcal U)$.
-    Combining this with Lemma~\ref{thm:mpu_cfii_index_physical_adjoint} via
-    $\mathcal U^{\mathsf T}=\overline{\mathcal U^\sharp}$ gives
-    $\operatorname{ind}(\mathcal U^{\mathsf T})
-        =\operatorname{ind}(\mathcal U^\sharp)=-\operatorname{ind}(\mathcal U)$.
-    For an arbitrary positive-dimensional MPU $\mathcal U$, let
-    $\mathcal U_{\mathrm{red}}$ be a reduced canonical-form-II representative.
-    Then $(\overline{\mathcal U_{\mathrm{red}}})^{(N)}=(\overline{\mathcal U})^{(N)}$ for every $N>0$,
-    so representative independence gives
-    $\operatorname{ind}(\overline{\mathcal U})
-        =\operatorname{ind}(\overline{\mathcal U_{\mathrm{red}}})
-        =\operatorname{ind}(\mathcal U_{\mathrm{red}})
-        =\operatorname{ind}(\mathcal U)$, and
-    Lemma~\ref{thm:mpu_representative_index_blocking_adjoint} gives
-    $\operatorname{ind}(\mathcal U^{\mathsf T})=-\operatorname{ind}(\mathcal U)$.
+    In canonical form II, by Lemma~\ref{lem:mpu_conjugation_transpose_blocking_simple} a simple block
+    $\overline{\mathcal U_k}=(\overline{\mathcal U})_k$ has the source-cut ranks of $\mathcal U_k$, so
+    $\operatorname{ind}(\overline{\mathcal U})=\operatorname{ind}(\mathcal U)$, and
+    $\operatorname{ind}(\mathcal U^{\mathsf T})=\operatorname{ind}(\overline{\mathcal U^\sharp})
+    =-\operatorname{ind}(\mathcal U)$ by Lemma~\ref{thm:mpu_cfii_index_physical_adjoint}. In general, a reduced
+    representative has $(\overline{\mathcal U_{\mathrm{red}}})^{(N)}=(\overline{\mathcal U})^{(N)}$ for $N>0$, so
+    $\operatorname{ind}(\overline{\mathcal U})=\operatorname{ind}(\overline{\mathcal U_{\mathrm{red}}})
+    =\operatorname{ind}(\mathcal U_{\mathrm{red}})=\operatorname{ind}(\mathcal U)$; for $\mathcal U^{\mathsf T}$ use
+    Lemma~\ref{thm:mpu_representative_index_blocking_adjoint}.
 \end{proof}

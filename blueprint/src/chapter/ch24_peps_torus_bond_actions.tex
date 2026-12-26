@@ -75,7 +75,10 @@ downwards, as in
 \end{lemma}
 
 \begin{proof}\leanok
-    Set $\Phi_v=g^{-1}$ for $v\in R$ and $\Phi_v=1$ for $v\notin R$, and apply Lemma~\ref{lem:peps_torus_bond_network_gauge} to $O^{\mathrm{NE}}$ with $P_v=U_{\Phi_v}$ and $Q_v=U_{\Phi_v}^{-1}$. On bonds with both endpoints in $R$ or both outside $R$, $P_w I Q_u=I$. On north/east crossing bonds, $U_g^{-1}U_g=I$ cancels $O^{\mathrm{NE}}$; on west/south crossing bonds, $P_w I Q_u$ produces $U_g^{-1}$ (vertical) and $U_g$ (horizontal), yielding $O^{\mathrm{WS}}$. Finally $\widetilde a_v=a_v$ by $U_{\Phi_v}$-invariance:
+    Apply Lemma~\ref{lem:peps_torus_bond_network_gauge} to $O^{\mathrm{NE}}$ with $P_v=U_{\Phi_v}$,
+    $Q_v=U_{\Phi_v}^{-1}$, where $\Phi=g^{-1}$ on $R$ and $1$ off $R$. Only crossing bonds change: north and east
+    $U_g^{-1}U_g=I$; west and south $U_g^{-1}$ (vertical) and $U_g$ (horizontal), which is $O^{\mathrm{WS}}$.
+    By invariance
     \begin{tnmath}
         \[ \tn[lattice]{ \widetilde a_v } = \tn[lattice]{ & U_{\Phi_v} & \\ U_{\Phi_v} & a_v & U_{\Phi_v}^{-1} \\ & U_{\Phi_v}^{-1} & } = \tn[lattice]{ a_v }\,. \]
     \end{tnmath}
@@ -107,16 +110,11 @@ downwards, as in
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_bond_network_gauge}
-    Since $H$ is normal, $\rho$ acts on the $H$-invariant vectors through $G/H$, and $\mathcal P(a)$
-    maps these vectors bijectively onto its range. This defines $\sigma$ on the range; let it be
-    the identity on a complement. For $x$ with $H$-average $\bar x$, the map $\mathcal P(a)\rho(g)$ is
-    $H$-invariant because $H$ is normal, so
-    $\sigma(gH)\mathcal P(a)x=\mathcal P(a)\rho(g)\bar x=\mathcal P(a)\rho(g)x$.
-    In the isometric case, take the orthogonal complement.
-
-    On the torus, $\sigma(gH)$ on all sites is the action of $U_g$ on the incoming and of $U_g^{-1}$ on
-    the outgoing legs of every site. By Lemma~\ref{lem:peps_torus_bond_network_gauge} these
-    multiply to $U_gU_g^{-1}=I$ on every bond.
+    As $H$ is normal, $\rho$ acts on the $H$-invariant vectors through $G/H$. $\mathcal P(a)$ is injective on
+    them with full range, which defines $\sigma$ there; on a complement, orthogonal in the isometric case, let
+    $\sigma=1$. For $x$ with $H$-average $\bar x$,
+    $\sigma(gH)\mathcal P(a)x=\mathcal P(a)\rho(g)\bar x=\mathcal P(a)\rho(g)x$ by normality. On the torus the
+    actions give $U_gU_g^{-1}=I$ on every bond (Lemma~\ref{lem:peps_torus_bond_network_gauge}).
 \end{proof}
 
 \begin{theorem}[Rules of anyon condensation for abelian groups]
@@ -149,9 +147,8 @@ downwards, as in
     ``condensed'' in place of ``confined'' \cite{gap:cpgsv21_anyon_condensation_rule}.
 \end{theorem}
 \begin{proof}\leanok
-    The condensed anyons are the pairs $(1,\alpha)$ with $\alpha|_H=1$. Their mutual statistics with
-    $(g,\beta)$ is $\alpha(g)$, and an element $g$ with $\alpha(g)=1$ for all these $\alpha$
-    lies in $H$. Every character of $H$ extends to $G$.
+    The condensed anyons are the $(1,\alpha)$ with $\alpha|_H=1$, of mutual statistics $\alpha(g)$ with
+    $(g,\beta)$. If $\alpha(g)=1$ for all of them, $g\in H$. Characters of $H$ extend to $G$.
 \end{proof}
 
 \begin{definition}[Torus PEPS with group closures]%

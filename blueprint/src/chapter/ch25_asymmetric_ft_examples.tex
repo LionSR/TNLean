@@ -51,17 +51,14 @@ coordinate vectors.
     Each span has dimension $2$, so $C$ is irreducible but not normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Multiplication by either letter changes the parity of the nonzero matrix
-    entries: the product
+\begin{proof}\leanok
+    The product
     \begin{tnmath}
         \[ \tn{ C : up=i_1 & C : up=i_2 & \cdots & C : up=i_n }
             = \tn{ \bullet : left, right, up=i_1, down=none & \sigma_x & \bullet : left, right, up=i_2, down=none & \sigma_x & \cdots & \bullet : left, right, up=i_n, down=none & \sigma_x } \]
     \end{tnmath}
-    vanishes unless $i_{k+1}=1-i_k$ for every $k$. The alternating words give the two indicated matrix units at
-    every positive length. If a common invariant subspace contains a nonzero
-    vector, applying the two letters produces both coordinate vectors.
+    vanishes unless $i_{k+1}=1-i_k$ for every $k$; the alternating words give the two matrix units. From
+    a nonzero vector the two letters produce both coordinate vectors.
 \end{proof}
 
 \begin{lemma}[Equal word traces without a gauge]
@@ -91,13 +88,10 @@ coordinate vectors.
     $B$ is $\C e_0$, whereas those of $B'$ are $\C e_0$ and $\C e_1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The matrix $(B')^w$ is diagonal, with entry $1$ at $k$ precisely when every
-    letter of $w$ equals $k$. The product $B^w$ is upper triangular with the
-    same diagonal. Also $B^0B^1-B^1B^0=E_{01}$, while the letters of $B'$ commute;
-    conjugation preserves commutation. Solving $B^iv=\lambda_i v$ and
-    $(B')^iv=\lambda_i v$ gives the stated invariant lines.
+\begin{proof}\leanok
+    $(B')^w$ is diagonal, with entry $1$ at $k$ exactly when every letter of $w$ is $k$, and $B^w$ is
+    upper triangular with the same diagonal. Only the letters of $B'$ commute, as
+    $B^0B^1-B^1B^0=E_{01}$. The invariant lines are the common eigenlines.
 \end{proof}
 
 \begin{lemma}[Interpolation without a constant term]
@@ -112,12 +106,9 @@ coordinate vectors.
     every positive integer $n$, then $c_0=c_1=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $q$ be the Lagrange interpolant with $q(\nu_j)=y_j/\nu_j$, and put
-    $p(X)=Xq(X)$. Since $\nu_j\neq0$, this gives $p(0)=0$ and
-    $p(\nu_j)=\nu_j(y_j/\nu_j)=y_j$. For the last assertion the equations
-    at $n=1,2$ already determine both coefficients.
+\begin{proof}\leanok
+    Put $p(X)=Xq(X)$ with the Lagrange interpolant $q(\nu_j)=y_j/\nu_j$. The equations at $n=1,2$
+    determine $c_0$ and $c_1$.
 \end{proof}
 
 \subsection{A diagonal tensor with two different blocks}
@@ -158,15 +149,10 @@ coordinate vectors.
     $\widetilde V_0=(\delta^{-1},-\beta/(\alpha\delta))^{\mathsf T}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If a subspace contains $(x,y)$, invariance under $B$ implies that it
-    contains $(x,0)=2(x,y)-B(x,y)$ and $(0,y)=B(x,y)-(x,y)$.
-    Thus its only possible one-dimensional members are the coordinate lines.
-    The rows reading the first flag therefore have the first displayed form;
-    reversing the order gives the second. Direct multiplication by the inverse
-    gives upper triangular conjugated letters with the prescribed diagonal,
-    and gives the displayed reading rows and embedding columns.
+\begin{proof}\leanok
+    An invariant subspace that contains $(x,y)$ contains $(x,0)=2(x,y)-B(x,y)$ and $(0,y)=B(x,y)-(x,y)$,
+    so the invariant lines are the coordinate lines. The rows reading the two flags have the forms $G$
+    and $\widetilde G$; multiply by the inverses.
 \end{proof}
 
 \begin{lemma}[Reading maps that remain different after every word]
@@ -224,13 +210,10 @@ coordinate vectors.
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_example_diagonal_reductions}
-    The coordinate lines have zero intersection, so the matching reverses
-    positions. Restrict the rows and columns from
-    Lemma~\ref{lem:asym_example_diagonal_reductions} to these lines and multiply
-    the two displayed factors.
+    The coordinate lines have zero intersection, so the matching reverses positions. Restrict the rows
+    and columns of Lemma~\ref{lem:asym_example_diagonal_reductions} to them.
 \end{proof}
 
 \subsection{Two copies of the same normal block}
@@ -271,19 +254,15 @@ coordinate vectors.
     supplies such a split compression.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The words $E_{00}^3$, $E_{00}^2\sigma_x$,
-    $\sigma_xE_{00}^2$ and $\sigma_xE_{00}\sigma_x$ are the four matrix
-    units. The identity
+\begin{proof}\leanok
+    The words $E_{00}^3$, $E_{00}^2\sigma_x$, $\sigma_xE_{00}^2$ and $\sigma_xE_{00}\sigma_x$ are the
+    matrix units. Invariance is
     \begin{tnmath}
-        \[ \tn{ B & |u\otimes v\rangle } = \tn{ - & + & |u\rangle \\ - & C & |v\rangle }, \]
+        \[ \tn{ B & |u\otimes v\rangle } = \tn{ - & + & |u\rangle \\ - & C & |v\rangle }. \]
     \end{tnmath}
-    proves invariance.
-    Writing a commuting matrix as four $2\times2$ blocks makes each block a
-    scalar. The same block equations identify all rectangular intertwiners
-    as $a\otimes1_2$ and $u\otimes1_2$; the compression identities then give
-    $AU=UA=1$.
+    The equations of commutation with $B$, read in $2\times2$ blocks, make every block a scalar. The same
+    block equations give the rectangular intertwiners $a\otimes1_2$ and $u\otimes1_2$, and the
+    compression identities then give $AU=UA=1$.
 \end{proof}
 
 \begin{lemma}[Proportionality and matching with multiplicity]
@@ -316,18 +295,14 @@ coordinate vectors.
     $\widetilde u_1=e_1$, and $\lambda=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_example_multiplicity}
-    The word identity is
-    $(\widetilde a-ca)\otimes C^w=0$,
+    The word identity is $(\widetilde a-ca)\otimes C^w=0$,
     \begin{tnmath}
         \[ \tn{ \widetilde a & + : up[heavy]=w \\ - & C : up[heavy] } = c\, \tn{ a & + : up[heavy]=w \\ - & C : up[heavy] }; \]
     \end{tnmath}
-    a nonzero entry of $C^w$ gives
-    $\widetilde a=ca$. Distinct first lines give distinct first invariant
-    subspaces with zero intersection. The inverse-matrix identities give
-    $\widetilde a_1u_0\neq0$ and the stated difference of columns.
+    so $\widetilde a=ca$ at a nonzero entry of $C^w$. Distinct first lines give first subspaces with
+    zero intersection, and the inverse-matrix identities the rest.
 \end{proof}
 
 \subsection{One block with two different flags}
@@ -360,12 +335,9 @@ coordinate vectors.
     $\widetilde WB=WB$. The second compression is split and the first is not.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Solving $Bv=\lambda v$ gives the two lines. The respective eigenvalues
-    are $1$ and $0$, which determine their labels and hence the two possible
-    flags. Multiplication by the displayed gauges and their inverses gives
-    the rows, columns and remainders.
+\begin{proof}\leanok
+    The two lines have the eigenvalues $1$ and $0$, which determine the flags. Multiply by the gauges
+    and their inverses.
 \end{proof}
 
 \begin{lemma}[Sharpness for every number of zero slots]
@@ -390,12 +362,9 @@ coordinate vectors.
     $z-1=D_B-D_C-1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The identity basis puts $C$ first. The basis
-    $e_0-e_1,\ldots,e_{z-1}-e_z,e_0$ puts it last.
-    Induction on $n$ gives the two row formulas; their zeroth coordinates
-    force the proportionality scalar to be $1$.
+\begin{proof}\leanok
+    The identity basis puts $C$ first, the basis $e_0-e_1,\ldots,e_{z-1}-e_z,e_0$ last. Induct on $n$
+    for the rows; their zeroth coordinates force the scalar $1$.
 \end{proof}
 
 \subsection{A four-dimensional example with a two-dimensional block}
@@ -455,13 +424,10 @@ coordinate vectors.
     $\tr(B^w)=\tr(C_0^w)+\tr(C_1^w)$; the trace at the empty word is $4$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Normality of $C_0$ follows from its length-three words spanning the matrix
-    units, and $C'_0$ is its gauge transform. The scalar block is nonzero.
-    The two equations $T^iv=\lambda_i v$ force $v\in\C e_0$.
-    Direct multiplication gives the conjugated letters. In a nonempty word,
-    the zero diagonal slot contributes zero to the trace.
+\begin{proof}\leanok
+    The length-three words of $C_0$ span the matrix units, $C'_0$ is its gauge transform, and the scalar
+    block is nonzero. The equations $T^iv=\lambda_i v$ force $v\in\C e_0$. The zero slot contributes
+    nothing to nonempty words.
 \end{proof}
 
 \begin{lemma}[Flags and comparison maps of the four-dimensional tensor]
@@ -494,13 +460,10 @@ coordinate vectors.
     $W_1=(0,-1,0,1)$ and $\widetilde W_1=(-2,-3,-1,1)$, which are not proportional.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The vanishing coordinates of $Gx$ and $\widetilde Gx$ give the four
-    subspaces. Their intersections determine the matching and the dimension
-    matrix. Restrict the rows of the two gauges to the stated intersections;
-    the columns of the inverse gauges give the comparison modulo the lower
-    sums. The first coordinate rules out proportionality of $W_1$ and
+\begin{proof}\leanok
+    The vanishing coordinates of $Gx$ and $\widetilde Gx$ give the subspaces, and their intersections
+    the matching. Restrict the rows of the gauges to these; the columns of the inverses give the
+    comparison modulo the lower sums. The first coordinate excludes proportionality of $W_1$ and
     $\widetilde W_1$.
 \end{proof}
 
@@ -545,11 +508,8 @@ coordinate vectors.
     $\widetilde GG^{-1}=\widetilde{\mathsf A}P_X\mathsf A^{-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The columns of $\Gamma^{-1}$ are bases of the three chosen complements.
-    Matrix multiplication gives the two gauge identities, and the displayed
-    diagonal blocks are identities.
+\begin{proof}\leanok
+    The columns of $\Gamma^{-1}$ are bases of $L_1,L_2,L_3$. The gauge identities are matrix products.
 \end{proof}
 
 \subsection{Reading flags and explicit factorizations in coordinates}
@@ -573,12 +533,9 @@ coordinate vectors.
     $M_{k+1}\cap\widetilde M_{j+1}$ is not contained in $M_k$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Apply the gauge to the leading coordinate subspaces. The reading and
-    embedding maps are the coordinate projection and inclusion transported
-    through $G$ and $G^{-1}$. The characterization of the matching is its
-    first nonzero step on the quotient $M_{k+1}/M_k$.
+\begin{proof}\leanok
+    Transport the leading coordinate subspaces, projections and inclusions through $G$ and $G^{-1}$. The
+    matching is the first nonzero step on the quotient $M_{k+1}/M_k$.
 \end{proof}
 
 \begin{definition}[An explicit adapted factorization]

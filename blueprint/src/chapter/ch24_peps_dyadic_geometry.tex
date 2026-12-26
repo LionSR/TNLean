@@ -64,14 +64,10 @@ $A$, $B$, $C$ below may coincide.
 \end{lemma}
 
 \begin{proof}\leanok
-    By~(\ref{eq:pdg_band}), $w(s)\le\min(s,n-s)/1000\le n/2000$, so bands along
-    opposite edges lie within $n/250$ of their edges, while a common point of
-    adjacent bands at distances $r_1,r_2>0$ from the two edge lines would satisfy
-    $r_1<0.002\,r_2$ and $r_2<0.002\,r_1$. On $\{-8<x<0\}$ one has
-    $0>d>-8w(s)\ge-n/250>-n$. In $\{\alpha\le x\le\beta\}$ one has
-    $|d|\le8w(s)\le n/250$, giving $\operatorname{diam}\le n$; the changed set of
-    an elementary operation lies in such a closed band, and the central region
-    lies in $S=[0,n]^2$.
+    By~(\ref{eq:pdg_band}), $w(s)\le\min(s,n-s)/1000\le n/2000$, so bands lie within $n/250$ of their edges; a
+    common point of adjacent ones, at distances $r_1,r_2>0$, would satisfy $r_1<0.002\,r_2$ and
+    $r_2<0.002\,r_1$. Also $0>d>-n/250$ on $\{-8<x<0\}$, and $|d|\le n/250$ on $\{\alpha\le x\le\beta\}$, which
+    contains the changed sets.
 \end{proof}
 
 \begin{definition}[Normal words of the edge construction]
@@ -206,17 +202,12 @@ $A$, $B$, $C$ below may coincide.
 \end{lemma}
 
 \begin{proof}\leanok
-    A point $z\in\partial Y$ is either in $\mathcal V$ (where the bound is
-    immediate) or satisfies $d_z\in\{-7w(s_z),-\tfrac72w(s_z)\}$ with $0<s_z<n$.
-    If $y\notin\{-8<x<0\}$, then $d_{\mathcal V}(y)\le d_{\mathcal V}(z)+|y-z|$
-    and $d_{\mathcal V}(z)\le m_z=\min(s_z,n-s_z)$, so
-    $|y-z|<a_0d_{\mathcal V}(y)$ implies $|y-z|<m_z/2000$, which forces
-    $y\in\{-8<x<0\}$ since $-7m_z/1000\le d_z\le-\tfrac72m_z/1000$ and $w$ is
-    $10^{-3}$-Lipschitz. If instead
-    $y\in\{-6\le x\le-4\}\cup\{-3\le x\le-1\}$, then
-    Lemma~\ref{lem:peps_dyadic_conical_band} places $z$ in
-    $\{-\tfrac{13}2<x<-\tfrac72\}\cup\{-\tfrac72<x<-\tfrac12\}$, disjoint from
-    $\partial Y$.
+    A point $z\in\partial Y\setminus\mathcal V$ has $d_z\in\{-7w(s_z),-\tfrac72w(s_z)\}$ and $0<s_z<n$. As
+    $d_{\mathcal V}(y)\le d_{\mathcal V}(z)+|y-z|$ and $d_{\mathcal V}(z)\le m_z=\min(s_z,n-s_z)$,
+    $|y-z|<a_0d_{\mathcal V}(y)$ implies $|y-z|<m_z/2000$. This forces $y\in\{-8<x<0\}$ since
+    $-7m_z/1000\le d_z\le-\tfrac72m_z/1000$ and $w$ is $10^{-3}$-Lipschitz. If
+    $y\in\{-6\le x\le-4\}\cup\{-3\le x\le-1\}$, then Lemma~\ref{lem:peps_dyadic_conical_band} places $z$ in
+    $\{-\tfrac{13}2<x<-\tfrac72\}\cup\{-\tfrac72<x<-\tfrac12\}$, disjoint from $\partial Y$.
 \end{proof}
 
 \begin{definition}[The schedule of guides of a repainting]
@@ -262,16 +253,11 @@ $A$, $B$, $C$ below may coincide.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_band_disjoint}, the band of $e\notin E$ is
-    disjoint from the bands of $E$; its regions $x<0$, $0<x<1$, and $1<x<2$ lie
-    respectively in the exterior neighbor, in $(0,n)^2\setminus R$, and in $R$,
-    giving item~1. Item~2 follows from Lemma~\ref{lem:peps_dyadic_lens_word} on
-    the band and identity off it, and item~3 follows by inspection of the words in
-    Definition~\ref{def:peps_dyadic_normal_words}. For item~4, every point of
-    $(0,n)^2\setminus R$ lies in $\{0<x\le1\}$ for some edge (where the final word
-    is $B$), and every point of $\mathbb R^2\setminus[0,n]^2$ lies either outside
-    all bands or in $\{-8<x<0\}$ for some edge $e$ (where the final word is
-    $C_e=g$).
+    By Lemma~\ref{lem:peps_dyadic_band_disjoint} the band of $e\notin E$ misses those of $E$; its regions
+    $x<0$, $0<x<1$ and $1<x<2$ lie in the exterior neighbor, $(0,n)^2\setminus R$ and $R$: item~1. Items~2
+    and~3 are Lemma~\ref{lem:peps_dyadic_lens_word} and Definition~\ref{def:peps_dyadic_normal_words}. For
+    item~4, the sets $\{0<x\le1\}$, with final word $B$, cover $(0,n)^2\setminus R$, and off $[0,n]^2$ a band
+    is met only in $\{-8<x<0\}$, with final word $C_e=g$.
 \end{proof}
 
 \begin{definition}[Block guides and the labels of a level]
@@ -346,12 +332,11 @@ $A$, $B$, $C$ below may coincide.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_schedule_guides}, the schedule guides satisfy the
-    hypotheses of Lemmas~\ref{thm:peps_dyadic_central_clearance},
-    \ref{thm:peps_dyadic_band_clearance}, and~\ref{thm:peps_dyadic_lens_clearance}.
-    Since $\overline Y\subset\{-7\le x\le-7/2\}$,
-    Lemma~\ref{lem:peps_dyadic_band_disjoint} bounds the diameters by $n$, and
-    Lemma~\ref{lem:peps_dyadic_translation} translates all bounds to $S$.
+    Lemma~\ref{lem:peps_dyadic_schedule_guides} gives the hypotheses of
+    Lemmas~\ref{thm:peps_dyadic_central_clearance}, \ref{thm:peps_dyadic_band_clearance},
+    and~\ref{thm:peps_dyadic_lens_clearance}. As $\overline Y\subset\{-7\le x\le-7/2\}$,
+    Lemma~\ref{lem:peps_dyadic_band_disjoint} bounds the diameters.
+    Lemma~\ref{lem:peps_dyadic_translation} translates to $S$.
 \end{proof}
 
 \begin{lemma}[Levels and active labels]
@@ -437,11 +422,8 @@ $A$, $B$, $C$ below may coincide.
 \end{lemma}
 
 \begin{proof}\leanok
-    Along $\varepsilon\mapsto p+\varepsilon v$, the coordinates $s,d$ and
-    $w(s)=10^{-3}\min(s,n-s)$ are affine ($a+b\varepsilon$) for small
-    $\varepsilon>0$, so their signs, strict inequalities $d/w(s)<t$, and floors
-    $\lfloor a+b\varepsilon\rfloor$ are constant for small $\varepsilon>0$; every
-    such guide is determined by finitely many of these conditions.
+    For small $\varepsilon>0$, $s$, $d$ and $w(s)$ are affine along $p+\varepsilon v$, so the finitely many
+    signs, inequalities $d/w(s)<t$ and floors that determine a guide are constant.
 \end{proof}
 
 The source reads the open polygonal chambers of a guide after a small generic displacement $v$
@@ -476,12 +458,10 @@ The source reads the open polygonal chambers of a guide after a small generic di
 \end{lemma}
 
 \begin{proof}\leanok
-    Each interface $1000\,d=t\min(s,n-s)$ ($t\in T$), grid line, and treated-square
-    side ($t=0$) lies in lines with normals in $\mathcal N$, off which all
-    constituent inequalities and floors are locally constant. A ray
-    $p+\varepsilon v$ with $N\cdot v\ne0$ meets each such line in at most one
-    point, so for small $\varepsilon>0$ it lies in the open locus where the guide
-    equals its eventual value from Lemma~\ref{lem:peps_dyadic_readings_exist}.
+    The interfaces $1000\,d=t\min(s,n-s)$ ($t\in T$), grid lines and treated-square sides have normals in
+    $\mathcal N$. If $N\cdot v\ne0$, the ray $p+\varepsilon v$ meets each at most once, so for small
+    $\varepsilon>0$ it lies in the open chamber where the guide has the value of
+    Lemma~\ref{lem:peps_dyadic_readings_exist}.
 \end{proof}
 
 % Source: 06-geometry.tex, Lemma 7.2 (lem:geometry-angular), statement lines
@@ -526,11 +506,9 @@ The source reads the open polygonal chambers of a guide after a small generic di
 \end{lemma}
 
 \begin{proof}\leanok
-    Homogenization removes all changed positions inside the open radius-$t$ squares
-    about $\mathcal V$ and adds no labels $\ne P_\circ$, so any $y$ in the closure
-    of the remaining changed region satisfies $d_{\mathcal V}(y)\ge t$, hence
-    $\min(n,d_{\mathcal V}(y))=\max\{t,\min(n,d_{\mathcal V}(y))\}$, and
-    Lemma~\ref{thm:peps_dyadic_angular_separation} gives the bound.
+    A remaining changed $y$ has $d_{\mathcal V}(y)\ge t$, so
+    $\min(n,d_{\mathcal V}(y))=\max\{t,\min(n,d_{\mathcal V}(y))\}$, and homogenization adds no labels
+    $\ne P_\circ$. Use Lemma~\ref{thm:peps_dyadic_angular_separation}.
 \end{proof}
 
 \begin{lemma}[Outer holes on the birth side]
@@ -630,11 +608,9 @@ The source reads the open polygonal chambers of a guide after a small generic di
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $I_f(c)$ is local at $c$: (1) $|I_f(c)|,|I_g(c)|\le2$ on $U$ and $f=g$
-    near $c\notin\overline{\{f\ne g\}}$; (2) $I_h(c)=\{C\}$ on $U$, and off
-    $\partial Y$ the sets $Y$ and $\mathbb R^2\setminus\overline Y$ are open; (3)
-    on $U$ only $P$ is incident, off $\overline U$ homogenization is the identity
-    near $c$, and on $\partial U$ it adds at most $P$ to $I_f(c)$.
+    (1) On $U$ at most two labels are incident; elsewhere $f=g$ near $c$. (2) On $U$, $I_h(c)=\{C\}$; off
+    $\partial Y$, $h$ is $h_1$ or $h_2$ near $c$. (3) On $U$ only $P$ is incident, on $\partial U$ at most $P$ is
+    added, and off $\overline U$ nothing changes.
 \end{proof}
 
 \begin{lemma}[No changed true vertex in the bulk operations]
@@ -673,14 +649,9 @@ The source reads the open polygonal chambers of a guide after a small generic di
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_floor}, the $a_0t$-neighborhood $U$ of the
-    closure of the remaining changed region has homogenized surrounding label
-    $P_\circ$, so both guides take values in $\{P_\circ,Q\}$ on $U$ (where $Q$ is
-    the single inserted/removed label), and
-    Lemma~\ref{lem:peps_dyadic_incident_change}(1) gives item~1. For item~2,
-    Lemma~\ref{lem:peps_dyadic_floor} makes both sheets equal to $C_e$ on the
-    $a_0t$-neighborhood of $\partial Y$, so
-    Lemma~\ref{lem:peps_dyadic_incident_change}(2) applies.
+    By Lemma~\ref{lem:peps_dyadic_floor}, within $a_0t$ of the remaining changed region both guides take values
+    in $\{P_\circ,Q\}$, $Q$ the changed label, and in item~2 both sheets are $C_e$ within $a_0t$ of
+    $\partial Y$. Use Lemma~\ref{lem:peps_dyadic_incident_change}(1) and~(2).
 \end{proof}
 
 By lines 383--387 of the source, the physical target of the bulk
@@ -709,11 +680,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $|I_f(c)|\ge3$, $|I_f(c)\setminus\{\ast\}|\ge2$, and
-    $I_f(c)\subset f(\mathbb R^2)$, so Lemma~\ref{lem:peps_dyadic_active_labels}
-    gives item~1. For item~2, the main guide agrees with the starting guide off
-    $S$ and the exterior band $\{-8<x<0\}$ of $e$, and the neighboring block across
-    $e$ (where the starting guide equals $C_e$) extends outside that band.
+    As $|I_f(c)|\ge3$ and $I_f(c)\subset f(\mathbb R^2)$, item~1 is
+    Lemma~\ref{lem:peps_dyadic_active_labels}. Off $S$ and the band $\{-8<x<0\}$ of $e$ the main guide is the
+    starting guide, equal to $C_e$ on the rest of the block across $e$.
 \end{proof}
 
 \begin{lemma}[Operations on the two-owner condition]
@@ -739,12 +708,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     ratio $s>0$ satisfies it at $(sr,s\delta)$ for every $r\ge r_0$
     (\cite[Section~7, lines 464--479]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
-\begin{proof}
-    \leanok
-    A smaller square meets no more labels, a relabelling does not separate labels,
-    and a similarity carries squares of radius $\delta$ to squares of radius
-    $s\delta$ and the hole of radius $r$ about $h$ to that of radius $sr$ about
-    $v+sh$.
+\begin{proof}\leanok
+    Smaller squares and relabellings add no labels, and a similarity takes the squares and holes to radius
+    $s\delta$ and $sr$.
 \end{proof}
 
 \begin{lemma}[Square nets of patches]
@@ -794,10 +760,8 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Near $p\notin n\mathbb Z^2$, at least one coordinate is not a multiple of $n$,
-    so $\lfloor p/n\rfloor$ takes at most two values and $|I_f(p)|\le2$. Off the
-    closed block $S$ the guide is unchanged near $p$, and any grid corner outside
-    $S$ differs from $S$ by at least $n$ in some coordinate.
+    Near $p\notin n\mathbb Z^2$, $\lfloor p/n\rfloor$ takes at most two values. The guide changes only on $S$,
+    and other grid corners are at least $n$ away in some coordinate.
 \end{proof}
 
 \begin{lemma}[Grid-corner and ray separations toward the choice of $K_0$]
@@ -818,10 +782,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    For $\sigma\le n/2$,~(\ref{eq:pdg_band}) gives $w(s)=\sigma/1000$, and on
-    $x=\alpha$ with $|\alpha|\le8$ one has $|d|=|\alpha|\sigma/1000<\sigma$, so the
-    sup distance from the endpoint is $\sigma=t$ and the two rim points differ in
-    $d$ by $|\alpha-\alpha'|t/1000\ge t/2000$.
+    For $\sigma\le n/2$,~(\ref{eq:pdg_band}) gives $w(s)=\sigma/1000$. On $x=\alpha$,
+    $|d|=|\alpha|\sigma/1000<\sigma$, so the sup distance is $\sigma=t$, and the two rim points differ in $d$ by
+    $|\alpha-\alpha'|t/1000\ge t/2000$.
 \end{proof}
 
 \begin{lemma}[True vertices of the unmodified guides]
@@ -878,13 +841,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Inside an open band $\{-8<x<2\}$, a normal word takes at most two values near
-    each point; on $x=-8$ and $x=2$ (away from the endpoints in $n\mathbb Z^2$)
-    the word matches the exterior value ($C_e$ at $x=-8$, and $B$ or $C_e$ at
-    $x=2$), while $\overline R\cap\partial S$ consists of the four corners of $S$
-    in $n\mathbb Z^2$. Lemma~\ref{lem:peps_dyadic_direct_repainting} handles
-    points outside the bands, and Lemma~\ref{lem:peps_dyadic_choice_K0} gives the
-    $10t$-separation.
+    In a band a normal word takes at most two values near each point and matches the exterior at $x=-8$ and
+    $x=2$; $\overline R\cap\partial S$ is the four corners. The rest is
+    Lemmas~\ref{lem:peps_dyadic_direct_repainting} and~\ref{lem:peps_dyadic_choice_K0}.
 \end{proof}
 
 \begin{lemma}[The rim pattern at a corner]
@@ -916,12 +875,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Off the grid lines and interface curves $x\in\{-6,\dots,1\}$, every unmodified
-    guide is locally constant, so any rim point $p$ with $|I_f(p)|\ge2$ lies on a
-    grid line within $t<n/2$ of $v$ (giving $j=0$ in~(\ref{eq:pdg_rim_pattern}))
-    or on a curve $x=k$ ($|k|\le6$) of an edge incident to $v$, which by
-    Lemma~\ref{lem:peps_dyadic_choice_K0} meets $|p-v|=t$ at a point of
-    $\mathcal P(v,t)$.
+    A rim point $p$ with $|I_f(p)|\ge2$ lies on a grid line, within $t<n/2$ of $v$ ($j=0$), or on a curve
+    $x=k$, $|k|\le6$, of an edge at $v$, which meets $|p-v|=t$ in $\mathcal P(v,t)$ by
+    Lemma~\ref{lem:peps_dyadic_choice_K0}.
 \end{proof}
 
 \begin{lemma}[Disjoint outer holes in the temporary guides]
@@ -940,13 +896,10 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     By Lemmas~\ref{lem:peps_dyadic_incident_change}(3),
-    \ref{lem:peps_dyadic_unmodified_vertices}, and~\ref{lem:peps_dyadic_rim_pattern},
-    every true vertex lies in $(n\mathbb Z^2\setminus\mathcal M)\cup\bigcup_{v\in\mathcal M}\mathcal P(v,t)$.
-    Points in the same $\mathcal P(v,t)$ are separated by $\ge t/1000$ by
-    Lemma~\ref{lem:peps_dyadic_rim_pattern}, and points associated with distinct
-    grid corners are separated by $\ge n-2t>18t>t/1000$. By
-    Lemma~\ref{lem:peps_dyadic_sampled_guides}, any reading has its true vertices
-    contained in those of the homogenized guide.
+    \ref{lem:peps_dyadic_unmodified_vertices}, and~\ref{lem:peps_dyadic_rim_pattern}, the true vertices lie in
+    $(n\mathbb Z^2\setminus\mathcal M)\cup\bigcup_{v\in\mathcal M}\mathcal P(v,t)$, with separation
+    $\ge t/1000$ in one $\mathcal P(v,t)$ and $\ge n-2t>18t$ between distinct corners. By
+    Lemma~\ref{lem:peps_dyadic_sampled_guides}, readings add none.
 \end{proof}
 
 \begin{lemma}[Templates of the unmodified guides at a corner]
@@ -1021,18 +974,12 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     on $B(v,t)$ in $B(v,4t)$
     (\cite[Section~7, lines 464--505]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_dyadic_choice_K0,lem:peps_dyadic_unmodified_vertices}
-    Rescaling by $1/n$ reduces to the unit square, where by
-    Lemma~\ref{lem:peps_dyadic_choice_K0} every unmodified guide is conical within
-    distance $1/2$ of each corner (so $t/n<1/8$ can be replaced by $1/32$) and is a
-    relabelling of one of finitely many reference guides on the $3\times3$ block
-    window. Passing to injective representatives of the finitely many
-    label-equality types preserves true vertices. For
-    $w\in\mathcal M\setminus\{v\}$, $B(w,t)$ lies at distance $>n-t>7t>4t$ from
-    $v$, so simultaneous homogenization agrees with homogenization at one corner
-    on $B(v,4t)$.
+    Rescale by $1/n$. By Lemma~\ref{lem:peps_dyadic_choice_K0} every unmodified guide is conical within $1/2$ of
+    each corner, so $t/n<1/8$ can be replaced by $1/32$, and it relabels one of finitely many guides on the
+    $3\times3$ window; take injective representatives. For $w\in\mathcal M\setminus\{v\}$, $B(w,t)$ is at
+    distance $>n-t>7t>4t$ from $v$.
 \end{proof}
 
 \begin{lemma}[Block positions in a window]
@@ -1079,13 +1026,10 @@ and~\ref{thm:peps_protocol_band_step_changes}).
     only labels of the template, and the walls of the templates have finitely
     many normals (\cite[Section~7, lines 73--77, 559--563]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_dyadic_readings_exist}
-    A similarity carries the segment from $p$ to $p+\varepsilon v$ to a segment in
-    the direction $v$, and the reading at $p$ is the constant value on that segment
-    for small $\varepsilon>0$. The templates are constant along rays near every
-    point, so the readings exist by Lemma~\ref{lem:peps_dyadic_readings_exist}.
+    A similarity carries the segment from $p$ to $p+\varepsilon v$, on which a reading is constant for small
+    $\varepsilon>0$, to one of direction $v$. The readings exist by Lemma~\ref{lem:peps_dyadic_readings_exist}.
 \end{proof}
 
 \begin{lemma}[Explicit footprint ratios for the readings of block guides]
@@ -1118,22 +1062,11 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 \end{lemma}
 
 \begin{proof}\leanok
-    A reading of a block guide carries the label of a block on the open interior
-    of that block, so a grid corner lies in the closure of the label of each of
-    its four blocks. Let three points of a footprint outside the holes carry
-    three labels. Move them by the displacement, by less than
-    $\min(r-2\delta,s-2\delta)/4$; the moved points are pairwise closer than $s$,
-    so their block indices differ by at most one in each coordinate. Three
-    distinct labels need three distinct blocks among the four blocks about one
-    grid corner, and two of them are diagonal to each other. That corner is a
-    true vertex, and it lies within $2\delta$ plus the displacement of a
-    footprint point, hence within $r$ and within $s$ of it. So the corner is a
-    hole center and the footprint point lies in its hole, a contradiction. For
-    the resizings, $s=2n$ and the smallest radius is $h_n=\epsilon_0n$, so
-    $\nu\le\nu_1$ gives $2\cdot2\nu n\le\epsilon_0n/2<h_n$ and
-    $2\cdot2\nu n\le n/2<2n$. A true vertex within $2n$ of the working set lies
-    within $4n$ of the corner. Holes of radius $h_{2n}\ge h_n$ only enlarge the
-    excluded set.
+    Suppose that three points of a footprint outside the holes carry three labels. Displaced by less than
+    $\min(r-2\delta,s-2\delta)/4$, they stay closer than $s$, so they lie in three of the four blocks about a grid corner, two of
+    them diagonal. The corner is a true vertex within $r$ and $s$ of a footprint point, so this point lies in its hole, a
+    contradiction. For the resizings $s=2n$, $h_n=\epsilon_0n$, $2\cdot2\nu n\le\epsilon_0n/2<h_n$ and
+    $2\cdot2\nu n\le n/2<2n$.
 \end{proof}
 
 \begin{lemma}[Trivial holes at the last level]
@@ -1246,11 +1179,10 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_address_locality}
-    For each $j'\in\{j-1,j\}$, with $b=2^{j'}\ge2^{j-1}$ and $g=c\,2^j$,
-    Lemma~\ref{lem:peps_dyadic_address_locality}(3) bounds the number of meeting
-    intervals $[br',b(r'+1)]$ (and junction coordinates) in each coordinate by
-    $\lfloor(2^j(r+1)+g)/b\rfloor+2-\lfloor(2^jr-g)/b\rfloor\le4c+4$, giving at
-    most $2(4c+4)^2$ squares and $2(4c+4)^2$ junctions across the two scales.
+    For $j'\in\{j-1,j\}$, $b=2^{j'}\ge2^{j-1}$ and $g=c\,2^j$,
+    Lemma~\ref{lem:peps_dyadic_address_locality}(3) gives at most
+    $\lfloor(2^j(r+1)+g)/b\rfloor+2-\lfloor(2^jr-g)/b\rfloor\le4c+4$ intervals $[br',b(r'+1)]$, or junction
+    coordinates, in each coordinate.
 \end{proof}
 
 \begin{definition}[Parties used by a repainting or a resize]
@@ -1293,11 +1225,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_active_labels}
-    Item~1 follows from Lemma~\ref{lem:peps_dyadic_active_labels} and
-    Definition~\ref{def:peps_dyadic_used_parties}. For item~2, every point within
-    $2^{j-1}$ of $(2^ju,2^jv)$ lies in one of the four blocks with indices in
-    $\{u-1,u\}\times\{v-1,v\}$, whose end-of-level owners are among the nine
-    parties used by the resize at $(j,u,v)$.
+    Item~1 is Lemma~\ref{lem:peps_dyadic_active_labels} with Definition~\ref{def:peps_dyadic_used_parties}. Points
+    within $2^{j-1}$ of the corner lie in the blocks $\{u-1,u\}\times\{v-1,v\}$, whose owners are parties of the
+    resize.
 \end{proof}
 
 \begin{lemma}[Lifetime participation of block parties]
@@ -1315,12 +1245,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_lifetime_incidence}
-    A repainting at scale $j'\in\{j-1,j\}$ using $(j,r,s)$ has block interval
-    touching $[2^jr,2^j(r+1)]$ in each coordinate, so it is $0$-near $(j,r,s)$,
-    giving at most $2(4\cdot0+4)^2=32$ repaintings by
-    Lemma~\ref{thm:peps_dyadic_lifetime_incidence}. A junction resize using
-    $(j,r,s)$ has scale $j$ and indices $(u,v)\in\{r,r+1,r+2\}\times\{s,s+1,s+2\}$,
-    giving at most $9$ junctions, and $32+9=41\le64$.
+    A repainting at scale $j'\in\{j-1,j\}$ using $(j,r,s)$ touches its block, so
+    Lemma~\ref{thm:peps_dyadic_lifetime_incidence} bounds their number by $2(4\cdot0+4)^2=32$. A junction resize
+    has scale $j$ and $(u,v)\in\{r,r+1,r+2\}\times\{s,s+1,s+2\}$; $32+9=41\le64$.
 \end{proof}
 
 \begin{definition}[Events and changes of the protocol schedule]
@@ -1374,14 +1301,11 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_hierarchy_counts}
-    On $Y=(-7,-7/2)$ both the starting main word and $C\mid A\mid B\mid C$ equal
-    $C$, while off $Y$ the word~(\ref{eq:pdg_aux_word}) agrees with
-    $C\mid A\mid B\mid C$. By Lemma~\ref{lem:peps_dyadic_unmodified_vertices},
-    every true vertex of an auxiliary guide is an endpoint of its edge (at most $2$
-    points), and translation preserves true-vertex counts. With at most $4$
-    initializations per event (Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}),
-    Lemma~\ref{thm:peps_dyadic_hierarchy_counts} with $M=8$ gives at most
-    $640L^3/3\le214L^3$ frozen holes.
+    On $Y$ the starting main word and $C\mid A\mid B\mid C$ equal $C$; off $Y$ the latter
+    is~(\ref{eq:pdg_aux_word}). True vertices are endpoints of the edge
+    (Lemma~\ref{lem:peps_dyadic_unmodified_vertices}). With at most $4$ initializations per event
+    (Theorem~\ref{thm:peps_dyadic_protocol_schedule_counts}) and $M=8$,
+    Lemma~\ref{thm:peps_dyadic_hierarchy_counts} gives $640L^3/3\le214L^3$.
 \end{proof}
 
 \begin{definition}[Parties of the protocol and their labels]
@@ -1415,12 +1339,9 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_hierarchy_counts}
-    Each square has at most its block party and $\ast_S$, so $|P|$ is at most twice
-    the square count of Lemma~\ref{thm:peps_dyadic_hierarchy_counts}. A hierarchy
-    square is uniquely determined by $(j,r,s)$ and distinct from $\ast_S$, so
-    $\pi_S$ is injective on $\mathcal L_{\rm val}$. At level $2^j$ ($j<k$), root
-    blocks have indices $<2^{k-j}$ and their parents have scale $j+1\le k$ and
-    indices $<2^{k-j-1}$, so all level labels lie in $\mathcal L_{\rm val}$.
+    Each square has at most its block party and $\ast_S$; Lemma~\ref{thm:peps_dyadic_hierarchy_counts} counts
+    the squares. As $(j,r,s)$ determines a square, $\pi_S$ is injective. At level $2^j$ root blocks have indices
+    $<2^{k-j}$, parents scale $j+1\le k$ and indices $<2^{k-j-1}$.
 \end{proof}
 
 \begin{lemma}[Labels inside a repainting]
@@ -1453,10 +1374,8 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_address_locality}
-    Every party used by an event at scale $j$ has scale in $\{j,j+1\}$ and address
-    within $3\cdot2^{j+1}=6\cdot2^j$ in each coordinate of the event's reference
-    block by Lemma~\ref{lem:peps_dyadic_address_locality}(2), so the triangle
-    inequality gives separation at most $12\cdot2^j$.
+    By Lemma~\ref{lem:peps_dyadic_address_locality}(2) the parties of an event at scale $j$ have scale $j$ or $j+1$ and addresses within
+    $3\cdot2^{j+1}=6\cdot2^j$ of the reference block of the event in each coordinate, so within $12\cdot2^j$ of each other.
 \end{proof}
 
 \begin{lemma}[Block indices near a block or a corner]
@@ -1512,10 +1431,8 @@ and~\ref{thm:peps_protocol_band_step_changes}).
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_schedule_guides,lem:peps_dyadic_active_labels}
-    Every band $\{-8<x<2\}$ lies within $8w(s)\le n/250<n/2$ of $S$, and for
-    $t\le n/2$ the corner squares of radius $t$ and the lens $Y$ lie in
-    $\{p:\operatorname{dist}(p,S)<n/2\}$, while $A,B,C_e\in\mathcal L_{\rm loc}$
-    since $g=A$ on $(0,n)^2$ and $g=C_e$ at distance $n/2$ across $e$.
+    The bands lie within $8w(s)\le n/250<n/2$ of $S$, the corner squares and $Y$ within $n/2$. Also $g=A$ on
+    $(0,n)^2$ and $g=C_e$ at distance $n/2$ across $e$.
 \end{proof}
 
 \begin{theorem}[Lifetime participation of the protocol parties]

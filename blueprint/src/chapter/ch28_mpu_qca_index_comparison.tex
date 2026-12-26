@@ -46,14 +46,12 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     correction are recorded in \cite{gap:mpu_qca_index_normalization}.
 \end{lemma}
 \begin{proof}\leanok
-    On the input $u^\dagger(A_\ell\otimes B_r)u$ the output is a product of a left and a right factor:
+    On the inputs $u^\dagger(A_\ell\otimes B_r)u$, which span, the output is
     \begin{tnmath}
-        \[ A_\ell\otimes B_r \longmapsto \tn{ v & & v & \\ \liner & A_\ell & B_r & \linel \\ v^\dagger & & v^\dagger & }. \]
+        \[ A_\ell\otimes B_r \longmapsto \tn{ v & & v & \\ \liner & A_\ell & B_r & \linel \\ v^\dagger & & v^\dagger & }, \]
     \end{tnmath}
-    Matrix units span the intermediate algebra, so every left coefficient belongs to
-    $v(I_r\otimes M_\ell)v^\dagger$. Conversely, for $B_r=I_r$ a diagonal right coefficient recovers
-    every element of this algebra. Conjugation by $v$ and the faithful embedding
-    $X\mapsto I_r\otimes X$ identify it with $M_\ell$.
+    so every left coefficient lies in $v(I_r\otimes M_\ell)v^\dagger\cong M_\ell$. For $B_r=I_r$ a diagonal right coefficient
+    recovers every element.
 \end{proof}
 
 \begin{lemma}[Coordinate transport of least finite left support]
@@ -65,8 +63,7 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     least left support algebra by the first-factor bijection.
 \end{lemma}
 \begin{proof}\leanok
-    A left coefficient in the new coordinates is the transported old one, with
-    its two right indices relabelled. Apply the least-support
+    The new left coefficients are the transported old ones, with relabelled right indices; use the least-support
     characterization in both directions.
 \end{proof}
 
@@ -79,10 +76,10 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     is supported on $\Lambda\cap\Gamma$.
 \end{lemma}
 \begin{proof}\leanok
-    Any site outside the intersection lies outside $\Lambda$ or outside $\Gamma$, so the
-    observable commutes with its one-site algebra. These algebras generate every algebra
-    disjoint from the intersection, and an observable that commutes with all of them is
-    supported on $\Lambda\cap\Gamma$.
+    \uses{thm:qca_quasi_local_supported_iff_commute_disjoint}
+    A site outside $\Lambda\cap\Gamma$ lies outside $\Lambda$ or $\Gamma$, so the observable commutes with its algebra. These
+    algebras generate all those disjoint from $\Lambda\cap\Gamma$; use
+    Lemma~\ref{thm:qca_quasi_local_supported_iff_commute_disjoint}.
 \end{proof}
 
 \begin{lemma}[Complete-interval action and its four-block output]
@@ -100,9 +97,8 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     In particular, the output is supported on this four-block interval.
 \end{lemma}
 \begin{proof}\leanok
-    On the chain $[a,a+8k)$ every input site has the required buffers. The finite-chain evaluation of
-    the completed action and the standard-form identity give an output on six blocks, of which the two exterior ones carry the
-    identity. Remove them by the canonical interval inclusions.
+    On $[a,a+8k)$ all inputs are buffered. Finite-chain evaluation and the standard-form identity give an output on six blocks,
+    the identity on the two exterior ones, which canonical interval inclusions remove.
 \end{proof}
 
 
@@ -124,15 +120,14 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     chain.
 \end{lemma}
 \begin{proof}\leanok
-    Blocking transports the two-block input and the four-block output of
-    Lemma~\ref{lem:mpu_actual_complete_interval_four_output} to consecutive cells.
-    A cell $x$ belongs to two adjacent input pairs, whose outputs meet in its three-cell neighbourhood:
+    A cell $x$ belongs to two input pairs, whose outputs (Lemma~\ref{lem:mpu_actual_complete_interval_four_output}, blocked) meet
+    in its three-cell neighbourhood:
     \begin{tnmath}
         \[ \graph[gap=2]{ x{-}2 : label=below \at (1,1) \\ x{-}1 : label=below \at (2.2,1) \\ x : label=below \at (3.4,1) \\ x{+}1 : label=below \at (4.6,1) \\ x{+}2 : label=below \at (5.8,1) \\
             \wire (1,1), (5.8,1) \\ "output of $\{x-1,x\}$" : brace, above, orange \on (1,1)..(4.6,1) \\ "output of $\{x,x+1\}$" : brace, below, blue \on (2.2,1)..(5.8,1) } \]
     \end{tnmath}
-    By Lemma~\ref{lem:mpu_qca_support_intersection} the image of a one-cell observable is supported there.
-    One-site generation gives the same propagation for every finite support.
+    By Lemma~\ref{lem:mpu_qca_support_intersection} this neighbourhood supports the image of a one-cell observable; use one-site
+    generation.
 \end{proof}
 
 \begin{lemma}[The blocked MPU has GNVW index $\ell/d_k$]
@@ -160,12 +155,9 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     \cite{gap:mpu_qca_index_normalization}.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpu_actual_blocked_nearest_neighbour} the image of the even pair is the two-link
-    output family, in the left and right configuration coordinates; the bipartite embedding is
-    faithful. By Lemmas~\ref{lem:mpu_actual_two_link_left_support}
-    and~\ref{lem:mpu_qca_left_support_coordinate_transport} its least left support is a full matrix
-    algebra of size $\ell$. Matrix sizes are unique, which gives the first ratio;
-    $\ell r=d_k^2$ gives the second.
+    By Lemma~\ref{lem:mpu_actual_blocked_nearest_neighbour} the image of the even pair is the two-link output family, whose least
+    left support is a full matrix algebra of size $\ell$ (Lemmas~\ref{lem:mpu_actual_two_link_left_support},
+    \ref{lem:mpu_qca_left_support_coordinate_transport}); $\ell r=d_k^2$.
 \end{proof}
 
 
@@ -182,24 +174,11 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     the completed automorphism from any standard form of any
     positive block of the same tensor.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $U$ and $V$ be the two tensors, with bond dimensions $D$ and
-    $D'$, and let $A\in\mathcal A_\Lambda$ for a finite region
-    $\Lambda$. Choose one anchored interval $I_{b,N}$, $N>1$, containing
-    $\Lambda+\mathcal N_D$ and $\Lambda+\mathcal N_{D'}$, and write
-    $\iota_{\Lambda,I_{b,N}}$ for the canonical inclusion. Equality of
-    the periodic physical operators gives $U_b^{(N)}=V_b^{(N)}$, hence
-    \[
-        U_b^{(N)}\,\iota_{\Lambda,I_{b,N}}(A)\,U_b^{(N)\dagger}
-        =V_b^{(N)}\,\iota_{\Lambda,I_{b,N}}(A)\,V_b^{(N)\dagger}.
-    \]
-    By the finite-chain formula of Theorem~\ref{thm:mpu_actual_qca},
-    the two sides are $\Phi_U(A)$ and $\Phi_V(A)$ in the quasi-local
-    algebra. Thus $\Phi_U$ and $\Phi_V$ agree on every local algebra,
-    and by continuity and density $\Phi_U=\Phi_V$. The
-    standard-form automorphism has the same finite evaluation
-    formula on sufficiently buffered intervals, so it is $\Phi_U$ too.
+\begin{proof}\leanok
+    Let the tensors $U,V$ have bond dimensions $D,D'$. For $A\in\mathcal A_\Lambda$ take an anchored interval $I_{b,N}$, $N>1$,
+    containing $\Lambda+\mathcal N_D$ and $\Lambda+\mathcal N_{D'}$. As $U_b^{(N)}=V_b^{(N)}$, the finite-chain formula of
+    Theorem~\ref{thm:mpu_actual_qca} gives $\Phi_U(A)=\Phi_V(A)$, hence $\Phi_U=\Phi_V$ by density. The standard-form
+    automorphism has the same formula on sufficiently buffered intervals.
 \end{proof}
 
 \begin{lemma}[The canonical MPU index is the logarithm of its QCA index]
@@ -216,12 +195,10 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
         =-\log_2\!\left(\operatorname{ind}_{\rm QCA}\right).
     \]
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{lem:mpu_actual_blocked_gnvw_index} gives
-    $\operatorname{ind}_{\rm QCA}=\ell_k/d^k$ for the canonical source gates, and
-    the MPU index at the same simple block is $-\log_2(\ell_k/d^k)$. The automorphism of these
-    gates is the induced one by Lemma~\ref{lem:mpu_actual_qca_family_independence}.
+\begin{proof}\leanok
+    Lemma~\ref{lem:mpu_actual_blocked_gnvw_index} gives $\operatorname{ind}_{\rm QCA}=\ell_k/d^k$ for the canonical source
+    gates, whose automorphism is the induced one (Lemma~\ref{lem:mpu_actual_qca_family_independence}); the MPU index is
+    $-\log_2(\ell_k/d^k)$.
 \end{proof}
 
 \begin{theorem}[The MPU--QCA index comparison after a derived blocking]
@@ -244,13 +221,8 @@ Lines of dimension $\ell$ are orange, lines of dimension $r$ blue; outputs stand
     \cite[Appendix, lines~2329--2334]{Cirac2017MPU}, recorded in
     \cite{gap:mpu_qca_index_normalization}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Choose a reduced canonical representative of bond dimension
-    $E\le D$ with the same positive-length periodic operators.
-    It has a simple block of length $k\le E^2\le D^2$, for which
-    Lemma~\ref{lem:mpu_canonical_actual_log_index} gives the comparison.
-    The MPU has the same index as its representative, and by
-    Lemma~\ref{lem:mpu_actual_qca_family_independence} the same induced
-    automorphism, hence the same blocked automorphism and rational index.
+\begin{proof}\leanok
+    A reduced representative, of bond dimension $E\le D$, has a simple block of length $k\le E^2\le D^2$ for
+    Lemma~\ref{lem:mpu_canonical_actual_log_index}, and the index and induced automorphism of the MPU
+    (Lemma~\ref{lem:mpu_actual_qca_family_independence}).
 \end{proof}

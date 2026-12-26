@@ -47,10 +47,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_one_site_closure_two_site_blocking,thm:mpdo_two_site_closure_two_site_blocking}
-    One and two sites of $K^{[2]}$ are two and four sites of $K$, up to a
-    permutation of orthonormal coordinates, which preserves complete positivity and
-    trace. The two assumed identities are then the renormalization identities of
-    $K^{[2]}$.
+    One and two sites of $K^{[2]}$ are two and four sites of $K$, up to a permutation of the coordinates.
 \end{proof}
 
 \begin{lemma}[Two-site blocking preserves renormalization maps]
@@ -70,12 +67,9 @@
     renormalization fixed point.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_block_two_rfp_of_two_four_maps}
-    Applying $T$ twice to the first physical site leads from two sites to
-    three and then to four, and applying $S$ twice to the first two sites leads back.
-    These compositions are channels; use
+    Apply $T$ twice to the first site, or $S$ twice to the first two sites, and use
     Lemma~\ref{thm:mpdo_block_two_rfp_of_two_four_maps}.
 \end{proof}
 
@@ -232,13 +226,9 @@
     there is no active sector when the virtual dimension is zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The sector-coordinate tensor remains injective. Positivity of the
-    neighboring operators makes it a matrix product density operator, so
-    Lemma~\ref{thm:mpdo_injective_mpdo_adjoint_closure} closes its physical
-    slices under conjugate transpose. Restriction to the $k$-th diagonal
-    sector gives coefficients $c_{k,\beta,\alpha}(\mu,\nu)$ such that
+\begin{proof}\leanok
+    As the neighboring operators are positive, the sector-coordinate tensor is an injective MPDO. In the
+    sector $k$ Lemma~\ref{thm:mpdo_injective_mpdo_adjoint_closure} gives
     \begin{align}
         (l_{k,\beta}\otimes r_{k,\alpha})^*
          & =
@@ -246,9 +236,7 @@
         l_{k,\mu}\otimes r_{k,\nu}.
         \label{eq:mpdo_active_sector_product_adjoint_closure}
     \end{align}
-    Since $k$ is active, there are $\alpha,u,v$ with
-    $z=\overline{r_{k,\alpha}(u,v)}\ne0$. The corresponding matrix entry of
-    (\ref{eq:mpdo_active_sector_product_adjoint_closure}) is
+    As $k$ is active, some entry $z=\overline{r_{k,\alpha}(u,v)}$ is nonzero, and there
     \[
         l_{k,\beta}^*
         =
@@ -258,10 +246,8 @@
         c_{k,\beta,\alpha}(\mu,\nu)r_{k,\nu}(v,u)
         \right)l_{k,\mu},
     \]
-    and likewise for $r_{k,\alpha}^*$. Both factor spans are thus closed under
-    conjugate transpose, so the joint column-support projections absorb the factors
-    on both sides, and their tensor product is the support projection of the
-    product family.
+    similarly for $r_{k,\alpha}^*$. So $P_k^L$ and $P_k^R$ absorb the factors on both sides, and the products
+    have the support projection $P_k^L\otimes P_k^R$.
 \end{proof}
 
 % This theorem supplies the orthogonal-support step used in the completed
@@ -291,14 +277,10 @@
     identities.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Stack the columns of all slices of $\mathcal K_x$ in a matrix $C_x$, and let
-    $P_x$ be the orthogonal projection onto its column space. This gives the left
-    support identity, and
-    Lemma~\ref{thm:mpdo_injective_mpdo_adjoint_closure} the right one. For $x\ne y$,
-    (\ref{eq:mpdo_bnt_layer_unstarred}) and adjoint closure give $C_x^*C_y=0$, hence
-    $P_xP_y=0$.
+\begin{proof}\leanok
+    Let $P_x$ project onto the column space of all slices of $\mathcal K_x$, stacked in a matrix $C_x$. The
+    right identity is Lemma~\ref{thm:mpdo_injective_mpdo_adjoint_closure}. For $x\ne y$,
+    (\ref{eq:mpdo_bnt_layer_unstarred}) and adjoint closure give $C_x^*C_y=0$.
 \end{proof}
 
 \begin{corollary}[Supports of common-weight BNT representatives]
@@ -400,40 +382,25 @@
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_pos_semidef_block_diagonal,thm:mpdo_active_physical_sector_factor_supports,thm:mpdo_bnt_layer_orthogonal_supports}
-    Each block $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ is positive semidefinite,
-    hence so is $B^{\mathrm{supp}}_{\mathrm{sect}}$ by
-    Lemma~\ref{thm:matrix_pos_semidef_block_diagonal}, and its conjugate
-    $B^{\mathrm{supp}}_{\mathrm{phys}}$.
-
-    An inactive sector $k$ has $l_{k,\beta} = 0$ for all $\beta$, so $Q_k^L = 0$, or
-    $r_{k,\alpha} = 0$ for all $\alpha$, so $\eta_{k,h} = 0$. An inactive sector $h$
-    has $Q_h^R = 0$ or $\eta_{k,h} = 0$. In every case the block vanishes. When both
-    are active, Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives
+    The blocks $(Q_k^L \otimes Q_h^R) \otimes \eta_{k,h}$ are positive; use
+    Lemma~\ref{thm:matrix_pos_semidef_block_diagonal}. For inactive $k$ all $l_{k,\beta}$ vanish and
+    $Q_k^L=0$, or all $r_{k,\alpha}$ vanish and $\eta_{k,h}=0$; similarly for $h$. For active sectors
+    Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives~(3),
     \begin{tnmath}
         \[ \tn{ Q_k^R & Q_h^L \\ r_k & l_h } = \tn{ r_k & l_h } = \tn{ r_k & l_h \\ Q_k^R & Q_h^L }. \]
     \end{tnmath}
-    On the block $(k,h)$ the product
-    $(Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}) B_{\mathrm{sector}}$ is therefore
+    Hence~(4): for active sectors
     \begin{tnmath}
         \[ \tn{ Q_k^L & Q_k^R & Q_h^L & Q_h^R \\ | & r_k & l_h & | } = \tn{ Q_k^L & r_k & l_h & Q_h^R } \]
     \end{tnmath}
-    if both sectors are active, and zero on both sides if not.
+    and for the others both sides are zero.
 
-    Both $Q_{\mathrm{sect}}$ and $Q$ are orthogonal projections. By
-    Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports},
-    $Q_k^L \otimes Q_k^R$ is the support projection of
-    $\{l_{k,\beta} \otimes r_{k,\alpha}\}_{\beta,\alpha}$, so
-    $Q K[\beta,\alpha] = K[\beta,\alpha]$ for all $\beta,\alpha$, and
-    $Q \Pi_K = \Pi_K$ by minimality of the joint column-support projection $\Pi_K$
-    (Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports}).
-    Conversely, $R = U \Pi_K U^*$ absorbs every slice
-    $U K[\beta,\alpha] U^*$ on the left, hence each sector column
-    Gram matrix and its support projection $Q_k^L \otimes Q_k^R$. Summing over $k$
-    gives $R Q_{\mathrm{sect}} = Q_{\mathrm{sect}}$, that is $\Pi_K Q = Q$. Taking
-    adjoints, $Q = Q \Pi_K = \Pi_K$.
+    By the same lemma $Q_k^L \otimes Q_k^R$ is the support projection of
+    $\{l_{k,\beta} \otimes r_{k,\alpha}\}_{\beta,\alpha}$. So $Q$ absorbs the slices of $K$ and hence $\Pi_K$
+    (Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports}). Conversely, $U \Pi_K U^*$ absorbs every
+    $U K[\beta,\alpha] U^*$, hence $Q_{\mathrm{sect}}$.
 \end{proof}
 
 \begin{lemma}[Two-sided support, pairwise commutativity, and all-length MPO
@@ -481,20 +448,17 @@
     $N \geq 2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpdo_uncompressed_supported_bond_factorization,thm:mpdo_active_physical_sector_factor_supports,thm:mpdo_periodic_pairwise_physical_bonds_comm,thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_bnt_layer_orthogonal_supports}
-    On the block $(k,h)$ with $k$ active,
-    Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives
+    On the block $(k,h)$ with $k$ active, Lemma~\ref{thm:mpdo_active_physical_sector_factor_supports} gives
     \begin{tnmath}
         \[ \tn{ Q_k^L & Q_k^R & | & | \\ | & r_k & l_h & | }
             = \tn{ Q_k^L & r_k & l_h & | }
             = \tn{ | & r_k & l_h & | \\ Q_k^L & Q_k^R & | & | }; \]
     \end{tnmath}
-    when $k$ is inactive, $Q_k^L = 0$ or $\eta_{k,h} = 0$. Hence
-    $Q_{\mathrm{sect}} \otimes \Id$ commutes with $B_{\mathrm{sector}}$, and so does
-    $\Id \otimes Q_{\mathrm{sect}}$. Transporting by $U^* \otimes U^*$ and using
-    Lemma~\ref{lem:mpdo_uncompressed_supported_bond_factorization},
+    for $k$ inactive $Q_k^L = 0$ or $\eta_{k,h} = 0$. So $Q_{\mathrm{sect}} \otimes \Id$, and likewise
+    $\Id \otimes Q_{\mathrm{sect}}$, commutes with $B_{\mathrm{sector}}$, and by
+    Lemma~\ref{lem:mpdo_uncompressed_supported_bond_factorization}
     \[
         B^{\mathrm{supp}}_{\mathrm{phys}}
         = (Q \otimes Q)\,B_{\mathrm{physical}},
@@ -502,22 +466,13 @@
         [Q \otimes \Id,B_{\mathrm{physical}}]
         =[\Id \otimes Q,B_{\mathrm{physical}}]=0.
     \]
-    On any periodic chain of length $N \geq 2$, the projection $Q_x$ at a site $x$
-    therefore commutes with every translated bond $\tau_j(B_{\mathrm{physical}})$: by
-    these identities if $x \in \{j,j+1\}$, and by disjoint supports otherwise. With
-    Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}, the operators
-    $\tau_i(B^{\mathrm{supp}}_{\mathrm{phys}}) =
-        \tau_i(Q \otimes Q)\tau_i(B_{\mathrm{physical}})$ commute pairwise.
+    Hence $Q$ at any site commutes with every $\tau_j(B_{\mathrm{physical}})$, and by
+    Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm} the bonds
+    $\tau_i(Q \otimes Q)\tau_i(B_{\mathrm{physical}})$ commute.
 
-    Since $Q = \Pi_K$ and $Q \otimes Q$ commutes with $B_{\mathrm{physical}}$, the
-    first item holds for $P=\Pi_K$. An orthogonal projection $P$ absorbing all slices
-    on the left satisfies $P \Pi_K = \Pi_K=\Pi_K P$ by minimality of $\Pi_K$
-    (Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports}), so the first item holds for
-    $P$.
-
-    Finally, every site lies in the window of its own bond, so pulling the commuting
-    projections to the left and applying
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product} gives
+    (1)~holds for $P=\Pi_K=Q$, and any other $P$ satisfies $P \Pi_K = \Pi_K=\Pi_K P$ by minimality
+    (Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports}). (3)~By
+    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}
     \[
         \prod_{i=0}^{N-1}\tau_i\bigl(B^{\mathrm{supp}}_{\mathrm{phys}}\bigr)
         = Q^{\otimes N}
@@ -525,7 +480,7 @@
         = Q^{\otimes N}\,\operatorname{mpo}(K,N)
         = \operatorname{mpo}(K,N),
     \]
-    where the last equality is $Q K[\beta,\alpha] = K[\beta,\alpha]$.
+    as $QK[\beta,\alpha]=K[\beta,\alpha]$.
 \end{proof}
 
 \begin{theorem}[Compression-free positive sector bonds and GSNNCH form]
@@ -575,18 +530,12 @@
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpdo_uncompressed_supported_bond_factorization,lem:mpdo_uncompressed_supported_bond_comm_product,thm:mpdo_bnt_layer_orthogonal_supports,thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}
-    Items~(1) and~(2) are
-    Lemmas~\ref{lem:mpdo_uncompressed_supported_bond_factorization}
-    and~\ref{lem:mpdo_uncompressed_supported_bond_comm_product} for each sector. For
-    item~(3), one-site spanning makes every $A_x$ injective, and positivity
-    of the neighboring operators makes it generate positive
-    semidefinite periodic operators.
-    Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports} supplies
-    pairwise orthogonal two-sided support projections $P_x$, and
-    item~(2) the orthogonal commuting sector family. Fix $N \geq 2$ and write
+    (1) and~(2) are Lemmas~\ref{lem:mpdo_uncompressed_supported_bond_factorization}
+    and~\ref{lem:mpdo_uncompressed_supported_bond_comm_product} for each sector. For~(3), the $A_x$ are
+    injective by one-site spanning and generate positive periodic operators, so
+    Lemma~\ref{thm:mpdo_bnt_layer_orthogonal_supports} gives the projections $P_x$. Let
     \[
         q_x(N)
         = \sum_{q=0}^{n_x-1}\mu_{x,q}^{N},
@@ -594,12 +543,9 @@
         \rho^{(N)}(M)
         = \sum_x q_x(N)\,\rho^{(N)}(A_x).
     \]
-    Compression by $P_x^{\otimes N}$ isolates
-    $q_x(N)\rho^{(N)}(A_x)\geq0$, and $\rho^{(N)}(A_x)$ is positive and nonzero by
-    positive bond dimension and one-site injectivity, so $q_x(N)\geq0$.
-    Rescaling the sector bonds at length $N$ by
-    Lemma~\ref{thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}
-    yields the GSNNCH form of $M$.
+    Compression by $P_x^{\otimes N}$ gives $q_x(N)\rho^{(N)}(A_x)\geq0$. By injectivity
+    $0\ne\rho^{(N)}(A_x)\geq0$, so $q_x(N)\geq0$. Rescale the bonds by
+    Lemma~\ref{thm:mpdo_nonnegative_orthogonal_commuting_sectors_gsnnch}.
 \end{proof}
 
 \begin{lemma}[Square-zero obstruction for arbitrary MPO tensors]
@@ -657,18 +603,11 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     transfer of neither representative is nilpotent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both ordinary transfer maps are
-    $\mathcal E_{A_0}=\mathcal E_{A_1}=\operatorname{id}_{\mathbb C}$.
-    The disjoint physical supports exclude equivalence by a virtual gauge
-    and a phase. With $\mathbf A(i)=(A_0^i,A_1^i)$, for every
-    $Y=(Y_0,Y_1)\in\mathbb C\oplus\mathbb C$ the two letters $0$ and $8$
-    give
+\begin{proof}\leanok
+    Both transfer maps are $\operatorname{id}_{\mathbb C}$, and the disjoint physical supports exclude
+    equivalence. With $\mathbf A(i)=(A_0^i,A_1^i)$ every $Y=(Y_0,Y_1)$ is in the one-letter span,
     \[ Y=\frac{Y_0}{1/\sqrt2}\,\mathbf A(0)+Y_1\,\mathbf A(8), \]
-    which is the simultaneous one-letter span. The physical-trace transfers are
-    $\mathcal T_{\mathrm{phys}}(A_0)=2/\sqrt2$ and
-    $\mathcal T_{\mathrm{phys}}(A_1)=1$, which are not nilpotent.
+    and the physical-trace transfers are $2/\sqrt2$ and $1$.
 \end{proof}
 
 % Classification: missing statement (repaired). The printed inference that
@@ -709,56 +648,43 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     refute the asserted all-sector conclusion or Theorem~4.9.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Set
+\begin{proof}\leanok
+    Let
     \[
         P=\operatorname{diag}(1,1,0),
         \qquad Q=I-P=\operatorname{diag}(0,0,1),
         \qquad \omega_P=\frac14(P\otimes P),
         \qquad \omega_Q=Q\otimes Q.
     \]
-    Multiplying the diagonal slices gives, for physical strings
-    $\sigma,\tau\in\{0,1,2\}^N$,
+    The periodic operators
     \[
         \langle\sigma|\rho^{(N)}(K)|\tau\rangle
         =\delta_{\sigma,\tau}\left(
         2^{-N}\mathbf 1_{\{\sigma_k\in\{0,1\}\ \forall k\}}
         +\mathbf 1_{\{\sigma_k=2\ \forall k\}}\right),
     \]
-    which is positive semidefinite, with $2^N$ binary strings and one terminal
-    string, hence of trace $2$. For a virtual matrix $X$, the one-site and
-    two-site physical closures are
+    are positive with trace $2$. The closures on one and two sites are
     \[
         M_1(X)=\frac{X_{00}}2P+X_{11}Q,
         \qquad M_2(X)=X_{00}\omega_P+X_{11}\omega_Q.
     \]
-    The trace-preserving completely positive maps
+    The channels
     \[
         \mathcal S(Y)=\operatorname{tr}_2(Y),
         \qquad
         \mathcal R(Y)=\operatorname{tr}(PYP)\,\omega_P
         +\operatorname{tr}(QYQ)\,\omega_Q
     \]
-    satisfy $\mathcal S[M_2(X)]=M_1(X)$ and $\mathcal R[M_1(X)]=M_2(X)$,
-    the channel equations of Definition~4.1
-    \cite[lines~638--660]{Cirac2016MPDO_arXiv}; with
-    $\operatorname{tr}\rho^{(N)}(K)>0$ they imply saturation of the area law. Summing
-    the diagonal slices gives (\ref{eq:caseii-ambient-zcl}), the unscaled
-    diagram of Definition~4.2
-    \cite[lines~735--739]{Cirac2016MPDO_arXiv}.
+    exchange them: these are the equations of \cite[Definition~4.1, lines~638--660]{Cirac2016MPDO_arXiv}, and they give the area law. The diagonal slices
+    sum to (\ref{eq:caseii-ambient-zcl}) \cite[Definition~4.2, lines~735--739]{Cirac2016MPDO_arXiv}.
 
-    The unabsorbed representatives have
-    $\mathcal E_{A_0}(x)=\left(\frac12+\frac12\right)x=x$ and
-    $\mathcal E_{A_1}(x)=x$, so both are normal. The letters $0$ and $8$ select the
-    two scalar blocks, which gives the simultaneous one-letter span and biCF. The
-    weights satisfy $|\mu_s|\leq1$ and $|\mu_1|=1$, as required by the global
-    canonical normalization at lines~224--246. But
+    Both representatives are normal, as $\mathcal E_{A_0}=\mathcal E_{A_1}=\mathrm{id}$, and the letters $0$ and
+    $8$ select the two scalar blocks, which gives biCF. But
     \[
         \mathcal E_{\mu_0A_0}
         =|\mu_0|^2\mathcal E_{A_0}=\frac12\,\mathrm{id},
     \]
-    whereas a normal tensor has transfer spectral radius one.
+    and a normal tensor has transfer spectral radius one.
 \end{proof}
 
 % The declaration below packages explicit component witnesses for every
@@ -786,14 +712,10 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     \cite[Theorem~4.9]{Cirac2016MPDO_arXiv} is false.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The local matrix of $K$ is $\operatorname{diag}(1,1/2)$, so every periodic
-    contraction equals $1+2^{-N}>0$. The assertions about the scalar representative
-    are about the number $1$, and orthogonality is vacuous because there is
-    only one BNT representative. If $K^{[2]}$ satisfied
-    Definition~\ref{def:is_rfp_via_ts}, trace preservation would make its
-    physical-trace transfer $\operatorname{diag}(1,1/4)$ idempotent.
+\begin{proof}\leanok
+    The local matrix is $\operatorname{diag}(1,1/2)$, so the periodic contractions are $1+2^{-N}>0$. The
+    assertions about $A$ concern the number $1$. For a fixed point $K^{[2]}$ the physical-trace transfer
+    $\operatorname{diag}(1,1/4)$ would be idempotent.
 \end{proof}
 
 % CPSV16 Theorem 4.9 (`thm:main-simple`), lines 851--893 and Appendix C.2.
@@ -1014,18 +936,12 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     $p\notin\{0,1/2,1\}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_example410_bond_distribution}
-    Let $P$ be the joint distribution, with marginals $r$ and $c$.  By
-    $\log x\leq x-1$, with equality only at $x=1$,
+    Let $P$ be the joint distribution, with marginals $r$, $c$. By $\log x\leq x-1$
     \[ P_{xy}\log\frac{P_{xy}}{r_xc_y} \geq P_{xy}-r_xc_y, \]
-    with equality only if $P_{xy}=r_xc_y$; for $P_{xy}=0$ the left side is zero.  The
-    sum over $x,y$ of the left side is the mutual information, and that of the
-    right side is zero.
-
-    For the bond labels at $p\in\{0,1/2,1\}$ all four products agree with the
-    joint probabilities.  For other $p$, independence would give
+    with equality only if $P_{xy}=r_xc_y$. The left sides sum to the mutual information, the right sides to
+    zero. The bond labels are independent for $p\in\{0,1/2,1\}$; otherwise independence would give
     $p(1-p)=4p^2(1-p)^2$, that is, $p(1-p)(1-2p)^2=0$.
 \end{proof}
 
@@ -1044,15 +960,11 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     for some matrix $V_L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:cpsv_example410_corrected_tensor,thm:cpsv_example410_bond_distribution}
-    The columns of $V_L$ are products of Bell vectors, one for each whole bond of
-    the window and unflipped or flipped according to its label, and of
-    computational basis vectors for the two boundary qubits.  They are orthonormal.
-    Simultaneous flips of the two qubits of the spins turn a product of
-    Bell vectors into the product with the labels $t_n=s_n\oplus s_{n+1}$, and
-    a half of a Bell pair is maximally mixed.
+    The columns of $V_L$ are products of Bell vectors on the whole bonds of the window, flipped by
+    $t_n=s_n\oplus s_{n+1}$ when the qubits of the spin $n$ are flipped by $s_n$, and of basis vectors for the
+    boundary qubits, as half of a Bell pair is maximally mixed.
 \end{proof}
 
 % Corrected conclusion for CPSV16 Example 4.10.
@@ -1091,15 +1003,11 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     \cite{gap:cpsv16_examples_4_10_4_11_entropy}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_example410_source_zcl,thm:cpsv_example410_four_site_spectrum,thm:cpsv_example410_bond_distribution,thm:cpsv_example410_bond_dependence,lem:sal_const}
-    By Lemma~\ref{thm:cpsv_example410_four_site_spectrum}, $S_L$ is the entropy of
-    the weight family $w_L$. Each of the two maximally mixed boundary qubits
-    contributes $\log2$. Substitution into $I_L=S_L+S_{4-L}-S_4$ gives
-    $I_2-I_1$, which is the mutual information of $t_1$ and $t_2$, and
-    Lemma~\ref{thm:cpsv_example410_bond_dependence} decides its sign. If the area
-    law saturated, Lemma~\ref{lem:sal_const} would give $I_1=I_2$.
+    By Lemma~\ref{thm:cpsv_example410_four_site_spectrum} $S_L$ is the entropy of $w_L$, with $\log2$ for each
+    boundary qubit. With $I_L=S_L+S_{4-L}-S_4$, $I_2-I_1$ is the mutual information of $t_1$ and $t_2$. Use
+    Lemma~\ref{thm:cpsv_example410_bond_dependence}, and Lemma~\ref{lem:sal_const} for the area law.
 \end{proof}
 
 \begin{corollary}[The printed entropies of Example 4.10]
@@ -1176,12 +1084,10 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_cyclic_edge_weight_tensor,thm:mpdo_trace_pow_cyclic_product}
-    The closed cyclic edge gives the product $c_N(\sigma)$ of the local
-    coefficients if $\sigma=\tau$, and zero otherwise. Summing over $\sigma$ gives
-    $Z_N=\operatorname{tr}(W^N)$, and $W$ has the eigenvalues $3/2$ and $1/2$.
+    The closed cyclic edge gives $c_N(\sigma)$ if $\sigma=\tau$, else zero, and $W$ has the eigenvalues $3/2$ and
+    $1/2$.
 \end{proof}
 
 % Project-derived finite-ring consequence of CPSV16 Example 4.11.
@@ -1210,14 +1116,10 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     This includes $L=1$ and $L=N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:block_entropy,def:cpsv_example411_binary_internal_transition_count,def:cpsv_example411_binary_support_model,thm:cpsv_example411_binary_support_normalization}
-    The reduced state is diagonal, and the cycle product factors into the internal
-    edges, with one factor $1/2$ for each transition, and the path sum over the
-    complementary labels, which is an entry of $W^{N-L+1}$. The eigenvalues of $W$
-    give this entry, and the parity of $t(x)$ says whether its two labels agree.
-    Divide by $Z_N$.
+    The internal edges give a factor $1/2$ for each transition, and the complementary labels sum to an entry
+    of $W^{N-L+1}$, diagonal exactly if $t(x)$ is even. Insert the eigenvalues of $W$ and divide by $Z_N$.
 \end{proof}
 
 % CPSV16 Example 4.11, lines 907--924.
@@ -1328,16 +1230,12 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     \cite[Definition~4.2, lines~735--739]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer,def:cpsv_example411_ambient_support_inclusion,thm:cpsv_example411_binary_block_probability,thm:mpdo_reduced_state_physical_isometry_transport,lem:mpdo_source_zcl_marginal_stability,thm:cpsv_example411_binary_support_normalization,thm:cpsv_example411_ambient_normalization,lem:mpdo_trace_loop_chain,thm:mpo_source_zcl_of_physical_trace_idempotent}
-    The values follow from
-    Lemma~\ref{thm:cpsv_example411_binary_block_probability}. Source zero correlation
-    length would make the two marginals equal, but $14/41\ne5/14$. The isometric
-    support inclusion preserves these entries. At length one,
-    $\operatorname{tr}(\mathcal T_M)=\operatorname{tr}(\mathcal T_{\widetilde M})=Z_1=2$,
-    so both transfers are nonzero, and unscaled idempotence would be source zero
-    correlation length with $\lambda=1$.
+    The values are Lemma~\ref{thm:cpsv_example411_binary_block_probability}, also for the ambient tensor by the
+    support inclusion; source zero correlation length would make them equal. As
+    $\operatorname{tr}(\mathcal T_M)=\operatorname{tr}(\mathcal T_{\widetilde M})=Z_1=2$, the transfers are nonzero,
+    and idempotence is the case $\lambda=1$.
 \end{proof}
 
 % Project-derived finite-ring consequence of CPSV16 Example 4.11.
@@ -1371,15 +1269,11 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     where $a^{[m]}$ is a root $a$ of multiplicity $m$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:cpsv_example411_binary_internal_transition_count,thm:cpsv_example411_binary_block_probability}
-    The reduced-state formula is diagonal.  For a binary word with $t$ internal
-    transitions, its diagonal probability is
+    A word of length $L$ with $t$ internal transitions has the probability
     \[ p_{L,t} =\frac{2^L\bigl(3^{5-L}+(-1)^t\bigr)}{2^{t+2}\cdot82}. \]
-    The transition counts $t=0,1,\ldots$ occur for $(2)$, $(2,2)$, $(2,4,2)$, and
-    $(2,6,6,2)$ words of lengths one through four. For example,
-    $p_{2,0}=112/328=14/41$.
+    For $L=1,\ldots,4$ there are $(2)$, $(2,2)$, $(2,4,2)$, $(2,6,6,2)$ words with $t=0,1,\ldots$
 \end{proof}
 
 \begin{lemma}[Exact length-four ambient spectra]
@@ -1432,12 +1326,10 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_example411_binary_support_normalization,thm:cpsv_example411_length_four_effective_spectra}
-    Every periodic operator is diagonal, and its entries are products of entries of
-    $W$, hence non-negative. The entropies are the sums of $h(\lambda)$ over the roots
-    in Lemma~\ref{thm:cpsv_example411_length_four_effective_spectra}.
+    The periodic operators are diagonal with products of entries of $W$, hence positive. Sum $h$ over the
+    roots in Lemma~\ref{thm:cpsv_example411_length_four_effective_spectra}.
 \end{proof}
 
 % Project-derived scalar certificate for CPSV16 Example 4.11.
@@ -1501,10 +1393,8 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 
 \begin{proof}\leanok
     \uses{thm:cpsv_example411_length_four_mutual_information_obstruction}
-    The operator on $N$ sites is diagonal with entries
-    $\prod_nW_{k_n,k_{n+1}}$, where $W\geq0$ entrywise. It is the product of the
-    translates of the positive diagonal two-site bond with entries $W_{k,h}$, and
-    diagonal bonds commute. SAL fails by
+    The operator is diagonal with the entries $\prod_nW_{k_n,k_{n+1}}$, hence the product of the translates of
+    the positive diagonal bond with the entries $W_{k,h}\geq0$. SAL fails by
     Lemma~\ref{thm:cpsv_example411_length_four_mutual_information_obstruction}.
 \end{proof}
 
@@ -1575,10 +1465,8 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     and $\rho^{(N)}(M)$ is positive semidefinite.
 \end{lemma}
 \begin{proof}\leanok
-    Both tensor powers are diagonal.  On a binary configuration their sum has
-    eigenvalue $1+\prod_k z_k$, where each $z_k$ is $1$ or $-1$; hence every
-    eigenvalue is either $0$ or $2$.  Summing the signed term over all binary
-    configurations gives zero when $N>0$, so the trace is $2^N$.
+    On a binary configuration the diagonal sum is $1+\prod_k z_k$ with $z_k=\pm1$, hence $0$ or $2$. The signed
+    terms sum to zero for $N>0$.
 \end{proof}
 
 \begin{lemma}[One-site loss and saturation]
@@ -1675,20 +1563,13 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_source_gsnnch,lem:mpdo_gsnnch_four_site_single_bond}
-    By Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond},
-    $\rho=B_0B_1B_2B_3$ for the four commuting translates $B_j$ of one positive
-    semidefinite bond, where $B_j$ acts on the sites $j$ and $j+1$:
+    By Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond} $\rho=B_0B_1B_2B_3$ with commuting translates of one
+    positive bond:
     \begin{tnmath}
         \[ \tn[let={r=1.7}]{ 0 : node, blue \at (180:r) \\ 1 : node, orange \at (90:r) \\ 2 : node, green \at (0:r) \\ 3 : node, orange \at (270:r) \\ B_0 \wire 0, 1 \\ B_1 \wire 1, 2 \\ B_2 \wire 2, 3 \\ B_3 \wire 3, 0 } \]
     \end{tnmath}
-    As products of commuting positive semidefinite
-    operators, $L=B_3B_0$ and $R=B_1B_2$ are positive semidefinite, and $\rho=LR=RL$.
-
-    In the tripartition, $L=X_{AB}\otimes I_C$ and
-    $R=I_A\otimes Y_{BC}$ for positive semidefinite $X_{AB}$ and $Y_{BC}$.
-    By Theorem~\cite[``Positive commuting overlapping products are quantum Markov'']{QICLean2026Blueprint},
-    $\rho$ has a quantum Markov decomposition on $B$, which gives the entropy
-    equality.
+    So $\rho=LR=RL$ with positive $L=B_3B_0=X_{AB}\otimes I_C$, $R=B_1B_2=I_A\otimes Y_{BC}$. Apply
+    Theorem~\cite[``Positive commuting overlapping products are quantum Markov'']{QICLean2026Blueprint}.
 \end{proof}
 
 % CPSV16 Example 4.12, lines 932--938.
@@ -1733,9 +1614,8 @@ leave only the diagonal term, and each local tensor is supported on its own sect
     Lemma~\ref{thm:cpsv_example412_normalized_rfp_maps}.
 \end{lemma}
 \begin{proof}\leanok
-    Add the two diagonal physical letters. Trace preservation of a refinement from
-    one site to two sites would make the one-site and two-site traces agree for every
-    virtual boundary, and hence force $\mathcal T_M^2=\mathcal T_M$.
+    Add the two diagonal letters. A trace-preserving refinement would make the one-site and two-site traces
+    agree for every virtual boundary, so $\mathcal T_M^2=\mathcal T_M$.
 \end{proof}
 
 % CPSV16 Example 4.12, lines 932--939.
@@ -1781,12 +1661,10 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_state_insertion}
-    The diagonal tensor products obey
+    The diagonal letters satisfy
     \[ \widehat M^{aa}\widehat M^{bb} =\frac12\widehat M^{a\oplus b,\,a\oplus b}, \]
-    while all off-diagonal physical letters vanish. As $J$ sends
-    $\ket{a\oplus b}\ket b$ to $\ket a\ket b$, this is the displayed
-    identity for $\widehat M_2(X)$, and
-    Lemma~\ref{thm:mpdo_rfp_state_insertion} gives the two channels.
+    and the off-diagonal ones vanish. As $J$ sends $\ket{a\oplus b}\ket b$ to $\ket a\ket b$, this is the formula for
+    $\widehat M_2(X)$. Apply Lemma~\ref{thm:mpdo_rfp_state_insertion}.
 \end{proof}
 
 % CPSV16 Example 4.12, lines 932--938, and Definition 4.8, lines 829--850.
@@ -1827,13 +1705,9 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_normalized_mpo_scaling_invariance,thm:mpdo_mpo_scalar_scaling,thm:mpdo_positive_rescaling_iff}
-    By Lemma~\ref{thm:mpdo_normalized_mpo_scaling_invariance},
-    $\sigma^{(N)}(cM)=\sigma^{(N)}(M)$, and the reduced states, block entropies and
-    mutual informations are functions of it. For $r>0$,
-    Lemma~\ref{thm:mpdo_positive_rescaling_iff} shows that $rM$ generates
-    positive semidefinite operators exactly when $M$ does, and by
-    Lemma~\ref{thm:mpdo_mpo_scalar_scaling} the traces vanish together, so
-    Definition~\ref{def:is_sal} transfers.
+    All these quantities depend only on $\sigma^{(N)}(cM)=\sigma^{(N)}(M)$
+    (Lemma~\ref{thm:mpdo_normalized_mpo_scaling_invariance}). For $r>0$ positivity and nonzero traces transfer by
+    Lemmas~\ref{thm:mpdo_positive_rescaling_iff} and~\ref{thm:mpdo_mpo_scalar_scaling}.
 \end{proof}
 
 % CPSV16 Example 4.12, lines 932--939, with Definitions 4.1, 4.2, 4.6, and 4.8.
@@ -1888,10 +1762,9 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_sal_phys_trace_transfer_nonzero}
-    Take one physical sector with the full physical space as its left factor
-    and a one-dimensional right factor. Its neighboring operator is the
-    one-site periodic operator, which is positive by SAL. The physical-trace transfer
-    is a nonzero idempotent scalar, hence one, and $a_0=b_0=1$.
+    Take one sector with the physical space as left factor and right factor $\C$. Its neighboring operator is
+    the one-site periodic operator, positive by SAL, whose trace is a nonzero idempotent scalar. So
+    $a_0=b_0=1$.
 \end{proof}
 
 \begin{lemma}[Counterexample to the low-level absorbed-sector implication]
@@ -1916,7 +1789,7 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 
 \begin{proof}\leanok
     \uses{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}
-    Set
+    Let
     \[
         L=\begin{pmatrix}1&1&1&1\\1&2&-7&4\end{pmatrix},
         \qquad
@@ -1924,33 +1797,25 @@ leave only the diagonal term, and each local tensor is supported on its own sect
             1/4 & -3/100 \\1/4&-1/100\\1/4&1/100\\1/4&3/100
         \end{pmatrix},
     \]
-    and let the four diagonal physical slices be the outer products of the
-    corresponding columns of $L$ and rows of $R$. Then
-    $LR=\operatorname{diag}(1,0)$, whereas $RL$ has rank two. A
-    physical-sector factorization with the stated traces would, by
-    Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}, make the two-site
-    blocking $K^{[2]}$ a renormalization fixed point, and its refinement map
-    would send every two-site closure of $K$ to the four-site closure with the
-    same boundary. No channel does this: for the virtual boundary $X$ of
-    \cite{gap:cpsv16_prop_c15_blocking_channel_false} the closures are
-    Hermitian with
+    and let the diagonal physical slices be the outer products of the columns of $L$ and the rows of $R$. They span $M_2(\C)$, and
+    $LR=\operatorname{diag}(1,0)$, but the neighboring operators are the positive entries of $RL$, which has rank two.
+
+    Any physical-sector factorization with positive neighboring operators of traces $a_kb_h$, $\sum_ka_kb_k=1$, would give a channel from the two-site to the four-site closures
+    (Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}). But for the boundary $X$ of
+    \cite{gap:cpsv16_prop_c15_blocking_channel_false}
     \[
         \lVert\mathcal K_2(X)\rVert_1 =\frac{337}{250}
         <\frac{27}{20}=\lVert\mathcal K_4(X)\rVert_1,
     \]
-    whereas channels contract the trace norm. The four slices
-    span the full two-by-two matrix algebra, and their displayed scalar
-    neighboring operators are positive. For the positive test matrix
-    $H=\operatorname{diag}(20,1)$,
+    and channels contract the trace norm.
+
+    For $H=\operatorname{diag}(20,1)$
     \[
-        H-\mathcal E_K^*(H)
-        =\begin{pmatrix}85/8&-9/40\\-9/40&4697/5000\end{pmatrix}>0.
+    H-\mathcal E_K^*(H)
+    =\begin{pmatrix}85/8&-9/40\\-9/40&4697/5000\end{pmatrix}>0,
     \]
-    Let $\rho$ be a positive-definite Perron eigenmatrix of $\mathcal E_K$ with
-    eigenvalue $r$. Then
-    \[ 0 <\tr\bigl((H-\mathcal E_K^*(H))\rho\bigr) =(1-r)\tr(H\rho), \]
-    so $r<1$. Perron normalization and a canonical gauge therefore express the tensor
-    as $K=\mu A$ with $A$ normal and $0<|\mu|=\sqrt r<1$.
+    so a Perron eigenmatrix $\rho>0$ of $\mathcal E_K$ with eigenvalue $r$ has $(1-r)\tr(H\rho)>0$, and $r<1$. After normalization
+    $K=\mu A$ with $A$ normal and $|\mu|=\sqrt r$.
 \end{proof}
 
 \begin{lemma}[Prepared BNT decomposition for the rank-one neighboring-trace obstruction]
@@ -1977,11 +1842,8 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 
 \begin{proof}\leanok
     \uses{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample,thm:mpdo_isometric_physical_embedding}
-    Embed the four-letter obstruction tensor into four coordinates of a
-    five-dimensional physical space and place a bond-one product block on the
-    remaining coordinate. The terminal block has coefficient one and the first block
-    the coefficient $\mu$. Unequal bond dimensions separate the two BNT
-    representatives.
+    Put the four-letter obstruction, with coefficient $\mu$, on four of five physical coordinates and a
+    bond-one product block, with coefficient one, on the fifth. Their bond dimensions differ.
 \end{proof}
 
 \begin{lemma}[The ambient neighboring-trace obstruction is simple]
@@ -2036,21 +1898,11 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 
 \begin{proof}\leanok
     \uses{thm:mpdo_neighboring_trace_obstruction_prepared_two_block_bnt,lem:mpdo_neighboring_trace_obstruction_ambient_simple,thm:mpdo_local_orthogonal_sum_sal,lem:mpdo_sal_phys_trace_transfer_nonzero,thm:mpdo_source_zcl_strict_positive_length_normalization}
-    The obstruction slices span $M_2(\mathbb C)$ and vanish on the terminal
-    coordinate, where the terminal block equals one. Hence the pairs of one-site
-    slices span $M_2(\mathbb C)\times\mathbb C$ in one letter.
-
-    At every positive length, the ambient periodic operator is the sum of the
-    two positive sector operators, with complementary supports. The local
-    orthogonal-sum entropy identity passes saturation of the area law from the
-    sectors to $K$. The physical-trace transfer is block diagonal with idempotent
-    blocks. The exact weighted direct sum and nonnilpotency of both representatives
-    give the normalized simple canonical presentation, and
-    Lemma~\ref{lem:mpdo_neighboring_trace_obstruction_ambient_simple} gives
-    simplicity in the sense of Definition~4.7. SAL makes the physical-trace
-    transfer nonzero; with unscaled idempotence this gives source zero
-    correlation length, so every nonempty periodic trace is nonzero, and by
-    positivity strictly positive.
+    The obstruction slices span $M_2(\mathbb C)$ and vanish on the terminal coordinate, where the terminal block is one; this gives the
+    one-letter span. The periodic operator is a sum of two positive operators on complementary supports, so $K$ inherits the area law.
+    Hence $\mathcal T_K$, whose blocks are idempotent, is nonzero, and the periodic traces are positive. As both representatives are
+    nonnilpotent, the canonical form is simple, and Lemma~\ref{lem:mpdo_neighboring_trace_obstruction_ambient_simple} gives
+    Definition~4.7.
 \end{proof}
 
 \begin{lemma}[Universal obstruction for the absorbed representative]
@@ -2069,13 +1921,9 @@ leave only the diagonal term, and each local tensor is supported on its own sect
 
 \begin{proof}\leanok
     \uses{thm:mpdo_neighboring_trace_factorization_presentation_invariant,thm:mpdo_blocked_original_tensor_is_rfp_via_ts,lem:mpdo_sitewise_physical_recovery,thm:mpdo_sal_zcl_bnt_sector_structure_counterexample}
-    By virtual gauge invariance such a factorization would hold for the embedded
-    four-letter obstruction, so there would be a channel from its two-site to its
-    four-site closures. Composing it with the physical embedding at length two and with
-    the recovery map of Lemma~\ref{lem:mpdo_sitewise_physical_recovery} at
-    length four gives such a channel for the four-letter tensor, which does
-    not exist by the trace norms computed in the proof of
-    Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample}.
+    By gauge invariance the embedded obstruction would have such a factorization, hence a channel from two-site to four-site closures.
+    With the physical embedding and the recovery map of Lemma~\ref{lem:mpdo_sitewise_physical_recovery} it becomes one for the
+    four-letter tensor, contrary to the proof of Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure_counterexample}.
 \end{proof}
 
 % **False source result:** Proposition C.12 is contradicted under the complete

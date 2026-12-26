@@ -43,16 +43,14 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The gauge conjugates $\mathcal T_M^{2}=\mathcal T_M$ to
-    $\mathcal T_S^{2}=\mathcal T_S$, which by
-    Lemma~\ref{lem:mpdo_phys_trace_transfer_blockwise} descends to every copy:
+    By Lemma~\ref{lem:mpdo_phys_trace_transfer_blockwise} the gauge carries $\mathcal T_M^{2}=\mathcal T_M$ to
+    every copy:
     \[
         \mu_{j,q}^{2}\mathcal T_{A_j}^{2}=\mu_{j,q}\mathcal T_{A_j},
         \qquad\text{so}\qquad
         \mathcal T_{A_j}^{2}=\mu_{j,q}^{-1}\mathcal T_{A_j}.
     \]
-    The left side does not depend on $q$, and $\mathcal T_{A_j}\ne0$ because it
-    is not nilpotent. Hence $\mu_{j,q}=\mu_{j,q'}$.
+    The left side does not depend on $q$, and $\mathcal T_{A_j}\ne0$.
 \end{proof}
 
 \begin{corollary}[Simple canonical-form tensors with zero correlation length]
@@ -277,10 +275,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The product-algebra element with the matrix unit $E_{xy}$ in block $c$ and
-    zero in every other block is a combination
-    $\sum_q C_{(c,x,y),q}(A_d^q)_d$ of the one-letter tuples. Its $(x',y')$ entry
-    in block $d$ is the stated identity.
+    Take $C$ with $\sum_q C_{(c,x,y),q}(A_d^q)_d$ equal to $E_{xy}$ in block $c$ and zero in the others.
 \end{proof}
 
 \begin{definition}[Three-site family closure and outer inverse contraction]
@@ -343,16 +338,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Equality of the positive-length matrix-product-vector families expands every
-    matrix entry of the original operator as the sum of the BNT entries with
-    coefficients $q_j$. Summing the diagonal physical configurations of the
-    tail gives $\mathcal B_j^L$; for $L=1$
+    The BNT expansion has the coefficients $q_j$, and the tail traces to $\mathcal B_j^L$; for $L=1$
     \begin{tnmath}
         \[ \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & A_j : trace } = \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & \mathcal B_j : matrix, red } \]
     \end{tnmath}
-    Normalization multiplies every closing matrix by $\tr(\rho^{(L+3)})^{-1}$. At
-    $L=1$, SAL makes this scalar nonzero, copy independence makes $q_j$ nonzero,
-    and nonnilpotence makes $\mathcal B_j$ nonzero.
+    Divide by $\tr(\rho^{(L+3)})$, nonzero for $L=1$ by SAL. Copy independence gives $q_j\ne0$ and
+    nonnilpotence $\mathcal B_j\ne0$.
 \end{proof}
 
 \begin{lemma}[Collapse of the outer inverse contraction]

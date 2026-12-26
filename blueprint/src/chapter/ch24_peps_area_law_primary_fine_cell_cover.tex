@@ -33,15 +33,8 @@ into a finite union of closed non-belt fine cells.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_nonbelt_primary_containment,thm:area_law_fine_layer_count}
-    Every closed non-belt fine cell $\overline{Q_\ell(z)}$ with
-    $z\in F_{k,\ell}\setminus\mathcal B$ and $j(z)=J$ lies in
-    $\overline{D_k\cap U_J}$. For the reverse inclusion,
-    let $x\in D_k\cap U_J$ and let $Q_\ell(z)$ with $z\in F_{k,\ell}$ be the
-    half-open fine cell containing $x$. In each coordinate, with residue shift
-    $a$ and pitch index $J$, the strict open-square inequalities for $U_J$ and
-    the half-open cell inequalities for $Q_\ell(z)$ imply $1\le z-a-mJ<m$.
-    Thus $\lfloor(z-a)/m\rfloor=J$ and $z\not\equiv a\pmod m$, so
-    $z\in F_{k,\ell}\setminus\mathcal B$ and $j(z)=J$. Since the union on the
-    right-hand side is finite, it is closed and therefore contains
-    $\overline{D_k\cap U_J}$.
+    Each cell on the right lies in $\overline{D_k\cap U_J}$. Conversely, let $x\in D_k\cap U_J\cap Q_\ell(z)$,
+    $z\in F_{k,\ell}$. In each coordinate the strict inequalities of $U_J$ and the half-open ones of $Q_\ell(z)$ give
+    $1\le z-a-mJ<m$, so $\lfloor(z-a)/m\rfloor=J$ and $z\not\equiv a\pmod m$: $z\notin\mathcal B$, $j(z)=J$. The finite
+    union is closed.
 \end{proof}

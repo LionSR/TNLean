@@ -67,17 +67,14 @@ and $Z$ the endpoints of its unordered crossing edges.
     These are the physical edge estimates in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The preceding separation estimate excludes cut endpoints from $T_j$
-    and its shell. By Lemma~\ref{thm:area_law_physical_ambient_boundary}
-    and Lemma~\ref{lem:area_law_template_ambient_boundary},
+\begin{proof}\leanok
+    By separation no cut endpoint lies in $T_j$ or its shell. By
+    Lemmas~\ref{thm:area_law_physical_ambient_boundary} and~\ref{lem:area_law_template_ambient_boundary},
     \begin{align*}
         |\partial_\Lambda(A\cap T_j)|             & \le|\partial T_j|\le4n,             \\
         |\partial_\Lambda(A\cap(T_j\setminus T))| & \le|\partial(T_j\setminus T)|\le8n.
     \end{align*}
-    The core is the case $j=0$.
-    The manuscript fixes $D_0>2R+10$, which implies $D_0\ge1$ for $R\ge0$.
+    The core is $j=0$. The manuscript's $D_0>2R+10$ gives $D_0\ge1$.
 \end{proof}
 
 \begin{lemma}[Strict clearance of contained dyadic squares]
@@ -107,15 +104,10 @@ and $Z$ the endpoints of its unordered crossing edges.
     each of which has $2^k$ sites. This is the strict-clearance step in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose $q\in T$ with $\|p-q\|_\infty\le j$. The triangle inequality gives
-    $\|p-z\|_\infty\ge\|q-z\|_\infty-j>4D_0s_0-j$.
-    Since $s_0>0$, $D_0\ge1$, and $j\le s_0$, we have
-    $4D_0s_0-j>D_0s_0\ge D_0u$.
-    Both endpoints of every crossing edge belong to $Z$.
-    The integer interval description follows directly from the half-open
-    dyadic square inequalities.
+\begin{proof}\leanok
+    Choose $q\in T$ with $\|p-q\|_\infty\le j$. Then
+    $\|p-z\|_\infty\ge\|q-z\|_\infty-j>4D_0s_0-j$, and $4D_0s_0-j>D_0s_0\ge D_0u$ for $j,u\le s_0$. Endpoints of
+    crossing edges lie in $Z$, and the squares are half-open.
 \end{proof}
 
 \begin{lemma}[Graph neighborhoods separated from a cut]
@@ -142,12 +134,7 @@ and $Z$ the endpoints of its unordered crossing edges.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_ambient_rows}
-    Let $x$ be joined to $y\in A\cap T_L$ by a path of length at most $R$.
-    Then $T$ is nonempty. The depth
-    $d(v)=\min_{t\in T}\|v-t\|_\infty$ satisfies $d(y)\le L$ and
-    changes by at most one along each graph edge. Every endpoint of a
-    prefix of the path therefore has depth at most $L+R$.
-    If the path leaves $A$, its first crossing gives a physical cut
-    endpoint of depth at most $L+R$, contrary to the hypothesis.
-    Thus $x\in A$; the depth bound at $x$ gives $x\in T_{L+R}$.
+    The depth $d(v)=\min_{t\in T}\|v-t\|_\infty$ changes by at most one per edge, so on a path of length at most
+    $R$ from $y\in A\cap T_L$ it is at most $L+R$. The path cannot leave $A$, as it would meet a cut endpoint of
+    that depth.
 \end{proof}

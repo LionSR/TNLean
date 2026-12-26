@@ -54,18 +54,10 @@ and~\ref{thm:huang_positive_chain_operator}).
     This is the first assertion of~\cite[line 602]{Landau2015Polynomial}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $0\le H_i\le1$ for the $n-1$ bonds, $0\le H\le n-1$; evaluating on
-    $\Gamma$ gives $\varepsilon_0\le n-1$. The gap inequality places every
-    eigenvalue of $H$ either at $\varepsilon_0$, with eigenvector a multiple of
-    $\Gamma$, or in $[\varepsilon_0+\Delta,n-1]$. Put
-    $\varepsilon^*=\min(\varepsilon_0+\Delta,n)$. The function
-    $f(t)=((n-t)/(n-\varepsilon_0))^m$ equals $1$ at $\varepsilon_0$ and lies in
-    $[0,((n-\varepsilon^*)/(n-\varepsilon_0))^m]$ on $[\varepsilon^*,n]$, and
-    $A=f(H)$. Hence $A\ge0$, the spectral projection of $H$ at $\varepsilon_0$
-    is $|\Gamma\rangle\langle\Gamma|$, $A|\Gamma\rangle\langle\Gamma|
-        =|\Gamma\rangle\langle\Gamma|$ and $\|A\|=1$.
+\begin{proof}\leanok
+    As $0\le H_i\le1$, $0\le H\le n-1$. By the gap $H$ has the eigenvalue $\varepsilon_0\le n-1$ only on multiples of
+    $\Gamma$, and the others lie in $[\varepsilon_0+\Delta,n-1]$. The function $f(t)=((n-t)/(n-\varepsilon_0))^m$ is $1$ at
+    $\varepsilon_0$ and lies in $[0,1]$ on $[\varepsilon_0,n]$, so $A=f(H)\ge0$, $A\Gamma=\Gamma$ and $\|A\|=1$.
 \end{proof}
 
 \begin{lemma}[Contraction of the excited states]
@@ -82,20 +74,12 @@ and~\ref{thm:huang_positive_chain_operator}).
     This is equation e:cutdown of~\cite[line 603]{Landau2015Polynomial}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The gap inequality at $\Gamma^\perp$ gives
-    $\langle\Gamma^\perp,H\Gamma^\perp\rangle\ge\varepsilon_0+\Delta$, and
-    $H\le n-1$ gives $\langle\Gamma^\perp,H\Gamma^\perp\rangle\le n-1$. Hence
-    $\varepsilon_1\le n-1$, and the spectrum of $H$ lies in
-    $\{\varepsilon_0\}\cup[\varepsilon_1,n]$. With
-    $r=(n-\varepsilon_1)/(n-\varepsilon_0)$, the functional calculus of the
-    proof of Lemma~\ref{thm:lvv_power_projector_basic} gives
-    $\|A-|\Gamma\rangle\langle\Gamma|\|\le r^m$. Since
-    $|\Gamma\rangle\langle\Gamma|\Gamma^\perp=0$,
-    $|\langle\Gamma^\perp,A\Gamma^\perp\rangle|\le\|A\Gamma^\perp\|
-        =\|(A-|\Gamma\rangle\langle\Gamma|)\Gamma^\perp\|\le r^m$, and
-    $r=(1-\varepsilon_1/n)/(1-\varepsilon_0/n)$.
+\begin{proof}\leanok
+    The gap gives $\varepsilon_1\le\langle\Gamma^\perp,H\Gamma^\perp\rangle\le n-1$. For
+    $r=(n-\varepsilon_1)/(n-\varepsilon_0)=(1-\varepsilon_1/n)/(1-\varepsilon_0/n)$ the function $f$ in the proof of
+    Lemma~\ref{thm:lvv_power_projector_basic} lies in $[0,r^m]$ on $[\varepsilon_1,n]$, so
+    $\|A-|\Gamma\rangle\langle\Gamma|\|\le r^m$ and
+    $|\langle\Gamma^\perp,A\Gamma^\perp\rangle|\le\|(A-|\Gamma\rangle\langle\Gamma|)\Gamma^\perp\|\le r^m$.
 \end{proof}
 
 \begin{lemma}[A logarithmic number of factors]
@@ -150,12 +134,9 @@ and~\ref{thm:huang_positive_chain_operator}).
     This is equation eq:a-exp of~\cite[lines 606--609]{Landau2015Polynomial}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\sum_{i=0}^{n-1}P_i=n-H$, the base of the power is
-    $C(1-H/n)=(C/n)\sum_iP_i$. Expanding the $m$-th power of this sum, without
-    commuting the letters, gives the sum of $P_I$ over all words $I$ of length
-    $m$.
+\begin{proof}\leanok
+    As $\sum_{i=0}^{n-1}P_i=n-H$, $A$ is the $m$-th power of $C(1-H/n)=(C/n)\sum_iP_i$. Expand it without commuting the
+    letters.
 \end{proof}
 
 \begin{lemma}[Rank of a word across a cut]
@@ -170,10 +151,9 @@ and~\ref{thm:huang_positive_chain_operator}).
     cut $(i,i+1)$ is crossed only by $P_i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Only the letter $P_b$ acts on both sides of the cut, and it acts on one site to
-    the left of it. For the word $I=(2,1,0,2,3)$ on five sites and $b=2$,
+\begin{proof}\leanok
+    Only $P_b$ acts on both sides of the cut, on one site to its left, so it has rank at most $q^2$ and the other letters at most
+    one. For $I=(2,1,0,2,3)$ on five sites and $b=2$,
     \begin{tnmath}
         \[ P_I = \tn[upward, up={0,1,2,3,4}]{
                 &     & P_2 &     & \\
@@ -183,11 +163,5 @@ and~\ref{thm:huang_positive_chain_operator}).
                 &     &     & P_3 & \\
                 : cut \on (3.5,.4)..(3.5,5.6) } \]
     \end{tnmath}
-    An operator acting as the
-    identity off a set $X$ meeting both sides has rank at most $q^{2|X\cap\{0,\ldots,b\}|}$ across
-    the cut, an operator acting on one side has rank at most one, and the rank of
-    a product is at most the product of the ranks. Hence $P_I$ has rank at most
-    $q^{2c}$, where $c\le k$ is the number of occurrences of $P_b$ in $I$. For
-    $q\ge1$ this is at most $q^{2k}$; for $q=0$ and $L\ge2$ the space of
-    configurations of the sites left of the cut is empty, and the rank is zero.
+    So $c\le k$ letters $P_b$ give $P_I$ rank at most $q^{2c}\le q^{2k}$ for $q\ge1$; for $q=0$ the rank is zero.
 \end{proof}

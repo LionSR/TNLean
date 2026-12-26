@@ -39,24 +39,18 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     No spectral gap is assumed.
 \end{lemma}
 \begin{proof}\leanok
-    The independent-threshold three-bulk residual is bounded by $\xi$
-    on every current low-energy space of bandwidth at most
-    $\eta_{\rm LD}$. Every partially clipped centered sum is positive.
-    For each $0\le c\le\eta_{\rm LD}$, when $E_0+c>0$ taking lower
-    eigenvalue bound $m=0$ gives
+    On low-energy spaces of bandwidth at most $\eta_{\rm LD}$ the three-bulk residual is at most $\xi$, and
+    the partially clipped centered sums are positive. For $0\le c\le\eta_{\rm LD}$ the eigenvalue bound $m=0$
+    gives, if $E_0+c>0$,
     \begin{align}
         \left\lceil\frac{E_0+c}{2\xi}\right\rceil(2\xi)^2
         \le 2(E_0+c)\xi+4\xi^2
         \le2(6+c)\xi\le\nu w^2\le\nu(w+\xi)^2,
         \label{eq:ld_family_window_budget}
     \end{align}
-    while when $E_0+c=0$ taking $m=-2\xi$ gives
-    $\lceil(E_0+c-m)/(2\xi)\rceil(2\xi)^2=4\xi^2\le2(6+c)\xi\le\nu(w+\xi)^2$.
-    Apply the comparison in both directions at $c=\eta-w$ and
-    $c=\eta-3w$. The buffer $3w\le\eta\le\eta_{\rm LD}$ ensures that
-    both cutoffs satisfy $0\le c\le\eta_{\rm LD}$.
-    The original regional normalization and the independent clipping
-    retain the norm ceiling $3t+4\ell$.
+    and $m=-2\xi$, if $E_0+c=0$,
+    $\lceil(E_0+c-m)/(2\xi)\rceil(2\xi)^2=4\xi^2\le2(6+c)\xi\le\nu(w+\xi)^2$. Compare in both directions at
+    $c=\eta-w$ and $c=\eta-3w\ge0$. Clipping keeps the norm bound $3t+4\ell$.
 \end{proof}
 
 \begin{lemma}[Buffered targets at a prescribed error]

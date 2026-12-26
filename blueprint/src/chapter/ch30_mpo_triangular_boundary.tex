@@ -60,14 +60,11 @@ one physical alphabet.
                 \tn{ \tilde V_{uv}^{w\mu} & \tilde W_{uv}^{w'\nu} \\ & } = \delta_{ww'}\delta_{\mu\nu}\, \tn{ - : orange }. \]
         \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_triangular_padding_products,thm:glm_triangular_padding_decomposition}
-    By Lemma~\ref{thm:glm_triangular_padding_decomposition} padding preserves
-    the original fusion decomposition on an operator/operator pair and the
-    original action decomposition on an operator/state pair. By
-    Lemma~\ref{thm:glm_triangular_padding_products} a product with a state on
-    the left is zero, which is the empty sum.
+    Padding preserves both decompositions by Lemma~\ref{thm:glm_triangular_padding_decomposition}, and by
+    Lemma~\ref{thm:glm_triangular_padding_products} a product with a state on the left is zero, the empty
+    sum.
 \end{proof}
 
 \begin{lemma}[Blocking with arbitrary finite labels]
@@ -129,14 +126,10 @@ one physical alphabet.
     individually injective blocked tensors, and a simultaneous inverse
     satisfying (\ref{eq:glm_triangular_block_inverse}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_triangular_padding_normality,thm:glm_triangular_padding_gauge_restriction,thm:glm_triangular_padding_gauge_separation,thm:glm_triangular_boundary_inverse_relabel}
-    Padding preserves normality and the positive virtual dimensions.
-    A scalar-gauge relation within either kind would restrict to an
-    excluded original relation, while a relation between the two kinds is
-    impossible by disjoint physical support.
-    Lemma~\ref{thm:glm_triangular_boundary_inverse_relabel} applies.
+    Padding preserves normality. A scalar-gauge relation within a kind would restrict to an excluded one,
+    and the kinds have disjoint supports. Apply Lemma~\ref{thm:glm_triangular_boundary_inverse_relabel}.
 \end{proof}
 
 \begin{definition}[A common triangular blocking length]

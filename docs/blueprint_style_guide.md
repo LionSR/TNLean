@@ -4,7 +4,7 @@
 The blueprint links the mathematics to its Lean formalization. A reader should be able to read a blueprint entry and immediately understand the corresponding Lean declaration. Conversely, someone reading the Lean code should find the blueprint proof sketch faithful to what the code actually does.
 
 ## General Principles
-1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof sketch must match what the Lean proof actually does — not a hand-wavy version of it.
+1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof agrees with the Lean proof and says its idea in a few words; it does not retell the verification ([below](#proofs-are-short-and-agree-with-lean)).
 2. **Standalone document.** `blueprint/` carries its own preamble, prose
    macros, bibliography, and build entry points, using the companion
    [tenkz](https://github.com/LionSR/tenkz) package pinned from `tenkz.toml`.
@@ -88,13 +88,28 @@ The blueprint links the mathematics to its Lean formalization. A reader should b
       independently cited. References to a different earlier display must use
       its label.
 
-## Proof Sketches Must Match Lean
-This is the most important rule. Every proof in the blueprint must faithfully describe what the Lean proof does:
+## Proofs Are Short and Agree With Lean
+The complete proof is one click away: every statement links to its declaration in Lean. The proof in the blueprint is for the
+reader who wants to know **why** the statement is true. It gives the idea, the decisive formula or estimate, and the lemmas
+that it uses, and nothing else. Beside its formulas and pictures most proofs need no more than 25 words. Above 60, the text
+retells the verification: cut it, draw it, or state a step as a lemma of its own.
 
-- **Reference the actual lemmas used.** If the Lean proof calls `evalWord_gauge`, the blueprint proof should say "By Lemma X.Y (word evaluation under conjugation)..." and list it in `\uses`.
-- **Describe the actual proof structure.** If Lean does induction on `w`, say "By induction on the word $w$." If Lean uses a specific decomposition, name it.
-- **Don't hand-wave where Lean is specific.** "Standard argument" is not acceptable if Lean uses three specific lemmas. Name them.
-- **Don't be more specific than Lean.** If Lean uses `simp` to close a goal, a one-line sketch is fine.
+What does not go into a proof:
+
+- the statement once more, the plan of the proof, "this proves the lemma";
+- a formula told in words, before or after the formula;
+- what the reader does in the head: linearity, cyclicity of the trace, the unfolding of a definition, a finite sum in another
+  order, the base case or the converse when nothing happens in it, positivity of a denominator, nonempty index sets;
+- "Lemma A gives $X$. Lemma B gives $Y$. Combining these, $Z$." It is "By Lemmas A and B, $Z$."
+
+What it says agrees with Lean:
+
+- **Name the lemmas used**, by `\ref`, and list them in `\uses`. "Standard argument" is not a reason; nor are "clearly",
+  "routine" and "straightforward".
+- **Say the real idea.** If Lean does induction on the word `w`, the text does too. A step that Lean closes with `simp` is not
+  mentioned.
+- **Keep the numbers.** Constants, exponents, the choice of a parameter and the cases stand in the text, for they are the proof
+  of an estimate.
 - **`\uses` in proofs must be accurate.** Only list what the proof actually uses, not what the statement mentions. If the proof uses `lem:eval_word_gauge` but the statement mentions `def:gauge_equiv`, the proof's `\uses` should list the lemma, not the definition (unless the proof also directly unfolds the definition).
 - **Do not present local auxiliary routes as source mathematics.** If a proof uses
   a formal auxiliary lemma not stated in the cited source, name the mathematical
@@ -159,8 +174,8 @@ That document covers:
    naming, and definitions-vs-theorems.
 
 These rules apply to ALL reader-facing text — blueprint `.tex` files AND Lean
-docstrings, sectioning comments, and `section`/`namespace` names — and are
-part of the pull-request review (`.github/prompts/review.md`).
+docstrings, sectioning comments, and `section`/`namespace` names. No CI workflow
+checks them.
 
 ## `\uses` Dependency Guidelines
 - **Statement `\uses`**: list only what's needed to *state* the result (typically definitions of the objects involved). Keep minimal — transitive deps are automatic.
@@ -199,10 +214,8 @@ supporting results in appendices at the end of the document.
    mathematical results introduced by the project also remain there.
 2. Each retained result has a genuine mathematical proof or proof sketch. A
    proof consisting only of “see Appendix” is not acceptable.
-3. A proof sketch states the central construction, the main implication or
-   equations, the order of the argument, and why the hypotheses suffice. It
-   identifies the precise technical points deferred to the appendices and cites
-   their labels.
+3. A proof gives the central construction, the decisive equation, and the labels
+   of the technical points deferred to the appendices.
 4. Definitions and notation needed to understand a result appear before their
    first use. They are not deferred merely because their formal definitions are
    verbose.
@@ -210,23 +223,18 @@ supporting results in appendices at the end of the document.
    when it is not named in the source. Reader comprehension, not only the
    explicit `\uses` graph, determines whether a result belongs to the narrative.
 
-A suitable main-text proof sketch has the following form:
+A suitable main-text proof has the following form:
 
 ```latex
 \begin{proof}
-    Normalize the faithful fixed point and decompose its support into minimal
-    invariant components. Perron--Frobenius theory gives a positive gauge on
-    each component, and a common blocking length removes the residual periods.
-    The resulting tensor is therefore a weighted direct sum of primitive
-    left-canonical blocks. Lemma~\ref{lem:app_support_compression} proves that
-    the support reduction preserves the matrix product vectors, while
-    Proposition~\ref{prop:app_common_blocking} supplies the common blocking
-    length.
+    Decompose the support of the faithful fixed point into minimal invariant
+    components (Lemma~\ref{lem:app_support_compression}). Perron--Frobenius
+    theory gives a positive gauge on each, and a common blocking length removes
+    the periods (Proposition~\ref{prop:app_common_blocking}).
 \end{proof}
 ```
 
-This sketch explains why the result is true and tells the reader exactly what
-is verified later. Do not replace it by a vague reference to an entire appendix.
+It says why the result is true and what is verified later. Do not replace it by a vague reference to an entire appendix.
 
 #### What may move to a supporting appendix
 
@@ -266,9 +274,9 @@ file. It must read like an appendix written by a mathematician:
 4. State results at their natural mathematical level. Group immediate
    projections, equivalent formulations, and bookkeeping variants under the
    substantive parent entry according to the display hierarchy below.
-5. Give complete mathematical proofs with the important equations visible.
-   Explain the reason for a support restriction, reindexing, or preservation
-   step; do not narrate tactics or type-checking operations.
+5. Give the proofs as short as in a main chapter, with the important equations
+   visible. Say the reason for a support restriction, reindexing, or preservation
+   step; do not narrate the verification.
 6. End a technical chain by stating explicitly which step of the main theorem it
    supplies. Use exact theorem and lemma references in both directions.
 7. Preserve useful existing labels when moving material. Labels are global, so

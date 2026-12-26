@@ -37,9 +37,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The gauge conjugates the physical-trace transfer and the phase multiplies it
-    by a nonzero scalar, so a power of one vanishes exactly when that power of
-    the other does.
+    The gauge conjugates the transfer, and the phase multiplies it by a nonzero scalar.
 \end{proof}
 
 \begin{lemma}[Presentation independence of BNT nonnilpotency]
@@ -91,11 +89,8 @@
 
 \begin{proof}\leanok
     \uses{def:cpsv_bnt_sector_presentation,lem:mpdo_three_first_site_contraction_coefficients,thm:mpdo_closed_chain_physical_blocking}
-    Take a representative and one of its copies. The weights of its copies are
-    nonzero, so their power sum does not vanish at every large length. At a
-    large length where it is nonzero, eventual linear independence of the
-    representatives makes the blocked matrix product vector nonzero, and the
-    closed-chain blocking identity gives a nonzero $\rho^{(N)}(M)$ with $N>0$.
+    The copies of a representative have nonzero weights, so their power sum is nonzero at some large length.
+    There eventual linear independence gives a nonzero blocked vector, so $\rho^{(N)}(M)\ne0$.
 \end{proof}
 
 \begin{lemma}[Scaling law for MPO words]
@@ -225,11 +220,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_nonnegative_rescaling,thm:mpdo_block_tensor_scalar_scaling,thm:mpdo_cpsv_bnt_scalar_scaling}
-    Positive rescaling preserves the MPDO condition. For a blocking length
-    $L$, it multiplies the blocked tensor by the nonzero scalar $r^L$;
-    multiplying every copy weight by $r^L$ and applying
-    Lemma~\ref{thm:mpdo_cpsv_bnt_scalar_scaling} leaves the representatives
-    and their non-nilpotent physical-trace transfers unchanged.
+    Blocking $L$ sites gives the factor $r^L$. Put it into every copy weight; by
+    Lemma~\ref{thm:mpdo_cpsv_bnt_scalar_scaling} the representatives stay.
 \end{proof}
 
 \begin{lemma}[Positive rescaling invariance of simplicity]
@@ -278,13 +270,8 @@
 
 \begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer,def:global_gauge_of_blocks,thm:gauge_invariance,thm:is_normal_tensor_of_is_normal_left_canonical,thm:sector_bnt_cf_reindex_physical}
-    At blocking length one, the bijection $e_1$ between the one-site blocked
-    alphabet and the original one relabels the sector decomposition into a BNT
-    presentation of the blocked tensor. Normality and eventual linear
-    independence are preserved, and the global block gauge gives equality of all
-    positive-length closed matrix-product coefficients. The bijection
-    $\widehat e=e_1\times e_1$ of ket--bra pairs maps diagonal pairs to diagonal
-    pairs, so
+    At blocking length one the bijection $e_1$ of the alphabets relabels the sector decomposition into a BNT
+    presentation of the blocked tensor. As $\widehat e=e_1\times e_1$ keeps diagonal pairs diagonal,
     \[
         \mathcal T_{\widehat e^{\,*}A_j}
         =\sum_iA_j^{e_1(i),e_1(i)}

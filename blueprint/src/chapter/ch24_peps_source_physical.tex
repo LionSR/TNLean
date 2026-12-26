@@ -376,10 +376,8 @@ traces are used.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:peps_actual_gaussian_covariance} gives finite second moments
-    for $Z_{u,v}$ and $Z^{\xi,\zeta}_{u,v}$ on the probability space, which
-    implies $L^1$ integrability of the trace norm of any finite matrix linear
-    combination.
+    By Lemma~\ref{thm:peps_actual_gaussian_covariance} the products have finite second moments, on a probability
+    space.
 \end{proof}
 
 \begin{lemma}[Integrability of corrected physical operators]
@@ -463,14 +461,13 @@ traces are used.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_actual_physical_integrability}, the finite sum of
-    nonnegative random variables
+    By Lemma~\ref{thm:peps_actual_physical_integrability}
     \begin{align*}
         \sum_{\varnothing\ne S\subseteq\mathcal E}
         \|\operatorname{tr}_{\rm disc}F_S(\Delta(\omega))\|_1
     \end{align*}
-    is integrable, so at some $\omega$ it is at most its expectation;
-    Lemma~\ref{thm:peps_sampled_physical_error} then gives (\ref{eq:peps_sampled_error_integral_bound}).
+    is integrable, so at some $\omega$ at most its expectation. Apply
+    Lemma~\ref{thm:peps_sampled_physical_error}.
 \end{proof}
 
 \begin{definition}[Affected parties and retained free sources]
@@ -514,11 +511,8 @@ traces are used.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $|\mathcal A_S|\le 2|S|$ and each $p\in\mathcal A_S$ participates in
-    at most $b$ gates, at most $2b|S|$ gates are touched; factoring the ket and
-    bra coefficient sums over touched gates gives $\le (B^{2b|S|})^2=B^{4b|S|}$,
-    and multiplying by $\prod_{p\in\mathcal A_S}d_p^2\le d^{2|\mathcal A_S|}\le d^{4|S|}$
-    yields (\ref{eq:peps_actual_source_lifetime_cost}).
+    As $|\mathcal A_S|\le 2|S|$, at most $2b|S|$ gates are touched. The ket and bra sums give at most
+    $(B^{2b|S|})^2$, and $\prod_{p\in\mathcal A_S}d_p^2\le d^{4|S|}$.
 \end{proof}
 
 \begin{definition}[An explicit positive sample count]

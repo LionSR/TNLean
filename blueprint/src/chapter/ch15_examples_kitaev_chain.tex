@@ -171,12 +171,9 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
     It is neither injective nor normal: the words of no length span the full matrix algebra.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The line spanned by $(1,i)$ is invariant under $A^0=\mathbb 1$ and under
-    $A^1=Y$. The linear functional $M\mapsto M_{00}-M_{11}$ vanishes on every
-    product by~(\ref{eq:kitaev_open_closures}) and is $1$ on $E_{00}=\ketbra{0}{0}$, so
-    $\operatorname{span}\{A^w : |w|=N\} \subsetneq \MN{2}$ for every $N$.
+\begin{proof}\leanok
+    Both $A^0=\mathbb 1$ and $A^1=Y$ preserve the line of $(1,i)$. By~(\ref{eq:kitaev_open_closures})
+    $M_{00}-M_{11}$ vanishes on all words, but not on $E_{00}$.
 \end{proof}
 
 \begin{lemma}[Sum of two injective matrix product states]%
@@ -381,14 +378,11 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
-    $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and $YA^i=A^iY$ move $A^i$ around the ring.
-    If $|i|+|w|=0$, then $(-1)^{|i|}=(-1)^{|i||w|}$, and if $|i|+|w|=1$, then
-    $(-1)^{|i||w|}=1$. In the other case of each formula both sides vanish by
-    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}: (\ref{eq:kitaev_even_translation}) for
-    $|i|+|w|=1$ and (\ref{eq:kitaev_odd_translation}) for $|i|+|w|=0$.
+    Move $A^i$ around the ring by $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and $YA^i=A^iY$. The signs agree for
+    $|i|+|w|=0$ in (\ref{eq:kitaev_even_translation}) and $|i|+|w|=1$ in (\ref{eq:kitaev_odd_translation});
+    otherwise both sides vanish (Lemma~\ref{lem:graded_periodic_parity_eigenvalues}).
 \end{proof}
 
 \begin{definition}[Graded invariant projection and graded irreducibility]%
@@ -439,23 +433,16 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:graded_mps_word_parity}
-    For any $M\in\mc{C}(Y)$, conjugating $MY=YM$ by $\mc{P}$ shows that
-    $M'=\mc{P}M\mc{P}$ also commutes with $Y$. Setting
-    $M_0=\tfrac12(M+M')\in\mc{A}_0(Y)$, $M_1=\tfrac12(M-M')$, and
-    $N_0=c^{-1}YM_1\in\mc{A}_0(Y)$ gives $M=M_0+YN_0$. Conversely,
-    $Y\mc{A}_0(Y)\subseteq\mc{C}(Y)$, and any matrix in
-    $\mc{A}_0(Y)\cap Y\mc{A}_0(Y)$ is simultaneously even and odd under
-    conjugation by $\mc{P}$, hence zero. For~(2), using $Y\mc{P}=-\mc{P}Y$,
-    $MY=YM$, and $Y^2=c\Id$,
+    With $M$ also $M'=\mc{P}M\mc{P}$ commutes with $Y$. For $M_0=\tfrac12(M+M')$, $M_1=\tfrac12(M-M')$ both $M_0$
+    and $c^{-1}YM_1$ lie in $\mc{A}_0(Y)$, and $M=M_0+Y(c^{-1}YM_1)$, an even and an odd summand. For~(2)
     \begin{align}
         c\tr(\mc{P}M) = \tr(\mc{P}MY^2) = \tr(Y\mc{P}MY) = -\tr(\mc{P}MY^2)
         = -c\tr(\mc{P}M),
         \notag
     \end{align}
-    so $2c\tr(\mc{P}M)=0$ and hence $\tr(\mc{P}M)=0$ since $c\neq 0$.
+    where $c\neq0$.
 \end{proof}
 
 \begin{definition}[Even-type and odd-type graded injectivity]%
@@ -489,27 +476,16 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     graded-irreducible.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:graded_mps_word_parity}
-    Any graded invariant projection is in particular a bosonic invariant
-    projection, giving the first claim. Let $P$ satisfy $P\neq 0$, $P\neq\Id$,
-    $P\mc{P}=\mc{P}P$, and $A^iP=PA^iP$ for all $i$. By linearity,
-    $(\Id-P)MP=0$ for every $M\in\spn\{A^i\}$. In the even-type case this holds
-    for every $M\in M_\beta(\C)$. Taking $M=E_{bc}$ yields
-    $(\Id-P)_{ab}P_{cd}=0$ for all $a,b,c,d$, contradicting $P\neq 0,\Id$. In
-    the odd-type case with witness $Y$ ($Y^2=c\Id$, $c\neq 0$), the matrix
-    $M+c^{-1}YMY$ lies in $\mc{C}(Y)$ for every $M\in M_\beta(\C)$, so
+    Let $P$ commute with $\mc{P}$ and $(\Id-P)MP=0$ for $M\in\spn\{A^i\}$. In the even type $M=E_{bc}$ gives
+    $(\Id-P)_{ab}P_{cd}=0$, so $P$ is $0$ or $\Id$. In the odd type $M+c^{-1}YMY\in\mc{C}(Y)$ for every $M$, so
     \begin{align}
         (\Id-P)MP+c^{-1}(\Id-P)YMYP=0.
         \label{eq:kitaev_odd_irred_symmetrized}
     \end{align}
-    Replace $M$ by $\mc{P}M$ and multiply by $\mc{P}$ from the left. Since
-    $\mc{P}$ commutes with $P$, anticommutes with $Y$, and squares to $\Id$,
-    this changes the sign of the second term
-    of~(\ref{eq:kitaev_odd_irred_symmetrized}). Adding the two equations gives
-    $(\Id-P)MP=0$ for every $M\in M_\beta(\C)$, and the even-type argument
-    applies.
+    Replacing $M$ by $\mc{P}M$ and multiplying by $\mc{P}$ from the left changes only the sign of the second
+    term, so $(\Id-P)MP=0$.
 \end{proof}
 
 \begin{lemma}[Consequences of odd-type graded injectivity]%
@@ -530,16 +506,10 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:odd_commutant_splitting, lem:graded_mps_word_parity}
-    Every $A^i$ commutes with $Y$, hence every word product $A^w$ lies in
-    $\mc{C}(Y)$, so $\tr(\mc{P}A^w)=0$ by
-    Lemma~\ref{lem:odd_commutant_splitting}(2). The linear functional
-    $M\mapsto\tr(\mc{P}M)$ therefore vanishes on $\wordspn{N}{A}$ for every
-    $N$, yet evaluates to $\tr(\mc{P}^2)=|\beta|\neq 0$ on $\mc{P}$, proving
-    that $A$ is not normal. Because $\mc{C}(Y)$ is a unital subalgebra
-    containing $\spn\{A^i\}=\wordspn{1}{A}$, induction on $N\ge 1$ gives
+    All $A^w$ lie in $\mc{C}(Y)$, so $\tr(\mc{P}A^w)=0$ by Lemma~\ref{lem:odd_commutant_splitting}(2), but
+    $\tr(\mc{P}^2)=|\beta|\neq 0$, so $A$ is not normal. As $\mc{C}(Y)=\wordspn{1}{A}$ is a unital algebra,
     $\wordspn{N}{A}=\mc{C}(Y)$.
 \end{proof}
 
@@ -584,19 +554,12 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:kitaev_twist_sq, thm:graded_injective_irreducible,
         lem:odd_graded_injective_consequences}
-    Direct $2\times 2$ matrix multiplication verifies $\mc{P}=\sigma^z$,
-    $\sigma^z A^i\sigma^z=(-1)^{|i|}A^i$, and $\sigma^z Y\sigma^z=-Y$. For
-    $M\in\MN{2}$, the condition $MY=YM$ is equivalent to $M_{00}=M_{11}$ and
-    $M_{10}=-M_{01}$, i.e.\ $M=M_{00}\Id+M_{01}Y\in\spn\{A^0,A^1\}$, proving
-    $\spn\{A^0,A^1\}=\mc{C}(Y)$. Since $Y^2=-\Id$ (Lemma~\ref{lem:kitaev_twist_sq}),
-    $A$ is odd-type graded-injective; graded irreducibility and
-    (\ref{eq:kitaev_even_contraction_zero}) then follow from
-    Theorem~\ref{thm:graded_injective_irreducible} and
-    Lemma~\ref{lem:odd_graded_injective_consequences}(1).
+    Here $\sigma^z A^i\sigma^z=(-1)^{|i|}A^i$, $\sigma^z Y\sigma^z=-Y$, and $MY=YM$ means $M=M_{00}\Id+M_{01}Y$, so
+    $\spn\{A^0,A^1\}=\mc{C}(Y)$. As $Y^2=-\Id$, $A$ is odd-type graded-injective; apply
+    Theorem~\ref{thm:graded_injective_irreducible} and Lemma~\ref{lem:odd_graded_injective_consequences}(1).
 \end{proof}
 
 \begin{lemma}[Parity mixing of the bosonic Kitaev summands]%
@@ -613,14 +576,9 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     periodic vector of $a_c$ is not an eigenstate of $P_{\mathrm{phys}}=(\sigma^z)^{\otimes N}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $\sigma^z_{i,i}=(-1)^{p_K(i)}$, the product formula follows by
-    induction on the word. If $P_{\mathrm{phys}}\psi_{a_c}=\lambda\psi_{a_c}$
-    at length $N\ge 1$, evaluating on $\sigma_0=(0,\ldots,0)$ (even parity,
-    amplitude $1$) forces $\lambda=1$, whereas evaluating on
-    $\sigma_1=(1,0,\ldots,0)$ (odd parity, amplitude $c$) gives $-c=\lambda c=c$,
-    hence $2c=0$, contradicting $c\neq 0$.
+\begin{proof}\leanok
+    The formula holds as $\sigma^z_{i,i}=(-1)^{p_K(i)}$. If $P_{\mathrm{phys}}\psi_{a_c}=\lambda\psi_{a_c}$, the
+    amplitude $1$ at $(0,\ldots,0)$ gives $\lambda=1$, but $c$ at $(1,0,\ldots,0)$ gives $\lambda=-1$.
 \end{proof}
 
 \subsection{Graded tensor product and stacking two Kitaev chains}%
@@ -683,23 +641,13 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
-    By~(\ref{eq:kitaev_graded_tensor_prod}),
-    $(A\otimes_g B)^{(i,j)}=A^i\otimes(\mc{P}_2^{|i|}B^j)$, and
-    $\mc{P}_{12}=\mc{P}_1\otimes\mc{P}_2$. Conjugation by $\mc{P}_{12}$ then
-    factors across the Kronecker product, proving~(1). Using
-    $B^j\mc{P}_2^z=(-1)^{|j|z}\mc{P}_2^z B^j$ (from
-    Lemma~\ref{lem:graded_mps_word_parity}), induction on $w$ accumulates
-    $\sigma_{\mathrm{int}}(w)$ and proves~(2). Taking the trace against
-    $\mc{P}_1\otimes\mc{P}_2$ gives~(3) after splitting on $|w_1|$ (when
-    $|w_1|=1$, $\tr(\mc{P}_1 A^{w_1})=0$ by
-    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(1)). Likewise, taking
-    the trace against $-(Y_1\otimes(\mc{P}_2 Y_2))$ vanishes when $|w_1|=0$ by
-    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(2), and when $|w_1|=1$
-    the identity $(\mc{P}_2 Y_2)(\mc{P}_2 B^{w_2})=-Y_2 B^{w_2}$ cancels the
-    overall minus sign, proving~(\ref{eq:kitaev_odd_odd_factorization}).
+    Conjugation by $\mc{P}_1\otimes\mc{P}_2$ factors in~(\ref{eq:kitaev_graded_tensor_prod}), which is~(1), and
+    $B^j\mc{P}_2^z=(-1)^{|j|z}\mc{P}_2^z B^j$ (Lemma~\ref{lem:graded_mps_word_parity}) gives~(2). In the traces
+    the terms with $|w_1|=1$ vanish for~(3) and those with $|w_1|=0$ for~(\ref{eq:kitaev_odd_odd_factorization})
+    by Lemma~\ref{lem:graded_periodic_parity_eigenvalues}; $(\mc{P}_2 Y_2)(\mc{P}_2 B^{w_2})=-Y_2 B^{w_2}$ cancels
+    the sign.
 \end{proof}
 
 \begin{definition}[Reduced two-Kitaev tensor and parity-preserving gauge]%
@@ -756,30 +704,21 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:graded_tensor_product_contraction, thm:kitaev_odd_graded_injective,
         lem:odd_commutant_splitting}
-    Direct $2\times 2$ evaluation verifies $\sigma^z R^{(i,j)}\sigma^z
-        =(-1)^{|i|+|j|}R^{(i,j)}$, and any $M\in\MN{2}$ expands explicitly as a
-    linear combination of $\{\Id,-i\sigma^z,-i\sigma^x,Y\}$, proving~(1).
-    Because $U_2^\dagger U_2=\Id$ and $U_2^\dagger Y U_2=-i\sigma^z$, conjugating
-    by $P_{\mathrm{CNOT}}$ permutes the entries of $\sigma^z\otimes\sigma^z$,
-    $-(Y\otimes(\sigma^z Y))$, and $(A\otimes_g A)^{(i,j)}$ into Kronecker
-    products whose first factor is $\Id$ or $\pm Y$, and conjugating the first
-    factor by $U_2$ yields~(2). For~(3), combining
-    (\ref{eq:kitaev_odd_odd_factorization}) with trace invariance under $W$ and
-    (\ref{eq:kitaev_double_block_diag}) gives
+    As $\sigma^z R^{(i,j)}\sigma^z=(-1)^{|i|+|j|}R^{(i,j)}$ and $\Id,-i\sigma^z,-i\sigma^x,Y$ span $\MN{2}$, (1)
+    holds. Conjugation by $P_{\mathrm{CNOT}}$ gives Kronecker products with first factor $\Id$ or $\pm Y$, and
+    $U_2^\dagger Y U_2=-i\sigma^z$, which is~(2). By (\ref{eq:kitaev_odd_odd_factorization}) and
+    (\ref{eq:kitaev_double_block_diag})
     \begin{align}
         \sigma_{\mathrm{int}}(w)\tr(YA^{w_1})\tr(YA^{w_2})
         = i\,\tr\bigl(\sigma^z(\sigma^z)^{|w_2|}\bigr)\tr(\sigma^z R^w).
         \notag
     \end{align}
-    When $|w_2|=1$, $\tr((\sigma^z)^2)=\tr(\Id)=2$, giving
-    (\ref{eq:kitaev_double_amplitude_reduction}). When $|w_2|=0$,
-    $YR^{(i,j)}=(-1)^{|j|}R^{(i,j)}Y$ implies $R^w\in\mc{C}(Y)$, so
-    $\tr(\sigma^z R^w)=0$ by Lemma~\ref{lem:odd_commutant_splitting}(2), and
-    both sides of~(\ref{eq:kitaev_double_amplitude_reduction}) vanish.
+    For $|w_2|=1$ this is~(\ref{eq:kitaev_double_amplitude_reduction}). For $|w_2|=0$,
+    $YR^{(i,j)}=(-1)^{|j|}R^{(i,j)}Y$ gives $R^w\in\mc{C}(Y)$, and both sides vanish by
+    Lemma~\ref{lem:odd_commutant_splitting}(2).
 \end{proof}
 
 \subsection{Open-chain Majorana Hamiltonian, edge modes, and spectral gap}%
@@ -836,18 +775,11 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Each $\gamma_a$ rewrites in the unified form
-    $\gamma_a = c_a Z_{S_a} X_{\lfloor a/2\rfloor}$ with
-    $S_a=\{k:2k<a\}$ and $c_a=1$ for even $a$ or $c_a=-i$ for odd $a$.
-    The Pauli-string rules $Z_S Z_T = Z_{S\triangle T}$, $X_j^2=\Id$,
-    $X_j X_k = X_k X_j$, and $X_j Z_S = (-1)^{\mathbf{1}_{j\in S}} Z_S X_j$
-    give Hermiticity and $\gamma_a^2=\Id$ directly, since
-    $\lfloor a/2\rfloor\in S_a$ precisely when $a$ is odd. For $a<b$,
-    $\lfloor a/2\rfloor\in S_b$ whereas $\lfloor b/2\rfloor\notin S_a$, so
-    $Z_{S_a}X_{\lfloor a/2\rfloor}$ and $Z_{S_b}X_{\lfloor b/2\rfloor}$
-    anticommute, yielding~(\ref{eq:kitaev_clifford}).
+\begin{proof}\leanok
+    Let $S_a=\{k:2k<a\}$, so $\gamma_a = c_a Z_{S_a} X_{\lfloor a/2\rfloor}$ with $c_a=1$ for even, $c_a=-i$ for odd
+    $a$. As $X_j Z_S = (-1)^{\mathbf{1}_{j\in S}} Z_S X_j$ and $\lfloor a/2\rfloor\in S_a$ exactly for odd $a$,
+    $\gamma_a$ is a Hermitian involution. For $a<b$, $\lfloor a/2\rfloor\in S_b$ and
+    $\lfloor b/2\rfloor\notin S_a$, so $\gamma_a$, $\gamma_b$ anticommute.
 \end{proof}
 
 \begin{definition}[Global fermion parity operator]%
@@ -875,13 +807,9 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Hermiticity and $P_F^2=\Id$ follow from $Z_S^\dagger=Z_S$ and
-    $Z_S Z_T = Z_{S\triangle T}$. On each basis vector $\ket{\sigma}$, the
-    diagonal entry $\prod_{k=0}^{N-1}(-1)^{\sigma_k}$ is that of the physical parity
-    action. The strings cancel in $-i\gamma_{2j}\gamma_{2j+1}=-iX_jY_j=Z_j$, which
-    gives~(3). Finally, $P_F$ anticommutes with $X_{\lfloor a/2\rfloor}$ and commutes
+\begin{proof}\leanok
+    $P_F$ is diagonal with entries $\prod_{k=0}^{N-1}(-1)^{\sigma_k}$, which gives~(1) and~(2), and
+    $-i\gamma_{2j}\gamma_{2j+1}=-iX_jY_j=Z_j$ gives~(3). It anticommutes with $X_{\lfloor a/2\rfloor}$ and commutes
     with the other factors of $\gamma_a$.
 \end{proof}
 
@@ -927,21 +855,14 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Substituting~(\ref{eq:kitaev_jw_majorana}) into~(\ref{eq:kitaev_bond_stabilizer})
-    cancels the strings to the left of $j$, and $YZ=iX$ at the site $j$ gives
+\begin{proof}\leanok
+    Insert~(\ref{eq:kitaev_jw_majorana}) into~(\ref{eq:kitaev_bond_stabilizer}). The strings to the left of $j$
+    cancel, and $YZ=iX$ gives
     \begin{tnmath}
         \[ K_j = -i\;\tn{ Z & \cdots & Z & Y & | \\ Z & \cdots & Z & Z & X } = \tn{ | & \cdots & | & X & X } = X_jX_{j+1}, \]
     \end{tnmath}
-    from which Hermiticity, $K_j^2=\Id$, and pairwise
-    commutativity follow directly; $[K_j, P_F]=0$ follows from
-    Theorem~\ref{thm:kitaev_fermion_parity_props}(4) applied twice. Summing
-    over $0\le j<N-1$ gives~(2) and
-    $H_{\mathrm{open},N}^{\mathrm{FF}} = \sum_{j=0}^{N-2}(\Id - K_j)$.
-    Since each summand satisfies
-    $\Id - K_j = \frac{1}{2}(\Id - K_j)^\dagger(\Id - K_j) \ge 0$, the sum is
-    positive semidefinite.
+    which is~(1), with Theorem~\ref{thm:kitaev_fermion_parity_props}(4) twice for $P_F$. Sum for~(2);
+    $\Id - K_j = \frac{1}{2}(\Id - K_j)^\dagger(\Id - K_j) \ge 0$ gives~(3).
 \end{proof}
 
 \begin{definition}[Unpaired Majorana edge modes and parity-resolved ground sectors]%
@@ -1001,30 +922,19 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Item~(1) specializes~(\ref{eq:kitaev_jw_majorana}) to $j=0$ and $j=N-1$.
-    Because indices $0$ and $2N-1$ never appear among
-    $\{2j+1,2j+2\}$ for $0\le j<N-1$, each edge mode anticommutes with both
-    factors of $K_j$, hence commutes with $K_j$ and with
-    $H_{\mathrm{open},N} = -\sum_j K_j$; the anticommutation relations in~(2)
-    are instances of Theorems~\ref{thm:kitaev_majorana_clifford}
-    and~\ref{thm:kitaev_fermion_parity_props}(4). For any Hermitian involution
-    $M$ satisfying $[M,H_{\mathrm{open},N}]=0$ and $\{P_F,M\}=0$, $M$ preserves
-    $\ker(H_{\mathrm{open},N}+(N-1)\Id)$, flips the $P_F$-eigenvalue
-    $\varepsilon\mapsto -\varepsilon$, and is its own inverse, proving~(3).
-    For $N\ge 2$, with $XZ=-iY$ and $Y=-iZX=iXZ$,
+\begin{proof}\leanok
+    Item~(1) is~(\ref{eq:kitaev_jw_majorana}). No $K_j$ contains $\gamma_0$ or $\gamma_{2N-1}$, so these commute
+    with it; the rest of~(2) is in Theorems~\ref{thm:kitaev_majorana_clifford}
+    and~\ref{thm:kitaev_fermion_parity_props}(4). A Hermitian involution that commutes with
+    $H_{\mathrm{open},N}$ and anticommutes with $P_F$ exchanges $\mc{G}_{+1}$ and $\mc{G}_{-1}$, which is~(3).
+    With $XZ=-iY$ and $Y=-iZX=iXZ$,
     \begin{tnmath}
         \begin{align*}
             P_{\mathrm{edge}} = -i\gamma_0\gamma_{2N-1} & = -i\;\tn{ X & | & \cdots & | & | \\ Z & Z & \cdots & Z & Y } = -\;\tn{ Y & Z & \cdots & Z & Y } \\
              & = \tn{ Z & Z & \cdots & Z & Z \\ X & | & \cdots & | & X } = P_F X_0X_{N-1}.
         \end{align*}
     \end{tnmath}
-    Telescoping
-    $\prod_{j=0}^{N-2} K_j = \prod_{j=0}^{N-2} X_j X_{j+1} = X_0 X_{N-1}$
-    yields the second identity in~(\ref{eq:kitaev_edge_parity_factor}), and
-    the remaining algebraic properties follow directly from~(2) and
-    $\gamma_0^2=\gamma_{2N-1}^2=\Id$.
+    Here $\prod_{j=0}^{N-2} K_j = X_0 X_{N-1}$. The rest of~(4) follows from~(2).
 \end{proof}
 
 \begin{definition}[Hadamard basis, domain walls, and parity-split ground states]%
@@ -1102,31 +1012,18 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The $(\sigma,\tau)$ entry of $(H^{\otimes N})^2$ factors over the $N$ sites into
+\begin{proof}\leanok
+    The entries of $(H^{\otimes N})^2$ are
     \begin{align*}
         \prod_{j=0}^{N-1}\frac{1}{2}\sum_{b\in\{0,1\}}(-1)^{b(\sigma_j+\tau_j)}
          & = \delta_{\sigma,\tau};
     \end{align*}
-    symmetry of the real entries gives Hermiticity and
-    unitarity. Flipping bit $j$ multiplies $(-1)^{\sigma_j s_j}$ by
-    $(-1)^{s_j}$, giving $X_j H^{\otimes N} = H^{\otimes N} Z_j$, hence
-    $H^{\otimes N}(\Id - X_j X_{j+1})H^{\otimes N} = \Id - Z_j Z_{j+1}$, whose
-    diagonal entry at $s$ is $2$ when $s_j\neq s_{j+1}$ and $0$ otherwise.
-    Summing over $0\le j<N-1$ proves~(\ref{eq:kitaev_hadamard_diag_ff}) and the
-    $X$-basis eigenrelation. For $N\ge 2$, $W(s)=\emptyset$ holds if and only
-    if $s$ is constant ($s=0\cdots 0$ or $s=1\cdots 1$). Since $P_F$ swaps
-    $\ket{+}^{\otimes N}$ and $\ket{-}^{\otimes N}$ while $X_j\ket{\pm}^{\otimes N}
-        = \pm\ket{\pm}^{\otimes N}$, the orthonormal states $\ket{\psi_\pm}$
-    satisfy all relations in~(2) (with
-    $\gamma_{2N-1} = i\gamma_0 P_{\mathrm{edge}}$ and
-    $P_{\mathrm{edge}}\ket{\psi_+} = P_F X_0 X_{N-1}\ket{\psi_+} = \ket{\psi_+}$).
-    Finally, $w = H^{\otimes N}v$ lies in $\ker\diag(2|W(s)|)$ if and only if
-    $w$ is supported on the two constant configurations, so
-    $v\in\spn_{\C}\{\ket{+}^{\otimes N},\ket{-}^{\otimes N}\}
-        = \spn_{\C}\{\ket{\psi_+},\ket{\psi_-}\}$, and orthonormality implies
-    dimension $2$.
+    and $H^{\otimes N}$ is real symmetric. Flipping bit $j$ gives $X_j H^{\otimes N} = H^{\otimes N} Z_j$, so
+    $H^{\otimes N}(\Id - X_j X_{j+1})H^{\otimes N} = \Id - Z_j Z_{j+1}$, with entry $2$ at $s$ if
+    $s_j\neq s_{j+1}$ and $0$ otherwise. Summing over $j$ gives~(1). For $N\ge 2$ only the two constant $s$ have
+    $W(s)=\emptyset$, which gives~(3). For~(2), $P_F$ exchanges $\ket{+}^{\otimes N}$ and $\ket{-}^{\otimes N}$,
+    $X_j\ket{\pm}^{\otimes N} = \pm\ket{\pm}^{\otimes N}$, and $\gamma_{2N-1} = i\gamma_0 P_{\mathrm{edge}}$ with
+    $P_{\mathrm{edge}}\ket{\psi_+} = P_F X_0 X_{N-1}\ket{\psi_+} = \ket{\psi_+}$.
 \end{proof}
 
 \begin{definition}[On-site phase unitary]%
@@ -1170,23 +1067,13 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Each diagonal entry of $U_S$ has modulus $1$, so $U_S$ is unitary.
-    By Lemma~\ref{lem:kitaev_eval_word}, $A^{\sigma_0}\cdots A^{\sigma_{N-1}}
-        = Y^c$ where $c=|\{k:\sigma_k=1\}|$. Since $Y^2=-\Id$, direct parity case
-    analysis gives $(Y^c)_{00} = i^c\frac{1+(-1)^c}{2}$ and
-    $(Y^c)_{01} = -i\cdot i^c\frac{1-(-1)^c}{2}$. Comparing with
-    $(\ket{\psi_\pm})_\sigma = 2^{-(N+1)/2}(1\pm (-1)^c)$ yields both
-    identities in~(\ref{eq:kitaev_open_mps_vectors}). By
-    Lemma~\ref{lem:kitaev_open_boundary}, every open-boundary vector
-    $\ket{\psi_{\mathrm{open}}(v_L,v_R)}$ is a linear combination of
-    $\ket{\psi_{\mathrm{open}}(e_0,e_0)}$ and
-    $\ket{\psi_{\mathrm{open}}(e_0,e_1)}$, so their span equals
-    $\spn_{\C}\{U_S\ket{\psi_+}, U_S\ket{\psi_-}\}
-        = U_S(\ker H_{\mathrm{open},N}^{\mathrm{FF}})$ by
-    Theorem~\ref{thm:kitaev_hadamard_ground_space}(3). Unitarity of $U_S$ then
-    gives the second equality in~(\ref{eq:kitaev_open_mps_ground_space}).
+\begin{proof}\leanok
+    The diagonal entries of $U_S$ have modulus $1$. By Lemma~\ref{lem:kitaev_eval_word},
+    $A^{\sigma_0}\cdots A^{\sigma_{N-1}} = Y^c$ with $c=|\{k:\sigma_k=1\}|$. Compare
+    $(Y^c)_{00} = i^c\frac{1+(-1)^c}{2}$ and $(Y^c)_{01} = -i\cdot i^c\frac{1-(-1)^c}{2}$ with
+    $(\ket{\psi_\pm})_\sigma = 2^{-(N+1)/2}(1\pm (-1)^c)$ for~(\ref{eq:kitaev_open_mps_vectors}). By
+    Lemma~\ref{lem:kitaev_open_boundary} these two vectors span the ground space; apply
+    Theorem~\ref{thm:kitaev_hadamard_ground_space}(3).
 \end{proof}
 
 \begin{definition}[Kitaev-chain state in reversed order]%
@@ -1233,21 +1120,13 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     $\tr(YA^{\sigma_0}\cdots A^{\sigma_{N-1}})$ are not an eigenvector of
     $-i\gamma_1\gamma_2$~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kitaev_amplitudes,thm:kitaev_open_hamiltonian_props,thm:kitaev_edge_modes,thm:kitaev_fermion_parity_props}
-    For odd $k$ the amplitude is $2(-1)^{(k+1)/2}$ by
-    Lemma~\ref{thm:kitaev_amplitudes}, and
-    $(-1)^{k(k-1)/2}=(-1)^{(k-1)/2}$. This gives the first statement. The
-    operator $-i\gamma_{2j+1}\gamma_{2j+2}$ is $X_jX_{j+1}$, which preserves
-    the parity of $k$ and so fixes $\Omega_N$. The closing operator
-    $-i\gamma_0\gamma_{2N-1}$ is $P_FX_0X_{N-1}$, and
-    $P_F\Omega_N=-\Omega_N$; anticommuting the two modes gives the second
-    identity. Without the sign, $X_0X_1$ sends the
-    configuration with only site $0$ occupied to the one with only site $1$
-    occupied, whose amplitudes agree. It sends the one with only site $2$
-    occupied to the one with sites $0,1,2$ occupied, whose amplitudes are
-    opposite.
+    For odd $k$ the amplitude is $2(-1)^{(k+1)/2}(-1)^{k(k-1)/2}=-2$ by Lemma~\ref{thm:kitaev_amplitudes}. As
+    $-i\gamma_{2j+1}\gamma_{2j+2}=X_jX_{j+1}$ preserves the parity of $k$, it fixes $\Omega_N$, while
+    $-i\gamma_0\gamma_{2N-1}=P_FX_0X_{N-1}$ negates it, as $P_F\Omega_N=-\Omega_N$. Without the sign, $X_0X_1$
+    exchanges the configurations occupied at $0$ and at $1$, with equal amplitudes, but also those at $2$ and
+    at $0,1,2$, with opposite ones.
 \end{proof}
 
 \begin{definition}[Kitaev Hamiltonian on a ring]%
@@ -1273,21 +1152,16 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     For $N\ge2$ the ground energy of $H_{\mathrm{ring},N}$ is $-N$, and its
     ground space is $\C\,\Omega_N$. Moreover $P_F\Omega_N=-\Omega_N$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kitaev_ring_pairing,thm:kitaev_edge_modes,thm:kitaev_hadamard_ground_space,thm:kitaev_open_hamiltonian_props}
-    Write $K_j=-i\gamma_{2j+1}\gamma_{2j+2}$ and
-    $E=-i\gamma_0\gamma_{2N-1}$. These are Hermitian involutions, so
+    For the Hermitian involutions $K_j=-i\gamma_{2j+1}\gamma_{2j+2}$ and $E=-i\gamma_0\gamma_{2N-1}$
     \begin{align}
         H_{\mathrm{ring},N}+N
          & =\sum_{j=0}^{N-2}(\Id-K_j)+(\Id+E)
     \end{align}
-    is a sum of positive operators, and its kernel is the set of $v$ with
-    $K_jv=v$ for all $j$ and $Ev=-v$. It contains $\Omega_N$ by
-    Theorem~\ref{thm:kitaev_ring_pairing}. On the kernel
-    $P_F=E\prod_jK_j$ acts as $-1$. Since the kernel lies in the ground space
-    of the open chain, which has one vector of each parity by
-    Theorem~\ref{thm:kitaev_hadamard_ground_space}, it is one-dimensional.
+    is positive, with kernel given by $K_jv=v$ for all $j$ and $Ev=-v$. By Theorem~\ref{thm:kitaev_ring_pairing}
+    it contains $\Omega_N$. On it $P_F=E\prod_jK_j=-1$, and the ground space of the open chain has one vector of
+    each parity by Theorem~\ref{thm:kitaev_hadamard_ground_space}.
 \end{proof}
 
 \begin{definition}[First excited single-domain-wall state]%
@@ -1325,24 +1199,9 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Theorem~\ref{thm:kitaev_hadamard_ground_space}(1), the unitary
-    $H^{\otimes N}$ diagonalizes $H_{\mathrm{open},N}$ to
-    $\diag(-(N-1)+2|W(s)|)$. An entry equals $-(N-1)$ when $W(s)=\emptyset$,
-    which occurs for $s=0\cdots 0$, and is at least $-(N-1)+2$ otherwise. The
-    configuration $s_1=(1,0,\ldots,0)$ has $W(s_1)=\{0\}$, so the value
-    $-(N-1)+2$ is attained. A diagonal matrix has gap $\Delta$ above an entry
-    exactly when every other value exceeds that entry by at least $\Delta$;
-    this proves~(3).
-
-    Since $H_{\mathrm{open},N}^{\mathrm{FF}}=H_{\mathrm{open},N}+(N-1)\Id$, the
-    gap $2$ in~(3) is a gap of the positive semidefinite matrix
-    $H_{\mathrm{open},N}^{\mathrm{FF}}$ above $0$, which
-    is~(\ref{eq:kitaev_gap_lower_bound}). Finally, $|W(s_1)|=1$ gives
-    $H_{\mathrm{open},N}^{\mathrm{FF}}\ket{\phi_{\mathrm{exc}}}
-        = 2\ket{\phi_{\mathrm{exc}}}$; the norm is one because the $X$-basis is
-    orthonormal, and orthogonality to $\ker H_{\mathrm{open},N}^{\mathrm{FF}}$
-    follows from Hermiticity of $H_{\mathrm{open},N}^{\mathrm{FF}}$. This
-    proves~(2).
+\begin{proof}\leanok
+    By Theorem~\ref{thm:kitaev_hadamard_ground_space}(1), $H^{\otimes N}$ diagonalizes $H_{\mathrm{open},N}$ to
+    $\diag(-(N-1)+2|W(s)|)$. Its least entry is $-(N-1)$, at $s=0\cdots0$, and the next $-(N-1)+2$, at
+    $s_1=(1,0,\ldots,0)$ with $W(s_1)=\{0\}$. This is~(3), and~(1) and~(2) after adding $(N-1)\Id$, as
+    $\ket{\phi_{\mathrm{exc}}}$ belongs to $s_1$.
 \end{proof}

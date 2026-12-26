@@ -49,10 +49,8 @@ $\lambda^n=1$.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Disjointness, covering, and $\partial(R,B)=\{e\}$ follow from cyclic-distance
-    arithmetic since $n-2L\ge L>0$. Every arc $A(v,\ell)$ with $L\le\ell<n$ is a
-    union of length-$L$ arcs, hence satisfies $\inj\bigl(A(v,\ell)\bigr)$ by
-    union closure; this covers $C$, $S_v$, $S_v^c=A(v+L+1,n-L-1)$, and
+    The partition and $\partial(R,B)=\{e\}$ are cyclic arithmetic, as $n-2L\ge L>0$. An arc $A(v,\ell)$ with
+    $L\le\ell<n$ is a union of length-$L$ arcs, hence injective; this covers $C$, $S_v$, $S_v^c=A(v+L+1,n-L-1)$ and
     $T_v^c=A(v+L+1,n-L)$.
 \end{proof}
 
@@ -86,12 +84,9 @@ $\lambda^n=1$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_cycleNormalPEPSBlockingHypotheses,thm:fundamentalTheorem_normalPEPS,lem:peps_injectiveRegion_union_pos}
-    Since $D_e>0$, Lemma~\ref{lem:peps_injectiveRegion_union_pos} gives union
-    closure for $\inj_A\wedge\inj_B$.
-    Lemma~\ref{thm:peps_cycleNormalPEPSBlockingHypotheses} then supplies the
-    normal blocking hypotheses with unique crossings on the connected cycle, and
-    Theorem~\ref{thm:fundamentalTheorem_normalPEPS} yields
-    (\ref{eq:peps_normal_mps_cycle_gauge}).
+    As $D_e>0$, $\inj_A\wedge\inj_B$ is closed under unions (Lemma~\ref{lem:peps_injectiveRegion_union_pos}), so
+    Lemma~\ref{thm:peps_cycleNormalPEPSBlockingHypotheses} gives the hypotheses of
+    Theorem~\ref{thm:fundamentalTheorem_normalPEPS}.
 \end{proof}
 
 \begin{corollary}[Uniqueness of the closed-chain gauges up to a constant]%
@@ -169,14 +164,12 @@ $\lambda^n=1$.
     satisfies $\inj_A\bigl(A(v,L)\bigr)$ for every site $v$.
 \end{lemma}
 \begin{proof}\leanok
-    The arc $A(v,L)$ has boundary $\partial A(v,L)=\{e_{v-1},e_{v+L-1}\}$ and
-    $n-(L+1)$ exterior bonds, so its blocked weight at boundary indices $(a,b)$
-    and word $x\in\{0,\ldots,d-1\}^L$ is
+    The arc has boundary $\{e_{v-1},e_{v+L-1}\}$ and $n-(L+1)$ exterior bonds, so
     \begin{tnmath}
         \begin{gather*}
             T_{A,A(v,L)}^{(a,b)}(x) = D^{\,n-(L+1)}\; \tn{ A : left=a, up=x_1 & \cdots & A : right=b, up=x_L }\,, \\
             \sum_{a,b}C_{ab}T_{A,A(v,L)}^{(a,b)}(x) = D^{\,n-(L+1)}\; \tn[trace]{ C^{\mathsf T} : matrix, green & A : up=x_1 & \cdots & A : up=x_L }\,.
         \end{gather*}
     \end{tnmath}
-    If the second one vanishes for all $x$, then $C=0$, since the words $A^{x_1}\cdots A^{x_L}$ span $\MN{D}$.
+    The words $A^{x_1}\cdots A^{x_L}$ span $\MN{D}$, so if the second vanishes for all $x$, then $C=0$.
 \end{proof}

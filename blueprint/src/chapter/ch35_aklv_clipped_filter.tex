@@ -32,17 +32,10 @@
         =a+\left\lfloor\frac{s}{2}\right\rfloor.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two clipped exterior sums have ceilings $e_0+t$ and $e_2+t$.
-    The $s-2$ retained bonds have sum at most $(s-2)\Id$.
-    After subtracting $e_0+e_1+e_2$, their sum is at most
-    $(2t+s-2-e_1)\Id\le(2t+s)\Id$.
-    Each centered clipped region is positive because its clipping ceiling
-    is at least its regional lower bound; the connecting bonds are positive.
-    The norm estimate follows. Functional calculus preserves the exterior
-    supports. Placing the scalar shift in the left exterior gives the displayed
-    decomposition of the same operator.
+\begin{proof}\leanok
+    Centered clipped regions are positive, as their ceilings are at least their lower bounds. With exterior ceilings $e_0+t$,
+    $e_2+t$ and at most $(s-2)\Id$ from the bonds, the sum is, after subtracting $e_0+e_1+e_2$, at most
+    $(2t+s-2-e_1)\Id\le(2t+s)\Id$. Functional calculus preserves supports; the scalar shift goes to the left exterior.
 \end{proof}
 
 \begin{lemma}[A clipped physical filter]
@@ -78,24 +71,16 @@
     This is the filter used after
     \cite[Theorem~6.1]{Arad2013AreaLaw}, for the stated window range.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_physical_chebyshev_filter}
-    The canonical eigenvalues obey a gap of $9g/10$ above the
-    distinguished ground index. Their complete orthonormal basis therefore
-    gives
+    The canonical eigenvalues have a gap $9g/10$ above the ground index, so
     \begin{align*}
         B-E\Id\ge\frac{9g}{10}
         (\Id-|\phi\rangle\langle\phi|).
     \end{align*}
-    The preceding lemma supplies the ceiling $2t+s$ and the shorter supported
-    window at the original central cut. Apply the Chebyshev construction and
-    the sharp polynomial rank estimate to this same matrix. Its exact
-    denominator is $2t+s-E$; replacing it by $2t+s$ weakens the error bound
-    because $E\ge0$. For $s\ge6$, division with remainder gives
-    $\lfloor\ell/(s-2)\rfloor\le2\lfloor\ell/s\rfloor+1$, which
-    gives the displayed exponent. The squared shrinking estimate follows on
-    $\phi^\perp$.
+    Apply the Chebyshev construction and the sharp polynomial rank estimate with the ceiling $2t+s$ and the window of the
+    preceding lemma. As $E\ge0$, $2t+s$ may replace $2t+s-E$, and for $s\ge6$,
+    $\lfloor\ell/(s-2)\rfloor\le2\lfloor\ell/s\rfloor+1$ gives the exponent.
 \end{proof}
 
 \begin{lemma}[The clipped filter above a logarithmic threshold]
@@ -111,12 +96,9 @@
         t\ge T(g)=1024+16\log(1/g).
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_logarithmic_robustness,lem:aklv_clipped_hamiltonian_data,thm:aklv_physical_chebyshev_filter}
-    Use the stronger logarithmic robustness theorem to construct the
-    ground vector. The norm, spatial decomposition and Chebyshev
-    argument of Lemma~\ref{thm:aklv_clipped_physical_filter} then apply
-    unchanged to the same clipped matrix. The polynomial-threshold
-    version follows from $T(g)\le1024/g$ and $E_0\ge0$.
+    The logarithmic robustness theorem gives the ground vector; for the rest the argument of
+    Lemma~\ref{thm:aklv_clipped_physical_filter} applies unchanged to the same clipped matrix. As $T(g)\le1024/g$ and
+    $E_0\ge0$, the threshold of that lemma is at least $T(g)$.
 \end{proof}

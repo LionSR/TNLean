@@ -31,15 +31,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_ambient_physical_comparison,thm:peps_g_injective_invariants_range}
-    The invariant virtual space and the physical range have equal
-    dimensions. Choose orthonormal bases to obtain an isometric
-    isomorphism $J:\mathcal V^G\to\operatorname{ran}T$.
-    If $P_G=|G|^{-1}\sum_g\rho(g)$ is group averaging, define
-    $S=JP_G$, with values included in $\mathcal P$.
-    Averaging is invariant and restricts to the identity on
-    $\mathcal V^G$. Thus $S$ is $G$-injective and preserves
-    inner products there. The ambient physical comparison gives
-    an invertible $F$ satisfying $FT=S$:
+    As $\dim\mathcal V^G=\dim\operatorname{ran}T$, there is an isometric isomorphism
+    $J:\mathcal V^G\to\operatorname{ran}T$. With $P_G=|G|^{-1}\sum_g\rho(g)$, $S=JP_G$ is $G$-injective and preserves inner
+    products on $\mathcal V^G$. The ambient physical comparison gives an invertible $F$ with $FT=S$:
     \begin{tnmath}
         \[ \tn[rowgap=1]{ F : up=\mathcal P \\ T : down[heavy]=\mathcal V \\ \mathcal P : right \wire F, T } = \tn[rowgap=1]{ J : up=\mathcal P \\ P_G : down[heavy]=\mathcal V \\ \mathcal V^G : right \wire J, P_G }\,. \]
     \end{tnmath}

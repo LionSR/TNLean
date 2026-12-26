@@ -60,15 +60,9 @@ estimate of the energy enters only through scalar phases.
     measure of variance $a$. For $a=0$, the displayed error bound is read with
     the convention $T^2/(2a)=0$; the measure itself is the point mass at zero.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $\|H-EI\|\le L+|E|$, the mesh has the stated number of cells, the
-    weights satisfy $\sum_jw_j\le1$, and the quadrature error is at most
-    $2e^{-T^2/(2a)}+\eta$.
-
-    One family $K(s)$ has $\|e^{-isH}-K(s)\|\le\rho$ for $|s|\le T$ and all cut
-    ranks at most $q^{8r+8}$. By $e^{it(H-EI)}=e^{-itE}e^{itH}$, replacing the
-    propagators costs at most $\rho\sum_jw_j\le\rho$. Scalar multiplication does
-    not increase operator-Schmidt rank, and rank is subadditive.
+\begin{proof}\leanok
+    As $\|H-EI\|\le L+|E|$, the mesh has the stated number of cells, $\sum_jw_j\le1$, and the quadrature error is at
+    most $2e^{-T^2/(2a)}+\eta$. Replacing $e^{-isH}$ by one family $K(s)$ within $\rho$ of it for $|s|\le T$, of cut
+    ranks at most $q^{8r+8}$, costs at most $\rho\sum_jw_j\le\rho$. Ranks are subadditive.
 \end{proof}
 

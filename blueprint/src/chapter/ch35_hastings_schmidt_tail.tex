@@ -37,19 +37,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_scale,thm:hastings_mixture_tail,thm:hastings_cut_coordinates,lem:chain_sequential_truncation}
-    Projecting $\{0,\dots,j-1\}$ onto the top $k$ eigenvectors of $\rho$ gives
-    $\psi=E\Omega$ of Schmidt rank at most $k$ with
-    $P=\langle\psi,\Omega\rangle=\|\psi\|^2=\sum_{a=1}^kp_a\ge1/2$. For $j=4$
-    and $m=2$ on nine sites,
+    Projection onto the top $k$ eigenvectors of $\rho$ gives $\psi=E\Omega$ of Schmidt rank at most $k$ with
+    $P=\langle\psi,\Omega\rangle=\|\psi\|^2=\sum_{a=1}^kp_a\ge1/2$. Only $O_B$ acts across the cut, for $j=4$, $m=2$
     \begin{tnmath}
-        \[ O_BO_LO_R\psi = \tn[upward]{ O_B & & & & & & & & \\ O_L & & & & O_R & & & & \\ E & & & & & & & & \\ \Omega & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,4.6) } , \]
+        \[ O_BO_LO_R\psi = \tn[upward]{ O_B & & & & & & & & \\ O_L & & & & O_R & & & & \\ E & & & & & & & & \\ \Omega & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,4.6) } . \]
     \end{tnmath}
-    where only $O_B$ acts across the cut. Applying
-    Lemmas~\ref{thm:hastings_bootstrap_scale}
-    and~\ref{thm:hastings_mixture_tail} to $\psi/\|\psi\|$ yields
-    $\sum_{a>kq^{2m}}p_a\le(2C_1^2/P)e^{-2m/\xi'}\le4C_1^2e^{-2m/\xi'}$ whenever
-    the bound is below $1$ (and trivially otherwise); monotonicity in $n$ gives
-    (\ref{eq:hastings_schmidt_tail_constraint}).
+    If the bound is below $1$, Lemmas~\ref{thm:hastings_bootstrap_scale} and~\ref{thm:hastings_mixture_tail} for
+    $\psi/\|\psi\|$ give $\sum_{a>kq^{2m}}p_a\le(2C_1^2/P)e^{-2m/\xi'}\le4C_1^2e^{-2m/\xi'}$.
 \end{proof}
 
 \begin{lemma}[Leading weight from the entropy]
@@ -136,15 +130,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq,thm:hastings_schmidt_tail_rpow}
-    Let $\Pi_j$ project the sites left of cut $j$ onto the $k'$ leading
-    eigenvectors there. For $L=4$,
+    Let $\Pi_j$ project onto the $k'$ leading eigenvectors at cut $j$. For $L=4$,
     \begin{tnmath}
         \[ \Phi = \tn[upward]{ \Pi_1 & & & \\ \Pi_2 & & & \\ \Pi_3 & & & \\ \psi & & & } . \]
     \end{tnmath}
-    By Lemma~\ref{thm:chain_sequential_truncation_eigen}
-    and Theorem~\ref{thm:chain_sequential_truncation_sq},
-    $\|\Phi-\psi\|^2\le\sum_{j=1}^{L-1}\sum_{a>k'}p_{j,a}$; apply
-    (\ref{eq:hastings_schmidt_tail_rpow}) to each of the $L-1$ internal cuts.
+    By Lemma~\ref{thm:chain_sequential_truncation_eigen} and Theorem~\ref{thm:chain_sequential_truncation_sq}
+    $\|\Phi-\psi\|^2\le\sum_{j=1}^{L-1}\sum_{a>k'}p_{j,a}$; apply (\ref{eq:hastings_schmidt_tail_rpow}).
 \end{proof}
 
 \begin{lemma}[Matrix product state from the entropy of the cuts]

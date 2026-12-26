@@ -16,9 +16,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The outer product scales by $c\overline c$, and partial trace
-    is linear. Multiplication by a nonzero scalar preserves the
-    range and rank. Dividing by the trace cancels the same scalar.
+    Outer product and partial trace scale by $|c|^2$, which preserves range and rank and cancels on
+    normalizing.
 \end{proof}
 
 \begin{lemma}[Parent operators determined by local spaces]%
@@ -37,11 +36,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A parent interaction is characterized by positivity and its
-    regional kernel, and the canonical projector is determined
-    by that kernel. The common ground space is the intersection
-    of the corresponding slice conditions. Summing equal lifted
-    projectors gives equal canonical Hamiltonians.
+    Positivity and the regional kernel characterize the parent interactions, and the kernel determines the
+    canonical projector. The common ground space is defined by the slice conditions.
 \end{proof}
 
 \begin{corollary}[Regular parent spaces are intrinsic to the physical ray]%
@@ -60,10 +56,8 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Each regional PEPS space is the support of the corresponding
-    physical reduced density. The rescaling lemma identifies
-    these supports. Equality of the common ground spaces then
-    follows from equality of all regional conditions.
+    By Theorem~\ref{thm:peps_regular_region_support} each regional space is the support of the reduced
+    density. Apply Lemma~\ref{lem:peps_reduced_density_physical_ray}.
 \end{proof}
 
 \begin{corollary}[The physical ray determines the regular group order]%

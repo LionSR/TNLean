@@ -66,12 +66,9 @@ value $0$ and a full one on the value $1$. In a network of operators outputs sta
     $E^\dagger E$ commutes with $V^\dagger W$.
 \end{lemma}
 \begin{proof}\leanok
-    Equality of Gram matrices gives unitary
-    polar factors, including at zero singular values. Their output
-    Gram matrices are $V(E^\dagger E)V^\dagger$ and
-    $W(F^\dagger F)W^\dagger$, so the two completeness identities give
-    $V(E^\dagger E)V^\dagger=W(E^\dagger E)W^\dagger$.
-    Multiply by $V^\dagger$ on the left and $W$ on the right.
+    Take unitary polar factors, also at zero singular values. By the two completeness identities
+    $V(E^\dagger E)V^\dagger=EE^\dagger=I-FF^\dagger=I-W(F^\dagger F)W^\dagger=W(E^\dagger E)W^\dagger$. Multiply by
+    $V^\dagger$ on the left and $W$ on the right.
 \end{proof}
 
 \begin{lemma}[Coherent recording and erasure of two sectors]
@@ -123,18 +120,10 @@ value $0$ and a full one on the value $1$. In a network of operators outputs sta
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_two_kraus_polar}
-    Lemma~\ref{thm:mpu_two_kraus_polar} gives unitaries $V,W$
-    with $E=V\sqrt{E^\dagger E}$, $F=W\sqrt{F^\dagger F}$, and
-    $H=E^\dagger E$ commuting with the unitary $Q=V^\dagger W$.
-    The Hermitian matrices $H$, $(Q+Q^\dagger)/2$ and $i(Q^\dagger-Q)/2$ commute, so a unitary $S$ gives
-    $H=S\operatorname{diag}(h_j)S^\dagger$ and
-    $Q=S\operatorname{diag}(q_j)S^\dagger$. Because $H$ and
-    $F^\dagger F=I-H$ are positive semidefinite, $0\leq h_j\leq1$, and
-    by uniqueness of positive square roots
-    $\sqrt H=S\operatorname{diag}(\sqrt{h_j})S^\dagger$ and
-    $\sqrt{I-H}=S\operatorname{diag}(\sqrt{1-h_j})S^\dagger$. Take
-    $L=VS$, $R=S^\dagger$, $D_E=\operatorname{diag}(\sqrt{h_j})$, and
-    $D_F=\operatorname{diag}(q_j\sqrt{1-h_j})$; then $F=VQ\sqrt{I-H}=LD_FR$.
+    In Lemma~\ref{thm:mpu_two_kraus_polar}, $H=E^\dagger E$ commutes with the unitary $Q=V^\dagger W$, so a unitary $S$ gives
+    $H=S\operatorname{diag}(h_j)S^\dagger$ and $Q=S\operatorname{diag}(q_j)S^\dagger$, with $0\leq h_j\leq1$ as
+    $F^\dagger F=I-H\ge0$. For $L=VS$, $R=S^\dagger$, $D_E=\operatorname{diag}(\sqrt{h_j})$ and
+    $D_F=\operatorname{diag}(q_j\sqrt{1-h_j})$, $E=V\sqrt H=LD_ER$ and $F=VQ\sqrt{I-H}=LD_FR$.
 \end{proof}
 
 \begin{lemma}[Two controlled sectors in the Schmidt spaces]
@@ -152,34 +141,15 @@ value $0$ and a full one on the value $1$. In a network of operators outputs sta
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpu_two_operator_svd}
-    Choose a Hilbert--Schmidt orthogonal basis $B_0,B_1$ of the second
-    Schmidt space normalized to
-    $\operatorname{Tr}(B_s^\dagger B_t)=d_B\delta_{st}$, and expand
-    $U=A_0\otimes B_0+A_1\otimes B_1$. Taking the right partial trace of
-    $U^\dagger U=I$ and $UU^\dagger=I$ gives the hypotheses of
-    Lemma~\ref{lem:mpu_two_operator_svd} for $A_0,A_1$, yielding local
-    unitaries $L_A,R_A$ that simultaneously diagonalize $A_0,A_1$ and
-    hence the first Schmidt space. Applying the same argument after
-    interchanging the two factors gives local unitaries $L_B,R_B$ that
-    simultaneously diagonalize the second Schmidt space, so
-    $U=(L_A\otimes L_B)\operatorname{diag}(M)(R_A\otimes R_B)$ with
-    $|M_{ij}|=1$ by unitarity and $\operatorname{rank}M=2$ by local
-    unitary invariance of operator Schmidt rank. By the circle--line
-    dichotomy of~\cite[Lemma~3]{RankTwoMPUCircuits2026}, either the rows
-    or the columns of $M$ fall into at most two projective types with
-    unit-modulus representatives and scalings, since three distinct
-    unit-circle ratios eliminate cross terms via a quadratic identity.
-    In the column-type case $M_{ij}=c_{q(j),i}h_j$ (and in the row-type
-    case after swapping the factors and transposing $M$), setting
-    $A_s=L_A\operatorname{diag}(c_s)R_A$ and
-    $B_s=L_B\operatorname{diag}(h)P_sR_B$ for complementary diagonal
-    projections $P_0,P_1$ yields $U=A_0\otimes B_0+A_1\otimes B_1$,
-    unitary $A_s$ and $B_\pm$, and Hermitian involution
-    $R=B_+^\dagger B_-=R_B^\dagger(P_0-P_1)R_B$. Because $U$ has
-    operator Schmidt rank two, the spans of $\{A_0,A_1\}$ and
-    $\{B_0,B_1\}$ contain and match the dimensions of the first and
-    second Schmidt spaces, placing $A_s$ in the first and $B_\pm$ in the
-    second.
+    Expand $U=A_0\otimes B_0+A_1\otimes B_1$ with $\operatorname{Tr}(B_s^\dagger B_t)=d_B\delta_{st}$. The right partial traces
+    of $U^\dagger U=I=UU^\dagger$ are the hypotheses of Lemma~\ref{lem:mpu_two_operator_svd}, so local unitaries diagonalize
+    the first Schmidt space, and likewise the second:
+    $U=(L_A\otimes L_B)\operatorname{diag}(M)(R_A\otimes R_B)$ with $|M_{ij}|=1$ and $\operatorname{rank}M=2$.
+
+    By the circle--line dichotomy~\cite[Lemma~3]{RankTwoMPUCircuits2026}, rows or columns of $M$ have at most two projective
+    types; swapping the factors, let it be the columns: $M_{ij}=c_{q(j),i}h_j$, $|c|=|h|=1$. With the diagonal projections
+    $P_0,P_1$ onto the types take $A_s=L_A\operatorname{diag}(c_s)R_A$ and $B_s=L_B\operatorname{diag}(h)P_sR_B$, so
+    $R=R_B^\dagger(P_0-P_1)R_B$. At rank two they span the Schmidt spaces.
 \end{proof}
 
 \begin{lemma}[Exact circuits at cut rank two]
@@ -195,9 +165,9 @@ value $0$ and a full one on the value $1$. In a network of operators outputs sta
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_schmidt_span_contraction,thm:mpu_constant_branching_cost,lem:mpu_two_schmidt_sectors,thm:mpu_two_sector_merging,thm:mpu_two_sector_cancellation}
-    At each balanced split, Lemma~\ref{lem:mpu_two_schmidt_sectors} gives $A_0,A_1$ and $R=B_+^\dagger B_-$.
-    A clean qubit records the eigenvalue of $R$, controls $A_0,A_1$, and is erased together with the final $B_+$
-    (Lemma~\ref{thm:mpu_two_sector_cancellation}), with six controlled child calls:
+    At a balanced split take $A_0,A_1$ and $R=B_+^\dagger B_-$ of Lemma~\ref{lem:mpu_two_schmidt_sectors}. A clean qubit
+    records the eigenvalue of $R$, controls $A_0,A_1$, and is erased with the final $B_+$
+    (Lemma~\ref{thm:mpu_two_sector_cancellation}):
     \begin{tnmath}
         \begin{gather*}
             U = \circuit{ & & & & A_0 & A_1 & & & & & \\ |0\rangle & \mathcal H & \bullet & \mathcal H & \circ : link=-1 & \bullet : link=-1 & \mathcal H & \circ & \bullet & \mathcal H & |0\rangle \\
@@ -205,17 +175,9 @@ value $0$ and a full one on the value $1$. In a network of operators outputs sta
             \circuit{ & \bullet & \\ & R & } = \circuit{ & \bullet & \bullet & \\ & B_- & B_+^\dagger & }.
         \end{gather*}
     \end{tnmath}
-    An external control is retained by computing its conjunction with
-    the record into two reusable clean qubits.
-
-    Every child is in an original Schmidt space, so contraction on the
-    opposite interval preserves all internal rank bounds.
-    Adjoint also preserves these ranks. The recursion has
-    $O(6^{\lceil\log_2N\rceil})$ nodes and uses three auxiliary qubits
-    per level, with storage reused between calls. At rank one there are
-    only two unitary factors. At one site a controlled unitary is an
-    allowed two-qubit gate. The local diagonalizing unitaries used in
-    the structural proof are never separately implemented.
+    The six controlled children lie in original Schmidt spaces, which keeps the rank bounds, and two more clean qubits join
+    an external control with the record. So there are $O(6^{\lceil\log_2N\rceil})$ nodes and three reused auxiliary qubits per
+    level. Rank one gives two unitary factors, and one site a two-qubit gate.
 \end{proof}
 
 \section{Limits of recursion inside the original Schmidt spaces}
@@ -243,9 +205,8 @@ at rank three such a space need not contain a unitary.
     $V=\sum_j(n_j\cdot\sigma)\otimes|j\rangle\langle j|$ are unitary.
 \end{lemma}
 \begin{proof}\leanok
-    The product rule of the Pauli matrices gives $(v\cdot\sigma)^2=\|v\|_2^2I$, each of the eight
-    integer rows has squared length $225$, and
-    the controlled operator is block diagonal in its control label.
+    By the Pauli product rule $(v\cdot\sigma)^2=\|v\|_2^2I$. The integer rows have squared length $225$, and $V$ is block
+    diagonal in the control label.
 \end{proof}
 
 \begin{lemma}[The three-dimensional control coefficient space]
@@ -261,13 +222,8 @@ at rank three such a space need not contain a unitary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_pauli_control_unitary}
-    The first three diagonal entries recover the coordinates of $v$.
-    Unit modulus at the first six entries would force those
-    coordinates to have modulus one and pairwise zero real inner
-    products. Three nonzero pairwise orthogonal vectors in the real
-    plane $\mathbb C$ would be linearly independent, contradicting
-    its real dimension two. The range and tensor expansion follow
-    by linearity of the displayed coefficients.
+    The first three entries are the coordinates of $v$. Unit modulus at the first six would make these nonzero and pairwise
+    orthogonal in the real plane $\mathbb C$, of dimension two. The rest is linearity.
 \end{proof}
 
 \begin{lemma}[The controlled Pauli operator at the first cut]
@@ -282,13 +238,9 @@ at rank three such a space need not contain a unitary.
     $\operatorname{diag}(v\cdot n_j)$, for $v\in\mathbb C^3$, and
     contains no unitary.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The $(0,0)$ block of the target gives the coefficient of
-    $\sigma_3$, and the sum and the difference of the off-diagonal blocks
-    those of $\sigma_1$ and $\sigma_2$. So the right Schmidt space
-    is the control coefficient space of
-    Lemma~\ref{thm:mpu_pauli_control_space_obstruction}.
+\begin{proof}\leanok
+    The $(0,0)$ block of the target gives the coefficient of $\sigma_3$, sum and difference of the off-diagonal blocks those of
+    $\sigma_1$, $\sigma_2$. Use Lemma~\ref{thm:mpu_pauli_control_space_obstruction}.
 \end{proof}
 
 \begin{lemma}[A Schmidt-space obstruction at bond dimension three]
@@ -299,20 +251,12 @@ at rank three such a space need not contain a unitary.
     representation of bond dimensions $3,3,2$ whose right Schmidt
     space at the first cut contains no unitary matrix.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_pauli_control_unitary,thm:mpu_pauli_control_first_cut}
-    Let $q_0=e_1$, $q_1=e_2$, $q_2=e_3$,
-    $q_3=(3e_1+4e_2)/5$, and
-    $O=I-2\mathbf 1\mathbf 1^T/3$, with $\mathbf 1=(1,1,1)^T$. Put $n_j=q_j$ and $n_{j+4}=Oq_j$ for $0\leq j<4$. The controlled Pauli operator
-    $V=\sum_{j=0}^7(n_j\cdot\sigma)\otimes|j\rangle\langle j|$
-    is unitary. The first bond carries the three Pauli coefficients. The first control applies the identity or $O$ on this
-    bond, the second selects the vector $q_j$
-    by its bit and a final binary bond label, and the last fixes
-    that label to its bit; control letters vanish on
-    off-diagonal physical pairs. The contraction is $V$,
-    with bond dimensions $3,3,2$, and
-    Lemma~\ref{thm:mpu_pauli_control_first_cut} gives the obstruction at the first cut.
+    Let $q_0,\ldots,q_3$ be $e_1,e_2,e_3,(3e_1+4e_2)/5$, and $O=I-2\mathbf 1\mathbf 1^T/3$ with $\mathbf 1=(1,1,1)^T$. Put
+    $n_j=q_j$, $n_{j+4}=Oq_j$ and $V=\sum_{j=0}^7(n_j\cdot\sigma)\otimes|j\rangle\langle j|$. The first bond carries
+    the Pauli coefficients; the first control applies $I$ or $O$, the second selects $q_j$ by its bit and a binary bond label,
+    which the last fixes to its bit. The bond dimensions are $3,3,2$; use Lemma~\ref{thm:mpu_pauli_control_first_cut}.
 \end{proof}
 
 \begin{lemma}[Exact controlled Pauli circuits]
@@ -328,34 +272,22 @@ at rank three such a space need not contain a unitary.
     no auxiliary qubits. With its target at one end of a line,
     it has an adjacent-gate circuit of size and depth $O(n)$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:mpu_pauli_control_unitary}
-    \leanok
-    The target tensor is the row of Pauli matrix entries, each control tensor acts on the three Pauli coefficients by
-    $O_i^{x_i}$ on a diagonal physical letter and vanishes on an
-    off-diagonal one, and the last one absorbs $n_0$. This gives the bond bound: on the control word $x$
+    The bond carries the three Pauli coefficients, on which the control $x_i$ acts by $O_i^{x_i}$:
     \begin{tnmath}
         \[ n(x)\cdot\sigma = \tn{ \sigma & O_1^{x_1} : matrix, blue & O_2^{x_2} : matrix, blue & \cdots & O_n^{x_n} : matrix, blue & n_0 }. \]
     \end{tnmath}
-    With $s_i=\det O_i$ and $R_i=s_iO_i\in SO(3)$,
-    a rotation through angle $\theta$ about unit axis $u$ lifts to
-    $V_i=\cos(\theta/2)I-i\sin(\theta/2)(u\cdot\sigma)$.
-    The Pauli product rule gives
-    $V_i(v\cdot\sigma)V_i^\dagger=(R_iv)\cdot\sigma$.
-    Thus, with $W(x)=V_1^{x_1}\cdots V_n^{x_n}$,
-    $n(x)\cdot\sigma=(\prod_i s_i^{x_i})
-        W(x)(n_0\cdot\sigma)W(x)^\dagger$.
-    Applying the two controlled products and the central target gate implements this conjugation, where
-    each $s_i=-1$ contributes a $Z$ on its control. For $n=2$, with the target above and $S_i=\operatorname{diag}(1,s_i)$, the circuit is
+    With $s_i=\det O_i$, the rotation $R_i=s_iO_i$ lifts to a unitary $V_i$ with
+    $V_i(v\cdot\sigma)V_i^\dagger=(R_iv)\cdot\sigma$. So
+    $n(x)\cdot\sigma=(\prod_i s_i^{x_i})W(x)(n_0\cdot\sigma)W(x)^\dagger$ with $W(x)=V_1^{x_1}\cdots V_n^{x_n}$. For $n=2$
+    and $S_i=\operatorname{diag}(1,s_i)$,
     \begin{tnmath}
         \[ U = \circuit{ & V_1^\dagger & V_2^\dagger & n_0\cdot\sigma & V_2 & V_1 & \\ & \bullet : link=-1 & & & & \bullet : link=-1 & S_1 & \\
             & & \bullet : link=-2 & & \bullet : link=-2 & & S_2 & }. \]
     \end{tnmath}
-    On a line, moving the target past the controls during the first
-    product and returning it during the second uses two sweeps of
-    adjacent swaps and restores every logical position. This uses at
-    most $4n$ adjacent two-qubit gates and at most $4n+2$ layers,
-    including the one-qubit layers.
+    On a line, adjacent swaps move the target past the controls and back, with at most $4n$ two-qubit gates and $4n+2$
+    layers.
 \end{proof}
 
 \begin{lemma}[Contractive letters for a normalized operator]
@@ -368,12 +300,9 @@ at rank three such a space need not contain a unitary.
     larger bond dimension at any cut and with every letter of operator
     norm at most one.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $\operatorname{tr}(U^\dagger U)=d^N$, the
-    normalized coefficient tensor has Euclidean norm one. Its
-    successive isometric decomposition does not increase the bond dimensions and gives letters $A_i$ at each
-    site with $\sum_i A_i^\dagger A_i=I$. Each letter is a row restriction of an isometry.
+\begin{proof}\leanok
+    As $\operatorname{tr}(U^\dagger U)=d^N$, the normalized coefficient tensor has norm one. Its successive isometric
+    decomposition does not increase the bond dimensions and gives letters with $\sum_i A_i^\dagger A_i=I$.
 \end{proof}
 
 \begin{lemma}[Error accumulation for contractive letters]
@@ -408,13 +337,9 @@ at rank three such a space need not contain a unitary.
     differs from the corresponding entry of $r$ by at most $\delta$
     and $|v_k|$ is maximal, then $|r_k|\geq a/\sqrt q-2\delta$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $w=Mx$ with $x_j=0$. Then $\|e_j-x\|\geq1$ and
-    $\|r\|\geq a$, so an exact entry has modulus at least $a/\sqrt q$.
-    Passing to the computed entry loses at most $\delta$, taking the
-    largest computed entry can only increase the modulus, and passing
-    back to the exact entry loses at most another $\delta$.
+\begin{proof}\leanok
+    Write $w=Mx$ with $x_j=0$. Then $\|r\|\geq a\|e_j-x\|\geq a$, so some $|r_i|\geq a/\sqrt q$ and
+    $|v_k|\geq|v_i|\geq a/\sqrt q-\delta$; passing back to $r_k$ loses another $\delta$.
 \end{proof}
 
 \begin{lemma}[Stability of a complex Givens update]
@@ -443,16 +368,10 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The numerator has Gram matrix $r^2 I$ and sends $(a,b)$ to
-    $(r^2,0)$. The operator norm of the difference of two numerators is
-    the Euclidean distance of the input pairs. Normalizing divides this
-    error by $r$ and adds at most the same error from the difference of
-    the two lengths. The zero-entry bound follows by taking
-    $(a',b')=(a,0)$ and using $r\geq |a|$. Embedding the rotations on the chosen rows preserves
-    the bound on their difference. The entrywise error of the pair is
-    bounded by $\|Y-X\|$, so its length changes by at most
-    $2\|Y-X\|\leq s/2$. Expanding the difference of the two matrix products
-    gives the stated estimate.
+    The numerator has Gram matrix $r^2 I$, sends $(a,b)$ to $(r^2,0)$, and changes in norm by the distance of the pairs. The
+    change of length adds at most the same, which gives the first bound and, with $(a',b')=(a,0)$ and $r\geq |a|$, the second.
+    The pairs in $X$ and $Y$ have distance at most $2\|Y-X\|\leq s/2$, so
+    $\|\mathcal G(Y)-\mathcal G(X)\|\leq\|Y-X\|+\tfrac2s\,2\|Y-X\|\,\|X\|$.
 \end{proof}
 
 \begin{lemma}[Accumulated error with common pivot rows]
@@ -490,16 +409,10 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Put $C=2+4q$ and number the rows from zero. At row $i$, suppose every
-    earlier entry of $R-I$ is bounded by $C^i\gamma$. In the
-    $(i,j)$ Gram entry the terms from rows $\ell<i$ each contain
-    $R_{\ell i}$, whose modulus is at most $C^i\gamma$, and a second
-    entry of modulus at most two. The terms from rows after $i$ vanish.
-    The remaining term is $R_{ii}(R-I)_{ij}$ for $j\ne i$ and
-    $(R_{ii}+1)(R-I)_{ii}$ on the diagonal. Both factors multiplying
-    the error entry are at least $1/2$. Consequently row $i$ has every
-    entry bounded by $2\gamma+4q C^i\gamma\leq C^{i+1}\gamma$.
-    The operator norm is at most $q$ times the maximum entry modulus.
+    Let $C=2+4q$, number the rows from zero, and let the entries of $R-I$ in rows before $i$ be at most $C^i\gamma$. In the
+    $(i,j)$ Gram entry these rows contribute at most $2qC^i\gamma$, and row $i$ the term $R_{ii}(R-I)_{ij}$ for $j\ne i$ or
+    $(R_{ii}+1)(R-I)_{ii}$, with first factor at least $1/2$. So row $i$ is at most $2\gamma+4q C^i\gamma\leq C^{i+1}\gamma$,
+    and $\|R-I\|$ at most $q$ times the largest entry.
 \end{proof}
 
 \begin{lemma}[Boolean cost of word arithmetic]
@@ -516,17 +429,9 @@ at rank three such a space need not contain a unitary.
     wires.
 \end{lemma}
 \begin{proof}\leanok
-    Each full-adder stage uses at most twelve conjunctions, and its carry
-    alone costs at most six. Subtraction complements the subtrahend and
-    uses two additions. For multiplication, start with a conditional
-    partial word and add shifted words chosen by the other input's bits.
-    A conditional choice costs at most three conjunctions per bit, so each
-    shift-and-add stage costs at most $15w$. Compare unsigned words by
-    testing the carry of the sum of the first word, the complement of the
-    second, and one. That carry costs at most six conjunctions per bit.
-    Each of the $w$ quotient steps uses one subtraction, one comparison,
-    and two conditional choices. Testing for zero divisor and selecting
-    the corresponding output adds at most $7w$ conjunctions.
+    A full adder takes at most twelve conjunctions per bit, its carry alone six, a conditional choice three. So subtraction, two
+    additions, takes $24w$, a stage of the product $15w$, and comparison, a carry, $6w$. A quotient step is a subtraction, a
+    comparison and two choices, $36w$ in all; the zero divisor adds at most $7w$.
 \end{proof}
 
 \begin{lemma}[Fixed-point quotient and square root]
@@ -552,14 +457,9 @@ at rank three such a space need not contain a unitary.
     recurrence for ordered endpoints with $h^2<2^w$ and $2<2^w$.
 \end{lemma}
 \begin{proof}\leanok
-    The quotient error is the remainder of $sa$ modulo $b$, divided
-    by $bs$. In the square-root search, each step preserves the lower
-    and upper square bounds. If the interval length is at most
-    $2^k$ for $k>0$, each half has integer length at most $2^{k-1}$.
-    A final interval of length one determines the integer square root.
-    The defining adjacent square bounds then give the error after scaling.
-    The midpoint lies between the endpoints, so its square and all
-    intermediate word arithmetic fit the stated width.
+    The quotient error is the remainder of $sa$ modulo $b$, over $bs$. Bisection preserves $\ell^2\leq n<h^2$ and halves the bound
+    $2^k$; length one determines the root, and adjacent squares give the error. The midpoint lies between the endpoints, so all
+    word arithmetic fits.
 \end{proof}
 
 \begin{lemma}[Reversible evaluation of a Boolean controller]
@@ -575,10 +475,8 @@ at rank three such a space need not contain a unitary.
     evaluation restores all scratch bits exactly to zero.
 \end{lemma}
 \begin{proof}\leanok
-    Each update reads only the unchanged input or earlier scratch bits, so it is an involution. By induction over the nodes
-    the scratch bits get the stated values, since each is still zero when it is first updated. The
-    target operator leaves the input and scratch values fixed, so the
-    inverse sequence restores the initial workspace.
+    Updates read only input and earlier scratch bits, so by induction each scratch bit, zero before, gets its value. The target
+    operator fixes these values, so the inverse sequence restores the workspace.
 \end{proof}
 
 \begin{lemma}[Gate count for reversible Boolean evaluation]
@@ -592,8 +490,7 @@ at rank three such a space need not contain a unitary.
     inverse evaluation uses at most $K+49152m$ gates.
 \end{lemma}
 \begin{proof}\leanok
-    Each update acts on at most three qubits, and finite-dimensional
-    unitary synthesis takes at most $6(2^3)^4=24576$ gates for it. The adjoint has the same bound.
+    An update acts on at most three qubits, so unitary synthesis takes at most $6(2^3)^4=24576$ gates, also for the adjoint.
 \end{proof}
 
 \begin{lemma}[Synthesis of a target gate selected by one bit]
@@ -623,8 +520,7 @@ at rank three such a space need not contain a unitary.
     one- and two-qubit gates.
 \end{lemma}
 \begin{proof}\leanok
-    Each selected gate preserves the control word, so the factors multiply separately
-    on each target block, in their order. Sum the $m$ gate bounds.
+    Selected gates preserve the control word, so on each target block the factors multiply in order. Sum the gate bounds.
 \end{proof}
 
 \begin{lemma}[Phase and rotation decomposition of the Givens step]
@@ -647,11 +543,8 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The cosine and sine of $\theta$ are the respective moduli of
-    $a$ and $b$ divided by the pair length. Multiplying the three
-    matrices gives the four entries by the polar formulas for
-    $a$ and $b$. This also works for $b=0$, when the rotation is
-    the identity and the two phase factors retain the pivot phase.
+    As $\cos\theta$ and $\sin\theta$ are $|a|$ and $|b|$ over the pair length, multiply the three matrices. For $b=0$ the
+    rotation is the identity and the phases keep the pivot phase.
 \end{proof}
 
 \begin{lemma}[Synthesis with signed angle bits]
@@ -670,9 +563,8 @@ at rank three such a space need not contain a unitary.
     three angle lengths.
 \end{lemma}
 \begin{proof}\leanok
-    Each family is additive in its angle, so it is a product of gates at the fixed signed weights, each selected by
-    its bit. Apply Lemma~\ref{lem:mpu_computed_target_gate_product} and add the three bounds
-    for the three-factor product.
+    Each family is additive in its angle, hence a product of gates at the signed weights, selected by the bits; apply
+    Lemma~\ref{lem:mpu_computed_target_gate_product} to each family.
 \end{proof}
 
 \begin{lemma}[Truncation of the reduced arctangent series]
@@ -690,11 +582,8 @@ at rank three such a space need not contain a unitary.
     $\operatorname{sign}(x)\pi/2$ gives the same uniform bound.
 \end{lemma}
 \begin{proof}\leanok
-    The denominator in $r$ is at least two. The addition formula
-    gives $\arctan x=2\arctan r$. The absolute tail of its series is
-    at most twice the sum of $2^{-(2j+1)}$ for $j\geq N$, which is
-    the stated geometric bound. The reciprocal arctangent identity
-    preserves the bound outside the unit interval.
+    The denominator of $r$ is at least two, and $\arctan x=2\arctan r$ by the addition formula. The tail is at most
+    $2\sum_{j\geq N}2^{-(2j+1)}=\tfrac43\,4^{-N}$. For $|x|>1$ use the reciprocal identity.
 \end{proof}
 
 \begin{lemma}[Fixed-point Horner evaluation for arctangent]
@@ -719,15 +608,9 @@ at rank three such a space need not contain a unitary.
     $s^2$, and the coefficient denominators fit the word width.
 \end{lemma}
 \begin{proof}\leanok
-    The polynomial identity follows by Horner's rule. The exact
-    recurrence is bounded by the geometric series with ratio $1/4$.
-    The rounded coefficient and product each differ from their exact
-    values by less than $1/s$, and the two errors enter with opposite
-    signs. The multiplier error contributes at most $4v/3$ to a step,
-    while the previous error is multiplied by at most $1/4$. Summing
-    the geometric bound gives the stated error. Every rounded
-    accumulator lies between zero and the current rounded coefficient.
-    The product therefore fits, and the subtraction is nonnegative.
+    The sum is Horner's rule, the bound $4/3$ the geometric series of ratio $1/4$. The error satisfies
+    $e'\leq\tfrac14e+s^{-1}+\tfrac43v$, as the two roundings, each by less than $1/s$, have opposite signs. Accumulators lie
+    between zero and the current rounded coefficient, so products fit.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for the arctangent Horner recurrence]
@@ -759,15 +642,9 @@ at rank three such a space need not contain a unitary.
     attains error at most $2^{-p}$ with $p+1$ terms and $2p+13$ bits.
 \end{lemma}
 \begin{proof}\leanok
-    The square root and the reduced quotient together change the
-    reduced argument by at most $2/s$ and preserve its interval
-    $[0,1/2]$. The rounded square changes the multiplier by at most
-    $3/s$. The Horner bound then gives error at most $20/(3s)$ in
-    the accumulator. The final multiplication contributes at most
-    $16/(3s)$ from the change to the reduced argument and $1/s$
-    from rounding. Adding the series tail gives the stated bound.
-    The chosen width accommodates the squares in the bisection,
-    all coefficients, and the final product.
+    Rounding changes the reduced argument by at most $2/s$, within $[0,1/2]$, and the multiplier by at most $3/s$, so the Horner
+    bound gives $20/(3s)$. The final product adds $16/(3s)$, its rounding $1/s$, the series its tail. The width fits bisection
+    squares, coefficients and final product.
 \end{proof}
 
 \begin{lemma}[Finite-precision reciprocal reduction for arctangent]
@@ -787,13 +664,9 @@ at rank three such a space need not contain a unitary.
     input sign for the output magnitude.
 \end{lemma}
 \begin{proof}\leanok
-    The rounded reciprocal lies in the unit interval. Its error is
-    smaller than $1/s$, and arctangent is $1$-Lipschitz. Rounding
-    the half-pi constant contributes at most one more unit of
-    $1/s$. The half-pi code is at least $s$ and the computed
-    arctangent code is at most $s$, so the subtraction is
-    nonnegative. Arctangent is odd, which gives the signed error
-    bound.
+    The rounded reciprocal, in the unit interval, errs by less than $1/s$, arctangent is $1$-Lipschitz and odd, and rounding
+    $\pi/2$ costs at most $1/s$. The code of $\pi/2$ is at least $s$, the arctangent code at most $s$, so the subtraction is
+    nonnegative.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for signed fixed-width arctangent]
@@ -812,15 +685,9 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Each of the $p+6$ bisections computes the midpoint and its
-    square, compares the square with the input, and selects both
-    endpoints. The word-operation bounds give $51w^2+58w$ nodes
-    per bisection. The $p+1$ Horner steps use the earlier
-    circuit bound. The remaining products, quotients, sums and
-    choices, including reciprocal reduction, use
-    $219w^2+103w$ nodes. The two branches share one evaluation of
-    the unit-interval routine, and the original sign is interpreted
-    directly at the output.
+    Each of the $p+6$ bisections squares the midpoint, compares, and selects both endpoints, in $51w^2+58w$ nodes. The $p+1$
+    Horner steps use the earlier circuit bound, all other operations $219w^2+103w$ nodes. Both branches share one unit-interval
+    evaluation; the output keeps the sign.
 \end{proof}
 
 \begin{lemma}[Complex phase by component ratios]
@@ -837,10 +704,8 @@ at rank three such a space need not contain a unitary.
     Either sign on a zero component gives the same phase.
 \end{lemma}
 \begin{proof}\leanok
-    The sum $x^2+y^2$ is at most twice the larger squared
-    component. The sine and cosine of $t$ are $y/|z|$ and
-    $x/|z|$. Reflection and negation restore the original signs
-    of the two components, so Euler's formula gives the phase.
+    The sum $x^2+y^2$ is at most twice the larger square. As $\sin t=y/|z|$ and $\cos t=x/|z|$, and reflection and negation
+    restore the signs, Euler's formula gives the phase.
 \end{proof}
 
 \begin{lemma}[Stability of complex phases in chord distance]
@@ -854,11 +719,8 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The first chord length is $2|\sin((u-v)/2)|$. For the
-    second inequality, compare $z/|z|$ and $w/|w|$ by first
-    using the common denominator $|z|$ and then changing the
-    denominator on $w$. The reverse triangle inequality
-    bounds the second contribution by the first bound.
+    The first chord is $2|\sin((u-v)/2)|$. For the second, $\frac z{|z|}-\frac w{|w|}=\frac{z-w}{|z|}+\frac{w(|w|-|z|)}{|z||w|}$,
+    and both terms are at most $|z-w|/|z|$.
 \end{proof}
 
 \begin{lemma}[Precision of fixed-width complex phase extraction]
@@ -878,13 +740,8 @@ at rank three such a space need not contain a unitary.
     $p+1$ arctangent terms give chord error at most $2^{-p}$.
 \end{lemma}
 \begin{proof}\leanok
-    Forming the ratio introduces error at most $1/s$, which
-    arctangent does not enlarge. The arctangent routine
-    contributes the series tail and at most $13/s$ in
-    rounding. The quadrant corrections contribute one
-    and two more units of $1/s$, respectively. The chosen
-    word width accommodates the scaled ratio and twice
-    the half-pi code. The angular bound gives the chord bound.
+    The ratio errs by at most $1/s$, the arctangent adds its series tail and $13/s$, the quadrant corrections $1/s$ and $2/s$. The
+    width fits the scaled ratio and twice the code of $\pi/2$. The angular error bounds the chord.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for complex phase extraction]
@@ -904,13 +761,9 @@ at rank three such a space need not contain a unitary.
     inputs with both component magnitudes at most four.
 \end{lemma}
 \begin{proof}\leanok
-    One comparison selects the numerator and denominator for
-    a scaled quotient. This quotient is used in one
-    unit-interval arctangent circuit. Conditional subtractions
-    from the half-pi and pi codes implement the quadrant
-    corrections. The arctangent bound and the word-operation
-    counts give the total, and the preceding error bound
-    applies to the decoded output.
+    One comparison selects the scaled quotient for one unit-interval arctangent circuit; conditional subtractions from the codes
+    of $\pi/2$ and $\pi$ correct the quadrant. Add the node counts; the error is
+    Lemma~\ref{lem:mpu_computed_target_phase_word}.
 \end{proof}
 
 \begin{lemma}[Fixed-width complex modulus]
@@ -927,11 +780,8 @@ at rank three such a space need not contain a unitary.
     square fits the word width.
 \end{lemma}
 \begin{proof}\leanok
-    The squared modulus before decoding is $x^2+y^2$.
-    The integer square root rounds it downward at the stated
-    scale. If $|z|\leq2$, the input to bisection is at most
-    $(2S)^2$, so $2S+1$ is an excluded upper endpoint. The width
-    also accommodates the two component squares and their sum.
+    The integer square root of $x^2+y^2$ rounds downward. If $|z|\leq2$, the radicand is at most $(2S)^2$, which allows the upper
+    endpoint $2S+1$; the width fits the squares.
 \end{proof}
 
 \begin{lemma}[Precision of the Givens mixing angle]
@@ -951,16 +801,12 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Let $x=|a|$, $y=|b|$ and let $X,Y$ be the two decoded moduli.
-    Both moduli round downward with error smaller than $1/S$,
-    so $X\geq s/2$ and $Y\leq2$. Decompose the change in the ratio as
+    Let $x=|a|$, $y=|b|$. The decoded moduli $X,Y$ are smaller by less than $1/S$, so $X\geq s/2$ and $Y\leq2$ in
     \[
         \frac{Y}{X}-\frac{y}{x}
         =\frac{Y-y}{x}+\frac{Y(x-X)}{xX}.
     \]
-    The arctangent is $1$-Lipschitz. Reciprocal reduction gives
-    its first-quadrant value when $Y>X$, and the word argument
-    computation contributes at most $2^{-p}$.
+    Arctangent is $1$-Lipschitz, and the word computation, by reciprocal reduction when $Y>X$, adds at most $2^{-p}$.
 \end{proof}
 
 \begin{lemma}[Operator-norm stability of the synthesized Givens angles]
@@ -980,13 +826,8 @@ at rank three such a space need not contain a unitary.
     $a$ and $b$ and the exact mixing angle.
 \end{lemma}
 \begin{proof}\leanok
-    The three factors are unitary. Their product has the
-    Givens numerator with entries $\cos\theta\,e^{i\alpha}$
-    and $\sin\theta\,e^{i\beta}$. Each entry error is at most
-    its phase-angle error plus the mixing-angle error, by the
-    sine, cosine and complex phase bounds. The operator norm
-    of the numerator difference is the Euclidean norm of the
-    pair of entry errors, which is bounded by their sum.
+    The unitary factors multiply to the Givens matrix with entries $\cos\theta\,e^{i\alpha}$ and $\sin\theta\,e^{i\beta}$. Each errs
+    by at most its phase error plus the mixing error; the norm is at most their sum.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for the three Givens angles]
@@ -1010,14 +851,9 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The shared graph consists of the two argument circuits,
-    two modulus bisections, and the argument circuit for the
-    mixing angle. Their node counts add. The phase errors are
-    each at most $2^{-p}$ and the mixing-angle estimate
-    includes the modulus-rounding term. Apply the stability
-    estimate for the three angles. When $b=0$, its phase
-    representative may be taken to be the computed angle,
-    because multiplying that phase by $|b|$ gives zero.
+    Add the nodes of two argument circuits, two modulus bisections and the mixing-angle circuit. The phase errors are at most
+    $2^{-p}$; combine them with Lemma~\ref{lem:mpu_computed_target_mixing_angle} in
+    Lemma~\ref{lem:mpu_computed_target_givens_angle_stability}. When $b=0$, any phase serves, as $|b|$ multiplies it.
 \end{proof}
 
 \begin{lemma}[Givens rotations controlled by binary words]
@@ -1037,14 +873,9 @@ at rank three such a space need not contain a unitary.
     one- and two-qubit gates.
 \end{lemma}
 \begin{proof}\leanok
-    A target operation that reads $r$ control sites is supported on
-    $t+r$ sites. Decompose each phase factor and the rotation factor
-    into their binary weights. A signed phase on either side of the
-    rotation has two branches, one for each sign. Every factor reads
-    the original conjunction, its magnitude bit, and, for the phases,
-    its sign bit. The two phase words therefore contribute four factors
-    per magnitude bit each, while the mixing word contributes one.
-    Apply the finite-register unitary synthesis bound to each factor.
+    Decompose phases and rotation into binary weights. A factor reads the conjunction, its magnitude bit and, for phases, its
+    sign bit, so the synthesis bound for $t+g+2$ sites applies. A phase bit gives four factors, for two signs and two sides of
+    the rotation, a mixing bit one.
 \end{proof}
 
 \begin{lemma}[Rounded complex dot products]
@@ -1060,14 +891,9 @@ at rank three such a space need not contain a unitary.
     uses at most $d(60w^2+72w)$ conjunction nodes.
 \end{lemma}
 \begin{proof}\leanok
-    The integer products have scale $S^2$. The exact sum of either
-    coordinate has absolute value at most $2dK^2$. Addition and
-    multiplication modulo $2^w$ therefore recover the signed sum before
-    rounding. An arithmetic right shift by $f$ places rounds each
-    coordinate downward, incurring error at most $1/S$ in each coordinate.
-    Each term uses four word multiplications, one subtraction and three
-    additions. The shift selects existing bits and copies the sign bit
-    into vacated positions.
+    At scale $S^2$ either coordinate of the exact sum has absolute value at most $2dK^2$, so arithmetic modulo $2^w$ recovers it. An
+    arithmetic right shift by $f$, without nodes, rounds it downward by at most $1/S$. Each term takes four multiplications, one
+    subtraction and three additions.
 \end{proof}
 
 \begin{lemma}[Fixed-width contraction of rounded letter matrices]
@@ -1089,16 +915,10 @@ at rank three such a space need not contain a unitary.
     then $\|y_k-x_k\|\leq(D+\sqrt D)\kappa k e$ for every $k\leq N$.
 \end{lemma}
 \begin{proof}\leanok
-    Quantization changes each complex entry by at most $\kappa$, so the
-    operator-norm change of each letter is at most $D\kappa$. Each rounded
-    letter entry has modulus at most two. If the error so far is at most
-    one, the rounded vector also has norm at most two. The integer
-    coordinates of its entries are bounded by $2S$, as are those of the
-    rounded letter. The width bound permits the dot products, and the
-    resulting vector arithmetic error is at most $\sqrt D\kappa$.
-    The perturbation recurrence gives the bound with $e$ replaced by
-    $(1+D\kappa)^k$, which is at most $e$. The last smallness condition
-    closes the induction on the vector norm.
+    Rounding moves letters by at most $D\kappa$ in norm and the vector of dot products by at most $\sqrt D\kappa$. So
+    $\delta_k=\|y_k-x_k\|$ satisfies $\delta_{k+1}\leq(1+D\kappa)\delta_k+(D+\sqrt D)\kappa$, which gives the bound, as
+    $(1+D\kappa)^k\leq e$. By the last condition $\delta_k\leq1$ throughout, so all integer coordinates are at most $2S$ and the
+    dot products fit.
 \end{proof}
 
 \begin{lemma}[Counted Boolean evaluation of the contraction]
@@ -1115,11 +935,8 @@ at rank three such a space need not contain a unitary.
     can be supplied using at most $6w$ additional nodes.
 \end{lemma}
 \begin{proof}\leanok
-    Construct the dot product for each row and use the resulting words
-    as the input vector for the next letter. At most $D^2$ terms are
-    processed at each step. Extending the graph preserves earlier
-    references, and the node counts add. A Boolean selector for each
-    of the two coordinate words supplies a coefficient chosen by one bit.
+    Feed the dot products, at most $D^2$ terms per step, to the next letter; graph extensions preserve references, so the counts
+    add. A Boolean selector per coordinate word supplies a coefficient chosen by one bit.
 \end{proof}
 
 \begin{lemma}[Evaluation at the two open boundaries]
@@ -1138,14 +955,9 @@ at rank three such a space need not contain a unitary.
     $(D+\sqrt D)(2/S)Ne$.
 \end{lemma}
 \begin{proof}\leanok
-    After each site the partial vector is the transpose of the row of
-    the prefix matrix product at the left boundary. Multiplying the
-    prefix product by the next letter gives the stated update, and the
-    unique right-boundary coordinate yields the coefficient. Transposing
-    a rectangular matrix preserves its operator norm, as follows by
-    comparing the squared norms via its two Gram matrices. The initial
-    scalar one is represented exactly, so the fixed-width error estimate
-    applies to the whole chain.
+    The partial vector is the transposed boundary row of the prefix product, updated by the next letter; the last coordinate is
+    the coefficient. Transposition preserves the operator norm and the initial one is exact, so
+    Lemma~\ref{lem:mpu_computed_target_fixed_width_contraction} applies.
 \end{proof}
 
 \begin{lemma}[Rescaling the Choi coefficients]
@@ -1163,14 +975,9 @@ at rank three such a space need not contain a unitary.
     $q(C\eta+3/S)$ when the same entrywise bound holds throughout.
 \end{lemma}
 \begin{proof}\leanok
-    The bound $C\leq2^{\lceil N/2\rceil}$ and the width inequality make
-    both products at the squared scale fit. Rounding them costs at most
-    $2/S$ in complex modulus. The rounded constant is in $[0,C]$ and
-    differs from $C$ by at most $1/S$. Compare its action on the computed
-    coefficient and on $C^{-1}z$, which has modulus at most one. Two word
-    multiplications and two fixed shifts implement the rescaling. The
-    operator norm of a $q$ by $q$ matrix is bounded by $q$ times its
-    largest entry modulus.
+    As $C\leq2^{\lceil N/2\rceil}$, both products at the squared scale fit. Rounding them costs at most $2/S$, and rounding the
+    constant $1/S$, as $|C^{-1}z|\leq1$. The count is that of two word multiplications, and the norm at most $q$ times the
+    largest entry.
 \end{proof}
 
 \begin{lemma}[Precision for a selected block of a qubit operator]
@@ -1194,13 +1001,10 @@ at rank three such a space need not contain a unitary.
     representation serves all choices of blocks and precisions.
 \end{lemma}
 \begin{proof}\leanok
-    The normalization gives contractive letters of the stated bond
-    bound. The prescribed width accommodates both the dot products
-    and the real scale factor. Since $\sqrt D\leq D$ and $e<3$, the
-    normalized entry error is at most $12DN/2^f$. The precision makes
-    both smallness conditions of the prefix estimate hold. After
-    rescaling, the operator-norm error is at most
-    $q(12DN+3)2^h/2^f\leq2^{-p}$.
+    \uses{lem:mpu_computed_target_fixed_width_contraction}
+    Take the contractive letters of Lemma~\ref{lem:mpu_controlled_target_contractive_letters}. The width fits dot products and
+    real scale factor. As $\sqrt D\leq D$ and $e<3$, the normalized entry error is at most $12DN/2^f$; both smallness conditions
+    of Lemma~\ref{lem:mpu_computed_target_fixed_width_contraction} hold, and rescaling gives $q(12DN+3)2^h/2^f\leq2^{-p}$.
 \end{proof}
 
 \begin{lemma}[Boolean evaluation of a rescaled target block]
@@ -1224,14 +1028,11 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Select the two coordinate words of each rounded letter entry with
-    at most $6w$ nodes. Contract the selected letters and then rescale
-    the unique right-boundary word. The graph extensions preserve all
-    earlier references, so the counts add over the $q^2$ entries. Each
-    output word evaluates to the rounded and rescaled coefficient of
-    its selected physical word. On a control site the two choices are
-    the pairs $(0,0)$ and $(1,1)$. On a target site both choices are the
-    same prescribed pair. The uniform block error estimate now applies.
+    \uses{lem:mpu_computed_target_choi_rescaling}
+    Selecting the words of a rounded letter entry takes at most $6w$ nodes. For each of the $q^2$ entries contract
+    the letters and rescale (Lemmas~\ref{lem:mpu_computed_target_contraction_circuit},
+    \ref{lem:mpu_computed_target_choi_rescaling}). On control sites the choices are $(0,0)$ and $(1,1)$, on target
+    sites twice the prescribed pair. The error is Lemma~\ref{lem:mpu_computed_target_choi_precision}.
 \end{proof}
 
 \begin{lemma}[Rounded arithmetic of a Givens step]
@@ -1251,13 +1052,9 @@ at rank three such a space need not contain a unitary.
     within $(2+8/s)/S$.
 \end{lemma}
 \begin{proof}\leanok
-    The stated width accommodates the two complex numerator sums and
-    the squared pivot length. The decoded denominator $R$ satisfies
-    $0\leq r-R<1/S$ and $R\geq s/2$. Each complex numerator has modulus
-    at most $4r$, so changing $r$ to $R$ introduces error at most
-    $8/(sS)$. The two signed integer divisions for each complex output
-    then contribute at most $2/S$. An unsigned division of the magnitude
-    followed by restoring the sign implements truncation toward zero.
+    The width fits both numerators and the squared pivot length. The decoded denominator satisfies $0\leq r-R<1/S$
+    and $R\geq s/2$, and numerators are at most $4r$, so replacing $r$ by $R$ costs at most $8/(sS)$, and the two
+    integer divisions at most $2/S$.
 \end{proof}
 
 \begin{lemma}[Error of a rounded matrix row update]
@@ -1278,13 +1075,10 @@ at rank three such a space need not contain a unitary.
     where the matrices have dimension $q$.
 \end{lemma}
 \begin{proof}\leanok
-    The pair in $Y$ has length at least $s/2$, since the modulus of
-    each of its two entry perturbations is bounded by $\|Y-X\|$.
-    The rounded entry estimate with this lower bound controls all
-    updated entries. The other rows agree with the exact update on
-    $Y$. Converting the entrywise error to operator norm contributes
-    the factor $q$. The comparison of exact Givens updates on $X$ and
-    $Y$ controls the remaining term.
+    \uses{lem:mpu_computed_target_givens_step}
+    The pair in $Y$ has length at least $s-2\|Y-X\|\geq s/2$, so
+    Lemma~\ref{lem:mpu_computed_target_rounded_qr_arithmetic} bounds the entry errors, and $q$ times them the
+    norm. Lemma~\ref{lem:mpu_computed_target_givens_step} compares the exact updates of $X$ and $Y$.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for a rounded row update]
@@ -1302,11 +1096,8 @@ at rank three such a space need not contain a unitary.
     rounded rows and all the untouched entries.
 \end{lemma}
 \begin{proof}\leanok
-    Compute the length of the pivot pair by one bisection on the
-    sum of four integer squares. Prepare the required conjugated
-    and negated pivot coefficients. Each column uses the common
-    denominator and coefficients to form and divide its two complex
-    numerators. All other entries use their original references.
+    One bisection on the sum of four integer squares gives the pivot length, by which each column divides its two
+    complex numerators. Other entries keep their references.
 \end{proof}
 
 \begin{lemma}[Boolean selection of a largest-modulus pivot]
@@ -1320,13 +1111,8 @@ at rank three such a space need not contain a unitary.
     $m(30w^2+18w)+(m-1)12w$ conjunction nodes.
 \end{lemma}
 \begin{proof}\leanok
-    The unsigned sum of the two squared components is exactly the
-    squared modulus times $S^2$. Scan the candidates, replacing the
-    stored score and index when a strictly larger score occurs. The
-    stored index therefore remains valid and points to a maximizing
-    entry of the scanned prefix. Each score uses two multiplications
-    and an addition. A comparison and two selectors suffice for each
-    candidate after the first.
+    A score, the squared modulus times $S^2$, takes two multiplications and an addition. The scan keeps the
+    largest and its index, with a comparison and two selectors for each candidate after the first.
 \end{proof}
 
 \begin{lemma}[Exchanging the computed pivot row]
@@ -1353,15 +1139,9 @@ at rank three such a space need not contain a unitary.
     $c/\sqrt q-2\delta$.
 \end{lemma}
 \begin{proof}\leanok
-    Equality of index words produces one flag per candidate and
-    exactly one true flag. On the numerical matrix, that flag selects
-    the exchanged words in the two rows. On the physical target it
-    enables the corresponding transposition matrix. Swaps are
-    unitary, so applying one on the left preserves the error. The
-    exact residual column has an entry of modulus at least $c/\sqrt q$.
-    Its row is active. The entrywise error can decrease the score of
-    that entry and increase the score of the computed winner by at
-    most $\delta$ each.
+    Exactly one index-equality flag is true; it selects the exchanged words and the transposition on the target.
+    Swaps preserve the error. The exact residual column has an active entry of modulus at least $c/\sqrt q$, and
+    its score and the winner's err by at most $\delta$ each.
 \end{proof}
 
 \begin{lemma}[Extending the exact triangular block by one column]
@@ -1381,16 +1161,9 @@ at rank three such a space need not contain a unitary.
     operation is multiplication on the left by a unitary.
 \end{lemma}
 \begin{proof}\leanok
-    The leading $k$ by $k$ block is invertible by the triangular
-    determinant formula. Solve there for the combination with the
-    same leading coordinates as the next column. Each earlier
-    column vanishes on the suffix, so the residual agrees with the
-    next column on that suffix. The exchange and subsequent rotations
-    occur within the suffix. Each rotation replaces the pivot by the
-    length of the pair and clears the chosen entry. The pivot stays
-    nonzero, and later rotations leave each previously cleared row
-    unchanged. Earlier columns vanish on the rows acted upon, so
-    the exchange and rotations preserve them.
+    The leading $k$ by $k$ block is triangular with nonzero diagonal, hence invertible, which gives the combination. The earlier
+    columns vanish on the suffix, where exchange and rotations act. Each rotation replaces the pivot by the pair length and
+    clears an entry for good.
 \end{proof}
 
 \begin{lemma}[Error through one rounded column sweep]
@@ -1414,16 +1187,10 @@ at rank three such a space need not contain a unitary.
     and the represented pivot has modulus at least $s/2$.
 \end{lemma}
 \begin{proof}\leanok
-    The exact matrix norm is constant through the sweep, and the
-    exact pivot modulus is nondecreasing. As long as the error is
-    at most $\min(s/4,1/2)$, the represented matrix has norm at most
-    two, and the same-pivot estimate bounds the next error by
-    $(C-1)$ times the current error plus $u$. This gives the bound
-    $C^j u$ after $j$ steps and closes the induction. The selected
-    exchange leaves the initial error unchanged. Apply the same
-    estimate to the prefix before a recorded pair. Entrywise
-    errors are at most the operator error, and the exact pivot
-    has modulus at least $s$.
+    Exchange and exact steps preserve norms, and the exact pivot modulus stays at least $s$. While the error $\epsilon$ is at
+    most $\min(s/4,1/2)$, the represented matrix has norm at most two, and
+    Lemma~\ref{lem:mpu_computed_target_rounded_qr_step} gives $\epsilon'\leq(C-1)\epsilon+u$, hence $C^ju$ after $j$ steps,
+    also for recorded entries.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for a pivoted column sweep]
@@ -1440,8 +1207,7 @@ at rank three such a space need not contain a unitary.
     physical rotation angles.
 \end{lemma}
 \begin{proof}\leanok
-    Append the column updates to the graph for the selected exchange, and record
-    the two pivot entries before each update. Extensions preserve the references for earlier values, and their costs add.
+    Append the column updates to the graph of the exchange, recording both pivot entries before each. Costs add.
 \end{proof}
 
 \begin{lemma}[Error through the full pivoted QR sweep]
@@ -1464,15 +1230,11 @@ at rank three such a space need not contain a unitary.
     The rounded operator differs from the exact one by at most $C^{qk}u$.
 \end{lemma}
 \begin{proof}\leanok
-    The unitary left factor preserves the norm and lower gain.
-    The preceding triangular block gives a column residual on the
-    active rows. The represented matrix has norm at most two,
-    and the initial error for this column is at most $C^{qk}u\leq s/4$.
-    Thus the maximizing represented entry gives an exact pivot of
-    modulus at least $s$. Apply the one-column estimate, using at most
-    $q$ row updates with amplification bounded by $C$ per update.
-    Exact elimination extends the triangular block and multiplies
-    the current matrix by another unitary.
+    \uses{lem:mpu_computed_target_exact_qr_column}
+    The unitary left factor preserves norm and lower gain; Lemma~\ref{lem:mpu_computed_target_exact_qr_column}
+    gives the residual. The error so far is at most $C^{qk}u\leq s/4$, so the selected exact pivot is at least
+    $c/\sqrt q-s/2\geq s$. Apply Lemma~\ref{lem:mpu_computed_target_rounded_qr_column_error} with at most $q$
+    updates.
 \end{proof}
 
 \begin{lemma}[Dyadic precision for the full sweep]
@@ -1492,11 +1254,8 @@ at rank three such a space need not contain a unitary.
     and the final rounded error is at most $2^{-p}$.
 \end{lemma}
 \begin{proof}\leanok
-    Use $\sqrt q\leq q$ to bound $C$ by $2^L$,
-    $q(2+16/s)$ by $2^R$, and $16\sqrt q$ by $2^P$.
-    The bound $C^{q^2}u\leq 2^{-P-p}$ is at most $s/4$,
-    $1/2$ and $2^{-p}$. The additional $R$ digits bound
-    the arithmetic rounding in each column.
+    As $\sqrt q\leq q$, $C\leq2^L$, $q(2+16/s)\leq2^R$ and $16\sqrt q\leq2^P$. So $C^{q^2}u\leq 2^{-P-p}$ is at
+    most $s/4$, $1/2$ and $2^{-p}$, and the $R$ further digits bound the rounding in each column.
 \end{proof}
 
 \begin{lemma}[Boolean circuit for the full pivoted sweep]
@@ -1516,10 +1275,8 @@ at rank three such a space need not contain a unitary.
     pair immediately before each rotation.
 \end{lemma}
 \begin{proof}\leanok
-    Append the graph of each column to that of the
-    preceding one. A column has at most $q$ candidates
-    and $q$ row updates, hence cost at most $B$, and the extensions preserve the
-    recorded flags and pairs.
+    Append the graphs of the columns, each with at most $q$ candidates and $q$ row updates, hence of cost at most
+    $B$.
 \end{proof}
 
 \begin{lemma}[The exact ordered QR factorization]
@@ -1538,16 +1295,8 @@ at rank three such a space need not contain a unitary.
     real diagonal entries at least $c$.
 \end{lemma}
 \begin{proof}\leanok
-    A nonzero pivot makes the first rotation unitary, and each
-    rotation increases or preserves the pivot modulus. Multiplying
-    the rotations and swaps in their order of action therefore gives
-    the exact sweep. Its output has the same lower gain as $A$.
-    Subtract the combination of the preceding columns that cancels
-    the leading coordinates of a given column. Triangularity leaves
-    a residual supported only at the pivot, and the lower gain bounds
-    the norm of that residual below by $c$. The final phase makes
-    the last diagonal entry equal to its modulus and preserves all
-    preceding rows.
+    Pivot moduli do not decrease, so the rotations are unitary, and $LA$ has the lower gain of $A$. Reducing a column by the
+    preceding ones leaves its pivot entry, so this has modulus at least $c$. The final phase makes the last one positive.
 \end{proof}
 
 \begin{lemma}[Accuracy of the exact unitary factor]
@@ -1564,12 +1313,8 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The norm of $A$ is at most $3/2$. Unitarity gives
-    $R^\dagger R=A^\dagger A$, so the Gram defect is bounded
-    by $(\|A\|+\|V\|)\delta\leq3\delta$.
-    The positive-diagonal triangular estimate bounds
-    $\|R-I\|$. Since $R-I=L(A-L^\dagger)$,
-    this also bounds $\|L^\dagger-A\|$.
+    As $\|A\|\leq3/2$ and $R^\dagger R=A^\dagger A$, $\|R^\dagger R-I\|\leq(\|A\|+\|V\|)\delta\leq3\delta$, so
+    Lemma~\ref{lem:mpu_computed_target_triangular} bounds $\|R-I\|=\|A-L^\dagger\|$.
 \end{proof}
 
 \begin{lemma}[Exact erasure after a computed target gate]
@@ -1587,11 +1332,9 @@ at rank three such a space need not contain a unitary.
             = \circuit{ |c\rangle & & |c\rangle \\ |z_0\rangle & & |z_0\rangle \\ & V(c,p_c(z_0)) : violet & }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    On a basis input, the computation changes only the scratch label,
-    and the target operator changes neither the control nor the scratch label. The
-    inverse permutation restores $z_0$; extend linearly.
+\begin{proof}\leanok
+    On a basis input the computation changes only the scratch label and the target operator neither, so the
+    inverse permutation restores $z_0$.
 \end{proof}
 
 \begin{lemma}[Shared evaluation and erasure of target controls]
@@ -1607,10 +1350,8 @@ at rank three such a space need not contain a unitary.
     the input word and returns the scratch register to zero.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the graph once into the scratch register, apply the stages in order, and reverse the evaluation. Each stage preserves
-    the control and scratch labels, so the
-    target blocks multiply separately for each input word. The graph
-    evaluation and its reversal cost at most $49152m$ gates.
+    Evaluate the graph once, apply the stages, and reverse, with at most $49152m$ gates. Stages preserve control
+    and scratch labels, so target blocks multiply.
 \end{proof}
 
 \begin{lemma}[Target rotation from evaluated angle references]
@@ -1632,14 +1373,10 @@ at rank three such a space need not contain a unitary.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    To read a complemented reference, reverse the polarity of its
-    test on the stored node bit. The resulting bits are exactly the
-    evaluated angle words. The guarded synthesis bound and shared
-    evaluation give the gate count and erasure. For the computed
-    angles, the block on the chosen pair is the decoded two-by-two
-    unitary. Its difference from the exact rotation vanishes on the
-    orthogonal complement of this pair, so the two-by-two error bound
-    applies to the whole target block.
+    Gate count and erasure are Lemmas~\ref{lem:mpu_computed_target_guarded_angles}
+    and~\ref{lem:mpu_computed_target_shared_evaluation}; complemented references reverse the polarity. For
+    computed angles the difference from the exact rotation vanishes off the pair, so the two-by-two bound of
+    Lemma~\ref{lem:mpu_computed_target_givens_angle_circuit} applies.
 \end{proof}
 
 \begin{lemma}[Error of ordered controlled unitary products]
@@ -1654,10 +1391,8 @@ at rank three such a space need not contain a unitary.
     the block errors over the control words.
 \end{lemma}
 \begin{proof}\leanok
-    Replace factors one at a time; every error term stands between
-    unitary products, which preserve its norm. The
-    difference of the full operators is the orthogonal direct sum
-    of the differences on the target sectors.
+    Replace the factors one at a time; unitaries on both sides preserve each error. The full difference is the
+    orthogonal direct sum over target sectors.
 \end{proof}
 
 \begin{lemma}[Angles computed from the signed QR words]
@@ -1681,13 +1416,8 @@ at rank three such a space need not contain a unitary.
     whose exponential differs from $e^{-i\arg z}$ by at most $2^{-p}$.
 \end{lemma}
 \begin{proof}\leanok
-    Each signed coordinate retains its sign bit. Conditional
-    negation recovers its unsigned magnitude, which is at most
-    $2S$. Its low $2p+15$ bits therefore retain its value. Use the
-    resulting magnitudes and signs in the angle circuits, whose
-    error estimates apply at the same scale. In the last phase,
-    negate the computed argument. Complex conjugation preserves
-    chord distance on the unit circle.
+    Conditional negation gives magnitudes at most $2S$, which the low $2p+15$ bits retain. The angle estimates
+    apply at the same scale. For the last phase negate the argument; conjugation preserves chord distance.
 \end{proof}
 
 \begin{lemma}[Physical QR rotation and last phase]
@@ -1712,16 +1442,11 @@ at rank three such a space need not contain a unitary.
     at most $2^{-p}+2|z-z'|/|z|$.
 \end{lemma}
 \begin{proof}\leanok
-    After evaluating the graph, each target operation reads its
-    bit values with the recorded polarities. Each phase weight
-    is enabled by one sign and one magnitude bit. For a rotation,
-    the Euler decomposition and the one-word angle estimates
-    give the gate count and the numerical rotation error. The
-    perturbation estimate for normalized pivot pairs adds at most
-    $4e/s$. For a phase on one basis state, the operator-norm
-    error is bounded by the chord error of that diagonal entry.
-    Comparing the two normalized pivots contributes at most
-    $2|z-z'|/|z|$ to that distance.
+    \uses{lem:mpu_computed_target_givens_step, lem:mpu_computed_target_phase_stability}
+    One sign and one magnitude bit enable each phase weight. The Euler decomposition and the one-word angle
+    estimates give gate count and numerical error; normalizing the perturbed pair adds at most $4e/s$
+    (Lemma~\ref{lem:mpu_computed_target_givens_step}). A one-state phase errs by its chord error, plus at most
+    $2|z-z'|/|z|$ for the pivot (Lemma~\ref{lem:mpu_computed_target_phase_stability}).
 \end{proof}
 
 \begin{lemma}[One shared graph for the complete QR circuit]
@@ -1740,14 +1465,9 @@ at rank three such a space need not contain a unitary.
     exactly.
 \end{lemma}
 \begin{proof}\leanok
-    The angle calculations extend the sweep graph and preserve its
-    earlier references. For each column schedule all its exchange
-    tests followed by its rotations, and append the last phase.
-    The circuit evaluates the graph, executes this sequence, and
-    reverses the graph evaluation. A clean unitary implementation
-    acts on the subspace with scratch set to zero by the specified
-    logical unitary. Its adjoint preserves that subspace and acts
-    there by the adjoint logical unitary.
+    Evaluate the extended sweep graph, apply the exchange tests and rotations column by column and then the last
+    phase, and reverse. The clean circuit preserves the zero-scratch subspace, on which its adjoint is the logical
+    adjoint.
 \end{proof}
 
 \begin{lemma}[Error of the scheduled QR product]
@@ -1769,17 +1489,11 @@ at rank three such a space need not contain a unitary.
     for the exact QR unitary factor.
 \end{lemma}
 \begin{proof}\leanok
-    Before each rotation, apply the one-column estimate to the
-    prefix of row updates. The common bound $E$ controls both
-    entries of the recorded pair and the final rounded pivot.
-    The exact diagonal moduli are at least the input's lower
-    gain. The exchange tests act by the selected swap and by
-    identities elsewhere. Inserting these identities in the
-    exact factor list gives the same order as the physical
-    schedule. The unitary product estimate adds the errors of
-    the matched factors. Taking adjoints preserves this bound.
-    Apply the triangular estimate to compare the exact unitary
-    factor with the desired unitary.
+    \uses{lem:mpu_computed_target_rounded_qr_column_error, lem:mpu_computed_target_exact_qr_accuracy}
+    Lemma~\ref{lem:mpu_computed_target_rounded_qr_column_error} bounds the errors of recorded pairs and final pivot by $E$.
+    Inactive exchange tests are identities, so the factor lists match and the factor errors add
+    (Lemma~\ref{lem:mpu_computed_target_product_error}). The exact diagonal moduli are at least $c$, and
+    Lemma~\ref{lem:mpu_computed_target_exact_qr_accuracy} compares the exact factor with the desired unitary.
 \end{proof}
 
 \begin{lemma}[Approximation with a small quantum target]
@@ -1802,23 +1516,11 @@ at rank three such a space need not contain a unitary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_choi_word_circuit,lem:mpu_computed_target_rounded_qr_precision,lem:mpu_computed_target_exact_qr_accuracy,lem:mpu_computed_target_qr_product_error}
-    In a canonical representation of the normalized Choi tensor,
-    each letter matrix is contractive. Fixed-point contractions
-    give a uniform approximation to all $q^2$ entries, with $q=2^t$.
-    Choose $k=\lceil\log_2(1/\varepsilon)\rceil$. Choose the
-    input precision and the precision of the elimination so that
-    the exact QR approximation error and the scheduled-product
-    error are each at most $2^{-k-1}$. These choices also enforce
-    the common scale and width conditions. The resource estimates
-    are bounded by polynomials in $N,D,q,k$.
-    For each control word the clean circuit implements the computed
-    QR unitary factor. The norm on the full control and target
-    space is the maximum of the block errors. Reversing the
-    arithmetic erases the scratch exactly. For a fixed integer
-    $m\geq c$, the logarithmic target hypothesis gives
-    $q\leq N^m$, which can be substituted in both polynomial
-    bounds. This is the construction of
-    \cite{MPUSchmidtObstructions2026}.
+    Fixed-point contractions approximate all $q^2=4^t$ entries uniformly
+    (Lemma~\ref{lem:mpu_computed_target_choi_word_circuit}). With $k=\lceil\log_2(1/\varepsilon)\rceil$ choose precisions with
+    exact QR error and scheduled-product error at most $2^{-k-1}$ each; the resources are polynomial in $N,D,q,k$. For each
+    control word the clean circuit implements the computed QR factor, so the error is the largest block error. If
+    $t\leq c\log_2N$, then $q=2^t\leq N^c$. This is the construction of \cite{MPUSchmidtObstructions2026}.
 \end{proof}
 
 \section{Completions and general approximation}
@@ -1856,19 +1558,11 @@ recursion depth.
     Its positive defect $\sqrt{I-E^\dagger E}$ is the diagonal operator
     with entries $\sin(h|i-j|)$ and has operator Schmidt rank $q$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The coefficient matrix of $E$ is the sum of the two rank-one matrices
-    from the cosine difference identity. Its minor on indices $0,1$ has
-    determinant $\sin^2 h>0$.
-    All the angles $h|i-j|$ lie in $[0,\pi/2)$, so their sines are
-    the nonnegative square roots of $1-\cos^2(h(i-j))$.
-    The operator Schmidt rank is the matrix rank of
-    $K_{ij}=\sin(h|i-j|)$. For an interior row index $i$, the row
-    combination $K_{i-1,\cdot}+K_{i+1,\cdot}-2\cos(h)K_{i,\cdot}$ is
-    zero except at coordinate $i$, where it equals $2\sin(h)$. A
-    kernel vector therefore vanishes on the interior. The first and last
-    rows give the endpoint coordinates because $\sin(h(q-1))\ne0$.
+\begin{proof}\leanok
+    The cosine difference identity writes the coefficient matrix of $E$ as two rank-one matrices, with minor
+    $\sin^2 h>0$ on indices $0,1$. As $h|i-j|\in[0,\pi/2)$, the defect has entries $K_{ij}=\sin(h|i-j|)$. For
+    interior $i$, $K_{i-1,\cdot}+K_{i+1,\cdot}-2\cos(h)K_{i,\cdot}$ is $2\sin(h)$ at $i$ and zero elsewhere, so a
+    kernel vector vanishes in the interior and, as $\sin(h(q-1))\ne0$, at the ends.
 \end{proof}
 
 \begin{lemma}[Signed completion of a diagonal cosine]
@@ -1895,29 +1589,16 @@ recursion depth.
     $\sqrt{I-E^\dagger E}$ has operator cut rank $2^m$.
     The same contraction admits a signed unitary completion of bond two.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_sine_defect_full_rank,thm:mpu_diagonal_cosine_signed_completion}
-    For $q=2^m$ and $h=\pi/(2q)$, define
-    $\Theta|i,j\rangle=h(i-j)|i,j\rangle$ on two $m$-qubit blocks.
-    Setting $E=\cos\Theta$, $F=\sin\Theta$, and
-    $U=E\otimes I+iF\otimes X$ with its target at an endpoint gives a
-    unitary. Conjugation of the target by the Hadamard matrix diagonalizes
-    $X$. In this basis, each control multiplies the two target coordinates
-    by the phases for its signed binary weight. The rotations add their
-    angles, so the $2m$ controlled rotations give $U$ exactly.
-    The two target coordinates give two product-operator summands and
-    hence a bond-two open-boundary representation. Exchanging $i$ and $j$
-    changes the sign of the sine and preserves the cosine, giving
-    $\operatorname{tr}(E^\dagger F)=0$. Both factors are nonzero and
-    $\operatorname{tr}X=0$, so $E$ occurs in a Schmidt expansion.
-    The positive defect has Schmidt rank $q$ by
-    Lemma~\ref{thm:mpu_sine_defect_full_rank}.
-    For the signed completion, apply the same construction with the target
-    basis conjugated by $\operatorname{diag}(1,-i)$. This replaces $iX$ by
+    Let $q=2^m$, $h=\pi/(2q)$, $\Theta|i,j\rangle=h(i-j)|i,j\rangle$ on two $m$-qubit blocks, $E=\cos\Theta$, $F=\sin\Theta$, and
+    $U=E\otimes I+iF\otimes X$, the target last. In the Hadamard basis of the target,
+    $U$ is a product of $2m$ controlled rotations, one for
+    each signed binary weight, with bond two. As $\operatorname{tr}X=0$ and, exchanging $i$ and $j$,
+    $\operatorname{tr}(E^\dagger F)=0$, $E$ occurs in a Schmidt expansion, with defect of rank $q$ by
+    Lemma~\ref{thm:mpu_sine_defect_full_rank}. Conjugating the target by $\operatorname{diag}(1,-i)$ replaces $iX$ by
     $\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$ and gives
-    the block matrix of Lemma~\ref{thm:mpu_diagonal_cosine_signed_completion},
-    with the same bond and gate bounds.
+    Lemma~\ref{thm:mpu_diagonal_cosine_signed_completion}.
 \end{proof}
 
 \begin{lemma}[General quasipolynomial approximation]
@@ -1939,16 +1620,11 @@ recursion depth.
     initialized error and exact auxiliary cleanup with this resource
     bound.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_general_exact_polynomial_circuits}
-    Lemma~\ref{thm:mpu_general_exact_polynomial_circuits} in physical dimension two
-    realizes $WJ=JU$ with gate count at most
-    $c(2,D)(D+1)^3(2N)^{\lceil\log_2 D\rceil+6}$ and
-    $O(N\log(D+1))$ auxiliary qubits. At fixed $D$ both are
-    polynomial in $N+1$. The second logarithm in the displayed bound
-    is at least $\log 2$, so a larger $C_D$ bounds these polynomials
-    uniformly in $0<\varepsilon<1$.
+    Lemma~\ref{thm:mpu_general_exact_polynomial_circuits} for qubits realizes $WJ=JU$ with at most
+    $c(2,D)(D+1)^3(2N)^{\lceil\log_2 D\rceil+6}$ gates and $O(N\log(D+1))$ auxiliary qubits. The second logarithm
+    is at least $\log2$, so a larger $C_D$ suffices for all $\varepsilon$.
 \end{proof}
 
 The Fourier approximation argument of \cite[Section~7]{MPUSchmidtObstructions2026}
@@ -1971,16 +1647,11 @@ gives another derivation of the quasipolynomial estimate.
     sites on a line. The constants and polynomial exponent depend
     on the fixed presentation.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu_general_exact_polynomial_circuits}
-    Let $D$ be the virtual dimension of the fixed presentation. The identity on
-    the virtual bond at a cut writes $U_N$ as a sum of $D$ products of a left
-    and a right operator, so its consecutive operator cut ranks are at most
-    $D$. Apply the exact circuit theorem at this length. At fixed $d,D$ its
-    gate count is polynomial and its auxiliary count linear in $N$.
-    The circuit acts on neighboring pairs, so its depth is at most its
-    gate count.
+    The bond identity writes $U_N$ at each cut as a sum of $D$ products, $D$ the bond dimension. So at fixed $d,D$
+    the exact circuit theorem gives polynomially many neighboring gates, which bound the depth, and linearly many
+    auxiliaries.
 \end{proof}
 
 The proof by averaging cap Gram matrices in
@@ -2044,14 +1715,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     matrices containing a positive definite matrix.
 \end{lemma}
 \begin{proof}\leanok
-    The set $\{X\succeq0:\operatorname{Tr}(XQ)=1\}$ is the
-    continuous image of the compact set of density matrices under
-    $Y\mapsto Q^{-1/2}YQ^{-1/2}$; intersect it with the closed affine
-    space $\mathcal C$. The determinant is continuous and real on
-    positive semidefinite matrices, its maximum is strictly positive
-    by comparison with the positive definite matrix, and a
-    positive semidefinite matrix with nonzero determinant is positive
-    definite.
+    The set $\{X\succeq0:\operatorname{Tr}(XQ)=1\}$ is the image of the density matrices under $Y\mapsto
+    Q^{-1/2}YQ^{-1/2}$, hence compact, and $\mathcal C$ is closed. As a positive definite matrix is feasible, the
+    maximal determinant is positive and its matrix positive definite.
 \end{proof}
 
 \begin{definition}[The dimension-normalized dual metric]
@@ -2077,13 +1743,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $X\in\mathcal C$.
 \end{lemma}
 \begin{proof}\leanok
-    Differentiate the determinant polynomial of $I+zP^{-1}H$ and
-    multiply by $\det P$. The positive definite matrices are open
-    within the Hermitian
-    matrices, so both signs of each Hermitian affine direction are
-    feasible near $P$ and the real derivative vanishes.
-    The trace of a product of Hermitian matrices is real, and canceling the nonzero
-    determinant yields the trace identity.
+    Differentiate $\det(P)\det(I+zP^{-1}H)$. Near $P$ both signs of the Hermitian direction $X-P$ keep positivity,
+    so the derivative, a real trace times $\det P\ne0$, vanishes.
 \end{proof}
 
 \begin{lemma}[Algebra of the balanced dual metric]
@@ -2254,8 +1915,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_real_affine_gram_identities}
-    The sandwich formula is read off the entries. The transpose of a positive semidefinite matrix is positive
-    semidefinite, hence so are the sandwiches. For the affine hull use Lemma~\ref{thm:mpu_real_affine_gram_identities}.
+    Read the formula off the entries. As $\rho^T\succeq0$, the sandwiches are positive semidefinite. For the
+    affine hull use Lemma~\ref{thm:mpu_real_affine_gram_identities}.
 \end{proof}
 
 \begin{lemma}[Compatibility of the entire affine hull across intervals]
@@ -2269,9 +1930,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_density_transfer_concatenation}
-    By Lemma~\ref{thm:mpu_density_transfer_concatenation} the transfer sends $P_F(\rho)$ to
-    $P_{FA}(\rho\otimes\sigma)$, and $\rho\otimes\sigma$ is a density matrix. An affine map sends the affine
-    hull of a set into that of its image.
+    By Lemma~\ref{thm:mpu_density_transfer_concatenation} the affine transfer sends $P_F(\rho)$ to
+    $P_{FA}(\rho\otimes\sigma)$, and $\rho\otimes\sigma$ is a density matrix.
 \end{proof}
 
 \begin{definition}[A vectorized weighted interval]
@@ -2340,8 +2000,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_affine_gram_balancing,thm:mpu_affine_interval_isometry,thm:mpu_prefix_gram_positivity}
-    Balance both affine spaces by Lemma~\ref{thm:mpu_affine_gram_balancing}, and apply
-    Lemma~\ref{thm:mpu_affine_interval_isometry} to the metric of the earlier cut and the dual metric of the later one.
+    Balance both spaces by Lemma~\ref{thm:mpu_affine_gram_balancing}; apply
+    Lemma~\ref{thm:mpu_affine_interval_isometry} to the earlier metric and the later dual metric.
 \end{proof}
 
 \begin{definition}[Prefix and suffix Grams at a finite cut]
@@ -2396,10 +2056,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_global_cap_gram_normalization}
-    Up to transposition, the unnormalized Gram matrices are the frame operators of the suffix
-    columns and of the prefix rows, and a finite frame operator is positive definite
-    precisely when its vectors span. Scale by the reciprocal input
-    dimension and apply Lemma~\ref{thm:mpu_global_cap_gram_normalization}.
+    Up to transposition and scaling the Gram matrices are frame operators, of suffix columns and prefix rows,
+    positive definite exactly when these span. Use Lemma~\ref{thm:mpu_global_cap_gram_normalization}.
 \end{proof}
 
 \begin{definition}[The two cuts of a three-part factorization]
@@ -2491,10 +2149,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     grouped at their respective cuts.
 \end{lemma}
 \begin{proof}\leanok
-    The rank of a product is at most that of each factor, which is at most $r$, so all are $r$; this
-    gives the two spans at both cuts.
-    Matrix multiplication gives the coefficient factorization,
-    and associativity the equality of regrouped coefficients.
+    The rank $r$ of the product is at most that of each factor, hence equal to it, which gives the spans at both
+    cuts. Regrouping is associativity of the matrix product.
 \end{proof}
 
 \begin{lemma}[Balanced interval isometries from minimal cut ranks]
@@ -2563,10 +2219,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_density_gram_separation}
-    Closing the scalar bonds gives $K(I,I)=U^\dagger U$, and the
-    trace pairing gives the scalar Gram identity for
-    every $\rho$. A density matrix realizes $I$
-    in the physical Gram set, whose affine hull is then $\{I\}$.
+    Closing the scalar bonds gives $K(I,I)=U^\dagger U=I$, so $P_F(\rho)=\operatorname{Tr}(\rho)I$ by the trace
+    pairing. A density matrix gives $I$.
 \end{proof}
 
 \begin{definition}[Normalized joining contraction]
@@ -2644,11 +2298,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     member of the last cut space.
 \end{lemma}
 \begin{proof}\leanok
-    Separate the sites before,
-    at, and after the new letter. Slices take coefficient columns
-    to coefficient columns, hence preserve their spans.
-    A nonzero coefficient gives a nonzero entry at every cut, and
-    each endpoint matrix has one row or one column.
+    Separate the sites before, at, and after the new letter: slices take coefficient columns to coefficient
+    columns, so spans are preserved. A nonzero coefficient is an entry at every cut, and endpoint matrices have
+    one row or column.
 \end{proof}
 
 \begin{definition}[Numbering the sites at a physical cut]
@@ -2690,10 +2342,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     the original coefficients, including their normalization and phase.
 \end{lemma}
 \begin{proof}\leanok
-    Fix the endpoint bases and choose bases
-    at the other cuts; composition of the evaluation maps gives
-    the product formula. At the initial cut evaluation is the row
-    selecting the zero coordinate; at the last cut its selected
+    With the endpoint bases $1$ and $\psi$ and any bases at the inner cuts, composing the evaluation maps gives the
+    product formula. At the initial cut evaluation is the row selecting the zero coordinate; at the last cut its zero
     column evaluates $\psi$.
 \end{proof}
 
@@ -2721,10 +2371,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     with the exact minimal open-boundary representation.
 \end{lemma}
 \begin{proof}\leanok
-    Basis reconstruction gives the factorization. The basis evaluation
-    map is injective and the coefficient columns span the cut space, so
-    both ranks are $r_k$. Composition with a coordinate
-    slice gives the site identities and the endpoint normalizations.
+    Basis reconstruction gives the factorization. Basis evaluation is injective and the coefficient columns span,
+    so both ranks are $r_k$. Slices give the site identities and endpoint normalizations.
 \end{proof}
 
 \begin{lemma}[Products in padded bond coordinates]
@@ -2789,8 +2437,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     initial component.
 \end{lemma}
 \begin{proof}\leanok
-    The normalized contraction has vectorized norm one, so the bond
-    reset is a partial isometry by Lemma~\ref{thm:mpu_normalized_row_reset}; read its action off the first column of the dilation.
+    The normalized contraction has vectorized norm one, so the bond reset is a partial isometry
+    (Lemma~\ref{thm:mpu_normalized_row_reset}), given by the first column of the dilation.
 \end{proof}
 
 \begin{definition}[The attenuation of an inverse-rank amplitude]
@@ -2890,10 +2538,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The minimal cut factors give the original unitary with its
-    configurations relabelled, so their operator is
-    isometric, and they span. Choose endpoint-compatible bases and apply
-    Lemma~\ref{thm:mpu_simultaneous_balanced_cut_metrics}.
+    The minimal cut factors span and give the relabelled unitary, an isometry. Choose endpoint-compatible bases
+    and apply Lemma~\ref{thm:mpu_simultaneous_balanced_cut_metrics}.
 \end{proof}
 
 \begin{lemma}[Dimensions of encoded bond registers]
@@ -2909,10 +2555,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     two sites for pair-gate synthesis.
 \end{lemma}
 \begin{proof}\leanok
-    The ceiling logarithm gives both dimension inequalities.
-    Embed the finite basis by cardinality and interchange its
-    zero image with the all-zero configuration. The flag bounds multiply, and the two-site exceptional packet also fits
-    the displayed estimate.
+    The ceiling logarithm gives $r\leq d^q\leq dr$. Embed the basis and exchange its zero image with the all-zero
+    configuration. The product $d\cdot dr\cdot ds=d^3rs$ also covers the two-site exceptional packet.
 \end{proof}
 
 \begin{definition}[Intervals in minimal cut coordinates]
@@ -2938,12 +2582,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $A_{j,l}=A_{j,k}A_{k,l}$, with physical configurations concatenated.
 \end{lemma}
 \begin{proof}\leanok
-    Prefix and suffix restrictions give the interval factorization
-    in the minimal cut bases, and physical reindexing preserves the
-    affine Gram spaces. Their transfer identity, for the
-    one family of balanced cut metrics, makes every weighted
-    interval an isometry. Composition follows by successive
-    restrictions of a basis vector.
+    Prefix and suffix restrictions factor the intervals in the minimal cut bases, and compose. The transfer
+    identity of the affine Gram spaces makes the intervals, weighted by balanced metrics, isometries.
 \end{proof}
 
 \begin{definition}[Physical dilation of a joining contraction]
@@ -2972,10 +2612,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     flags reset.
 \end{lemma}
 \begin{proof}\leanok
-    The normalized contraction row has norm one, so its partial-isometry
-    dilation is unitary, and its first branch contracts
-    the two joining indices. By Lemma~\ref{thm:mpu_balanced_merger_success_amplitude} the success probability is constant, and
-    Lemma~\ref{thm:mpu_exact_uniform_merging} erases both binary flags.
+    The normalized contraction row has norm one, so it is the first branch of a unitary dilation. The success
+    probability is constant (Lemma~\ref{thm:mpu_balanced_merger_success_amplitude}), and
+    Lemma~\ref{thm:mpu_exact_uniform_merging} erases both flags.
 \end{proof}
 
 \begin{definition}[A finite bond-dilation packet]
@@ -2999,9 +2638,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $12(2d^3r^2)^5$.
 \end{lemma}
 \begin{proof}\leanok
-    Choose a cardinality embedding, exchange the prescribed reset
-    vector with zero, extend the encoded logical unitary to the
-    packet, and apply quantitative unitary synthesis.
+    Embed the basis, exchange the reset vector with zero, extend the encoded unitary to the packet, and apply
+    quantitative unitary synthesis.
 \end{proof}
 
 \begin{lemma}[Selected flags with one common scratch pool]
@@ -3028,10 +2666,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     unrestricted.
 \end{lemma}
 \begin{proof}\leanok
-    Compute the reversible zero conjunction of the selected flags in
-    the first $a$ scratch sites, apply its phase, and reverse it.
-    Every unused scratch coordinate is unchanged. The empty case
-    is the scalar unitary $-I$.
+    Compute the zero conjunction of the flags in the first $a$ scratch sites, apply its phase, and reverse. For
+    $a=0$ the operator is $-I$.
 \end{proof}
 
 \begin{definition}[Attenuation on one physical qudit]
@@ -3054,9 +2690,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $t=r\sin(\pi/(4\ell_r+2))$ satisfies the required inequality.
 \end{lemma}
 \begin{proof}\leanok
-    Extend the binary rotation by the identity; its first
-    column gives the amplitudes. A one-site unitary needs no two-site gate. The bound on the amplification rounds makes
-    the prescribed angle admissible.
+    Extend the binary rotation by the identity; its first column gives the amplitudes. One-site unitaries cost
+    nothing, and the bound on the rounds gives $t^2\leq1$.
 \end{proof}
 
 \begin{definition}[Registers indexed by internal physical cuts]
@@ -3118,12 +2753,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     at most $d^4D^2$ and its gate count is at most $38(d^4D^2)^6$.
 \end{lemma}
 \begin{proof}\leanok
-    The product encoding is injective and maps the specified reset
-    labels and flags to zero. Extend the encoded full logical unitary,
-    including the identity on the attenuation qudit, to the whole
-    packet. Quantitative synthesis uses at most
-    $12(d^{2q+2})^5\leq38(d^{2q+2})^6$ gates, and the register-capacity
-    estimate gives the stated gate bound.
+    The product encoding is injective, with reset labels and flags at zero. Extend the encoded unitary to the
+    packet. Synthesis takes at most $12(d^{2q+2})^5\leq38(d^{2q+2})^6$ gates, and $d^{2q+2}\leq d^4D^2$.
 \end{proof}
 
 \begin{definition}[Separate leaf bond encodings]
@@ -3150,12 +2781,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $38(d^4D^2)^6$. The assertion also covers $q=0$.
 \end{lemma}
 \begin{proof}\leanok
-    Encode the orthonormal output columns, extend them to a full
-    logical unitary with the prescribed initialized input columns, and then
-    along the one-scratch-qudit inclusion.
-    On a packet of dimension $m$ the synthesis
-    uses at most $12m^5\leq38m^6$ gates. The clean identity on all inputs
-    ensures cleanup of adjoint calls too.
+    Extend the encoded orthonormal output columns to a logical unitary, then along the one-scratch inclusion, with
+    at most $12m^5\leq38m^6$ gates in packet dimension $m$. The clean identity on all inputs covers adjoint calls.
 \end{proof}
 
 \begin{lemma}[Exact amplification with reused workspace]
@@ -3178,15 +2805,12 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     cleanly along $J$, so its adjoint may use the same workspace.
 \end{lemma}
 \begin{proof}\leanok
-    Ambient unitarity and the clean identity imply full logical
-    unitarity of $Z$, hence cleanup of the inverse child call. With the reflections
-    $R_E=I-2EE^\dagger$ and $R_P=I-2P$, the amplified circuit is, up to the scalar phase $(-1)^\ell$, a one-site unitary of no cost,
+    As $Z$ is unitary on the logical space, its inverse call is clean. With $R_E=I-2EE^\dagger$ and $R_P=I-2P$ the amplified
+    circuit is, up to the phase $(-1)^\ell$,
     \begin{tnmath}
         \[ \circuit{ & Z : left=/ & \{ R_P & Z^\dagger & R_E & Z \}^{\ell} & }. \]
     \end{tnmath}
-    Products and
-    powers preserve the clean identity. The exact subspace-amplification formula gives
-    the normalized successful columns with their phase.
+    Exact subspace amplification gives the normalized successful columns with their phase.
 \end{proof}
 
 \begin{lemma}[Clean placement into a larger shared pool]
@@ -3201,9 +2825,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     neighbouring sites.
 \end{lemma}
 \begin{proof}\leanok
-    In the columns with zero scratch, the placed matrix identity is the
-    local clean identity tensored with the identity on every unused site.
-    Injective site placement gives the routing bound.
+    On zero scratch the placed matrix is the local clean identity tensored with an identity. Injective placement
+    gives the routing bound.
 \end{proof}
 
 \begin{lemma}[An explicit logarithmic branching exponent]
@@ -3244,10 +2867,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     original unitary, entry by entry, including its complex phase.
 \end{lemma}
 \begin{proof}\leanok
-    The empty prefix has Gram equal to its input trace, and at the final
-    cut global unitarity gives the same, so the affine hulls are $\{I\}$.
-    Minimal-coordinate reconstruction identifies the complete interval
-    with the original matrix, and identity endpoint weights preserve it.
+    The Gram of the empty prefix, and by unitarity that of the last cut, is the input trace, so both hulls are
+    $\{I\}$. The complete interval is the original matrix, which identity endpoint weights preserve.
 \end{proof}
 
 \begin{lemma}[The source transpose convention for a balanced metric]
@@ -3300,12 +2921,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     neighboring bond register is borrowed at an endpoint.
 \end{lemma}
 \begin{proof}\leanok
-    Separate physical sites, bond sites, and flags. The two boundary
-    sides at a joining cut are different registers, and its flags belong
-    to neither child; this gives the disjointness and
-    the union. The leaf placement has the same range.
-    Disjoint supports commute, and the partition of
-    interior auxiliary sites gives the last equivalence.
+    The children have different registers at their common cut, and its flags belong to neither. This gives
+    disjointness, union, commutation and the partition of interior auxiliary sites. Leaf placement has the
+    interval support as range.
 \end{proof}
 
 \begin{definition}[Bond encodings at the endpoint cuts]
@@ -3329,9 +2947,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     the unique empty configuration.
 \end{lemma}
 \begin{proof}\leanok
-    The operator coefficient tensor is nonzero, so the empty and complete cuts have rank one. The other cut ranks fit the
-    ceiling-logarithmic capacity; embed the bases and exchange
-    the image of the zero label with physical zero.
+    The operator is nonzero, so the empty and complete cuts have rank one. Other ranks fit the ceiling-logarithmic
+    capacity; embed the bases, with label zero at zero.
 \end{proof}
 
 \begin{definition}[The balanced interval tree]
@@ -3362,10 +2979,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     including lengths which are not powers of two.
 \end{lemma}
 \begin{proof}\leanok
-    Strong induction on the interval length constructs its two
-    strictly shorter nonempty children; concatenate their site and
-    cut ranges. The larger child has ceiling logarithm one less
-    than the parent, which proves the height formula.
+    Induct on the length with two shorter nonempty children. The ceiling logarithm of the larger child is one less
+    than the parent's.
 \end{proof}
 
 \begin{definition}[The gate count on the interval tree]
@@ -3398,10 +3013,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     with child multiplier $2D+1$ and additive term $C$.
 \end{lemma}
 \begin{proof}\leanok
-    Each node has cost at most $(2D+1)(T_1+T_2)+C$, so the
-    invariant $T+C\leq(K+C)(4D+2)^h$ passes from children to parent. The height of the midpoint tree is
-    $\lceil\log_2N\rceil$, and the ceiling-logarithmic power comparison
-    gives the polynomial bound.
+    A node costs at most $(2D+1)(T_1+T_2)+C$, so $T+C\leq(K+C)(4D+2)^h$ passes to parents. The midpoint tree has
+    $h=\lceil\log_2N\rceil$, and $(4D+2)^h\leq(2N)^{\lceil\log_2(4D+2)\rceil}$.
 \end{proof}
 
 \begin{definition}[Weighted single-site intervals]
@@ -3431,12 +3044,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     $38\bigl(d^{2+q_-+q_+}\bigr)^6$.
 \end{lemma}
 \begin{proof}\leanok
-    Normalized bases at the two endpoint cuts fix the
-    balanced metrics and all interval isometries.
-    Reindex each one-site interval, extend its isometry to a
-    unitary on the padded packet, and apply exact unitary synthesis
-    with one initialized workspace qudit. Endpoint bond labels use
-    zero-site registers.
+    Normalized endpoint bases fix metrics and interval isometries. Extend each one-site isometry to a unitary on
+    the padded packet and synthesize it exactly with one initialized workspace qudit.
 \end{proof}
 
 \begin{definition}[Leaf placement in a common workspace]
@@ -3466,12 +3075,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     flag, and workspace qudits.
 \end{lemma}
 \begin{proof}\leanok
-    Place the local circuit by the two site embeddings
-    (Lemma~\ref{thm:mpu_clean_circuit_placement}). A local
-    gate uses at most $2n_{\mathrm{tot}}$ gates after routing, and
-    the local packet has
-    dimension at most $d^4D^2$. The minimal cut ranks are positive, so
-    $D>0$, and $N\geq2$ provides the common workspace site.
+    Place the local circuits (Lemma~\ref{thm:mpu_clean_circuit_placement}). A routed local gate takes at most
+    $2n_{\mathrm{tot}}$ gates, and the packet has dimension at most $d^4D^2$, with $D>0$ as cut ranks are
+    positive. As $N\geq2$, there is a workspace site.
 \end{proof}
 
 \begin{definition}[One-site padding]
@@ -3540,18 +3146,9 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below.
     packet, including on padded logical states.
 \end{lemma}
 \begin{proof}\leanok
-    On the
-    prescribed product basis, the successful branch of the bond dilation and the attenuation rotation is
-    $\sin(\pi/(4\ell+2))$ times the encoded normalized parent, whose
-    isometry identity gives the constant squared success amplitude.
-    Both reflections test the selected initialized
-    flags in the common workspace. Exact amplification gives the parent
-    columns with their phase, and the clean identities on all inputs
-    justify every inverse child call.
-    The preparation acts only on the joining packet. Conjugation of the
-    initialized reflection by it and by the child
-    unitaries, products and powers stay in
-    the claimed logical support.
+    On the product basis the successful branch is $\sin(\pi/(4\ell+2))$ times the encoded normalized parent, an isometry, so
+    exact amplification gives its columns with their phase. The reflections test the initialized flags. The clean identities
+    hold on all inputs, hence for inverse child calls.
 \end{proof}
 
 The following lemmas identify the child columns of this induction step with the intervals of an MPU.
@@ -3579,11 +3176,8 @@ The following lemmas identify the child columns of this induction step with the 
     for zero is equivalent to testing the original logical support.
 \end{lemma}
 \begin{proof}\leanok
-    Each support lies in the image of the auxiliary-site
-    injection; inject it into the full auxiliary register and compare
-    cardinalities. A finite enumeration carried through the logical
-    coordinate equivalence gives the site selection and its
-    zero-test identity.
+    Each support embeds in the full register by the auxiliary-site injection, which bounds its cardinality. Its
+    enumeration gives the selection and the zero test.
 \end{proof}
 
 \begin{definition}[Joint configurations for disjoint child intervals]
@@ -3654,13 +3248,9 @@ The following lemmas identify the child columns of this induction step with the 
     $d$, of degree at most sixteen.
 \end{lemma}
 \begin{proof}\leanok
-    The joining packet has dimension at most $d^4D^2$,
-    $q\leq D$, and $K_d$ is monotone, which gives the uniform reflection
-    bound. The allocation gives $A\leq2N(q+1)$ and $g\leq5N(q+1)$.
-    Thus every node overhead is at most a coefficient depending only
-    on $d,D$ times $\bigl(N(q+1)\bigr)^3$; insert this
-    in the balanced-tree recurrence and use
-    $\lceil\log_2(4D+2)\rceil\leq\lceil\log_2D\rceil+3$.
+    The packet has dimension at most $d^4D^2$, $q\leq D$, and $K_d$ is monotone, which bounds the reflections. As
+    $A\leq2N(q+1)$ and $g\leq5N(q+1)$, node overheads are at most $\bigl(N(q+1)\bigr)^3$ times a coefficient in
+    $d,D$. Insert this in the tree recurrence, with $\lceil\log_2(4D+2)\rceil\leq\lceil\log_2D\rceil+3$.
 \end{proof}
 
 \begin{lemma}[Exact amplification preserves interval support]
@@ -3707,11 +3297,8 @@ The following lemmas identify the child columns of this induction step with the 
     the prescribed interval supports.
 \end{lemma}
 \begin{proof}\leanok
-    The physical and the two boundary registers give the
-    encoded coordinates back. The two boundary embeddings have disjoint
-    images, and the remaining auxiliary entries are zero.
-    The interval supports give the enumeration and
-    disjointness statements.
+    The physical and boundary registers recover the encoded coordinates. Boundary embeddings have disjoint images,
+    and other auxiliary entries are zero. The interval supports give the rest.
 \end{proof}
 
 \begin{definition}[Physical configurations split at the joining cut]
@@ -3738,12 +3325,9 @@ The following lemmas identify the child columns of this induction step with the 
     all its joining parents are isometries simultaneously.
 \end{lemma}
 \begin{proof}\leanok
-    The normalized bond reset cancels the two weighted metrics at
-    the common cut (Lemma~\ref{thm:mpu_balanced_merger_success_amplitude}), and the minimal interval
-    factors multiply to the parent factor. Relabel its physical coordinates
-    by the two children and apply the
-    weighted-interval isometry identity. The simultaneous normalized
-    metric family follows from global unitarity.
+    The normalized reset cancels the two metrics at the common cut
+    (Lemma~\ref{thm:mpu_balanced_merger_success_amplitude}), and interval factors multiply. Apply the
+    weighted-interval isometry identity; global unitarity gives the simultaneous metrics.
 \end{proof}
 
 \begin{definition}[Placed basis encodings with spectators]
@@ -3765,10 +3349,8 @@ The following lemmas identify the child columns of this induction step with the 
     with output map $V\otimes W\otimes I$ for every spectator encoding.
 \end{lemma}
 \begin{proof}\leanok
-    Support gives local matrices. Relabelled
-    by a child packet and its complement, the global identity is
-    the local one tensored with an identity; a fixed diagonal spectator
-    entry recovers the local identity. Apply Lemma~\ref{thm:mpu_joint_child_columns}.
+    In suitable coordinates the global identity is the local one tensored with an identity; a diagonal spectator
+    entry recovers it. Apply Lemma~\ref{thm:mpu_joint_child_columns}.
 \end{proof}
 
 \begin{lemma}[Coordinate regrouping has additive circuit cost]
@@ -3784,11 +3366,8 @@ The following lemmas identify the child columns of this induction step with the 
     this conjugation costs at most $K+4(n+A)^2$.
 \end{lemma}
 \begin{proof}\leanok
-    The permutation factors into at most $n$ transpositions,
-    each routed with at most $2n$ neighboring swaps. The
-    permutation circuit and its adjoint on the two sides of the
-    original circuit change only logical
-    coordinates and fix each initialized workspace site.
+    The permutation is a product of at most $n$ transpositions, each of at most $2n$ neighboring swaps, and fixes
+    the initialized workspace.
 \end{proof}
 
 \begin{definition}[Weighted interval columns]
@@ -3848,11 +3427,8 @@ The following lemmas identify the child columns of this induction step with the 
     preserves these identities.
 \end{lemma}
 \begin{proof}\leanok
-    Induction on the interval partition: the leaves use the
-    single-site circuits, and each node the merging rule
-    on the two child implementations, whose endpoint cuts
-    coincide. The gate bound is the
-    tree recursion.
+    Induct on the partition: leaves use the single-site circuits, nodes the merging rule at the common cut. The
+    gate bound is the tree recursion.
 \end{proof}
 
 \begin{definition}[The ordered joining packet]
@@ -3875,10 +3451,8 @@ The following lemmas identify the child columns of this induction step with the 
     to these sites in this order.
 \end{lemma}
 \begin{proof}\leanok
-    The allocated bond and flag sites are disjoint, so their
-    enumerations give the packet inclusion. Extend the correspondence
-    between the final packet and the joining packet
-    to a permutation of the finite site set.
+    Bond and flag sites are disjoint, so their enumerations give the inclusion, which extends to a permutation of
+    all sites.
 \end{proof}
 
 \begin{definition}[Prefix of a product-compatible basis encoding]
@@ -3901,9 +3475,8 @@ The following lemmas identify the child columns of this induction step with the 
     prescribed suffix is the full encoding.
 \end{lemma}
 \begin{proof}\leanok
-    Configurations with equal prefix and the same fixed suffix are equal, and the full encoding is injective.
-    Restriction to the two
-    coordinate blocks proves the product identity.
+    For a fixed bond label the suffix is fixed, so the prefix determines the full configuration, and the full encoding is
+    injective. Restrict to the two coordinate blocks for the product.
 \end{proof}
 
 \begin{definition}[Joint output coordinates of adjacent intervals]
@@ -3956,12 +3529,8 @@ The following lemmas identify the child columns of this induction step with the 
     arbitrary.
 \end{lemma}
 \begin{proof}\leanok
-    The packet coordinate bijection fixes the physical and
-    boundary sites; carry the input and output basis inclusions and the weighted single-site map
-    through it. Reindexing
-    the local operator commutes with its placement in the logical
-    register, so the local columns give the interval
-    columns.
+    The packet bijection fixes physical and boundary sites, and reindexing commutes with placement, so the local
+    weighted columns give the interval columns.
 \end{proof}
 
 \begin{definition}[Physical inclusions at the root]
@@ -3990,13 +3559,8 @@ The following lemmas identify the child columns of this induction step with the 
     where $J$ initializes every logical auxiliary and scratch qudit.
 \end{lemma}
 \begin{proof}\leanok
-    The full packet contains every logical site, so its outside
-    configuration is unique, and both endpoint bond registers have width
-    zero. The endpoint Gram spaces and normalized bases make
-    the full weighted interval equal to $U$, and the two root basis
-    inclusions become the physical inclusion with logical
-    auxiliaries zero. Compose this column identity with the
-    clean-workspace identity.
+    The packet contains every logical site, endpoint bond registers have width zero, and with the endpoint metrics
+    and bases the weighted interval is $U$. Compose its column identity with the clean-workspace identity.
 \end{proof}
 
 \begin{definition}[Complete circuit registers]
@@ -4072,9 +3636,7 @@ The following lemmas identify the child columns of this induction step with the 
     joining-packet code. The prefix encoding is injective.
 \end{lemma}
 \begin{proof}\leanok
-    In the ordered joining packet and its complementary site bijection
-    no prefix site depends on the joining labels, so the prefix factor of the injective
-    joint output code is injective.
+    No prefix site depends on the joining labels, so the prefix factor of the injective joint code is injective.
 \end{proof}
 
 \begin{lemma}[The encoded merger in original coordinates]
@@ -4089,10 +3651,8 @@ The following lemmas identify the child columns of this induction step with the 
     neighboring-pair gates, where $g$ is the complete logical and scratch site count.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugate both child circuits into the suffix coordinates, apply the supported
-    encoded merger, and conjugate back.
-    The site permutation fixes the scratch pool and carries the
-    initialized columns to the permuted coordinates.
+    Conjugate both children into suffix coordinates, apply the supported encoded merger, and return. The
+    permutation fixes the scratch pool.
 \end{proof}
 
 \begin{lemma}[Complete merger gate bound]
@@ -4109,9 +3669,8 @@ The following lemmas identify the child columns of this induction step with the 
     The quadratic routing reserve is included in $M$.
 \end{lemma}
 \begin{proof}\leanok
-    Bound the joining preparation by the common packet bound, both reflections
-    by $F$, and the amplification rounds by $r\leq D$.
-    The node reserve absorbs the three conjugations.
+    Bound the preparation by the common packet bound $M_0$, both reflections by $F$, the rounds by $r\leq D$; the reserve
+    $M-M_0$ absorbs the conjugations.
 \end{proof}
 
 \begin{definition}[Joining with arbitrary spectator states]
@@ -4167,9 +3726,7 @@ The following lemmas identify the child columns of this induction step with the 
     configurations outside the selected flags.
 \end{lemma}
 \begin{proof}\leanok
-    A configuration lies in the pulled-back image if and only if its image under
-    the site bijection lies in the original one, that is, if the reindexed
-    selected sites are zero.
+    A configuration lies in the pulled-back image exactly when its reindexed selected sites are zero.
 \end{proof}
 
 \begin{definition}[Child and parent inputs]
@@ -4193,10 +3750,8 @@ The following lemmas identify the child columns of this induction step with the 
     child columns.
 \end{lemma}
 \begin{proof}\leanok
-    The parent support is the union of the two child supports and the joining
-    flags, whose complement gives the remaining-site bijection. Evaluate the two
-    input configurations on these disjoint sets and compose the supported child
-    identities with the resulting initialized inclusion.
+    Child supports, joining flags and the remaining sites are disjoint. Evaluate both inputs on them and compose
+    the supported child identities with the initialized inclusion.
 \end{proof}
 
 \begin{lemma}[Joining reset gives the parent output]
@@ -4209,9 +3764,8 @@ The following lemmas identify the child columns of this induction step with the 
     outputs and reindexing the arbitrary remaining configuration.
 \end{lemma}
 \begin{proof}\leanok
-    The reset code makes both shared bond configurations zero, and the flags are
-    initialized to zero. On the outer labels and the outside configuration the two inclusions
-    agree.
+    The reset code makes both shared bond configurations zero, and the flags start at zero. Elsewhere the
+    inclusions agree.
 \end{proof}
 
 \begin{lemma}[Operator cut ranks of ordinary MPOs]
@@ -4224,12 +3778,11 @@ The following lemmas identify the child columns of this induction step with the 
     $\chi$.
 \end{lemma}
 \begin{proof}\leanok
-    A cut through the ring opens two virtual bonds, a cut through an open chain one:
+    A cut opens two virtual bonds of a ring and one of a chain:
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A & A & \cdots & A \\ \chi : cut \on (3.5,1) \\ \chi : cut \on (6.5,1) }, \qquad \tn{ l : matrix, red, left=none & A & \cdots & A & A & \cdots & A & r : matrix, red, right=none \\ \chi : cut \on (4.5,1) }. \]
     \end{tnmath}
-    The rank of the cut matrix is at most the dimension of this intermediate
-    space. For an MPO, take the matrix-product tensor of its paired letters.
+    The rank is at most their dimension. An MPO is the matrix-product tensor of its paired letters.
 \end{proof}
 
 \begin{lemma}[Reindexing and cancellation of exact columns]
@@ -4242,8 +3795,8 @@ The following lemmas identify the child columns of this induction step with the 
     also determines the logical columns from its ambient columns.
 \end{lemma}
 \begin{proof}\leanok
-    Input reindexing passes through the joining finite sum. To recover the logical columns, multiply the
-    ambient identity by the adjoint of the initialized inclusion.
+    Input reindexing passes through the joining sum. The adjoint inclusion, applied to the ambient identity, gives
+    the logical columns.
 \end{proof}
 
 \begin{lemma}[The reset label in the output inclusion]
@@ -4297,10 +3850,8 @@ The following lemmas identify the child columns of this induction step with the 
     its entire suffix range also lies in the reindexed parent support.
 \end{lemma}
 \begin{proof}\leanok
-    At the joining cut the parent support splits into the child supports and the flags
-    (Lemma~\ref{thm:mpu_interval_register_support}). The selected
-    sites are the parent auxiliaries, and the suffix range is the image
-    of the joining packet.
+    The parent support splits into child supports and flags (Lemma~\ref{thm:mpu_interval_register_support}).
+    Selected sites are parent auxiliaries, and the suffix range is the joining packet.
 \end{proof}
 
 \begin{lemma}[Joint child columns in the derived encoded coordinates]
@@ -4313,9 +3864,8 @@ The following lemmas identify the child columns of this induction step with the 
     of arbitrary spectator identity factors.
 \end{lemma}
 \begin{proof}\leanok
-    Compose the basis inclusions and apply
-    the normalized joining contraction before reindexing the input; the finite
-    sum is unchanged, and the spectator identity preserves the isometry.
+    Contract before reindexing the input; the finite sum is unchanged, and spectator identities preserve the
+    isometry.
 \end{proof}
 
 \begin{lemma}[The encoded contraction gives the parent columns]
@@ -4330,10 +3880,8 @@ The following lemmas identify the child columns of this induction step with the 
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_column_coordinate_transport,thm:mpu_joining_reset_columns,thm:mpu_actual_parent_isometry}
-    Cancel the input-coordinate
-    bijection; the normalized joining identity gives the weighted parent tensor, and
-    Lemma~\ref{thm:mpu_actual_output_reset} identifies the reset output inclusion with
-    the parent inclusion.
+    Cancel the input bijection; the normalized joining identity gives the weighted parent tensor, and
+    Lemma~\ref{thm:mpu_actual_output_reset} the output inclusion.
 \end{proof}
 
 \begin{lemma}[Joint initialized columns determine the parent invariant]
@@ -4368,10 +3916,9 @@ The following lemmas identify the child columns of this induction step with the 
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_permuted_encoded_merger,thm:mpu_actual_merging_support,thm:mpu_encoded_joint_columns,thm:mpu_encoded_actual_parent_columns,thm:mpu_parent_invariant_from_joint_columns,thm:mpu_uniform_numeric_resources}
-    The minimal intervals determine the shared cut encoding, product coordinates, selected initialized
-    sites, and normalized parent isometry.
-    Amplify exactly in these coordinates and return to the original
-    site order; Lemmas~\ref{thm:mpu_encoded_actual_parent_columns} and~\ref{thm:mpu_parent_invariant_from_joint_columns} give the parent columns, and
+    The minimal intervals determine shared encoding, product coordinates, initialized sites and parent isometry.
+    Amplify exactly in these coordinates; Lemmas~\ref{thm:mpu_encoded_actual_parent_columns}
+    and~\ref{thm:mpu_parent_invariant_from_joint_columns} give the parent columns,
     Lemma~\ref{thm:mpu_actual_merger_resources} the gate count.
 \end{proof}
 
@@ -4391,9 +3938,9 @@ The following lemmas identify the child columns of this induction step with the 
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpu_actual_leaf_columns,thm:mpu_actual_minimal_interval_merger,thm:mpu_actual_interval_recursion,thm:mpu_actual_root_columns,thm:mpu_uniform_numeric_resources}
-    The unitary $U$ determines the minimal representation, normalized metrics, and leaf
-    circuits. Apply the interval merger along the midpoint tree, count with the uniform
-    resource estimate, and identify the root columns with $U$.
+    Merge the leaf circuits along the midpoint tree (Lemma~\ref{thm:mpu_actual_minimal_interval_merger}); count
+    with Lemma~\ref{thm:mpu_uniform_numeric_resources}, and identify the root columns by
+    Lemma~\ref{thm:mpu_actual_root_columns}.
 \end{proof}
 
 \begin{lemma}[Exact circuits for arbitrary MPUs]
@@ -4430,63 +3977,35 @@ The following lemmas identify the child columns of this induction step with the 
         thm:mpu_explicit_exact_bounded_cut_circuit, thm:mpu_actual_root_columns,
         thm:mpu_single_site_complete, thm:mpu_complete_register,
         thm:mpu_periodic_operator_cut_rank}
-    The circuit is assembled along a balanced binary tree of intervals. For each
-    interval we choose metrics on its two bond spaces that turn its tensor into an
-    isometry. Joining two intervals then succeeds with an amplitude bounded below
-    in terms of $D$ alone, and exact amplification makes it succeed with
-    certainty. The depth of the tree is $O(\log N)$ and each level multiplies the
-    cost by a factor depending only on $D$, which gives the polynomial bound.
+    Along a balanced binary tree of intervals, metrics on the bonds make the interval tensors isometries, and exact
+    amplification makes each joining certain.
 
-    \emph{Metrics at the cuts.} In a minimal open-boundary MPO representation with cut dimensions
-    $r_j\leq D$ and $r_0=r_N=1$, let $f_{\mathbf a,\mathbf b}$ be
-    its prefix rows at cut $j$. For each prefix density matrix $\rho$,
-    define
+    \emph{Metrics.} In a minimal open-boundary representation with cut dimensions $r_j\leq D$ and prefix rows
+    $f_{\mathbf a,\mathbf b}$ at cut $j$, put for prefix density matrices $\rho$
     \begin{tnmath}
-        \[ P_j(\rho) = \tn[trace=y]{ \bar f \\ f \\ \rho }. \]
+        \[ P_j(\rho) = \tn[trace=y]{ \bar f \\ f \\ \rho } \]
     \end{tnmath}
-    These are positive semidefinite. The maximally mixed prefix Gram
-    is positive definite by minimality, as is the maximally mixed
-    suffix Gram $\overline Q_j$. Global unitarity gives
-    $\operatorname{Tr}(P_j(\rho)\overline Q_j)=1$.
-    Applying determinant balancing to the real affine hull $\mathcal C_j$ of all
-    prefix Grams yields $P_j^*>0$ and
-    $Q_j^*=(P_j^*)^{-1}/r_j$ normalizing every element of
-    $\mathcal C_j$. At the endpoint cuts the affine space is $\{1\}$,
-    so both metrics are one.
+    and let $\mathcal C_j$ be the real affine hull of the $P_j(\rho)$. By minimality and unitarity the maximally mixed suffix
+    Gram $\overline Q_j>0$ has $\operatorname{Tr}(P_j(\rho)\overline Q_j)=1$. So determinant balancing gives $P_j^*>0$ such
+    that $Q_j^*=(P_j^*)^{-1}/r_j$ has $\operatorname{Tr}(PQ_j^*)=1$ for all $P\in\mathcal C_j$.
 
-    \emph{Intervals are isometries.} For an interval from cut $j$ to cut $k$, write its tensor product
-    as $T_{\mathbf a,\mathbf b}$. Any interval density matrix $\sigma$
-    defines the positive transfer
+    \emph{Isometries.} For the tensor $T$ between cuts $j$ and $k$ and an interval density matrix $\sigma$
     \begin{tnmath}
-        \[ \mathcal T_\sigma(P) = \tn[trace=y]{ (P^{\mathsf T} & \bar T \\ & T \\ & \sigma : gate, red, physical[heavy] }. \]
+        \[ \mathcal T_\sigma(P) = \tn[trace=y]{ (P^{\mathsf T} & \bar T \\ & T \\ & \sigma : gate, red, physical[heavy] } \]
     \end{tnmath}
-    The identity
+    satisfies
     \begin{tnmath}
         \[ \mathcal T_\sigma(P_j(\rho)) = \tn[trace=y]{ \bar f & \bar T \\ f & T \\ \rho & \sigma : gate, red, physical[heavy] } = P_k(\rho\otimes\sigma) \]
     \end{tnmath}
-    gives $\mathcal T_\sigma(\mathcal C_j)\subseteq\mathcal C_k$.
-    Hence $\operatorname{Tr}(Q_k^*\mathcal T_\sigma(P_j^*))=1$
-    for every density matrix $\sigma$, which proves the
-    interval isometry identity by polarization. With $L_j=(P_j^*)^{1/2}$ and
-    $R_j=(Q_j^*)^{1/2}$, its amplitudes are $L_jTR_k$.
+    so $\mathcal T_\sigma(\mathcal C_j)\subseteq\mathcal C_k$ and $\operatorname{Tr}(Q_k^*\mathcal T_\sigma(P_j^*))=1$ for
+    every $\sigma$. By polarization $L_jTR_k$ is an isometry, with $L_j=(P_j^*)^{1/2}$ and $R_j=(Q_j^*)^{1/2}$.
 
-    \emph{Joining two intervals.} At a joining cut the contraction is
-    $R_j^{-1}L_j^{-1}=\sqrt{r_j}\,I$, of norm $r_j\leq D$.
-    The normalized contraction is a Bell bra with constant
-    success amplitude $1/r_j$ on the child images. Exact subspace
-    amplification uses $O(D)$ child invocations per merge.
+    \emph{Joining.} The contraction $R_j^{-1}L_j^{-1}=\sqrt{r_j}\,I$, normalized, is a Bell bra with success amplitude
+    $1/r_j\geq1/D$, so exact amplification takes $O(D)$ child calls.
 
-    \emph{Cost.} One-site isometry extensions and Bell transformations have
-    polynomial gate cost in $D$. Image reflections conjugate the initialized-auxiliary reflection
-    by the full preparation, including both children, joining dilation,
-    and attenuation. Their reversible conjunctions reuse one common
-    $O(N\log(D+1))$ scratch pool. The balanced recursion therefore
-    has polynomial cost at fixed $D$, with exponent $O(\log(D+1))$.
-    Every inner flag is erased; the root interval is $U$
-    with no outer flags. Routing on a line adds at most a linear
-    factor in the total number of registers.
-    Following \cite{RankTwoMPUCircuits2026}, Section~5, combining these
-    tree recurrences and routing estimates yields the stated polynomial bounds.
+    \emph{Cost.} The balanced recursion then has exponent $O(\log(D+1))$. One-site extensions and Bell transformations cost
+    polynomially in $D$, and all reflections reuse one scratch pool of size $O(N\log(D+1))$. Routing on a line adds at most
+    a linear factor; see \cite{RankTwoMPUCircuits2026}, Section~5.
 \end{proof}
 
 The metric is chosen in the positive semidefinite slice of an affine
