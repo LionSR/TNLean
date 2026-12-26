@@ -713,6 +713,8 @@ observable of norm at most one.
     \lean{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.matMulCost,
         TNLean.MPS.AreaLaw.ALVV.detectabilityRefinementProgram,
         TNLean.MPS.AreaLaw.ALVV.detectabilityRefinementProgram_spec,
+        TNLean.MPS.AreaLaw.ALVV.ffDetectabilityOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.ffDetectabilityProgram,
         TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost}
     \leanok
     \uses{def:alvv_query_model,lem:alvv_ff_tree_program,lem:alvv_detectability_filter,thm:alvv_contraction_refinement}
@@ -721,12 +723,13 @@ observable of norm at most one.
     computation one such multiplication, at the size of the matrices, for each
     tensor and each pair of indices involved. Fix $q\ge2$, $\gamma>0$, $p\ge0$,
     $C_\delta\ge1$ and $\varepsilon>0$. There are constants
-    $C_{\rm out},C_{\rm cost}>0$ such that for every $L\ge2$, every
+    $K,C_{\rm out},C_{\rm cost}>0$ such that for every $L\ge2$, every
     nearest-neighbour chain with $0\le h_i\le\Id$ that is frustration free with a
     unique unit ground state $\Gamma$ and spectral gap $\gamma$, and every
-    $0<\delta<1$ with $1/\delta\le C_\delta(L+2)^p$, there is a query computation,
-    not depending on the oracle, with the following properties for every valid
-    oracle.
+    $0<\delta<1$ with $1/\delta\le C_\delta(L+2)^p$, the merge-tree and
+    detectability-refinement query computation determined by $(K,L,q,\gamma,\delta)$
+    and the interaction (independent of the oracle and of $\Gamma$) has the
+    following properties for every valid oracle.
     \begin{enumerate}
         \item Every query is bond-bounded, for every value of the Haar
               coordinates.
@@ -821,6 +824,8 @@ observable of norm at most one.
         TNLean.MPS.AreaLaw.ALVV.ffReferenceBond_le_rpow_of_log_le,
         TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram,
         TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram_spec,
+        TNLean.MPS.AreaLaw.ALVV.ffRelativeRefinementOutputBond,
+        TNLean.MPS.AreaLaw.ALVV.ffRelativeRefinementProgram,
         TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost,
         TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}
     \leanok
@@ -828,7 +833,8 @@ observable of norm at most one.
     Let $M(b)\le C_Mb^\omega$, with $\omega\ge2$, and count costs as in
     Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost}. Fix $q\ge2$,
     $\gamma>0$, $C_\delta\ge0$, $1\le a<3/2$ and $\varepsilon>0$. There are
-    constants $C_{\rm out},C_{\rm cost}>0$ such that for every $L\ge2$, every
+    constants $K_{\rm dg},K_{\rm ff},C_{\rm out},C_{\rm cost}>0$ such that for
+    every $L\ge2$, every
     nearest-neighbour chain with $0\le h_i\le\Id$ that is frustration free with a
     unique unit ground state $\Gamma$ and spectral gap $\gamma$, and every
     $0<\delta<1$ with
@@ -836,7 +842,9 @@ observable of norm at most one.
         \log(1/\delta)\le C_\delta\log^a(L+2),
         \label{eq:alvv_relative_accuracy_range}
     \end{align}
-    there is a query computation, not depending on the oracle, with the
+    the merge-tree and relative-refinement query computation determined by
+    $(K_{\rm dg},K_{\rm ff},L,q,\gamma,\delta)$ and the interaction (independent
+    of the oracle and of $\Gamma$) has the
     following properties for every valid oracle.
     \begin{enumerate}
         \item Every query is bond-bounded, for every value of the Haar

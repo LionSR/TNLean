@@ -121,8 +121,10 @@ $\ket{V^{(qM)}(A)}=V^{\otimes M}\ket{V^{(M)}(P)}$ for every $M$
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_pos,thm:ldpolar_support,thm:ldpolar_decomposition}
-    The polar factors of Definition~\ref{def:ldpolar_matrix} satisfy all
-    stated properties.
+    Take $P$, $\Pi$ and $V$ from Definition~\ref{def:ldpolar_matrix}. Then
+    $P\geq0$ by Lemma~\ref{thm:ldpolar_pos}, $M=VP$ and $V^\dagger V=\Pi$ by
+    Lemma~\ref{thm:ldpolar_decomposition}, and by Lemma~\ref{thm:ldpolar_support}
+    the matrix $\Pi$ is a Hermitian idempotent with the same range as $P$.
 \end{proof}
 
 \begin{lemma}[Polar factors of a left product]

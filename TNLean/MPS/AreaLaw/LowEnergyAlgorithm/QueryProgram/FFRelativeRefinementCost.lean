@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityCost
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFRelativeRefinementProgram
 public import Mathlib.Analysis.Matrix.Order
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityCost
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFRelativeRefinementProgram
 
 /-!
 # The frustration-free ground state at cost `n^{1 + o(1)} M(n)` for superpolynomially small errors
@@ -163,12 +163,29 @@ end Envelopes
 
 section Headline
 
+/-- Output bond bound of the merge-tree and relative-refinement algorithm. -/
+noncomputable def ffRelativeRefinementOutputBond (K_dg K_ff : ℝ) (L q : ℕ) (γ δ : ℝ) : ℕ :=
+  relRefinementBond K_ff L q (ffDetectabilityOutputBond K_dg L q γ (1 / 8)) γ δ
+
+/-- The explicit merge-tree, constant-accuracy detectability-refinement, and relative-refinement
+query program for a frustration-free chain. It depends only on `(K_dg, K_ff, L, q, γ, δ, Φ, U)`
+and neither on the oracle nor on the ground vector.
+ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
+noncomputable def ffRelativeRefinementProgram (K_dg K_ff : ℝ) {L q : ℕ} (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (γ δ : ℝ) (hγ : 0 < γ)
+    (U : IntervalSamplingChoices L q) :
+    ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q)) :=
+  let B := ffRelativeRefinementOutputBond K_dg K_ff L q γ δ
+  ffDetectabilityProgram K_dg hq Φ h0 γ (1 / 8) hγ U >>=
+    relativeRefinementProgram Φ h0 B (relRefinementRadius K_ff L q γ δ) (relRefinementRounds γ δ)
+
 /-- **Theorem `t:unique` of ALVV for errors down to `exp (-C_δ log^a n)`, `a < 3 / 2`.** Fix the
 local dimension `q ≥ 2`, the gap `γ > 0`, constants `C_δ ≥ 0` and `1 ≤ a < 3 / 2`, a matrix
-multiplication exponent `ω ≥ 2`, and `ε > 0`. For every chain of length `L ≥ 2` with terms
-`0 ≤ hᵢ ≤ 1`, a unique zero-energy vector `Γ` of norm one, and gap `γ` above it, and every error `δ`
-with `log (1 / δ) ≤ C_δ (log (L + 2)) ^ a`, there is an oracle-independent program such that, for
-every valid oracle,
+multiplication exponent `ω ≥ 2`, and `ε > 0`. There are constants `K_dg, K_ff, C_out, C_cost > 0`
+such that for every chain of length `L ≥ 2` with terms `0 ≤ hᵢ ≤ 1`, a unique zero-energy vector
+`Γ` of norm one, and gap `γ` above it, and every error `δ` with
+`log (1 / δ) ≤ C_δ (log (L + 2)) ^ a`, the explicit merge-tree and relative-refinement program
+`ffRelativeRefinementProgram K_dg K_ff` satisfies, for every valid oracle,
 
 * the declared bond of every query is correct;
 * the cost is at most `C_cost (L + 2) ^ (1 + ω + ε)` whenever `b × b` matrices are multiplied at
@@ -182,35 +199,35 @@ ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
 theorem exists_ffRelativeRefinement_success_matMulCost
     (q : ℕ) (γ C_δ a ω C_M ε : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) (hCδ : 0 ≤ C_δ) (ha1 : 1 ≤ a)
     (ha : a < 3 / 2) (hω : 2 ≤ ω) (hCM : 1 ≤ C_M) (hε : 0 < ε) :
-    ∃ C_out C_cost : ℝ, 0 < C_out ∧ 0 < C_cost ∧
+    ∃ K_dg K_ff C_out C_cost : ℝ, 0 < K_dg ∧ 0 < K_ff ∧ 0 < C_out ∧ 0 < C_cost ∧
       ∀ (L : ℕ), 2 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q), (∀ i, 0 ≤ Φ.term i) → (∀ i, Φ.term i ≤ 1) →
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i), (∀ i, Φ.term i ≤ 1) →
       ∀ (Γ : EuclideanSpace ℂ (Fin L → Fin q)), ‖Γ‖ = 1 →
         Φ.hamiltonian *ᵥ Γ.ofLp = 0 →
         (∀ x : EuclideanSpace ℂ (Fin L → Fin q), Φ.hamiltonian *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
         (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) →
       ∀ δ : ℝ, 0 < δ → δ < 1 → Real.log (1 / δ) ≤ C_δ * Real.log ((L : ℝ) + 2) ^ a →
-        ∃ (Bout : ℕ) (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q))),
-          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + ε) ∧
-          ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-            (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
-              ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
-                C_cost * ((L : ℝ) + 2) ^ (1 + ω + ε)) ∧
-            ∃ Good : Set (IntervalSamplingChoices L q),
-              MeasurableSet Good ∧
-              1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-              ∀ U ∈ Good,
-                let z := FreeM.eval o (prog U) 0
-                ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
+        let Bout := ffRelativeRefinementOutputBond K_dg K_ff L q γ δ
+        let prog := ffRelativeRefinementProgram K_dg K_ff hq Φ h0 γ δ hγ
+        (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + ε) ∧
+        ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
+            ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
+              C_cost * ((L : ℝ) + 2) ^ (1 + ω + ε)) ∧
+          ∃ Good : Set (IntervalSamplingChoices L q),
+            MeasurableSet Good ∧
+            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
+            ∀ U ∈ Good,
+              let z := FreeM.eval o (prog U) 0
+              ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
   obtain ⟨K, hK, href⟩ := exists_ff_isOpenMPS_reference_subspace
   have hω0 : 0 < ω := by linarith only [hω]
   set α : ℝ := ε / (2 + ω)
   have hα : 0 < α := by positivity
   have hαε : (2 + ω) * α = ε := mul_div_cancel₀ ε (by positivity)
-  obtain ⟨C₀, C₁, hC₀, hC₁, hconst⟩ := exists_ffDetectability_success_matMulCost q γ 8 0 ω C_M α
-    hq hγ (by norm_num) le_rfl hω hCM hα
+  obtain ⟨K_dg, C₀, C₁, hKdg, hC₀, hC₁, hconst⟩ := exists_ffDetectability_success_matMulCost q γ 8 0
+    ω C_M α hq hγ (by norm_num) le_rfl hω hCM hα
   obtain ⟨C₂, hC₂, henv⟩ := exists_relRefinement_envelope hK (by omega : 1 ≤ q) hγ hCδ ha1 ha hα
   set c := relRefinementConst γ
   have hc : 0 < c := (relRefinement_parameter_bounds hγ (by norm_num : (0 : ℝ) < 1 / 2)
@@ -221,10 +238,12 @@ theorem exists_ffRelativeRefinement_success_matMulCost
   have hCM0 : 0 < C_M := by linarith only [hCM]
   have hCT : 0 < CT := by positivity
   have hCB0 : 0 < C_B := by linarith only [hCB]
-  refine ⟨C_B, C₁ + CT * ((C₂ + 1) * C_B ^ ω), hCB0, by positivity, ?_⟩
+  refine ⟨K_dg, K, C_B, C₁ + CT * ((C₂ + 1) * C_B ^ ω), hKdg, hK, hCB0, by positivity, ?_⟩
   intro L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδlog
-  obtain ⟨B₀, prog₀, hB₀, hprog₀⟩ := hconst L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap (1 / 8)
+  obtain ⟨hB₀, hprog₀⟩ := hconst L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap (1 / 8)
     (by norm_num) (by norm_num) (by simp)
+  set B₀ := ffDetectabilityOutputBond K_dg L q γ (1 / 8)
+  set prog₀ := ffDetectabilityProgram K_dg hq Φ h0 γ (1 / 8) hγ
   obtain ⟨hD, hround⟩ := henv L δ hL hδ hδ1 hδlog
   obtain ⟨hc', hc64, hκ, hκ1, -⟩ := relRefinement_parameter_bounds hγ hδ hδ1
   have heps : 0 < c ^ 2 * (4 / (4 + γ) * δ) := by positivity
@@ -267,9 +286,12 @@ theorem exists_ffRelativeRefinement_success_matMulCost
       (1 + 2 * ((L : ℝ) + 1) / c ^ 2)⌉₊ : ℝ) := Nat.cast_max _ _
     rw [h11]
     refine max_le ?_ ?_ <;> dsimp only [C_B] <;> linarith only [h3, h4, h7, h8, h9, h10]
-  refine ⟨B, fun U ↦ prog₀ U >>= relativeRefinementProgram Φ h0 B ξ t,
-    hB.trans (mul_le_mul_of_nonneg_left (hmono ?_) hCB0.le), fun o ho ↦ ?_⟩
+  have hprog (U : IntervalSamplingChoices L q) :
+      ffRelativeRefinementProgram K_dg K hq Φ h0 γ δ hγ U =
+        prog₀ U >>= relativeRefinementProgram Φ h0 B ξ t := rfl
+  refine ⟨hB.trans (mul_le_mul_of_nonneg_left (hmono ?_) hCB0.le), fun o ho ↦ ?_⟩
   · nlinarith only [hαε, mul_pos hω0 hα, hα]
+  simp only [hprog]
   obtain ⟨hQ₀, hcost₀, Good, hGood, hprob, hspec⟩ := hprog₀ o ho
   refine ⟨fun U ↦ ?_, fun M hM U ↦ ?_, Good, hGood, hprob, fun U hU ↦ ?_⟩
   · rw [forallQueries_bind]
@@ -314,32 +336,34 @@ ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
 theorem exists_ffRelativeRefinement_success_matMulCost_of_poly
     (q : ℕ) (γ C_δ p ω C_M ε : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) (hCδ : 1 ≤ C_δ) (hp : 0 ≤ p)
     (hω : 2 ≤ ω) (hCM : 1 ≤ C_M) (hε : 0 < ε) :
-    ∃ C_out C_cost : ℝ, 0 < C_out ∧ 0 < C_cost ∧
+    ∃ K_dg K_ff C_out C_cost : ℝ, 0 < K_dg ∧ 0 < K_ff ∧ 0 < C_out ∧ 0 < C_cost ∧
       ∀ (L : ℕ), 2 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q), (∀ i, 0 ≤ Φ.term i) → (∀ i, Φ.term i ≤ 1) →
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i), (∀ i, Φ.term i ≤ 1) →
       ∀ (Γ : EuclideanSpace ℂ (Fin L → Fin q)), ‖Γ‖ = 1 →
         Φ.hamiltonian *ᵥ Γ.ofLp = 0 →
         (∀ x : EuclideanSpace ℂ (Fin L → Fin q), Φ.hamiltonian *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
         (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) →
       ∀ δ : ℝ, 0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p →
-        ∃ (Bout : ℕ) (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q))),
-          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + ε) ∧
-          ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-            (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
-              ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
-                C_cost * ((L : ℝ) + 2) ^ (1 + ω + ε)) ∧
-            ∃ Good : Set (IntervalSamplingChoices L q),
-              MeasurableSet Good ∧
-              1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-              ∀ U ∈ Good,
-                let z := FreeM.eval o (prog U) 0
-                ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
+        let Bout := ffRelativeRefinementOutputBond K_dg K_ff L q γ δ
+        let prog := ffRelativeRefinementProgram K_dg K_ff hq Φ h0 γ δ hγ
+        (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + ε) ∧
+        ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
+            ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
+              C_cost * ((L : ℝ) + 2) ^ (1 + ω + ε)) ∧
+          ∃ Good : Set (IntervalSamplingChoices L q),
+            MeasurableSet Good ∧
+            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
+            ∀ U ∈ Good,
+              let z := FreeM.eval o (prog U) 0
+              ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
   have hlogC : 0 ≤ Real.log C_δ := Real.log_nonneg hCδ
-  obtain ⟨C₀, C₁, hC₀, hC₁, h⟩ := exists_ffRelativeRefinement_success_matMulCost q γ
-    (Real.log C_δ + p) 1 ω C_M ε hq hγ (by positivity) le_rfl (by norm_num) hω hCM hε
-  refine ⟨C₀, C₁, hC₀, hC₁, fun L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδL ↦
+  obtain ⟨K_dg, K_ff, C₀, C₁, hKdg, hKff, hC₀, hC₁, h⟩ :=
+    exists_ffRelativeRefinement_success_matMulCost q γ
+      (Real.log C_δ + p) 1 ω C_M ε hq hγ (by positivity) le_rfl (by norm_num) hω hCM hε
+  refine ⟨K_dg, K_ff, C₀, C₁, hKdg, hKff, hC₀, hC₁,
+    fun L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδL ↦
     h L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 ?_⟩
   have h2 := Real.log_le_log (by positivity) hδL
   rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity)] at h2

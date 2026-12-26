@@ -31,6 +31,7 @@
 \begin{definition}[Source-minimal physical-sector factorization]
     \label{def:mpdo_physical_sector_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization,
+        MPOTensor.PhysicalSectorFactorization.SectorSiteIndex,
         MPOTensor.PhysicalSectorFactorization.transformedPhysicalSlice,
         MPOTensor.PhysicalSectorFactorization.transformedPhysicalSlice_eq,
         MPOTensor.PhysicalSectorFactorization.sectorFinEquiv,
@@ -164,7 +165,7 @@
     \uses{def:sector_weight_data,thm:block_inclusion_projection}
     Let $A=\bigoplus_t \mu_t A_t$ be a weighted block-diagonal tensor in
     flattened virtual coordinates. As in the blockwise virtual-corner identity
-    of \cite[Section~2.3, equation \emph{II\_Aiplusk1},
+    of \cite[Section~2.3, equation~(14),
         lines~195--219]{Cirac2016MPDO_arXiv} used in Appendix~C.2, for every
     block $s$, the canonical inclusion $V_s$ and the corresponding flattened
     block projection $P_s$ satisfy
@@ -327,7 +328,7 @@
     the inverse-map tensors $l_k,r_k$, together with the
     Hayashi physical decomposition and unitary, determine the physical-sector
     factorization of $\mc K$ in
-    \cite[Appendix~C.2, equations \texttt{AppUkU=rl} and \texttt{formK},
+    \cite[Appendix~C.2, equations~(C.5) and~(C.13),
         lines~1383--1387 and~1434--1439]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
@@ -552,25 +553,9 @@
     \end{tnmath}
 \end{proof}
 
-\begin{definition}[Three-site neighboring operator]
-    \label{def:mpdo_physical_sector_three_site_neighboring_operator}
-    \lean{MPOTensor.PhysicalSectorFactorization.threeSiteNeighboringOperator}
-    \leanok
-    \uses{def:mpdo_minimal_neighboring_operator}
-    Following the three-site closure factorization in
-    \cite[Appendix~C.2, lines~1510--1516]{Cirac2016MPDO_arXiv}, for every
-    outer-sector pair $(k,h)$ let
-    \begin{tnmath}
-        \[ \Omega_{k,h} = \bigoplus_l\;\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }
-            = \bigoplus_l (\eta_{k,l}\otimes\eta_{l,h}). \]
-    \end{tnmath}
-\end{definition}
-
 \begin{definition}[Neighboring-operator trace factorization]
     \label{def:mpdo_neighboring_trace_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.weight_nonneg,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.neighboringOperator_eq_zero_of_mul_eq_zero}
     \leanok
     \uses{def:mpdo_minimal_neighboring_operator}
     Capturing the remaining hypotheses used in the construction of
@@ -581,40 +566,6 @@
     such that
     \[ \tr(\eta_{k,h})=a_kb_h, \qquad \sum_k a_kb_k=1. \]
 \end{definition}
-
-% This coordinate-invariance theorem is project-derived.  It transports the
-% data in CPSV16 Theorem 4.9(iv), but is not a theorem stated in that source.
-\begin{lemma}[Unitary-between physical-coordinate invariance of neighboring trace factorizations]
-    \label{thm:mpdo_neighboring_trace_factorization_physical_basis_invariant}
-    \lean{MPOTensor.PhysicalSectorFactorization.ofChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.toChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.ofChangePhysicalBasis_neighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.toChangePhysicalBasis_neighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.ofChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.toChangePhysicalBasis,
-        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_changePhysicalBasis_iff,
-        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_changePhysicalBasis_iff_of_isUnitaryBetween}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_neighboring_trace_factorization}
-    Let $V:\C^d\to\C^e$ satisfy
-    $V^\dagger V=\Id_d$ and $VV^\dagger=\Id_e$, and define
-    ${\cal K}^V_{\beta,\alpha}
-        =V{\cal K}_{\beta,\alpha}V^\dagger$.  Then ${\cal K}$ admits a
-    physical-sector factorization with
-    \[ \eta_{k,h}\geq 0, \qquad \tr(\eta_{k,h})=a_kb_h, \qquad \sum_k a_kb_k=1 \]
-    if and only if ${\cal K}^V$ admits one, with the same sector spaces,
-    tensors $l_k,r_k$, neighboring operators $\eta_{k,h}$, and numbers
-    $a_k,b_h$ on both sides (where the transformed data are those of
-    \cite[Theorem~4.9(iv) and Appendix~C.2, lines~1381--1450]
-    {Cirac2016MPDO_arXiv}, though this project-derived equivalence is not
-    stated there).
-\end{lemma}
-
-\begin{proof}\leanok
-    By the hypotheses $d=e$. A physical isometry $U$ for ${\cal K}$ gives $UV^\dagger$ for ${\cal K}^V$, with
-    $(UV^\dagger){\cal K}^V_{\beta,\alpha}(UV^\dagger)^\dagger
-    =U{\cal K}_{\beta,\alpha}U^\dagger$ and the same $l_k,r_k$; conversely, $U'$ gives $U'V$.
-\end{proof}
 
 % This statement is project-derived.  CPSV16 supplies the transported data and
 % the gauge transformation, but does not state the equivalence below.
@@ -642,31 +593,6 @@
         \[ \eta^L_{k,h} = \tn{ r_k^K & X^{-1} & X & l_h^K } = \eta^K_{k,h}, \]
     \end{tnmath}
     so $a_k$ and $b_h$ may be kept. The reverse implication uses the inverse gauge.
-\end{proof}
-
-\begin{lemma}[Trace of the three-site neighboring operator]
-    \label{thm:mpdo_physical_sector_three_site_neighboring_operator_trace}
-    \lean{MPOTensor.PhysicalSectorFactorization.trace_threeSiteNeighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.trace_threeSiteNeighboringOperator}
-    \leanok
-    \uses{def:mpdo_physical_sector_three_site_neighboring_operator,def:mpdo_neighboring_trace_factorization}
-    Under the neighboring-operator trace factorization of
-    Definition~\ref{def:mpdo_neighboring_trace_factorization}, every
-    outer-sector pair $(k,h)$ satisfies the normalization used in the
-    coarse-graining channel of
-    \cite[Appendix~C.2]{Cirac2016MPDO_arXiv}, lines~1547--1555:
-    \[ \tr(\Omega_{k,h})=\sum_l\tr(\eta_{k,l})\tr(\eta_{l,h})=a_kb_h. \]
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:mpdo_neighboring_trace_factorization}
-    \[
-        \tr(\Omega_{k,h})
-        =\sum_l(a_kb_l)(a_lb_h)
-        =a_kb_h\sum_l a_lb_l
-        =a_kb_h.
-    \]
 \end{proof}
 
 \begin{lemma}[Unit closure traces from a neighboring trace factorization]
@@ -720,37 +646,4 @@
     The rank-one matrix $(a_kb_h)_{k,h}$ with $\sum_ka_kb_k=1$ is idempotent and
     has trace one, so
     $\tr\rho^{(N)}(M)=\tr(\mathcal T_M^{\,N})=\tr((LQ)^N)=\tr((QL)^N)=1$.
-\end{proof}
-
-\begin{lemma}[Partial traces of the sector closures]
-    \label{thm:mpdo_sector_closure_partial_traces}
-    \lean{MPOTensor.PhysicalSectorFactorization.partialTraceRight_twoSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.partialTraceRight_twoSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.partialTraceRight_threeSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.sum_threeSite_trace_coefficients}
-    \leanok
-    \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_neighboring_trace_factorization}
-    For every virtual matrix $X$,
-    \begin{align*}
-        \tr_{R_k\otimes L_h}\!\left(\mc K_{2;k,h}(X)\right)
-         & =\tr(\eta_{k,h})B_{k,h}(X)
-        =a_kb_h B_{k,h}(X),
-        \\
-        \tr_{(R_k\otimes L_l)\otimes(R_l\otimes L_h)}
-        \!\left(\mc K_{3;k,l,h}(X)\right)
-         & =\tr(\eta_{k,l})\tr(\eta_{l,h})B_{k,h}(X),
-    \end{align*}
-    and summing the last scalar coefficient over $l$ gives $a_kb_h$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization}
-    The inner bonds are closed:
-    \begin{tnmath}
-        \[ \tr_{R_k\otimes L_h}\!\left(\mc K_{2;k,h}(X)\right)
-            = \tn[trace]{ l_k & r_h & X }\;\tn{ r_k : trace & l_h : trace }. \]
-    \end{tnmath}
-    For three sites there is one closed pair for each of the two inner bonds, and
-    $\sum_l (a_kb_l)(a_lb_h)=a_k\left(\sum_l a_lb_l\right)b_h=a_kb_h$.
 \end{proof}

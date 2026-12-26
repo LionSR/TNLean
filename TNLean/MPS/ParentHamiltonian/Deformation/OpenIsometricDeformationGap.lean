@@ -129,45 +129,41 @@ theorem exists_uniform_isometricDeformation_open_interaction_gap
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
 
-omit [∀ j, NeZero (dim j)] in
-/-- Pairwise inequivalent normalized normal blocks have a finite initial
+/-- Pairwise inequivalent normal blocks have a finite initial
 blocking after which their constructed isometric path has one canonical
 open-chain gap uniform in its parameter and every blocked length at least two.
 The blocking satisfies \(L+1\leq3\max(\sum_jD_j,1)^5\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; arXiv:1606.00608,
 lines 317--345, for the simultaneous blocking bound. -/
-theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormalTensor
+theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
         HasGapAboveKernel
           (parentChainInteraction (toTensorFromBlocks (fun _ => 1)
             (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian δ := by
-  let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A hNormal hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_open_parent_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 
-omit [∀ j, NeZero (dim j)] in
-/-- Pairwise inequivalent normalized normal blocks have a finite initial
+/-- Pairwise inequivalent normal blocks have a finite initial
 blocking after which the source's positive isometric-deformation interaction
 has one open-chain gap uniform in its parameter and every blocked length at
 least two. The blocking satisfies \(L+1\leq3\max(\sum_jD_j,1)^5\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; arXiv:1606.00608,
 lines 317--345, for the simultaneous blocking bound. -/
-theorem exists_blocked_isometricDeformation_open_interaction_gap_of_isNormalTensor
+theorem exists_blocked_isometricDeformation_open_interaction_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
         HasGapAboveKernel
           (ManyBody.Interaction.chainTranslates 2 N
             (isometricDeformationInteraction (fun j => Kraus.block (A j) L) γ)).hamiltonian δ := by
-  let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A hNormal hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_open_interaction_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 

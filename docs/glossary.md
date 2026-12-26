@@ -1866,7 +1866,7 @@ The following notions use different transfer objects and are not interchangeable
   lines 1569--1594 (Proposition C.8), read as in Proposition `4to2`, lines
   1597--1619: one bond for every chain length, recorded in
   `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-- **Sanctioned results:** `MPOTensor.nonempty_commutingForm_of_isSAL`
+- **Sanctioned results:** `MPOTensor.exists_commutingForm_mpo_eq_product_of_isSAL`
   (Proposition C.8: injectivity and SAL),
   `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`:
   injectivity and source ZCL), and their combination
@@ -1896,8 +1896,10 @@ The following notions use different transfer objects and are not interchangeable
   `MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily` gives, from the
   form at length four, one commuting bond for each canonical block, valid at
   every length;
-  `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is Theorem 4.9,
-  (iii) ⇒ (ii).
+  `MPOTensor.hasGSNNCHForm_of_isSAL_of_isSourceZCL` is Theorem 4.9,
+  (ii) ⇒ (iii), `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is
+  (iii) ⇒ (ii), and `MPOTensor.isSAL_iff_hasGSNNCHForm_of_isSourceZCL` is the
+  equivalence.
 - **Caveat:** the sector bonds may depend on the chain length; this is a
   different notion from the commuting form.
 

@@ -863,22 +863,9 @@ private lemma isUniformlyLocal_parentInteraction (hH : ∀ e, IsStarProjection (
           Finset.sum_le_sum fun e _ ↦ (term_isStarProjection hH e).norm_le
       _ = ((Finset.univ.filter fun e : Edge Γ ↦ x ∈ edgePairRegion e).card : ℝ) := by simp
       _ ≤ ((Finset.univ.filter fun y ↦ Γ.edist x y = (1 : ℕ)).card : ℝ) := by
-          refine Nat.cast_le.mpr (Finset.card_le_card_of_injOn
-            (fun e ↦ if e.val.1 = x then e.val.2 else e.val.1) (fun e he ↦ ?_) ?_)
-          · have h1 := e.property.2
-            simp only [edgePairRegion, Finset.coe_filter, Finset.mem_univ, true_and,
-              Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton, Nat.cast_one,
-              SimpleGraph.edist_eq_one_iff_adj] at he ⊢
-            split_ifs with h
-            · exact h ▸ h1
-            · rw [he.resolve_left (Ne.symm h)]
-              exact h1.symm
-          · intro e he f hf hef
-            simp only [edgePairRegion, Finset.coe_filter, Finset.mem_univ, true_and,
-              Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton] at he hf hef
-            have h1 := e.property.1
-            have h2 := f.property.1
-            refine Subtype.ext (Prod.ext ?_ ?_) <;> grind
+          rw [card_filter_mem_edgePairRegion, ← SimpleGraph.card_neighborFinset_eq_degree]
+          refine Nat.cast_le.mpr (Finset.card_le_card fun y hy ↦ ?_)
+          simpa [SimpleGraph.edist_eq_one_iff_adj] using hy
       _ ≤ K * 2 ^ k := (hK x 1).trans_eq (by norm_num)
   card_sphere_le := hK
 

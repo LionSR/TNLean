@@ -1,0 +1,12 @@
+{
+  "challenge_module": "TNLeanComparator.PVBS.Challenge",
+  "solution_module": "TNLeanComparator.PVBS.Solution",
+  "theorem_names": [
+    "PVBS.gap_openChain_le",
+    "PVBS.exists_gap_openChain_le_lt_conjecturedGap",
+    "PVBS.not_openChainGapConjecture",
+    "PVBS.tendsto_gap_ring"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}

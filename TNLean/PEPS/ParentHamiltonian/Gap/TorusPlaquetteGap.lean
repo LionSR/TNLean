@@ -361,7 +361,8 @@ theorem torusPlaquette_gap_deform (hw : 2 < width) (hh : 2 < height)
     {R : Matrix α α ℂ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1)
     (hR1 : r • 1 ≤ R) (hR2 : R ≤ 1) {μ : ℂ}
     (hμ : Module.End.HasEigenvalue (toEuclideanLin
-      (∑ p, plaquetteTerm (fun p ↦ conjProduct R⁻¹ (torusLabelledPlaquetteRegion p) (K p)) p)) μ) :
+      (∑ p, plaquetteTerm
+        (fun p ↦ conjProduct (fun _ ↦ R⁻¹) (torusLabelledPlaquetteRegion p) (K p)) p)) μ) :
     μ = 0 ∨ ((deformedPlaquetteGap Δa Δd (r ^ 2)⁻¹ : ℝ) : ℂ) ≤ μ := by
   obtain ⟨hT, hT1, hT2⟩ := one_le_inv_mul_inv_le hr hR1 hR2
   set ν := (r ^ 2)⁻¹ with hν
@@ -370,6 +371,12 @@ theorem torusPlaquette_gap_deform (hw : 2 < width) (hh : 2 < height)
   have hKpos (p : TV) : 0 ≤ K p := by
     have := star_mul_self_nonneg (K p)
     rwa [star_eq_conjTranspose, (hK p).eq, hP p] at this
+  let K' : PlaquetteTerms width height α :=
+    fun p ↦ conjProduct (fun _ ↦ R⁻¹) (torusLabelledPlaquetteRegion p) (K p)
+  have hK'0 (p : TV) : 0 ≤ K' p := conjProduct_nonneg (fun _ ↦ hT) (hKpos p)
+  have hK'pos (p : TV) : 0 ≤ plaquetteTerm K' p :=
+    Matrix.nonneg_iff_posSemidef.mpr
+      (ManyBody.posSemidef_place (Matrix.nonneg_iff_posSemidef.mp (hK'0 p)))
   have hcard (p : TV) : (torusLabelledPlaquetteRegion p).card = 4 :=
     torusLabelledPlaquetteRegion_card p
   have hsdiff (p q : TV) {b : ℕ}
@@ -382,14 +389,33 @@ theorem torusPlaquette_gap_deform (hw : 2 < width) (hh : 2 < height)
   have key (p q : TV) {c : ℝ} (hc : 0 ≤ c) {b : ℕ}
       (hb : (torusLabelledPlaquetteRegion p ∩ torusLabelledPlaquetteRegion q).card = b)
       (h : 0 ≤ plaquetteTerm K p * plaquetteTerm K q + plaquetteTerm K q * plaquetteTerm K p +
-        c • (plaquetteTerm K p + plaquetteTerm K q)) :=
-    anticommutator_place_deform_nonneg (hK p) (hP p) (hK q) (hP q) hT hν1 hc hT1 hT2
-      (hsdiff p q hb) (hsdiff q p (by rwa [Finset.inter_comm])) hb.le h
+        c • (plaquetteTerm K p + plaquetteTerm K q)) :
+      0 ≤ plaquetteTerm K' p * plaquetteTerm K' q + plaquetteTerm K' q * plaquetteTerm K' p +
+        (ν ^ (4 - b) * (c + ν ^ b - 1)) • (plaquetteTerm K' p + plaquetteTerm K' q) := by
+    -- For projections the bound with `c = 1` always holds, so `c ≤ 1` may be assumed.
+    have h1 : 0 ≤ plaquetteTerm K p * plaquetteTerm K q + plaquetteTerm K q * plaquetteTerm K p +
+        min c 1 • (plaquetteTerm K p + plaquetteTerm K q) := by
+      rcases le_total c 1 with hc1 | hc1
+      · rwa [min_eq_left hc1]
+      · have hH (s : TV) : (plaquetteTerm K s).IsHermitian := ManyBody.isHermitian_place (hK s)
+        have hPP (s : TV) : plaquetteTerm K s * plaquetteTerm K s = plaquetteTerm K s := by
+          rw [plaquetteTerm, ← ManyBody.place_mul, hP]
+        refine (star_mul_self_nonneg (plaquetteTerm K p + plaquetteTerm K q)).trans_eq ?_
+        rw [star_eq_conjTranspose, conjTranspose_add, (hH p).eq, (hH q).eq, min_eq_right hc1,
+          mul_add, add_mul, add_mul, hPP, hPP, one_smul]
+        abel
+    refine (anticommutator_place_deform_nonneg (hK p) (hP p) (hK q) (hP q) (fun _ ↦ hT) hν1
+      (le_min hc zero_le_one) (fun _ ↦ hT1) (fun _ ↦ hT2) (hsdiff p q hb)
+      (hsdiff q p (by rwa [Finset.inter_comm])) hb.le h1).trans (add_le_add_right
+        (smul_le_smul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (pow_nonneg hν0 _))
+          (add_nonneg (hK'pos p) (hK'pos q))) _)
+    nlinarith [min_le_left c 1, mul_nonneg (sub_nonneg.mpr (one_le_pow₀ hν1 (n := b)))
+      (sub_nonneg.mpr (min_le_right c 1))]
   refine torusPlaquette_gap_of_anticommutator hw hh
     (Δa := ν ^ 2 * Δa + (1 + 7 * ν ^ 2 - 8 * ν ^ 4))
     (Δd := ν ^ 3 * Δd + (1 + 7 * ν ^ 3 - 8 * ν ^ 4))
-    (fun p ↦ conjProduct_nonneg hT (hKpos p))
-    (fun p ↦ conjProduct_le_mul_self hT hν0 hT1 hT2 (hK p) (hP p)) (fun p q h ↦ ?_)
+    hK'0 (fun p ↦ conjProduct_le_mul_self (fun _ ↦ hT) hν0 (fun _ ↦ hT1) (fun _ ↦ hT2)
+      (hK p) (hP p)) (fun p q h ↦ ?_)
     (fun p q h ↦ ?_) hμ
   · have := key p q (by linarith) (card_plaquette_inter_of_adj hw hh h) (ha p q h)
     have e : (1 - (ν ^ 2 * Δa + (1 + 7 * ν ^ 2 - 8 * ν ^ 4))) / 8 =
@@ -434,7 +460,8 @@ theorem torusPlaquette_gap_deform_of_commute (hw : 2 < width) (hh : 2 < height)
     (hP : ∀ p, K p * K p = K p) (hcomm : ∀ p q, Commute (plaquetteTerm K p) (plaquetteTerm K q))
     {R : Matrix α α ℂ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (hR1 : r • 1 ≤ R) (hR2 : R ≤ 1)
     {μ : ℂ} (hμ : Module.End.HasEigenvalue (toEuclideanLin
-      (∑ p, plaquetteTerm (fun p ↦ conjProduct R⁻¹ (torusLabelledPlaquetteRegion p) (K p)) p)) μ) :
+      (∑ p, plaquetteTerm
+        (fun p ↦ conjProduct (fun _ ↦ R⁻¹) (torusLabelledPlaquetteRegion p) (K p)) p)) μ) :
     μ = 0 ∨ ((deformedPlaquetteGap 1 1 (r ^ 2)⁻¹ : ℝ) : ℂ) ≤ μ := by
   have hpos (p : TV) : (plaquetteTerm K p).PosSemidef := by
     refine ManyBody.posSemidef_place ?_
@@ -457,22 +484,24 @@ section PEPS
 variable {d : ℕ}
 
 omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- For a Hermitian physical map with matrix `R`, the parent interaction deformed by the inverse
-adjoint is the conjugate by `R⁻¹ ⊗ ⋯ ⊗ R⁻¹`. -/
-theorem deformedRegionInteraction_eq_conjProduct (D : Finset TV)
-    (E : (Fin d → ℂ) ≃ₗ[ℂ] (Fin d → ℂ)) (hE : (LinearMap.toMatrix' E.toLinearMap).IsHermitian)
+/-- For Hermitian physical maps with matrices `R v`, the parent interaction deformed by the inverse
+adjoints is the conjugate by the product of the `(R v)⁻¹`. -/
+theorem deformedRegionInteraction_eq_conjProduct {W : Type*} [LinearOrder W]
+    (D : Finset W) (E : W → (Fin d → ℂ) ≃ₗ[ℂ] (Fin d → ℂ))
+    (hE : ∀ v, (LinearMap.toMatrix' (E v).toLinearMap).IsHermitian)
     (K : Matrix (RegionPhysicalConfig (d := d) D) (RegionPhysicalConfig (d := d) D) ℂ) :
-    deformedRegionInteraction D (fun _ ↦ E) K =
-      conjProduct (LinearMap.toMatrix' E.toLinearMap)⁻¹ D K := by
-  have hinv : (LinearMap.toMatrix' E.toLinearMap)⁻¹ = LinearMap.toMatrix' E.symm.toLinearMap := by
+    deformedRegionInteraction D E K =
+      conjProduct (fun v ↦ (LinearMap.toMatrix' (E v).toLinearMap)⁻¹) D K := by
+  have hinv (v : W) : (LinearMap.toMatrix' (E v).toLinearMap)⁻¹ =
+      LinearMap.toMatrix' (E v).symm.toLinearMap := by
     refine inv_eq_right_inv ?_
     rw [← LinearMap.toMatrix'_comp, LinearEquiv.comp_symm, LinearMap.toMatrix'_id]
-  have hQ : LinearMap.toMatrix' (regionPhysicalEquiv D fun _ ↦ E).symm.toLinearMap =
-      piKronecker fun _ : {v // v ∈ D} ↦ (LinearMap.toMatrix' E.toLinearMap)⁻¹ := by
-    rw [hinv]
+  have hQ : LinearMap.toMatrix' (regionPhysicalEquiv D E).symm.toLinearMap =
+      piKronecker fun v : {v // v ∈ D} ↦ (LinearMap.toMatrix' (E v).toLinearMap)⁻¹ := by
+    simp only [hinv]
     exact Matrix.toMatrix'_mulVecLin
-      (regionPhysicalProductMatrix D fun _ ↦ LinearMap.toMatrix' E.symm.toLinearMap)
-  have hH := IsHermitian.piKronecker fun _ : {v // v ∈ D} ↦ hE.inv
+      (regionPhysicalProductMatrix D fun v ↦ LinearMap.toMatrix' (E v).symm.toLinearMap)
+  have hH := IsHermitian.piKronecker fun v : {v // v ∈ D} ↦ (hE v).inv
   simp only [deformedRegionInteraction, conjProduct, hQ, hH.eq]
 
 /-- The path `Q_γ = (1 - γ) + γ Q` of physical maps lies between `q` and `1` when `Q` does.
@@ -494,7 +523,9 @@ height at least three whose `2 × 2` parent interactions are commuting projectio
 physical matrix with `0.967 ≤ Q ≤ 1`, and let `γ ∈ [0, 1]`. The interactions deformed by the
 inverse of `Q_γ = (1 - γ) + γ Q` are parent interactions of the PEPS with `Q_γ` applied to every
 site, and every nonzero eigenvalue of their sum is at least
-`1 + 4 μ² (1 + μ - 2 μ²) > 0` with `μ = 0.967⁻²`, independently of the size of the torus.
+`1 + 4 μ² (1 + μ - 2 μ²) > 0` with `μ = 0.967⁻²`, independently of the size of the torus. For
+terms on pairs of neighbours `TNLean.PEPS.isGapped_edgeParent_of_gram_near_one` has the weaker
+condition `0.890`.
 Source: arXiv:1010.3732, lines 1439–1449 and 3024–3033. -/
 theorem torusParent_deform_gap (hw : 2 < width) (hh : 2 < height)
     (A : Tensor (torusGraph width height) d) {K : PlaquetteTerms width height (Fin d)}
@@ -518,7 +549,7 @@ theorem torusParent_deform_gap (hw : 2 < width) (hh : 2 < height)
   refine ⟨fun p ↦ ?_, commutingPlaquetteGap_pos le_rfl, fun μ hμ ↦ ?_⟩
   · have := (hK p).physicalDeform A (torusLabelledPlaquetteRegion p) fun _ ↦ E
     rwa [hE] at this
-  · simp only [deformedRegionInteraction_eq_conjProduct _ E hH, hE] at hμ
+  · simp only [deformedRegionInteraction_eq_conjProduct _ (fun _ ↦ E) fun _ ↦ hH, hE] at hμ
     exact torusPlaquette_gap_deform_of_commute hw hh (fun p ↦ (hK p).1.isHermitian) hP hcomm
       (by norm_num) (by norm_num) hb1 hb2 hμ
 

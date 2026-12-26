@@ -314,88 +314,43 @@ truncation instead.
 
 \section{Birth, death and exchange of plain sheets}
 
-\begin{lemma}[Birth and death of a plain sheet]
-    \label{thm:chain_plain_birth_death}
-    \leanok
-    \uses{def:chain_model,def:lattice_sheet,def:lattice_bounded_change}
-    Let $L,q\ge1$ be integers, let $p\in\mathbb R$, and let $\Omega$ be a
-    unit vector on the chain. A plain sheet has one register $\mathbb C^q$
-    per site and an owner assignment $o$. Write $\Omega_o$ for $\Omega$
-    placed on those registers. Let $T$ be owned by $P$, put
-    $E=\{x:o(x)\ne P\}$, and suppose $I_\Omega(T:E)\le L^{-2p}$.
-    For any party $Q$ define
-    \begin{align}
-        o'(x)=\begin{cases}
-                  Q,    & x\in T,    \\
-                  o(x), & x\notin T.
-              \end{cases}\notag
-    \end{align}
-    There is a birth from $o$ to $o'$ consisting of private contractions
-    and at most one normalized pair source, involving only $P,Q$.
-    There is also a death from $o'$ to $o$ using private contractions,
-    at most one normalized pair effect and no pair source, again involving
-    only $P,Q$. Their maps $\mathcal B,\mathcal D$ satisfy
-    \begin{align}
-        \|\mathcal B\Omega_o-\Omega_{o'}\| & \le L^{-p},\notag \\
-        \|\mathcal D\Omega_{o'}-\Omega_o\| & \le L^{-p}.\notag
-    \end{align}
-    The information condition for the death is evaluated in its
-    after-death assignment $o$. In particular, every fixed $p>0$ gives
-    the birth and death estimates of \cite[Part~II]{TNLean2026OneDimensional}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:lattice_sheet_birth_bounded}
-    This is Lemma~\ref{thm:lattice_sheet_birth_bounded} on the chain, with parameter $L$ and exponent $p$.
-    Both maps are one operator on $T$, $U=\{0,\ldots,L-1\}\setminus(T\cup E)$ and $E$, read upward: for an
-    isometry $V:\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$ and a unit vector
-    $s\in\mathcal H_T\otimes\mathcal B_T$,
-    \begin{tnmath}
-        \[ \mathcal B = \mathcal D = \tn[upward, up={T,U,E}, down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\
-                \bar s & & | & | \\ | & V & & | } \]
-    \end{tnmath}
-    In a birth $s$ is the pair source, shared by $Q$ at $T$ and $P$ at $\mathcal B_T$; in a death $\bar s$ is
-    the pair effect.
-\end{proof}
+A plain sheet on the chain of $L\ge1$ sites is a sheet without holes in the
+sense of Definition~\ref{def:lattice_sheet}: one register $\mathbb C^q$ per
+site and an owner assignment $o$. Write $\Omega_o$ for a unit vector $\Omega$
+on the chain placed on those registers. The birth, the death and the exchange
+of plain sheets are the case of the chain of
+Lemma~\ref{thm:lattice_sheet_birth_bounded} and
+Lemma~\ref{thm:lattice_sheet_exchange_bounded}, with the chain length $L$ as
+the parameter in the error and an arbitrary real exponent $p$. For $p>0$ they
+contain the birth, death and interval exchange of
+\cite[Part~II]{TNLean2026OneDimensional}.
 
-\begin{lemma}[Exchange of two plain sheets]
-    \label{thm:chain_plain_exchange}
-    \leanok
-    \uses{def:chain_model,def:lattice_sheet,def:lattice_bounded_change}
-    Let $L,q\ge1$ be integers, let $p\in\mathbb R$, and let $\Omega$ be a
-    unit vector on the chain. Consider two labelled copies of the sheet with
-    owner assignments $o_1,o_2$, a set of sites $Y$, and a party $P$. Put
-    \begin{align}
-        Z & =\{x:\neg(o_1(x)=P\ \text{and}\ o_2(x)=P)\},\notag \\
-        T & =Z\cap Y,\notag                                    \\
-        E & =Z\setminus Y.\notag
-    \end{align}
-    Suppose $I_\Omega(T:E)\le L^{-2p}$. Exchange the two owner assignments
-    on $Y$ and leave them unchanged outside $Y$, obtaining $o_1',o_2'$.
-    There is a contraction $\mathcal X$ between the corresponding
-    register spaces, consisting of owner-preserving reorderings and
-    private contractions at $P$, with no shared pair source or effect, such
-    that
-    \begin{align}
-        \bigl\|\mathcal X(\Omega_{o_1}\otimes\Omega_{o_2})
-        -\Omega_{o_1'}\otimes\Omega_{o_2'}\bigr\|
-        \le4L^{-p}.\notag
-    \end{align}
-    Every register retains its party; only its sheet label changes in the
-    reordering. The two copies remain distinct even when their owner
-    assignments agree. For $p>0$, this includes the interval exchange of
-    \cite[Part~II]{TNLean2026OneDimensional}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:lattice_sheet_exchange_bounded}
-    This is Lemma~\ref{thm:lattice_sheet_exchange_bounded} on the chain, with parameter $L$ and exponent $p$.
-    With $V$ as in the birth and $U$ the complement of $T\cup E$, it is
-    \begin{tnmath}
-        \[ \mathcal X = \tn[up={T,U,T,U}, down={T,U,T,U}]{ | & V^\dagger & & | & V^\dagger & \\
-                \times : perm={4,5,3,1,2,6} & & & & & \\ | & V & & | & V & } \]
-    \end{tnmath}
-    on the two sheets, and the identity on $E$. The reordering exchanges the legs $T$, and $P$ the copies of
-    $\mathcal B_T$.
-\end{proof}
+For the birth, let $T$ be owned by $P$ in the assignment $o$, put
+$E=\{x:o(x)\ne P\}$ and $U=\{0,\ldots,L-1\}\setminus(T\cup E)$, and suppose
+$I_\Omega(T:E)\le L^{-2p}$. The new assignment $o'$ gives $T$ to $Q$ and agrees
+with $o$ elsewhere; the death goes from $o'$ to $o$ with its information
+condition evaluated in $o$. Both maps are one operator on $T$, $U$ and $E$, read
+upward: for an isometry $V:\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$ and a
+unit vector $s\in\mathcal H_T\otimes\mathcal B_T$,
+\begin{tnmath}
+    \[ \mathcal B = \mathcal D = \tn[upward, up={T,U,E}, down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\
+            \bar s & & | & | \\ | & V & & | } \]
+\end{tnmath}
+In a birth $s$ is the pair source, shared by $Q$ at $T$ and $P$ at
+$\mathcal B_T$; in a death $\bar s$ is the pair effect.
+
+For the exchange of two copies with assignments $o_1,o_2$ on a set of sites
+$Y$, put $Z=\{x:\neg(o_1(x)=P\ \text{and}\ o_2(x)=P)\}$, $T=Z\cap Y$ and
+$E=Z\setminus Y$, and suppose $I_\Omega(T:E)\le L^{-2p}$. Every register
+retains its party; only its sheet label changes, and the two copies remain
+distinct even when their owner assignments agree. With $V$ as in the birth and
+$U$ the complement of $T\cup E$, the exchange operator is
+\begin{tnmath}
+    \[ \mathcal X = \tn[up={T,U,T,U}, down={T,U,T,U}]{ | & V^\dagger & & | & V^\dagger & \\
+            \times : perm={4,5,3,1,2,6} & & & & & \\ | & V & & | & V & } \]
+\end{tnmath}
+on the two sheets, and the identity on $E$. The reordering exchanges the legs
+$T$, and $P$ the copies of $\mathcal B_T$.
 
 \section{One-band dissolution}
 
@@ -580,7 +535,7 @@ truncation instead.
     distinct, and there is no left auxiliary copy.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_plain_birth_death,thm:chain_plain_exchange,thm:lattice_bounded_change_closure,thm:peps_original_produced_resource_bounds,def:lattice_sheet_stack}
+    \uses{thm:lattice_sheet_birth_bounded,thm:lattice_sheet_exchange_bounded,thm:lattice_bounded_change_closure,thm:peps_original_produced_resource_bounds,def:lattice_sheet_stack}
     At $p=12$, use the birth estimate for rows $0,1,2,6$, the reversed death estimate for rows $4,5,7$ and
     the boundary version, and the private exchange, with error $4\delta$, for row $3$. Spectators have norm
     at most one.
@@ -1054,7 +1009,7 @@ corrected as in \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
     of the spectators are retained.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_sweep_stage_owners,thm:chain_stage_margins,thm:chain_one_band_conditional_changes,thm:chain_sweep_local_boundaries,thm:chain_plain_birth_death,thm:lattice_bounded_change_closure}
+    \uses{thm:chain_sweep_stage_owners,thm:chain_stage_margins,thm:chain_one_band_conditional_changes,thm:chain_sweep_local_boundaries,thm:lattice_sheet_birth_bounded,thm:lattice_bounded_change_closure}
     As $R_k$ holds both birth targets, apply the birth estimate with
     (\ref{eq:chain_stage_remainder_information}) and (\ref{eq:chain_stage_block_information}). The band flanks
     and margins permit Lemma~\ref{thm:chain_one_band_conditional_changes} with

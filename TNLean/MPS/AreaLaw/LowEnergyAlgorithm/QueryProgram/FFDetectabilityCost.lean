@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityProgram
 public import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityProgram
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -430,11 +430,45 @@ end Envelopes
 
 section Headline
 
+/-- Output bond bound of the merge-tree and detectability-refinement algorithm. -/
+noncomputable def ffDetectabilityOutputBond (K : ℝ) (L q : ℕ) (γ δ : ℝ) : ℕ :=
+  let D := ffHalfScaleCount q γ
+  let s := Nat.ceil (4096 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+  let power := Nat.clog D s
+  let count := D ^ power * s
+  ffRefinementBond K L q count γ δ
+
+/-- The explicit merge-tree and detectability-refinement query program for a frustration-free
+chain. It depends only on `(K, L, q, γ, δ, Φ, U)` and neither on the oracle nor on the ground
+vector. ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
+noncomputable def ffDetectabilityProgram (K : ℝ) {L q : ℕ} (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (γ δ : ℝ) (hγ : 0 < γ)
+    (U : IntervalSamplingChoices L q) :
+    ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q)) :=
+  let width := 4 * ffHalfScaleEll q γ
+  have hwidth : 1 ≤ width := by
+    have h := (ffHalfScale_parameter_bounds hq hγ).1
+    omega
+  let D := ffHalfScaleCount q γ
+  let Bop := ffHalfScaleMPOBond q γ
+  let Dref := dgReferenceBond K L q 1 γ (1 / 10000)
+  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
+  let s := Nat.ceil (4096 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+  let power := Nat.clog D s
+  let count := D ^ power * s
+  let Bn := ldTreeNodeBond q width count xi
+  let Bout := ffDetectabilityOutputBond K L q γ δ
+  let t := ffRefinementRounds γ δ
+  let xiR := ffRefinementRadius K L q γ δ
+  ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi U 0 L (Nat.zero_le L)
+    le_rfl >>= detectabilityRefinementProgram Φ h0 count Bn Bout t xiR
+
 /-- **Corrected Theorem `t:unique` of ALVV.** Fix the local dimension `q ≥ 2`, the gap `γ > 0`,
 an exponent `p ≥ 0` with `1 / δ ≤ C_δ (L + 2)^p`, a matrix multiplication exponent `ω ≥ 2`, and
-`ε > 0`. For every chain of length `L ≥ 2` with terms `0 ≤ hᵢ ≤ 1`, a unique zero-energy vector `Γ`
-of norm one, and gap `γ` above it, there is an oracle-independent program such that, for every
-valid oracle,
+`ε > 0`. There are constants `K, C_out, C_cost > 0` such that for every chain of length `L ≥ 2`
+with terms `0 ≤ hᵢ ≤ 1`, a unique zero-energy vector `Γ` of norm one, and gap `γ` above it, the
+explicit merge-tree and detectability-refinement program `ffDetectabilityProgram K` satisfies, for
+every valid oracle,
 
 * the declared bond of every query is correct;
 * the cost is at most `C_cost (L + 2)^(1 + ω (1 + 2 p) + ε)` whenever `b × b` matrices are
@@ -448,28 +482,28 @@ ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
 theorem exists_ffDetectability_success_matMulCost
     (q : ℕ) (γ C_δ p ω C_M ε : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) (hCδ : 1 ≤ C_δ) (hp : 0 ≤ p)
     (hω : 2 ≤ ω) (hCM : 1 ≤ C_M) (hε : 0 < ε) :
-    ∃ C_out C_cost : ℝ, 0 < C_out ∧ 0 < C_cost ∧
+    ∃ K C_out C_cost : ℝ, 0 < K ∧ 0 < C_out ∧ 0 < C_cost ∧
       ∀ (L : ℕ), 2 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q), (∀ i, 0 ≤ Φ.term i) → (∀ i, Φ.term i ≤ 1) →
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i), (∀ i, Φ.term i ≤ 1) →
       ∀ (Γ : EuclideanSpace ℂ (Fin L → Fin q)), ‖Γ‖ = 1 →
         Φ.hamiltonian *ᵥ Γ.ofLp = 0 →
         (∀ x : EuclideanSpace ℂ (Fin L → Fin q), Φ.hamiltonian *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
         (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) →
       ∀ δ : ℝ, 0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p →
-        ∃ (Bout : ℕ) (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q))),
-          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + 2 * p + ε) ∧
-          ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-            (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
-              ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
-                C_cost * ((L : ℝ) + 2) ^ (1 + ω * (1 + 2 * p) + ε)) ∧
-            ∃ Good : Set (IntervalSamplingChoices L q),
-              MeasurableSet Good ∧
-              1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-              ∀ U ∈ Good,
-                let z := FreeM.eval o (prog U) 0
-                ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
+        let Bout := ffDetectabilityOutputBond K L q γ δ
+        let prog := ffDetectabilityProgram K hq Φ h0 γ δ hγ
+        (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (1 + 2 * p + ε) ∧
+        ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ M : ℕ → ℕ, (∀ b : ℕ, (M b : ℝ) ≤ C_M * (b : ℝ) ^ ω) → ∀ U,
+            ((FreeM.cost o (ALVVQuery.matMulCost M) (prog U) : ℕ) : ℝ) ≤
+              C_cost * ((L : ℝ) + 2) ^ (1 + ω * (1 + 2 * p) + ε)) ∧
+          ∃ Good : Set (IntervalSamplingChoices L q),
+            MeasurableSet Good ∧
+            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
+            ∀ U ∈ Good,
+              let z := FreeM.eval o (prog U) 0
+              ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
   obtain ⟨K, hK, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   have hω0 : 0 < ω := by linarith only [hω]
   let α : ℝ := ε / (8 + 6 * ω)
@@ -485,7 +519,7 @@ theorem exists_ffDetectability_success_matMulCost
   have hC0 : 0 < C := by linarith only [hC]
   have hCM0 : 0 < C_M := by linarith only [hCM]
   have hCT : 0 < CT := by positivity
-  refine ⟨C, CT * (C ^ 8 * C ^ ω), hC0, by positivity, ?_⟩
+  refine ⟨K, C, CT * (C ^ 8 * C ^ ω), hK, hC0, by positivity, ?_⟩
   intro L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδL
   have hΓ0 : Γ ≠ 0 := by rintro rfl; simp at hΓ1
   let : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
@@ -533,14 +567,17 @@ theorem exists_ffDetectability_success_matMulCost
     rw [← Real.rpow_natCast, ← Real.rpow_mul hX0.le, mul_comm α]
   let treeProg := fun U : IntervalSamplingChoices L q ↦
     ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi U 0 L (Nat.zero_le L) le_rfl
-  refine ⟨Bout, fun U ↦ treeProg U >>= detectabilityRefinementProgram Φ h0 count Bn Bout t xiR,
-    ?_, ?_⟩
+  have hprog (U : IntervalSamplingChoices L q) :
+      ffDetectabilityProgram K hq Φ h0 γ δ hγ U =
+        treeProg U >>= detectabilityRefinementProgram Φ h0 count Bn Bout t xiR := rfl
+  refine ⟨?_, ?_⟩
   · refine hBout4.trans (mul_le_mul_of_nonneg_left ?_ hC0.le)
     rw [hZpow, ← Real.rpow_add hX0]
     refine Real.rpow_le_rpow_of_exponent_le hX ?_
     push_cast
     nlinarith only [hαε, hα, mul_pos hω0 hα]
   intro o ho
+  simp only [hprog]
   obtain ⟨_, _, hGoodMeas, hGoodCompl, hS0dim, hS0close⟩ := htree ho
   have heval (U : IntervalSamplingChoices L q) := eval_ffMergeTreeProgram_of_valid ho hq Φ h0 γ
     width hwidth D Bop power s count xi U 0 L (Nat.zero_le L) le_rfl

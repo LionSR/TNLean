@@ -24,36 +24,32 @@ correspondence follows from the graph theorem
 closed graph region and the chain construction use different boundary
 prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
-\begin{definition}[Physical rotation of a tensor]\label{def:physical_rotation}
-    \leanok
-    \uses{def:rotate_physical}
-    For a matrix $\Lambda\in\MN{d}$ and a tensor $A=(A^i)_{i=0}^{d-1}$, the
-    \emph{physically rotated tensor} is
-    \begin{tnmath}
-        \begin{equation}
-            \tn{ \Lambda A : up=i } = \tn{ \Lambda : up=i \\ A }, \qquad (\Lambda A)^i=\sum_{j=0}^{d-1}\Lambda_{ij}A^j.
-            \label{eq:physical_rotation}
-        \end{equation}
-    \end{tnmath}
-\end{definition}
+For $\Lambda\in\MN{d}$ and a tensor $A=(A^i)_{i=0}^{d-1}$, write $\Lambda A$ for
+the physical-index rotation $A_\Lambda$ of Definition~\ref{def:rotate_physical}:
+\begin{tnmath}
+    \begin{equation}
+        \tn{ \Lambda A : up=i } = \tn{ \Lambda : up=i \\ A }, \qquad (\Lambda A)^i=\sum_{j=0}^{d-1}\Lambda_{ij}A^j.
+        \label{eq:physical_rotation}
+    \end{equation}
+\end{tnmath}
 
 \begin{lemma}[Rotation by the identity]\label{lem:physical_rotation_one}
     \lean{MPSTensor.rotatePhysical_one}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     Rotation by the identity is trivial: $\Id A=A$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     $\Id_{ij}=\delta_{ij}$ in (\ref{eq:physical_rotation}).
 \end{proof}
 
 \begin{lemma}[Composition of rotations]\label{lem:physical_rotation_mul}
     \lean{MPSTensor.rotatePhysical_rotatePhysical}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     For $\Lambda,\Lambda'\in\MN{d}$,
     \begin{align}
         \Lambda(\Lambda'A) & =(\Lambda\Lambda')A.
@@ -63,25 +59,22 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
 \begin{proof}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     Both sides of (\ref{eq:physical_rotation_mul}) are
     \begin{tnmath}
         \[ \big(\Lambda(\Lambda'A)\big)^i = \tn{ \Lambda : up=i \\ \Lambda' \\ A } = \big((\Lambda\Lambda')A\big)^i. \]
     \end{tnmath}
 \end{proof}
 
-\begin{definition}[Tensor power of an on-site map]\label{def:on_site_tensor_pow}
-    \leanok
-    \uses{def:finite_kronecker_product}
-    For $\Lambda\in\MN{d}$ and $L\ge0$, the tensor power $\Lambda^{\otimes L}$ is the
-    matrix on $L$-site configurations with entries
-    \begin{align}
-        (\Lambda^{\otimes L})_{\sigma,\tau} & =\prod_{n=0}^{L-1}\Lambda_{\sigma_n\tau_n}.
-        \label{eq:on_site_tensor_pow}
-    \end{align}
-    It acts on the $L$-site space $\Fin{d}^{L}\to\C$ by matrix multiplication and on
-    its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
-\end{definition}
+For $\Lambda\in\MN{d}$ and $L\ge0$, the tensor power $\Lambda^{\otimes L}$ is the
+finite Kronecker product (Definition~\ref{def:finite_kronecker_product}) of $L$
+copies of $\Lambda$, the matrix on $L$-site configurations with entries
+\begin{align}
+    (\Lambda^{\otimes L})_{\sigma,\tau} & =\prod_{n=0}^{L-1}\Lambda_{\sigma_n\tau_n}.
+    \label{eq:on_site_tensor_pow}
+\end{align}
+It acts on the $L$-site space $\Fin{d}^{L}\to\C$ by matrix multiplication and on
+its Hilbert-space realization $\ell^2(\Fin{d}^{L})$ in the same way.
 
 \begin{lemma}[Multiplicativity of the tensor power]\label{lem:on_site_tensor_pow_mul}
     \lean{MPSTensor.blockKron_inv_mul}
@@ -90,7 +83,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{Matrix.IsCoisometry.piKronecker}
     \lean{Matrix.piKronecker_mem_unitaryGroup}
     \leanok
-    \uses{def:on_site_tensor_pow}
+    \uses{def:finite_kronecker_product}
     For $\Lambda,\Lambda'\in\MN{d}$ one has
     $(\Lambda\Lambda')^{\otimes L}=\Lambda^{\otimes L}\Lambda'^{\otimes L}$,
     $\Id^{\otimes L}=\Id$, and
@@ -108,7 +101,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \begin{lemma}[Word evaluation under a physical map]\label{thm:physical_rotation_word}
     \lean{MPSTensor.evalWord_rotatePhysical_ofFn}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     Let $\Lambda:\mathbb C^d\to\mathbb C^m$ be a linear map.
     For every word $\sigma$ of length $N$ in the $m$-letter alphabet,
     \begin{tnmath}
@@ -122,7 +115,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
 \begin{proof}
     \leanok
-    \uses{def:physical_rotation}
+    \uses{def:rotate_physical}
     This is (\ref{eq:physical_rotation}) at every site.
 \end{proof}
 
@@ -134,7 +127,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
         MPSTensor.groundSpace_rotatePhysical_rectangular,
         MPSTensor.map_groundSpace_rotatePhysical_rectangular}
     \leanok
-    \uses{def:physical_rotation,def:ground_space_map,def:ground_space_es}
+    \uses{def:rotate_physical,def:ground_space_map,def:ground_space_es}
     Let $E:\mathbb C^d\to\mathbb C^m$ be a linear map and let
     $(EA)^i=\sum_jE_{ij}A^j$. Write $T_L=E^{\otimes L}$. For every boundary matrix $X$ and every $L\ge0$,
     \begin{tnmath}
@@ -158,7 +151,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{MPSTensor.mpv_rotatePhysical_eq_toLin'}
     \lean{MPSTensor.groundSpaceMap_rotatePhysical}
     \leanok
-    \uses{def:physical_rotation,def:on_site_tensor_pow,def:ground_space_map}
+    \uses{def:rotate_physical,def:finite_kronecker_product,def:ground_space_map}
     For $\Lambda\in\MN{d}$,
     $\ket{V^{(N)}(\Lambda A)}=\Lambda^{\otimes N}\ket{V^{(N)}(A)}$ and
     $\Gamma_L^{\Lambda A}(X)=\Lambda^{\otimes L}\,\Gamma_L^{A}(X)$ for every
@@ -177,7 +170,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{MPSTensor.groundSpace_rotatePhysical}
     \lean{MPSTensor.map_groundSpace_rotatePhysical}
     \leanok
-    \uses{def:physical_rotation,def:on_site_tensor_pow,def:ground_space_parent,def:ground_space_es}
+    \uses{def:rotate_physical,def:finite_kronecker_product,def:ground_space_parent,def:ground_space_es}
     For every $\Lambda\in\MN{d}$ and $L\ge0$,
     \begin{align}
         G_L(\Lambda A) & =\Lambda^{\otimes L}\,G_L(A),
@@ -222,7 +215,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \begin{definition}[Deformed interaction]\label{def:deformed_interaction}
     \lean{MPSTensor.deformedInteraction}
     \leanok
-    \uses{def:on_site_tensor_pow}
+    \uses{def:finite_kronecker_product}
     Following \cite[Section~IV.C]{Cirac2021Matrix}, which writes
     $h'=(A^{-1}\otimes A^{-1})^\dagger h(A^{-1}\otimes A^{-1})$ for the
     two-site interaction of an isometric tensor network, the \emph{deformed interaction} for
@@ -241,7 +234,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{MPSTensor.ker_toEuclideanLin_deformedInteraction}
     \lean{MPSTensor.IsParentInteraction.deformedInteraction}
     \leanok
-    \uses{def:physical_rotation,def:is_parent_interaction,def:deformed_interaction}
+    \uses{def:rotate_physical,def:is_parent_interaction,def:deformed_interaction}
     Let $\Lambda\in\MN{d}$ be invertible and let $h$ be a parent interaction on $L$
     sites for $A$. Then the deformed interaction $h'$ of
     (\ref{eq:deformed_interaction}) is a parent interaction on $L$ sites for
@@ -269,7 +262,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \begin{lemma}[Window factorization of the tensor power]\label{lem:cyclic_restrict_tensor_pow}
     \lean{MPSTensor.cyclicRestrictₗ_toLin'_blockKron}
     \leanok
-    \uses{def:on_site_tensor_pow,rem:cyclic_window_operators,def:cyclic_window_support}
+    \uses{def:finite_kronecker_product,rem:cyclic_window_operators,def:cyclic_window_support}
     Let $0<N$, $L\le N$, let $i\in\Fin{N}$, and let $\tau\in\Fin{d}^{N}$ be an
     outside configuration. For every $\phi\colon\Fin{d}^{N}\to\C$, the restriction of
     $\Lambda^{\otimes N}\phi$ to the cyclic window $[i,i+L-1]$ with outside
@@ -299,7 +292,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{MPSTensor.chainGroundSpace_rotatePhysical}
     \lean{MPSTensor.ker_hamiltonian_parentRingInteraction_rotatePhysical}
     \leanok
-    \uses{def:physical_rotation,def:on_site_tensor_pow,def:chain_ground_space,def:parent_hamiltonian}
+    \uses{def:rotate_physical,def:finite_kronecker_product,def:chain_ground_space,def:parent_hamiltonian}
     As the periodic-chain matrix-product-state specialization of the one-to-one
     correspondence, through $R^{\otimes N}$, between the ground states of the
     parent Hamiltonians of $\ket\psi$ and $\ket{\psi'}=R^{\otimes N}\ket\psi$
@@ -328,7 +321,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     \lean{MPSTensor.blockKronEquiv}
     \lean{MPSTensor.chainGroundSpace_rotatePhysical_eq_span}
     \leanok
-    \uses{def:physical_rotation,def:chain_ground_space,def:has_unique_ground_state}
+    \uses{def:rotate_physical,def:chain_ground_space,def:has_unique_ground_state}
     Let $\Lambda\in\MN{d}$ be invertible. If $\mathcal G_{N,L}(A)$ is the
     line through a nonzero vector $\psi$, then $\mathcal G_{N,L}(\Lambda A)$
     is the line through the nonzero vector $\Lambda^{\otimes N}\psi$.

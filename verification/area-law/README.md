@@ -1,7 +1,7 @@
 # One-dimensional area-law Comparator challenge
 
 `Challenge.lean` states the qualitative one-dimensional area law. It imports only Mathlib.
-This single file can be copied into a project using Mathlib `v4.37.0-rc2`;
+It is a module and can be copied into a project using Mathlib `v4.37.0-rc2`;
 neither TNLean nor QICLean is needed to read or elaborate the challenge.
 
 For fixed local dimension `q ≥ 1`, range `R`, interaction bound `J ≥ 0`, and gap

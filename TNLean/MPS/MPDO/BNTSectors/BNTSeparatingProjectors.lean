@@ -157,12 +157,7 @@ theorem exists_bntSeparatingProjectors_of_horizontalCF_isSourceZCL_isSAL
         ∀ (β α : Fin (S.basisDim i)),
           P s * physicalSlice (S.basis i) β α * P t = 0 := by
   subst D
-  have hGauge : MPTensor.GaugeEquiv S.toTensor M := by
-    refine ⟨MPSTensor.globalGaugeOfBlocks X, ?_⟩
-    intro i
-    simpa using hEq i
-  have hM : MPTensor.SameMPV₂Pos M S.toTensor :=
-    fun N _hN σ ↦ (hGauge.sameMPV N σ).symm
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   have hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q' :=
     weight_copy_independent_of_isSourceZCL S rfl X hEq hZCL hnonNil

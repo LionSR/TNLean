@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.Algebra.CutRank
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 import QICLean.Algebra.Matrix.MatrixAux
@@ -114,6 +115,48 @@ theorem star_state_dotProduct_state (M : MERA χ N₀ N) : star M.state ⬝ᵥ M
   | layer M w hw u hu ih =>
     exact (norm_productLayer (oddPairs χ _) (oddPairs χ _) u hu _).trans
       ((norm_productLayer (evenPairs χ _) (Equiv.refl _) w hw _).trans ih)
+
+/-- The state `ψ ⊗ |0…0⟩` on `2N` sites: the site `i` of `ψ` is the site `2i`, and the new sites
+`2i + 1` are in the state `|0⟩`. -/
+def insertZeros [NeZero χ] (ψ : (Fin N → Fin χ) → ℂ) : (Fin (N * 2) → Fin χ) → ℂ :=
+  fun x ↦ if ∀ i, evenPairs χ N x i 1 = 0 then ψ fun i ↦ evenPairs χ N x i 0 else 0
+
+/-- **The isometries of a MERA are unitaries on new sites.** The layer of isometries is a layer of
+unitaries on the pairs `(2i, 2i + 1)`, applied after new sites in the state `|0⟩` have been
+inserted. Together with `exists_unitary_eq_mulVec_single` for the state at the top this
+generates the state of the MERA out of a product state by unitaries, of which all but the first act
+on two sites. Source: arXiv:2011.12127, line 1007. -/
+theorem exists_unitary_isometryLayer_eq [NeZero χ] {w : Fin N → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ}
+    (hw : ∀ i, (w i).IsIsometry) :
+    ∃ W : Fin N → Matrix (Fin 2 → Fin χ) (Fin 2 → Fin χ) ℂ,
+      (∀ i, W i ∈ unitaryGroup (Fin 2 → Fin χ) ℂ) ∧ ∀ ψ : (Fin N → Fin χ) → ℂ,
+        isometryLayer w ψ = fun x ↦ ∑ z : Fin (N * 2) → Fin χ,
+          (∏ i, W i (evenPairs χ N x i) (evenPairs χ N z i)) * insertZeros ψ z := by
+  obtain ⟨e, he0, he1⟩ : ∃ e : Fin χ ↪ (Fin 2 → Fin χ), (∀ a, e a 0 = a) ∧ ∀ a, e a 1 = 0 :=
+    ⟨⟨fun a ↦ ![a, 0], fun a b h ↦ congrFun h 0⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+  choose W hW hWe using fun i ↦ exists_mem_unitaryGroup_apply_embedding_eq (hw i) e
+  refine ⟨W, hW, fun ψ ↦ funext fun x ↦ ?_⟩
+  refine Fintype.sum_of_injective (fun z ↦ (evenPairs χ N).symm fun i ↦ e (z i)) ?_ _ _ ?_ ?_
+  · exact (evenPairs χ N).symm.injective.comp fun z z' h ↦ funext fun i ↦ e.injective (congrFun h i)
+  · intro z hz
+    refine mul_eq_zero_of_right _ (ite_eq_right fun h ↦ hz ⟨fun i ↦ evenPairs χ N z i 0, ?_⟩)
+    refine (evenPairs χ N).symm_apply_eq.mpr (funext fun i ↦ funext fun b ↦ ?_)
+    fin_cases b
+    · exact he0 _
+    · exact (he1 _).trans (h i).symm
+  · intro z
+    simp [insertZeros, hWe, he0, he1]
+
+/-- Every normalized state is the image of `|0…0⟩` under a unitary. -/
+theorem exists_unitary_eq_mulVec_single [NeZero χ] {ψ : (Fin N → Fin χ) → ℂ}
+    (hψ : star ψ ⬝ᵥ ψ = 1) :
+    ∃ U ∈ unitaryGroup (Fin N → Fin χ) ℂ, ψ = U *ᵥ Pi.single 0 1 := by
+  have hV : (of fun x (_ : Unit) ↦ ψ x).IsIsometry := by
+    ext a b
+    simpa [Matrix.mul_apply, dotProduct] using hψ
+  obtain ⟨U, hU, h⟩ := exists_mem_unitaryGroup_apply_embedding_eq hV
+    ⟨fun _ ↦ 0, fun _ _ _ ↦ Subsingleton.elim _ _⟩
+  exact ⟨U, hU, funext fun x ↦ by rw [mulVec_single_one]; exact (h x ()).symm⟩
 
 private lemma evenPairs_congr {x x' : Fin (N * 2) → Fin χ} {i : Fin N}
     (h : ∀ v : Fin (N * 2), v.val / 2 = i.val → x v = x' v) :

@@ -220,24 +220,22 @@ theorem exists_block_wordTupleSpanTop_one_of_isNormal [Finite α]
     (fun j ↦ NeZero.pos _) hDistinct (lt_max_of_lt_right one_pos) (le_max_left _ _)
   exact ⟨L, hL, hBound, wordTupleSpanTop_block_one A hSpan⟩
 
-omit [∀ j, NeZero (dim j)] in
 /-- Pairwise inequivalent normal blocks have a finite initial blocking
 after which their constructed isometric deformation has a uniform positive
 parent-Hamiltonian gap. The blocking length satisfies
 \(L+1\leq3\max(\sum_jD_j,1)^5\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; the dimension bound
 is the blocking estimate of arXiv:1606.00608, lines 317--345. -/
-theorem exists_blocked_isometricDeformation_parent_gap_of_isNormalTensor
+theorem exists_blocked_isometricDeformation_parent_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
         HasGapAboveKernel
           (parentRingInteraction (toTensorFromBlocks (fun _ => 1)
             (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian δ := by
-  let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A hNormal hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_parent_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 

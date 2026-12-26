@@ -73,7 +73,7 @@ Three consequences are proved for every protocol satisfying the bounds:
   separation hypothesis `DyadicPlacement.SeparationBounded` of Lemma 8.2;
 * if the nonprivate gates are grouped into repaintings and junction resizes of the hierarchy,
   at most `G` to each, and a block party participates only in gates of events that use it, then
-  its lifetime participation is at most `64 G` (`card_gates_le_of_uses`). This is how the
+  its lifetime participation is at most `41 G` (`card_gates_le_of_uses`). This is how the
   geometric data of `TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties` feed item 2.
 
 ## Main definitions

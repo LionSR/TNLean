@@ -519,7 +519,7 @@ private lemma exists_globalGauge_of_cyclic_corner_proportional
     (hU'_corner : ∀ u, U' u = P u * U' u * Q (u + q'))
     (hU'_star_U : ∀ u, (U' u)ᴴ * U' u = Q (u + q'))
     (hU'_U_star : ∀ u, U' u * (U' u)ᴴ = P u)
-    (hξ_norm : ‖ξ‖ = 1) (hκ_norm : ∀ k, ‖κ k‖ = 1) (hκ_prod : ∏ k, κ k = 1)
+    (hκ_norm : ∀ k, ‖κ k‖ = 1) (hκ_prod : ∏ k, κ k = 1)
     (hκ : ∀ k i, cornerLetter P A k i =
       (κ k * ξ) • (U' k * cornerLetter Q B (k + q') i * (U' (k + 1))ᴴ)) :
     ∃ (Uglob : MatrixAlg D),
@@ -601,9 +601,9 @@ private lemma exists_globalGauge_of_cyclic_corner_proportional
     rw [hκ u i, hVprod, smul_smul]
     congr 1
     ring
-  obtain ⟨Uglob, _, hU1, hU2, hU3⟩ := exists_unitary_globalGauge hP_proj hP_sum hQ_proj hQ_sum
-    hV_corner hV_star_V hV_V_star hA_cyclic hB_cyclic hprop hξ_norm
-  exact ⟨Uglob, hU1, hU2, hU3⟩
+  obtain ⟨hU, hconj⟩ := globalGauge_mem_unitaryGroup_and_conj hP_sum hQ_proj hQ_sum
+    hV_corner hV_V_star hA_cyclic hB_cyclic hprop
+  exact ⟨_, Matrix.mem_unitaryGroup_iff.1 hU, Matrix.mem_unitaryGroup_iff'.1 hU, hconj⟩
 
 /-- Transported corner letters inherit the left-canonical sum-of-squares norm
 identity from the `B` corner letters. -/
@@ -866,7 +866,7 @@ lemma sectorTensor_proportional_of_blockedMatch
   obtain ⟨Uglob, hU1, hU2, hU3⟩ :=
     exists_globalGauge_of_cyclic_corner_proportional P Q A B q' U' ξ κ
       hP_proj hQ_proj hP_sum hQ_sum hP_shift hQ_shift
-      hU'_corner hU'_star_U hU'_U_star hξ_norm hκ_norm hκ_prod hκ
+      hU'_corner hU'_star_U hU'_U_star hκ_norm hκ_prod hκ
   exact ⟨ξ, Uglob, hξ_norm, hU1, hU2, hU3⟩
 
 end SectorMatchContraction
