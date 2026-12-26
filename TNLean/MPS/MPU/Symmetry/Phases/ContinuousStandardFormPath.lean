@@ -114,7 +114,6 @@ theorem IsMPU.exists_standardForm_fixed_gateDims_of_path
     intro p
     obtain ⟨E, hE, V, hV, hsimple, -, hsame, ⟨S⟩⟩ :=
       ((hMPU p).blockOp_pow_four_isMPUSimple).exists_reduced_twoSiteStandardFormData
-    have : NeZero E := ⟨hE.ne'⟩
     have hind : I = hV.index := by
       change (hMPU 0).index = hV.index
       rw [IsMPU.index_const_of_continuous hU hMPU 0 p, ← (hMPU p).index_blockOp (D ^ 4) hk]

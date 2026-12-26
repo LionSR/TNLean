@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
+public import TNLean.MPS.RFP.EdgeCorrelation
 import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
@@ -22,9 +23,8 @@ lines 1171--1174, the fourfold open-boundary ground space with exactly one
 spin-zero state. All chain-length statements use \(N\ge2\), the injectivity
 length of the AKLT tensor.
 
-**Scope restriction (chain length):** The spin-sector classification assumes
-`2 ≤ N`; the four-dimensional edge-space statement does not cover one site.
-See `docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
+The bound `2 ≤ N` is necessary: the one-site space has dimension three, so it does not
+contain a four-dimensional edge space.
 -/
 
 @[expose] public section
@@ -306,5 +306,21 @@ theorem akltOpenHamiltonian_ground_spinOne_finrank {N : ℕ} (hN : 2 ≤ N) :
           Submodule ℂ (NSiteSpace (Fin 3) N)) = 3 := by
   rw [akltOpenHamiltonian_eigenspace_eq_groundSpace hN, map_groundSpace_map_withLp N]
   exact aklt_finrank_groundSpace_inf_eigenspace_totalSpinSq_two hN
+
+/-- The spin-zero ground state of the open AKLT chain, with boundary matrix `1`, has a connected
+correlation between Hermitian observables on two sites at each end that converges to a nonzero
+number as the chain grows. Source: arXiv:2011.12127, line 1174. -/
+theorem aklt_exists_tendsto_edgeCorrelation_singlet :
+    ∃ O₂ O₁ : Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ, O₂.IsHermitian ∧ O₁.IsHermitian ∧
+      ∃ c : ℂ, c ≠ 0 ∧ Filter.Tendsto (fun n : ℕ =>
+        let E := fun P₂ P₁ : Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ =>
+          boundaryExpectation akltTensor 1 (appendObservable (appendObservable P₂
+            (1 : Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ)) P₁)
+        E O₂ O₁ - E O₂ 1 * E 1 O₁) Filter.atTop (nhds c) := by
+  refine exists_tendsto_edgeCorrelation two_pos aklt_isNBlkInjective_two fun u v h => ?_
+  have h1 := congrArg Matrix.det h
+  rw [Matrix.det_one, Matrix.det_fin_two] at h1
+  simp only [Matrix.vecMulVec_apply] at h1
+  exact one_ne_zero (h1.trans (by ring))
 
 end MPSTensor

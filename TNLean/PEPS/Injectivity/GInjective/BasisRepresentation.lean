@@ -167,7 +167,6 @@ theorem toMatrix_leftRegular (g : G) :
   change (MonoidAlgebra.single (g * j) (1 : ℂ)).coeff i =
     if g⁻¹ * i = j then 1 else 0
   simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, inv_mul_eq_iff_eq_mul]
-  simp only [eq_comm]
 
 omit [DecidableEq G] in
 /-- The left regular representation is unitary in its group basis. -/

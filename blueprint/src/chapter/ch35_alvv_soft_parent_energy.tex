@@ -1,28 +1,26 @@
 \section{Energy of the central soft regional operator}
 
-The following lemmas construct the central soft replacement, its regional
-coordinates and a bound on its energy in the original ground space.
-They are auxiliaries to the generation and energy-estimation steps of
-\cite[Figures \texttt{fig:generate} and \texttt{fig:algo1}]{Arad2016RigorousRG}.
-The harmonic cap retains the correction in
-\cite{gap:alvv16_soft_truncation_log_bound}. The one-sided center and
-scalar-centering distinctions are recorded in
+The central soft replacement has a bounded energy in the original ground space, which the
+generation and energy-estimation steps of
+\cite[Figures \texttt{fig:generate} and \texttt{fig:algo1}]{Arad2016RigorousRG} use.
+The norm bound has the correction of
+\cite{gap:alvv16_soft_truncation_log_bound}, and the centers are those of
 \cite{gap:alvv16_soft_regional_energy_centering}.
 
 \begin{definition}[Interactions restricted to an interval]
     \label{def:interval_bond_restriction}
-    \lean{ManyBody.Interaction.restrict, ManyBody.Interaction.restrict_term}
+    \lean{ManyBody.LocalInteraction.restrict, ManyBody.LocalInteraction.restrict_term}
     \leanok
     For a chain with $L$ sites, define $h_i^{[l,r)}=h_i$ if
     $l\le i$ and $i+1<r$, and $h_i^{[l,r)}=0$ otherwise.
 \end{definition}
-\begin{lemma}[The actual internal interaction sum]
+\begin{lemma}[The internal interaction sum]
     \label{lem:interval_bond_restriction}
-    \lean{ManyBody.Interaction.restrict_term_nonneg,
-        ManyBody.Interaction.restrict_term_le_one,
-        ManyBody.Interaction.hamiltonian_restrict,
-        ManyBody.Interaction.partialHamiltonian_restrict_of_forall,
-        ManyBody.Interaction.partialHamiltonian_restrict_eq_zero}
+    \lean{ManyBody.LocalInteraction.restrict_term_nonneg,
+        ManyBody.LocalInteraction.restrict_term_le_one,
+        ManyBody.LocalInteraction.hamiltonian_restrict,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero}
     \leanok
     \uses{def:interval_bond_restriction}
     The restricted interactions retain their designated two-site supports
@@ -31,8 +29,7 @@ scalar-centering distinctions are recorded in
     internal sum; the exterior intervals $[0,l)$ and $[r,L)$ have zero sum.
 \end{lemma}
 \begin{proof}\leanok
-    A retained bond is unchanged and every other bond is zero. The stated
-    identities follow by separating the finite sums into these two cases.
+    A retained bond is unchanged, every other bond is zero; split the sums accordingly.
 \end{proof}
 
 \begin{lemma}[The minimum and norm of the central replacement]
@@ -52,7 +49,7 @@ scalar-centering distinctions are recorded in
         B_* & =t(1+\log m)+4\ell+14.
         \label{eq:soft_parent_budget}
     \end{align}
-    The actual attained minimum $e_{\mathrm s}$ satisfies
+    The attained minimum $e_{\mathrm s}$ satisfies
     $R-e_{\mathrm s}I\ge0$ and $\|R-e_{\mathrm s}I\|\le B_*$.
     It is chosen before every $T$. If $t,T\ge48$, then
     \begin{align}
@@ -63,18 +60,11 @@ scalar-centering distinctions are recorded in
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Restrict the interactions to the parent interval and divide the
-    chain at $0,l,u,v,r,L$. The exterior sums vanish. Choose attained
-    minima of the five disjoint regional sums. Their sum differs from
-    the parent minimum by a number in $[0,4]$. Apply the simultaneous
-    regional soft residual estimate with only the middle region selected.
-    Its center defect is at most ten and its crossing set has at most
-    four elements. The reverse residual at its attained soft ground
-    vector gives (\ref{eq:soft_parent_minimum}). The two collars contribute
-    at most $4\ell I$, the central soft term contributes at most
-    $t(1+\log m)I$, and the crossing terms contribute at most $4I$.
-    The centered soft minimum is at least $-10$, giving
-    (\ref{eq:soft_parent_budget}).
+    Restrict the interactions to $[l,r)$ and cut at $0,l,u,v,r,L$. The regional minima add up to $e_P$ less a
+    number in $[0,4]$. The simultaneous soft residual estimate with only the middle region selected
+    gives (\ref{eq:soft_parent_minimum}) at the soft ground vector. For
+    (\ref{eq:soft_parent_budget}), the collars are at most $4\ell I$, the soft term $t(1+\log m)I$, the
+    crossing bonds $4I$, and the centered soft minimum is at least $-10$.
 \end{proof}
 
 \begin{lemma}[Regional coordinates and original-ground energy]
@@ -83,7 +73,7 @@ scalar-centering distinctions are recorded in
     \leanok
     \uses{lem:soft_parent_structure,lem:regional_ground_energy_bound}
     Under the hypotheses of Lemma~\ref{lem:soft_parent_structure}, there
-    is an actual positive matrix $K$ on the Hilbert space of $[l,r)$
+    is a positive matrix $K$ on the Hilbert space of $[l,r)$
     such that $R=K\otimes I+e_{\mathrm s}I$ and $\|K\|\le B_*$.
     These data are chosen before $T$ and every candidate space. For
     $t,T\ge48$ and every vector $g$ in the full ground space of the
@@ -92,22 +82,14 @@ scalar-centering distinctions are recorded in
         \langle g,(K\otimes I)g\rangle
         \le(2+\rho_{m,t}(T))\|g\|^2.
     \end{align}
-    No gap or uniqueness hypothesis is imposed; empty intervals and
-    chain endpoints are included.
+    Empty intervals and chain endpoints are included.
 \end{lemma}
 \begin{proof}\leanok
-    The centered replacement is positive and supported on $[l,r)$.
-    Restriction to a fixed complementary configuration gives a positive
-    regional matrix with the same upper norm bound. The downward soft
-    order and (\ref{eq:soft_parent_minimum}) give
-    $R-e_{\mathrm s}I\le P-e_PI+\rho_{m,t}(T)I$.
-    On the original ground space the centered regional energy is at
-    most two. Adding the scalar term proves the assertion.
+    The positive $R-e_{\mathrm s}I$ is supported on $[l,r)$; restrict it to a fixed configuration of the
+    complement to obtain $K$. The soft order and (\ref{eq:soft_parent_minimum}) give
+    $R-e_{\mathrm s}I\le P-e_PI+\rho_{m,t}(T)I$, and on the ground space of $H$ the energy of $P-e_PI$ is at most
+    two.
 \end{proof}
-
-The energy bound concerns the original ground space. Applying it to the
-separate untrimmed energy candidate in the generation procedure requires
-an additional quantitative transfer to the same generated soft target.
 
 \begin{lemma}[A middle center from a parent estimate]
     \label{lem:regional_central_energy_estimate}
@@ -116,7 +98,7 @@ an additional quantitative transfer to the same generated soft target.
     \uses{lem:adjacent_interval_energy_merge}
     Let $0\le h_i\le I$ have their designated nearest-neighbour supports
     on a chain of positive local dimension, and fix
-    $l\le u\le v\le r\le L$. The actual internal Hamiltonians on
+    $l\le u\le v\le r\le L$. The internal Hamiltonians on
     $[l,u)$, $[u,v)$, $[v,r)$ and $[l,r)$ have attained minima
     $e_{\mathrm L},e_{\mathrm M},e_{\mathrm R},e_{\mathrm P}$, respectively,
     with normalized attaining vectors and positive centered matrices.
@@ -132,19 +114,8 @@ an additional quantitative transfer to the same generated soft target.
     Empty intervals and endpoint cuts are included.
 \end{lemma}
 \begin{proof}\leanok
-    Join $[l,u)$ to $[u,r)$, and then join $[u,v)$ to $[v,r)$.
-    Each joining raises the sum of the two minima by a number in $[0,1]$.
-    The two constructions of the minimum on $[u,r)$ agree, since both
-    are attained positive-semidefinite lower bounds for the same matrix.
-    Adding the two comparisons proves the bound with two. Substitution
-    of the stated parent-estimate interval gives the middle-estimate
-    interval.
+    Join $[l,u)$ to $[u,r)$ and $[u,v)$ to $[v,r)$: each joining raises the sum of the minima by a number in
+    $[0,1]$. Then insert the interval of $p_{\mathrm P}$.
 \end{proof}
 
-The middle-center conversion does not require a collar-length bound.
-When the two collars have length at most $2\ell$, their original internal
-matrices act on those short regional Hilbert spaces; their minima are
-exactly those used here. No running-time conclusion for computing these
-minima is asserted. This gives a corrected one-sided route to the soft
-center, without identifying it with the source's broader absolute-error
-input.
+This is a one-sided estimate of the soft center, where the source has an absolute error.

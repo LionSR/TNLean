@@ -15,21 +15,25 @@
 The Ising fusion category has three simple objects, the vacuum $1$, the
 fermion $\psi$, and the non-Abelian anyon $\sigma$; its F-symbols define
 the string-net operators of Bultinck et
-al.~\cite[Appendix~D.2]{Bultinck2017Anyons}. Chains of interacting anyons were
-introduced for Fibonacci anyons by Feiguin et
-al.~\cite{Feiguin2007GoldenChain}, and the
-algebra of topological defects of the Ising chain is described by Aasen,
-Mong, and Fendley~\cite{Aasen2016Topological}. Matrix product operators
-realize the corresponding topological symmetries of anyon chains, as
-reviewed in Ref.~\cite[Section~III.A.6]{Cirac2021Matrix}. The matrix product
-operator tensors for each simple object are taken in the F-symbol convention of
-Ref.~\cite[Appendix~D.2]{Bultinck2017Anyons}; the sigma tensor is scaled
-by $\sqrt2$ so that every entry lies in $\Z[\sqrt2]$ and all local
-computations are exact. Weighted direct sums of these tensors and
-the weighted Verlinde action on a fusion-tree product state address
+al.~\cite[Appendix~D.2]{Bultinck2017Anyons}. These are the topological symmetries of anyon
+chains~\cite{Feiguin2007GoldenChain,Aasen2016Topological}\cite[Section~III.A.6]{Cirac2021Matrix}. The sigma tensor is scaled
+by $\sqrt2$, so that every entry lies in $\Z[\sqrt2]$ and all local
+computations are exact. Weighted direct sums of these tensors address
 the question of whether the structure coefficients of a renormalization fixed
 point can depend on the chain length~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
 
+\begin{tntensors}
+    \tndeclare{S,T,M,N}{mpo, gray}
+    \tndeclare{A}{mpo, blue, bond[blue,heavy]}                            % A_1, A_\psi, A_\sigma
+    \tndeclare{\widehat A_\sigma}{mpo, blue, bond[blue,heavy]}            % \sqrt2 A_\sigma
+    \tndeclare{B,\Theta_2,\Theta_3}{mpo, gray}                            % weighted direct sums and a stacked product
+    \tndeclare{C}{mps, blue, bond[blue,heavy]}                            % blocks
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{\Theta}{matrix, red}                                   % on the multiplicity space
+    \tndeclare{G,H,g_f,g_f^{-1}}{matrix, yellow}
+    \tndeclare{\psi}{state, red}
+\end{tntensors}
 \begin{definition}[The Ising string-net tensors of the source]
     \label{def:asymex_ising_gsymbol_tensor}
     \lean{IsingTwist.isingLoopFactor, IsingTwist.isingFSymbolZ,
@@ -53,59 +57,36 @@ point can depend on the chain length~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
     $P_\psi$ has the bond pairs $[(\psi,1),(1,\psi),(\sigma,\sigma)]$ and
     $P_\sigma$ has $[(\sigma,1),(\sigma,\psi),(1,\sigma),(\psi,\sigma)]$. The operator tensor
     of~\cite[Section~6.2 and Appendix~D.1]{Bultinck2017Anyons} is the
-    crossing of the operator line $f$ with an edge line $e$, with the
-    plaquettes $b$ upper left, $a$ upper right, $c$ lower left and $d$
-    lower right. On the fusion-tree labels $k=(b,e,a)$ and $h=(c,e',d)$ its
+    crossing of the operator line $f$ with an edge line $e$ between four plaquettes. On the fusion-tree
+    labels $k=(b,e,a)$ and $h=(c,e',d)$ its
     entries are
-    \begin{align}
-        \bigl(S_f^{kh}\bigr)_{p,q}
-         & =\delta_{ee'}\,\delta_{p,(b,c)}\,\delta_{q,(a,d)}\,
-        G^{abc}_{def}\sqrt{v_av_bv_cv_d}.
-        \label{eq:asymex_ising_gsymbol_tensor}
-    \end{align}
+    \begin{tnmath}
+        \[ \bigl(S_f^{kh}\bigr)_{p,q}
+            =\delta_{ee'}\,\delta_{p,(b,c)}\,\delta_{q,(a,d)}\,
+            G^{abc}_{def}\sqrt{v_av_bv_cv_d}\,,\qquad
+            \tn{ b : text & | : up=e & a : text \\ - : left=f & S_f & - : right=f \\ c : text & | : down=e & d : text }\,. \]
+    \end{tnmath}
 \end{definition}
 
-Definition~\ref{def:asymex_ising_gsymbol_tensor} gives the printed
-$G$-symbol tensor with all quantum-dimension factors. The diagonal bond
-similarity of Lemma~\ref{thm:asymex_ising_gsymbol_similarity} relates it
-to the $F$-symbol blocks used here. The additional factor $\sqrt2$ on the
-$\sigma$ block multiplies its periodic operator by $2^{N/2}$.
-
-For every $N>0$, close the bond indices by the ordinary, unnormalized
-trace of the ordered product of local matrices. The first physical
-index is the output and the second is the input.
-
-The vacuum and fermion kernels are identified in
-Lemma~\ref{thm:asymex_ising_path_operators}; the fermion is a partial
-isometry whose initial space is the admissible-path subspace
-(Corollary~\ref{cor:asymex_ising_fermion_partial_isometry}). The fusion
-identities with the $\sigma$ block are in
-Lemmas~\ref{thm:asymex_ising_sigma_fusion}
-and~\ref{thm:asymex_ising_sigma_square}, with the scaling factors retained.
-The word-span certificates are in Lemma~\ref{thm:asymex_ising_normal}.
-For weighted direct sums, the compression and periodic trace formula
-are given in Lemmas~\ref{thm:asymex_ising_compression}
-and~\ref{thm:asymex_ising_trace}; the weighted action on the state
-family is in Lemma~\ref{thm:asymex_ising_action_trace}.
 
 The quantum dimensions of $1$, $\psi$, and $\sigma$ are $1,1,\sqrt2$,
 respectively; they are the Perron--Frobenius dimensions of the fusion rules
 below (Example~\ref{ex:mposym_ising_dimension}). For every simple object
 $a$, the vacuum satisfies $1\otimes a=a\otimes1=a$. The remaining fusion
 rules are
-\begin{align}
-    \psi\otimes\psi     & =1,                        \\
+\begin{align*}
+    \psi\otimes\psi     & =1, \\
     \sigma\otimes\psi   & =\psi\otimes\sigma=\sigma, \\
     \sigma\otimes\sigma & =1\oplus\psi.
-\end{align}
+\end{align*}
 With rows and columns ordered as $(1,\psi)$, the nontrivial F-symbols are
-\begin{align}
+\begin{align*}
     F^{\sigma\sigma\sigma}_{\sigma}
                                                     & =\frac{1}{\sqrt2}
-    \begin{pmatrix}1&1\\1&-1\end{pmatrix},                              \\
-    [F^{\psi\sigma\psi}_{\sigma}]_{\sigma}^{\sigma} & =-1,              \\
+    \begin{pmatrix}1&1\\1&-1\end{pmatrix}, \\
+    [F^{\psi\sigma\psi}_{\sigma}]_{\sigma}^{\sigma} & =-1, \\
     [F^{\sigma\psi\sigma}_{\psi}]_{\sigma}^{\sigma} & =-1.
-\end{align}
+\end{align*}
 All other allowed components are one, and forbidden components vanish.
 
 The physical site is $\C^{10}$, with orthonormal basis $\ket{h}$,
@@ -113,21 +94,12 @@ $h=0,\ldots,9$. A label $h$ is a locally admissible fusion vertex
 $(\ell(h),\rho(h),r(h))$, meaning that $r(h)$ occurs in
 $\ell(h)\otimes\rho(h)$. On $N$ sites the ambient Hilbert space is
 $\mathcal H_N=(\C^{10})^{\otimes N}$.
-For an MPO tensor $T$, the first physical index is the output index,
-and its periodic contraction is
-\begin{align}
-    \bra{k}O_N(T)\ket{h}
-     & =\tr\!\left(T^{k_0h_0}\cdots T^{k_{N-1}h_{N-1}}\right).
-    \label{eq:asymex_ising_periodic}
-\end{align}
-Here $h$ and $k$ are words of length $N$, and $\ket{h}$ denotes the
-corresponding tensor-product basis vector. Unless stated otherwise,
+The periodic operator of an MPO tensor $T$, with the output index first, is
+\begin{tnmath}
+    \[ \bra{k}O_N(T)\ket{h} = \tn[trace]{ T : up=k_0, down=h_0 & \cdots & T : up=k_{N-1}, down=h_{N-1} } \]
+\end{tnmath}
+for words $h$ and $k$ of length $N$. Unless stated otherwise,
 $N\geq1$, and site indices are cyclic.
-
-The entries of the three tensors lie in the ring $\Z[\sqrt2]$, so their
-local products and changes of auxiliary coordinates can be calculated in
-this ring before embedding into $\C$. We fix the ring and its embedding
-before writing down the tensors.
 
 \begin{definition}[The ring of \texorpdfstring{$\sqrt2$}{sqrt(2)}-integers and its complex embedding]%
     \label{def:asymex_zsqrt2_ring}
@@ -138,18 +110,19 @@ before writing down the tensors.
     $a,b\in\Z$, with multiplication determined by $(\sqrt2)^2=2$.
     It embeds into $\C$ by sending $\sqrt2$ to the positive real square
     root of two. Applying this embedding entrywise gives a complex matrix
-    from a matrix over $\Z[\sqrt2]$. For matrix product operator tensors
-    $M$ and $N$ over $\Z[\sqrt2]$, their local product is
-    $(M\mathbin{\cdot}N)^{ik}=\sum_jM^{ij}\otimes N^{jk}$.
-    For a matrix product operator tensor $M$ and a state tensor $A$,
-    the local action is $(M\cdot A)^i=\sum_jM^{ij}\otimes A^j$.
+    from a matrix over $\Z[\sqrt2]$. The local product of matrix product operator tensors
+    $M$ and $N$ over $\Z[\sqrt2]$ and the local action of $M$ on a state tensor $A$ are
+    \begin{tnmath}
+        \[ (M\mathbin{\cdot}N)^{ik} = \tn{ M : up=i \\ N : down=k }\,, \qquad\qquad
+            (M\cdot A)^i = \tn{ M : up=i \\ A : mps, gray, bond[black] }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact arithmetic in \texorpdfstring{$\Z[\sqrt2]$}{Z[sqrt(2)]}]%
     \label{thm:asymex_zsqrt2_ring}
-    % Principal declaration: MPSTensor.complexOfZsqrt2_mul.
+    % Principal declaration: MPSTensor.mulTensor_complexOfRing.
     \lean{zsqrt2ToComplex_injective, zsqrt2ToComplex_ne_zero,
-        MPSTensor.complexOfZsqrt2_mul, MPSTensor.mulTensor_complexOfRing,
+        MPSTensor.mulTensor_complexOfRing,
         MPSTensor.actTensor_complexOfRing,
         MPSTensor.isNormal_of_single_eq_smul_zsqrt2}
     \leanok
@@ -160,19 +133,13 @@ before writing down the tensors.
     and local action of tensors over $\Z[\sqrt2]$.
     If the one-site matrices of a tensor over $\Z[\sqrt2]$ include a
     nonzero $\Z[\sqrt2]$-multiple of every matrix unit, its complex
-    embedding is injective at one site.
+    embedding is normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $a+b\sqrt2=a'+b'\sqrt2$ as real numbers, then
-    $(b-b')\sqrt2=a'-a$. Irrationality of $\sqrt2$ gives $b=b'$,
-    whence $a=a'$. Multiplicativity of the entrywise embedding follows
-    because it is induced by a ring homomorphism. Expanding the finite
-    sums and tensor products proves compatibility with local products
-    and actions. Finally, dividing each designated one-site matrix by
-    its nonzero scalar factor exhibits every matrix unit in the complex
-    span, as in Lemma~\ref{thm:asymex_normal_units}.
+\begin{proof}\leanok
+    Injectivity: $\sqrt2$ is irrational. The embedding is a ring homomorphism, so it respects matrix products,
+    local products and actions. For normality divide by the nonzero scalars and apply
+    Lemma~\ref{thm:asymex_normal_units}.
 \end{proof}
 
 \begin{definition}[The three tensors \texorpdfstring{$A_1$, $A_\psi$, $A_\sigma$}{A1, Apsi, Asigma}]%
@@ -262,23 +229,17 @@ before writing down the tensors.
 
 \subsection{The periodic operators of the three tensors}
 
-The vacuum and fermion tensors are evaluated on closed paths first,
-where their periodic operators become projections, and the rescaled
-sigma tensor is evaluated on a product state second.
-
 \subsubsection{Closed paths and the vacuum and fermion operators}
 
 Local admissibility does not impose compatibility between neighboring
 vertices. A word $h$ is a closed path when
 $r(h_v)=\ell(h_{v+1})$ at every site, including the last-to-first bond.
 Define its closure indicator and sign by
-\begin{align}
-    q_N(h)    & =\prod_{v=0}^{N-1}\delta_{r(h_v),\ell(h_{v+1})},
-    \label{eq:asymex_ising_closure}                              \\
+\begin{align*}
+    q_N(h)    & =\prod_{v=0}^{N-1}\delta_{r(h_v),\ell(h_{v+1})}, \\
     \eta_N(h) & =\prod_{v=0}^{N-1}\epsilon(h_v)
     =(-1)^{\#\{v:h_v=7\}}.
-    \label{eq:asymex_ising_path_sign}
-\end{align}
+\end{align*}
 The map $f$ acts on words site by site.
 The closed-path subspace is
 $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
@@ -317,54 +278,41 @@ $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
         IsingTwist.IsAdmissiblePath, IsingTwist.isingPsiFuse,
         IsingTwist.isingOne_eq_smul_single,
         IsingTwist.isingPsi_eq_smul_single,
-        MPOTensor.mpo_apply_of_eq_smul_single,
-        IsingTwist.isingGaugeOneOneZ, IsingTwist.isingGaugePsiPsiZ}
+        MPOTensor.mpo_apply_of_eq_smul_single}
     \leanok
     \uses{def:asymex_ising_tensors,lem:asymex_ising_unit_loop}
     Set $Q_N=O_N(A_1)$ and $S_N=O_N(A_\psi)$. For $N\geq1$,
-    \begin{align}
-        \bra{k}Q_N\ket{h} & =\delta_{kh}q_N(h),
-        \label{eq:asymex_ising_vacuum_kernel}                \\
+    \begin{align*}
+        \bra{k}Q_N\ket{h} & =\delta_{kh}q_N(h), \\
         \bra{k}S_N\ket{h} & =\delta_{k,f(h)}\eta_N(h)q_N(h).
-        \label{eq:asymex_ising_fermion_kernel}
-    \end{align}
+    \end{align*}
     The operator $Q_N$ is the orthogonal projection onto $\mathcal K_N$,
     and
-    \begin{align}
-        Q_N^2       & =Q_N=Q_N^\dagger, \\
-        S_N^2       & =Q_N,             \\
-        Q_NS_N      & =S_NQ_N=S_N,      \\
+    \begin{align*}
+        Q_N^2       & =Q_N=Q_N^\dagger, &
+        S_N^2       & =Q_N, &
+        Q_NS_N      & =S_NQ_N=S_N, &
         S_N^\dagger & =S_N.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Substituting~(\ref{eq:asymex_ising_one_letters})
-    and~(\ref{eq:asymex_ising_psi_letters})
-    into~(\ref{eq:asymex_ising_unit_loop}) gives the two kernels.
-    Since $q_N(h)\in\{0,1\}$, the vacuum kernel is the orthogonal
-    projection onto the stated basis subspace.
-
-    Let $j$ exchange $1$ and $\psi$ and fix $\sigma$. The label table gives
-    $\ell(f(h))=j(\ell(h))$, $r(f(h))=j(r(h))$,
-    $\rho(f(h))=\rho(h)$, and $\epsilon(f(h))=\epsilon(h)$.
-    Since $j$ is bijective, closure is preserved:
-    $q_N(f(h))=q_N(h)$. Also,
-    $\eta_N(f(h))=\eta_N(h)$ and $f^2(h)=h$. Therefore
-    \begin{align}
+\begin{proof}\leanok
+    Substitute~(\ref{eq:asymex_ising_one_letters}) and~(\ref{eq:asymex_ising_psi_letters})
+    into~(\ref{eq:asymex_ising_unit_loop}) for the kernels; $q_N(h)\in\{0,1\}$ makes $Q_N$ the projection. Let
+    $j$ exchange $1$ and $\psi$ and fix $\sigma$. The label table gives $\ell(f(h))=j(\ell(h))$,
+    $r(f(h))=j(r(h))$, $\rho(f(h))=\rho(h)$ and $\epsilon(f(h))=\epsilon(h)$, so $q_N(f(h))=q_N(h)$ and
+    $\eta_N(f(h))=\eta_N(h)$. With $f^2(h)=h$
+    \[
         S_N^2\ket{h}
-         & =q_N(h)q_N(f(h))\eta_N(h)\eta_N(f(h))\ket{f^2(h)}
-        =q_N(h)\ket{h}.
-    \end{align}
-    Closure invariance also gives $Q_NS_N=S_NQ_N=S_N$.
-    The real signs and the involution imply
-    \begin{align}
+        =q_N(h)q_N(f(h))\eta_N(h)\eta_N(f(h))\ket{f^2(h)}
+        =q_N(h)\ket{h}
+    \]
+    and $Q_NS_N=S_NQ_N=S_N$. As the signs are real,
+    \[
         \bra{k}S_N^\dagger\ket{h}
-         & =\overline{\delta_{h,f(k)}\eta_N(k)q_N(k)}
+        =\overline{\delta_{h,f(k)}\eta_N(k)q_N(k)}
         =\delta_{k,f(h)}\eta_N(h)q_N(h).
-    \end{align}
-    Thus $S_N^\dagger=S_N$.
+    \]
 \end{proof}
 
 The kernels show
@@ -384,23 +332,18 @@ $S_N$ is a self-adjoint signed permutation involution.
     unitary on $\mathcal H_N$.
 \end{corollary}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:asymex_ising_path_operators},
-    $S_N^\dagger S_N=S_N^2=Q_N$. The constant word with label
-    $1=(1,\psi,\psi)$ is not closed, since $r(1)=\psi$ and
-    $\ell(1)=1$, so the vacuum kernel vanishes on its diagonal entry
-    and $Q_N\neq\Id$. A unitary $S_N$ would give $Q_N=S_N^\dagger S_N=\Id$.
+\begin{proof}\leanok
+    $S_N^\dagger S_N=S_N^2=Q_N$ by Lemma~\ref{thm:asymex_ising_path_operators}. The constant word with label
+    $1=(1,\psi,\psi)$ is not closed, as $r(1)=\psi$ and $\ell(1)=1$, so $Q_N\neq\Id$.
 \end{proof}
 At one site, the only closed labels are $0,3,6,7$. Using physical
 matrix units in $\MN{10}$,
-\begin{align}
+\begin{align*}
     Q_1 & =E_{00}+E_{33}+E_{66}+E_{77}, \\
     S_1 & =E_{30}+E_{03}+E_{66}-E_{77}.
-\end{align}
+\end{align*}
 Thus the vacuum label acts as the identity on closed paths, not on
-the entire physical space. These identities follow from the concrete
-tensor letters rather than from the abstract fusion rules alone.
+the entire physical space.
 
 \subsubsection{The sigma normalization and a product-state action}
 
@@ -428,127 +371,127 @@ By multilinearity of the periodic contraction,
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asymex_ising_tensors}
-    At input label $6=(\sigma,1,\sigma)$ the only nonzero matrices are
-    $\widehat A_\sigma^{0,6}=\sqrt2E_{22}$ and
-    $\widehat A_\sigma^{3,6}=\sqrt2E_{33}$.
-    Products containing both matrix units vanish because
-    $E_{22}E_{33}=E_{33}E_{22}=0$.
-    Each constant output word has trace $(\sqrt2)^N$.
-    This proves~(\ref{eq:asymex_ising_sigma_product});
-    dividing by the factor in~(\ref{eq:asymex_ising_sigma_scale})
-    gives the unscaled formula.
+    At input label $6=(\sigma,1,\sigma)$ only $\widehat A_\sigma^{0,6}=\sqrt2E_{22}$ and
+    $\widehat A_\sigma^{3,6}=\sqrt2E_{33}$ are nonzero, and their mixed products vanish. The two constant output words
+    have trace $(\sqrt2)^N$. Divide by the factor in~(\ref{eq:asymex_ising_sigma_scale}).
 \end{proof}
 
-All three constant paths in this identity lie in $\mathcal K_N$.
-The input is a normalized product state, while the unscaled output
-has squared norm two. No sigma-square operator identity is needed
-for this calculation.
-
-Positive length matters here. At length zero, the empty matrix
-product has trace equal to its auxiliary dimension. Thus
+At length zero the traces are the auxiliary dimensions,
 $O_0(A_1)=O_0(A_\psi)=3$ and
-$O_0(\widehat A_\sigma)=4$, as operators on a one-dimensional
-physical space. The projection and product-state identities above
-do not extend to that case.
+$O_0(\widehat A_\sigma)=4$, and these identities fail.
 
 \subsubsection{The fusion algebra of the three periodic operators}
 
-The operator blocks of the Fibonacci string-net satisfy the Fibonacci
-fusion rules~\cite[Appendix~D.1]{Bultinck2017Anyons}, and the Ising
-operators are built in the same way from the Ising
-F-symbols~\cite[Appendix~D.2]{Bultinck2017Anyons}. For the Ising category
-the source prints only the fusion rules themselves. The theorems below
-prove the corresponding operator identities for the tensors of
-Definition~\ref{def:asymex_ising_tensors}. These tensors use the F-symbols
-directly, without the square roots of quantum dimensions that the source
-divides them by; by Lemma~\ref{thm:asymex_ising_gsymbol_similarity} this
-choice does not change the periodic
-operators~\cite{gap:bmwshv17_ising_boundary_tensor_normalization}. The
-same abstract algebra is realized by the topological defects of the
-Ising lattice model~\cite{Aasen2016Topological}.
+For the Ising category the source prints only the fusion
+rules~\cite[Appendix~D.2]{Bultinck2017Anyons}. They hold for the operators of the tensors in
+Definition~\ref{def:asymex_ising_tensors}, which omit the square roots of quantum dimensions of the source; by
+Lemma~\ref{thm:asymex_ising_gsymbol_similarity} this
+does not change the periodic
+operators~\cite{gap:bmwshv17_ising_boundary_tensor_normalization}. The topological defects of the
+Ising lattice model obey the same algebra~\cite{Aasen2016Topological}.
 
-Each product is computed by one change of auxiliary coordinates of the
-product tensor.
-
-\begin{lemma}[Operator fusion from a change of auxiliary coordinates]%
-    \label{lem:asymex_ising_fusion_similarity}
-    \lean{MPSTensor.mpo_mul_eq_of_zsqrt2_conj, MPOTensor.mpo_eq_of_conj,
-        MPOTensor.evalWord_eq_mul_mul_of_conj, MPOTensor.mpo_zero_of_pos,
-        MPSTensor.padZsqrt2, MPSTensor.complexOfZsqrt2_padZsqrt2,
-        MPSTensor.padZsqrt2_smul_single}
+\begin{lemma}[Split compression from fusion tensors]%
+    \label{lem:asymex_fusion_tensors}
+    \lean{MPSTensor.MultiBlockCompression.ofRingFusionTensors,
+        MPSTensor.MultiBlockCompression.ofUnits,
+        MPSTensor.MultiBlockCompression.remainder_ofFusionTensors,
+        MPSTensor.MultiBlockCompression.right_ofFusionTensors,
+        MPSTensor.MultiBlockCompression.left_ofFusionTensors}
     \leanok
-    \uses{def:asymex_zsqrt2_ring,def:mpdo_operator_product}
-    Let $X$, $Y$, and $T$ be MPO tensors on the same physical space, with
-    entries in $\Z[\sqrt2]$ and auxiliary dimensions $D_X$, $D_Y$, and
-    $D_T$, and let $z\geq0$. Suppose that a nonzero $c\in\Z[\sqrt2]$ and
-    matrices $G$ of size $(D_T+z)\times D_XD_Y$ and $H$ of size
-    $D_XD_Y\times(D_T+z)$ with entries in $\Z[\sqrt2]$ satisfy
-    $GH=c\Id$, $HG=c\Id$, and
-    \begin{align}
-        G\,(X\mathbin{\cdot}Y)^{kh}\,H
-         & =c\,\bigl(T^{kh}\oplus0_z\bigr)
-        \label{eq:asymex_ising_fusion_similarity}
-    \end{align}
-    for all physical labels $k,h$, where $0_z$ is the zero matrix of
-    size $z$. Then $O_N(X)\,O_N(Y)=O_N(T)$ for every $N\geq1$.
+    \uses{thm:asym_multiblock}
+    Let $B$ be a tensor of auxiliary dimension $D_B$ and $C_s$,
+    $s=1,\dots,n$, tensors of auxiliary dimension $D_s$ over the same
+    alphabet, with entries in a subring $R$ of $\C$. Suppose that matrices
+    $V_s$ of size $D_B\times D_s$ and $W_s$ of size $D_s\times D_B$ over $R$
+    and a nonzero $c\in R$ satisfy, for all $s,t$,
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = c\,\delta_{st}\, \tn{ - : blue, heavy }\,,\qquad\qquad
+            c\; \tn{ B : mps } = \sum_s\, \tn{ V_s & C_s & W_s }\,. \]
+    \end{tnmath}
+    Then $B$ has a compression in the sense of
+    Theorem~\ref{thm:asym_multiblock} onto the blocks $C_s$ with
+    $D_B-\sum_sD_s$ zero blocks and compression pairs $V_s$, $c^{-1}W_s$,
+    and its remainder vanishes.
+\end{lemma}
+
+\begin{proof}\leanok
+    The rows of the $c^{-1}W_s$ are dual to the columns of the $V_s$. Completed by a basis of the common kernel
+    of the $W_s$, of dimension $D_B-\sum_sD_s$, they make every $B^a$ block diagonal with blocks $C_s^a$ and
+    zero.
+\end{proof}
+
+\begin{lemma}[Periodic operators of similar tensors]%
+    \label{lem:asymex_ising_fusion_similarity}
+    \lean{MPOTensor.mpo_eq_of_conj, MPOTensor.evalWord_eq_mul_mul_of_conj}
+    \leanok
+    \uses{def:mpo_family}
+    Let $M$ and $T$ be MPO tensors on the same physical space, and let $G$
+    and $H$ be matrices with $GH=\Id$, $HG=\Id$ and
+    \begin{tnmath}
+        \[ \tn{ T } = \tn{ G & M & H }. \]
+    \end{tnmath}
+    Then $O_N(M)=O_N(T)$ for every $N$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_operator_product_mpo,thm:mpo_direct_sum_additive}
-    The periodic operator of the product tensor $X\mathbin{\cdot}Y$ is
-    $O_N(X)\,O_N(Y)$. Over $\C$, the matrices $G$ and $c^{-1}H$ are
-    mutually inverse, so conjugating every matrix of $X\mathbin{\cdot}Y$
-    by them leaves the traces of all words unchanged. By
-    (\ref{eq:asymex_ising_fusion_similarity}) the conjugated tensor is
-    the direct sum of $T$ and the zero tensor of auxiliary dimension $z$.
-    Its periodic operator is $O_N(T)+O_N(0)$, and $O_N(0)=0$ for
-    $N\geq1$ because every word of positive length contains a zero
-    matrix.
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T } = \tn[trace]{ G & M & \cdots & M & H } = \tn[trace]{ M & \cdots & M }\,. \]
+    \end{tnmath}
+\end{proof}
+
+\begin{lemma}[The Ising fusion isometries]
+    \label{thm:asymex_ising_fusion_isometries}
+    \lean{IsingTwist.isingFSymbolZ_pentagon, IsingTwist.isingFSymbol_pentagon,
+        IsingTwist.isMultiplicityFreeFSymbol_ising, IsingTwist.isingBondEquiv,
+        IsingTwist.isingFusionIsometries}
+    \leanok
+    \uses{def:asymex_fusion_isometries,def:asymex_fsymbols,def:asymex_ising_gsymbol_tensor}
+    The Ising $F$-symbols are multiplicity-free $F$-symbols for the Ising
+    fusion multiplicities; being real, they satisfy
+    \begin{align}
+        F^{awr}_{u,xw'}F^{byr}_{w',wv}
+         & =\sum_cF^{aby}_{x,cw}F^{cyr}_{u,xv}F^{abv}_{u,cw'}.
+        \label{eq:asymex_ising_pentagon}
+    \end{align}
+    Consequently the tensors $A_1,A_\psi,A_\sigma$ have a fusion by isometries
+    with one channel of weight one for every $c$ with $N_{ab}^c=1$. In the bond
+    pairs $(u,l)$ of Definition~\ref{def:asymex_ising_gsymbol_tensor}, the
+    isometry has the entry $F^{aby}_{x,cw}$ at $((x,w),(w,y))$ and $(x,y)$, and
+    all its other entries vanish.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_zsqrt2_ring,thm:asymex_fsymbol_fusion}
+    Equation (\ref{eq:asymex_ising_pentagon}) and column orthogonality are finite identities in $\Z[\sqrt2]$ for
+    $\sqrt2F$. The letters are $F$-symbols on the ten admissible triples; apply
+    Theorem~\ref{thm:asymex_fsymbol_fusion}.
 \end{proof}
 
 \begin{lemma}[Fusion with the sigma operator]%
     \label{thm:asymex_ising_sigma_fusion}
-    % Principal declarations: the four products; the gauges and the
-    % letter lemmas are the verification data of the proof.
     \lean{IsingTwist.isingOne_mul_isingSigma,
         IsingTwist.isingSigma_mul_isingOne,
         IsingTwist.isingPsi_mul_isingSigma,
         IsingTwist.isingSigma_mul_isingPsi,
-        IsingTwist.isingGaugeOneSigmaZ, IsingTwist.isingGaugeSigmaOneZ,
-        IsingTwist.isingGaugePsiSigmaZ, IsingTwist.isingGaugeSigmaPsiZ,
-        IsingTwist.isingSignPsiSigma, IsingTwist.isingSignSigmaPsi,
-        IsingTwist.isingSigmaZ_eq_smul_single,
-        IsingTwist.isingConj_of_rho_eq,
-        MPSTensor.mul_mulTensorR_mul_transpose_eq_list}
+        IsingTwist.isingSigmaZ_eq_smul_single}
     \leanok
-    \uses{def:asymex_ising_tensors,lem:asymex_ising_fusion_similarity}
+    \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     For $N\geq1$,
-    \begin{align}
-        O_N(A_1)\,O_N(\widehat A_\sigma)
-         & =O_N(\widehat A_\sigma)\,O_N(A_1)
-        =O_N(\widehat A_\sigma),                \\
-        O_N(A_\psi)\,O_N(\widehat A_\sigma)
-         & =O_N(\widehat A_\sigma)\,O_N(A_\psi)
-        =O_N(\widehat A_\sigma).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A_a & \cdots & A_a \\ \widehat A_\sigma & \cdots & \widehat A_\sigma }
+            = \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma \\ A_a & \cdots & A_a }
+            = \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma } \qquad (a=1,\psi). \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_ising_sector_vanishing}
-    Each of the four products is an instance of
-    Lemma~\ref{lem:asymex_ising_fusion_similarity} with $c=1$, $z=8$,
-    a signed permutation matrix $G$ of size $12$, and $H=G^{\mathsf T}$. The
-    matrices of all three tensors are multiples of single matrix units,
-    so each conjugated matrix of the product tensor is a short explicit
-    sum. By Lemma~\ref{thm:asymex_ising_sector_vanishing}, both sides
-    of~(\ref{eq:asymex_ising_fusion_similarity}) vanish unless the two
-    physical labels have the same middle label $\rho$, and the remaining
-    identities are checked in exact arithmetic over $\Z[\sqrt2]$.
+\begin{proof}\leanok
+    \uses{thm:asymex_ising_fusion_isometries,thm:asymex_fsymbol_fusion,thm:mpdo_mpo_scalar_scaling}
+    By Lemma~\ref{thm:asymex_ising_fusion_isometries} and Theorem~\ref{thm:asymex_fsymbol_fusion} the operators
+    of the $A_a$ multiply by the Ising fusion rules. Multiply by $(\sqrt2)^N$
+    (\ref{eq:asymex_ising_sigma_scale}).
 \end{proof}
 
 \begin{corollary}[Fusion with the unscaled sigma operator]%
@@ -560,27 +503,23 @@ product tensor.
     \leanok
     \uses{thm:asymex_ising_sigma_fusion,thm:mpdo_mpo_scalar_scaling}
     For $N\geq1$,
-    \begin{align}
+    \begin{align*}
         O_N(A_1)\,O_N(A_\sigma)
          & =O_N(A_\sigma)\,O_N(A_1)
-        =O_N(A_\sigma),                \\
+        =O_N(A_\sigma), \\
         O_N(A_\psi)\,O_N(A_\sigma)
          & =O_N(A_\sigma)\,O_N(A_\psi)
         =O_N(A_\sigma).
-    \end{align}
-    For the tensors of Definition~\ref{def:asymex_ising_tensors}, these
-    relations realize the fusion rules $1\times\sigma=\sigma\times1=\sigma$
+    \end{align*}
+    These are the fusion rules $1\times\sigma=\sigma\times1=\sigma$
     and $\psi\times\sigma=\sigma\times\psi=\sigma$
-    of~\cite[Appendix~D.2]{Bultinck2017Anyons} as periodic operator
-    identities.
+    of~\cite[Appendix~D.2]{Bultinck2017Anyons}.
 \end{corollary}
 
 \begin{proof}
     \leanok
-    Both sides of each identity in
-    Lemma~\ref{thm:asymex_ising_sigma_fusion} are linear in
-    $O_N(\widehat A_\sigma)$. Dividing by the factor $(\sqrt2)^N$
-    of~(\ref{eq:asymex_ising_sigma_scale}) gives the four identities.
+    Divide Lemma~\ref{thm:asymex_ising_sigma_fusion} by the factor $(\sqrt2)^N$
+    of~(\ref{eq:asymex_ising_sigma_scale}).
 \end{proof}
 
 \begin{lemma}[The square of the sigma operator]%
@@ -588,47 +527,31 @@ product tensor.
     % Principal declarations: IsingTwist.isingSigma_mul_isingSigma and
     % IsingTwist.isingSigma_normalized_mul_self.
     \lean{IsingTwist.isingSigma_mul_isingSigma,
-        IsingTwist.isingSigma_normalized_mul_self,
-        IsingTwist.isingGaugeSigmaSigmaZ, IsingTwist.isingOnePsiZ,
-        IsingTwist.isingSigmaSigma_conj,
-        IsingTwist.isingGaugeSigmaSigmaZ_mul_transpose,
-        IsingTwist.isingGaugeSigmaSigmaZ_transpose_mul,
-        IsingTwist.complexOfZsqrt2_isingOnePsiZ,
-        MPSTensor.twoTermMatrix, MPSTensor.twoTermMatrix_mul_mul_transpose}
+        IsingTwist.isingSigma_normalized_mul_self}
     \leanok
-    \uses{def:asymex_ising_tensors,lem:asymex_ising_fusion_similarity}
+    \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     For $N\geq1$,
-    \begin{align}
-        O_N(\widehat A_\sigma)^2
-         & =2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr),
-        \label{eq:asymex_ising_sigma_square_scaled} \\
-        O_N(A_\sigma)^2
-         & =O_N(A_1)+O_N(A_\psi).
-        \label{eq:asymex_ising_sigma_square}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ A_\sigma & \cdots & A_\sigma \\ A_\sigma & \cdots & A_\sigma }
+            = \tn[trace]{ A_1 & \cdots & A_1 } + \tn[trace]{ A_\psi & \cdots & A_\psi }\,,
+            \label{eq:asymex_ising_sigma_square}
+        \end{equation}
+    \end{tnmath}
+    and hence $O_N(\widehat A_\sigma)^2=2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_sector_vanishing,thm:mpo_direct_sum_additive,thm:mpdo_mpo_scalar_scaling}
-    Lemma~\ref{lem:asymex_ising_fusion_similarity} applies with
-    $X=Y=\widehat A_\sigma$, $c=2$, $z=10$, and $H=G^{\mathsf T}$, where the
-    matrix $G$ of size $16$ has fourteen rows of the form $\sqrt2e_i$ and
-    the two rows $e_2\pm e_7$. These two rows carry the F-move of
-    $F^{\sigma\sigma\sigma}_{\sigma}$, and $GG^{\mathsf T}=G^{\mathsf T}G=2\Id$. The target
-    tensor $T$ is the direct sum of $2A_1$ and $2A_\psi$. As in the proof
-    of Lemma~\ref{thm:asymex_ising_sigma_fusion}, the identity
-    (\ref{eq:asymex_ising_fusion_similarity}) is checked in exact
-    arithmetic within each sector of $\rho$. The periodic operator of
-    $T$ is $2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr)$ by additivity and the
-    scaling law, which gives~(\ref{eq:asymex_ising_sigma_square_scaled}).
-    Dividing by the square of the factor
-    in~(\ref{eq:asymex_ising_sigma_scale}) gives~(\ref{eq:asymex_ising_sigma_square}).
+    \uses{thm:asymex_ising_fusion_isometries,thm:asymex_fsymbol_fusion,thm:mpdo_mpo_scalar_scaling}
+    The rule $\sigma\times\sigma=1+\psi$ in
+    Theorem~\ref{thm:asymex_fsymbol_fusion}, applied to
+    Lemma~\ref{thm:asymex_ising_fusion_isometries},
+    is~(\ref{eq:asymex_ising_sigma_square}). The factor $2^N$ is the square of that
+    in~(\ref{eq:asymex_ising_sigma_scale}).
 \end{proof}
 
 \subsubsection{Bond similarity for the source tensors}
-
-
 
 \begin{lemma}[The source's tensors are bond-similar to the formal tensors]
     \label{thm:asymex_ising_gsymbol_similarity}
@@ -647,92 +570,65 @@ product tensor.
     $A_1$, $A_\psi$ and $A_\sigma$ are $F$-symbol tensors:
     $(A_f^{kh})_{p,q}=\delta_{ee'}\delta_{p,(b,c)}\delta_{q,(a,d)}F^{fce}_{abd}$.
     Let $g_f$ be the diagonal matrix on $P_f$ with
-    $g_f(u,l)=(v_u/v_l)^{1/2}$. Then
-    \begin{align}
-        g_f\,S_f^{kh}\,g_f^{-1} & =A_f^{kh}
-        \label{eq:asymex_ising_gsymbol_conj}
-    \end{align}
-    for $f=1,\psi,\sigma$ and all labels $k,h$. Consequently
+    $g_f(u,l)=(v_u/v_l)^{1/2}$. Then, for $f=1,\psi,\sigma$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ g_f & S_f & g_f^{-1} } = \tn{ A_f }\,.
+            \label{eq:asymex_ising_gsymbol_conj}
+        \end{equation}
+    \end{tnmath}
+    Consequently
     $O_N(S_f)=O_N(A_f)$ at every length, in particular
     $O_N(S_\sigma)=2^{-N/2}O_N(\widehat A_\sigma)$, and the operators
     $O_N(S_1)$, $O_N(S_\psi)$, $O_N(S_\sigma)$ satisfy the Ising fusion rules
     at every positive length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_zsqrt2_ring,lem:asymex_ising_fusion_similarity,thm:mpdo_mpo_scalar_scaling}
-    Write $v_a=t^{n_a}$ with $t=2^{1/4}$, $n_1=n_\psi=0$ and $n_\sigma=1$.
-    Multiplied by $\sqrt2\,t^{n_b+n_d+n_e+n_f}$, the symmetry of the
-    $G$-symbols becomes an identity between entries of $\Z[\sqrt2]$ and
-    powers of $t^2=\sqrt2$, checked in exact arithmetic over all labels; so
-    is the $F$-symbol form of the three tensors. By the symmetry,
-    $G^{abc}_{def}=v_b^{-1}v_d^{-1}F^{fce}_{abd}$, so the nonzero entries of
-    $S_f^{kh}$ are those of $A_f^{kh}$ multiplied by
-    $\sqrt{v_av_bv_cv_d}/(v_bv_d)=g_f(a,d)/g_f(b,c)$, which
-    is~(\ref{eq:asymex_ising_gsymbol_conj}). The similarity cancels in the
-    trace defining the periodic operator, so the operators agree, the
-    relation to $\widehat A_\sigma$ is the scaling law, and the fusion rules
-    are those of Example~\ref{ex:mpo_symmetry_ising}.
+    Write $v_a=t^{n_a}$ with $t=2^{1/4}$, $n_1=n_\psi=0$ and $n_\sigma=1$. The symmetry of the $G$-symbols,
+    multiplied by $\sqrt2\,t^{n_b+n_d+n_e+n_f}$, and the $F$-symbol form of the tensors are finite identities in
+    $\Z[\sqrt2]$. The symmetry gives $G^{abc}_{def}=v_b^{-1}v_d^{-1}F^{fce}_{abd}$, so the entries of $S_f^{kh}$
+    are those of $A_f^{kh}$ times $\sqrt{v_av_bv_cv_d}/(v_bv_d)=g_f(a,d)/g_f(b,c)$. Apply
+    Lemma~\ref{lem:asymex_ising_fusion_similarity} and Example~\ref{ex:mpo_symmetry_ising}.
 \end{proof}
 
 \subsection{One-site injectivity by exact arithmetic}%
 \label{sec:asymex_ising_ring}
 
-The embedding of $\Z[\sqrt2]$ into $\C$ from
-Lemma~\ref{thm:asymex_zsqrt2_ring} preserves the matrix-unit spanning
-criterion of Lemma~\ref{thm:asymex_normal_units}.
-Here that criterion establishes one-site injectivity, not the
-spectral-radius-one normalization required of a normal tensor (NT)
+Normal is meant in the sense of Definition~\ref{def:normal}, without the
+spectral-radius-one normalization of a normal tensor (NT)
 in the CPSV convention.
 
-\begin{lemma}[One-site injectivity of the three tensors]%
+\begin{lemma}[Normality of the three tensors]%
     \label{thm:asymex_ising_normal}
     \lean{IsingTwist.isingOne_isNormal, IsingTwist.isingPsi_isNormal,
         IsingTwist.isingSigma_isNormal}
     \leanok
     \uses{def:asymex_ising_tensors,def:normal}
-    Each of the three tensors is injective at one site: the ten nonzero
-    local matrices of $A_1$ span $\MN{3}$, those of $A_\psi$ span
-    $\MN{3}$, and the sixteen nonzero local matrices of $\sqrt2A_\sigma$
-    span $\MN{4}$.
+    Each of the three tensors is normal.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_zsqrt2_ring}
-    Every matrix unit of the relevant auxiliary matrix algebra occurs,
-    up to a nonzero factor in $\Z[\sqrt2]$, among the local matrices.
-    This follows directly from the tables.
-    Lemma~\ref{thm:asymex_zsqrt2_ring} gives the spanning statement
-    over $\C$.
+    By the tables every matrix unit occurs, up to a nonzero factor in $\Z[\sqrt2]$, among the letters: of
+    $\MN{3}$ for $A_1$ and $A_\psi$, of $\MN{4}$ for $\sqrt2A_\sigma$. Apply
+    Lemma~\ref{thm:asymex_zsqrt2_ring}.
 \end{proof}
 
 \subsection{The weighted direct sum and its local product}%
 \label{sec:asymex_ising_bond_object}
 
-We now apply asymmetric compression to products of these operators.
-Consider
-$\Theta=\lambda_1A_1\oplus\lambda_\psi A_\psi\oplus\lambda_\sigma A_\sigma$.
-First retain the two summands with labels $1$ and $\psi$ and rescale
-$(\lambda_1,\lambda_\psi)=(1/2,3/10)$ to the integer weights $5,3$.
-Write $\Theta_2=5A_1\oplus3A_\psi$.
-
-The local product $\Theta_2\star(\sqrt2A_\sigma)$ represents a product
-of operators, as in Section~\ref{sec:asym_mpo_product}. Here $\star$
-denotes the local MPO product of
-Definition~\ref{def:asymex_zsqrt2_ring}, distinguished from the action
-of an MPO on an MPS. Theorem~\ref{thm:asym_mpo_product} applies to
-this product. Section~\ref{sec:asymex_ising_action} instead applies the
-full weighted direct sum to a product state using
-Corollary~\ref{cor:asym_action_tensors}.
-Neither calculation alone establishes a positive vertical decomposition
-of an MPDO renormalization fixed point.
+Of the weighted direct sum
+$\lambda_1A_1\oplus\lambda_\psi A_\psi\oplus\lambda_\sigma A_\sigma$
+first take the two summands with labels $1$ and $\psi$, with
+$(\lambda_1,\lambda_\psi)=(1/2,3/10)$ rescaled to the integer weights $5,3$.
+Here $\star$ is the local MPO product of
+Definition~\ref{def:asymex_zsqrt2_ring}, to which Theorem~\ref{thm:asym_mpo_product} applies.
 
 \begin{definition}[The weighted direct sum and the product tensor]%
     \label{def:asymex_ising_bond_object}
-    \lean{IsingTwist.thetaTwoZ, IsingTwist.thetaTwo, IsingTwist.isingBondObjectZ,
-        IsingTwist.isingBondObject}
+    \lean{IsingTwist.thetaTwoZ, IsingTwist.thetaTwo, IsingTwist.isingBondObject}
     \leanok
     \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     Set $\Theta_2=5A_1\oplus3A_\psi$, with auxiliary space
@@ -740,181 +636,54 @@ of an MPDO renormalization fixed point.
     $B=\Theta_2\star(\sqrt2A_\sigma)$ has a hundred-letter pair alphabet
     and auxiliary dimension $24=6\cdot4$. If $u=0,\ldots,5$ indexes
     $P_1\oplus P_\psi$ and $v=0,\ldots,3$ indexes $P_\sigma$, their
-    tensor-product coordinate is $4u+v$. Explicitly,
-    \begin{align}
-        B^{(h,h')} & =\sum_{g=0}^{9}
-        \Theta_2^{hg}\otimes(\sqrt2A_\sigma)^{gh'}.
-        \label{eq:asymex_ising_product_letters}
-    \end{align}
+    tensor-product coordinate is $4u+v$. With $\widehat A_\sigma=\sqrt2A_\sigma$,
+    \begin{tnmath}
+        \[ \tn{ B : up=h, down=h' } = \tn{ \Theta_2 : up=h \\ \widehat A_\sigma : down=h' }\,. \]
+    \end{tnmath}
 \end{definition}
-
-In the periodic diagrams below, $L$ denotes the number of sites.
-
-\begin{center}
-    % Formula: O_L(Theta_2) O_L(sqrt2 A_sigma) = O_L(B), the stacked product
-    %   of Definition~\ref{def:asymex_ising_bond_object} closed into full
-    %   periodic operators (data file, section 1.2, and Lemma~\ref{thm:asymex_ising_trace}
-    %   below).
-    % Ink-to-index map: the upper row of operator nodes is Theta_2, the
-    %   lower row is sqrt2 A_sigma; the physical legs h_1,...,h_L of the top
-    %   row and g_1,...,g_L of the bottom row are open, and the shared
-    %   virtual wire between the two rows at every site is the summed middle
-    %   label of the stacked product. On the right, the single row of B
-    %   carries both physical labels at each site as one pair letter.
-    % Contraction set: the L vertical wires joining the two rows on the
-    %   left, one per site; the horizontal virtual wires within each row,
-    %   closed periodically.
-    % Boundary signature (virtual-west, virtual-east, physical-up,
-    %   physical-down): left, (0,0,L,L) with each three-site representative
-    %   emitting (0,0,3,3); right, (0,0,L,0) with the representative emitting
-    %   (0,0,3,0), the pair label absorbing both physical legs into one node.
-    % The vertical contractions are physical input-output contractions.
-    % With both physical ports shown, the right-hand picture has signature
-    % (0,0,3,3); flattening each pair gives the equivalent (0,0,3,0) signature.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$h_1$, 270:physical}]{\Theta_2} &
-        \tn[skin=mpo, ports={90:physical:$h_2$, 270:physical}]{\Theta_2} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$h_L$, 270:physical}]{\Theta_2} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_1$}]{\sqrt2A_\sigma} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_2$}]{\sqrt2A_\sigma} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_L$}]{\sqrt2A_\sigma}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$h_1$, 270:physical:$g_1$}]{B} &
-        \tn[skin=mpo, ports={90:physical:$h_2$, 270:physical:$g_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$h_L$, 270:physical:$g_L$}]{B}
-    \end{tenkz}
-\end{center}
-
-\subsection{The gauge and the block decomposition}%
-\label{sec:asymex_ising_gauge}
-
-The change of auxiliary coordinates is a signed permutation of the
-twenty-four coordinates of $B$. Its first four rows are the F-move
-isometry for $1\otimes\sigma=\sigma$, the next four are the F-move
-isometry for $\psi\otimes\sigma=\sigma$, and the remaining sixteen
-form a coordinate complement. The single negative sign is the F-symbol
-$[F^{\psi\sigma\psi}_\sigma]=-1$.
-
-\begin{definition}[Signed permutation matrices and the Ising gauge]%
-    \label{def:asymex_ising_gauge}
-    \lean{MPSTensor.signedPermMatrix, IsingTwist.isingPerm, IsingTwist.isingSign,
-        IsingTwist.isingGaugeZ, IsingTwist.isingGauge, IsingTwist.isingSlots,
-        IsingTwist.isingWeights, IsingTwist.isingTargets, IsingTwist.isingBlockZ}
-    \leanok
-    \uses{def:asymex_ising_bond_object,def:asymex_explicit_gauge}
-    For a map $\pi$ on an index set and a sign vector $s$, form the
-    matrix with entry $s(x)$ in row $x$ and column $\pi(x)$ and zero
-    elsewhere. When $\pi$ is a permutation, this is a signed permutation
-    matrix. The Ising gauge is the signed permutation matrix given by the
-    F-move rows described above, in the sense of
-    Definition~\ref{def:asymex_explicit_gauge}.
-    There are two nonzero blocks: one from $1\otimes\sigma=\sigma$,
-    with weight $5$, and one from $\psi\otimes\sigma=\sigma$, with
-    weight $3$. Both carry $\sqrt2A_\sigma$, of auxiliary dimension
-    four. The zero block has dimension $16=24-2\cdot4$.
-\end{definition}
-
-\begin{lemma}[Orthogonality of the Ising gauge]%
-    \label{thm:asymex_ising_gauge_unitary}
-    \lean{MPSTensor.signedPermMatrix_mul_mul_transpose,
-        IsingTwist.isingGaugeZ_mul_transpose, IsingTwist.isingGaugeZ_transpose_mul}
-    \leanok
-    \uses{def:asymex_ising_gauge}
-    For a permutation $\pi$ and sign vector $s$, let
-    $G_{x,\pi(x)}=s(x)$ and let all other entries of $G$ vanish.
-    For every matrix $M$,
-    \begin{align}
-        (GMG^{\mathsf T})_{xy} & =s(x)\,M_{\pi(x)\pi(y)}\,s(y).
-        \label{eq:asymex_ising_gauge_conj}
-    \end{align}
-    The Ising gauge $G$ satisfies $GG^{\mathsf T}=G^{\mathsf T}G=\Id$,
-    so its transpose is its inverse.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Identity~(\ref{eq:asymex_ising_gauge_conj}) follows by expanding the
-    matrix product against the two Kronecker deltas of the signed
-    permutation matrices. For the Ising gauge, both products with its
-    transpose are the identity, by finite verification over the
-    twenty-four rows.
-\end{proof}
-
-\begin{lemma}[The local block identity for the Ising product tensor]%
-    \label{thm:asymex_ising_letter_identity}
-    % Principal declaration: IsingTwist.isingGaugeZ_conj.
-    \lean{IsingTwist.isingGaugeZ_conj, IsingTwist.isingBondObject_conjMatrix}
-    \leanok
-    \uses{def:asymex_ising_gauge}
-    In the block coordinates of Definition~\ref{def:asymex_ising_gauge},
-    conjugation by the Ising gauge gives, for every pair $(h,h')$,
-    \begin{align}
-        GB^{(h,h')}G^{-1}
-         & =5(\sqrt2A_\sigma)^{(h,h')}
-        \oplus3(\sqrt2A_\sigma)^{(h,h')}\oplus0_{16}.
-        \label{eq:asymex_ising_local_blocks}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_ising_sector_vanishing,thm:asymex_ising_gauge_unitary}
-    If $\rho(h)\neq\rho(h')$, every summand in
-    (\ref{eq:asymex_ising_product_letters}) vanishes by
-    Lemma~\ref{thm:asymex_ising_sector_vanishing}.
-    The right-hand side of~(\ref{eq:asymex_ising_local_blocks}) also
-    vanishes. Otherwise, the sum defining $B^{(h,h')}$ restricts to
-    $\rho(g)=\rho(h)$. Formula~(\ref{eq:asymex_ising_gauge_conj})
-    reduces the claim to the entries in
-    Definitions~\ref{def:asymex_ising_tensors}
-    and~\ref{def:asymex_ising_gauge}, checked separately in the three
-    middle-label sectors.
-\end{proof}
 
 \subsection{Compression onto the \texorpdfstring{$\sigma$}{sigma} tensor}%
 \label{sec:asymex_ising_compression}
 
+The columns of the two fusion tensors are the F-move isometries for
+$1\otimes\sigma=\sigma$ and $\psi\otimes\sigma=\sigma$. The single
+negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
+
 \begin{lemma}[Compression of the Ising product tensor]%
     \label{thm:asymex_ising_compression}
     % Principal declaration: IsingTwist.isingCompression.
-    \lean{IsingTwist.isingCompression,
+    \lean{IsingTwist.isingCompression, IsingTwist.isingWeights,
+        IsingTwist.isingTargets, IsingTwist.isingFusionUnits,
         IsingTwist.isingBondObject_dim_eq, IsingTwist.isingBondObject_z_eq}
     \leanok
-    \uses{thm:asymex_ising_letter_identity,thm:asym_multiblock}
+    \uses{def:asymex_ising_bond_object,thm:asym_multiblock}
     The tensor $B$ of Definition~\ref{def:asymex_ising_bond_object}
     has the block triangular form of Theorem~\ref{thm:asym_multiblock}
     with two weighted copies of $\sqrt2A_\sigma$, of weights $5$ and
     $3$, and a sixteen-dimensional zero block, $24=4+4+16$.
     Let $V_s$ include block $s$ in the original auxiliary coordinates,
-    and let $W_s$ project onto it, for $s=0,1$.
-    These compression pairs are mutually biorthogonal:
-    $W_sV_t=\delta_{st}\Id_4$. For every pair of physical labels,
-    \begin{align}
-        W_sB^{(h,h')}V_s & =(\mu_s\sqrt2A_\sigma)^{(h,h')},
-    \end{align}
-    where $\mu_0=5$ and $\mu_1=3$.
+    and let $W_s$ project onto it, for $s=0,1$. With $\mu_0=5$ and $\mu_1=3$,
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = \delta_{st}\, \tn{ - : blue, heavy }\,, \qquad\qquad
+            \tn{ W_s & B & V_s } = \mu_s\, \tn{ \widehat A_\sigma }\,. \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_explicit_gauge,thm:asymex_zsqrt2_ring}
-    Lemma~\ref{thm:asymex_ising_letter_identity} gives the block-diagonal
-    form of every conjugated local matrix over $\Z[\sqrt2]$.
-    Lemma~\ref{thm:asymex_zsqrt2_ring} preserves this identity over
-    $\C$. If $\iota_s$ and $p_s$ are the coordinate inclusion and
-    projection for block $s$, set $V_s=G^{-1}\iota_s$ and $W_s=p_sG$.
-    Then $W_sV_t=p_s\iota_t$, and
-    (\ref{eq:asymex_ising_local_blocks}) gives the compression identity.
-    Block diagonality gives triangularity as in
-    Lemma~\ref{thm:asymex_explicit_gauge}, and clause~(vii) of
-    Theorem~\ref{thm:asym_multiblock} gives the zero-block dimension
-    $24-(4+4)=16$.
+\begin{proof}\leanok
+    \uses{lem:asymex_fusion_tensors,thm:asymex_zsqrt2_ring}
+    Take the matrices with orthonormal columns
+    \begin{align*}
+        V_0 & :\ e_8,\,e_9,\,e_2,\,e_7, &
+        V_1 & :\ e_{20},\,-e_{21},\,e_{19},\,e_{14},
+    \end{align*}
+    and $W_s=V_s^{\mathsf T}$. Entrywise over $\Z[\sqrt2]$
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B } = 5\, \tn{ V_0 & \widehat A_\sigma & W_0 } + 3\, \tn{ V_1 & \widehat A_\sigma & W_1 }\,.
+            \label{eq:asymex_ising_local_blocks}
+        \end{equation}
+    \end{tnmath}
+    Apply Lemma~\ref{lem:asymex_fusion_tensors}, with $24-(4+4)=16$.
 \end{proof}
 
 \begin{lemma}[The extension splits]%
@@ -924,89 +693,45 @@ $[F^{\psi\sigma\psi}_\sigma]=-1$.
     \leanok
     \uses{thm:asymex_ising_compression}
     The remainder of the compression in
-    Lemma~\ref{thm:asymex_ising_compression} vanishes identically.
-    Thus the extension splits, and each nonzero block has local
-    intertwiners in both directions. For every pair $(h,h')$,
-    \begin{align}
-        B^{(h,h')}V_s & =V_s(\mu_s\sqrt2A_\sigma)^{(h,h')}, \\
-        W_sB^{(h,h')} & =(\mu_s\sqrt2A_\sigma)^{(h,h')}W_s.
-    \end{align}
+    Lemma~\ref{thm:asymex_ising_compression} vanishes identically, and each nonzero block has local
+    intertwiners in both directions:
+    \begin{tnmath}
+        \[ \tn{ B & V_s } = \mu_s\, \tn{ V_s & \widehat A_\sigma }\,, \qquad\qquad
+            \tn{ W_s & B } = \mu_s\, \tn{ \widehat A_\sigma & W_s }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_letter_identity,prop:asym_split_intertwiners}
-    Every conjugated local matrix is block diagonal by
-    Lemma~\ref{thm:asymex_ising_letter_identity}. Its off-diagonal
-    blocks, which form the conjugated remainder, therefore vanish.
+    \uses{lem:asymex_fusion_tensors,prop:asym_split_intertwiners}
+    The remainder is the difference of the two sides
+    of~(\ref{eq:asymex_ising_local_blocks}).
     Corollary~\ref{prop:asym_split_intertwiners} then gives the two
     intertwining identities.
 \end{proof}
 
-In the following diagram, $C_s=\mu_s\sqrt2A_\sigma$, and $h$ denotes
-a single letter of the pair alphabet.
-
-\begin{center}
-    % Formula: B V_s = V_s C_s and W_s B = C_s W_s of
-    %   Lemma~\ref{thm:asymex_ising_split}, with C_s = mu_s sqrt2 A_sigma.
-    % Ink-to-index map: the ring node V_s (resp. W_s) is the compression map
-    %   into (resp. out of) the bond space; the labelled node B carries the
-    %   physical letter h and the open virtual legs are the bond spaces of B
-    %   on the left and of the slot on the right.
-    % Contraction set: the single virtual wire joining B and the ring node on
-    %   each side; no physical contraction.
-    % Boundary signature (virtual-west, virtual-east, physical-up,
-    %   physical-down): each equality is (1,1,1,0).
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$h$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$h$}]{C_s}
-    \end{tenkz}\\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$h$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$h$}]{C_s} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}
-
 \subsection{The length-dependent product coefficient}%
 \label{sec:asymex_ising_trace}
-
-For a tensor $T$ and a word $w=(i_1,\ldots,i_{|w|})$, write
-$T^w=T^{i_1}\cdots T^{i_{|w|}}$.
 
 \begin{lemma}[The trace identity for the Ising product tensor]%
     \label{thm:asymex_ising_trace}
     \lean{IsingTwist.isingBondObject_trace_evalWord, IsingTwist.isingTwist_mpo}
     \leanok
     \uses{thm:asymex_ising_compression,prop:asym_compression_trace,def:mpo_family}
-    For every nonempty word $w$ over the alphabet of pair labels,
-    \begin{align}
-        \tr(B^w) & =(5^{|w|}+3^{|w|})\tr((\sqrt2A_\sigma)^w).
-        \label{eq:asymex_ising_trace}
-    \end{align}
-    Equivalently, at every positive system size $N$,
-    \begin{align}
-        O_N(\Theta_2)O_N(\sqrt2A_\sigma)
-         & =(5^N+3^N)O_N(\sqrt2A_\sigma).
-    \end{align}
+    At every positive system size $N$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = \tn[trace]{ \Theta_2 & \cdots & \Theta_2 \\ \widehat A_\sigma & \cdots & \widehat A_\sigma }
+            = (5^N+3^N)\, \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma }\,.
+            \label{eq:asymex_ising_trace}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_ising_compression,prop:asym_compression_trace}
-    Lemma~\ref{prop:asym_compression_trace} applied to the
-    compression in Lemma~\ref{thm:asymex_ising_compression} gives
-    $\tr(B^w)$ as the sum of the two weighted block traces.
-    Pulling each weight out of the matrix product contributes
-    $5^{|w|}$ and $3^{|w|}$. The zero block contributes nothing because
-    $w$ is nonempty. Reading~(\ref{eq:asymex_ising_trace}) at each pair
-    of physical configurations gives the operator identity.
+    Apply Lemma~\ref{prop:asym_compression_trace} to the compression of
+    Lemma~\ref{thm:asymex_ising_compression}; the zero block contributes nothing, as $N>0$.
 \end{proof}
 
 \begin{remark}[Two fusion channels give the same output tensor]%
@@ -1015,62 +740,23 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$.
     $\psi\otimes\sigma=\sigma$ give two copies of the same output tensor
     with different weights. The coefficient in
     (\ref{eq:asymex_ising_trace}) is the power sum
-    $5^N+3^N=\tr(\diag(5,3)^N)$.
-    This is a length-dependent coefficient for the stated periodic
-    product identity. Its power-sum form alone does not identify these
-    tensors with a basis of normal tensors (BNT) in the positive vertical
-    decomposition of an MPDO renormalization fixed point, nor prove that
-    the length dependence cannot be removed under other choices of tensors.
+    $5^N+3^N=\tr(\diag(5,3)^N)$. This does not make these
+    tensors a basis of normal tensors (BNT) in the positive vertical
+    decomposition of an MPDO renormalization fixed point.
 \end{remark}
 
-The two-copy space can be written as $\C^2\otimes P_\sigma$.
-Let $\Pi_1$ and $\Pi_\psi$ be the coordinate projections on $\C^2$.
-In the following diagram, the ring denotes the multiplicity operator
-$\Theta=5\Pi_1+3\Pi_\psi$, not the direct-sum MPO tensor previously
-denoted by $\Theta$. Each $\sqrt2A_\sigma$ node acts on $P_\sigma$.
-On the combined bond space the ring acts as
-$\Theta\otimes\Id_{P_\sigma}$, and a tensor letter acts as
-$\Id_2\otimes(\sqrt2A_\sigma)^h$.
-One weight insertion per site therefore gives
-\begin{align}
-    \tr\!\left(\prod_{v=0}^{N-1}
-    (\Theta\otimes(\sqrt2A_\sigma)^{h_v})\right)
-     & =\tr(\Theta^N)
-    \tr\!\left(\prod_{v=0}^{N-1}(\sqrt2A_\sigma)^{h_v}\right).
-\end{align}
-
-\begin{center}
-    % Formula: the physics reading of Remark~\ref{rem:asymex_ising_hidden_channel},
-    %   the strand sqrt2 A_sigma with the weighted bond object
-    %   Theta = 5 Pi_1 + 3 Pi_psi inserted at one bond.
-    % Ink-to-index map: each labelled node is sqrt2 A_sigma, physical legs
-    %   omitted; the ring node on the inner bond is the weighted sum of the
-    %   two rank-one idempotents cut out by the two hidden bond objects.
-    % Contraction set: the horizontal virtual wires joining consecutive
-    %   sqrt2 A_sigma nodes, closed periodically through the ring node.
-    % Boundary signature: (virtual-west=0, virtual-east=0, physical-up=3,
-    %   physical-down=0) for this three-site representative of the periodic
-    %   chain; the ellipsis carries the remaining sites.
-    % Each bond carries C^2 tensor P_sigma; the ring acts on C^2 and
-    % the sigma node on P_sigma. There is one weight insertion per site.
-    \tenkzkernel
-    \begin{tenkz}[cols=6, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$h_1$}]{\sqrt2A_\sigma} &
-        \tn[skin=ring]{\Theta} &
-        \tn[label pos=135, ports={90:physical:$h_2$}]{\sqrt2A_\sigma} &
-        \tn[skin=ring]{\Theta} &
-        \tn[skin=dots]{} & \tn[skin=ring]{\Theta}
-    \end{tenkz}
-    \qquad $\Theta=5\,\Pi_1+3\,\Pi_\psi$
-\end{center}
+On the two-copy space $\C^2\otimes P_\sigma$ the weights are a matrix $\Theta=\diag(5,3)$ on $\C^2$, once per site:
+\begin{tnmath}
+    \[ \tn[trace]{ \Theta & \Theta & \cdots & \Theta \\ \widehat A_\sigma : up=none, down=h_0 & \widehat A_\sigma : up=none, down=h_1 & \cdots & \widehat A_\sigma : up=none, down=h_{N-1} }
+        = \tr(\Theta^N)\, \tn[trace]{ \widehat A_\sigma : up=none, down=h_0 & \widehat A_\sigma : up=none, down=h_1 & \cdots & \widehat A_\sigma : up=none, down=h_{N-1} }\,. \]
+\end{tnmath}
 
 \subsection{Coefficients from the Ising fusion rules}
 
-The power sum $5^N+3^N$ is one value of a family of structure
+The power sum $5^N+3^N$ is one of the structure
 coefficients built from the Ising fusion multiplicities and one
-inserted weighted label, which we now define in general. The
-definition and the theorems of this subsection write $L$ for the
-chain length that the surrounding prose calls $N$.
+inserted weighted label. In this subsection the
+chain length is $L$.
 
 \begin{definition}[Structure coefficients from the Ising fusion rules]
     \label{def:asymex_ising_coefficients}
@@ -1081,12 +767,12 @@ chain length that the surrounding prose calls $N$.
     Let the labels be $1,\psi,\sigma$, and let $N_{ab}^{c}\in\N$
     be the multiplicity of $c$ in the Ising fusion rules. For each
     label $a$, these rules are
-    \begin{align}
-        1\times a          & =a\times 1=a,             \\
-        \psi\times\psi     & =1,                       \\
+    \begin{align*}
+        1\times a          & =a\times 1=a, \\
+        \psi\times\psi     & =1, \\
         \psi\times\sigma   & =\sigma\times\psi=\sigma, \\
         \sigma\times\sigma & =1+\psi.
-    \end{align}
+    \end{align*}
     For arbitrary weights $w_a\in\C$ and $L\in\N$, define
     \begin{align}
         c_{a,b,c}^{(L)}
@@ -1094,8 +780,6 @@ chain length that the surrounding prose calls $N$.
         \label{eq:asymex_ising_coeff}
     \end{align}
     Both sums run over $\{1,\psi,\sigma\}$.
-    The definition includes $L=0$ and imposes no positivity or
-    nonvanishing condition on the weights.
 \end{definition}
 
 \begin{lemma}[The three outputs for two sigma labels]
@@ -1107,22 +791,18 @@ chain length that the surrounding prose calls $N$.
     \leanok
     \uses{def:asymex_ising_coefficients}
     For every choice of complex weights and every $L\in\N$,
-    \begin{align}
+    \begin{align*}
         c_{\sigma,\sigma,1}^{(L)}      & =w_1^L+w_\psi^L, \\
         c_{\sigma,\sigma,\psi}^{(L)}   & =w_1^L+w_\psi^L, \\
         c_{\sigma,\sigma,\sigma}^{(L)} & =2w_\sigma^L.
-    \end{align}
+    \end{align*}
     In contrast, the base fusion multiplicity is
     $N_{\sigma\sigma}^{\sigma}=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:asymex_ising_coefficients}
-    Expand both three-element sums in~(\ref{eq:asymex_ising_coeff})
-    and substitute the fusion table. For output $1$ or $\psi$, the
-    surviving inserted labels are $1$ and $\psi$. For output $\sigma$,
-    the inserted label $\sigma$ contributes through both intermediate
-    labels $1$ and $\psi$.
+    Expand~(\ref{eq:asymex_ising_coeff}) by the fusion table. For output $1$ or $\psi$ the inserted labels $1$
+    and $\psi$ survive, for $\sigma$ the label $\sigma$ with intermediate labels $1$ and $\psi$.
 \end{proof}
 
 \begin{lemma}[Associativity of the structure coefficients]
@@ -1132,10 +812,10 @@ chain length that the surrounding prose calls $N$.
     \uses{def:asymex_ising_coefficients}
     For arbitrary complex weights, every $L\in\N$, and all labels
     $a,b,c,d$,
-    \begin{align}
+    \[
         \sum_e c_{a,b,e}^{(L)}c_{e,c,d}^{(L)}
-         & =\sum_f c_{b,c,f}^{(L)}c_{a,f,d}^{(L)}.
-    \end{align}
+        =\sum_f c_{b,c,f}^{(L)}c_{a,f,d}^{(L)}.
+    \]
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1148,13 +828,8 @@ chain length that the surrounding prose calls $N$.
 \subsection{Action on a fusion-tree product state}%
 \label{sec:asymex_ising_action}
 
-We next apply the full weighted direct sum
-$\Theta_3=5A_1\oplus3A_\psi\oplus2A_\sigma$ to the constant closed path
-with label $6=(\sigma,1,\sigma)$. This is an operator acting on a
-state, rather than the operator product of
-Section~\ref{sec:asymex_ising_bond_object}.
-The elementary basis action determines the resulting vector;
-Corollary~\ref{cor:asym_action_tensors} describes its local compression.
+Now the full weighted direct sum acts on a state, the constant closed path
+with label $6=(\sigma,1,\sigma)$.
 
 \begin{definition}[The full weighted direct sum and the fusion-tree product states]%
     \label{def:asymex_ising_action}
@@ -1172,21 +847,21 @@ Corollary~\ref{cor:asym_action_tensors} describes its local compression.
     $\ket{\sigma1\sigma}^{\otimes N}$, the fusion tree of the trivial
     anyon chain. We also write $\psi_{111}=\psi_0$ and
     $\psi_{\psi1\psi}=\psi_3$.
-    The action tensor $\Theta_3\cdot\psi_{\sigma1\sigma}$ is the tensor
-    of Corollary~\ref{cor:asym_action_tensors}, with one-site matrices
-    $(\Theta_3\cdot\psi_{\sigma1\sigma})^h
-        =\sum_{h'}\Theta_3^{hh'}\otimes\psi_{\sigma1\sigma}^{h'}$.
+    The action tensor
+    of Corollary~\ref{cor:asym_action_tensors} and the periodic action are
+    \begin{tnmath}
+        \[ (\Theta_3\cdot\psi_{\sigma1\sigma})^h = \tn{ \Theta_3 : up=h \\ \psi_{\sigma1\sigma} }\,, \qquad\qquad
+            O_N(\Theta_3)\ket{\sigma1\sigma}^{\otimes N} = \tn[trace]{ \Theta_3 & \cdots & \Theta_3 \\ \psi_{\sigma1\sigma} & \cdots & \psi_{\sigma1\sigma} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 Both $Q_N$ and $S_N$ fix $\ket{6}^{\otimes N}$: label $6$ is closed,
 fixed by $f$, and has positive sign. The sigma contribution follows
 from~(\ref{eq:asymex_ising_sigma_product}):
-\begin{align}
+\[
     O_N(\sqrt2\widehat A_\sigma)\ket{6}^{\otimes N}
-     & =2^N\left(\ket{0}^{\otimes N}+\ket{3}^{\otimes N}\right).
-\end{align}
-The factor $2^N$ comes from two factors of $\sqrt2$ at each site,
-not from a length-independent normalization.
+        =2^N\left(\ket{0}^{\otimes N}+\ket{3}^{\otimes N}\right).
+\]
 
 \begin{lemma}[One-site injectivity of the fusion-tree product-state tensors]%
     \label{thm:asymex_ising_action_normal}
@@ -1210,34 +885,27 @@ not from a length-independent normalization.
     \uses{def:asymex_ising_action,cor:asym_action_tensors}
     Let $C=\Theta_3\cdot\psi_{\sigma1\sigma}$ be the action tensor.
     Its only nonzero one-site matrices are
-    \begin{align}
-        C^0 & =2E_{88},         \\
-        C^3 & =2E_{99},         \\
+    \begin{align*}
+        C^0 & =2E_{88}, &
+        C^3 & =2E_{99}, &
         C^6 & =5E_{22}+3E_{55}.
-        \label{eq:asymex_ising_action_six}
-    \end{align}
+    \end{align*}
     Here $E_{ij}$ denotes the matrix unit in $\MN{10}$, with
     indices starting at zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The product-state letter is $\psi_6^h=\delta_{h,6}$, so
-    $C^k=\Theta_3^{k,6}$. The tables in
-    Definition~\ref{def:asymex_ising_tensors} give $E_{22}$ in each
-    of the $A_1$ and $A_\psi$ summands at output $6$.
-    Their coordinates in $P_1\oplus P_\psi\oplus P_\sigma$ are $2$ and $5$.
-    In the sigma summand the nonzero entries occur at outputs $0,3$
-    and auxiliary coordinates $8,9$. Multiplying
-    $\sqrt2\widehat A_\sigma$ gives coefficient $2$ at both coordinates.
-    All other entries vanish.
+\begin{proof}\leanok
+    As $\psi_6^h=\delta_{h,6}$, $C^k=\Theta_3^{k,6}$. By the tables in
+    Definition~\ref{def:asymex_ising_tensors} only the following entries are nonzero: $E_{22}$ at output $6$ of
+    $A_1$ and $A_\psi$, at the coordinates $2$ and $5$ of $P_1\oplus P_\psi\oplus P_\sigma$, and $2$ for
+    $\sqrt2\widehat A_\sigma$ at outputs $0,3$ and coordinates $8,9$.
 \end{proof}
 
 \begin{lemma}[Compression of the weighted Verlinde action]%
     \label{thm:asymex_ising_action_compression}
     % Principal declaration: IsingTwist.sectorCompression.
-    \lean{IsingTwist.sectorSlots, IsingTwist.sectorLabel, IsingTwist.sectorWeights,
-        IsingTwist.sectorTargets, IsingTwist.sectorGauge, IsingTwist.sectorCompression,
+    \lean{IsingTwist.sectorLabel, IsingTwist.sectorWeights,
+        IsingTwist.sectorTargets, IsingTwist.sectorFusionUnits, IsingTwist.sectorCompression,
         IsingTwist.sectorAction_z_eq, IsingTwist.sectorAction_dim_eq}
     \leanok
     \uses{thm:asymex_ising_action_diagonal,thm:asym_multiblock}
@@ -1252,24 +920,17 @@ not from a length-independent normalization.
     The zero block has dimension six, and $10=1+1+1+1+6$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_explicit_gauge}
-    Let $H$ reorder the auxiliary coordinates as
-    $(2,5,8,9,0,1,3,4,6,7)$. For every physical letter $h$,
+\begin{proof}\leanok
+    \uses{lem:asymex_fusion_tensors}
+    Let $V_s$ be the coordinate vectors $e_2,e_5,e_8,e_9$ and $W_s=V_s^{\mathsf T}$. By
+    Lemma~\ref{thm:asymex_ising_action_diagonal}
     \begin{align}
-        HC^hH^{-1}
-         & =5\delta_{h,6}\oplus3\delta_{h,6}
-        \oplus2\delta_{h,0}\oplus2\delta_{h,3}\oplus0_6.
+        C^h
+         & =5\delta_{h,6}E_{22}+3\delta_{h,6}E_{55}
+        +2\delta_{h,0}E_{88}+2\delta_{h,3}E_{99},
         \label{eq:asymex_ising_action_blocks}
     \end{align}
-    This follows by permuting the diagonal matrices of
-    Lemma~\ref{thm:asymex_ising_action_diagonal}.
-    Block diagonality gives triangularity and identifies the four
-    target tensors as in Lemma~\ref{thm:asymex_explicit_gauge},
-    coordinate projections and inclusions form the reduction pairs, and
-    clause~(vii) of Theorem~\ref{thm:asym_multiblock} gives the
-    zero-block dimension $10-4=6$.
+    which is $\sum_sV_sC_s^hW_s$. Apply Lemma~\ref{lem:asymex_fusion_tensors}, with $10-4=6$.
 \end{proof}
 
 \begin{lemma}[The extension of the action tensor splits]%
@@ -1278,18 +939,12 @@ not from a length-independent normalization.
     \leanok
     \uses{thm:asymex_ising_action_compression}
     The remainder $R$ of the compression of
-    Lemma~\ref{thm:asymex_ising_action_compression} vanishes identically:
-    \begin{align}
-        R = 0.
-        \notag
-    \end{align}
+    Lemma~\ref{thm:asymex_ising_action_compression} vanishes identically: $R=0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Formula~(\ref{eq:asymex_ising_action_blocks}) is block diagonal.
-    Subtracting its diagonal blocks therefore gives zero, so the
-    conjugated remainder and hence the remainder vanish.
+    This is~(\ref{eq:asymex_ising_action_blocks}).
 \end{proof}
 
 \begin{lemma}[The weighted Verlinde action]%
@@ -1298,44 +953,27 @@ not from a length-independent normalization.
     \leanok
     \uses{thm:asymex_ising_action_compression,prop:asym_compression_trace}
     For every nonempty word $w$ over the ten fusion-tree labels,
-    \begin{align}
+    \begin{align*}
         \tr((\Theta_3\cdot\psi_{\sigma1\sigma})^w)
-         & =(5^{|w|}+3^{|w|})\tr((\psi_{\sigma1\sigma})^w) \notag \\
+         & =(5^{|w|}+3^{|w|})\tr((\psi_{\sigma1\sigma})^w) \\
          & \quad+2^{|w|}\left(\tr((\psi_{111})^w)
         +\tr((\psi_{\psi1\psi})^w)\right).
-    \end{align}
+    \end{align*}
     Equivalently, at every positive system size $N$,
-    \begin{align}
+    \begin{align*}
         O_N(\Theta_3)\ket{\sigma1\sigma}^{\otimes N}
-         & =(5^N+3^N)\ket{\sigma1\sigma}^{\otimes N} \notag \\
+         & =(5^N+3^N)\ket{\sigma1\sigma}^{\otimes N} \\
          & \quad+2^N\left(\ket{111}^{\otimes N}
         +\ket{\psi1\psi}^{\otimes N}\right).
-        \label{eq:asymex_ising_verlinde}
-    \end{align}
+    \end{align*}
     The two contributions to $\ket{\sigma1\sigma}^{\otimes N}$ come
     from the summands indexed by $1$ and $\psi$, with different weights.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_ising_action_compression,prop:asym_compression_trace}
-    Lemma~\ref{prop:asym_compression_trace} applied to the
-    compression in Lemma~\ref{thm:asymex_ising_action_compression}
-    gives the sum of the four weighted block traces.
-    For each target tensor $\mu\psi_{h_0}$,
-    $\tr((\mu\psi_{h_0})^w)=\mu^{|w|}\tr(\psi_{h_0}^w)$.
-    The weights are $5,3,2,2$ and the labels are $6,6,0,3$,
-    which gives the trace formula. The periodic action identity follows
-    by contracting the action tensor and summing its four target
-    vectors, with the same factors $\mu^N$.
-    This proves~(\ref{eq:asymex_ising_verlinde}) and agrees with the
-    closed-path basis calculation.
+    Apply Lemma~\ref{prop:asym_compression_trace} to the compression of
+    Lemma~\ref{thm:asymex_ising_action_compression}, with weights $5,3,2,2$ and labels $6,6,0,3$.
 \end{proof}
-
-At length zero the action tensor has trace $10$, whereas its four
-one-dimensional target blocks have total empty trace $4$. The difference
-is the empty trace of the six-dimensional zero block. At positive length
-that block contributes zero, which explains the nonempty-word
-and positive-size hypotheses.
 
 \input{chapter/ch25_asymmetric_examples_ising_register_contraction}

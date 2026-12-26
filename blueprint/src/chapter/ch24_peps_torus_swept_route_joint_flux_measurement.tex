@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{ : dot, gray \at (x,y) \for x=0..2, y=0..1 }
+\end{tntensors}
+
 \begin{definition}[Reunion measurement region]%
     \label{def:peps_torus_swept_route_reunion_region}
     \lean{TNLean.PEPS.torusSweptRouteReunionRegion}
@@ -6,7 +10,11 @@
     On a torus with periods at least eight and seven, take the translated
     six-site two-plaquette block whose lower-left site is $(0,-2)$
     relative to the translation vertex. It contains the final
-    B reunion connector and both partner loops.
+    B reunion connector and both partner loops. The loop around the right plaquette comes first, then the one around the left:
+    \begin{tnmath}
+        \[ \graph[gap=5.8]{ : face, orange \face (0,0)..(2,1) \\ \wire (0,0), (2,0), (2,1), (0,1), (0,0) \\ \wire (1,0), (1,1) \\ \wire (1.07,.07)--(1.07,.93)--(1.93,.93)--(1.93,.07) : red, -> \\ \wire (.07,.07)--(.07,.93)--(.93,.93)--(.93,.07) : red, ->
+            \\ \sixsites \\ "$hghg^{-1}h^{-1}$" \at (.5,.5) \\ "$h^{-1}$" \at (1.5,.5) \\ "$(0,-2)$" \at (0,-.2) \\ "$(1,-2)$" \at (1,-.2) \\ "$(2,-1)$" \at (2,1.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Original-spin measurement of the derived reunion class]%
@@ -25,15 +33,10 @@
     when $g$ and $h$ commute.
     The additional outcome is the orthogonal complement of the physical
     block image and annihilates these columns.
-    This is an auxiliary finite-torus measurement for
-    \cite[\S6.6, local lines 2387--2415]{Schuch2010PEPS}; implementation of
-    the preceding twelve physical steps is a separate statement.
+    Compare \cite[\S6.6, local lines 2387--2415]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Restrict the reunion walk to its six-site induced graph and
-    apply the closed-walk class measurement there. Arbitrary crossing
-    and exterior operators do not alter its holonomy. The derived joint
-    holonomy is conjugate to the displayed commutator. The all-boundary
-    column action gives the physical cut action by finite contraction.
+    Apply the closed-walk class measurement to the reunion walk in its six-site induced graph. Its
+    holonomy involves no crossing or exterior operator and is conjugate to $ghg^{-1}h^{-1}$.
 \end{proof}

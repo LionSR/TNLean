@@ -1,13 +1,17 @@
+\begin{tntensors}
+    \tndeclare{\widehat A,\widehat B}{state, gray, wide=2}
+    \tndeclare{U}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Normalized pure-state coefficient matrix]%
     \label{def:peps_normalized_pure_cut_matrix}
     \lean{TNLean.PEPS.normalizedPureCutMatrix}
     \leanok
     For a coefficient matrix $M$ of a pure state on
     $\mathcal H_R\otimes\mathcal H_S$, define
-    \begin{align}
+    \begin{align*}
         \widehat M & =\bigl(\operatorname{tr}(MM^\dagger)\bigr)^{-1/2}M.
-        \label{eq:peps_normalized_pure_cut}
-    \end{align}
+    \end{align*}
     The inverse is taken to be zero when $M=0$. For nonzero $M$,
     $\widehat M$ represents a normalized pure state.
 \end{definition}
@@ -27,18 +31,17 @@
         \label{eq:peps_pure_cut_reduced}
     \end{align}
     If the reduced densities on $R$ agree, there exists a unitary $U$
-    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$.
-    Thus, in the finite-dimensional step of
+    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$, that is, for the pure states
+    \begin{tnmath}
+        \[ \tn{ \widehat B : up_1=R, up_2=S & } = \tn[up={R,S}]{ | & U \\ \widehat A & }\,. \]
+    \end{tnmath}
+    This is the finite-dimensional step of
     \cite[Theorem~6.7 and Corollary~6.8]{Schuch2010PEPS} (local source
-    lines 1995--2025), the corresponding pure states differ by the unitary $U$
-    on $S$.
+    lines 1995--2025).
 \end{lemma}
 
 \begin{proof}\leanok
-    The square of the inverse real square root gives
-    (\ref{eq:peps_pure_cut_reduced}). Equality of the reduced densities
-    is equality of the Gram matrices of $\widehat A^\dagger$ and
-    $\widehat B^\dagger$. The isometry between their ranges extends
-    to a unitary $V$ on $\mathcal H_S$. Taking adjoints gives
-    $\widehat B=\widehat A V^\dagger$, so $U=(V^\dagger)^{\mathsf T}$ suffices.
+    The square of the inverse root gives (\ref{eq:peps_pure_cut_reduced}). Equal reduced densities are equal Gram matrices of
+    $\widehat A^\dagger$ and $\widehat B^\dagger$, so $\widehat B=\widehat A V^\dagger$ with a unitary $V$; put
+    $U=(V^\dagger)^{\mathsf T}$.
 \end{proof}

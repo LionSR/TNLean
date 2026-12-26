@@ -21,9 +21,7 @@
     proper subset of $V$.
 \end{lemma}
 \begin{proof}\leanok
-    Pair each configuration with the configuration obtained by flipping one
-    spin outside $S$. Their values of $f$ agree and their signs are opposite.
-    Interchanging two finite sums proves the assertion for sums of functions.
+    Flipping a spin outside $S$ preserves $f$ and reverses the sign, and $C$ is linear.
 \end{proof}
 
 \begin{definition}[Two-cell Ising boundary weight]
@@ -33,12 +31,16 @@
     \uses{def:peps_ising_spin_parity_sum}
     Use the consecutive color differences of the toric-code tensor in
     \cite[Eq.~(26)]{Cirac2011Entanglement}. In the sign basis each
-    difference is the product of the incident color signs. For four central
-    signs $z_1,\ldots,z_4$, put $u=\sum_i z_i$ and
-    $E=a[l(z_1+z_2)+r(z_3+z_4)]$. The two outer signs are $l,r$.
-    The squared filter has coupling $a$. After summing the common virtual
-    sign $x$, the boundary weight is $W=\sum_{x=\pm1}\exp(E+axu)$.
-    Write $L_a=\log\cosh(au)$.
+    difference is the product of the incident color signs, and the squared filter couples them with strength $a$. The
+    outer signs $l,r$, the central signs $z_1,\ldots,z_4$ and the common virtual sign $x$ give the
+    boundary weight $W$, the sum over $x=\pm1$ of the exponential of $a$ times the sum over the edges of the products of their signs:
+    \begin{tnmath}
+        \[ W=\sum_{x=\pm1}\exp\Bigl(a\sum_{\text{edges }st}st\Bigr)\,,\qquad
+            \graph[gap=1.5]{ l : node, gray \at (0,0) \\ z_1 : node, blue \at (1,.8) \\ z_2 : node, blue \at (1,-.8) \\ x : node, orange \at (2,0) \\
+                z_3 : node, blue \at (3,.8) \\ z_4 : node, blue \at (3,-.8) \\ r : node, gray \at (4,0) \\
+                \wire l, z_1 \\ \wire l, z_2 \\ \wire r, z_3 \\ \wire r, z_4 \\ \wire x, z_1 : orange \\ \wire x, z_2 : orange \\ \wire x, z_3 : orange \\ \wire x, z_4 : orange }\,. \]
+    \end{tnmath}
+    Put $u=\sum_i z_i$, $E=a[l(z_1+z_2)+r(z_3+z_4)]$ and $L_a=\log\cosh(au)$, so that $W=\sum_{x=\pm1}\exp(E+axu)$.
 \end{definition}
 
 \begin{theorem}[Four-spin coefficient of the boundary logarithm]
@@ -59,13 +61,10 @@
     of the four central spins.
 \end{theorem}
 \begin{proof}\leanok
-    Summing $x$ gives $2e^E\cosh(au)$. The constant and the single-spin
-    contributions in $E$ have zero coefficient. Among the sixteen central
-    sign configurations, two give $|u|=4$ with positive parity, eight give
-    $|u|=2$ with negative parity, and six give $u=0$.
-    For $a\ne0$, let $v=\cosh(2a)>1$. Then
+    Summing $x$ gives $2e^E\cosh(au)$, and the constant and single-spin terms of $E$ have zero coefficient.
+    Of the sixteen central configurations two have $|u|=4$ and positive parity, eight $|u|=2$ and negative
+    parity, and six $u=0$. For $a\ne0$ and $v=\cosh(2a)>1$,
     $v^4-\cosh(4a)=v^4-2v^2+1=(v^2-1)^2>0$.
-    Taking logarithms proves the strict inequality.
 \end{proof}
 
 \begin{lemma}[Two-spin coefficient of one eliminated-spin factor]
@@ -78,9 +77,8 @@
 \end{lemma}
 \begin{proof}\leanok
     The two constant-sign configurations contribute $2\log\cosh(4a)$
-    before normalization. The eight configurations with $|u|=2$ have
-    four positive and four negative values of $z_1z_2$. The remaining
-    configurations have $u=0$.
+    before normalization. Among the eight with $|u|=2$,
+    four have $z_1z_2=1$ and four $z_1z_2=-1$. The remaining ones have $u=0$.
 \end{proof}
 
 \begin{definition}[Even-orbit expectation]
@@ -103,14 +101,13 @@
     $s|_D$. The expectation commutes with finite sums of operators.
 \end{lemma}
 \begin{proof}\leanok
-    Write the expectation in matrix entries as
+    In
     \[
         E_A(s)=\tfrac12\operatorname{Re}
-        (A_{s,s}+A_{s,\bar s}+A_{\bar s,s}+A_{\bar s,\bar s}).
+        (A_{s,s}+A_{s,\bar s}+A_{\bar s,s}+A_{\bar s,\bar s}),
     \]
-    For $i\notin D$, the identity factor on $i$ and $s_i\ne\bar s_i$
-    give $A_{s,\bar s}=A_{\bar s,s}=0$. The two remaining diagonal
-    entries depend only on $s|_D$. The displayed formula is additive in $A$.
+    the identity factor at $i\notin D$ and $s_i\ne\bar s_i$ make $A_{s,\bar s}=A_{\bar s,s}=0$, and the
+    diagonal entries depend only on $s|_D$.
 \end{proof}
 
 \begin{theorem}[Obstruction to an exact few-site sector logarithm]
@@ -121,16 +118,13 @@
     \uses{lem:peps_ising_spin_parity_support,lem:peps_even_ising_orbit_support,thm:peps_two_cell_ising_log_walsh}
     Fix the outer two legs and $a\ne0$. If each term of a six-leg operator
     $H$ misses at least one central leg, then $E_H$ cannot equal $\log W+c$
-    for any scalar $c$. This applies to arbitrary quantum terms on at most
-    three legs, and in particular to two-site interactions at any separation.
+    for any scalar $c$. In particular this holds for arbitrary quantum terms on at most
+    three legs.
 \end{theorem}
 \begin{proof}\leanok
-    After fixing the outer signs, each orbit expectation depends only on
-    the central spins in the support of its term. The sum has vanishing
-    coefficient by Lemma~\ref{lem:peps_ising_spin_parity_support}. Constants
-    also have zero coefficient, while Theorem~\ref{thm:peps_two_cell_ising_log_walsh}
-    gives a strictly negative coefficient for $\log W$.
-    A set of at most three legs cannot contain all four central legs.
+    By Lemma~\ref{lem:peps_even_ising_orbit_support} every term of $E_H$ misses a central spin, so
+    $C(E_H-c)=0$ by Lemma~\ref{lem:peps_ising_spin_parity_support}, while $C(\log W)<0$ by
+    Theorem~\ref{thm:peps_two_cell_ising_log_walsh}.
 \end{proof}
 
 \begin{lemma}[Pair energy from two reflected log-cosh terms]
@@ -146,8 +140,6 @@
     \]
 \end{lemma}
 \begin{proof}\leanok
-    If the last three spins agree, their sum is $\pm3$ and the two
-    log-cosh terms have arguments of absolute values $2|a|$ and $4|a|$.
-    Otherwise their sum is $\pm1$ and the absolute values are zero and
-    $2|a|$. Evaluating the three pair products gives the displayed formula.
+    If the last three spins agree, the arguments are $2|a|$ and $4|a|$ in absolute value and the bracket is
+    $4$. Otherwise they are $0$ and $2|a|$, and the bracket is $0$.
 \end{proof}

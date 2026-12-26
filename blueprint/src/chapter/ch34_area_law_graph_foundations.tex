@@ -1,23 +1,26 @@
 \chapter{Entropy and counting on lattice domains}
 \label{ch:area_graph_foundations}
 
-This chapter collects the counting estimates and entropy identities on finite
-lattice domains used throughout the proof of the two-dimensional area law
-\cite[Section~2]{OpenAI2026AreaLaw}: counts of the interactions near a set of
-sites, and the dimension and continuity bounds for the entropy of a region.
-Propagation in the graph distance is treated in
-Chapter~\ref{ch:lattice_propagation}.
+These are the counts of interactions near a set of sites, and the dimension and
+continuity bounds for the entropy of a region, that the proof of the two-dimensional
+area law uses \cite[Section~2]{OpenAI2026AreaLaw}. Propagation in the graph distance
+is treated in Chapter~\ref{ch:lattice_propagation}.
 
 % Independent auxiliary results for the 2026 area-law paper.
 % Exact counting and target coefficients are added below.
 
-To establish the combinatorial counting bounds of
+For the counting bounds of
 \cite[Sections~2 and~4]{OpenAI2026AreaLaw}, let $G$ be a graph on a site
 set $V$, with graph distance $d_G$ taking the value $\infty$ between
-distinct connected components. All walks below remain in $G$ and need
+distinct connected components. Walks in $G$ need
 not stay inside a single interaction support.
 
 \section{Walks through overlapping supports}
+
+\begin{tntensors}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % sites on a path of the graph
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
 
 \begin{lemma}[Interaction-chain walk]
     \label{thm:area_chain_walk}
@@ -29,15 +32,15 @@ not stay inside a single interaction support.
     any two sites of $X_j$ can be joined by a walk in $G$ of length at most $r(X_j)$.
     If $x\in X_0$ and $y\in X_m$, there is a walk from $x$ to $y$ of length
     at most $\sum_{j=0}^m r(X_j)$. For the common range $R$, this is
-    $(m+1)R$.
+    $(m+1)R$. For $m=2$ and three intervals of a path, with a site $z_j\in X_{j-1}\cap X_j$,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ X_0 : region, blue, label=above \on (1,1)..(4,1) \\ X_1 : region, orange, label=above \on (4,1)..(8,1) \\ X_2 : region, blue, label=above \on (7,1)..(11,1) \\
+            \sites{11} \\ x : dot, red, label=below \at (2,1) \\ {z_1} : dot, red, label=below \at (4,1) \\ {z_2} : dot, red, label=below \at (7,1) \\ y : dot, red, label=below \at (10,1) } \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    We proceed by induction on $m$. When $m=0$, the range condition on
-    $X_0$ provides the desired walk directly. For the inductive step, any
-    site $z\in X_0\cap X_1$ joins to $x$ by a walk of length at most
-    $r(X_0)$, whose concatenation with the inductively constructed walk
-    from $z$ to $y$ has length at most $\sum_{j=0}^m r(X_j)$.
+\begin{proof}\leanok
+    Induct on $m$. A site $z\in X_0\cap X_1$ is joined to $x$ within $r(X_0)$ steps and to $y$ within
+    $\sum_{j=1}^m r(X_j)$.
 \end{proof}
 
 \begin{lemma}[Distance and component restrictions]
@@ -58,9 +61,7 @@ not stay inside a single interaction support.
 \begin{proof}
     \leanok
     \uses{thm:area_chain_walk}
-    The constructed walk proves reachability, equality of components, and
-    the upper bound on distance. Each exclusion contradicts one of these
-    conclusions, and the bound counts the initial support even when $m=0$.
+    The walk of Lemma~\ref{thm:area_chain_walk} joins $x$ to $y$ in at most $(m+1)R$ steps.
 \end{proof}
 
 \section{Ambient lattice counting}
@@ -71,7 +72,10 @@ not stay inside a single interaction support.
         ManyBody.latticeL1Distance_self}
     \leanok
     For $a,b\in\Z^2$, set
-    $\ell(a,b)=|a_1-b_1|+|a_2-b_2|$. In particular, $\ell(a,a)=0$.
+    $\ell(a,b)=|a_1-b_1|+|a_2-b_2|$. In particular, $\ell(a,a)=0$. Here $\ell(a,b)=4+2$:
+    \begin{tnmath}
+        \[ \graph[gap=.7]{ : band, blue \on (2,1)--(6,1)--(6,3) \\ \points{7}{3} \\ a : point, red, size=.6, label=above left \at (2,1) \\ b : point, red, size=.6, label=below right \at (6,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Walk displacement]
@@ -87,17 +91,10 @@ not stay inside a single interaction support.
     $\ell(\iota(a),\iota(b))\le |p|$. If $d_G(a,b)\le R<\infty$, the
     displacement is at most $R$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Coordinate absolute values satisfy the triangle inequality, and
-    induction along the edges of $p$ sums the one-step displacement
-    bounds to give $\ell(\iota(a),\iota(b))\le |p|$. When
-    $d_G(a,b)\le R<\infty$, applying this walk bound to a shortest walk
-    from $a$ to $b$ yields $\ell(\iota(a),\iota(b))\le R$.
+\begin{proof}\leanok
+    Absolute values satisfy the triangle inequality; sum the one-step displacements along $p$, and take a shortest walk if
+    $d_G(a,b)\le R<\infty$.
 \end{proof}
-
-The exact ambient cardinality and its graph-ball consequences are given in
-Lemma~\ref{thm:area_diamond_count}.
 
 \section{Original-support weights}
 
@@ -135,9 +132,7 @@ Lemma~\ref{thm:area_diamond_count}.
 \begin{proof}
     \leanok
     Every support meeting $S$ appears at least once on the right-hand
-    side, and all additional occurrences have nonnegative weight.
-    Interchanging the two finite sums and bounding each inner sum by $b$
-    yields the $|S|b$ estimate.
+    side, and the weights are nonnegative.
 \end{proof}
 
 \begin{definition}[Interaction-chain weight]
@@ -164,14 +159,11 @@ Lemma~\ref{thm:area_diamond_count}.
     has cardinality at most $v$, and every site weight sum is at most $b\ge0$.
     Then $W_n(X)\le(vb)^n$ for each $X\in\mathcal F$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_region_weight,def:area_chain_weight}
-    Proceeding by induction on $n$, the base case $W_0(X)=1=(vb)^0$ holds
-    by definition. In the inductive step, bounding each factor $W_n(Y)$
-    in (\ref{eq:area_chain_step}) by $(vb)^n$ and bounding the sum of
-    weights of supports meeting $X$ by $|X|b\le vb$ gives
-    $W_{n+1}(X)\le(vb)^{n+1}$.
+    Induct on $n$ from $W_0(X)=1$: in (\ref{eq:area_chain_step}) $W_n(Y)\le(vb)^n$, and the weights of the supports
+    meeting $X$
+    sum to at most $|X|b\le vb$.
 \end{proof}
 
 \input{chapter/ch34_area_law_diamond_counting}

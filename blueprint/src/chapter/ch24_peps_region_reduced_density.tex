@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{T_R,T_{R^c}}{block, gray}
+    \tndeclare{U}{block, blue}
+    \tndeclare{{|a|},{|\bar a|}}{block, orange, left, right}
+\end{tntensors}
+
 \begin{definition}[Physical reduced density of a PEPS region]%
     \label{def:peps_region_reduced_density}
     \lean{TNLean.PEPS.regionReducedDensity,
@@ -13,29 +19,10 @@
     of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines
     2003--2011.
 \end{definition}
-
-\begin{lemma}[Contraction across a cut with arbitrary bond dimensions]%
-    \label{thm:peps_open_region_cut_unconditional}
-    \lean{TNLean.PEPS.stateCoeff_eq_openRegionComplement_unconditional}
-    \leanok
-    \uses{def:peps_open_region_contraction}
-    For every finite PEPS graph, region $R$, and pair of physical
-    configurations $\sigma,\tau$ on $R,R^c$, respectively,
-    $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)$.
-    This identity includes zero-dimensional virtual spaces.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_open_region_cut}
-    If a global virtual configuration exists, every bond space has
-    positive dimension and the exact contraction across the cut applies.
-    Otherwise, the closed contraction is zero. If incident-edge
-    configurations existed on both $R$ and $R^c$, choosing the label
-    from either incident region at each edge would produce a global
-    virtual configuration. Thus one regional incident configuration
-    space is empty, and its open contraction vanishes. Both sides
-    of the claimed identity are then zero.
-\end{proof}
+By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds,
+\begin{tnmath}
+    \[ \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Support of the physical reduced density]%
     \label{thm:peps_region_reduced_density_support}
@@ -47,16 +34,12 @@
     The operator $\rho_R$ is positive semidefinite, and
     $\operatorname{ran}\rho_R=\operatorname{ran}M_R
         \subseteq\mathcal G_R$.
-    No injectivity of the regional tensor is assumed.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_region_ground_space_slice}
-    The identity $\rho_R=M_RM_R^\dagger$ gives positivity and
-    $\operatorname{ran}\rho_R\subseteq\operatorname{ran}M_R$.
-    The two operators have the same rank, so these ranges are equal.
-    Each column of $M_R$ is a local slice of $\psi$ and lies in
-    $\mathcal G_R$. Their span therefore lies in $\mathcal G_R$.
+    $\rho_R=M_RM_R^\dagger$ has the range of $M_R$, whose columns are local slices of $\psi$ and lie in
+    $\mathcal G_R$.
 \end{proof}
 
 \begin{lemma}[Parent interactions annihilate the local density]%
@@ -77,4 +60,78 @@
     Since $\operatorname{ran}\rho_R\subseteq\mathcal G_R=\ker h_R$,
     the product $h_R\rho_R$ vanishes. Taking adjoints gives
     $\rho_Rh_R=0$.
+\end{proof}
+
+\begin{definition}[Boundary density of a region]
+    \label{def:peps_region_boundary_density}
+    \lean{TNLean.PEPS.cutBoundaryDensity, TNLean.PEPS.complementCoefficientMatrix,
+        TNLean.PEPS.regionBoundaryDensity, TNLean.PEPS.regionBoundaryIsometry}
+    \leanok
+    \uses{def:peps_region_reduced_density}
+    Let $a_{\sigma,\mu}$ be the contraction of the tensors of a region $R$ with physical
+    configuration $\sigma$ and configuration $\mu$ of the bonds leaving $R$, and $b_{\tau,\mu}$ that
+    of the tensors outside $R$, so that $\psi(\sigma,\tau)=\sum_\mu a_{\sigma,\mu}b_{\tau,\mu}$. Let
+    $a=U|a|$ be the polar decomposition with $|a|=(a^\dagger a)^{1/2}$,
+    \begin{tnmath}
+        \[ a = \tn[bond[heavy]]{ T_R : up[heavy], right } = \tn[bond[heavy]]{ U : up[heavy], right & {|a|} }\,. \]
+    \end{tnmath}
+    The boundary density is
+    \begin{tnmath}
+        \[ \sigma_{\partial R} = \tn[bond[heavy]]{ {|a|} & T_{R^c} : down[heavy], left \\ {|\bar a|} & \bar T_{R^c} : up[heavy], left } = |a|\,\overline{|b|^2}\,|a|\,. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Bulk-boundary correspondence]
+    \label{thm:peps_bulk_boundary}
+    \lean{TNLean.PEPS.cutBoundaryDensity_posSemidef,
+        TNLean.PEPS.mul_conjTranspose_eq_cutBoundaryDensity, TNLean.PEPS.cutBoundaryDensity_eq,
+        TNLean.PEPS.trace_mul_eq_trace_cutBoundaryDensity,
+        TNLean.PEPS.charpoly_mul_conjTranspose_eq_cutBoundaryDensity,
+        TNLean.PEPS.commute_polarSupport_compression,
+        TNLean.PEPS.regionBoundaryDensity_posSemidef,
+        TNLean.PEPS.conjTranspose_regionBoundaryIsometry_mul_self,
+        TNLean.PEPS.isIsometry_regionBoundaryIsometry,
+        TNLean.PEPS.regionReducedDensity_eq_boundary, TNLean.PEPS.regionBoundaryDensity_eq,
+        TNLean.PEPS.trace_mul_regionReducedDensity, TNLean.PEPS.charpoly_regionReducedDensity,
+        TNLean.PEPS.commute_polarSupport_regionBoundary}
+    \leanok
+    \uses{def:peps_region_boundary_density}
+    For every finite graph, every tensor and every region
+    \begin{align*}
+        \rho_R=U\sigma_{\partial R}U^\dagger,\qquad
+        \sigma_{\partial R}=U^\dagger\rho_RU,\qquad
+        \tr(X\rho_R)=\tr(U^\dagger XU\,\sigma_{\partial R})
+    \end{align*}
+    for all operators $X$ on the region, and $\rho_R$ and $\sigma_{\partial R}$ have the same nonzero
+    eigenvalues with multiplicities. The matrix $U$ is a partial isometry, and $\Pi=U^\dagger U$ is
+    the projection onto the support of $a^\dagger a$. It commutes with every operator $U^\dagger XU$,
+    and it is $1$ if the region is injective \cite[Section~III.A]{Cirac2021Matrix}. The source prints
+    an isometry for every region \cite{gap:cpgsv21_boundary_partial_isometry}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_open_region_cut}
+    By polar decomposition on both sides
+    \begin{tnmath}
+        \[ \rho_R = \tn[bond[heavy]]{ T_R : up[heavy], right & T_{R^c} : down[heavy], left \\ \bar T_R : down[heavy], right & \bar T_{R^c} : up[heavy], left }
+            = \tn[bond[heavy]]{ U : up[heavy], right & {|a|} & T_{R^c} : down[heavy], left \\ \bar U : down[heavy], right & {|\bar a|} & \bar T_{R^c} : up[heavy], left } = U\sigma_{\partial R}U^\dagger. \]
+    \end{tnmath}
+    The rest follows from $\Pi|a|=|a|=|a|\Pi$, as $XY$ and $YX$ have the same nonzero eigenvalues.
+\end{proof}
+
+\begin{theorem}[Symmetries of the boundary density]
+    \label{thm:peps_boundary_symmetry}
+    \lean{TNLean.PEPS.commute_cutBoundaryDensity, TNLean.PEPS.commute_regionBoundaryDensity,
+        TNLean.PEPS.symmetry_cutBoundaryDensity, TNLean.PEPS.symmetry_regionBoundaryDensity}
+    \leanok
+    \uses{thm:peps_bulk_boundary}
+    Let $u$ and $v$ be unitaries on the spins of a region and of its complement with
+    $(u\otimes v)\psi=\psi$. Then $w=U^\dagger uU$ commutes with $\sigma_{\partial R}$
+    \cite[Section~III.A]{Cirac2021Matrix}. If the region and its complement are injective, $w$ is
+    unitary and $uU=Uw$. It is not asserted that $w$ is a product over the bonds.
+\end{theorem}
+\begin{proof}\leanok
+    As $u\rho_R=\rho_Ru$, Theorem~\ref{thm:peps_bulk_boundary} gives
+    $w\sigma_{\partial R}=U^\dagger u\rho_RU=U^\dagger\rho_RuU=\sigma_{\partial R}w$. If $b$ is injective, $a$
+    has the column span of $ab^T$, which $u$ preserves, so $UU^\dagger uU=uU$; for injective $a$,
+    $w^\dagger w=U^\dagger U=1$.
 \end{proof}

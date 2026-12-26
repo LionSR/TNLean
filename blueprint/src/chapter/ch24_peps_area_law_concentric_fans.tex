@@ -8,8 +8,7 @@ and cell index $(0,0)$; the larger square has origin
 $o_{\rm L}=c-2r(1,1)$, exponent $\ell+1$, and cell index $(0,0)$.
 Subdivide the same sides at their midpoints in both squares, and denote
 corresponding fan triangles by $P_e^{\rm S}$ and $P_e^{\rm L}$.
-This restriction gives the margin in the local star construction of
-\cite[Section~11]{OpenAI2026AreaLaw}.
+Their restriction gives the margin in the star construction of \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 352--363, and prop:two-families, lines 299--323;
@@ -21,19 +20,19 @@ This restriction gives the margin in the local star construction of
     \leanok
     \uses{def:area_law_cell_fan}
     For every pair of corresponding elementary perimeter segments $e$,
-    \begin{align}
+    \begin{align*}
         P_e^{\rm L}\cap\overline B_\infty(c,r) & =P_e^{\rm S}.
-    \end{align}
+    \end{align*}
+    For the upper half $e$ of the right side, with $H(y)=c+(y-c)/2$ as in the proof,
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, orange, pale \face (0,0), (4,0), (4,4) \\ : face, orange, strong \face (0,0), (2,0), (2,2) \\ \wire (-4,-4)..(4,4) \\ \wire (-2,-2)..(2,2) \\ \wire (0,0), (4,0) \\ \wire (0,0), (4,4) \\
+            \wire (0,0), (4,3) : red, dashes \\ : point, red \at (4,3) \\ : point, red \at (2,1.5) \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ y : text \at (4.4,3) \\ H(y) : text \at (1.1,2.45) \\ P_e^{\mathrm S} : text \at (1.45,.5) \\ P_e^{\mathrm L} : text \at (3.2,1) \\
+            r : span, below, pad=0 \on (0,-2)..(2,-2) \\ 2r : span, below, pad=0 \on (0,-4)..(4,-4) \\ \overline B_\infty(c,r) : note, left \on (-2,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius}
-    The homothety $H(y)=c+(y-c)/2$ fixes $c$ and maps the two perimeter
-    vertices of $P_e^{\rm L}$ to those of $P_e^{\rm S}$, so
-    $H(P_e^{\rm L})=P_e^{\rm S}$.
-
-    Any $x\in P_e^{\rm L}$ has the form $x=c+\lambda(y-c)$ with
-    $0\le\lambda\le1$ and $y$ on the base of $P_e^{\rm L}$. Since
-    $\|y-c\|_\infty=2r$, we have $\|x-c\|_\infty=2r\lambda$. Thus
-    $x\in\overline B_\infty(c,r)$ if and only if $\lambda\le1/2$, which is
-    equivalent to $x=c+2\lambda(H(y)-c)\in P_e^{\rm S}$.
+    The homothety $H(y)=c+(y-c)/2$ maps $P_e^{\rm L}$ onto $P_e^{\rm S}$. For $x=c+\lambda(y-c)\in P_e^{\rm L}$,
+    $0\le\lambda\le1$, $y$ on the base, $\|x-c\|_\infty=2r\lambda$. So $x\in\overline B_\infty(c,r)$ if and only if
+    $\lambda\le1/2$, that is, $x=c+2\lambda(H(y)-c)\in P_e^{\rm S}$.
 \end{proof}

@@ -12,6 +12,12 @@ disjoint union $\Lambda$. The padding of
 Definition~\ref{def:glm_triangular_padding} puts both kinds of tensors on
 one physical alphabet.
 
+\begin{tntensors}
+    \tndeclare{T_u,T_v,T_w,T_b^{[L]}}{mpo, orange, bond[orange]}
+    \tndeclare{K_c}{mpo, blue, bond[orange]}
+    \tndeclare{\tilde V_{uv}^{w\mu}}{split, violet, bond[orange]}
+    \tndeclare{\tilde W_{uv}^{w\mu},\tilde W_{uv}^{w'\nu}}{fuse, violet, bond[orange]}
+\end{tntensors}
 \begin{definition}[The disjoint-union family]
     \leanok
     \label{def:glm_triangular_boundary_family}
@@ -35,8 +41,7 @@ one physical alphabet.
     maps $\widetilde V,\widetilde W$ equal the original fusion maps
     $W,\widehat W$ on operator/operator channels and the original action
     maps $V,\widehat V$ on operator/state channels.
-    The other channel spaces are empty. In particular, no zero tensor is
-    added as a label to represent products with a state on the left.
+    The other channel spaces are empty.
 \end{definition}
 
 \begin{lemma}[Exact decompositions of the disjoint-union family]
@@ -49,18 +54,17 @@ one physical alphabet.
     into the $A_y$ channels. For every $u,v\in\Lambda$, the matrices
     $\widetilde V_{uv}^{w\mu},\widetilde W_{uv}^{w\mu}$ give an exact
     biorthogonal decomposition of $T_uT_v$ into the $T_w$ channels with
-    multiplicities $\widetilde N_{uv}^w$.
+        multiplicities $\widetilde N_{uv}^w$:
+        \begin{tnmath}
+            \[ \tn{ T_u \\ T_v } = \sum_{w,\mu}\, \tn{ \tilde W_{uv}^{w\mu} & T_w : mid & \tilde V_{uv}^{w\mu} \\ & & }, \qquad
+                \tn{ \tilde V_{uv}^{w\mu} & \tilde W_{uv}^{w'\nu} \\ & } = \delta_{ww'}\delta_{\mu\nu}\, \tn{ - : orange }. \]
+        \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_triangular_padding_products,thm:glm_triangular_padding_decomposition}
-    On an operator/operator pair, padding the original fusion decomposition
-    in the retained corner preserves the identity; on an operator/state pair,
-    padding the original action decomposition in the retained column does the
-    same. Retraction and orthogonality are unchanged, and the sum over targets
-    has precisely the original populated channels. A state-left product is
-    zero and its target-copy index set is empty, so reconstruction is the
-    empty sum.
+    Padding preserves both decompositions by Lemma~\ref{thm:glm_triangular_padding_decomposition}, and by
+    Lemma~\ref{thm:glm_triangular_padding_products} a product with a state on the left is zero, the empty
+    sum.
 \end{proof}
 
 \begin{lemma}[Blocking with arbitrary finite labels]
@@ -77,9 +81,9 @@ one physical alphabet.
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_zipper_blocking}
-    The nonempty-word reconstruction identity applies to each blocked
-    physical letter. Physical blocking commutes with the operator
-    product, and biorthogonality has no physical indices to change.
+    Blocking commutes with the operator product, the reconstruction identity
+    holds for every nonempty word, and biorthogonality has no physical
+    indices.
 \end{proof}
 
 \begin{lemma}[Relabelling the simultaneous inverse]
@@ -93,47 +97,39 @@ one physical alphabet.
     choose a bijection from the label set to a finite ordinal.
     Some common length $L>0$ makes every $T_c^{[L]}$ injective and admits
     coefficients $K_{(c,u,v),(i,j)}$ satisfying
-    \begin{align}
-        \sum_{i,j}K_{(c,u,v),(i,j)}
-        (T_b^{[L]})^{ij}_{u'v'}
-         & =\delta_{cb}\delta_{uu'}\delta_{vv'}.
-        \label{eq:glm_triangular_block_inverse}
-    \end{align}
-    The right side is zero for different labels; for equal labels the
-    virtual coordinates are compared in their common bond space.
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace=y]{ T_b^{[L]} : left=u', right=v' \\ K_c : left=u, right=v }
+            = \delta_{cb}\; \tn[left={u',u}, right={v',v}]{ ) : orange & ( : orange \\ & }, \qquad
+            \tn{ K_c : left=u, right=v, up=j, down=i } = K_{(c,u,v),(i,j)}.
+            \label{eq:glm_triangular_block_inverse}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpdo_complete_zipper_of_compression_blocked}
-    Applying the common-block inverse theorem to the family with ordinal
-    labels and returning each row of $K$ to its original label yields
-    (\ref{eq:glm_triangular_block_inverse}), since no label is summed in
-    that identity.
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} gives the
+    inverse for ordinal labels. No label is summed in
+    (\ref{eq:glm_triangular_block_inverse}), so its rows may be relabelled.
 \end{proof}
 
 \begin{lemma}[The triangular family's simultaneous inverse]
     \leanok
     \label{thm:glm_triangular_boundary_inverse}
     \lean{MPOTensor.exists_triangular_blockOp_leftInverse}
-    \uses{def:glm_triangular_boundary_family,def:injective,def:gauge_phase_equiv}
+    \uses{def:glm_triangular_boundary_family,def:normal,def:gauge_phase_equiv}
     Suppose every $O_a$ on its doubled physical alphabet and every $A_x$
-    is injective, with $\chi_a,D_x>0$. Exclude scalar-gauge duplicates
+    is normal, with $\chi_a,D_x>0$. Exclude scalar-gauge duplicates
     separately among the operators and among the states.
     Then the disjoint-union family has a common positive blocking length,
     individually injective blocked tensors, and a simultaneous inverse
     satisfying (\ref{eq:glm_triangular_block_inverse}).
-    No simultaneous inverse or joint spanning condition is a premise.
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:glm_triangular_padding_injectivity,thm:glm_triangular_padding_gauge_restriction,thm:glm_triangular_padding_gauge_separation,thm:glm_triangular_boundary_inverse_relabel}
-    Padding preserves injectivity and the positive virtual dimensions.
-    A scalar-gauge relation within either kind would restrict to an
-    excluded original relation, while a relation between the two kinds is
-    impossible by disjoint physical support. Relabelling the union by a
-    finite ordinal and applying
-    Lemma~\ref{thm:glm_triangular_boundary_inverse_relabel} then gives the
-    simultaneous inverse.
+\begin{proof}\leanok
+    \uses{thm:glm_triangular_padding_normality,thm:glm_triangular_padding_gauge_restriction,thm:glm_triangular_padding_gauge_separation,thm:glm_triangular_boundary_inverse_relabel}
+    Padding preserves normality. A scalar-gauge relation within a kind would restrict to an excluded one,
+    and the kinds have disjoint supports. Apply Lemma~\ref{thm:glm_triangular_boundary_inverse_relabel}.
 \end{proof}
 
 \begin{definition}[A common triangular blocking length]
@@ -173,15 +169,14 @@ one physical alphabet.
          & =\widetilde V_{uv}^{w\mu}[z,\alpha].
         \label{eq:glm_triangular_preserved_analysis}
     \end{align}
-    Here $\alpha$ denotes the ordered product-bond coordinate. Thus every
-    original fusion and action entry survives unchanged.
 \end{definition}
 \begin{proof}
     \leanok
     \uses{thm:glm_triangular_boundary_exact,thm:glm_triangular_boundary_blocking,thm:glm_triangular_boundary_inverse,def:glm_boundary_zipper_family}
-    Blocking the exact disjoint-union pair decompositions at the chosen
-    length leaves their maps and multiplicities unchanged, and the derived
-    simultaneous inverse gives the remaining complete-family data.
-    Definition~\ref{def:glm_boundary_zipper_family} then applies directly to
-    these exact analysis and synthesis matrices.
+    Blocking the decompositions of
+    Lemma~\ref{thm:glm_triangular_boundary_exact} leaves their maps and
+    multiplicities unchanged
+    (Lemma~\ref{thm:glm_triangular_boundary_blocking}). With the simultaneous
+    inverse of Lemma~\ref{thm:glm_triangular_boundary_inverse},
+    Definition~\ref{def:glm_boundary_zipper_family} applies.
 \end{proof}

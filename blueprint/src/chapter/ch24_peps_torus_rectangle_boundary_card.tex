@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[The crossing bonds of a native torus rectangle]%
     \label{lem:peps_torus_rectangle_boundary_card}
     \lean{TNLean.PEPS.card_horizontal_boundary_torusRectangle,
@@ -8,20 +12,24 @@
     \uses{def:peps_torus_geometry_translation,def:peps_torus_rectangular_grid}
     Suppose the native square torus has periods $W,H\geq3$. Let $R$
     be the coordinate rectangle
-    \begin{align}
+    \begin{align*}
         [x_0,x_0+w)\times{[y_0,y_0+h)},
         \qquad w,h>0,
-    \end{align}
+    \end{align*}
     with $x_0+w\leq W$, $y_0+h\leq H$, $w<W$, and $h<H$.
     Then there are $2h$ horizontal and $2w$ vertical crossing bonds,
     and hence
-    \begin{align}
+    \begin{align*}
         |\partial R|=2w+2h.
-    \end{align}
+    \end{align*}
     In particular a bounded square of side length $L$ has $4L$
     crossing bonds. The coordinate intervals may start at zero or
     end at their torus periods; the formula includes the cyclic seam
-    bonds in these cases. These are the lattice bonds used in
+    bonds in these cases. For $w=3$ and $h=2$ the ten crossing bonds are
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 } \]
+    \end{tnmath}
+    These are the lattice bonds used in
     the rectangular boundary construction of
     \cite[Theorem~6.9]{Schuch2010PEPS}.
     The period restriction comes from the finite simple-graph model; see
@@ -29,17 +37,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For a cyclic coordinate interval $[s,s+\ell)$ shorter than its
-    period $N$, membership changes between $a$ and $a+1$ at precisely
-    two origins. Their coordinate values are $s+\ell-1$ and $s-1$,
-    where the latter is read as $N-1$ if $s=0$.
-    The two origins are distinct because $0<\ell<N$.
-    A horizontal bond crosses the rectangle exactly when its first
-    coordinate is one of these two origins and its second coordinate
-    lies in the vertical interval. This gives $2h$ bonds. The vertical
-    argument gives $2w$ bonds. On a torus with both periods at least
-    three, right and up bonds enumerate the graph edges bijectively,
-    so these two counts add without multiplicity.
+    A cyclic interval shorter than its period has two distinct ends. So crossing horizontal bonds start in one of two columns, at
+    one of $h$ heights, and likewise the $2w$ vertical ones. They are distinct edges, as both periods are at least three.
 \end{proof}
 
 \begin{lemma}[A perimeter bound including full bands and empty rectangles]%
@@ -49,16 +48,12 @@
     \uses{def:peps_torus_geometry_translation,def:peps_torus_rectangular_grid}
     On a native square torus with periods $W,H\geq3$, every bounded
     coordinate rectangle of side lengths $w,h\geq0$ satisfies
-    $|\partial R|\leq2w+2h$. No strict upper bound on either side
-    length is required; empty rectangles and full coordinate bands
+    $|\partial R|\leq2w+2h$. Empty rectangles and full coordinate bands
     are included.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_rectangle_boundary_card}
-    A zero side length gives the empty rectangle. A side length equal
-    to its torus period produces no crossing bond in that coordinate
-    direction. In every other case, the horizontal crossing count is
-    $2h$ and the vertical crossing count is $2w$. The two directional
-    bounds add to the stated perimeter bound.
+    A zero side gives the empty rectangle. A side equal to its period gives no crossing bond in its direction; otherwise
+    there are $2h$ horizontal and $2w$ vertical ones.
 \end{proof}

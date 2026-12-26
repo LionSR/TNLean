@@ -1,0 +1,58 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{The Dimension of the Tangent Space of the Matrix Product States}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source statement}
+
+Section~III of the review states that the tangent space of the matrix product
+states at a tensor $A$ with $d$ matrices of size $D$ has dimension $(d-1)D^2$. It
+is spanned by the derivatives of the state in the entries of $A$, and ``$D^2$ of
+these are linearly dependent due to the gauge freedom''
+\cite[lines~651--657]{Cirac2021Matrix}.
+
+\section{The deviation}
+
+The gauge directions are $B^i=KA^i-A^iK$. For $K=1$ this is zero, so they span at
+most $D^2-1$ dimensions. The derivatives on a ring therefore span at least
+$dD^2-(D^2-1)$ dimensions whenever the gauge directions are the only relations.
+For $D=1$ the state is $a^{\otimes N}$ with $a\in\mathbb C^d$, and its derivatives
+span $d$ dimensions and not $d-1$.
+
+The printed number counts the tangent vectors modulo the state itself: the
+direction $B=A$ gives $N$ times the state. This is the count for normalized states
+up to a phase.
+
+A hypothesis on $A$ is also needed. The relations can be more than the gauge
+directions if $A$ is not normal, for instance at $A=0$.
+
+\section{What is proved}
+
+Let the products of $L\ge1$ matrices of $A$ span all matrices, and let
+$N\ge3L$. On a ring of $N$ sites the derivative in the direction $B$ vanishes
+exactly for the gauge directions, and the derivatives span a space of dimension
+$(d-1)D^2+1$.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/Tensor/TangentSpace}:
+    \leanid{MPSTensor.hasDerivAt_mpv},
+    \leanid{MPSTensor.ker_tangentMap},
+    \leanid{MPSTensor.tangentMap_self} and
+    \leanid{MPSTensor.finrank_range_tangentMap}.}
+The derivatives on an infinite chain, normalized as delta functions, are not
+treated.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

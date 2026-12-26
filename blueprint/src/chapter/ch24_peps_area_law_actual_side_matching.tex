@@ -2,15 +2,11 @@
 \label{sec:area_law_actual_side_matching}
 
 When two fine cells share a side segment, their midpoint subdivisions
-agree on that segment. The theorem below establishes this matching for
-every elementary segment under the subdivision determined by all cell
-corners at or above a fixed layer index $k_0$; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+agree on it (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--306 and 352--356,
 % prop:two-families and geometry:initial-stars,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% This is conditional matching, not opponent existence or a region assignment.
 
 \begin{lemma}[Every elementary segment with contact matches]
     \label{thm:area_law_actual_elementary_side_matching}
@@ -30,45 +26,31 @@ corners at or above a fixed layer index $k_0$; see
     Then there is an elementary segment $[a_j,b_j]$ of $Q_{h,w}$
     under its midpoint subdivision relative to $k_0$
     such that
-    \begin{align}
+    \begin{align*}
         s(j) & =s(i)+2\pmod4,       \\
         a_i  & =b_j,\qquad b_i=a_j,
-    \end{align}
+    \end{align*}
     where $s(i)$ and $s(j)$ are their counterclockwise side indices.
+    For $s(i)=0$, with $Q_{k,z}$ on the left and the fan triangles over the two segments shaded, the cells have
+    equal sides, or one side is divided:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue \face (1.5,1.5), (3,0), (3,3) \\ : face, orange \face (4.5,1.5), (3,0), (3,3) \\ \wire (3,0), (0,0), (0,3), (3,3), (6,3), (6,0), (3,0), (3,3) \\ \wire (2.75,.5), (2.75,2.5) : ->, blue \\ \wire (3.25,2.5), (3.25,.5) : ->, orange \\
+            : point \at (3,3*y) \for y=0..1 \\ {a_i=b_j} : text \at (3,-.5) \\ {b_i=a_j} : text \at (3,3.5) \\ z : text \at (.7,1.5) \\ w : text \at (5.3,1.5) } \qquad\qquad
+        \graph[gap=1.1]{ : face, blue \face (2,2), (4,2), (4,4) \\ : face, orange \face (5,3), (4,2), (4,4) \\ \wire (4,0), (0,0), (0,4), (4,4), (6,4), (6,2), (4,2) \\ \wire (4,0), (4,2), (4,4) \\ z : text \at (.9,2) \\ w : text \at (5.5,3) \\ \wire (3.75,2.4), (3.75,3.45) : ->, blue \\ \wire (4.25,3.6), (4.25,2.4) : ->, orange \\
+            : point \at (4,2*y) \for y=0..2 \\ {a_i=b_j} : note, right \on (4,2) \\ {b_i=a_j} : text \at (4,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fine_cell_contact,thm:area_law_elementary_side_geometry,def:area_law_actual_side_mask,thm:area_law_elementary_corner_endpoint,thm:area_law_unsplit_side_endpoints,thm:area_law_adjacent_fine_meshes}
-    The intersection $\overline{Q_{k,z}}\cap\overline{Q_{h,w}}$ is either
-    a full side of each cell or a full side of the smaller cell equal to
-    one half of a side of the larger cell. Because the contact contains
-    two distinct points and two distinct sides of a square meet in at most
-    one point, it determines the facing side of $Q_{k,z}$.
+    The cells share a full side, or a full side of the smaller one is half a side of the larger; the two sides
+    are oriented oppositely.
 
-    When the two sides have equal length, they share the same midpoint
-    and therefore the same incident corners at layers $\ge k_0$. If
-    neither is subdivided, the whole sides match; if both are subdivided,
-    the first half of one side matches the second half of the opposite
-    side, and conversely.
+    Sides of equal length have the same midpoint, so both or neither are subdivided, and whole sides or
+    opposite halves match.
 
-    When the cells have unequal sizes, a corner of the smaller cell lies
-    at the midpoint of the larger side. Since the smaller cell belongs to
-    a layer $\ge k_0$, this corner forces the larger side to be subdivided.
-    The smaller side is undivided: a corner at its midpoint would lie
-    strictly inside the corresponding half of the larger side,
-    contradicting the elementary-endpoint bound
-    applied to the larger cell (whose layer index is at least $\min(k,h)$
-    and whose scale is at least $t_k$, so the late-layer bound holds).
-
-    Hence the whole smaller side matches the corresponding half of the
-    larger side. When $Q_{k,z}$ is the larger cell, contact in two
-    distinct points selects that half, since the two halves meet only at
-    their midpoint. Counterclockwise orientation along opposite facing
-    sides reverses the endpoints, giving $a_i=b_j$ and $b_i=a_j$.
+    Otherwise the larger side is subdivided, as its midpoint is a corner of the smaller cell, of a layer
+    $\ge k_0$. The smaller side is not: a corner at its midpoint would be interior to a half of the larger
+    side, against the elementary-endpoint bound for the larger cell (layer $\ge\min(k,h)$, scale $\ge t_k$).
+    So it matches the half that contains the two points.
 \end{proof}
 
-Lemma~\ref{thm:area_law_elementary_side_opponent} gives an opposing
-closed region for every elementary segment, and
-Lemma~\ref{thm:area_law_unique_elementary_side_opponent} proves that its
-fine-cell or exterior identifier is unique. Consistent region labels
-and the isolated-star construction are established separately in the
-two-family argument.

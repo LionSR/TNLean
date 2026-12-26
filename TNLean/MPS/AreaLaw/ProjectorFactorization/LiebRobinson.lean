@@ -94,7 +94,6 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings
     div_le_div_of_nonneg_left (Nat.cast_nonneg d) (by norm_num) hξC
   exact (h.norm_heisenberg_commutator_le_numeric hh hhJ X Y hA hB d hd t).trans
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
-      have := Nat.cast_nonneg (α := ℝ) d
       linarith)) (by positivity))
 
 /-- The interaction-dependent part of the chain velocity is positive for `J > 0`.

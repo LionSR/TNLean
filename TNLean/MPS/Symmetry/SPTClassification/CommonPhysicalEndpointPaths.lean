@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 
 /-!
 # Polar parent paths in the common physical representation

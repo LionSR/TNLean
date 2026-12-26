@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Joint intersections from support-space independence
@@ -25,8 +26,8 @@ Lemma existenceinteraction in Section 5, equations (3.10)--(3.13).
 
 It also contains the following results.
 
-* `MPSTensor.toMatrix'_parentInteraction_eq_of_map_groundSpace_eq`,
-  `MPSTensor.hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq`: canonical interactions
+* `MPSTensor.toMatrix'_parentInteraction_eq_of_groundSpace_eq`,
+  `MPSTensor.hamiltonian_parentChainInteraction_eq_of_groundSpace_eq`: canonical interactions
   determined by their local support.
 * `exists_posSemidef_eq_toMatrix'_parentInteraction_of_ker_hamiltonian_parentChainInteraction`
   (in `MPSTensor`):
@@ -131,9 +132,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {DA DB R : ℕ} {A : MPTenso
 /-- Equal local support spaces give equal canonical interaction matrices,
 also for tensors of different bond dimensions. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `existenceinteraction`, lines 2195--2230. -/
-theorem toMatrix'_parentInteraction_eq_of_map_groundSpace_eq
-    (h : ((groundSpace A R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ((groundSpace B
-        R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+theorem toMatrix'_parentInteraction_eq_of_groundSpace_eq
+    (h : groundSpace A R = groundSpace B R) :
     LinearMap.toMatrix' (parentInteraction A R) = LinearMap.toMatrix' (parentInteraction B R) := by
   apply Matrix.toEuclideanLin.injective
   rw [toEuclideanLin_toMatrix'_parentInteraction, toEuclideanLin_toMatrix'_parentInteraction, h]
@@ -141,9 +141,8 @@ theorem toMatrix'_parentInteraction_eq_of_map_groundSpace_eq
 /-- Equal local support spaces give equal Hamiltonians of the parent interaction on the open
 chain at every volume, independently of the bond dimensions. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `existenceinteraction`, lines 2195--2230. -/
-theorem hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq
-    (h : ((groundSpace A R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ((groundSpace B
-        R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) (N : ℕ) :
+theorem hamiltonian_parentChainInteraction_eq_of_groundSpace_eq
+    (h : groundSpace A R = groundSpace B R) (N : ℕ) :
     (parentChainInteraction A R N).hamiltonian = (parentChainInteraction B R N).hamiltonian := by
   have hP : parentInteraction A R = parentInteraction B R := by
     simp only [parentInteraction, h]

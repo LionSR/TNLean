@@ -1,0 +1,368 @@
+\section{Periodic unique ground state}\label{sec:periodic_unique_ground_state}
+
+\begin{tntensors}
+    \tndeclare{A,A^{[c]},A^{[c+1]},A^{[c+n-1]},A^{[c+m+1]},A^{[0]},A^{[1]},A^{[N-1]}}{mps, gray}
+    \tndeclare{X,Y}{mps, orange}              % a boundary matrix that depends on a letter
+    \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian
+\end{tntensors}
+
+Let $D\ge1$ and let $A$ be $L_0$-block-injective with $L_0>0$. This section
+shows that on a ring of $N$ sites, for every interaction range $L_0<L\le N$,
+the vectors satisfying all cyclic window constraints are the multiples of the
+periodic matrix product vector $V^{(N)}(A)=\Gamma_N(\Id)$. The open-chain
+intersection property gives a boundary matrix for every cut of the ring. When the cut moves past one site, the
+boundary matrix passes one tensor. After one circuit it commutes with every word of length $N$, and is therefore
+scalar.
+
+\begin{definition}[Span of the periodic MPS vector]\label{def:mpv_submodule}
+    \lean{MPSTensor.mpvSubmodule}
+    \leanok
+    \uses{def:mpv}
+    The subspace spanned by the MPS vector
+    \begin{tnmath}
+        \[ V^{(N)}(A)(\sigma)
+            = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} } \]
+    \end{tnmath}
+\end{definition}
+
+\begin{lemma}[The periodic MPS vector is the ground-space map at the identity]
+    \label{lem:mpv_eq_ground_space_map_one}
+    \lean{MPSTensor.mpv_eq_groundSpaceMap_one}
+    \leanok
+    \uses{def:ground_space_map,def:mpv}
+    For every chain length $N$, one has $V^{(N)}(A)=\Gamma_N(\Id)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    $A^\sigma\Id=A^\sigma$ for every word $\sigma$.
+\end{proof}
+
+\begin{lemma}[The periodic MPS vector lies in the local ground space]\label{lem:mpv_mem_ground_space}
+    \lean{MPSTensor.mpv_mem_groundSpace}
+    \leanok
+    \uses{def:ground_space_parent,def:mpv}
+    $V^{(N)}(A)\in G_N(A)$ for every $N$, with boundary matrix $X=\Id$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    This is Lemma~\ref{lem:mpv_eq_ground_space_map_one}.
+\end{proof}
+
+\begin{definition}[Unique ground state]\label{def:has_unique_ground_state}
+    \lean{finrank_span_singleton, eq_span_singleton_of_mem_of_finrank_eq_one}
+    \leanok
+    Let $E_0$ be the lowest eigenvalue of a Hamiltonian $H$. Its ground state
+    is unique up to scaling and represented by $\Omega$ if $\Omega\ne0$ and
+    the eigenspace at $E_0$ is the line $\C\,\Omega$. Such an eigenspace is
+    one-dimensional, and conversely a one-dimensional eigenspace is the line
+    through each of its nonzero vectors.
+\end{definition}
+
+\begin{definition}[Periodic parent-Hamiltonian ground space]\label{def:chain_ground_space}
+    \lean{MPSTensor.chainGroundSpace}
+    \leanok
+    \uses{def:ground_space_parent}
+    For $N>0$ and $L\le N$, define the \emph{periodic parent-Hamiltonian ground
+        space}
+    \begin{align}
+        \mathcal G_{N,L}(A)
+        :=\bigl\{\psi\in(\Fin{d}^N\to\C):{}
+         & \ \forall i\in\Fin{N},
+        \psi|_{[i,i+L-1]}\in G_L(A)\bigr\}. \notag
+    \end{align}
+    Here $\psi|_{[i,i+L-1]}\in G_L(A)$ means that, for every
+    choice of physical indices outside the window, the restriction of $\psi$ to
+    that window lies in the local ground space $G_L(A)$, the $\mathcal G_L$ of
+    \cite[Section~IV.C]{Cirac2021Matrix}. When $N=0$ or $L>N$, set $\mathcal G_{N,L}(A):=\top$ by convention.
+\end{definition}
+
+\begin{lemma}[The periodic MPS vector satisfies every cyclic window constraint]
+    \label{lem:mpv_mem_chain_ground_space}
+    \lean{MPSTensor.mpv_mem_chainGroundSpace}
+    \leanok
+    \uses{def:chain_ground_space,lem:mpv_window_mem_ground_space}
+    If $0<N$ and $L\le N$, then
+    $V^{(N)}(A)\in\mathcal G_{N,L}(A)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    By Lemma~\ref{lem:mpv_window_mem_ground_space} every window lies in the local ground space: for the word
+    $\rho$ on the other sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A & A : up[heavy]=\rho } = \Gamma_L(A^\rho) \]
+    \end{tnmath}
+\end{proof}
+
+\begin{lemma}[Periodic MPS vector nonvanishing for block-injective tensors]%
+    \label{thm:mpv_ne_zero_blk_injective}
+    \lean{MPSTensor.mpv_ne_zero_of_isNBlkInjective}
+    \lean{MPSTensor.mpvState_ne_zero_of_isNBlkInjective}
+    \leanok
+    \uses{def:mpv,def:l_blk_injective}
+    If $A$ is $L_0$-block-injective with $L_0>0$, $D\ge1$, and
+    $N\ge L_0+1$, then $V^{(N)}(A)\ne0$ in the $N$-site space, and likewise
+    as a vector of the Hilbert space $\ell^2(\{0,\ldots,d-1\}^N)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Let $\tr(A^\sigma)=0$ whenever $|\sigma|=N$. As the products of length $L_0$ span $\MN{D}$, nondegeneracy of
+    the trace pairing gives $A^w=0$ for $|w|=N-L_0$. Stripping suffixes of length $L_0$ in this way, all
+    products of some length $r<L_0$ vanish, hence all of length $L_0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Change of cut on the full ring]
+    \label{thm:full_ring_boundary_change_of_cut}
+    \lean{MPSTensor.groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq}
+    \leanok
+    \uses{def:ground_space_map,def:parent_cyclic_translate_state}
+    Let $A$ be any tensor. If
+    \begin{align}
+        T_K\!\left(\Gamma_{K+1}(X)\right)
+         & =\Gamma_{K+1}(Y),
+        \notag
+    \end{align}
+    then $\Gamma_K(XA^j)=\Gamma_K(A^jY)$ for every physical letter $j$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:parent_cyclic_translate_append}
+    Evaluate the translated equality on a word $\beta j$ with $|\beta|=K$. The translation exchanges the two parts
+    of the word:
+    \begin{tnmath}
+        \[ \Gamma_K(XA^j)(\beta) = \tn[trace]{ A : up=j & A : up[heavy]=\beta & X : matrix }
+            = \tn[trace]{ A : up[heavy]=\beta & A : up=j & Y : matrix } = \Gamma_K(A^jY)(\beta). \]
+    \end{tnmath}
+\end{proof}
+
+\begin{lemma}[Going once around the ring]
+    \label{thm:cyclic-boundary-intertwining}
+    \lean{MPSTensor.boundary_commutes_evalWord_of_cyclic_intertwining}
+    \leanok
+    Let $s\in\mathbb Z/N\mathbb Z$, and suppose that matrices $Y_i$,
+    $i\in\mathbb Z/N\mathbb Z$, satisfy
+    \begin{tnmath}
+        \[ \tn{ Y_i : matrix & A } = \tn{ A & Y_{s+i} : matrix }. \]
+    \end{tnmath}
+    Then $Y_iA^\omega=A^\omega Y_i$ for every word $\omega$ of
+    length $N$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Every letter that the matrix passes adds $s$ to its index:
+    \begin{tnmath}
+        \[ \tn{ Y_i : matrix & A & \cdots & A } = \tn{ A & Y_{s+i} : matrix & \cdots & A } = \cdots
+            = \tn{ A & \cdots & A & Y_{Ns+i} : matrix } \]
+    \end{tnmath}
+    and $Ns=0$ in $\mathbb Z/N\mathbb Z$.
+\end{proof}
+
+\begin{lemma}[Commutation with long words makes the boundary scalar]
+    \label{thm:ground_space_map_mpv_of_long_word_commutes}
+    \lean{MPSTensor.groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_long_word_commutes}
+    \leanok
+    \uses{def:mpv_submodule,def:l_blk_injective}
+    Let $A$ be $L_0$-block-injective with $L_0>0$, and let $m \ge L_0$. If
+    a boundary matrix $X$ commutes with every length-$m$ word product, then
+    $\Gamma_N(X)\in\spn\{V^{(N)}(A)\}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:wordspan_blk_inj_succ}
+    Block injectivity persists at every length $m\ge L_0$, so the length-$m$
+    products span $\MN{D}$ and $X$ commutes with every matrix. Hence $X=c\Id$
+    and
+    \begin{tnmath}
+        \[ \Gamma_N(X) = \tn[trace]{ A & A & \cdots & A & X : matrix } = c\;\tn[trace]{ A & A & \cdots & A } = c\,V^{(N)}(A). \]
+    \end{tnmath}
+\end{proof}
+
+\begin{theorem}[The periodic constraints leave one line]
+    \label{thm:chain_ground_space_eq_mpv_normal}
+    \lean{MPSTensor.chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction,
+        MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal}
+    \leanok
+    \uses{def:chain_ground_space,def:mpv_submodule,def:l_blk_injective}
+    If $D \ge 1$, $A$ is $L_0$-block-injective with $L_0>0$, and
+    $L_0 < L \le N$, then
+    $\mathcal G_{N,L}(A) = \spn\bigl\{V^{(N)}(A)\bigr\}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:parent_cyclic_translate_preserves_chain_space,thm:parent_cyclic_translate_add,thm:cyclic_normal_open_chain_range_reduction,thm:full_ring_boundary_change_of_cut,thm:ground_space_map_injective_blk,thm:cyclic-boundary-intertwining,thm:ground_space_map_mpv_of_long_word_commutes,lem:mpv_mem_chain_ground_space}
+    For $\psi\in\mathcal G_{N,L}(A)$ Lemma~\ref{thm:cyclic_normal_open_chain_range_reduction} gives
+    $T_i\psi=\Gamma_N(Y_i)$ for every translate. With $s$ the shift by $N-1$ sites,
+    $\Gamma_{N-1}(Y_iA^a)=\Gamma_{N-1}(A^aY_{s+i})$ by Lemma~\ref{thm:full_ring_boundary_change_of_cut}, and
+    $\Gamma_{N-1}$ is injective as $N-1\ge L_0$:
+    \begin{tnmath}
+        \[ \tn[trace]{ \cdots & A & Y_i : matrix & A : up=a } = \tn[trace]{ \cdots & A & A : up=a & Y_{s+i} : matrix }
+            \quad\Longrightarrow\quad \tn{ Y_i : matrix & A } = \tn{ A & Y_{s+i} : matrix } \]
+    \end{tnmath}
+    So $Y_0$ commutes with all words of length $N$ by Lemma~\ref{thm:cyclic-boundary-intertwining}, and
+    Lemma~\ref{thm:ground_space_map_mpv_of_long_word_commutes} gives
+    $\psi=\Gamma_N(Y_0)\in\spn\{V^{(N)}(A)\}$. The converse is Lemma~\ref{lem:mpv_mem_chain_ground_space}.
+\end{proof}
+
+The periodic argument of \cite[Theorem~10]{PerezGarcia2007Matrix} moves a word
+of length $L_0$ through the cut and uses the injectivity of the complementary
+word, which requires $N\ge2L_0$. Moving one letter leaves a complementary word
+of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
+\cite{gap:cpgsv21_normal_range_reduction}.
+
+\begin{corollary}[The injective case]%
+    \label{thm:chain_ground_space_eq_mpv_blk}
+    \lean{MPSTensor.chainGroundSpace_eq_mpvSubmodule}
+    \leanok
+    \uses{def:chain_ground_space,def:mpv_submodule,def:injective}
+    If $A$ is injective, $D \ge 1$, and $1 < L \le N$, then
+    $\mathcal G_{N,L}(A) = \spn\bigl\{V^{(N)}(A)\bigr\}$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:chain_ground_space_eq_mpv_normal}
+    This is the case $L_0=1$ of
+    Theorem~\ref{thm:chain_ground_space_eq_mpv_normal}.
+\end{proof}
+
+\begin{theorem}[Unique ground state throughout the block-injective interaction range]%
+    \label{thm:parent_hamiltonian_unique_gs}
+    \lean{MPSTensor.parentHamiltonian_unique_gs}
+    \leanok
+    \uses{def:chain_ground_space,def:l_blk_injective,def:has_unique_ground_state}
+    If $D \ge 1$, $A$ is injective after blocking $L_0>0$ sites, and
+    $L_0 < L \le N$, then the parent Hamiltonian of interaction range $L$ has
+    a unique periodic ground state: $V^{(N)}(A)\ne0$, and the ground space at
+    energy $0$ of the parent Hamiltonian on the ring of $N$ sites is
+    $\C\,V^{(N)}(A)$. Every term $h$ of the Hamiltonian annihilates this vector:
+    \begin{tnmath}
+        \[ \tn[trace]{ & h & & & \\ A & A & \cdots & A & A } = 0 \]
+    \end{tnmath}
+    This extends the finite-size range $N\ge 2L_0$ of
+    \cite[Theorem~10]{PerezGarcia2007Matrix} to $N\ge L_0+1$.
+    The case $L=L_0+1$ is the translation-invariant case of the uniqueness
+    theorem for matrix product states in \cite[Section~IV.C]{Cirac2021Matrix};
+    Theorem~\ref{thm:site_dependent_ring_unique_gs} covers tensors that vary
+    from site to site.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:chain_ground_space_eq_mpv_normal,thm:mpv_ne_zero_blk_injective,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
+    The vector $V^{(N)}(A)$ is not zero by Lemma~\ref{thm:mpv_ne_zero_blk_injective}. By
+    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space}, the
+    ground space at energy $0$ is $\mathcal G_{N,L}(A)$, which is $\C\,V^{(N)}(A)$ by
+    Theorem~\ref{thm:chain_ground_space_eq_mpv_normal}.
+\end{proof}
+
+\begin{definition}[Matrix product states with site-dependent tensors]
+    \label{def:site_dependent_ring}
+    \lean{MPSTensor.ringWord, MPSTensor.ringState,
+        MPSTensor.ringWindowGroundSpace, MPSTensor.ringState_const}
+    \leanok
+    On a ring of $N$ sites let the site $k\in\Z/N\Z$ carry a finite alphabet
+    $X_k$, a bond dimension $D_k$ and matrices
+    $A^{[k]}_x\in\MN{D_k\times D_{k+1}}$, $x\in X_k$. For $n\ge0$ put
+    \begin{tnmath}
+        \[ W_{c,n}(\sigma) = \tn{ A^{[c]} : up=\sigma_c & A^{[c+1]} : up=\sigma_{c+1} & \cdots & A^{[c+n-1]} : up=\sigma_{c+n-1} }. \]
+    \end{tnmath}
+    The matrix product vector and the vectors of the ground space of the window $c,\ldots,c+n-1$ are, with $Y\in\MN{D_{c+n}\times D_c}$,
+    \begin{tnmath}
+        \[ \Psi = \tn[trace]{ A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} } \qquad\text{and}\qquad
+            \tn[trace]{ Y : matrix & A^{[c]} & \cdots & A^{[c+n-1]} }. \]
+    \end{tnmath}
+    If every site carries the same tensor $A$, then $\Psi=V^{(N)}(A)$.
+\end{definition}
+
+\begin{theorem}[Unique ground state for site-dependent tensors]
+    \label{thm:site_dependent_ring_unique_gs}
+    \lean{MPSTensor.ker_hamiltonian_ringWindow_eq_span}
+    \leanok
+    \uses{def:site_dependent_ring}
+    Let all bond dimensions be positive and let $0<L_0<L\le N$. Suppose that
+    for every site $c$ the matrices $W_{c,L_0}(\sigma)$ span
+    $\MN{D_c\times D_{c+L_0}}$. For every $c$ let $h_c$ be a positive operator
+    on the $L$ sites $c,\ldots,c+L-1$ of the ring whose kernel is the ground
+    space of that window. Then $\Psi\ne0$ and
+    $\ker\sum_ch_c=\C\,\Psi$.
+    For $L=L_0+1$ this is the uniqueness theorem for matrix product states of
+    \cite[Section~IV.C]{Cirac2021Matrix}, which holds independent of
+    translational invariance.
+\end{theorem}
+
+\begin{proof}\leanok
+    There are $C_x$ with $\sum_xA^{[c]}_xC_x=\Id$, so the products over every window of $n\ge L_0$ sites span.
+
+    Let $\sum_ch_c\psi=0$, and let $\psi$ have boundary matrices $X$ and $Y$ on the $m+1$ sites at $c$ and at $c+1$, as for
+    $m+1=L$. The $m\geq L_0$ common sites give, for the outer letters $x$, $z$,
+    \begin{tnmath}
+        \[ \tn{ X : up=z & A^{[c]} : up=x } = \tn{ A^{[c+m+1]} : up=z & Y : up=x }. \]
+    \end{tnmath}
+    So $\sum_xY_xC_x$ is a boundary matrix on the $m+2$ sites at $c$. By induction $\psi$ has one, $X_c$, on the ring cut
+    at $c$.
+
+    Moving the cut gives $X_cA^{[c]}_x=A^{[c]}_xX_{c+1}$, so $X_c$ commutes with the products over $N$ sites and is scalar:
+    $\psi\in\C\,\Psi$. These products do not all have trace zero, so $\Psi\ne0$.
+\end{proof}
+
+\begin{lemma}[Unique ground state on the periodic chain]%
+    \label{thm:ground_space_unique_periodic}
+    \lean{MPSTensor.groundSpace_unique_periodic}
+    \leanok
+    \uses{thm:parent_hamiltonian_unique_gs}
+    For an injective tensor $A$ with $D \ge 1$ and $1 < L \le N$, the
+    periodic MPS vector $V^{(N)}(A)$ is nonzero and the ground space at
+    energy $0$ of the parent Hamiltonian on the ring is the line it spans.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:parent_hamiltonian_unique_gs}
+    An injective tensor is injective after blocking one site, so
+    Theorem~\ref{thm:parent_hamiltonian_unique_gs} with $L_0=1$ applies.
+\end{proof}
+
+\begin{theorem}[Parent Hamiltonians of logarithmic range]%
+    \label{thm:generic_parent_hamiltonian_log_range}
+    \lean{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_clog,
+        MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_log}
+    \leanok
+    \uses{def:chain_ground_space,def:has_unique_ground_state}
+    Let $D\ge1$, and let $r=\max(1,2\lceil\log_2D\rceil)$ and $d\ge4$, or $r=5\lfloor\log_2D\rfloor+2$
+    and $d\ge2$. There is a nonzero polynomial $p$ in the $dD^2$ entries of a tensor such that, for
+    every tensor $A$ with $p(A)\ne0$ and all $r<L\le N$, one has $V^{(N)}(A)\ne0$ and the ground
+    space at energy $0$ of the parent Hamiltonian of range $L$ on the ring of $N$ sites is
+    $\C\,V^{(N)}(A)$. The range stated in \cite[Section~II]{PerezGarcia2007Matrix} is
+    $2\log D/\log d$ \cite{gap:spc11_generic_injectivity_length}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:generic_injectivity_length,thm:parent_hamiltonian_unique_gs}
+    Theorem~\ref{thm:generic_injectivity_length} gives a polynomial $q\ne0$ such that $q(A)\ne0$ makes $A$
+    injective after blocking $2\lceil\log_2D\rceil$, respectively $5\lfloor\log_2D\rfloor+2$, sites. Let $p$ be $q$
+    times one entry of $A^0$, which covers $D=1$, and apply
+    Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
+\end{proof}
+
+\begin{theorem}[Unique ground state after blocking]%
+    \label{thm:unique_gs_injective}
+    \lean{MPSTensor.parentHamiltonian_unique_gs_injective}
+    \leanok
+    \uses{def:chain_ground_space,def:l_blk_injective,def:has_unique_ground_state}
+    If $A$ becomes injective after blocking $L_0 > 0$ sites and $D \ge 1$,
+    the parent Hamiltonian with interaction range $2L_0$ has a unique ground
+    state on every periodic chain with $N \ge 2L_0$: $V^{(N)}(A)\ne0$ and
+    the ground space at energy $0$ is $\C\,V^{(N)}(A)$. In particular, this
+    includes $L_0=1$ and $N=2$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:parent_hamiltonian_unique_gs}
+    Since $L_0>0$, one has $L_0<2L_0$. The result is therefore the case
+    $L=2L_0$ of Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
+\end{proof}

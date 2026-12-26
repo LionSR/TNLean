@@ -1,7 +1,8 @@
 # Shared figures
 
-Each `<name>.tex` here holds one tensor-network display that the blueprint and
-external documents (the diagrammatic notes) typeset from the same source.
+Each `<name>.tex` here holds one tensor-network display that external documents
+(the diagrammatic notes) typeset. The chapters of the blueprint draw their
+pictures with tenkz 2 and no longer use these files.
 
 - **Name.** The owning entry's label without its kind prefix
   (`def:peps_tensor` gives `peps_tensor.tex`), with `_a`, `_b` when one entry
@@ -29,9 +30,7 @@ external documents (the diagrammatic notes) typeset from the same source.
   put a label macro in a joiner of its `tenkzequation` (for example
   `\tnlCsArrow` in `polypeps_compression_shape`), declared in the
   `tenkzequation` body before the first picture.
-- **Use.** Chapters write the literal `\input{figures/<name>}` on its own line
-  inside the entry, never inside a `tenkzequation`. External documents load
-  `\usepackage{tnleanfigures}` and write `\tnfigure{<name>}`.
-
-The web build compiles every figure that a chapter uses. See also the "Shared figures" section of
-`blueprint/README.md`.
+- **Use.** External documents put `blueprint/src` on `TEXINPUTS` without `//`,
+  load `\usepackage{tnleanfigures}` after their own packages, and write
+  `\tnfigure{<name>}`. Do not load `macros/common.tex` there: it clashes on
+  `\theorem` and `\Tr`.

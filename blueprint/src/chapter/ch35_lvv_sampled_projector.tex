@@ -61,15 +61,10 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     $\|C^mP_I-A\|\le C^m+1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_power_expansion,thm:lvv_power_projector_basic,lem:lvv_ground_energy_range}
-    Every word has probability $n^{-m}$, so
-    $\mathbb E[C^mP_I]=C^mn^{-m}\sum_IP_I=A$ by
-    Lemma~\ref{thm:lvv_power_expansion}. Since $0\le P_i\le1$, every letter
-    has norm at most one, and so does every word. With $\|A\|=1$ from
-    Lemma~\ref{thm:lvv_power_projector_basic} and $C\ge1$,
-    $\|C^mP_I-A\|\le C^m+1$.
+    Words have probability $n^{-m}$, so $\mathbb E[C^mP_I]=C^mn^{-m}\sum_IP_I=A$ by Lemma~\ref{thm:lvv_power_expansion}. As
+    $0\le P_i\le1$, $\|P_I\|\le1$, and $\|A\|=1$ by Lemma~\ref{thm:lvv_power_projector_basic}.
 \end{proof}
 
 \begin{lemma}[Accuracy of the sampled projector]
@@ -83,14 +78,11 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_sampled_term}
-    The terms $X_k=C^mP_{I_k}$ are independent and identically distributed, with
-    $K=\ell^{-1}\sum_kX_k$. By Lemma~\ref{lem:lvv_sampled_term} their mean is
-    $A$ and $\|X_k-A\|\le R$, so both variance terms are at most $R^2$, and
-    Theorem~\cite[``Matrix Bernstein inequality for averages'']{QICLean2026Blueprint} applies in dimension $q^n$. If
-    $q=0$, every matrix vanishes and the event is empty.
+    The $X_k=C^mP_{I_k}$ are independent with mean $A$ and $\|X_k-A\|\le R$ (Lemma~\ref{lem:lvv_sampled_term}), and
+    $K=\ell^{-1}\sum_kX_k$. The variance terms are at most $R^2$; apply~\cite[``Matrix Bernstein inequality for
+    averages'']{QICLean2026Blueprint} in dimension $q^n$. For $q=0$ the event is empty.
 \end{proof}
 
 \begin{lemma}[Multiplicity of the letters]
@@ -111,16 +103,10 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     the same bound.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $Y_j(I)-m/n=\sum_{p=1}^m Z_p$ with
-    $Z_p=\mathbf 1[I_p=j]-1/n$. The $Z_p$ are independent and centred, with
-    $|Z_p|\le1$ and $\mathbb EZ_p^2=1/n-1/n^2\le1/n$. The Hermitian matrix
-    Bernstein inequality for bounded summands, in dimension one, which is
-    Bernstein's inequality~\cite[Theorem~6.1]{Tropp2012User}, gives the first
-    bound; this is the tail $e^{-\Omega(a^2)}$
-    of~\cite[lines 646--648]{Landau2015Polynomial}. The second follows by a union
-    bound over the $\ell$ words and the $n$ letters.
+\begin{proof}\leanok
+    The $Z_p=\mathbf 1[I_p=j]-1/n$ are independent and centred, with $\sum_{p=1}^m Z_p=Y_j(I)-m/n$, $|Z_p|\le1$ and
+    $\mathbb EZ_p^2=1/n-1/n^2\le1/n$. Bernstein's inequality~\cite[Theorem~6.1]{Tropp2012User} gives the first bound, the tail
+    $e^{-\Omega(a^2)}$ of~\cite[lines 646--648]{Landau2015Polynomial}. Take the union over words and letters.
 \end{proof}
 
 \begin{lemma}[Accuracy and multiplicity of the sampled projector]
@@ -162,21 +148,15 @@ $C=(1-\varepsilon_0/n)^{-1}$.
     Lemma~\ref{lem:lvv_power_normalization_size}~\cite{gap:lvv13_runtime_ground_energy}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_sampled_accuracy,lem:lvv_letter_multiplicity,lem:lvv_ground_energy_range,thm:lvv_power_threshold,thm:lvv_power_word_rank}
-    Put $D=2R^2+2R\eta/3$. By Lemma~\ref{lem:lvv_sampled_accuracy},
-    $\Pr(\|K-A\|\ge\eta)\le2q^ne^{-\ell\eta^2/D}\le2q^n/(8q^nn^3)=1/(4n^3)$ for
-    $q\ge1$, and the probability vanishes for $q=0$. Put $t=\kappa-m/n$ and
-    $a=\log(4\ell n^4)>0$, so that $t\ge m/n+2a$. Then
-    $t^2\ge t\,m/n+2at\ge2a(m/n+t/3)$, and
-    Lemma~\ref{lem:lvv_letter_multiplicity} bounds the probability that some
-    letter occurs more than $\kappa$ times in some word by
-    $\ell ne^{-a}=1/(4n^3)$. The complement of the two events has probability
-    at least $1-1/(2n^3)>0$, and so contains a choice of words. For such a
-    choice, Lemma~\ref{thm:lvv_power_threshold} gives
-    $\|A-|\Gamma\rangle\langle\Gamma|\|\le\eta$, and
-    Lemma~\ref{thm:lvv_power_word_rank} gives the rank bound.
+    Put $D=2R^2+2R\eta/3$. By Lemma~\ref{lem:lvv_sampled_accuracy}
+    $\Pr(\|K-A\|\ge\eta)\le2q^ne^{-\ell\eta^2/D}\le2q^n/(8q^nn^3)=1/(4n^3)$ for $q\ge1$; it is $0$ for $q=0$. For
+    $t=\kappa-m/n$ and $a=\log(4\ell n^4)>0$, $t\ge m/n+2a$, so $t^2\ge t\,m/n+2at\ge2a(m/n+t/3)$, and
+    Lemma~\ref{lem:lvv_letter_multiplicity} bounds the probability of a letter count above $\kappa$ by
+    $\ell ne^{-a}=1/(4n^3)$. As $1-1/(2n^3)>0$, good words exist; for them
+    $\|A-|\Gamma\rangle\langle\Gamma|\|\le\eta$ by Lemma~\ref{thm:lvv_power_threshold}, and
+    Lemma~\ref{thm:lvv_power_word_rank} bounds the ranks.
 \end{proof}
 
 \begin{lemma}[Size of the normalization]
@@ -207,11 +187,11 @@ $C=(1-\varepsilon_0/n)^{-1}$.
 \subsection{Ground-energy obstruction for the uniform sampler}
 \label{sec:lvv_sampled_counterexample}
 
-The following family of commuting chains refutes the energy-independent
-polynomial sample bound claimed in~\cite[lines 626--649]{Landau2015Polynomial}
-for the normalized uniform sampler~(\ref{eq:lvv_sampled_projector}), confirming
-that the ground-energy dependence retained in~\cite{Landau2015Published} is
-unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
+For the following commuting chains, no number of samples that is polynomial
+independently of the ground energy suffices in~(\ref{eq:lvv_sampled_projector}),
+against the claim of~\cite[lines 626--649]{Landau2015Polynomial}; the dependence on
+the ground energy in~\cite{Landau2015Published} is
+necessary~\cite{gap:lvv13_runtime_ground_energy}.
 
 \begin{definition}[Commuting qubit chain with zero local minima]
     \label{def:lvv_counterexample_chain}
@@ -281,19 +261,11 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     qubit $0$, and no strictly larger gap $\Delta'>1/8$ holds.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each $H_i$ is diagonal in the computational basis, so all terms commute. On
-    each computational basis string $\sigma$, the entries lie in $[0,7/8]$
-    because $1/8+3/4=7/8$ and $1/2+1/8=5/8$. Minimum eigenvalue $0$ is achieved
-    at $\sigma=0$ for even bonds and at the single-excitation configuration with
-    $\sigma_i=1$ for odd bonds. Induction on $r\ge1$ telescopes the adjacent
-    bond contributions at every interior site ($\frac{3}{4}-\frac{1}{2}=\frac{1}{4}$
-    on odd sites and $\frac{1}{8}+\frac{1}{8}=\frac{1}{4}$ on interior even
-    sites) to yield~(\ref{eq:lvv_counterexample_hamiltonian}). Every nonzero
-    basis string $\sigma$ has diagonal energy at least $r/2+1/8$, while
-    $\sigma=0$ has energy $r/2$ and flipping site $0$ achieves $r/2+1/8$
-    exactly.
+\begin{proof}\leanok
+    The $H_i$ are diagonal with entries in $[0,7/8]$, as $1/8+3/4=7/8$ and $1/2+1/8=5/8$, and vanish at $\sigma=0$ for even bonds,
+    at the single excitation $\sigma_i=1$ for odd ones. Adjacent bonds add up to $\frac{3}{4}-\frac{1}{2}=\frac{1}{4}$ at odd and
+    $\frac{1}{8}+\frac{1}{8}=\frac{1}{4}$ at interior even sites, which is~(\ref{eq:lvv_counterexample_hamiltonian}), with energy
+    $r/2$ at $\sigma=0$ and at least $r/2+1/8$ elsewhere.
 \end{proof}
 
 \begin{lemma}[Ground-state word moments and decay rate]
@@ -321,20 +293,12 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     and for every $r\ge1$, $\alpha_p^2\le 95/96$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On $\Gamma=|0\cdots0\rangle$, the letter $P_i=I-H_i$ has eigenvalue $1/2$
-    when $i$ is odd and $1$ when $i$ is even (including the padding letter
-    $i=2r$). Multiplying along $w$ gives $C^m P_w\Gamma=C^m 2^{-B(w)}\Gamma$.
-    Because the letters of $w$ are independent and uniform on $\{0,\ldots,2r\}$,
-    with $r$ odd letters and $r+1$ even letters, factoring the product over the
-    $m$ coordinates gives
+\begin{proof}\leanok
+    On $\Gamma$ the letter $P_i=I-H_i$ is $1/2$ for odd $i$ and $1$ for even $i$, including the padding letter $i=2r$, so
+    $C^m P_w\Gamma=C^m 2^{-B(w)}\Gamma$. The letters are independent and uniform, $r$ of them odd and $r+1$ even, so
     $\mathbb E[Z]=\bigl(C(1-p+p/2)\bigr)^m=1$ and
-    $\mathbb E[\sqrt{Z}]=\bigl(\sqrt{C}(1-p+p/\sqrt{2})\bigr)^m=\alpha_p^m$.
-    Direct algebraic expansion of $\alpha_p^2$ yields the stated identity. When
-    $r\ge1$, $1/3\le p<1/2$, so $p(1-p)\ge1/6$, $1-1/\sqrt{2}\ge1/4$ (from
-    $\sqrt{2}\ge4/3$), and $0<1-p/2\le1$, which gives
-    $\alpha_p^2\le1-1/96=95/96$.
+    $\mathbb E[\sqrt{Z}]=\bigl(\sqrt{C}(1-p+p/\sqrt{2})\bigr)^m=\alpha_p^m$; expand $\alpha_p^2$. For $r\ge1$,
+    $1/3\le p<1/2$, so $p(1-p)\ge1/6$, $1-1/\sqrt{2}\ge1/4$ and $0<1-p/2\le1$ give $\alpha_p^2\le1-1/96=95/96$.
 \end{proof}
 
 \begin{theorem}[Non-concentration of the uniform sampled projector]
@@ -362,23 +326,13 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     of~(\ref{eq:lvv_counterexample_failure}) converges to $0$ as $r\to\infty$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:lvv_counterexample_moments}, $K\Gamma=Y\Gamma$ where
-    $Y=\ell^{-1}\sum_{t=1}^\ell Z(I_t)$. Since $\|\Gamma\|=1$ and
-    $\langle\Gamma,A_0\Gamma\rangle=1$, Cauchy--Schwarz gives
-    $|Y-1|=|\langle\Gamma,(K-A_0)\Gamma\rangle|\le\|K-A_0\|$. Hence the event
-    $\|K-A_0\|\le1/(2r+1)\le1/2$ implies $Y\ge1/2$, so
-    $\sqrt{Y}\ge1/\sqrt{2}$. Subadditivity of the square root on nonnegative
-    terms gives $\sqrt{Y}\le\ell^{-1/2}\sum_{t=1}^\ell\sqrt{Z(I_t)}$, so
-    Lemma~\ref{lem:lvv_counterexample_moments} yields
-    $\mathbb E[\sqrt{Y}]\le\sqrt{\ell}\,\alpha_p^m$. Markov's inequality and
-    $\alpha_p\le(95/96)^{1/2}$ then give~(\ref{eq:lvv_counterexample_failure}).
-    Both $A$ (by Lemma~\ref{thm:lvv_power_projector_basic}) and
-    $|\Gamma\rangle\langle\Gamma|$ satisfy $\langle\Gamma,A_0\Gamma\rangle=1$.
-    Under polynomial $\ell(r)$ and linear $m(r)\ge c(2r+1)$, the upper bound is
-    dominated by a constant multiple of $(a(2r+1))^d e^{-a(2r+1)}$ with
-    $a=\frac{c}{2}\log(96/95)>0$, which tends to $0$ as $r\to\infty$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:lvv_counterexample_moments} $K\Gamma=Y\Gamma$ with $Y=\ell^{-1}\sum_{t=1}^\ell Z(I_t)$, and
+    $|Y-1|=|\langle\Gamma,(K-A_0)\Gamma\rangle|\le\|K-A_0\|$, so the event implies $Y\ge1/2$. As
+    $\sqrt{Y}\le\ell^{-1/2}\sum_{t=1}^\ell\sqrt{Z(I_t)}$, $\mathbb E[\sqrt{Y}]\le\sqrt{\ell}\,\alpha_p^m$, and Markov's
+    inequality with $\alpha_p\le(95/96)^{1/2}$ gives~(\ref{eq:lvv_counterexample_failure}). For $A_0=A$ see
+    Lemma~\ref{thm:lvv_power_projector_basic}. For $a=\frac{c}{2}\log(96/95)>0$ the last bound is at most a constant times
+    $(a(2r+1))^d e^{-a(2r+1)}$.
 \end{proof}
 
 \subsection{Ground-line extensions with explicit energy dependence}
@@ -413,15 +367,9 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     across every chain cut $k\in\mathbb N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Squaring the estimate $C^m\le n Q^{\varepsilon_0/\Delta}$ of
-    Lemma~\ref{lem:lvv_power_normalization_size} at $\eta=1/Q$ gives
-    (\ref{eq:lvv_squared_normalization}). For the all-cut rank bound, each word
-    $P_{I_t}$ has operator Schmidt rank at most $q^{2u}$ across every cut $k$
-    by Lemma~\ref{thm:lvv_power_word_rank} (since $Y_j(I_t)<u$ implies
-    $Y_j(I_t)\le u$). Scalar invariance and subadditivity of operator Schmidt
-    rank over the $\ell$ summands give $\operatorname{OSR}_k(K)\le\ell q^{2u}$.
+\begin{proof}\leanok
+    Square $C^m\le n Q^{\varepsilon_0/\Delta}$ (Lemma~\ref{lem:lvv_power_normalization_size} at $\eta=1/Q$). Each $P_{I_t}$ has
+    rank at most $q^{2u}$ across every cut (Lemma~\ref{thm:lvv_power_word_rank}), and the rank is subadditive.
 \end{proof}
 
 \begin{theorem}[Simultaneous ground-line approximation and cut-factor selection]
@@ -462,27 +410,14 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_sampled_projector,lem:lvv_sampled_projector_all_cut_rank,thm:lvv_power_threshold,lem:lvv_ground_energy_range}
-    Pick one unit vector $\Gamma$ spanning the one-dimensional ground space
-    $V_0$. By Lemma~\ref{lem:lvv_ground_energy_range}, the ground energy
-    satisfies $0\le E_0\le n-1$, so $C=(1-E_0/n)^{-1}\ge1$. Because
-    $C^m\ge1$ and $1/Q\le1$, setting $R=C^m+1$ gives
-    $2R^2+2R(1/Q)/3\le 10C^{2m}\le 10n^2 Q^{2\varepsilon_0/\Delta}$ by
-    Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank}, so $\ell$ satisfies the
-    threshold~(\ref{eq:lvv_sampled_parameters}) at $\eta=1/Q$. Thus
-    Lemma~\ref{thm:lvv_sampled_projector} produces a single word family $I$ with
-    $\|K-A\|<1/Q$ and every letter count at most $u-1$, hence strictly below
-    $u$. Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank} gives the all-cut
-    rank bound $\ell q^{2u}$, and Lemma~\ref{thm:lvv_power_threshold} gives
-    $\|A-|\Gamma\rangle\langle\Gamma|\|\le1/Q$. Every unit vector $\Omega\in V_0$
-    differs from $\Gamma$ by a unit complex phase, so
-    $|\Omega\rangle\langle\Omega|=|\Gamma\rangle\langle\Gamma|$, yielding both
-    approximation bounds uniformly over $\Omega\in V_0$ by the triangle
-    inequality. For the second part, applying the first part at $Q=8/\delta\ge1$
-    and invoking Lemma~\ref{thm:lvv_sampled_cut_decomposition} produces the cut
-    factors $(A_j,B_j)$ independently of $\Omega$ and $S$;
-    Lemma~\ref{thm:lvv_mps_error_reduction} then yields the stated viable
-    family for every unit $\Omega\in V_0$ and every half-viable family $S$.
+    As $0\le E_0\le n-1$ (Lemma~\ref{lem:lvv_ground_energy_range}), $C=(1-E_0/n)^{-1}\ge1$ and $R=C^m+1$ satisfy
+    $2R^2+2R(1/Q)/3\le 10C^{2m}\le 10n^2 Q^{2\varepsilon_0/\Delta}$ by Lemma~\ref{lem:lvv_sampled_projector_all_cut_rank}, which
+    also bounds the ranks. So $\ell$ satisfies~(\ref{eq:lvv_sampled_parameters}) at $\eta=1/Q$, and
+    Lemma~\ref{thm:lvv_sampled_projector} gives words with $\|K-A\|<1/Q$ and letter counts at most $u-1$. By
+    Lemma~\ref{thm:lvv_power_threshold} $\|A-|\Omega\rangle\langle\Omega|\|\le1/Q$.
+
+    For the second part take $Q=8/\delta$; Lemma~\ref{thm:lvv_sampled_cut_decomposition} gives the factors, independently of
+    $\Omega$ and $S$, and Lemma~\ref{thm:lvv_mps_error_reduction} the viability.
 \end{proof}

@@ -79,7 +79,7 @@ constants, were merged. No hypothesis was added to a surviving declaration, and 
 | `AreaLaw/Collar/Scales/FinalScannerAdmissibility.lean` | `exists_finalScanner_admissibility` → `finalScanner_admissibility_of_threshold_le` |
 | `AreaLaw/Collar/Scales/FinalSharpErrorPower.lean` | `eventually_finalSharp_powerEnvelope_le` → `finalSharp_powerEnvelope_le_of_finalSharpEnvelopeThreshold_le`; `exists_finalSharp_error_le` → `finalSharp_error_le_of_finalSharpErrorThreshold_le`; `exists_finalSharp_source_error_le` → `finalSharp_source_error_le_of_finalSharpErrorThreshold_le` |
 | `AreaLaw/Collar/Scales/FinalSharpScalarBounds.lean` | `eventually_bandCount_le_rpow` → `bandCount_le_rpow_of_scaleFactsThreshold_le`; `exists_finalSharp_scale_bounds` → `finalSharp_scale_bounds_of_finalSharpScaleThreshold_le` |
-| `AreaLaw/Collar/Scales/RadiusAsymptotics.lean` | `eventually_const_mul_roundedLogRadius_cube_le_rpow` → `const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le`; `eventually_roundedLogRadius_le_rpow` → `eventually_const_mul_roundedLogRadius_le_rpow` |
+| `AreaLaw/Collar/Scales/RadiusAsymptotics.lean` | `eventually_const_mul_roundedLogRadius_cube_le_rpow` → `const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le`; `eventually_roundedLogRadius_le_rpow` → `const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le` with `j = 1` |
 | `AreaLaw/Collar/Scales/SharpMomentScale.lean` | `eventually_mul_a_sqrt_budget_le` → `mul_a_sqrt_budget_le_of_momentRadiusThreshold_le`; `exists_a_le_moment_radius` → `a_le_moment_radius_of_momentRadiusThreshold_le` |
 | `AreaLaw/Collar/Scales/SourceDensityScale.lean` | `eventually_principalDensity_le_rpow` → `principalDensity_le_rpow_of_principalDensityThreshold_le`; `exists_principalDensity_le_rpow` → `principalDensity_le_rpow_of_principalDensityThreshold_le`; `exists_final_principalDensity_le_rpow` → `final_principalDensity_le_rpow_of_finalPrincipalDensityThreshold_le` |
 | `AreaLaw/Collar/Scales/SourceSelectedEnergyPower.lean` | `eventually_final_selectedEnergy_le_rpow` → `final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le`; `exists_final_selectedEnergy_le_rpow` → `final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le` |
@@ -315,3 +315,32 @@ identities on tree and cycle bonds.
 | Module | Deleted declarations |
 |---|---|
 | `AreaLaw/Scanner/Statuses/ActualMarginalTails.lean` | `truncated_regionState_moment_tail_bounds_of_locality` |
+
+## One choice of transport constants
+
+The scanner statements quantified over five real numbers `c₀, Cent, eent, Cen, een` with `0 < c₀`
+satisfying `FiniteFamilyTransportBound`. The only values ever used are the universal constants of
+the companion library, `TensorPower.ReplicaTransport.transportThreshold` and its four companions.
+The statements now use these values, the scanner applies `transport_finite_family_explicit`
+directly, and the constants of the area law are functions of `q, R, J, Δ` alone. The logarithmic
+coefficient and exponent of the two transport errors are `transportCapCoefficient` and
+`transportCapExponent`, those of the charge energy `actualChargeEnergyCoefficient` and
+`actualChargeEnergyExponent`. The theorems named `..._planeDomainGraph_of_finiteFamilyTransportBound`
+lose the suffix.
+
+| Module | Deleted or renamed declarations |
+|---|---|
+| `AreaLaw/Scanner/Rounds/ActualRoundTransport.lean` | `FiniteFamilyTransportBound`, `finiteFamilyTransportBound_explicit`, `exists_finiteFamilyTransportBound`, `exists_of_finiteFamilyTransportBound` |
+| `AreaLaw/CollarEntropy/BoxExponent/PhysicalBoxBootstrap.lean` | `exists_boxEntropy_le_boxError_of_initial` → `boxEntropy_le_boxError_of_initial_explicit` |
+| `AreaLaw/AreaLawExplicitConstant.lean` | `uniformAreaLawConstantExplicit`, `uniformAreaLaw_explicit` → `uniformAreaLawConstantClosed`, `uniformAreaLaw_closed`; `physicalBoxConstantClosed` → `Scan.physicalBoxConstantExplicit`; `uniformAreaLawConstantClosedAt`, `uniformAreaLaw_closed_of_le` → `uniformAreaLawConstantAt`, `uniformAreaLaw_explicit_of_le`; `uniformAreaLawConstantClosedAt_physicalBoxConstantClosed` |
+| `AreaLaw/AreaLawElementaryConstant.lean` | `physicalBoxConstantClosed_le_elementary` → `physicalBoxConstantExplicit_le_elementary` |
+| `Approximation/Information/CoarseInformationFromGap.lean` | `collarBoxConstantClosed` → `Scan.physicalBoxConstantExplicit` |
+
+## A death is a birth read backwards
+
+The separation estimates for a birth and for a death along an edge are the same, so
+`band_step_guideFrame` (`Approximation/FrameChanges/DyadicTreatedFrameDescriptions.lean`) states
+both conclusions once and replaces `bandBirth_step_guideFrame` and `bandDeath_step_guideFrame`.
+The treated frames before and after a birth are compared once, in `treatedFrame_birth_and_death`
+(`Approximation/Protocol/DyadicBandStepChanges.lean`); `bandDeath_hasFrameChange` applies it to
+`BandOperation.reverse`.

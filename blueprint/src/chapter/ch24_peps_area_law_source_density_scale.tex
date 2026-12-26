@@ -4,9 +4,7 @@
 The principal entropy-defect density of
 \cite[Section~9, lines~380--384]{OpenAI2026AreaLaw} is a fixed multiple of
 $\varepsilon^{-1}(n^{e-\mu}+a^{1/4}(\log n)^{C_\ell})$.
-The rounded expression before the estimate of the window scale has
-$n^e/m$ in place of $n^{e-\mu}$. Both terms have a strict power margin
-at the final scanner exponents.
+With rounded scales, $n^e/m$ stands in place of $n^{e-\mu}$.
 
 \begin{lemma}[Uniform decay of the rounded principal density]
     \label{thm:arealaw-source-density-scale}
@@ -33,64 +31,48 @@ at the final scanner exponents.
     \end{align}
     Then $K\geq1$, and every $1\leq W\leq n^\omega$, with $a=W/K$,
     satisfies
-    \begin{align}
+    \begin{align*}
         \frac C\varepsilon
         \left(\frac{n^e}{m}+a^{1/4}(\log n)^{C_\ell}\right)
          & \leq n^{-r}.
-        \label{eq:density_scale_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:al_scanner_scale_facts,thm:al_moment_band_power}
-    The rounded scale estimates give fixed constants $C_m,C_K\geq1$
-    such that, for all sufficiently large $n$,
+    For $n$ large there are fixed $C_m,C_K\geq1$ with
     \begin{align}
         \frac{n^e}{m}  & \leq C_m n^{e-\mu}, &
-        n^{1-\ell-\mu} & \leq C_KK.
+        n^{1-\ell-\mu} & \leq C_KK,
         \label{eq:density_scale_rounded}
     \end{align}
-    The weight bound and $K>0$ imply
-    $a\leq C_Kn^{\omega-(1-\ell-\mu)}$, hence
-    $a^{1/4}\leq C_K^{1/4}n^{(\omega-(1-\ell-\mu))/4}$.
-    Every fixed logarithmic power is smaller than any positive power:
-    for $A\geq0$ and $p<q$, eventually
-    $A n^p(\log n)^{C_\ell}\leq\tfrac12 n^q$.
-    Applying this bound with $q=-r-\nu$ to the two terms bounded in
-    (\ref{eq:density_scale_rounded}), with coefficients
-    $CC_m$ and $CC_K^{1/4}$ and logarithmic powers $0$ and $C_\ell$,
-    where the strict inequalities in (\ref{eq:density_scale_margins}) provide
-    the required gaps, adding the two half-bounds, and dividing by
-    $\varepsilon=n^{-\nu}>0$ gives (\ref{eq:density_scale_bound}).
+    so $a^{1/4}\leq C_K^{1/4}n^{(\omega-(1-\ell-\mu))/4}$. For $A\geq0$, $p<q$ and real $c$, eventually
+    $A n^p(\log n)^c\leq\tfrac12 n^q$; by (\ref{eq:density_scale_margins}) this bounds both terms, with $q=-r-\nu$,
+    $A=CC_m$, $CC_K^{1/4}$ and $c=0$, $C_\ell$. Divide by $\varepsilon=n^{-\nu}$.
 \end{proof}
 
 \begin{lemma}[Final rounded principal density]
     \label{thm:arealaw-source-density-final}
     \lean{TNLean.PEPS.AreaLaw.Scan.final_principalDensity_le_rpow_of_finalPrincipalDensityThreshold_le}
     \leanok
-    Fix $C\geq0$ and $C_\ell\in\mathbb R$. At the final scanner
-    parameters there is an integer threshold $N\geq2$ such that,
+    Fix $C\geq0$, $C_\ell\in\mathbb R$ and a rate $r$ satisfying
+    (\ref{eq:density_scale_margins}) at the final scanner parameters
+    $\ell=10^{-5}$, $\mu=1/4$, $\kappa=10^{-6}$, $\nu=10^{-3}$,
+    $e=2\cdot10^{-6}$ and $\omega=1/20000$. There is an integer
+    threshold $N\geq2$ such that,
     for every $n\geq N$ and every $1\leq W\leq n^{1/20000}$,
     the rounded scales in (\ref{eq:density_scale_scales})
     satisfy $K\geq1$ and
-    \begin{align}
+    \begin{align*}
         \frac{C}{n^{-1/1000}}
         \left(\frac{n^{2/1000000}}{m}
         +\left(\frac WK\right)^{1/4}(\log n)^{C_\ell}\right)
-         & \leq n^{-1/1000}.
-        \label{eq:density_scale_final_bound}
-    \end{align}
+         & \leq n^{-r}.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:arealaw-source-density-scale}
-    Exact rational arithmetic verifies (\ref{eq:density_scale_margins})
-    with $r=\nu$, the two gaps being $123999/500000$ and $37097/200000$, so Lemma~\ref{thm:arealaw-source-density-scale} with
-    $\kappa=1/1000000$ gives the bound.
+    This is Lemma~\ref{thm:arealaw-source-density-scale} at these parameters.
 \end{proof}
-
-The estimate concerns only the displayed principal density. To control
-a selected entropy defect, its comparison with this density and
-the decay of any additional terms must also be established.

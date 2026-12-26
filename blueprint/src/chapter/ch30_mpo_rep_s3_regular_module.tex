@@ -1,0 +1,125 @@
+% Source: arXiv:2203.12563v3, REsubmission.tex, Section 5 and Appendix B.
+
+\section{The regular module of $\mathrm{Rep}(S_3)$}
+\label{sec:mpo_rep_s3_regular_module}
+
+The three irreducible representations of $S_3$ form a block-injective state
+over the six group elements. The diagonal operators with the same letters
+represent $\mathrm{Rep}(S_3)$ on it. The operator of the two-dimensional
+representation has no inverse and maps blocks of one bond dimension to blocks
+of another.
+
+\begin{tntensors}
+    \tndeclare{O_a}{mpo, orange, bond[orange]}
+    \tndeclare{A_x,A_y}{mps, gray}
+    \tndeclare{W}{fuse, violet, left_1[orange]}
+    \tndeclare{V}{split, violet, right_1[orange]}
+\end{tntensors}
+
+\begin{definition}[Regular-module data]
+    \label{def:mpo_joint_rep_s3_regular_data}
+    \leanok
+    \discussion{11245}
+    \lean{MPSTensor.MPOSymmetry.repS3Dim,
+        MPSTensor.MPOSymmetry.repS3Irrep,
+        MPSTensor.MPOSymmetry.repS3MPO,
+        MPSTensor.MPOSymmetry.repS3Mult,
+        MPSTensor.MPOSymmetry.repS3CG}
+    Let $r=s=3$ and $d=6$, with bond dimensions $d=(1,2,1)$ for the three simple
+    objects $(1,\sigma,\varepsilon)$ of $\mathrm{Rep}(S_3)$. Let $\omega=-\tfrac12+i\tfrac{\sqrt3}{2}$
+    and define the monomial unitary irreducible representations
+    $\rho_a:\Fin{6}\to M_{d_a}(\C)$ of $S_3=\{e,r,r^2,s,rs,r^2 s\}$ by
+    $\rho_0(g)=1$, $\rho_2(g)=1$ for $g<3$ and $-1$ for $g\ge 3$, and
+    \begin{align}
+        \rho_1(0) & =\begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix},             &
+        \rho_1(1) & =\begin{pmatrix}\omega & 0 \\ 0 & \omega^2\end{pmatrix}, &
+        \rho_1(2) & =\begin{pmatrix}\omega^2 & 0 \\ 0 & \omega\end{pmatrix},   \\
+        \rho_1(3) & =\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix},             &
+        \rho_1(4) & =\begin{pmatrix}0 & \omega \\ \omega^2 & 0\end{pmatrix}, &
+        \rho_1(5) & =\begin{pmatrix}0 & \omega^2 \\ \omega & 0\end{pmatrix}.
+    \end{align}
+    Set $O_a^{i,j}=\delta_{i,j}\rho_a(i)$, fusion and action multiplicities
+    $N_{a,b}^c=M_{a,b,c}\in\{0,1\}$ from $\sigma\otimes\sigma\simeq 1\oplus\sigma\oplus\varepsilon$,
+    and real Clebsch--Gordan isometries $W_{a,b}^c$ with $W_{1,2}^1=\mathrm{diag}(-1,1)$,
+    $W_{2,1}^1=\mathrm{diag}(1,-1)$,
+    $W_{1,1}^0=(0,\tfrac{1}{\sqrt2},\tfrac{1}{\sqrt2},0)^T$,
+    $W_{1,1}^2=(0,\tfrac{1}{\sqrt2},-\tfrac{1}{\sqrt2},0)^T$, and
+    $W_{1,1}^1=\bigl(\begin{smallmatrix}0 & 1 \\ 0 & 0 \\ 0 & 0 \\ 1 & 0\end{smallmatrix}\bigr)$,
+    with $V_{a,b}^c=(W_{a,b}^c)^\dagger$. The state blocks are
+    $A_x^i=\rho_x(i)$.
+\end{definition}
+
+\begin{lemma}[The regular module satisfies the hypotheses]
+    \label{lem:mpo_rep_s3_regular_module}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.repS3MPO_fusion,
+        MPSTensor.MPOSymmetry.repS3MPO_action,
+        MPSTensor.MPOSymmetry.isPeriodicAdjointFamily_repS3MPO,
+        MPSTensor.MPOSymmetry.isFusionRing_repS3Mult,
+        MPSTensor.MPOSymmetry.repS3RegularFSymbols,
+        MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_repS3CG}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:mposym_fusion_ring,def:glm_periodic_adjoint_family}
+    The table $N$ is a fusion ring with unit $1$ in which every label is its
+    own dual. The operators $O_a$ fuse exactly with multiplicities $N_{ab}^c$
+    and act exactly on the blocks $A_x$ with the same multiplicities, in both
+    cases through the isometries $W_{a,b}^c$:
+    \begin{tnmath}
+        \[ \tn{ O_a : up=i \\ A_x } = \sum_{y:\,N_{a,x}^y=1}\; \tn{ W_{a,x}^y & A_y : mid, up=i & V_{a,x}^y \\ & & }, \]
+    \end{tnmath}
+    with the three terms $y=0,1,2$ for $a=x=1$. Every periodic operator is
+    self-adjoint. The isometries satisfy the $F$-move for the $F$-symbols that
+    they define.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:mpo_joint_rep_s3_regular_data,thm:mpo_cap_realized_subset_coupled_pentagon}
+    On the diagonal both are the Clebsch--Gordan decomposition of $\rho_a(g)\otimes\rho_b(g)$. The representations are
+    unitary and equivalent to their conjugates, by $\sigma_x$ in dimension two, so the operators are
+    self-adjoint. As they are normal and inequivalent, exact fusion determines $F$-symbols with the $F$-move.
+\end{proof}
+
+\begin{lemma}[A normal state symmetric under $\mathrm{Rep}(S_3)$]
+    \label{lem:mpo_rep_s3_product_state}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.repS3UnitState,
+        MPSTensor.MPOSymmetry.repS3UnitState_isNormal,
+        MPSTensor.MPOSymmetry.repS3MPO_isNormal,
+        MPSTensor.MPOSymmetry.repS3MPO_isMPOSymmetric_repS3UnitState,
+        MPSTensor.MPOSymmetry.exists_fusionFMatrix_ne_one_repS3MPO}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:glm_boundary_fusion_f_matrix}
+    The product state $\ket{e\cdots e}$ has a normal tensor of bond dimension
+    one, and on every closed chain
+    \begin{tnmath}
+        \begin{equation}
+            O_a\ket{e\cdots e} = \tn[trace]{ O_a : down=e & O_a : down=e & \cdots & O_a : down=e } = d_a\ket{e\cdots e},\qquad (d_a)=(1,2,1).
+            \label{eq:mpo_rep_s3_product_state}
+        \end{equation}
+    \end{tnmath}
+    For every choice of exact fusion maps of the operators $O_a$, some
+    coefficient of $F_{\sigma\sigma\sigma}^{\sigma}$ differs from one.
+    Hence Theorem~\ref{thm:glm_single_block_obstruction} fails without the
+    hypothesis that every action multiplicity is one, although all
+    $N_{ab}^c\le1$~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpo_rep_s3_regular_module,lem:glm_fusion_f_invertible}
+    As $O_a^{e,e}=\rho_a(e)=\Id$, the operator multiplies $\ket{e\cdots e}$ by $\tr\Id_{d_a}$. The matrix
+    $F_{\sigma\sigma\sigma}^{\sigma}$ is $3\times3$ and invertible, so its entries are not all one.
+\end{proof}
+
+\begin{corollary}[Phase of the regular module]
+    \label{cor:mpo_mb_rep_s3_regular_phase_classification}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv}
+    \uses{def:mpo_joint_rep_s3_regular_data,def:mpo_mb_fixed_f_phase_equiv,def:mpo_mb_block_permutation}
+    A state with three blocks that satisfies the hypotheses of
+    Theorem~\ref{thm:mpo_phase_classification_fusion_ring} for the fusion ring
+    and the $F$-symbols of $\mathrm{Rep}(S_3)$ is in the phase of the regular module if and only if the
+    action $L$-symbols agree up to a permutation of the three blocks and a
+    change of basis in the multiplicity spaces.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_phase_classification_fusion_ring,lem:mpo_rep_s3_regular_module}
+    Apply Theorem~\ref{thm:mpo_phase_classification_fusion_ring} to the data of
+    Lemma~\ref{lem:mpo_rep_s3_regular_module}.
+\end{proof}

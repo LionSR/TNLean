@@ -1,12 +1,15 @@
 \section{A finite Gaussian sum from the physical interaction}
 \label{sec:huang_physical_gaussian}
 
-The propagation construction and positive Gaussian quadrature combine directly.
-The energy estimate enters through scalar phases, so the propagated Hamiltonian
-continues to be the sum of the original positive interactions. This supplies the
-finite operator approximation in \cite[Section 5.4, Lemma 19 and equations
-    (19)--(22)]{Huang2015GroundState}, using the propagation construction of
-\cite[Figure 2 and equations (12)--(13)]{Osborne2006Dynamics}.
+The propagators of \cite[Figure 2 and equations (12)--(13)]{Osborne2006Dynamics}
+on the mesh of the Gaussian quadrature give the finite operator approximation in
+\cite[Section 5.4, Lemma 19 and equations (19)--(22)]{Huang2015GroundState}. The
+estimate of the energy enters only through scalar phases.
+
+\begin{tntensors}
+    \tndeclare{e^{it_jA_0},e^{it_jA_1},e^{it_jA_2}}{gate, blue, wide=4}
+    \tndeclare{V_0,V_1}{gate, orange, wide=4}
+\end{tntensors}
 
 \begin{definition}[The finite physical Gaussian approximant]
     \label{def:huang_physical_gaussian}
@@ -17,14 +20,17 @@ finite operator approximation in \cite[Section 5.4, Lemma 19 and equations
     \uses{def:huang_physical_propagator,thm:huang_unitary_quadrature}
     In the setting of Lemma~\ref{thm:huang_physical_gaussian} below, let
     $t_j$ be the representatives and $w_j$ the Gaussian masses of the time
-    mesh of width $\eta/(\|H-EI\|+1)$ in $[-T,T]$, with $N$ cells. The
+    mesh of width $\eta/(\|H-EI\|+1)$ in $[-T,T]$, with $N$ cells, and let $K$ be
+    the physical chain propagator of
+    Definition~\ref{def:huang_physical_propagator} at accuracy $\rho$. The
     Gaussian approximant is
-    \[
-        Q=\sum_{j<N}w_j\,e^{-iEt_j}\,K(-t_j),
-    \]
-    where $K$ is the physical chain propagator of
-    Definition~\ref{def:huang_physical_propagator} at accuracy $\rho$. It
-    satisfies the bounds of that lemma.
+    \begin{tnmath}
+        \[ Q = \sum_{j<N}w_j\,e^{-iEt_j}K(-t_j) = \sum_{j<N}w_j\,e^{-iEt_j}\; \tn[upward]{ e^{it_jA_0} & & & & e^{it_jA_1} & & & & e^{it_jA_2} & & & \\
+                & & V_0 & & & & V_1 & & & & & }, \]
+    \end{tnmath}
+    drawn for three blocks of four sites with internal Hamiltonians $A_0,A_1,A_2$
+    and the propagators $V_0,V_1$ of the two boundary terms at the time $-t_j$ on
+    buffers of radius $r=1$.
 \end{definition}
 
 \begin{lemma}[Finite physical Gaussian approximation]
@@ -54,27 +60,9 @@ finite operator approximation in \cite[Section 5.4, Lemma 19 and equations
     measure of variance $a$. For $a=0$, the displayed error bound is read with
     the convention $T^2/(2a)=0$; the measure itself is the point mass at zero.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $\|H-EI\|\le L+|E|$, use the Gaussian interval masses on a mesh
-    of width $\eta/(\|H-EI\|+1)$ in $[-T,T]$. Write these masses as
-    $w_j\ge0$ and their representatives as $t_j$. They satisfy
-    $\sum_jw_j\le1$ and the stated sample count. The quadrature error is
-    at most $2e^{-T^2/(2a)}+\eta$.
-
-    The physical construction gives one family $K(s)$ with
-    $\|e^{-isH}-K(s)\|\le\rho$ for $|s|\le T$ and all cut ranks at most
-    $q^{8r+8}$. Set
-    \[
-        Q=\sum_j w_j e^{-it_jE}K(-t_j).
-    \]
-    The identity $e^{it(H-EI)}=e^{-itE}e^{itH}$ and the unit modulus of the
-    phase give a sample error at most $\rho$. The total replacement error
-    is at most $\rho\sum_jw_j\le\rho$. Finally, scalar multiplication does
-    not increase operator-Schmidt rank, and rank is subadditive under finite
-    sums. These facts yield the simultaneous bound for the same $Q$.
+\begin{proof}\leanok
+    As $\|H-EI\|\le L+|E|$, the mesh has the stated number of cells, $\sum_jw_j\le1$, and the quadrature error is at
+    most $2e^{-T^2/(2a)}+\eta$. Replacing $e^{-isH}$ by one family $K(s)$ within $\rho$ of it for $|s|\le T$, of cut
+    ranks at most $q^{8r+8}$, costs at most $\rho\sum_jw_j\le\rho$. Ranks are subadditive.
 \end{proof}
 
-This theorem concerns operator approximation. Spectral suppression with an
-approximate energy estimate and improvement of a viable family are separate
-mathematical steps.

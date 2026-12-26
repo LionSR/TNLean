@@ -118,7 +118,7 @@ theorem _root_.ManyBody.SquareInteraction.pairSwapOp_conj_doubled_operator_sub_e
             (Config (Qudits (SquareLatticeVertex L L) q)) ℂ))
   change δ h.hamiltonian = ∑ e ∈ Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R),
     δ (h.term (.inr e))
-  simp only [ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type, map_add, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, Fintype.sum_sum_type, map_add, map_sum]
   have hcancel {S : Finset (SquareLatticeVertex L L)}
       {A : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
         (Config (Qudits (SquareLatticeVertex L L) q)) ℂ}
@@ -183,7 +183,7 @@ theorem norm_pairSwapOp_conj_doubledHamiltonian_sub_le
     (Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q)
     (ManyBody.pairSwapOp (X := fun _ : ι ↦ Fin q) R)
   have hF : ‖F‖ ≤ 1 :=
-    (Matrix.l2_opNorm_reindex_equiv _ _).trans_le (ManyBody.norm_pairSwapOp_le_one R)
+    (Matrix.l2_opNorm_reindex _ _ _).trans_le (ManyBody.norm_pairSwapOp_le_one R)
   have hdouble : ‖doubledHamiltonian A‖ ≤ ‖A‖ + ‖A‖ := by
     unfold doubledHamiltonian
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
@@ -267,7 +267,7 @@ theorem norm_pairSwapOp_conj_pairedDoubled_sub_le
   intro pr p F
   simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
     ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
-    (Matrix.l2_opNorm_reindex_equiv p
+    (Matrix.l2_opNorm_reindex p p
       (Matrix.reindex pr pr (ManyBody.pairSwapOp R) * doubledHamiltonian A *
         (Matrix.reindex pr pr (ManyBody.pairSwapOp R))ᴴ - doubledHamiltonian A)).trans_le
       (EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le R A)
@@ -429,40 +429,25 @@ theorem _root_.ManyBody.SquareInteraction.exists_swapped_doubled_planeInteractio
         (fun i : SquareLatticeSiteOrEdge L L ↦ Matrix.reindex e e (B i)) 0 :=
     congrArg (fun f ↦ Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) f 0)
       (funext hg₀_term)
-  refine ⟨{ term := Function.extend (ManyBody.rectangleSupport (width := L) (height := L))
-              g₀.term 0
-            mem := fun X ↦ ?_ }, fun X ↦ ?_, fun X ↦ ?_, hext, ?_⟩
-  · by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
-    · obtain ⟨i, rfl⟩ := hx
-      rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      exact g₀.mem i
-    · rw [Function.extend_apply' _ _ _ hx]
-      exact zero_mem _
-  · dsimp only
+  have hinj := ManyBody.rectangleSupport_injective L L
+  have hcases (P : ∀ X : ManyBody.AdmissibleSupport (ManyBody.rectangularDomain L L) 1,
+      Matrix (↥(ManyBody.rectangularDomain L L) → Fin (q * q)) _ ℂ → Prop)
+      (h₁ : ∀ i, P (ManyBody.rectangleSupport i) (g₀.term i)) (h₀ : ∀ X, P X 0) X :
+      P X (Function.extend ManyBody.rectangleSupport g₀.term 0 X) := by
     by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
     · obtain ⟨i, rfl⟩ := hx
-      rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      exact hg₀H i
-    · rw [Function.extend_apply' _ _ _ hx]
-      exact Matrix.isHermitian_zero
-  · dsimp only
-    by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
-    · obtain ⟨i, rfl⟩ := hx
-      rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      exact hg₀n i
-    · rw [Function.extend_apply' _ _ _ hx]
-      simpa only [Pi.zero_apply, norm_zero] using mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hJ
-  · have hsum : (∑ i : SquareLatticeSiteOrEdge L L, g₀.term i) =
-        ∑ X : ManyBody.AdmissibleSupport (ManyBody.rectangularDomain L L) 1,
-          Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) g₀.term 0 X :=
-      Finset.sum_of_injOn (ManyBody.rectangleSupport (width := L) (height := L))
-        (ManyBody.rectangleSupport_injective L L).injOn (fun _ _ ↦ Finset.mem_univ _)
-        (fun X _ hX ↦ Function.extend_apply' _ _ _ (by simpa using hX))
-        (fun i _ ↦ ((ManyBody.rectangleSupport_injective L L).extend_apply g₀.term 0 i).symm)
-    change (∑ X, Function.extend (ManyBody.rectangleSupport (width := L) (height := L))
-        g₀.term 0 X) = _
-    rw [← hsum]
-    exact hg₀sum
+      exact (hinj.extend_apply g₀.term 0 i).symm ▸ h₁ i
+    · exact (Function.extend_apply' _ _ _ hx).symm ▸ h₀ X
+  refine ⟨{ term := Function.extend ManyBody.rectangleSupport g₀.term 0
+            mem := hcases (fun X M ↦ M ∈ ManyBody.supportedOperators _ X.val)
+              g₀.mem fun _ ↦ zero_mem _ },
+    hcases (fun _ M ↦ M.IsHermitian) hg₀H fun _ ↦ Matrix.isHermitian_zero,
+    hcases (fun _ M ↦ ‖M‖ ≤ 2 * J) hg₀n fun _ ↦ by rw [norm_zero]; positivity, hext, ?_⟩
+  have hsum : ∑ i, g₀.term i = ∑ X, Function.extend ManyBody.rectangleSupport g₀.term 0 X :=
+    Finset.sum_of_injOn ManyBody.rectangleSupport hinj.injOn (fun _ _ ↦ Finset.mem_univ _)
+      (fun X _ hX ↦ Function.extend_apply' _ _ _ (by simpa using hX))
+      fun i _ ↦ (hinj.extend_apply g₀.term 0 i).symm
+  exact hsum.symm.trans hg₀sum
 
 end TNLean.PEPS.Approximation
 end

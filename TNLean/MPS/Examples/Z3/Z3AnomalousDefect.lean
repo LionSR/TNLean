@@ -158,7 +158,7 @@ theorem defectMPS_eq_blockDiagonal (a : Fin 3 × Fin 3) :
         defectBond.symm := by
   change complexOfEisenstein ((Matrix.blockDiagonal' fun k => summandEis k a).submatrix
     defectBond.symm defectBond.symm) = _
-  rw [complexOfEisenstein_submatrix, complexOfEisenstein_blockDiagonal']
+  rw [complexOfEisenstein, Matrix.complexOfRing_submatrix, Matrix.complexOfRing_blockDiagonal']
   congr 2
   funext k
   exact (summandMPS_eq k a).symm

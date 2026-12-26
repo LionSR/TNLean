@@ -1,14 +1,25 @@
-\subsection{Exact Periodic Gap in the One-Species, Zero-Phase Model}
+\subsection{Exact Periodic Gap in the One-Species Model}
 \label{sec:pvbs_periodic_gap}
 
-For positive real hopping $\mu$, the zero-phase one-particle dispersion in
-\cite[Section~II, after equation~(8)]{BachmannNachtergaele2012PVBS} is
-$1-2\mu\cos(k)/(1+\mu^2)$, whereas the general multi-species thermodynamic
-gap formula stated there is a conjecture. As recorded
-in~\cite{gap:bn12_pvbs_periodic_gap}, the finite-ring lower bound below proves
-the one-species zero-phase specialization by an explicit operator decomposition,
-and its exact finite-ring attainment follows at $\theta=0$ from the
-complex-phase resonance Theorem~\ref{thm:pvbs_complex_periodic_exactness} below.
+For one species with parameter $q=\mu e^{\mathrm{i}\theta}$, the periodic
+model of \cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}
+has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$. Its minimum over $k$ bounds the
+gap of every finite
+ring from below; it is attained on finite rings at phase
+resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
+
+\begin{tntensors}
+    \tndeclare{A,M}{mps, gray}
+    \tndeclare{X}{matrix, orange}
+    \tndeclare{\psi,W,f,\Psi,\Psi^{\mathrm L}}{state, gray}
+    \tndeclare{V,g}{state, blue}
+    \tndeclare{s,t}{state, orange}                              % two or three particles side by side
+    \tndeclare{h}{gate, green, wide=2}                          % an interaction term, above the two sites on which it acts
+    \tndeclare{\iota_i}{gate, taper-up, yellow}                 % the levels 0 and i in a site with levels 0,...,n
+    \tndeclare{n_i}{gate, blue}                                 % the number of particles of species i at a site
+    \tndeclare{P_{\mathcal G_{K+\ell}},P_{\mathcal G_{\ell+1}}}{gate, red}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % consecutive sites of a chain
+\end{tntensors}
 
 \begin{lemma}[Cyclic site and window permutations]
     \label{lem:pvbs_cyclic_geometry}
@@ -25,114 +36,15 @@ complex-phase resonance Theorem~\ref{thm:pvbs_complex_periodic_exactness} below.
     of an extracted window exchanges the corresponding physical sites
     when that window is inserted back into the configuration.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Passing addition across the equivalence between finite site indices and
-    the cyclic group gives the successor formulas, and expressing each
-    transposition as two function updates that commute with window insertion
-    gives the exchange identity.
+\begin{proof}\leanok
+    In cyclic-group coordinates the successor adds one. A transposition is two function updates, which
+    commute with window insertion.
 \end{proof}
 
-\begin{lemma}[Normalized local PVBS projector]
+\begin{lemma}[Normalized two-site PVBS projector]
     \label{lem:pvbs_local_projector}
-    \lean{MPSTensor.parentInteraction_pvbs_two_apply}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_interaction}
-    At real hopping $\mu$, the canonical two-site parent interaction is
-    \begin{align}
-        h_\mu & =|11\rangle\langle11|+
-        \frac{(|01\rangle-\mu|10\rangle)
-            (\langle01|-\mu\langle10|)}{1+\mu^2}.
-        \label{eq:pvbs_normalized_interaction}
-    \end{align}
-    Equivalently, with occupation projections $n_L,n_R$, it is
-    $(\mu^2n_L+n_R-\mu T)/(1+\mu^2)$, where $T$ exchanges $01$ and $10$
-    and annihilates $00$ and $11$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:pvbs_open_parent}
-    The image of the displayed operator is orthogonal to the two-site
-    vacuum-particle space, and subtracting its image from any vector leaves
-    a vector in that space. Uniqueness of orthogonal projection identifies
-    the displayed operator with the parent interaction.
-\end{proof}
-
-\begin{lemma}[Periodic occupation decomposition]
-    \label{thm:pvbs_periodic_occupation}
-    \lean{MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_two_apply,
-        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_decomposition,
-        MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    On every ring of $N\ge2$ sites, the PVBS parent Hamiltonian satisfies
-    \begin{align}
-        H_\mu & =\frac{2\mu}{1+\mu^2}H_1+
-        \frac{(\mu-1)^2}{1+\mu^2}\mathcal N,
-              & \mathcal N|\sigma\rangle  & =
-        \left(\sum_i\sigma_i\right)|\sigma\rangle.
-        \label{eq:pvbs_periodic_number}
-    \end{align}
-    The sum defining $H_\mu$ contains both oriented windows when $N=2$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
-    The difference between $h_\mu$ and $2\mu h_1/(1+\mu^2)$ is the
-    diagonal field $[(\mu^2-\mu)n_L+(1-\mu)n_R]/(1+\mu^2)$.
-    Summing cyclically gives the same total occupation at the left and
-    right ends of the windows, yielding (\ref{eq:pvbs_periodic_number}).
-\end{proof}
-
-\begin{lemma}[Uniform periodic PVBS lower gap bound]
-    \label{thm:pvbs_uniform_lower_gap}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_decomposition,
-        MPSTensor.pvbs_particle_number_ge_norm_sq,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_lower_bound,
-        MPSTensor.pvbs_zero_of_mem_orthogonal_parent_kernel,
-        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs}
-    \leanok
-    \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For $\mu\ge0$, let $c(\mu)=(\mu-1)^2/(1+\mu^2)$.
-    If $v$ has zero vacuum amplitude, then
-    $\langle v,H_\mu v\rangle\ge c(\mu)\|v\|^2$.
-    Consequently, for every $N\ge2$, zero is an eigenvalue of $H_\mu$ and
-    \begin{align}
-        \text{every other eigenvalue of }H_\mu\text{ is at least }c(\mu).
-        \label{eq:pvbs_uniform_norm_gap}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:pvbs_periodic_occupation,thm:pvbs_periodic_parent}
-    Because the critical parent Hamiltonian $H_1$ is positive and every
-    nonvacuum configuration contains at least one particle, any vector $v$
-    with vanishing vacuum coefficient satisfies
-    $\langle v,\mathcal N v\rangle\ge\|v\|^2$, and
-    (\ref{eq:pvbs_periodic_number}) then gives
-    $\langle v,H_\mu v\rangle\ge c(\mu)\|v\|^2$. Since the vacuum lies in
-    $\ker H_\mu$, zero is an eigenvalue and every $v\perp\ker H_\mu$ has zero
-    vacuum amplitude. An eigenvector of a nonzero eigenvalue is orthogonal to
-    the kernel, so its eigenvalue is at least $c(\mu)$.
-\end{proof}
-
-\input{chapter/ch15_examples_pvbs_critical_gap}
-
-\subsection{Complex-Phase Periodic Gap and Exact One-Particle Dispersion}
-\label{sec:pvbs_complex_phase_gap}
-
-Allowing an arbitrary complex parameter $q=\mu e^{\mathrm{i}\theta}$ removes the
-zero-phase restriction in the one-species periodic model of
-\cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}. As
-recorded in~\cite{gap:bn12_pvbs_periodic_gap}, the finite-ring decomposition
-extends verbatim to all complex phases, and the one-particle Fourier dispersion
-establishes exact finite-ring attainment at phase resonance as well as
-asymptotic tightness for every phase.
-
-\begin{lemma}[Complex-phase two-site PVBS projector]
-    \label{lem:pvbs_complex_local_projector}
-    \lean{MPSTensor.parentInteraction_pvbs_complex_two_apply,
-        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}
+    \lean{MPSTensor.parentInteraction_pvbs_two_apply,
+        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_apply}
     \leanok
     \uses{def:pvbs_tensor,def:parent_interaction,def:parent_hamiltonian}
     For every complex parameter $q\in\mathbb C$, the canonical two-site PVBS
@@ -153,88 +65,70 @@ asymptotic tightness for every phase.
         \label{eq:pvbs_complex_ring_term}
     \end{align}
     where $c_q(0)=q$, $c_q(1)=\bar q$, and $\tau_{i,i+1}$ transposes sites $i$
-    and $i+1$ modulo $N$.
+    and $i+1$ modulo $N$. The two-site ground space $\mathcal G_2(q)=\ker h_q$ is spanned by the
+    contractions of two PVBS tensors with arbitrary boundary vectors, so
+    \begin{tnmath}
+        \[ \tn{ h_q & \\ A & A } = 0. \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pvbs_open_parent,lem:pvbs_cyclic_geometry}
-    Write $w$ for the image of $v$ under the right-hand side of
-    (\ref{eq:pvbs_complex_local_projector}). Direct evaluation against the two
-    basis vectors $|00\rangle$ and $|10\rangle+q|01\rangle$ of the two-site
-    ground space shows $w\perp\mathcal G_2(q)$, while the identity
-    $q\bar q=|q|^2$ verifies $(v-w)(0,1)=q(v-w)(1,0)$ and $(v-w)(1,1)=0$, so
-    $v-w\in\mathcal G_2(q)$. Uniqueness of orthogonal projection identifies $w$
-    with $h_qv$. Evaluating $h_q$ on the extracted cyclic window at site $i$
-    and applying the window-swap identity yields (\ref{eq:pvbs_complex_ring_term}).
+    Let $w$ be the right side of (\ref{eq:pvbs_complex_local_projector}) applied to $v$. It is orthogonal
+    to $|00\rangle$ and $|10\rangle+q|01\rangle$, which span $\mathcal G_2(q)$, and
+    $(v-w)(0,1)=q(v-w)(1,0)$, $(v-w)(1,1)=0$ put $v-w$ in $\mathcal G_2(q)$. So $w=h_qv$; on the window at
+    site $i$ this is (\ref{eq:pvbs_complex_ring_term}).
 \end{proof}
 
-\begin{lemma}[Complex-phase periodic occupation decomposition]
-    \label{lem:pvbs_complex_periodic_decomposition}
-    \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}
+\begin{lemma}[Periodic occupation decomposition]
+    \label{thm:pvbs_periodic_occupation}
+    \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For every nonzero complex parameter $q\in\mathbb C$ with modulus
-    $\mu=|q|>0$ and unit-modulus phase $q_0=q/|q|$, and every ring of length
-    $N\ge2$, the periodic PVBS parent Hamiltonian satisfies
+    Let $\mu\in\mathbb R$ and $|u|=1$. On every ring of $N\ge2$ sites, the
+    PVBS parent Hamiltonian satisfies
     \begin{align}
-        H_q & =\frac{2\mu}{1+\mu^2}H_{q_0}+
+        H_{\mu u} & =\frac{2\mu}{1+\mu^2}H_u+
         \frac{(\mu-1)^2}{1+\mu^2}\mathcal N,
-        \label{eq:pvbs_complex_periodic_decomp}
+                  & \mathcal N|\sigma\rangle  & =
+        \left(\sum_i\sigma_i\right)|\sigma\rangle.
+        \label{eq:pvbs_periodic_number}
     \end{align}
-    where $\mathcal N|\sigma\rangle=(\sum_{i=0}^{N-1}\sigma_i)|\sigma\rangle$
-    is the particle-number operator.
+    Every $q\in\mathbb C$ is of this form with $\mu=|q|$. The sum defining
+    $H_q$ contains both oriented windows when $N=2$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
-    At every bond $i$, (\ref{eq:pvbs_complex_ring_term}) gives identical
-    off-diagonal hopping terms in $h_{q,i}$ and
-    $\frac{2\mu}{1+\mu^2}h_{q_0,i}$ since
-    $q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{q_0}{2}$ and
-    $\bar q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{\bar q_0}{2}$. The diagonal
-    difference is
-    \begin{align}
-        (h_{q,i}-\tfrac{2\mu}{1+\mu^2}h_{q_0,i})v(\sigma)
-         & =\left(\frac{\mu^2-\mu}{1+\mu^2}\sigma_i
-        +\frac{1-\mu}{1+\mu^2}\sigma_{i+1}\right)v(\sigma).
-        \label{eq:pvbs_complex_bond_diff}
-    \end{align}
-    Summing (\ref{eq:pvbs_complex_bond_diff}) over $i\in\{0,\ldots,N-1\}$ and
-    reindexing $\sum_i\sigma_{i+1}=\sum_i\sigma_i$ by cyclic shift yields
-    (\ref{eq:pvbs_complex_periodic_decomp}).
+    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
+    By~(\ref{eq:pvbs_complex_ring_term}) the hopping terms of $h_{\mu u,i}$
+    and $\frac{2\mu}{1+\mu^2}h_{u,i}$ agree, and the diagonal terms differ by
+    $[(\mu^2-\mu)\sigma_i+(1-\mu)\sigma_{i+1}]/(1+\mu^2)$. Summing over the
+    ring, $\sum_i\sigma_{i+1}=\sum_i\sigma_i$
+    gives~(\ref{eq:pvbs_periodic_number}).
 \end{proof}
 
-\begin{theorem}[Uniform complex-phase periodic PVBS gap bound]
+\begin{theorem}[Uniform periodic PVBS gap bound]
     \label{thm:pvbs_complex_uniform_gap}
-    \lean{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex}
+    \lean{MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_decomposition,
+        MPSTensor.pvbs_particle_number_ge_norm_sq,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_energy_lower_bound,
+        MPSTensor.pvbs_zero_of_mem_orthogonal_parent_kernel,
+        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian}
-    For every complex parameter $q\in\mathbb C$ and every ring length $N\ge2$,
-    zero is an eigenvalue of $H_q$ and every nonzero eigenvalue of $H_q$ is at
-    least
+    For $q\in\mathbb C$ let $c(|q|)=(|q|-1)^2/(1+|q|^2)$. On every ring of
+    $N\ge2$ sites, a vector $v$ with zero vacuum amplitude satisfies
     \begin{align}
-        c(|q|) & =\frac{(|q|-1)^2}{1+|q|^2}.
+        \langle v,H_qv\rangle & \ge c(|q|)\,\|v\|^2.
         \label{eq:pvbs_complex_gap_bound}
     \end{align}
+    Consequently zero is an eigenvalue of $H_q$ and every nonzero eigenvalue
+    of $H_q$ is at least $c(|q|)$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_complex_periodic_decomposition,lem:pvbs_complex_local_projector,thm:pvbs_uniform_lower_gap,lem:pvbs_cyclic_geometry}
-    Because the vacuum lies in $\ker H_q$, zero is an eigenvalue and every
-    vector $v\perp\ker H_q$ has zero vacuum amplitude, so
-    $\langle v,\mathcal N v\rangle\ge\|v\|^2$. At $q=0$, summing
-    (\ref{eq:pvbs_complex_ring_term}) gives $H_0=\mathcal N$ and
-    $c(0)=1$, establishing the bound. For $q\ne0$, the unit-modulus parent
-    Hamiltonian $H_{q_0}$ is positive semidefinite and
-    (\ref{eq:pvbs_complex_periodic_decomp}) gives
-    \begin{align}
-        \langle v,H_qv\rangle
-         & =\frac{2|q|}{1+|q|^2}\langle v,H_{q_0}v\rangle
-        +c(|q|)\langle v,\mathcal Nv\rangle
-        \ge c(|q|)\|v\|^2
-        \label{eq:pvbs_complex_quadratic_lower}
-    \end{align}
-    for all $v\perp\ker H_q$, yielding (\ref{eq:pvbs_complex_gap_bound}).
+\begin{proof}\leanok
+    \uses{thm:pvbs_periodic_occupation,thm:pvbs_periodic_parent}
+    Without vacuum amplitude $\langle v,\mathcal Nv\rangle\ge\|v\|^2$, so
+    (\ref{eq:pvbs_periodic_number}) with $\mu=|q|$ and $H_u\ge0$ gives~(\ref{eq:pvbs_complex_gap_bound}).
+    The vacuum lies in $\ker H_q$, so eigenvectors of nonzero eigenvalues have no vacuum amplitude.
 \end{proof}
 
 \begin{definition}[Periodic one-particle dispersion and Fourier modes]
@@ -248,16 +142,18 @@ asymptotic tightness for every phase.
     \begin{align}
         \varepsilon_N(\mu,\theta;m) & =1-\frac{2\mu}{1+\mu^2}
         \cos\!\left(\frac{2\pi m}{N}+\theta\right),
-        \label{eq:pvbs_periodic_dispersion}                   \\
-        \psi_{N,m}                  & =\sum_{j=0}^{N-1}
-        e^{-\mathrm{i}(2\pi m/N)j}|0\cdots1_j\cdots0\rangle,
-        \label{eq:pvbs_periodic_fourier_mode}
+        \notag
     \end{align}
+    \begin{tnmath}
+    \[ \psi_{N,m} = \sum_{j=0}^{N-1} e^{-\mathrm{i}(2\pi m/N)j}\;
+                \tn{ |0\rangle : up & \cdots & |0\rangle : up & |1\rangle : up & |0\rangle : up & \cdots & |0\rangle : up \\
+                    j : brace, below \on (1,1)..(3,1) \\ N-1-j : brace, below \on (5,1)..(7,1) }, \]
+    \end{tnmath}
     and set $\varepsilon_N^{\min}(\mu,\theta)=\min_{0\le m<N}\varepsilon_N(\mu,\theta;m)$
     for $N\ge1$ (with $\varepsilon_0^{\min}(\mu,\theta)=0$).
 \end{definition}
 
-\begin{lemma}[Exact complex-phase periodic one-particle dispersion]
+\begin{lemma}[Exact periodic one-particle dispersion]
     \label{lem:pvbs_complex_one_particle_fourier}
     \lean{MPSTensor.pvbsFourierMode_ne_zero,
         MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon,
@@ -279,36 +175,29 @@ asymptotic tightness for every phase.
         \label{eq:pvbs_complex_fourier_eigen}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
-    On a configuration with a single particle at site $j$, only the bonds
-    $(j,j+1)$ and $(j-1,j)$ are nonzero in (\ref{eq:pvbs_complex_ring_term}),
-    giving $(|q|^2f_j-\bar q f_{j+1})/(1+|q|^2)+(f_j-qf_{j-1})/(1+|q|^2)$,
-    which simplifies to (\ref{eq:pvbs_complex_one_particle_action}). On
-    configurations outside the one-particle sector every swapped configuration
-    also lies outside that sector, so all terms vanish. The mode $\psi_{N,m}$
-    has amplitude $1$ at site $0$ and is therefore nonzero. With
-    $f_j=e^{-\mathrm{i}(2\pi m/N)j}$, periodicity of the exponential gives
-    $f_{j\pm1}=e^{\mp\mathrm{i}2\pi m/N}f_j$, whence
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector,lem:pvbs_cyclic_geometry}
+    At a particle at site $j$, only the bonds $(j,j+1)$ and $(j-1,j)$ contribute to
+    (\ref{eq:pvbs_complex_ring_term}), with
+    $(|q|^2f_j-\bar q f_{j+1})/(1+|q|^2)+(f_j-qf_{j-1})/(1+|q|^2)$, and no swap leaves the one-particle
+    sector. For $f_j=e^{-\mathrm{i}(2\pi m/N)j}$, $f_{j\pm1}=e^{\mp\mathrm{i}2\pi m/N}f_j$ and
     \begin{align}
         \bar q e^{-\mathrm{i}2\pi m/N}+q e^{\mathrm{i}2\pi m/N}
          & =\mu\left(e^{-\mathrm{i}(2\pi m/N+\theta)}
         +e^{\mathrm{i}(2\pi m/N+\theta)}\right)
-        =2\mu\cos\!\left(\frac{2\pi m}{N}+\theta\right),
-        \label{eq:pvbs_complex_fourier_cos}
+        =2\mu\cos\!\left(\frac{2\pi m}{N}+\theta\right).
+        \notag
     \end{align}
-    yielding (\ref{eq:pvbs_complex_fourier_eigen}).
 \end{proof}
 
 \begin{theorem}[Phase-resonance sharpness and asymptotic tightness]
     \label{thm:pvbs_complex_periodic_exactness}
     \lean{MPSTensor.exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact_of_phase_pow_eq_one,
         MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact,
         MPSTensor.pvbsPeriodicMinDispersion_bounds,
         MPSTensor.tendsto_pvbsPeriodicMinDispersion,
-        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_eventual_gap_le}
     \leanok
     \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
     Let $\mu\ge0$ and $\theta\in\mathbb R$.
@@ -332,42 +221,44 @@ asymptotic tightness for every phase.
               sufficiently large rings satisfies $\gamma\le c(|q|)$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pvbs_complex_uniform_gap,lem:pvbs_complex_one_particle_fourier}
-    When $e^{\mathrm{i}N\theta}=1$, we have $N\theta=2\pi k$ for some
-    $k\in\mathbb Z$. Choosing $m\in\{0,\ldots,N-1\}$ with $m\equiv-k\pmod N$
-    makes $2\pi m/N+\theta$ an integer multiple of $2\pi$, so
-    $\varepsilon_N(\mu,\theta;m)=1-2\mu/(1+\mu^2)=c(\mu)$. When
-    $q\ne0$, $|q|\ne1$, and $(q/|q|)^N=1$, this supplies a positive eigenvalue
-    $c(|q|)$ by Lemma~\ref{lem:pvbs_complex_one_particle_fourier}, matching
-    Theorem~\ref{thm:pvbs_complex_uniform_gap}; specializing to $q=\mu>0$
-    ($\mu\ne1$) satisfies $(q/|q|)^N=1^N=1$ at every $N\ge2$.
+    If $N\theta=2\pi k$ with $k\in\mathbb Z$, then $m\equiv-k\pmod N$ gives $2\pi m/N+\theta\in2\pi\mathbb Z$
+    and $\varepsilon_N(\mu,\theta;m)=1-2\mu/(1+\mu^2)=c(\mu)$. By
+    Lemma~\ref{lem:pvbs_complex_one_particle_fourier} this eigenvalue attains the bound of
+    Theorem~\ref{thm:pvbs_complex_uniform_gap}.
 
-    For arbitrary $\theta\in\mathbb R$ and $N\ge1$, the lower bound in
-    (\ref{eq:pvbs_periodic_min_sandwich}) follows from $\cos\le1$. For the
-    upper bound, set $k=\operatorname{round}(-N\theta/(2\pi))$ and pick
-    $m\in\{0,\ldots,N-1\}$ with $m\equiv k\pmod N$; then
-    $|2\pi k/N+\theta|\le\pi/N$, so
-    $\cos(2\pi m/N+\theta)=\cos(|2\pi k/N+\theta|)\ge\cos(\pi/N)$, proving
-    (\ref{eq:pvbs_periodic_min_sandwich}). As $N\to\infty$,
-    $\cos(\pi/N)\to1$, so the squeeze theorem gives
-    $\varepsilon_N^{\min}(\mu,\theta)\to c(\mu)$. Finally, for $|q|\ne1$ we
-    have $c(|q|)>0$, so every periodic Fourier mode has positive energy and
-    bounds any eventual uniform gap constant $\gamma$ by
-    $\gamma\le\varepsilon_N^{\min}(|q|,\arg q)$; taking $N\to\infty$ yields
-    $\gamma\le c(|q|)$.
+    In (\ref{eq:pvbs_periodic_min_sandwich}) the lower bound is $\cos\le1$. For the upper one, let
+    $m\equiv\operatorname{round}(-N\theta/(2\pi))\pmod N$: modulo $2\pi$ the angle lies in
+    $[-\pi/N,\pi/N]$, and $\cos(\pi/N)\to1$. For $|q|\ne1$ all Fourier modes have positive energy, so
+    $\gamma\le\varepsilon_N^{\min}(|q|,\arg q)\to c(|q|)$.
+\end{proof}
+
+\begin{theorem}[No uniform critical periodic gap]
+    \label{thm:pvbs_critical_gaplessness}
+    \lean{MPSTensor.exists_pvbsPeriodicDispersion_one_pos_le,
+        MPSTensor.not_exists_eventual_uniform_gap_pvbs_critical}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian,def:pvbs_periodic_fourier_dispersion}
+    Let $|q|=1$. For every $N\ge2$ some mode has
+    $0<\varepsilon_N(1,\arg q;m)\le1-\cos(2\pi/N)$. Hence there are no
+    $\delta>0$ and $N_0$ such that, on every ring of length
+    $N\ge\max\{N_0,1\}$, every nonzero eigenvalue of $H_q$ is at least
+    $\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_complex_one_particle_fourier}
+    Modulo $2\pi$, one of the angles $2\pi m/N+\arg q$ lies in $(0,2\pi/N]\subseteq(0,\pi]$, where the
+    cosine decreases. Its energy is an eigenvalue by
+    Lemma~\ref{lem:pvbs_complex_one_particle_fourier}, and $1-\cos(2\pi/N)\to0$.
 \end{proof}
 
 \subsection{Open-Chain One-Particle Exact Spectrum}
 \label{sec:pvbs_open_one_particle_spectrum}
 
-On the open chain of $N\ge2$ sites, the one-particle restriction of the
-canonical parent Hamiltonian is completely solvable by an explicit bidiagonal
-factorization and a diagonal phase gauge that removes $\arg q$. As recorded
-in~\cite{gap:bn12_pvbs_periodic_gap}, this yields the exact one-particle
-Dirichlet spectrum and gap, while the full multi-particle open-chain uniform
-gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
+For one particle on the open chain of $N\ge2$ sites, the parent Hamiltonian
+is a product of bidiagonal matrices, and a diagonal phase matrix removes
+$\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Open-chain factor, phase gauge, and Dirichlet Toeplitz matrix]
     \label{def:pvbs_open_one_particle_operators}
@@ -384,14 +275,14 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
     \begin{align}
         (B_q)_{i,j} & =\frac{\delta_{j,i+1}-q\delta_{j,i}}
         {\sqrt{1+|q|^2}},
-        \label{eq:pvbs_open_factor}                        \\
+        \notag                        \\
         U_\theta    & =\operatorname{diag}
         \bigl(e^{\mathrm{i}j\theta}\bigr)_{0\le j<M},
-        \label{eq:pvbs_phase_gauge}                        \\
+        \notag                        \\
         (T_{\mathrm{Dir}}(\mu))_{i,k}
                     & =\delta_{i,k}
         -\frac{\mu}{1+\mu^2}(\delta_{k,i+1}+\delta_{i,k+1}).
-        \label{eq:pvbs_dirichlet_toeplitz}
+        \notag
     \end{align}
     For $m,i\in\{0,\ldots,N-2\}$, define the Dirichlet dispersion and
     standing-wave sine vector by
@@ -399,9 +290,9 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
         \varepsilon_N^{\mathrm{open}}(\mu;m)
                   & =1-\frac{2\mu}{1+\mu^2}
         \cos\!\left(\frac{\pi(m+1)}{N}\right),
-        \label{eq:pvbs_open_dispersion}                          \\
+        \notag                          \\
         s^{(m)}_i & =\sin\!\left(\frac{\pi(m+1)(i+1)}{N}\right).
-        \label{eq:pvbs_dirichlet_sine}
+        \notag
     \end{align}
 \end{definition}
 
@@ -434,29 +325,18 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
               $T_{\mathrm{Dir}}(\mu)s^{(m)}=\varepsilon_N^{\mathrm{open}}(\mu;m)s^{(m)}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_complex_local_projector}
-    Unitarity of $U_\theta$ follows directly from
-    $e^{-\mathrm{i}j\theta}e^{\mathrm{i}j\theta}=1$. Each nonwrapping bond
-    $(i,i+1)$ of $H^{\mathrm{open}}_{q,N}$ coincides with the periodic bond
-    term (\ref{eq:pvbs_complex_ring_term}) at $i$ and matches the $(j,k)$ entry
-    of $(B_q^\dagger)_{j,i}(B_q)_{i,k}$ on one-particle states while vanishing
-    outside the one-particle sector, giving
-    (\ref{eq:pvbs_open_one_particle_factorization}). Computing
-    $(B_qB_q^\dagger)_{i,k}$ yields $1$ for $i=k$, $-\bar q/(1+\mu^2)$ for
-    $k=i+1$, $-q/(1+\mu^2)$ for $i=k+1$, and $0$ otherwise; multiplying on the
-    left by $e^{-\mathrm{i}i\theta}$ and on the right by $e^{\mathrm{i}k\theta}$
-    cancels the off-diagonal phases, proving (\ref{eq:pvbs_open_gauge_equiv}).
-    Finally, at every row $i\in\{0,\ldots,N-2\}$, the boundary values
-    $\sin 0=\sin(\pi(m+1))=0$ supply the missing endpoint terms so that
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector}
+    On one-particle states the bond term (\ref{eq:pvbs_complex_ring_term}) at $i$ has the entries
+    $(B_q^\dagger)_{j,i}(B_q)_{i,k}$, which gives (\ref{eq:pvbs_open_one_particle_factorization}). The
+    nonzero entries of $B_qB_q^\dagger$ are $1$ for $i=k$, $-\bar q/(1+\mu^2)$ for $k=i+1$ and
+    $-q/(1+\mu^2)$ for $i=k+1$; the diagonal unitary $U_\theta$ cancels the phases. As
+    $\sin 0=\sin(\pi(m+1))=0$, the sine addition formulas give at every row
     \begin{align}
         s^{(m)}_{i+1}+s^{(m)}_{i-1}
-         & =2\cos\!\left(\frac{\pi(m+1)}{N}\right)s^{(m)}_i
-        \label{eq:pvbs_dirichlet_sine_recurrence}
+         & =2\cos\!\left(\frac{\pi(m+1)}{N}\right)s^{(m)}_i.
+        \notag
     \end{align}
-    by the sine addition formulas, giving the eigenvalue
-    $\varepsilon_N^{\mathrm{open}}(\mu;m)$.
 \end{proof}
 
 \begin{theorem}[Complete open-chain one-particle spectrum and exact gap]
@@ -500,61 +380,33 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
               $\lim_{N\to\infty}\Delta_N^{\mathrm{open},1}(q)=c(|q|)$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_open_one_particle_factorization}
-    For $m\in\{0,\ldots,N-2\}$, $0<\pi(m+1)/N<\pi$, so
-    $s^{(m)}_0=\sin(\pi(m+1)/N)>0$ and the eigenvalues
-    $\varepsilon_N^{\mathrm{open}}(1;m)=1-\cos(\pi(m+1)/N)$ of the Hermitian
-    matrix $T_{\mathrm{Dir}}(1)$ are strictly increasing in $m$. Hence the
-    vectors $s^{(m)}$ are nonzero and pairwise orthogonal. By unitarity of
-    $U_{\arg q}$ and (\ref{eq:pvbs_open_gauge_equiv}), the $N-1$ vectors
-    $u_m=U_{\arg q}s^{(m)}$ form a nonzero orthogonal eigenbasis of the
-    Hermitian matrix $B_qB_q^\dagger$ with eigenvalues
-    $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$, establishing the first claim.
-
-    Setting $v_m=B_q^\dagger u_m$ yields
-    $(B_q^\dagger B_q)v_m=\varepsilon_N^{\mathrm{open}}(|q|;m)v_m$ and
-    $\langle v_{m_1},v_{m_2}\rangle=\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle$,
-    so the $N-1$ vectors $v_m$ are nonzero and pairwise orthogonal. The
-    geometric boundary vector $g_j=q^j$ satisfies $g_0=1$, $B_qg=0$, and
-    $\langle g,v_m\rangle=\langle B_qg,u_m\rangle=0$. Together,
-    $\{g,v_0,\ldots,v_{N-2}\}$ is an orthogonal eigenbasis of the $N\times N$
-    Hermitian matrix $B_q^\dagger B_q$, characterizing its spectrum, and
-    (\ref{eq:pvbs_open_one_particle_factorization}) gives
-    (\ref{eq:pvbs_open_mode_eigen}). Because $\cos$ decreases on $[0,\pi]$, the
-    smallest positive eigenvalue is attained at $m=0$, giving
-    (\ref{eq:pvbs_open_one_particle_gap}) and the upper bound on any gap of
-    $H^{\mathrm{open}}_{q,N}$. Since $\cos(\pi/N)<1$ for $N\ge2$ and
-    $c(|q|)=1-2|q|/(1+|q|^2)$, we have $c(|q|)<\Delta_N^{\mathrm{open},1}(q)$
-    whenever $q\ne0$, and $\cos(\pi/N)\to1$ gives the limit as $N\to\infty$.
+    The $s^{(m)}$, nonzero as $s^{(m)}_0=\sin(\pi(m+1)/N)>0$, are eigenvectors of the Hermitian matrix
+    $T_{\mathrm{Dir}}(1)$ for distinct eigenvalues. So by (\ref{eq:pvbs_open_gauge_equiv}) the $u_m=U_{\arg q}s^{(m)}$ are
+    an orthogonal eigenbasis of $B_qB_q^\dagger$ with eigenvalues $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$. For
+    $v_m=B_q^\dagger u_m$,
+    \begin{align*}
+        (B_q^\dagger B_q)v_m               & =\varepsilon_N^{\mathrm{open}}(|q|;m)v_m, \\
+        \langle v_{m_1},v_{m_2}\rangle & =\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle,
+    \end{align*}
+    so the $v_m$ and $g_j=q^j$, for which $B_qg=0$, are an orthogonal eigenbasis of $B_q^\dagger B_q$, and
+    (\ref{eq:pvbs_open_one_particle_factorization}) gives (\ref{eq:pvbs_open_mode_eigen}). The least positive
+    eigenvalue, at $m=0$, is (\ref{eq:pvbs_open_one_particle_gap}) and bounds any gap of
+    $H^{\mathrm{open}}_{q,N}$. For~(4), $\cos(\pi/N)<1$ tends to $1$, and $c(|q|)=1-2|q|/(1+|q|^2)$.
 \end{proof}
 
 \subsection{Uniform Multi-Particle Open-Chain Spectral Gap}
 \label{sec:pvbs_open_chain_gap}
 
-On the full $2^N$-dimensional multi-particle Hilbert space of the open chain,
-the one-species PVBS parent Hamiltonian $H^{\mathrm{open}}_{q,N}$ has a uniform
-positive spectral gap across all particle-number sectors whenever $|q|\ne1$,
-closing the one-species open-chain multi-particle gap of
-\cite[Section~II]{BachmannNachtergaele2012PVBS}; the general multi-species
-open-chain and periodic uniform spectral gaps and phase-diagram dichotomies are
-established in Subsections~\ref{sec:pvbs_multi_open_gap}
-and~\ref{sec:pvbs_multi_periodic_gap} below; Subsection~\ref{sec:pvbs_multi_open_edge_refutation}
-refutes the conjectured open-chain exact gap value for every $n\ge2$, while
-Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} establishes the exact
-periodic-ring thermodynamic gap value for every $n\ge1$ together with its sharp
-$N=n+1$ finite-ring obstruction, completing~\cite{gap:bn12_pvbs_periodic_gap}.
-At $q=0$ the Hamiltonian is diagonal with exact gap~$1$; for nonzero~$q$,
-spatial site reversal conjugates $H^{\mathrm{open}}_{q,N}$ to
-$H^{\mathrm{open}}_{q^{-1},N}$; and specializing the general multi-species
-open-chain phase-diagram dichotomy (Theorem~\ref{thm:pvbs_multi_open_uniform_gap})
-to $n=1$ via Lemma~\ref{lem:pvbs_multi_local_and_conservation} yields the
-complete one-species uniform open-chain gap characterization $|q|\ne1$.
+With any number of particles, the open chain of one
+species~\cite[Section~II]{BachmannNachtergaele2012PVBS} has a
+uniform gap if and only if $|q|\ne1$~\cite{gap:bn12_pvbs_periodic_gap}. This is the case $n=1$ of
+Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
 
 \begin{lemma}[Open-chain local terms and exact gap at $q=0$]
     \label{lem:pvbs_open_zero_gap}
-    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply,
+    \lean{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_apply,
         MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply,
         MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero,
         MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact}
@@ -579,24 +431,12 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
               and its exact spectral gap above~$0$ is~$1$ for every $N\ge2$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_complex_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
-    Each nonwrapping bond term agrees with the periodic bond formula
-    (\ref{eq:pvbs_complex_ring_term}) at $i<N-1$, giving
-    (\ref{eq:pvbs_open_chain_term}). Setting $q=0$ reduces each bond term to
-    multiplication by $\sigma_{i+1}$, so summing over $0\le i\le N-2$ gives
-    $(H^{\mathrm{open}}_{0,N}v)(\sigma)=(\sum_{i=0}^{N-2}\sigma_{i+1})v(\sigma)$.
-    By Lemma~\ref{thm:pvbs_open_parent}, $\dim\ker H^{\mathrm{open}}_{0,N}=2$,
-    so the ground space is nonzero. If $\sigma_{i+1}=0$ for every
-    $0\le i\le N-2$, then the basis vector $|\sigma\rangle$ lies in
-    $\ker H^{\mathrm{open}}_{0,N}$, so every $v\perp\ker H^{\mathrm{open}}_{0,N}$
-    satisfies $v(\sigma)=0$. Every remaining configuration has
-    $\sum_{i=0}^{N-2}\sigma_{i+1}\ge1$, yielding
-    $\langle v,H^{\mathrm{open}}_{0,N}v\rangle\ge\|v\|^2$ on
-    $(\ker H^{\mathrm{open}}_{0,N})^\perp$. Matching upper tightness
-    $\gamma\le1$ follows from
-    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} at $q=0$.
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
+    The open bond terms are the periodic ones (\ref{eq:pvbs_complex_ring_term}) with $i<N-1$. At $q=0$
+    the Hamiltonian is diagonal with integer entries $\sum_{i=0}^{N-2}\sigma_{i+1}\ge0$ and a nonzero
+    kernel (Lemma~\ref{thm:pvbs_open_parent}), so its gap is at least $1$, and at most $1$ by
+    Theorem~\ref{thm:pvbs_open_one_particle_spectrum}.
 \end{proof}
 
 \begin{lemma}[Spatial reversal duality on the open chain]
@@ -619,27 +459,20 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
     spectral gap $\gamma$ above~$0$ if and only if $H^{\mathrm{open}}_{q^{-1},N}$
     does.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_open_zero_gap,thm:pvbs_open_parent}
-    Reindexing the bond sum by $i\mapsto j=N-2-i$ sends the ordered bond
-    $(i,i+1)$ under site reversal to $(j+1,j)$. Comparing
-    (\ref{eq:pvbs_open_chain_term}) at parameter~$q$ on $(i,i+1)$ with the
-    reversed configuration against parameter~$q^{-1}$ on $(j,j+1)$ reduces to
-    the four binary cases for $(\sigma_j,\sigma_{j+1})$, each verified directly
-    from $q\bar q=|q|^2$ and $|q^{-1}|^2=|q|^{-2}$, establishing
-    (\ref{eq:pvbs_open_site_reversal}). Because $U_{\mathrm{rev}}$ is a unitary
-    equivalence, $H^{\mathrm{open}}_{q,N}$ and $H^{\mathrm{open}}_{q^{-1},N}$
-    have identical eigenvalues, and both have two-dimensional kernel by
+    Reversal sends the bond $(i,i+1)$ to $(j+1,j)$ with $j=N-2-i$, and the four cases of
+    (\ref{eq:pvbs_open_chain_term}) on one bond give
+    \begin{tnmath}
+        \[ \tn{ \times & \\ h_q & \\ \times & } = \tn{ h_{q^{-1}} & }. \]
+    \end{tnmath}
+    So the two Hamiltonians are unitarily equivalent; both kernels are two-dimensional by
     Lemma~\ref{thm:pvbs_open_parent}.
 \end{proof}
 
 \begin{theorem}[Uniform multi-particle open-chain gap and phase dichotomy]
     \label{thm:pvbs_open_chain_uniform_gap}
-    \lean{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm,
-        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs,
-        MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one,
-        MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
+    \lean{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
     \leanok
     \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es}
     For every complex parameter $q\in\mathbb C$, there exists $\gamma>0$ such
@@ -648,45 +481,26 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
     above~$0$ across the full multi-particle Hilbert space for every $N\ge2$
     if and only if $|q|\ne1$.
 \end{theorem}
+
 \begin{proof}
     \leanok
     \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_open_uniform_gap}
-    At $n=1$ with bosonic exchange phase $\eta=1$,
-    Lemma~\ref{lem:pvbs_multi_local_and_conservation} identifies the local
-    projector $h_{(q),\eta}$ identically with the canonical two-site parent
-    projector of the one-species PVBS tensor, hence
-    $H^{\mathrm{open}}_{(q),1,N}=H^{\mathrm{open}}_{q,N}$ for every $N$.
-    Specializing Theorem~\ref{thm:pvbs_multi_open_uniform_gap} to $n=1$
-    therefore yields the equivalence immediately, along with the $|q|>1$,
-    $|q|\ne1$, and $|q|=1$ consequences.
+    This is Theorem~\ref{thm:pvbs_multi_open_uniform_gap} for $n=1$ and $\eta=1$, since then
+    $h_{(q),\eta}=h_q$ by Lemma~\ref{lem:pvbs_multi_local_and_conservation}.
 \end{proof}
 
 \subsection{Multi-Species PVBS Model, Ground Space, and Periodic Obstructions}
 \label{sec:pvbs_multi_species}
 
-We now formalize the general $n$-species PVBS model of
-\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} on the local
+The $n$-species PVBS model of
+\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} lives on the local
 space $\mathbb C^{n+1}$ spanned by the vacuum $\ket{0}$ and particle species
 $\ket{1},\ldots,\ket{n}$, with complex hopping parameters
 $\vec q=(q_1,\ldots,q_n)\in\mathbb C^n$ and unitary exchange phases
-$\eta=(\eta_{ij})_{1\le i,j\le n}$. The development establishes the exact
-two-site orthogonal projector, its $n=1$ recovery, conservation of every
-species-number operator $\mathcal N_i$, the exact periodic and open-chain
-one-particle dispersions together with critical gaplessness whenever
-$\exists i,\,|q_i|=1$, the exact $2^n$-dimensional open-chain ground space
-($N\ge n$, $\forall i,\,q_i\ne0$), and two sharp multi-species periodic
-obstructions separating $n\ge2$ from $n=1$: vacuum non-uniqueness on small
-rings $2\le N\le n$ and a bound-pair refutation of the linear-in-$\mathcal N$
-periodic lower bound on rings $N\ge3$. Subsections~\ref{sec:pvbs_multi_open_gap}
-and~\ref{sec:pvbs_multi_periodic_gap} then prove the full general $n$-species
-multi-particle open-chain and periodic uniform spectral gaps, exact periodic
-vacuum uniqueness for all $N>n$, and complete phase-diagram dichotomies;
-Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
-open-chain exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ for every $n\ge2$,
-while Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} proves that the exact
-periodic-ring thermodynamic gap equals this single-particle minimum for every
-$n\ge1$ (alongside a sharp $N=n+1$ zero-vacuum obstruction for $n\ge3$),
-resolving~\cite{gap:bn12_pvbs_periodic_gap}.
+$\eta=(\eta_{ij})_{1\le i,j\le n}$. It differs from one species in two ways: small rings can have
+further ground
+states, and two neighbouring particles can cost less energy than two separate
+ones~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Multi-species PVBS exchange phases, projector, and Hamiltonians]
     \label{def:pvbs_multi_model}
@@ -707,13 +521,13 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     exchange-phase matrix if for all $i,j\in\{1,\ldots,n\}$,
     \begin{align}
         |\eta_{ij}| & =1,
-        \label{eq:pvbs_multi_phase_norm}
+        \notag
         \\
         \eta_{ji}   & =\overline{\eta_{ij}},
-        \label{eq:pvbs_multi_phase_conj}
+        \notag
         \\
         \eta_{ii}   & =1.
-        \label{eq:pvbs_multi_phase_diag}
+        \notag
     \end{align}
     In particular, the bosonic choice $\eta_{ij}=1$ is admissible. Extend
     $\vec q$ and $\eta$ to $\{0,1,\ldots,n\}$ by setting $\tilde q_0=1$,
@@ -724,7 +538,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
          & =\operatorname{span}\bigl\{\ket{0,0}\bigr\}
         +\operatorname{span}\bigl\{\tilde q_b\ket{a,b}
         +\tilde\eta_{ab}\tilde q_a\ket{b,a}:0\le a<b\le n\bigr\},
-        \label{eq:pvbs_multi_two_site_ground}
+        \notag
     \end{align}
     which coincides with
     $\operatorname{span}\{\ket{0,0},\ket{i,0}+q_i\ket{0,i},
@@ -741,11 +555,11 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \begin{align}
         (\mathcal N_i v)(\sigma)
          & =\bigl|\{x:\sigma_x=i\}\bigr|\,v(\sigma),
-        \label{eq:pvbs_multi_species_number}
+        \notag
         \\
         (\mathcal N v)(\sigma)
          & =\bigl|\{x:\sigma_x\ne0\}\bigr|\,v(\sigma).
-        \label{eq:pvbs_multi_total_number}
+        \notag
     \end{align}
 \end{definition}
 
@@ -806,19 +620,16 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               \end{align}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_cyclic_geometry,lem:pvbs_complex_local_projector}
-    Since $h_{\vec q,\eta}$ is the matrix representation of the orthogonal
-    projection onto $(\mathcal G_{\vec q,\eta}^{(2)})^\perp$, it is a positive
-    semidefinite Hermitian projection. Define $w(a,b)=S_{\vec q,\eta}(a,b,v(a,b),v(b,a))$.
-    For $a\ne b$ with $D_{ab}=|\tilde q_a|^2+|\tilde q_b|^2>0$, setting
+\begin{proof}\leanok
+    \uses{lem:pvbs_cyclic_geometry,lem:pvbs_local_projector}
+    Let $w(a,b)=S_{\vec q,\eta}(a,b,v(a,b),v(b,a))$, and for $a\ne b$ with
+    $D_{ab}=|\tilde q_a|^2+|\tilde q_b|^2>0$ let
     \begin{align*}
         \alpha_{ab}
          & =\frac{\overline{\tilde q_b}\,v(a,b)
-            +\tilde\eta_{ba}\overline{\tilde q_a}\,v(b,a)}{D_{ab}}
+            +\tilde\eta_{ba}\overline{\tilde q_a}\,v(b,a)}{D_{ab}}.
     \end{align*}
-    and using $\tilde\eta_{ab}\tilde\eta_{ba}=1$ yields
+    As $\tilde\eta_{ab}\tilde\eta_{ba}=1$,
     \begin{align*}
         v(a,b)-w(a,b)
          & =\alpha_{ab}\tilde q_b,
@@ -826,23 +637,16 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         v(b,a)-w(b,a)
          & =\alpha_{ab}\tilde\eta_{ab}\tilde q_a.
     \end{align*}
-    Hence $w$ is orthogonal to $\ket{0,0}$ and to every pair generator
-    $\tilde q_b\ket{a,b}+\tilde\eta_{ab}\tilde q_a\ket{b,a}$, while
-    $v-w$ decomposes as a linear combination of $\ket{0,0}$ and those pair
-    generators, so $v-w\in\mathcal G_{\vec q,\eta}^{(2)}$. Uniqueness of
-    orthogonal projection gives $h_{\vec q,\eta}v=w$, proving
-    (\ref{eq:pvbs_multi_local_step}).
-
-    Placing $h_{\vec q,\eta}$ along cyclic and open nearest-neighbour windows
-    via Lemma~\ref{lem:pvbs_cyclic_geometry} gives the bond-term formulas.
-    Because a site transposition $\tau_{a,b}$ preserves the count of sites
-    carrying label~$i$, every local step $S_{\vec q,\eta}$ commutes with
-    multiplication by $|\{x:\sigma_x=i\}|$, giving
-    (\ref{eq:pvbs_multi_ring_commute}) and (\ref{eq:pvbs_multi_open_commute}).
-    When $n=1$ (or on configurations supported on $\{0,i\}$), $\tilde q_0=1$ and
-    $\tilde\eta_{0,i}=\tilde\eta_{i,0}=1$ reduce (\ref{eq:pvbs_multi_local_step})
-    to the one-species formula of Lemma~\ref{lem:pvbs_complex_local_projector},
-    establishing (\ref{eq:pvbs_multi_n1_recovery}).
+    So $v-w$ is a combination of $\ket{0,0}$ and the
+    $\tilde q_b\ket{a,b}+\tilde\eta_{ab}\tilde q_a\ket{b,a}$, to which $w$ is orthogonal, and
+    $w=h_{\vec q,\eta}v$. The bond terms follow by Lemma~\ref{lem:pvbs_cyclic_geometry}. A swap keeps the
+    number of particles of species~$i$: with $n_i=\ketbra ii$,
+    \begin{tnmath}
+        \[ \tn{ h_{\vec q,\eta} & \\ n_i & | } + \tn{ h_{\vec q,\eta} & \\ | & n_i }
+            = \tn{ n_i & | \\ h_{\vec q,\eta} & } + \tn{ | & n_i \\ h_{\vec q,\eta} & }. \]
+    \end{tnmath}
+    For $n=1$, $\tilde q_0=1$ and $\tilde\eta_{0,1}=\tilde\eta_{1,0}=1$ give
+    Lemma~\ref{lem:pvbs_local_projector}.
 \end{proof}
 
 \begin{definition}[Single-species embedding and multi-species one-particle modes]
@@ -857,7 +661,12 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     single-species embedding
     $J_i:\ell^2(\{0,1\}^N)\to\ell^2(\{0,\ldots,n\}^N)$ maps a one-species state
     $v$ to the multi-species state supported on $\{0,i\}^N$ with amplitude
-    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. For any
+    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. With the isometry
+    $\iota_i\colon\C^2\to\C^{n+1}$, $\iota_i\ket0=\ket0$ and $\iota_i\ket1=\ket i$, it is
+    \begin{tnmath}
+        \[ J_i(v) = \tn{ \iota_i & \iota_i & \iota_i & \cdots & \iota_i \\ v : state, gray, wide=5 & & & & }. \]
+    \end{tnmath}
+    For any
     spatial profile $f:\{0,\ldots,N-1\}\to\mathbb C$, define the species-$i$
     one-particle state $W_i(f)=J_i(W(f))$, the periodic Fourier mode
     $\psi^{(i)}_{N,m}=J_i(\psi_{N,m})$ ($0\le m<N$), and the open-chain
@@ -925,40 +734,20 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               positive spectral gap above~$0$ as $N\to\infty$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_complex_local_projector,lem:pvbs_complex_one_particle_fourier,lem:pvbs_open_one_particle_factorization,thm:pvbs_open_one_particle_spectrum}
-    On any configuration $\sigma\in\{0,i\}^N$, the local step
-    (\ref{eq:pvbs_multi_local_step}) reduces on every nearest-neighbour bond to
-    the one-species bond formula of Lemma~\ref{lem:pvbs_complex_local_projector}
-    at $q=q_i$, while for $\sigma\notin\{0,i\}^N$ the swapped configuration also
-    lies outside $\{0,i\}^N$ and both sides vanish. Summing over cyclic or open
-    bonds yields (\ref{eq:pvbs_multi_ring_intertwine}) and
-    (\ref{eq:pvbs_multi_open_intertwine}). Since $J_i$ is injective, pulling
-    the one-particle actions and eigenmodes of
-    Lemmas~\ref{lem:pvbs_complex_one_particle_fourier}
+\begin{proof}\leanok
+    \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_local_projector,lem:pvbs_complex_one_particle_fourier,lem:pvbs_open_one_particle_factorization,thm:pvbs_open_one_particle_spectrum}
+    On $\{0,i\}^N$ the step (\ref{eq:pvbs_multi_local_step}) is the one-species formula at $q=q_i$, and a
+    swap leads neither into this set nor out of it:
+    \begin{tnmath}
+        \[ \tn{ h_{\vec q,\eta} & \\ \iota_i & \iota_i } = \tn{ \iota_i & \iota_i \\ h_{q_i} & }. \]
+    \end{tnmath}
+    So $J_i$ carries the one-species eigenmodes of Lemmas~\ref{lem:pvbs_complex_one_particle_fourier}
     and~\ref{lem:pvbs_open_one_particle_factorization} and
-    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} forward through $J_i$
-    yields (\ref{eq:pvbs_multi_periodic_dispersion}) and
+    Theorem~\ref{thm:pvbs_open_one_particle_spectrum} to (\ref{eq:pvbs_multi_periodic_dispersion}) and
     (\ref{eq:pvbs_multi_open_dispersion}).
 
-    Suppose $|q_i|=1$. On open chains, (\ref{eq:pvbs_multi_open_dispersion}) at
-    $m=0$ supplies a strictly positive eigenvalue $1-\cos(\pi/N)\to0$, forcing
-    any eventual uniform gap $\gamma$ to satisfy $\gamma\le0$. On periodic
-    rings, set $t=-N\arg(q_i)/(2\pi)$ and $k=\lfloor t\rfloor+1\in\mathbb Z$,
-    and take $m\in\{0,\ldots,N-1\}$ with $m\equiv k\pmod N$. Writing
-    $\varphi=2\pi k/N+\arg q_i=(2\pi/N)(k-t)$ gives
-    \begin{align*}
-        0<\varphi
-         & \le\frac{2\pi}{N}\le\pi,
-        \\
-        0<1-\cos\varphi
-         & \le1-\cos\!\left(\frac{2\pi}{N}\right).
-    \end{align*}
-    By (\ref{eq:pvbs_multi_periodic_dispersion}), $1-\cos\varphi$ is a strictly
-    positive eigenvalue of $H^{\mathrm{ring}}_{\vec q,\eta,N}$; hence every
-    eventual uniform periodic gap satisfies
-    $\gamma\le1-\cos(2\pi/N)\to0$, ruling out $\gamma>0$.
+    Let $|q_i|=1$. On open chains $m=0$ gives the eigenvalue $1-\cos(\pi/N)\to0$. On rings some $m$ modulo $N$ gives, with
+    $0<2\pi m/N+\arg q_i\le2\pi/N\le\pi$ modulo $2\pi$, an eigenvalue in $(0,1-\cos(2\pi/N)]$.
 \end{proof}
 
 \begin{definition}[Multi-species open-chain boundary states]
@@ -983,22 +772,23 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \end{align}
     For each subset $S\subseteq\{1,\ldots,n\}$, the open-chain boundary state
     $\psi_S\in\ell^2(\{0,\ldots,n\}^N)$ is defined by
-    \begin{align}
+    \begin{align*}
         \psi_S(\sigma)
          & =\begin{cases}
                 w_{\vec q,\eta}(\sigma), & \text{if }\sigma\text{ has no duplicate species and }\mathrm{supp}(\sigma)=S, \\
                 0,                       & \text{otherwise.}
             \end{cases}
-        \label{eq:pvbs_multi_open_ground_state}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Exact $2^n$-dimensional open-chain ground space]
     \label{thm:pvbs_multi_open_ground_space}
     \lean{MPSTensor.pvbsMultiOpenGroundState_mem_ker,
+        MPSTensor.exists_cfg_of_speciesSet,
         MPSTensor.inner_pvbsMultiOpenGroundState_eq_zero,
         MPSTensor.pvbsMultiOpenGroundState_ne_zero,
         MPSTensor.ker_pvbsMultiOpenInteraction_eq_span,
+        MPSTensor.exists_sum_smul_pvbsMultiOpenGroundState_eq,
         MPSTensor.finrank_ker_pvbsMultiOpenInteraction,
         MPSTensor.finrank_ker_pvbsMultiOpenInteraction_of_le}
     \leanok
@@ -1029,53 +819,113 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               \end{align}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_multi_local_and_conservation}
-    For any configuration $\sigma$ and adjacent bond $(k,k+1)$ with
-    $\sigma_k\ne\sigma_{k+1}$, let $\tau=\tau_{k,k+1}$. Transposing sites $k$
-    and $k+1$ changes the geometric factor by $\tilde q_{\sigma_{k+1}}/\tilde q_{\sigma_k}$
-    and reverses only the single ordered pair $(k,k+1)$ in the inversion
-    product of (\ref{eq:pvbs_multi_weight}), yielding via
-    $\tilde\eta_{ab}\tilde\eta_{ba}=1$ the exact exchange relation
+    Transposing sites $k$ and $k+1$ with $\sigma_k\ne\sigma_{k+1}$ changes the geometric factor of
+    (\ref{eq:pvbs_multi_weight}) by $\tilde q_{\sigma_{k+1}}/\tilde q_{\sigma_k}$ and reverses one pair in
+    the inversion product, so
     \begin{align*}
         \tilde q_{\sigma_k}\,w_{\vec q,\eta}(\sigma)
          & =\tilde\eta_{\sigma_{k+1},\sigma_k}\,\tilde q_{\sigma_{k+1}}\,
         w_{\vec q,\eta}(\sigma\circ\tau_{k,k+1}).
     \end{align*}
-    By (\ref{eq:pvbs_multi_local_step}) in
-    Lemma~\ref{lem:pvbs_multi_local_and_conservation}, every open bond term
-    $h^{\mathrm{open}}_k$ annihilates $\psi_S$ (identical nonzero labels cannot
-    occur on a duplicate-free configuration), so
-    $\psi_S\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$. Distinct subsets
-    $S_1\ne S_2$ have disjoint configuration supports, giving orthogonality,
-    while for $|S|\le N$ placing the elements of $S$ in increasing order on the
-    first $|S|$ sites yields a duplicate-free configuration of support $S$ with
-    nonzero weight $w_{\vec q,\eta}(\sigma)\ne0$, proving $\psi_S\ne0$.
+    By (\ref{eq:pvbs_multi_local_step}) in Lemma~\ref{lem:pvbs_multi_local_and_conservation} every
+    $h^{\mathrm{open}}_k$ annihilates $\psi_S$. Different $\psi_S$ have disjoint supports.
 
-    Conversely, let $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$. Because every
-    bond term is positive semidefinite, $h^{\mathrm{open}}_k v=0$ for all
-    $0\le k\le N-2$. Since $w_{\vec q,\eta}(\sigma)\ne0$ everywhere, define
-    $r(\sigma)=v(\sigma)/w_{\vec q,\eta}(\sigma)$. Comparing
-    $S_{\vec q,\eta}(\sigma_k,\sigma_{k+1},v(\sigma),v(\sigma\circ\tau))=0$ with
-    the adjacent-swap weight relation shows that
+    Conversely, let $h^{\mathrm{open}}_kv=0$ for all $k$. The weight vanishes nowhere, and
+    $r=v/w_{\vec q,\eta}$ satisfies
     \begin{align*}
         r(\sigma\circ\tau_{k,k+1})
          & =r(\sigma)
     \end{align*}
-    for every adjacent transposition $\tau_{k,k+1}$, and therefore
-    $r(\sigma\circ\pi)=r(\sigma)$ for every permutation $\pi\in S_N$. If
-    $\sigma$ contains a duplicate species $\sigma_a=\sigma_b\ne0$ ($a<b$),
-    applying the transposition $\pi=\tau_{a+1,b}$ makes the duplicate adjacent
-    at $(a,a+1)$, where $h^{\mathrm{open}}_a v=0$ forces $v(\sigma\circ\pi)=0$,
-    hence $r(\sigma)=r(\sigma\circ\pi)=0$ and $v(\sigma)=0$. Any two
-    duplicate-free configurations with the same species set $S$ differ by a
-    site permutation, so $r$ is constant on each species-set orbit and
-    $v=\sum_{|S|\le N}c_S\psi_S$, establishing (\ref{eq:pvbs_multi_open_ker_span}).
-    Linear independence of the nonzero orthogonal family $\{\psi_S:|S|\le N\}$
-    yields (\ref{eq:pvbs_multi_open_ker_dim}) by counting subsets of size
-    $k\le\min(n,N)$, and summing binomial coefficients for $N\ge n$ gives
-    (\ref{eq:pvbs_multi_open_ker_2n}).
+    so it is invariant under all permutations. If a species is repeated, a permutation makes the two
+    labels adjacent, where $h^{\mathrm{open}}_kv=0$ forces $r=0$. Hence $v=\sum_{|S|\le N}c_S\psi_S$; count the $S$ of
+    size $k\le\min(n,N)$.
+\end{proof}
+
+\begin{definition}[Matrices of the multi-species PVBS model]
+    \label{def:pvbs_multi_matrices}
+    \lean{MPSTensor.pvbsStepMatrix, MPSTensor.pvbsStepWeight,
+        MPSTensor.pvbsMultiMatrix, MPSTensor.pvbsMultiTensor}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    Let the rows and columns be indexed by the $2^n$ subsets $T$ of
+    $\{1,\ldots,n\}$. Set
+    \begin{align}
+        \bra T M_0 & =\Bigl(\prod_{j\in T}q_j\Bigr)\bra T, \notag \\
+        \bra T M_i & =\Bigl(\prod_{j\in T\setminus\{i\}}q_j\Bigr)
+        \Bigl(\prod_{j\in T,\,j<i}\eta_{ji}\Bigr)\bra{T\setminus\{i\}}
+        \quad(i\in T),\qquad
+        \bra T M_i=0\quad(i\notin T). \label{eq:pvbs_multi_matrices}
+    \end{align}
+    These are the matrices of
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}, written in the basis
+    of subsets and with the order of the products reversed.
+\end{definition}
+
+\begin{theorem}[The PVBS ground spaces are matrix product states]
+    \label{thm:pvbs_multi_open_mps}
+    \lean{MPSTensor.pvbsStepWeight_ne_zero,
+        MPSTensor.pvbsMultiMatrix_mul_eq,
+        MPSTensor.pvbsMultiMatrix_succ_mul_self,
+        MPSTensor.pvbsMultiMatrix_mul_ne_zero,
+        MPSTensor.mem_groundSpace_pvbsMultiTensor_iff,
+        MPSTensor.pvbsMultiLocalMatrix_eq_toMatrix'_parentInteraction,
+        MPSTensor.ker_pvbsMultiOpenInteraction_eq_map_groundSpace}
+    \leanok
+    \uses{def:pvbs_multi_matrices,def:parent_interaction,def:ground_space_map}
+    Let $\eta$ be admissible. Then $M_i^2=0$ for $i\neq0$ and
+    \begin{align}
+        \tilde q_a\,M_aM_b & =\tilde\eta_{ba}\,\tilde q_b\,M_bM_a
+        \qquad(a\neq b). \label{eq:pvbs_multi_matrix_relations}
+    \end{align}
+    If moreover $q_i\neq0$ for all $i$, then $M_0^2\neq0$, $M_aM_b\neq0$ for
+    $a\neq b$, the two-site projection $h_{\vec q,\eta}$ is the parent
+    interaction of $M$ on two sites, and for every $N$
+    \begin{tnmath}
+        \begin{equation}
+            \ker H^{\mathrm{open}}_{\vec q,\eta,N}
+            =\Bigl\{\,\tn[trace]{ M & M & \cdots & M & X } : X\in M_{2^n}(\C)\Bigr\}. \label{eq:pvbs_multi_open_mps}
+        \end{equation}
+    \end{tnmath}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_open_ground_space,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel,thm:open_parent_hamiltonian_full_window}
+    The relations are read off from (\ref{eq:pvbs_multi_matrices}). By them $h_{\vec q,\eta}$ annihilates
+    all matrix product vectors on two sites, so the matrix product vectors on $N$ sites lie in the kernel for every $N$. For $|S|\leq N$ the vectors
+    $\sigma\mapsto\bra S M_{\sigma_0}\cdots M_{\sigma_{N-1}}\ket\emptyset$ are nonzero, with disjoint
+    supports: the $\sigma$ with species set $S$. So the dimensions agree by
+    Theorem~\ref{thm:pvbs_multi_open_ground_space}, and $N=2$ is the parent interaction.
+\end{proof}
+
+\begin{theorem}[Spectrum of the PVBS transfer operator]
+    \label{thm:pvbs_multi_transfer_spectrum}
+    \lean{MPSTensor.mapLM_pvbsMultiMatrix_apply,
+        MPSTensor.charpoly_mapLM_pvbsMultiMatrix,
+        MPSTensor.spectrum_mapLM_pvbsMultiMatrix,
+        MPSTensor.rootMultiplicity_charpoly_mapLM_pvbsMultiMatrix}
+    \leanok
+    \uses{def:pvbs_multi_matrices}
+    The transfer operator $\mathbb E(Y)=\sum_{a=0}^nM_aYM_a^\dagger$ has the
+    characteristic polynomial
+    \begin{align}
+        \det(t-\mathbb E)
+         & =\prod_{S,T\subseteq\{1,\ldots,n\}}
+        \Bigl(t-\prod_{j\in S}q_j\prod_{j\in T}\overline{q_j}\Bigr).
+        \label{eq:pvbs_multi_transfer_charpoly}
+    \end{align}
+    In particular its spectrum consists of the products with one factor out of
+    $1,q_j,\overline{q_j},|q_j|^2$ for every species $j$. If $q_j\neq0$ and
+    $|q_j|\neq1$ for all $j$, then $\prod_{j:|q_j|>1}|q_j|^2$ is a simple root,
+    and every other eigenvalue has smaller modulus
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}.
+\end{theorem}
+\begin{proof}\leanok
+    By (\ref{eq:pvbs_multi_matrices}), $\mathbb E(Y)_{S,T}$ is
+    $\prod_{j\in S}q_j\prod_{j\in T}\overline{q_j}\,Y_{S,T}$ plus multiples of
+    $Y_{S\setminus\{i\},T\setminus\{i\}}$, $i\in S\cap T$, so $\mathbb E$ is triangular in the order
+    of $|S|$. If no modulus is one, $\bigl|\prod_{j\in S}q_j\bigr|$ is largest only for
+    $S=\{j:|q_j|>1\}$.
 \end{proof}
 
 \begin{theorem}[Small-ring symmetric zero-energy state and vacuum non-uniqueness]
@@ -1102,24 +952,13 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     In particular, periodic vacuum uniqueness for $|q|\ne1$ fails for $n\ge2$
     on rings of length $2\le N\le n$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_cyclic_geometry}
-    Evaluating (\ref{eq:pvbs_multi_ring_symm_state}) at $(1,\ldots,N)$ gives
-    amplitude~$1$, so $\psi^{\mathrm{sym}}_N\ne0$, while its amplitude at the
-    vacuum $(0,\ldots,0)$ vanishes, giving orthogonality to $\ket{0\cdots0}$.
-    On any configuration $\sigma$ in the support of $\psi^{\mathrm{sym}}_N$ and
-    any cyclic bond $(k,j)$ with $j=k+1\bmod N$, we have $k\ne j$ (by
-    Lemma~\ref{lem:pvbs_cyclic_geometry}), hence $\sigma_k\ne\sigma_j$ are
-    distinct nonzero species with equal parameter $q_{\sigma_k}=q_{\sigma_j}=c\ne0$
-    and exchange phase $\eta_{\sigma_j,\sigma_k}=1$, while both $\sigma$ and
-    $\sigma\circ\tau_{k,j}$ carry amplitude~$1$. By
-    (\ref{eq:pvbs_multi_local_step}) in
-    Lemma~\ref{lem:pvbs_multi_local_and_conservation}, every cyclic bond term
-    annihilates $\psi^{\mathrm{sym}}_N$ (and likewise annihilates $\ket{0\cdots0}$).
-    Since $\ket{0\cdots0}$ and $\psi^{\mathrm{sym}}_N$ are nonzero orthogonal
-    kernel vectors, they are linearly independent, giving
-    (\ref{eq:pvbs_multi_ring_finrank_ge_two}).
+    The two sites of a cyclic bond are distinct (Lemma~\ref{lem:pvbs_cyclic_geometry}), so in the support
+    of $\psi^{\mathrm{sym}}_N$ they carry different species, with equal $q=c$ and $\eta=1$, and a swap
+    keeps the amplitude~$1$. So (\ref{eq:pvbs_multi_local_step}) in
+    Lemma~\ref{lem:pvbs_multi_local_and_conservation} gives zero, as it does on the orthogonal vector
+    $\ket{0\cdots0}$.
 \end{proof}
 
 \begin{theorem}[Bound-pair energy and refutation of the linear particle-number bound]
@@ -1133,13 +972,10 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \uses{def:pvbs_multi_model}
     Let $n\ge2$, $N\ge3$, $q_i=c\ne0$ for all $i\in\{1,\ldots,n\}$, and
     $\eta_{ij}=1$ for all $i,j$. Define the bosonic adjacent two-species bound
-    pair
-    \begin{align}
-        \varphi_{n,N}
-         & =\frac{1}{\sqrt2}\bigl(\ket{1,2,0,\ldots,0}+\ket{2,1,0,\ldots,0}\bigr)
-        \in\ell^2(\{0,\ldots,n\}^N).
-        \label{eq:pvbs_multi_bound_pair}
-    \end{align}
+    pair, with $s=(\ket{1,2}+\ket{2,1})/\sqrt2$ on the sites $0,1$, by
+    \begin{tnmath}
+        \[ \varphi_{n,N} = \tn{ s : wide=2 & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item The state $\varphi_{n,N}$ satisfies exact normalization, particle
               number, and periodic energy:
@@ -1170,70 +1006,34 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               (\ref{eq:pvbs_multi_linear_bound_fail}) fails for every $N\ge3$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_cyclic_geometry}
-    Write $s_{12}=\ket{1,2,0,\ldots,0}$, $s_{21}=\ket{2,1,0,\ldots,0}$, and
-    $u=s_{12}+s_{21}$, so $\varphi_{n,N}=u/\sqrt2$. Since $s_{12}\ne s_{21}$
-    are orthonormal basis vectors each carrying two particles,
-    (\ref{eq:pvbs_multi_bound_pair_norm}) and
-    (\ref{eq:pvbs_multi_bound_pair_num}) follow immediately.
-
-    To compute $(H^{\mathrm{ring}}_{\vec q,1,N}u)(a,b,0,\ldots,0)$ for
-    $(a,b)\in\{(1,2),(2,1)\}$, inspect the $N$ cyclic bonds via
-    Lemma~\ref{lem:pvbs_multi_local_and_conservation}:
-    \begin{itemize}
-        \item On bond $(0,1)$, swapping sites $0$ and $1$ maps $(a,b,0,\ldots,0)$
-              to $(b,a,0,\ldots,0)$ with equal amplitude~$1$, equal hopping~$c\ne0$,
-              and $\eta_{ba}=1$, so $h^{\mathrm{ring}}_0$ annihilates~$u$ at
-              $(a,b,0,\ldots,0)$.
-        \item On every interior vacuum bond $(k,k+1)$ with $2\le k\le N-2$,
-              both sites carry label~$0$, so $h^{\mathrm{ring}}_k$ vanishes.
-        \item On the two interface bonds $(1,2)$ and $(N-1,0)$ (which are
-              distinct because $N\ge3$), swapping across the bond moves a
-              particle to site $2$ or $N-1\ge2$, outside the support of $u$, so
-              only the diagonal terms of (\ref{eq:pvbs_multi_local_step})
-              contribute:
-              \begin{align*}
+    The symmetric pair has zero energy on its own bond, because amplitudes, hoppings and phase are symmetric
+    (Lemma~\ref{lem:pvbs_multi_local_and_conservation}). On its outer bonds, distinct as $N\ge3$, the swap leaves the support,
+    so for $u=\ket{1,2,0,\ldots,0}+\ket{2,1,0,\ldots,0}$ and $\{a,b\}=\{1,2\}$ only the diagonal terms remain:
+    \begin{align*}
                   (h^{\mathrm{ring}}_1 u)(a,b,0,\ldots,0)
                    & =\frac{|c|^2}{1+|c|^2},
                   \\
                   (h^{\mathrm{ring}}_{N-1} u)(a,b,0,\ldots,0)
                    & =\frac{1}{1+|c|^2}.
               \end{align*}
-    \end{itemize}
-    Summing the two interface bonds gives
-    $(H^{\mathrm{ring}}_{\vec q,1,N}u)(a,b,0,\ldots,0)=1$ for both
-    $(a,b)=(1,2)$ and $(2,1)$, whence
-    $\braket{\varphi_{n,N}}{H^{\mathrm{ring}}_{\vec q,1,N}\varphi_{n,N}}
-        =\frac12(1+1)=1$, proving (\ref{eq:pvbs_multi_bound_pair_energy}).
+    Their sum $1$ is the energy of $\varphi_{n,N}=u/\sqrt2$.
 
-    Now $2(|c|-1)^2/(1+|c|^2)>1$ is equivalent to $|c|^2-4|c|+1>0$, which holds
-    whenever $|c|<2-\sqrt3$ or $|c|>2+\sqrt3$. Evaluating the putative operator
-    inequality (\ref{eq:pvbs_multi_linear_bound_fail}) on $\varphi_{n,N}$ yields
-    $2(|c|-1)^2/(1+|c|^2)\le1$, a contradiction. Finally, since
-    $\sqrt3<2\sqrt2-1$, we have $3-2\sqrt2<2-\sqrt3$, yielding the two-species
-    specialization.
+    On $\varphi_{n,N}$, (\ref{eq:pvbs_multi_linear_bound_fail}) would give
+    $2(|c|-1)^2/(1+|c|^2)\le1$, that is $|c|^2-4|c|+1\le0$, which is false for $|c|<2-\sqrt3$ and
+    $|c|>2+\sqrt3$. For~(3), $3-2\sqrt2<2-\sqrt3$.
 \end{proof}
 
 \subsection{General Multi-Species Open-Chain Uniform Spectral Gap}
 \label{sec:pvbs_multi_open_gap}
 
-We now establish the full general $n$-species multi-particle open-chain uniform
-spectral gap and complete open-chain phase-diagram dichotomy across all
-particle-number sectors, for every $n\in\mathbb N$, every admissible exchange
-phase matrix $\eta$, and every complex parameter vector
-$\vec q=(q_1,\ldots,q_n)\in\mathbb C^n$. When every parameter is nonzero and
-noncritical ($\forall i,\,q_i\ne0\land|q_i|\ne1$), the open-chain ground states
-$\Psi_N(S)$ factorize along any chain cut with explicit cross-exchange phases
-and hard-core partition functions $Z_N(S)$. Decoupling right-localized species
-($|q_i|>1$) from left-localized species ($|q_i|<1$) yields an exponential
-sector-by-sector verification of Nachtergaele's martingale overlap
-condition~\cite{Nachtergaele1996Spectral} on the full $(n+1)^N$-dimensional
-Hilbert space. Zero-parameter species ($q_i=0$) are immobile under the local
-nearest-neighbour projector, reducing arbitrary noncritical parameter vectors
-to the nonzero case and closing the complete open-chain phase-diagram
-dichotomy.
+The open chain of $n$ species has a uniform gap if and only if no $|q_i|$ is $1$. The ground states
+$\Psi_N(S)$ factorize along a cut of the chain. Species with $|q_i|>1$ stay at the right end and
+those with $|q_i|<1$
+at the left end, so they decouple exponentially, and the martingale
+condition~\cite{Nachtergaele1996Spectral} holds in
+each sector.
 
 \begin{definition}[Multi-species split phases, partition function, and concatenation]
     \label{def:pvbs_multi_partition}
@@ -1247,18 +1047,17 @@ dichotomy.
     phase matrix $\eta$. For subsets $A,B\subseteq\{1,\ldots,n\}$, length
     $K\in\mathbb N$, and species set $S\subseteq\{1,\ldots,n\}$, define the
     cross-exchange phase, cut coefficient, and hard-core partition function by
-    \begin{align}
+    \begin{align*}
         \eta(A,B)
          & =\prod_{i\in A}\prod_{\substack{j\in B     \\ i>j}}\eta_{ji},
-        \label{eq:pvbs_multi_cross_phase}             \\
+             \\
         c_K(A,B)
          & =\eta(A,B)\prod_{j\in B}q_j^K,
-        \label{eq:pvbs_multi_split_coeff}             \\
+             \\
         Z_N(S)
          & =\sum_{\substack{\sigma\in\{0,\ldots,n\}^N \\ \text{no dup.},\,\operatorname{supp}(\sigma)=S}}
         \prod_{x=0}^{N-1}|q_{\sigma(x)}|^{2x},
-        \label{eq:pvbs_multi_partition_fn}
-    \end{align}
+    \end{align*}
     where $q_0=1$ and $\operatorname{supp}(\sigma)$ denotes the set of nonzero
     species occurring in $\sigma$. For vectors
     $u\in\mathcal H_K$, $v\in\mathcal H_L$, and $c\in\{0,\ldots,n\}$, write
@@ -1273,6 +1072,8 @@ dichotomy.
         MPSTensor.pvbsMultiOpenGroundState_snoc_decomp,
         MPSTensor.inner_pvbsMultiOpenGroundState_self,
         MPSTensor.norm_sq_pvbsMultiOpenGroundState,
+        MPSTensor.norm_pvbsMultiAppendVec,
+        MPSTensor.norm_pvbsMultiSnocVec,
         MPSTensor.pvbsPartitionFn_nonneg,
         MPSTensor.pvbsPartitionFn_pos,
         MPSTensor.pvbsPartitionFn_empty,
@@ -1281,27 +1082,32 @@ dichotomy.
         MPSTensor.pvbsPartitionFn_le_succ,
         MPSTensor.sum_wtSq_at_site_le,
         MPSTensor.pvbsPartitionFn_insert_le,
+        MPSTensor.pvbsPartitionFn_insert_ge,
         MPSTensor.pvbsPartitionFn_insert_ge_right,
-        MPSTensor.pvbsPartitionFn_insert_ge_left}
+        MPSTensor.pvbsPartitionFn_insert_ge_left,
+        MPSTensor.pvbsPartitionFn_le_mul_insert_right,
+        MPSTensor.pvbsPartitionFn_le_mul_insert_left}
     \leanok
     For every $K,L\in\mathbb N$ and $S\subseteq\{1,\ldots,n\}$:
     \begin{enumerate}
         \item The open-chain boundary states of
               Definition~\ref{def:pvbs_multi_open_ground_states} satisfy the
               block-splitting and one-site recursion identities
-              \begin{align}
-                  \Psi_{K+L}(S)
-                   & =\sum_{A\subseteq S}c_K(A,S\setminus A)\,
-                  \Psi_K(A)\otimes_{\mathrm{app}}\Psi_L(S\setminus A),
-                  \label{eq:pvbs_multi_append_decomp}          \\
-                  \Psi_{L+1}(S)
-                   & =\Psi_L(S)\otimes\ket{0}
-                  +\sum_{a\in S}c_L(S\setminus\{a\},\{a\})\,
-                  \Psi_L(S\setminus\{a\})\otimes\ket{a}.
-                  \label{eq:pvbs_multi_snoc_decomp}
-              \end{align}
+              \begin{tnmath}
+                  \begin{align}
+                      \tn{ \Psi_{K+L}(S) : wide=6 & & & & & } & = \sum_{A\subseteq S}c_K(A,S\setminus A)\;
+                          \tn{ \Psi_K(A) : wide=3 & & & \Psi_L(S\setminus A) : wide=3 & & \\
+                              K : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) }, \label{eq:pvbs_multi_append_decomp} \\
+                      \tn{ \Psi_{L+1}(S) : wide=4 & & & } & = \tn{ \Psi_L(S) : wide=3 & & & |0\rangle : up }
+                          + \sum_{a\in S}c_L(S\setminus\{a\},\{a\})\; \tn{ \Psi_L(S\setminus\{a\}) : wide=3 & & & |a\rangle : up }.
+                              \label{eq:pvbs_multi_snoc_decomp}
+                  \end{align}
+              \end{tnmath}
         \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
               $Z_N(S)>0$ whenever $|S|\le N$ and $\forall i,\,q_i\ne0$.
+              Concatenation is multiplicative on norms,
+              $\|u\otimes_{\mathrm{app}}v\|=\|u\|\,\|v\|$ and
+              $\|u\otimes\ket c\|=\|u\|$.
         \item The partition functions satisfy the exact splitting and step
               identities
               \begin{align}
@@ -1320,6 +1126,12 @@ dichotomy.
                    & \le\Bigl(\sum_{x=0}^{L-1}|q_a|^{2x}\Bigr)Z_L(S),
                   \label{eq:pvbs_multi_insert_le}
               \end{align}
+              the lower bound, with $m=\max(L-n,0)$,
+              \begin{align}
+                  \min(1,|q_a|^2)^n\Bigl(\sum_{x=0}^{m-1}|q_a|^{2x}\Bigr)Z_L(S)
+                   & \le Z_L(S\cup\{a\}),
+                  \label{eq:pvbs_multi_insert_ge}
+              \end{align}
               and whenever $n\le L$ the right-boundary and left-boundary lower
               bounds
               \begin{align}
@@ -1330,32 +1142,104 @@ dichotomy.
                    & \le Z_L(S\cup\{a\})\qquad(|q_a|<1).
                   \label{eq:pvbs_multi_insert_ge_left}
               \end{align}
+              For $q_a\ne0$ these read
+              $Z_L(S)\le|q_a|^{2n-2L}Z_L(S\cup\{a\})$ and
+              $Z_L(S)\le|q_a|^{-2n}Z_L(S\cup\{a\})$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:pvbs_multi_open_ground_states,def:pvbs_multi_partition}
-    Every configuration $\sigma$ without duplicate species on $\{0,\ldots,K+L-1\}$
-    splits uniquely into a prefix $\sigma_1$ on $\{0,\ldots,K-1\}$ with species
-    set $A\subseteq S$ and a suffix $\sigma_2$ on $\{0,\ldots,L-1\}$ with
-    species set $S\setminus A$. Counting inversions between $A$ and
-    $S\setminus A$ yields the cross phase $\eta(A,S\setminus A)$, and shifting
-    positions in $\sigma_2$ by $K$ contributes $\prod_{j\in S\setminus A}q_j^K$,
-    giving (\ref{eq:pvbs_multi_append_decomp}). Specializing to $L=1$ yields
-    (\ref{eq:pvbs_multi_snoc_decomp}). Since $|\eta_{ij}|=1$, summing squared
-    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$ and
-    implies (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
-    by orthogonality of distinct species decompositions. For
-    (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
-    is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$
-    of a configuration supporting $S$, summing over all $x$ gives an upper
-    bound. Conversely, when $n\le L$ and $a\notin S$, we have $|S|<n\le L$, so
-    every configuration supporting $S$ has a rightmost vacant site $y\ge L-n$
-    (since at most $|S|\le n-1$ occupied sites lie strictly to its right,
-    yielding (\ref{eq:pvbs_multi_insert_ge_right}) for $|q_a|>1$) and a
-    leftmost vacant site $y\le n$ (since at most $|S|\le n$ occupied sites lie
-    strictly to its left, yielding (\ref{eq:pvbs_multi_insert_ge_left}) for
-    $|q_a|<1$).
+    A configuration without duplicate species on $K+L$ sites is a prefix with species set $A\subseteq S$
+    and a suffix with $S\setminus A$. Their inversions give $\eta(A,S\setminus A)$, and the shift of the
+    suffix by $K$ gives $\prod_{j\in S\setminus A}q_j^K$: this is (\ref{eq:pvbs_multi_append_decomp}) and,
+    for $L=1$, (\ref{eq:pvbs_multi_snoc_decomp}). As $|\eta_{ij}|=1$ and the sums are orthogonal, the squared norms
+    $Z_N(S)$ satisfy (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ}).
+
+    The insertion bounds follow by induction on $L$ from (\ref{eq:pvbs_multi_partition_succ}), for $a\notin S$
+    \begin{align}
+        Z_{L+1}(S\cup\{a\})
+         & =Z_L(S\cup\{a\})+|q_a|^{2L}Z_L(S)
+        +\sum_{b\in S}|q_b|^{2L}Z_L((S\setminus\{b\})\cup\{a\}).
+        \label{eq:pvbs_multi_partition_insert_succ}
+    \end{align}
+    With $g_L=\sum_{x<L}|q_a|^{2x}$, the right side is at most
+    $g_{L+1}Z_L(S)+g_L\sum_{b\in S}|q_b|^{2L}Z_L(S\setminus\{b\})\le
+    g_{L+1}Z_{L+1}(S)$, which is (\ref{eq:pvbs_multi_insert_le}).
+    With $r=|q_a|^2$, $c=\min(1,r)$, $k=|S|$, and $g_m=0$ for $m\le0$, it gives
+    $c^kg_{L-k}Z_L(S)\le Z_L(S\cup\{a\})$, as $c^kg_{L-k}+r^L\ge c^kg_{L+1-k}$. As $k<n$, this is
+    (\ref{eq:pvbs_multi_insert_ge}); the last power of $r$ gives (\ref{eq:pvbs_multi_insert_ge_right}) and the first
+    (\ref{eq:pvbs_multi_insert_ge_left}).
+\end{proof}
+
+\begin{theorem}[Thermodynamic limits of the PVBS ground states]
+    \label{thm:pvbs_multi_thermodynamic_limits}
+    \lean{MPSTensor.pvbsWindowExpectation,
+        MPSTensor.norm_pvbsWindowExpectation_le,
+        MPSTensor.pvbsWindowExpectation_empty,
+        MPSTensor.tendsto_pvbsWindowExpectation_bulk,
+        MPSTensor.tendsto_pvbsWindowExpectation_left_edge,
+        MPSTensor.tendsto_pvbsWindowExpectation_right_edge}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Let $q_i\neq0$ for all $i$ and let $\eta$ be admissible. For an observable
+    $A$ on $L$ consecutive sites with $x$ sites to its left and $y$ sites to its right put
+    \begin{tnmath}
+        \[ \langle A\rangle^S_{x,y}=\frac{1}{\|\Psi_{x+L+y}(S)\|^2}\;
+        \tn{ \bar\Psi : wide=9 & & & & & & & & \\
+            | & \cdots & | & A : gate, orange, wide=3 & & & | & \cdots & | \\
+            \Psi : wide=9 & & & & & & & & \\
+            x : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) \\
+            y : brace, below \on (7,1)..(9,1) }\,. \]
+    \end{tnmath}
+    Let
+    $S_L=\{i\in S:|q_i|<1\}$ and $S_R=\{i\in S:|q_i|>1\}$. Then
+    \begin{align}
+        \lim_{x,y\to\infty}\langle A\rangle_{x,y}^S
+         & =\bra{0\cdots0}A\ket{0\cdots0}, \label{eq:pvbs_multi_limit_bulk}   \\
+        \lim_{y\to\infty}\bigl(\langle A\rangle_{x,y}^S
+        -\langle A\rangle_{x,y}^{S_L}\bigr)
+         & =0\quad\text{for every }x, \label{eq:pvbs_multi_limit_left} \\
+        \lim_{x\to\infty}\bigl(\langle A\rangle_{x,y}^S
+        -\langle A\rangle_{x,y}^{S_R}\bigr)
+         & =0\quad\text{for every }y. \label{eq:pvbs_multi_limit_right}
+    \end{align}
+    This is the proposition on limits of expectation values in
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}. Parameters of modulus
+    one are allowed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    By (\ref{eq:pvbs_multi_append_decomp}) an expectation value on one part of a chain cut into $K$ and $M$ sites is an
+    average over the set $B\subseteq S$ of species in the second part, with weights
+    $Z_{K+M}(S)^{-1}Z_K(S\setminus B)Z_M(B)\prod_{j\in B}|q_j|^{2K}$. By (\ref{eq:pvbs_multi_insert_le}) and
+    (\ref{eq:pvbs_multi_insert_ge}) these are at most $c\,r^Kg_M/g_{K+M-n}$ if $i\in B$ and
+    $c\,g_K/g_{K+M-n}$ if $i\in S\setminus B$, where $r=|q_i|^2$, $g_m=\sum_{x<m}r^x$ and $c=\min(1,r)^{-n}$.
+
+    For (\ref{eq:pvbs_multi_limit_left}) cut to the right of $A$, with $K$ large, and let $M\to\infty$:
+    only $S\setminus B=S_L$ survives, for both terms. For
+    (\ref{eq:pvbs_multi_limit_right}) cut to the left. For (\ref{eq:pvbs_multi_limit_bulk}) cut
+    immediately to the right: as $y\to\infty$, uniformly in $x$, only first parts with all
+    $|q_i|\le1$ survive, and (\ref{eq:pvbs_multi_limit_right}) with $y=0$ gives their vacuum value.
+\end{proof}
+
+\begin{theorem}[Asymptotics of the PVBS norms]
+    \label{thm:pvbs_multi_norm_asymptotics}
+    \lean{MPSTensor.exists_tendsto_norm_sq_pvbsMultiOpenGroundState_div}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Let $\eta$ be admissible, and let $q_i\neq0$ and $|q_i|\neq1$ for all $i$. For
+    every $S$ there is a constant $C>0$ with
+    \begin{align}
+        \lim_{N\to\infty}\frac{\|\Psi_N(S)\|^2}{\prod_{i\in S,\,|q_i|>1}|q_i|^{2N}}
+         & =C. \label{eq:pvbs_multi_norm_asymptotics}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    The quotient $X_N(S)$ is bounded by (\ref{eq:pvbs_multi_insert_le}). If all species of $S$ are of
+    one kind, it is nondecreasing in $N$ by (\ref{eq:pvbs_multi_partition_add}) and converges to some
+    $C>0$. In general split (\ref{eq:pvbs_multi_partition_add}) at $K=\lfloor N/2\rfloor$, $M=N-K$: only
+    the term $X_K(S\setminus S_R)X_M(S_R)$ survives, with the species $|q_i|>1$ in the second part.
 \end{proof}
 
 \begin{definition}[Multi-species decay rate and boundary scales]
@@ -1370,15 +1254,51 @@ dichotomy.
         r(\vec q)
          & =\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr)
         \qquad(\text{with }r(\vec q)=0\text{ for }n=0),
-        \label{eq:pvbs_multi_decay_rate}                       \\
+        \notag                       \\
         D(\vec q)
          & =\sum_{i=1}^n\bigl||q_i|^2-1\bigr|^{-1},
-        \label{eq:pvbs_multi_denom_sum}                        \\
+        \notag                        \\
         B(\vec q)
          & =1+\sum_{i=1}^n\bigl(|q_i|^{2n}+|q_i|^{-2n}\bigr).
-        \label{eq:pvbs_multi_boundary_scale}
+        \notag
     \end{align}
 \end{definition}
+
+\begin{lemma}[Defect of the product of two partition functions]
+    \label{lem:pvbs_multi_partition_union_defect}
+    \lean{MPSTensor.pvbsPartitionFn_mul_sub_union_le}
+    \leanok
+    \uses{def:pvbs_multi_partition}
+    For disjoint $A,C\subseteq\{1,\ldots,n\}$ and every $L\in\mathbb N$,
+    \begin{align}
+        0\le Z_L(A)Z_L(C)-Z_L(A\cup C)
+         & \le\sum_{i\in A}\sum_{j\in C}\sum_{x=0}^{L-1}|q_iq_j|^{2x}\,
+        Z_L(A\setminus\{i\})Z_L(C\setminus\{j\}).
+        \label{eq:pvbs_multi_partition_union_defect}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    Induct on $L$. With $s_L(T)=\sum_{i\in T}|q_i|^{2L}Z_L(T\setminus\{i\})$,
+    (\ref{eq:pvbs_multi_partition_succ}) is $Z_{L+1}(T)=Z_L(T)+s_L(T)$, so the defect has
+    \begin{align}
+        D_{L+1}(A,C)
+         & =D_L(A,C)+\sum_{a\in A}|q_a|^{2L}D_L(A\setminus\{a\},C)
+        +\sum_{c\in C}|q_c|^{2L}D_L(A,C\setminus\{c\})+s_L(A)s_L(C).
+        \notag
+    \end{align}
+    All terms are nonnegative. The last is the summand $x=L$ of
+    (\ref{eq:pvbs_multi_partition_union_defect}) with $Z_L$ for $Z_{L+1}$; the hypothesis bounds the others
+    by the sums over $x<L$, $i\in A$, $j\in C$ of $|q_iq_j|^{2x}$ times
+    \begin{align}
+         & Z_L(A\setminus\{i\})Z_L(C\setminus\{j\})
+        +s_L(A\setminus\{i\})Z_L(C\setminus\{j\})
+        +Z_L(A\setminus\{i\})s_L(C\setminus\{j\})
+        \notag \\
+         & \qquad\le Z_{L+1}(A\setminus\{i\})Z_{L+1}(C\setminus\{j\}).
+        \notag
+    \end{align}
+\end{proof}
 
 \begin{theorem}[Left-right species decoupling of hard-core partition functions]
     \label{thm:pvbs_multi_decoupling}
@@ -1407,20 +1327,24 @@ dichotomy.
         \label{eq:pvbs_multi_union_decouple}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    \uses{def:pvbs_multi_decay_scales,thm:pvbs_multi_partition_identities}
-    The product $Z_{2k}(A)Z_{2k}(C)$ sums weights over pairs $(\sigma_A,\sigma_C)$
-    supporting $A$ and $C$, while $Z_{2k}(A\cup C)$ restricts to pairs with
-    disjoint supports. Every colliding pair shares at least one site
-    $x\in\{0,\ldots,2k-1\}$ occupied by some $i\in A$ and $j\in C$. Splitting
-    into $x<k$ (where $|q_i|^{2x}\le|q_i|^{2(k-1)}$ is smaller than its
-    right-boundary weight $|q_i|^{2(2k-1-n)}$ by $B(\vec q)r(\vec q)^{2k}$) and
-    $x\ge k$ (where $|q_j|^{2x}\le|q_j|^{2k}$ is smaller than its left-boundary
-    weight $|q_j|^{2n}$ by $B(\vec q)r(\vec q)^{2k}$), summing the geometric
-    series over $x$ and all $|A||C|\le n^2$ species pairs, and applying
-    (\ref{eq:pvbs_multi_insert_ge_right})--(\ref{eq:pvbs_multi_insert_ge_left})
-    yields (\ref{eq:pvbs_multi_union_decouple}).
+\begin{proof}\leanok
+    \uses{def:pvbs_multi_decay_scales,thm:pvbs_multi_partition_identities,lem:pvbs_multi_partition_union_defect}
+    Apply Lemma~\ref{lem:pvbs_multi_partition_union_defect} with $L=2k$ and at most $n^2$ pairs $(i,j)$.
+    By (\ref{eq:pvbs_multi_insert_ge_right})--(\ref{eq:pvbs_multi_insert_ge_left}),
+    \begin{align}
+        Z_{2k}(A\setminus\{i\})Z_{2k}(C\setminus\{j\})
+         & \le|q_i|^{2n-4k}\,|q_j|^{-2n}\,Z_{2k}(A)Z_{2k}(C)
+        \le B(\vec q)^2\,|q_i|^{-4k}\,Z_{2k}(A)Z_{2k}(C).
+        \notag
+    \end{align}
+    As $|q_i|>1>|q_j|$, $|q_iq_j|^{2x}\le|q_i|^{2k}|q_j|^{2x}+|q_j|^{2k}|q_i|^{2x}$ (the first summand
+    suffices for $x\le k$, the second for $x\ge k$), so
+    \begin{align}
+        |q_i|^{-4k}\sum_{x=0}^{2k-1}|q_iq_j|^{2x}
+         & \le\frac{|q_i|^{-2k}}{1-|q_j|^2}+\frac{|q_j|^{2k}}{|q_i|^2-1}
+        \le2D(\vec q)\,r(\vec q)^{2k}.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{definition}[Active-volume subspaces, martingale constant, and species counts]
@@ -1436,13 +1360,21 @@ dichotomy.
         \mathcal U_M
          & =\ker H^{\mathrm{open}}_{\vec q,\eta,[0,M)}
         \subseteq\mathcal H_{M+1},
-        \label{eq:pvbs_multi_left_space}                 \\
+        \notag                 \\
         \mathcal V_{K,L}
          & =\ker H^{\mathrm{open}}_{\vec q,\eta,[K,K+L)}
         \subseteq\mathcal H_{K+L},
-        \label{eq:pvbs_multi_tail_space}
+        \notag
     \end{align}
-    denote the active-volume prefix and suffix ground subspaces. Set
+    denote the active-volume prefix and suffix ground subspaces. The projections
+    onto $\mathcal U_{K+\ell}$ and $\mathcal V_{K,\ell+1}$ in $\mathcal H_{K+\ell+1}$ act on the first
+    $K+\ell$ and on the last $\ell+1$ sites,
+    \begin{tnmath}
+        \[ P_{\mathcal U_{K+\ell}} = \tn{ P_{\mathcal G_{K+\ell}} : wide=5 & & & & & | \\ K+\ell : brace, below \on (1,1)..(5,1) } \qquad\qquad
+            P_{\mathcal V_{K,\ell+1}} = \tn{ | & | & | & P_{\mathcal G_{\ell+1}} : wide=3 & & \\
+                K : brace, below \on (1,1)..(3,1) \\ \ell+1 : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
+    where $P_{\mathcal G_m}$ projects onto $\ker H^{\mathrm{open}}_{\vec q,\eta,m}$. Set
     $C_{>}(\vec q)=D(\vec q)B(\vec q)$,
     $C_{\mathrm{dec}}(\vec q)=2n^2D(\vec q)B(\vec q)^2$,
     $C_{\mathrm{err}}(\vec q)=2^nC_{>}(\vec q)+2C_{\mathrm{dec}}(\vec q)$, and
@@ -1450,7 +1382,7 @@ dichotomy.
         C_3(\vec q)
          & =2^nC_{>}(\vec q)+34nB(\vec q)+32C_{\mathrm{err}}(\vec q)^2
         +16C_{\mathrm{dec}}(\vec q)^2+B(\vec q)+C_{>}(\vec q).
-        \label{eq:pvbs_multi_c3_const}
+        \notag
     \end{align}
     For any configuration $\sigma\in\{0,\ldots,n\}^N$, write
     $\vec m(\sigma)\in\mathbb N^n$ for the vector of species multiplicities.
@@ -1461,9 +1393,37 @@ dichotomy.
         v_S(c_0,c)
          & =c_0\,\Psi_M(S)\otimes\ket{0}
         +\sum_{a\in S}c_a\,\Psi_M(S\setminus\{a\})\otimes\ket{a}.
-        \label{eq:pvbs_multi_single_sector_vec}
+        \notag
     \end{align}
 \end{definition}
+
+\begin{lemma}[Norm of a suffix projection]
+    \label{lem:pvbs_multi_suffix_norm}
+    \lean{MPSTensor.norm_sq_sum_smul_pvbsMultiAppendVec}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Suppose $q_i\ne0$ for all $i$, let $\eta$ be an admissible exchange phase
+    matrix, and let $L\ge n$. Let $S\subseteq\{1,\ldots,n\}$, let $R$ be a finite
+    family of subsets of $\{1,\ldots,n\}$, let $f$ be injective on $R$ with
+    values in the subsets of $\{1,\ldots,n\}$, and let $z_B\in\mathbb C$. With
+    $\gamma_B=c_K(S\setminus B,B)$ the coefficient of
+    (\ref{eq:pvbs_multi_append_decomp}),
+    \begin{align}
+        \Bigl\|\sum_{B\in R}\frac{\gamma_Bz_B}{Z_L(f(B))}\,
+        \Psi_K(S\setminus B)\otimes\Psi_L(f(B))\Bigr\|^2
+         & =\sum_{B\in R}\Bigl(\prod_{j\in B}|q_j|^{2K}\Bigr)
+        \frac{Z_K(S\setminus B)\,|z_B|^2}{Z_L(f(B))}.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities}
+    The states $\Psi_L(f(B))$ are pairwise orthogonal because $f$ is injective,
+    so the squared norms of the terms add. Moreover
+    $\|\Psi_K(T)\|^2=Z_K(T)$, $\|\Psi_L(T)\|^2=Z_L(T)$, and
+    $|\gamma_B|^2=\prod_{j\in B}|q_j|^{2K}$.
+\end{proof}
 
 \begin{theorem}[Sector-by-sector active-volume martingale C3 bound and sub-threshold overlap]
     \label{thm:pvbs_multi_sector_martingale}
@@ -1479,7 +1439,6 @@ dichotomy.
         MPSTensor.norm_sq_pvbsMultiSingleSectorVec,
         MPSTensor.inner_groundState_pvbsMultiSingleSectorVec,
         MPSTensor.norm_sq_starProjection_tailGroundSpace_single_eq,
-        MPSTensor.pvbsMulti_singleSector_goodIgt_le,
         MPSTensor.norm_sq_starProjection_tailGroundSpace_single_le,
         MPSTensor.norm_pvbsMulti_tail_comp_martingaleDifference_le,
         MPSTensor.exists_pvbsMulti_martingale_overlap}
@@ -1529,58 +1488,50 @@ dichotomy.
               \end{align}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces}
-    By Theorem~\ref{thm:pvbs_multi_open_ground_space}, $\mathcal U_{K+\ell}$ is
-    orthogonally spanned by $\Psi_{K+\ell}(S)\otimes\ket{0}$ and
-    $\Psi_{K+\ell}(S)\otimes\ket{a}$ ($S\subseteq\{1,\ldots,n\}$,
-    $a\in\{1,\ldots,n\}$), and $\mathcal V_{K,\ell+1}$ acts fiberwise on the
-    last $\ell+1$ sites via orthogonal projections onto the $\Psi_{\ell+1}(B)$
-    basis states. Using (\ref{eq:pvbs_multi_append_decomp}) and
-    (\ref{eq:pvbs_multi_snoc_decomp}), the projection $P_{\mathcal V_{K,\ell+1}}$
-    evaluates explicitly on each concatenated basis vector in terms of ratios of
-    partition functions $Z_K$, $Z_\ell$, and $Z_{\ell+1}$.
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces,lem:pvbs_multi_suffix_norm}
+    A species at the wrong side of the overlap costs a factor $r(\vec q)^{2\ell}$; the rest factorizes, and orthogonality
+    to $\Psi_{K+\ell+1}(S)$ cancels it.
 
-    In a duplicate sector $\mathbf 1_S+e_a$ ($a\in S$), species $a$ already
-    occupies the rightmost site $K+\ell$, so any suffix subset $B$ contributing
-    to $P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})$ omits $a$
-    from the interior $[K,K+\ell)$ while carrying $a$ at site $K+\ell$. When
-    $|q_a|>1$, placing $a$ in the prefix $[0,K)$ costs at least a factor
-    $O(|q_a|^{-2\ell})\le O(r^{2\ell})$; when $|q_a|<1$, placing $a$ at site
-    $\ell$ of the suffix costs $|q_a|^{2\ell}\le r^{2\ell}$. Summing over
-    splits yields (\ref{eq:pvbs_multi_c3_dup}).
+    For $a\in S$ let
+    \begin{align}
+        W(B)
+         & =\Bigl(\prod_{j\in B}|q_j|^{2K}\Bigr)Z_K(S\setminus B)Z_\ell(B),
+        \qquad \sum_{B\subseteq S}W(B)=Z_{K+\ell}(S),
+        \notag
+    \end{align}
+    by (\ref{eq:pvbs_multi_partition_add}). By Theorem~\ref{thm:pvbs_multi_open_ground_space},
+    (\ref{eq:pvbs_multi_append_decomp}), (\ref{eq:pvbs_multi_snoc_decomp}) and Lemma~\ref{lem:pvbs_multi_suffix_norm},
+    $\|P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})\|^2
+    =\sum_{B\subseteq S\setminus\{a\}}W(B)\,|q_a|^{2\ell}Z_\ell(B)/Z_{\ell+1}(B\cup\{a\})$. If
+    $|q_a|<1$, a term is at most $B(\vec q)r(\vec q)^{2\ell}W(B)$ by
+    (\ref{eq:pvbs_multi_insert_ge_left}). If $|q_a|>1$, the ratio is at most one by
+    (\ref{eq:pvbs_multi_partition_succ}), and
+    $W(B)\le C_{>}(\vec q)r(\vec q)^{2\ell}W(B\cup\{a\})$ by (\ref{eq:pvbs_multi_insert_le}) and
+    (\ref{eq:pvbs_multi_insert_ge_right}). So each term is at most
+    $C_3(\vec q)r(\vec q)^{2\ell}(W(B)+W(B\cup\{a\}))$, which gives (\ref{eq:pvbs_multi_c3_dup}).
 
-    In a single-occupancy sector $\mathbf 1_S$, partition $S=S_{>}\sqcup S_{<}$
-    into right-localized ($|q_a|>1$) and left-localized ($|q_a|<1$) species,
-    and expand $\|P_{\mathcal V_{K,\ell+1}}v_S(c_0,c)\|^2$ over suffix subsets
-    $B\subseteq S$ and rightmost-site occupations
-    $t\in\{\varnothing\}\cup S=I_{>}\sqcup I_{<}$ with
-    $I_{>}=\{\varnothing\}\cup S_{>}$ and $I_{<}=S_{<}$. Every bad-row split
-    ($S_{>}\not\subseteq B$, placing a right-localized species in $[0,K)$) and
-    every $I_{<}$-column term (placing a left-localized species at site
-    $K+\ell$) is damped by $O(r(\vec q)^{2\ell})$ relative to the diagonal
-    norm weights. On the remaining good splits $B=S_{>}\cup C$
-    ($C\subseteq S_{<}$) and $t\in I_{>}$, the left-right decoupling bound
-    (\ref{eq:pvbs_multi_union_decouple}) approximates each row weight by the
-    factored product $Z_\ell(C)\,p(S_{>},t)$ up to relative error
-    $O(C_{\mathrm{err}}(\vec q)\,r(\vec q)^\ell)$. Summing over all
-    $C\subseteq S_{<}$ reduces the leading contribution to a single linear
-    functional in $t\in I_{>}$ proportional to the $S_{>}$-profile, which
-    cancels against the orthogonality condition
-    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ up to the bad-split,
-    $I_{<}$-column, and decoupling remainders, proving
-    (\ref{eq:pvbs_multi_c3_single}).
+    In a single-occupancy sector let $S=S_{>}\sqcup S_{<}$ by $|q_a|>1$ or $|q_a|<1$. Expand
+    $\|P_{\mathcal V_{K,\ell+1}}v_S(c_0,c)\|^2$ over suffix sets $B\subseteq S$ (rows) and occupations
+    $t\in\{\varnothing\}\cup S$ of the last site (columns). Rows with $S_{>}\not\subseteq B$ and columns $t\in S_{<}$ are
+    $O(r(\vec q)^{2\ell})$ relative to the weights $w(\varnothing)=Z_{K+\ell}(S)$,
+    $w(a)=|q_a|^{2(K+\ell)}Z_{K+\ell}(S\setminus\{a\})$. For the rows $B=S_{>}\cup C$, $C\subseteq S_{<}$, of weight $m_C$ with
+    entries $p_C(t)$, let $\rho_C=Z_\ell(C)/\sum_{C'\subseteq S_{<}}m_{C'}Z_\ell(C')$ and $I_{>}=\{\varnothing\}\cup S_{>}$. By
+    (\ref{eq:pvbs_multi_union_decouple})
+    \begin{align}
+        |p_C(t)-\rho_Cw(t)|
+         & \le C_{\mathrm{err}}(\vec q)\,r(\vec q)^\ell\,\rho_Cw(t)
+        \qquad(t\in I_{>}).
+        \notag
+    \end{align}
+    With $d(t)$ the rescaled amplitudes of $v_S(c_0,c)$, orthogonality to $\Psi_{K+\ell+1}(S)$ is
+    $\sum_tw(t)d(t)=0$. Subtract $\rho_C$ times it from $\sum_tp_C(t)d(t)$: by the Cauchy--Schwarz
+    inequality the square is at most $O(r(\vec q)^{2\ell})\,\rho_C\|v_S(c_0,c)\|^2$ and the part of
+    $S_{<}$, and $\sum_Cm_C\rho_C=1$ gives (\ref{eq:pvbs_multi_c3_single}).
 
-    Because both $P_{\mathcal V_{K,\ell+1}}$ and
-    $P_{\mathcal U_{K+\ell}}-P_{\mathcal G_{K+\ell+1}}$ preserve every
-    species-multiplicity sector $\vec m(\sigma)$, orthogonal decomposition over
-    all sectors combines (\ref{eq:pvbs_multi_c3_dup}) and
-    (\ref{eq:pvbs_multi_c3_single}) into (\ref{eq:pvbs_multi_c3_full}). Finally,
-    since $0\le r(\vec q)<1$, choosing $k$ sufficiently large makes both
-    $C_{\mathrm{err}}(\vec q)r(\vec q)^{2k}\le\tfrac12$ and
-    $(2k+1)C_3(\vec q)r(\vec q)^{4k}<1$, establishing
-    (\ref{eq:pvbs_multi_overlap_exists}) with $\ell=2k$.
+    The sectors are orthogonal, which gives (\ref{eq:pvbs_multi_c3_full}). For $\ell=2k$ with $k$ large,
+    $C_{\mathrm{err}}(\vec q)r(\vec q)^{2k}\le\tfrac12$ and $(2k+1)C_3(\vec q)r(\vec q)^{4k}<1$, which is
+    (\ref{eq:pvbs_multi_overlap_exists}).
 \end{proof}
 
 \begin{definition}[Fixed-ambient open-chain filtration for the multi-species PVBS model]
@@ -1595,9 +1546,39 @@ dichotomy.
     interval ground-space projection $Q_m$ on $\mathcal H_N$ as the orthogonal
     projections onto the kernels of the restricted nearest-neighbour
     Hamiltonians supported on bonds $\{i:i+2\le m\}$ and
-    $\{i:m-\ell\le i\land i+2\le m+1\}$, respectively. The family $(G_m)_{m\ge0}$
+    $\{i:m-\ell\le i\land i+2\le m+1\}$, respectively, that is, on the sites
+    $0,\ldots,m-1$ and $m-\ell,\ldots,m$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ G_m : region, blue, label=above \on (1,1)..(7,1) \\ Q_m : region, orange, label=below \on (5,1)..(8,1) \\ \sites{11} } \]
+    \end{tnmath}
+    The family $(G_m)_{m\ge0}$
     forms an antitone nested sequence of symmetric projections on $\mathcal H_N$.
 \end{definition}
+
+\begin{lemma}[Energy of a sum of projections that keep amplitudes]
+    \label{lem:pvbs_projection_support_energy}
+    \lean{MPSTensor.sum_card_mul_norm_sq_le_re_inner,
+        MPSTensor.norm_sq_le_re_inner_of_support,
+        MPSTensor.one_le_of_norm_sq_le_re_inner}
+    \leanok
+    Let $h_k$ be finitely many orthogonal projections on $\ell^2(C)$ for a
+    finite set $C$, let $S_k\subseteq C$, and let $v\in\ell^2(C)$ satisfy
+    $(h_kv)(\sigma)=v(\sigma)$ whenever $\sigma\in S_k$. Then
+    \begin{align}
+        \operatorname{Re}\braket{v}{\textstyle\sum_kh_kv}
+         & \ge\sum_\sigma|\{k:\sigma\in S_k\}|\,|v(\sigma)|^2.
+        \label{eq:pvbs_projection_support_energy}
+    \end{align}
+    In particular the left side is at least $\|v\|^2$ if $v$ vanishes
+    outside $\bigcup_kS_k$. An eigenvalue $\mu$ of a positive semidefinite matrix $H$
+    with eigenvector $v\ne0$ satisfies $\mu\ge1$ whenever
+    $\operatorname{Re}\braket{v}{Hv}\ge\|v\|^2$.
+\end{lemma}
+\begin{proof}\leanok
+    Sum $\braket{v}{h_kv}=\|h_kv\|^2\ge\sum_{\sigma\in S_k}|(h_kv)(\sigma)|^2
+    =\sum_{\sigma\in S_k}|v(\sigma)|^2$ over $k$. In the second case the count is at least one on
+    the support of $v$; for an eigenvector, $\braket{v}{Hv}=\mu\|v\|^2$.
+\end{proof}
 
 \begin{theorem}[General multi-species open-chain uniform spectral gap and phase-diagram dichotomy]
     \label{thm:pvbs_multi_open_uniform_gap}
@@ -1617,9 +1598,9 @@ dichotomy.
               zero-energy ground space is nontrivial.
         \item Whenever $q_b=0$ ($b\in\{1,\ldots,n\}$), the local step
               (\ref{eq:pvbs_multi_local_step}) satisfies
-              $\mathcal L_{\vec q,\eta}(a,b;x,y)=x$ for every $a$, and whenever
+              $S_{\vec q,\eta}(a,b,x,y)=x$ for every $a$, and whenever
               $q_a=0$ with $q_b\ne0$ (including $b=0$),
-              $\mathcal L_{\vec q,\eta}(a,b;x,y)=0$.
+              $S_{\vec q,\eta}(a,b,x,y)=0$.
         \item (\emph{Nonzero noncritical parameters}) If
               $\forall i,\,q_i\ne0\land|q_i|\ne1$, there exists $\gamma>0$ such
               that $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped above~$0$ with
@@ -1642,88 +1623,185 @@ dichotomy.
               \end{enumerate}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
+    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,lem:pvbs_projection_support_energy,thm:nachtergaele_c1_c3_full_range_norm_gap}
+    Parts~(1) and~(2) are read off (\ref{eq:pvbs_multi_local_step}).
+
+    For~(3) take $\ell\ge1$ and $\varepsilon<(\ell+1)^{-1/2}$ from Theorem~\ref{thm:pvbs_multi_sector_martingale}. A bond term
+    lies in at most $\ell$ windows $H_{[m-\ell,m+1)}$ (C1), and C2 holds with the least nonzero eigenvalue
+    $\gamma_{\mathrm{loc}}$ of the chains with $2\le W\le\ell+1$ sites. C3, $\|Q_m(G_m-G_{m+1})\|\le\varepsilon$, is
+    (\ref{eq:pvbs_multi_overlap_exists}) for $m>\ell$, and for $m\le\ell$ the operator vanishes. By locality $Q_k$ commutes with
+    $G_m-G_{m+1}$ if $m<k-\ell$ or $k<m$. So Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap} gives
+    $\gamma=(\gamma_{\mathrm{loc}}/\ell)(1-\varepsilon\sqrt{\ell+1})^2>0$ for all $N\ge2$.
+
+    For~(4), let $(\vec q',\eta')$ be the nonzero parameters, $\gamma'$ their gap by~(3), and $v$ an eigenvector with eigenvalue
+    $\mu\ne0$. As a bond term depends only on its two labels, the restriction of $v$ to configurations with all
+    $q_{\sigma(x)}\ne0$ is zero or an eigenvector of $H^{\mathrm{open}}_{\vec q',\eta',N}$ for $\mu$. By~(2) the same holds for
+    $\sigma(0)=a$, $q_a=0$, and $q_{\sigma(x)}\ne0$ for $x\ge1$, with $H^{\mathrm{open}}_{\vec q',\eta',N-1}$. If one restriction
+    is nonzero, then $\mu\ge\gamma'$. Otherwise every $\sigma$ in the support of $v$ has $q_{\sigma(k+1)}=0$ for some bond $k$,
+    which keeps $v(\sigma)$, so $\mu\ge1$ by Lemma~\ref{lem:pvbs_projection_support_energy}.
+
+    Part~(5) is~(4) with Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
+\end{proof}
+
+\begin{theorem}[Uniform gap along paths of parameters]
+    \label{thm:pvbs_multi_open_gap_compact}
+    \lean{MPSTensor.continuousOn_pvbsMultiLocalMatrix,
+        MPSTensor.exists_uniform_isGapped_pvbsMultiOpen,
+        MPSTensor.exists_uniform_isGapped_pvbsMultiOpen_segment}
     \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,thm:nachtergaele_c1_c3_full_range_norm_gap}
-    Part~(1) follows immediately from evaluating every nearest-neighbour term
-    on $\ket{0\cdots0}$ via (\ref{eq:pvbs_multi_local_step}), and part~(2) is a
-    direct substitution of $q_b=0$ or $q_a=0$ into
-    (\ref{eq:pvbs_multi_local_step}).
+    \uses{def:pvbs_multi_model}
+    \begin{enumerate}
+        \item The two-site projection of the $n$-species model depends
+              continuously on $(\vec q,\eta)$ on the set of admissible exchange
+              phases and parameters with $q_i\neq0$ for every $i$.
+        \item Let $K$ be a compact set of pairs $(\vec q,\eta)$ with $\eta$
+              admissible, $q_i\neq0$ and $|q_i|\neq1$ for every $i$. There is
+              $\gamma>0$ such that $H^{\mathrm{open}}_{\vec q,\eta,N}$ is gapped
+              above~$0$ with gap at least~$\gamma$ for every
+              $(\vec q,\eta)\in K$ and every $N\geq2$.
+        \item Let $\lambda_i,\mu_i\in(0,\infty)\setminus\{1\}$ with
+              $\lambda_i<1$ if and only if $\mu_i<1$, and let $\theta,\varphi$ be
+              real antisymmetric matrices. There is $\gamma>0$ such that for
+              every $s\in[0,1]$ and $N\geq2$ the open Hamiltonian with
+              parameters $(1-s)\lambda_i+s\mu_i$ and exchange phases
+              $e^{\mathrm i((1-s)\theta_{ij}+s\varphi_{ij})}$ is gapped above~$0$
+              with gap at least~$\gamma$.
+    \end{enumerate}
+    Part~(3) is the interpolation between two models with equally many
+    parameters on each side of $1$ in the proof of the theorem on PVBS classes
+    of \cite{BachmannNachtergaele2014PVBSPhases}, after the species of the two
+    models have been matched.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_open_uniform_gap,thm:pvbs_multi_open_ground_space,lem:pvbs_multi_local_and_conservation,thm:open_translates_gap_stability}
+    The two-site projection is continuous, as its denominators $|q_a|^2+|q_b|^2$, $q_0=1$, do not vanish.
+    The kernel dimension $\sum_{k\leq\min(n,N)}\binom nk$ is constant, and
+    Theorem~\ref{thm:pvbs_multi_open_uniform_gap} gives each model a gap independent of $N$, so
+    Theorem~\ref{thm:open_translates_gap_stability} gives~(2). The path of~(3) is compact and avoids
+    modulus $1$.
+\end{proof}
 
-    For part~(3), Theorem~\ref{thm:pvbs_multi_sector_martingale} provides an
-    overlap $\ell\ge1$ and $0\le\varepsilon<(\ell+1)^{-1/2}$ satisfying
-    (\ref{eq:pvbs_multi_overlap_exists}) uniformly for all $K\ge1$. By
-    finite-dimensionality, the minimum nonzero eigenvalue $\gamma_{\mathrm{loc}}$
-    of $H^{\mathrm{open}}_{\vec q,\eta,W}$ over the finitely many window sizes
-    $2\le W\le\ell+1$ is strictly positive. For any $N\ge2$, each bond term of
-    $H^{\mathrm{open}}_{\vec q,\eta,N}$ appears in at most $\ell$ local windows
-    $H_{[m-\ell,m+1)}$ ($0\le m<N$), verifying C1 with constant $\ell$.
-    Conjugating by the site-splitting isometry
-    $\mathcal H_N\simeq\mathcal H_W\otimes\mathcal H_a\otimes\mathcal H_b$
-    transports the finite-window gap $\gamma_{\mathrm{loc}}$ to C2 on every
-    window and transports (\ref{eq:pvbs_multi_overlap_exists}) to C3
-    ($\|Q_m(G_m-G_{m+1})\|\le\varepsilon$) on every active step $m>\ell$ (while
-    $Q_m(G_m-G_{m+1})=0$ identically for $m\le\ell$). Disjoint-support
-    commutativity and range inclusion give $Q_kE_m=E_mQ_k$ whenever
-    $m<k-\ell$ or $k<m$. Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}
-    then yields the uniform gap
-    $\gamma=(\gamma_{\mathrm{loc}}/\ell)(1-\varepsilon\sqrt{\ell+1})^2>0$ for
-    all $N\ge2$.
+\begin{definition}[Path from the PVBS model to the AKLT model]
+    \label{def:aklt_pvbs_path}
+    \lean{MPSTensor.akltPVBSVector, MPSTensor.akltPVBSNormSq,
+        MPSTensor.akltPVBSLocalMatrix, MPSTensor.akltPVBSTensor}
+    \leanok
+    For real $x,k$ let $h(x,k)$ be the orthogonal projection on $\C^3\otimes\C^3$
+    onto the span of the orthogonal vectors
+    \begin{align}
+        e_+e_+,\quad e_-e_-,\quad e_+e_0+x\,e_0e_+,\quad e_0e_-+x\,e_-e_0,\quad
+        e_+e_-+k\,e_0e_0+x^2e_-e_+. \label{eq:aklt_pvbs_vectors}
+    \end{align}
+    Let $0\leq s_0<\pi/2$ and let $f,g$ be real functions on $[0,s_0]$ with
+    $0<f\leq1$, $f(0)<1$ and $g(s)^2+f(s)^2\cos^2s=1$. The path is
+    \begin{align}
+        h(s)=h\Bigl(f(s),\frac{g(s)\sin s}{\cos^2s}\Bigr),\qquad 0\leq s\leq s_0.
+        \notag
+    \end{align}
+    This is the path of \cite[Section~6]{BachmannNachtergaele2014PVBSPhases},
+    where $f(0)=1/\sqrt2$, $f(s_0)=1$ and $\sin^2s_0=2/3$.
+\end{definition}
 
-    For part~(4), let $I_{\ne0}=\{i:q_i\ne0\}$ with restricted parameters
-    $(\vec q',\eta')$, and let $\gamma'>0$ be the uniform gap supplied by
-    part~(3) for $(\vec q',\eta')$. Set $\gamma=\min(1,\gamma')>0$. By part~(2),
-    zero-parameter species never hop across any bond, so any configuration
-    subset $S$ closed under nearest-neighbour swaps of nonzero-parameter sites
-    defines an $H^{\mathrm{open}}_{\vec q,\eta,N}$-invariant coordinate
-    projection. Given an eigenvector $v\ne0$ with eigenvalue $\mu\ne0$, pick a
-    configuration $\sigma_0$ with $v(\sigma_0)\ne0$:
-    \begin{itemize}
-        \item If $q_{\sigma_0(k_0+1)}=0$ for some bond $k_0$, restricting $v$
-              to $\{\sigma:q_{\sigma(k_0+1)}=0\}$ produces a nonzero
-              $\mu$-eigenvector $w$ satisfying $h_{k_0}w=w$ by part~(2), whence
-              $\mu\|w\|^2=\braket{H^{\mathrm{open}}_{\vec q,\eta,N}w}{w}
-                  \ge\braket{h_{k_0}w}{w}=\|w\|^2$ and $\mu\ge1\ge\gamma$.
-        \item If $q_{\sigma_0(x)}\ne0$ for every site $x\in\{0,\ldots,N-1\}$,
-              restricting $v$ to all-nonzero-parameter configurations lifts
-              directly to a nonzero $\mu$-eigenvector of
-              $H^{\mathrm{open}}_{\vec q',\eta',N}$, giving
-              $\mu\ge\gamma'\ge\gamma$.
-        \item Otherwise $q_{\sigma_0(0)}=0$ while $q_{\sigma_0(x)}\ne0$ for all
-              $x\ge1$. Restricting $v$ to configurations fixing site~$0$ at
-              $\sigma_0(0)$ with nonzero parameters on $\{1,\ldots,N-1\}$ gives
-              a nonzero $\mu$-eigenvector $w$ annihilated by bond~$0$ (by
-              part~(2)), which lifts to a nonzero $\mu$-eigenvector of
-              $H^{\mathrm{open}}_{\vec q',\eta',N-1}$. This is impossible for
-              $N=2$ (where $H^{\mathrm{open}}_{\vec q',\eta',1}=0$) and yields
-              $\mu\ge\gamma'\ge\gamma$ for $N\ge3$.
-    \end{itemize}
-    Finally, part~(5) combines part~(4) with the single-species critical
-    gaplessness of Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
+\begin{lemma}[The projections of the path]
+    \label{thm:aklt_pvbs_path_projections}
+    \lean{MPSTensor.isStarProjection_akltPVBSLocalMatrix,
+        MPSTensor.akltPVBSLocalMatrix_mulVec_eq_zero_iff,
+        MPSTensor.contDiff_akltPVBSLocalMatrix_apply,
+        MPSTensor.continuous_akltPVBSLocalMatrix,
+        MPSTensor.contDiffOn_akltPVBSPath,
+        MPSTensor.akltPVBSLocalMatrix_zero_eq,
+        MPSTensor.akltPVBSLocalMatrix_one_two_eq,
+        MPSTensor.akltPVBSLocalMatrix_eq_toMatrix'_parentInteraction}
+    \leanok
+    \uses{def:aklt_pvbs_path,def:pvbs_multi_model,def:aklt_tensor}
+    The entries of $h(x,k)$ are smooth functions of $(x,k)$. If $f$ is of class
+    $C^m$ on $[0,s_0]$ with $|f|\leq1$ and $|f(0)|<1$, and
+    $g=\sqrt{1-f^2\cos^2}$, then the entries of $h(s)$ are of class $C^m$ on
+    $[0,s_0]$.
+    \begin{enumerate}
+        \item For $x>0$, $h(x,0)$ is the two-site projection of the two-species
+              PVBS model with parameters $q_+=-1/x$, $q_-=-x$ and exchange phase
+              $-1$.
+        \item $h(1,2)$ is the two-site parent projection of the AKLT tensor.
+        \item If $x,g,\sin s,\cos s\neq0$, then $h(x,g\sin s/\cos^2s)$ is the
+              two-site parent projection of the tensor
+              \begin{align}
+                  A^0=\begin{pmatrix}-\cos s&0\\0&x\cos s\end{pmatrix},\qquad
+                  A^+=\sin s\,\ketbra01,\qquad A^-=-g\,\ketbra10. \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:aklt_pattern_ground_spaces,thm:aklt_ground_space_two,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel}
+    An orthogonal projection is determined by its kernel, here the vectors orthogonal to
+    (\ref{eq:aklt_pvbs_vectors}), for the tensors by Lemmas~\ref{thm:aklt_ground_space_two}
+    and~\ref{thm:aklt_pattern_ground_spaces}. The entries of $h(x,k)$ are polynomials divided by the
+    squared norms $1,1,1+x^2,1+x^2,1+k^2+x^4$, and $1-f(s)^2\cos^2s>0$ on $[0,s_0]$.
+\end{proof}
+
+\begin{theorem}[Gapped path from the PVBS model to the AKLT model]
+    \label{thm:aklt_pvbs_path_uniform_gap}
+    \lean{MPSTensor.finrank_ker_akltPVBSPath,
+        MPSTensor.exists_uniform_isGapped_akltPVBSPath}
+    \leanok
+    \uses{def:aklt_pvbs_path}
+    Let $H^{\mathrm{open}}_N(s)$ be the sum of the translates of $h(s)$ on the
+    open chain of $N\geq2$ sites. Its kernel is four-dimensional for every
+    $s\in[0,s_0]$. If $f$ and $g$ are continuous, there is $\gamma>0$ such that
+    $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$ for
+    every $s\in[0,s_0]$ and every $N\geq2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_pvbs_path_projections,thm:aklt_pattern_ground_spaces,thm:open_gap_injectivity_length_range,thm:open_translates_gap_stability,thm:pvbs_multi_open_uniform_gap,thm:pvbs_multi_open_ground_space}
+    For $s>0$, $\sin s,\cos s>0$ and $g(s)^2\geq1-\cos^2s>0$, so $h(s)$ is the parent projection of a
+    tensor as in Lemma~\ref{thm:aklt_pattern_ground_spaces}. The kernel has dimension $2^2$ and the gap is
+    independent of $N$ by Lemma~\ref{thm:open_gap_injectivity_length_range} with $R=2$. At $s=0$ the model is the PVBS model with the parameters
+    $-1/f(0)$, $-f(0)$ of modulus different from one; its kernel has dimension $2^2$ too, and its gap is
+    Theorem~\ref{thm:pvbs_multi_open_uniform_gap}. As the kernel dimension is constant,
+    Theorem~\ref{thm:open_translates_gap_stability} makes the gap uniform on $[0,s_0]$.
+\end{proof}
+
+\begin{theorem}[The PVBS and AKLT models are joined by a gapped path]
+    \label{thm:aklt_pvbs_joined}
+    \lean{MPSTensor.akltPVBSPath_endpoints_and_uniform_gap,
+        MPSTensor.exists_gapped_path_pvbs_aklt}
+    \leanok
+    \uses{def:aklt_pvbs_path}
+    Let $s_0=\arcsin\sqrt{2/3}$, let $f$ be continuous on $[0,s_0]$ with
+    $0<f\leq1$, $f(0)=1/\sqrt2$ and $f(s_0)=1$, and let
+    $g=\sqrt{1-f^2\cos^2}$. Then $s\mapsto h(s)$ is continuous on $[0,s_0]$,
+    $h(0)$ is the two-site projection of the two-species PVBS model with
+    parameters $-\sqrt2$, $-1/\sqrt2$ and exchange phase $-1$, $h(s_0)$ is the
+    two-site parent projection of the AKLT tensor, and there is $\gamma>0$ such
+    that $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$
+    for every $s\in[0,s_0]$ and every $N\geq2$. The affine function $f$ with these
+    end values is admissible, so such a path exists.
+
+    This is the finite-volume part of
+    \cite[Section~6]{BachmannNachtergaele2014PVBSPhases}; the equivalence of the
+    infinite-volume ground states drawn from it there is not part of the
+    statement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_pvbs_path_projections,thm:aklt_pvbs_path_uniform_gap}
+    At $s=0$ one has $x=1/\sqrt2$ and $k=0$. At $s=s_0$ one has $x=1$,
+    $\cos^2s_0=1/3$ and $g(s_0)=\sin s_0=\sqrt{2/3}$, hence $k=2$.
+    Lemma~\ref{thm:aklt_pvbs_path_projections} identifies both projections, and
+    Theorem~\ref{thm:aklt_pvbs_path_uniform_gap} gives the gap, since
+    $f(0)<1$ and $s_0<\pi/2$.
 \end{proof}
 
 \subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
 \label{sec:pvbs_multi_periodic_gap}
 
-On the periodic ring of length $N\ge2$, the general $n$-species PVBS
-Hamiltonian $H^{\mathrm{ring}}_{\vec q,\eta,N}$ of
-\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} avoids the
-failed linear-in-$\mathcal N$ lower bound of
-Theorem~\ref{thm:pvbs_multi_ring_bound_pair_obstruction} by combining the
-open-chain uniform gap of Theorem~\ref{thm:pvbs_multi_open_uniform_gap} with a
-uniform energy lower bound on the closing bond $(N-1,0)$ over all nonempty
-open-chain boundary states $\Psi_N(S)$. Together with global zero-parameter
-elimination on the ring, this establishes exact one-dimensional periodic vacuum
-uniqueness for every $N>n$ (matching the sharp $2\le N\le n$ obstruction of
-Theorem~\ref{thm:pvbs_multi_ring_small_degeneracy}), a single uniform positive
-periodic spectral gap across all ring lengths $N\ge2$ whenever
-$\forall i,\,|q_i|\ne1$, and the complete periodic phase-diagram dichotomy; while
-Subsection~\ref{sec:pvbs_multi_open_edge_refutation} refutes the conjectured
-exact gap value $\min_i(|q_i|-1)^2/(1+|q_i|^2)$ on the open chain for every
-$n\ge2$, Subsection~\ref{sec:pvbs_multi_periodic_exact_gap} proves that this
-conjectured value holds exactly as the periodic-ring thermodynamic spectral gap
-for every $n\ge1$ (with a sharp $N=n+1$ finite-ring obstruction for $n\ge3$),
-resolving~\cite{gap:bn12_pvbs_periodic_gap}.
+The ring~\cite[Section~II, equations~(1)--(8)]{BachmannNachtergaele2012PVBS} is the open chain with
+one more bond.
+No bound by the particle number holds (Theorem~\ref{thm:pvbs_multi_ring_bound_pair_obstruction}),
+but every ground
+state $\Psi_N(S)$ of the open chain with particles pays a fixed energy on the closing bond $(N-1,0)$. So the
+vacuum is the only ground state for $N>n$, and the gap is uniform if and only if no $|q_i|$ is
+$1$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{lemma}[Periodic ring decomposition and zero-parameter elimination]
     \label{lem:pvbs_multi_periodic_zero_param}
@@ -1772,31 +1850,18 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               gapped above~$0$ with gap $\min(1,\gamma')$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each periodic bond term embeds the orthogonal projection $h_{\vec q,\eta}$
-    along $(k,k+1\bmod N)$, giving self-adjoint idempotence and positive
-    semidefiniteness; isolating the closing bond $k=N-1$ yields
-    (\ref{eq:pvbs_multi_ring_open_closing}), and evaluating each bond via
-    (\ref{eq:pvbs_multi_local_step}) annihilates $\ket{0\cdots0}$.
+\begin{proof}\leanok
+    \uses{lem:pvbs_projection_support_energy,thm:pvbs_multi_open_uniform_gap}
+    The bond terms are copies of the projection $h_{\vec q,\eta}$ and annihilate $\ket{0\cdots0}$ by
+    (\ref{eq:pvbs_multi_local_step}). By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(2),
+    $h_{k,k+1\bmod N}$ keeps the amplitudes with $\tilde q_{\sigma_{k+1\bmod N}}=0$, so
+    Lemma~\ref{lem:pvbs_projection_support_energy} gives (\ref{eq:pvbs_multi_ring_zero_count}).
 
-    For (\ref{eq:pvbs_multi_ring_zero_count}), fix a cyclic bond $k$ with right
-    endpoint $x_k=k+1\bmod N$ and decompose $v=v_1+v_2$ according to whether
-    $\tilde q_{\sigma_{x_k}}=0$. By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(2),
-    $h_{k,x_k}v_1=v_1$ and $\braket{v_1}{h_{k,x_k}v_2}=0$, so positive
-    semidefiniteness of $h_{k,x_k}$ yields
-    $\operatorname{Re}\braket{v}{h_{k,x_k}v}\ge\|v_1\|^2
-        =\sum_{\tilde q_{\sigma_{x_k}}=0}|v(\sigma)|^2$. Summing over all $k$
-    and reindexing by the cyclic shift bijection $k\mapsto x_k$ gives
-    (\ref{eq:pvbs_multi_ring_zero_count}). For part~(3), splitting any vector
-    $v=v_{\mathrm{Z}}+v_{\mathrm{NZ}}$ into configurations with or without a
-    zero-parameter site gives an orthogonal direct sum preserved by
-    $H^{\mathrm{ring}}_{\vec q,\eta,N}$: on the $v_{\mathrm{Z}}$ summand
-    (\ref{eq:pvbs_multi_ring_zero_count}) forces energy at least
-    $\|v_{\mathrm{Z}}\|^2$, while on the $v_{\mathrm{NZ}}$ summand
-    $H^{\mathrm{ring}}_{\vec q,\eta,N}$ acts isometrically as
-    $H^{\mathrm{ring}}_{\vec q',\eta',N}$, yielding both kernel uniqueness and
-    the gap lower bound $\min(1,\gamma')$.
+    For~(3), let $Rv$ be the restriction of $v$ to configurations without zero-parameter species. A bond
+    term depends only on its two labels, so
+    $R\,H^{\mathrm{ring}}_{\vec q,\eta,N}=H^{\mathrm{ring}}_{\vec q',\eta',N}R$. An eigenvalue $\mu\ne0$ has
+    $\mu\ge\gamma'$ if $Rv\ne0$, and $\mu\ge1$ by~(2) if $Rv=0$. If $H^{\mathrm{ring}}_{\vec q,\eta,N}v=0$ and
+    $Rv=c\ket{0\cdots0}$, then $R(v-c\ket{0\cdots0})=0$, and $v=c\ket{0\cdots0}$ by~(2).
 \end{proof}
 
 \begin{theorem}[Exact multi-species periodic vacuum uniqueness for $N>n$]
@@ -1821,43 +1886,25 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
          & =\mathbb C\ket{0\cdots0},
          & \dim_{\mathbb C}\ker H^{\mathrm{ring}}_{\vec q,\eta,N}
          & =1.
-        \label{eq:pvbs_multi_periodic_vacuum_unique}
+        \notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3) with $m\le n<N$, it
-    suffices to assume $q_i\ne0$ for all $i$. Every
-    $v\in\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ is annihilated by every bond
-    term, hence belongs to $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ and
-    satisfies $h_{N-1,0}v=0$. By Theorem~\ref{thm:pvbs_multi_open_ground_space}
-    and the orthogonality of $\{\Psi_N(S)\}_{S\subseteq\{1,\ldots,n\}}$ with
-    $\|\Psi_N(S)\|^2=Z_N(S)>0$,
-    $v=\sum_{S}c_S\Psi_N(S)$ with $c_S=\braket{\Psi_N(S)}{v}/Z_N(S)$. Since
-    transposing sites $N-1$ and~$0$ preserves single-occupancy and the species
-    subset, the vectors $\{h_{N-1,0}\Psi_N(S)\}_S$ remain pairwise orthogonal,
-    forcing $c_S\,h_{N-1,0}\Psi_N(S)=0$ for every $S$.
-
-    For any nonempty $S\subseteq\{1,\ldots,n\}$, pick $a\in S$; because
-    $|S|\le n<N$, there exists a single-occupancy configuration $\sigma$ with
-    species set $S$, $\sigma_0=a$, and $\sigma_{N-1}=0$. Since
-    $|\tilde\eta_{ab}|=1$, the configuration weight (\ref{eq:pvbs_multi_weight})
-    has modulus $|w_{\vec q,\eta}(\sigma)|=\prod_x|\tilde q_{\sigma_x}|^x$, so
-    transposing sites $N-1$ and~$0$ satisfies
+\begin{proof}\leanok
+    By Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3) let all $q_i\ne0$. A
+    $v\in\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ is $\sum_{S}c_S\Psi_N(S)$ by
+    Theorem~\ref{thm:pvbs_multi_open_ground_space}, and $h_{N-1,0}v=0$. A swap of the end sites keeps the
+    species set, so the $h_{N-1,0}\Psi_N(S)$ are orthogonal and $c_S\,h_{N-1,0}\Psi_N(S)=0$ for every $S$.
+    Let $a\in S$. As $|S|\le n<N$, some $\sigma$ in the support of $\Psi_N(S)$ has $\sigma_0=a$,
+    $\sigma_{N-1}=0$. By (\ref{eq:pvbs_multi_weight})
     \begin{align}
         |\tilde q_{\sigma_{N-1}}|^{N-1}\,
         \bigl|w_{\vec q,\eta}(\sigma\circ\tau_{N-1,0})\bigr|
          & =|\tilde q_{\sigma_0}|^{N-1}\,\bigl|w_{\vec q,\eta}(\sigma)\bigr|.
         \label{eq:pvbs_multi_swap_ends}
     \end{align}
-    Evaluating $(h_{N-1,0}\Psi_N(S))(\sigma)=0$ via
-    (\ref{eq:pvbs_multi_local_step}) gives
-    $w_{\vec q,\eta}(\sigma)=q_a\,w_{\vec q,\eta}(\sigma\circ\tau_{N-1,0})$,
-    which combined with (\ref{eq:pvbs_multi_swap_ends}) forces
-    $|q_a|^N|w_{\vec q,\eta}(\sigma)|=|w_{\vec q,\eta}(\sigma)|$. Since
-    $|w_{\vec q,\eta}(\sigma)|>0$, this yields $|q_a|^N=1$ and hence $|q_a|=1$,
-    contradicting $|q_a|\ne1$. Thus $c_S=0$ for all $S\ne\varnothing$, leaving
-    $v=c_\varnothing\Psi_N(\varnothing)=c_\varnothing\ket{0\cdots0}$.
+    But $(h_{N-1,0}\Psi_N(S))(\sigma)=0$ would give
+    $w_{\vec q,\eta}(\sigma)=q_a\,w_{\vec q,\eta}(\sigma\circ\tau_{N-1,0})$ by
+    (\ref{eq:pvbs_multi_local_step}), hence $|q_a|^N=1$. So $c_S=0$ for all $S\ne\varnothing$.
 \end{proof}
 
 \begin{lemma}[Uniform closing-bond energy lower bound on open-chain boundary states]
@@ -1876,63 +1923,30 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         \label{eq:pvbs_multi_closing_bond_lb}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Set $C_0(\vec q):=2+D(\vec q)$ and
-    $\delta:=(32C_0(\vec q))^{-1}\in(0,1]$. Because $r(\vec q)<1$, choose
-    $N_0\ge\max(2,n+1)$ so that for all
-    $N\ge N_0$, both $r(\vec q)^N\le\tfrac12$ and
-    $nB(\vec q)r(\vec q)^{2(N-1)}\le(4C_0(\vec q))^{-1}$. Since $h_{N-1,0}$ is
-    an orthogonal projection,
-    $\operatorname{Re}\braket{\Psi_N(S)}{h_{N-1,0}\Psi_N(S)}
-        =\sum_\sigma|(h_{N-1,0}\Psi_N(S))(\sigma)|^2$. Whenever a
-    single-occupancy configuration $\sigma$ with species set $S$ satisfies
-    $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$ with
-    $|\tilde q_{\sigma_{N-1}}|>0$, the endpoint-swap identity
-    (\ref{eq:pvbs_multi_swap_ends}) together with $r(\vec q)^N\le\tfrac12$
-    bounds the swap term in (\ref{eq:pvbs_multi_local_step}) by
-    $\tfrac12|\tilde q_{\sigma_{N-1}}|^2|w_{\vec q,\eta}(\sigma)|$, yielding
-    the pointwise estimate
+\begin{proof}\leanok
+    Set $C_0(\vec q):=2+D(\vec q)$, $\delta:=(32C_0(\vec q))^{-1}$, and choose
+    $N_0\ge\max(2,n+1)$ with $r(\vec q)^N\le\tfrac12$ and
+    $nB(\vec q)r(\vec q)^{2(N-1)}\le(4C_0(\vec q))^{-1}$ for $N\ge N_0$. If
+    $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|\ne0$, the swap term of
+    (\ref{eq:pvbs_multi_local_step}) is at most
+    $\tfrac12|\tilde q_{\sigma_{N-1}}|^2|w_{\vec q,\eta}(\sigma)|$ by (\ref{eq:pvbs_multi_swap_ends}), so
     \begin{align}
         \bigl|(h_{N-1,0}\Psi_N(S))(\sigma)\bigr|^2
          & \ge\frac{1}{16}\bigl|w_{\vec q,\eta}(\sigma)\bigr|^2.
         \label{eq:pvbs_multi_closing_pointwise}
     \end{align}
-    Split $S=S_{<}\cup S_{>}$ according to $|q_i|<1$ or $|q_i|>1$. By the
-    insertion lower bounds (\ref{eq:pvbs_multi_insert_ge_right}) and
-    (\ref{eq:pvbs_multi_insert_ge_left}), the bad boundary weights
-    $M_{\mathrm{bad}}^{>}$ ($\sigma_0\in S_{>}$) and $M_{\mathrm{bad}}^{<}$
-    ($\sigma_{N-1}\in S_{<}$) each satisfy
-    $\le nB(\vec q)r(\vec q)^{2(N-1)}Z_N(S)\le(4C_0(\vec q))^{-1}Z_N(S)$.
-    \begin{itemize}
-        \item If $S_{<}\ne\varnothing$, pick $a\in S_{<}$. Swapping site~$0$
-              with the unique site $x$ carrying species~$a$ on configurations
-              with $\sigma_0=0$ multiplies squared weight by $|q_a|^{2x}$;
-              summing over $x\in\{0,\ldots,N-1\}$ bounds the $\sigma_0=0$ mass
-              $M_0$ by $(1-|q_a|^2)^{-1}M_{<}\le D(\vec q)M_{<}$, where
-              $M_{<}$ is the $\sigma_0\in S_{<}$ mass. Since
-              $Z_N(S)\le M_{<}+M_0+M_{\mathrm{bad}}^{>}$ and
-              $M_{\mathrm{bad}}^{>}\le\tfrac14 Z_N(S)$, this gives
-              $M_{<}\ge\frac{3}{4C_0(\vec q)}Z_N(S)$. Subtracting
-              $M_{\mathrm{bad}}^{<}$ leaves total weight at least
-              $(2C_0(\vec q))^{-1}Z_N(S)$ on configurations with
-              $\sigma_0\in S_{<}$ and $\sigma_{N-1}\notin S_{<}$, all of which
-              satisfy $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$.
-        \item If $S_{<}=\varnothing$, then $S=S_{>}$; pick $a\in S$. Swapping
-              site $N-1$ with the unique site carrying species~$a$ on
-              configurations with $\sigma_{N-1}=0$ bounds the $\sigma_{N-1}=0$
-              mass $M_0'$ by
-              $(1-|q_a|^{-2})^{-1}M_R=(1+(|q_a|^2-1)^{-1})M_R\le(1+D(\vec q))M_R$,
-              where $M_R$ is the $\sigma_{N-1}\in S$ mass. Since
-              $Z_N(S)\le M_R+M_0'$, we get $M_R\ge C_0(\vec q)^{-1}Z_N(S)$.
-              Subtracting $M_{\mathrm{bad}}^{>}$ leaves total weight at least
-              $(2C_0(\vec q))^{-1}Z_N(S)$ on configurations with
-              $\sigma_{N-1}\in S$ and $\sigma_0=0$, again satisfying
-              $|\tilde q_{\sigma_0}|\le r(\vec q)|\tilde q_{\sigma_{N-1}}|$.
-    \end{itemize}
-    Applying (\ref{eq:pvbs_multi_closing_pointwise}) to the surviving good
-    configurations in either case gives
-    $\tfrac{1}{16}\cdot\frac{1}{2C_0(\vec q)}Z_N(S)=\delta\,Z_N(S)$.
+    It remains to show that these $\sigma$ have weight at least $(2C_0(\vec q))^{-1}Z_N(S)$. Split $S=S_{<}\cup S_{>}$ by
+    $|q_i|<1$ or $|q_i|>1$. By (\ref{eq:pvbs_multi_insert_ge_right}) and
+    (\ref{eq:pvbs_multi_insert_ge_left}), $\sigma_0\in S_{>}$ and $\sigma_{N-1}\in S_{<}$ each have weight
+    at most $(4C_0(\vec q))^{-1}Z_N(S)$.
+
+    If $a\in S_{<}$, swapping site~$0$ with the site of~$a$ bounds the weight of $\sigma_0=0$ by
+    $(1-|q_a|^2)^{-1}\le D(\vec q)$ times that of $\sigma_0\in S_{<}$. So the latter is at least
+    $\frac{3}{4C_0(\vec q)}Z_N(S)$; subtract that of $\sigma_{N-1}\in S_{<}$.
+
+    If $S_{<}=\varnothing$, swapping site $N-1$ with the site of some $a\in S$ bounds the weight of $\sigma_{N-1}=0$ by
+    $(1-|q_a|^{-2})^{-1}\le1+D(\vec q)$ times that of $\sigma_{N-1}\in S$. So the latter is at least
+    $C_0(\vec q)^{-1}Z_N(S)$; subtract that of $\sigma_0\in S$.
 \end{proof}
 
 \begin{theorem}[General multi-species periodic uniform spectral gap and phase-diagram dichotomy]
@@ -1969,51 +1983,29 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               \end{enumerate}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    For part~(1), let $\gamma_{\mathrm{open}}>0$ be the open-chain uniform gap
-    of Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(3) and let
-    $\delta\in(0,1]$ and $N_0\ge\max(2,n+1)$ be supplied by
-    Lemma~\ref{lem:pvbs_multi_closing_bond_bound}. Set
-    $\gamma_{\mathrm{tail}}:=\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}\delta>0$.
-    For any $N\ge N_0$ and any
-    $v\in(\ker H^{\mathrm{ring}}_{\vec q,\eta,N})^\perp$, decompose $v=u+w$
-    orthogonally with $u\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ and
-    $w\in(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, so
-    $\|v\|^2=\|u\|^2+\|w\|^2$. Because $\ket{0\cdots0}=\Psi_N(\varnothing)$
-    lies in both kernels, $\braket{\ket{0\cdots0}}{v}=0$ and
-    $\braket{\ket{0\cdots0}}{w}=0$ imply $\braket{\ket{0\cdots0}}{u}=0$, so
-    $u=\sum_{S\ne\varnothing}c_S\Psi_N(S)$. Writing $P:=h_{N-1,0}$, pairwise
-    orthogonality of $\{\Psi_N(S)\}$ and $\{P\Psi_N(S)\}$ together with
-    (\ref{eq:pvbs_multi_closing_bond_lb}) yields
-    $\|Pu\|^2=\sum_{S\ne\varnothing}|c_S|^2\|P\Psi_N(S)\|^2
-        \ge\delta\sum_{S\ne\varnothing}|c_S|^2Z_N(S)=\delta\|u\|^2$.
-    Using (\ref{eq:pvbs_multi_ring_open_closing}), the open-chain gap gives
-    $\operatorname{Re}\braket{v}{H^{\mathrm{open}}_{\vec q,\eta,N}v}
-        =\operatorname{Re}\braket{w}{H^{\mathrm{open}}_{\vec q,\eta,N}w}
-        \ge\gamma_{\mathrm{open}}\|w\|^2$, while the orthogonal projection $P$
-    satisfies $\operatorname{Re}\braket{v}{Pv}=\|Pu+Pw\|^2\ge(\|Pu\|-\|Pw\|)^2$
-    and $\|Pw\|\le\|w\|$. Applying the elementary quadratic inequality
+\begin{proof}\leanok
+    A vector $v\perp\ker H^{\mathrm{ring}}_{\vec q,\eta,N}$ is far from the open-chain ground space, and pays
+    the open-chain gap, or close to it, and pays at the closing bond $P:=h_{N-1,0}$. Take
+    $\gamma_{\mathrm{open}}$ from Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(3), $\delta$ and $N_0$ from
+    Lemma~\ref{lem:pvbs_multi_closing_bond_bound}, $N\ge N_0$, and $v=u+w$ with
+    $u\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}\perp w$.
+
+    The vacuum lies in both kernels, so $u=\sum_{S\ne\varnothing}c_S\Psi_N(S)$, and as the $P\Psi_N(S)$ are orthogonal,
+    $\|Pu\|^2\ge\delta\|u\|^2$ by (\ref{eq:pvbs_multi_closing_bond_lb}). By
+    (\ref{eq:pvbs_multi_ring_open_closing}) the energy of $v$ is at least
     \begin{align}
         \gamma_{\mathrm{open}}\|w\|^2+(\|Pu\|-\|Pw\|)^2
          & \ge\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}
         \delta\bigl(\|u\|^2+\|w\|^2\bigr)
         =\gamma_{\mathrm{tail}}\|v\|^2
-        \label{eq:pvbs_multi_periodic_two_term}
+        \notag
     \end{align}
-    (following from
+    with $\gamma_{\mathrm{tail}}:=\frac{\gamma_{\mathrm{open}}}{2+\gamma_{\mathrm{open}}}\delta$, by
+    $\|Pw\|\le\|w\|$, $\delta\le1$ and
     $(2+\gamma_{\mathrm{open}})((a-b)^2+\tfrac{\gamma_{\mathrm{open}}}{2}b^2)
-        -\gamma_{\mathrm{open}}a^2=\tfrac12(2a-(2+\gamma_{\mathrm{open}})b)^2\ge0$
-    and $\delta\le1$) establishes the uniform gap $\gamma_{\mathrm{tail}}$ for
-    all $N\ge N_0$. On each of the finitely many smaller rings $2\le N<N_0$,
-    finite-dimensionality supplies a strictly positive gap $\kappa_N>0$, so
-    $\gamma:=\min\bigl(\{\gamma_{\mathrm{tail}}\}\cup\{\kappa_N:2\le N<N_0\}\bigr)>0$
-    gives a single uniform periodic gap for all $N\ge2$.
+    -\gamma_{\mathrm{open}}a^2=\tfrac12(2a-(2+\gamma_{\mathrm{open}})b)^2\ge0$. Only finitely many rings have $N<N_0$.
 
-    Part~(2) follows immediately from part~(1) and the zero-parameter reduction
-    of Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3) with gap
-    $\min(1,\gamma')>0$. Finally, part~(3) combines part~(2) with the periodic
-    critical gaplessness of
+    For~(2) use Lemma~\ref{lem:pvbs_multi_periodic_zero_param}(3), and for~(3)
     Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
 \end{proof}
 
@@ -2021,15 +2013,12 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \label{sec:pvbs_multi_open_edge_refutation}
 
 Bachmann and Nachtergaele~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
-conjectured that the exact thermodynamic spectral gap of the $n$-species PVBS
-model equals the one-particle minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$. As
-recorded in~\cite{gap:bn12_pvbs_periodic_gap}, this subsection refutes that
-conjecture on the open chain for every $n\ge2$, every admissible exchange phase
-matrix $\eta$, and every chain length $N\ge3$: duplicate-species edge bound
-states are automatically orthogonal to the entire open-chain ground space and
-lie strictly below the conjectured gap value, driving the true open-chain gap
-arbitrarily close to~$0$ as $n\to\infty$ even while the conjectured gap
-approaches~$1$.
+conjectured that the thermodynamic gap of the $n$-species PVBS
+model is the one-particle minimum $\min_i(1-|q_i|)^2/(1+|q_i|^2)$. On the open chain this fails for
+$n\ge2$: bound
+states at the edge with one species twice are orthogonal to the ground space and can have less
+energy. As $n\to\infty$ the gap
+can come arbitrarily close to~$0$ while the conjectured one approaches~$1$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{lemma}[Duplicate-species orthogonality and multi-species site-reversal duality]
     \label{lem:pvbs_multi_open_dup_orth_and_reversal}
@@ -2071,32 +2060,23 @@ approaches~$1$.
               spectral gaps above~$0$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_multi_local_and_conservation}
-    Let $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$, so every nearest-neighbour
-    term $h_{k,k+1}$ annihilates~$v$, and let $\sigma$ satisfy
-    $\sigma(a)=\sigma(b)\ne0$ for some $a<b$. If some site $z\ge1$ has
-    $\tilde q_{\sigma(z)}=0$, then bond $(z-1,z)$ acts as the identity on
-    $\sigma$ and forces $v(\sigma)=0$. Otherwise every site in $\{a,\ldots,b\}$
-    has nonzero extended parameter; induction on $b-a-1$ transports the
-    rightmost duplicate left via the zero-step exchange relation
+    Let $v\in\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ and $\sigma(a)=\sigma(b)\ne0$ with $a<b$. If
+    $\tilde q_{\sigma(z)}=0$ for some $z\ge1$, the bond $(z-1,z)$ is the identity at $\sigma$, so
+    $v(\sigma)=0$. Otherwise the relations
     $\tilde q_{\sigma(k)}v(\sigma)
-        =\tilde\eta_{\sigma(k+1),\sigma(k)}\tilde q_{\sigma(k+1)}
-        v(\sigma\circ\tau_{k,k+1})$
-    until the two equal nonzero labels become adjacent, where the local term
-    acts as the identity and forces $v(\sigma)=0$. Orthogonality follows
-    termwise, and the quadratic-form characterization of positive-semidefinite
-    gaps gives the variational refutation criterion.
+    =\tilde\eta_{\sigma(k+1),\sigma(k)}\tilde q_{\sigma(k+1)}
+    v(\sigma\circ\tau_{k,k+1})$
+    move the equal labels together, with the same result. A gap bounds the quadratic form on
+    $(\ker H^{\mathrm{open}}_{\vec q,\eta,N})^\perp$, which is the rest of~(1).
 
-    For part~(2), swapping the two sites in (\ref{eq:pvbs_multi_local_step})
-    and clearing $|\tilde q_a|^{-2}$ and $|\tilde q_b|^{-2}$ verifies
-    $\mathcal L_{\vec q,\eta}(b,a;x,y)
-        =\mathcal L_{\vec q^{-1},\eta^\top}(a,b;x,y)$
-    for all labels with $\tilde q_a,\tilde q_b\ne0$. Reindexing the open-chain
-    bond sum by $i\mapsto N-2-i$ yields
-    (\ref{eq:pvbs_multi_open_site_reversal}), and unitary intertwining preserves
-    all spectral gaps.
+    For~(2), (\ref{eq:pvbs_multi_local_step}) gives $S_{\vec q,\eta}(b,a,x,y)
+    =S_{\vec q^{-1},\eta^\top}(a,b,x,y)$ if $\tilde q_a,\tilde q_b\ne0$, so
+    \begin{tnmath}
+        \[ \tn{ \times & \\ h_{\vec q,\eta} & \\ \times & } = \tn{ h_{\vec q^{-1},\eta^\top} & } \]
+    \end{tnmath}
+    and $i\mapsto N-2-i$ reindexes the bonds.
 \end{proof}
 
 \begin{definition}[Three-term multi-species edge triplet trial states]
@@ -2117,13 +2097,13 @@ approaches~$1$.
         \label{eq:pvbs_multi_edge_triplet_phase}
     \end{align}
     Define the left-edge triplet state on $N\ge3$ sites by
-    \begin{align}
-        \Psi^{\mathrm{L}}_{a,b}
-         & =2\ket{a,b,a,0\cdots0}
-        +u_{a,b}\ket{b,a,a,0\cdots0}
-        +\overline{u_{a,b}}\ket{a,a,b,0\cdots0},
-        \label{eq:pvbs_multi_edge_triplet_left}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather}
+            \Psi^{\mathrm{L}}_{a,b} = \tn{ t : wide=3 & & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }, \notag \\
+            t=2\ket{a,b,a}+u_{a,b}\ket{b,a,a}+\overline{u_{a,b}}\ket{a,a,b},
+                \label{eq:pvbs_multi_edge_triplet_left}
+        \end{gather}
+    \end{tnmath}
     and define the right-edge triplet state
     $\Psi^{\mathrm{R}}_{a,b}
         :=U_{\mathrm{rev}}\Psi^{\mathrm{L}}_{a,b}(\vec q^{-1},\eta^\top)$.
@@ -2195,37 +2175,30 @@ approaches~$1$.
               to have the conjectured spectral gap $(1-r)^2/(1+r^2)$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
-    Because $a\ne b$ and $|u_{a,b}|=1$, the three basis terms in
-    (\ref{eq:pvbs_multi_edge_triplet_left}) are distinct and carry species~$a$
-    twice, giving $\|\Psi^{\mathrm{L}}_{a,b}\|^2=2^2+1+1=6$ and orthogonality to
-    $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
-    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Conjugation by
-    $U_{\mathrm{rev}}$ sends $u_{a,b}(\vec q^{-1},\eta^\top)=\overline{u_{a,b}}$
-    and yields the explicit expansion, squared norm, and orthogonality of
-    $\Psi^{\mathrm{R}}_{a,b}$.
-
-    By (\ref{eq:pvbs_multi_edge_triplet_phase}),
-    $\eta_{ba}\overline{q_a}q_b u_{a,b}=r_ar_b$ and
-    $\eta_{ab}\overline{q_b}q_a\overline{u_{a,b}}=r_ar_b$. Evaluating
-    (\ref{eq:pvbs_multi_local_step}) on bonds $(0,1)$ and $(1,2)$ yields
+    The three basis terms in (\ref{eq:pvbs_multi_edge_triplet_left}) carry $a$ twice, so
+    $\|\Psi^{\mathrm{L}}_{a,b}\|^2=2^2+1+1=6$ and
+    $\Psi^{\mathrm{L}}_{a,b}\perp\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). By (\ref{eq:pvbs_multi_edge_triplet_phase})
+    and (\ref{eq:pvbs_multi_local_step}) the bonds $(0,1)$ and $(1,2)$ give
     $\frac{4r_a^2+r_b^2-4r_ar_b}{r_a^2+r_b^2}+1$ and
-    $\frac{r_a^2+4r_b^2-4r_ar_b}{r_a^2+r_b^2}+1$, summing to
-    $7-8r_ar_b/(r_a^2+r_b^2)$. For $N\ge4$, bond $(2,3)$ swaps sites $2$ and~$3$
-    out of the support and contributes diagonal energy
-    $5r_a^2/(1+r_a^2)+r_b^2/(1+r_b^2)$, while all bonds $k\ge3$ act on
-    $\ket{0,0}$ and vanish, giving
-    (\ref{eq:pvbs_multi_edge_triplet_left_rayleigh}). Site reversal on
-    nonzero-parameter configurations equates the right-edge energy to the
-    left-edge energy at $(\vec q^{-1},\eta^\top)$, yielding
-    (\ref{eq:pvbs_multi_edge_triplet_right_rayleigh}). Setting $r_a=r_b=r$
-    simplifies the internal term to $\frac{1}{2}$, and
-    $\frac{1}{2}+\frac{r^2}{1+r^2}<\frac{(1-r)^2}{1+r^2}$ is equivalent to
-    $r^2+4r-1<0$, i.e., $0<r<\sqrt5-2$, while
-    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(2) maps $r>\sqrt5+2$
-    to $0<r^{-1}<\sqrt5-2$.
+    $\frac{r_a^2+4r_b^2-4r_ar_b}{r_a^2+r_b^2}+1$, in sum $7-8r_ar_b/(r_a^2+r_b^2)$. For $N\ge4$, bond
+    $(2,3)$ adds its diagonal energy $5r_a^2/(1+r_a^2)+r_b^2/(1+r_b^2)$, and the bonds $k\ge3$ vanish:
+    \begin{tnmath}
+        \begin{align*}
+            H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{L}}_{a,b}
+                = {} & \tn[upward]{ h & & | & | & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up }
+                    + \tn[upward]{ | & h & & | & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up } \\
+                & + \tn[upward]{ | & | & h & & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up },
+        \end{align*}
+    \end{tnmath}
+    which gives (\ref{eq:pvbs_multi_edge_triplet_left_rayleigh}). Conjugation by $U_{\mathrm{rev}}$, with
+    $u_{a,b}(\vec q^{-1},\eta^\top)=\overline{u_{a,b}}$, gives the claims for $\Psi^{\mathrm{R}}_{a,b}$.
+
+    If $r_a=r_b=r$, the first two terms of (\ref{eq:pvbs_multi_edge_triplet_left_rayleigh}) add to $\frac{1}{2}$, and
+    $\frac{1}{2}+\frac{r^2}{1+r^2}<\frac{(1-r)^2}{1+r^2}$ is $r^2+4r-1<0$, or $0<r<\sqrt5-2$;
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(2) maps $r>\sqrt5+2$ to this range.
 \end{proof}
 
 \begin{definition}[Discrete Neumann profile, unit gauge phase, and edge spin-wave state]
@@ -2241,12 +2214,12 @@ approaches~$1$.
     \begin{align}
         f_n(j)
          & =\cos\!\left(\frac{\pi(j+\tfrac12)}{n+1}\right),
-        \label{eq:pvbs_multi_neumann_cos}                   \\
+        \notag                   \\
         U_{\vec q,\eta}(\sigma)
          & =w_{\hat q,\eta}(\sigma),
          & \hat q_i
          & =\frac{q_i}{|q_i|}.
-        \label{eq:pvbs_multi_unit_weight}
+        \notag
     \end{align}
     Let $\mathcal S_{n,N}$ be the set of configurations $\sigma$ vanishing on
     all sites $s\ge n+1$ in which species~$1$ occurs at exactly two sites
@@ -2257,9 +2230,37 @@ approaches~$1$.
          & =\sum_{\sigma\in\mathcal S_{n,N}}
         \bigl(f_n(x(\sigma))-f_n(y(\sigma))\bigr)\,
         U_{\vec q,\eta}(\sigma)\ket{\sigma}.
-        \label{eq:pvbs_multi_edge_spin_wave}
+        \notag
     \end{align}
 \end{definition}
+
+\begin{lemma}[Spin-wave configurations]
+    \label{lem:pvbs_multi_spin_wave_configurations}
+    \lean{MPSTensor.exists_isSpinWaveCfg,
+        MPSTensor.isSpinWaveCfg_ne_zero_of_lt,
+        MPSTensor.isSpinWaveCfg_swap_iff,
+        MPSTensor.IsSpinWaveCfg.eq_first_of_eq}
+    \leanok
+    \uses{def:pvbs_multi_edge_spin_wave}
+    Let $n\ge2$ and $N\ge n+1$.
+    \begin{enumerate}
+        \item Some $\sigma\in\mathcal S_{n,N}$ has species~$1$ exactly at the
+              sites $0$ and $n$. For $n=4$ and $N=7$ it is
+              \begin{tnmath}
+                  \[ \tn[lattice, gap=1.2]{ \wire (x,1), (x+1,1) \for x=0..5 \\ : point, gray \for x=0..6 \\ : point, red \at (0,1), (4,1) \\ : point, blue \for x=1..3 \\ 1 : note, above \on (0,1) \\ 2 : note, above \on (1,1) \\ 3 : note, above \on (2,1) \\ 4 : note, above \on (3,1) \\ 1 : note, above \on (4,1) \\ 0 : note, above \on (5,1) \\ 0 : note, above \on (6,1) }\,. \]
+              \end{tnmath}
+        \item If $\sigma\in\mathcal S_{n,N}$, then $\sigma_s\ne0$ for every
+              $s\le n$.
+        \item For $s,t\le n$, a configuration belongs to $\mathcal S_{n,N}$ if
+              and only if it does after the exchange of the sites $s$ and $t$.
+        \item If $\sigma\in\mathcal S_{n,N}$, $s\ne t$ and
+              $\sigma_s=\sigma_t\ne0$, then $\sigma_s=1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Place species~$1$ at the sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$ at $k-1$. The species
+    occupy $2+(n-1)=n+1$ sites, hence all of the first $n+1$, and only species~$1$ occurs twice.
+\end{proof}
 
 \begin{theorem}[Exact Neumann spin-wave edge energy and asymptotic open-chain gap collapse]
     \label{thm:pvbs_multi_open_spin_wave_collapse}
@@ -2306,72 +2307,42 @@ approaches~$1$.
               $\varepsilon$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
-    Every $\sigma\in\mathcal S_{n,N}$ carries species~$1$ twice and therefore
-    has no nonzero overlap with $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
-    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Placing species~$1$
-    at sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$ at site $k-1$ yields a
-    configuration $\sigma_0\in\mathcal S_{n,N}$ with
-    $f_n(0)-f_n(n)=2\cos(\pi/(2(n+1)))>0$ and $|U_{\vec q,\eta}(\sigma_0)|=1$,
-    proving $\Psi^{\mathrm{sw}}_{\vec q,\eta,N}\ne0$.
+\begin{proof}\leanok
+    \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation,lem:pvbs_multi_spin_wave_configurations}
+    On the first $n+1$ sites, all occupied, the bonds act as exchanges, and the two particles of
+    species~$1$ hop freely with reflecting ends. The state $\Psi^{\mathrm{sw}}$ is an antisymmetric mode, orthogonal to the
+    kernel by Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1) and nonzero at the configuration of
+    Lemma~\ref{lem:pvbs_multi_spin_wave_configurations}(1), as $f_n(0)-f_n(n)=2\cos(\pi/(2(n+1)))>0$.
 
-    By cardinality counting on $\{0,\ldots,n\}$, every $\sigma\in\mathcal S_{n,N}$
-    is strictly nonvacuum on $\{0,\ldots,n\}$, and $\mathcal S_{n,N}$ is
-    invariant under every adjacent swap $\tau_{s,s+1}$ ($0\le s<n$). Because
-    $U_{\vec q,\eta}=w_{\hat q,\eta}$ satisfies the adjacent-swap identity
-    $\hat q_{\sigma_s}U(\sigma)=\tilde\eta_{\sigma_{s+1},\sigma_s}\hat q_{\sigma_{s+1}}U(\sigma\circ\tau_{s,s+1})$
-    and $|q_i|=r$, (\ref{eq:pvbs_multi_local_step}) reduces on distinct nonzero
-    adjacent labels to
-    $(h_{s,s+1}\Psi^{\mathrm{sw}})(\sigma)
-        =\tfrac12\bigl(A(\sigma)-A(\sigma\circ\tau_{s,s+1})\bigr)U(\sigma)$,
-    where $A(\sigma)=f_n(x(\sigma))-f_n(y(\sigma))$, and on the unique adjacent
-    duplicate pair $(x,y)=(s,s+1)$ gives $A(\sigma)U(\sigma)$, which coincides
-    with the same formula
-    $\tfrac12\bigl[(f_n(x)-f_n(\tau_{s,s+1}x))-(f_n(y)-f_n(\tau_{s,s+1}y))\bigr]U(\sigma)$.
-    Summing over $0\le s<n$ and using the Neumann boundary reflections
-    $f_n(-1)=f_n(0)$, $f_n(n+1)=f_n(n)$ together with
-    $2f_n(j)-f_n(j-1)-f_n(j+1)=2(1-\cos(\pi/(n+1)))f_n(j)$ yields
+    For $\tau=\tau_{s,s+1}$, $s<n$, and the positions $x,y$ of species~$1$, the swap identity of
+    $U_{\vec q,\eta}=w_{\hat q,\eta}$, (\ref{eq:pvbs_multi_local_step})
+    and $|q_i|=r$ give $(h_{s,s+1}\Psi^{\mathrm{sw}})(\sigma)
+    =\tfrac12\bigl[(f_n(x)-f_n(\tau x))-(f_n(y)-f_n(\tau y))\bigr]U(\sigma)$. With $f_n(-1)=f_n(0)$,
+    $f_n(n+1)=f_n(n)$ and $2f_n(j)-f_n(j-1)-f_n(j+1)=2(1-\cos(\pi/(n+1)))f_n(j)$,
     \begin{align}
         \sum_{s=0}^{n-1}(h_{s,s+1}\Psi^{\mathrm{sw}}_{\vec q,\eta,N})(\sigma)
          & =\left(1-\cos\!\left(\frac{\pi}{n+1}\right)\right)
         \Psi^{\mathrm{sw}}_{\vec q,\eta,N}(\sigma)
-        \label{eq:pvbs_multi_spin_wave_internal}
+        \notag
     \end{align}
-    for all $\sigma$. At $N=n+1$ this is the entire Hamiltonian. For $N\ge n+2$,
-    bond $(n,n+1)$ maps $\mathcal S_{n,N}$ outside itself (placing a nonzero
-    species at site $n+1$) and acts diagonally on $\mathcal S_{n,N}$ with weight
-    $r^2/(1+r^2)$, while all bonds $k\ge n+1$ act on $\ket{0,0}$ and vanish,
-    establishing (\ref{eq:pvbs_multi_spin_wave_rayleigh}). Applying
-    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal} gives both left- and
-    right-edge gap upper bounds. Finally, for any $\varepsilon>0$, choosing
-    $n\ge2$ large enough that $1-\cos(\pi/(n+1))<\varepsilon/2$ and setting
-    $r=\min(\tfrac14,\varepsilon/4)$ gives both
-    (\ref{eq:pvbs_multi_gap_collapse_conj}) and
-    $1-\cos(\pi/(n+1))+r^2/(1+r^2)<\varepsilon$.
+    for all $\sigma$. At $N=n+1$ the sum is the whole Hamiltonian. For $N\ge n+2$, bond $(n,n+1)$ leaves $\mathcal S_{n,N}$ and adds only its diagonal weight
+    $r^2/(1+r^2)$; later bonds vanish. This bounds the gap, at both edges, by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}. For~(3), take $1-\cos(\pi/(n+1))<\varepsilon/2$ and
+    $r=\min(\tfrac14,\varepsilon/4)$.
 \end{proof}
 
 \subsection{Exact Multi-Species Periodic-Ring Thermodynamic Spectral Gap and Sharp \texorpdfstring{$N=n+1$}{N = n + 1} Obstruction}
 \label{sec:pvbs_multi_periodic_exact_gap}
 
-In contrast to the open chain (Subsection~\ref{sec:pvbs_multi_open_edge_refutation}),
-on the periodic ring Bachmann and
-Nachtergaele's~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
-conjectured thermodynamic spectral gap
-$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ holds \emph{exactly} for every species count
-$n\ge1$, every admissible exchange phase matrix $\eta$, and every noncritical
-parameter vector $\vec q\in\mathbb C^n$ ($\forall i,\,|q_i|\ne1$). On all
-configurations containing at least one vacuum site and at least one occupied
-site, a pair-projector Cauchy--Schwarz lower bound combined with cyclic binary
-transition counting yields the exact lower bound
-$\min_i(1-|q_i|)^2/(1+|q_i|^2)$ already for every ring length $N\ge2$. On the
-remaining zero-vacuum sector, chopping long rings $N\ge m(n+1)$ into $m$
-disjoint contiguous $(n+1)$-site blocks pushes the energy above $1$ once
-$m\gamma_{\mathrm{open}}\ge1$. Conversely, an exact zero-vacuum periodic ring
-spin wave at length $N=n+1$ with eigenvalue $2(1-\cos(\pi/(n+1)))$ shows that
-the length threshold $N\ge N_0(\vec q)$ is genuinely necessary for every
-$n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
+On long rings the conjecture~\cite[Section~II, following equation~(8)]{BachmannNachtergaele2012PVBS}
+is true: the
+thermodynamic gap is $\min_i(1-|q_i|)^2/(1+|q_i|^2)$ whenever no $|q_i|$ is $1$. A configuration
+with a vacant and an
+occupied site pays at least this on every ring. Without a vacant site, every block of $n+1$ sites
+contains a species twice
+and pays the gap of its open chain, so a long ring pays more than $1$. A ring of $n+1$ sites is too
+short: there a spin wave has
+the energy $2(1-\cos(\pi/(n+1)))$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{definition}[Conjectured multi-species gap and maximum contraction modulus]
     \label{def:pvbs_multi_conjectured_gap}
@@ -2385,10 +2356,10 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \begin{align}
         \lambda(\vec q)
          & :=\max_{1\le i\le n}\min\bigl(|q_i|,|q_i|^{-1}\bigr),
-        \label{eq:pvbs_multi_decay_mod}                          \\
+        \notag                          \\
         \Delta_{\mathrm{conj}}(\vec q)
          & :=\min_{1\le i\le n}\frac{(1-|q_i|)^2}{1+|q_i|^2}.
-        \label{eq:pvbs_multi_conjectured_gap}
+        \notag
     \end{align}
 \end{definition}
 
@@ -2416,20 +2387,12 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               attains equality.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:pvbs_multi_conjectured_gap}
-    For every $r\ge0$, $\min(r,r^{-1})\in[0,1]$, with strict inequality
-    $\min(r,r^{-1})<1$ whenever $r\ne1$ (including $r=0$, where $0^{-1}=0$).
-    Taking the finite maximum over $i\in\{1,\ldots,n\}$ gives part~(1). Since
-    $r\mapsto(1-r)^2/(1+r^2)$ satisfies $(1-r^{-1})^2/(1+r^{-2})=(1-r)^2/(1+r^2)$
-    for $r>0$ and
+    Only at $r=1$ is $\min(r,r^{-1})\in[0,1]$ equal to $1$. The function $(1-r)^2/(1+r^2)$ is invariant
+    under $r\mapsto r^{-1}$, and
     $(1-r)^2/(1+r^2)-(1-s)^2/(1+s^2)=2(s-r)(1-rs)/((1+r^2)(1+s^2))\ge0$ for
-    $0\le r\le s\le1$, the minimum over $i$ is attained at the maximum value
-    $\lambda(\vec q)\in[0,1]$, yielding
-    $\Delta_{\mathrm{conj}}(\vec q)=(1-\lambda(\vec q))^2/(1+\lambda(\vec q)^2)\in[0,1]$,
-    strictly positive when $\lambda(\vec q)<1$. Part~(3) is immediate from the
-    finite minimum over $\{1,\ldots,n\}$.
+    $0\le r\le s\le1$, so its minimum over $i$ is at $\lambda(\vec q)$.
 \end{proof}
 
 \begin{lemma}[Binary-partition cluster-interface bound and zero-vacuum block-chopping bound]
@@ -2478,55 +2441,38 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               \end{align}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$. When $\lambda=0$,
-    $z=0$ and both sides equal $|x|^2$. When $\lambda>0$, put
-    $A=(1-\lambda)/(1+\lambda^2)$, $B=\lambda A$,
-    $c_1=1-(1+r^2)A$, and $c_2=r^2+(1+r^2)B$. Then
-    $(1+\lambda^2)c_1=\lambda(1+r^2)+(\lambda^2-r^2)>0$ and
-    $(1+\lambda^2)^2(c_1c_2-r^2)=(1-\lambda^2)(\lambda^2-r^2)(1+r^2)\ge0$, so
-    $c_1(c_1|x|^2-2\operatorname{Re}(\bar xzy)+c_2|y|^2)
-        =|c_1x-zy|^2+(c_1c_2-r^2)|y|^2\ge0$, which rearranges to
-    (\ref{eq:pvbs_multi_pair_cs}).
+\begin{proof}\leanok
+    For (\ref{eq:pvbs_multi_pair_cs}), let $r=|z|\le\lambda$, $X=|x|$, $Y=|y|$. As
+    $|x-zy|\ge|X-rY|$, it suffices that
+    \[
+        D=(1+\lambda^2)(X-rY)^2-(1-\lambda)(1+r^2)(X^2-\lambda Y^2)\ge0 .
+    \]
+    This is $0$ for $\lambda=0$. Otherwise $a=\lambda(1+r^2)+(\lambda^2-r^2)>0$ is the coefficient of $X^2$, and
+    \[
+        aD=\bigl(aX-(1+\lambda^2)rY\bigr)^2
+        +(1-\lambda^2)(\lambda^2-r^2)(1+r^2)Y^2\ge0 .
+    \]
 
-    For part~(2), telescoping
-    $\sum_{k}(f(k+1)-f(k))=0$ on $\mathbb Z/N\mathbb Z$ equates the $0\to1$ and
-    $1\to0$ counts, and stepping forward cyclically from a $0$-site to a
-    $1$-site locates at least one $0\to1$ transition.
+    Part~(2) is $\sum_{k}(f(k+1)-f(k))=0$ on $\mathbb Z/N\mathbb Z$.
 
-    For (\ref{eq:pvbs_multi_hasvac_lb}), because every bond term $h_{k,k+1}$ is
-    an orthogonal projection,
-    $\operatorname{Re}\braket{v}{h_{k,k+1}v}=\sum_\sigma|(h_{k,k+1}v)(\sigma)|^2$,
-    and each unordered pair $\{\sigma,\sigma\circ\tau_{k,k+1}\}$ with
-    $\sigma_k=a\ne b=\sigma_{k+1}$ and $|\tilde q_a|>0$ contributes
-    $|\tilde q_av(\sigma)-\tilde\eta_{ba}\tilde q_bv(\sigma\circ\tau_{k,k+1})|^2
-        /(|\tilde q_a|^2+|\tilde q_b|^2)$.
-    For any binary label partition $p:\{0,\ldots,n\}\to\{0,1\}$ satisfying
-    $|\tilde q_a|>0$ and $|\tilde q_b|\le\lambda|\tilde q_a|$ whenever
-    $p(a)=0$ and $p(b)=1$, keeping only transitions between $p=0$ and $p=1$,
-    applying (\ref{eq:pvbs_multi_pair_cs}) with
-    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields
+    For (\ref{eq:pvbs_multi_hasvac_lb}), a pair $\{\sigma,\sigma\circ\tau_{k,k+1}\}$ with labels $a\ne b$
+    contributes $|\tilde q_av(\sigma)-\tilde\eta_{ba}\tilde q_bv(\sigma\circ\tau_{k,k+1})|^2
+    /(|\tilde q_a|^2+|\tilde q_b|^2)$ to $\braket{v}{h_{k,k+1}v}$. Let $p$ map the labels to $\{0,1\}$ with
+    $|\tilde q_a|>0$ and $|\tilde q_b|\le\lambda|\tilde q_a|$ if $p(a)=0$, $p(b)=1$. At the bonds between
+    $p=0$ and $p=1$ (\ref{eq:pvbs_multi_pair_cs}) with $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$ and~(2) give
     $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
-        \ge(A-B)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2
-        =\Delta_{\mathrm{conj}}(\vec q)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2$
-    by part~(2). Splitting $v=v_1+v_2$ orthogonally along the swap-invariant
-    predicate ``$\sigma$ contains a site with $|\tilde q_{\sigma_x}|<1$'', the
-    partition $p_1(a)=\mathbf 1_{|\tilde q_a|<1}$ bounds $v_1$ and the
-    partition $p_2(a)=\mathbf 1_{|\tilde q_a|\le1}$ bounds $v_2$, giving
-    (\ref{eq:pvbs_multi_hasvac_lb}).
+    \ge\Delta_{\mathrm{conj}}(\vec q)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2$. Take
+    $p(a)=\mathbf 1_{|\tilde q_a|<1}$ on the configurations with some $|\tilde q_{\sigma_x}|<1$ and
+    $p(a)=\mathbf 1_{|\tilde q_a|\le1}$ on the others; swaps preserve both classes.
 
-    For (\ref{eq:pvbs_multi_zerovac_chop}), drop all inter-block bonds by
-    positive semidefiniteness, keeping the $m$ disjoint contiguous
-    $(n+1)$-site blocks $[b(n+1),(b+1)(n+1))$ ($0\le b<m$). On each block,
-    slicing $v$ over the exterior configuration produces vectors on $n+1$ sites
-    supported exclusively on zero-vacuum configurations. By the pigeonhole
-    principle, every zero-vacuum configuration on $n+1$ sites carries a
-    duplicate nonzero species, so every slice lies in
-    $(\ker H^{\mathrm{open}}_{\vec q,\eta,n+1})^\perp$ by
-    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Each block
-    therefore contributes at least $\gamma_{\mathrm{open}}\|v\|^2$, and summing
-    over $0\le b<m$ yields (\ref{eq:pvbs_multi_zerovac_chop}).
+    For (\ref{eq:pvbs_multi_zerovac_chop}), keep the bonds inside $m$ disjoint blocks of $n+1$ sites, here
+    for $n=3$, $m=3$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ b=0 : region, blue, label=above \on (1,1)..(4,1) \\ b=1 : region, blue, label=above \on (5,1)..(8,1) \\
+                b=2 : region, blue, label=above \on (9,1)..(12,1) \\ \sites{14} \\ N : brace, below \on (1,1)..(14,1) } \]
+    \end{tnmath}
+    Without vacuum a block repeats a species, so it contributes at least $\gamma_{\mathrm{open}}\|v\|^2$ by
+    Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1).
 \end{proof}
 
 \begin{theorem}[Exact multi-species periodic-ring thermodynamic spectral gap]
@@ -2573,33 +2519,16 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               $\Delta_{\mathrm{conj}}(\vec q)$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(4),
-    $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ has a positive spectral gap
-    $\gamma_{\mathrm{open}}>0$. Choose
-    $m:=\max(1,\lceil1/\gamma_{\mathrm{open}}\rceil)$ and set $N_0:=m(n+1)$, so
-    $m\gamma_{\mathrm{open}}\ge1\ge\Delta_{\mathrm{conj}}(\vec q)$. For any
-    $N\ge N_0$ and $v\in(\ker H^{\mathrm{ring}}_{\vec q,\eta,N})^\perp$,
-    orthogonality to $\ket{0\cdots0}$ gives $v(0\cdots0)=0$. Splitting
-    $v=v_{\mathrm{vac}}+v_0$ orthogonally along the swap-invariant predicate
-    ``$\sigma$ contains a vacuum site'' and applying
-    (\ref{eq:pvbs_multi_hasvac_lb}) to $v_{\mathrm{vac}}$ and
-    (\ref{eq:pvbs_multi_zerovac_chop}) to $v_0$ yields
-    $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
-        \ge\Delta_{\mathrm{conj}}(\vec q)(\|v_{\mathrm{vac}}\|^2+\|v_0\|^2)
-        =\Delta_{\mathrm{conj}}(\vec q)\|v\|^2$, proving part~(1).
+\begin{proof}\leanok
+    Let $N_0:=m(n+1)$ with $m\gamma_{\mathrm{open}}\ge1\ge\Delta_{\mathrm{conj}}(\vec q)$ for the gap
+    $\gamma_{\mathrm{open}}>0$ of $H^{\mathrm{open}}_{\vec q,\eta,n+1}$ (Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(4)).
+    For~(1) split a vector orthogonal to the kernel into its parts with and without a vacuum site, and apply
+    (\ref{eq:pvbs_multi_hasvac_lb}) and (\ref{eq:pvbs_multi_zerovac_chop}).
 
-    For part~(2), Theorem~\ref{thm:pvbs_multi_dispersions_and_critical} shows
-    that every one-particle Fourier mode in species~$i$ is a nonzero
-    eigenvector of $H^{\mathrm{ring}}_{\vec q,\eta,N}$ with strictly positive
-    eigenvalue $\varepsilon_N(|q_i|,\arg q_i;m)$, yielding
-    (\ref{eq:pvbs_multi_ring_upper_cos}) via
-    Theorem~\ref{thm:pvbs_complex_periodic_exactness}. Choosing a minimizing
-    species $i_0$ and letting $N\to\infty$ gives the eventual upper bound and
-    part~(3). Under $q_{i_0}=0$ or $(q_{i_0}/|q_{i_0}|)^N=1$, some Fourier mode
-    attains $\Delta_{\mathrm{conj}}(\vec q)$ exactly at finite~$N$, proving
-    part~(4).
+    The Fourier modes of species~$i$ have the positive eigenvalues $\varepsilon_N(|q_i|,\arg q_i;m)$
+    (Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}), so
+    Theorem~\ref{thm:pvbs_complex_periodic_exactness} gives (\ref{eq:pvbs_multi_ring_upper_cos}). A
+    minimizing species gives~(3) as $N\to\infty$, and~(4) at resonance.
 \end{proof}
 
 \begin{definition}[Cyclic pair-separation sine profile and zero-vacuum ring spin wave]
@@ -2613,7 +2542,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \begin{align}
         g_N(u,v)
          & :=\sin\!\left(\frac{\pi\bigl((v-u)\bmod N\bigr)}{N}\right).
-        \label{eq:pvbs_multi_ring_pair_sin}
+        \notag
     \end{align}
     For $n\ge2$, let $\mathcal R_n$ be the set of zero-vacuum configurations on
     $N=n+1$ sites in which species~$1$ occurs at exactly two sites
@@ -2623,7 +2552,7 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         \Psi^{\mathrm{ring}}_n
          & :=\sum_{\sigma\in\mathcal R_n}
         g_{n+1}\bigl(x(\sigma),y(\sigma)\bigr)\ket{\sigma}.
-        \label{eq:pvbs_multi_ring_spin_wave}
+        \notag
     \end{align}
 \end{definition}
 
@@ -2656,8 +2585,8 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               $N=n+1$ fails to be gapped with
               $\Delta_{\mathrm{conj}}(\vec q)$.
         \item (\emph{Necessity of the threshold $N_0(\vec q)$ for every
-                  $n\ge3$}) For every $n\ge3$, there exists $r\in(0,1)$ (explicitly
-              $r=\tfrac{1}{10}$) such that $H^{\mathrm{ring}}_{(r,\ldots,r),1,n+1}$
+                  $n\ge3$}) For every $n\ge3$, there exists $r\in(0,1)$
+              such that $H^{\mathrm{ring}}_{(r,\ldots,r),1,n+1}$
               fails to be gapped with
               $\Delta_{\mathrm{conj}}(r,\ldots,r)=(1-r)^2/(1+r^2)$.
         \item (\emph{Finite-ring zero-vacuum gap collapse at $N=n+1$}) For
@@ -2667,27 +2596,17 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
               gap $\varepsilon$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    Placing species~$1$ at sites $0$ and $n$ and species $k\in\{2,\ldots,n\}$
-    at site $k-1$ gives a configuration in $\mathcal R_n$ with amplitude
-    $g_{n+1}(0,n)=\sin(\pi n/(n+1))>0$, so $\Psi^{\mathrm{ring}}_n\ne0$. On
-    uniform nonzero $\vec q=(c,\ldots,c)$ with $\eta\equiv1$, every cyclic bond
-    $(s,s+1\bmod(n+1))$ acts on distinct nonzero labels as
-    $\frac{1}{2}(I-\tau_{s,s+1})$ and on adjacent duplicates $(1,1)$ as~$I$.
-    Because $\mathcal R_n$ is invariant under every transposition and
-    $g_{n+1}(u,v)=g_{n+1}(v,u)$ vanishes at $u=v$, decomposing each cyclic
-    bond indicator into the four single-particle hops of $u$ and $v$ and
-    applying the discrete sine Laplacian identity
-    $g_{n+1}(u+1,v)+g_{n+1}(u-1,v)=2\cos(\pi/(n+1))\,g_{n+1}(u,v)$ ($u\ne v$)
-    yields (\ref{eq:pvbs_multi_ring_spin_wave_eig}).
+\begin{proof}\leanok
+    \uses{lem:pvbs_multi_spin_wave_configurations}
+    At the configuration of Lemma~\ref{lem:pvbs_multi_spin_wave_configurations}(1) the
+    amplitude is $g_{n+1}(0,n)=\sin(\pi n/(n+1))>0$. A bond acts as $\frac{1}{2}(I-\tau_{s,s+1})$ on
+    distinct labels and as~$I$ on $(1,1)$, and $g_{n+1}(u,v)$ is symmetric and vanishes at $u=v$. So
+    (\ref{eq:pvbs_multi_ring_spin_wave_eig}) is the addition theorem
+    $g_{n+1}(u+1,v)+g_{n+1}(u-1,v)=2\cos(\pi/(n+1))\,g_{n+1}(u,v)$ ($u\ne v$) for
+    $g_N(u,v)=|\sin(\pi m/N)|$, $m\equiv v-u\pmod N$, $1\le m\le N-1$.
 
-    Since $2(1-\cos(\pi/(n+1)))>0$ and $H^{\mathrm{ring}}_{\vec q,1,n+1}$ is
-    Hermitian, $\Psi^{\mathrm{ring}}_n$ is orthogonal to
-    $\ker H^{\mathrm{ring}}_{\vec q,1,n+1}$, giving part~(2). For $n\ge3$,
-    $\cos(\pi/(n+1))\ge\cos(\pi/4)=\sqrt2/2>7/10$, whence
-    $2(1-\cos(\pi/(n+1)))<3/5<81/101=(1-\tfrac{1}{10})^2/(1+\tfrac{1}{100})$,
-    proving part~(3). Finally, letting $n\ge3$ satisfy
-    $2(1-\cos(\pi/(n+1)))<\varepsilon$ and setting
-    $r=\min(\tfrac14,\varepsilon/4)$ gives part~(4).
+    The eigenvalue is positive, so $\Psi^{\mathrm{ring}}_n$ is orthogonal to the kernel. For~(3) let
+    $r=\tfrac1{10}$: for $n\ge3$, $\cos(\pi/(n+1))\ge\sqrt2/2>7/10$, so
+    $2(1-\cos(\pi/(n+1)))<3/5<81/101=(1-\tfrac{1}{10})^2/(1+\tfrac{1}{100})$. For~(4) let
+    $2(1-\cos(\pi/(n+1)))<\varepsilon$ and $r=\min(\tfrac14,\varepsilon/4)$.
 \end{proof}

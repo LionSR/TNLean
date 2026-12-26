@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j,A_k}{mps, blue, bond[blue]}
+    \tndeclare{c}{state, down, yellow}                 % the coefficients of a combination of letters
+    \tndeclare{C_j,W}{matrix, green, bond[blue]}
+    \tndeclare{M,\widetilde M}{mpo, gray}
+    \tndeclare{Y,Z,P}{gate, red}
+    \tndeclare{V}{gate, violet, taper-down, down[blue]}
+    \tndeclare{V^\dagger}{gate, violet, taper-up, up[blue]}
+\end{tntensors}
+
 \section{Operators on the first site}
 
 \begin{definition}[Operators on the first site]
@@ -7,11 +18,41 @@
     \leanok
     \uses{def:mpv}
     Let $A$ be a tensor with physical dimension $d$ and let $Y\in\MN{d}$. The
-    tensor $YA$ has the letters $(YA)^i=\sum_jY_{ij}A^j$. Two matrices
-    $Y,Z\in\MN{d}$ \emph{act in the same way on the first site} if
-    $Y_1V^{(N)}(A)=Z_1V^{(N)}(A)$ for every $N\geq1$
-    \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}.
+    tensor $YA$ is
+    \begin{tnmath}
+        \[ \tn{ YA : mps, gray, up=i } = \tn{ Y : up=i \\ A }. \]
+    \end{tnmath}
+    Two matrices
+    $Y,Z\in\MN{d}$ \emph{act in the same way on the first site} if for every $N\geq1$
+    \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}
+    \begin{tnmath}
+        \[ \tn[trace]{ Y & & & \\ A & A & \cdots & A } = \tn[trace]{ Z & & & \\ A & A & \cdots & A } \]
+    \end{tnmath}
 \end{definition}
+
+\begin{lemma}[Separation of the representatives by weighted traces]
+    \label{lem:representative_weighted_trace_separation}
+    \lean{MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero}
+    \leanok
+    \uses{def:sector_weight_data,def:blocks_not_gauge_phase_equiv,def:normal}
+    Let $A=\bigoplus_{j}\bigoplus_{q=1}^{r_j}\mu_{j,q}A_j$ with $r_j\geq1$ and
+    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal, of bond dimension
+    $D_j\geq1$, and no two of them are related by a gauge and a scalar. Put
+    $c_j^{(N)}=\sum_q\mu_{j,q}^N$. Let $k\geq0$ and $C_j\in\MN{D_j}$. If
+    \begin{tnmath}
+        \[ \sum_jc_j^{(k+n)}\;\tn[trace]{ C_j & A_j : up[heavy]=w } = 0 \]
+    \end{tnmath}
+    for every $n\geq1$ and every word $w$ of length $n$, then $C_j=0$ for
+    every $j$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:sector_decomposition_coeff_not_eventually_zero,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the words of the $A_j$ of every length from some
+    $L_0$ on span $\prod_j\MN{D_j}$. By
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}, choose $N=k+n$ with $n>L_0$ and
+    $c_j^{(N)}\ne0$. The hypothesis at $n$ gives $c_j^{(N)}C_j=0$.
+\end{proof}
 
 \begin{lemma}[Lemma L for the representatives of a sector decomposition]
     \label{thm:representative_grouped_insert_eq}
@@ -20,36 +61,33 @@
     \leanok
     \uses{def:sector_weight_data,def:first_site_insertion,def:blocks_not_gauge_phase_equiv,def:normal}
     Let $A=\bigoplus_{j}\bigoplus_{q=1}^{r_j}\mu_{j,q}A_j$ with $r_j\geq1$ and
-    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal and no two of them
-    are related by a gauge and a scalar. If $c\in\C^d$ satisfies
-    \begin{align}
-        \sum_i c_i\tr(A^iA^w)
-         & =0
-        \notag
-    \end{align}
-    for every nonempty word $w$, then $\sum_ic_iA_j^i=0$ for every $j$. In
-    particular, if $Y$ and $Z$ act in the same way on the first site of $A$,
-    then $YA_j=ZA_j$ for every $j$. This is the grouping by representatives of
+    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal of bond dimension
+    $D_j\geq1$ and no two of them are related by a gauge and a scalar. If
+    $c\in\C^d$ satisfies
+    \begin{tnmath}
+        \[ \tn[trace]{ c & \\ A & A : up[heavy]=w } = 0 \]
+    \end{tnmath}
+    for every nonempty word $w$, then for every $j$
+    \begin{tnmath}
+        \[ \tn{ c \\ A_j } = 0. \]
+    \end{tnmath}
+    In particular, if $Y$ and $Z$ act in the same way on the first site of $A$,
+    then for every $j$
+    \begin{tnmath}
+        \[ \tn{ Y \\ A_j } = \tn{ Z \\ A_j } \]
+    \end{tnmath}
+    This is the grouping by representatives of
     \cite[Appendix~C.3, lines~1835--1858]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:paper_decomp_formula,cor:nonvanishing_finite_power_sum,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
-    By Theorem~\ref{thm:normal_blocks_simultaneous_span} there is a length
-    $L_0$ from which on the words of the tensors $A_j$ span
-    $\prod_j\MN{D_j}$ simultaneously. Corollary~\ref{cor:nonvanishing_finite_power_sum},
-    applied to the numbers $\mu_{j,q}^{L_0+2}$ for a fixed $j$, gives
-    $r\geq1$ such that $c_j^{(L+1)}=\sum_q\mu_{j,q}^{L+1}\neq0$ for
-    $L+1=(L_0+2)r$. Grouping the copies of each representative, the hypothesis
-    at the length $L$ reads
-    \begin{align}
-        \sum_{k}\tr\Bigl(c_k^{(L+1)}\Bigl(\sum_ic_iA_k^i\Bigr)A_k^w\Bigr)
-         & =0
-        \notag
-    \end{align}
-    for every word $w$ of length $L$. By the simultaneous span,
-    $c_j^{(L+1)}\sum_ic_iA_j^i=0$, and the coefficient may be cancelled. The
-    statement on $Y$ and $Z$ is the case $c_i=Y_{si}-Z_{si}$ for each $s$.
+    \uses{lem:paper_decomp_formula,lem:representative_weighted_trace_separation}
+    Group the copies of each representative: for every word $w$ of length $L$,
+    \begin{tnmath}
+        \[ \sum_jc_j^{(L+1)}\;\tn[trace]{ c & \\ A_j & A_j : up[heavy]=w } = 0. \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:representative_weighted_trace_separation} with $k=1$ and $C_j=\sum_ic_iA_j^i$. For
+    $Y$ and $Z$ take $c_i=Y_{si}-Z_{si}$.
 \end{proof}
 
 \begin{lemma}[Lemma L]
@@ -60,12 +98,11 @@
     \uses{def:cpsv_canonical_form,def:first_site_insertion}
     Let $A$ be in canonical form. If $c\in\C^d$ satisfies
     $\sum_ic_i\tr(A^iA^w)=0$ for every nonempty word $w$, then
-    $\sum_ic_iA^i=0$. In particular, if $Y$ and $Z$ act in the same way on the
-    first site of $A$, then
-    \begin{align}
-        YA & =ZA
-        \label{eq:cpsv_literal_first_site_inserted}
-    \end{align}
+    $\sum_ic_iA^i=0$. In particular, for $Y,Z\in\MN{d}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ Y & & \\ A & \cdots & A } = \tn[trace]{ Z & & \\ A & \cdots & A } \quad\text{for all } N\geq1
+            \qquad\Longrightarrow\qquad \tn{ Y \\ A } = \tn{ Z \\ A } \]
+    \end{tnmath}
     on the original bond space
     \cite[Appendix~C.3, Lemma~L, lines~1835--1858]{Cirac2016MPDO_arXiv}. The
     linear combination $\sum_ic_iA^i$ cannot be replaced by an arbitrary
@@ -75,134 +112,26 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_representative_sector_decomposition,thm:representative_grouped_insert_eq}
-    By Lemma~\ref{thm:cpsv_representative_sector_decomposition}, $A$ has the
-    matrix product vectors of a weighted direct sum of inequivalent normal
-    representatives, and Lemma~\ref{thm:representative_grouped_insert_eq} gives
-    $\sum_ic_iA_j^i=0$ for each of them. Every block of the canonical form is a
-    scalar multiple of a conjugate of its representative, so the same linear
-    combination vanishes on every block and hence on $A$.
+    By Lemma~\ref{thm:cpsv_representative_sector_decomposition}, $A$ has the vectors of a weighted sum of
+    inequivalent normal tensors $A_j$, so $\sum_ic_iA_j^i=0$ by
+    Lemma~\ref{thm:representative_grouped_insert_eq}. Every block of $A$ is a multiple of a conjugate of some
+    $A_j$.
 \end{proof}
 
-\begin{figure}[ht]
-    \centering
-    \begin{center}
-        $YH^{(N)}(\widetilde M)=ZH^{(N)}(\widetilde M)$
-
-        % Y H^{(N)}(\widetilde M) = Z H^{(N)}(\widetilde M): the first-site
-        % insertions of Y and Z agree against the whole periodic word
-        % (CPSV16 Appendix C.3, Lemma L, hypothesis display, lines
-        % 1835--1840).  Reading each site's ket-bra pair as one doubled
-        % physical index identifies H^{(N)}(\widetilde M) with the matrix
-        % product vector V^{(N)} of that doubled-index tensor
-        % (lem:mpdo_three_first_site_contraction_coefficients), so Lemma
-        % L's one-leg hypothesis picture applies verbatim: Y (resp. Z)
-        % rides the doubled physical leg of site 1 only, contracting that
-        % site's declared port while its own output leg stays open; sites
-        % 2..N keep the policy leg open, drawn schematically through the
-        % ellipsis.  Both sides: periodic ring, same boundary signature
-        % (virtual-west=0 | virtual-east=0 | physical-up=N).
-        \tenkzkernel
-        \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-            \tn[name=M, ports={90:physical}]{\widetilde M} & \tn{\widetilde M} &
-            \tn[skin=dots]{} & \tn{\widetilde M}
-            \tn[at=1 n of M, name=Y, label pos=w, ports={270:physical, 90:physical}]{Y}
-            \tnwire{Y.270}{M.90}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-            \tn[name=M, ports={90:physical}]{\widetilde M} & \tn{\widetilde M} &
-            \tn[skin=dots]{} & \tn{\widetilde M}
-            \tn[at=1 n of M, name=Z, label pos=w, ports={270:physical, 90:physical}]{Z}
-            \tnwire{Z.270}{M.90}
-        \end{tenkz}
-    \end{center}
-    \begin{center}
-        $YA_k=ZA_k$
-
-        % Y A_k = Z A_k: the one-site insertions of Y and Z agree on
-        % each block A_k of the canonical form (CPSV16 Appendix C.3,
-        % Lemma L, conclusion display, lines 1843--1846).  The operator
-        % rides the block's physical leg: its down leg pairs into A_k's
-        % up leg and its top leg is the open physical output index;
-        % Y and Z carry no virtual indices.
-        % Both sides expose one virtual index at each end and one
-        % physical leg, so the two sides carry the same boundary
-        % signature (virtual-west=1 | virtual-east=1 | physical-up=1).
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[label pos=w, ports={90:physical}]{Y} \\
-            \tn[ports={180:virtual, 0:virtual}]{A_k}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[label pos=w, ports={90:physical}]{Z} \\
-            \tn[ports={180:virtual, 0:virtual}]{A_k}
-        \end{tenkz}
-    \end{center}
-    \caption{Lemma~L of
-        \cite[Appendix~C.3, lines~1835--1846]{Cirac2016MPDO_arXiv}. Top: the
-        hypothesis $Y_1V^{(N)}(A)=Z_1V^{(N)}(A)$ for every positive chain length
-        $N\geq1$, with the operator inserted on the physical leg of the first
-        site. Bottom: the conclusion that the two insertions agree on every
-        block $A_k$ of the canonical form.}
-    \label{fig:mpdo_first_site_insertion_agreement}
-\end{figure}
-
-In the picture for one block, the hypothesis is used in the form
-$\tr(WYA_k)=\tr(WZA_k)$:
-\begin{center}
-    % tr(W Y A_k) = tr(W Z A_k): trace pairing of a first-site
-    % insertion against a test tensor W.  The virtual bond of the
-    % two-site chain W, A_k closes into a loop; the physical leg of
-    % A_k feeds up into the inserted operator Y (resp. Z), whose own
-    % leg stays open.  Both sides carry the same boundary signature
-    % (virtual-west=0 | virtual-east=0 | physical-up=1).
-    \tenkzkernel
-    \begin{tenkz}[cols=2, boundary=periodic]
-        \tn{W} & \tn[name=A, ports={90:physical}]{A_k}
-        \tn[at=1 n of A, name=Y, label pos=w, ports={270:physical, 90:physical}]{Y}
-        \tnwire{Y.270}{A.90}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[cols=2, boundary=periodic]
-        \tn{W} & \tn[name=A, ports={90:physical}]{A_k}
-        \tn[at=1 n of A, name=Z, label pos=w, ports={270:physical, 90:physical}]{Z}
-        \tnwire{Z.270}{A.90}
-    \end{tenkz}
-\end{center}
-As in the proof of Lemma~L in
-\cite[Appendix~C.3, lines~1848--1858]{Cirac2016MPDO_arXiv}, for every $W$ in
-the span of the length-$N$ word evaluations of the canonical form this diagram
-states that $\tr(WA^Y)=\tr(WA^Z)$, where $A^Y$ is obtained by applying $Y$ to
-the physical index.
+For one block $A_k$ of the canonical form, the proof of Lemma~L in
+\cite[Appendix~C.3, lines~1848--1858]{Cirac2016MPDO_arXiv} uses the hypothesis
+in the form
+\begin{tnmath}
+    \[ \tn[trace]{ & Y \\ W & A_k } = \tn[trace]{ & Z \\ W & A_k } \]
+\end{tnmath}
+for every $W$ in the span of the words of length $N$ of the canonical form.
 
 \section{First-site slices of a density operator}
 
-The horizontal operator $H^{(N)}(\widetilde M)$ is the cyclic word
-$H^{(N)}(\widetilde M)=\tr_{\mathrm v}(\widetilde M_1\cdots\widetilde M_N)$:
-\begin{center}
-    % H^{(N)}(Mtilde) = tr_v(Mtilde_1 ... Mtilde_N): one operator row of
-    % MPO sites; the periodic wire is the traced virtual index, the up
-    % legs are the ket indices sigma_1..sigma_N and the down legs the
-    % bra indices tau_1..tau_N.  The trace leaves no virtual stub, so
-    % the picture carries the boundary signature of the operator
-    % (virtual-west=0 | virtual-east=0 | physical-up=N | physical-down=N);
-    % the drawn leg count is schematic under the ellipsis.
-    $H^{(N)}(\widetilde M) = $
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic]
-        \tn[label pos=225, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{\widetilde M_1} &
-        \tn[label pos=225, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{\widetilde M_2} &
-        \tn[skin=dots]{} &
-        \tn[label pos=225, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{\widetilde M_N}
-    \end{tenkz}
-\end{center}
-In this contraction from
-\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv}, the virtual
-indices are contracted around the row while every ket and bra index remains
-external; reading each ket--bra pair as one doubled index identifies the
-entries of $H^{(N)}(\widetilde M)$ with the matrix product vector of the
-doubled-index tensor.
+The horizontal operator~\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv} is
+\begin{tnmath}
+    \[ H^{(N)}(\widetilde M) = \tn[trace]{ \widetilde M_1 : up=\sigma_1, down=\tau_1 & \widetilde M_2 : up=\sigma_2, down=\tau_2 & \cdots & \widetilde M_N : up=\sigma_N, down=\tau_N }. \]
+\end{tnmath}
 
 \begin{lemma}[Operators as vectors of the doubled tensor]
     \label{lem:mpdo_three_first_site_contraction_coefficients}
@@ -220,8 +149,7 @@ doubled-index tensor.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both sides are the trace of the word $M^{\sigma_1\tau_1}\cdots
-        M^{\sigma_N\tau_N}$.
+    Both are $\tr(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N})$.
 \end{proof}
 
 \begin{definition}[One-site actions of a matrix on the vertically viewed tensor]
@@ -236,52 +164,23 @@ doubled-index tensor.
     operators $M_{ab}$ of Definition~\ref{def:vertical_tensor_mpdo}, indexed
     by the virtual indices, with matrix elements
     $(M_{ab})_{ij}=M^{ij}_{ab}$. A matrix $P\in \MN{d}$ then acts on the
-    tensor by
-    \begin{align}
-        (PM)^{ij}
-         & =\sum_k P_{ik}\,M^{kj},
-        \notag                     \\
-        (MP)^{ij}
-         & =\sum_k P_{kj}\,M^{ik},
-        \notag
-    \end{align}
+    letters by the products $PM_{ab}$ and $M_{ab}P$,
+    \begin{tnmath}
+        \[ \tn{ PM : mpo, gray } = \tn{ P \\ M } \qquad\qquad \tn{ MP : mpo, gray } = \tn{ M \\ P } \]
+    \end{tnmath}
     and on an $(N+1)$-site chain by the first-spin operator
-    $P\otimes\Id^{\otimes N}$. On the letters of the vertically viewed
-    tensor these actions are the left and right matrix products,
-    $(PM)_{ab}=PM_{ab}$ and $(MP)_{ab}=M_{ab}P$. The first-spin operators
-    compose site by site, $P_1Q_1=(PQ)_1$.
+    $P_1=P\otimes\Id^{\otimes N}$, with $P_1Q_1=(PQ)_1$.
 \end{definition}
 
-\begin{figure}[ht]
-    \centering
-    % PH^{(N+1)} = PH^{(N+1)}P = H^{(N+1)}P for a projector P with
-    % P\widetilde M=P\widetilde MP (arXiv:1606.00608, proof of
-    % Proposition 4.13, eq. eq1:proof.IV.12, lines 1881--1887;
-    % paper figure DAVID_Fig3.png).  The picture reproduces the one
-    % network drawn by the source; the two further equalities remain in
-    % this comment and in the surrounding blueprint statement.
-    %
-    % Each \widetilde M box is one site tensor.  Its up leg is the ket
-    % index, its down leg the bra index, and the horizontal ring is the
-    % traced virtual index.  P is contracted with the ket leg of the
-    % source's rightmost displayed site; its outer leg is the operator's
-    % open ket index.  The ring leaves no virtual stubs.  The schematic
-    % boundary signature is therefore (virtual-west=0 | virtual-east=0 |
-    % physical-up=N+1 | physical-down=N+1).
-    $PH^{(N+1)} = $
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic, physical=updown, size=s]
-        \tn[skin=mpo]{\widetilde M} & \tn[skin=mpo]{\widetilde M} & \tn[skin=dots]{} &
-        \tn[skin=mpo, name=M, physical=down, ports={90:physical}]{\widetilde M}
-        \tn[at=1 n of M, name=P, label pos=w, ports={270:physical, 90:physical}]{P}
-        \tnwire{P.270}{M.90}
-    \end{tenkz}
-    \caption{The periodic contraction representing $PH^{(N+1)}$ in
-        \cite[Proposition~4.13, lines~1881--1887]{Cirac2016MPDO_arXiv}. With
-        $P$ on the bra leg or on both legs the same contraction represents
-        $H^{(N+1)}P$ and $PH^{(N+1)}P$.}
-    \label{fig:mpdo_first_site_contractions}
-\end{figure}
+On a chain of $N+1$ sites these are the operators of
+\cite[Proposition~4.13, lines~1881--1887]{Cirac2016MPDO_arXiv}
+\begin{tnmath}
+    \begin{gather*}
+        PH^{(N+1)} = \tn[trace]{ P & & & \\ \widetilde M & \widetilde M & \cdots & \widetilde M } \qquad\qquad
+        H^{(N+1)}P = \tn[trace]{ \widetilde M & \widetilde M & \cdots & \widetilde M \\ P & & & } \\
+        PH^{(N+1)}P = \tn[trace]{ P & & & \\ \widetilde M & \widetilde M & \cdots & \widetilde M \\ P & & & }
+    \end{gather*}
+\end{tnmath}
 
 \begin{definition}[First-site slices]
     \label{def:first_site_slice}
@@ -291,7 +190,9 @@ doubled-index tensor.
     Fix the ket and bra configurations $\sigma,\tau$ of the last $N$ sites. The
     \emph{first-site slice} $H_{\sigma\tau}\in\MN{d}$ of $H^{(N+1)}(M)$ is
     the matrix with the entries
-    $(H_{\sigma\tau})_{ij}=H^{(N+1)}(M)_{(i,\sigma),(j,\tau)}$.
+    \begin{tnmath}
+        \[ (H_{\sigma\tau})_{ij} = \tn[trace]{ M : up=i, down=j & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Slices are combinations of the vertical letters]
@@ -302,20 +203,18 @@ doubled-index tensor.
     \leanok
     \uses{def:first_site_slice,def:vertical_tensor_mpdo}
     One has
-    \begin{align}
+    \begin{align*}
         H_{\sigma\tau}
          & =\sum_{a,b}\bigl(M^{\sigma_1\tau_1}\cdots
         M^{\sigma_N\tau_N}\bigr)_{ba}\,\widetilde M_{ab}.
-        \label{eq:mpdo_slice_letters}
-    \end{align}
+    \end{align*}
     Hence a linear map on $\MN{d}$ is evaluated on $H_{\sigma\tau}$ letter by
     letter, and two linear maps which agree on the letters $\widetilde M_{ab}$
     agree on all slices.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write the trace defining $H^{(N+1)}(M)$ in the bond indices of the first
-    site.
+    Here $a,b$ are the bond indices of the first site.
 \end{proof}
 
 \begin{lemma}[Lemma L for vertical letters]
@@ -330,13 +229,11 @@ doubled-index tensor.
 
 \begin{proof}\leanok
     \uses{lem:first_site_slice_letters,thm:cpsv_lemma_l,lem:mpdo_three_first_site_contraction_coefficients}
-    It suffices to consider a linear functional $\lambda$ which vanishes on
-    all slices. By Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients}
-    this says that $\sum_{i,j}\lambda_{ij}\tr(M^{ij}M^w)=0$ for every nonempty
-    word $w$, where $\lambda_{ij}$ is the value of $\lambda$ on the matrix unit
-    $\ketbra{i}{j}$. By Lemma~\ref{thm:cpsv_lemma_l},
-    $\sum_{i,j}\lambda_{ij}M^{ij}=0$, and the $(a,b)$ entry of this identity is
-    $\lambda(\widetilde M_{ab})=0$.
+    Let the linear functional $\lambda$ vanish on all slices, and $\lambda_{ij}=\lambda(\ketbra{i}{j})$. By
+    Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients},
+    $\sum_{i,j}\lambda_{ij}\tr(M^{ij}M^w)=0$ for every nonempty word $w$, so
+    $\sum_{i,j}\lambda_{ij}M^{ij}=0$ by Lemma~\ref{thm:cpsv_lemma_l}. Its entries are
+    $\lambda(\widetilde M_{ab})$.
 \end{proof}
 
 \begin{lemma}[Slices of density operators]
@@ -351,7 +248,11 @@ doubled-index tensor.
     \begin{enumerate}
         \item $H_{\sigma\tau}^\dagger=H_{\tau\sigma}$.
         \item For every matrix $V$ with $d$ rows, the block matrix with the
-              blocks $V^\dagger H_{\sigma\tau}V$ is positive semidefinite; in
+              blocks
+              \begin{tnmath}
+                  \[ V^\dagger H_{\sigma\tau}V = \tn[trace]{ V^\dagger & & & \\ M & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ V & & & } \]
+              \end{tnmath}
+              is positive semidefinite; in
               particular $\sum_\sigma\tr(V^\dagger H_{\sigma\sigma}V)\geq0$.
         \item If $M$ is in canonical form and $V^\dagger\widetilde M_{ab}V\neq0$
               for some $a,b$, then
@@ -362,11 +263,8 @@ doubled-index tensor.
 
 \begin{proof}\leanok
     \uses{lem:vertical_letters_from_slices}
-    The first assertion is $H^{(N+1)\dagger}=H^{(N+1)}$, and the block matrix
-    of the second one is
-    $(V\otimes\Id)^\dagger H^{(N+1)}(V\otimes\Id)$. If the sums in the third
-    assertion vanish for all $N$, then these positive semidefinite matrices
-    have trace zero and vanish, so $V^\dagger H_{\sigma\tau}V=0$ for all
-    slices, and Lemma~\ref{lem:vertical_letters_from_slices} gives
-    $V^\dagger\widetilde M_{ab}V=0$ for all $a,b$.
+    Part~(1) is $H^{(N+1)\dagger}=H^{(N+1)}$, and the matrix in~(2) is
+    $(V\otimes\Id)^\dagger H^{(N+1)}(V\otimes\Id)$. If the sums in~(3) vanish for all $N$, these positive
+    matrices are zero, and Lemma~\ref{lem:vertical_letters_from_slices} gives
+    $V^\dagger\widetilde M_{ab}V=0$.
 \end{proof}

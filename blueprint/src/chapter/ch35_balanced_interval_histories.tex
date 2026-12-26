@@ -1,23 +1,19 @@
 \section{One joint event for retained spaces and literal histories}
 
-The following lemmas control retained-space properties and the actual local
-histories by one failure union over the same balanced merge list. They are
-conditional auxiliaries to repeated sampling in
+One failure union over the balanced merge list controls both the properties of the retained
+spaces and the sampling histories, which say more than the viability of the final space
 \cite[lines 749--755 and 1777--1817]{Arad2016RigorousRG}.
-A literal sampling history is stronger information than final retained-space
-viability; its conclusion for the last untrimmed image is not inferred from
-that final viability alone.
 
 \begin{lemma}[One union for retained properties and listed histories]
     \label{lem:balanced_interval_joint_history_ancestry}
     \lean{TNLean.MPS.AreaLaw.joint_history_failure_subset_iUnion}\leanok
     Fix an operation, a positive leaf width $w$, and a valid root $[p,r)$.
-    Let $S_\omega(a,b)$ be its actual balanced retained spaces and
+    Let $S_\omega(a,b)$ be its balanced retained spaces and
     $\mathcal I_w(p,r)$ its internal merge list. Let $P(a,b,S)$ be an
     interval property, true on every valid full short leaf, and let
     $H_J\subseteq\Omega$ be prescribed history events.
     Write $P_J(\omega)$ for $P(J,S_\omega(J))$ and let $J^-,J^+$ be
-    the actual midpoint children. Suppose that for every listed $J$ and
+    the midpoint children. Suppose that for every listed $J$ and
     every $\omega$,
     \begin{align}
         P_{J^-}(\omega)\land P_{J^+}(\omega)\land\omega\in H_J
@@ -34,23 +30,20 @@ that final viability alone.
         \label{eq:interval_history_failure_events}
     \end{align}
     Then $F\subseteq\bigcup_{J\in\mathcal I_w(p,r)}E_J$.
-    No measurability or probability assumption is required, and
+    The implication
     (\ref{eq:interval_history_local_implication}) is needed only at the
     root's listed intervals.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_joint_failure_ancestry,thm:balanced_interval_merge_bounds}
-    Fix $\omega$ outside the union. Strengthen the interval property to
+    Let $\omega\notin\bigcup_JE_J$. The stronger property
     \begin{align*}
-        Q(a,b,S)=P(a,b,S)\land(b-a>w\Longrightarrow\omega\in H_{(a,b)}).
+        Q(a,b,S)=P(a,b,S)\land(b-a>w\Longrightarrow\omega\in H_{(a,b)})
     \end{align*}
-    It holds at every short full leaf. Apply joint failure ancestry to
-    $Q$. A guarded $Q$-failure has two $P$-good actual children, so
-    nonmembership in $E_J$ gives $\omega\in H_J$.
-    By (\ref{eq:interval_history_local_implication}) the parent also has
-    property $P$, contradicting its $Q$-failure. Thus $Q$ holds at the
-    root and all listed nodes. Every listed node is long, so it also
-    satisfies its history event. This excludes $\omega\in F$.
+    holds at short full leaves. By joint failure ancestry a failure of $Q$ gives a listed $J$ that fails $Q$
+    with two $P$-good children. As $\omega\notin E_J$, $\omega\in H_J$, and
+    (\ref{eq:interval_history_local_implication}) gives $P$ at $J$, a contradiction. Listed nodes are long, so
+    $\omega\notin F$.
 \end{proof}
 
 \begin{lemma}[One product-law bound for the strong joint event]
@@ -74,16 +67,9 @@ that final viability alone.
         \mu^*(F)\le\max\{r-p-1,0\}\beta.
         \label{eq:interval_history_joint_probability}
     \end{align}
-    No second union for the histories or union over all overlapping
-    intervals is needed. The coordinate spaces may themselves contain
-    whole finite sequences. Measurability and the section estimate are
-    explicit analytic assumptions here.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_joint_history_ancestry,lem:balanced_interval_merge_count}
-    Integrate each actual update-section bound and sum over the root's
-    merge list. This bounds the measure of the guarded union by
-    $|\mathcal I_w(p,r)|\beta\le\max\{r-p-1,0\}\beta$.
-    The deterministic inclusion bounds the outer measure of $F$ by that
-    same union measure.
+    Integrate the section bounds and sum over the merge list: the union of the $E_J$, which contains $F$, has
+    measure at most $|\mathcal I_w(p,r)|\beta\le\max\{r-p-1,0\}\beta$.
 \end{proof}

@@ -1,12 +1,8 @@
 \subsection{Sharp lower bounds for the scanner roots}
 
-The sharp lower comparison evaluates the physical spectral gap in the
-normalized inverse-root vector of each fill or charge while preserving
-the history tree and its conditional choices.
-Its terminal partitions consist of the completed histories through a
-fixed horizon together with the pre-charge histories before that horizon;
-writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
-$j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
+The terminal partitions of the sharp lower comparison consist of the completed histories through a
+fixed horizon together with the pre-charge histories before that horizon, with the near and middle regions $Q_{jg}$ and
+$Y_{jg}$ of Section~\ref{sec:actual_scan_rough_lower}.
 
 \begin{lemma}[Scanner-root sharp lower estimate]
     \label{thm:actual_scan_sharp_lower_norm}
@@ -22,14 +18,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     with offset scale $m>0$ and charge capacity $M>0$. Let $\widetilde H$
     be the sum of the truncated energy terms formed from a reference
     state, and suppose a unit vector $\widetilde\Omega$ satisfies
-    \begin{align}
+    \begin{align*}
         \widetilde H-e_0 I
         \succeq \gamma
         \bigl(I-|\widetilde\Omega\rangle
         \langle\widetilde\Omega|\bigr),
         \qquad \gamma>0,
-        \label{eq:actual_scan_sharp_lower_gap}
-    \end{align}
+    \end{align*}
     and the marginal moment bound for $\widetilde\Omega$ and its spectral
     surprisal $Z_U$ (with zero weights contributing zero),
     \begin{align}
@@ -49,25 +44,23 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
         \label{eq:actual_scan_sharp_lower_label}
     \end{align}
     Define
-    \begin{align}
+    \begin{align*}
         g_{jg}
             & =S(Q_{jg})+S((Q_{jg}\cup Y_{jg})^c)-S(Y_{jg}),
             & g_{\max}                                       & =\max\bigl(\{0\}\cup\{g_{jg}\}_{j,g}\bigr),
-        \label{eq:actual_scan_sharp_lower_g}                                                               \\
+                                                               \\
         r_k & =\log(k+1)+c\log(k+2)+a\varepsilon,
             & b_k                                            & =\tfrac12(k+2)^{-C_f}.
-        \label{eq:actual_scan_sharp_lower_rb}
-    \end{align}
+    \end{align*}
     At every fill or charge interpolation before the horizon (including a
     zero-band scanner), let $N_k>0$ be its squared filtered norm, $v_k$
     its unit filtered vector, $\mu_k$ its mean energy with
     $\delta_k=(\mu_k-e_0)/\gamma\geq0$, and $w_j$ its terminal weights in
     the common terminal family. For every $0<\tau\leq\tfrac12$, with
-    \begin{align}
+    \begin{align*}
         L_g=2S'+(1-\tau)\sum_jw_jg_{jg}
         -2\tau\log d-(3+a^{-1})h(\tau)-25K_{\rm mom}a,
-        \label{eq:actual_scan_sharp_lower_Lg}
-    \end{align}
+    \end{align*}
     one has
     \begin{align}
         \frac12\sum_g\left[
@@ -80,31 +73,21 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_band_nesting,thm:al_augmented_root_compression,thm:al_scan_actual_round_global_energy,thm:al_scan_nested_band_metrics,thm:al_scan_actual_fill_admission,thm:al_scan_actual_charge_admissible}
-    By Lemmas~\ref{thm:al_scan_band_nesting}
-    and~\ref{thm:al_scan_nested_band_metrics}, the disjoint near and middle
-    terminal regions nest across bands, so the regional sharp lower norm
-    bound applies at $t=a/2$ and $s=1/4$ (where $20t\leq r_{\rm mom},1$
-    becomes $10a\leq r_{\rm mom},1$). For an isometric frame $Z$ of the
-    simultaneous symmetric subspace and the ordered product $M_k$ of
-    compressed band means, Lemma~\ref{thm:al_augmented_root_compression}
-    gives
-    \begin{align}
+    The disjoint near and middle regions nest across bands (Lemmas~\ref{thm:al_scan_band_nesting},
+    \ref{thm:al_scan_nested_band_metrics}), so the regional sharp lower norm bound applies at $t=a/2$, $s=1/4$,
+    where $20t=10a\leq r_{\rm mom},1$. With an isometric frame $Z$ of the symmetric subspace and the product $M_k$
+    of compressed band means (Lemma~\ref{thm:al_augmented_root_compression})
+    \begin{align*}
         w_k & =M_k^{-1/4}Z^*u_k,
             & N_k                & =\|w_k\|^2,
             & v_k                & =Z\frac{w_k}{\|w_k\|}.
-        \label{eq:actual_scan_root_compression}
-    \end{align}
-    Lemmas~\ref{thm:al_scan_actual_round_global_energy},
-    \ref{thm:al_scan_actual_fill_admission},
-    and~\ref{thm:al_scan_actual_charge_admissible} identify the regional
-    defect in $v_k$ with $\delta_k=(\mu_k-e_0)/\gamma$ for
-    $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$ and
-    preserve $\sum_jw_jg_{jg}$; substituting $2t=a$ and $2s=1/2$ yields
-    (\ref{eq:actual_scan_sharp_lower_bound})
-    (\cite[Section~8]{OpenAI2026AreaLaw}).
+    \end{align*}
+    The regional defect in $v_k$ is $\delta_k$, with
+    $\mu_k=\operatorname{Re}\langle v_k,\widetilde H_kv_k\rangle$ and the same $\sum_jw_jg_{jg}$
+    (Lemmas~\ref{thm:al_scan_actual_round_global_energy}, \ref{thm:al_scan_actual_fill_admission},
+    \ref{thm:al_scan_actual_charge_admissible}; \cite[Section~8]{OpenAI2026AreaLaw}).
 \end{proof}
 
 \begin{definition}[Lower replica remainder]
@@ -176,18 +159,12 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
     Lemma~\ref{thm:actual_scan_sharp_lower_norm}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:actual_scan_sharp_lower_norm,thm:actual_rough_lower_label_defect,thm:actual_sharp_lower_remainder_limit,thm:al_augmented_prevector_norm,thm:al_augmented_prevector_symmetry,def:al_scan_auxiliary_coordinates}
-    By Lemmas~\ref{thm:al_augmented_prevector_norm},
-    \ref{thm:al_augmented_prevector_symmetry},
-    and~\ref{thm:actual_rough_lower_label_defect}, $u_k$ satisfies the
-    norm, symmetry, and label bound (\ref{eq:actual_scan_sharp_lower_label})
-    with $\varepsilon=\varepsilon_k$ and $\ell_C=\ell_R=\ell_k$, while the
-    five status marginals of Definition~\ref{def:al_scan_status_marginals}
-    cover $Q_{jg},Y_{jg},(Q_{jg}\cup Y_{jg})^c$. Dividing
-    (\ref{eq:actual_scan_sharp_lower_bound}) by $k>0$ gives
-    (\ref{eq:actual_scan_supplied_prevector_rate}), and
-    Lemma~\ref{thm:actual_sharp_lower_remainder_limit} gives
-    $R_k^-\to0$.
+    The vector $u_k$ satisfies the hypotheses (\ref{eq:actual_scan_sharp_lower_label}) with
+    $\varepsilon=\varepsilon_k$, $\ell_C=\ell_R=\ell_k$ (Lemmas~\ref{thm:al_augmented_prevector_norm},
+    \ref{thm:al_augmented_prevector_symmetry}, \ref{thm:actual_rough_lower_label_defect}), and the marginals of
+    Definition~\ref{def:al_scan_status_marginals} cover $Q_{jg},Y_{jg},(Q_{jg}\cup Y_{jg})^c$. Divide
+    (\ref{eq:actual_scan_sharp_lower_bound}) by $k$; $R_k^-\to0$ by
+    Lemma~\ref{thm:actual_sharp_lower_remainder_limit}.
 \end{proof}

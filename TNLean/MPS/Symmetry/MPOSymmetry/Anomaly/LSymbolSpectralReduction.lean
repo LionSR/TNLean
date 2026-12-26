@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import Mathlib.LinearAlgebra.FreeModule.PID
-import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import Mathlib.RingTheory.PiTensorProduct
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
@@ -136,7 +136,6 @@ theorem eventually_isMulCoboundary₂_of_tendsto_one
       rw [abs_mul, abs_of_pos (by linarith : 0 < 2 * Real.pi)] at hbound
       have habs : |(m : ℝ)| < 1 / 2 := by nlinarith
       have hlt : (|m| : ℝ) < 1 := by
-        have hcast : (|m| : ℝ) = |(m : ℝ)| := by simp
         linarith
       have habs_int : |m| < 1 := by exact_mod_cast hlt
       have hnn : 0 ≤ |m| := abs_nonneg m
@@ -174,33 +173,6 @@ end DiscreteH2
 
 section GaugeAndRightDressed
 
-theorem gl_mul_inv {D : ℕ} (X : GL (Fin D) ℂ) :
-    (X : Matrix (Fin D) (Fin D) ℂ) * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-  Units.mul_inv X
-
-theorem gl_inv_mul {D : ℕ} (X : GL (Fin D) ℂ) :
-    ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-  Units.inv_mul X
-
-private theorem evalWord_smul_conj {α : Type*} {D : ℕ}
-    (A C : MPTensor α (Fin D)) (X : GL (Fin D) ℂ) (c : ℂ)
-    (hAC : ∀ i, C i = c • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
-    ∀ w : List α,
-      Kraus.evalWord C w =
-        c ^ w.length • ((X : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord A w *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-  intro w
-  induction w with
-  | nil =>
-    simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one, gl_mul_inv]
-  | cons i w ih =>
-    simp only [Kraus.evalWord_cons, List.length_cons, pow_succ, hAC i, ih,
-      Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-    congr 1
-    rw [← Matrix.mul_assoc ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-      (X : Matrix (Fin D) (Fin D) ℂ), gl_inv_mul, Matrix.one_mul]
-
 private theorem evalWord_actTensor_smul_conj {α : Type*} [Fintype α] {D₁ D : ℕ}
     (T : MPTensor (α × α) (Fin D₁)) (A C : MPTensor α (Fin D))
     (X : GL (Fin D) ℂ) (c : ℂ)
@@ -228,12 +200,12 @@ private theorem evalWord_actTensor_smul_conj {α : Type*} [Fintype α] {D₁ D :
   induction w with
   | nil =>
     simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one,
-      idKron_mul, gl_mul_inv, idKron_one]
+      idKron_mul, Units.mul_inv, idKron_one]
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, List.length_cons, pow_succ, h1 i, ih,
       Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (idKron D₁ ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-      (idKron D₁ (X : Matrix (Fin D) (Fin D) ℂ)), idKron_mul, gl_inv_mul, idKron_one,
+      (idKron D₁ (X : Matrix (Fin D) (Fin D) ℂ)), idKron_mul, Units.inv_mul, idKron_one,
       Matrix.one_mul]
 
 /-- Gauge-phase equivalence preserves `FixesMPV`. -/
@@ -246,8 +218,8 @@ theorem fixesMPV_of_gaugePhaseEquiv {α : Type*} [Fintype α] {D₁ D : ℕ}
       c ^ N • (fun τ : Fin N → α ↦ MPTensor.mpv A τ) := by
     funext τ
     simp only [Pi.smul_apply, smul_eq_mul, MPTensor.mpv, MPTensor.coeff]
-    rw [evalWord_smul_conj A C X c hAC (List.ofFn τ), List.length_ofFn, Matrix.trace_smul,
-      smul_eq_mul, Matrix.trace_mul_cycle, gl_inv_mul, Matrix.one_mul]
+    rw [MPTensor.evalWord_gaugePhase X c hAC (List.ofFn τ), List.length_ofFn, Matrix.trace_smul,
+      smul_eq_mul, Matrix.trace_mul_cycle, Units.inv_mul, Matrix.one_mul]
   rw [hmpv, Matrix.mulVec_smul, hinv N hN]
 
 /-- Transporting `ActionData F A` across a `GaugePhaseEquiv A C` yields `ActionData F C` with
@@ -263,8 +235,8 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
   obtain ⟨X, c, hc, hAC⟩ := hG
   let Xm : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
   let Xim : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-  have hXXi : Xm * Xim = 1 := gl_mul_inv X
-  have hXiX : Xim * Xm = 1 := gl_inv_mul X
+  have hXXi : Xm * Xim = 1 := Units.mul_inv X
+  have hXiX : Xim * Xm = 1 := Units.inv_mul X
   have hCnorm : Kraus.IsNormal C := by
     obtain ⟨L, hL, hInj⟩ := hA
     refine ⟨L, hL, ?_⟩
@@ -277,7 +249,8 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
         obtain ⟨σ, rfl⟩ := hy
         have hcw : Kraus.evalWord C (List.ofFn σ) =
             c ^ L • (Xm * Kraus.evalWord A (List.ofFn σ) * Xim) := by
-          simpa only [List.length_ofFn, Xm, Xim] using evalWord_smul_conj A C X c hAC (List.ofFn σ)
+          simpa only [List.length_ofFn, Xm, Xim] using
+            MPTensor.evalWord_gaugePhase X c hAC (List.ofFn σ)
         have heq : Xm * Kraus.evalWord A (List.ofFn σ) * Xim =
             (c ^ L)⁻¹ • Kraus.evalWord C (List.ofFn σ) := by
           rw [hcw, smul_smul, inv_mul_cancel₀ (pow_ne_zero L hc), one_smul]
@@ -308,7 +281,7 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
         rw [MPTensor.IsReduction.iff_forall_evalWord]
         intro w
         rw [evalWord_actTensor_smul_conj (F.tensor g) A C X c hAC w,
-          evalWord_smul_conj A C X c hAC w]
+          MPTensor.evalWord_gaugePhase X c hAC w]
         simp only [Matrix.mul_smul, Matrix.smul_mul]
         congr 1
         have hL : idKron (F.bondDim g) Xim * idKron (F.bondDim g) Xm = 1 := by
@@ -394,7 +367,7 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
     (ActionData.eq_lSymbol_of_isDressedProportional fd cd hCnorm hD hinvC g h hprop).symm
 
 /-- The right boundary paired with `ActionData.actV g h`. -/
-def actW {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} {F : GroupFamily G α}
+def actW {G : Type} {α : Type*} [Fintype α] {D : ℕ} {F : GroupFamily G α}
     {A : MPTensor α (Fin D)} (ad : ActionData F A) (g h : G) :
     Matrix (Fin (F.bondDim g * F.bondDim h * D)) (Fin D) ℂ :=
   mulTensorAssocMatrix (F.bondDim g) (F.bondDim h) D *
@@ -557,111 +530,6 @@ theorem tendsto_toContinuousLinearMap_of_forall {V : Type*} [NormedAddCommGroup 
   rw [e.toHomeomorph.isInducing.tendsto_nhds_iff]
   exact tendsto_pi_nhds.mpr fun i ↦ h _
 
-/-- Power iteration of any finite-dimensional complex operator with algebraically simple
-eigenvalue one and all other eigenvalues strictly inside the open unit disk converges to its
-rank-one spectral projection `x ↦ φ x • R`. -/
-theorem tendsto_pow_rankOne_of_simpleEigenvalue_one
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
-    (M : V →ₗ[ℂ] V) (hSimple : M.charpoly.rootMultiplicity 1 = 1)
-    (hSpec : ∀ z : ℂ, Module.End.HasEigenvalue M z → z ≠ 1 → ‖z‖ < 1)
-    {R : V} (hMR : M R = R) {φ : V →ₗ[ℂ] ℂ} (hφM : φ.comp M = φ) (hpair : φ R = 1) (x : V) :
-    Tendsto (fun n : ℕ ↦ (M ^ n) x) atTop (𝓝 (φ x • R)) := by
-  have hRne : R ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hpair
-    exact zero_ne_one hpair
-  have : Nontrivial V := ⟨⟨R, 0, hRne⟩⟩
-  let P : V →ₗ[ℂ] V := φ.smulRight R
-  let Q : V →ₗ[ℂ] V := M - P
-  have hPP : P * P = P := by
-    ext v
-    change φ (φ v • R) • R = φ v • R
-    rw [map_smul, hpair, smul_eq_mul, mul_one]
-  have hMP : M * P = P := by
-    ext v
-    change M (φ v • R) = φ v • R
-    rw [map_smul, hMR]
-  have hPM : P * M = P := by
-    ext v
-    change φ (M v) • R = φ v • R
-    rw [show φ (M v) = φ v from DFunLike.congr_fun hφM v]
-  have hQP : Q * P = 0 := by
-    change (M - P) * P = 0
-    rw [sub_mul, hMP, hPP, sub_self]
-  have hPQ : P * Q = 0 := by
-    change P * (M - P) = 0
-    rw [mul_sub, hPM, hPP, sub_self]
-  have hpow : ∀ n : ℕ, 1 ≤ n → M ^ n = P + Q ^ n := by
-    intro n hn
-    cases n with
-    | zero => omega
-    | succ m =>
-      induction m with
-      | zero =>
-        simp only [Nat.zero_add, pow_one, Q, add_sub_cancel]
-      | succ k ih =>
-        have hk : 1 ≤ k + 1 := by omega
-        calc M ^ (k + 1 + 1)
-            = M ^ (k + 1) * M := pow_succ M (k + 1)
-          _ = (P + Q ^ (k + 1)) * (P + Q) := by rw [ih hk]; simp only [Q, add_sub_cancel]
-          _ = P * P + P * Q + Q ^ (k + 1) * P + Q ^ (k + 1) * Q := by noncomm_ring
-          _ = P + Q ^ (k + 1 + 1) := by
-              have hQkP : Q ^ (k + 1) * P = 0 := by
-                rw [pow_succ, mul_assoc, hQP, mul_zero]
-              rw [hPP, hPQ, hQkP, add_zero, add_zero, ← pow_succ]
-  have hQev : ∀ ν : ℂ, Module.End.HasEigenvalue Q ν → ‖ν‖ < 1 := by
-    intro ν hν
-    obtain ⟨v, hv_mem, hv_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hν
-    have hQv : Q v = ν • v := Module.End.mem_eigenspace_iff.mp hv_mem
-    have hφQ : φ (Q v) = 0 := by
-      change φ (M v - φ v • R) = 0
-      rw [map_sub, map_smul, hpair, smul_eq_mul, mul_one,
-        show φ (M v) = φ v from DFunLike.congr_fun hφM v, sub_self]
-    rw [hQv, map_smul, smul_eq_mul] at hφQ
-    by_cases hν0 : ν = 0
-    · simp [hν0]
-    · have hφv : φ v = 0 := (mul_eq_zero.mp hφQ).resolve_left hν0
-      have hMv : M v = ν • v := by
-        have hPv : P v = 0 := by change φ v • R = 0; rw [hφv, zero_smul]
-        calc M v = Q v + P v := by change M v = (M v - P v) + P v; abel
-          _ = ν • v := by rw [hQv, hPv, add_zero]
-      have hν_ev : Module.End.HasEigenvalue M ν :=
-        Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hMv, hv_ne⟩
-      have hν1 : ν ≠ 1 := by
-        intro h1
-        subst h1
-        rw [one_smul] at hMv
-        have hv_gen : v ∈ Module.End.maxGenEigenspace M 1 :=
-          Module.End.eigenspace_le_maxGenEigenspace
-            (Module.End.mem_eigenspace_iff.mpr (by simpa only [one_smul] using hMv))
-        rw [← LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple M R hRne hMR hSimple]
-          at hv_gen
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv_gen
-        rw [map_smul, hpair, smul_eq_mul, mul_one] at hφv
-        exact hv_ne (by rw [hφv, zero_smul])
-      exact hSpec ν hν_ev hν1
-  have hQrad : spectralRadius ℂ ((Module.End.toContinuousLinearMap V) Q) < 1 :=
-    spectralRadius_lt_one_of_eigenvalues_lt_one Q hQev
-  have hQtend : Tendsto (fun n : ℕ ↦ (((Module.End.toContinuousLinearMap V) Q) ^ n) x)
-      atTop (𝓝 0) := by
-    have h0 := pow_tendsto_zero_of_spectralRadius_lt_one
-      ((Module.End.toContinuousLinearMap V) Q) hQrad
-    have h1 := (ContinuousLinearMap.apply ℂ V x).continuous.continuousAt.tendsto.comp h0
-    simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, map_zero] using h1
-  have hsum : Tendsto (fun n : ℕ ↦ P x + (Q ^ n) x) atTop (𝓝 (P x + 0)) := by
-    refine tendsto_const_nhds.add ?_
-    refine hQtend.congr fun n ↦ ?_
-    have heq : ((Module.End.toContinuousLinearMap V) Q) ^ n =
-        (Module.End.toContinuousLinearMap V) (Q ^ n) :=
-      (map_pow (Module.End.toContinuousLinearMap V) Q n).symm
-    rw [heq]
-    rfl
-  rw [add_zero] at hsum
-  refine hsum.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [hpow n hn]
-  rfl
-
 open scoped Matrix.Norms.Frobenius in
 /-- Spectral action reduction: for any normal unital `F`-invariant tensor `A` with simple
 eigenvalue one, non-unit transfer spectrum strictly inside the unit disk, and faithful stationary
@@ -669,7 +537,7 @@ density `ρ`, there exists `ActionData F A` whose right caps `W g` are fixed poi
 `Kraus.mixedMapLM (actTensor (F.tensor g) A) A` and whose weighted left caps `ρ * V g` are fixed
 points of `mixedAdjMapLM (actTensor (F.tensor g) A) A`. -/
 theorem exists_spectral_actionData
-    {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    {G : Type} {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     {F : GroupFamily G α} {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
     (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)

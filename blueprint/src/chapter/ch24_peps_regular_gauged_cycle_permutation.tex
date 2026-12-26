@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{s,A}{matrix, blue}
+    \tndeclare{k}{matrix, green}
+    \tndefine{\patch}{ : site, dot, green, label=none \for x=1..3, y=1..2 \\ \wire (1,1), (3,1), (3,2), (1,2) : heavy \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=0..3..3, y=1..2 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..3, y=0..2..2 }
+\end{tntensors}
+
 \begin{lemma}[Physical cycle operations with a common tree background]
     \label{thm:peps_regular_gauged_cycle_permutation}
     \lean{TNLean.PEPS.exists_unitary_regularGaugedCyclePhysicalPermutation,
@@ -11,36 +17,33 @@
     assignment equal to the cycle labels $\omega$ off the tree and to
     the identity elsewhere. For a vertex gauge $k$, reconstruct the
     internal edge operators as
-    \begin{align}
-        s_{k,\omega}(e)
-        =k_{\mathrm{head}(e)}A_\omega(e)k_{\mathrm{tail}(e)}^{-1}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ s_{k,\omega}(e) } = \tn{ k_{\mathrm{head}(e)} & A_\omega(e) & k_{\mathrm{tail}(e)}^{-1} }\,. \]
+    \end{tnmath}
     Let $\phi$ be a permutation of the cycle-label configurations
     commuting with simultaneous conjugation. There is one unitary $W$
     on the original spins of $R$, chosen before $k,\omega,u,\theta$,
     such that
-    \begin{align}
+    \begin{align*}
         W\Psi_R(s_{k,\omega},u,\theta)
          & =\Psi_R(s_{k,\phi\omega},u,\theta), \\
         (W\otimes I_{R^c})\Psi(s_{k,\omega},u)
          & =\Psi(s_{k,\phi\omega},u).
-    \end{align}
-    Both sides retain the same gauge $k$ and the same exterior
-    and crossing operators $u$. Their open coefficients reduce
+    \end{align*}
+    For six sites with the tree in thick lines, $k$ at the green sites, $u$ on the orange points and $\theta$ on the open ends,
+    \begin{tnmath}
+        \[ W\ \tn[lattice, gap=1.5]{ \patch \\ \omega : matrix, dot, red, label=right \at (x,1.5) \for x=1..2 }
+            \;=\; \tn[lattice, gap=1.5]{ \patch \\ \phi\omega : matrix, dot, blue, label=right \at (x,1.5) \for x=1..2 }\,. \]
+    \end{tnmath}
+    The open coefficients of both sides reduce
     to the tree-trivial coefficients under the same boundary transformation
-    determined by $k,u$. The identity extension is unitary.
-    This is an auxiliary background-normalization statement for
-    \cite[accessible systems and Theorem~6.16]{Schuch2010PEPS}. It does
-    not identify a prescribed four-endpoint braid or compare two
-    different crossing presentations.
+    determined by $k,u$. The identity extension is unitary. See
+    \cite[accessible systems and Theorem~6.16]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The inverse endpoint gauge cancels the two reconstructing factors
-    on every internal edge. On crossing edges the common assignment
-    $u$ gives the same boundary equivalence, independently of the cycle
-    labels. Normalize both columns by this gauge, apply the
-    existing uniform cycle-permutation unitary, and undo the same
-    normalization. The site tensors agree outside $R$, so the
-    cut expansion gives the global identity.
+    The inverse endpoint gauge cancels $k$ on the internal edges, and the boundary transformation from $u$
+    does not depend on the cycle labels. Normalize, apply the unitary of
+    Lemma~\ref{thm:peps_regular_cycle_permutation_physical}, and undo; the cut expansion gives the global
+    identity.
 \end{proof}

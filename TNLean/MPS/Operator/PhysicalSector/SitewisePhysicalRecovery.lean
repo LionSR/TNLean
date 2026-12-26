@@ -38,7 +38,7 @@ open PhysicalSectorFactorization
 /-- A trace-preserving completely positive extension of conjugation by the
 adjoint of a sitewise physical isometry. -/
 noncomputable def sitewisePhysicalRecovery
-    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) [NeZero d] :
+    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) :
     Matrix (Fin N → Fin e) (Fin N → Fin e) ℂ →ₗ[ℂ]
       Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)
@@ -57,11 +57,7 @@ theorem sitewisePhysicalRecovery_isChannel
   have hW : Wᴴ * W = 1 := Matrix.piKronecker_const_isometry V hV N
   have hPherm : P.IsHermitian := Matrix.isHermitian_mul_conjTranspose_self W
   have hPidem : P * P = P := by
-    change (W * Wᴴ) * (W * Wᴴ) = W * Wᴴ
-    calc
-      (W * Wᴴ) * (W * Wᴴ) = W * (Wᴴ * W) * Wᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = W * Wᴴ := by rw [hW, Matrix.mul_one]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
   have hEtrace : ∀ X, Matrix.trace (singleKrausMap Wᴴ X) =
       Matrix.trace (P * X) := by
     intro X
@@ -80,7 +76,7 @@ theorem sitewisePhysicalRecovery_isChannel
 sitewise isometry. -/
 theorem sitewisePhysicalRecovery_apply_singleKrausMap
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1) (N : ℕ)
-    [NeZero d] (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
+    (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
     sitewisePhysicalRecovery V N
         (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) X) = X := by
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)
@@ -88,11 +84,7 @@ theorem sitewisePhysicalRecovery_apply_singleKrausMap
   have hW : Wᴴ * W = 1 := Matrix.piKronecker_const_isometry V hV N
   have hPherm : P.IsHermitian := Matrix.isHermitian_mul_conjTranspose_self W
   have hPidem : P * P = P := by
-    change (W * Wᴴ) * (W * Wᴴ) = W * Wᴴ
-    calc
-      (W * Wᴴ) * (W * Wᴴ) = W * (Wᴴ * W) * Wᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = W * Wᴴ := by rw [hW, Matrix.mul_one]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
   have hsupported : P * singleKrausMap W X * P = singleKrausMap W X := by
     simp only [singleKrausMap_apply, P]
     calc
@@ -116,7 +108,7 @@ theorem sitewisePhysicalRecovery_apply_singleKrausMap
 from every virtual-boundary closure. -/
 theorem sitewisePhysicalRecovery_physCloseN
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (M : MPOTensor d D) (N : ℕ) [NeZero d]
+    (M : MPOTensor d D) (N : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     sitewisePhysicalRecovery V N
         (physCloseN (changePhysicalBasis V M) N X) = physCloseN M N X := by

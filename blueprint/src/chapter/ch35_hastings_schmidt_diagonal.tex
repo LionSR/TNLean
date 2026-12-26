@@ -9,6 +9,13 @@ Schmidt-diagonal operator across a cut and an operator supported outside a
 buffer around the cut, using only the approximate projector factorization of
 Lemma~1.
 
+\begin{tntensors}
+    \tndeclare{\psi_L,\psi_R}{isometry, blue, wide=2}
+    \tndeclare{B_L,B_R}{gate, orange, wide=2}
+    \tndeclare{a}{matrix, red}      % the Schmidt coefficients
+    \tndeclare{O}{matrix, orange}   % the diagonal factor
+\end{tntensors}
+
 \begin{lemma}[Correlation bound under an approximate factorization]
     \label{thm:hastings_schmidt_diagonal_operator}
     \lean{Matrix.norm_inner_sub_le_of_projector_factorization}
@@ -37,7 +44,8 @@ Lemma~1.
         \notag                                                    \\
          & \approx_\delta\langle\Omega,AO_BO_RB_RO_L\Omega\rangle
         =\langle\Omega,A(O_BO_LO_R)B_R\Omega\rangle
-        \approx_\varepsilon\langle\Omega,APB_R\Omega\rangle
+        \notag                                                    \\
+         & \approx_\varepsilon\langle\Omega,APB_R\Omega\rangle
         =\langle\Omega,A\Omega\rangle\langle\Omega,B_L\Omega\rangle,
         \notag
     \end{align}
@@ -76,15 +84,17 @@ Lemma~1.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_schmidt_diagonal_operator,thm:hastings_schmidt_diagonal_norm}
-    Set $B_R=1\otimes\sum_\alpha O(\alpha)\,|\psi_R(\alpha)\rangle\langle\psi_R(\alpha)|$.
-    By orthonormality and Lemma~\ref{thm:hastings_schmidt_diagonal_norm},
-    \begin{align}
-        B_L\Omega=\sum_\alpha a_\alpha O(\alpha)\,\psi_L(\alpha)\otimes\psi_R(\alpha)=B_R\Omega,
-        \qquad \|B_L\|\le1,\qquad \|B_R\|\le1.
-        \notag
-    \end{align}
-    Disjoint supports give $[O_B,A]=[O_R,B_L]=[B_R,O_L]=[O_L,O_R]=0$, so
-    Lemma~\ref{thm:hastings_schmidt_diagonal_operator} applies.
+    Put $B_R=1\otimes\sum_\alpha O(\alpha)\,|\psi_R(\alpha)\rangle\langle\psi_R(\alpha)|$. With the isometries
+    $\psi_L$, $\psi_R$ of the Schmidt vectors and the diagonal matrices $a$ and $O$,
+    \begin{tnmath}
+        \[ B_L\Omega
+            = \tn[upward]{ B_L & & & \\ \psi_L & & \psi_R & \\ \llcorner & a & - & \lrcorner }
+            = \tn[upward]{ \psi_L & & \psi_R & \\ \llcorner & O & a & \lrcorner }
+            = \tn[upward]{ & & B_R & \\ \psi_L & & \psi_R & \\ \llcorner & a & - & \lrcorner }
+            = B_R\Omega , \]
+    \end{tnmath}
+    and $\|B_L\|,\|B_R\|\le1$ by Lemma~\ref{thm:hastings_schmidt_diagonal_norm}. As disjoint supports give
+    $[O_B,A]=[O_R,B_L]=[B_R,O_L]=[O_L,O_R]=0$, Lemma~\ref{thm:hastings_schmidt_diagonal_operator} applies.
 \end{proof}
 
 \begin{lemma}[The correlation lemma]
@@ -112,13 +122,11 @@ Lemma~1.
         \epsilon(l) & =K s^3e^{-l/\xi'}.
         \label{eq:hastings_source_correlation_error}
     \end{align}
-    This proves the bound of \cite[Lemma~3]{Hastings2007AreaLaw},
-    equation (fwdback), lines 627--646, at the admissible source length of
-    Lemma~\ref{thm:hastings_source_pair}. The absolute-value estimate
-    strengthens the printed one-sided bound. The positive repair at a fixed
-    length remains as recorded in
-    \cite{gap:hastings07_lemma1_positivity_rate}; the choice $s\ge2\zeta$
-    absorbs its rate loss.
+    This is \cite[Lemma~3]{Hastings2007AreaLaw}, equation (fwdback), lines
+    627--646, with an absolute value on the left, at the source length of
+    Lemma~\ref{thm:hastings_source_pair}. The choice $s\ge2\zeta$ absorbs the
+    loss of rate in the positive repair at a fixed
+    length~\cite{gap:hastings07_lemma1_positivity_rate}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_source_factorization,thm:hastings_schmidt_diagonal_chain}

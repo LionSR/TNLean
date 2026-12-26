@@ -1,0 +1,43 @@
+
+
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
+\begin{lemma}[Vacuum reduced density of a closed flux string]%
+    \label{lem:peps_closed_flux_vacuum_density}
+    \lean{TNLean.PEPS.IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum}
+    \leanok
+    \uses{thm:peps_torus_closure_common_density,def:peps_dual_flux_cut}
+    Let both torus periods be at least three, and let $A$ and $R$ be as in
+    Lemma~\ref{thm:peps_torus_closure_common_density}. Let
+    $p:a\to a$ be any finite closed dual path and let $g\in G$.
+    Let $M_p$ be the physical cut matrix of its inserted flux string, and
+    let $M_0$ be the cut matrix with identity insertions. Then
+    \begin{align}
+        \frac{M_pM_p^\dagger}{\operatorname{tr}(M_pM_p^\dagger)}
+        =\frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}.
+        \label{eq:peps_closed_flux_density}
+    \end{align}
+    The path may wind around the torus, so the blue region has the same reduced density without a string and with either of
+    these:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{5} \\ g : red, label=none, > \along (1.5,1.5), (3.5,1.5), (3.5,4.5), (1.5,4.5), cycle }
+            \qquad \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{5} \\ g : red, label=none, > \along (.4,2.5), (6.6,2.5) } \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_dual_flux_endpoints,thm:peps_bond_flat_classification,
+        thm:peps_dual_flux_gauge_absorption,lem:peps_torus_labelled_regular_nonzero,
+        thm:peps_torus_closure_common_density}
+    Plaquettes have trivial holonomy (Lemma~\ref{thm:peps_dual_flux_endpoints}), so the inserted bond assignment is gauge
+    equivalent to commuting seam labels $(u,v)$ (Lemma~\ref{thm:peps_bond_flat_classification}), and
+    \begin{align*}
+        M_p(\sigma,\tau)
+        =\Psi_{u,v}\bigl(\operatorname{assemble}_R(\sigma,\tau)\bigr)
+        =M_{u,v}(\sigma,\tau),
+    \end{align*}
+    with the closure state $\Psi_{u,v}$ and its cut $M_{u,v}\ne0$ (Lemma~\ref{lem:peps_torus_labelled_regular_nonzero}). By
+    Lemma~\ref{thm:peps_torus_closure_common_density} $M_pM_p^\dagger/\operatorname{tr}(M_pM_p^\dagger)=\rho_R$, also for the
+    constant path.
+\end{proof}

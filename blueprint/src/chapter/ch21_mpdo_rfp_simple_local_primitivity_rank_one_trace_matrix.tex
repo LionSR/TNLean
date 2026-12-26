@@ -1,17 +1,23 @@
+\begin{tntensors}
+    \tntype{column}{left}
+    \tntype{row}{right}
+    \tndeclare{T,T^2,T^m,T^{2m}}{matrix, gray}
+    \tndeclare{a}{column, blue}
+    \tndeclare{b}{row, orange}                                  % the transposed vector
+\end{tntensors}
 \begin{lemma}[Idempotent trace-one criterion]
     \label{thm:matrix_idempotent_trace_one_rank_one}
     \lean{Matrix.hasRankOneFactorization_of_mul_self_eq_self}
     \leanok
     Let $T$ be a finite real square matrix. If $T^2=T$ and $\tr(T)=1$, then
-    there are real vectors $a,b$ such that $T=ab^\top$.
+    there are real vectors $a,b$ such that $T=ab^\top$:
+    \begin{tnmath}
+        \[ \tn{ T & T } = \tn{ T }, \quad \tn[trace]{ T } = 1 \qquad\Longrightarrow\qquad \tn{ T } = \tn{ a & b }. \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For an idempotent endomorphism $f$, one has
-    $\tr(f)=\dim(\range(f))$. Hence the range of $T$ has dimension one.
-    Choosing a nonzero vector $a$ spanning it expresses every column of $T$ as
-    $b_j a$ for a scalar $b_j$, and therefore $T=ab^\top$.
+\begin{proof}\leanok
+    The rank of an idempotent is its trace, so the columns of $T$ are multiples $b_ja$ of one vector.
 \end{proof}
 
 \begin{lemma}[Rank of a strictly positive idempotent]
@@ -23,19 +29,11 @@
     $i,j\in I$. Then $\rank(P)=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Setting $u=P\mathbf 1$ makes every coordinate of $u$ positive and gives
-    $Pu=u$. For a fixed vector $x$ satisfying $Px=x$, let $k$ be an index at
-    which $x_i/u_i$ is maximal and set $c=x_k/u_k$. Then $y=cu-x$ is
-    non-negative, $y_k=0$, and $Py=y$. Hence
-    \begin{align}
-        0=y_k=(Py)_k=\sum_jP_{k,j}y_j.
-        \notag
-    \end{align}
-    Since every $P_{k,j}$ is strictly positive, all coordinates of $y$ vanish.
-    Thus every fixed vector is proportional to $u$. The range of an idempotent
-    is its fixed space, so it is one-dimensional.
+\begin{proof}\leanok
+    The vector $u=P\mathbf 1$ is positive and fixed. For a fixed $x$ let $c=\max_ix_i/u_i$, attained at $k$.
+    Then $y=cu-x\geq0$ is fixed with $y_k=0$, and
+    \[ 0=y_k=(Py)_k=\sum_jP_{k,j}y_j \]
+    gives $y=0$. So $u$ spans the fixed space, the range of $P$.
 \end{proof}
 
 \begin{lemma}[Rank and factorization of a stationary primitive square]
@@ -47,33 +45,22 @@
     Let $T$ be a primitive real $N\times N$ matrix, where $N\geq1$.
     Multiplication by a positive scalar preserves primitivity. If $T^2=T^3$,
     then $\rank(T^2)=1$. There are vectors $a,b\in\mathbb R^N$ such that
-    \begin{align}
-        T^2            & =ab^{\mathsf T},
-        \notag                            \\
-        \sum_i a_i b_i & =1.
-        \notag
-    \end{align}
-    This finite-dimensional matrix lemma supports the argument sought at
-    \cite[Appendix~C.2, line~1613]{Cirac2016MPDO_arXiv}; it is not a theorem
-    asserted there.
+    \begin{tnmath}
+        \[ \tn{ T & T } = \tn{ a & b }, \qquad\qquad \tn{ b & a } = 1. \]
+    \end{tnmath}
+    This supports the argument sought at
+    \cite[Appendix~C.2, line~1613]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_positive_idempotent_rank_one,thm:matrix_idempotent_trace_one_rank_one}
-    Primitivity gives $m\geq1$ such that $(T^m)_{i,j}>0$ for every $i,j$.
-    The identity $T^2=T^3$ gives $T^N=T^2$ for every $N\geq2$ by induction, so
-    $T^{2m}=T^2$. Thus, for every $i,j$,
-    \begin{align}
-        (T^2)_{i,j}
-         & =(T^{2m})_{i,j}
-        =\sum_k(T^m)_{i,k}(T^m)_{k,j}>0.
-        \notag
-    \end{align}
-    The same stabilization identity gives $(T^2)^2=T^2$.
-    Lemma~\ref{thm:matrix_positive_idempotent_rank_one} applied to $P=T^2$ gives
-    $\rank(T^2)=1$.
-    Since an idempotent has trace equal to its rank, $\tr(T^2)=1$.
-    Factoring its one-dimensional range gives $T^2=ab^{\mathsf T}$, and taking
-    the trace yields $\sum_i a_i b_i=1$.
+    For some $m\geq1$ all entries of $T^m$ are positive, and $T^N=T^2$ for $N\geq2$. So $T^2=T^{2m}$ is
+    idempotent, and
+    \begin{tnmath}
+        \[ \tn{ T^2 : left=i, right=j } = \tn{ T^m : left=i & T^m : right=j } = \sum_k(T^m)_{i,k}(T^m)_{k,j}>0. \]
+    \end{tnmath}
+    By Lemma~\ref{thm:matrix_positive_idempotent_rank_one} $T^2=ab^{\mathsf T}$ has rank one, which is its trace:
+    \begin{tnmath}
+        \[ 1 = \tn[trace]{ T^2 } = \tn[trace]{ a & b } = \tn{ b & a }. \]
+    \end{tnmath}
 \end{proof}

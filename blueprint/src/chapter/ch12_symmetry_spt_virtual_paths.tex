@@ -1,18 +1,25 @@
-\section{Virtual actions along symmetric paths}
+\section{Paths between cohomologous virtual actions}
 \label{sec:spt_virtual_path_algebra}
 
-The interpolation in the proof of Theorem~\ref{thm:spt_classification} first
-rephases the two endpoint virtual actions to a common factor system and then forms
-their direct sum; necessity rests on the discreteness of the class along a
-continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
+\begin{tntensors}
+    \tndeclare{A,A_\gamma,A_\gamma^{w}}{mps, gray, bond[blue]}
+    \tndeclare{B,B_\gamma,B_\gamma^{w}}{mps, blue}
+    \tndeclare{T}{mps, orange}
+    \tndeclare{V}{matrix, taper-right, right[blue]}                       % an isometry into the larger bond space
+    \tndeclare{V^\dagger}{matrix, taper-left, left[blue]}
+    \tndeclare{Q,Q^\dagger}{gate, yellow}                                 % the inclusion of the active summand
+    \tndeclare{\Id-h}{gate, green, wide=2}
+\end{tntensors}
+
+Two endpoint virtual actions are first rephased to a common factor system; the
+path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{lemma}[Unitary rephasing of cohomologous virtual actions]
     \label{thm:spt_unitary_rephasing}
     \lean{ProjectiveRepresentation.rephase,
         TNLean.Algebra.circleScalar_mem_unitaryGroup,
         TNLean.Algebra.rephase_mem_unitaryGroup,
-        TNLean.Algebra.exists_unitary_rephase_of_cohomologous,
-        TNLean.MPS.Symmetry.exists_unitary_rephase_with_factorSystem}
+        TNLean.Algebra.exists_unitary_rephase_of_cohomologous}
     \leanok
     \uses{def:projective_rep,def:cohomologous_to}
     Multiplying each matrix $V_g$ of a projective representation with factor system
@@ -21,11 +28,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     $V^0$ be a unitary projective representation whose factor system is the
     pointwise phase $\omega_0/|\omega_0|$.  If $\omega_1$ is cohomologous to
     $\omega_0$, then multiplying each $V_g^0$ by a unit-modulus scalar gives a unitary
-    projective representation with factor system $\omega_1/|\omega_1|$.
-    If two unitary virtual actions on spaces of positive dimension have factor
-    systems $\omega_0$ and $\omega_1$, then $|\omega_0(g,h)|=|\omega_1(g,h)|=1$.
-    If these systems are cohomologous, one can rephase the first action
-    to have the factor system of the second
+    projective representation with factor system $\omega_1/|\omega_1|$
     \cite[Section~II.F.2, lines~886--921]{Schuch2011Phases}.
 \end{lemma}
 
@@ -41,181 +44,6 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \end{align}
     Hence $\psi_gV_g^0$ has factor system $\omega_1/|\omega_1|$, and multiplication
     by a unit-modulus scalar preserves unitarity.
-    For a unitary virtual action,
-    $1=\|V_gV_h\|=|\omega(g,h)|\,\|V_{gh}\|=|\omega(g,h)|$.
-    Hence its factor system equals its pointwise unit phase.
-\end{proof}
-
-\begin{lemma}[Fixed-point path for cohomologous virtual actions]
-    \label{thm:spt_cohomologous_fixed_point_path}
-    \lean{MPSTensor.sptKron_eq_of_eq_smul,
-        MPSTensor.sptFixedPointAction_eq_of_forall_eq_smul,
-        MPSTensor.exists_symmetricGappedInteractionPath_of_cohomologous_fixedPoint}
-    \leanok
-    \uses{thm:spt_unitary_rephasing,thm:spt_direct_sum_fixed_point_path,def:spt_fixed_point_tensor}
-    Let $D_0,D_1>0$, and let $V^0$ and $V^1$ be unitary projective
-    representations with cohomologous factor systems $\omega_0$ and
-    $\omega_1$. There is a unitary projective representation $V^{0\prime}$
-    with factor system $\omega_1$ whose fixed-point physical action, with
-    trivial character, equals that of $V^0$.
-    Set $D=D_0+D_1$ and $W_g=V^{0\prime}_{g^{-1}}\oplus V^1_{g^{-1}}$.
-    Under the common on-site action $U_g=W_g^T\otimes W_g^{-1}$, the
-    normalized bond interactions of Lemma~\ref{thm:spt_direct_sum_fixed_point_path}
-    give a symmetric gapped path between their two endpoint interactions on
-    the physical space of dimension $D^2$
-    \cite[Section~II.F.2]{Schuch2011Phases}. The normalized bond follows
-    the corrected second-block range of
-    \cite{gap:spc11_spt_interpolation_upper_range}.
-\end{lemma}
-
-\begin{proof}\leanok
-    Choose $\lambda$ with
-    $\omega_1(g,h)=\lambda_g\lambda_h\lambda_{gh}^{-1}\omega_0(g,h)$.
-    Lemma~\ref{thm:spt_unitary_rephasing} gives
-    $V^{0\prime}_g=(\lambda_g/|\lambda_g|)V^0_g$ with factor system
-    $\omega_1$. Scalars cancel in $W^T\otimes W^{-1}$, so the first
-    fixed-point physical action is unchanged.
-    Lemma~\ref{thm:spt_direct_sum_fixed_point_path} now applies to
-    $V^{0\prime}\oplus V^1$.
-\end{proof}
-
-\begin{lemma}[Local continuous conjugators from matrix units]
-    \label{thm:spt_local_matrix_conjugator}
-    \lean{Matrix.matrixUnitConjugator, Matrix.matrixUnitConjugator_eq_smul,
-        Matrix.matrixUnitConjugator_intertwines,
-        Matrix.exists_continuous_local_matrixConjugator}
-    \leanok
-    Let $\alpha_t$ be a family of inner actions on $M_D(\C)$,
-    with $D>0$, such that $t\mapsto\alpha_t(M)$ is continuous
-    for every $M$. Suppose $\alpha_{t_0}=\operatorname{Ad}X_0$
-    with $X_0$ invertible. Fix $a\in\{1,\ldots,D\}$ and set
-    \begin{align}
-        X(t)_{ij}=(\alpha_t(E_{ja})X_0)_{ia}.
-        \notag
-    \end{align}
-    Then $X$ is continuous, $X(t_0)=X_0$, and
-    $\alpha_t(M)X(t)=X(t)M$. It is invertible in a neighborhood
-    of $t_0$. This is an auxiliary local construction for
-    \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    If $\alpha_t=\operatorname{Ad}Y$, matrix-unit multiplication gives
-    $X(t)=(Y^{-1}X_0)_{aa}Y$. This proves the intertwining identity,
-    and gives $X(t_0)=X_0$. Continuity follows entrywise from the
-    formula. Its determinant is nonzero near $t_0$.
-\end{proof}
-
-\begin{lemma}[Continuous inverse coefficients of an injective tensor]
-    \label{thm:spt_continuous_inverse_coefficients}
-    \lean{MPSTensor.coefficientInverseMatrix,
-        MPSTensor.physicalMatrix_transpose_mul_coefficientInverseMatrix,
-        MPSTensor.continuous_coefficientInverseMatrix_family,
-        MPSTensor.coefficientInverseMatrix_reconstruct,
-        MPSTensor.virtualActionOfTensors, MPSTensor.virtualActionOfTensors_eq_conj,
-        MPSTensor.continuous_virtualActionOfTensors_family}
-    \leanok
-    Let $P$ be the physical matrix of a one-site injective tensor $A$.
-    Then $P^\dagger P$ is positive definite, and
-    \begin{align}
-        C_A=((P^\dagger P)^{-1}P^\dagger)^T,
-        \qquad P^T C_A=I.
-        \notag
-    \end{align}
-    Thus $C_A$ expands every virtual matrix in the tensor letters.
-    It depends continuously on a continuous injective family.
-    Replacing the letters of $A$ by gauge-equivalent letters of $B$
-    in this expansion defines their virtual conjugation action,
-    also continuously. This gives the inverse of the injective
-    tensor map used in \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    Injectivity gives full column rank of $P$, so $P^\dagger P$ is
-    positive definite. Transpose the left-inverse identity to obtain
-    $P^TC_A=I$. Inversion is continuous on invertible matrices.
-    If $B^i=YA^iY^{-1}$, the coefficient expansion of $M$ becomes
-    $YMY^{-1}$ after replacing the letters.
-\end{proof}
-
-\begin{lemma}[Local virtual gauges from an exact tensor symmetry]
-    \label{thm:spt_local_virtual_gauge}
-    \lean{MPSTensor.exists_continuous_local_gauge_of_gaugeEquiv,
-        MPSTensor.exists_continuous_local_virtualGauge_of_isOnSiteSymmetric}
-    \leanok
-
-    A continuous pair of pointwise gauge-equivalent one-site injective
-    tensor families of fixed positive bond dimension admits locally
-    continuous invertible bond gauges near any prescribed initial gauge.
-    In particular, if a continuous injective family has exact on-site
-    symmetry, then for each group element its virtual symmetry matrix
-    can be chosen continuously and invertibly near each parameter.
-    No continuous virtual family is assumed.
-    This is the local, fixed-dimension step of
-    \cite[Section~II.F.2]{Schuch2011Phases}. The interval version is
-    Lemma~\ref{thm:spt_tensor_path_class_invariance}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_local_matrix_conjugator,thm:spt_continuous_inverse_coefficients}
-    Construct the continuous inner action from inverse tensor
-    coefficients, then apply the matrix-unit conjugator formula.
-    Exact on-site symmetry gives pointwise gauge equivalence by the
-    injective fundamental theorem, so the argument applies to each twist.
-\end{proof}
-
-\begin{lemma}[Continuous gauges on an interval]
-    \label{thm:spt_global_virtual_gauge}
-    \lean{MPSTensor.gauge_covariance_of_invertible_intertwiner,
-        MPSTensor.exists_units_smul_of_invertible_intertwiners,
-        MPSTensor.exists_continuous_gauge_on_unitInterval}
-    \leanok
-
-    Let $A_t,B_t$, $t\in[0,1]$, be continuous, pointwise
-    gauge-equivalent tensor families of the same positive bond dimension,
-    with $A_t$ one-site injective. Given an invertible initial gauge $X_0$,
-    there is a continuous family of invertible matrices $X_t$ with that
-    initial value and $B_t^iX_t=X_tA_t^i$ for every $t,i$.
-    This proves the interval lifting of the local construction in
-    \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_local_virtual_gauge}
-    The neighborhoods where local gauges are invertible cover the
-    interval. Choose a finite subdivision subordinate to this cover.
-    At each junction, injectivity implies that the two invertible
-    gauges differ by a nonzero scalar. Rescale the next gauge by that
-    constant and glue the continuous pieces. The same scalar matching
-    gives the prescribed initial gauge.
-\end{proof}
-
-\begin{lemma}[A constant character on continuous invariant ground lines]
-    \label{thm:spt_ground_line_character}
-    \lean{Matrix.mul_rankOne_idempotent_eq_trace_smul,
-        Matrix.trace_mul_mem_spectrum_of_rankOne_idempotent_commute,
-        Matrix.trace_mul_constant_of_continuous_rankOne_idempotent,
-        Matrix.exists_character_of_rankOne_idempotent_commute,
-        Matrix.exists_constant_character_of_continuous_rankOne_idempotent}
-    \leanok
-    Let $P_t$ be a continuous family of rank-one idempotents on a
-    finite-dimensional complex space, with parameter in a connected
-    space. Suppose each $P_t$ commutes with a fixed unitary representation
-    $U$ of a group $G$. There is one unit-modulus character $\chi$ such that
-    $U_gP_t=\chi(g)P_t$ for every $g,t$.
-    No finiteness assumption on $G$ is needed. Orthogonal projections
-    onto unique ground-state lines are a special case, provided their
-    continuity has been established. This is an ingredient for the phase
-    gauges allowed in \cite[Section~II.C.2 and Appendix~B]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    A matrix $X$ commuting with a rank-one idempotent $P$ satisfies
-    $XP=\operatorname{tr}(XP)P$. This scalar belongs to the finite
-    spectrum of $X$. For fixed $U_g$, its trace against $P_t$ varies
-    continuously and hence is constant on the connected parameter space.
-    The representation law and $P_t\ne0$ give the character law.
-    Unitarity puts each scalar on the unit circle.
 \end{proof}
 
 \begin{lemma}[A one-site character from chain lengths two and three]
@@ -239,14 +67,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $L\ge2$, block into words of length $L$. Every positive
-    blocked length corresponds to an original length at least two.
-    The injective proportionality theorem gives $c_{NL}=c_L^N$.
-    Comparing $2N$ and $3N$ in the two orders gives
-    $c_N^2=c_2^N$ and $c_N^3=c_3^N$. Division yields the claimed ratio.
-    The character law follows from those of $c_2,c_3$.
-    In equal bond dimension, injectivity extends the rephased agreement
-    from lengths at least two to every length.
+    For $L\ge2$ the injective proportionality theorem for words of length $L$ gives $c_{NL}=c_L^N$. So $c_{2N}$ and $c_{3N}$ give
+    $c_N^2=c_2^N$ and $c_N^3=c_3^N$; divide. In equal bond dimension injectivity extends the agreement to length one.
 \end{proof}
 
 \begin{lemma}[Removing a physical symmetry character]
@@ -270,10 +92,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Scalars commute with the matrix action, and the character law gives
-    multiplicativity. Unit modulus preserves unitarity. Pulling the scalar
-    out of the physical sum scales the tensor, and hence scales its
-    length-$N$ vector by $\chi(g)^N$. The inverse character cancels it.
+    The length-$N$ vector is multiplied by $\chi(g)^N$, which the inverse character cancels.
 \end{proof}
 
 \begin{lemma}[Orthogonal original endpoint spaces in the common representation]
@@ -281,19 +100,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \lean{MPSTensor.commonPhysicalEmbeddingLeft_conjTranspose_mul_right_eq_zero}
     \leanok
 
-    The prescribed common physical embeddings of the two original tensor
-    spaces have orthogonal ranges. This holds for arbitrary original
-    tensors, without injectivity or symmetry assumptions, and gives
-    the orthogonal endpoint summands required by
-    \cite[Section~II.C.2]{Schuch2011Phases}.
+    The prescribed common physical embeddings of the original tensor spaces
+    of two arbitrary tensors have orthogonal ranges, as
+    \cite[Section~II.C.2]{Schuch2011Phases} requires.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_endpoints}
-    The two active coordinate frames occupy disjoint bond blocks.
-    Their retained orthogonal complements occupy the two separate
-    original physical summands. The mixed adjoint product therefore
-    reduces to the zero mixed product of the active frames.
+    The active frames occupy disjoint bond blocks, and their orthogonal complements the two physical summands.
 \end{proof}
 
 \begin{lemma}[A gapped fixed-point path retaining the original physical spaces]
@@ -337,18 +151,16 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_common_physical_endpoints,thm:spt_spectator_bond_transport,thm:spt_normalized_bond_local_symmetry}
-    The enlarged local term is
-    $I-Q^{\otimes2}(I-h)Q^{\otimes2\dagger}$, where $Q$ includes the active
-    physical summand. Resolving each site into the active summand and its
-    orthogonal complement shows that the translated projections commute.
-    Their sum has spectrum in $\{0\}\cup[1,\infty)$, and its kernel is the
-    included old ground line. Physical covariance gives symmetry.
-    The ordered affine comparisons preserve the common zero modes and a
-    uniform positive gap; concatenate them with the bond interpolation.
+    \uses{thm:spt_common_physical_endpoints,thm:spt_spectator_bond_transport,thm:spt_physical_bond_parent_symmetry}
+    For the inclusion $Q$ of the active summand and the bond interaction $h$ the projections
+    \begin{tnmath}
+        \[ \Id-{} \tn{ Q & Q \\ \Id-h & \\ Q^\dagger & Q^\dagger } \]
+    \end{tnmath}
+    commute, so their sum has spectrum in $\{0\}\cup[1,\infty)$ and the included ground line as kernel. Ordered affine comparisons
+    at the end points preserve the zero modes and a uniform gap.
 \end{proof}
 
-\begin{lemma}[The common-space bond path has an independent exact MPS realization]
+\begin{lemma}[The common-space bond path has a continuous exact MPS realization]
     \label{thm:spt_common_physical_fixed_point_ground_path}
     \lean{MPSTensor.normalizedBondInterpolationMatrix_diagonal_ne_zero,
         MPSTensor.weightedMatrixUnitInterpolation_isInjective,
@@ -367,21 +179,15 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     the endpoints it has the corresponding smaller injective
     representative with the same positive-length periodic rays.
     Its finite-chain ground eigenspaces are precisely those periodic
-    MPS lines. The ground-state certificate itself requires no
-    virtual representation; symmetry comes from the physical path.
-    This verifies the exact MPS interpolation in
+    MPS lines. This is the MPS interpolation of
     \cite[Section~II.F.2]{Schuch2011Phases} in the stated setting.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_fixed_point_path}
-    Every weighted matrix-unit coefficient is nonzero in the interior,
-    so its letters span the full matrix algebra. At an endpoint, the
-    surviving corner is the smaller fixed-point tensor. A diagonal word
-    has nonzero trace, giving nonvanishing at every positive length;
-    an isometric physical inclusion preserves this property.
-    The previously computed kernel is exactly the included MPS line,
-    with least energy zero.
+    In the interior all matrix-unit coefficients are nonzero, so the letters span; at an endpoint the surviving corner is the smaller
+    tensor. A diagonal word has nonzero trace, also after the isometric inclusion. The ground spaces are the included MPS lines by
+    Lemma~\ref{thm:spt_common_physical_fixed_point_path}.
 \end{proof}
 
 \begin{lemma}[Local on-site commutation gives periodic symmetry]
@@ -391,13 +197,11 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     If an interaction $h$ on $R$ sites commutes with $U^{\otimes R}$
     for an on-site matrix $U$, then on every ring of $N\geq1$ sites the
     sum of the cyclic translates of $h$, which is zero when $N<R$,
-    commutes with $U^{\otimes N}$. Unitarity is not needed for this
-    algebraic identity.
+    commutes with $U^{\otimes N}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each embedded interaction term has the asserted commutation
-    identity. Summing over its translates gives the result.
+    Each embedded interaction term commutes with $U^{\otimes N}$.
 \end{proof}
 
 \begin{lemma}[Aligning unitary virtual factors]
@@ -414,10 +218,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take operator norms in the projective multiplication law. Both unitary
-    factors have norm one, so the scalar factor does also. Apply the
-    unit-circle representative of the cohomology relation to rephase the
-    second virtual representation.
+    Take operator norms in the multiplication law, and rephase by the unit-circle representative of the cohomology relation.
 \end{proof}
 
 \begin{lemma}[Physical character changes preserve the same gapped path]
@@ -435,14 +236,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_physical_character_twist}
-    The length-$N$ physical action is multiplied by $\chi(g)^N$.
-    Scalar multiplication preserves commutation with the Hamiltonian.
-    Every other condition concerns the same interactions and tensor family.
+    The length-$N$ physical action is multiplied by $\chi(g)^N$, so it still
+    commutes with the Hamiltonian; the interactions and tensors are the same.
 \end{proof}
 
 \begin{lemma}[Exact MPS ground lines along a canonical injective path]
     \label{thm:spt_canonical_injective_ground_path}
     \lean{MPSTensor.hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv,
+        MPSTensor.isUniqueGroundLine_parent_of_isInjective,
         MPSTensor.exactMPSGroundPath_of_canonicalInjective}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
@@ -451,17 +252,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     whose local interactions are its canonical two-site parents.
     At every periodic length at least two the parent kernel is precisely
     the MPS line, with least energy zero. The periodic vectors are also
-    nonzero at length one. No additional virtual data are required by
-    this ground-state certificate.
+    nonzero at length one.
 \end{lemma}
 
 \begin{proof}\leanok
-    One-site injectivity gives nonvanishing at each positive length.
-    The periodic parent-ground-space theorem identifies the kernel
-    with the range of the scalar-to-state map, hence the MPS line.
-    Positivity gives the least energy zero. Use the given tensor family
-    itself as the pointwise injective representative.
+    The periodic parent-ground-space theorem gives the kernel, and injectivity the nonvanishing. The family is its own injective
+    representative.
 \end{proof}
+
 
 \begin{definition}[Supported isometric bond lifts]
     \label{def:spt_supported_bond_lift}
@@ -470,18 +268,15 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     Let $V:\C^D\to\C^E$ be an isometry, let $A_\gamma$ be a tensor
     family, and let $T$ be a tensor on $\C^E$. The isometric bond
     inclusion of $A$ has letters $VA^iV^\dagger$. The supported lift
-    with prescribed initial tensor $T$ has letters
-    \begin{align}
-        B_\gamma^i & =VA_\gamma^iV^\dagger
-        +T^i-VA_0^iV^\dagger.
-        \notag
-    \end{align}
+    with prescribed initial tensor $T$ is
+    \begin{tnmath}
+        \[ \tn{ B_\gamma } = \tn{ V & A_\gamma & V^\dagger } + \tn{ T } - \tn{ V & A_0 & V^\dagger } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supported bond lifts preserve the exact ground realization]
     \label{thm:spt_supported_bond_lift}
-    \lean{MPSTensor.mpv_isometricBondEmbedding,
-        MPSTensor.continuous_isometricBondEmbedding,
+    \lean{MPSTensor.continuous_isometricBondEmbedding,
         MPSTensor.supportedBondLift_zero,
         MPSTensor.supportedBondLift_intertwine,
         MPSTensor.supportedBondLift_rowSupport,
@@ -491,7 +286,10 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
         MPSTensor.ExactMPSGroundPath.supportedBondLift}
     \leanok
     \uses{def:spt_supported_bond_lift,def:spt_exact_mps_gapped_phase}
-    Suppose $T^iV=VA_0^i$ and $VV^\dagger T^i=T^i$ for every letter.
+    Suppose
+    \begin{tnmath}
+        \[ \tn{ T & V } = \tn{ V & A_0 }, \qquad \tn{ V & V^\dagger & T } = \tn{ T } \]
+    \end{tnmath}
     The supported lift satisfies $B_0=T$, depends continuously on a
     continuous family $A_\gamma$, and has exactly the same periodic
     vectors as $A_\gamma$ at every positive length. Consequently it
@@ -500,12 +298,16 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The correction annihilates $V$ on its right and is supported on
-    the range of $V$ on its left. Thus $B_\gamma^iV=VA_\gamma^i$
-    and $VV^\dagger B_\gamma^i=B_\gamma^i$. Multiplying along any
-    nonempty word and taking the trace gives the original periodic
-    vector. The correction is constant in the parameter, so continuity
-    is preserved. All ground-line conditions concern these same vectors.
+    The constant correction $T-VA_0V^\dagger$ annihilates $V$ on its right and is supported on the range of $V$ on its left, so
+    \begin{tnmath}
+        \[ \tn{ B_\gamma & V } = \tn{ V & A_\gamma }, \qquad \tn{ V & V^\dagger & B_\gamma } = \tn{ B_\gamma } \]
+    \end{tnmath}
+    and for every nonempty word $w$
+    \begin{tnmath}
+        \[ \tn[trace]{ B_\gamma^{w} } = \tn[trace]{ V & V^\dagger & B_\gamma^{w} }
+            = \tn[trace]{ V^\dagger & B_\gamma^{w} & V } = \tn[trace]{ V^\dagger & V & A_\gamma^{w} }
+            = \tn[trace]{ A_\gamma^{w} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Exact ground lines through the canonical fixed-point comparisons]
@@ -523,55 +325,44 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \leanok
 
     The symmetric gapped path between the canonical parents of the two
-    included fixed-point tensors has an independent exact MPS ground
+    included fixed-point tensors has a continuous exact MPS ground
     realization. Its initial and final tensors are precisely the included
     weighted endpoint tensors. The affine parent comparisons use the
     constant ground tensor at the corresponding endpoint.
     More generally, an ordered affine comparison between positive
-    Hamiltonians with the same zero modes preserves that ground line.
-    This certifies the parent comparisons in
+    Hamiltonians with the same zero modes preserves that ground line
     \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_fixed_point_ground_path,def:spt_exact_ground_path_concatenation}
-    If $0\le A\le B$ and $\ker A\subseteq\ker B$, positivity implies
-    equality of the two kernels. Every ordered affine combination has
-    the same kernel and least energy zero. Keep its MPS tensor constant.
-    At the two joins these tensors coincide with the endpoint
-    tensors of the bond interpolation. Concatenate the three exact
-    ground realizations; the endpoint equations follow from their
-    common parameterization.
+    If $0\le A\le B$ and $\ker A\subseteq\ker B$, all ordered affine combinations have the same kernel. Keep the tensor constant
+    there; at the joins it is an endpoint of the bond interpolation.
 \end{proof}
 
-\begin{lemma}[Cohomologous unitary factors give a common-space path]
+\begin{definition}[Common-space path for a common factor system]
     \label{thm:spt_common_physical_injective_path}
     \lean{MPSTensor.commonPhysicalInjectiveGappedPath,
-        MPSTensor.rotatePhysical_covariance_of_circle_rephase,
-        MPSTensor.exists_commonPhysicalInjectiveGappedPath_of_cohomologous}
+        MPSTensor.rotatePhysical_covariance_of_circle_rephase}
     \leanok
 
     Let two one-site injective tensors of positive bond dimension have
     unitary physical representations and unitary virtual projective
-    representations giving their adjoint tensor covariances. If the
-    virtual factor systems are cohomologous, then the canonical
-    two-site parents of their prescribed common physical images are
-    joined by a symmetric uniformly gapped interaction path.
-    The embeddings retain both entire original physical spaces.
-    No chosen cochain or additional target intertwiner is an assumption.
-    This is the one-site injective, exactly covariant construction from
-    \cite[Section~II.F.2]{Schuch2011Phases}. The independent exact MPS
-    ground realization is constructed in
+    representations, with the same factor system, giving their adjoint
+    tensor covariances. The canonical two-site parents of their prescribed
+    common physical images are joined by a symmetric uniformly gapped
+    interaction path. The embeddings retain both entire original physical
+    spaces. Multiplying a virtual action by unit-modulus scalars does not
+    change the adjoint covariance, so cohomologous factor systems may be
+    aligned first \cite[Section~II.F.2]{Schuch2011Phases}. The matrix
+    product realization of the ground lines is
     Definition~\ref{def:spt_common_physical_injective_ground_path}.
-\end{lemma}
+\end{definition}
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_polar_endpoints,thm:spt_common_physical_fixed_point_path,thm:spt_unitary_factor_alignment}
-    A unit-circle rephasing aligns the factors and cancels out
-    of adjoint tensor covariance. The two common physical polar paths
-    therefore reach the prescribed included fixed-point tensors.
-    Join their canonical parents by the common-space fixed-point path,
-    reverse the first polar path, and concatenate.
+    The two polar paths reach the included fixed-point tensors. Reverse the first, and join them by the common-space fixed-point
+    path.
 \end{proof}
 
 \begin{definition}[Concatenating exact MPS ground realizations]
@@ -588,36 +379,42 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_space_path_concatenation}
-    Use the first tensor family on the first half of the interval and
-    the second on the second half, with the same affine parameter changes
-    as the physical path. Endpoint equality gives continuity at the join.
-    Injective representatives, nonvanishing, and the ground-line identity
-    follow from the corresponding half of the path.
+    Run the two tensor families on the two halves of the interval; they agree at the join.
 \end{proof}
 
-\begin{lemma}[One-site paths give the independent exact MPS phase condition]
+\begin{lemma}[Relations in a common physical space without blocking]
     \label{thm:spt_exact_phase_one_site_path}
     \lean{MPSTensor.blockKron_one_eq_submatrix,
-        MPSTensor.rotatePhysical_submatrix_funUnique_block_one,
-        MPSTensor.isSameExactMPSGappedPhase_of_oneSite_path}
+        MPSTensor.RelatedInCommonPhysicalSpace.of_equiv,
+        MPSTensor.RelatedInCommonPhysicalSpace.of_oneSite}
     \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
-    Suppose the full endpoint physical representations have orthogonal
-    isometric inclusions in a common physical representation, intertwining
-    the on-site actions. A symmetric gapped path between their included
-    canonical parents, with an exact MPS ground realization whose endpoint
-    vector lines are the included endpoint lines, proves the independent
-    exact MPS phase condition with blocking length one and trivial
-    endpoint characters.
+    \uses{def:spt_common_physical_relation}
+    Suppose the endpoint physical representations have orthogonal isometric
+    inclusions in a common physical representation, intertwining the on-site
+    actions, and a relation $R$ holds between the two included tensors. Then
+    the tensors are related by $R$ in a common physical space, with blocking
+    length one and trivial characters.
 \end{lemma}
 
 \begin{proof}\leanok
-    Identify a one-letter word with its single physical index. The blocked
-    action is the original action under this identification, and inclusion
-    of the blocked tensor gives exactly the original included tensor.
-    Isometry, orthogonality, and covariance are preserved by the same
-    reindexing. The given path and ground realization therefore provide
-    all the required data.
+    A one-letter word is its single physical index, so the blocked action and
+    the blocked included tensor are the original ones.
+\end{proof}
+
+\begin{lemma}[Relations in a common physical space after blocking]
+    \label{lem:spt_common_physical_blocking}
+    \lean{MPSTensor.RelatedInCommonPhysicalSpace.of_block,
+        MPSTensor.twistedTensor_reindexPhysical_block}
+    \leanok
+    \uses{def:spt_common_physical_relation}
+    Let $k\geq1$. If the tensors obtained from $A_0$ and $A_1$ by blocking $k$
+    sites, with the $k$-fold tensor powers of the on-site representations, are
+    related by $R$ in a common physical space, then so are $A_0$ and $A_1$.
+    Blocking does not change the virtual representations.
+\end{lemma}
+
+\begin{proof}\leanok
+    Blocking $n$ times $k$ sites is blocking $kn$ sites, and tensor powers multiply likewise.
 \end{proof}
 
 \begin{lemma}[Unitary preparation of a virtual implementation]
@@ -634,10 +431,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_prepared_polar_virtual_class}
-    The virtual implementation gives invariance of every periodic
-    vector. Apply the prepared polar construction preserving its virtual
-    class. At its injective endpoint the virtual matrices are unitary;
-    their inverses are therefore their adjoints.
+    Every periodic vector is invariant. The polar construction preserves the virtual class and ends at unitary virtual matrices.
 \end{proof}
 
 \begin{definition}[Three-stage exact ground realization]
@@ -685,11 +479,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_canonical_injective_ground_path,thm:spt_supported_bond_lift,thm:spt_common_physical_polar_endpoints}
-    The small-bond polar tensors are continuous and one-site injective,
-    and their canonical parents are the prescribed physical interactions.
-    The weighted endpoint satisfies the bond intertwining and row-support
-    identities. Its supported lift preserves all positive-length
-    periodic vectors and therefore the same exact ground realization.
+    The polar tensors are continuous and injective with the prescribed parents. The weighted endpoint admits the supported lift, which
+    preserves the periodic vectors.
 \end{proof}
 
 \begin{lemma}[Exact endpoints of the common polar ground families]
@@ -703,21 +494,18 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     At parameter zero, each polar ground family is exactly the included
     weighted fixed-point tensor. At parameter one, its positive-length
     periodic vector lines are those of the corresponding included
-    original tensor. Thus both fixed-point joins are exact tensor
-    identities, while the original endpoints have the required vector
-    lines.
+    original tensor.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_supported_bond_lift}
-    A supported lift has its prescribed initial tensor. At the other
-    endpoint its bond intertwiner preserves every nonempty word trace;
-    the fixed nonzero normalization changes only the vector line.
+    A lift has its prescribed initial tensor and preserves nonempty word traces; the normalization is a nonzero scalar.
 \end{proof}
 
 \begin{definition}[Exact MPS realization of the full common-space path]
     \label{def:spt_common_physical_injective_ground_path}
-    \lean{MPSTensor.commonPhysicalInjectiveExactMPSGroundPath}
+    \lean{MPSTensor.commonPhysicalInjectiveExactMPSGroundPath,
+        MPSTensor.commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
     For two one-site injective tensors of positive bond dimension with
@@ -730,43 +518,40 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_supported_bond_lift,thm:spt_common_physical_polar_ground_endpoints,thm:spt_common_physical_canonical_ground_path,thm:spt_common_physical_injective_path,def:spt_exact_ground_reverse_three_stage}
-    The supported bond lifts preserve the polar periodic vectors and
-    give exactly the weighted fixed-point endpoint tensors. They
-    therefore join the canonical fixed-point ground realization.
-    Reverse the first polar family and concatenate the three families
-    with the same parameter changes as the physical path.
+    The bond lifts preserve the polar vectors and end at the weighted tensors, where the canonical fixed-point realization starts and
+    ends. Reverse the first polar family.
 \end{proof}
 
-\begin{lemma}[Cohomologous virtual factors give the independent exact MPS phase]
+\begin{lemma}[Cohomologous virtual factors give a gapped path]
     \label{thm:spt_exact_phase_forward}
-    \lean{MPSTensor.isSameExactMPSGappedPhase_of_unitary_common_factor,
-        MPSTensor.isSameExactMPSGappedPhase_of_unitary_cohomologous,
-        MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous}
+    \lean{MPSTensor.relatedInCommonPhysicalSpace_of_isInjective_cohomologous,
+        MPSTensor.isSamePointwiseExactMPSGappedPhase_of_cohomologous}
     \leanok
-    \uses{def:spt_exact_mps_gapped_phase}
+    \uses{def:spt_pointwise_exact_mps_gapped_phase}
     Let $A_0,A_1$ be one-site injective tensors of positive bond dimension
     with unitary physical actions. Suppose invertible virtual
     projective representations implement their exact tensor symmetries.
-    If their factor systems are cohomologous, the tensors satisfy the
-    independent exact MPS phase condition. The whole endpoint physical
-    spaces have orthogonal isometric images in the constructed common
-    physical representation. No virtual family or physical path is
-    assumed. This proves the forward construction of
-    \cite[Section~II.F.2]{Schuch2011Phases} in the stated one-site,
-    trivial-character setting.
+    If their factor systems are cohomologous, the tensors are in the same
+    phase in the sense of
+    Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}, and the whole
+    endpoint physical spaces have orthogonal isometric images in the
+    constructed common physical representation. This is the forward
+    construction of \cite[Section~II.F.2]{Schuch2011Phases} in the
+    one-site, trivial-character setting.
+
+    More generally, let $R$ be a relation between two tensors on the same
+    physical space that does not change when each tensor is replaced by a
+    nonzero multiple in another bond basis. If $R$ holds between the
+    inclusions in this common physical representation of any two injective
+    tensors whose virtual representations are unitary with the same factor
+    system, then $A_0$ and $A_1$ are related by $R$ in a common physical space
+    whenever their factor systems are cohomologous.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:spt_common_physical_injective_ground_path,thm:spt_common_physical_endpoint_orthogonality,thm:spt_exact_phase_one_site_path,thm:spt_unitary_factor_alignment,thm:spt_exact_phase_unitary_preparation,thm:spt_exact_phase_gauge_invariance}
-    For unitary virtual actions with a common factor, use the constructed
-    common-space path and its exact ground realization. The physical
-    inclusions are isometric, orthogonal, and intertwine the original
-    endpoint actions. One-site blocking gives the phase condition.
-    A unit-circle rephasing aligns cohomologous unitary factors without
-    changing their adjoint covariance. For general invertible virtual
-    actions, prepare both endpoints with unitary virtual actions in
-    the same classes, apply the unitary construction, and transfer
-    the phase condition back by gauge invariance.
+    Make the virtual actions unitary in the same class and align the factor systems by unit scalars. The common-space path then has
+    isometric, orthogonal and intertwining physical inclusions, and gauge invariance carries the relation $R$ back.
 \end{proof}
 
 \begin{lemma}[Two-site trace data determine the physical quotient]
@@ -775,22 +560,20 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
         MPSTensor.ker_linearCombination_eq_of_twoSite_trace_eq,
         MPSTensor.bondDimension_eq_of_twoSite_trace_eq}
     \leanok
-    Let $A^i\in M_D(\C)$ and $B^i\in M_E(\C)$ be one-site injective.
-    Suppose $c_2\ne0$ and
-    $\tr(B^iB^j)=c_2\tr(A^iA^j)$ for all physical indices $i,j$.
+    Let $A^i\in M_D(\C)$ and $B^i\in M_E(\C)$ be one-site injective, and
+    suppose with $c_2\ne0$
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B } = c_2\, \tn[trace]{ A & A } \]
+    \end{tnmath}
     Then the coefficient maps $x\mapsto\sum_i x_iA^i$ and
     $x\mapsto\sum_i x_iB^i$ have the same kernel, and $D=E$.
-    Their trace forms are the compositions of these coefficient maps
+    The two-site trace forms are the compositions of these coefficient maps
     with the corresponding nondegenerate trace pairings.
 \end{lemma}
 
 \begin{proof}\leanok
-    Injectivity makes $M\mapsto(\tr(MA^i))_i$ and its analogue for $B$
-    injective. The proportionality of the two-site trace forms therefore
-    identifies the coefficient kernels. Both coefficient maps are
-    surjective, so rank--nullity gives $D^2=E^2$ and hence $D=E$.
-    The trace forms here are complex bilinear, rather than positive
-    Hermitian forms.
+    By injectivity $M\mapsto(\tr(MA^i))_i$ and its analogue for $B$ are injective, so the trace forms determine the kernels. Both
+    coefficient maps are surjective, so $D^2=E^2$.
 \end{proof}
 
 \begin{lemma}[Three-site trace data determine multiplication]
@@ -798,20 +581,18 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \lean{MPSTensor.linearExtension_exists_unique_of_twoSite_trace_eq,
         MPSTensor.linearExtension_mul_of_two_three_trace_eq}
     \leanok
-    Let $A,B$ be one-site injective and suppose their two-site traces
-    satisfy the preceding proportionality, allowing $c_2=0$ for the
-    purely linear assertion. There is a unique linear map
-    $T:M_D(\C)\to M_E(\C)$ with $T(A^i)=B^i$.
-    If $c_3\ne0$ and
-    $\tr(B^iB^jB^k)=c_3\tr(A^iA^jA^k)$ for all $i,j,k$, then
-    $T(MN)=(c_2/c_3)T(M)T(N)$.
+    Let $A,B$ be one-site injective with $\tr(B^iB^j)=c_2\tr(A^iA^j)$ for all
+    $i,j$, where $c_2=0$ is allowed. There is a unique linear map
+    $T:M_D(\C)\to M_E(\C)$ with $T(A^i)=B^i$. If moreover $c_3\ne0$ and
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B & B } = c_3\, \tn[trace]{ A & A & A } \]
+    \end{tnmath}
+    then $T(MN)=(c_2/c_3)T(M)T(N)$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Use a left inverse of the trace-pairing map for $B$ to extend the
-    letter assignment. The letters of $A$ span the full matrix algebra,
-    giving uniqueness. Three-site traces prove the multiplication identity
-    on pairs of letters. Bilinearity extends it to arbitrary matrices.
+    A left inverse of the trace pairing for $B$ gives $T$, unique as the letters of $A$ span. Three-site traces give the identity on
+    letters.
 \end{proof}
 
 \begin{lemma}[Reconstruction from two finite rings]
@@ -826,196 +607,39 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     They have the same minimal bond dimension, and $B$ is related by
     a bond conjugation to $(c_3/c_2)A$. Consequently their periodic
     vector rays agree at every positive length.
-    This finite-data assertion does not construct continuous canonical
-    coordinates through a changing bond dimension.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:spt_finite_two_site_trace_quotient,thm:spt_finite_three_site_trace_algebra}
-    The dimension equality identifies the matrix spaces.
-    At positive bond dimension, the normalized map $(c_2/c_3)T$ is
-    a nonzero multiplicative linear endomorphism. Skolem--Noether represents it by conjugation with an
-    invertible matrix. Traces of words are invariant under conjugation;
-    multiplying every letter by $c_3/c_2$ rescales the length-$N$ vector
-    by its nonzero $N$th power. The zero-dimensional case is immediate.
+    For $D=E>0$ the nonzero multiplicative map $(c_2/c_3)T$ is a conjugation by Skolem--Noether. The factor $c_3/c_2$ on every
+    letter multiplies the length-$N$ vector by $(c_3/c_2)^N$.
 \end{proof}
 
-\begin{definition}[Repeated bond copies of a product tensor]
-    \label{def:spt_repeated_product_tensor}
-    \lean{MPSTensor.repeatedProductTensor}
+\begin{theorem}[The class is determined by the periodic states]
+    \label{thm:spt_periodic_ray_virtual_class}
+    \lean{MPSTensor.cohomologousTo_of_samePositiveMpvRay}
     \leanok
-    Set $R_D^0=I_D$ and $R_D^1=0$.
-\end{definition}
-
-\begin{lemma}[Physical rays do not fix an ambient stationary space]
-    \label{thm:spt_redundant_bond_stationary_space}
-    \lean{MPSTensor.repeatedProductTensor_adjointMapLM,
-        MPSTensor.repeatedProductTensor_isUnital,
-        MPSTensor.repeatedProductTensor_fixedSpace_finrank,
-        MPSTensor.repeatedProductTensor_mpv,
-        MPSTensor.repeatedProductTensor_samePositiveMpvRay}
-    \leanok
-    \uses{def:spt_repeated_product_tensor}
-    The tensor $R_D$ is unital and its adjoint transfer map is the
-    identity on $M_D(\C)$. Its stationary space therefore has complex
-    dimension four when $D=2$. Yet the periodic vectors of $R_2$ are
-    twice those of $R_1$, so their positive-length rays agree.
-    In particular, the physical rays alone do not determine the
-    stationary-space dimension of an arbitrary ambient realization.
-\end{lemma}
+    \uses{def:cohomologous_to}
+    Let $A$ and $B$ be one-site injective tensors of positive bond
+    dimensions whose periodic vectors are proportional at every length
+    $N\geq1$, with nonzero constants. Then the bond dimensions agree, and
+    the virtual projective representations of one on-site symmetry on $A$ and
+    on $B$ have cohomologous factor systems. The on-site action need not be
+    unitary.
+\end{theorem}
 
 \begin{proof}\leanok
-    Only the zero physical letter contributes to either the transfer map
-    or a nonvanishing periodic word. The transfer map fixes every matrix,
-    while a nonvanishing periodic coefficient is the trace of $I_D$, namely
-    $D$. Thus the two realizations differ by the constant factor two.
-\end{proof}
-
-\begin{lemma}[Local continuous coordinates for a fixed-rank support]
-    \label{thm:spt_continuous_projection_frame}
-    \lean{Matrix.continuous_polarPos_family,
-        Matrix.polarIso_eq_mul_inv_polarPos_of_injective,
-        Matrix.continuous_polarIso_family_of_injective,
-        Matrix.exists_open_projected_frame_injective,
-        Matrix.exists_local_continuous_isometric_projected_frame,
-        Matrix.range_eq_of_isometric_frame_of_rank_eq,
-        Matrix.frame_mul_conjTranspose_eq_of_rank_eq,
-        Matrix.exists_local_continuous_projection_frame}
-    \leanok
-    Let $P(t)$ be a continuous family of orthogonal projections of rank $r$,
-    and let $J_0$ be an isometric frame with $J_0J_0^\dagger=P(t_0)$.
-    Near $t_0$, the polar isometry $J(t)$ of $P(t)J_0$ depends continuously
-    on $t$ and satisfies $J(t)^\dagger J(t)=I$ and
-    $J(t)J(t)^\dagger=P(t)$. The positive polar factor is continuous for
-    every continuous rectangular matrix family; its polar isometry is
-    continuous wherever the matrices are injective.
-    These are auxiliary ingredients for the support argument in
-    \cite[Appendix~C]{Schuch2011Phases}. Continuity and fixed rank of $P$
-    are hypotheses here. The classification theorem does not need
-    continuous canonical supports
-    \cite{gap:spc11_spt_interpolation_upper_range}.
-\end{lemma}
-
-\begin{proof}\leanok
-    The Gram matrix of $P(t)J_0$ equals the identity at $t_0$ and remains
-    invertible nearby. Continuous functional calculus gives continuity
-    of its positive square root, and inversion is continuous on the
-    invertible matrices. Thus the polar isometry is continuous.
-    Its range lies in that of $P(t)$ and has the same dimension, so the
-    two orthogonal range projections coincide.
-\end{proof}
-
-\begin{lemma}[Continuous separated spectral corners]
-    \label{thm:spt_continuous_spectral_corner}
-    \lean{Matrix.spectralCornerRamp,
-        Matrix.continuous_spectralCornerRamp,
-        Matrix.spectralCornerRamp_eq_zero_of_le,
-        Matrix.spectralCornerRamp_eq_one_of_le,
-        Matrix.spectralCorner,
-        Matrix.isHermitian_spectralCorner,
-        Matrix.spectralCorner_mul_self,
-        Matrix.continuous_spectralCorner_family,
-        Matrix.spectralCorner_eq_cfc_highIndicator,
-        Matrix.commute_spectralCorner_of_commute,
-        Matrix.unitary_conj_spectralCorner_eq,
-        Matrix.isLocallyConstant_rank_of_continuous_projection_family,
-        Matrix.isLocallyConstant_rank_spectralCorner_family}
-    \leanok
-    Let $A(t)$ be a continuous Hermitian matrix family and let $a<b$.
-    Suppose every spectrum is contained in
-    $(-\infty,a]\cup[b,\infty)$. A continuous scalar function equal to
-    zero below $a$ and one above $b$ gives, by functional calculus, the
-    orthogonal spectral projection $P(t)$ onto the part above the cutoff.
-    This projection is continuous and has locally constant rank.
-    Every operator commuting with $A(t)$ commutes with $P(t)$; conjugation
-    by a commuting unitary fixes the corner projection.
-    The full density rank may change below the cutoff.
-    These facts provide auxiliary separated supports for the argument in
-    \cite[Appendix~C]{Schuch2011Phases}; continuity and spectral separation
-    of the relevant density remain explicit hypotheses.
-\end{lemma}
-
-\begin{proof}\leanok
-    The continuous ramp equals the spectral indicator on every spectrum,
-    so its functional calculus is Hermitian and idempotent.
-    Continuous functional calculus gives continuity, commutation, and
-    invariance under a commuting unitary. The trace of an idempotent
-    equals its integer rank. Its continuous trace therefore makes the
-    rank locally constant.
-\end{proof}
-
-\begin{lemma}[Continuous invariant compression preserves the factor]
-    \label{thm:spt_continuous_invariant_compression}
-    \lean{ProjectiveRepresentation.exists_local_continuous_unitary_compression,
-        ProjectiveRepresentation.continuous_factor_family}
-    \leanok
-
-    Suppose unitary projective matrices, continuous in the parameter for
-    each group element, act
-    on one fixed ambient space, and commutes with a continuous fixed-rank
-    family of orthogonal projections of nonzero rank. Near a prescribed
-    parameter, continuous isometric frames give continuous unitary
-    compressed projective matrices with exactly the original factor system.
-    A family of invertible projective matrices, continuous in the parameter
-    for each group element, on a positive
-    fixed dimension also has continuous scalar factors.
-    The continuous ambient representation and projections are explicit
-    auxiliary hypotheses for the argument in
-    \cite[Appendix~C]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_continuous_projection_frame,thm:spt_invariant_bond_compression}
-    With $J(t)J(t)^\dagger=P(t)$, compress by
-    $J(t)^\dagger V_g(t)J(t)$. Invariance inserts the projection between
-    products, preserving the projective multiplication law and unitarity.
-    Matrix multiplication gives continuity. To recover the scalar factor,
-    take one diagonal entry of
-    $V_gV_h\operatorname{adj}(V_{gh})$ and divide by
-    $\det(V_{gh})$, which never vanishes.
-\end{proof}
-
-\begin{lemma}[Cohomology from a continuous injective tensor path]
-    \label{thm:spt_tensor_path_class_invariance}
-    \lean{MPSTensor.exists_continuous_virtualGauge_of_isOnSiteSymmetric,
-        MPSTensor.exists_continuous_projectiveRepresentation_of_isOnSiteSymmetric,
-        MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath}
-    \leanok
-
-    Let $A_t$ be a continuous family of one-site injective tensors
-    of fixed positive bond dimension, with exact on-site symmetry
-    under the same action of a group $G$.
-    Its virtual symmetry matrices can be chosen invertibly and
-    continuously in $t$, separately for each $g\in G$.
-    They give projective representations whose factor systems depend
-    continuously on $t$ for each pair $g,h$.
-    Any virtual representatives of the endpoint tensors have
-    cohomologous factor systems. No continuous virtual family is an
-    input, and no finiteness assumption on $G$ is needed.
-    This is the fixed-dimension, exact-symmetry part of
-    \cite[Section~II.F.2]{Schuch2011Phases}. Paths of ground states whose
-    minimal bond dimension may change are treated in
-    Theorem~\ref{thm:spt_pointwise_ground_physical_class}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_global_virtual_gauge,thm:spt_virtual_path_class_invariance}
-    Apply interval lifting separately to each symmetry twist.
-    Uniqueness of the injective bond gauge up to scalar gives the
-    projective multiplication law, using inverse-group indexing for
-    the virtual action. An entry of the product with an adjugate
-    gives continuous factor systems. The determinant argument proves
-    their endpoint cohomology, and gauge uniqueness identifies that
-    class with any prescribed endpoint representatives.
+    \uses{thm:spt_finite_ring_reconstruction}
+    A bond conjugation takes a nonzero multiple of $A$ to $B$ (Lemma~\ref{thm:spt_finite_ring_reconstruction}) and transports the
+    virtual action with its factor system. Virtual actions on $B$ differ by scalars.
 \end{proof}
 
 \begin{lemma}[Cohomology along a fixed-dimension virtual path]
     \label{thm:spt_virtual_path_class_invariance}
     \lean{MPSTensor.continuous_rootOfUnity_path_const,
         MPSTensor.exists_continuous_pow_root_path,
-        MPSTensor.continuous_projectiveFactor_of_invertibleMatrixPath,
         MPSTensor.projectiveFactor_endpoints_cohomologous_of_det_path,
-        MPSTensor.invertible_projectivePath_factor_endpoints_cohomologous}
+        MPSTensor.cohomologousTo_of_continuous_projectivePath}
     \leanok
     \uses{def:cohomologous_to}
     Let $G$ be any group and $D>0$. Suppose matrices
@@ -1023,19 +647,13 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     $\gamma\in[0,1]$ for each $g\in G$ and obey
     $V_\gamma(g)V_\gamma(h)=\omega_\gamma(g,h)V_\gamma(gh)$.
     Then $\omega_0$ and $\omega_1$ are cohomologous as
-    $\C^\times$-valued factor systems. This theorem assumes the
-    virtual path; extracting compatible continuous tensors from an
-    independent exact MPS ground-state path, including changes of
-    bond dimension, is a separate step in the classification theorem
-    \cite[Section~II.F.2, lines~930--946]{Schuch2011Phases}.
+    $\C^\times$-valued factor systems. This is the
+    argument of \cite[Section~II.F.2, lines~930--946]{Schuch2011Phases}
+    for a path of fixed bond dimension.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $\det V_\gamma(g)$ is a continuous nonzero complex path, so it
-    has a continuous $D$th root $\beta_\gamma(g)$ on the interval.
-    Taking determinants in $V_\gamma(g)V_\gamma(h)=\omega_\gamma(g,h)V_\gamma(gh)$
-    gives $\beta_\gamma(g)^D\beta_\gamma(h)^D=\omega_\gamma(g,h)^D\beta_\gamma(gh)^D$,
-    so the rescaled factor system
+    Let $\beta_\gamma(g)$ be a continuous $D$th root of $\det V_\gamma(g)$. By determinants
     \begin{align}
         \eta_\gamma(g,h)
          & =\omega_\gamma(g,h)\,\frac{\beta_\gamma(gh)}{\beta_\gamma(g)\beta_\gamma(h)}
@@ -1044,8 +662,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
          & =1
         \notag
     \end{align}
-    takes values among the $D$th roots of unity.  It depends continuously on
-    $\gamma$, hence is constant, and $\eta_0=\eta_1$ reads
+    so $\eta_\gamma$ is constant in $\gamma$, and
     \begin{align}
         \omega_1(g,h)
          & =\psi(g)\psi(h)\psi(gh)^{-1}\omega_0(g,h),
@@ -1056,86 +673,58 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Restriction to an invariant bond subspace]
-    \label{thm:spt_invariant_bond_compression}
-    \lean{Matrix.isometry_compression_mul_of_commute,
-        Matrix.isometry_compression_mem_unitaryGroup,
-        ProjectiveRepresentation.exists_unitary_compression}
+\begin{tntensors}
+    \tndeclare{A_t,B_t}{mps, gray}
+    \tndeclare{V,V^{-1}}{matrix, orange}                                  % a gauge transformation
+\end{tntensors}
+
+\begin{lemma}[Continuous gauges along a path of normal tensors]
+    \label{thm:continuous_gauge_path}
+    \lean{Matrix.exists_continuous_conjugator_path,
+        MPSTensor.exists_continuous_coefficients,
+        MPSTensor.exists_continuous_gauge_path}
     \leanok
-    \uses{def:projective_rep}
-    Let $V_g$ be a unitary projective representation on $\C^D$ with
-    factor system $\omega$, and let $J:\C^r\to\C^D$ be an isometry,
-    where $r>0$. Suppose $V_g$ commutes with $JJ^\dagger$ for every $g$.
-    Then $J^\dagger V_gJ$ is a unitary projective representation with
-    exactly the same factor system $\omega$.
-    This is the algebraic restriction in
-    \cite[Appendix~C]{Schuch2011Phases}. The invariant bond subspace
-    is given here.
+    Let $A_t$ and $B_t$, $t\in[0,1]$, be continuous paths of tensors of one bond
+    dimension $D>0$, with $A_t$ normal, such that for every $t$ there are
+    $\varphi\ne0$ and $V\in\GL_D(\C)$ with
+    \begin{tnmath}
+        \[ \tn{ B_t } = \varphi\,\tn{ V^{-1} & A_t & V }. \]
+    \end{tnmath}
+    Then $\varphi_t$ and $V_t$ can be chosen continuous in $t$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Invariance and $J^\dagger J=I$ give
-    $(J^\dagger XJ)(J^\dagger YJ)=J^\dagger XYJ$ whenever
-    $X$ preserves the included subspace. Apply this identity to $V_g,V_h$
-    for the projective law, and to $V_g,V_g^\dagger$ for unitarity.
+    The words of $A_t$ of a length $L$ that depends only on $D$ span, so $M$ is a combination of them with continuous
+    coefficients. The same words of $B_t$ give $\varphi^LV^{-1}MV$, and $\varphi^L\Id$ for $M=\Id$, so $\alpha_t(M)=V^{-1}MV=Y_tMY_t^{-1}$ is continuous.
+
+    Put $F_t(W)=\sum_k\alpha_t(E_{k1})WE_{1k}=(Y_t^{-1}W)_{11}\,Y_t$. As
+    \begin{align}
+        \Tr\bigl[\alpha_s(E_{11})\alpha_t(E_{11})\bigr]
+        =(Y_s^{-1}Y_t)_{11}\,(Y_t^{-1}Y_s)_{11}\notag
+    \end{align}
+    is continuous and $1$ for $s=t$, $F_t$ takes $\C^\times Y_s$ to $\C^\times Y_t$ if $|s-t|\leq1/n$, $n$ large. So
+    $F_{\min(t,k/n)}$, $k=1,\ldots,n$, applied to $Y_0$ give a continuous multiple of $Y_t$, with inverse $V_t$. For $\varphi_t$ use
+    $\varphi_t\sum_i\Tr(A_t^iA_t^{i\dagger})=\sum_i\Tr(V_tB_t^iV_t^{-1}A_t^{i\dagger})$.
 \end{proof}
 
-\begin{lemma}[Spectral corners retaining the base support]
-    \label{thm:spt_local_spectral_support}
-    \lean{Matrix.eventually_spectral_separation_of_continuousAt,
-        Matrix.exists_positive_spectral_cutoffs,
-        Matrix.spectralCorner_eq_supportProj_of_nonzero_spectrum_separation,
-        Matrix.exists_open_constantRank_spectralCorner,
-        Matrix.exists_local_continuous_spectral_frame,
-        Matrix.supportProj_mul_spectralCorner}
+\begin{theorem}[The class along a continuous path of normal tensors]
+    \label{thm:spt_tensor_path_class_invariance}
+    \lean{MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath}
     \leanok
-    Let $\sigma(t)$ be a continuous Hermitian matrix family, with
-    $\sigma(t_0)\geq 0$, and let $J_0$ be an isometric frame of its support.
-    There are $0<a<b$ and a neighborhood of $t_0$ on which the spectral
-    projection $P(t)$ onto the eigenvalues above the cutoffs has constant
-    rank and satisfies $P(t_0)=\operatorname{supp}\sigma(t_0)$.
-    The polar isometry $J(t)$ of $P(t)J_0$ is continuous there, with
-    $J(t_0)=J_0$, $J(t)^\dagger J(t)=I$, and
-    $J(t)J(t)^\dagger=P(t)$.
-    When $\sigma(t)\geq0$, the cutoff always satisfies
-    $\operatorname{supp}\sigma(t)\,P(t)=P(t)$, whether or not its spectrum
-    is separated at that parameter.
-\end{lemma}
+    Let $A_t$, $t\in[0,1]$, be a continuous path of normal tensors of one bond
+    dimension $D>0$, with exact on-site symmetry under
+    one action of a group $G$. Virtual projective representations of the
+    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems. This is
+    the case of fixed bond dimension in
+    \cite[Section~II.F.2]{Schuch2011Phases}. For gapped Hamiltonians, with no
+    condition on the ground states inside the path, see
+    Theorem~\ref{thm:spt_gapped_path_class}.
+\end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:spt_continuous_spectral_corner,thm:spt_continuous_projection_frame}
-    The real spectrum at $t_0$ is finite, so its nonzero positive values
-    have a positive lower bound. Choose both cutoffs below that bound.
-    Upper hemicontinuity of the spectrum preserves the intervening gap
-    nearby. Functional calculus gives a continuous orthogonal projection,
-    whose integer rank is locally constant. Apply the continuous-frame
-    construction to this projection. At $t_0$, $P(t_0)J_0=J_0$, whose
-    polar isometry is $J_0$ itself. The cutoff vanishes at zero, so its
-    range lies in the support of every positive semidefinite matrix.
-\end{proof}
-
-\begin{lemma}[Symmetry of a unique stationary matrix]
-    \label{thm:spt_unique_stationary_symmetry}
-    \lean{MPSTensor.adjointMap_rotatePhysical_eq_of_unitary,
-        MPSTensor.adjointMap_conj_of_unitary_covariance,
-        MPSTensor.commute_stationaryMatrix_of_unitary_covariance,
-        MPSTensor.virtualAction_commute_stationaryMatrix_of_unique}
-    \leanok
-    Suppose a unitary physical action satisfies
-    $\sum_j u_{ij}A^j=XA^iX^\dagger$, where $X$ is unitary.
-    If the adjoint transfer map has a unique trace-one stationary
-    matrix $\sigma$, then $X\sigma=\sigma X$.
-    This conclusion requires neither invertibility nor positivity of
-    $\sigma$. In particular, it applies to a singular stationary density.
-\end{lemma}
-
-\begin{proof}\leanok
-    Unitary physical rotation leaves the adjoint transfer map unchanged.
-    Covariance consequently gives
-    $\mathcal E^*(XZX^\dagger)=X\mathcal E^*(Z)X^\dagger$.
-    Thus $X\sigma X^\dagger$ is another trace-one stationary matrix.
-    Uniqueness gives $X\sigma X^\dagger=\sigma$, which is equivalent
-    to commutation with $X$.
+    \uses{thm:spt_virtual_path_class_invariance,thm:continuous_gauge_path}
+    By Lemma~\ref{thm:continuous_gauge_path} the virtual matrices, which are unique up to scalars, can be chosen continuous in $t$.
+    Apply Lemma~\ref{thm:spt_virtual_path_class_invariance}.
 \end{proof}
 
 \begin{lemma}[Stationary density under support compression]
@@ -1146,93 +735,10 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     of the adjoint transfer map of $B$. For an isometric support frame
     $K$, put $A^i=K^\dagger B^iK$. Then $K^\dagger\sigma K$ is the
     unique trace-one stationary matrix of the adjoint transfer map of $A$.
-    No unitality assumption is needed for this implication.
 \end{lemma}
 
 \begin{proof}\leanok
-    Stationarity makes the support of $\sigma$ invariant under each
-    adjoint letter of $B$. The adjoint transfer map therefore intertwines
-    expansion $Z\mapsto KZK^\dagger$ with the compressed transfer map.
-    Compression preserves stationarity, and cyclicity of trace preserves
-    normalization. A trace-one stationary matrix for $A$ expands to one
-    for $B$; uniqueness and $K^\dagger K=I$ give the claim.
+    The support of $\sigma$ is invariant under the adjoint letters of $B$, so $Z\mapsto KZK^\dagger$ intertwines the adjoint transfer
+    maps of $A$ and $B$; it preserves the trace and takes $K^\dagger\sigma K$ to $\sigma$. Use uniqueness and $K^\dagger K=I$.
 \end{proof}
 
-\begin{lemma}[Local cohomology from unique stationary bond data]
-    \label{thm:spt_local_unique_stationary_class}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density,
-        MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family}
-    \leanok
-    Let $T$ be a topological space and let $B(t)$, $t\in T$, be a
-    continuous tensor family of fixed bond dimension. Let
-    $\sigma(t)\geq0$ be trace-one and adjoint stationary.
-    Let the minimal tensors be support compressions of $B(t)$,
-    with unitary projective actions implementing a fixed exact physical
-    symmetry. Suppose the compressed tensor at $t_0$ is one-site injective.
-    If $\sigma$ is continuous and unique among trace-one stationary
-    matrices on an open neighborhood of $t_0$, then the virtual factors
-    at nearby $t$ are cohomologous to the factor at $t_0$.
-    Alternatively, it suffices that $B(t)$ be unital and that its adjoint
-    fixed space at $t_0$ have complex dimension one. In this case density
-    continuity and local uniqueness follow automatically. Neither case
-    assumes continuity of the minimal support frames or virtual actions.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_stationary_density_compression, thm:spt_unique_stationary_symmetry,
-        thm:spt_local_stationary_density, thm:spt_local_spectral_support,
-        thm:spt_invariant_bond_compression, thm:spc_aux_local_tensor_class}
-    Compression preserves stationary uniqueness. Exact physical covariance
-    then forces each virtual action to commute with the compressed
-    density. Retain the separated spectral corner of $\sigma(t)$ whose value
-    at $t_0$ is the full support of $\sigma(t_0)$, and extend the support frame
-    $K(t_0)$ to its continuous isometric frame $J(t)$ on an open neighborhood.
-    The corner lies in the support of $\sigma(t)$ and is invariant under the
-    virtual actions, so the actions restrict to it with the same factors and
-    act on the continuous tensors $J(t)^\dagger B(t)J(t)$, which at $t_0$ equal
-    the injective compressed tensor. The virtual class of such a family is
-    locally constant at $t_0$.
-    In the unital case, first construct the local unique continuous
-    density and identify the given pointwise stationary choice with it.
-\end{proof}
-
-\begin{lemma}[Local continuity of a normalized stationary density]
-    \label{thm:spt_local_stationary_density}
-    \lean{MPSTensor.exists_local_continuous_adjointStationaryDensity_of_unital,
-        MPSTensor.exists_open_continuousOn_stationaryDensity_of_unital}
-    \leanok
-    Let $B(t)$ be a continuous family of unital tensors of positive,
-    fixed bond dimension. Suppose the adjoint transfer map at $t_0$
-    has a one-dimensional fixed space over $\C$. Then there is an open
-    neighborhood of $t_0$ on which it has a unique trace-one stationary
-    matrix $\sigma(t)$. This matrix is positive semidefinite and continuous;
-    its rank may change. Consequently any pointwise choice of trace-one
-    stationary matrices agrees with this family and is continuous there.
-\end{lemma}
-
-\begin{proof}\leanok
-    Write $\mathcal E_t^*$ for the adjoint transfer map and choose a
-    trace-one matrix $\tau$. The linear operator
-    $F_t(X)=X-\mathcal E_t^*(X)+\tr(X)\tau$ is invertible at $t_0$:
-    trace preservation makes every vector in its kernel traceless, and
-    the one-dimensional stationary space then forces that vector to vanish.
-    Invertibility persists nearby, and $\sigma(t)=F_t^{-1}(\tau)$ is
-    continuous. Its trace is one and it is stationary. Existence of a
-    positive stationary state for a trace-preserving positive map
-    identifies it with that state. The same inverse proves uniqueness.
-\end{proof}
-
-\begin{lemma}[Finite traces from positive-length periodic rays]
-    \label{thm:spt_positive_ray_finite_traces}
-    \lean{MPSTensor.exists_nonzero_two_three_trace_scalars_of_samePositiveMpvRay}
-    \leanok
-    If an ambient tensor and a one-site injective tensor of positive bond
-    dimension have the same periodic rays at every positive length,
-    their two-site and three-site word traces are proportional by
-    nonzero scalars $\alpha_2$ and $\alpha_3$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpoalg_length_dependent_phase_power}
-    Specialize the ray equality to lengths two and three and evaluate
-    each vector in the physical coordinate basis.
-\end{proof}

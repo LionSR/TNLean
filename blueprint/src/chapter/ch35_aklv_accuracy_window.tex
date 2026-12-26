@@ -36,17 +36,10 @@
     \end{align*}
     Also $\sqrt{\sqrt{z^3/g}}\le m<\sqrt{\sqrt{z^3/g}}+1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The identity for $e^{-z}$ follows from the logarithm.
-    Since $\log2\ge1/2$, one has $\log128\ge1$ and hence $z\ge1$.
-    The threshold identity and $T(g)\ge0$ give the bound for $e^{-t/16}$.
-    Writing $W=2t+s$, the degree bound and
-    $\sqrt{W/g}\sqrt{(9g/10)/W}=\sqrt{9/10}\ge1/2$
-    imply $4\ell\sqrt{(9g/10)/W}\ge2z$.
-    Thus $\delta\le4e^{-2z}=\rho^2/4096$.
-    The last error inequality uses $\rho^2\le\rho$.
-    The increment bounds are the defining ceiling inequalities.
+\begin{proof}\leanok
+    As $\log128\ge1$, $z\ge1$. The threshold identity and $T(g)\ge0$ bound $e^{-t/16}$. For $W=2t+s$ the degree bound and
+    $\sqrt{W/g}\sqrt{(9g/10)/W}=\sqrt{9/10}\ge1/2$ give $4\ell\sqrt{(9g/10)/W}\ge2z$, so
+    $\delta\le4e^{-2z}=\rho^2/4096$; use $\rho^2\le\rho$. The last bounds define the ceiling.
 \end{proof}
 
 \begin{lemma}[Centered-window geometry]
@@ -62,7 +55,14 @@
         s-\lfloor s/2\rfloor+1 & \le L-k.
     \end{align*}
     If $s=s_0+2m$ and this window fits, the initial window starting at
-    $a_0=a+m$ fits at the same cut.
+    $a_0=a+m$ fits at the same cut, for $s_0=4$ and $m=2$
+    \begin{tnmath}
+        \[ \tn[gap=1]{ : point, gray \at (x,1) \for x=1..13 \\
+                w : region, blue, label=none \on (3,1)..(11,1) \\ v : region, orange, label=none \on (5,1)..(9,1) \\
+                s_0 : span, label=above \on (5,1)..(9,1) \\ s : span, label=above \on (3,2)..(11,2) \\
+                m : span, label=below \on (3,1)..(5,1) \\ m : span, label=below \on (9,1)..(11,1) \\
+                k : cut \on (6.5,.4)..(6.5,1.6) } \]
+    \end{tnmath}
     If the window does not fit, then
     $\min\{k,L-k\}\le s-\lfloor s/2\rfloor$.
 \end{lemma}
@@ -80,19 +80,15 @@
         TNLean.MPS.AreaLaw.aklv_centered_window_or_exact_rank}
     \leanok
     \uses{thm:aklv_centered_window_geometry}
-    For any chain vector $\Omega$ and $k\le L$, its actual coefficient
+    For any chain vector $\Omega$ and $k\le L$, its coefficient
     rank satisfies $\operatorname{SR}_k(\Omega)\le q^{\min\{k,L-k\}}$.
     If $q\ge1$, either the prescribed width $s$ fits at $k$ or
     $\Omega$ itself is an exact approximant of rank at most
     $q^{s-\lfloor s/2\rfloor}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Both endpoint coefficient ranks are at most one. Moving sites from
-    the nearer endpoint to $k$ costs at most one factor $q$ per site.
-    Apply the short-side bound of
-    Lemma~\ref{thm:aklv_centered_window_geometry} when the window fails
-    to fit. This includes $k=0,L$ and chains shorter than the window.
+\begin{proof}\leanok
+    The rank is at most one at the endpoints, and each site moved costs a factor $q$. If the window does not fit, use
+    Lemma~\ref{thm:aklv_centered_window_geometry}.
 \end{proof}
 
 \begin{definition}[A common exact rank budget]
@@ -118,33 +114,31 @@
         (s-\lfloor s/2\rfloor)\log q\}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    All factors are positive. The logarithm preserves the larger of the two
-    terms, turns products into sums, and turns natural powers into multiples.
+\begin{proof}\leanok
+    The logarithm preserves the larger of the two positive terms; expand it.
 \end{proof}
 
-\begin{definition}[An actual accuracy-dependent filter image]
+\begin{definition}[An accuracy-dependent filter image]
     \label{def:aklv_accuracy_filter_image}
     \lean{TNLean.MPS.AreaLaw.IsAKLVAccuracyFilteredOutput}
     \leanok
     \uses{def:aklv_accuracy_parameters,def:aklv_sequence_initialization}
     An accuracy-dependent filter image at cut $k$ consists of a fitting
     enlarged window and an initial favorable window at that same cut,
-    an actual initialized unit vector $x$ with $\|x-\Omega\|^2\le1/16$,
-    and the actual enlarged-window clipped Hamiltonian $B_t$.
+    an initialized unit vector $x$ with $\|x-\Omega\|^2\le1/16$,
+    and the enlarged-window clipped Hamiltonian $B_t$.
     Its unit ground vector $\phi$ satisfies projector gap at least $9g/10$
     and $\|\phi-\Omega\|^2\le\rho/12800$.
     The real polynomial $p$ has degree $\ell$, fixes $\phi$, and is normalized
     by $p(E)=1$ at its ground energy. With $K=p(B_t)$ and $Kx\ne0$, the
     image is $y=cKx/\|Kx\|$ for $|c|=1$.
-    Both Hamiltonians are formed from their actual regional energies;
+    Both Hamiltonians are formed from their regional energies;
     these energies may differ between the two widths.
 \end{definition}
 
 % The source's uniform fourth-root logarithmic comparison and final global
 % MPS assembly are not asserted by this exact-budget per-cut theorem.
-\begin{lemma}[Actual accuracy-dependent approximants at every cut]
+\begin{lemma}[Accuracy-dependent approximants at every cut]
     \label{thm:aklv_physical_accuracy_window}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_physical_accuracy_window}
     \leanok
@@ -152,24 +146,18 @@
     There is a universal $A\ge21$ with the following property.
     Let $q\ge2$, let the original nearest-neighbour interactions be supported
     positive contractions, and let $\Omega$ be their unit ground vector at
-    energy $\mu$, with positive projector gap $g$ and actual excited
+    energy $\mu$, with positive projector gap $g$ and excited
     spectral value $\mu+g$.
     For any cut $k\le L$ and $0<\rho\le1$, choose
     $u=1+\log q+\log(1/g)$, $s_0=\lceil Au^2/g\rceil$, and the parameters
     and rank budget above. There is a unit vector $y$ with
     $\|y-\Omega\|^2\le\rho$ and $\operatorname{SR}_k(y)\le B$.
-    It is either $\Omega$ exactly or an actual accuracy-dependent filter
+    It is either $\Omega$ exactly or an accuracy-dependent filter
     image at the same cut.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If the enlarged window fails to fit, use
-    Lemma~\ref{thm:aklv_exact_boundary_rank} with $y=\Omega$.
-    Otherwise its initial window fits at the same cut. The coherent
-    construction gives its actual initial vector $x$, of rank at most $D_0$.
-    This physical construction also derives $g\le1$.
-    Apply the enlarged-window physical refinement to this $x$, at the
-    selected $t,\ell$. Its actual normalized output has squared error
-    at most $16\delta+e^{-t/16}/50\le\rho$ and rank at most
-    $D_0[q(\ell+1)]^E\le B$. Retain its actual polynomial, target and phase.
+\begin{proof}\leanok
+    If the enlarged window does not fit, take $y=\Omega$ (Lemma~\ref{thm:aklv_exact_boundary_rank}). Otherwise the
+    initial window fits too, and the coherent construction gives $g\le1$ and $x$ of rank at most $D_0$; its physical
+    refinement at $t,\ell$ in the enlarged window has squared error at most $16\delta+e^{-t/16}/50\le\rho$ and rank at most
+    $D_0[q(\ell+1)]^E\le B$.
 \end{proof}

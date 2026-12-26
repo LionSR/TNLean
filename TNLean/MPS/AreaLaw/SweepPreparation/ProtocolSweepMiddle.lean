@@ -269,7 +269,6 @@ theorem sweepMiddleStep_first_padding_isLocal (k : Fin (stageCount L w)) (j : Fi
     (hk : k.val = 0) (hj : 3 ≤ j.val ∧ j.val < 10) :
     (sweepMiddleStep c (18 * k.val + j.val)).toPartyCircuit.IsLocal := by
   have hn : 18 * k.val + j.val < sweepOperationCount L w := by
-    have hki := k.isLt
     have hji := j.isLt
     unfold sweepOperationCount
     omega

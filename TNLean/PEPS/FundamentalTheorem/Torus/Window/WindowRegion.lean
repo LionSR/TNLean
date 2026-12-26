@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
@@ -39,7 +39,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 
 /-! ### The staircase end pair around a horizontal edge
 

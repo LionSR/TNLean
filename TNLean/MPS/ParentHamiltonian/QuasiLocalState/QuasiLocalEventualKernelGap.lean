@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import TNLean.Algebra.InstanceShortcuts
@@ -53,8 +54,9 @@ open scoped Matrix ComplexOrder BigOperators Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {b : ℕ} {D : Fin b → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ}
 variable [∀ i, NeZero (D i)]
+
 /-- One positive constant bounds every finite-chain gap above the kernel and the
 local commutator expectation in every centered primitive sector.
 The original interaction has arbitrary positive range, and only its eventual
@@ -72,19 +74,17 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ j : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A j) (ρ j) X = 0 →
+      observableInsertionExpectation (A j) (ρ j) X = 0 →
         γ * (observableInsertionExpectation (A j) (ρ j) (Xᴴ * X)).re ≤
           (observableInsertionExpectation (A j) (ρ j) (localCommutatorObservable h X)).re := by
   obtain ⟨γ, hγ, hgap⟩ := exists_hamiltonian_chainTranslates_gap_of_eventual_kernel
     μ A hμ (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
     hDistinct h hh hker
   refine ⟨γ, hγ, hgap, ?_⟩
-  intro j k X _ hcenter
+  intro j k X hcenter
   let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
   have hN : Tendsto N atTop atTop :=
     tendsto_atTop_mono (fun n => by dsimp [N]; omega) tendsto_id
@@ -101,7 +101,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
 each constructed quasi-local sector state, uniformly over positions and
 centered observables. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Theorem 1.2, lines 933--947, and Section 6, lines 2649--2675. -/
-theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
+theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel [Nonempty α]
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
@@ -115,12 +115,10 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
     let ω := fun j => quasiLocalExpectation (A j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ (j : Fin b) (a : ℤ) {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → ω j (quasiLocalIntervalObservable α a k X) = 0 →
+      ω j (quasiLocalIntervalObservable α a k X) = 0 →
         γ * (ω j (star (quasiLocalIntervalObservable α a k X) *
           quasiLocalIntervalObservable α a k X)).re ≤
         (ω j (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
@@ -129,12 +127,12 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
   obtain ⟨γ, hγ, hfinite, hgap⟩ := exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
     μ A hμ ρ hP hρ hDistinct hR h hh hker
   refine ⟨γ, hγ, hfinite, ?_⟩
-  intro j a k X hk hcenter
+  intro j a k X hcenter
   rw [quasiLocalExpectation_quasiLocalIntervalObservable] at hcenter
   rw [← map_star (quasiLocalIntervalObservable α a k) X, ← map_mul,
     quasiLocalExpectation_quasiLocalIntervalObservable,
     quasiLocalExpectation_quasiLocalIntervalObservable]
-  exact hgap j X hk hcenter
+  exact hgap j X hcenter
 
 end MPSTensor
 

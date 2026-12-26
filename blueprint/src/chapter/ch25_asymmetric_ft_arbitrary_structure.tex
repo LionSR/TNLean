@@ -1,0 +1,381 @@
+\subsection{Completely reducible tensors}
+
+\begin{lemma}[Completely reducible tensors with equal states]
+    \label{thm:asym_arbitrary_completely_reducible}
+    \lean{MPSTensor.sameMPV₂Pos_iff_exists_equiv_forall_nonempty_linearEquiv,
+        MPSTensor.sameMPV₂Pos_iff_isGaugeRelated_of_isSemisimpleModule,
+        MPSTensor.sameMPV₂Pos_iff_isGaugeRelated_of_forall_exists_smul_ne_zero}
+    \leanok
+    \uses{def:same_mpv2_pos,def:asym_word_module,def:asym_gauge_related}
+    Let the word-algebra modules of $A$ and $B$ be direct sums
+    $\bigoplus_jN_j$ and $\bigoplus_kN'_k$ of simple modules, and call a
+    summand nonzero when some letter acts on it as a nonzero map.
+    \begin{enumerate}
+        \item $A$ and $B$ have the same periodic vectors at every positive
+              length if and only if a bijection between the nonzero summands
+              of $A$ and those of $B$ pairs isomorphic modules.
+        \item If $D_A=D_B$, this holds if and only if $A$ and $B$ are gauge
+              related.
+        \item If every summand of both tensors is nonzero, it holds if and
+              only if $A$ and $B$ are gauge related, with no assumption on
+              the bond dimensions.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:asym_character}
+    By Lemma~\ref{lem:asym_character} word traces determine the multiplicity of every simple module with
+    a nonzero letter, which is~(1). The others have dimension one, so for $D_A=D_B$ both
+    sums contain equally many of them, and the modules are isomorphic, by a gauge. In~(3) there are
+    none.
+\end{proof}
+
+\begin{lemma}[Uniqueness of unitary gauges]
+    \label{lem:asym_unitary_gauge_unique}
+    \lean{MPSTensor.exists_norm_eq_one_and_eq_smul_of_mem_unitaryGroup}
+    \leanok
+    \uses{def:irreducible_action}
+    Let $A$ be irreducible and let $U$ and $U'$ be unitary with
+    $B^i=UA^iU^\dagger=U'A^iU'^\dagger$ for every letter $i$. Then $U'=cU$
+    with $|c|=1$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The matrix $U^\dagger U'$ commutes with every $A^i$, so $U'=cU$ for a
+    scalar $c$ by Schur's lemma, and unitarity gives $|c|=1$.
+\end{proof}
+
+\begin{lemma}[Weighted block sums with equal states]
+    \label{lem:asym_block_sums_equal_states}
+    \lean{MPSTensor.isSemisimpleModule_wordModule_toTensorFromBlocks,
+        MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos,
+        MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks}
+    \leanok
+    \uses{def:asym_word_module,def:asym_gauge_related,def:gauge_equiv}
+    \begin{enumerate}
+        \item If every $C_k$ is irreducible, then the word-algebra module of
+              $\bigoplus_k\mu_kC_k$ is a direct sum of simple modules, for any
+              complex weights $\mu_k$, zero included.
+        \item If $\bigoplus_k\mu_kC_k$ and $\bigoplus_l\mu'_lC'_l$, with
+              nonzero weights and admissible blocks, have the same periodic
+              vectors at every positive length, they are gauge related; in
+              particular their bond dimensions agree.
+        \item Consequently, two tensors of the same bond dimension that are
+              gauge related to such direct sums and have the same periodic
+              vectors are gauge equivalent.
+    \end{enumerate}
+    The last statement contains the case of the irreducible form
+    of~\cite[lines~643--656]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:asym_arbitrary_family_unique}
+    The module of $\mu_kC_k$ is simple for $\mu_k\neq0$ and a sum of lines for $\mu_k=0$. For~(2),
+    Lemma~\ref{thm:asym_arbitrary_family_unique} pairs gauge related tensors $\mu_kC_k$ and
+    $\mu'_lC'_l$; the block permutation and these gauges form a gauge between the sums. For~(3) compose
+    gauges.
+\end{proof}
+
+\begin{theorem}[Fundamental theorem without blocking]
+    \label{thm:asym_ft_without_blocking}
+    \lean{MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily}
+    \leanok
+    \uses{def:irreducible_tensor,def:transfer_map,def:same_mpv2_pos}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ with
+    positive weights, where every block is irreducible and its transfer map
+    has spectral radius one. If $A$ and $B$ have the same periodic vectors at
+    every positive length, then there are a diagonal matrix $Z$ and an
+    invertible matrix $Y$ such that $[Z,A^i]=0$ and $ZA^i=YB^iY^{-1}$ for every
+    $i$, and $A$ and $ZA$ have the same periodic vectors at every positive
+    length. This is the fundamental theorem without blocking
+    of~\cite[lines~1911--1918]{Cirac2021Matrix}. One can take $Z=\Id$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:asym_block_sums_equal_states}
+    Every block is admissible, as its transfer map is not zero; apply
+    Lemma~\ref{lem:asym_block_sums_equal_states} and take $Z=\Id$. No further freedom appears, because
+    for a block with transfer eigenvalues $e^{2\pi\mathrm{i}q/p}$ multiplication by a $p$-th root of
+    unity is a gauge.
+\end{proof}
+
+\begin{corollary}[Equal periodic vectors in canonical form]
+    \label{cor:asym_canonical_form_equal}
+    \lean{MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor}
+    \leanok
+    \uses{def:nt_cpsv,def:same_mpv2_pos,def:asym_gauge_related}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ be in
+    canonical form, with positive weights and normal blocks. If $A$ and $B$
+    have the same periodic vectors at every positive length, then their bond
+    dimensions coincide and $A^i=XB^iX^{-1}$ for an invertible matrix $X$.
+    This is~\cite[Corollary~IV.5, lines~1896--1900]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_block_sums_equal_states}
+    Normal blocks are irreducible and their transfer maps have spectral radius
+    one, so they are admissible and
+    Lemma~\ref{lem:asym_block_sums_equal_states} applies.
+\end{proof}
+
+\subsection{Intertwiners of the block diagonal form}
+
+\begin{lemma}[The intertwiners of the block diagonal form]
+    \label{lem:asym_block_diagonal_intertwiners}
+    \lean{MPSTensor.mul_blockDiagonal'_eq_of_forall_blockEntry,
+        MPSTensor.forall_mul_blockDiagonal'_eq_iff,
+        MPSTensor.isUnit_iff_of_forall_mul_blockDiagonal'_eq,
+        MPSTensor.exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq}
+    \leanok
+    \uses{lem:asym_intertwiner_block_projection,def:asym_gauge_related}
+    Let $(C_s)_{s\in S}$ be a finite family of admissible tensors.
+    \begin{enumerate}
+        \item A matrix $X$ intertwines $\operatorname{diag}(C,0_z)$ and
+              $\operatorname{diag}(C,0_{z'})$ if and only if its blocks
+              between a member of the family and a zero slot vanish, its
+              blocks between members that are not gauge related vanish, and
+              within the gauge class of $s_0$, with the intertwiners $Y_t$ of
+              Lemma~\ref{lem:asym_intertwiner_block_projection}, its blocks
+              are $\mu_{t't}(X)\,Y_{t'}Y_t^{-1}$. The block between the zero
+              slots is arbitrary.
+        \item For $z=z'$, such an $X$ is invertible if and only if the
+              coefficient matrix of every gauge class and the block between
+              the zero slots are invertible.
+        \item Let $R\subseteq S$ contain exactly one member of every gauge
+              class. For any square matrices $\mu_r$, indexed by the classes
+              of $r\in R$, and any $Y_0\in\MN{z}$, some $X$ commuting with
+              $\operatorname{diag}(C,0_z)$ has the coefficient matrices
+              $\mu_r$ and the block $Y_0$ between the zero slots, and it is
+              invertible if and only if $Y_0$ and every $\mu_r$ are.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:asym_intertwiner_block_projection}
+    (1) is Lemma~\ref{lem:asym_intertwiner_block_projection}. (2) On a gauge class, conjugation by the $Y_t$
+    turns $X$ into $\mu(X)\otimes\Id$, invertible if $\mu(X)$ is. Conversely, the coefficient matrices and the zero-slot block of
+    $X^{-1}$ are the inverses. (3) Take the
+    prescribed multiples of $Y_{t'}Y_t^{-1}$, $Y_0$ between the zero slots, and zero elsewhere.
+\end{proof}
+
+\begin{lemma}[All gauges between two tensors]
+    \label{lem:asym_gauges_commutant_coset}
+    \lean{MPSTensor.isUnit_and_forall_mul_eq_mul_iff_exists_eq_mul}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $X_0$ be invertible with $X_0B^i=\widehat A^iX_0$ for every letter
+    $i$. The invertible $X$ with $XB^i=\widehat A^iX$ for every $i$ are
+    exactly the products $ZX_0$ with $Z$ invertible and commuting with every
+    $\widehat A^i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If $X$ is such a gauge, then $Z=XX_0^{-1}$ commutes with every
+    $\widehat A^i$; the converse is immediate.
+\end{proof}
+
+\subsection{Reduction pairs}
+
+A \emph{reduction pair} from $B$ to $C$, with $B$ of bond dimension $D$ and
+$C$ of bond dimension $c$, is a reduction $(P,E)$ in the sense of
+Definition~\ref{def:mps_rectangular_reduction}: $PE=\Id$ and $PB^wE=C^w$ for
+every word $w$. Write
+\begin{align}
+    U & =\operatorname{span}\{B^wEv : w\text{ a word},\ v\in\C^c\}, &
+    K & =U\cap\ker P.
+    \label{eq:asym_pair_subspaces}
+\end{align}
+
+\begin{lemma}[Reduction pairs and subquotients]
+    \label{thm:asym_pair_subquotient}
+    \lean{MPSTensor.exists_isReduction_iff_exists_le_and_nonempty_linearEquiv,
+        MPSTensor.IsSubquotSection,
+        MPSTensor.IsSubquotExtension,
+        MPSTensor.isReduction_iff_exists_isSubquotSection_and_isSubquotExtension}
+    \leanok
+    \uses{def:mps_rectangular_reduction,def:asym_word_module}
+    There is a reduction pair from $B$ to $C$ if and only if the word-algebra
+    module of $C$ is isomorphic to $U'/K'$ for submodules $K'\subseteq U'$ of
+    the word-algebra module of $B$. More precisely, $(P,E)$ is a reduction
+    pair if and only if there are such $K'\subseteq U'$ and an isomorphism
+    $q\colon U'/K'\to\C^c$ of modules such that, with $\rho\colon U'\to U'/K'$
+    the quotient map, $E$ is a linear section of $q\rho$, that is
+    $Ev\in U'$ and $q\rho(Ev)=v$ for every $v$, and $P$ extends $q\rho$ from
+    $U'$ to $\C^D$.
+\end{lemma}
+
+\begin{proof}\leanok
+    For a reduction pair the subspace $U$ of \eqref{eq:asym_pair_subspaces} is invariant, and
+    $PB^i(B^wEv)=C^iC^wv=C^iP(B^wEv)$, so $PB^i=C^iP$ on $U$. Hence $K$ is invariant, and $P$ induces
+    the isomorphism $q\colon U/K\to\C^c$. Conversely, a linear section $E$ and extension $P$ exist for
+    every $q$, and $PB^wEv=q\rho(B^wEv)=C^wq\rho(Ev)=C^wv$, as $U'$ is invariant.
+\end{proof}
+
+\begin{lemma}[A finite test for a reduction pair]
+    \label{lem:asym_pair_finite_test}
+    \lean{TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInvariantSubquotient,
+        TNLean.MPS.FundamentalTheorem.finiteWordCompression_iff_hasInvariantSubquotient}
+    \leanok
+    \uses{def:mps_rectangular_reduction}
+    Let $c\leq D$. The following are equivalent.
+    \begin{enumerate}
+        \item There are matrices $P$ and $E$ with $PE=\Id$ and $PB^wE=C^w$ for
+              every word $w$ with $1\leq|w|\leq D-c+1$.
+        \item There are a subspace $R\subseteq\C^D$ invariant under every $B^i$
+              and a surjective linear map $q\colon R\to\C^c$ with
+              $q(B^ix)=C^iq(x)$ for all $x\in R$ and all $i$.
+    \end{enumerate}
+    If (2) holds, then $P$ and $E$ can be chosen with $PB^wE=C^w$ for every
+    word $w$, so that $(P,E)$ is a reduction pair.
+\end{lemma}
+
+\begin{proof}\leanok
+    Given (2), take a linear section $E$ and a linear extension $P$ of $q$. Given (1), let $R_L$ be the
+    span of the $B^wEv$ with $|w|\leq L$. As $\dim R_0=c$, $R_L$ is stationary from some $L\leq D-c$ on,
+    hence invariant, and the words of length at most $L+1$ give $PB^ix=C^iPx$ on it. Take $q=P|_{R_L}$,
+    surjective as $PE=\Id$.
+\end{proof}
+
+\begin{lemma}[The freedom in a reduction pair]
+    \label{lem:asym_pair_freedom}
+    \lean{MPSTensor.IsSubquotSection.isSubquotSection_iff_forall_sub_mulVec_mem,
+        MPSTensor.IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero,
+        MPSTensor.exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec,
+        MPSTensor.exists_linearEquiv_forall_asModuleEquiv_eq_mulVec}
+    \leanok
+    \uses{thm:asym_pair_subquotient}
+    Fix $K'\subseteq U'$ and $q$ as in
+    Lemma~\ref{thm:asym_pair_subquotient}. If $E$ is a section of $q\rho$,
+    then $E'$ is one if and only if $E'-E$ maps $\C^c$ into $K'$. If $P$
+    extends $q\rho$, then $P'$ does if and only if $P'-P$ vanishes on $U'$.
+    The isomorphisms $U'/K'\to\C^c$ of modules are exactly the maps $Xq$ with
+    $X\in\MN{c}$ invertible and commuting with every $C^i$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The kernel of $q\rho$ is $K'$, and extensions agree on $U'$. For a second isomorphism $q'$,
+    $q'q^{-1}$ is an automorphism of the module of $C$, that is, an invertible matrix commuting with
+    every $C^i$.
+\end{proof}
+
+\begin{theorem}[A reduction pair is the pair of a block]
+    \label{thm:asym_pair_block}
+    \lean{MPTensor.IsReduction.exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable,
+        MPTensor.IsReduction.exists_multiBlockCompression_left_eq_and_right_eq,
+        MPTensor.IsReduction.exists_multiBlockCompression_leftRow_inr_eq_and_rightCol_inr_eq}
+    \leanok
+    \uses{thm:asym_pair_subquotient,thm:asym_arbitrary_flag_reduction}
+    Let $(P,E)$ be a reduction pair from $B$ to $C$, with $K\subseteq U$ as in
+    \eqref{eq:asym_pair_subspaces}.
+    \begin{enumerate}
+        \item If $C$ is irreducible and $c\geq1$, then $K$ and $U$ are
+              consecutive members of an invariant flag of $B$.
+        \item If $C$ is admissible, there are an invariant flag of $B$, in
+              which $K$ and $U$ are consecutive and $U/K$ is a nonzero step,
+              and a reduction of $B$ onto the tensors of the nonzero steps,
+              with this flag, whose compression map and embedding at the step
+              $U/K$ are $XP$ and $EX^{-1}$, where $X$ is an invertible matrix
+              between the bond spaces of $C$ and of the tensor of the step.
+        \item If $C$ is the zero tensor of bond dimension one, there are an
+              invariant flag of $B$, in which $K$ and $U$ are consecutive, and
+              a reduction of $B$ with this flag whose compression map and
+              embedding at the zero block in the position of $U/K$ are $P$
+              and $E$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_arbitrary_flag_reduction}
+    By Lemma~\ref{thm:asym_pair_subquotient} $U/K$ is simple, so $K\subset U$ extends to a composition
+    series, the flag of a reduction with some gauge $G$ (Lemma~\ref{thm:asym_arbitrary_flag_reduction}).
+    In case (2) replace $(P,E)$ by $(XP,EX^{-1})$, a pair onto the tensor of the step.
+
+    Let $e$ and $p$ be the inclusion and projection of the block at the position $b$ of $U/K$. In the
+    coordinates of $G$, $GE$ vanishes after $b$ and $PG^{-1}$ before $b$; let $r$ be the part of
+    $PG^{-1}$ after $b$. As $B^iE-EC^i$ maps into $K$, $p\,GE$ commutes with the letters of the step, so
+    by Schur's lemma it is a scalar $\lambda$, nonzero as $PE=\Id$.
+
+    Then $T=\Id+(GE-e)p-GE\,r$ satisfies $Te=GE$ and $PG^{-1}T=p$, and is block upper triangular with
+    diagonal blocks $\lambda\Id$ at $b$ and $\Id$ elsewhere. So $T^{-1}G$ gives a reduction with the same flag
+    and the pair $pT^{-1}G=P$, $G^{-1}Te=E$.
+\end{proof}
+
+\begin{lemma}[Transposed tensors]
+    \label{lem:asym_pair_transpose}
+    \lean{MPTensor.IsReduction.transpose, MPSTensor.sameMPV₂Pos_transpose_iff}
+    \leanok
+    \uses{def:mps_rectangular_reduction,def:same_mpv2_pos}
+    If $(P,E)$ is a reduction pair from $B$ to $C$, then
+    $(E^{\mathsf T},P^{\mathsf T})$ is one from the tensor with letters
+    $(B^i)^{\mathsf T}$ to the tensor with letters $(C^i)^{\mathsf T}$. Two
+    tensors have the same periodic vectors at every positive length if and
+    only if their transposed tensors do.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A word in the transposed letters is the transpose of the reversed word.
+\end{proof}
+
+\begin{theorem}[Reduction pairs onto one block]
+    \label{thm:asym_pair_one_block}
+    \lean{MPSTensor.evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos,
+        MPSTensor.tfae_sameMPV₂Pos_multiBlockCompression_isReduction}
+    \leanok
+    \uses{def:mps_reduction_residual_algebra,def:same_mpv2_pos,thm:asym_arbitrary_reduction_exists}
+    \begin{enumerate}
+        \item Let $B$ and $C$ have the same periodic vectors at every positive
+              length, and let $(P,E)$ be a reduction pair from $B$ to $C$. Then
+              every word of length $D-c+1$ in the remainder letters
+              $R^i=B^i-EC^iP$ vanishes.
+        \item For an admissible $C$ the following are equivalent: $B$ and $C$
+              have the same periodic vectors at every positive length; $B$ has
+              a reduction onto the single block $C$ with $D-c$ zero blocks;
+              some reduction pair from $B$ to $C$ has a remainder whose words
+              of some fixed length all vanish.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_pair_subquotient,thm:asym_arbitrary_reduction_exists}
+    (1) $\tr(B^w)$ is the sum of the traces on $K$, $U/K$ and $\C^D/U$, the second being $\tr(C^w)$. So
+    nonempty words have trace zero on $K\oplus\C^D/U$, words of length $a=\dim K$ vanish on $K$, and
+    words of length $b=\dim\C^D/U$ map $\C^D$ into $U$, with $a+b+c=D$. Each $R^i$ maps $U$ into $K$ and
+    agrees with $B^i$ modulo $U$ and on $K$. So words of length $a+1+b$ in the $R^i$ map $\C^D$ into
+    $U$, then into $K$, then to $0$.
+
+    (2) Equal states give the reduction by Lemma~\ref{thm:asym_arbitrary_reduction_exists}, and its pair
+    a nilpotent remainder by~(1). Conversely, use $\tr(B^w)=\tr(C^w)+\tr(R^w)$.
+\end{proof}
+
+\begin{theorem}[All reduction pairs onto one block]
+    \label{thm:asym_pair_one_block_unique}
+    \lean{MPTensor.IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos}
+    \leanok
+    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,cor:asym_uniq_one_block}
+    Let $C$ be admissible, let $B$ and $C$ have the same periodic vectors at
+    every positive length, and let $(P,E)$ and $(P',E')$ be reduction pairs
+    from $B$ to $C$. Then there is $\mu\neq0$ with
+    \begin{align}
+        P'B^w & =\mu PB^w, & B^wE' & =\mu^{-1}B^wE
+        \notag
+    \end{align}
+    for every word $w$ of length at least $D-c$. This extends
+    Lemma~\ref{cor:asym_uniq_one_block} from the pairs of two compressions to
+    arbitrary reduction pairs. By the same lemma the length cannot be lowered
+    in either identity.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,cor:asym_uniq_one_block}
+    Let $U$, $K$ and $U_1$, $K_1$ belong to the two pairs. By
+    the proof of Theorem~\ref{thm:asym_pair_one_block} words of length at least $D-c$ map $\C^D$ into
+    the invariant subspace $X=U\cap U_1$. Words of length $\dim K$ vanish on $K$, but not all on $\C^c$. So by
+    irreducibility $P'$ vanishes on $X\cap\ker P\subseteq K$, and $P$ maps $X$ onto $\C^c$. Hence
+    $P'=YP$ on $X$ with $Y$ commuting with every $C^i$, a scalar $\mu$ by Schur's lemma. The transposed
+    tensors give $B^wE'=\mu'B^wE$, and for $|u|=D-c$ with $C^u\neq0$,
+    $C^u=P'B^uE'=\mu\mu'PB^uE=\mu\mu'C^u$.
+\end{proof}

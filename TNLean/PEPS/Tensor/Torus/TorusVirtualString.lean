@@ -118,7 +118,7 @@ end Grid
 
 /-! ### Strings on the torus -/
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 variable {D : ℕ} {M : Type*}
 

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Native bond supporting a charge]
     \label{def:peps_torus_edge_physical_charge_measurement}
     \lean{TNLean.PEPS.torusChargeMeasurementEdge}
@@ -6,7 +10,10 @@
     On a finite simple torus, the measured two-site region consists of the
     ordered endpoints of either the right edge or the up edge of a native
     vertex $v$, with diagonal insertion $\chi(pk)$ on this shared bond,
-    including bonds that cross either coordinate seam.
+    including bonds that cross either coordinate seam:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.4]{ : region, orange, label=none \on (2,3)..(3,3) \\ : region, orange, label=none \on (4,1)..(4,2) \\ : region, orange, label=none \on (1,1) \\ : region, orange, label=none \on (6,1) \\ \sites{6}{4} \\ : matrix, dot, yellow, label=none \at (2.5,3) \\ : matrix, dot, yellow, label=none \at (4,1.5) \\ : matrix, dot, yellow, label=none \at (6.5,1) \\ - \at (6.5,y) \for y=2..4 \\ "$v$" \at (1.55,3.35) \\ "$v'$" \at (3.5,1.4) \\ "$v''$" \at (5.5,1.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nonzero native two-spin charged columns]
@@ -18,14 +25,10 @@
     is regular $G$-isometric. For every irreducible character $\chi$, every
     $p\in G$, and every native boundary configuration $\theta$, the charged
     open column on the two endpoints of a chosen right or up edge is nonzero.
-    This asserts no nonvanishing under an arbitrary global exterior contraction.
 \end{lemma}
 \begin{proof}\leanok
-    At each endpoint a perpendicular incident edge differs from the shared edge,
-    so both sites have remaining boundary legs. Because native incident-edge
-    coordinates preserve regular $G$-isometry and hence $G$-injectivity, the
-    nonzero charged column theorem applies, and the contraction identity and
-    physical endpoint bijection preserve nonvanishing.
+    Each endpoint has a perpendicular edge, hence a boundary leg. Native incident-edge coordinates preserve
+    $G$-injectivity; apply the nonzero charged column theorem and the endpoint bijection.
 \end{proof}
 
 \begin{lemma}[Native complete two-spin charge detection]
@@ -36,24 +39,20 @@
     Suppose both torus periods are at least three and the original four-leg tensor
     is regular $G$-isometric. At every native right or up edge there is one complete
     projective measurement $Q$ on its two original physical spins such that
-    \begin{align}
+    \begin{align*}
         Q_r\Psi^{\chi,p}_{R_e,\theta}
          & =\mathbf1_{r=\chi}\Psi^{\chi,p}_{R_e,\theta}, \\
         Q_r C^{\chi,p}_{R_e}
          & =\mathbf1_{r=\chi}C^{\chi,p}_{R_e}.
-    \end{align}
+    \end{align*}
     Here $C^{\chi,p}_{R_e}$ is the coefficient matrix of the global cut.
     The same measurement precedes every irreducible charge, internal parameter,
     boundary label, and arbitrary exterior site family agreeing with the original
     tensors at the measured pair. Both seam orientations are included by using
-    the ordered edge. This is the finite-torus specialization of
-    \cite[Detection of chargeons]{Schuch2010PEPS}, lines 2464--2486; it includes
-    no parent-Hamiltonian assertion.
+    the ordered edge. See
+    \cite[Detection of chargeons]{Schuch2010PEPS}, lines 2464--2486.
 \end{lemma}
 \begin{proof}\leanok
-    For the complete physical pair measurement in native incident-edge
-    coordinates, the indicator action holds on every original open-region
-    column. Because the region-complement contraction expresses the cut matrix
-    as the open matrix times the transpose of the complementary matrix, the
-    same indicator action holds on the cut for arbitrary exterior tensors.
+    In native coordinates the pair measurement acts by the indicator on every open-region column. The cut matrix is
+    the open matrix times a transposed complementary one, for any exterior tensors.
 \end{proof}

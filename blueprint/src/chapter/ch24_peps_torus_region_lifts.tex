@@ -1,8 +1,12 @@
 \section{Lifting torus regions to the plane}%
 \label{sec:peps_torus_region_lifts}
 
-This section lifts a region of the torus to a union of closed unit squares in
-the plane. For a simply connected region the lift has no holes, and walks in
+\begin{tntensors}
+    \tndefine{\cells}{: gray \face (x-.5,y-.5)..(x+.5,y+.5) \for x=1..3, y=1..3 \where y=1 or x+y=5}
+\end{tntensors}
+
+A simply connected region of the torus lifts to a union of closed unit squares in
+the plane without holes, and walks in
 the complement can be chosen with prescribed crossing numbers of the two
 seams.
 
@@ -19,17 +23,12 @@ seams.
 
     For any real period $p$, let $f:[0,1]\to\mathbb R$ be continuous.
     If its image in the additive circle satisfies $[f(t)]=[f(0)]+[td]$
-    for every $t\in[0,1]$, then $f(t)=f(0)+td$ throughout the interval.
-    These are auxiliary
-    arithmetic and covering-space identities used for the cell and
-    edge paths of the block domains in \cite[\S6.3]{Schuch2010PEPS}.
+    for every $t\in[0,1]$, then $f(t)=f(0)+td$ throughout the interval
+ (for the block domains in \cite[\S6.3]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    The first equality means that $x-\bar z$ is an integer multiple
-    of $n$, so $x$ is an integer with the stated residue. In the
-    second assertion, $f$ and the affine path have identical projections
-    and agree initially; uniqueness of a covering lift on the connected
-    interval makes them equal.
+    First, $x-\bar z\in n\mathbb Z$. Second, $f$ and the affine path have the same projection and initial value, so they
+    agree by uniqueness of covering lifts.
 \end{proof}
 
 \begin{lemma}[Finite compact cell images]%
@@ -41,10 +40,8 @@ seams.
     $\bigcup_i f_i(K)$ is locally path connected.
 \end{lemma}
 \begin{proof}\leanok
-    The finite disjoint union of copies of $K$ is compact and locally
-    path connected. Its natural continuous surjection onto the stated
-    union is closed, hence is a quotient map. Local path connectedness
-    passes through this quotient map.
+    The surjection of the finite disjoint union of copies of $K$, compact and locally path connected, onto
+    $\bigcup_if_i(K)$ is closed, hence a quotient map, and local path connectedness passes to quotients.
 \end{proof}
 
 \begin{lemma}[Closed-cell regions and geometric coordinate lifts]%
@@ -78,10 +75,10 @@ seams.
         (\mathbb R/H\mathbb Z)$ be the quotient map, and let $p_v$
     be the image of the native vertex coordinates. Define the closed
     cell and the realized region by
-    \begin{align}
+    \begin{align*}
         Q_v & =p_v+\pi([-1/2,1/2]^2), &
         X_R & =\bigcup_{v\in R}Q_v.
-    \end{align}
+    \end{align*}
     The cells and their finite union are compact, and $X_R$ is locally
     path connected. Every native site in $R$ lies in $X_R$. The paths
     $t\mapsto p_v+\pi(t,0)$ and $t\mapsto p_v+\pi(0,t)$ have the
@@ -96,30 +93,15 @@ seams.
     and a site $o\in R$ is fixed, such a continuous lift and such
     integer coordinates exist.
 
-    This closed-cell convention is an auxiliary geometric realization
-    of the block domains drawn in \cite[\S6.3]{Schuch2010PEPS}.
-    Simple connectedness is the ordinary topological hypothesis on
-    the cell union; no disk predicate, group flatness assumption,
-    or entropy conclusion is introduced. Its relation to arbitrary
-    disk regions in Theorem~6.9 remains recorded in
-    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    The regions $X_R$ realize the block domains drawn in \cite[\S6.3]{Schuch2010PEPS};
+ Theorem~\ref{thm:peps_torus_topological_entropy}
+ uses them for the blocks of Theorem~6.9 \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_additive_circle_lift_coordinates,thm:peps_finite_compact_cell_images}
-    The quotient projection is continuous, so each projected closed
-    square is compact. The finite coproduct of the compact convex
-    squares maps continuously and surjectively onto $X_R$. This is a
-    closed quotient map into a Hausdorff space, and local path
-    connectedness therefore passes to $X_R$. Splitting a native unit
-    path at its midpoint places its first half in the initial cell and
-    its second half in the final cell.
-
-    Applying covering-space lifting to the two coordinate maps into
-    $\mathbb R/w\mathbb Z$ and $\mathbb R/H\mathbb Z$ separately
-    assigns integer coordinates to every lift of a native site. Along an
-    internal unit path, uniqueness of the lift identifies the lifted
-    path with the corresponding affine unit segment. Its endpoints
-    thus satisfy the exact integer unit-step equations.
+    Apply Lemma~\ref{thm:peps_finite_compact_cell_images} to the cells, images of compact convex squares. Lift the two
+    coordinate maps into $\mathbb R/w\mathbb Z$ and $\mathbb R/H\mathbb Z$ separately. Native sites get integer
+    coordinates, and by uniqueness internal unit paths lift to affine unit segments.
 \end{proof}
 
 \begin{lemma}[The planar lift of the closed-cell region]%
@@ -134,37 +116,26 @@ seams.
     \uses{thm:peps_torus_region_realization}
     Let $F:X_R\to\mathbb R^2$ be a continuous lift of the inclusion
     into the real torus. On every native cell,
-    \begin{align}
+    \begin{align*}
         F(p_v+\pi(d)) & =F(p_v)+d,
                       & d          & \in[-1/2,1/2]^2.
-    \end{align}
+    \end{align*}
     The lift is a closed embedding. There are integer site coordinates
     $L(v)=F(p_v)$ which project to the original native vertices and
     preserve every internal unit step, and
-    \begin{align}
+    \begin{align*}
         F(X_R) & =P_L:=\bigcup_{v\in R}
         \bigl(L(v)+[-1/2,1/2]^2\bigr).
-    \end{align}
+    \end{align*}
     Thus $F$ induces a homeomorphism from the torus cell union
-    to this finite planar cell union.
-
-    This is an auxiliary geometric consequence of the covering lift,
-    supporting the block domains of \cite[\S6.3]{Schuch2010PEPS}.
-    The homeomorphism transfers simple connectedness to the planar
-    union, which is the domain of the exterior contour argument below.
+ to this finite planar cell union (for the block domains of \cite[\S6.3]{Schuch2010PEPS}),
+ which is simply connected when $X_R$ is.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_additive_circle_lift_coordinates}
-    The radial segment from $p_v$ to $p_v+\pi(d)$ stays in the same
-    closed cell. Uniqueness of its covering lift identifies the lifted
-    segment with $t\mapsto F(p_v)+td$. Two neighboring cells have a
-    common side midpoint; evaluating its lift from the two cells shows
-    that their lifted centers differ by the prescribed unit step.
-    The fibers over native sites have integer coordinates. These
-    identities identify the image cell by cell. Since $\pi\circ F$
-    is the inclusion, $F$ is injective. Compactness of $X_R$ and the
-    Hausdorff property of the plane make this continuous injection a
-    closed embedding, giving the stated homeomorphism.
+    By uniqueness the radial segment from $p_v$ to $p_v+\pi(d)$ lifts to $t\mapsto F(p_v)+td$.
+    At the common side midpoint of neighbouring cells this gives the unit step between their centers. As $\pi\circ F$ is the
+    inclusion, $F$ is injective, hence a closed embedding of the compact $X_R$.
 \end{proof}
 
 \begin{lemma}[Separation of distinct period copies of a lifted region]%
@@ -185,36 +156,33 @@ seams.
     For $j=(j_1,j_2)\in\mathbb Z^2$, write
     $\delta_j=(j_1w,j_2H)$. Two plane points have the same projection
     exactly when their difference is some $\delta_j$, and
-    \begin{align}
+    \begin{align*}
         \pi^{-1}(X_R) & =\bigcup_{j\in\mathbb Z^2}(P_L+\delta_j).
-    \end{align}
+    \end{align*}
     If $j\ne0$, then
-    \begin{align}
+    \begin{align*}
         F(X_R)\cap\bigl(F(X_R)+\delta_j\bigr) & =\varnothing, \\
         P_L\cap(P_L+\delta_j)                 & =\varnothing.
-    \end{align}
-    In particular, individual closed cells in distinct period copies
-    cannot meet, even along a side or at a corner. If the cell
+    \end{align*}
+    In particular, closed cells in distinct period copies
+ do not meet, even along a side or at a corner:
+ \begin{tnmath}
+     \[ \graph[gap=2]{ : gray \face (x+4*i-.5,y+3*j-.5)..(x+4*i+.5,y+3*j+.5) \for x=0..2, y=0..1, i=0..2, j=0..1 \where y=0 or x=2
+         \\ : orange \face (x+3.5,y-.5)..(x+4.5,y+.5) \for x=0..2, y=0..1 \where y=0 or x=2
+         \\ \wire (4*i-.5,-.5), (4*i-.5,5.5) : dashed \for i=0..3 \\ \wire (-.5,3*j-.5), (11.5,3*j-.5) : dashed \for j=0..2
+         \\ "$P_L$" \at (5,0) \\ "$P_L+\delta_{(1,0)}$" \at (9,0) \\ "$P_L+\delta_{(0,1)}$" \at (5,3) } \]
+ \end{tnmath}
+ If the cell
     union $X_R$ is simply connected and a site in $R$ is fixed, there
     exists an integer unit-step lift $L$ satisfying this separation
-    for every nonzero $j$.
-
-    This is an auxiliary geometric statement for the block domains of
-    \cite[\S6.3]{Schuch2010PEPS}. The exterior paths are constructed in
-    Lemma~\ref{thm:peps_torus_simply_connected_boundary_loops}.
+    for every nonzero $j$ (for the block domains of
+ \cite[\S6.3]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    The additive-circle fibers are integer multiples of the two periods.
-    Comparing a point with the lift of its projection gives the stated
-    union of all period copies. The projection of $\delta_j$ is zero. If
-    $F(q)+\delta_j=F(p)$, projecting to the torus gives $q=p$,
-    because the lift is a section of the projection. Subtracting
-    $F(p)$ then gives $\delta_j=0$. Positivity of both periods
-    forces $j=0$, a contradiction. The exact image description in
-    Lemma~\ref{thm:peps_torus_region_planar_lift} gives the statement
-    for $P_L$, and restricting to individual cells gives the last
-    separation assertion. Simple connectedness yields the continuous
-    lift and hence the required integer coordinates.
+    The fibers of $\pi$ are the translates by the $\delta_j$; comparing a point with the lift of its projection gives
+    $\pi^{-1}(X_R)$. If $F(q)+\delta_j=F(p)$, projecting gives $q=p$, so $\delta_j=0$ and $j=0$, as both periods are
+    positive. By Lemma~\ref{thm:peps_torus_region_planar_lift} $F(X_R)=P_L$. For simply connected $X_R$ the lift exists by
+    Lemma~\ref{thm:peps_torus_region_realization}.
 \end{proof}
 
 % Geometric follow-up target (SCP10, local source lines 1935--1990):
@@ -242,10 +210,9 @@ seams.
     \leanok
     \uses{thm:peps_torus_region_realization,thm:peps_torus_region_planar_lift}
     For a finite set $A\subset\mathbb Z^2$, the union
-    \begin{align}
+    \begin{align*}
         P_A & =\bigcup_{a\in A}\bigl(a+[-1/2,1/2]^2\bigr)
-        \label{eq:peps_integer_cell_union}
-    \end{align}
+    \end{align*}
     is locally path connected. For any real edge values $H_a,V_a$ and finite $K\subset\mathbb Z^2$,
     \begin{align}
         \sum_{a\in K}\bigl(H_a+V_{a+(1,0)}-H_{a+(0,1)}-V_a\bigr)
@@ -255,7 +222,13 @@ seams.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_finite_compact_cell_images}
-    Local path connectedness follows from Lemma~\ref{thm:peps_finite_compact_cell_images}. Suppose a finite $K\subset\mathbb Z^2$ satisfies $a+\{\pm e_1,\pm e_2\}\subset K\cup A$ for all $a\in K$ and contains $0\notin A$. Simple connectedness of $P_A$ yields a continuous angular lift $\theta:P_A\to\mathbb R$; subtracting $\theta/(2\pi)$ from the principal argument defines a corner potential whose horizontal increments vanish and whose vertical increment equals $\mathbf 1_{\{\text{edge crosses }(-\infty,0)\times\{0\}\}}$. Along $\partial K\subset P_A$, (\ref{eq:peps_integer_grid_curl}) vanishes by interior cancellation yet equals $-1$ from the branch cut, a contradiction. Lemma~\ref{thm:peps_torus_region_planar_lift} transfers this to $X_R\cong P_L$.
+    For local path connectedness see Lemma~\ref{thm:peps_finite_compact_cell_images}. Suppose that a finite $K\subset\mathbb Z^2$
+    with $a+\{\pm e_1,\pm e_2\}\subset K\cup A$ for all $a\in K$ contains $0\notin A$. The simply connected $P_A$ has
+    a continuous angle $\theta$; subtracting $\theta/(2\pi)$ from the principal argument defines a corner
+    potential with horizontal increments $0$ and vertical ones
+    $\mathbf 1_{\{\text{edge crosses }(-\infty,0)\times\{0\}\}}$. Along $\partial K\subset P_A$,
+    (\ref{eq:peps_integer_grid_curl}) vanishes by interior cancellation yet equals $-1$ from the branch cut. For $X_R\cong P_L$ use
+    Lemma~\ref{thm:peps_torus_region_planar_lift}.
 \end{proof}
 
 \begin{definition}[Safe graph of an exterior integer-cell collar]%
@@ -270,16 +243,21 @@ seams.
     \uses{thm:peps_integer_cell_no_holes}
     Let $A\subset\mathbb Z^2$ be finite, with occupied closed-cell union
     $P_A$. Its exterior collar is
-    \begin{align}
+    \begin{align*}
         E_A=\bigl(P_A+[-3/4,3/4]^2\bigr)\setminus P_A.
-    \end{align}
+    \end{align*}
     The exterior band consists of the unoccupied integer centers $q$
     such that $\|q-a\|_\infty\leq1$ for some $a\in A$.
     Join two such centers by an edge precisely when they are horizontal
     or vertical neighbors and one common occupied center $a\in A$
     satisfies both $\|q-a\|_\infty\leq1$ and $\|r-a\|_\infty\leq1$.
-    The common-center requirement controls the whole segment, rather
-    than its endpoints alone.
+    For five occupied cells (gray), two of which meet in a corner only, the collar $E_A$ (blue) and the graph are
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : region, blue, sharp, pad=0, label=none \on (-.25,-.25)..(4.25,2.25), (1.75,.75)..(4.25,3.25), (.75,1.75)..(3.25,4.25)
+            \\ \cells
+            \\ \wire (0,0), (4,0), (4,3), (3,3), (3,4), (1,4), (1,2), (0,2), cycle \\ \wire (1,2), (2,2)
+            \\ : dot, blue \at (0,0), (1,0), (2,0), (3,0), (4,0), (4,1), (4,2), (4,3), (3,3), (3,4), (2,4), (1,4), (1,3), (1,2), (2,2), (0,2), (0,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Integer centers of the exterior collar]%
@@ -296,11 +274,8 @@ seams.
     $E_A$ exactly when it belongs to the exterior band.
 \end{lemma}
 \begin{proof}\leanok
-    A distinct integer center cannot be within $1/2$ in both coordinates.
-    In the expanded cells the coordinate distances are at most $5/4$;
-    integer distances are therefore at most one. Conversely, a distance
-    at most one splits into an offset of at most $1/2$ within the cell
-    and an offset of at most $1/2$ within the collar square.
+    Integer distances of at most $1/2$ vanish, and those of at most $1/2+3/4=5/4$ are at most one. An
+    offset of at most one is the sum of two of at most $1/2$.
 \end{proof}
 
 \begin{lemma}[Continuous collar paths from safe exterior walks]%
@@ -311,20 +286,13 @@ seams.
     \uses{def:peps_integer_exterior_collar_graph}
     Every edge of the safe exterior graph has its entire straight
     segment inside $E_A$. Hence any graph walk between two band centers
-    gives a continuous path between them contained in $E_A$.
-    This is an auxiliary geometric assertion for
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}. The contour theorem below derives connectivity of the safe graph
-    from simple connectedness of the occupied closed-cell union.
+    gives a continuous path between them contained in $E_A$ (see
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_integer_exterior_collar_centers}
-    Both endpoint centers lie within coordinate distance one of their
-    common occupied center. Convexity preserves these bounds along the
-    segment, which is therefore inside the collar enlargement. If a
-    closed occupied cell met a horizontal or vertical unit segment,
-    integer arithmetic would force its center to be one of the two
-    endpoints. Both endpoints are unoccupied, so the segment is outside
-    $P_A$. Concatenating the edge segments proves the path assertion.
+    By convexity the segment stays within coordinate distance one of the occupied center that its
+    endpoints share. A closed cell that it meets is centered at an endpoint, hence unoccupied.
 \end{proof}
 
 \input{chapter/ch24_peps_integer_contact_connectivity}
@@ -336,11 +304,11 @@ seams.
     $a-(1/2,1/2)$, with horizontal edges pointing east and vertical
     edges pointing north. For a finitely supported signed vertical
     flow $V:\mathbb Z^2\to\mathbb Z$, define its ray potential at the
-    cell center $q$ by
-    \begin{align}
-        W(q)=\sum_{\substack{a_2=q_2 \\q_1<a_1}}V(a).
-    \end{align}
-    The sum is finite because $V$ is finitely supported.
+    cell center $q$ by the finite sum
+ \begin{tnmath}
+     \[ W(q)=\sum_{\substack{a_2=q_2 \\q_1<a_1}}V(a) = \graph[gap=2.6]{ \wire (x-.5,-.5), (x-.5,1.5) \for x=0..4 \\ \wire (-1,y-.5), (4,y-.5) \for y=0..2 \\ : dot, blue \at (0,0) \\ \wire (0,0), (4,0) : blue, heavy, ->
+         \\ \wire (x-.5,-.5), (x-.5,.5) : red, heavy, > \for x=1..4 \\ "$q$" \at (-.2,-.2) \\ "$V(q+e)$" : red \at (.5,-.72) \\ "$\cdots$" : red \at (1.6,-.72) }\,, \qquad e=(1,0). \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Discrete gradients of the contour ray potential]%
@@ -351,28 +319,20 @@ seams.
     \uses{def:peps_integer_contour_ray_potential}
     Write $e=(1,0)$ and $n=(0,1)$. For any finitely supported signed
     vertical flow,
-    \begin{align}
+    \begin{align*}
         W(q+e)-W(q)=-V(q+e).
-    \end{align}
+    \end{align*}
     If a finitely supported horizontal flow $H$ satisfies conservation
-    \begin{align}
+    \begin{align*}
         H(a)+V(a)-H(a-e)-V(a-n)=0
         \qquad(a\in\mathbb Z^2),
-    \end{align}
-    then also $W(q+n)-W(q)=H(q+n)$.
-    These are auxiliary winding-potential identities for the contour
-    argument associated with \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
-    Identification of the flow with an exposed contour and
-    connectivity of that contour are separate geometric assertions.
+    \end{align*}
+    then also $W(q+n)-W(q)=H(q+n)$ (for the contour
+ argument in \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    Moving the ray one cell east removes exactly the vertical edge
-    indexed by $q+e$. Conservation writes the difference between the
-    vertical flow and its north translate as the east translate of
-    the horizontal flow minus the horizontal flow itself. Applying the
-    additive finite ray sum to this equality, translating the
-    finite supports, and using the east-increment identity telescopes the
-    horizontal difference to the single term $H(q+n)$.
+    Moving the ray one cell east removes the edge $q+e$. By conservation $V(a)-V(a-n)=H(a-e)-H(a)$;
+    the finite sum along the ray of $q+n$ telescopes to $H(q+n)$.
 \end{proof}
 
 \begin{lemma}[Connected missing-cell lattice of a simply connected region]%
@@ -387,21 +347,15 @@ seams.
     Consequently, a simply connected torus region admits an
     integer unit-step lift whose entire missing-cell lattice is connected.
 
-    These are plane-complement walks. They need not stay in the exterior collar, so
-    their torus projections can meet period copies of the region. The following contour
-    theorem restricts the walks to the genuine
-    exterior collar, as required in
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
+    The walks need not stay in the exterior collar, so
+ their torus projections can meet period copies of the region; the following contour
+ theorem keeps them in the collar, as required in
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Enclosing $A$ in a finite integer box allows all vertices outside that box
-    to be connected to one exterior corner by integer row and column
-    walks avoiding the box. Every missing-cell component is infinite
-    by the preceding no-hole theorem, and hence contains a vertex
-    outside the box. Each component therefore meets the same exterior
-    component, proving connectedness. The torus lift given
-    by the no-hole theorem has the same infinitude property, so the
-    argument applies to its integer centers as well.
+    Row and column walks connect all vertices outside a finite box around $A$. Every missing-cell
+    component is infinite by the preceding no-hole theorem, also for the torus lift, so it leaves the
+    box.
 \end{proof}
 
 \input{chapter/ch24_peps_integer_boundary_contour}
@@ -418,30 +372,20 @@ seams.
     $P=\bigcup_{v\in R}(L(v)+[-1/2,1/2]^2)$ with integer centers.
     Put $E=[-3/4,3/4]^2$, and let $P_j=P+(wj_1,Hj_2)$ be its period
     copies. Then
-    \begin{align}
+    \begin{align*}
         (P+E)\cap P_j                   & =\varnothing\qquad(j\neq0), \\
         \pi\bigl((P+E)\setminus P\bigr) & \subseteq X_R^c.
-    \end{align}
+    \end{align*}
     Here addition of sets is Minkowski addition. If $X_R$ is simply
     connected and contains a native site, there is an integer unit-step
-    lift $L$ with this exterior-collar property; no covering lift is
-    assumed as input in that conclusion.
-
-    This is auxiliary exterior geometry for
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}. Collar paths between exterior integer centers follow from the
-    connected safe exterior graph established above.
+    lift $L$ with this exterior-collar property (see
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    Disjoint closed unit squares with integer centers differ by at
-    least two in some coordinate; otherwise their midpoint belongs
-    to both. A point in an enlarged cell and in a foreign unit cell
-    would put the two center coordinates within
-    $1/2+3/4+1/2=7/4<2$ in both directions, a contradiction.
-    The full preimage of $X_R$ is the union of the period copies $P_j$.
-    A point of the exterior collar lies in neither $P$ nor any foreign
-    copy, proving the projection assertion. In the simply connected
-    case, covering-space lifting gives the genuine lift and its
-    integer centers, so the same argument applies.
+    Integer centers of disjoint closed unit squares differ by at least two in some coordinate;
+    otherwise the midpoint belongs to both squares. A point of $(P+E)\cap P_j$ would put two centers within
+    $1/2+3/4+1/2=7/4<2$ in both coordinates. The projection assertion follows, as $\pi^{-1}(X_R)=\bigcup_jP_j$.
+    Covering-space lifting gives $L$.
 \end{proof}
 
 \input{chapter/ch24_peps_torus_integer_cell_lift}
@@ -455,11 +399,7 @@ seams.
         TNLean.PEPS.torusRegionLiftGauge_right,
         TNLean.PEPS.torusRegionLiftGauge_up,
         TNLean.PEPS.torusRegionLiftGauge_gradient,
-        TNLean.PEPS.regularRegionGaugeResidual_torusRegionLiftGauge,
-        TNLean.PEPS.torusRegionLiftRootGauge,
-        TNLean.PEPS.torusRegionLiftRootGauge_gradient,
-        TNLean.PEPS.regularRegionTreeGauge_eq_torusRegionLiftRootGauge,
-        TNLean.PEPS.regularRegionTreeCycleResidual_torusClosure_eq_one}
+        TNLean.PEPS.regularRegionGaugeResidual_torusRegionLiftGauge}
     \leanok
     \uses{thm:peps_regular_region_tree_gauge,thm:peps_regular_torus_closure_cut_identification}
     Let both torus circumferences $w,H$ be at least three, and let
@@ -470,39 +410,25 @@ seams.
     $\lfloor j/n\rfloor$ increases by one under $j\mapsto j+1$ precisely
     when $j+1\equiv0\pmod n$, and otherwise stays unchanged. For commuting $g,h\in G$,
     define
-    \begin{align}
+    \begin{align*}
         k_v & =h^{\lfloor L_x(v)/w\rfloor}
         g^{-\lfloor L_y(v)/H\rfloor}.
-    \end{align}
+    \end{align*}
     On a native rightward step the gauge changes by left multiplication
     by $h$ precisely at the horizontal seam; on an upward step it
     changes by left multiplication by $g^{-1}$ precisely at the vertical
     seam. For every internal edge, ordered from $s$ to $t$,
-    \begin{align}
+    \begin{align*}
         k_tk_s^{-1} & =u_e,\qquad k_t^{-1}u_ek_s=1,
-    \end{align}
+    \end{align*}
     where the native closure assignment is $h^{-1}$ on a horizontal
-    seam edge, $g$ on a vertical seam edge, and the identity elsewhere.
-    Right normalization $k_v\mapsto k_vk_o^{-1}$ preserves the gradient.
-    For finite $G$, this normalized gauge equals the gauge obtained from
-    any spanning tree rooted at $o$; hence all its cycle residuals equal
-    the identity.
-
-    This is an auxiliary consequence of the given arithmetic lift,
-    supporting the seam and disentangling arguments in
-    \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}. Regions with simply connected cell
+    seam edge, $g$ on a vertical seam edge, and the identity elsewhere (for
+ \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}). Regions with simply connected cell
     realization have such lifts by Lemma~\ref{thm:peps_torus_region_realization}.
 \end{lemma}
 \begin{proof}\leanok
-    Euclidean division shows that the quotient of an integer coordinate
-    increases by one exactly when its residue wraps through zero.
-    The unit-step hypotheses therefore give the two gauge-step
-    identities; commutativity moves the vertical factor past the
-    horizontal factor. A seam reverses the native ordered-edge
-    orientation, yielding $h^{-1}$ and $g$ in the respective gradients.
-    All other internal gradients are the identity. Right normalization
-    cancels in each gradient. Uniqueness in the tree-gradient bijection
-    identifies the normalized gauge with the spanning-tree gauge.
+    The gauge steps are Euclidean division, with the vertical factor moved past the horizontal one by
+    commutativity. A seam reverses the orientation of the ordered edge, which gives $h^{-1}$ and $g$.
 \end{proof}
 
 \begin{lemma}[Crossing numbers of projected integer steps]%
@@ -513,18 +439,17 @@ seams.
     \uses{thm:peps_torus_walk_winding,thm:peps_torus_region_integer_lift_gauge}
     Let the torus periods $w,H$ be at least three. For $a\in\mathbb Z^2$,
     put
-    \begin{align}
+    \begin{align*}
         D(a) & =\left(\left\lfloor a_1/w\right\rfloor,
         \left\lfloor a_2/H\right\rfloor\right).
-    \end{align}
+    \end{align*}
     If $a,b$ differ by one horizontal or vertical unit step, then the
     oriented crossing pair of their projected native edge is $D(b)-D(a)$.
     This applies to interior, boundary, and exterior steps alike.
 \end{lemma}
 \begin{proof}\leanok
-    In a positive horizontal step, Euclidean division changes precisely
-    when the standard residue crosses the horizontal seam. The vertical
-    case is identical. Reversing a step negates its crossing pair.
+    The quotient changes precisely when the standard residue crosses the seam, and reversing a step
+    negates both sides.
 \end{proof}
 
 \begin{lemma}[Exterior lattice walks from a given plane path]%
@@ -538,33 +463,22 @@ seams.
     Suppose a continuous plane path $\gamma$ joins $a$ to $b$ and
     its torus projection avoids $X_R$ at every time. There is a walk
     $Q:v\to t$ in the induced native complement with crossing numbers
-    \begin{align}
+    \begin{align*}
         N(Q)=\left(
         \left\lfloor\frac{b_1}{w}\right\rfloor
         -\left\lfloor\frac{a_1}{w}\right\rfloor,
         \left\lfloor\frac{b_2}{H}\right\rfloor
         -\left\lfloor\frac{a_2}{H}\right\rfloor
         \right).
-    \end{align}
-    Thus the lattice walk has the prescribed lifted endpoint displacement.
-    This is an auxiliary path approximation for the complement argument
-    in \cite[proof of Theorem~6.9]{Schuch2010PEPS}. The path $\gamma$ is taken as given in this approximation theorem;
-    the preceding contour construction provides such paths for the
-    required exterior centers of simply connected regions.
+    \end{align*}
+    For the complement argument
+ in \cite[proof of Theorem~6.9]{Schuch2010PEPS} the path $\gamma$ comes from the preceding contour construction.
 \end{lemma}
 \begin{proof}\leanok
-    An exterior point belongs to an open rectangle containing one cell,
-    two cells sharing a side, or four cells sharing a corner, all with
-    exterior lattice centers. At a side or corner every touching closed
-    cell must be exterior, since the point avoids $X_R$. These rectangles
-    cover the lifted exterior. Subdividing the compact parameter interval
-    places each subpath in one rectangle, where rounded endpoints
-    can be connected through exterior lattice centers
-    by a horizontal and a vertical step. Concatenating gives an integer
-    lattice walk between $a$ and $b$. Projection gives a native
-    complement walk. The crossing pair of each unit step is the change
-    in its integer deck coordinates; summation telescopes to the stated
-    endpoint difference.
+    \uses{thm:peps_torus_integer_unit_step_winding}
+    Closed cells through an exterior point are exterior, so open rectangles of one, two or four exterior cells cover the lifted
+    exterior. The compact $\gamma$ runs through finitely many; in each a horizontal and a vertical step join the rounded endpoints.
+    The crossing pairs telescope (Lemma~\ref{thm:peps_torus_integer_unit_step_winding}).
 \end{proof}
 
 \begin{lemma}[Lifted exterior endpoints of a region route]%
@@ -581,33 +495,26 @@ seams.
     $P=\bigcup_{v\in R}(L(v)+[-1/2,1/2]^2)$.
     An edge from $v\in R$ to $t\notin R$ lifts to a unit step from
     $L(v)$ to an integer point $b$ projecting to $t$, with
-    \begin{align}
+    \begin{align*}
         b        & \in (P+[-3/4,3/4]^2)\setminus P, \\
         N([v,t]) & =D(b)-D(L(v)).
-    \end{align}
+    \end{align*}
     More generally, let $p:v_0\to v$ be any native region walk, and
     let $t_0,t$ be exterior neighbors of its endpoints. There are lifted
     exterior integer endpoints $b_0,b$ in the same collar, projecting
     to $t_0,t$, such that
-    \begin{align}
+    \begin{align*}
         N([t_0,v_0]*p*[v,t]) & =D(b)-D(b_0).
-    \end{align}
-    Concatenation is written in traversal order. This gives the
-    endpoints and winding pair required in the complement argument of
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}; the connected safe exterior graph gives a collar path between them.
+    \end{align*}
+    Concatenation is written in traversal order. The connected safe exterior graph gives a collar path between
+ $b_0$ and $b$, as required in the complement argument of
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_region_walk_winding}
-    A site center in a closed cell differs from its integer center,
-    modulo a period vector, by an integer in each interval $[-1/2,1/2]$.
-    Both differences vanish, proving the center assertion. Lifting a boundary
-    edge by its horizontal or vertical unit direction places its exterior
-    endpoint at the sum of its midpoint in the interior closed cell and
-    a half-unit displacement, so it belongs to the collar. It cannot
-    belong to $P$, since projection would put its exterior native center
-    in $X_R$. The preceding theorem gives the crossing pair of this step.
-    The interior walk has crossing pair $D(L(v))-D(L(v_0))$; adding the
-    two boundary crossings cancels the interior endpoint coordinates.
+    A site center in a closed cell differs from the center of the cell, modulo periods, by integers in
+    $[-1/2,1/2]$, hence by $0$. The midpoint of the edge is in $P$, and $b$, half a unit further, is not, as $t\notin R$. The
+    crossing pairs of Lemma~\ref{thm:peps_torus_integer_unit_step_winding} telescope.
 \end{proof}
 
 \input{chapter/ch24_peps_complement_path_replacement}
@@ -642,11 +549,8 @@ seams.
 \end{lemma}
 
 \begin{proof}\leanok
-    Inside the rectangle, consecutive coordinate changes connect any two vertices.
-    For the complement, choosing one row and one column missed by the
-    rectangle lets every outside vertex reach their intersection along
-    an outside row or column, while a vertex at the lower left corner and
-    its immediate left neighbour give the crossing bond.
+    Every vertex of the complement reaches, along an outside row or column, the intersection of a missed
+    row and a missed column.
 \end{proof}
 
 \input{chapter/ch24_peps_simply_connected_complement}
@@ -662,31 +566,26 @@ seams.
     an integer lift preserving all internal unit steps, and let $g,h$
     commute. For the region matrix $M_R^{g,h}$ of the native
     closure, the explicit lift gauge $k$ gives
-    \begin{align}
+    \begin{align*}
         M_R^{g,h}(\sigma,x) & =M_R(\sigma,F_{g,h}(x)).
-    \end{align}
+    \end{align*}
     If $R$ is connected, there is a positive scalar $c_R$ such that
-    \begin{align}
+    \begin{align*}
         (M_R^{g,h})^\dagger M_R^{g,h}
          & =c_R\Pi_{\partial R}^{k,u(g,h)}.
-    \end{align}
+    \end{align*}
     When the boundary has $b>0$ bonds,
     $\operatorname{rank}M_R^{g,h}=|G|^{b-1}$.
-    These conclusions follow from the given arithmetic lift, without
-    any separate flatness or block Gram hypothesis. They support the
-    seam-deformation argument of \cite[Theorem~6.9]{Schuch2010PEPS};
-    superpositions of distinct closures are treated in
-    Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
+    This is the seam deformation of \cite[Theorem~6.9]{Schuch2010PEPS};
+ superpositions of distinct closures are treated in
+    Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_region_integer_lift_gauge,thm:peps_regular_region_gauge_gram,thm:peps_regular_torus_closure_cut_identification}
-    Expressing the native four-leg tensor on its four incident graph edges
-    preserves local regular isometry. Since the arithmetic lift gauge
-    has the native closure assignment as its internal gradient,
-    every internal residual equals the identity, and applying
-    Lemma~\ref{thm:peps_regular_region_gauge_gram} to the resulting
-    region matrix with the boundary map of this explicit gauge yields the claims.
+    The gauge of Lemma~\ref{thm:peps_torus_region_integer_lift_gauge} makes every internal residual the
+    identity, so Lemma~\ref{thm:peps_regular_region_gauge_gram} applies with its boundary map; the
+    four-leg tensor is regular isometric on its incident edges.
 \end{proof}
 
 \begin{lemma}[Open-region rank from geometric simple connectedness]%
@@ -699,64 +598,18 @@ seams.
     closed-cell realization of $R$ in the real torus is simply connected.
     For a commuting closure pair $g,h$ and a numbering of its $b>0$
     crossing bonds, the twisted open-region coefficient matrix satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}M_R^{g,h} & =|G|^{b-1}.
-    \end{align}
-    No arithmetic lift, residual-flatness condition, or block Gram
-    identity is assumed. Geometric simple connectedness and native
-    graph connectivity are separate assumptions: closed cells may
-    meet at diagonal points. This is an auxiliary open-region rank
-    consequence of the boundary calculation in
-    \cite[Theorem~6.9]{Schuch2010PEPS}. Coherent superpositions are treated in
-    Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
+    \end{align*}
+    Simple connectedness does not imply connectivity of the graph, since closed cells may
+ meet at diagonal points (compare
+ \cite[Theorem~6.9]{Schuch2010PEPS}). Coherent superpositions are treated in
+    Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_region_realization,thm:peps_torus_region_integer_lift_gram}
-    Graph connectivity gives a region vertex, and simple connectedness
-    of the cell realization gives an integer lift preserving
-    every internal native unit step by
-    Lemma~\ref{thm:peps_torus_region_realization}. Applying the
-    integer-lifted region rank theorem,
-    Lemma~\ref{thm:peps_torus_region_integer_lift_gram}, to this lift completes the proof.
+    Lemma~\ref{thm:peps_torus_region_realization} gives an integer lift that preserves every internal
+    unit step, and Lemma~\ref{thm:peps_torus_region_integer_lift_gram} the rank.
 \end{proof}
 
-\begin{lemma}[Canonical coordinates of a lifted torus region]%
-    \label{thm:peps_torus_region_integer_lift_coordinates}
-    \lean{TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift,
-        TNLean.PEPS.regularProjectorTwistedRegionMatrix_exists_normalized_ancilla_of_torusRegionIntegerLift}
-    \leanok
-    \uses{thm:peps_torus_region_integer_lift_gauge}
-    Suppose a native torus region has the integer lift described in
-    Lemma~\ref{thm:peps_torus_region_integer_lift_gauge}. Choose a spanning
-    tree and root, and let $k^{g,h}$ be its normalized lift gauge. For
-    commuting closure labels $g,h$, the canonical tensor satisfies
-    \begin{align}
-        B_R^{g,h}(y,a,r,z;\theta)
-         & =B_R(y,a,r,z;F_{g,h}(\theta)),
-    \end{align}
-    where $F_{g,h}$ is the native transformed crossing configuration.
-    In particular, there are a positive constant $\gamma$ and one
-    normalized vector $\phi(a,r,z)$, independent of $g,h$, such that
-    \begin{align}
-        B_R^{g,h}(y,a,r,z;\theta)
-         & =\gamma\Pi_{\partial R}(y,F_{g,h}(\theta))\phi(a,r,z).
-    \end{align}
-    This is an auxiliary lifted-region form of the blocking and
-    boundary-coordinate calculations in \cite[\S6.2--6.3]{Schuch2010PEPS}.
-    It retains the sector-dependent boundary map. The covering-lift
-    and complementary-loop theorems provide the geometric choices for
-    simply connected regions with torus periods at least three.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_regular_twisted_projector_coordinates,thm:peps_regular_region_projector_coordinates}
-    Every cycle residual is the identity by
-    Lemma~\ref{thm:peps_torus_region_integer_lift_gauge}. The exact twisted
-    coefficient formula therefore reduces to the untwisted coefficient
-    formula at the transformed crossing configuration. Applying the
-    normalized factorization of
-    Lemma~\ref{thm:peps_regular_region_projector_coordinates} to this
-    configuration yields a constant and ancillary vector depending only on
-    the region, the group, and the chosen tree and root.
-\end{proof}

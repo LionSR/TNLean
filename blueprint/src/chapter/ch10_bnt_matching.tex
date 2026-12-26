@@ -4,7 +4,12 @@
 % Source: Cirac2016MPDO_arXiv Appendix MPV proof, line 1182.
 As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, proportional total matrix product
 vectors force every basis sector of one canonical form to have a partner in the
-other. The argument compares the coefficients of linearly independent vectors.
+other.
+\begin{tntensors}
+    \tndeclare{U}{matrix, taper-left, right[blue]} \tndeclare{U^\dagger}{matrix, taper-right, left[blue]}
+    \tndeclare{P}{mps, gray}                                      % the tensors of two sector decompositions
+    \tndeclare{Q}{mps, blue}
+\end{tntensors}
 
 \begin{lemma}[Matching by comparison of coefficients]
     \label{lem:sector_matching_by_coefficients}
@@ -27,12 +32,13 @@ other. The argument compares the coefficients of linearly independent vectors.
 \begin{proof}\leanok
     \uses{lem:paper_decomp_formula,lem:sector_decomposition_coeff_not_eventually_zero}
     Let $T$ be the set of the sectors related to no element of $K$. In
-    $\ket{V^{(N)}(P_{\mathrm{tot}})}=\sum_jc_N^{(j)}\ket{V^{(N)}(P_j)}$ every term
-    with $j\notin T$ is a multiple of some $v_{N,k}$. Comparing with the expansion
-    of the total vector in the $v_{N,k}$ gives $c_N^{(j)}=0$ for every $j\in T$ and
-    every large multiple $N$ of $p$. This contradicts
-    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}, so $T$ is
-    empty.
+    \begin{tnmath}
+        \[ \tn[trace]{ P_{\mathrm{tot}} & \cdots & P_{\mathrm{tot}} }
+            = \sum_{j\in T}c_N^{(j)}\,\tn[trace]{ P_j & \cdots & P_j }
+            + \sum_{j\notin T}c_N^{(j)}\,\tn[trace]{ P_j & \cdots & P_j } \]
+    \end{tnmath}
+    the terms with $j\notin T$ are multiples of some $v_{N,k}$, so $c_N^{(j)}=0$ for $j\in T$ and every large multiple
+    $N$ of $p$, against Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero} unless $T=\emptyset$.
 \end{proof}
 
 \begin{theorem}[Matching of bases of normal tensors]
@@ -53,24 +59,22 @@ other. The argument compares the coefficients of linearly independent vectors.
         \item Let $Q$ be a second sector decomposition with the same property. If the
               total tensors of $P$ and $Q$ generate eventually nonzero proportional
               vectors, there is a bijection $\beta:J(Q)\simeq J(P)$ such that
-              $P_{\beta(k)}$ and $Q_k$ are MPV-phase equivalent for every $k$.
+              $P_{\beta(k)}$ and $Q_k$ are MPV-phase equivalent for every $k$: there are
+              nonzero $\zeta_k$ with
+              \begin{tnmath}
+                  \[ \tn[trace]{ Q_k & \cdots & Q_k } = \zeta_k^N\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
+                      \qquad\text{for every } N\geq1. \]
+              \end{tnmath}
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:sector_matching_by_coefficients,thm:cpsv_normal_mpv_phase_alternative,thm:cpsv_normal_overlap_dichotomy,lem:bnt_two_family_overlap_orthonormal_li,thm:cpsv_normal_mpv_phase_gauge}
-    For the first claim relate $j$ to $k$ when $P_j$ and $B_k$ are MPV-phase
-    equivalent. If $P_j$ is related to no $k$, its overlap with every $B_k$ tends
-    to $0$ by Lemma~\ref{thm:cpsv_normal_mpv_phase_alternative}. Hence the vectors
-    of these $P_j$ and of all the $B_k$ are linearly independent at every large
-    length by Lemma~\ref{lem:bnt_two_family_overlap_orthonormal_li}, and
-    Lemma~\ref{lem:sector_matching_by_coefficients} with $p=1$ applies.
-
-    For the second claim, the first gives a partner for every sector of $P$ and of
-    $Q$. A tensor cannot be MPV-phase equivalent to two distinct basis tensors of
-    one decomposition, since by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} these
-    would be related by a gauge and a scalar. The two assignments are therefore
-    inverse to each other.
+    Tensors that are not equivalent have overlaps tending to $0$
+    (Lemma~\ref{thm:cpsv_normal_mpv_phase_alternative}), so their vectors are independent at large length
+    (Lemma~\ref{lem:bnt_two_family_overlap_orthonormal_li}), and
+    Lemma~\ref{lem:sector_matching_by_coefficients} with $p=1$ applies to equivalence. The matchings of $P$ and $Q$ are
+    mutually inverse, as no tensor is equivalent to two basis tensors (Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}).
 \end{proof}
 
 \section{Copy weights of matched sectors}
@@ -80,11 +84,18 @@ other. The argument compares the coefficients of linearly independent vectors.
 % (\mu_{j,q} = \nu_{j,q} e^{i\varphi_j}, with r_{a,j} = r_{b,j}).
 For equal total vectors, the coefficients of matched sectors agree up to the
 powers of the phase of the pair
-(Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}). These
-coefficients are power sums of the copy weights, which determine the weights.
+(Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}),
+\begin{tnmath}
+    \begin{align*}
+        \sum_j c_N^{(j)}(P)\,\tn[trace]{ P_j & \cdots & P_j } & = \sum_k c_N^{(k)}(Q)\,\tn[trace]{ Q_k & \cdots & Q_k } \\
+         & = \sum_k \zeta_k^N\,c_N^{(k)}(Q)\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }.
+    \end{align*}
+\end{tnmath}
+The
+coefficients are power sums of the copy weights and determine them.
 For proportional total vectors a scalar depending on the length remains in
-every coefficient identity, and the weights need not agree; see
-Remark~\ref{rem:proportional_length_scalar_gap}.
+every coefficient identity, and the weights need not agree
+(Remark~\ref{rem:proportional_length_scalar_gap}).
 
 \begin{lemma}[Copies and weights of a matched sector]%
     \label{lem:sector_bnt_matched_sector_weight_equiv}
@@ -106,12 +117,7 @@ Remark~\ref{rem:proportional_length_scalar_gap}.
 
 \begin{proof}\leanok
     \uses{lem:eventual_power_sum_equality_all_exponents,thm:bounded_power_sum_multiset}
-    In terms of the copy weights, (\ref{eq:bnt_matched_sector_coeff_identity})
-    reads $\sum_q\mu_{j,q}^N=\sum_q(\zeta\nu_{k,q})^N$. By
-    Lemma~\ref{lem:eventual_power_sum_equality_all_exponents} the equality holds
-    at every exponent. All the summands are nonzero, so
-    Lemma~\ref{thm:bounded_power_sum_multiset} shows that $(\mu_{j,q})_q$ and
-    $(\zeta\nu_{k,q})_q$ have the same length and the same values with the same
-    multiplicities. A bijection $\tau$ of the copies therefore gives
-    $\mu_{j,\tau(q)}=\zeta\nu_{k,q}$.
+    By (\ref{eq:bnt_matched_sector_coeff_identity}) $\sum_q\mu_{j,q}^N=\sum_q(\zeta\nu_{k,q})^N$ for large $N$, hence
+    for all $N$ by Lemma~\ref{lem:eventual_power_sum_equality_all_exponents}. The summands are nonzero, so the
+    families $(\mu_{j,q})_q$ and $(\zeta\nu_{k,q})_q$ agree up to order by Lemma~\ref{thm:bounded_power_sum_multiset}.
 \end{proof}

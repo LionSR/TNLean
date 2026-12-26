@@ -10,9 +10,9 @@
     there are pairs and amplitudes as in
     (\ref{eq:ldp_inhomogeneous_long_range_pairs}) such that
     $1-|\langle\Omega',\phi_{\rm pos}/\|\phi_{\rm pos}\|\rangle|\le\delta$.
-    This specifies a class of approximation hypotheses for the remark
-    after (19) in~\cite{Malz2024Preparation}; that remark does not give a
-    separate definition of the inhomogeneous long-range class.
+    This is the approximation by which~\cite{Malz2024Preparation} defines the
+    inhomogeneous short-range class, with the single pair product replaced by
+    the coherent sum (19).
 \end{definition}
 
 \begin{lemma}[Physical preparation under coherent pair approximation]
@@ -21,16 +21,15 @@
     \leanok
     \uses{def:ldp_coherent_pair_approximable,
         lem:ldp_inhomogeneous_long_range_preparation}
-    Fix $d\ge2$, $D\ge1$ and $b$. There are $C,L_0$ such that a coherent
+    Fix $d\ge2$, $D\ge1$ and $b$. There is $C$ such that a coherent
     pair approximation with error $\delta$ on blocks of lengths
-    $L_0\le\ell_k\le L$ gives a unit physical state prepared by one measurement
+    $2\lceil\log_dD\rceil\le\ell_k\le L$ gives a unit physical state prepared by one measurement
     round followed by a local unitary circuit of total depth at most $CL$ and
     error at most $\delta$ against the normalized chain state.
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:ldp_inhomogeneous_long_range_preparation} to the pairs
-    and amplitudes in the approximation. Its exact overlap identity transfers
-    the assumed error unchanged.
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_preparation}, whose overlap
+    identity preserves the error.
 \end{proof}
 
 \begin{lemma}[The label count is bounded by the pair dimension]
@@ -42,9 +41,8 @@
     bond dimension $D$ has at most $D^2$ labels.
 \end{lemma}
 \begin{proof}\leanok
-    At window $0$ the label vectors are orthonormal in a space of
-    dimension $D^2$. The corresponding matrix is an isometry, so its
-    number of columns does not exceed its number of rows.
+    At window $0$ the pairs $\omega_j^0$ are orthonormal in a space of
+    dimension $D^2$.
 \end{proof}
 
 \begin{lemma}[Uniform constants with varying label counts]
@@ -53,8 +51,8 @@
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels}
     \leanok
     \uses{lem:ldp_coherent_pair_label_bound, lem:ldp_coherent_pair_approximation_preparation,
-        thm:ldp_inhomogeneous_exact, thm:ldp_polynomial_exponential_scale}
-    For fixed $d\ge2$ and $D\ge1$, the constants $C,L_0$ for coherent
+        thm:ldp_inhomogeneous_exact, lem:ldp_block_length_choice}
+    For fixed $d\ge2$ and $D\ge1$, the constant $C$ for coherent
     pair preparation can be chosen independently of the number of
     labels. In the uniform exponential-rate hypothesis, the number
     of labels may depend on the length and the chosen partition.
@@ -67,55 +65,58 @@
     $\varepsilon$, and all label counts.
 \end{lemma}
 \begin{proof}\leanok
-    Choose preparation constants for each of the finitely many label
-    counts from $0$ through $D^2$. Their sums give uniform constants
-    $C_b,L_0$. Set $a=\max(k,1)/r$,
-    $B=\max(\log K,0)/r+L_0+1$ and
-    $q=\lceil a\log(N/\varepsilon)+B\rceil$.
-    Lemma~\ref{thm:ldp_polynomial_exponential_scale} gives
-    $KN^ke^{-rq}\le\varepsilon$, and
-    $q\le(a+B+1)(1+\log(N/\varepsilon))$.
-    For $q\le N$, apply uniform coherent pair preparation on the supplied
-    partition. For $q>N$, use exact whole-chain preparation
-    (Lemma~\ref{thm:ldp_inhomogeneous_exact}) of depth at most $C_eN\le C_eq$,
-    viewed as a one-round conversion without measurements. Thus
-    $C'=(2C_b+C_e)(a+B+1)$ suffices.
+    Let $C_b$ be the sum of the constants for $0,\dots,D^2$ labels. In
+    Lemma~\ref{lem:ldp_block_length_choice} take $f(x)=x$ and threshold $2\lceil\log_dD\rceil$: for larger
+    $q\le N$ the given partition needs depth $2C_bq$, and exact preparation depth $C_eN$ by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}.
 \end{proof}
 
-\begin{lemma}[Uniform exponential coherent-pair rate gives a logarithmic scale]
-    \label{lem:ldp_coherent_pair_uniform_rate}
-    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate}
+\begin{theorem}[Inhomogeneous long-range preparation]
+    \label{thm:ldp_inhomogeneous_long_range_sequence}
+    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_sequence}
     \leanok
-    \uses{lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_exact}
-    Fix $d\ge2$, $D\ge1$, $b$, $K,r>0$ and an integer $k\ge0$. Let $A_N$
-    be a family of inhomogeneous chains with bond dimension $D$. Suppose
-    that for every $N\ge1$ and $1\le q\le N$ there is a partition into blocks
-    with $q\le\ell_j\le2q$ on which the chain has a coherent pair
-    approximation with $b$ labels and error at most $KN^k e^{-rq}$.
-    There is $C\ge0$, independent of $N$ and $\varepsilon$, such that for
-    every $N\ge1$ and $0<\varepsilon\le1$ a unit state of error at most
-    $\varepsilon$ is prepared by one measurement round followed by a local
-    unitary circuit of total depth at most $C(1+\log(N/\varepsilon))$.
-\end{lemma}
+    \uses{def:ldp_coherent_pair_approximable,lem:ldp_coherent_pair_varying_labels,
+        thm:ldp_inhomogeneous_exact}
+    Fix $d$ and $D$. Let
+    $(\phi_N)$ be a sequence of inhomogeneous chain states of bond dimension
+    $D$, each cut into blocks of lengths at most $q_N=O(\log N)$, all at least
+    $2\lceil\log_dD\rceil$ for large $N$, and suppose that on these partitions $\phi_N$ is
+    approximable by coherent pair products with error $\delta_N\to0$. Then
+    there are unit states $\psi_N$, each prepared by one measurement round
+    in total depth $O(\log N)$, with error at most $\delta_N$ against
+    $\phi_N/\|\phi_N\|$; in particular this error tends to zero.
+\end{theorem}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:ldp_coherent_pair_varying_labels} with the same
-    label count $b$ on every partition (relying on
-    Lemma~\ref{thm:ldp_inhomogeneous_exact} in the short-chain branch $q>N$).
+    Once all blocks have at least $2\lceil\log_dD\rceil$ sites, use
+    Lemma~\ref{lem:ldp_coherent_pair_varying_labels}, in depth at most $Cq_N$ for any number of labels. The
+    finitely many other chains are prepared exactly by Lemma~\ref{thm:ldp_inhomogeneous_exact}.
 \end{proof}
 
-As proved by Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}, qualitative
-convergence $\delta_N\to0$ of block-approximation errors does not by itself
-imply a uniform logarithmic depth bound $O(\log(N/\varepsilon))$; see
+This is the inhomogeneous long-range statement announced
+in~\cite{Malz2024Preparation}, with the class defined as in the short-range
+case. The lower bound on the lengths, at which a block holds two registers of
+dimension at least $D$, exceeds by at most one site the least $q$ with
+$d^q\ge D^2$, the source's condition for polar decompositions. An accuracy
+$\varepsilon$ chosen independently of $N$ needs a rate
+(Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}); see
 also~\cite{gap:mswc24_inhomogeneous_long_range}.
 
 \subsection{Coordinate support in the tree construction}
+
+\begin{tntensors}
+    \tndeclare{R}{matrix, yellow}
+    \tndeclare{B}{mps, gray}
+\end{tntensors}
 
 \begin{definition}[Rotated GHZ flags]
     \label{def:ldp_rotated_ghz_flags}
     \lean{MPSTensor.flagRotation, MPSTensor.rotatedGHZFlag}
     \leanok
-    Let $R=\left(\begin{smallmatrix}3/5&-4/5\\4/5&3/5\end{smallmatrix}\right)$
-    and $B^j=R\ket j\bra j$ for $j=0,1$.
+    The matrices $B^0,B^1$ are
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ R & \bullet : left, right, up, down=none }, \qquad
+            R=\begin{pmatrix}3/5&-4/5\\4/5&3/5\end{pmatrix}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The rotation is unitary and its physical matrix is coisometric]
@@ -145,11 +146,11 @@ also~\cite{gap:mswc24_inhomogeneous_long_range}.
     $3X_{10}-4X_{00}=0$, whereas $E_{00}$ does not.
 \end{proof}
 
-Thus bounded rank and a coisometric physical matrix do not imply the
+So a coisometric physical matrix does not imply the
 coordinate-support hypothesis of
-Lemma~\ref{thm:ldp_coherent_supported_blocks}. A general inhomogeneous
-tree argument therefore uses virtual subspaces and vertex maps depending on
-their positions, constructed next.
+Lemma~\ref{thm:ldp_coherent_supported_blocks}. An inhomogeneous
+tree uses virtual subspaces and vertex maps that depend on
+their positions.
 
 \begin{lemma}[Full-domain isometric polar completion]
     \label{lem:ldp_isometric_polar_completion}
@@ -182,9 +183,6 @@ their positions, constructed next.
     $B=JC$, $C\colon\C^\chi\to\C^{\chi^2}$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $C=J^\dagger B$. The range assumption gives
-    $C^\dagger C=B^\dagger B$. Complete the polar factor of $C$ by
-    Lemma~\ref{lem:ldp_isometric_polar_completion}; the equality of the
-    positive factors and $JC=B$ give the claim. The tensor product of the
-    child maps is an isometry and $\chi\le\chi^2$.
+    For $C=J^\dagger B$ the range assumption gives $JC=B$ and $C^\dagger C=B^\dagger B$. Complete the polar
+    factor of $C$ by Lemma~\ref{lem:ldp_isometric_polar_completion}. For the child maps $\chi\le\chi^2$.
 \end{proof}

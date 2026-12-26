@@ -14,7 +14,7 @@ import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 import TNLean.PEPS.AreaLaw.Collar.FillCoverage
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 
@@ -228,34 +228,6 @@ structure HistoryProperties {Λ : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I)
       (1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D) ≤
         ∑ c : ChargeChoices S.K S.M, if c g = (side, slot) then chargeWeight c else 0
 
-omit [Fintype I] [LinearOrder I] in
-/-- A splitting graph ball lies in `A`, once its middle witness lies in the
-compact collar. -/
-private theorem ball_subset_of_middle {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {L : ℕ}
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (σ : PhysicalPartition ↥Λ) (hsub : middle σ ⊆ S.truncationSet L) (i : I)
-    (hsplit : (S.ball i ∩ middle σ).Nonempty) : S.ball i ⊆ S.A := by
-  obtain ⟨y, hy⟩ := hsplit
-  obtain ⟨hyb, hym⟩ := Finset.mem_inter.mp hy
-  obtain ⟨hyA, hydepth⟩ := Finset.mem_filter.mp (hsub hym)
-  have hb := planeDomainGraph_ball_subset_of_clearance Λ T hT S.A L S.r₀ hclear
-    ⟨y, hyA, by simpa only [hdepth] using hydepth,
-      by simpa only [ball, Finset.mem_filter, Finset.mem_univ, true_and, hgraph] using hyb⟩
-  simpa only [ball, hgraph] using hb
-
-/-- The middle of a completed status lies in the compact collar. -/
-private theorem middle_state_subset_truncationSet {V : Type*} [Fintype V] [DecidableEq V]
-    (S : CollarScan V I) {k L : ℕ} (h : History S.K S.m S.M k) (g : Fin S.K)
-    (hL : 8 * S.K * S.m ≤ L) : middle (S.state h g) ⊆ S.truncationSet L := by
-  intro x hx
-  have hn := (Finset.mem_filter.mp hx).2
-  have hA := (initial_middle_depth S.A S.depth _ _
-    (S.bandState_unassigned g (h.1 g) k (fun t ↦ h.2 t g) x hn).1 false).1
-  exact Finset.mem_filter.mpr ⟨hA, (Finset.mem_Icc.mp (S.state_depth_bounds h g hL x hn)).2⟩
-
 open Classical in
 /-- Lemma 9.1 for one scanner, from the finite scale inequalities that the source
 scales satisfy for large `n` and from the bad-history bound `hbad`, which is the
@@ -274,74 +246,60 @@ theorem historyProperties_of_scales {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempt
     (hbad : (∑ h : History S.K S.m S.M (S.n * S.m),
       if ¬ S.IsGoodThrough h then historyWeight h else 0) ≤ (S.n : ℝ) ^ (-p)) :
     S.HistoryProperties L μ p := by
-  have hn0 : 0 < S.n := by omega
-  have hr0 : S.r₀ ≤ S.D := by omega
   have hD : 4 * S.D ≤ S.m := by omega
-  have hm : 2 ≤ S.m := by omega
-  have hm0 : 0 < S.m := by omega
-  have hball_depth : ∀ i x, x ∈ S.ball i → |S.depth x - S.depth (S.anchor i)| ≤ S.r₀ :=
-    fun i x hx ↦ abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT S hgraph hdepth i x hx
+  have hS : S.PrefixGeometry hT L :=
+    ⟨hgraph, hdepth, by omega, by omega, hDpos, hD, hL, hrows⟩
+  have hball_depth := S.abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT hgraph hdepth
+  have hsupport {g : Fin S.K} {r : Fin S.m} {t : ℕ} {σ : PhysicalPartition ↥Λ}
+      (hσ : S.IsBandStatus g r t σ) {side : Bool} {i : I}
+      (hs : S.designatedSplitIncidence σ L i side) :
+      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) = S.ball i ∧
+        S.ball i ⊆ S.A := by
+    have heq := hσ.designatedSupport_eq_ball hL hs
+    exact ⟨heq, hσ.ball_subset hT hgraph hdepth hclear hL (by simpa only [heq] using hs.2)⟩
   refine
     { support_eq_ball := ?_
       old_support_eq_ball := ?_
-      split_unique := fun h hk g g' side side' i hs hs' ↦
-        state_designatedSplitIncidence_unique_planeDomainGraph hT S hgraph hdepth h hn0 hk hr0
-          hDpos hD hL hrows hclear g g' side side' i hs hs'
-      old_split_unique := fun h hk g g' side side' i hs hs' ↦
-        old_designatedSplitIncidence_unique_planeDomainGraph hT S hgraph hdepth h hn0 hk hr0
-          hDpos hD hL hrows hclear g g' side side' i hs hs'
-      terminal_split := fun h hk g side i hs ↦
-        state_designatedSplitIncidence_isTerminalSplit_planeDomainGraph hT S hgraph hdepth h hn0
-          hk hr0 hDpos hD hL hrows hclear g side i hs
-      old_terminal_split := fun h hk g side i hs ↦
-        old_designatedSplitIncidence_isTerminalSplit_planeDomainGraph hT S hgraph hdepth h hn0
-          hk hr0 hDpos hD hL hrows hclear g side i hs
+      split_unique := fun h hk _ _ _ _ _ ↦
+        designatedSplitIncidence_unique_planeDomainGraph hS hk hclear (S.isBandStatus_state h)
+      old_split_unique := fun h hk _ _ _ _ _ ↦
+        designatedSplitIncidence_unique_planeDomainGraph hS hk hclear
+          (S.isBandStatus_oldChargeState h)
+      terminal_split := fun h hk _ _ _ ↦
+        designatedSplitIncidence_isTerminalSplit_planeDomainGraph hS hk hclear
+          (S.isBandStatus_state h)
+      old_terminal_split := fun h hk _ _ _ ↦
+        designatedSplitIncidence_isTerminalSplit_planeDomainGraph hS hk hclear
+          (S.isBandStatus_oldChargeState h)
       band_commute := fun h h' g g' hg preCharge preCharge' q _ _ ht replicas ↦
         S.commute_quantumHistoryPartition h h' g g' hg preCharge preCharge' q ht replicas
-      assigned_lead := fun h g side x hxA hx ↦
-        S.bandState_assigned_lead g (h.1 g) _ (fun t ↦ h.2 t g) hball_depth side x hxA hx
-      old_assigned_lead := fun h g side x hxA hx ↦
-        S.oldChargeState_assigned_lead h g hball_depth side x hxA hx
+      assigned_lead := fun h g ↦ (S.isBandStatus_state h g).lead hball_depth
+      old_assigned_lead := fun h g ↦ (S.isBandStatus_oldChargeState h g).lead hball_depth
       prefix_comparison := fun h g hk ↦ by
-        obtain ⟨h1, h2, -, -, h5, h6⟩ := state_prefix_approximation_planeDomainGraph hT S hgraph
-          hdepth h g hn0 hk hr0 hDpos hD hL hrows
+        obtain ⟨h1, h2, -, -, h5, h6⟩ := (S.isBandStatus_state h g).prefix_approximation hS hk
         exact ⟨h1, h2, h5, h6⟩
       old_prefix_comparison := fun h g hk ↦ by
-        obtain ⟨h1, h2, -, -, h5, h6⟩ := oldChargeState_prefix_approximation_planeDomainGraph hT S
-          hgraph hdepth h g hn0 hk hr0 hDpos hD hL hrows
+        obtain ⟨h1, h2, -, -, h5, h6⟩ :=
+          (S.isBandStatus_oldChargeState h g).prefix_approximation hS hk
         exact ⟨h1, h2, h5, h6⟩
-      cut_bounds := fun h g hk ↦
-        state_cut_bounds_planeDomainGraph hT S hgraph hdepth h g hn0 hk hr0 hDpos hD hL hrows
-          hclear
+      cut_bounds := fun h g hk ↦ (S.isBandStatus_state h g).cut_bounds hS hk hclear
       old_cut_bounds := fun h g hk ↦
-        oldChargeState_cut_bounds_planeDomainGraph hT S hgraph hdepth h g hn0 hk hr0 hDpos hD hL
-          hrows hclear
-      split_count := fun h hk ↦
-        sum_card_state_designatedSplitIncidence_le_planeDomainGraph hT S hgraph hdepth h hn hm hk
-          hr0 hDpos hmargin hL hrows hmult hclear
-      old_split_count := fun h hk ↦
-        sum_card_old_designatedSplitIncidence_le_planeDomainGraph hT S hgraph hdepth h hn hm hk
-          hr0 hDpos hmargin hL hrows hmult hclear
-      charge_dilution := fun k i _ hq0 hq1 ↦
-        designated_split_mixture_dilution_planeDomainGraph (k := k) hT S hgraph hdepth i hn0 hm0
-          hr0 hD hDpos hCpos hL hrows hclear hq0 hq1
-      fill_dilution := fun k i _ hq0 hq1 ↦
-        fill_split_mixture_dilution_planeDomainGraph (k := k) hT S hgraph hdepth i hn0 hm0 hr0 hD
-          hDpos hCpos hL hrows hclear hq0 hq1
+        (S.isBandStatus_oldChargeState h g).cut_bounds hS hk hclear
+      split_count := fun h hk ↦ S.sum_card_designatedSplitIncidence_le_planeDomainGraph hS
+        (S.isBandStatus_state h) hn hk hmargin hmult hclear
+      old_split_count := fun h hk ↦ S.sum_card_designatedSplitIncidence_le_planeDomainGraph hS
+        (S.isBandStatus_oldChargeState h) hn hk hmargin hmult hclear
+      charge_dilution := fun k i _ ↦
+        S.designated_split_mixture_dilution_planeDomainGraph (k := k) hS i hCpos hclear
+      fill_dilution := fun k i _ ↦
+        S.fill_split_mixture_dilution_planeDomainGraph (k := k) hS i hCpos hclear
       bad_history := hbad
       good_sampling := fun h g side i hk hgood hs ↦
-        S.good_designated_split_sampling_planeDomainGraph hT hgraph hdepth h g side i hn hm hk hr
-          hD hDpos hL hC hrows hmult hclear hgood hs }
-  · intro k h g side i hs
-    have heq := S.designatedSupport_eq_ball_of_state_split h g side i hL hs
-    refine ⟨heq, ball_subset_of_middle hT S hgraph hdepth hclear _
-      (middle_state_subset_truncationSet S h g hL) i ?_⟩
-    simpa only [heq] using hs.2
-  · intro k h g side i hs
-    have heq := S.designatedSupport_eq_ball_of_split h g side i hL hs
-    refine ⟨heq, ball_subset_of_middle hT S hgraph hdepth hclear _
-      (S.middle_subset_truncationSet h g hL) i ?_⟩
-    simpa only [heq] using hs.2
+        S.good_designated_split_sampling_planeDomainGraph hT
+          ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩ h g side i hk hgood
+          hs }
+  · exact fun h g side i ↦ hsupport (S.isBandStatus_state h g)
+  · exact fun h g side i ↦ hsupport (S.isBandStatus_oldChargeState h g)
 
 end CollarScan
 
@@ -364,29 +322,19 @@ theorem eventually_historyProperties {ell kappa mu Cr C1 Ct : ℝ} (hell : 0 < e
     (hC1 : 0 < C1) (hCt : 0 ≤ Ct) (b : ℕ) (hb : 3 * (b : ℝ) ≤ C1) (p : ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ (I : Type u) [Fintype I] [LinearOrder I]
       (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ kappa⌉₊ → S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - ell)⌋₊ + 10 * S.r₀ : ℕ) : ℤ) <
-          (supDist t z : ℤ)) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ b) →
+      S.HasSourceScales hT ell kappa mu Cr C1 Ct b n →
       S.HistoryProperties ⌊(n : ℝ) ^ (1 - ell)⌋₊ b p := by
-  filter_upwards [eventually_bad_history_probability_le.{u} hell hkappa hkappamu hmu hCr
-      hC1 hCt b p,
-    eventually_split_counting_scale_separation (ell := ell) hCr.le hkappa hkappamu,
-    eventually_const_mul_roundedLogRadius_le_rpow hCr.le hkappa 2]
-    with n hbad hscale hr2
-  intro I _ _ Λ T hT S hSn hm hK hD hR hC ht hgraph hdepth hrows hclear hmult
-  dsimp only at hscale
-  obtain ⟨hn, -, hDpos, hmargin, -⟩ := hscale
-  have hM : S.M = ⌈C1 * n * S.D⌉₊ := by
-    simp only [CollarScan.M, chargeSlotCount, hC, hSn]
-  have hbad' := hbad I Λ T hT S hSn hm hK hD hR hM ht hgraph hdepth hclear hrows hmult
+  filter_upwards [eventually_ge_atTop (badHistoryThreshold kappa Cr C1 Ct b p),
+    eventually_ge_atTop (splitCountingThreshold Cr kappa mu),
+    eventually_ge_atTop (roundedLogRadiusThreshold Cr kappa 2 1)] with n hbad hscale hr2
+  intro I _ _ Λ T hT S hS
+  obtain ⟨hn, -, hDpos, hmargin, -⟩ :=
+    split_counting_scale_separation_of_threshold_le (ell := ell) hCr.le hkappa hkappamu hscale
+  replace hr2 := const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le hCr.le hkappa 2 1 hr2
+  rw [pow_one] at hr2
+  have hbad' := bad_history_probability_le_of_threshold_le hell hkappa hkappamu hmu hCr hC1 hCt
+    b p hbad I Λ T hT S hS
+  obtain ⟨hSn, hm, hK, hD, hR, hC, -, hgraph, hdepth, hclear, hrows, hmult⟩ := hS
   subst hSn
   have hr : 2 * S.r₀ ≤ S.D := by
     have hceil : (S.n : ℝ) ^ kappa ≤ (⌈(S.n : ℝ) ^ kappa⌉₊ : ℝ) := Nat.le_ceil _

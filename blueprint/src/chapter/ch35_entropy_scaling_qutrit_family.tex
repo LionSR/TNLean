@@ -1,9 +1,6 @@
 \section{The qutrit family for entropy scaling}
 
-The following family is the state introduced in~\cite{Schuch2008EntropyScaling}
-(arXiv:0705.0292v2).
-
-\begin{definition}[Qutrit state and its weights]
+\begin{definition}[Qutrit state and its weights~{\cite{Schuch2008EntropyScaling}}]
     \label{def:qutrit_entropy_scaling_state}
     \lean{TNLean.MPS.AreaLaw.EntropyScaling.QutritLabel,
         TNLean.MPS.AreaLaw.EntropyScaling.qutritWord,
@@ -23,7 +20,12 @@ The following family is the state introduced in~\cite{Schuch2008EntropyScaling}
     indexed by $i\in\{\star\}\sqcup\{0,1\}^N$ with half-chain words
     $w_\star=(2,\ldots,2)$, $w_x=x$ and weights $\lambda_\star=1-p$,
     $\lambda_x=p/2^N$; the family of~\cite{Schuch2008EntropyScaling} sets
-    $p=p_N=1/N$.
+    $p=p_N=1/N$. For $N=3$ the second sum pairs the sites $j$ and $N+j$,
+    \begin{tnmath}
+        \[ \sum_{x\in\{0,1\}^3}\ket x\ket x
+            = \tn[upward, up={1,2,3,4,5,6}]{ \llcorner & + & + & \lrcorner & | & | \\ & \llcorner & + & - & \lrcorner & | \\ & & \llcorner & - & - & \lrcorner }, \]
+    \end{tnmath}
+    with the levels $0$ and $1$ on every wire.
 \end{definition}
 
 \begin{lemma}[Orthonormal Schmidt vectors]
@@ -89,8 +91,8 @@ The following family is the state introduced in~\cite{Schuch2008EntropyScaling}
     the regional state $\rho_{\lbrack0,N)}$.
 \end{lemma}
 \begin{proof}\leanok
-    Restricting configurations to $\lbrack0,N)$ and $\lbrack N,2N)$ matches the half-chain
-    product coordinates in Definition~\ref{def:qutrit_entropy_scaling_middle}.
+    At the pair $(a,b)$ of restrictions to $\lbrack0,N)$ and $\lbrack N,2N)$ both $C$ and the cut matrix have the
+    entry $\langle a,b\mid\psi_{2N}(p)\rangle$. Tracing out $\lbrack N,2N)$ sums over $b$.
 \end{proof}
 
 \begin{lemma}[Middle-cut Schmidt factorization]

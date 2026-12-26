@@ -86,20 +86,8 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
         6 * Real.binEntropy τ / a + cont := by
   classical
   intro Sent z hselected
-  let P := fun (k : ℕ) (v δ : ℝ) ↦
-    δ ≤ Edef + rE k ∧
-    v ≤ 2 * Real.log (E.card : ℝ) - Real.log z + 4 * Bsh / z + 4 * Bexc + rU k ∧
-    4 * Sent - 6 * (τ * Real.log (E.card : ℝ) + Real.binEntropy τ / a) -
-      3 * (δ / τ) * max 0 (2 * Sent) - rL k ≤ v
-  have hchoice : ∀ k : ℕ, ∃ v δ : ℝ, (∃ v δ : ℝ, P k v δ) → P k v δ := by
-    intro k
-    by_cases hk : ∃ v δ : ℝ, P k v δ
-    · obtain ⟨v, δ, hv⟩ := hk
-      exact ⟨v, δ, fun _ ↦ hv⟩
-    · exact ⟨0, 0, fun h ↦ False.elim (hk h)⟩
-  choose values defects hchoice using hchoice
-  have hpicked : ∀ᶠ k : ℕ in atTop, P k (values k) (defects k) :=
-    hselected.mono fun k hk ↦ hchoice k hk
+  obtain ⟨values, hvalues⟩ := Filter.skolem.mp hselected
+  obtain ⟨defects, hpicked⟩ := Filter.skolem.mp hvalues
   have htyp := regionEntropy_le_of_rough_typical_comparisons
     Ωt hΩt X E w hz hE (C := 3) (τ := τ) (a := a) (Edef := Edef)
     (Bsh := Bsh) (Bexc := Bexc) (F := values) (d := defects)
@@ -175,7 +163,6 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     hnD hnE hnLoss hnB hnI hzLower hzPos hEeigs hpoints
   let Cδ := roughSelectedDensityCoefficient q Ce C₁ Ct
   have hCδ : 0 ≤ Cδ := by
-    have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [Cδ]; unfold roughSelectedDensityCoefficient; positivity
   have hSt : ManyBody.regionEntropy Ωt X ≤ Ce * (n : ℝ) ^ (1 + η) + (n : ℝ) ^ (-247 : ℝ) := by
     linarith only [(abs_le.mp hcont).2, htargetEntropy, hcont]
@@ -210,13 +197,14 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     have hclosure := F.rough_selectedDensity_principal_of_threshold_le hq Ce C₁ Ct Clt hCe hC₁
       hCt hnD
     simp only [← hmScale, ← hDScale, ← hKScale] at hclosure
-    apply hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
+    have hbudget := hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
       hzPos hzLower hSt hlogd le_rfl hG rR hrR
-    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2] with k hk
+    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2, hbudget]
+      with k hk hbudgetK
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
-    refine ⟨s, p, hp, ?_, hkeep⟩
-    simpa only [epsilon, Brough, a, show 2 * epsilon - epsilon = epsilon by ring,
-      _root_.mul_assoc] using hQ
+    refine ⟨s, p, hp, hQ.trans ?_, hkeep⟩
+    simpa only [epsilon, Brough, a, delta, show 2 * epsilon - epsilon = epsilon by ring,
+      _root_.mul_assoc] using hbudgetK
   have hDExplicit : D = Nat.ceil ((n : ℝ) ^ BootstrapParameters.kappa e₀) := hDScale
   have hKExplicit : K =
       Nat.floor ((n : ℝ) ^ (1 - BootstrapParameters.ell e₀)) /
@@ -269,18 +257,17 @@ coefficients, the target continuity threshold, the rounded admissibility and fix
 transport thresholds, the comparison-loss and restored-budget thresholds, `n^ν ≥ 4`, and
 `n ≥ 3` (`08-scanner.tex`, lines 693--792). -/
 noncomputable def sourceBootstrapEntropyThreshold (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀)
-    (he₀₁ : e₀ < 1) (Ctr ct Cent eent Cen een g C₁ C_T Ce : ℝ) (multiplicity : ℕ) : ℕ :=
+    (he₀₁ : e₀ < 1) (Ctr g C₁ C_T Ce : ℝ) (multiplicity : ℕ) : ℕ :=
   let F := BootstrapParameters.scannerExponents e₀ he₀ he₀₁
   max (F.sourceRoughSelectionThreshold q R Ctr g C₁ C_T multiplicity 100)
     (max F.scaleFactsThreshold
       (max (bootstrapPrincipalEnergyThreshold he₀ he₀₁
-          (2 * actualChargeEnergyCoefficient q Ctr multiplicity Cen een / (g / 2))
-          (roughSelectedDensityCoefficient q Ce C₁
-            (transportLogCoefficient q Ctr Cent eent Cen een))
-          (transportLogExponent een (een + 1 / 8)) (transportLogExponent eent een))
+          (2 * actualChargeEnergyCoefficient q Ctr multiplicity / (g / 2))
+          (roughSelectedDensityCoefficient q Ce C₁ (transportCapCoefficient q Ctr))
+          actualChargeEnergyExponent transportCapExponent)
         (max (truncationEntropyThreshold q g (C_T + 1))
           (max (F.roundedAdmissibilityThreshold Ctr)
-            (max (F.fixedWeightTransportThreshold q Ctr ct)
+            (max (F.fixedWeightTransportThreshold q Ctr transportThreshold)
               (max (bootstrapComparisonLossThreshold 6 (1 + (g / 2)⁻¹) e₀)
                 (max (bootstrapComparisonBudgetThreshold e₀)
                   (max (Real.natRpowThreshold F.nu 4) 3))))))))
@@ -292,12 +279,10 @@ truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, wh
 on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 693--792. -/
 theorem sourceBootstrap_entropy_improvement_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ e₀ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
     let F := BootstrapParameters.scannerExponents e₀ he₀pos he₀₁
@@ -311,7 +296,7 @@ theorem sourceBootstrap_entropy_improvement_explicit
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) →
-        sourceBootstrapEntropyThreshold q R he₀pos he₀₁ Ctr ct Cent eent Cen een
+        sourceBootstrapEntropyThreshold q R he₀pos he₀₁ Ctr
           (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T Ce multiplicity ≤ S.n →
         S.r₀ = roundedLogRadius Ctr S.n →
         S.m = F.m S.n → S.D = F.D S.n → S.K = F.K S.n →
@@ -332,33 +317,35 @@ theorem sourceBootstrap_entropy_improvement_explicit
             (S.n : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * η) := by
   intro he₀pos F
   have hsource := sourceTarget_selected_actualCharge_rough_comparison_explicit
-    hq R hJ hΔ hC_T hC₁ multiplicity hmultiplicity 100 htransport hCtrEq F
+    hq R hΔ hC_T hC₁ multiplicity hmultiplicity 100 hCtrEq F
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  let C := actualChargeEnergyCoefficient q Ctr multiplicity Cen een
-  let Cl := transportLogExponent een (een + 1 / 8)
-  let Ct := transportLogCoefficient q Ctr Cent eent Cen een
-  let Clt := transportLogExponent eent een
+  let C := actualChargeEnergyCoefficient q Ctr multiplicity
+  let Cl := actualChargeEnergyExponent
+  let Ct := transportCapCoefficient q Ctr
+  let Clt := transportCapExponent
   have hC : 1 ≤ C := one_le_mul_of_one_le_of_one_le (by norm_num)
     (transport_coefficients_log_bound hq hCtr.le
-      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-      (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)).1
-  obtain ⟨hCt, _, hcap⟩ := transport_coefficients_log_bound hq hCtr.le Cent eent Cen een
+      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst|)
+      transportEnergyExponent
+      (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
+      (transportEnergyExponent + 1 / 8)).1
+  obtain ⟨hCt, _, hcap⟩ := transport_coefficients_log_bound hq hCtr.le
+    transportEntropyConst transportEntropyExponent transportEnergyConst transportEnergyExponent
   let g := Δ / positiveNormalization 1 (Δ / 2) J
   have hg : 0 < g := div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro Ce hCe η hη hηe₀ Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale
     hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
   simp only [sourceBootstrapEntropyThreshold, max_le_iff] at hn
   obtain ⟨hnS, hnD, hnE, hnT, hnA, hnSmall, hnLoss, hnB, hnI, hnLog⟩ := hn
-  have hn2 : 2 ≤ S.n := (le_max_left _ _).trans ((le_max_left _ _).trans hnS)
   have hnpos : (0 : ℝ) < S.n := by exact_mod_cast (show 0 < S.n by omega)
   have hadm := F.rounded_admissibility_of_threshold_le hCtr.le hnA
   simp only [← hmScale, ← hDScale, ← hKScale, ← hr] at hadm
-  obtain ⟨hrD, hDpos, hDm, _, _⟩ := hadm
-  obtain ⟨hm, hM, hK, _, hcard, hX, eigen, Ωt, htrgs, _, he, htrace, _, _,
-    hwindow, hd, ell, _, _, hweights⟩ :=
+  obtain ⟨hrD, hDpos, hDm, hK, _⟩ := hadm
+  obtain ⟨hm, hM, _, hcard, hX, eigen, Ωt, htrgs, _, he, htrace, _, _,
+    hwindow, hd, ell, _, _, _, hweights⟩ :=
     hsource Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hnS
       hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
-      Ce η hprefix hrD hDpos hDm
+      Ce η hprefix hrD hDpos hDm hK
   let L := F.L S.n
   let X := S.A.filter fun x ↦ x.val ∈ T
   let w := (S.n : ℝ) ^ (3 / 5 : ℝ)
@@ -372,7 +359,8 @@ theorem sourceBootstrap_entropy_improvement_explicit
     replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
   let a := 4 / (S.K : ℝ)
   let logdim := transportLogDimBound q S.r₀
-  have hsmallN := F.fixedWeightFour_transport_smallness_of_threshold_le hq hCtr.le hct hnSmall
+  have hsmallN := F.fixedWeightFour_transport_smallness_of_threshold_le hq hCtr.le
+      transportThreshold_pos hnSmall
   simp only [ScannerExponents.a, ← hKScale, ← hr] at hsmallN
   obtain ⟨b, rem, Cb, cU, cR, Ci, cL, Cf,
       _, _, _, _, _, _, _, _, _, hrem, hlimU, hlimR, hlimL, hpoints⟩ :=
@@ -382,10 +370,10 @@ theorem sourceBootstrap_entropy_improvement_explicit
   have hcont := abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g (C_T + 1) hg hnT
     Λ Ω Ωt hΩ htrgs.1 X hXcard htrace
   have hℓ1 : 1 ≤ logdim := by
-    have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [logdim, transportLogDimBound]
     exact le_add_of_nonneg_right (by positivity)
-  have hG : Cent * logdim ^ eent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
+  have hG : transportEntropyConst * logdim ^ transportEntropyExponent ≤
+      Ct * Real.log (S.n : ℝ) ^ Clt :=
     (hcap S.n (Real.one_le_log_natCast_of_three_le hnLog) logdim hℓ1
       (by dsimp only [logdim]; rw [hr])).1
   let density := fun (k : ℕ) (s : Fin (S.n * S.m)) (p : ℝ) ↦
@@ -398,7 +386,8 @@ theorem sourceBootstrap_entropy_improvement_explicit
       ((S.actualChargeData hm hM s.val).rootPath dims (a / 2) k p) (pre k)) / (k : ℝ)
   refine sourceBootstrap_entropy_le_of_rough_points hq he₀ he₀₁ hCe hη hηe₀ hC₁ hg
     (zero_le_one.trans hC) (zero_le_one.trans hCt) hnpos Ω Ωt htrgs.1 X eigen
-    (Cent * logdim ^ eent) (he.trans (min_le_left _ _)) hG htargetEntropy hcont
+    (transportEntropyConst * logdim ^ transportEntropyExponent) (he.trans (min_le_left _ _)) hG
+        htargetEntropy hcont
     (Real.bellOverlapRemainder d cU S.K)
     (roughLowerRemainder S.K cL Cf ell _)
     (roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb)) rem
@@ -412,9 +401,11 @@ theorem sourceBootstrap_entropy_improvement_explicit
   filter_upwards [hpoints p₀ p₁ hp₀ hp₀₁ hp₁] with k hk
   obtain ⟨s, p, hp, hQ, _, hδcap, _, hu, hl⟩ := hk
   have hKr : (0 : ℝ) < S.K := by exact_mod_cast (show 0 < S.K by omega)
-  have hrate : Cent * a * S.K * a ^ (1 / 4 : ℝ) * logdim ^ eent =
-      Cent * logdim ^ eent * 4 * a ^ (1 / 4 : ℝ) := by
-    calc _ = (Cent * logdim ^ eent) * (a * S.K) * a ^ (1 / 4 : ℝ) := by ring
+  have hrate : transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) *
+      logdim ^ transportEntropyExponent =
+      transportEntropyConst * logdim ^ transportEntropyExponent * 4 * a ^ (1 / 4 : ℝ) := by
+    calc _ = (transportEntropyConst * logdim ^ transportEntropyExponent) * (a * S.K) *
+        a ^ (1 / 4 : ℝ) := by ring
       _ = _ := by rw [div_mul_cancel₀ 4 hKr.ne']
   simp only [a, logdim] at hrate
   rw [hrate, hCeq] at hQ

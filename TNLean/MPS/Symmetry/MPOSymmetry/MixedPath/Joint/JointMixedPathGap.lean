@@ -21,6 +21,7 @@ import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Closed-interval uniform periodic gap for arbitrary-alphabet joint mixed paths
@@ -32,14 +33,9 @@ for both the continuous extended interaction `jointMixedEndpointParentInteractio
 literal canonical parent Hamiltonian `parentRingInteraction (toTensorFromBlocks (fun _ ↦ 1)
 (jointMixedEndpointInterpolation A₀ A₁ γ)) 2 N`, with no physical sector-separation assumption.
 
-Combining this with `JointPolarSupport` and `JointMixedMPO` yields the upgraded headline theorem
-`jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap` for arbitrary simultaneously
-spanning endpoint alphabets after joint polar compression.
-
-**Scope restriction (no MPO-Hamiltonian commutation):** As documented in
-`docs/paper-gaps/glm23_block_injective_mixed_path.tex`, commutation of the canonical parent
-Hamiltonian with the common operators `jointMixedMPO` requires adjoint closure (failing already
-for one block) and is not claimed here.
+The canonical parent of this printed path need not commute with the common operators
+(`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`); `JointRotatedMixedPathGap` gives the
+same gap for the path whose crossing letters are rotated, where it does.
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section 5,
 lines 1584–1586 and 1690–1777; finite-window compactness follows arXiv:1010.3732, Appendix A,
@@ -205,7 +201,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
       rw [hbot, Submodule.starProjection_bot, sub_zero]; rfl
     have hH : (translationInvariant N (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian =
         (N : ℂ) • (1 : Matrix _ _ ℂ) := by
-      rw [hlocal, ManyBody.Interaction.hamiltonian]
+      rw [hlocal, ManyBody.LocalInteraction.hamiltonian]
       simp only [translationInvariant_term_of_le _ hN, placeAlong_one, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin]
       exact (Nat.cast_smul_eq_nsmul ℂ N (1 : Matrix _ _ ℂ)).symm
@@ -258,158 +254,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
       exact hlong γ (Set.mem_univ γ) N hN)
   exact ⟨δ, hδ, fun γ N hN ↦ hgap N hN γ⟩
 
-/-- **Closed-interval uniform periodic spectral gap without sector separation (literal canonical
-parent Hamiltonian).** One positive constant `δ > 0` bounds every nonzero eigenvalue of the literal
-canonical parent Hamiltonian `parentRingInteraction (toTensorFromBlocks (fun _ ↦ 1)
-(jointMixedEndpointInterpolation A₀ A₁ γ)) 2 N` uniformly over all `γ ∈ [0, 1]` and all `N ≥ 2`.
-Source: GLM23, arXiv:2203.12563v3, Section 5, lines 1690–1777. -/
-theorem exists_uniform_jointMixed_hamiltonian_parentRingInteraction_unitInterval_gap
-    (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
-    (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
-    (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
-    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentRingInteraction
-          (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ))
-          2 N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨δ, hδ, hGap⟩ :=
-    exists_uniform_jointMixedEndpointParentInteraction_gap A₀ A₁ h₀ h₁ hD₀ hD₁
-  refine ⟨δ, hδ, fun γ N hN ↦ ?_⟩
-  have : NeZero N := ⟨by omega⟩
-  have hExt_pos : (Matrix.toEuclideanLin
-      (translationInvariant N
-        (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian).IsPositive :=
-    Matrix.isPositive_toEuclideanLin_iff.mpr
-      (posSemidef_hamiltonian_translationInvariant
-        (posSemidef_jointMixedEndpointParentInteraction A₀ A₁ γ))
-  have hcomp := jointMixedEndpoint_canonical_ker_and_ge_extended A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN
-  have hker : LinearMap.ker (Matrix.toEuclideanLin
-      (translationInvariant N (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian) =
-      LinearMap.ker (Matrix.toEuclideanLin
-        (parentRingInteraction
-          (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ))
-          2 N).hamiltonian) :=
-    (ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
-      A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN).trans hcomp.2.symm
-  have hscaled := hExt_pos.forall_hasEigenvalue_of_scaled_comparison one_pos one_pos
-    (by simpa only [Complex.ofReal_one, one_smul] using
-      Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hcomp.1)
-    hker (hGap γ N hN)
-  simpa only [one_mul, div_one] using hscaled
-
 end ClosedIntervalUniformGap
-
-section JointPolarHeadline
-
-variable {s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
-variable {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-
-/-- **Full arbitrary-alphabet block-injective mixed path after joint polar compression.**
-Compressing arbitrary simultaneously spanning endpoint block families `A₀, A₁` and MPO algebras
-`O₀, O₁` via `jointPolarPosTensor` and `jointPolarSupportMPO` (without any physical
-sector-separation hypothesis) yields a common MPO family `J` on
-`JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁` together with:
-1. exact block action on every block at every real parameter `γ : ℝ`;
-2. exact periodic MPO fusion algebra with the original multiplicities `N`;
-3. exact periodic ground space `range (blockPeriodicMpvMapES ...)` across the entire closed
-   interval `γ ∈ [0, 1]` and all ring lengths `K ≥ 2`, for both the continuous extended interaction
-   and the literal canonical parent Hamiltonian, with continuous ground-space projection on
-   `[0, 1]`;
-4. one positive spectral gap bound `δ > 0` uniform over the entire closed interval `γ ∈ [0, 1]` and
-   all ring lengths `K ≥ 2`, for both the continuous extended interaction and the literal canonical
-   parent Hamiltonian.
-Source: GLM23, arXiv:2203.12563v3, `REsubmission.tex`, lines 1584–1586 and 1690–1777. -/
-theorem jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap
-    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
-    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
-    (VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
-    (WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ)
-    (WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ)
-    (VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
-    (WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
-    (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
-    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
-      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₀ q.1)
-      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
-    (hA₀ : ∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₀ a) (A₀ x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A₀ q.1)
-      (fun q ↦ VA₀ a x q.1 q.2) (fun q ↦ WA₀ a x q.1 q.2))
-    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₁ a) (O₁ b))
-      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₁ q.1)
-      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
-    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) (A₁ x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
-      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
-    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
-    (hL : ∀ a b x y, MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x y =
-      MPOTensor.actionLMatrix WF₁ VA₁ WA₁ a b x y) :
-    let B₀ := jointPolarPosTensor A₀
-    let B₁ := jointPolarPosTensor A₁
-    let P₀ := fun a ↦ jointPolarSupportMPO A₀ (O₀ a)
-    let P₁ := fun a ↦ jointPolarSupportMPO A₁ (O₁ a)
-    let J := fun a ↦ jointMixedMPO (P₀ a) (P₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
-    (∀ a x (γ : ℝ),
-      IsBiorthogonalDecomposition
-        (MPOTensor.actTensor (J a) (jointMixedEndpointInterpolation B₀ B₁ γ x))
-        (fun q : (y : Fin s) × Fin (M a x y) ↦ jointMixedEndpointInterpolation B₀ B₁ γ q.1)
-        (fun q ↦ blockMixedMPOAnalysis (VA₀ a x q.1 q.2) (VA₁ a x q.1 q.2))
-        (fun q ↦ blockMixedMPOSynthesis (WA₀ a x q.1 q.2) (WA₁ a x q.1 q.2))) ∧
-    MPOTensor.IsMPOFusionAlgebra J N ∧
-    (∀ (γ : unitInterval) (K : ℕ) (hK : 2 ≤ K), haveI : NeZero K := ⟨by omega⟩;
-      LinearMap.ker (Matrix.toEuclideanLin
-          (translationInvariant K (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian) =
-        (blockPeriodicMpvMapES (jointMixedEndpointInterpolation B₀ B₁ γ) K).range ∧
-      LinearMap.ker (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation B₀ B₁ γ))
-            2 K).hamiltonian) =
-        (blockPeriodicMpvMapES (jointMixedEndpointInterpolation B₀ B₁ γ) K).range) ∧
-    (∀ (K : ℕ) (hK : 2 ≤ K), haveI : NeZero K := ⟨by omega⟩;
-      Continuous fun γ : unitInterval ↦
-        (LinearMap.ker (Matrix.toEuclideanLin
-          (translationInvariant K
-            (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian)).starProjection) ∧
-    (∃ δ : ℝ, 0 < δ ∧ ∀ (γ : unitInterval) (K : ℕ) (hK : 2 ≤ K), haveI : NeZero K := ⟨by omega⟩;
-      (∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-          (translationInvariant K (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-      (∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation B₀ B₁ γ))
-            2 K).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ)) := by
-  dsimp only
-  have hSpanB₀ := wordTupleSpanTop_jointPolarPosTensor A₀ hSpan₀
-  have hSpanB₁ := wordTupleSpanTop_jointPolarPosTensor A₁ hSpan₁
-  have hHead := jointPolar_mixedPath_action_fusion_and_endpoint_gap
-    O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-    hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ hL
-  obtain ⟨δ₁, hδ₁, hGapExt⟩ := exists_uniform_jointMixedEndpointParentInteraction_gap
-    (jointPolarPosTensor A₀) (jointPolarPosTensor A₁) hSpanB₀ hSpanB₁ hD₀ hD₁
-  obtain ⟨δ₂, hδ₂, hGapCan⟩ :=
-    exists_uniform_jointMixed_hamiltonian_parentRingInteraction_unitInterval_gap
-      (jointPolarPosTensor A₀) (jointPolarPosTensor A₁) hSpanB₀ hSpanB₁ hD₀ hD₁
-  refine ⟨hHead.1, hHead.2.1,
-    fun γ K hK ↦
-      haveI : NeZero K := ⟨by omega⟩
-      ⟨ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
-          _ _ hSpanB₀ hSpanB₁ hD₀ hD₁ γ hK,
-        ker_hamiltonian_parentRingInteraction_jointMixedTensor_unitInterval
-          _ _ hSpanB₀ hSpanB₁ hD₀ hD₁ γ hK⟩,
-    fun K hK ↦ continuous_jointMixedEndpointParentInteraction_groundSpace_starProjection
-      _ _ hSpanB₀ hSpanB₁ hD₀ hD₁ hK,
-    ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun γ K hK ↦
-      haveI : NeZero K := ⟨by omega⟩
-      ⟨ManyBody.forall_hasEigenvalue_mono (min_le_left _ _) (hGapExt γ K hK),
-        ManyBody.forall_hasEigenvalue_mono (min_le_right _ _) (hGapCan γ K hK)⟩⟩⟩
-
-end JointPolarHeadline
 
 end
 end MPSTensor.MPOSymmetry

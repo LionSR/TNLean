@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndefine{\halfedges}{ \wire (x+.3,y), (x+.7,y) \for x=0..3, y=1..3 \\ \wire (x,y+.3), (x,y+.7) \for x=1..3, y=0..3 \\ : dot, gray \at (x+.3,y) \for x=1..3, y=1..3 \\ : dot, gray \at (x-.3,y) \for x=1..3, y=1..3 \\ : dot, gray \at (x,y+.3) \for x=1..3, y=1..3 \\ : dot, gray \at (x,y-.3) \for x=1..3, y=1..3 }
+    \tndeclare{U}{matrix, gray}
+    \tndeclare{W,W^2}{matrix, orange}
+\end{tntensors}
+
 \begin{definition}[Regrouping original physical legs by torus bonds]%
     \label{def:peps_torus_physical_bond_regrouping}
     \lean{TNLean.PEPS.torusSiteBondEndpointEquiv,
@@ -30,11 +36,14 @@
     configurations. In the two-endpoint physical bond grouping of
     \cite[Section~7]{Schuch2010PEPS}, the induced coefficient map
     $(\mathcal R\psi)(\beta)=\psi(\sigma(\beta))$ is a linear
-    isometric equivalence of the finite-dimensional physical Hilbert spaces.
+    isometric equivalence of the finite-dimensional physical Hilbert spaces:
+    \begin{tnmath}
+        \[ \graph[gap=1.9, title="sites $\sigma_v$"]{ : region, orange, pad=0, label=none \face (x-.42,y-.42)..(x+.42,y+.42) \for x=1..3, y=1..3 \\ \halfedges }
+            \;\longrightarrow\;
+            \graph[gap=1.9, title="bonds $\beta_e$"]{ : region, blue, pad=0, label=none \face (x+.18,y-.12)..(x+.82,y+.12) \for x=1..2, y=1..3 \\ : region, blue, pad=0, label=none \face (x-.12,y+.18)..(x+.12,y+.82) \for x=1..3, y=1..2 \\ \halfedges } \]
+    \end{tnmath}
 \end{definition}
 \begin{proof}\leanok
-    First use the torus bond-to-site coordinate bijection, then pair the
-    head and tail coordinates of each horizontal and vertical bond.
     The displayed inverse recovers all four site coordinates. A bijection
     of orthonormal basis configurations induces a linear isometry.
 \end{proof}
@@ -57,9 +66,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Reindexing the finite overlap sum by the physical configuration bijection
-    gives the inner-product identity, and separating the vertex and direction
-    indices while commuting the scalar factors gives the product identity.
+    Reindex the overlap by the bijection of physical configurations, and split the product by vertex and
+    direction.
 \end{proof}
 
 \begin{lemma}[Torus bond coefficients after physical regrouping]%
@@ -86,14 +94,12 @@
     For ordinary averaging sites with inserted bond matrices $O_e$, the
     regrouped coefficients instead contain
     $[U(q_{h(e)})O_eU(q_{t(e)}^{-1})]_{\beta_e^1,\beta_e^2}$.
-    All coefficients are obtained from the original torus contraction;
-    no equality of states is assumed.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the averaging-site expansion to the recovered site
-    configuration, the inverse coordinate formulas identify each matrix
-    row and column with its physical bond endpoint. For dressed
-    sites, the two endpoint weights combine to $W^2$, which commutes
-    through the relative group action. The product identity then groups
-    the horizontal and vertical factors into the product over all bonds.
+    Expand the averaging sites and match rows and columns with bond endpoints. As $W$ commutes with $U(g)$, the bond $e$ carries
+    \begin{tnmath}
+        \[ \tn[left=\beta_e^1, right=\beta_e^2]{ W & U(q_{h(e)}) & U(q_{t(e)}^{-1}) & W }
+            = \tn[left=\beta_e^1, right=\beta_e^2]{ W^2 & U(q_{h(e)}q_{t(e)}^{-1}) }\,. \]
+    \end{tnmath}
+    Group the factors by the product identity.
 \end{proof}

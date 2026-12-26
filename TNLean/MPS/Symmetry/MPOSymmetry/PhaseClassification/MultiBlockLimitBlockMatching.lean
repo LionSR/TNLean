@@ -11,14 +11,16 @@ import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Analysis.Isometry.SupportedIsometricCompression
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
@@ -95,7 +97,7 @@ conjugates every trace-one adjoint stationary matrix of `C₂` to that of `C₁`
 Source: CPSV16, `arXiv:1606.00608`, Theorem `Th:FT` & Lemma `Lem:uni`. -/
 theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} [NeZero D]
     {C₁ C₂ : MPSTensor d D} (hN₁ : Kraus.IsNormal C₁) (hU₁ : Kraus.IsUnital C₁)
-    (hN₂ : Kraus.IsNormal C₂) (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
+    (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
     ∃ (ω : ℂ) (U : Matrix.unitaryGroup (Fin D) ℂ), ‖ω‖ = 1 ∧
       (∀ i, C₁ i = ω • (U : Matrix _ _ ℂ) * C₂ i * (U : Matrix _ _ ℂ)ᴴ) ∧
       (∀ τ₁ τ₂ : Matrix (Fin D) (Fin D) ℂ,
@@ -103,122 +105,35 @@ theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} 
         Kraus.adjointMap C₂ τ₂ = τ₂ → τ₂.trace = 1 →
         (U : Matrix _ _ ℂ) * τ₂ * (U : Matrix _ _ ℂ)ᴴ = τ₁) := by
   obtain ⟨X, c, hc, hC⟩ := hGP.symm
-  let Xm : Matrix (Fin D) (Fin D) ℂ := X.val
-  let Xi : Matrix (Fin D) (Fin D) ℂ := (X⁻¹ : GL (Fin D) ℂ).val
-  let M : Matrix (Fin D) (Fin D) ℂ := Xi * Xiᴴ
-  have hXinv : Xi * Xm = 1 := Units.inv_mul X
-  have hXmul : Xm * Xi = 1 := Units.mul_inv X
-  have hMpd : M.PosDef := by
-    have hdet : IsUnit Xi.det := (Matrix.isUnit_iff_isUnit_det Xi).mp X⁻¹.isUnit
-    exact Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨Matrix.isHermitian_mul_conjTranspose_self Xi,
-      fun v hv ↦ by
-        have hne : Xiᴴ *ᵥ v ≠ 0 := fun h0 ↦ hv (by
-          have h1 := congrArg (Xiᴴ⁻¹ *ᵥ ·) h0
-          rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (by
-            simpa only [Matrix.det_conjTranspose] using hdet.star),
-            Matrix.one_mulVec, Matrix.mulVec_zero] at h1
-          exact h1)
-        have hstar : star (Xiᴴ *ᵥ v) = star v ᵥ* Xi := by
-          ext i; simp [Matrix.mulVec, Matrix.vecMul, dotProduct, mul_comm]
-        have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp
-          (Matrix.PosDef.one (n := Fin D) (R := ℂ))).2 hne
-        rw [Matrix.one_mulVec, hstar] at hpos
-        simpa only [M, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul]
-          using hpos⟩
-  have hUnitalEq : Kraus.mapLM C₂ M = (((‖c‖ ^ 2 : ℝ) : ℂ)⁻¹) • M := by
-    have h1 : ((‖c‖ ^ 2 : ℝ) : ℂ) • (Xm * Kraus.mapLM C₂ M * Xmᴴ) = 1 := by
-      have hcc : c * star c = ((‖c‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, Complex.mul_conj', Complex.ofReal_pow]
-      rw [← hU₁]; simp only [hC, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-        Kraus.transferMap_apply, M, Xi, Xm, Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hcc]; simp only [Matrix.mul_assoc]
-    have hXinvH : Xmᴴ * Xiᴴ = 1 := by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_one] using
-        congrArg Matrix.conjTranspose hXinv
-    have hc2 : (((‖c‖ ^ 2 : ℝ) : ℂ) ≠ 0) := by
-      exact_mod_cast (pow_pos (norm_pos_iff.mpr hc) 2).ne'
-    have h2 := congrArg (fun Z ↦ (((‖c‖ ^ 2 : ℝ) : ℂ)⁻¹) • (Xi * Z * Xiᴴ)) h1
-    simpa only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hc2, one_smul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc Xi Xm, hXinv, Matrix.one_mul, hXinvH, Matrix.mul_one,
-      M] using h2
-  obtain ⟨τ₂, hτ₂pd, hτ₂fix, _⟩ := exists_faithful_adjoint_fixed_of_isNormal_unital hN₂ hU₂
-  have htrPos : 0 < (τ₂ * M).trace :=
-    hτ₂pd.trace_mul_pos_of_posSemidef_of_ne_zero hMpd.posSemidef hMpd.isUnit.ne_zero
-  have hcNorm : ‖c‖ = 1 := by
-    have hpair : (τ₂ * Kraus.mapLM C₂ M).trace = (τ₂ * M).trace := by
-      have h := Kraus.trace_mul_mapLM_adjoint C₂ rfl τ₂ M
-      simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose] at h
-      rwa [show (∑ i, (C₂ i)ᴴ * τ₂ * C₂ i) = τ₂ from hτ₂fix] at h
-    rw [hUnitalEq, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul] at hpair
-    have hsq : ‖c‖ ^ 2 = 1 := by
-      have h1 : (((‖c‖ ^ 2 : ℝ) : ℂ)) = 1 :=
-        inv_eq_one.mp (mul_right_cancel₀ htrPos.ne' (by simpa only [one_mul] using hpair))
-      exact_mod_cast h1
-    nlinarith [norm_nonneg c]
-  have hMfix : Kraus.mapLM C₂ M = M := by
-    simpa only [hcNorm, one_pow, Complex.ofReal_one, inv_one, one_smul] using hUnitalEq
-  have h1C₂ : Kraus.mapLM C₂ 1 = 1 := Kraus.map_one_of_isUnital C₂ hU₂
-  have hspan := eq_span_singleton_of_mem_of_finrank_eq_one
-    (finrank_transferFixed_eq_one_of_isNormal_unital hN₂ hU₂)
-    (Module.End.mem_eigenspace_iff.mpr (by rw [one_smul]; exact h1C₂)) one_ne_zero
-  obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp
-    (hspan ▸ Module.End.mem_eigenspace_iff.mpr (by simpa only [one_smul] using hMfix))
-  have hr_pos : 0 < r.re ∧ r.im = 0 := by
-    have h00 : 0 < M 0 0 := hMpd.diag_pos
-    have heq : M 0 0 = r := by
-      simp only [← hr, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
-    rw [heq] at h00; exact ⟨h00.1, h00.2.symm⟩
-  let s : ℝ := Real.sqrt r.re
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hr_pos.1
-  have hr_eq : r = ((s ^ 2 : ℝ) : ℂ) :=
-    Complex.ext (by simp [s, Real.sq_sqrt hr_pos.1.le])
-      (hr_pos.2.trans (Complex.ofReal_im _).symm)
-  let Umat : Matrix (Fin D) (Fin D) ℂ := (s : ℂ) • Xm
-  have hUUH : Umat * Umatᴴ = 1 := by
-    have h2 : Xiᴴ * Xmᴴ = 1 := by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_one] using
-        congrArg Matrix.conjTranspose hXmul
-    have hXX : Xm * M * Xmᴴ = 1 := by
-      rw [show Xm * M * Xmᴴ = (Xm * Xi) * (Xiᴴ * Xmᴴ) by simp only [M, Matrix.mul_assoc],
-        hXmul, h2, Matrix.one_mul]
-    rw [← hr, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hr_eq] at hXX
-    simpa only [Umat, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
-      Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq, Complex.ofReal_pow] using hXX
-  have hUH_eq : Umatᴴ = (s : ℂ)⁻¹ • Xi := by
-    have h3 : ((s : ℂ)⁻¹ • Xi) * Umat = 1 := by
-      simp only [Umat, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hs_pos.ne'), one_smul, hXinv]
-    rw [← Matrix.one_mul Umatᴴ, ← h3, Matrix.mul_assoc, hUUH, Matrix.mul_one]
-  have hUHU : Umatᴴ * Umat = 1 := by
-    rw [hUH_eq]
-    simp only [Umat, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-      mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hs_pos.ne'), one_smul, hXinv]
-  let U : Matrix.unitaryGroup (Fin D) ℂ := ⟨Umat, Matrix.mem_unitaryGroup_iff'.mpr hUHU⟩
-  have hCeq : ∀ i, C₁ i = c • (U : Matrix _ _ ℂ) * C₂ i * (U : Matrix _ _ ℂ)ᴴ := fun i ↦ by
-    change C₁ i = c • Umat * C₂ i * Umatᴴ
-    rw [hC i, hUH_eq]
-    simp only [Umat, Xm, Xi, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    congr 1; field_simp [Complex.ofReal_ne_zero.mpr hs_pos.ne']
+  have h1 {C : MPSTensor d D} (hC : Kraus.IsUnital C) : Kraus.mapLM C 1 = 1 := by
+    simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital C hC
+  obtain ⟨U, -, -, -, hcNorm, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
+    X c hc hC (h1 hU₂) (h1 hU₁)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C₁
+      (isIrreducibleFamily_of_isNormal C₁ hN₁))
+  set V : Matrix (Fin D) (Fin D) ℂ := (U : Matrix (Fin D) (Fin D) ℂ)
+  have hCeq i : C₁ i = c • V * C₂ i * Vᴴ := by simpa only [Matrix.smul_mul] using hU i
+  have hUHU : Vᴴ * V = 1 :=
+    Matrix.mem_unitaryGroup_iff'.mp U.property
   refine ⟨c, U, hcNorm, hCeq, fun τ₁ τ₂ h1fix h1tr h2fix h2tr ↦ ?_⟩
   refine normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one C₁
     (finrank_transferFixed_eq_one_of_isNormal_unital hN₁ hU₁) τ₁ h1fix h1tr
-    (Umat * τ₂ * Umatᴴ) ?_ ?_
+    (V * τ₂ * Vᴴ) ?_ ?_
   · have hcc : c * star c = 1 := by
       rw [Complex.star_def, Complex.mul_conj', hcNorm]; simp
     simp only [Kraus.adjointMap_apply, hCeq, Matrix.conjTranspose_mul, Matrix.conjTranspose_smul,
       Matrix.conjTranspose_conjTranspose]
-    have hsum : (∑ i, (Umat * (C₂ i)ᴴ * (star c • Umatᴴ)) * (Umat * τ₂ * Umatᴴ) *
-          (c • Umat * C₂ i * Umatᴴ)) = Umat * (∑ i, (C₂ i)ᴴ * τ₂ * C₂ i) * Umatᴴ := by
+    have hsum : (∑ i, (V * (C₂ i)ᴴ * (star c • Vᴴ)) * (V * τ₂ * Vᴴ) *
+          (c • V * C₂ i * Vᴴ)) = V * (∑ i, (C₂ i)ᴴ * τ₂ * C₂ i) * Vᴴ := by
       rw [Matrix.mul_sum, Matrix.sum_mul]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc,
-        ← Matrix.mul_assoc Umatᴴ Umat, hUHU, Matrix.one_mul]
+        ← Matrix.mul_assoc Vᴴ V, hUHU, Matrix.one_mul]
       rw [hcc, one_smul]
-    have hsum' : (∑ i, Umat * (C₂ i)ᴴ * (star c • Umatᴴ) * (Umat * τ₂ * Umatᴴ) *
-        (c • Umat * C₂ i * Umatᴴ)) = Umat * Kraus.adjointMap C₂ τ₂ * Umatᴴ := by
+    have hsum' : (∑ i, V * (C₂ i)ᴴ * (star c • Vᴴ) * (V * τ₂ * Vᴴ) *
+        (c • V * C₂ i * Vᴴ)) = V * Kraus.adjointMap C₂ τ₂ * Vᴴ := by
       simpa only [Kraus.adjointMap_apply, Matrix.mul_assoc] using hsum
-    simpa only [Matrix.mul_assoc] using hsum'.trans (congrArg (Umat * · * Umatᴴ) h2fix)
+    simpa only [Matrix.mul_assoc] using hsum'.trans (congrArg (V * · * Vᴴ) h2fix)
   · rw [Matrix.trace_mul_cycle, hUHU, Matrix.one_mul, h2tr]
 
 /-- **Strict mixed-transfer spectral contraction for non-equivalent unital normal blocks:**
@@ -315,22 +230,10 @@ theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
   simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
   exact Finset.sum_congr rfl fun σ _ ↦ by rw [Complex.star_def, mul_comm]
 
-private theorem tendsto_mpvState_of_tendsto_tensor {d k : ℕ}
-    {B : ℕ → MPSTensor d k} {b : MPSTensor d k} (hB : Tendsto B atTop (𝓝 b)) (N : ℕ) :
-    Tendsto (fun n ↦ mpvState (B n) N) atTop (𝓝 (mpvState b N)) := by
-  have hcont : Continuous (fun T : MPSTensor d k ↦ mpvState T N) := by
-    refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun σ ↦ ?_)
-    have heval : ∀ l : List (Fin d), Continuous (fun T : MPSTensor d k ↦ Kraus.evalWord T l) := by
-      intro l; induction l with
-      | nil => simpa only [Kraus.evalWord_nil] using continuous_const
-      | cons a tl ih =>
-        have hmul : Continuous (fun T : MPSTensor d k ↦ T a * Kraus.evalWord T tl) :=
-          Continuous.mul (continuous_apply a) ih
-        simpa only [Kraus.evalWord_cons] using hmul
-    exact (continuous_id.matrix_trace).comp (heval (List.ofFn σ))
-  exact hcont.continuousAt.tendsto.comp hB
-
-private theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s → ℕ}
+/-- **Limits of ground tensors.** Let `h_n → h₀` be Hermitian two-site interactions whose ground
+spaces on every ring of `N ≥ 2` sites are spanned by the periodic states of `B_n` and of `A₀`. If a
+block of `B_n` converges to `b`, the periodic states of `b` are ground states of `h₀`. -/
+theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s → ℕ}
     {h : ℕ → MPOTensor.ChainOperator d 2} {h₀ : MPOTensor.ChainOperator d 2}
     (hHerm : ∀ n, (h n).IsHermitian) (hHerm₀ : h₀.IsHermitian)
     (hLim : Tendsto h atTop (𝓝 h₀))
@@ -342,24 +245,19 @@ private theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k :
   have : NeZero N := ⟨by omega⟩
   obtain ⟨E₀, hE₀Spec, hE₀Min, hE₀Range⟩ := hA₀GS N hN
   choose En _ hEnMin hEnRange using fun n ↦ hBGS n N hN
-  have hker := TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian
+  rw [← hE₀Range]
+  refine ManyBody.mem_groundSpace_of_tendsto
     ((Interaction.continuous_hamiltonian_translationInvariant 2 N).continuousAt.tendsto.comp hLim)
     (fun n ↦ Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term (hHerm n)))
     (Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term hHerm₀))
-    hEnMin hE₀Spec hE₀Min (tendsto_mpvState_of_tendsto_tensor (hbLim x) N) fun n ↦ by
-      have hmem : mpvState (B n x) N ∈ ManyBody.groundSpace
-          (Interaction.translationInvariant N (h n)).hamiltonian (En n) := by
-        rw [hEnRange n]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-        ext σ; simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
-      rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-        Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
-      exact ManyBody.mem_groundSpace_iff.mp hmem
-  rw [← hE₀Range, ManyBody.mem_groundSpace_iff]
-  rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-    Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero] at hker
-  exact hker
+    hEnMin hE₀Spec hE₀Min (((continuous_mpvState continuous_id N).tendsto _).comp (hbLim x))
+    fun n ↦ ?_
+  change mpvState (B n x) N ∈
+    ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En n)
+  rw [hEnRange n]
+  exact mpvState_mem_range_blockPeriodicMpvMapES (B n) x N
 
 private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     {B : ℕ → MPSTensor d k} (hBNorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
@@ -595,7 +493,7 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
         (Kraus.IsUnital T → Kraus.IsUnital (cast (congrArg (MPSTensor d) h) T)) := by
       rintro n₁ _ rfl T; exact ⟨id, id⟩
     obtain ⟨ω, U, hω, hU, _⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀Norm y) (hA₀U y) hGP
+      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀U y) hGP
     exact ⟨y, hdim, ω, U, hω, hU⟩
   choose σ hdim ω U hω hU using hMatch
   exact ⟨σ, hdim, ω, U, hω, hU⟩

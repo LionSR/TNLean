@@ -202,6 +202,7 @@ theorem quantumDoubleKLatticePlaquetteTerm_posSemidef (v : TV) :
   intro x
   split_ifs <;> simp
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_corners (v : TV) :
     v ∈ torusPlaquetteRegion v ∧
       (v.1 + 1, v.2) ∈ torusPlaquetteRegion v ∧
@@ -209,6 +210,7 @@ private theorem mem_torusPlaquetteRegion_corners (v : TV) :
       (v.1, v.2 + 1) ∈ torusPlaquetteRegion v := by
   simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support]
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
       w = v ∨ w = (v.1 + 1, v.2) ∨ w = (v.1 + 1, v.2 + 1) ∨ w = (v.1, v.2 + 1) := by
@@ -385,26 +387,28 @@ private theorem bondPermutation_apply_site_eq (e : E) (u : G)
   simp [quantumDoubleKLatticeBondPermutation, quantumDoubleKLatticeGaugePermutation,
     quantumDoubleKLatticeGauge, h]
 
+private theorem bondMatrix_apply (e : E) (u : G)
+    (σ τ : QuantumDoubleKLatticeConfig width height G) :
+    quantumDoubleKLatticeBondMatrix e u σ τ =
+      if quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ then 1 else 0 := by
+  change ((quantumDoubleKLatticeBondPermutation e u)⁻¹.permMatrix ℂ) σ τ = _
+  rw [← map_inv]
+  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
+
 theorem quantumDoubleKLatticeBondMatrix_mem_supportedOperators (e : E) (u : G) :
     quantumDoubleKLatticeBondMatrix (G := G) e u ∈
       ManyBody.supportedOperators (fun _ : TV => G × G × G × G)
         (quantumDoubleKBondSupport e) := by
-  have hentry (σ τ : QuantumDoubleKLatticeConfig width height G) :
-      quantumDoubleKLatticeBondMatrix e u σ τ =
-        if quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ then 1 else 0 := by
-    change ((quantumDoubleKLatticeBondPermutation e u)⁻¹.permMatrix ℂ) σ τ = _
-    rw [← map_inv]
-    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
   rw [ManyBody.mem_supportedOperators_iff]
   refine ⟨fun σ τ ⟨v, hv, hne⟩ => ?_, fun σ τ σ' τ' h1 h2 h3 h4 => ?_⟩
-  · rw [hentry]
+  · rw [bondMatrix_apply]
     have hneq : quantumDoubleKLatticeBondPermutation e u⁻¹ σ ≠ τ := by
       intro heq
       have hv' := congrFun heq v
       rw [bondPermutation_eq_self_of_not_mem e u⁻¹ σ hv] at hv'
       exact hne hv'
     exact ite_eq_right hneq
-  · rw [hentry, hentry]
+  · rw [bondMatrix_apply, bondMatrix_apply]
     have hiff : quantumDoubleKLatticeBondPermutation e u⁻¹ σ = τ ↔
         quantumDoubleKLatticeBondPermutation e u⁻¹ σ' = τ' := by
       constructor <;> intro heq <;> funext v
@@ -430,12 +434,12 @@ theorem quantumDoubleKLatticeBondTerm_mem_supportedOperators (e : E) :
         (quantumDoubleKBondSupport e) :=
   Subalgebra.sub_mem _ (one_mem _) (quantumDoubleKLatticeBondAverage_mem_supportedOperators e)
 
-private theorem right_mem_bondSupport (v : TV) :
-    (v.1 + 1, v.2) ∈ quantumDoubleKBondSupport (torusRightEdge v) := by
-  simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨_, h2⟩ | ⟨h1, _⟩
-  · exact Or.inr h2.symm
-  · exact Or.inl h1.symm
+private theorem mem_bondSupport_right {v w : TV} :
+    w ∈ quantumDoubleKBondSupport (torusRightEdge v) ↔ w = v ∨ w = (v.1 + 1, v.2) := by
+  simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton, torusRightEdge]
+  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [h1, h2]
+  · rw [h1, h2, or_comm]
 
 /-- Coordinate identification of a horizontal bond's two endpoints `{v, v+(1,0)}`
 with the ordered pair `(left, right)`. -/
@@ -444,21 +448,13 @@ def quantumDoubleKHorizontalBondEquiv (v : TV) :
         (quantumDoubleKBondSupport (torusRightEdge v)) ≃
       (G × G × G × G) × (G × G × G × G) where
   toFun σ :=
-    (σ ⟨v, by
-        have hi := torusRightEdge_incident v
-        simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
-        tauto⟩,
-     σ ⟨(v.1 + 1, v.2), by exact right_mem_bondSupport v⟩)
+    (σ ⟨v, by exact mem_bondSupport_right.mpr (.inl rfl)⟩,
+     σ ⟨(v.1 + 1, v.2), by exact mem_bondSupport_right.mpr (.inr rfl)⟩)
   invFun s w := if w.val = v then s.1 else s.2
   left_inv σ := by
     funext ⟨w, hw⟩
     have h1x : (1 : ZMod width) ≠ 0 := one_ne_zero
-    have hmem : w = v ∨ w = (v.1 + 1, v.2) := by
-      simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton] at hw
-      rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · simp only [torusRightEdge, h1, h2] at hw; exact hw
-      · simp only [torusRightEdge, h1, h2] at hw; exact hw.symm
-    rcases hmem with hw' | hw'
+    rcases mem_bondSupport_right.mp hw with hw' | hw'
     · subst hw'; simp
     · subst hw'
       have hne : (v.1 + 1, v.2) ≠ v := fun h => h1x (by simpa using congrArg Prod.fst h)
@@ -486,19 +482,13 @@ theorem quantumDoubleKLatticeBondTerm_right_eq_place (v : TV) :
             (quantumDoubleKBondMatrix (G := G) u)) := by
     ext σ τ
     rw [ManyBody.place_apply]
-    have hL (a b : QuantumDoubleKLatticeConfig width height G) :
-        quantumDoubleKLatticeBondMatrix (G := G) (torusRightEdge v) u a b =
-          if quantumDoubleKLatticeBondPermutation (torusRightEdge v) u⁻¹ a = b then 1 else 0 := by
-      change ((quantumDoubleKLatticeBondPermutation (torusRightEdge v) u)⁻¹.permMatrix ℂ) a b = _
-      rw [← map_inv]
-      simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
     have hR (a b : (G × G × G × G) × (G × G × G × G)) :
         quantumDoubleKBondMatrix (G := G) u a b =
           if quantumDoubleKBondPermutation u⁻¹ a = b then 1 else 0 := by
       change ((quantumDoubleKBondPermutation u)⁻¹.permMatrix ℂ) a b = _
       rw [← map_inv]
       simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-    rw [hL]
+    rw [bondMatrix_apply]
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, hR]
     by_cases hcompl : ∀ w ∉ quantumDoubleKBondSupport (torusRightEdge v), σ w = τ w
     · rw [ite_eq_left hcompl]
@@ -517,14 +507,7 @@ theorem quantumDoubleKLatticeBondTerm_right_eq_place (v : TV) :
         · rintro ⟨hL', hR'⟩
           funext w
           by_cases hw : w ∈ quantumDoubleKBondSupport (torusRightEdge v)
-          · have hmem : w = v ∨ w = (v.1 + 1, v.2) := by
-              simp only [quantumDoubleKBondSupport, Finset.mem_insert,
-                Finset.mem_singleton] at hw
-              rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with
-                ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · simp only [torusRightEdge, h1, h2] at hw; exact hw
-              · simp only [torusRightEdge, h1, h2] at hw; exact hw.symm
-            rcases hmem with hw' | hw'
+          · rcases mem_bondSupport_right.mp hw with hw' | hw'
             · subst w; rw [quantumDoubleKLatticeBondPermutation_right_at_left]; exact hL'
             · subst w; rw [quantumDoubleKLatticeBondPermutation_right_at_right]; exact hR'
           · rw [bondPermutation_eq_self_of_not_mem _ _ _ hw, hcompl w hw]
@@ -592,7 +575,7 @@ theorem quantumDoubleKHamiltonian_eq_sum :
       (∑ v : TV, quantumDoubleKLatticeLocalTerm v) +
         ((∑ v : TV, quantumDoubleKLatticePlaquetteTerm v) +
           ∑ e : E, quantumDoubleKLatticeBondTerm e) := by
-  simp [quantumDoubleKHamiltonian, ManyBody.Interaction.hamiltonian, quantumDoubleKInteraction,
+  simp [quantumDoubleKHamiltonian, ManyBody.LocalInteraction.hamiltonian, quantumDoubleKInteraction,
     Fintype.sum_sum_type]
 
 theorem quantumDoubleKInteraction_isStarProjection (i : QuantumDoubleKTermIndex width height) :
@@ -754,6 +737,52 @@ theorem quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff (e : E)
     exact funext (h u⁻¹)
 
 omit [Fintype G] [DecidableEq G] in
+/-- Invariance under the coherent actions of the bonds in `S` implies invariance under every bond
+color change that is trivial outside `S`. -/
+theorem latticeGauge_eq_of_forall_bondPermutation {S : Set E}
+    {ψ : QuantumDoubleKLatticeConfig width height G → ℂ}
+    (h : ∀ e ∈ S, ∀ u x, ψ (quantumDoubleKLatticeBondPermutation e u x) = ψ x) {u : E → G}
+    (hu : ∀ e ∉ S, u e = 1) (x : QuantumDoubleKLatticeConfig width height G) :
+    ψ (quantumDoubleKLatticeGauge u x) = ψ x := by
+  classical
+  induction hn : (Finset.univ.filter fun e : E => u e ≠ 1).card generalizing u x with
+  | zero =>
+    have hu : u = 1 := by
+      funext e
+      by_contra hne
+      have hmem : e ∈ Finset.univ.filter fun e : E => u e ≠ 1 :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩
+      exact absurd (Finset.card_pos.mpr ⟨e, hmem⟩) (by omega)
+    subst hu
+    simp
+  | succ n ih =>
+    have hpos : (Finset.univ.filter fun e : E => u e ≠ 1).Nonempty :=
+      Finset.card_pos.mp (by omega)
+    obtain ⟨e, he⟩ := hpos
+    have hene : u e ≠ 1 := (Finset.mem_filter.mp he).2
+    have heS : e ∈ S := by_contra fun h => hene (hu e h)
+    let u' : E → G := Function.update u e 1
+    have hmul : u = Pi.mulSingle e (u e) * u' := by
+      funext f
+      by_cases hfe : f = e
+      · subst hfe; simp [u']
+      · simp [u', hfe]
+    have hfilt : (Finset.univ.filter fun f : E => u' f ≠ 1) =
+        (Finset.univ.filter fun f : E => u f ≠ 1).erase e := by
+      ext f
+      by_cases hfe : f = e
+      · subst hfe; simp [u']
+      · simp [u', hfe]
+    have hcard : (Finset.univ.filter fun f : E => u' f ≠ 1).card = n := by
+      rw [hfilt, Finset.card_erase_of_mem he, hn]
+      omega
+    have hu' : ∀ f ∉ S, u' f = 1 := fun f hf => by
+      have hfe : f ≠ e := fun h => hf (h ▸ heS)
+      simp [u', hfe, hu f hf]
+    rw [hmul, quantumDoubleKLatticeGauge_mul]
+    exact (h e heS (u e) (quantumDoubleKLatticeGauge u' x)).trans (ih hu' x hcard)
+
+omit [Fintype G] [DecidableEq G] in
 /-- Invariance under all single-bond coherent actions is equivalent to invariance
 under the full edge-gauge group `E → G`. -/
 theorem forall_latticeGauge_eq_iff_forall_bondPermutation
@@ -761,44 +790,44 @@ theorem forall_latticeGauge_eq_iff_forall_bondPermutation
     (∀ u : E → G, ∀ x, ψ (quantumDoubleKLatticeGauge u x) = ψ x) ↔
       ∀ e : E, ∀ u : G, ∀ x, ψ (quantumDoubleKLatticeBondPermutation e u x) = ψ x := by
   classical
-  constructor
-  · intro h e u x
-    exact h (Pi.mulSingle e u) x
-  · intro h u
-    induction hn : (Finset.univ.filter fun e : E => u e ≠ 1).card generalizing u with
-    | zero =>
-      have hu : u = 1 := by
-        funext e
-        by_contra hne
-        have hmem : e ∈ Finset.univ.filter fun e : E => u e ≠ 1 :=
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩
-        exact absurd (Finset.card_pos.mpr ⟨e, hmem⟩) (by omega)
-      subst hu
-      intro x
-      simp
-    | succ n ih =>
-      have hpos : (Finset.univ.filter fun e : E => u e ≠ 1).Nonempty :=
-        Finset.card_pos.mp (by omega)
-      obtain ⟨e, he⟩ := hpos
-      have hene : u e ≠ 1 := (Finset.mem_filter.mp he).2
-      let u' : E → G := Function.update u e 1
-      have hmul : u = Pi.mulSingle e (u e) * u' := by
-        funext f
-        by_cases hfe : f = e
-        · subst hfe; simp [u']
-        · simp [u', hfe]
-      have hfilt : (Finset.univ.filter fun f : E => u' f ≠ 1) =
-          (Finset.univ.filter fun f : E => u f ≠ 1).erase e := by
-        ext f
-        by_cases hfe : f = e
-        · subst hfe; simp [u']
-        · simp [u', hfe]
-      have hcard : (Finset.univ.filter fun f : E => u' f ≠ 1).card = n := by
-        rw [hfilt, Finset.card_erase_of_mem he, hn]
-        omega
-      intro x
-      rw [hmul, quantumDoubleKLatticeGauge_mul]
-      exact (h e (u e) (quantumDoubleKLatticeGauge u' x)).trans (ih u' hcard x)
+  exact ⟨fun h e u x => h (Pi.mulSingle e u) x, fun h u x =>
+    latticeGauge_eq_of_forall_bondPermutation (S := Set.univ) (fun e _ => h e)
+      (fun e he => (he (Set.mem_univ e)).elim) x⟩
+
+omit [Fact (2 < width)] [Fact (2 < height)] in
+/-- The local term at `v` annihilates the functions that vanish where the local holonomy at `v` is
+not one. -/
+theorem quantumDoubleKLatticeLocalTerm_mulVec_eq_zero_iff (v : TV)
+    (ψ : QuantumDoubleKLatticeConfig width height G → ℂ) :
+    quantumDoubleKLatticeLocalTerm v *ᵥ ψ = 0 ↔
+      ∀ x, quantumDoubleKHolonomy (x v) ≠ 1 → ψ x = 0 := by
+  rw [quantumDoubleKLatticeLocalTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
+    eq_comm, funext_iff]
+  refine forall_congr' fun x => ?_
+  simp only [quantumDoubleKLatticeLocalProjector, Matrix.mulVec_diagonal]
+  split_ifs with hx <;> simp [hx, eq_comm]
+
+omit [Fact (2 < width)] [Fact (2 < height)] in
+/-- The plaquette term at `v` annihilates the functions that vanish where the plaquette holonomy at
+`v` is not one. -/
+theorem quantumDoubleKLatticePlaquetteTerm_mulVec_eq_zero_iff (v : TV)
+    (ψ : QuantumDoubleKLatticeConfig width height G → ℂ) :
+    quantumDoubleKLatticePlaquetteTerm v *ᵥ ψ = 0 ↔
+      ∀ x, quantumDoubleKLatticePlaquetteHolonomy x v ≠ 1 → ψ x = 0 := by
+  rw [quantumDoubleKLatticePlaquetteTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
+    eq_comm, funext_iff]
+  refine forall_congr' fun x => ?_
+  simp only [quantumDoubleKLatticePlaquetteProjector, Matrix.mulVec_diagonal]
+  split_ifs with hx <;> simp [hx, eq_comm]
+
+/-- The bond term at `e` annihilates the functions that are invariant under the coherent action of
+the bond. -/
+theorem quantumDoubleKLatticeBondTerm_mulVec_eq_zero_iff (e : E)
+    (ψ : QuantumDoubleKLatticeConfig width height G → ℂ) :
+    quantumDoubleKLatticeBondTerm e *ᵥ ψ = 0 ↔
+      ∀ u x, ψ (quantumDoubleKLatticeBondPermutation e u x) = ψ x := by
+  rw [quantumDoubleKLatticeBondTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
+    eq_comm, quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff]
 
 /-- Exact characterization of the common kernel of the three-family full-lattice
 quantum-double Hamiltonian: flat support and invariance under all bond color changes.
@@ -811,40 +840,23 @@ theorem mem_ker_quantumDoubleKHamiltonian_iff
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
     ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
       (fun i => quantumDoubleKInteraction_posSemidef i)]
-  have hlocal (v : TV) :
-      quantumDoubleKLatticeLocalTerm v *ᵥ ψ = 0 ↔
-        ∀ x, quantumDoubleKHolonomy (x v) ≠ 1 → ψ x = 0 := by
-    rw [quantumDoubleKLatticeLocalTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
-      eq_comm, funext_iff]
-    refine forall_congr' fun x => ?_
-    simp only [quantumDoubleKLatticeLocalProjector, Matrix.mulVec_diagonal]
-    split_ifs with hx <;> simp [hx, eq_comm]
-  have hplaq (v : TV) :
-      quantumDoubleKLatticePlaquetteTerm v *ᵥ ψ = 0 ↔
-        ∀ x, quantumDoubleKLatticePlaquetteHolonomy x v ≠ 1 → ψ x = 0 := by
-    rw [quantumDoubleKLatticePlaquetteTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
-      eq_comm, funext_iff]
-    refine forall_congr' fun x => ?_
-    simp only [quantumDoubleKLatticePlaquetteProjector, Matrix.mulVec_diagonal]
-    split_ifs with hx <;> simp [hx, eq_comm]
-  have hbond (e : E) :
-      quantumDoubleKLatticeBondTerm e *ᵥ ψ = 0 ↔
-        ∀ u x, ψ (quantumDoubleKLatticeBondPermutation e u x) = ψ x := by
-    rw [quantumDoubleKLatticeBondTerm, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
-      eq_comm, quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff]
   constructor
   · intro h
     refine ⟨fun x hx => ?_, (forall_latticeGauge_eq_iff_forall_bondPermutation ψ).mpr fun e => ?_⟩
     · simp only [IsQuantumDoubleKFlat, not_and_or, not_forall] at hx
       rcases hx with ⟨v, hv⟩ | ⟨v, hv⟩
-      · exact (hlocal v).mp (h (.inl v)) x hv
-      · exact (hplaq v).mp (h (.inr (.inl v))) x hv
-    · exact (hbond e).mp (h (.inr (.inr e)))
+      · exact (quantumDoubleKLatticeLocalTerm_mulVec_eq_zero_iff v ψ).mp (h (.inl v)) x hv
+      · exact (quantumDoubleKLatticePlaquetteTerm_mulVec_eq_zero_iff v ψ).mp
+          (h (.inr (.inl v))) x hv
+    · exact (quantumDoubleKLatticeBondTerm_mulVec_eq_zero_iff e ψ).mp (h (.inr (.inr e)))
   · rintro ⟨hflat, hgauge⟩ i
     rcases i with v | v | e
-    · exact (hlocal v).mpr fun x hv => hflat x fun hf => hv (hf.1 v)
-    · exact (hplaq v).mpr fun x hv => hflat x fun hf => hv (hf.2 v)
-    · exact (hbond e).mpr ((forall_latticeGauge_eq_iff_forall_bondPermutation ψ).mp hgauge e)
+    · exact (quantumDoubleKLatticeLocalTerm_mulVec_eq_zero_iff v ψ).mpr fun x hv =>
+        hflat x fun hf => hv (hf.1 v)
+    · exact (quantumDoubleKLatticePlaquetteTerm_mulVec_eq_zero_iff v ψ).mpr fun x hv =>
+        hflat x fun hf => hv (hf.2 v)
+    · exact (quantumDoubleKLatticeBondTerm_mulVec_eq_zero_iff e ψ).mpr
+        ((forall_latticeGauge_eq_iff_forall_bondPermutation ψ).mp hgauge e)
 
 end Terms
 

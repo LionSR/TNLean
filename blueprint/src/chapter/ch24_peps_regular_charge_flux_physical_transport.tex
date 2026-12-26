@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A_{h(e)},A_{t(e)}}{block, gray}
+    \tndeclare{U}{matrix, red}
+    \tndeclare{D_{f_e}}{matrix, yellow}
+    \tndeclare{A_R,M_R(u,F),\Psi_R(u,F)}{block, gray}
+    \tndeclare[circuit]{L}{op, yellow}
+    \tndefine{\blockwith}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy \\ \wire (0,0), (0,1) \\ b : left, red \wire (1,0), (1,1) : red, heavy \\ : dot, gray \at (x,y) \for x=0..2, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[Diagonal weights in the regular bond contraction]
     \label{thm:peps_regular_weighted_bond_contraction}
     \lean{TNLean.PEPS.graphInsertedBondNetwork_leftRegular_mul_diagonal}
@@ -12,14 +21,17 @@
         \prod_v A_v\bigl((u\eta)_v,\sigma_v\bigr).
     \]
     Here the incident label is $\eta_e$ at the tail and $u_e\eta_e$ at
-    the head. This is an auxiliary coefficient identity for the diagonal
+    the head. With $D_{f_e}=\operatorname{diag}(f_e)$ the contraction along $e$, from its head to its tail, is
+    \begin{tnmath}
+        \[ \tn{ A_{h(e)} : up=\sigma_{h(e)}, left[heavy] & U_{u_e} & D_{f_e} & A_{t(e)} : up=\sigma_{t(e)}, right[heavy] }\,. \]
+    \end{tnmath}
+    These are the diagonal
     charge insertions of \cite{Schuch2010PEPS}, lines 2449--2486 and
-    2569--2581. No expansion of diagonal matrices into group matrices is used.
+    2569--2581.
 \end{lemma}
 \begin{proof}\leanok
-    Summing the independent head labels in the inserted contraction,
-    the regular permutation matrix enforces head $=u_e$ times tail while
-    the diagonal factor retains the weight at that tail label.
+    Summing over the head labels, $U_{u_e}$ enforces head $=u_e$ times tail, and $D_{f_e}$ gives the weight
+    at the tail.
 \end{proof}
 
 \begin{definition}[Weighted canonical contraction and reconstructed labels]
@@ -62,14 +74,10 @@
         =|G|^{-|R|}\sum_{x\in G}
         \mathbf1_{y=xB(k,u)\theta,\ z=x\rho x^{-1}}F(\eta_x).
     \]
-    This is an auxiliary weighted extension of the finite-block
-    calculation, without an assumed coefficient or Gram identity.
 \end{lemma}
 \begin{proof}\leanok
-    The original compatibility equations determine every surviving incident
-    configuration and every vertex translation from the root translation $x$.
-    The existing bijection of surviving terms retains its scalar weight, and
-    constant weight one recovers the unweighted formula.
+    The compatibility equations determine every surviving configuration and vertex translation from the root
+    translation $x$; the weight is retained.
 \end{proof}
 
 \begin{definition}[Weighted open contraction]
@@ -92,15 +100,13 @@
     Constant weight one gives the existing numbered open contraction.
     If the original sites are $G$-injective, their product physical map $A_R$
     satisfies
-    \[
-        A_R M_R(u,F)_{\cdot,\theta}=\Psi_R(u,F;\theta)
-    \]
+    \begin{tnmath}
+        \[ \tn{ A_R : up[heavy], down[heavy] \\ M_R(u,F) : down[heavy]=\theta } = \tn{ \Psi_R(u,F) : up[heavy], down[heavy]=\theta } \]
+    \end{tnmath}
     for every scalar weight and every boundary column.
 \end{lemma}
 \begin{proof}\leanok
-    Interchanging the finite sums and using $A_vP_v=A_v$ at each vertex gives the identity,
-    and numbering group labels by their finite coordinate bijection yields the
-    original unweighted open contraction when $F=1$.
+    Interchange the sums and use $A_vP_v=A_v$ at each vertex.
 \end{proof}
 
 \begin{definition}[Induced coordinate permutations]
@@ -137,7 +143,10 @@
     \uses{def:peps_regular_coordinate_physical_permutation}
     Choose an internal charge edge $e$ and a non-tree flux edge $b$.
     Retain $y,r,z$ and every reference register except
-    $a_e\mapsto z_ba_e$; call this permutation $C_{e,b}$.
+    $a_e\mapsto z_ba_e$; call this permutation $C_{e,b}$:
+    \begin{tnmath}
+        \[ C_{e,b}=\circuit{ |z_b\rangle & \bullet & |z_b\rangle \\ |a_e\rangle & z_b\,\cdot : op, yellow & |z_ba_e\rangle }\,. \]
+    \end{tnmath}
     Its original half-edge permutation is $E^{-1}C_{e,b}E$.
     For bond operators $u$, let
     $K_{u,e,b}=k_{\mathrm{tail}(e)}\rho_bk_{\mathrm{tail}(e)}^{-1}$.
@@ -160,11 +169,8 @@
     parameter $pK_{u,e,b}^{-1}$, retaining $u$, $\chi$ and $\theta$.
 \end{lemma}
 \begin{proof}\leanok
-    On each surviving term, $z_b=x\rho_bx^{-1}$; substituting this equality
-    into $a_e\mapsto z_ba_e$ and canceling adjacent group inverses shifts the parameter.
-    Reference registers translate on the left, while cycle registers are
-    conjugated by the root translation, so the controlled multiplication
-    is translation-equivariant.
+    Substitute $z_b=x\rho_bx^{-1}$ into $a_e\mapsto z_ba_e$. This is equivariant: reference registers
+    translate on the left, cycle registers are conjugated by the root translation.
 \end{proof}
 
 \begin{lemma}[One original-spin unitary for the weighted charge parameter]
@@ -180,15 +186,17 @@
         W_{e,b}\Psi_R(u,F_p;\theta)
         =\Psi_R(u,F_{pK_{u,e,b}^{-1}};\theta).
     \]
+    For six sites with $T$ in thick lines,
+    \begin{tnmath}
+        \[ W_{e,b}\ \underset{\chi(p\eta_e)}{\graph[gap=2]{ \blockwith \\ e : dot, yellow, label=below \at (1.5,0) }}
+            \;=\; \underset{\chi(pK_{u,e,b}^{-1}\eta_e)}{\graph[gap=2]{ \blockwith \\ e : dot, yellow, label=below \at (1.5,0) }}\,. \]
+    \end{tnmath}
     In particular an irreducible character is retained unchanged.
-    This is a chosen finite-block physical realization of the parameter
-    change in \cite{Schuch2010PEPS}, lines 2569--2581. It is not the full
-    geometric charge--flux braid; that scope remains recorded in
+    This realizes on one finite block the parameter change in \cite{Schuch2010PEPS}, lines 2569--2581. The complete
+    charge--flux braid with return measurement is a separate result; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    Local $G$-isometry gives the derived product Gram identity $A_R^\dagger A_R=cP$.
-    Because the native permutation is unitary and commutes with $P$, it has a
-    unitary original-spin implementation, and applying that implementation to the
-    weighted columns recovers the original coefficients.
+    Local $G$-isometry gives $A_R^\dagger A_R=cP$. The native permutation commutes with $P$, so a unitary on
+    the original spins implements it; apply this to the weighted columns.
 \end{proof}

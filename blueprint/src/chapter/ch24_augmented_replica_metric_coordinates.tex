@@ -1,14 +1,14 @@
 \section{Replica metrics in augmented site coordinates}
 
-Write $I=V\sqcup\{C,R\}$ for the site set obtained by adjoining the two
-auxiliary registers $C$ and $R$ to the physical sites $V$, and write
+Write $I=V\sqcup\{C,R\}$ for the physical sites $V$ with two
+auxiliary registers $C$ and $R$, and
 $J=V\sqcup\{\mathrm{false},\mathrm{true}\}$.
 Let $a:I\to J$ fix each site of $V$ and send $C$ to
 $\mathrm{false}$ and $R$ to $\mathrm{true}$.
-Each physical site in $V$ has local dimension $q$ and each auxiliary
-register has dimension $d$. Denote the resulting single-copy configuration
-spaces by $\mathcal X_I$ and $\mathcal X_J$. Relabelling sites along $a$
-induces a bijection $e_0:\mathcal X_I\to\mathcal X_J$ and, on $k$ replicas,
+Each physical site has local dimension $q$ and each auxiliary
+register dimension $d$; the single-copy configuration
+spaces are $\mathcal X_I$ and $\mathcal X_J$. Relabelling sites along $a$
+gives a bijection $e_0:\mathcal X_I\to\mathcal X_J$ and, on $k$ replicas,
 the coordinatewise bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
 
 \begin{lemma}[Subsystem permutations in augmented coordinates]
@@ -19,16 +19,16 @@ the coordinatewise bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
     Let $V$ be a set, let $q,d,k\ge0$ be integers, and let $Q\subseteq I$
     be finite. For $\sigma\in S_k$, write $\rho_Q(\sigma)$ for the
     operator that permutes the $k$ replicas at the sites in $Q$ and fixes
-    all other sites. Then, for every $x\in\mathcal X_I^k$,
-    \begin{align*}
-        e_k\bigl(\rho_Q(\sigma)x\bigr)=\rho_{a(Q)}(\sigma)e_k(x).
-    \end{align*}
+    all other sites. Then the square commutes:
+    \begin{tnmath}
+        \[ \diagram{ \mathcal X_I^k & \mathcal X_J^k \\ \mathcal X_I^k & \mathcal X_J^k \\
+                e_k \wire (1,2), (2,2) \\ e_k \wire (1,1), (2,1) \\
+                \rho_Q(\sigma) : left \wire (1,2), (1,1) \\ \rho_{a(Q)}(\sigma) : right \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    At site $a(i)$ and replica $j$, both sides take the value of $x$
-    at site $i$ and replica $\sigma^{-1}(j)$ when $i\in Q$, and at replica $j$
-    otherwise. Since $a$ is bijective, $i\in Q$ if and only if
-    $a(i)\in a(Q)$, so the two configurations agree at every coordinate.
+    At site $a(i)$ and replica $j$ both paths read $x$ at site $i$, at replica $\sigma^{-1}(j)$ if $i\in Q$ and
+    $j$ otherwise.
 \end{proof}
 
 \begin{lemma}[Replica metrics in augmented coordinates]
@@ -46,13 +46,7 @@ the coordinatewise bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_augmented_subsystem_action}
-    The bijection $e_0$ gives $|\mathcal X_I|=|\mathcal X_J|=N$, so the
-    weights $w_{k,N,t}(\lambda)$ coincide on both spaces. By the subsystem
-    permutation identity, conjugation by $e_k$
-    maps each permutation matrix $\rho_Q(\sigma)$ to
-    $\rho_{a(Q)}(\sigma)$, and therefore maps each Young-symmetrizer
-    projector on $Q$ to the corresponding projector on $a(Q)$. Summing
-    these projectors with the common weights $w_{k,N,t}(\lambda)$ gives
-    the stated equality, which relates the two coordinate conventions in
+    The weights agree, as $|\mathcal X_I|=|\mathcal X_J|=N$, and conjugation by $e_k$ maps each Young-symmetrizer
+    projector on $Q$ to that on $a(Q)$ (Lemma~\ref{thm:al_augmented_subsystem_action}). See
     \cite[Sections~5--8]{OpenAI2026AreaLaw}.
 \end{proof}

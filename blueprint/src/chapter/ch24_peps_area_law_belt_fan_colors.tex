@@ -2,13 +2,15 @@
 \label{sec:area_law_belt_fan_colors}
 
 For each belt-cell fan, the opposing region on each elementary perimeter segment
-determines a binary label, as in \cite[Section~11]{OpenAI2026AreaLaw}. This
-assignment holds for arbitrary pitch residues at each layer and uses no sparsity
-estimate.
+determines a binary label, as in \cite[Section~11]{OpenAI2026AreaLaw}.
+\begin{tntensors}
+    \tndefine{\triangles}[2]{ : face, orange \face (#1,3), (#1+3,3), (#1+1.5,1.5) \\ : face, orange \face (#1,0), (#1+3,0), (#1+1.5,1.5) \\ : face, blue \face (#1+3,0), (#1+3,3), (#1+1.5,1.5) \\
+        : face, #2 \face (#1,0), (#1,3), (#1+1.5,1.5) }
+    \tndefine{\cell}[1]{ \wire (#1,0), (#1+3,3) \\ \wire (#1,3), (#1+3,0) \\ \wire (#1,0), (#1+3,0), (#1+3,3), (#1,3), (#1,0) }
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 172--174,
 % 212--218 and 299--323, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These are local assignment results, not the full two-family proposition.
 
 \begin{definition}[Labels of a belt-cell fan]
     \label{def:area_law_belt_fan_color}
@@ -24,7 +26,7 @@ estimate.
     perimeter segments of the fan by $e_i=[a_i,b_i]$ and their opposing region
     identifiers by $P_{k,z}(i)$. Order the triples $(k,z_1,z_2)$
     lexicographically, and define $c_{k,z}(i)\in\mathbb Z/2\mathbb Z$ by
-    \begin{align}
+    \begin{align*}
         c_{k,z}(i)=
         \begin{cases}
             (k_0-1)+1, & P_{k,z}(i)=\star,                                              \\
@@ -32,9 +34,20 @@ estimate.
             0,         & P_{k,z}(i)=(h,w),\ w\in\mathcal B_h,\ (k,z_1,z_2)<(h,w_1,w_2), \\
             1,         & P_{k,z}(i)=(h,w),\ w\in\mathcal B_h,\ (k,z_1,z_2)>(h,w_1,w_2).
         \end{cases}
-    \end{align}
+    \end{align*}
     When $P_{k,z}(i)=(h,w)$ is a fine cell, $(k,z)\ne(h,w)$, so the last two
     cases are exhaustive.
+    For even $k_0$ and two belt cells $z$, $w=z+(1,0)$
+    of the layer $k_0$ in one horizontal belt, with undivided sides, $z$ beside the dummy tile and
+    a further belt cell to the right of $w$,
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, orange, pale \face (-3,-1.5)..(0,4.5) \\ : face, blue, pale \face (0,3)..(7.5,4.5) \\ : face, blue, pale \face (0,-1.5)..(7.5,0) \\ \triangles{0}{blue} \\ \triangles{3}{orange} \\ : face, orange \face (6,0), (6,3), (7.5,1.5) \\
+            \cell{0} \\ \cell{3} \\ \wire (7.5,3), (6,3), (7.5,1.5), (6,0), (7.5,0) \\
+            1 : text \at (3*x+1.5,1.5+s) \for x=0..1, s=-1,1 \\ 0 : text \at (3*x+2.5,1.5) \for x=0..1 \\ 0 : text \at (.5,1.5) \\ 1 : text \at (3.5,1.5) \\ 1 : text \at (6.5,1.5) \\
+            1 : text \at (-1.5,1.5) \\ 0 : text \at (3.75,3.75) \\ 0 : text \at (3.75,-.75) \\ N_{k_0} : note, left \on (-3,1.5) \\ "primary region" : note, right \on (7.5,3.75) \\ "primary region" : note, right \on (7.5,-.75) \\
+            z : brace, below, pad=0 \on (0,-1.5)..(3,-1.5) \\ w : brace, below, pad=0 \on (3,-1.5)..(6,-1.5) } \]
+    \end{tnmath}
+    The segment between $z$ and $w$ has label $0$ in $z$ and label $1$ in $w$, since $(k_0,z)<(k_0,w)$.
 \end{definition}
 
 \begin{lemma}[Label opposite the dummy tile]
@@ -70,13 +83,9 @@ estimate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_selected_opponent_contact,thm:area_law_unique_elementary_side_opponent,thm:area_law_nonbelt_primary_containment,thm:area_law_primary_pitch_membership,def:area_law_belt_fan_color}
-    Since $z\in\mathcal B_k$ and $w\notin\mathcal B_h$, we have $(k,z)\ne(h,w)$.
-    Two-point contact gives $P_{k,z}(i)=(h,w)$ and
-    $e_i\subseteq\overline{Q_{\ell_h}(w)}\subseteq
-        \overline{D_h\cap I_{a_h,b_h}(J)}$.
-    Because $e_i$ is nonempty, $D_h\cap I_{a_h,b_h}(J)$ is nonempty, so
-    $J\in\mathcal P_h$. The second clause of the label definition gives
-    $c_{k,z}(i)=h+1\ne h$ in $\mathbb Z/2\mathbb Z$.
+    Here $(k,z)\ne(h,w)$, as $z\in\mathcal B_k$ and $w\notin\mathcal B_h$. So $P_{k,z}(i)=(h,w)$ and
+    $\varnothing\ne e_i\subseteq\overline{Q_{\ell_h}(w)}\subseteq\overline{D_h\cap I_{a_h,b_h}(J)}$, hence
+    $J\in\mathcal P_h$. Use the second clause of the label definition.
 \end{proof}
 
 \begin{lemma}[Opposite labels across contacting belt-cell segments]
@@ -91,11 +100,7 @@ estimate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_selected_opponent_contact,thm:area_law_cell_fan_cover,def:area_law_belt_fan_color}
-    Each elementary segment lies in its incident fan triangle and therefore in
-    its own closed fine cell. Consequently $e_i\cap e_j$ gives two-point contact
-    of $e_i$ with $\overline{Q_{\ell_h}(w)}$ and of $e_j$ with
-    $\overline{Q_{\ell_k}(z)}$, so $P_{k,z}(i)=(h,w)$ and $P_{h,w}(j)=(k,z)$.
-    Since $(k,z_1,z_2)\ne(h,w_1,w_2)$, one triple strictly precedes the other
-    lexicographically, and the two segments receive opposite labels in
-    $\{0,1\}$.
+    Each segment lies in its own closed fine cell, so by two-point contact $P_{k,z}(i)=(h,w)$ and
+    $P_{h,w}(j)=(k,z)$. One of $(k,z_1,z_2)\ne(h,w_1,w_2)$ precedes the other lexicographically, so the labels are
+    opposite.
 \end{proof}

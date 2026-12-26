@@ -2,8 +2,7 @@
 \label{sec:area_law_template_cut_boundary}
 
 Let $\Lambda\subset\mathbb Z^2$ be any finite induced domain, $A\subseteq\Lambda$,
-and $Z$ the endpoints of its unordered crossing edges. No connectedness
-assumption is imposed on $\Lambda$ or $A$.
+and $Z$ the endpoints of its unordered crossing edges.
 
 \begin{lemma}[Comparison with the ambient boundary]
     \label{thm:area_law_physical_ambient_boundary}
@@ -17,6 +16,14 @@ assumption is imposed on $\Lambda$ or $A$.
     For any finite ambient set $U$ disjoint from $Z$, inclusion into the
     lattice sends $\partial_\Lambda(A\cap U)$ injectively into $\partial U$.
     In particular, $|\partial_\Lambda(A\cap U)|\le|\partial U|$.
+    Let $\Lambda$ consist of the sites drawn, $A$ of those left of the heavy line, and let $U$ be the $3\times3$ square of lattice points in the blue
+    region. Then $|\partial U|=12$, and $\partial_\Lambda(A\cap U)$ consists of the nine red edges, since the points $(1,3)$ and $(4,4)$ of the lattice
+    are not in $\Lambda$:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ : face, blue, pale \face (1.5,1.5)..(4.5,4.5) \\ \wire (x,1), (x+1,1) : gray \for x=1..7 \\ \wire (x,5), (x+1,5) : gray \for x=1..7 \\ \wire (x,y), (x+1,y) : gray \for x=5..7, y=2..4 \\ \wire (x,y), (x,y+1) : gray \for x=5..8, y=1..4 \\ \wire (1,1), (1,2) : gray \\ \wire (1,4), (1,5) : gray \\ \wire (2,2), (4,2) : gray \\ \wire (2,3), (4,3) : gray \\ \wire (2,4), (3,4) : gray \\ \wire (2,2), (2,4) : gray \\ \wire (3,2), (3,4) : gray \\ \wire (4,2), (4,3) : gray \\
+            \wire (x,1), (x,2) : red, heavy \for x=2..4 \\ \wire (x,4), (x,5) : red, heavy \for x=2..3 \\ \wire (4,y), (5,y) : red, heavy \for y=2..3 \\ \wire (1,2), (2,2) : red, heavy \\ \wire (1,4), (2,4) : red, heavy \\
+            : point, size=.35 \at (x,y) \for x=1..8, y=1..5 \where (x!=1 or y!=3) and (x!=4 or y!=4) \\ \wire (6.5,.4), (6.5,5.6) : heavy } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -52,25 +59,22 @@ assumption is imposed on $\Lambda$ or $A$.
     \uses{thm:area_law_physical_ambient_boundary,thm:area_law_template_dilation_separation,lem:area_law_template_ambient_boundary}
     Let $T$ be a template separated from the cut, with $C_{\rm tpl}\ge24$
     and $D_0\ge1$. For every $0\le j\le s_0$,
-    \begin{align}
+    \begin{align*}
         |\partial_\Lambda(A\cap T_j)|             & \le4n, \\
         |\partial_\Lambda(A\cap T)|               & \le4n, \\
         |\partial_\Lambda(A\cap(T_j\setminus T))| & \le8n.
-    \end{align}
+    \end{align*}
     These are the physical edge estimates in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The preceding separation estimate excludes cut endpoints from $T_j$
-    and its shell. By Lemma~\ref{thm:area_law_physical_ambient_boundary}
-    and Lemma~\ref{lem:area_law_template_ambient_boundary},
-    \begin{align}
+\begin{proof}\leanok
+    By separation no cut endpoint lies in $T_j$ or its shell. By
+    Lemmas~\ref{thm:area_law_physical_ambient_boundary} and~\ref{lem:area_law_template_ambient_boundary},
+    \begin{align*}
         |\partial_\Lambda(A\cap T_j)|             & \le|\partial T_j|\le4n,             \\
         |\partial_\Lambda(A\cap(T_j\setminus T))| & \le|\partial(T_j\setminus T)|\le8n.
-    \end{align}
-    The core is the case $j=0$.
-    The manuscript fixes $D_0>2R+10$, which implies $D_0\ge1$ for $R\ge0$.
+    \end{align*}
+    The core is $j=0$. The manuscript's $D_0>2R+10$ gives $D_0\ge1$.
 \end{proof}
 
 \begin{lemma}[Strict clearance of contained dyadic squares]
@@ -86,29 +90,24 @@ assumption is imposed on $\Lambda$ or $A$.
     \uses{def:area_law_template,def:area_law_lattice_dyadic_square,def:area_law_cell_counts}
     Suppose $\operatorname{dist}_\infty(T,Z)>4D_0s_0$.
     For every $j\ge0$, $p\in T_j$, and $z\in Z$,
-    \begin{align}
+    \begin{align*}
         \|p-z\|_\infty>4D_0s_0-j.
-    \end{align}
+    \end{align*}
     If $D_0\ge1$, $j\le s_0$, and $u\le s_0$, this distance exceeds $D_0u$.
     In particular, if $C_{k,c}\subseteq T_j$ and $2^k\le s_0$, every site
     of $C_{k,c}$ has distance greater than $D_0 2^k$ from every endpoint
     of a physical crossing edge. The square is exactly the product of
     integer intervals
-    \begin{align}
+    \begin{align*}
         [2^kc_1,2^kc_1+2^k-1]\times[2^kc_2,2^kc_2+2^k-1],
-    \end{align}
+    \end{align*}
     each of which has $2^k$ sites. This is the strict-clearance step in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose $q\in T$ with $\|p-q\|_\infty\le j$. The triangle inequality gives
-    $\|p-z\|_\infty\ge\|q-z\|_\infty-j>4D_0s_0-j$.
-    Since $s_0>0$, $D_0\ge1$, and $j\le s_0$, we have
-    $4D_0s_0-j>D_0s_0\ge D_0u$.
-    Both endpoints of every crossing edge belong to $Z$.
-    The integer interval description follows directly from the half-open
-    dyadic square inequalities.
+\begin{proof}\leanok
+    Choose $q\in T$ with $\|p-q\|_\infty\le j$. Then
+    $\|p-z\|_\infty\ge\|q-z\|_\infty-j>4D_0s_0-j$, and $4D_0s_0-j>D_0s_0\ge D_0u$ for $j,u\le s_0$. Endpoints of
+    crossing edges lie in $Z$, and the squares are half-open.
 \end{proof}
 
 \begin{lemma}[Graph neighborhoods separated from a cut]
@@ -121,22 +120,21 @@ assumption is imposed on $\Lambda$ or $A$.
     $T_L=T+[-L,L]^2_{\mathbb Z}$. Suppose
     $\|t-z\|_\infty>L+R$ for every $t\in T$ and every endpoint
     $z$ of a physical crossing edge of $A$. Then
-    \begin{align}
+    \begin{align*}
         N_R^\Lambda(A\cap T_L)\subseteq A\cap T_{L+R}.
-    \end{align}
-    The statement includes empty targets and disconnected domains. This is
-    the cut-exclusion step in the proof of
-    \cite[Theorem~1.1]{OpenAI2026AreaLaw}; separation from the earlier
-    members of a family is a further geometric condition.
+    \end{align*}
+    Each site is a unit square. For a rectangle $T$ (red) of $3\times2$ sites, $L=1$ and $R=2$, the set $T_L$ is red and blue, the sites added by
+    $N_R^\Lambda$ are orange, $T_{L+R}$ is the large rectangle, and the heavy line is the cut:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face (x,y)..(x+1,y+1) \for x=-3..5, y=-3..4 \where max(-1-x,0,x-3)+max(-1-y,0,y-2)<3 and max(-1-x,0,x-3)+max(-1-y,0,y-2)>0 \\ : face, blue \face (x,y)..(x+1,y+1) \for x=-1..3, y=-1..2 \where x<0 or x>2 or y<0 or y>1 \\ : face, red \face (x,y)..(x+1,y+1) \for x=0..2, y=0..1 \\
+            \wire (-3,-3)..(6,5) \\ \wire (7,-3.5), (7,5.5) : heavy \\ A : note, left \on (-3.2,1) \\ "$\Lambda\setminus A$" : note, right \on (7.4,1) \\ L+R : span, below, pad=0 \on (3,-3)..(6,-3) \\ L : span, above, pad=0 \on (-1,5)..(0,5) \\ R : span, above, pad=0 \on (4,5)..(6,5) } \]
+    \end{tnmath}
+    This is the cut-exclusion step in the proof of
+    \cite[Theorem~1.1]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_ambient_rows}
-    Let $x$ be joined to $y\in A\cap T_L$ by a path of length at most $R$.
-    Then $T$ is nonempty. The depth
-    $d(v)=\min_{t\in T}\|v-t\|_\infty$ satisfies $d(y)\le L$ and
-    changes by at most one along each graph edge. Every endpoint of a
-    prefix of the path therefore has depth at most $L+R$.
-    If the path leaves $A$, its first crossing gives a physical cut
-    endpoint of depth at most $L+R$, contrary to the hypothesis.
-    Thus $x\in A$; the depth bound at $x$ gives $x\in T_{L+R}$.
+    The depth $d(v)=\min_{t\in T}\|v-t\|_\infty$ changes by at most one per edge, so on a path of length at most
+    $R$ from $y\in A\cap T_L$ it is at most $L+R$. The path cannot leave $A$, as it would meet a cut endpoint of
+    that depth.
 \end{proof}

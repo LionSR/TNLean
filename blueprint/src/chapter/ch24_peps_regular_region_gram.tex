@@ -1,9 +1,10 @@
 \section{Gram operators of connected regular regions}%
 \label{sec:peps_regular_region_gram}
 
-This section computes the Gram operator of the open tensor of a connected
-region with regular bonds, and introduces coordinates on its bond labels
-adapted to a spanning tree of the region.
+\begin{tntensors}
+    \tndeclare{a_{v},a_{v'}}{mps, gray}
+    \tndefine{\tree}{ \wire (1,1), (4,1) : heavy \\ \wire (x,1), (x,3) : heavy \for x=1..4 }
+\end{tntensors}
 
 \begin{lemma}[Expansion of the Gram matrix of a region]%
     \label{thm:peps_open_region_gram_expansion}
@@ -16,16 +17,17 @@ adapted to a spanning tree of the region.
     For any finite region $R$, the entry $(\mu,\nu)$ of
     $T_R^\dagger T_R$ is the sum over pairs of incident-edge assignments
     with crossing labels $\mu,\nu$ of
-    \begin{align}
+    \begin{align*}
         \prod_{v\in R}\sum_s
         \overline{a_v(\eta|_{E_v};s)}a_v(\theta|_{E_v};s).
-    \end{align}
-    This identity requires no isometry assumption.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Expanding both copies of the region tensor, interchanging the finite
-    sums, and distributing the independent physical sums over the
-    vertices turns each factor into the corresponding site Gram kernel.
+    Only the physical leg joins the two copies of a site; for a region of
+    two sites,
+    \begin{tnmath}
+        \[ (T_R^\dagger T_R)(\mu,\nu)=\tn{ \bar a_{v} : left[heavy]=\mu & \bar a_{v'} : right[heavy]=\mu \\ a_{v} : left[heavy]=\nu & a_{v'} : right[heavy]=\nu }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Synchronization of vertex labels in a connected region]%
@@ -38,19 +40,15 @@ adapted to a spanning tree of the region.
     $q_u=q_v$ at the two endpoints of every internal edge of $R$.
 \end{lemma}
 \begin{proof}\leanok
-    Equality along every internal edge propagates along paths in the
-    connected induced graph on $R$; conversely, any constant labelling
-    agrees at the endpoints of every internal edge.
+    Equality propagates along paths in the connected induced graph.
 \end{proof}
 
 \begin{lemma}[Counting free internal regular bonds]%
     \label{thm:peps_region_internal_bond_count}
     \lean{TNLean.PEPS.sum_boundaryRestriction_eq_card,
         TNLean.PEPS.sum_translated_boundaryRestriction_eq_card,
-        TNLean.PEPS.sum_boundaryRestriction_translations_eq_card,
         TNLean.PEPS.regionInternalEdgeEquiv,
-        TNLean.PEPS.card_regionIncident_not_boundary,
-        TNLean.PEPS.sum_regionBoundary_translations_eq_card}
+        TNLean.PEPS.card_regionIncident_not_boundary}
     \leanok
     Fix the crossing configurations $\mu,\nu$ and a simultaneous
     translation $g$. Pairs of incident configurations satisfying
@@ -59,10 +57,8 @@ adapted to a spanning tree of the region.
     the number of edges with both endpoints in $R$.
 \end{lemma}
 \begin{proof}\leanok
-    The second configuration has one free label on each internal
-    edge, and fixes the first configuration by translation.
-    An incident edge that is not a crossing edge has both endpoints
-    in $R$, which identifies these free indices with the internal bonds.
+    The second configuration has one free label on each edge that does not cross, that is, on each internal
+    edge, and determines the first.
 \end{proof}
 
 \begin{lemma}[Gram operator of a connected regular region]%
@@ -75,11 +71,11 @@ adapted to a spanning tree of the region.
     and $I_R$ internal edges. Suppose the local Gram kernels are
     $A_v^\dagger A_v=c_vP_v$. For unnormalized regular bonds and
     no inserted bond operators, the open-region tensor satisfies
-    \begin{align}
+    \begin{align*}
         T_R^\dagger T_R=\kappa_R P_{\partial R},\qquad
         \kappa_R=\left(\prod_{v\in R}c_v\right)
         \frac{|G|^{I_R+1}}{|G|^{V_R}}.
-    \end{align}
+    \end{align*}
     The boundary may be empty. In particular, positive local Gram
     factors give an isometry on the invariant boundary space after
     dividing by $\sqrt{\kappa_R}$, also when the region contains cycles.
@@ -88,12 +84,8 @@ adapted to a spanning tree of the region.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_gram,thm:peps_regular_twisted_region_cross_gram}
-    Specialize the twisted connected-region cross-Gram formula
-    (Lemma~\ref{thm:peps_regular_twisted_region_cross_gram}) to trivial bond
-    insertions $u=w\equiv 1$ on $\Delta=\Gamma$. Every $x\in G$ intertwines the
-    identity bonds, so the weighted boundary translation sum equals
-    $|G|P_{\partial R}$, canceling the factor $|G|^{-1}$ in front of
-    $\kappa_R$.
+    In Lemma~\ref{thm:peps_regular_twisted_region_cross_gram} take $u=w\equiv1$ and $\Delta=\Gamma$. Every
+    $x\in G$ intertwines, so the translation sum is $|G|P_{\partial R}$.
 \end{proof}
 
 \begin{lemma}[Cycle exponent of a connected region]%
@@ -109,18 +101,15 @@ adapted to a spanning tree of the region.
     \leanok
     \uses{thm:peps_connected_regular_region_gram}
     In a nonempty connected region, $V_R\leq I_R+1$. Thus
-    \begin{align}
+    \begin{align*}
         \frac{|G|^{I_R+1}}{|G|^{V_R}}
         =|G|^{I_R+1-V_R}.
-    \end{align}
+    \end{align*}
     The exponent is the cycle rank. For a tree it vanishes, so that
     the region Gram factor is just the product of the local factors.
 \end{lemma}
 \begin{proof}\leanok
-    The internal edges are exactly the edges of the induced graph.
-    A connected graph with $V_R$ vertices has at least $V_R-1$ edges,
-    with equality for a tree. Since $|G|\ne0$, subtracting these
-    nonnegative exponents gives the ratio identity.
+    A connected graph with $V_R$ vertices has at least $V_R-1$ edges, with equality for a tree.
 \end{proof}
 
 \begin{lemma}[Physical implementation of a supported canonical unitary]%
@@ -137,24 +126,18 @@ adapted to a spanning tree of the region.
     isometry alone. If a unitary $U$ on the canonical half-edge coordinate space
     satisfies $UP=PU$, then there is a unitary $W$ on the original
     physical region satisfying
-    \begin{align}
+    \begin{align*}
         WT & =TU.
-    \end{align}
-    No surjectivity of the site maps is required. This auxiliary
-    form of physical accessibility extends the operation to any unused
-    physical directions; compare \cite[Lemma~6.3 and \S6.2]{Schuch2010PEPS}.
+    \end{align*}
+    Compare \cite[Lemma~6.3 and \S6.2]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_gram}
-    Local isometry gives $A_v^\dagger A_v=c_vP_v$, with $c_v>0$.
-    Products and adjoints of the product physical maps are computed
-    site by site, so $T^\dagger T=cP$, where $c=\prod_{v\in R}c_v$.
-    Hence
-    \begin{align}
-        (TU)^\dagger(TU) & =cU^\dagger PU=cP=T^\dagger T.
-    \end{align}
-    Equal Gram matrices define an isometry between the two ranges,
-    which extends to a unitary on the finite-dimensional physical space.
+    Local isometry gives $A_v^\dagger A_v=c_vP_v$ with $c_v>0$; put $c=\prod_vc_v$. Then
+    \begin{align*}
+        (TU)^\dagger(TU) & =cU^\dagger PU=cP=T^\dagger T,
+    \end{align*}
+    so $Tx\mapsto TUx$ is isometric on the range of $T$ and extends to a unitary $W$.
 \end{proof}
 
 \begin{definition}[Spanning-tree coordinates for regular half-edge labels]%
@@ -203,29 +186,18 @@ adapted to a spanning tree of the region.
 \end{definition}
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_cycle_exponent}
-    If two normalized vertex labellings have the same tree gradient,
-    their relative label $r_v^{-1}s_v$ is constant along every tree edge.
-    Connectedness and the root normalization give $r=s$. A tree has
-    $|R|-1$ edges, so the domain and codomain of the gradient each have
-    $|G|^{|R|-1}$ elements. Its injectivity therefore gives bijectivity.
+    If $r$ and $s$ have the same tree gradient, $r_v^{-1}s_v$ is constant along tree edges, so $r=s$ by the
+    root normalization. Domain and codomain both have $|G|^{|R|-1}$ elements.
 
-    From $\alpha$, recovering $r$ via the tree ratios
-    $\alpha_{v,e}\alpha_{u,e}^{-1}$ and setting
-    $y_e=r_v^{-1}\alpha_{v,e}$ on the boundary,
-    $a_e=r_u^{-1}\alpha_{u,e}$ on each internal edge, and
-    $z_e=r_v^{-1}\alpha_{v,e}a_e^{-1}$ outside the tree
-    recovers every original label upon substitution into
+    The tree ratios $\alpha_{v,e}\alpha_{u,e}^{-1}=r_vr_u^{-1}$ determine $r$, and then
+    $y_e=r_v^{-1}\alpha_{v,e}$, $a_e=r_u^{-1}\alpha_{u,e}$ and $z_e=r_v^{-1}\alpha_{v,e}a_e^{-1}$ invert
     (\ref{eq:peps_region_boundary_coordinates})--(\ref{eq:peps_region_internal_coordinates}).
-    Conversely, the reconstructed tree
-    ratios equal $r_vr_u^{-1}$, so uniqueness recovers $r$, and then
-    the same formulas recover $y$, $a$, and $z$.
 \end{proof}
 
 \begin{lemma}[Canonical regular block in spanning-tree coordinates]%
     \label{thm:peps_regular_region_projector_coordinates}
     \lean{TNLean.PEPS.regularRegionCoordinates_rootLabels_of_tree_compatibility,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix_coordinates,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix_exists_normalized_ancilla}
+        TNLean.PEPS.regularProjectorOpenRegionMatrix_coordinates}
     \leanok
     \uses{def:peps_regular_region_coordinates}
     Let $R$ have a spanning tree $T$ rooted at $o$, and let every local
@@ -239,32 +211,15 @@ adapted to a spanning tree of the region.
         \mathbf 1_{\{z=1\}}.
         \label{eq:peps_region_projector_coordinates}
     \end{align}
-    No nonempty-boundary assumption is required.
-
-    Let $N$ be the number of pairs $(a,r)$, with $r_o=1$, and put
-    $\phi(a,r,z)=N^{-1/2}\mathbf 1_{\{z=1\}}$. In the coefficient form of the regular blocking construction
-    of \cite[\S6.2--6.3]{Schuch2010PEPS}, $\|\phi\|^2=1$,
-    and (\ref{eq:peps_region_projector_coordinates}) factors as
-    $\gamma P_{\partial R}(y,\theta)\phi(a,r,z)$, where
-    $\gamma=|G|^{1-|R|}\sqrt N>0$.
+    The boundary may be empty. This is the regular
+    blocking construction of \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_open_region_projector}
-    Expanding the original internal-bond contraction into a sum over bond
-    labels $\eta$ and vertex translations $q$ gives
-    $r_ua_e=q_u\eta_e$ and $r_va_e=q_v\eta_e$ on each tree edge
-    $e=(u,v)$ by compatibility.
-    Thus $q_vq_u^{-1}=r_vr_u^{-1}$. The uniqueness of rooted tree
-    gradients gives $q_v=r_vx$, where $x=q_o$; this conclusion already
-    follows from compatibility on the tree alone.
-
-    Compatibility on the remaining internal edges forces $z_e=1$.
-    The bond labels are then uniquely determined by $x$, and boundary
-    compatibility is precisely $y=x\theta$. Consequently the coefficient
-    is $|G|^{-|R|}\sum_x\mathbf 1_{\{y=x\theta,\ z=1\}}$,
-    which is (\ref{eq:peps_region_projector_coordinates}). There are
-    exactly $N$ nonzero ancillary coefficients, each of modulus
-    $N^{-1/2}$, proving the stated normalization.
+    Expand over bond labels $\eta$ and vertex translations $q$. On a tree edge $e=(u,v)$ compatibility reads
+    $r_ua_e=q_u\eta_e$ and $r_va_e=q_v\eta_e$, so $q_vq_u^{-1}=r_vr_u^{-1}$ and $q_v=r_vx$ with $x=q_o$. On the
+    other internal edges it forces $z_e=1$, and on the boundary $y=x\theta$. The coefficient is
+    $|G|^{-|R|}\sum_x\mathbf 1_{\{y=x\theta,\ z=1\}}$.
 \end{proof}
 
 \begin{lemma}[Isometry of a connected regular block]%
@@ -277,10 +232,10 @@ adapted to a spanning tree of the region.
     connected graph. The open-region map $T_R$ is $G$-isometric for
     simultaneous regular translation on the crossing bonds. Its derived
     positive factor is
-    \begin{align}
+    \begin{align*}
         c_R=\left(\prod_{v\in R}c_v\right)
         |G|^{I_R+1-|R|},
-    \end{align}
+    \end{align*}
     where $I_R$ is the number of internal edges. This includes blocks with
     internal cycles and blocks with no crossing bonds. It is the
     finite-region form of the stability and blocking argument in
@@ -289,12 +244,9 @@ adapted to a spanning tree of the region.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_open_region_projector}
-    Translating all virtual labels in the contraction proves boundary
-    invariance. The proved connected-region Gram formula gives
-    $T_R^\dagger T_R=c_R\Pi_{\partial R}$ with $c_R>0$.
-    Dividing the adjoint by $c_R$ gives a left inverse on the invariant
-    boundary space. The same identity gives the required inner-product
-    identity there.
+    Translating all virtual labels gives boundary invariance. By
+    Lemma~\ref{thm:peps_connected_regular_region_gram}, $T_R^\dagger T_R=c_R\Pi_{\partial R}$ with $c_R>0$,
+    so $c_R^{-1}T_R^\dagger$ is a left inverse on the invariant space.
 \end{proof}
 
 \begin{lemma}[Injectivity of a connected regular block]%
@@ -306,23 +258,14 @@ adapted to a spanning tree of the region.
     are $G$-injective for the simultaneous regular action on their
     incident legs. Then the open tensor of $R$ is $G$-injective
     for the simultaneous regular action on its crossing legs.
-    Internal cycles and an empty boundary are allowed.
-    This is the regular-representation connected-region consequence of
-    \cite[Lemma~5.2 and the following observation]{Schuch2010PEPS};
-    the argument does not assume local isometry.
+    Internal cycles and an empty boundary are allowed. See
+    \cite[Lemma~5.2 and the following observation]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_projector_coordinates,thm:peps_regular_open_region_accessibility}
-    Applying the product of the local inverses to the open tensor yields
-    its canonical averaging-projector contraction.
-    Choosing a spanning tree and a root, in the coordinates of
-    Lemma~\ref{thm:peps_regular_region_projector_coordinates} the row
-    with identity reference, normalized vertex, and residual cycle labels
-    is $|G|^{1-|R|}\Pi_{\partial R}$. This scalar is nonzero, and
-    $\Pi_{\partial R}$ fixes every invariant boundary vector. Thus a
-    vanishing physical output implies a vanishing invariant input.
-    Boundary invariance follows by translating every internal label
-    in the contraction.
+    The local inverses turn the open tensor into its averaging-projector contraction. In the coordinates of
+    Lemma~\ref{thm:peps_regular_region_projector_coordinates}, its row with identity reference, vertex and
+    cycle labels is $|G|^{1-|R|}\Pi_{\partial R}$, which is injective on invariant vectors.
 \end{proof}
 
 \begin{lemma}[Removing bond operators on a spanning tree]%
@@ -349,7 +292,13 @@ adapted to a spanning tree of the region.
     edge $e=(s,t)$. There is a unique vertex gauge $k$ with $k_o=1$
     and $k_tk_s^{-1}=u_e$ on $T$. The internal residual operators
     $\omega_e=k_t^{-1}u_ek_s$ therefore equal the identity on $T$;
-    their values on the remaining internal edges are unrestricted.
+    their values on the remaining internal edges are unrestricted. With the
+    tree in thick lines, the root red, and $u_e$ before and $\omega_e$ after on the points,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ : site, dot, gray, label=none \for x=1..4, y=1..3 \\ : site, dot, red, label=none \at (1,1) \\ \tree \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..3, y=1..3 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..4, y=1..2 }
+            \quad\longrightarrow\quad
+            \tn[lattice, gap=1.3]{ : site, dot, gray, label=none \for x=1..4, y=1..3 \\ : site, dot, red, label=none \at (1,1) \\ \tree \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..3, y=2..3 } \]
+    \end{tnmath}
 
     Internal references and physical half-edge labels transform by the invertible
     shifts $\eta'_e=k_s^{-1}\eta_e$ and
@@ -372,20 +321,11 @@ adapted to a spanning tree of the region.
     tail label unchanged, then
     $D_{\widetilde u}(\widetilde\eta)_{v,e}
         =K_v^{-1}D_u(\eta)_{v,e}$.
-    These are group-coordinate identities associated with the reversible
-    regular blocking operations in \cite[\S6.2--6.3]{Schuch2010PEPS}.
+    See \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_regular_region_coordinates,def:peps_regular_twisted_region}
-    Inverting the tree-gradient bijection at $(u_e)_{e\in T}$ yields
-    the normalized $k$, so on a tree edge
-    $k_t^{-1}u_ek_s=k_t^{-1}(k_tk_s^{-1})k_s=1$.
-    The reference identity follows from
-    $(k_t^{-1}u_ek_s)(k_s^{-1}\eta_e)=k_t^{-1}u_e\eta_e$.
-    Each map is multiplication by a fixed group element at each
-    coordinate, hence is reversible. At a head endpoint the native
-    twisted-label identity is
-    $(K_t^{-1}u_eK_s)(K_s^{-1}\eta_{t,e})
-        =K_t^{-1}u_e\eta_{t,e}$;
-    at a tail endpoint both expressions are $K_s^{-1}\eta_{s,e}$.
+    The tree-gradient bijection at $(u_e)_{e\in T}$ gives $k$. The shifts multiply by fixed group elements. At
+    a head, $(K_t^{-1}u_eK_s)(K_s^{-1}\eta_{t,e})=K_t^{-1}u_e\eta_{t,e}$, and at a tail both sides are
+    $K_s^{-1}\eta_{s,e}$.
 \end{proof}

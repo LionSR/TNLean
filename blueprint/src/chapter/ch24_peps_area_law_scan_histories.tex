@@ -7,6 +7,20 @@ $d(x)=\min_{t\in T}\|x-t\|_\infty$ and $T_j=T+[-j,j]^2_{\mathbb Z}$, with
 $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \cite[Section~9, moving partitions]{OpenAI2026AreaLaw}.
 
+\begin{tntensors}
+    \tndefine{\collar}[4]{ : face, red \face (0,#1)..(1,#1+1) \\ : face, gray \face (1,#1)..(#2,#1+1) \\
+        : face, violet \face (#2,#1)..(#3,#1+1) \\ : face, blue \face (#3,#1)..(17,#1+1) \\
+        X : text \at (.5,#1+.5) \\ U : text \at ((1+#2)/2,#1+.5) \\ Y : text \at ((#2+#3)/2,#1+.5) \\ V : text \at ((#3+17)/2,#1+.5) \\
+        j_P : arrow, above \on (#2,#1+1.4)..(#2+1,#1+1.4) \\ -j_F : arrow, above \on (#3,#1+1.4)..(#3-1,#1+1.4) \\
+        r_0+D : brace, below, pad=0 \on (#2-1,#1)..(#2+1,#1) \\ r_0+D : brace, below, pad=0 \on (#3-1,#1)..(#3+1,#1) \\
+        "band $#4$" : text \at (-2,#1+.5) }
+    \tndefine{\parts}[4]{ : face, gray \face (0,#1)..(#2,#1+1) \\
+        : face, violet \face (#2,#1)..(#3,#1+1) \\ : face, blue \face (#3,#1)..(17,#1+1) \\
+        P_0 : text \at (2.2,#1+.5) \\ Y : text \at ((#2+#3)/2,#1+.5) \\ V : text \at ((#3+17)/2,#1+.5) \\ "band $#4$" : text \at (-2,#1+.5) }
+    \tndefine{\rows}{ : face, gray \face (1,0)..(3,4) \\ : face, gray \face (3,1)..(4,4) \\ : face, violet \face (3,0)..(4,1) \\
+        : face, violet \face (4,0)..(7,4) \\ : face, violet \face (7,0)..(8,2) \\ : face, blue \face (7,2)..(8,4) \\ : face, blue \face (8,0)..(9,4) }
+    \tndefine{\slots}[1]{ \wire (x,0), (x,4) : gray \for x=#1..9 \\ \wire (#1,y), (9,y) : gray \for y=0..4 }
+\end{tntensors}
 \begin{definition}[Physical partitions and padded fill slots]
     \label{def:al_scan_physical_partition}
     \lean{TNLean.PEPS.AreaLaw.Scan.PhysicalPartition,
@@ -27,11 +41,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     A physical partition $(P_0,Y,V)$ of $\Lambda$ into near, middle, and far
     sides starts at cutoffs $u<v$ with
-    \begin{align}
+    \begin{align*}
         P_0 & =\{x\in A:d(x)\le u\},                      &
         V   & =(\Lambda\setminus A)\cup\{x\in A:d(x)>v\}, &
-        Y   & =\Lambda\setminus(P_0\cup V). \notag
-    \end{align}
+        Y   & =\Lambda\setminus(P_0\cup V).
+    \end{align*}
     Order each positive-depth row once and pad it to $n$ slots (entries outside
     $A$ or absent are blank); the far side visits rows in decreasing depth.
     Fills alternate near and far starting near: after $k$ fills,
@@ -44,7 +58,15 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \end{align}
     Moving $B\subseteq\Lambda$ to receiving side $S\in\{P_0,V\}$ transfers
     $B\cap Y$ to $S$; a charge moves $B\cap Y$ to $S$ only if $B\cap S\ne\varnothing$
-    and $B\cap Y\ne\varnothing$.
+    and $B\cap Y\ne\varnothing$. With $u=2$, $v=7$, $n=4$, the $n$ slots of a row in a column and $d$ to the right,
+    five fills ($t_P=3$, $t_F=2$) and then a charge of $B$ to $P_0$ give
+    \begin{tnmath}
+        \[ \graph{ \rows \\ \slots{1} \\ B \wire (4,1), (5,1), (5,2), (6,2), (6,3), (5,3), (5,4), (4,4), (4,3), (3,3), (3,2), (4,2), (4,1) : red, heavy \\
+            P_0 : text \at (2,4.6) \\ Y : text \at (6.5,.5) \\ V : text \at (8.5,4.6) \\
+            j_P : arrow, below \on (3,-.4)..(4,-.4) \\ -j_F : arrow, below \on (8,-.4)..(7,-.4) }
+        \xrightarrow{\ B\to P_0\ } \graph{ \rows \\ : face, gray \face (4,1)..(5,4) \\ : face, gray \face (5,2)..(6,3) \\ \slots{1} \\
+            d : arrow, below \on (1,-.4)..(9,-.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Consumed slots and the middle region]
@@ -73,9 +95,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $-d(x)\ge j_F$ in~(\ref{eq:al_scan_nominal_fronts}).
 \end{lemma}
 \begin{proof}\leanok
-    By Definition~\ref{def:al_scan_physical_partition}, each completed row has
-    at most $n$ sites, so all its sites occupy consumed slots (near slot $t$ at
-    fill $2t$, far slot $t$ at fill $2t+1$) and leave $Y$.
+    A completed row has $\le n$ sites (Definition~\ref{def:al_scan_physical_partition}), all in consumed slots (near slot
+    $t$ at fill $2t$, far slot $t$ at fill $2t+1$), so outside $Y$.
 \end{proof}
 
 \begin{definition}[Finite histories and their physical partitions]
@@ -102,6 +123,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_physical_partition}
     For each band $0\le g<K$, choose an independent uniform offset
     $r_g\in\{0,\ldots,m-1\}$ with cutoffs $u_g=8gm+m+r_g$ and $v_g=8gm+5m+r_g$.
+    For $K=3$ the initial middle regions are
+    \begin{tnmath}
+        \[ \graph[gap=.95]{ : face, gray \face (0,0)..(24.6,1) \\ : face, violet \face p..p+(4,1) \for p={(1.4,0),(9.6,0),(17.1,0)} \\
+            Y_0 : text \at (3.4,.5) \\ Y_1 : text \at (11.6,.5) \\ Y_2 : text \at (19.1,.5) \\ \wire (8*g,-.4), (8*g,1.4) : gray \for g=1..3 \\
+            u_0 : span, above, pad=0 \on (0,1.6)..(1.4,1.6) \\ 4m : span, above, pad=0 \on (1.4,1.6)..(5.4,1.6) \\ u_1-8m : span, above, pad=0 \on (8,1.6)..(9.6,1.6) \\ 4m : span, above, pad=0 \on (9.6,1.6)..(13.6,1.6) \\
+            8m : span, below, pad=0 \on (0,-.7)..(8,-.7) \\ 8m : span, below, pad=0 \on (8,-.7)..(16,-.7) \\ 8m : span, below, pad=0 \on (16,-.7)..(24,-.7) \\ \wire (0,-2.6), (25.6,-2.6) : ->, start=0, end=d } \]
+    \end{tnmath}
     Each charge chooses, independently per band, a uniform side and a uniform
     slot in $\{0,\ldots,M-1\}$. A history $h$ of $k$ fill--charge pairs has
     weight $w_h=m^{-K}(2M)^{-Kk}$, and each single-step charge choice $c$ has
@@ -109,10 +137,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Definition~\ref{def:al_scan_physical_partition} and then the chosen charge
     (moving the graph $r_0$-ball of a nonblank slot, or nothing if blank).
 
-    The figure shows the nominal partitions of $A$ in two consecutive bands
-    with $X=A\cap T$, $U=P_0\setminus X$, fill directions at the fronts, and
-    oriented charge intervals $[j-r_0,j+D]$.
-    \input{figures/al_scan_actual_histories}
+    The nominal partitions of $A$ in two consecutive bands, with $X=A\cap T$ and $U=P_0\setminus X$;
+    arrows are the directions of the fills at the fronts, braces the oriented charge intervals $[j-r_0,j+D]$:
+    \begin{tnmath}
+        \[ \graph{ \collar{4}{4}{10}{g} \\ \collar{0}{10}{16}{g+1} \\ \wire (0,-2.2), (17.6,-2.2) : ->, start=0, end=d } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Normalized classical histories and deterministic fronts]
@@ -167,13 +196,16 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $|\{x\in A:d(x)=d\}|\le|T_d\setminus T_{d-1}|$, and
     $|d(x)-d(y)|\le d_\Lambda(x,y)$. Let $Z$ be the set of endpoints of edges
     crossing $A$ in $\Lambda$. If $\operatorname{dist}_\infty(T,Z)>2L+10r_0$,
-    every $d_\Lambda$-ball of radius $r_0$ meeting $A\cap T_L$ lies in $A$.
-\end{lemma}
+    every $d_\Lambda$-ball of radius $r_0$ meeting $A\cap T_L$ lies in $A$:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face (-2,-2)..(6,5) \\ : face, red \face (0,0)..(4,3) \\ : face, violet \face (5.6,3), (6.2,3.6), (6.8,3), (6.2,2.4) \\ \wire (14.5,-2.4), (14.5,5.4) : heavy \\ : point, size=.25 \at (6.2,3) \\
+            T : text \at (2,1.5) \\ T_L : text \at (-1,4) \\ B : text \at (7.4,3.2) \\ A : text \at (11,4) \\ "$\Lambda\setminus A$" : text \at (16.5,4) \\
+            L : arrow, <->, above \on (4,1.5)..(6,1.5) \\ {>2L+10r_0} : arrow, <->, below \on (4.1,.4)..(14.4,.4) } \]
+    \end{tnmath}
+    \end{lemma}
 \begin{proof}\leanok
-    Each lattice step changes $d(\cdot)$ by at most $1$, giving
-    $|d(x)-d(y)|\le d_\Lambda(x,y)$. A radius-$r_0$ ball meeting $A\cap T_L$
-    and leaving $A$ crosses an edge with an endpoint in $Z$ at depth at most
-    $L+2r_0$, contradicting $\operatorname{dist}_\infty(T,Z)>2L+10r_0$.
+    A lattice step changes $d(\cdot)$ by at most $1$. A radius-$r_0$ ball that meets $A\cap T_L$ and leaves $A$ crosses an
+    edge with an endpoint in $Z$ at depth $\le L+2r_0$, although $\operatorname{dist}_\infty(T,Z)>2L+10r_0$.
 \end{proof}
 
 \begin{lemma}[Uniform labelled charge capacity]
@@ -200,18 +232,16 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories,thm:al_scan_ambient_rows}
     Suppose $n,m\ge2$, $D\ge1$, $r_0\le D$, $4D\le m$, $8Km\le L$, at most
     $nm$ fills are consumed, $|T_d\setminus T_{d-1}|\le n$ for $1\le d\le L$,
-    and at most $\mu$ labels share any anchor. Then each charge interval
+    and at most $\mu$ labels share any anchor. Each charge interval
     $[j-r_0,j+D]$ has unsigned depths in $[1,L]$ and contains at most
     $(D+r_0+1)n\mu\le3\mu nD$ labels. For $C_1\ge3\mu$, padding to
     $M=\lceil C_1nD\rceil$ assigns each candidate label a unique slot, and if
     $C_1>0$, then $M\le(C_1+1)nD$ and $1/(2M)\ge[2(C_1+1)nD]^{-1}$.
 \end{lemma}
 \begin{proof}\leanok
-    Either front in~(\ref{eq:al_scan_nominal_fronts}) advances at most $m$
-    rows, so $4D\le m$ and $8Km\le L$ keep $[j-r_0,j+D]$ inside $[1,L]$.
-    Summing row sizes via Lemma~\ref{thm:al_scan_ambient_rows} and anchor
-    fibers gives at most $(D+r_0+1)n\mu\le3\mu nD\le M$ labels, and
-    $\lceil C_1nD\rceil\le C_1nD+1\le(C_1+1)nD$.
+    Each front~(\ref{eq:al_scan_nominal_fronts}) advances at most $m$ rows, so $4D\le m$ and $8Km\le L$ give
+    $[j-r_0,j+D]\subseteq[1,L]$. By Lemma~\ref{thm:al_scan_ambient_rows} there are at most
+    $(D+r_0+1)n\mu\le3\mu nD\le M$ labels, and $\lceil C_1nD\rceil\le C_1nD+1\le(C_1+1)nD$.
 \end{proof}
 
 \begin{lemma}[Ball sampling on a good history]
@@ -220,7 +250,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_split_anchor_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.existsUnique_selected_of_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.selected_split_sampling,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_depth_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_split_sampling_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_history_weights,thm:al_scan_ambient_rows,thm:al_scan_charge_capacity}
@@ -240,14 +269,26 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Lemma~\ref{thm:al_scan_charge_capacity}.
 \end{proof}
 
+\begin{lemma}[Compact containment outside the far side]
+    \label{thm:al_scan_nonfar_compact}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncationSet,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.mem_truncationSet}
+    \leanok
+    \uses{def:al_scan_actual_histories}
+    If $8Km\le L$, then $V^c\subseteq S_0=\{x\in A:d(x)\le L\}$ at every
+    completed and pre-charge status.
+\end{lemma}
+\begin{proof}\leanok
+    Initial far assignments persist by Lemma~\ref{thm:al_scan_consumed_slots},
+    and every other site lies in $A$ with depth $\le 8gm+5m+r\le 8Km\le L$.
+\end{proof}
+
 \begin{lemma}[Sampling of truncated designated supports]
     \label{thm:al_scan_designated_sampling}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.middle_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_split,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_eq_ball,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_designated_split_sampling_planeDomainGraph}
     \leanok
-    \uses{thm:al_crossing_budget,thm:al_scan_good_ball_sampling}
+    \uses{thm:al_crossing_budget,thm:al_scan_good_ball_sampling,thm:al_scan_nonfar_compact}
     Set $S_0=A\cap T_L$ and retain the hypotheses of
     Lemma~\ref{thm:al_scan_good_ball_sampling}. Every truncated designated
     support $D_i$ meeting a receiving side $s$ and the pre-charge middle $Y$
@@ -255,7 +296,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $1/(2M)\ge c/(nD)$, and has $D_i\cap Y$ removed from $Y$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $Y\subseteq S_0$ and $s\cap Y=\varnothing$, $D_i$ crosses $Y\subseteq S_0$,
+    Since $Y\subseteq S_0$ by Lemma~\ref{thm:al_scan_nonfar_compact} and $s\cap Y=\varnothing$, $D_i$ crosses $Y\subseteq S_0$,
     so Lemma~\ref{thm:al_crossing_budget} reduces $D_i$ to its $r_0$-ball and
     Lemma~\ref{thm:al_scan_good_ball_sampling} applies.
 \end{proof}
@@ -308,6 +349,20 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Lemma~\ref{thm:al_scan_expected_move_cost}.
 \end{proof}
 
+\begin{definition}[Status of one band]
+    \label{def:al_scan_band_status}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus}
+    \leanok
+    \uses{def:al_scan_physical_partition,def:al_scan_actual_histories}
+    Fix a band $g$, an offset $r$, a number $t$ of consumed fills, and the nominal
+    fronts $j$ after these fills. A partition $(P_0,Y,V)$ is a \emph{status} of
+    the band if the initial assignments persist in it; if, when $n>0$, every site
+    of $Y$ whose row has at most $n$ sites has oriented depth at least $j$ on each
+    side; and if, when the depth varies by at most $r_0$ on the graph $r_0$-balls,
+    every site of $A$ assigned to a side has oriented depth at most $j+D+r_0$ on
+    that side.
+\end{definition}
+
 \begin{lemma}[Unconditional assigned-site lead and split intervals]
     \label{thm:al_scan_unconditional_split_interval}
     \lean{TNLean.PEPS.AreaLaw.Scan.fillSlot_depth,
@@ -315,16 +370,15 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.selected_anchor_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_assigned_lead,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_assigned_lead,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_front_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_split_anchor_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_split_anchor_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_depth_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_split_anchor_bounds_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_split_anchor_bounds_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_state,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_oldChargeState,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.split_anchor_bounds,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.depth_bounds}
     \leanok
-    \uses{def:al_scan_actual_histories,thm:al_scan_consumed_slots,thm:al_scan_ambient_rows}
-    At every completed or pre-charge history, every assigned site in $A$ has
-    oriented depth at most $j+D+r_0$ on its side. Under the row, $8Km\le L$,
+    \uses{def:al_scan_band_status,def:al_scan_actual_histories,thm:al_scan_consumed_slots,thm:al_scan_ambient_rows}
+    Every completed and every pre-charge partition of a band is a status of it;
+    in particular every assigned site in $A$ has oriented depth at most
+    $j+D+r_0$ on its side. Under the row, $8Km\le L$,
     and cut-clearance hypotheses of Lemma~\ref{thm:al_scan_ambient_rows}, any
     $r_0$-ball meeting a receiving side and $Y$ has oriented anchor depth $d_a$
     satisfying
@@ -334,11 +388,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Fills assign at depth $\le j$, selected charge anchors have depth $\le j+D$,
-    their $r_0$-balls add at most $r_0$, and $j$ is nondecreasing. Combining
-    this with Lemmas~\ref{thm:al_scan_consumed_slots}
-    and~\ref{thm:al_scan_ambient_rows} yields
-    (\ref{eq:al_scan_unconditional_split_interval}).
+    Fills assign at depth $\le j$, charge anchors have depth $\le j+D$, their balls add $\le r_0$, and $j$ is nondecreasing.
+    Apply Lemmas~\ref{thm:al_scan_consumed_slots} and~\ref{thm:al_scan_ambient_rows}.
 \end{proof}
 
 \begin{lemma}[Finite uniform-offset counting]
@@ -354,9 +405,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories,thm:al_scan_history_weights}
     At fixed band, side, and step, at most $a+b+1$ offsets place a fixed depth
     $d$ in $[j-a,j+b]$, giving probability at most $(a+b+1)/m$. If $a+b\le m$,
-    band spacing $8m$ allows at most one band per side to reach $d$, so the
-    union over all bands and both sides  has
-    probability at most $2(a+b+1)/m$.
+    band spacing $8m$ allows at most one band per side to reach $d$, so some band and side do so with probability at most $2(a+b+1)/m$.
 \end{lemma}
 \begin{proof}\leanok
     By~(\ref{eq:al_scan_nominal_fronts}), $j$ is affine in $r_g$ with slope
@@ -376,9 +425,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Designated-support dilution]
     \label{thm:al_scan_designated_dilution}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_state_split,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designated_split_dilution_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designated_split_dilution_planeDomainGraph,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.incidence_anchor_bounds,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designated_split_dilution_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.designated_split_mixture_dilution_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.fill_split_mixture_dilution_planeDomainGraph}
     \leanok
@@ -387,11 +435,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     and clearance bounds of Lemma~\ref{thm:al_scan_ambient_rows} hold. For
     every label $i$ and mixture parameter $p\in[0,1]$, the total weight of
     receiving--middle incidences of $D_i$ across all bands and sides satisfies
-    \begin{align}
+    \begin{align*}
         \Pr(\exists(g,s),\; D_i\text{ incident at }(g,s))
          & \le \frac{2(D+3r_0+1)}{m}\le\frac{10D}{m}.
-        \label{eq:al_scan_designated_dilution}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:al_scan_designated_sampling}, an incident $D_i$ equals
@@ -401,11 +448,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Physical nesting across bands]
     \label{thm:al_scan_band_nesting}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_of_initial_assigned,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_middle_subset_later_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_near_middle_subset_later_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_middle_subset_later_old_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_near_middle_subset_later_state_near}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.mem_and_depth_le_upper,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.near_middle_subset_later_near}
     \leanok
     \uses{def:al_scan_actual_histories,def:al_scan_physical_partition}
     Initial side assignments persist through all steps, and for $g<g'$ any
@@ -440,17 +484,17 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_physical_partition}
     A support $B$ has a terminal split at $(g,s)$ (\cite[Section~7]{OpenAI2026AreaLaw})
     if $B$ meets $Y_g$ and receiving side $s$ of band $g$, misses the opposite
-    side of band $g$, and lies in a single part of every band $g'\ne g$.
+    side of band $g$, and lies in a single part of every band $g'\ne g$. Here it does so at $(g,P_0)$:
+    \begin{tnmath}
+        \[ \graph{ \parts{1.6}{5}{10}{g} \\ \parts{0}{11}{16}{g'} \\ \wire (3.8,-.3)..(6.4,2.9) : red, heavy \\ B : note, above \on (5.1,2.9) \\ \wire (0,-1), (17.6,-1) : ->, start=0, end=d } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Incidence is a unique terminal split]
     \label{thm:al_scan_terminal_split}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSplitIncidence_unique_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSplitIncidence_unique_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_ball_other_band_initial_part,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_ball_other_band_initial_part,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSplitIncidence_isTerminalSplit_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSplitIncidence_isTerminalSplit_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidence_unique_planeDomainGraph,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.ball_other_band_initial_part,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidence_isTerminalSplit_planeDomainGraph}
     \leanok
     \uses{def:al_scan_terminal_split,def:al_scan_designated_incidence,thm:al_scan_front_separation,thm:al_scan_band_nesting,thm:al_scan_designated_sampling,thm:al_scan_unconditional_split_interval}
     Under the row and clearance bounds of Lemma~\ref{thm:al_scan_ambient_rows}
@@ -459,28 +503,24 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     pre-charge ($k+1\le nm$) status is a terminal split with a unique $(g,s)$.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemmas~\ref{thm:al_scan_designated_sampling}
-    and~\ref{thm:al_scan_unconditional_split_interval}, an incident $D_i$ is an
-    $r_0$-ball in $A$ with anchor in $[j-r_0,j+D+2r_0]$, so
-    Lemma~\ref{thm:al_scan_front_separation} makes $(g,s)$ unique and
-    Lemma~\ref{thm:al_scan_band_nesting} places $D_i$ in a single initial
-    part of every $g'\ne g$.
+    An incident $D_i$ is an $r_0$-ball in $A$ with anchor in $[j-r_0,j+D+2r_0]$
+    (Lemmas~\ref{thm:al_scan_designated_sampling}, \ref{thm:al_scan_unconditional_split_interval}), so $(g,s)$ is unique
+    (Lemma~\ref{thm:al_scan_front_separation}) and $D_i$ lies in one initial part of every $g'\ne g$
+    (Lemma~\ref{thm:al_scan_band_nesting}).
 \end{proof}
 
 \begin{lemma}[Number of labelled terminal split occurrences]
     \label{thm:al_scan_split_count}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_state_designatedSplitIncidence_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_old_designatedSplitIncidence_le_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_designatedSplitIncidence_le_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_unconditional_split_interval,thm:al_scan_terminal_split,def:al_scan_designated_incidence}
     Under the hypotheses of Lemma~\ref{thm:al_scan_terminal_split} with
     $n,m\ge2$, $4(D+2r_0)\le m$, and at most $\mu$ labels per anchor,
-    \begin{align}
+    \begin{align*}
         \sum_g\sum_{s\in\{P,V\}}
         \#\{i:D_i\text{ incident at }(g,s)\}
          & \le 10KnD\mu.
-        \label{eq:al_scan_split_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Each interval~(\ref{eq:al_scan_unconditional_split_interval}) lies in
@@ -501,9 +541,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories}
     Adjoining auxiliary factors $C$ and $R$ to $(P_0,Y_0,V_0)$ (with
     $X\subseteq P_0$) defines the augmented partition
-    \begin{align}
-        P & =C\sqcup P_0, & Y & =Y_0, & F & =R\sqcup V_0, \notag
-    \end{align}
+    \begin{align*}
+        P & =C\sqcup P_0, & Y & =Y_0, & F & =R\sqcup V_0,
+    \end{align*}
     where an enabled charge with ball $B$ moves $B\cap Y_0$ to the selected
     side and a disabled or blank slot moves $\varnothing$.
 \end{definition}
@@ -537,10 +577,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{thm:al_scan_augmented_transitions,thm:al_scan_band_nesting}
     For positive factor dimensions, $t\ge0$, and partitions $(P,Y,F)$ and
     $(P',Y',F')$ with $P\cup Y\subseteq P'$, the band metrics
-    \begin{align}
+    \begin{align*}
         A  & =(W_P^{-1}W_F^{-1}W_Y)^2,                &
-        A' & =(W_{P'}^{-1}W_{F'}^{-1}W_{Y'})^2 \notag
-    \end{align}
+        A' & =(W_{P'}^{-1}W_{F'}^{-1}W_{Y'})^2
+    \end{align*}
     commute on the symmetric replica space (and globally when extended by $I$
     on its orthogonal complement); hence scanner band metrics commute across
     bands at all histories and statuses.
@@ -610,7 +650,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:area_law_hamiltonian}
     For finite $\Lambda\subset\mathbb Z^2$ and $B,C\subseteq\Lambda$ (with
     $B^c=\Lambda\setminus B$), the induced edge boundary $\partial_\Lambda B$
-    satisfies
+    satisfies (\cite[Lemma~9.1(2)]{OpenAI2026AreaLaw})
     \begin{align}
         \partial_\Lambda(B^c) & =\partial_\Lambda B,                                                     &
         \partial_\Lambda(B\cup C),\,\partial_\Lambda(B\setminus C)
@@ -619,7 +659,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         |\partial_\Lambda B|  & \le\min\{4|B|,\,|\partial_\Lambda C|+4|B\mathbin{\triangle} C|\},
         \label{eq:al_physical_cut_calculus}
     \end{align}
-    giving the changed-site bound of \cite[Lemma~9.1(2)]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:area_law_ambient_boundary_crossing,thm:area_law_lattice_degree}
@@ -640,14 +679,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $L\ge1$, $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, and
     $|T_d\setminus T_{d-1}|\le n$ for $1\le d\le L$, then $T_j\cap Z=\varnothing$
     ($0\le j\le L$), and for $P_j=\{x\in A:d(x)\le j\}$ and
-    $Q_j=\{x\in A:0<d(x)\le j\}$ with $j\le L$,
+    $Q_j=\{x\in A:0<d(x)\le j\}$ with $j\le L$ (\cite[Lemma~9.1(2)]{OpenAI2026AreaLaw}),
     \begin{align}
         Q_j                    & = P_j\setminus P_0, &
         |\partial_\Lambda P_j| & \le4n,              &
         |\partial_\Lambda Q_j| & \le8n,
         \label{eq:al_scan_prefix_boundary}
     \end{align}
-    matching \cite[Lemma~9.1(2)]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_physical_ambient_boundary,lem:area_law_ambient_boundary_layers,thm:al_physical_cut_calculus}
@@ -669,7 +707,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For finite nonempty $T$ and $d(x)=\operatorname{dist}_\infty(x,T)$, set
     \begin{align}
         R_j & =\{x\in A:d(x)\le j\},   &
-        Q_j & =\{x\in A:0<d(x)\le j\}, &
+        Q_j & =\{x\in A:0<d(x)\le j\}, \notag \\
         U   & =P_0\cap\{d>0\},         &
         UY  & =(P_0\cup Y)\cap\{d>0\}.
         \label{eq:al_scan_comparison_prefixes}
@@ -680,15 +718,12 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Target and positive-depth receiving regions]
     \label{thm:al_scan_receiving_regions}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_target_subset_receiving_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_target_subset_receiving_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_receiving_regions,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_receiving_regions}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.target_subset_receiving_near,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.receiving_regions}
     \leanok
     \uses{def:al_scan_actual_histories,def:al_scan_comparison_prefixes}
     With $X=A\cap T$ and $U,UY$ as in~(\ref{eq:al_scan_comparison_prefixes}),
-    every completed or pre-charge physical partition $(P_0,Y,V)$ satisfies the
-    identities of \cite[Section~9]{OpenAI2026AreaLaw}:
+    every completed or pre-charge physical partition $(P_0,Y,V)$ satisfies (\cite[Section~9]{OpenAI2026AreaLaw})
     \begin{align}
         X         & \subseteq P_0,               &
         P_0       & =X\cup U,                    &
@@ -738,10 +773,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_histories}
     If $n>0$, $8Km\le L$, $0\le g<K$, $0\le r<m$, and $0\le k\le nm$, then the
     nominal fronts $j_N,j_F$ and $v=8gm+5m+r$ satisfy
-    \begin{align}
+    \begin{align*}
         v\le L,\qquad j_N-1\le L,\qquad -j_F\le L.
-        \label{eq:al_scan_front_thresholds}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     In~(\ref{eq:al_scan_nominal_fronts}), $j_N-1\le u+m\le v\le 8(g+1)m\le 8Km\le L$
@@ -786,8 +820,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Statuses between deterministic prefixes]
     \label{thm:al_scan_prefix_sandwich}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_prefix_sandwich,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_prefix_sandwich}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.prefix_sandwich}
     \leanok
     \uses{lem:al_scan_prefix_family}
     Under the hypotheses of Lemma~\ref{lem:al_scan_prefix_family}, row-padding
@@ -828,8 +861,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Physical deterministic-prefix approximation]
     \label{thm:al_scan_physical_prefix_approximation}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_prefix_approximation_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_prefix_approximation_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.prefix_approximation}
     \leanok
     \uses{lem:al_scan_prefix_counting}
     Under the hypotheses of Lemma~\ref{lem:al_scan_prefix_family} with
@@ -866,8 +898,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[All five physical status cuts]
     \label{thm:al_scan_status_cuts}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_cut_bounds_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_cut_bounds_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.cut_bounds}
     \leanok
     \uses{thm:al_scan_physical_prefix_approximation,thm:al_scan_prefix_boundary,thm:al_physical_cut_calculus,lem:al_scan_status_differences}
     Under the hypotheses of Lemma~\ref{thm:al_scan_physical_prefix_approximation}
@@ -897,12 +928,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     For a partition $(P,Y,F)$, $x\subseteq Y$, and a pure state $\theta$, moving
     $x$ to $P$ has entropy
-    \begin{align}
+    \begin{align*}
         \eta_P(x;\theta)
          & = I_\theta(x:F\mid P)
         = S_\theta(x\cup P)-S_\theta(P)+S_\theta(Y)-S_\theta(Y\setminus x)\ge0,
-        \label{eq:al_scan_regional_move_entropy}
-    \end{align}
+    \end{align*}
     and moving $x$ to $F$ exchanges $P$ and $F$.
 \end{lemma}
 \begin{proof}\leanok
@@ -918,14 +948,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_augmented_partitions}
     For a pre-charge history $h$, pure state $\theta$, trial set $B\subseteq\Lambda$,
     band $g$, and side $s$, set $x=B\cap Y_{h,g}$ and
-    \begin{align}
+    \begin{align*}
         F_{h,g,s}(B;\theta)
          & = \begin{cases}
                  I_\theta(x:F_{h,g}\mid P_{h,g}), & s=\mathrm{near}, \\
                  I_\theta(x:P_{h,g}\mid F_{h,g}), & s=\mathrm{far}.
              \end{cases}
-        \label{eq:al_scan_charge_entropy_cost}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Nonnegative trial costs and charge entropy]
@@ -997,19 +1026,16 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Separation of the receiving sides]
     \label{thm:al_scan_receiving_separation}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_near_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSupport_not_near_far_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSupport_not_near_far_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_not_near_far}
     \leanok
-    \uses{def:al_scan_actual_histories}
-    At any completed or pre-charge status with $8Km\le L$, $P_0\subseteq A\cap T_L$.
+    \uses{def:al_scan_band_status,thm:al_scan_nonfar_compact,thm:al_scan_unconditional_split_interval}
+    Consider a completed or pre-charge status with $8Km\le L$.
     If $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, at most $nm$ fills are
     consumed, $n>0$, $1\le D$, $r_0\le D$, and $4D\le m$, no designated support
     $D_i$ meets both $P_0$ and $V$.
 \end{lemma}
 \begin{proof}\leanok
-    Initial far assignments persist, so $P_0\subseteq A\cap T_L$. A support
+    By Lemma~\ref{thm:al_scan_nonfar_compact}, $P_0\subseteq A\cap T_L$. A support
     $D_i$ meeting $P_0$ and $V$ crosses $P_0\subseteq A\cap T_L$, so it is an
     $r_0$-ball in $A$. For $x\in D_i\cap P_0$ and $y\in D_i\cap V$,
     Lemma~\ref{thm:al_scan_unconditional_split_interval} gives
@@ -1020,8 +1046,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{lemma}[Classification of designated supports]
     \label{thm:al_scan_support_classification}
     \lean{TNLean.PEPS.AreaLaw.Scan.contained_or_middle_side,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSupport_classification_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSupport_classification_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_classification_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_histories}
     Under the hypotheses of Lemma~\ref{thm:al_scan_receiving_separation} and
@@ -1031,10 +1056,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_receiving_separation,thm:al_scan_terminal_split}
-    If $D_i$ is not contained in one part of band $g$,
-    Lemma~\ref{thm:al_scan_receiving_separation} forces $D_i$ to meet $Y_g$
-    and one receiving side, and Lemma~\ref{thm:al_scan_terminal_split} gives
-    a unique terminal split.
+    A $D_i$ in no single part of band $g$ meets $Y_g$ and one receiving side
+    (Lemma~\ref{thm:al_scan_receiving_separation}); apply Lemma~\ref{thm:al_scan_terminal_split}.
 \end{proof}
 
 \begin{lemma}[Compatibility of augmented physical supports]
@@ -1111,10 +1134,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     and commuting band metrics, $J_h$ is linear and monotone ($f\le g\implies
         J_h(f)\le J_h(g)$) on continuous symbols, $G_h\ge0$ is continuous, the
     entropy gain is
-    \begin{align}
+    \begin{align*}
         \mathcal G(p) & = \sum_h w_hJ_h(G_h),
-        \label{eq:al_scan_entropy_gain_sum}
-    \end{align}
+    \end{align*}
     and $J_h(1)=1/2$ for any nonzero symmetric prevector and $0<p<1$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1158,10 +1180,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_actual_charge_data}
     For $n,m,M>0$, $a\ge0$, $0\le p_0<p_1\le1$, and $\rho>0$, if the good-history
     charge defects $\mathcal Q_s(p)$ ($0\le s<nm$) satisfy
-    \begin{align}
+    \begin{align*}
         \rho\sum_{s=0}^{nm-1}\int_{p_0}^{p_1}\mathcal Q_s(p)\,dp & \le B,
-        \label{eq:al_scan_charge_selection_hyp}
-    \end{align}
+    \end{align*}
     then some $0\le s<nm$ and $p\in[p_0,p_1]$ satisfy
     $\mathcal Q_s(p)\le B/(\rho nm(p_1-p_0))$ (\cite{OpenAI2026AreaLaw}).
 \end{lemma}
@@ -1181,12 +1202,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{def:al_scan_old_entropy_integral,def:al_scan_actual_charge_data}
     Under the hypotheses of Lemma~\ref{thm:al_scan_charge_entropy_sampling}
     with $m,M>0$, positive factor dimensions, and $t\ge0$, set
-    \begin{align}
+    \begin{align*}
         \alpha        & = \frac{1}{2(C_1+1)nD}, &
         \mathcal Q(p) & =
         \sum_{h\ \mathrm{good}} w_hJ_h\!\left(\sum_i\eta_i(h;\cdot)\right).
-        \label{eq:al_scan_actual_old_entropy_sampling_defs}
-    \end{align}
+    \end{align*}
     Then every good old history $h$, coherent vector $\theta$, prevector, and
     $p$ satisfy
     \begin{align}
@@ -1304,26 +1324,21 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.card_planeDomainGraph_ball_le,
         TNLean.PEPS.AreaLaw.Scan.card_fill_moved_le_one,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.card_ball_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_chargeStep_moved_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_designatedSupport_le_of_state_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_designatedSupport_le_of_old_split_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_chargeStep_moved_le_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_histories}
     Every $d_\Lambda$-ball of radius $r_0$ has cardinality at most $(2r_0+1)^2$.
-    Each fill moves at most $1$ site, each charge moves at most $(2r_0+1)^2$
-    sites, and for $8Km\le L$ every splitting designated support has cardinality
-    at most $(2r_0+1)^2$.
+    Each fill moves at most $1$ site and each charge moves at most $(2r_0+1)^2$
+    sites.
 \end{lemma}
 \begin{proof}\leanok
     Each $r_0$-ball injects into a $(2r_0+1)\times(2r_0+1)$ integer square, and
-    by Lemma~\ref{thm:al_scan_designated_sampling} every splitting designated
-    support is an $r_0$-ball.
+    a charge moves the middle sites of one such ball.
 \end{proof}
 
 \begin{lemma}[Radius of a non-contained support]
     \label{thm:al_scan_noncontained_support_radius}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_state_not_constant,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_old_not_constant}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_eq_ball_of_not_constant}
     \leanok
     \uses{def:al_scan_actual_histories}
     If $8Km\le L$, any designated support not contained in a single physical
@@ -1351,10 +1366,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.prod_physical_subsystem_dimension,
         TNLean.PEPS.AreaLaw.Scan.log_fill_moved_dimension_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.log_chargeStep_moved_dimension_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_state_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_old_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.log_designatedSupport_dimension_le}
     \leanok
     \uses{thm:al_scan_physical_subsystem_size,thm:al_scan_noncontained_support_radius,def:al_scan_physical_dimension_cap}
     For any physical region $B\subseteq\Lambda$,
@@ -1387,18 +1399,17 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Common logarithmic step coefficients]
     \label{thm:al_scan_transport_coefficients_log}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_transport_coefficients_log_bound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.transport_coefficients_log_bound}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$, $C_r\ge0$, and
     $c_{\mathrm{ent}},e_{\mathrm{ent}},c_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$,
     there exist $C\ge1$ and $C_\ell\ge0$ such that for all $\log n\ge1$ and
     $1\le\ell\le\ell_q(\lceil C_r\log^2 n\rceil)$,
-    \begin{align}
+    \begin{align*}
         c_{\mathrm{ent}}\ell^{e_{\mathrm{ent}}} & \le C(\log n)^{C_\ell}, &
         c_{\mathrm{en}}\ell^{e_{\mathrm{en}}}   & \le C(\log n)^{C_\ell}.
-        \label{eq:al_scan_transport_coefficients_log}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_dimension_cap_log_four}
@@ -1412,8 +1423,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{lemma}[Radius smallness and physical dimension]
     \label{thm:al_scan_radius_dimension_smallness}
     \lean{TNLean.PEPS.AreaLaw.Scan.transportLogDimBound_le_radius_sq,
-        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small,
-        TNLean.PEPS.AreaLaw.Scan.exists_pos_radius_smallness_threshold}
+        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$ and $r\ge1$, $\ell_q(r)\le(1+9\log q)r^2$; thus for $a\ge0$,
@@ -1494,13 +1504,12 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     \uses{def:al_scan_auxiliary_coordinates}
     For a physical matrix $H$, $\overline H_k=k^{-1}\sum_{j=0}^{k-1}H_j$
-    ($\overline H_0=0$), and $\widetilde H=H\otimes I_C\otimes I_R$,
+    ($\overline H_0=0$), and $\widetilde H=H\otimes I_C\otimes I_R$ (\cite[Proposition~7.4 and Section~8]{OpenAI2026AreaLaw}),
     \begin{align}
         \overline{\widetilde H}_k(x,y)
          & = (\overline H_k\otimes I_{C^k\times R^k})(g_kx,g_ky),
         \label{eq:al_scan_auxiliary_energy}
     \end{align}
-    matching \cite[Proposition~7.4 and Section~8]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     Reindex each copy in the replica sum by $g_k$ of
@@ -1531,11 +1540,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \leanok
     \uses{thm:al_scan_global_replica_energy}
     For every scanner vector $w$ and $w_O=w\circ e_k$,
-    \begin{align}
+    \begin{align*}
         \langle w,\overline{\widetilde H}_k w\rangle
          & =\langle w_O,\mathsf H_k w_O\rangle.
-        \label{eq:al_scan_global_replica_expectation}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_global_replica_energy}
@@ -1553,8 +1561,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.replicaEnergy_actualEnergyTerms}
     \leanok
     \uses{def:al_scan_actual_energy_terms}
-    If $q\ge1$ and each anchor lies in its interaction support, the augmented
-    terms $E_i=\widetilde h_i\otimes I_C\otimes I_R$ satisfy $0\le E_i\le I$,
+    If each anchor lies in its interaction support, the augmented terms
+    $E_i=\widetilde h_i\otimes I_C\otimes I_R$ satisfy $0\le E_i\le I$,
     $\operatorname{supp}(E_i)\subseteq\widetilde X_i$,
     $\sum_i E_i=(\sum_i\widetilde h_i)\otimes I_C\otimes I_R$, and their
     replica energy is the copy mean of $\sum_i E_i$.
@@ -1573,8 +1581,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.surprisalTail_truncated_regionState_le}
     \leanok
     \uses{def:al_scan_actual_energy_terms,def:area_law_ground_entropy,thm:al_exact_cut_budget}
-    For $q\ge1$, a local Hamiltonian $H=\sum_i h_i$ of range $R$ and norm bound
-    $J$, $\|\Omega\|=1$, $\Delta>0$, and the truncated terms $\widetilde h_i$ of
+    For a local Hamiltonian $H=\sum_i h_i$ of range $R$ and norm bound $J$,
+    $\|\Omega\|=1$, $\Delta>0$, and the truncated terms $\widetilde h_i$ of
     Definition~\ref{def:al_scan_actual_energy_terms} at depth $L$, set
     \begin{align}
         \widetilde H & =\sum_i\widetilde h_i, &
@@ -1623,12 +1631,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For fixed $R\in\mathbb N$, $J\ge0$, $\Delta>0$, and $C_0\ge0$, there exists
     $C_{\mathrm{tr}}>0$ such that for any $q\ge1$, $H=\sum_i h_i$ with unit
     ground state $\Omega$ of gap $\Delta$, $n\ge2$, and $L\in\mathbb N$ satisfying
-    \begin{align}
+    \begin{align*}
         S_0   & =\{x\in A:d(x)\le L\},                   &
         |S_0| & \le C_0n^2,                              &
         r_0   & =\lceil C_{\mathrm{tr}}(\log n)^2\rceil,
-        \label{eq:al_scan_truncation_collar_scales}
-    \end{align}
+    \end{align*}
     the operator $\widetilde H$ of~(\ref{eq:al_scan_truncated_ham_defs}) with
     $\epsilon_n=\min\{n^{-1000},g/4\}$ admits $0\le e\le\epsilon_n$, a unit
     vector $\widetilde\Omega$ satisfying~(\ref{eq:al_scan_truncated_gap}), and
@@ -1660,9 +1667,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.source_target_geometry,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.targetTypicalWindowThreshold,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit}
@@ -1676,11 +1681,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), and
     $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, setting $X=A\cap T$ and
     $S_0=A\cap T_L$ gives
-    \begin{align}
+    \begin{align*}
         1 & \le L\le n,    & |S_0|                & \le(C_T+1)n^2, &
         X & \subseteq S_0, & |\partial_\Lambda X| & \le4n,
-        \label{eq:al_scan_target_geometry}
-    \end{align}
+    \end{align*}
     together with $(e,\widetilde\Omega)$ as in
     Lemma~\ref{thm:al_scan_exists_marginal_tails} whose target marginal
     eigenvalues $p_i$, entropy $s_X=S_{\widetilde\Omega}(X)$, width $w=n^{3/5}$,
@@ -1697,14 +1701,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary,thm:al_exact_cut_budget,thm:al_scan_compact_collar_card,thm:al_lattice_crossing_budget,lem:al_scan_fixed_ancestry_cutoff}
-    Summing layers gives $|S_0|\le|T|+nL\le(C_T+1)n^2$, and
-    (\ref{eq:al_scan_prefix_boundary}) at $j=0$ gives $|\partial_\Lambda X|\le4n$.
-    Apply Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$, whose
-    $C_{\mathrm{tr}}$ does not depend on $q$ (strengthening
-    \cite[Proposition~4.5]{OpenAI2026AreaLaw}), and
-    Lemma~\ref{thm:al_lattice_crossing_budget} to bound
-    $1\le\mathcal B_X\le C_Bn(\log n)^{12}$; then~(\ref{eq:al_scan_actual_marginal_tail})
-    at $w=n^{3/5}$ gives~(\ref{eq:al_scan_target_typical_mass}) for $n\ge N$.
+    First, $|S_0|\le|T|+nL\le(C_T+1)n^2$, and $|\partial_\Lambda X|\le4n$ by (\ref{eq:al_scan_prefix_boundary}) at $j=0$.
+    Use Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$, where $C_{\mathrm{tr}}$ does not depend on $q$
+    (strengthening \cite[Proposition~4.5]{OpenAI2026AreaLaw}), then $1\le\mathcal B_X\le C_Bn(\log n)^{12}$
+    (Lemma~\ref{thm:al_lattice_crossing_budget}) and~(\ref{eq:al_scan_actual_marginal_tail}) at $w=n^{3/5}$, $n\ge N$.
 \end{proof}
 
 % Revision 7224037.
@@ -1837,13 +1837,12 @@ The finite-leaf estimates below follow the charge-energy argument in
     For probability weights $w_h,q_{c\mid h}\ge0$, leaf measures of mass $1/2$,
     split entropies $0\le\eta_{i,j}\le B$, at most $N$ splitting labels per
     leaf, terminal split weights $W_i\le d$, $0\le p\le1$, and
-    \begin{align}
+    \begin{align*}
         \mathcal Q                          & =\sum_{h\text{ good}}w_h
         \sum_{i\text{ split in }h}\int_\Theta
         \eta_{i,h}(\theta)\,d\mu_h(\theta), &
         b                                   & =\sum_{h\text{ not good}}w_h,
-        \label{eq:al_scan_finite_charge_defect}
-    \end{align}
+    \end{align*}
     the energy sum~(\ref{eq:al_scan_literal_energy}) satisfies
     \begin{align}
         \mathcal E\le d\left((1-p)N^{7/8}\mathcal Q^{1/8}
@@ -1852,11 +1851,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    On each leaf of mass $1/2$, H\"older's inequality gives
-    $\int\eta^{1/8}\le 2^{-7/8}(\int\eta)^{1/8}\le(\int\eta)^{1/8}$; weighted
-    H\"older across the $\le N$ splitting good-old pairs bounds their sum by
-    $N^{7/8}\mathcal Q^{1/8}$, while bad-old and new leaves are bounded by
-    $NB^{1/8}b/2$ and $NB^{1/8}/2$.
+    By H\"older on a leaf of mass $1/2$,
+    $\int\eta^{1/8}\le 2^{-7/8}(\int\eta)^{1/8}\le(\int\eta)^{1/8}$, and by weighted H\"older, with $\le N$ splitting labels in
+    each leaf, good-old leaves give at most $N^{7/8}\mathcal Q^{1/8}$. Bad-old leaves give at most $NB^{1/8}b/2$ and new ones
+    $NB^{1/8}/2$.
 \end{proof}
 
 \begin{lemma}[Charge energy and bad-history weight]
@@ -1865,20 +1863,18 @@ The finite-leaf estimates below follow the charge-energy argument in
     \leanok
     \uses{def:al_scan_actual_charge_data,def:al_scan_literal_measures,def:al_scan_physical_dimension_cap}
     Suppose
-    \begin{align}
+    \begin{align*}
         n         & \ge2,  & s+1 & \le nm, & r_0 & \le D, & D & \ge1, &
         4(D+2r_0) & \le m, & 8Km & \le L,  & C_1 & >0,
-        \label{eq:al_scan_charge_energy_scales}
-    \end{align}
+    \end{align*}
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), at most $\mathfrak m$ labels
     share any anchor, and $\operatorname{dist}_\infty(T,Z)>2L+10r_0$. For
     $a\ge0$, nonzero symmetric $\psi_k$, $0<p<1$, and
-    \begin{align}
+    \begin{align*}
         A    & =10KnD\mathfrak m,            &
         \ell & =1+(2r_0+1)^2\log q,          &
         b    & =\sum_{h\text{ not good}}w_h,
-        \label{eq:al_scan_charge_energy_capacity}
-    \end{align}
+    \end{align*}
     the charge round at stage $s$ satisfies
     \begin{align}
         \mathcal E\le\frac{10D}{m}
@@ -1902,21 +1898,6 @@ The finite-leaf estimates below follow the charge-energy argument in
 % lines 70--85.
 \subsection{A common marginal moment bound for physical statuses}
 
-\begin{lemma}[Compact containment outside the far side]
-    \label{thm:al_scan_nonfar_compact}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.mem_truncationSet_of_not_far,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_far_compl_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_far_compl_subset_truncationSet}
-    \leanok
-    \uses{def:al_scan_actual_histories}
-    If $8Km\le L$, then $V^c\subseteq S_0=\{x\in A:d(x)\le L\}$ at every
-    completed and pre-charge status.
-\end{lemma}
-\begin{proof}\leanok
-    Initial far assignments persist by Lemma~\ref{thm:al_scan_consumed_slots},
-    and every other site lies in $A$ with depth $\le 8gm+5m+r\le 8Km\le L$.
-\end{proof}
-
 \begin{definition}[Physical status marginal regions]
     \label{def:al_scan_status_marginals}
     \lean{TNLean.PEPS.AreaLaw.Scan.statusMarginalRegions}
@@ -1928,7 +1909,8 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[One cut bound for every physical status]
     \label{thm:al_scan_common_status_budget}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_statusMarginal_cutLogBudget_le_log}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginalBudgetConstant_pos,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginal_cutLogBudget_le_log}
     \leanok
     \uses{thm:al_scan_nonfar_compact,def:al_scan_status_marginals,thm:al_scan_status_cuts,thm:al_lattice_crossing_budget,thm:al_exact_cut_budget}
     Fix $q\ge1$, interaction range $R$, and $C_r\ge0$. There exists $C_B>0$
@@ -1973,7 +1955,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Common moments for a prescribed truncated ground state]
     \label{thm:al_scan_supplied_status_moments}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_suppliedTarget_statusMarginal_moment_bounds}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.suppliedTarget_statusMarginal_moment_bounds}
     \leanok
     \uses{thm:al_scan_common_status_budget}
     Under the hypotheses of Lemma~\ref{thm:al_scan_common_status_budget}, for
@@ -2005,19 +1987,6 @@ The finite-leaf estimates below follow the charge-energy argument in
     and $8Km\le L$.
 \end{proof}
 
-\begin{lemma}[Quadratic volume of the compact collar]
-    \label{thm:al_scan_compact_quadratic_volume}
-    \lean{ManyBody.card_filter_ambientDepth_le_quadratic}
-    \leanok
-    \uses{thm:al_scan_ambient_rows}
-    If $T\ne\varnothing$, $L\le n$, $|T|\le Cn^2$, and
-    $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), then
-    $|A\cap T_L|\le(C+1)n^2$.
-\end{lemma}
-\begin{proof}\leanok
-    Summing layers gives $|A\cap T_L|\le|T_L|\le|T|+nL\le(C+1)n^2$.
-\end{proof}
-
 \begin{lemma}[Positive rounded band count]
     \label{thm:al_scan_positive_source_bands}
     \lean{TNLean.PEPS.AreaLaw.Scan.one_le_source_bandCount_of_threshold_le}
@@ -2039,15 +2008,14 @@ The finite-leaf estimates below follow the charge-energy argument in
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
     For $m,M>0$, $0\le j<2nm$, $s_j=\lfloor j/2\rfloor$, and
     $\mathcal Q=(\{0,1\}\times\{0,\ldots,M-1\})^K$, set
-    \begin{align}
+    \begin{align*}
         \mathcal H_j     & =\{0,\ldots,m-1\}^K\times\mathcal Q^{s_j}, &
         \mathcal C_{j,h} & =
         \begin{cases}
             \{\ast\},   & j\text{ even}, \\
             \mathcal Q, & j\text{ odd},
         \end{cases}
-        \label{eq:al_scan_actual_round_family}
-    \end{align}
+    \end{align*}
     with transition data $\mathscr D_j$ given by the fill data at stage $s_j$
     (Definition~\ref{def:al_scan_actual_fill_transport}) for $j$ even and the
     charge data at stage $s_j$ (Definition~\ref{def:al_scan_actual_charge_data})
@@ -2063,18 +2031,15 @@ The finite-leaf estimates below follow the charge-energy argument in
     For any fill or charge round with $q,d,m,M>0$, $H=\sum_i\widetilde H_i$,
     replica vector $\xi_k$, and matrix mean $\mathcal M$ at $p$ clamped to
     $[0,1]$, setting
-    \begin{align}
+    \begin{align*}
         v   & =\frac{\mathcal M^{-1/4}\xi_k}{\|\mathcal M^{-1/4}\xi_k\|}, &
         v_O & =v\circ e_k
-        \label{eq:al_scan_round_filtered_vector}
-    \end{align}
-    (or $v=0$ if $\mathcal M^{-1/4}\xi_k=0$), the round's mean energy satisfies
-    \begin{align}
+    \end{align*}
+    (or $v=0$ if $\mathcal M^{-1/4}\xi_k=0$), the round's mean energy satisfies (\cite[Section~9, scanner energy output]{OpenAI2026AreaLaw})
+    \begin{align*}
         \mathcal E_k(p)
          & =\operatorname{Re}\langle v_O,\mathsf H_k v_O\rangle,
-        \label{eq:al_scan_actual_round_global_energy}
-    \end{align}
-    matching \cite[Section~9, scanner energy output]{OpenAI2026AreaLaw}.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_global_replica_expectation}
@@ -2085,13 +2050,23 @@ The finite-leaf estimates below follow the charge-energy argument in
 % Source: 06-transport.tex, Proposition 7.4, lines 377--434, applied in
 % 08-scanner.tex, lines 83--154.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{definition}[The finite-family transport bound]
-    \label{def:al_scan_finite_family_transport_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.FiniteFamilyTransportBound}
+\begin{lemma}[The finite-family transport bound]
+    \label{thm:al_scan_finite_family_transport_bound}
+    \lean{TensorPower.ReplicaTransport.transport_finite_family_explicit,
+        TensorPower.ReplicaTransport.transportThreshold_eq,
+        TensorPower.ReplicaTransport.transportEntropyConst_eq,
+        TensorPower.ReplicaTransport.transportEnergyConst_eq}
     \leanok
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
-    Real numbers $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
-    satisfy the \emph{finite-family transport bound} if the following holds.
+    Set
+    \begin{align}
+        c_0         & =\tfrac18,                               &
+        C_{\rm ent} & =200000,                                 &
+        e_{\rm ent} & =2, \notag                                 \\
+        C_{\rm en}  & =3\bigl(18\pi^2+6144\,e^{\pi^2+1}\bigr), &
+        e_{\rm en}  & =4.
+        \label{eq:area_law_transport_explicit_values}
+    \end{align}
     Let $V$ be a finite set of sites with local dimensions $n_v\ge1$, let
     $K\in\mathbb N$, and let $\mathscr D_j$, for $j$ in a finite index set,
     be admissible transport data on $V$ with $K$ bands. Let $E_i$, for $i$
@@ -2147,13 +2122,12 @@ The finite-leaf estimates below follow the charge-energy argument in
          & \le\mathcal L_{j,k,\mathrm{pre}}(p), \notag
     \end{align}
     and, when $\overline H_k\mathrm{pre}=E_0\mathrm{pre}$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\langle v_{j,k,\mathrm{pre}}(p),
         \overline H_k v_{j,k,\mathrm{pre}}(p)\rangle
          & \le2E_0+C_{\mathrm{en}}a^2\ell^{e_{\mathrm{en}}}
         \mathcal E_{j,k,\mathrm{pre}}(p)+\varepsilon_k;
-        \label{eq:al_scan_transport_energy_bound}
-    \end{align}
+    \end{align*}
     and for every $0\le p_0\le p_1\le1$,
     \begin{align}
         \int_{p_0}^{p_1}\Bigl(ka\mathcal G_{j,k,\mathrm{pre}}(p)
@@ -2162,27 +2136,19 @@ The finite-leaf estimates below follow the charge-energy argument in
         -\log N_{j,k,\mathrm{pre}}(p_1)^2.
         \label{eq:al_scan_transport_int_bound}
     \end{align}
-
-    The condition involves only the five constants: it quantifies over
-    every such family, and no domain, Hamiltonian, state or cut enters it.
-\end{definition}
+\end{lemma}
+\begin{proof}\leanok
+    \cite[Proposition~7.4]{OpenAI2026AreaLaw}, for a finite family.
+\end{proof}
 
 \begin{lemma}[Common step errors for all scan rounds]
     \label{thm:al_scan_actual_round_transport}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundHistory_length_add_one_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_isAdmissible,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_logDim_move_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_finiteFamilyTransportBound}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_logDim_move_le}
     \leanok
-    \uses{def:al_scan_actual_round_family,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap,def:al_scan_finite_family_transport_bound}
-    There exist real constants
-    $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$,
-    with $c_0>0$, satisfying the finite-family transport bound of
-    Definition~\ref{def:al_scan_finite_family_transport_bound}. For any such
-    constants, the following holds; it is the finite-family transport bound
-    specialized to the round family of one scanner.
-
+    \uses{def:al_scan_actual_round_family,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap,thm:al_scan_finite_family_transport_bound}
     Let $\Lambda,T\subset\mathbb Z^2$ be finite with $T\ne\varnothing$,
     $q,R_{\mathrm{int}}\in\mathbb N$ with $q\ge1$, and $J\in\mathbb R$.
     Let $H=\sum_i h_i$ be a local Hamiltonian of range
@@ -2194,24 +2160,22 @@ The finite-leaf estimates below follow the charge-energy argument in
     nearest-neighbor graph on $\Lambda$, depth
     $d(x)=\min_{t\in T}\|x-t\|_\infty$, and anchors $x_i\in i$.
     For a truncation depth $L\in\mathbb N$, assume
-    \begin{align}
+    \begin{align*}
         0<n,\qquad r_0\le D,\qquad 1\le D,
         \qquad 4D\le m,\qquad 8Km\le L,\qquad 0<C_1.
-        \label{eq:al_scan_family_scales}
-    \end{align}
+    \end{align*}
     Set $T_d=T+[-d,d]^2_{\mathbb Z}$ and let $Z$ contain both endpoints
     of every edge crossing $A$ in $\Lambda$. Assume
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$),
     $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, auxiliary dimensions
     $d_C,d_R\ge1$, and $a>0$ with $a\ell\le c_0$
     for $\ell=\ell_q(r_0)$, and define $E_i$ and $\overline H_k$ by
-    \begin{align}
+    \begin{align*}
         E_i           & =\widetilde h_i\otimes I_C\otimes I_R, &
         \overline H_k & =\frac1k\sum_{b=0}^{k-1}
         \left(\left(\sum_i\widetilde h_i\right)\otimes I_C\otimes I_R\right)_b
         \quad(\overline H_0=0).
-        \label{eq:al_scan_family_energy}
-    \end{align}
+    \end{align*}
     Then there exist $C_\beta\ge0$ and sequences $0\le\beta_k\le C_\beta\log(k+2)$
     and $0\le\varepsilon_k\to0$ (independent of $j,k,\xi,p,p_0,p_1,E_0$) such
     that for every round $\mathscr D_j$ ($0\le j<2nm$) of
@@ -2267,17 +2231,14 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[Integrated entropy over all scan rounds]
     \label{thm:al_scan_actual_round_entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_crossBandCommute,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph}
     \leanok
-    \uses{def:al_scan_actual_round_family,def:al_scan_physical_dimension_cap,def:al_scan_finite_family_transport_bound}
-    Let $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
-    satisfy the finite-family transport bound. Take a scanner on a finite
+    \uses{def:al_scan_actual_round_family,def:al_scan_physical_dimension_cap,thm:al_scan_finite_family_transport_bound}
+    With the constants~(\ref{eq:area_law_transport_explicit_values}), take a scanner on a finite
     $\Lambda\subset\mathbb Z^2$ with the induced nearest-neighbor graph, with
     $0<n$, $1\le D$, $4D\le m$ and $0<C_1$, auxiliary dimensions
     $d_C,d_R\ge1$, and $a>0$ with $a\ell\le c_0$ for $\ell=\ell_q(r_0)$.
-    No Hamiltonian enters: the estimate is the entropy part of the transport
-    bound, which holds for the empty family of energy terms. Then
-    every $k\ge0$ and nonzero $\xi\in\operatorname{Sym}^k(\mathcal V)$ satisfy
+    Then every $k\ge0$ and nonzero $\xi\in\operatorname{Sym}^k(\mathcal V)$ satisfy
     \begin{align}
         ka\sum_{j=0}^{2nm-1}\int_0^1
         \mathcal G_{j,k,\xi}(p)\,dp
@@ -2290,20 +2251,16 @@ The finite-leaf estimates below follow the charge-energy argument in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_actual_round_transport,thm:al_scan_actual_round_telescope,thm:al_scan_nested_band_metrics}
-    Apply the finite-family transport bound to the rounds $\mathscr D_j$ with
-    no energy terms, so that every energy hypothesis holds vacuously; its
-    entropy part is~(\ref{eq:al_scan_transport_int_bound}), with admissibility
-    and the move dimension bound as in
-    Lemma~\ref{thm:al_scan_actual_round_transport}. Sum it on $[0,1]$ over
-    $0\le j<2nm$ and telescope the right-hand side via
-    (\ref{eq:al_scan_actual_telescope}).
+    Sum (\ref{eq:al_scan_transport_int_bound}), with no energy terms, on $[0,1]$ over $0\le j<2nm$, and telescope by
+    (\ref{eq:al_scan_actual_telescope}). Admissibility and the move dimensions are as in
+    Lemma~\ref{thm:al_scan_actual_round_transport}.
 \end{proof}
 
 % Source: 08-scanner.tex, lines 309--329, 492--511 and final parameters.
 \begin{lemma}[Old-prefix probability and the counting margin]
     \label{thm:al_scan_uniform_bad_old}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_le_bad_through,
-        TNLean.PEPS.AreaLaw.Scan.eventually_split_counting_scale_separation,
+        TNLean.PEPS.AreaLaw.Scan.split_counting_scale_separation_of_threshold_le,
         TNLean.PEPS.AreaLaw.Scan.ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le}
     \leanok
     For $s\le H$ and $M>0$, the bad old-history weight $b_s$ after $s$ pairs is
@@ -2345,7 +2302,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     \leanok
     \uses{thm:al_scan_uniform_bad_old,thm:al_scan_actual_charge_energy}
     Fix $q\ge1$, $C_r,C_1>0$, $C_T\ge0$, $\mathfrak m\in\mathbb N$,
-    $P,C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$, and an admissible scanner
+    $P\in\mathbb R$, the constants~(\ref{eq:area_law_transport_explicit_values}), and an admissible scanner
     exponent tuple $(\ell,\kappa,\mu)$. With the explicit coefficient
     $C = 32 C_d\ge1$, logarithmic exponent $C_l\ge0$, and threshold $N\in\mathbb N$,
     for all $n\ge N$, under the scales~(\ref{eq:al_scan_uniform_tail_scales})
@@ -2386,11 +2343,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     \uses{thm:al_scan_regional_move_entropy,thm:al_scan_old_entropy_integral}
     By Lemmas~\ref{thm:al_scan_regional_move_entropy}
     and~\ref{thm:al_scan_old_entropy_integral}, $\eta_{h,c,g}\ge0$ implies
-    \begin{align}
+    \begin{align*}
         \mathcal G_{\mathscr D,k,\xi}(p)
          & =\sum_h w_h J_h\!\left(\sum_g\sum_c q_{c\mid h}\eta_{h,c,g}\right)\ge0.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Charge sampling summed over complete rounds]
@@ -2425,7 +2381,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Integrated charge defect over the scan]
     \label{thm:al_scan_actual_charge_sum_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_sampling,thm:al_scan_actual_round_transport}
     Under the joint hypotheses of
@@ -2462,11 +2418,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     $Q_j=A\cap(T_j\setminus T)$. Let $E$ be a set of Schmidt indices at
     $X=A\cap T$ of mass $z>0$ and size $d$, with normalized Schmidt truncation
     $\psi$ and Young labels $\lambda_k$ satisfying
-    \begin{align}
+    \begin{align*}
         \|\pi_R^{\lambda_k}\psi^{\otimes k}\|^2
          & \ge\frac{1}{2(k+1)^{d^2}}
-        \label{eq:al_scan_rough_upper_isotypic_floor}
-    \end{align}
+    \end{align*}
     for large $k$, and set
     $\xi_k=\pi_R^{\lambda_k}(\widetilde\Omega\otimes\mathrm{Bell}_{CR})^{\otimes k}$
     with band exponent $a/2$. Then there exists $c\ge0$ such that for all
@@ -2485,30 +2440,26 @@ The finite-leaf estimates below follow the charge-energy argument in
 \end{lemma}
 \begin{proof}\leanok
     \uses{cor:al_scan_front_prefix_family,thm:al_scan_physical_prefix_approximation,lem:al_scan_status_differences,thm:al_augmented_prevector_symmetry,thm:al_augmented_root_compression,thm:al_scan_receiving_regions,def:al_scan_augmented_partitions}
-    By Corollary~\ref{cor:al_scan_front_prefix_family} and
-    Lemma~\ref{thm:al_scan_physical_prefix_approximation}, $U$ and $UY$ at
-    every terminal status differ from $Q_0,\ldots,Q_L$ by at most $3nD$ sites;
-    applying Lemmas~\ref{thm:al_augmented_prevector_symmetry}
-    and~\ref{thm:al_augmented_root_compression} together with the rough upper
-    comparator bound across the finite family of terminal partitions yields
-    (\ref{eq:al_scan_actual_rough_upper}).
+    At every terminal status $U$ and $UY$ differ from $Q_0,\ldots,Q_L$ by at most $3nD$ sites
+    (Corollary~\ref{cor:al_scan_front_prefix_family}, Lemma~\ref{thm:al_scan_physical_prefix_approximation}). Apply the
+    rough upper comparator bound over the finitely many terminal partitions, with
+    Lemmas~\ref{thm:al_augmented_prevector_symmetry} and~\ref{thm:al_augmented_root_compression}.
 \end{proof}
 
 \begin{lemma}[Selection from the integrated charge bound]
     \label{thm:al_scan_actual_charge_sum_selection}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_bound}
     Under the hypotheses of Lemma~\ref{thm:al_scan_actual_charge_sum_bound},
     for every $k\ge1$, nonzero $\xi\in\operatorname{Sym}^k(\mathcal V)$,
     $0\le p_0<p_1\le1$, and
-    \begin{align}
+    \begin{align*}
         \rho & = \frac{ka}{2(C_1+1)nD},               &
         B    & = \log (N^{\mathrm{fill}}_{0,k,\xi})^2
         -\log (N^{\mathrm{fill}}_{nm,k,\xi})^2
         +2nm\bigl(C_{\mathrm{ent}}kaKa^{1/4}\ell^{e_{\mathrm{ent}}}+\beta_k\bigr),
-        \label{eq:al_scan_actual_charge_sum_selection_defs}
-    \end{align}
+    \end{align*}
     there exist $0\le s<nm$ and $p\in[p_0,p_1]$ such that
     $\mathcal Q_{s,k,\xi}(p)\le B/(\rho nm(p_1-p_0))$
     (\cite[Section~9]{OpenAI2026AreaLaw}).

@@ -34,13 +34,33 @@ requires equality of periodic traces only, does.
 Throughout, $T_a$ denotes a matrix product operator tensor of bond dimension
 $\chi_a$, $O_a^{(N)}$ its periodic operator on $N$ sites, and
 $\ket{V^{(N)}(A)}$ the periodic vector of a matrix product state tensor $A$.
-For two operator tensors, $T_aT_b$ denotes the stacked tensor
-$(T_aT_b)^{ij}=\sum_mT_a^{im}\otimes T_b^{mj}$ of bond dimension
-$\chi_a\chi_b$, and $T_a\cdot A$ denotes the tensor
-$(T_a\cdot A)^i=\sum_jT_a^{ij}\otimes A^j$. A reduction of a tensor $B$ onto a
-tensor $C$ is a pair of maps $(V,W)$ with $VW=\Id$ and $VB^wW=C^w$ for every
-word $w$ (Definition~\ref{def:mps_rectangular_reduction}), with compression $V$
-and embedding $W$.
+For two operator tensors, $T_aT_b$ denotes the stacked tensor, of bond dimension
+$\chi_a\chi_b$, and $T_a\cdot A$ an operator tensor on top of a state tensor:
+\begin{tntensors}
+    \tndeclare{T_a,T_b,T_c,T_d,T_e,T_g,T_h,T_k}{mpo, orange, bond[orange]}
+    \tndeclare{B_a,B_b,B_c,B_{a'}}{mpo, orange, bond[orange]}
+    \tndeclare{A,A_x,A_y}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, green, bond[green]}
+    \tndeclare{V}{matrix, taper-left, violet, left[green]}
+    \tndeclare{W}{matrix, taper-right, violet, right[green]}
+    \tndeclare{V_{ab}^{c,\mu},V_{ab}^{c\mu},V_{gh,k},V_{g,h},V_{g,hk},V_{h,k},F}{split, violet, bond[orange]}
+    \tndeclare{W_{ab}^{c,\mu},W_{ab}^{d,\nu},W_{ab}^{c\mu},W_{ab}^{d\nu},W_{ab}^{e\nu}}{fuse, violet, bond[orange]}
+    \tndeclare{V_{ax}^{y,i}}{split, violet}
+    \tndeclare{W_{ax}^{y,i},W_{ax}^{z,j}}{fuse, violet}
+    \tndeclare{X_{ab,\mu}^c}{fuse, violet, bond[orange]}
+    \tndeclare{X_{ab,\mu}^{c+},X_{ab,\nu}^{d+}}{split, violet, bond[orange]}
+    \tndeclare{X_c,Y_c,X_d,\psi_c(f)}{matrix, bond[orange]}
+\end{tntensors}
+\begin{tnmath}
+    \[ (T_aT_b)^{ij}=\sum_mT_a^{im}\otimes T_b^{mj} = \tn{ T_a : up=i \\ T_b : down=j }, \qquad
+        (T_a\cdot A)^i=\sum_jT_a^{ij}\otimes A^j = \tn{ T_a : up=i \\ A } \]
+\end{tnmath}
+A reduction of a tensor $B$ onto a tensor $C$ is a pair of maps $(V,W)$, the compression $V$ and the embedding $W$, with
+$VW=\Id$ and $VB^wW=C^w$ for every word $w$ (Definition~\ref{def:mps_rectangular_reduction}):
+\begin{tnmath}
+    \[ \tn{ V & W } = \tn{ - : green }, \qquad \tn{ V & B : up=w_1 & \cdots & B : up=w_n & W } = \tn{ C : up=w_1 & \cdots & C : up=w_n } \]
+\end{tnmath}
 
 %% ---------------------------------------------------------
 \section{Fusion tensors and action tensors}%
@@ -59,22 +79,24 @@ decomposes the stacked tensor $T_aT_b$ into copies of the blocks $T_c$.
     $N_{ab}^c$ be nonnegative integers, such as the structure constants of a
     fusion algebra (Definition~\ref{def:mpo_fusion_algebra}). A family of
     \emph{fusion tensors} for the pair $(a,b)$ consists of maps
-    \begin{align}
+    \begin{align*}
         V_{ab}^{c,\mu} & \colon\C^{\chi_a}\otimes\C^{\chi_b}\to\C^{\chi_c}, &
         W_{ab}^{c,\mu} & \colon\C^{\chi_c}\to\C^{\chi_a}\otimes\C^{\chi_b},
-        \label{eq:mpoalg_fusion_maps}
-    \end{align}
+    \end{align*}
     for $c\in I$ and $1\leq\mu\leq N_{ab}^c$, such that the pairs are mutually
-    biorthogonal, $V_{ab}^{c,\mu}W_{ab}^{d,\nu}=\delta_{cd}\delta_{\mu\nu}
-        \Id_{\chi_c}$, each pair is a reduction of $T_aT_b$ onto $T_c$,
-    \begin{align}
-        V_{ab}^{c,\mu}(T_aT_b)^{\mathbf w}W_{ab}^{c,\mu}
-         & =T_c^{\mathbf w}
-        \label{eq:mpoalg_fusion_reduction}
-    \end{align}
-    for every word $\mathbf w$ in the pair alphabet, and the remainder
-    $(T_aT_b)^{ij}-\sum_{c,\mu}W_{ab}^{c,\mu}T_c^{ij}V_{ab}^{c,\mu}$ is
-    nilpotent: for some $\ell$, every product of at least $\ell$ of its
+    biorthogonal, each pair is a reduction of $T_aT_b$ onto $T_c$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_{ab}^{c,\mu} & W_{ab}^{d,\nu} \\ & } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - : orange }, \\
+            \tn{ V_{ab}^{c,\mu} & T_a : up=i_1 & \cdots & T_a : up=i_n & W_{ab}^{c,\mu} \\ & T_b : down=j_1 & \cdots & T_b : down=j_n & }
+            = \tn{ T_c : up=i_1, down=j_1 & \cdots & T_c : up=i_n, down=j_n }
+        \end{gather*}
+    \end{tnmath}
+    for every word $(i_1,j_1)\cdots(i_n,j_n)$, and the remainder
+    \begin{tnmath}
+        \[ \tn{ T_a : up=i \\ T_b : down=j } - \sum_{c,\mu}\, \tn{ W_{ab}^{c,\mu} & T_c : mid, up=i, down=j & V_{ab}^{c,\mu} \\ & & } \]
+    \end{tnmath}
+    is nilpotent: for some $\ell$, every product of at least $\ell$ of its
     matrices vanishes. This is the decomposition of
     \cite[Section~2]{GarreRubio2023MPOSym} and
     \cite{Bultinck2017Anyons}, with the nilpotent remainder of
@@ -94,41 +116,6 @@ decomposes the stacked tensor $T_aT_b$ into copies of the blocks $T_c$.
     %   denote by $\ell$ the nilpotent length associated to that".
 \end{definition}
 
-\begin{center}
-    % Formula: (\ref{eq:mpoalg_fusion_reduction}),
-    % V_{ab}^{c,\mu}(T_aT_b)^{\mathbf w}W_{ab}^{c,\mu}=T_c^{\mathbf w}, drawn
-    % for a word \mathbf w=(i_1,j_1)\cdots(i_n,j_n) in the pair alphabet.
-    % Ink-to-index map: the tall box on the west is the compression
-    % V_{ab}^{c,\mu}, with its one bond leg of T_c open to the west; the tall
-    % box on the east is the embedding W_{ab}^{c,\mu}, with its one bond leg
-    % of T_c open to the east. Between them each site is T_a above T_b, with
-    % open physical legs i_l and j_l; the elision cell stands for the omitted
-    % letters.
-    % Contraction set: the vertical middle index at each site, the virtual
-    % bonds of both rows, and the two product-bond legs of each fusion map.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=2 | physical-down=2) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=5]
-        \tnfuse[at=(1,1), name=V, skin=pill]{V_{ab}^{c,\mu}}
-        \tn[at=(1,2), skin=mpo, ports={90:physical:$i_1$, 270:physical}]{T_a}
-        \tn[at=(2,2), skin=mpo, ports={90:physical, 270:physical:$j_1$}]{T_b}
-        \tn[at=(1,3), skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,3), skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), skin=mpo, ports={90:physical:$i_n$, 270:physical}]{T_a}
-        \tn[at=(2,4), skin=mpo, ports={90:physical, 270:physical:$j_n$}]{T_b}
-        \tnfuse[at=(1,5), name=W, skin=pill]{W_{ab}^{c,\mu}}
-        \tnwire{open w}{V.180}
-        \tnwire{W.0}{open e}
-    \end{tenkz}
-    \quad$=$\quad
-    \begin{tenkz}[rows={op}, cols=3, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical:$j_1$}]{T_c} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_n$, 270:physical:$j_n$}]{T_c}
-    \end{tenkz}
-\end{center}
-
 \begin{theorem}[Existence of fusion tensors]%
     \label{thm:mpoalg_fusion_tensors_exist}
     \lean{MPOTensor.IsMPOFusionAlgebra.nonempty_fusionTensors}
@@ -140,13 +127,11 @@ decomposes the stacked tensor $T_aT_b$ into copies of the blocks $T_c$.
     %   (Corollary cor:asym_fusion_tensors_group).
     \uses{def:mpoalg_fusion_tensors,def:mpo_fusion_algebra}
     Every pair $(a,b)$ of labels of a fusion algebra of normal tensors of
-    positive bond dimension admits a family of fusion tensors. This is the
-    periodic-trace reduction under the fusion rule
-    (\ref{eq:mpo_fusion_algebra}). It allows a nilpotent remainder and
-    does not assert the exact local reconstruction of
-    \cite[Appendix~A]{GarreRubio2023MPOSym}. The exact fusion and action
-    decompositions from length-independent arbitrary-boundary hypotheses
-    are proved in Lemma~\ref{thm:glm_boundary_source_decomposition}.
+    positive bond dimension admits a family of fusion tensors. The remainder may
+    be nonzero, unlike in the exact reconstruction of
+    \cite[Appendix~A]{GarreRubio2023MPOSym}; the exact fusion and action
+    decompositions follow from length-independent arbitrary-boundary hypotheses
+    in Lemma~\ref{thm:glm_boundary_source_decomposition}.
     % Source anchor: arXiv:2203.12563, line 361, Appendix A (lines
     %   2305--2455), and lines 1001--1028, where the group case is stated:
     %   "$U_g U_h = U_{gh}$ with $T_g$ injective implies the existence of
@@ -157,13 +142,11 @@ decomposes the stacked tensor $T_aT_b$ into copies of the blocks $T_c$.
     %   hypotheses here follow from those of the source.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:asym_fusion_action_multiplicity}
-    Corollary~\ref{cor:asym_fusion_action_multiplicity} gives, for the
-    target family consisting of $N_{ab}^c$ copies of $T_c$ for each $c$,
-    compression pairs indexed by $(c,\mu)$ that form mutually biorthogonal
-    reductions of $T_aT_b$ with a nilpotent remainder.
+    Corollary~\ref{cor:asym_fusion_action_multiplicity}, for the target family of $N_{ab}^c$ copies of each
+    $T_c$, gives compression pairs indexed by $(c,\mu)$, mutually biorthogonal reductions of $T_aT_b$ with a
+    nilpotent remainder.
 \end{proof}
 
 For a group-like algebra, with labels in a group $G$ and
@@ -184,9 +167,19 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
     $V_{ax}^{y,i}\colon\C^{\chi_a}\otimes\C^{D_x}\to\C^{D_y}$ and
     $W_{ax}^{y,i}\colon\C^{D_y}\to\C^{\chi_a}\otimes\C^{D_x}$, for $y\in K$
     and $1\leq i\leq M_{a,x}^y$, that are mutually biorthogonal reductions of
-    $T_a\cdot A_x$ onto the blocks $A_y$ with a nilpotent remainder: for some
-    $\ell'$, every product of at least $\ell'$ matrices of
-    $(T_a\cdot A_x)^s-\sum_{y,i}W_{ax}^{y,i}A_y^sV_{ax}^{y,i}$ vanishes.
+        $T_a\cdot A_x$ onto the blocks $A_y$,
+        \begin{tnmath}
+            \begin{gather*}
+            \tn{ V_{ax}^{y,i} & W_{ax}^{z,j} : left_1[orange] \\ & } = \delta_{yz}\delta_{ij}\, \tn{ - }, \\
+            \tn{ V_{ax}^{y,i} & T_a : up=s_1 & \cdots & T_a : up=s_n & W_{ax}^{y,i} \\ & A_x & \cdots & A_x & }
+            = \tn{ A_y : up=s_1 & \cdots & A_y : up=s_n },
+        \end{gather*}
+        \end{tnmath}
+        with a nilpotent remainder: for some $\ell'$, every product of at least $\ell'$ matrices of
+    \begin{tnmath}
+        \[ \tn{ T_a : up=s \\ A_x } - \sum_{y,i}\, \tn{ W_{ax}^{y,i} : left_1[orange] & A_y : mid, up=s & V_{ax}^{y,i} : right_1[orange] \\ & & } \]
+    \end{tnmath}
+    vanishes.
     With zero remainder, it is an exact biorthogonal decomposition of
     $T_a\cdot A_x$ onto the copies of the $A_y$
     (Definition~\ref{def:glm_boundary_decomposition}), the form of
@@ -200,60 +193,25 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
     %   blocks present in the product of the MPO and MPS tensors".
 \end{definition}
 
-\begin{center}
-    % Formula: V_{ax}^{y,i}(T_a\cdot A_x)^wW_{ax}^{y,i}=A_y^w, the reduction
-    % property of this definition, drawn for a word w=s_1\cdots s_n.
-    % Ink-to-index map: the tall boxes are the compression V_{ax}^{y,i}
-    % (west) and the embedding W_{ax}^{y,i} (east), each with one bond leg of
-    % A_y open to the outside; between them each site is T_a above A_x (dot),
-    % with open physical leg s_l.
-    % Contraction set: the vertical leg joining the input of T_a to the
-    % physical leg of A_x, the virtual bonds of both rows, and the two
-    % product-bond legs of each map.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=2 | physical-down=0) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,ket}, cols=5]
-        \tnfuse[at=(1,1), name=V, skin=pill]{V_{ax}^{y,i}}
-        \tn[at=(1,2), skin=mpo, ports={90:physical:$s_1$}]{T_a}
-        \tn[at=(2,2), label pos=s, ports={180:virtual, 0:virtual}]{A_x}
-        \tn[at=(1,3), skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,3), skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), skin=mpo, ports={90:physical:$s_n$}]{T_a}
-        \tn[at=(2,4), label pos=s, ports={180:virtual, 0:virtual}]{A_x}
-        \tnfuse[at=(1,5), name=W, skin=pill]{W_{ax}^{y,i}}
-        \tnwire{open w}{V.180}
-        \tnwire{W.0}{open e}
-    \end{tenkz}
-    \quad$=$\quad
-    \begin{tenkz}[rows={ket}, cols=3, west=open, east=open]
-        \tn[label pos=nw, ports={90:physical:$s_1$}]{A_y} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=nw, ports={90:physical:$s_n$}]{A_y}
-    \end{tenkz}
-\end{center}
-
 \begin{corollary}[Existence of action tensors]%
     \label{thm:mpoalg_action_tensors_exist}
     \lean{MPOTensor.IsMPOSymmetricFamily.exists_nat_actionTensors}
     \leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    Under the hypotheses of Theorem~\ref{thm:mpo_symmetric_nimrep}, every
-    pair $(a,x)$ admits a family of action tensors as in
+    Let $(A_x)$ be normal tensors of positive bond dimension whose periodic
+    vectors are linearly independent at some length, symmetric under
+    $(T_a)$ with coefficients $M_{a,x}^y$. Then the $M_{a,x}^y$ are
+    nonnegative integers, and every pair $(a,x)$ admits a family of action tensors as in
     \cite[Section~3]{GarreRubio2023MPOSym}, reducing $T_a\cdot A_x$ onto the
     blocks $A_y$ with multiplicities $M_{a,x}^y$.
     % Source anchor: arXiv:2203.12563, lines 459--460 and 1065--1091.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are
-    nonnegative integers, so (\ref{eq:mpo_symmetric_family}) writes
-    $O_a^{(N)}\ket{V^{(N)}(A_x)}$ as a sum of periodic vectors of blocks
-    repeated with multiplicities $M_{a,x}^y$. The action clause of
-    Corollary~\ref{cor:asym_fusion_action_multiplicity} then gives the
-    action tensors of $(a,x)$.
+    The tensors are irreducible, nonzero and, by independence at one length, pairwise not gauge related. By
+    Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients in (\ref{eq:mpo_symmetric_family}) are nonnegative
+    integers; apply the action clause of Corollary~\ref{cor:asym_fusion_action_multiplicity}.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -275,7 +233,12 @@ reduction onto multiple blocks, whose residual is not nilpotent.
 
 Fusion tensors with vanishing remainder split the stacked product over the
 blocks, as in (\ref{eq:asym_zipper_decomposition}) with $B=T_aT_b$ and
-$C_c=T_c$. For normal blocks of positive bond dimension that are pairwise not
+$C_c=T_c$, at one site and hence along every word:
+\begin{tnmath}
+    \[ \tn{ T_a & \cdots & T_a \\ T_b & \cdots & T_b }
+        = \sum_{c,\mu}\, \tn{ W_{ab}^{c,\mu} & T_c : mid & \cdots : mid & T_c : mid & V_{ab}^{c,\mu} \\ & & & & } \]
+\end{tnmath}
+For normal blocks of positive bond dimension that are pairwise not
 gauge related, two such families differ by a unique element of
 $\bigoplus_c\GL_{N_{ab}^c}(\C)$, with no word dressing
 (Corollary~\ref{cor:asym_zipper_fusion_uniqueness}); this is the uniqueness
@@ -288,60 +251,18 @@ of \cite[Section~3.1]{GarreRubio2023MPOSym}
 %   arXiv:2204.05940, mpo.tex line 1725; arXiv:2203.12563, lines 416--424
 %   and 595--602.
 
-\begin{center}
-    % Formula: (\ref{eq:asym_zipper_decomposition}) for B=T_aT_b and C_c=T_c,
-    % (T_aT_b)^{\mathbf w}=\sum_{c,\mu}W_{ab}^{c,\mu}T_c^{\mathbf w}V_{ab}^{c,\mu},
-    % drawn for a word \mathbf w=(i_1,j_1)\cdots(i_n,j_n).
-    % Ink-to-index map: left, T_a above T_b at every site with open physical
-    % legs i_l and j_l; right, the embedding W_{ab}^{c,\mu} (two legs open to
-    % the west), the word of T_c, and the compression V_{ab}^{c,\mu} (two legs
-    % open to the east).
-    % Contraction set: left, the vertical middle indices and the virtual
-    % bonds of both rows; right, the virtual bonds of T_c, including those
-    % joining it to the two fusion maps.
-    % Boundary signature: (virtual-west=2 | virtual-east=2 |
-    % physical-up=2 | physical-down=2) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=3, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{T_a} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_n$, 270:physical}]{T_a} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{T_b} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_n$}]{T_b}
-    \end{tenkz}
-    \quad$=\;\displaystyle\sum_{c,\mu}$\quad
-    \begin{tenkz}[rows={op,op}, cols=5, bonds=none]
-        \tnfuse[at=(1,1), name=W, skin=pill]{W_{ab}^{c,\mu}}
-        \tn[at=(1,2), name=t1, skin=mpo,
-            ports={90:physical:$i_1$, 270:physical:$j_1$, 180:virtual, 0:virtual}]{T_c}
-        \tn[at=(1,3), name=td, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), name=tn, skin=mpo,
-            ports={90:physical:$i_n$, 270:physical:$j_n$, 180:virtual, 0:virtual}]{T_c}
-        \tnfuse[at=(1,5), name=V, skin=pill]{V_{ab}^{c,\mu}}
-        \tn[at=(2,2), skin=none]{} \tn[at=(2,3), skin=none]{} \tn[at=(2,4), skin=none]{}
-        \tnwire{open w}{W.180@1}
-        \tnwire{open w}{W.180@2}
-        \tnwire{W.0}{t1.180} \tnwire{t1.0}{td.180} \tnwire{td.0}{tn.180}
-        \tnwire{tn.0}{V.180}
-        \tnwire{V.0@1}{open e}
-        \tnwire{V.0@2}{open e}
-    \end{tenkz}
-\end{center}
-
 \begin{remark}[Uniqueness fails with a nilpotent remainder]%
     \label{rem:mpoalg_nonunique}
     With only a nilpotent remainder, reductions are not unique up to scalars.
     Let $C$ be normal of bond dimension $D$, let $R^i\in\C^{D\times1}$ be
     arbitrary, and let
-    \begin{align}
+    \begin{align*}
         B^i & =\begin{pmatrix}C^i & R^i\\ 0 & 0\end{pmatrix},
             &
         W   & =\begin{pmatrix}\Id_D\\ 0\end{pmatrix},
             &
         V_y & =\begin{pmatrix}\Id_D & y\end{pmatrix}
-        \label{eq:mpoalg_nonunique}
-    \end{align}
+    \end{align*}
     for $y\in\C^D$. Then $V_yW=\Id_D$, $V_yB^wW=C^w$ for every word $w$, and
     the remainder $B^i-WC^iV_y$ has vanishing products of length two, so
     every $(V_y,W)$ is a reduction of $B$ onto $C$ with nilpotent remainder.
@@ -379,14 +300,12 @@ positive bond dimension with $N_{gh}^k=\delta_{k,gh}$, so that
 $O_g^{(N)}O_h^{(N)}=O_{gh}^{(N)}$ for every $N\geq1$. Choose fusion tensors
 $(V_{g,h},W_{g,h})$ for every pair. The triple product $T_gT_hT_k$ has two
 composite reductions onto $T_{ghk}$,
-\begin{align}
-    V^{(gh)k}
-     & =V_{gh,k}\,(V_{g,h}\otimes\Id_{\chi_k}),
-     &
-    V^{g(hk)}
-     & =V_{g,hk}\,(\Id_{\chi_g}\otimes V_{h,k}),
-    \label{eq:mpoalg_composite_compressions}
-\end{align}
+\begin{tnmath}
+    \begin{align*}
+        V^{(gh)k} & = V_{gh,k}\,(V_{g,h}\otimes\Id_{\chi_k}) = \tn{ V_{gh,k} : tall=3 & V_{g,h} \\ & \\ & - }, \\
+        V^{g(hk)} & = V_{g,hk}\,(\Id_{\chi_g}\otimes V_{h,k}) = \tn{ V_{g,hk} : tall=3 & - \\ & V_{h,k} \\ & },
+    \end{align*}
+\end{tnmath}
 with the corresponding composite embeddings.
 
 \begin{lemma}[Composite reductions]%
@@ -420,7 +339,11 @@ with the corresponding composite embeddings.
     associator. In particular, if $(V,W)$ reduces $T_aT_b$ onto $T_c$ and
     $(V',W')$ reduces $T_cT_d$ onto $T_e$, both with residual bound $K$, then
     $(V'(V\otimes\Id),(W\otimes\Id)W')$ reduces $T_aT_bT_d$ onto $T_e$ with
-    residual bound $3K$. Lemma~\ref{thm:mpug_reduction_composition}
+        residual bound $3K$; for one letter, with $V,V'$ and $W,W'$ as the boxes,
+        \begin{tnmath}
+            \[ \tn{ V' : split, tall=3, box, left[orange] & V : split, box, left[orange] & T_a & W : fuse, box, right[orange] & W' : fuse, tall=3, box, right[orange] \\ & & T_b & & \\ & - & T_d & - & } = \tn{ T_e }. \]
+        \end{tnmath}
+    Lemma~\ref{thm:mpug_reduction_composition}
     establishes the composite reduction property without the residual bound,
     and Lemma~\ref{thm:mpug_fusion_trees_reductions} specializes it to the
     two fusion trees of a triple product.
@@ -429,36 +352,22 @@ with the corresponding composite embeddings.
     %   1026--1060; arXiv:2502.20257, main.tex lines 1506--1535.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The letters satisfy $R^i=N^i+W_1M^iV_1$, and $V_1N^{\mathbf q}W_1=0$ for
-    every nonempty word $\mathbf q$ because $(V_1,W_1)$ is a reduction. Three
-    inductions on words give the following.
+\begin{proof}\leanok
+    As $(V_1,W_1)$ is a reduction, $R^i=N^i+W_1M^iV_1$ and $V_1N^{\mathbf q}W_1=0$ for nonempty
+    $\mathbf q$. By induction on words:
     \begin{enumerate}
-        \item $V_1R^{\mathbf w}W_1=M^{\mathbf w}$, and
-              $V_1R^{\mathbf w}N^{\mathbf q}W_1=0$ for nonempty $\mathbf q$.
-              Append a letter $x$ to $\mathbf w$: since
-              $R^{\mathbf wx}=R^{\mathbf w}N^x+R^{\mathbf w}W_1M^xV_1$, both
-              identities for $\mathbf wx$ follow from those for $\mathbf w$
-              and from $V_1W_1=\Id$.
-        \item $N^{\mathbf p}R^{\mathbf w}W_1=0$ when
-              $|\mathbf p|+|\mathbf w|\geq N_1+N_2$. Prepend a letter $x$:
-              $N^{\mathbf p}R^{x\mathbf w}W_1=N^{\mathbf px}R^{\mathbf w}W_1
-                  +N^{\mathbf p}W_1M^{x\mathbf w}$ by the first step, and the
-              last term vanishes because $|\mathbf p|\geq N_1$ or
-              $|x\mathbf w|\geq N_2$.
-        \item $R^{\mathbf w}N^{\mathbf q}=0$ when
-              $|\mathbf w|+|\mathbf q|\geq 2N_1+N_2$. Append a letter $x$:
-              $R^{\mathbf wx}N^{\mathbf q}=R^{\mathbf w}N^{x\mathbf q}
-                  +R^{\mathbf w}W_1M^xV_1N^{\mathbf q}$, and the last term
-              vanishes because $|\mathbf q|\geq N_1$, or else
-              $|\mathbf w|\geq N_1+N_2$ and the second step applies.
+    \item $V_1R^{\mathbf w}W_1=M^{\mathbf w}$, and $V_1R^{\mathbf w}N^{\mathbf q}W_1=0$ for nonempty
+    $\mathbf q$, from $R^{\mathbf wx}=R^{\mathbf w}N^x+R^{\mathbf w}W_1M^xV_1$.
+    \item $N^{\mathbf p}R^{\mathbf w}W_1=0$ if $|\mathbf p|+|\mathbf w|\geq N_1+N_2$, from
+    $N^{\mathbf p}R^{x\mathbf w}W_1=N^{\mathbf px}R^{\mathbf w}W_1+N^{\mathbf p}W_1M^{x\mathbf w}$; the last
+    term vanishes as $|\mathbf p|\geq N_1$ or $|x\mathbf w|\geq N_2$.
+    \item $R^{\mathbf w}N^{\mathbf q}=0$ if $|\mathbf w|+|\mathbf q|\geq 2N_1+N_2$, from
+    $R^{\mathbf wx}N^{\mathbf q}=R^{\mathbf w}N^{x\mathbf q}+R^{\mathbf w}W_1M^xV_1N^{\mathbf q}$; the last term
+    vanishes as $|\mathbf q|\geq N_1$ or, by~(2), $|\mathbf w|\geq N_1+N_2$.
     \end{enumerate}
-    The third step with $\mathbf q$ empty is the claim. The residual of
-    $(V\otimes\Id,W\otimes\Id)$ on $T_aT_d$ has words
-    $\sum_{\mathbf m}(T_a-WT_cV)^{(\mathbf i,\mathbf m)}\otimes
-        T_d^{(\mathbf m,\mathbf j)}$, which vanish at the same length, and an
-    invertible intertwiner of letters conjugates the residual letters.
+    Take $\mathbf q$ empty. The residual words of $(V\otimes\Id,W\otimes\Id)$ on $T_aT_d$ are
+    $\sum_{\mathbf m}(T_a-WT_cV)^{(\mathbf i,\mathbf m)}\otimes T_d^{(\mathbf m,\mathbf j)}$, and an invertible
+    intertwiner conjugates the residual letters.
 \end{proof}
 
 \begin{remark}[Sharpness of the hypotheses and of the bound]%
@@ -481,7 +390,13 @@ The \emph{associator} of the chosen fusion tensors is the anomaly
 three-cochain of Definition~\ref{def:mpug_anomaly_three_cochain}: the scalar
 $\omega(g,h,k)\in\C^\times$ with
 $V^{(gh)k}(T_gT_hT_k)^{\mathbf w}=\omega(g,h,k)\,V^{g(hk)}(T_gT_hT_k)^{\mathbf w}$
-for all sufficiently long words $\mathbf w$, which exists, is nonzero, and is
+for all sufficiently long words $\mathbf w$,
+\begin{tnmath}
+    \[ \tn{ V_{gh,k} : tall=3 & V_{g,h} & T_g & \cdots & T_g \\ & & T_h & \cdots & T_h \\ & - & T_k & \cdots & T_k }
+        = \omega(g,h,k)\, \tn{ V_{g,hk} : tall=3 & - & T_g & \cdots & T_g \\ & V_{h,k} & T_h & \cdots & T_h \\ & & T_k & \cdots & T_k }, \]
+\end{tnmath}
+which exists,
+is nonzero, and is
 unique by Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}. It satisfies the
 three-cocycle relation (\ref{eq:mpug_anomaly_three_cocycle}) of
 Theorem~\ref{thm:mpug_anomaly_three_cocycle}, the pentagon equation for a
@@ -513,9 +428,13 @@ on the family $(T_g)_{g\in G}$.
     $T_aT_bT_c$ onto copies of $T_d$. Under the zipper condition of
     \cite{Bultinck2017Anyons}, which asks that the fusion tensors intertwine
     the stacked tensor letter by letter, $F^{abc}_d$ is an invertible matrix
-    between multiplicity spaces satisfying the $F$-move
-    (\ref{eq:rfp_printed_fmove}) of
-    Lemma~\ref{thm:mpdo_complete_zipper_printed_fmove}, and its inverse
+        between multiplicity spaces satisfying the $F$-move
+        (\ref{eq:rfp_printed_fmove}) of
+        Lemma~\ref{thm:mpdo_complete_zipper_printed_fmove}, for the trees of the embeddings,
+        \begin{tnmath}
+            \[ \tree{ ((a b)_{e\mu:left} c)_{d\nu} } = \sum_{f,\lambda,\sigma}(F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}\, \tree{ (a (b c)_{f\lambda})_{d\sigma} }, \]
+        \end{tnmath}
+        and its inverse
     satisfies the pentagon equation (\ref{eq:rfp_fusion_pentagon}) of
     Lemma~\ref{thm:mpdo_complete_zipper_fusion_pentagon}; both are stated
     for the complete zipper fusion families of
@@ -529,9 +448,10 @@ on the family $(T_g)_{g\in G}$.
     Theorem~\ref{thm:mpoalg_fusion_tensors_exist} carry a nilpotent remainder
     and, with several targets, are not determined up to the multiplicity
     gauge, even after dressing with long words
-    (Remark~\ref{rem:mpoalg_nonunique}). No $F$-move with multiplicity is
-    stated in that setting; for group-like algebras, single-target uniqueness
-    yields the associator of Definition~\ref{def:mpug_anomaly_three_cochain}.
+    (Remark~\ref{rem:mpoalg_nonunique}); for group-like algebras there is a
+    single target, and the uniqueness of the fusion tensors onto it, up to a
+    scalar against long words, yields the associator of
+    Definition~\ref{def:mpug_anomaly_three_cochain}.
     % Source anchor: arXiv:1511.08090, AnyonsPEPS.tex lines 181--200 (zipper
     %   condition), 247--251 (F-move), 279--283 (pentagon);
     %   arXiv:2203.12563, lines 392--424.
@@ -566,19 +486,18 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     \label{rem:mpoalg_weak_hopf}
     For a matrix product operator representation of a cosemisimple
     pre-bialgebra $\mathcal A$, the operators are indexed by irreducible
-    representations $\psi_a$ of the dual algebra, and the fusion tensors
-    decompose the coproduct of $\mathcal A^*$,
-    $(\psi_a\otimes\psi_b)\circ\Delta(f)=\sum_{c,\mu}W_{ab}^{c\mu}\psi_c(f)
-        V_{ab}^{c\mu}$ with $V_{ab}^{c\mu}W_{ab}^{d\nu}=
-        \delta_{cd}\delta_{\mu\nu}\Id$ \cite[Section~4]{Molnar2022MPOAlgebrasI}.
+        representations $\psi_a$ of the dual algebra, and the fusion tensors
+        decompose the coproduct of $\mathcal A^*$ \cite[Section~4]{Molnar2022MPOAlgebrasI},
+        \begin{tnmath}
+            \[ (\psi_a\otimes\psi_b)\circ\Delta(f) = \sum_{c,\mu}\, \tn{ W_{ab}^{c\mu} & \psi_c(f) : mid & V_{ab}^{c\mu} \\ & & }, \qquad
+                \tn{ V_{ab}^{c\mu} & W_{ab}^{d\nu} \\ & } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - : orange }. \]
+        \end{tnmath}
     The maps are named as in Definition~\ref{def:mpoalg_fusion_tensors}; the
-    source writes the same identity as $\sum_{c,\mu}V_{ab}^{c\mu}\psi_c(f)
-        W_{ab}^{c\mu}$ with $W_{ab}^{c\mu}V_{ab}^{d\nu}=\delta_{cd}\delta_{\mu\nu}\Id$,
-    so the letters $V$ and $W$ are swapped. Lemma~\ref{thm:mpoalg_fusion_coproduct}
+    source exchanges the letters $V$ and $W$.
+    Lemma~\ref{thm:mpoalg_fusion_coproduct}
     reads this identity backwards: the fusion tensors of a complete zipper
     fusion family define the coproduct, and
-    Lemma~\ref{lem:mpoalg_fusion_coproduct_counit} identifies its counit. No
-    part of the correspondence concerning units or antipodes is stated here.
+    Lemma~\ref{lem:mpoalg_fusion_coproduct_counit} identifies its counit.
     % Source anchor: arXiv:2204.05940, mpo.tex line 1655
     %   (eq:splitting_algebraic) and 1725--1892 (basis change, F-symbols,
     %   pentagon).
@@ -598,19 +517,21 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     Let $(B_a)_{a\in\Lambda}$ be a complete zipper fusion family
     (Definition~\ref{def:mpdo_complete_zipper_fusion_family}) with fusion
     tensors $X^c_{ab,\mu}$ and left inverses $X^{c+}_{ab,\mu}$. For
-    $X=(X_c)_c\in\bigoplus_c\MN{D_c}$ put
-    \begin{align}
-        \Delta(X)_{ab}
-         & =\sum_{c,\mu}X^c_{ab,\mu}\,X_c\,X^{c+}_{ab,\mu}
-        \in\MN{D_a}\otimes\MN{D_b}.
-        \label{eq:mpoalg_fusion_coproduct}
-    \end{align}
+    $X=(X_c)_c\in\bigoplus_c\MN{D_c}$ let
+    $\Delta(X)_{ab}\in\MN{D_a}\otimes\MN{D_b}$ be
+    \begin{tnmath}
+        \begin{equation}
+            \Delta(X)_{ab} = \sum_{c,\mu}\, \tn{ X_{ab,\mu}^c & X_c : mid & X_{ab,\mu}^{c+} \\ & & }.
+            \label{eq:mpoalg_fusion_coproduct}
+        \end{equation}
+    \end{tnmath}
     Then the elements $(B_c^{ik})_c$ span $\bigoplus_c\MN{D_c}$, and
-    \begin{align}
-        \Delta\big((B_c^{ik})_c\big)_{ab}
-         & =\sum_jB_a^{ij}\otimes B_b^{jk}.
-        \label{eq:mpoalg_fusion_coproduct_letter}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Delta\big((B_c^{ik})_c\big)_{ab} = \tn{ B_a : up=i \\ B_b : down=k }.
+            \label{eq:mpoalg_fusion_coproduct_letter}
+        \end{equation}
+    \end{tnmath}
     The map $\Delta$ is the only linear map with
     (\ref{eq:mpoalg_fusion_coproduct_letter}), so it depends only on the
     blocks. It is multiplicative, $\Delta(XY)=\Delta(X)\Delta(Y)$, and
@@ -628,16 +549,18 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     %   (eq:MPO_tensor_product).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpdo_complete_zipper_fusion_family}
-    The simultaneous left inverse of the block letters writes every matrix
-    unit of every block as a combination of the elements $(B_c^{ik})_c$, so
-    they span. Equation (\ref{eq:mpoalg_fusion_coproduct_letter}) is the
-    reconstruction of the product letters through the fusion support, and
-    uniqueness follows from spanning. Multiplicativity follows from
-    $X^{d+}_{ab,\nu}X^c_{ab,\mu}=\delta_{cd}\delta_{\mu\nu}\Id$, which gives
-    $\Delta(X)\Delta(Y)=\sum_{c,\mu}X^c_{ab,\mu}X_cY_cX^{c+}_{ab,\mu}$.
+    By the simultaneous left inverse of the block letters the $(B_c^{ik})_c$ span, so $\Delta$ is unique.
+    Equation (\ref{eq:mpoalg_fusion_coproduct_letter}) reconstructs the product letters. As
+    $X^{d+}_{ab,\nu}X^c_{ab,\mu}=\delta_{cd}\delta_{\mu\nu}\Id$,
+    \begin{tnmath}
+            \begin{align*}
+                \bigl(\Delta(X)\Delta(Y)\bigr)_{ab}
+                 & = \sum_{d,\nu}\sum_{c,\mu}\, \tn{ X^d_{ab,\nu} : fuse, violet, bond[orange] & X_d : mid & X_{ab,\nu}^{d+} & X_{ab,\mu}^c & Y_c : mid & X_{ab,\mu}^{c+} \\ & & & & & } \\
+                 & = \sum_{c,\mu}\, \tn{ X_{ab,\mu}^c & X_c : mid & Y_c : mid & X_{ab,\mu}^{c+} \\ & & & } = \Delta(XY)_{ab}.
+            \end{align*}
+        \end{tnmath}
 \end{proof}
 
 \begin{definition}[Pre-bialgebra]
@@ -688,11 +611,10 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     Read through it, the coproduct (\ref{eq:mpoalg_fusion_coproduct}) is a
     multiplicative linear map $\Delta\colon\mathcal B\to\mathcal B\otimes\mathcal B$
     with
-    \begin{align}
+    \begin{align*}
         \Delta\big((B_c^{ik})_c\big)
          & =\sum_j(B_c^{ij})_c\otimes(B_c^{jk})_c,
-        \notag
-    \end{align}
+    \end{align*}
     and it is coassociative,
     $(\Delta\otimes\Id)\circ\Delta=(\Id\otimes\Delta)\circ\Delta$ after
     the standard identification of the two triple tensor products. Thus
@@ -706,18 +628,14 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     %   (eq:associative), 2003--2006 (eq:MPO_tensor_product).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_fusion_coproduct}
-    Under the isomorphism, an elementary tensor $X\otimes Y$ has blocks
-    $X_a\otimes Y_b$, so the letter formula is
-    (\ref{eq:mpoalg_fusion_coproduct_letter}). Multiplicativity is that of
-    Lemma~\ref{thm:mpoalg_fusion_coproduct}, transported along an algebra
-    isomorphism. Both iterated coproducts are linear, and by
-    Lemma~\ref{thm:mpoalg_fusion_coproduct} the elements $(B_c^{il})_c$
-    span $\mathcal B$. By the letter formula applied twice, both send
-    $(B_c^{il})_c$ to
-    $\sum_{j,k}(B_c^{ij})_c\otimes(B_c^{jk})_c\otimes(B_c^{kl})_c$.
+    The letter formula is (\ref{eq:mpoalg_fusion_coproduct_letter}), and $\Delta$ is multiplicative by
+    Lemma~\ref{thm:mpoalg_fusion_coproduct}. Both iterated coproducts send $(B_c^{il})_c$, which span
+    $\mathcal B$, to $\sum_{j,k}(B_c^{ij})_c\otimes(B_c^{jk})_c\otimes(B_c^{kl})_c$, whose block at $a,b,a'$ is
+    \begin{tnmath}
+            \[ \tn{ B_a : up=i \\ B_b \\ B_{a'} : down=l }. \]
+        \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Counit of the fusion coproduct]%
@@ -743,39 +661,33 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     There is at most one functional with (\ref{eq:mpoalg_fusion_counit}). If
     one block is the identity operator, $B_{c_0}^{ik}=\delta_{ik}\Id$, then
     $X\mapsto D_{c_0}^{-1}\tr X_{c_0}$ is such a functional.
-
-    In \cite[Section~4]{Molnar2022MPOAlgebrasI} the boundary algebra is the
-    dual algebra $\mathcal A^*$, whose counit is evaluation at the unit of
-    $\mathcal A$, and $(B_c^{ik})_c$ is the image of the matrix coefficient
-    $x\mapsto\phi(x)_{ik}$ of the physical representation $\phi$. Since
-    $\phi(\Id)=\Id$, the source's counit is the functional
-    (\ref{eq:mpoalg_fusion_counit}). The fusion data alone do not force such
-    a functional to exist: one block of bond dimension one whose letters form
-    a nonzero matrix $(B^{ik})_{ik}$ of square zero, with no fusion channel,
-    has $\Delta=0$, which admits no counit. The pre-bialgebra is therefore stated
-    for a given functional with (\ref{eq:mpoalg_fusion_counit})
-    \cite{gap:mrgscp22_pre_bialgebra_counit_scope}.
-    Lemma~\ref{lem:mpoalg_fusion_counit_existence} characterizes when such a
-    functional exists, and
-    Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation} constructs it
-    for a family obtained from a unital representation.
-    % Source anchor: arXiv:2204.05940, mpo.tex lines 866--875
-    %   (Definition 3.1), 880 and 1419 (counit of the dual algebra), 1421
-    %   (representations are unital), 1640 (the dual is a pre-bialgebra).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_fusion_coproduct,thm:mpoalg_fusion_coproduct_coassoc}
-    Both sides of each identity in (\ref{eq:mpoalg_pre_bialgebra_counit})
-    are linear, and the elements $(B_c^{ik})_c$ span $\mathcal B$ by
-    Lemma~\ref{thm:mpoalg_fusion_coproduct}. By the letter formula and
-    (\ref{eq:mpoalg_fusion_counit}),
-    $(\epsilon\otimes\Id)\Delta\big((B_c^{ik})_c\big)
-        =\sum_j\delta_{ij}(B_c^{jk})_c=(B_c^{ik})_c$, and similarly on the
-    other side. Spanning also gives uniqueness. For an identity block,
-    $D_{c_0}^{-1}\tr(\delta_{ik}\Id)=\delta_{ik}$.
+    On the elements $(B_c^{ik})_c$, which span $\mathcal B$ (Lemma~\ref{thm:mpoalg_fusion_coproduct}),
+    $(\epsilon\otimes\Id)\Delta\big((B_c^{ik})_c\big)=\sum_j\delta_{ij}(B_c^{jk})_c=(B_c^{ik})_c$, and similarly
+    on the other side. For an identity block, $D_{c_0}^{-1}\tr(\delta_{ik}\Id)=\delta_{ik}$.
 \end{proof}
+
+In \cite[Section~4]{Molnar2022MPOAlgebrasI} the boundary algebra is the
+dual algebra $\mathcal A^*$, whose counit is evaluation at the unit of
+$\mathcal A$, and $(B_c^{ik})_c$ is the image of the matrix coefficient
+$x\mapsto\phi(x)_{ik}$ of the physical representation $\phi$. Since
+$\phi(\Id)=\Id$, the source's counit is the functional
+(\ref{eq:mpoalg_fusion_counit}). The fusion data alone do not force such
+a functional to exist: one block of bond dimension one whose letters form
+a nonzero matrix $(B^{ik})_{ik}$ of square zero, with no fusion channel,
+has $\Delta=0$, which admits no counit. The pre-bialgebra is therefore stated
+for a given functional with (\ref{eq:mpoalg_fusion_counit})
+\cite{gap:mrgscp22_pre_bialgebra_counit_scope}.
+Lemma~\ref{lem:mpoalg_fusion_counit_existence} characterizes when such a
+functional exists, and
+Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation} constructs it
+for a family obtained from a unital representation.
+% Source anchor: arXiv:2204.05940, mpo.tex lines 866--875
+%   (Definition 3.1), 880 and 1419 (counit of the dual algebra), 1421
+%   (representations are unital), 1640 (the dual is a pre-bialgebra).
 
 \begin{lemma}[Trace duality for a finite family of matrices]
     \label{thm:matrix_family_trace_duality}
@@ -788,12 +700,9 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     product algebra if the only family satisfying
     $\sum_j\tr(\Delta_jM_j)=0$ for every $M\in W$ is the zero family.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Because the matrix trace pairing is nondegenerate, its isomorphism with
-    the dual space applies to the restriction of the functional to each
-    summand. A proper subspace has a nonzero linear functional vanishing on
-    it, so the asserted separation condition excludes every proper subspace.
+\begin{proof}\leanok
+    The trace pairing is nondegenerate on each summand, and a nonzero functional vanishes on any given proper
+    subspace.
 \end{proof}
 
 \begin{lemma}[Existence of the counit]%
@@ -809,27 +718,23 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     $X\mapsto\sum_c\tr(Y_cX_c)$ for some $Y=(Y_c)_c\in\mathcal B$. Hence a
     functional with (\ref{eq:mpoalg_fusion_counit}) exists if and only if the
     identity operator on one site is a one-site operator of the family,
-    \begin{align}
-        \sum_c\tr\big(Y_cB_c^{ik}\big)
-         & =\delta_{ik}
-        \qquad\text{for some }Y\in\mathcal B,
-        \label{eq:mpoalg_fusion_unit_witness}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \sum_c\, \tn[trace]{ Y_c & B_c : up=i, down=k } = \tn{ | : up=i, down=k }
+            \qquad\text{for some }Y\in\mathcal B,
+            \label{eq:mpoalg_fusion_unit_witness}
+        \end{equation}
+    \end{tnmath}
     and then $X\mapsto\sum_c\tr(Y_cX_c)$ is the counit of the fusion
     coproduct.
     % Source anchor: arXiv:2204.05940, mpo.tex lines 880, 1419 and 1421.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_family_trace_duality}
-    The block trace pairing $(Y,X)\mapsto\sum_c\tr(Y_cX_c)$ on $\mathcal B$
-    is nondegenerate, so by Lemma~\ref{thm:matrix_family_trace_duality} every
-    functional $\epsilon$ is $X\mapsto\sum_c\tr(Y_cX_c)$ for the element $Y$
-    that the pairing assigns to $\epsilon$. On the
-    elements $(B_c^{ik})_c$ this pairing is the left side of
-    (\ref{eq:mpoalg_fusion_unit_witness}), so (\ref{eq:mpoalg_fusion_counit})
-    and (\ref{eq:mpoalg_fusion_unit_witness}) are the same condition.
+    By Lemma~\ref{thm:matrix_family_trace_duality} every functional is $X\mapsto\sum_c\tr(Y_cX_c)$. Its values on
+    $(B_c^{ik})_c$ are the left side of (\ref{eq:mpoalg_fusion_unit_witness}), so this is
+    (\ref{eq:mpoalg_fusion_counit}).
 \end{proof}
 
 \begin{lemma}[The counit of a family from a unital representation]%
@@ -857,14 +762,11 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     %   (representations are unital).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_fusion_coproduct,lem:mpoalg_fusion_coproduct_counit}
-    The range of $\psi$ contains the elements $(B_c^{ik})_c$, which span
-    $\mathcal B$ by Lemma~\ref{thm:mpoalg_fusion_coproduct}, so $\psi$ is
-    onto. On $(B_c^{ik})_c=\psi(\phi_{ik})$ the functional takes the value
-    $\phi_{ik}(\Id)=\phi(\Id)_{ik}=\delta_{ik}$. The pre-bialgebra structure
-    is that of Lemma~\ref{lem:mpoalg_fusion_coproduct_counit}.
+    The elements $(B_c^{ik})_c=\psi(\phi_{ik})$ span $\mathcal B$ (Lemma~\ref{thm:mpoalg_fusion_coproduct}), so
+    $\psi$ is onto, and the functional is $\phi_{ik}(\Id)=\delta_{ik}$ on them. Apply
+    Lemma~\ref{lem:mpoalg_fusion_coproduct_counit}.
 \end{proof}
 
 \begin{lemma}[Complete fusion from a cosemisimple pre-bialgebra]%
@@ -890,19 +792,15 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     and a complete zipper fusion family with letters
     $T_c^{ik}=\psi(\phi_{ik})_c$, where $\phi_{ik}(x)=\phi(x)_{ik}$.
     In particular, for each pair $a,b$, there are nonnegative integers
-    $N_{ab}^c$ and biorthogonal maps $V_{ab}^{c\mu},W_{ab}^{c\mu}$ with
-    \begin{align}
-        \sum_j T_a^{ij}\otimes T_b^{jk}
-         & =\sum_{c,\mu}W_{ab}^{c\mu}T_c^{ik}V_{ab}^{c\mu},
-         & V_{ab}^{c\mu}W_{ab}^{e\nu}
-         & =\delta_{ce}\delta_{\mu\nu}\Id.
-        \label{eq:mpoalg_cosemisimple_fusion}
-    \end{align}
-    Here $V_{ab}^{c\mu}:\C^{D_a}\otimes\C^{D_b}\to\C^{D_c}$ is the
-    analysis map, and $W_{ab}^{c\mu}:\C^{D_c}\to\C^{D_a}\otimes\C^{D_b}$
-    is the synthesis map. For $c=e$, the identity in
-    (\ref{eq:mpoalg_cosemisimple_fusion}) acts on $\C^{D_c}$; for $c\ne e$,
-    the right side is the zero map from $\C^{D_e}$ to $\C^{D_c}$.
+    $N_{ab}^c$ and biorthogonal maps
+    $V_{ab}^{c\mu}:\C^{D_a}\otimes\C^{D_b}\to\C^{D_c}$ and
+    $W_{ab}^{c\mu}:\C^{D_c}\to\C^{D_a}\otimes\C^{D_b}$ with
+    \begin{tnmath}
+        \[
+            \tn{ T_a : up=i \\ T_b : down=k } = \sum_{c,\mu}\, \tn{ W_{ab}^{c\mu} & T_c : mid, up=i, down=k & V_{ab}^{c\mu} \\ & & }, \qquad
+            \tn{ V_{ab}^{c\mu} & W_{ab}^{e\nu} \\ & } = \delta_{ce}\delta_{\mu\nu}\, \tn{ - : orange }.
+        \]
+    \end{tnmath}
     Both zipper identities and a simultaneous one-letter inverse hold
     without physical blocking. The boundary algebra has the fusion
     pre-bialgebra structure with counit $\psi(f)\mapsto f(\Id)$.
@@ -910,50 +808,24 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     \cite[Section~4.1]{Molnar2022MPOAlgebrasI}.
     % Source anchor: mpo.tex lines 1640--1658; cosemisimplicity at 1642.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_incoming_blocks,def:glm_boundary_zipper_family,
         thm:glm_wha_boundary_realization,thm:glm_wha_represented_coproduct_mul,
         thm:mpdo_bnt_common_positive_blocked_fusion,
         thm:mpdo_one_letter_simultaneous_inverse,
         lem:mpoalg_fusion_counit_unital_representation}
-    Wedderburn--Artin gives $\psi$. Write $\phi_{ik}(x)=\phi(x)_{ik}$.
-    Injectivity of $\phi$ gives
-    \begin{align}
-        \bigcap_{i,k}\ker\phi_{ik}                & =\{0\},        &
-        \operatorname{span}_{\C}\{\phi_{ik}:i,k\} & =\mathcal A^*.
-        \label{eq:mpoalg_cosemisimple_coefficient_span}
-    \end{align}
-    Indeed, the first equality says that the annihilator of the displayed
-    span is zero; finite-dimensional duality gives the second. Transporting
-    this span through the algebra isomorphism $\psi$ yields
-    \begin{align}
+    As $\phi$ is injective, the $\phi_{ik}$ span $\mathcal A^*$, which $\psi$ splits into blocks (Wedderburn--Artin). So
+    \begin{align*}
         \operatorname{span}_{\C}\{(T_c^{ik})_c:i,k\}
-         & =\prod_c\MN{D_c}.
-        \label{eq:mpoalg_cosemisimple_simultaneous_span}
-    \end{align}
-    Projecting this simultaneous span to each block gives one-letter
-    injectivity, as in Lemma~\ref{thm:mpdo_bnt_common_positive_blocked_fusion}.
-    Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse} gives coefficients
-    $K_{(c,x,y),(i,k)}$ satisfying
-    \begin{align}
-        \sum_{i,k}K_{(c,x,y),(i,k)}(T_d^{ik})_{x'y'}
-         & =\delta_{cd}\delta_{xx'}\delta_{yy'}.
-        \label{eq:mpoalg_cosemisimple_letter_inverse}
-    \end{align}
-    The direct sum representation of $\mathcal A^*$
-    is faithful. By Lemma~\ref{thm:glm_wha_boundary_realization}, its
-    arbitrary-boundary operators are exactly the
-    represented elements $\rho_N(x)$ with one element $x$ for all lengths.
-    Lemma~\ref{thm:glm_wha_represented_coproduct_mul} gives
-    $\rho_N(xy)=\rho_N(x)\rho_N(y)$ for $N>0$, so these operators are
-    closed under products with one boundary for all positive lengths.
-    Lemma~\ref{thm:glm_boundary_incoming_blocks} gives the exact
-    biorthogonal decompositions of each incoming pair. Their synthesis
-    and analysis matrices and the simultaneous inverse give the complete
-    family by Definition~\ref{def:glm_boundary_zipper_family}. Finally
-    Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation} supplies
-    the counit from $\phi(\Id)=\Id$.
+         & =\prod_c\MN{D_c},
+    \end{align*}
+    with a simultaneous one-letter inverse (Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}). The
+    arbitrary-boundary operators of the direct sum are the $\rho_N(x)$, with one $x$ for all lengths
+    (Lemma~\ref{thm:glm_wha_boundary_realization}), and $\rho_N(xy)=\rho_N(x)\rho_N(y)$
+    (Lemma~\ref{thm:glm_wha_represented_coproduct_mul}). Hence
+    Lemma~\ref{thm:glm_boundary_incoming_blocks} gives the decompositions of
+    Definition~\ref{def:glm_boundary_zipper_family}. The counit is
+    Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation}.
 \end{proof}
 
 \begin{remark}[Kramers--Wannier duality is an intertwiner]%

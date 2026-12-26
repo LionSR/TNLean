@@ -136,31 +136,6 @@ theorem isIrreducibleFamily_of_isNormal [Finite α]
   exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
     (isIrreducibleMap_transferMap_of_isNormal A hA)
 
-section SpectralPerturbation
-
-/-! ### Step 6: Conclusion — existence of a Hermitian, nonzero, trace-zero E^p-fixed point -/
-
-/-- **From a nontrivial peripheral eigenvector, extract a nonzero Hermitian trace-zero
-fixed point of `E^p` that is not positive semidefinite.** -/
-theorem exists_hermitian_ne_zero_trace_zero_pow_fixedPoint [Fintype α]
-    (A : MPTensor α (Fin D))
-    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
-    {X : Matrix (Fin D) (Fin D) ℂ} {μ : ℂ}
-    (hEig : Kraus.mapLM A X = μ • X)
-    (hX_ne : X ≠ 0) (hμ_ne : μ ≠ 1) {p : ℕ} (hroot : μ ^ p = 1) :
-    ∃ H : Matrix (Fin D) (Fin D) ℂ,
-      H.IsHermitian ∧ H ≠ 0 ∧ H.trace = 0 ∧
-      ((Kraus.mapLM A) ^ p) H = H ∧
-      ¬H.PosSemidef := by
-  obtain ⟨H, hH, hH_ne, hH_tr, hH_fix⟩ :=
-    Kraus.exists_hermitian_ne_zero_trace_zero_pow_fixedPoint
-      (Kraus.mapLM A) (Kraus.isChannel_mapLM A hNorm) hEig hX_ne hμ_ne hroot
-  refine ⟨H, hH, hH_ne, hH_tr, ?_,
-    fun hpsd => hH_ne ((Matrix.PosSemidef.trace_eq_zero_iff hpsd).mp hH_tr)⟩
-  simpa only using hH_fix
-
-end SpectralPerturbation
-
 section Construction
 
 /-- The transfer map of a normal left-canonical tensor has no eigenvalue of

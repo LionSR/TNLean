@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import QICLean.Algebra.Matrix.TraceFormDuality
@@ -99,6 +100,24 @@ private theorem groundSpace_le_of_trace_relation {A : MPTensor α (Fin D₁)}
   rw [groundSpaceMap_apply, groundSpaceMap_apply, Matrix.mul_neg, Matrix.trace_neg]
   exact (eq_neg_of_add_eq_zero_left hw).symm
 
+/-- Let `A` be injective on `L` sites and `B` normal. If they have the same ground space on one
+interval of more than `L` sites, then they have the same bond dimension and are related by a gauge
+and a scalar: the ground state on every longer ring is unique, so the two matrix product vectors are
+proportional. -/
+theorem exists_gaugePhaseEquiv_of_groundSpace_eq [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L k : ℕ} (hL : 0 < L)
+    (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNormal B) (hLk : L < k)
+    (h : groundSpace A k = groundSpace B k) :
+    ∃ hdim : D₁ = D₂,
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
+  refine exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul ⟨L, hL, hA⟩ hB
+    ((eventually_ge_atTop k).mono fun N hN ↦ ?_).frequently
+  have h1 : (mpv B : NSiteSpace α N) ∈ chainGroundSpace B k N := mpv_mem_chainGroundSpace _ _ _ hN
+  rw [← chainGroundSpace_eq_of_groundSpace_eq h,
+    chainGroundSpace_eq_mpvSubmodule_normal hA hL hLk hN] at h1
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h1
+  exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩
+
 /-- **Two tensors.** Tensors that are block injective at length `L₀ > 0` and not related by a gauge
 and a scalar are separated by the pairs of words of length `3(L₀+1)`.
 
@@ -131,16 +150,8 @@ theorem pairTraceSeparatingAt_of_isNBlkInjective [Finite α] [NeZero D₁] [NeZe
   have hG : groundSpace A (L₀ + 1) = groundSpace B (L₀ + 1) :=
     le_antisymm (groundSpace_le_of_trace_relation hA' hX h)
       (groundSpace_le_of_trace_relation hB' hY fun w ↦ by rw [add_comm]; exact h w)
-  obtain ⟨hdim, hGPE⟩ := exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul (A := A) (B := B)
-    ⟨L₀, hL₀, hA⟩ ⟨L₀, hL₀, hB⟩ <| Eventually.frequently <| by
-      filter_upwards [eventually_ge_atTop (L₀ + 1)] with N hN
-      have hmem : (mpv B : NSiteSpace α N) ∈ mpvSubmodule A N := by
-        rw [← chainGroundSpace_eq_mpvSubmodule_normal hA hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN,
-          chainGroundSpace_eq_of_groundSpace_eq hG,
-          chainGroundSpace_eq_mpvSubmodule_normal hB hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN]
-        exact Submodule.mem_span_singleton_self _
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-      exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩
+  obtain ⟨hdim, hGPE⟩ := exists_gaugePhaseEquiv_of_groundSpace_eq hL₀ hA ⟨L₀, hL₀, hB⟩
+    (Nat.lt_succ_self L₀) hG
   exact hNot hdim hGPE
 
 /-! ### From pairs to families -/

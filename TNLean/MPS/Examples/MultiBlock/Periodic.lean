@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import QICLean.Kraus.Injectivity
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The periodic tensor: irreducible but not normal
@@ -68,6 +69,38 @@ theorem exists_eq_smul_of_span_singleton_eq {n : ℕ} {v u : Fin n → ℂ}
     (h : Submodule.span ℂ {v} = Submodule.span ℂ {u}) : ∃ c : ℂ, v = c • u := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (h ▸ Submodule.mem_span_singleton_self v)
   exact ⟨c, hc.symm⟩
+
+/-- In `ℂ²`, a vector is a multiple of `u ≠ 0` iff the determinant of the pair vanishes. -/
+theorem exists_eq_smul_iff_of_two {w u : Fin 2 → ℂ} (hu : u ≠ 0) :
+    (∃ c : ℂ, w = c • u) ↔ w 0 * u 1 = w 1 * u 0 := by
+  constructor
+  · rintro ⟨c, rfl⟩
+    simp only [Pi.smul_apply, smul_eq_mul]
+    ring
+  · intro h
+    by_cases h0 : u 0 = 0
+    · have h1 : u 1 ≠ 0 := fun h1 => hu (by ext i; fin_cases i <;> simp [h0, h1])
+      exact ⟨w 1 / u 1, by ext i; fin_cases i <;> simp_all⟩
+    · refine ⟨w 0 / u 0, ?_⟩
+      ext i; fin_cases i <;> simp [h0]
+      field_simp
+      linear_combination -h
+
+/-- Two nonzero vectors of `ℂ²` span the same line iff the determinant of the pair vanishes. -/
+theorem span_singleton_eq_iff_of_two {v u : Fin 2 → ℂ} (hv : v ≠ 0) (hu : u ≠ 0) :
+    Submodule.span ℂ {v} = Submodule.span ℂ {u} ↔ v 0 * u 1 = v 1 * u 0 := by
+  rw [← exists_eq_smul_iff_of_two hu]
+  refine ⟨exists_eq_smul_of_span_singleton_eq, ?_⟩
+  rintro ⟨c, hc⟩
+  exact span_singleton_eq_of_eq_smul (by rintro rfl; simp [hc] at hv) hc
+
+/-- A line `ℂ v` of `ℂ²` is invariant under a family of matrices iff, for each matrix `M`, the
+determinant of the pair `(M v, v)` vanishes. -/
+theorem isInvariantSubmodule_span_singleton_iff_of_two {d : ℕ}
+    (A : Fin d → Matrix (Fin 2) (Fin 2) ℂ) {v : Fin 2 → ℂ} (hv : v ≠ 0) :
+    Matrix.IsInvariantSubmodule A (Submodule.span ℂ {v}) ↔
+      ∀ i, (A i *ᵥ v) 0 * v 1 = (A i *ᵥ v) 1 * v 0 := by
+  simp_rw [isInvariantSubmodule_span_singleton_iff, exists_eq_smul_iff_of_two hv]
 
 namespace Periodic
 

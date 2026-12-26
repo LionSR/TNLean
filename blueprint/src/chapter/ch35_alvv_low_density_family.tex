@@ -1,9 +1,5 @@
 \section{Buffered low-energy targets}
 
-The lemmas below supply the buffered five-region clipped targets used in the
-bandwidth-uniform low-density constructions of
-Section~\ref{sec:ld_uniform_bandwidth}.
-
 Fix a positive bandwidth $\eta_{\rm LD}$. Let $H=\sum_{i=0}^{L-2}h_i$ be
 an open chain with $q\ge2$, where $0\le h_i\le I$ and $h_i$ is supported
 on sites $i,i+1$. For integers $a,b,\ell$ with $\ell\ge1$,
@@ -33,7 +29,7 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     Let $w>0$, $\nu\ge0$, $19+\eta_{\rm LD}\le t$ and
     $\xi=288e^{11/8}e^{-(t-\eta_{\rm LD})/8}$. Suppose
     $\xi\le1$ and $2(6+\eta_{\rm LD})\xi\le\nu w^2$.
-    The actual original regional minima and centered ground energy can
+    The original regional minima and centered ground energy can
     be chosen with $0\le E_0\le4$ and $\|B_t\|\le3t+4\ell$.
     For every $3w\le\eta\le\eta_{\rm LD}$, put
     $F_t(c)=\mathbf1_{(-\infty,E_0+c]}(B_t)\mathcal H$,
@@ -43,24 +39,18 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     No spectral gap is assumed.
 \end{lemma}
 \begin{proof}\leanok
-    The independent-threshold three-bulk residual is bounded by $\xi$
-    on every current low-energy space of bandwidth at most
-    $\eta_{\rm LD}$. Every partially clipped centered sum is positive.
-    For each $0\le c\le\eta_{\rm LD}$, when $E_0+c>0$ taking lower
-    eigenvalue bound $m=0$ gives
+    On low-energy spaces of bandwidth at most $\eta_{\rm LD}$ the three-bulk residual is at most $\xi$, and
+    the partially clipped centered sums are positive. For $0\le c\le\eta_{\rm LD}$ the eigenvalue bound $m=0$
+    gives, if $E_0+c>0$,
     \begin{align}
         \left\lceil\frac{E_0+c}{2\xi}\right\rceil(2\xi)^2
         \le 2(E_0+c)\xi+4\xi^2
         \le2(6+c)\xi\le\nu w^2\le\nu(w+\xi)^2,
         \label{eq:ld_family_window_budget}
     \end{align}
-    while when $E_0+c=0$ taking $m=-2\xi$ gives
-    $\lceil(E_0+c-m)/(2\xi)\rceil(2\xi)^2=4\xi^2\le2(6+c)\xi\le\nu(w+\xi)^2$.
-    Apply the comparison in both directions at $c=\eta-w$ and
-    $c=\eta-3w$. The buffer $3w\le\eta\le\eta_{\rm LD}$ ensures that
-    both cutoffs satisfy $0\le c\le\eta_{\rm LD}$.
-    The original regional normalization and the independent clipping
-    retain the norm ceiling $3t+4\ell$.
+    and $m=-2\xi$, if $E_0+c=0$,
+    $\lceil(E_0+c-m)/(2\xi)\rceil(2\xi)^2=4\xi^2\le2(6+c)\xi\le\nu(w+\xi)^2$. Compare in both directions at
+    $c=\eta-w$ and $c=\eta-3w\ge0$. Clipping keeps the norm bound $3t+4\ell$.
 \end{proof}
 
 \begin{lemma}[Buffered targets at a prescribed error]
@@ -83,17 +73,4 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     \uses{lem:ld_buffered_targets_independent}
     Set $t=\ell$ in Lemma~\ref{lem:ld_buffered_targets_independent}.
     Its norm ceiling is $3\ell+4\ell=7\ell$.
-\end{proof}
-
-\begin{lemma}[Buffered targets from a physical residual budget]
-    \label{lem:ld_buffered_targets}
-    \lean{TNLean.MPS.AreaLaw.exists_five_region_low_energy_targets_of_residual_budget}
-    \leanok
-    If $\xi\le1$ and $2(6+\eta_{\rm LD})\xi\le w^2/200$, the
-    targets in Lemma~\ref{lem:ld_buffered_targets_at_error} have the
-    stated comparisons with $\nu=1/200$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:ld_buffered_targets_at_error}
-    Set $\nu=1/200$.
 \end{proof}

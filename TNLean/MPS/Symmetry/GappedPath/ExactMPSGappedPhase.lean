@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
-public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 
 /-!
 # Symmetric phases within continuous exact MPS families
@@ -132,56 +131,6 @@ def ExactMPSGroundPath.reverse {G : Type} [Group G] {d : ℕ}
   injective_representative _γ hγ := Q.injective_representative _ (Set.Icc.one_sub_mem hγ)
   nonzero _γ hγ := Q.nonzero _ (Set.Icc.one_sub_mem hγ)
   ground_line _γ hγ := Q.ground_line _ (Set.Icc.one_sub_mem hγ)
-
-/-- Independent symmetric phase equivalence in the continuous exact MPS
-regime, with a common blocking length, endpoint character changes, and full
-orthogonal physical isometries. The endpoints are the canonical two-site parents of
-the blocked, included tensors. Source: arXiv:1010.3732, Sections II.C.1–2,
-lines 407–466, including the orthogonal endpoint summands in lines 447–465,
-and Section II.F.2, lines 930–954.
-
-This predicate does not assert the classification theorem or impose a
-continuous virtual action. -/
-def IsSameExactMPSGappedPhase {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ ∃ m : ℕ,
-    ∃ U : G →* Matrix.unitaryGroup (Fin m) ℂ,
-    ∃ χ₀ χ₁ : G →* ℂ,
-    (∀ g, ‖χ₀ g‖ = 1) ∧ (∀ g, ‖χ₁ g‖ = 1) ∧
-    ∃ E₀ : Matrix (Fin m) (Fin k → Fin d₀) ℂ,
-    ∃ E₁ : Matrix (Fin m) (Fin k → Fin d₁) ℂ,
-    E₀ᴴ * E₀ = 1 ∧ E₁ᴴ * E₁ = 1 ∧ E₀ᴴ * E₁ = 0 ∧
-    (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ =
-      E₀ * (χ₀ g • Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))) ∧
-    (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
-      E₁ * (χ₁ g • Matrix.piKronecker fun _ : Fin k ↦ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))) ∧
-    ∃ P : SymmetricGappedInteractionPath U
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ (Kraus.block A₀ k)) 2))
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ (Kraus.block A₁ k)) 2)),
-    ∃ Q : ExactMPSGroundPath P,
-      SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₀ (Kraus.block A₀ k)) ∧
-      SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₁ (Kraus.block A₁ k))
-
-/-- Symmetry of the independent exact MPS phase condition follows by
-reversing the physical path and exchanging the endpoint inclusions.
-Source context: arXiv:1010.3732, Sections II.C.1–2 and II.F.2. -/
-theorem IsSameExactMPSGappedPhase.symm {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
-    {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
-    (h : IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSameExactMPSGappedPhase A₁ A₀ U₁ U₀ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, Q, hQ₀, hQ₁⟩
-  have hEorth' : E₁ᴴ * E₀ = 0 := by
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose hEorth
-  refine ⟨k, hk, m, U, χ₁, χ₀, hχ₁, hχ₀, E₁, E₀,
-    hE₁, hE₀, hEorth', hCov₁, hCov₀, P.reverse, Q.reverse, ?_, ?_⟩
-  · simpa only [ExactMPSGroundPath.reverse, sub_zero] using hQ₁
-  · simpa only [ExactMPSGroundPath.reverse, sub_self] using hQ₀
 
 end MPSTensor
 

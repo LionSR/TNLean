@@ -1,6 +1,13 @@
 \subsection{Local support and gauge invariance of inserted dependent bonds}
 \label{sec:peps_nonuniform_native_classification}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+    \tndeclare{A_v,A_u}{mps, gray}
+    \tndeclare{A'_u}{mps, red}
+    \tndeclare{B_e}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Local support of inserted dependent bonds]%
     \label{thm:peps_nonuniform_inserted_region}
     \lean{TNLean.PEPS.graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one,
@@ -18,24 +25,23 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Setting $B_e=1$ on internal edges equates their endpoint indices to form the
-    open-region contraction weighted by the summed exterior indices, while
-    $T_vP_v=T_v$ absorbs $q_v$ at each vertex to give
-    (\ref{eq:peps_nonuniform_native_gauge}).
+    \uses{lem:peps_dependent_endpoint_matrix}
+    A bond not internal to $R$ has an end $u\notin R$, and by Lemma~\ref{lem:peps_dependent_endpoint_matrix}
+    \begin{tnmath}
+        \[ \tn{ A_v : left*2 & B_e & A_u : right*2 } = \tn{ A_v : left*2 & A'_u : right*2 }, \qquad u\notin R. \]
+    \end{tnmath}
+    So $\mathcal N_A(B)=\mathcal N_{A'}(1)$ with $A'_v=A_v$ on $R$, whose slices lie in $\mathcal S_{A',R}=\mathcal S_{A,R}$. By
+    $T_vP_v=T_v$ each vertex absorbs $q_v$, which is (\ref{eq:peps_nonuniform_native_gauge}).
 \end{proof}
 
 \subsection{Nonuniform labelled-bond parent classification and checkerboard bipartiteness}
 \label{sec:peps_labelled_nonuniform_parent}
 
 On the labelled-bond torus $\Lambda=\mathbb Z_w\times\mathbb Z_h$ with
-labelled edge set $E_{\mathrm{lab}}=\Lambda\times\{0,1\}$ (handling parallel
-wraparound bonds at period~$2$ without simple-graph collapse), the nonuniform
-classification of \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS} holds
-directly on the dependent product space $\mathbb C^{\prod_{v\in\Lambda}Y_v}$
-for all $w,h\geq2$, with no zero-padding, no unitarity, and no $G$-isometry.
-In addition, the bipartiteness criterion explains why the checkerboard Kitaev
-toric-code tiling of \cite[Section~7.1]{Schuch2010PEPS} requires both periods
-to be even.
+labelled edge set $E_{\mathrm{lab}}=\Lambda\times\{0,1\}$, in which the parallel
+wraparound bonds at period~$2$ stay distinct, we prove the nonuniform
+classification of \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS} for all $w,h\geq2$, and that the checkerboard Kitaev
+toric-code tiling of \cite[Section~7.1]{Schuch2010PEPS} requires both periods to be even.
 % Scope: labelled-bond torus with periods w, h >= 2 for the parent
 % classification, w, h >= 1 for closures and checkerboard bipartiteness.
 % Source: Papers/1001.3807/paper_v3.tex:1424--1621, 2718--2827.
@@ -81,13 +87,9 @@ to be even.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dependent_bond_coefficient,thm:peps_nonuniform_inserted_region,thm:peps_dependent_common_inverse,thm:peps_dependent_canonical_bond_sum,thm:peps_torus_nonseam_connectivity,thm:peps_torus_projector_extraction,thm:peps_dependent_physical_contraction,thm:peps_dependent_averaging_injective}
-    Constant vertex gauge $r_v=x$ proves conjugacy invariance via local
-    $G$-invariance. Applying site-dependent $G$-injective left inverses maps
-    $\zeta_A^{\mathrm{lab}}(C)$ to the canonical averaging-site closure
-    $\zeta_{A^0}^{\mathrm{lab}}(C)$, where the bond trace-dual functionals
-    $E_{a,b}$ evaluate to $|G|^{-wh}\sum_{x\in G}\mathbf 1_{a=xgx^{-1},\,b=xhx^{-1}}$,
-    vanishing off the class of $(g,h)$ and equalling
-    $|G|^{-wh}|C_G(g,h)|\neq0$ on the diagonal.
+    Take the constant gauge $r_v=x$. The $G$-injective left inverses map $\zeta_A^{\mathrm{lab}}(C)$ to $\zeta_{A^0}^{\mathrm{lab}}(C)$, on
+    which the trace-dual functionals $E_{a,b}$ are $|G|^{-wh}\sum_{x\in G}\mathbf 1_{a=xgx^{-1},\,b=xhx^{-1}}$: zero off the class of
+    $(g,h)$, and $|G|^{-wh}|C_G(g,h)|\neq0$ on the diagonal.
 \end{proof}
 
 \begin{definition}[Nonuniform labelled-bond plaquette parent interactions]%
@@ -113,7 +115,12 @@ to be even.
     at each $v\in R_q$ and summing over $\xi$ defines the open plaquette
     contraction weight on $\prod_{v\in R_q}Y_v$ (involving four distinct sites
     and four internal bonds whenever $w,h\geq2$), whose span is the local
-    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. When every $Y_v$
+    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. For $w,h\geq2$ the weight of a boundary configuration
+    $\theta$ is
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2]{ A_1 : up, left=\theta_1, back=\theta_2 & A_2 : up, back=\theta_3, right=\theta_4 \\ A_3 : up, left=\theta_8, front=\theta_7 & A_4 : up, front=\theta_6, right=\theta_5 } \]
+    \end{tnmath}
+    When every $Y_v$
     is finite, a local plaquette parent on $R_q$ is a positive semidefinite
     operator $P_q$ on $\mathbb C^{\prod_{v\in R_q}Y_v}$ with
     $\ker P_q=\mathcal S_{A,q}^{\mathrm{lab}}$, and $P^{\perp}_{A,q}$ denotes
@@ -136,13 +143,8 @@ to be even.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_labelled_closure_gauge,thm:peps_labelled_closure_support,thm:peps_nonuniform_inserted_region}
-    Self-adjoint idempotence gives positivity of $P^{\perp}_{A,q}$ and
-    $(\mathcal S_{A,q}^{\mathrm{lab}})^{\perp\perp}=\mathcal S_{A,q}^{\mathrm{lab}}$.
-    For any commuting pair $(g,h)$ and plaquette $q=(x,y)$, shifting the
-    labelled-bond closure seams to $(x,y)$ moves all nontrivial bond matrices
-    outside $B_q$ (valid for $w,h\geq2$), so every exterior physical slice of
-    $\zeta_A^{\mathrm{lab}}(g,h)$ lies in $\mathcal S_{A,q}^{\mathrm{lab}}$
-    and is annihilated by $P_q^{\mathrm{ext}}$.
+    $P^{\perp}_{A,q}$ is a projector with kernel $\mathcal S_{A,q}^{\mathrm{lab}}$. For $q=(x,y)$ shift the seams of a commuting pair to
+    $(x,y)$: as $w,h\geq2$, all nontrivial bond matrices are outside $B_q$, so the slices lie in $\mathcal S_{A,q}^{\mathrm{lab}}$.
 \end{proof}
 
 \begin{theorem}[Nonuniform labelled-bond parent classification ($w,h\geq2$)]%
@@ -180,43 +182,21 @@ to be even.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:peps_labelled_dependent_closure_class,lem:peps_labelled_dependent_plaquette_projector,thm:peps_lifted_canonical_intersection,thm:peps_dependent_cut_expansion,thm:peps_labelled_flat_classification,lem:peps_torus_labelled_parent_spanning,thm:peps_pair_centralizer_count,thm:peps_dependent_uncut_coefficients,thm:peps_semiregular_alphabet_nonempty,thm:peps_dependent_average_projection,thm:peps_dependent_vertex_gauge,thm:peps_dependent_physical_contraction,thm:peps_dependent_common_inverse,thm:peps_bond_flat_transport}
-    By Lemma~\ref{lem:peps_labelled_dependent_plaquette_projector},
-    $\mathcal Z_A^{\mathrm{lab}}\subseteq\ker H$. Conversely, positivity of
-    every $P_q^{\mathrm{ext}}$ forces every $\Psi\in\ker H$ to have all
-    exterior slices on each $R_q$ in $\mathcal S_{A,q}^{\mathrm{lab}}$;
-    choosing a reference index in each nonempty virtual alphabet $D_e$
-    (Lemma~\ref{thm:peps_semiregular_alphabet_nonempty}) embeds $\Psi$ into
-    the lifted-cut space of $(R_q,E_{\mathrm{lab}}\setminus B_q)$ for every
-    $q$. Lemma~\ref{thm:peps_lifted_canonical_intersection} yields an
-    averaging-site vector $\chi$ in the intersection of all plaquette cut
-    spaces satisfying $\Psi=(\bigotimes_vT_v)\chi$ and $P\chi=\chi$, where
-    $P=\bigotimes_vP_v$ is the averaging projector. Applying $P$ to the
-    expansion of Lemma~\ref{thm:peps_dependent_cut_expansion} gives
+    \uses{lem:peps_labelled_dependent_closure_class,lem:peps_labelled_dependent_plaquette_projector,thm:peps_lifted_canonical_intersection,thm:peps_dependent_cut_expansion,thm:peps_labelled_flat_classification,lem:peps_torus_labelled_plaquette_flat,thm:peps_pair_centralizer_count,thm:peps_dependent_uncut_coefficients,thm:peps_semiregular_alphabet_nonempty,thm:peps_dependent_average_projection,thm:peps_dependent_vertex_gauge,thm:peps_dependent_physical_contraction,thm:peps_dependent_common_inverse,thm:peps_bond_flat_transport}
+    ``$\supseteq$'' is Lemma~\ref{lem:peps_labelled_dependent_plaquette_projector}. Conversely, let $\Psi\in\ker H$. All $D_e$ are nonempty
+    (Lemma~\ref{thm:peps_semiregular_alphabet_nonempty}), so by Lemma~\ref{thm:peps_lifted_canonical_intersection}
+    $\Psi=(\bigotimes_vT_v)\chi$ with $\chi$ in all plaquette cut spaces and fixed by $P=\bigotimes_vP_v$. By
+    Lemma~\ref{thm:peps_dependent_cut_expansion}
     \begin{align}
         \chi
          & =\sum_{p:E_{\mathrm{lab}}\to G}c_p(\chi)\,PB(p),
         \label{eq:peps_labelled_dependent_expansion}
     \end{align}
-    where $B(p)$ is the represented bond-entry product. For every non-flat
-    $p$, Lemma~\ref{thm:peps_dependent_uncut_coefficients} and
-    Lemma~\ref{lem:peps_torus_labelled_parent_spanning} force
-    $c_p(\chi)=0$. For every flat $p$,
-    Lemma~\ref{thm:peps_labelled_flat_classification} provides a vertex
-    gauge relating $p$ to a commuting closure $(g_p,h_p)$, so
-    $PB(p)=\zeta_{A^0}^{\mathrm{lab}}(g_p,h_p)$ and therefore
-    $\Psi=(\bigotimes_vT_v)\chi=\sum_{p\text{ flat}}c_p(\chi)\,\zeta_A^{\mathrm{lab}}(g_p,h_p)\in\mathcal Z_A^{\mathrm{lab}}$,
-    establishing (\ref{eq:peps_labelled_dependent_kernel}).
-    Lemma~\ref{lem:peps_labelled_dependent_closure_class} and
-    Lemma~\ref{thm:peps_pair_centralizer_count} yield
-    (\ref{eq:peps_labelled_dependent_dimension}). Finally, for
-    (\ref{eq:peps_labelled_dependent_iff}), if
-    $H\,\zeta_A^{\mathrm{lab}}(g,h)=0$ then
-    $\zeta_A^{\mathrm{lab}}([(g,h)])\in\mathcal Z_A^{\mathrm{lab}}=\operatorname{span}\{\zeta_A^{\mathrm{lab}}(C):C\text{ commuting}\}$,
-    so linear independence of all pair-conjugacy classes in
-    Lemma~\ref{lem:peps_labelled_dependent_closure_class} forces $[(g,h)]$
-    to be a commuting class and hence $gh=hg$; the converse is
-    Lemma~\ref{lem:peps_labelled_dependent_plaquette_projector}.
+    with $B(p)$ the bond-entry product. Here $c_p(\chi)=0$ for non-flat $p$, by Lemmas~\ref{thm:peps_dependent_uncut_coefficients}
+    and~\ref{lem:peps_torus_labelled_plaquette_flat}, and flat $p$ are gauge equivalent to commuting closures
+    (Lemma~\ref{thm:peps_labelled_flat_classification}), so $PB(p)=\zeta_{A^0}^{\mathrm{lab}}(g_p,h_p)$.
+    Lemma~\ref{thm:peps_pair_centralizer_count} and the independence in Lemma~\ref{lem:peps_labelled_dependent_closure_class} give
+    (\ref{eq:peps_labelled_dependent_dimension}) and~(\ref{eq:peps_labelled_dependent_iff}).
 \end{proof}
 
 \begin{definition}[Checkerboard two-coloring of the periodic square torus]%
@@ -251,18 +231,16 @@ to be even.
     On every doubled-period torus $(2w)\times(2h)$, pulling the canonical
     parity coloring back along the periodic checkerboard tiling bijection
     identifies it with the Kitaev sublattice partition into corners $\{0,2\}$
-    versus $\{1,3\}$ of \cite[Section~7.1]{Schuch2010PEPS}.
+    versus $\{1,3\}$ of \cite[Section~7.1]{Schuch2010PEPS}:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, gray \on (x,y)..(x+1,y+1) \for x=1,3, y=1,3 \\
+            2 : site, blue \at (x,y) \for x=1,3, y=1,3 \\ 0 : site, blue \at (x,y) \for x=2,4, y=2,4 \\
+            1 : site, orange \at (x,y) \for x=2,4, y=1,3 \\ 3 : site, orange \at (x,y) \for x=1,3, y=2,4 } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_kitaev_periodic_tiling}
-    When $2\mid w$ and $2\mid h$, stepping by $+1$ in $\mathbb Z_w$ or
-    $\mathbb Z_h$ flips the parity of the canonical representative, so the
-    parity coloring is proper. Conversely, walking $w$ steps along the
-    horizontal cycle $y=0$ (respectively $h$ steps along the vertical cycle
-    $x=0$) alternates color at every bond and returns to $(0,0)$, forcing
-    $2\mid w$ and $2\mid h$. For $w,h\geq2$, adjacency in the simple torus
-    graph coincides with sharing a labelled bond. On $(2w)\times(2h)$, the
-    doubled coordinates $(2x+a,2y+b)$ with $a,b\in\{0,1\}$ have sum congruent
-    modulo~$2$ to $a+b$, which is even precisely at corners $0=(1,1)$ and
-    $2=(0,0)$.
+    If $2\mid w$ and $2\mid h$, a step by $+1$ flips the parity. Conversely, colors alternate along the cycles $y=0$ and $x=0$ of lengths $w$
+    and $h$. For $w,h\geq2$, adjacency in the simple graph is sharing a labelled bond. On $(2w)\times(2h)$, $(2x+a,2y+b)$, $a,b\in\{0,1\}$,
+    has the parity of $a+b$, even precisely at the corners $0=(1,1)$ and $2=(0,0)$.
 \end{proof}

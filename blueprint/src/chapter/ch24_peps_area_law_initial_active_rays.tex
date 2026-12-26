@@ -1,22 +1,14 @@
 \section{Active radial boundaries near an initial mark}
 \label{sec:area_law_initial_active_rays}
 
-Fix an arbitrary origin $o\in\mathbb R^2$, a finite endpoint set
-$Z\subset\mathbb Z^2$, an integer width $C\ge2$, and an initial layer
-$k_0\ge50{,}000{,}000$. Choose arbitrary valid pitch residues at every
-layer. Let $\mathcal I$ be the set of initial region indices, let $X_i^0$
-be their closed birth regions, and put $U_i=\operatorname{int}(X_i^0)$.
-Let $k\ge k_0$, let $z\in F_{k,\ell_k}$ be a fine-cell index,
-and let $v$ be one of the nine marks of its defining cell.
-Put $\ell=\ell_k-5$ and $r=2^\ell/2=t_k/64$.
-
-Join $v$ to the eight elementary bases of the all-midpoint fan in
-$\overline B_\infty(v,r)$. Let $\mathcal J$ index those bases, write
-$P_s$ for the corresponding closed triangle, and write $b_s^-$ and
-$b_s^+$ for its initial and final base endpoints in the perimeter
-orientation. Let $\sigma:\mathcal J\to\mathcal I$ be the unique sector
-assignment of Lemma~\ref{thm:area_law_actual_sector_assignment}.
-Thus, for every $i\in\mathcal I$,
+\begin{tntensors}
+    \tnset{let={b(k)=(4*max(-1,min(1,2*cos(45*k))),4*max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
+Keep the setting of Section~\ref{sec:area_law_actual_sector_assignment}: the closed birth regions $X_i^0$ and their
+interiors $U_i$, $i\in\mathcal I$, the mark $v$ of a fine cell in a layer $k\ge k_0$, the radius $r=t_k/64$, and the
+assignment $\sigma:\mathcal J\to\mathcal I$ of Lemma~\ref{thm:area_law_actual_sector_assignment}. Write $P_s$ for the
+triangle $P_s^{\rm S}$ and $b_s^-,b_s^+$ for the initial and final endpoints of its base in the perimeter orientation.
+For every $i\in\mathcal I$,
 \begin{align}
     X_i^0\cap\overline B_\infty(v,r)
      & =\bigcup_{\substack{s\in\mathcal J \\\sigma(s)=i}}P_s.
@@ -29,8 +21,6 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 352--370, and prop:two-families, lines 308--323;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These are the open-radius and closed-half-radius local assertions.
-% No full isolated-star theorem or active-ray enumeration is asserted.
 
 \begin{lemma}[Region boundaries and active radial segments]
     \label{thm:area_law_initial_active_radial}
@@ -38,99 +28,45 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
     \leanok
     \uses{thm:area_law_actual_sector_assignment,def:area_law_initial_birth_regions,def:area_law_cell_fan}
     For every $x\in B_\infty(v,r)$,
-    \begin{align}
+    \begin{align*}
         x\in\bigcup_{i\in\mathcal I}\partial X_i^0
          & \quad\Longleftrightarrow\quad
         \exists(s,t)\in\mathcal A,\quad x\in[v,b_s^+].
-    \end{align}
-    In the picture below each triangle carries its index $\sigma(s)$;
-    the solid radial segments are the active ones, and they are exactly the
-    boundary points of the birth regions inside the open square.
-    \input{figures/area_law_initial_active_radial}
+    \end{align*}
+    With the index $\sigma(s)$ in each triangle and the active radial segments solid:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, green \face (0,0), b(k), b(k+1) \for k=1,2,5 \\ : face, orange \face (0,0), b(k), b(k+1) \for k=0,3,4,6,7 \\
+            \wire b(k), b(k+1) : dots \for k=0..7 \\ \wire (0,0), b(k) : dashes, gray \for k=0,2,4,7 \\ \wire (0,0), b(k) : heavy \for k=1,3,5,6 \\
+            : point, red \at (0,0) \\ v : text \at (.9,.35) \\ i_1 : text \at (1.3*s,2.8) \for s=-1,1 \\ i_2 : text \at (2.9,1.4*s) \for s=-1,1 \\
+            i_2 : text \at (1.3,-2.8) \\ i_3 : text \at (-1.3,-2.8) \\ i_4 : text \at (-2.9,1.4*s) \for s=-1,1 \\
+            r : span, above, pad=0 \on (0,4)..(4,4) \\ \overline B_\infty(v,r) : note, right \on (4,-4)..(4,4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:area_law_actual_sector_assignment,thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_sector_no_active,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
-    With $K=\sigma(\mathcal J)$ and
-    $E_i=\bigcup_{\sigma(s)=i}P_s$ for each $i\in K$, the sets $E_i$ form
-    a finite closed family covering
-    $\overline B_\infty(v,r)$.
-    By~(\ref{eq:active_radial_decomposition}), $X_i^0$ and $E_i$
-    agree on a neighborhood of every point of $B_\infty(v,r)$, so
-    their interior membership agrees there, while an index
-    outside $K$ has no birth-region point in this neighborhood.
+    \uses{thm:area_law_actual_sector_assignment,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
+    Let $x\in\partial X_i^0$ lie in $P_s$ with $\sigma(s)=i$ (\ref{eq:active_radial_decomposition}). A neighborhood of $x$
+    meets only triangles that contain $x$, so some $P_t\ni x$ has $\sigma(t)\ne i$. If $x\ne v$, the fan-triangle contact
+    classification gives $P_s\cap P_t=[v,b_s^+]$, up to exchange of $s$ and $t$. If $x=v$, $\sigma$ changes between two
+    consecutive triangles.
 
-    Suppose that $x\in\partial X_i^0$ and $x\ne v$.
-    The finite-cover frontier bound gives a distinct index
-    $j\in K$ with $x\in E_i\cap E_j$, since its outer-boundary alternative
-    is excluded by $x\in B_\infty(v,r)$.
-    Hence there are $s,t\in\mathcal J$ with $\sigma(s)=i$, $\sigma(t)=j$
-    and $x\in P_s\cap P_t$.
-    Both triangles also contain $v$, so their intersection is
-    nontrivial, and the fan-triangle contact classification gives, after
-    interchanging $s$ and $t$ if necessary,
-    $b_s^+=b_t^-$ and $P_s\cap P_t=[v,b_s^+]$.
-    Since $i\ne j$, this pair is active.
-
-    If $x=v$ and no pair is active, every adjacent pair has the same
-    assigned index, which places the smaller
-    closed square in a single open region $U_j$.
-    A point of $U_j$ lies on no birth-region boundary: it is interior to $X_j^0$,
-    and disjointness of the open regions, together with
-    $X_i^0=\overline{U_i}$, excludes membership in $X_i^0$ for $i\ne j$.
-    Thus a boundary point at $v$ forces an active pair, whose radial
-    segment contains $v$.
-
-    Conversely, let $(s,t)\in\mathcal A$ and $x\in[v,b_s^+]$.
-    The exact fan-intersection formula includes this segment in
-    $P_s\cap P_t$: the common base endpoint belongs to both bases,
-    and its radial join with $v$ belongs to both triangles.
-    By~(\ref{eq:active_radial_decomposition}),
-    $x\in X_{\sigma(s)}^0\cap X_{\sigma(t)}^0$.
-    Since the two indices are distinct,
-    $U_{\sigma(s)}$ is disjoint from
-    $X_{\sigma(t)}^0=\overline{U_{\sigma(t)}}$.
-    Hence $x\notin U_{\sigma(s)}$ and
-    $x\in\partial X_{\sigma(s)}^0$, as required.
-\end{proof}
-
-\begin{lemma}[Active radial description on a smaller closed square]
-    \label{thm:area_law_initial_active_radial_closed}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.initialRegion_frontier_small_closedBall_iff_active_radial}
-    \leanok
-    \uses{thm:area_law_actual_sector_assignment,def:area_law_initial_birth_regions,def:area_law_cell_fan}
-    For every $x\in\overline B_\infty(v,r/2)$,
-    \begin{align}
-        x\in\bigcup_{i\in\mathcal I}\partial X_i^0
-         & \quad\Longleftrightarrow\quad
-        \exists(s,t)\in\mathcal A,\quad x\in[v,b_s^+].
-    \end{align}
-    The closed half-side is $r/2=t_k/128$. If the reference cell
-    realizes the smallest incident side $S_v=t_k$, it is $S_v/128$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_initial_active_radial}
-    The fan radius is positive. Consequently,
-    $\overline B_\infty(v,r/2)\subseteq B_\infty(v,r)$, and the
-    open-square equivalence applies to every point of this closed square.
+    Conversely, for $(s,t)\in\mathcal A$ the segment $[v,b_s^+]\subseteq P_s\cap P_t$ lies in $X_{\sigma(s)}^0$ and in
+    $X_{\sigma(t)}^0=\overline{U_{\sigma(t)}}$, which misses the open set $U_{\sigma(s)}$.
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 352--370, and prop:two-families, lines 308--323;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% This is the local closed-half-radius assertion for arbitrary valid shifts.
 
 \begin{lemma}[Region boundaries as restricted directed rays]
     \label{thm:area_law_initial_active_ray_closed}
     \lean{TNLean.PEPS.AreaLaw.Geometry.initialRegion_frontier_small_closedBall_iff_active_ray}
     \leanok
     \uses{thm:area_law_actual_sector_assignment,def:area_law_initial_birth_regions,def:area_law_cell_fan_successor}
-    Retain the origin, endpoint set, width, initial layer, arbitrary
-    valid pitch residues, fine cell, and mark fixed above.
     Let $\tau$ be the perimeter successor, and put
-    \begin{align}
+    \begin{align*}
         \mathcal A_* & =\{s\in\mathcal J:\sigma(s)\ne\sigma(\tau(s))\},
                      & R_s                                              & =\{v+\lambda(b_s^+-v):\lambda\ge0\}.
-    \end{align}
+    \end{align*}
     Then
     \begin{align}
         \left(\bigcup_{i\in\mathcal I}\partial X_i^0\right)
@@ -139,19 +75,10 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
         \cap\overline B_\infty(v,r/2).
         \label{eq:area_law_initial_active_ray_closed}
     \end{align}
-    Each ray includes $v$. If $\mathcal A_*$ is empty, the right-hand
-    union is empty and no birth-region boundary meets this closed square.
-    Indices may occur in several separated sectors; the change set
-    records successive sectors without identifying such occurrences.
+    If $\mathcal A_*$ is empty, no birth-region boundary meets this closed square.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:area_law_initial_active_radial_closed,thm:area_law_cell_fan_successor_iff,thm:area_law_cell_fan_radial_ray_restriction}
-    Endpoint adjacency is exactly the successor relation, so the active
-    pairs are $(s,\tau(s))$ with $s\in\mathcal A_*$.
-    The active radial description on the smaller closed square therefore identifies the boundary
-    points with the segments $[v,b_s^+]$ at these changes.
-    Since $\overline B_\infty(v,r/2)\subseteq\overline B_\infty(v,r)$,
-    restricting each radial segment to the square replaces $[v,b_s^+]$ by $R_s$
-    throughout the smaller closed square. This includes the center,
-    and proves~\eqref{eq:area_law_initial_active_ray_closed}.
+    \uses{thm:area_law_initial_active_radial,thm:area_law_cell_fan_successor_iff,thm:area_law_cell_fan_radial_ray_restriction}
+    Apply Lemma~\ref{thm:area_law_initial_active_radial} in $\overline B_\infty(v,r/2)\subseteq B_\infty(v,r)$, where
+    $[v,b_s^+]$ and $R_s$ have the same points; the active pairs are $(s,\tau(s))$, $s\in\mathcal A_*$.
 \end{proof}

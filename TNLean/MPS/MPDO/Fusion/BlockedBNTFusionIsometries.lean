@@ -279,7 +279,7 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
     Fam.fusionIsometry α β * (Fam.fusionIsometry α β)ᴴ = 1 := by
   obtain ⟨S, hS, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
   obtain ⟨n, rfl⟩ : ∃ n, S = n + 1 := ⟨S - 1, (Nat.succ_pred_eq_of_pos hS).symm⟩
-  set U := Fam.fusionIsometry α β with hUdef
+  set U := Fam.fusionIsometry α β
   let φ : ((γ : Fin g) → Matrix (Fin (Fam.bondDim γ)) (Fin (Fam.bondDim γ)) ℂ) →
       Matrix ((γ : Fin g) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
         ((γ : Fin g) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ))) ℂ :=

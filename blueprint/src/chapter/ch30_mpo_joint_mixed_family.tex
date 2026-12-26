@@ -27,6 +27,13 @@ its blocks. The mixed construction of
 Write these four kinds of physical letters as $(00,i)$, $(01,x,a,b)$,
 $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
 
+\begin{tntensors}
+    \tndeclare{C_x,A_x(\gamma),B_x}{mps, gray}
+    \tndeclare{W_x,W_x(\gamma)}{matrix, yellow}
+    \tndeclare{X_x}{matrix, red}
+    \tndeclare{V_{x,0}}{matrix, taper-right, violet}
+    \tndeclare{V_{x,0}^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Mixed block family]
     \label{def:mpo_joint_mixed_family}
     \lean{MPSTensor.MPOSymmetry.JointMixedPhysical,
@@ -53,42 +60,20 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     \end{align}
     Cross letters bearing a label different from $x$ give the zero
     matrix in block $x$. For $\gamma\in\R$, set
-    \begin{align}
-        W_x(\gamma) & =(1-\gamma)I_{D_x^0}\oplus\gamma I_{D_x^1},
-                    & A_x^\mu(\gamma)                             & =C_x^\mu W_x(\gamma).
-        \label{eq:mpo_joint_mixed_weight}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            W_x(\gamma) =(1-\gamma)I_{D_x^0}\oplus\gamma I_{D_x^1}, \qquad
+            \tn{ A_x(\gamma) : up=\mu } = \tn{ C_x : up=\mu & W_x(\gamma) }.
+            \label{eq:mpo_joint_mixed_weight}
+        \end{equation}
+    \end{tnmath}
     The full tensor is $A^\mu(\gamma)=\bigoplus_xA_x^\mu(\gamma)$.
     Its physical dimension is $d=d_0+d_1+2\sum_xD_x^0D_x^1$.
     Let $B_x^\mu=(A_x^0)^i$ when $\mu=(00,i)$, and
     $B_x^\mu=0$ in the other three physical sectors.
 \end{definition}
 
-The physical index $\mu$ in the following identity belongs to
-$\mathcal I$; the block label $x$ is fixed on both sides.
-\begin{tenkzequation}
-    % Formula: A_x^mu(gamma)_{ab} = sum_t C_x^mu_{at} W_x(gamma)_{tb}.
-    % Source: GLM23v3, REsubmission.tex, lines 1695--1704.
-    % Ink: A_x is the actual mixed block; C_x is its unweighted base;
-    % W_x is the diagonal insertion. The block label x is a parameter, not a leg.
-    % Contracted leg: t in E_x, from C_x east to W_x west.
-    % Open legs: virtual a west, virtual b east, physical mu north in I.
-    % Boundary signature on each side: virtual-west=1, virtual-east=1,
-    % physical-up=1, physical-down=0. No sum over x occurs in this identity.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=A, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual:$b$, 90:physical:$\mu$}]{A_x(\gamma)}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=C, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual, 90:physical:$\mu$}]{C_x}
-        \tn[at=(1,2), name=W, skin=box, size=l,
-            ports={180:virtual, 0:virtual:$b$}]{W_x(\gamma)}
-        \tnwire{C.0}{W.180}
-    \end{tenkz}
-\end{tenkzequation}
+
 
 \begin{lemma}[Compression of a simultaneous one-site span]
     \label{thm:mpo_joint_one_site_span}
@@ -133,22 +118,13 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     simultaneous one-site span. Its letters depend continuously on
     $\gamma\in\R$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_mixed_family,thm:mpo_joint_one_site_span,thm:spt_normalized_bond_interpolation,thm:mpo_mixed_interior}
-    Decomposing an arbitrary tuple $Z=(Z_x)_x$ into its four virtual
-    corners, (\ref{eq:mpo_joint_mixed_endpoint_span}) gives common
-    coefficients $c_i^p$ with
-    $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$ for every $x$.
-    The letters $(01,x,a,b)$ and $(10,x,a,b)$ give the entries of
-    $Z_x^{01}$ and $Z_x^{10}$ independently for every $x$.
-    Thus the same coefficient vector over $\mathcal I$ gives
-    $Z_x=\sum_\mu c_\mu C_x^\mu$ simultaneously in all blocks.
-    For $0<\gamma<1$, every $W_x(\gamma)$ is invertible. Applying
-    (\ref{eq:mpo_joint_mixed_span}) to
-    $(Z_xW_x(\gamma)^{-1})_x$ proves the span of $(A_x(\gamma))_x$.
-    Formula~(\ref{eq:mpo_joint_mixed_weight}) is affine in $\gamma$,
-    proving continuity.
+    Let $(Z_x)_x$ be any tuple, with virtual corners $Z_x^{pq}$. By (\ref{eq:mpo_joint_mixed_endpoint_span})
+    $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$ with $c_i^p$ common to all $x$, and
+    the letters $(01,x,a,b)$, $(10,x,a,b)$ give the entries of $Z_x^{01}$, $Z_x^{10}$. For $0<\gamma<1$ use
+    $(Z_xW_x(\gamma)^{-1})_x$ in (\ref{eq:mpo_joint_mixed_span}). The letters~(\ref{eq:mpo_joint_mixed_weight}) are
+    affine in $\gamma$.
 \end{proof}
 
 \begin{lemma}[Recovery of the first endpoint family]
@@ -158,35 +134,33 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     \leanok
     \uses{def:mpo_joint_mixed_family,def:blockwise_product_word_span}
     For every $x$ and every physical letter $\mu$, the first virtual
-    compression is $V_{x,0}^*C_x^\mu V_{x,0}=B_x^\mu$.
+    compression is
+        \begin{tnmath}
+            \[ \tn{ V_{x,0}^* & C_x : up=\mu & V_{x,0} } = \tn{ B_x : up=\mu }. \]
+        \end{tnmath}
     Under~(\ref{eq:mpo_joint_mixed_endpoint_span}), the extended first
     family $(B_x)_x$ has simultaneous one-site span
     $\prod_x\MN{D_x^0}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_mixed_family,thm:mpo_joint_mixed_span,thm:mpo_joint_one_site_span,def:spt_coordinate_inclusions}
-    The compression retains the $00$ virtual corner. The letters
-    $(00,i)$ give $(A_x^0)^i$, while each other letter gives zero.
-    Since $V_{x,0}^*V_{x,0}=I_{D_x^0}$,
-    Lemma~\ref{thm:mpo_joint_one_site_span} applies to the simultaneous
-    mixed span of Lemma~\ref{thm:mpo_joint_mixed_span}.
+    In the $00$ corner $(00,i)$ gives $(A_x^0)^i$, other letters zero. As $V_{x,0}^*V_{x,0}=I_{D_x^0}$,
+    Lemma~\ref{thm:mpo_joint_one_site_span} applies to Lemma~\ref{thm:mpo_joint_mixed_span}.
 \end{proof}
 
 \begin{definition}[Extended supports of the mixed family]
     \label{def:mpo_joint_mixed_support}
     \leanok
     \uses{def:mpo_joint_mixed_family,def:mpo_joint_inserted_boundary}
-    For $N\geq1$, let the joint extended boundary map be
-    \begin{align}
-        \Gamma'_{\gamma,N}((X_x)_x)_{\mu_1\cdots\mu_N}
-                               & =\sum_x\tr\bigl(
-        C_x^{\mu_1}W_x(\gamma)C_x^{\mu_2}
-        \cdots W_x(\gamma)C_x^{\mu_N}X_x\bigr),
-        \label{eq:mpo_joint_mixed_boundary}                               \\
-        \mathcal S'_{\gamma,N} & =\operatorname{range}\Gamma'_{\gamma,N}.
-    \end{align}
-    The domain is $\prod_x\MN{D_x}$. Set
+    For $N\geq1$, let the joint extended boundary map on $\prod_x\MN{D_x}$ be
+    \begin{tnmath}
+        \begin{equation}
+            \Gamma'_{\gamma,N}((X_x)_x)_{\mu_1\cdots\mu_N}
+            = \sum_x\, \tn[trace]{ C_x : up=\mu_1 & W_x(\gamma) & C_x : up=\mu_2 & \cdots & W_x(\gamma) & C_x : up=\mu_N & X_x },
+            \label{eq:mpo_joint_mixed_boundary}
+        \end{equation}
+    \end{tnmath}
+    and $\mathcal S'_{\gamma,N}=\operatorname{range}\Gamma'_{\gamma,N}$. Set
     $h'_\gamma=I-\Pi_{\mathcal S'_{\gamma,2}}$ and
     $H'^{\mathrm{open}}_{\gamma,N}=\sum_{i=0}^{N-2}h'_{\gamma,i,i+1}$.
 \end{definition}
@@ -201,34 +175,27 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     \uses{def:mpo_joint_inserted_boundary,def:mpo_joint_mixed_support,def:block_ground_space_map}
     Let $(B_x)_x$ be any block family and $W_x$ any square insertion
     matrices of the matching sizes. At every length $N\geq1$,
-    \begin{align}
-        (B_x^{i_1}W_xB_x^{i_2}\cdots W_xB_x^{i_N})W_x
-         & =(B_x^{i_1}W_x)\cdots(B_x^{i_N}W_x).
-    \end{align}
-    \begin{align}
-        \Gamma^{\oplus}_{BW,N}((X_x)_x)
-         & =\Gamma'_{B,W,N}((W_xX_x)_x).
-        \label{eq:mpo_joint_mixed_boundary_change}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Gamma^{\oplus}_{BW,N}((X_x)_x)
+            = \sum_x\, \tn[trace]{ B_x & W_x & \cdots & B_x & W_x & X_x
+                \\ "$B_xW_x$" : brace, below \on (1,1)..(2,1) \\ "$B_xW_x$" : brace, below \on (4,1)..(5,1)
+                \\ "$W_xX_x$" : brace, above \on (5,1)..(6,1) }
+            = \Gamma'_{B,W,N}((W_xX_x)_x).
+            \label{eq:mpo_joint_mixed_boundary_change}
+        \end{equation}
+    \end{tnmath}
     If every $W_x$ is invertible, the two boundary maps have the same
     range. In particular, for $0<\gamma<1$,
     \begin{align}
         \mathcal S'_{\gamma,N} & =\sum_xG_N(A_x(\gamma)).
         \label{eq:mpo_joint_mixed_interior_support}
     \end{align}
-    These assertions require no simultaneous span assumption.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_inserted_boundary,def:block_ground_space_map,def:mpo_joint_mixed_family,thm:mpo_mixed_interior}
-    Associativity regroups the alternating product
-    and gives~(\ref{eq:mpo_joint_mixed_boundary_change}) after taking
-    traces and summing over $x$. Invertibility makes
-    $(X_x)_x\mapsto(W_xX_x)_x$ a bijection, with inverse
-    $(Y_x)_x\mapsto(W_x^{-1}Y_x)_x$, proving equality of ranges.
-    For the mixed family, $W_x(\gamma)$ is invertible in the open
-    interval, and by Definition~\ref{def:block_ground_space_map} the
-    joint canonical boundary range is $\sum_xG_N(A_x(\gamma))$.
+    Equation~(\ref{eq:mpo_joint_mixed_boundary_change}) reads one network twice, and $(X_x)_x\mapsto(W_xX_x)_x$ is
+    bijective for invertible $W_x$, such as $W_x(\gamma)$. Use Definition~\ref{def:block_ground_space_map}.
 \end{proof}
 
 \begin{lemma}[Exact finite-volume support of the mixed family]
@@ -264,18 +231,10 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     $\ker H'^{\mathrm{open}}_{\gamma,N}$ is continuous on $\R$,
     including at $\gamma=0,1$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_mixed_span,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:spt_normalized_bond_interpolation}
-    Lemma~\ref{thm:mpo_joint_mixed_span} gives simultaneous spanning
-    of $(C_x)_x$. Since $D_x^0,D_x^1>0$, the matrix $W_x(\gamma)$
-    could vanish only if both $1-\gamma=0$ and $\gamma=0$, which is
-    impossible. Lemma~\ref{thm:mpo_joint_inserted_injective} therefore
-    applies to~(\ref{eq:mpo_joint_mixed_boundary}) at every real parameter.
-    Lemma~\ref{thm:mpo_joint_inserted_open_kernel} gives
-    (\ref{eq:mpo_joint_mixed_kernel}), its dimension, and continuity of
-    the kernel projector. The tensor family $C_x$ is constant and
-    $W_x(\gamma)$ is continuous, so the boundary maps are continuous.
-    Injectivity and the inverse-Gram formula give continuity of their
-    orthogonal range projectors at every positive fixed length.
+    As $D_x^0,D_x^1>0$, $W_x(\gamma)\neq0$. So, by Lemma~\ref{thm:mpo_joint_mixed_span},
+    Lemma~\ref{thm:mpo_joint_inserted_injective} applies to~(\ref{eq:mpo_joint_mixed_boundary}), and
+    Lemma~\ref{thm:mpo_joint_inserted_open_kernel} gives (\ref{eq:mpo_joint_mixed_kernel}). The inverse-Gram
+    formula gives continuity.
 \end{proof}

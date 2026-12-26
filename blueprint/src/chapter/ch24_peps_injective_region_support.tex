@@ -1,6 +1,11 @@
 \section{Regional supports of ordinary injective tensors}%
 \label{sec:peps_injective_region_support}
 
+\begin{tntensors}
+    \tndeclare{T_R,S}{block, gray}
+    \tndeclare{S^{-1}}{block, yellow}
+\end{tntensors}
+
 \begin{lemma}[Exterior multiplicities and the open-region map]%
     \label{lem:peps_injective_region_actual_map}
     \lean{TNLean.PEPS.regionBlockedTensorMap_eq_exterior_smul_openRegionMap,
@@ -16,11 +21,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Split the edge labels into those incident to the region and those
-    wholly outside it. The exterior labels do not enter any site tensor,
-    so they contribute their cardinality. An equality of open-region images
-    implies an equality of globally summed images. A nonzero scalar
-    factor preserves a linear range.
+    Edges wholly outside the region enter no site tensor, so their labels contribute their number as a factor, which
+    preserves the range if it is not zero. Equal open-region images give equal
+    summed images.
 \end{proof}
 
 \begin{lemma}[Support from an injective complementary region]%
@@ -30,16 +33,17 @@
     \uses{def:peps_region_ground_space,thm:peps_region_reduced_density_support}
     If the open-region map of $R^c$ is injective, then the
     unnormalized reduced density of the closed PEPS has support
-    exactly equal to $\mathcal G_R$. Neither injectivity of $R$
-    nor connectedness of either side is needed.
+    exactly equal to $\mathcal G_R$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write the physical coefficient matrix as $M=T_RS^\mathsf T$,
-    where $S$ is the complementary open map after matching the crossing
-    labels. A left inverse of $S$ gives a right inverse of its transpose.
-    Consequently $\operatorname{ran}M=\operatorname{ran}T_R$.
-    The reduced density $MM^\dagger$ has the same range as $M$.
+    The coefficient matrix is $M=T_RS^\mathsf T$ with $S$ the complementary open map, crossing labels matched. For a left
+    inverse $S^{-1}$ of $S$,
+    \begin{tnmath}
+        \[ \tn{ | : heavy & & S^{-1} : down[heavy], right[heavy] \\ T_R : up[heavy] & - : heavy & S : up[heavy] }
+            = \tn{ T_R : up[heavy], right[heavy] }\,, \]
+    \end{tnmath}
+    so $M$ and $MM^\dagger$ have the range of $T_R$.
 \end{proof}
 
 \begin{lemma}[An injective open cut determines its physical support]%
@@ -52,14 +56,11 @@
     $\operatorname{rank}\rho_R=\prod_{e\in\partial R}D_e$.
     If two coefficient vectors coincide and their complementary open maps
     are injective, their regional ground spaces on $R$ coincide.
-    These assertions need neither site injectivity nor connectedness.
 \end{lemma}
 
 \begin{proof}\leanok
-    The complementary map identifies the reduced support with
-    $\mathcal G_R$, and injectivity of the regional map gives its exact
-    boundary dimension. Equal coefficient vectors have equal reduced
-    densities, so the corresponding support spaces agree.
+    By Lemma~\ref{thm:peps_injective_complement_region_support} the support is $\mathcal G_R$, of the dimension of the boundary space,
+    as the regional map is injective. It depends on the vector alone.
 \end{proof}
 
 \begin{lemma}[Exact boundary rank for ordinary injective PEPS]%
@@ -87,9 +88,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A contraction of injective sites with nonzero virtual bonds is
-    injective. This applies both to $R$ and to its complement.
-    The complementary support theorem identifies the reduced support
-    with $\mathcal G_R$. Injectivity of the region map identifies
-    its range dimension with the crossing-bond configuration dimension.
+    \uses{thm:peps_injective_open_cut_rank}
+    Injective sites contracted over nonzero bonds are injective, on $R$ and on its complement. Use
+    Lemmas~\ref{thm:peps_injective_complement_region_support} and~\ref{thm:peps_injective_open_cut_rank}.
 \end{proof}

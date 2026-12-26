@@ -1,4 +1,11 @@
 % Auxiliary finite-leg charge readout; SCP10, lines 2464--2486.
+\begin{tntensors}
+    \tndeclare{D_\chi,D_{\chi,r^{-1}},D_{\psi,p}}{matrix, yellow}
+    \tndeclare{U}{matrix, red}
+    \tndeclare{Q_r}{block, yellow, wide=3}
+    \tndeclare{T_1,T_2}{block, gray}
+\end{tntensors}
+
 \begin{definition}[Regular charge labels]
     \label{def:peps_regular_charge_complete_labels}
     Let $G$ be a finite group. Let $\mathcal C$ be the finite set of irreducible
@@ -13,11 +20,11 @@
 \begin{lemma}[Complete shared-register charge measurement]
     \label{thm:peps_regular_charge_complete_measurement}
     For the charge matrices $A_\chi(p;x,y)$ and their orthogonal projections
-    $D_\chi$, one has
-    \[
-        \sum_{\chi\in\mathcal C}\chi(1)A_\chi(r^{-1};1,sr^{-1})
-        =|G|\,|r\rangle\langle s|.
-    \]
+    $D_\chi$, with $U_z$ the left-regular matrices and $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$, so that
+    $A_\chi(p;x,y)=U_xD_{\chi,p}U_{y^{-1}}$, one has
+    \begin{tnmath}
+        \[ \sum_{\chi\in\mathcal C}\chi(1)A_\chi(r^{-1};1,sr^{-1}) \;=\; \sum_{\chi\in\mathcal C}\chi(1)\ \tn{ D_{\chi,r^{-1}} & U_{rs^{-1}} } \;=\; |G|\,|r\rangle\langle s|. \]
+    \end{tnmath}
     Consequently these projections form a complete measurement:
     \[
         D_\chi D_\psi=\delta_{\chi,\psi}D_\chi,
@@ -28,11 +35,9 @@
     \uses{def:peps_regular_charge_complete_labels,def:peps_regular_charge_coordinates,thm:peps_regular_charge_detector_matrix}
     \leanok
 \end{lemma}
-\begin{proof}
-    \leanok
-    The regular character identity gives the matrix-unit resolution entry by entry.
-    The selected and inequivalent charge actions therefore determine each product
-    of projections and their sum on a spanning family.
+\begin{proof}\leanok
+    The regular character identity gives the resolution entry by entry. So the $A_\psi(p;x,y)$ span, and
+    the actions of the $D_\chi$ on them determine products and sum.
 \end{proof}
 
 \begin{lemma}[Complete original-spin two-site charge measurement]
@@ -46,28 +51,24 @@
         Q_rQ_s=\delta_{r,s}Q_r,\quad \sum_rQ_r=I,
     \]
     chosen before every internal parameter $p$ and remaining boundary configuration
-    $\theta$, such that
-    \[
-        Q_\chi C_\psi(p;\theta)=\delta_{\chi,\psi}C_\psi(p;\theta),
-        \qquad Q_\varnothing C_\psi(p;\theta)=0.
-    \]
+    $\theta$, such that, with $T_1,T_2$ the two site maps, $\theta=(\theta_1,\theta_2)$ and
+    $r\in\mathcal C\cup\{\varnothing\}$,
+    \begin{tnmath}
+        \[ \tn{ Q_r : up_{1,3}, up_2=none, down_2=none & & \\ T_1 : up, left[heavy]=\theta_1 & D_{\psi,p} & T_2 : up, right[heavy]=\theta_2 }
+            = \delta_{r,\psi}\ \tn{ T_1 : up, left[heavy]=\theta_1 & D_{\psi,p} & T_2 : up, right[heavy]=\theta_2 }=\delta_{r,\psi}\,C_\psi(p;\theta)\,. \]
+    \end{tnmath}
     Writing $T$ for the product of the two site maps and $D_\chi$ for the
     shared-leg projection, the same family satisfies
     \[ Q_\chi T=T D_\chi,\qquad Q_\varnothing T=0. \]
-    The additional outcome is the complement of the physical image. No independent
-    unitary irreducible representative or global Gram identity is assumed.
-    This is an auxiliary finite-leg specialization of the charge-detection argument
-    in SCP10, lines 2464--2486; it makes no prescribed lattice, six-spin creation,
-    or parent-Hamiltonian assertion.
+    The additional outcome is the complement of the physical image.
+    This is a finite-leg case of the charge-detection argument
+    in SCP10, lines 2464--2486.
     \lean{TNLean.PEPS.regularTwoSiteChargeDetector_complete,TNLean.PEPS.exists_regularTwoSitePhysicalAllChargeIntertwiner,TNLean.PEPS.exists_regularTwoSitePhysicalAllChargeMeasurement}
     \uses{thm:peps_regular_charge_complete_measurement,thm:peps_regular_two_site_physical_charge_measurement}
     \leanok
 \end{lemma}
-\begin{proof}
-    \leanok
-    Extend each shared-register projection by the identity on the remaining labels.
-    The resulting complete family commutes with both local averages. The
-    local $G$-isometry assumptions determine the product Gram matrix and its positive
-    scale, so pushing forward along the supported isometry gives the physical family. Its complement
-    annihilates every column.
+\begin{proof}\leanok
+    Extended by the identity, the shared-register projections commute with both local averages. Local
+    $G$-isometry determines the product Gram matrix and its positive scale, so they push forward along the
+    supported isometry.
 \end{proof}

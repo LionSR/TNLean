@@ -15,7 +15,7 @@ runs:
     - uses: texra-ai/lean-env-action/blueprint-system-deps@v1
       with:
         cache-suffix: web-v3
-        extra-packages: texlive-fonts-extra texlive-publishers
+        extra-packages: texlive-fonts-extra texlive-publishers texlive-luatex poppler-utils
     - uses: texra-ai/lean-env-action/leanblueprint@v1
       with:
         extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'

@@ -1,8 +1,14 @@
 \section{Finite Graph Tensor Networks}\label{sec:peps_foundations}
 
-We establish the tensor-network setting on finite graphs: the local tensors,
-the state they generate, the gauge freedom on the bonds, and the vertex
-injectivity condition together with the local inverse it provides.
+\begin{tntensors}
+    \tndeclare{A,A_u,A_v,A_w}{mps, gray}
+    \tndeclare{X_e,X_e^\top,(X_e^{-1})^\top,M}{matrix, red}
+    \tndeclare{\Phi}{coisometry, gray, wide=3}
+    \tndeclare{\Psi}{isometry, gray, hollow, wide=3}
+    \tndeclare{c}{gate, yellow, wide=3, down=none}
+    \tndeclare{C}{matrix, yellow}
+    \tndeclare{P}{matrix, green}
+\end{tntensors}
 
 \subsection{PEPS tensors and the states they generate}
 
@@ -33,8 +39,10 @@ injectivity condition together with the local inverse it provides.
     A PEPS tensor $A$ on $G=(V,E)$ with physical dimension $d$ consists of a bond
     dimension $D_e$ for each $e\in E$ and a local tensor
     $A_v:\prod_{e\ni v}\{0,\ldots,D_e-1\}\times\{0,\ldots,d-1\}\to\C$ at each
-    $v\in V$, with one physical leg and one virtual leg per incident edge:
-    \input{figures/peps_tensor}
+    $v\in V$, with one physical leg and one virtual leg for each incident edge $e_1,\ldots,e_n$, $n=\deg(v)$:
+    \begin{tnmath}
+        \[ \tn{ A_v : node, (0,1)=\sigma(v), (195:1.2)=e_1, (235:1.2)=e_2, (345:1.2)=e_n \\ "$\cdots$" \at (1.3,.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Virtual configuration]
@@ -93,7 +101,14 @@ injectivity condition together with the local inverse it provides.
     \emph{piecewise merge} $m_p(\eta,\xi)$ is defined by
     $m_p(\eta,\xi)(e)=\eta(e)$ if $p(e)$ and $\xi(e)$ otherwise. For a region
     $R\subseteq V$, the \emph{regionwise merge} $m_R(\eta,\xi)$ takes $p(e)$ to
-    hold iff $e$ is incident to $R$.
+    hold iff $e$ is incident to $R$:
+    \begin{tnmath}
+        \[ m_R(\eta,\xi) = \tn{ R : region, red, inside \on (3,2)..(4,3) \\ : point \for x=1..6, y=1..4 \\
+            "$\eta$" : red \at (4.5,3.35) \\ "$\xi$" : blue \at (5.5,4.35) \\
+            \wire (x,y), (x+1,y) : blue \for x=1..5, y=1..4 \where not (x>1 and x<5 and y>1 and y<4) \\
+            \wire (x,y), (x,y+1) : blue \for x=1..6, y=1..3 \where x<3 or x>4 \\
+            \wire (x,y), (x+1,y) : red, heavy \for x=2..4, y=2..3 \\ \wire (x,y), (x,y+1) : red, heavy \for x=3..4, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Readback laws for merged configurations]
@@ -156,7 +171,10 @@ injectivity condition together with the local inverse it provides.
     \uses{def:peps_tensor,def:peps_virtual_config}
     For a physical configuration $\sigma:V\to\{0,\ldots,d-1\}$, the PEPS state
     coefficient is
-    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$.
+    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$, on a square lattice
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = \tn[peps, closed]{ A : peps \for x=1..4, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Equality of PEPS states]
@@ -167,6 +185,50 @@ injectivity condition together with the local inverse it provides.
     Two PEPS tensors $A,B$ represent the same state if
     $\Coeff_A(\sigma)=\Coeff_B(\sigma)$ for all $\sigma$.
 \end{definition}
+
+\begin{lemma}[Definition by fiducial states]
+    \label{thm:peps_fiducial_states}
+    \lean{TNLean.PEPS.stateCoeff_eq_sum_fiducial}
+    \leanok
+    \uses{def:peps_stateCoeff}
+    Let $\ket{\phi_v}=\sum_{\alpha,s}A_v(\alpha,s)\ket{\alpha}\otimes\ket{s}$ be the fiducial state of
+    the vertex $v$, with one virtual particle for every edge at $v$, and let
+    $\ket\Phi=\bigotimes_{e\in E}\sum_i\ket{ii}$ be the pairs of the virtual particles at the two ends
+    of the edges. Then the PEPS is $\bra\Phi\bigl(\bigotimes_v\ket{\phi_v}\bigr)$
+    \cite[Section~II.C]{Cirac2021Matrix}. On a path of three vertices this is
+    \begin{tnmath}
+        \[ \bra\Phi\bigl(\ket{\phi_1}\otimes\ket{\phi_2}\otimes\ket{\phi_3}\bigr) = \tn[up={s_1,s_2,s_3}]{ | & \cap & & | & \cap & & | \\ \phi_1 : gate, gray, wide=2, down=none & & \phi_2 : gate, gray, wide=3, down=none & & & \phi_3 : gate, gray, wide=2, down=none & }\,. \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    The product of the pairs is $1$ if the two labels of every edge agree and $0$ otherwise. Such
+    labels are the virtual configurations.
+\end{proof}
+
+\begin{theorem}[Entanglement swapping]
+    \label{thm:entanglement_swapping}
+    \lean{TNLean.swappedPair, TNLean.swappedPair_apply, TNLean.swappedPair_omegaVec}
+    \leanok
+    Take $n+1$ maximally entangled pairs $d^{-1/2}\sum_i\ket{ii}$ in a row, and project the right
+    particle of the $k$th pair and the left particle of the next pair onto
+    $\ket{v_k}=\sum_{ij}(v_k)_{ij}\ket{ij}$, for $k=1,\ldots,n$. The two particles at the ends are
+    left in the vector with the coefficient matrix $d^{-(n+1)/2}\,\bar v_1\bar v_2\cdots\bar v_n$,
+    for $n=2$
+    \begin{tnmath}
+        \[ d^{-3/2}\;\tn[up={i,j}]{ & \bar v_1 : gate, yellow, wide=2, up=none & & \bar v_2 : gate, yellow, wide=2, up=none & & \\ \cup & & \cup & & \cup & }
+            = d^{-3/2}\;\tn{ \bar v_1 : matrix, yellow, left=i & \bar v_2 : matrix, yellow, right=j }\,. \]
+    \end{tnmath}
+    If
+    every $\ket{v_k}$ is the vector $d^{-1/2}\sum_i\ket{ii}$ of the pairs, this is $d^{-n}$ times the
+    same vector.
+
+    So local maps on neighbouring pairs can entangle remote particles
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    By induction on $n$: the projection on $v_1$ replaces the left label of the remaining chain by its
+    product with $\bar v_1$. For $v_k=d^{-1/2}\Id$ the matrix is $d^{-(n+1)/2}d^{-n/2}\Id$.
+\end{proof}
 
 \subsection{Coherent sums and local measurements}
 
@@ -184,27 +246,22 @@ injectivity condition together with the local inverse it provides.
         \Coeff_T(\sigma) & =\sum_i c_i\Coeff_{A_i}(\sigma). \notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$.
-    Fixing a root vertex $v_0$, set the local tensor at each vertex $v$ to
-    \begin{align}
-        T_v(\eta,\sigma_v)
-         & =\sum_i\Bigl(\prod_{e\ni v}\mathbf 1[\eta(e)_1=i]\Bigr)
-        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v).
-        \notag
-    \end{align}
-    Because the graph is connected, $\prod_v\mathbf 1[\forall e\ni v,\,\eta(e)_1=i]\neq 0$
-    if and only if every edge label $\eta(e)_1$ equals the same constant $i$.
-    Expanding the contraction therefore collapses to the sum over constant-label
-    sectors:
+\begin{proof}\leanok
+    A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$. With a root $v_0$, the tensor at $v$
+    vanishes unless its legs carry one label $i$:
+    \begin{tnmath}
+        \[ \tn{ T_v : node, blue, (0,1)=\sigma_v, (195:1.4)={{(i_1,a_1)}}, (245:1.4)={{(i_2,a_2)}}, (345:1.4)={{(i_n,a_n)}} }
+            = \delta_{i_1=\cdots=i_n}\, c_{i_1}^{[v=v_0]}\;
+            \tn{ (A_{i_1})_v : node, gray, (0,1)=\sigma_v, (195:1.4)=a_1, (245:1.4)=a_2, (345:1.4)=a_n } \]
+    \end{tnmath}
+    As the graph is connected, only constant labellings contribute:
     \begin{align}
         \Coeff_T(\sigma)
          & =\sum_\eta\prod_v T_v(\eta,\sigma_v)
         =\sum_i c_i\Coeff_{A_i}(\sigma).
         \notag
     \end{align}
-    For a single vertex, the root tensor itself gives the sum.
+    A single vertex carries $\sum_ic_iA_i$.
 \end{proof}
 
 \begin{lemma}[Exterior records and the positive remainder]
@@ -215,7 +272,13 @@ injectivity condition together with the local inverse it provides.
     with columns indexed by configurations on $R^c$. Let $J$ be a subset of the
     branch labels. Suppose that for each $i\in J$ and $j\ne i$ there is a
     Hermitian operator $P$ on $R^c$ with $C_iP=C_i$ and $C_jP=0$.
-    Writing $\rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|$, one has
+    For a vector $u$ with coefficient matrix $C$ put
+    \begin{tnmath}
+        \[ \rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|
+            = \tn[trace=y_2]{ u : state, yellow, wide=2, up_1=R, up_2=R^c & \\ \bar u : state, yellow, wide=2, up=none, down & }
+            = \tn[gap=1.2]{ C : left=R & C^\dagger : right=R \\ R^c : above \wire C, C^\dagger }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \rho_R\!\left(\sum_i u_i\right)
          & =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right). \notag
@@ -224,28 +287,23 @@ injectivity condition together with the local inverse it provides.
     provide such a separating operator. Unit branches are globally orthonormal if
     every pair admits such a record for some region.
 \end{lemma}
-\begin{proof}
-    \leanok
-    When two branches fix distinct basis symbols $a\neq b$ at a common exterior
-    site $t\in R^c$, set
+\begin{proof}\leanok
+    If two branches fix symbols $a\neq b$ at a site $t\in R^c$, take the Hermitian operator
     \begin{align}
-        P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr),
+        P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr).
         \notag
     \end{align}
-    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
-    $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
-    With the inner product conjugate-linear in its first argument,
-    \begin{align}
-        \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
-        = \langle u_j,u_i\rangle . \notag
-    \end{align}
-    Taking adjoints gives $C_jC_i^*=0$. Writing $C_{\mathrm b}=\sum_{j\notin J}C_j$,
-    the remaining blocks give
+    Then $C_iP=C_i$ and $C_jP=0$. For any separating operator,
+    \begin{tnmath}
+        \[ \tn{ C_i : left=R & C_j^\dagger : right=R \\ R^c : above \wire C_i, C_j^\dagger }
+            = \tn{ C_i & P & C_j^\dagger } = \tn{ C_i & (C_jP)^\dagger : matrix, yellow } = 0. \]
+    \end{tnmath}
+    Hence $\langle u_j,u_i\rangle=\operatorname{tr}(C_iC_j^*)=0$, and $C_jC_i^*=0$. With
+    $C_{\mathrm b}=\sum_{j\notin J}C_j$,
     \begin{align}
         \Bigl(\sum_i C_i\Bigr)\Bigl(\sum_j C_j\Bigr)^*
          & =\sum_{i\in J} C_iC_i^*+C_{\mathrm b}C_{\mathrm b}^*. \notag
     \end{align}
-    The last term is positive semidefinite.
 \end{proof}
 
 \begin{theorem}[Simultaneous marginal bound for a coherent PEPS]
@@ -266,22 +324,21 @@ injectivity condition together with the local inverse it provides.
     For $N>0$ equally weighted branches with exact marginals on $J_R$, the
     bound is $2(N-|J_R|)/N$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Orthonormality gives $\|u\|^2=\sum_i p_i=1$. Put
-    $v=\sum_{j\notin J_R}c_j u_j$ and $m=\sum_{j\notin J_R}p_j$. The remainder identity gives
+\begin{proof}\leanok
+    Orthonormality gives $\|u\|^2=\sum_i p_i=1$. For $v=\sum_{j\notin J_R}c_j u_j$ and
+    $m=\sum_{j\notin J_R}p_j$, Lemma~\ref{lem:peps_exterior_record_remainder} gives
     \begin{align}
         \rho_R(u)-\rho_R(\Omega)
                                    & =\sum_{i\in J_R} p_i\bigl(\rho_R(u_i)-\rho_R(\Omega)\bigr)
         + \rho_R(v)-m\rho_R(\Omega), \notag                                                     \\
         \operatorname{tr}\rho_R(v) & = \|v\|^2=m . \notag
     \end{align}
-    Positivity identifies the trace norm with the trace for both terms of the remainder, hence
+    As $\rho_R(v)$ and $\rho_R(\Omega)$ are positive,
     \begin{align}
         \|\rho_R(v)-m\rho_R(\Omega)\|_1
          & \leq\operatorname{tr}\rho_R(v)+m\operatorname{tr}\rho_R(\Omega)=2m . \notag
     \end{align}
-    The triangle inequality for the good terms gives the stated estimate.
+    Use the triangle inequality for the good terms.
 \end{proof}
 
 \subsection{Disconnected tests on the open square}
@@ -307,14 +364,10 @@ injectivity condition together with the local inverse it provides.
          & \leq \delta+2k(|X|+|Y|)/m \qquad (|R|\leq k). \notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each site excludes at most $|X|+|Y|$ shifts. If $t\notin B_R$, no
-    site of $R$ lies on a column of residue $t$. For $s\ne t$, the physical
-    crossing $(t,s)$ has symbol zero in branch $t$ and one in branch $s$.
-    Its exterior projection gives $C_tC_s^*=0$ across the cut. Good-branch
-    errors contribute at most $\delta$ in total. The positive remainder
-    for $B_R$ contributes at most $2|B_R|/m$ to the error.
+\begin{proof}\leanok
+    If $t\notin B_R$, no site of $R$ lies on a column of residue $t$, so for $s\ne t$ the crossing $(t,s)$, zero in
+    branch $t$ and one in branch $s$, is an exterior record. In Theorem~\ref{thm:peps_coherent_marginal_error} good
+    branches give at most $\delta$, the others $2|B_R|/m$.
 \end{proof}
 
 \begin{theorem}[Physical purification of all small tile marginals]
@@ -331,18 +384,13 @@ injectivity condition together with the local inverse it provides.
         \rho_R(\rho_B(\Omega)) \qquad (R\subseteq B,\ |R|\leq k). \notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    Put $b=|B|\leq(3m)^2$ and $a=\min(k,b)$. Every allowed subset extends
-    to one of size $a$. Rank reduction on the $\binom ba$ measurements gives
-    a data state of rank $s$ with
+\begin{proof}\leanok
+    Put $b=|B|\leq(3m)^2$ and $a=\min(k,b)$. Rank reduction on the $\binom ba$ marginals of size $a$ gives a data
+    state of rank $s$ with
     \begin{align}
-        s^2 & \leq 1+\binom ba q^{2a}\leq 1+(3mq)^{2k}. \notag
+        s^2 & \leq 1+\binom ba q^{2a}\leq 1+(3mq)^{2k}, \notag
     \end{align}
-    Since $(3mq)^k\geq1$, integrality gives $s\leq(3mq)^k$.
-    The one-row capacity estimate gives $3mq\leq q^{m-1}$, hence
-    $s\leq q^{k(m-1)}$. Purify on those physical register sites and
-    restrict the measured marginals to their smaller subsets.
+    so $s\leq(3mq)^k\leq q^{k(m-1)}$, by the one-row capacity estimate $3mq\leq q^{m-1}$. Purify on the register.
 \end{proof}
 
 \begin{theorem}[Two-region clustering in full trace norm]
@@ -365,20 +413,15 @@ injectivity condition together with the local inverse it provides.
     The joint marginal is written in the product basis of $S$ and $U$.
     Both supports may have arbitrarily many components.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Center $A$ by subtracting $\langle A\rangle I$ and call the result
-    $A_0$. Graph propagation and the per-site bound give
+\begin{proof}\leanok
+    For $A_0=A-\langle A\rangle I$, $\|A_0\|\leq2\|A\|$, graph propagation gives
     \begin{align}
         \|[\tau_t(A_0),B]\|                  & \leq
         2|S|\|A_0\|\|B\| e^{-n}(e^{v|t|}-1), & v    & =2Je^r. \notag
     \end{align}
-    Apply the Gaussian ground-line estimate with time cutoff $n/(2v)$ and
-    frequency parameter $n\Delta/(2v)$. The resulting exponential rate
-    depends only on $\Delta$ and $v$, and $\|A_0\|\leq2\|A\|$. For the
-    second inequality, test with matrix units $E_{ji}$ and $F_{ba}$
-    on the two supports. With $P_S$ denoting placement on $S$ and
-    the union coordinates split into the two supports, one has
+    The Gaussian ground-line estimate with time cutoff $n/(2v)$ and frequency parameter $n\Delta/(2v)$ then has a
+    rate that depends only on $\Delta$ and $v$. For the second inequality, matrix units $E_{ji}$ and $F_{ba}$,
+    placed on $S$ and $U$ by $P$, give
     \begin{align}
         P_{S\cup U}(E_{ji}\otimes F_{ba})
          & =P_S(E_{ji})P_U(F_{ba}), \notag        \\
@@ -386,18 +429,17 @@ injectivity condition together with the local inverse it provides.
          & =\langle P_S(E_{ji})P_U(F_{ba})\rangle
         -\langle P_S(E_{ji})\rangle\langle P_U(F_{ba})\rangle. \notag
     \end{align}
-    Each placed unit has norm at most one. Summing the bounds on these
-    $q^{2(|S|+|U|)}$ entries bounds the full trace norm.
+    Sum over these $q^{2(|S|+|U|)}$ entries.
 \end{proof}
 
-\begin{theorem}[Clustering over all separated pieces of one test]
+\begin{theorem}[Clustering over all separated subsets of one test]
     \label{thm:peps_open_square_separated_product}
     \lean{TNLean.PEPS.Approximation.regionalEntry,TNLean.PEPS.Approximation.norm_regionalEntry_le,TNLean.PEPS.Approximation.productOfMarginals,TNLean.PEPS.Approximation.traceNorm_productOfMarginals_le,TNLean.PEPS.Approximation.exists_open_square_separated_product}
     \leanok
     \uses{thm:peps_open_square_two_region_clustering}
     Under the same interaction range, strength and ground-gap hypotheses, choose
     $C,\kappa>0$ before the open square, the local dimension $q>0$ and the
-    unit ground state. Let the pieces
+    unit ground state. Let the subsets
     $S\in\mathcal P$ be disjoint nonempty site sets with every pair separated
     by at least $n\geq1$ graph steps. Set $R=\bigcup\mathcal P$ and $k=|R|$.
     Writing the tensor product in the physical basis of $R$, we have
@@ -405,22 +447,17 @@ injectivity condition together with the local inverse it provides.
         \Bigl\|\rho_R-\bigotimes_{S\in\mathcal P}\rho_S\Bigr\|_1
          & \leq 2 C k q^{2k} e^{-\kappa n}. \notag
     \end{align}
-    This includes the empty family of pieces.
+    The family $\mathcal P$ may be empty.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Fix two physical basis configurations and denote the corresponding
-    restricted marginal entry on $S$ by $a_S$. Its matrix-unit expectation
-    gives $|a_S|\leq1$. If $U$ is the union of the remaining pieces and $p$
-    their product entry, splitting off $S$ gives
+\begin{proof}\leanok
+    For two basis configurations, the entry $a_S$ on $S$ has $|a_S|\leq1$. With $p$ the product entry of the other
+    subsets and $U$ their union,
     \begin{align}
         |a_{S\cup U}-a_S p|
          & \leq |a_{S\cup U}-a_Sa_U|+|a_S|\,|a_U-p|. \notag
     \end{align}
-    The covariance estimate bounds the first term by
-    $C(|S|+1)e^{-\kappa n}$. Iteration sums these errors, with
-    $\sum_{S\in\mathcal P}(|S|+1)\leq 2k$.
-    The final matrix has $q^{2k}$ entries and their absolute sum bounds its trace norm.
+    The covariance estimate bounds the first term by $C(|S|+1)e^{-\kappa n}$. Iterate, with
+    $\sum_{S\in\mathcal P}(|S|+1)\leq 2k$, and sum $q^{2k}$ entries.
 \end{proof}
 
 \begin{theorem}[Separated target marginals on the actual shifted tiles]
@@ -436,24 +473,26 @@ injectivity condition together with the local inverse it provides.
         |B_{R,n}| & \leq |R|(4n+k+1). \notag
     \end{align}
     For any surviving shift, every test site is data. The nonempty intersections
-    $S$ of $R$ with its tiles partition $R$, and distinct pieces are separated
-    by at least $n$ graph steps. Under the preceding range, strength and gap
+    $S$ of $R$ with its tiles partition $R$, and distinct subsets are separated
+    by at least $n$ graph steps, here for $m=8$, $n=2$, $k=2$ in four tiles with their registers $P$, the excluded sites in gray:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ : gray \face (.5,.5)..(16.5,16.5) \\ : paper, full, bare \face (x,y)..(x+5,y+4) \for x=2.5,10.5, y=3.5,11.5 \\
+            P : yellow \face (x,y)..(x+7,y+2) \for x=1.5,9.5, y=1.5,9.5 \\
+            S_1 : blue \face (2.5,4.5)..(5.5,6.5) \\ S_2 : blue \face (10.5,4.5)..(13.5,7.5) \\ S_3 : blue \face (3.5,12.5)..(6.5,14.5) \\
+            \wire (x,0), (x,17) : red, heavy, end=t \for x=1,9 \\ \wire (0,y), (17,y) : blue, end=t \for y=1,9 \\
+            \wire (8.5,0), (8.5,17) : gray, dashes \\ \wire (0,8.5), (17,8.5) : gray, dashes \\
+            \wire (5.5,5), (10.5,5) : <-> \\ "$\ge n$" \at (6.6,6.1) } \]
+    \end{tnmath} Under the preceding range, strength and gap
     assumptions, the unit target ground state therefore satisfies
     \begin{align}
         \Bigl\|\rho_R(\Omega)-\bigotimes_{S}\rho_S(\Omega)\Bigr\|_1
          & \leq 2C |R| q^{2|R|} e^{-\kappa n}. \notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    The two signed offset bands have at most $2n$ residues per axis, and
-    the reserve rows add at most $k+1$. A surviving site lies on neither
-    a marker nor a register row. In each coordinate a walk of length $d$
-    changes the coordinate by at most $d$. If $d<n$, no cut at residue
-    $t$ lies between the endpoints, because that residue occurs at a
-    forbidden offset from the first endpoint. Thus a walk shorter than $n$
-    keeps both endpoints in the same tile. The separated-product estimate
-    applies to the actual nonempty tile pieces.
+\begin{proof}\leanok
+    The offset bands have at most $2n$ residues per axis, the reserve rows $k+1$. A walk of fewer than $n$ steps from a surviving
+    site crosses no cut, as the residue $t$ of the cuts is forbidden that near. Use
+    Theorem~\ref{thm:peps_open_square_separated_product}.
 \end{proof}
 
 \subsection{Shifted tiles and physical records on the open square}
@@ -467,14 +506,16 @@ injectivity condition together with the local inverse it provides.
     Absorb the two end fragments into the adjacent intervals. Each side has
     length between $m$ and $3m$, and each site belongs to exactly one rectangle.
     For $w<m$, each rectangle contains a register of exactly $w(m-1)$ sites
-    on rows of residues $t+1,\ldots,t+w$, away from the marker columns.
+    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, with the registers in yellow:
+    \begin{tnmath}
+        \[ \tn[gap=.35, dot=.3]{ \wire (x,0), (x,15) : red, heavy, end=t \for x=2..14..4 \\
+            \wire (0,y), (15,y) : blue, end=t \for y=2..14..4 \\ : region, yellow \on (x,y)..(x+2,y) \for x=3..11..4, y=3..11..4 \\ : point, gray \at (x,y) \for x=1..14, y=1..14 \\
+            : cut, gray \on (x,.5)..(x,14.5) \for x=5.5,9.5 \\ : cut, gray \on (.5,y)..(14.5,y) \for y=5.5,9.5 } \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Index the complete cores from left to right. Clamp the quotient
-    $\lfloor(x-t)/m\rfloor$ to the range of core indices to locate a site.
-    In each core rectangle take column offsets $1,\ldots,m-1$ and row offsets
-    $1,\ldots,w$. Distinct pairs of offsets give distinct physical sites.
+\begin{proof}\leanok
+    Clamping $\lfloor(x-t)/m\rfloor$ to the range of core indices locates a site. The register has column offsets
+    $1,\ldots,m-1$ and row offsets $1,\ldots,w$ in each core.
 \end{proof}
 
 \begin{lemma}[Window contained in one data region]
@@ -486,13 +527,10 @@ injectivity condition together with the local inverse it provides.
     bad. For every other shift the entire window belongs to the data sites
     of a single tile, including at the boundary.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The window excludes at most $w$ column residues. Subtracting
-    $\{0,\ldots,w\}$ from the consecutive row coordinates gives at most $2w$
-    row residues. Outside their union the window avoids the markers and
-    register rows. Crossing an interior cut would include its first marked
-    coordinate $x=\operatorname{anchor}_t(i)+m\equiv t\pmod m$, so the window lies in a single tile.
+\begin{proof}\leanok
+    The window excludes at most $w$ column residues and, after subtraction of $\{0,\ldots,w\}$, $2w$ row residues.
+    For the other shifts it avoids markers and register rows, and so interior cuts, whose first coordinate
+    $x=\operatorname{anchor}_t(i)+m\equiv t\pmod m$ is marked.
 \end{proof}
 
 \begin{theorem}[Physical records and the window error]
@@ -507,17 +545,14 @@ injectivity condition together with the local inverse it provides.
     tile data. The equal superposition has norm one and full trace-norm
     error at most $6w/m$ on every subset of every width-$w$ window.
 \end{theorem}
-\begin{proof}
-    \leanok
-    In the cut basis, insertion of a fixed record preserves the norm. For
-    $t\ne s$ the sites $(t,s)$ and $(t+m,s)$ carry opposite symbols in the
-    two completions. At least one lies outside the window, so tracing out
-    its complement kills the mixed term. The empty test gives global
-    orthogonality. Writing $C_t$ for the branch coefficient matrix across the cut at $R$, the bounds are
+\begin{proof}\leanok
+    Fixed records preserve the norm. For $t\ne s$ the two completions differ at $(t,s)$ and $(t+m,s)$, one of
+    which lies outside the window. So the branch coefficient matrices $C_t$ across the cut at $R$ satisfy
     \begin{align}
         C_t C_s^*=0\quad(t\ne s),\qquad
-        \|\rho_R(u)-\rho_R(\Omega)\|_1 & \leq 2|\mathrm{bad}|/m\leq 6w/m. \notag
+        \|\rho_R(u)-\rho_R(\Omega)\|_1 & \leq 2|\mathrm{bad}|/m\leq 6w/m \notag
     \end{align}
+    and $R=\varnothing$ gives orthogonality.
 \end{proof}
 
 \begin{lemma}[Rank reduction with fixed marginals]
@@ -531,21 +566,14 @@ injectivity condition together with the local inverse it provides.
     configuration counts $d_i$ cost at most $\sum_i d_i^2$ measurements.
     Agreement passes to every subset. On the empty region the trace suffices.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Choose a feasible matrix of least rank and write its spectral decomposition
-    on its support. Hermitian matrices on that support have real dimension
-    $r^2$. For a support isometry $U$ and positive definite $G$ with
-    $\rho=UGU^*$, consider the real linear map
+\begin{proof}\leanok
+    Let $\rho=UGU^*$ have least rank $r$, with a support isometry $U$ and $G>0$. Hermitian matrices on the support have real
+    dimension $r^2$, so if $r^2>1+\delta$, some $J\ne0$ is in the kernel of
     \begin{align}
         J & \longmapsto(\operatorname{tr} J,F(UJU^*)). \notag
     \end{align}
-    If $r^2>1+\delta$, its kernel contains a nonzero Hermitian $J$.
-    Along the pencil $U(G+tJ)U^*$ the trace and $F$ are constant.
-    At a positive semidefinite boundary point $G+tJ$ is singular,
-    contradicting minimality of $r$.
-    For the regional statement take the product of the Hermitian partial
-    traces. Functoriality of partial trace gives agreement on smaller regions.
+    Then $U(G+tJ)U^*$ has constant trace and $F$, and at a boundary point $G+tJ\ge0$ is singular, a contradiction. For regions let
+    $F$ be the partial traces.
 \end{proof}
 
 \begin{lemma}[Number of translated tile measurements]
@@ -558,13 +586,9 @@ injectivity condition together with the local inverse it provides.
     of a width-$w$ square. Each intersection has at most $w^2$ sites.
     All nonempty intersections occur among $16m^2$ choices of lower corner.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Offsets from the lower corner inject into $\{0,\ldots,w-1\}^2$.
-    For an axis interval $[a,b)$ that the translate meets, its lower
-    coordinate lies between $a-w+1$ and $b-1$. The tile width is at most
-    $3m$ and $w<m$, so $4m$ choices per axis suffice, including corners
-    outside the finite square.
+\begin{proof}\leanok
+    Offsets from the lower corner inject into $\{0,\ldots,w-1\}^2$. If the translate meets an axis interval
+    $[a,b)$, $b-a\le3m$, its lower coordinate lies between $a-w+1$ and $b-1$: at most $4m$ choices, as $w<m$.
 \end{proof}
 
 \begin{theorem}[Purification on a tile's physical register]
@@ -577,16 +601,11 @@ injectivity condition together with the local inverse it provides.
     configurations of $B$ and $P$ whose data state agrees with the target
     data marginal on every subset of every translated window.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Start with the target marginal on $B$. Preserve the finite family
-    of window marginals with a state of rank $r$, where
-    $r^2\leq 1+16m^2q^{2w^2}$. Then
-    $r\leq 5m q^{w^2}\leq q^{w(m-1)}$. The second inequality follows
-    from $5m\leq2^{m-2}$ and $m-2+w^2\leq w(m-1)$.
-    Embed the columns of a spectral Gram factor into the configurations of
-    the $w(m-1)$ selected sites. Its coefficient vector gives the stated
-    purification, since the Gram matrix is its partial trace.
+\begin{proof}\leanok
+    By Lemmas~\ref{lem:peps_local_rank_reduction} and~\ref{lem:peps_tile_window_measurements}, a state of rank $r$
+    with $r^2\leq 1+16m^2q^{2w^2}$ has the same window marginals, and $r\leq 5m q^{w^2}\leq q^{w(m-1)}$, as
+    $5m\leq2^{m-2}$ and $m-2+w^2\leq w(m-1)$. Embed the columns of a spectral Gram factor into the register
+    configurations.
 \end{proof}
 
 \begin{lemma}[Partial trace of the marked tile product]
@@ -598,24 +617,19 @@ injectivity condition together with the local inverse it provides.
     and insert the shift's physical record. The product on the free sites
     has norm equal to the product of the tile norms. For each tile $k$ its
     data marginal after marker insertion is
-    \begin{align}
-        \rho_{B_k} & =\operatorname{Tr}_{P_k}|u_k\rangle\langle u_k|. \notag
-    \end{align}
-    A test contained in $B_k$ can therefore be evaluated in this matrix.
+    \begin{tnmath}
+        \[ \rho_{B_k} =\operatorname{Tr}_{P_k}|u_k\rangle\langle u_k| = \tn[trace=y_2]{ u_k : state, gray, wide=2, up_1=B_k, up_2=P_k & \\ \bar u_k : state, gray, wide=2, up=none, down & }. \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    In coordinates $(a,p,z)$ for the chosen data, its register, and the
-    rest of the square, the marked product is $u_k(a,p)g(z)$ with
-    $\sum_z|g(z)|^2=1$. The sum defining the partial trace contracts $g$
-    to one. For $R\subseteq B_k$ and a test observable $K$ on $R$, write
-    $K_{B_k}$ for its placement on the tile data. Nested placement gives
+\begin{proof}\leanok
+    In coordinates $(a,p,z)$ for the data, the register and the rest, the marked product is $u_k(a,p)g(z)$ with
+    $\sum_z|g(z)|^2=1$, which the partial trace contracts to one. For $R\subseteq B_k$ and $K$ on $R$, placed as
+    $K_{B_k}$,
     \begin{align}
         \operatorname{tr}(\rho_R K)
          & = \operatorname{tr}(\rho_{B_k} K_{B_k})
         =\operatorname{tr}\bigl((\rho_{B_k})_R K\bigr). \notag
     \end{align}
-    Testing against all $K$ identifies $\rho_R=(\rho_{B_k})_R$.
 \end{proof}
 
 \begin{theorem}[Single assembled vector for all window tests]
@@ -629,19 +643,17 @@ injectivity condition together with the local inverse it provides.
     every width-$w$ window differs from the target by at most $6w/m$ in
     full trace norm.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     For the marked branch $u_t$ and a tile $k$ with purification $p_{t,k}$,
     \begin{align}
-        \rho_{B_k}(u_t) & = \operatorname{Tr}_{P_k}|p_{t,k}\rangle\langle p_{t,k}|. \notag
+        \rho_{B_k}(u_t) & = \operatorname{Tr}_{P_k}|p_{t,k}\rangle\langle p_{t,k}|, \notag
     \end{align}
-    Thus $\rho_R(u_t)=\rho_R(\Omega)$ whenever the window test $R$ lies in $B_k$.
-    With $u=m^{-1/2}\sum_t u_t$ the physical records give
+    so $\rho_R(u_t)=\rho_R(\Omega)$ if $R\subseteq B_k$. The records give, with the excluded shifts $B_R$ and
+    $u=m^{-1/2}\sum_t u_t$,
     \begin{align}
         \|\rho_R(u)-\rho_R(\Omega)\|_1
-         & \leq 2|B_R|/m\leq 6w/m, \notag
+         & \leq 2|B_R|/m\leq 6w/m. \notag
     \end{align}
-    where $B_R$ denotes the excluded shifts for the test window.
 \end{proof}
 
 \begin{lemma}[Finite-square choice of scale]
@@ -684,23 +696,16 @@ injectivity condition together with the local inverse it provides.
     On an open square, any partition into nonempty axis-aligned rectangles
     supplies such paths with $N$ the largest area.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Route the index at position $a$ of path $P_j$ to its middle vertex.
-    Its copy tensor is $C_{j,a}(z,\sigma)=\mathbf{1}[z=\sigma(P_j(a))]$.
-    The middle vertex evaluates $f_j$ on the delivered indices. Contracting
-    the copy tensors fixes every routed index and gives
-    \begin{align}
-        \Coeff_A(\sigma)
-         & =\sum_z\prod_j\Bigl(f_j(z_j)\prod_a C_{j,a}(z_{j,a},\sigma)\Bigr)
-        =\prod_j f_j(\sigma|_{P_j}). \notag
-    \end{align}
-    Across an edge of an $n$-site path,
-    the indices come from one side of the midpoint, so at most
-    $\lfloor n/2\rfloor$ indices cross. The virtual dimension is the
-    product of their alphabet sizes. An unused edge carries dimension one. In a rectangle the snake traverses
-    successive columns in opposite directions. At a turn the endpoints
-    have the same row and adjacent columns.
+\begin{proof}\leanok
+    Copy tensors $\mathbf{1}[z=\sigma(P_j(a))]$ carry the index at position $a$ to the middle vertex, which evaluates $f_j$; for
+    five sites,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ f_j : block, yellow, wide=5, up*5 & & & & } = \tn[gap=1.1]{ f_j : block, yellow, up, left*2, right*2 \on (3,1)..(3,2) \\
+            \wire (1,3), (1,1), f_j.left_2 \\ \wire (2,3), (2,2), f_j.left_1 \\
+            \wire (4,3), (4,2), f_j.right_1 \\ \wire (5,3), (5,1), f_j.right_2 } \]
+    \end{tnmath}
+    An edge of an $n$-site path carries only the indices of one side of the midpoint, at most $\lfloor n/2\rfloor$. In a
+    rectangle take the snake through the columns; unused edges have dimension one.
 \end{proof}
 
 \begin{theorem}[Simultaneous PEPS approximation on an open square]
@@ -718,30 +723,23 @@ injectivity condition together with the local inverse it provides.
     \end{align}
     Here $R$ ranges over all physical subsets of all integer translates of a
     $w\times w$ square, including translates across the open boundary.
-    This is distinct from Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS},
-    which assumes $L,q\geq2$ and a unique gapped ground vector and bounds
-    the global vector error. The constant $320$ comes from the explicit
-    window bond budget in Lemma~\ref{lem:peps_finite_window_scale}.
+    Theorem~1.1 of \cite{OpenAI2026PolynomialPEPS} instead
+    assumes $L,q\geq2$ and a unique gapped ground vector and bounds
+    the global vector error.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Choose $m=\lceil\max(8w,6w/\varepsilon)\rceil$. If $L\geq3m$,
-    represent each marked tile product by rectangle snakes, each of area
-    at most $9m^2$. The connected-grid coherent sum represents the assembled
-    vector exactly, with
+\begin{proof}\leanok
+    Let $m=\lceil\max(8w,6w/\varepsilon)\rceil$. If $L\geq3m$, represent the marked tile products by rectangle
+    snakes of area at most $9m^2$. Their coherent sum has error at most $6w/m\leq\varepsilon$ and
     \begin{align}
         D_e & =\sum_{t\in\mathbb Z/m\mathbb Z}D_{e,t}
         \leq m q^{\lfloor9m^2/2\rfloor}. \notag
     \end{align}
-    Its simultaneous error is at most $6w/m\leq\varepsilon$.
-    If $L<3m$, the whole-square snake represents $\Omega$ exactly and
-    the same bond budget applies:
+    If $L<3m$, the whole-square snake is exact, with
     \begin{align}
         D_e & \leq q^{\lfloor L^2/2\rfloor}
         \leq q^{\lfloor9m^2/2\rfloor}\leq m q^{\lfloor9m^2/2\rfloor}. \notag
     \end{align}
-    In either case the finite-square scale estimate bounds the logarithm
-    of the last expression by $320w^2/\varepsilon^2$.
+    By the finite-square scale estimate $\log_q\bigl(mq^{\lfloor9m^2/2\rfloor}\bigr)\leq320w^2/\varepsilon^2$.
 \end{proof}
 
 \begin{lemma}[Finite-range strength on the open square]
@@ -755,17 +753,13 @@ injectivity condition together with the local inverse it provides.
     at most $NJ$. If the supports are distinct and each term has norm at
     most $J\geq0$, the weighted sum is at most $N2^NJ$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    An open-square vertex has at most four neighbors. The radius-$r$
-    graph ball has at most $(4+1)^r=N$ sites. If $x\in T_i$ then
-    $T_i\subseteq B_r(x)$, so $|T_i|\leq N$. Thus
+\begin{proof}\leanok
+    The ball $B_r(x)$ has at most $(4+1)^r=N$ sites and contains $T_i$ if $x\in T_i$, so
     \begin{align}
         \sum_{i:x\in T_i}|T_i|\|h_i\|
          & \leq N\sum_{i:x\in T_i}\|h_i\|. \notag
     \end{align}
-    For distinct supports the map $i\mapsto T_i$ injects the incident
-    terms into the power set of $B_r(x)$, yielding at most $2^N$ terms.
+    Distinct supports are distinct subsets of $B_r(x)$, at most $2^N$.
 \end{proof}
 
 \begin{lemma}[Marginal of a physical sparse branch]
@@ -783,18 +777,11 @@ injectivity condition together with the local inverse it provides.
     \end{align}
     Here a subscript denotes a reduced density matrix in the physical basis.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Regroup the physical indices by their tile $i$. The amplitudes have the
-    form $\phi_t(z)=\prod_i f_i(z_i)$, including the marker conditions.
-    Write $M_i=|f_i\rangle\langle f_i|$ and $p_i=\operatorname{tr} M_i$.
-    Normalization gives $\prod_i p_i=1$, so the regrouped density matrix is
-    $\bigotimes_i M_i/p_i$. For operators $A,B$ meeting disjoint sets of
-    tiles, taking its trace against $AB$ gives
-    $\langle AB\rangle=\langle A\rangle\langle B\rangle$.
-    Apply this identity successively to matrix units on the distinct pieces.
-    Each piece $S$ of a surviving shift is data in a single tile, and
-    $|S|\leq k$ gives $(\phi_t)_S=\Omega_S$ by physical purification.
+\begin{proof}\leanok
+    Grouped by tiles, $\phi_t(z)=\prod_i f_i(z_i)$, markers included, so the density matrix is
+    $\bigotimes_i M_i/p_i$ with $M_i=|f_i\rangle\langle f_i|$, $p_i=\operatorname{tr} M_i$ and $\prod_i p_i=1$.
+    So operators on disjoint sets of tiles are uncorrelated; take matrix units on the sets $S$. Each $S$ is data in a
+    single tile, and $|S|\leq k$, so $(\phi_t)_S=\Omega_S$ by physical purification.
 \end{proof}
 
 \begin{lemma}[Averaging the sparse errors over cut distances]
@@ -812,25 +799,19 @@ injectivity condition together with the local inverse it provides.
     $B k^2/m$ for every such $R$, where
     $B=8C/(1-e^{-\kappa})+8c+4$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $b=ck$, $a=|R|$ and $j\geq0$ the dimension factor satisfies
+\begin{proof}\leanok
+    For $b=ck$, $a=|R|\leq k$ and $j\geq0$, as $q^2\leq e^{\kappa c}$,
     \begin{align}
         q^{2a}e^{-\kappa(b+j)} & \leq e^{-\kappa j}. \notag
     \end{align}
-    The new signed coordinate offsets at level $n+1$ are $n$ and $-n$.
-    Across both axes $|E_{n+1}(R)\setminus E_n(R)|\leq4a$.
-    Sum the preceding good-shift estimate over those layers.
-    For nonempty $R$ the exclusions exhaust all shifts by radius $b+m$.
-    The empty test contributes zero. Thus
+    Shifts in $E_{n+1}(R)\setminus E_n(R)$ have an offset $n$ or $-n$, so there are at most $4a$, and $R\ne\varnothing$
+    excludes all shifts by radius $b+m$. Sum over these layers:
     \begin{align}
         \sum_{t\notin E_b(R)}\| (\phi_t)_R-\Omega_R\|_1
          & \leq 8Ca^2\sum_{j=0}^{m-1}e^{-\kappa j}
         \leq \frac{8Ca^2}{1-e^{-\kappa}}. \notag
     \end{align}
-    The remaining shifts contribute at most $2|E_b(R)|/m$ through the
-    positive remainder. Use $|E_b(R)|\leq a(4ck+k+1)$, $a\leq k$
-    and $k\geq1$ to obtain the asserted bound.
+    The other shifts contribute at most $2|E_b(R)|/m$, with $|E_b(R)|\leq a(4ck+k+1)$.
 \end{proof}
 
 \begin{theorem}[Simultaneous sparse PEPS approximation on an open square]
@@ -852,19 +833,13 @@ injectivity condition together with the local inverse it provides.
         \log_q D & \leq K k^4/\varepsilon^2. \notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    Choose the uniform clustering constants $C,\kappa$ and an integer
-    $c\geq1$ with $q^2\leq e^{\kappa c}$. Choose an integer $a\geq1$
-    with $B\leq a$ for the preceding averaging bound. Set $w=ak^2$ and
-    $m=\lceil\max(8w,6w/\varepsilon)\rceil$. For $L\geq3m$ take the
-    physical sparse purifications and form the coherent sum of their marked
-    tile products. The physical factorization and target clustering give the
-    good-shift estimate. Averaging yields $Bk^2/m\leq6w/m\leq\varepsilon$.
-    The direct sum of the $m$ physical snake tensors has bonds at most
-    $D=mq^{\lfloor9m^2/2\rfloor}$. For $L<3m$ the exact whole-square snake
-    has zero error and bond at most $q^{\lfloor L^2/2\rfloor}\leq D$.
-    Both cases satisfy
+\begin{proof}\leanok
+    Take the uniform clustering constants $C,\kappa$, integers $c\geq1$ with $q^2\leq e^{\kappa c}$ and $a\geq B$
+    with $B$ from Lemma~\ref{lem:peps_sparse_geometric_average}, $w=ak^2$ and
+    $m=\lceil\max(8w,6w/\varepsilon)\rceil$. If $L\geq3m$, Lemma~\ref{lem:peps_physical_sparse_branch} and target clustering give
+    the good-shift estimate: the coherent sum of the marked tile products has error at most $Bk^2/m\leq6w/m\leq\varepsilon$ and
+    bonds at most $D=mq^{\lfloor9m^2/2\rfloor}$. If $L<3m$, the whole-square snake is exact, with bond at most
+    $q^{\lfloor L^2/2\rfloor}\leq D$. Finally
     \begin{align}
         \log_q D & \leq 320w^2/\varepsilon^2
         = (320a^2)k^4/\varepsilon^2. \notag
@@ -889,19 +864,15 @@ injectivity condition together with the local inverse it provides.
         \log_q D & \leq K' k^4/\varepsilon^2. \notag
     \end{align}
 \end{corollary}
-\begin{proof}
-    \leanok
-    Put $N=5^r$. The finite-range strength estimate gives
-    $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J'=N2^N J$ at every site.
-    Apply the sparse approximation theorem with strength $J'$ and take
-    $K'$ to be its constant for $(q,r,J',\Delta)$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:peps_sparse_square_strength}, $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J'=N2^N J$ with $N=5^r$. Use
+    Theorem~\ref{thm:peps_open_square_sparse_approximation} with strength $J'$.
 \end{proof}
 
 \subsection{Gauge transformations on the bonds}
 
-An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
-tensors by opposite oriented insertions; absorbing $X_e$ on every edge gives a
-gauge transformation preserving $\Coeff_A$.
+In a picture the matrices on a bond are multiplied from left to right, so that a matrix that acts on the bond index of
+the tensor on its left is transposed.
 
 \begin{definition}[Edge gauge at a vertex]%
     \label{def:edgeGaugeAt}
@@ -909,11 +880,6 @@ gauge transformation preserving $\Coeff_A$.
     \leanok
     For an edge $e=(u,w)$ with $u<w$ and $X_e\in\GL(D_e)$, the endpoint gauge
     matrix at $v\in\{u,w\}$ is
-    % Formula: the two endpoint actions of the ordered edge e=(u,w) are X_e and
-    % (X_e^{-1})^top.  No standalone source figure states this convention.
-    % Ink-to-index/type verdict: the old scalar picture suppressed the physical and
-    % external virtual legs; the actual two-vertex object would have boundary
-    % (V,P)=(deg(u)+deg(w)-2,2).  The exact convention is therefore kept as algebra.
     \begin{align}
         X_{v,e}
          & =
@@ -923,6 +889,10 @@ gauge transformation preserving $\Coeff_A$.
         \end{cases}
         \notag
     \end{align}
+    It acts by $\sum_{j}(X_{v,e})_{ij}(A_v)_j$ on the index of $A_v$ at~$e$, the leg $i$ in
+    \begin{tnmath}
+        \[ \tn{ A_u : left*2 & X_e^\top : right=i }\,, \qquad \tn{ (X_e^{-1})^\top : left=i & A_w : right*2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Gauge vertex action]%
@@ -930,21 +900,13 @@ gauge transformation preserving $\Coeff_A$.
     \lean{TNLean.PEPS.gaugeVertex}
     \leanok
     \uses{def:edgeGaugeAt}
-    Writing $M_{ie}=X_{v,e}$ from Definition~\ref{def:edgeGaugeAt} for each
-    incident edge $ie=(v,e)$, the gauged vertex tensor $(A^X)_v$ is
-    % Formula: the displayed component equation is the gauge action at v.
-    % Ink-to-index/type verdict: Papers/1804.04964/paper_normal.tex:1212--1314
-    % draws only particular vertices.  The general object has boundary
-    % (V,P)=(deg(v),1), whereas the old picture hard-coded degree four; retain the
-    % valence-independent equation rather than asserting a universal star picture.
-    \begin{align}
-        (A^X)_v(\eta,\sigma)
-         & =
-        \sum_{\eta'}
-        \left(\prod_{ie\ni v}
-        M_{ie}(\eta(ie),\eta'(ie))\right)A_v(\eta',\sigma).
-        \notag
-    \end{align}
+    Let $M_k=X_{v,e_k}$ be the matrices of Definition~\ref{def:edgeGaugeAt} on the incident edges $e_1,\ldots,e_n$ of~$v$.
+    In the gauged vertex tensor $(A^X)_v$ every $M_k$ acts on the index of $A_v$ at~$e_k$:
+    \begin{tnmath}
+        \[ \tn{ (A^X)_v : node, gray, (0,1.2)=\sigma, (195:1.6)=e_1, (240:1.4)=e_2, (345:1.6)=e_n \\ "$\cdots$" \at (1.35,.2) }
+            = \tn{ A_v : node, (0,1.2)=\sigma, (190:2.8)=e_1, (235:2.8)=e_2, (350:2.8)=e_n \\ "$\cdots$" \at (1.4,-.1)
+                \\ M_1 \at A_v.(190:2.8) \\ M_2 \at A_v.(235:2.8) \\ M_n^\top \at A_v.(350:2.8) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Apply gauge]%
@@ -955,41 +917,6 @@ gauge transformation preserving $\Coeff_A$.
     Applying $X\in\prod_e\GL(D_e)$ to $A$ yields the PEPS tensor $A^X$ with
     vertex tensors $(A^X)_v$ from Definition~\ref{def:gaugeVertex}.
 \end{definition}
-
-\begin{definition}[Absorb edge gauges]%
-    \label{def:peps_absorbEdgeGauges}
-    \lean{TNLean.PEPS.absorbEdgeGauges}
-    \leanok
-    \uses{def:applyGauge}
-    For a tensor family $B$ and edge gauges $X=(X_e)_e$, the absorbed tensor
-    family is $\widetilde B=B^X$.
-\end{definition}
-
-\begin{lemma}[Absorbed gauges keep the bond spaces]%
-    \label{thm:peps_absorbEdgeGauges_bondDim}
-    \lean{TNLean.PEPS.absorbEdgeGauges_bondDim}
-    \leanok
-    \uses{def:peps_absorbEdgeGauges}
-    For every edge $e$, $D_{\widetilde B}(e)=D_B(e)$.
-\end{lemma}
-\begin{proof}\leanok
-    By Definition~\ref{def:peps_absorbEdgeGauges},
-    $D_{\widetilde B}(e)=D_{B^X}(e)=D_B(e)$.
-\end{proof}
-
-\begin{lemma}[Local formula for absorbed gauges]%
-    \label{thm:peps_absorbEdgeGauges_component}
-    \lean{TNLean.PEPS.absorbEdgeGauges_component}
-    \leanok
-    \uses{def:peps_absorbEdgeGauges,def:gaugeVertex}
-    With $M_{ie}=X_{v,e}$ on each $ie\ni v$,
-    $\widetilde B_v(\eta,\sigma)
-        =\sum_{\eta'}(\prod_{ie\ni v}M_{ie}(\eta(ie),\eta'(ie)))
-        B_v(\eta',\sigma)$.
-\end{lemma}
-\begin{proof}\leanok
-    Unfold $\widetilde B_v=(B^X)_v$ using Definition~\ref{def:gaugeVertex}.
-\end{proof}
 
 \begin{definition}[Gauge equivalence for PEPS]%
     \label{def:GaugeEquivPEPS}
@@ -1006,22 +933,14 @@ gauge transformation preserving $\Coeff_A$.
     \leanok
     \uses{def:applyGauge,def:peps_stateCoeff}
     For every $\sigma$, $\Coeff_{A^X}(\sigma)=\Coeff_A(\sigma)$, since on each
-    edge $e=(u,w)$ the endpoint insertions satisfy
-    % Formula: contraction of X_e with the transposed inverse on the other endpoint
-    % gives the Kronecker delta.  Ink-to-index/type verdict: i and k remain free, so
-    % this identity kernel has (V,P)=(2,0).  It has no separate source figure; the
-    % old two-star drawing introduced unrelated external legs.
-    \begin{align}
-        \sum_j X_e(j,i)((X_e^{-1})^\top)(j,k)
-         & =\delta_{ik}.
-        \notag
-    \end{align}
+    edge $e=(u,w)$
+    \begin{tnmath}
+        \[ \tn{ A_u : left*2 & X_e^\top & (X_e^{-1})^\top & A_w : right*2 } = \tn{ A_u : left*2 & A_w : right*2 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    In the expanded contraction, sum first over the shared gauge index
-    on each edge. The displayed inverse relation identifies the remaining
-    two indices, leaving the original coefficient.
+    Contract the two matrices on every edge first: $X_e^\top(X_e^{-1})^\top=\Id$.
 \end{proof}
 
 \begin{lemma}[Gauge equivalence implies same state]%
@@ -1039,10 +958,6 @@ gauge transformation preserving $\Coeff_A$.
 
 \subsection{Vertex injectivity and the local inverse}
 
-When the local tensor map $\Phi_v:\eta_v\mapsto A_v(\eta_v,\cdot)\in\C^d$ is
-injective, a left inverse $\Psi_v$ converts virtual bond insertions at $v$ into
-physical operators on $\C^d$.
-
 \begin{definition}[Vertex injectivity]%
     \label{def:IsVertexInjective}
     \lean{TNLean.PEPS.IsVertexInjective}
@@ -1050,27 +965,11 @@ physical operators on $\C^d$.
     A PEPS tensor $A$ is \emph{vertex-injective} if at every $v\in V$ the family
     $(A_v(\eta,\cdot)\in\C^d)_{\eta}$ indexed by local virtual configurations
     $\eta\in\mathcal V_v=\prod_{e\ni v}\{0,\ldots,D_e-1\}$ is linearly
-    independent in $\C^d$, i.e., its linear extension has $\ker A_v=\{0\}$ as in
-    \cite[Section~3]{Molnar2018NormalPEPS}.
-    % Formula: A_v : tensor_{e incident to v} C^{D_e} -> C^d and ker(A_v)=0.
-    % Ink-to-index: the west wire bundles the virtual indices on every edge
-    % incident to v; the east wire is the physical vector A_v(eta,cdot).
-    % Contraction and boundary signature: no index is summed in this local map;
-    % its bundled signature is (V,P)=(1,1), for arbitrary deg(v).
-    % Source verdict: exact injectivity map of
-    % Papers/1804.04964/paper_normal.tex:961--981; no square-lattice valence is
-    % assumed.
-    \begin{center}
-        \tenkzkernel
-        % The domain and the codomain name the two open ends of the map, so
-        % each is the tip label of the port whose type it belongs to.
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[skin=box,
-                ports={180:virtual:$\bigotimes_{e\ni v}\C^{D_e}$,
-                        0:physical:$\C^d$}]{A_v}
-        \end{tenkz}
-        \qquad $\ker A_v=\{0\}$.
-    \end{center}
+    independent in $\C^d$, i.e., its linear extension $\Phi_v:\bigotimes_{e\ni v}\C^{D_e}\to\C^d$ has
+    $\ker\Phi_v=\{0\}$ as in \cite[Section~3]{Molnar2018NormalPEPS}:
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ \Phi_v & & \\ c & & } = 0 \quad\Longrightarrow\quad c=0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Local tensor map]%
@@ -1078,8 +977,12 @@ physical operators on $\C^d$.
     \lean{TNLean.PEPS.localTensorMap}
     \leanok
     \uses{def:peps_tensor,def:peps_incident_edge}
-    At $v\in V$, the local tensor map $\Phi_v:\C^{\mathcal V_v}\to\C^d$ is
-    $\Phi_v(c)(\tau)=\sum_{\eta\in\mathcal V_v}c(\eta)A_v(\eta,\tau)$.
+    At $v\in V$, the local tensor map $\Phi_v:\C^{\mathcal V_v}\to\C^d$ is $A_v$ from its virtual legs to its
+    physical one:
+    \begin{tnmath}
+        \[ \Phi_v(c)(\tau) = \tn[gap=.4]{ \Phi_v : up=\tau & & \\ c & & }
+            = \tn[gap=.4]{ A_v : coisometry, gray, wide=3, up=\tau & & \\ c & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Trivial kernel in explicit coordinates]%
@@ -1101,331 +1004,8 @@ physical operators on $\C^d$.
     \leanok
     \uses{def:peps_localTensorMap}
     When $\Phi_v$ is injective, choose a linear map
-    $\Psi_v:\C^d\to\C^{\mathcal V_v}$ with $\Psi_v\circ\Phi_v=\Id$.
-\end{definition}
-
-\begin{definition}[Physical realization of a local virtual operator]%
-    \label{def:peps_physRealizeLocalOp}
-    \lean{TNLean.PEPS.physRealizeLocalOpAt}
-    \leanok
-    \uses{def:peps_localTensorMap,def:peps_localLeftInverse}
-    For $T\in\End(\C^{\mathcal V_v})$, define the physical realization
-    $O_T=\Phi_v\circ T\circ\Psi_v\in\End(\C^d)$.
-\end{definition}
-
-\begin{lemma}[Local virtual operations on the image]%
-    \label{thm:peps_physRealizeLocalOp_spec}
-    \lean{TNLean.PEPS.physRealizeLocalOpAt_spec}
-    \leanok
-    \uses{def:peps_physRealizeLocalOp}
-    For every $c\in\C^{\mathcal V_v}$, $O_T(\Phi_v(c))=\Phi_v(Tc)$.
-\end{lemma}
-\begin{proof}\leanok
-    By Definitions~\ref{def:peps_localLeftInverse}
-    and~\ref{def:peps_physRealizeLocalOp},
-    $O_T\Phi_v=\Phi_vT\Psi_v\Phi_v=\Phi_vT$.
-\end{proof}
-
-\begin{definition}[Local projector]%
-    \label{def:peps_localProjector}
-    \lean{TNLean.PEPS.localProjectorAt}
-    \leanok
-    \uses{def:peps_physRealizeLocalOp}
-    The local projector is $P_v=O_{\Id}=\Phi_v\circ\Psi_v$.
-\end{definition}
-
-\begin{definition}[Virtual pullback of a local physical operator]%
-    \label{def:peps_localVirtualOpOfPhysicalOp}
-    \lean{TNLean.PEPS.localVirtualOpOfPhysicalOpAt}
-    \leanok
-    \uses{def:peps_localTensorMap,def:peps_localLeftInverse}
-    In the physical-to-virtual step of \cite[Section~3]{Molnar2018NormalPEPS},
-    for $O\in\End(\C^d)$ at $v$, define its virtual pullback
-    $T_O=\Psi_v\circ O\circ\Phi_v\in\End(\C^{\mathcal V_v})$.
-\end{definition}
-
-\begin{lemma}[Virtual pullback realizes the projected physical action]%
-    \label{thm:peps_localVirtualOpOfPhysicalOp_spec}
-    \lean{TNLean.PEPS.localVirtualOpOfPhysicalOpAt_spec}
-    \leanok
-    \uses{def:peps_localVirtualOpOfPhysicalOp,def:peps_physRealizeLocalOp,def:peps_localProjector}
-    For every $c\in\C^{\mathcal V_v}$,
-    $\Phi_v(T_Oc)=P_v(O(\Phi_v(c)))$.
-\end{lemma}
-\begin{proof}\leanok
-    By Definitions~\ref{def:peps_localProjector}
-    and~\ref{def:peps_localVirtualOpOfPhysicalOp},
-    $\Phi_vT_O=\Phi_v\Psi_vO\Phi_v=P_vO\Phi_v$.
-\end{proof}
-
-\begin{lemma}[Recovery of a virtual operation from a physical realization]%
-    \label{thm:peps_localVirtualOpOfPhysicalOp_eq_of_realizes}
-    \lean{TNLean.PEPS.localVirtualOpOfPhysicalOpAt_eq_of_realizes}
-    \leanok
-    \uses{def:peps_localTensorMap,thm:peps_localVirtualOpOfPhysicalOp_spec}
-    Suppose $\Phi_v$ is injective. If $O(\Phi_v(c))=\Phi_v(Tc)$ for all
-    $c\in\C^{\mathcal V_v}$, then $T_O=T$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_localVirtualOpOfPhysicalOp_spec},
-    $\Phi_v(T_Oc)=P_v(\Phi_v(Tc))=\Phi_v(Tc)$, and injectivity of $\Phi_v$
-    gives $T_O=T$.
-\end{proof}
-
-\begin{definition}[Matrix action on one incident virtual edge]%
-    \label{def:peps_localIncidentMatrixOp}
-    \lean{TNLean.PEPS.localIncidentMatrixOp}
-    \leanok
-    \uses{def:peps_incident_edge,def:peps_localVirtualConfigSplitAt}
-    Under the split $\eta\leftrightarrow(i,\eta_{\widehat e})$ at an incident
-    edge $e\ni v$ from Definition~\ref{def:peps_localVirtualConfigSplitAt}, a
-    matrix $M\in\MN{D_e}$ defines $T_{v,e}(M)\in\End(\C^{\mathcal V_v})$ by
-    $(T_{v,e}(M)c)(i,\eta_{\widehat e})=\sum_j M_{ij}c(j,\eta_{\widehat e})$.
-\end{definition}
-
-\begin{lemma}[One-edge matrix action on a basis configuration]%
-    \label{thm:peps_localIncidentMatrixOp_single}
-    \lean{TNLean.PEPS.localIncidentMatrixOp_single}
-    \leanok
-    \uses{def:peps_localIncidentMatrixOp,def:peps_localVirtualConfigSplitAt}
-    For the basis vector $e_{(j,\lambda)}\in\C^{\mathcal V_v}$,
-    $T_{v,e}(M)e_{(j,\lambda)}=\sum_i M_{ij}e_{(i,\lambda)}$.
-\end{lemma}
-\begin{proof}\leanok
-    Evaluate Definition~\ref{def:peps_localIncidentMatrixOp} on $(i,\eta_{\widehat e})$
-    and split by whether $\eta_{\widehat e}=\lambda$.
-\end{proof}
-
-\begin{lemma}[Local tensor form of a one-edge basis action]%
-    \label{thm:peps_localTensorMap_localIncidentMatrixOp_single}
-    \lean{TNLean.PEPS.localTensorMap_localIncidentMatrixOp_single}
-    \leanok
-    \uses{thm:peps_localIncidentMatrixOp_single,def:peps_localTensorMap}
-    For every $(j,\lambda)$ and physical index $\tau$,
-    $\Phi_v(T_{v,e}(M)e_{(j,\lambda)})(\tau)=\sum_i M_{ij}A_v((i,\lambda),\tau)$.
-\end{lemma}
-\begin{proof}\leanok
-    Apply $\Phi_v$ to Lemma~\ref{thm:peps_localIncidentMatrixOp_single} by
-    linearity.
-\end{proof}
-
-\begin{lemma}[Physical realization of one-edge virtual matrix action]%
-    \label{thm:peps_localIncidentMatrixOp_physicalRealization}
-    \lean{TNLean.PEPS.localIncidentMatrixOp_physicalRealizationAt}
-    \leanok
-    \uses{def:peps_localIncidentMatrixOp,def:peps_physRealizeLocalOp,thm:peps_physRealizeLocalOp_spec}
-    If $\Phi_v$ is injective, then $O_{T_{v,e}(M)}\in\End(\C^d)$ satisfies
-    $O_{T_{v,e}(M)}(\Phi_v(c))=\Phi_v(T_{v,e}(M)c)$ for all
-    $c\in\C^{\mathcal V_v}$.
-\end{lemma}
-\begin{proof}\leanok
-    Apply Lemma~\ref{thm:peps_physRealizeLocalOp_spec} to $T=T_{v,e}(M)$.
-\end{proof}
-
-\begin{definition}[Split at one incident edge]%
-    \label{def:peps_localVirtualConfigSplitAt}
-    \lean{TNLean.PEPS.localVirtualConfigSplitAt}
-    \leanok
-    \uses{def:peps_tensor,def:peps_incident_edge}
-    For an incident edge $e\ni v$, the bijection
-    $\mathcal V_v\simeq\{0,\ldots,D_e-1\}\times\prod_{f\ni v,\,f\ne e}\{0,\ldots,D_f-1\}$
-    writes $\eta\in\mathcal V_v$ as $(\eta(e),\eta_{\widehat e})$.
-\end{definition}
-
-\subsection{Edge-centred decomposition of a contraction}
-
-Fixing an edge $e=(u,v)$ splits $V$ into $\{u\}$, $M_e=V\setminus\{u,v\}$, and
-$\{v\}$, factoring $\Coeff_A(\sigma)$ for the edge-middle reduction of
-Section~\ref{sec:peps_edge_middle}.
-
-\begin{definition}[Middle region of an edge]%
-    \label{def:peps_edgeMiddleVertices}
-    \lean{TNLean.PEPS.edgeMiddleVertices}
-    \leanok
-    \uses{def:peps_edge}
-    For an edge $e=(u,v)$, the middle region is $M_e=V\setminus\{u,v\}$.
-\end{definition}
-
-\begin{lemma}[Product splitting at an edge]%
-    \label{thm:peps_prod_univ_splitAtEdge}
-    \lean{TNLean.PEPS.prod_univ_splitAtEdge}
-    \leanok
-    \uses{def:peps_edgeMiddleVertices}
-    For any edge $e=(u,v)$ and $f:V\to M$ into a commutative monoid $M$,
-    \begin{align}
-        \prod_{x\in V}f(x)
-         & =f(u)\left(\prod_{x\in V\setminus\{u,v\}}f(x)\right)f(v).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Split the product over the partition $V=\{u\}\sqcup M_e\sqcup\{v\}$.
-\end{proof}
-
-\begin{lemma}[PEPS coefficient splitting at an edge]%
-    \label{thm:peps_stateCoeff_splitAtEdge}
-    \lean{TNLean.PEPS.stateCoeff_splitAtEdge}
-    \leanok
-    \uses{def:peps_stateCoeff,def:peps_edgeMiddleVertices,thm:peps_prod_univ_splitAtEdge}
-    For any edge $e=(u,v)$,
-    $\Coeff_A(\sigma)=\sum_{\eta}A_u(\eta|_u,\sigma_u)
-        (\prod_{x\in V\setminus\{u,v\}}A_x(\eta|_x,\sigma_x))A_v(\eta|_v,\sigma_v)$.
-\end{lemma}
-\begin{proof}\leanok
-    Apply Lemma~\ref{thm:peps_prod_univ_splitAtEdge} to each summand in
-    Definition~\ref{def:peps_stateCoeff}.
-\end{proof}
-
-\begin{definition}[Edge-centered boundary data]%
-    \label{def:peps_edgeBoundaryConfig}
-    \lean{TNLean.PEPS.EdgeBoundaryConfig}
-    \leanok
-    \uses{def:peps_tensor,def:peps_localVirtualConfigSplitAt}
-    For an edge $e=(u,v)$, an edge-boundary configuration is a triple
-    $\beta=(a,\lambda,\rho)$ consisting of $a\in\{0,\ldots,D_e-1\}$ on $e$ and
-    residual configurations $\lambda$ on $\{f\ni u:f\ne e\}$ and $\rho$ on
-    $\{f\ni v:f\ne e\}$.
-\end{definition}
-
-\begin{definition}[Boundary data read from a virtual configuration]%
-    \label{def:peps_edgeBoundaryOfVirtualConfig}
-    \lean{TNLean.PEPS.edgeBoundaryOfVirtualConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_virtual_config}
-    A global virtual configuration $\eta$ determines the boundary configuration
-    $\partial_e(\eta)=(\eta(e),\eta|_{u,\widehat e},\eta|_{v,\widehat e})$.
-\end{definition}
-
-\begin{definition}[Boundary compatibility at an edge]%
-    \label{def:peps_edgeBoundaryMatches}
-    \lean{TNLean.PEPS.edgeBoundaryMatches}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_virtual_config}
-    A global virtual configuration $\eta$ is compatible with
-    $\beta=(a,\lambda,\rho)$ if $\partial_e(\eta)=\beta$, i.e., $\eta(e)=a$,
-    $\eta|_{u,\widehat e}=\lambda$, and $\eta|_{v,\widehat e}=\rho$.
-\end{definition}
-
-\begin{definition}[Middle configurations over fixed boundary data]%
-    \label{def:peps_edgeMiddleConfig}
-    \lean{TNLean.PEPS.EdgeMiddleConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryMatches}
-    For fixed boundary data $\beta$, the middle configuration space is the
-    fiber $\{\eta:\partial_e(\eta)=\beta\}$.
-\end{definition}
-
-\begin{definition}[Virtual configurations fibred by edge boundary data]%
-    \label{def:peps_virtualConfigEquivEdgeBoundary}
-    \lean{TNLean.PEPS.virtualConfigEquivEdgeBoundary}
-    \leanok
-    \uses{def:peps_edgeBoundaryOfVirtualConfig,def:peps_edgeMiddleConfig}
-    Fiberwise decomposition by $\partial_e$ identifies global virtual
-    configurations $\eta$ with pairs $(\beta,\eta_{M_e})$ where
-    $\partial_e(\eta_{M_e})=\beta$.
-\end{definition}
-
-\begin{definition}[Left endpoint local configuration from boundary data]%
-    \label{def:peps_edgeLeftLocalConfig}
-    \lean{TNLean.PEPS.edgeLeftLocalConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_localVirtualConfigSplitAt}
-    From $\beta=(a,\lambda,\rho)$, the left endpoint local configuration
-    $\beta_u\in\mathcal V_u$ is reconstructed from $(a,\lambda)$ via
-    Definition~\ref{def:peps_localVirtualConfigSplitAt}.
-\end{definition}
-
-\begin{definition}[Right endpoint local configuration from boundary data]%
-    \label{def:peps_edgeRightLocalConfig}
-    \lean{TNLean.PEPS.edgeRightLocalConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_localVirtualConfigSplitAt}
-    From $\beta=(a,\lambda,\rho)$, the right endpoint local configuration
-    $\beta_v\in\mathcal V_v$ is reconstructed from $(a,\rho)$ via
-    Definition~\ref{def:peps_localVirtualConfigSplitAt}.
-\end{definition}
-
-\begin{lemma}[Left endpoint reconstruction for compatible boundary data]%
-    \label{thm:peps_edgeLeftLocalConfig_eq_of_boundaryMatches}
-    \lean{TNLean.PEPS.edgeLeftLocalConfig_eq_of_boundaryMatches}
-    \leanok
-    \uses{def:peps_edgeBoundaryMatches,def:peps_edgeLeftLocalConfig}
-    If $\partial_e(\eta)=\beta$, then $\eta|_u=\beta_u$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Both configurations prescribe the same value on the distinguished edge
-    and the same residual values on the other edges incident to the left
-    endpoint. These data determine the local configuration.
-\end{proof}
-
-\begin{lemma}[Right endpoint reconstruction for compatible boundary data]%
-    \label{thm:peps_edgeRightLocalConfig_eq_of_boundaryMatches}
-    \lean{TNLean.PEPS.edgeRightLocalConfig_eq_of_boundaryMatches}
-    \leanok
-    \uses{def:peps_edgeBoundaryMatches,def:peps_edgeRightLocalConfig}
-    If $\partial_e(\eta)=\beta$, then $\eta|_v=\beta_v$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Both configurations prescribe the same value on the distinguished edge
-    and the same residual values on the other edges incident to the right
-    endpoint. These data determine the local configuration.
-\end{proof}
-
-\begin{definition}[Boundary data with an inserted edge matrix]%
-    \label{def:peps_edgeInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.EdgeInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_tensor,def:peps_localVirtualConfigSplitAt}
-    For an edge $e=(u,v)$, inserted-edge boundary data are quadruples
-    $\beta=(a,b,\lambda,\rho)$ with $a,b\in\{0,\ldots,D_e-1\}$ on $e$ and
-    residual configurations $\lambda$ at $u$ and $\rho$ at $v$.
-\end{definition}
-
-\begin{definition}[Diagonal inserted-edge boundary data]%
-    \label{def:peps_edgeBoundaryToInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.edgeBoundaryToInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_edgeInsertedBoundaryConfig}
-    Ordinary boundary data $\beta=(a,\lambda,\rho)$ map to diagonal
-    inserted-edge boundary data $\Delta(\beta)=(a,a,\lambda,\rho)$.
-\end{definition}
-
-\begin{definition}[Right-endpoint inserted-boundary reindexing]%
-    \label{def:peps_edgeBoundaryRightIndexEquivInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.edgeBoundaryRightIndexEquivInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_edgeInsertedBoundaryConfig}
-    Pairs $((a,\lambda,\rho),b)$ of ordinary boundary data and a right bond
-    index $b$ identify bijectively with inserted-edge boundary data
-    $(a,b,\lambda,\rho)$.
-\end{definition}
-
-\begin{definition}[Left-endpoint inserted-boundary reindexing]%
-    \label{def:peps_edgeBoundaryLeftIndexEquivInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.edgeBoundaryLeftIndexEquivInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_edgeInsertedBoundaryConfig}
-    Pairs $((b,\lambda,\rho),a)$ of ordinary boundary data and a left bond
-    index $a$ identify bijectively with inserted-edge boundary data
-    $(a,b,\lambda,\rho)$.
-\end{definition}
-
-\begin{definition}[Diagonal inserted-boundary configurations]%
-    \label{def:peps_edgeDiagonalInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.EdgeDiagonalInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_edgeInsertedBoundaryConfig}
-    The diagonal inserted-boundary configurations are the subtype
-    $\{(a,b,\lambda,\rho):a=b\}$.
-\end{definition}
-
-\begin{definition}[Diagonal boundary reindexing]%
-    \label{def:peps_edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig}
-    \lean{TNLean.PEPS.edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_edgeDiagonalInsertedBoundaryConfig,def:peps_edgeBoundaryToInsertedBoundaryConfig}
-    The diagonal map $\Delta:(a,\lambda,\rho)\mapsto(a,a,\lambda,\rho)$ is a
-    bijection onto the diagonal inserted-boundary configurations.
+    $\Psi_v:\C^d\to\C^{\mathcal V_v}$ with $\Psi_v\circ\Phi_v=\Id$:
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ \Psi_v & & \\ \Phi_v & & } = \tn[gap=.4]{ | & | & | } \]
+    \end{tnmath}
 \end{definition}

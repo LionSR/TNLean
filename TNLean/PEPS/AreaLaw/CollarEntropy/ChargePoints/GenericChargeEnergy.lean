@@ -91,10 +91,15 @@ theorem CollarScan.actualChargeEntropyDefect_nonneg
 constant `32` times the common logarithmic-power coefficient `C_d` of the two transport
 factors `10 (10 M)^{7/8} |C_en| ℓ^{e_en}` and `50 M 2^{1/8} |C_en| ℓ^{e_en + 1/8}`, where `M`
 is the anchor multiplicity (`08-scanner.tex`, lines 492--520 and 693--755). -/
-noncomputable def actualChargeEnergyCoefficient (q : ℕ) (Cr : ℝ) (multiplicity : ℕ)
-    (Cen een : ℝ) : ℝ :=
-  32 * transportLogCoefficient q Cr (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
+noncomputable def actualChargeEnergyCoefficient (q : ℕ) (Cr : ℝ) (multiplicity : ℕ) : ℝ :=
+  32 * transportLogCoefficient q Cr
+    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst|) transportEnergyExponent
+    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
+    (transportEnergyExponent + 1 / 8)
+
+/-- The logarithmic exponent that goes with `actualChargeEnergyCoefficient`. -/
+noncomputable abbrev actualChargeEnergyExponent : ℝ :=
+  transportLogExponent transportEnergyExponent (transportEnergyExponent + 1 / 8)
 
 /-- The explicit threshold at arbitrary fixed scanner exponents controlling every classical old
 history together with the split-counting margin: the larger of the bad-history threshold and
@@ -115,18 +120,7 @@ theorem ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le (F : Scanner
     (hthr : F.badOldHistoryThreshold Cr C1 Ct multiplicity P ≤ n) :
     ∀ (I : Type u) [Fintype I] [LinearOrder I]
       (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       2 ≤ S.n ∧ S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧
         4 * (S.D + 2 * S.r₀) ≤ S.m ∧
         8 * S.K * S.m ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ ∧
@@ -137,10 +131,9 @@ theorem ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le (F : Scanner
     F.mu_lt_one_sub_ell hCr hC1 hCt multiplicity P ((le_max_left _ _).trans hthr)
   have hscales := split_counting_scale_separation_of_threshold_le
     (ell := F.ell) hCr.le F.kappa_pos F.kappa_lt_mu ((le_max_right _ _).trans hthr)
-  intro I _ _ Λ T hT S hSn hm hK hD hr hC ht hgraph hdepth hclear hrows hmult
-  have hM : S.M = ⌈C1 * n * S.D⌉₊ := by
-    simp only [CollarScan.M, chargeSlotCount, hC, hSn]
-  have hfull := htail I Λ T hT S hSn hm hK hD hr hM ht hgraph hdepth hclear hrows hmult
+  intro I _ _ Λ T hT S hS
+  have hfull := htail I Λ T hT S hS
+  obtain ⟨hSn, hm, hK, hD, hr, hC, -⟩ := hS
   have hscales' : 2 ≤ S.n ∧ S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧
       4 * (S.D + 2 * S.r₀) ≤ S.m ∧
       8 * S.K * S.m ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ := by
@@ -162,18 +155,7 @@ private theorem generic_actualCharge_energy_of_threshold_le
     ∀ (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty)
       (R : ℕ) [LinearOrder (AdmissibleSupport Λ R)]
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       ∃ (hm : 0 < S.m) (hM : 0 < S.M),
         ∀ (q : ℕ) [NeZero q] (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
           (J : ℝ) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
@@ -197,10 +179,11 @@ private theorem generic_actualCharge_energy_of_threshold_le
                   (a / 2) k (pre k) p) ^ (1 / 8 : ℝ) +
                 A * (2 * ℓ) ^ (1 / 8 : ℝ) / 2 *
                   ((1 - p) * (n : ℝ) ^ (-P) + p)) := by
-  intro Λ T hT R _ S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+  intro Λ T hT R _ S hS
   obtain ⟨hnS, hrS, hDpos, hmargin, hL, htail⟩ :=
     F.badOldHistory_of_badOldHistoryThreshold_le.{0} hCr hC1 hCt multiplicity P hthr
-      (AdmissibleSupport Λ R) Λ T hT S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+      (AdmissibleSupport Λ R) Λ T hT S hS
+  obtain ⟨-, -, -, -, -, hC, -, hgraph, hdepth, hclear, hrows, hmult⟩ := hS
   have hm : 0 < S.m := by omega
   have hCpos : 0 < S.C₁ := by simpa only [hC] using hC1
   have hM : 0 < S.M := chargeSlotCount_pos hCpos (by omega) hDpos
@@ -275,30 +258,19 @@ noncomputable def ScannerExponents.actualChargeEnergyThreshold (F : ScannerExpon
 
 open Classical in
 /-- Physical charge-energy bound at arbitrary fixed scanner exponents with the explicit
-coefficient `actualChargeEnergyCoefficient q Cr multiplicity Cen een` and logarithmic exponent
-`transportLogExponent een (een + 1 / 8)`, at every `n` from the explicit threshold
+coefficient `actualChargeEnergyCoefficient q Cr multiplicity` and logarithmic exponent
+`actualChargeEnergyExponent`, at every `n` from the explicit threshold
 `F.actualChargeEnergyThreshold Cr C1 Ct multiplicity P` on.
 Source: `08-scanner.tex`, lines 492--520 and the bootstrap in lines 693--755. -/
 theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
     (F : ScannerExponents) (q : ℕ) [NeZero q]
     {Cr C1 Ct : ℝ} (hCr : 0 < Cr) (hC1 : 0 < C1) (hCt : 0 ≤ Ct)
-    (multiplicity : ℕ) (P Cen een : ℝ) {n : ℕ}
+    (multiplicity : ℕ) (P : ℝ) {n : ℕ}
     (hthr : F.actualChargeEnergyThreshold Cr C1 Ct multiplicity P ≤ n) :
       ∀ (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty)
       (R : ℕ) [LinearOrder (AdmissibleSupport Λ R)]
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT F.ell F.kappa F.mu Cr C1 Ct multiplicity n →
       ∃ (hm : 0 < S.m) (hM : 0 < S.M),
         ∀ (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
           (J : ℝ) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
@@ -315,28 +287,31 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
           let E := S.actualEnergyTerms h Ω J Δ
             ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ aux
           let ℓ := transportLogDimBound q S.r₀
-          |Cen| * a ^ 2 * ℓ ^ een *
+          |transportEnergyConst| * a ^ 2 * ℓ ^ transportEnergyExponent *
             (S.actualChargeData hm hM s).energyError E (a / 2) k (pre k) p ≤
-              actualChargeEnergyCoefficient q Cr multiplicity Cen een * W ^ 2 *
+              actualChargeEnergyCoefficient q Cr multiplicity * W ^ 2 *
                 (n : ℝ) ^ F.ell * (S.D : ℝ) ^ 2 *
-                (Real.log n) ^ transportLogExponent een (een + 1 / 8) *
+                (Real.log n) ^ actualChargeEnergyExponent *
                 ((1 - p) * (S.actualChargeEntropyDefect hm hM s dims E
                   (a / 2) k (pre k) p / (S.K * n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
                   (1 - p) * (n : ℝ) ^ (-P) + p) := by
   simp only [actualChargeEnergyThreshold, max_le_iff] at hthr
   obtain ⟨hbad, hsf, hn3⟩ := hthr
   obtain ⟨hCd, -, hcoeff⟩ := transport_coefficients_log_bound (NeZero.pos q) hCr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
+    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst|) transportEnergyExponent
+    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
+    (transportEnergyExponent + 1 / 8)
   have hF := scaleFacts_of_scaleFactsThreshold_le F hsf
   have hlogn := Real.one_le_log_natCast_of_three_le hn3
-  rw [actualChargeEnergyCoefficient]
-  generalize transportLogCoefficient q Cr _ een _ (een + 1 / 8) = Cd at hCd hcoeff ⊢
-  generalize transportLogExponent een (een + 1 / 8) = Cl at hcoeff ⊢
+  rw [actualChargeEnergyCoefficient, actualChargeEnergyExponent]
+  generalize transportLogCoefficient q Cr _ transportEnergyExponent _
+      (transportEnergyExponent + 1 / 8) = Cd at hCd hcoeff ⊢
+  generalize transportLogExponent transportEnergyExponent _ = Cl at hcoeff ⊢
   generalize (32 : ℝ) = Cs at hF ⊢
-  intro Λ T hT R _ S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+  intro Λ T hT R _ S hS
   obtain ⟨hm, hM, henergy⟩ := generic_actualCharge_energy_of_threshold_le F hCr hC1 hCt
-    multiplicity P hbad Λ T hT R S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+    multiplicity P hbad Λ T hT R S hS
+  obtain ⟨hSn, hsm, hK, hD, hr, -⟩ := hS
   have hmX : S.m = F.m n := hsm
   have hKX : S.K = F.K n := by
     simpa only [ScannerExponents.K, ScannerExponents.L, hmX] using hK
@@ -372,16 +347,17 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
     (mul_nonneg (sub_nonneg.mpr hp.2.le) (Real.rpow_nonneg hnpos.le _)) hp.1.le
   obtain ⟨hcgood, hcbad⟩ := hcoeff n hlogn ℓ hℓ (by simp only [ℓ, hr]; exact le_rfl)
   have hcombined :
-      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen| * ℓ ^ een) * U +
-        (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen| *
-          ℓ ^ (een + 1 / 8)) * Z ≤ Cd * (Real.log n) ^ Cl * (U + Z) := by
+      (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst| * ℓ ^
+          transportEnergyExponent) * U +
+        (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst| *
+          ℓ ^ (transportEnergyExponent + 1 / 8)) * Z ≤ Cd * (Real.log n) ^ Cl * (U + Z) := by
     calc
       _ ≤ (Cd * (Real.log n) ^ Cl) * U + (Cd * (Real.log n) ^ Cl) * Z :=
         add_le_add (mul_le_mul_of_nonneg_right hcgood hU)
           (mul_le_mul_of_nonneg_right hcbad hZ)
       _ = _ := by ring
   calc
-    _ ≤ |Cen| * a ^ 2 * ℓ ^ een * ((10 * (S.D : ℝ) / S.m) *
+    _ ≤ |transportEnergyConst| * a ^ 2 * ℓ ^ transportEnergyExponent * ((10 * (S.D : ℝ) / S.m) *
         ((1 - p) * (10 * S.K * n * S.D * multiplicity : ℝ) ^ (7 / 8 : ℝ) *
           Q ^ (1 / 8 : ℝ) + (10 * S.K * n * S.D * multiplicity : ℝ) *
           (2 * ℓ) ^ (1 / 8 : ℝ) / 2 * Z)) := by
@@ -389,11 +365,12 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
         (by simpa only [hSn] using henergy q aux J h hh hhJ Ω Δ s hs a ha k pre hsym hpre p hp)
         (by positivity)
     _ = W ^ 2 * ((n : ℝ) * (S.D : ℝ) ^ 2 / (S.m * S.K : ℝ)) *
-        ((10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen| * ℓ ^ een) * U +
-          (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen| *
-            ℓ ^ (een + 1 / 8)) * Z) :=
+        ((10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst| * ℓ ^
+            transportEnergyExponent) * U +
+          (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst| *
+            ℓ ^ (transportEnergyExponent + 1 / 8)) * Z) :=
       charge_energy_coefficient_identity hKpos hmpos hB hℓpos (Nat.cast_nonneg _) hQ
-        W p Z Cen een
+        W p Z transportEnergyConst transportEnergyExponent
     _ ≤ W ^ 2 * ((n : ℝ) * (S.D : ℝ) ^ 2 / (S.m * S.K : ℝ)) *
         (Cd * (Real.log n) ^ Cl * (U + Z)) :=
       mul_le_mul_of_nonneg_left hcombined (by positivity)
@@ -471,7 +448,7 @@ open Classical in
 /-- Combine the selected actual excess-energy estimate with the literal
 density-form coefficient cap. `htransport` is the energy conclusion at the
 point selected by
-`actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound`.
+`actualCharges_selection_energy_planeDomainGraph`.
 `hcoefficient` is the conclusion of
 `ScannerExponents.actualCharge_energy_coefficients_of_threshold_le` at that same point.
 The state, charge stage, parameter and prevector are not changed.

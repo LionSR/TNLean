@@ -28,92 +28,46 @@
 \label{ch:mpo_symmetry_basics}
 
 A symmetry of a spin chain is usually a group acting site by site. In
-one-dimensional lattice models, symmetry operators generalize in two ways:
+one dimension symmetry operators generalize in two ways:
 they may be matrix product operators rather than tensor products of one-site
 unitaries, and they may multiply according to fusion rules
 $O_aO_b=\sum_cN_{ab}^cO_c$ rather than a group law, so that some of them
 have no inverse
-\cite{Bultinck2017Anyons,GarreRubio2023MPOSym,Cirac2021Matrix}. Even when
-the operators remain invertible (Section~\ref{sec:mposym_invertible}),
-representing a group by matrix product unitaries or by operators built from
-a three-cocycle introduces a third-cohomology class that obstructs any
-on-site realization. Replacing the group law by general fusion rules leads
-to fusion algebras of matrix product operators and their Perron--Frobenius
-dimensions (Section~\ref{sec:mposym_fusion}), exemplified by the
-non-invertible Fibonacci, Ising, and Kramers--Wannier symmetries
-(Section~\ref{sec:mposym_noninvertible}). When such an algebra acts on a
-family of normal matrix product states
-(Section~\ref{sec:mposym_symmetric}), trace identities force the action
-coefficients to be nonnegative integers forming a representation of the
-fusion ring. At the local tensor level, the periodic fusion rule strengthens
-to the sitewise zipper condition (Section~\ref{sec:mposym_zipper}), whereas
-in general Chapter~\ref{ch:mpo_algebras} lifts periodic fusion and action
-relations to the virtual bond spaces through rectangular reductions, their
-gauge freedom, the associator, and the resulting cohomological obstructions.
+\cite{Bultinck2017Anyons,GarreRubio2023MPOSym,Cirac2021Matrix}. Even
+invertible operators (Section~\ref{sec:mposym_invertible}) can carry a
+third-cohomology class that obstructs any on-site realization. General fusion
+rules (Section~\ref{sec:mposym_fusion}) include the non-invertible Fibonacci,
+Ising, and Kramers--Wannier symmetries
+(Section~\ref{sec:mposym_noninvertible}). Their action on normal matrix
+product states has nonnegative integer coefficients, which represent the
+fusion ring (Section~\ref{sec:mposym_symmetric}). The local form of the
+fusion rule is the zipper condition (Section~\ref{sec:mposym_zipper});
+Chapter~\ref{ch:mpo_algebras} treats the virtual bond spaces in general.
 
+\begin{tntensors}
+    \tndeclare{T_a,T_b,T_c,T,T_g,T_h,T_{gh},T_{g^{-1}}}{mpo, orange, bond[orange]}
+    \tndeclare{A,A_x,A_y,A_z,A_{g\cdot x}}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{F^>_{g,h},X_{ab,\mu}^c}{fuse, violet, bond[orange]}
+    \tndeclare{F^<_{g,h},X_{ab,\mu}^{c+},X_{ab,\nu}^{d+}}{split, violet, bond[orange]}
+    \tndeclare{P,Q}{block, tall=2, left*2, right*2, bond[orange]}
+\end{tntensors}
 Throughout, $T_a$ denotes a matrix product operator tensor
 (Definition~\ref{def:mpo_tensor}) of bond dimension $\chi_a$, and
 $O_a^{(N)}$ its periodic operator on $N$ sites
-(Definition~\ref{def:mpo_family}),
-\begin{align}
-    O_a^{(N)}
-     & =\sum_{i_1,\ldots,i_N}\sum_{j_1,\ldots,j_N}
-    \tr(T_a^{i_1j_1}\cdots T_a^{i_Nj_N})
-    \ket{i_1,\ldots,i_N}\bra{j_1,\ldots,j_N},
-    \label{eq:mposym_periodic_operator}
-\end{align}
-where the first physical index is the output. We write $\ket{V^{(N)}(A)}$ for
-the periodic vector of a matrix product state tensor $A$. For two operator
-tensors, $T_aT_b$ denotes the stacked tensor
-$(T_aT_b)^{ij}=\sum_mT_a^{im}\otimes T_b^{mj}$ of bond dimension
-$\chi_a\chi_b$, whose periodic operator is $O_a^{(N)}O_b^{(N)}$, and
-$T_a\cdot A$ denotes the matrix product state tensor
-$(T_a\cdot A)^i=\sum_jT_a^{ij}\otimes A^j$, whose periodic vector is
-$O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
-
-\begin{center}
-    % Formula: (\ref{eq:mposym_periodic_operator}), the matrix element
-    % \bra{i_1,\ldots,i_N}O_a^{(N)}\ket{j_1,\ldots,j_N}
-    % =\tr(T_a^{i_1j_1}\cdots T_a^{i_Nj_N}).
-    % Ink-to-index map: each box is one copy of T_a; its upper leg is the
-    % output index i_l and its lower leg the input index j_l; the elision
-    % cell stands for the omitted sites.
-    % Contraction set: the horizontal virtual bonds, closed by the periodic
-    % return, which is the trace.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3).
-    \tenkzkernel
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical:$j_1$}]{T_a} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical:$j_2$}]{T_a} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_N$, 270:physical:$j_N$}]{T_a}
-    \end{tenkz}
-\end{center}
-
-\begin{center}
-    % Formula: the stacked tensor (T_aT_b)^{ij}=\sum_mT_a^{im}\otimes T_b^{mj}
-    % (left) and the tensor (T_a\cdot A)^i=\sum_jT_a^{ij}\otimes A^j (right),
-    % as defined in the paragraph above.
-    % Ink-to-index map: left, T_a above T_b with open physical legs i and j;
-    % right, T_a above the state tensor A (dot) with open physical leg i.
-    % Contraction set: the vertical leg between the two rows, the summed index
-    % m (left) or j (right). The two virtual legs on each side are the factors
-    % of the product bond space.
-    % Boundary signature: left (virtual-west=2 | virtual-east=2 |
-    % physical-up=1 | physical-down=1); right (virtual-west=2 |
-    % virtual-east=2 | physical-up=1 | physical-down=0).
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical}]{T_a} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j$}]{T_b}
-    \end{tenkz}
-    \qquad\qquad
-    \begin{tenkz}[rows={op,ket}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i$}]{T_a} \\
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-    \end{tenkz}
-\end{center}
+(Definition~\ref{def:mpo_family}), with the output on top:
+\begin{tnmath}
+    \[ \bra{i_1,\ldots,i_N}O_a^{(N)}\ket{j_1,\ldots,j_N}
+        = \tn[trace]{ T_a : up=i_1, down=j_1 & T_a : up=i_2, down=j_2 & \cdots & T_a : up=i_N, down=j_N }. \]
+\end{tnmath}
+We write $\ket{V^{(N)}(A)}$ for the periodic vector of a matrix product state tensor $A$. For two operator tensors,
+$T_aT_b$ denotes the stacked tensor, of bond dimension $\chi_a\chi_b$, whose periodic operator is $O_a^{(N)}O_b^{(N)}$,
+and $T_a\cdot A$ the matrix product state tensor whose periodic vector is $O_a^{(N)}\ket{V^{(N)}(A)}$:
+\begin{tnmath}
+    \[ (T_aT_b)^{ij} = \tn{ T_a : up=i \\ T_b : down=j }, \qquad
+        (T_a\cdot A)^i = \tn{ T_a : up=i \\ A }. \]
+\end{tnmath}
+Chain lengths are positive, $N\geq1$.
 
 %% ---------------------------------------------------------
 
@@ -122,7 +76,7 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
 
 \begin{remark}[On-site symmetries]%
     \label{rem:mposym_onsite}
-    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,cor:virtual_rep_cocycle,def:mpo_family}
+    \uses{def:on_site_symmetric,thm:virtual_symmetry_eq,thm:virtual_rep_injective,lem:cocycle_of_assoc,def:mpo_family}
     A representation $u\colon G\to\GL_d(\C)$ acts on a chain of $N$ sites by
     $u_g^{\otimes N}$, the periodic operator of the bond-dimension-one tensor
     $T_g^{ij}=u(g)_{ij}$; as in \cite[Section~4]{GarreRubio2023MPOSym},
@@ -132,7 +86,7 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
     Lemma~\ref{thm:virtual_symmetry_eq} carries the physical symmetry to
     the virtual bond space, where the bond operators form a projective
     representation classified by its second-cohomology class in
-    $H^2(G,\C^\times)$ (Corollary~\ref{cor:virtual_rep_cocycle}).
+    $H^2(G,\C^\times)$ (Theorem~\ref{thm:virtual_rep_injective}).
     % Source anchor: arXiv:2203.12563, Papers/2203.12563/REsubmission.tex,
     %   lines 658 (on-site operators as bond-dimension-one blocks) and
     %   840--856 (reduction to the second-cohomology classification).
@@ -211,8 +165,11 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
     whose doubled-index tensors are injective, with $U_gU_h=U_{gh}$ and
     $U_e=\Id$ on every nonempty chain, and let $(F^<_{g,h},F^>_{g,h})$ be
     fusion tensors reducing $T_gT_h$ onto $T_{gh}$. Suppose the fusion is
-    closed, $(T_gT_h)^{ij}=F^>_{g,h}\,T_{gh}^{ij}\,F^<_{g,h}$ for all $g,h$
-    and all physical indices $i,j$. Then every $T_g$ has bond dimension one,
+    closed, for all $g,h$
+    \begin{tnmath}
+        \[ \tn{ T_g \\ T_h } = \tn{ F^>_{g,h} & T_{gh} : mid & F^<_{g,h} \\ & & }. \]
+    \end{tnmath}
+    Then every $T_g$ has bond dimension one,
     the representation is on-site, $U_g=u_g^{\otimes N}$ with
     $(u_g)_{ij}=T_g^{ij}$, and the anomaly three-cocycle $\omega$ of the
     fusion tensors is a coboundary, so its class in $H^{3}(G,\C^{\times})$
@@ -222,60 +179,23 @@ $O_a^{(N)}\ket{V^{(N)}(A)}$. Chain lengths are positive, $N\geq1$.
     %   eq. fusiontensorG), 658 and 842 (on-site operators).
 \end{theorem}
 
-\begin{center}
-    % Formula: the closed-fusion hypothesis
-    % (T_gT_h)^{ij}=F^>_{g,h}\,T_{gh}^{ij}\,F^<_{g,h} of this theorem.
-    % Ink-to-index map: left, T_g above T_h with output i and input j;
-    % right, the embedding F^>_{g,h} (two legs to the west, one leg to the
-    % east), the tensor T_{gh}, and the compression F^<_{g,h} (one leg to the
-    % west, two legs to the east).
-    % Contraction set: left, the vertical middle index; right, the two bonds
-    % of the bond space of T_{gh}.
-    % Boundary signature: (virtual-west=2 | virtual-east=2 |
-    % physical-up=1 | physical-down=1) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical}]{T_g} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j$}]{T_h}
-    \end{tenkz}
-    \quad$=$\quad
-    \begin{tenkz}[rows={op,op}, cols=3, bonds=none]
-        \tnfuse[at=(1,1), name=Fr, skin=pill]{F_{g,h}^{>}}
-        \tn[at=(1,2), name=T, skin=mpo, size=l,
-            ports={90:physical:$i$, 270:physical:$j$, 180:virtual, 0:virtual}]{T_{gh}}
-        \tn[at=(2,2), skin=none]{}
-        \tnfuse[at=(1,3), name=Fl, skin=pill]{F_{g,h}^{<}}
-        \tnwire{open w}{Fr.180@1}
-        \tnwire{open w}{Fr.180@2}
-        \tnwire{Fr.0}{T.180}
-        \tnwire{T.0}{Fl.180}
-        \tnwire{Fl.0@1}{open e}
-        \tnwire{Fl.0@2}{open e}
-    \end{tenkz}
-\end{center}
-
 \begin{proof}\leanok
     \uses{def:mpug_anomaly_three_cochain,thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class}
-    The tensor $T_e$ is injective with $\tr T_e^{ij}=\delta_{ij}$ and
-    $\tr(T_e^{ij}T_e^{kl})=\delta_{ij}\delta_{kl}$, so
-    $\tr(XY)=\tr X\,\tr Y$ on the whole matrix algebra; testing on two
-    off-diagonal matrix units shows that $T_e$ has bond dimension one and
-    $T_e^{ij}=\delta_{ij}$. Closed fusion then gives
-    $(T_gT_{g^{-1}})^{ij}=\delta_{ij}P$ and
-    $(T_{g^{-1}}T_g)^{ij}=\delta_{ij}Q$ with
-    $\tr P=\tr(F^<_{g,g^{-1}}F^>_{g,g^{-1}})\neq0$. Decomposing the triple
-    product $T_gT_{g^{-1}}T_g$ in the two ways gives
-    $P\otimes T_g^{ij}=T_g^{ij}\otimes Q$, hence $P\otimes X=X\otimes Q$ for
-    every matrix $X$ by injectivity. If $T_g$ had bond dimension at least
-    two, testing on $X=E_{cc}$ with $c\neq a$ would kill every diagonal
-    entry of $P$ in the block $a$, and $\tr P$ would vanish. With every bond
-    dimension one, the periodic operator is the product of the one-site
-    entries, and the fusion tensors are nonzero scalars $v(g,h)$. The two
-    fusion trees are then proportional with ratio
-    $v(gh,k)v(g,h)/(v(g,hk)v(h,k))$, which is $\omega(g,h,k)$ by
-    Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}; this is the
-    coboundary of $v^{-1}$. A coboundary has trivial class, so the anomaly
-    class vanishes by Corollary~\ref{cor:mpug_anomaly_class}.
+    As $T_e$ is injective with $\tr T_e^{ij}=\delta_{ij}$ and $\tr(T_e^{ij}T_e^{kl})=\delta_{ij}\delta_{kl}$,
+    $\tr(XY)=\tr X\,\tr Y$ for all matrices. So its bond dimension is one and $T_e^{ij}=\delta_{ij}$. By closed fusion
+    \begin{tnmath}
+            \[ \tn{ T_g : up=i \\ T_{g^{-1}} : down=j } = \delta_{ij}\, \tn{ P \\ & }, \qquad
+                \tn{ T_{g^{-1}} : up=i \\ T_g : down=j } = \delta_{ij}\, \tn{ Q \\ & } \]
+        \end{tnmath}
+    with $\tr P=\tr(F^<_{g,g^{-1}}F^>_{g,g^{-1}})\neq0$, and
+    \begin{tnmath}
+            \[ \tn{ P \\ & } \otimes \tn{ T_g } = \tn{ T_g \\ T_{g^{-1}} \\ T_g } = \tn{ T_g } \otimes \tn{ Q \\ & }, \]
+        \end{tnmath}
+    so $P\otimes X=X\otimes Q$ for every $X$ by injectivity. If $T_g$ had bond dimension at least two, $X=E_{cc}$ with
+    $c\neq a$ would kill the diagonal of $P$ in the block $a$, against $\tr P\ne0$.
+
+    So $U_g=u_g^{\otimes N}$, and the fusion tensors are nonzero scalars $v(g,h)$. By Lemma~\ref{thm:mpug_anomaly_three_cochain_spec},
+    $\omega(g,h,k)=v(gh,k)v(g,h)/(v(g,hk)v(h,k))$, a coboundary; apply Corollary~\ref{cor:mpug_anomaly_class}.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -297,46 +217,16 @@ periodic boundary conditions~\cite[Section~3]{GarreRubio2023MPOSym}; see
     A finite family $(T_a)_{a\in I}$ of matrix product operator tensors with
     structure constants $N_{ab}^c\in\N$ is a \emph{fusion algebra}
     (\cite[Section~2]{GarreRubio2023MPOSym}; \cite{Bultinck2017Anyons}) if, for
-    all $a,b\in I$ and $N\geq1$,
-    \begin{align}
-        O_a^{(N)}O_b^{(N)}
-         & =\sum_{c\in I}N_{ab}^c\,O_c^{(N)}.
-        \label{eq:mpo_fusion_algebra}
-    \end{align}
+    all $a,b\in I$ and every length $N\geq1$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ T_a & T_a & \cdots & T_a \\ T_b & T_b & \cdots & T_b }
+            = \sum_{c\in I}N_{ab}^c\, \tn[trace]{ T_c & T_c & \cdots & T_c }.
+            \label{eq:mpo_fusion_algebra}
+        \end{equation}
+    \end{tnmath}
     % Source anchor: arXiv:2203.12563, lines 361--362.
 \end{definition}
-
-\begin{center}
-    % Formula: (\ref{eq:mpo_fusion_algebra}), written through the matrix
-    % elements \bra{i_1,\ldots,i_N}\,\cdot\,\ket{j_1,\ldots,j_N}.
-    % Ink-to-index map: left, the stacked tensor T_aT_b at every site, with
-    % output legs i_l on T_a and input legs j_l on T_b; right, T_c with the
-    % same open legs.
-    % Contraction set: left, the vertical legs between the rows (the summed
-    % middle indices, which compose O_a^{(N)} with O_b^{(N)}) and the virtual
-    % bonds of each row, each row closed periodically; right, the virtual
-    % bonds of T_c closed periodically.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{T_a} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{T_a} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_N$, 270:physical}]{T_a} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{T_b} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{T_b} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_N$}]{T_b}
-    \end{tenkz}
-    \quad $=\;\displaystyle\sum_{c\in I}N_{ab}^c$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical:$j_1$}]{T_c} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical:$j_2$}]{T_c} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_N$, 270:physical:$j_N$}]{T_c}
-    \end{tenkz}
-\end{center}
 
 \begin{definition}[Unit and invertible labels]%
     \label{def:fusion_unit_invertible}
@@ -381,24 +271,12 @@ periodic boundary conditions~\cite[Section~3]{GarreRubio2023MPOSym}; see
     nonnegative entries such that $N_av=d_av$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    This is the Perron--Frobenius theorem for nonnegative matrices; we prove
-    it for any square matrix $M$ with nonnegative real entries, and write
-    $\rho=\rho(M)$. Choose a complex eigenvalue $\mu$ with $|\mu|=\rho$ and
-    an eigenvector $u\neq0$, and let $|u|$ be the vector of moduli
-    $|u_i|$. The triangle inequality gives $M|u|\geq\rho\,|u|$ entrywise.
-    Hence the set $K$ of vectors $x$ with nonnegative entries,
-    $\sum_ix_i=1$ and $Mx\geq\rho x$ entrywise is nonempty; it is compact
-    and convex. For $x\in K$ the vector $(M+1)x$ is nonnegative with
-    positive entry sum, and the map
-    $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ sends $K$ into itself, because
-    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)$ and $M+1$ has nonnegative
-    entries. Because this map is continuous on $K$, Brouwer's fixed-point
-    theorem yields a nonnegative fixed point $x\neq0$ with $Mx=sx$ for some
-    real $s$. Since $x\in K$ forces $s\geq\rho$ while $s$ is an eigenvalue
-    of $M$ and therefore satisfies $s\leq\rho$, we obtain $Mx=\rho x$,
-    showing that $\rho$ is an eigenvalue; taking $M=N_a$ gives $N_av=d_av$.
+\begin{proof}\leanok
+    We prove this for every square matrix $M$ with nonnegative entries and $\rho=\rho(M)$. Let $Mu=\mu u$ with $|\mu|=\rho$,
+    $u\ne0$. Then $M|u|\geq\rho\,|u|$ entrywise, so the compact convex set $K$ of $x\ge0$ with $\sum_ix_i=1$ and
+    $Mx\geq\rho x$ is nonempty. The continuous map $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ preserves $K$, as
+    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)\ge0$. Its fixed point (Brouwer) satisfies $Mx=sx$ with $s\geq\rho$ as $x\in K$,
+    and $s\leq\rho$ as $s$ is an eigenvalue.
 \end{proof}
 
 \begin{lemma}[A positive left eigenvector gives the Perron--Frobenius dimension]%
@@ -422,20 +300,10 @@ periodic boundary conditions~\cite[Section~3]{GarreRubio2023MPOSym}; see
     %   eigenvalue, d_a, is the spectral radius of N_a").
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $\delta$ for the row vector with entries $\delta_b$, so that
-    $\delta N_a=\lambda\delta$. Since $\delta\neq0$, the matrix
-    $\lambda-N_a$ has a nonzero left null vector, so its determinant
-    vanishes and $\lambda$ is an eigenvalue of $N_a$. Let $\mu$ be any
-    complex eigenvalue of $N_a$ with eigenvector $v\neq0$, and let $|v|$ be
-    the vector of moduli $|v_b|$. The triangle inequality gives
-    $|\mu|\,|v|\leq N_a|v|$ entrywise, and pairing with $\delta$ gives
-    $|\mu|\,\delta|v|\leq\delta N_a|v|=\lambda\,\delta|v|$. Here
-    $\delta|v|>0$ because every $\delta_b$ is positive and $v\neq0$, so
-    $|\mu|\leq\lambda$. Thus $\lambda$ is a nonnegative eigenvalue of
-    largest modulus, so $\lambda=\rho(N_a)=d_a$; specializing to
-    $\lambda=\delta_a$ yields $\delta_a=d_a$ for every label $a$.
+\begin{proof}\leanok
+    The row vector $\delta$ satisfies $\delta N_a=\lambda\delta$, so $\lambda$ is an eigenvalue of $N_a$. If $N_av=\mu v$ with
+    $v\neq0$, then $|\mu|\,|v|\leq N_a|v|$ entrywise and $|\mu|\,\delta|v|\leq\delta N_a|v|=\lambda\,\delta|v|$ with
+    $\delta|v|>0$, so $|\mu|\leq\lambda$. Hence $\lambda=\rho(N_a)=d_a$. For the last claim take $\lambda=\delta_a$.
 \end{proof}
 
 For matrix product operator representations of a weak Hopf algebra whose
@@ -574,14 +442,11 @@ the lattice form of the non-invertible symmetries of Ising and anyon chains
 \section{Symmetric matrix product states}%
 \label{sec:mposym_symmetric}
 
-A matrix product state is symmetric when each operator of the algebra maps
-its periodic vectors into their span with length-independent coefficients.
-For a single normal tensor the coefficients are eigenvalues; for several
-normal tensors they form matrices. The results of this section show that
-these coefficients are nonnegative integers compatible with the fusion rules,
-which already excludes symmetric normal states for the Fibonacci rule. The
-integrality rests on a property of normal tensors: a length-independent
-relation between word traces has nonnegative integer coefficients.
+Acting on normal states, the operators of the algebra have coefficients that
+are nonnegative integers compatible with the fusion rules, because a
+length-independent relation between word traces of normal tensors has
+nonnegative integer coefficients. This already excludes a single symmetric
+normal state for the Fibonacci rule.
 
 \begin{definition}[Symmetric family of matrix product states]%
     \label{def:mpo_symmetric_family}
@@ -591,48 +456,20 @@ relation between word traces has nonnegative integer coefficients.
     \uses{def:mpo_fusion_algebra,def:mps_tensor}
     A finite family $(A_x)_{x\in K}$ of matrix product state tensors is
     \emph{symmetric} under $(T_a)_{a\in I}$ with coefficients
-    $M_{a,x}^y\in\C$ if, for all $a$, $x$ and $N\geq1$,
-    \begin{align}
-        O_a^{(N)}\ket{V^{(N)}(A_x)}
-         & =\sum_{y\in K}M_{a,x}^y\ket{V^{(N)}(A_y)}.
-        \label{eq:mpo_symmetric_family}
-    \end{align}
+    $M_{a,x}^y\in\C$, independent of $N$, if, for all $a$, $x$ and every
+    length $N\geq1$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ T_a & T_a & \cdots & T_a \\ A_x & A_x & \cdots & A_x }
+            = \sum_{y\in K}M_{a,x}^y\, \tn[trace]{ A_y & A_y & \cdots & A_y }.
+            \label{eq:mpo_symmetric_family}
+        \end{equation}
+    \end{tnmath}
     A single tensor $A$ is symmetric with eigenvalues $c_a$ if
-    $O_a^{(N)}\ket{V^{(N)}(A)}=c_a\ket{V^{(N)}(A)}$ for all $a$ and $N\geq1$.
-    The coefficients do not depend on $N$.
+    $O_a^{(N)}\ket{V^{(N)}(A)}=c_a\ket{V^{(N)}(A)}$ for all $a$ and $N\geq1$,
+    with $c_a$ independent of $N$.
     % Source anchor: arXiv:2203.12563, lines 567--568 (restated at line 1801).
 \end{definition}
-
-\begin{center}
-    % Formula: (\ref{eq:mpo_symmetric_family}), the component of both
-    % sides on \ket{i_1,\ldots,i_N}.
-    % Ink-to-index map: left, T_a above A_x at every site, the tensor
-    % T_a\cdot A_x; right, A_y. The open legs are the physical indices i_l.
-    % Contraction set: left, the vertical legs joining the input of T_a to
-    % the physical leg of A_x, and the virtual bonds of both rows, each row
-    % closed periodically; right, the virtual bonds of A_y closed
-    % periodically.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,ket}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$i_1$}]{T_a} &
-        \tn[skin=mpo, ports={90:physical:$i_2$}]{T_a} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_N$}]{T_a} \\
-        \tn[label pos=nw, ports={180:virtual, 0:virtual}]{A_x} &
-        \tn[label pos=nw, ports={180:virtual, 0:virtual}]{A_x} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=nw, ports={180:virtual, 0:virtual}]{A_x}
-    \end{tenkz}
-    \quad $=\;\displaystyle\sum_{y\in K}M_{a,x}^y$ \quad
-    \begin{tenkz}[rows={ket}, cols=4, boundary=periodic]
-        \tn[label pos=nw, ports={90:physical:$i_1$}]{A_y} &
-        \tn[label pos=nw, ports={90:physical:$i_2$}]{A_y} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=nw, ports={90:physical:$i_N$}]{A_y}
-    \end{tenkz}
-\end{center}
 
 \begin{definition}[Fusion character and nonnegative integer representation]%
     \label{def:fusion_character_nimrep}
@@ -688,8 +525,8 @@ relation between word traces has nonnegative integer coefficients.
 \end{lemma}
 \begin{proof}
     \leanok
-    Distribute integer multiplication through each finite sum. For singleton
-    inputs only the summand indexed by $(a,b)$ can be nonzero.
+    The product is bilinear, and for singletons only the summand $(a,b)$ is
+    nonzero.
 \end{proof}
 
 \begin{definition}[Integer action matrices]%
@@ -719,13 +556,9 @@ relation between word traces has nonnegative integer coefficients.
     Then the multiplicities satisfy~(\ref{eq:mpo_nimrep}); if $b_e=1$,
     they also satisfy $M_{e,x}^y=\delta_{xy}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The $(y,x)$ entry of $\rho_a\rho_b$ is
-    $\sum_zM_{a,z}^yM_{b,x}^z$, which equals the right side
-    of~(\ref{eq:mpo_nimrep}). For the converse apply the homomorphism
-    to $b_ab_b=\sum_cN_{ab}^cb_c$ and compare the same entries.
-    The identity matrix has entries $\delta_{xy}$.
+\begin{proof}\leanok
+    The $(y,x)$ entry of $\rho_a\rho_b$ is $\sum_zM_{a,z}^yM_{b,x}^z$, the right side of~(\ref{eq:mpo_nimrep}). For the
+    converse apply $\phi$ to $b_ab_b=\sum_cN_{ab}^cb_c$ and compare entries.
 \end{proof}
 
 \begin{lemma}[Multiplicative evaluation of integer combinations]%
@@ -740,7 +573,7 @@ relation between word traces has nonnegative integer coefficients.
 \end{lemma}
 \begin{proof}
     \leanok
-    Finite distributivity and the centrality of integer scalars give
+    Integer scalars are central:
     \[
         \sum_c\sum_{a,b}u_av_bN_{ab}^cf_c
         =\sum_{a,b}u_av_b\Bigl(\sum_cN_{ab}^cf_c\Bigr)
@@ -774,27 +607,26 @@ relation between word traces has nonnegative integer coefficients.
     Let $T$ be a matrix product operator tensor and $A$ an irreducible
     matrix product state tensor with a nonzero letter, with the same
     physical alphabet. Suppose there is a single scalar $c\in\C$
-    such that, for every $N\geq1$,
-    \begin{align}
-        O_N(T)\ket{V^{(N)}(A)}
-         & =c\ket{V^{(N)}(A)}.
-        \label{eq:asymex_fib_anomaly_scalar_action}
-    \end{align}
+    such that, for every length $N\geq1$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ T & \cdots & T \\ A & \cdots & A } = c\, \tn[trace]{ A & \cdots & A }.
+            \label{eq:asymex_fib_anomaly_scalar_action}
+        \end{equation}
+    \end{tnmath}
     Then $c$ is a nonnegative integer.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Corollary~\ref{cor:asym_action_tensors} identifies the periodic
-    vector of $T\cdot A$ with $O_N(T)\ket{V^{(N)}(A)}$.
-    Taking components in~(\ref{eq:asymex_fib_anomaly_scalar_action}) gives,
-    for every nonempty word $w$,
-    \begin{align}
-        \tr((T\cdot A)^w) & =c\,\tr(A^w),
-        \notag
-    \end{align}
-    so Lemma~\ref{thm:asymex_fib_anomaly_trace_integral} shows that $c$ is
-    a nonnegative integer.
+    The left-hand side is the periodic vector of $T\cdot A$
+    (Corollary~\ref{cor:asym_action_tensors}). The components
+    of~(\ref{eq:asymex_fib_anomaly_scalar_action}) are, for every nonempty
+    word $w$,
+    \begin{tnmath}
+        \[ \tn[trace]{ T : up[heavy]=w, down[heavy] \\ A : up[heavy] } = c\, \tn[trace]{ A : up[heavy]=w }, \]
+    \end{tnmath}
+    and Lemma~\ref{thm:asymex_fib_anomaly_trace_integral} applies.
 \end{proof}
 
 Garre-Rubio and Schuch~\cite[Section~II.B]{GarreRubioSchuch2024DomainWall}
@@ -813,30 +645,22 @@ $N$-th power of one phase.
     tensor, and $B$ an injective matrix product state tensor of positive bond
     dimension, all with the same physical alphabet. Suppose that for every
     $N\geq1$
-    \begin{align}
-        O_N(T)\ket{V^{(N)}(A)} & =c_N\ket{V^{(N)}(B)},
-        \qquad |c_N|=1.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T \\ A & \cdots & A } = c_N\, \tn[trace]{ B & \cdots & B }, \qquad |c_N|=1. \]
+    \end{tnmath}
     Then there is $\lambda\in\C$ with $|\lambda|=1$ and $c_N=\lambda^N$ for
     every $N\geq1$. In particular this holds when $T$ is a matrix product
     unitary and $A$ is injective, as
     in~\cite[Section~II.B]{GarreRubioSchuch2024DomainWall}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_unblocked_coefficients, cor:asym_action_tensors}
-    By Corollary~\ref{cor:asym_action_tensors} the left-hand side is the
-    periodic vector of the tensor $T\cdot A$. Lemma~\ref{thm:asym_unblocked_coefficients},
-    applied to $T\cdot A$ and the single normal target $B$, gives nonzero
-    $\mu_1,\ldots,\mu_n$ with
-    $\ket{V^{(N)}(T\cdot A)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(B)}$ for
-    every $N\geq1$. The vector $\ket{V^{(N)}(B)}$ is nonzero: for $N=1$
-    because the letters of $B$ span the full matrix algebra and so do not all
-    have trace zero, and for $N\geq2$ by the nonvanishing of the periodic
-    vectors of an injective tensor. Hence $c_N=\sum_k\mu_k^N$, and
-    Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} finishes the proof.
+    The left side is the periodic vector of $T\cdot A$ (Corollary~\ref{cor:asym_action_tensors}).
+    Lemma~\ref{thm:asym_unblocked_coefficients}, with the single normal target $B$, gives nonzero $\mu_1,\ldots,\mu_n$ with
+    $\ket{V^{(N)}(T\cdot A)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(B)}$. As $B$ is injective, $\ket{V^{(N)}(B)}\ne0$, for $N=1$
+    because its letters span the matrix algebra. So $c_N=\sum_k\mu_k^N$; apply
+    Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[The action coefficients form a nonnegative integer representation]%
@@ -853,17 +677,21 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, line 460 and lines 564--565.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_multiblock_trace_integral}
-    Fix $a$ and $x$. The word traces of $T_a\cdot A_x$ are
-    $\sum_yM_{a,x}^y\tr(A_y^w)$ on nonempty words $w$, so $M_{a,x}^y$ is the
-    number of blocks of $T_a\cdot A_x$ gauge related to $A_y$
-    (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). Applying
-    (\ref{eq:mpo_fusion_algebra}) and (\ref{eq:mpo_symmetric_family}) twice
-    to $O_a^{(N)}O_b^{(N)}\ket{V^{(N)}(A_x)}$ and comparing the coefficients of
-    the periodic vectors, which are independent over all lengths by the same
-    lemma, gives (\ref{eq:mpo_nimrep}).
+    The word traces of $T_a\cdot A_x$ are $\sum_yM_{a,x}^y\tr(A_y^w)$, $w\neq\emptyset$, so $M_{a,x}^y$ counts its blocks
+    gauge related to $A_y$ (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). By
+    (\ref{eq:mpo_fusion_algebra}) and (\ref{eq:mpo_symmetric_family}), $O_a^{(N)}O_b^{(N)}\ket{V^{(N)}(A_x)}$ is
+    \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b \\ A_x & \cdots & A_x }
+                 & = \sum_cN_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c \\ A_x & \cdots & A_x }
+                = \sum_y\Bigl(\sum_cN_{ab}^cM_{c,x}^y\Bigr) \tn[trace]{ A_y & \cdots & A_y } \\
+                 & = \sum_zM_{b,x}^z\, \tn[trace]{ T_a & \cdots & T_a \\ A_z & \cdots & A_z }
+                = \sum_y\Bigl(\sum_zM_{b,x}^zM_{a,z}^y\Bigr) \tn[trace]{ A_y & \cdots & A_y }
+            \end{align*}
+        \end{tnmath}
+    By the same lemma the periodic vectors are independent over all lengths.
 \end{proof}
 
 \begin{lemma}[A single symmetric normal tensor gives a fusion character]%
@@ -900,8 +728,10 @@ $N$-th power of one phase.
 \begin{proof}
     \leanok
     \uses{thm:mpo_symmetric_character}
-    Lemma~\ref{thm:mpo_symmetric_character} produces a fusion character
-    with values in $\N$ from any such tensor.
+    If $A$ were such a tensor, with
+    $O_a^{(N)}\ket{V^{(N)}(A)}=c_a\ket{V^{(N)}(A)}$ for every $a$ and
+    $c_e=1$, then $a\mapsto c_a$ would be a fusion character with values in
+    $\N$ by Lemma~\ref{thm:mpo_symmetric_character}.
 \end{proof}
 
 \begin{lemma}[Invertible labels]%
@@ -910,14 +740,17 @@ $N$-th power of one phase.
         MPOTensor.mpo_mulVec_eq_of_isInvertibleLabel,
         MPOTensor.IsNIMRep.exists_eq_one_of_isInvertibleLabel,
         MPOTensor.IsNIMRep.exists_equiv_of_isInvertibleLabel,
+        MPOTensor.exists_isNIMRep_unit_of_isMPOSymmetricFamily,
         MPOTensor.exists_equiv_mpo_mulVec_eq_of_isInvertibleLabel}
     \leanok
-    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetric_character,def:fusion_unit_invertible}
+    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetric_character,def:fusion_unit_invertible,def:irreducible_action,def:asym_gauge_related}
     A fusion character with values in $\N$ is $1$ on every invertible label,
     so an invertible label fixes the periodic vectors of a single symmetric
-    normal tensor with $c_e=1$. For a family as in
-    Theorem~\ref{thm:mpo_symmetric_nimrep} on which $O_e^{(N)}$ fixes every
-    periodic vector, each invertible label $g$ induces the block permutation
+    normal tensor of positive bond dimension with $c_e=1$. For a symmetric
+    family of irreducible tensors with a nonzero letter, pairwise not gauge
+    related, on which $O_e^{(N)}$ fixes every periodic vector, the
+    multiplicity matrices represent the fusion ring with $M_{e,x}^y=\delta_{xy}$,
+    and each invertible label $g$ induces the block permutation
     action of \cite[Section~4]{GarreRubio2023MPOSym}: there is a bijection
     $x\mapsto g\cdot x$ of the block labels with
     $O_g^{(N)}\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{g\cdot x})}$ for all
@@ -925,13 +758,10 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, line 683.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetric_character}
-    From $m_am_b=m_e=1$ in $\N$ one gets $m_a=1$. For the family, the
-    multiplicity matrices satisfy $M_aM_b=M_bM_a=M_e=\Id$ with nonnegative
-    integer entries, so each row of $M_a$ is a standard basis vector, and the
-    two relations make the resulting map of blocks a bijection.
+    In $\N$, $m_am_b=m_e=1$ gives $m_a=1$. The periodic vectors of all lengths determine the coefficients, so
+    $M_{e,x}^y=\delta_{xy}$. As $M_aM_b=M_bM_a=\Id$ with nonnegative integer entries, $M_a$ is a permutation matrix.
 \end{proof}
 
 \input{chapter/ch30_mpo_symmetry_group_action}
@@ -968,7 +798,8 @@ $N$-th power of one phase.
     no such $M$ exists. If $K$ has two elements, then after labelling the
     blocks by $1$ and $\tau$ one has $M_a=N_a$ for both labels, that is
     $\tau\cdot x_1=x_\tau$ and $\tau\cdot x_\tau=x_1+x_\tau$. Consequently a
-    nonempty symmetric family of at most two normal tensors as in
+    nonempty family of at most two tensors, symmetric under the Fibonacci
+    operators of Section~\ref{sec:asymex_fibonacci} as in
     Theorem~\ref{thm:mpo_symmetric_nimrep}, on which the unit acts trivially,
     has exactly two blocks transforming in this way. The unrestricted
     direct-sum classification follows below; the unique indecomposable
@@ -977,18 +808,12 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1991--1993.
 \end{corollary}
 
-\begin{proof}
-    \uses{def:asymex_fib_anomaly_nim,thm:asymex_fib_anomaly_fusion_algebra,thm:mpo_symmetric_nimrep}
-    \leanok
-    Relation (\ref{eq:mpo_nimrep}) at $a=b=\tau$ with
-    $\tau\times\tau=1+\tau$ gives $M_\tau^2=\Id+M_\tau$. On one block this is
-    $m^2=1+m$, which has no solution in $\N$. On two blocks write
-    $M_\tau=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. The diagonal equations give
-    $a^2\leq1+a$ and $d^2\leq1+d$, so $a,d\in\{0,1\}$ and $bc=1$, hence
-    $b=c=1$. The off-diagonal equation $b=(a+d)b$ gives $a+d=1$, so $M_\tau$
-    is $N_\tau$ or its conjugate by the transposition of the two blocks. For
-    the family, the coefficients form such a representation by
-    Theorem~\ref{thm:mpo_symmetric_nimrep}.
+\begin{proof}\leanok
+    \uses{def:asymex_fib_anomaly_nim,thm:asymex_fib_anomaly_fusion_algebra,thm:mpo_symmetric_nimrep,thm:mpo_invertible_labels}
+    By (\ref{eq:mpo_nimrep}) at $a=b=\tau$, $M_\tau^2=\Id+M_\tau$. On one block, $m^2=1+m$ has no solution in $\N$. On two let
+    $M_\tau=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. The diagonal gives $a^2\leq1+a$ and $d^2\leq1+d$, so $a,d\in\{0,1\}$,
+    $bc=1$ and $b=c=1$; then $b=(a+d)b$ gives $a+d=1$, so $M_\tau$ is $N_\tau$ up to exchange of the blocks. For the family use
+    Theorem~\ref{thm:mpo_symmetric_nimrep} and Lemma~\ref{thm:mpo_invertible_labels}.
 \end{proof}
 
 \input{chapter/ch30_mpo_symmetry_fibonacci_decomposition}
@@ -1018,7 +843,7 @@ $N$-th power of one phase.
         IsingTwist.not_isFusionCharacter_isingFusion,
         IsingTwist.not_isMPOSymmetric_ising}
     \leanok
-    \uses{def:mpo_symmetry_ising_data,cor:mpo_symmetric_no_go,thm:asymex_ising_path_operators,cor:asymex_ising_sigma_fusion_unscaled,thm:asymex_ising_sigma_square}
+    \uses{def:mpo_symmetry_ising_data,cor:mpo_symmetric_no_go,thm:asymex_ising_fusion_isometries,thm:asymex_fsymbol_fusion}
     The blocks of Definition~\ref{def:mpo_symmetry_ising_data} form a fusion
     algebra with unit $1$ and these structure constants
     \cite{Bultinck2017Anyons}. A fusion character
@@ -1062,9 +887,7 @@ $N$-th power of one phase.
 
 \begin{proof}
     \leanok
-    Comparing the finitely many structure constants on both sides establishes
-    the agreement of the fusion rules and the vanishing of the
-    half-integer-output coefficients in products of integer labels.
+    This is a finite check of structure constants.
 \end{proof}
 
 \begin{lemma}[The phases of $su(2)_4$ and $\mathrm{Rep}(S_3)$ represent the fusion rings]%
@@ -1079,18 +902,26 @@ $N$-th power of one phase.
     \uses{thm:mposym_su24_reps3_units,def:fusion_character_nimrep}
     The following actions on blocks, with the unit acting as the identity,
     satisfy (\ref{eq:mpo_nimrep}).
+    A label $a$ sends a block to the sum of its neighbours in the graph of
+    $a$, one for each edge; a loop leads to the block itself.
     \begin{enumerate}
         \item For $su(2)_4$: the fusion rules on five blocks, one per label;
               and the module $\mathcal M_{TY}$ on blocks $x,y,z,s$, where $0$
-              and $2$ fix every block, $\tfrac12$ and $\tfrac32$ send $x,y,z$
-              to $s$ and $s$ to $x+y+z$, and $1$ sends $x$ to $y+z$, $y$ to
-              $x+z$, $z$ to $x+y$ and $s$ to $2s$.
-        \item For $\mathrm{Rep}(S_3)$: on one block $s$, $\pi\cdot s=2s$ and
-              $\psi\cdot s=s$ (the subgroup $\Z_1$); on blocks $x,y$,
-              $\pi\cdot x=\pi\cdot y=x+y$ and $\psi$ exchanging $x$ and $y$
-              ($\Z_2$); on blocks $x,y,z$, $\pi\cdot x=y+z$, $\pi\cdot y=x+z$,
-              $\pi\cdot z=x+y$ and $\psi$ fixing every block ($\Z_3$); and the
-              fusion rules on three blocks ($S_3$).
+              and $2$ fix every block and
+              \begin{tnmath}
+                  \[ \tfrac12,\ \tfrac32:\ \graph{ s : label=above right \at (0,0) \\ x : label=above \at (90:1) \\ y : label=left \at (210:1) \\ z : label=right \at (330:1) \\ \wire s, x \\ \wire s, y \\ \wire s, z }, \qquad
+                      1:\ \graph{ x : label=above \at (90:1) \\ y : label=left \at (210:1) \\ z : label=right \at (330:1) \\ s : label=right \at (3,0) \\ \wire x, y \\ \wire y, z \\ \wire z, x \\ \wire s, s \\ \wire s, s }. \]
+              \end{tnmath}
+        \item For $\mathrm{Rep}(S_3)$: the graphs of $\pi$, one for each of
+              the subgroups $\Z_1,\Z_2,\Z_3$,
+              \begin{tnmath}
+                  \[ \Z_1:\ \graph{ s : label=right \at (0,0) \\ \wire s, s \\ \wire s, s }, \qquad
+                      \Z_2:\ \graph[gap=2]{ x : label=below \at (1,1) \\ y : label=below \at (2,1) \\ \wire x, y \\ \wire x, x \\ \wire y, y }, \qquad
+                      \Z_3:\ \graph{ x : label=above \at (90:1) \\ y : label=left \at (210:1) \\ z : label=right \at (330:1) \\ \wire x, y \\ \wire y, z \\ \wire z, x }, \]
+              \end{tnmath}
+              where $\psi$ exchanges $x$ and $y$ for $\Z_2$ and fixes every
+              block for $\Z_1$ and $\Z_3$; and the fusion rules on three
+              blocks ($S_3$).
     \end{enumerate}
     These are the phases listed in \cite[Section~6]{GarreRubio2023MPOSym},
     except that the source prints the $\Z_3$ action with $\psi$ exchanging
@@ -1129,10 +960,10 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1927, 1940, 1957 and 1972.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Comparing the matrix entries of the restricted actions on each block
-    subset establishes both decompositions.
+\begin{proof}\leanok
+    In the graphs of Lemma~\ref{thm:mposym_su24_reps3_nimreps}, the label $1$ has the components $\{x,y,z\}$, the graph of
+    $\Z_3$, and $\{s\}$, that of $\Z_1$. In the first phase $1\times\tfrac12=\tfrac12+\tfrac32=1\times\tfrac32$ and
+    $2\times\tfrac12=\tfrac32$, as for $\Z_2$.
 \end{proof}
 
 \begin{lemma}[Actions on one block]%
@@ -1182,7 +1013,8 @@ $N$-th power of one phase.
     \uses{thm:mposym_su24_reps3_nimreps,def:mposym_dual_nimrep}
     Let $M$ be a dual action satisfying (\ref{eq:mpo_nimrep}) on a finite
     set of blocks, with the unit acting as the identity. Every label of
-    either ring is self-dual, so every $M_a$ is symmetric.
+    either ring is self-dual, so every $M_a$ is symmetric. In the statements
+    about indecomposable matrices the set of blocks is nonempty.
     \begin{enumerate}
         \item For $\mathrm{Rep}(S_3)$, every block lies in a direct summand
               isomorphic to the $\Z_1$, $\Z_2$, $\Z_3$ or $S_3$ phase of
@@ -1200,46 +1032,35 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1906--1931 and 1933--1989.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_su24_reps3_units}
-    Consider $\mathrm{Rep}(S_3)$ first. The relation $\psi\times\psi=1$ says
-    that $M_\psi$ squares to the identity; a symmetric matrix of natural
-    numbers with this property is the permutation matrix of an involution
-    $\sigma$ of the blocks. Write $T=M_\pi$. The relations
-    $\pi\times\psi=\pi$ and $\pi\times\pi=1+\pi+\psi$ give
-    $T_{\sigma x,y}=T_{x,y}$ and, on the diagonal,
-    \begin{equation*}
-        \sum_z T_{xz}^2=1+T_{xx}+[\sigma x=x].
-    \end{equation*}
-    Hence $T_{xx}\le2$. If $\sigma x\neq x$, the two equal entries
-    $T_{x,x}=T_{x,\sigma x}$ already contribute $2T_{xx}^2$, so
-    $T_{xx}\le1$. For $T_{xx}=1$ the row of $x$ is supported on
-    $\{x,\sigma x\}$, a $\Z_2$ summand. For $T_{xx}=0$ the row of $x$ has a
-    single entry $1$ at a fixed block $w$ with $T_{ww}=1$, and the
-    off-diagonal relations close $\{x,w,\sigma x\}$ into an $S_3$ summand. If
-    $\sigma x=x$, then $T_{xx}=2$ gives a $\Z_1$ summand, $T_{xx}=1$ makes
-    $x$ the middle block of an $S_3$ summand, and $T_{xx}=0$ gives two
-    further fixed blocks $w,v$ with $T_{xw}=T_{xv}=T_{wv}=1$, a $\Z_3$
-    summand.
+    The fusion rules bound the sums of squares of the rows, which leaves few possibilities.
 
-    For $su(2)_4$, the integer labels $0,1,2$ act as a dual action of
-    $\mathrm{Rep}(S_3)$ by Lemma~\ref{thm:mposym_su24_reps3_units}, so the
-    configurations above occur, with $T=M_1$ and $\sigma$ the involution of
-    $M_2$. Write $Q=M_{1/2}$. The relations $\tfrac12\times\tfrac12=0+1$,
-    $\tfrac12\times2=2\times\tfrac12=\tfrac32$ give $Q^2=1+T$ and
-    $Q_{\sigma x,y}=Q_{x,\sigma y}$. A fixed block with $T_{xx}=0$ has
-    $\sum_zQ_{xz}^2=1$, a single neighbour $s$ with $T_{ss}=2$, and the
-    $\Z_3$ configuration around $x$ together with $s$ is a summand
-    $\mathcal M_{TY}$; a block with $T_{ss}=2$ has only such neighbours. A
-    block moved by $\sigma$ with $T_{xx}=0$ is the label $0$ of a regular
-    summand formed by $x$, its unique neighbour $p$ under $Q$, the middle
-    block $w$, $\sigma p$ and $\sigma x$. A block moved by $\sigma$ with
-    $T_{xx}=1$ has a neighbour under $Q$ fixed by $\sigma$, since
-    $\sum_zQ_{xz}Q_{x,\sigma z}=T_{x,\sigma x}=1$ while a neighbour
-    $z\neq\sigma z$ would contribute the two terms at $z$ and $\sigma z$.
-    Finally, a summand containing a block of an action on which a label acts
-    indecomposably contains every block.
+    For $\mathrm{Rep}(S_3)$, $M_\psi=M_\psi^{\mathsf T}$ and $M_\psi^2=\Id$, so $M_\psi$ is the permutation matrix of an
+    involution $\sigma$. Let $T=M_\pi$. From $\pi\times\psi=\pi$ and $\pi\times\pi=1+\pi+\psi$, $T_{\sigma x,y}=T_{x,y}$ and
+    \begin{equation*}
+        \sum_z T_{xz}^2=1+T_{xx}+[\sigma x=x],
+    \end{equation*}
+    so $T_{xx}\le2$, and $T_{xx}\le1$ if $\sigma x\neq x$, as then $T_{x,\sigma x}=T_{xx}$. The cases are:
+    \begin{itemize}
+    \item $\sigma x\neq x$, $T_{xx}=1$: the row of $x$ is supported on $\{x,\sigma x\}$, a $\Z_2$ summand.
+    \item $\sigma x\neq x$, $T_{xx}=0$: the row has a single entry $1$ at a fixed $w$ with $T_{ww}=1$, and $\{x,w,\sigma x\}$ is an
+    $S_3$ summand.
+    \item $\sigma x=x$: $T_{xx}=2$ gives a $\Z_1$ summand, $T_{xx}=1$ the middle block of an $S_3$ summand, and $T_{xx}=0$ fixed blocks
+    $w,v$ with $T_{xw}=T_{xv}=T_{wv}=1$, a $\Z_3$ summand.
+    \end{itemize}
+
+    For $su(2)_4$, the labels $0,1,2$ act as $\mathrm{Rep}(S_3)$ (Lemma~\ref{thm:mposym_su24_reps3_units}), with $T=M_1$ and
+    $\sigma$ from $M_2$. For $Q=M_{1/2}$, $\tfrac12\times\tfrac12=0+1$ and
+    $\tfrac12\times2=2\times\tfrac12=\tfrac32$ give $Q^2=1+T$ and $Q_{\sigma x,y}=Q_{x,\sigma y}$.
+    \begin{itemize}
+    \item $\sigma x=x$, $T_{xx}=0$: as $\sum_zQ_{xz}^2=1$, $x$ has one neighbour $s$ under $Q$, with $T_{ss}=2$, and its
+    $\Z_3$ configuration with $s$ is a summand $\mathcal M_{TY}$. A block with $T_{ss}=2$ has only such neighbours.
+    \item $\sigma x\ne x$, $T_{xx}=0$: $x$ is the label $0$ of a regular summand $x,p,w,\sigma p,\sigma x$, with $p$ its
+    only neighbour under $Q$ and $w$ the middle block.
+    \item $\sigma x\ne x$, $T_{xx}=1$: as $\sum_zQ_{xz}Q_{x,\sigma z}=T_{x,\sigma x}=1$ and $z\neq\sigma z$ would
+    contribute twice, $x$ has a neighbour fixed by $\sigma$.
+    \end{itemize}
 \end{proof}
 
 \begin{lemma}[A representation of $\mathrm{Rep}(S_3)$ that is not dual]%
@@ -1354,15 +1175,10 @@ fusion ring.
     so $u\mapsto L_u$ is a faithful unital ring homomorphism
     $\Z^{(I)}\to\operatorname{Mat}_I(\Z)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Associativity of the structure constants gives
-    $L_aL_b=\sum_cN_{ab}^cL_c$. Multiplicative evaluation gives
-    $L_{uv}=L_uL_v$. Also
-    $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$.
-    Injectivity transports matrix associativity and both unit laws to
-    integer combinations, making $u\mapsto L_u$ an injective unital ring
-    homomorphism.
+\begin{proof}\leanok
+    Associativity of the structure constants is $L_aL_b=\sum_cN_{ab}^cL_c$, so $L_{uv}=L_uL_v$
+    (Lemma~\ref{thm:mposym_integer_fusion_eval}). As $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$, $u\mapsto L_u$ is
+    injective, and convolution inherits the ring laws of matrices.
 \end{proof}
 
 \begin{lemma}[Extension of fusion representations]%
@@ -1387,10 +1203,10 @@ fusion ring.
 \end{lemma}
 \begin{proof}
     \leanok
-    Additivity follows from the finite sum formula, multiplication from
-    multiplicative evaluation, and preservation of the unit from $f_e=1$.
-    For multiplicity matrices use $\rho_a(y,x)=M_{a,x}^y$ and the explicit
-    unit condition. For a character use its defining product and unit identities.
+    The map is additive, multiplicative by
+    Lemma~\ref{thm:mposym_integer_fusion_eval}, and unital because $f_e=1$.
+    Take $f_a=\rho_a$ (Lemma~\ref{thm:mposym_integer_nimrep}) or the values of a
+    character.
 \end{proof}
 
 \begin{lemma}[Universal property and representation equivalences]%
@@ -1441,20 +1257,12 @@ fusion ring.
     %   of NIM-reps); universal property and packaged equivalences are project
     %   results.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_integer_based_ring_lift,thm:mposym_integer_nimrep}
-    Expanding $u=\sum_a u_a[a]$ and applying additivity of $\phi$ gives
-    $\phi(u)=\sum_a u_a\phi([a])$, so two ring homomorphisms agreeing on all
-    $[a]$ coincide and every $\phi$ equals the lift of $a\mapsto\phi([a])$.
-    Evaluating $\phi$ on $[e]=1$ and $[a][b]=\sum_c N_{ab}^c[c]$ yields the
-    inverse restriction for general families and for ring-valued characters;
-    for $\N$-valued characters, nonnegativity on each $[a]$ identifies
-    integer values with natural numbers. For matrix homomorphisms
-    $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis
-    entries, setting $M_{a,x}^y=\rho([a])_{y,x}\in\N$ recovers the transposed
-    action matrices and, by Lemma~\ref{thm:mposym_integer_nimrep}, satisfies
-    both (\ref{eq:mpo_nimrep}) and $M_{e,x}^y=\delta_{xy}$.
+    As $u=\sum_a u_a[a]$, every $\phi$ is the lift of $a\mapsto\phi([a])$
+    (Lemma~\ref{thm:mposym_integer_based_ring_lift}). The relations of~(1) are $\phi$ applied to $[e]=1$ and
+    $[a][b]=\sum_c N_{ab}^c[c]$, and are those of a character, which gives~(2). Claim~(3) is
+    Lemma~\ref{thm:mposym_integer_nimrep} for $M_{a,x}^y=\rho([a])_{y,x}\in\N$.
 \end{proof}
 
 \begin{lemma}[Frobenius reciprocity and duality of structure constants]%
@@ -1478,16 +1286,11 @@ fusion ring.
     Hence the regular action is dual, $N_{a^*}=N_a^{\mathsf T}$, and dual
     labels have equal Perron--Frobenius dimensions, $d_{a^*}=d_a$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $1=N_{ee}^e=\delta_{e,e^*}$, we have $e^*=e$. Comparing the
-    coefficient of $e$ in $(a\times b)\times c^*$ and $a\times(b\times c^*)$
-    via associativity and $N_{xy}^e=\delta_{y,x^*}$ gives
-    $N_{ab}^c=N_{bc^*}^{a^*}$, and product reversal under duality yields
-    $N_{bc^*}^{a^*}=N_{cb^*}^a$. Applying product reversal, the right
-    identity, and product reversal again gives $N_{ab}^c=N_{a^*c}^b$. Reading
-    this in matrix entries gives $N_{a^*}=N_a^{\mathsf T}$, and invariance of
-    the spectral radius under transposition gives $d_{a^*}=d_a$.
+\begin{proof}\leanok
+    From $1=N_{ee}^e=\delta_{e,e^*}$, $e^*=e$. As $N_{xy}^e=\delta_{y,x^*}$, the coefficient of $e$ in
+    $(a\times b)\times c^*=a\times(b\times c^*)$ gives $N_{ab}^c=N_{bc^*}^{a^*}$, which is $N_{cb^*}^a$ by reversal
+    under duality. Reversal, the right identity and reversal give $N_{ab}^c=N_{a^*c}^b$, that is
+    $N_{a^*}=N_a^{\mathsf T}$, with the same spectral radius.
 \end{proof}
 
 \begin{lemma}[Duality anti-involution, trace positivity, and dual representations]%
@@ -1537,20 +1340,12 @@ fusion ring.
     $\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis entries. The
     regular representation is a faithful $*$-homomorphism.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,thm:mposym_integer_based_ring_regular}
-    Involutivity and additivity follow coordinatewise from $(a^*)^*=a$, and
-    reindexing the convolution sum by the duality involution together with
-    $N_{b^*a^*}^{c^*}=N_{ab}^c$ gives $(uv)^*=v^*u^*$. Substituting
-    $N_{ab}^e=\delta_{b,a^*}$ into $(uv)_e$ gives $\sum_a u_a v_{a^*}$, from
-    which symmetry, (\ref{eq:mposym_based_ring_positivity}), and vanishing of
-    $u^*u$ follow immediately because a sum of integer squares vanishes only
-    when every term vanishes. For a ring homomorphism into a $*$-ring,
-    compatibility with $*$ on all $u=\sum_a u_a[a]$ is equivalent to
-    compatibility on each $[a]$; for matrix representations with
-    $\rho([a])_{y,x}=M_{a,x}^y$, this reads $M_{a^*,x}^y=M_{a,y}^x$. The
-    regular case follows from Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
+    From $(a^*)^*=a$ and $N_{b^*a^*}^{c^*}=N_{ab}^c$, $*$ is an involution with $(uv)^*=v^*u^*$. From
+    $N_{ab}^e=\delta_{b,a^*}$, $(uv)_e=\sum_a u_a v_{a^*}$, hence the symmetry and
+    (\ref{eq:mposym_based_ring_positivity}). For $\rho$ and $*$ it suffices to compare on $[a]$:
+    $M_{a^*,x}^y=M_{a,y}^x$. The regular case is Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
 \end{proof}
 
 \begin{lemma}[Group fusion rings and the integral group ring]%
@@ -1618,26 +1413,12 @@ fusion ring.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 660 and 683.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,thm:mpo_symmetry_group_action}
-    Associativity, the unit laws, $(g^{-1})^{-1}=g$,
-    $gh=1\Leftrightarrow h=g^{-1}$, and $(gh)^{-1}=h^{-1}g^{-1}$ verify the
-    fusion-ring axioms. Identifying coefficients gives a ring isomorphism
-    between $\Z^{(G)}$ and $\Z[G]$ sending $[g]$ to $g$, because both
-    products have $c$-coefficient $\sum_{ab=c}u_av_b$, and sending $u^*$ to
-    the image of $u$ under $g\mapsto g^{-1}$. For the group rule, the
-    character equation collapses to $\chi(g)\chi(h)=\chi(gh)$, giving the
-    bijection with multiplicative homomorphisms $G\to R$ and hence with
-    unital ring homomorphisms $\Z[G]\to R$. Lemma~\ref{thm:mpo_symmetry_group_action}
-    identifies unital nonnegative integer representations with permutation
-    representations $\pi\colon G\to\operatorname{Sym}(K)$; the transposed
-    action matrix of $g$ is the permutation matrix of $\pi(g)$, whose
-    transpose is the permutation matrix of $\pi(g^{-1})$. Combining this with
-    Lemma~\ref{lem:mposym_based_ring_universal} gives the bijection with
-    nonnegative matrix homomorphisms out of $\Z[G]$. When $O_1^{(N)}=\Id$,
-    $g\mapsto O_g^{(N)}$ is a multiplicative homomorphism and lifts to
-    $\Z[G]$ and $\Z^{(G)}$.
+    The axioms of a fusion ring are the group axioms, $gh=1\Leftrightarrow h=g^{-1}$ and $(gh)^{-1}=h^{-1}g^{-1}$; both
+    products have the $c$-coefficient $\sum_{ab=c}u_av_b$. (1) The character equation is $\chi(g)\chi(h)=\chi(gh)$. (2) Use
+    Lemmas~\ref{thm:mpo_symmetry_group_action} and~\ref{lem:mposym_based_ring_universal}; transposing the permutation
+    matrix of $\pi(g)$ gives that of $\pi(g^{-1})$. (3) $g\mapsto O_g^{(N)}$ is multiplicative and unital.
 \end{proof}
 
 \begin{lemma}[Positive regular element of a fusion ring]%
@@ -1653,24 +1434,14 @@ fusion ring.
     the Perron--Frobenius dimension of $a$, and $d_a>0$ for every $a$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_pf_eigenvector,lem:mposym_pf_dimension_positive}
-    The coefficient of $c$ in $(b\times b^*)\times c$ is at least
-    $N_{bb^*}^eN_{ec}^c=1$, and by associativity it equals the coefficient
-    of $c$ in $b\times(b^*\times c)$; so for all $b,c$ some label $a$ has
-    $N_{ba}^c>0$. Hence the matrix $P_{bc}=\sum_aN_{ba}^c$ of right
-    multiplication by the sum of all labels has positive entries. By
-    the Perron--Frobenius argument of Lemma~\ref{thm:mposym_pf_eigenvector}, which applies to every nonnegative square matrix, used for the transpose of $P$,
-    there is a nonzero row vector $r\geq0$ with $rP=\rho r$, and positivity of
-    $P$ forces every $r_c>0$. An eigenvector of a positive matrix with
-    positive entries spans its eigenspace: if $wP=\rho w$ and $t=\min_c
-        w_c/r_c$, then $w-tr$ is a nonnegative eigenvector with a vanishing entry,
-    and positivity of $P$ forces $w=tr$. Left multiplication by $a$, the
-    matrix $N_a$, commutes with $P$ by associativity, so $rN_a$ is again an
-    eigenvector of $P$ for $\rho$ and $rN_a=t_ar$. By
-    Lemma~\ref{lem:mposym_pf_dimension_positive}, $t_a=d_a$. Finally
-    $d_ar_a=\sum_br_bN_{ab}^a\geq r_eN_{ae}^a=r_e>0$.
+    The coefficient of $c$ in $(b\times b^*)\times c=b\times(b^*\times c)$ is at least $N_{bb^*}^eN_{ec}^c=1$, so every
+    $P_{bc}=\sum_aN_{ba}^c$ is positive. The proof of Lemma~\ref{thm:mposym_pf_eigenvector}, for the transpose of $P$, gives a
+    row vector $r\geq0$, $r\ne0$, with $rP=\rho r$, and $r>0$ as $P>0$. It spans its eigenspace: if $wP=\rho w$ and
+    $t=\min_c w_c/r_c$, then $w-tr\ge0$ has a vanishing entry, so $w=tr$. As $N_a$ commutes
+    with $P$, $rN_a=t_ar$, and $t_a=d_a$ by
+    Lemma~\ref{lem:mposym_pf_dimension_positive}. Finally $d_ar_a=\sum_br_bN_{ab}^a\geq r_eN_{ae}^a=r_e>0$.
 \end{proof}
 
 \begin{lemma}[Perron--Frobenius dimension as the unique positive homomorphism]%
@@ -1691,24 +1462,13 @@ fusion ring.
     unique unital ring homomorphism $\Z^{(I)}\to\R$ taking strictly positive
     values on every distinguished basis label.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_fusion_ring_regular,lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,lem:mposym_pf_dimension_positive}
-    Evaluating the regular-element relation of
-    Lemma~\ref{thm:mposym_fusion_ring_regular} at $a=c=e$ gives
-    $r_e=d_er_e$, hence $d_e=1$ since $r_e>0$. Computing
-    $\sum_{x,z}r_xN_{bx}^zN_{az}^e$ first by applying the regular-element
-    relation twice gives $d_ad_br_e$, and first by associativity
-    $\sum_zN_{bx}^zN_{az}^e=\sum_cN_{ab}^cN_{cx}^e$ gives
-    $\bigl(\sum_cN_{ab}^cd_c\bigr)r_e$; cancelling $r_e>0$ shows that
-    $a\mapsto d_a$ is a real fusion character, extending to
-    $d\colon\Z^{(I)}\to\R$ by Lemma~\ref{lem:mposym_based_ring_universal}.
-    Invariance under $*$ follows from $d_{a^*}=d_a$
-    (Lemma~\ref{lem:mposym_fusion_ring_frobenius}). Conversely, any ring
-    homomorphism $\phi\colon\Z^{(I)}\to\R$ positive on every $[a]$ restricts
-    to a positive real fusion character, hence satisfies $\phi([a])=d_a$ by
-    Lemma~\ref{lem:mposym_pf_dimension_positive} and coincides with $d$ by
-    Lemma~\ref{lem:mposym_based_ring_universal}.
+    Lemma~\ref{thm:mposym_fusion_ring_regular} at $a=c=e$ gives $r_e=d_er_e$, so $d_e=1$. Used twice, it gives
+    $\sum_{x,z}r_xN_{bx}^zN_{az}^e=d_ad_br_e$, while by $\sum_zN_{bx}^zN_{az}^e=\sum_cN_{ab}^cN_{cx}^e$ the same sum is
+    $\bigl(\sum_cN_{ab}^cd_c\bigr)r_e$. So $a\mapsto d_a$ is a character and extends by
+    Lemma~\ref{lem:mposym_based_ring_universal}; $d_{a^*}=d_a$ by Lemma~\ref{lem:mposym_fusion_ring_frobenius}. If a homomorphism
+    $\phi$ is positive on every $[a]$, then $\phi([a])=d_a$ by Lemma~\ref{lem:mposym_pf_dimension_positive}.
 \end{proof}
 
 \begin{lemma}[A positive common eigenvector of a nonnegative integer representation]%
@@ -1736,22 +1496,13 @@ fusion ring.
     % Source anchor: arXiv:2203.12563, lines 1801--1803.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_fusion_ring_regular,lem:mposym_pf_dimension_positive,lem:mposym_based_ring_universal}
-    Let $r$ be as in Lemma~\ref{thm:mposym_fusion_ring_regular} and
-    $S=\sum_br_bM_b$. By (\ref{eq:mpo_nimrep}),
-    $M_bM_a=\sum_cN_{ab}^cM_c$, so
-    $SM_a=\sum_c\left(\sum_br_bN_{ab}^c\right)M_c=d_aS$. The column sums
-    $v_y=\sum_xS_{xy}$ therefore satisfy (\ref{eq:mposym_nimrep_eigenvector}),
-    and $v_y\geq r_eM_{e,y}^y=r_e>0$. A positive left eigenvector of the
-    nonnegative matrix $M_a$ has the spectral radius as its eigenvalue, by
-    the argument of Lemma~\ref{lem:mposym_pf_dimension_positive}. For a
-    matrix homomorphism $\rho$ with nonnegative basis entries, extracting the
-    transposed multiplicities via Lemma~\ref{lem:mposym_based_ring_universal}
-    turns (\ref{eq:mposym_nimrep_eigenvector}) into $\rho([a])v=d_av$, which
-    extends linearly to every $u=\sum_a u_a[a]$, and transposition preserves
-    the spectral radius of $\rho([a])$.
+    Let $r$ be as in Lemma~\ref{thm:mposym_fusion_ring_regular} and $S=\sum_br_bM_b$. By (\ref{eq:mpo_nimrep})
+    $M_bM_a=\sum_cN_{ab}^cM_c$, so $SM_a=\sum_c\left(\sum_br_bN_{ab}^c\right)M_c=d_aS$. The column sums $v_y=\sum_xS_{xy}$
+    satisfy (\ref{eq:mposym_nimrep_eigenvector}), and $v_y\geq r_eM_{e,y}^y=r_e>0$. So $d_a$ is the spectral radius, as in
+    Lemma~\ref{lem:mposym_pf_dimension_positive}. With the transposed multiplicities of
+    Lemma~\ref{lem:mposym_based_ring_universal}, (\ref{eq:mposym_nimrep_eigenvector}) is $\rho([a])v=d_av$.
 \end{proof}
 
 \begin{lemma}[Positive symmetric boundary state]%
@@ -1759,8 +1510,8 @@ fusion ring.
     \lean{MPOTensor.IsMPOSymmetricFamily.mpo_mulVec_sum_eq_smul,
         MPOTensor.exists_pos_symmetric_boundary_state}
     \leanok
-    \uses{def:normal,def:mpo_symmetric_family,def:mposym_fusion_ring,def:mposym_pf_dimension}
-    Let $(A_x)_{x\in K}$, with $K$ nonempty, be normal tensors of positive bond dimension whose
+    \uses{def:irreducible_action,def:mpo_symmetric_family,def:mposym_fusion_ring,def:mposym_pf_dimension}
+    Let $(A_x)_{x\in K}$, with $K$ nonempty, be irreducible tensors with a nonzero letter whose
     periodic vectors are linearly independent at some length $N_0\geq1$,
     symmetric under a fusion algebra whose structure constants form a fusion
     ring with unit $e$, and suppose $M_{e,x}^y=\delta_{xy}$. Then there are
@@ -1781,11 +1532,16 @@ fusion ring.
     \leanok
     \uses{thm:mpo_symmetric_nimrep,thm:mposym_nimrep_pos_eigenvector}
     By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients $M_{a,x}^y$
-    form a nonnegative integer representation. Take $v$ from
-    Lemma~\ref{thm:mposym_nimrep_pos_eigenvector}. Then
-    $O_a^{(N)}\ket{\psi^{(N)}}=\sum_xv_x\sum_yM_{a,x}^y\ket{V^{(N)}(A_y)}
-        =\sum_y\left(\sum_xv_xM_{a,x}^y\right)\ket{V^{(N)}(A_y)}
-        =d_a\ket{\psi^{(N)}}$. Since the periodic vectors are linearly independent at length $N_0$ and $v\neq0$, $\ket{\psi^{(N_0)}}\neq0$.
+    form a nonnegative integer representation. With $v$ from
+    Lemma~\ref{thm:mposym_nimrep_pos_eigenvector},
+        \begin{tnmath}
+            \begin{align*}
+                O_a^{(N)}\ket{\psi^{(N)}} & = \sum_xv_x\, \tn[trace]{ T_a & \cdots & T_a \\ A_x & \cdots & A_x }
+                = \sum_y\Bigl(\sum_xv_xM_{a,x}^y\Bigr) \tn[trace]{ A_y & \cdots & A_y } \\
+                 & = d_a\sum_yv_y\, \tn[trace]{ A_y & \cdots & A_y } = d_a\ket{\psi^{(N)}}.
+            \end{align*}
+        \end{tnmath}
+    Since the periodic vectors are linearly independent at length $N_0$ and $v\neq0$, $\ket{\psi^{(N_0)}}\neq0$.
 \end{proof}
 
 \begin{example}[The Fibonacci boundary state]%
@@ -1823,77 +1579,27 @@ fusion ring.
     The fusion rule (\ref{eq:mpo_fusion_algebra}) is an identity of periodic
     operators. Its local form, the \emph{zipper condition}, asks for maps
     $X_{ab,\mu}^c\colon\C^{\chi_c}\to\C^{\chi_a}\otimes\C^{\chi_b}$ and left
-    inverses $X_{ab,\mu}^{c+}$, for $\mu=1,\ldots,N_{ab}^c$, with
-    $X_{ab,\nu}^{d+}X_{ab,\mu}^c=\delta_{cd}\delta_{\mu\nu}\Id_{\chi_c}$ and
-    \begin{align}
-        (T_aT_b)^{ik}X_{ab,\mu}^c    & =X_{ab,\mu}^c\,T_c^{ik},
-        \notag                                                    \\
-        X_{ab,\mu}^{c+}(T_aT_b)^{ik} & =T_c^{ik}\,X_{ab,\mu}^{c+}
-        \label{eq:mposym_zipper}
-    \end{align}
-    for all physical indices $i,k$ \cite{Bultinck2017Anyons}.
-
-    \begin{center}
-        % Formula: (\ref{eq:mposym_zipper}); left pair
-        % (T_aT_b)^{ik}X_{ab,\mu}^c=X_{ab,\mu}^cT_c^{ik}, right pair
-        % X_{ab,\mu}^{c+}(T_aT_b)^{ik}=T_c^{ik}X_{ab,\mu}^{c+}.
-        % Ink-to-index map: T_a above T_b is the stacked tensor with physical
-        % legs i (output) and k (input); the tall box X_{ab,\mu}^c has its two
-        % product-bond legs on the west and its one bond leg of T_c on the east,
-        % and X_{ab,\mu}^{c+} the reverse.
-        % Contraction set: the vertical middle index of the stacked tensor and
-        % the bonds between the stacked tensor or T_c and the fusion map.
-        % Boundary signature: left pair (virtual-west=2 | virtual-east=1 |
-        % physical-up=1 | physical-down=1); right pair (virtual-west=1 |
-        % virtual-east=2 | physical-up=1 | physical-down=1); both sides of each
-        % pair agree.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=2, west=open]
-            \tn[at=(1,1), skin=mpo, ports={90:physical:$i$, 270:physical}]{T_a}
-            \tn[at=(2,1), skin=mpo, ports={90:physical, 270:physical:$k$}]{T_b}
-            \tnfuse[at=(1,2), name=X, skin=pill]{X_{ab,\mu}^c}
-            \tnwire{X.0}{open e}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={op,op}, cols=2, bonds=none]
-            \tnfuse[at=(1,1), name=X, skin=pill]{X_{ab,\mu}^c}
-            \tn[at=(1,2), skin=mpo, name=T,
-                ports={90:physical:$i$, 270:physical:$k$, 180:virtual, 0:virtual}]{T_c}
-            \tn[at=(2,2), skin=none]{}
-            \tnwire{open w}{X.180@1}
-            \tnwire{open w}{X.180@2}
-            \tnwire{X.0}{T.180}
-            \tnwire{T.0}{open e}
-        \end{tenkz}
-        \qquad\qquad
-        \begin{tenkz}[rows={op,op}, cols=2, east=open]
-            \tnfuse[at=(1,1), name=Y, skin=pill]{X_{ab,\mu}^{c+}}
-            \tn[at=(1,2), skin=mpo, ports={90:physical:$i$, 270:physical}]{T_a}
-            \tn[at=(2,2), skin=mpo, ports={90:physical, 270:physical:$k$}]{T_b}
-            \tnwire{open w}{Y.180}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={op,op}, cols=2, bonds=none]
-            \tn[at=(1,1), skin=mpo, name=T,
-                ports={90:physical:$i$, 270:physical:$k$, 180:virtual, 0:virtual}]{T_c}
-            \tn[at=(2,1), skin=none]{}
-            \tnfuse[at=(1,2), name=Y, skin=pill]{X_{ab,\mu}^{c+}}
-            \tnwire{open w}{T.180}
-            \tnwire{T.0}{Y.180}
-            \tnwire{Y.0@1}{open e}
-            \tnwire{Y.0@2}{open e}
-        \end{tenkz}
-    \end{center}
-
-    A fusion tensor can then be slid through the product of two operators
-    one site at a time. When these zipper identities, which appear as
+    inverses $X_{ab,\mu}^{c+}$, for $\mu=1,\ldots,N_{ab}^c$, that
+    satisfy~\cite{Bultinck2017Anyons}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ T_a & X_{ab,\mu}^c \\ T_b & } = \tn{ X_{ab,\mu}^c & T_c : mid \\ & }, \qquad
+            \tn{ X_{ab,\mu}^{c+} & T_a \\ & T_b } = \tn{ T_c : mid & X_{ab,\mu}^{c+} \\ & }, \\
+            \tn[bond[orange]]{ X_{ab,\nu}^{d+} & X_{ab,\mu}^c \\ & } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - : orange }.
+        \end{gather*}
+    \end{tnmath}
+    A fusion tensor then slides through the product of two operators one site at a time,
+    \begin{tnmath}
+        \[ \tn{ T_a & T_a & T_a & X_{ab,\mu}^c \\ T_b & T_b & T_b & } = \tn{ X_{ab,\mu}^c & T_c : mid & T_c : mid & T_c : mid \\ & & & }. \]
+    \end{tnmath}
+    When these zipper identities, which appear as
     (\ref{eq:rfp_zipper_synthesis}) and (\ref{eq:rfp_zipper_analysis}) in
-    Definition~\ref{def:mpdo_complete_zipper_fusion_family}, are accompanied
-    by the completeness relation
-    $(T_aT_b)^{ik}=\sum_{c,\mu}X_{ab,\mu}^cT_c^{ik}X_{ab,\mu}^{c+}$ of
-    Definition~\ref{def:mpdo_complete_zipper_fusion_family}, closing the
-    chain yields (\ref{eq:mpo_fusion_algebra}) at every length. Pictorially,
-    sliding a fusion tensor across a region of a two-dimensional tensor
+    Definition~\ref{def:mpdo_complete_zipper_fusion_family}, are accompanied by its completeness relation
+    \begin{tnmath}
+        \[ \tn{ T_a \\ T_b } = \sum_{c,\mu}\, \tn{ X_{ab,\mu}^c & T_c : mid & X_{ab,\mu}^{c+} \\ & & }, \]
+    \end{tnmath}
+    closing the chain yields (\ref{eq:mpo_fusion_algebra}) at every length.
+    Sliding a fusion tensor across a region of a two-dimensional tensor
     network gives the \emph{pulling-through} condition of topologically
     ordered projected entangled pair states
     \cite{Bultinck2017Anyons,Cirac2021Matrix}.

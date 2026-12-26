@@ -5,26 +5,35 @@
 \subsection{Exact action on the mixed interpolation}
 \label{sec:mpo_mixed_action}
 
+\begin{tntensors}
+    \tndeclare{A,A_p,A(\gamma)}{mps, gray}
+    \tndeclare{T_p,T_{\mathrm{mix}},T}{mpo, orange, bond[orange]}
+    \tndeclare{V_{p,\mu},V_\mu}{split, violet}
+    \tndeclare{W_{p,\mu},W_{p,\nu},W_\mu,W_\nu}{fuse, violet}
+    \tntype{cross}{up, down, left|right}[violet, bond[orange]]                 % W or V with the state legs up and down
+    \tnvar{\mu,\nu}
+    \tndeclare{H,H_\gamma}{matrix, yellow}
+    \tndeclare{X,Y,Z(X{,}Y)}{matrix, red}
+\end{tntensors}
 Let $E_p=\C^{D_p}$ and $K_p=\C^{\chi_p}$ for $p\in\{0,1\}$,
-with arbitrary nonnegative dimensions. All indices refer to standard
-bases numbered from zero. Set $E=E_0\oplus E_1$,
+with arbitrary nonnegative dimensions. Set $E=E_0\oplus E_1$,
 $K=K_0\oplus K_1$, and $D=D_0+D_1$.
 Take tensors $A_p$ with physical space $E_p\otimes E_p$ and bond
 space $E_p$, and operator tensors $T_p$ with the same physical space
 and bond space $K_p$. Fix a common multiplicity $m\geq0$ and maps
 $V_{p,\mu}:K_p\otimes E_p\to E_p$ and
 $W_{p,\mu}:E_p\to K_p\otimes E_p$, indexed by $0\leq\mu<m$.
-The hypotheses on their action are exactly
-\begin{align}
-    V_{p,\mu}W_{p,\nu} & =\delta_{\mu\nu}\Id_{E_p},
-    \label{eq:mpo_mix_action_retract}                                   \\
-    (T_p\cdot A_p)^{rs}
-                       & =\sum_{\mu=0}^{m-1}W_{p,\mu}A_p^{rs}V_{p,\mu}.
-    \label{eq:mpo_mix_action_input}
-\end{align}
-Here $(T\cdot A)^x=\sum_y T^{xy}\otimes A^y$, with the
-operator bond first. The maps are biorthogonal analysis and synthesis;
-no adjoint relation between them is assumed. As in
+The hypotheses on their action are
+\begin{tnmath}
+    \begin{gather}
+        \tn{ V_{p,\mu} & W_{p,\nu} : left_1[orange] \\ & } = \delta_{\mu\nu}\, \tn{ - },
+        \label{eq:mpo_mix_action_retract} \\
+        \tn{ T_p : up=rs \\ A_p } = \sum_{\mu=0}^{m-1}\, \tn{ W_{p,\mu} : left_1[orange] & A_p : mid, up=rs & V_{p,\mu} : right_1[orange] \\ & & }.
+        \label{eq:mpo_mix_action_input}
+    \end{gather}
+\end{tnmath}
+The left side is $(T\cdot A)^x=\sum_y T^{xy}\otimes A^y$, with the
+operator bond first. No adjoint relation between $V$ and $W$ is assumed. As in
 Definition~\ref{def:mpo_mixed_endpoint_tensor} (without an injectivity
 assumption), the mixed tensor is $A^{rs}(\gamma)=A^{rs}H_\gamma$, where
 $H_\gamma=(1-\gamma)\Id_{E_0}\oplus\gamma\Id_{E_1}$ and $A^{rs}$ is
@@ -43,12 +52,8 @@ unit $|r\rangle\langle s|$ when their sectors differ.
     \leanok
     Define $V_\mu:K\otimes E\to E$ and $W_\mu:E\to K\otimes E$
     by the corresponding maps $V_{p,\mu},W_{p,\mu}$ on
-    $K_p\otimes E_p$ and $E_p$. All other entries vanish.
-    In particular, $V_\mu$ annihilates $K_0\otimes E_1$ and
-    $K_1\otimes E_0$, and $W_\mu$ has zero components in these spaces.
-    The physical coordinate order is $(r,s)$, and the acted bond order
-    is $(\alpha,i)$, with $\alpha\in K$ and $i\in E$; each direct sum
-    is ordered with sector zero before sector one.
+    $K_p\otimes E_p$ and $E_p$. All other entries, those on
+    $K_0\otimes E_1$ and $K_1\otimes E_0$, vanish.
 \end{definition}
 
 \begin{definition}[Fixed mixed operator tensor]
@@ -58,54 +63,22 @@ unit $|r\rangle\langle s|$ when their sectors differ.
         MPSTensor.MPOSymmetry.mixedEndpointMPO_physicalEquiv}
     \leanok
     \uses{def:mpo_mixed_action_maps}
-    Define $T_{\mathrm{mix}}$, independently of $\gamma$, as follows.
-    For $r,k\in E_p$, $s,l\in E_q$, $\alpha\in K_p$, and
-    $\beta\in K_q$, its entries are
-    \begin{align}
-        (T_{\mathrm{mix}}^{(r,s),(k,l)})_{\alpha\beta}
-         & =\begin{cases}
-                (T_p^{(r,s),(k,l)})_{\alpha\beta}, & p=q,    \\
-                \displaystyle\sum_{\mu=0}^{m-1}
-                (W_{p,\mu})_{(\alpha,k),r}
-                (V_{q,\mu})_{s,(\beta,l)},         & p\ne q.
-            \end{cases}
-        \label{eq:mpo_mix_action_cross}
-    \end{align}
+    Define $T_{\mathrm{mix}}$, independently of $\gamma$, by the entries
+    $(T_p^{(r,s),(k,l)})_{\alpha\beta}$ for $r,k,s,l\in E_p$ and
+    $\alpha,\beta\in K_p$, and for $r,k\in E_p$, $s,l\in E_q$,
+    $\alpha\in K_p$, $\beta\in K_q$ with $p\ne q$ by
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ T_{\mathrm{mix}} : block, wide=2, left[orange]=\alpha, right[orange]=\beta, up*2={r,s}, down*2={k,l} & }
+            = \sum_{\mu=0}^{m-1}\, \tn{ W_{p,\mu} : cross, left=\alpha, up=r, down=k & V_{q,\mu} : cross, right=\beta, up=s, down=l }
+            = \sum_{\mu=0}^{m-1}(W_{p,\mu})_{(\alpha,k),r}(V_{q,\mu})_{s,(\beta,l)}.
+            \label{eq:mpo_mix_action_cross}
+        \end{equation}
+    \end{tnmath}
     Every entry with unmatched physical or operator-bond sectors is
-    zero; following the mixed operator construction of
-    \cite[Section~5]{GarreRubio2023MPOSym}, every multiplicity
-    contraction is displayed explicitly.
+    zero. This is the mixed operator of
+    \cite[Section~5]{GarreRubio2023MPOSym}.
 \end{definition}
-
-For $p\ne q$, the single internal wire in the right-hand diagram sums
-$\mu$. Matrix row indices are on the left of the displayed products;
-$W_{p,\mu}$ has row $(\alpha,k)$ and column $r$, whereas
-$V_{q,\mu}$ has row $s$ and column $(\beta,l)$.
-% TENKZ-MIXED-ACTION-CROSS-BEGIN
-% Formula: Tmix[(r,s),(k,l)](alpha,beta)
-% = sum_mu Wp[mu]((alpha,k),r) Vq[mu](s,(beta,l)), p != q.
-% Boundary: alpha west, beta east; r,s north; k,l south.
-% Contraction: multiplicity mu only. No conjugation or normalization.
-\tenkzkernel
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=cross, skin=box, wide=2,
-            ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    90@1:physical:$r$, 90@2:physical:$s$,
-                    270@1:physical:$k$, 270@2:physical:$l$}]{T_{\mathrm{mix}}^{pq}}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=syn, skin=box,
-            ports={180:virtual:$\alpha$, 0:virtual,
-                    90:physical:$r$, 270:physical:$k$}]{W_p}
-        \tn[at=(1,2), name=ana, skin=box,
-            ports={180:virtual, 0:virtual:$\beta$,
-                    90:physical:$s$, 270:physical:$l$}]{V_q}
-        \tnwire{syn.0}{ana.180}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-ACTION-CROSS-END
 
 \begin{lemma}[Biorthogonality and commutation of the bond weight]
     \label{thm:mpo_mixed_action_weight}
@@ -122,27 +95,22 @@ $V_{q,\mu}$ has row $s$ and column $(\beta,l)$.
         (V_{1,\mu}W_{1,\nu})$. Consequently
     $V_\mu W_\nu=\delta_{\mu\nu}\Id_E$ under that hypothesis.
     For every real $\gamma$,
-    \begin{align}
-        V_\mu(\Id_K\otimes H_\gamma) & =H_\gamma V_\mu.
-        \label{eq:mpo_mix_action_weight}
-    \end{align}
-    More generally, for any tensor $B$, operator tensor $T$, and
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V_\mu & - : orange \\ & H_\gamma } = \tn{ H_\gamma : mid & V_\mu : right_1[orange] \\ & }.
+            \label{eq:mpo_mix_action_weight}
+        \end{equation}
+    \end{tnmath}
+    For any tensor $B$, operator tensor $T$, and
     square matrix $H$ on the bond of $B$,
     $(T\cdot(BH))^x=(T\cdot B)^x(\Id\otimes H)$.
-    If $H$ is diagonal with entries $h_i$, its lifted weight is diagonal
-    with entry $h_i$ at the acted coordinate $(\alpha,i)$.
+    If $H$ is diagonal with entries $h_i$, then $\Id\otimes H$ is diagonal
+    with entry $h_i$ at $(\alpha,i)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expanding each product over the four spaces $K_p\otimes E_q$ leaves
-    only the matching spaces $p=q$, giving the two diagonal
-    products. On the support of $V_\mu$, its row and state-bond column
-    belong to the same sector, so both sides of
-    (\ref{eq:mpo_mix_action_weight}) multiply its entry by the same
-    scalar, either $1-\gamma$ or $\gamma$. Distributing the
-    physical-index sum and using
-    $(T^{xy}\otimes B^y)(\Id\otimes H)=T^{xy}\otimes(B^yH)$ gives the
-    general bond-weight identity.
+\begin{proof}\leanok
+    Only $K_p\otimes E_q$ with $p=q$ contributes. On the support of $V_\mu$ its row and state-bond column belong to
+    one sector, so both sides of (\ref{eq:mpo_mix_action_weight}) multiply by $1-\gamma$ or by $\gamma$. Last,
+    $(T^{xy}\otimes B^y)(\Id\otimes H)=T^{xy}\otimes(B^yH)$.
 \end{proof}
 
 \begin{lemma}[Exact mixed action for every real parameter]
@@ -156,75 +124,23 @@ $V_{q,\mu}$ has row $s$ and column $(\beta,l)$.
     (\ref{eq:mpo_mix_action_input}), the constructed operator acts on
     the mixed interpolation by an exact biorthogonal decomposition
     into $m$ copies of that same tensor. For every $\gamma\in\R$,
-    \begin{align}
-        (T_{\mathrm{mix}}\cdot A(\gamma))^{rs}
-                    & =\sum_{\mu=0}^{m-1}W_\mu A^{rs}(\gamma)V_\mu,
-        \label{eq:mpo_mix_action_exact}                             \\
-        V_\mu W_\nu & =\delta_{\mu\nu}\Id_E.
-        \notag
-    \end{align}
-    In particular this holds at $\gamma=0,1$. No injectivity,
-    nonzero-weight, or identity $\sum_\mu W_\mu V_\mu=\Id_{K\otimes E}$
-    is required.
+    \begin{tnmath}
+        \[ \tn{ T_{\mathrm{mix}} : up=rs \\ A(\gamma) } = \sum_{\mu=0}^{m-1}\, \tn{ W_\mu : left_1[orange] & A(\gamma) : mid, up=rs & V_\mu : right_1[orange] \\ & & }, \qquad
+            \tn{ V_\mu & W_\nu : left_1[orange] \\ & } = \delta_{\mu\nu}\, \tn{ - }. \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_action_weight}
-    With the weight $H_\gamma$ omitted, one coefficient of the
-    action expands as $\sum_{k,l}(T_{\mathrm{mix}}^{(r,s),(k,l)})_{\alpha\beta}
-        A^{kl}_{ij}$. When all physical indices lie in one sector,
-    (\ref{eq:mpo_mix_action_input}) applies; when $r,s$ lie in different sectors,
-    $A^{kl}_{ij}=\delta_{ki}\delta_{lj}$, and
-    (\ref{eq:mpo_mix_action_cross}) gives
-    $\sum_\mu(W_\mu)_{(\alpha,i),r}(V_\mu)_{s,(\beta,j)}$.
-    All unmatched cases vanish on both sides, so
-    $(T_{\mathrm{mix}}\cdot A)^{rs}=\sum_\mu W_\mu A^{rs}V_\mu$.
-    Multiplying on the right by $\Id_K\otimes H_\gamma$ and applying
-    (\ref{eq:mpo_mix_action_weight}) gives
-    \begin{align}
-        (T_{\mathrm{mix}}\cdot A(\gamma))^{rs}
-         & =\sum_\mu W_\mu A^{rs}V_\mu(\Id_K\otimes H_\gamma)
-        =\sum_\mu W_\mu A^{rs}H_\gamma V_\mu.\notag
-    \end{align}
-    The same theorem gives the biorthogonality. No inverse of
-    $H_\gamma$ occurs.
+    Without weight, $(T_{\mathrm{mix}}\cdot A)^{rs}=\sum_\mu W_\mu A^{rs}V_\mu$: for $r,s$ in one sector by
+    (\ref{eq:mpo_mix_action_input}); in different ones $A^{kl}_{ij}=\delta_{ki}\delta_{lj}$, and both sides are
+    $\sum_\mu(W_\mu)_{(\alpha,i),r}(V_\mu)_{s,(\beta,j)}$ by (\ref{eq:mpo_mix_action_cross}). With it,
+    \begin{tnmath}
+        \[ \tn{ T_{\mathrm{mix}} & - : orange \\ A & H_\gamma }
+            = \sum_\mu\, \tn{ W_\mu : left_1[orange] & A : mid & V_\mu & - : orange \\ & & & H_\gamma }
+            \by{\eqref{eq:mpo_mix_action_weight}} \sum_\mu\, \tn{ W_\mu : left_1[orange] & A : mid & H_\gamma : mid & V_\mu : right_1[orange] \\ & & & }. \]
+    \end{tnmath}
+    Use Lemma~\ref{thm:mpo_mixed_action_weight}.
 \end{proof}
-
-In the next diagram $\rho=(r,s)$ is the outgoing physical pair.
-The vertical contraction in the left-hand diagram sums the incoming
-physical pair $(k,l)$. On the right, the two internal bonds are the row and
-column of $A(\gamma)$, and the displayed sum is over the common
-multiplicity. There is no scalar normalization in the local identity.
-% TENKZ-MIXED-ACTION-LOCAL-BEGIN
-% Formula: sum_(k,l) Tmix[(r,s),(k,l)](alpha,beta) A(gamma)[k,l](i,j)
-% = sum_mu,u,v Wmu((alpha,i),u) A(gamma)[r,s](u,v) Vmu(v,(beta,j)).
-% Boundary: alpha,i west; beta,j east; (r,s) north.
-% No adjoint or inverse weight. MPO-first acted coordinates on both sides.
-\tenkzkernel
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=op, skin=box, size=l,
-            ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    90:physical:$\rho$, 270:physical}]{T_{\mathrm{mix}}}
-        \tn[at=(2,1), name=state, skin=box, size=l,
-            ports={180:virtual:$i$, 0:virtual:$j$, 90:physical}]{A(\gamma)}
-        \tnwire{op.270}{state.90}
-    \end{tenkz}
-    $=\displaystyle\sum_{\mu=0}^{m-1}$
-    \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=left, skin=box, size=l, wires=2,
-            ports={180@1:virtual:$\alpha$, 180@2:virtual:$i$,
-                    0:virtual}]{W_\mu}
-        \tn[at=(1,2), name=middle, skin=box, size=l, wires=2,
-            ports={180:virtual, 0:virtual, 90:physical:$\rho$}]{A(\gamma)}
-        \tn[at=(1,3), name=right, skin=box, size=l, wires=2,
-            ports={180:virtual, 0@1:virtual:$\beta$,
-                    0@2:virtual:$j$}]{V_\mu}
-        \tnwire{left.0}{middle.180}
-        \tnwire{middle.0}{right.180}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-ACTION-LOCAL-END
 
 \begin{lemma}[Length-independent boundary compatibility]
     \label{thm:mpo_mixed_action_boundary}
@@ -234,25 +150,25 @@ multiplicity. There is no scalar normalization in the local identity.
     Under (\ref{eq:mpo_mix_action_retract}) and
     (\ref{eq:mpo_mix_action_input}), fix arbitrary boundaries
     $X\in\End(K)$ and $Y\in\End(E)$. The single boundary
-    \begin{align}
-        Z(X,Y) & =\sum_{\mu=0}^{m-1}V_\mu(X\otimes Y)W_\mu
-        \label{eq:mpo_mix_action_boundary}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ Z(X{,}Y) } = \sum_{\mu=0}^{m-1}\, \tn{ V_\mu & X & W_\mu \\ & Y & }
+            \label{eq:mpo_mix_action_boundary}
+        \end{equation}
+    \end{tnmath}
     satisfies $O^N_{T_{\mathrm{mix}},X}\psi^N_{A(\gamma),Y}
         =\psi^N_{A(\gamma),Z(X,Y)}$ for every real $\gamma$ and every
-    $N>0$. In particular, the output boundary is independent of both
-    the positive chain length and the interpolation parameter.
+    $N>0$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_mixed_action_exact,thm:glm_boundary_closedness_of_decomposition}
-    In a nonempty product, each adjacent pair $V_\mu W_\nu$ removes
-    unequal multiplicities. Hence
-    $(T_{\mathrm{mix}}\cdot A(\gamma))^w
-        =\sum_\mu W_\mu A(\gamma)^wV_\mu$ for $|w|>0$.
-    Moving $V_\mu$ through the trace with boundary $X\otimes Y$
-    and combining the resulting terms by linearity in the state boundary
-    gives (\ref{eq:mpo_mix_action_boundary}).
+    Between neighbouring sites $V_\mu W_\nu=\delta_{\mu\nu}\Id$, so for $N>0$
+        \begin{tnmath}
+            \[ \tn[trace]{ X & T_{\mathrm{mix}} & \cdots & T_{\mathrm{mix}} \\ Y & A(\gamma) & \cdots & A(\gamma) }
+                = \sum_\mu\, \tn[trace]{ V_\mu & X & W_\mu & A(\gamma) : mid & \cdots : mid & A(\gamma) : mid \\ & Y & & & & }, \]
+        \end{tnmath}
+        with the boundary (\ref{eq:mpo_mix_action_boundary}).
 \end{proof}
 
 \begin{lemma}[Periodic action with the common multiplicity]
@@ -268,22 +184,14 @@ multiplicity. There is no scalar normalization in the local identity.
          & =m\ket{V^{(N)}(A(\gamma))}.
         \label{eq:mpo_mix_action_periodic}
     \end{align}
-    The vector is allowed to be zero; if it is nonzero, its eigenvalue
-    is $m$. In particular, a multiplicity-one action fixes it.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_mixed_action_exact,thm:glm_boundary_decomposition}
-    Applying the boundary trace identity to a nonempty word with identity
-    boundary makes each resulting boundary $V_\mu W_\mu=\Id_E$, so the $m$
-    summands have the same trace, giving the coefficient of
-    (\ref{eq:mpo_mix_action_periodic}) for every physical configuration.
+    With the boundaries $X=\Id$, $Y=\Id$ the output boundary is
+    $\sum_\mu V_\mu W_\mu=m\Id_E$, which is (\ref{eq:mpo_mix_action_periodic}).
 \end{proof}
 
 At length zero the acted trace is taken over $K\otimes E$;
 biorthogonality alone does not identify it with $m$ copies of the trace
-on $E$. The positive-length restriction therefore remains essential.
-Fusion closure of a family of mixed operators, a common gauge for its
-$L$-symbols and $F$-symbols, closure under physical adjoints,
-Hamiltonian symmetry, and symmetric-phase classification are separate
-assertions. None is a premise of the exact action proved here.
+on $E$, so $N>0$ is needed.

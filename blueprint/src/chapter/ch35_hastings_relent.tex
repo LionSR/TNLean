@@ -4,15 +4,13 @@
 % Hastings, arXiv:0705.2024v4, law16.tex, lines 234--242 (eq. relent),
 % 413--503 (its proof), and 916--925 (note added, route 1).
 
-The doubling step of \cite{Hastings2007AreaLaw} rests on a lower bound for the
-mutual information $I(A:B)=S(A)+S(B)-S(A\cup B)$ of the two intervals of $l$
-sites beside a cut $c$. The approximate factorization of the ground-state
-projector $P_0=|\Omega\rangle\langle\Omega|$ in
-\cite[Lemma~1]{Hastings2007AreaLaw} yields the effect $E=O_B^\dagger O_B$
-(note added, route~1) with large expectation $\operatorname{tr}(P_0 E)$ and
-small product-marginal expectation $\operatorname{tr}(\sigma E)$, so relative
-entropy monotonicity bounds $I(A:B)$ from below, with constants $2C_1$ and
-$C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
+The doubling step of \cite{Hastings2007AreaLaw} needs a lower bound for the
+mutual information $S(A)+S(B)-S(A\cup B)$ of the two intervals of $l$ sites
+beside a cut $c$. The effect $E=O_B^\dagger O_B$ of the approximate
+factorization of \cite[Lemma~1]{Hastings2007AreaLaw} (note added, route~1) has
+large expectation in $P_0=|\Omega\rangle\langle\Omega|$ and small expectation in
+the product of the marginals, and relative entropy is monotone. The constants
+$2C_1$ and $C_2=7$ are those of~\cite{gap:hastings07_relent_constants}.
 
 \begin{lemma}[The entropy gain from the factorization, stage form]
     \label{thm:hastings_relent_projector}
@@ -44,11 +42,9 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:chain_entropy_inequalities}
-    By subadditivity (Lemma~\ref{lem:chain_entropy_inequalities}),
-    $S(A)+S(B)-S(A\cup B)\ge0$, which gives~(\ref{eq:hastings_relent}) when
-    $\epsilon'>1/68$ since the right-hand side is negative. Assume
-    $\epsilon'\le1/68$ and set $E=O_B^\dagger O_B$ and $Z=O_LO_R$. From
-    (\ref{eq:hastings_relent_hyp}),
+    By subadditivity (Lemma~\ref{lem:chain_entropy_inequalities}) the left side is nonnegative, while the right side
+    is negative for $\epsilon'>1/68$. Let $\epsilon'\le1/68$, $E=O_B^\dagger O_B$ and $Z=O_LO_R$. By
+    (\ref{eq:hastings_relent_hyp})
     \begin{align}
         \operatorname{tr}(P_0 E)=\|O_B\Omega\|^2\ge(1-2\epsilon)^2\ge1-2\epsilon',
         \qquad
@@ -56,22 +52,18 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
         \operatorname{tr}(\sigma Z)\ge1-2\epsilon^2,
         \notag
     \end{align}
-    and Cauchy--Schwarz for $\sigma$ yields
-    $x=\operatorname{tr}(\sigma E)\le36\epsilon'\le36/68$. Since $E$ is
-    supported on $A\cup B$, $\operatorname{tr}(P_0 E)=\operatorname{tr}(\rho_{A\cup B}E)$
-    and $x=\operatorname{tr}((\rho_A\otimes\rho_B)E)$, with $x>0$ because
-    $\operatorname{supp}\rho_{A\cup B}\subseteq\operatorname{supp}\rho_A\otimes\operatorname{supp}\rho_B$
-    and $\operatorname{tr}(\rho_{A\cup B}E)>0$. Monotonicity of relative
-    entropy under $\{E,1-E\}$ and of the binary relative entropy $D_2(p\Vert q)$
-    then gives
+    and Cauchy--Schwarz for $\sigma$ gives $x=\operatorname{tr}(\sigma E)\le36\epsilon'\le36/68$. As $E$ acts on
+    $A\cup B$, $\operatorname{tr}(P_0 E)=\operatorname{tr}(\rho_{A\cup B}E)>0$ and
+    $x=\operatorname{tr}((\rho_A\otimes\rho_B)E)$, with $x>0$ by
+    $\operatorname{supp}\rho_{A\cup B}\subseteq\operatorname{supp}\rho_A\otimes\operatorname{supp}\rho_B$.
+    Monotonicity of relative entropy under $\{E,1-E\}$ and of the binary $D_2(p\Vert q)$ gives
     \begin{align}
         S(A)+S(B)-S(A\cup B)
         \ge D_2\bigl(\operatorname{tr}(P_0 E)\,\big\Vert\,x\bigr)
         \ge D_2(1-2\epsilon'\Vert 36\epsilon')
-        \ge\bigl((1-2\epsilon')\ln(1/\epsilon')-5\bigr)-1,
+        \ge\bigl((1-2\epsilon')\ln(1/\epsilon')-5\bigr)-1.
         \notag
     \end{align}
-    which simplifies to~(\ref{eq:hastings_relent}).
 \end{proof}
 
 \begin{lemma}[The entropy gain across a cut of large entropy, stage form]
@@ -100,19 +92,16 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_relent_projector,thm:hastings_bootstrap_chain_stage}
-    Since $\sigma=\rho_{\lbrack0,c)}\otimes\rho_{\lbrack c,L)}$ is a mixture of pure product
-    states across $c$ (each of Schmidt rank $k=1$), the overlap is
-    $P=\operatorname{tr}(\sigma P_0)=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2$.
-    If $P>2C_1e^{-l/\xi'}$, then $2C_1^2/P<C_1e^{l/\xi'}$, so
+    As $\sigma$ is a mixture of product states across $c$,
+    $P=\operatorname{tr}(\sigma P_0)=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2$. If $P>2C_1e^{-l/\xi'}$,
     Lemma~\ref{thm:hastings_bootstrap_chain_stage} with $k=1$ gives
     \begin{align}
         S_c\le\xi'\ln(2C_1^2/P)\ln q+F(\xi',q)
         <\bigl(l+\xi'\ln C_1\bigr)\ln q+F(\xi',q),
         \notag
     \end{align}
-    contradicting~(\ref{eq:hastings_relent_window_cond}). Thus
-    $P\le2C_1e^{-l/\xi'}$, and Lemma~\ref{thm:hastings_relent_projector}
-    yields~(\ref{eq:hastings_relent}).
+    against~(\ref{eq:hastings_relent_window_cond}). So $P\le2C_1e^{-l/\xi'}$, and
+    Lemma~\ref{thm:hastings_relent_projector} applies.
 \end{proof}
 
 \begin{lemma}[The entropy gain across a cut of a gapped chain]
@@ -120,7 +109,7 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     \lean{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped}
     \leanok
     \uses{def:chain_model,def:hastings_bootstrap_remainder,thm:hastings_lemma1_endpoint}
-    For every range $R\in\N$ there is a constant $K\ge0$ depending only on $R$
+    For every range $R\in\N$ there is a constant $K\ge1$ depending only on $R$
     with the following property. Let $\Omega$ be a gapped ground vector with
     gap $\Delta E>0$ of a range-$R$ Hamiltonian on the chain of $L$ sites with
     local dimension $q$ and term norms at most $J\ge0$. Let $\tilde\xi$ be the
@@ -130,11 +119,10 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     satisfies~(\ref{eq:hastings_relent_window_cond}), then~(\ref{eq:hastings_relent})
     holds with $\epsilon'=2C_1e^{-l/\xi'}$.
 
-    This auxiliary estimate has the explicit constants of
-    \cite{gap:hastings07_relent_constants}. Its physical propagation
-    velocity $10\Delta E(1+c_RJ/\Delta E)$ depends on the gap as well as
-    the interaction strength. The common interaction-proportional source
-    choice is used in Lemma~\ref{thm:hastings_relent_source}.
+    The constants are those of \cite{gap:hastings07_relent_constants}. The
+    propagation velocity $10\Delta E(1+c_RJ/\Delta E)$ depends on the gap;
+    Lemma~\ref{thm:hastings_relent_source} has a velocity proportional to the
+    interaction.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_relent_window,thm:hastings_lemma1_endpoint,thm:hastings_factorization_mono,lem:chain_entropy_inequalities}
@@ -155,7 +143,7 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     \lean{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped_source}
     \leanok
     \uses{thm:hastings_source_factorization,thm:hastings_relent_window}
-    For each range $R$ there is $K\ge0$, depending only on $R$, such that
+    For each range $R$ there is $K\ge1$, depending only on $R$, such that
     the following holds under the Hamiltonian hypotheses of
     Lemma~\ref{thm:hastings_bootstrap_source}. Put
     $s=\max(80c_RJ/\Delta E,80)$, $\xi'=6s$ and $C_1=Ks^3$.
@@ -168,9 +156,9 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
         \qquad \epsilon'=2C_1e^{-l/\xi'}.
         \label{eq:hastings_relent_source}
     \end{align}
-    Thus eq.~(relent) of~\cite[lines 234--242 and 413--503]{Hastings2007AreaLaw}
-    holds at the common source length, with the explicit constant
-    corrections of~\cite{gap:hastings07_relent_constants}.
+    This is eq.~(relent) of~\cite[lines 234--242 and 413--503]{Hastings2007AreaLaw}
+    at the common source length, with the constants
+    of~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_source_factorization,thm:hastings_relent_window}

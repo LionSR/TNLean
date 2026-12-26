@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{X}{matrix, red}
+    \tndeclare{B}{gate, wide=2, yellow}
+    \tndeclare{V}{isometry, violet}                               % from a site to its left and right factors
+    \tndeclare{V^\dagger}{coisometry, violet}
+\end{tntensors}
 \begin{definition}[Global two- and three-site sector coordinates]
     \label{def:mpdo_global_sector_closure_coordinates}
     \lean{MPOTensor.PhysicalSectorFactorization.twoSiteGlobalRegroupEquiv,
@@ -20,35 +28,27 @@
     \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_physical_sector_factorization,def:mpdo_global_sector_closure_coordinates}
     After the canonical regrouping of all physical-sector indices, the full
     closures are
-    \begin{align}
-        \mathfrak G_2(\mc{K}_2(X))
-         & =\bigoplus_{k,h}B_{k,h}(X)\otimes\eta_{k,h},
-        \notag                                          \\
-        \mathfrak G_3(\mc{K}_3(X))
-         & =\bigoplus_{k,l,h}B_{k,h}(X)\otimes
-        (\eta_{k,l}\otimes\eta_{l,h}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \mathfrak G_2(\mc{K}_2(X))
+             & = \bigoplus_{k,h}\;\tn[trace]{ l_k & r_k & l_h & r_h & X }
+            = \bigoplus_{k,h}\;\tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_h } \\
+             & = \bigoplus_{k,h}B_{k,h}(X)\otimes\eta_{k,h}, \\
+            \mathfrak G_3(\mc{K}_3(X))
+             & = \bigoplus_{k,l,h}\;\tn[trace]{ l_k & r_k & l_l & r_l & l_h & r_h & X } \\
+             & = \bigoplus_{k,l,h}\;\tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }
+            = \bigoplus_{k,l,h}B_{k,h}(X)\otimes(\eta_{k,l}\otimes\eta_{l,h}).
+        \end{align*}
+    \end{tnmath}
     Every matrix entry between distinct sector tuples vanishes.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_physical_sector_factorization,def:mpdo_global_sector_closure_coordinates}
-    On a diagonal sector tuple these are the fixed-sector factorizations.
-    For distinct sector labels $k\ne p$, the block structure of the
-    sector-coordinate tensor gives
+    On a diagonal sector tuple these are the fixed-sector factorizations. Between
+    distinct tuples some site has labels $k\ne p$, where
     $[U\kappa_{\beta,\alpha}U^\dagger]_{k,p}=0$.
-    Consequently, if $(k,h)\ne(p,q)$ or
-    $(k,l,h)\ne(p,m,q)$, respectively, then
-    \begin{align}
-        [\mathfrak G_2(\mc{K}_2(X))]_{(k,h),(p,q)}
-         & =0,
-        \notag \\
-        [\mathfrak G_3(\mc{K}_3(X))]_{(k,l,h),(p,m,q)}
-         & =0.
-        \notag
-    \end{align}
 \end{proof}
 
 \begin{definition}[Two-site sector bond]
@@ -58,16 +58,12 @@
     \uses{def:mpdo_minimal_neighboring_operator,def:mpdo_global_sector_closure_coordinates}
     Following
     \cite[Appendix~C.2, Proposition~C.8, lines~1581--1593]
-    {Cirac2016MPDO_arXiv}, define the local bond in the two-site sector
-    coordinates by
-    \begin{align}
-        B_{\mathrm{sector}}
-         & =\bigoplus_{k,h}
-        \left(\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}\right),
-        \notag
-    \end{align}
-    so that the outer factors carry the identity while the neighboring factors
-    carry the operator $\eta_{k,h}$.
+    {Cirac2016MPDO_arXiv}, the local bond in the two-site sector coordinates is
+    \begin{tnmath}
+        \[ B_{\mathrm{sector}}
+            = \bigoplus_{k,h}\;\tn{ | & r_k & l_h & | }
+            = \bigoplus_{k,h}\left(\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}\right). \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positivity of the two-site sector bond]
@@ -84,10 +80,8 @@
 \begin{proof}
     \leanok
     \uses{thm:matrix_pos_semidef_block_diagonal}
-    Each summand
-    $\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}$ is positive semidefinite.
-    Positivity is preserved by finite block diagonals and by the reindexing
-    from the regrouped direct sum to the two-site sector coordinates.
+    Each summand $\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}$ is positive
+    semidefinite, and block diagonals and reindexing preserve positivity.
 \end{proof}
 
 \begin{definition}[Two-site bond in physical coordinates]
@@ -101,13 +95,12 @@
     coordinates ($V_2=U_{\mathrm{paper}}^\dagger$ in the convention of
     \cite[Appendix~C.2, lines~1581--1583]{Cirac2016MPDO_arXiv}). Following
     \cite[Appendix~C.2, Proposition~C.8, lines~1581--1593]
-    {Cirac2016MPDO_arXiv}, define the physical two-site bond by
-    \begin{align}
-        B_{\mathrm{physical}}
-         & =V_2^\dagger B_{\mathrm{sector}}V_2,
-        \notag
-    \end{align}
-    where pairs of physical indices are identified with functions
+    {Cirac2016MPDO_arXiv}, the physical two-site bond is
+    \begin{tnmath}
+        \[ B_{\mathrm{physical}} = V_2^\dagger B_{\mathrm{sector}}V_2
+            = \bigoplus_{k,h}\;\tn{ V^\dagger & & V^\dagger & \\ | & r_k & l_h & | \\ V & & V & }, \]
+    \end{tnmath}
+    where $V_2=V\otimes V$ and pairs of physical indices are identified with functions
     $\{0,1\}\to\{0,\ldots,d-1\}$.
 \end{definition}
 
@@ -127,10 +120,8 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_physical_two_site_bond,thm:mpdo_generic_two_site_translation_identities}
-    Since the pair-coordinate matrix of $B_{\mathrm{physical}}$ is the operator
-    in Definition~\ref{def:mpdo_physical_two_site_bond},
-    Lemma~\ref{thm:mpdo_generic_two_site_translation_identities} applied to
-    $B_{\mathrm{physical}}$ gives the stated formulas.
+    This is Lemma~\ref{thm:mpdo_generic_two_site_translation_identities} for
+    $B_{\mathrm{physical}}$.
 \end{proof}
 
 \begin{lemma}[Positivity of the physical two-site bond]
@@ -147,9 +138,8 @@
 \begin{proof}
     \leanok
     \uses{thm:mpdo_physical_sector_two_site_bond_pos}
-    Positivity of $B_{\mathrm{sector}}$ passes to the congruence
-    $V_2^\dagger B_{\mathrm{sector}}V_2$, and reindexing the resulting matrix
-    by two-site configurations preserves positivity.
+    The congruence $V_2^\dagger B_{\mathrm{sector}}V_2$ and reindexing preserve
+    positivity.
 \end{proof}
 
 \begin{definition}[Three-site lifts of a two-site operator]
@@ -159,14 +149,10 @@
     \leanok
     Let $B$ be an operator on two copies of a finite-dimensional space $H$.
     On the right-associated space $H\otimes(H\otimes H)$, define
-    \begin{align}
-        B_{01}
-         & =\alpha(B\otimes\Id_H)\alpha^{-1},
-         &
-        B_{12}
-         & =\Id_H\otimes B,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B_{01} := \alpha(B\otimes\Id_H)\alpha^{-1} = \tn{ B & & | }, \qquad\quad
+            B_{12} := \Id_H\otimes B = \tn{ | & B & }, \]
+    \end{tnmath}
     where $\alpha:(H\otimes H)\otimes H\to H\otimes(H\otimes H)$ is the
     canonical associator.
 \end{definition}
@@ -184,12 +170,8 @@
     $(B_{\mathrm{physical}})_{12}=B_{12}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    An entry of the first translate vanishes unless the third indices agree;
-    its remaining entry is that of $B_{\mathrm{physical}}$. Similarly, an
-    entry of the second translate vanishes unless the first indices agree.
-    These are precisely the matrix entries of $B_{01}$ and $B_{12}$.
+\begin{proof}\leanok
+    The entries are those of $B_{\mathrm{physical}}$ where the third, or the first, indices agree, else zero.
 \end{proof}
 
 \begin{lemma}[Commutativity on a fixed sector triple]
@@ -198,17 +180,14 @@
     \leanok
     \uses{def:mpdo_minimal_neighboring_operator}
     Fix sectors $(k,l,h)$. On the regrouped sector space, set
-    \begin{align}
-        C_{01}^{k,l,h}
-         & =\Id_{B_k^L\otimes B_h^R}\otimes
-        \left(\eta_{k,l}\otimes
-        \Id_{B_l^R\otimes B_h^L}\right),
-        \notag                              \\
-        C_{12}^{k,l,h}
-         & =\Id_{B_k^L\otimes B_h^R}\otimes
-        \left(\Id_{B_k^R\otimes B_l^L}\otimes\eta_{l,h}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            C_{01}^{k,l,h} & := \Id_{B_k^L\otimes B_h^R}\otimes\left(\eta_{k,l}\otimes\Id_{B_l^R\otimes B_h^L}\right)
+            = \tn{ | & r_k & l_l & | & | & | }, \\
+            C_{12}^{k,l,h} & := \Id_{B_k^L\otimes B_h^R}\otimes\left(\Id_{B_k^R\otimes B_l^L}\otimes\eta_{l,h}\right)
+            = \tn{ | & | & | & r_l & l_h & | }.
+        \end{align*}
+    \end{tnmath}
     As in the fixed-sector calculation of
     \cite[Appendix~C.2, Proposition~C.8, lines~1589--1593]
     {Cirac2016MPDO_arXiv}, the two operators commute:
@@ -216,17 +195,14 @@
         =C_{12}^{k,l,h}C_{01}^{k,l,h}$.
 \end{lemma}
 
-On the sector triple $(k,l,h)$, the two operators act on distinct neighboring
-factors, while the outer factors $B_k^L$ and $B_h^R$ remain unchanged. Their
-commutativity is therefore the local identity
-$\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
-    =\eta_{l,h}^{(23)}\eta_{k,l}^{(12)}$.
-
 \begin{proof}
     \leanok
-    The operators $\eta_{k,l}$ and $\eta_{l,h}$ act on the distinct factors
-    $B_k^R\otimes B_l^L$ and $B_l^R\otimes B_h^L$, respectively. The claim
-    follows from the mixed-product identity for tensor products.
+    They act on distinct factors:
+    \begin{tnmath}
+        \[ \tn{ | & r_k & l_l & | & | & | \\ | & | & | & r_l & l_h & | }
+            = \tn{ | & r_k & l_l & r_l & l_h & | }
+            = \tn{ | & | & | & r_l & l_h & | \\ | & r_k & l_l & | & | & | } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Commutativity of adjacent physical bonds]
@@ -238,22 +214,15 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \cite[Appendix~C.2, Proposition~C.8, lines~1589--1593]
     {Cirac2016MPDO_arXiv}, the two translates of the physical bond on three
     sites commute:
-    \begin{align}
-        (B_{\mathrm{physical}})_{01}(B_{\mathrm{physical}})_{12}
-         & =(B_{\mathrm{physical}})_{12}(B_{\mathrm{physical}})_{01}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_{\mathrm{physical}} : wide=2 & & | \\ | & B_{\mathrm{physical}} : wide=2 & }
+            = \tn{ | & B_{\mathrm{physical}} : wide=2 & \\ B_{\mathrm{physical}} : wide=2 & & | }. \]
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Regrouping the three-site sector coordinates into the direct sum over
-    triples $(k,l,h)$ makes the two bonds block diagonal with blocks
-    $C_{01}^{k,l,h}$ and $C_{12}^{k,l,h}$, which commute by
-    Lemma~\ref{thm:mpdo_fixed_sector_adjacent_bonds_comm}. Conjugating by the
-    three-fold physical coordinate unitary preserves the equality, and the
-    three-site translation identities then give the displayed physical
-    commutator.
+\begin{proof}\leanok
+    In sector coordinates the bonds have the blocks $C_{01}^{k,l,h}$, $C_{12}^{k,l,h}$; use
+    Lemma~\ref{thm:mpdo_fixed_sector_adjacent_bonds_comm} and the three-site translation identities.
 \end{proof}
 
 \begin{lemma}[Agreement outside a cyclic window]
@@ -266,10 +235,8 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 \end{lemma}
 
 \begin{proof}\leanok
-    Replacing the entries in $W_i^L$ does not affect any complementary site.
-    Conversely, if the two configurations agree on the complement, replacing
-    the window of the first by the window of the second reconstructs the
-    second configuration.
+    Replacing the entries in $W_i^L$ keeps the others, and turns one of two such configurations into the
+    other.
 \end{proof}
 
 \begin{lemma}[Multiplicativity of cyclic local embeddings]
@@ -283,9 +250,7 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_local_embedding_reindex}
-    Identifying a periodic configuration with its restriction to $W_i^L$ and
-    its restriction to the cyclic complement expresses $E_i^L(B)$ as
-    $B\otimes\Id$, so the assertion follows from the mixed-product identity.
+    In the coordinates of $W_i^L$ and its complement, $E_i^L(B)=B\otimes\Id$.
 \end{proof}
 
 \begin{lemma}[Commutativity on disjoint cyclic windows]
@@ -301,11 +266,7 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 \end{lemma}
 
 \begin{proof}\leanok
-    The embedding onto $W_i^L$ sends the $l$th site to $i+l$ with $l<L$, a
-    site of cyclic offset below $L$ from $i$, which lies in the cyclic support
-    of $W_i^L$ by Lemma~\ref{lem:cyclic_window_support_offsets}. A common site
-    of the two images would therefore be a common site of the two windows.
-    Operators placed along injections with disjoint images commute by
+    By Lemma~\ref{lem:cyclic_window_support_offsets} the images are the two disjoint windows. Apply
     Definition~\cite[``Placement along an injection'']{QICLean2026Blueprint}.
 \end{proof}
 
@@ -316,27 +277,20 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \uses{thm:mpdo_cyclic_local_embedding_mul,thm:mpdo_physical_adjacent_bonds_comm}
     As in the periodic-chain adjacent-bond calculation of
     \cite[Appendix~C.2, Proposition~C.8, lines~1571--1593]
-    {Cirac2016MPDO_arXiv}, let $N\geq 3$ (the case $N=2$ is treated separately
-    below because its two translated bonds share the same support with opposite
-    cyclic order). For every site $i\in\Z/N\Z$, including $i=N-1$, the adjacent
+    {Cirac2016MPDO_arXiv}, let $N\geq 3$. For every site $i\in\Z/N\Z$, including
+    $i=N-1$, the adjacent
     translates of the physical bond commute:
-    \begin{align}
+    \[
         (B_{\mathrm{physical}})_{i,i+1}
         (B_{\mathrm{physical}})_{i+1,i+2}
-         & =
+        =
         (B_{\mathrm{physical}})_{i+1,i+2}
         (B_{\mathrm{physical}})_{i,i+1}.
-        \notag
-    \end{align}
+    \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Enclosing the two bonds in the cyclic three-site window beginning at $i$
-    identifies them with the bonds beginning at sites $0$ and $1$,
-    respectively. Since embedding an operator into a fixed cyclic window
-    preserves products, the assertion follows from
-    Lemma~\ref{thm:mpdo_physical_adjacent_bonds_comm}.
+\begin{proof}\leanok
+    Embed Lemma~\ref{thm:mpdo_physical_adjacent_bonds_comm} into the cyclic three-site window at $i$.
 \end{proof}
 
 \begin{lemma}[Commutativity of the crossed two-site translates]
@@ -351,18 +305,14 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     $B_{01}B_{10}=B_{10}B_{01}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_physical_two_site_translation_identities}
-    For fixed sectors $(k,h)$, regrouping the two physical sites as
-    $(L_k\otimes R_h)\otimes(R_k\otimes L_h)$ expresses the translate in the
-    order $(0,1)$ as $\Id_{L_k\otimes R_h}\otimes\eta_{k,h}$ and the translate
-    in the order $(1,0)$ as
-    $\eta_{h,k}^{\mathrm{op}}\otimes\Id_{R_k\otimes L_h}$, where
-    $\eta_{h,k}^{\mathrm{op}}$ denotes the same matrix after exchanging
-    the factors $R_h$ and $L_k$. These operators act on complementary
-    factors and commute. Taking the direct sum over $(k,h)$ and conjugating
-    by the two-fold physical coordinate unitary proves the claim.
+    For sectors $(k,h)$ regroup the sites as $(L_k\otimes R_h)\otimes(R_k\otimes L_h)$. The translates are
+    $\Id_{L_k\otimes R_h}\otimes\eta_{k,h}$ and $\eta_{h,k}^{\mathrm{op}}\otimes\Id_{R_k\otimes L_h}$, with $R_h$ and
+    $L_k$ exchanged in $\eta_{h,k}^{\mathrm{op}}$: the two bonds of
+    \begin{tnmath}
+        \[ \tn[trace]{ l_k & r_k & l_h & r_h }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Disjoint physical bonds on periodic chains]
@@ -382,10 +332,8 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 \end{lemma}
 
 \begin{proof}\leanok
-    This is Lemma~\ref{thm:mpdo_disjoint_cyclic_local_embeddings_comm}
-    applied to the same physical bond operator in both windows. No positivity
-    or additional property of the sector factorization is needed for this
-    locality step.
+    This is Lemma~\ref{thm:mpdo_disjoint_cyclic_local_embeddings_comm} for the
+    physical bond in both windows.
 \end{proof}
 
 \begin{lemma}[Pairwise commutativity of the physical bonds]
@@ -398,28 +346,20 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \cite[Appendix~C.2, Proposition~C.8, lines~1571--1593]
     {Cirac2016MPDO_arXiv} holds for every periodic chain of length $N\geq2$ and
     every pair of sites $i,j\in\Z/N\Z$:
-    \begin{align}
+    \[
         (B_{\mathrm{physical}})_{i,i+1}
         (B_{\mathrm{physical}})_{j,j+1}
-         & =
+        =
         (B_{\mathrm{physical}})_{j,j+1}
         (B_{\mathrm{physical}})_{i,i+1}.
-        \notag
-    \end{align}
+    \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $N=2$, equal translates commute trivially, while the two distinct
-    translates commute by
-    Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. For $N\geq3$,
-    if the two cyclic supports are disjoint,
-    Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm} applies.
-    Otherwise, Lemma~\ref{lem:two_site_cyclic_window_overlap_cases} shows that
-    the two starting sites either coincide or are cyclic neighbors; the
-    coincident case is immediate, and the two neighboring orientations follow
-    from Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm} and its
-    symmetric equality.
+\begin{proof}\leanok
+    For $N=2$ use Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. For $N\geq3$ two bonds are equal,
+    adjacent or disjoint (Lemma~\ref{lem:two_site_cyclic_window_overlap_cases}); use
+    Lemmas~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}
+    and~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}.
 \end{proof}
 
 \begin{lemma}[Exact product of physical-sector bonds]
@@ -429,28 +369,21 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_physical_two_site_bond,thm:mpdo_physical_sector_chain_decomposition}
     Suppose that $K$ is equipped with a physical-sector factorization $F$, and
     let $B_i$ denote the cyclic translate beginning at site $i$ of the physical
-    two-site bond determined by $F$. Without any positivity,
-    zero-correlation-length, injectivity, or normalization hypothesis, the
-    product identity of
+    two-site bond determined by $F$. The product identity of
     \cite[Appendix~C.2, Proposition~C.8, lines~1581--1593]
     {Cirac2016MPDO_arXiv} holds for every $N\geq2$:
-    \begin{align}
-        \rho_N
-         & =B_0B_1\cdots B_{N-1}.
-        \notag
-    \end{align}
+    \[ \rho_N =B_0B_1\cdots B_{N-1}. \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For a fixed cyclic sector sequence, contraction of the virtual index
-    between the right tensor at site $i$ and the left tensor at site $i+1$
-    produces $\eta_{k_i,k_{i+1}}$. Taking the virtual trace therefore gives
-    the cyclic product of these neighboring operators. The
-    translated sector bonds give the same ordered product. Conjugating by the
-    tensor power of the one-site coordinate unitary gives the stated physical
-    identity. For $N=2$, the second translate has the opposite cyclic order;
-    the two factors are the ordinary and crossed bonds.
+\begin{proof}\leanok
+    For a fixed cyclic sector sequence
+    \begin{tnmath}
+        \[ \tn[trace, gap=1.3]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
+            = \bigotimes_{i=0}^{N-1}\;\tn{ r_{k_i} & l_{k_{i+1}} }
+            = \bigotimes_{i=0}^{N-1}\eta_{k_i,k_{i+1}}. \]
+    \end{tnmath}
+    This is the ordered product of the sector bonds, for $N=2$ the ordinary and the crossed one. Conjugate
+    by the coordinate unitaries.
 \end{proof}
 
 \begin{lemma}[Unit scalar in the physical-sector product]
@@ -458,18 +391,15 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \lean{MPOTensor.PhysicalSectorFactorization.exists_positive_scalar_mpo_eq_product_physicalBond}
     \leanok
     \uses{thm:mpdo_exact_physical_sector_bond_product}
-    Under the physical-sector factorization $F$ of the preceding theorem,
-    for every $N\geq2$ there is a real number $c>0$ such that
-    $\rho_N=c\,B_0B_1\cdots B_{N-1}$.
-    Here the bonds are the canonical bonds determined by $F$, and one may
-    take $c=1$. No positivity hypothesis on the neighboring operators
-    $\eta_{k,h}$ is required.
+    Under the physical-sector factorization $F$ of
+    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}, for every $N\geq2$
+    there is a real number $c>0$ such that $\rho_N=c\,B_0B_1\cdots B_{N-1}$ for the
+    bonds determined by $F$, and one may take $c=1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Setting $c=1$ in
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product} gives the claim.
+    This is Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
 \end{proof}
 
 \begin{lemma}[The physical bond is a commuting bond]
@@ -493,7 +423,6 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 \begin{lemma}[Commuting form from a positive physical-sector factorization]
     \label{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization.commutingForm}
-    \lean{MPOTensor.PhysicalSectorFactorization.fixedProductTensorData}
     \leanok
     \uses{thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_positive_translation_invariant_bond_data,def:mpdo_eta_local_structure_data}
     Conditional on a physical-sector factorization of $K$ in which every
@@ -502,17 +431,12 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     determines a commuting form of $K$ whose translated copies
     commute pairwise and satisfy
     $\rho_N=B_0B_1\cdots B_{N-1}$ for every $N\geq2$.
-    If the virtual dimension of $K$ is positive, then $K$ itself is a fixed
-    tensor representation of this product family with the same virtual
-    dimension and normalization scalar $1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Lemma~\ref{thm:mpdo_positive_translation_invariant_bond_data} gives the
-    positive commuting bond and its pairwise commuting
-    translates. Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}
-    realizes every finite-chain operator with normalization scalar $1$.
+    Combine Lemma~\ref{thm:mpdo_positive_translation_invariant_bond_data} with
+    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
 \end{proof}
 
 \begin{theorem}[Commuting form from SAL]%
@@ -533,29 +457,4 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     physical-sector factorization, to which
     Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     applies.
-\end{proof}
-
-\begin{corollary}[Normal representative for the SAL-selected bond]%
-    \label{cor:mpdo_normal_fixed_product_tensor_of_is_sal}
-    \lean{MPOTensor.exists_normal_fixedProductTensorData_of_isSAL}
-    \leanok
-    \uses{def:mpdo_fixed_bond_product_tensor,def:mpdo_physical_sector_factorization,def:nt_cpsv}
-    Let $K$ be injective and satisfy SAL, and suppose that its doubled-index
-    matrix-product tensor is normal. As in Proposition~C.8 of
-    \cite{Cirac2016MPDO_arXiv}, there is a positive physical-sector
-    factorization whose selected two-site bond $B$ has $K$ itself as a normal
-    fixed tensor representation of the same virtual dimension, with
-    normalization scalar one:
-    $\rho_N(K)=B_0B_1\cdots B_{N-1}$ for every $N\geq2$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_eta_coherent_positive_choice}
-    SAL implies that the virtual dimension is positive. The positive
-    physical-sector factorization is given by
-    Lemma~\ref{thm:mpdo_eta_coherent_positive_choice}, with $K$ serving as
-    the fixed tensor for its selected bond. The exact product identity is
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}, and normality
-    is the given hypothesis on the doubled-index tensor.
 \end{proof}

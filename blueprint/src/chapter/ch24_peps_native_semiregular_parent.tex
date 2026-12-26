@@ -1,22 +1,21 @@
 \section{Full native semi-regular torus parent spaces}
 \label{sec:peps_native_semiregular_parent}
 
+\begin{tntensors}
+    \tndeclare{a}{peps, gray}
+    \tndeclare{U,O^h,O^v,U_{g^{-1}}^T}{matrix, red}
+\end{tntensors}
 Let $V=\mathbb Z/m\mathbb Z\times\mathbb Z/n\mathbb Z$, with
 $m,n\ge3$, and join nearest neighbors to form the native simple-graph
 torus. Each site has legs ordered as top, right, down, left.
 The native arrows point right and down, so top and left are incoming.
 Throughout this section one matrix representation $U$ is used on all
 edges and one tensor $a$ is repeated at every vertex.
-The final dimension and spanning results are the corresponding
-uniform native-torus statements of
-\cite[Theorems~5.7 and~5.9]{Schuch2010PEPS}.
-The restrictions to a uniform representation, a repeated tensor, and
-periods at least three are retained; the link-dependent and smaller-period
-cases are discussed in
-\cite{gap:rmp_peps_quantum_double_g_isometry,gap:rmp_peps_examples_small_torus}.
-The oriented graph comparison in
-Lemma~\ref{thm:peps_oriented_semiregular_physical_parent}, in contrast,
-allows vertex-dependent physical tensors.
+The final dimension and spanning results are
+\cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} in this case; for link-dependent representations and smaller
+periods see
+\cite{gap:rmp_peps_quantum_double_g_isometry,gap:rmp_peps_examples_small_torus}, and for vertex-dependent physical
+tensors Lemma~\ref{thm:peps_oriented_semiregular_physical_parent}.
 
 \subsection{Native geometry and the local invariant subspace}
 
@@ -27,8 +26,11 @@ allows vertex-dependent physical tensors.
         TNLean.PEPS.torusNativeEdgeTail_right,
         TNLean.PEPS.torusNativeEdgeTail_up}
     \leanok
-    For $v=(x,y)\in V$, the native tail of $\{v,(x+1,y)\}$ is $v$ and the
-    native tail of $\{v,(x,y+1)\}$ is $(x,y+1)$. For an ordered edge $e=(t,h)$,
+    The \emph{native tail} of an edge is the vertex at which its native arrow begins:
+    \begin{tnmath}
+        \[ \graph[gap=3]{ : dot, gray \at (0,0), (1,0), (0,1), (-1,0), (0,-1) \\ \wire (0,0), (1,0) : > \\ \wire (0,1), (0,0) : > \\ \wire (-1,0), (0,0) : > \\ \wire (0,0), (0,-1) : > \\ "$v=(x,y)$" \at (.75,-.3) \\ "$(x+1,y)$" \at (1.75,0) \\ "$(x,y+1)$" \at (.75,1) } \]
+    \end{tnmath}
+    For an ordered edge $e=(t,h)$,
     set $o_e=1$ if $t$ is not the native tail of $e$ and $o_e=0$ otherwise.
 \end{definition}
 
@@ -48,10 +50,8 @@ allows vertex-dependent physical tensors.
     Definition~\ref{def:peps_oriented_native_tail} for $o$) are precisely $\{1,2\}$.
 \end{lemma}
 \begin{proof}\leanok
-    For $m,n\ge 3$, the four incident edges at $v=(x,y)$ are distinct, and
-    Definition~\ref{def:peps_native_torus_orientation} gives native tail $v$ on
-    legs $1,2$ (right, down) and $(x,y+1)\ne v$, $(x-1,y)\ne v$ on legs $0,3$
-    (top, left), matching Definition~\ref{def:peps_oriented_native_tail}.
+    As $m,n\ge 3$, the four edges at $v=(x,y)$ are distinct. By Definition~\ref{def:peps_native_torus_orientation} the native tail is $v$
+    on legs $1,2$, $(x,y+1)$ on $0$ and $(x-1,y)$ on $3$.
 \end{proof}
 
 \begin{definition}[Native incidence coordinates and site tensor]%
@@ -79,39 +79,14 @@ allows vertex-dependent physical tensors.
     \leanok
     \uses{def:peps_native_incident_coordinates,def:peps_oriented_incident_representation,def:peps_g_injective}
     Define the native four-leg representation by
-    \begin{align}
-        \rho_\square(g)=U_g\otimes U_{g^{-1}}^T
-        \otimes U_{g^{-1}}^T\otimes U_g.
-        \label{eq:peps_native_four_leg}
-    \end{align}
-    The site coefficient $a(\eta_t,\eta_r,\eta_b,\eta_l;s)$ has the
-    following native leg orientation; the transverse physical index is $s$.
-    % Formula: a(eta_t,eta_r,eta_b,eta_l;s), with incoming top/left and
-    % outgoing right/down. The action on these four indices is exactly
-    % rho_square(g)=U_g tensor U_(g^-1)^T tensor U_(g^-1)^T tensor U_g.
-    % Source: SCP10 paper_v3.tex:1278--1296, eq:2d-ug-sym.
-    % Ink-to-index: 90/0/270/180 degrees are top/right/down/left;
-    % the transverse policy leg is the open physical index s. The four
-    % explicit virtual wires carry the native directions. There are no
-    % contractions: boundary signature (V,P)=(4,1), with two virtual
-    % inputs and two virtual outputs.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none, frame=plane]
-            \tn[at=(2,2), name=nativeSite, physical=up,
-                ports={90:virtual,0:virtual,270:virtual,180:virtual},
-                label pos=sw]{$a$}
-            \tnwire[dir=from, name=nativeTop]{nativeSite.90}{open n}
-            \tnwire[dir=to, name=nativeRight]{nativeSite.0}{open e}
-            \tnwire[dir=to, name=nativeDown]{nativeSite.270}{open s}
-            \tnwire[dir=from, name=nativeLeft]{nativeSite.180}{open w}
-            \tnmark[form=label, label pos=n]{on nativeTop 1}{$\eta_t$}
-            \tnmark[form=label, label pos=e]{on nativeRight 1}{$\eta_r$}
-            \tnmark[form=label, label pos=s]{on nativeDown 1}{$\eta_b$}
-            \tnmark[form=label, label pos=w]{on nativeLeft 1}{$\eta_l$}
-            \tnmark[form=label, label pos=w]{on leg-n-2-2 1}{$s$}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[lattice]{ a : up=s, back=<\eta_t, right=>\eta_r, front=>\eta_b, left=<\eta_l } \;\longmapsto\;
+            \tn[lattice]{ & U_g & \\ U_g & a & U_{g^{-1}}^T \\ & U_{g^{-1}}^T & }\,, \qquad
+            \rho_\square(g)=U_g\otimes U_{g^{-1}}^T \otimes U_{g^{-1}}^T\otimes U_g.
+            \label{eq:peps_native_four_leg}
+        \end{equation}
+    \end{tnmath}
     With $(J_vx)(\xi)=x(j_v^{-1}\xi)$, one has
     $\rho_v^o(g)_{\sigma,\eta}=\rho_\square(g)_{j_v\sigma,j_v\eta}$,
     $J_v\rho_v^o(g)=\rho_\square(g)J_v$, and $\mathcal A_v=\mathcal A J_v$.
@@ -140,19 +115,9 @@ allows vertex-dependent physical tensors.
     configuration $\tau$, $\Psi_K(\,\cdot\,,\tau)\in\operatorname{im}\mathcal C_R$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $K_e=1$ for $e\in E(R)$ identifies internal endpoint labels, summing
-    over noninternal endpoint pairs $\zeta$ gives
-    \begin{align}
-        c_\tau(\zeta)
-         & =\prod_{e\notin E_R}K_e(\zeta_{e,h},\zeta_{e,t})
-        \prod_{v\notin R}a_v(\zeta|_v,\tau_v),
-        \label{eq:peps_native_inserted_exterior}            \\
-        \Psi_K(\,\cdot\,,\tau)
-         & =\sum_\zeta c_\tau(\zeta)
-        \mathcal C_R(\theta(\zeta))\in\operatorname{im}\mathcal C_R,
-        \label{eq:peps_native_inserted_slice}
-    \end{align}
-    where $\theta(\zeta)$ is the boundary restriction on $\partial R$.
+    \uses{thm:peps_nonuniform_inserted_region}
+    This is Lemma~\ref{thm:peps_nonuniform_inserted_region} with the same
+    virtual space on every edge.
 \end{proof}
 
 \begin{definition}[Native inserted matrices in ordered coordinates]%
@@ -175,7 +140,10 @@ allows vertex-dependent physical tensors.
     \end{align}
     For left-regular group insertions $O^h_v=L_{u^h_v}$ and $O^v_v=L_{u^v_v}$,
     since $L_g^{\mathsf T}=L_{g^{-1}}$, each ordered edge carries $L_{g_e}$
-    with the inverse group element on reversed edges.
+    with the inverse group element on reversed edges. The native torus contraction is
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.85]{ a : peps \for x=1..3, y=1..3 \\ O^h : pad=0 \at (x+.5,y) \for x=1..3, y=1..3 \\ O^v : pad=0 \at (x,y+.5) \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Equality of native and inserted graph contractions]%
@@ -192,12 +160,11 @@ allows vertex-dependent physical tensors.
     Reindexing native leg labels via $j_v$ from
     Definition~\ref{def:peps_native_incident_coordinates} turns the horizontal
     and vertical bond factors into
-    \begin{align}
+    \begin{align*}
         O^h_v(\eta_{v+(1,0),\mathrm{left}},\eta_{v,\mathrm{right}}),
         \qquad
         O^v_v(\eta_{v,\mathrm{top}},\eta_{v+(0,1),\mathrm{down}}),
-        \notag
-    \end{align}
+    \end{align*}
     which match (\ref{eq:peps_native_inserted_horizontal})--(\ref{eq:peps_native_inserted_vertical})
     under either endpoint ordering of $e=(t,h)$.
 \end{proof}
@@ -216,20 +183,15 @@ allows vertex-dependent physical tensors.
     $\ker P_v=\operatorname{im}\mathcal C_{R_v}$,
     $H=\sum_v(P_v\otimes1_{R_v^c})$, and $\mathcal K_G=\{(g,h)\in G^2:gh=hg\}/G$,
     then (\cite[Theorem~5.9]{Schuch2010PEPS})
-    \begin{align}
+    \begin{align*}
         \dim\mathcal P_{\{R_v\}}(a)=\dim\ker H=|\mathcal K_G|.
-        \label{eq:peps_native_semiregular_dimension}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_labelled_parent_ground_space,lem:peps_torus_labelled_plaquette_projector,thm:peps_region_parent_common_kernel}
-    For $m,n\ge3$, the simple-graph plaquette regions $R_v$ and their open
-    ground spaces coincide with the labelled-bond plaquette regions and ground
-    spaces (Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}), so
-    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} yields
-    $\dim\ker H=|\mathcal K_G|$, and
-    Lemma~\ref{thm:peps_region_parent_common_kernel} gives
-    $\ker H=\mathcal P_{\{R_v\}}(a)$.
+    The simple-graph regions $R_v$ and their ground spaces are the labelled-bond ones
+    (Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}). Use Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} and
+    Lemma~\ref{thm:peps_region_parent_common_kernel}.
 \end{proof}
 
 \begin{lemma}[Full uniform semi-regular native parent spanning]%
@@ -241,11 +203,10 @@ allows vertex-dependent physical tensors.
     Under the hypotheses of
     Lemma~\ref{thm:peps_native_uniform_semiregular_parent_dimension}
     (\cite[Theorems~5.7 and~5.9]{Schuch2010PEPS}),
-    \begin{align}
+    \begin{align*}
         \ker H=\mathcal P_{\{R_v\}}(a)
         =\operatorname{span}\{\lvert a;(g,h)\rangle:gh=hg\}.
-        \label{eq:peps_native_semiregular_spanning}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_labelled_parent_ground_space,lem:peps_torus_labelled_plaquette_projector,thm:peps_region_parent_common_kernel}

@@ -143,15 +143,10 @@ theorem exists_closedSquare_cylinders_of_marginal_closeness
     ⟨fun _ ↦ div_pos hκ hdata.1, by simp [a, div_eq_mul_inv, mul_left_comm, hdata.1.ne']⟩
   have hbounds := regularizedPatchRadiusExponent_bounds (C₀ := 16 * C + Real.log 8)
     (L := (L : ℝ)) (by positivity) hB₀.le hp.le hκ (by exact_mod_cast hL) huL
-  have hΨeq : Ψᵤ = Ψ := rfl
-  have hS' (j : Fin m) : ManyBody.regionEntropy (X := fun _ ↦ Fin q) (Ψᵤ)
-      (regions j) ≤ C * (1 + u) := by
-    simpa only [hΨeq] using hS j
   have hgrowth := log_regularizedPatchMinimum_exp_neg_le_of_entropy_distance
     (n := fun _ : ↥Λ ↦ q) regions hdata.2.2 a ha.1 Ψᵤ hdata.2.1
-    hC hu hbounds.2.1 hS'
-    (fun r _hr x hx hmin j ↦ by
-      simpa only [hΨeq] using hclose (Real.exp (-r)) (Real.exp_pos (-r)) x hx hmin (regions j))
+    hC hu hbounds.2.1 hS
+    (fun r _hr x hx hmin j ↦ hclose (Real.exp (-r)) (Real.exp_pos (-r)) x hx hmin (regions j))
   obtain ⟨x, hx, hmin⟩ := exists_isMinOn_regularizedPatchObjective
     (Out := fun _ : ↥Λ ↦ Fin q) regions a (Real.exp_pos (-R)) Ψᵤ hdata.2.1
   obtain ⟨S, v, hdim, hv, herr⟩ := exists_mem_iSup_dependentRegionCylinder_norm_sub_le

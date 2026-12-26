@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+    % the three blocks around a horizontal edge
+    \tndefine{\blockededge}{ R_e : region, red, label=left \on (2,2)..(3,4) \\ B_e : region, blue, label=right \on (4,4)..(6,5) \\
+        C_e : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,6)..(7,7), (2,5)..(3,5), (4,2)..(6,3) \\
+        \sites{7}{7} \\ e \wire (3,4), (4,4) : red, heavy, below }
+\end{tntensors}
+
 \begin{lemma}[Conditional injectivity of the normal $R$ and $S$ regions]%
     \label{lem:peps_normalSquareRegionRS_injective_of_unionClosure}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.regionR_injective_of_union}
@@ -32,10 +40,6 @@
     Lemma~\ref{lem:peps_normalSquareRegionRS_injective_of_unionClosure}.
 \end{proof}
 
-% The comparison square and comparison region at a parametric offset, used to
-% place the one-site comparison pair $R\subseteq S=R\cup\{v\}$ afresh at every
-% vertex of the open square lattice.
-
 \begin{definition}[Comparison square, comparison region, and interior window]%
     \label{def:peps_normalSquareComparisonRegions}
     \lean{TNLean.PEPS.normalSquareComparisonSquare}
@@ -53,7 +57,12 @@
     \end{align}
     and the \emph{interior comparison window} is defined by the bounds
     $4\le a\le n-9$ and $4\le b\le m-9$, under which every boundary edge of
-    $R_{a,b}$ and $S_{a,b}$ carries the interior edge-blocking margins.
+    $R_{a,b}$ and $S_{a,b}$ carries the interior edge-blocking margins:
+    \begin{tnmath}
+        \[ \tn[lattice]{ S_{a,b} : region, orange, label=right \on (2,2)..(4,4) \\ \sites{5}{5} \\ : site, dot, red, label=none \at (2,2) \\ "$a$" \at (2,0) \\ "$b$" \at (0,2) }
+            \qquad
+            \tn[lattice]{ R_{a,b} : region, orange, label=right \on (3,2)..(4,4), (2,3)..(4,4) \\ \sites{5}{5} \\ : site, dot, red, label=none \at (2,2) \\ "$a$" \at (2,0) \\ "$b$" \at (0,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Membership in the comparison region]%
@@ -75,12 +84,9 @@
     $R_{v_1,v_2}\cup\{v\}=S_{v_1,v_2}$.
 \end{lemma}
 \begin{proof}\leanok
-    Unfolding $R_{a,b}=R(a+1,b;2,3)\cup R(a,b+1;3,2)$ via
-    Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities} gives
-    (\ref{eq:peps_comp_region_mem}). At $(a,b)=(x,y)=(v_1,v_2)$, both
-    $v_1+1\le v_1$ and $v_2+1\le v_2$ are false, so $v\notin R_{v_1,v_2}$, and
-    adjoining $\{(v_1,v_2)\}$ to (\ref{eq:peps_comp_region_mem}) yields
-    $v_1\le x<v_1+3\wedge v_2\le y<v_2+3$, which is $S_{v_1,v_2}$.
+    The two alternatives of (\ref{eq:peps_comp_region_mem}) are the rectangles $R(a+1,b;2,3)$ and $R(a,b+1;3,2)$
+    (Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities}), and $(a,b)$ is the only point of $S_{a,b}$ in
+    neither.
 \end{proof}
 
 \begin{lemma}[Band decomposition of the comparison square complement]%
@@ -88,25 +94,17 @@
     \lean{TNLean.PEPS.compl_normalSquareComparisonSquare_eq_bands}
     \leanok
     \uses{def:peps_normalSquareComparisonRegions}
-    On the $n\times m$ lattice with $a+3\le n$ and $b+3\le m$,
-    \begin{align}
-        V\setminus S_{a,b}
-         & =
-        \{(x,y):0\le x<a,\ 0\le y<m\}
-        \cup
-        \{(x,y):a+3\le x<n,\ 0\le y<m\}
-        \notag        \\
-         & \qquad\cup
-        \{(x,y):a\le x<a+3,\ 0\le y<b\}
-        \cup
-        \{(x,y):a\le x<a+3,\ b+3\le y<m\}.
-        \label{eq:peps_comp_square_bands}
-    \end{align}
+    On the $n\times m$ lattice with $a+3\le n$ and $b+3\le m$, the complement of $S_{a,b}$ is the union of the four
+    bands $E_1,\ldots,E_4$:
+    \begin{tnmath}
+        \begin{equation} \tn[lattice]{ E_1 : region, red, inside \on (1,1)..(2,8) \\ E_2 : region, blue, inside \on (6,1)..(8,8) \\ E_3 : region, green, inside \on (3,1)..(5,2) \\
+            E_4 : region, violet, inside \on (3,6)..(5,8) \\ S_{a,b} : region, orange, inside \on (3,3)..(5,5) \\ \sites{8}{8}
+            \\ "$0$" \at (1,0) \\ "$a$" \at (3,0) \\ "$a{+}2$" \at (5,0) \\ "$n{-}1$" \at (8,0)
+            \\ "$0$" \at (-.3,1) \\ "$b$" \at (-.3,3) \\ "$b{+}2$" \at (-.3,5) \\ "$m{-}1$" \at (-.3,8) } \label{eq:peps_comp_square_bands} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    For $(x,y)\in V$ ($0\le x<n$, $0\le y<m$), negating
-    $(x,y)\in S_{a,b}\Longleftrightarrow a\le x<a+3\wedge b\le y<b+3$ yields the
-    four disjuncts of (\ref{eq:peps_comp_square_bands}).
+    A site outside $S_{a,b}$ has $x<a$, or $x\ge a+3$, or $a\le x<a+3$ and then $y<b$ or $y\ge b+3$.
 \end{proof}
 
 \begin{lemma}[Band decomposition of the comparison region complement]%
@@ -119,7 +117,12 @@
     bands of (\ref{eq:peps_comp_square_bands})
     (Lemma~\ref{lem:peps_normalSquareComparisonSquare_complementBands}) and the
     $3\times 2$ corner rectangle
-    $R(a-2,b-1;3,2)=\{(x,y):a-2\le x<a+1,\ b-1\le y<b+1\}$.
+    $R(a-2,b-1;3,2)=\{(x,y):a-2\le x<a+1,\ b-1\le y<b+1\}$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ R_{a,b} : region, orange, label=right \on (4,3)..(5,5), (3,4)..(5,5) \\
+            : region, gray \on (1,1)..(2,8), (6,1)..(8,8), (3,1)..(5,2), (3,6)..(5,8) \\ R(a{-}2,b{-}1;3,2) : region, blue, strong, label=left \on (1,2)..(3,3) \\ \sites{8}{8}
+            \\ : site, dot, red, label=none \at (3,3) \\ "$a$" \at (3,0) \\ "$b$" \at (9,3) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{lem:peps_normalSquareComparisonRegion_membership},
@@ -164,14 +167,10 @@
     $\inj(V\setminus R_{a,b})$.
 \end{lemma}
 \begin{proof}\leanok
-    Under $2\le a,b$ and $a+5\le n$, $b+5\le m$, each of the four bands in
-    (\ref{eq:peps_comp_square_bands})
-    (Lemma~\ref{lem:peps_normalSquareComparisonSquare_complementBands}) is
-    injective by Lemma~\ref{lem:peps_normalSquareWideRectangle_injective}, and
-    $R(a-2,b-1;3,2)\in\mathcal R_{3\times 2}$ in
-    Lemma~\ref{lem:peps_normalSquareComparisonRegion_complementBands} is
-    injective, so union closure gives $\inj(V\setminus S_{a,b})$ and
-    $\inj(V\setminus R_{a,b})$.
+    As $2\le a,b$, $a+5\le n$ and $b+5\le m$, the bands in (\ref{eq:peps_comp_square_bands})
+    (Lemma~\ref{lem:peps_normalSquareComparisonSquare_complementBands}) are injective by
+    Lemma~\ref{lem:peps_normalSquareWideRectangle_injective}, as is $R(a-2,b-1;3,2)\in\mathcal R_{3\times 2}$ in
+    Lemma~\ref{lem:peps_normalSquareComparisonRegion_complementBands}. Take unions.
 \end{proof}
 
 \begin{definition}[Normal edge-blocking hypotheses]%
@@ -188,53 +187,11 @@
     $R_e\cap B_e=R_e\cap C_e=B_e\cap C_e=\varnothing$,
     $R_e\cup B_e\cup C_e=V$, and $\inj(R_e),\inj(B_e),\inj(C_e)$. The
     \emph{normal edge-blocking hypotheses} assign such a datum to every
-    $e\in E$, as in \cite[Theorem~3]{Molnar2018NormalPEPS}:
-    \begin{tenkzequation}
-        % Formula verdict: in the source 7-by-7 frame, A1=(4-6,2-3),
-        % A2=(3-4,4-6), and A3 is their cell-set complement; the marked
-        % horizontal edge is (4,3)-(4,4), joining one endpoint in each block.
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, the three fills encode the disjoint
-        % cover, and the distinguished edge is the edge being blocked.
-        % Contraction/boundary verdict: the panel has 84 internal virtual
-        % contractions and 28 cut virtual bonds, with no exposed physical
-        % indices, hence boundary type (V,P)=(28,0).
-        % Source verdict: exact discrete translation of arXiv:1804.04964,
-        % paper_normal.tex:1475--1499; A1 is red, A2 blue, and A3 the rest.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire,wire,wire}, cols=7,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{blocked-edge}{hue=source:red!65!black}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{}
-            \tnwire[species=blocked-edge]{(4,3)}{(4,4)}
-            \tnmark[form=enclosure, species=selected, tint]
-            {(4,2) .. (6,3)}{$A_1$}
-            \tnmark[form=enclosure, species=secondary, tint]
-            {(3,4) .. (4,6)}{$A_2$}
-            \tnmark[form=enclosure, species=complement, label pos=n]
-            {(1,1) .. (7,7) - (4,2) .. (6,3) - (3,4) .. (4,6)}{$A_3$}
-        \end{tenkz}
-    \end{tenkzequation}
+    $e\in E$, as in \cite[Theorem~3]{Molnar2018NormalPEPS}, on the square lattice for example
+    \begin{tnmath}
+        \[ \tn[lattice]{ \blockededge } \]
+    \end{tnmath}
+
 \end{definition}
 
 \begin{definition}[Left-boundary injectivity countermodel]%
@@ -250,6 +207,14 @@
         (u\in R\Longrightarrow v\in R).
         \notag
     \end{align}
+    A $2\times3$ rectangle containing $u$ contains $v$; a region with $u$ and without $v$ is not injective:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, orange \on (1,2)..(2,4) \\ \sites{7}{7} \\ u : site, dot, red, label=downleft \at (1,3) \\ v : site, dot, blue, label=downright \at (2,3) }
+            \quad \inj_{\partial},
+            \qquad
+            \tn[lattice]{ : region, orange \on (1,1)..(1,4) \\ \sites{7}{7} \\ u : site, dot, red, label=downleft \at (1,3) \\ v : site, dot, blue, label=downright \at (2,3) }
+            \quad \text{not }\inj_{\partial}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Union closure of the boundary countermodel]%
@@ -333,19 +298,9 @@
     \uses{def:peps_normalEdgeBlockingHypotheses}
     Under Definition~\ref{def:peps_normalEdgeBlockingHypotheses}, the one-edge
     datum $d_e=(R_e,B_e,C_e)$ at each edge $e=\{u_e,v_e\}$ ($u_e<v_e$) satisfies
-    $\inj(R_e)$, $\inj(B_e)$, $\inj(C_e)$, and
-    \begin{align}
-        u_e                 & \in R_e,
-        \notag                                                      \\
-        v_e                 & \in B_e,
-        \notag                                                      \\
-        R_e\cap B_e         & =R_e\cap C_e=B_e\cap C_e=\varnothing,
-        \notag                                                      \\
-        R_e\cup B_e\cup C_e & =V.
-        \label{eq:peps_edge_blocking_cover}
-    \end{align}
+    $\inj(R_e)$, $\inj(B_e)$, $\inj(C_e)$,
+    $u_e\in R_e$, $v_e\in B_e$, $R_e\cap B_e=R_e\cap C_e=B_e\cap C_e=\varnothing$ and $R_e\cup B_e\cup C_e=V$.
 \end{lemma}
 \begin{proof}\leanok
-    Immediate by projecting the fields of $d_e$ in
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
+    This is Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
 \end{proof}

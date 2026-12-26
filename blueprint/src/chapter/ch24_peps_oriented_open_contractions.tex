@@ -1,11 +1,15 @@
 \section{Open contractions with native edge orientations}
 \label{sec:peps_oriented_open_contractions}
 
+\begin{tntensors}
+    \tndeclare{W,W^2}{matrix, yellow}
+    \tndeclare{U_g,U_{g^{-1}},U_{q_h},U_{q_t^{-1}},U_{q_hq_t^{-1}},U_{q_tq_h^{-1}}}{matrix, red}
+\end{tntensors}
+
 Let $\Gamma=(V,E)$ be a finite simple graph with ordered vertices.
 Write an ordered edge as $e=(t,h)$, with $t<h$, and let
 $o:E\to\{0,1\}$ specify its orientation: $o_e=0$ means $t\to h$
-and $o_e=1$ means $h\to t$. The ordering of vertices is used only
-for coordinates. The physical pair on an edge is always ordered as
+and $o_e=1$ means $h\to t$. The physical pair on an edge is always ordered as
 $(x_h,x_t)$, even when the native arrow is reversed.
 For $R\subseteq V$, denote its internal, crossing, and exterior edges by
 $E_R$, $\partial E_R$, and $E_{R^c}$.
@@ -42,22 +46,18 @@ of a torus.
     Let $G$ be finite, $U:G\to\mathrm{GL}(\C^X)$ a representation,
     and $W$ a matrix on $\C^X$. For virtual and physical incidence labels
     $\eta,\sigma:\operatorname{Inc}(v)\to X$, set
-    \begin{align}
-        A^{U,W,o}_v(\eta,\sigma)
-        =\frac1{|G|}\sum_{g\in G}
-        \prod_{e\ni v}
-        \begin{cases}
-            (WU_{g^{-1}})_{\eta_e,\sigma_e}, & v\text{ is the native tail}, \\
-            (U_gW)_{\sigma_e,\eta_e},        & v\text{ is the native head}.
-        \end{cases}
-        \label{eq:peps_oriented_site}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather}
+            A^{U,W,o}_v(\eta,\sigma) =\frac1{|G|}\sum_{g\in G} \prod_{e\ni v} a_e(g), \label{eq:peps_oriented_site} \\
+            a_e(g) = \tn{ W : left=\eta_e & U_{g^{-1}} : right=\sigma_e }\ \text{at a native tail}, \qquad
+            a_e(g) = \tn{ U_g : left=\sigma_e & W : right=\eta_e }\ \text{at a native head}. \notag
+        \end{gather}
+    \end{tnmath}
     A bijection $e_v:X^{\operatorname{Inc}(v)}\to\{0,\ldots,p-1\}$
     numbers the physical indices. Its coefficient at $s$ is
     $A^{U,W,o}_v(\eta,e_v^{-1}(s))$. Fix any numbering of $X$ on the
     virtual bonds. If every $o_e=0$, this is the ordered
-    dressed averaging tensor. No symmetry of $W$ is required.
-    The normalization is the group-average normalization of
+    dressed averaging tensor. The normalization is the group-average normalization of
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{definition}
 
@@ -69,15 +69,14 @@ of a torus.
         TNLean.PEPS.graphOrientedOpenBondSpace}
     \leanok
     \uses{def:peps_oriented_averaging_tensor}
-    Fix $q:R\to G$. On an internal edge $e=(t,h)$ define
-    \begin{align}
-        I_e(q;x_h,x_t) & =
-        \begin{cases}
-            (W^2U_{q_hq_t^{-1}})_{x_h,x_t}, & o_e=0, \\
-            (W^2U_{q_tq_h^{-1}})_{x_t,x_h}, & o_e=1.
-        \end{cases}
-        \label{eq:peps_oriented_internal}
-    \end{align}
+    Fix $q:R\to G$. On an internal edge $e=(t,h)$ define $I_e=I_e(q;x_h,x_t)$ by
+    \begin{tnmath}
+        \begin{equation}
+            I_e = \tn{ W^2 : left=x_h & U_{q_hq_t^{-1}} : right=x_t }\ (o_e=0), \quad
+            I_e = \tn{ W^2 : left=x_t & U_{q_tq_h^{-1}} : right=x_h }\ (o_e=1).
+            \label{eq:peps_oriented_internal}
+        \end{equation}
+    \end{tnmath}
     For a crossing edge, let $v$ be its retained vertex, $\theta$ its
     virtual boundary label, and $x$ its retained physical label. Put
     $B_e(q;\theta,x)=(WU_{q_v^{-1}})_{\theta,x}$ when $v$ is the
@@ -95,8 +94,7 @@ of a torus.
         \label{eq:peps_oriented_open_span}
     \end{align}
     Here $z_e=(x_h,x_t)$ and $x$ lists the retained crossing endpoints.
-    Setting $o=0$ specializes these oriented boundary factors, internal
-    factors, open vectors, and open spans to the ordered edge orientation.
+    The ordered edge orientation is $o=0$.
 \end{definition}
 
 \begin{lemma}[Separating internal and crossing incidence products]%
@@ -111,9 +109,7 @@ of a torus.
     single retained endpoint factor on each crossing edge.
 \end{lemma}
 \begin{proof}\leanok
-    Extending the incidence factors by $1$ outside $R$, regrouping the ambient
-    incidence product by edges, and separating internal edges from crossing
-    edges yields the decomposition.
+    Extend the incidence factors by $1$ outside $R$ and group them by edges.
 \end{proof}
 
 \begin{lemma}[The complete regional contraction range]%
@@ -146,14 +142,13 @@ of a torus.
 \begin{proof}\leanok
     \uses{thm:peps_graph_open_incidence_product, thm:peps_graph_open_region_contraction,
         lem:peps_region_half_edge_label_endpoints}
-    Expanding $|G|^{-1}\sum_{g\in G}$ in~(\ref{eq:peps_oriented_site}) at each
-    $v\in R$ gives $|G|^{-|R|}\sum_{q:R\to G}$ and factors over
-    $\partial E_R\sqcup E_R$. Summing the internal virtual index on $e=(t,h)\in E_R$
-    yields $(U_{q_h}W)(WU_{q_t^{-1}})_{x_h,x_t}$ ($o_e=0$) or
-    $(U_{q_t}W)(WU_{q_h^{-1}})_{x_t,x_h}$ ($o_e=1$), which equals~(\ref{eq:peps_oriented_internal})
-    since $WU_g=U_gW$, while crossing edges retain $B_e(q;\theta_e,x_e)$,
-    proving~(\ref{eq:peps_oriented_open}) and~(\ref{eq:peps_oriented_regroup}).
-    Spanning over $\theta\in X^{\partial E_R}$ gives~(\ref{eq:peps_oriented_range}).
+    Expand the averages in~(\ref{eq:peps_oriented_site}). The sum over $q:R\to G$ factors over $\partial E_R\sqcup E_R$, and on
+    $e=(t,h)\in E_R$ with $o_e=0$, as $WU_g=U_gW$,
+    \begin{tnmath}
+        \[ \tn{ U_{q_h} : left=x_h & W & W & U_{q_t^{-1}} : right=x_t }
+            = \tn{ W^2 : left=x_h & U_{q_hq_t^{-1}} : right=x_t }. \]
+    \end{tnmath}
+    For $o_e=1$ exchange $h$ and $t$; this is~(\ref{eq:peps_oriented_internal}). Crossing edges retain $B_e(q;\theta_e,x_e)$.
 \end{proof}
 
 \begin{definition}[Oriented incident representation]%
@@ -201,10 +196,8 @@ of a torus.
     $E_v^{-1}\rho_v^o E_v$, without assuming unitarity or semi-regularity of $U$.
 \end{lemma}
 \begin{proof}\leanok
-    Comparing~(\ref{eq:peps_oriented_site}) at $W=1$ with~(\ref{eq:peps_oriented_incident})
-    identifies the local map as $\Pi_v$. Since $\Pi_v\rho_v^o(g)=\Pi_v$ and
-    $\Pi_v$ acts as the identity on the $\rho_v^o$-invariant subspace, $\Pi_v$
-    and its conjugate-multiplied form $P_v\Pi_v E_v$ are $G$-injective.
+    By~(\ref{eq:peps_oriented_site}) at $W=1$ and~(\ref{eq:peps_oriented_incident}) the local map is $\Pi_v$. Moreover
+    $\Pi_v\rho_v^o(g)=\Pi_v$, and $\Pi_v$ is the identity on invariant vectors.
 \end{proof}
 
 \subsection{Internal support and regional blocks}
@@ -236,64 +229,22 @@ of a torus.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_open_range,thm:peps_parent_support_open_coordinates,thm:peps_parent_support_internal_slices,thm:peps_parent_support_product_range}
-    By~(\ref{eq:peps_oriented_internal}), $I_e(q)\in\{\operatorname{vec}(W^2U_g),\operatorname{vec}((W^2U_g)^{\mathsf T})\}\subseteq\operatorname{im}F$.
-    Choosing $F$-preimages of each $I_e(q)$ yields~(\ref{eq:peps_oriented_internal_support}),
-    and Lemma~\ref{thm:peps_oriented_open_range} extends this by linearity to
-    $\operatorname{im}\mathcal C_R$. If $\mathcal R$ covers $E$, each edge $e$
-    is internal to some $R\in\mathcal R$, so every $e$-slice of a regrouped
-    vector in $\mathcal P_{\mathcal R}(A^{U,W,o})$ lies in $\operatorname{im}F$;
-    Lemma~\ref{thm:peps_parent_support_product_range} then gives membership
-    in $\operatorname{im}F^{\otimes E}$.
+    By~(\ref{eq:peps_oriented_internal})
+    $I_e(q)\in\{\operatorname{vec}(W^2U_g),\operatorname{vec}((W^2U_g)^{\mathsf T})\}\subseteq\operatorname{im}F$, which
+    gives~(\ref{eq:peps_oriented_internal_support}) and by Lemma~\ref{thm:peps_oriented_open_range} the claim for
+    $\operatorname{im}\mathcal C_R$. Under coverage every $e$-slice of a parent vector lies in $\operatorname{im}F$; use
+    Lemma~\ref{thm:peps_parent_support_product_range}.
 \end{proof}
 
 \begin{definition}[Products of edge-dependent physical maps]%
     \label{def:peps_oriented_bond_family}
     \lean{TNLean.PEPS.graphNumberedBondFamilyMatrix,
-        TNLean.PEPS.graphBoundaryBondFamilyMatrix,
-        TNLean.PEPS.graphExteriorBondFamilyCoefficient,
         TNLean.PEPS.graphNumberedBondFamilyMatrix_eq_submatrix}
     \leanok
     For $F_e:\C^{X\times X}\to\C^{Y\times Y}$, define
     $M(F)=\bigotimes_{e\in E}F_e$, expressed in numbered site coordinates via
     $M(F)_{\tau,\sigma}=\prod_{e\in E}F_e((\tau_h,\tau_t),(\sigma_h,\sigma_t))$.
-    For fixed exterior endpoint labels $\gamma_Y,\gamma_X$ and $e\in\partial E_R$, put
-    \begin{align}
-        F_{e,R}^{\gamma_Y,\gamma_X}(y,x)
-        =\begin{cases}
-             F_e((\gamma_{Y,e},y),(\gamma_{X,e},x)), & t\in R, \\
-             F_e((y,\gamma_{Y,e}),(x,\gamma_{X,e})), & h\in R,
-         \end{cases}
-        \label{eq:peps_oriented_crossing_block}
-    \end{align}
-    and for exterior configurations $\tau,\sigma$ set
-    $c_R(F;\tau,\sigma)=\prod_{e\in E_{R^c}}F_e((\tau_h,\tau_t),(\sigma_h,\sigma_t))$.
 \end{definition}
-
-\begin{lemma}[Regional blocks of an edge-family product]%
-    \label{thm:peps_oriented_bond_family_blocks}
-    \lean{TNLean.PEPS.regionOperatorBlock_graphNumberedBondFamilyMatrix}
-    \leanok
-    \uses{def:peps_oriented_bond_family}
-    The block obtained by fixing exterior output $\tau$ and input
-    $\sigma$ satisfies
-    \begin{align}
-        M(F)_{R;\tau,\sigma}
-        =c_R(F;\tau,\sigma)\,
-        J_{Y,R}^{-1}\left(
-        \bigotimes_{e\in\partial E_R}F_{e,R}^{\gamma_Y,\gamma_X}
-        \otimes\bigotimes_{e\in E_R}F_e\right)J_{X,R},
-        \label{eq:peps_oriented_family_block}
-    \end{align}
-    where $\gamma_Y,\gamma_X$ are the crossing endpoint labels determined
-    by $\tau,\sigma$, and $J_{X,R},J_{Y,R}$ regroup regional coordinates.
-\end{lemma}
-\begin{proof}\leanok
-    Partitioning $\prod_{e\in E}$ across $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$
-    in Definition~\ref{def:peps_oriented_bond_family} yields $c_R(F;\tau,\sigma)$
-    on $E_{R^c}$,~(\ref{eq:peps_oriented_crossing_block}) on $\partial E_R$,
-    and $F_e$ on $E_R$, giving~(\ref{eq:peps_oriented_family_block}) under
-    $J_{X,R}$ and $J_{Y,R}$.
-\end{proof}
 
 \begin{lemma}[Composition and adjoints of edge-family products]%
     \label{thm:peps_oriented_bond_family_algebra}
@@ -309,7 +260,5 @@ of a torus.
     $(\forall e\in E,\ F_eL_e=I)\implies M(F)M(L)=I$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugation distributes over $\prod_{e\in E}$, and under the bond-coordinate
-    bijection the intermediate configuration sum factors over $e\in E$ into
-    $\prod_{e\in E}(F_eL_e)$, while $\prod_{e\in E}\delta_{(\tau_h,\tau_t),(\sigma_h,\sigma_t)}=\delta_{\tau,\sigma}$.
+    In bond coordinates $M(F)$ is a tensor product over the edges, and each identity holds factor by factor.
 \end{proof}

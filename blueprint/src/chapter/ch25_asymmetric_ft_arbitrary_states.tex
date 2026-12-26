@@ -1,0 +1,335 @@
+\subsection{Gauge scalars}
+
+\begin{lemma}[Norm and period under a gauge up to a scalar]
+    \label{lem:asym_transfer_norm_scalar}
+    \lean{MPSTensor.norm_eq_one_of_isGaugeRelated_smul,
+        MPSTensor.IsSpectrallyPeriodic.period_eq_of_isGaugeRelated_smul}
+    \leanok
+    \uses{def:asym_gauge_related,def:spectral_periodic_tensor}
+    Let $C$ be gauge related to $cC'$. If the transfer maps of $C$ and $C'$
+    have spectral radius one, then $|c|=1$. If $aC$ is spectrally
+    $m$-periodic and $a'C'$ is spectrally $m'$-periodic for some scalars $a$
+    and $a'$, then $m=m'$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:repeated_blocks_period_eq}
+    The transfer map of $C$ is similar to $|c|^2\E_{C'}$, so $|c|=1$. In the second statement $aC$ is
+    gauge related to $(ac/a')\,a'C'$, with a factor of modulus one; apply
+    Lemma~\ref{thm:repeated_blocks_period_eq}.
+\end{proof}
+
+\begin{definition}[Gauge scalars]
+    \label{def:asym_gauge_scalars}
+    \lean{MPSTensor.gaugeScalars, MPSTensor.gaugeScalarsSubgroup}
+    \leanok
+    \uses{def:asym_gauge_related}
+    The \emph{gauge scalars} of a tensor $R$ are the elements of
+    \begin{align}
+        \operatorname{Sc}(R) & =\{c\in\C : cR\text{ is gauge related to }R\}.
+        \notag
+    \end{align}
+    The nonzero ones form a subgroup of $\C^\times$.
+\end{definition}
+
+\begin{lemma}[The group of gauge scalars]
+    \label{lem:asym_gauge_scalars}
+    \lean{MPSTensor.zero_notMem_gaugeScalars,
+        MPSTensor.gaugeScalars_eq_image_gaugeScalarsSubgroup,
+        MPSTensor.exists_pos_pow_eq_one_of_mem_gaugeScalars,
+        MPSTensor.finite_gaugeScalars,
+        MPSTensor.finite_gaugeScalarsSubgroup,
+        MPSTensor.gaugeScalars_eq_singleton_one_of_isNormal,
+        MPSTensor.IsSpectrallyPeriodic.pow_eq_one_of_mem_gaugeScalars}
+    \leanok
+    \uses{def:asym_gauge_scalars,def:normal,def:spectral_periodic_tensor}
+    If $R$ has a nonzero letter, then $0\notin\operatorname{Sc}(R)$, so
+    $\operatorname{Sc}(R)$ is a subgroup of $\C^\times$. If $R$ is admissible,
+    this group is finite, and its elements are roots of unity. If $R$ is normal
+    of positive bond dimension, then $\operatorname{Sc}(R)=\{1\}$. If $R$ is
+    spectrally $m$-periodic, then $c^m=1$ for every
+    $c\in\operatorname{Sc}(R)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{cor:asym_uniq_trace_independence,lem:asym_transfer_norm_scalar}
+    If $0\cdot R$ is gauge related to $R$, every letter vanishes. An admissible $R$ has $\tr(R^w)\neq0$
+    for some nonempty $w$ (Lemma~\ref{cor:asym_uniq_trace_independence}), and
+    $\tr((cR)^w)=c^{|w|}\tr(R^w)$ gives $c^{|w|}=1$ for every gauge scalar $c$. For normal $R$ the gauge phase is unique, so $c=1$.
+
+    If $cR^iX=XR^i$ with $X$ invertible, $|c|=1$ by
+    Lemma~\ref{lem:asym_transfer_norm_scalar}, and $R^iX^{-1}=cX^{-1}R^i$. For $\E_R(v)=v\neq0$ this
+    gives $\E_R(X^{-1}v)=cX^{-1}v$, so $c$ is a peripheral eigenvalue and $c^m=1$ for spectrally $m$-periodic $R$.
+\end{proof}
+
+\begin{theorem}[Weighted sums over classes of tensors]
+    \label{thm:asym_class_form}
+    \lean{MPSTensor.forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars,
+        MPSTensor.forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_eq_of_isNormal}
+    \leanok
+    \uses{def:asym_gauge_scalars,def:normal}
+    Let $(R_j)_{j\in J}$ be admissible tensors such that, for $j\neq j'$, no
+    multiple of $R_j$ is gauge related to $R_{j'}$. Let $s\mapsto j(s)$ and
+    $t\mapsto j'(t)$ be maps from finite sets $I$ and $I'$ to $J$, and let
+    $\mu_s$ and $\mu'_t$ be nonzero. Then
+    \begin{align}
+        \sum_{s\in I}\mu_s^N\ket{V^{(N)}(R_{j(s)})}
+         & =\sum_{t\in I'}\mu_t'^N\ket{V^{(N)}(R_{j'(t)})}
+        \qquad\text{for every }N\geq1
+        \notag
+    \end{align}
+    if and only if there is a bijection $\tau\colon I\to I'$ with
+    $j'(\tau(s))=j(s)$ and
+    $\mu_s/\mu'_{\tau(s)}\in\operatorname{Sc}(R_{j(s)})$ for every $s$. If
+    every $R_j$ is normal of positive bond dimension, the last condition is
+    $\mu'_{\tau(s)}=\mu_s$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_arbitrary_family_unique,lem:asym_gauge_scalars}
+    By Lemma~\ref{thm:asym_arbitrary_family_unique} the two sides agree exactly when a bijection pairs
+    gauge related tensors among the $\mu_sR_{j(s)}$ and $\mu'_tR_{j'(t)}$, that is, with $j=j'$ and
+    $\mu/\mu'\in\operatorname{Sc}(R_j)$. For normal tensors use Lemma~\ref{lem:asym_gauge_scalars}.
+\end{proof}
+
+\subsection{Class weights}
+
+For a finite multiset $a$ of complex numbers write
+$p_N(a)=\sum_{\alpha\in a}\alpha^N$, write $a^{(m)}$ for the multiset of the
+powers $\alpha^m$, and write $ab$ for the multiset of the products
+$\alpha\beta$ with $\alpha\in a$ and $\beta\in b$; thus
+$p_N(ab)=p_N(a)p_N(b)$ and $p_N(a^{(m)})=p_{mN}(a)$. For a square matrix $V$
+let $\sigma(V)$ be the multiset of its nonzero eigenvalues with algebraic
+multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
+
+\begin{definition}[Class weights]
+    \label{def:asym_class_weights}
+    \lean{MPSTensor.nonzeroSpectrum, MPSTensor.trace_pow_eq_sum_nonzeroSpectrum,
+        MPSTensor.weightProduct, MPSTensor.sum_map_pow_weightProduct,
+        MPSTensor.HasClassWeights}
+    \leanok
+    \uses{def:mpv}
+    Finite multisets $(a_j)_{j=1}^g$ of nonzero complex numbers are
+    \emph{class weights} of $A$ over the tensors $R_1,\ldots,R_g$ if
+    \begin{align}
+        \ket{V^{(N)}(A)} & =\sum_{j=1}^gp_N(a_j)\ket{V^{(N)}(R_j)}
+        \qquad\text{for every }N\geq1.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Existence of class weights]
+    \label{lem:asym_class_weights_exist}
+    \lean{MPSTensor.exists_periodic_class_decomposition,
+        MPSTensor.exists_hasClassWeights}
+    \leanok
+    \uses{def:asym_class_weights,def:periodic_tensor}
+    Let $(C_u)$ be a finite family of admissible tensors. There are
+    left-canonical periodic tensors $R_1,\ldots,R_g$, pairwise not repeated, a
+    map $u\mapsto j(u)$ and nonzero scalars $\lambda_u$ with
+    $\ket{V^{(N)}(C_u)}=\lambda_u^N\ket{V^{(N)}(R_{j(u)})}$ for every $N$; and
+    if $j(u)=j(v)$, then $C_u$ is gauge related to a nonzero multiple of
+    $C_v$. Consequently any two tensors $A$ and $B$ have class weights over a
+    common finite family of pairwise non-repeated left-canonical periodic
+    tensors.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_scale_of_irreducible,thm:asym_arbitrary_reduction_exists}
+    Divide the $C_u$ into classes, gauge related up to a nonzero scalar. By
+    Lemma~\ref{lem:periodic_scale_of_irreducible} a multiple of one member of each is left-canonical and
+    periodic after a gauge; different classes are not repeated. For $A$ and $B$ take the union of
+    admissible families onto which they reduce, and collect the $\lambda_u$ by classes.
+\end{proof}
+
+\begin{theorem}[Relations between states in class weights]
+    \label{thm:asym_class_weights}
+    \lean{MPSTensor.forall_trace_pow_mul_mpv_eq_iff_classWeights,
+        MPSTensor.eventually_mpv_eq_pow_mul_iff_classWeights,
+        MPSTensor.eventually_statesDependentAt_iff_classWeights}
+    \leanok
+    \uses{def:asym_class_weights,def:periodic_tensor}
+    Let $R_1,\ldots,R_g$ be pairwise non-repeated left-canonical periodic
+    tensors of periods $m_1,\ldots,m_g$, and let $(a_j)$ and $(b_j)$ be class
+    weights of $A$ and $B$ over them.
+    \begin{enumerate}
+        \item For square matrices $V$ and $U$ of any sizes,
+              $\tr(V^N)\ket{V^{(N)}(A)}=\tr(U^N)\ket{V^{(N)}(B)}$ for every
+              $N\geq1$ if and only if
+              $(\sigma(V)a_j)^{(m_j)}=(\sigma(U)b_j)^{(m_j)}$ for every $j$.
+        \item For $\lambda\neq0$,
+              $\ket{V^{(N)}(A)}=\lambda^N\ket{V^{(N)}(B)}$ for all large $N$ if
+              and only if $a_j^{(m_j)}=(\{\lambda\}b_j)^{(m_j)}$ for every $j$.
+        \item $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ are linearly dependent
+              for all large $N$ if and only if
+              $a_i^{(L)}b_j^{(L)}=a_j^{(L)}b_i^{(L)}$ for all $i$ and $j$,
+              with $L=\operatorname{lcm}(m_i,m_j)$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:periodic_basis_nonzero_subfamily_li,thm:asym_arbitrary_weighted}
+    The vector $\ket{V^{(N)}(R_j)}$ vanishes unless $m_j\mid N$, and those with $m_j\mid N$ are linearly independent
+    for large $N$ (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}). The $p_k$ for large $k$ determine a finite multiset of
+    nonzero numbers.
+
+    (1) At $N=m_jk$ the coefficients are $p_k((\sigma(V)a_j)^{(m_j)})$ and
+    $p_k((\sigma(U)b_j)^{(m_j)})$. (2) Take $V=(1)$ and $U=(\lambda)$, by
+    Corollary~\ref{thm:asym_arbitrary_weighted}.
+
+    (3) If $\alpha\ket{V^{(N)}(A)}=\beta\ket{V^{(N)}(B)}$ with $(\alpha,\beta)\neq(0,0)$ and large
+    $N=Lk$, then $\alpha p_N(a_r)=\beta p_N(b_r)$ for $r=i,j$, so $p_N(a_i)p_N(b_j)=p_N(a_j)p_N(b_i)$,
+    and the multisets agree. Conversely, these equalities hold whenever $m_i$ and $m_j$ divide $N$. If
+    $p_N(b_j)\neq0$ for some $j$ with $m_j\mid N$, then
+    $p_N(b_j)\ket{V^{(N)}(A)}=p_N(a_j)\ket{V^{(N)}(B)}$; otherwise $\ket{V^{(N)}(B)}=0$.
+\end{proof}
+
+\begin{lemma}[Compatible congruences and compatible powers]
+    \label{lem:asym_compatible_powers}
+    \lean{MPSTensor.exists_modEq_of_pairwise, MPSTensor.exists_pow_eq_pow_of_pairwise}
+    \leanok
+    Let $n_i$ and $x_i$ be natural numbers indexed by a finite set, with
+    $x_i\equiv x_j\pmod{\gcd(n_i,n_j)}$ for all $i$ and $j$. Then some $y$
+    satisfies $y\equiv x_i\pmod{n_i}$ for every $i$. Let $m_1,\ldots,m_g\geq1$
+    and let $\rho_1,\ldots,\rho_g$ be nonzero complex numbers with
+    $\rho_i^L=\rho_j^L$ for $L=\operatorname{lcm}(m_i,m_j)$ and all $i$ and
+    $j$. Then some $\lambda\neq0$ satisfies $\lambda^{m_j}=\rho_j^{m_j}$ for
+    every $j$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Induct on the index set: a solution for $S$ is unique modulo $\operatorname{lcm}_{i\in S}n_i$, and
+    compatible with the next congruence, as $\gcd(\operatorname{lcm}(n,n'),m)$ divides
+    $\operatorname{lcm}(\gcd(n,m),\gcd(n',m))$. For the second statement let $M=\prod_jm_j$ and $\zeta$
+    a primitive $M$-th root of unity, so $\rho_j=\rho_1\zeta^{x_j}$. The hypothesis is $x_iL\equiv
+    x_jL\pmod M$, and $L\gcd(M/m_i,M/m_j)$ divides $M$, so $x_i\equiv x_j\pmod{\gcd(M/m_i,M/m_j)}$. A
+    common solution of $y\equiv x_j\pmod{M/m_j}$ gives $\lambda=\rho_1\zeta^y$.
+\end{proof}
+
+\begin{corollary}[One constant when every class occurs once]
+    \label{cor:asym_dependent_single_constant}
+    \lean{MPSTensor.exists_pow_of_card_classWeights_eq_one}
+    \leanok
+    \uses{def:asym_class_weights,def:periodic_tensor}
+    In the setting of Theorem~\ref{thm:asym_class_weights}, let every $a_j$ and
+    every $b_j$ have exactly one element, and let $\ket{V^{(N)}(A)}$ and
+    $\ket{V^{(N)}(B)}$ be linearly dependent for all large $N$. Then there is
+    $\lambda\neq0$ with $\ket{V^{(N)}(A)}=\lambda^N\ket{V^{(N)}(B)}$ for every
+    $N\geq1$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:asym_class_weights,lem:asym_compatible_powers}
+    For $a_j=\{\alpha_j\}$, $b_j=\{\beta_j\}$ and $\rho_j=\alpha_j/\beta_j$,
+    Theorem~\ref{thm:asym_class_weights}(3) gives $\rho_i^L=\rho_j^L$ for
+    $L=\operatorname{lcm}(m_i,m_j)$, and Lemma~\ref{lem:asym_compatible_powers} $\lambda\neq0$ with
+    $\alpha_j^{m_j}=(\lambda\beta_j)^{m_j}$. So $\alpha_j^N=\lambda^N\beta_j^N$ for $m_j\mid N$;
+    otherwise $\ket{V^{(N)}(R_j)}=0$.
+\end{proof}
+
+\subsection{Proportional and linearly dependent states}
+
+\begin{lemma}[Traces of long words determine the states]
+    \label{lem:asym_long_word_traces}
+    \lean{Matrix.trace_pow_eq_sum_roots_charpoly,
+        Matrix.trace_pow_eq_sum_filter_roots_charpoly,
+        Matrix.filter_roots_charpoly_eq_of_forall_le_trace_pow_eq,
+        Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq,
+        Matrix.trace_eq_of_forall_le_trace_pow_eq,
+        MPSTensor.sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq}
+    \leanok
+    \uses{def:same_mpv2_pos}
+    Let $X$ and $Y$ be square complex matrices of any sizes with
+    $\tr(X^k)=\tr(Y^k)$ for all $k\geq k_0$. Then $X$ and $Y$ have the same
+    nonzero eigenvalues with the same algebraic multiplicities; in particular
+    $\tr(X)=\tr(Y)$. If $\tr(A^w)=\tr(B^w)$ for every word $w$ of length at
+    least $N_0$, then $A$ and $B$ have the same periodic vectors at every
+    positive length.
+\end{lemma}
+
+\begin{proof}\leanok
+    Power sums at all large exponents determine a finite multiset of nonzero numbers, here the nonzero
+    eigenvalues. For a nonempty word $w$ take $A^w$ and $B^w$, whose $k$-th powers are the matrices of
+    $w^k$.
+\end{proof}
+
+\begin{lemma}[The constant of proportionality]
+    \label{lem:asym_proportionality_constant}
+    \lean{MPSTensor.mixedTransfer, MPSTensor.trace_mixedTransfer_pow,
+        MPSTensor.StatesDependentAt,
+        MPSTensor.statesDependentAt_iff_trace_mixedTransfer,
+        MPSTensor.exists_mpv_eq_mul_iff, MPSTensor.eq_trace_mixedTransfer_div}
+    \leanok
+    \uses{def:mpv}
+    Let $\mathbb E_{X,Y}=\sum_i\overline{X^i}\otimes Y^i$, so that
+    $\tr(\mathbb E_{X,Y}^N)=\langle V^{(N)}(X)|V^{(N)}(Y)\rangle$. The vectors
+    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ are linearly dependent if and only
+    if
+    $\tr(\mathbb E_{B,B}^N)\ket{V^{(N)}(A)}
+        =\tr(\mathbb E_{B,A}^N)\ket{V^{(N)}(B)}$.
+    There is $c$ with $\ket{V^{(N)}(A)}=c\ket{V^{(N)}(B)}$ if and only if they
+    are linearly dependent and $\ket{V^{(N)}(B)}=0$ implies
+    $\ket{V^{(N)}(A)}=0$; and if $\ket{V^{(N)}(B)}\neq0$, then
+    $c=\tr(\mathbb E_{B,A}^N)/\tr(\mathbb E_{B,B}^N)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Expand the power. If $\ket{V^{(N)}(B)}\neq0$, dependence means that $\ket{V^{(N)}(A)}$ is a multiple
+    of it, and the inner product with $\ket{V^{(N)}(B)}$ gives the constant. If $\ket{V^{(N)}(B)}=0$,
+    both sides vanish.
+\end{proof}
+
+\begin{theorem}[Factors of linearly dependent states]
+    \label{thm:asym_dependent_factors}
+    \lean{MPSTensor.forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt,
+        MPSTensor.forall_exists_isGaugeRelated_smul_of_eventuallyNonzeroProportionalMPV₂}
+    \leanok
+    \uses{thm:asym_arbitrary_reduction_exists,def:asym_gauge_related,def:eventually_nonzero_proportional_mpv}
+    Let $A$ have a reduction onto an admissible family $(C_s)_{s\in S}$ and $B$
+    a reduction onto an admissible family $(C'_t)_{t\in T}$. Suppose that
+    either $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ are linearly dependent for
+    all large $N$ and $S$ and $T$ are both empty or both nonempty, or $A$ and
+    $B$ are eventually nonzero proportional. Then every $C_s$ is gauge related
+    to a nonzero multiple of some $C'_t$, and every $C'_t$ to a nonzero
+    multiple of some $C_s$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asym_arbitrary_weighted,lem:asym_proportionality_constant}
+    Let $S$ and $T$ be nonempty and the vectors dependent. By
+    Lemma~\ref{lem:asym_proportionality_constant} and Corollary~\ref{thm:asym_arbitrary_weighted} with
+    $V=\mathbb E_{B,B}$ and $U=\mathbb E_{B,A}$, a bijection between the pairs $(s,\mu)$ and $(t,\nu)$
+    of factors and nonzero eigenvalues makes $\mu C_s$ gauge related to $\nu C'_t$. Some $\mu$ exists, as
+    $\tr(\mathbb E_{B,B}^N)\neq0$ for some $N$ when $T$ is nonempty. The inverse bijection gives the second assertion.
+
+    If $S$ or $T$ is empty and the vectors are eventually nonzero proportional, both vanish
+    for large $N$, and Corollary~\ref{thm:asym_arbitrary_weighted} with $\lambda=1$ makes both families
+    empty.
+\end{proof}
+
+\begin{corollary}[Irreducible forms with linearly dependent states]
+    \label{cor:asym_dependent_irreducible_form}
+    \lean{MPSTensor.fundamentalTheorem_irreducibleForm_of_statesDependent}
+    \leanok
+    \uses{thm:asym_dependent_factors,def:spectral_periodic_tensor}
+    Let $A$ and $B$ have irreducible forms as in
+    Theorem~\ref{thm:periodic_ft_proportional}, with nonempty families
+    $(A_j)_{j\in J}$ and $(B_k)_{k\in K}$ of blocks, and let
+    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ be linearly dependent for all
+    large $N$. Then the blocks are spectrally periodic, of periods $m_j$ and
+    $n_k$, and there is a bijection $\pi\colon J\to K$ such that
+    $m_j=n_{\pi(j)}$ and $A_j$ and $B_{\pi(j)}$ are repeated for every $j$. The
+    conclusion is that of
+    \cite[Theorem~3.4]{DeLasCuevas2017Irreducible}, whose vectors are
+    proportional; here the constants may vanish at infinitely many lengths, as
+    for $C\oplus(-C)$ and $C$, where the constant is $1+(-1)^N$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:asym_dependent_factors,lem:asym_transfer_norm_scalar,thm:spectral_periodic_period_existence,thm:repeated_blocks_period_eq}
+    The weighted blocks are admissible. By Theorem~\ref{thm:asym_dependent_factors} every $A_j$ is gauge
+    related to a multiple of some $B_k$, of modulus one by Lemma~\ref{lem:asym_transfer_norm_scalar}, so
+    these are repeated, and conversely. As no two blocks of one family are repeated, this is a
+    bijection. The periods are Lemmas~\ref{thm:spectral_periodic_period_existence}
+    and~\ref{thm:repeated_blocks_period_eq}.
+\end{proof}

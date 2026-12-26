@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A_v}{mps, up=none, gray, right[heavy]}
+    \tndeclare{F_v}{mps, up=none, gray, hollow, left[heavy]}
+    \tndeclare{\Pi_v}{mps, up=none, red, left[heavy], right[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Reconstruction from regular inverse coordinates]%
     \label{thm:peps_regular_parent_reconstruction}
     \lean{TNLean.PEPS.globalRegularTensorMap,
@@ -8,9 +14,10 @@
     \leanok
     \uses{thm:peps_region_vertex_image_support,def:peps_vertex_image_ground_space}
     Let $A_v$ be regular $G$-injective site maps on a finite graph with
-    restricted inverses $F_v$ satisfying $F_vA_v=\Pi_v$
+    restricted inverses $F_v$ satisfying \tninline{\tn{ F_v & A_v } = \tn{ \Pi_v }}
     (\cite[Definition~5.1]{Schuch2010PEPS}), where $\Pi_v$ averages
-    simultaneous left translation of the incident group labels. Set
+    simultaneous left translation of the incident group labels.
+    Set
     $A_{\mathrm{all}}=\bigotimes_v A_v$ and
     $F_{\mathrm{all}}=\bigotimes_v F_v$.
     If parent regions cover all vertices and $\Psi$ satisfies each
@@ -28,39 +35,9 @@
     By Lemma~\ref{thm:peps_region_vertex_image_support}, every one-site
     slice of $\Psi$ lies in $\operatorname{im}A_v$, where $A_v\Pi_v=A_v$
     gives $A_vF_vA_v=A_v$:
-    % Formula: A_v F_v A_v = A_v Pi_v = A_v, not A_v F_v = I globally.
-    % Source: SCP10 Definition 5.1 and paper_v3.tex:1480--1514 (closure inverse).
-    % Ink-to-index: matrices read right to left; each virtual wire bundles
-    % eta_v in G^{Inc(v)}. A has physical row and virtual column; F the reverse.
-    % Joined physical/virtual indices are summed. The external physical row
-    % and virtual column remain open: every panel has (V,P)=(1,1).
-
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-            \tn[at=(1,1), name=parentInverse0,
-                ports={180:physical:$i$,0:virtual}]{$A_v$}
-            \tn[at=(1,2), name=parentInverse1,
-                ports={180:virtual,0:physical}]{$F_v$}
-            \tn[at=(1,3), name=parentInverse2,
-                ports={180:physical,0:virtual:$\eta_v$}]{$A_v$}
-            \tnwire{parentInverse0.0}{parentInverse1.180}
-            \tnwire{parentInverse1.0}{parentInverse2.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-            \tn[at=(1,1), name=parentAverage0,
-                ports={180:physical:$i$,0:virtual}]{$A_v$}
-            \tn[at=(1,2), name=parentAverage1,
-                ports={180:virtual,0:virtual:$\eta_v$}]{$\Pi_v$}
-            \tnwire{parentAverage0.0}{parentAverage1.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=parentRetracted0,
-                ports={180:physical:$i$,0:virtual:$\eta_v$}]{$A_v$}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ A_v : left=i & F_v & A_v : right=\eta_v } = \tn{ A_v : left=i & \Pi_v : right=\eta_v } = \tn{ A_v : left=i, right=\eta_v } \]
+    \end{tnmath}
     Tensoring over $v$ gives~(\ref{eq:peps_regular_parent_reconstruction}).
     Applying $F_{\mathrm{all}}$ to~(\ref{eq:peps_regular_parent_reconstruction})
     gives $\phi=F_{\mathrm{all}}\Psi=(\bigotimes_v\Pi_v)\phi$, whose left-translation
@@ -90,15 +67,9 @@
     projectors to the corresponding closed physical state.
 \end{lemma}
 \begin{proof}\leanok
-    Fixing labels outside a parent region $R$ expresses the slice of $\phi$
-    as a linear combination of $\bigotimes_{v\in R}F_v$-images of physical
-    slices of $\Psi$. By Lemma~\ref{lem:peps_regular_region_bond_right_invariance}
-    and Theorem~\ref{thm:peps_regular_region_parent_flatness}, each image is
-    invariant under internal-edge right translation and vanishes at
-    nonidentity cycle coordinates; translating edges one by one yields
-    $\phi(\alpha\cdot r)=\phi(\alpha)$. When all cycle coordinates on a
-    connected region $R$ equal $1$, $u_e=q_{\mathrm{head}(e)}q_{\mathrm{tail}(e)}^{-1}$
-    has trivial closed-walk holonomy, so $\operatorname{Hol}_{u(\alpha)}(p)\ne1$
-    forces $\phi(\alpha)=0$. Finally, $A_v\Pi_v=A_v$ absorbs the local
-    averaging projectors in any closed contraction.
+    Slices of $\phi$ on a parent region $R$ are combinations of $\bigotimes_{v\in R}F_v$-images of slices of
+    $\Psi$. By Lemma~\ref{lem:peps_regular_region_bond_right_invariance} and
+    Theorem~\ref{thm:peps_regular_region_parent_flatness}, they are invariant under right translation on
+    internal edges and vanish at nonidentity cycle coordinates. At identity cycle coordinates
+    $u_e=q_{\mathrm{head}(e)}q_{\mathrm{tail}(e)}^{-1}$ has trivial holonomy. Finally, $A_v\Pi_v=A_v$.
 \end{proof}

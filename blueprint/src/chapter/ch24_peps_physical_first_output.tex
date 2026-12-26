@@ -1,6 +1,11 @@
 \section{Physical output of the replacement}
 \label{sec:peps_physical_first_output}
 
+\begin{tntensors}
+    \tndeclare{K}{gate, yellow, up*2}
+    \tndeclare{R}{gate, blue, wide=2, down!}
+\end{tntensors}
+
 The source replacement of
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} has at every party
 % Source: 04-compression.tex, lines 199--227.
@@ -8,8 +13,7 @@ $p$ the output space $\mathcal A_p\otimes\mathcal Y_p$, where $\mathcal A_p$
 contains the retained auxiliary registers of $p$ and $\mathcal Y_p$ is the
 original output space of $p$. The original output is read out by a
 contraction $K$ into physical coordinates $\mathcal H$ and discarded
-coordinates $\mathcal E$. The auxiliary registers are read out together with
-the discarded coordinates; no tensor factor is exchanged.
+coordinates $\mathcal E$, and the auxiliary registers join the discarded coordinates.
 
 \begin{definition}[Readout of the replacement]
     \label{def:peps_physical_first_replacement}
@@ -21,10 +25,11 @@ the discarded coordinates; no tensor factor is exchanged.
     $\bigotimes_p(\mathcal A_p\otimes\mathcal Y_p)=\mathcal A\otimes\mathcal Y$,
     the extended readout $K\otimes\id_{\mathcal A}$ maps it to
     $\mathcal H\otimes(\mathcal E\otimes\mathcal A)$, and
-    \begin{align}
-        R_{\rm phys} & =(K\otimes\id_{\mathcal A})\,R.
-        \label{eq:peps_physical_first_exchange}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} R_{\rm phys}=(K\otimes\id_{\mathcal A})\,R
+            = \tn[rowgap=1.1]{ K : up_1=\mathcal H, up_2=\mathcal E, down=\mathcal Y & | : up=\mathcal A \\ R & }\,.
+            \label{eq:peps_physical_first_exchange} \end{equation}
+    \end{tnmath}
     For an input $\psi$, the physical state of the replacement is the partial
     trace over $\mathcal E\otimes\mathcal A$ of
     $\ket{R_{\rm phys}\psi}\bra{R_{\rm phys}\psi}$.
@@ -51,10 +56,6 @@ the discarded coordinates; no tensor factor is exchanged.
 \end{lemma}
 
 \begin{proof}\leanok
-    Exact source operators recover the output operator of the source-only
-    circuit. The physical density of a pure input is the partial trace of the
-    outer product of its output vector, so the physical partial trace of
-    this operator is $\rho_R$, and applying
-    Lemma~\ref{thm:peps_source_only_density_error} at the original
-    gate-count bound $M$ gives the trace-norm bound.
+    Exact source operators recover the output of the source-only circuit, whose physical partial trace is
+    $\rho_R$. Lemma~\ref{thm:peps_source_only_density_error} with gate bound $M$ gives the estimate.
 \end{proof}

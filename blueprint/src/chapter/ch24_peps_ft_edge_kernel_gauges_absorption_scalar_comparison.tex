@@ -1,162 +1,9 @@
-\begin{lemma}[Absorbing edge gauges into the second PEPS]%
-    \label{thm:peps_edge_gauge_absorption}
-    \lean{TNLean.PEPS.edge_gauge_absorption}
-    \leanok
-    \uses{def:peps_absorbEdgeGauges,thm:peps_absorbEdgeGauges_bondDim,thm:peps_absorbEdgeGauges_component}
-    Given edge gauges $X_e$, set $\widetilde B=B^X$. Then
-    $D_{\widetilde B}=D_B$ and, for every vertex $v$,
-    \begin{align}
-        \widetilde B_v(\eta,\sigma)
-         & =
-        \sum_{\eta'}
-        \left(\prod_{ie}M_{ie}(\eta(ie),\eta'(ie))\right)
-        B_v(\eta',\sigma),
-        \label{eq:peps_edge_gauge_absorption_comp}
-    \end{align}
-    where $M_{ie}=X_e$ or $M_{ie}=(X_e^{-1})^t$ according to the orientation of
-    $ie$.
-    % Formula: the preceding component identity is gauge absorption at v.
-    % Ink-to-index/type verdict: paper_normal.tex:1212--1314 gives only
-    % vertex-specific pictures, each with boundary (V,P)=(deg(v),1); the old
-    % degree-four star cannot represent the theorem on an arbitrary graph.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemma~\ref{thm:peps_absorbEdgeGauges_bondDim} ($D_{\widetilde B}=D_B$)
-    and Lemma~\ref{thm:peps_absorbEdgeGauges_component}
-    ((\ref{eq:peps_edge_gauge_absorption_comp})).
-\end{proof}
-
-\begin{definition}[Post-absorption inserted-edge comparison]%
-    \label{def:peps_postAbsorptionEdgeInsertionEquality}
-    \lean{TNLean.PEPS.PostAbsorptionEdgeInsertionEquality}
-    \leanok
-    \uses{def:peps_edgeInsertedCoeff}
-    For tensor families $A,\widetilde B$, the post-absorption comparison holds
-    when $h:D_A=D_{\widetilde B}$ and, writing
-    $\phi_{h_e}:\MN{D_A(e)}\to\MN{D_{\widetilde B}(e)}$ for the isomorphism
-    induced by $h_e:D_A(e)=D_{\widetilde B}(e)$,
-    \begin{align}
-        C_A(e,X;\sigma) = C_{\widetilde B}(e,\phi_{h_e}(X);\sigma)
-        \qquad (\forall\,e,\ X\in\MN{D_A(e)},\ \sigma).
-        \label{eq:peps_post_absorption_insertion}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Post-absorption edge insertion equality]%
-    \label{thm:peps_postAbsorptionEdgeInsertionEquality}
-    \lean{TNLean.PEPS.post_absorption_edge_insertion_equality}
-    \leanok
-    \uses{thm:peps_edge_gauge_absorption,def:peps_postAbsorptionEdgeInsertionEquality}
-    Let $A$ and $B$ be vertex-injective PEPS with $\Coeff_A=\Coeff_B$,
-    $D_A(e)>0$ for all $e$, and $h:D_A=D_B$. Then there exist edge gauges $Z_e$
-    such that $\widetilde B=B^Z$ satisfies $D_{\widetilde B}=D_A$ and
-    (\ref{eq:peps_post_absorption_insertion})
-    (Definition~\ref{def:peps_postAbsorptionEdgeInsertionEquality}).
-    On the five-site graph used in \cite[Section~3, lines 1037--1065]{Molnar2018NormalPEPS},
-    (\ref{eq:peps_post_absorption_insertion}) reads
-    % Formula: C_A(e,X;sigma)=C_{\widetilde B}(e,phi_{h_e}(X);sigma), with
-    % the transport identified on the common bond in the displayed house spelling.
-    % Ink-to-index: each panel has the five physical tensors of eq:inj_equal_edge,
-    % six graph bonds (the 5-cycle and the 2--5 chord), and X splits that chord.
-    % All virtual indices are contracted; the five north legs are sigma_1,...,sigma_5.
-    % Boundary signature: both source panels have (V,P)=(0,5), specializing the
-    % general theorem's (0,|V(G)|) physical boundary.  Source verdict: exact graph
-    % and insertion from paper_normal.tex:1037--1065.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=5, frame=circle, bonds=none]
-            \tn[at=(1,1), name=edgeEqA1, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_1}
-            \tn[at=(1,2), name=edgeEqA2, label pos=145,
-                ports={0:virtual, 180:virtual, -72:virtual, 90:physical}]{A_2}
-            \tn[at=(1,3), name=edgeEqA3, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_3}
-            \tn[at=(1,4), name=edgeEqA4, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_4}
-            \tn[at=(1,5), name=edgeEqA5, label pos=145,
-                ports={0:virtual, 180:virtual, 252:virtual, 90:physical}]{A_5}
-            \tnwire{edgeEqA1.0}{edgeEqA2.180}
-            \tnwire{edgeEqA2.0}{edgeEqA3.180}
-            \tnwire{edgeEqA3.0}{edgeEqA4.180}
-            \tnwire{edgeEqA4.0}{edgeEqA5.180}
-            \tnwire{edgeEqA5.0}{edgeEqA1.180}
-            \tnwire[name=edgeEqAChord]{edgeEqA2.-72}{edgeEqA5.252}
-            \tn[skin=ring, species=operator, at=on edgeEqAChord 0.5]{X}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=5, frame=circle, bonds=none]
-            \tn[at=(1,1), name=edgeEqB1, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{\widetilde B_1}
-            \tn[at=(1,2), name=edgeEqB2, label pos=145,
-                ports={0:virtual, 180:virtual, -72:virtual, 90:physical}]{\widetilde B_2}
-            \tn[at=(1,3), name=edgeEqB3, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{\widetilde B_3}
-            \tn[at=(1,4), name=edgeEqB4, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{\widetilde B_4}
-            \tn[at=(1,5), name=edgeEqB5, label pos=145,
-                ports={0:virtual, 180:virtual, 252:virtual, 90:physical}]{\widetilde B_5}
-            \tnwire{edgeEqB1.0}{edgeEqB2.180}
-            \tnwire{edgeEqB2.0}{edgeEqB3.180}
-            \tnwire{edgeEqB3.0}{edgeEqB4.180}
-            \tnwire{edgeEqB4.0}{edgeEqB5.180}
-            \tnwire{edgeEqB5.0}{edgeEqB1.180}
-            \tnwire[name=edgeEqBChord]{edgeEqB2.-72}{edgeEqB5.252}
-            \tn[skin=ring, species=operator, at=on edgeEqBChord 0.5]{X}
-        \end{tenkz}
-    \end{center}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_exists_edgeGaugeFamily,thm:peps_edge_gauge_absorption,def:peps_postAbsorptionEdgeInsertionEquality}
-    By Lemma~\ref{thm:peps_exists_edgeGaugeFamily}, each edge $e$ carries an
-    invertible $X_e$ such that $C_A(e,X;\sigma)=C_B(e,X_e\phi_{h_e}(X)X_e^{-1};\sigma)$.
-    Setting $Z_e=X_e^t$ and $\widetilde B=B^Z$ via
-    Lemma~\ref{thm:peps_edge_gauge_absorption} absorbs $X_e\cdot X_e^{-1}$ on
-    each edge and yields (\ref{eq:peps_post_absorption_insertion}).
-\end{proof}
-
-\begin{lemma}[Gauge consistency]%
-    \label{thm:gaugeConsistency}
-    \lean{TNLean.PEPS.gaugeConsistency}
-    \leanok
-    \uses{thm:peps_exists_edgeGaugeFamily,thm:peps_postAbsorptionEdgeInsertionEquality,def:gaugeVertex}
-    Let $A$ and $B$ be vertex-injective PEPS tensors on a connected graph with
-    $\Coeff_A=\Coeff_B$, $D_A=D_B$, and $D_A(e)>0$ for all $e$ (connectivity is
-    necessary, as disconnected components can carry reciprocal non-unit scalars).
-    Then there exists an edge gauge family $X=(X_e)_e$ such that
-    % Formula: one global family X supplies the local gauge equation at every v.
-    % Ink-to-index/type verdict: the local component has boundary
-    % (V,P)=(deg(v),1), while a two-vertex comparison has
-    % (deg(u)+deg(w)-2,2).  The source gives the vertexwise equations in
-    % paper_normal.tex:1212--1314, not the leg-suppressed scalar legacy picture.
-    \begin{align}
-        B_v(\eta,\sigma)
-         & =
-        (A^X)_v(\eta,\sigma)
-        =
-        \sum_{\eta'}
-        \left(\prod_{e\ni v}X_{v,e}(\eta_e,\eta'_e)\right)
-        A_v(\eta',\sigma)
-        \qquad (\forall\,v,\eta,\sigma),
-        \label{eq:peps_edge_gauge_action}
-    \end{align}
-    establishing the edge-gauge construction of
-    \cite[Section~3]{Molnar2018NormalPEPS}.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_postAbsorptionEdgeInsertionEquality}, $\widetilde B=B^Z$
-    satisfies (\ref{eq:peps_post_absorption_insertion}). Comparing each vertex
-    $v$ with its complement gives $\widetilde B_v=\lambda_v A_v$ ($\lambda_v\in\C^\times$)
-    with $\prod_v\lambda_v=1$; on the connected graph, a spanning-tree edge-scalar
-    factorization writes $\lambda_v^{-1}=\prod_{e\ni v}c_{v,e}$, and combining
-    $c_e$ with $Z_e^{-1}$ yields $X_e$ satisfying (\ref{eq:peps_edge_gauge_action}).
-\end{proof}
-
-\begin{remark}
-    In (\ref{eq:peps_edge_gauge_action}), on each ordered edge $e=(u,w)$ the
-    endpoint actions $X_e$ at $u$ and $(X_e^{-1})^\top$ at $w$ cancel upon
-    contraction \cite[Section~3]{Molnar2018NormalPEPS}.
-\end{remark}
-
+\begin{tntensors}
+    \tndeclare{A,A_1,A_2}{mps, gray}
+    \tndeclare{B,B_1,B_2}{mps, blue}
+    \tndeclare{X,E_{pq}}{matrix, red}
+    \tndeclare{g^\top}{matrix, green}
+\end{tntensors}
 \begin{lemma}[Many-leg scalar factorization]%
     \label{thm:peps_piProductFormsScalar}
     \lean{TNLean.PEPS.piProduct_forms_scalar}
@@ -182,14 +29,14 @@
     \lean{TNLean.PEPS.twoBlockReciprocalScalarProportional_of_pointwise_mul_eq}
     \leanok
     Let $A_1,A_2,B_1,B_2$ be tensors with nonempty external and shared-boundary
-    configuration spaces, with $A_1$ and $A_2$ injective. If
-    \begin{align}
-        A_1(\eta_1,\mu,\sigma_1)A_2(\eta_2,\nu,\sigma_2)
-         & =
-        B_1(\eta_1,\mu,\sigma_1)B_2(\eta_2,\nu,\sigma_2)
-        \qquad (\forall\,\eta_1,\eta_2,\mu,\nu,\sigma_1,\sigma_2),
-        \label{eq:peps_two_block_pointwise_prod}
-    \end{align}
+    configuration spaces, with $A_1$ and $A_2$ injective. If, for all values of the indices,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ A_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 }
+            = \tn{ B_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ B_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 }
+            \label{eq:peps_two_block_pointwise_prod}
+        \end{equation}
+    \end{tnmath}
     then there exists $\lambda\in\C^\times$ such that
     $A_1=\lambda B_1$ and $A_2=\lambda^{-1}B_2$.
 \end{lemma}
@@ -215,6 +62,14 @@
     $(E_{ij})_{ab}=\delta_{ia}\delta_{jb}$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{A_1}{block, gray, tall=2, up, left*1, right*2, right_2[heavy]}
+    \tndeclare{B_1}{block, blue, tall=2, up, left*1, right*2, right_2[heavy]}
+    \tndeclare{A_2}{block, gray, tall=2, up, right*1, left*2, left_2[heavy]}
+    \tndeclare{B_2}{block, blue, tall=2, up, right*1, left*2, left_2[heavy]}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{g^\top}{block, green, tall=2, left*2, right*2, left_2[heavy], right_2[heavy]}
+\end{tntensors}
 \begin{lemma}[Generalized two-injective-tensor comparison]%
     \label{thm:peps_twoInjectiveTensorInsertionComparison}
     \lean{TNLean.PEPS.two_injective_tensor_insertion_comparison}
@@ -224,106 +79,40 @@
     \lean{TNLean.PEPS.TwoBlockReciprocalScalarProportional}
     \leanok
         Let $A_1,A_2,B_1,B_2$ be injective tensors sharing a nonempty set
-    $\mathcal B$ of virtual bonds, with nonempty external boundary spaces. For
-    $b\in\mathcal B$ and $X\in\MN{D_b}$, set
-    \begin{align}
-        C_{A_1,A_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2)
-         & =
-        \sum_{\substack{\mu,\nu \\
-                \mu|_{\mathcal B\setminus\{b\}}
-                =\nu|_{\mathcal B\setminus\{b\}}}}
-        X_{\mu_b,\nu_b}
-        A_1(\eta_1,\mu,\sigma_1)A_2(\eta_2,\nu,\sigma_2),
-        \notag
-    \end{align}
-    and assume that for all $b,X,\eta_1,\eta_2,\sigma_1,\sigma_2$,
-    \begin{align}
-        C_{A_1,A_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2)
-         & =
-        C_{B_1,B_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2).
-        \label{eq:peps_two_block_inserted_eq}
-    \end{align}
-    In the three-shared-bond case of \cite[Section~3]{Molnar2018NormalPEPS},
-    (\ref{eq:peps_two_block_inserted_eq}) reads
-    % Formula: the two inserted two-tensor coefficients agree for every shared
-    % bond b and matrix X.  Ink-to-index: in the three-shared-bond proof subcase,
-    % X splits the upper contraction, the two north legs are sigma_1 and sigma_2,
-    % and the outer stubs expose eta_1 and eta_2.  Boundary signature: both panels
-    % have (V,P)=(2,2).  Source verdict: paper_normal.tex:1093--1094 explicitly
-    % reduces the arbitrary shared-bond family of eq. (9), lines 1067--1091, to
-    % three shared bonds without loss of generality; the theorem's aggregate
-    % external virtual boundaries are restored here.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=4, bonds=none]
-            \tn[at=(1,1), name=twoInjAOne, label pos=s,
-                ports={180:virtual:$\eta_1$, 20:virtual, 0:virtual,
-                        -20:virtual, 90:physical}]{A_1}
-            \tn[at=(1,4), name=twoInjATwo, label pos=s,
-                ports={0:virtual:$\eta_2$, 160:virtual, 180:virtual,
-                        200:virtual, 90:physical}]{A_2}
-            \tn[at=0.45 n of midway twoInjAOne and twoInjATwo,
-                name=twoInjAX, skin=ring, species=operator,
-                ports={200:virtual, -20:virtual}]{X}
-            \tn[at=0.45 s of midway twoInjAOne and twoInjATwo,
-                name=twoInjALow, skin=none]{}
-            \tnwire{twoInjAOne.20}{twoInjAX.200}
-            \tnwire{twoInjAX.-20}{twoInjATwo.160}
-            \tnwire{twoInjAOne.0}{twoInjATwo.180}
-            \tnwire{twoInjAOne.-20}{twoInjALow}
-            \tnwire{twoInjALow}{twoInjATwo.200}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=4, bonds=none]
-            \tn[at=(1,1), name=twoInjBOne, label pos=s,
-                ports={180:virtual:$\eta_1$, 20:virtual, 0:virtual,
-                        -20:virtual, 90:physical}]{B_1}
-            \tn[at=(1,4), name=twoInjBTwo, label pos=s,
-                ports={0:virtual:$\eta_2$, 160:virtual, 180:virtual,
-                        200:virtual, 90:physical}]{B_2}
-            \tn[at=0.45 n of midway twoInjBOne and twoInjBTwo,
-                name=twoInjBX, skin=ring, species=operator,
-                ports={200:virtual, -20:virtual}]{X}
-            \tn[at=0.45 s of midway twoInjBOne and twoInjBTwo,
-                name=twoInjBLow, skin=none]{}
-            \tnwire{twoInjBOne.20}{twoInjBX.200}
-            \tnwire{twoInjBX.-20}{twoInjBTwo.160}
-            \tnwire{twoInjBOne.0}{twoInjBTwo.180}
-            \tnwire{twoInjBOne.-20}{twoInjBLow}
-            \tnwire{twoInjBLow}{twoInjBTwo.200}
-        \end{tenkz}
-    \end{center}
+    $\mathcal B$ of virtual bonds, with nonempty external boundary spaces. Contract each pair over $\mathcal B$ with a matrix
+    $X\in\MN{D_b}$ on one bond $b\in\mathcal B$, the thin line, and assume that for all $b$ and $X$, as for three shared bonds
+    in \cite[Section~3]{Molnar2018NormalPEPS},
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A_1 & X & A_2 \\ & - : heavy & } = \tn{ B_1 & X & B_2 \\ & - : heavy & }\,.
+            \label{eq:peps_two_block_inserted_eq}
+        \end{equation}
+    \end{tnmath}
     Then there exists $\lambda\in\C^\times$ such that $A_1=\lambda B_1$ and
     $A_2=\lambda^{-1}B_2$ \cite[Section~3]{Molnar2018NormalPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Setting $X=\Id_{D_b}$ in (\ref{eq:peps_two_block_inserted_eq}) and applying
-    bipartite Schmidt uniqueness \cite[Section~3]{Molnar2018NormalPEPS} to the
-    linearly independent families $A_1,A_2,B_1,B_2$ gives an invertible matrix
-    $g$ on shared-bond configurations with
-    \begin{align}
-        A_1(\eta_1,\mu,\sigma_1)
-                                                      & =
-        \sum_\nu g_{\mu,\nu}B_1(\eta_1,\nu,\sigma_1), &
-        B_2(\eta_2,\nu,\sigma_2)
-                                                      & =
-        \sum_\mu g_{\mu,\nu}A_2(\eta_2,\mu,\sigma_2).
-        \label{eq:peps_two_block_schmidt_gauge}
-    \end{align}
-    Substituting (\ref{eq:peps_two_block_schmidt_gauge}) into
-    (\ref{eq:peps_two_block_inserted_eq}) with $X=E_{p,q}$ on bond $b$ and using
-    linear independence of $B_1$ and $A_2$ gives
-    \begin{align}
-        [\rho_b=q]\,g_{\rho^{b\to p},\nu}
-         & =
-        [\nu_b=p]\,g_{\rho,\nu^{b\to q}}
-        \qquad (\forall\,b,p,q,\nu,\rho),
-        \label{eq:peps_residual_equality}
-    \end{align}
-    where $\rho^{b\to p}$ replaces $\rho_b$ by $p$. Evaluating
-    (\ref{eq:peps_residual_equality}) shows $g_{\rho,\nu}=0$ for $\rho\neq\nu$
-    and $g_{\rho^{b\to p},\rho^{b\to p}}=g_{\rho,\rho}$, so $g=\lambda\Id$ with
-    $\lambda\in\C^\times$, and (\ref{eq:peps_two_block_schmidt_gauge}) yields
-    $A_1=\lambda B_1$ and $A_2=\lambda^{-1}B_2$.
+\begin{proof}\leanok
+    For $X=\Id_{D_b}$ in (\ref{eq:peps_two_block_inserted_eq}), Schmidt uniqueness
+    \cite[Section~3]{Molnar2018NormalPEPS} gives an invertible $g$ on the shared bonds with
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A_1 \\ } = \tn{ B_1 & g^\top \\ & }\,, \qquad
+            \tn{ B_2 \\ } = \tn{ g^\top & A_2 \\ & }\,.
+            \label{eq:peps_two_block_schmidt_gauge}
+        \end{equation}
+    \end{tnmath}
+    Hence
+    \begin{tnmath}
+        \begin{tnproof}
+            \tn{ B_1 & g^\top & X & A_2 \\ & & - : heavy & }
+            \by{\eqref{eq:peps_two_block_schmidt_gauge}} \tn{ A_1 & X & A_2 \\ & - : heavy & }
+            \by{\eqref{eq:peps_two_block_inserted_eq}} \tn{ B_1 & X & B_2 \\ & - : heavy & }
+            \by{\eqref{eq:peps_two_block_schmidt_gauge}} \tn{ B_1 & X & g^\top & A_2 \\ & - : heavy & & }
+        \end{tnproof}
+    \end{tnmath}
+    and by linear independence of $B_1$ and $A_2$
+    \begin{tnmath}
+        \[ \tn{ g^\top & X \\ & - : heavy } = \tn{ X & g^\top \\ - : heavy & }\,. \]
+    \end{tnmath}
+    So $g^\top$ commutes with the matrices on each bond, and $g=\lambda\Id$ with $\lambda\in\C^\times$.
 \end{proof}

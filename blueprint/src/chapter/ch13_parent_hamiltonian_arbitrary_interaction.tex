@@ -1,9 +1,13 @@
 \section{Block ground states of arbitrary positive local interactions}
 
-The block-separation argument applies to any positive local interaction,
-including interactions whose kernels are not the canonical local MPS spaces.
-We follow the cyclic-cut argument of
+The blocks separate for any positive local interaction, also when its kernel is
+not the canonical local MPS space, by the cyclic-cut argument of
 \cite[Theorem~11, proof at lines~1418--1422]{PerezGarcia2007Matrix}.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{h}{gate, green, wide=3}                % an interaction, above the sites on which it acts
+\end{tntensors}
 
 \begin{lemma}[The periodic state in cyclic active-block coordinates]
     \label{lem:cyclic_mpv_active_boundary}
@@ -14,22 +18,26 @@ We follow the cyclic-cut argument of
     Let $A$ be a tensor, $L\le N$, and fix a cyclic cut $i$ of an $N$-site
     ring. If $\sigma$ is the active word of length $L$ and $\tau$ is the
     complementary word of length $N-L$, then the periodic coefficient,
-    in these cyclic coordinates, is
-    \begin{align}
-        V^{(N)}(A)(\sigma,\tau)
-         & =\tr(A^\sigma A^\tau)=\Gamma_L^A(A^\tau)(\sigma).
-        \label{eq:cyclic_mpv_active_boundary}
-    \end{align}
-    The same identity holds for the Hilbert-space coordinate isometry.
+    in these cyclic coordinates and equally in the Hilbert-space coordinate
+    isometry, is
+    \begin{tnmath}
+        \begin{align}
+            V^{(N)}(A)(\sigma,\tau)
+             & = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & A : up=\tau_1 & \cdots & A : up=\tau_{N-L} } \notag \\
+             & = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_L & A^\tau : matrix, gray }
+            = \Gamma_L^A(A^\tau)(\sigma).
+            \label{eq:cyclic_mpv_active_boundary}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Rotate the closed word to begin at $i$, use invariance of the trace under
-    this rotation, and split the resulting word into its two consecutive parts.
+    Rotate the closed word under the trace to begin at $i$, and split it into
+    its two consecutive parts.
 \end{proof}
 
 \begin{lemma}[A translated interaction in active-block coordinates]
     \label{lem:cyclic_active_local_interaction}
-    \lean{MPSTensor.toEuclideanLin_translationInvariant_term_apply_fiber}
+    \lean{MPSTensor.cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply}
     \leanok
     \uses{def:periodic-fixed-interaction,lem:cyclic_mpv_active_boundary}
     Let $L\le N$, let $h$ be a matrix on $L$ sites with translate $h_i$ to the
@@ -44,8 +52,7 @@ We follow the cyclic-cut argument of
     Thus $h$ acts on each fixed complementary fiber separately.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugate the defining translated interaction by the same coordinate
-    isometry and cancel the inverse isometry.
+    Conjugate the defining translated interaction by the coordinate isometry.
 \end{proof}
 
 \begin{lemma}[A local operator separates the weighted block summands]
@@ -59,29 +66,25 @@ We follow the cyclic-cut argument of
     $(A_1^\tau,\ldots,A_b^\tau)$, $|\tau|=N-L$, span the product of the
     block matrix algebras. If the translate $h_i$ annihilates
     $\sum_j c_jV^{(N)}(A_j)$, then it annihilates every
-    $c_jV^{(N)}(A_j)$. The coefficients may vanish, and positivity of $h$
-    is not needed for this local assertion.
+    $c_jV^{(N)}(A_j)$. Here $h$ need not be positive, and the coefficients
+    may vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction,lem:local_weighted_boundary_annihilation}
-    In the cyclic coordinates at $i$, compose the weighted joint boundary map
-    with $h$: for boundaries $X=(X_1,\ldots,X_b)$ in the product algebra put
-    \begin{align}
-        T(X) & =h\Bigl(\sum_jc_j\,\Gamma_L^{A_j}(X_j)\Bigr).
-        \label{eq:arbitrary_local_block_separation_map}
-    \end{align}
-    By (\ref{eq:cyclic_mpv_active_boundary}) and
-    (\ref{eq:cyclic_active_local_interaction}), the hypothesis
-    $h_i\sum_jc_jV^{(N)}(A_j)=0$ says $T(A_1^\tau,\ldots,A_b^\tau)=0$ for
-    every complementary word $\tau$. These tuples span the product algebra, so
-    $T=0$. Evaluating on the boundary $\delta_{jk}X$ supported in block $j$
-    gives
-    \begin{align}
-        c_j\,h\,\Gamma_L^{A_j}(X) & =0
-        \label{eq:arbitrary_local_block_separation_single}
-    \end{align}
-    for every $X$, which at $X=A_j^\tau$ is the local annihilation equation
-    $h_i\,c_jV^{(N)}(A_j)=0$ of that block.
+    For boundaries $X=(X_1,\ldots,X_b)$ put
+    \begin{tnmath}
+        \[ T(X) = h\Bigl(\sum_jc_j\,\Gamma_L^{A_j}(X_j)\Bigr) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
+    \end{tnmath}
+    By (\ref{eq:cyclic_mpv_active_boundary}) and (\ref{eq:cyclic_active_local_interaction}) the hypothesis says that for every
+    complementary word $\tau$
+    \begin{tnmath}
+        \[ T(A_1^\tau,\ldots,A_b^\tau) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & A_j : up[heavy]=\tau } = 0 \]
+    \end{tnmath}
+    These tuples span, so $T=0$. The boundary $X$ in block $j$ alone gives
+    \begin{tnmath}
+        \[ c_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X } = 0 \]
+    \end{tnmath}
+    and $X=A_j^\tau$ gives $h_i\,c_jV^{(N)}(A_j)=0$.
 \end{proof}
 
 \begin{lemma}[Arbitrary positive interactions preserve all block ground states]
@@ -92,19 +95,18 @@ We follow the cyclic-cut argument of
     Under the complementary-span hypothesis of
     Lemma~\ref{lem:arbitrary_local_block_separation}, suppose $h\ge0$ and
     $c_j\ne0$ for every $j$. For $H=\sum_i h_i$,
-    \begin{align}
+    \[
         H\sum_j c_jV^{(N)}(A_j)=0
         \quad\Longrightarrow\quad
         HV^{(N)}(A_j)=0\quad\text{for every }j.
-        \label{eq:arbitrary_positive_block_ground_states}
-    \end{align}
+    \]
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:arbitrary_local_block_separation,thm:weighted_sum_kernel}
-    Each $h_i$ is positive. A finite sum of positive operators has kernel equal
+    A finite sum of positive operators has kernel equal
     to the intersection of their kernels. Apply
-    Lemma~\ref{lem:arbitrary_local_block_separation} to each $h_i$, cancel
-    $c_j\ne0$, and sum the resulting equations.
+    Lemma~\ref{lem:arbitrary_local_block_separation} to each $h_i$ and cancel
+    $c_j\ne0$.
 \end{proof}
 
 \begin{lemma}[Independence of the periodic block vectors]
@@ -116,9 +118,7 @@ We follow the cyclic-cut argument of
     $V^{(N)}(A_j)$ are linearly independent.
 \end{lemma}
 \begin{proof}\leanok
-    A relation with coefficients $c_j$ says that the trace pairing against
-    every word tuple vanishes for the boundary $(c_j I)_j$. The span forces
-    each $c_jI=0$, and the positive block dimensions give $c_j=0$.
+    If $\sum_jc_jV^{(N)}(A_j)=0$, the boundary $(c_j I)_j$ pairs to zero with every word tuple, so $c_jI=0$ by the span.
 \end{proof}
 
 \begin{theorem}[Degeneracy for separated canonical blocks and arbitrary interactions]
@@ -136,17 +136,13 @@ We follow the cyclic-cut argument of
     a common length $L_0>0$ span their respective matrix algebras. For any
     positive operator $h$ on $L$ sites, put
     $H=\sum_i\tau^i(h)$ on an $N$-site ring. If
-    \begin{align}
-        N & \ge3(b-1)(L_0+1)+L,
-          & HV^{(N)}(A)         & =0,
-        \label{eq:canonical_arbitrary_interaction_degeneracy_hypotheses}
-    \end{align}
+    \[
+        N\ge3(b-1)(L_0+1)+L, \qquad HV^{(N)}(A)=0,
+    \]
     then
-    \begin{align}
-        HV^{(N)}(A_j) & =0\quad(1\le j\le b),
-                      & \dim\ker H            & \ge b.
-        \label{eq:canonical_arbitrary_interaction_degeneracy}
-    \end{align}
+    \[
+        HV^{(N)}(A_j)=0\quad(1\le j\le b), \qquad \dim\ker H\ge b.
+    \]
     \textbf{Local fix (projective distinctness of the blocks):}
     the source assumes the block states pairwise different and its proof
     needs them pairwise nonproportional. Blocks related by a gauge and a
@@ -156,11 +152,7 @@ We follow the cyclic-cut argument of
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pgvwc07_block_tuple_span,lem:arbitrary_positive_block_ground_states,lem:periodic_block_linear_independence}
-    Canonical normalization, its positive dual fixed points and common
-    injectivity derive the simultaneous spans at lengths $N-L$ and $N$.
-    The original vector is the sum of the block vectors with nonzero
-    coefficients $\lambda_j^N$. Apply
-    Lemma~\ref{lem:arbitrary_positive_block_ground_states}; then
-    Lemma~\ref{lem:periodic_block_linear_independence} gives $b$ independent
-    vectors in $\ker H$.
+    The canonical blocks have simultaneous spans at lengths $N-L$ and $N$, and $V^{(N)}(A)=\sum_j\lambda_j^NV^{(N)}(A_j)$ with
+    $\lambda_j\neq0$. Apply Lemmas~\ref{lem:arbitrary_positive_block_ground_states}
+    and~\ref{lem:periodic_block_linear_independence}.
 \end{proof}

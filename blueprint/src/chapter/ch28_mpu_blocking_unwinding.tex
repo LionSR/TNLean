@@ -1,35 +1,48 @@
 \section{The local relation for sequential blocking}
 
-The two-block representatives used in the time-reversal blocking argument
-are $u^{(2)}=v_{23}(u_{12}\otimes u_{34})$ and $v^{(2)}=v_{23}$, with the
-identity on the exterior spins understood. The following calculation
-derives the local relation used in the blocking argument of \cite{Cirac2017MPU}
-from these particular representatives.
+The time-reversal blocking argument of \cite{Cirac2017MPU} uses the two-block representatives
+$u^{(2)}=v_{23}(u_{12}\otimes u_{34})$ and $v^{(2)}=v_{23}$, with the
+identity on the exterior spins understood. This section derives its local relation from them. The spins stand from left to
+right, a matrix has its row indices above
+and its column indices below, and the first factor of a product is the upper one.
+
+\begin{tntensors}
+    \tndeclare{u,v,u^\dagger,v^\dagger}{gate, wide=2, violet}
+    \tndeclare{x,x^\dagger}{gate, wide=2, green}
+    \tndeclare{A,B}{gate, gray, physical[heavy]}
+    \tndeclare{X,X^\dagger}{gate, green, physical[heavy]}
+\end{tntensors}
 
 \begin{lemma}[Eight-spin factorization]\label{lem:mpu_blocking_network}
     \lean{MPOTensor.blocking_network_eq_kronecker}
     \leanok
     \uses{def:mpug_staircase_middle}
     Let $u,v,x$ be square matrices on two spins of dimension $d$, and let
-    $\sigma\in\mathbb C$. Suppose that
-    \begin{align}
-        v_{23}u_{12}u_{34}v_{23}
-         & =\sigma x_{12}x_{34}^{\dagger}.
-        \label{eq:mpu_unwind_one}
-    \end{align}
-    Then the literal eight-spin two-block network satisfies
-    \begin{align}
-        v_{45}(v_{23}u_{12}u_{34})(v_{67}u_{56}u_{78})v_{45}
-         & =\sigma\bigl[v_{23}(u_{12}\otimes x_{34})\bigr]
-        \otimes\bigl[v_{67}(x_{56}^{\dagger}\otimes u_{78})\bigr].
-        \label{eq:mpu_unwind_eight}
-    \end{align}
+    $\sigma\in\mathbb C$. Suppose that, on four spins,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ | & v & & | \\ u & & u & \\ | & v & & | } = \sigma\,\tn{ x & & x^\dagger & }.
+            \label{eq:mpu_unwind_one}
+        \end{equation}
+    \end{tnmath}
+    Then, on eight spins,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ | & | & | & v & & | & | & | \\ | & v & & | & | & v & & | \\ u & & u & & u & & u & \\ | & | & | & v & & | & | & | }
+            = \sigma\,\tn{ | & v & & | & | & v & & | \\ u & & x & & x^\dagger & & u & }.
+            \label{eq:mpu_unwind_eight}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The three gates $v_{23},v_{45},v_{67}$ have disjoint supports and commute.
-    Move $v_{23}v_{67}$ to the left and use
-    (\ref{eq:mpu_unwind_one}) on spins $3,4,5,6$. The exterior factors
-    $u_{12},u_{78}$ give (\ref{eq:mpu_unwind_eight}).
+    The gates $v_{23},v_{45},v_{67}$ have disjoint supports and commute:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ | & | & | & v & & | & | & | \\ | & v & & | & | & v & & | \\ u & & u & & u & & u & \\ | & | & | & v & & | & | & | }
+            &= \tn{ | & v & & | & | & v & & | \\ | & | & | & v & & | & | & | \\ u & & u & & u & & u & \\ | & | & | & v & & | & | & | } \\
+            &\by{\eqref{eq:mpu_unwind_one}} \sigma\,\tn{ | & v & & | & | & v & & | \\ u & & x & & x^\dagger & & u & }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Local unwinding from two time-reversal equations]
@@ -43,20 +56,23 @@ from these particular representatives.
     left-hand side of (\ref{eq:mpu_unwind_eight}) equals
     $\sigma_2 X_{1234}\otimes X_{5678}^{\dagger}$.
     For $\zeta=\sigma_1\sigma_2$,
-    \begin{align}
-        \zeta\bigl[v_{23}(u_{12}\otimes x_{34})\bigr]^{\dagger}
-         & =v_{23}(x_{12}^{\dagger}\otimes u_{34}).
-        \label{eq:mpu_unwind_local}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \zeta\,\tn{ u^\dagger & & x^\dagger & \\ | & v^\dagger & & | } = \tn{ | & v & & | \\ x^\dagger & & u & }.
+            \label{eq:mpu_unwind_local}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Put $A=v_{23}(u_{12}\otimes x_{34})$ and
-    $B=v_{23}(x_{12}^{\dagger}\otimes u_{34})$.
-    Equation~(\ref{eq:mpu_unwind_eight}) gives
-    $A\otimes B=\zeta X\otimes X^{\dagger}$.
-    Contract the entries with row $(i,k)$ and column $(k,j)$ over $k$.
-    This yields $AB=\zeta XX^{\dagger}=\zeta I$.
-    Multiplication by $A^{\dagger}$ gives $B=\zeta A^{\dagger}$.
+    Put
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ | & v & & | \\ u & & x & }, \qquad \tn{ B } = \tn{ | & v & & | \\ x^\dagger & & u & }, \]
+    \end{tnmath}
+    where a heavy line is four spins. By~(\ref{eq:mpu_unwind_eight}), $A\otimes B=\zeta X\otimes X^{\dagger}$. Join
+    the first input to the second output:
+    \begin{tnmath}
+        \[ \tn{ A \\ B } = \zeta\,\tn{ X \\ X^\dagger } = \zeta\,\tn{ | : physical[heavy] }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Unwinding for the printed two-block standard form]
@@ -72,9 +88,8 @@ from these particular representatives.
     with $\zeta=\sigma_1\sigma_2$.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply each local equation on the right by its shifted gate.
-    Unitarity cancels the adjoint factor. Relabel each ordered spin pair
-    by its product basis and apply Lemma~\ref{lem:mpu_unwind_local}.
+    Multiply each local equation on the right by its shifted gate, relabel spin pairs by the product basis, and apply
+    Lemma~\ref{lem:mpu_unwind_local}.
 \end{proof}
 
 \begin{lemma}[Canonical supplied standard forms admit local unwinding]
@@ -92,12 +107,9 @@ from these particular representatives.
     % This lemma does not complete prop:sigma1-and-sigma2-equal.
 \end{lemma}
 \begin{proof}\leanok
-    Positive blocking and bijective physical relabelling preserve the
-    chosen canonical presentation. The printed two-block tensor inherits
-    adjoint symmetry from the original even rings. Apply the supplied
-    local characterization to $W$ and to its printed two-block form.
-    Each resulting scalar equals its normalized four-spin trace.
-    Lemma~\ref{lem:mpu_unwind_supplied} gives the conclusion.
+    Blocking and relabelling preserve the canonical presentation, and the two-block tensor inherits adjoint symmetry
+    from the even rings. The supplied local characterization of both tensors has the normalized traces as scalars;
+    apply Lemma~\ref{lem:mpu_unwind_supplied}.
 \end{proof}
 
 \subsection{Finite circuits at arbitrary blocking length}
@@ -118,6 +130,10 @@ identifies these finite-spin circuits with the blocked standard-form gates.
         C_{a,m}(A) & =\prod_{j=0}^{m-1}A_{2(a+j)+1,2(a+j)+2}, \\
         L_{a,m}(A) & =\prod_{j=0}^{m-1}A_{2(a+j)+2,2(a+j)+3}.
     \end{align*}
+    For $k=4$, for instance,
+    \begin{tnmath}
+        \[ C_{0,4}(u) = \tn{ u & & u & & u & & u & }, \qquad L_{0,3}(v) = \tn{ | & v & & v & & v & & | }. \]
+    \end{tnmath}
     The products are ordered by increasing $j$. Require $a+m\leq k$
     for $C_{a,m}$ and $a+m+1\leq k$ for $L_{a,m}$.
 \end{definition}
@@ -135,10 +151,8 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     Equal placement offsets give the same ordered product of pair gates.
 \end{lemma}
 \begin{proof}\leanok
-    Split a spin configuration into its selected pair and its complement.
-    Matrix multiplication sums only over the selected pair; the
-    complementary entries are Kronecker deltas. For disjoint pairs the
-    two independent sums commute.
+    Multiplication sums over the selected pair, with Kronecker deltas elsewhere; for disjoint pairs the sums are
+    independent.
 \end{proof}
 
 \begin{lemma}[Layer identities]
@@ -154,10 +168,8 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     gate by its adjoint, and a layer of unitary gates is unitary.
 \end{lemma}
 \begin{proof}\leanok
-    Split the finite products at the first or last factor. Placement
-    preserves products. The factors within each layer have disjoint
-    supports, so they commute; this also permits reversal of their order
-    after taking adjoints.
+    Placement preserves products. The gates of a layer have disjoint supports, so they commute and may be reordered
+    in the adjoint.
 \end{proof}
 
 \begin{definition}[The printed finite circuits]
@@ -168,8 +180,12 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     For $k>0$, define matrices on $2k$ original spins by
     \begin{align*}
         U_k & =L_{0,k-1}(v)C_{0,k}(u), \\
-        V_k & =v_{k,k+1}.
+        V_k & =v_{k,k+1};
     \end{align*}
+    for $k=4$,
+    \begin{tnmath}
+        \[ U_4 = \tn{ | & v & & v & & v & & | \\ u & & u & & u & & u & }, \qquad V_4 = \tn{ | & | & | & v & & | & | & | }. \]
+    \end{tnmath}
     These are the circuits displayed in the blocking argument of
     \cite{Cirac2017MPU}, with identity spectators retained.
 \end{definition}
@@ -182,14 +198,14 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     If $u,v$ are unitary, then $U_k,V_k$ are unitary for every $k>0$.
     Writing $\iota$ for placement on the first $2k$ spins of a chain of
     $2k+2$ spins, one has, for arbitrary $u,v$,
-    \begin{align*}
-        U_{k+1} & =v_{2k,2k+1}\,\iota(U_k)\,u_{2k+1,2k+2}.
-    \end{align*}
+    \begin{tnmath}
+        \[ U_{k+1} = v_{2k,2k+1}\,\iota(U_k)\,u_{2k+1,2k+2}
+            = \tn{ | : up[heavy], down[heavy] & v & & | \\ U_k : gate, gray, wide=2, up_1[heavy], down_1[heavy] & & | & | \\ | : up[heavy], down[heavy] & | & u & }, \]
+    \end{tnmath}
+    where the thick line carries the first $2k-1$ spins.
 \end{lemma}
 \begin{proof}\leanok
-    Products and placements preserve unitarity. For the extension
-    identity, split off the last gate of each layer. The new shifted gate
-    commutes with all preceding shifted gates; move it to the left.
+    Split off the last gate of each layer; the shifted one commutes with the others and moves to the left.
 \end{proof}
 
 \begin{lemma}[Entries of the open layers]
@@ -203,9 +219,7 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     with their column spins, and is zero otherwise.
 \end{lemma}
 \begin{proof}\leanok
-    The ranges of the pair placements are disjoint. The product-entry
-    formula for disjoint placements leaves exactly the exterior
-    Kronecker deltas; the unshifted layer covers the whole chain.
+    Entries of disjoint placements multiply, up to exterior Kronecker deltas; the unshifted layer has none.
 \end{proof}
 
 \subsection{Every step of the sequential unwinding}
@@ -218,15 +232,13 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     Suppose square two-spin matrices $u,v,x$ and $\zeta\in\mathbb C$
     satisfy (\ref{eq:mpu_unwind_local}). On any consecutive four-spin
     interval $p,p+1,p+2,p+3$ inside any longer chain,
-    \begin{align*}
-        v_{p+1,p+2}x_{p,p+1}^\dagger u_{p+2,p+3}
-         & =\zeta u_{p,p+1}^\dagger x_{p+2,p+3}^\dagger v_{p+1,p+2}^\dagger.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn[down={p,,,p+3}]{ | & v & & | \\ x^\dagger & & u & }
+            = \zeta\,\tn[down={p,,,p+3}]{ u^\dagger & & x^\dagger & \\ | & v^\dagger & & | } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Relabel four consecutive spins as two ordered pairs. Expanding the
-    adjoint in (\ref{eq:mpu_unwind_local}) gives the stated identity.
-    Placement inside the longer chain preserves products, adjoints and
+    This is (\ref{eq:mpu_unwind_local}); placement inside the longer chain preserves products, adjoints and
     scalar multiplication.
 \end{proof}
 
@@ -241,6 +253,11 @@ identifies these finite-spin circuits with the blocked standard-form gates.
         x_{2s+1,2s+2}^\dagger C_{s+1,k-1-s}(u)L_{0,s}(v)^\dagger, \\
         X={}   & L_{0,k-1}(v)C_{0,k-1}(u)x_{2k-1,2k}.
     \end{align*}
+    For $k=3$,
+    \begin{tnmath}
+        \[ Y_1 = \sigma\zeta\,\tn{ | & | & | & v & & | \\ u^\dagger & & x^\dagger & & u & \\ | & v^\dagger & & | & | & | }, \qquad
+            X = \tn{ | & v & & v & & | \\ u & & u & & x & }. \]
+    \end{tnmath}
     All matrices act on the same chain of $2k$ original spins.
 \end{definition}
 
@@ -258,41 +275,18 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Fix $s+1<k$ and put $m=k-2-s$. Split the first shifted gate and
-    the first forward cell, writing
-    \begin{align*}
-        L & =v_{2s+2,2s+3},         \\
-        V & =L_{s+1,m}(v),          \\
-        P & =C_{0,s}(u^\dagger),    \\
-        Z & =x_{2s+1,2s+2}^\dagger, \\
-        U & =u_{2s+3,2s+4},         \\
-        R & =C_{s+2,m}(u),          \\
-        T & =L_{0,s}(v)^\dagger,    \\
-        A & =u_{2s+1,2s+2}^\dagger, \\
-        B & =x_{2s+3,2s+4}^\dagger.
-    \end{align*}
-    Disjoint supports and Lemma~\ref{lem:mpu_printed_window_unwind} give
-    \begin{align*}
-        LV          & =VL,                \\
-        LP          & =PL,                \\
-        L^\dagger R & =RL^\dagger,        \\
-        LZU         & =\zeta ABL^\dagger.
-    \end{align*}
-    Consequently,
-    \begin{align*}
-        (LV)PZ(UR)T
-         & =VP(LZU)RT                                      \\
-         & =\zeta VPABL^\dagger RT                         \\
-         & =\zeta V(PA)BR(L^\dagger T),                    \\
-        Y_s
-         & =\sigma\zeta^s(LV)PZ(UR)T                       \\
-         & =\sigma\zeta^{s+1}V(PA)BR(L^\dagger T)=Y_{s+1}.
-    \end{align*}
-    The last product has one more adjoint cell and adjoint link, with
-    $x^\dagger$ on the next cell. Induction gives $Y_0=Y_s$.
-    Empty layers give the initial endpoint. At the last endpoint,
-    expand $X^\dagger$ and commute its final pair past the disjoint
-    adjoint cell layer.
+    Split $v_{2s+2,2s+3}$ off $L_{s,k-1-s}(v)$ and $u_{2s+3,2s+4}$ off $C_{s+1,k-1-s}(u)$. The former commutes with
+    $L_{s+1,k-2-s}(v)$ and $C_{0,s}(u^\dagger)$, so by Lemma~\ref{lem:mpu_printed_window_unwind} we may replace
+    $v_{2s+2,2s+3}\,x_{2s+1,2s+2}^\dagger\,u_{2s+3,2s+4}$ by
+    $\zeta\,u_{2s+1,2s+2}^\dagger\,x_{2s+3,2s+4}^\dagger\,v_{2s+2,2s+3}^\dagger$. The first factor completes
+    $C_{0,s+1}(u^\dagger)$; the last commutes with $C_{s+2,k-2-s}(u)$ and completes $L_{0,s+1}(v)^\dagger$. This is
+    $Y_{s+1}$. For $k=3$,
+    \begin{tnmath}
+        \[ \sigma\,\tn{ | & v & & v & & | \\ x^\dagger & & u & & u & }
+            = \sigma\zeta\,\tn{ | & | & | & v & & | \\ u^\dagger & & x^\dagger & & u & \\ | & v^\dagger & & | & | & | }
+            = \sigma\zeta^2\,\tn{ u^\dagger & & u^\dagger & & x^\dagger & \\ | & v^\dagger & & v^\dagger & & | }. \]
+    \end{tnmath}
+    For $Y_{k-1}$, expand $X^\dagger$ and commute its final pair past the adjoint cells.
 \end{proof}
 
 \begin{lemma}[Full finite-spin sequential unwinding]
@@ -301,10 +295,11 @@ identifies these finite-spin circuits with the blocked standard-form gates.
     \leanok
     \uses{lem:mpu_printed_sequence_steps,lem:mpu_printed_layer_identities}
     For every $k>0$, (\ref{eq:mpu_unwind_local}) implies
-    \begin{align*}
-        \sigma L_{0,k-1}(v)x_{1,2}^\dagger C_{1,k-1}(u)
-         & =\sigma\zeta^{k-1}X^\dagger.
-    \end{align*}
+    $\sigma L_{0,k-1}(v)x_{1,2}^\dagger C_{1,k-1}(u)=\sigma\zeta^{k-1}X^\dagger$; for $k=3$,
+    \begin{tnmath}
+        \[ \sigma\,\tn{ | & v & & v & & | \\ x^\dagger & & u & & u & }
+            = \sigma\zeta^2\,\tn{ u^\dagger & & u^\dagger & & x^\dagger & \\ | & v^\dagger & & v^\dagger & & | }. \]
+    \end{tnmath}
     If $u,v,x$ are unitary, so is $X$.
 \end{lemma}
 \begin{proof}\leanok
@@ -330,15 +325,32 @@ identifies these finite-spin circuits with the blocked standard-form gates.
 
 \subsection{Rectangular printed blocking and unconditional rank reduction}
 
-The printed $k$-site blocking construction applies directly to arbitrary
-rectangular supplied standard forms with intermediate dimensions $(\ell,r)$
-satisfying $\ell r=d^2$, without any square-gate, symmetry, or canonical-form
-hypothesis, resolving \cite{gap:mpu_printed_blocking_square_scope}. When
-$\ell=r=d$, its blocked gates coincide entrywise with the finite-spin circuits
-of Definition~\ref{def:mpu_printed_circuits}. Under even-ring adjoint
-symmetry, the square-rank identity $\ell=r=d$ is derived automatically from
-any rectangular supplied standard form, yielding the square printed blocking
-and finite-spin sequential unwinding unconditionally.
+The printed $k$-site blocking construction applies to
+rectangular standard forms with $\ell r=d^2$, without square gates, symmetry or a canonical
+form \cite{gap:mpu_printed_blocking_square_scope}. Under even-ring adjoint symmetry $\ell=r=d$, and its gates
+are the finite-spin circuits of Definition~\ref{def:mpu_printed_circuits}.
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tntype{pairmpo}{left, right, up, down}
+    \tndeclare{W}{pairmpo, gray, wide=2}
+    \tndeclare{X_1}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_2}{outputleft, orange, down[orange, heavy]}
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+    % square gates
+    \tndeclare{u_0,v_0,v_0^\dagger}{gate, wide=2, violet}
+    \tndeclare{x,x^\dagger}{gate, wide=2, green}
+\end{tntensors}
+
+The gates and half factors are
+\begin{tnmath}
+    \[ \tn[up={\ell,r}]{ \gateu & } \qquad\qquad \tn[down={r,\ell}]{ \gatev & } \qquad\qquad
+        \tn{ X_2 : down=\ell } \qquad\qquad \tn{ X_1 : down=r } \]
+\end{tnmath}
 
 \begin{definition}[Rectangular printed blocked gates and spectator half factors]
     \label{def:mpu_rectangular_printed_blocking}
@@ -361,6 +373,14 @@ and finite-spin sequential unwinding unconditionally.
         \widehat X_2^{(k)} & =X_2\otimes\Id_{d^{k-1}},                                     &
         \widehat X_1^{(k)} & =\Id_{d^{k-1}}\otimes X_1,
     \end{align*}
+    for $k=3$
+    \begin{tnmath}
+        \begin{align*}
+            u^{(3)} & = \tn{ \linel & \gatev & & \gatev & & \liner \\ \gateu & & \gateu & & \gateu & }, &
+            v^{(3)} & = \tn{ | & | & \gatev & & | & | }, \\
+            \widehat X_2^{(3)} & = \tn{ X_2 & | & | }, & \widehat X_1^{(3)} & = \tn{ | & | & X_1 },
+        \end{align*}
+    \end{tnmath}
     read in the half-word coordinates and canonical product enumerations of
     $\mathbb C^{\ell_k}\cong\mathbb C^\ell\otimes(\mathbb C^d)^{\otimes(k-1)}$
     and
@@ -391,27 +411,21 @@ and finite-spin sequential unwinding unconditionally.
     $\ell_k=\ell d^{k-1}$ and $r_k=rd^{k-1}$.
 \end{lemma}
 \begin{proof}\leanok
-    Unitarity of $u^{(k)}$ and $v^{(k)}$ follows because tensor products,
-    matrix multiplication, and bijective reindexing preserve unitarity.
-    Writing a left half-word as $A=(A_{1:k-1},a)$ and a right half-word as
-    $B=(b,B_{2:k})$ (and similarly $S=(S_{1:k-1},s)$, $T=(t,T_{2:k})$ on the
-    intermediate spectator legs), the virtual-bond contraction factors directly
-    into the spectator deltas and the original contraction of $X_1$ and $X_2$:
-    \begin{align*}
-        \sum_\beta (\widehat X_1^{(k)})_{(A,\beta),S}(\widehat X_2^{(k)})_{(\beta,B),T}
-         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}
-        \sum_\beta (X_1)_{(a,\beta),s}(X_2)_{(\beta,b),t}             \\
-         & = \delta_{A_{1:k-1},S_{1:k-1}}\,\delta_{B_{2:k},T_{2:k}}\,
-        v_{(a,b),(s,t)} = (v^{(k)})_{(A,B),(S,T)}.
-    \end{align*}
-    For the input contraction, induction on $k\ge 1$ expands an open $k$-letter
-    word of $W$ into the contraction of the first $X_2$, the $k-1$ internal
-    shifted gates $v$, the $k$ unshifted gates $u$, and the final $X_1$.
-    Splitting a length-$2k$ spin chain at the midpoint identifies the $2(k-1)$
-    interior spins with the tail of the left half-word followed by the prefix of
-    the right half-word; the spectator deltas in $\widehat X_2^{(k)}$ and
-    $\widehat X_1^{(k)}$ select those interior spins, while the identity factors
-    $\Id_\ell$ and $\Id_r$ in $u^{(k)}$ select the exterior intermediate legs.
+    With $A=(A_{1:k-1},a)$, $B=(b,B_{2:k})$, $S=(S_{1:k-1},s)$, $T=(t,T_{2:k})$,
+    \begin{tnmath}
+        \[ \tn{ | : up=A_{1:k-1}, down=S_{1:k-1} & X_1 : up=a, down=s & X_2 : up=b, down=t & | : up=B_{2:k}, down=T_{2:k} }
+            = \tn{ | : up=A_{1:k-1}, down=S_{1:k-1} & \gatev : up={a,b}, down={s,t} & & | : up=B_{2:k}, down=T_{2:k} } = (v^{(k)})_{(A,B),(S,T)}. \]
+    \end{tnmath}
+    By induction a $k$-letter word of $W$ is the contraction of the first $X_2$, $k-1$ shifted gates $v$, $k$ gates
+    $u$ and the last $X_1$; for $k=2$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ W & & W & } & = \tn{ X_2 & X_1 & X_2 & X_1 \\ \gateu & & \gateu & } = \tn{ X_2 & \gatev & & X_1 \\ \gateu & & \gateu & } \\
+             & = \tn{ X_2 & | & | & X_1 \\ u^{(2)} : gate, wide=4, violet, up_1[orange, heavy], up_4[blue, heavy] & & & }.
+        \end{align*}
+    \end{tnmath}
+    Split the $2k$ spins at the midpoint. The deltas in $\widehat X_2^{(k)}$ and $\widehat X_1^{(k)}$ select the
+    $2(k-1)$ interior spins, and $\Id_\ell$ and $\Id_r$ in $u^{(k)}$ the exterior legs.
 \end{proof}
 
 \begin{lemma}[Rectangular printed-gate traces, parity, and square agreement]
@@ -437,15 +451,10 @@ and finite-spin sequential unwinding unconditionally.
     the intermediate legs and half-word coordinates.
 \end{lemma}
 \begin{proof}\leanok
-    The intrinsic-trace identity and physical-relabelling invariance applied to
-    Lemma~\ref{lem:mpu_rectangular_printed_blocked_standard_form} give
-    $\sigma(u^{(k)},v^{(k)})=\mathfrak t(W_k)$. Intrinsic blocking parity then
-    identifies $\mathfrak t(W_k)$ with $\mathfrak t(W)=\sigma(u,v)$ for odd $k$
-    and with $\mathfrak t(W_2)=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even
-    $k$. When $\ell=r=d$, encoding the head-tail and prefix-last decompositions
-    of length-$k$ words together with
-    Lemma~\ref{lem:mpu_printed_open_layer_entries} transports
-    $(u^{(k)},v^{(k)})$ entrywise to $(U_k,V_k)$.
+    By Lemma~\ref{lem:mpu_rectangular_printed_blocked_standard_form} and invariance of the intrinsic trace,
+    $\sigma(u^{(k)},v^{(k)})=\mathfrak t(W_k)$, which by blocking parity is $\mathfrak t(W)=\sigma(u,v)$ for odd $k$
+    and $\mathfrak t(W_2)=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even $k$. For $\ell=r=d$ use
+    Lemma~\ref{lem:mpu_printed_open_layer_entries}.
 \end{proof}
 
 \begin{theorem}[Unconditional time-reversal rank reduction and printed blocking]
@@ -455,8 +464,7 @@ and finite-spin sequential unwinding unconditionally.
     \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_rectangular_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
     Let $W$ carry any supplied rectangular two-site standard form with gates
     $u,v$ and intermediate dimensions $\ell,r$, and suppose
-    $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$. No square-gate hypothesis or
-    canonical ambient presentation of $W$ is assumed. Then:
+    $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$. Then:
     \begin{enumerate}
         \item Both intermediate dimensions equal the physical dimension:
               $\ell=r=d$.
@@ -471,21 +479,13 @@ and finite-spin sequential unwinding unconditionally.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction}, the unitary
-    gates $(u,v)$ are realized by a canonical-form-II tensor $W'$ carrying the
-    same standard-form gates and hence generating the same periodic operators
-    $W'^{(N)}=W^{(N)}$ for every $N>0$. In particular, $W'$ inherits even-ring
-    adjoint symmetry. Lemma~\ref{lem:mpu_supplied_standard_form_adjoint_zero_index}
-    applied to $W'$ yields $\ell=r=d$. Relabelling the intermediate legs of the
-    original standard form of $W$ gives a square standard form with gates
-    $(u_0,v_0)$, to which
-    Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity}
-    applies; intrinsic trace invariance identifies $\sigma(u_0,v_0)=\sigma(u,v)$
-    and
-    $\sigma(u_{0,\mathrm{d}},v_{0,\mathrm{d}})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
-    Applying Lemma~\ref{lem:mpu_canonical_printed_sequential_unwinding} to the
-    relabelled standard form of $W'$ produces the unwinding unitary $x$ for
-    $(u_0,v_0)$ at every $k>0$.
+    Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} gives a canonical-form-II tensor $W'$ with gates
+    $(u,v)$, so $W'^{(N)}=W^{(N)}$ for $N>0$, and $\ell=r=d$ by
+    Lemma~\ref{lem:mpu_supplied_standard_form_adjoint_zero_index}. Relabelling the legs, apply
+    Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity} to $(u_0,v_0)$, where
+    $\sigma(u_0,v_0)=\sigma(u,v)$ and
+    $\sigma(u_{0,\mathrm{d}},v_{0,\mathrm{d}})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ by trace invariance.
+    Lemma~\ref{lem:mpu_canonical_printed_sequential_unwinding} for $W'$ gives $x$.
 \end{proof}
 
 \begin{corollary}[Canonical-form-II printed blocking and sequential unwinding]
@@ -501,12 +501,11 @@ and finite-spin sequential unwinding unconditionally.
     and the finite-spin sequential unwinding identity.
 \end{corollary}
 \begin{proof}\leanok
-    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal} supplies the
-    source-rank equalities $\ell[U]=r[U]=d$ and the local four-spin certificate
-    for $(u_0,v_0)$, while
-    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} applied to
-    the source-cut standard form of $U_2$ supplies the blocked standard forms,
-    trace parity, and sequential unwinding unitary.
+    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal} gives
+    $\ell[U]=r[U]=d$ and the certificate
+    for $(u_0,v_0)$, and
+    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} for
+    the source-cut standard form of $U_2$ gives the rest.
 \end{proof}
 
 \begin{theorem}[Unconditional local time-reversal criterion for supplied standard forms]
@@ -516,45 +515,25 @@ and finite-spin sequential unwinding unconditionally.
     \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_forward_local_time_reversal,lem:mpu_source_time_reversal_sign_independent,thm:mpu_rectangular_printed_blocking_time_reversal,def:mpu_tensor_from_two_gates}
     Let $W$ carry any supplied rectangular two-site standard form on a
     $d$-dimensional spin space with intermediate dimensions $\ell,r$ and
-    unitary gates $u,v$, with no square-rank or canonical-form-II hypothesis on
-    $W$. Then $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$ (equivalently,
+    unitary gates $u,v$. Then $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$ (equivalently,
     $W^{(2N)}=W^{(2N)\dagger}$ for every $N>0$) if and only if $\ell=r=d$ and
     the relabelled square gates $(u_0,v_0)$ satisfy
-    \begin{align*}
-        v_{0,23}(u_{0,12}\otimes u_{0,34})
-         & =\sigma(x_{12}\otimes x_{34}^{\dagger})v_{0,23}^{\dagger}
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ | & v_0 & & | \\ u_0 & & u_0 & }
+            = \sigma\,\tn{ x & & x^\dagger & \\ | & v_0^\dagger & & | } \]
+    \end{tnmath}
     for some $\sigma\in\{1,-1\}$ and a two-spin unitary $x$. Whenever this
     condition holds, $\sigma=\sigma(u,v)\in\{1,-1\}$. In particular, the
-    alternating circuit tensor constructed from arbitrary rectangular unitary
-    gates $u,v$ satisfies this equivalence unconditionally.
+    equivalence holds for the alternating circuit tensor of arbitrary rectangular unitary
+    gates $u,v$.
 \end{theorem}
 \begin{proof}\leanok
-    An even integer greater than one has the form $2N$ with $N>0$, so the two
-    forms of even-ring self-adjointness are equivalent. For necessity,
-    Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} supplies a
-    canonical-form-II tensor $W'$ with the same gates $(u,v)$, and equality of
-    gates gives
-    \begin{align*}
-        W'^{(N)}  & =W^{(N)}                   \qquad (N>0), \\
-        W'^{(2N)} & =W'^{(2N)\dagger}          \qquad (N>0).
-    \end{align*}
-    Applying Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal} to $W'$
-    yields $\ell=r=d$, a sign $\sigma\in\{1,-1\}$, and a two-spin unitary $x$
-    satisfying the four-spin relation for $(u_0,v_0)$. By trace extraction and
-    intrinsic trace invariance
-    (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}),
-    \begin{align*}
-        \sigma          & =\sigma(u_0,v_0), \\
-        \sigma(u_0,v_0) & =\mathfrak t(W),  \\
-        \mathfrak t(W)  & =\sigma(u,v).
-    \end{align*}
-    Sufficiency follows by relabelling the intermediate legs of the supplied
-    standard form of $W$ along $\ell=r=d$ and applying the backward direction
-    of Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}, which needs
-    no canonical-form-II hypothesis. Specializing $W$ to the circuit tensor of
-    Definition~\ref{def:mpu_tensor_from_two_gates} yields the gate-level
-    equivalence.
+    For necessity, Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction} gives a canonical-form-II tensor $W'$
+    with gates $(u,v)$, so $W'^{(N)}=W^{(N)}$ for $N>0$, and Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}
+    for $W'$ gives $\ell=r=d$, $\sigma$ and $x$. By Lemma~\ref{lem:mpu_source_time_reversal_sign_independent},
+    $\sigma=\sigma(u_0,v_0)=\mathfrak t(W)=\sigma(u,v)$. For sufficiency, relabel the legs; the backward direction of
+    Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal} needs no canonical form. The circuit tensor is that of
+    Definition~\ref{def:mpu_tensor_from_two_gates}.
 \end{proof}
 
 \begin{theorem}[Unconditional four-spin and sequential unwinding for supplied standard forms]
@@ -565,7 +544,7 @@ and finite-spin sequential unwinding unconditionally.
     Let $W$ carry any supplied rectangular two-site standard form on a
     $d$-dimensional spin space with intermediate dimensions $\ell,r$ and
     unitary gates $u,v$, and suppose $W^{(N)}=W^{(N)\dagger}$ for every even
-    $N>1$, with no ambient canonical-form-II or square-rank hypothesis. Then
+    $N>1$. Then
     $\ell=r=d$, the relabelled square gates $(u_0,v_0)$ satisfy
     $\sigma(u_0,v_0)=\sigma(u,v)$ and
     $\sigma(u_0^{(2)},v_0^{(2)})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$, and
@@ -577,35 +556,15 @@ and finite-spin sequential unwinding unconditionally.
     and $\zeta=\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
 \end{theorem}
 \begin{proof}\leanok
-    When $\ell=r=d$, passing to the canonical-form-II realization $W'$ of
-    $(u,v)$ from Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction}
-    transfers even-ring self-adjointness to $W'$, so
-    Lemma~\ref{lem:mpu_unwind_canonical} applied to $W'$ produces a unitary $x$
-    satisfying~(\ref{eq:mpu_unwind_local}) without an ambient canonical-form-II
-    assumption on $W$. For arbitrary $(\ell,r)$,
-    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} derives
-    $\ell=r=d$. Relabelling the intermediate legs of the supplied standard form
-    gives square gates $(u_0,v_0)$, and intrinsic trace invariance
-    (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}) yields
+    Theorem~\ref{thm:mpu_rectangular_printed_blocking_time_reversal} gives $\ell=r=d$, and by
+    Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}
     \begin{align*}
-        \sigma(u_0,v_0)
-         & =\mathfrak t(W),                        \\
-        \mathfrak t(W)
-         & =\sigma(u,v),                           \\
-        \sigma(u_0^{(2)},v_0^{(2)})
-         & =\mathfrak t(W_2),                      \\
-        \mathfrak t(W_2)
-         & =\sigma(u_{\mathrm{d}},v_{\mathrm{d}}).
+        \sigma(u_0,v_0) & =\mathfrak t(W)=\sigma(u,v), &
+        \sigma(u_0^{(2)},v_0^{(2)}) & =\mathfrak t(W_2)=\sigma(u_{\mathrm{d}},v_{\mathrm{d}}).
     \end{align*}
-    Applying the square case to the relabelled standard form gives the
-    four-spin unwinding equation with
-    \begin{align*}
-        \zeta
-         & =\sigma(u_0,v_0)\sigma(u_0^{(2)},v_0^{(2)})        \\
-         & =\sigma(u,v)\sigma(u_{\mathrm{d}},v_{\mathrm{d}}),
-    \end{align*}
-    and Lemma~\ref{lem:mpu_printed_sequential_unwinding} extends this single
-    unitary $x$ to all positive lengths $k$.
+    The realization $W'$ of the relabelled gates (Lemma~\ref{lem:mpu_standard_form_cfii_and_block_obstruction}) is
+    self-adjoint on even rings, so Lemma~\ref{lem:mpu_unwind_canonical} gives $x$ with
+    $\zeta=\sigma(u_0,v_0)\sigma(u_0^{(2)},v_0^{(2)})$, and Lemma~\ref{lem:mpu_printed_sequential_unwinding} all $k>0$.
 \end{proof}
 
 \begin{theorem}[Printed blocking and sequential unwinding for bare simple MPUs]
@@ -613,9 +572,8 @@ and finite-spin sequential unwinding unconditionally.
     \lean{MPOTensor.mpo_blockOp_two_eq_adjoint_of_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint}
     \leanok
     \uses{lem:mpu_simple_reduced_literal_standard_form,lem:mpu_canonical_forward_local_time_reversal,lem:mpu_unwind_canonical,lem:mpu_printed_sequential_unwinding,lem:mpu_rectangular_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent}
-    Let $U$ be a bare simple single-site MPU tensor of positive physical
-    dimension $d$ and positive bond dimension $D$, with no canonical-form-II,
-    pre-supplied standard form, or square-rank hypothesis. Suppose that its
+    Let $U$ be a simple single-site MPU tensor of positive physical
+    dimension $d$ and positive bond dimension $D$. Suppose that its
     two-site block satisfies $U_2^{(N)}=U_2^{(N)\dagger}$ for every even $N>1$
     (which holds in particular whenever $U^{(2N)}=U^{(2N)\dagger}$ for every
     $N>0$). Then there exists a reduced simple canonical-form-II representative
@@ -638,36 +596,16 @@ and finite-spin sequential unwinding unconditionally.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    If $U^{(2N)}=U^{(2N)\dagger}$ for every $N>0$, physical reindexing of
-    two-site blocks gives $U_2^{(N)}=U_2^{(N)\dagger}$ for every $N>0$, and in
-    particular for every even $N>1$.
-    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form} extracts a reduced
-    simple canonical-form-II representative $V$ of bond dimension $E\le D$
-    together with its source-cut two-site standard form on $V_2$ and
+    Lemma~\ref{lem:mpu_simple_reduced_literal_standard_form} gives $V$ with a source-cut two-site standard form on
+    $V_2$ and, for $N,k>0$,
     \begin{align*}
-        V^{(N)}       & =U^{(N)}       \qquad (N>0),       \\
-        V_2^{(N)}     & =U_2^{(N)}     \qquad (N>0),       \\
-        (V_2)_k^{(N)} & =(U_2)_k^{(N)} \qquad (k>0,\ N>0).
+        V^{(N)}       & =U^{(N)}, &
+        V_2^{(N)}     & =U_2^{(N)}, &
+        (V_2)_k^{(N)} & =(U_2)_k^{(N)}.
     \end{align*}
-    In particular, $V_2$ inherits even-ring self-adjointness and equal
-    intrinsic traces:
-    \begin{align*}
-        \mathfrak t(V_2)     & =\mathfrak t(U_2),                  \\
-        \mathfrak t((V_2)_k) & =\mathfrak t((U_2)_k) \qquad (k>0).
-    \end{align*}
-    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal} yields
-    $\ell[V]=r[V]=d$ and the four-spin certificate for $(u_0,v_0)$ with sign
-    \begin{align*}
-        \sigma           & =\sigma(u_0,v_0),  \\
-        \sigma(u_0,v_0)  & =\mathfrak t(V_2), \\
-        \mathfrak t(V_2) & =\mathfrak t(U_2).
-    \end{align*}
-    Relabelling the source-cut standard form of $V_2$ along $\ell[V]=r[V]=d$
-    produces a square standard form in the canonical-form-II ambient tensor
-    $V_2$. Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity} then gives
-    the printed $k$-blocked standard forms and odd/even trace parity, while
-    Lemma~\ref{lem:mpu_unwind_canonical} and
-    Lemma~\ref{lem:mpu_printed_sequential_unwinding} supply a single unitary
-    $x$ satisfying both the four-spin unwinding relation and all-length
-    sequential unwinding.
+    So $V_2$ is self-adjoint on even rings and $\mathfrak t((V_2)_k)=\mathfrak t((U_2)_k)$. Now~(1) is
+    Lemma~\ref{lem:mpu_canonical_forward_local_time_reversal}, with
+    $\sigma=\sigma(u_0,v_0)=\mathfrak t(V_2)=\mathfrak t(U_2)$, and~(2) is
+    Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity} for the relabelled square form of $V_2$.
+    Lemmas~\ref{lem:mpu_unwind_canonical} and~\ref{lem:mpu_printed_sequential_unwinding} give one $x$ for all lengths.
 \end{proof}

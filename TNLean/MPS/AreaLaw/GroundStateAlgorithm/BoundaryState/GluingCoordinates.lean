@@ -42,7 +42,7 @@ theorem card_cutSite_le (hq : 1 ≤ q) : Fintype.card (CutSite L q k) ≤ q := b
     simp only [Finset.mem_sdiff, mem_interval, Fin.ext_iff, Nat.zero_le, true_and] at *
     omega
   simpa only [CutSite, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, pow_one] using
-    pow_le_pow_right' hq hc
+    pow_le_pow_right hq hc
 
 /-- Joining the two left regions of the gluing cut, leaving the bond coordinate unchanged.
 This is the coordinate identification for the vectors in arXiv:1307.5143v1, `algo53.tex`,
@@ -61,9 +61,7 @@ the left regions. This identifies the vector of Lemma `l:leading` with its left-
 theorem gluingLeftCoordinates_rightApply
     (W : Matrix (CutRight L q k) (Fin m) ℂ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
-    WithLp.toLp 2
-        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k) =
+    gluedVector W u =
       WithLp.toLp 2 (fun z ↦ rightApply W (gluingLeftCoordinates L q k m u)
         (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z)) := by
   classical
@@ -87,10 +85,7 @@ two left regions. This is the support condition in the size-trimming program
 (arXiv:1307.5143v1, `algo53.tex`, lines 472–476). -/
 theorem gluingLeftCoordinates_spanProjection_eq_iff (S : Set (LeftBlockVector L q k))
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
-    (reindex (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1))) (spanProjection S) ⊗ₖ
+    (cutSpanProjection S ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ WithLp.ofLp u = WithLp.ofLp u ↔
       (spanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ
           WithLp.ofLp (gluingLeftCoordinates L q k m u) =

@@ -12,6 +12,7 @@ public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
@@ -69,19 +70,18 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
 
 
 /-- The actual spectral radius of a physical-unitary twisted transfer map is at
-most one for an irreducible canonical tensor. One-site injectivity is unnecessary.
+most one for a unital tensor. Neither injectivity nor irreducibility is needed.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-theorem twistedTransfer_spectralRadius_le_one_of_irreducible
-    (A : MPSTensor d D) (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+theorem twistedTransfer_spectralRadius_le_one
+    (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) ≤
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) ≤
       1 := by
   apply spectralRadius_le_one_of_forall_eigenvalue_norm_le_one
   intro μ hμ
   obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
-  exact twistedTransfer_eigenvalue_norm_le_one_of_irreducible A hIrr u hu hNorm μ X
+  exact twistedTransfer_eigenvalue_norm_le_one A u hu hNorm μ X
     hX.2 hX.apply_eq_smul
 
 /-- Equality in the twisted spectral-radius bound is equivalent to a unitary
@@ -93,8 +93,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
     (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       ∃ (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ),
         V * Vᴴ = 1 ∧ ‖μ‖ = 1 ∧
         ∀ i, ∑ j, u i j • A j = μ • (V * A i * Vᴴ) := by
@@ -127,7 +126,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
           (twistedTransfer_eigen_of_virtualUnitary A u V μ hNorm hV hInter), hVne⟩
     have hμspec : μ ∈ spectrum ℂ F :=
       hSpec.symm ▸ Module.End.hasEigenvalue_iff_mem_spectrum.mp hEig
-    apply le_antisymm (twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm)
+    apply le_antisymm (twistedTransfer_spectralRadius_le_one A u hu hNorm)
     change 1 ≤ spectralRadius ℂ F
     rw [spectralRadius_eq_of_unital]
     have h := le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ F) => ‖z‖ₑ) μ hμspec
@@ -228,7 +227,7 @@ theorem twistedTransfer_peripheral_unique
   rw [hXV, hYV, smul_smul, div_mul_cancel₀ _ he]
 
 /-- Canonical-density form of the equality clause of PGWSVC08 Lemma 1.
-It includes invariance of the faithful normalized dual density, hence supplies
+It includes invariance of the faithful dual density, hence supplies
 the existing virtual local-covariance predicate with its original meaning.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
@@ -236,19 +235,17 @@ theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
     (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
+    (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       IsLocalSymmetry A u Λ := by
   rw [twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm]
   constructor
   · rintro ⟨V, μ, hV, hμ, hInter⟩
     have hV' : Vᴴ * V = 1 := mul_eq_one_comm.mp hV
     exact ⟨V, μ, hV, hV', hμ,
-      boundaryState_invariant_of_virtualUnitary_of_irreducible
-        A hIrr u hu Λ hΛpos hΛtr hΛfix V μ hV hV' hμ hInter,
+      boundaryState_invariant_of_virtualUnitary hIrr hu hΛpos hΛfix hV hμ hInter,
       hInter⟩
   · rintro ⟨V, μ, hV, _, hμ, _, hInter⟩
     exact ⟨V, μ, hV, hμ, hInter⟩
@@ -288,17 +285,15 @@ Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem pureCanonical_twistedTransfer_spectral_lemma
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
+    (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
       X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) ≤ 1 ∧
-    (spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) ≤ 1 ∧
+    (spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       IsLocalSymmetry A u Λ) ∧
     ∀ (ev ν : ℂ) (X Y : Matrix (Fin D) (Fin D) ℂ),
       X ≠ 0 → Y ≠ 0 → ‖ev‖ = 1 → ‖ν‖ = 1 →
@@ -306,9 +301,9 @@ theorem pureCanonical_twistedTransfer_spectral_lemma
       ev = ν ∧ ∃ c : ℂ, c ≠ 0 ∧ X = c • Y := by
   obtain ⟨hIrr, hPrim⟩ :=
     pureCanonical_isIrreducibleMap_and_isPrimitive A Λ hΛpos hΛfix hNorm hPure
-  exact ⟨twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm,
+  exact ⟨twistedTransfer_spectralRadius_le_one A u hu hNorm,
     pureCanonical_spectralRadius_eq_one_iff_localSymmetry
-      A hIrr u hu Λ hΛpos hΛtr hΛfix hNorm,
+      A hIrr u hu Λ hΛpos hΛfix hNorm,
     twistedTransfer_peripheral_unique A hIrr hPrim hNorm u hu⟩
 
 private theorem rotatePhysical_virtual_conjugation
@@ -410,8 +405,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_eigenbasis
     (u W : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) (hW : W * Wᴴ = 1)
     (θj : Fin d → ℝ)
     (hDiag : W * u = Matrix.diagonal (fun j => Complex.exp (θj j * Complex.I)) * W) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       ∃ (V : Matrix (Fin D) (Fin D) ℂ) (θ : ℝ),
         θ ∈ Set.Ico 0 (2 * Real.pi) ∧ V * Vᴴ = 1 ∧
         ∀ i, Vᴴ * rotatePhysical W A i =
@@ -489,14 +483,13 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
     (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
       (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
-      spectralRadius ℂ (Module.End.toContinuousLinearMap
-        (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 := by
   have : NeZero D := ⟨by rintro rfl; simp at hΛtr⟩
   constructor
   · intro hsym
     by_contra hne
     have hlt := lt_of_le_of_ne
-      (twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm) hne
+      (twistedTransfer_spectralRadius_le_one A u hu hNorm) hne
     have hgap : Kraus.mixedMapSpectralRadius (rotatePhysical u A) A < 1 := by
       simpa only [Kraus.mixedMapSpectralRadius,
         mixedMapLM_rotatePhysical_eq_twistedTransferMap] using hlt
@@ -504,7 +497,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
       (Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one _ _ hgap)
     have hsame N : stationaryBlockDensity (rotatePhysical u A) Λ N =
         stationaryBlockDensity A Λ N :=
-      (stationaryBlockDensity_rotatePhysical A Λ u N).trans (hsym N)
+      (chainBlockDensity_rotatePhysical A Λ 1 u N).trans (hsym N)
     have hp : Tendsto (fun N => (stationaryBlockDensity A Λ N ^ 2).trace.re)
         atTop (𝓝 0) := by
       simpa only [hsame, ← pow_two, Complex.zero_re, Function.comp_def] using
@@ -516,10 +509,9 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
   · intro hrad
     obtain ⟨V, μ, hV, hμ, hInter⟩ :=
       (twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm).mp hrad
-    have hΛ := boundaryState_invariant_of_virtualUnitary_of_irreducible A hIrr u hu
-      Λ hΛpos hΛtr hΛfix V μ hV (mul_eq_one_comm.mp hV) hμ hInter
+    have hΛ := boundaryState_invariant_of_virtualUnitary hIrr hu hΛpos hΛfix hV hμ hInter
     intro N
-    rw [← stationaryBlockDensity_rotatePhysical]
+    rw [← chainBlockDensity_rotatePhysical]
     exact stationaryBlockDensity_eq_of_unitary_gaugePhase A (rotatePhysical u A)
       Λ V μ hV hμ hΛ hInter N
 
@@ -542,8 +534,7 @@ theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one
     (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
       (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
-      spectralRadius ℂ (Module.End.toContinuousLinearMap
-        (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 := by
   have : NeZero D := ⟨by rintro rfl; simp at hΛtr⟩
   have hIrr := (pureCanonical_isIrreducibleMap_and_isPrimitive A Λ
     hΛpos hΛfix hNorm hPure).1

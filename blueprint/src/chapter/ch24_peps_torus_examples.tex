@@ -17,13 +17,12 @@ tensors in Chapter~\ref{ch:peps_quantum_double}.
 \section{Torus PEPS of a four-leg tensor}%
 \label{sec:peps_torus_site_tensor}
 
-Two-dimensional PEPS on the discrete torus are defined by a four-leg tensor
-$A^i_{\alpha\beta\gamma\delta}$ placed at every site of a square lattice, with
-virtual indices ordered top, right, down, left
-\cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}. On a torus, the
-four legs of site $v=(x,y)$ correspond to the edges from $v$ to $(x,y+1)$
-(top), from $v$ to $(x+1,y)$ (right), from $(x,y-1)$ to $v$ (down), and from
-$(x-1,y)$ to $v$ (left).
+\begin{tntensors}
+    \tndeclare{a,A}{peps, gray}
+    \tndefine{\copyfive}{: peps, dot, black, label=none}
+    \tndeclare{H}{matrix, green}
+    \tndeclare{X,V}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[Torus PEPS of a four-leg tensor]%
     \label{def:peps_torus_site_tensor}
@@ -41,7 +40,10 @@ $(x-1,y)$ to $v$ (left).
     and left legs of $v$
     \cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}, where
     $\mathrm{right}(v)=\mathrm{left}(v+(1,0))$ and
-    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$.
+    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$:
+    \begin{tnmath}
+        \[ a^i_{\alpha\beta\gamma\delta} = \tn[lattice]{ a : up=i, back=\alpha, right=\beta, front=\gamma, left=\delta }\,, \qquad \Coeff(\sigma) = \tn[lattice, periodic=xy]{ a \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Shift-invariant functions on the torus are constant]%
@@ -106,17 +108,23 @@ the labelled torus and brick-wall multigraphs
     monoid $M$ such that $X_tX_r=X_lX_b$ whenever $a^{s}_{trbl}\neq0$. On an
     $m\times n$ rectangle of sites with left-leg labels $P_{ij}$ and top-leg
     labels $Q_{ij}$ ($0\le i<m$, $0\le j<n$), let
-    \begin{align}
+    \begin{align*}
         S_{\mathrm{WS}} & = P_{0,0}\cdots P_{0,n-1}\,Q_{0,n}\cdots Q_{m-1,n}, &
         S_{\mathrm{NE}} & = Q_{0,0}\cdots Q_{m-1,0}\,P_{m,0}\cdots P_{m,n-1}
-        \notag
-    \end{align}
+    \end{align*}
     be the west--south and north--east boundary strings. Then
     $S_{\mathrm{WS}}=S_{\mathrm{NE}}$ on every bond labelling with nonzero PEPS weight,
     and for any $\C$-algebra $M$ the contracted network with $S_{\mathrm{WS}}$
     inserted equals that with $S_{\mathrm{NE}}$ inserted
     \cite[Section~``MPO and PEPO'']{Cirac2021Matrix}.
 \end{lemma}
+The matrices $X$ are multiplied along the string in the direction of the arrow; for one site and for $m=3$, $n=2$,
+\begin{tnmath}
+    \[ \tn[lattice]{ a \\ X : red, label=none, > \along (.4,1.6), (1.6,1.6), (1.6,.4) } = \tn[lattice]{ a \\ X : red, label=none, > \along (.4,1.6), (.4,.4), (1.6,.4) }
+        \qquad\Longrightarrow\qquad
+        \tn[lattice]{ a : label=none \for x=1..3, y=1..2 \\ S_{\mathrm{NE}} : red, label=none, > \along (.4,2.6), (3.6,2.6), (3.6,.4) }
+        = \tn[lattice]{ a : label=none \for x=1..3, y=1..2 \\ S_{\mathrm{WS}} : red, label=none, > \along (.4,2.6), (.4,.4), (3.6,.4) } \]
+\end{tnmath}
 
 \begin{proof}\leanok
     Since $\mathrm{right}(i,j)=\mathrm{left}(i+1,j)$ and
@@ -125,6 +133,100 @@ the labelled torus and brick-wall multigraphs
     $P_{i,0}\cdots P_{i,n-1}Q_{i,n}=Q_{i,0}P_{i+1,0}\cdots P_{i+1,n-1}$, and
     induction on $m$ gives $S_{\mathrm{WS}}=S_{\mathrm{NE}}$ on every nonzero
     summand.
+\end{proof}
+
+\section{Matrix product operator symmetries of the transfer operator}%
+\label{sec:peps_transfer_symmetry}
+
+\begin{definition}[Rows and operators that can be pulled through]
+    \label{def:peps_pulled_through}
+    \lean{TNLean.PEPS.horizontalMatrix, TNLean.PEPS.rowOperator,
+        TNLean.PEPS.IsPulledThrough}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $A$ be a square-lattice tensor. The row of circumference $N$ with physical
+    configuration $s$ is an operator on the vertical bonds, for $N=3$
+    \begin{tnmath}
+        \[ (R_s)_{u,b} = \tn[lattice, periodic=x, gap=1.4]{ A : up=s_1, back=u_1, front=b_1 & A : up=s_2, back=u_2, front=b_2 & A : up=s_3, back=u_3, front=b_3 }. \]
+    \end{tnmath}
+    A matrix product operator with tensor $M$ can be \emph{pulled
+        through} $A$, up to a matrix $w$ on the physical space, if there is an invertible $Z$
+    with \cite[Section~III.B, ``Entanglement Hamiltonians'']{Cirac2021Matrix}
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ M : peps, orange, up=none \\ A : up } = \tn[lattice, gap=1.6]{ Z : tall=2, matrix, red & A : up & Z^{-1} : tall=2, matrix, red \\ & M : peps, orange, up=none & \\ w : matrix, yellow \at A.up }. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Symmetries of the transfer operator]
+    \label{thm:peps_transfer_symmetry}
+    \lean{TNLean.PEPS.rowTransferOperator_eq_sum_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mul_mul_conjTranspose,
+        TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose_eq_self}
+    \leanok
+    \uses{def:peps_pulled_through}
+    The transfer operator of circumference $N$ is $\mathbb E(\rho)=\sum_sR_s\rho R_s^\dagger$.
+    Let $O$ and $O'$ be matrix product operators that can be pulled through $A$ up to the same
+    unitary $w$. Then
+    \begin{align}
+        \mathbb E(O\rho O'^\dagger) & =O\,\mathbb E(\rho)\,O'^\dagger
+        \notag
+    \end{align}
+    for every $\rho$. In particular $O\rho O'^\dagger$ is a fixed point whenever $\rho$ is. If $O$ is
+    unitary, $\tr\rho\ne0$, and every fixed point is a multiple of $\rho$, then
+    $O\rho O^\dagger=\rho$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Exchanging trace and physical sum gives the first formula. With Definition~\ref{def:peps_pulled_through} at every
+    site the matrices $Z$ cancel:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=x, gap=1.6]{ M : peps, orange, up=none & M : peps, orange, up=none & M : peps, orange, up=none \\ A : up & A : up & A : up } = \tn[lattice, periodic=x, gap=1.6]{ A : up & A : up & A : up \\ M : peps, orange, up=none & M : peps, orange, up=none & M : peps, orange, up=none \\ w : matrix, yellow \at (x,2).up \for x=1..3 }, \]
+    \end{tnmath}
+    that is $OR_s=\sum_{s'}(w^{\otimes N})_{ss'}R_{s'}O$, and the same for $O'$. Hence
+    \begin{align}
+        O\,\mathbb E(\rho)\,O'^\dagger
+         & =\sum_{s',s''}\Bigl(\sum_s(w^{\otimes N})_{ss'}\overline{(w^{\otimes N})_{ss''}}\Bigr)
+        R_{s'}O\rho O'^\dagger R_{s''}^\dagger=\mathbb E(O\rho O'^\dagger).
+        \notag
+    \end{align}
+    For a unique fixed point $O\rho O^\dagger=c\rho$, and traces give $c=1$.
+\end{proof}
+
+\begin{theorem}[Fixed points of the group-isometric tensor]
+    \label{thm:peps_group_isometric_fixed_points}
+    \lean{TNLean.PEPS.groupIsometricTensor,
+        TNLean.PEPS.rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.linearIndependent_piKronecker_of_trace_eq_zero,
+        TNLean.PEPS.isRowTransferFixedPoint_groupIsometricTensor_iff,
+        TNLean.PEPS.finrank_fixedPoints_rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.piKronecker_mul_mul_conjTranspose}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $G$ be a finite group and $U$ a unitary representation on $\C^D$, $D\ge1$, with $\tr U_g=0$ for
+    $g\ne1$. Let the square-lattice tensor be $\sqrt{|G|}/D$ times the projection of the four
+    virtual legs onto the invariants of $U\otimes\bar U\otimes U\otimes\bar U$. Its transfer
+    operator on a ring of $N\ge1$ sites is
+    $\mathbb E(\rho)=\sum_{g\in G}D^{-N}\tr\bigl(U_g^{\otimes N\,\dagger}\rho\bigr)\,U_g^{\otimes N}$, for $N=3$
+    \begin{tnmath}
+        \[ \mathbb E(\rho) = \sum_{g\in G}D^{-3}\;\tn[trace=y]{ U_g^\dagger : gate, orange & U_g^\dagger : gate, orange & U_g^\dagger : gate, orange \\ \rho : gate, green, wide=3 & & }\;\tn{ U_g : gate, orange & U_g : gate, orange & U_g : gate, orange }\,. \]
+    \end{tnmath}
+    Its fixed points are the linear combinations of the operators $U_g^{\otimes N}$, and they form a
+    space of dimension $|G|$. The operator
+    $U_a^{\otimes N}U_h^{\otimes N}U_b^{\otimes N\,\dagger}=U_{ahb^{-1}}^{\otimes N}$ is a fixed point
+    for each of the $|G|^2$ pairs $(a,b)$, but these are only $|G|$ operators
+    \cite[Section~III.B]{Cirac2021Matrix}. The source states the count for a whole topological
+    phase; here it is proved at the renormalization fixed point
+    \cite{gap:rmp_peps_transfer_fixed_points_scope}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The local transfer matrix is $\sum_gD^{-1}(U_g)_{uu'}\overline{(U_g)_{bb'}}\,Q_g$, with $Q_g$ the projection onto
+    $D^{-1/2}U_g$ in the doubled horizontal bond. As $\tr U_g^\dagger U_h=D\,\delta_{gh}$, these are orthogonal, so
+    around the ring only equal $g$ remain. By $\tr U_g^{\otimes N\,\dagger}U_h^{\otimes N}=D^N\delta_{gh}$ the
+    $U_g^{\otimes N}$ are fixed and independent.
 \end{proof}
 
 \section{The GHZ state}%
@@ -141,7 +243,10 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     \uses{def:peps_torus_site_tensor}
     The GHZ tensor has $D=d$ and
     $A^i_{\alpha\beta\gamma\delta}=\delta_{i=\alpha=\beta=\gamma=\delta}$
-    \cite[Appendix~A, ``The GHZ state'']{Cirac2021Matrix}.
+    \cite[Appendix~A, ``The GHZ state'']{Cirac2021Matrix}. It is drawn as a dot,
+    \begin{tnmath}
+        \[ A^i_{\alpha\beta\gamma\delta} = \tn[lattice]{ \copyfive : up=i, back=\alpha, right=\beta, front=\gamma, left=\delta }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The GHZ PEPS is the GHZ state]%
@@ -180,9 +285,8 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_site_tensor_contraction}
-    Since $0\neq 1$, $A^i_{0100}=0$ for all $i$; on the simple graph ($w,h\ge 2$),
-    the top and right edges at a vertex are distinct, so the virtual basis
-    vector with label $1$ on the right bond and $0$ elsewhere lies in $\ker A_v$.
+    $A^i_{0100}=0$ for all $i$. For $w,h\ge 2$ the top and right edges at a vertex differ, so the basis vector with
+    $1$ on the right bond and $0$ elsewhere lies in $\ker A_v$.
 \end{proof}
 
 \begin{lemma}[On-site permutations and their virtual action]
@@ -224,6 +328,12 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     $A^s_{\alpha\beta\gamma\delta}=\tfrac12\delta_{s,\alpha}\delta_{s,\beta}(-1)^{s(\gamma+\delta)}$
     \cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}.
 \end{definition}
+With $H=\frac1{\sqrt2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$ and the dot of
+Definition~\ref{def:peps_ghz_tensor} for $d=2$, the cluster tensor and the state of the cluster PEPS are
+\begin{tnmath}
+    \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ H : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & H : front=\gamma }\,, \qquad
+        \Coeff = \tn[lattice, periodic=xy, gap=1.8]{ \copyfive \for x=1..3, y=1..3 \\ H \at (x+.5,y) \for x=1..3, y=1..3 \\ H \at (x,y+.5) \for x=1..3, y=1..3 } \]
+\end{tnmath}
 
 \begin{lemma}[The cluster PEPS]%
     \label{thm:peps_cluster_state}
@@ -244,7 +354,7 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     In (\ref{eq:peps_torus_site_contraction}) of
     Lemma~\ref{lem:peps_torus_site_tensor_contraction}, $\delta_{s,\alpha}\delta_{s,\beta}$
     pins $v_v=h_v=\sigma_v$, leaving
-    $\prod_v\tfrac12(-1)^{\sigma_v\sigma_{v-(0,1)}+\sigma_v\sigma_{v-(1,0)}}$;
+ \[ \prod_v\tfrac12(-1)^{\sigma_v\sigma_{v-(0,1)}+\sigma_v\sigma_{v-(1,0)}}; \]
     reindexing $v$ gives (\ref{eq:peps_cluster_coeff}).
 \end{proof}
 
@@ -259,13 +369,12 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     For a finite family of loop-free bonds $e$ with endpoints $a(e)\neq b(e)\in V$,
     set $g(\sigma)=\prod_e(-1)^{\sigma_{a(e)}\sigma_{b(e)}}$ and define the
     stabilizer $K_v$ by
-    \begin{align}
+    \begin{align*}
         (K_v\psi)(\sigma)
          & =\prod_{e:a(e)=v}(-1)^{\sigma_{b(e)}}
         \prod_{e:b(e)=v}(-1)^{\sigma_{a(e)}}
         \psi(\sigma\mathbin{\oplus}\mathbf{1}_v).
-        \label{eq:peps_graph_stabilizer_def}
-    \end{align}
+    \end{align*}
     On the $w\times h$ torus ($N=wh$), the normalized circuit state has
     coefficients $2^{-N/2}g(\sigma)$
     \cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}.
@@ -338,14 +447,10 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $s_v(\sigma)=g(\sigma\oplus\mathbf{1}_v)g(\sigma)$ and $g^2=1$,
-    $(K_v\psi)(\sigma)=g(\sigma)g(\sigma\oplus\mathbf{1}_v)
-        \psi(\sigma\oplus\mathbf{1}_v)$: the stabilizer is the flip at $v$
-    conjugated by multiplication with the real sign $g$. Flips commute and
-    are involutions, which gives the first three claims. For a self-adjoint
-    involution $K$, $\|\psi-K\psi\|^2=2\langle\psi,\psi-K\psi\rangle$;
-    summing over $v$ gives (\ref{eq:peps_graph_stabilizer_energy}), and the
-    remaining claims follow.
+    As $s_v(\sigma)=g(\sigma\oplus\mathbf{1}_v)g(\sigma)$ and $g^2=1$,
+    $(K_v\psi)(\sigma)=g(\sigma)g(\sigma\oplus\mathbf{1}_v)\psi(\sigma\oplus\mathbf{1}_v)$, the flip at $v$
+    conjugated by the real sign $g$. Flips are commuting involutions. Sum
+    $\|\psi-K_v\psi\|^2=2\langle\psi,\psi-K_v\psi\rangle$ over $v$.
 \end{proof}
 
 \section{The honeycomb cluster state}%
@@ -363,20 +468,16 @@ honeycomb lattice:
     $=\frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & 1\\ 1 &
                 -1\end{smallmatrix}\right)$.''
 \end{quote}
-The printed Hamiltonian has the wrong sign for this claim: its unique ground
+The printed Hamiltonian has the wrong sign: its unique ground
 state is the common $-1$ eigenvector of the stabilizers, the product of $Z$
-over all sites applied to the cluster state. The parent Hamiltonian below is
-$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that the PEPS is injective is false as printed: the vertex tensor
+over all sites applied to the cluster state. The parent Hamiltonian is
+$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. Nor is the PEPS injective as printed: the vertex tensor
 maps a virtual space of dimension eight to a qubit, and the tensor of two
 blocked sites maps a space of dimension sixteen to one of dimension four.
-Lemma~\ref{lem:peps_honeycomb_general_partition} characterizes all compatible
-torus dimensions ($6\mid w$, $2\mid h$, $w\ge 6$, $h\ge 4$) and proves
-open-region and blocked-region injectivity for every hexagonal face and every
-parity-aligned $(2a+3)\times(2b+2)$ brick; and
-Theorem~\ref{thm:peps_honeycomb_plaquette_fundamental} constructs the
-vertex-injective plaquette-blocked PEPS on the quotient triangular torus
-($w=6m\ge 12$, $h=2n\ge 6$) and applies the Fundamental Theorem for injective
-PEPS \cite{gap:rmp_honeycomb_cluster_injectivity}.
+It becomes injective when the six sites of a hexagon are blocked
+(Lemma~\ref{lem:peps_honeycomb_general_partition} and
+Theorem~\ref{thm:peps_honeycomb_plaquette_fundamental})
+\cite{gap:rmp_honeycomb_cluster_injectivity}.
 The brick wall is the honeycomb on tori of even width and height
 \cite{gap:rmp_peps_examples_small_torus}.
 
@@ -396,8 +497,7 @@ The brick wall is the honeycomb on tori of even width and height
     has bond dimension two on every edge and the copy tensor
     $\ket{0\ldots0}+\ket{1\ldots1}$ at every vertex, with the matrix
     $H=\frac1{\sqrt2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
-    applied to the leg of each edge at its smaller endpoint; this is the
-    network of a copy tensor at each vertex and $H$ on each bond. The
+    applied to the leg of each edge at its smaller endpoint. The
     brick-wall honeycomb on the $w\times h$ torus joins $(x,y)$ to
     $(x\pm1,y)$, and to $(x,y+1)$ when $x+y$ is even. The honeycomb cluster
     PEPS is the graph-state PEPS of this graph, and its stabilizers and
@@ -422,13 +522,10 @@ The brick wall is the honeycomb on tori of even width and height
 \end{lemma}
 
 \begin{proof}\leanok
-    The product over vertices of the leg factors is the product over edges
-    of the factors at both endpoints. Contracting the edge between $u<v$
-    gives $\sum_\beta H_{\sigma_u\beta}\delta_{\beta\sigma_v}
-        =H_{\sigma_u\sigma_v}=2^{-1/2}(-1)^{\sigma_u\sigma_v}$. The edges at
-    $v$ correspond to the neighbours of $v$, which gives the stabilizer.
-    At a vertex of degree $k\geq2$ the tensor is a family of $2^k\geq4$
-    vectors in $\C^2$.
+    Group the leg factors by edges. The edge $u<v$ gives
+    $\sum_\beta H_{\sigma_u\beta}\delta_{\beta\sigma_v}=H_{\sigma_u\sigma_v}=2^{-1/2}(-1)^{\sigma_u\sigma_v}$. The
+    edges at $v$ are its neighbours, which gives the stabilizer. At degree $k\geq2$ the tensor consists of
+    $2^k\geq4$ vectors in $\C^2$.
 \end{proof}
 
 \begin{lemma}[The honeycomb cluster state]
@@ -457,14 +554,42 @@ The brick wall is the honeycomb on tori of even width and height
 
 \begin{proof}\leanok
     \uses{thm:peps_graph_state_peps,thm:peps_graph_stabilizer_line,thm:peps_graph_stabilizer_hamiltonian}
-    The coefficient and the stabilizer are Lemma~\ref{thm:peps_graph_state_peps}.
-    Lemma~\ref{thm:peps_graph_stabilizer_line} identifies the common fixed
-    space with $\C\cdot\Coeff$, and
-    Lemma~\ref{thm:peps_graph_stabilizer_hamiltonian} identifies it with the
-    ground space. For even $h$ the parity of $x+y$ alternates along each
-    column, so the vertical bond of every site is shared with exactly one
-    neighbour; for $w\geq3$ the horizontal neighbours $(x+1,y)$ and
-    $(x-1,y)$ differ. The origin has the two neighbours $(1,0)$ and $(0,1)$.
+    See Lemma~\ref{thm:peps_graph_state_peps}; the origin has the neighbours $(1,0)$, $(0,1)$. The common fixed space
+    $\C\cdot\Coeff$ (Lemma~\ref{thm:peps_graph_stabilizer_line}) is the ground space
+    (Lemma~\ref{thm:peps_graph_stabilizer_hamiltonian}). For even $h$ the parity of $x+y$ alternates along columns,
+    so each site has one vertical bond; for $w\geq3$ the $(x\pm1,y)$ differ.
+\end{proof}
+
+\begin{theorem}[The symmetry $Y^{\otimes N}$ of the honeycomb cluster state]
+    \label{thm:peps_honeycomb_cluster_y_symmetry}
+    \lean{TNLean.PEPS.piKronecker_pauliY_mulVec,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_graphCircuitSign,
+        TNLean.PEPS.foldr_graphStabilizer_eq_piKronecker_pauliY,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_honeycombClusterPEPS,
+        TNLean.PEPS.honeycombPairTensor,
+        TNLean.PEPS.honeycombPairTensor_pauliY}
+    \leanok
+    \uses{def:peps_honeycomb_cluster,def:peps_graph_stabilizers}
+    Let every vertex of a finite graph have three neighbours. The product of all
+    stabilizers $K_v=X_v\prod_{w\sim v}Z_w$, in any order, is $Y^{\otimes V}$, and the
+    cluster state of the graph satisfies $Y^{\otimes V}\ket\psi=\ket\psi$. This holds for the
+    honeycomb cluster state on a $w\times h$ torus with $h$ even and $w\ge3$
+    \cite[Section~III.B]{Cirac2021Matrix}. For the block of two neighbouring sites,
+    with $H$ the Hadamard matrix, the action of $Y\otimes Y$ on the two spins equals the action of $Y$ on
+    each of the four other legs:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \copyfive : front=none, up & H & \copyfive : back=none, up & H \\ & & H & \\ Y : matrix, orange \at (1,2).up \\ Y : matrix, orange \at (3,2).up }
+            = \tn[lattice, gap=1.4]{ & Y : matrix, orange & & & & \\ Y : matrix, orange & \copyfive : front=none, up & H & \copyfive : back=none, up & H & Y : matrix, orange \\ & & & H & & \\ & & & Y : matrix, orange & & }\,. \]
+    \end{tnmath}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_graph_stabilizer_line,thm:peps_honeycomb_cluster_state}
+    Let $g(s)=\prod_{\{u,v\}\in E}(-1)^{s_us_v}$. With $\bar s$ the flipped configuration,
+    $(Y^{\otimes V}g)(s)=\prod_v\bigl(-i(-1)^{s_v}\bigr)\,g(\bar s)$. As $-i(-1)^{s}=\bigl(i(-1)^{s}\bigr)^3$, give
+    one factor to each edge at $v$; an edge then contributes
+    $-(-1)^{s_u+s_v}(-1)^{(1-s_u)(1-s_v)}=(-1)^{s_us_v}$. So $Y^{\otimes V}g=g$. The product of all stabilizers flips every bit
+    too, up to signs, and fixes $g$, which has no zeros, so it is $Y^{\otimes V}$. The block is a finite computation.
 \end{proof}
 
 \begin{lemma}[General hexagonal-plaquette partition and brick injectivity]
@@ -482,6 +607,7 @@ The brick wall is the honeycomb on tori of even width and height
         TNLean.PEPS.HexFace.incidentEquiv,
         TNLean.PEPS.HexFace.rowEquiv,
         TNLean.PEPS.HexFace.configEquiv,
+        TNLean.PEPS.HexFace.configEquiv_symm_apply_incidentEquiv,
         TNLean.PEPS.HexFace.openRegionWeight_eq_sum_internal,
         TNLean.PEPS.HexFace.openRegionCoefficientMatrix_columnGram,
         TNLean.PEPS.HexFace.openRegionMap_injective,
@@ -530,30 +656,26 @@ The brick wall is the honeycomb on tori of even width and height
               $(2a+3)\times(2b+2)$ brick $\mathcal R(s;2a+3,2b+2)$ is
               blocked-region injective.
     \end{enumerate}
+    The faces $R(s)$ of the partition for $w=h=6$, and the brick
+ $\mathcal R(s;5,4)$ as a union of overlapping faces:
+    \begin{tnmath}
+        \[ \graph[gap=.9, dot=.3]{ : region, orange \on (3*a,2*b+mod(a,2))..(3*a+2,2*b+mod(a,2)+1) \for a=0..1, b=0..2 \\ : dot, black \at (x,y) \for x=0..5, y=0..6 \\ \wire (-.5,y), (5.5,y) \for y=0..6 \\ \wire (x,y), (x,y+1) \for x=0..5, y=0..5 \where mod(x+y,2)=0 }
+            \qquad\qquad
+            \graph[gap=.9, dot=.3]{ : region, orange \on (x,y)..(x+2,y+1) \for x=0,2, y=0,2 \\ : dot, black \at (x,y) \for x=0..4, y=0..3 \\ \wire (-.5,y), (4.5,y) \for y=0..3 \\ \wire (x,y), (x,y+1) \for x=0..4, y=0..2 \where mod(x+y,2)=0 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_honeycomb_cluster_state, thm:peps_regionInjectivityUnionClosure_of_overlap}
-    For any six-site hexagonal face $R$, regrouping the eighteen vertex-edge
-    factors of $T_R(\mu;\sigma)$ into the six internal bonds and six crossing
-    legs gives one normalized Hadamard entry $H_{ab}$ per internal bond
-    ($\overline{H_{ab}}\,H_{ab}=1/2$) and one crossing-leg entry
-    $L_u(\mu_u,\sigma_u)$ per site $u\in R$
-    ($\sum_{s\in\{0,1\}}\overline{L_u(\mu_u,s)}\,L_u(\nu_u,s)=\delta_{\mu_u,\nu_u}$),
-    so $(T_R^\dagger T_R)_{\mu,\nu}=2^{-6}\delta_{\mu,\nu}$. Since
-    every bond dimension equals $2>0$, the exterior multiplicity relating
-    blocked-region weights to open-region weights is nonzero, yielding
-    blocked-region injectivity. On the brick wall with $w,h\ge 4$ even,
-    Lemma~\ref{thm:peps_honeycomb_cluster_state} verifies the six-site
-    incidence conditions for every even-parity anchor $s$, and
-    $R(s)=\mathcal R(s;3,2)$. Intersecting any face partition with the row
-    $y=0$ splits $w$ sites into disjoint pieces of size $0$ or $3$, forcing
-    $3\mid w$ and hence $6\mid w$; conversely, for $w=6m$ and $h=2n$,
-    Euclidean division $(x,y)\mapsto(\lfloor x/3\rfloor,\lfloor(y-(\lfloor
-        x/3\rfloor\bmod 2))/2\rfloor)$ inverts the cell-site map explicitly.
-    Finally, $\mathcal R(s;2a+3,2b+2)=\bigcup_{i=0}^a\bigcup_{j=0}^b
-        R(s+(2i,2j))$, so Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}
-    gives blocked-region injectivity on every parity-aligned brick.
+    In $T_R^\dagger T_R$ each internal bond gives $\overline{H_{ab}}\,H_{ab}=1/2$ and each site $u$ the
+    crossing-leg factor $\sum_{s\in\{0,1\}}\overline{L_u(\mu_u,s)}\,L_u(\nu_u,s)=\delta_{\mu_u,\nu_u}$, which is
+    (\ref{eq:peps_honeycomb_general_gram}). Blocked-region weights are nonzero multiples of open-region weights.
+
+    (1) follows from Lemma~\ref{thm:peps_honeycomb_cluster_state}. (2) The faces cut the row $y=0$ in $0$ or $3$
+    sites, so $3\mid w$ and $6\mid w$; conversely
+    $(x,y)\mapsto(\lfloor x/3\rfloor,\lfloor(y-(\lfloor x/3\rfloor\bmod 2))/2\rfloor)$ inverts the cell-site map.
+    (3) $\mathcal R(s;2a+3,2b+2)=\bigcup_{i=0}^a\bigcup_{j=0}^bR(s+(2i,2j))$; apply
+    Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
 \begin{definition}[Plaquette-blocked honeycomb PEPS on the quotient triangular torus]
@@ -625,19 +747,10 @@ The brick wall is the honeycomb on tori of even width and height
 
 \begin{proof}\leanok
     \uses{lem:peps_honeycomb_general_partition, thm:fundamentalTheorem_PEPS}
-    Stepping vertically by $(a,b)\mapsto(a,b+1)$ connects every column
-    $(a,\cdot)$ and stepping horizontally by
-    $(a,b)\mapsto(a+1,b+(a\bmod 2))$ advances $a\mapsto a+1$, proving
-    connectivity of $\Gamma_{m,n}$. Decomposing the edges of the brick wall
-    into the $6$ internal bonds of each plaquette $c$ together with the
-    inter-plaquette edges of $\Gamma_{m,n}$ factors the internal bond sums
-    site by site, giving (\ref{eq:peps_honeycomb_plaquette_state_eq}). Each
-    site tensor of $A^{\mathrm{blk}}_{m,n}$ is a reindexing of the
-    open-region contraction of $R(c)$, which is injective by
-    Lemma~\ref{lem:peps_honeycomb_general_partition}, and every bond has
-    dimension $2>0$. Applying Theorem~\ref{thm:fundamentalTheorem_PEPS} to
-    $A^{\mathrm{blk}}_{m,n}$ and $B$ on the connected graph $\Gamma_{m,n}$
-    yields gauge equivalence.
+    The steps $(a,b)\mapsto(a,b+1)$ and $(a,b)\mapsto(a+1,b+(a\bmod 2))$ connect $\Gamma_{m,n}$. Brick-wall edges are
+    internal bonds of plaquettes or edges of $\Gamma_{m,n}$, so the internal sums factor, which is
+    (\ref{eq:peps_honeycomb_plaquette_state_eq}). The site tensors are the open-region contractions of the $R(c)$,
+    injective by Lemma~\ref{lem:peps_honeycomb_general_partition}. Apply Theorem~\ref{thm:fundamentalTheorem_PEPS}.
 \end{proof}
 
 \section{The CZX model}%
@@ -658,14 +771,19 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \leanok
     \uses{def:peps_torus_site_tensor}
     The CZX site tensor is
-    \begin{align}
+    \begin{align*}
         \sum_{i,j,k,l=0}^{1}\ket{ijkl}\bigl((i,j),(j,k),(k,l),(l,i)\bigr|
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}. The CZX PEPS places
     this tensor at every site with the down and left bond pairs reversed
     ($(a,b)\leftrightarrow(b,a)$) so that each bond matches the two corner
-    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}.
+    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}. With a copy tensor for every corner qubit,
+ one site and two by two sites are
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : region, gray, pad=.45 \on (0,0)..(1,1) \\ : dot, black \at (0,0), (0,1), (1,0), (1,1) \\ "$i$" \at (.25,.75) \\ "$j$" \at (.75,.75) \\ "$k$" \at (.75,.25) \\ "$l$" \at (.25,.25) \\ \wire (-1,1), (0,1), (0,2) \\ \wire (2,1), (1,1), (1,2) \\ \wire (2,0), (1,0), (1,-1) \\ \wire (-1,0), (0,0), (0,-1) }
+            \qquad\qquad
+            \graph[gap=.6, dot=.3]{ : region, gray, pad=.3 \on (3*x,3*y)..(3*x+1,3*y+1) \for x=0..1, y=0..1 \\ : dot, black \at (3*x+s,3*y+t) \for x=0..1, y=0..1, s=0..1, t=0..1 \\ \wire (1,1), (3,1), (3,3), (1,3), cycle \\ \wire (-1,0), (0,0), (0,-1) \\ \wire (4,-1), (4,0), (5,0) \\ \wire (-1,4), (0,4), (0,5) \\ \wire (5,4), (4,4), (4,5) \\ \wire (1,-1), (1,0), (3,0), (3,-1) \\ \wire (1,5), (1,4), (3,4), (3,5) \\ \wire (-1,1), (0,1), (0,3), (-1,3) \\ \wire (5,1), (4,1), (4,3), (5,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The CZX PEPS is a product of plaquette GHZ states]%
@@ -744,16 +862,10 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_site_tensor_contraction}
-    In (\ref{eq:peps_torus_site_contraction}) of
-    Lemma~\ref{lem:peps_torus_site_tensor_contraction}, the top and right legs
-    pin $v_v=(i_v,j_v)$ and $h_v=(j_v,k_v)$, while the unreversed down and left
-    legs enforce $(i_{v-(0,1)},j_{v-(0,1)})=(k_v,l_v)$ and
-    $(j_{v-(1,0)},k_{v-(1,0)})=(l_v,i_v)$. Shifting $v$ yields
-    (\ref{eq:peps_czx_literal_coeff}). Combining $j_v=l_{v+(1,0)}$ with
-    $j_{v+(1,-1)}=l_{v+(1,0)}$ and $i_v=k_{v+(0,1)}$ with
-    $k_{v+(0,1)}=i_{v+(1,1)}$ gives the diagonal-step equivalence, and
-    induction on $n\in\mathbb N$ iterates invariance along both diagonal
-    orbits.
+    In (\ref{eq:peps_torus_site_contraction}) the top and right legs give $v_v=(i_v,j_v)$, $h_v=(j_v,k_v)$, the
+    unreversed down and left legs $(i_{v-(0,1)},j_{v-(0,1)})=(k_v,l_v)$,
+    $(j_{v-(1,0)},k_{v-(1,0)})=(l_v,i_v)$. Shift $v$. Then $j_v=l_{v+(1,0)}=j_{v+(1,-1)}$ and
+    $i_v=k_{v+(0,1)}=i_{v+(1,1)}$; iterate.
 \end{proof}
 
 \begin{lemma}[Counterexample to the literal equal-label CZX contraction]%
@@ -777,16 +889,14 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     equal-label CZX PEPS of Definitions~\ref{def:peps_czx_tensor} and
     \ref{def:peps_czx_literal_printed}. For all $w,h\ge 3$,
     \begin{align}
-        \Coeff(A_{w,h})(\sigma_0)
-         & =\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_0)=1,
-        \notag                                          \\
-        \Coeff(A_{w,h})(\sigma_{\square})
-         & =1,
-        \notag                                          \\
-        \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})
-         & =0,
-        \label{eq:peps_czx_literal_sep}
-    \end{align}
+     \Coeff(A_{w,h})(\sigma_0)
+      & =\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_0)=1, &
+     \Coeff(A_{w,h})(\sigma_{\square})
+      & =1, &
+     \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})
+      & =0,
+     \label{eq:peps_czx_literal_sep}
+ \end{align}
     so $\Coeff(A^{\mathrm{lit}}_{w,h})\neq c\,\Coeff(A_{w,h})$ for every
     $c\in\C$ (in particular $\Coeff(A^{\mathrm{lit}}_{w,h})\neq\Coeff(A_{w,h})$).
     On every square torus with $n\ge 3$,
@@ -799,24 +909,12 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
 
 \begin{proof}\leanok
     \uses{thm:peps_czx_plaquette_product,lem:peps_czx_literal_contraction}
-    On $\sigma_0$, every corner qubit is $0$, so
-    (\ref{eq:peps_czx_plaquette_coeff}) of
-    Lemma~\ref{thm:peps_czx_plaquette_product} and
-    (\ref{eq:peps_czx_literal_coeff}) of
-    Lemma~\ref{lem:peps_czx_literal_contraction} both evaluate to $1$. On
-    $\sigma_{\square}$, the four qubits around every plaquette agree (all $1$
-    at $(0,0)$ and all $0$ elsewhere), giving
-    $\Coeff(A_{w,h})(\sigma_{\square})=1$, whereas at $v=(0,0)$ one has
-    $j_{(0,0)}=1\neq 0=l_{(0,1)}$ (as $0\neq 1$ in $\Z_w$), so
-    (\ref{eq:peps_czx_literal_coeff}) vanishes. If
-    $\Coeff(A^{\mathrm{lit}}_{w,h})=c\,\Coeff(A_{w,h})$, evaluating at
-    $\sigma_0$ gives $c=1$, contradicting (\ref{eq:peps_czx_literal_sep}) at
-    $\sigma_{\square}$. For $\sigma_{\mathrm{diag}}$ on the $n\times n$ torus,
-    $(x+1)+y=1\iff x+(y+1)=1\iff x+y=0$ yields
-    $\Coeff(A^{\mathrm{lit}}_{n,n})(\sigma_{\mathrm{diag}})=1$, while
-    $j_{(0,0)}=1\neq 0=i_{(1,0)}$ yields
-    $\Coeff(A_{n,n})(\sigma_{\mathrm{diag}})=0$. Specializing to $w=h=n=3$
-    gives the $3\times 3$ assertions.
+    On $\sigma_0$ all qubits are $0$, and (\ref{eq:peps_czx_plaquette_coeff}) and (\ref{eq:peps_czx_literal_coeff})
+    give $1$. On $\sigma_{\square}$ the qubits agree around plaquettes, so
+    $\Coeff(A_{w,h})(\sigma_{\square})=1$, but $j_{(0,0)}=1\neq 0=l_{(0,1)}$, so
+    $\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})=0$. A scalar $c$ would be $1$ by $\sigma_0$. On
+    $\sigma_{\mathrm{diag}}$ use $(x+1)+y=1\iff x+(y+1)=1\iff x+y=0$ for $A^{\mathrm{lit}}_{n,n}$ and
+    $j_{(0,0)}=1\neq 0=i_{(1,0)}$ for $A_{n,n}$.
 \end{proof}
 
 \begin{definition}[CZX on-site symmetry]%
@@ -852,12 +950,10 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
 
 \begin{proof}\leanok
     \uses{thm:peps_czx_plaquette_product}
-    Bitwise negation preserves (\ref{eq:peps_czx_plaquette_coeff}). On any
-    configuration with plaquette values $P_v=j_v=i_{v+(1,0)}=k_{v+(0,1)}=l_{v+(1,1)}$,
-    the phase exponent at $v$ is
-    $e_v=P_{v-(1,0)}P_v+P_vP_{v-(0,1)}+P_{v-(0,1)}P_{v-(1,1)}+P_{v-(1,1)}P_{v-(1,0)}$;
-    shifting $v$ pairs the third and fourth sums with the first and second, so
-    $\sum_v e_v\equiv 0\pmod 2$.
+    Negation preserves (\ref{eq:peps_czx_plaquette_coeff}). With the plaquette values
+    $P_v=j_v=i_{v+(1,0)}=k_{v+(0,1)}=l_{v+(1,1)}$ the phase exponent at $v$ is
+    $e_v=P_{v-(1,0)}P_v+P_vP_{v-(0,1)}+P_{v-(0,1)}P_{v-(1,1)}+P_{v-(1,1)}P_{v-(1,0)}$. Shifting $v$ pairs the last
+    two sums with the first two, so $\sum_v e_v\equiv 0\pmod 2$.
 \end{proof}
 
 \begin{definition}[CZX leg operator]%
@@ -878,11 +974,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \uses{def:peps_czx_on_site,def:peps_czx_leg_operator}
     For the CZX site tensor $A^s_{trbl}$
     \cite[Section~III.B, ``Non-injective PEPS: SPT phases'']{Cirac2021Matrix},
-    \begin{align}
-        \sum_s(U_{CZX})_{s's}\,A^s_{trbl}
-         & =\sum_{t',r',b',l'}A^{s'}_{t'r'b'l'}\,V_{t't}V_{r'r}V_{b'b}V_{l'l}.
-        \label{eq:peps_czx_pull_through}
-    \end{align}
+    \begin{tnmath}
+     \[ \tn[lattice, gap=1.6]{ A : up=s', back=t, right=r, front=b, left=l \\ U_{CZX} : matrix, orange \at A.up } = \tn[lattice]{ & V : back=t & \\ V : left=l & A : up=s' & V : right=r \\ & V : front=b & }\,. \]
+ \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -897,10 +991,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \uses{def:peps_czx_tensor}
     For $N>0$, the boundary embedding $\iota:(\C^2)^{\otimes N}\to(\C^4)^{\otimes N}$
     is defined on $c\in\{0,1\}^N$ (indices modulo $N$) by
-    \begin{align}
+    \begin{align*}
         \iota\ket{c} & =\ket{(c_0,c_1),(c_1,c_2),\dots,(c_{N-1},c_0)}.
-        \label{eq:peps_czx_boundary_embedding}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The boundary action is the CZX matrix product unitary]%
@@ -916,12 +1009,11 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     (Lemma~\ref{thm:asymex_czx_kernel}), $\iota$ and $V$
     (Definitions~\ref{def:peps_czx_leg_operator}--\ref{def:peps_czx_boundary_embedding})
     satisfy
-    \begin{align}
+    \begin{align*}
         \iota^\dagger\iota               & = \Id,                            &
         V^{\otimes N}\iota               & = \iota\,U_N = (-1)^N\iota\,O(A), &
         \iota^\dagger V^{\otimes N}\iota & = U_N
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The CZX MPU'']{Cirac2021Matrix},
     \cite{ChenLiuWen2011CZX}, where $O(A)$ is the review operator of
     Definition~\ref{def:asymex_czx_review_tensor} (see
@@ -939,10 +1031,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     Lemma~\ref{thm:asymex_czx_review_kernel}.
 \end{proof}
 
-The boundary MPU 3-cocycle anomaly is formalized in
+The anomaly 3-cocycle of the boundary MPU is the subject of
 Theorem~\ref{thm:mpug_anomaly_three_cocycle}, Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, and Lemma~\ref{thm:asymex_czx_decorated_anomaly_class};
-the physical boundary action of the CZX PEPS is connected to it in
-Section~\ref{sec:czx_boundary_anomaly}.
+Section~\ref{sec:czx_boundary_anomaly} relates it to the physical boundary action of the CZX PEPS.
 
 \input{chapter/ch24_peps_czx_rectangle_boundary}
 \input{chapter/ch24_peps_czx_wrapping_rectangle}
@@ -956,6 +1047,15 @@ the four spin-$\tfrac12$ at each site onto their symmetric subspace
 \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}. For
 $s=(s_0,s_1,s_2,s_3)\in\{0,1\}^4$, write $|s|=\sum_{j=0}^3 s_j$ and let
 $P_{\pi}$ permute the four factors by $\pi\in S_4$.
+
+\begin{tntensors}
+    \tndeclare{A,P}{peps, gray}
+    \tndeclare{\Pi_{\mathrm{sym}}}{peps, gray, pad=.1}
+    \tndefine{\copyfive}{: peps, dot, black, label=none}
+    \tndeclare{M,Y}{matrix, green}
+    \tndeclare{U}{matrix, orange}
+    \tndeclare{V,\bar U,Z_{\mathrm{virt}}}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[Symmetric projector on four spin-$\tfrac12$]%
     \label{def:peps_aklt_sym_projector}
@@ -1005,6 +1105,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     square lattice is $A=\Pi_{\mathrm{sym}}L$, with physical index
     $s\in\{0,1\}^4$ and virtual indices ordered top, right, down, left
     \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+    \begin{tnmath}
+        \[ A = \tn[lattice]{ Y & \Pi_{\mathrm{sym}} : up[heavy] \\ & Y } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Entries and physical span of the AKLT tensor]%
@@ -1016,12 +1119,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \leanok
     \uses{def:peps_aklt_tensor,lem:peps_aklt_sym_projector}
     The AKLT tensor (Definition~\ref{def:peps_aklt_tensor}) has entries
-    \begin{align}
+    \begin{align*}
         A^{s}_{\alpha\beta\gamma\delta}=
         \frac{(-1)^{\gamma+\delta}}{\binom{4}{k}}\,\delta_{|s|,k},\qquad
         k=\alpha+\beta+(1-\gamma)+(1-\delta),
-        \notag
-    \end{align}
+    \end{align*}
     and $\spn\{s\mapsto A^s_{\alpha\beta\gamma\delta}\}_{\alpha,\beta,\gamma,\delta}
         =\operatorname{im}\Pi_{\mathrm{sym}}$.
 \end{lemma}
@@ -1041,10 +1143,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \uses{def:peps_aklt_tensor,lem:peps_aklt_sym_projector}
     For every $U\in\MN{2}$ and $V=(\operatorname{adj}U)^T$ (with $V=\bar U$ when
     $U\in SU(2)$),
-    \begin{align}
-        U^{\otimes 4}A=A\,(U\otimes U\otimes V\otimes V).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ U^{\otimes 4}A = \tn[lattice]{ & U & \\ V & A : up[heavy] & U \\ & V & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1061,15 +1162,13 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \leanok
     \uses{def:peps_aklt_tensor,lem:peps_torus_site_tensor_contraction}
     For $w,h\ge 3$, the AKLT PEPS (Definition~\ref{def:peps_aklt_tensor}) has
-    coefficient
-    \begin{align}
-        \Coeff(\sigma)=\sum_{\tau:V\to\{0,1\}^4}\prod_{v}(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}
-        \prod_{v}Y_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,Y_{\tau_{v+(0,1),2},\,\tau_{v,0}},
-        \notag
-    \end{align}
-    representing $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
-    $\ket{01}-\ket{10}$ on every edge
-    \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+    coefficient $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
+ $\ket{01}-\ket{10}$ on every edge
+ \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}, where the first index of each $Y$ is the one at the site to
+ the right or above:
+    \begin{tnmath}
+        \[ \Coeff = \tn[lattice, periodic=xy, gap=2]{ \Pi_{\mathrm{sym}} : up[heavy] \for x=1..3, y=1..3 \\ Y \at (x+.5,y) \for x=1..3, y=1..3 \\ Y \at (x,y+.5) \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1079,7 +1178,7 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $A=\Pi_{\mathrm{sym}}L$ over $\tau_v\in\{0,1\}^4$ pins $v_v=\tau_{v,0}$ and
     $h_v=\tau_{v,1}$, leaving
     $Y_{\tau_{v,2},\tau_{v-(0,1),0}}Y_{\tau_{v,3},\tau_{v-(1,0),1}}$; shifting
-    $v$ gives the result.
+    $v$ gives $\prod_vY_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,Y_{\tau_{v+(0,1),2},\,\tau_{v,0}}$.
 \end{proof}
 
 \begin{definition}[Spin-2 isometry and compressed AKLT PEPS]%
@@ -1139,37 +1238,24 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \end{align}
     where $k=\alpha+\beta+(1-\gamma)+(1-\delta)$. On any $w\times h$ torus with
     $w,h\ge 2$, the sitewise operator $V^{\otimes |V_{\mathrm{tor}}|}$ is an isometry satisfying
-    \begin{align}
-        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|} & =\Id,
-        \notag                                                                                                       \\
-        V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}          & =\ket{\Psi_{\mathrm{AKLT}}},
-        \notag                                                                                                       \\
+    \begin{align*}
+        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|} & =\Id,                                                                                                       \\
+        V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}          & =\ket{\Psi_{\mathrm{AKLT}}},                                                                                                       \\
         (V^{\otimes |V_{\mathrm{tor}}|})^\dagger\ket{\Psi_{\mathrm{AKLT}}}      & =\ket{\Psi_{\mathrm{AKLT}}^{(2)}},
-        \notag
-    \end{align}
+    \end{align*}
     and therefore preserves inner products and squared norms identically between
     $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ and $\ket{\Psi_{\mathrm{AKLT}}}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_aklt_spin2_tensor,lem:peps_aklt_sym_projector,lem:peps_aklt_entries,lem:peps_torus_site_tensor_contraction}
-    Because $|\{s\in\{0,1\}^4:|s|=m\}|=\binom{4}{m}$, direct summation in
-    (\ref{eq:peps_aklt_spin2_V}) yields $V^\dagger V=\Id_5$ and
+    There are $\binom{4}{m}$ strings of weight $m$, so $V^\dagger V=\Id_5$ and
     $(VV^\dagger)_{s,t}=\binom{4}{|t|}^{-1}\delta_{|s|,|t|}=(\Pi_{\mathrm{sym}})_{s,t}$
-    by Lemma~\ref{lem:peps_aklt_sym_projector}, which in turn gives
-    $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger V V^\dagger=V^\dagger$. Evaluating
-    $A^{(2)}=V^\dagger L$ against the entry formula for $L$ in
-    Lemma~\ref{lem:peps_aklt_entries} yields the closed-form entries of $A^{(2)}$.
-    Factoring the sitewise sum over vertices gives
-    $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|}=\Id$ and hence inner-product
-    preservation. Expanding $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ by
-    Lemma~\ref{lem:peps_torus_site_tensor_contraction}, exchanging the edge and
-    physical sums, and contracting $V A^{(2)}=V V^\dagger \Pi_{\mathrm{sym}} L=\Pi_{\mathrm{sym}}^2 L=A$
-    at every site via (\ref{eq:peps_aklt_VVdag}) and
-    Lemma~\ref{lem:peps_aklt_sym_projector} gives
-    $V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=\ket{\Psi_{\mathrm{AKLT}}}$;
-    multiplying on the left by $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ and applying
-    inner-product preservation establishes the remaining equalities.
+    (Lemma~\ref{lem:peps_aklt_sym_projector}); hence $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger$. For the entries of
+    $A^{(2)}=V^\dagger L$ use Lemma~\ref{lem:peps_aklt_entries}. On the torus expand by
+    Lemma~\ref{lem:peps_torus_site_tensor_contraction}, with
+    $V A^{(2)}=V V^\dagger \Pi_{\mathrm{sym}} L=\Pi_{\mathrm{sym}}^2 L=A$ at every site. The product of isometries
+    gives the rest.
 \end{proof}
 
 \begin{definition}[Spin-2 representation of $SU(2)$ and generators]%
@@ -1188,18 +1274,13 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     For $X\in\MN{2}$, let
     $\Sigma(X)=\sum_{k=0}^{3}\Id_2^{\otimes k}\otimes X\otimes\Id_2^{\otimes(3-k)}$
     and $S(X)=V^\dagger \Sigma(X) V$, and define the spin-2 generators
-    \begin{align}
-        S_z & =S\Bigl(\tfrac12\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_+ & =S\Bigl(\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_- & =S\Bigl(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_x & =\tfrac12(S_++S_-),
-        \notag                                                                                  \\
+    \begin{align*}
+        S_z & =S\Bigl(\tfrac12\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_+ & =S\Bigl(\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_- & =S\Bigl(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_x & =\tfrac12(S_++S_-),                                                                                  \\
         S_y & =-\tfrac{i}{2}(S_+-S_-).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Irreducible spin-2 representation and intertwining of $A^{(2)}$]%
@@ -1224,10 +1305,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $D^{(2)}(UW)=D^{(2)}(U)D^{(2)}(W)$ and $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$
     for all $U,W\in\MN{2}$, giving a unitary group homomorphism
     $D^{(2)}:SU(2)\to U(5)$ that intertwines $A^{(2)}$:
-    \begin{align}
+    \begin{align*}
         D^{(2)}(U)A^{(2)} & =A^{(2)}(U\otimes U\otimes\bar U\otimes\bar U)
-        \notag
-    \end{align}
+    \end{align*}
     for every $U\in SU(2)$. On diagonal matrices and on the maximal torus
     $u(\theta)$ ($\theta\in\R$),
     \begin{align}
@@ -1241,71 +1321,41 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     The spin-2 generators satisfy $S_z=\operatorname{diag}(2,1,0,-1,-2)$,
     $(S_+)_{m,n}=\sqrt{(m+1)(4-m)}\,\delta_{m+1,n}$, $S_-=S_+^\dagger$, and the
     $\mathfrak{su}(2)$ commutation and Casimir identities
-    \begin{align}
-        [S_z,S_+]         & =S_+,
-        \notag                                   \\
-        [S_z,S_-]         & =-S_-,
-        \notag                                   \\
-        [S_+,S_-]         & =2S_z,
-        \notag                                   \\
+    \begin{align*}
+        [S_z,S_+]         & =S_+,                                   \\
+        [S_z,S_-]         & =-S_-,                                   \\
+        [S_+,S_-]         & =2S_z,                                   \\
         S_x^2+S_y^2+S_z^2 & =6\Id_5=2(2+1)\Id_5.
-        \notag
-    \end{align}
+    \end{align*}
     Finally, $D^{(2)}$ is irreducible: every nonzero $SU(2)$-invariant subspace
     $W\subseteq\C^5$ equals $\C^5$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:peps_aklt_spin2_rep,lem:peps_aklt_spin2_isometry,lem:peps_aklt_sym_projector,thm:peps_aklt_su2}
-    Using $V^\dagger=V^\dagger\Pi_{\mathrm{sym}}$ and
-    $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
-    together with $\Pi_{\mathrm{sym}}U^{\otimes 4}=U^{\otimes 4}\Pi_{\mathrm{sym}}$
-    (Lemma~\ref{lem:peps_aklt_sym_projector}),
-    \begin{align}
+    $V$ identifies $\C^5$ with the symmetric subspace, where $U^{\otimes4}$ acts. By
+    Lemmas~\ref{lem:peps_aklt_spin2_isometry} and~\ref{lem:peps_aklt_sym_projector}
+    \begin{align*}
         D^{(2)}(UW)
         =V^\dagger\Pi_{\mathrm{sym}}U^{\otimes 4}W^{\otimes 4}V
         =V^\dagger U^{\otimes 4}VV^\dagger W^{\otimes 4}V
         =D^{(2)}(U)D^{(2)}(W).
-        \notag
-    \end{align}
-    Taking conjugate transposes gives $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$,
-    so $D^{(2)}$ restricts to a homomorphism $SU(2)\to U(5)$. Inserting
-    $VV^\dagger=\Pi_{\mathrm{sym}}$, $\Pi_{\mathrm{sym}}^2=\Pi_{\mathrm{sym}}$,
-    and Lemma~\ref{thm:peps_aklt_su2} yields the intertwining identity for
-    $A^{(2)}$.
+    \end{align*}
+    Lemma~\ref{thm:peps_aklt_su2} gives the intertwining. As
+    $V^\dagger\operatorname{diag}(s\mapsto g(|s|))V=\operatorname{diag}(g)$, the eigenvalues $a^{4-|s|}b^{|s|}$ of
+    $\operatorname{diag}(a,b)^{\otimes 4}$ and $2-|s|$ of $\Sigma(\tfrac12\operatorname{diag}(1,-1))$ give
+    (\ref{eq:peps_aklt_diag}) and $S_z$. Counting flips from $0$ to $1$ gives $S_+$, and direct evaluation the
+    other identities.
 
-    For any function $g:\{0,\ldots,4\}\to\C$,
-    $V^\dagger\operatorname{diag}(s\mapsto g(|s|))V=\operatorname{diag}(g)$ by
-    $V^\dagger V=\Id_5$. Since $\operatorname{diag}(a,b)^{\otimes 4}$ acts on
-    $\ket{s}$ by $a^{4-|s|}b^{|s|}$ and
-    $\Sigma(\tfrac12\operatorname{diag}(1,-1))$ acts by $2-|s|$, this gives
-    (\ref{eq:peps_aklt_diag}), the maximal-torus weights, and
-    $S_z=\operatorname{diag}(2,1,0,-1,-2)$. Counting single-bit flips from $0$ to
-    $1$ across weight classes gives $(S_+)_{m,n}=\sqrt{(m+1)(4-m)}\,\delta_{m+1,n}$
-    and $S_-=S_+^\dagger$; direct evaluation then establishes $[S_z,S_\pm]=\pm S_\pm$,
-    $[S_+,S_-]=2S_z$, and
-    $S_x^2+S_y^2+S_z^2=\tfrac12(S_+S_-+S_-S_+)+S_z^2=6\Id_5$.
-
-    To prove irreducibility, let $W\subseteq\C^5$ be a nonzero $SU(2)$-invariant
-    subspace and take $U_d=\operatorname{diag}(z,\bar z)\in SU(2)$ with
-    $z=\tfrac35+\tfrac45 i$. By (\ref{eq:peps_aklt_diag}), $D^{(2)}(U_d)$ is
-    diagonal with five pairwise distinct eigenvalues
-    $\lambda_m=z^{4-m}\bar z^m$. For any $w\in W$ with $w_{m_0}\neq 0$, applying
-    the Lagrange polynomial $\prod_{j\neq m_0}(D^{(2)}(U_d)-\lambda_j\Id_5)$
-    isolates the standard basis vector $e_{m_0}\in W$. For any $U\in\MN{2}$ with
-    $U_{0,0}\neq 0$ and $U_{0,1}\neq 0$, direct summation over weight $m$ gives
+    Let $W\ne0$ be invariant. With $z=\tfrac35+\tfrac45 i$, $D^{(2)}(\operatorname{diag}(z,\bar z))$ has distinct
+    eigenvalues $z^{4-m}\bar z^m$, so some $e_{m_0}$ lies in $W$. If $U_{0,0},U_{0,1}\neq0$,
     \begin{align}
         D^{(2)}(U)_{0,m}=\binom{4}{m}^{1/2}U_{0,1}^m U_{0,0}^{4-m}\neq 0.
         \label{eq:peps_aklt_row0}
     \end{align}
-    Taking the orthogonal matrix
-    $U_x=\tfrac15\left(\begin{smallmatrix}3&-4\\4&3\end{smallmatrix}\right)\in SU(2)$,
-    starting from a nonzero $v\in W$ yields some $e_{m_0}\in W$; then
-    $(D^{(2)}(U_x)e_{m_0})_0=D^{(2)}(U_x)_{0,m_0}\neq 0$ by
-    (\ref{eq:peps_aklt_row0}), which implies $e_0\in W$. Applying
-    (\ref{eq:peps_aklt_row0}) to $U_x^\dagger$ shows
-    $D^{(2)}(U_x)_{m,0}=\overline{D^{(2)}(U_x^\dagger)_{0,m}}\neq 0$ for every
-    $m$, so $e_m\in W$ for all $m\in\{0,\ldots,4\}$ and hence $W=\C^5$.
+    For $U_x=\tfrac15\left(\begin{smallmatrix}3&-4\\4&3\end{smallmatrix}\right)$ this gives
+    $(D^{(2)}(U_x)e_{m_0})_0\neq0$, so $e_0\in W$, and
+    $D^{(2)}(U_x)_{m,0}=\overline{D^{(2)}(U_x^\dagger)_{0,m}}\neq0$, so $e_m\in W$ for all $m$.
 \end{proof}
 
 \begin{definition}[Eight-qubit symmetric projector, spin-4 bond projector, and AKLT torus Hamiltonian]%
@@ -1331,11 +1381,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $P_{S=4}^{(u,v)}$ acting as $P_{S=4}$ on $(u,v)$ and as the identity on all
     other sites, and define the AKLT torus parent Hamiltonian
     \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}
-    \begin{align}
+    \begin{align*}
         H_{\mathrm{AKLT}} & =
         \sum_{u}\bigl(P_{S=4}^{(u,u+(1,0))}+P_{S=4}^{(u,u+(0,1))}\bigr).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Properties of the two-site spin-4 projector]%
@@ -1347,7 +1396,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         TNLean.PEPS.kronecker_mul_symProjectorEight,
         TNLean.PEPS.symProjectorEight_mul_kronecker,
         TNLean.PEPS.symProjectorEight_mul_legKronecker,
-        TNLean.PEPS.spinFourProjector_mul_isometryConjTranspose,
         TNLean.PEPS.spinFourProjector_conjTranspose,
         TNLean.PEPS.spinFourProjector_mul_self,
         TNLean.PEPS.spinFourProjector_posSemidef,
@@ -1364,9 +1412,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     Consequently, $P_{S=4}$ is a Hermitian positive semidefinite projection
     satisfying
     \begin{align}
-        P_{S=4}(V^\dagger\otimes V^\dagger)   & =
-        (V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)},
-        \label{eq:peps_aklt_p4_intertwine}                             \\
         \dim\operatorname{im}P_{S=4}          & =\tr P_{S=4}=9=2(4)+1,
         \notag                                                         \\
         (D^{(2)}(U)\otimes D^{(2)}(U))P_{S=4} & =
@@ -1378,34 +1423,132 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
 
 \begin{proof}\leanok
     \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_rep,lem:peps_aklt_spin2_isometry,lem:peps_aklt_sym_projector}
-    With the weight-class isometry $(W_8)_{p,k}=\binom{8}{k}^{-1/2}\delta_{|p|,k}$
-    and $|\{p:|p|=k\}|=\binom{8}{k}$, (\ref{eq:peps_aklt_sym8}) factors as
-    $\Pi_{\mathrm{sym}}^{(8)}=W_8 W_8^\dagger$ with $W_8^\dagger W_8=\Id_9$,
-    yielding Hermiticity, idempotency, and $\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
-    Because each row of $\Pi_{\mathrm{sym}}$ sums to $1$
-    (Lemma~\ref{lem:peps_aklt_sym_projector}),
-    $(\Pi_{\mathrm{sym}}\otimes\Pi_{\mathrm{sym}})\Pi_{\mathrm{sym}}^{(8)}=\Pi_{\mathrm{sym}}^{(8)}$,
-    and taking conjugate transposes gives right absorption. For any $U\in\MN{2}$
-    and $q=(q_1,q_2)$, the generating polynomial
-    \begin{align}
+    With $(W_8)_{p,k}=\binom{8}{k}^{-1/2}\delta_{|p|,k}$, $\Pi_{\mathrm{sym}}^{(8)}=W_8 W_8^\dagger$ and
+    $W_8^\dagger W_8=\Id_9$. Rows of $\Pi_{\mathrm{sym}}$ sum to $1$ (Lemma~\ref{lem:peps_aklt_sym_projector}), which
+    gives absorption. The polynomial
+    \begin{align*}
         \sum_{r}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}X^{|r|}=
         (U_{1,0}+U_{1,1}X)^{|q|}(U_{0,0}+U_{0,1}X)^{8-|q|}
+    \end{align*}
+    depends only on $|q|$, so $\sum_{|r|=l}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}$ does; for $U$ and $U^T$ this
+    gives the commutation.
+
+    By absorption and $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry}) $P_{S=4}$ is a
+    projection of trace $9$ and commutes with
+    $D^{(2)}(U)\otimes D^{(2)}(U)=(V\otimes V)^\dagger(U^{\otimes 4}\otimes U^{\otimes 4})(V\otimes V)$.
+\end{proof}
+
+\begin{definition}[Valence-bond ground space of a graph]%
+    \label{def:peps_vb_ground_space}
+    \lean{TNLean.PEPS.ValenceBond.topSpinProjector,
+        TNLean.PEPS.ValenceBond.topSpinVector,
+        TNLean.PEPS.ValenceBond.bondProjector,
+        TNLean.PEPS.ValenceBond.groundSpace,
+        TNLean.PEPS.ValenceBond.polynomial,
+        TNLean.PEPS.ValenceBond.edgeProduct}
+    \leanok
+    Let $G$ be a finite simple graph and put a spin $n_v/2$, with basis
+    $\ket0,\dots,\ket{n_v}$, at every vertex $v$. For $u\ne v$ let $P_{uv}$ be the
+    projector onto the highest total spin $(n_u+n_v)/2$ of $u$ and $v$, whose range
+    is spanned by the weight vectors
+    \begin{align}
+        w_k=\sum_{i+j=k}\sqrt{\tbinom{n_u}{i}\tbinom{n_v}{j}}\,\ket{i,j},
+        \qquad 0\le k\le n_u+n_v,
         \notag
     \end{align}
-    depends on $q$ only through $|q|$; hence the weight-class sum
-    $\sum_{|r|=l}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}$ is constant across
-    $|q|=k$. Applying this to both $U$ and $U^T$ equates the $(p,q)$ entries of
-    $\Pi_{\mathrm{sym}}^{(8)}(U^{\otimes 4}\otimes U^{\otimes 4})$ and
-    $(U^{\otimes 4}\otimes U^{\otimes 4})\Pi_{\mathrm{sym}}^{(8)}$.
+    namely $P_{uv}=\sum_k\binom{n_u+n_v}{k}^{-1}\ket{w_k}\bra{w_k}$.
+    The ground space is $\bigcap_{uv\in E(G)}\ker P_{uv}$. The polynomial of a
+    vector $\psi$ and the edge product of $G$ are
+    \begin{align}
+        f_\psi=\sum_\sigma\psi(\sigma)
+        \prod_v\sqrt{\tbinom{n_v}{\sigma_v}}\,X_v^{\sigma_v},
+        \qquad
+        \Delta_G=\prod_{uv\in E(G),\,u<v}(X_u-X_v).
+        \notag
+    \end{align}
+\end{definition}
 
-    Inserting $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
-    together with the absorption identities yields (\ref{eq:peps_aklt_p4_intertwine}),
-    Hermiticity, idempotency $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
-    $P_{S=4}=P_{S=4}^\dagger P_{S=4}$), and
-    $\dim\operatorname{im}P_{S=4}=\tr P_{S=4}=\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
-    Finally, writing $D^{(2)}(U)\otimes D^{(2)}(U)=(V\otimes V)^\dagger(U^{\otimes 4}\otimes U^{\otimes 4})(V\otimes V)$
-    and commuting $U^{\otimes 4}\otimes U^{\otimes 4}$ past $\Pi_{\mathrm{sym}}^{(8)}$
-    establishes $SU(2)$-invariance.
+\begin{lemma}[The highest-spin projector]%
+    \label{lem:peps_vb_projector}
+    \lean{TNLean.PEPS.ValenceBond.topSpinVector_dotProduct_self,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_apply,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_topSpinVector,
+        TNLean.PEPS.ValenceBond.topSpinProjector_isHermitian,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mul_self,
+        TNLean.PEPS.ValenceBond.range_topSpinProjector}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    The weight vectors satisfy $\|w_k\|^2=\binom{n_u+n_v}{k}$, and $P_{uv}$ is the
+    orthogonal projector onto their span.
+\end{lemma}
+\begin{proof}\leanok
+    The norm is Vandermonde's identity $\sum_{i+j=k}\binom{n_u}{i}\binom{n_v}{j}=\binom{n_u+n_v}{k}$. The $w_k$ have
+    disjoint supports, so $P_{uv}w_k=w_k$.
+\end{proof}
+
+\begin{lemma}[One edge]%
+    \label{lem:peps_vb_bond}
+    \lean{TNLean.PEPS.ValenceBond.polynomial_injective,
+        TNLean.PEPS.ValenceBond.mem_range_polynomial_iff,
+        TNLean.PEPS.ValenceBond.bondProjector_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    The map $\psi\mapsto f_\psi$ is a linear isomorphism onto the polynomials of
+    degree at most $n_v$ in $X_v$ for every $v$. For $u\ne v$, $P_{uv}\psi=0$ if and
+    only if $X_u-X_v$ divides $f_\psi$.
+\end{lemma}
+\begin{proof}\leanok
+    Binomial coefficients are nonzero. At $X_u=X_v$, for fixed other labels, the coefficients of $f_\psi$ are nonzero
+    multiples of $\sum_{i+j=k}\sqrt{\binom{n_u}{i}\binom{n_v}{j}}\,\psi(i,j,\dots)$, which all vanish iff
+    $P_{uv}\psi=0$. And $f_\psi=0$ at $X_u=X_v$ iff $X_u-X_v$ divides it.
+\end{proof}
+
+\begin{theorem}[Valence-bond ground space]%
+    \label{thm:peps_vb_ground_space}
+    \lean{TNLean.PEPS.ValenceBond.mem_groundSpace_iff,
+        TNLean.PEPS.ValenceBond.map_polynomial_groundSpace,
+        TNLean.PEPS.ValenceBond.finrank_groundSpace,
+        TNLean.PEPS.ValenceBond.groundSpace_eq_bot,
+        TNLean.PEPS.ValenceBond.finrank_groundSpace_eq_one}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    A vector $\psi$ is in the ground space if and only if $\Delta_G$ divides
+    $f_\psi$. If $n_v\ge\deg v$ for every $v$, the ground space has dimension
+    \begin{align}
+        \prod_v(n_v-\deg v+1),
+        \notag
+    \end{align}
+    and in particular dimension $1$ if $n_v=\deg v$ for every $v$. If
+    $n_v<\deg v$ for some $v$, the ground space is zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_vb_bond}
+    By Lemma~\ref{lem:peps_vb_bond} $\psi$ is a ground vector iff every factor of $\Delta_G$ divides $f_\psi$. Then
+    $\Delta_G$ does: if $f_\psi=g\prod_{e\in S}(X_a-X_b)$ and $uv\notin S$, no factor in $S$ vanishes at $X_u=X_v$, so
+    $X_u-X_v$ divides $g$. As $\Delta_G$ has degree $\deg v$ in $X_v$, the $g$ are the polynomials of degree at most
+    $n_v-\deg v$ in every $X_v$.
+\end{proof}
+
+\begin{lemma}[The polynomial of the AKLT PEPS]%
+    \label{lem:peps_aklt_spin2_polynomial}
+    \lean{TNLean.PEPS.spinFourProjector_eq_topSpinProjector,
+        TNLean.PEPS.akltBondProjector_eq_bondProjector,
+        TNLean.PEPS.polynomial_akltSpin2PEPS}
+    \leanok
+    \uses{def:peps_vb_ground_space,def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_tensor}
+    With $n_v=4$ at every site, $P_{S=4}^{(u,v)}=P_{uv}$. For $w,h\ge3$ the
+    polynomial of $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ is
+    \begin{align}
+        \prod_v\bigl(X_{v+(1,0)}-X_v\bigr)\bigl(X_{v+(0,1)}-X_v\bigr).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_aklt_state,lem:peps_aklt_spin2_isometry}
+    As $\sum_sV_{s,m}=\sqrt{\binom4m}$, $P_{S=4}^{(u,v)}=P_{uv}$. Apply $V^\dagger$ at every site of
+    Lemma~\ref{thm:peps_aklt_state} and sum over leg labels $\tau$. As
+    $\sum_m\sqrt{\binom4m}\,V^\dagger_{m,s}X^m=X^{|s|}$, the terms are $\prod_vX_v^{|\tau_v|}$ times singlet entries,
+    which factorizes over the bonds; the bond from $u$ to $v$ gives $X_v-X_u$.
 \end{proof}
 
 \begin{theorem}[Frustration-free ground state of the AKLT torus parent Hamiltonian]%
@@ -1440,61 +1583,59 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \end{align}
     and is annihilated by every nearest-neighbour bond term and by the parent
     Hamiltonian:
-    \begin{align}
-        P_{S=4}^{(u,u+(1,0))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
-        \notag                                                      \\
-        P_{S=4}^{(u,u+(0,1))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
-        \notag                                                      \\
+    \begin{align*}
+        P_{S=4}^{(u,u+(1,0))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,                                                      \\
+        P_{S=4}^{(u,u+(0,1))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,                                                      \\
         H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}     & =0
-        \notag
-    \end{align}
+    \end{align*}
     for every site $u$ \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}.
-    Uniqueness of the zero-energy ground state on the torus is not claimed here.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:peps_aklt_parent_hamiltonian,lem:peps_aklt_spin2_isometry,lem:peps_aklt_spin4_projector,thm:peps_aklt_state}
-    For $u\neq v$, the matrix identities of Lemma~\ref{lem:peps_aklt_spin4_projector}
-    lift sitewise to $P_{S=4}^{(u,v)}$, making each bond term and hence
-    $H_{\mathrm{AKLT}}$ Hermitian and positive semidefinite. For any vector $\psi$,
-    \begin{align}
+    \uses{def:peps_aklt_parent_hamiltonian,lem:peps_aklt_spin2_isometry,lem:peps_aklt_spin4_projector,thm:peps_aklt_state,lem:peps_aklt_spin2_polynomial,lem:peps_vb_bond}
+    By Lemma~\ref{lem:peps_aklt_spin4_projector} the bond terms are projections, so
+    \begin{align*}
         \operatorname{Re}\braket{\psi}{H_{\mathrm{AKLT}}\psi}=
         \sum_{u}\Bigl(\|P_{S=4}^{(u,u+(1,0))}\psi\|^2
         +\|P_{S=4}^{(u,u+(0,1))}\psi\|^2\Bigr),
+    \end{align*}
+    which gives the kernel. For $w,h\ge 3$ apply $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ to
+    Lemma~\ref{thm:peps_aklt_state}, with $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger$
+    (Lemma~\ref{lem:peps_aklt_spin2_isometry}). By Lemma~\ref{lem:peps_aklt_spin2_polynomial} every bond factor
+    divides the polynomial of the state, so every bond term annihilates it (Lemma~\ref{lem:peps_vb_bond}).
+\end{proof}
+
+\begin{theorem}[Uniqueness of the AKLT ground state on the torus]%
+    \label{thm:peps_aklt_unique}
+    \lean{TNLean.PEPS.stateCoeff_akltSpin2PEPS_ne_zero,
+        TNLean.PEPS.ker_akltParentHamiltonian_eq_groundSpace,
+        TNLean.PEPS.ker_akltParentHamiltonian}
+    \leanok
+    \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_tensor,def:peps_vb_ground_space}
+    For $w,h\ge3$, $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}\ne0$ and
+    \begin{align}
+        \ker H_{\mathrm{AKLT}}=\C\,\ket{\Psi_{\mathrm{AKLT}}^{(2)}}.
         \notag
     \end{align}
-    so $H_{\mathrm{AKLT}}\psi=0$ if and only if every bond term annihilates
-    $\psi$.
-
-    For $w,h\ge 3$, applying $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ to
-    Lemma~\ref{thm:peps_aklt_state} via Lemma~\ref{lem:peps_aklt_spin2_isometry}
-    and contracting $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger$ at each site gives
-    (\ref{eq:peps_aklt_spin2_singlet}). Applying $P_{S=4}^{(u,v)}$ to
-    (\ref{eq:peps_aklt_spin2_singlet}) sums $P_{S=4}$ against
-    $V^\dagger_{\sigma_u,\tau_u}V^\dagger_{\sigma_v,\tau_v}$, which by
-    (\ref{eq:peps_aklt_p4_intertwine}) of Lemma~\ref{lem:peps_aklt_spin4_projector}
-    replaces that factor with
-    $((V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)})_{(\sigma_u,\sigma_v),(\tau_u,\tau_v)}$.
-    For a horizontal bond $v=u+(1,0)$ (connecting leg $1$ at $u$ to leg $3$ at
-    $v$) or a vertical bond $v=u+(0,1)$ (connecting leg $0$ at $u$ to leg $2$ at
-    $v$), the involution on $\tau$ that exchanges those two half-edge bits
-    preserves the eight-qubit weight $|(\tau_u,\tau_v)|$ (hence preserves the
-    $\Pi_{\mathrm{sym}}^{(8)}$ factor) and leaves all other sites and bond
-    factors unchanged, while replacing the connecting factor $Y_{a,b}$ by
-    $Y_{b,a}=-Y_{a,b}$. Reindexing the sum over $\tau$ by this involution negates
-    the sum, which therefore vanishes identically on every horizontal and
-    vertical bond and gives $H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=0$.
+    The review states without proof that the two-dimensional AKLT state on the
+    square lattice is a unique ground state \cite{Cirac2021Matrix}. The gap of
+    $H_{\mathrm{AKLT}}$ is not treated.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_aklt_parent_hamiltonian_ff,lem:peps_aklt_spin2_polynomial,thm:peps_vb_ground_space}
+    The polynomial of Lemma~\ref{lem:peps_aklt_spin2_polynomial} is not zero. $\ker H_{\mathrm{AKLT}}$ is the common
+    kernel of the bond terms and contains the state (Theorem~\ref{thm:peps_aklt_parent_hamiltonian_ff}); it is
+    one-dimensional by Theorem~\ref{thm:peps_vb_ground_space}, as $\deg v=4=n_v$.
 \end{proof}
 
 \section{The RVB state}%
 \label{sec:peps_rvb}
 
 The nearest-neighbour RVB PEPS of bond dimension $3$ combines
-\begin{align}
+\begin{align*}
     P=\ket{0}\bigl[(0222|+(2022|+(2202|+(2220|\bigr]
     +\ket{1}\bigl[(1222|+(2122|+(2212|+(2221|\bigr]
-    \notag
-\end{align}
+\end{align*}
 with $Y$ extended by $1$ on the vacuum state $2$ (so the bond state is
 $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \cite{gap:rmp_peps_rvb_bond_vacuum})
@@ -1511,6 +1652,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     $Y=\left(\begin{smallmatrix}0&-1&0\\1&0&0\\0&0&1\end{smallmatrix}\right)$,
     virtual indices ordered top, right, down, left.
 \end{definition}
+\begin{tnmath}
+    \[ A = \tn[lattice]{ Y & P : up \\ & Y } \]
+\end{tnmath}
 
 \begin{lemma}[Local dimer constraint]%
     \label{lem:peps_rvb_local}
@@ -1540,10 +1684,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     For $w,h\ge3$, let $\mathcal D$ be the set of dimer coverings $c\subseteq E$
     (every site $v$ lies on a unique edge $(v,v+e)\in c$, $e\in\{(1,0),(0,1)\}$).
     The RVB PEPS (Definition~\ref{def:peps_rvb_tensor}) has coefficient
-    \begin{align}
+    \begin{align*}
         \Coeff(\sigma)=\sum_{c\in\mathcal D}\ \prod_{(v,v+e)\in c}Y_{\sigma_{v+e},\sigma_v}
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
 \end{lemma}
 
@@ -1565,15 +1708,14 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     For any $2\times 2$ complex matrix $U$, define its virtual lift on
     $\C^3=\C^2\oplus\C$ (acting as $U$ on the spin-$1/2$ states $0,1$ and
     trivially on the vacuum state $2$) by
-    \begin{align}
+    \begin{align*}
         V(U)=U\oplus 1=
         \begin{pmatrix}
             U_{00} & U_{01} & 0 \\
             U_{10} & U_{11} & 0 \\
             0      & 0      & 1
         \end{pmatrix}.
-        \label{eq:peps_rvb_virtual_action}
-    \end{align}
+    \end{align*}
     Let $A_{\mathrm{mat}}\in M_{2\times 81}(\C)$ denote the RVB site tensor
     of Definition~\ref{def:peps_rvb_tensor} matricized from the four-leg
     virtual index $(u,r,d,l)\in\{0,1,2\}^4$ to the physical spin-$1/2$ index
@@ -1602,26 +1744,20 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     \end{align}
     In particular, for every $U\in SU(2)$, $V(U)Y = Y V(\bar U)$,
     $V(U)Y V(U)^T = Y$, and
-    \begin{align}
-        U A_{\mathrm{mat}} & = A_{\mathrm{mat}}\bigl(
-        V(U)\otimes V(U)\otimes V(\bar U)\otimes V(\bar U)\bigr)
-        \label{eq:peps_rvb_local_su2}
-    \end{align}
+    \begin{tnmath}
+     \begin{equation}
+         U A_{\mathrm{mat}} = \tn[lattice]{ & V(U) & \\ V(\bar U) & A : up & V(U) \\ & V(\bar U) & }
+         \label{eq:peps_rvb_local_su2}
+     \end{equation}
+ \end{tnmath}
     \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Direct $3\times 3$ multiplication verifies $V(U)Y=Y V((\operatorname{adj} U)^T)$.
-    When $U\in SU(2)$, $\operatorname{adj} U=U^\dagger$ gives
-    $(\operatorname{adj} U)^T=\bar U$, whence $V(U)Y=Y V(\bar U)$, and
-    $\bar U U^T=\mathbb{1}$ gives $V(U)Y V(U)^T=Y V(\bar U U^T)=Y$.
-    The four-term projector $P$ of Definition~\ref{def:peps_rvb_tensor}
-    intertwines physical $U$ with $V(U)^{\otimes 4}$ because $V(U)$ fixes
-    $\ket{2}$ and maps the spin-$1/2$ subspace by $U$. Multiplying on the right
-    by $\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y$ and applying the first
-    identity in (\ref{eq:peps_rvb_local_cov}) on the down and left legs yields
-    the second identity and (\ref{eq:peps_rvb_local_su2}), whose entrywise
-    evaluation gives the coordinate identity for $A^s_{urdl}$.
+    $3\times 3$ multiplication gives the first identity. For $U\in SU(2)$, $(\operatorname{adj} U)^T=\bar U$ and
+    $\bar U U^T=\mathbb{1}$, so $V(U)Y V(U)^T=Y V(\bar U U^T)=Y$. The projector $P$ of
+    Definition~\ref{def:peps_rvb_tensor} intertwines $U$ with $V(U)^{\otimes 4}$, as $V(U)$ fixes $\ket{2}$ and is
+    $U$ on spin $1/2$. Multiply by $\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y$ and use the first identity.
 \end{proof}
 
 \begin{definition}[Virtual $\Z_2$ parity operator and bond representation]%
@@ -1654,14 +1790,13 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     The parity operator $Z_{\mathrm{virt}}$ satisfies $Z_{\mathrm{virt}}^2=\mathbb{1}$
     and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$ for every $U\in M_2(\C)$.
     The RVB tensor has odd virtual parity:
-    \begin{align}
-        z_u z_r z_d z_l A^s_{urdl}                        & = -A^s_{urdl},
-                                                          &
-        A_{\mathrm{mat}} Z_{\mathrm{virt}}^{\otimes 4}    & = -A_{\mathrm{mat}},
-                                                          &
-        \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} & = -\mathcal{P}(A).
-        \label{eq:peps_rvb_odd_parity}
-    \end{align}
+    \begin{tnmath}
+     \begin{equation}
+         \tn[lattice]{ A : up \\ Z_{\mathrm{virt}} : red \around A } = -\; \tn[lattice]{ A : up }\,,
+         \qquad \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} = -\mathcal{P}(A).
+         \label{eq:peps_rvb_odd_parity}
+     \end{equation}
+ \end{tnmath}
     Consequently every $+1$-eigenvector $x$ of $Z_{\mathrm{virt}}^{\otimes 4}$
     lies in $\ker\mathcal{P}(A)$, the site map
     $\mathcal{P}(A)\colon(\C^3)^{\otimes 4}\to\C^2$ is not injective, and on
@@ -1671,18 +1806,10 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 
 \begin{proof}\leanok
     \uses{lem:peps_rvb_local}
-    Both $Z_{\mathrm{virt}}^2=\mathbb{1}$ and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$
-    follow by $3\times 3$ entrywise multiplication. By
-    Lemma~\ref{lem:peps_rvb_local}, whenever $A^s_{urdl}\neq 0$ exactly one of
-    $(u,r,d,l)$ lies in $\{0,1\}$ and the other three equal $2$, so
-    $z_u z_r z_d z_l=(-1)\cdot 1^3=-1$. This gives the first identity of
-    (\ref{eq:peps_rvb_odd_parity}), and assembling over $(u,r,d,l)$ gives the
-    matrix and linear-map forms. If $Z_{\mathrm{virt}}^{\otimes 4}x=x$, then
-    $\mathcal{P}(A)x=-\mathcal{P}(A)x$, hence $\mathcal{P}(A)x=0$. Since
-    $A^s_{2222}=0$ for all $s\in\{0,1\}$, the nonzero all-vacuum vector
-    $\ket{2222}$ lies in $\ker\mathcal{P}(A)$, refuting injectivity of
-    $\mathcal{P}(A)$ as well as vertex-injectivity and injectivity of the
-    RVB torus PEPS for $w,h\ge 2$.
+    The first identities are $3\times 3$ products. If $A^s_{urdl}\neq 0$, exactly one of $u,r,d,l$ lies in
+    $\{0,1\}$ and the others are $2$ (Lemma~\ref{lem:peps_rvb_local}), so
+    $z_u z_r z_d z_l=-1$. Hence $\mathcal{P}(A)x=-\mathcal{P}(A)x=0$ if $Z_{\mathrm{virt}}^{\otimes 4}x=x$. In
+    particular $\ket{2222}\in\ker\mathcal{P}(A)$, which excludes injectivity.
 \end{proof}
 
 \begin{definition}[Topological $\Z_2$ flux sectors of the RVB state]%
@@ -1700,6 +1827,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     otherwise). The four topological $\Z_2$ flux sectors are
     $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}=\ket{\Psi^{(a,b)}_{-1,-1}}$ for
     $(a,b)\in\Z_2^2$ \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
+    \begin{tnmath}
+        \[ \ket{\Psi^{(a,b)}_{x_0,y_0}} = \tn[lattice, periodic=xy]{ A : label=none \for x=1..4, y=1..4 \\ Z_{\mathrm{virt}}^a : red \along (3.5,.4), (3.5,4.6) \\ Z_{\mathrm{virt}}^b : blue \along (.4,2.5), (4.6,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Closure and untwisted-sector identification for RVB flux sectors]%
@@ -1719,12 +1849,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_site_tensor_contraction}
-    In $\Z/n\Z$, $z=-1$ holds if and only if $z+1=0$, so the seam conditions
-    of Definition~\ref{def:peps_rvb_flux_sectors} match those of
-    Definition~\ref{def:peps_torus_g_closure}. For $a=b=0$,
-    $Z_{\mathrm{virt}}^0=\mathbb{1}$ on every bond, and
-    Lemma~\ref{lem:peps_torus_site_tensor_contraction} identifies the untwisted
-    network with $\Coeff$ of the RVB PEPS for $w,h\ge 3$.
+    In $\Z/n\Z$, $z=-1$ iff $z+1=0$, so the seams of Definitions~\ref{def:peps_rvb_flux_sectors}
+    and~\ref{def:peps_torus_g_closure} agree. For $a=b=0$ all bonds carry $\mathbb{1}$; apply
+    Lemma~\ref{lem:peps_torus_site_tensor_contraction}.
 \end{proof}
 
 \begin{theorem}[Global $SU(2)$ invariance of the RVB flux sectors and state]%
@@ -1753,23 +1880,12 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \begin{proof}\leanok
     \uses{lem:peps_rvb_local_su2,lem:peps_rvb_parity_noninjective,
         lem:peps_torus_bond_network_gauge,lem:peps_rvb_flux_closure}
-    Factoring $A=P(\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y)$ at each site
-    and reindexing the contracted half-edges rewrites
-    $\ket{\Psi^{(a,b)}_{x_0,y_0}}$ as a bond network with $P$ at every site,
-    $O^{\mathrm{h}}_{(x,y)}=Y Z_{\mathrm{virt}}^{a\delta_{x,x_0}}$ on horizontal
-    bonds, and $O^{\mathrm{v}}_{(x,y)}=Z_{\mathrm{virt}}^{b\delta_{y,y_0}} Y^T$
-    on vertical bonds. Acting by $U^{\otimes |V|}$ replaces $P$ at each site by
-    $P$ dressed with $V(U)$ on all four virtual legs. By
-    Lemma~\ref{lem:peps_torus_bond_network_gauge}, these site operators move
-    onto the bonds as $O^{\mathrm{h}}_v\mapsto V(U)O^{\mathrm{h}}_v V(U)^T$ and
-    $O^{\mathrm{v}}_v\mapsto V(U)O^{\mathrm{v}}_v V(U)^T$. By
-    Lemma~\ref{lem:peps_rvb_local_su2} and
-    Lemma~\ref{lem:peps_rvb_parity_noninjective}, $V(U)Y V(U)^T=Y$,
-    $V(U)Y^T V(U)^T=Y^T$, and $[V(U),Z_{\mathrm{virt}}]=0$, so every bond
-    operator is invariant. Setting $(x_0,y_0)=(-1,-1)$ gives the second
-    identity in (\ref{eq:peps_rvb_global_su2}), and
-    Lemma~\ref{lem:peps_rvb_flux_closure} specializes $(a,b)=(0,0)$ to the RVB
-    PEPS for $w,h\ge 3$.
+    As $A=P(\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y)$, $\ket{\Psi^{(a,b)}_{x_0,y_0}}$ is the bond network with
+    $P$ at every site, $O^{\mathrm{h}}_{(x,y)}=Y Z_{\mathrm{virt}}^{a\delta_{x,x_0}}$ and
+    $O^{\mathrm{v}}_{(x,y)}=Z_{\mathrm{virt}}^{b\delta_{y,y_0}} Y^T$. $U$ puts $V(U)$ on the four legs of $P$, which by
+    Lemma~\ref{lem:peps_torus_bond_network_gauge} gives $V(U)O V(U)^T$ on every bond. By
+    Lemmas~\ref{lem:peps_rvb_local_su2} and~\ref{lem:peps_rvb_parity_noninjective} $V(U)Y V(U)^T=Y$,
+    $V(U)Y^T V(U)^T=Y^T$ and $[V(U),Z_{\mathrm{virt}}]=0$, so no bond changes. Take $(x_0,y_0)=(-1,-1)$; if $w,h\ge 3$, take $(a,b)=(0,0)$ with Lemma~\ref{lem:peps_rvb_flux_closure}.
 \end{proof}
 
 \begin{theorem}[Odd-area vanishing of the RVB state and flux sectors]%
@@ -1794,17 +1910,11 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \begin{proof}\leanok
     \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge,
         lem:peps_rvb_flux_closure}
-    Apply Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}$
-    on every leg at every site. Because $Z_{\mathrm{virt}}$ commutes with
-    $Z_{\mathrm{virt}}^a$ and $Z_{\mathrm{virt}}^b$ and satisfies
-    $Z_{\mathrm{virt}}^2=\mathbb{1}$ (Lemma~\ref{lem:peps_rvb_parity_noninjective}),
-    all bond operators are unchanged, whereas each of the $wh$ sites acquires
-    a factor $-1$ by (\ref{eq:peps_rvb_odd_parity}), giving
-    (\ref{eq:peps_rvb_area_sign}). For odd $wh$, (\ref{eq:peps_rvb_area_sign})
-    implies $2\ket{\Psi^{(a,b)}_{x_0,y_0}}=0$, so every seam-twisted state and
-    flux sector vanishes. When $w,h\ge 2$ and $wh$ is odd, both $w$ and $h$ are
-    odd and hence $w,h\ge 3$, so Lemma~\ref{lem:peps_rvb_flux_closure} gives
-    $\ket{\Psi_{\mathrm{RVB}}}=0$.
+    By Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}$ on every leg, the bond operators, powers of
+    $Z_{\mathrm{virt}}$, do not change, as $Z_{\mathrm{virt}}^2=\mathbb{1}$
+    (Lemma~\ref{lem:peps_rvb_parity_noninjective}), and each of the $wh$ sites gives $-1$ by
+    (\ref{eq:peps_rvb_odd_parity}). If $w,h\ge 2$ and $wh$ is odd, then $w,h\ge 3$; use
+    Lemma~\ref{lem:peps_rvb_flux_closure}.
 \end{proof}
 
 \begin{lemma}[Seam-weighted dimer expansion, diagonal reflection, and seam deformation]%
@@ -1845,23 +1955,15 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 
 \begin{proof}\leanok
     \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge}
-    Each bond operator $Z_{\mathrm{virt}}^{a\delta_{x,x_0}}$ or
-    $Z_{\mathrm{virt}}^{b\delta_{y,y_0}}$ matches the diagonal sign matrix of
-    Theorem~\ref{thm:peps_multigraph_rvb} with $\varepsilon=(-1)^a$ on column
-    $x_0$ and $\varepsilon=(-1)^b$ on row $y_0$, so
-    Theorem~\ref{thm:peps_multigraph_rvb} yields (\ref{eq:peps_rvb_seam_dimer}).
-    Reindexing coverings and vertices by $(x,y)\mapsto(y,x)$ exchanges
-    horizontal and vertical dimers and yields the diagonal reflection identity.
-    For the one-column shift $x_0\mapsto x_0+1$, apply
-    Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}^a$ at
-    every vertex of column $x=x_0+1$ and $\mathbb{1}$ elsewhere: on horizontal
-    bonds this cancels the seam at $x_0+1$ via $Z_{\mathrm{virt}}^{2a}=\mathbb{1}$
-    and creates $Z_{\mathrm{virt}}^a$ at $x_0$; on vertical bonds within column
-    $x_0+1$ it conjugates $Z_{\mathrm{virt}}^{b\delta_{y,y_0}}$ by
-    $Z_{\mathrm{virt}}^a$, leaving it unchanged; and the $h$ sites of column
-    $x_0+1$ contribute $(-1)^{ah}$ by (\ref{eq:peps_rvb_odd_parity}). Diagonal
-    reflection gives the one-row shift sign $(-1)^{bw}$, and induction on $k$
-    yields (\ref{eq:peps_rvb_seam_shift}).
+    Theorem~\ref{thm:peps_multigraph_rvb} with $\varepsilon=(-1)^a$ on column $x_0$ and $\varepsilon=(-1)^b$ on row
+    $y_0$ is (\ref{eq:peps_rvb_seam_dimer}). The gauge $Z_{\mathrm{virt}}^a$ on column $x_0+1$
+    (Lemma~\ref{lem:peps_torus_bond_network_gauge}) moves the seam from $x_0+1$ to $x_0$, and the $h$ sites
+    give $(-1)^{ah}$ by (\ref{eq:peps_rvb_odd_parity}); with $Z_{\mathrm{virt}}^a$ as a red dot,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=y]{ A : label=none \for x=1..3, y=1..3 \\ : matrix, red, dot, label=none \at (2.5,y) \for y=1..3 }
+            = (-1)^{ah}\; \tn[lattice, periodic=y]{ A : label=none \for x=1..3, y=1..3 \\ : matrix, red, dot, label=none \at (1.5,y) \for y=1..3 }\;. \]
+    \end{tnmath}
+    Swapping coordinates exchanges horizontal and vertical dimers, which gives the row shift.
 \end{proof}
 
 \begin{definition}[Single-covering spin witnesses on even-area tori]%
@@ -1907,26 +2009,11 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \begin{proof}\leanok
     \uses{lem:peps_rvb_seam_deformation,thm:peps_rvb_odd_area,
         lem:peps_rvb_flux_closure}
-    Assume $w\ge 3$ is even (so $w\ge 4$) and evaluate
-    (\ref{eq:peps_rvb_seam_dimer}) of Lemma~\ref{lem:peps_rvb_seam_deformation}
-    at $\sigma^{\mathrm{h}}(x,y)=\tau(x)$. Since $Y_{s,s}=0$ for $s\in\{0,1\}$
-    and $\sigma^{\mathrm{h}}$ is constant along each column, every covering
-    containing a vertical dimer contributes $0$. Because
-    $\tau(1)=\tau(2)=0$, any surviving covering also omits every horizontal
-    edge $((1,y),(2,y))$. The dimer constraint then forces horizontal occupancy
-    to alternate along every row, uniquely pinning the covering $c_0$ to the
-    even horizontal edges $((2k,y),(2k+1,y))$. Since $w-1$ is odd, $c_0$ uses
-    no bond crossing $x=-1$ or $y=-1$, so both twist factors equal $+1$.
-    In each of the $h$ rows, edge $(0,1)$ contributes $Y_{0,1}=-1$ while every
-    other even edge $(2k,2k+1)$ ($k\ge 1$) contributes $Y_{1,0}=+1$, giving
-    $\braket{\sigma^{\mathrm{h}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^h$.
-    Applying the diagonal reflection symmetry of
-    Lemma~\ref{lem:peps_rvb_seam_deformation} gives
-    $\braket{\sigma^{\mathrm{v}}}{\Psi_{\mathrm{RVB}}^{(a,b)}}=(-1)^w$ when
-    $h\ge 3$ is even. Thus every flux sector is nonzero whenever $2\mid wh$ and
-    $w,h\ge 3$. Combining with Theorem~\ref{thm:peps_rvb_odd_area} and
-    Lemma~\ref{lem:peps_rvb_flux_closure} establishes
-    (\ref{eq:peps_rvb_nonvanishing_iff}).
+    At $\sigma^{\mathrm{h}}$ with $w\ge4$ even, vertical dimers and the edges $((1,y),(2,y))$ join equal spins, where $Y_{s,s}=0$.
+    So in (\ref{eq:peps_rvb_seam_dimer}) only the covering by the edges $((2k,y),(2k+1,y))$ contributes. It crosses no seam, as
+    $w-1$ is odd, and each of the $h$ rows gives $Y_{0,1}Y_{1,0}^{w/2-1}=-1$. Reflection
+    (Lemma~\ref{lem:peps_rvb_seam_deformation}) gives $\sigma^{\mathrm{v}}$; for (\ref{eq:peps_rvb_nonvanishing_iff}) add
+    Theorem~\ref{thm:peps_rvb_odd_area} and Lemma~\ref{lem:peps_rvb_flux_closure}.
 \end{proof}
 
 \section{PEPS from classical models}%
@@ -1952,15 +2039,12 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
         TNLean.PEPS.classicalPEPS}
     \leanok
     \uses{def:peps_torus_site_tensor}
-    With $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, the classical-model tensor is
-    \begin{align}
-        A=\Bigl[\sum_{i}\ket{i}(i\,i\,i\,i|\Bigr]
-        (\mathbb{1}\otimes\mathbb{1}\otimes M\otimes M),
-        \qquad
-        A^s_{\alpha\beta\gamma\delta}=\delta_{s,\alpha}\delta_{s,\beta}M_{s\gamma}M_{s\delta}
-        \notag
-    \end{align}
-    \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
+    With $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, the classical-model tensor
+ \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix} is
+ \begin{tnmath}
+     \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ M : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & M : front=\gamma }
+         = \delta_{s,\alpha}\delta_{s,\beta}M_{s\gamma}M_{s\delta}\,. \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coefficients of the classical-model PEPS]%
@@ -1982,7 +2066,7 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
     In (\ref{eq:peps_torus_site_contraction}) of
     Lemma~\ref{lem:peps_torus_site_tensor_contraction},
     $\delta_{s,\alpha}\delta_{s,\beta}$ pins $v_v=h_v=\sigma_v$, leaving
-    $\prod_v M_{\sigma_v\sigma_{v-(0,1)}}M_{\sigma_v\sigma_{v-(1,0)}}=e^{-\beta H(\sigma)/2}$
+ \[ \prod_v M_{\sigma_v\sigma_{v-(0,1)}}M_{\sigma_v\sigma_{v-(1,0)}}=e^{-\beta H(\sigma)/2} \]
     by (\ref{eq:peps_classical_energy_def}).
 \end{proof}
 
@@ -1994,13 +2078,12 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
     For $w,h\ge 3$, a diagonal observable
     $O=\sum_{\sigma}O(\sigma)\ket{\sigma}\bra{\sigma}$, and
     $\ket{\psi}=\sum_{\sigma}\Coeff(\sigma)\ket{\sigma}$,
-    \begin{align}
+    \begin{align*}
         \frac{\sum_{\sigma}\overline{\Coeff(\sigma)}\,O(\sigma)\Coeff(\sigma)}
         {\sum_{\sigma}\overline{\Coeff(\sigma)}\Coeff(\sigma)}
         =\frac{\sum_{\sigma}O(\sigma)e^{-\beta H(\sigma)}}
         {\sum_{\sigma}e^{-\beta H(\sigma)}}
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
 \end{lemma}
 
@@ -2018,15 +2101,10 @@ gapless \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix},
 \section{Multigraph PEPS on arbitrary finite tori and the brick-wall honeycomb}%
 \label{sec:peps_multigraph_small_torus}
 
-Replacing the simple lattice graph by a finite directed multigraph retains
-distinct parallel bonds at period $2$ and both incidences of each self-loop at
-period $1$. Every Appendix~A square-lattice example of
-\cite{Cirac2021Matrix} therefore holds for all positive periods $w,h\ge 1$,
-and the brick-wall honeycomb cluster state of
-\cite[Section~IV]{Cirac2021Matrix} retains three incident bond endpoints per
-site for every positive $w$ and even $h\ge 2$ (three distinct bonds for
-$w\ge 2$)
-\cite{gap:rmp_peps_examples_small_torus}.
+A finite directed multigraph keeps the two parallel bonds at period $2$ and both ends of the loops at
+period $1$, so the square-lattice examples of \cite[Appendix~A]{Cirac2021Matrix} hold for all periods $w,h\ge 1$,
+and the brick-wall honeycomb of \cite[Section~IV]{Cirac2021Matrix} has three bond ends per
+site for every $w\ge1$ and even $h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
 
 \begin{definition}[Four-leg site tensors on the labelled torus multigraph]%
     \label{def:peps_multigraph_torus_contraction}
@@ -2084,6 +2162,7 @@ $w\ge 2$)
     \lean{TNLean.PEPS.labelledTorusStateCoeff_ghz,
         TNLean.PEPS.labelledTorusStateCoeff_ghz_eq_stateCoeff,
         TNLean.PEPS.graphCircuitSign_torusLabelledBond,
+        TNLean.PEPS.sum_prod_clusterSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_cluster,
         TNLean.PEPS.labelledTorusStateCoeff_cluster_eq_prod_vertex,
         TNLean.PEPS.labelledTorusStateCoeff_cluster_ne_zero,
@@ -2118,26 +2197,21 @@ $w\ge 2$)
 
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_torus_contraction,thm:peps_ghz_state,thm:peps_graph_stabilizer_line}
-    The GHZ identity follows from (\ref{eq:peps_mg_sum}) and
-    Lemma~\ref{thm:peps_ghz_state}. Expanding the product over
-    $E=\Lambda\times\{\mathrm H,\mathrm V\}$ gives the equality of the two
-    products in (\ref{eq:peps_mg_cluster}); in (\ref{eq:peps_mg_sum}), the
-    top and right copy conditions pin $v_v=h_v=\sigma_v$, and shifting $v$
-    yields (\ref{eq:peps_mg_cluster}). Evaluating at $\sigma=0$ gives
-    $2^{-wh}\neq 0$. At $w=2$, each row pairs $(0,y)$ and $(1,y)$ twice with
-    product $(-1)^{2\sigma_{(0,y)}\sigma_{(1,y)}}=1$; at $w=1$,
-    $\sigma_v^2=\sigma_v$ on $\{0,1\}$. For $w,h\ge 2$, every bond is
-    loop-free, so Lemma~\ref{thm:peps_graph_stabilizer_line} identifies the
-    common stabilizer eigenspace with $\C\cdot\mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}})$.
+    The GHZ identity is (\ref{eq:peps_mg_sum}) with Lemma~\ref{thm:peps_ghz_state}. For the cluster tensor
+    $v_v=h_v=\sigma_v$ in (\ref{eq:peps_mg_sum}), and shifting $v$ gives (\ref{eq:peps_mg_cluster}), equal to $2^{-wh}$ at
+    $\sigma=0$. At $w=2$ each row pairs $(0,y)$ and $(1,y)$ twice; at $w=1$, $\sigma_v^2=\sigma_v$. For $w,h\ge 2$ no bond
+    is a loop; apply Lemma~\ref{thm:peps_graph_stabilizer_line}.
 \end{proof}
 
 \begin{lemma}[Multigraph CZX and classical-model states on arbitrary tori]%
     \label{lem:peps_multigraph_czx_classical}
     \lean{TNLean.PEPS.czxSwappedSiteTensor,
+        TNLean.PEPS.sum_prod_czxSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_czx,
         TNLean.PEPS.labelledTorusStateCoeff_czx_ne_zero,
         TNLean.PEPS.onSiteOperator_czxOnSite_mulVec_labelledTorus,
         TNLean.PEPS.labelledTorusStateCoeff_czx_eq_stateCoeff,
+        TNLean.PEPS.sum_prod_classicalSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_classical,
         TNLean.PEPS.classicalEnergy_eq_sum_labelledBond,
         TNLean.PEPS.labelledTorusStateCoeff_classical_of_symm,
@@ -2177,27 +2251,23 @@ $w\ge 2$)
 
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_torus_contraction,thm:peps_czx_plaquette_product,thm:peps_czx_invariant}
-    Applying (\ref{eq:peps_mg_sum}) to $A^{\mathrm{swap}}_{\mathrm{CZX}}$ pins
-    the bond variables to the top and right corner-qubit pairs, and the bond
-    equivalence of Lemma~\ref{thm:peps_czx_plaquette_product} holds for all
-    $w,h\ge 1$. Evaluating at the all-zero configuration gives $1\neq 0$, and
-    the phase cancellation of Theorem~\ref{thm:peps_czx_invariant} gives
-    $U_{CZX}^{\otimes\Lambda}$ invariance. For the classical tensor,
-    (\ref{eq:peps_mg_sum}) pins $v_v=h_v=\sigma_v$, yielding
-    (\ref{eq:peps_mg_classical}) and the Gibbs expectation ratio; shifting the
-    horizontal and vertical sums identifies $H(\sigma)$ with the sum over
-    $e\in E$ when $h$ is symmetric. Agreement for $w,h\ge 3$ is
+    The bond variables in (\ref{eq:peps_mg_sum}) are qubit pairs, and the bond equivalence of
+    Lemma~\ref{thm:peps_czx_plaquette_product} holds for all $w,h\ge 1$. The all-zero coefficient is $1$, and the phases
+    cancel by Theorem~\ref{thm:peps_czx_invariant}. Classically $v_v=h_v=\sigma_v$, which gives
+    (\ref{eq:peps_mg_classical}); for symmetric $h$ shift the sums. For $w,h\ge 3$ use
     Lemma~\ref{lem:peps_multigraph_torus_contraction}.
 \end{proof}
 
 \begin{lemma}[Multigraph AKLT and dual quantum-double states on arbitrary tori]%
     \label{lem:peps_multigraph_aklt_qd}
     \lean{TNLean.PEPS.akltLabelledBondSinglet,
+        TNLean.PEPS.sum_prod_akltSiteTensor,
         TNLean.PEPS.labelledTorusStateCoeff_aklt,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_eq_stateCoeff,
         TNLean.PEPS.akltTwoTwoNeel,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_neel,
         TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_ne_zero,
+        TNLean.PEPS.sum_prod_quantumDoubleDualTensor,
         TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual,
         TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual_eq_stateCoeff}
     \leanok
@@ -2231,16 +2301,10 @@ $w\ge 2$)
 
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_torus_contraction,lem:peps_aklt_sym_projector,thm:peps_aklt_state,thm:peps_quantum_double_dual_gauss_law}
-    Expanding $A_{\mathrm{AKLT}}=\Pi_{\mathrm{sym}}L$ inside
-    (\ref{eq:peps_mg_sum}) pins $v_v=\tau_{v,0}$ and $h_v=\tau_{v,1}$, giving
-    (\ref{eq:peps_mg_aklt}) after shifting $v$. At $\sigma^{\mathrm{N}}$ on
-    $2\times 2$, weights $0$ and $4$ force $\tau_v=\sigma^{\mathrm{N}}_v$
-    uniquely, with every projector entry equal to $1$ and each site contributing
-    $Y_{1,0}^2=1$ or $Y_{0,1}^2=1$. For the dual quantum-double tensor,
-    (\ref{eq:peps_mg_sum}) counts colorings with differences $s$, which by
-    Lemma~\ref{thm:peps_quantum_double_dual_gauss_law} equals $|G|$ on
-    trivial-holonomy Gauss-law configurations and $0$ otherwise for all
-    $w,h\ge 1$.
+    With $A_{\mathrm{AKLT}}=\Pi_{\mathrm{sym}}L$, (\ref{eq:peps_mg_sum}) has $v_v=\tau_{v,0}$ and $h_v=\tau_{v,1}$;
+    shift $v$. At $\sigma^{\mathrm{N}}$ the weights $0$ and $4$ force $\tau=\sigma^{\mathrm{N}}$, with projector
+    entries $1$ and $Y_{1,0}^2=Y_{0,1}^2=1$. For the dual tensor (\ref{eq:peps_mg_sum}) counts colorings with differences
+    $s$; Lemma~\ref{thm:peps_quantum_double_dual_gauss_law} counts them for all $w,h\ge 1$.
 \end{proof}
 
 \begin{theorem}[Multigraph RVB state and the $2\times 3$ torus contrast]%
@@ -2249,6 +2313,7 @@ $w\ge 2$)
         TNLean.PEPS.rvbBondSignMatrix,
         TNLean.PEPS.labelledTorusOrientedRVBCoeff,
         TNLean.PEPS.rvbLabelledBondSinglet,
+        TNLean.PEPS.sum_prod_rvbSiteTensor,
         TNLean.PEPS.labelledTorusOrientedRVBCoeff_eq_sum_dimer,
         TNLean.PEPS.labelledTorusStateCoeff_rvb,
         TNLean.PEPS.labelledTorusStateCoeff_rvb_eq_stateCoeff,
@@ -2276,6 +2341,8 @@ $w\ge 2$)
               \end{align}
               where $Y^{\mathrm{RVB}}_{(v,\mathrm H)}(\sigma)=Y_{\sigma_{v+(1,0)},\sigma_v}$
               and $Y^{\mathrm{RVB}}_{(v,\mathrm V)}(\sigma)=Y_{\sigma_{v+(0,1)},\sigma_v}$.
+              The same identity holds for arbitrary complex weights
+              $\varepsilon_e$.
               Setting $\varepsilon\equiv 1$ gives the translation-invariant
               multigraph RVB state $\mathcal N^{\mathrm{mg}}(A_{\mathrm{RVB}})(\sigma)$,
               which agrees with the simple-graph RVB PEPS for $w,h\ge 3$.
@@ -2295,22 +2362,14 @@ $w\ge 2$)
 
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_torus_contraction,lem:peps_torus_bond_network_diagonal,lem:peps_rvb_local}
-    By (\ref{eq:peps_mg_bond_network}) and
-    Lemma~\ref{lem:peps_torus_bond_network_diagonal}, $O^\varepsilon$ reduces
-    the contraction to a sum over bond labellings $(h_\bullet,v_\bullet)$;
-    Lemma~\ref{lem:peps_rvb_local} bijects nonzero terms with
-    $\mathcal D^{\mathrm{mg}}$, yielding (\ref{eq:peps_mg_rvb}). On the simple
-    graph at $w=2$, the left and right edges of every site coincide, forcing
-    every horizontal label to equal the vacuum $2$ by Lemma~\ref{lem:peps_rvb_local},
-    after which no vertical dimer pattern can cover a $3$-cycle. On the
-    $2\times 3$ multigraph, the same parity obstruction forces every covering
-    in $\mathcal D^{\mathrm{mg}}$ to contain a horizontal dimer; swapping the
-    two parallel horizontal bonds on the first horizontally covered row is a
-    sign-reversing involution (since $Y_{a,b}=-Y_{b,a}$), so the
-    $\varepsilon\equiv 1$ sum vanishes. Under the consistent orientation
-    $\varepsilon$, all vertical singlets vanish on $\sigma_0$ (since spins
-    agree along each column), while each of the $2^3=8$ purely horizontal
-    coverings contributes $+1$, giving $8\neq 0$.
+    The nonzero terms of (\ref{eq:peps_mg_bond_network}) are the coverings in $\mathcal D^{\mathrm{mg}}$
+    (Lemmas~\ref{lem:peps_torus_bond_network_diagonal} and~\ref{lem:peps_rvb_local}). On the simple graph at $w=2$ the left
+    and right edges of a site coincide and carry no dimer, and vertical dimers cannot cover a $3$-cycle.
+
+    On the $2\times3$ multigraph exchange the two parallel bonds in every row. Each horizontal dimer gives $-1$, as
+    $Y_{a,b}=-Y_{b,a}$, and their number is odd, as a vertical one covers two sites of a column or none. So the sum for
+    $\varepsilon\equiv 1$ vanishes. With the consistent $\varepsilon$ the $2^3=8$ horizontal coverings survive at $\sigma_0$,
+    each with $+1$.
 \end{proof}
 
 \begin{definition}[Multigraph graph-state PEPS and the labelled brick-wall honeycomb]%
@@ -2412,24 +2471,12 @@ $w\ge 2$)
 
 \begin{proof}\leanok
     \uses{thm:peps_graph_stabilizer_line,thm:peps_graph_stabilizer_hamiltonian,thm:peps_honeycomb_cluster_state}
-    In the general multigraph contraction, the vertex copy tensors force every
-    incidence at $v$ to carry $\sigma_v$, collapsing the sum to
-    $\prod_e H_{\sigma_{t(e)},\sigma_{s(e)}}=2^{-|E|/2}\prod_e(-1)^{\sigma_{s(e)}\sigma_{t(e)}}$;
-    at any vertex with $k\ge 2$ incidences the copy tensor maps $2^k\ge 4$
-    virtual basis vectors into $\C^2$. For even $h\ge 2$, vertical shifts
-    alternate parity along each column, so the right horizontal, left
-    horizontal, and unique vertical incidence at $v$ biject with $\{0,1,2\}$,
-    and the vertical shift bijects even- and odd-parity vertices, giving
-    $2|E_{\mathrm{hc}}|=3wh$; for $w\ge 2$, $x_v\neq x_v-1$ in $\Z_w$, so the
-    two horizontal incidences belong to distinct bonds and both differ from the
-    vertical bond, giving three distinct incident bonds at every site; for even
-    $w$, horizontal shifts also alternate parity. For $w\ge 2$ and even $h\ge 2$, unit shifts are nontrivial in both
-    coordinates, so $E_{\mathrm{hc}}$ is loop-free, yielding
-    (\ref{eq:peps_mg_honeycomb_stab}) and allowing
-    Lemmas~\ref{thm:peps_graph_stabilizer_line}
-    and~\ref{thm:peps_graph_stabilizer_hamiltonian} to establish commutativity,
-    eigenspace uniqueness, the lower bound $-wh$, and ground-state uniqueness.
-    For $w\ge 3$, opposite horizontal neighbours differ, giving an explicit
-    bijection between $E_{\mathrm{hc}}$ and the simple-graph edges and matching
-    both the state and the stabilizers.
+    The copy tensors put $\sigma_v$ on every incidence at $v$, which leaves
+    $\prod_e H_{\sigma_{t(e)},\sigma_{s(e)}}$; at $k\ge 2$ incidences they map $2^k\ge 4$ basis vectors into $\C^2$.
+
+    For even $h$ parity alternates along columns, so each site has one vertical and two horizontal incidences, on distinct
+    bonds without loops if $w\ge 2$. This gives
+    (\ref{eq:peps_mg_honeycomb_stab}), and Lemmas~\ref{thm:peps_graph_stabilizer_line}
+    and~\ref{thm:peps_graph_stabilizer_hamiltonian} apply. For even $w$ parity alternates along rows too; for $w\ge 3$ the graph
+    is simple.
 \end{proof}

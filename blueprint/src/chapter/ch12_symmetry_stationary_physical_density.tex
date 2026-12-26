@@ -7,35 +7,14 @@
     \uses{def:mps_tensor}
     Let $A$ be a tensor of bond dimension $D$ and let $\Lambda\in\MN{D}$.
     For words $s,t$ of length $N$, define the physical matrix
-    \begin{align}
-        (\varrho_N(A,\Lambda))_{s,t}
-         & :=\tr(\Lambda A_sA_t^\dagger),
-        \qquad A_s=A_{s_0}\cdots A_{s_{N-1}}.
-        \label{eq:stationary_density_entries}
-    \end{align}
-    The upper and lower physical legs remain open, while the virtual boundary is contracted with $\Lambda$:
-    % Formula: (rho_N)_{s,t} = sum_{a,b,c} Lambda_{a,b}
-    % (A_s)_{b,c} conjugate((A_t)_{a,c}).
-    % Source verdict: Papers/0802.0447/StringOrder-v10.tex, lines 297--323;
-    % this is the stationary finite-block density used in Theorem 2.
-    % Ink-to-index: the north physical leg is s and the south leg is t.
-    % The west cup has lower index a and upper index b, carrying Lambda_{a,b}.
-    % The east cup contracts the common right virtual index c.
-    % Contraction set: both virtual cups; neither physical leg is contracted.
-    % Boundary signature: virtual-west=0 | virtual-east=0 |
-    % physical-up=1 | physical-down=1; each physical leg has dimension d^N.
-    % TENKZ-STATIONARY-DENSITY-BEGIN
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, bonds=none,
-                west={cup=$\Lambda$}, east=cup]
-            \tn[skin=box, label pos=45, ports={90:physical:$s$, 180:virtual,
-                        0:virtual}]{A^{[N]}} \\
-            \tn[skin=box, label pos=-45, conjugate, ports={270:physical:$t$, 180:virtual,
-                        0:virtual}]{\overline{A^{[N]}}}
-        \end{tenkz}.
-    \end{center}
-    % TENKZ-STATIONARY-DENSITY-END
+    \begin{tnmath}
+        \begin{align}
+            (\varrho_N(A,\Lambda))_{s,t} := \tr(\Lambda A_sA_t^\dagger)
+            & = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & } \label{eq:stationary_density_entries} \\
+            & = \tn{ (\Lambda & A : up=s_0, down=none & \cdots & A : up=s_{N-1}, down=none & ) \\
+                & \bar A : down=t_0, up=none & \cdots & \bar A : down=t_{N-1}, up=none & } \notag
+        \end{align}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Factorization of the stationary density]
@@ -51,11 +30,8 @@
 
 \begin{proof}
     \leanok
-    For matrices $B,C$ indexed by the same letters, the entry $(s,t)$ of
-    $P_BP_C^\dagger$ is $\sum_{a,b}(B_s)_{ab}\overline{(C_t)_{ab}}
-        =\tr(B_sC_t^\dagger)$. Multiplying by $K$ on the right replaces each
-    $B_s$ by $\Lambda A_s$, so in (\ref{eq:stationary_density_entries}) the
-    entry $(s,t)$ of $P_NKP_N^\dagger$ equals $\tr(\Lambda A_sA_t^\dagger)$.
+    The entries are $(P_NKP_N^\dagger)_{s,t}=\sum_{a,b}(\Lambda A_s)_{ab}\overline{(A_t)_{ab}}=\tr(\Lambda A_sA_t^\dagger)$, which is
+    (\ref{eq:stationary_density_entries}).
 \end{proof}
 
 \begin{lemma}[Stationary density expectation of a physical observable]
@@ -64,57 +40,47 @@
     \leanok
     \uses{def:stationary_physical_block_density,def:physical_observable_transfer}
     For every physical block operator $O$, with no Hermitian assumption,
-    \begin{align}
-        \tr(\varrho_N(A,\Lambda)O)
-         & =\tr\!\left(\Lambda\,\E_O^{[N]}(\Id)\right),
-        \label{eq:stationary_density_observable}        \\
-        \E_O^{[N]}(X)
-         & =\sum_{s,t}O_{t,s}A_sXA_t^\dagger.
-        \notag
-    \end{align}
-    Thus the physical density represents the same block-observable
-    functional as the stationary transfer contraction.
+    \begin{tnmath}
+        \begin{equation}
+            \tr(\varrho_N(A,\Lambda)O) = \tn{ (\Lambda : tall=3 & A^{[N]} & ) : tall=3 \\ & O & \\ & \bar A^{[N]} & }
+            =\tr\!\left(\Lambda\,\E_O^{[N]}(\Id)\right), \qquad\quad
+            \E_O^{[N]}(X) = \tn{ A^{[N]} & X) : tall=3 \\ O & \\ \bar A^{[N]} & } \label{eq:stationary_density_observable}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding $\tr(\varrho_NO)=\sum_{s,t}(\varrho_N)_{s,t}O_{t,s}$ and
-    substituting (\ref{eq:stationary_density_entries}) yields
-    (\ref{eq:stationary_density_observable}) by linearity of the trace.
+    Join the open legs of (\ref{eq:stationary_density_entries}) by $O$: $\tr(\varrho_NO)=\sum_{s,t}(\varrho_N)_{s,t}O_{t,s}$.
 \end{proof}
 
 \begin{lemma}[Normalization and consistency of stationary densities]
     \label{thm:stationary_density_consistency}
-    \lean{MPSTensor.stationaryBlockDensity_posSemidef,
-        MPSTensor.trace_stationaryBlockDensity,
-        MPSTensor.trace_stationaryBlockDensity_eq_one,
-        MPSTensor.stationaryBlockDensity_right_marginal,
-        MPSTensor.stationaryBlockDensity_left_marginal,
-        MPSTensor.rank_stationaryBlockDensity_le}
+    \lean{MPSTensor.chainBlockDensity_posSemidef, MPSTensor.trace_chainBlockDensity,
+        MPSTensor.chainBlockDensity_right_marginal,
+        MPSTensor.chainBlockDensity_left_marginal, MPSTensor.rank_chainBlockDensity_le}
     \leanok
     \uses{def:stationary_physical_block_density,def:transfer_map}
     Suppose $\Lambda\geq0$, $\tr\Lambda=1$, $\E_A(\Id)=\Id$, and
     $\E_A^*(\Lambda)=\Lambda$. Then each $\varrho_N(A,\Lambda)$ is positive
     semidefinite, has trace one, and has rank at most $D^2$.
-    For words $s,t$ of length $N$, tracing out either end gives
-    \begin{align}
-        \sum_i(\varrho_{N+1})_{si,ti}
-         & =(\varrho_N)_{s,t}, &
-        \sum_i(\varrho_{N+1})_{is,it}
-         & =(\varrho_N)_{s,t}.
-        \label{eq:stationary_density_marginals}
-    \end{align}
+    Tracing out either end gives the density of one site less:
+    \begin{tnmath}
+        \[ \tn{ (\Lambda & A^{[N]} : up=s, down=none & A & ) \\ & \bar A^{[N]} : down=t, up=none & \bar A & }
+            = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & }
+            = \tn{ (\Lambda & A & A^{[N]} : up=s, down=none & ) \\ & \bar A & \bar A^{[N]} : down=t, up=none & } \]
+    \end{tnmath}
+    The same holds for the densities with the entries $\tr(\Lambda A_sRA_t^\dagger)$ if $R\ge0$ is
+    a fixed point of $\E_A$ and $\tr(\Lambda R)=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:stationary_density_factorization}
-    Positivity and the rank bound follow from $\varrho_N=P_NKP_N^\dagger$
-    with $K\geq0$ on the $D^2$-dimensional virtual pair space. Its trace is
-    $\tr(\Lambda\E_A^N(\Id))=1$. Summation over the rightmost letter in
-    (\ref{eq:stationary_density_entries}) inserts $\sum_i A_iA_i^\dagger=\Id$.
-    Cyclicity of the trace makes summation over the leftmost letter insert
-    $\sum_iA_i^\dagger\Lambda A_i=\Lambda$.
+    $\varrho_N=P_NKP_N^\dagger$ with $K\geq0$ on a space of dimension $D^2$, and $\tr\varrho_N=\tr(\Lambda\E_A^N(\Id))=1$. The end
+    letters are summed with
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\qquad \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Uniform lower bound on physical block purity]
@@ -151,51 +117,30 @@
     $P_N^B(s,(a,b))=(B_s)_{ab}$,
     $G_N=(P_N^A)^\dagger P_N^B$, and
     $K=\Lambda^{\mathsf T}\otimes\Id_D$. Then
-    \begin{align}
-        \tr\!\left(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda)\right)
-         & =\tr(KG_NKG_N^\dagger),
-        \label{eq:stationary_density_overlap}           \\
-        (G_N)_{(a,b),(c,e)}
-         & =\bigl[\E_{BA}^N(\ketbra{e}{b})\bigr]_{c,a},
-        \qquad \E_{BA}(X)=\sum_iB_iXA_i^\dagger.
-        \label{eq:stationary_density_mixed_gram}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tr\bigl(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda)\bigr) & =\tr(KG_NKG_N^\dagger)
+            = \tn[trace, bond[heavy]]{ K & G_N & K & G_N^\dagger } \label{eq:stationary_density_overlap} \\
+            (G_N)_{(a,b),(c,e)} & = \tn{ B : left=c & \cdots & B : right=e \\ \bar A : left=a & \cdots & \bar A : right=b }
+            =\bigl[\E_{BA}^N(\ketbra{e}{b})\bigr]_{c,a}, \label{eq:stationary_density_mixed_gram}
+        \end{align}
+    \end{tnmath}
+    where $\E_{BA}(X)=\sum_iB_iXA_i^\dagger$ and the heavy line is the virtual pair $\C^D\otimes\C^D$.
     In particular, if $\E_{BA}^N(X)\to0$ for every $X\in\MN{D}$,
-    then the overlap in (\ref{eq:stationary_density_overlap}) tends to zero.
-    The contraction has four factors on the fixed virtual pair space:
-    % Formula: tr(K G_N K G_N^dagger).
-    % Source verdict: the quadratic contraction in PGWSVC08 Theorem 2,
-    % lines 316--320, after reshuffling the two mixed transfer iterates.
-    % Ink-to-index: consecutive virtual pair indices connect K,G_N,K,G_N^dagger.
-    % The periodic return identifies the last outgoing and first incoming index.
-    % Contraction set: all four pair-space indices; no physical index is free.
-    % Boundary signature: virtual-west=0 | virtual-east=0 |
-    % physical-up=0 | physical-down=0.
-    % TENKZ-STATIONARY-OVERLAP-BEGIN
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=4, boundary=periodic]
-            \tn[skin=box, label pos=n]{K} & \tn[skin=box, label pos=n]{G_N} &
-            \tn[skin=box, label pos=n]{K} & \tn[skin=box, label pos=n]{G_N^\dagger}
-        \end{tenkz}.
-    \end{center}
-    % TENKZ-STATIONARY-OVERLAP-END
+    then the overlap (\ref{eq:stationary_density_overlap}) tends to zero.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:stationary_density_factorization}
-    Cyclicity of the trace moves the physical factors in
-    $\tr(P_N^AK(P_N^A)^\dagger P_N^BK(P_N^B)^\dagger)$ onto the virtual
-    pair space. Expanding the mixed transfer iterate gives
-    (\ref{eq:stationary_density_mixed_gram}). Since all factors in
-    (\ref{eq:stationary_density_overlap}) have dimension $D^2$, entrywise
-    decay of $G_N$ forces the scalar overlap to vanish.
+    By cyclicity of the trace,
+    $\tr(P_N^AK(P_N^A)^\dagger P_N^BK(P_N^B)^\dagger)=\tr(KG_NKG_N^\dagger)$. All four factors have the fixed dimension
+    $D^2$, so $G_N\to0$ forces the overlap to vanish.
 \end{proof}
 
 \begin{lemma}[Physical density covariance]
     \label{thm:stationary_density_covariance}
-    \lean{MPSTensor.stationaryBlockDensity_rotatePhysical,
+    \lean{MPSTensor.chainBlockDensity_rotatePhysical,
         MPSTensor.stationaryBlockDensity_eq_of_unitary_gaugePhase}
     \leanok
     \uses{def:stationary_physical_block_density}
@@ -206,11 +151,118 @@
     $\varrho_N(B,\Lambda)=\varrho_N(A,\Lambda)$ for every $N$.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
+    Physical rotation acts on every site:
+    \begin{tnmath}
+        \[ \varrho_N(B,\Lambda) = \tn{ (\Lambda & B : up, down=none & \cdots & B : up, down=none & ) \\ & \bar B : down, up=none & \cdots & \bar B : down, up=none & }
+            = \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & } \]
+    \end{tnmath}
+    For a virtual gauge $B_s=\mu^NVA_sV^\dagger$, the phases cancel in $B_sB_t^\dagger$, and
+    \begin{tnmath}
+        \[ \varrho_N(B,\Lambda) = \tn{ (\Lambda & V & A^{[N]} : up, down=none & V^\dagger & ) \\ & \bar V & \bar A^{[N]} : down, up=none & \bar V^\dagger & }
+            = \tn{ (\Lambda & A^{[N]} : up, down=none & ) \\ & \bar A^{[N]} : down, up=none & } = \varrho_N(A,\Lambda) \]
+    \end{tnmath}
+\end{proof}
+
+\subsection{The spectrum of a block and of a cut}
+
+Let the transfer map $\mathcal E(X)=\sum_iA_iXA_i^\dagger$ have $1$ as an algebraically simple
+eigenvalue and all other eigenvalues strictly inside the unit disk, with $\mathcal E(R)=R$,
+$\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption of
+\cite[Section~II.D]{Cirac2021Matrix}.
+
+\begin{definition}[Density of a block of the infinite chain]
+    \label{def:chain_block_density}
+    \lean{MPSTensor.chainBlockDensity, MPSTensor.chainBlockDensity_apply,
+        MPSTensor.chainBlockComparison}
     \leanok
-    Physical rotation multiplies the blocked physical matrix by
-    $u^{\otimes N}$. In the virtual-gauge case,
-    $B_s=\mu^NVA_sV^\dagger$, so the phases cancel in
-    $B_sB_t^\dagger$. Cyclicity of the trace then replaces
-    $V^\dagger\Lambda V$ by $\Lambda$.
+    \uses{def:stationary_physical_block_density}
+    The density matrix of $N$ consecutive sites is
+    \begin{tnmath}
+        \[ (\varrho_N)_{s,t} = \tn{ (L & A : up=s_1, down=none & \cdots & A : up=s_N, down=none & R) \\ & \bar A : down=t_1, up=none & \cdots & \bar A : down=t_N, up=none & }
+            = \tr(LA_sRA_t^\dagger)\,. \]
+    \end{tnmath}
+    For $R=\Id$ it is the density of
+    Definition~\ref{def:stationary_physical_block_density}. The comparison matrix of size $D^2$ is
+    $F_N=(L^T\otimes R)\,G_N$ with
+    \begin{tnmath}
+        \[ (G_N)_{(\alpha,\beta),(\alpha',\beta')} = \tn{ A : left=\alpha' & \cdots & A : right=\beta' \\ \bar A : left=\alpha & \cdots & \bar A : right=\beta }\,. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Spectrum of a long block]
+    \label{thm:chain_block_spectrum}
+    \lean{MPSTensor.charpoly_chainBlockDensity, MPSTensor.tendsto_mapLM_pow_of_simpleEigenvalue,
+        MPSTensor.tendsto_mapLM_conjTranspose_pow_of_simpleEigenvalue,
+        MPSTensor.tendsto_chainBlockComparison, MPSTensor.tendsto_trace_chainBlockDensity_pow}
+    \leanok
+    \uses{def:chain_block_density}
+    The matrices $\varrho_N$ and $F_N$ have the same nonzero eigenvalues with multiplicities, and
+    $F_N\to(RL)^T\otimes RL$. In particular
+    $\tr\varrho_N^k\to\bigl(\tr(LR)^k\bigr)^2$ for all $k\ge1$. So in the limit the eigenvalues of the
+    density of a block are the products of two eigenvalues of $LR$, one for each end of the block
+    \cite[Section~II.D]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    With $P_{s,(\alpha,\beta)}=(A_s)_{\alpha\beta}$, $\varrho_N=P(L^T\otimes R)P^\dagger$ and $G_N=P^\dagger P$, and $XY$ and $YX$
+    have the same nonzero eigenvalues. By the assumption on the spectrum
+    \begin{tnmath}
+        \[ \mathcal E^N = \tn{ A & \cdots & A \\ \bar A & \cdots & \bar A } \longrightarrow \tn{ R) & (L \\ & }\,, \]
+    \end{tnmath}
+    so $G_N\to R^T\otimes L$.
+\end{proof}
+
+\begin{theorem}[Schmidt coefficients of a cut]
+    \label{thm:open_cut_schmidt}
+    \lean{MPSTensor.openCutMatrix, MPSTensor.openCutComparison,
+        MPSTensor.charpoly_openCutMatrix_mul_conjTranspose, MPSTensor.tendsto_openCutComparison,
+        MPSTensor.tendsto_trace_openCut_pow_div}
+    \leanok
+    \uses{thm:chain_block_spectrum}
+    Let
+    \begin{tnmath}
+        \[ \ket\psi = \tn{ l : matrix, orange, left=none & A & \cdots & A & A & \cdots & A & r : matrix, orange, right=none \\ : cut \on (4.5,.4)..(4.5,1.6) \\ "$m$" : brace, below \on (2,1)..(4,1) \\ "$n$" : brace, below \on (5,1)..(7,1) } \]
+    \end{tnmath}
+    be the state of an open chain, cut
+    between its first $m$ and its last $n$ sites. The squares of its Schmidt coefficients are, up to
+    zeros, the eigenvalues of
+    $\mathcal E^n(\ket r\bra r)\,(\mathcal E^*)^m(\ket l\bra l)$. If $\bra rL\ket r\ne0$ and
+    $\bra lR\ket l\ne0$, then for $m,n\to\infty$ this matrix, divided by its trace, converges to $RL$,
+    and all moments of the normalized squares converge to those of the eigenvalues of $LR$:
+    \begin{align*}
+        \frac{\tr(\psi\psi^\dagger)^k}{(\tr\psi\psi^\dagger)^k}\longrightarrow\tr(LR)^k,\qquad k\ge1.
+    \end{align*}
+    If $L$ and $R$ are positive definite, the conditions hold for all nonzero boundary vectors. For a
+    finite chain the statement of \cite[Section~II.D]{Cirac2021Matrix} is this limit.
+\end{theorem}
+\begin{proof}\leanok
+    The matrix of coefficients is the product of those of the two halves. Their Gram matrices are
+    $(\mathcal E^*)^m(\ket l\bra l)$ and $\mathcal E^n(\ket r\bra r)$, and
+    \begin{tnmath}
+        \[ \tn{ l : matrix, orange, left=none & A & \cdots & A \\ \bar l : matrix, orange, left=none & \bar A & \cdots & \bar A } \longrightarrow \bra lR\ket l\;\tn{ (L & \\ & }\,, \qquad
+            \tn{ A & \cdots & A & r : matrix, orange, right=none \\ \bar A & \cdots & \bar A & \bar r : matrix, orange, right=none } \longrightarrow \bra rL\ket r\;\tn{ & R) \\ & }\,. \]
+    \end{tnmath}
+\end{proof}
+
+\begin{theorem}[Entropy of a long block]
+    \label{thm:chain_block_entropy}
+    \lean{MPSTensor.tendsto_reducedPureBlockState, MPSTensor.tendsto_pureBlockEntropy,
+        MPSTensor.tendsto_vonNeumannEntropy_chainBlockDensity,
+        MPSTensor.sqrt_mul_mul_sqrt_posSemidef,
+        MPSTensor.tendsto_conjTranspose_physicalMatrix_mul}
+    \leanok
+    \uses{thm:chain_block_spectrum, def:chain_block_density}
+    Let in addition $L$ and $R$ be positive semidefinite. On a ring of $N$ sites the normalized state
+    of the first $n$ sites and its entropy converge for $N\to\infty$ to $\varrho_n$ and to
+    $S_n=S(\varrho_n)$. The entropy of the infinite chain has the finite limit
+    \begin{align*}
+        \lim_{n\to\infty}S_n=2\,S\bigl(\sqrt L\,R\,\sqrt L\bigr)
+    \end{align*}
+    \cite[Section~III]{Cirac2021Matrix}. The eigenvalues of $\sqrt L\,R\,\sqrt L$ are those of $LR$,
+    the entanglement spectrum of one cut.
+\end{theorem}
+\begin{proof}\leanok
+    Up to normalization the ring state is $PG'P^\dagger$, with the Gram matrix $G'\to L^T\otimes R$ of the other $N-n$ sites. The
+    entropy of $\varrho_n=(PK)(PK)^\dagger$, $K=\sqrt L^{\,T}\otimes\sqrt R$, is that of $KG_nK$, of fixed size $D^2$, which converges to
+    $(\sqrt LR\sqrt L)^T\otimes\sqrt RL\sqrt R$ with factors of equal entropy.
 \end{proof}

@@ -60,13 +60,6 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
 
-private theorem cutMatrix_localLift (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ)
-    (K : Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))
-      (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) ℂ) :
-    cutMatrix (interval L 0 k) (toEuclideanLin (ManyBody.place (interval L 0 k) K) ψ) =
-      K * cutMatrix (interval L 0 k) ψ :=
-  ManyBody.cutMatrix_place_mulVec K ψ
-
 private theorem exists_left_supported_product
     (ψ χ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ)
     (u z : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) → ℂ)
@@ -80,7 +73,9 @@ private theorem exists_left_supported_product
     ManyBody.place_mem_supportedOperators _, ?_⟩
   apply cutMatrix_injective k
   dsimp only
-  rw [cutMatrix_localLift ψ k (vecMulVec u z), hχ, vecMulVec_mul, ← mulVec_transpose, hv]
+  refine (ManyBody.cutMatrix_place_mulVec _ _).trans ?_
+  rw [hχ, vecMulVec_mul, ← mulVec_transpose]
+  exact congrArg _ hv
 
 private noncomputable def rightCutLift (k : ℕ)
     (R : Matrix ((i : {i : Fin L // i ∉ interval L 0 k}) → Fin q)

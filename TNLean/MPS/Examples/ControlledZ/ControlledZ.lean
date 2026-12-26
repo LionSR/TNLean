@@ -271,13 +271,6 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
 
 /-! ### The blocking of two sites is simple -/
 
-/-- A letter of the blocking of two sites is the product of the two letters of the
-blocked words. -/
-theorem blockOp_czTensor_two_apply (I J : Fin 2 → Fin 2) :
-    czTensor.blockOp 2 (I, J) =
-      czTensor (I 0, J 0) * czTensor (I 1, J 1) :=
-  MPTensor.blockOp_two_apply czTensor I J
-
 /-- The bond basis vector \(|i_1 i_2\rangle\) of a blocked index \(\mathbf i = (i_1, i_2)\). -/
 noncomputable def czBlockBond (I : Fin 2 → Fin 2) : Fin 4 :=
   czBond (I 0, I 1)
@@ -299,7 +292,7 @@ of (c)). -/
 theorem blockOp_czTensor_two (I J : Fin 2 → Fin 2) :
     czTensor.blockOp 2 (I, J) =
       if I = J then vecMulVec (czBlockVec I) (Pi.single (czBlockBond I) 1) else 0 := by
-  rw [blockOp_czTensor_two_apply]
+  rw [MPTensor.blockOp_two_apply]
   split_ifs with h
   · subst h
     exact czTensor_mul_czTensor _ _

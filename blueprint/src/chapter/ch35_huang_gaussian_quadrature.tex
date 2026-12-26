@@ -1,11 +1,9 @@
 \section{Finite Gaussian quadrature}
 \label{sec:huang_gaussian_quadrature}
 
-The Gaussian error-reduction construction of
-\cite[Section 5.4, Lemma 19]{Huang2015GroundState} separates truncation in time,
-finite quadrature and approximation of each propagator. The results below establish
-the quadrature step with exact Gaussian interval masses. They do not construct a
-matrix product operator approximation to the full time evolution.
+\cite[Section 5.4, Lemma 19]{Huang2015GroundState} truncates a Gaussian average
+in time, replaces it by a finite sum, and approximates each propagator. This is
+the finite sum, with exact Gaussian masses of the intervals as weights.
 
 \begin{definition}[Time mesh and Gaussian weights]
     \label{def:huang_time_mesh}
@@ -37,12 +35,8 @@ matrix product operator approximation to the full time evolution.
     \]
     If $T\ge0$, every node belongs to $[-T,T]$ and $N\le2T/\delta+2$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The cells are pairwise disjoint and cover $[-T,T]$, including the right endpoint.
-    Choosing a cell containing a given point gives its nearby node.
-    Additivity gives the mass identity. The node bounds follow from their definition,
-    and the ceiling estimate gives the sample count.
+\begin{proof}\leanok
+    The cells are disjoint and cover $[-T,T]$, including the right endpoint, which gives the node and the mass.
 \end{proof}
 
 \begin{lemma}[Gaussian quadrature error]
@@ -64,13 +58,10 @@ matrix product operator approximation to the full time evolution.
     \]
     For the last estimate at $h=0$, the exponential term is understood as $2$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:huang_time_mesh_mass}
-    For $t\in I_j$ one has $|t-t_j|\le\delta$. Integrate the Lipschitz estimate
-    on each cell and sum; the total Gaussian mass is at most one. The full integral
-    differs from the truncated integral by at most the Gaussian mass outside $[-T,T]$,
-    which is bounded by the displayed exponential term.
+    Integrate $\|f(t)-f(t_j)\|\le M\delta$ over $I_j$ and sum; the total mass is at most one. The Gaussian mass outside
+    $[-T,T]$ is at most $2e^{-T^2/(2h)}$.
 \end{proof}
 
 \begin{lemma}[Quadrature at prescribed mesh error]
@@ -108,10 +99,8 @@ matrix product operator approximation to the full time evolution.
     $2T(\|H\|+1)/\varepsilon+2$ samples. This estimate applies in particular to a
     Hamiltonian shifted by an energy estimate.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The group law for the unitary path gives
-    $\|U(t)-U(s)\|=\|U(t-s)-I\|$. The Duhamel estimate against the zero generator
-    bounds this by $\|H\||t-s|$. Unitarity bounds the integrand norm by one, so the
-    preceding theorem applies in operator norm.
+\begin{proof}\leanok
+    \uses{thm:huang_time_mesh_error}
+    By the Duhamel estimate against the zero generator $\|U(t)-U(s)\|=\|U(t-s)-I\|\le\|H\||t-s|$. Apply
+    Lemma~\ref{thm:huang_time_mesh_error} to $\|U(t)\|=1$.
 \end{proof}

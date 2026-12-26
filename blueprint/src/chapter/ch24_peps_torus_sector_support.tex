@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Interior support of coherent regular torus closures]%
     \label{thm:peps_regular_torus_sector_interior_support}
     \lean{TNLean.PEPS.range_torusClosureSuperpositionCut_le_regionGroundSpace_interior_rectangle,
@@ -11,29 +15,21 @@
     closure vectors, where $g_i h_i=h_i g_i$ for every $i$.
     Let $R$ be a positive coordinate rectangle whose starting
     coordinates are positive and whose ending coordinates are
-    strictly below the torus periods. Then the physical coefficient
+    strictly below the torus periods, so that no seam meets $R$:
+ \begin{tnmath}
+     \[ \Psi=\sum_i\mu_i\ \tn[lattice, periodic=xy]{ R : region, blue, inside \on (2,2)..(4,3) \\ \sites{6}{4} \\ g_i : red, label=none \along (.4,.5), (6.6,.5) \\ h_i : orange, label=none \along (.5,.4), (.5,4.6) \\ "$g_i$" : red \at (7,.5) \\ "$h_i$" : orange \at (.5,5) } \]
+    \end{tnmath}
+    Then the physical coefficient
     matrix across $R$ has range exactly the original regional
-    ground space $\mathcal G_R$. Equivalently, the reduced
-    density of $\Psi$ satisfies
-    \[
-        \operatorname{ran}\rho_R=\mathcal G_R.
-    \]
-    This is an interior support consequence of
-    \cite[Theorem~5.5 and Corollary~6.10]{Schuch2010PEPS}; it does
-    not classify the full torus parent-Hamiltonian ground space.
-    The strict interior regular-sector scope and the remaining full parent-kernel classification are recorded in
-    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+ ground space $\mathcal G_R$; equivalently,
+ $\operatorname{ran}\rho_R=\mathcal G_R$
+ \cite[Theorem~5.5 and Corollary~6.10]{Schuch2010PEPS}. The full torus parent-Hamiltonian ground space is
+ the subject of Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_closure_interior_parent_constraints,lem:peps_torus_rectangle_boundary_card,thm:peps_regular_region_dimension}
-    Every complementary physical slice of $\Psi$ lies in
-    $\mathcal G_R$, so the coefficient range is contained in that
-    space. The simply connected regular Schmidt-rank theorem gives
-    rank $|G|^{|\partial R|-1}$ for the nonzero coherent sum.
-    The connected open-region contraction has precisely the same
-    dimension. Inclusion and equality of dimensions therefore give
-    equality of the two spaces. The reduced density is the product
-    of the coefficient matrix and its adjoint, which has the same
-    range as the coefficient matrix.
+    Every complementary slice of $\Psi$ lies in $\mathcal G_R$, and by the simply connected regular
+    Schmidt-rank theorem the coefficient matrix has rank $|G|^{|\partial R|-1}=\dim\mathcal G_R$. So its
+    range is $\mathcal G_R$, as is that of $\rho_R$, its product with its adjoint.
 \end{proof}

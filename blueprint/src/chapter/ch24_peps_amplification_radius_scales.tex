@@ -23,9 +23,8 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Substituting the fixed parameters gives the exponent inequalities, and
-    since each power in the numerator has exponent strictly smaller than $\beta$,
-    the quotient tends to zero.
+    The inequalities are arithmetic in the fixed parameters, and
+    each power in the numerator has exponent strictly smaller than $\beta$.
 \end{proof}
 
 \begin{lemma}[Uniform control of rounded collars]
@@ -44,20 +43,18 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Combining the preceding limit with
-    $\lfloor L^{1-\varepsilon}\rfloor\le L^{1-\varepsilon}$ yields the scale
+    Use the limit of Lemma~\ref{thm:area_law_radius_exponent_gaps} and
+    $\lfloor L^{1-\varepsilon}\rfloor\le L^{1-\varepsilon}$. This is the scale
     comparison in the final paragraph of the proof of
-    \cite[Proposition~10.2]{OpenAI2026AreaLaw}, while the geometric clearance and
-    amplified mutual-information estimate require separate arguments.
+    \cite[Proposition~10.2]{OpenAI2026AreaLaw}.
 \end{proof}
 
 \subsection{The clock time and a good realization}
 
-We now choose the clock time and truncation radius in the proof of
-\cite[Proposition~10.2]{OpenAI2026AreaLaw} and select a clock
-realization on which the excited component, the omitted events, and the radius
-truncation are all small, taking the three preceding averaged estimates as
-inputs.
+The clock time and the truncation radius in the proof of
+\cite[Proposition~10.2]{OpenAI2026AreaLaw} are chosen so that on some clock
+realization the excited component, the omitted events, and the radius
+truncation are all small.
 
 \begin{definition}[Clock time and truncation radius]
     \label{def:area_law_amplification_time_radius}
@@ -84,12 +81,9 @@ inputs.
     $\varepsilon>0$. Then some realization satisfies
     $X,Y,Z\le\varepsilon$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Markov's inequality the events $X^2\ge\varepsilon^2$,
-    $Y\ge\varepsilon$ and $Z\ge\varepsilon$ have probabilities at most
-    $a/\varepsilon^2$, $b/\varepsilon$ and $c/\varepsilon$. Their union has
-    probability less than one, so its complement is nonempty.
+\begin{proof}\leanok
+    By Markov's inequality $X^2\ge\varepsilon^2$, $Y\ge\varepsilon$ or $Z\ge\varepsilon$ has probability at most
+    $a/\varepsilon^2+b/\varepsilon+c/\varepsilon<1$.
 \end{proof}
 
 \begin{lemma}[A polynomial weight under a stretched exponential]
@@ -99,12 +93,9 @@ inputs.
     Let $c,\alpha>0$. There is $B\ge1$, depending only on $c$ and $\alpha$,
     such that $(1+r)^2e^{-cr^\alpha}\le B$ for every $r\ge0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $r\le1$ the left side is at most $4$. For $r\ge1$ and an integer
-    $m\ge2/\alpha$, comparing with the $m$-th term of the exponential series
-    gives $e^{cr^\alpha}\ge c^mr^{\alpha m}/m!\ge c^mr^2/m!$, so the left side
-    is at most $4m!/c^m$.
+\begin{proof}\leanok
+    For $r\le1$ the left side is at most $4$. For $r\ge1$ and an integer $m\ge2/\alpha$,
+    $e^{cr^\alpha}\ge c^mr^{\alpha m}/m!\ge c^mr^2/m!$, so the left side is at most $4m!/c^m$.
 \end{proof}
 
 \begin{lemma}[The scale choices]
@@ -126,17 +117,11 @@ inputs.
         Ct_*s(1+r)^2M_0e^{-cr^\alpha} & \le n^{-3K}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_amplification_poly_stretched_exp}
-    The first bound follows from $gt_*=6(\mathcal I+w+K\log n)$. Since
-    $\log M_0\le gt_*/4$ and $r^\alpha\ge C'(t_*+K\log n)$, the choice
-    $cC'=g/2+2v+12$ leaves at most a factor
-    $C\,C_0\,n^2\,t_*e^{-t_*}\,n^{-6K}$ in the second bound. In the third,
-    half of the stretched exponential absorbs $(1+r)^2$ into a constant
-    $B\ge1$ depending only on $c$ and $\alpha$, by comparing a power of
-    $r^\alpha$ with the exponential series. Finally $t_*e^{-t_*}\le1$, and
-    $n\ge CC_0B$ gives the remaining factor $n^{-3K}$.
+    First, $gt_*=6(\mathcal I+w+K\log n)$. As $\log M_0\le gt_*/4$ and $r^\alpha\ge C'(t_*+K\log n)$,
+    $cC'=g/2+2v+12$ leaves at most $C\,C_0\,n^2\,t_*e^{-t_*}\,n^{-6K}$ in the second bound. In the third, half of
+    the exponential absorbs $(1+r)^2$ into a constant $B(c,\alpha)\ge1$. Take $n\ge CC_0B$.
 \end{proof}
 
 \begin{lemma}[A good clock realization]
@@ -156,19 +141,16 @@ inputs.
         \mathbb EZ   & \le Ct_*s(1+r)^2M_0e^{-cr^\alpha}.
     \end{align*}
     Then one realization satisfies $X,Y,Z\le n^{-K}$.
-    In the proof of \cite[Proposition~10.2]{OpenAI2026AreaLaw}, where $s=|S_0|$
+    In the proof of \cite[Proposition~10.2]{OpenAI2026AreaLaw}, $s=|S_0|$
     and the three variables are $\|D(I-P_\Omega)\zeta\|$,
-    $\|(D-D_{\rm ret})\zeta\|$, and $M_0\|D_{\rm ret}-L'\|$,
-    taking the three averaged estimates as hypotheses yields this simultaneous
-    bound on a single clock realization.
+    $\|(D-D_{\rm ret})\zeta\|$, and $M_0\|D_{\rm ret}-L'\|$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:area_law_amplification_scale_bounds,thm:area_law_amplification_three_failures}
     By Lemma~\ref{thm:area_law_amplification_scale_bounds} the three
     averages are at most $n^{-6K}$, $n^{-3K}$ and $n^{-3K}$. With
-    $\varepsilon=n^{-K}\le1/2$, the failure probabilities sum to at most
-    $\varepsilon^4+2\varepsilon^2<1$, so
-    Lemma~\ref{thm:area_law_amplification_three_failures} gives a realization
-    where $X,Y,Z\le n^{-K}$.
+    $\varepsilon=n^{-K}\le1/2$ the failure probabilities sum to at most
+    $\varepsilon^4+2\varepsilon^2<1$; apply
+    Lemma~\ref{thm:area_law_amplification_three_failures}.
 \end{proof}

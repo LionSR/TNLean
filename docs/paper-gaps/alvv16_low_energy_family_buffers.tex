@@ -10,7 +10,7 @@
 \date{October 29, 2026}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source regime}
 
@@ -234,15 +234,22 @@ stronger product estimate is not inferred by increasing a count in a
 previously established product estimate. This calibration does not change
 the Hamiltonian or either spectral target.
 
-\section{Remaining qualifications}
+\section{The unrestricted statement}
 
-The finite theorem uses the positive-log convention $L\ge2$ and
-nontrivial qudit dimension $q\ge2$, at fixed positive density bandwidth.
-Its displayed count is retained explicitly rather than replaced by an
-unspecified soft asymptotic expression. The full source programme also
-requires the low-density bootstrap and sampled merge-tree induction.
-Efficient central tensor representations and running-time claims are
-separate. The false soft-cluster estimate is not used.
+The restrictions of the bounded conclusion are not needed.
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_low_density_agsp} proves the
+conclusions of the source theorem for every chain of $n\ge2$ sites, every local
+dimension $q\ge1$, every interval, every $\mu>0$ and every
+$\eta_1\le\eta_{\mathrm{LD}}$. The lower bound on $\eta_1$ in
+(\ref{eq:ld_source_bandwidth}) is not needed. The count is
+$\log D\le C\,(\log(n+2)/\mu)\,S^3$ with
+$S=\log(q/\min\{1,\mu/(3\log n)\})+\log(\eta_{\mathrm{LD}}+3)+20$ and $C$
+depending only on $\eta_{\mathrm{LD}}$ and the constant $\mu$, and the operators
+are matrix product operators. At $n=1$ the source's $\mu/\log n$ is undefined.
+
+The low-density bootstrap and the merge tree are treated in
+\path{alvv16_low_energy_family_scope.tex}, and the running time in
+\path{alvv16_cost_model.tex}.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

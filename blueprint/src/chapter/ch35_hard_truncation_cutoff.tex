@@ -41,17 +41,14 @@
     truncated-side assertion of \cite[Proposition~4.4(1)]{Arad2016RigorousRG}.
 \end{example}
 \begin{proof}\leanok
-    All terms are diagonal in the computational basis. The vector
-    $|1,0,\ldots,0\rangle$ attains the stated ground energies.
-    If the label at site $1$ is zero, the boundary energy is at least $3/4$;
-    otherwise the first internal term contributes one, before or after clipping.
-    On $\psi=|1,\ldots,1\rangle$ one has
+    All terms are diagonal, and $|1,0,\ldots,0\rangle$ attains the ground energies: the boundary energy is at least
+    $3/4$ if site $1$ has label zero, and otherwise the first internal term contributes one, clipped or not. For
+    $\psi=|1,\ldots,1\rangle$
     \begin{align}
         A\psi            & =K\psi,        &
         H\psi            & =K\psi,        &
         \widetilde H\psi & =\tfrac32\psi, &
-        P\psi            & =\psi.\notag
+        P\psi            & =\psi,\notag
     \end{align}
-    Since $\|\psi\|=1$, the discrepancy norm is at least $K-3/2$.
-    Choose $K$ larger than any prescribed error bound plus two.
+    so the norm is at least $K-3/2$, which is unbounded.
 \end{proof}

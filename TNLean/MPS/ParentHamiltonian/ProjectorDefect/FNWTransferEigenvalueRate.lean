@@ -59,7 +59,7 @@ omit [DecidableEq α] in
 /-- Every nonzero FNW remainder eigenvalue is a transfer eigenvalue.
 This is the algebraic step in the rate prescription following `boundAm`
 in Nachtergaele, Section 6, lines 2407--2412. -/
-theorem fnwTransfer_hasEigenvalue_of_remainder [NeZero D]
+theorem fnwTransfer_hasEigenvalue_of_remainder
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {ν : ℂ} (hν0 : ν ≠ 0)
     (hν : Module.End.HasEigenvalue
@@ -192,7 +192,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
     hdecay.eventually (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num))]
     with m hmix hLm hsmall
   exact ⟨hsmall, fun r ℓ hℓ ↦
-    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A hP.norm
+    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A
       hP.fixedPoint_is_fixed hInj hLm hmix hsmall r ℓ⟩
 
 end MPSTensor

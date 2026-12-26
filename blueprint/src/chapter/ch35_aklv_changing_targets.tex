@@ -1,9 +1,13 @@
 \section{One changing-target sequence at a fixed cut}
 
-The following construction keeps one physical window fixed. Its clipping
-threshold increases with the index, and each state is obtained by filtering
-the actual preceding state. The accuracy-dependent enlarged-window choice
-is a separate argument.
+The window is fixed, the clipping threshold increases with the index, and each
+state is obtained by filtering the preceding one.
+
+\begin{tntensors}
+    \tndeclare{K_0,K_1,K_2}{gate, yellow, wide=5}
+    \tndeclare{\chi_{\mathrm L}}{state, gray, wide=2}
+    \tndeclare{\chi_{\mathrm R}}{state, gray, wide=3}
+\end{tntensors}
 
 \begin{definition}[Dyadic weights, thresholds and degrees]
     \label{def:aklv_sequence_parameters}
@@ -78,14 +82,14 @@ is a separate argument.
     Separate the final factor from the finite product.
 \end{proof}
 
-\begin{definition}[One actual normalized refinement]
+\begin{definition}[One normalized refinement]
     \label{def:aklv_sequence_step}
     \lean{TNLean.MPS.AreaLaw.IsAKLVSequenceStep}
     \leanok
     \uses{def:aklv_sequence_parameters}
     Fix the original interaction, its three regional minima $e$, a window
     with central cut $k=a+\lfloor s/2\rfloor$, and its normalized ground
-    vector $\Omega$. Let $B_{i+1}$ be the actual two-exterior truncation
+    vector $\Omega$. Let $B_{i+1}$ be the two-exterior truncation
     at threshold $t_{i+1}$, with these same minima.
     A refinement from $x$ to $y$ consists of an energy $E$, unit vector
     $\phi$, real polynomial $p$ of degree $\ell_{i+1}$ and scalar $c$ of
@@ -107,37 +111,30 @@ is a separate argument.
     Suppose the original supported nearest-neighbour terms are positive
     contractions, $\Omega$ is a unit ground vector at energy $\mu$ with
     positive projector gap $g$, and $\mu+g$ is a spectral value.
-    Let $s\ge6$ and $a+s+1\le L$. Fix actual minimizing energies $e$ of
+    Let $s\ge6$ and $a+s+1\le L$. Fix minimizing energies $e$ of
     the three original normalization Hamiltonians.
-    If $\|x\|=1$ and $\|x-\Omega\|^2\le\beta_i/16$, there is an actual
+    If $\|x\|=1$ and $\|x-\Omega\|^2\le\beta_i/16$, there is a
     refinement $y$ with
     \begin{align*}
         \|y\|                  & =1,                                & \|y-\Omega\|^2 & \le\beta_{i+1}/16,\notag \\
         \operatorname{SR}_k(y) & \le D_{i+1}\operatorname{SR}_k(x).
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The physical refinement returns minimizing energies for the same three
-    reference Hamiltonians. Uniqueness of each minimum identifies them with
-    the fixed $e$. Its actual clipped target satisfies
-    $\|\phi-\Omega\|^2\le\beta_{i+1}/100$.
-    With $\beta=\beta_{i+1}$, the squared triangle inequality gives
-    $\|x-\phi\|^2\le2(2\beta/16+\beta/100)=27\beta/100$.
-    The stronger target contraction and $\delta_{i+1}\le1/256$ give
-    $\|y-\phi\|^2\le8\delta_{i+1}\|x-\phi\|^2\le\beta/64$.
-    Hence $\|y-\Omega\|^2\le2(\beta/64+\beta/100)\le\beta/16$.
-    The physical polynomial's operator-Schmidt bound multiplies the rank
-    of the actual input; normalization and the unit phase preserve it.
+\begin{proof}\leanok
+    The physical refinement has the same three reference Hamiltonians, hence the fixed $e$, and a target with
+    $\|\phi-\Omega\|^2\le\beta/100$, $\beta=\beta_{i+1}$. So $\|x-\phi\|^2\le2(2\beta/16+\beta/100)=27\beta/100$, and target
+    contraction with $\delta_{i+1}\le1/256$ gives $\|y-\phi\|^2\le8\delta_{i+1}\|x-\phi\|^2\le\beta/64$. Hence
+    $\|y-\Omega\|^2\le2(\beta/64+\beta/100)\le\beta/16$. The polynomial multiplies the rank by at most its operator-Schmidt bound.
 \end{proof}
 
-\begin{definition}[Actual product-filter initialization]
+\begin{definition}[Product-filter initialization]
     \label{def:aklv_sequence_initialization}
     \lean{TNLean.MPS.AreaLaw.IsAKLVSequenceInitialization}
     \leanok
     \uses{thm:aklv_physical_product_initialization}
-    At threshold $T(g)$, let $B_0$ be the actual clipped Hamiltonian.
-    Initialization consists of its actual unit ground vector $\phi_0$,
+    At threshold $T(g)$, let $B_0$ be the clipped Hamiltonian.
+    Initialization consists of its unit ground vector $\phi_0$,
+    with gap at least $9g/10$ above it,
     a real polynomial $p_0$ of degree $s^2$ with $p_0(E^{(0)})=1$, where $B_0\phi_0=E^{(0)}\phi_0$, and
     $p_0(B_0)\phi_0=\phi_0$, a unit product vector $\chi$ across the
     central cut, and a scalar $c_0$ of modulus one, with
@@ -154,14 +151,14 @@ is a separate argument.
     There is a universal real $A\ge21$ with the following property.
     Let the supported nearest-neighbour terms be positive contractions, and
     let $\Omega$ be a unit ground vector at energy $\mu$ with positive
-    projector gap $g$ and actual excited spectral value $\mu+g$.
+    projector gap $g$ and excited spectral value $\mu+g$.
     Set $u=1+\log q+\log(1/g)$ and $s=\lceil Au^2/g\rceil$.
     Suppose this window fits: $a+s+1\le L$.
     Then $q\ge2$, $g\le1$, $s\ge21$, and one fixed family of three
-    actual regional minima $e$ gives a normalized ground energy
+    regional minima $e$ gives a normalized ground energy
     $0\le E_0\le6$ with $E_0+\sum_j e_j=\mu$.
     There is one sequence $(\psi_i)_{i\ge0}$ at the same central cut with
-    actual product-filter initialization and actual refinement
+    product-filter initialization and refinement
     $\psi_i\mapsto\psi_{i+1}$ at every step, satisfying
     \begin{align*}
         \|\psi_i\|                  & =1,                                       & \|\psi_i-\Omega\|^2 & \le2^{-i}/16,\notag \\
@@ -169,18 +166,16 @@ is a separate argument.
         \log R_0                    & \le\frac{198(A+1)(6+2\log(A+1))}{g}\,u^3.
     \end{align*}
     The rank budget here is the exact product in
-    Definition~\ref{def:aklv_sequence_rank_product}.
+    Definition~\ref{def:aklv_sequence_rank_product}: for $i=2$, with $K_0=p_0(B_0)$,
+    the polynomials $K_1,K_2$ of the two refinements, a scalar $\gamma\ne0$, and
+    lines standing for blocks of sites,
+    \begin{tnmath}
+        \[ \psi_2=\gamma\;\tn[gap=1.3]{ K_2 & & & & \\ K_1 & & & & \\ K_0 & & & & \\ \chi_{\mathrm L} & & \chi_{\mathrm R} & & \\ k : cut \on (2.5,.4)..(2.5,4.6) }, \]
+    \end{tnmath}
+    where $\chi=\chi_{\mathrm L}\otimes\chi_{\mathrm R}$ has rank one, the first filter gives the factor $R_0$, and each
+    further one the factor $D_j$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Obtain the fixed minima and the actual initial state from
-    Lemma~\ref{thm:aklv_physical_product_initialization}.
-    At index $i$, consider unit vectors satisfying the asserted error and
-    rank bounds. Lemma~\ref{thm:aklv_dyadic_refinement} constructs a next
-    vector from the actual current vector, with its actual refinement
-    relation, while preserving these bounds. Choose this next vector and
-    iterate the resulting dependent successor map recursively on $i$.
-    The recursion starts at the actual initial product-filter image.
-    The successor rank identity gives the product bound, and the choice
-    specification preserves the normalized-image relation on every edge.
+\begin{proof}\leanok
+    Lemma~\ref{thm:aklv_physical_product_initialization} gives the minima and $\psi_0$. Choose $\psi_{i+1}$ successively from
+    Lemma~\ref{thm:aklv_dyadic_refinement}, with $R_{i+1}=D_{i+1}R_i$.
 \end{proof}

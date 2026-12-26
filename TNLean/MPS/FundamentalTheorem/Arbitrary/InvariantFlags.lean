@@ -69,12 +69,6 @@ theorem nonempty_linearEquiv_wordModule_moduleTensor :
     Matrix.mul_one, moduleTensor, LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply,
     LinearEquiv.symm_apply_apply, Algebra.lsmul_coe]
 
-/-- The word traces of a module are those of its tensor. -/
-theorem trace_evalWord_moduleTensor (w : List α) :
-    (Kraus.evalWord (moduleTensor (α := α) M) w).trace = traceWord M w := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_wordModule_moduleTensor (α := α) M
-  rw [traceWord_congr e, traceWord_wordModule]
-
 /-- The tensor of a simple module on which some letter acts as a nonzero map is admissible. -/
 theorem isAdmissible_moduleTensor [IsSimpleModule (WordAlgebra α) M]
     (h : HasNonzeroLetter α M) : IsAdmissible (moduleTensor (α := α) M) := by

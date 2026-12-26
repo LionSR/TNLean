@@ -1,66 +1,39 @@
 \chapter{Matrix product vectors}\label{ch:mps}
 
 Fix a physical dimension $d$ and a bond dimension $D$.
-All tensors here are translation-invariant with periodic
-boundary conditions (PBC).
+All tensors here are translation-invariant with periodic boundary conditions, unless a site says otherwise. A picture is
+a formula: a line that joins two tensors is a sum over a common index, and a line that ends freely is an index of the
+result. Virtual legs are horizontal, and physical legs point up or down. A heavy physical leg is a word of letters.
+\begin{tntensors}
+    \tndeclare{A,A_k,A_1}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,Z,M,F,\rho,\sigma}{matrix}
+    \tndeclare{V}{matrix, taper-right, right[blue,heavy]}               % a reduction, from D_B to D_A
+    \tndeclare{W}{matrix, taper-left, left[blue,heavy]}
+\end{tntensors}
 
 \section{Basic definitions}
 
 \begin{definition}[MPS tensor]\label{def:mps_tensor}
     \lean{MPSTensor}
     \leanok
-    A (translation-invariant, PBC) \emph{MPS tensor} with
-    physical dimension~$d$ and bond dimension~$D$ is a collection of matrices
-    $\{A^i\}_{i=0}^{d-1}$, where $A^i \in \MN{D}$, indexed by a physical index
-    $i \in \{0, \ldots, d{-}1\}$.
-    Such a tensor defines an MPV family. Diagrammatically,
-    \begin{center}
-        % A^i \in \MN{D}: the node is A, its upper leg is the physical
-        % index i, and the open west/east legs are the two virtual
-        % matrix indices. Boundary signature: (virtual-west=1 |
-        % virtual-east=1 | physical-up=1 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[cols=1, boundary=open]
-            \tn[ports={90:physical:$i$}]{A}
-        \end{tenkz}
-    \end{center}
-    The black node denotes the tensor $A$, the horizontal legs are virtual,
-    and the upper leg is the physical index $i$.
+    An \emph{MPS tensor} with physical dimension~$d$ and bond dimension~$D$ is a family of matrices
+    $A^i\in\MN{D}$, $i\in\{0,\ldots,d{-}1\}$:
+    \begin{tnmath}
+        \[ (A^i)_{\alpha\beta} = \tn{ A : left=\alpha, up=i, right=\beta } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Word evaluation]\label{def:eval_word}
     \lean{Kraus.evalWord}
     \leanok
     \uses{def:mps_tensor}
-    Given a word $w = (i_1, \ldots, i_L) \in \{0,\ldots,d{-}1\}^L$,
-    the \emph{word evaluation} is the matrix product
-    \begin{align}
-        A^w
-         & := A^{i_1} A^{i_2} \cdots A^{i_L} \in \MN{D}.
-        \label{eq:mps_word_eval}
-    \end{align}
-    The empty word evaluates to the identity, $A^\varnothing = \Id_D$.
-    In tensor-network notation,
-    \begin{center}
-        % A^w = A^{i_1} A^{i_2} \cdots A^{i_L}: horizontal bonds are
-        % contracted matrix indices, the two outer virtual legs remain
-        % open, and the upper legs carry the letters of w. The ellipsis
-        % and brace make the L-site word schematic. The ink therefore
-        % displays three representative physical legs; the ellipsis carries
-        % the remaining L-3 factors. Emitted boundary signature of this
-        % finite schematic: (virtual-west=1 | virtual-east=1 |
-        % physical-up=3 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[cols=4, boundary=open, physical=up]
-            \tn[label pos=135, ports={90:physical:$i_1$}]{A} &
-            \tn[label pos=135]{A} & \tn[skin=dots]{} &
-            \tn[label pos=135, ports={90:physical:$i_L$}]{A}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$L\text{ copies}$}
-        \end{tenkz}
-    \end{center}
-    in which each black node denotes the same local tensor $A$, the virtual
-    legs remain open, and the physical legs are labelled by the word
-    $(i_1,\ldots,i_L)$.
+    The \emph{word evaluation} of a word $w=(i_1,\ldots,i_L)$ of letters in $\{0,\ldots,d{-}1\}$ is the matrix product
+    \begin{tnmath}
+        \[ A^w := A^{i_1} A^{i_2} \cdots A^{i_L} \in \MN{D}, \qquad
+            \tn{ A : up[heavy]=w } = \tn{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L } \]
+    \end{tnmath}
+    The empty word evaluates to the identity, $A^\varnothing=\Id_D$.
 \end{definition}
 
 \begin{lemma}[Word evaluation along a listed configuration]
@@ -77,16 +50,17 @@ boundary conditions (PBC).
 \begin{proof}
     \leanok
     \uses{def:eval_word}
-    This follows by induction on $N$ from the recursive definition of word
-    evaluation.
+    This follows by induction on $N$ from the recursive definition of word evaluation.
 \end{proof}
 
 \begin{lemma}[Multiplicativity of word evaluation]\label{lem:eval_word_append}
     \lean{Kraus.evalWord_append}
     \leanok
     \uses{def:eval_word}
-    For any words $w_1, w_2$,
-    $A^{w_1 \cdot w_2} = A^{w_1} A^{w_2}$.
+    For any words $w_1$ and $w_2$, $A^{w_1\cdot w_2}=A^{w_1}A^{w_2}$:
+    \begin{tnmath}
+        \[ \tn{ A : up[heavy]=w_1\cdot w_2 } = \tn{ A : up[heavy]=w_1 & A : up[heavy]=w_2 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -97,8 +71,10 @@ boundary conditions (PBC).
 \begin{lemma}[Centre of $\MN{D}$]\label{lem:center_scalar}
     \lean{Matrix.isScalar_of_commute_span_eq_top}
     \leanok
-    If a matrix $Z \in \MN{D}$ commutes with every element of $\MN{D}$, then
-    there exists $\lambda \in \C$ such that $Z = \lambda \Id_D$.
+    If a matrix $Z\in\MN{D}$ commutes with every matrix, then it is a scalar $\lambda\in\C$ times the identity:
+    \begin{tnmath}
+        \[ \tn{ Z & M } = \tn{ M & Z } \quad\text{for all } M \qquad\Longrightarrow\qquad \tn{ Z } = \lambda\,\tn{ - } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -111,135 +87,80 @@ boundary conditions (PBC).
     \lean{Matrix.exists_eq_kronecker_one_of_intertwines_span_eq_top}
     \leanok
     \uses{lem:center_scalar}
-    Let $(A_i)_{i\in I}$ span $\MN{D}$, and let
-    $C:\C^{m_2}\otimes\C^D\longrightarrow\C^{m_1}\otimes\C^D$ satisfy, for
-    every $i\in I$,
-    \begin{align}
-        (\Id_{m_1}\otimes A_i)C
-         & =C(\Id_{m_2}\otimes A_i).
-        \notag
-    \end{align}
-    Then there is a matrix $F:\C^{m_2}\to\C^{m_1}$ such that
-    $C=F\otimes\Id_D$.
+    Let $(A_i)_{i\in I}$ span $\MN{D}$, and let $C:\C^{m_2}\otimes\C^D\to\C^{m_1}\otimes\C^D$ satisfy
+    $(\Id_{m_1}\otimes A_i)C=C(\Id_{m_2}\otimes A_i)$ for every $i\in I$. Then there is a matrix $F:\C^{m_2}\to\C^{m_1}$
+    such that $C=F\otimes\Id_D$:
+    \begin{tnmath}
+        \[ \tn{ - & C : block, tall=2 \\ A_i : matrix, gray & } = \tn{ C : block, tall=2 & - \\ & A_i : matrix, gray }
+            \quad\text{for all } i \qquad\Longrightarrow\qquad \tn{ C : block, tall=2 \\ } = \tn{ F \\ - } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $(a,b)$ multiplicity block of $C$ commutes with every $A_i$.
-    Since the $A_i$ span the full matrix algebra,
-    Lemma~\ref{lem:center_scalar} makes this block a scalar multiple of the
-    identity. These scalars are the entries of $F$.
+    Each $(a,b)$ multiplicity block of $C$ commutes with the $A_i$, hence with $\MN{D}$, and is
+    $F_{ab}\Id$ by Lemma~\ref{lem:center_scalar}.
 \end{proof}
 
 \begin{definition}[Matrix product vector]\label{def:mpv}
     \lean{MPTensor.mpv}
     \leanok
     \uses{def:eval_word}
-    The \emph{matrix product vector} (MPV) of a tensor~$A$
-    at system size~$N$ is the vector
-    \begin{align}
+    The \emph{matrix product vector} (MPV) of a tensor~$A$ at system size~$N$ is the vector
+    \begin{align*}
         \ket{V^{(N)}(A)}
          & =
         \sum_{i_1, \ldots, i_N = 0}^{d-1}
         \tr\!(A^{i_1} A^{i_2} \cdots A^{i_N})
         \ket{i_1, \ldots, i_N}
         \in (\C^d)^{\otimes N}.
-        \label{eq:mps_mpv_state}
-    \end{align}
-    Equivalently, for a configuration
-    $\sigma = (i_1, \ldots, i_N) \in \{0,\ldots,d{-}1\}^N$, we write
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & := \tr\!(A^{i_1} A^{i_2} \cdots A^{i_N}).
-        \label{eq:mps_mpv_component}
-    \end{align}
-    The coefficient function
-    $\sigma \mapsto V^{(N)}(A)_\sigma$ gives the components of the vector
-    in (\ref{eq:mps_mpv_state}); the displayed ket is the corresponding vector
-    in $(\C^d)^{\otimes N}$.
-    For a general word $w$, we also write $c_w(A) := \tr(A^w)$.
-    The \emph{MPV family} generated by $A$ is the collection
-    $\mc{V}(A) = \bigl\{\ket{V^{(N)}(A)}\bigr\}_{N \ge 1}$. The coefficient
-    $V^{(N)}(A)_\sigma$ is the periodic contraction
-    \begin{center}
-        % V^{(N)}(A)_{i_1,\ldots,i_N}
-        % = \tr(A^{i_1} \cdots A^{i_N}):
-        % the periodic return closes the two outer virtual legs into the
-        % trace, while the upper legs carry the physical configuration.
-        % The ellipsis and brace make the N-site ring schematic. The ink
-        % displays three representative physical legs; the ellipsis carries
-        % the remaining N-3 factors. Emitted boundary signature of this
-        % finite schematic: (virtual-west=0 | virtual-east=0 |
-        % physical-up=3 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-            \tn[label pos=135, ports={90:physical:$i_1$}]{A} &
-            \tn[label pos=135]{A} & \tn[skin=dots]{} &
-            \tn[label pos=135, ports={90:physical:$i_N$}]{A}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$N\text{ copies}$}
-        \end{tenkz}
-    \end{center}
-    of $N$ copies of the local tensor $A$, with the outer virtual legs closed
-    by the trace.
+    \end{align*}
+    Its component for a configuration $\sigma=(i_1,\ldots,i_N)$ is
+    \begin{tnmath}
+        \begin{equation}
+            V^{(N)}(A)_\sigma := \tr\!(A^{i_1} A^{i_2} \cdots A^{i_N})
+            = \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_N } \label{eq:mps_mpv_component}
+        \end{equation}
+    \end{tnmath}
+    For a general word $w$, we also write $c_w(A):=\tr(A^w)$. The \emph{MPV family} generated by $A$ is
+    $\mc{V}(A)=\bigl\{\ket{V^{(N)}(A)}\bigr\}_{N\ge1}$.
 \end{definition}
 
 \section{Transfer maps and quantum-channel interfaces}\label{sec:channels}\label{ch:channels}
 
-Transfer maps connect matrix product states to completely positive maps and
-quantum channels. The underlying channel theory is developed in the companion
+The theory of completely positive maps and quantum channels is developed in the companion
 volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{definition}[Transfer map]\label{def:transfer_map}
     \lean{Kraus.mapLM}
     \leanok
     \uses{def:mps_tensor}
-    The \emph{transfer map} associated to a tensor~$A$ is the
-    linear map $\E_A : \MN{D} \to \MN{D}$ defined by
-    \begin{align}
-        \E_A(X)
-         & = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger.
-        \label{eq:mps_transfer_map}
-    \end{align}
-    Diagrammatically, the transfer map is the double-layer contraction
-    \begin{center}
-        % \E_A(X) = \sum_i A^i X (A^i)^\dagger: the upper and conjugate
-        % lower nodes are A and its conjugate, their paired physical
-        % legs sum i, and X rides the east cup (the input). Traversing
-        % the lower wire in the opposite direction supplies the transpose
-        % in the adjoint. The west pair remains open as the matrix output.
-        % Boundary signature: (virtual-west=2 | virtual-east=0 |
-        % physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east={cup=$X$}]
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-    \end{center}
-    in which the upper node denotes $A$, the lower node denotes $A^\dagger$,
-    and the physical index is summed over between them.
+    The \emph{transfer map} of a tensor~$A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+    \begin{tnmath}
+        \begin{equation}
+            \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{remark}\label{rem:transfer_pos}
     \lean{Kraus.transferMap_pos}
     \leanok
     \uses{def:transfer_map}
-    The transfer map is automatically positive: if $X \ge 0$ then
+    The transfer map is positive: if $X \ge 0$ then
     $\E_A(X) \ge 0$, because each summand $A^i X (A^i)^\dagger$ is
-    positive semidefinite. The abstract framework is developed in the companion quantum-channel
-    volume~\cite[``Positive map'']{QICLean2026Blueprint}.
+    positive semidefinite~\cite[``Positive map'']{QICLean2026Blueprint}.
 \end{remark}
 
 \begin{lemma}[Transfer map is CP]\label{thm:transfer_cp}
     \lean{Kraus.isCPMap_mapLM}
     \leanok
     \uses{def:transfer_map}
-    The transfer map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$
-    is completely positive.
+    The transfer map $\E_A$ is completely positive.
 \end{lemma}
 
 \begin{proof}\leanok
-    It is already written in the Kraus form
-    (established in the companion quantum-channel volume~\cite[``Completely positive map'']{QICLean2026Blueprint}), with Kraus operators
-    $\{A^i\}$.
+    It has the Kraus operators
+    $\{A^i\}$~\cite[``Completely positive map'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Transfer matrix of an MPS transfer map]
@@ -247,19 +168,14 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPSTensor.transferMatrix_eq}
     \leanok
     \uses{def:transfer_map}
-    For an MPS tensor $A=\{A^i\}_{i=0}^{d-1}$, the matrix representing
-    $\E_A$ under vectorization is
-    \begin{align}
-        K_A & =\sum_{i=0}^{d-1}\overline{A^i}\otimes A^i.
-        \notag
-    \end{align}
+    Under vectorization the transfer map $\E_A$ of an MPS tensor $A$ is the matrix
+    \begin{tnmath}
+        \[ K_A = \sum_{i=0}^{d-1}\overline{A^i}\otimes A^i = \tn{ A \\ \bar A } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying the standard vectorization identity
-    $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$
-    to each summand $A^iX(A^i)^\dagger$ and summing over the physical index
-    gives the matrix representation.
+    Apply $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$ to each summand $A^iX(A^i)^\dagger$.
 \end{proof}
 
 \begin{lemma}[Trace adjointness of a transfer map]
@@ -267,17 +183,16 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{Kraus.trace_mul_mapLM_adjoint}
     \leanok
     \uses{def:transfer_map}
-    For an MPS tensor $A$ and bond matrices $\sigma, \rho\in\MN{D}$,
-    \begin{align}
-        \tr(\sigma\,\E_A(\rho)) & = \tr(\E_{A^\dagger}(\sigma)\,\rho),
-        \notag
-    \end{align}
+    For an MPS tensor $A$ and matrices $\sigma,\rho\in\MN{D}$,
+    \begin{tnmath}
+        \[ \tr(\sigma\,\E_A(\rho)) = \tn{ (\sigma & A & \rho) \\ & \bar A & } = \tr(\E_{A^\dagger}(\sigma)\,\rho), \]
+    \end{tnmath}
     where $\E_{A^\dagger}$ is the transfer map with Kraus operators $(A^i)^\dagger$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace adjointness for Kraus maps~\cite[``Trace adjointness of a Kraus map'']{QICLean2026Blueprint}
-    applied to the Kraus family $\{A^i\}$ gives the identity.
+    This is trace adjointness for the Kraus maps~\cite[``Trace adjointness of a Kraus map'']{QICLean2026Blueprint}
+    of the family $\{A^i\}$.
 \end{proof}
 
 \begin{lemma}[Transfer map under scalar multiplication]
@@ -285,16 +200,12 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPSTensor.transferMap_smul}
     \leanok
     \uses{def:transfer_map}
-    Let $A$ be an MPS tensor and let $w\in\C$. Then, for every bond matrix $X$,
-    \begin{align}
-        \E_{wA}(X) & =w\overline w\,\E_A(X).
-        \notag
-    \end{align}
+    Let $A$ be an MPS tensor and let $w\in\C$. Then
+    $\E_{wA}(X)=w\overline w\,\E_A(X)$ for every bond matrix $X$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the transfer map pulls the scalar $w$ and its conjugate out of
-    each summand.
+    Each summand contains $wA^i$ and $(wA^i)^\dagger$ once.
 \end{proof}
 
 \begin{lemma}[Preservation of positive definiteness by a coisometry]
@@ -302,23 +213,12 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{Matrix.PosDef.mul_mul_conjTranspose_of_mul_conjTranspose_eq_one}
     \leanok
     Let $A>0$ be a square complex matrix and let $V$ be a possibly rectangular
-    matrix satisfying $VV^\dagger=\Id$. Then
-    \begin{align}
-        VAV^\dagger & >0.
-    \end{align}
+    matrix satisfying $VV^\dagger=\Id$. Then $VAV^\dagger>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    For a row vector $x$, one has
-    \begin{align}
-        x(VAV^\dagger)x^\dagger & =(xV)A(xV)^\dagger.
-    \end{align}
-    In addition, $xV=0$ implies
-    \begin{align}
-        x & =x(VV^\dagger)=0.
-    \end{align}
-    Thus every nonzero $x$ gives $xV\ne0$, and positive definiteness of $A$
-    makes the displayed quadratic form strictly positive.
+    Let $x\neq0$ be a row vector. Then $xV\neq0$, since $xV=0$ would give $x=xVV^\dagger=0$. Hence
+    $x(VAV^\dagger)x^\dagger=(xV)A(xV)^\dagger>0$.
 \end{proof}
 
 \section{Site-periodic tensor families}
@@ -326,9 +226,11 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 \begin{definition}[Site-periodic tensor family]\label{def:periodic_mps_tensor}
     \lean{MPSChainTensor}
     \leanok
-    For a fixed period $m$, a \emph{site-periodic tensor family} is a
-    family of local tensors indexed by $\{0,\ldots,m{-}1\}$, with
-    local physical dimension~$d$ and bond dimension~$D$.
+    For a period $m$, a \emph{site-periodic tensor family} is a family of tensors $A_0,\ldots,A_{m-1}$ with the same
+    physical dimension~$d$ and bond dimension~$D$. Its state is
+    \begin{tnmath}
+        \[ \tn[trace]{ A_0 : up=i_0 & A_1 : up=i_1 & \cdots & A_{m-1} : up=i_{m-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Periodic same-state and gauge-equivalence relations]\label{def:periodic_relations}
@@ -336,11 +238,12 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPSChainTensor.GaugeEquiv}
     \leanok
     \uses{def:periodic_mps_tensor}
-    For site-periodic tensors $A,B$ at fixed period~$m$:
-    \begin{itemize}
-        \item equality of the induced site-periodic states;
-        \item cyclic gauge equivalence.
-    \end{itemize}
+    Two site-periodic families $A$ and $B$ of period~$m$ \emph{generate the same state} if their contractions agree. They are
+    \emph{cyclically gauge equivalent} if there are invertible matrices $X_k$, $k\in\{0,\ldots,m{-}1\}$, such that for
+    every $k$ modulo~$m$
+    \begin{tnmath}
+        \[ \tn{ B_k } = \tn{ X_k & A_k & X_{k+1}^{-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Equivalence structures for periodic relations]\label{lem:periodic_relation_equivalences}
@@ -353,9 +256,8 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 \end{lemma}
 
 \begin{proof}\leanok
-    State equivalence is equality of contractions. The identity gauges
-    give reflexivity, inverse gauges give symmetry, and multiplication
-    of the gauges at each bond gives transitivity.
+    The identity gauges give reflexivity, the inverse gauges symmetry, and the products of the gauges at each bond
+    transitivity.
 \end{proof}
 
 \section{Gauge equivalence and same MPV}
@@ -364,45 +266,24 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPTensor.GaugeEquiv}
     \leanok
     \uses{def:mps_tensor}
-    Two tensors $A$ and $B$ of the same bond dimension~$D$ are
-    \emph{gauge equivalent} if there exists an invertible matrix
-    $X \in \GL_D(\C)$ such that, for every $i \in \{0,\ldots,d{-}1\}$,
-    \begin{align}
-        B^i
-         & = X A^i X^{-1}.
-        \label{eq:mps_gauge_equiv}
-    \end{align}
-    In tensor-network notation, (\ref{eq:mps_gauge_equiv}) is represented by
-    \begin{center}
-        % Formula/source: Papers/1606.00608/MPDO-22-12-17-2.tex,
-        % lines 187--195, draws B^i = X A^i X^{-1} as I_B=XCX.png.
-        % Ink-to-index map: i is the free upper physical index; the west
-        % and east wires carry the two virtual matrix indices.
-        % Contraction set: the two internal horizontal bonds are summed,
-        % implementing the products X A^i and A^i X^{-1}.
-        % Type verdict: both sides are rank-three local MPS tensors.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \tenkzkernel
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{X} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{center}
-    where the black node denotes the tensor $A$, the upper leg is the physical
-    index~$i$, and the two red side nodes denote the gauge matrices acting on
-    the virtual legs.
+    Two tensors $A$ and $B$ of the same bond dimension~$D$ are \emph{gauge equivalent} if there is an invertible matrix
+    $X\in\GL_D(\C)$ such that, for every $i\in\{0,\ldots,d{-}1\}$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B } = \tn{ X & A & X^{-1} } \quad\text{that is, } B^i = X A^i X^{-1} \label{eq:mps_gauge_equiv}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Same MPV]\label{def:same_mpv}
     \lean{MPTensor.SameMPV}
     \leanok
     \uses{def:mpv}
-    Two tensors $A$ and $B$ of possibly different bond dimensions $D_1$ and
-    $D_2$ \emph{generate the same MPV family}, written
-    $\mc{V}(A) = \mc{V}(B)$, if $\ket{V^{(N)}(A)} = \ket{V^{(N)}(B)}$ for
-    every system size~$N$, including the empty word. This algebraic relation
-    is used for exact direct-sum identities.
+    Two tensors $A$ and $B$, possibly of different bond dimensions, \emph{generate the same MPV family}, written
+    $\mc{V}(A)=\mc{V}(B)$, if for every system size~$N$, including $N=0$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ B & B & \cdots & B } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Positive-length same MPV - different bond dimensions]%
@@ -420,18 +301,18 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPTensor.IsReduction}
     \leanok
     \uses{def:mps_tensor,def:eval_word}
-    Following \cite[Proposition~20 and the following definition]{Molnar2018SemiInjective},
-    let $A$ and $B$ have the same physical alphabet and respective bond
-    dimensions $D_A$ and $D_B$. A reduction from $B$ to $A$ is a pair
-    $V\in\C^{D_A\times D_B}$ and
-    $W\in\C^{D_B\times D_A}$ such that
-    \begin{align}
-        VW              & =1_{D_A},
-        \label{eq:mps_rectangular_reduction_retraction} \\
-        VB^{\mathbf a}W & =A^{\mathbf a}
-        \label{eq:mps_rectangular_reduction_word}
-    \end{align}
-    for every word $\mathbf a$, including the empty word.
+    Following \cite[Proposition~20 and the following definition]{Molnar2018SemiInjective}, let $A$ and $B$ have the same
+    physical alphabet and bond dimensions $D_A$ and $D_B$. A \emph{reduction} from $B$ to $A$ is a pair
+    $V\in\C^{D_A\times D_B}$ and $W\in\C^{D_B\times D_A}$ such that, for every word $\mathbf a$, including the empty word,
+    \begin{tnmath}
+        \begin{align}
+            VW & = 1_{D_A}, & \tn{ V : left=D_A & W : right=D_A } & = \tn{ - }
+            \label{eq:mps_rectangular_reduction_retraction} \\
+            VB^{\mathbf a}W & = A^{\mathbf a}, &
+            \tn{ V & B : bond[blue,heavy], up[heavy]=\mathbf a & W } & = \tn{ A : up[heavy]=\mathbf a }
+            \label{eq:mps_rectangular_reduction_word}
+        \end{align}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Basic rectangular reduction identities]
@@ -442,20 +323,14 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
         MPTensor.IsReduction.iff_forall_evalWord}
     \leanok
     \uses{def:mps_rectangular_reduction}
-    A rectangular reduction satisfies the retraction identity
-    (\ref{eq:mps_rectangular_reduction_retraction}) and the word identity
-    (\ref{eq:mps_rectangular_reduction_word}).  Conversely, the all-word
-    identity alone implies $VW=1_{D_A}$ by taking the empty word.  In addition,
-    the target bond dimension cannot exceed the source bond dimension:
-    $D_A\leq D_B$.
+    The word identity (\ref{eq:mps_rectangular_reduction_word}) for all words alone implies the retraction identity
+    (\ref{eq:mps_rectangular_reduction_retraction}). Every rectangular reduction satisfies both, and $D_A\leq D_B$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The forward statements are the two defining clauses.  For the converse,
-    $A^{\varnothing}=1_{D_A}$ and $B^{\varnothing}=1_{D_B}$, so the empty-word
-    instance reads $V1_{D_B}W=1_{D_A}$.  Since $V$ has a right inverse, it is
-    surjective, and finite-dimensional linear algebra gives $D_A\leq D_B$.
+    The empty word gives $V1_{D_B}W=1_{D_A}$. Since $V$ has a right inverse, it is
+    surjective, so $D_A\leq D_B$.
 \end{proof}
 
 \begin{definition}[Nonzero proportional MPV]\label{def:nonzero_proportional_mpv}
@@ -478,8 +353,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \uses{def:mpv}
     Two tensors $A$ and $B$ are eventually nonzero proportional if, for all
     sufficiently large $N$, there is a nonzero scalar $c_N \in \C$ such that
-    $\ket{V^{(N)}(A)} = c_N \ket{V^{(N)}(B)}$. This auxiliary form is used with
-    the eventual linear-independence statement
+    $\ket{V^{(N)}(A)} = c_N \ket{V^{(N)}(B)}$. It is used with
     Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}.
 \end{definition}
 
@@ -497,10 +371,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{proof}
     \leanok
-    The eventual form follows by viewing an all-length statement as an
-    eventual one.
-    Symmetry follows by inverting the scalar $c_N$ at each length, and equality
-    is the case $c_N = 1$.
+    Invert $c_N$ at each length for symmetry; equality is the case $c_N = 1$.
 \end{proof}
 
 \begin{lemma}[Scaling of word evaluation]\label{lem:eval_word_smul}
@@ -514,8 +385,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{proof}\leanok
     \uses{def:eval_word}
-    Induction on $w$: the base case gives $\zeta^0 = 1$,
-    and each step picks up one factor of $\zeta$.
+    Induct on $w$: each letter gives one factor of $\zeta$.
 \end{proof}
 
 \begin{lemma}[Scaling of MPV components]\label{lem:mpv_smul}
@@ -530,9 +400,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{proof}\leanok
     \uses{lem:eval_word_smul}
-    Applying Lemma~\ref{lem:eval_word_smul} to the word
-    $w = (i_1, \ldots, i_N)$ of length $N$ and taking the trace pulls out the
-    scalar $\zeta^{N}$ by linearity.
+    This is the trace of Lemma~\ref{lem:eval_word_smul} for the word $w = (i_1, \ldots, i_N)$.
 \end{proof}
 
 \begin{definition}[Gauge-phase equivalence]\label{def:gauge_phase_equiv}
@@ -540,14 +408,11 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPTensor.GaugeEquiv.toGaugePhaseEquiv}
     \leanok
     \uses{def:mps_tensor}
-    Two tensors $A$ and $B$ are \emph{gauge-phase equivalent}
-    if there exist $X \in \GL_D(\C)$ and $\zeta \in \C \setminus \{0\}$
+    Two tensors $A$ and $B$ are \emph{gauge-phase equivalent} if there are $X\in\GL_D(\C)$ and $\zeta\in\C\setminus\{0\}$
     such that, for every physical index~$i$,
-    \begin{align}
-        B^i
-         & = \zeta X A^i X^{-1}.
-        \label{eq:mps_gauge_phase_equiv}
-    \end{align}
+    \begin{tnmath}
+        \[ B^i = \zeta X A^i X^{-1}, \qquad \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proof}\leanok
@@ -595,13 +460,26 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     \lean{MPTensor.evalWord_gauge}
     \leanok
     \uses{def:eval_word}
-    If $B^i = X A^i X^{-1}$ for all~$i$, then
-    $B^w = X A^w X^{-1}$ for every word~$w$.
+    If $B^i=XA^iX^{-1}$ for all~$i$, then $B^w=XA^wX^{-1}$ for every word~$w$:
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ B & B & \cdots & B } = \tn{ X & A & A & \cdots & A & X^{-1} } \label{word}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:eval_word}
-    Induction on the word length, using $X X^{-1} = \Id$.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ X^{-1} & X } = \tn{ - } \label{inverse}
+        \end{equation}
+        \begin{tnproof}
+            \tn{ B & B & \cdots & B }
+            \by{\eqref{eq:mps_gauge_equiv}} \tn{ X & A & X^{-1} & X & A & X^{-1} & \cdots & X & A & X^{-1} }
+            \by{\eqref{inverse}} \tn{ X & A & A & \cdots & A & X^{-1} }
+        \end{tnproof}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Gauge invariance of MPVs]\label{thm:gauge_invariance}
@@ -614,25 +492,28 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{proof}\leanok
     \uses{lem:eval_word_gauge}
-    Let $B^i = X A^i X^{-1}$.
-    By Lemma~\ref{lem:eval_word_gauge}, $B^w = X A^w X^{-1}$
-    for every word~$w$.
-    Then $\tr(B^w) = \tr(X A^w X^{-1}) = \tr(A^w)$
-    by cyclicity of the trace.
+    \begin{tnmath}
+        \begin{tnproof}
+            \tn[trace]{ B & B & \cdots & B }
+            \by{\eqref{word}} \tn[trace]{ X & A & A & \cdots & A & X^{-1} }
+            \by{\eqref{inverse}} \tn[trace]{ A & A & \cdots & A }
+        \end{tnproof}
+    \end{tnmath}
+    Lemma~\ref{lem:eval_word_gauge} is the first step. The second one moves $X^{-1}$ around the ring.
 \end{proof}
 
 \begin{lemma}[Gauge-phase scaling of MPVs]\label{thm:gauge_phase_mpv_scaling}
     \lean{MPSTensor.mpv_eq_pow_mul_of_gaugePhase}
     \leanok
     \uses{def:gauge_phase_equiv,def:mpv}
-    If $B^i = \zeta X A^i X^{-1}$ for every physical index~$i$, then for
-    every system size~$N$ and configuration~$\sigma$ one has
-    $V^{(N)}(B)_\sigma = \zeta^N V^{(N)}(A)_\sigma$.
+    If $B^i=\zeta XA^iX^{-1}$ for every physical index~$i$, then for every system size~$N$
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B & \cdots & B } = \zeta^N\,\tn[trace]{ A & A & \cdots & A } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:eval_word_smul,lem:eval_word_gauge}
-    Combining gauge covariance of word evaluation with scalar scaling and
-    taking traces gives the relation.
+    Take the trace in Lemmas~\ref{lem:eval_word_gauge} and~\ref{lem:eval_word_smul}.
 \end{proof}
 
 \section{Injectivity and normality}
@@ -646,28 +527,18 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     $\spn_{\C}\{A^i : i = 0,\ldots,d{-}1\} = \MN{D}$.
 \end{definition}
 
-The inverse-tensor characterization of injectivity says that $A$ is
-injective exactly when there is a tensor $A^{-1}$ such that
-\begin{align}
-    \sum_i (A^i)_{\alpha,\beta}(A^{-1,i})_{\alpha',\beta'}
-     & =
-    \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-    \label{eq:mps_injective_inverse}
-\end{align}
-Thus (\ref{eq:mps_injective_inverse}) identifies the two pairs of virtual
-indices when $A^{-1}$ is contracted with $A$ through their common physical
-index. In the shorthand of
-% Correct equation, not a figure: the source states the unindexed injective
-% identity in prose. I_Injectivity.png illustrates the following, strictly
-% stronger block-injective identity with the additional j,j' index pair.
-\cite[Section~2.3, lines~324--331]{Cirac2016MPDO_arXiv}, this reads
-$A^{-1}A=\Id$.
+A tensor $A$ is injective exactly when there is a tensor $A^{-1}$ such that
+\begin{tnmath}
+    \[ \sum_i (A^i)_{\alpha,\beta}(A^{-1,i})_{\alpha',\beta'} = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}, \qquad
+        \tn{ A^{-1} : up=none, down \\ A } = \tn{ ) & ( } \]
+\end{tnmath}
+In \cite[Section~2.3, lines~324--331]{Cirac2016MPDO_arXiv}, this is written $A^{-1}A=\Id$.
 
 \begin{definition}[$L$-block injectivity]\label{def:l_blk_injective}
     \lean{Kraus.IsNBlkInjective}
     \leanok
     \uses{def:mps_tensor}
-    A tensor~$A$ is \emph{$L$-block injective} if
+    A tensor~$A$ is \emph{$L$-block injective} if the products of $L$ of its matrices span the full matrix algebra:
     \begin{align}
         \spn_{\C}\{A^{i_1} \cdots A^{i_L}
         : (i_1,\ldots,i_L) \in \{0,\ldots,d{-}1\}^L\}
@@ -682,15 +553,12 @@ $A^{-1}A=\Id$.
     \lean{Kraus.isNBlkInjective_one_of_isInjective}
     \leanok
     \uses{def:injective,def:l_blk_injective}
-    If the one-site matrices $\{A^i\}_{i=0}^{d-1}$ span $\MN{D}$, then the
-    length-one word products span $\MN{D}$, so $A$ is $1$-block injective.
+    If $A$ is injective, then $A$ is $1$-block injective.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The length-one words are exactly the letters $i \in \{0,\ldots,d{-}1\}$, and
-    evaluating a length-one word gives the matrix $A^i$. Thus the length-one
-    word span is the same span as in one-site injectivity.
+    The words of length one are the letters $i \in \{0,\ldots,d{-}1\}$, with $A^{(i)}=A^i$.
 \end{proof}
 
 \begin{definition}[Normal tensor]\label{def:normal}
@@ -714,10 +582,8 @@ $A^{-1}A=\Id$.
 
 \begin{proof}\leanok
     \uses{lem:eval_word_gauge}
-    Conjugation by an invertible matrix maps the span of the length-$L$ words
-    of $A$ onto the span of the length-$L$ words of $B$. Since conjugation is
-    an automorphism of the full matrix algebra, fullness of the first span
-    implies fullness of the second.
+    By Lemma~\ref{lem:eval_word_gauge} the linear bijection $M\mapsto XMX^{-1}$ of $\MN{D}$ carries the
+    word span of $A$ onto that of $B$.
 \end{proof}
 
 \begin{lemma}[Gauge invariance of normality]
@@ -730,21 +596,20 @@ $A^{-1}A=\Id$.
 
 \begin{proof}\leanok
     \uses{lem:gauge_invariance_block_injective}
-    Applying Lemma~\ref{lem:gauge_invariance_block_injective} at a blocking
-    length for which $A$ is block-injective transfers normality to $B$.
+    Apply Lemma~\ref{lem:gauge_invariance_block_injective} at a blocking
+    length for which $A$ is block-injective.
 \end{proof}
 
 \begin{remark}\leanok
     \uses{lem:primitive_implies_irreducible,thm:burnside_matrix,thm:normal_from_primitive_posdef,thm:algspan_to_normal,thm:blocking_primitivity}
     The algebraic characterization of normality in
-    Definition~\ref{def:normal} (eventual block injectivity) is equivalent to
+    Definition~\ref{def:normal} is equivalent to
     the spectral characterization of \cite[Definition~IV.1]{Cirac2021Matrix}
     (primitivity of the trace-preserving normalized transfer map $\E_A$); see
-    \cite[Proposition~3]{Sanz2010Quantum}. In this development, the equivalence
-    is established by Lemma~\ref{lem:primitive_implies_irreducible},
-    Lemma~\ref{thm:normal_from_primitive_posdef},
-    Lemma~\ref{thm:algspan_to_normal}, and
-    Lemma~\ref{thm:blocking_primitivity}.
+    \cite[Proposition~3]{Sanz2010Quantum} and Lemmas~\ref{lem:primitive_implies_irreducible},
+    \ref{thm:normal_from_primitive_posdef},
+    \ref{thm:algspan_to_normal}, and
+    \ref{thm:blocking_primitivity}.
 \end{remark}
 
 \section{Block-diagonal tensors}
@@ -760,16 +625,12 @@ $A^{-1}A=\Id$.
     \lean{MPTensor.toTensorFromBlocks}
     \leanok
     \uses{def:mps_tensor}
-    Given $r$ blocks with bond dimensions $(D_k)_{k=1}^r$,
-    per-block tensors $\{A_k^i\}$,
-    and scaling factors $(\mu_k)_{k=1}^r$,
-    the associated \emph{block-diagonal tensor} is the tensor of
-    total bond dimension $D = \sum_{k=1}^r D_k$ defined by
-    \begin{align}
-        A^i
-         & = \bigoplus_{k=1}^{r} \mu_k A_k^i.
-        \notag
-    \end{align}
+    Given tensors $A_1,\ldots,A_r$ with bond dimensions $D_1,\ldots,D_r$ and factors $\mu_1,\ldots,\mu_r$, the
+    \emph{block-diagonal tensor} is the tensor $A$ with bond dimension $D=\sum_{k=1}^r D_k$ and the matrices
+    $A^i=\bigoplus_{k=1}^r\mu_kA_k^i$:
+    \begin{tnmath}
+        \[ \tn{ A } = \bigoplus_{k=1}^{r} \mu_k\,\tn{ A_k } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Word evaluation of a block-diagonal tensor]
@@ -777,45 +638,31 @@ $A^{-1}A=\Id$.
     \lean{MPSTensor.evalWord_toTensorFromBlocks_eq_reindex_blockDiagonal}
     \leanok
     \uses{def:block_diagonal_tensor,def:eval_word}
-    For a word $w$, the word evaluation of a block-diagonal tensor remains
-    block diagonal:
-    \begin{align}
-        A^w
-         & = \bigoplus_k \mu_k^{|w|} A_k^w.
-        \label{eq:mps_block_word_eval}
-    \end{align}
+    For a word $w$,
+    \begin{tnmath}
+        \[ A^w = \bigoplus_k \mu_k^{|w|} A_k^w, \qquad
+            \tn{ A : up[heavy]=w } = \bigoplus_k \mu_k^{|w|}\,\tn{ A_k : up[heavy]=w } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the word, block-by-block multiplication of block-diagonal
-    matrices contributes one scalar factor $\mu_k$ per letter on the $k$-th
-    block.
+    By induction on the word: each letter contributes one factor $\mu_k$ to the $k$-th block.
 \end{proof}
 
 \begin{theorem}[MPV decomposition]\label{thm:mpv_decomposition}
     \lean{MPSTensor.mpv_toTensorFromBlocks_eq_sum}
     \leanok
     \uses{def:block_diagonal_tensor,def:mpv,lem:eval_word_block_diagonal_tensor}
-    The MPV of a block-diagonal tensor decomposes as
-    \begin{align}
-        \ket{V^{(N)}(A)}
-         & = \sum_{k=1}^{r} \mu_k^N \ket{V^{(N)}(A_k)}.
-        \label{eq:mps_mpv_decomposition}
-    \end{align}
-    Equivalently, for each configuration $\sigma$ one has
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & = \sum_{k=1}^{r} \mu_k^N V^{(N)}(A_k)_\sigma.
-        \notag
-    \end{align}
+    The MPV of a block-diagonal tensor is a sum over its blocks: for every $N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \sum_{k=1}^{r} \mu_k^N\,\tn[trace]{ A_k & A_k & \cdots & A_k } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:block_diagonal_tensor,def:mpv,lem:eval_word_block_diagonal_tensor}
-    By Lemma~\ref{lem:eval_word_block_diagonal_tensor}, the full word evaluation
-    is block diagonal with blocks $\mu_k^N A_k^w$ for a word $w$ of length $N$.
-    Taking the trace of a block-diagonal matrix gives the sum of the block
-    traces: $\tr(A^w) = \sum_k \mu_k^N \tr(A_k^w)$.
+    By Lemma~\ref{lem:eval_word_block_diagonal_tensor}, $\tr(A^w) = \sum_k \mu_k^N \tr(A_k^w)$ for a word $w$ of
+    length $N$.
 \end{proof}
 
 \section{Blocking}
@@ -824,38 +671,14 @@ $A^{-1}A=\Id$.
     \lean{Kraus.block}
     \leanok
     \uses{def:mps_tensor}
-    Given a tensor~$A$ and a blocking length $L$,
-    the \emph{$L$-blocked tensor} is the tensor with physical index set
-    $\{0,\ldots,d{-}1\}^L$ (hence physical dimension $d^L$) and the
-    same bond dimension~$D$, whose matrices are indexed by words
-    $(i_1, \ldots, i_L) \in \{0,\ldots,d{-}1\}^L$:
-    \begin{align}
-        (A^{[L]})^{(i_1, \ldots, i_L)}
-         & = A^{i_1} A^{i_2} \cdots A^{i_L}.
-        \label{eq:mps_blocked_tensor}
-    \end{align}
-    Blocking coarse-grains $L$ neighbouring sites into one tensor: the inner
-    virtual bonds are contracted, the $L$ physical legs merge into a single
-    composite index, and the two outer bonds remain as the bond of $A^{[L]}$.
-    \begin{center}
-        % Formula/source: Papers/1606.00608/MPDO-22-12-17-2.tex,
-        % lines 227--231, defines C^i=B^{i_1}\cdots B^{i_L} and draws the
-        % blocked word in I_Blocking.png.
-        % Ink-to-index map: i_1,...,i_L are the free physical indices;
-        % the two outer wires are the blocked tensor's virtual indices.
-        % Contraction set: every horizontal bond inside the dashed enclosure
-        % is summed; the enclosure and its label add no contraction.
-        % Type verdict: a rank-(L+2) word tensor, regarded as a rank-three
-        % tensor after combining the L physical indices.
-        % Boundary signature: semantic virtual-west=1 | virtual-east=1 |
-        % physical-up=L | physical-down=0; the finite schematic emits 3 up legs.
-        \tenkzkernel
-        \begin{tenkz}[cols=4, boundary=open, physical=up]
-            \tn[skin=box, ports={90:physical:$i_1$}]{A} & \tn[skin=box]{A} &
-            \tn[skin=dots]{} & \tn[skin=box, ports={90:physical:$i_L$}]{A}
-            \tnmark[form=enclosure, label pos=w]{(1,1) .. (1,4)}{$A^{[L]}$}
-        \end{tenkz}
-    \end{center}
+    Given a tensor~$A$ and a length $L$, the \emph{$L$-blocked tensor} $A^{[L]}$ has the same bond dimension~$D$, and its
+    physical index is a word $(i_1,\ldots,i_L)\in\{0,\ldots,d{-}1\}^L$, so that its physical dimension is $d^L$:
+    \begin{tnmath}
+        \begin{equation}
+            (A^{[L]})^{(i_1, \ldots, i_L)} = A^{i_1} A^{i_2} \cdots A^{i_L}, \qquad
+            \tn{ A^{[L]} : up[heavy] } = \tn{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L } \label{eq:mps_blocked_tensor}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Blocked word evaluation]\label{lem:eval_word_block}
@@ -872,9 +695,7 @@ $A^{-1}A=\Id$.
 
 \begin{proof}\leanok
     \uses{lem:eval_word_append}
-    Splitting off the first block word by induction on $w$,
-    Lemma~\ref{lem:eval_word_append} turns concatenation of blocks into
-    multiplication of the corresponding evaluations.
+    Induct on $m$, applying Lemma~\ref{lem:eval_word_append} to the first block word.
 \end{proof}
 
 \begin{lemma}[Blocking preserves MPV coefficients]\label{lem:mpv_block}
@@ -883,18 +704,18 @@ $A^{-1}A=\Id$.
     \uses{def:blocked_tensor,def:mpv}
     For each basis state $\sigma = (\sigma_1, \ldots, \sigma_N)$ of
     the blocked system, where each $\sigma_k$ is an $L$-tuple in
-    $\{0, \ldots, d{-}1\}^L$, there exists a basis state
+    $\{0, \ldots, d{-}1\}^L$, let
     $\widetilde{\sigma}
         = (\widetilde{\sigma}_1, \ldots, \widetilde{\sigma}_{NL})$
-    of the original system such that
+    be the basis state of the original system obtained by concatenating
+    $\sigma_1,\ldots,\sigma_N$. Then
     $V^{(N)}(A^{[L]})_\sigma
         = V^{(NL)}(A)_{\widetilde{\sigma}}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:blocked_tensor,def:mpv,lem:eval_word_block}
-    Concatenating the block words and applying the blocked word evaluation
-    lemma (Lemma~\ref{lem:eval_word_block}) gives the equality.
+    This is the trace of Lemma~\ref{lem:eval_word_block}.
 \end{proof}
 
 \begin{lemma}[Blocking preserves same MPV]\label{thm:blocking_same_mpv}
@@ -909,13 +730,8 @@ $A^{-1}A=\Id$.
 \begin{proof}\leanok
     \uses{lem:mpv_block}
     By Lemma~\ref{lem:mpv_block},
-    each MPV coefficient of the blocked tensor $A^{[L]}$ equals
-    a coefficient of $A$ at the corresponding concatenated
+    each MPV coefficient of $A^{[L]}$ or $B^{[L]}$ is the coefficient of $A$ or $B$ at the same concatenated
     configuration.
-    The same holds for $B^{[L]}$ (with the same concatenated
-    configuration).
-    Since $A$ and $B$ agree on all configurations, so do
-    $A^{[L]}$ and $B^{[L]}$.
 \end{proof}
 
 \section{MPV overlap}
@@ -924,13 +740,11 @@ $A^{-1}A=\Id$.
     \lean{MPSTensor.mpvState}
     \leanok
     \uses{def:mpv}
-    We regard $\ket{V^{(N)}(A)}$ as an element of $\C^{d^N}$
+    We regard $\ket{V^{(N)}(A)}$ as an element of the Euclidean space $\C^{d^N}$
     indexed by configurations
     $\sigma \in \{0,\ldots,d{-}1\}^N$,
     with $\sigma$-component $V^{(N)}(A)_\sigma$ as in
     Definition~\ref{def:mpv}.
-    This allows us to use the standard Euclidean inner product
-    on $\C^{d^N}$.
 \end{definition}
 
 \begin{definition}[MPV inner product]\label{def:mpv_inner}
@@ -939,57 +753,28 @@ $A^{-1}A=\Id$.
     \uses{def:mpv_state}
     The \emph{MPV inner product} between two tensors $A$ and $B$
     at system size~$N$ is
-    \begin{align}
+    \begin{align*}
         \braket{V^{(N)}(A)}{V^{(N)}(B)}
          & :=
         \sum_{\sigma \in \{0,\ldots,d{-}1\}^N}
         \overline{V^{(N)}(A)_\sigma} V^{(N)}(B)_\sigma,
-        \label{eq:mps_inner_product}
-    \end{align}
-    i.e.\ the Euclidean inner product on $\C^{d^N}$
-    (conjugate-linear in the first argument).
+    \end{align*}
+    conjugate-linear in the first argument.
 \end{definition}
 
 \begin{definition}[MPV overlap]\label{def:mpv_overlap}
     \lean{MPTensor.mpvOverlap}
     \leanok
     \uses{def:mpv}
-    The \emph{MPV overlap} between two tensors $A$ (of bond
-    dimension $D_1$) and $B$ (of bond dimension $D_2$)
-    at system size~$N$ is
-    \begin{align}
-        O_{AB}(N)
-         & :=
-        \sum_{\sigma \in \{0,\ldots,d{-}1\}^N}
-        V^{(N)}(A)_\sigma \overline{V^{(N)}(B)_\sigma}.
-        \label{eq:mps_overlap}
-    \end{align}
-    Diagrammatically, the overlap contracts the MPV ring of $A$ against the
-    conjugate ring of $B$ along their shared physical indices, both virtual
-    rings closed by the trace:
-    \begin{center}
-        % O_{AB}(N) = \sum_\sigma V^{(N)}(A)_\sigma
-        % \overline{V^{(N)}(B)_\sigma}: the ket row is the A ring and the
-        % conjugate bra row is the conjugate B ring. Each vertical pairing
-        % sums one shared physical index; the periodic closure closes both
-        % virtual rings, the upper ring's return above the ladder and the
-        % lower ring's below it, so neither return crosses the physical
-        % pairings. Hence every index is contracted and the network is a
-        % scalar. The bracket makes the N-site contraction schematic.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket, bra}, boundary=periodic]
-            \tn[skin=box]{A} & \tn[skin=dots]{} & \tn[skin=box]{A} \\
-            \tn[skin=box]{\overline{B}} & \tn[skin=dots]{} &
-            \tn[skin=box]{\overline{B}}
-            \tnmark[form=bracket]{(2,1) .. (2,3)}{$N\text{ sites}$}
-        \end{tenkz}
-    \end{center}
-    This pairing is linear in the first MPV coefficient and conjugate-linear
-    in the second. By Lemma~\ref{lem:overlap_eq_inner}, it is the complex
-    conjugate of the Hilbert-space inner product from
-    Definition~\ref{def:mpv_inner}.
+    The \emph{MPV overlap} of two tensors $A$ and $B$, possibly of different bond dimensions, at system size~$N$ is
+    \begin{tnmath}
+        \begin{equation}
+            O_{AB}(N) := \sum_{\sigma \in \{0,\ldots,d{-}1\}^N} V^{(N)}(A)_\sigma \overline{V^{(N)}(B)_\sigma}
+            = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } \label{eq:mps_overlap}
+        \end{equation}
+    \end{tnmath}
+    It is linear in the vector $V^{(N)}(A)$ and conjugate-linear in $V^{(N)}(B)$; by Lemma~\ref{lem:overlap_eq_inner} it is the complex conjugate of the
+    inner product in Definition~\ref{def:mpv_inner}.
 \end{definition}
 
 \begin{lemma}[Overlap equals conjugate inner product]\label{lem:overlap_eq_inner}
@@ -1002,9 +787,7 @@ $A^{-1}A=\Id$.
 
 \begin{proof}\leanok
     \uses{def:mpv_overlap,def:mpv_inner}
-    The overlap sums $V_\sigma \overline{W_\sigma}$
-    while the inner product sums $\overline{V_\sigma} W_\sigma$.
-    Complex conjugation swaps these.
+    Conjugate each summand $V^{(N)}(A)_\sigma \overline{V^{(N)}(B)_\sigma}$.
 \end{proof}
 
 \begin{lemma}[Overlap determined by positive-length MPV]%
@@ -1018,6 +801,5 @@ $A^{-1}A=\Id$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpv_overlap}
-    Direct pointwise rewriting: if the MPV coefficients agree for
-    all positive chain lengths, the overlap sums are identical.
+    The two overlaps have the same summands.
 \end{proof}

@@ -8,39 +8,31 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
-# Off-Haar multi-block local Ocneanu rigidity, orbit clopenness, and phase invariance
+# Rigidity of the coupled pentagon equation over a fusion ring
 
-Upgrades multi-block local Ocneanu rigidity, `GL`-orbit clopenness, and varying-bond
-pointwise-normal phase invariance from `HasMultiBlockHaarCointegral` to the sharp algebraic
-condition `HasNonzeroMultiBlockGlobalDim` (`∀ t, λ_t(L) ≠ 0`), covering non-unitary and
-off-Haar coupled-pentagon solutions:
+Let `N` be a fusion ring and let the unit act on the blocks by `M e x y = δ_{x,y}`. Every
+invertible solution `L` of the coupled pentagon equation has nonzero canonical block global
+dimensions `λ_t(L)` (`canonicalMultiBlockGlobalDim_ne_zero`), so its canonical matrix cointegral
+can be normalized, `W_{c,x,t}(L) = λ_t(L)⁻¹ • \widetilde U_{c,x,t}(L)`. The contracting homotopy
+with this weight gives rigidity on the whole solution set `MultiBlockCoupledPentagonLocus F`,
+without a unitarity or Haar hypothesis:
 
-1. `HasNonzeroMultiBlockGlobalDim`, `MultiBlockNonzeroDimCoupledPentagonLocus`, and
-   `normalizedMultiBlockCointegralWeight` (`W_{c,x,t}(L) = λ_t(L)⁻¹ • \widetilde U_{c,x,t}(L)`),
-   with exact covariance under `GL`-regauging and block permutations.
-2. `multiBlockMatPartialTraceRight_coprod_normalized` and
-   `ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim`: the normalized
-   matrix-weighted contracting homotopy proving `ker dP_L = range dΦ_L` without any positivity,
-   unitarity, Haar, or connectedness assumption.
-3. `exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim`,
-   `locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
-   `closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`, and
-   `isClopen_multiBlockGaugeOrbit_of_nonzeroDim`: local orbit openness and full orbit clopenness
-   in `MultiBlockCoupledPentagonLocus F`.
-4. `multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim`
-   and `actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim`: unconditional varying-bond fixed-`F`
-   phase invariance from a single nonzero-global-dimension endpoint.
+* `ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing`: the kernel of the
+  linearized equation is the tangent space of the gauge orbit.
+* `exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`: nearby solutions are gauge equivalent.
+* `isClopen_multiBlockGaugeOrbit_of_isFusionRing`: every gauge orbit is open and closed in the
+  solution set.
+* `actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`: the action `L`-symbols at the two ends
+  of a symmetric gapped path of exact matrix product ground states agree up to a permutation of
+  the blocks and a change of basis in the multiplicity spaces.
 
-The hypothesis `HasNonzeroMultiBlockGlobalDim` (`∀ t, λ_t(L) ≠ 0`) holds for every fusion ring:
-`FusionMultiBlockGlobalDimPos` proves this, and `FusionMultiBlockUnconditionalRigidity` states the
-results without it.
-
-Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
-1551–1650); Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
+Source: Etingof–Nikshych–Ostrik 2005, Thms. 2.3 & 2.28; Garre-Rubio–Lootens–Molnár,
+`arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331, 1551–1650).
 -/
 
 @[expose] public section
@@ -50,25 +42,11 @@ open Filter Topology MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
-/-! ### Nonzero canonical global dimension and invariance under gauge/block permutations -/
+/-! ### The normalized canonical matrix cointegral -/
 
-section NonzeroDimDefs
+section NormalizedContractingHomotopy
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
-
-/-- Nonvanishing canonical block global dimension: `λ_t(L) ≠ 0` for every MPS block `t : Fin s`.
-Strictly generalizes `HasMultiBlockHaarCointegral` and unitarizability to non-unitary fusion
-categories such as Yang–Lee Fibonacci. -/
-def HasNonzeroMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    (L : MultiBlockLSymbols Nf M) : Prop :=
-  ∀ t : Fin s, canonicalMultiBlockGlobalDim hN hMe L t ≠ 0
-
-/-- Subset of `MultiBlockCoupledPentagonLocus F` where `HasNonzeroMultiBlockGlobalDim` holds. -/
-def MultiBlockNonzeroDimCoupledPentagonLocus (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    (F : FusionFSymbols Nf) : Set (MultiBlockLSymbols Nf M) :=
-  { L | L ∈ MultiBlockCoupledPentagonLocus F ∧ HasNonzeroMultiBlockGlobalDim hN hMe L }
 
 /-- Normalized canonical matrix cointegral weight
 `W_{c,x,t}(L) = (λ_t(L))⁻¹ • \widetilde U_{c,x,t}(L)`. -/
@@ -84,117 +62,11 @@ theorem permuteMultiplicity_unit (hMe : ∀ x y : Fin s, M e x y = if x = y then
     permuteMultiplicity σ M e x y = if x = y then 1 else 0 := by
   simp [permuteMultiplicity, hMe, σ.injective.eq_iff]
 
-/-- Exact block-permutation covariance of `canonicalMultiBlockCointegralWeight`. -/
-theorem canonicalMultiBlockCointegralWeight_permute (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} (hInv : IsInvertibleMultiBlockLSymbol L)
-    (σ : Equiv.Perm (Fin s)) (c : Fin r) (x t : Fin s) :
-    canonicalMultiBlockCointegralWeight hN (permuteMultiplicity_unit hMe σ)
-        (permuteMultiBlockLSymbols σ L) c x t =
-      canonicalMultiBlockCointegralWeight hN hMe L c (σ x) (σ t) := by
-  choose K hLK hKL using hInv
-  let K' : MultiBlockLSymbolInv Nf (permuteMultiplicity σ M) :=
-    fun a b u v p q ↦ K a b (σ u) (σ v) p ⟨σ q.1, q.2.1, q.2.2⟩
-  have hLK' : ∀ a b u v, permuteMultiBlockLSymbols σ L a b u v *ₘ K' a b u v = 1 := by
-    intro a b u v; ext ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-    have h1 := congrFun (congrFun (hLK a b (σ u) (σ v)) ⟨σ z₁, i₁, j₁⟩) ⟨σ z₂, i₂, j₂⟩
-    simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h1 ⊢
-    dsimp only [permuteMultiBlockLSymbols, K']
-    refine h1.trans ?_
-    rcases eq_or_ne z₁ z₂ with rfl | hz
-    · simp only [Sigma.mk.inj_iff, heq_eq_eq, true_and, Prod.mk.injEq]
-    · have h1' : (⟨σ z₁, i₁, j₁⟩ : SequentialActionMultiplicity M a b (σ u) (σ v)) ≠
-          ⟨σ z₂, i₂, j₂⟩ := fun h ↦ hz (σ.injective (Sigma.mk.inj_iff.mp h).1)
-      have h2' : (⟨z₁, i₁, j₁⟩ :
-          SequentialActionMultiplicity (permuteMultiplicity σ M) a b u v) ≠ ⟨z₂, i₂, j₂⟩ :=
-        fun h ↦ hz (Sigma.mk.inj_iff.mp h).1
-      simp [h1', h2']
-  have hKL' : ∀ a b u v, K' a b u v *ₘ permuteMultiBlockLSymbols σ L a b u v = 1 := by
-    intro a b u v; ext p q
-    have h1 := congrFun (congrFun (hKL a b (σ u) (σ v)) p) q
-    rw [Matrix.mul_apply, Fintype.sum_sigma] at h1 ⊢
-    simp only [Fintype.sum_prod_type] at h1 ⊢
-    dsimp only [K', permuteMultiBlockLSymbols]
-    exact (Equiv.sum_comp σ fun z ↦ ∑ i : Fin (M a z (σ v)), ∑ j : Fin (M b (σ u) z),
-      K a b (σ u) (σ v) p ⟨z, i, j⟩ * L a b (σ u) (σ v) ⟨z, i, j⟩ q).trans h1
-  have hGram : canonicalMultiBlockGram hN (permuteMultiplicity_unit hMe σ)
-      (permuteMultiBlockLSymbols σ L) c x t =
-      canonicalMultiBlockGram hN hMe L c (σ x) (σ t) := by
-    ext j₁ j₂
-    simp only [canonicalMultiBlockGram, canonicalMultiBlockInv_eq hLK hKL,
-      canonicalMultiBlockInv_eq hLK' hKL', Matrix.mul_apply, multiBlockPairB, multiBlockPairC,
-      permuteMultiBlockLSymbols, K', multiBlockDualCast]
-  simp only [canonicalMultiBlockCointegralWeight, hGram]
-
-/-- Exact block-permutation covariance of `canonicalMultiBlockGlobalDim`. -/
-theorem canonicalMultiBlockGlobalDim_permute (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} (hInv : IsInvertibleMultiBlockLSymbol L)
-    (σ : Equiv.Perm (Fin s)) (t : Fin s) :
-    canonicalMultiBlockGlobalDim hN (permuteMultiplicity_unit hMe σ)
-        (permuteMultiBlockLSymbols σ L) t =
-      canonicalMultiBlockGlobalDim hN hMe L (σ t) :=
-  Finset.sum_congr rfl fun c _ ↦
-    (Finset.sum_congr rfl fun x _ ↦ by
-      rw [canonicalMultiBlockCointegralWeight_permute hN hMe hInv σ c x t]).trans
-      (Equiv.sum_comp σ fun x ↦ (canonicalMultiBlockCointegralWeight hN hMe L c x (σ t)).trace)
-
-/-- `HasNonzeroMultiBlockGlobalDim` is invariant under `GL`-regauging on
-`MultiBlockCoupledPentagonLocus F`. -/
-theorem hasNonzeroMultiBlockGlobalDim_regauge (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (G : ∀ a x y, GL (Fin (M a x y)) ℂ)
-    (hDim : HasNonzeroMultiBlockGlobalDim hN hMe L) :
-    HasNonzeroMultiBlockGlobalDim hN hMe (regaugeMultiBlockLSymbols G L) := fun t ↦ by
-  rw [canonicalMultiBlockGlobalDim_regauge hN hMe hL G t]; exact hDim t
-
-/-- `HasNonzeroMultiBlockGlobalDim` is invariant under block permutation on invertible `L`. -/
-theorem hasNonzeroMultiBlockGlobalDim_permute (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} (hInv : IsInvertibleMultiBlockLSymbol L)
-    (σ : Equiv.Perm (Fin s)) (hDim : HasNonzeroMultiBlockGlobalDim hN hMe L) :
-    HasNonzeroMultiBlockGlobalDim hN (permuteMultiplicity_unit hMe σ)
-      (permuteMultiBlockLSymbols σ L) := fun t ↦ by
-  rw [canonicalMultiBlockGlobalDim_permute hN hMe hInv σ t]; exact hDim (σ t)
-
-/-- `MultiBlockNonzeroDimCoupledPentagonLocus` is `GL`-invariant. -/
-theorem multiBlockNonzeroDimCoupledPentagon_regauge_invariant (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (F : FusionFSymbols Nf)
-    (G : ∀ a x y, GL (Fin (M a x y)) ℂ) {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
-    regaugeMultiBlockLSymbols G L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F :=
-  ⟨multiBlockCoupledPentagon_regauge_invariant F G L hL.1,
-   hasNonzeroMultiBlockGlobalDim_regauge hN hMe hL.1 G hL.2⟩
-
-/-- `HasNonzeroMultiBlockGlobalDim` transfers across `MultiBlockLSymbolPermGaugeEquiv` on
-`MultiBlockCoupledPentagonLocus F`. -/
-theorem hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv (hN : IsFusionRing Nf e dual)
-    {M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
-    (hMe₁ : ∀ x y : Fin s, M₁ e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M₀} {L₁ : MultiBlockLSymbols Nf M₁}
-    (hL₁ : L₁ ∈ MultiBlockCoupledPentagonLocus F) (hEq : MultiBlockLSymbolPermGaugeEquiv L₀ L₁)
-    (hDim₁ : HasNonzeroMultiBlockGlobalDim hN hMe₁ L₁) :
-    ∃ hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0,
-      HasNonzeroMultiBlockGlobalDim hN hMe₀ L₀ := by
-  obtain ⟨σ, rfl, G, hG⟩ := hEq
-  dsimp only at hG; rw [hG]
-  refine ⟨permuteMultiplicity_unit hMe₁ σ,
-    hasNonzeroMultiBlockGlobalDim_regauge hN (permuteMultiplicity_unit hMe₁ σ)
-      ⟨isInvertibleMultiBlockLSymbol_permute σ hL₁.1, multiBlockCoupledPentagon_permute σ hL₁.2⟩ G
-      (hasNonzeroMultiBlockGlobalDim_permute hN hMe₁ hL₁.1 σ hDim₁)⟩
-end NonzeroDimDefs
-
-/-! ### Normalized matrix cointegral and contracting homotopy -/
-
-section NormalizedContractingHomotopy
-variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
-  {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
-
 /-- Unit normalization of the normalized matrix cointegral weight: `λ_t^{W(L)}(1) = 1`. -/
 theorem multiBlockMatBlockTrace_normalized_one (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} (hDim : HasNonzeroMultiBlockGlobalDim hN hMe L) (t : Fin s) :
+    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
+    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (t : Fin s) :
     multiBlockMatBlockTrace (normalizedMultiBlockCointegralWeight hN hMe L) t 1 = 1 := by
   have htr : multiBlockMatBlockTrace (normalizedMultiBlockCointegralWeight hN hMe L) t 1 =
       (canonicalMultiBlockGlobalDim hN hMe L t)⁻¹ * canonicalMultiBlockGlobalDim hN hMe L t := by
@@ -204,14 +76,12 @@ theorem multiBlockMatBlockTrace_normalized_one (hN : IsFusionRing Nf e dual)
     refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦
       Finset.sum_congr rfl fun l₁ _ ↦ ?_
     rw [Fintype.sum_eq_single l₁ (fun l₂ hl ↦ by simp [Ne.symm hl])]; simp
-  rw [htr, inv_mul_cancel₀ (hDim t)]
+  rw [htr, inv_mul_cancel₀ (canonicalMultiBlockGlobalDim_ne_zero hN hMe hL t)]
 
 /-- **Normalized canonical matrix cointegral identity:** for every
 `L ∈ MultiBlockCoupledPentagonLocus F` with inverse `K` (no connectedness, positivity, or Haar
 assumption),
-`P_R^{W(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{W(L)}(X))`. On
-`MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` (`∀ t, λ_t(L) ≠ 0`), `W(L)` is additionally
-unit-normalized (`multiBlockMatBlockTrace_normalized_one`). -/
+`P_R^{W(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{W(L)}(X))`. -/
 theorem multiBlockMatPartialTraceRight_coprod_normalized (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
@@ -245,133 +115,115 @@ theorem multiBlockMatPartialTraceRight_coprod_normalized (hN : IsFusionRing Nf e
     · simp [hj]
   · simp [hz]
 
-/-- **Off-Haar matrix-weighted contracting homotopy:** for every fusion ring with
-`M e x y = δ_{x,y}` and every `L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F`, the
-linearized coupled-pentagon tangent space `ker (dP_L)` equals the infinitesimal gauge orbit
-`range (dΦ_L)`. -/
-theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim
+/-- **First-order rigidity:** at every invertible solution `L` of the coupled pentagon equation
+over a fusion ring with `M e x y = δ_{x,y}`, the kernel of the linearized equation is the tangent
+space of the gauge orbit, `ker (dP_L) = range (dΦ_L)`. -/
+theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing
     (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
+    (hL : L ∈ MultiBlockCoupledPentagonLocus F) :
     LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
       LinearMap.range (multiBlockOrbitDeriv L).toLinearMap := by
-  choose K hLK hKL using hL.1.1
+  choose K hLK hKL using hL.1
   exact ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral
-    hLK hKL hL.1.2 (normalizedMultiBlockCointegralWeight hN hMe L)
-    (multiBlockMatBlockTrace_normalized_one hN hMe hL.2)
-    (multiBlockMatPartialTraceRight_coprod_normalized hN hMe hLK hKL hL.1.2)
+    hLK hKL hL.2 (normalizedMultiBlockCointegralWeight hN hMe L)
+    (multiBlockMatBlockTrace_normalized_one hN hMe hL)
+    (multiBlockMatPartialTraceRight_coprod_normalized hN hMe hLK hKL hL.2)
+
 end NormalizedContractingHomotopy
 
-/-! ### Off-Haar local Ocneanu rigidity, orbit clopenness, and unitary inclusion -/
+/-! ### Local rigidity and gauge orbits -/
 
-section OffHaarRigidityAndClopenness
+section RigidityAndClopenness
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
 
-/-- **Off-Haar multi-block local Ocneanu rigidity:** at every
-`L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F`, `L` admits an open neighborhood whose
-coupled-pentagon solutions all lie in the `GL`-orbit of `L`. -/
-theorem exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim (hN : IsFusionRing Nf e dual)
+/-- **Local rigidity:** every `L ∈ MultiBlockCoupledPentagonLocus F` over a fusion ring with
+`M e x y = δ_{x,y}` has an open neighborhood whose coupled-pentagon solutions all lie in the
+`GL`-orbit of `L`. -/
+theorem exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
+    (hL : L ∈ MultiBlockCoupledPentagonLocus F) :
     ∃ U : Set (MultiBlockLSymbols Nf M), IsOpen U ∧ L ∈ U ∧
       ∀ L' ∈ U, MultiBlockCoupledPentagon F L' → MultiBlockLSymbolGaugeEquiv L' L :=
-  exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range hL.1
-    (ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim hN hMe hL)
+  exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range hL
+    (ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing hN hMe hL)
 
-/-- Local Ocneanu rigidity on `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F`. -/
-theorem locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus
+/-- The solution set `MultiBlockCoupledPentagonLocus F` over a fusion ring with
+`M e x y = δ_{x,y}` is locally rigid. -/
+theorem locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing
     (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (F : FusionFSymbols Nf) :
-    LocallyRigidMultiBlockLSymbols (MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :=
-  ⟨fun G _ hL ↦ multiBlockNonzeroDimCoupledPentagon_regauge_invariant hN hMe F G hL, fun _ hL ↦
-    let ⟨U, hUopen, hLU, hUsub⟩ := exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe hL
-    ⟨U, hUopen, hLU, fun L' ⟨hL'S, hL'U⟩ ↦ hUsub L' hL'U hL'S.1.2⟩⟩
+    LocallyRigidMultiBlockLSymbols (MultiBlockCoupledPentagonLocus (M := M) F) :=
+  ⟨fun G L hL ↦ multiBlockCoupledPentagon_regauge_invariant F G L hL, fun _ hL ↦
+    let ⟨U, hUopen, hLU, hUsub⟩ := exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing hN hMe hL
+    ⟨U, hUopen, hLU, fun L' ⟨hL'S, hL'U⟩ ↦ hUsub L' hL'U hL'S.2⟩⟩
 
-/-- **Full orbit closedness in `MultiBlockCoupledPentagonLocus F`:** for every
-`L₀ ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F`, continuity and `GL`-invariance of
-`canonicalMultiBlockGlobalDim` force every coupled-pentagon limit of `GL · L₀` to inherit
-`λ_t(L) = λ_t(L₀) ≠ 0`, hence to lie in `GL · L₀`. -/
-theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim
+/-- **Gauge orbits are closed in the solution set:** a coupled-pentagon solution in the closure of
+the `GL`-orbit of `L₀` has a neighborhood whose solutions are equivalent to it, and this
+neighborhood meets the orbit. -/
+theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing
     (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
-    (hL₀ : L₀ ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
+    (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F) :
     closure { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } ∩
       MultiBlockCoupledPentagonLocus F =
       { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } := by
-  let O : Set (MultiBlockLSymbols Nf M) := { L | MultiBlockLSymbolGaugeEquiv L L₀ }
-  have hO_sub : O ⊆ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F := by
+  have hOrbit : ∀ L, MultiBlockLSymbolGaugeEquiv L L₀ → L ∈ MultiBlockCoupledPentagonLocus F := by
     rintro L ⟨G, rfl⟩
-    exact multiBlockNonzeroDimCoupledPentagon_regauge_invariant hN hMe F G hL₀
-  refine Set.Subset.antisymm ?_ fun L hLO ↦ ⟨subset_closure hLO, (hO_sub hLO).1⟩
+    exact multiBlockCoupledPentagon_regauge_invariant F G L₀ hL₀
+  refine Set.Subset.antisymm ?_ fun L hL ↦ ⟨subset_closure hL, hOrbit L hL⟩
   rintro L ⟨hCl, hPentL⟩
-  have hDimL : HasNonzeroMultiBlockGlobalDim hN hMe L := fun t ↦ by
-    have hEq : canonicalMultiBlockGlobalDim hN hMe L t =
-        canonicalMultiBlockGlobalDim hN hMe L₀ t := by
-      by_contra hne
-      obtain ⟨V, W, hVo, hWo, hLV, hL₀W, hdisj⟩ := t2_separation hne
-      have hmem : (fun L' ↦ canonicalMultiBlockGlobalDim hN hMe L' t) ⁻¹' V ∈ 𝓝 L :=
-        (continuousAt_canonicalMultiBlockGlobalDim hN hMe hPentL t).preimage_mem_nhds
-          (hVo.mem_nhds hLV)
-      obtain ⟨L', hL'V, ⟨G, rfl⟩⟩ := mem_closure_iff_nhds.mp hCl _ hmem
-      have hL'V' : canonicalMultiBlockGlobalDim hN hMe (regaugeMultiBlockLSymbols G L₀) t ∈ V :=
-        hL'V
-      rw [canonicalMultiBlockGlobalDim_regauge hN hMe hL₀.1 G t] at hL'V'
-      exact Set.disjoint_left.mp hdisj hL'V' hL₀W
-    rw [hEq]; exact hL₀.2 t
   obtain ⟨U, hUopen, hLU, hUsub⟩ :=
-    exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe ⟨hPentL, hDimL⟩
+    exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing hN hMe hPentL
   obtain ⟨L', hL'U, hL'O⟩ := mem_closure_iff.mp hCl U hUopen hLU
-  exact (hUsub L' hL'U (hO_sub hL'O).1.2).symm.trans hL'O
+  exact (hUsub L' hL'U (hOrbit L' hL'O).2).symm.trans hL'O
 
-/-- **Full orbit clopenness in `MultiBlockCoupledPentagonLocus F`:** for every
-`L₀ ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F`, the `GL`-orbit of `L₀` is clopen in the
-subspace topology on `MultiBlockCoupledPentagonLocus F`. -/
-theorem isClopen_multiBlockGaugeOrbit_of_nonzeroDim (hN : IsFusionRing Nf e dual)
+/-- Every `GL`-orbit is open and closed in the solution set
+`MultiBlockCoupledPentagonLocus F`. -/
+theorem isClopen_multiBlockGaugeOrbit_of_isFusionRing (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
-    (hL₀ : L₀ ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
+    (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F) :
     IsClopen { x : MultiBlockCoupledPentagonLocus F | MultiBlockLSymbolGaugeEquiv x.val L₀ } := by
   refine ⟨?_, ?_⟩
   · rw [isClosed_induced_iff]
     refine ⟨closure { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ },
       isClosed_closure, Set.ext fun x ↦ ?_⟩
-    exact ⟨fun hx ↦ (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN hMe
+    exact ⟨fun hx ↦ (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing hN hMe
       hL₀).subset ⟨hx, x.property⟩, fun hx ↦ subset_closure hx⟩
   · refine isOpen_iff_mem_nhds.mpr fun x ⟨G, hG⟩ ↦ ?_
-    have hxMem : x.val ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F :=
-      hG ▸ multiBlockNonzeroDimCoupledPentagon_regauge_invariant hN hMe F G hL₀
     obtain ⟨U, hUopen, hxU, hUsub⟩ :=
-      exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe hxMem
+      exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing hN hMe x.property
     refine Filter.mem_of_superset ((hUopen.preimage continuous_subtypeVal).mem_nhds hxU)
       fun y hy ↦ (hUsub y.val hy y.property.2).trans ⟨G, hG⟩
 
-end OffHaarRigidityAndClopenness
+end RigidityAndClopenness
 
-/-! ### Off-Haar path invariance and varying-bond phase invariance upgrade -/
+/-! ### Paths of solutions and of ground states -/
 
-section OffHaarPathAndPhaseInvariance
+section PathAndPhaseInvariance
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r} {dual : Fin r → Fin r}
 
-/-- Regauged-subsequence path gauge invariance from a single nonzero-global-dimension endpoint. -/
-theorem multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_nonzeroDim
+/-- The two ends of a path of coupled-pentagon solutions are gauge equivalent if every convergent
+sequence of parameters has a subsequence along which suitable regaugings converge to the solution
+at the limit parameter. -/
+theorem multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing
     {M : Fin r → Fin s → Fin s → ℕ} (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
     (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hDim₀ : HasNonzeroMultiBlockGlobalDim hN hMe (γ 0))
     (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
       ∃ (ρ : ℕ → ℕ) (G : ℕ → ∀ a u v, GL (Fin (M a u v)) ℂ), StrictMono ρ ∧
         Tendsto (fun n ↦ regaugeMultiBlockLSymbols (G n) (γ (x (ρ n)))) atTop (𝓝 (γ t₀))) :
     MultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) := by
   let C : Set unitInterval := { t | MultiBlockLSymbolGaugeEquiv (γ t) (γ 0) }
-  have hL₀ : γ 0 ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F := ⟨hMem 0, hDim₀⟩
   have hCopen : IsOpen C := isOpen_iff_mem_nhds.mpr fun t₀ ⟨G₀, hG₀⟩ ↦ by
-    obtain ⟨U, hUopen, hγU, hUsub⟩ := exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe
-      (hG₀ ▸ multiBlockNonzeroDimCoupledPentagon_regauge_invariant hN hMe F G₀ hL₀)
+    obtain ⟨U, hUopen, hγU, hUsub⟩ := exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing hN hMe
+      (hMem t₀)
     by_contra hNot
     obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
     obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
@@ -381,36 +233,35 @@ theorem multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_no
     exact hBad (ρ n) ((MultiBlockLSymbolGaugeEquiv.symm ⟨G n, rfl⟩).trans (hEq.trans ⟨G₀, hG₀⟩))
   have hCclosed : IsClosed C := isSeqClosed_iff_isClosed.mp fun x t₀ hxC hx ↦ by
     obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
-    exact (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN hMe hL₀).subset
+    exact (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing hN hMe (hMem 0)).subset
       ⟨mem_closure_of_tendsto hTend (Eventually.of_forall fun n ↦
         MultiBlockLSymbolGaugeEquiv.trans ⟨G n, rfl⟩ (hxC (ρ n))), hMem t₀⟩
   have hUniv := IsClopen.eq_univ ⟨hCclosed, hCopen⟩ ⟨0, MultiBlockLSymbolGaugeEquiv.refl _⟩
   exact (show (1 : unitInterval) ∈ C from hUniv.symm ▸ trivial)
 
-/-- Continuous-path gauge invariance from a single nonzero-global-dimension endpoint. -/
-theorem multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_nonzeroDim
+/-- The two ends of a continuous path of coupled-pentagon solutions are gauge equivalent. -/
+theorem multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isFusionRing
     {M : Fin r → Fin s → Fin s → ℕ} (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hCont : Continuous γ) (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hDim₀ : HasNonzeroMultiBlockGlobalDim hN hMe (γ 0)) :
+    (hCont : Continuous γ) (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F) :
     MultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) :=
-  multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_nonzeroDim hN hMe γ hMem
-    hDim₀ fun _ _ hx ↦ ⟨id, fun _ _ _ _ ↦ 1, strictMono_id,
+  multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing hN hMe γ hMem
+    fun _ _ hx ↦ ⟨id, fun _ _ _ _ ↦ 1, strictMono_id,
       (hCont.continuousAt.tendsto.comp hx).congr fun _ ↦ (regaugeMultiBlockLSymbols_one _).symm⟩
 
-/-- **Off-Haar block-permutation-plus-`GL` path invariance on `[0, 1]`:** along any varying-`M`
-family `L t ∈ MultiBlockCoupledPentagonLocus F` whose `t = 0` endpoint satisfies
-`M 0 e x y = δ_{x,y}` and `HasNonzeroMultiBlockGlobalDim`, regauged-subsequence convergence implies
-`MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0)`. -/
+/-- **Paths with varying multiplicities:** let `L t` be coupled-pentagon solutions with
+multiplicities `M t` and `M 0 e x y = δ_{x,y}`. If every convergent sequence of parameters has a
+subsequence along which suitable regaugings converge to the solution at the limit parameter up to
+a permutation of the blocks, then `L 1` and `L 0` are equivalent up to a permutation of the blocks
+and a gauge. -/
 theorem
-    multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim
+    multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing
     (hN : IsFusionRing Nf e dual) {F : FusionFSymbols Nf}
     (M : unitInterval → Fin r → Fin s → Fin s → ℕ)
     (L : ∀ t : unitInterval, MultiBlockLSymbols Nf (M t))
     (hMem : ∀ t : unitInterval, L t ∈ MultiBlockCoupledPentagonLocus F)
     (hMe₀ : ∀ x y : Fin s, M 0 e x y = if x = y then 1 else 0)
-    (hDim₀ : HasNonzeroMultiBlockGlobalDim hN hMe₀ (L 0))
     (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
       ∃ (ρ : ℕ → ℕ) (σ : Equiv.Perm (Fin s))
         (hM : ∀ n, M (x (ρ n)) = permuteMultiplicity σ (M t₀))
@@ -420,26 +271,26 @@ theorem
           atTop (𝓝 (permuteMultiBlockLSymbols σ (L t₀)))) :
     MultiBlockLSymbolPermGaugeEquiv (L 1) (L 0) :=
   multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed M L hMem
-    (fun _ hL' hEq ↦
-      let ⟨hMe', hDim'⟩ :=
-        hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv hN hMe₀ (hMem 0) hEq hDim₀
-      exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim hN hMe' ⟨hL', hDim'⟩)
+    (fun _ hL' hEq ↦ by
+      obtain ⟨σ, rfl, _⟩ := hEq
+      exact exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing hN
+        (permuteMultiplicity_unit hMe₀ σ) hL')
     (fun τ _ hCl hL' ↦
-      (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim hN
+      (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing hN
         (permuteMultiplicity_unit hMe₀ τ)
-        ⟨⟨isInvertibleMultiBlockLSymbol_permute τ (hMem 0).1,
-          multiBlockCoupledPentagon_permute τ (hMem 0).2⟩,
-         hasNonzeroMultiBlockGlobalDim_permute hN hMe₀ (hMem 0).1 τ hDim₀⟩).subset ⟨hCl, hL'⟩)
+        ⟨isInvertibleMultiBlockLSymbol_permute τ (hMem 0).1,
+          multiBlockCoupledPentagon_permute τ (hMem 0).2⟩).subset ⟨hCl, hL'⟩)
     hSeq
 
-/-- **Unconditional off-Haar varying-bond multi-block phase invariance from ONE
-nonzero-global-dimension endpoint (fixed `F`):** along any
-`MultiBlockFusionPointwiseNormalMPSGroundPath s P` with `WF` satisfying the fusion `F`-move, if the
-`t = 0` endpoint satisfies `HasNonzeroMultiBlockGlobalDim`, then the endpoint `actionLMatrix`
-families satisfy `ActionLMatrixPermGaugeEquiv`.
-Source: GLM23, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331, 1551–1650). -/
-theorem
-    MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim
+namespace MultiBlockFusionPointwiseNormalMPSGroundPath
+
+/-- **Phase invariance for a fusion ring:** along a symmetric gapped path whose ground states are
+exact matrix product states with normal blocks, where the fusion tensors satisfy the `F`-move for
+a fixed `F` and `M₀ e x y = δ_{x,y}`, the action `L`-symbols at the two ends agree up to a
+permutation of the blocks and a gauge. No unitarity or Haar cointegral is assumed.
+Source: Etingof–Nikshych–Ostrik 2005, Thms. 2.3 & 2.28; Garre-Rubio–Lootens–Molnár,
+`arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331, 1551–1650). -/
+theorem actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing
     {d : ℕ} {χ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ} {M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
     (hχ : ∀ a, 0 < χ a) (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
     {O : ∀ a : Fin r, MPOTensor d (χ a)}
@@ -466,8 +317,7 @@ theorem
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
     (hN : IsFusionRing Nf e dual)
     (hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
-    (hDim₀ : HasNonzeroMultiBlockGlobalDim hN hMe₀ (actionLMatrix WF VA₀ WA₀)) :
+    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixPermGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁ := by
   obtain ⟨M, L, hMem, hMatchEnd, hSeq⟩ := Q.exists_subseq_perm_regauged_tendsto hχ VF WF hF
   have hEnd₀' : IsMultiBlockGroundSpace (P.interaction (0 : unitInterval)) A₀ := by
@@ -476,17 +326,16 @@ theorem
     change IsMultiBlockGroundSpace (P.interaction 1) A₁; rw [P.interaction_one]; exact hEnd₁
   have hL0 := hMatchEnd 0 hD₀ hA₀Norm hA₀Sep hEnd₀' hAct₀
   have hL1 := hMatchEnd 1 hD₁ hA₁Norm hA₁Sep hEnd₁' hAct₁
-  obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
-  have hAct0Mem : actionLMatrix WF VA₀ WA₀ ∈ MultiBlockCoupledPentagonLocus F :=
-    actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀
-      hFmove hLpos hSpan₀
-  obtain ⟨hMeL0, hDimL0⟩ :=
-    hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv hN hMe₀ hAct0Mem hL0 hDim₀
+  have hMeL0 : ∀ x y : Fin s, M 0 e x y = if x = y then 1 else 0 := by
+    obtain ⟨σ, hM, _⟩ := hL0
+    exact hM ▸ permuteMultiplicity_unit hMe₀ σ
   have h10 :=
-    multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim
-      hN M L (hMem F hFmove) hMeL0 hDimL0 hSeq
+    multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing
+      hN M L (hMem F hFmove) hMeL0 hSeq
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp
     ((hL0.symm.trans h10.symm).trans hL1)
-end OffHaarPathAndPhaseInvariance
+
+end MultiBlockFusionPointwiseNormalMPSGroundPath
+
+end PathAndPhaseInvariance
 end MPSTensor.MPOSymmetry

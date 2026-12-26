@@ -29,9 +29,9 @@ commuting-closure subspace onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` (`w, h ≥ 2`) 
 
 Source: SCP10, arXiv:1001.3807, Def. 5.6, Thms. 5.7, 5.9, 6.9, Obs. 6.5–6.6
 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915, 2027–2076).
-**Scope restriction (regular finite-group representations):** site-dependent regular `G`-isometric
-four-leg tensors (`w, h ≥ 1`, ground sector `w, h ≥ 2`); nonregular representations and approximate
-schemes are not treated. See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
+The tensors here are regular `G`-isometric (`w, h ≥ 1`, ground sector `w, h ≥ 2`); other
+representations are treated in the `MultiplicityRegular` and `SemiRegular` modules here. See
+`docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
 
@@ -52,17 +52,6 @@ private theorem unitary_conjTranspose_pair {α : Type*} [Fintype α] [DecidableE
     {M : Matrix α α ℂ} (hU : M ∈ Matrix.unitaryGroup α ℂ) : Mᴴ * M = 1 ∧ M * Mᴴ = 1 :=
   ⟨by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hU,
    by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU⟩
-private theorem map_span_range_eq_of_smul {ι α β : Type*} [AddCommMonoid α] [Module ℂ α]
-    [AddCommMonoid β] [Module ℂ β] (f : α →ₗ[ℂ] β) {u : ι → α} {v : ι → β} {r : ℂ} (hr : r ≠ 0)
-    (h : ∀ i, f (u i) = r • v i) :
-    Submodule.map f (Submodule.span ℂ (Set.range u)) = Submodule.span ℂ (Set.range v) := by
-  rw [Submodule.map_span, ← Set.range_comp]
-  refine le_antisymm (Submodule.span_le.mpr fun _ ⟨i, hi⟩ ↦ hi ▸ by
-      change f (u i) ∈ _; rw [h i]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-    (Submodule.span_le.mpr fun _ ⟨i, hi⟩ ↦ hi ▸ by
-      have h' := congrArg (r⁻¹ • ·) (h i); rw [smul_smul, inv_mul_cancel₀ hr, one_smul] at h'
-      rw [← h']; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-
 /-! ### Heterogeneous local `2 × 2` block Gram equalization -/
 section HeterogeneousLocalBlockUnitary
 variable {G P : Type*} [Group G] [Fintype G] [Fintype P]
@@ -381,7 +370,7 @@ private theorem onSiteUnitary_weightedProd {G I : Type*} [Fintype I]
   simp_rw [hW, Finset.prod_mul_distrib]; ring
 
 /-- Heterogeneous depth-1 renormalization step from on-site equalization and homogeneous step. -/
-theorem depthOne_het_step {G : Type*} [Group G] [Fintype G] (tile : V × Fin 4 ≃ FV)
+theorem depthOne_het_step {G : Type*} [Fintype G] (tile : V × Fin 4 ≃ FV)
     {c : FV → ℝ} (hc : ∀ p, 0 < c p) {d : V → ℝ} (hd : ∀ v, 0 < d v)
     {c₀ : ℝ} (hc₀ : 0 < c₀) (Wa : FV → UGP) (Wb : V → UGP) (Uhom : UG4) (m k : ℕ)
     (hVE : Fintype.card V + m = k) {ψf ψf0 : EuclideanSpace ℂ (FV → P)}
@@ -541,39 +530,15 @@ pairs. -/
 def splitPair (e : B × Fin 2 ≃ BF) (β : B → G × G) (b : BF) : G :=
   let p := e.symm b; if p.2 = 0 then (β p.1).1 else (β p.1).2
 
-private theorem range_splitPair {α : Type*} (e : B × Fin 2 ≃ BF) (f : (BF → G) → α) :
-    Set.range (fun β ↦ f (splitPair e β)) = Set.range f := by
-  ext x; refine ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨βf, hβf⟩ ↦ ⟨fun b ↦ (βf (e (b, 0)), βf (e (b, 1))),
-    by dsimp only; rw [← hβf]; congr 1; funext b'; obtain ⟨⟨b, k⟩, rfl⟩ := e.surjective b'
-       fin_cases k <;> simp [splitPair]⟩⟩
+private theorem splitPair_surjective (e : B × Fin 2 ≃ BF) :
+    Function.Surjective (splitPair (G := G) e) := fun βf ↦
+  ⟨fun b ↦ (βf (e (b, 0)), βf (e (b, 1))), funext fun b' ↦ by
+    obtain ⟨⟨b, k⟩, rfl⟩ := e.surjective b'
+    fin_cases k <;> simp [splitPair]⟩
 
-private theorem openNet_linComb {ι α β : Type*} [Fintype ι] [AddCommMonoid α] [Module ℂ α]
-    [AddCommMonoid β] [Module ℂ β] (U : α →ₗ[ℂ] β) {f : ι → α} {g : ι → β} {r : ℂ}
-    (h : ∀ i, U (f i) = r • g i) (z : ι → ℂ) : U (∑ i, z i • f i) = r • ∑ i, z i • g i := by
-  rw [map_sum, Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, h i, smul_comm]
-
-private theorem openNet_subspace_map_one [Group G] {ι κ γ : Type*} [Fintype ι] [Fintype κ]
-    [Fintype γ] (U : EuclideanSpace ℂ γ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
-    (ψf : (B → G × G) → EuclideanSpace ℂ γ)
-    (ψc : (B → G) → EuclideanSpace ℂ ι) (Ω : (B → G) → EuclideanSpace ℂ κ)
-    {R : ℝ} (hR : 0 < R)
-    (hstep : ∀ β, U (ψf β) = (R : ℂ) •
-      physicalStateProduct (ψc (Prod.fst ∘ β)) (Ω fun b ↦ (β b).1⁻¹ * (β b).2)) :
-    Submodule.map U.toLinearMap (Submodule.span ℂ (Set.range ψf)) =
-      physicalSubspaceProduct (Submodule.span ℂ (Set.range ψc))
-        (Submodule.span ℂ (Set.range Ω)) := by
-  have h := multRegOpenNet_subspace_map (G := G) (r := 1) U
-    (fun β ↦ ψf fun b ↦ ((β b).1.1, (β b).2.1)) (fun β ↦ ψc fun b ↦ (β b).1)
-    (fun δ ↦ Ω fun b ↦ (δ b).1) hR (fun β ↦ hstep _)
-  have h1 : Set.range (fun β : B → (G × Fin 1) × (G × Fin 1) ↦ ψf fun b ↦ ((β b).1.1, (β b).2.1)) =
-      Set.range ψf := by
-    ext x; exact ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨β, hβ⟩ ↦ ⟨fun b ↦ (((β b).1, 0), ((β b).2, 0)), hβ⟩⟩
-  have h2 : Set.range (fun β : B → G × Fin 1 ↦ ψc fun b ↦ (β b).1) = Set.range ψc := by
-    ext x; exact ⟨fun ⟨β, hβ⟩ ↦ ⟨_, hβ⟩, fun ⟨β, hβ⟩ ↦ ⟨fun b ↦ (β b, 0), hβ⟩⟩
-  have h3 : Set.range (fun δ : B → G × Fin 1 ↦ Ω fun b ↦ (δ b).1) = Set.range Ω := by
-    ext x; exact ⟨fun ⟨δ, hδ⟩ ↦ ⟨_, hδ⟩, fun ⟨δ, hδ⟩ ↦ ⟨fun b ↦ (δ b, 0), hδ⟩⟩
-  rwa [h1, h2, h3] at h
+private theorem fst_surplus_surjective [Group G] :
+    Function.Surjective fun β : B → G × G ↦ (Prod.fst ∘ β, fun b ↦ (β b).1⁻¹ * (β b).2) :=
+  fun ⟨β₁, δ⟩ ↦ ⟨fun b ↦ (β₁ b, β₁ b * δ b), Prod.ext rfl <| funext fun b ↦ by simp⟩
 
 variable [Group G] [Fintype G]
 
@@ -724,21 +689,18 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
         rw [hsplit] at h0
         simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
           multRegBoundarySurplus, Function.comp_def] using h0)
-  have hmap : Submodule.map Uren.toLinearMap (openRectBoundaryImageHet (w * 2) (h * 2) a) =
-      physicalSubspaceProduct (openRectBoundaryImageHet w h b)
-        (Submodule.span ℂ (Set.range (openRectEmbeddedAncillaState w h (G := G) ι))) := by
-    rw [openRectBoundaryImageHet, ← range_splitPair (openRectFineBoundaryEquiv w h)]
-    exact openNet_subspace_map_one _ _ _ _ hRpos hstep
+  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
+    (openRectRegularStateHet (w * 2) (h * 2) a) (openRectRegularStateHet w h b) _
+    (splitPair_surjective (openRectFineBoundaryEquiv w h)) fst_surplus_surjective hRpos hortho.1
+    hstep
   exact ⟨c, hc, d, hd, ι, Uloc, hortho,
-    fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+    fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩, hsum, hmap, hΦ,
     by simpa [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using
       finrank_openRectBoundaryImageHet (w * 2) (h * 2) a ha,
     finrank_openRectBoundaryImageHet w h b hb,
     by rw [finrank_span_eq_card hortho.linearIndependent, Fintype.card_fun]; congr 1
        simp only [Fintype.card_sum, Fintype.card_fin]; omega,
-    by rw [(submoduleIsometryEquiv _ _ _ hmap).toLinearEquiv.finrank_eq,
-      finrank_physicalSubspaceProduct]⟩
+    hdim⟩
 
 /-- Site-dependent twisted-cylinder regular PEPS state on `w × h` (`w, h ≥ 1`, twist `g`). -/
 def cylRegularStateHet (w h : ℕ) [NeZero w] [NeZero h]
@@ -845,18 +807,13 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
         rw [hsplit] at h0
         simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
           multRegBoundarySurplus, Function.comp_def] using h0)
-  have hmap : Submodule.map Uren.toLinearMap (cylBoundaryImageHet (w * 2) (h * 2) a g) =
-      physicalSubspaceProduct (cylBoundaryImageHet w h b g)
-        (Submodule.span ℂ (Set.range (cylEmbeddedAncillaState w h (G := G) ι))) := by
-    rw [cylBoundaryImageHet, ← range_splitPair (cylFineBoundaryEquiv w)]
-    exact openNet_subspace_map_one _ _ _ _ hRpos hstep
-  exact ⟨fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
+    (cylRegularStateHet (w * 2) (h * 2) a g) (cylRegularStateHet w h b g) _
+    (splitPair_surjective (cylFineBoundaryEquiv w)) fst_surplus_surjective hRpos hortho.1 hstep
+  exact ⟨fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩, hsum, hmap, hΦ,
     finrank_cylBoundaryImageHet_mul_centralizer w h b hb g,
     by simpa [show 2 * (w * 2) = 4 * w by omega] using
-      finrank_cylBoundaryImageHet_mul_centralizer (w * 2) (h * 2) a ha g,
-    by rw [(submoduleIsometryEquiv _ _ _ hmap).toLinearEquiv.finrank_eq,
-      finrank_physicalSubspaceProduct]⟩
+      finrank_cylBoundaryImageHet_mul_centralizer (w * 2) (h * 2) a ha g, hdim⟩
 end InhomogeneousOpenAndCylinder
 
 /-! ### Disordered-to-fixed-point ground-sector equivalence (`w, h ≥ 2`) -/
@@ -945,27 +902,10 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
     rw [Submodule.map_span (physicalStateProductRight Ω), ← Set.range_comp]
     exact map_span_range_eq_of_smul Uren.toLinearMap (r := (R : ℂ))
       (Complex.ofReal_ne_zero.mpr hRpos.ne') fun p ↦ hcl p.val.1 p.val.2
-  have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-  have hproj : M * Gf.starProjectionMatrix * Mᴴ =
-      Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
-        (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) := by
-    rw [← toMatrix_starProjection_map_physicalStateProductRight Gc Ω hω]
-    apply Matrix.toEuclideanLin.injective
-    rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 y
-    simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hM_lin,
-      toEuclideanLin_conjTranspose_of_isometryEquiv Uren M hM_lin,
-      Submodule.toEuclideanLin_starProjectionMatrix]
-    exact (Uren.toLinearIsometry.map_starProjection Gf (Uren.symm y)).trans <| by
-      change (Submodule.map Uren.toLinearMap Gf).starProjection (Uren (Uren.symm y)) = _
-      rw [Uren.apply_symm_apply]; exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hmap
-  let J := (physicalStateProductRightIsometry (ι := TV → Fin d) Ω hω).comp Gc.subtypeₗᵢ
-  have hJ : LinearMap.range J.toLinearMap = Submodule.map (physicalStateProductRight Ω) Gc := by
-    ext z; exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
-  let Φ : Gf ≃ₗᵢ[ℂ] Gc := ((submoduleIsometryEquiv Uren Gf _ hmap).trans
-    (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm
-  have hΦ (x : Gf) : Uren x.val = physicalStateProduct (Φ x).val Ω :=
-    (congrArg Subtype.val (LinearIsometryEquiv.apply_symm_apply J.equivRange
-      (LinearIsometryEquiv.ofEq _ _ hJ.symm (submoduleIsometryEquiv Uren Gf _ hmap x)))).symm
+  have hproj := (unitary_conjugate_starProjectionMatrix Uren M
+    (LinearEquiv.apply_symm_apply _ _) Gf _ hmap).trans
+      (toMatrix_starProjection_map_physicalStateProductRight Gc Ω hω)
+  obtain ⟨Φ, hΦ⟩ := exists_isometryEquiv_physicalStateProduct Uren Gf Gc Ω hω hmap
   have hinjR := (physicalStateProductRightIsometry (ι := TV → Fin d) Ω hω).injective
   refine ⟨c, hc, d₀, hd₀, ι, Uloc, twoByTwoDepthOneRenormMatrix_isUnitaryBetween tile Uloc,
     hω, hmap, hproj, Φ.toLinearEquiv.finrank_eq, Φ.toLinearEquiv.finrank_eq.trans (by

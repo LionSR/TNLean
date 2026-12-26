@@ -1,12 +1,16 @@
 \section{Canonical sector encoders}
 \label{sec:ldp_sector_encoders}
 
-Fix two explicitly labelled sector families with the same number of labels.
-The constructions below retain their complex relative phases and map
-one logical encoding to the other. They do not identify the coefficients of
-separately selected periodic vectors; rather than defining the non-normal
-phase relation in the discussion of~\cite{Malz2024Preparation}, this section
-develops an operator-norm refinement motivated by that discussion.
+\begin{tntensors}
+    \tndeclare{V_1,V_2,V_M}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{\omega_j}{matrix, orange}
+    \tndeclare{U_A,U_A^\dagger,U_B}{gate, yellow, up[heavy], down[heavy]}     % whole circuits on N sites
+    \tndeclare{J}{gate, yellow, up[heavy]}                                  % the seed, from the sector labels
+\end{tntensors}
+Fix two labelled sector families with the same number of labels. A local circuit
+maps one logical encoding to the other, with all complex relative phases. This is
+an operator-norm refinement motivated by the discussion of non-normal phases
+in~\cite{Malz2024Preparation}.
 
 \begin{definition}[Canonical encoding of periodic sectors]
     \label{def:ldp_sector_encoder}
@@ -54,11 +58,9 @@ develops an operator-norm refinement motivated by that discussion.
     by $Je_j=|\operatorname{reg}(j)\rangle$, repeating the same register
     word in every block and setting all unused sites to zero. For a
     tensor $A$ and pair vectors $\omega_j$, define
-    \begin{align}
-        We_j=\left(\bigotimes_k V_k\right)
-        \bigotimes_k|\omega_j\rangle_{R_kL_{k+1}},
-        \label{eq:ldp_block_encoder_columns}
-    \end{align}
+    \begin{tnmath}
+        \[ We_j = \tn[trace]{ & V_1 & & & V_2 & & & & V_M & \\ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }, \]
+    \end{tnmath}
     where $V_k$ is the polar isometry of the $\ell_k$-site blocked tensor.
 \end{definition}
 
@@ -71,12 +73,10 @@ develops an operator-norm refinement motivated by that discussion.
     The common register encoder satisfies $J^\dagger J=I_b$.
 \end{lemma}
 \begin{proof}\leanok
-    Reading any one register recovers its word, so distinct labels give
-    distinct physical basis configurations. The corresponding columns
-    of the identity matrix are orthonormal.
+    Any one register determines its word, so distinct labels give distinct, hence orthonormal, basis vectors.
 \end{proof}
 
-\begin{lemma}[A genuine unitary implements the whole block encoder]
+\begin{lemma}[A unitary implements the whole block encoder]
     \label{thm:ldp_whole_block_encoder}
     \lean{MPSPreparation.exists_isUnitaryCircuit_registerEncoder,
         MPSPreparation.mul_registerEncoder_eq_blockIsometryEncoder}
@@ -89,7 +89,7 @@ develops an operator-norm refinement motivated by that discussion.
     supported on $S$ at every site and every positive length. For any
     positive ring partition with $3r\le\ell_k\le L$, suppose every
     blocked tensor is injective on the coordinate subspace spanned by
-    $S$. Then a single genuine local unitary $U$ has depth at most $CL$
+    $S$. Then a single local unitary $U$ has depth at most $CL$
     and satisfies $UJ=W$ and $W^\dagger W=I_b$.
     The constant precedes $A$, the pair vectors, and the partition.
 \end{lemma}
@@ -106,7 +106,6 @@ develops an operator-norm refinement motivated by that discussion.
         MPSTensor.cross_blockIsometryEncoder_sectorColumnMatrix_apply}
     \leanok
     \uses{def:ldp_sector_encoder,def:ldp_register_block_encoders}
-    The entries used in coherent estimates are exactly
     \begin{align}
         (V_{A,N}^\dagger V_{A,N})_{ij}
          & =\langle\phi_N(A_i),\phi_N(A_j)\rangle, \\
@@ -116,8 +115,7 @@ develops an operator-norm refinement motivated by that discussion.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Expanding matrix multiplication and the Euclidean inner product in
-    the common physical configuration basis gives both identities.
+    The columns are $V_{A,N}e_j=|\phi_N(A_j)\rangle$ and $We_i$.
 \end{proof}
 
 \begin{lemma}[Perturbation of the fixed polar encoder]
@@ -136,12 +134,9 @@ develops an operator-norm refinement motivated by that discussion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldpolar_decomposition, thm:ldpolar_injective}
-    The square-root Lipschitz bound at $I$ gives the first inequality.
-    Since $V=F(V^\dagger V)^{1/2}$ and $\|F\|\le1$, it follows that
-    $\|F-V\|\le\eta$. In addition,
-    $(V-W)^\dagger(V-W)=(V^\dagger V-I)-(W^\dagger V-I)-(W^\dagger V-I)^\dagger$,
-    so $\|V-W\|^2\le\eta+2\zeta$, and adding these two distances gives
-    the second bound.
+    The first inequality is the Lipschitz bound for the square root at $I$. As $V=F(V^\dagger V)^{1/2}$,
+    $\|F-V\|\le\eta$, and
+    $(V-W)^\dagger(V-W)=(V^\dagger V-I)-(W^\dagger V-I)-(W^\dagger V-I)^\dagger$ gives $\|V-W\|^2\le\eta+2\zeta$.
 \end{proof}
 
 \begin{lemma}[Coherent local conversion through a common seed]
@@ -149,7 +144,7 @@ develops an operator-norm refinement motivated by that discussion.
     \lean{QuantumCircuit.IsUnitaryCircuit.norm_encoder_conversion_le}
     \leanok
     \uses{def:qc_local_circuit}
-    Let $U_A,U_B$ be genuine local unitaries of depths $T_A,T_B$ on the
+    Let $U_A,U_B$ be local unitaries of depths $T_A,T_B$ on the
     same positive ring with $d\ge1$. For arbitrary column matrices
     $F_A,F_B,J$ of compatible sizes, $U=U_BU_A^\dagger$ has depth
     $T_A+T_B$ and
@@ -159,35 +154,13 @@ develops an operator-norm refinement motivated by that discussion.
         \label{eq:ldp_common_encoder_conversion}
     \end{align}
     No cost for preparing $J$ from a product state is included.
-
-    % Formula: U J_A = J_B with J_A = U_A J and J_B = U_B J.
-    % Each physical wire carries H_N, the full N-site Hilbert space.
-    % The virtual bottom wire carries the logical space C^b.
-    % The diagram contracts one H_N index and has boundary C^b -> H_N.
-    % No reference, ancillary output, trace, or phase is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-                \tn[at=(1,1), skin=box, name=u,
-                    ports={90:physical:$\mathcal H_N$,270:physical}]{U_B U_A^\dagger}
-                \tn[at=(2,1), skin=box, name=wa,
-                    ports={90:physical,270:virtual:$\C^b$}]{U_A J}
-                \tnwire{wa.90}{u.270}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box,
-                    ports={90:physical:$\mathcal H_N$,270:virtual:$\C^b$}]{U_B J}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    The physical boxes denote complete circuits, not elementary gates
-    on $N$ sites. The logical wire carries every superposition at once.
 \end{lemma}
 \begin{proof}\leanok
     Inversion and composition give the depth. Since
-    $U(U_AJ)=U_BJ$, the difference is
+    \begin{tnmath}
+        \[ UU_AJ = \tn{ U_B : up=\mathcal H_N \\ U_A^\dagger \\ U_A \\ J : down=\C^b } = \tn{ U_B : up=\mathcal H_N \\ J : down=\C^b }, \]
+    \end{tnmath}
+    the difference is
     $U(F_A-U_AJ)+(U_BJ-F_B)$, and the triangle inequality together with
     $\|U\|=1$ gives the conversion error bound.
 \end{proof}
@@ -200,7 +173,7 @@ develops an operator-norm refinement motivated by that discussion.
     Let $A_j,B_j$ be equally labelled tensor families at one positive
     length $N$, and suppose the periodic columns of each family are
     independent. Let $J:\C^b\to\mathcal H_N$ be an isometry and
-    $U_A,U_B$ genuine local unitaries of depths $T_A,T_B$. For $X=A,B$,
+    $U_A,U_B$ local unitaries of depths $T_A,T_B$. For $X=A,B$,
     assume
     \begin{align}
         \|V_{X,N}^\dagger V_{X,N}-I_b\| & \le\eta_X,  &
@@ -217,26 +190,19 @@ develops an operator-norm refinement motivated by that discussion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_polar_frame_bound,thm:ldp_common_encoder_conversion}
-    Both $U_AJ$ and $U_BJ$ are isometries. Applying
-    Lemma~\ref{thm:ldp_polar_frame_bound} to each family, using the
-    monotonicity of the square root in (\ref{eq:ldp_encoder_defects}),
-    and combining the two bounds through
-    Lemma~\ref{thm:ldp_common_encoder_conversion} yields
-    the stated conversion bound.
+    Apply Lemma~\ref{thm:ldp_polar_frame_bound} to the isometries $U_AJ$ and $U_BJ$, and
+    Lemma~\ref{thm:ldp_common_encoder_conversion}.
 \end{proof}
 
 For every finite reference $\C^k$ and every input
 $\xi\in\C^b\otimes\C^k$, an operator error
 $\|UF_{A,N}-F_{B,N}\|\le\delta$ gives
 $\|(U\otimes I_k)(F_{A,N}\otimes I_k)\xi-(F_{B,N}\otimes I_k)\xi\|
-    \le\delta\|\xi\|$: writing $\xi=\sum_r\xi_r\otimes e_r$
-and summing the squared bounds for $(UF_{A,N}-F_{B,N})\xi_r$
-establishes this inequality with no factor depending on $k$.
+    \le\delta\|\xi\|$, with no factor depending on $k$: write
+$\xi=\sum_r\xi_r\otimes e_r$ and sum the squared bounds for
+$(UF_{A,N}-F_{B,N})\xi_r$.
 
-The finite-length estimates here are inputs to the uniform all-accuracy
-conversion theorem in Section~\ref{sec:ldp_coherent_groundspace_conversion}.
-Its proof gives Gram and complex cross estimates for a common partition
-and an exact whole-encoder construction when the chosen block scale exceeds
-the ring length. Parent kernels are identified only at the valid interaction
-range of Lemma~\ref{thm:ldp_sector_encoder_parent_kernel}; see also
+Section~\ref{sec:ldp_coherent_groundspace_conversion} makes these estimates uniform in
+the accuracy. Parent kernels are identified at the interaction
+range of Lemma~\ref{thm:ldp_sector_encoder_parent_kernel}
 \cite{gap:mswc24_coherent_sector_encoder_scope}.

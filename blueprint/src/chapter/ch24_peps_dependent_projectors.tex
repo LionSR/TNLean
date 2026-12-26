@@ -1,6 +1,15 @@
 \subsection{Matched representations and a common local inverse}
 \label{sec:peps_dependent_projectors}
 
+\begin{tntensors}
+    \tndeclare{B_e}{matrix, red}
+    \tndeclare{U_e(q_{h(e)}),U_e(q_{t(e)}^{-1})}{matrix, yellow}
+    \tndeclare{A_1,A_2}{block, gray}
+    \tndeclare{A^0_1,A^0_2}{block, blue}
+    \tndeclare{L_1,L_2}{gate, yellow}
+    \tndeclare{M}{block, yellow}
+\end{tntensors}
+
 Retain the incidence coordinates of Definition~\ref{def:peps_dependent_incidence}.
 Following the matching convention of \cite[Definition~5.1]{Schuch2010PEPS},
 let $G$ be a finite group and let each bond carry a representation
@@ -21,12 +30,11 @@ ends of that bond and the dual action at its tail.
     \leanok
     \uses{def:peps_dependent_incidence}
     The representation $\rho_v$ acts by the matrix
-    \begin{align}
+    \begin{align*}
         W_v(g)_{\sigma,\eta}
         =\prod_{(e,+)\in I_v}U_e(g)_{\sigma_{e,+},\eta_{e,+}}
         \prod_{(e,-)\in I_v}U_e(g^{-1})_{\eta_{e,-},\sigma_{e,-}}.
-        \label{eq:peps_dependent_incident_action}
-    \end{align}
+    \end{align*}
     It satisfies $W_v(1)=I$ and $W_v(gh)=W_v(g)W_v(h)$, so
     $\rho_v(g)x=W_v(g)x$. The local coefficient map is
     $T_vx(s)=\sum_{\eta\in\mathcal X_v}A_v(\eta,s)x(\eta)$.
@@ -78,25 +86,17 @@ ends of that bond and the dual action at its tail.
     $\mathcal N_{\sum_i A^i}(B)=\sum_{q:\mathcal V\to J}
         \mathcal N_{(A^{q_v}_v)_v}(B)$ and
     $\mathcal N_{(c_vA_v)_v}(B)=(\prod_vc_v)\mathcal N_A(B)$.
-    For fixed vertex labels $q$, contracting the local matrices $W_v(q_v)$
-    gives the product of the entries of
-    $U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$. Consequently, with $n=|\mathcal V|$,
-    \begin{align}
-        \mathcal N_{A^0}(B)(R\sigma)
-        =|G|^{-n}\sum_{q:\mathcal V\to G}\prod_e
-        [U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})]_{
-            \sigma_{e,+},\sigma_{e,-}}.
-        \label{eq:peps_dependent_projector_expansion}
-    \end{align}
-    No semi-regularity or unitarity is required in this independent-bond
-    version of the projector contraction of \cite[Theorem~5.9]{Schuch2010PEPS}.
+    Hence, with $n=|\mathcal V|$,
+    \begin{tnmath}
+    \begin{equation} \mathcal N_{A^0}(B)(R\sigma) = |G|^{-n}\sum_{q:\mathcal V\to G}\prod_e\;
+        \tn{ U_e(q_{h(e)}) : left=\sigma_{e,+} & B_e & U_e(q_{t(e)}^{-1}) : right=\sigma_{e,-} } \label{eq:peps_dependent_projector_expansion} \end{equation}
+    \end{tnmath}
+    (compare \cite[Theorem~5.9]{Schuch2010PEPS}).
     % Source: Papers/1001.3807/paper_v3.tex:1582--1621.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums,def:peps_dependent_incident_action}
-    Expanding each local average collects the factor $|G|^{-n}$, and regrouping
-    the incident matrix factors by bonds turns the independent sum over the two
-    indices of each bond into the displayed three-matrix product by
+    The local averages give $|G|^{-n}$, and the sum over the incidence labels factors over the bonds by
     (\ref{eq:peps_dependent_incidence_sum}).
 \end{proof}
 
@@ -106,8 +106,7 @@ ends of that bond and the dual action at its tail.
         TNLean.PEPS.DependentBondNetwork.network_averagingSite_vertexGauge}
     \leanok
     \uses{def:peps_dependent_averaging_site}
-    As in the virtual symmetry of \cite[Definition~5.1]{Schuch2010PEPS}, for
-    any $q:\mathcal V\to G$ and arbitrary matrices $B_e$, set
+    (\cite[Definition~5.1]{Schuch2010PEPS}) For any $q:\mathcal V\to G$ and arbitrary matrices $B_e$, set
     $B_e^q=U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$. Then
     $\mathcal N_{A^0}(B^q)=\mathcal N_{A^0}(B)$;
     in particular, the group-label change
@@ -147,9 +146,8 @@ ends of that bond and the dual action at its tail.
     $\mathcal F\mathcal N_A(B)=\mathcal N_{FA}(B)$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the product physical map, interchanging the finite physical and
-    incidence sums, and distributing the product of the local sums leaves
-    the factors $M(r_C\beta)w_C(\beta)$ and $w_B(\beta)$ unchanged.
+    The physical sums split over the sites and leave the factors $M(r_C\beta)w_C(\beta)$ and $w_B(\beta)$
+    unchanged.
 \end{proof}
 
 \begin{lemma}[A common inverse preserves every cut boundary]%
@@ -173,23 +171,21 @@ ends of that bond and the dual action at its tail.
         \mathcal T\mathcal C_{A^0,C}(M) & =\mathcal C_{A,C}(M).\nonumber
     \end{align}
     Therefore, for any nonempty family $(C_i)_{i\in J}$ of cuts,
-    \begin{align}
+    \begin{align*}
         \bigcap_{i\in J}\mathcal S_{A,C_i}
         =\mathcal T\left(\bigcap_{i\in J}\mathcal S_{A^0,C_i}\right).
-        \label{eq:peps_dependent_cut_transport}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_left_inverse,thm:peps_dependent_physical_contraction}
-    Each $L_v$ is given by the left-inverse characterization of $G$-injectivity,
-    and averaging the invariance equations gives $T_vP_v=T_v$, so
-    the physical-contraction identities yield
-    (\ref{eq:peps_dependent_common_inverse}) with the same $M$.
-    If $\psi$ lies in every original cut range, then $\mathcal L\psi$
-    lies in every canonical range, and choosing one cut in the nonempty family
-    gives $\mathcal T\mathcal L\psi=\psi$;
-    conversely, $\mathcal T$ carries each canonical range into the
-    corresponding original range.
+    $G$-injectivity gives the $L_v$, averaging the invariance gives $T_vP_v=T_v$, and
+    (\ref{eq:peps_dependent_common_inverse}) is Lemma~\ref{thm:peps_dependent_physical_contraction}; on two
+    vertices
+    \begin{tnmath}
+        \[ \tn{ L_1 & & L_2 \\ A_1 : down & - & A_2 : down \\ M : wide=3 } = \tn{ A^0_1 : up, down & - & A^0_2 : up, down \\ M : wide=3 }\,. \]
+    \end{tnmath}
+    If $\psi$ lies in every $\mathcal S_{A,C_i}$, then $\mathcal L\psi$ lies in every
+    $\mathcal S_{A^0,C_i}$, and $\mathcal T\mathcal L\psi=\psi$ by any one cut.
 \end{proof}
 
 \begin{definition}[Identity tensors and the product invariant projection]%
@@ -217,7 +213,6 @@ ends of that bond and the dual action at its tail.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_averaging_injective,thm:peps_dependent_common_inverse,thm:peps_dependent_physical_contraction}
-    Canonical recovery applied to the $G$-injective
-    tensors $A^0$ gives the first equality; for the second, applying $P_v$ to the physical leg of
-    $I_v$ gives $A_v^0$, and commuting these local changes through the network completes the proof.
+    The first equality is Lemma~\ref{thm:peps_dependent_common_inverse} for the $G$-injective $A^0$, the
+    second Lemma~\ref{thm:peps_dependent_physical_contraction}, as $P_v$ turns $I_v$ into $A_v^0$.
 \end{proof}

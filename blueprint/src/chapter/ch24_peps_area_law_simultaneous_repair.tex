@@ -1,13 +1,15 @@
 \section{Removal squares and repair children}
 \label{sec:area_law_simultaneous_repair}
 
+\begin{tntensors}
+    \tndefine{\regions}{ : face, blue \face (0,2.5)..(9,5) \\ : face, orange \face (0,0)..(9,2.5) \\ : point, hidden \at (4.5,2.5) }
+    \end{tntensors}
 In the recursive repair of \cite[Section~11]{OpenAI2026AreaLaw}, each
 removal step deletes a union of closed squares from all existing regions
 before any replacement regions are adjoined.
 
 % Source: 10-geometry.tex, geometry:trim-radius, lines 380--399;
 % geometry:birth-separation, lines 584--591.
-% Isolated-star induction and replacement regions are not asserted here.
 
 \begin{definition}[Dyadic removal square]
     \label{def:area_law_repair_square}
@@ -60,19 +62,21 @@ before any replacement regions are adjoined.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Integral removal half-sides]
     \label{thm:area_law_repair_halfside_integral}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_natPow_repairHalfSide,
+    \lean{TNLean.PEPS.AreaLaw.Geometry.one_le_repairHalfSide,
+        TNLean.PEPS.AreaLaw.Geometry.exists_natPow_repairHalfSide,
         TNLean.PEPS.AreaLaw.Geometry.exists_natCast_repairHalfSide}
     \leanok
     \uses{def:area_law_repair_square}
-    For every real parent scale $S\ge1$, there exists $e\in\mathbb N$
-    such that $d(S)=2^e\in\mathbb N$.
+    If $S\ge1$, then $d(S)\ge1$. If $d(S)\ge1$, then $d(S)=2^e$ for some
+    $e\in\mathbb N$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:area_law_repair_square,thm:area_law_repair_margins}
-    Since $\rho_0>0$ and $\log_2 S\ge0$, $e=\lfloor\rho_0\log_2 S\rfloor\in\mathbb N$,
-    so (\ref{eq:area_law_repair_square}) gives $d(S)=2^e\in\mathbb N$.
+    By (\ref{eq:area_law_repair_square}), $d(S)=2^e$ with
+    $e=\lfloor\rho_0\log_2 S\rfloor\in\mathbb Z$, and $d(S)\ge1$ if and only if
+    $e\ge0$. If $S\ge1$, then $e\ge0$, since $\rho_0>0$ and $\log_2S\ge0$.
 \end{proof}
 
 \begin{definition}[Simultaneous old-region remnants]
@@ -84,17 +88,27 @@ before any replacement regions are adjoined.
     For a finite family of marks $(v_j,S_j)_{j\in J}$ with
     $v_j\in\mathbb R^2$ and $S_j>0$, and a family of regions $(R_i)_{i\in I}$
     in $\mathbb R^2$, define the removal set and trimmed remnants by
-    \begin{align}
+    \begin{align*}
         Q_J  & =\bigcup_{j\in J}Q(v_j,S_j), &
         R'_i & =R_i\setminus Q_J.
-        \label{eq:area_law_simultaneous_remnants}
-    \end{align}
+        \end{align*}
+        Two marks on the common boundary of two regions, the remnants, and the new regions that then fill $Q_J$
+        (Section~\ref{sec:area_law_repair_regions}):
+        \begin{tnmath}
+            \[ \graph[gap=.85]{ \regions \\ \wire p..p+(2,2) : dashes \for p={(1.5,1.5),(5.5,1.5)} \\ : point, red \at (4*x-1.5,2.5) \for x=1..2 \\
+                R_1 : text \at (4.5,4.2) \\ R_2 : text \at (4.5,.8) \\ v_1 : text \at (2.9,3) \\ v_2 : text \at (6.9,3) }
+                \;\longmapsto\;
+                \graph[gap=.85]{ \regions \\ : face, fill=white \face p..p+(2,2) \for p={(1.5,1.5),(5.5,1.5)} \\
+                R'_1 : text \at (4.5,4.2) \\ R'_2 : text \at (4.5,.8) \\ Q_J : text \at (4*x-1.5,2.5) \for x=1..2 }
+                \;\longmapsto\;
+                \graph[gap=.85]{ \regions \\ : face, fill=white \face p..p+(2,2) \for p={(1.5,1.5),(5.5,1.5)} \\ : face, orange, strong \face p..p+(2,1) \for p={(1.5,2.5),(5.5,2.5)} \\ : face, blue, strong \face p..p+(2,1) \for p={(1.5,1.5),(5.5,1.5)} \\
+                R'_1 : text \at (4.5,4.2) \\ R'_2 : text \at (4.5,.8) } \]
+        \end{tnmath}
 \end{definition}
 
 % Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
 % lines 401--409 and geometry:repair-induction, lines 506--512.
 % This definition records child indices, locations and scales only.
-% It asserts no injectivity, isolated-star invariant or repair induction.
 \begin{definition}[Children of nonterminal parents]
     \label{def:area_law_repair_children}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairChildOffset,
@@ -107,13 +121,18 @@ before any replacement regions are adjoined.
     $S_i>0$, and a stopping threshold $S_*$, set
     $I_+=\{i\in I:d(S_i)\ge S_*\}$ and $P=\{-1,0,1\}^2$. The child marks
     of \cite[Section~11]{OpenAI2026AreaLaw} are indexed by $I_+\times P$,
-    with centers (the center, corners, and side midpoints of $Q(v_i,S_i)$)
-    and scales
+    with centers and scales
     \begin{align}
         v'_{i,p} & =v_i+d(S_i)p, & S'_{i,p} & =d(S_i),
         \label{eq:area_law_repair_children}
     \end{align}
-    while terminal parents ($d(S_i)<S_*$) produce no children.
+    while terminal parents ($d(S_i)<S_*$) produce no children. The square $Q(v_i,S_i)$, the nine children $v'_{i,p}$ of $v_i$,
+    and their squares $Q(v'_{i,p},S'_{i,p})$:
+    \begin{tnmath}
+        \[ \graph[gap=.8]{ : face, blue \face (-4,-4)..(4,4) \\ \wire (-4,-4)..(4,4) \\ : face, orange \face (4*x-.8,4*y-.8)..(4*x+.8,4*y+.8) \for x=-1..1, y=-1..1 \\ \wire (4*x-.8,4*y-.8)..(4*x+.8,4*y+.8) \for x=-1..1, y=-1..1 \\
+            : point, red \at (4*x,4*y) \for x=-1..1, y=-1..1 \\ {v_i=v'_{i,(0,0)}} : text \at (0,1.5) \\ {v'_{i,(1,1)}} : note, right \on (4.8,4) \\ {v'_{i,(1,0)}} : note, right \on (4.8,0) \\ {v'_{i,(1,-1)}} : note, right \on (4.8,-4) \\
+            d(S_i) : span, above, pad=0 \on (0,5.2)..(4,5.2) \\ d(d(S_i)) : span, below, pad=0 \on (-4,-5.2)..(-3.2,-5.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \subsection{Depth and descendant count of a repair branch}
@@ -129,7 +148,6 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
     \lean{Real.log_iterate_le_of_le_rpow,
         Real.one_le_log_add_exp_one,
         Real.exists_iterate_depth_bound,
-        Real.exists_iterate_generation_count_bound,
         Real.mul_rpow_le_max_mul_rpow,
         Real.forall_le_iterate_of_le_iterate,
         Real.iterate_depth_le,
@@ -175,10 +193,9 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
         \label{eq:area_law_repair_depth_log}
     \end{align}
     For every $S_*>1$ there exists $C>0$ such that $d^{j}(S)\ge S_*$ implies
-    \begin{align}
+    \begin{align*}
         j & \le C+C\log\log\bigl(e^{e}+S\bigr).
-        \label{eq:area_law_repair_depth_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -229,10 +246,9 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
     \leanok
     For $c_1>0$ and $C_B\ge0$, every sufficiently large $u\in\mathbb R$
     satisfies
-    \begin{align}
+    \begin{align*}
         c_1u^{\rho_0} & >2\lceil C_Bu\rceil^{\beta}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}

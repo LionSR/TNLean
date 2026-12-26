@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{E}{isometry, gray, wide=5}
+    \tndefine{\nine}{ \wire (0,0), (2,0) : heavy \\ \wire (x,0), (x,2) : heavy \for x=0..2 \\ \wire (0,y), (2,y) \for y=1..2 \\ : dot, gray \at (x,y) \for x=0..2, y=0..2 }
+\end{tntensors}
+
 \begin{definition}[Exchanging internal reference registers]
     \label{def:peps_regular_charge_move_coordinates}
     \lean{TNLean.PEPS.regularChargeMoveCoordinatePermutation,
@@ -6,7 +11,11 @@
     \uses{def:peps_regular_coordinate_physical_permutation}
     Let $R$ be a connected finite block, with a spanning tree and root.
     For two internal bonds $e,f$, exchange $a_e$ and $a_f$ in its
-    accessible coordinates $(y,a,r,z)$, retaining all other registers.
+    accessible coordinates $(y,a,r,z)$, retaining all other registers. With $E$ the bijection from the half-edge labels to
+    these coordinates and $a'$ the other internal references,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ E^{-1} : coisometry, up[heavy] & & & & \\ | : heavy & \times & & | : heavy & | : heavy \\ E : up={y,a_e,a_f,a',{r,z}}, down[heavy] & & & & }\,. \]
+    \end{tnmath}
     For group operators $u$, let $k$ be the derived rooted tree gauge.
     The corresponding shifted parameter is
     $p'=p k_{\mathrm{tail}(e)}k_{\mathrm{tail}(f)}^{-1}$.
@@ -31,17 +40,11 @@
     \]
     where $\Psi_R$ is the weighted open contraction with weight
     $\chi(p\eta_e)$, and $p'$ is the derived tree-gauge parameter above.
-    The character is retained when $\chi$ is an irreducible character.
-    No coefficient identity or Gram matrix is assumed.
 \end{lemma}
 \begin{proof}\leanok
-    On surviving canonical terms the charge label is
-    $k_{\mathrm{tail}(e)}x^{-1}a_e$. After the swap its target value is
-    $k_{\mathrm{tail}(f)}x^{-1}a_e$; the parameter $p'$ cancels the
-    intervening tree gauge. The swap commutes with all independent vertex
-    translations and their average. Local isometry therefore lifts it to
-    a unitary on the original spins, and the weighted recovery
-    identity gives the stated contraction action.
+    The swap turns the charge label $k_{\mathrm{tail}(e)}x^{-1}a_e$ into $k_{\mathrm{tail}(f)}x^{-1}a_e$, and
+    $p'$ cancels the tree gauge between them. The swap commutes with the average of the vertex translations, so
+    local isometry lifts it to the original spins; apply the weighted recovery identity.
 \end{proof}
 
 \begin{lemma}[The weighted charge is the tensor insertion]
@@ -57,10 +60,8 @@
     2432--2453.
 \end{lemma}
 \begin{proof}\leanok
-    The identity bond shares one group label at both endpoints. The product
-    of the site factors differs from the original product by precisely the
-    one factor $\chi(p\eta_e)$ at its tail. Summing over the incident
-    edge labels gives the claimed identity, with the same boundary constraint.
+    The identity bond has one group label $\eta_e$ at both ends, and the
+    insertion contributes the one factor $\chi(p\eta_e)$ at its tail.
 \end{proof}
 
 \begin{lemma}[Untwisted motion without fixed tree choices]
@@ -72,9 +73,12 @@
     If the group operators are the identity, the rooted gauge is
     the identity. For any connected finite block and two internal bonds,
     one original-spin unitary therefore moves the diagonal insertion
-    from $e$ to $f$ in the ordinary open tensor contraction, retaining $\chi,p$ and every boundary configuration. The tree and root
-    are chosen in the proof. This is a finite-block charge-motion consequence
-    of \cite{Schuch2010PEPS}, lines 2489--2507.
+    from $e$ to $f$ in the ordinary open tensor contraction, retaining $\chi,p$ and every boundary configuration:
+    \begin{tnmath}
+        \[ W_{e,f}\ \graph[gap=1.7]{ \nine \\ \chi(p\,\cdot) : dot, yellow, label=above \at (.5,2) \\ e : text \at (.5,1.72) }
+            \;=\; \graph[gap=1.7]{ \nine \\ \chi(p\,\cdot) : dot, yellow, label=right \at (2,.5) \\ f : text \at (1.8,.5) }\,. \]
+    \end{tnmath}
+    See \cite{Schuch2010PEPS}, lines 2489--2507.
 \end{lemma}
 \begin{proof}\leanok
     Choose a spanning tree from the induced connectivity. Its identity

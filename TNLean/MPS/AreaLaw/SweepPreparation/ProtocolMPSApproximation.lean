@@ -340,7 +340,7 @@ theorem exists_uniform_sampled_block_column
     calc
       _ ≤ ∏ _e : Ecut, D := Finset.prod_le_prod fun e _ ↦ halphabet e.val
       _ = D ^ Fintype.card Ecut := by simp only [Finset.prod_const, Finset.card_univ]
-      _ ≤ D ^ χ := pow_le_pow_right' hD hcard
+      _ ≤ D ^ χ := pow_le_pow_right hD hcard
   dsimp only [D, Ecut] at hproduct
   exact ⟨(hrank S).1, (hrank S).2, hproduct, by
     rw [(hrank S).2]

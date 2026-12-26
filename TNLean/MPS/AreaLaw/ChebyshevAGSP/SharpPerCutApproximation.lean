@@ -7,9 +7,6 @@ module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Sharp physical per-cut approximation from AKLV windows
@@ -38,45 +35,9 @@ open ManyBody (interval)
 open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder
 
-open ManyBody (IsGapped groundSpace)
 open ManyBody (cutMatrix)
-open ManyBody.BondInteraction (gap_le_one_of_nonneg_of_le_one)
 
 namespace TNLean.MPS.AreaLaw
-
-/-- Two distinct spectral values force a nontrivial local dimension, and
-positive-contraction endpoint perturbations bound the actual unique-ground
-gap by one. The conclusion is independent of a fitting physical window. -/
-theorem aklv_chain_dimension_and_gap_bounds {L q : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
-    (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (hground : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω)
-    (hgap : (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    (hg : 0 < g) (hexcited : mu + g ∈ spectrum ℝ Φ.hamiltonian) :
-    0 < L ∧ 2 ≤ q ∧ g ≤ 1 := by
-  classical
-  have hH : Φ.hamiltonian.IsHermitian :=
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
-  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
-    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
-  have hq : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
-    hmu hexcited (by linarith)
-  have hL : 0 < L := by
-    by_contra hnot
-    have hL0 : L = 0 := by omega
-    have hcfg : Subsingleton (Fin L → Fin q) := by subst L; infer_instance
-    let := hcfg
-    obtain ⟨i, hi⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
-    obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hexcited
-    have heq : mu = mu + g := hi.symm.trans
-      ((congrArg hH.eigenvalues (Subsingleton.elim i j)).trans hj)
-    linarith
-  obtain ⟨-, -, hgap, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
-    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
-      WithLp.ofLp_smul]; exact hground, hgap⟩
-  exact ⟨hL, hq, gap_le_one_of_nonneg_of_le_one hL hq Φ h0 h1 hΩ hgap hspan⟩
 
 /-- The actual same-cut physical approximants obey the sharp fourth-root
 logarithmic rank bound, uniformly over cuts and chain lengths. Their overlap
@@ -138,7 +99,7 @@ Source: AKLV, arXiv:1301.1162v1, lines 1503--1517, restricted to a fixed
 positive lower bound for the gap. -/
 theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
     ∃ A C : ℝ, 1 ≤ A ∧ 0 < C ∧
-      ∀ (g₀ : ℝ), 0 < g₀ → g₀ ≤ 1 →
+      ∀ (g₀ : ℝ), 0 < g₀ →
       ∀ (L q : ℕ)
         (Φ : ManyBody.BondInteraction L q)
         (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)),
@@ -146,7 +107,7 @@ theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
       Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω →
       (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
         (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-      0 < g → g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
+      g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
       ∀ rho : ℝ, 0 < rho → rho ≤ 1 →
       let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let z := aklvAccuracyLog rho
@@ -161,11 +122,12 @@ theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
         (y = Ω ∨ IsAKLVAccuracyFilteredOutput k s0 Φ g rho Ω y) := by
   obtain ⟨A, C, hA, hC, hphysical⟩ := exists_aklv_sharp_physical_per_cut_approximation
   refine ⟨A, C, hA, hC, ?_⟩
-  intro g₀ hg₀ hg₀one L q Φ mu g Ω h0 h1 hΩ hground hgap hg hg₀g hexcited
+  intro g₀ hg₀ L q Φ mu g Ω h0 h1 hΩ hground hgap hg₀g hexcited
     rho hrho hrho1 u z s0 C₀
+  have hg : 0 < g := hg₀.trans_le hg₀g
   obtain ⟨hq, hg1, _hfourth, hlog, hcut⟩ :=
     hphysical L q Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited rho hrho hrho1
-  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀one hg₀g hg hg1 q hq
+  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀g hg1 q hq
   change u ^ 3 / g ≤ C₀ * Real.log (q : ℝ) ^ 3 / g at hcubic
   have hz : 0 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1.trans' (by norm_num)
   have hcoef : 0 ≤ 11 * C := by positivity

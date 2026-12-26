@@ -9,49 +9,27 @@
 \label{sec:asymex_fib_anomaly}
 
 The Fibonacci fusion ring $\Z[\tau]/(\tau^2-\tau-1)$ has no unital ring
-homomorphism to $\Z$: the two possible images of $\tau$ over $\C$,
-$\varphi=(1+\sqrt5)/2$ and $-1/\varphi$, are both irrational. This
-arithmetic fact is the form in which the anomaly of the Fibonacci
-fusion rules~\cite[Section~III.A.6]{Cirac2021Matrix} enters the
-argument below. Chapter~\ref{ch:mpo_symmetry_basics} defines fusion algebras with a
-unit, symmetric families of matrix product states, and their
-nonnegative integer representations; by
-Theorem~\ref{thm:mpo_symmetric_nimrep}, the multiplicities with which the
+homomorphism to $\Z$: the possible images $\varphi$ and $-1/\varphi$ of $\tau$
+are irrational. This is the anomaly of the Fibonacci
+fusion rules~\cite[Section~III.A.6]{Cirac2021Matrix}. The multiplicities with which the
 normal blocks of an invariant state reappear under the symmetry
-operators form such a representation. In the
-Fibonacci case the same source exhibits an invariant pair of states
-carrying the regular action: two blocks $x_1,x_\tau$ with
-$\tau\cdot x_1=x_\tau$ and $\tau\cdot x_\tau=x_1+x_\tau$.
-
-Here the two blocks are concrete state tensors on the two-label
-physical space of this section: the all-$\tau$ product tensor and a
-bond-two tensor generating its image under $O_\tau$. The explicit
-tensors are defined on the two-label physical alphabet rather than the
-three-index alphabet of the source. Their unnormalized periodic
-vectors carry the regular action. The operator $O_1$ is the
-admissibility projector introduced earlier in this section, not the
-identity on the ambient physical space. Its action as the identity on
-these states is therefore part of the symmetry statement.
-
-The no-go proved below concerns a single word-normal tensor $A$ of positive
-bond dimension whose periodic vectors satisfy
-$O_1\ket{V^{(N)}(A)}=\ket{V^{(N)}(A)}$ and
-$O_\tau\ket{V^{(N)}(A)}=m\ket{V^{(N)}(A)}$ for a length-independent scalar
-$m$ at every $N>0$. Then $m\in\N$ must satisfy $m^2=m+1$, which has no integer
-solutions. In the Fibonacci case of
+operators are nonnegative integers and represent the fusion ring
+(Theorem~\ref{thm:mpo_symmetric_nimrep}). So one block cannot be invariant, while two blocks carry
+the regular representation. The no-go is the
+Fibonacci case of
 Corollary~\ref{cor:mpo_symmetric_no_go}, which specializes the statement
 of~\cite{GarreRubio2023MPOSym} to one normal tensor with a
-length-independent scalar action (without a proof for this tensor in the
-source), this contradiction provides a non-invertible analogue of the
-three-cocycle obstruction to an invariant single-block state, without
-classifying multi-block families or excluding direct sums of the regular
-representation.
+length-independent scalar action (the source has no proof for this tensor).
 
-Lemma~\ref{thm:asymex_fib_anomaly_nim_rep} records the explicit regular
-action on two blocks, and Lemma~\ref{thm:asymex_fib_anomaly_no_go}
-establishes the single-block obstruction under the hypotheses just stated.
-Neither result classifies all invariant families with several blocks.
-
+\begin{tntensors}
+    \tndeclare{B_\tau}{mpo, blue}
+    \tndeclare{B_1}{mpo, green}
+    \tndeclare{T}{mpo, gray}
+    \tndeclare{C_s}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{A,C,X}{mps, gray}
+    \tndeclare{W}{split, orange, left[blue,heavy]}
+    \tndeclare{V}{fuse, orange, right[blue,heavy]}
+\end{tntensors}
 \begin{definition}[The Fibonacci fusion matrices]%
     \label{def:asymex_fib_anomaly_nim}
     \lean{FibonacciCompression.fibFusionMatrix, FibonacciCompression.fibNim,
@@ -85,7 +63,6 @@ Neither result classifies all invariant families with several blocks.
 
 \begin{proof}
     \leanok
-    Direct multiplication gives
     $N_\tau^2=\begin{pmatrix}1&1\\1&2\end{pmatrix}=N_\tau+\Id_2$.
 \end{proof}
 
@@ -96,219 +73,73 @@ Neither result classifies all invariant families with several blocks.
     \uses{def:asymex_fib_anomaly_nim}
     For every pair of labels $a,b\in\{1,\tau\}$ and every positive system
     size $N$, the periodic operators $O_a=O_a(N)=O_N(B_a)$ satisfy
-    \begin{align}
-        O_aO_b & =\sum_{c\in\{1,\tau\}}N_{ab}^cO_c,
-        \label{eq:asymex_fib_anomaly_fusion_algebra}
-    \end{align}
+    \[
+        O_aO_b =\sum_{c\in\{1,\tau\}}N_{ab}^cO_c,
+    \]
     that is, $O_1O_1=O_1$, $O_1O_\tau=O_\tau O_1=O_\tau$, and
     $O_\tau O_\tau=O_1+O_\tau$.
-    \begin{center}
-        % Formula/source: the (tau,tau) and (1,tau) cases of
-        % (\ref{eq:asymex_fib_anomaly_fusion_algebra}), i.e.
-        % O_tau O_tau = O_1 + O_tau (already (\ref{eq:asymex_fib_fusion}))
-        % and O_1 O_tau = O_tau.
-        % Ink-to-index map: each row of L tensors is the periodic operator
-        % O_a(L), built from L copies of the block B_a; the top row's
-        % physical legs i_1,...,i_L are the free outgoing labels, the
-        % bottom row's physical legs j_1,...,j_L are the free incoming
-        % labels, and the unlabelled physical legs shared between the two
-        % rows are the L contracted intermediate labels of the
-        % composition O_a(L)*O_b(L).
-        % Contraction set: the L intermediate physical legs between the
-        % two rows, and, independently on each row, the periodic virtual
-        % bond of that row's block.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=L | physical-down=L); no virtual legs remain open,
-        % both rows being closed by their own periodic trace.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{B_\tau} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{B_\tau}
-        \end{tenkz}
-        \qquad\text{and}\qquad
-        \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{B_1} &
-            \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{B_1} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{B_1} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{B_\tau}
-        \end{tenkz}
-    \end{center}
-    In the diagrams the system size is denoted by $L$: the first
-    contraction is $O_\tau(L)O_\tau(L)$ and the second is
-    $O_1(L)O_\tau(L)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_fib_fusion}
-    The case $a=b=1$ is the admissibility projector composed with itself,
-    the cases $\{a,b\}=\{1,\tau\}$ are the two unit laws obtained by
-    block-triangular compression over $\Z[\sigma]$ and embedding into the
-    complex matrices via Lemma~\ref{thm:asymex_golden_ring}, and
-    Lemma~\ref{thm:asymex_fib_fusion} settles the case $a=b=\tau$.
-    Together, these four identities determine all coefficients in
-    Eq.~\ref{eq:asymex_fib_anomaly_fusion_algebra}.
+    The products with a label $1$ are Lemma~\ref{thm:asymex_fib_unit}, and $a=b=\tau$ is
+    Lemma~\ref{thm:asymex_fib_fusion}.
 \end{proof}
-
-The pair of states is the all-$\tau$ product tensor and the chain
-tensor of Definition~\ref{def:asymex_fib_states}, and the identities
-$O_1\Psi_1=\Psi_1$, $O_\tau\Psi_1=\Psi_\tau$, and
-$O_\tau\Psi_\tau=\Psi_1+\Psi_\tau$ are those of
-Lemma~\ref{thm:asymex_fib_state_action}. The content beyond that
-theorem is the remaining identity $O_1\Psi_\tau=\Psi_\tau$ and the
-packaging of all four as the regular representation of the fusion
-matrices.
 
 \begin{lemma}[The regular representation on a pair of normal states]%
     \label{thm:asymex_fib_anomaly_nim_rep}
     \lean{FibonacciCompression.isMPOSymmetricFamily_fibNimTargets,
         FibonacciCompression.mpo_fibOne_mulVec_chain}
     \leanok
-    \uses{def:asymex_fib_anomaly_nim,cor:asym_action_tensors}
-    Set $s=\varphi^{-1/2}$, the scalar denoted by $\sigma$ in
-    Definition~\ref{def:asymex_golden_ring}. On the physical alphabet
-    $\{0,1\}$, with $0$ representing the trivial label and $1$
-    representing $\tau$, define the bond-one tensor $A$ and bond-two
-    tensor $C$ by
-    \begin{align}
-        A^0 & =(0),                                  & A^1                                       & =(1), \nonumber \\
-        C^0 & =\begin{pmatrix}0&s\\0&0\end{pmatrix},
-            & C^1                                    & =\begin{pmatrix}0&0\\1&-s^2\end{pmatrix}.
-        \label{eq:asymex_fib_anomaly_states}
-    \end{align}
-    Both tensors are word-normal: their words of a fixed positive
-    length span their full bond matrix algebra. For $A$ length one
-    suffices, and for $C$ length three suffices.
-
-    Define their unnormalized periodic vectors
-    \begin{align}
-        \Psi_1(N)    & =\ket{V^{(N)}(A)}
-        =\ket{1,\ldots,1}, \nonumber     \\
-        \Psi_\tau(N) & =\ket{V^{(N)}(C)}
-        =\sum_{x\in\{0,1\}^N}
-        \tr(C^{x_0}\cdots C^{x_{N-1}})\ket{x}.
-        \label{eq:asymex_fib_anomaly_vectors}
-    \end{align}
-    At every positive system size $N$ and for all
-    $a,r\in\{1,\tau\}$, these states satisfy
-    \begin{align}
-        O_a\Psi_r & =\sum_{t\in\{1,\tau\}}N_{ar}^t\Psi_t,
-        \label{eq:asymex_fib_anomaly_nim_rep}
-    \end{align}
-    with dependence on $N$ suppressed. Explicitly,
+    \uses{def:asymex_fib_anomaly_nim,cor:asym_action_tensors,thm:asymex_fib_states_normal}
+    The tensors $A$ and $C$ of Definition~\ref{def:asymex_fib_states},
+    \begin{align*}
+        A^0 & =(0), & A^1 & =(1), &
+        C^0 & =\begin{pmatrix}0&\sigma\\0&0\end{pmatrix}, &
+        C^1 & =\begin{pmatrix}0&0\\1&-\sigma^2\end{pmatrix},
+    \end{align*}
+    are normal by Lemma~\ref{thm:asymex_fib_states_normal}. At every positive system size $N$ their
+    unnormalized periodic vectors
+    \begin{tnmath}
+        \[ \Psi_1 = \tn[trace]{ A & \cdots & A } = \ket{1,\ldots,1}\,, \qquad
+            \Psi_\tau = \tn[trace]{ C & \cdots & C } \]
+    \end{tnmath}
+    satisfy, for all
+    $a,r\in\{1,\tau\}$,
+    \[
+        O_a\Psi_r =\sum_{t\in\{1,\tau\}}N_{ar}^t\Psi_t.
+    \]
+    Explicitly,
     $O_\tau\Psi_1=\Psi_\tau$,
     $O_\tau\Psi_\tau=\Psi_1+\Psi_\tau$, and $O_1$ fixes both states.
     The multiplicities are the rows of the fusion matrix in
-    Eq.~\ref{eq:asymex_fib_anomaly_matrix}.
-
-    These identities use the tensor normalization in
-    Eq.~\ref{eq:asymex_fib_anomaly_states}; at length $N=1$,
-    $\Psi_1(1)=\ket{1}$ and $\Psi_\tau(1)=-s^2\ket{1}$.
-
-    The following diagrams recall the operator fusion intertwiners of
-    Lemma~\ref{thm:asymex_fib_fusion_tensors}. Here $B$ is the stacked
-    operator square and $C_s$ denotes an operator target block, not the
-    state tensor $C$ of Eq.~\ref{eq:asymex_fib_anomaly_states}.
-    The state action uses the separate action tensors described in the
-    proof.
-    \begin{center}
-        % Formula/source: the sitewise fusion tensors underlying
-        % (\ref{eq:asymex_fib_anomaly_nim_rep}), specializing
-        % Theorem~thm:asymex_fib_fusion_tensors to the slots s=1,tau; the
-        % remainder of the compression of Theorem~thm:asymex_fib_compression
-        % vanishes identically, so the intertwining identities below hold
-        % exactly, with no residual term.
-        % Ink-to-index map: B is the stacked source tensor of
-        % Definition~def:asymex_fib, with physical leg i; V_s is the
-        % column block of the adapted basis carrying the slot s, and W_s
-        % the matching row block of its inverse; C_s is the block of the
-        % target of label s.
-        % Contraction set: only the wire joining B (or C_s) to V_s (or
-        % W_s) is summed; no other index is contracted.
-        % Boundary signature: (virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0) on every wire.
-        % Clarification: these retained diagrams show operator fusion,
-        % not the distinct compressions of B_1 acting on A, B_tau acting
-        % on A, and B_tau acting on C used for the state action.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{B} & \tn[skin=ring]{V_s}
-        \end{tenkz}
-        \quad $=$ \quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$i$}]{C_s}
-        \end{tenkz}
-        \\
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$i$}]{B}
-        \end{tenkz}
-        \quad $=$ \quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{C_s} & \tn[skin=ring]{W_s}
-        \end{tenkz}
-    \end{center}
+    Eq.~\ref{eq:asymex_fib_anomaly_matrix}. The fusion tensors
+    $V_s,W_s$ of
+    Lemma~\ref{thm:asymex_fib_fusion_tensors} intertwine the operator square with its target blocks $C_1=B_1$, $C_\tau=B_\tau$:
+    \begin{tnmath}
+        \[ \tn{ B_\tau & V_s \\ B_\tau & } = \tn{ V_s & C_s : mid \\ & }\,, \qquad\qquad
+            \tn{ W_s & B_\tau \\ & B_\tau } = \tn{ C_s : mid & W_s \\ & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_fib_fusion_tensors}
-    The state tensors are $A$ and $C$ in
-    Eq.~\ref{eq:asymex_fib_anomaly_states}. The nonzero letter of $A$
-    spans its one-dimensional matrix algebra. For $C$, the four words
-    $010$, $011$, $101$, and $110$ span $\MN{2}$: each matrix unit is
-    a linear combination of these words with coefficients in $\Z[s]$.
-
-    For an operator tensor $T$ and a state tensor $X$, write
-    $(T\cdot X)^i=\sum_jT^{ij}\otimes X^j$ for the action tensor of
-    Corollary~\ref{cor:asym_action_tensors}. Simultaneous changes of bond
-    coordinates over $\Z[s]$ give
-    \begin{align}
-        B_1\cdot A    & \sim A\oplus 0_1, \nonumber                   \\
-        B_\tau\cdot A & \sim C\oplus 0_1, \nonumber                   \\
-        B_\tau\cdot C & \sim A\oplus C\oplus 0_1\oplus 0_1\oplus 0_1.
-        \label{eq:asymex_fib_anomaly_action_blocks}
-    \end{align}
-    Here $\sim$ denotes simultaneous similarity of all letters, and
-    $0_1$ is the bond-one tensor whose letters vanish. The source bond
-    dimensions are respectively two, three, and six. All three
-    decompositions are block diagonal, with no remainder.
-
-    Taking traces of nonempty words in
-    Eq.~\ref{eq:asymex_fib_anomaly_action_blocks} gives
-    $O_1\Psi_1=\Psi_1$, $O_\tau\Psi_1=\Psi_\tau$, and
-    $O_\tau\Psi_\tau=\Psi_1+\Psi_\tau$. The remaining case follows from
+    Three of the four identities are
+    Lemma~\ref{thm:asymex_fib_state_action}. The remaining one follows from
     the unit law:
-    \begin{align}
-        O_1\Psi_\tau
-         & =O_1O_\tau\Psi_1=O_\tau\Psi_1=\Psi_\tau.
-    \end{align}
-    This proves Eq.~\ref{eq:asymex_fib_anomaly_nim_rep}.
-    The operator fusion intertwiners of
-    Lemma~\ref{thm:asymex_fib_fusion_tensors} give the compatible
-    operator identity $O_\tau^2=O_1+O_\tau$; the state identities above
-    follow from the action decompositions in
-    Eq.~\ref{eq:asymex_fib_anomaly_action_blocks}.
+    \begin{tnmath}
+        \[
+            \tn[trace]{ B_1 & \cdots & B_1 \\ C & \cdots & C }
+            = \tn[trace]{ B_1 & \cdots & B_1 \\ B_\tau & \cdots & B_\tau \\ A & \cdots & A }
+            = \tn[trace]{ B_\tau & \cdots & B_\tau \\ A & \cdots & A } = \tn[trace]{ C & \cdots & C }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
-The action above uses the admissibility projector and chain amplitudes on the
-two-label physical space from earlier in this section, with unnormalized
-periodic contractions; as noted after Lemma~\ref{thm:asymex_fib_state_action},
-the identities do not extend to length zero.
-
-By Lemma~\ref{thm:asymex_fib_anomaly_integral_action} of
-Chapter~\ref{ch:mpo_symmetry_basics}, any length-independent scalar action on a
-normal tensor takes nonnegative integer values, which drives the single-block
-no-go below.
+By Lemma~\ref{thm:asymex_fib_anomaly_integral_action} a length-independent scalar action on a
+normal tensor takes nonnegative integer values.
 
 \begin{lemma}[A nonzero length-independent eigenvalue is impossible]%
     \label{thm:asymex_fib_anomaly_eigenvalue_zero}
@@ -319,28 +150,22 @@ no-go below.
     positive bond dimension, and set
     $\Psi_A(N)=\ket{V^{(N)}(A)}$. If a single scalar $c\in\C$ satisfies
     $O_\tau(N)\Psi_A(N)=c\Psi_A(N)$ for every $N\geq1$, then $c=0$.
-    No unit-fixing hypothesis is required for this conclusion.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_fib_anomaly_fusion_algebra,thm:mpo_symmetric_character,ex:mpo_symmetry_fibonacci}
-    Suppose $c\neq0$ and suppress $N\geq1$ in the notation. The unit law
-    $O_1O_\tau=O_\tau$ of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} gives
-    \begin{align}
+    Let $c\neq0$. By the unit law $O_1O_\tau=O_\tau$ of
+    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra},
+    \[
         c\,O_1\Psi_A
-         & =O_1O_\tau\Psi_A=O_\tau\Psi_A=c\Psi_A.
-    \end{align}
-    Cancelling $c$ yields $O_1\Psi_A=\Psi_A$ for every $N\geq1$. Hence $A$
-    is symmetric under the Fibonacci fusion algebra with eigenvalues
-    $(c_1,c_\tau)=(1,c)$, and
-    Lemma~\ref{thm:mpo_symmetric_character} makes $c\in\N$ with
-    \begin{align}
-        c^2 & =c_\tau c_\tau=c_1+c_\tau=1+c.
-    \end{align}
-    No nonnegative integer satisfies this equation
-    (Example~\ref{ex:mpo_symmetry_fibonacci}), so $c=0$.
+        =O_1O_\tau\Psi_A=O_\tau\Psi_A=c\Psi_A,
+    \]
+    so $O_1\Psi_A=\Psi_A$, and $A$ is symmetric with eigenvalues $(c_1,c_\tau)=(1,c)$.
+    Lemma~\ref{thm:mpo_symmetric_character} gives $c\in\N$ with
+    \[
+        c^2 =c_\tau c_\tau=c_1+c_\tau=1+c,
+    \]
+    which is impossible (Example~\ref{ex:mpo_symmetry_fibonacci}).
 \end{proof}
 
 \begin{lemma}[No normal matrix product state is Fibonacci symmetric]%
@@ -357,39 +182,26 @@ no-go below.
         \label{eq:asymex_fib_anomaly_symmetry}
     \end{align}
     where $\Psi_A(N)=\ket{V^{(N)}(A)}$.
-    Thus no single normal tensor of positive bond dimension realizes
-    a unital rank-one action of these periodic Fibonacci operators
-    with one length-independent scalar. The obstruction is the
-    absence of a nonnegative integer $m$ satisfying $m^2=m+1$.
 
-    The explicit pair $A,C$ of
+    The pair $A,C$ of
     Lemma~\ref{thm:asymex_fib_anomaly_nim_rep} shows that two normal
     blocks suffice. Among nonempty finite families of word-normal
     tensors of positive bond dimension, fixed by $O_1$ and carrying
     length-independent nonnegative integer action coefficients at
     every positive length, the minimal number of blocks is therefore
-    two. This counts tensor blocks, not the dimension of their
-    periodic-vector span at each short length.
+    two.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpo_symmetric_no_go,thm:asymex_fib_anomaly_fusion_algebra,ex:mpo_symmetry_fibonacci}
-    Suppose $A$ and $c$ satisfy
-    Eq.~\ref{eq:asymex_fib_anomaly_symmetry}. Then $A$ is symmetric under
-    the Fibonacci fusion algebra of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} with eigenvalues
-    $(c_1,c_\tau)=(1,c)$. A fusion character $m$ with values in $\N$ would
-    satisfy $m_1=1$ and
-    \begin{align}
-        m_\tau^2 & =m_1+m_\tau=1+m_\tau,
-    \end{align}
-    which no nonnegative integer does
-    (Example~\ref{ex:mpo_symmetry_fibonacci}).
-    Corollary~\ref{cor:mpo_symmetric_no_go} therefore excludes $A$.
+    By Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} such an $A$ is symmetric with eigenvalues
+    $(c_1,c_\tau)=(1,c)$. A fusion character $m$ in $\N$ has $m_1=1$ and
+    \[
+        m_\tau^2 =m_1+m_\tau=1+m_\tau,
+    \]
+    which is impossible (Example~\ref{ex:mpo_symmetry_fibonacci}). Apply
+    Corollary~\ref{cor:mpo_symmetric_no_go}.
 \end{proof}
 
-The scalar hypothesis applies to the unnormalized periodic vectors of a single
-word-normal tensor across all positive lengths; it does not exclude
-eigenvectors at a fixed chain length, length-dependent eigenvalues, or
-non-normal state tensors.
+Eigenvectors at a fixed chain length, length-dependent eigenvalues and
+non-normal tensors are not excluded.

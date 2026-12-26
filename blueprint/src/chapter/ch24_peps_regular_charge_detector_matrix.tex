@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{D_\chi}{gate, yellow, wide=2}
+    \tndeclare{U_z,U_w}{gate, red}
+    \tndeclare{A_\chi(p;x,y)}{matrix, gray}
+\end{tntensors}
+
 \begin{definition}[The charge projection in the group-pair basis]
     \label{def:peps_regular_charge_detector_matrix}
     \lean{TNLean.PEPS.regularChargeDetectorMatrix,
@@ -22,21 +28,18 @@
     \uses{def:peps_regular_charge_detector_matrix,thm:peps_regular_charge_detector}
     The matrix $D_\chi$ is Hermitian, positive semidefinite, and idempotent.
     It acts on coefficient vectors as the orthogonal projection onto
-    $\mathcal H_\chi$. In addition,
-    \[
-        T_{z,w}=U_z\otimes U_w,\qquad
-        T_{z,w}D_\chi=D_\chi T_{z,w},
-    \]
+    $\mathcal H_\chi$. In addition $T_{z,w}=U_z\otimes U_w$ commutes with it,
+    \begin{tnmath}
+        \[ \tn{ U_z & U_w \\ D_\chi & } = \tn{ D_\chi & \\ U_z & U_w }\,, \]
+    \end{tnmath}
     and its entries satisfy
     \[
         D_\chi((zr,ws),(za,wb))=D_\chi((r,s),(a,b)).
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Express the previously constructed orthogonal projection and unitary
-    translations in the canonical orthonormal basis. The two independent
-    register permutations give the displayed tensor product. Comparing
-    entries in their commutation identity gives the entry covariance.
+    Write the orthogonal projection and the two independent register permutations in the canonical basis,
+    and compare entries in their commutation identity.
 \end{proof}
 
 \begin{lemma}[Action on charge coefficient vectors]
@@ -45,17 +48,16 @@
         TNLean.PEPS.regularChargeDetectorMatrix_other_chargeVector}
     \leanok
     \uses{thm:peps_regular_charge_detector_matrix,thm:peps_regular_charge_subspace_orthogonality}
-    For every $p,x,y\in G$,
-    \[
-        D_\chi A_\chi(p;x,y)=A_\chi(p;x,y).
-    \]
+    For every $p,x,y\in G$, with the matrix read as a vector on the two registers,
+    \begin{tnmath}
+        \[ \tn{ D_\chi : wide=3, up_2=none, down_2=none & & \\ \llcorner & A_\chi(p;x,y) & \lrcorner } = \tn{ \llcorner & A_\chi(p;x,y) & \lrcorner }\,. \]
+    \end{tnmath}
     If $\sigma,\tau$ are irreducible complex representations with distinct
     characters and $\sigma$ is unitary, then
     \[
         D_{\chi_\sigma}A_{\chi_\tau}(p;x,y)=0.
     \]
-    These matrix identities are auxiliary to the original-spin detector in
-    \cite[charge detection]{Schuch2010PEPS}, lines 2474--2486.
+    See \cite[charge detection]{Schuch2010PEPS}, lines 2474--2486.
 \end{lemma}
 \begin{proof}\leanok
     Express the selected-charge and distinct-charge actions of the Hilbert-space

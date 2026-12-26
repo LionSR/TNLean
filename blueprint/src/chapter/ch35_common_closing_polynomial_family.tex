@@ -1,18 +1,23 @@
 \section{A common family before a polynomial closing parameter}
 \label{sec:common_closing_polynomial_family}
 
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{|K|-1}}{mpo, gray}
+    \tndeclare{C(z),C_a}{matrix, red}
+\end{tntensors}
+
 Retain the two windows, the native middle core, the interval $J$, and
 $D=(qk)^{18\ell+2\lfloor k/\ell\rfloor}$ of
 Lemma~\ref{thm:physical_polynomial_tensor_family}.
 Fix $m\geq0$ and closing matrices $C_0,\ldots,C_m\in\C^{B\times B}$.
-The site tensors are fixed; only their closing matrix varies:
-\begin{align}
-    C(z) & =\sum_{a=0}^m z^a C_a,\notag \\
-    Z(z)_{\sigma,\tau}
-         & =\operatorname{tr}\left(C(z)
-    \prod_{u=0}^{|K|-1}A_u(\sigma_u,\tau_u)\right).
-    \label{eq:polynomial_closing_matrix}
-\end{align}
+The site tensors are fixed; only their closing matrix $C(z)=\sum_{a=0}^mz^aC_a$ varies:
+\begin{tnmath}
+    \begin{equation}
+        Z(z) = \tn[trace]{ C(z) & A_0 & \cdots & A_{|K|-1} }
+        = \sum_{a=0}^m z^a\; \tn[trace]{ C_a & A_0 & \cdots & A_{|K|-1} }.
+        \label{eq:polynomial_closing_matrix}
+    \end{equation}
+\end{tnmath}
 Let $P_M(z)$ be the identity extension of $Z(z)$ to the original chain, and
 assume that for every $z\in\C$, the operator $Z(z)$ on the paired physical
 alphabet in increasing site order has an open-boundary matrix product
@@ -22,6 +27,7 @@ representation with internal bond dimensions at most $B$.
     \label{thm:common_closing_polynomial_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_closing_family_fin}
     \leanok
+    \uses{thm:physical_aeval_fin_middle_family}
     Under the geometric and support hypotheses
     (\ref{eq:physical_tensor_hypotheses}) and the open-boundary hypothesis on
     $Z(z)$, there are a nonnegative integer
@@ -44,39 +50,23 @@ representation with internal bond dimensions at most $B$.
     \end{align}
     there are complementary matrices $M_i$ such that
     \begin{align}
-        P(H_z) & =\left(\sum_{i=0}^{N-1}M_i\otimes W_i\right)^{\mathrm{phys}},
-        \label{eq:common_closing_matrix_decomposition}                         \\
-        \mathcal U P(H_z)\mathcal U^*
-               & =\sum_{i=0}^{N-1}W_i\otimes M_i.
-        \label{eq:common_closing_conjugation}
+        P(H_z) & =\left(\sum_{i=0}^{N-1}M_i\otimes W_i\right)^{\mathrm{phys}}.
+        \label{eq:common_closing_matrix_decomposition}
     \end{align}
-    The same canonical coordinate isometry $\mathcal U$ is used for every
-    parameter and every polynomial. No Hermiticity assumption is imposed
-    on the closing matrices or on the interpolation nodes.
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:physical_aeval_fin_middle_family,thm:physical_polynomial_tensor_family}
-    For each of the $mk+1$ fixed integer nodes, apply the common physical
-    family construction to the corresponding closing matrix. Take the
-    disjoint union of these families. The count adds, whereas each member
-    retains its original matrix product representation.
-
-    Hold $P_L,P_R$ fixed. Linearity in the closing matrix makes every
-    entry of $H_z$ a polynomial in $z$ of degree at most $m$, independently
-    of the number of sites. Every entry of $P(H_z)$ therefore has degree
-    at most $mk$, even though the coefficient matrices need not commute.
-    Lagrange interpolation expresses $P(H_z)$ as a scalar linear
-    combination of its values at the fixed nodes. Absorb these scalar
-    weights into the complementary factors $M_i$. This gives
-    (\ref{eq:common_closing_matrix_decomposition}) with the unchanged
-    middle family. The canonical tensor-coordinate identity gives
-    (\ref{eq:common_closing_conjugation}).
+\begin{proof}\leanok
+    \uses{thm:physical_aeval_fin_middle_family}
+    The entries of $P(H_z)$ are polynomials in $z$ of degree at most $mk$, as $H_z$ is linear in the closing matrix, of degree
+    at most $m$. By Lagrange interpolation $P(H_z)$ is a combination of its values at $mk+1$ integer nodes. Take the union of
+    the common physical families there and absorb the weights into the $M_i$.
 \end{proof}
+
+By Lemma~\ref{thm:physical_polynomial_tensor_family}, the same matrices also
+satisfy $\mathcal U P(H_z)\mathcal U^*=\sum_{i=0}^{N-1}W_i\otimes M_i$, with the
+same canonical coordinate isometry $\mathcal U$ for every parameter and every
+polynomial.
 
 The exterior operators are held fixed during the interpolation. They may
 subsequently be chosen as arbitrary functions of the requested physical
 parameter; in particular, a separate scalar energy shift can remain in
-$P_L$. The result is an algebraic ingredient for
-\cite[Proposition~5.7]{Arad2016RigorousRG}, not a spectral or running-time
-estimate.
+$P_L$. This is used for \cite[Proposition~5.7]{Arad2016RigorousRG}.

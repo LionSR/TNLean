@@ -4,10 +4,19 @@
 \subsection{Exchanging the two periodic endpoints}
 \label{sec:mpo_joint_periodic_endpoint_swap}
 
+\begin{tntensors}
+    \tndeclare{C_x,A_x(\gamma)}{mps, gray}
+    \tndeclare{\widetilde C_x,\widetilde A_x(1{-}\gamma)}{mps, blue}               % the reversed pair
+    \tndeclare{W_x(\gamma)}{matrix, yellow}
+    \tndeclare{\widetilde W_x(1{-}\gamma)}{matrix, blue}
+    \tndeclare{X_x}{matrix, red}
+    \tndeclare{s_x,s_x^{-1}}{matrix, violet}
+    \tndeclare{h'(\gamma)}{gate, green, wide=2}
+    \tndeclare{\widetilde h'(1{-}\gamma)}{gate, blue, wide=2}
+    \tndeclare{U_1,U_1^{-1}}{gate, violet}
+\end{tntensors}
 The second endpoint follows from the first by exchanging the two sector
-labels. This exchange acts on the shared endpoint alphabets and on every
-rectangular alphabet at once, so all overlaps between block columns are
-preserved.
+labels.
 
 \begin{definition}[Physical and virtual sector exchange]
     \label{def:mpo_joint_endpoint_swap}
@@ -23,14 +32,17 @@ preserved.
         01(x,a,b) & \longmapsto10(x,a,b), &
         10(x,a,b) & \longmapsto01(x,a,b).
     \end{align*}
-    Both rectangular indices retain their order. Let
-    $s_x:\mathbb C^{D_0^x}\oplus\mathbb C^{D_1^x}
+    Let $s_x:
+\mathbb C^{D_0^x}\oplus\mathbb C^{D_1^x}
         \longrightarrow\mathbb C^{D_1^x}\oplus\mathbb C^{D_0^x}$
     exchange the virtual summands, and put
     $\Phi_x(X)=s_xXs_x^{-1}$.
     The physical configuration isometry goes from the reversed chain
     space to the original one:
-    $(U_Nv)_\sigma=v_{e\circ\sigma}$.
+    $(U_Nv)_\sigma=v_{e\circ\sigma}$. It acts on every site by itself,
+    \begin{tnmath}
+        \[ U_N = \tn{ U_1 & U_1 & \cdots & U_1 }, \qquad \tn{ U_1 : up=\mu, down=\nu } = \delta_{\nu,e(\mu)}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reflection of the mixed family and joint support]
@@ -43,36 +55,33 @@ preserved.
         MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_eq_conj_reflect_swap}
     \leanok
     \uses{def:mpo_joint_endpoint_swap,def:mpo_joint_mixed_support}
-    A tilde denotes the reversed pair. For every $\gamma\in\mathbb R$,
-    every block $x$, and every physical letter $\mu$,
-    \begin{align}
-        \widetilde C_x^{e(\mu)}           & =\Phi_x(C_x^\mu),         &
-        \widetilde W_x(1-\gamma)          & =\Phi_x(W_x(\gamma)),     &
-        \widetilde A_x^{e(\mu)}(1-\gamma) & =\Phi_x(A_x^\mu(\gamma)).
-        \label{eq:mpo_joint_endpoint_swap_letters}
-    \end{align}
-    Consequently,
-    \begin{align}
-        U_2\widetilde\Gamma'_{2,1-\gamma}((\Phi_xX_x)_x)
-                   & =\Gamma'_{2,\gamma}(X),                \\
-        S_\gamma   & =U_2\widetilde S_{1-\gamma},         &
-        h'(\gamma) & =U_2\widetilde h'(1-\gamma)U_2^{-1}.
-        \label{eq:mpo_joint_endpoint_swap_support}
-    \end{align}
-    These identities require no spanning or dimension assumptions.
+    A tilde denotes the reversed pair. For every $\gamma\in\mathbb R$ and
+    every block $x$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ U_1 \\ \widetilde C_x } = \tn{ s_x & C_x & s_x^{-1} }, \qquad
+            \tn{ \widetilde W_x(1{-}\gamma) } = \tn{ s_x & W_x(\gamma) & s_x^{-1} }, \\
+            \tn{ U_1 \\ \widetilde A_x(1{-}\gamma) } = \tn{ s_x & A_x(\gamma) & s_x^{-1} }.
+        \end{gather*}
+    \end{tnmath}
+    Consequently $U_2\widetilde\Gamma'_{2,1-\gamma}((\Phi_xX_x)_x)=\Gamma'_{2,\gamma}(X)$,
+    $S_\gamma=U_2\widetilde S_{1-\gamma}$, and
+    \begin{tnmath}
+        \[ \tn{ h'(\gamma) & } = \tn{ U_1 & U_1 \\ \widetilde h'(1{-}\gamma) & \\ U_1^{-1} & U_1^{-1} }. \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_phase_boundary}
-    On each of the four physical summands, an endpoint letter stays in its
-    corresponding virtual corner after both labels are exchanged, while a
-    rectangular matrix unit keeps its row and column indices. Exchanging
-    the two diagonal weights replaces $\gamma$ by $1-\gamma$.
-    In each summand of the joint boundary trace, the whole product is
-    conjugated by $s_x$, so its trace is unchanged. Every reversed virtual
-    boundary is $\Phi_xX_x$ for a unique $X_x$, which proves the support
-    equality. Orthogonal projection onto an isometric image is conjugated
-    by the same isometry, giving the parent interaction identity.
+    Exchanging both labels keeps endpoint letters in their virtual corners and the indices of rectangular matrix
+    units; exchanging the weights replaces $\gamma$ by $1-\gamma$. The $s_x$ cancel,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ U_1 & & U_1 & \\ \widetilde C_x & \widetilde W_x(1{-}\gamma) & \widetilde C_x & \Phi_xX_x : matrix, red }
+            &= \tn[trace]{ s_x & C_x & W_x(\gamma) & C_x & X_x & s_x^{-1} } \\
+            &= \tn[trace]{ C_x & W_x(\gamma) & C_x & X_x }
+        \end{align*}
+    \end{tnmath}
+    and $X\mapsto(\Phi_xX_x)_x$ is bijective, so supports and projections are conjugate.
 \end{proof}
 
 \begin{lemma}[Conjugation of the periodic Hamiltonian and component vectors]
@@ -94,17 +103,17 @@ preserved.
     The same identity holds for an arbitrary common linear combination
     of the component vectors, with its coefficient vector unchanged.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_endpoint_swap_support}
-    Relabeling physical letters commutes with restriction to each cyclic
-    window and with extension by the spectator identity. It therefore
-    conjugates every translated interaction, and summing gives the first
-    identity. This argument includes both oriented terms when $N=2$.
-    For a component MPS, induction on the word length conjugates its
-    complete matrix product by $s_x$. Trace invariance gives the second
-    identity, including the empty word. Summing over $x$ retains every
-    cross-label overlap.
+    Relabeling commutes with restriction to cyclic windows, so it conjugates every translated interaction, both
+    oriented ones when $N=2$. The $s_x$ cancel, also for the empty word:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ U_1 & \cdots & U_1 \\ \widetilde A_x(1{-}\gamma) & \cdots & \widetilde A_x(1{-}\gamma) }
+            &= \tn[trace]{ s_x & A_x(\gamma) & \cdots & A_x(\gamma) & s_x^{-1} } \\
+            &= \tn[trace]{ A_x(\gamma) & \cdots & A_x(\gamma) }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The second endpoint and a common bound for both endpoints]
@@ -124,7 +133,6 @@ preserved.
     \end{align}
     There is a $\delta_1>0$, independent of $N$, such that every nonzero
     eigenvalue of $H'_N(1)$ is at least $\delta_1$.
-    Positivity of the first endpoint dimensions is unnecessary here.
 
     If also $D_0^x>0$ for every block, the component-span identity
     holds at both endpoints, and one $\delta_*>0$ satisfies
@@ -134,22 +142,9 @@ preserved.
         \text{ and every nonzero eigenvalue }\lambda\text{ of }H'_N(\gamma).
         \label{eq:mpo_joint_both_periodic_gap}
     \end{align}
-    Empty block families and zero physical alphabets are permitted.
-    The statement concerns the two endpoints only.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_joint_endpoint_swap_periodic, thm:mpo_joint_periodic_gap}
-    For the reversed pair $(A_1,A_0)$, Lemma~\ref{thm:mpo_joint_periodic_gap}
-    requires positive dimensions $D_1^x$.
-    Conjugacy sends the reversed kernel to the original kernel; it also
-    sends the reversed component span to the span in
-    (\ref{eq:mpo_joint_right_periodic_kernel}). If $v$ is orthogonal to the
-    original kernel, then $U_N^{-1}v$ is orthogonal to the reversed kernel:
-    for every reversed kernel vector $z$,
-    $\langle z,U_N^{-1}v\rangle=\langle U_Nz,v\rangle=0$.
-    The reversed gap bound and norm preservation under $U_N$ then give the bound at $\gamma=1$.
-    Finally, $\delta_*=\min(\delta_0,\delta_1)$ from the two
-    common joint-parent endpoint bounds serves as a common lower bound at both endpoints; no interior parameter enters
-    this argument.
+    Apply Lemma~\ref{thm:mpo_joint_periodic_gap} to $(A_1,A_0)$, as $D_1^x>0$. The unitary $U_N$ carries kernel,
+    component span and gap to $\gamma=1$. For both endpoints $\delta_*=\min(\delta_0,\delta_1)$.
 \end{proof}

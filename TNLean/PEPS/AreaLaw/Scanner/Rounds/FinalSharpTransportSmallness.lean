@@ -52,7 +52,6 @@ theorem finalSharp_transport_smallness_of_threshold_le
   intro L m K W a
   let Cd := 1 + (2 * Cr + 3) ^ 2 * Real.log q
   have hCd : 0 < Cd := by
-    have : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
     positivity
   obtain ⟨hK, ha, haUpper, _, _, _⟩ :=
     finalSharp_scale_bounds_of_finalSharpScaleThreshold_le ((le_max_left _ _).trans hthr)

@@ -5,6 +5,11 @@ The quantitative Wielandt argument of Chapter~\ref{ch:wielandt} rests on
 structural properties of exact-word spans, cumulative spans, one-step
 augmentations, blocking, and complementary transfer-map gaps.
 
+\begin{tntensors}
+    \tndeclare{A,\widetilde A,B}{mps, gray}
+    \tndeclare{c,c'}{block, wide=3, yellow}                               % the coefficients of a combination of words
+    \tndeclare{X}{matrix}
+\end{tntensors}
 \section{Exact-word and block-injectivity support}
 \label{sec:app_wielandt_exact_word_support}
 
@@ -21,9 +26,10 @@ bounds in low dimensions.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every product $A^{w_1}A^{w_2}$ with $|w_1|=m$
-    and $|w_2|=n$ equals $A^{w_1w_2}$, where
-    $|w_1w_2|=m+n$.
+    Two words side by side are one word: for $|w_1|=m$ and $|w_2|=n$,
+    \begin{tnmath}
+        \[ \tn{ A : up[heavy]=w_1 & A : up[heavy]=w_2 } = \tn{ A : up[heavy]=w_1w_2 }\,, \qquad |w_1w_2|=m+n. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Exact factorization of word spans]
@@ -36,11 +42,11 @@ bounds in low dimensions.
 
 \begin{proof}
     \leanok
-    For words $w_1,w_2$ of lengths $m,n$, concatenation satisfies
-    \begin{align}
-        A^{w_1w_2} & =A^{w_1}A^{w_2}.
-        \notag
-    \end{align}
+    For words $w_1,w_2$ of lengths $m,n$, concatenation satisfies $A^{w_1w_2}=A^{w_1}A^{w_2}$:
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A & A \\ m+n : brace, below \on (1,1)..(5,1) }
+            = \tn{ A & \cdots & A & A & \cdots & A \\ m : brace, below \on (1,1)..(3,1) \\ n : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
     Splitting each word of length $m+n$ after its first $m$ letters gives one
     inclusion, and concatenating words of lengths $m$ and $n$ gives the other.
 \end{proof}
@@ -80,11 +86,9 @@ bounds in low dimensions.
     \leanok
     \uses{def:l_blk_injective}
     If $A$ is $L$-block injective and $X\neq0$, then
-    \begin{align}
-        \spn_{\C}\{A^uXA^v:|u|=|v|=L\}
-         & =\MN{D}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \spn_{\C}\Bigl\{\ \tn{ A : up[heavy]=u & X & A : up[heavy]=v }\ :\ |u|=|v|=L\,\Bigr\} = \MN{D}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -149,45 +153,6 @@ span used throughout Chapter~\ref{ch:wielandt}.
     single $N$ with $T_N(A)=\MN{D}$.
 \end{proof}
 
-
-\begin{lemma}[Nonzero trace product]\label{thm:nonzero_trace_word}
-    \lean{Kraus.exists_nonzero_trace_word}
-    \leanok
-    \uses{def:normal}
-    As the weaker $D^2$ corollary of \cite[Lemma~1]{Sanz2010Quantum} (whose
-    sharp source statement is
-    Lemma~\ref{thm:nonzero_trace_word_primitive_sharp}), let $D>0$. If $A$ is
-    normal, then there exists a word $w$ of length at most $D^2$ such that
-    $\tr(A^w)\neq0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:cumulative_eq_top}
-    By Lemma~\ref{thm:cumulative_eq_top}, $\Id\in T_{D^2}(A)$, so $\Id$
-    is a linear combination of word products of length at most~$D^2$.
-    At least one has nonzero trace because $\tr(\Id)=D\neq0$.
-\end{proof}
-
-
-\begin{lemma}[Eigenvalue extraction]\label{thm:eigenvalue_extraction}
-    \lean{Kraus.exists_word_eigenvector}
-    \leanok
-    \uses{def:normal}
-    Let $D>0$. If $A$ is normal, then there exist a word $w_0$ with
-    $|w_0|\le D^2$, a nonzero scalar $\mu\neq0$, and a nonzero vector
-    $\varphi\neq0$ such that $A^{w_0}\varphi=\mu\varphi$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:nonzero_trace_word}
-    By Lemma~\ref{thm:nonzero_trace_word}, there is a word $w_0$ with
-    $\tr(A^{w_0})\neq0$ and $|w_0|\le D^2$.
-    By Theorem~\cite[``Nonzero trace implies eigenvector'']{QICLean2026Blueprint}, $A^{w_0}$ has a nonzero
-    eigenvector.
-\end{proof}
-
 \begin{lemma}[Vector span stabilisation]\label{thm:vector_span_stable}
     \lean{Kraus.cumulativeVectorSpan_stable}
     \leanok
@@ -213,7 +178,11 @@ span used throughout Chapter~\ref{ch:wielandt}.
     \leanok
     Every matrix $M\in\MN{D}$ lies in $T_N(A)$, so in particular every
     rank-one matrix sending $\varphi$ to any target vector~$v$ lies in
-    $T_N(A)$. Applying such matrices to $\varphi$ recovers all of~$\C^D$.
+    $T_N(A)$. With the coefficients $c_w$ of such a matrix,
+    \begin{tnmath}
+        \[ \sum_{|w|\le N} c_w\,\tn{ A : up[heavy]=w & |\varphi\rangle } = \tn{ - & |v\rangle }, \]
+    \end{tnmath}
+    and these vectors are all of~$\C^D$.
 \end{proof}
 
 \section{One-step augmentation}
@@ -232,14 +201,9 @@ eigenvector.
     The \emph{one-step augmentation} of $A$ by $X$ is the tensor
     $\widetilde A$ with physical dimension $d+1$ whose first Kraus operator
     is $X$ and whose remaining Kraus operators are those of $A$:
-    \begin{align}
-        \widetilde A^0
-         & =X,
-        \notag   \\
-        \widetilde A^{i+1}
-         & =A^i.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \widetilde A : up=0 } = \tn{ X } \qquad\qquad \tn{ \widetilde A : up=i+1 } = \tn{ A : up=i } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Kraus operators lie in the one-step span]\label{lem:kraus_mem_word_span_one}
@@ -268,49 +232,24 @@ eigenvector.
 \begin{proof}
     \leanok
     \uses{lem:kraus_mem_word_span_one}
-    The new generator $X$ is already in $S_1(A)$, and each original
+    The new generator is already in $S_1(A)$,
+    \begin{tnmath}
+        \[ \tn{ \widetilde A : up=0 } = \tn{ X } = \tn{ c : wide=1 \\ A } \quad\text{for some coefficients } c, \]
+    \end{tnmath}
+    and each original
     generator remains in the augmented family. Hence the one-step spans
     agree. Multiplying word spans and arguing by induction on the word
     length gives equality at every length.
 \end{proof}
 
-\begin{lemma}[Normality and Kraus rank under one-step augmentation]%
-    \label{lem:one_step_augment_normal_kraus_rank}
-    \lean{MPSTensor.isNormal_oneStepAugment_of_mem_wordSpan_one,
-        MPSTensor.krausRank_oneStepAugment}
-    \leanok
-    \uses{def:one_step_augment,def:normal,lem:one_step_augment_word_span}
-    Let $X\in S_1(A)$, and let $\widetilde A$ be the one-step augmentation
-    of $A$ by $X$. If $A$ is normal, then $\widetilde A$ is normal, and
-    $\krausrk(\widetilde A)=\krausrk(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:one_step_augment_word_span}
-    Since all exact word spans are unchanged by
-    Lemma~\ref{lem:one_step_augment_word_span}, eventual full word span
-    for $A$ gives eventual full word span for $\widetilde A$.
-    The equality of Kraus ranks is the equality of the dimensions of the
-    common one-step span.
-\end{proof}
-
 \begin{lemma}[Wielandt case (2), invertible generator]%
     \label{thm:wielandt_case2_normal_generator}
-    \lean{Kraus.wordSpan_eq_top_of_isNormal_of_isUnit,
-        MPSTensor.iIndex_le_of_isNormal_of_isUnit}
+    \lean{Kraus.wordSpan_eq_top_of_isNormal_of_isUnit}
     \leanok
     \uses{def:word_span,def:normal}
     Let $A$ be a normal MPS tensor with bond dimension $D>0$, and suppose
     that some Kraus operator $A^{i_0}$ is invertible. Then
-    \begin{align}
-        S_{D^2-\krausrk(A)+1}(A)
-         & =\MN{D},
-        \notag                    \\
-        \iota(A)
-         & \le D^2-\krausrk(A)+1.
-        \notag
-    \end{align}
+    $S_{D^2-\krausrk(A)+1}(A)=\MN{D}$.
 \end{lemma}
 
 \begin{proof}
@@ -321,43 +260,14 @@ eigenvector.
     reached, the same argument at every later length would contradict
     normality. Since $\dim S_1(A)=\krausrk(A)$ and
     $\dim\MN{D}=D^2$, the full algebra is reached by length
-    $D^2-\krausrk(A)+1$. The index bound follows from the definition
-    of $\iota(A)$.
+    $D^2-\krausrk(A)+1$.
 \end{proof}
 
-\begin{lemma}[Wielandt case (3), non-invertible Kraus operator]%
-    \label{cor:wielandt_case3_generator}
-    \lean{MPSTensor.wordSpan_eq_top_of_isNormal_of_noninvertible_eigenvector,
-        MPSTensor.iIndex_le_sq_of_noninvertible_eigenvector}
-    \leanok
-    \uses{lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span,cor:wielandt_case3_one_step_index}
-    Let $A$ be a normal MPS tensor with bond dimension $D\ge1$.
-    If some Kraus operator $A^{i_0}$ is non-invertible and has an
-    eigenvector $\varphi\neq0$ with nonzero eigenvalue~$\mu$, then
-    \begin{align}
-        S_{D^2}(A)
-         & =\MN{D},
-        \notag      \\
-        \iota(A)
-         & \le D^2.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span,cor:wielandt_case3_one_step_index}
-    Since $X=A^{i_0}$ belongs to $S_1(A)$ by
-    Lemma~\ref{lem:kraus_mem_word_span_one}, the one-step theorem and index
-    bound apply directly.
-\end{proof}
-
-\section{Blocking and fixed-length spanning}
+\section{Blocking and word spans}
 \label{sec:app_wielandt_blocking_support}
-\label{sec:rectangular_span}
 
-Blocking preserves tensor normality and embeds exact word spans, allowing word
-eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
+Blocking preserves tensor normality, and the exact word spans of a blocked
+tensor are exact word spans of the original one.
 
 \begin{lemma}[Blocking preserves normality]\label{thm:isNormal_blockTensor}
     \lean{Kraus.IsNormal.block}
@@ -380,6 +290,11 @@ eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
         \subseteq S_{2N}(A).
         \label{eq:wld_blocknormal_self_inclusion}
     \end{align}
+    In pictures, with the coefficients $c'$ of $M$ and $c$ of $\Id$ in $S_N(A)$,
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ c' & & & c & & \\ A & \cdots & A & A & \cdots & A
+                \\ N : brace, below \on (1,2)..(3,2) \\ N : brace, below \on (4,2)..(6,2) } \]
+    \end{tnmath}
     By Lemma~\ref{lem:word_span_mul}, iterating
     (\ref{eq:wld_blocknormal_self_inclusion}) gives
     $S_N(A)\subseteq S_{kN}(A)$ for every $k\ge1$.
@@ -405,147 +320,30 @@ eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
     can be split into $n$ consecutive chunks of length~$L$,
     each of which is a single blocked Kraus operator by
     (\ref{eq:mps_blocked_tensor}); conversely, a length-$n$ word of blocked
-    operators is a length-$nL$ word of~$A$.
+    operators is a length-$nL$ word of~$A$:
+    \begin{tnmath}
+        \[ \tn{ A^{[L]} : up[heavy] & \cdots & A^{[L]} : up[heavy] \\ n : brace, below \on (1,1)..(3,1) }
+            = \tn{ A & \cdots & A & \cdots & A & \cdots & A
+                \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (5,1)..(7,1) \\ nL : brace, above \on (1,1)..(7,1) } \]
+    \end{tnmath}
     The claim follows by induction on~$n$, using
     Lemma~\ref{lem:word_span_mul}.
-\end{proof}
-
-\begin{lemma}[Word eigenvector gives blocked eigenvector]%
-    \label{thm:blockTensor_single_eigenvector}
-    \lean{Kraus.block_apply}
-    \leanok
-    \uses{def:blocked_tensor}
-    If $A^{w_0}\varphi=\mu\varphi$ for a word $w_0$
-    of length~$L$, then $(A^{[L]})^{w_0}\varphi=\mu\varphi$,
-    where $w_0$ is read as one letter of the blocked tensor.
-\end{lemma}
-
-\begin{proof}\leanok
-    By (\ref{eq:mps_blocked_tensor}),
-    $(A^{[L]})^{w_0}=A^{w_0}$.
-\end{proof}
-
-\begin{lemma}[Blocked fixed-length matrix spanning]\label{thm:wielandt_blocked_assembly}
-    \lean{MPSTensor.wielandt_blocked_assembly}
-    \leanok
-    \uses{def:word_span,def:normal,def:blocked_tensor}
-    Suppose $A$ has bond dimension $D>0$, is normal, and $L>0$, and we have:
-    \begin{enumerate}
-        \item a word $w_0$ of length $L$ with eigenvector
-              $A^{w_0}\varphi=\mu\varphi$
-              ($\mu\neq0$, $\varphi\neq0$),
-        \item a word $\tau_0$ of length $L$ with transpose
-              eigenvector
-              $(A^{\tau_0})^T\psi=\nu\psi$
-              ($\nu\neq0$, $\psi\neq0$),
-        \item a rank-one element
-              $\varphi\psi^T\in S_m(A^{[L]})$
-              for some $m$.
-    \end{enumerate}
-    Then there exists $N$ such that $S_N(A)=\MN{D}$.
-
-    \noindent\emph{Remark.}
-    The proof gives the explicit bound
-    $N=((D{-}1)+m+(D{-}1))L$; the theorem states only the
-    existential conclusion.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:isNormal_blockTensor,thm:blockTensor_single_eigenvector,thm:eigenvector_spreading,lem:blocking_transfer,thm:lemma2b_assembly}
-    The blocked tensor $B=A^{[L]}$ is normal by
-    Lemma~\ref{thm:isNormal_blockTensor}, and the word eigenvectors transfer
-    to single-index eigenvectors of $B$ and $B^T$ by
-    Lemma~\ref{thm:blockTensor_single_eigenvector}. Eigenvector spreading
-    and padding then give
-    $H_{D-1}(B,\varphi)=H_{D-1}(B^T,\psi)=\C^D$.
-
-    For each standard basis vector $e_j$, the equality
-    $H_{D-1}(B^T,\psi)=\C^D$ provides
-    $R_j\in S_{D-1}(B^T)$ with $R_j\psi=e_j$. Reversing each word after
-    transposition shows that $R_j^T\in S_{D-1}(B)$, and therefore
-    $(\varphi\psi^T)R_j^T=\varphi e_j^T$ belongs to
-    $S_{m+D-1}(B)$. Lemma~\ref{thm:lemma2b_assembly}, applied with
-    $n=D-1$ and $m'=m+D-1$, now gives
-    $S_{(D-1)+m+(D-1)}(B)=\MN{D}$. Finally,
-    Lemma~\ref{lem:blocking_transfer} transfers this identity to
-    $S_{((D-1)+m+(D-1))L}(A)=\MN{D}$.
-\end{proof}
-
-\begin{lemma}[Rank-one extraction for blocked tensor]%
-    \label{thm:rankone_extraction_blockTensor}
-    \lean{Kraus.exists_rankOne_mem_wordSpan_block}
-    \leanok
-    \uses{def:word_span,def:normal,def:blocked_tensor}
-    Suppose $A$ has bond dimension $D>0$, is normal, and $N_0\ge1$ with
-    $S_{N_0}(A)=\MN{D}$.
-    Then there exist words $\sigma_0,\tau_0$ of length~$N_0$,
-    nonzero vectors $\varphi,\psi$, nonzero scalars $\mu,\nu$,
-    and $m\in\N$ such that:
-    \begin{enumerate}
-        \item $A^{\sigma_0}\varphi=\mu\varphi$,
-        \item $(A^{\tau_0})^T\psi=\nu\psi$,
-        \item $\varphi\psi^T\in S_m(A^{[N_0]})$.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:blocked_tensor,thm:isNormal_blockTensor}
-    For $B=A^{[N_0]}$, (\ref{eq:mps_blocked_tensor}) and
-    $S_{N_0}(A)=\MN{D}$ give $S_1(B)=\MN{D}$, so $\Id\in S_1(B)$ and some
-    blocked generator $B^{j_0}$ has $\tr(B^{j_0})\neq0$.
-    By Theorem~\cite[``Nonzero trace implies eigenvector'']{QICLean2026Blueprint},
-    $B^{j_0}$ has a nonzero eigenvector $\varphi$
-    with eigenvalue $\mu\neq0$.
-    Writing $j_0$ as the blocked index corresponding to a word
-    $\sigma_0$ of length~$N_0$ gives
-    $A^{\sigma_0}\varphi=\mu\varphi$.
-    Applying the same argument to the transpose blocked tensor gives
-    a word $\tau_0$ of length~$N_0$, a nonzero vector $\psi$,
-    and $\nu\neq0$ with $(A^{\tau_0})^T\psi=\nu\psi$.
-    Since $A$ is normal and $N_0\ge1$,
-    the blocked tensor $B$ is normal by
-    Lemma~\ref{thm:isNormal_blockTensor}.
-    Therefore there exists $M$ with $S_M(B)=\MN{D}$.
-    In particular, $\varphi\psi^T\in S_M(B)$.
-    Taking $m=M$ proves~(3).
-\end{proof}
-
-\begin{lemma}[Fixed-length word-span saturation via blocking]\label{thm:wielandt_lemma2b}
-    \lean{MPSTensor.wielandt_lemma2b}
-    \leanok
-    \uses{def:word_span,def:normal}
-    Via a blocked fixed-length construction under normality (whereas the
-    quantitative result of \cite[Lemma~2(b)]{Sanz2010Quantum} is
-    Lemma~\ref{lem:rank_one_noninvertible_eigenvector}), if $A$ is
-    a normal MPS tensor with bond dimension $D>0$, then there exists $N$ such
-    that $S_N(A)=\MN{D}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:rankone_extraction_blockTensor,thm:wielandt_blocked_assembly}
-    By normality, some $N_0>0$ has $S_{N_0}(A)=\MN{D}$.
-    Lemma~\ref{thm:rankone_extraction_blockTensor} produces eigenvectors
-    and a rank-one element
-    $\varphi\psi^T\in S_m(A^{[N_0]})$.
-    Lemma~\ref{thm:wielandt_blocked_assembly} then gives
-    $S_{((D-1)+m+(D-1))N_0}(A)=\MN{D}$.
 \end{proof}
 
 \section{Complementary-gap consequences}
 \label{sec:app_wielandt_complementary_gap}
 
 A strict spectral-radius bound on the complementary transfer map implies
-overlap convergence, non-vanishing of iterated transfer maps, and fixed-point
-uniqueness.
+overlap convergence and fixed-point uniqueness.
 
 \begin{lemma}[Primitive overlap convergence]\label{thm:prim_overlap_one}
     \lean{Kraus.HasComplementaryFixedPointGap.overlap_tendsto_one}
     \leanok
     \uses{def:primitive_mps,def:mpv_overlap}
-    If $A$ is a primitive MPS tensor, then $O_{AA}(N)\to1$.
+    If $A$ is a primitive MPS tensor, then $O_{AA}(N)\to1$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \longrightarrow 1 \qquad(N\to\infty) \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{thm:primitive_overlap}
@@ -561,7 +359,9 @@ uniqueness.
     \leanok
     \uses{def:irreducible_tensor,def:mpv_overlap}
     Let $A$ have positive bond dimension and satisfy
-    $\sum_i(A^i)^\dagger A^i=\Id$.
+    \begin{tnmath}
+        \[ \sum_i(A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id. \]
+    \end{tnmath}
     If $A$ is tensor-irreducible and the transfer map is primitive, then
     $O_{AA}(N)\to1$.
 \end{lemma}
@@ -571,40 +371,6 @@ uniqueness.
     point. Peripheral primitivity gives a strict spectral-radius bound on the
     complementary transfer map. Thus $A$ is a primitive MPS tensor, and
     Lemma~\ref{thm:prim_overlap_one} applies.
-\end{proof}
-
-\begin{lemma}[Primitive MPS tensors have nonzero word products]\label{lem:prim_nonzero_word}
-    \lean{MPSTensor.exists_nonzero_evalWord_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:primitive_mps,def:eval_word}
-    If $A$ is a primitive MPS tensor,
-    then for every $n\ge0$ there exists a word $w$ of length
-    \emph{exactly}~$n$ with $A^w\neq0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The PSD fixed point $\rho$ of $\E_A$ satisfies
-    $\E_A^n(\rho)=\rho\neq0$.
-    Since
-    $\E_A^n(\rho)=\sum_{|w|=n}A^w\rho(A^w)^\dagger$,
-    at least one summand is nonzero, hence some $A^w\neq0$.
-\end{proof}
-
-\begin{lemma}[Iterated transfer does not vanish]\label{lem:transfer_pow_ne_zero}
-    \lean{MPSTensor.transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:primitive_mps,def:transfer_map}
-    If $A$ is a primitive MPS tensor, then
-    $\E_A^n\neq0$ for all $n\ge0$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{lem:prim_nonzero_word}
-    By Lemma~\ref{lem:prim_nonzero_word}, there exists a word~$w$ of
-    length~$n$ with $A^w\neq0$.
-    The expansion
-    $\E_A^n(\Id)=\sum_{|u|=n}A^u(A^u)^\dagger$
-    contains the nonzero positive semidefinite summand
-    $A^w(A^w)^\dagger$, so $\E_A^n(\Id)\neq0$.
 \end{proof}
 
 \begin{lemma}[Fixed-point uniqueness from a complementary transfer-map gap]%
@@ -619,7 +385,7 @@ uniqueness.
 \end{lemma}
 
 \begin{proof}\leanok
-    The traceless difference $\sigma'=\sigma-\frac{\tr(\sigma)}{\tr(\rho)}\rho$
+    Here $P_\rho(X)=\frac{\tr(X)}{\tr(\rho)}\rho$. The traceless difference $\sigma'=\sigma-\frac{\tr(\sigma)}{\tr(\rho)}\rho$
     satisfies $\tr(\sigma')=0$ and $(\E_A-P_\rho)(\sigma')=\sigma'$.
     If $\sigma'\neq0$, then $1$ is an eigenvalue of $\E_A-P_\rho$,
     contradicting the complementary transfer-map gap
@@ -638,7 +404,11 @@ uniqueness.
 \begin{proof}\leanok
     Because the complementary transfer-map gap hypothesis gives
     $\rho_{\spec}(\E_A-P_\rho)<1$, the powers $(\E_A-P_\rho)^n$ tend to zero
-    in operator norm.
+    in operator norm. Since $\E_A$ preserves the trace and fixes $\rho$, $(\E_A-P_\rho)^n=\E_A^n-P_\rho$ for $n\ge1$, so
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A \\ n : brace, below \on (1,2)..(4,2) }
+            \longrightarrow \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( \\ & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Primitive tensors with positive-definite fixed point have irreducible transfer map]%
@@ -699,8 +469,12 @@ grow monotonically and coincide with cumulative spans.
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:word_span_mul}
-    For any $M\in S_n(A)$, one has
-    $M=M\Id\in S_n(A)S_L(A)\subseteq S_{n+L}(A)$ by
+    For any $M\in S_n(A)$, with coefficients $c'$ of $M$ in $S_n(A)$ and $c$ of $\Id$ in $S_L(A)$,
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ c' & & & c & & \\ A & \cdots & A & A & \cdots & A
+                \\ n : brace, below \on (1,2)..(3,2) \\ L : brace, below \on (4,2)..(6,2) } \]
+    \end{tnmath}
+    that is, $M=M\Id\in S_n(A)S_L(A)\subseteq S_{n+L}(A)$ by
     Lemma~\ref{lem:word_span_mul}.
 \end{proof}
 

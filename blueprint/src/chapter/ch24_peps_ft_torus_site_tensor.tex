@@ -1,0 +1,169 @@
+\subsection{One site tensor on tori of every size}
+\label{subsec:peps_torus_site_tensor_ft}
+
+\begin{tntensors}
+    \tndeclare{a}{peps, gray}
+    \tndeclare{b}{peps, blue}
+    \tndeclare{X,X^{-1},Y,Y^{-1},X(g),X(g)^{-1},Y(g),Y(g)^{-1}}{matrix, red}
+    \tndeclare{U,U(g)}{matrix, yellow}
+\end{tntensors}
+\begin{definition}[State and gauge action of a site tensor]%
+    \label{def:peps_site_tensor_state_gauge}
+    \lean{TNLean.PEPS.torusSiteState, TNLean.PEPS.gaugeSiteTensor,
+        TNLean.PEPS.physicalSiteTensor, TNLean.PEPS.IsNormalSiteTensor}
+    \leanok
+    \uses{def:peps_torus_bond_network,def:peps_torus_site_tensor,def:peps_normal_torus_arc_window_tensor}
+    Let $a$ be a site tensor with physical dimension $d$ and four
+    legs of dimension $D$. For $w,h\ge1$ let
+    $\Psi^{w,h}_a$ be its contraction on the $w\times h$
+    torus with the identity on every bond
+    (Definition~\ref{def:peps_torus_bond_network}); parallel bonds and
+    self-loops at the periods two and one are kept. For $X,Y\in\GL_D(\C)$ and
+    $U\in\operatorname{Mat}_d(\C)$ put, with matrices read from left to right and from top to bottom,
+    \begin{tnmath}
+        \[ \Psi^{4,3}_a = \tn[lattice, periodic=xy, gap=1.5]{ a \for x=1..4, y=1..3 }, \quad
+            a\cdot(X,Y) = \tn[lattice]{ & Y & \\ X & a & X^{-1} \\ & Y^{-1} & }, \quad
+            Ua = \tn[lattice]{ a \\ U \at a.up }. \]
+    \end{tnmath}
+    The tensor $a$ is \emph{normal} if there are $L,K\ge1$ such that its PEPS is
+    normal at window size $L\times K$
+    (Definition~\ref{def:peps_normal_torus_arc_window_tensor}) on every
+    $w\times h$ torus with $w\ge\max(3,2L+1)$ and $h\ge\max(3,2K+1)$.
+\end{definition}
+
+\begin{lemma}[Elementary properties]%
+    \label{lem:peps_site_tensor_gauge_properties}
+    \lean{TNLean.PEPS.torusSiteState_eq_stateCoeff,
+        TNLean.PEPS.torusSiteState_gaugeSiteTensor,
+        TNLean.PEPS.torusSiteState_const_mul,
+        TNLean.PEPS.piKronecker_mulVec_torusSiteState,
+        TNLean.PEPS.gaugeSiteTensor_mul,
+        TNLean.PEPS.physicalSiteTensor_gaugeSiteTensor,
+        TNLean.PEPS.physicalSiteTensor_mul}
+    \leanok
+    \uses{def:peps_site_tensor_state_gauge,lem:peps_torus_bond_network_diagonal}
+    For all $w,h\ge1$,
+    \begin{align}
+        \Psi_{a\cdot(X,Y)}=\Psi_a,\qquad
+        \Psi_{\lambda a}=\lambda^{wh}\Psi_a,\qquad
+        U^{\otimes wh}\Psi_a=\Psi_{Ua}.\notag
+    \end{align}
+    For $w,h\ge3$ the vector $\Psi_a$ is the torus PEPS of $a$. Moreover
+    $(a\cdot(X',Y'))\cdot(X,Y)=a\cdot(XX',YY')$, $(UV)a=U(Va)$ and
+    $U(a\cdot(X,Y))=(Ua)\cdot(X,Y)$.
+\end{lemma}
+\begin{proof}\leanok
+    On every horizontal bond of $\Psi_{a\cdot(X,Y)}$
+    \begin{tnmath}
+        \[ \tn[lattice]{ a & X^{-1} & X & a } = \tn[lattice]{ a & a }, \]
+    \end{tnmath}
+    and likewise on the vertical ones, also when both ends belong to one site.
+\end{proof}
+
+\begin{lemma}[Normal site tensors on one torus]%
+    \label{lem:peps_site_tensor_one_torus}
+    \lean{TNLean.PEPS.exists_gaugeSiteTensor_of_sameState,
+        TNLean.PEPS.gaugeSiteTensor_unique,
+        TNLean.PEPS.IsNormalTorusArcWindowPEPS.exists_stateCoeff_ne_zero,
+        TNLean.PEPS.IsNormalTorusArcWindowPEPS.mono}
+    \leanok
+    \uses{def:peps_site_tensor_state_gauge}
+    Let $w\ge\max(3,2L+1)$ and $h\ge\max(3,2K+1)$ with $L,K\ge1$.
+    \begin{enumerate}
+        \item A PEPS on the $w\times h$ torus that is normal at window size
+              $L\times K$ is not zero, and it is normal at every window size
+              $L'\times K'$ with $L\le L'\le w$ and $K\le K'\le h$.
+        \item If the PEPS of $a$ and $b$ are normal at window size $L\times K$
+              and equal, then $D_a=D_b$ and $a=\lambda\,b\cdot(X,Y)$ with
+              $\lambda^{wh}=1$ \cite[Section~IV]{Cirac2021Matrix}.
+        \item If the PEPS of $b$ is normal at window size $L\times K$ and
+              $b\cdot(X',Y')=\lambda\,b\cdot(X,Y)$, then $\lambda^{wh}=1$,
+              $X'\in\C^\times X$ and $Y'\in\C^\times Y$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_site_tensor_gauge_properties,thm:peps_arc_window_covariant_gauge_existence,lem:peps_torus_covariant_gauge_pair,thm:peps_window_gauge_unique,thm:peps_regionInjectivityUnionClosure_of_overlap}
+    A window and its complement are injective, so the state is not zero; larger windows are unions of overlapping ones.
+    Part~2 is Lemma~\ref{thm:peps_arc_window_covariant_gauge_existence} with
+    Lemma~\ref{lem:peps_torus_covariant_gauge_pair}. In part~3 the states are $\Psi_b$ and $\lambda^{wh}\Psi_b\ne0$; use
+    Lemma~\ref{thm:peps_window_gauge_unique}.
+\end{proof}
+
+\begin{theorem}[Normal PEPS that agree for all sizes]%
+    \label{thm:peps_site_tensor_all_sizes}
+    \lean{TNLean.PEPS.torusSiteState_forall_eq_iff_exists_gaugeSiteTensor,
+        TNLean.PEPS.IsNormalSiteTensor.exists_gaugeSiteTensor_of_sameState,
+        TNLean.PEPS.IsNormalSiteTensor.gaugeSiteTensor_unique}
+    \leanok
+    \uses{def:peps_site_tensor_state_gauge}
+    Let $a$ and $b$ be normal site tensors. Then for all $w,h\ge1$
+    \begin{tnmath}
+        \[ \Psi^{w,h}_a=\Psi^{w,h}_b, \qquad\text{for instance}\qquad
+            \tn[lattice, periodic=xy, gap=1.5]{ a \for x=1..4, y=1..3 } = \tn[lattice, periodic=xy, gap=1.5]{ b \for x=1..4, y=1..3 }, \]
+    \end{tnmath}
+    if and only if $D_a=D_b$ and there are invertible matrices $X,Y$ with
+    \begin{tnmath}
+        \[ \tn[lattice]{ a } = \tn[lattice]{ & Y & \\ X & b & X^{-1} \\ & Y^{-1} & }. \]
+    \end{tnmath}
+    The matrices are unique up to nonzero scalars
+    \cite[Section~IV, corollary of the Fundamental Theorem for normal PEPS]{Cirac2021Matrix}.
+    Equality for all $w,h\ge3$ already suffices.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_site_tensor_gauge_properties,lem:peps_site_tensor_one_torus}
+    A gauge preserves the state. Conversely, on one large torus $a=\lambda\,b\cdot(X,Y)$, hence
+    $\Psi_a=\lambda^{wh}\Psi_b$ on every torus. As $\Psi_b\neq0$, $\lambda^{wh}=1$ for all large $w$ and $h$, so
+    $\lambda^w=1$ and $\lambda=1$. Uniqueness is similar. Use Lemma~\ref{lem:peps_site_tensor_one_torus}.
+\end{proof}
+
+\begin{theorem}[On-site symmetries of a normal PEPS]%
+    \label{thm:peps_site_tensor_symmetry}
+    \lean{TNLean.PEPS.IsNormalSiteTensor.symmetric_iff_exists_projective}
+    \leanok
+    \uses{def:peps_site_tensor_state_gauge,def:projective_rep}
+    Let $a$ be a normal site tensor, $G$ a group and
+    $U\colon G\to\operatorname{Mat}_d(\C)$ a representation. The following are
+    equivalent.
+    \begin{enumerate}
+        \item For every $g\in G$ and all $w,h\ge1$ the vector
+              $U(g)^{\otimes wh}\Psi^{w,h}_a$ is a multiple of $\Psi^{w,h}_a$.
+        \item There are a homomorphism $\varphi\colon G\to\C^\times$ and
+              invertible matrices $X(g),Y(g)$, whose classes define
+              homomorphisms $G\to\operatorname{PGL}_D(\C)$, with
+              \begin{tnmath}
+                  \[ \tn[lattice]{ a \\ U(g) \at a.up } = \varphi(g)\,\tn[lattice]{ & Y(g)^{-1} & \\ X(g)^{-1} & a & X(g) \\ & Y(g) & }. \]
+              \end{tnmath}
+    \end{enumerate}
+    This is the statement on global symmetries in
+    \cite[Section~III.B]{Cirac2021Matrix}, for normal in place of injective
+    tensors and with one pair $X(g),Y(g)$ for all sizes.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_site_tensor_gauge_properties,lem:peps_site_tensor_one_torus,thm:peps_site_tensor_all_sizes}
+    The second statement gives $U(g)^{\otimes wh}\Psi_a=\varphi(g)^{wh}\Psi_a$. Conversely, let
+    $\Psi_{U(g)a}=\theta\Psi_a$ on one large torus, where $\theta\ne0$, and $c^{wh}=\theta$. Then $c^{-1}U(g)a$ has the
+    state of $a$ and injective windows, so Lemma~\ref{lem:peps_site_tensor_one_torus} gives
+    $U(g)a=\varphi(g)\,a\cdot(Z(g),W(g))$, $\varphi(g)\ne0$. By Lemma~\ref{lem:peps_site_tensor_gauge_properties},
+    \begin{align}
+        \varphi(gh)\,a\cdot(Z(gh),W(gh))
+        =\varphi(g)\varphi(h)\,a\cdot(Z(h)Z(g),W(h)W(g))\notag
+    \end{align}
+    and by Theorem~\ref{thm:peps_site_tensor_all_sizes} $\varphi$ is multiplicative, $Z$ and $W$ up to scalars. Put
+    $X=Z^{-1}$ and $Y=W^{-1}$.
+\end{proof}
+
+\begin{lemma}[Tensor powers of projective representations]%
+    \label{lem:projective_tensor_power}
+    \lean{TNLean.projectiveTensorPower, TNLean.projectiveTensorPower_mk}
+    \leanok
+    Let $m\ge0$. The map $X\mapsto(\det X)^{-m}X^{\otimes mD}$ is a homomorphism from
+    $\operatorname{PGL}_D(\C)$ to the matrices on $(\C^D)^{\otimes mD}$. So for every homomorphism
+    $G\to\operatorname{PGL}_D(\C)$ the action on $mD$ parallel bonds is a linear representation up to
+    scalars. In particular two projective representations of dimensions $D$ and $D'$, whatever their
+    classes, both become linear on $DD'$ parallel bonds. This is the remark on blocking in
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{lemma}
+\begin{proof}\leanok
+    The determinant and the tensor power are multiplicative, and for a scalar $u$ the value is
+    $(u^D)^{-m}u^{mD}=1$.
+\end{proof}

@@ -109,13 +109,15 @@ so $B_{\mathrm{op}}^c$ remains quasipolynomial without interleaved trimming
 within a single node.
 
 At fixed local dimension $q\ge 2$, energy bandwidth $\eta_{\mathrm{LD}}>0$,
-margin $0<\mu\le\eta_{\mathrm{LD}}$, polynomial low-density bound
+polynomial low-density bound
 $\dim G(\eta_{\mathrm{LD}})\le C_r(L+1)^{p_r}$, and polynomial inverse
 precision $1/\delta\le C_\delta(L+1)^{p_\delta}$, a single constant $C>0$
-independent of $(L,\Phi,\delta,o)$ supplies, for every $L\ge 2$, a
+independent of $(L,\mu,\Phi,\delta,o)$ supplies, for every $L\ge 2$ and every
+margin $0<\mu\le\eta_{\mathrm{LD}}$, a
 deterministic oracle-independent query program family whose output matrix
 product state bond and total declared query cost are unconditionally at most
-$\exp(C\,(\log(L+2))^3\,(\log(\log(L+2)+2))^5)$ for every valid oracle $o$ and
+$\exp(C\,\Lambda^3(\log(\Lambda+2))^5)$, where
+$\Lambda=\log(L+2)\max(1,1/\mu)$, for every valid oracle $o$ and
 every Haar sample $U$, while on a Borel event of probability strictly greater
 than $1-1/L$ the program returns $\dim G(\eta_{\mathrm{LD}}-\mu)$ (and, on the
 source-buffer schedule $w=\mu/(3\log L)$, $\dim G(x)$) pairwise orthonormal
@@ -123,6 +125,14 @@ open matrix product Ritz states of energy at most
 $E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}
     and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
     in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
+The source allows the margin to decrease as $\mu=\Omega(1/\log n)$. If
+$\mu\ge a/\log(L+2)$, then $\Lambda=O(\log^2(L+2))$, and the exponent above is
+$O(\log^6(L+2)(\log\log(L+2))^5)$, with a constant depending only on
+$a$;\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow}
+    in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
+this is the bound $2^{\mathrm{polylog}(n)}$ of Theorem~6.3. For a margin bounded
+below by a constant the exponent is $\widetilde O(\log^3 L)$, the rate named in
+the text before that theorem.
 
 Two polynomial-cost headline theorems sit in the exact same valid-oracle
 bond-certified query model:
@@ -139,7 +149,7 @@ bond-certified query model:
           total declared query cost at most
           $C_{\mathrm{cost}}(L+2)^{P_{\mathrm{cost}}}$ with
           $P_{\mathrm{cost}}\le 7\times 10^{29}((1+4/\gamma)^2\log q\cdot S^4+p_r+p_\delta+1)$,
-          and high-probability ($>1-1/L$) mutually $\delta/2$-close orthonormal
+          and high-probability ($>1-1/L^m$ for every fixed $m\ge1$) mutually $\delta/2$-close orthonormal
           open-MPS Ritz states of energy at most $E_0+\delta$ for every valid
           oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost};
@@ -191,11 +201,14 @@ Four aspects are declared or scoped rather than derived at the bit level.
 \item \emph{Exact arithmetic and inherited tree scope.} Bit complexity and
     floating-point rounding error are outside the model, as they are outside
     the paper. The modified merge-tree conventions recorded in the low-energy
-    family scope and efficient low-density projector notes (full leaves of
-    length at most $4\ell$, one final collective trim per long node, one-sided
+    family scope and efficient low-density projector notes (one final collective
+    trim per node, one-sided
     lower-estimate convention $e_j-10\le p_j\le e_j$, exact-margin state count
     $\dim G(\eta_{\mathrm{LD}}-\mu)$ in place of the false-source full-window
-    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited.
+    count $\dim G(\eta_{\mathrm{LD}})$, and $q\ge 2$) are inherited. The
+    programs for Theorems~6.1 and~6.3 start, as the source does, at single
+    sites; the program for Theorem~6.2 keeps the full space on intervals of at
+    most $4\ell$ sites.
 \end{enumerate}
 
 \section{Elimination plan}

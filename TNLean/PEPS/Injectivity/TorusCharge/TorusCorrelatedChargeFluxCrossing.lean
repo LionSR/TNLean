@@ -30,7 +30,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (3 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

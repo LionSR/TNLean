@@ -100,7 +100,7 @@ theorem padBond_padBond (W : MPTensor (α × α) (Fin D)) {D₁ D₂ : ℕ}
   have hcomp : bondInclusion D₁ D₂ h₂ * bondInclusion D D₁ h₁ =
       bondInclusion D D₂ (h₁.trans h₂) := by
     ext a b
-    simp only [bondInclusion, Matrix.mul_apply, Matrix.of_apply]
+    simp only [bondInclusion_apply, Matrix.mul_apply]
     by_cases hab : (a : ℕ) = b
     · rw [Finset.sum_eq_single ⟨b, by omega⟩]
       · simp [hab]

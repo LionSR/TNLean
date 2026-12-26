@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+public import QICLean.Spectral.Gap.ReducingProjectionGap
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import QICLean.Algebra.Combinatorics.FinSum
 
@@ -66,14 +68,6 @@ theorem mixedEndpointRightTensor_apply
   cases a <;> cases b <;>
     simp [mixedEndpointRightTensor, Kraus.reindexPhysical, mixedEndpointLeftTensor,
       mixedEndpointPhysicalSwap, mixedEndpointBondSwap]
-
-/-- The right physical embedding preserves arbitrary endpoint injectivity.
-Source: arXiv:2203.12563, Section 5, lines 1580–1601. -/
-theorem isInjective_mixedEndpointRightTensor
-    (A₁ : MPSTensor (D₁ * D₁) D₁) (hA₁ : Kraus.IsInjective A₁) (D₀ : ℕ) :
-    Kraus.IsInjective (mixedEndpointRightTensor A₁ D₀) :=
-  (isInjective_reindexPhysical_equiv _ _).mpr
-    (isInjective_mixedEndpointLeftTensor A₁ hA₁ D₀)
 
 /-- Exchanging endpoint labels preserves each mixed letter after virtual
 basis transport. Source: arXiv:2203.12563, `defAgamma`, lines 1586–1601. -/

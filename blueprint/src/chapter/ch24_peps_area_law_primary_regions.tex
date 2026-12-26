@@ -10,10 +10,11 @@ formed by intersecting an open pitch interior with $D_k$ and taking its
 closure, assigning all fragments in one pitch interior the same primary
 identifier even when disconnected.
 
+\begin{tntensors}
+    \tndefine{\belts}{ : face, gray \face (0,0)..(9,1) \\ : face, gray \face (4*x,1)..(4*x+1,5) \for x=0..2 }
+\end{tntensors}
 % Source: 10-geometry.tex, lines 212--218 and 237--249,
-% geometry:primary-pieces. These entries describe individual primary
-% birth regions and their fragments; they do not state the full partition
-% or the scanner-template conditions of prop:two-families.
+% geometry:primary-pieces.
 
 \begin{definition}[Pitch interiors and primary birth regions]
     \label{def:area_law_primary_regions}
@@ -38,13 +39,14 @@ identifier even when disconnected.
         R_j     & =\overline{D_k\cap U_j}.
         \label{eq:area_law_primary_regions}
     \end{align}
-    In the picture below, with $s=4t$ and $r=2t$, the open pitch interiors
-    $U_j$ and $U_{j'}$, for $j'=j+(1,0)$, share one vertical interval and
-    are separated by the vertical strip of width $t$ between them, and each
-    scale-$r$ cell of the layer
-    contributes one closed fragment to the primary region of each pitch
-    interior it meets.
-    \input{figures/area_law_primary_regions}
+    For $s=4t$, $r=2t$ and $j'=j+(1,0)$, with the cells of the layer dashed and the fragments $F_{j,z}$ blue:
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ \belts \\ : face, blue \face (2,2)..(4,4) \\ : face, blue \face (2,1)..(4,2) \\ : face, blue \face (5,2)..(6,4) \\
+            \wire (2,2)..(4,4) : dashes \\ \wire (2,0)..(4,2) : dashes \\ \wire (4,2)..(6,4) : dashes \\
+            \wire (1,1)..(4,4) : red, heavy \\ \wire (5,1)..(8,4) : red, heavy \\
+            U_j : text, red \at (1.5,3.5) \\ U_{j'} : text, red \at (7,3) \\ R_j : text \at (3,3) \\ R_{j'} : text \at (5.5,3) \\
+            s : span, below, pad=0 \on (0,0)..(4,0) \\ t : span, below, pad=0 \on (4,0)..(5,0) \\ r : span, above, pad=0 \on (2,4)..(4,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Finite rectangular decomposition]
@@ -87,13 +89,9 @@ identifier even when disconnected.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_cell_distance}
-    Any point of $C_{k,z}\cap U_j$ satisfies
-    $\max\{\alpha_{i,z},v_{j,i}+t\}<x_i<\min\{\beta_{i,z},v_{j,i}+s\}$ for
-    $i=1,2$, so taking closures of the coordinate intersections gives
-    (\ref{eq:area_law_primary_fragment_rect}). Monotonicity of closure gives
-    $F_{j,z}\subseteq\overline{C_{k,z}}$, and
-    Lemma~\ref{thm:area_law_dyadic_cell_distance} at index radius $0$ gives
-    $\|x-y\|_\infty\le r$ and $\operatorname{diam}_\infty F_{j,z}\le r$.
+    A point of $C_{k,z}\cap U_j$ satisfies
+    $\max\{\alpha_{i,z},v_{j,i}+t\}<x_i<\min\{\beta_{i,z},v_{j,i}+s\}$; take closures. The rest is
+    Lemma~\ref{thm:area_law_dyadic_cell_distance} at index radius $0$.
 \end{proof}
 
 \begin{lemma}[Primary diameter and separation]
@@ -150,11 +148,10 @@ identifier even when disconnected.
     \leanok
     \uses{def:area_law_primary_regions}
     If $k\le p$, then for every $j\in\Z^2$ (independently of $Z,C_0,o,a,b$),
-    \begin{align}
+    \begin{align*}
         |J_j| & \le\bigl(2^{p-k}+2\bigr)^2
         =\bigl(s/r+2\bigr)^2.
-        \label{eq:area_law_primary_fragment_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_primary_regions}

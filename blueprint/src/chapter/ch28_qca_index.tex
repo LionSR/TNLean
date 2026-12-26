@@ -3,11 +3,9 @@
 
 Let $\omega$ be a nearest-neighbour star-automorphism of the one-dimensional
 quasi-local chain with arbitrary finite nonempty site alphabets of dimensions
-$d(y)>0$. The unified definition and cut-independence theorem below apply in
-full site-dependent generality (resolving
-\cite{gap:gnvw12_site_dependent_adjacent_generation_scope}), with
-Subsection~\ref{sec:qca_site_dependent_gnvw_index} specializing the interface
-to integer dimension profiles and heterogeneous examples.
+$d(y)>0$; see
+\cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
+Subsection~\ref{sec:qca_site_dependent_gnvw_index} has examples with varying dimensions.
 
 \begin{definition}[The fixed-cut GNVW index]
     \label{def:qca_gnvw_index}
@@ -17,13 +15,10 @@ to integer dimension profiles and heterogeneous examples.
         SpinSystem.PropagatesWithin.gnvwIndex}
     \leanok
     \uses{lem:qca_physical_pair_adjacent_generation}
-    Choose the coherent positive matrix-size family $r(y)$ of the actual
+    Choose the coherent positive matrix-size family $r(y)$ of the
     support factors. Define
-    \begin{align}
-        \operatorname{ind}(\omega) & =\frac{r(0)}{d(0)}\in\mathbb Q_{>0}.
-        \label{eq:qca_gnvw_index_fixed_cut}
-    \end{align}
-    Its codomain is the multiplicative group of positive rationals.
+    \[ \operatorname{ind}(\omega) =\frac{r(0)}{d(0)} \]
+    in the multiplicative group $\mathbb Q_{>0}$ of positive rationals.
     This is equation~dimtransfer in
     \cite[lines~1317--1329]{Gross2012IndexTheory}.
 \end{definition}
@@ -53,22 +48,14 @@ to integer dimension profiles and heterogeneous examples.
         \label{eq:qca_gnvw_index_dimtransfer}
     \end{align}
     When the site dimension $d(y)\equiv d$ is constant, the even matrix size
-    $r(2x)=r(0)$ is itself independent of $x$. No translation covariance is
-    assumed: the index is independent of the integer cut, of the chosen
+    $r(2x)=r(0)$ is itself independent of $x$. The index is independent of the integer cut, of the chosen
     full-matrix presentation at that cut, and of sitewise alphabet relabeling.
     This is equation~dimtransfer of
-    \cite[lines~1317--1329]{Gross2012IndexTheory} in full site-dependent
-    generality.
+    \cite[lines~1317--1329]{Gross2012IndexTheory} for site-dependent dimensions.
 \end{lemma}
 \begin{proof}\leanok
-    Dividing the two dimension-product identities by $d(2x)r(2x+1)$ and
-    $d(2x+2)r(2x+1)$ yields
-    $r(2x)/d(2x)=d(2x+1)/r(2x+1)=r(2x+2)/d(2x+2)$ for every $x\in\mathbb Z$.
-    Two-sided integer induction from $x=0$ proves
-    (\ref{eq:qca_gnvw_index_dimtransfer}), and when $d(y)\equiv d$ is constant
-    multiplying by $d$ gives $r(2x)=r(0)$. Uniqueness of the matrix size of a
-    complex matrix algebra up to star-algebra isomorphism gives invariance
-    under arbitrary full-matrix presentations and sitewise alphabet relabeling.
+    Divide the two dimension-product identities by $d(2x)r(2x+1)$ and $d(2x+2)r(2x+1)$, and induct from $x=0$ both ways;
+    for $d(y)\equiv d$ multiply by $d$. The size of a matrix algebra is invariant under star-isomorphism.
 \end{proof}
 
 \begin{lemma}[Support factors of a full tensor factor]
@@ -80,14 +67,14 @@ to integer dimension profiles and heterogeneous examples.
     \leanok
     \uses{def:qca_left_support_algebra,def:qca_right_support_algebra}
     Let $I$ and $J$ be finite index sets. Then
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm L}
         \bigl(M_I(\mathbb C)\otimes I_J\bigr)
                                        & =M_I(\mathbb C)
         \quad\text{if }J\neq\emptyset, &
         \operatorname{Spp}_{\mathrm R}
         \bigl(M_I(\mathbb C)\otimes I_J\bigr)
-                                       & =\mathbb C I_J,\notag   \\
+                                       & =\mathbb C I_J,   \\
         \operatorname{Spp}_{\mathrm L}
         \bigl(I_I\otimes M_J(\mathbb C)\bigr)
                                        & =\mathbb C I_I,       &
@@ -95,31 +82,23 @@ to integer dimension profiles and heterogeneous examples.
         \bigl(I_I\otimes M_J(\mathbb C)\bigr)
                                        & =M_J(\mathbb C)
         \quad\text{if }I\neq\emptyset.
-        \label{eq:qca_kronecker_embedding_supports}
-    \end{align}
-    Only the full support of each factor needs the spectator index set to
-    be nonempty. These are the support calculations in the shift example
+    \end{align*}
+    These are the support calculations in the shift example
     following equation~RR2x of
     \cite[lines~1251--1268]{Gross2012IndexTheory}.
 \end{lemma}
 \begin{proof}\leanok
-    For $A\in M_I(\mathbb C)$, $B\in M_J(\mathbb C)$, $i,j\in I$ and
-    $r,s\in J$, the coefficients are
-    \begin{align}
-        (A\otimes I_J)^{\mathrm L}_{rs}
-         & =\delta_{rs}A,    &
-        (A\otimes I_J)^{\mathrm R}_{ij}
-         & =A_{ij}I_J,\notag   \\
-        (I_I\otimes B)^{\mathrm L}_{rs}
-         & =B_{rs}I_I,       &
-        (I_I\otimes B)^{\mathrm R}_{ij}
-         & =\delta_{ij}B.
-        \label{eq:qca_kronecker_embedding_coefficients}
-    \end{align}
-    Taking $r=s$, which needs $J\neq\emptyset$, recovers every $A$ as a
-    left coefficient; taking $i=j$, which needs $I\neq\emptyset$, recovers
-    every $B$ as a right coefficient. The remaining coefficients are scalar
-    multiples of the identity, so they generate only the scalars.
+    For $A\in M_I(\mathbb C)$, $B\in M_J(\mathbb C)$, $i,j\in I$ and $r,s\in J$,
+    \begin{tnmath}
+        \begin{align*}
+            (A\otimes I_J)^{\mathrm L}_{rs} & = \tn{ A & | : up=r, down=s } = \delta_{rs}A, &
+            (A\otimes I_J)^{\mathrm R}_{ij} & = \tn{ A : up=i, down=j & | } = A_{ij}I_J, \\
+            (I_I\otimes B)^{\mathrm L}_{rs} & = \tn{ | & B : up=r, down=s } = B_{rs}I_I, &
+            (I_I\otimes B)^{\mathrm R}_{ij} & = \tn{ | : up=i, down=j & B } = \delta_{ij}B.
+        \end{align*}
+    \end{tnmath}
+    For $r=s$ ($J\neq\emptyset$) every $A$ is a left coefficient, for $i=j$ ($I\neq\emptyset$) every $B$ a right one. The
+    others are scalar.
 \end{proof}
 
 \begin{lemma}[Finite-region configuration count]
@@ -131,7 +110,7 @@ to integer dimension profiles and heterogeneous examples.
     dimension $d^4$.
 \end{lemma}
 \begin{proof}\leanok
-    There is one independent choice among $d$ values at each site.
+    There are $d$ independent choices at each site.
 \end{proof}
 
 \begin{lemma}[Faithful bipartite observable coordinates]
@@ -150,22 +129,9 @@ to integer dimension profiles and heterogeneous examples.
     \cite[lines~1251--1278]{Gross2012IndexTheory}.
 \end{lemma}
 \begin{proof}\leanok
-    Write $\varphi$ for the bipartite embedding and
-    $\iota_\Lambda,\iota_\Gamma$ for the canonical finite-region
-    observable inclusions. The ordered bipartite coordinate equivalence
-    gives, for $A\in M_{\Lambda}(\mathbb C)$ and
-    $B\in M_{\Gamma}(\mathbb C)$,
-    \begin{align}
-        \varphi(A\otimes I_\Gamma)
-         & =\iota_\Lambda(A), &
-        \varphi(I_\Lambda\otimes B)
-         & =\iota_\Gamma(B).
-        \label{eq:qca_bipartite_observable_embedding}
-    \end{align}
-    Injectivity of $\varphi$ follows from faithfulness of the canonical
-    inclusion of $\Lambda\cup\Gamma$. The two identities map the full left
-    and right factor ranges onto the ranges of $\iota_\Lambda$ and
-    $\iota_\Gamma$.
+    The embedding $\varphi$ is injective because the inclusion of $\Lambda\cup\Gamma$ is, and
+    $\varphi(A\otimes I_\Gamma)=\iota_\Lambda(A)$, $\varphi(I_\Lambda\otimes B)=\iota_\Gamma(B)$ for the finite-region
+    inclusions.
 \end{proof}
 
 \begin{lemma}[Direct shift normalization]
@@ -189,21 +155,15 @@ to integer dimension profiles and heterogeneous examples.
     \leanok
     \uses{def:qca_gnvw_index,thm:qca_gnvw_index_dimtransfer,lem:qca_kronecker_embedding_supports,lem:qca_bipartite_observable_embedding,lem:qca_finite_region_configuration_count}
     Write $T_a$ for observable translation by $a$. The source Heisenberg
-    shift is $T_{-1}$, which moves observables left and states right.
-    Directly in the ordered finite coordinates,
-    \begin{align}
+    shift is $T_{-1}$, which moves observables left and states right. Then
+    \begin{align*}
         \mathcal R_{2x}(T_{-1})   & =\mathcal A_{L_x},  &
-        \mathcal R_{2x+1}(T_{-1}) & =\mathbb C I,\notag   \\
+        \mathcal R_{2x+1}(T_{-1}) & =\mathbb C I,       &
+        \operatorname{ind}(T_{-1}) & =d,   \\
         \mathcal R_{2x}(T_1)      & =\mathbb C I,       &
-        \mathcal R_{2x+1}(T_1)    & =\mathcal A_{P_x}.
-        \label{eq:qca_translation_support_factors}
-    \end{align}
-    Hence
-    \begin{align}
-        \operatorname{ind}(T_{-1}) & =d,      &
+        \mathcal R_{2x+1}(T_1)    & =\mathcal A_{P_x},  &
         \operatorname{ind}(T_1)    & =d^{-1}.
-        \label{eq:qca_gnvw_index_shift}
-    \end{align}
+    \end{align*}
     The first is the homogeneous shift normalization of
     \cite[lines~1325--1329]{Gross2012IndexTheory}; the second is a direct
     orientation check. The repeated even subscript in the source scalar
@@ -211,15 +171,14 @@ to integer dimension profiles and heterogeneous examples.
     \cite{gap:gnvw12_shift_example_subscript}.
 \end{lemma}
 \begin{proof}\leanok
-    Translation has its singleton propagation neighbourhood, which lies
-    inside the nearest-neighbour interval. It maps the full source-pair
-    algebra onto the left pair for $T_{-1}$, and onto the right pair for
-    $T_1$. Faithful bipartite coordinates identify the finite images with
-    the full left and right tensor factors respectively. Their supports
-    therefore have the displayed full/scalar values. The full factor has
-    matrix size $d^2$; the companion product identity makes the scalar
-    factor's matrix size one. Substitution into the already derived index
-    ratios proves both values without any composition or inversion law.
+    The translations map the algebra of $E_x$ onto those of $L_x$ and $P_x$:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ 2x{-}1 : label=below \at (1,1) \\ 2x : label=below \at (2.4,1) \\ 2x{+}1 : label=below \at (3.8,1) \\ 2x{+}2 : label=below \at (5.2,1) \\
+            \wire (1,1), (5.2,1) \\ "$T_{-1}(\mathcal A_{E_x})$" : brace, above, orange \on (1,1)..(2.4,1) \\ "$T_1(\mathcal A_{E_x})$" : brace, above, blue \on (3.8,1)..(5.2,1) \\
+            "$\mathcal A_{E_x}$" : brace, below \on (2.4,1)..(3.8,1) } \]
+    \end{tnmath}
+    These are the full left and right tensor factors. By Lemma~\ref{lem:qca_kronecker_embedding_supports} the supports have
+    matrix sizes $d^2$ and $1$; insert them into~(\ref{eq:qca_gnvw_index_dimtransfer}).
 \end{proof}
 
 \subsection{Site-dependent chains and the general GNVW index}
@@ -228,7 +187,6 @@ to integer dimension profiles and heterogeneous examples.
 Let $d\colon\mathbb Z\to\mathbb N_{>0}$ be an arbitrary assignment of positive
 local dimensions along the integer chain, as in
 \cite[Section~5.2, lines~557--600, and Section~7.2, lines~1251--1329]{Gross2012IndexTheory}.
-No uniformity or translation covariance is assumed.
 
 \begin{definition}[Site-dependent finite-region observable algebras]
     \label{def:qca_site_dependent_local_algebras}
@@ -237,13 +195,12 @@ No uniformity or translation covariance is assumed.
     \leanok
     \uses{def:qca_lattice_local_algebras}
     For each finite region $\Lambda\subset\mathbb Z$, let
-    \begin{align}
+    \begin{align*}
         \mathcal C_d(\Lambda)
          & =\prod_{y\in\Lambda}\{0,\dots,d(y)-1\}, &
         \mathcal A_\Lambda(d)
          & =M_{\mathcal C_d(\Lambda)}(\mathbb C)
-        \label{eq:qca_sd_local_algebras}
-    \end{align}
+    \end{align*}
     be the configuration space and finite-region matrix $C^*$-algebra. For
     $\Lambda\subseteq\Gamma$, tensoring with the identity on
     $\Gamma\setminus\Lambda$ defines the canonical unital star-algebra
@@ -260,15 +217,11 @@ No uniformity or translation covariance is assumed.
     \leanok
     \uses{def:qca_site_dependent_local_algebras}
     For every finite region $\Lambda\subset\mathbb Z$,
-    \begin{align}
-        |\mathcal C_d(\Lambda)| & =\prod_{y\in\Lambda}d(y),
-        \label{eq:qca_sd_card_config}
-    \end{align}
+    $|\mathcal C_d(\Lambda)|=\prod_{y\in\Lambda}d(y)$,
     and in particular $|\mathcal C_d(\{a,b\})|=d(a)d(b)$ for $a\ne b$.
 \end{lemma}
 \begin{proof}\leanok
-    The cardinality of a finite dependent product is the product of the
-    cardinalities of its factors.
+    Count the factors of the product.
 \end{proof}
 
 \begin{definition}[Site-dependent algebraic and quasi-local $C^*$-algebras]
@@ -294,13 +247,8 @@ density and the norm, and those of this chapter on the commutation of disjoint
 regions, the generation of $\mathcal A_{\Lambda\cup\Gamma}$ by
 $\mathcal A_\Lambda$ and $\mathcal A_\Gamma$, and the scalar centre of the
 quasi-local algebra, are proved for an arbitrary finite nonempty alphabet at each
-site. They therefore hold for $\mathcal A(d)$.
-Because finite-range propagation, support algebras, pairwise commutation,
-full-matrix factor presentations, adjacent generation, and the positive
-rational GNVW index in Sections~\ref{sec:qca_support_factors} and
-\ref{sec:qca_gnvw_index} are established uniformly for arbitrary finite
-nonempty site alphabets $X(y)$, they apply directly to every site-dependent
-chain $\mathcal A(d)$ with $X(y)=\{0,\dots,d(y)-1\}$.
+site, as are the support algebras and the index of Sections~\ref{sec:qca_support_factors} and
+\ref{sec:qca_gnvw_index}. They therefore hold for $\mathcal A(d)$, with the alphabets $\{0,\dots,d(y)-1\}$.
 
 \begin{definition}[Homogeneous-to-site-dependent chain isomorphism]
     \label{def:qca_site_dependent_homogeneous_equiv}
@@ -324,39 +272,41 @@ chain $\mathcal A(d)$ with $X(y)=\{0,\dots,d(y)-1\}$.
     homogeneous chain by the canonical isomorphism of
     Definition~\ref{def:qca_site_dependent_homogeneous_equiv} produces a
     nearest-neighbour star-automorphism $\tilde\omega$ of the constant-profile
-    site-dependent chain whose general GNVW index coincides identically with
-    the homogeneous index:
-    \begin{align}
-        \operatorname{ind}(\tilde\omega) & =\operatorname{ind}(\omega).
-        \label{eq:qca_sd_homogeneous_recovery}
-    \end{align}
+    site-dependent chain with the same index,
+    $\operatorname{ind}(\tilde\omega)=\operatorname{ind}(\omega)$.
 \end{theorem}
 \begin{proof}\leanok
-    The canonical isomorphism intertwines every finite-region embedding, so it
-    transports finite-range propagation and identifies the ordered bipartite
-    image of $\mathcal A_{E_0}$ and its left support algebra up to matrix
-    reindexing. By Lemma~\ref{thm:qca_gnvw_index_dimtransfer}, the two
-    indices therefore coincide.
+    The canonical isomorphism intertwines the finite-region embeddings, so it transports propagation and the left support
+    algebra of the image of $\mathcal A_{E_0}$. Apply Lemma~\ref{thm:qca_gnvw_index_dimtransfer}.
 \end{proof}
 
 \begin{definition}[Heterogeneous split-register QCA and alternating profile]
     \label{def:qca_site_dependent_split_register}
     \lean{SiteDependentChain.splitDim,
+        SiteDependentChain.registerEquiv,
+        SiteDependentChain.registerEquiv_range,
         SiteDependentChain.splitRegisterQCA,
         SiteDependentChain.alternatingProfile}
     \leanok
-    \uses{def:qca_site_dependent_quasi_local}
+    \uses{def:qca_site_dependent_quasi_local,lem:qca_equiv_of_fibers}
     For positive integers $p,q\ge 1$ and any site-dependent stationary profile
-    $c\colon\mathbb Z\to\mathbb N_{>0}$, define the heterogeneous dimension
-    profile
-    \begin{align}
-        d(y) & =p\,c(y)\,q
-        \label{eq:qca_sd_split_dim}
-    \end{align}
-    and the split-register star-automorphism $\alpha_{p,q,c}$ of
-    $\mathcal A(d)$ that shifts the $p$-dimensional register one site left,
-    fixes the $c(y)$-dimensional register in place, and shifts the
-    $q$-dimensional register one site right. The alternating stationary profile
+    $c\colon\mathbb Z\to\mathbb N_{>0}$, let $d(y)=p\,c(y)\,q$.
+    Cell $y$ consists of three registers $(y,0),(y,1),(y,2)$ of dimensions
+    $p,c(y),q$. Let $\sigma$ be a permutation of the set of all registers which
+    preserves their dimensions. Placing every register at its image under
+    $\sigma$ gives, by Lemma~\ref{lem:qca_equiv_of_fibers}, a star-algebra
+    isomorphism $\Theta_\sigma$ of $\mathcal A(d)$ onto the quasi-local algebra
+    whose sites are the registers. It maps the observables of a finite region
+    $\Lambda$ onto those of $\sigma(\Lambda\times\{0,1,2\})$. For
+    $\sigma(y,k)=(y+k-1,k)$ let $\alpha_{p,q,c}=\Theta_{\mathrm{id}}^{-1}\Theta_\sigma$, the
+    split-register star-automorphism of $\mathcal A(d)$ that moves the registers as shown:
+    \begin{tnmath}
+        \[ \tn[gap=2.6, rowgap=.3]{ : region, gray \on (x,1)..(x,3) \for x=1..4 \\ : point, orange \at (x,3) \for x=1..4 \\ : point, gray \at (x,2) \for x=1..4 \\ : point, blue \at (x,1) \for x=1..4 \\
+            \wire (x+1,3), (x,3) : orange, -> \for x=1..3 \\ \wire (x,1), (x+1,1) : blue, -> \for x=1..3 \\
+            y-1 : note, below \on (1,1) \\ y : note, below \on (2,1) \\ y+1 : note, below \on (3,1) \\ y+2 : note, below \on (4,1) \\
+            p : note, left \on (1,3) \\ c : note, left \on (1,2) \\ q : note, left \on (1,1) } \]
+    \end{tnmath}
+    The alternating stationary profile
     $c_{\mathrm{alt}}(y)=1$ for even $y$ and $c_{\mathrm{alt}}(y)=2$ for odd
     $y$ supplies a concrete non-homogeneous chain.
 \end{definition}
@@ -371,35 +321,30 @@ chain $\mathcal A(d)$ with $X(y)=\{0,\dots,d(y)-1\}$.
     For all $p,q\ge 1$ and every $c\colon\mathbb Z\to\mathbb N_{>0}$, the
     split-register automorphism $\alpha_{p,q,c}$ propagates within
     $\{-1,0,1\}$ and satisfies
-    \begin{align}
-        \operatorname{ind}(\alpha_{p,q,c}) & =\frac{p}{q}\in\mathbb Q_{>0}.
-        \label{eq:qca_sd_split_register_index}
-    \end{align}
+    $\operatorname{ind}(\alpha_{p,q,c})=p/q\in\mathbb Q_{>0}$.
     In particular, for $p=3$, $q=2$, and $c=c_{\mathrm{alt}}$, the chain has
     non-constant site dimensions $d(2x)=6$ and $d(2x+1)=12$, and
     $\operatorname{ind}(\alpha_{3,2,c_{\mathrm{alt}}})=3/2$.
 \end{theorem}
 \begin{proof}\leanok
-    Each subcell moves by at most one lattice site, so $\alpha_{p,q,c}$
-    propagates within $\{-1,0,1\}$. On the even pair $E_0=\{0,1\}$, the image
-    subcells falling inside $L_0=\{-1,0\}$ are precisely the two $p$-registers
-    at sites $-1$ and $0$ together with the stationary $c(0)$-register at site
-    $0$, of total Hilbert-space dimension $p^2 c(0)$. Reindexing $L_0$ and
-    $P_0$ into active and spectator subcells identifies $\mathcal R_0$ with the
-    full matrix algebra on those active left subcells, so $r(0)=p^2 c(0)$ and
-    Lemma~\ref{thm:qca_gnvw_index_dimtransfer} yields
+    The automorphism moves each register by at most one site, and those of $E_0=\{0,1\}$ to $S_L\sqcup S_R$:
+    \begin{tnmath}
+        \[ \tn[gap=2.6, rowgap=.3]{ S_L : region, orange, label=left \on (1,3)..(2,3), (2,2) \\ S_R : region, blue, label=right \on (3,1)..(4,1), (3,2) \\
+            : point, orange \at (x,3) \for x=1..4 \\ : point, gray \at (x,2) \for x=1..4 \\ : point, blue \at (x,1) \for x=1..4 \\
+            -1 : note, below \on (1,1) \\ 0 : note, below \on (2,1) \\ 1 : note, below \on (3,1) \\ 2 : note, below \on (4,1) \\
+            p : note, left \on (1,3) \\ c : note, left \on (1,2) \\ q : note, left \on (1,1) } \]
+    \end{tnmath}
+    As $S_L$ lies in $L_0=\{-1,0\}$, $\mathcal R_0$ is the full matrix algebra of $S_L$, so $r(0)=p^2c(0)$ and, by
+    Lemma~\ref{thm:qca_gnvw_index_dimtransfer},
     $\operatorname{ind}(\alpha_{p,q,c})=r(0)/d(0)=(p^2 c(0))/(p c(0) q)=p/q$.
-    Specializing to $p=3$, $q=2$, and $c_{\mathrm{alt}}$ gives the explicit
-    heterogeneous $3/2$ example.
 \end{proof}
 
 \subsection{Arbitrary regrouping invariance and multi-blocking uniqueness}
 \label{sec:qca_regrouping_invariance}
 
-We now prove that the site-dependent GNVW index is invariant under arbitrary
-strictly increasing cell regroupings \cite[Section~7.2]{Gross2012IndexTheory},
-and deduce uniform blocking invariance and uniqueness across all
-nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
+The index is invariant under arbitrary
+strictly increasing cell regroupings \cite[Section~7.2]{Gross2012IndexTheory}. So
+all nearest-neighbour blockings of a homogeneous finite-propagation QCA have the same index
 \cite[Appendix]{Cirac2017MPU}.
 
 \begin{definition}[Arbitrary cell regrouping and one-site shift]
@@ -411,30 +356,24 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
         SiteDependentChain.regroupAut,
         SiteDependentChain.shiftOne}
     \leanok
-    \uses{def:qca_site_dependent_quasi_local}
+    \uses{def:qca_site_dependent_quasi_local,lem:qca_equiv_of_fibers}
     Let $d\colon\mathbb Z\to\mathbb N_{>0}$ be a site-dependent dimension
     profile and let $f\colon\mathbb Z\to\mathbb Z$ be strictly increasing.
     Define the regrouped cells, finite-region expansion, and supercell
     dimensions by
-    \begin{align}
+    \begin{align*}
         C_n(f)
          & =[f(n),f(n+1))\cap\mathbb Z,   &
         \mathcal E_f(\Lambda)
          & =\bigcup_{n\in\Lambda} C_n(f), &
         D_f(n)
          & =\prod_{y\in C_n(f)} d(y).
-        \label{eq:qca_regroup_cells}
-    \end{align}
-    Reindexing site configurations on each finite region $\Lambda\subset\mathbb Z$
-    and extending by continuity from the algebraic local limit yields the
-    canonical star-algebra isomorphism
+    \end{align*}
+    Lemma~\ref{lem:qca_equiv_of_fibers}, applied to the map which sends a site to
+    its cell, yields the canonical star-algebra isomorphism
     $\Phi_f\colon\mathcal A(D_f)\xrightarrow{\sim}\mathcal A(d)$. For any
     star-automorphism $\omega$ of $\mathcal A(d)$, its regrouped conjugate is
-    \begin{align}
-        \omega_f
-         & =\Phi_f^{-1}\circ\omega\circ\Phi_f.
-        \label{eq:qca_regroup_aut}
-    \end{align}
+    $\omega_f=\Phi_f^{-1}\circ\omega\circ\Phi_f$.
     Write $f_1(n)=n+1$ for the one-site integer shift.
 \end{definition}
 
@@ -457,12 +396,9 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     The one-site integer shift $f_1(n)=n+1$ is strictly increasing.
 \end{lemma}
 \begin{proof}\leanok
-    By construction, $\Phi_f$ extends the finite-region configuration
-    reindexing isomorphism $\mathcal A_\Lambda(D_f)\xrightarrow{\sim}
-        \mathcal A_{\mathcal E_f(\Lambda)}(d)$ on every finite region
-    $\Lambda\subset\mathbb Z$, which yields
-    (\ref{eq:qca_regroup_equiv_range}). Strict monotonicity of $f_1$ is
-    immediate from $m<n\implies m+1<n+1$.
+    \uses{lem:qca_equiv_of_fibers}
+    By construction, $\Phi_f$ extends the reindexing isomorphisms $\mathcal A_\Lambda(D_f)\xrightarrow{\sim}
+        \mathcal A_{\mathcal E_f(\Lambda)}(d)$ of the finite regions. And $m<n$ implies $m+1<n+1$.
 \end{proof}
 
 \begin{lemma}[Preservation of nearest-neighbour propagation under regrouping]
@@ -475,17 +411,9 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_regrouping_range_and_shift}
-    Since $f$ is strictly increasing, every cell $C_n(f)$ contains at least one
-    integer site, so stepping by at most one site from any $y\in C_n(f)$ lands
-    in $C_{n-1}(f)\cup C_n(f)\cup C_{n+1}(f)$. Hence
-    \begin{align}
-        \mathcal E_f(\Lambda)+\{-1,0,1\}
-         & \subseteq\mathcal E_f\bigl(\Lambda+\{-1,0,1\}\bigr)
-        \label{eq:qca_regroup_sumset_subset}
-    \end{align}
-    for every finite $\Lambda\subset\mathbb Z$. Transporting the propagation
-    inclusion of $\omega$ on $\mathcal E_f(\Lambda)$ through
-    (\ref{eq:qca_regroup_equiv_range}) gives the result.
+    Every cell $C_n(f)$ contains a site, so one step from it ends in $C_{n-1}(f)\cup C_n(f)\cup C_{n+1}(f)$. Hence
+    $\mathcal E_f(\Lambda)+\{-1,0,1\}\subseteq\mathcal E_f\bigl(\Lambda+\{-1,0,1\}\bigr)$ for finite
+    $\Lambda\subset\mathbb Z$; transport by (\ref{eq:qca_regroup_equiv_range}).
 \end{proof}
 
 \begin{lemma}[One-site shift invariance of the GNVW index]
@@ -495,48 +423,32 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \uses{def:qca_regrouping,def:qca_propagates_within,
         def:qca_gnvw_index}
     For every nearest-neighbour star-automorphism $\omega$ of $\mathcal A(d)$,
-    the one-site shifted regrouping $\omega_{f_1}$ has the same GNVW index:
-    \begin{align}
-        \operatorname{ind}(\omega_{f_1})
-         & =\operatorname{ind}(\omega).
-        \label{eq:qca_shift_one_invariance}
-    \end{align}
+    the one-site shifted regrouping $\omega_{f_1}$ has the same GNVW index,
+    $\operatorname{ind}(\omega_{f_1})=\operatorname{ind}(\omega)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
         lem:qca_image_pair_adjacent_generation,
         lem:qca_physical_pair_adjacent_generation,
         thm:qca_gnvw_index_dimtransfer}
-    Let $\widehat{\mathcal R}_y\subset\mathcal A(d)$ be the embedded support
-    algebras of $\omega$ of matrix sizes $r(y)$, and let
-    $\widehat{\mathcal S}_y\subset\mathcal A(D_{f_1})$ be those of
-    $\omega_{f_1}$ of matrix sizes $s(y)$. Combining the adjacent-generation
-    identities (\ref{eq:qca_image_pair_adjacent_generation}) and
-    (\ref{eq:qca_physical_pair_adjacent_generation}) for $\omega$ on
-    $[0,4)=\{0,1\}\cup\{2,3\}$ with those for $\omega_{f_1}$ pushed forward by
-    $\Phi_{f_1}$ on $\{1,2\}\cup\{3,4\}$ and nearest-neighbour localization of
-    site $2$ into $\{1,2,3\}$ yields the five-site telescoping equality
+    Let $\widehat{\mathcal R}_y$ and $\widehat{\mathcal S}_y$, of matrix sizes $r(y)$ and $s(y)$, be the embedded support
+    algebras of $\omega$ and $\omega_{f_1}$. The generation identities (\ref{eq:qca_image_pair_adjacent_generation}) and
+    (\ref{eq:qca_physical_pair_adjacent_generation}) for $\omega$ on $\{0,1\}\cup\{2,3\}$ and, pushed forward by
+    $\Phi_{f_1}$, for $\omega_{f_1}$ on $\{1,2\}\cup\{3,4\}$, with the propagation of site $2$ into $\{1,2,3\}$, give
     \begin{align}
         \omega\bigl(\mathcal A_{[0,5)}(d)\bigr)
          & =\widehat{\mathcal R}_0\vee\mathcal A_{[1,4)}(d)\vee
         \Phi_{f_1}\bigl(\widehat{\mathcal S}_3\bigr).
         \label{eq:qca_five_site_telescoping}
     \end{align}
-    The three subalgebras on the right-hand side of
-    (\ref{eq:qca_five_site_telescoping}) lie in the pairwise disjoint local
-    algebras on $[-1,1)$, $[1,4)$, and $[4,6)$, respectively, so they commute
-    pairwise and form a full matrix factor of size $r(0)\,M\,s(3)$ with
-    $M=d(1)d(2)d(3)>0$. On the left-hand side, $\omega(\mathcal A_{[0,5)}(d))$
-    is isomorphic to a full matrix algebra of size
-    $\prod_{y=0}^4 d(y)=d(0)\,M\,d(4)$. Cancelling the positive integer $M$
-    gives
-    \begin{align}
-        r(0)\,s(3)
-         & =d(0)\,d(4).
-        \label{eq:qca_shift_one_dim_cancel}
-    \end{align}
-    Since $D_{f_1}(3)=d(4)$, Lemma~\ref{thm:qca_gnvw_index_dimtransfer}
-    gives
+    The factors lie on disjoint intervals,
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ {-1} : label=below \at (1,1) \\ {0} : label=below \at (2,1) \\ 1 : label=below \at (3,1) \\ 2 : label=below \at (4,1) \\ 3 : label=below \at (5,1) \\ 4 : label=below \at (6,1) \\ 5 : label=below \at (7,1) \\
+            \wire (1,1), (7,1) \\ "$\widehat{\mathcal R}_0$" : brace, above, orange \on (1,1)..(2,1) \\ "$\mathcal A_{[1,4)}(d)$" : brace, above, gray \on (3,1)..(5,1) \\
+            "$\Phi_{f_1}(\widehat{\mathcal S}_3)$" : brace, above, blue \on (6,1)..(7,1) \\ "$\mathcal A_{[0,5)}(d)$" : brace, below \on (2,1)..(6,1) } \]
+    \end{tnmath}
+    so $r(0)\,M\,s(3)=d(0)\,M\,d(4)$ with $M=d(1)d(2)d(3)$. As $D_{f_1}(3)=d(4)$,
+    Lemma~\ref{thm:qca_gnvw_index_dimtransfer} gives
     $\operatorname{ind}(\omega_{f_1})=D_{f_1}(3)/s(3)=d(4)/s(3)=r(0)/d(0)=\operatorname{ind}(\omega)$.
 \end{proof}
 
@@ -548,57 +460,37 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
         def:qca_gnvw_index}
     Let $g\colon\mathbb Z\to\mathbb Z$ be strictly increasing with
     $g(n)+4\le g(n+1)$ for all $n\in\mathbb Z$ and with $g(0)$ and $g(2)$ both
-    even. Then
-    \begin{align}
-        \operatorname{ind}(\omega_g)
-         & =\operatorname{ind}(\omega).
-        \label{eq:qca_wide_cell_invariance}
-    \end{align}
+    even. Then $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
         lem:qca_image_pair_adjacent_generation,
         lem:qca_physical_pair_adjacent_generation,
         thm:qca_gnvw_index_dimtransfer}
-    Write $g(0)=2k$, $b=g(1)$, and $g(2)=2m$ with $k+1<m$. Induction using the
-    adjacent-generation identities (\ref{eq:qca_image_pair_adjacent_generation})
-    and (\ref{eq:qca_physical_pair_adjacent_generation}) gives
-    the even-interval telescoping formula
+    Let $g(0)=2k$, $b=g(1)$ and $g(2)=2m$, so $k+1<m$. By induction with (\ref{eq:qca_image_pair_adjacent_generation})
+    and (\ref{eq:qca_physical_pair_adjacent_generation}),
     \begin{align}
         \omega\bigl(\mathcal A_{[2k,2m)}(d)\bigr)
-         & =\widehat{\mathcal R}_{2k}\vee\mathcal A_{[2k+1,2m-1)}(d)
-        \vee\widehat{\mathcal R}_{2m-1}.
+         & =\underbrace{\widehat{\mathcal R}_{2k}\vee\mathcal A_{[2k+1,b)}(d)}_{F_{\mathrm L}}\vee
+        \underbrace{\mathcal A_{[b,2m-1)}(d)
+        \vee\widehat{\mathcal R}_{2m-1}}_{F_{\mathrm R}}.
         \label{eq:qca_even_interval_telescoping}
     \end{align}
-    Splitting $\mathcal A_{[2k+1,2m-1)}(d)=\mathcal A_{[2k+1,b)}(d)\vee
-        \mathcal A_{[b,2m-1)}(d)$ expresses (\ref{eq:qca_even_interval_telescoping})
-    as $F_{\mathrm L}\vee F_{\mathrm R}$, where
-    \begin{align}
-        F_{\mathrm L}
-         & =\widehat{\mathcal R}_{2k}\vee\mathcal A_{[2k+1,b)}(d),   &
-        F_{\mathrm R}
-         & =\mathcal A_{[b,2m-1)}(d)\vee\widehat{\mathcal R}_{2m-1}.
-        \label{eq:qca_wide_cell_split}
-    \end{align}
-    Because every cell of $g$ has length at least $4$, we have
-    $F_{\mathrm L}\subseteq\mathcal A_{[g(-1),g(1))}(d)
-        =\Phi_g(\mathcal A_{L_0}(D_g))$ and
-    $F_{\mathrm R}\subseteq\mathcal A_{[g(1),g(3))}(d)
-        =\Phi_g(\mathcal A_{P_0}(D_g))$. Pulling back along $\Phi_g^{-1}$ splits
-    $\omega_g(\mathcal A_{E_0}(D_g))$ across the left and right pairs $L_0$ and
-    $P_0$, identifying the even support algebra of $\omega_g$ at cut $0$ with
-    $\Phi_g^{-1}(F_{\mathrm L})$. The two factors in $F_{\mathrm L}$ have
-    disjoint supports $[2k-1,2k+1)$ and $[2k+1,b)$, so $F_{\mathrm L}$ is a full
-    matrix algebra of size $r(2k)\,M_0$ where
-    $M_0=\prod_{y=2k+1}^{b-1} d(y)>0$. Since $D_g(0)=d(2k)\,M_0$,
-    Lemma~\ref{thm:qca_gnvw_index_dimtransfer} yields
-    \begin{align}
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ : point \at (x,1) \for x=1..10 \\ \wire (1,1), (10,1) \\ 2k : note, below \on (2,1) \\ b : note, below \on (6,1) \\ 2m : note, below \on (10,1) \\
+            "$\widehat{\mathcal R}_{2k}$" : brace, above, orange \on (1,1)..(2,1) \\ "$\mathcal A_{[2k+1,b)}(d)$" : brace, above, orange \on (3,1)..(5,1) \\
+            "$\mathcal A_{[b,2m-1)}(d)$" : brace, above, blue \on (6,1)..(8,1) \\ "$\widehat{\mathcal R}_{2m-1}$" : brace, above, blue \on (9,1)..(10,1) } \]
+    \end{tnmath}
+    As every cell of $g$ has length at least $4$, $F_{\mathrm L}\subseteq\Phi_g(\mathcal A_{L_0}(D_g))$ and
+    $F_{\mathrm R}\subseteq\Phi_g(\mathcal A_{P_0}(D_g))$, so $\omega_g$ has the even support algebra
+    $\Phi_g^{-1}(F_{\mathrm L})$ at cut $0$, of size $r(2k)\,M_0$ with $M_0=\prod_{y=2k+1}^{b-1} d(y)$. As
+    $D_g(0)=d(2k)\,M_0$, Lemma~\ref{thm:qca_gnvw_index_dimtransfer} yields
+    \[
         \operatorname{ind}(\omega_g)
-         & =\frac{r(2k)\,M_0}{d(2k)\,M_0}
+        =\frac{r(2k)\,M_0}{d(2k)\,M_0}
         =\frac{r(2k)}{d(2k)}
         =\operatorname{ind}(\omega).
-        \label{eq:qca_wide_cell_cancel}
-    \end{align}
+    \]
 \end{proof}
 
 \begin{theorem}[Arbitrary regrouping invariance of the GNVW index]
@@ -611,30 +503,17 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     $d\colon\mathbb Z\to\mathbb N_{>0}$, every nearest-neighbour
     star-automorphism $\omega$ of $\mathcal A(d)$, and every strictly
     increasing map $f\colon\mathbb Z\to\mathbb Z$,
-    \begin{align}
-        \operatorname{ind}(\omega_f)
-         & =\operatorname{ind}(\omega).
-        \label{eq:qca_regrouping_invariance}
-    \end{align}
+    $\operatorname{ind}(\omega_f)=\operatorname{ind}(\omega)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
         lem:qca_shift_one_invariance,lem:qca_wide_cell_regrouping}
-    Consider the three values $f(0)$, $f(8)$, and $f(16)$. By the pigeonhole
-    principle, at least two share the same parity, so there exists a pair
-    $(s,t)\in\{(1,0),(1,2),(2,0)\}$ such that
-    $f(4t)\equiv f(4(2s+t))\pmod 2$. Set $p(n)=4(sn+t)$ and $g=f\circ p$.
-    Both $p$ and $g$ are strictly increasing with every cell of length at least
-    $4$, $p(0)$ and $p(2)$ are even, and $g(0)\equiv g(2)\pmod 2$. Applying
-    Lemma~\ref{lem:qca_wide_cell_regrouping} to $p$ on $\omega_f$ gives
-    $\operatorname{ind}(\omega_f)=\operatorname{ind}((\omega_f)_p)$. Since
-    $\Phi_{f\circ p}^{-1}\circ\Phi_f\circ\Phi_p$ preserves every finite-region
-    algebra and intertwines $(\omega_f)_p$ with $\omega_g$, we have
-    $\operatorname{ind}((\omega_f)_p)=\operatorname{ind}(\omega_g)$. Finally, if
-    $g(0)$ and $g(2)$ are both even, Lemma~\ref{lem:qca_wide_cell_regrouping}
-    directly yields $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega)$; if
-    both are odd, factoring $g=f_1\circ(g-1)$ reduces to the even case on
-    $\omega_{f_1}$ and Lemma~\ref{lem:qca_shift_one_invariance} concludes
+    Two of $f(0)$, $f(8)$, $f(16)$ have the same parity, so $f(4t)\equiv f(4(2s+t))\pmod 2$ for some
+    $(s,t)\in\{(1,0),(1,2),(2,0)\}$. Put $p(n)=4(sn+t)$ and $g=f\circ p$, with cells of length at least $4$.
+    Lemma~\ref{lem:qca_wide_cell_regrouping} gives
+    $\operatorname{ind}(\omega_f)=\operatorname{ind}((\omega_f)_p)=\operatorname{ind}(\omega_g)$ and, if $g(0)$, $g(2)$ are
+    even, $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega)$. If they are odd, $g=f_1\circ(g-1)$, and the even case for
+    $g-1$ on $\omega_{f_1}$ and Lemma~\ref{lem:qca_shift_one_invariance} give
     $\operatorname{ind}(\omega_g)=\operatorname{ind}(\omega_{f_1})=\operatorname{ind}(\omega)$.
 \end{proof}
 
@@ -646,20 +525,15 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \uses{def:qca_blocked_neighborhood,def:qca_blocked_automorphism}
     Let $R\ge 0$ and $L\ge 1$ satisfy $R\le L$. Then the carry-aware $L$-blocked
     neighborhood of $[-R,R]\cap\mathbb Z$ satisfies
-    \begin{align}
-        \mathcal N^{[L]}_{[-R,R]}
-         & \subseteq\{-1,0,1\}.
-        \label{eq:qca_blocked_symmetric_radius}
-    \end{align}
+    $\mathcal N^{[L]}_{[-R,R]}\subseteq\{-1,0,1\}$.
     In particular, uniform $L$-blocking of any nearest-neighbour homogeneous
     automorphism $\omega$ remains nearest-neighbour for every $L\ge 1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_propagates_within_blocked}
     Every carry $b$ in the blocked neighborhood satisfies
-    $bL=r+n-s$ for some $0\le r,s<L$ and $-R\le n\le R$. Since $R\le L$, this
-    forces $-2L<bL<2L$, hence $b\in\{-1,0,1\}$. Taking $R=1$ yields
-    nearest-neighbour propagation for every $L\ge 1$.
+    $bL=r+n-s$ for some $0\le r,s<L$ and $-R\le n\le R$. Since $R\le L$,
+    $-2L<bL<2L$, hence $b\in\{-1,0,1\}$. For the last assertion take $R=1$.
 \end{proof}
 
 \begin{corollary}[Uniform blocking invariance and multi-blocking uniqueness]
@@ -698,33 +572,19 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
         thm:qca_site_dependent_homogeneous_specialization,
         lem:qca_blocked_nearest_neighbor,
         thm:qca_finite_propagation_exists_blocked_nearest_neighbor}
-    Via the canonical homogeneous-to-site-dependent isomorphism of
-    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, uniform
-    $L$-blocking $\omega^{[L]}$ is conjugate by a finite-region-preserving
-    isomorphism to the linear regrouping $\tilde\omega_{n\mapsto Ln}$ of the
-    constant-profile chain $d(y)\equiv|\alpha|$. Thus
-    (\ref{eq:qca_uniform_blocking_invariance}) follows directly from
-    Theorem~\ref{thm:qca_regrouping_invariance}. Given any two nearest-neighbour
-    block lengths $k_1,k_2\ge 1$, applying
-    Theorem~\ref{thm:qca_regrouping_invariance} once more compares both
-    $\tilde\omega_{n\mapsto k_1 n}$ and $\tilde\omega_{n\mapsto k_2 n}$ to
-    their common refinement $\tilde\omega_{n\mapsto k_1 k_2 n}$, establishing
-    (\ref{eq:qca_multi_blocking_uniqueness}). Finally, any finite-propagation
-    $\omega$ admits at least one nearest-neighbour blocking length by
-    Lemma~\ref{thm:qca_finite_propagation_exists_blocked_nearest_neighbor}, and
-    (\ref{eq:qca_multi_blocking_uniqueness}) guarantees uniqueness of the
-    resulting positive rational index.
+    By Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, an isomorphism that preserves finite regions
+    conjugates $\omega^{[L]}$ to the regrouping $\tilde\omega_{n\mapsto Ln}$ of the chain $d(y)\equiv|\alpha|$, so
+    Theorem~\ref{thm:qca_regrouping_invariance} gives (\ref{eq:qca_uniform_blocking_invariance}). Compare $k_1,k_2$
+    through $\tilde\omega_{n\mapsto k_1 k_2 n}$. For~(3) use
+    Lemma~\ref{thm:qca_finite_propagation_exists_blocked_nearest_neighbor}.
 \end{proof}
 
 \subsection{Group homomorphism and tensor-product multiplicativity}
 \label{sec:qca_gnvw_group_hom}
 
-We now extract the canonical positive-rational GNVW index for arbitrary
-finite-propagation automorphisms of a homogeneous spin chain and establish the
-structural laws of Gross--Nesme--Vogts--Werner (Theorem~6 and Section~7.2):
-composition multiplicativity, the identity and inverse laws, the resulting
-group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
-(tensor products) of independent chains.
+For finite-propagation automorphisms of a homogeneous spin chain, the index is multiplicative
+under composition and under stacking of independent chains (Gross--Nesme--Vogts--Werner,
+Theorem~6 and Section~7.2).
 
 \begin{definition}[Two-site pairing map]
     \label{def:qca_double_site_pairing}
@@ -733,12 +593,7 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \leanok
     \uses{def:qca_regrouping}
     The \emph{two-site pairing map} on $\mathbb Z$ is the strictly increasing
-    map
-    \begin{align}
-        f_2(n) & = 2n \qquad (n \in \mathbb Z),
-        \label{eq:qca_double_site_pairing}
-    \end{align}
-    whose regrouping cells are the adjacent pairs
+    map $f_2(n)=2n$. Its regrouping cells are the adjacent pairs
     $C_{f_2}(n)=\{2n,2n+1\}$ of site dimension
     $d_{f_2}(n)=d(2n)d(2n+1)$.
 \end{definition}
@@ -756,15 +611,14 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_regrouping_range_and_shift}
-    For any finite region $\Lambda\subset\mathbb Z$, applying $\omega_1$ and
+    Applying $\omega_1$ and
     then $\omega_2$ enlarges the expanded region $E_{f_2}(\Lambda)$ twice by
     $\{-1,0,1\}$. For every $z=y+a+b$ with $2n\le y<2n+2$ and
     $a,b\in\{-1,0,1\}$, the integer $m=\lfloor z/2\rfloor$ satisfies
     $m-n\in\{-1,0,1\}$ and $2m\le z<2m+2$, so
     $(E_{f_2}(\Lambda)+\{-1,0,1\})+\{-1,0,1\}\subseteq
-        E_{f_2}(\Lambda+\{-1,0,1\})$. Transporting this inclusion across the
-    regrouping isomorphism $\Phi_{f_2}$ yields nearest-neighbour propagation
-    for $(\omega_2\circ\omega_1)_{f_2}$.
+        E_{f_2}(\Lambda+\{-1,0,1\})$. Transport this inclusion through
+    $\Phi_{f_2}$.
 \end{proof}
 
 \begin{theorem}[Site-dependent composition multiplicativity under pairing]
@@ -775,11 +629,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         def:qca_gnvw_index}
     Let $\omega_1,\omega_2$ be nearest-neighbour star-automorphisms of the
     site-dependent quasi-local algebra $\mathcal A(d)$. Then
-    \begin{align}
-        \operatorname{ind}\bigl((\omega_2\circ\omega_1)_{f_2}\bigr)
-         & = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
-        \label{eq:qca_sd_composition_multiplicativity}
-    \end{align}
+    $\operatorname{ind}\bigl((\omega_2\circ\omega_1)_{f_2}\bigr)
+        =\operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qca_image_pair_adjacent_generation,
@@ -787,48 +638,28 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         lem:qca_support_factor_presentations,
         lem:qca_shift_one_invariance,
         thm:qca_gnvw_index_dimtransfer}
-    Let $\omega_2'=(\omega_2)_{f_1}$ be the unit-shifted regrouping of
-    $\omega_2$ with regrouping isomorphism $\Phi_1$. On the four-site block
-    $E_{f_2}(\{0,1\})=\{0,1\}\cup\{2,3\}$, adjacent support generation for
-    $\omega_1$ yields
-    \begin{align}
-        \omega_1\bigl(\mathcal A_{\{0,1,2,3\}}\bigr)
-         & = R_0 \vee \mathcal A_{\{1,2\}} \vee R_3,
-        \label{eq:qca_comp_step1}
-    \end{align}
-    where $R_0\subseteq\mathcal A_{\{-1,0\}}$ is the even support algebra of
-    $\omega_1$ at $0$ and $R_3\subseteq\mathcal A_{\{3,4\}}$ is the odd support
-    algebra of $\omega_1$ at $1$. Applying $\omega_2$ and using adjacent
-    support generation for $\omega_2'$ on $\{1,2\}=E_{f_1}(\{0,1\})$ splits
-    $\omega_2(\mathcal A_{\{1,2\}})=S_0\vee S_1$ into the images under $\Phi_1$
-    of the even and odd support algebras of $\omega_2'$ at $0$. Hence
-    \begin{align}
-        (\omega_2\circ\omega_1)\bigl(\mathcal A_{\{0,1,2,3\}}\bigr)
-         & = \bigl(\omega_2(R_0)\vee S_0\bigr)
-        \vee \bigl(S_1\vee\omega_2(R_3)\bigr),
-        \label{eq:qca_comp_step2}
-    \end{align}
-    with $\omega_2(R_0)\vee S_0\subseteq\mathcal A_{\{-2,-1,0,1\}}=
-        \mathcal A_{E_{f_2}(\{-1,0\})}$ and
-    $S_1\vee\omega_2(R_3)\subseteq\mathcal A_{\{2,3,4,5\}}=
-        \mathcal A_{E_{f_2}(\{1,2\})}$. Therefore the embedded even support algebra
-    of $(\omega_2\circ\omega_1)_{f_2}$ at $0$ equals
-    $\Phi_{f_2}^{-1}(\omega_2(R_0)\vee S_0)$. Because $R_0\subseteq
-        \mathcal A_{\{-1,0\}}$ and $\mathcal A_{\{1,2\}}$ live on disjoint regions,
-    $\omega_2(R_0)$ and $S_0\subseteq\omega_2(\mathcal A_{\{1,2\}})$ commute
-    elementwise. Since each is isomorphic to a full complex matrix algebra of
-    sizes $s_{\omega_1}(0)$ and $s_{\omega_2'}(0)$, their join is isomorphic to
-    $M_{s_{\omega_1}(0)s_{\omega_2'}(0)}(\mathbb C)$. Using
-    $d_{f_2}(0)=d(0)d(1)$, $d_{f_1}(0)=d(1)$, and shift invariance
-    $\operatorname{ind}(\omega_2')=\operatorname{ind}(\omega_2)$
-    (Lemma~\ref{lem:qca_shift_one_invariance}) yields
-    \begin{align}
+    Let $\omega_2'=(\omega_2)_{f_1}$. By adjacent generation,
+    $\omega_1(\mathcal A_{\{0,1,2,3\}})=R_0\vee\mathcal A_{\{1,2\}}\vee R_3$ and
+    $\omega_2(\mathcal A_{\{1,2\}})=S_0\vee S_1$, where $R_0$ and $S_0$ are the even support algebras of $\omega_1$ and
+    $\omega_2'$ at $0$. Hence
+    \begin{tnmath}
+        \begin{gather*}
+            (\omega_2\circ\omega_1)\bigl(\mathcal A_{\{0,1,2,3\}}\bigr) = \bigl(\omega_2(R_0)\vee S_0\bigr) \vee \bigl(S_1\vee\omega_2(R_3)\bigr), \\
+            \graph[gap=1.6]{ {-2} : label=below \at (1,1) \\ {-1} : label=below \at (2,1) \\ {0} : label=below \at (3,1) \\ 1 : label=below \at (4,1) \\ 2 : label=below \at (5,1) \\ 3 : label=below \at (6,1) \\ 4 : label=below \at (7,1) \\ 5 : label=below \at (8,1) \\
+                \wire (1,1), (8,1) \\ "$\omega_2(R_0)\vee S_0$" : brace, above, orange \on (1,1)..(4,1) \\ "$S_1\vee\omega_2(R_3)$" : brace, above, blue \on (5,1)..(8,1) \\
+                "$R_0$" : brace, below, orange \on (2,1)..(3,1) \\ "$\mathcal A_{\{1,2\}}$" : brace, below, gray \on (4,1)..(5,1) \\ "$R_3$" : brace, below, blue \on (6,1)..(7,1) }
+        \end{gather*}
+    \end{tnmath}
+    The parts lie on $E_{f_2}(\{-1,0\})$ and $E_{f_2}(\{1,2\})$, so $\omega_2(R_0)\vee S_0$ is the even support algebra of
+    $(\omega_2\circ\omega_1)_{f_2}$ at $0$. Its factors commute, since $R_0$ and $\mathcal A_{\{1,2\}}$ do, and it has size
+    $s_{\omega_1}(0)s_{\omega_2'}(0)$. With $d_{f_2}(0)=d(0)d(1)$, $d_{f_1}(0)=d(1)$ and
+    $\operatorname{ind}(\omega_2')=\operatorname{ind}(\omega_2)$ (Lemma~\ref{lem:qca_shift_one_invariance}),
+    \[
         \operatorname{ind}\bigl((\omega_2\circ\omega_1)_{f_2}\bigr)
-         & = \frac{s_{\omega_1}(0)\,s_{\omega_2'}(0)}{d(0)\,d(1)}
+        = \frac{s_{\omega_1}(0)\,s_{\omega_2'}(0)}{d(0)\,d(1)}
         = \frac{s_{\omega_1}(0)}{d(0)}\cdot\frac{s_{\omega_2'}(0)}{d_{f_1}(0)}
         = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
-        \label{eq:qca_comp_dim_cancel}
-    \end{align}
+    \]
 \end{proof}
 
 \begin{definition}[Canonical GNVW index of a finite-propagation automorphism]
@@ -871,11 +702,9 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
 \begin{proof}\leanok
     \uses{cor:qca_homogeneous_blocking_uniqueness,
         lem:qca_blocked_nearest_neighbor}
-    Items~(1) and~(2) restate the existence and uniqueness specification of
-    Corollary~\ref{cor:qca_homogeneous_blocking_uniqueness}(3). Item~(3)
-    follows by specializing~(1) to $k=1$ and applying uniform blocking
-    invariance (\ref{eq:qca_uniform_blocking_invariance}). Item~(4) follows
-    directly from the positivity of elements of $\mathbb Q_{>0}$.
+    Items~(1) and~(2) are the existence and uniqueness in
+    Corollary~\ref{cor:qca_homogeneous_blocking_uniqueness}(3). Item~(3) is~(1) for $k=1$ with (\ref{eq:qca_uniform_blocking_invariance}).
+    Item~(4) holds in $\mathbb Q_{>0}$.
 \end{proof}
 
 \begin{theorem}[Composition, identity, and inverse laws for the GNVW index]
@@ -915,32 +744,16 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         thm:qca_site_dependent_homogeneous_specialization,
         lem:qca_blocked_nearest_neighbor,
         lem:qca_canonical_gnvw_index_characterization}
-    For~(1), $0\in\{-1,0,1\}$ implies $\Lambda\subseteq\Lambda+\{-1,0,1\}$ for
-    every finite region $\Lambda$. For~(2), pick symmetric radii $R_1,R_2\ge 0$
-    for $\omega_1,\omega_2$ and set $B=\max(R_1,R_2)+1$. By
-    Lemma~\ref{lem:qca_blocked_nearest_neighbor}, both $\omega_1^{[B]}$ and
-    $\omega_2^{[B]}$ propagate within $\{-1,0,1\}$, and since
-    $\omega_2\circ\omega_1$ propagates within $[-2B,2B]$, the $2B$-blocked
-    automorphism $(\omega_2\circ\omega_1)^{[2B]}$ also propagates within
-    $\{-1,0,1\}$. Identifying the two-site pairing of the $B$-blocked chain
-    with the $2B$-blocked chain yields a finite-region-preserving isomorphism
-    between their constant-dimension site-dependent realizations with
-    $d_{f_2}(0)=(|\alpha|^B)^2=|\alpha|^{2B}$, intertwining the paired
-    composition with the site-dependent conjugate of
-    $(\omega_2\circ\omega_1)^{[2B]}$. Applying
-    Theorem~\ref{thm:qca_site_dependent_composition_multiplicativity},
-    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, and
-    Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(1) establishes
-    (\ref{eq:qca_gnvw_index_composition}). For~(3), specializing
-    (\ref{eq:qca_gnvw_index_composition}) to $\mathrm{id}\circ\mathrm{id}=
-        \mathrm{id}$ gives $\operatorname{ind}(\mathrm{id})^2=
-        \operatorname{ind}(\mathrm{id})$, and cancellation in $\mathbb Q_{>0}$
-    yields $\operatorname{ind}(\mathrm{id})=1$; the nearest-neighbour version
-    follows by Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(3).
-    Finally, applying (\ref{eq:qca_gnvw_index_composition}) to
-    $\omega^{-1}\circ\omega=\mathrm{id}$ yields
-    $\operatorname{ind}(\omega)\operatorname{ind}(\omega^{-1})=1$, proving
-    (\ref{eq:qca_gnvw_index_inverse}).
+    For~(1), $\Lambda\subseteq\Lambda+\{-1,0,1\}$. For~(2), let $B=\max(R_1,R_2)+1$ with symmetric radii $R_i$ of
+    $\omega_i$. By Lemma~\ref{lem:qca_blocked_nearest_neighbor}, $\omega_1^{[B]}$, $\omega_2^{[B]}$ and, since
+    $\omega_2\circ\omega_1$ propagates within $[-2B,2B]$, $(\omega_2\circ\omega_1)^{[2B]}$ propagate within
+    $\{-1,0,1\}$. Pairing the $B$-blocked chain gives the $2B$-blocked one, with
+    $d_{f_2}(0)=(|\alpha|^B)^2=|\alpha|^{2B}$; apply
+    Theorems~\ref{thm:qca_site_dependent_composition_multiplicativity}
+    and~\ref{thm:qca_site_dependent_homogeneous_specialization} and
+    Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(1). For~(3), take $\mathrm{id}\circ\mathrm{id}=\mathrm{id}$
+    in (\ref{eq:qca_gnvw_index_composition}), and Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(3); for~(4),
+    $\omega^{-1}\circ\omega=\mathrm{id}$.
 \end{proof}
 
 \begin{definition}[Subgroups and GNVW index group homomorphisms]
@@ -955,13 +768,12 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     $\mathcal A(\alpha)$ form subgroups $G_{\mathrm{fp}}(\alpha)$ and
     $G_{\mathrm{QCA}}(\alpha)$ of $\operatorname{Aut}(\mathcal A(\alpha))$.
     The canonical GNVW index defines group homomorphisms
-    \begin{align}
+    \[
         \operatorname{ind}
-         & : G_{\mathrm{fp}}(\alpha) \longrightarrow \mathbb Q_{>0},
-         & \operatorname{ind}\big|_{G_{\mathrm{QCA}}(\alpha)}
-         & : G_{\mathrm{QCA}}(\alpha) \longrightarrow \mathbb Q_{>0}.
-        \label{eq:qca_gnvw_index_homomorphisms}
-    \end{align}
+        : G_{\mathrm{fp}}(\alpha) \longrightarrow \mathbb Q_{>0},
+        \qquad \operatorname{ind}\big|_{G_{\mathrm{QCA}}(\alpha)}
+        : G_{\mathrm{QCA}}(\alpha) \longrightarrow \mathbb Q_{>0}.
+    \]
 \end{definition}
 
 \begin{lemma}[Pointwise evaluation of the GNVW index homomorphisms]
@@ -976,7 +788,39 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     index $\operatorname{ind}(\omega)$.
 \end{lemma}
 \begin{proof}\leanok
-    Both identities hold immediately by definition of the underlying maps.
+    By definition.
+\end{proof}
+
+\begin{definition}[Circuits of finite depth]
+    \label{def:qca_circuit_subgroup}
+    \lean{SpinChain.circuitSubgroup}
+    \leanok
+    A layer of gates is a star-automorphism of $\mathcal A(\alpha)$ that maps, for some length
+    $L\ge1$ and some position $a$, the observables of every interval $[Ln+a,L(n+1)+a)$, $n\in\mathbb Z$,
+    into themselves; on each of these matrix algebras it is the conjugation with a unitary gate. The
+    circuits of finite depth are the elements of the group generated by all layers, such as this one of
+    a layer with $L=2$ and a layer with $L=3$:
+    \begin{tnmath}
+        \[ \tn{ \cdots & v_{-1} : gate, yellow, wide=3 & & & v_0 : gate, yellow, wide=3 & & & v_1 : gate, yellow, wide=3 & & & \cdots \\ & | & u_{-1} : gate, green, wide=2 & & u_0 : gate, green, wide=2 & & u_1 : gate, green, wide=2 & & u_2 : gate, green, wide=2 & & } \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Circuits have the trivial index]
+    \label{thm:qca_circuit_index}
+    \lean{SpinChain.gnvwIndex_eq_one_of_mem_circuitSubgroup,
+        SpinChain.quasiLocalTranslation_one_notMem_circuitSubgroup,
+        SiteDependentChain.gnvwIndex_eq_one_of_propagatesWithin_zero}
+    \leanok
+    \uses{def:qca_circuit_subgroup,def:qca_gnvw_index_homomorphisms,
+        thm:qca_gnvw_index_composition_identity_inverse}
+    Every circuit of finite depth has finite propagation and the index $1$. In particular the
+    translation by one site is not a circuit of finite depth if $|\alpha|\ge2$
+    \cite[Theorem~6]{Gross2012IndexTheory}, \cite[Section~II]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    By multiplicativity and invariance under conjugation with a translation, take one layer with $a=0$. After blocking
+    $L$ sites it maps the observables of every site into themselves, so its index is $|X(0)|/|X(0)|=1$. The translation
+    has index $|\alpha|^{\pm1}$.
 \end{proof}
 
 \begin{definition}[Stacked-chain layer embeddings]
@@ -992,13 +836,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     $\alpha\times\beta$. These commute with local inclusions and are isometric
     on simple finite-dimensional $C^*$-algebras, hence extend uniquely to
     unital star-homomorphisms
-    \begin{align}
-        \iota_L
-         & : \mathcal A(\alpha) \longrightarrow \mathcal A(\alpha\times\beta),
-         & \iota_R
-         & : \mathcal A(\beta) \longrightarrow \mathcal A(\alpha\times\beta).
-        \label{eq:qca_stack_embeddings}
-    \end{align}
+    $\iota_L:\mathcal A(\alpha)\to\mathcal A(\alpha\times\beta)$ and
+    $\iota_R:\mathcal A(\beta)\to\mathcal A(\alpha\times\beta)$.
 \end{definition}
 
 \begin{lemma}[Injectivity and commutation of stacked-chain embeddings]
@@ -1018,15 +857,9 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Every unital star-homomorphism between finite-dimensional complex matrix
-    algebras is isometric, so the algebraic lifts of $A\mapsto A\otimes I$ and
-    $B\mapsto I\otimes B$ are isometries; by density of the algebraic local
-    subalgebra, $\iota_L$ and $\iota_R$ are isometries and therefore injective.
-    On local observables supported on $\Lambda$ and $\Gamma$, passing to
-    $\Lambda\cup\Gamma$ reduces (\ref{eq:qca_stack_commute}) to the Kronecker
-    identity $(A\otimes I)(I\otimes B)=A\otimes B=(I\otimes B)(A\otimes I)$,
-    and continuity of $\iota_L,\iota_R$ extends the relation to the full
-    quasi-local algebras.
+    Unital star-homomorphisms between matrix algebras are isometric, so $\iota_L$ and $\iota_R$ are isometric on the dense
+    local algebra. There (\ref{eq:qca_stack_commute}) is
+    $(A\otimes I)(I\otimes B)=A\otimes B=(I\otimes B)(A\otimes I)$; extend by continuity.
 \end{proof}
 
 \begin{definition}[Tensor-product automorphism on a stacked chain]
@@ -1080,17 +913,10 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
 \begin{proof}\leanok
     \uses{thm:qca_compatible_local_propagation,
         lem:qca_kronecker_embedding_supports}
-    For~(1), the local Kronecker factors generate the full local matrix algebra
-    on each finite region $\Lambda$, so two star-automorphisms agreeing on
-    $\iota_L$ and $\iota_R$ agree on all local observables and hence by
-    continuity on $\mathcal A(\alpha\times\beta)$. Item~(2) holds on local
-    observables by construction of the local Kronecker tensor map and extends
-    by continuity. For~(3), constructing the compatible local family on the
-    given common neighborhood $N$ yields an automorphism with the same layer
-    actions (\ref{eq:qca_tensor_layer_action}); by~(1) it equals
-    $\omega_1\otimes\omega_2$, and
-    Theorem~\ref{thm:qca_compatible_local_propagation} gives propagation within
-    $N$. Taking $N=N_1\cup N_2$ yields finite forward propagation.
+    (1) The layers generate every local algebra; use continuity. (2) holds on local observables by construction, hence
+    everywhere. (3) The compatible local family on $N$ yields an automorphism with the actions
+    (\ref{eq:qca_tensor_layer_action}), which is $\omega_1\otimes\omega_2$ by~(1); apply
+    Theorem~\ref{thm:qca_compatible_local_propagation}. In general take $N=N_1\cup N_2$.
 \end{proof}
 
 \begin{theorem}[Tensor-product multiplicativity of the GNVW index]
@@ -1100,13 +926,9 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \uses{def:qca_canonical_gnvw_index,lem:qca_tensor_automorphism_properties}
     Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
     $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
-    propagation. Then the GNVW index of the stacked-chain tensor product
-    satisfies
-    \begin{align}
-        \operatorname{ind}(\omega_1\otimes\omega_2)
-         & = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
-        \label{eq:qca_gnvw_index_tensor}
-    \end{align}
+    propagation. Then
+    $\operatorname{ind}(\omega_1\otimes\omega_2)
+        =\operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qca_canonical_gnvw_index_characterization,
@@ -1117,40 +939,27 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         lem:qca_support_factor_presentations,
         thm:qca_gnvw_index_dimtransfer,
         lem:qca_stacked_chain_embeddings_properties}
-    Choose symmetric radii $R_1,R_2\ge 0$ for $\omega_1,\omega_2$ and set
-    $B=\max(R_1,R_2)+1$. By
-    Lemma~\ref{lem:qca_tensor_automorphism_properties}(3) and
-    Lemma~\ref{lem:qca_blocked_nearest_neighbor}, the $B$-blocked automorphisms
-    $\omega_1^{[B]}$, $\omega_2^{[B]}$, and $(\omega_1\otimes\omega_2)^{[B]}$
-    all propagate within $\{-1,0,1\}$. Transporting $\iota_L$ and $\iota_R$
-    across the $B$-blocking isomorphisms and the homogeneous-to-site-dependent
-    identifications of
-    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization} produces
-    injective, elementwise commuting star-homomorphisms $j_L,j_R$ into the
-    site-dependent chain of site dimension $d_{12}(y)=|\alpha\times\beta|^B=
-        |\alpha|^B|\beta|^B=d_1(y)d_2(y)$ that intertwine the corresponding
-    nearest-neighbour automorphisms $\eta_1,\eta_2,\eta_{12}$ and satisfy
-    $\mathcal A_{\Lambda}(d_{12})=j_L(\mathcal A_{\Lambda}(d_1))\vee
-        j_R(\mathcal A_{\Lambda}(d_2))$ for every finite region $\Lambda$. On
-    $\{0,1\}$, adjacent support generation for $\eta_1$ and $\eta_2$ splits
-    \begin{align}
+    Let $B$ be larger than symmetric radii of $\omega_1$ and $\omega_2$. By
+    Lemmas~\ref{lem:qca_tensor_automorphism_properties}(3) and~\ref{lem:qca_blocked_nearest_neighbor}, $\omega_1^{[B]}$,
+    $\omega_2^{[B]}$ and $(\omega_1\otimes\omega_2)^{[B]}$ propagate within $\{-1,0,1\}$; let $\eta_1,\eta_2,\eta_{12}$ be
+    the corresponding nearest-neighbour automorphisms
+    (Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}). Blocking turns $\iota_L$, $\iota_R$ into injective
+    commuting $j_L,j_R$ into the chain of dimension $d_{12}(y)=|\alpha|^B|\beta|^B=d_1(y)d_2(y)$ that intertwine
+    $\eta_1,\eta_2,\eta_{12}$ and satisfy
+    $\mathcal A_{\Lambda}(d_{12})=j_L(\mathcal A_{\Lambda}(d_1))\vee j_R(\mathcal A_{\Lambda}(d_2))$. By adjacent
+    generation for $\eta_i$, with even and odd support algebras $R_i\cong M_{s_i(0)}(\mathbb C)$ and $L_i$ at $0$,
+    \[
         \eta_{12}\bigl(\mathcal A_{\{0,1\}}(d_{12})\bigr)
-         & = \bigl(j_L(R_1)\vee j_R(R_2)\bigr)
+        = \bigl(j_L(R_1)\vee j_R(R_2)\bigr)
         \vee \bigl(j_L(L_1)\vee j_R(L_2)\bigr),
-        \label{eq:qca_tensor_support_split}
-    \end{align}
-    identifying the embedded even support algebra of $\eta_{12}$ at $0$ with
-    the commuting join $j_L(R_1)\vee j_R(R_2)$. Since $R_1\cong
-        M_{s_1(0)}(\mathbb C)$ and $R_2\cong M_{s_2(0)}(\mathbb C)$, this join is
-    isomorphic to $M_{s_1(0)s_2(0)}(\mathbb C)$. By
-    Lemma~\ref{thm:qca_gnvw_index_dimtransfer},
-    Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, and
+    \]
+    so the even support algebra of $\eta_{12}$ at $0$ is the commuting join
+    $j_L(R_1)\vee j_R(R_2)\cong M_{s_1(0)s_2(0)}(\mathbb C)$. By Lemma~\ref{thm:qca_gnvw_index_dimtransfer} and
     Lemma~\ref{lem:qca_canonical_gnvw_index_characterization}(1),
-    \begin{align}
+    \[
         \operatorname{ind}(\omega_1\otimes\omega_2)
-         & = \frac{s_1(0)\,s_2(0)}{d_{12}(0)}
+        = \frac{s_1(0)\,s_2(0)}{d_{12}(0)}
         = \frac{s_1(0)}{d_1(0)}\cdot\frac{s_2(0)}{d_2(0)}
         = \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2).
-        \label{eq:qca_tensor_dim_cancel}
-    \end{align}
+    \]
 \end{proof}

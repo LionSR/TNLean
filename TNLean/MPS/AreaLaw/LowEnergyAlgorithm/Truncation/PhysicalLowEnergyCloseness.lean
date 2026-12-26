@@ -8,8 +8,9 @@ module
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 
 /-!
@@ -25,9 +26,8 @@ smallness condition is supplied. The low-density bootstrap is separate.
 
 It also contains the following results.
 
-* `TNLean.MPS.AreaLaw.exists_five_region_dg_cluster_parameters`,
-  `TNLean.MPS.AreaLaw.exists_five_region_physical_scaled_low_cluster`: the low spectral cluster
-  after three-bulk truncation.
+* `TNLean.MPS.AreaLaw.exists_five_region_dg_cluster_parameters`: the low spectral cluster after
+  three-bulk truncation, at one universal choice of scale.
 -/
 
 @[expose] public section
@@ -56,66 +56,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-/-- An actual three-bulk clipping has an accuracy-scaled low cluster. The
-regional minima, clipped operator, spectral basis and restricted residuals
-are derived from the original nearest-neighbour terms. Only the displayed
-scalar tail condition is assumed in this intermediate lemma; the universal
-accuracy parameter choice discharges it in the long-middle theorem.
-Auxiliary to ALVV, arXiv:1602.08828v2, `lem:hard-trunc`, lines 955–968,
-and `t:ais`, lines 1010–1024. No simple-ground-space assumption is made. -/
-theorem exists_five_region_physical_scaled_low_cluster
-    (L q a b ell : ℕ) (hq : 0 < q) (hell : 21 ≤ ell)
-    (hab : a + 2 * ell ≤ b + 1) (hbL : b + 2 * ell ≤ L)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (mu g xi tau : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
-    (htau : 0 < tau) (htau1 : tau ≤ 1)
-    (htail : (288 * Real.exp (11 / 8)) *
-      Real.exp (-((ell : ℝ) - g) / 8) ≤ xi)
-    (hxi : xi ≤ tau * g / 1000000) :
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    mu ∈ spectrum ℝ H →
-    (∀ r ∈ spectrum ℝ H, r = mu ∨ mu + g ≤ r) →
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let J : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y := ∑ i ∈ J, Φ.term i
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ),
-      let S := ∑ j, e j
-      let K : Finset (Fin 5) := {0, 2, 4}
-      let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-        (∑ j, ((if j ∈ K then
-          cfc (fun r : ℝ ↦ min r (e j + (ell : ℝ))) (A j) else A j) -
-            (e j : ℂ) • 1)) + Y
-      let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-      (∃ x : (Fin L → Fin q) → ℂ, star x ⬝ᵥ x = 1 ∧
-        (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-        ∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      E0 + S = mu ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧ ‖B‖ ≤ 7 * (ell : ℝ) ∧
-      ∃ (v : OrthonormalBasis (Fin L → Fin q) ℂ
-          (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
-        (∀ j, ι B (v j) = (lam j : ℂ) • v j) ∧
-        let T := Submodule.spectralSpanLE v lam (E0 + g / 10)
-        T = Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) ∧
-        (∀ tau : ℝ, E0 + g / 20 ≤ tau → tau ≤ E0 + 19 * g / 20 →
-          Submodule.spectralSpanLE v lam tau = T) ∧
-        Module.finrank ℂ T = Module.finrank ℂ G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) G T ∧
-        ∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j := by
-  have hellR : (21 : ℝ) ≤ ell := by exact_mod_cast hell
-  simpa only [show 3 * (ell : ℝ) + 4 * (ell : ℝ) = 7 * (ell : ℝ) by ring] using
-    exists_five_region_independent_scaled_low_cluster L q a b ell (ell : ℝ)
-      hq (by omega) hellR hab hbL Φ h0 h1 mu g xi tau
-      hg hg1 htau htau1 htail hxi
-
 /-- One universal scalar choice supplies the actual five-region low cluster,
 its full cutoff band, the count budget, and the squared Chebyshev tradeoff.
 The physical gap is normalized to `0 < g ≤ 1`; normalization of an arbitrary
@@ -131,83 +71,38 @@ theorem exists_five_region_dg_cluster_parameters :
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       21 ≤ ell ∧ 2 ≤ D ∧
       Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
-      ∀ (L a b : ℕ), a + 2 * ell ≤ b + 1 → b + 2 * ell ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q)
-        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
-      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-      let hH : H.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-      mu ∈ spectrum ℝ H →
-      (∀ r ∈ spectrum ℝ H, r = mu ∨ mu + g ≤ r) →
-      let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-      let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-        ∑ i ∈ Finset.univ.filter
-          (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-      let J : Finset (Fin (L - 1)) := Finset.univ.filter
-        (fun i ↦ i.val + 1 ∈
-          ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-      let Y := ∑ i ∈ J, Φ.term i
-      ∃ (e : Fin 5 → ℝ) (E0 : ℝ),
-        let S := ∑ j, e j
-        let K : Finset (Fin 5) := {0, 2, 4}
-        let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          (∑ j, ((if j ∈ K then
-            cfc (fun r : ℝ ↦ min r (e j + (ell : ℝ))) (Areg j) else Areg j) -
-              (e j : ℂ) • 1)) + Y
-        let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+      (∀ E0 : ℝ, 0 ≤ E0 → E0 ≤ 4 →
         let eta0 : ℝ := E0 + g / 10
         let eta1 : ℝ := E0 + 9 * g / 10
         let upper : ℝ := 7 * (ell : ℝ)
         let R : ℝ := upper - eta0
         let Delta : ℝ :=
           (2 * Real.exp (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / R))) ^ 2
-        (∃ x : (Fin L → Fin q) → ℂ, star x ⬝ᵥ x = 1 ∧
-          (∀ j, Areg j *ᵥ x = (e j : ℂ) • x) ∧
-          ∀ j, (Areg j - (e j : ℂ) • 1).PosSemidef) ∧
-        E0 + S = mu ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧ ‖B‖ ≤ upper ∧
         eta0 < eta1 ∧ eta1 ≤ upper ∧ 0 < R ∧ R ≤ 8 * (ell : ℝ) ∧
-        0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
-        ∃ (v : OrthonormalBasis (Fin L → Fin q) ℂ
-            (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
-          (∀ j, ι B (v j) = (lam j : ℂ) • v j) ∧
-          let T := Submodule.spectralSpanLE v lam eta0
-          T = Submodule.spectralSpanLE v lam eta1 ∧
-          (∀ tau : ℝ, E0 + g / 20 ≤ tau → tau ≤ E0 + 19 * g / 20 →
-            Submodule.spectralSpanLE v lam tau = T) ∧
-          Module.finrank ℂ T = Module.finrank ℂ G ∧
-          Submodule.IsCloseTo (1 / 200 : ℝ) T G ∧
-          Submodule.IsCloseTo (1 / 200 : ℝ) G T ∧
-          ∀ j, lam j ≤ eta0 ∨ eta1 ≤ lam j := by
+        0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000) ∧
+      ∀ (L a b : ℕ), a + 2 * ell ≤ b + 1 → b + 2 * ell ≤ L →
+      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i),
+        (∀ i, Φ.term i ≤ 1) → ∀ mu : ℝ, HasClippedLowCluster Φ h0 a b ell ell mu g 1 := by
   obtain ⟨A, hA, hA21, _hAM, _hAlog, hall⟩ :=
     Real.exists_physical_dg_scalar_parameters
   refine ⟨A, hA, hA21, ?_⟩
   intro q g hq hg hg1 u ell D cA
   obtain ⟨hell, hD, _hlower, _hupper, _hscale, _hcount, hlogD, htrade, htail⟩ :=
     hall q g hq hg hg1
-  refine ⟨hell, hD, hlogD, ?_⟩
-  intro L a b hab hbL Φ h0 h1 mu H hH G hmu hgap k Areg J Y
-  let xi : ℝ := g / 1000000
-  obtain ⟨e, E0, hground, horigin, hE0, hE4, hnorm,
-    v, lam, heigen, hclosed, hband, hdim, hTG, hGT, hnewgap⟩ :=
-    exists_five_region_physical_scaled_low_cluster L q a b ell (by omega) hell hab hbL
-      Φ h0 h1 mu g xi 1 hg hg1 one_pos le_rfl htail (by rw [one_mul]) hmu hgap
-  refine ⟨e, E0, ?_⟩
-  intro S K B ι eta0 eta1 upper R Delta
-  obtain ⟨hsep, hendpoint, hR0, hR8, _hwidth, hsquare⟩ :=
-    Real.physical_chebyshev_endpoints ell E0 g hell hE0 hE4 hg hg1
-  have hDelta : Delta =
-      4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / R)) := hsquare
-  have hDelta0 : 0 < Delta := by
-    change 0 <
-      (2 * Real.exp (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / R))) ^ 2
-    exact sq_pos_of_pos (mul_pos (by norm_num) (Real.exp_pos _))
-  have hsmall : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 := by
+  refine ⟨hell, hD, hlogD, ?_, ?_⟩
+  · intro E0 hE0 hE4 eta0 eta1 upper R Delta
+    obtain ⟨hsep, hendpoint, hR0, hR8, _hwidth, hsquare⟩ :=
+      Real.physical_chebyshev_endpoints ell E0 g hell hE0 hE4 hg hg1
+    have hDelta : Delta =
+        4 * Real.exp (-4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / R)) := hsquare
+    refine ⟨hsep, hendpoint, hR0, hR8, hDelta ▸ by positivity, ?_⟩
     rw [hDelta]
     simpa only [neg_mul] using htrade R hR0 hR8
-  exact ⟨hground, horigin, hE0, hE4, hnorm, hsep, hendpoint, hR0, hR8,
-    hDelta0, hsmall, v, lam, heigen, hclosed, hband, by convert hdim using 0,
-    by convert hTG using 0, by convert hGT using 0, hnewgap⟩
+  · intro L a b hab hbL Φ h0 h1 mu
+    exact exists_five_region_independent_scaled_low_cluster L q a b ell ell (by omega)
+      (le_trans (by norm_num) hell) (by exact_mod_cast hell) hab hbL Φ h0 h1 mu g
+      (g / 1000000) 1 hg hg1 one_pos le_rfl htail (by rw [one_mul])
+
 end TNLean.MPS.AreaLaw
 end
 
@@ -311,68 +206,42 @@ theorem exists_five_region_physical_low_energy_closeness
     exists_low_energy_residual_threshold eta w delta heta.le hw hdelta
   let xi := (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8)
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hres⟩ :=
-    exists_five_region_independent_truncation_residual L q a b ell t
-      hq hell (by linarith only [ht]) hab hbL Φ h0 h1
-  have hA (j : Fin 5) : (A j).IsHermitian :=
-    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  have he (j : Fin 5) : (e j : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j :=
-    Matrix.le_iff.mpr (hlo j)
-  have hY : Y.PosSemidef := Matrix.nonneg_iff_posSemidef.mp
-    (Finset.sum_nonneg fun i _ ↦ h0 i)
-  have hpos (T : Finset (Fin 5)) : (B t e T).PosSemidef := by
-    obtain ⟨hX, _⟩ := Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
-      A e t T hA he x hx (by linarith only [ht])
-    exact hX.add hY
+    hE0, hE04, hnorm, hpos, -, hres⟩ :=
+    exists_five_region_independent_truncation_residual L q (a + 1) (a + 2 * ell) (b + 1)
+      (b + 2 * ell) ell t hq hell (by linarith only [ht]) (by omega) (by omega) hab (by omega)
+      (by omega) hbL Φ h0 h1
   let hO := (hpos ∅).isHermitian
   let hC := (hpos K).isHermitian
   refine ⟨t, e, E0, x, z, hO, hC, htformula, ht, hcut, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, ?_⟩
   let I := Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
   have hxi : 0 < xi := by dsimp only [xi]; positivity
-  have heigen (T : Finset (Fin 5)) (j : Fin L → Fin q) :
-      I (B t e T) ((hpos T).isHermitian.eigenvectorBasis j) =
-        ((hpos T).isHermitian.eigenvalues j : ℂ) •
-          (hpos T).isHermitian.eigenvectorBasis j := by
-    apply (WithLp.ofLp_injective 2)
-    simpa only [I, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul, Complex.coe_smul]
-      using (hpos T).isHermitian.mulVec_eigenvectorBasis j
+  have heigen (T : Finset (Fin 5)) :=
+    Matrix.IsHermitian.toEuclideanCLM_eigenvectorBasis (hpos T).isHermitian
   have hwindow := Real.spectral_window_budget_bound E0 eta xi w delta hE0 hE04 heta.le
     hxi hxi1 hw.le hdelta.le hsmall
   have hbudget :
       (⌈(E0 + eta - 0) / (2 * xi)⌉₊ : ℝ) * (xi + xi) ^ 2 ≤
         delta * (E0 + eta + w - (E0 + eta) + xi) ^ 2 := by
     simpa only [sub_zero, add_sub_cancel_left] using hwindow
-  have hres0 := hres ∅ eta heta.le hcut hO.eigenvectorBasis hO.eigenvalues (heigen ∅)
-  have hresC := hres K eta heta.le hcut hC.eigenvectorBasis hC.eigenvalues (heigen K)
-  have hpert0 (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : v ∈ Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) :
+  have hpert (T : Finset (Fin 5)) (v : EuclideanSpace ℂ (Fin L → Fin q))
+      (hv : v ∈ Submodule.spectralSpanLE (hpos T).isHermitian.eigenvectorBasis
+        (hpos T).isHermitian.eigenvalues (E0 + eta)) :
       ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ := by
-    have hvbound := ((I (B t e ∅ - B t e K)).domRestrict
-      (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta))).le_of_opNorm_le
-        hres0 ⟨v, hv⟩
-    rw [map_sub] at hvbound
-    change ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ at hvbound
-    exact hvbound
-  have hpertC (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : v ∈ Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues (E0 + eta)) :
-      ‖I (B t e K) v - I (B t e ∅) v‖ ≤ xi * ‖v‖ := by
-    have hvbound := ((I (B t e ∅ - B t e K)).domRestrict
-      (Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues (E0 + eta))).le_of_opNorm_le
-        hresC ⟨v, hv⟩
-    rw [map_sub] at hvbound
-    change ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ at hvbound
-    rwa [norm_sub_rev]
+    simpa only [map_sub, ContinuousLinearMap.coe_domRestrict, Set.domRestrict_apply,
+      _root_.sub_apply, ← Submodule.norm_coe] using
+      ((I (B t e ∅ - B t e K)).domRestrict _).le_of_opNorm_le (hres T eta heta.le hcut
+        (hpos T).isHermitian.eigenvectorBasis (hpos T).isHermitian.eigenvalues (heigen T)) ⟨v, hv⟩
   constructor
   · exact Submodule.isCloseTo_spectralSpanLE_of_perturbation
       hO.eigenvectorBasis hC.eigenvectorBasis hO.eigenvalues hC.eigenvalues
-      (heigen ∅) (heigen K) hpert0 hxi
+      (heigen ∅) (heigen K) (hpert ∅) hxi
       (fun j _ ↦ (hpos ∅).eigenvalues_nonneg j) (by linarith only [hE0, heta])
       (by linarith only [hw]) hbudget
   · exact Submodule.isCloseTo_spectralSpanLE_of_perturbation
       hC.eigenvectorBasis hO.eigenvectorBasis hC.eigenvalues hO.eigenvalues
-      (heigen K) (heigen ∅) hpertC hxi
+      (heigen K) (heigen ∅)
+      (fun v hv ↦ (norm_sub_rev _ _).trans_le (hpert K v hv)) hxi
       (fun j _ ↦ (hpos K).eigenvalues_nonneg j) (by linarith only [hE0, heta])
       (by linarith only [hw]) hbudget
 

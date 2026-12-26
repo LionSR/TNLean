@@ -1,9 +1,13 @@
 \section{Bond-dimension closure of finite MPS spans}
 
-The auxiliary lemma below bounds the open-boundary MPS bond dimension of
-vectors in the span of a finite MPS family; it is used to construct the
-bandwidth-uniform orthonormal MPS basis in
-Theorem~\ref{thm:ld_unif_mps_basis}.
+\begin{tntensors}
+    \tndeclare{A^{(i)}_1}{mps, gray, left=none}
+    \tndeclare{A^{(i)}_2,A^{(i)}_3}{mps, gray}
+    \tndeclare{A^{(i)}_4}{mps, gray, right=none}
+    \tndeclare{B_1}{mps, blue, left=none, right[blue,heavy]}
+    \tndeclare{B_2,B_3}{mps, blue, bond[blue,heavy]}
+    \tndeclare{B_4}{mps, blue, right=none, left[blue,heavy]}
+\end{tntensors}
 
 \begin{lemma}[The span of a finite indexed MPS family]
     \label{lem:mps_indexed_family_span}
@@ -11,11 +15,12 @@ Theorem~\ref{thm:ld_unif_mps_basis}.
     \leanok
     Let $(\phi_i)_{i\in I}$ be a finite indexed family of open-boundary
     MPS of bond dimension at most $D$. Every vector in their span is
-    an MPS of bond dimension at most $|I|D$.
+    an MPS of bond dimension at most $|I|D$: on four sites
+    \begin{tnmath}
+        \[ \sum_{i\in I} c_i\; \tn[caption="bonds $\le D$"]{ A^{(i)}_1 & A^{(i)}_2 & A^{(i)}_3 & A^{(i)}_4 } = \tn[caption="bonds $\le|I|D$"]{ B_1 & B_2 & B_3 & B_4 }. \]
+    \end{tnmath}
     Repeated or zero family members and empty families are allowed.
 \end{lemma}
 \begin{proof}\leanok
-    Pass to the finite set of values of the family. Its cardinality is
-    at most $|I|$. Apply the finite-span cut-rank estimate and enlarge
-    the bond bound. No independence hypothesis is needed.
+    The family has at most $|I|$ values; apply the finite-span cut-rank estimate to them.
 \end{proof}

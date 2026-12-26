@@ -26,12 +26,7 @@ one scalar need not be a similarity transformation.
 \end{lemma}
 \begin{proof}
     \leanok
-    Because injectivity is open, the existing inverse-Gram formula writes the
-    projector in a neighborhood of $x_0$ as
-    $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$, and inversion is continuous at the
-    invertible base-point Gram operator; this realizes the continuous-basis
-    argument of the source with inverse Gram matrices in place of explicit
-    Gram--Schmidt coordinates.
+    Injectivity is open, so near $x_0$ the projector is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$, and inversion is continuous at the invertible Gram operator of $x_0$.
 \end{proof}
 
 \begin{lemma}[Invertible off-diagonal virtual rescaling]
@@ -48,14 +43,18 @@ one scalar need not be a similarity transformation.
         =\bigl(\begin{smallmatrix}X&zY\\zZ&W\end{smallmatrix}\bigr)$
     is invertible and preserves the one-site physical span of a tensor.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Its inverse is $\mathcal L_{z^{-1}}$. The bilinear trace identity
-    $\tr(\mathcal L_z(M)X)=\tr(M\mathcal L_z(X))$ transfers the rescaling to
-    the arbitrary boundary matrix. Surjectivity of this boundary change
-    gives equality of the physical ranges. No conjugation or similarity
-    assumption is used.
+\begin{proof}\leanok
+    The inverse is $\mathcal L_{z^{-1}}$. As $\tr(\mathcal L_z(M)X)=\tr(M\mathcal L_z(X))$, the rescaling only
+    permutes the boundary matrices.
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
+\end{tntensors}
 
 \begin{definition}[Perturbed blocks and the regular uncle tensor]
     \label{def:two_block_uncle_tensor}
@@ -70,13 +69,17 @@ one scalar need not be a similarity transformation.
     \begin{align}
         C_i(\varepsilon) & =
         \begin{pmatrix}A_i+\varepsilon P_i & \varepsilon R_i     \\
-               \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
-        \label{eq:uncle_perturbation} \\
-        U_{ij}           & =
-        \begin{pmatrix}A_iA_j        & A_iR_j+R_iB_j \\
-               L_iA_j+B_iL_j & B_iB_j\end{pmatrix}.
-        \label{eq:uncle_explicit_tensor}
+            \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
+        \label{eq:uncle_perturbation}
     \end{align}
+    and let $U_{ij}$ have the blocks
+    \begin{tnmath}
+        \begin{align}
+            (U_{ij})_{11} & = \tn{ A : up=i & A : up=j }, & (U_{ij})_{12} & = \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j }, \notag \\
+            (U_{ij})_{21} & = \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j }, & (U_{ij})_{22} & = \tn{ B : up=i & B : up=j }.
+            \label{eq:uncle_explicit_tensor}
+        \end{align}
+    \end{tnmath}
     The regular interpolant $U(\varepsilon)$ has diagonal blocks
     $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
     and $(B_i+\varepsilon Q_i)(B_j+\varepsilon Q_j)+\varepsilon^2L_iR_j$;
@@ -99,19 +102,15 @@ one scalar need not be a similarity transformation.
     \cite{FernandezGonzalez2015Uncle}.
     % Source: Papers/1210.6613/UncleHMPS.tex, lemma:inj-perturbation, lines 973--1016.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since the $T_i$ span the full algebra, choose coefficients $c_i$ with
-    $\sum_i c_iT_i=\Id$. Their four block identities are
-    $\sum_i c_iA_i=\Id_a$, $\sum_i c_iB_i=\Id_b$ and
-    $\sum_i c_iR_i=\sum_i c_iL_i=0$. Substituting them into
-    (\ref{eq:uncle_explicit_tensor}) gives
+\begin{proof}\leanok
+    Choose $c_i$ with $\sum_ic_iT_i=\Id$. Its blocks are $\sum_i c_iA_i=\Id_a$, $\sum_i c_iB_i=\Id_b$ and
+    $\sum_i c_iR_i=\sum_i c_iL_i=0$, so (\ref{eq:uncle_explicit_tensor}) gives
     \begin{align}
         \sum_i c_iU_{ij}
          & =\begin{pmatrix}A_j&R_j\\L_j&B_j\end{pmatrix}=T_j.
         \label{eq:uncle_identity_contraction}
     \end{align}
-    Thus the uncle span contains every $T_j$ and hence the full algebra.
+    The $T_j$ span everything.
 \end{proof}
 
 \begin{lemma}[Regularization of the blocked perturbation]
@@ -148,16 +147,11 @@ one scalar need not be a similarity transformation.
     to $H'_P=\sum_{i=1}^N(h'_P)_{i,i+1}$. The Hamiltonian limit also holds along real
     perturbation parameters.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:uncle_local_projector_continuity,lem:uncle_virtual_rescaling,lem:uncle_regularization}
-    For nonzero parameters, virtual rescaling preserves the physical range
-    and hence the canonical projector. The regular interpolant has injective
-    value $U$ at zero, so its projector converges to $\Pi[U]$. The existing
-    physical-blocking isometry returns this projector to the original
-    two-site Hilbert space. Each translated interaction is expressed through
-    the existing cyclic restriction and its adjoint. Finite sums and these
-    fixed operator compositions preserve operator-norm convergence.
+    For nonzero parameters rescaling preserves the physical range, hence the projector. The regular
+    interpolant has the injective value $U$ at zero, so the projectors converge to $\Pi[U]$. Blocking is an
+    isometry.
 \end{proof}
 
 \begin{lemma}[Uncle limits under an injective perturbation]
@@ -175,19 +169,14 @@ one scalar need not be a similarity transformation.
 \end{lemma}
 \begin{proof}
     \leanok
-    The perturbation hypothesis gives injectivity of $U$ by
-    Lemma~\ref{lem:uncle_injective_perturbation}. Apply
-    Lemma~\ref{thm:two_block_uncle_parent_limit}.
+    By Lemma~\ref{lem:uncle_injective_perturbation}, the uncle tensor $U$ is
+    injective, which is the hypothesis of
+    Lemma~\ref{thm:two_block_uncle_parent_limit}. That lemma gives both limits.
 \end{proof}
 
-The source assumes $C=A\oplus B$ is block-injective. The local limit proof
-needs only the stated injectivity of $U$, so the formal result also covers
-other block data satisfying that condition as an algebraic operator-limit
-statement, without additional claims about their standard-form physical
-interpretation. Arbitrary diagonal perturbations
-$P,Q$ have the same limit for fixed $A,B,R,L$. No assertion about generic
-perturbations, an algebraic exceptional set, gaplessness, or an
-infinite-volume Hamiltonian is included here.
+The source assumes $C=A\oplus B$ block-injective; the limit needs only that
+$U$ is injective. Arbitrary diagonal perturbations $P,Q$ have the same limit
+for fixed $A,B,R,L$.
 
 \begin{lemma}[Parent sectors in the uncle kernel]
     \label{lem:uncle_parent_sector_containment}
@@ -215,19 +204,14 @@ infinite-volume Hamiltonian is included here.
     This is the containment direction of
     \cite[ground-space theorem]{FernandezGonzalez2015Uncle}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:parent_interaction_es_kernel,lem:mpv_mem_chain_ground_space}
-    A boundary matrix supported on the first diagonal virtual block pairs
-    with $U_{ij}$ as $\operatorname{tr}(A_iA_jX)$; one on the second block
-    gives $\operatorname{tr}(B_iB_jX)$. Hence both parent spaces lie in the
-    range defining the uncle projector. Their orthogonal-complement
-    projector vanishes on these spaces. Restricting a vector satisfying
-    either sector's parent constraints to each cyclic window therefore
-    gives $(h'_P)_{i,i+1}\psi=0$ for every $i$, and hence
-    $H'_P\psi=\sum_{i=1}^N(h'_P)_{i,i+1}\psi=0$.
-    Equality of the kernel requires the separate intersection and closure
-    properties and is not concluded from this inclusion.
+    A boundary matrix on one diagonal block pairs with $U_{ij}$ as $\operatorname{tr}(A_iA_jX)$ or
+    $\operatorname{tr}(B_iB_jX)$, so
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
+    \end{tnmath}
+    and every $(h'_P)_{i,i+1}$ annihilates the vectors with the parent constraints of either sector.
 \end{proof}
 
 \begin{lemma}[Local conditions for the uncle kernel]
@@ -242,24 +226,15 @@ infinite-volume Hamiltonian is included here.
     At each periodic length $N\ge2$, a vector is in $\ker H'_P$ if and only
     if every cyclic two-site slice lies in $\ker h'_P$. After grouping its
     two physical sites, this local kernel is precisely the boundary-map
-    range of $U$. The statement does not require injectivity.
+    range of $U$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:canonical_parent_interaction_matrix,lem:parent_interaction_es_kernel}
-    The local interaction is an orthogonal-complement projector conjugated
-    by the physical configuration isometry, hence positive. Write
-    $\mathcal R_{i,\tau}$ for the restriction of a configuration to the
-    cyclic two-site window at $\tau$. Every cyclic summand has the form
-    $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ and is positive. For
-    positive physical dimension, the averaging coefficient is strictly
-    positive, so the kernel of their sum is their common kernel. Vanishing
-    of $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ on a vector forces the nonnegative quadratic form of
-    $h'_P$ on its slice to vanish, and therefore forces the slice into
-    $\ker h'_P$. The converse is immediate. At physical dimension zero,
-    the full configuration space is empty and the assertion holds directly.
+    Up to the physical isometry, $h'_P$ is the projector onto the orthogonal complement of the boundary-map
+    range of $U$. A positive multiple of $H'_P$ is the sum of the positive
+    $\mathcal R_{i,\tau}^*h'_P\mathcal R_{i,\tau}$ over the restrictions to cyclic two-site windows, so $H'_P$
+    annihilates a vector exactly when $h'_P$ annihilates every slice.
 \end{proof}
-
 
 \subsection{Single-domain-wall boundary spaces and intersection}
 
@@ -276,10 +251,12 @@ infinite-volume Hamiltonian is included here.
     Write $T_i=\left(\begin{smallmatrix}A_i&R_i\\L_i&B_i\end{smallmatrix}\right)$.
     For a word $w=(i_1,\ldots,i_n)$, let $F(w)$ have diagonal blocks
     $A_{i_1}\cdots A_{i_n}$ and $B_{i_1}\cdots B_{i_n}$ and off-diagonal blocks
-    \begin{align}
-        F(w)_{12} & =\sum_{k=1}^n A_{i_1}\cdots A_{i_{k-1}}R_{i_k}B_{i_{k+1}}\cdots B_{i_n}, \\
-        F(w)_{21} & =\sum_{k=1}^n B_{i_1}\cdots B_{i_{k-1}}L_{i_k}A_{i_{k+1}}\cdots A_{i_n}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            F(w)_{12} & = \sum_{k=1}^n\;\tn{ A : up=i_1 & \cdots & A & R : up=i_k & B & \cdots & B : up=i_n } \\
+            F(w)_{21} & = \sum_{k=1}^n\;\tn{ B : up=i_1 & \cdots & B & L : up=i_k & A & \cdots & A : up=i_n }
+        \end{align*}
+    \end{tnmath}
     Empty products are identities. Define
     $S_n=\{(\tr(F(w)X))_w:X\in\mathcal M_{a+b}\}$.
     This is exactly the sum of the two uniform sectors and the two sectors
@@ -343,25 +320,13 @@ infinite-volume Hamiltonian is included here.
     belong to $S_n$ are exactly $S_{n+1}$. Moreover, the matrices $F(w)$ span
     the full matrix space at every positive word length.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:uncle_boundary_product_monoid}
-    Choose $c_i$ with $\sum_i c_iT_i=I$. Concatenation of the coefficient
-    words uses the associative product $\star$ of
-    Definition~\ref{def:uncle_boundary_product}.
-    Consequently, contracting the first site by $c_i$ removes that site,
-    and induction gives the full coefficient span at every positive length.
-    Given the two overlapping descriptions, write their boundary matrices
-    as $X_k$ and $Y_i$, with $i$ and $k$ the first and last physical labels.
-    Put $Z=\sum_i c_iY_i$. Compatibility and the same contraction give, for
-    every middle word $w$,
+    Choose $c_i$ with $\sum_ic_iT_i=I$. Contraction with $c_i$ removes the first site from the product $\star$ of
+    Definition~\ref{def:uncle_boundary_product}, so the $F(w)$ span at every positive length. If the restrictions
+    have boundary matrices $X_k$ and $Y_i$, and $Z=\sum_ic_iY_i$, then for every middle word $w$
     \begin{align}
         \tr(F(w)X_k) & =\tr(F(wk)Z).
     \end{align}
-    The positive-length middle words span all matrices. Thus this equality
-    extends to every middle coefficient, and evaluation on each longer
-    prefix yields the single boundary $Z$ on all $n+1$ sites.
-    The forward inclusion follows by moving a fixed letter through the
-    bilinear trace pairing. This is the coefficient argument of the source
-    Appendix; it assumes neither an intersection identity nor a closure identity.
+    As these $F(w)$ span, $Z$ is a boundary on all $n+1$ sites. The converse moves a letter through the trace.
 \end{proof}

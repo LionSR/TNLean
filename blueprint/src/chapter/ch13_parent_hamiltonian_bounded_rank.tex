@@ -1,0 +1,227 @@
+\section{Frustration-free ground states as matrix product states}
+\label{sec:parent_hamiltonian_bounded_rank}
+
+Every matrix product state is the ground state of a frustration-free
+Hamiltonian. This section proves the converse due to Matsui, quoted in
+\cite[Section~IV.C]{Cirac2021Matrix}: if the open-chain kernels of a positive
+interaction have bounded dimension, its pure translation-invariant zero-energy
+states are matrix product states of normal tensors. The interaction enters only
+through the ranks of the local density matrices, so the main statements concern
+pure translation-invariant states with local densities of bounded rank. The
+construction of the matrices follows the theory of finitely correlated states
+\cite{Fannes1992Finitely}.
+
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{X}{gate, yellow}                       % an observable
+    \tndeclare{\mathbb E}{gate, blue, tall=2, left, right}  % a channel; its two lines on the left are the output on C^D
+    \tndeclare{\Lambda}{matrix, orange}
+\end{tntensors}
+
+\begin{lemma}[Compression to a finite-dimensional corner]
+    \label{lem:bounded_rank_matrix_corner}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_matrix_corner_of_irreducible}
+    \leanok
+    Let $\mathcal B$ be a unital $*$-algebra of bounded operators on a Hilbert
+    space and let $p\ne0$ be an orthogonal projection in the weak closure of
+    $\mathcal B$. Let $\mathcal A$ be a set of operators commuting with
+    $\mathcal B$ such that a vector $v$ and a bounded operator $x$ with
+    $xabv=0$ for all $a\in\mathcal A$ and $b\in\mathcal B$ satisfy $v=0$ or
+    $x=0$. If $p\mathcal Bp$ is contained in a finite-dimensional space, then
+    there are $k\ge1$ and an injective $*$-homomorphism $j$ from
+    $M_k(\mathbb C)$ to the bounded operators with $j(I)=p$ and
+    $j(M_k(\mathbb C))=p\mathcal Bp$.
+\end{lemma}
+\begin{proof}\leanok
+    As $p$ is a weak limit from $\mathcal B$, the finite-dimensional $p\mathcal Bp$ is closed under products, a $C^*$-algebra with unit
+    $p$. By the hypothesis on $\mathcal A$ it has no nontrivial central projection, so it is a full matrix algebra.
+\end{proof}
+
+\begin{lemma}[Letters of a corner]
+    \label{lem:bounded_rank_letters}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_letters_of_matrix_corner}
+    \leanok
+    Let $F$ be a unital representation of $M_d(\mathbb C)$ on a Hilbert space,
+    and let $j,j'$ be injective $*$-homomorphisms of $M_k(\mathbb C)$, $k\ge1$,
+    into the bounded operators, with $F(X)j'(x)=j'(x)F(X)$ and
+    $j'(I)j(I)=j(I)$. Suppose that the range of $j$ is contained in the span of
+    the products $F(X)j'(x)$, and that $j(I)F(X)j'(x)j(I)$ belongs to the range
+    of $j$ for all $X$ and $x$. Then there are matrices
+    $A_1,\dots,A_d\in M_k(\mathbb C)$ with $\sum_sA_s^\dagger A_s=I$ and
+    \begin{tnmath}
+        \[ j(I)\,F(|s\rangle\langle t|)\,j'(x)\,j(I) = j(A_s^\dagger xA_t) = j\Bigl(\,\tn{ (x & A : up=t, down=none \\ & \bar A : down=s, up=none }\,\Bigr). \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    The map $X\otimes x\mapsto F(X)j'(x)$ is an injective $*$-homomorphism, and $j(I)$ the image of a projection $e$. Compression to
+    $j(I)$ identifies $e\bigl(M_d(\mathbb C)\otimes M_k(\mathbb C)\bigr)e$ with $M_k(\mathbb C)$ by an isometry
+    $V:\mathbb C^k\to\mathbb C^d\otimes\mathbb C^k$, $VV^\dagger=e$, whose components along the basis of $\mathbb C^d$ are the $A_s$.
+\end{proof}
+
+\begin{theorem}[Matrix product form of pure states with bounded local ranks]
+    \label{thm:bounded_rank_left_canonical_generators}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_leftCanonical_generators_of_isPure}
+    \leanok
+    Let $d\ge1$ and let $\omega$ be a pure state of the quasi-local algebra of
+    the infinite chain, invariant under translations. Suppose that for
+    infinitely many $n$ the density matrix of $\omega$ on $n$ consecutive sites
+    has rank at most $C$. Then there are $D\ge1$, matrices
+    $A_1,\dots,A_d\in M_D(\mathbb C)$ and a density matrix $\rho$ with
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ }, \qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }, \]
+    \end{tnmath}
+    and $\omega=\omega_{A,\rho}$: for every observable $X$ of consecutive sites
+    \begin{tnmath}
+        \[ \omega(X) = \tn{ ( : tall=3 & A & \cdots & A & \rho) : tall=3 \\ & X : wide=3 & & & \\ & \bar A & \cdots & \bar A & }. \]
+    \end{tnmath}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:bounded_rank_matrix_corner,lem:bounded_rank_letters,def:mps_quasi_local_expectation,def:qca_quasi_local_translation}
+    Let $\Omega$ be the cyclic vector of $\omega$, $U$ the unitary of the left translation, $\mathcal B$ the local observables on
+    $i<0$, and $p$ the limit of the support projections $p_n\in\mathcal B$ of the density matrices on $[-n,0)$; $p\Omega=\Omega$ and
+    $UpU^\dagger p=p$. Compressed to $p$, the observables on $[-n,0)$ factor through $p_n$, so $p\mathcal Bp$ has dimension at most
+    $C^2$. By purity $p\mathcal Bp=j(M_D(\mathbb C))$ (Lemma~\ref{lem:bounded_rank_matrix_corner}), and
+    Lemma~\ref{lem:bounded_rank_letters}, for the site $-1$ and $j'(x)=Uj(x)U^\dagger$, gives by induction
+    \begin{tnmath}
+        \[ p\,|\sigma\rangle\langle\tau|\,p = j\bigl(A_\sigma^\dagger A_\tau\bigr)
+            = j\Bigl(\,\tn{ ( & A : up[heavy]=\tau, down=none \\ & \bar A : down[heavy]=\sigma, up=none }\,\Bigr) \]
+    \end{tnmath}
+    for the matrix units of $[-n,0)$. Take $\operatorname{tr}(\rho x)=\langle\Omega,j(x)\Omega\rangle$, stationary as $U\Omega=\Omega$.
+\end{proof}
+
+\begin{theorem}[Pure states with bounded local ranks have normal tensors]
+    \label{thm:bounded_rank_normal_generators}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_isPure}
+    \leanok
+    Under the hypotheses of
+    Theorem~\ref{thm:bounded_rank_left_canonical_generators}, the matrices
+    $A_1,\dots,A_d\in M_D(\mathbb C)$ and the density matrix $\rho$ can be
+    chosen such that, in addition, $A$ is a normal tensor
+    (Definition~\ref{def:nt_cpsv}), $\rho$ is positive definite, and
+    $D^2\le C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bounded_rank_left_canonical_generators,lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:faithful_quasi_local_state_density_support,def:nt_cpsv}
+    By Lemma~\ref{lem:observable_algebra_minimality} let $D$ be minimal and $\rho>0$. As $\omega$ is pure, $(A,\rho)$ is primitive
+    (Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim}) and $A$ normal. For large $n$
+    \begin{tnmath}
+        \[ X \mapsto \tn[trace]{ A & A & \cdots & A & X : matrix } \]
+    \end{tnmath}
+    is injective, with the range of the density matrix on $n$ sites
+    (Lemma~\ref{thm:faithful_quasi_local_state_density_support}), so $D^2\le C$.
+\end{proof}
+
+\begin{theorem}[Matsui's theorem]
+    \label{thm:matsui_frustration_free}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_frustrationFree}
+    \leanok
+    Let $h\ge0$ act on $R$ consecutive sites, and let
+    $H_N=\sum_{i=1}^{N-R+1}h_i$ be the open-boundary Hamiltonian on $N$ sites.
+    Suppose that $\dim\ker H_N\le C$ for all $N\ge R$. Then every pure
+    translation-invariant state $\omega$ of the infinite chain with
+    $\omega(h_i)=0$ for all $i$ is the state $\omega_{A,\rho}$ of a normal
+    tensor $A$ of bond dimension $D$ with $D^2\le C$, where
+    $\sum_sA_s^\dagger A_s=I$ and $\rho>0$ is its stationary density matrix.
+
+    The source \cite[Section~IV.C]{Cirac2021Matrix} states the theorem for
+    every translation-invariant frustration-free ground state. Purity is
+    necessary: an equal mixture of two product states satisfies the remaining
+    hypotheses and is not the state of a normal tensor
+    \cite{gap:cpgsv21_matsui_pure_ground_state}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bounded_rank_normal_generators,def:quasi_local_parent_ground_state_face,thm:quasi_local_open_interaction_zero_expectation}
+    The density matrix $\sigma_N$ on $N\ge R$ sites has $\operatorname{tr}(\sigma_NH_N)=0$
+    (Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation}). By positivity $H_N\sigma_N=0$, so
+    $\operatorname{rank}\sigma_N\le\dim\ker H_N\le C$. Apply Theorem~\ref{thm:bounded_rank_normal_generators}.
+\end{proof}
+
+\section{Finitely correlated states}
+
+Let every site carry a system $\C^d$ and an ancilla $\C^r$. For a matrix $X$ on the systems of an
+interval and a function $g$ of the basis configurations of its ancillas write
+$X\otimes g=X\otimes\sum_cg(c)\ket c\bra c$, and $X\otimes c$ if $g$ is the indicator function
+of $c$.
+
+\begin{lemma}[Restriction of a state to the systems]
+    \label{lem:restriction_of_ancillas}
+    \lean{SpinChain.ancillaObservable, SpinChain.exists_restriction_of_ancillas,
+        SpinChain.exists_ancilla_configuration_of_isPure}
+    \leanok
+    \uses{def:qca_quasi_local_algebra}
+    Let $\varphi$ be a state of the infinite chain of systems and ancillas. There is a state
+    $\omega$ of the chain of systems with $\omega(X)=\varphi(X\otimes 1)$ for every observable $X$
+    of an interval. If $\omega$ is pure, then for every interval there are a basis configuration
+    $c$ of its ancillas and a number $q\ne0$ with $\varphi(X\otimes c)=q\,\omega(X)$ for all
+    observables $X$ of this interval.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:finite_pure_state_decomposition}
+    A projection $P$ that commutes with all $X\otimes 1$ and has $\varphi(P)\ne0$ defines a state $\omega_P$ by
+    $X\mapsto\varphi(P(X\otimes 1))/\varphi(P)$, which is positive as
+    $P(X^\dagger X\otimes1)=((X\otimes1)P)^\dagger(X\otimes1)P$. Take $P=1$ for $\omega$.
+
+    With $P_c=1\otimes c$ one has $\omega=\sum_c\varphi(P_c)\,\omega_{P_c}$ over the $c$ with $\varphi(P_c)\ne0$, as $\varphi(P_c)=0$
+    implies $\varphi(P_cY)=0$ (Cauchy--Schwarz). A pure $\omega$ is one of the $\omega_{P_c}$
+    (Lemma~\ref{thm:finite_pure_state_decomposition}), with $q=\varphi(P_c)$.
+\end{proof}
+
+\begin{theorem}[The state defined by a channel and a fixed point]
+    \label{thm:finitely_correlated_state}
+    \lean{MPSTensor.iteratedSiteChannel, MPSTensor.finitelyCorrelatedDensity,
+        MPSTensor.existsUnique_finitelyCorrelatedState,
+        MPSTensor.quasiLocalTranslation_eq_of_forall_interval}
+    \leanok
+    \uses{def:mps_quasi_local_expectation}
+    Let $\mathbb E:M_D(\C)\to M_D(\C)\otimes M_d(\C)$ be completely positive and trace preserving,
+    and let $\Lambda\ge0$ be a matrix of trace one with
+    $\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$, where $\operatorname{Tr}_B$ is the trace over
+    $\C^d$. Let $\mathbb E^n(\Lambda)$ be the matrix on $\C^D\otimes(\C^d)^{\otimes n}$ obtained by
+    applying $\mathbb E$ to the first factor $n$ times, where the new site is always put directly
+    after $\C^D$. There is exactly one state $\omega$ of the infinite chain with
+    $\omega(X)=\operatorname{Tr}(\rho_nX)$ for all observables $X$ of all intervals of $n$ sites,
+    where
+    \begin{tnmath}
+        \[ \rho_n=\operatorname{Tr}_A\mathbb E^n(\Lambda)
+            =\tn{ ( & \mathbb E : up=1, down & \mathbb E : up=2, down & \cdots & \mathbb E : up=n, down & \Lambda) \\ & & & \cdots & & } \]
+    \end{tnmath}
+    and $\operatorname{Tr}_A$ is the trace over $\C^D$ \cite[Section~II]{PerezGarcia2007Matrix}.
+    This state is invariant under translations.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:restriction_of_ancillas}
+    Let $\mathbb E(X)=\sum_{k=1}^rK_kXK_k^\dagger$, and let $A_{(s,k)}$ have the entries $(K_k)_{(i,s),j}$:
+    \begin{tnmath}
+        \[ \tn{ \mathbb E : up=s, down=t }=\tn{ A : up=s, down[green]=k \\ \bar A : up[green], down=t }\,. \]
+    \end{tnmath}
+    Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ and
+    $\sum_{s,k}A_{(s,k)}\Lambda A_{(s,k)}^\dagger=\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$. For the state
+    $\varphi=\omega_{A,\Lambda}$ the block of $\mathbb E^n(\Lambda)$ at $\sigma,\tau$ is
+    $\sum_kA_{(\sigma,k)}\Lambda A_{(\tau,k)}^\dagger$ by induction, so $\varphi(X\otimes1)=\operatorname{Tr}(\rho_nX)$, and $\omega$ is
+    its restriction (Lemma~\ref{lem:restriction_of_ancillas}). Local observables are dense, and $\rho_n$ does not depend on the position.
+\end{proof}
+
+\begin{theorem}[Pure finitely correlated states are purely generated]
+    \label{thm:finitely_correlated_pure_iff}
+    \lean{MPSTensor.isPureQuasiLocalState_finitelyCorrelated_iff}
+    \leanok
+    \uses{def:normal}
+    The state $\omega$ of Theorem~\ref{thm:finitely_correlated_state} is pure if and only if
+    $\omega=\omega_{B,\sigma}$ for a normal tensor $B$ with $\sum_sB_s^\dagger B_s=1$ and a positive
+    definite matrix $\sigma$ of trace one with $\sum_sB_s\sigma B_s^\dagger=\sigma$. The bond
+    dimension of $B$ is then at most $D$
+    \cite[Section~II]{PerezGarcia2007Matrix}\cite{Fannes1992Finitely}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finitely_correlated_state,lem:restriction_of_ancillas,thm:bounded_rank_normal_generators,thm:purity_iff_normal_generators}
+    Let $\omega$ be pure. With $\varphi$, $A$ from the proof of Theorem~\ref{thm:finitely_correlated_state} and $c$, $q$ from
+    Lemma~\ref{lem:restriction_of_ancillas}
+    \begin{tnmath}
+        \[ (\rho_n)_{\sigma\tau}=q^{-1}\operatorname{Tr}\bigl(A_{(\sigma,c)}\Lambda A_{(\tau,c)}^\dagger\bigr)
+            =\frac1q\;\tn{ ( & A : up=\sigma_1, down[green]=c_1 & \cdots & A : up=\sigma_n, down[green]=c_n & \Lambda) \\
+                & & & & \\
+                & \bar A : up[green]=c_1, down=\tau_1 & \cdots & \bar A : up[green]=c_n, down=\tau_n & }\,. \]
+    \end{tnmath}
+    Only two bonds join the rows, so $\operatorname{rank}\rho_n\le D^2$, and Theorem~\ref{thm:bounded_rank_normal_generators} gives $B$
+    and $\sigma$. The converse is Theorem~\ref{thm:purity_iff_normal_generators}.
+\end{proof}

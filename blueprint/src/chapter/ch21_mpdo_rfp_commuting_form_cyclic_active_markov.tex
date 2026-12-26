@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{\eta}{gate, wide=2, yellow}
+    \tndeclare{B_-,B_+}{gate, gray}
+\end{tntensors}
 \begin{lemma}[Marginal stability under source zero correlation length]
     \label{lem:mpdo_source_zcl_marginal_stability}
     \lean{MPOTensor.%
@@ -14,192 +21,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $E=\mathcal T_M$ and choose $\lambda>0$ such that
-    $E^2=\lambda E$. For physical configurations $u,v$ of length $N$, the
-    two marginal matrix elements are
-    $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and
-    $\tr(M^{u,v}E)/\tr(E^{N+1})$.
-    The numerator and denominator on the left are respectively $\lambda$
-    times those on the right, and source zero correlation length makes the
-    denominator on the right nonzero.
-\end{proof}
-
-% **Local fix (additional marginal replacement):** the printed proof returns
-% to a one-step coefficient after its first replacement.  See
-% docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Iterated marginal stability under zero correlation length]
-    \label{thm:mpdo_source_zcl_iterated_marginal_stability}
-    \lean{MPOTensor.reducedBlockState_add_three_eq_succ_of_isSourceZCL}
-    \leanok
-    \uses{lem:mpdo_source_zcl_marginal_stability}
-    Let $M$ have source zero correlation length. For every $L\geq0$, the
-    normalized $L$-site marginal obtained by tracing three sites from
-    $\sigma^{(L+3)}(M)$ equals the normalized $L$-site marginal obtained by
-    tracing one site from $\sigma^{(L+1)}(M)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying Lemma~\ref{lem:mpdo_source_zcl_marginal_stability} while
-    retaining $L+1$ sites, tracing the last of these retained sites, and
-    then applying the same lemma while retaining $L$ sites gives the
-    identity.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1606--1617.
-% **Local fix (adjacent marginal comparison):** the arbitrary positive suffix
-% length includes the one-, two-, and three-site contractions used below. See
-% docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{definition}[Fixed-sector suffix contraction]
-    \label{def:mpdo_suffix_sector_contraction}
-    \lean{MPOTensor.PhysicalSectorFactorization.suffixSectorContraction}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        threeSuffixSectorContraction}
-    \leanok
-    \uses{def:mpdo_physical_sector_chain_coordinates}
-    Let $S$ be the finite set of physical sectors and let
-    $k=(k_0,\ldots,k_{L-1})\in S^L$ be a retained sector word. For
-    $R\geq1$ and $x,y\in I_k$, define
-    \begin{align}
-        \Gamma_k^{(R)}(x,y)
-         & =
-        \sum_{t\in S^R}\ \sum_{z\in I_t}
-        \Omega_{kt}(xz,yz),
-        \notag
-    \end{align}
-    where $kt$ and $xz$ denote concatenation of sector words and their
-    corresponding fiber coordinates. The cases $R=1,2,3$ are denoted by
-    $\Gamma_k^{(1)}$, $\Gamma_k^{(2)}$, and $\Gamma_k^{(3)}$.
-\end{definition}
-
-\begin{lemma}[Contraction of a sector-chain fiber]
-    \label{thm:mpdo_sector_chain_fiber_contraction}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sum_sectorChainFiber_neighboringOperator_diag}
-    \leanok
-    \uses{def:mpdo_physical_sector_chain_coordinates}
-    Let $t=(t_0,\ldots,t_m)$ be a nonempty sector word. For functions
-    $a$ on the left coordinate of $t_0$ and $b$ on the right coordinate of
-    $t_m$,
-    \begin{align}
-         & \sum_{z\in I_t}
-        a(z_0^{\mathrm L})
-        \prod_{i=0}^{m-1}
-        \eta_{t_i,t_{i+1}}
-        \bigl((z_i^{\mathrm R},z_{i+1}^{\mathrm L}),
-        (z_i^{\mathrm R},z_{i+1}^{\mathrm L})\bigr)
-        b(z_m^{\mathrm R})
-        \notag             \\
-         & \qquad=
-        \left(\sum_u a(u)\right)
-        \left(\prod_{i=0}^{m-1}\tr(\eta_{t_i,t_{i+1}})\right)
-        \left(\sum_v b(v)\right).
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Write $z_i=(\ell_i,r_i)$. Finite distributivity separates the left and
-    right coordinates:
-    \begin{align}
-         & \sum_{\ell,r}
-        a(\ell_0)
-        \prod_{i=0}^{m-1}
-        \eta_{t_i,t_{i+1}}
-        \bigl((r_i,\ell_{i+1}),(r_i,\ell_{i+1})\bigr)
-        b(r_m)
-        \notag           \\
-         & \qquad=
-        \left(\sum_{\ell_0}a(\ell_0)\right)
-        \prod_{i=0}^{m-1}
-        \left(\sum_{r_i,\ell_{i+1}}
-        \eta_{t_i,t_{i+1}}
-        \bigl((r_i,\ell_{i+1}),(r_i,\ell_{i+1})\bigr)\right)
-        \left(\sum_{r_m}b(r_m)\right).
-    \end{align}
-    The internal double sum is
-    $\tr(\eta_{t_i,t_{i+1}})$ for each $i$, which gives the asserted
-    factorization.
-\end{proof}
-
-\begin{lemma}[Contraction of a nonempty suffix fiber]
-    \label{thm:mpdo_nonempty_suffix_fiber_contraction}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sum_suffixFiber_cyclicNeighboringProduct}
-    \leanok
-    \uses{thm:mpdo_sector_chain_fiber_contraction}
-    Let $k=(k_0,\ldots,k_n)$ be a nonempty retained sector word and
-    $t=(t_0,\ldots,t_m)$ a nonempty suffix sector word. In open-edge
-    coordinates $x=(x_{\mathrm{int}},x_{\partial})$ and
-    $y=(y_{\mathrm{int}},y_{\partial})$,
-    \begin{align}
-        \sum_{z\in I_t}\Omega_{kt}(xz,yz)
-         & =
-        \left(
-        \prod_{j=0}^{n-1}\eta_{k_j,k_{j+1}}
-        \right)(x_{\mathrm{int}},y_{\mathrm{int}})
-        \left(
-        \tr_{\mathrm R}(\eta_{k_n,t_0})
-        \otimes
-        \tr_{\mathrm L}(\eta_{t_m,k_0})
-        \right)(x_{\partial},y_{\partial})
-        \prod_{i=0}^{m-1}\tr(\eta_{t_i,t_{i+1}}).
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Splitting the cyclic product into the retained internal edges, the two
-    boundary edges, and the internal suffix edges, and applying
-    Lemma~\ref{thm:mpdo_sector_chain_fiber_contraction} to the suffix
-    coordinates, reduces the two boundary sums to the indicated partial traces.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1606--1617.
-% **Local fix (adjacent marginal comparison):** the cases R=1 and R=2 give
-% the adjacent marginals whose boundary traces have coefficients T_C^2 and
-% T_C^3. See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Sector decomposition of a suffix marginal]
-    \label{thm:mpdo_suffix_marginal_block_expansion}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        reindex_reducedBlockState_add_eq_suffixSectorContraction}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        reindex_reducedBlockState_add_three_eq_threeSuffixSectorContraction}
-    \leanok
-    \uses{def:mpdo_suffix_sector_contraction,def:mpdo_physical_sector_chain_coordinates}
-    Let $\widetilde{\mathcal K}$ be the tensor in physical-sector
-    coordinates. For $L\geq0$ and $R\geq1$, the normalized $L$-site
-    marginal obtained from a chain of length $L+R$ satisfies
-    \begin{align}
-        \reindex_{\Phi_L}\!
-        \left(
-        \tr_R\!\left[\widehat\rho^{(L+R)}
-            (\widetilde{\mathcal K})\right]
-        \right)
-         & =
-        \tr\!\left[\rho^{(L+R)}
-            (\widetilde{\mathcal K})\right]^{-1}
-        \bigoplus_{k\in S^L}\Gamma_k^{(R)}.
-        \notag
-    \end{align}
-    In particular, this identity holds for $R=1$, $R=2$, and $R=3$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_physical_sector_chain_decomposition}
-    Each discarded physical configuration decomposes uniquely into a suffix
-    sector word $t\in S^R$ and a fiber coordinate $z\in I_t$. By
-    Lemma~\ref{thm:mpdo_physical_sector_chain_decomposition}, matrix
-    elements with distinct retained sector words vanish. For a fixed
-    retained word $k$, summing the diagonal entries of the discarded fiber
-    gives
-    \begin{align}
-        \sum_{t\in S^R}\ \sum_{z\in I_t}
-        \Omega_{kt}(xz,yz)
-         & =\Gamma_k^{(R)}(x,y).
-        \notag
-    \end{align}
-    Multiplication by the inverse trace of the length-$L+R$ operator gives
-    the stated normalization.
+    Let $E=\mathcal T_M$ and $E^2=\lambda E$, $\lambda>0$. The entries of the marginals at configurations
+    $u,v$ are $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and $\tr(M^{u,v}E)/\tr(E^{N+1})$, where
+    \begin{tnmath}
+        \[ \tr(M^{u,v}E^2) = \tn[trace]{ M & \cdots & M & M : trace & M : trace }
+            = \lambda\;\tn[trace]{ M & \cdots & M & M : trace } = \lambda\tr(M^{u,v}E). \]
+    \end{tnmath}
+    Likewise $\tr(E^{N+2})=\lambda\tr(E^{N+1})\ne0$.
 \end{proof}
 
 \begin{remark}[Inactive sectors]
@@ -223,381 +51,20 @@
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveWeight_ne_zero_iff}
     \lean{MPOTensor.PhysicalSectorFactorization.CyclicActiveSector}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix}
-    \lean{MPOTensor.PhysicalSectorFactorization.neighboringOperator_trace_re_pos_iff}
     \leanok
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator}
     For a physical-sector factorization with neighboring operators
     $\eta_{k,h}$, retain a sector $k$ when there is a sector $h$ such that
     $\eta_{k,h}\ne0$ and $h\leadsto k$, where $\leadsto$ denotes reachability
     by nonzero neighboring operators.
-    The first edge $k\to h$ is explicit, so the resulting closed walk has
-    positive length even when the return path is empty. The set $C$ of
-    retained sectors is therefore exactly the set of vertices occurring in
-    positive-length directed cycles, in the sense of
-    \cite[Section~III]{Beigi2012Classification}. Define, for $k,h\in C$,
-    \begin{align}
-        T_{k,h} & =\re\tr(\eta_{k,h}).
-        \notag
-    \end{align}
-    For positive semidefinite neighboring operators the trace is real, so
-    $T_{k,h}=\tr(\eta_{k,h})$, and $T_{k,h}>0$ is equivalent to
-    $\eta_{k,h}\ne0$.
+The set $C$ of retained sectors is the set of vertices on
+directed cycles of positive length, in the sense of
+\cite[Section~III]{Beigi2012Classification}. Define
+$T_{k,h}=\re\tr(\eta_{k,h})$ for $k,h\in C$.
+For positive semidefinite neighboring operators
+$T_{k,h}=\tr(\eta_{k,h})$, and $T_{k,h}>0$ if and only if
+$\eta_{k,h}\ne0$.
 \end{definition}
-
-% **Local fix (cyclic-active restriction):** this theorem concerns the restricted
-% cyclic support, not the full trace matrix in CPSV16 Lemma `propSN`. See
-% docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Deletion of sectors absent from cyclic products]
-    \label{thm:mpdo_cyclic_active_deletion}
-    \lean{MPOTensor.PhysicalSectorFactorization.isCyclicActiveSector_of_cyclic_edges}
-    \lean{MPOTensor.PhysicalSectorFactorization.neighboringOperator_ne_zero_of_cyclicNeighboringProduct_ne_zero}
-    \lean{MPOTensor.PhysicalSectorFactorization.isCyclicActiveSector_of_cyclicNeighboringProduct_ne_zero}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicNeighboringProduct_eq_zero_of_not_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        map_cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector}
-    \leanok
-    \uses{def:mpdo_cyclic_active_sector,def:mpdo_physical_sector_chain_coordinates}
-    Let $N\geq1$ and let $k=(k_0,\ldots,k_{N-1})$ be a cyclic sector
-    configuration. If $k_n\notin C$ for some $n$, then $\Omega_k=0$.
-    Thus deleting the sectors outside $C$ leaves every finite cyclic
-    neighboring product unchanged. For every linear contraction $\Phi$,
-    including a composition of reindexings and partial traces,
-    $\Omega_k=0$ implies $\Phi(\Omega_k)=0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    If $\Omega_k\ne0$, each factor $\eta_{k_n,k_{n+1}}$ is nonzero; otherwise
-    every matrix entry of the product vanishes. Starting with the edge
-    $k_n\to k_{n+1}$ and following the remaining cyclic edges gives a return
-    path to $k_n$. Hence every $k_n$ belongs to $C$. The last assertion is
-    the linear identity $\Phi(0)=0$.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1597--1619.
-% **Scope restriction (selected-sector visibility):** the argument remains in the
-% auxiliary space of the original injective tensor and transfers only literal
-% zero edges from the selected factorization. See
-% docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Trace-visible recurrence of selected fixed-product sectors]
-    \label{thm:mpdo_selected_fixed_product_cyclic_recurrence}
-    \lean{MPOTensor.CommutingForm.%
-        exists_positive_scalar_mpo_changePhysicalBasis_eq_smul_selected}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        changePhysicalBasis_physicalCoordinateMatrix_isInjective}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        trace_sectorCoordinateTensor_mul_eq_zero_of_not_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        changePhysicalBasis_apply_ne_eq_zero_of_mpo_two_eq_smul}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        changePhysicalBasis_apply_eq_zero_of_not_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        changePhysicalBasis_mul_eq_zero_of_neighboringOperator_eq_zero}
-    \lean{MPOTensor.PhysicalSectorFactorization.retainedBulkProduct}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_retainedBulkProduct_diag_ne_zero_of_neighboringOperator_ne_zero}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_cyclicNeighboringProduct_diag_ne_zero_of_neighboringOperator_ne_zero}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_retainedBulkProduct_diag_ne_zero_of_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_cyclicNeighboringProduct_diag_ne_zero_of_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_changePhysicalBasis_apply_ne_zero_of_isCyclicActiveSector}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        CyclicActiveOriginalEntryIndex}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        cyclicActiveOriginalOneSiteMatrixFamily}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        cyclicActiveOriginalOneSiteMatrixFamily_span_eq_top}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        cyclicActive_reflTransGen_neighboringOperator_ne_zero_of_closed_mpo}
-    \lean{MPOTensor.CommutingForm.%
-        selectedFixedProduct_cyclicActive_reflTransGen_neighboringOperator_ne_zero}
-    \leanok
-    \uses{def:injective,def:mpdo_eta_local_structure_data,thm:mpdo_eta_fixed_bond_product_tensor,thm:mpdo_fixed_bond_positive_physical_sector_representative,def:mpdo_physical_sector_factorization,def:mpdo_cyclic_active_sector}
-    Let $K$ be an injective tensor with a commuting form. Let $C$ be the
-    exact fixed-product tensor selected from its commuting bond, and let $F$ be
-    the associated positive physical-sector factorization. Then any two sectors
-    in the positive-length cyclic support of $F$ are joined by a directed path
-    of nonzero neighboring operators.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:trace_pairing_injective}
-    At lengths two and three, express the closed operators of $K$ in the
-    physical coordinates of $F$. They are nonzero scalar multiples of the
-    corresponding closed operators of $C$. The length-two identity and
-    nondegeneracy of the trace pairing show that cross-sector matrices of
-    $K$ vanish, as do diagonal matrices belonging to sectors outside cyclic
-    support. Hence the remaining cyclic-sector matrices span the full
-    auxiliary matrix algebra.
-
-    Positivity gives a nonzero diagonal coefficient on a closed sector
-    word through every cyclic sector. Its proportional coefficient for $K$
-    shows that each cyclic sector contributes a nonzero one-site matrix of
-    $K$. The length-three identity transfers a zero neighboring operator of
-    $F$ to a zero ordered product of the corresponding two sector spaces of
-    $K$.
-
-    Fix a cyclic sector and let $S$ be the sectors reachable from it. If a
-    cyclic sector lay outside $S$, the matrix spaces generated by $S$ and by
-    its complement would both be nonzero, their sum would be the full matrix
-    algebra, and every product from the first space to the second would
-    vanish. This contradicts the one-sided matrix-space obstruction.
-\end{proof}
-
-\begin{lemma}[Selected fixed-product reduced states]
-    \label{thm:mpdo_selected_fixed_product_reduced_states}
-    \lean{MPOTensor.CommutingForm.%
-        selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis}
-    \leanok
-    \uses{def:mpdo_eta_local_structure_data,thm:mpdo_fixed_bond_positive_physical_sector_representative}
-    Let $K$ have a commuting form, let $F$ be the positive
-    physical-sector factorization of its selected fixed-product tensor, and
-    express $K$ in the physical coordinates of $F$. For every $N\geq2$ and
-    $L\leq N$, the selected sector-coordinate tensor and the transformed
-    source tensor have the same normalized $L$-site reduced state.
-\end{lemma}
-
-\begin{proof}\leanok
-    At length $N$, the unnormalized periodic operators satisfy
-    \[
-        \rho^{(N)}(K_F)=c_N\,\rho^{(N)}(C_F),
-        \qquad c_N>0.
-    \]
-    The scalar cancels under trace normalization, and taking the prescribed
-    partial trace preserves the equality.
-\end{proof}
-
-\begin{lemma}[Adjacent selected fixed-product marginals]
-    \label{thm:mpdo_selected_fixed_product_adjacent_marginals}
-    \lean{MPOTensor.CommutingForm.%
-        selectedFixedProduct_reducedBlockState_succ_succ_eq_succ_of_isSourceZCL}
-    \leanok
-    \uses{def:mpo_source_zcl,def:mpdo_eta_local_structure_data,thm:mpdo_selected_fixed_product_reduced_states}
-    Let $K$ have a commuting form and source zero correlation length,
-    and let $C$ be the selected fixed-product tensor in its physical-sector
-    coordinates. For every $L>0$, the normalized $L$-site reduced states of
-    $C$ obtained from chain lengths $L+2$ and $L+1$ are equal.
-\end{lemma}
-
-\begin{proof}\leanok
-    In the selected physical coordinates, the periodic operators of $K$ at
-    both lengths are positive nonzero scalar multiples of those of $C$.
-    Cancelling these scalars by
-    Lemma~\ref{thm:mpdo_selected_fixed_product_reduced_states}, passing
-    through the physical isometry, and applying source marginal stability
-    yields equality of the two reduced states.
-\end{proof}
-
-\begin{lemma}[Iterated selected fixed-product marginals]
-    \label{thm:mpdo_selected_fixed_product_iterated_marginals}
-    \lean{MPOTensor.CommutingForm.%
-        selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL}
-    \leanok
-    \uses{def:mpo_source_zcl,def:mpdo_eta_local_structure_data,thm:mpdo_selected_fixed_product_reduced_states,thm:mpdo_source_zcl_iterated_marginal_stability}
-    Under the hypotheses of
-    Lemma~\ref{thm:mpdo_selected_fixed_product_adjacent_marginals}, for every
-    $L>0$, the normalized $L$-site reduced states of the selected fixed-product
-    tensor obtained from chain lengths $L+3$ and $L+1$ are equal.
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying the two-step source marginal identity to $K$, passing both sides
-    through the selected physical isometry, and cancelling the two positive
-    realization scalars gives equality of the reduced states.
-\end{proof}
-
-\begin{lemma}[Positive traces of the selected fixed product]
-    \label{thm:mpdo_selected_fixed_product_positive_traces}
-    \lean{MPOTensor.CommutingForm.%
-        exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL}
-    \leanok
-    \uses{def:mpo_source_zcl,def:mpdo_eta_local_structure_data,thm:mpdo_fixed_bond_positive_physical_sector_representative}
-    Let $K$ have a commuting form and source zero correlation length.
-    For every $N\geq2$, the trace of the selected fixed-product periodic
-    operator is a strictly positive real number.
-\end{lemma}
-
-\begin{proof}\leanok
-    The selected neighboring operators are positive semidefinite, so their
-    cyclic product is positive semidefinite. Its trace cannot vanish:
-    positive proportionality would then force the trace of the source
-    periodic operator to vanish, contrary to source zero correlation length.
-    A nonzero positive semidefinite matrix has strictly positive real trace.
-\end{proof}
-
-\begin{lemma}[Stabilization of the support of an irreducible square]
-    \label{thm:matrix_irreducible_square_support_stabilization}
-    \lean{Matrix.IsIrreducible.%
-        pow_two_pos_of_pow_two_support_eq_pow_three_support}
-    \leanok
-    Let $T$ be a nonnegative irreducible real matrix on a finite index set.
-    Suppose that
-    \begin{align}
-        (T^2)_{i,j}>0
-        \quad\Longleftrightarrow\quad
-        (T^3)_{i,j}>0
-        \notag
-    \end{align}
-    for every pair $i,j$. Then $(T^2)_{i,j}>0$ for every pair $i,j$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Right multiplication by $T$ propagates equality of the positive supports
-    of two consecutive powers. Hence all powers from the second onward have
-    the same positive support. Irreducibility gives a positive path from
-    $i$ to $j$. If its length is one, append a positive return path at $j$.
-    The resulting path has length at least two, so support stabilization
-    reduces it to a positive path of length two from $i$ to $j$.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1606--1617.
-% **Scope restriction (coefficient extraction):** recurrence, adjacent
-% marginal equality, and positive finite-chain normalizations are explicit
-% hypotheses. See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Strict positivity from adjacent cyclic-sector marginals]
-    \label{thm:mpdo_cyclic_active_square_positive_adjacent_marginals}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        cyclicActiveSectorTraceMatrix_pow_two_pos_of_adjacent_marginals}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_cyclic_active_sector}
-    Let $F$ be a physical-sector factorization whose neighboring operators are
-    positive semidefinite, and let $T_C$ be the trace matrix on its
-    cyclic-active sectors. Assume that every ordered pair of cyclic-active
-    sectors is joined by a path of nonzero neighboring operators. Assume also
-    that, for every $L>0$, the normalized $L$-site marginals obtained from
-    chain lengths $L+2$ and $L+1$ are equal, and that the closed operator has
-    a positive real trace at every length $N\geq2$. Then
-    $(T_C^2)_{q,h}>0$ for every pair of cyclic-active sectors $q,h$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpdo_suffix_sector_contraction,thm:mpdo_suffix_marginal_block_expansion,thm:matrix_irreducible_square_support_stabilization}
-    Fix $q,h$ and choose a retained sector path from $h$ to $q$. Positivity
-    makes its retained trace product $P_{h,q}$ nonzero. Tracing one suffix
-    site and two suffix sites gives the respective block-trace coefficients
-    $P_{h,q}(T_C^2)_{q,h}$ and $P_{h,q}(T_C^3)_{q,h}$. Equality of the
-    normalized marginals and positivity of their normalizations show that
-    $(T_C^2)_{q,h}$ vanishes exactly when $(T_C^3)_{q,h}$ vanishes.
-    Recurrence makes $T_C$ irreducible, so
-    Lemma~\ref{thm:matrix_irreducible_square_support_stabilization} applies.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1606--1617.
-% **Scope restriction (coefficient extraction):** recurrence, adjacent
-% marginal equality, and positive finite-chain normalizations are explicit
-% hypotheses. See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Normalization from adjacent cyclic-sector marginals]
-    \label{thm:mpdo_cyclic_active_square_cube_adjacent_marginals}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_normalized_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three_of_adjacent_marginals}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_cyclic_active_sector}
-    Let $F$ be a physical-sector factorization whose neighboring operators are
-    positive semidefinite, and let $T_C$ be the trace matrix on its
-    cyclic-active sectors. Assume that every ordered pair of cyclic-active
-    sectors is joined by a path of nonzero neighboring operators. Assume also
-    that, for every $L>0$, the normalized $L$-site marginals obtained from
-    chain lengths $L+2$ and $L+1$ are equal, and that the closed operator has
-    a positive real trace $Z_N$ at every length $N\geq2$. Then there is a
-    number $\lambda>0$ such that
-    \begin{align}
-        (\lambda^{-1}T_C)^2
-         & =(\lambda^{-1}T_C)^3.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpdo_suffix_sector_contraction,thm:mpdo_suffix_marginal_block_expansion,thm:mpdo_cyclic_active_square_positive_adjacent_marginals}
-    By
-    Lemma~\ref{thm:mpdo_cyclic_active_square_positive_adjacent_marginals},
-    every entry of $T_C^2$ is positive. For fixed $q,h$, choose a positive
-    summand $(T_C)_{h,r}(T_C)_{r,q}$ of $(T_C^2)_{h,q}$. The retained
-    three-sector word $h,r,q$ has nonzero trace product. Comparing the two
-    adjacent marginals at retained length three gives
-    \begin{align}
-        (T_C^3)_{q,h}
-         & =\frac{Z_5}{Z_4}(T_C^2)_{q,h}.
-        \notag
-    \end{align}
-    The ratio is independent of $q,h$. Taking $\lambda=Z_5/Z_4$ proves the
-    assertion.
-\end{proof}
-
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-% 1597--1619.
-% **Scope restriction (coefficient extraction):** this proves the normalized
-% square--cube identity preceding the source's rank-one conclusion. See
-% docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Selected fixed-product square--cube identity]
-    \label{thm:mpdo_selected_fixed_product_square_cube}
-    \lean{MPOTensor.CommutingForm.%
-        exists_normalized_selectedFixedProduct_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three}
-    \leanok
-    \uses{def:injective,def:mpo_source_zcl,def:mpdo_eta_local_structure_data,def:mpdo_physical_sector_factorization,thm:mpdo_eta_fixed_bond_product_tensor,thm:mpdo_fixed_bond_positive_physical_sector_representative,def:mpdo_cyclic_active_sector}
-    Let $K$ be an injective tensor with a commuting form and source zero
-    correlation length. Let $F$ be the
-    positive physical-sector factorization of the selected fixed-product
-    tensor, and let $T_C$ be its trace matrix on cyclic-active sectors. There
-    is a number $\lambda>0$ such that
-    \begin{align}
-        (\lambda^{-1}T_C)^2=(\lambda^{-1}T_C)^3.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpdo_source_zcl_marginal_stability,thm:mpdo_eta_fixed_bond_product_tensor,thm:mpdo_fixed_bond_positive_physical_sector_representative,thm:mpdo_selected_fixed_product_cyclic_recurrence,thm:mpdo_selected_fixed_product_adjacent_marginals,thm:mpdo_selected_fixed_product_positive_traces,thm:mpdo_cyclic_active_square_cube_adjacent_marginals}
-    Express the original tensor in the physical coordinates of $F$. At every
-    length $N\geq2$, its closed operator is a positive scalar multiple of the
-    selected closed operator. Source zero correlation length therefore gives
-    the adjacent marginal equality for the selected tensor, and positivity
-    gives positive selected traces.
-    Lemma~\ref{thm:mpdo_selected_fixed_product_cyclic_recurrence} gives
-    recurrence.
-    Lemma~\ref{thm:mpdo_cyclic_active_square_cube_adjacent_marginals} now
-    gives the required normalization.
-\end{proof}
-
-\begin{lemma}[Markov cuts from the selected fixed product]
-    \label{thm:mpdo_selected_fixed_product_markov_cuts}
-    \lean{MPOTensor.CommutingForm.%
-        exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL}
-    \leanok
-    \uses{def:injective,def:mpo_source_zcl,def:mpdo_eta_local_structure_data,thm:mpdo_fixed_bond_positive_physical_sector_representative}
-    Let $K$ be an injective tensor with a commuting form and source zero
-    correlation length. Express $K$ in the one-site physical coordinates of the
-    positive fixed-product factorization selected by the commuting form.
-    For arbitrary $A,C\geq0$, the normalized marginal on consecutive regions of
-    lengths $A$, $1$, and $C$, obtained from the periodic chain of length
-    $A+C+2$, admits a Hayashi Markov decomposition.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_selected_fixed_product_cyclic_recurrence,thm:mpdo_selected_fixed_product_adjacent_marginals,thm:mpdo_selected_fixed_product_iterated_marginals,thm:mpdo_selected_fixed_product_positive_traces,thm:mpdo_selected_fixed_product_reduced_states,thm:mpdo_selected_fixed_product_square_cube,thm:mpdo_cyclic_active_square_positive_adjacent_marginals,thm:mpdo_cyclic_active_explicit_fourth_region_blocks,thm:mpdo_cyclic_active_markov_of_fourth_region,thm:matrix_primitive_pow_two_rank_one}
-    The selected trace matrix is recurrent, and its square is strictly
-    positive. After the positive normalization of
-    Lemma~\ref{thm:mpdo_selected_fixed_product_square_cube}, its square and
-    cube agree. Thus the normalized matrix is primitive, with its second
-    power as a positive power, and the latter factors as
-    $a b^{\mathsf T}$ for strictly positive vectors $a,b$.
-
-    Transfer the three-suffix/one-suffix marginal identity from the source
-    tensor to the selected fixed product. In cyclic-active coordinates, its
-    retained blocks are the unchanged interior neighboring products tensored
-    with the boundary factors determined by $a$ and $b$. Regrouping at the
-    distinguished middle site gives the direct sum of normalized positive
-    left and right path states. Their trace products are nonnegative and sum
-    to one. Finally, positive proportionality identifies this selected
-    normalized marginal with the marginal of $K$ in the same physical
-    coordinates.
-\end{proof}
 
 % **Local fix (cyclic-active restriction):** this is a restricted replacement for
 % the primitive-matrix step of the SAL-dependent CPSV16 Lemma `propSN`. See
@@ -611,272 +78,105 @@
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero}
     \lean{MPOTensor.PhysicalSectorFactorization.exists_cyclicActive_two_edge_return}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_isIrreducible}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_pow_two_diag_pos}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_pow_three_diag_pos}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_isPrimitive}
     \leanok
     \uses{def:injective,def:mpdo_cyclic_active_sector}
     Suppose that the virtual dimension is positive, the MPO tensor is
     injective, and every $\eta_{k,h}$ is positive semidefinite. Then $C$ is
-    nonempty and the matrix $T$ is primitive. More precisely, $T$ is
-    irreducible and every $k\in C$ satisfies
-    \begin{align}
-        (T^2)_{k,k} & >0,
-        \notag            \\
-        (T^3)_{k,k} & >0.
-        \notag
-    \end{align}
+    nonempty and the matrix $T$ is primitive.
 \end{lemma}
 
 \begin{proof}\leanok
-    The virtual matrices of all physical sectors span the full matrix
-    algebra. If $A=A_k^{xy}$ is nonzero, nondegeneracy of the trace pairing
-    gives a virtual matrix $B=A_q^{uv}$ such that $\tr(AB)\ne0$.
-    Cyclicity gives $\tr(BA)=\tr(AB)\ne0$, and therefore
-    $\eta_{k,q}\ne0$ and $\eta_{q,k}\ne0$.
-    Thus a sector containing a nonzero virtual matrix lies on a directed
-    two-cycle. Hence every virtual matrix outside $C$ vanishes, and the
-    virtual matrices belonging to $C$ still span the full algebra.
-
-    If a proper directed cut separated two nonempty subsets $C_1,C_2$ of
-    $C$, let $V_{C_i}$ denote the span of the virtual matrices in $C_i$.
-    Absence of an edge across the cut gives
-    \begin{align}
-        V_{C_1}V_{C_2}  & =\{0\},
-        \notag                             \\
-        V_{C_1}+V_{C_2} & =M_D(\mathbb C).
-        \notag
-    \end{align}
-    Both spaces contain a nonzero matrix. This contradicts the one-sided
-    product obstruction for two nonzero subspaces whose sum is the full
-    matrix algebra. Thus $T$ is irreducible. The same trace pairing gives a
-    two-edge return through each sector and closes every retained edge
-    through a third retained sector. These yield the displayed positive
-    diagonal entries of $T^2$ and $T^3$; the coprime return lengths imply
-    primitivity.
+    \uses{thm:mpdo_active_sector_three_step_return_and_primitivity}
+    The virtual matrices span the full matrix algebra. If $A=A_k^{xy}\ne0$, then $\tr(AB)\ne0$ for some
+    $B=A_q^{uv}$, so $\eta_{k,q}\ne0$, $\eta_{q,k}\ne0$ and $k\in C$. So the sectors in $C$ span already, and
+    the same pairing closes every edge $k\to h$ through a third one.
+    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity} applies.
 \end{proof}
 
 % **Local fix (cyclic-active restriction):** CPSV16 line 1613 uses the one-step
-% coefficient, whereas this restricted theorem proves rank one for its square.
+% coefficient, whereas this restricted theorem factorizes its square.
 % See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Rank-one cyclic-active two-step coefficient]
+\begin{lemma}[Positive factorization of the cyclic-active two-step coefficient]
     \label{thm:mpdo_cyclic_active_zcl_rank_one}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_leftTensor}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_rightTensor}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_neighboringOperator}
-    \lean{MPOTensor.PhysicalSectorFactorization.reindex_cyclicActiveLeftRestriction_activeSectorTraceMatrix}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one}
-    \lean{MPOTensor.PhysicalSectorFactorization.normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one}
-    \lean{MPOTensor.PhysicalSectorFactorization.exists_normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one_of_isSourceZCL}
+    \lean{MPOTensor.PhysicalSectorFactorization.exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL}
     \leanok
     \uses{def:mpo_source_zcl,thm:mpdo_cyclic_active_trace_matrix_primitive,thm:matrix_primitive_pow_two_rank_one}
     Under the hypotheses of
     Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive}, suppose that
-    the physical-trace transfer has source zero correlation length. There is
-    a number $\lambda>0$ such that, with $\widehat T=\lambda^{-1}T$,
+    the physical-trace transfer has source zero correlation length. There are
+    a number $\lambda>0$ and strictly positive vectors $a,b$ on $C$ such
+    that, with $\widehat T=\lambda^{-1}T$,
     \begin{align}
-        \widehat T^2        & =\widehat T^3,
-        \notag                               \\
-        \rank(\widehat T^2) & =1,
+        \widehat T^2=\widehat T^3=a\,b^{\mathsf T},
+        \qquad a\mathbin{\boldsymbol\cdot}b=1,
         \notag
     \end{align}
     and $\tr(\widehat T^m)=\tr(\widehat T)$ for every $m\geq1$.
-    By matrix multiplication, the two-step coefficient is
-    $(\widehat T^2)_{k,h}=\sum_{q\in C}\widehat T_{k,q}\widehat T_{q,h}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Set the left sector tensor equal to zero outside $C$. The span
-    argument of Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive} shows
-    that this does not change the physical tensor, and the
-    neighboring operators with both indices in $C$ are unchanged. The
-    source zero-correlation-length relation, applied through this
-    restricted factorization, gives
-    $\widehat T^2=\widehat T^3$ on the cyclic-active indices. By
-    Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive},
-    $\widehat T$ is primitive. Its square is therefore a strictly positive
-    idempotent matrix and has rank one.
+    \uses{thm:mpdo_cyclic_active_trace_matrix_primitive,thm:mpdo_active_trace_matrix_literal_zcl_powers,lem:mpo_source_zcl_normalized_idempotent,thm:matrix_primitive_pow_two_rank_one}
+    The virtual matrices outside $C$ vanish. For some $\lambda>0$, $\lambda^{-1}$ times the physical-trace
+    transfer is idempotent, and Lemma~\ref{thm:mpdo_active_trace_matrix_literal_zcl_powers} gives
+    $\widehat T^2=\widehat T^3$ and the trace identities. By
+    Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive} $\widehat T$ is primitive, so $\widehat T^2$ is a
+    strictly positive idempotent, which has rank one.
 \end{proof}
 
-% Tracked in https://github.com/LionSR/TNLean/issues/4445.
-% **Local fix (cyclic-active restriction):** the intermediate sum is over the
-% positive-length cyclic support.  See
+% **Local fix (cyclic-active restriction):** the boundary vectors come from the
+% factorization of $(\lambda^{-1}T)^2$, not of $T$. See
 % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\begin{lemma}[Cyclic-active three-boundary trace coefficient]
-    \label{thm:mpdo_cyclic_active_three_boundary_trace}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sum_cyclicActive_trace_mul_trace_eq_pow_two}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        neighboringOperator_trace_eq_cyclicActiveSectorTraceMatrix}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sum_cyclicActive_normalized_trace_mul_trace_eq_pow_two}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sum_cyclicActive_partialTraceRight_threeSiteSectorClosure}
-    \leanok
-    \uses{def:mpdo_cyclic_active_sector,thm:mpdo_sector_closure_partial_traces}
-    Let $C$ be the set of cyclic-active sectors and suppose that every
-    neighboring operator is positive semidefinite. For $q,h\in C$,
-    \begin{align}
-        \sum_{r\in C}\tr(\eta_{q,r})\tr(\eta_{r,h})
-         & =(T_C^2)_{q,h}.
-        \label{eq:mpdo_cyclic_tc_sq_entry}
-    \end{align}
-    More generally, if $B_{q,h}(X)$ denotes the outer boundary operator in
-    the three-site closure, then
-    \begin{align}
-        \sum_{r\in C}\tr_{\mathrm{mid}}
-        (B_{q,h}(X)\otimes\eta_{q,r}\otimes\eta_{r,h})
-         & =(T_C^2)_{q,h}B_{q,h}(X).
-        \label{eq:mpdo_cyclic_tc_sq_boundary_closure}
-    \end{align}
-    Here $\tr_{\mathrm{mid}}$ traces both neighboring factors.
-
-    For every $\lambda\in\R$, set
-    $\widehat T_C=\lambda^{-1}T_C$. The same calculation with each fully
-    traced edge multiplied by $\lambda^{-1}$ gives
-    \begin{align}
-        \sum_{r\in C}
-        \lambda^{-1}\tr(\eta_{q,r})
-        \lambda^{-1}\tr(\eta_{r,h})
-         & =(\widehat T_C^2)_{q,h}.
-        \label{eq:mpdo_cyclic_tc_sq_normalized}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Positivity makes each $\tr(\eta_{a,b})$ real. Expanding matrix
-    multiplication gives (\ref{eq:mpdo_cyclic_tc_sq_entry}):
-    \begin{align}
-        (T_C^2)_{q,h}
-         & =\sum_{r\in C}(T_C)_{q,r}(T_C)_{r,h}
-        =\sum_{r\in C}\tr(\eta_{q,r})\tr(\eta_{r,h}).
-        \notag
-    \end{align}
-    The partial trace of the fixed-sector three-site closure is
-    $\tr(\eta_{q,r})\tr(\eta_{r,h})B_{q,h}(X)$.
-    Summing over $r\in C$ proves (\ref{eq:mpdo_cyclic_tc_sq_boundary_closure}). Multiplying each of the
-    two trace factors by $\lambda^{-1}$ gives (\ref{eq:mpdo_cyclic_tc_sq_normalized}).
-\end{proof}
-
-\begin{lemma}[Fourth-region blocks from an explicit factorization]
-    \label{thm:mpdo_cyclic_active_explicit_fourth_region_blocks}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        reindex_reducedBlockState_add_three_eq_cyclicActiveFourthRegionBlock}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_cyclic_active_sector}
-    Let $F$ be a physical-sector factorization with positive semidefinite
-    neighboring operators. Suppose that $\lambda>0$ and that functions
-    $a,b$ on the cyclic-active sectors satisfy
-    \[
-        (\lambda^{-1}T_C)^2=a b^{\mathsf T}.
-    \]
-    For every $n\geq0$, reindex the $(n+1)$-site reduced state obtained from
-    the periodic chain of length $n+4$ by its retained open-edge coordinates.
-    The result is the inverse trace of the length-$(n+4)$ periodic operator
-    times the direct sum over retained sector words. A word outside cyclic
-    support contributes zero; every cyclic-active word contributes its
-    unchanged interior neighboring product tensored with the separated
-    boundary factors determined by $\lambda,a,b$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_cyclic_active_three_boundary_trace,thm:mpdo_cyclic_active_deletion}
-    Expanding the reduced state as a direct sum of three-suffix contractions,
-    the terms outside positive-length cyclic support vanish. For a retained
-    cyclic-active word, the three traced suffix sites leave the interior
-    product and the two-step boundary contraction, and substituting
-    $(\lambda^{-1}T_C)^2=a b^{\mathsf T}$ separates its two boundary
-    factors while retaining the normalization by the length-$(n+4)$ trace.
-\end{proof}
-
-\begin{lemma}[Cyclic-active fourth-region factorization]
-    \label{thm:mpdo_cyclic_active_fourth_region_factorization}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_cyclicActiveFourthRegion_formula_of_isSourceZCL}
-    \leanok
-    \uses{thm:mpdo_source_zcl_iterated_marginal_stability,thm:mpdo_cyclic_active_explicit_fourth_region_blocks,thm:mpdo_cyclic_active_three_boundary_trace,thm:mpdo_cyclic_active_deletion}
-    Let $\mathcal K$ be injective and have source zero correlation length,
-    and suppose its neighboring operators are positive semidefinite. There
-    are $\lambda>0$ and strictly positive functions $a,b$ on the
-    cyclic-active sectors, normalized by $a\mathbin{\boldsymbol\cdot}b=1$,
-    such that every fourth-region marginal is a direct sum over retained
-    sector words of the unchanged interior neighboring product tensored with
-    the separated left and right boundary factors determined by $a$ and $b$.
-
-    % Local fix (cyclic-active restriction): the coefficient being factorized
-    % is $(\lambda^{-1}T_C)^2$, obtained from one additional source-ZCL
-    % marginal replacement and three traced boundary sites. No equality
-    % between $T_C$ and $T_C^2$ is used. This correction is recorded in
-    % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\end{lemma}
-
-\begin{proof}\leanok
-    The additional marginal replacement leaves the retained interior product
-    unchanged and produces the two-step coefficient on the cyclic-active
-    sectors. Its positive rank-one factorization separates the two surviving
-    boundary sums. All sector words leaving the cyclic-active support vanish
-    before the two outer partial traces are evaluated.
-\end{proof}
-
-\begin{lemma}[Markov decomposition from an explicit fourth-region formula]
-    \label{thm:mpdo_cyclic_active_markov_of_fourth_region}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion}
-    \leanok
-    \uses{def:mpdo_physical_sector_factorization,def:mpdo_cyclic_active_sector}
-    Let $F$ be a positive-dimensional physical-sector factorization whose
-    neighboring operators are positive semidefinite. Fix $A,C\geq0$,
-    $\lambda\in\mathbb R$, and strictly positive functions $a,b$ on the
-    cyclic-active sectors. Suppose that the length-$(A+C+4)$ periodic
-    operator has positive trace, the length-$(A+C+2)$ periodic operator has
-    nonzero trace, and the normalized $(A+C+1)$-site reduced state at length
-    $A+C+2$ has the explicit fourth-region block formula determined by
-    $\lambda,a,b$. Then its tripartite form on regions of lengths
-    $A$, $1$, and $C$ admits a Hayashi Markov decomposition.
-\end{lemma}
-
-\begin{proof}\leanok
-    Regrouping every retained fourth-region block at the distinguished middle
-    sector splits its positive left and right path factors, which are
-    normalized by their traces (using fixed density matrices only when a
-    factor vanishes). The positive long-chain trace makes all block weights
-    nonnegative, and the nonzero short-chain trace makes the reduced state
-    trace one so that these weights sum to one. The resulting direct sum is
-    the Hayashi decomposition in the sector-coordinate middle-site splitting.
-\end{proof}
-
-\begin{lemma}[Cyclic-active Markov decomposition at every cut]
+\begin{lemma}[Markov decomposition at every cut]
     \label{thm:mpdo_cyclic_active_markov_all_cuts}
     \lean{MPOTensor.PhysicalSectorFactorization.%
         exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL}
     \leanok
-    \uses{thm:mpdo_cyclic_active_fourth_region_factorization,thm:mpdo_cyclic_active_markov_of_fourth_region}
-    Under the hypotheses of
-    Lemma~\ref{thm:mpdo_cyclic_active_fourth_region_factorization}, for
-    arbitrary $A,C\geq 0$, the fourth-region marginal on consecutive regions
-    of lengths $A$, $1$, and $C$ admits a Hayashi Markov decomposition.
-    The middle site decomposes as the direct sum of its left and right sector
-    factors. Each block is the tensor product of normalized positive left
-    and right path states, and its probability is the product of their
-    unnormalized traces divided by the positive periodic normalization.
-
-    % Local fix (cyclic-active restriction): the block weights and path states
-    % arise from the factorization of $(\lambda^{-1}T_C)^2$ described above.
-    % This correction is recorded in
-    % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
+    \uses{def:mpdo_physical_sector_factorization,def:mpo_source_zcl,def:injective}
+    Let $\mathcal K$ be injective with source zero correlation length, and let
+    $F$ be a physical-sector factorization of $\mathcal K$ whose neighboring
+    operators are positive semidefinite. For all $A,C\geq0$, the normalized
+    marginal of the chain of length $A+C+2$ on consecutive regions of lengths
+    $A$, $1$, and $C$ admits a Hayashi Markov decomposition in the sector
+    coordinates of $F$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Separating the retained chain at the distinguished middle site splits the
-    retained neighboring factors into the left and right path products while
-    turning the two cyclic endpoint factors into their respective boundary
-    matrices. Normalizing each positive block by its trace (using an arbitrary
-    trace-one positive matrix when the block vanishes), the trace-one identity
-    for the full marginal shows that the resulting non-negative block weights
-    sum to one.
+    \uses{thm:mpdo_cyclic_active_zcl_rank_one,thm:mpdo_cyclic_active_trace_matrix_primitive,lem:mpdo_source_zcl_marginal_stability}
+    The physical-trace transfer matrix is $E=\sum_{q\in C}u_qv_q^{\mathsf T}$ with the virtual vectors $u_q$, $v_q$ of the traced
+    left and right sector tensors, and $v_q^{\mathsf T}u_h=\tr(\eta_{q,h})=T_{q,h}$. By
+    Lemma~\ref{thm:mpdo_cyclic_active_zcl_rank_one}
+    \begin{tnmath}
+        \begin{align*}
+            E^3 & = \sum_{q,k,h\in C}\;\tn[gap=1.4]{ l_q : trace & r_q : trace & l_k : trace & r_k : trace & l_h : trace & r_h : trace } \\
+                & = \sum_{q,h\in C}u_q\,(T^2)_{q,h}\,v_h^{\mathsf T}
+                  = \lambda^2\Bigl(\sum_{q}a_qu_q\Bigr)\Bigl(\sum_{h}b_hv_h\Bigr)^{\mathsf T}
+        \end{align*}
+    \end{tnmath}
+    and $E$ is a positive multiple of $E^3$.
+
+    A letter vanishes between different sectors, and at a site
+    $s=(k;l,r)$ it is a column depending on $l$ times a row depending on $r$. So the marginal on $n+1$ sites
+    with one site traced has the entries
+    \begin{align}
+        c\,B_-(l_{x_0},l_{y_0})
+        \prod_{i<n}\eta\bigl((r_{x_i},l_{x_{i+1}}),(r_{y_i},l_{y_{i+1}})\bigr)\,
+        B_+(r_{x_{n}},r_{y_{n}}),
+        \qquad c\geq0,
+        \notag
+    \end{align}
+    where $l_s$, $r_s$ include the sector, $\eta=\bigoplus\eta_{q,h}$, and
+    $B_-=\bigoplus_k\sum_hb_h\tr_{\mathrm L}\eta_{h,k}$ and
+    $B_+=\bigoplus_k\sum_qa_q\tr_{\mathrm R}\eta_{k,q}$ are positive. With the two halves of every site side by side the marginal is
+    \begin{tnmath}
+        \[ c\bigoplus_{k_0,\ldots,k_n}\;
+            \tn[gap=1.5]{ B_-^{k_0} & \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{n-1},k_n} & & B_+^{k_n} }. \]
+    \end{tnmath}
+
+    At the middle site this vanishes between different sectors, and within a sector $j$ it is $L_jR_j$, with
+    $L_j$ on the first $A$ sites and the left coordinate. Both factors are entrywise products of $\eta$, $B_-$, $B_+$ with repeated
+    rows and columns, hence positive by the Schur product theorem. Normalize them; where the trace vanishes take any density matrix.
 \end{proof}
 
 \begin{lemma}[Physical-sector factorization and ZCL imply SAL]
@@ -899,22 +199,60 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Positivity of the neighboring operators makes every nonempty
-    sector-coordinate chain operator positive, and source zero correlation
-    length makes its trace nonzero. Applying
-    Lemma~\ref{thm:mpdo_cyclic_active_markov_all_cuts} with
-    $A=m-1$ and $C=N-m-1$ at every admissible cut and invoking the all-cut
-    Markov criterion gives saturation of the area law in sector coordinates,
-    which the physical isometry of $F$ carries back to $\mathcal K$.
+    In sector coordinates the chain operators are positive, with nonzero traces by zero correlation length.
+    Apply Lemma~\ref{thm:mpdo_cyclic_active_markov_all_cuts} with $A=m-1$, $C=N-m-1$ and the all-cut Markov
+    criterion; the isometry of $F$ carries the area law back.
+\end{proof}
+
+\begin{lemma}[A commuting form gives a positive sector factorization]
+    \label{thm:mpdo_commuting_form_positive_sector_factorization}
+    \lean{MPOTensor.CommutingForm.exists_posSemidef_physicalSectorFactorization}
+    \leanok
+    \uses{def:mpdo_eta_local_structure_data,def:mpdo_physical_sector_factorization,def:injective}
+    Let $\mathcal K$ be an injective tensor with a commuting form. Then
+    $\mathcal K$ has a physical-sector factorization, as in
+    \cite[Appendix~C.2, lines~1381--1388]{Cirac2016MPDO_arXiv}, whose
+    neighboring operators are all positive semidefinite.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_eta_local_sigma_nk2,thm:mpdo_eta_cyclic_edge_weight}
+    The commuting bond splits the site unitarily into $\bigoplus_kH_k^{\mathrm R}\otimes H_k^{\mathrm L}$ and
+    becomes a direct sum $W$ of positive $\eta^0_{k,h}$ on $H_k^{\mathrm R}\otimes H_h^{\mathrm L}$. So
+    $\mathcal K$ has the entries $c_N\prod_nW(\alpha_n,\alpha_{n+1})$, a letter $\alpha$ being a pair
+    of basis vectors. As the letters span the full matrix algebra, the case $N=4$ shows that a letter
+    is $\ell_\alpha r_\alpha^{\mathsf T}$ within a sector, $\ell_\alpha$ depending on the left and $r_\alpha$ on the right
+    coordinates, and vanishes between different ones.
+
+    Fix a nonzero letter $o$, a nonzero $\alpha_k$ in every sector that has one, and by spanning $\gamma_k$,
+    $\gamma'_k$ with
+    \begin{align}
+        p_k=(r_o^{\mathsf T}\ell_{\gamma_k})(r_{\gamma_k}^{\mathsf T}\ell_{\alpha_k})\ne0,
+        \qquad
+        p'_k=(r_{\alpha_k}^{\mathsf T}\ell_{\gamma'_k})(r_{\gamma'_k}^{\mathsf T}\ell_o)\ne0.
+        \notag
+    \end{align}
+    Let $w_k$, $w'_k$ be the same products for $W$. The ring through $o$ and $\alpha_h$ gives
+    $p_hp'_h=c_4w_hw'_h$, and the ring $o$, $\gamma_k$, $\alpha$, $\beta$, $\gamma'_h$, with $\alpha$ in $k$, $\beta$ in $h$ and
+    halves exchanged inside the sectors,
+    \begin{align}
+        p_k\,(r_\alpha^{\mathsf T}\ell_\beta)\,p'_h
+         & =c_5\,w_k\,W(\alpha,\beta)\,w'_h,
+        \qquad\text{so}\qquad
+        r_\alpha^{\mathsf T}\ell_\beta
+          =\frac{c_5}{c_4}\,\frac{p_h/w_h}{p_k/w_k}\,W(\alpha,\beta).
+        \notag
+    \end{align}
+    So $\ell_\beta/(p_h/w_h)$ and $r_\alpha\,p_k/w_k$ give the same letters, with the
+    neighboring operators $(c_5/c_4)\,\eta^0_{k,h}$, or zero if a sector has no nonzero letter.
 \end{proof}
 
 \begin{lemma}[The commuting form and ZCL imply SAL]
     \label{thm:mpdo_translation_invariant_commuting_form_zcl_sal}
     \lean{MPOTensor.CommutingForm.isSAL_of_isSourceZCL}
     \leanok
-    \uses{def:mpdo_eta_local_structure_data,def:mpo_source_zcl,def:is_sal,def:mpdo,def:injective}
-    Let $\mathcal K$ be an injective tensor generating MPDOs. Suppose
-    that there is one
+    \uses{def:mpdo_eta_local_structure_data,def:mpo_source_zcl,def:is_sal,def:injective}
+    Let $\mathcal K$ be an injective tensor. Suppose that there is one
     positive two-site bond $B$ whose translates commute and, for every
     $N\geq2$, a constant $c_N>0$ such that
     \begin{align}
@@ -922,33 +260,23 @@
          & =c_N\prod_{i=0}^{N-1}B_{i,i+1}.
         \notag
     \end{align}
-    Establishing the proposition of
-    \cite[Appendix~C.2, lines~1597--1619]{Cirac2016MPDO_arXiv}, if the
-    physical-trace transfer of $\mathcal K$ has zero correlation length, then
-    $\mathcal K$ saturates the area law.
+    If the physical-trace transfer of $\mathcal K$ has zero correlation length,
+then $\mathcal K$ saturates the area law
+\cite[Appendix~C.2, lines~1597--1619]{Cirac2016MPDO_arXiv}.
 
     % **Local fix (cyclic-active two-step coefficient):** Source lines
     % 1613--1616 use an invalid one-step rank-one inference. The proof instead
     % uses the positive rank-one factorization of the cyclic-active two-step
-    % coefficient and transports the normalized marginals from the selected
-    % fixed-product tensor to the source tensor. Documented in
+    % coefficient. Documented in
     % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_selected_fixed_product_markov_cuts,thm:mpdo_all_cut_markov_implies_sal,thm:mpdo_sal_physical_isometry_transport,lem:mpdo_sitewise_physical_coordinate_congruence,thm:mpdo_source_zcl_strict_positive_length_normalization}
-    Express $\mathcal K$ in the one-site physical coordinates selected by
-    the fixed bond. Positivity of every periodic operator is preserved by
-    this isometry, and its trace is unchanged, hence nonzero at every
-    positive length by source zero correlation length.
-
-    For every $1\leq m\leq\lfloor N/2\rfloor$, applying
-    Lemma~\ref{thm:mpdo_selected_fixed_product_markov_cuts} with
-    $A=m-1$ and $C=N-m-1$ ($A+C+2=N$) gives the quantum Markov
-    decomposition required at the $m$-th cut. The all-cut criterion then gives
-    saturation of the area law in the selected physical coordinates, and
-    isometric invariance of the chain and marginal entropies carries
-    saturation back to $\mathcal K$.
+    \uses{thm:mpdo_commuting_form_positive_sector_factorization,thm:mpdo_physical_sector_factorization_zcl_sal}
+    By Lemma~\ref{thm:mpdo_commuting_form_positive_sector_factorization} the
+    tensor has a physical-sector factorization with positive semidefinite
+    neighboring operators, and
+    Lemma~\ref{thm:mpdo_physical_sector_factorization_zcl_sal} applies.
 \end{proof}
 
 \begin{lemma}[The commuting form gives the one-sector GSNNCH form]
@@ -961,10 +289,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At each chain length, the commuting bond is positive, its first two
-    translates commute, and the operator is a positive multiple of their
-    product; Lemma~\ref{thm:mpdo_commuting_form_data_has_gsnnch_form} gives the
-    explicit one-sector GSNNCH decomposition.
+    Lemma~\ref{thm:mpdo_commuting_form_data_has_gsnnch_form} at each chain length.
 \end{proof}
 
 \begin{theorem}[SAL is equivalent to the commuting form]
@@ -972,7 +297,7 @@
     \lean{MPOTensor.isSAL_iff_nonempty_commutingForm}
     \leanok
     \uses{cor:mpdo_eta_local_structure_of_is_sal,thm:mpdo_translation_invariant_commuting_form_zcl_sal}
-    Let $\mathcal K$ be an injective tensor generating MPDOs whose
+    Let $\mathcal K$ be an injective tensor whose
     physical-trace transfer has zero correlation length. Then $\mathcal K$
     saturates the area law if and only if it has a commuting form, as
     announced in \cite[Appendix~C.2, line~1567]{Cirac2016MPDO_arXiv}.
@@ -1000,10 +325,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal} gives the
-    commuting form, whose single positive bond gives the one-sector
-    form by Lemma~\ref{thm:mpdo_eta_local_structure_has_gsnnch_form}. SAL
-    includes the nonvanishing of every positive-length trace, so
+    Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal} gives the commuting form, which is a one-sector form
+    by Lemma~\ref{thm:mpdo_eta_local_structure_has_gsnnch_form}. SAL includes nonzero traces, so
     Lemma~\ref{thm:mpdo_gsnnch_of_sector_form} applies.
 \end{proof}
 
@@ -1011,40 +334,34 @@
     Suppose that $K$ satisfies $\mathrm{SAL}(K)$ and admits a physical-sector
     factorization whose neighboring operators $\eta_{k,h}$ are simultaneously
     positive semidefinite. The associated two-site bond is
-    \begin{align}
-        B & =\sum_{k,h}
-        \Id_{H_L^{(k)}}\otimes
-        \eta_{k,h}\otimes
-        \Id_{H_R^{(h)}},
-        \label{eq:mpdo_eta_bond_assembly} \\
-        B & \geq0,
-        \notag
-    \end{align}
-    and, for every $N\geq2$,
-    \begin{align}
-        \sigma^{(N)}(K)
-                              & =c_N\prod_{n=1}^{N}B_{n,n+1},
-        \label{eq:mpdo_eta_product_form}                      \\
-        c_N                   & >0,
-        \notag                                                \\
-        [B_{i,i+1},B_{j,j+1}] & =0.
-        \notag
-    \end{align}
-    Under this hypothesis,
-    Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
-    gives the commuting form and proves
-    (\ref{eq:mpdo_eta_bond_assembly})--(\ref{eq:mpdo_eta_product_form}) with
-    $c_N=1$, which is the commuting-form conclusion. Adjacent translates commute on every
-    periodic chain of length at least three by
-    Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}, and the
-    crossed two-site case is
-    Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. Disjoint
-    translates commute by
-    Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}. These cases
-    give pairwise commutativity at every length $N\geq2$ by
-    Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}. Given the
-    physical-sector factorization, the all-length product identity is
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
-    The doubled-index transfer condition enters only in the subsequent
-    renormalization fixed point and single-bond branch conclusions.
+\begin{tnmath}
+\begin{equation}
+B = \sum_{k,h}
+\Id_{H_L^{(k)}}\otimes
+\eta_{k,h}\otimes
+\Id_{H_R^{(h)}}
+= \sum_{k,h}\;\tn{ | & r_k & l_h & | } \geq0,
+\label{eq:mpdo_eta_bond_assembly}
+\end{equation}
+\end{tnmath}
+and, for every $N\geq2$, with some $c_N>0$ and
+$[B_{i,i+1},B_{j,j+1}]=0$,
+\begin{equation}
+\sigma^{(N)}(K)
+=c_N\prod_{n=1}^{N}B_{n,n+1}.
+\label{eq:mpdo_eta_product_form}
+\end{equation}
+Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+proves
+(\ref{eq:mpdo_eta_bond_assembly})--(\ref{eq:mpdo_eta_product_form}) with
+$c_N=1$. Adjacent translates commute on every
+periodic chain of length at least three by
+Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}, in the
+crossed two-site case by
+Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}, and disjoint
+translates by
+Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}; together this is
+Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}. The product
+identity is
+Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
 \end{remark}

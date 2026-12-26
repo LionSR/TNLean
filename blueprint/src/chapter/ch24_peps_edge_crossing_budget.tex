@@ -11,6 +11,14 @@
         C(A) & =\{i\in I:S_i\cap A\ne\varnothing,\ S_i\setminus A\ne\varnothing\}.
         \label{eq:area_law_crossing_supports}
     \end{align}
+    For example,
+    \begin{tnmath}
+        \[ \code[gap=1.3]{ A : region, blue, label=none \on (2,2)..(4,3) \\ \wire (1,y), (6,y) : gray \for y=1..4..3 \\ \wire (2,y), (4,y) : gray \for y=2..3 \\ \wire (5,y), (6,y) : gray \for y=2..3 \\
+        \wire (x,1), (x,4) : gray \for x=1,5,6 \\ \wire (x,2), (x,3) : gray \for x=2..4 \\
+                \wire (x,1), (x,2) : red, heavy \for x=2..4 \\ \wire (x,3), (x,4) : red, heavy \for x=2..4 \\
+                \wire (1,y), (2,y) : red, heavy \for y=2..3 \\ \wire (4,y), (5,y) : red, heavy \for y=2..3 \\
+                : point, size=.5 \at (x,y) \for x=1..6, y=1..4 \\ A : text \at (2.5,2.5) \\ \Lambda : text \at (5.5,1.5) \\ C(A) : text, red \at (3,4.6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One inside endpoint]
@@ -25,7 +33,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Since $\{x,y\}\cap A\ne\varnothing$ and $\{x,y\}\setminus A\ne\varnothing$, exactly one of $x,y$ belongs to $A$, so $|\{x,y\}\cap A|=1$ and its $q$-alphabet configuration space has size $q^1=q$.
+    Exactly one of $x,y$ belongs to $A$, and one site has $q$ configurations.
 \end{proof}
 
 \begin{lemma}[Crossing supports and unordered edges]
@@ -52,11 +60,10 @@
     \leanok
     \uses{def:area_law_nearest_neighbor_support,def:area_law_hamiltonian}
     For integers $m,q\ge0$, $A_j\subseteq\Lambda$ ($0\le j<m$), $a_j,J\in\mathbb R$, and $d_{ij}=q^{|S_i\cap A_j|}$,
-    \begin{align}
+    \begin{align*}
         \sum_{j=0}^{m-1}a_j^2\sum_{i\in C(A_j)}d_{ij}^2J
          & =q^2J\sum_{j=0}^{m-1}a_j^2|\partial_\Lambda A_j|
-        \label{eq:area_law_exact_crossing_sum}
-    \end{align}
+    \end{align*}
     (\cite[Section~4]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 \begin{proof}

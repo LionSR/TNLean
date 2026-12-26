@@ -1,58 +1,98 @@
-\section{The physical soft residual on the original spectral window}
+\section{The physical soft residual on the original and soft spectral windows}
 
-\begin{lemma}[A soft-truncation residual from the actual regional moment]
-    \label{thm:interval_physical_soft_truncation_residual}
-    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_soft_truncation_residual}
+\begin{lemma}[Soft-truncation residuals from the actual regional moments]
+    \label{thm:interval_physical_scaled_soft_residuals}
+    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_truncation_residual,
+        TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals}
     \leanok
+    \uses{thm:interval_regional_exponential_moment,lem:regional_exp_low_of_barrier}
     Let $H=\sum_i h_i$ be a finite open chain with local dimension $q\ge1$
     and supported positive unit nearest-neighbour terms. Fix any interval
-    $J=[p,r)\subseteq[0,L)$, and let $A_J$ be its actual internal sum.
+    $J=[p,r)\subseteq[0,L)$, and let $A_J$ be its internal sum.
     The attained regional minima, the common regional minimizing vector,
     and the centered original ground data can be chosen as in
     Lemma~\ref{thm:interval_regional_exponential_moment}, before every
-    approximate regional energy, window width and truncation order.
+    approximate regional energy, window width, truncation scale and order.
+    Write $S$ for the sum of the regional minima, and let $E_0\in[0,2]$ be
+    the attained minimum of $H-S\Id$.
 
-    Let $e_J-10\le\varepsilon'_J\le e_J$, $\eta\ge0$, and let $m\ge1$ be
-    an integer. Set the scale equal to the order and define the actual
-    soft-truncated Hamiltonian by
+    Let $e_J-10\le\varepsilon'_J\le e_J$, let $m\ge1$ be an integer and let
+    $0<t\le4m$. Put $\alpha=(t/2)2^{-m}$ and
     \begin{align*}
-        \widetilde H_{m,m}
+        \widetilde H
         =H-A_J+\varepsilon'_J\Id
-        +h_{m,m}(A_J-\varepsilon'_J\Id).
+        +h_{t,m}(A_J-\varepsilon'_J\Id).
     \end{align*}
-    It is Hermitian and satisfies $\widetilde H_{m,m}\le H$.
-    With $H_c=H-S\Id$ and attained ground energy $E_0\in[0,2]$, the actual
-    original spectral window
-    $G_\eta=\mathbf1_{(-\infty,E_0+\eta]}(H_c)\mathcal H$ satisfies
+    It is Hermitian and satisfies $\widetilde H\le H$. For every $\eta\ge0$
+    the original spectral window
+    $G_\eta=\mathbf1_{(-\infty,E_0+\eta]}(H-S\Id)\mathcal H$ satisfies
     \begin{align}
-        \left\|(H-\widetilde H_{m,m})|_{G_\eta}\right\|
-        \le80\exp\left(\frac{17+\eta}{8}-\frac m{16}\right).
+        \left\|(H-\widetilde H)|_{G_\eta}\right\|
+        \le80\exp\left(\frac{17+\eta}{8}-\frac t{16}\right).
         \label{eq:physical_soft_original_residual}
     \end{align}
-    No spectral gap or ground-space dimension is assumed. Empty and endpoint
-    intervals are included. This equal-order-and-scale estimate is an
-    auxiliary to the physical soft truncation of \cite{Arad2016RigorousRG};
-    it does not assert the first printed uniform energy estimate discussed
-    in \cite{gap:alvv16_soft_truncation_energy_estimate}.
+    If $t/2\ge10$, the attained ground energy $E_s$ of
+    $\widetilde H-S\Id$, chosen before the bandwidth, satisfies
+    $-\alpha\le E_s\le E_0$. For every $\eta\ge0$ with
+    $17+\eta+\alpha\le t/2$ the soft spectral window
+    $\widetilde G_\eta=\mathbf1_{(-\infty,E_s+\eta]}
+        (\widetilde H-S\Id)\mathcal H$ satisfies
+    \begin{align}
+        \left\|(H-\widetilde H)|_{\widetilde G_\eta}\right\|
+        \le80\exp\left(\frac{17+\eta+\alpha}{8}-\frac t{16}\right).
+        \label{eq:physical_soft_reverse_residual}
+    \end{align}
+    Both estimates use the same regional minima and soft
+    Hamiltonian. No spectral gap or ground-space dimension is assumed.
+    Intervals may be empty or at an end. The estimates serve the
+    soft truncation of \cite{Arad2016RigorousRG}, whose first printed uniform energy
+    estimate is discussed in \cite{gap:alvv16_soft_truncation_energy_estimate}.
+\end{lemma}
+\begin{proof}\leanok
+    Put $U=A_J-\varepsilon'_J\Id\ge0$ and $d(x)=x-h_{t,m}(x)$. The weighted remainder bound of
+    \cite{QICLean2026Blueprint}, $0\le d(x)e^{-x/8}\le16e^{-t/16}$ for $x\ge0$, gives
+    \begin{align*}
+        d(U) & =Be^{U/8},     &
+        B    & =d(U)e^{-U/8}, & \|B\| & \le16e^{-t/16}.
+    \end{align*}
+    As $H-\widetilde H=d(U)\ge0$, $\|e^{U/8}|_G\|\le5e^{c/8}$ gives
+    $\|(H-\widetilde H)|_G\|\le80e^{c/8-t/16}$. On $G_\eta$,
+    Lemma~\ref{thm:interval_regional_exponential_moment} has $c=17+\eta$.
+
+    For the soft window write $\widetilde H-S\Id=X_s+Y$, with the at most two crossing bonds in $Y\ge0$. The
+    shifted soft/hard comparison of \cite{QICLean2026Blueprint} gives
+    \begin{align*}
+        X_s+\alpha\Id                     & \ge0,             &
+        u\,\mathbf1_{[e_J+u,\infty)}(A_J) & \le X_s+\alpha\Id
+        \qquad(0\le u\le t/2-10).
+    \end{align*}
+    So $-\alpha\le E_s\le E_0$. Lemma~\ref{lem:regional_exp_low_of_barrier} with $X=X_s+\alpha\Id$, $r=e_J$,
+    $e=E_s+\alpha+\eta$, $C=2|\partial J|\le4$ and $u=e+C+1\le7+\eta+\alpha\le t/2-10$ gives $c=17+\eta+\alpha$, as
+    $e_J-\varepsilon'_J\le10$.
+\end{proof}
+
+\begin{lemma}[Directed soft spectral comparisons at prescribed accuracy]
+    \label{thm:interval_physical_soft_low_energy_closeness}
+    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_soft_low_energy_closeness}
+    \leanok
+    Let $\eta,w,\delta>0$ and
+    $\rho=\min\{1,w/2,\delta w^2/(2(\eta+2))\}$. The order
+    $m=\lceil35+2\eta+16\log(80/\rho)\rceil$ is chosen before the chain,
+    the interval and the Hamiltonian. For every positive unit
+    nearest-neighbour chain and interval, with regional minima and original
+    ground energy $E_0\in[0,2]$ constructed as above, and every admissible
+    $\varepsilon'_J$, the soft Hamiltonian at scale and order $m$ satisfies
+    $\widetilde H\le H$ and $0\le E_0-E_s\le\rho$. The soft spectral space
+    below $E_s+\eta+w$ is $\delta$-close to the original spectral space
+    below $E_0+\eta$, and the original spectral space below $E_0+\eta+w$
+    is $\delta$-close to the soft spectral space below $E_s+\eta$.
+    This is the soft truncation of
+    \cite{Arad2016RigorousRG} with equal order and scale, in place of the printed first
+    uniform energy estimate and its gap prescription, see
+    \cite{gap:alvv16_soft_truncation_energy_estimate}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_physical_scaled_soft_residuals}
-    This is the original-window estimate of
-    Lemma~\ref{thm:interval_physical_scaled_soft_residuals} at the
-    scale $t=m$ equal to the order. For the reader, the underlying argument
-    at this scale is as follows. Write $U=A_J-\varepsilon'_J\Id\ge0$ and
-    $d_m(x)=x-h_{m,m}(x)$. The scalar weighted remainder bound of
-    \cite{QICLean2026Blueprint} gives
-    $0\le d_m(x)e^{-x/8}\le16e^{-m/16}$ for $x\ge0$.
-    Thus the functional calculus of this same positive regional matrix gives
-    \begin{align*}
-        d_m(U) & =B_me^{U/8},     &
-        B_m    & =d_m(U)e^{-U/8}, & \|B_m\| & \le16e^{-m/16}.
-    \end{align*}
-    The physical moment theorem supplies
-    $\|e^{U/8}|_{G_\eta}\|\le5e^{(17+\eta)/8}$.
-    Since $H-\widetilde H_{m,m}=d_m(U)$, multiplication yields
-    (\ref{eq:physical_soft_original_residual}).
-    The scalar order $h_{m,m}(x)\le x$ also gives
-    $\widetilde H_{m,m}\le H$ and Hermiticity.
+    Both residuals are at most $\rho$. They bound the shift of the ground energy and, with the separation $w$,
+    each directed closeness.
 \end{proof}

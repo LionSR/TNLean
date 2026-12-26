@@ -7,13 +7,11 @@ module
 
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.Algebra.CyclicSuccessor
-import Mathlib.LinearAlgebra.FreeModule.PID
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Bond-2 commuting-gate matrix product unitaries
@@ -28,15 +26,16 @@ circuit `∏_k (Q_{0,k} ⊗ I_{k+1} + Q_{1,k} ⊗ Φ_{k+1})`:
   `mpo_edgeMPU_conj_placeAlong_two`, `mpo_edgeMPU_conj_piKronecker`: periodic gate-product
   factorization, unitarity, exact 4-site conjugation of 2-local operators, and conjugation of
   uniform on-site product unitaries.
-* `exists_normal_actTensor_edgeMPU`: rank-one subspace compression extracting a normal MPS
-  realization of positive bond dimension `D' ≤ 2 * D` for `actTensor (edgeMPU Q₀ Q₁ Φ) A` on
-  any normal MPS tensor `A`.
+* `exists_normal_actTensor_edgeMPU`: a normal MPS realization of positive bond dimension
+  `D' ≤ 2 * D` for `actTensor (edgeMPU Q₀ Q₁ Φ) A` on any normal MPS tensor `A`, from the
+  unitarity of the periodic operators of `edgeMPU`.
 
 The three-site-blocked conjugation of 2-local translation-invariant Hamiltonians under
 `edgeMPU` is in `ControlledZEdgeHamiltonianConjugation`.
 
 ## References
-* Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
+* The commuting-gate matrix product unitaries of this module are not in Stephen,
+  arXiv:2404.15883; they are this library's own construction.
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
 
@@ -56,7 +55,7 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero Matrix.trace_eq_zero
 /-! ### Projector-unitary data, bond-2 MPO tensor, and two-site gates -/
 
 /-- Orthogonal projector pair `Q₀ + Q₁ = 1` commuting with a unitary `Φ` on `Fin d`, specifying
-the commuting-gate matrix product unitary `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+the commuting-gate matrix product unitary `edgeMPU Q₀ Q₁ Φ`. -/
 structure EdgeMPUData (d : ℕ) where
   /-- Control-zero orthogonal projector. -/
   Q₀ : Matrix (Fin d) (Fin d) ℂ
@@ -93,33 +92,27 @@ def edgeMat {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (l r : Fin 2) 
 
 /-- Bond-2 commuting-gate matrix product unitary for orthogonal projectors `Q₀, Q₁` and a
 commuting unitary `Φ`, generating `∏_k (Q_{0,k} ⊗ I_{k+1} + Q_{1,k} ⊗ Φ_{k+1})` on periodic
-chains (`arXiv:2404.15883`, §6.3). -/
+chains. -/
 def edgeMPU {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor d 2 :=
   fun p ↦ Matrix.of fun l r : Fin 2 ↦ edgeMat Q₀ Q₁ Φ l r p.1 p.2
 
-/-- Entry formula for `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+/-- Entry formula for `edgeMPU Q₀ Q₁ Φ`. -/
 theorem edgeMPU_apply {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d)
     (l r : Fin 2) : edgeMPU Q₀ Q₁ Φ (i, j) l r =
       ((if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else Φ) *
         (if r = 0 then Q₀ else Q₁)) i j := rfl
 
-/-- Two-site controlled gate `Q₀ ⊗ I + Q₁ ⊗ Φ` associated with `edgeMPU Q₀ Q₁ Φ`
-(`arXiv:2404.15883`, §6.3). -/
+/-- Two-site controlled gate `Q₀ ⊗ I + Q₁ ⊗ Φ` associated with `edgeMPU Q₀ Q₁ Φ`. -/
 def edgeGate2 {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor.ChainOperator d 2 :=
   ∑ c : Fin 2, Matrix.piKronecker fun i : Fin 2 ↦
     if i = 0 then (if c = 0 then Q₀ else Q₁) else (if c = 0 then 1 else Φ)
-
-private lemma piKronecker_conjTranspose' {ν : Type*} [Fintype ν] {ι : ν → Type*}
-    (m : (k : ν) → Matrix (ι k) (ι k) ℂ) :
-    (Matrix.piKronecker m)ᴴ = Matrix.piKronecker (fun k ↦ (m k)ᴴ) := by
-  ext σ τ; simp [Matrix.conjTranspose_apply, Matrix.piKronecker_apply, star_prod]
 
 /-- The two-site controlled gate `edgeGate2` is unitary (`arXiv:2404.15883`, §6.3). -/
 theorem edgeGate2_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     edgeGate2 ed.Q₀ ed.Q₁ ed.Φ ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, edgeGate2,
     Matrix.conjTranspose_sum, Finset.sum_mul]
-  simp_rw [Finset.mul_sum, piKronecker_conjTranspose', Matrix.piKronecker_mul]
+  simp_rw [Finset.mul_sum, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
   rw [Fin.sum_univ_two]; simp_rw [Fin.sum_univ_two]
   ext σ τ; simp only [Matrix.add_apply, Matrix.piKronecker_apply, Fin.prod_univ_two, Fin.isValue,
     ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false]
@@ -160,21 +153,6 @@ private lemma placeAlong_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M)
         have h1 : v ≠ a + 1 := fun h ↦ hv 1 (by simp [ringWindow_apply, hcast, h])
         simp [edgeSite, h0, h1])
 
-/-- An ordered product of finite sums is the sum over choice functions of the ordered products. -/
-lemma list_prod_sum_fin {α : Type*} [Fintype α] {R : Type*} [Semiring R] :
-    ∀ {L : ℕ} (F : Fin L → α → R),
-      (List.ofFn fun r ↦ ∑ a : α, F r a).prod =
-        ∑ u : Fin L → α, (List.ofFn fun r ↦ F r (u r)).prod
-  | 0, _ => by simp [List.ofFn_zero]
-  | L + 1, F => by
-    rw [List.ofFn_succ, List.prod_cons, list_prod_sum_fin (fun r ↦ F r.succ), Finset.sum_mul,
-      ← Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (L + 1) ↦ α))
-        (fun p ↦ (List.ofFn fun r ↦ F r (Fin.cons (α := fun _ ↦ α) p.1 p.2 r)).prod)
-        _ (fun p ↦ by simp [Fin.consEquiv_apply]), Fintype.sum_prod_type]
-    exact Finset.sum_congr rfl fun a _ ↦ by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun u _ ↦ by
-        rw [List.ofFn_succ, List.prod_cons, Fin.cons_zero]; rfl
-
 private lemma list_prod_piKronecker {d M : ℕ} :
     ∀ (L : List (Fin M → Matrix (Fin d) (Fin d) ℂ)),
       (L.map Matrix.piKronecker).prod = Matrix.piKronecker (fun k ↦ (L.map (· k)).prod)
@@ -210,12 +188,12 @@ private lemma commute_placeAlong_edgeGate2_gen {d M : ℕ} [NeZero M] (h2M : 2 �
 
 /-- Periodic gate-product factorization of `edgeMPU`: on every ring of length `M ≥ 2`,
 `mpo (edgeMPU Q₀ Q₁ Φ) M` equals the product of the `M` commuting two-site gates
-`placeAlong (ringWindow h2M a) (edgeGate2 Q₀ Q₁ Φ)` (`arXiv:2404.15883`, §6.3). -/
+`placeAlong (ringWindow h2M a) (edgeGate2 Q₀ Q₁ Φ)`. -/
 theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M = (List.ofFn fun a : Fin M ↦
       placeAlong (X := fun _ : Fin M ↦ Fin d) (ringWindow h2M a)
         (edgeGate2 ed.Q₀ ed.Q₁ ed.Φ)).prod := by
-  simp_rw [placeAlong_edgeGate2 h2M]; rw [list_prod_sum_fin]
+  simp_rw [placeAlong_edgeGate2 h2M]; rw [List.prod_ofFn_sum]
   have hterm (l : Fin M → Fin 2) :
       (List.ofFn fun a : Fin M ↦
         Matrix.piKronecker (edgeSite ed.Q₀ ed.Q₁ ed.Φ a (l a))).prod =
@@ -258,8 +236,7 @@ theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed
     Equiv.refl_apply, Function.comp_apply, Equiv.addRight_symm_apply]
   exact Finset.prod_congr rfl fun k _ ↦ by simp [sub_eq_add_neg, add_assoc]
 
-/-- The periodic operator `mpo (edgeMPU Q₀ Q₁ Φ) M` is unitary for every `M ≥ 2`
-(`arXiv:2404.15883`, §6.3). -/
+/-- The periodic operator `mpo (edgeMPU Q₀ Q₁ Φ) M` is unitary for every `M ≥ 2`. -/
 theorem mpo_edgeMPU_mem_unitaryGroup {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M ∈ Matrix.unitaryGroup (Fin M → Fin d) ℂ := by
   rw [mpo_edgeMPU_eq_prod_edgeGate2 h2M ed]
@@ -284,13 +261,13 @@ def edgeWin4Emb (k : Fin 3) : Fin 2 ↪ Fin 4 :=
     fun _ _ h ↦ Fin.ext (by simp [Fin.ext_iff] at h; omega)⟩
 
 /-- Three-gate four-site unitary `U_{0,1} U_{1,2} U_{2,3}` conjugating a central two-site operator
-under `edgeMPU Q₀ Q₁ Φ` (`arXiv:2404.15883`, §6.3). -/
+under `edgeMPU Q₀ Q₁ Φ`. -/
 def edge4Op {d : ℕ} (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) : MPOTensor.ChainOperator d 4 :=
   placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 0) (edgeGate2 Q₀ Q₁ Φ) *
     placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 1) (edgeGate2 Q₀ Q₁ Φ) *
     placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 2) (edgeGate2 Q₀ Q₁ Φ)
 
-/-- The four-site three-gate operator `edge4Op` is unitary (`arXiv:2404.15883`, §6.3). -/
+/-- The four-site three-gate operator `edge4Op` is unitary. -/
 theorem edge4Op_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     edge4Op ed.Q₀ ed.Q₁ ed.Φ ∈ Matrix.unitaryGroup (Fin 4 → Fin d) ℂ :=
   Submonoid.mul_mem _ (Submonoid.mul_mem _
@@ -298,8 +275,7 @@ theorem edge4Op_mem_unitaryGroup {d : ℕ} (ed : EdgeMPUData d) :
     (placeAlong_mem_unitaryGroup _ (edgeGate2_mem_unitaryGroup ed)))
     (placeAlong_mem_unitaryGroup _ (edgeGate2_mem_unitaryGroup ed))
 
-/-- Exact four-site conjugation of a two-local ring operator by `edgeMPU Q₀ Q₁ Φ` for `M ≥ 6`
-(`arXiv:2404.15883`, §6.3). -/
+/-- Exact four-site conjugation of a two-local ring operator by `edgeMPU Q₀ Q₁ Φ` for `M ≥ 6`. -/
 theorem mpo_edgeMPU_conj_placeAlong_two {d M : ℕ} [NeZero M] (h6M : 6 ≤ M) (ed : EdgeMPUData d)
     (j : Fin M) (h : MPOTensor.ChainOperator d 2) :
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M *
@@ -391,7 +367,7 @@ theorem mpo_edgeMPU_conj_placeAlong_two {d M : ℕ} [NeZero M] (h6M : 6 ≤ M) (
 
 /-- Conjugating a uniform on-site product operator `U^{⊗ M}` (`M ≥ 2`) by `edgeMPU Q₀ Q₁ Φ`
 yields `mpo (edgeMPU Q₀ Q₁ Z) M * U^{⊗ M}` whenever `U` commutes with `Q₀, Q₁` and
-`Φ * U = Z * U * Φ` for a commuting unitary `Z` (`arXiv:2404.15883`, §6.3). -/
+`Φ * U = Z * U * Φ` for a commuting unitary `Z`. -/
 theorem mpo_edgeMPU_conj_piKronecker {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed : EdgeMPUData d)
     {U Z : Matrix (Fin d) (Fin d) ℂ}
     (hUQ0 : U * ed.Q₀ = ed.Q₀ * U) (hUQ1 : U * ed.Q₁ = ed.Q₁ * U)
@@ -480,373 +456,49 @@ theorem mpo_edgeMPU_conj_piKronecker {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed 
 
 /-! ### Normal MPS extraction after acting by `edgeMPU` -/
 
-private lemma exists_proj_factor {n : ℕ} (V : Submodule ℂ (Fin n → ℂ)) :
-    ∃ (r : ℕ) (U : Matrix (Fin n) (Fin r) ℂ) (S : Matrix (Fin r) (Fin n) ℂ),
-      r ≤ n ∧ S * U = 1 ∧ (∀ x : Fin r → ℂ, U *ᵥ x ∈ V) ∧
-        ∀ v ∈ V, (U * S) *ᵥ v = v := by
-  obtain ⟨W, hW⟩ := Submodule.exists_isCompl V
-  let f : (Fin n → ℂ) →ₗ[ℂ] V := V.projectionOnto W hW
-  let b := Module.finBasis ℂ V
-  let U := LinearMap.toMatrix' (V.subtype.comp b.equivFun.symm.toLinearMap)
-  let S := LinearMap.toMatrix' (b.equivFun.toLinearMap.comp f)
-  refine ⟨Module.finrank ℂ V, U, S, (Submodule.finrank_le V).trans_eq (by simp), ?_, ?_, ?_⟩
-  · apply Matrix.toLin'.injective; ext x
-    simp [U, S, f, Submodule.projectionOnto_apply_left, Pi.single_apply, eq_comm]
-  · intro x; rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
-    exact (b.equivFun.symm x).property
-  · intro v hv; rw [← Matrix.mulVecLin_apply, Matrix.mulVecLin_mul, LinearMap.comp_apply,
-      LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
-    simp [f, Submodule.projectionOnto_apply_left hW ⟨v, hv⟩]
-
-private lemma rotatePhysical_mul {d D₁ D₂ : ℕ} (M N : Matrix (Fin d) (Fin d) ℂ)
-    (A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) :
-    (fun i ↦ ∑ j, M i j • ∑ k, N j k • A k) = fun i ↦ ∑ k, (M * N) i k • A k := by
-  funext i; simp only [Matrix.mul_apply, Finset.smul_sum, Finset.sum_smul, smul_smul]
-  rw [Finset.sum_comm]
-
-private lemma vecMulVec_mulVec_tr {m n k p : ℕ} (L : Matrix (Fin m) (Fin n) ℂ)
-    (R : Matrix (Fin k) (Fin p) ℂ) (x : Fin n → ℂ) (y : Fin k → ℂ) :
-    Matrix.vecMulVec (L *ᵥ x) (Rᵀ *ᵥ y) = L * Matrix.vecMulVec x y * R := by
-  ext i j; simp only [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct,
-    Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-
-private lemma edgeMPU_peel {d D₁ D₂ : ℕ} (ed : EdgeMPUData d)
-    (A : Fin d → Matrix (Fin D₁) (Fin D₁) ℂ)
-    (X : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) (l : Fin 2) (i₀ j : Fin d) :
-    (∑ a, ∑ b, (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b +
-        ed.Q₁ i₀ a * ed.Φᴴ j b) •
-      ∑ m : Fin 2, (∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-        (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k)) =
-      (∑ k, (if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) i₀ k • A k) *
-        X j := by
-  have hQ (a b : Fin 2) : (if a = 0 then ed.Q₀ else ed.Q₁) * edgeMat ed.Q₀ ed.Q₁ ed.Φ l b =
-      if a = b then edgeMat ed.Q₀ ed.Q₁ ed.Φ l b else 0 := by
-    match l, a, b with
-    | 0, 0, 0 => simp [edgeMat, ed.hQ0]
-    | 0, 0, 1 => simp [edgeMat, ed.hQ01]
-    | 0, 1, 0 => simp [edgeMat, ed.hQ10]
-    | 0, 1, 1 => simp [edgeMat, ed.hQ1]
-    | 1, 0, 0 => simp only [edgeMat, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-        ite_true]; rw [← Matrix.mul_assoc, ← ed.hC0, Matrix.mul_assoc, ed.hQ0]
-    | 1, 0, 1 =>
-      simp only [edgeMat, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide,
-        show (0 : Fin 2) ≠ 1 by decide, ite_false, ite_true]
-      rw [← Matrix.mul_assoc, ← ed.hC0, Matrix.mul_assoc, ed.hQ01, Matrix.mul_zero]
-    | 1, 1, 0 => simp only [edgeMat, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-        ite_true]; rw [← Matrix.mul_assoc, ← ed.hC1, Matrix.mul_assoc, ed.hQ10, Matrix.mul_zero]
-    | 1, 1, 1 => simp only [edgeMat, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-        ite_true]; rw [← Matrix.mul_assoc, ← ed.hC1, Matrix.mul_assoc, ed.hQ1]
-  have hm (m : Fin 2) : (∑ a, ∑ b, (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b +
-        ed.Q₁ i₀ a * ed.Φᴴ j b) • ((∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k))) =
-      (∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m i₀ k • A k) * X j := by
-    have hsp (a b) :
-        (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b + ed.Q₁ i₀ a * ed.Φᴴ j b) •
-          ((∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-            (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k)) =
-        (ed.Q₀ i₀ a • ∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          ((1 : Matrix (Fin d) (Fin d) ℂ) j b •
-            ∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k) +
-        (ed.Q₁ i₀ a • ∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          (ed.Φᴴ j b •
-            ∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k) := by
-      simp [add_smul, smul_smul, mul_comm]
-    simp_rw [hsp, Finset.sum_add_distrib, ← Matrix.mul_sum, ← Matrix.sum_mul]
-    rw [congrFun (rotatePhysical_mul ed.Q₀ _ A) i₀,
-      congrFun (rotatePhysical_mul ed.Q₁ _ A) i₀,
-      congrFun (rotatePhysical_mul 1 _ X) j, congrFun (rotatePhysical_mul ed.Φᴴ _ X) j,
-      Matrix.one_mul]
-    match m with
-    | 0 =>
-      have h0 := hQ 0 0; have h1 := hQ 1 0
-      simp only [Fin.isValue, ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false] at h0 h1
-      rw [h0, h1]; simp [Matrix.one_apply]
-    | 1 =>
-      have h0 := hQ 0 1; have h1 := hQ 1 1
-      simp only [Fin.isValue, ite_true, show (0 : Fin 2) ≠ 1 by decide,
-        show (1 : Fin 2) ≠ 0 by decide, ite_false] at h0 h1
-      rw [h0, h1]; simp [ed.hΦU, Matrix.one_apply]
-  have hswap : (∑ a, ∑ b, (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b +
-        ed.Q₁ i₀ a * ed.Φᴴ j b) •
-        ∑ m : Fin 2, (∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k)) =
-      ∑ m : Fin 2, ∑ a, ∑ b, (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b +
-        ed.Q₁ i₀ a * ed.Φᴴ j b) •
-        ((∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k)) := by
-    simp_rw [Finset.smul_sum]
-    exact (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
-  rw [hswap, Fin.sum_univ_two, hm 0, hm 1, ← Matrix.add_mul]; congr 1
-  simp only [edgeMat, ← Finset.sum_add_distrib, ← add_smul, ← Matrix.add_apply,
-    ← Matrix.mul_add, ite_true, Fin.isValue, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-    ed.hsum, Matrix.mul_one]
-
-/-- Outer products of vectors in the column spaces of the maps `CL i` and of the transposes
-`(CR i)ᵀ` lie in the length-`L + 2` word span of `C`, once every sandwich `CL i₀ A^w CR i₁` lies in
-the word span of `C` of length `|w| + 2` and the words of length `L` of `A` span all matrices. -/
-private lemma vecMulVec_mem_wordSpan_of_sandwich {d D D₂ L : ℕ} {A : MPSTensor d D}
-    {C : MPSTensor d D₂} (CL : Fin d → Matrix (Fin D₂) (Fin D) ℂ)
-    (CR : Fin d → Matrix (Fin D) (Fin D₂) ℂ) (hAinj : Kraus.IsNBlkInjective A L)
-    (hmem_span : ∀ (w : List (Fin d)) (i₀ i₁ : Fin d),
-      CL i₀ * Kraus.evalWord A w * CR i₁ ∈ Kraus.wordSpan C (w.length + 2)) :
-    ∀ u ∈ ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CL i)),
-      ∀ v ∈ ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CR i)ᵀ),
-        Matrix.vecMulVec u v ∈ Kraus.wordSpan C (L + 2) := by
-  have hgen (i₀ i₁ : Fin d) (x y : Fin D → ℂ) :
-      Matrix.vecMulVec (CL i₀ *ᵥ x) ((CR i₁)ᵀ *ᵥ y) ∈ Kraus.wordSpan C (L + 2) := by
-    rw [vecMulVec_mulVec_tr]
-    have hwrap : ∀ M ∈ Kraus.wordSpan A L,
-        CL i₀ * M * CR i₁ ∈ Kraus.wordSpan C (L + 2) :=
-      fun M hM ↦ by
-        induction hM using Submodule.span_induction with
-        | mem _ hX => rcases hX with ⟨s, rfl⟩; simpa using hmem_span (List.ofFn s) i₀ i₁
-        | zero => simp
-        | add _ _ _ _ hx hy =>
-          rw [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-        | smul _ _ _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-    exact hwrap _ (by rw [hAinj]; trivial)
-  intro u hu v hv; induction hu using Submodule.iSup_induction' with
-  | mem i₀ _ hw =>
-    rcases hw with ⟨x, rfl⟩; induction hv using Submodule.iSup_induction' with
-    | mem i₁ _ hz => rcases hz with ⟨y, rfl⟩; exact hgen i₀ i₁ x y
-    | zero => rw [show Matrix.vecMulVec _ (0 : Fin D₂ → ℂ) = 0 by ext; simp]; exact
-        Submodule.zero_mem _
-    | add z₁ z₂ _ _ h1 h2 =>
-      rw [show Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) (z₁ + z₂) =
-        Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₁ +
-        Matrix.vecMulVec ((Matrix.toLin' (CL i₀)) x) z₂ by ext; simp [Matrix.vecMulVec_apply,
-          mul_add]]
-      exact Submodule.add_mem _ h1 h2
-  | zero => rw [show Matrix.vecMulVec (0 : Fin D₂ → ℂ) v = 0 by ext; simp]; exact
-      Submodule.zero_mem _
-  | add w₁ w₂ _ _ h1 h2 =>
-    rw [show Matrix.vecMulVec (w₁ + w₂) v =
-        Matrix.vecMulVec w₁ v + Matrix.vecMulVec w₂ v by
-      ext; simp [Matrix.vecMulVec_apply, add_mul]]
-    exact Submodule.add_mem _ h1 h2
-
-/-- A tensor of positive bond dimension whose two-site blocking has length-`L` words spanning all
-matrices has a nonzero periodic vector on `2 L` sites. -/
-private lemma mpv_ne_zero_of_block_two {d D L₂ : ℕ} (hD : 0 < D) {A : MPSTensor d D}
-    (hAinj2 : Kraus.IsNBlkInjective (Kraus.block A 2) L₂) :
-    (mpv A : (Fin (L₂ * 2) → Fin d) → ℂ) ≠ 0 := fun hz ↦ by
-  have htr0 : ∀ M ∈ Kraus.wordSpan (Kraus.block A 2) L₂, M.trace = 0 := by
-    intro M hM; induction hM using Submodule.span_induction with
-    | mem _ hX =>
-      rcases hX with ⟨s, rfl⟩
-      have hpt := congrFun hz (Kraus.blockConfigEquiv (Fin d) L₂ 2 s)
-      rw [← MPSTensor.mpv_block_eq_mpv_blockConfig] at hpt; simpa [mpv_eq, coeff_eq] using hpt
-    | zero => simp
-    | add _ _ _ _ hx hy => rw [Matrix.trace_add, hx, hy, add_zero]
-    | smul _ _ _ hx => rw [Matrix.trace_smul, hx, smul_zero]
-  have h1 : (1 : Matrix (Fin D) (Fin D) ℂ).trace = 0 := htr0 1 (by rw [hAinj2]; trivial)
-  simp only [Matrix.trace_one, Fintype.card_fin, Nat.cast_eq_zero] at h1; omega
+/-- The adjoint of `edgeMPU ed.Q₀ ed.Q₁ ed.Φ` is its inverse on every nonempty ring; on one site
+the operator is `Q₀ + Φ Q₁`. -/
+private lemma mpo_physicalAdjointTensor_edgeMPU_mul {d : ℕ} (ed : EdgeMPUData d) {N : ℕ}
+    (hN : 0 < N) : mpo (physicalAdjointTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ)) N *
+      mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) N = 1 := by
+  have : NeZero N := ⟨hN.ne'⟩
+  rw [show mpo (physicalAdjointTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ)) N =
+    (mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) N)ᴴ from
+      Matrix.ext fun σ τ ↦ mpo_physicalAdjointTensor _ N σ τ]
+  obtain rfl | h2 : N = 1 ∨ 2 ≤ N := by omega
+  · have h1 : mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) 1 =
+        (ed.Q₀ + ed.Φ * ed.Q₁).submatrix (· 0) (· 0) := by
+      ext σ τ
+      simp [mpoMatrixEntry, evalWord, edgeMPU, edgeMat, Matrix.trace, Fin.sum_univ_two]
+    have hU : (ed.Q₀ + ed.Φ * ed.Q₁)ᴴ * (ed.Q₀ + ed.Φ * ed.Q₁) = 1 := by
+      have h01 : ed.Q₀ * (ed.Φ * ed.Q₁) = 0 := by
+        rw [← Matrix.mul_assoc, ← ed.hC0, Matrix.mul_assoc, ed.hQ01, Matrix.mul_zero]
+      have h10 : (ed.Φ * ed.Q₁)ᴴ * ed.Q₀ = 0 := by
+        simpa [ed.hQ0H] using congrArg Matrix.conjTranspose h01
+      have h11 : (ed.Φ * ed.Q₁)ᴴ * (ed.Φ * ed.Q₁) = ed.Q₁ := by
+        rw [Matrix.conjTranspose_mul, ed.hQ1H, Matrix.mul_assoc, ← Matrix.mul_assoc ed.Φᴴ, ed.hΦU,
+          Matrix.one_mul, ed.hQ1]
+      rw [Matrix.conjTranspose_add, ed.hQ0H, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
+        ed.hQ0, h01, h10, h11, add_zero, zero_add, ed.hsum]
+    rw [h1, Matrix.conjTranspose_submatrix]
+    exact (Matrix.submatrix_mul_equiv _ _ _ (Equiv.funUnique (Fin 1) (Fin d)) _).trans
+      (by rw [hU]; exact Matrix.submatrix_one_equiv (Equiv.funUnique (Fin 1) (Fin d)))
+  · exact Matrix.mem_unitaryGroup_iff'.1 (mpo_edgeMPU_mem_unitaryGroup h2 ed)
 
 /-- **Normal MPS realization after acting by a bond-2 commuting-gate MPU**: for any normal MPS
-tensor `A` (`0 < D`) and any bond-2 commuting-gate MPU `edgeMPU ed.Q₀ ed.Q₁ ed.Φ`, rank-one
-subspace compression extracts a normal MPS tensor `B` of positive bond dimension `D' ≤ 2 * D`
-generating the exact same periodic vectors as `actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A` at every
-positive ring length (`arXiv:2404.15883`, §6.3). -/
+tensor `A` (`0 < D`) and any bond-2 commuting-gate MPU `edgeMPU ed.Q₀ ed.Q₁ ed.Φ`, there is
+a normal MPS tensor `B` of positive bond dimension `D' ≤ 2 * D` generating the exact same periodic
+vectors as `actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A` at every positive ring length. The periodic
+operators are unitary, so this is the case of `edgeMPU` in
+`MPOTensor.exists_isNormal_sameMPV₂Pos_actTensor`. -/
 theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) (ed : EdgeMPUData d) :
     ∃ (D' : ℕ) (_ : 0 < D') (_ : D' ≤ 2 * D) (B : MPSTensor d D'),
       Kraus.IsNormal B ∧
         ∀ N : ℕ, 0 < N → (mpv B : (Fin N → Fin d) → ℂ) =
           mpv (actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A) := by
-  classical
-  let C : MPSTensor d (2 * D) := actTensor (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A
-  let CL : Fin d → Matrix (Fin (2 * D)) (Fin D) ℂ := fun i ↦ Matrix.of fun x β ↦
-    rotatePhysical (if (finProdFinEquiv.symm x).1 = 0 then 1 else ed.Φ) A i
-      (finProdFinEquiv.symm x).2 β
-  let CR : Fin d → Matrix (Fin D) (Fin (2 * D)) ℂ := fun i ↦ Matrix.of fun α y ↦
-    rotatePhysical (if (finProdFinEquiv.symm y).1 = 0 then ed.Q₀ else ed.Q₁) A i α
-      (finProdFinEquiv.symm y).2
-  have hC_e (i : Fin d) (l r : Fin 2) (α β : Fin D) :
-      C i (finProdFinEquiv (l, α)) (finProdFinEquiv (r, β)) =
-        rotatePhysical (edgeMat ed.Q₀ ed.Q₁ ed.Φ l r) A i α β := by
-    simp [C, actTensor_apply, edgeMPU, rotatePhysical_apply, Matrix.sum_apply]
-  let VL : Submodule ℂ (Fin (2 * D) → ℂ) :=
-    ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CL i))
-  let VR : Submodule ℂ (Fin (2 * D) → ℂ) :=
-    ⨆ i : Fin d, LinearMap.range (Matrix.toLin' (CR i)ᵀ)
-  obtain ⟨_, UL, SL, _, hSLU, hUL_mem, hPL_fix⟩ := exists_proj_factor VL
-  obtain ⟨_, UR, SR, _, hSRU, hUR_mem, hPR_fix⟩ := exists_proj_factor VR
-  let PL := UL * SL; let PR := (UR * SR)ᵀ
-  have hPL_C (i : Fin d) : PL * C i = C i := by
-    ext x y; obtain ⟨⟨r, β⟩, rfl⟩ := finProdFinEquiv.surjective y
-    have hmem : (fun x' ↦ C i x' (finProdFinEquiv (r, β))) ∈ VL := by
-      rw [show (fun x' ↦ C i x' (finProdFinEquiv (r, β))) =
-          ∑ k, (if r = 0 then ed.Q₀ else ed.Q₁) i k • (CL k *ᵥ Pi.single β 1) from
-        funext fun x' ↦ by
-        obtain ⟨⟨l, α⟩, rfl⟩ := finProdFinEquiv.surjective x'
-        have hcm : edgeMat ed.Q₀ ed.Q₁ ed.Φ l r =
-            (if r = 0 then ed.Q₀ else ed.Q₁) * (if l = 0 then 1 else ed.Φ) := by
-          fin_cases l <;> fin_cases r <;> simp [edgeMat, ed.hC0, ed.hC1]
-        rw [hC_e, hcm, rotatePhysical_apply, ← congrFun (rotatePhysical_mul _ _ A) i]
-        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CL, rotatePhysical_apply,
-          Function.swap]]
-      exact Submodule.sum_mem VL fun k _ ↦
-        VL.smul_mem _ (Submodule.mem_iSup_of_mem k ⟨Pi.single β 1, rfl⟩)
-    simpa [PL, Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hPL_fix _ hmem) x
-  have hC_PR (i : Fin d) : C i * PR = C i := by
-    suffices h : (UR * SR) * (C i)ᵀ = (C i)ᵀ by simpa [PR] using congrArg Matrix.transpose h
-    ext y x; obtain ⟨⟨l, α⟩, rfl⟩ := finProdFinEquiv.surjective x
-    have hmem : (fun y' ↦ (C i)ᵀ y' (finProdFinEquiv (l, α))) ∈ VR := by
-      rw [show (fun y' ↦ (C i)ᵀ y' (finProdFinEquiv (l, α))) =
-          ∑ k, (if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) i k •
-            ((CR k)ᵀ *ᵥ Pi.single α 1) from funext fun y' ↦ by
-        obtain ⟨⟨r, β⟩, rfl⟩ := finProdFinEquiv.surjective y'
-        rw [Matrix.transpose_apply, hC_e, edgeMat, rotatePhysical_apply,
-          ← congrFun (rotatePhysical_mul _ _ A) i]
-        simp [Matrix.sum_apply, Finset.sum_apply, Matrix.mulVec_single, CR, rotatePhysical_apply,
-          Function.swap]]
-      exact Submodule.sum_mem VR fun k _ ↦
-        VR.smul_mem _ (Submodule.mem_iSup_of_mem k ⟨Pi.single α 1, rfl⟩)
-    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hPR_fix _ hmem) y
-  obtain ⟨r, R, S, hr_le, hSR, hR_mem, hR_fix⟩ :=
-    exists_proj_factor (LinearMap.range (Matrix.toLin' (PR * PL)))
-  let Lmat := S * (PR * PL)
-  have hRL : R * Lmat = PR * PL := Matrix.toLin'.injective <| LinearMap.ext fun v ↦ by
-    change (R * (S * (PR * PL))) *ᵥ v = (PR * PL) *ᵥ v
-    rw [← Matrix.mul_assoc, ← Matrix.mulVec_mulVec]; exact hR_fix _ ⟨v, rfl⟩
-  let B : MPSTensor d r := fun i ↦ Lmat * C i * R
-  have hevalB (w : List (Fin d)) (hw : 0 < w.length) :
-      Kraus.evalWord B w = Lmat * Kraus.evalWord C w * R := by
-    induction w with
-    | nil => simp at hw
-    | cons i w ih =>
-      cases w with
-      | nil => simp [B]
-      | cons j w' =>
-        rw [Kraus.evalWord_cons, ih (by simp), Kraus.evalWord_cons]
-        calc (Lmat * C i * R) * (Lmat * Kraus.evalWord C (j :: w') * R)
-            = Lmat * (C i * (R * Lmat) * (C j * Kraus.evalWord C w')) * R := by
-              simp only [Kraus.evalWord_cons, Matrix.mul_assoc]
-          _ = Lmat * (C i * (C j * Kraus.evalWord C w')) * R := by
-              rw [hRL, ← Matrix.mul_assoc (C i), hC_PR, Matrix.mul_assoc (C i),
-                ← Matrix.mul_assoc PL, hPL_C]
-  have hmpvB (N : ℕ) (hN : 0 < N) : (mpv B : (Fin N → Fin d) → ℂ) = mpv C := by
-    funext σ; rw [mpv_eq, coeff_eq, mpv_eq, coeff_eq, hevalB _ (by simpa),
-      Matrix.trace_mul_comm _ R, ← Matrix.mul_assoc, hRL]
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
-    have hCh : PL * Kraus.evalWord C (List.ofFn σ) = Kraus.evalWord C (List.ofFn σ) := by
-      rw [List.ofFn_succ, Kraus.evalWord_cons, ← Matrix.mul_assoc, hPL_C]
-    have hCt : Kraus.evalWord C (List.ofFn σ) * PR = Kraus.evalWord C (List.ofFn σ) := by
-      rw [List.ofFn_succ', List.concat_eq_append, Kraus.evalWord_append, Kraus.evalWord_cons,
-        Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_assoc, hC_PR]
-    rw [Matrix.mul_assoc, hCh, Matrix.trace_mul_comm, hCt]
-  have hpeel_lift {M : ℕ} (X : Fin d → Matrix (Fin D) (Fin M) ℂ)
-      (Y : Fin d → Matrix (Fin (2 * D)) (Fin M) ℂ)
-      (hY : ∀ b m α y, Y b (finProdFinEquiv (m, α)) y =
-        (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k) α y)
-      (i₀ j : Fin d) : CL i₀ * X j = ∑ a, ∑ b,
-        (ed.Q₀ i₀ a * (1 : Matrix (Fin d) (Fin d) ℂ) j b + ed.Q₁ i₀ a * ed.Φᴴ j b) •
-          (C a * Y b) := by
-    ext x y; obtain ⟨⟨l, α⟩, rfl⟩ := finProdFinEquiv.surjective x
-    have hCp (a b : Fin d) : (C a * Y b) (finProdFinEquiv (l, α)) y =
-        (∑ m : Fin 2, (∑ k, edgeMat ed.Q₀ ed.Q₁ ed.Φ l m a k • A k) *
-          (∑ k, (if m = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) b k • X k))
-          α y := by
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Matrix.sum_apply]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_; rw [Matrix.mul_apply]
-      exact Finset.sum_congr rfl fun γ _ ↦ by rw [hC_e, hY]; rfl
-    have hpeel := congrFun (congrFun (edgeMPU_peel ed A X l i₀ j) α) y
-    rw [Matrix.sum_apply]; simp_rw [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hCp]
-    rw [show (CL i₀ * X j) (finProdFinEquiv (l, α)) y =
-      ((∑ k, (if l = 0 then (1 : Matrix (Fin d) (Fin d) ℂ) else ed.Φ) i₀ k • A k) *
-        X j) α y by
-        simp [Matrix.mul_apply, CL, rotatePhysical_apply], ← hpeel, Matrix.sum_apply]
-    exact Finset.sum_congr rfl fun a _ ↦ by
-      rw [Matrix.sum_apply]; exact Finset.sum_congr rfl fun b _ ↦ by
-        rw [Matrix.smul_apply, smul_eq_mul]
-  have hW2_base := hpeel_lift CR C fun b m α y ↦ by
-    obtain ⟨⟨r, β⟩, rfl⟩ := finProdFinEquiv.surjective y
-    rw [hC_e, edgeMat, rotatePhysical_apply, ← congrFun (rotatePhysical_mul _ _ A) b]
-    simp [Matrix.sum_apply, CR, rotatePhysical_apply]
-  have hW2_step := hpeel_lift A CL fun b m α β ↦ by simp [CL, rotatePhysical_apply]
-  have hmem_span : ∀ (w : List (Fin d)) (i₀ i₁ : Fin d),
-      CL i₀ * Kraus.evalWord A w * CR i₁ ∈ Kraus.wordSpan C (w.length + 2) := by
-    intro w; induction w with
-    | nil =>
-      intro i₀ i₁; rw [Kraus.evalWord_nil, Matrix.mul_one, hW2_base]
-      exact Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦ Submodule.smul_mem _ _
-        (by simpa [Kraus.evalWord_cons] using Kraus.evalWord_mem_wordSpan C [a, b])
-    | cons j w ih =>
-      intro i₀ i₁; rw [Kraus.evalWord_cons, ← Matrix.mul_assoc, hW2_step, Matrix.sum_mul,
-        Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun a _ ↦ ?_; rw [Matrix.sum_mul, Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun b _ ↦ ?_
-      rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc (C a), Matrix.mul_assoc (C a)]
-      refine Submodule.smul_mem _ _ ?_
-      have hmulC : ∀ M ∈ Kraus.wordSpan C (w.length + 2),
-          C a * M ∈ Kraus.wordSpan C (w.length + 1 + 2) := fun M hM ↦ by
-        induction hM using Submodule.span_induction with
-        | mem _ hX => rcases hX with ⟨s, rfl⟩; simpa [Kraus.evalWord_cons] using
-            Kraus.evalWord_mem_wordSpan C (a :: List.ofFn s)
-        | zero => simp
-        | add _ _ _ _ hx hy => rw [Matrix.mul_add]; exact Submodule.add_mem _ hx hy
-        | smul _ _ _ hx => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ hx
-      exact hmulC _ (ih b i₁)
-  have hLA_ex := hA
-  obtain ⟨LA, hLA, hAinj⟩ := hA
-  have hC_outer := vecMulVec_mem_wordSpan_of_sandwich CL CR hAinj hmem_span
-  have hBnorm : Kraus.IsNormal B := by
-    refine ⟨LA + 2, by omega, Submodule.eq_top_of_forall_single_mem _ fun a b ↦ ?_⟩
-    rcases hR_mem (Pi.single a 1) with ⟨y, hy⟩
-    have hu : PL *ᵥ y ∈ VL := by simpa [PL, Matrix.mulVec_mulVec] using hUL_mem (SL *ᵥ y)
-    have hLu : Lmat *ᵥ (PL *ᵥ y) = Pi.single a 1 := by
-      have hPL2 : PL * PL = PL := by simp [PL, Matrix.mul_assoc, ← Matrix.mul_assoc SL, hSLU]
-      calc Lmat *ᵥ (PL *ᵥ y) = S *ᵥ ((PR * (PL * PL)) *ᵥ y) := by
-            simp [Lmat, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-        _ = S *ᵥ (R *ᵥ Pi.single a 1) := by rw [hPL2]; exact congrArg (S *ᵥ ·) hy
-        _ = Pi.single a 1 := by rw [Matrix.mulVec_mulVec, hSR, Matrix.one_mulVec]
-    have hv : PRᵀ *ᵥ (Sᵀ *ᵥ Pi.single b 1) ∈ VR := by
-      simpa [PR, Matrix.mulVec_mulVec] using hUR_mem (SR *ᵥ (Sᵀ *ᵥ Pi.single b 1))
-    have hRPR : PR * R = R := Matrix.toLin'.injective <| LinearMap.ext fun z ↦ by
-      have hPR2 : PR * PR = PR := by
-        simpa [PR, Matrix.transpose_mul] using congrArg Matrix.transpose
-          (show (UR * SR) * (UR * SR) = UR * SR by simp [Matrix.mul_assoc, ← Matrix.mul_assoc SR,
-            hSRU])
-      rcases hR_mem z with ⟨w, hw⟩; change (PR * R) *ᵥ z = R *ᵥ z
-      rw [← Matrix.mulVec_mulVec, ← hw, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
-        Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPR2]
-    have hRv : Rᵀ *ᵥ (PRᵀ *ᵥ (Sᵀ *ᵥ Pi.single b 1)) = Pi.single b 1 := by
-      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
-        ← Matrix.transpose_mul, hRPR, hSR, Matrix.transpose_one, Matrix.one_mulVec]
-    have hsingle : Matrix.single a b (1 : ℂ) =
-        Lmat * Matrix.vecMulVec (PL *ᵥ y) (PRᵀ *ᵥ (Sᵀ *ᵥ Pi.single b 1)) * R := by
-      rw [← vecMulVec_mulVec_tr, hLu, hRv]; ext i j
-      simp only [Matrix.single_apply, Matrix.vecMulVec_apply, Pi.single_apply]
-      by_cases hi : i = a <;> by_cases hj : j = b <;> simp [hi, hj, Ne.symm]
-    rw [hsingle]
-    have hmap : ∀ M ∈ Kraus.wordSpan C (LA + 2),
-        Lmat * M * R ∈ Kraus.wordSpan B (LA + 2) := by
-      intro M hM; induction hM using Submodule.span_induction with
-      | mem _ hX => rcases hX with ⟨s, rfl⟩; rw [← hevalB (List.ofFn s) (by simp)]; exact
-          Submodule.subset_span ⟨s, rfl⟩
-      | zero => simp
-      | add _ _ _ _ hx hy => rw [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-      | smul _ _ _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-    exact hmap _ (hC_outer _ hu _ hv)
-  have hr_pos : 0 < r := by
-    by_contra hr0
-    have hr_eq : r = 0 := by omega
-    obtain ⟨L₂, hL₂, hAinj2⟩ := hLA_ex.block (by decide : 0 < 2)
-    have hM2 : 2 ≤ L₂ * 2 := by omega
-    have : NeZero (L₂ * 2) := ⟨by omega⟩
-    have hA_ne := mpv_ne_zero_of_block_two hD hAinj2
-    have hC_ne : (mpv C : (Fin (L₂ * 2) → Fin d) → ℂ) ≠ 0 := fun hz ↦ by
-      have hmul := (mpo_mulVec_mpv (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) A (L₂ * 2)).trans hz
-      have hinv := Matrix.mem_unitaryGroup_iff'.mp (mpo_edgeMPU_mem_unitaryGroup hM2 ed)
-      rw [Matrix.star_eq_conjTranspose] at hinv
-      exact hA_ne (by
-        calc mpv A = ((mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) (L₂ * 2))ᴴ *
-                mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) (L₂ * 2)) *ᵥ mpv A := by
-              rw [hinv, Matrix.one_mulVec]
-          _ = 0 := by rw [← Matrix.mulVec_mulVec, hmul, Matrix.mulVec_zero])
-    exact hC_ne ((hmpvB (L₂ * 2) (by omega)).symm.trans (funext fun σ ↦ by
-      simp [Finset.univ_eq_empty, mpv_eq, coeff_eq, Matrix.trace, Matrix.diag, hr_eq]))
-  exact ⟨r, hr_pos, hr_le, B, hBnorm, hmpvB⟩
+  obtain ⟨D', B, h0, hle, hB, h⟩ := exists_isNormal_sameMPV₂Pos_actTensor
+    (fun _ hN ↦ mpo_physicalAdjointTensor_edgeMPU_mul ed hN) hA hD
+  exact ⟨D', h0, hle, B, hB, fun N hN ↦ funext (h N hN)⟩
 
 end ControlledZGauging

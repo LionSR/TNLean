@@ -1,14 +1,19 @@
+\begin{tntensors}
+    \tndeclare{V_g}{gate, yellow, wide=2}
+    \tndeclare{L}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Conjugacy-class amplitudes]
     \label{def:peps_regular_flux_creation_vectors}
     \lean{TNLean.PEPS.regularFluxClassVector,TNLean.PEPS.normalizedRegularFluxClassVector,TNLean.PEPS.regularFluxPairVector}
     \leanok
     Let $G$ be a finite group and $C_G(g)$ the centralizer of $g$.
     Write $\kappa=|G|$ and $c_g=|C_G(g)|$. Define
-    \begin{align}
+    \begin{align*}
         \alpha_g(t)  & =\sum_{z\in G}\mathbf 1_{t=zgz^{-1}},
                      & \widehat\alpha_g                      & =(\kappa c_g)^{-1/2}\alpha_g, \\
         \beta_g(a,b) & =\alpha_g(ab^{-1}).
-    \end{align}
+    \end{align*}
     These amplitudes retain the multiplicities in the accessible-register sum
     of \cite[Theorem 6.17]{Schuch2010PEPS}.
 \end{definition}
@@ -25,12 +30,9 @@
     In addition, $\beta_g(a,b)=\sum_z\mathbf 1_{a=zgz^{-1}b}$.
 \end{lemma}
 \begin{proof}\leanok
-    For every conjugate $zgz^{-1}$, precisely $c_g$ conjugating elements
-    produce that conjugate. Expanding the squared norm therefore gives
-    $\kappa c_g$. The reference coordinate $b$ contributes another factor
-    $\kappa$ to the pair norm. Left multiplication of the conjugating variable
-    proves conjugation invariance. A nontrivial class excludes the identity;
-    the trivial class contains the identity with multiplicity $\kappa$.
+    Each conjugate $zgz^{-1}$ comes from $c_g$ elements, so $\|\alpha_g\|^2=\kappa c_g$, and $b$ contributes
+    another factor $\kappa$. A nontrivial class excludes the identity, which the trivial class contains with
+    multiplicity $\kappa$.
 \end{proof}
 
 \begin{definition}[Creation on accessible registers]
@@ -50,19 +52,14 @@
     \uses{def:peps_regular_flux_creation_matrix, thm:peps_regular_flux_creation_norm}
     Both $U_g$ and $V_g$ are unitary. The operator $U_g$ commutes with every
     conjugation permutation and sends $\delta_1$ to $\widehat\alpha_g$.
-    Consequently
-    \begin{align}
-        V_g\Bigl(\sum_r|r,r\rangle\Bigr)
-        =(\kappa c_g)^{-1/2}\sum_{s,z}|zgz^{-1}s,s\rangle.
-    \end{align}
+    Consequently, with $L_h|s\rangle=|hs\rangle$,
+    \begin{tnmath}
+        \[ \tn{ V_g : up={a,b} & \\ \llcorner & \lrcorner } = (\kappa c_g)^{-1/2}\sum_{z\in G}\ \tn[up={a,b}]{ L_{zgz^{-1}} & | \\ \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
     This is the normalized accessible-register operation in
-    \cite[Theorem 6.17]{Schuch2010PEPS}; its action on a contracted PEPS
-    region is a separate assertion.
+    \cite[Theorem 6.17]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    For $g\ne1$, reflect in the difference of the two orthogonal unit vectors.
-    Every conjugation fixes both vectors and hence commutes with the reflection.
-    For $g=1$ the reflection is the identity. Tensoring with the identity and
-    reindexing preserves unitarity; summing the untouched reference coordinate
-    reduces the pair action to $U_g\delta_1=\widehat\alpha_g$.
+    For $g\ne1$, $U_g$ is the reflection in the difference of the orthogonal unit vectors $\delta_1$ and
+    $\widehat\alpha_g$, which conjugations fix; $U_1$ is the identity. Sum over the reference coordinate.
 \end{proof}

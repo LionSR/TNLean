@@ -17,19 +17,17 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \leanok
     \uses{def:area_law_cell_fan}
     Every fan triangle satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{int}(P_e)            & \ne\varnothing, \\
         \overline{\operatorname{int}(P_e)} & =P_e.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,def:area_law_template}
-    The defining determinant $\det(a_e-c,b_e-c)$ is nonzero. Thus the
-    two edge vectors are linearly independent and span the plane, and
-    the three vertices affinely span $\mathbb R^2$. Their convex hull
-    consequently has nonempty interior.
-
-    The convex hull of these finitely many vertices is closed. A convex
-    set with nonempty interior has the same closure as its interior,
-    so $\overline{\operatorname{int}(P_e)}=\overline{P_e}=P_e$.
+    As $\det(a_e-c,b_e-c)\ne0$, for a whole side and for half of one, $P_e$ has nonempty interior:
+    \begin{tnmath}
+        \[ \graph[gap=1, caption="$\det=2^{2\ell}/2$"]{ \wire (-2,-2)..(2,2) \\ : face, blue \face (0,0), (2,-2), (2,2) \\ \wire (0,0), (2,-2) : red, heavy, -> \\ \wire (0,0), (2,2) : red, heavy, -> \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ a_e : text \at (2.6,-2) \\ b_e : text \at (2.6,2) } \qquad\qquad
+        \graph[gap=1, caption="$\det=2^{2\ell}/4$"]{ \wire (-2,-2)..(2,2) \\ : face, blue \face (0,0), (2,0), (2,2) \\ \wire (0,0), (2,0) : red, heavy, -> \\ \wire (0,0), (2,2) : red, heavy, -> \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ a_e : text \at (2.6,0) \\ b_e : text \at (2.6,2) } \]
+    \end{tnmath}
+    A closed convex set with nonempty interior is the closure of its interior.
 \end{proof}

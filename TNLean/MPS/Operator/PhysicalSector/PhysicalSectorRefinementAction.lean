@@ -249,21 +249,10 @@ theorem NeighboringTraceFactorization.completedThreeSitePreparationMap_smul
   classical
   by_cases hactive : H.a k * H.b h ≠ 0
   · rw [H.completedThreeSitePreparationMap_eq_normalized k h hactive]
-    ext p q
-    change Matrix.kroneckerMap (· * ·)
-        (((H.a k * H.b h : ℝ) : ℂ) • B)
-        ((((H.a k * H.b h)⁻¹ : ℝ) : ℂ) •
-          F.threeSiteNeighboringOperator k h) p q = _
-    simp only [Matrix.kroneckerMap_apply, Matrix.smul_apply, smul_eq_mul]
-    have hcancel :
-        ((H.a k * H.b h : ℝ) : ℂ) *
-          (((H.a k * H.b h)⁻¹ : ℝ) : ℂ) = 1 := by
-      exact_mod_cast mul_inv_cancel₀ hactive
-    calc
-      _ = (((H.a k * H.b h : ℝ) : ℂ) *
-            (((H.a k * H.b h)⁻¹ : ℝ) : ℂ)) *
-          (B p.1 q.1 * F.threeSiteNeighboringOperator k h p.2 q.2) := by ring
-      _ = _ := by rw [hcancel, one_mul]
+    change (((H.a k * H.b h : ℝ) : ℂ) • B) ⊗ₖ
+      ((((H.a k * H.b h)⁻¹ : ℝ) : ℂ) • F.threeSiteNeighboringOperator k h) = _
+    rw [Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul, ← Complex.ofReal_mul,
+      mul_inv_cancel₀ hactive, Complex.ofReal_one, one_smul]
   · have hzero : H.a k * H.b h = 0 := not_ne_iff.mp hactive
     rw [hzero]
     simp [H.threeSiteNeighboringOperator_eq_zero_of_mul_eq_zero k h hzero]
@@ -372,11 +361,7 @@ theorem NeighboringTraceFactorization.tMap_twoSiteClosure_eq_threeSiteClosure
       exact hl.trans hr.symm
   change F.t2Map (H.t1Map (F.t0Map Z₂)) = Z₃
   rw [hprepared]
-  change
-    (Matrix.reindexLinearEquiv ℂ ℂ F.s0RegroupEquiv F.s0RegroupEquiv).symm
-        ((Matrix.reindexLinearEquiv ℂ ℂ F.s0RegroupEquiv F.s0RegroupEquiv) Z₃) = Z₃
-  exact
-    (Matrix.reindexLinearEquiv ℂ ℂ F.s0RegroupEquiv F.s0RegroupEquiv).symm_apply_apply Z₃
+  exact (Matrix.reindex F.s0RegroupEquiv F.s0RegroupEquiv).symm_apply_apply Z₃
 
 end MPOTensor.PhysicalSectorFactorization
 

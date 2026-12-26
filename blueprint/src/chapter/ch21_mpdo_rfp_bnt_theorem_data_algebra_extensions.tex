@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
 \begin{definition}[Algebra conditions for a basis of normal tensors]%
     \label{def:mpdo_bnt_algebra_clause}
     \lean{MPOTensor.BNTAlgebraClause}
@@ -10,67 +14,20 @@
     every $L>0$,
     $c^{(L)}_{\alpha,\beta,\gamma}
         =\tr(\chi_{\alpha,\beta,\gamma}^{L})$ and
-    \begin{align}
-        O_L(M_\alpha)O_L(M_\beta)
-         & =\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma),
-        \notag
-    \end{align}
-    which reads, with each $O_L(M_\alpha)$ drawn as a closed MPO chain,
-    \begin{center}
-        % Formula: O_L(M_\alpha) O_L(M_\beta)
-        %     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma} O_L(M_\gamma),
-        % the product law of CPSV16 Theorem 4.14(ii), lines 972--985.
-        % Ink-to-index map: each site carries M_\alpha, M_\beta, or M_\gamma
-        % with its doubled physical index separated into an upper ket leg and
-        % a lower bra leg.  At site \ell on the left, the vertical pairleg
-        % contracts the bra index of M_\alpha with the ket index of M_\beta;
-        % i_\ell and j_\ell remain free.  Each periodic row closes its own
-        % bonds, so the rows are O_L(M_\alpha) and O_L(M_\beta).
-        % Contraction set: all horizontal bonds, both periodic returns, and
-        % the L pairlegs on the left; the horizontal bonds and the periodic
-        % return on the right.  The coefficient c^{(L)}_{\alpha,\beta,\gamma}
-        % is a scalar and the sum over \gamma is a sector sum.
-        % Boundary signatures (virtual-west, virtual-east, physical-up,
-        % physical-down): both sides have semantic signature (0,0,L,L); each
-        % three-site representative emits (0,0,3,3).
-        % The elided column is bare on the left because the frame would mint
-        % a pairleg stub between the two ellipsis cells.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace,
-                bonds=none]
-            \tn[skin=mpo, size=l, ports={90:physical:$i_1$, 270:physical}]{M_\alpha} &
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical}]{M_\alpha} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, size=l, ports={90:physical:$i_L$, 270:physical}]{M_\alpha} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M_\beta} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\beta} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M_\beta}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-            \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-            \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-            \tnmark[form=bracket]{(2,1) .. (2,4)}{$L\text{ sites}$}
-        \end{tenkz}
-        \quad$=\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}$\quad
-        \begin{tenkz}[cols=4, west=trace, east=trace]
-            \tn[skin=mpo,
-                ports={90:physical:$i_1$, 270:physical:$j_1$}]{M_\gamma} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\gamma} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo,
-                ports={90:physical:$i_L$, 270:physical:$j_L$}]{M_\gamma}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$L\text{ sites}$}
-        \end{tenkz}
-    \end{center}
-    together with
-    \begin{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat M_\alpha : up=i_1 & \widehat M_\alpha & \cdots & \widehat M_\alpha : up=i_L \\
+                \widehat M_\beta : down=j_1 & \widehat M_\beta & \cdots & \widehat M_\beta : down=j_L }
+            = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}\;
+            \tn[trace]{ \widehat M_\gamma : up=i_1, down=j_1 & \widehat M_\gamma & \cdots & \widehat M_\gamma : up=i_L, down=j_L } \]
+    \end{tnmath}
+    and that the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
+    multiplication induced by $c^{(1)}$,
+    \begin{align*}
         m_\gamma
          & =\sum_{\alpha,\beta}
         c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta.
-        \notag
-    \end{align}
-    Thus the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
-    multiplication induced by $c^{(1)}$. These are the algebra conditions in
+    \end{align*}
+    These are the algebra conditions in
     \cite[Theorem~4.14(ii), labelled IV.13 in the source,
         lines~972--985]{Cirac2016MPDO_arXiv}.
 \end{definition}
@@ -84,36 +41,14 @@
     \leanok
     \uses{def:vertical_cf_mpdo,def:mpdo_bnt_algebra_clause}
     Choose a vertical canonical decomposition
-    \begin{align}
-        U\widetilde M U^\dagger
-         & =\bigoplus_\alpha \mu_\alpha\otimes M_\alpha,
-        \notag                                                          \\
-        \mu_\alpha
-         & =\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1}).
-        \notag
-    \end{align}
-    Here the $\mu_\alpha$ are positive diagonal matrices with nonempty
-    multiplicity spaces, and $U$ is a coisometry onto the retained sectors,
-    so $UU^\dagger=\Id$. The decomposition also requires exact
-    reconstruction:
-    \begin{align}
-        \widetilde M
-         & =U^\dagger
-        \left(\bigoplus_\alpha\mu_\alpha\otimes M_\alpha\right)U.
-        \notag
-    \end{align}
-    These tensor identities hold for every vertical physical index.
-    In particular, any complementary sector is zero.
-    Separating the two factors of the doubled physical index of
+    (Definition~\ref{def:vertical_cf_mpdo}) with the normal tensors $M_\alpha$ and
+    $\mu_\alpha=\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1})$. Separating the two
+    factors of the doubled physical index of
     $M_\alpha$ gives an MPO tensor $\widehat M_\alpha$. Define
-    \begin{align}
-        O_L(M_\alpha)
-         & =\operatorname{mpo}(\widehat M_\alpha,L),
-        \notag                                       \\
-        m_\alpha
-         & =\sum_q\omega_{\alpha,q}=\tr(\mu_\alpha).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ O_L(M_\alpha) = \tn[trace]{ \widehat M_\alpha & \widehat M_\alpha & \cdots & \widehat M_\alpha }
+            \qquad\qquad m_\alpha = \sum_q\omega_{\alpha,q}=\tr(\mu_\alpha). \]
+    \end{tnmath}
     The chosen decomposition satisfies the algebra conditions when the
     conditions of Definition~\ref{def:mpdo_bnt_algebra_clause} hold for these
     operators and scalars. These are the objects and equations in
@@ -132,18 +67,15 @@
     Let $A$ have letters $\Id,E_{00},E_{01},E_{10}$, let
     $X=\diag(2,1)$, and set $B^v=XA^vX^{-1}$. After separating the doubled
     physical index, closing the physical legs gives
-    \begin{align}
+    \begin{align*}
         T_A & =\begin{pmatrix}1&0\\1&1\end{pmatrix},
-        \notag                                              \\
+                                              \\
         T_B & =\begin{pmatrix}1&0\\\tfrac12&1\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Summing the two diagonal physical letters $A^{(0,0)}+A^{(1,1)}$ gives
-    $T_A$, and conjugating by $X=\diag(2,1)$ via $B^v=XA^vX^{-1}$ gives
-    $T_B$.
+    $T_A=\Id+E_{10}$ and $T_B=XT_AX^{-1}$.
 \end{proof}
 
 \begin{lemma}[The physical traces of the nonunitary similarity pair are not positive semidefinite]%
@@ -161,9 +93,7 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_nonunitary_pair_terminal_transfers}
-    A positive semidefinite matrix is Hermitian. In both matrices the
-    $(0,1)$ entry is zero, whereas the $(1,0)$ entry is respectively $1$ and
-    $1/2$. Hence neither matrix is Hermitian.
+    Neither matrix is Hermitian.
 \end{proof}
 
 \begin{lemma}[The nonunitary similarity pair is excluded from vertical decompositions]%
@@ -199,8 +129,6 @@
 
 \begin{proof}\leanok
     \uses{thm:normal_tensor_gram_rigidity}
-    The identity letter forces $c=1$. The matrix $S=V^\dagger X$ then
-    commutes with all four letters of $A$, which span $\MN{2}$, and hence
-    $S$ is scalar. Together with $V^\dagger V=\Id$, this would make
-    $X^\dagger X=\diag(4,1)$ scalar, a contradiction.
+    The identity letter gives $c=1$. Then $S=V^\dagger X$ commutes with the letters of $A$, which span
+    $\MN{2}$, so $S$ is scalar, and so would be $X^\dagger X=S^\dagger S=\diag(4,1)$.
 \end{proof}

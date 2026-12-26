@@ -42,14 +42,6 @@ open scoped Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
 
-private theorem norm_entry_le_opNorm {k : ℕ} (M : Matrix (Fin k) (Fin k) ℂ) (a b : Fin k) :
-    ‖M a b‖ ≤ ‖M‖ := by
-  rw [Matrix.linfty_opNorm_def]
-  have h1 : ‖M a b‖₊ ≤ ∑ j : Fin k, ‖M a j‖₊ :=
-    Finset.single_le_sum (f := fun j ↦ ‖M a j‖₊) (fun _ _ ↦ bot_le) (Finset.mem_univ b)
-  exact_mod_cast h1.trans (Finset.le_sup (f := fun i : Fin k ↦ ∑ j : Fin k, ‖M i j‖₊)
-    (Finset.mem_univ a))
-
 private theorem opNorm_single_one_le {k : ℕ} (a b : Fin k) :
     ‖Matrix.single a b (1 : ℂ)‖ ≤ 1 := by
   rw [Matrix.linfty_opNorm_def]
@@ -64,7 +56,8 @@ private theorem norm_trace_mul_le {k : ℕ} (A Z : Matrix (Fin k) (Fin k) ℂ) :
     ‖(A * Z).trace‖ ≤ (k : ℝ) * ‖A‖ * ‖Z‖ := by
   rw [Matrix.trace]
   calc ‖∑ i : Fin k, (A * Z) i i‖ ≤ ∑ i : Fin k, ‖(A * Z) i i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i : Fin k, ‖A * Z‖ := Finset.sum_le_sum fun i _ ↦ norm_entry_le_opNorm _ i i
+    _ ≤ ∑ _i : Fin k, ‖A * Z‖ :=
+        Finset.sum_le_sum fun i _ ↦ Matrix.norm_apply_le_linfty_opNorm _ i i
     _ = (k : ℝ) * ‖A * Z‖ := by simp
     _ ≤ (k : ℝ) * (‖A‖ * ‖Z‖) :=
         mul_le_mul_of_nonneg_left (Matrix.linfty_opNorm_mul A Z) (Nat.cast_nonneg k)
@@ -79,7 +72,7 @@ private theorem norm_linearMap_trace_le_of_bound {k : ℕ}
       ≤ ∑ a : Fin k, ∑ b : Fin k, ‖F (Matrix.single a b 1) a b‖ :=
         (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ norm_sum_le _ _)
     _ ≤ ∑ _a : Fin k, ∑ _b : Fin k, M := Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
-        (norm_entry_le_opNorm _ a b).trans ((hM _).trans (by
+        (Matrix.norm_apply_le_linfty_opNorm _ a b).trans ((hM _).trans (by
           simpa only [mul_one] using mul_le_mul_of_nonneg_left (opNorm_single_one_le a b) hM0))
     _ = ((k * k : ℕ) : ℝ) * M := by simp [Nat.cast_mul, mul_assoc]
 
@@ -113,20 +106,19 @@ private theorem norm_trace_comp6_le {k₁ k₂ : ℕ}
 
 /-! ### Bulk energy density and half-ring energy `m → ∞` limits -/
 
-/-- For a unital block `A` inside a multi-block ground space with spectral gap `q < 1` on its
-transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy `E(2m)` to `o(1)`. -/
-theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
-    {D : Fin s → ℕ} {h : MPOTensor.ChainOperator d 2}
-    {B : ∀ x : Fin s, MPSTensor d (D x)} (x : Fin s) (hdim : D x = k)
-    (A : MPSTensor d k) (hAeq : A = cast (congrArg (MPSTensor d) hdim) (B x))
+/-- For a unital tensor `A` whose periodic vectors are ground vectors at the energies `E N`, with
+spectral gap `q < 1` on its transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy
+`E(2m)` to `o(1)`. -/
+theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d k : ℕ} [NeZero k]
+    {h : MPOTensor.ChainOperator d 2} (A : MPSTensor d k)
     (hAU : Kraus.IsUnital A) {σ : Matrix (Fin k) (Fin k) ℂ}
     (hσFix : Kraus.adjointMap A σ = σ) (hσTr : σ.trace = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (E : ℕ → ℝ) (hE : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N) =
-        (blockPeriodicMpvMapES B N).range) :
+      mpvState A N ∈
+        ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N)) :
     let e : ℂ := (σ * bondTransfer A A 1 h 1).trace
     Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * e - (E (m + m) : ℂ)) atTop (𝓝 0) := by
   intro e
@@ -186,16 +178,8 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     filter_upwards [eventually_ge_atTop 2] with m hm
     have : NeZero (m + m) := ⟨by omega⟩
     have hψmem : mpvState A (m + m) ∈ ManyBody.groundSpace
-        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) := by
-      rw [hE (m + m) (by omega)]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-      apply PiLp.ext; intro σ
-      change (blockPeriodicMpvMapES B (m + m) (EuclideanSpace.single x 1)) σ = mpv A σ
-      rw [blockPeriodicMpvMapES_apply]
-      simp only [EuclideanSpace.single, PiLp.single_apply, ite_mul, one_mul, zero_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-      have hcastMpv : ∀ {n₁ n₂ : ℕ} (hd : n₁ = n₂) (T : MPSTensor d n₁),
-          mpv (cast (congrArg (MPSTensor d) hd) T) σ = mpv T σ := by rintro _ _ rfl _; rfl
-      rw [hAeq, hcastMpv hdim (B x)]
+        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) :=
+      hE (m + m) (by omega)
     have hHeig := ManyBody.mem_groundSpace_iff.mp hψmem
     have hHval : (E (m + m) : ℂ) * ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
         ((m + m : ℕ) : ℂ) * LinearMap.trace ℂ _
@@ -204,7 +188,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
           ⟪mpvState A (m + m), Matrix.toEuclideanLin
             (Interaction.translationInvariant (m + m) h).hamiltonian (mpvState A (m + m))⟫_ℂ by
         rw [hHeig, inner_smul_right]]
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+      simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
       have hconst : ∀ i : Fin (m + m),
           ⟪mpvState A (m + m), Matrix.toEuclideanLin
             ((Interaction.translationInvariant (m + m) h).term i) (mpvState A (m + m))⟫_ℂ =
@@ -313,7 +297,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
   exact mul_div_cancel_right₀ _ fun h0 ↦ by rw [h0, norm_zero] at hm; exact lt_irrefl 0 hm
 
 /-- The half-ring energy is the cut-bond trace plus the sum of the bulk traces. -/
-private theorem halfRingEnergy_eq_trace_add_sum {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+private theorem halfRingEnergy_eq_trace_add_sum {d k₁ k₂ : ℕ}
     (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
     (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
     (hShift : MPOTensor.ChainOperator d 2) {m : ℕ} [NeZero (m + m)] (hm : 2 ≤ m) :
@@ -502,7 +486,7 @@ private theorem tendsto_sum_range_of_geometric_bound {r K : ℝ} (hr0 : 0 ≤ r)
 /-- **Half-ring domain-wall energy limit as `m → ∞`:** for a mean-zero shifted interaction `hShift`
 satisfying `Tr(σ₁ W₁(1)) = 0` and geometric transfer-map remainder bounds `‖R_j a‖ ≤ C_j r^a`,
 the half-ring energy converges to the cut-bond term plus two convergent geometric series. -/
-theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ}
     (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
     (σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ) (σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
     (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
@@ -816,7 +800,8 @@ theorem tendsto_tsum_linear_stationaryRemainder_zero {k : ℕ}
             (Finset.sum_le_sum fun _ _ ↦ by rw [norm_mul]))
       _ ≤ ∑ i, ∑ j, ‖Z‖ * (‖g₀ (Matrix.single i j 1)‖ + 1) :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
-            mul_le_mul (norm_entry_le_opNorm Z i j) (hn i j) (norm_nonneg _) (norm_nonneg _)
+            mul_le_mul (Matrix.norm_apply_le_linfty_opNorm Z i j) (hn i j) (norm_nonneg _)
+              (norm_nonneg _)
       _ = Cg * ‖Z‖ := by
           dsimp only [Cg]; rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.sum_mul]

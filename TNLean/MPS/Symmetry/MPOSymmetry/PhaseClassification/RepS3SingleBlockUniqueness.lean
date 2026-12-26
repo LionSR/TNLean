@@ -16,7 +16,7 @@ For the exact `F`-symbols `repS3FSymbols` and the single-block action multiplici
 `m = ![1, 2, 1]` (the `ℤ₁` phase, `π · s = 2 s`), every invertible solution of the coupled
 pentagon equation is gauge-equivalent to the canonical solution `repS3CanonicalLSymbol`
 (`exists_singleBlockLSymbolGaugeEquiv_repS3Canonical`). Local rigidity and phase invariance hold
-for every fusion ring; see `FusionHopfCointegral`.
+for every fusion ring; see `FusionMultiBlockCanonicalRigidity`.
 
 Source: GLM23, `arXiv:2203.12563v3`, §§3, 5, `sec:examples` (`Rep(S₃)`, lines 554–605, 1933–1941).
 -/

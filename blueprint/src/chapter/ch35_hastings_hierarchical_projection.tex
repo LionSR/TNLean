@@ -13,6 +13,10 @@ deficiencies are measured in norm rather than expectation so that the
 next-level normalization bound holds
 \cite{gap:hastings05_hierarchical_projection}. The full $h$-level hierarchy is
 in Section~\ref{sec:hastings05_hierarchy_levels}.
+\begin{tntensors}
+    \tndeclare{P_{2k}^1,P_{2k+1}^1}{gate, yellow, wide=2}
+    \tndeclare{M_k^1}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{definition}[Window projection]
     \label{def:hastings05_window_projection}
@@ -27,7 +31,7 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
 
 \begin{lemma}[The shifted operator]
     \label{thm:hastings05_shifted_hermitian}
-    \lean{Matrix.isHermitian_sub_ofReal_smul_one,
+    \lean{Matrix.IsHermitian.sub_smul_one,
         Matrix.ofReal_smul_one_eq_algebraMap,
         Matrix.isStarProjection_windowProjection}
     \leanok
@@ -51,7 +55,8 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     For an orthogonal projection $P$ and $\|\Psi\|=1$,
     $\langle\Psi,P\Psi\rangle=\lVert P\Psi\rVert^2=1-\lVert\Psi-P\Psi\rVert^2$;
     if $\lVert\Psi-P\Psi\rVert\le\delta$, then
-    $\langle\Psi,P\Psi\rangle\ge1-\delta^2\ge1-\delta$. For any matrix $P'$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\delta^2$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\delta$. For any matrix $P'$ and
     vector $\Psi$,
     \begin{align}
         \lVert\Psi-PP'\Psi\rVert^2
@@ -82,12 +87,16 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
         \label{eq:hastings05_one_level}
     \end{align}
     and if $\|\Psi\|=1$, then
-    $\langle\Psi,P\Psi\rangle\ge1-(\|(M-c)\Psi\|/x)^2\ge1-\|(M-c)\Psi\|/x$
+    $\langle\Psi,P\Psi\rangle\ge1-(\|(M-c)\Psi\|/x)^2$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\|(M-c)\Psi\|/x$
     \cite[lines 645--657]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine Lemma~\ref{thm:hastings_spectral_cutoff_obd} for $M-c$ with
-    Lemma~\ref{thm:hastings05_projection_deficiency}.
+    $P$ is the spectral projection of $M-c$ on $[-x,x]$, so
+    Lemma~\ref{thm:hastings_spectral_cutoff_obd} with $\theta=x$ is
+    (\ref{eq:hastings05_one_level}). Insert it in
+    $\langle\Psi,P\Psi\rangle=1-\|\Psi-P\Psi\|^2$
+    (Lemma~\ref{thm:hastings05_projection_deficiency}).
 \end{proof}
 
 \begin{lemma}[An eigenvalue in the window]
@@ -181,8 +190,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \cite[lines 690--699]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_one_level}) for $\phi$ with
-    Lemma~\ref{thm:hastings05_residual}.
+    By (\ref{eq:hastings05_one_level}) the left-hand side is at most
+    $\|(M-c)\phi\|/x$, and Lemma~\ref{thm:hastings05_residual} gives
+    $\|(M-c)\phi\|\le\|(M-c)\psi\|+\|M-c\|\,\|\phi-\psi\|$.
 \end{proof}
 
 \begin{lemma}[The residual under a compression]
@@ -205,6 +215,13 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \uses{def:hastings05_window_projection}
     For an orthogonal projection $Q$, $M=M^\dagger$, and $c,x\in\mathbb R$, set
     $P=QP_x(QMQ,c)$ \cite[lines 673--685]{Hastings2006Solving}.
+    In the hierarchy of Section~\ref{sec:hastings05_hierarchy_levels} the
+    projection $Q=P_{2k}^mP_{2k+1}^m$ is the product of the preceding
+    projections on the two halves of a block, and $M=M_k^m$ joins the halves.
+    For $m=1$, a block of four supersites,
+    \begin{tnmath}
+        \[ QMQ = \tn{ P_{2k}^1 & & P_{2k+1}^1 & \\ | & M_k^1 & & | \\ P_{2k}^1 & & P_{2k+1}^1 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restriction to the preceding subspace]
@@ -323,8 +340,10 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \cite{gap:hastings05_hierarchical_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine Lemmas~\ref{thm:hastings05_recursion}
-    and~\ref{thm:hastings05_exponent}.
+    Take $m=h$ in Lemma~\ref{thm:hastings05_recursion}; its hypothesis
+    $0\le s\le1$ is Lemma~\ref{thm:hastings05_exponent}. For $h\ge2$ the same
+    lemma gives $(1-1/h)^h\ge1/4$, and $\epsilon\le1$. For $\epsilon=e^{-t}$ use
+    $2^h-1\le2^h$.
 \end{proof}
 
 \begin{lemma}[Uniform radii through the hierarchy]
@@ -347,25 +366,23 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \begin{align*}
         x_m\le9K\exp\bigl(-r/(4h)\bigr)\qquad(0\le m\le h).
     \end{align*}
-    The deficiency at level $h$ is at most $(3^h-1)e^{-r/4}$,
+    With $\epsilon=Ke^{-r}$, the deficiency of
+    Definition~\ref{def:hastings05_hierarchy_deficiency} at level $h$ is at most
+    $(3^h-1)e^{-r/4}$,
     and its bound is less than one if $r>4h\log3$.
     After one further window its bound is at most
     $(3^{h+1}-1)e^{-r/8}$, and is less than one if
-    $r>8(h+1)\log3$. The latter window controls the periodic closing link.
-    These are quantitative consequences of the corrected deficiency
-    recurrence~\cite{gap:hastings05_hierarchical_projection}.
+    $r>8(h+1)\log3$. The latter window controls the periodic closing
+    link~\cite{gap:hastings05_hierarchical_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    The sequence $\beta_m$ is increasing. For $m\le h$,
-    $\beta_m\le(3^h-1)e^{-r/4}$, so
+    The sequence $\beta_m$ increases and $\beta_m\le(3^h-1)e^{-r/4}$ for $m\le h$, so
     \begin{align*}
         e+2\beta_m\le(2\cdot3^h-1)e^{-r/4}
         \le9^h e^{-r/4}.
     \end{align*}
-    Taking the $h$-th root gives the stated radius bound. For the extra
-    window, $(1-1/h)^{h+1}\ge(1/4)(1/2)=1/8$; apply the closed majorant
-    at $h+1$. The strict thresholds follow by comparing $3^m e^{-r/a}$
-    with one, for $(m,a)=(h,4)$ and $(h+1,8)$.
+    Take the $h$-th root. For the extra window apply the closed majorant at $h+1$, with
+    $(1-1/h)^{h+1}\ge(1/4)(1/2)=1/8$. The thresholds are $3^me^{-r/a}<1$ for $(m,a)=(h,4)$ and $(h+1,8)$.
 \end{proof}
 
 \begin{lemma}[An explicit logarithmic projection length]
@@ -386,7 +403,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \begin{align*}
         r_* =512h^2\bigl(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}\bigr).
     \end{align*}
-    Suppose $r\ge r_*$ and $0<K\le J_{\mathrm{eff}}r$. Then the hierarchy
+    Suppose $r\ge r_*$ and $0<K\le J_{\mathrm{eff}}r$. Then, for the radii
+    and the residual bound $\epsilon=Ke^{-r}$ of
+    Lemma~\ref{thm:hastings05_uniform_hierarchy_radii}, the hierarchy
     and closing window have deficiency bound less than one, and their
     radius sum satisfies
     \begin{align*}
@@ -394,28 +413,19 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
                                   & \le9\cdot2^hK e^{-r/(4h)}\le\Delta/4, \\
         2^hJ_{\mathrm{eff}}e^{-r} & \le\Delta/8.
     \end{align*}
-    In particular $x_m\le\Delta/(4\cdot2^h)$ for every $m\le h$.
-    The effective coupling bound includes the fixed constants in the
-    local operator and residual estimates. This gives the explicit
-    order $h^2(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\})$ asserted in
-    \cite[lines 709--720]{Hastings2006Solving}, with the deficiency correction
-    recorded above.
+    In particular $x_m\le\Delta/(4\cdot2^h)$ for every $m\le h$. This is the
+    order $h^2(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\})$ of
+    \cite[lines 709--720]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    There are $2^h-1$ tree windows and one closing window. Apply the
-    uniform radius bound to each. Write
-    $A=1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}$.
-    The inequality $t e^{-t}\le1$ gives
+    Sum the uniform radius bound over the $2^h-1$ tree windows and the closing window. By $te^{-t}\le1$
     \begin{align*}
-        r e^{-r/(4h)}\le8h e^{-r/(8h)}.
+        r e^{-r/(4h)}\le8h e^{-r/(8h)}
     \end{align*}
-    Use $2^h\le e^h$, $h\le e^h$, $72\le e^{36h}$ and
-    $J_{\mathrm{eff}}\le\Delta e^A$. The resulting bound is
-    $\Delta\exp(A+38h-r/(8h))\le\Delta e^{-2}\le\Delta/4$.
-    The chosen length also exceeds $8(h+1)\log3$.
-    The last truncation-error bound follows from the same scalar estimate
-    with coupling bound $2J_{\mathrm{eff}}/9$, using $r\ge2$ and
-    $e^{-r}\le e^{-r/(4h)}$.
+    and with $2^h\le e^h$, $h\le e^h$, $72\le e^{36h}$ and $J_{\mathrm{eff}}\le\Delta e^A$,
+    $A=1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}$, the sum is at most
+    $\Delta\exp(A+38h-r/(8h))\le\Delta e^{-2}\le\Delta/4$. Moreover $r>8(h+1)\log3$. The last bound is the same with
+    coupling $2J_{\mathrm{eff}}/9$, as $r\ge2$ and $e^{-r}\le e^{-r/(4h)}$.
 \end{proof}
 
 \begin{lemma}[A size-dependent effective coupling]
@@ -430,12 +440,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
         r_*\le512(\lceil\log_2N\rceil+2)^3
         \bigl(1+\max\{0,\log(CJ/\Delta)\}\bigr).
     \end{align*}
-    Thus a coupling bound growing linearly in the number of physical
-    terms still gives a length polynomial in the logarithm of that number.
-    This is the scalar estimate relevant to the higher-dimensional
-    discussion in \cite[lines 745--756]{Hastings2006Solving}; its use for
-    a particular grouping also requires the support and residual estimates
-    of that grouping.
+    A coupling bound growing linearly in the number of physical
+    terms still gives a length polynomial in the logarithm of that number, as in the
+    higher-dimensional discussion of \cite[lines 745--756]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     Write $L=\lceil\log_2N\rceil$ and

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{ 0 : dot, gray, label=below \at (0,0) \\ 1 : dot, gray, label=below \at (1,0) \\ 2 : dot, gray, label=below \at (2,0) \\ 3 : dot, gray, label=above \at (2,1) \\ 4 : dot, gray, label=above \at (1,1) \\ 5 : dot, gray, label=above \at (0,1) }
+\end{tntensors}
+
 \begin{definition}[Fixed two-plaquette graph and tree]
     \label{def:peps_two_plaquette_graph}
     \lean{TNLean.PEPS.twoPlaquetteGraph,
@@ -6,9 +10,11 @@
     \leanok
     Number the six sites in the order
     $(0,0),(1,0),(2,0),(2,1),(1,1),(0,1)$.
-    Let $T$ be the path joining consecutive numbered sites, and let
-    $\Gamma$ add to $T$ the bonds $e_0=\{0,5\}$ and $e_1=\{1,4\}$.
-    These are respectively the leftmost and middle vertical bonds.
+    Let $T$ be the path joining consecutive numbered sites, in thick lines, and let
+    $\Gamma$ add to $T$ the bonds $e_0$ and $e_1$:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ \wire (0,0), (2,0), (2,1), (0,1) : heavy \\ e_0 : right \wire (0,0), (0,1) : red, heavy \\ e_1 : right \wire (1,0), (1,1) : red, heavy \\ \sixsites } \]
+    \end{tnmath}
     This is the six-site geometry used in the construction of
     \cite[proof of moving fluxons]{Schuch2010PEPS}.
 \end{definition}
@@ -31,10 +37,7 @@
     bonds of $\Gamma$ outside $T$.
 \end{lemma}
 \begin{proof}\leanok
-    The path has six vertices and five consecutive bonds, hence is a tree.
-    Adding the two stated chords gives the two-plaquette graph.
-    The endpoint pairs enumerate all seven bonds; exactly the two chords
-    lie outside the path.
+    The path has six vertices and five bonds, hence is a tree, and $e_0,e_1$ are not on it.
 \end{proof}
 
 \begin{definition}[Placement of the two-plaquette block]
@@ -73,17 +76,10 @@
     $\{0,1,2\}\times\{0,1\}$. It has six physical sites,
     seven internal bonds, and a connected induced graph.
     The image of $T$ is a spanning tree with five bonds.
-    Its two selected non-tree bonds are distinct and have ordered endpoints
+    The two bonds outside it are distinct and have ordered endpoints
     $(0,0)\to(0,1)$ and $(1,0)\to(1,1)$.
-    These statements concern the ambient torus region, including its exterior
-    boundary.
 \end{lemma}
 \begin{proof}\leanok
-    All horizontal coordinates lie between zero and two; all vertical
-    coordinates lie between zero and one. The period bounds exclude
-    additional wraparound adjacency inside the region. Thus coordinate
-    comparison preserves and reflects each bond of $\Gamma$.
-    The resulting graph isomorphism carries over the spanning tree,
-    connectivity, and both edge counts. The lexicographic order
-    orients each selected vertical bond upward.
+    The period bounds exclude wraparound bonds, so the numbering is a graph isomorphism of $\Gamma$ onto the
+    induced graph; $e_0$ and $e_1$ point upward lexicographically.
 \end{proof}

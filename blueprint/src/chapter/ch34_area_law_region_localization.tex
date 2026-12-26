@@ -1,5 +1,9 @@
 \section{Localization from an arbitrary region}
 
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{lemma}[Elementary commutator bound]
     \label{thm:qc_commutator_norm_bound}
     \lean{norm_commutator_le}
@@ -77,34 +81,23 @@
 \begin{proof}\leanok
     \uses{lem:quasilocal-lr, thm:qc_commutator_norm_bound, thm:qc_commutator_reverse_evolution,
         def:area_graph_ball_localization_constants}
-    Let $C_0=C_0(R)$, $v=v(R,J)$ and $c=1/2$. By
-    Theorem~\ref{lem:quasilocal-lr}, the singleton localization estimate holds
-    with these constants.
-    If $y\notin N_l(S)$, then $N_l(y)$ is disjoint from $S$.
-    For an on-site unitary $U$ at $y$, the operator
-    $E_{N_l(y)}(\tau_{-t}(U))$ therefore commutes with $A$. For the
-    difference $D=\tau_{-t}(U)-E_{N_l(y)}(\tau_{-t}(U))$, the singleton
-    localization estimate gives $\|D\|\leq C_0e^{v|t|-cl}$, so the two
-    commutator identities yield
+    Let $C_0=C_0(R)$, $v=v(R,J)$ and $c=1/2$, the constants of Theorem~\ref{lem:quasilocal-lr} for one site. If
+    $y\notin N_l(S)$, then $N_l(y)$ is disjoint from $S$; for $l=2$ and two sites $S$,
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : blue \face (1.5,4),(4,6.5),(5,6.5),(7.5,4),(5,1.5),(4,1.5) \\ : orange \face (4.5,5),(7,7.5),(9.5,5),(7,2.5) \\ \points{10}{7} \\
+            "$N_2(S)$" \at (-.2,4) \\ "$N_2(y)$" \at (11.2,5) \\ : point, blue, size=.6 \at (4,4), (5,4) \\ "$S$" \at (4.5,3.5) \\ y : point, red, size=.6, label=above right \at (7,5) } \]
+    \end{tnmath}
+    So for a unitary $U$ at $y$, $E_{N_l(y)}(\tau_{-t}(U))$ commutes with $A$, and
+    $D=\tau_{-t}(U)-E_{N_l(y)}(\tau_{-t}(U))$ has $\|D\|\leq C_0e^{v|t|-cl}$, whence
     \begin{align*}
         \|[\tau_t(A),U]\|=\|[A,D]\|
         \leq2C_0\|A\|e^{v|t|-cl}.
     \end{align*}
-    Theorem~\cite[``Localization error through on-site commutators'']{QICLean2026Blueprint} sums these bounds over
-    at most $|\Lambda|$ sites:
+    By Theorem~\cite[``Localization error through on-site commutators'']{QICLean2026Blueprint}
     \begin{align*}
         \|\tau_t(A)-E_{N_l(S)}(\tau_t(A))\|
          & \leq\sum_{y\in\Lambda\setminus N_l(S)}2C_0\|A\|e^{v|t|-cl}
         \leq2C_0|\Lambda|\,\|A\|e^{v|t|-cl}.
     \end{align*}
-    Independently, since $\|\tau_t(A)\|=\|A\|$ and
-    $\|E_{N_l(S)}(X)\|\leq\|X\|$,
-    \begin{align*}
-        \|\tau_t(A)-E_{N_l(S)}(\tau_t(A))\|
-         & \leq\|\tau_t(A)\|+\|E_{N_l(S)}(\tau_t(A))\|
-        \leq2\|A\|.
-    \end{align*}
-    Taking the smaller of the two bounds proves the assertion with
-    $C=2C_0$, $v=v(R,J)$ and $c=1/2$. Replacing $v$ by $\max\{v,1\}$ only
-    enlarges the bound and makes the velocity positive.
+    The bound $2\|A\|$ holds as $E_{N_l(S)}$ is a contraction. Replace $v$ by $\max\{v,1\}$ if necessary.
 \end{proof}

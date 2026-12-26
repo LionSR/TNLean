@@ -1,12 +1,17 @@
 \section{Sampling an original construction}
 \label{sec:peps_original_compression_sampling}
 
-We now combine the local approximation, pair-effect replacement, and source-sampling
-estimates for the original gate maps in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+This section adds up the errors of the local approximation, the pair-effect replacement and the source sampling
+in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 137--175, 199--229 and 590--600.
 The sampled physical operator need not be positive; its identification with a
 contraction of local tensors is proved separately.
 
+\begin{tntensors}
+    \tndeclare{W}{gate, blue, wide=3}
+    \tndeclare{W\psi}{state, gray, wide=3}
+    \tndeclare{\overline{W\psi}}{block, gray, wide=3, down*3, up=none}
+\end{tntensors}
 \begin{definition}[Distributed construction]
     \label{def:peps_distributed_construction}
     \lean{QuantumCircuit.Party.DistributedConstruction}
@@ -24,12 +29,8 @@ contraction of local tensors is proved separately.
         \label{eq:peps_distributed_construction_map}
     \end{align}
     retaining the original gate expansions and participant labels, with no
-    numerical bound on $\dim H_p$ or $\dim\mathcal H_R$.
-
-    Assuming $P\neq\varnothing$ permits scalar factors to be absorbed into a
-    local tensor as in the proof of Theorem~5.2 without excluding empty-participant
-    gates; the $P=\varnothing$ scalar boundary case is recorded in
-    \cite{gap:polypeps_nonempty_parties}.
+    numerical bound on $\dim H_p$ or $\dim\mathcal H_R$. Since $P\neq\varnothing$, scalar factors can be absorbed into a
+    local tensor; for $P=\varnothing$ see \cite{gap:polypeps_nonempty_parties}.
 \end{definition}
 
 \begin{definition}[Original input and physical density]
@@ -40,13 +41,13 @@ contraction of local tensors is proved separately.
     The input of a distributed construction is the unit product vector
     $\psi=\bigotimes_{p\in P}x_p$, and its unnormalized physical density in the
     party-indexed physical coordinates is
-    \begin{align}
-        \rho=\operatorname{Tr}_{\mathcal H_R}
-        \bigl(|W\psi\rangle\langle W\psi|\bigr),
-        \label{eq:peps_distributed_construction_density}
-    \end{align}
-    where $\operatorname{Tr}_{\mathcal H_R}$ is taken in a finite orthonormal
-    basis of $\mathcal H_R$.
+    $\rho=\operatorname{Tr}_{\mathcal H_R}(|W\psi\rangle\langle W\psi|)$; for two parties $p,q$,
+    \begin{tnmath}
+        \begin{equation}
+            \rho = \tn[trace=y_3, up={d_p,d_q}, down={d_p,d_q}]{ W\psi & & \\ \overline{W\psi} & & }\,.
+            \label{eq:peps_distributed_construction_density}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Subnormalized physical density]
@@ -100,8 +101,7 @@ contraction of local tensors is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_fixed_power_gate_budget}
-    Each local operator-norm bound $\|G_g-\widetilde G_g\|\le\delta_1$ implies
-    $\|G_g-\widetilde G_g\|\le\delta_2$ by transitivity and~(\ref{eq:peps_fixed_power_gate_budget}).
+    $\|G_g-\widetilde G_g\|\le\delta_1\le\delta_2$, the second inequality being~(\ref{eq:peps_fixed_power_gate_budget}).
 \end{proof}
 
 \begin{lemma}[Finite expansion bounds and replacement coefficients]
@@ -162,14 +162,9 @@ contraction of local tensors is proved separately.
 
 \begin{proof}\leanok
     \uses{thm:peps_physical_first_exact_sources,thm:peps_actual_source_sampling,thm:peps_original_finite_expansion_bound}
-    Preparing each $\psi_p:\mathbb C\to H_p$ locally prepares $\psi$ with no
-    pair source. By Lemma~\ref{thm:peps_original_finite_expansion_bound}, $R$ is an allowed
-    contraction circuit with finite-dimensional discarded registers, participation
-    bound $\ell$, and coefficient-sum bound $B$.
-    Lemma~\ref{thm:peps_actual_source_sampling} provides Schmidt data and a
-    sample $\omega$ with $\|\widehat\rho_R(\omega)-\rho_R\|_1\le\varepsilon/4$,
-    while Lemma~\ref{thm:peps_physical_first_exact_sources} gives
-    $\|\rho_R-\rho_W\|_1\le\varepsilon/2$. The triangle inequality yields~(\ref{eq:peps_original_sample_error}).
+    $\psi$ is prepared locally, without pair sources, so by Lemma~\ref{thm:peps_original_finite_expansion_bound} $R$ is allowed, with bounds
+    $\ell$ and $B$. Lemma~\ref{thm:peps_actual_source_sampling} gives $\|\widehat\rho_R(\omega)-\rho_R\|_1\le\varepsilon/4$ and
+    Lemma~\ref{thm:peps_physical_first_exact_sources} $\|\rho_R-\rho_W\|_1\le\varepsilon/2$.
 \end{proof}
 
 \begin{lemma}[Sampling from approximate original gates]
@@ -216,57 +211,6 @@ contraction of local tensors is proved separately.
          & \le\|\widehat\rho-\rho_W\|_1+\|\rho_W-\rho_G\|_1
         \le\frac{3\varepsilon}{4}+\frac{\varepsilon}{4}=\varepsilon.\notag
     \end{align}
-\end{proof}
-
-\begin{lemma}[Explicit polynomial dimensions of the replacement links]
-    \label{thm:peps_physical_first_link_polynomial}
-    \lean{QuantumCircuit.Party.OriginalCircuit.card_physicalFirstNetworkAlphabet_le_power}
-    \leanok
-    Let an original circuit have at most $N$ nonprivate gate occurrences, each
-    with at most $b$ participants, at most $K$ monomials, at most $r$ pair
-    effects per monomial, and coefficient sum at most $B$. For $L\geq1$,
-    $C_K,C_B\geq0$, $C_N\geq1$, and $u,n,s,d,p,\tau\in\mathbb N$, assume
-    \begin{align}
-        K\leq C_KL^u,\qquad N\leq C_NL^n,\qquad
-        0\leq B\leq C_BL^s,\qquad 0\leq D\leq C_DL^d.\notag
-    \end{align}
-    Let $R$ be the physical-first source replacement at per-gate tolerance
-    $\delta=L^{-p}/(8\max(1,N))$ with sample count
-    \begin{align}
-        k=\left\lceil
-        \bigl(8\max(1,\lvert\operatorname{Sources}(R)\rvert)
-        B^{4\tau}D^4L^p\bigr)^2
-        \right\rceil+1,\notag
-    \end{align}
-    and define
-    \begin{align}
-        C_{\mathrm{src}} & =\max\left(1,C_N\binom b2\right),                          \notag                              \\
-        C_{\mathrm{br}}  & =C_K\bigl(64C_N^2(rC_B)^2+2\bigr)^r,
-                         & a_{\mathrm{br}}                                                   & =u+2r(n+s+p),       \notag \\
-        C_{\mathrm{sam}} & =64C_{\mathrm{src}}^2
-        (C_B^{4\tau}C_D^4)^2+2,
-                         & a_{\mathrm{sam}}                                                  & =2(n+4\tau s+4d+p).
-        \label{eq:peps_physical_first_link_constants}
-    \end{align}
-    Then for every retained occurrence set, root assignment, and star or sample
-    link $e$, its alphabet $\mathcal A_e$ satisfies
-    \begin{align}
-        \lvert\mathcal A_e\rvert
-        \leq (C_{\mathrm{br}}^2+C_{\mathrm{sam}})
-        L^{\max(2a_{\mathrm{br}},a_{\mathrm{sam}})}.
-        \label{eq:peps_physical_first_link_bound}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_physical_first_branch_polynomial,thm:peps_physical_first_sample_polynomial,thm:peps_source_alphabet_polynomial}
-    By Lemma~\ref{thm:peps_physical_first_branch_polynomial}, each gate has at
-    most $C_{\mathrm{br}}L^{a_{\mathrm{br}}}$ branches. Since
-    $|\operatorname{Sources}(R)|\le N\binom{b}{2}$,
-    Lemma~\ref{thm:peps_physical_first_sample_polynomial} gives
-    $k<C_{\mathrm{sam}}L^{a_{\mathrm{sam}}}$. Because $|\mathcal A_e|$ is the
-    squared branch count on star links and $k$ on sample links,
-    Lemma~\ref{thm:peps_source_alphabet_polynomial} yields~(\ref{eq:peps_physical_first_link_bound}).
 \end{proof}
 
 \begin{lemma}[Trace bounded by the trace norm]
@@ -354,16 +298,12 @@ contraction of local tensors is proved separately.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each recorded expansion sums to its gate operator, so chronological
-    evaluation produces the same circuit operator $W$ on the same input $\psi$
-    and retained registers $R$.
+    Each recorded expansion sums to its gate operator, so the circuit operator $W$ is the same.
 \end{proof}
 
 \begin{lemma}[Separate arity and lifetime bounds for link incidence]
     \label{thm:peps_separate_arity_incidence}
     \lean{TNLean.Network.card_incidentDistributedLinks_le_of_arity_lifetime,
-        QuantumCircuit.Party.SourceCircuit.card_incidentSourceDensityLinks_le_of_arity_lifetime,
-        QuantumCircuit.Party.OriginalCircuit.card_incidentPhysicalFirstDensityLinks_le_of_arity_lifetime,
         QuantumCircuit.Party.OriginalCircuit.card_participants_toEffectCircuit_le_of_arity}
     \leanok
     \uses{def:compression_operator_links,def:compression_operator_incidences}
@@ -375,35 +315,26 @@ contraction of local tensors is proved separately.
         |I_p| & \le2b(a-1),
         \label{eq:peps_separate_arity_incidence}
     \end{align}
-    with natural subtraction $a-1$. The same bound holds for the nonempty-participant
-    occurrences of a source circuit, and for the physical-first replacement $R$
-    at any tolerance $\delta>0$ of an original circuit $W$ with expansion bound
-    $(r,S)$, arity bound $a$, and lifetime bound $b$, as in
-    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    with natural subtraction $a-1$, as in
+    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}. Reading an original circuit
+    through its recorded expansions preserves the arity bound $a$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:compression_incidence_containment,thm:compression_gate_incidence_bound,thm:compression_tagging_cardinality,thm:peps_physical_first_original_locality,thm:peps_source_only_resources,thm:peps_original_produced_resource_bounds}
-    By Lemmas~\ref{thm:compression_incidence_containment},
-    \ref{thm:compression_gate_incidence_bound}, and~\ref{thm:compression_tagging_cardinality},
-    each $g\in G_p=\{g\in G:p\in P_g\}$ contributes at most $|P_g|-1$ star links
-    and $|P_g|-1$ sample links incident to $p$, so
+    \uses{thm:compression_incidence_containment,thm:compression_gate_incidence_bound,thm:compression_tagging_cardinality}
+    By Lemmas~\ref{thm:compression_incidence_containment}, \ref{thm:compression_gate_incidence_bound},
+    and~\ref{thm:compression_tagging_cardinality} each $g\in G_p=\{g\in G:p\in P_g\}$ gives at most $|P_g|-1$ star and $|P_g|-1$ sample
+    links at $p$, so
     \begin{align}
         |I_p| & \le\sum_{g\in G_p}2(|P_g|-1)
         \le |G_p|\,2(a-1)\le2b(a-1).\notag
     \end{align}
-    Restricting to nonempty occurrences gives the source-circuit bound. By
-    Lemmas~\ref{thm:peps_physical_first_original_locality},
-    \ref{thm:peps_source_only_resources},
-    and~\ref{thm:peps_original_produced_resource_bounds}, the physical-first
-    replacement $R$ and recorded-expansion reading preserve participant sets and
-    do not increase party lifetimes, so (\ref{eq:peps_separate_arity_incidence})
-    applies to $R$.
 \end{proof}
 
 \begin{theorem}[Uniform compression with separate arity and lifetime]
     \label{thm:peps_separate_arity_compression}
-    \lean{QuantumCircuit.Party.DistributedConstruction.uniform_sampled_network_of_sum_le_of_arity_lifetime,
-        QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_of_arity_lifetime,
+    \lean{QuantumCircuit.Party.DistributedConstruction.uniform_sampled_network_of_sum_le,
+        QuantumCircuit.Party.EffectCircuit.isExpansionBounded_reexpand_expansionGateLists,
+        QuantumCircuit.Party.DistributedConstruction.HasSampledOperatorNetwork.toPure,
         QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime}
     \leanok
     \uses{def:peps_distributed_construction,def:peps_distributed_construction_density,def:compression_operator_operator,def:compression_operator_alphabets,def:peps_compression_constants}
@@ -444,48 +375,10 @@ contraction of local tensors is proved separately.
 \begin{proof}\leanok
     \uses{thm:peps_uniform_approximate_operator_network_of_le,thm:peps_distributed_construction_gate_maps_density,thm:peps_separate_arity_incidence,thm:peps_compression_retained_norm}
     By Definition~\ref{def:peps_distributed_construction_gate_maps} and
-    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density}, the
-    recorded expansions reproduce each gate operator with zero approximation
-    error and preserve $\rho_i$. Since $a\le b$, applying
-    Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} with
-    common bound $b$ yields $\sigma_i$ and $D_e$ satisfying the first two bounds
-    in~(\ref{eq:peps_separate_arity_network}) for all
-    $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and
-    $\alpha\ge\alpha_{\mathrm{net}}(r,b,n,d,u,v,p)$, together with the
-    common-gate locality of links. Because reexpansion and rescaling preserve
-    participant sets and lifetimes, Lemma~\ref{thm:peps_separate_arity_incidence}
-    gives $|I_j|\le 2b(a-1)$ on the same replacement network. Setting
-    $C_p=C_\Sigma$ and $\alpha=\alpha_{\mathrm{net}}$ yields the existential
-    form for $p>0$, and Lemma~\ref{thm:peps_compression_retained_norm}
-    yields~(\ref{eq:peps_separate_arity_pure}).
-\end{proof}
-
-\begin{lemma}[Compression of a family of distributed constructions with explicit constants]
-    \label{thm:peps_distributed_construction_compression_of_le}
-    \lean{QuantumCircuit.Party.DistributedConstruction.uniform_sampled_network_of_le,
-        QuantumCircuit.Party.DistributedConstruction.uniform_sampled_network_of_sum_le,
-        QuantumCircuit.Party.EffectCircuit.isExpansionBounded_reexpand_expansionGateLists}
-    \leanok
-    \uses{def:peps_compression_constants}
-    Under the hypotheses of
-    Lemma~\ref{thm:peps_distributed_construction_compression} and with the
-    constants of Definition~\ref{def:peps_compression_constants}, for every
-    $p\in\mathbb R$, $C_p\ge C(r,b,C_N,C_D,C_K,C_C)$, and integer
-    $\alpha_p\ge\alpha(r,b,n,d,u,v,p)$, every member admits an operator tensor
-    network $\sigma_L$ as in
-    Lemma~\ref{thm:peps_distributed_construction_compression} with
-    $\dim\mathcal V_e\le C_pL^{\alpha_p}$. If the termwise coefficient bound is
-    replaced by $\sum_\xi|c_\xi|\le C_SL^s$, the same holds for all
-    $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and
-    $\alpha_p\ge\alpha_{\mathrm{net}}(r,b,n,d,u,s,p)$.
-    % Source: 04-compression.tex, lines 137--175, 199--208 and 565--588.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_separate_arity_compression}
-    Specialize Theorem~\ref{thm:peps_separate_arity_compression} to $a=b$ for
-    the coefficient-sum statement, and bound the coefficient sum by the product
-    of the monomial count and termwise bound for the termwise statement.
+    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density} the recorded expansions are exact and preserve $\rho_i$, and by
+    Lemma~\ref{thm:peps_separate_arity_incidence} the arity. So Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le}
+    gives~(\ref{eq:peps_separate_arity_network}); for the existence claim take $C_p=C_\Sigma$ and $\alpha=\alpha_{\mathrm{net}}$.
+    Lemma~\ref{thm:peps_compression_retained_norm} gives~(\ref{eq:peps_separate_arity_pure}).
 \end{proof}
 
 \begin{lemma}[Compression of a family of distributed constructions]
@@ -513,39 +406,8 @@ contraction of local tensors is proved separately.
     every link participate in a common nonprivate gate of $\mathcal C_i$.
     % Source: 04-compression.tex, lines 137--175.
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_distributed_construction_compression_of_le,def:peps_compression_constants}
-    Set $C_p=C(r,b,C_N,C_D,C_K,C_C)$ and $\alpha_p=\alpha(r,b,n,d,u,v,p)$ from
-    Definition~\ref{def:peps_compression_constants} and apply
-    Lemma~\ref{thm:peps_distributed_construction_compression_of_le}
-    (via Lemma~\ref{thm:peps_uniform_approximate_operator_network} and
-    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density}) to the
-    exact recorded expansions.
-\end{proof}
-
-\begin{lemma}[The compressed network and the retained norm]
-    \label{thm:peps_compression_retained_norm_network}
-    \lean{QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_sub_pure_le}
-    \leanok
-    Combining the message-free case of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}
-    with \cite[Remark~5.3]{OpenAI2026PolynomialPEPS}, under the hypotheses of
-    Lemma~\ref{thm:peps_distributed_construction_compression}, if unit vectors
-    $\Omega_L$ satisfy $\|\rho_L-|\Omega_L\rangle\langle\Omega_L|\|_1\le\eta_L$
-    for every member, then for every $p>0$ the operator tensor network
-    $\sigma_L$ of Lemma~\ref{thm:peps_distributed_construction_compression}
-    also satisfies
-    \begin{align}
-        \|\sigma_L-|\Omega_L\rangle\langle\Omega_L|\|_1 & \le L^{-p}+\eta_L,                               &
-        1-\eta_L                                        & \le\operatorname{Re}\operatorname{Tr}\rho_L\le1.
-        \label{eq:peps_compression_retained_norm_network}
-    \end{align}
-    % Source: 04-compression.tex, lines 137--175 and 602--611.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_compression_retained_norm,thm:peps_distributed_construction_compression}
-    Apply Lemma~\ref{thm:peps_compression_retained_norm} with $\kappa=L^{-p}$
-    to the network $\sigma_L$ of
-    Lemma~\ref{thm:peps_distributed_construction_compression}.
+\begin{proof}\leanok
+    \uses{thm:peps_separate_arity_compression,thm:peps_effect_coefficient_majorant}
+    By Lemma~\ref{thm:peps_effect_coefficient_majorant} the coefficient sums are at most $(C_K)_+(C_C)_+L^{u+v}$, where
+    $C_+=\max\{C,0\}$. Apply Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$.
 \end{proof}

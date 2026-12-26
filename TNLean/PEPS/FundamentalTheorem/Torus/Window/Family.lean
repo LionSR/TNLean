@@ -226,7 +226,6 @@ theorem mem_staircaseWindow {L K j : ℕ} (hxw : 2 * L ≤ width) (hyh : 2 * K �
   rw [staircaseWindow, mem_torusArcRectangle,
     zmod_val_sub_shift width v.1 s.1 (L - j) (by omega),
     zmod_val_sub_shift height v.2 s.2 (K - 1 - (j - L)) (by omega)]
-  have hdx := ZMod.val_lt (v.1 - s.1)
   have hdy := ZMod.val_lt (v.2 - s.2)
   constructor
   · rintro ⟨hx, hy⟩
@@ -268,7 +267,6 @@ theorem staircaseWindow_subset_patch {L K j : ℕ} (hK : 0 < K)
   obtain ⟨⟨hx0, hx1⟩, ⟨hy0, hy1⟩⟩ := hv
   rw [horizontalStaircasePatch, Finset.mem_union, mem_torusArcRectangle, mem_torusArcRectangle]
   dsimp only
-  have hdx := ZMod.val_lt (v.1 - s.1)
   have hdy := ZMod.val_lt (v.2 - s.2)
   have hh0 : 0 < height := NeZero.pos height
   have hLj : L - j ≤ L := Nat.sub_le _ _

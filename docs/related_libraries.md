@@ -33,7 +33,9 @@ written together with lecture notes that set the order and choice of results.
   #7040, #7122, and the gauging trackers #7256, #7257, #7259 to #7262, #7281,
   #7295) are left to that group. The open ones among them were closed on
   2026-11-05 as handed over, each with a note of what main already proves;
-  an issue is reopened if the work returns here. Where TNLean
+  an issue is reopened if the work returns here. The fusion operators of
+  arXiv:2502.20257 and its commuting-projector proposition have since been
+  proved here, in `TNLean/MPS/MPU/Gauging/`. Where TNLean
   already has a statement, theirs is stated so that the two agree under the
   isomorphism of the quasi-local algebras below.
 - **The quasi-local algebra.** TNLean defines `SpinChain.QuasiLocalAlgebra d`
@@ -48,8 +50,10 @@ written together with lecture notes that set the order and choice of results.
   `QICLean/ManyBody/Dynamics/` (QICLean dependency) and in the PEPS area-law development.
   LocalityLean proves the analytic bounds and a local-approximation theorem.
   The statements have not been compared in detail.
-- **Gaussian tensor networks.** TNLean has none; BosonicLean and FermionicLean
-  cover Gaussian matrix product states, bosonic and fermionic.
+- **Gaussian tensor networks.** TNLean has one two-dimensional example, the
+  chiral Gaussian fermionic PEPS of `TNLean/PEPS/Examples/GaussianFermionic/`;
+  BosonicLean and FermionicLean cover Gaussian matrix product states, bosonic
+  and fermionic.
 
 ## How TNLean would use them
 

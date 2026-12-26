@@ -10,7 +10,7 @@
 \title{Proof-Route Alignment for the Periodic Overlap Dichotomy
   (de las Cuevas--Cirac--Schuch--P\'erez-Garc\'ia)}
 \author{}
-\date{2026-06-04; revised 2026-12-23}
+\date{2026-06-04; revised 2026-12-25}
 
 \begin{document}
 \maketitle
@@ -53,6 +53,26 @@ it asks for this equality at every length including zero. It is a normalized
 presentation of the vectors and not a similarity of the matrices. It is used
 for blocked presentations, not in the Fundamental Theorems.
 
+\section{The dichotomy}
+
+The source proves Proposition \emph{equal-or-orthogonal-generalized} by
+comparing the cyclic sectors of the two blocked tensors, lines 903--1118. The
+formal proof does not use the periods.\footnote{Formal declaration:
+\leanid{MPSTensor.periodicOverlapDichotomy}.} It applies to all irreducible
+blocks of spectral radius one, as the source states it: the Perron similarity of
+line 316 changes neither the vectors nor the alternatives, so the two tensors
+may be taken trace preserving. If the mixed transfer map
+$X\mapsto\sum_iA^iX(B^i)^\dagger$ has spectral radius one, an eigenvector of a
+peripheral eigenvalue yields an invertible intertwiner, so $D_a=D_b$ and
+$B^i=\zeta XA^iX^{-1}$ with $\zeta\neq0$. Uniqueness of the
+positive eigenvector of an irreducible positive map, Theorem~6.3 of
+Ref.~\cite{Wolf2012Quantum}, gives $|\zeta|=1$. If the spectral radius is
+smaller than one, the overlap tends to zero.
+
+The steps of the source's own proof are formalized as separate statements,
+which the sections below on different periods, distinct sectors and matching
+compare with the source. They are not used in the proof of the dichotomy.
+
 \section{The period of a block}
 
 The source defines a block by irreducibility and spectral radius one, line
@@ -93,22 +113,43 @@ the equal-or-orthogonal dichotomy for irreducible trace-preserving blocks gives
 \end{align}
 The same comparison shows that repeated blocks have equal periods.
 
+The intermediate statement of the source, that no block of $A^{[p]}$ is related
+to a block of $B^{[p]}$ by a similarity and a scalar, holds for all $p\geq1$ and
+all $A$, $B$ that are not repeated.\footnote{Formal declaration:
+\leanid{MPSTensor.IsSpectrallyPeriodic.not_gaugePhaseEquiv_of_sameMPV_block}.}
+Such a relation would give a mixed transfer map of two blocks, and its reverse,
+eigenvalues $\zeta$ and $\zeta^{-1}$. Both are $p$-th powers of eigenvalues of
+the mixed transfer maps of $A$ and $B$, which have modulus less than one.
+
 \section{Distinct sectors of one block are not repeated}
 
-Let $P_u$, $0\leq u<m$, be the cyclic projections of a periodic block $A$ and
-$C_u$ the blocked tensor in the corner of $P_u$. By Lemma~\emph{bdcf}, lines
-404--423, the fixed points of $\mathcal E_A^m$ are diagonal in the $P_u$, and
-$1$ is its only eigenvalue of modulus one. If
-$C_u^{\mathbf i}=e^{i\xi}UC_v^{\mathbf i}U^\dagger$ with $u\neq v$, then
-$U=P_uUP_v\neq0$ satisfies $\mathcal E_A^m(U)=e^{i\xi}U$, which is impossible.
-The formal proof follows this argument.\footnote{Formal declaration:
-\leanid{MPSTensor.sectorBlocks_not_gaugePhaseEquiv_of_ne}.}
+Let $p\geq1$ and $r=\gcd(m,p)$. The source asserts that the $r$ blocks $C_k$
+of the blocked tensor $A^{[p]}$ are not repeated, at line 409 for multiples $p$ of
+$m$ and at line 444 for arbitrary $p$. It argues with the fixed points of
+$\mathcal E_A^m$. The formal proof counts multiplicities, for every
+$p$.\footnote{Formal declarations:
+\leanid{MPSTensor.IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block}
+and \leanid{MPSTensor.IsSpectrallyPeriodic.finrank_maxGenEigenspace_pow}.} Put
+$\mathcal E_{uv}(X)=\sum_{\mathbf i}C_u^{\mathbf i}X(C_v^{\mathbf i})^\dagger$.
+Since $A^{[p]}$ and $\bigoplus_kC_k$ have the same vectors,
+\begin{align}
+    \tr\bigl(\mathcal E_A^{pN}\bigr)
+    &=\sum_{u,v}\tr\bigl(\mathcal E_{uv}^{N}\bigr)
+    \qquad(N\geq1),
+    \label{eq:dccsp17_periodic_overlap_route_alignment_block_traces}
+\end{align}
+so the multiplicity of every nonzero number in $\mathcal E_A^p$ is the sum of its
+multiplicities in the $\mathcal E_{uv}$. A peripheral eigenvalue of
+$\mathcal E_A^p$ has multiplicity $r$, as asserted at lines 404 and 451, and each
+of the $r$ maps $\mathcal E_{kk}$ already contributes one. Hence no
+$\mathcal E_{uv}$ with $u\neq v$ has a peripheral eigenvalue, whereas a relation
+$C_v^{\mathbf i}=\zeta XC_u^{\mathbf i}X^{-1}$ would give it the eigenvalue
+$\bar\zeta$ with $|\zeta|=1$. Neither the cyclic projections nor a
+normalization is used.
 
-Periodicity of $A$ is a hypothesis of this step and cannot be replaced by the
-relations between the projections, namely $\sum_uP_u=\Id$, orthogonality, and
-$\mathcal E_A^*(P_{u+1})=P_u$. The tensor $A=B\oplus B$, with $B$ periodic of
-period $m$, has projections satisfying all of them, among whose corners there
-are repeated ones.
+Irreducibility of $A$ is needed. The tensor $A=B\oplus B$, with $B$ periodic of
+period $m$, has projections with the relations of the cyclic projections of
+an irreducible block, but some of its corners are repeated.
 
 \section{Matching the sectors of two blocks}
 

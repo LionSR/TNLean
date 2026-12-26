@@ -134,9 +134,9 @@ coefficient `1` and entropy input `weakRectangleSourceEntropyCoefficient e_* Cbo
 rectangle geometry threshold `roundedClearanceThreshold 24 Ctr ℓ`. Source: `08-scanner.tex`,
 lines 693--796. -/
 noncomputable def boxImprovementThreshold (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (J Δ Ctr ct Cent eent Cen een Cbox : ℝ) : ℕ :=
+    (J Δ Ctr Cbox : ℝ) : ℕ :=
   let multiplicity : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
-  max (CollarScan.sourceBootstrapEntropyThreshold q R he₀ he₀₁ Ctr ct Cent eent Cen een
+  max (CollarScan.sourceBootstrapEntropyThreshold q R he₀ he₀₁ Ctr
       (Δ / SpectralFilter.positiveNormalization 1 (Δ / 2) J) (3 * (multiplicity : ℝ)) 1
       (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) Cbox) multiplicity)
     (roundedClearanceThreshold 24 Ctr (BootstrapParameters.ell e₀))
@@ -146,17 +146,17 @@ noncomputable def boxImprovementThreshold (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < 
 `weakRectangleSourceEntropyCoefficient e_* Cbox` and `N = boxImprovementThreshold`.
 Source: `08-scanner.tex`, lines 693--796. -/
 noncomputable def boxImprovementConstant (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (J Δ Ctr ct Cent eent Cen een Cbox : ℝ) : ℝ :=
+    (J Δ Ctr Cbox : ℝ) : ℝ :=
   576 * bootstrapRestoredBudgetCoefficient q
       (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) Cbox) +
-    (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een Cbox : ℝ) ^ 2 *
+    (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr Cbox : ℝ) ^ 2 *
       Real.log q + 1
 
 /-- The constant of one physical bootstrap round is positive. Source: `08-scanner.tex`,
 lines 693--796. -/
 theorem boxImprovementConstant_pos {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀)
-    (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een : ℝ) {Cbox : ℝ} (hCbox : 0 ≤ Cbox) :
-    0 < boxImprovementConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een Cbox := by
+    (he₀₁ : e₀ < 1) (J Δ Ctr : ℝ) {Cbox : ℝ} (hCbox : 0 ≤ Cbox) :
+    0 < boxImprovementConstant q R he₀ he₀₁ J Δ Ctr Cbox := by
   have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hCe := weakRectangleSourceEntropyCoefficient_nonneg
     (by norm_num [Exponents.boxError] : (0 : ℝ) < Exponents.boxError) hCbox
@@ -172,18 +172,16 @@ exponent `(1 - ℓ) e`, uniformly in the current exponent and the safety paramet
 truncation constant `latticeTruncationRadiusConstant R J Δ 2` (target-size coefficient `1`), which
 depends only on `R, J, Δ`. Source: `08-scanner.tex`, lines 693--796. -/
 theorem uniform_boxEntropy_improvement_explicit
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hΔ : 0 < Δ)
+    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) :
     let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
       ∀ Cbox : ℝ, 0 ≤ Cbox →
       ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
       ∀ D₀ : ℕ, 1 ≤ D₀ →
         (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
         ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-          boxImprovementConstant q R he₀pos he₀₁ J Δ (latticeTruncationRadiusConstant R J Δ 2) ct
-              Cent eent Cen een Cbox *
+          boxImprovementConstant q R he₀pos he₀₁ J Δ
+              (latticeTruncationRadiusConstant R J Δ 2) Cbox *
             (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
   intro he₀pos
   classical
@@ -194,15 +192,15 @@ theorem uniform_boxEntropy_improvement_explicit
   have hC₁ : 0 < C₁ := by dsimp only [C₁, multiplicity]; positivity
   set Ctr := latticeTruncationRadiusConstant R J Δ 2 with hCtrDef
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by norm_num)
-  have hsource := CollarScan.sourceBootstrap_entropy_improvement_explicit hq R hJ hΔ
-    (by norm_num : (0 : ℝ) ≤ 1) hC₁ multiplicity le_rfl he₀ he₀₁ hct htransport (Ctr := Ctr)
+  have hsource := CollarScan.sourceBootstrap_entropy_improvement_explicit hq R hΔ
+    (by norm_num : (0 : ℝ) ≤ 1) hC₁ multiplicity le_rfl he₀ he₀₁ (J := J) (Ctr := Ctr)
     (by norm_num [hCtrDef])
   intro Cbox hCbox
   have hb : (0 : ℝ) < Exponents.boxError := by norm_num [Exponents.boxError]
   let Ce := weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) Cbox
   have hentropy := weakRectangle_source_entropy_bounds _ Cbox hb hCbox
   have hsource := hsource Ce (weakRectangleSourceEntropyCoefficient_nonneg hb hCbox)
-  let Ns := CollarScan.sourceBootstrapEntropyThreshold q R he₀pos he₀₁ Ctr ct Cent eent Cen een
+  let Ns := CollarScan.sourceBootstrapEntropyThreshold q R he₀pos he₀₁ Ctr
     (Δ / SpectralFilter.positiveNormalization 1 (Δ / 2) J) C₁ 1 Ce multiplicity
   let Ng := roundedClearanceThreshold 24 Ctr F.ell
   let N := max Ns Ng
@@ -271,26 +269,23 @@ after `m = boxBootstrapRounds e₀ e_* ℓ` rounds, where `ℓ = (1 - e₀) / 20
 `G = boxImprovementConstant` is the constant of one physical round. Source: `08-scanner.tex`,
 lines 788--803. -/
 noncomputable def physicalBoxBootstrapConstant (q R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀)
-    (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een C₀ : ℝ) : ℝ :=
+    (he₀₁ : e₀ < 1) (J Δ Ctr C₀ : ℝ) : ℝ :=
   boxBootstrapConstant (Real.log q)
-    (boxImprovementConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een) (fun _ ↦ 1) C₀
+    (boxImprovementConstant q R he₀ he₀₁ J Δ Ctr) (fun _ ↦ 1) C₀
     (boxBootstrapRounds e₀ (Exponents.boxError : ℝ) (BootstrapParameters.ell e₀))
 
-/-- The physical safe-box estimate of
-`exists_boxEntropy_le_boxError_of_initial` at the named truncation
-constant `latticeTruncationRadiusConstant R J Δ 2`, which depends only on `R, J, Δ`. The
-constant is `physicalBoxBootstrapConstant` at this truncation constant and at the given
-transport constants. Source: Proposition 9.5, `08-scanner.tex`, lines 681--805. -/
+/-- The physical safe-box estimate at the fixed source exponent, from any initial safe-box bound
+`C₀ r^(1 + e₀)` with `0 ≤ C₀` and `0 < e₀ < 1`, uniform over safety parameters `D₀ > 2R + 10`. The
+constant is `physicalBoxBootstrapConstant` at the truncation constant
+`latticeTruncationRadiusConstant R J Δ 2`, which depends only on `R, J, Δ`. Source: Proposition
+9.5, `08-scanner.tex`, lines 681--805. -/
 theorem boxEntropy_le_boxError_of_initial_explicit
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
     (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
     (hinitial : ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ C₀ * (r : ℝ) ^ (1 + e₀))
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
+      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ C₀ * (r : ℝ) ^ (1 + e₀)) :
       ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-        physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ (latticeTruncationRadiusConstant R J Δ 2) ct
-            Cent eent Cen een C₀ *
+        physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ (latticeTruncationRadiusConstant R J Δ 2) C₀ *
           (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
   have hε : (0 : ℝ) < Exponents.boxError := by norm_num [Exponents.boxError]
   obtain ⟨_, _, hℓ, hℓ₁, _⟩ := BootstrapParameters.parameter_bounds he₀ he₀₁
@@ -301,10 +296,10 @@ theorem boxEntropy_le_boxError_of_initial_explicit
       ∀ D₀ : ℕ, 1 ≤ D₀ →
         (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
         ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-          boxImprovementConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een Cbox *
+          boxImprovementConstant q R he₀ he₀₁ J Δ Ctr Cbox *
             (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
     by_cases h : (Exponents.boxError : ℝ) < e₀
-    · exact uniform_boxEntropy_improvement_explicit q R hq hJ hΔ h he₀₁ hct htransport
+    · exact uniform_boxEntropy_improvement_explicit q R hq hΔ h he₀₁
     · exact fun _ _ e he hee₀ ↦ absurd (he.trans_le hee₀) h
   intro D₀ hD₀ r hr
   let I := {D₀ : ℕ // 2 * R + 10 < D₀}
@@ -315,48 +310,11 @@ theorem boxEntropy_le_boxError_of_initial_explicit
       (D₀ := i.val) hq r
   exact uniform_power_bound_of_boxBootstrapRounds (F := B) (N := fun _ ↦ 1)
     (Real.log_nonneg (by exact_mod_cast hq)) he₀ hε hℓ hℓ₁ hC₀
-    (fun _ hC ↦ (boxImprovementConstant_pos hq R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een hC).le)
+    (fun _ hC ↦ (boxImprovementConstant_pos hq R he₀ he₀₁ J Δ Ctr hC).le)
     hvolume (fun i r hr ↦ hinitial i.val i.property r hr)
     (fun e C he hee₀ hC hcurrent i r hr ↦
       himprove C hC e he hee₀ i.val (by have := i.property; omega) (hcurrent i) r hr)
     ⟨D₀, hD₀⟩ r hr
-
-/-- The physical safe-box estimate at the fixed source exponent with the explicit constant
-`physicalBoxBootstrapConstant`, from any initial safe-box bound `C₀ r^(1 + e₀)` with
-`0 ≤ C₀` and `0 < e₀ < 1`, uniform over safety parameters `D₀ > 2R + 10`. The truncation
-constant `Ctr` and the transport constants `ct, Cent, eent, Cen, een` remain existential.
-Source: Proposition 9.5, `08-scanner.tex`, lines 681--805. -/
-theorem exists_boxEntropy_le_boxError_of_initial
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
-    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (hinitial : ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ C₀ * (r : ℝ) ^ (1 + e₀)) :
-    ∃ Ctr ct Cent eent Cen een : ℝ, 0 < Ctr ∧ 0 < ct ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-        physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C₀ *
-          (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
-  exact CollarScan.exists_of_finiteFamilyTransportBound fun _ _ _ _ _ hct htransport ↦
-    ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by norm_num : (0 : ℝ) ≤ 2),
-      boxEntropy_le_boxError_of_initial_explicit q R hq hJ hΔ hC₀ he₀ he₀₁ hinitial hct htransport⟩
-
-/-- The physical safe-box estimate at the fixed source exponent, with one
-constant before every safety parameter, finite system and positive scale.
-The initial exponent comes from the genuine initial safe-box theorem; the
-improvement premise of finite iteration is supplied by the preceding actual
-rough-scanner construction. Source: Proposition 9.5, `08-scanner.tex`, lines 681--805. -/
-theorem exists_boxEntropy_le_boxError
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-        C * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
-  obtain ⟨C₀, e₀, he₀, he₀₁, hinitial⟩ := exists_boxEntropy_le_rpow q R hq hJ hΔ
-  obtain ⟨Ctr, ct, Cent, eent, Cen, een, _, _, hbox⟩ :=
-    exists_boxEntropy_le_boxError_of_initial q R hq hJ hΔ (zero_le_one.trans (le_max_left 1 C₀))
-      he₀ he₀₁ fun D₀ hD₀ r hr ↦ (hinitial D₀ hD₀ r hr).trans
-        (mul_le_mul_of_nonneg_right (le_max_right 1 C₀) (Real.rpow_nonneg (Nat.cast_nonneg r) _))
-  exact ⟨_, boxBootstrapConstant_pos (Real.log_nonneg (by exact_mod_cast hq))
-    (one_pos.trans_le (le_max_left 1 C₀))
-    (fun _ hC ↦ boxImprovementConstant_pos hq R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een hC) _, hbox⟩
 
 /-- The initial safe-box constant `initialBoxConstantExplicit q R J Δ` is nonnegative, since it
 bounds the nonnegative safe-box entropy at scale one. It is the initial constant of the bootstrap
@@ -369,44 +327,55 @@ theorem initialBoxConstantExplicit_nonneg (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ
   exact (boxEntropy_nonneg 1).trans h
 
 /-- The safe-box constant `C_box` of Proposition 9.5 at named constants:
-`physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C₀` at the initial
+`physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr C₀` at the initial
 constant `C₀ = initialBoxConstantExplicit q R J Δ`, the initial exponent
 `e₀ = initialBoxExponent q R J Δ` and the truncation constant
-`Ctr = latticeTruncationRadiusConstant R J Δ 2`, for transport constants `ct, Cent, eent, Cen, een`.
+`Ctr = latticeTruncationRadiusConstant R J Δ 2`.
 Source: `08-scanner.tex`, lines 681--805. -/
-noncomputable def physicalBoxConstantExplicit (q R : ℕ) (J Δ ct Cent eent Cen een : ℝ) : ℝ :=
+noncomputable def physicalBoxConstantExplicit (q R : ℕ) (J Δ : ℝ) : ℝ :=
   physicalBoxBootstrapConstant q R (initialBoxExponent_pos_and_lt_one q R J Δ).1
     (initialBoxExponent_pos_and_lt_one q R J Δ).2 J Δ (latticeTruncationRadiusConstant R J Δ 2)
-    ct Cent eent Cen een (initialBoxConstantExplicit q R J Δ)
+        (initialBoxConstantExplicit q R J Δ)
 
 /-- The named safe-box constant `physicalBoxConstantExplicit` is nonnegative. Source:
 `08-scanner.tex`, lines 788--803. -/
 theorem physicalBoxConstantExplicit_nonneg (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) (ct Cent eent Cen een : ℝ) :
-    0 ≤ physicalBoxConstantExplicit q R J Δ ct Cent eent Cen een := by
+    (hΔ : 0 < Δ) :
+    0 ≤ physicalBoxConstantExplicit q R J Δ := by
   unfold physicalBoxConstantExplicit physicalBoxBootstrapConstant
   exact boxBootstrapConstant_nonneg (Real.log_nonneg (by exact_mod_cast hq))
     (initialBoxConstantExplicit_nonneg q R hq hJ hΔ)
-    (fun _ hC ↦ (boxImprovementConstant_pos hq R _ _ J Δ _ ct Cent eent Cen een hC).le) _
+    (fun _ hC ↦ (boxImprovementConstant_pos hq R _ _ J Δ _ hC).le) _
 
 /-- **Proposition 9.5 at named constants.** For every safety parameter `D₀ > 2R + 10` and every
 `r ≥ 1`, the safe-box entropy is at most `C_box r^(1 + ε_box)` with
-`C_box = physicalBoxConstantExplicit q R J Δ ct Cent eent Cen een`, for any transport constants
-with `0 < ct` satisfying the finite-family transport bound, such as QICLean's universal transport
-constants. The initial box estimate is Proposition 3.3 at `initialBoxConstantExplicit q R J Δ` and
+`C_box = physicalBoxConstantExplicit q R J Δ`. The initial box estimate is Proposition 3.3 at
+`initialBoxConstantExplicit q R J Δ` and
 `initialBoxExponent q R J Δ`, and the truncation constant is
 `latticeTruncationRadiusConstant R J Δ 2`. Source: Proposition 9.5, `08-scanner.tex`,
 lines 681--805. -/
 theorem boxEntropy_le_boxError_explicit (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
+    (hΔ : 0 < Δ) :
     ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-      physicalBoxConstantExplicit q R J Δ ct Cent eent Cen een *
+      physicalBoxConstantExplicit q R J Δ *
         (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) :=
-  boxEntropy_le_boxError_of_initial_explicit q R hq hJ hΔ
+  boxEntropy_le_boxError_of_initial_explicit q R hq hΔ
     (initialBoxConstantExplicit_nonneg q R hq hJ hΔ) (initialBoxExponent_pos_and_lt_one q R J Δ).1
     (initialBoxExponent_pos_and_lt_one q R J Δ).2
-    (fun _ hD₀ _ hr ↦ boxEntropy_le_initialBoxConstant_mul_rpow hq hJ hΔ hD₀ hr) hct htransport
+    (fun _ hD₀ _ hr ↦ boxEntropy_le_initialBoxConstant_mul_rpow hq hJ hΔ hD₀ hr)
+
+/-- The physical safe-box estimate at the fixed source exponent, with one constant before every
+safety parameter, finite system and positive scale. Source: Proposition 9.5, `08-scanner.tex`,
+lines 681--805. -/
+theorem exists_boxEntropy_le_boxError
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
+      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
+        C * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) :=
+  ⟨physicalBoxConstantExplicit q R J Δ + 1,
+    by linarith [physicalBoxConstantExplicit_nonneg q R hq hJ hΔ],
+    fun D₀ hD₀ r hr ↦ (boxEntropy_le_boxError_explicit q R hq hJ hΔ D₀ hD₀ r hr).trans
+      (mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg (Nat.cast_nonneg r) _))⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 
@@ -487,20 +456,9 @@ theorem boxEntropy_power_le_of_succ_clearance
     have hbound : ∀ i : ι, ManyBody.regionEntropy Ω (Xs i) ≤ C * (Q.size : ℝ) ^ p := fun i ↦
       (regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan (hsafe_child i)
         (IntRect.size_le_of_subset (hsub i))).trans (hbox Q.size Q.one_le_size)
-    have hunion : Finset.univ.biUnion Xs = rectRegion A Q := by
-      ext x
-      simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Xs, mem_rectRegion]
-      constructor
-      · rintro ⟨i, hxA, hx⟩; exact ⟨hxA, hsub i hx⟩
-      · rintro ⟨hxA, hx⟩
-        obtain ⟨a, ha, b, hb, hab⟩ := IntRect.exists_mem_child hr hx
-        exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hxA, hab⟩
-    have hdisj : Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) := by
-      intro i j hij
-      refine Finset.disjoint_left.mpr fun x hxi hxj ↦ hij ?_
-      rw [mem_rectRegion] at hxi hxj
-      obtain ⟨h1, h2⟩ := IntRect.eq_of_mem_child hr i.1.isLt i.2.isLt j.1.isLt j.2.isLt hxi.2 hxj.2
-      exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+    obtain ⟨hunion, hdisj⟩ : Finset.univ.biUnion Xs = rectRegion A Q ∧
+        Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) :=
+      biUnion_rectRegion_child A Q hr
     have hsumEntropy : ManyBody.regionEntropy Ω (rectRegion A Q) ≤
         ∑ i : ι, ManyBody.regionEntropy Ω (Xs i) := by
       have hu := Entropy.OrderedSetFunction.union_biUnion_le_sum

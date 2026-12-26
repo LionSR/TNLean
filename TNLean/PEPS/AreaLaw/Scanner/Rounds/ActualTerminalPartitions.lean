@@ -40,6 +40,15 @@ def terminalPartition (S : CollarScan V I) (H : ℕ) :
     | Sum.inl ⟨_, h⟩ => S.state h g
     | Sum.inr ⟨_, h⟩ => S.oldChargeState h g
 
+/-- Every member of the family is a status of each band, after at most `H` fills. -/
+theorem terminalPartition_status (S : CollarScan V I) (H : ℕ)
+    (j : terminalFamily S.K S.m S.M H) :
+    ∃ t ≤ H, ∃ offset : Fin S.K → Fin S.m,
+      ∀ g, S.IsBandStatus g (offset g) t (terminalPartition S H j g) :=
+  match j with
+  | Sum.inl ⟨s, h⟩ => ⟨s, Nat.le_of_lt_succ s.isLt, h.1, S.isBandStatus_state h⟩
+  | Sum.inr ⟨s, h⟩ => ⟨s + 1, s.isLt, h.1, S.isBandStatus_oldChargeState h⟩
+
 /-- A charge appends its actual choice to the completed history.
 Source: `08-scanner.tex`, lines 145–154 and 416–451, adc7f124. -/
 def chargeTerminalIndex (K m M H : ℕ) (s : Fin H) :
