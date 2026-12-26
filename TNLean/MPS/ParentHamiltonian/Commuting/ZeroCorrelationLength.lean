@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
+public import QICLean.ManyBody.Sites.Product.ProductVector
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
@@ -19,6 +20,10 @@ ground state the correlation `⟨A B⟩ - ⟨A P B⟩` vanishes. If moreover the
 distinguish the values of `A`, the correlation `⟨A B⟩ - ⟨A⟩ ⟨B⟩` vanishes. This applies to the
 parent Hamiltonians of renormalization fixed points.
 
+If the terms `hᵢ` are projections, `P` is the product of the local projections `1 - hᵢ`. So the
+local projections map product states to ground states, these span the ground space, and a unique
+ground state is, up to a factor, the image of a product state.
+
 ## References
 
 * [Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair
@@ -28,7 +33,8 @@ parent Hamiltonians of renormalization fixed points.
 public section
 
 open Matrix
-open scoped ComplexOrder
+open QuantumCircuit (productVector productVector_single)
+open scoped ComplexOrder MatrixOrder
 
 namespace ManyBody.Interaction
 
@@ -120,6 +126,80 @@ theorem dotProduct_mul_mulVec_eq_mul_of_commute (hΦ : ∀ i, (Φ.term i).PosSem
   rw [dotProduct_mulVec_eq_compress hΦ hψ,
     regionGroundProjection_mul_mul_mul_of_commute hΦ hc hDE hA hB, h3, smul_mulVec,
     dotProduct_smul, ← dotProduct_mulVec_eq_compress hΦ hψ, h2, smul_eq_mul]
+
+/-- **The ground projection of commuting projections.** If the terms `hᵢ` are commuting projections,
+the projection onto the ground space is the product of the projections `1 - hᵢ`.
+Source: arXiv:2011.12127, line 1020. -/
+theorem regionGroundProjection_univ_eq_noncommProd (hp : ∀ i, IsStarProjection (Φ.term i))
+    (hc : ∀ i j, Commute (Φ.term i) (Φ.term j)) :
+    P₀ = Finset.univ.noncommProd (fun i ↦ 1 - Φ.term i) fun i _ j _ _ ↦
+      (Commute.one_right _).sub_right ((Commute.one_left _).sub_left (hc i j)) := by
+  classical
+  have hΦ i : (Φ.term i).PosSemidef := nonneg_iff_posSemidef.mp (hp i).nonneg
+  have h0 (i) : Φ.term i * P₀ = 0 := by
+    refine Matrix.ext_of_mulVec_single fun σ ↦ ?_
+    rw [← mulVec_mulVec, zero_mulVec]
+    refine (regionGroundProjection_mulVec_eq_self_iff hΦ).mp ?_ i (Finset.subset_univ _)
+    rw [mulVec_mulVec, (Φ.isStarProjection_regionGroundProjection _).isIdempotentElem.eq]
+  have h0' (i) : P₀ * (1 - Φ.term i) = P₀ := by
+    have h := congrArg star (h0 i)
+    rw [star_mul, (Φ.isStarProjection_regionGroundProjection _).isSelfAdjoint.star_eq,
+      (hp i).isSelfAdjoint.star_eq, star_zero] at h
+    rw [mul_sub, mul_one, h, sub_zero]
+  have hcc : ((Finset.univ : Finset ι) : Set ι).Pairwise
+      (Function.onFun Commute fun i ↦ 1 - Φ.term i) := fun i _ j _ _ ↦
+    (Commute.one_right _).sub_right ((Commute.one_left _).sub_left (hc i j))
+  -- `P` absorbs the product `Q`, and the columns of `Q` are ground states.
+  have h1 : P₀ * Finset.univ.noncommProd (fun i ↦ 1 - Φ.term i) hcc = P₀ :=
+    Finset.noncommProd_induction _ _ hcc (fun M ↦ P₀ * M = P₀)
+      (fun M N hM hN ↦ by rw [← mul_assoc, hM, hN]) (mul_one _) fun i _ ↦ h0' i
+  refine h1.symm.trans (Matrix.ext_of_mulVec_single fun σ ↦ ?_)
+  rw [← mulVec_mulVec, regionGroundProjection_mulVec_eq_self_iff hΦ]
+  intro i _
+  rw [mulVec_mulVec, ← Finset.mul_noncommProd_erase _ (Finset.mem_univ i), ← mul_assoc, mul_sub,
+    mul_one, (hp i).isIdempotentElem.eq, sub_self, zero_mul, zero_mulVec]
+
+/-- **Projected product states span the ground space.** The vectors `P (⨂ᵥ φᵥ)`, where `P` is the
+projection onto the ground space, span the ground space. For commuting projections `hᵢ` they are
+`∏ᵢ (1 - hᵢ) (⨂ᵥ φᵥ)` by `regionGroundProjection_univ_eq_noncommProd`.
+Source: arXiv:2011.12127, line 1020. -/
+theorem span_range_regionGroundProjection_mulVec_productVector
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) :
+    Submodule.span ℂ (Set.range fun φ : (v : V) → X v → ℂ ↦ P₀ *ᵥ productVector φ) =
+      Φ.hamiltonian.mulVecLin.ker := by
+  classical
+  refine le_antisymm (Submodule.span_le.mpr ?_) fun ψ hψ ↦ ?_
+  · rintro _ ⟨φ, rfl⟩
+    refine (hamiltonian_mulVec_eq_zero_iff hΦ).mpr fun i ↦
+      (regionGroundProjection_mulVec_eq_self_iff hΦ).mp ?_ i (Finset.subset_univ _)
+    rw [mulVec_mulVec, (Φ.isStarProjection_regionGroundProjection _).isIdempotentElem.eq]
+  · have h1 : P₀ *ᵥ ψ = ψ := (regionGroundProjection_mulVec_eq_self_iff hΦ).mpr fun i _ ↦
+      (hamiltonian_mulVec_eq_zero_iff hΦ).mp hψ i
+    have h2 : ψ = ∑ σ, ψ σ • Pi.single σ (1 : ℂ) := pi_eq_sum_univ' ψ
+    rw [← h1, h2, mulVec_sum]
+    refine Submodule.sum_mem _ fun σ _ ↦ ?_
+    rw [mulVec_smul, ← productVector_single]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+
+/-- **A unique ground state is a projected product state.** If the ground space is spanned by
+`ψ ≠ 0`, the ground projection maps some product vector to a nonzero multiple of `ψ`.
+Source: arXiv:2011.12127, line 1020. -/
+theorem exists_regionGroundProjection_mulVec_productVector_eq_smul
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) {ψ : Config X → ℂ} (hψ0 : ψ ≠ 0)
+    (hψ : Φ.hamiltonian.mulVecLin.ker = Submodule.span ℂ {ψ}) :
+    ∃ (φ : (v : V) → X v → ℂ) (c : ℂ), c ≠ 0 ∧ P₀ *ᵥ productVector φ = c • ψ := by
+  have h1 := span_range_regionGroundProjection_mulVec_productVector hΦ
+  rw [hψ] at h1
+  by_contra! h
+  refine hψ0 ?_
+  have h2 : Submodule.span ℂ {ψ} = ⊥ := by
+    rw [← h1, Submodule.span_eq_bot]
+    rintro _ ⟨φ, rfl⟩
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (h1.le (Submodule.subset_span ⟨φ, rfl⟩))
+    by_cases hc0 : c = 0
+    · exact hc.symm.trans (by rw [hc0, zero_smul])
+    · exact absurd hc.symm (h φ c hc0)
+  simpa using h2
 
 end ManyBody.Interaction
 
