@@ -8,7 +8,7 @@ module
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
-import QICLean.Probability.Haar.UnitaryHaar
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import TNLean.MPS.Symmetry.StringOrder.ContinuousStringEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 
@@ -340,7 +340,7 @@ theorem IsPureCanonical.exists_generator_iff_continuous_symmetry {A : MPSTensor 
     have hFS : ∀ᶠ t in (F : Filter ℝ), t ∈ Sᶜ :=
       ((Ultrafilter.of_le _).trans inf_le_right) (mem_principal_self _)
     -- Limits of the virtual unitaries and phases at the boundary point `t₀`.
-    obtain ⟨V₀, hV₀U, hV₀⟩ := (Matrix.isCompact_unitaryGroup (Fin D)).ultrafilter_le_nhds'
+    obtain ⟨V₀, hV₀U, hV₀⟩ := (Matrix.isCompact_unitary (n := Fin D) (𝕜 := ℂ)).ultrafilter_le_nhds'
       (F.map V) (Ultrafilter.mem_map.mpr
         (univ_mem' fun t => Matrix.mem_unitaryGroup_iff.mpr (hV t)))
     obtain ⟨μ₀, hμ₀U, hμ₀⟩ := (isCompact_sphere (0 : ℂ) 1).ultrafilter_le_nhds'
