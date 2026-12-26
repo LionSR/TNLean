@@ -3325,6 +3325,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProject
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
+public import TNLean.PEPS.ParentHamiltonian.GibbsPurification
 public import TNLean.PEPS.ParentHamiltonian.Injective.DirectSumParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
