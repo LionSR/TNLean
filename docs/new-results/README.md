@@ -1,0 +1,105 @@
+# New results
+
+## Exact MPDO fixed points
+
+[Commuting Gibbs weights for exact MPDO fixed points](exact-mpdo-rfp-markov-gibbs.tex)
+is a self-contained revision of the 19 November argument. Compile twice with
+`pdflatex`. The paper proof uses the all-insertions channels of
+[CPSV, Definition 4.1](https://arxiv.org/abs/1606.00608) and the equality
+case of strong subadditivity from [Hayden, Jozsa, Petz and Winter](https://arxiv.org/abs/quant-ph/0304007).
+
+For a fixed tensor with positive, nonzero periodic operators and the two
+channels on **every** virtual insertion, the same Hermitian two-site
+interaction and the same positive coefficients work on every ring of
+length at least two. The translates commute. The three-site argument
+gives at most $d^3$ coefficients for $N\ge3$. Contracting two exterior
+sites includes the two-site ring and improves
+the bound to **$d$**, the single-site dimension. Each spectral projection
+has a fixed MPO tensor and insertion of dimension at most
+$\sum_{j=1}^r (Dd^2)^j$ for $r$ coefficients and input bond dimension $D$.
+
+The coefficients multiply a Gibbs operator. The probability of a sector
+also includes the Gibbs weight of its projection. The note shows that
+the probabilities of these spectral sectors are constant as well.
+Vertical fusion coefficients can vary with length. This removes a
+hypothesis of [CPSV Theorem 4.15](https://arxiv.org/abs/1606.00608) at
+the level of normalized states, without a classification of fusion rules
+or a priority claim.
+
+### Formal results
+
+The Lean entry point is
+[`MPOTensor.IsRFPViaTS.exists_markov_gibbs_mpo`](../../TNLean/MPS/MPDO/RFP/UniformProjections.lean).
+It includes orthogonality, commutation, the support identity, fixed
+strictly positive sector probabilities summing to one and the explicit MPO bound. The [state-only theorem](../../TNLean/MPS/MPDO/RFP/ExactMarkovGibbs.lean)
+is `MPOTensor.IsRFPViaTS.exists_markov_gibbs_decomposition`.
+Both require only `IsRFPViaTS M`, `IsMPDO M` and nonzero one-site trace.
+The channel equations make the trace constant at all positive lengths.
+
+* [Proper intervals](../../TNLean/MPS/MPDO/RFP/ProperIntervalMarkov.lean)
+  and [cyclic windows](../../TNLean/MPS/MPDO/RFP/WindowMarginal.lean)
+  establish the common marginal and Markov identities, including windows
+  crossing the chosen cut.
+* [Markov slices](../../TNLean/MPS/MPDO/Entropy/MarkovSlices.lean),
+  [middle weights](../../TNLean/MPS/MPDO/Entropy/MarkovMiddleWeights.lean)
+  and the [commuting bond](../../TNLean/MPS/MPDO/Entropy/MarkovBond.lean)
+  use one splitting of the proper three-site state. The
+  [open recurrence](../../TNLean/MPS/MPDO/RFP/OpenRecurrence.lean)
+  propagates it to [all lengths](../../TNLean/MPS/MPDO/RFP/OpenWeights.lean).
+* [Interior channels](../../TNLean/MPS/MPDO/RFP/EndpointRecovery.lean)
+  work for the state and every linear endpoint operation. Lean closes the
+  open state by right multiplication. The note also gives CP closures.
+  [Exterior contraction](../../TNLean/MPS/MPDO/CommutingForm/ExteriorClosure.lean)
+  gives a [single insertion](../../TNLean/MPS/MPDO/RFP/ReferenceInsertion.lean)
+  for the ring reference and hence the
+  [one-site bound](../../TNLean/MPS/MPDO/RFP/RecoveryDimension.lean).
+* [Recovery](../../TNLean/MPS/MPDO/RFP/ReversibleWeights.lean) preserves
+  relative spectra and intertwines the modular action. It transports the
+  [spectral projections and their weights](../../TNLean/MPS/MPDO/RFP/RelativeGibbs.lean).
+  The formal
+  [commutation proof](../../TNLean/MPS/MPDO/RFP/MarkovGibbs.lean) uses
+  [moments](../../TNLean/MPS/MPDO/RFP/MomentTransfer.lean) and
+  [bounded power traces](../../TNLean/Algebra/BoundedTracePowers.lean).
+  The note also gives the original argument by repeating edge eigenvectors.
+  Its [power-sum test](../../TNLean/MPS/MPDO/RFP/RepeatedRing.lean) and
+  [blocked transfer identity](../../TNLean/MPS/MPDO/RFP/RepeatedEntry.lean)
+  are separate lemmas.
+* [Local logarithms](../../TNLean/MPS/MPDO/RFP/ReferenceBonds.lean)
+  handle singular bonds. [Interpolation](../../TNLean/MPS/Operator/Boundary/ProjectionBoundary.lean)
+  produces each projection from a finite sum of positive powers with
+  coefficients inserted once.
+
+For examples with varying vertical coefficients see the
+[singleton](../../TNLean/MPS/Examples/BondTwoSingleton/LengthDependentRFPExample.lean),
+[weighted dimer](../../TNLean/MPS/Examples/Dimer/RescalingStableExplicitVerticalBNT.lean)
+and [Ising boundary](../../TNLean/MPS/Examples/Ising/IsingBoundaryTensor.lean).
+The [deformed example](../../TNLean/MPS/Examples/MPDOCounterexamples/KatoDeformedRFPObstruction.lean)
+shows why the reversible equations cannot be replaced by entropy saturation.
+
+## Local PEPS approximation on open squares
+
+The following results are already formalized in
+`TNLean.PEPS.Approximation.ShiftedTiling`. Both give **one normalized PEPS**
+on the native open square graph, with all edge dimensions between $1$ and $D$.
+The error bound is the supremum of the **full trace norm** of the differences
+of the reduced states over the specified family of regions. Both take $q\ge2$
+and $0<\varepsilon\le1$. The separate global theorem
+[`polynomialPEPSApproximation`](../../TNLean/PEPS/Approximation/PolynomialPEPSTheorem.lean#L107)
+approximates gapped nearest-neighbor grid ground states within $L^{-1}$
+in vector norm up to phase, with polynomial bond dimension.
+
+| Regions and input | Bond bound | Proof |
+| --- | --- | --- |
+| Every subset of any translated $w\times w$ window, $w\ge1$, including disconnected subsets. Any normalized pure state on an open $L\times L$ square, $L\ge1$. | $\log_q D\le320w^2/\varepsilon^2$ | [`exists_open_square_window_peps_sup`](../../TNLean/PEPS/Approximation/Local/WindowPEPS.lean#L185) in [#11104](https://github.com/LionSR/TNLean/pull/11104) and [#11213](https://github.com/LionSR/TNLean/pull/11213) |
+| All subsets of at most $k$ sites, $k\ge1$, $L\ge2$. Unique normalized ground vector of a finite-range Hamiltonian with local strength bound and positive gap. | $\log_q D\le K k^4/\varepsilon^2$ | [`exists_open_square_sparse_peps_sup`](../../TNLean/PEPS/Approximation/Local/SparsePEPS.lean#L128) in [#11113](https://github.com/LionSR/TNLean/pull/11113) |
+
+In the sparse result $K$ depends only on the range $r$, local dimension $q$,
+strength bound $J>0$ and gap lower bound $\Delta>0$. It is chosen before
+$L$, the interaction, the vector, $k$ and $\varepsilon$. The Hermitian terms
+have supports of graph diameter at most $r$. The
+[weighted strength](../../TNLean/PEPS/Approximation/Local/SquareClustering.lean#L44)
+bounds the sum of support size times operator norm over terms touching a site.
+An [unweighted per-site bound](../../TNLean/PEPS/Approximation/Local/SquareClustering.lean#L70)
+suffices after multiplying $J$ by $5^r$. With distinct supports, the
+[termwise norm variant](../../TNLean/PEPS/Approximation/Local/SparsePEPS.lean#L154)
+applies directly.
