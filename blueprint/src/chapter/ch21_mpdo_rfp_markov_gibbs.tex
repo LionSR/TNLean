@@ -263,8 +263,8 @@ vertical structure coefficients in
 Theorem~\ref{thm:mpdo_topological_gibbs_decomposition} concern a different
 decomposition and need not be constant here.
 
-\begin{proposition}[Sharpness on classical copies]
-    \label{prop:mpdo_markov_gibbs_sharp}
+\begin{lemma}[Sharpness on classical copies]
+    \label{lem:mpdo_markov_gibbs_sharp}
     \lean{MPOTensor.WeightedCopy.tensor,MPOTensor.WeightedCopy.isRFPViaTS,
         MPOTensor.WeightedCopy.isMPDO,MPOTensor.WeightedCopy.trace_ne_zero,
         MPOTensor.WeightedCopy.normalized_eq_diagonal,
@@ -275,7 +275,7 @@ decomposition and need not be constant here.
     For every $d\ge1$ there is an exact fixed point on $d$ letters for
     which every decomposition~(\ref{eq:mpdo_markov_gibbs}) requires at
     least $d$ coefficients, even on a tail of the lengths.
-\end{proposition}
+\end{lemma}
 \begin{proof}\leanok
     Use a diagonal virtual tensor with $i+1$ copies of the symbol $(i,i)$,
     for $0\le i<d$. Tracing out the second letter and the isometry sending
