@@ -184,15 +184,18 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
         \Bigl(\bigotimes_iw_i\Bigr)\psi
         =\Bigl(\bigotimes_iW_i\Bigr)\bigl(\psi\otimes\ket0^{\otimes N}\bigr),
     \end{align*}
-    where $W_i$ acts on the site $i$ of $\psi$ and on the $i$-th new site. A unit vector of $N_0$
+    where $W_i$ acts on the site $i$ of $\psi$ and on the $i$-th new site:
+    \begin{tnmath}
+        \[ \tn{ w_0 & & w_1 & & w_2 & } = \tn{ W_0 : gate, yellow, wide=2 & & W_1 : gate, yellow, wide=2 & & W_2 : gate, yellow, wide=2 & \\ | & |0\rangle & | & |0\rangle & | & |0\rangle }\,. \]
+    \end{tnmath}
+    A unit vector of $N_0$
     sites is $U\ket0^{\otimes N_0}$ with $U$ unitary. So the state of a MERA, and of a tree, for
     which the disentanglers are $1$, is obtained from a product state by $U$ and unitaries on
     neighbouring sites.
 \end{theorem}
 \begin{proof}\leanok
-    The columns of $w_i$ are orthonormal. Extend them to an orthonormal basis, and let $W_i$ map
-    $\ket a\otimes\ket0$ to $w_i\ket a$ and the other basis vectors to the added ones. The second
-    statement is the same argument for an isometry with one column.
+    Complete the orthonormal columns $w_i\ket a=W_i(\ket a\otimes\ket0)$ of $w_i$ to those of a unitary $W_i$.
+    The second statement is the case of an isometry with one column.
 \end{proof}
 
 \begin{theorem}[Entropy of an interval in a MERA]

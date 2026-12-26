@@ -1,6 +1,11 @@
 \section{Gibbs states from filtered Bell products}
 \label{sec:peps_gibbs_purification}
 
+\begin{tntensors}
+    \tndeclare{A,A^*}{gate, red}
+    \tndeclare{K_1,K_2,K_3}{gate, red, wide=2}
+\end{tntensors}
+
 \begin{definition}[System filter and Gibbs density]
     \label{def:peps_gibbs_purification}
     \lean{TNLean.PEPS.Gibbs.filteredOuter,
@@ -41,11 +46,11 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    The Bell coefficient is one precisely when all corresponding
-    labels agree. Thus the coefficient matrix after applying $A$ is
-    $A$ itself. The partial trace is $AA^*$, which equals $e^{-\beta H}$
-    by Hermiticity. The exponential is positive definite, so its trace
-    is positive. Taking the full trace and dividing proves the claims.
+    The trace over the ancilla joins the two Bell pairs to one line:
+    \begin{tnmath}
+        \[ \mathrm{Tr}_{\rm anc}\;\tn{ A & | \\ \cup & \\ \cap & \\ A^* & | } = \tn{ A \\ A^* } = e^{-\beta H} \]
+    \end{tnmath}
+    because $A$ is Hermitian. An exponential of a Hermitian matrix is positive definite, so $Z>0$.
 \end{proof}
 
 \begin{theorem}[Commuting thermal filters]
@@ -68,13 +73,13 @@
     is positive definite and supported on $S_i$, and the normalized
     marginal is unchanged by replacing $h_i$ with $h_i+c_i I$ for any
     real $c_i$. For $\beta\ge0$, choosing $c_i=\|h_i\|$ makes every
-    factor a contraction.
+    factor a contraction. For terms on neighbouring sites, with $K_i=e^{-\beta h_i/2}$,
+    \begin{tnmath}
+        \[ e^{-\beta H/2} = \tn{ K_1 & & K_3 & \\ | & K_2 & & | } = \tn{ | & K_2 & & | \\ K_1 & & K_3 & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
-    Each support algebra is closed under exponentiation. Commutation
-    gives the exponential product formula. The shifts preserve
-    commutation and multiply both the Gibbs weight and its trace by
-    $e^{-\beta\sum_i c_i}$. The spectrum of $h_i+\|h_i\|I$ is
-    nonnegative, giving the contraction bound.
+    Exponentials of commuting terms multiply, and that of $h_i$ lies in the algebra of $S_i$. A shift
+    multiplies $e^{-\beta H}$ and its trace by the same factor $e^{-\beta\sum_ic_i}$, and $h_i+\|h_i\|I\ge0$.
 \end{proof}

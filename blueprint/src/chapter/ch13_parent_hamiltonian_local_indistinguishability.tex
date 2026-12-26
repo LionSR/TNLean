@@ -293,9 +293,10 @@ written $B_u(s)$.
         \Bigl\|POP-\frac{\Tr(PO)}{\Tr P}P\Bigr\| & \leq\|O\|\Delta(l). \notag
     \end{align}
     If $O$ acts on $B_u(r)$ and $Z$ outside $B_u(r+l)$, the expectation values in $\psi$ satisfy
-    \begin{align}
-        |\langle OZ\rangle-\langle O\rangle\langle Z\rangle| & \leq2\Delta(l)\|O\|\|Z\|. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ |\langle OZ\rangle-\langle O\rangle\langle Z\rangle| \leq 2\Delta(l)\|O\|\|Z\|\,, \qquad\qquad
+            \tn[lattice, gap=1.2]{ P : region, blue, above \on (2,1)..(8,1) \\ O : region, orange, below \on (4,1)..(6,1) \\ Z : region, green, below \on (10,1)..(11,1) \\ \wire (x,1), (x+1,1) \for x=1..11 \\ : point \for x=1..12 }\,. \]
+    \end{tnmath}
     Let $\psi(\epsilon)=\bigotimes_vR_v(\epsilon)\psi$ with $R_v(0)=\Id$ and $\|R_v'(0)\|\leq g$, for
     instance a PEPS whose tensors are perturbed at the physical index. Let $0\le m_v\leq M$, with $v$
     outside $B_u(r+m_v)$ if $m_v\ne0$. Then the expectation value of $O$ in

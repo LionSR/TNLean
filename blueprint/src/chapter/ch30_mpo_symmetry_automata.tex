@@ -1,6 +1,17 @@
 \chapter{Noninvertible symmetries on tensor product sites}
 \label{ch:mpo_automata}
 
+\begin{tntensors}
+    \tndeclare{O_a,O_b,O_c}{mpo, gray}
+    \tndeclare{U}{mpo, yellow}
+    \tndeclare{A,A^\dagger,B,W,W^\dagger}{mpo, gray}
+    \tndeclare{C,C^\dagger}{mpo, blue, bond[blue]}      % a diagonal block of W
+    \tndeclare{X,Y,X_C,Y_C}{matrix, green}
+    \tndeclare{R,R^\dagger,J}{matrix, orange}           % between the bond spaces of C and W
+    \tndeclare{E}{gate, yellow, tall=2, wide=2, left_1, left_2}
+    \tndeclare{F}{gate, yellow, tall=2, wide=2, right_1, right_2}
+\end{tntensors}
+
 Take a chain in which every site has the full space $\C^d$, without constraints.
 Which fusion rules can the symmetries of such a chain have?
 
@@ -74,47 +85,16 @@ form. The translation $T$ is an example.
     duality $a\mapsto a^*$. For each label $a$ let $O_a$ be the periodic
     operators of an irreducible tensor. Their products \emph{close up to quantum cellular
     automata} if there are matrix product unitaries $U_{ab}^c(j)$ and $V_a$ such that,
-    at every length $N\geq1$,
-    \begin{align}
-        O_aO_b
-         & =\sum_c\sum_{j=1}^{N_{ab}^c}U_{ab}^c(j)\,O_c,
-        \label{eq:mpoqca_fusion}            \\
-        O_a^\dagger
-         & =V_a\,O_{a^*},
-         &                                & O_e=\Id.
-        \label{eq:mpoqca_adjoint}
-    \end{align}
+    at every length $N\geq1$, with $U=U_{ab}^c(j)$ in the second picture,
+    \begin{tnmath}
+        \begin{align}
+            O_aO_b = \tn[trace]{ O_a & \cdots & O_a \\ O_b & \cdots & O_b }
+             & = \sum_c\sum_{j=1}^{N_{ab}^c}\, \tn[trace]{ U & \cdots & U \\ O_c & \cdots & O_c }
+            = \sum_c\sum_{j=1}^{N_{ab}^c}U_{ab}^c(j)\,O_c, \label{eq:mpoqca_fusion} \\
+            O_a^\dagger & = V_a\,O_{a^*},\qquad O_e=\Id. \label{eq:mpoqca_adjoint}
+        \end{align}
+    \end{tnmath}
 \end{definition}
-
-\begin{center}
-    % Formula: O_a O_b = \sum_{c,j} U_{ab}^c(j) O_c, equation (eq:mpoqca_fusion).
-    % Ink-to-index map: the upper row of each picture is the left factor of the
-    % product; vertical legs are the physical indices i_x (up) and j_x (down).
-    % Contraction set: the vertical middle legs and the periodic bonds of each row.
-    % Boundary signature: (virtual=0 | physical-up=N | physical-down=N) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_a} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_a} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_a} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_b} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_b} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_b}
-    \end{tenkz}
-    \quad $=\;\displaystyle\sum_{c,j}$ \quad
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=box, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{U} &
-        \tn[skin=box, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{U} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=box, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{U} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_c} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_c} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{O_c}
-    \end{tenkz}
-\end{center}
 
 The unitary $U$ may be different for every term of the sum. The condition $O_e=\Id$ says
 that the unit is the identity of the full space of the chain. It fails for the Ising and
@@ -160,28 +140,11 @@ matrix with the entries $N_{ab}^c$, $a$ fixed (Definition~\ref{def:mposym_pf_dim
     $N_{b^*a^*}^{c^*}=N_{ab}^c$.
 \end{proof}
 
-\section{The number $\rho$}
+\section{The number \texorpdfstring{$\rho$}{rho}}
 \label{sec:mpoqca_rank_density}
 
 Cut the periodic operator between two sites. The result is an operator with one
 bond index at each end.
-
-\begin{center}
-    % Formula: the open operator A^{(n)} of eq:mpoqca_open.
-    % Ink-to-index map: the west leg is \alpha, the east leg is \beta, the x-th
-    % vertical legs are \sigma_x (up) and \tau_x (down).
-    % Contraction set: the n-1 horizontal bonds between neighboring tensors.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 | physical-up=n |
-    % physical-down=n).
-    \tenkzkernel
-    $A^{(n)}\;=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{A} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{A} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_n$, 270:physical:$\tau_n$}]{A}
-    \end{tenkz}
-\end{center}
 
 \begin{definition}[The growth of the rank]%
     \label{def:mpoqca_rank_density}
@@ -190,11 +153,14 @@ bond index at each end.
     \uses{def:mpo_family}
     The \emph{open operator} $A^{(n)}$ acts on $\C^D\otimes(\C^d)^{\otimes n}$ and has
     the matrix elements
-    \begin{align}
-        \langle\alpha,\sigma|A^{(n)}|\beta,\tau\rangle
-         & =\bigl(A^{\sigma_1\tau_1}\cdots A^{\sigma_n\tau_n}\bigr)_{\alpha\beta}.
-        \label{eq:mpoqca_open}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \langle\alpha,\sigma|A^{(n)}|\beta,\tau\rangle
+            =\bigl(A^{\sigma_1\tau_1}\cdots A^{\sigma_n\tau_n}\bigr)_{\alpha\beta}
+            = \tn{ A : left=\alpha, up=\sigma_1, down=\tau_1 & \cdots & A : right=\beta, up=\sigma_n, down=\tau_n }.
+            \label{eq:mpoqca_open}
+        \end{equation}
+    \end{tnmath}
     We put $\rho(A)=\inf_nd^{-n}\operatorname{rank}A^{(n)}$.
 \end{definition}
 
@@ -229,20 +195,28 @@ bond index at each end.
     One more site multiplies the rank by at most $d$, so $d^{-n}\operatorname{rank}
         A^{(n)}$ does not increase and converges.
 
-    \emph{Products.} On the first $k$ sites let $A$ act through its image, and on the
-    last $n$ sites let $B$ do so. This factorization of the open operator of $AB$ gives
-    $\operatorname{rank}(AB)^{(k+n)}\leq\operatorname{rank}A^{(k)}
-        \operatorname{rank}B^{(n)}$. The rank inequality of Frobenius gives the same bound
-    from below, up to terms that vanish after division by $d^{k+n}$.
+    \emph{Products.} Let $A$ act through its image on the last $k$ sites and $B$ on the
+    first $n$ sites,
+    \begin{tnmath}
+        \[ (AB)^{(n+k)} = \tn{ A & A & A & A \\ B & B & B & B \\ A^{(k)} : region, blue, above \on (3,2)..(4,2) \\ B^{(n)} : region, orange, below \on (1,1)..(2,1) }. \]
+    \end{tnmath}
+    The two regions act on different sites, so
+    $\operatorname{rank}(AB)^{(n+k)}\leq\operatorname{rank}A^{(k)}\operatorname{rank}B^{(n)}$.
+    The rank inequality of Frobenius gives the same bound from below, up to terms that
+    vanish after division by $d^{n+k}$.
 
     \emph{Sums.} For a block triangular tensor $\rho$ is the sum over the diagonal
     blocks. By the fundamental theorem the periodic operators determine the
     nonzero irreducible diagonal blocks, so any tensor of $O+O'$ has the blocks of $O$
     and $O'$.
 
-    \emph{Translations.} The open operator of $T$ on one site has rank one, so
-    $\rho(T)\leq1/d$. The bond space of $T^\dagger$ has dimension $d$, so
-    $\rho(T^\dagger)\leq d$. The product is one, so both are equalities.
+    \emph{Translations.} The open operators on one site,
+    \begin{tnmath}
+        \[ T^{(1)} = \tn[rowgap=.1]{ \lrcorner : left=\alpha, up=\sigma \\ \ulcorner : right=\beta, down=\tau }, \qquad\qquad
+            T^{\dagger(1)} = \tn[rowgap=.1]{ \llcorner : up=\sigma, right=\beta \\ \urcorner : left=\alpha, down=\tau }, \]
+    \end{tnmath}
+    have rank $1$ and $d^2$, so $\rho(T)\leq1/d$ and $\rho(T^\dagger)\leq d$. The product
+    is one, so both are equalities.
 \end{proof}
 
 For a quantum cellular automaton $\rho$ compares how much of the state moves to the left
@@ -269,7 +243,7 @@ site, and $d$ for the translation in the other direction.
     last row, $1,1,2$ are the squares of the dimensions of $\Id,\eta,\mathcal D$.
 \end{example}
 
-\section{Without additional unitaries $d_a$ is an integer}
+\section{Without additional unitaries \texorpdfstring{$d_a$}{d\_a} is an integer}
 \label{sec:mpoqca_integral}
 
 \begin{lemma}[$\rho$ is rational]%
@@ -323,7 +297,7 @@ site, and $d$ for the translation in the other direction.
 So a symmetry with a dimension that is not an integer needs, in at least one product, a
 unitary that moves more in one direction than in the other.
 
-\section{With additional unitaries $d_a^2$ is an integer}
+\section{With additional unitaries \texorpdfstring{$d_a^2$}{the square of d\_a} is an integer}
 \label{sec:mpoqca_weak}
 
 Now every term of the sum carries a factor,
@@ -506,7 +480,9 @@ It remains to prove Theorem~\ref{thm:mpoqca_index} and that $\rho$ is rational. 
 collect the properties of the symmetry operators that the proof uses. Step~1 shows that
 an open operator $AA^\dagger$ or $A^\dagger A$ with the right matrix at one end acts
 only near the other end. Step~2 uses this twice and expresses $\rho$ by a constant
-$\kappa$. Step~3 compares the constants of a product with those of one of its terms.
+$\kappa$. Step~3 compares the constants of a product with those of one of its terms. In
+the pictures the left end of an open operator belongs to its output and the right end to
+its input, and $A^\dagger$ has the entries $\overline{A^{ji}_{\alpha\beta}}$.
 
 \begin{definition}[Three conditions]%
     \label{def:mpoqca_regular}
@@ -574,46 +550,26 @@ $\kappa$. Step~3 compares the constants of a product with those of one of its te
     \uses{def:mpoqca_regular,def:mpoqca_rank_density}
     Let $A$ satisfy the three conditions. There are positive definite matrices $X$ and $Y$ on the bond
     space with
-    \begin{align}
-        \sum_{ij}A^{ij}X(A^{ij})^\dagger & =d\,X,
-                                         & \sum_{ij}(A^{ij})^\dagger YA^{ij}
-                                         & =d\,Y,
-        \label{eq:mpoqca_fixed}
-    \end{align}
-    and a number $k$ such that for all $n\geq k$ the operator
-    $A^{(n)}(X\otimes\Id)A^{(n)\dagger}$ is the identity on all sites except the first
-    $k$, and $A^{(n)\dagger}(Y\otimes\Id)A^{(n)}$ is the identity on all sites except the
-    last $k$. The operator on the remaining $k$ sites does not depend on $n$.
+    \begin{tnmath}
+        \begin{align}
+            \sum_{ij}A^{ij}X(A^{ij})^\dagger = \tn[trace=y]{ A & X) \\ A^\dagger & }
+             & = d\,\tn{ - & X) \\ - & } = d\,X, \notag \\
+            \sum_{ij}(A^{ij})^\dagger YA^{ij} = \tn[trace=y]{ (Y & A^\dagger \\ & A }
+             & = d\,\tn{ (Y & - \\ & - } = d\,Y,
+            \label{eq:mpoqca_fixed}
+        \end{align}
+    \end{tnmath}
+    and a number $k$ and operators $E$ and $F$ on $k$ sites such that for all $n\geq k$
+    \begin{tnmath}
+        \begin{align}
+            \tn{ A & \cdots & A & X) \\ A^\dagger & \cdots & A^\dagger & }
+             & = \tn{ E & & | & | \\ & & | & | }\,,
+             & \tn{ (Y & A^\dagger & \cdots & A^\dagger \\ & A & \cdots & A }
+             & = \tn{ | & | & F & \\ | & | & & }\,.
+            \label{eq:mpoqca_ends}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: A^{(n)} (X \otimes 1) A^{(n)\dagger} = E_X \otimes 1 on the last n-k
-    % sites, the first claim of lem:mpoqca_ends.
-    % Ink-to-index map: upper row A, lower row the adjoint tensor \bar A; the cup in
-    % the east is X; E_X is the remaining operator on the first k sites (drawn as one
-    % vertical wire) and on the doubled bond in the west (drawn as one wire).
-    % Contraction set: the vertical middle legs, the horizontal bonds and the cup.
-    % Boundary signature: (virtual-west=2 | virtual-east=0 | physical-up=n |
-    % physical-down=n) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, west=open, east={cup=$X$}]
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A^\dagger} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A^\dagger} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A^\dagger}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, bonds=none, west=open]
-        \tn[skin=box, ports={90:physical, 270:physical, 180:virtual}]{E_X} &
-        \tn[skin=none, ports={90:physical, 270:physical}]{} &
-        \tn[skin=dots]{} &
-        \tn[skin=none, ports={90:physical, 270:physical}]{}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}
     \leanok
@@ -643,7 +599,7 @@ $\kappa$. Step~3 compares the constants of a product with those of one of its te
     claim is the first one for the adjoint tensor, read from right to left.
 \end{proof}
 
-\subsection*{Step 2. A constant that determines $\rho$}
+\subsection*{Step 2. A constant that determines \texorpdfstring{$\rho$}{rho}}
 
 \begin{lemma}[The product $AA^\dagger A$]%
     \label{lem:mpoqca_zigzag}
@@ -657,58 +613,30 @@ $\kappa$. Step~3 compares the constants of a product with those of one of its te
     \uses{lem:mpoqca_ends,def:mpoqca_rank_density}
     Let $A$ satisfy the three conditions, with $X$ and $Y$ as in Lemma~\ref{lem:mpoqca_ends}. There is a
     number $\kappa\neq0$ such that for all large $n$
-    \begin{align}
-        A^{(n)}\,(X\otimes\Id)\,A^{(n)\dagger}\,(Y\otimes\Id)\,A^{(n)}
-         & =\kappa\,A^{(n)}.
-        \label{eq:mpoqca_zigzag}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            A^{(n)}\,(X\otimes\Id)\,A^{(n)\dagger}\,(Y\otimes\Id)\,A^{(n)}
+            = \tn{ - & A & \cdots & A & X) \\ (Y & A^\dagger & \cdots & A^\dagger & \\ & A & \cdots & A & - }
+            = \kappa\,\tn{ A & \cdots & A }.
+            \label{eq:mpoqca_zigzag}
+        \end{equation}
+    \end{tnmath}
     Moreover $\kappa\,\rho(A)=\tr(XY)$, so $\rho(A)>0$. The constant of a product
     $AB$, with the matrices $X\otimes X'$ and $Y\otimes Y'$, is the product of the constants
     of $A$ and $B$.
 \end{lemma}
 
-\begin{center}
-    % Formula: eq:mpoqca_zigzag.
-    % Ink-to-index map: rows from top to bottom are A, the adjoint tensor, A. The arc
-    % in the east is X, the arc in the west is Y.
-    % Contraction set: the vertical middle legs, the horizontal bonds, both arcs.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 | physical-up=n |
-    % physical-down=n) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op,op}, cols=3, bonds=none]
-        \tn[at=(1,1), name=a1, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A}
-        \tn[at=(1,2), name=a2, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,3), name=a3, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A}
-        \tn[at=(2,1), name=b1, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A^\dagger}
-        \tn[at=(2,2), name=b2, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,3), name=b3, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A^\dagger}
-        \tn[at=(3,1), name=c1, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A}
-        \tn[at=(3,2), name=c2, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(3,3), name=c3, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{A}
-        \tnwire{a1.270}{b1.90} \tnwire{b1.270}{c1.90}
-        \tnwire{a3.270}{b3.90} \tnwire{b3.270}{c3.90}
-        \tnwire{open w}{a1.180} \tnwire{a1.0}{a2.180} \tnwire{a2.0}{a3.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{b3.180}
-        \tnwire{c1.0}{c2.180} \tnwire{c2.0}{c3.180} \tnwire{c3.0}{open e}
-        \tnwire[route=arc]{a3.0}{b3.0}
-        \tnwire[route=arc]{b1.180}{c1.180}
-    \end{tenkz}
-    \quad $=\;\kappa$ \quad
-    \begin{tenkz}[rows={op}, cols=3, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{A}
-    \end{tenkz}
-\end{center}
-
 \begin{proof}
     \leanok
-    \emph{Existence of $\kappa$.} Let $Z^{(n)}$ be the left side of
-    (\ref{eq:mpoqca_zigzag}). By Lemma~\ref{lem:mpoqca_ends} the first two factors act only
-    near the left end, and the last two only near the right end. So $Z^{(n+m)}$ is obtained
-    from $Z^{(n)}$ by joining $m$ sites of $A$ on the right, and also by joining $m$ sites of
-    $A$ on the left. The words of the irreducible tensor $A$ span the full matrix
-    algebra, and Schur's lemma gives $Z^{(n)}=\kappa A^{(n)}$.
+    \emph{Existence of $\kappa$.} By (\ref{eq:mpoqca_ends}) the left side
+    of~(\ref{eq:mpoqca_zigzag}) is
+    \begin{tnmath}
+        \[ Z^{(n)} = \tn{ - & E & & | & | \\ (Y & & & | & | \\ & A & A & A & A }
+            = \tn{ A & A & A & A & X) \\ | & | & F & & \\ | & | & & & - }. \]
+    \end{tnmath}
+    One more site adds an $A$ on the right of the first picture and on the left of the
+    second. The words of the irreducible tensor $A$ span the full matrix algebra, and
+    Schur's lemma gives $Z^{(n)}=\kappa A^{(n)}$.
 
     \emph{The value of $\kappa$.} Put
     $M=A^{(n)}(X\otimes\Id)A^{(n)\dagger}(Y\otimes\Id)$. Then $MA^{(n)}=\kappa A^{(n)}$, so
@@ -757,40 +685,45 @@ $\bar X,\bar Y$ and a constant $\kappa'$. Since $\tr(\bar X\bar Y)=\tr(XY)$,
     $\kappa_W'/\kappa_W=\kappa_C'/\kappa_C$. Let $X_C,Y_C$ be the matrices for $C$. We may assume
     that $X$ and $Y$ satisfy (\ref{eq:mpoqca_fixed}), after averaging them over some sites.
 
-    \emph{Maps between the bond spaces.} There are matrices $T$ and $R$ with
-    \begin{align}
-        Y\,W^wT
-         & =Y\,T\,C^w,
-         & R\,W^wX
-         & =C^wR\,X,
-         & T^\dagger Y
-         & =Y_CR
-        \label{eq:mpoqca_intertwine}
-    \end{align}
-    for all words $w$, and $LT=\Id$ for the projection $L$ onto the block. Indeed, the block
+    \emph{Maps between the bond spaces.} There are matrices $J$ and $R$ with
+    \begin{tnmath}
+        \begin{align}
+            \tn{ Y & W & \cdots & W & J } & = \tn{ Y & J & C & \cdots & C }\,, \notag \\
+            \tn{ R & W & \cdots & W & X } & = \tn{ C & \cdots & C & R & X }\,,
+            \qquad J^\dagger Y=Y_CR,
+            \label{eq:mpoqca_intertwine}
+        \end{align}
+    \end{tnmath}
+    and $LJ=\Id$ for the projection $L$ onto the block. Indeed, the block
     is $C^w=LW^wR_0$ with an inclusion $R_0$. The averages of $W^wR_0X_C(C^w)^\dagger$ over the
-    words of length $n$ are bounded and have a limit point of the form $TX_C$ with
-    \begin{align}
-        \sum_{|w|=n}W^w\,TX_C\,(C^w)^\dagger
-         & =d^n\,TX_C .
-        \label{eq:mpoqca_average}
-    \end{align}
+    words of length $n$ are bounded and have a limit point of the form $JX_C$ with
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace=y]{ W & \cdots & W & J & X_C) \\ C^\dagger & \cdots & C^\dagger & & }
+            = d^n\,\tn{ J & X_C) \\ - & }\,.
+            \label{eq:mpoqca_average}
+        \end{equation}
+    \end{tnmath}
     Equality in the Cauchy--Schwarz inequality for the invariant forms $Y$ and $Y_C$ gives
     the first equation of (\ref{eq:mpoqca_intertwine}). The last one defines $R$, and the
     second one follows in the same way as the first.
 
-    \emph{Comparison.} Since $C$ is irreducible, $T^\dagger YT=s\,Y_C$ and
-    $RXR^\dagger=x\,X_C$ with $s,x\geq0$. Multiply (\ref{eq:mpoqca_zigzag}) for $W$ by $R$ from the
-    left and by $T$ from the right. With (\ref{eq:mpoqca_intertwine}) it becomes
-    (\ref{eq:mpoqca_zigzag}) for $C$, and
-    \begin{align}
-        \kappa_W\,s
-         & =x\,\kappa_C .
-        \label{eq:mpoqca_scalars}
-    \end{align}
-    For the adjoint tensors $\bar T,\bar R$ take the place of $T,R$. The numbers $s$ and $x$
-    are real and remain the same, so $\kappa_W's=x\,\kappa_C'$. If $s$ were zero, then
-    $YT=0$. By (\ref{eq:mpoqca_zigzag}) long words of $W$ would annihilate $T$, and
-    (\ref{eq:mpoqca_average}) would give $T=0$, against $LT=\Id$. So $s\neq0$, and division
-    gives the claim.
+    \emph{Comparison.} Since $C$ is irreducible, $J^\dagger YJ=s\,Y_C$ and
+    $RXR^\dagger=x\,X_C$ with $s,x\geq0$, and then $RW^wJ=s\,C^w$. Put $R$ and $J$ at the
+    open ends of (\ref{eq:mpoqca_zigzag}) for $W$ and move them inside by
+    (\ref{eq:mpoqca_intertwine}):
+    \begin{tnmath}
+        \begin{align}
+            \kappa_W\,s\,\tn{ C & \cdots & C }
+             & = \tn{ R & W & \cdots & W & X) \\ (Y & W^\dagger & \cdots & W^\dagger & \\ & W & \cdots & W & J } \notag \\
+             & = \tn{ - & C & \cdots & C & R & X) \\ (Y_C & C^\dagger & \cdots & C^\dagger & R^\dagger & \\ & C & \cdots & C & - & - }
+            = x\,\kappa_C\,\tn{ C & \cdots & C }\,.
+            \label{eq:mpoqca_scalars}
+        \end{align}
+    \end{tnmath}
+    So $\kappa_W\,s=x\,\kappa_C$. For the adjoint tensors $\bar J,\bar R$ take the place of
+    $J,R$. The numbers $s$ and $x$ are real and remain the same, so
+    $\kappa_W's=x\,\kappa_C'$. If $s$ were zero, then $YJ=0$. By (\ref{eq:mpoqca_zigzag})
+    long words of $W$ would annihilate $J$, and (\ref{eq:mpoqca_average}) would give $J=0$,
+    against $LJ=\Id$. So $s\neq0$, and division gives the claim.
 \end{proof}

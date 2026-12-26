@@ -6,6 +6,8 @@
     \tndeclare{x}{block, yellow}
     \tndeclare{\bullet}{dot}
     \tndeclare{W^\dagger OW}{gate, orange}
+    \tndeclare{R_u^{-1},R_v^{-1}}{gate, red}
+    \tndeclare{k_e}{gate, blue, wide=2}
     \tndefine{\link}{ \bullet : up, down, right, left=none & \bullet : up, down, left, right=none }   % \sum_k|kk><kk|
 \end{tntensors}
 
@@ -295,20 +297,19 @@
 \begin{proof}\leanok
     \uses{thm:peps_isometric_local_order,lem:peps_anticommutator_deformation,
         lem:peps_anticommutator_gap,thm:peps_deformed_region_interaction}
-    The polar decomposition gives $A_v=R_vW_v$ with an isometry $W_v$ and $\sqrt q\le R_v\le1$. Let
-    $k_e$ be the projections for the isometric PEPS with the tensors $W_v$; they commute. The terms
-    $h'_e=(R^{-1}\otimes R^{-1})k_e(R^{-1}\otimes R^{-1})$ satisfy $\ker h'_e=\ker h_e$ and
-    $h'_e\le q^{-2}$, so $h'_e\le q^{-2}h_e$.
-
-    Two different edges have at most one common vertex. If they have one, each of them has one
-    further vertex, and Lemma~\ref{lem:peps_anticommutator_deformation} with $c=0$, $a=b=1$ and
-    $\mu=q^{-1}$ gives
+    The polar decomposition gives $A_v=R_vW_v$ with an isometry $W_v$ and $\sqrt q\le R_v\le1$. The
+    projections $k_e$ for the isometric PEPS with the tensors $W_v$ commute. On $e=\{u,v\}$ let
+    \begin{tnmath}
+        \[ h'_e = \tn{ R_u^{-1} & R_v^{-1} \\ k_e & \\ R_u^{-1} & R_v^{-1} }\,. \]
+    \end{tnmath}
+    Then $\ker h'_e=\ker h_e$ and $h'_e\le q^{-2}$, so $h'_e\le q^{-2}h_e$. Two different edges have at most
+    one common vertex. If they have one, Lemma~\ref{lem:peps_anticommutator_deformation} with $c=0$, $a=b=1$
+    and $\mu=q^{-1}$ gives
     \begin{align*}
         h'_eh'_f+h'_fh'_e\ge-\tfrac12q^{-1}(q^{-1}-1)(h'_e+h'_f).
     \end{align*}
-    Otherwise the terms commute. An edge meets at most $2(\Delta-1)$ others. By
-    Lemma~\ref{lem:peps_anticommutator_gap} every nonzero eigenvalue of $\sum_eh'_e$ is at least
-    $1-(\Delta-1)q^{-1}(q^{-1}-1)$. Since $\sum_eh'_e\le q^{-2}H$ and the two kernels are equal,
-    $q^2$ times this number bounds the nonzero eigenvalues of $H$ from below. The kernel is spanned by
-    the state of $A$ because $A$ is injective.
+    Otherwise they commute. An edge meets at most $2(\Delta-1)$ others, so by
+    Lemma~\ref{lem:peps_anticommutator_gap} every nonzero eigenvalue of $\sum_eh'_e\le q^{-2}H$ is at least
+    $1-(\Delta-1)q^{-1}(q^{-1}-1)$. The two sums have the same kernel, so $q^2$ times this number is the bound,
+    and the kernel is spanned by the state of $A$ because $A$ is injective.
 \end{proof}

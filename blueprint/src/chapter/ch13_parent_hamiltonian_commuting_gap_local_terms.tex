@@ -14,6 +14,7 @@
     \tndeclare{Q_{AX},Q_{XB},q(A)}{gate, green, wide=2}     % the parent interaction on two neighbouring sites
     \tndeclare{h_L(A)}{gate, green, wide=3}
     \tndeclare{\psi}{state, gray, wide=5}
+    \tndeclare{\Pi_1,\Pi_2,\Pi_3,\Pi_4,\Pi_5}{gate, blue, wide=2}     % projections onto the kernels of commuting terms
 \end{tntensors}
 
 \begin{definition}[Overlapping two-site supports]\label{def:overlapping_two_site_supports}
@@ -180,13 +181,15 @@
     \end{align*}
     The vectors $P\bigl(\bigotimes_v\ket{\varphi_v}\bigr)$ span $\ker H$. If $\ker H$ is spanned by one
     vector $\psi\ne0$, there are $\ket{\varphi_v}$ and $c\ne0$ with
-    $P\bigl(\bigotimes_v\ket{\varphi_v}\bigr)=c\psi$.
+    $P\bigl(\bigotimes_v\ket{\varphi_v}\bigr)=c\psi$. For terms on neighbouring sites and $\Pi_i=1-h_i$,
+    \begin{tnmath}
+        \[ P\Bigl(\bigotimes_v\ket{\varphi_v}\Bigr) = \tn{ \Pi_1 & & \Pi_3 & & \Pi_5 & \\ | & \Pi_2 & & \Pi_4 & & | \\
+                |\varphi_1\rangle & |\varphi_2\rangle & |\varphi_3\rangle & |\varphi_4\rangle & |\varphi_5\rangle & |\varphi_6\rangle }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    Let $Q=\prod_i(1-h_i)$. Since $h_iP=0$ and $P$ is Hermitian, $P(1-h_i)=P$ and $PQ=P$. The factors
-    commute, so $h_iQ=0$ for every $i$; the range of $Q$ lies in $\ker H$ and $PQ=Q$. The product
-    vectors contain a basis, so their images under $P$ span the range of $P$. If this space has
-    dimension one, one of the images is not zero.
+    Let $Q=\prod_i(1-h_i)$. Since $h_iP=0=Ph_i$, one has $PQ=P$; the factors commute, so $h_iQ=0$ for
+    every $i$ and $PQ=Q$. The product vectors contain a basis, so their images span the range of $P$.
 \end{proof}
 
 \begin{lemma}[Overlap reduction for commuting local terms]
