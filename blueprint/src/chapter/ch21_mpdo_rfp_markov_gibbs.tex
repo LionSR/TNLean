@@ -1,13 +1,25 @@
 \section{Commuting Gibbs weights without a fusion hypothesis}
 \label{sec:mpdo_markov_gibbs}
 
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{X,X_*,X_\lambda}{matrix, orange}
+    \tndeclare{\omega_2,\omega_3}{gate, gray, wide=2}
+    \tndeclare{B}{gate, yellow, wide=2}
+    \tndeclare{K,L}{gate, orange}
+    \tndeclare{G_q,G_{-q}}{mpo, yellow}                          % the tensors of powers of a product of bonds
+    \tndeclare{A_\lambda}{mpo, green}
+\end{tntensors}
+
 We now allow an arbitrary tensor $M$ with physical dimension $d$ and
 bond dimension $D$ satisfying the two channel equations of
 Definition~\ref{def:is_rfp_via_ts}. We assume positive semidefinite
 periodic operators at every positive length and nonzero trace at length
-one. Write $\mathcal M_N(X)$ for the operator obtained with virtual
-insertion $X$, $Z=\tr\mathcal M_1(\Id)$ and
-$\rho_N=Z^{-1}\mathcal M_N(\Id)$. We obtain the state decomposition of
+one. Put
+\begin{tnmath}
+    \[ \mathcal M_N(X) = \tn[trace]{ M & \cdots & M & X }, \qquad Z=\tr\mathcal M_1(\Id), \qquad \rho_N=Z^{-1}\mathcal M_N(\Id). \]
+\end{tnmath}
+We obtain the state decomposition of
 \cite[Theorem~4.15]{Cirac2016MPDO_arXiv} for these normalized operators,
 without imposing length independence on the vertical structure
 coefficients. The argument also gives a uniform matrix product
@@ -31,9 +43,12 @@ representation of each spectral projection.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:rfp_via_ts_physical_trace_idempotent,thm:mpdo_rfp_implies_sal}
-    The physical trace transfer $E$ satisfies $E^2=E$. Hence the trace
-    is $Z$ at every positive length and $\omega_m=Z^{-1}\mathcal M_m(E)$
-    by cyclicity. Write $s_m=S(\omega_m)$. Equality of the mutual
+    The physical trace transfer satisfies
+    \begin{tnmath}
+        \[ \tn{ M : trace & M : trace } = \tn{ M : trace }, \qquad\text{so}\qquad
+            \omega_m = \frac1Z\;\tn[trace]{ M & \cdots & M & M : trace } \]
+    \end{tnmath}
+    and the trace is $Z$ at every positive length. Write $s_m=S(\omega_m)$. Equality of the mutual
     informations at cuts one and two on the ring of length $m+2$ gives
     $s_1+s_{m+1}=s_2+s_m$ for $m\ge2$. The increments are constant from
     length one onward, giving the asserted entropy identity.
@@ -51,12 +66,18 @@ representation of each spectral projection.
     \leanok
     \uses{lem:mpdo_proper_markov}
     There exist positive definite one-site matrices $K,L$ and a positive
-    semidefinite two-site bond $B=\omega_2(K\otimes L)$ with commuting
-    translates such that for every $m\ge2$,
-    \begin{align}
-        \omega_m K_0 L_{m-1}&=\prod_{i=0}^{m-2} B_{i,i+1}.
-        \label{eq:mpdo_open_weights}
-    \end{align}
+    semidefinite two-site bond
+    \begin{tnmath}
+        \[ \tn{ B & } = \tn{ \omega_2 & \\ K & L } \]
+    \end{tnmath}
+    with commuting translates such that for every $m\ge2$, drawn for $m=4$,
+    \begin{tnmath}
+        \begin{equation}
+            \omega_m K_0 L_{m-1}=\prod_{i=0}^{m-2} B_{i,i+1}, \qquad\qquad
+            \tn{ \omega_4 : gate, gray, wide=4 & & & \\ K & | & | & L } = \tn{ B & & B & \\ | & B & & | }.
+            \label{eq:mpdo_open_weights}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_sal_three_site_eta_structure,thm:mpdo_rfp_implies_sal}
@@ -66,7 +87,11 @@ representation of each spectral projection.
     slices are $P_{ij}Y$ and $XQ_{kl}$. Take $K,L$ to invert $X,Y$
     respectively, acting as the identity on the kernels. The support
     projections of $X,Y$ fix the triple slices because the middle marginal
-    is $XY$. Thus $P_{ij}Q_{kl}=(P_{ij}Y)LK(XQ_{kl})$. Its adjoint with
+    is $XY$. Thus $P_{ij}Q_{kl}=(P_{ij}Y)LK(XQ_{kl})$, which is
+    \begin{tnmath}
+        \[ \tn{ \omega_3 : wide=3 & & } = \tn{ \omega_2 & & | \\ | & L & | \\ | & K & | \\ | & \omega_2 & }. \]
+    \end{tnmath}
+    Its adjoint with
     the indices interchanged gives the commutation on the overlap.
     Expanding just the first site carries this identity to an arbitrary
     prefix. Induction on the last pair gives~(\ref{eq:mpdo_open_weights}).
@@ -82,7 +107,10 @@ representation of each spectral projection.
     \leanok
     \uses{lem:mpdo_open_markov_bond}
     Write $G_N=\prod_{i=0}^{N-1}B_{i,i+1}$ with cyclic indices.
-    One matrix $X_*$ satisfies $G_N=\mathcal M_N(X_*)$ for all $N\ge2$.
+    For one matrix $X_*$ and all $N\ge2$
+    \begin{tnmath}
+        \[ G_N = \tn[trace]{ M & \cdots & M & X_* }. \]
+    \end{tnmath}
     A fixed completely positive operation on the first and last sites
     also takes $\omega_N$ to $G_N$ for every $N\ge2$.
 \end{lemma}
@@ -204,9 +232,11 @@ representation of each spectral projection.
     For fixed $q$ the ratios from three sites bound the moment uniformly
     in $N$. The powers and support inverses of a commuting bond again
     give commuting bonds. In the incoming and outgoing factors their
-    products have periodic tensors of dimension $d^2$. Contracting
-    alternately with two copies of $M$ gives $Z^2m_q(N)=\tr(T_q^N)$ for
-    a matrix of size $d^4D^2$. Lemma~\ref{lem:mpdo_power_traces} removes
+    products have periodic tensors of dimension $d^2$. With those of $G_N^{\pm q}$
+    \begin{tnmath}
+        \[ Z^2m_q(N)=\tr(T_q^N), \qquad T_q = \tn[trace=y]{ G_q \\ M \\ G_{-q} \\ M }, \]
+    \end{tnmath}
+    and $T_q$ has size $d^4D^2$. Lemma~\ref{lem:mpdo_power_traces} removes
     the dependence of the bound on $q$. A nonzero entry with $g_i>g_j$
     contradicts this as $q$ tends to infinity. Hermiticity deals with
     the reverse order.
@@ -229,8 +259,11 @@ representation of each spectral projection.
     The mutually orthogonal Hermitian projections commute with $H_N$
     and sum to the support projection of $\rho_N$. Their probabilities
     $\tr(\rho_N P_{\lambda,N})$ are positive and fixed. For each $\lambda$
-    a fixed tensor and virtual insertion give $P_{\lambda,N}$ at all
-    lengths, with bond dimension at most $\sum_{j=1}^r (Dd^2)^j$.
+    there are a tensor $A_\lambda$ of bond dimension at most
+    $\sum_{j=1}^r (Dd^2)^j$ and a matrix $X_\lambda$ such that at all lengths
+    \begin{tnmath}
+        \[ P_{\lambda,N} = \tn[trace]{ A_\lambda & \cdots & A_\lambda & X_\lambda }. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:mpdo_exterior_contraction,lem:mpdo_joint_recovery,lem:mpdo_reversible_weights,lem:mpdo_reference_commutation}
@@ -251,9 +284,11 @@ representation of each spectral projection.
     unitalized channels carry the projections on the reference support
     to their three-site counterparts, preserving the faithful weights.
     Hence $\tr(\rho_N P_{\lambda,N})=\lambda\tr(G_3P_{\lambda,3})>0$.
-    The commuting product for $e^{H_N}$ has bond dimension $d^2$. Stack its
-    tensor with $M$ and take a direct sum of the first $r$ positive
-    powers. The boundary of each summand inserts its polynomial
+    The commuting product for $e^{H_N}$ has bond dimension $d^2$. With its tensor $W$
+    \begin{tnmath}
+        \[ Q_N = \frac1Z\;\tn[trace]{ W : mpo, yellow & \cdots & W : mpo, yellow \\ M & \cdots & M }. \]
+    \end{tnmath}
+    Take a direct sum of the first $r$ positive powers of this tensor. The boundary of each summand inserts its polynomial
     coefficient and corresponding power of $Z^{-1}$ once.
 \end{proof}
 
