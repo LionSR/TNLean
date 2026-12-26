@@ -725,7 +725,7 @@ at rank three such a space need not contain a unitary.
 
 \begin{lemma}[Precision of fixed-width complex phase extraction]
     \label{lem:mpu_computed_target_phase_word}
-    \uses{lem:mpu_computed_target_phase_components, lem:mpu_computed_target_phase_stability,lem:mpu_computed_target_arctan_word}
+    \uses{lem:mpu_computed_target_phase_components,lem:mpu_computed_target_phase_stability,lem:mpu_computed_target_arctan_word}
     \lean{MPUCircuit.norm_componentPhaseAngleNat_sub_le,MPUCircuit.toNat_componentPhaseAngleWord,MPUCircuit.norm_componentPhaseAngleWord_sub_le,MPUCircuit.norm_phaseOfAngle_componentPhaseAngleWord_sub_le}
     \leanok
     Let the component magnitudes of a nonzero complex input be
@@ -811,7 +811,7 @@ at rank three such a space need not contain a unitary.
 
 \begin{lemma}[Operator-norm stability of the synthesized Givens angles]
     \label{lem:mpu_computed_target_givens_angle_stability}
-    \uses{lem:mpu_computed_target_givens_euler, lem:mpu_computed_target_phase_stability}
+    \uses{lem:mpu_computed_target_givens_euler,lem:mpu_computed_target_phase_stability}
     \lean{MPUCircuit.givensEuler_mem_unitaryGroup,MPUCircuit.norm_givensEuler_sub_le,MPUCircuit.norm_givensEuler_sub_givensPair_le}
     \leanok
     Write $U(\alpha,\beta,\theta)$ for the product of the
@@ -923,7 +923,7 @@ at rank three such a space need not contain a unitary.
 
 \begin{lemma}[Counted Boolean evaluation of the contraction]
     \label{lem:mpu_computed_target_contraction_circuit}
-    \uses{lem:mpu_computed_target_complex_dot, lem:mpu_computed_target_fixed_width_contraction}
+    \uses{lem:mpu_computed_target_complex_dot,lem:mpu_computed_target_fixed_width_contraction}
     \lean{MPUCircuit.ArctanCircuit.complexSelectCoefficient,MPUCircuit.ArctanCircuit.complexMatVec,MPUCircuit.ArctanCircuit.complexContract,MPUCircuit.ArctanCircuit.complexContract_correct_with_size}
     \leanok
     Suppose the signed coefficient words of the letter matrices and the
@@ -982,7 +982,7 @@ at rank three such a space need not contain a unitary.
 
 \begin{lemma}[Precision for a selected block of a qubit operator]
     \label{lem:mpu_computed_target_choi_precision}
-    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_open_boundary_coefficients, lem:mpu_computed_target_choi_rescaling}
+    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_open_boundary_coefficients,lem:mpu_computed_target_choi_rescaling}
     \lean{MPUCircuit.choiPrecision_correct,MPUCircuit.exists_roundedOperatorBlocks}
     \leanok
     Let an $N$-qubit unitary, with $N\geq1$, have an open-boundary
@@ -1168,7 +1168,7 @@ at rank three such a space need not contain a unitary.
 
 \begin{lemma}[Error through one rounded column sweep]
     \label{lem:mpu_computed_target_rounded_qr_column_error}
-    \uses{lem:mpu_computed_target_rounded_qr_step,lem:mpu_computed_target_rounded_qr_exchange, lem:mpu_computed_target_exact_qr_column}
+    \uses{lem:mpu_computed_target_rounded_qr_step,lem:mpu_computed_target_rounded_qr_exchange,lem:mpu_computed_target_exact_qr_column}
     \lean{MPUCircuit.ComplexWord.norm_roundedGivensColumn_sub_le,MPUCircuit.ComplexWord.norm_roundedPivotedColumn_sub_le,MPUCircuit.ComplexWord.roundedGivensColumnPair_eq_take,MPUCircuit.ComplexWord.roundedGivensColumnPair_correct}
     \leanok
     Let the exact matrix have operator norm at most $3/2$, and
@@ -1515,7 +1515,7 @@ at rank three such a space need not contain a unitary.
     resources in $N,D,\log(1/\varepsilon)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_choi_word_circuit,lem:mpu_computed_target_rounded_qr_precision, lem:mpu_computed_target_exact_qr_accuracy,lem:mpu_computed_target_qr_product_error}
+    \uses{lem:mpu_controlled_target_contractive_letters,lem:mpu_computed_target_choi_word_circuit,lem:mpu_computed_target_rounded_qr_precision,lem:mpu_computed_target_exact_qr_accuracy,lem:mpu_computed_target_qr_product_error}
     Fixed-point contractions approximate all $q^2=4^t$ entries uniformly
     (Lemma~\ref{lem:mpu_computed_target_choi_word_circuit}). With $k=\lceil\log_2(1/\varepsilon)\rceil$ choose precisions with
     exact QR error and scheduled-product error at most $2^{-k-1}$ each; the resources are polynomial in $N,D,q,k$. For each
