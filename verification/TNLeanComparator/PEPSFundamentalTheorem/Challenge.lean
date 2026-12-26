@@ -61,7 +61,11 @@ def state (A : Tensors G D d) (σ : ∀ v, Fin (d v)) : ℂ :=
   ∑ η : ∀ e, Fin (D e), ∏ v, A v (fun e ↦ η e.val) (σ v)
 
 /-- A PEPS is injective if its bond spaces are not zero and every tensor is injective as a linear
-map from the virtual space to the physical space. -/
+map from the virtual space to the physical space.
+
+**Local fix (positive bond spaces):** Includes the source's implicit convention that every bond
+dimension is positive (`∀ e, 0 < D e`); documented in
+`docs/paper-gaps/peps_injective_ft_section3_route.tex`. -/
 def IsInjective (A : Tensors G D d) : Prop :=
   (∀ e, 0 < D e) ∧ ∀ v, LinearIndependent ℂ (A v)
 
@@ -82,8 +86,11 @@ def act (X : EndMatrices G D' D) (A : Tensors G D d) : Tensors G D' d :=
 /-- **Fundamental theorem of injective PEPS.** On a connected graph, two injective PEPS have the
 same state if and only if a gauge takes the tensors of the first to those of the second.
 
-Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, first sentence. The source does not state
-that the graph is connected; on two vertices without an edge the claim is false. -/
+Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, first sentence.
+
+**Local fix (connected graph):** The source does not state that `G` is connected; on two vertices
+without an edge the claim is false without `G.Connected`. Documented in
+`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`. -/
 theorem state_eq_iff_exists_gauge (hG : G.Connected) {A : Tensors G D d} {B : Tensors G D' d}
     (hA : IsInjective A) (hB : IsInjective B) :
     state A = state B ↔ ∃ X : EndMatrices G D' D, IsGauge X ∧ B = act X A := by
@@ -105,9 +112,11 @@ theorem state_eq_iff_exists_gauge_smul {A : Tensors G D d} {B : Tensors G D' d}
 they differ by scalars `c v e` which are inverse to each other at the two ends of each edge and
 have product one at each vertex.
 
-Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, second sentence. The constants in "unique up
-to a multiplicative constant" are one for each edge, and the condition at the vertices is
-needed. -/
+Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, second sentence.
+
+**Local fix (edge scalars and vertex product condition):** Replaces the source's "unique up to a
+multiplicative constant" with one nonzero scalar per edge (inverted at opposite ends) whose
+product at each vertex is `1`. Documented in `docs/paper-gaps/peps_gauge_edge_scalars.tex`. -/
 theorem act_eq_act_iff {A : Tensors G D d} (hA : IsInjective A) {X Y : EndMatrices G D' D}
     (hX : IsGauge X) (hY : IsGauge Y) :
     act X A = act Y A ↔ ∃ c : ∀ v, Star G v → ℂ,

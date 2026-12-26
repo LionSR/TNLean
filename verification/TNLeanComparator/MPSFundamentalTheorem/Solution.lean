@@ -12,6 +12,7 @@ public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!

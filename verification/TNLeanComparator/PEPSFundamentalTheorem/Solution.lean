@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Injective.Uniqueness
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -64,7 +65,11 @@ def state (A : Tensors G D d) (σ : ∀ v, Fin (d v)) : ℂ :=
   ∑ η : ∀ e, Fin (D e), ∏ v, A v (fun e ↦ η e.val) (σ v)
 
 /-- A PEPS is injective if its bond spaces are not zero and every tensor is injective as a linear
-map from the virtual space to the physical space. -/
+map from the virtual space to the physical space.
+
+**Local fix (positive bond spaces):** Includes the source's implicit convention that every bond
+dimension is positive (`∀ e, 0 < D e`); documented in
+`docs/paper-gaps/peps_injective_ft_section3_route.tex`. -/
 def IsInjective (A : Tensors G D d) : Prop :=
   (∀ e, 0 < D e) ∧ ∀ v, LinearIndependent ℂ (A v)
 
@@ -186,18 +191,6 @@ private theorem sameState_toLib {A : Tensors G D d} {B : Tensors G D' d} :
       rw [stateCoeff_toLib, stateCoeff_toLib, h]
     · obtain ⟨v, hv⟩ := not_forall.1 hτ
       rw [stateCoeff_toLib_of_notMem A hv, stateCoeff_toLib_of_notMem B hv]
-
-/-- The state of an injective PEPS is not zero. -/
-private theorem state_ne_zero {A : Tensors G D d} (hA : IsInjective A) : state A ≠ 0 := by
-  obtain ⟨τ, hτ⟩ := exists_stateCoeff_ne_zero _ (isInjective_toLib hA)
-  have h : ∀ v, ∃ s, phys d v s = τ v := by
-    by_contra h
-    obtain ⟨v, hv⟩ := not_forall.1 h
-    exact hτ (stateCoeff_toLib_of_notMem A hv)
-  choose σ hσ using h
-  obtain rfl : (fun v ↦ phys d v (σ v)) = τ := funext hσ
-  rw [stateCoeff_toLib] at hτ
-  exact fun h ↦ hτ (congrFun h σ)
 
 private theorem state_smul (c : V → ℂ) (A : Tensors G D d) (σ : ∀ v, Fin (d v)) :
     state (fun v ↦ c v • A v) σ = (∏ v, c v) * state A σ := by
@@ -325,29 +318,6 @@ private theorem exists_gauge (hG : G.Connected) {A : Tensors G D d} {B : Tensors
   exact (hZ v η t).trans
     (gaugeVertex_toLib A Z _ (fun v ie ↦ (ofLib_apply A Z v ie).symm) v η t)
 
-/-- At a vertex without edges, equal nonzero states have proportional tensors. -/
-private theorem exists_smul_of_isEmpty {A B : Tensors G D d} (hAB : state A = state B)
-    (hne : state A ≠ 0) (v : V) [IsEmpty (Star G v)] : ∃ c : ℂ, B v = c • A v := by
-  let R (C : Tensors G D d) (σ : ∀ v, Fin (d v)) : ℂ :=
-    ∑ η : ∀ e, Fin (D e), ∏ w ∈ Finset.univ.erase v, C w (fun e ↦ η e.val) (σ w)
-  have key (C : Tensors G D d) (σ : ∀ v, Fin (d v)) (η₀ : ∀ e : Star G v, Fin (D e.val))
-      (s : Fin (d v)) : state C (Function.update σ v s) = C v η₀ s * R C σ := by
-    rw [state, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun η _ ↦ ?_
-    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v), Function.update_self,
-      Subsingleton.elim (fun e : Star G v ↦ η e.val) η₀]
-    congr 1
-    refine Finset.prod_congr rfl fun w hw ↦ ?_
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hw)]
-  obtain ⟨σ, hσ⟩ := Function.ne_iff.1 hne
-  let η₀ : ∀ e : Star G v, Fin (D e.val) := fun e ↦ isEmptyElim e
-  have hB : state B σ ≠ 0 := hAB ▸ hσ
-  rw [← Function.update_eq_self v σ, key B σ η₀] at hB
-  have hr := right_ne_zero_of_mul hB
-  refine ⟨R A σ / R B σ, funext fun η ↦ funext fun s ↦ ?_⟩
-  rw [Subsingleton.elim η η₀, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div,
-    eq_div_iff hr, ← key B σ η₀, ← hAB, key A σ η₀, mul_comm]
-
 private theorem exists_gauge_smul {A : Tensors G D d} {B : Tensors G D' d}
     (hA : IsInjective A) (hB : IsInjective B) (h : state A = state B) :
     ∃ (X : EndMatrices G D' D) (c : V → ℂ),
@@ -355,27 +325,13 @@ private theorem exists_gauge_smul {A : Tensors G D d} {B : Tensors G D' d}
   obtain rfl := eq_of_state_eq hA hB h
   have hA' := isInjective_toLib hA
   have hB' := isInjective_toLib hB
-  obtain ⟨Z, hZ⟩ := post_absorption_edge_insertion_equality _ _ hB'.isVertexInjective
-    hA'.isVertexInjective (sameState_toLib.2 h.symm) rfl hB'.bondDim_pos
-  have hX := isGauge_ofLib A Z
-  have hs : state (act (ofLib A Z) A) = state B := (state_act hX A).trans h
-  have hne := state_ne_zero hB
-  have hc (v : V) : ∃ c : ℂ, B v = c • act (ofLib A Z) A v := by
-    cases isEmpty_or_nonempty (Star G v) with
-    | inl hv => exact exists_smul_of_isEmpty hs (hs ▸ hne) v
-    | inr hv =>
-      have : Nonempty (IncidentEdge G v) := (starEquiv G v).nonempty
-      obtain ⟨c, -, hc⟩ := perVertexScalar _ _ hB'.isVertexInjective hA'.isVertexInjective
-        hB'.bondDim_pos Z hZ v
-      refine ⟨c, ext_of_toLib v c fun η t ↦ ?_⟩
-      exact (hc η t).trans (congrArg _
-        (gaugeVertex_toLib A Z _ (fun v ie ↦ (ofLib_apply A Z v ie).symm) v η t))
-  choose c hc using hc
-  refine ⟨ofLib A Z, c, hX, ?_, hc⟩
-  obtain ⟨σ, hσ⟩ := Function.ne_iff.1 hne
-  have h2 := state_smul c (act (ofLib A Z) A) σ
-  rw [← funext hc, hs] at h2
-  exact mul_right_cancel₀ hσ (by rw [← h2, one_mul])
+  obtain ⟨_, Z, c, hcprod, hPV⟩ := fundamentalTheorem_normalPEPS_with_vertex_scalars
+    (toLib B) (toLib A) (hB'.normalPairHypotheses hA')
+    isRegionBoundaryEdge_endpoints_iff (sameState_toLib.2 h.symm)
+  refine ⟨ofLib A Z, fun v ↦ (c v : ℂ), isGauge_ofLib A Z, by simpa using congrArg Units.val hcprod,
+    fun v ↦ ext_of_toLib v (c v : ℂ) fun η t ↦ ?_⟩
+  exact (hPV v η t).trans (congrArg ((c v : ℂ) * ·)
+    (gaugeVertex_toLib A Z _ (fun v ie ↦ (ofLib_apply A Z v ie).symm) v η t))
 
 private theorem exists_smul_of_act_eq {A : Tensors G D d} (hA : IsInjective A)
     {X Y : EndMatrices G D' D} (hX : IsGauge X) (hY : IsGauge Y) (h : act X A = act Y A) :
@@ -409,8 +365,11 @@ private theorem exists_linearOrder (V : Type*) [Finite V] [inst : DecidableEq V]
 /-- **Fundamental theorem of injective PEPS.** On a connected graph, two injective PEPS have the
 same state if and only if a gauge takes the tensors of the first to those of the second.
 
-Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, first sentence. The source does not state
-that the graph is connected; on two vertices without an edge the claim is false. -/
+Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, first sentence.
+
+**Local fix (connected graph):** The source does not state that `G` is connected; on two vertices
+without an edge the claim is false without `G.Connected`. Documented in
+`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`. -/
 theorem state_eq_iff_exists_gauge (hG : G.Connected) {A : Tensors G D d} {B : Tensors G D' d}
     (hA : IsInjective A) (hB : IsInjective B) :
     state A = state B ↔ ∃ X : EndMatrices G D' D, IsGauge X ∧ B = act X A := by
@@ -439,9 +398,11 @@ theorem state_eq_iff_exists_gauge_smul {A : Tensors G D d} {B : Tensors G D' d}
 they differ by scalars `c v e` which are inverse to each other at the two ends of each edge and
 have product one at each vertex.
 
-Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, second sentence. The constants in "unique up
-to a multiplicative constant" are one for each edge, and the condition at the vertices is
-needed. -/
+Source: arXiv:1804.04964, Section 3, theorem `thm:inj`, second sentence.
+
+**Local fix (edge scalars and vertex product condition):** Replaces the source's "unique up to a
+multiplicative constant" with one nonzero scalar per edge (inverted at opposite ends) whose
+product at each vertex is `1`. Documented in `docs/paper-gaps/peps_gauge_edge_scalars.tex`. -/
 theorem act_eq_act_iff {A : Tensors G D d} (hA : IsInjective A) {X Y : EndMatrices G D' D}
     (hX : IsGauge X) (hY : IsGauge Y) :
     act X A = act Y A ↔ ∃ c : ∀ v, Star G v → ℂ,

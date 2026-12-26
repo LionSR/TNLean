@@ -376,7 +376,7 @@ private theorem openChain_eq (P : Parameters n) {N : ℕ} (hN : 1 ≤ N) :
     openChain P N = (pvbsMultiOpenInteraction (fun i ↦ z P i.succ)
       (fun i j ↦ u P i.succ j.succ) (N + 1)).hamiltonian := by
   refine mulVec_injective (funext fun v ↦ funext fun σ ↦ ?_)
-  rw [openChain, ManyBody.Interaction.hamiltonian, sum_mulVec, sum_mulVec, Finset.sum_apply,
+  rw [openChain, ManyBody.LocalInteraction.hamiltonian, sum_mulVec, sum_mulVec, Finset.sum_apply,
     Finset.sum_apply]
   refine Fintype.sum_equiv (finCongr (by omega)) _ _ fun x ↦ ?_
   rw [onBond_interaction_mulVec P (Fin.castSucc_lt_succ).ne]
@@ -388,7 +388,7 @@ private theorem ring_eq (P : Parameters n) {N : ℕ} (hN : 1 ≤ N) :
     ring P N = (pvbsMultiRingInteraction (fun i ↦ z P i.succ)
       (fun i j ↦ u P i.succ j.succ) (N + 1)).hamiltonian := by
   refine mulVec_injective (funext fun v ↦ funext fun σ ↦ ?_)
-  rw [ring, ManyBody.Interaction.hamiltonian, sum_mulVec, sum_mulVec, Finset.sum_apply,
+  rw [ring, ManyBody.LocalInteraction.hamiltonian, sum_mulVec, sum_mulVec, Finset.sum_apply,
     Finset.sum_apply]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   have hx : cyclicForwardSite x 1 = x + 1 := by
